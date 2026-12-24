@@ -6,4 +6,5 @@ union all select 'visitors cannot add or approve', not has_function_privilege('a
 union all select 'one version of each function', (select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname in ('wa_add_word','admin_add_word','wa_word_review','admin_promote_contrib_card')) = 4
 union all select 'התגלות = 1237 במסתתר', public.gematria_method_resolve_v1('התגלות', 1237, null)->>'method' = 'מסתתר'
 union all select 'a named method is not replaced', public.gematria_method_resolve_v1('התגלות', 1237, 'רגיל')->>'state' = 'mismatch'
-union all select 'automatic findings all carry a method', not exists (select 1 from public.gematria_words where visibility_reason = 'standing_grant' and nullif(btrim(other_method), '') is null);
+union all select 'automatic findings all carry a method', not exists (select 1 from public.gematria_words where visibility_reason = 'standing_grant' and nullif(btrim(other_method), '') is null)
+union all select 'nothing approved from now on lacks a method', not exists (select 1 from public.gematria_words where is_verified and is_published and visibility_reason = 'approved_by_admin' and nullif(btrim(other_method), '') is null and visibility_changed_at > (select min(created_at) from public.researcher_publish_grants));

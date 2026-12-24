@@ -221,14 +221,15 @@ begin
       end if;
       update public.research_objects set status = case when status = 'canonical' then status else 'approved' end, engine_verified = true,
         privacy_scope = case when privacy_scope = 'public' or not v_own then 'public' else privacy_scope end,
-        engine_detail = coalesce(engine_detail, '{}'::jsonb) || jsonb_build_object('method', r->>'method', 'value', v_value),
+        engine_detail = jsonb_build_object('claimed_expression', v_phrase, 'claimed_method', r->>'method') || coalesce(engine_detail, '{}'::jsonb) || jsonb_build_object('method', r->>'method', 'value', v_value),
         meta = coalesce(meta, '{}'::jsonb) || jsonb_build_object('governance', coalesce(meta->'governance', '{}'::jsonb) || (x->'governance'), 'ext', coalesce(meta->'ext', '{}'::jsonb) || (x->'ext'))
         where id = o.id;
       v_id := o.id;
     else
       insert into public.research_objects (kind, statement, terms, value, source, source_ref, contributor, confidence, engine_verified, engine_detail, status, privacy_scope, meta)
       values ('fact', v_statement, array[v_phrase], v_value, 'channel_updates', 'channel_updates:' || cu.id, c.display_name, 100, true,
-        jsonb_build_object('method', r->>'method', 'value', v_value, 'basis', r->>'basis'), 'approved', case when v_own then 'public_candidate' else 'public' end, x)
+        -- claimed_expression is what the shared readers join on: without it this evidence was counted as a second finding (found in the end-to-end test).
+        jsonb_build_object('claimed_expression', v_phrase, 'claimed_method', r->>'method', 'method', r->>'method', 'value', v_value, 'basis', r->>'basis'), 'approved', case when v_own then 'public_candidate' else 'public' end, x)
       returning id into v_id;
     end if;
     v_out := v_out || jsonb_build_object('phrase', v_phrase, 'value', v_value, 'method', r->>'method', 'basis', r->>'basis', 'result', v_how, 'word_id', v_word, 'research_object_id', v_id);
@@ -297,10 +298,12 @@ begin
     -- One approval: a phrase that waits is published by the owner's own addition. A closed or private one stays closed.
     select * into w from gematria_words where id = (v_gate->>'word_id')::uuid for update;
     if gematria_public_word_eligible(w.id) or coalesce(w.is_encrypted, false) or w.space <> 'core' or w.visibility_reason = 'rejected_by_admin' then return 'exists'; end if;
+    if r is null and nullif(btrim(w.other_method), '') is null then return 'method_missing'; end if;   -- it keeps waiting
     if not fn_verify_gematria_word_engine(w.id) then return 'engine_failed'; end if;
     update gematria_words set is_published = true, other_method = coalesce(nullif(btrim(other_method), ''), r->>'method'), visibility_reason = 'approved_by_admin', visibility_changed_at = now(), updated_at = now() where id = w.id;
     return 'added';
   end if;
+  if r is null then return 'method_missing'; end if;
   -- The engine trigger computes every value column; numbers from the browser are not stored.
   insert into gematria_words (phrase, other_method, is_verified, is_published, source, category, created_by)
   values (v_phrase, r->>'method', true, true, 'admin_curated', 'מהחיפושים', auth.uid());
@@ -385,7 +388,7 @@ begin
   foreach ph in array coalesce(p_phrases, array[]::text[]) loop
     ph := btrim(ph);
     continue when ph = '' or ph !~ '[א-ת]' or char_length(ph) > 60;
-    -- p_claims: [{phrase, value, method}] as written on the card. A phrase without a claim is kept with no method, never as a guess.
+    -- p_claims: [{phrase, value, method}] as written on the card. A phrase without a method is kept waiting, not published and never guessed.
     r := null;
     select gematria_method_resolve_v1(ph, case when e->>'value' ~ '^\d{1,7}$' then (e->>'value')::bigint end, e->>'method') into r from jsonb_array_elements(coalesce(p_claims, '[]'::jsonb)) e where btrim(e->>'phrase') = ph limit 1;
     if r is not null and r->>'state' = 'mismatch' then v_mismatch := array_append(v_mismatch, ph); continue; end if;
@@ -394,11 +397,11 @@ begin
     if v_gate->>'action' = 'existing' then
       v_skipped := v_skipped + 1;
       update gematria_words g set is_published = true, is_verified = true, other_method = coalesce(nullif(btrim(g.other_method), ''), case when r->>'state' = 'ok' then r->>'method' end), visibility_reason = 'approved_by_admin', visibility_changed_at = now()
-        where g.id = (v_gate->>'word_id')::uuid and not (g.is_verified and g.is_published) and g.space = 'core' and not coalesce(g.is_encrypted, false) and g.visibility_reason is distinct from 'rejected_by_admin';
+        where g.id = (v_gate->>'word_id')::uuid and (r->>'state' = 'ok' or nullif(btrim(g.other_method), '') is not null) and not (g.is_verified and g.is_published) and g.space = 'core' and not coalesce(g.is_encrypted, false) and g.visibility_reason is distinct from 'rejected_by_admin';
     else
       insert into gematria_words(phrase, ragil, misratar, gadol, siduri, miluy, kadmi, atbash, albam, ribua,
                                  miluy_demiluy, ribua_gadol, kadmi_gadol, hakpala, hakpala_gadol,
-                                 all_values, source, category, notes, is_verified, is_published, created_by, other_method)
+                                 all_values, source, category, notes, is_verified, is_published, created_by, other_method, visibility_reason, unverified_reason)
       values (ph, fn_ragil(ph), fn_misratar(ph), fn_gadol(ph), fn_siduri(ph), fn_miluy(ph), fn_kadmi(ph),
               fn_atbash(ph), fn_albam(ph), fn_ribua(ph),
               miluy_demiluy_calc(ph), ribua_gadol_calc(ph), kadmi_gadol_calc(ph), hakpala_calc(ph), hakpala_gadol_calc(ph),
@@ -406,7 +409,8 @@ begin
                  fn_ragil(ph)::bigint, fn_misratar(ph)::bigint, fn_gadol(ph)::bigint, fn_siduri(ph)::bigint,
                  fn_miluy(ph)::bigint, fn_kadmi(ph)::bigint, fn_atbash(ph)::bigint, fn_albam(ph)::bigint,
                  fn_ribua(ph)::bigint, miluy_demiluy_calc(ph)::bigint, ribua_gadol_calc(ph)::bigint, kadmi_gadol_calc(ph)::bigint]) v where v is not null),
-              'contributor:'||p_slug, 'מאגר_ערכים', 'אושר מדף-החוקר '||p_slug||' ע"י אדמין', true, true, auth.uid(), case when r->>'state' = 'ok' then r->>'method' end);
+              'contributor:'||p_slug, 'מאגר_ערכים', 'אושר מדף-החוקר '||p_slug||' ע"י אדמין', coalesce(r->>'state' = 'ok', false), coalesce(r->>'state' = 'ok', false), auth.uid(), case when r->>'state' = 'ok' then r->>'method' end,
+              case when r->>'state' = 'ok' then 'approved_by_admin' else 'pending_wa' end, case when r->>'state' is distinct from 'ok' then coalesce(r->>'state', 'method_missing') end);
       v_added := v_added + 1;
     end if;
   end loop;
@@ -568,7 +572,7 @@ begin
     'core',to_jsonb(v_core),'candidates',to_jsonb(v_cand),'warnings',to_jsonb(v_warn));
 end; $function$;
 
--- 5. One approval. wa_word_review(approve) used to verify without publishing, so an approved word stayed hidden.
+-- 5. One approval. wa_word_review(approve) used to verify without publishing, so an approved word stayed hidden. Without a method it waits for clarification.
 drop function public.wa_word_review(uuid, text);
 create function public.wa_word_review(p_id uuid, p_action text, p_method text default null, p_value bigint default null)
 returns text language plpgsql security definer set search_path to 'public' as $f$
@@ -583,6 +587,9 @@ begin
     if p_value is not null or nullif(btrim(p_method), '') is not null then
       r := gematria_method_resolve_v1(w.phrase, p_value, p_method);
       if r->>'state' <> 'ok' then return 'method_check:' || (r->>'state'); end if;
+    elsif nullif(btrim(w.other_method), '') is null then   -- no method known: it waits for clarification and is never published as regular
+      update gematria_words set unverified_reason = 'method_missing', updated_at = now() where id = p_id and not coalesce(is_published, false);
+      return 'method_missing';
     end if;
     if not fn_verify_gematria_word_engine(p_id) then return 'engine_failed'; end if;
     update gematria_words
@@ -624,9 +631,11 @@ begin
     if v_word is null then
       insert into gematria_words (phrase, source, category, other_method, visibility_reason) values (v_phrase, coalesce(v.source, 'review'), 'רמזי כתבים', case when r->>'state' = 'ok' then r->>'method' end, 'pending_wa') returning id into v_word;
     end if;
-    v_res := public.wa_word_review(v_word, 'approve');
+    -- A method that is already recorded on the word stays; the claim's method fills an empty one.
+    if r->>'state' = 'ok' and exists (select 1 from gematria_words where id = v_word and nullif(btrim(other_method), '') is null) then
+      v_res := public.wa_word_review(v_word, 'approve', r->>'method', (r->>'value')::bigint);
+    else v_res := public.wa_word_review(v_word, 'approve'); end if;
     if v_res <> 'approved' then return v_res; end if;
-    if r->>'state' = 'ok' then update gematria_words set other_method = r->>'method' where id = v_word and nullif(btrim(other_method), '') is null; end if;
     update public.word_review_queue set status='approved', extracted=v_phrase, entity_word_id=v_word, decided_by=v_actor, decided_at=now(), updated_at=now() where id=p_id;
     return 'approved:queued:engine_verified=true';
   elsif p_action = 'reject' then

@@ -34,6 +34,7 @@ test("the real messages of both researchers are read line by line", () => {
   assert.deepEqual(by("8d30").claims.map(c => c.method), [null, "מסתתר", "מסתתר", null]);
   assert.ok(by("8d30").claims.every(c => !/[*()]/.test(c.phrase)));
   assert.deepEqual(intakeClaims("עומר אדם = 361 · משיח בא = 361 · אסון = 361").unread.length, 1, "a line that is not fully read goes to review");
+  assert.deepEqual(intakeClaims("ובהתאם לכך הפסוק: *וגאלך קדוש ישראל=1011!* (ישעיהו)").claims, [{ phrase: "וגאלך קדוש ישראל", value: 1011, method: null }], "the words that introduce the finding are not part of it");
   assert.deepEqual(intakeClaims("בוקר טוב, נפגש ב-12:30"), { claims: [], unread: [] });
 });
 

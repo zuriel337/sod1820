@@ -1,5 +1,8 @@
-// 337 · חדרי העולם: מבט אחד על אותם מקורות קיימים. ארבע קריאות ציבוריות קטנות, בלי סריקה, בלי AI, בלי מאגר ובלי כתיבה.
+// 337 · חדרי העולם: מבט אחד על אותם מקורות קיימים. חמש קריאות ציבוריות קטנות, בלי סריקה, בלי AI, בלי מאגר ובלי כתיבה.
 // כל חדר עומד בפני עצמו: קורא שלא ענה אינו מסתיר חדר אחר ואינו מוצג כ"אין חומר".
+import { currentYears2029 } from "./gematriaTime2029.js";
+import { TIME_DISCOVERIES } from "./timeDiscoveries2029.js";
+import { readTimeFindings2029 } from "./timeFindings2029.js";
 import { buildTreasuryDocs2029, loadFamilies2029, topicShortName2029 } from "./realityTreasury2029.js";
 
 const STREAM_FIELDS = "id,gallery_id,wp_gallery_id,image_url,thumb_url,published,min_tier,curator_hidden,occurred_at,date_derived:ocr_meta->>date_derived,name,description,primary_value,all_values,related_values,source,image_type,gallery:galleries(id,name,wp_gallery_id)";
@@ -26,6 +29,12 @@ export function realmSeries2029(series) {
     .filter((row) => row.name && row.numbers.length > 1);
 }
 
+// "העת הזאת": הממצא החדש ביותר במאגר שהשנה הנוכחית כתובה בו. אם אין, הגילוי שנבחר ביד לשנה הזאת, ובשנה אחרת לא מוצג רמז ישן.
+export async function realmTime2029(client, now = currentYears2029()) {
+  const [found] = (await readTimeFindings2029(client, { limit: 1, now })) || [];
+  return [found || TIME_DISCOVERIES.find((item) => item.value === now.hebrew % 1000)].filter(Boolean);
+}
+
 async function loadTopics(client) {
   const cards = await client.from("topic_cards_public").select("slug,title,numbers,image_ids").neq("image_ids", "{}").limit(60).then(rows);
   const ids = [...new Set(cards.flatMap((card) => card.image_ids || []))];
@@ -35,14 +44,15 @@ async function loadTopics(client) {
 }
 
 export async function loadWorldRealm2029({ client }) {
-  const [docs, families, topics, series] = await Promise.allSettled([
+  const [docs, families, topics, series, time] = await Promise.allSettled([
     visibleImages(client.from("gallery_images").select(STREAM_FIELDS).eq("source", "update")).order("stream_at", { ascending: false, nullsFirst: false }).order("id").limit(12).then(rows).then((data) => realmDocs2029(data)),
     loadFamilies2029(client, [16]),
     loadTopics(client),
     client.from("number_series").select("id,name,numbers").eq("is_active", true).order("created_at").limit(24).then(rows).then(realmSeries2029),
+    realmTime2029(client),
   ]);
   const value = (result) => (result.status === "fulfilled" ? result.value : null);
-  return { docs: value(docs), family: value(families)?.[16] || null, topics: value(topics), series: value(series) };
+  return { docs: value(docs), family: value(families)?.[16] || null, topics: value(topics), series: value(series), time: value(time) };
 }
 
 // "מה הקהילה חוקרת" בנוי ומוכן: top_collective נותן את רשימת המספרים, ומספר החוקרים נקרא מ־entity_collective_count, המקור הקנוני. אבל שכבת הקריאה הציבורית (public-reading-deploy/transport.js, חבילה 7) עוד אינה מתירה אותם.

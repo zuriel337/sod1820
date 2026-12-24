@@ -5,6 +5,8 @@ import { extractCandidates } from "../analysisFlow.js";
 
 const EDGE = /^[^א-ת]+|[^א-ת]+$/g;
 const cleanPhrase = s => String(s || "").replace(/["'׳״’]/g, "").replace(/[*_~\-–—־]/g, " ").replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, " ").replace(EDGE, "").replace(/\s+/g, " ").trim();
+// «ובהתאם לכך הפסוק: X = 5»: what stands before the colon introduces the finding and is not part of it.
+const LEAD_IN = /^[^=]*:\s+(?=[^=:]*[א-ת][^=:]*=)/;
 const CLAIM_LINE = /[א-ת][^=]*=\s*\d{1,6}(?!\d)/;
 
 export function intakeClaims(text) {
@@ -12,7 +14,7 @@ export function intakeClaims(text) {
   for (const raw of String(text || "").split(/\r?\n/)) {
     const line = raw.trim();
     if (!CLAIM_LINE.test(line)) continue;
-    const plain = line.replace(/[*_~]/g, " ").replace(/\s+/g, " ").trim();
+    const plain = line.replace(/[*_~]/g, " ").replace(/\s+/g, " ").trim().replace(LEAD_IN, "");
     const found = extractCandidates(plain).filter(c => c.type === "explicit-claim" && Number.isInteger(c.value));
     // More than one «phrase = number» on a line: every one must be read, or the whole line goes to review.
     const told = (plain.match(/=\s*\d{1,6}(?!\d)/g) || []).length;

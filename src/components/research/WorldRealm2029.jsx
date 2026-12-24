@@ -7,7 +7,7 @@ import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
 import { COLLECTIVE_READ_ADMITTED_2029, loadWorldRealm2029 } from "../../lib/research/worldRealm2029.js";
-import { TIME_DISCOVERIES } from "../../lib/research/timeDiscoveries2029.js";
+import { currentYears2029, yearLabel2029 } from "../../lib/research/gematriaTime2029.js";
 import { NumberLink2029 } from "./ResearchNumbers2029.jsx";
 import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
 import { communityStreamHref } from "../../lib/community/communityStreamLocation2029.js";
@@ -75,7 +75,6 @@ export default function WorldRealm2029({ onSearch }) {
   // null = עוד נטען. ריק = הקריאה לא ענתה, וזה נאמר במקום להיראות כמו "אין חומר".
   const show = (value, draw, Tag = "span") => (value === null ? null : value.length ? draw(value) : <Tag className="wr29-quiet">לא נטען כרגע. אפשר להיכנס מהקישור שמתחת.</Tag>);
   const part = (key, draw, tag) => show(realm ? realm[key] || [] : null, draw, tag);
-  const now = TIME_DISCOVERIES.find((item) => item.value === 787);
   return <div className="r29 tr29 wr29" dir="rtl" data-world-return-pending={realm ? undefined : ""} aria-busy={!realm}>
     <Room id="stream" icon="gallery" title="זרם המציאות" wide doors={<Link to="/reality">לכל התיעודים</Link>}>
       <div className="wr29-pictures">{part("docs", (docs) => docs.map((doc) => <Picture key={doc.id} doc={doc} />))}</div>
@@ -89,8 +88,9 @@ export default function WorldRealm2029({ onSearch }) {
     </Room>
 
     <Room id="time" branch="end" icon="now" title="העת הזאת" doors={<><Link to="/#hl29-now">לכל גילויי השנה</Link><Link to="/timeline">ציר האירועים והשנים</Link></>}>
-      <p className="wr29-time"><b dir="ltr"><GemValue2029 value={now.value} phrase={now.phrase} method={now.method} /></b>
-        <span><GemExpression2029 phrase={now.phrase} value={now.value} method={now.method} /></span><small>שנת תשפ״ז</small></p>
+      <div className="wr29-time">{part("time", ([now]) => <><b dir="ltr"><GemValue2029 value={now.value} phrase={now.phrase} method={now.methodKey || now.method} /></b>
+        <span><GemExpression2029 phrase={now.phrase} value={now.value} method={now.methodKey || now.method} /></span>
+        <small>שנת {yearLabel2029({ calendar: "hebrew", year: currentYears2029().hebrew })}{now.method === "רגיל" ? "" : `, ${now.method}`}</small></>)}</div>
     </Room>
 
     <Room id="series" icon="hash" title="סדרות ומשפחות" wide doors={<><Link to="/world?view=explore">לכל המספרים והמילים</Link><Link to="/world?view=access">כל הידע בעולם</Link></>}>

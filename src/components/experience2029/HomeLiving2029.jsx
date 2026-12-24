@@ -673,7 +673,7 @@ function PalaceReview337() {
 }
 
 const River337=lazy(()=>import('../research/RealityRiver2029.jsx'));
-const TimeWindow337=lazy(()=>import('./TimeWindow2029.jsx'));
+const TimeWindow337=lazy(()=>import('./TimeNow2029.jsx'));
 const Five337=lazy(()=>import('./DimensionFiveRow2029.jsx'));
 const BookPromo337=lazy(()=>import('../books2029/royal/promo/HomeBookPromo2029.jsx'));
 function Near337({id,force,children}){
