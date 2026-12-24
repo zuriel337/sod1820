@@ -1,3 +1,5 @@
+import { isOwnerName, publicCreditName, publicLabelText } from "../publicIdentity.js";
+
 function clean(value) {
   if (value == null) return null;
   const text = String(value).trim();
@@ -33,10 +35,10 @@ const SOURCE_LABELS = Object.freeze({
   ranked_enrichment_pilot_v1: "פיילוט העשרת מחקר",
   amit_existing_corpus_stress_test: "קורפוס עמית — בדיקת עומס",
   "SOD1820 research synthesis": "סינתזת מחקר של סוד 1820",
-  "zuriel_research_corpus": "קורפוס המחקר של צוריאל",
-  "zuriel_live_interview": "ראיון מחקר חי עם צוריאל",
-  "Zuriel live interview + historical corpus": "ראיון חי עם צוריאל + קורפוס היסטורי",
-  "ZURIEL_RESEARCH_DIRECTION": "כיוון מחקר של צוריאל",
+  "zuriel_research_corpus": "קורפוס המחקר של המערכת",
+  "zuriel_live_interview": "ראיון מחקר חי",
+  "Zuriel live interview + historical corpus": "ראיון חי + קורפוס היסטורי",
+  "ZURIEL_RESEARCH_DIRECTION": "כיוון מחקר של המערכת",
   "ai:messianic_model_v1": "מודל מחקר משיחי",
   "GPT cross-domain research synthesis from canonical SOD1820 data + external mathematics": "סינתזת מחקר מערכתית של סוד 1820 ומתמטיקה",
   "Itzhak Bentov — A Brief Tour of Higher Consciousness (2nd ed., 2000)": "יצחק בנטוב — מסע קצר אל התודעה הגבוהה",
@@ -228,7 +230,7 @@ function contextualFallbackTitle(row, rawStatement, { typeLabel, sourceLabel } =
   }
 
   if (/\bbinary\s*\(/i.test(text)) return value ? `ייצוג בינארי סביב ${value}` : "בדיקת ייצוג בינארי";
-  if (/^Zuriel research thread:/i.test(text)) return value ? `ציר המחקר של צוריאל סביב ${value}` : "ציר המחקר של צוריאל";
+  if (/^Zuriel research thread:/i.test(text)) return value ? `ציר המחקר של המערכת סביב ${value}` : "ציר המחקר של המערכת";
 
   const startsHebrew = /^[\s"'“”׳״(\d.,:;—-]*[א-ת]/u.test(text);
   if (startsHebrew) {
@@ -264,10 +266,10 @@ function presentationAttribution(row) {
   const attributionIsExplicit = Boolean(explicitType && explicitContributorId);
   const attributionIsTrustedIntake = Boolean(trustedIntakeContributorId);
 
-  const displayName = contributor === "ZURIEL" ? "צוריאל"
+  const displayName = isOwnerName(contributor) ? "מערכת המחקר"
     : contributor === "GPT" ? "מערכת המחקר"
       : contributor === "CLAUDE" ? "מערכת המחקר"
-        : hebrewOnlyLabel(contributor);
+        : hebrewOnlyLabel(publicCreditName(contributor));
 
   if (hasValidContributorId && (attributionIsExplicit || attributionIsTrustedIntake)) {
     return {
@@ -316,7 +318,7 @@ export function resolveResearchObjectPresentation(row, { locale = "he" } = {}) {
   const rawStatement = clean(row?.statement);
   const humanTitle = clean(resolved.variant.title);
   const humanSummary = clean(resolved.variant.summary);
-  const sourceLabelRaw = clean(resolved.variant.source_label) || clean(meta.source_label);
+  const sourceLabelRaw = clean(publicLabelText(clean(resolved.variant.source_label) || clean(meta.source_label)));
   const sourceLabel = requestedBase === "he"
     ? (safeHebrewPrimaryTitle(sourceLabelRaw, null) || humanizeResearchSource(row?.source, row?.source_ref))
     : (sourceLabelRaw || clean(row?.source));

@@ -47,7 +47,14 @@ for (const width of [390, 1440]) test(`${width}: one word, one answer in the hea
   closed = [];
   const { context, page } = await open(width, '/');
   await page.locator('.h29-royal-search input').waitFor();
-  const before = await page.locator('.h29-royal-search').boundingBox();
+  // ZURIEL 24.12.2026: the search does not lead the Home. The first screen is the name, the two doors and the open rooms; the field waits below them.
+  assert.equal(await page.locator('.entry337 .h29-royal-search').count(), 0);
+  const order = await page.evaluate(() => ['.entry337 h1', '.doors337', '.review337', '#arrivals', '.h29-royal-search'].map((selector) => document.querySelector(selector).getBoundingClientRect().top + scrollY));
+  assert.deepEqual(order, [...order].sort((a, b) => a - b), 'name, doors, rooms, stream, search');
+  assert.ok(order.at(-1) >= page.viewportSize().height, `the field is below the first screen: ${order.at(-1)}`);
+  await page.locator('.h29-royal-search').scrollIntoViewIfNeeded(); await page.waitForTimeout(1200);
+  const place = () => page.locator('.h29-royal-search').evaluate((el) => { const b = el.getBoundingClientRect(); return { x: b.x, y: Math.round(b.y + scrollY), width: b.width, height: b.height }; });
+  const before = await place();
   for (const word of ['358', 'היכל', 'משיח', 'צפנים']) {
     const home = await results(page, 'home', word);
     if (word === '358') { assert.equal(home[0], '/number/358'); assert.ok(home.some((href) => href.startsWith('/topic/'))); }
@@ -64,9 +71,9 @@ for (const width of [390, 1440]) test(`${width}: one word, one answer in the hea
   }
   // The list lies over the page: the field, its scope choice and what is below do not move.
   await results(page, 'home', 'היכל');
-  assert.deepEqual(await page.locator('.h29-royal-search').boundingBox(), before);
-  const list = await page.locator(RESULTS.home).boundingBox();
-  assert.ok(list.x >= 0 && list.x + list.width <= width && list.y >= before.y + before.height, JSON.stringify(list));
+  assert.deepEqual(await place(), before);
+  const list = await page.locator(RESULTS.home).boundingBox(), form = await page.locator('.h29-royal-search').boundingBox();
+  assert.ok(list.x >= 0 && list.x + list.width <= width && list.y >= form.y + form.height, JSON.stringify(list));
   const hit = await page.locator(`${RESULTS.home} a`).first().evaluate((a) => { const b = a.getBoundingClientRect(); return a.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)); });
   assert.ok(hit, 'the first result is on top and can be pressed');
   // Keyboard: down into the list, up back to the field, Escape closes.

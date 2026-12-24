@@ -6,7 +6,7 @@ import { HOME_SEARCH_SCOPES, homeSearchHref } from "../../lib/homeSearch2029.js"
 // The results of the site search (package 17) load with the first typed letter; the form itself is drawn, and works, without them.
 const Suggestions = React.lazy(() => import("./SiteSearch2029.jsx").then(module => ({ default: module.SiteSearchInline2029 })));
 
-// The Home opening search (ZURIEL 2.12.2026): the field, the where-to-search choice and the submit. Destinations and rules: lib/homeSearch2029.js.
+// The Home search (ZURIEL 2.12.2026; its place is below the rooms since 24.12.2026): the field, the where-to-search choice and the submit. Destinations and rules: lib/homeSearch2029.js.
 export default function HomeSearch2029({ onNavigate }) {
   const navigate = useNavigate();
   const [scopeKey, setScopeKey] = useState("posts");

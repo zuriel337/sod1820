@@ -4,6 +4,7 @@ import { worldStudyHref, worldNodeLocation } from "./worldLandingNavigation.js";
 import { canonicalTopicSlug } from "./topicCanonicalSlugAliases.js";
 import { channelUpdateOccurrenceId } from "./worldContributorSourceLocator.js";
 import { worldPreviewMaterialExclusion } from "./worldPreviewMaterialScope.js";
+import { publicCreditName } from "../publicIdentity.js";
 
 // Public references from the reviewed Life Tree map. Names, activity and
 // permissions are resolved from nodes on each read, never from the query string.
@@ -183,7 +184,7 @@ export async function readLensPage(family, item, {admin,signal,cursor = {offset:
     if (kind === "number" && row.value !== item.value) continue;
     const matches = parts(row).filter(p=>terms.includes(p));
     if (terms.length && (!matches.length || (batch && row.terms?.some(t=>terms.includes(t))))) continue;
-    links.push({id:row.id,href:worldStudyHref(row.id),statement:row.statement,credit:row.contributor,
+    links.push({id:row.id,href:worldStudyHref(row.id),statement:row.statement,credit:publicCreditName(row.contributor) || "ממצא המערכת",
       scope:row.privacy_scope,status:row.status,kind,matches,quoted:matches.filter(t=>witnessed(source?.text,t))});
   }
   const next = more ? {batch,offset:offset+pageSize} : moreSources ? {batch:batch+12,offset:0}

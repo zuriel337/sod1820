@@ -597,7 +597,6 @@ function shortFront337(series, feed, updates, resume, navigate, ready, worldOpen
   const pick=mapped.find(a=>!known.has(a.href)&&!known.has(a.title))||mapped[0];
   const opening=many('section',{className:'entry337', 'aria-label':HOME_FIRST_WORDS.heading, children:[
     h('h1',{children:h('span',{children:'סוד 1820'})}),
-    h(HomeSearch2029,{onNavigate:navigate}),
     many('nav',{className:'doors337','aria-label':T.gates,'data-home-gates':'start-language',children:[
       gate('/start',T.gateStart,'M4 20V9a8 8 0 0 1 16 0v11M2 20h20M8 20V10a4 4 0 0 1 8 0v10M12 2v2'),
       gate(LANGUAGE_GATE,T.gateLanguage,'M3 5h11M8 2v3M12 5q-1 8-9 12M5 9q2 5 6 6M12 21l5-12 5 12M14 17h6')
@@ -614,6 +613,8 @@ function shortFront337(series, feed, updates, resume, navigate, ready, worldOpen
   ]})});
   return many(L.Fragment,{children:[opening, document.documentElement.dataset.palace337 ? h(PalaceReview337,{}) : null, resume,
    worldOpen&&h(Near337,{id:'arrivals',force:!!target,children:h(River337,{compact337:true,targetImageId:target})}),
+   // ZURIEL 24.12.2026: the search does not lead the Home. It waits below the open rooms, the Hall's gates and the reality stream, whole as it was.
+   h('div',{className:'seek337',children:h(HomeSearch2029,{onNavigate:navigate})}),
    updates,
    h(Near337,{id:'home-dimension-five',children:h(Five337,{surface:'home',category337:category})}),
    orGeulaOpen&&h(Near337,{id:'home-or-geula',children:h(HomeStories337,{entry:'home'})}),

@@ -27,7 +27,7 @@
 .ssi29{--ssi-gold:var(--q-key,var(--gold,var(--s29-accent-text)));--ssi-dim:var(--q-mid,var(--mut,var(--s29-muted)));--ssi-line:color-mix(in srgb,var(--ssi-gold) 22%,transparent);min-width:0;box-sizing:border-box;text-align:start;font:400 16px/1.5 var(--s29-font-ui)}
 .ssi29[data-at=home]{position:absolute;inset:calc(100% + 8px) 0 auto;z-index:20;max-height:min(58vh,460px);overflow:auto;overscroll-behavior:contain;padding:6px 16px 10px;border:1px solid var(--ssi-line);border-radius:22px;background:var(--q-field,var(--s29-panel));color:var(--q-fg,var(--s29-ink));box-shadow:0 20px 48px #0007}
 .h29-royal-search:has(>.ssi29){position:relative}
-.entry337:has(.ssi29){z-index:3}
+.seek337:has(.ssi29){z-index:3}
 .ssi29[data-at=hall]{width:min(100%,640px);margin:14px auto 6px}
 .ssi29.ssi29 p{margin:0;display:flex;align-items:center;gap:10px;min-height:38px;max-width:none;text-align:start;color:var(--ssi-dim);font-size:15px}
 .ssi29.ssi29 p button{min-height:44px;padding:0 8px;border:0;background:none;color:var(--ssi-gold);font:inherit;cursor:pointer}

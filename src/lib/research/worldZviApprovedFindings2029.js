@@ -5,6 +5,7 @@ import { universalFindingId } from "./universalFinding.js";
 import { researchPublicStatusPresentation, resolveResearchObjectPresentation } from "./researchObjectPresentation.js";
 import { fullscanResearchIdForOccurrence, readFullscanDisplaySource } from "./tzviFullscanSourceProjection.js";
 import { documentedClaimPartition } from "./worldFindingClusters.js";
+import { publicCreditName } from "../publicIdentity.js";
 
 // This reader is bounded to the existing public contributor view. The source
 // contributor is provenance, not a claim that the source owner authored a row.
@@ -96,7 +97,7 @@ function project(row, { reviewed = false, contributorId = ZVI_SOURCE_CONTRIBUTOR
     verificationState: null,
     title: chars.slice(0, 240).join("") || (governance.verified ? "ממצא ציבורי מאושר" : "ממצא ציבורי"),
     summaryTruncated: chars.length > 240,
-    contributor: text(row.contributor) || null,
+    contributor: publicCreditName(text(row.contributor)) || null,
     kindLabel: KIND_LABELS[text(row.kind).toLowerCase()] || "ממצא מחקר",
     roleLabel: ROLE_LABELS[researchRole(row)] || null,
     status: text(row.status).toLowerCase(),

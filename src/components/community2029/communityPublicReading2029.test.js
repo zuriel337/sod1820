@@ -12,6 +12,7 @@ import { numberPageHref } from "../../lib/research/numberPageAddress.js";
 import { readGuestName } from "../../lib/community/communityGuestApi.js";
 import { reviewedCommunityAccountId } from "../../lib/community/communityCanonicalIdentity2029.js";
 import { communityShareOwnWords } from "../../lib/community/communityShareHandoff.js";
+import { publicSpeakerName } from "../../lib/publicIdentity.js";
 
 // Execute the actual component and effect bodies with isolated hooks/transports.
 // This is a focused unit harness, not a browser or a replacement authorization model.
@@ -59,7 +60,7 @@ async function harness(file, names, overrides = {}) {
     publicStats: { messages: 1 }, normalizeCommunityThreadFocus, legacyLikeCount,
     // Pure helpers the components call while rendering/normalizing (guest name memory #1243, reviewed account link 59694e8bb);
     // the real implementations run, never opaque placeholders.
-    readGuestName, reviewedCommunityAccountId,
+    readGuestName, reviewedCommunityAccountId, publicSpeakerName,
     UUID_PATTERN: /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
     communityAccountReturnHref, communityChatHref, communityPersonReturnHref, communityReadingReturnHref, personalMessagesReturnHref: () => null,
     writerPersonalHref: module => `/2029/me/${module}`,
