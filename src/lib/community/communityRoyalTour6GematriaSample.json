@@ -1,10 +1,90 @@
-[
-{"id":"a9bcb35a-0925-4faa-8c3d-418e462882e1","phrase":"תיקון כל התיקונים","ragil":1237,"gadol":2447,"siduri":193,"kadmi":5117,"source":"סלי מור","created_at":"2026-12-24T17:31:56.624541+00:00"},
-{"id":"70b1c56b-a034-4d38-9d3f-050954b83327","phrase":"מתוקן בעץ הדעת","ragil":1237,"gadol":2697,"siduri":157,"kadmi":5119,"source":"סלי מור","created_at":"2026-12-24T15:44:29.439172+00:00"},
-{"id":"3bad6694-fda8-4666-8344-f37258ce4b78","phrase":"בחירות לכנסת","ragil":1186,"gadol":1186,"siduri":142,"kadmi":4530,"source":"יצחק שחר קנדרו","created_at":"2026-12-09T00:46:40.719581+00:00"},
-{"id":"5695bc3b-2eef-48d2-a0ec-8b610e2cd958","phrase":"ממשלת השמאל","ragil":1186,"gadol":1186,"siduri":133,"kadmi":4346,"source":"יצחק שחר קנדרו","created_at":"2026-12-09T00:43:14.939472+00:00"},
-{"id":"e347b5d8-29f5-4b6c-a926-dd521706cee1","phrase":"גוש הימין חמישים וחמש","ragil":1186,"gadol":2396,"siduri":205,"kadmi":4415,"source":"יצחק שחר קנדרו","created_at":"2026-12-09T00:43:14.939472+00:00"},
-{"id":"6f606146-adcb-47ed-aec4-04e9e4134666","phrase":"ממשלת שינוי","ragil":1186,"gadol":1186,"siduri":142,"kadmi":4406,"source":"יצחק שחר קנדרו","created_at":"2026-12-09T00:43:14.939472+00:00"},
-{"id":"e0e03d55-39e8-4d2c-813c-21e87a2f9430","phrase":"הימין נגד השמאל תשפז","ragil":1335,"gadol":1985,"siduri":192,"kadmi":5060,"source":"יניב לוי","created_at":"2026-12-06T17:29:03.813626+00:00"},
-{"id":"36acbdee-3d21-4209-ae12-54e323fd9e3f","phrase":"המחדש בטובו בכל יום תמיד מעשה בראשית סוד יהוה","ragil":2368,"gadol":2928,"siduri":361,"kadmi":8919,"source":"סלי מור","created_at":"2026-12-10T10:29:47.37142+00:00"}
-]
+{
+ "latest_groups": [
+  {
+   "value": 1237,
+   "is_anchor": true,
+   "latest_at": "2026-12-24T17:31:56.624541+00:00",
+   "credit_name": "סלי מור",
+   "credit_slug": "sali-mor",
+   "total_count": 3,
+   "members": [
+    {
+     "id": "a9bcb35a-0925-4faa-8c3d-418e462882e1",
+     "value": 1237,
+     "method": "רגיל",
+     "phrase": "תיקון כל התיקונים",
+     "created_at": "2026-12-24T17:31:56.624541+00:00",
+     "method_label": "רגיל"
+    },
+    {
+     "id": "70b1c56b-a034-4d38-9d3f-050954b83327",
+     "value": 1237,
+     "method": "רגיל",
+     "phrase": "מתוקן בעץ הדעת",
+     "created_at": "2026-12-24T15:44:29.439172+00:00",
+     "method_label": "רגיל"
+    }
+   ]
+  },
+  {
+   "value": 2368,
+   "is_anchor": false,
+   "latest_at": "2026-12-10T10:29:47.37142+00:00",
+   "credit_name": "סלי מור",
+   "credit_slug": "sali-mor",
+   "total_count": 2,
+   "members": [
+    {
+     "id": "36acbdee-3d21-4209-ae12-54e323fd9e3f",
+     "value": 2368,
+     "method": "רגיל",
+     "phrase": "המחדש בטובו בכל יום תמיד מעשה בראשית סוד יהוה",
+     "created_at": "2026-12-10T10:29:47.37142+00:00",
+     "method_label": "רגיל"
+    }
+   ]
+  },
+  {
+   "value": 1186,
+   "is_anchor": false,
+   "latest_at": "2026-12-09T00:46:40.719581+00:00",
+   "credit_name": "יצחק שחר קנדרו",
+   "credit_slug": "shachar-kandro",
+   "total_count": 4,
+   "members": [
+    {
+     "id": "3bad6694-fda8-4666-8344-f37258ce4b78",
+     "value": 1186,
+     "method": "רגיל",
+     "phrase": "בחירות לכנסת",
+     "created_at": "2026-12-09T00:46:40.719581+00:00",
+     "method_label": "רגיל"
+    },
+    {
+     "id": "e347b5d8-29f5-4b6c-a926-dd521706cee1",
+     "value": 1186,
+     "method": "רגיל",
+     "phrase": "גוש הימין חמישים וחמש",
+     "created_at": "2026-12-09T00:43:14.939472+00:00",
+     "method_label": "רגיל"
+    },
+    {
+     "id": "6f606146-adcb-47ed-aec4-04e9e4134666",
+     "value": 1186,
+     "method": "רגיל",
+     "phrase": "ממשלת שינוי",
+     "created_at": "2026-12-09T00:43:14.939472+00:00",
+     "method_label": "רגיל"
+    },
+    {
+     "id": "5695bc3b-2eef-48d2-a0ec-8b610e2cd958",
+     "value": 1186,
+     "method": "רגיל",
+     "phrase": "ממשלת השמאל",
+     "created_at": "2026-12-09T00:43:14.939472+00:00",
+     "method_label": "רגיל"
+    }
+   ]
+  }
+ ]
+}

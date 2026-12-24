@@ -160,20 +160,21 @@
   .t6 .t6-menu-item{flex:1 1 0;min-inline-size:0;justify-content:center;padding-inline:8px;font-size:.95rem}
 }
 
-/* Gematria a member of the community added to the library (337, 24.12.2026): the value is the large numeral of the entry, the phrases that equal it sit beside it. */
-.t6 .t6-gem{padding-block:10px 12px;border-block-end:1px solid var(--rt-hair)}
-.t6 .t6-gem-by{margin:0 0 6px;font-size:.88rem;color:var(--rt-soft)}
-.t6 .t6-gem-by b{color:var(--rt-ink);font-weight:700}
-.t6 .t6-gem-body{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;min-inline-size:0}
-.t6 .t6-gem-value{display:inline-flex;flex-direction:column;align-items:center;margin:0;line-height:1}
-.t6 .t6-gem-value b{font:800 clamp(2.2rem,8vw,3.2rem)/1.05 var(--s29-font-numeric,var(--s29-font-display,inherit));font-variant-numeric:tabular-nums;background:var(--rt-numeral);-webkit-background-clip:text;background-clip:text;color:transparent;padding-block-end:2px}
-.t6 .t6-gem-value small{font-size:.74rem;color:var(--rt-faint,var(--rt-soft));margin-block-start:2px}
-.t6 .t6-gem-phrases{flex:1 1 220px;min-inline-size:0;list-style:none;margin:0;padding:0;display:grid;gap:5px;border-inline-start:2px solid var(--rt-gold-line,var(--rt-hair));padding-inline-start:14px}
-.t6 .t6-gem-phrase{font-size:1.12rem;line-height:1.5;color:var(--rt-ink);overflow-wrap:anywhere}
-.t6 .t6-gem-methods{display:flex;flex-wrap:wrap;gap:2px 14px;margin-block-start:2px;font-size:.84rem;color:var(--rt-soft);font-variant-numeric:tabular-nums}
-.t6 .t6-gem-methods small{color:var(--rt-faint,var(--rt-soft))}
-.t6 .t6-gem-more{font-size:.86rem;color:var(--rt-soft)}
-.t6 .t6-gem-foot{margin:6px 0 0;font-size:.88rem}
-.t6 .t6-gem-foot a{color:var(--rt-gold-text);text-decoration-line:underline;text-underline-offset:3px}
-.t6 .t6-gem-foot a:focus-visible{outline:2px solid var(--rt-gold-text);outline-offset:3px;border-radius:4px}
-@media (max-width:720px){.t6 .t6-gem-body{gap:4px 16px}.t6 .t6-gem-phrases{flex-basis:100%}}
+/* Gematria a member of the community added to the library (337, 24.12.2026): one line each, the number in the sapphire medallion with the gold ring (as on the Home row), the phrase beside it. */
+.t6 .t6-gem{display:flex;align-items:center;gap:14px;padding-block:10px;border-block-end:1px solid var(--rt-hair);min-inline-size:0}
+.t6 .t6-gem-medal{--r29-medal:76px;--r29-hue:var(--r29-sapphire);--tr29-deep:color-mix(in oklab,var(--r29-sapphire) 48%,black);position:relative;overflow:visible;flex:none;font:700 23px/1 var(--s29-font-numeric);
+  color:color-mix(in oklab,var(--r29-gold) 62%,var(--r29-shine));
+  background:radial-gradient(circle at 36% 20%,color-mix(in oklab,var(--r29-sapphire) 92%,black),color-mix(in oklab,var(--r29-sapphire) 76%,black) 46%,var(--tr29-deep) 100%)}
+.t6 .t6-gem-medal::before{content:"";position:absolute;inset:-6%;background:url("../research/media/treasury/ring.webp") center/contain no-repeat;pointer-events:none;transition:filter .3s}
+.t6 .t6-gem-medal:hover::before{filter:brightness(1.18) saturate(1.1)}
+.t6 .t6-gem-medal[data-long]{font-size:19px}
+.t6 .t6-gem-medal[data-huge]{font-size:12px}
+.t6 .t6-gem-num{position:relative;display:grid;place-items:center;inline-size:100%;block-size:100%;border-radius:50%;background:linear-gradient(var(--r29-shine),var(--r29-gold));background-clip:text;-webkit-background-clip:text;color:transparent}
+@media(forced-colors:active){.t6 .t6-gem-num{background:none;color:CanvasText}}
+.t6 .t6-gem-words{display:grid;justify-items:start;min-inline-size:0;line-height:1.45}
+.t6 .t6-gem-words strong{font-size:1.05rem;font-weight:600;color:var(--rt-ink);overflow-wrap:anywhere}
+.t6 .t6-gem-words strong i{font-style:normal;font-weight:400;font-size:.85rem;color:var(--rt-soft)}
+.t6 .t6-gem-words small{font-size:.84rem;color:var(--rt-soft)}
+.t6 .t6-gem-words small a{color:var(--rt-gold-text);text-decoration:none;padding-block:6px}
+.t6 .t6-gem-words a:focus-visible,.t6 .t6-gem [role=button]:focus-visible{outline:2px solid var(--rt-gold-text);outline-offset:3px;border-radius:6px}
+.t6 .t6-gem-num:focus-visible{border-radius:50%}
