@@ -9,7 +9,7 @@ import {
 } from "../../lib/journeys2029/journeyModel2029.js";
 import { proposeJourney } from "../../lib/journeys2029/journeyProposal2029.js";
 import { continueFromRoyal } from "../../lib/journeys2029/journeyWorld2029.js";
-import { journeyReturnFromState, stationFromHash, STATION_ANCHOR } from "../../lib/journeys2029/journeyLinks2029.js";
+import { journeyReturnFromState, journeyStationHref, stationFromHash, STATION_ANCHOR } from "../../lib/journeys2029/journeyLinks2029.js";
 import { useReturnPlace } from "../../lib/returnPlace2029.js";
 import { holdPlace } from "../../lib/historyEntryMemory2029.js";
 import "./journeys2029.css";
@@ -24,6 +24,15 @@ const JourneyGrove2029 = lazy(() => import("./JourneyGrove2029.jsx"));
 const reasonText = (r) => PUBLISH_REASONS[r?.error || r?.reason] || (r?.error === "not_applied" ? "פונקציות המסד של 14א עדיין לא הוחלו." : "הפעולה לא הצליחה. נסו שוב.");
 const houseOf = (stations, fallback = "royal") => stations?.find((s) => s.representation?.house)?.representation?.house || fallback;
 const firstValue = (stations) => { const s = (stations || []).find((x) => x.entity_type === "number" || x.selection?.resultValue); return s ? (Number(s.entity_type === "number" ? s.entity_ref : s.selection.resultValue) || null) : null; };
+// Title and description of a public journey for search and sharing: its own title, its summary, else its first stations.
+export function journeySeo(journey) {
+  const title = String(journey?.title || "").trim() || "מסע";
+  const labels = (journey?.stations || []).map((s) => String(s?.label_key || "").trim()).filter(Boolean);
+  const description = String(journey?.summary || "").trim()
+    || (labels.length ? `מסע של ${labels.length} תחנות: ${labels.slice(0, 4).join(" · ")}${labels.length > 4 ? " ועוד" : ""}` : "מסע מחקר ציבורי באתר סוד 1820.");
+  return { title, description: description.slice(0, 300) };
+}
+
 // The seed a journey grows from, for its new buds: its first number or topic station, or the first computed value.
 function rootOf(stations) {
   const n = (stations || []).find((s) => s.entity_type === "number" && /^\d{1,7}$/.test(s.entity_ref));
@@ -52,7 +61,22 @@ function SandboxNote({ sandbox }) {
 }
 
 // ---------------------------------------------------------------- the journey itself (the reading)
-function Chamber({ station, index, engine, current, onContinue, showPrivate = false }) {
+// The station's own public address, to send to someone: the system share sheet where there is one, else the clipboard.
+function StationLink({ slug, stationKey }) {
+  const [said, setSaid] = useState("");
+  const share = async () => {
+    const url = new URL(journeyStationHref(slug, stationKey), window.location.origin).href;
+    try {
+      if (navigator.share) { await navigator.share({ url }); return; }
+      await navigator.clipboard.writeText(url);
+      setSaid("הקישור לתחנה הועתק");
+    } catch (error) { if (error?.name !== "AbortError") setSaid("לא הצלחנו להעתיק. הכתובת: " + url); }
+  };
+  return <><button type="button" className="j29-link" onClick={share}>קישור לתחנה</button>
+    {said ? <span className="j29-note" role="status">{said}</span> : null}</>;
+}
+
+function Chamber({ station, index, engine, current, onContinue, showPrivate = false, shareSlug = null }) {
   return <li className="j29-chamber" data-n={index + 1} data-size={station.representation?.size || "normal"} data-current={current || undefined}
     id={`${STATION_ANCHOR}${station.station_key}`} tabIndex={current ? -1 : undefined} aria-current={current ? "location" : undefined}>
     <div className="j29-chamber-head">
@@ -66,11 +90,12 @@ function Chamber({ station, index, engine, current, onContinue, showPrivate = fa
     <div className="j29-chamber-foot">
       {station.href ? <a className="j29-link" href={station.href}>לפתוח במקום באתר</a> : null}
       {onContinue ? <button type="button" className="j29-link" onClick={() => onContinue(station)}>להמשיך מכאן במסע שלי</button> : null}
+      {shareSlug ? <StationLink slug={shareSlug} stationKey={station.station_key} /> : null}
     </div>
   </li>;
 }
 
-export function JourneyReading({ title, summary, stations, engine, house, meta = null, actions = null, onContinue = null, showPrivate = false, currentKey = null, before = null }) {
+export function JourneyReading({ title, summary, stations, engine, house, meta = null, actions = null, onContinue = null, showPrivate = false, currentKey = null, before = null, shareSlug = null }) {
   return <article className="j29-house" data-house={house || houseOf(stations)}>
     {before}
     <header className="j29-head">
@@ -81,7 +106,7 @@ export function JourneyReading({ title, summary, stations, engine, house, meta =
     </header>
     <ol className="j29-thread" aria-label="תחנות המסע">
       {stations.map((s, i) => <Chamber key={s.station_key || i} station={s} index={i} engine={engine} onContinue={onContinue} showPrivate={showPrivate}
-        current={Boolean(currentKey) && s.station_key === currentKey} />)}
+        current={Boolean(currentKey) && s.station_key === currentKey} shareSlug={shareSlug} />)}
     </ol>
   </article>;
 }
@@ -97,10 +122,12 @@ function ReturnRow({ back, go }) {
   }}>{back.text}</a></nav>;
 }
 
-function PublicJourney({ slug, store, engine, go, signedIn, hash = "", navState = null }) {
+function PublicJourney({ slug, store, engine, go, signedIn, hash = "", navState = null, onRead = null }) {
   const [state, setState] = useState({ loading: true });
   const [phase, run] = useOperation();
   useEffect(() => { let live = true; store.publicJourney(slug).then((r) => live && setState({ loading: false, ...r })); return () => { live = false; }; }, [slug, store]);
+  // Open Index Law: a public journey has its own title and description; a missing or hidden one is never indexed.
+  useEffect(() => { if (!state.loading && onRead) onRead(state.ok ? journeySeo(state) : null); }, [state, onRead]);
   // Opened at a station: only one the public reading holds. A station that was removed or became private opens the journey from its start.
   const wanted = stationFromHash(hash);
   const currentKey = state.ok && wanted && state.stations.some((s) => s.station_key === wanted) ? wanted : null;
@@ -132,7 +159,7 @@ function PublicJourney({ slug, store, engine, go, signedIn, hash = "", navState 
   return <>
     <ElsOperationMeter2029 phase={phase} />
     <JourneyReading title={state.title} summary={state.summary} stations={state.stations} engine={engine} house={journeyHouse(state, state.stations)}
-      currentKey={currentKey} before={<ReturnRow back={back} go={go} />}
+      currentKey={currentKey} before={<ReturnRow back={back} go={go} />} shareSlug={state.slug || slug}
       meta={<>{state.author_name ? <span>מאת {state.author_name}</span> : null}<span>{state.stations.length} תחנות</span>
         {state.published_at ? <span>פורסם {dayText(state.published_at)}</span> : null}
         {state.forked_from ? <a href={journeyHref(state.forked_from.slug)}>הסתעף מ״{state.forked_from.title}״</a> : null}
@@ -529,11 +556,11 @@ function Studio({ id, store, engine, sources, go, sandbox }) {
 }
 
 // ---------------------------------------------------------------- the router of the surface
-export default function JourneysApp2029({ pathname, hash = "", navState = null, go, store, engine, sources, signedIn = false, sandbox = false }) {
+export default function JourneysApp2029({ pathname, hash = "", navState = null, onPublicRead = null, go, store, engine, sources, signedIn = false, sandbox = false }) {
   const route = useMemo(() => parseJourneysPath(pathname), [pathname]);
   let body;
   if (route.view === "library") body = <Library store={store} engine={engine} sources={sources} go={go} signedIn={signedIn} sandbox={sandbox} />;
-  else if (route.view === "journey") body = <PublicJourney key={route.slug} slug={route.slug} store={store} engine={engine} go={go} signedIn={signedIn} hash={hash} navState={navState} />;
+  else if (route.view === "journey") body = <PublicJourney key={route.slug} slug={route.slug} store={store} engine={engine} go={go} signedIn={signedIn} hash={hash} navState={navState} onRead={onPublicRead} />;
   else if (route.view === "mine") body = signedIn ? <Mine store={store} go={go} sandbox={sandbox} /> : <SignIn />;
   else if (route.view === "studio") body = signedIn ? <Studio key={route.id || "new"} id={route.id || "new"} store={store} engine={engine} sources={sources} go={go} sandbox={sandbox} /> : <SignIn />;
   else body = <NotFound go={go} />;

@@ -480,3 +480,18 @@ test("a station in Ahavat Torah keeps the exact page and passage (books session'
   assert.equal(href("/book/other/noach#p47"), "/book/other/noach");
   assert.equal(href("/book/ahavat-torah/museum?lens=scribe&d=1"), "/book/ahavat-torah/museum", "a lens travels in the locator, not the address");
 });
+
+test("a public journey names itself for search and sharing (Open Index Law); a missing one is never indexed", async () => {
+  const { readFileSync } = await import("node:fs");
+  const app = readFileSync(new URL("../src/components/journeys2029/JourneysApp2029.jsx", import.meta.url), "utf8");
+  const page = readFileSync(new URL("../src/pages/Journeys2029Page.jsx", import.meta.url), "utf8");
+  assert.match(page, /onPublicRead=\{onPublicRead\}/);
+  assert.match(page, /noindex: true/);
+  assert.match(app, /export function journeySeo/);
+  // journeySeo is plain: evaluate it on its own (the component module needs a DOM)
+  const body = app.slice(app.indexOf("export function journeySeo"), app.indexOf("// The seed a journey grows from"));
+  const journeySeo = new Function(`${body.replace("export ", "")}; return journeySeo;`)();
+  assert.deepEqual(journeySeo({ title: "מסע 1237", summary: "קורונה, תשובה ודוד", stations: [] }), { title: "מסע 1237", description: "קורונה, תשובה ודוד" });
+  assert.equal(journeySeo({ title: "מסע", stations: ["א", "ב", "ג", "ד", "ה"].map((l) => ({ label_key: l })) }).description, "מסע של 5 תחנות: א · ב · ג · ד ועוד");
+  assert.equal(journeySeo({ title: " ", stations: [] }).title, "מסע");
+});

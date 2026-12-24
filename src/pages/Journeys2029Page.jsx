@@ -29,14 +29,20 @@ export default function Journeys2029Page() {
   const sources = useMemo(() => createSiteJourneySources({ client: supabase }), []);
   const engine = useMemo(() => createJourneyEngine(sources), [sources]);
   const go = useCallback((to, opts) => navigate(to, opts), [navigate]);
+  // A public journey names itself once it is read (JourneysApp2029 → journeySeo); a missing or hidden one is noindex.
+  const onPublicRead = useCallback((seo) => {
+    applySeo(seo ? { title: seo.title, description: seo.description, path: location.pathname }
+      : { title: "המסע אינו זמין", description: "", path: location.pathname, noindex: true });
+  }, [location.pathname]);
   useEffect(() => {
+    if (route.view === "journey") return;   // set on read, above
     const seo = SEO[route.view];
     // Private areas (studio, my journeys) and a missing journey are never indexed; a public journey sets its own title on read.
     applySeo({ title: seo?.title || "המסעות שלי", description: seo?.description || "", path: location.pathname, noindex: !seo });
   }, [route.view, location.pathname]);
   return <Locked flag="lock_journeys" requireFlag allowAdminView>
     <Sod2029Shell surface="journeys" symbol={<NavigationIcon2029 name="journey" />} title="מסעות" description="מסעות מחקר מלכותיים">
-      <JourneysApp2029 pathname={location.pathname} hash={location.hash} navState={location.state} go={go} store={store} engine={engine} sources={sources} signedIn={Boolean(user)} />
+      <JourneysApp2029 pathname={location.pathname} hash={location.hash} navState={location.state} onPublicRead={onPublicRead} go={go} store={store} engine={engine} sources={sources} signedIn={Boolean(user)} />
     </Sod2029Shell>
   </Locked>;
 }
