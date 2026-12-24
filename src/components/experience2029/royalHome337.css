@@ -253,7 +253,7 @@ html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=
  & .seek337{position:relative;color:var(--q-fg);padding:26px 0 18px}
  & .seek337 .h29-royal-search{width:100%!important;max-width:520px;margin-inline:auto;display:flex;flex-direction:column;gap:8px}
  & .seek337 .h29-royal-search-row{height:54px!important;padding:3px!important;min-height:0!important;background:var(--q-field)!important;border-radius:32px!important;border-color:var(--sand337)!important}
- & .seek337 .h29-royal-search-row:focus-within {outline:2px solid var(--q-key);outline-offset:-1px}
+ & .seek337 .h29-royal-search-row:focus-within {outline:2px solid var(--q-key);outline-offset:-2px}
  & .seek337 .h29-royal-search-row input:focus-visible{outline:none!important;box-shadow:none!important}
  & .seek337 .h29-royal-search-row :is(input,button){min-height:44px!important;height:46px!important;font-size:17px!important;padding-inline:16px!important}
  & .seek337 input{color:var(--q-fg)!important}

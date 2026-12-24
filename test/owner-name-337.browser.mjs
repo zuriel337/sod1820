@@ -27,7 +27,6 @@ const TABLES = [[/\/rpc\/community_feed_page\w*$/, () => [message(51), message(5
 before(async () => {
   fixture = await startFixture({ supabase: ({ url }) => {
     if (url.pathname.endsWith('/site_flags')) return { body: FLAGS.map((key) => ({ key, enabled: false, mode: 'all', message: null })) };
-    if (process.env.OWNER_NAME_TRACE) console.log(`# ${url.pathname}`);
     const table = TABLES.find(([path]) => path.test(url.pathname));
     return table ? { body: table[1]() } : null;
   } });
@@ -50,12 +49,15 @@ async function read(path) {
 }
 
 test('the name of a writer is shown, and the name of the owner is shown nowhere', async () => {
-  const shown = [], leaks = [];
-  for (const path of PAGES) {
-    name = WRITER; if ((await read(path)).includes(WRITER)) shown.push(path);
-    name = OWNER; const line = (await read(path)).split('\n').find((text) => /צוריאל|zuriel/i.test(text)); if (line) leaks.push(`${path}: ${line.trim().slice(0, 120)}`);
-  }
+  const pass = async (stored) => {
+    name = stored; const seen = {};
+    for (let i = 0; i < PAGES.length; i += 4) await Promise.all(PAGES.slice(i, i + 4).map(async (path) => { seen[path] = await read(path); }));
+    return seen;
+  };
+  const writer = await pass(WRITER), owner = await pass(OWNER);
+  const shown = PAGES.filter((path) => writer[path].includes(WRITER));
+  const leaks = PAGES.flatMap((path) => { const line = owner[path].split('\n').find((text) => /צוריאל|zuriel/i.test(text)); return line ? [`${path}: ${line.trim().slice(0, 120)}`] : []; });
   console.log(`# a writer's name is shown on: ${shown.join(' ')}`);
   assert.deepEqual(leaks, []);
-  assert.ok(shown.length >= 3, `the rows reached the pages: ${shown.join(' ')}`);
+  for (const path of ['/', '/community/chat', '/world', '/post/owner-name-1', '/codes', '/or-geula']) assert.ok(shown.includes(path), `the rows reached ${path} (seen on ${shown.join(' ')})`);
 });
