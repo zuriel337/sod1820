@@ -17,7 +17,7 @@ export default function WriterDiscoveryFocus2029({ discoveries, name }) {
     </div>
     <ul className="pc-discovery-lines">{first.map(line)}</ul>
     {rest.length || !complete ? <details className="pc-discovery-history" onToggle={event => setOpen(event.currentTarget.open)}>
-      <summary>{rest.length ? `עוד ${rest.length} גילויים בהיסטוריה` : "ההיסטוריה המלאה"}{complete ? "" : " (חלקית)"}</summary>
+      <summary>כל היסטוריית הגילויים ({history.length}{complete ? "" : "+"})</summary>
       {/* The rest of the history is drawn only when it is opened: a long history is not 200 lines of DOM at the first paint. */}
       {open ? <ul className="pc-discovery-lines">{rest.map(line)}</ul> : null}
     </details> : null}
