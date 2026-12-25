@@ -60,14 +60,14 @@ export default function TreeStage2029({ wings, focus = null, onFocus, heart = nu
   useEffect(() => { const state = live.current; if (!state?.tree) return; const from = state.cam; state.at = at; state.drag = 0; const to = camOf(state, at); if (from !== to) state.fly = { from, to, at: performance.now(), long: 1050 }; wake(state); }, [at, plan, frame]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const node = host.current; let alive = true; const state = () => live.current;
-    const place = () => { const a = canvas.current.getBoundingClientRect(), b = node.getBoundingClientRect(); state().shift = [b.left - a.left, b.top - a.top]; };
+    const place = () => { if (!canvas.current) return; const a = canvas.current.getBoundingClientRect(), b = node.getBoundingClientRect(); state().shift = [b.left - a.left, b.top - a.top]; };
     const start = () => import("./treeLight2029.js").then(({ startTreeLight }) => { if (!alive || !state()) return; const light = startTreeLight(canvas.current, turn > 2); if (!light) return; state().light = light; state().low = isLowPowerContext() || undefined; place(); light.size(); light.plant(state().tree, state().frame); canvas.current.dataset.lit = "yes"; wake(state()); }).catch(() => {});
     // A graphics card may let go of a page at any moment. The tree then starts again on a fresh canvas, and after three times it is drawn with the pen.
     const sheet = canvas.current, lost = () => { if (alive) setTurn((old) => old + 1); }; sheet.addEventListener("webglcontextlost", lost);
     const wait = window.requestIdleCallback ? window.requestIdleCallback(start, { timeout: 900 }) : setTimeout(start, 200);
     const watch = new IntersectionObserver(([entry]) => { if (!state()) return; state().seen = entry.isIntersecting; if (entry.isIntersecting) wake(state()); }); watch.observe(node);
     const looks = new MutationObserver(() => { if (state()?.light) { state().light.paint(); wake(state()); } }); looks.observe(document.documentElement, { attributes: true });
-    const size = new ResizeObserver(() => { if (state()?.light) { place(); state().light.size(state().soft); wake(state()); } }); size.observe(canvas.current);
+    const size = new ResizeObserver(() => { if (alive && canvas.current && state()?.light) { place(); state().light.size(state().soft); wake(state()); } }); size.observe(canvas.current);
     const lean = (event) => { if (event.pointerType === "mouse" && state()) { state().aim = [event.clientX / window.innerWidth - .5, event.clientY / window.innerHeight - .5]; wake(state()); } }, back = () => state() && wake(state());
     window.addEventListener("pointermove", lean, { passive: true }); document.addEventListener("visibilitychange", back);
     return () => { alive = false; sheet.removeEventListener("webglcontextlost", lost); (window.cancelIdleCallback || clearTimeout)(wait); watch.disconnect(); looks.disconnect(); size.disconnect(); window.removeEventListener("pointermove", lean); document.removeEventListener("visibilitychange", back); if (state()) { cancelAnimationFrame(state().handle); state().handle = 0; state().light?.stop(); state().light = null; } };

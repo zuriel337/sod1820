@@ -181,3 +181,15 @@ test("the axis is a preview: the release switch keeps the page and the World as 
   assert.match(world, /<Room id="time"/, "the room keeps its address");
   for (const file of ["src/lib/research/revelation2029.js", "src/lib/research/revelationRead2029.js", "src/components/research/Revelation2029.jsx", "src/components/research/RevelationPage2029.jsx"]) assert.doesNotMatch(read(file), /\.(?:insert|upsert|rpc|invoke)\(|getSession|dangerouslySetInnerHTML/, file);
 });
+
+test("one page: the convergence is its heart and the years follow, and the earlier designs are only a comparison", () => {
+  const view = read("src/components/research/Revelation2029.jsx");
+  assert.match(view, /pickOf\("as", REVELATION_WAYS_2029, "whole"\)/, "the plain address opens the axis with the convergence inside it");
+  assert.ok(view.indexOf("<Meeting axis={axis}") < view.indexOf("<Axis {...props} whole={whole} />"), "the heart stands before the years");
+  assert.match(view, /const ways = RESEARCHER_HALLS_REVIEW \? <nav/, "a release shows one design and no switch");
+  // אותו רישום יכול לעמוד גם בלב וגם על הציר: לכל מקום מזהה משלו, והכתובת זוכרת איפה הוא נפתח
+  assert.match(view, /id=\{`rv-\$\{place\}\$\{one\.id\}`\}/);
+  assert.match(view, /id=\{`row-\$\{place\}\$\{one\.id\}`\}/);
+  assert.match(view, /from: !shut && heart \? "heart" : null/);
+  assert.match(view, /className="rv29-branches" role="group"/, "on a phone the five ranks stand in one row");
+});

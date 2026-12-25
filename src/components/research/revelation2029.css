@@ -48,6 +48,7 @@
 .rv29-why .rv29-mark{margin-top:2px}
 .rv29-why b{display:block;font:600 13px/1.5 var(--s29-font-ui);color:var(--r29-gold-ink)}
 .rv29-reasons,.rv29-all{display:grid;justify-items:center;gap:8px}
+.rv29-all>.rv29-why{display:flex;width:min(100%,380px)}
 .rv29-all{gap:14px;padding-top:6px}
 .rv29-more{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 16px;max-width:60ch;font-size:15px;line-height:1.7}
 .rv29-more b{flex-basis:100%;font:600 14px/1.5 var(--s29-font-ui);color:var(--r29-gold-ink)}
@@ -148,6 +149,15 @@
   .rv29-meeting .rv29-why{display:grid;justify-items:center;gap:4px;text-align:center}
   .rv29-meeting .rv29-own .rv29-mark{display:none}
 }
+/* בלב הציר: חמשת הקנים בשורה אחת גם בטלפון, והחוטים יורדים אליהם מן המוקד */
+.rv29-branches{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 2px;width:100%;padding-top:34px}
+.rv29-branches button{display:grid;justify-items:center;align-content:start;gap:7px;min-height:96px;padding:6px 1px 8px;border-bottom:2px solid transparent;color:var(--s29-muted);font:600 13.5px/1.3 var(--s29-font-ui);text-wrap:balance}
+.rv29-branches .rv29-mark{width:28px;height:28px}
+.rv29-branches button[aria-pressed="true"]{color:var(--r29-gold-ink);border-color:var(--r29-gold)}
+.rv29-meeting[data-whole]{gap:22px 30px}
+.rv29.rv29 .rv29-years{padding-top:26px;scroll-margin-top:90px;font-size:clamp(26px,3.2vw,38px)}
+#rv-heart{scroll-margin-top:90px}
+@media (min-width:1000px){.rv29-meeting[data-whole]{gap:110px 30px}}
 @media (max-width:999px){.rv29-meeting>section>header::before{content:"";width:1px;height:34px;background:linear-gradient(transparent,var(--r29-gold))}}
 
 /* סימנים, העמקה, ומבט קצר בעולם */
