@@ -210,7 +210,7 @@ function TopicSurroundings({ golden, shown = [], loading = false }) {
   if (!loading && !all.length) return null;
   return <RoyalRoom2029 id="topic-surroundings" icon="cosmos" title="עוד סביב הנושא">
     {loading ? <div className="sod29-topic-loading">מחבר את מה שעומד סביב הנושא…</div> : null}
-    {numbers.length ? <div className="rr29-near">{numbers.map((row) => <RoyalNumber2029 data-action-id="topic.anchor" key={row.key} value={row.value} to={NUMBER_PAGE_BASE + "/" + row.value} />)}</div> : null}
+    {numbers.length ? <div className="rr29-near">{numbers.map((row) => <RoyalNumber2029 data-action-id="topic.anchor" aria-label={row.value + " חיבור נוסף"} key={row.key} value={row.value} to={NUMBER_PAGE_BASE + "/" + row.value} />)}</div> : null}
     {names.length ? <ul className="rr29-names" data-rank-owner="research_gold_hints_law-v3">
       {names.map((row) => { const inside = <><strong>{row.key}</strong>{row.say ? <span>{row.say}</span> : null}{row.notes.length ? <small>{row.notes.join(", ")}</small> : null}</>;
         return <li key={row.key} data-says={row.say ? "yes" : undefined}>{row.href ? <Link data-action-id="topic.connection" to={row.href}>{inside}</Link> : <span>{inside}</span>}</li>; })}
@@ -745,14 +745,14 @@ function TopicBody() {
   return <RoyalSheet2029 className="rr29-topic" data-entity-type="convergence" data-canonical-slug={projection.slug} data-topic-density={golden?.density || "medium"}>
     <RoyalHeart2029 id="topic-essential" title={gateTitle2029(projection.displayTitle || projection.title, projection.heroNumber)}
       number={projection.heroNumber != null ? <RoyalNumber2029 data-action-id="topic.number" className="sod29-topic-hero-number" value={projection.heroNumber} to={NUMBER_PAGE_BASE + "/" + projection.heroNumber} /> : null}
-      near={secondaryNumbers.length ? secondaryNumbers.map((value) => <RoyalNumber2029 data-action-id="topic.anchor" key={value} value={value} to={NUMBER_PAGE_BASE + "/" + value} />) : null}
+      near={secondaryNumbers.length ? secondaryNumbers.map((value) => <RoyalNumber2029 data-action-id="topic.anchor" aria-label={value + " חיבור נוסף"} key={value} value={value} to={NUMBER_PAGE_BASE + "/" + value} />) : null}
       around={projection.withheld || !projection.phrases.length ? null : <TopicPhrases rows={projection.phrases} onOpenExpression={openExpressionFocus} openingKey={expressionOpenState.key} />}>
       <p className="rr29-say"><ResearchText2029 text={discoveryIntro || projection.description} numbers={projection.numbers} /></p>
       {discoveryIntro ? <details className="rr29-note"><summary>התקציר השמור של הנושא</summary><p>{projection.description}</p><p>הנוסח השמור נשאר כלשונו. בקריאה המחוברת, 1237 מצוין כסף צירים למועמדות ולא כמספר אלקטורים בבחירות הכלליות.</p></details> : null}
       {people.length ? <p className="rr29-by">מאת {people.join(", ")}</p> : null}
       <ConvergenceRatings2029 className="sod29-topic-ratings" quality={projection.quality} meterScore={projection.meterScore} highlightNumbers={projection.highlightNumbers} numbers={projection.numbers} autoTiers />
       <div className="rr29-doors">
-        {shell.razielLocked ? null : <button data-action-id="topic.raziel" className="rr29-door" type="button" onClick={() => shell.openRaziel({ topicSlug: projection.slug, topicTitle: projection.title })}>שאלו את רזיאל</button>}
+        <button data-action-id="topic.raziel" className="rr29-door" type="button" disabled={shell.razielLocked} onClick={() => shell.openRaziel({ topicSlug: projection.slug, topicTitle: projection.title })}>{shell.razielLocked ? "✦ רזיאל · נעול" : "שאלו את רזיאל"}</button>
         {projection.canonicalPath ? <ShareActions type="topic" url={"https://sod1820.co.il" + projection.canonicalPath} title={projection.title} channels={["native","copy"]} force /> : null}
       </div>
     </RoyalHeart2029>
@@ -782,10 +782,10 @@ function TopicBody() {
       {/* אל הצומת של הנושא עצמו בעץ האחד, עם כתובת חזרה מדויקת. נושא בלי צומת פותח את העולם. */}
       <Link data-action-id="topic.world" to={worldNodeLocation(clean(projection.entityRef).replace(/^node:/, "")) || "/world"}
         state={worldReturnLinkState(projection.canonicalPath)}>בעולם</Link>
-      {primaryNumbers[0] != null ? <Link data-action-id="topic.axis" to={"/timeline?number=" + primaryNumbers[0]}>בציר ההתגלות</Link> : null}
+      {primaryNumbers[0] != null ? <Link data-action-id="topic.timeline" to={"/timeline?number=" + primaryNumbers[0]}>בציר ההתגלות</Link> : null}
       {PUBLIC_READING_RELEASE && projection.imageIds.length ? <Link to={`/reality#card=${encodeURIComponent(projection.slug)}`}>התיעודים לפי שנים</Link> : null}
       {primaryNumbers[0] != null ? <Link data-action-id="topic.lead" to={NUMBER_PAGE_BASE + "/" + primaryNumbers[0]}>דף המספר {primaryNumbers[0]}</Link> : null}
-      {shell.razielLocked ? null : <button data-action-id="topic.step" className="rr29-door" type="button" onClick={() => shell.openRaziel({ topicSlug: projection.slug, topicTitle: projection.title, intent: "topic_next_step" })}>מה כדאי לבדוק עכשיו?</button>}
+      <button data-action-id="topic.step" className="rr29-door" type="button" disabled={shell.razielLocked} onClick={() => shell.openRaziel({ topicSlug: projection.slug, topicTitle: projection.title, intent: "topic_next_step" })}>{shell.razielLocked ? "מה כדאי לבדוק עכשיו? · נעול" : "מה כדאי לבדוק עכשיו?"}</button>
     </>} />
   </RoyalSheet2029>;
 }
