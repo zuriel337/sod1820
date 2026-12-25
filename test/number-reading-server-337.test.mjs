@@ -206,7 +206,9 @@ test("quota keys and limits (owner 23.12.2026): guest 3, account 20 and 3 deep; 
   assert.equal(numberReadingBudgetKey(""), "");
   assert.deepEqual([numberReadingDailyLimit("admin"), numberReadingDailyLimit("anon"), numberReadingDailyLimit("user"), numberReadingDailyLimit("user", true)], [null, 3, 20, 3]);
   assert.deepEqual(["regular", "gemini", "deep"].map((mode) => [numberReadingEngine({ mode }), numberReadingIsDeep({ mode })]), [["claude", false], ["gemini", false], ["claude", true]]);
-  assert.equal(numberReadingMaxTokens(), 3200);
+  assert.equal(numberReadingMaxTokens({ mode: "regular" }), 900);
+  assert.equal(numberReadingMaxTokens({ mode: "gemini" }), 900);
+  assert.equal(numberReadingMaxTokens({ mode: "deep" }), 3200);
   assert.equal(NUMBER_READING_FLAG, "lock_number_reading");
   assert.notEqual(numberReadingBudgetKey("v:a"), nameReadingBudgetKey("v:a"), "the number family never shares a counter with the name family");
 });
@@ -232,7 +234,7 @@ test("handler: a guest number reading — closed shape, lock flag, visitor + add
   assert.deepEqual([world.gateCalls[0].p_identity, world.gateCalls[0].p_budget_limit_override], ["v:v-n1~num:n", 3]);
   assert.deepEqual([world.gateCalls[1].p_identity, world.gateCalls[1].p_budget_limit_override], ["ip:203.0.113.50~num:n", 30]);
   assert.equal(world.modelBodies.length, 1);
-  assert.equal(world.modelBodies[0].max_tokens, 3200);
+  assert.equal(world.modelBodies[0].max_tokens, 900);
   assert.match(world.modelBodies[0].model, /haiku/i);
   assert.match(world.modelBodies[0].messages[0].content, /ערך לפי שיטה \(מאומת\): רגיל=376 · מילוי=600\./);
   assert.match(world.modelBodies[0].messages[0].content, /ביטויים נוספים באותו ערך: כוס יין, מי ימלוך\./);
@@ -364,7 +366,7 @@ test("handler: every provider call is reserved in the site's daily budget first 
   reset({ sim: true, models: [{ text: FULL, usage: { input_tokens: 700, output_tokens: 900 } }, { status: 503 }] });
   const net = { "cf-connecting-ip": "203.0.113.71" };
   assert.equal((await call(numBody(), net)).error, undefined);
-  assert.deepEqual([world.budgetHolds.length, world.budgetHolds[0].p_max_tokens], [1, 3200]);
+  assert.deepEqual([world.budgetHolds.length, world.budgetHolds[0].p_max_tokens], [1, 900]);
   assert.ok(world.budgetHolds[0].p_input_chars > 500);
   assert.deepEqual([world.budgetSettles[0].p_ticket, world.budgetSettles[0].p_outcome, world.budgetSettles[0].p_in, world.budgetSettles[0].p_out], [world.budgetHolds[0].p_ticket, "ok", 700, 900]);
   assert.equal((await call(numBody(), net)).analysis, null);
@@ -494,7 +496,7 @@ test("the models of the number page: Haiku 5.5 at low effort; the deep one on So
   await call(numBody({ mode: "deep" }), asUserN);
   await call({ kind: "verse", subject: "376", facts: "x", fast: true, visitor_id: "v-other" }, asUserN);
   const [regular, deep, other] = world.modelBodies;
-  assert.deepEqual([regular.model, regular.output_config, regular.fallbacks, regular.thinking, regular.stream], ["claude-haiku-5-5", { effort: "low" }, undefined, undefined, undefined]);
+  assert.deepEqual([regular.model, regular.output_config, regular.fallbacks, regular.thinking, regular.stream], ["claude-haiku-5-5", { effort: "low" }, undefined, { type: "disabled" }, undefined]);
   assert.equal(world.modelHeaders[0]["anthropic-beta"], undefined);
   assert.deepEqual([deep.model, deep.output_config, deep.fallbacks, world.modelHeaders[1]["anthropic-beta"]], ["claude-sonnet-5-6", { effort: "low" }, "default", "server-side-fallback-2026-07-01"]);
   assert.deepEqual([other.model, other.output_config], ["claude-haiku-4-5", undefined]);

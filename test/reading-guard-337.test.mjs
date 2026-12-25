@@ -1,0 +1,38 @@
+// The truth guard and the short regular path (337, 25.12.2026). The failing sentences are the real ones from the isolated run of candidate 90403c63 and Gemini.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { computedSumClaim, unsupportedSourceClaim } from "../supabase/functions/_shared/readingGuard.js";
+import { cleanNumberReading, numberReadingModelOptions, numberReadingStyle, parseNumberReadingRequest } from "../supabase/functions/_shared/numberReading.js";
+
+const VERSE = "והיה צדק אזור מתניו והאמונה אזור חלציו";
+
+test("a claim about a verse goes unless it quotes supplied words", () => {
+  const wrong = "הביטוי \"אזור חלציו\" מזכיר את הפסוק על המשיח שהצדק יהיה אזור חלציו, ולכן הוא קרוב במיוחד למשיח עצמו.";
+  assert.equal(unsupportedSourceClaim(wrong), true);
+  assert.equal(unsupportedSourceClaim(wrong, [VERSE]), true, "quoting a two-word phrase of the verse does not verify what is said about it");
+  assert.equal(unsupportedSourceClaim(`כמו שנאמר בפסוק "${VERSE}".`, [VERSE]), false);
+  assert.equal(unsupportedSourceClaim("בפסוקים רבים \"צמח\" מכוון אל המשיח, כמו \"הנה איש צמח שמו\".", [VERSE]), true);
+  for (const plain of ["השם יהוה הוא השם הקדוש ביותר בתורה.", "זהו פירוש אפשרי ולא קביעה.", "שם שנתן ליעקב לפי המסורת."]) assert.equal(unsupportedSourceClaim(plain), false, plain);
+});
+
+test("a sum worked out in words goes, ordinary counting words stay", () => {
+  assert.equal(computedSumClaim("חיבור הספרות שלוש ועוד חמש שווה שמונה."), true);
+  assert.equal(computedSumClaim("שני חברים ושלוש זוויות, ועוד חיבור אחד."), false);
+});
+
+test("an answer that lost its opening and points back at it is not shown", () => {
+  const rules = { supplied: "", blocked: (s) => s.includes("999") };
+  const rest = "בעוד שחלקם עוסקים בקשר אנושי, אחרים נוגעים בציפייה. הקשר הזה משלים את התמונה הגדולה של העם.";
+  assert.equal(cleanNumberReading(`המספר 999 הוא ישראל.\n${rest}`, rules), null);
+  assert.ok(cleanNumberReading(`המספר הוא ישראל.\n${rest}`, rules).includes("בעוד שחלקם"));
+});
+
+test("the regular reading is short, without reasoning tokens; the deep reading is unchanged", () => {
+  assert.deepEqual(numberReadingModelOptions({ mode: "regular" }).body.thinking, { type: "disabled" });
+  assert.equal(numberReadingModelOptions({ mode: "deep" }).body.thinking, undefined);
+  assert.ok(numberReadingStyle({ mode: "regular" }).includes("150") && !numberReadingStyle({ mode: "deep" }).includes("150"));
+  const body = (mode) => ({ kind: "number", contract: "number-ai-v1", again: false, mode, surface: "number-page:ai-reading", subject: "משיח (358)",
+    number_request: { root: 358, expression: "משיח", methods: [{ key: "רגיל", value: 358 }], parallels: ["א א", "ב ב", "ג ג", "ד ד", "ה ה", "ו ו"] } });
+  assert.ok(!parseNumberReadingRequest(body("regular")).request.facts.includes("ה ה"));
+  assert.ok(parseNumberReadingRequest(body("deep")).request.facts.includes("ו ו"));
+});

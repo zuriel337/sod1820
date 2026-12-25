@@ -3,6 +3,7 @@
 // (buildNumberFacts mirrors aiAnalysis.buildAiFacts), so free text of a guest cannot become a prompt. Same quota family as the name readings
 // (name_reading_hold_v1 / name_reading_finish_v1 / ai_usage): another key suffix, not another counter. Pure module: no I/O, no Deno, unit-testable in node.
 import { isOwnerName } from "../../../src/lib/publicIdentity.js";
+import { computedSumClaim, unsupportedSourceClaim } from "./readingGuard.js";
 
 export const NUMBER_READING_CONTRACT = "number-ai-v1";
 export const NUMBER_READING_KIND = "number";
@@ -19,7 +20,8 @@ export function numberReadingModelOptions(request) {
   const deep = request?.mode === "deep";
   return {
     model: deep ? NUMBER_READING_MODELS.deep : NUMBER_READING_MODELS.regular,
-    body: { output_config: { effort: NUMBER_READING_EFFORT }, ...(deep ? { fallbacks: "default" } : {}) },
+    // The regular reading answers straight away: no internal reasoning tokens, so the first words arrive early and the bill stays small.
+    body: { output_config: { effort: NUMBER_READING_EFFORT }, ...(deep ? { fallbacks: "default" } : { thinking: { type: "disabled" } }) },
     headers: deep ? { "anthropic-beta": "server-side-fallback-2026-07-01" } : {},
   };
 }
@@ -32,7 +34,9 @@ export const NUMBER_READING_MODES = Object.freeze(["regular", "gemini", "deep"])
 export const NUMBER_READING_QUOTA = Object.freeze({ guest: 3, guestIpDaily: 30, user: 20, userDeep: 3 });
 export const NUMBER_READING_LIMITS = Object.freeze({ methods: 8, phrases: 12, crossings: 4, textChars: 60, keyChars: 40, factChars: 1900, maxRoot: 1e12, maxValue: 1e12 });
 // Output caps: `full` is this contract's one cap. `guest`, `short` and `long` belong to the older generic path (admin-only at the public worker) and are not used here.
-export const NUMBER_READING_CAPS = Object.freeze({ full: 3200 });
+export const NUMBER_READING_CAPS = Object.freeze({ regular: 900, full: 3200 });
+// A regular reading is given the first few phrases in the page's own order; the deep reading gets them all.
+export const NUMBER_READING_REGULAR_PHRASES = 4;
 
 export const NUMBER_READING_MESSAGES = Object.freeze({
   anon: "הניתוחים החינמיים להיום נוצלו.",
@@ -63,8 +67,8 @@ export function numberReadingDailyLimit(tier, deep = false) {
 }
 export const numberReadingIsDeep = (request) => request?.mode === "deep";
 export const numberReadingEngine = (request) => (request?.mode === "gemini" ? "gemini" : "claude");
-// Every mode answers in full, whoever asks: one output cap.
-export function numberReadingMaxTokens() { return NUMBER_READING_CAPS.full; }
+// The cap follows the mode, not who asks: a short focused reading, or the full one.
+export function numberReadingMaxTokens(request) { return numberReadingIsDeep(request) ? NUMBER_READING_CAPS.full : NUMBER_READING_CAPS.regular; }
 
 // Mirrors aiAnalysis.buildAiFacts for the number page (subject, methods, parallels, note) — same words, same order.
 export function buildNumberFacts({ subject, methods, parallels, note }) {
@@ -119,7 +123,7 @@ export function parseNumberReadingRequest(body) {
   const root = String(raw.root);
   const subject = expression && !/^\d+$/.test(expression) ? `${expression} (${root})` : root;
   const note = crossings.length ? `התכנסויות שהוצגו: ${crossings.join(", ")}.` : "";
-  return { ok: true, request: Object.freeze({ subject, root: raw.root, facts: buildNumberFacts({ subject, methods, parallels, note }), again: body.again, mode: body.mode }) };
+  return { ok: true, request: Object.freeze({ subject, root: raw.root, facts: buildNumberFacts({ subject, methods, parallels: body.mode === "deep" ? parallels : parallels.slice(0, NUMBER_READING_REGULAR_PHRASES), note }), again: body.again, mode: body.mode }) };
 }
 
 export const NUMBER_READING_CUT_NOTE = "הניתוח הגיע לאורך המרבי ונעצר בסוף משפט שלם.";
@@ -156,6 +160,12 @@ export const NUMBER_READING_STYLE = "\n\nסגנון חובה לניתוח מספ
   "6. אל תכתוב על הנחיות, נתונים שקיבלת, מנוע, מאגר, סדר עבודה או מי כתב הגדרה.\n" +
   "7. אל תזכיר כמות ביטויים אחרת מזו שנכתבה, ואל תבסס מסקנה מרכזית על אתבש לבדו.\n" +
   "8. מספר של כמה ספרות הוא ״המספר״, לא ״הספרה״. קרא שוב ותקן כתיב, מין ומספר.";
+
+// The regular reading is short and focused; the deep reading keeps the style alone.
+export const NUMBER_READING_SHORT = "\n9. שלוש פסקאות קצרות בלבד, כ־150 עד 200 מילים. בחר את שני החיבורים החזקים ואל תעבור על כל הרשימה.\n" +
+  "10. אל תצטט פסוק ואל תייחס אמירה למקור. מספרים בספרות ורק כפי שנכתבו בבקשה, לא במילים.\n" +
+  "11. חיבור חלש פשוט משמיטים; אין צורך להודיע שאין קשר.";
+export const numberReadingStyle = (request) => NUMBER_READING_STYLE + (numberReadingIsDeep(request) ? "" : NUMBER_READING_SHORT);
 
 export const NUMBER_READING_HINT = "מספר אחד: הביטויים ששווים לו ומה עשוי לחבר ביניהם. רמז משלים חם, לא נבואה.";
 // The same facts as the number page builds (they stay the source for the number guard), worded for the model without system terms.
@@ -212,16 +222,17 @@ function nrForeign(sentence, supplied) {
 // Words that only make sense inside the system: what the model was handed, and working rules that are not for the reader.
 const NR_INSIDE = /(?<![\u05D0-\u05EA])[והש]{0,3}סופ(?:ק|קה|קו|קים|קות)(?![\u05D0-\u05EA])|ההנחיות|כלי סדר עבודה|עדיפות(?: ה)?מחקר|מטטרון|כלל[- ]הצגה|חישוב מחדש|ספירת המאגר|(?<![\u05D0-\u05EA])[ומשהבלכ]{0,3}מנוע(?![\u05D0-\u05EA])/u;
 // A sentence that opens this way leans on the one before it.
-const NR_LEANS = /^(?:ו?לכן|על כן|לפיכך|משום כך|מכאן ש|אם כך|כלומר)(?![\u05D0-\u05EA])/u;
+const NR_POINTS_BACK = /^(?:זה|זו|זהו|זוהי|הוא|היא|הם|הן|אלה|אלו|חלקם|מתוכם|שניהם|כך)(?![\u05D0-\u05EA])|^בעוד ש/u;
+const NR_LEANS = /^(?:ו?לכן|על כן|לפיכך|משום כך|מכאן ש|אם כך|כלומר|באותו|באותה|באותם)(?![\u05D0-\u05EA])/u;
 // Two slips the live answers made that need no model to repair: "ו-חוזה" for "וחוזה", and "הספרה 26" for a number of several digits.
 const nrPolish = (line) => line.replace(/(^|\s)([והבלמשכ])-(?=[\u05D0-\u05EA])/gu, "$1$2")
   .replace(/(^|\s)([ובלמש]?)הספרה (\d{2,})( היא)?/gu, (m, gap, prefix, digits, was) => `${gap}${prefix}המספר ${digits}${was ? " הוא" : ""}`);
 // What the reader sees: plain paragraphs. Heading lines and design marks are removed, and a sentence that breaks a rule is dropped whole. There is no second
 // model call (ZURIEL 25.12.2026): when less than half of the text is left the answer is not good enough (null) and no unit is spent.
-export function filterNumberReading(value, { supplied = "", blocked = () => false } = {}) {
+export function filterNumberReading(value, { supplied = "", blocked = () => false, verses = [] } = {}) {
   const words = new Set(String(supplied).match(NR_WORD) || []);
   const askedForOwner = NR_OWNER.test(supplied); // a reader may ask about the name itself
-  let all = 0, kept = 0;
+  let all = 0, kept = 0, opening = null;
   const lines = String(value ?? "").replace(/\r/g, "").split("\n").map((raw) => {
     const line = raw.trim();
     if (!line || /^#{1,6}\s/.test(line) || /^(?:[-*_]\s*){3,}$/.test(line) || /^\*\*[^*]{1,80}\*\*:?$/.test(line)) return "";
@@ -229,10 +240,11 @@ export function filterNumberReading(value, { supplied = "", blocked = () => fals
     const sentences = [];
     let dropped = false, broken = false;
     for (const s of plain.split(/(?<=[.!?׃])\s+/u)) {
-      const good = !nrForeign(s, words) && !NR_ABOUT_READER.test(s) && !NR_INSIDE.test(s) && (askedForOwner || !NR_OWNER.test(s)) && !blocked(s);
+      const good = !nrForeign(s, words) && !NR_ABOUT_READER.test(s) && !NR_INSIDE.test(s) && (askedForOwner || !NR_OWNER.test(s)) && !blocked(s) && !unsupportedSourceClaim(s, verses) && !computedSumClaim(s);
       all += s.length;
       // The sentence it leaned on is gone: the whole paragraph would read broken, so it goes.
       if (good && dropped && NR_LEANS.test(s)) broken = true;
+      if (opening === null && s) opening = good;
       dropped = !good;
       if (good) sentences.push(s);
     }
@@ -241,7 +253,8 @@ export function filterNumberReading(value, { supplied = "", blocked = () => fals
     kept += sentences.reduce((n, s) => n + s.length, 0);
     return out;
   });
-  return { text: lines.join("\n").replace(/\n{3,}/g, "\n\n").trim(), all, kept };
+  const text = lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  return { text, all, kept: opening === false && (NR_POINTS_BACK.test(text) || NR_LEANS.test(text)) ? 0 : kept };
 }
 export function cleanNumberReading(value, rules) {
   const { text, all, kept } = filterNumberReading(value, rules);

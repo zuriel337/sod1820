@@ -13,7 +13,7 @@ import { readElsRazielReadingContext, elsRazielReadingText } from "../_shared/el
 import { verifyFunctionalPreviewIdentity } from "../_shared/functionalPreviewIdentity.js";
 import { NAME_DOMAINS, NAME_READING_CONTRACT, NAME_READING_FLAG, NAME_READING_MAX_MODEL_CALLS, parseNameReadingRequest, loadNameReadingEvidence, formatNameReadingFacts, nameReadingAllowances, publicNameReadingEvidence, nameReadingViolations, nameReadingLabels, nameContentRetryInstruction, NAME_READING_QUOTA, NAME_READING_QUOTA_MESSAGES, nameReadingBudgetKey, nameReadingDailyLimit } from "../_shared/nameReading.js";
 import { readPersonalMemoryPolicy, gatePersonalContext, PERSONAL_MEMORY_CLOSED } from "../_shared/personalMemoryPolicy.js";
-import { NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit, numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences, numberReadingModelOptions, cleanNumberReading, numberContextFacts, NUMBER_READING_STYLE, NUMBER_READING_BASE, NUMBER_READING_HINT, readerFacts } from "../_shared/numberReading.js";
+import { NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit, numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences, numberReadingModelOptions, cleanNumberReading, numberContextFacts, numberReadingStyle, NUMBER_READING_BASE, NUMBER_READING_HINT, readerFacts } from "../_shared/numberReading.js";
 import { numberPreview, readModelStream, streamNumberAnswer, wantsNumberStream } from "../_shared/numberStream.js";
 // ai-analyze — ניתוח AI גנרי. fast=true → Haiku (מהיר, לכלים אינטראקטיביים); אחרת Sonnet (עומק).
 // יושר: מפרש רק עובדות שסופקו, לא מחשב גימטריה, מפריד עובדה מפרשנות, בלי נבואות.
@@ -1004,7 +1004,7 @@ async function runGeminiUnmetered(user: string, maxTokens: number, system: strin
   const data = await resp.json();
   const cand = data?.candidates?.[0];
   if (cand?.finishReason === "SAFETY" || cand?.finishReason === "BLOCKLIST") return { error: "refusal" };
-  const text = (cand?.content?.parts || []).map((p: any) => p?.text || "").join("\n").trim();
+  const text = (cand?.content?.parts || []).map((p: any) => p?.text || "").join("").trim();
   const um = data?.usageMetadata;
   const usage = um ? { input_tokens: um.promptTokenCount || 0, output_tokens: um.candidatesTokenCount || 0 } : undefined;
   // The same word the other provider uses for an answer that reached its cap, so a number reading is never shown cut in the middle of a sentence.
@@ -4582,7 +4582,7 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
       }
       // A number reading gets the context of its own number and the live count, and its own writing rules (ZURIEL 24.12.2026).
       if (numReq) {
-        sys = NUMBER_READING_BASE + NUMBER_READING_STYLE;
+        sys = NUMBER_READING_BASE + numberReadingStyle(numReq);
         mtxFacts = numberContextFacts(mtx, numReq.root, phraseCount);
       }
     }
@@ -4616,7 +4616,7 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
 
     // Caps: a number-page reading has one cap, 3,200, for everyone (ZURIEL 23.12.2026). The legacy `long` shape keeps 3,200 for a verified account but a
     // guest (anon) caller is held to 1,200 (ZURIEL 20.12.2026) — no anonymous caller can reach the long cap by sending long:true.
-    const maxTokens = numReq ? numberReadingMaxTokens()
+    const maxTokens = numReq ? numberReadingMaxTokens(numReq)
       : wantLong ? (tier === "anon" ? 1200 : 3200)
       : (isCollection ? 650 : (kind === "name_destiny" ? 800 : kind === "name_domain" ? 700 : kind === "number" ? 1200 : 400));
     const numOptions = numReq && effEngine !== "gemini" ? numberReadingModelOptions(numReq) : null;
