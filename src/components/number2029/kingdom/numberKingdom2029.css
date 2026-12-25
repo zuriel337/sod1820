@@ -5,6 +5,10 @@
 #root .royal-shell [data-fusion-page] .rf-number[data-nk] {
   overflow-x: clip;
 
+  /* the stage board lays its old parts in three columns; a room takes the whole board and sets its own */
+  & .rf-board { container: nk-board / inline-size; }
+  & .rf-board > .nk { grid-column: 1 / -1; }
+
   & .nk {
     --k-leaf: linear-gradient(180deg, #a96d12 6%, #d9a53c 40%, #7c4600 70%, #c89332 96%);
     --rf-g: var(--gold); --rf-edge: var(--k-hair); --rf-muted: var(--k-soft); --rf-glass: var(--bg);
@@ -171,8 +175,8 @@
   & .nk-facets.vertical button[aria-pressed=true]::after { background: #c08a1e; width: 15px; height: 15px; opacity: 1; }
   & .nk-tree .nk-rows li::before { content: ''; flex: 0 0 auto; width: 8px; height: 8px; border-radius: 100% 0 100% 0; background: #4f8a55; }
 
-  @media (min-width: 940px) {
-    & .nk-scroll, & .nk-crown { grid-template-columns: minmax(0, 430px) minmax(0, 1fr); column-gap: 28px; grid-template-rows: auto auto auto 1fr; }
+  @container nk-board (min-width: 800px) {
+    & .nk-scroll, & .nk-crown { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); column-gap: 28px; grid-template-rows: auto auto auto 1fr; }
     & .nk-scroll > :is(.nk-head, .nk-pulse, .rf-intelligence, .nk-search), & .nk-crown > :is(.nk-head, .nk-pulse, .rf-intelligence, .nk-search) { grid-column: 1; }
     & .nk-scroll > .nk-window, & .nk-crown > .nk-window { grid-column: 2; grid-row: 1 / span 4; }
     & .nk-scroll .nk-grid:not(.nk-rest) { grid-template-columns: repeat(4, minmax(0, 1fr)); }

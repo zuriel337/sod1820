@@ -143,7 +143,7 @@ function Books(p) {
   const read = useKingdomRead('books', p.value)
   return <>
     {!read || read.loading ? <Wait n={p.fmt(p.value)}/> : read.error ? <None>הספרים לא נטענו כרגע.</None> : !read.rows.length ? <None>עוד אין קטע בספר אהבת תורה סביב {p.fmt(p.value)}.</None> :
-      <ul className="nk-rows">{read.rows.map(b => <li key={b.ref}><Link to={b.href}><b>{b.title}</b><small>{[b.kind?.[1], b.credit].filter(Boolean).join(' · ')}</small></Link></li>)}</ul>}
+      <ul className="nk-rows">{read.rows.map(b => <li key={b.ref}><Link to={b.href}><b>{b.title}</b><small>{[b.why, b.credit].filter(Boolean).join(' · ')}</small></Link></li>)}</ul>}
     <h4>מסעות</h4>
     <button type="button" className="nk-link" onClick={p.onJourneyView}>המסע של המספר {p.fmt(p.root)}</button>
     <Link className="nk-link" to="/journeys">כל המסעות</Link>
