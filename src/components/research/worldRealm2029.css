@@ -1,6 +1,8 @@
 /* 337 · חדרי העולם. גזע זהב אחד, העץ האחד, יורד לאורך המרחב; כל חדר נתלה עליו במדליון שלו וחי בצורה משלו.
    בלי קופסאות: המרווח, האור והגזע מפרידים. הצבעים הם תפקידי הספרייה המשותפת בלבד, ומדליוני הספיר מגיעים מ־realityTreasury2029.css. */
-.wr29{display:grid;grid-template-columns:minmax(0,1fr);gap:44px;min-height:0;margin-top:4px;padding:0 12px}
+.wr29{min-height:0;margin-top:4px;padding:0 12px}
+.wr29-rooms{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);gap:44px}
+.wr29-room[hidden]{display:none}
 .wr29::before{inset:-40px 0 auto;height:1100px;-webkit-mask:linear-gradient(transparent,#000 220px);mask:linear-gradient(transparent,#000 220px)}
 .wr29-room{position:relative;display:grid;justify-items:center;align-content:start;gap:12px;min-width:0;text-align:center;scroll-margin-top:calc(var(--s29-header-height,64px) + 8px)}
 /* הגזע נראה רק במרווח שבין חדר לחדר, ולכן אינו חוצה מילים ותמונות */
@@ -18,6 +20,18 @@
 .wr29-pictures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;min-height:608px}
 .wr29-pictures .tr29-doc figcaption{min-height:118px;padding-top:4px;align-content:start}
 .wr29-pictures .wr29-words{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15px;overflow-wrap:anywhere}
+
+.wr29-hold{min-height:78svh}
+/* מבט פנימי בתוך חדר: שתי מילים, והזהב מתחת לזו שפתוחה */
+.wr29-inner{display:flex;justify-content:center;gap:0 28px;margin:0 0 8px}
+.wr29 .wr29-inner a{display:inline-flex;align-items:center;min-height:48px;border-bottom:2px solid transparent;color:var(--s29-muted);font:600 17px/1.3 var(--s29-font-ui)}
+.wr29 .wr29-inner a[aria-current]{color:var(--r29-gold-ink);border-color:var(--r29-gold)}
+
+.wr29-near{display:flex;flex-wrap:wrap;justify-content:center;gap:0 20px;margin:0}
+.wr29-near b{flex-basis:100%;color:var(--s29-muted);font:600 15px/1.6 var(--s29-font-ui);text-align:center}
+.wr29-near a{display:inline-flex;align-items:center;min-height:44px;color:var(--r29-gold-ink);font:700 18px/1 var(--s29-font-ui)}
+.wr29-days>summary{display:flex;align-items:center;justify-content:center;min-height:48px;color:var(--s29-accent-text);font:600 16px/1.3 var(--s29-font-ui);cursor:pointer;list-style:none}
+.wr29-days>summary::-webkit-details-marker{display:none}
 
 /* נהר הרמזים: המשפחה גדלה פי עשרה, והזרם מתרחב איתה */
 .wr29-river{position:relative;display:flex;justify-content:center;align-items:center;gap:clamp(22px,7vw,44px);min-height:128px}
@@ -61,7 +75,7 @@ html[data-experience-2029="observatory"] .wr29-river .is-light{animation:none}
 .wr29-researched ul{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 12px;margin:0;padding:0;list-style:none}
 .wr29-researched li{display:grid;justify-items:center;gap:8px;min-width:58px}
 .wr29-researched small{font-size:14px;color:var(--s29-muted)}
-.wr29-voices{display:grid;gap:16px;margin:0;padding:0;list-style:none;min-height:148px;align-content:start}
+.wr29-voices{display:grid;gap:16px;margin:0;padding:0;list-style:none;min-height:284px;align-content:start}
 .wr29 .wr29-voices a{display:grid;gap:4px;color:var(--s29-ink);min-height:44px}
 .wr29 .wr29-voices a:hover{text-decoration:none}
 .wr29-voices a>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;max-width:46ch;margin:0 auto;font:400 17px/1.6 var(--s29-font-body);overflow-wrap:anywhere}
@@ -74,7 +88,7 @@ html[data-experience-2029="observatory"] .wr29-river .is-light{animation:none}
 .wr29-path b{font:700 clamp(46px,6vw,64px)/1.1 var(--s29-font-numeric);color:var(--r29-gold-ink)}
 
 @media (min-width:860px){
-  .wr29{grid-template-columns:repeat(2,minmax(0,1fr));gap:56px 72px}
+  .wr29-rooms{grid-template-columns:repeat(2,minmax(0,1fr));gap:56px 72px}
   .wr29-room[data-wide]{grid-column:1/-1}
   .wr29-room{gap:14px}
   .wr29 .wr29-node{--r29-medal:60px}
@@ -90,6 +104,38 @@ html[data-experience-2029="observatory"] .wr29-river .is-light{animation:none}
   .wr29-series{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 72px;min-height:300px}
   .wr29-series li:last-child:nth-child(odd){grid-column:1/-1}
   .wr29-gates{grid-template-columns:repeat(8,minmax(0,1fr));min-height:130px}
-  .wr29-voices{min-height:180px}
+  .wr29-voices{min-height:230px}
 }
 @media (prefers-reduced-motion:reduce){.wr29 .r29-medal::before{transition:none}.wr29-river .is-light{animation:none}}
+
+/* על העץ האחד (25.12.2026): הענף הנבחר לבדו על כל הרוחב, והגזע הרציף של העץ מחליף את הקווים הקצרים שבין החדרים. */
+.wr29[data-tree]{--royal-gold:var(--r29-gold-ink);max-width:1240px;margin-top:-6px}
+/* האוויר שסביב המילים לובש את הכחול של העולם, כדי שלא ייראו כתמים כהים. בערכות הבהירות הוא נשאר צבע העמוד. */
+.sod29-root:not([data-frame-theme-preset="light"],[data-frame-theme-preset="parchment"]) .wr29[data-tree]{--tree-ground:color-mix(in oklab,var(--s29-page) 84%,var(--s29-brand-sapphire))}
+.wr29 .tree-fruits bdi{color:var(--royal-gold)}
+.wr29-tree{margin:0 -12px}
+/* The line that stays under the header is lower than the line on the page. The page keeps the height it had, so nothing below moves. */
+.wr29[data-tree] .tree-walk{box-sizing:border-box;display:grid;align-content:center;height:112px}
+.wr29[data-tree] .tree-walk[data-stuck]{height:76px;margin-bottom:36px}
+@media(min-width:760px){.wr29[data-tree] .tree-walk{height:114px}.wr29[data-tree] .tree-walk[data-stuck]{height:90px;margin-bottom:24px}}
+/* The middle of the World is deep, so the sapphire medallions, the gold and the names stand out of it. */
+.wr29 .tree-stage::before{content:"";position:absolute;z-index:-2;pointer-events:none;inset:-40px calc(50% - 50vw) -90px;background:radial-gradient(62% 56% at 50% 54%,color-mix(in oklab,var(--tree-ground) 86%,transparent) 34%,transparent)}
+/* Eight medallions with their names need this height on any phone; a short screen scrolls to the trunk instead of laying one name on another. */
+@media(max-width:759px){.wr29 .tree-stage{height:clamp(470px,56svh,520px)}}
+.wr29 .tree-stage :is(a,[role=button]):hover{text-decoration:none}
+.wr29[data-tree] .wr29-rooms{padding-block:34px 20px}
+.wr29[data-tree] [data-one] .wr29-room{grid-column:1/-1}
+.wr29[data-tree] [data-one] .wr29-room::after,.wr29[data-tree] [data-one] .wr29-room::before{content:none}
+.wr29[data-tree] [data-one] :is(.wr29-node,h3){display:none}
+.wr29[data-tree] .r29-input{border:0;border-radius:0;background:linear-gradient(90deg,transparent,var(--r29-gold) 20% 80%,transparent) bottom/100% 1px no-repeat;text-align:center;font-size:19px}
+@media (min-width:900px){
+  .wr29[data-tree] .wr29-room::after{content:none}
+  .wr29[data-tree] .wr29-rooms{gap:84px 96px}
+  .wr29[data-tree] .wr29-room:not([data-wide])::before{width:calc(50% + 48px)}
+  .wr29[data-tree] .wr29-room[data-branch="start"]::before{inset-inline-end:-48px}
+  .wr29[data-tree] .wr29-room[data-branch="end"]::before{inset-inline-start:-48px}
+  /* מה שעומד על הגזע עצמו מקבל רקע מהעמוד, כדי שהקו לא יחצה מילים */
+  .wr29[data-tree] :is(.wr29-room[data-wide]>:is(h3,.wr29-doors),.wr29-series li:last-child:nth-child(odd),[data-one] .wr29-room>*){background:linear-gradient(90deg,transparent,var(--s29-page) 42% 58%,transparent) center/84px 100% no-repeat}
+}
+
+.wr29-time>span [data-gem-operand]{display:inline-grid;align-items:center;min-height:44px}

@@ -1,0 +1,126 @@
+/* The World as one scroll (337, 25.12.2026). Decoration under the page: the sheet, two rolls and the gold ornament at the two sides.
+   The middle belongs to the content: the page is inset by the width of the ornament, so nothing is drawn behind words or pictures.
+   Colours are the palette's own roles; gold lives in the drawings. One half is drawn and the other is its mirror. */
+.sod29-content:has(>.ws29){position:relative;isolation:isolate;--ws-roll:14px;--ws-out:0px;--ws-top:28px;
+  --ws-sheet:color-mix(in oklab,var(--s29-page) 79%,var(--s29-brand-sapphire));--ws-glow:color-mix(in oklab,var(--s29-brand-sapphire) 34%,transparent);--ws-tint:color-mix(in oklab,var(--s29-discovery-text) 10%,transparent);
+  padding-inline:34px}
+.ws29{position:absolute;z-index:-1;inset:var(--ws-top) calc(-1*var(--ws-out)) 46px;pointer-events:none;direction:ltr}
+.ws29 :is(div,i){position:absolute;display:block}
+.ws29-half{inset:0 50% 0 0}
+.ws29-half[data-end]{inset:0 0 0 50%;transform:scaleX(-1)}
+.ws29 :is(.ws29-move,.ws29-clip,.ws29-in){inset:0}
+.ws29-clip{overflow:hidden}
+.ws29 .ws29-sheet{inset:13px -1px 13px calc(var(--ws-roll)*.5);
+  background:linear-gradient(90deg,rgb(0 0 0/.5),transparent calc(var(--ws-roll)*.5 + 14px)),
+    radial-gradient(min(640px,150vw) 620px at 100% 480px,var(--ws-glow),transparent) no-repeat,
+    linear-gradient(90deg,var(--ws-tint),transparent min(300px,46%)) no-repeat,var(--ws-sheet)}
+.ws29 .ws29-side{inset:22px auto 9px calc(var(--ws-roll) + 2px);width:20px;background:url(./worldScroll/stem.svg) 0 0/20px 112px repeat-y}
+.ws29-edge{position:absolute;inset:0 0 auto calc(var(--ws-roll)*.5);width:calc(100% - var(--ws-roll)*.5 + 1px);height:14px;overflow:visible}
+.ws29-edge[data-end]{inset-block:auto 0;transform:scaleY(-1)}
+.ws29-edge path{fill:var(--ws-sheet)}
+.ws29-edge path+path{fill:none;stroke:var(--royal-gold,var(--s29-brand-gold));stroke-width:1.5px;vector-effect:non-scaling-stroke}
+.ws29 .ws29-roll{inset:0 auto 0 0;width:var(--ws-roll);
+  background:url(./worldScroll/thread.svg) center 0/100% auto repeat-y,
+    linear-gradient(90deg,transparent 86%,color-mix(in srgb,var(--s29-brand-gold) 50%,transparent) 0 88%,transparent 0 94%,color-mix(in srgb,var(--s29-brand-gold) 32%,transparent) 0 96%,transparent 0),
+    linear-gradient(90deg,color-mix(in oklab,var(--s29-brand-sapphire) 14%,black),color-mix(in oklab,var(--s29-brand-sapphire) 42%,black) 12%,color-mix(in oklab,var(--s29-brand-sapphire) 76%,black) 30%,color-mix(in oklab,var(--s29-brand-sapphire) 84%,var(--s29-accent-text)) 47%,color-mix(in oklab,var(--s29-brand-sapphire) 78%,black) 62%,color-mix(in oklab,var(--s29-brand-sapphire) 40%,black) 80%,color-mix(in oklab,var(--s29-brand-sapphire) 15%,black))}
+.ws29-roll::before,.ws29-roll::after{content:"";position:absolute;inset:auto -12% calc(100% - 6px);aspect-ratio:60/52;background:url(./worldScroll/handle.svg) center/100% 100% no-repeat}
+.ws29-roll::after{inset-block:calc(100% - 6px) auto;transform:scaleY(-1)}
+
+/* On a phone the sides are narrow, so the flourishes stand where a name leaves room for them: beside the title and beside each room's name. */
+@media(max-width:899px){
+  .ws29 .ws29-orn{inset:54px auto auto calc(var(--ws-roll) + 24px);width:43px;height:75px;background:url(./worldScroll/flourish.svg) 0 0/100% 100%}
+  .sod29-content:has(>.ws29) .wr29-room>h3::before,.sod29-content:has(>.ws29) .wr29-room>h3::after{content:"";position:absolute;inset:-14px auto auto 2px;width:64px;height:111px;background:url(./worldScroll/flourish.svg) 0 0/100% 100%;pointer-events:none}
+  .sod29-content:has(>.ws29) .wr29-room>h3::after{inset-inline:auto;right:2px;left:auto;transform:scaleX(-1)}
+}
+@media(min-width:600px){.sod29-content:has(>.ws29){--ws-roll:22px;padding-inline:52px}}
+@media(min-width:900px){
+  .sod29-content:has(>.ws29){--ws-roll:48px;--ws-out:clamp(0px,(100vw - 1240px)*.19,38px);--ws-top:46px;padding-inline:clamp(108px,11.6vw,184px)}
+  .ws29 .ws29-side{inset:26px auto 9px calc(var(--ws-roll) + 4px);width:150px;background:url(./worldScroll/vine.svg) 0 -84px/auto 464px repeat-y}
+}
+
+/* The page's help word stands inside the sheet, not on its gold edge. */
+.sod29-content:has(>.ws29)>.sod29-page-intro :is(.r29-palace-help,.sod29-action){translate:0 8px}
+@media(min-width:900px){.sod29-content:has(>.ws29)>.sod29-page-intro :is(.r29-palace-help,.sod29-action){translate:0 34px}}
+
+/* The World's own light now comes from the sheet, so the earlier grounds under the tree and the rooms step aside. */
+html .sod29-content:has(>.ws29) .wr29[data-tree]{--tree-ground:var(--ws-sheet);--s29-page:var(--ws-sheet);padding-inline:0}
+.sod29-content:has(>.ws29) .wr29.tree-space::before,.sod29-content:has(>.ws29) .wr29.tree-space::after,.sod29-content:has(>.ws29) .wr29 .tree-stage::before{content:none}
+.sod29-content:has(>.ws29) .wr29-tree{margin-inline:0}
+@media(max-width:599px){.sod29-content:has(>.ws29) .tree-stage{margin-inline:-9px}}
+@media(max-width:374px){.sod29-content:has(>.ws29) .wr29 .tree-stage{margin-inline:-20px;height:540px}}
+
+/* גם מה שבהמשך העולם עומד על אותו מרחב: באמצע, בלי מסגרות. הפעולה בזהב, והבחירה מסומנת בקו אור. שום יכולת ושום תוכן לא ירדו. */
+html .sod29-content:has(>.ws29,>.wr29[data-tree]){
+  & >:not(.wr29),& >:not(.wr29) :is(h2,h3,p,div,small,article,li,a,summary,button){text-align:center}
+  & :is(.sod29-world-catalog-item,.zvi-research,.sod29-world-orbit-finding,.sod29-world-public-updates) :is(*){justify-content:center}
+  & >:not(.wr29) .sod29-section-head{justify-content:center}
+  & :is(.sod29-orbit-index-actions,.r29-btn-group,.sod29-world-orbit-finding) :is(.sod29-action,.r29-btn),& .zvi-research__button,& .sod29-world-public-updates>.sod29-action,& .sod29-world-update-filters button,& .sod29-flight-directions button{border-color:transparent;background:none;box-shadow:none;color:var(--s29-brand-gold)}
+  & :is(.sod29-orbit-index-actions,.r29-btn-group){display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px}
+  & .sod29-world-update-filters button{border-radius:0}
+  & .sod29-world-update-filters button[aria-pressed="true"]{color:var(--s29-ink);box-shadow:inset 0 -2px var(--s29-brand-gold)}
+  & .sod29-research-orbit>button:not(.sod29-research-orbit-home),& .sod29-research-orbit li button{border-color:transparent;background:radial-gradient(closest-side,var(--s29-page) 55%,transparent);box-shadow:none;color:var(--s29-ink)}
+  html & :is(.k29-num,.k29-tier,.sod29-research-status,.sod29-world-update-state){border-color:transparent;background:none;box-shadow:none;padding-inline:4px}
+  & :is(.sod29-world-catalog-numbers,.zvi-research__card-labels,.sod29-world-update-meta){justify-content:center}
+  & .zvi-research :is(article,header,div,details){justify-items:center;align-items:center}
+  /* כל עדכון וכל ממצא עומדים באמצע, שורה מתחת לשורה */
+  & .sod29-world-update-grid article,& .zvi-research .zvi-research__card{display:flex;flex-direction:column;align-items:center;text-align:center}
+  & .zvi-research__card :is(*){text-align:center}
+  & .zvi-research__button{margin-inline:auto}
+  & .zvi-research{justify-items:center}
+  & .zvi-research>:not(.zvi-research__button){width:100%}
+  & .sod29-world-update-meta{flex-flow:row wrap;align-items:baseline;justify-content:center;gap:0 10px}
+  & .sod29-world-update-filters{flex-wrap:wrap;overflow:visible;gap:0 4px}
+  & .sod29-world-update-grid article>button{align-self:center}
+  /* המקום של מה שנטען תוך כדי גלילה שמור מראש, ולכן מה שמתחתיו אינו זז */
+  & >.sod29-world-featured-connections{min-block-size:var(--ws-topics,2204px)}
+  & >div:has(>#world-public-updates){min-block-size:var(--ws-news,2040px)}
+  & >[data-world-story-entry]{min-block-size:var(--ws-plane,956px)}
+  @media(max-width:374px){--ws-topics:2322px;--ws-plane:1044px}
+  @media(max-width:339px){--ws-topics:2440px;--ws-news:2130px;--ws-plane:1066px}
+  @media(min-width:480px){--ws-topics:2140px;--ws-news:1858px}
+  @media(min-width:640px){--ws-news:1102px;--ws-plane:900px}
+  @media(min-width:761px){--ws-topics:1200px;--ws-plane:718px}
+  @media(min-width:900px) and (max-width:1099px){--ws-topics:1222px;--ws-plane:768px}
+  @media(min-width:1240px){--ws-topics:1076px;--ws-news:1010px;--ws-plane:672px}
+  html & .sod29-flight-story.is-world .sod29-flight-feature{border-color:transparent;background:none;box-shadow:none}
+  html & .sod29-flight-story.is-world :is(.sod29-flight-meta,.sod29-actions,.sod29-flight-breadcrumb){justify-content:center}
+}
+html .sod29-root:is([data-frame-theme-preset="light"],[data-frame-theme-preset="parchment"]) .sod29-content:has(>.ws29,>.wr29[data-tree]) :is(.sod29-orbit-index-actions,.r29-btn-group,.sod29-world-update-filters,.sod29-world-public-updates,.zvi-research) :is(.sod29-action,.r29-btn,button:not([aria-pressed="true"])){color:color-mix(in oklab,var(--s29-brand-gold) 82%,var(--s29-ink))}
+
+/* המסכים הפנימיים של העולם (חיבורים, מקורות, מספרים, כל הידע) עומדים על אותה מגילה ובאותם חוקים: פעולה בזהב, בחירה בקו אור, שורה במקום קופסה. */
+html .sod29-content:has(>.ws29){
+  & >.sod29-action{display:flex;width:fit-content;margin-inline:auto}
+  & >:not(.wr29) .sod29-action:not(.primary,.sod29-flight-story *),& >.sod29-action{border-color:transparent;border-radius:0;background:none;box-shadow:none;color:var(--s29-brand-gold)}
+  & .sod29-actions .sod29-action.primary:is([aria-current]){border-color:transparent;border-radius:0;background:none;color:var(--s29-ink);box-shadow:inset 0 -2px var(--s29-brand-gold)}
+  & .sod29-actions{justify-content:center;gap:0 12px}
+  & >:is(section,div):not(.wr29,.sod29-page-intro),& >:not(.wr29) :is(.sod29-card,.sod29-row,.sod29-section){border-color:transparent;border-radius:0;background:none;box-shadow:none}
+  & >:not(.wr29) .sod29-list>*+*{border-top:1px solid color-mix(in srgb,var(--s29-brand-gold) 26%,transparent)}
+  & >:not(.wr29) :is(.sod29-row,.sod29-card,.sod29-section-head){justify-content:center;justify-items:center}
+  & >:not(.wr29) :is(input:not([type=checkbox],[type=radio],.r29-input),select){min-height:44px;border:0;border-radius:0;background:linear-gradient(90deg,transparent,var(--s29-brand-gold) 20% 80%,transparent) bottom/100% 1px no-repeat;color:var(--s29-ink);text-align:center;font-size:17px}
+  & >:not(.wr29) select option{background:var(--s29-page);color:var(--s29-ink)}
+  & :is(.k29-rate-i,.sod29-world-update-filters button,.sod29-world-update-grid article>button){min-height:44px}
+  html & >:not(.wr29) :is(.sod29-world-catalog-item,.sod29-world-kind-card,.zvi-research__card,.sod29-chip,article:not(.map29-post-card,.sod29-world-spatial-card)){border-color:transparent;border-radius:0;background:none;box-shadow:none}
+  html & >:not(.wr29) :is(.sod29-world-catalog-item,.sod29-world-kind-card,article:not(.map29-post-card,.sod29-world-spatial-card)){border-top-color:color-mix(in srgb,var(--s29-brand-gold) 30%,transparent)}
+  html & .sod29-world-source-home-grid>*{border-color:transparent;border-top-color:color-mix(in srgb,var(--s29-brand-gold) 30%,transparent);border-radius:0;background:none;box-shadow:none}
+  & .sod29-world-reading-tools{display:flex;justify-content:center}
+  html & >:not(.wr29) :is(.sod29-section-head,.sod29-world-kind-section>header){flex-flow:row wrap;justify-content:center;gap:4px 18px}
+  html & >:not(.wr29) :is(.sod29-section-head,.sod29-world-kind-section>header)>*{min-width:min(100%,200px);white-space:normal}
+  & .sod29-research-orbit{--s29-page:var(--ws-sheet)}
+  & .sod29-world-main-nav>.sod29-action,& .sod29-actions+.sod29-action{margin-inline:auto}
+  & .k29-rate-i{min-width:44px;border-color:transparent;background:none}
+}
+
+/* Day and parchment: the sheet is the page's own paper, and the gold is read as ink. */
+.sod29-root:is([data-frame-theme-preset="light"],[data-frame-theme-preset="parchment"]) .sod29-content:has(>.ws29){--ws-sheet:color-mix(in oklab,var(--s29-page) 88%,white);--ws-glow:color-mix(in oklab,var(--s29-brand-gold) 9%,transparent);--ws-tint:color-mix(in oklab,var(--s29-brand-gold) 14%,transparent)}
+.sod29-root:is([data-frame-theme-preset="light"],[data-frame-theme-preset="parchment"]) .ws29 .ws29-sheet{background:linear-gradient(90deg,rgb(0 0 0/.3),transparent calc(var(--ws-roll)*.5 + 12px)),radial-gradient(min(640px,150vw) 620px at 100% 480px,var(--ws-glow),transparent) no-repeat,linear-gradient(90deg,var(--ws-tint),transparent min(300px,46%)) no-repeat,var(--ws-sheet)}
+.sod29-root:is([data-frame-theme-preset="light"],[data-frame-theme-preset="parchment"]) :is(.ws29-side,.ws29-orn){filter:brightness(.7) saturate(1.25)}
+.sod29-root:is([data-frame-theme-preset="light"],[data-frame-theme-preset="parchment"]) .sod29-content:has(>.ws29) .wr29-room>h3::before,.sod29-root:is([data-frame-theme-preset="light"],[data-frame-theme-preset="parchment"]) .sod29-content:has(>.ws29) .wr29-room>h3::after{filter:brightness(.7) saturate(1.25)}
+
+/* Opening: the rolls go out from the middle and the sheet stays where it is, the way a scroll really opens. Transforms only, once, and never in front of the words. */
+@media(prefers-reduced-motion:no-preference){
+  html:not([data-experience-2029="observatory"]) .ws29[data-opening] .ws29-move{animation:ws29-out 1.15s cubic-bezier(.2,.7,.2,1) backwards}
+  html:not([data-experience-2029="observatory"]) .ws29[data-opening] .ws29-in{animation:ws29-still 1.15s cubic-bezier(.2,.7,.2,1) backwards}
+}
+@keyframes ws29-out{from{transform:translateX(calc(100% - var(--ws-roll)))}}
+@keyframes ws29-still{from{transform:translateX(calc(var(--ws-roll) - 100%))}}
+@media(forced-colors:active){.ws29{display:none}}

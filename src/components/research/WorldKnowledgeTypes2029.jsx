@@ -7,6 +7,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import CanonicalMediaFigure2029 from "../experience2029/CanonicalMediaFigure2029.jsx";
 import { CipherCardDate2029, CipherCardImage2029, CipherCardTitle2029 } from "../experience2029/CipherCardDetails2029.jsx";
 import ContentCardDate2029 from "./ContentCardDate2029.jsx";
+import ManagerNote2029 from "./ManagerNote2029.jsx";
 import { WorldExactReturn2029 } from "./WorldExactReturn2029.jsx";
 import { fetchPublicLibrary2029 } from "../../lib/research/publicLibraryContinuity2029.js";
 import { fetchCurationCatalog2029 } from "../../lib/research/curationProjection2029.js";
@@ -100,7 +101,7 @@ async function fetchKind(kind) {
   if (kind === WORLD_KNOWLEDGE_KIND.BOOKS) {
     const books = await fetchWorldPublicBookContent({ limit: 12 });
     return {
-      sections: [{ key: "book", label: "ספרים ומקורות", description: "ספר נשאר זהות בעץ; רק מקור מתועד נספר כמקור.", cards: books.cards, hasMore: false }],
+      sections: [{ key: "book", label: "ספרים ומקורות", description: "הספרים שהעולם נשען עליהם.", note: "ספר נשאר זהות בעץ; רק מקור מתועד נספר כמקור.", cards: books.cards, hasMore: false }],
       ciphers: [], media: [], contentProjection: books.contentProjection, hasMore: false,
     };
   }
@@ -127,7 +128,7 @@ async function fetchKind(kind) {
     sections.unshift({
       key: "selected-numbers",
       label: "מספרים נבחרים",
-      description: "עוגני כתר וזהב פעילים שנבחרו בשער האנושי. הבחירה היא אוצרות, לא ציון אמת.",
+      description: "מספרים שנבחרו מתוך האתר.", note: "עוגני כתר וזהב פעילים שנבחרו בשער האנושי. הבחירה היא אוצרות, לא ציון אמת.",
       cards: (curationCatalog?.anchors || []).slice(0, 8).map(selectedNumberCard),
       hasMore: (curationCatalog?.anchors || []).length > 8,
     });
@@ -143,6 +144,9 @@ async function fetchKind(kind) {
   };
 }
 
+// לציבור: הטענה עצמה כפי שנרשמה, בלי הערת הסינון שלפניה והערת הבדיקה שאחריה. הנוסח המלא נשאר למי שמנהל ובמקור.
+const claimOnly = (text) => String(text || "").replace(/^סינון אוטומטי[^:]*:\s*/u, "").split(/\.(?:\s|$)/u)[0].replace(/\s*✓/gu, "");
+
 function ZviMultiValueShelf({ projection }) {
   if (projection?.access?.available === false) {
     return <section className="sod29-world-kind-section" aria-label="ממצאי צבי רב ערכיים">
@@ -151,13 +155,18 @@ function ZviMultiValueShelf({ projection }) {
     </section>;
   }
   return <section className="sod29-world-kind-section sod29-world-multi-value-shelf" aria-label="ממצאי צבי רב ערכיים">
+    <ManagerNote2029 instead={<header><div><h3>ממצאים של צבי עם כמה מספרים</h3><p>כל מספר נפתח בפני עצמו, והמקור נפתח מכל ממצא.</p></div></header>}>
     <header><div><h3>{projection.title}</h3><p>{projection.description}</p></div>
       <span>{projection.counts.findings} ממצאים · {projection.counts.exactSourceOccurrences} הופעות מקור</span></header>
     <p className="sod29-world-spatial-rule">הופעה היא מיקום מדויק בקורפוס, לא מקור עצמאי נוסף. הרשומות נשארות חזקות, אך מסומנות לבדיקה עד לפיצול או ליצירת יעד מבוסס.</p>
+    </ManagerNote2029>
     <div className="sod29-world-kind-card-grid">{projection.cards.map((card) => <article key={card.id} className="sod29-world-kind-card sod29-world-multi-value-card">
-      <small>מיקום בדוח #{card.rank} · חוזק: {card.review.connectionStrength} · {card.review.recommendation}</small>
-      <strong><ResearchText2029 text={card.title} numbers={card.values} /></strong>
-      <p><ResearchText2029 text={card.statement} numbers={card.values} /></p>
+      <ManagerNote2029 instead={<strong>{card.values.map((value, i) => <React.Fragment key={value}>{i > 0 && " · "}<GemValue2029 value={value} /></React.Fragment>)}</strong>}>
+        <small>מיקום בדוח #{card.rank} · חוזק: {card.review.connectionStrength} · {card.review.recommendation}</small>
+        <strong><ResearchText2029 text={card.title} numbers={card.values} /></strong>
+      </ManagerNote2029>
+      <p><ManagerNote2029 instead={<ResearchText2029 text={claimOnly(card.statement)} numbers={card.values} />}><ResearchText2029 text={card.statement} numbers={card.values} /></ManagerNote2029></p>
+      <ManagerNote2029 instead={card.review.publicationState === "approved" ? null : <small>הממצא עוד נבדק</small>}>
       <div className="sod29-world-spatial-status" aria-label="מצב הממצא">
         <span>ראיות: {card.review.evidenceQuality}</span>
         <span>סטטוס רשומה: {publicationStateLabel(card.review.publicationState)}</span>
@@ -165,12 +174,13 @@ function ZviMultiValueShelf({ projection }) {
         <span>מקורות עצמאיים: אין נתון</span>
       </div>
       <p><b>למה עדיין לא חובר:</b> {card.review.reason}</p>
+      </ManagerNote2029>
       <div className="sod29-actions">
         {card.targets.map((target) => <Link key={target.value} className="sod29-action" to={target.href}>לערך {target.value}</Link>)}
-        {card.values.filter((value) => !card.targets.some((target) => target.value === value)).map((value) => <span key={value} className="sod29-action" aria-disabled="true"><GemValue2029 value={value} /> · יעד חסר</span>)}
+        {card.values.filter((value) => !card.targets.some((target) => target.value === value)).map((value) => <span key={value} className="sod29-action" aria-disabled="true"><GemValue2029 value={value} /><ManagerNote2029> · יעד חסר</ManagerNote2029></span>)}
         <Link className="sod29-action primary" to={card.source.href}>להופעת המקור בספריית צבי</Link>
       </div>
-      <details><summary>מזהה ומיקום מדויק</summary><p><code dir="ltr">{card.id}</code></p><p><code dir="ltr">{card.source.ref}</code></p></details>
+      <ManagerNote2029><details><summary>מזהה ומיקום מדויק</summary><p><code dir="ltr">{card.id}</code></p><p><code dir="ltr">{card.source.ref}</code></p></details></ManagerNote2029>
     </article>)}</div>
   </section>;
 }
@@ -191,9 +201,11 @@ function SpatialShelf({ projection }) {
     close: true, hash: reviewOpen ? "#world-spatial-research" : "#spatial-review",
   }), { replace: true, state: location.state, preventScrollReset: true });
   return <section className="sod29-world-kind-section sod29-world-spatial-shelf" aria-label="הגימטריה המרחבית של צבי">
+    <ManagerNote2029 instead={<header><div><h3>{projection.title}</h3><p>מבנים מרחביים מתוך חומרי צבי. מכל מבנה נפתחים החישוב והמקור.</p></div></header>}>
     <header><div><h3>{projection.title}</h3><p>{projection.description}</p></div><span>{projection.counts.models} מבנים מאוצרים · {projection.counts.sourceOccurrences} הופעות מקור · לא מקורות עצמאיים</span></header>
     {projection.coverage?.completeCorpus === false ? <p className="sod29-world-spatial-rule"><b>{projection.coverage.label}.</b> מקרים שטרם עברו הפרדת חישוב, צורה, המחשה ופרשנות אינם מוצגים כאן כאילו אושרו.</p> : null}
     <p className="sod29-world-spatial-rule">כל קישור פותח את ההופעה המדויקת בתוך ספריית צבי הציבורית בעולם — לא דף פרטי. כמה הופעות של אותו חומר אינן נספרות כמקורות עצמאיים. חוזק החיבור, איכות הראיות ומצב הפרסום מוצגים בנפרד.</p>
+    </ManagerNote2029>
     <WorldExactReturn2029 href={location.state?.returnTo} />
     <div className="sod29-world-spatial-grid">{projection.cards.map((card) => {
       const journey = readSpatialAddress(location, card.slug, card.operations.length);
@@ -202,12 +214,12 @@ function SpatialShelf({ projection }) {
         alt={card.imageProvenance === "public_source_occurrence" ? `תמונת הופעת המקור: ${card.title}` : `תרשים: ${card.title}`} /> : <div className="sod29-world-spatial-placeholder" aria-hidden="true"><span>{card.value}</span><small>{card.form}</small></div>}
       <div className="sod29-world-spatial-body">
         <header><small>{card.form} · {card.pathCount} {card.pathCount === 1 ? "מסלול חישוב" : "מסלולי חישוב"}</small><h4>{card.title}</h4>{card.subtitle ? <p>{card.subtitle}</p> : null}</header>
-        <div className="sod29-world-spatial-status" aria-label="מצב המודל">
+        <ManagerNote2029><div className="sod29-world-spatial-status" aria-label="מצב המודל">
           <span>חוזק: {card.review.connectionStrength || projection.rules.missingStrengthLabel}</span>
           <span>ראיות: {card.review.evidenceQuality}</span>
           <span>פרסום: {card.review.publicationState}</span>
           <span>עצמאות מקורות: אין נתון</span>
-        </div>
+        </div></ManagerNote2029>
         <ol className="sod29-world-spatial-layers">
           <li><strong>מקור</strong><span>{card.text?.ref || "ממצא צבי"}</span></li>
           <li><strong>גימטריה</strong><span>{card.gematria.map(([label, value], at) => <React.Fragment key={at}>{at ? " · " : null}<GemExpression2029 phrase={label} value={value}>{label}</GemExpression2029> = <GemValue2029 value={value} phrase={label} /></React.Fragment>)}</span></li>
@@ -236,9 +248,9 @@ function SpatialShelf({ projection }) {
     })}</div>
     {projection.access?.sourceMedia === "unavailable" ? <p role="status" className="sod29-muted">תמונות המקור אינן זמינות כרגע; המבנים וקישורי ההופעות נשארים פתוחים.</p> : null}
     <div className="sod29-actions" id="world-spatial-research">
-      <button type="button" className="sod29-action" aria-expanded={reviewOpen} onClick={toggleReview}>
+      <ManagerNote2029><button type="button" className="sod29-action" aria-expanded={reviewOpen} onClick={toggleReview}>
         {reviewOpen ? "סגור את בדיקת המבנים" : "מבנים בבדיקת קליטה"}
-      </button>
+      </button></ManagerNote2029>
     </div>
     {reviewOpen ? <React.Suspense fallback={<p role="status" data-world-return-pending>טוען את מדף הראיות…</p>}>
       <WorldSpatialReviewShelf />
@@ -261,13 +273,13 @@ function loadKind(kind) {
 
 function EntitySection({ section }) {
   return <section className="sod29-world-kind-section" aria-label={section.label}>
-    <header><div><h3>{section.label}</h3>{section.description ? <p>{section.description}</p> : null}</div><span>{section.cards.length} מוצגים{section.hasMore ? " · יש עוד" : ""}</span></header>
+    <header><div><h3>{section.label}</h3>{section.description ? <p>{section.description}</p> : null}{section.note ? <ManagerNote2029><p>{section.note}</p></ManagerNote2029> : null}</div><ManagerNote2029><span>{section.cards.length} מוצגים{section.hasMore ? " · יש עוד" : ""}</span></ManagerNote2029></header>
     {section.cards.length ? <div className="sod29-world-kind-card-grid">{section.cards.map((card) => <Link
       key={`${section.key}:${card.id}`} className="sod29-world-kind-card" to={cardHref(card)}
       id={card.facet === "number" ? `world-index-number-${section.key}-${card.refId}` : undefined}
       data-world-reader-term={card.facet === "number" ? card.refId : undefined}>
       <small>{card.kicker || section.label}</small><strong>{card.label}</strong>{card.sub ? <p>{card.sub}</p> : null}<span>לפתוח בעולם ←</span>
-      {card.createdAt ? <ContentCardDate2029 label="נוסף לעץ" value={card.createdAt} /> : <ContentCardDate2029 label="תאריך התיעוד" />}
+      {card.createdAt ? <ContentCardDate2029 label="נוסף לעץ" value={card.createdAt} /> : <ManagerNote2029><ContentCardDate2029 label="תאריך התיעוד" /></ManagerNote2029>}
     </Link>)}</div> : <p className="sod29-muted">אין כרגע פריטים ציבוריים בסוג הזה.</p>}
   </section>;
 }
@@ -296,14 +308,14 @@ function LanguageShelf({ projection, query }) {
   const match = foldLanguage(query);
   const rows = match ? projection.rows.filter((row) => [row.hebrew, row.foreignWord].some((word) => foldLanguage(word).includes(match))) : projection.rows;
   return <section className="sod29-world-kind-section" aria-label="גשרי שפה">
-    <header><div><h3>{match ? `גשרי שפה · ${query}` : "גשרי שפה"}</h3><p>מילה, תרגום או תעתיק, מקור וחישוב הם שכבות נפרדות.</p></div><span>{rows.length} קישורים</span></header>
+    <header><div><h3>{match ? `גשרי שפה · ${query}` : "גשרי שפה"}</h3><p>מילה בעברית, המילה בשפה האחרת והחישוב של שתיהן.</p></div></header>
     {match ? <div className="sod29-actions"><Link className="sod29-action" to="/world?view=explore&kind=languages">כל גשרי השפה</Link>
       {!rows.length ? <p role="status">לא נמצאו קישורים לביטוי בגשרי השפה הציבוריים שנטענו.</p> : null}</div>
-      : <p className="sod29-muted">{projection.counts.verifiedWithSource} עם מקור תרגום · {projection.counts.verifiedMissingSource} אומתו אך חסר מקור · {projection.counts.needsHumanReview} ממתינים לבדיקה.</p>}
+      : <ManagerNote2029><p className="sod29-muted">{projection.counts.verifiedWithSource} עם מקור תרגום · {projection.counts.verifiedMissingSource} אומתו אך חסר מקור · {projection.counts.needsHumanReview} ממתינים לבדיקה.</p></ManagerNote2029>}
     <div className="sod29-world-kind-card-grid">{rows.map((row) => <article key={row.id} className="sod29-world-kind-card">
-      <small>{languageStateLabel(row)} · {row.language}</small><strong>{row.hebrew} · {row.foreignWord}</strong>
-      <p>{row.relationshipType}{row.translationSource ? " · מקור תרגום מתועד" : " · מקור תרגום חסר"}</p>
-      {row.gematriaHebrew != null ? <span>ערך שמור: <GemValue2029 value={row.gematriaHebrew} phrase={row.hebrew} method={row.method || null}>{row.gematriaHebrew}</GemValue2029>{row.method ? ` · ${row.method}` : ""}</span> : <span>ערך: אין נתון</span>}
+      <small><ManagerNote2029 instead={row.state === "verified_with_source" ? "מאומת עם מקור" : "עוד נבדק"}>{languageStateLabel(row)}</ManagerNote2029> · {row.language}</small><strong>{row.hebrew} · {row.foreignWord}</strong>
+      <p>{row.relationshipType}{row.translationSource ? " · מקור תרגום מתועד" : <ManagerNote2029> · מקור תרגום חסר</ManagerNote2029>}</p>
+      {row.gematriaHebrew != null ? <span>ערך שמור: <GemValue2029 value={row.gematriaHebrew} phrase={row.hebrew} method={row.method || null}>{row.gematriaHebrew}</GemValue2029>{row.method ? ` · ${row.method}` : ""}</span> : <ManagerNote2029><span>ערך: אין נתון</span></ManagerNote2029>}
     </article>)}</div>
   </section>;
 }
@@ -311,10 +323,10 @@ function LanguageShelf({ projection, query }) {
 function MediaShelf({ items, hasMore, access }) {
   if (access?.available === false) return <p role="status">המדיה הציבורית אינה זמינה כרגע.</p>;
   return <section className="sod29-world-kind-section" aria-label="תמונות ומדיה ציבורית">
-    <header><div><h3>תמונות ומדיה ציבורית</h3><p>כל תמונה נשארת מחוברת לזהות המקור שלה. הופעה כאן אינה הופכת OCR או כיתוב לממצא מאומת.</p></div><span>{items.length} מוצגים{hasMore ? " · יש עוד" : ""}</span></header>
+    <header><div><h3>תמונות ומדיה ציבורית</h3><p>מכל תמונה נפתח המקור שלה.</p><ManagerNote2029><p>הופעה כאן אינה הופכת OCR או כיתוב לממצא מאומת. {items.length} מוצגים{hasMore ? " · יש עוד" : ""}</p></ManagerNote2029></div></header>
     {items.length ? <div className="sod29-world-media-shelf">{items.map((item) => <article key={item.mediaId}>
       <CanonicalMediaFigure2029 item={item} thumbnail alt={item.presentation?.label || "פתח תמונת מקור"} contextNote="פריט ציבורי במאגר המדיה" />
-      <div><strong>{item.presentation?.label || "פריט מדיה"}</strong><small>{item.sourceRef}</small></div>
+      <div><strong>{item.presentation?.label || "פריט מדיה"}</strong><ManagerNote2029><small>{item.sourceRef}</small></ManagerNote2029></div>
       <ContentCardDate2029 label={item.occurredAt ? "מועד האירוע" : "נוסף לגלריה"} value={item.occurredAt || item.createdAt} />
     </article>)}</div> : <p className="sod29-muted">לא נמצאו כרגע פריטי מדיה ציבוריים.</p>}
     <div className="sod29-actions"><Link className="sod29-action" to="/world?view=gallery">למאגר המדיה הציבורי</Link></div>
@@ -324,8 +336,8 @@ function MediaShelf({ items, hasMore, access }) {
 function TimeShelf({ sections }) {
   const count = (sections || []).reduce((sum, section) => sum + (section?.cards?.length || 0), 0);
   return <section className="sod29-world-kind-section" aria-label="אירועים וזמן בעץ המציאות">
-    <header><div><h3>אירועים וזמן בעץ</h3><p>האירועים והשנים כאן הם זהויות קיימות בעץ המציאות — לא מקורות חדשים ולא ממצאים חדשים.</p></div><span>{count} מוצגים</span></header>
-    <p className="sod29-muted">כאשר לאירוע יש מקור ציבורי מתועד, הוא מוצג דרך הספרייה או דף הכותב במבנה: מקור → הופעה → תאריך. ללא מקור כזה, הוא נשאר צומת זמן בלבד ולא מקבל מספר מקורות מומצא.</p>
+    <header><div><h3>אירועים וזמן בעץ</h3><p>האירועים והשנים שהעץ מחבר אליהם מספרים ותיעודים.</p><ManagerNote2029><p>האירועים והשנים כאן הם זהויות קיימות בעץ המציאות — לא מקורות חדשים ולא ממצאים חדשים. {count} מוצגים.</p></ManagerNote2029></div></header>
+    <ManagerNote2029><p className="sod29-muted">כאשר לאירוע יש מקור ציבורי מתועד, הוא מוצג דרך הספרייה או דף הכותב במבנה: מקור → הופעה → תאריך. ללא מקור כזה, הוא נשאר צומת זמן בלבד ולא מקבל מספר מקורות מומצא.</p></ManagerNote2029>
     {(sections || []).map((section) => <EntitySection key={section.key} section={section} />)}
     <div className="sod29-actions"><Link className="sod29-action" to="/timeline">לציר הזמן המלא</Link><Link className="sod29-action" to="/world?view=sources#world-source-selection">למקורות ולעדכונים</Link></div>
   </section>;

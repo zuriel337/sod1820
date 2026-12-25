@@ -1,0 +1,177 @@
+/* 337 · ציר ההתגלות. שדרת אור אחת יורדת לאורך השנים, והחומר עומד משני צידיה על לילה פתוח. בלי קופסאות: המרווח, האור והסימן מפרידים.
+   הצבעים הם תפקידי הספרייה המשותפת בלבד; הזהב הוא קו, דיו ופעולה (עיצוב V2 §14.17–14.18). */
+.rv29.rv29{--rv-line:color-mix(in srgb,var(--r29-gold) 48%,transparent);display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:22px;min-height:100svh;padding:0 4px 40px;text-align:center;color:var(--s29-ink)}
+.rv29 :where(h2,h3,h4,p,ol,dl,dd,blockquote){margin:0;padding:0}
+.rv29 ol{list-style:none}
+.rv29 button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.rv29 :is(h2,h3){font:700 clamp(21px,2.4vw,28px)/1.3 var(--s29-font-ui);color:var(--r29-gold-ink)}
+.rv29-hold{display:grid;align-content:start;width:min(100%,560px);min-height:100svh;padding-top:32px}
+.rv29-quiet{max-width:52ch;font-size:15px;line-height:1.6;color:var(--s29-muted)}
+.rv29-say{font-size:16px;line-height:1.6}
+.rv29-mark{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--r29-gold-ink)}
+
+/* המוקד */
+.rv29-heart{position:relative;display:grid;justify-items:center;gap:10px;padding-top:6px}
+.rv29.rv29 .rv29-stone{--r29-medal:132px;font-size:36px;box-shadow:0 0 56px color-mix(in srgb,var(--r29-sapphire) 80%,transparent),0 0 26px color-mix(in srgb,var(--r29-gold) 34%,transparent)}
+.rv29-phrase{display:grid;justify-items:center;font:700 clamp(26px,3.4vw,38px)/1.25 var(--s29-font-ui);color:var(--r29-gold-ink)}
+.rv29-phrase small{font:500 15px/1.4 var(--s29-font-ui);color:var(--s29-muted)}
+
+/* תצוגות ועדשות: מילים על קו אחד, והזהב מתחת לזו שפתוחה */
+.rv29-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:0 clamp(14px,3.4vw,30px)}
+.rv29-tabs button{min-height:48px;padding:0 2px;border-bottom:2px solid transparent;color:var(--s29-muted);font:600 17px/1.3 var(--s29-font-ui)}
+.rv29-tabs button[aria-pressed="true"]{color:var(--r29-gold-ink);border-color:var(--r29-gold)}
+.rv29-told{display:grid;justify-items:center;align-content:start;gap:4px;min-height:78px}
+.rv29-picked{display:flex;flex-wrap:wrap;justify-content:center;gap:0 20px}
+.rv29-picked button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;color:var(--r29-gold-ink);font:600 16px/1.3 var(--s29-font-ui)}
+.rv29-picked button:last-child{color:var(--s29-accent-text)}
+.rv29-further{display:grid;align-content:center;justify-items:center;width:min(100%,560px);min-height:72px}
+.rv29-lens{display:grid;justify-items:center;gap:6px;width:100%}
+.rv29-values{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:end;gap:0 6px;max-width:900px;min-height:64px}
+.rv29-values button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 9px;font:600 16px/1.3 var(--s29-font-ui);color:var(--s29-ink)}
+.rv29-values small{font:500 13px/1 var(--s29-font-numeric);color:var(--s29-muted)}
+.rv29-values button[aria-pressed="true"]{color:var(--r29-gold-ink);text-decoration:underline;text-decoration-color:var(--r29-gold);text-decoration-thickness:2px;text-underline-offset:8px}
+/* הזמן כשמיים: לכל שנה כוכב, וגודלו לפי כמה נרשם בה */
+.rv29-values[data-by="time"]{flex-wrap:nowrap;gap:0;width:min(100%,900px);max-width:none;overflow-x:auto;scrollbar-width:none;justify-content:safe center}
+.rv29-values[data-by="time"]::before{content:"";position:absolute;inset:20px 0 auto;height:1px;background:linear-gradient(90deg,transparent,var(--rv-line) 12% 88%,transparent)}
+.rv29-values[data-by="time"] button{position:relative;flex:1 0 54px;display:grid;justify-items:center;align-content:start;gap:5px;min-height:74px;padding:42px 2px 0;font:600 15px/1 var(--s29-font-numeric)}
+.rv29-dot{--d:calc(9px + var(--w)*20px);position:absolute;top:calc(20px - var(--d)/2);width:var(--d);height:var(--d);border-radius:50%;background:radial-gradient(circle at 50% 38%,var(--r29-shine),color-mix(in oklab,var(--r29-gold) 78%,var(--r29-shine)) 34%,var(--r29-gold) 62%,transparent 72%);box-shadow:0 0 calc(8px + var(--w)*20px) color-mix(in srgb,var(--r29-gold) 60%,transparent)}
+
+/* פריט */
+.rv29-one{display:grid;justify-items:center;align-content:start;gap:7px;width:100%;min-width:0;scroll-margin-top:calc(var(--s29-header-height,64px) + 18px)}
+.rv29-picture{width:100%;height:clamp(190px,24vw,270px);object-fit:contain;filter:drop-shadow(0 12px 26px rgb(0 0 0/.42))}
+.rv29-one[data-open] .rv29-picture{height:auto;max-height:78svh;background:center/contain no-repeat}
+.rv29-one h4{max-width:32ch;font:700 clamp(17px,1.7vw,20px)/1.45 var(--s29-font-ui);text-wrap:balance;overflow-wrap:anywhere}
+.rv29-one:not([data-open]) h4{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.rv29-rest{max-width:46ch;font-size:15px;line-height:1.55;color:var(--s29-muted)}
+.rv29-one:not([data-open]) .rv29-rest{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.rv29-words{max-width:50ch;font:400 16px/1.7 var(--s29-font-body);white-space:pre-line;overflow-wrap:anywhere}
+.rv29-one:not([data-open]) .rv29-words{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.rv29-line{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px;font-size:14px;line-height:1.7;color:var(--s29-muted)}
+.rv29-by{color:var(--r29-gold-ink);font-weight:600}
+.rv29-why{display:inline-flex;align-items:flex-start;gap:8px;max-width:46ch;font-size:15.5px;line-height:1.55;text-align:start}
+.rv29-why .rv29-mark{margin-top:2px}
+.rv29-why b{display:block;font:600 13px/1.5 var(--s29-font-ui);color:var(--r29-gold-ink)}
+.rv29-reasons,.rv29-all{display:grid;justify-items:center;gap:8px}
+.rv29-all>.rv29-why{display:flex;width:min(100%,380px)}
+.rv29-all{gap:14px;padding-top:6px}
+.rv29-more{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 16px;max-width:60ch;font-size:15px;line-height:1.7}
+.rv29-more b{flex-basis:100%;font:600 14px/1.5 var(--s29-font-ui);color:var(--r29-gold-ink)}
+.rv29 [data-gem-operand="value"]:not(.r29-medal){font-family:var(--s29-font-numeric);font-weight:700;color:var(--r29-gold-ink)}
+.rv29 blockquote{display:grid;gap:10px;max-width:54ch;padding:14px 0;font:400 16px/1.8 var(--s29-font-body);background:linear-gradient(90deg,transparent,var(--r29-gold) 22% 78%,transparent) top/100% 1px no-repeat,linear-gradient(90deg,transparent,var(--r29-gold) 22% 78%,transparent) bottom/100% 1px no-repeat}
+.rv29 blockquote b{font:600 14px/1.5 var(--s29-font-ui);color:var(--r29-gold-ink)}
+.rv29-doors{display:flex;flex-wrap:wrap;justify-content:center;gap:0 24px}
+.rv29.rv29 .rv29-doors>*{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;color:var(--s29-accent-text);font:600 16px/1.3 var(--s29-font-ui);text-decoration:none}
+.rv29 .rv29-doors>:hover{text-decoration:underline}
+.rv29-rows{display:grid;justify-items:center;width:min(100%,680px)}
+.rv29.rv29 .rv29-row{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:baseline;gap:10px;width:100%;min-height:46px;padding:10px 4px;border:0;border-bottom:1px solid color-mix(in srgb,var(--r29-gold) 20%,transparent);color:var(--s29-ink);font:500 16px/1.5 var(--s29-font-ui);text-align:start;text-decoration:none}
+.rv29-row bdi{font:700 15px/1 var(--s29-font-numeric);color:var(--r29-gold-ink)}
+.rv29-row span{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.rv29-row small{color:var(--s29-muted);font-size:14px}
+.rv29-again{padding:6px 0;font:600 14px/1.5 var(--s29-font-ui);color:var(--r29-gold-ink)}
+.rv29-next{min-height:44px;color:var(--s29-accent-text);font-weight:600}
+.rv29-aside{width:min(100%,680px)}
+
+/* חלופה 2: שדרת האור. היא עוברת רק בין הדברים ולעולם לא מאחורי מילים */
+.rv29-axis{position:relative;display:grid;gap:44px;width:min(100%,1080px)}
+.rv29-year{display:grid;justify-items:center;gap:14px;scroll-margin-top:calc(var(--s29-header-height,64px) + 18px)}
+.rv29.rv29 .rv29-year h3 .r29-medal{--r29-medal:84px;font-size:22px}
+.rv29-gap{font-size:15px;color:var(--s29-muted)}
+.rv29-gap::after{content:"";display:block;width:1px;height:26px;margin:10px auto 0;background:repeating-linear-gradient(var(--r29-gold) 0 3px,transparent 3px 7px)}
+.rv29-growth{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 18px;max-width:820px;font-size:17px;line-height:1.7}
+.rv29-growth b{flex-basis:100%;font:600 14px/1.6 var(--s29-font-ui);color:var(--r29-gold-ink)}
+.rv29-growth button{min-height:44px;color:var(--s29-accent-text);font-weight:600}
+.rv29-stations{--rv-beam:linear-gradient(transparent,color-mix(in oklab,var(--r29-azure) 45%,var(--r29-shine)) 12% 88%,transparent);position:relative;display:grid;gap:0;width:100%;padding-top:10px}
+.rv29-stations>div{display:contents}
+.rv29-stations>div>div::before{content:"";display:block;width:2px;height:40px;margin:14px auto 16px;border-radius:2px;background:var(--rv-beam)}
+@media (min-width:860px){
+  .rv29-stations{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 170px;align-items:start}
+  .rv29-stations::before{content:"";position:absolute;inset:0 auto 0 50%;width:130px;transform:translateX(-50%);background:var(--rv-beam) 50%/2px 100% no-repeat,linear-gradient(90deg,transparent,color-mix(in srgb,var(--r29-sapphire) 62%,transparent),transparent);-webkit-mask:linear-gradient(transparent,#000 18% 82%,transparent);mask:linear-gradient(transparent,#000 18% 82%,transparent)}
+  .rv29-stations::after{content:"";position:absolute;left:50%;width:4px;height:120px;margin-left:-2px;border-radius:4px;background:linear-gradient(transparent,var(--r29-shine));animation:rv29-fall 9s linear infinite}
+  .rv29-stations>div{display:grid;gap:46px;align-content:start}
+  .rv29-stations>div:last-child{padding-top:84px}
+  .rv29-stations>div>div::before{display:none}
+  /* הנר של כל תחנה על השדרה, והקו הדק שמחבר אליה */
+  .rv29-stations>div>div{position:relative}
+  .rv29-stations>div>div::after{content:"";position:absolute;top:22px;inset-inline-end:-85px;width:78px;height:1px;background:linear-gradient(90deg,var(--r29-gold),transparent)}
+  .rv29-stations>div:last-child>div::after{inset-inline:auto;inset-inline-start:-85px;background:linear-gradient(270deg,var(--r29-gold),transparent)}
+  .rv29-stations[data-one]{grid-template-columns:minmax(0,560px);justify-content:center;justify-items:center}
+  .rv29-stations[data-one]>div{width:100%}
+  .rv29-stations[data-one]>div:last-child,.rv29-stations[data-one]::before,.rv29-stations[data-one]::after,.rv29-stations[data-one]>div>div::after{display:none}
+}
+@keyframes rv29-fall{from{top:0;opacity:0}10%{opacity:.9}88%{opacity:.9}to{top:calc(100% - 120px);opacity:0}}
+
+/* חלופה 3: ההתכנסות. המוקד זוהר, וחמישה חוטים יורדים ממנו כקני מנורה, כל אחד בקו של הסימן שלו */
+.rv29-meeting{position:relative;display:grid;gap:40px;justify-items:center;width:min(100%,1240px)}
+.rv29-core{position:relative;display:grid;justify-items:center;gap:8px;padding:10px 10px 20px}
+.rv29-core::before{content:"";position:absolute;z-index:-1;inset:-40px -120px;background:radial-gradient(closest-side,color-mix(in srgb,var(--r29-sapphire) 78%,transparent),transparent)}
+.rv29.rv29 .rv29-core .rv29-stone{--r29-medal:168px;font-size:46px}
+.rv29-risen{grid-column:1/-1;width:min(100%,720px);margin-top:-90px}
+.rv29-meeting>section{display:grid;justify-items:center;align-content:start;gap:12px;width:100%;min-width:0}
+.rv29-meeting>section>header{display:grid;justify-items:center;gap:3px}
+.rv29-meeting>section>header>.rv29-mark{width:34px;height:34px}
+.rv29-meeting>section>header p{font-size:14.5px;line-height:1.5;color:var(--s29-muted)}
+.rv29-calendar{max-width:44ch;font-size:16px;line-height:1.7}
+.rv29-threads{position:absolute;z-index:-1;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:var(--r29-gold);stroke-width:1.8;opacity:.9}
+.rv29-threads [data-kind="fact"]{stroke:color-mix(in oklab,var(--r29-azure) 40%,var(--r29-shine));stroke-width:2.4}
+.rv29-threads [data-kind="date"]{stroke-dasharray:14 7}
+.rv29-threads [data-kind="link"]{stroke-dasharray:2 8;stroke-linecap:round;stroke-width:2.6}
+.rv29-threads [data-kind="read"]{stroke-dasharray:14 6 2 6}
+@media (min-width:1000px){
+  .rv29-meeting:not([data-narrow]){grid-template-columns:repeat(var(--rays,5),minmax(0,360px));justify-content:center;gap:130px 30px;align-items:start}
+  .rv29-core{grid-column:1/-1}
+  /* העובדה באמצע, המאומת לימינה, והפרשנות בקצה */
+  .rv29-meeting>[data-ray="sum"]{order:1}.rv29-meeting>[data-ray="date"]{order:2}.rv29-meeting>[data-ray="fact"]{order:3}.rv29-meeting>[data-ray="link"]{order:4}.rv29-meeting>[data-ray="read"]{order:5}
+  .rv29-meeting h3{font-size:20px}
+  .rv29-meeting>section>header p{min-height:44px;max-width:22ch}
+  .rv29-meeting .rv29-calendar{font-size:15.5px}
+  .rv29.rv29 .rv29-meeting .rv29-row{grid-template-columns:minmax(0,1fr);justify-items:center;gap:4px;text-align:center}
+  .rv29-meeting .rv29-row span{-webkit-line-clamp:3}
+  .rv29-meeting .rv29-why{display:grid;justify-items:center;gap:4px;text-align:center}
+}
+/* בלב הציר: חמשת הקנים בשורה אחת גם בטלפון, והחוטים יורדים אליהם מן המוקד */
+.rv29-branches{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,164px);justify-content:center;gap:0 2px;width:min(100%,820px);padding-top:34px}
+.rv29-branches button{display:grid;justify-items:center;align-content:start;gap:7px;min-height:96px;padding:6px 1px 8px;border-bottom:2px solid transparent;color:var(--s29-muted);font:600 13.5px/1.3 var(--s29-font-ui);text-wrap:balance}
+.rv29-branches .rv29-mark{width:28px;height:28px}
+.rv29-branches button[aria-pressed="true"]{color:var(--r29-gold-ink);border-color:var(--r29-gold)}
+.rv29-meeting[data-whole]{gap:22px 30px}
+.rv29.rv29 .rv29-years{padding-top:26px;scroll-margin-top:90px;font-size:clamp(26px,3.2vw,38px)}
+#rv-heart{scroll-margin-top:90px}
+@media (min-width:1000px){.rv29-meeting.rv29-meeting[data-whole]:not([data-narrow]){gap:110px 30px}}
+@media (max-width:999px){.rv29-meeting>section>header::before{content:"";width:1px;height:34px;background:linear-gradient(transparent,var(--r29-gold))}}
+
+/* סימנים, העמקה, ומבט קצר בעולם */
+.rv29-key{width:min(100%,620px)}
+.rv29-key summary{display:inline-flex;align-items:center;min-height:44px;color:var(--s29-accent-text);font:600 16px/1.3 var(--s29-font-ui);cursor:pointer;list-style:none}
+.rv29-key summary::-webkit-details-marker{display:none}
+.rv29.rv29 .rv29-named a{font-size:clamp(19px,2.2vw,24px);color:var(--r29-gold-ink)}
+/* על מה זה נשען: שלושה דברים נפרדים זה לצד זה, וקו דק ביניהם */
+.rv29-ground{width:min(100%,1080px)}
+.rv29-ground>div{display:grid;gap:30px;padding:14px 0 6px}
+.rv29-ground section{display:grid;justify-items:center;align-content:start;gap:8px;min-width:0}
+.rv29.rv29 .rv29-ground h3{font-size:19px}
+.rv29-ground section>p{max-width:40ch;font-size:16px;line-height:1.7}
+.rv29-rated{display:grid;justify-items:center;width:100%}
+@media (min-width:860px){.rv29-ground>div{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 36px}.rv29-ground section+section{background:linear-gradient(transparent,var(--rv-line) 18% 82%,transparent) right -18px top/1px 100% no-repeat;background-position:right 0 top 0}}
+.rv29-key dl{display:grid;gap:10px;padding:8px 0;text-align:start}
+.rv29-key dl>div{display:grid;grid-template-columns:170px minmax(0,1fr);align-items:center;gap:12px}
+.rv29-key dt{display:flex;align-items:center;gap:8px;font-weight:600}
+.rv29-key dd{font-size:15px;color:var(--s29-muted)}
+.rv29-deep{display:grid;justify-items:center;gap:8px;width:100%}
+.rv29.rv29[data-compact]{min-height:620px;padding-bottom:0}
+.rv29-short{display:grid;width:min(100%,560px)}
+.rv29.rv29 .rv29-short a{display:grid;grid-template-columns:60px minmax(0,1fr);align-items:center;gap:12px;min-height:50px;border:0;border-bottom:1px solid color-mix(in srgb,var(--r29-gold) 20%,transparent);color:var(--s29-ink);text-align:start;text-decoration:none}
+.rv29-short b{font:700 17px/1 var(--s29-font-numeric);color:var(--r29-gold-ink)}
+.rv29-short span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.rv29 :is(button,a,summary,ol):focus-visible{outline:2px solid var(--r29-gold);outline-offset:3px;border-radius:6px}
+@media (max-width:599px){
+  .rv29-tabs{gap:0 13px}
+  .rv29-tabs button{font-size:16px}
+  .rv29-key dl>div{grid-template-columns:148px minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){.rv29-stations::after{animation:none;display:none}}
+.rv29-head{display:grid;justify-items:center;gap:8px;padding:18px 12px 10px;text-align:center}
+.rv29-head h1{margin:0;font:700 clamp(34px,5.4vw,58px)/1.15 var(--s29-font-ui);color:var(--s29-ink)}
+.rv29-head p{margin:0;max-width:46ch;font-size:17px;line-height:1.6;color:var(--s29-muted)}
+.rv29-list{max-width:900px;margin:0 auto}
+.rv29-list>summary{display:flex;align-items:center;justify-content:center;min-height:52px;color:var(--s29-accent-text);font:600 18px/1.3 var(--s29-font-ui);cursor:pointer;list-style:none}
+.rv29-list>summary::-webkit-details-marker{display:none}
