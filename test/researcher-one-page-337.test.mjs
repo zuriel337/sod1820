@@ -20,7 +20,8 @@ const PICTURE = "https://example.supabase.co/storage/v1/object/public/reality/on
 
 function viewOf(writer, { catalogue = {} } = {}) {
   const sourceMessages = [message(writer, 1, "2026-12-01T10:00:00Z"), message(writer, 2, "2026-12-20T10:00:00Z", { image_url: PICTURE, topics: ["גאולה"] }),
-    message(writer, 3, "2026-12-22T10:00:00Z", { status: "intake", text: "עדיין ממתינה" })];
+    message(writer, 3, "2026-12-22T10:00:00Z", { status: "intake", text: "עדיין ממתינה" }),
+    message(writer, 4, "2026-12-23T10:00:00Z", { channel: "main", source: "auto", text: "📰 פוסט חדש: טיוטה שלא פורסמה", link_url: "/draft-post" })];
   const projection = { ...buildContributorFindingsProjection({ contributor: writer, sourceMessages }), mode: "public_view", availability: { sources: "ok", research: "ok" },
     loadState: { researchObjectsTreeOnly: true } };
   const view = withSourceCatalog2029({ ...buildPublicContributorView(projection, writer), canonicalHref: `/community/researcher/${writer.slug}` },
@@ -50,6 +51,11 @@ for (const writer of WRITERS) {
     const view = viewOf(writer), count = (section) => selectContributorItems(view, section, "newest").rows.length;
     assert.deepEqual(["writings", "sources", "gematria", "ciphers", "topics", "reality", "media"].map(count), [1, 2, 1, 1, 1, 1, 1]);
     assert.equal(JSON.stringify(view).includes("עדיין ממתינה"), false);
+  });
+  test(`${writer.slug}: the site's automatic new-post notice is not the writer's message, so a draft's title is not told`, () => {
+    const view = viewOf(writer);
+    assert.equal(/טיוטה שלא פורסמה|draft-post/.test(JSON.stringify(view)), false);
+    assert.equal(view.unattributed, false);
   });
   test(`${writer.slug}: a published reality picture marks the writer's own message and adds no second copy`, () => {
     const view = viewOf(writer), [item] = selectContributorItems(view, "reality", "newest").rows;
