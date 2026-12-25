@@ -118,3 +118,19 @@
     linear-gradient(180deg,color-mix(in srgb,var(--r29-sapphire) calc(var(--r29-wash) * 1.5),var(--s29-panel)),var(--s29-panel));
   box-shadow:var(--r29-shadow),inset 0 0 0 3px color-mix(in srgb,var(--s29-panel) 70%,transparent),inset 0 0 0 4px color-mix(in srgb,var(--r29-gold) var(--r29-hair),transparent);display:-webkit-flex;overflow:visible}
 .rc29-sum[data-main-message] .rc29-star{font-style:normal;color:var(--r29-gold);font-size:.8em;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--r29-gold) 70%,transparent))}
+
+/* ── "הכתר" (ZURIEL 25.12.2026, option א׳ of the "עכשיו" sheet): the pinned Post is the one large card, framed twice in gold; its numbers are coins; everything under it
+   stays quiet. Presentation only, over the same markup and the same feed; every colour is a canonical role resolved by royal2029.css. ─────────────────────────────────── */
+.rc29-pin.is-feature{position:relative;gap:14px;padding:20px 18px 18px;border-radius:var(--r29-radius);
+  border:1px solid color-mix(in srgb,var(--r29-gold) var(--r29-frame),var(--s29-line));
+  background:radial-gradient(110% 120% at 85% -10%,color-mix(in srgb,var(--r29-gold) calc(var(--r29-glow) * 1.1),transparent),transparent 62%),
+    linear-gradient(180deg,color-mix(in srgb,var(--r29-sapphire) calc(var(--r29-wash) * 1.4),var(--s29-panel)),var(--s29-panel));
+  box-shadow:var(--r29-shadow),inset 0 0 0 4px color-mix(in srgb,var(--s29-panel) 72%,transparent),inset 0 0 0 5px color-mix(in srgb,var(--r29-gold) var(--r29-hair),transparent)}
+.rc29-pin.is-feature .rc29-pin-title{font-size:clamp(21px,4.4vw,27px);line-height:1.3;color:var(--r29-gold-ink)}
+.rc29-pin.is-feature .rc29-nums.is-mini{gap:10px}
+.rc29-pin.is-feature .rc29-nums.is-mini .r29-coin{min-block-size:44px;font-size:22px;padding-inline:18px}
+.rc29-pin.is-feature .rc29-update{border-radius:var(--r29-radius-sm)}
+.rc29-pin.is-feature .rc29-acts{margin-block-start:2px}
+@media (min-width:900px){
+  .rc29-pin.is-feature{padding:24px 26px 22px}
+}
