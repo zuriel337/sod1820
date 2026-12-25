@@ -25,6 +25,23 @@ export function communityShareDraft({ auth, href, storage = typeof window === "u
 }
 
 /**
+ * «לכתוב חידוש» from the calculator (ZURIEL 25.12.2026): the word and its value open the person's own draft in the same composer.
+ * No site link is added, so the own-words rule below is not touched. An existing draft is kept and the line goes at its end.
+ */
+export function communityStartDraft({ auth, line = "", storage = typeof window === "undefined" ? null : safeLocalStorage(), now = Date.now() }) {
+  if (auth?.loading) return { ok: false, message: "בודקים את החשבון… נסו שוב בעוד רגע." };
+  const principal = communityReadingPrincipal(auth || {});
+  if (!principal) return { ok: false, message: "כתיבה בקהילה נפתחת אחרי כניסה לחשבון." };
+  const current = loadCommunityDraft(storage, principal, now);
+  if (!current.available) return { ok: false, message: "לא ניתן לשמור טיוטה במכשיר הזה." };
+  const before = current.value?.body || "";
+  if (!line || before.includes(line.trim())) return { ok: true };
+  const body = before.trim() ? `${before.replace(/\s+$/, "")}\n${line}` : line;
+  const saved = saveCommunityDraft(storage, principal, { body, reply: current.value?.reply || null, hadAttachments: current.value?.hadAttachments === true }, now);
+  return saved ? { ok: true } : { ok: false, message: "הטיוטה בקהילה מלאה. קצרו אותה ונסו שוב." };
+}
+
+/**
  * The person's own words around a link to this site (v8 §2): a message whose text is only a site link (or a link with one word or emoji)
  * cannot be published. Messages without a site link are unchanged.
  */

@@ -12,6 +12,7 @@ import {SectionCrossings} from './RoyalProduct2029.jsx'
 import CalculatorEqualsPreview2029 from './CalculatorEqualsPreview2029.jsx'
 import CalculatorPrivate337 from './CalculatorPrivate337.jsx'
 import CalculatorHall337 from './CalculatorHall337.jsx'
+import CalculatorTools337 from './CalculatorTools337.jsx'
 import CalculatorCrown337 from './CalculatorCrown337.jsx'
 import {numberWorldHref} from '../../lib/research/numberWorldMaterial2029.js'
 import {Link} from 'react-router-dom'
@@ -415,6 +416,7 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
  const en=info.englishApplicable
  return <div data-size337={size} data-word337={t||undefined} data-method337={m} data-value337={v??undefined} className="diamond337" hidden={sharing} style={sharing?{display:"none"}:undefined} id={quick?"calculator-sheet337":"calculator-page337"} ref={root} data-look={look}>
  {<svg width="0" height="0" aria-hidden="true" style={{position:'absolute'}}><defs><linearGradient id="leaf337" gradientUnits="userSpaceOnUse" x1="4" y1="2" x2="18" y2="22"><stop offset="0" stopColor="#fff6d2"/><stop offset=".45" stopColor="#ffd77d"/><stop offset=".7" stopColor="#d99a35"/><stop offset="1" stopColor="#ffe7a8"/></linearGradient></defs></svg>}
+ {!quick&&<CalculatorTools337 expression={t} methodKey={m} label={caption} value={v} point={snapshot}/>}
  <section className="calc666" data-mode={quick?'drawer':'full'} data-sky="royal" data-style={style} data-wide={state.wide?'yes':'no'} dir="rtl">
  <div className="calcInner">
  {quick?<button className="r29-btn goFull337" onClick={()=>changeMode(snapshot())}>מחשבון מלא</button>

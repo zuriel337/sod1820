@@ -1,0 +1,16 @@
+/* One open gold row above the calculator: no box, one line, it slides sideways on a phone. The height is held before the hall's list arrives. */
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .tools337bar { margin: 0 0 8px; min-width: 0; }
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .tools337row {
+  display: flex; gap: 4px; height: 48px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; align-items: stretch; border-block-end: 1px solid #d9a63a80;
+}
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .tools337row > button {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px !important; margin: 0;
+  background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  color: #f6e7bd !important; font: 600 15px/1.2 Rubik, sans-serif !important; white-space: nowrap;
+}
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .tools337row > button svg { color: #e8b84b; }
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .tools337row > button.write337 { color: #ffd77d !important; border-inline-end: 1px solid #d9a63a80 !important; font-weight: 800 !important; }
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .tools337row > button:focus-visible { outline: 3px solid #ffd77d !important; outline-offset: -3px; }
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .tools337bar p { margin: 6px 0 0; font-size: 14px; color: #f6e7bd; }
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .tools337bar p a { color: #ffd77d; min-height: 44px; display: inline-flex; align-items: center; }
+html[data-theme="light"]:not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .tools337row > button { color: #4a3208 !important; }
