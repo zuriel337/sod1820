@@ -172,6 +172,7 @@ const s4SharedEdge = new Map([
   [scene("ConvergenceScene3D2029"), ["CubeScene3D2029", "IcosaScene3D2029", "StructureScene3D2029"].map(scene)],
   [scene("StructureScene3D2029"), ["CubeScene3D2029", "IcosaScene3D2029"].map(scene)],
 ]);
+const statsHall = "components/stats2029/activityHallScene2029.js";
 
 test("lazy boundary: three/@react-three stays inside the closed S4 graph and default S2 never touches WebGL", async () => {
   const walk = (dir) => readdirSync(dir).flatMap((f) => { const p = join(dir, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
@@ -181,7 +182,14 @@ test("lazy boundary: three/@react-three stays inside the closed S4 graph and def
   const offenders = sources
     .filter(({ text }) => /from\s+["'](three|three\/[^"']*|@react-three\/[^"']*)["']|import\(["']three/.test(text))
     .map(({ rel }) => rel).sort();
-  assert.deepEqual(offenders, [...gpuModules, ...royalScenes.keys()].sort());
+  assert.deepEqual(offenders, [...gpuModules, ...royalScenes.keys(), statsHall].sort());
+  // The activity hall of /stats: the scene is a static part of its own component only, and that component is opened by one lazy import, on a press.
+  const naming = file => sources.filter(({ rel, text }) => rel !== file && text.includes(`/${file.split("/").pop()}"`)).map(({ rel }) => rel);
+  assert.deepEqual(naming(statsHall), ["components/stats2029/ActivityHall2029.jsx"]);
+  assert.deepEqual(naming("components/stats2029/ActivityHall2029.jsx"), ["pages/Stats2029Page.jsx"]);
+  const statsPage = sources.find(({ rel }) => rel === "pages/Stats2029Page.jsx").text;
+  assert.match(statsPage, /const ActivityHall = lazy\(\(\) => import\("\.\.\/components\/stats2029\/ActivityHall2029\.jsx"\)\)/);
+  assert.match(statsPage, /\{open \? <ErrorBoundary2029[^\n]*<ActivityHall /);
   // the take-apart scene lives with the calculator: its importers are looked for in all of the source, not in one folder
   const home = (mod) => mod.startsWith(lab) ? lab : mod.startsWith("components/gematria2029/") ? "" : royal;
   for (const [mod, { opens, inside, lab: rooms }] of royalScenes) {

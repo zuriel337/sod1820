@@ -14,7 +14,7 @@ const rhythm = { version: 1, after: "2026-10-31", through: "2026-12-24", total: 
 test("six alternatives or more, each with one name, and every screen names only forms that exist", () => {
   assert.ok(GAUGE_FORMS.length >= 6);
   assert.equal(new Set(GAUGE_FORMS.map(f => f.name)).size, GAUGE_FORMS.length);
-  assert.deepEqual(Object.keys(GAUGE_SCREENS), ["calculator", "number", "els", "home", "now", "world", "heichal", "community", "researcher"]);
+  assert.deepEqual(Object.keys(GAUGE_SCREENS), ["calculator", "number", "els", "home", "now", "world", "heichal", "community", "researcher", "stats"]);
   for (const s of Object.values(GAUGE_SCREENS)) for (const id of [s.top, ...(s.stage || []), ...s.deep]) assert.ok(GAUGE_FORMS.some(f => f.id === id), id);
 });
 test("no answer is no gauge: nothing is invented for a reader that failed", () => {
