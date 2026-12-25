@@ -1,6 +1,8 @@
 /* 337 · חדרי העולם. גזע זהב אחד, העץ האחד, יורד לאורך המרחב; כל חדר נתלה עליו במדליון שלו וחי בצורה משלו.
    בלי קופסאות: המרווח, האור והגזע מפרידים. הצבעים הם תפקידי הספרייה המשותפת בלבד, ומדליוני הספיר מגיעים מ־realityTreasury2029.css. */
-.wr29{display:grid;grid-template-columns:minmax(0,1fr);gap:44px;min-height:0;margin-top:4px;padding:0 12px}
+.wr29{min-height:0;margin-top:4px;padding:0 12px}
+.wr29-rooms{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);gap:44px}
+.wr29-room[hidden]{display:none}
 .wr29::before{inset:-40px 0 auto;height:1100px;-webkit-mask:linear-gradient(transparent,#000 220px);mask:linear-gradient(transparent,#000 220px)}
 .wr29-room{position:relative;display:grid;justify-items:center;align-content:start;gap:12px;min-width:0;text-align:center;scroll-margin-top:calc(var(--s29-header-height,64px) + 8px)}
 /* הגזע נראה רק במרווח שבין חדר לחדר, ולכן אינו חוצה מילים ותמונות */
@@ -74,7 +76,7 @@ html[data-experience-2029="observatory"] .wr29-river .is-light{animation:none}
 .wr29-path b{font:700 clamp(46px,6vw,64px)/1.1 var(--s29-font-numeric);color:var(--r29-gold-ink)}
 
 @media (min-width:860px){
-  .wr29{grid-template-columns:repeat(2,minmax(0,1fr));gap:56px 72px}
+  .wr29-rooms{grid-template-columns:repeat(2,minmax(0,1fr));gap:56px 72px}
   .wr29-room[data-wide]{grid-column:1/-1}
   .wr29-room{gap:14px}
   .wr29 .wr29-node{--r29-medal:60px}
@@ -93,3 +95,43 @@ html[data-experience-2029="observatory"] .wr29-river .is-light{animation:none}
   .wr29-voices{min-height:180px}
 }
 @media (prefers-reduced-motion:reduce){.wr29 .r29-medal::before{transition:none}.wr29-river .is-light{animation:none}}
+
+/* על העץ האחד (25.12.2026): הענף הנבחר לבדו על כל הרוחב, והגזע הרציף של העץ מחליף את הקווים הקצרים שבין החדרים. */
+.wr29[data-tree]{--royal-gold:var(--r29-gold-ink);max-width:1240px;margin-top:-18px}
+/* האוויר שסביב המילים לובש את הכחול של העולם, כדי שלא ייראו כתמים כהים. בערכות הבהירות הוא נשאר צבע העמוד. */
+.sod29-root:not([data-frame-theme-preset="light"],[data-frame-theme-preset="parchment"]) .wr29[data-tree]{--tree-ground:color-mix(in oklab,var(--s29-page) 72%,var(--s29-brand-sapphire))}
+.wr29 .tree-fruits bdi{color:var(--royal-gold)}
+.wr29-tree{margin:0 -12px}
+.wr29 .tree-stage :is(a,[role=button]):hover{text-decoration:none}
+.wr29[data-tree] .wr29-rooms{padding-block:34px 20px}
+.wr29[data-tree] [data-one] .wr29-room{grid-column:1/-1}
+.wr29[data-tree] [data-one] .wr29-room::after,.wr29[data-tree] [data-one] .wr29-room::before{content:none}
+.wr29[data-tree] [data-one] :is(.wr29-node,h3){display:none}
+.wr29[data-tree] .r29-input{border:0;border-radius:0;background:linear-gradient(90deg,transparent,var(--r29-gold) 20% 80%,transparent) bottom/100% 1px no-repeat;text-align:center;font-size:19px}
+@media (min-width:900px){
+  .wr29[data-tree] .wr29-room::after{content:none}
+  .wr29[data-tree] .wr29-rooms{gap:84px 96px}
+  .wr29[data-tree] .wr29-room:not([data-wide])::before{width:calc(50% + 48px)}
+  .wr29[data-tree] .wr29-room[data-branch="start"]::before{inset-inline-end:-48px}
+  .wr29[data-tree] .wr29-room[data-branch="end"]::before{inset-inline-start:-48px}
+  /* מה שעומד על הגזע עצמו מקבל רקע מהעמוד, כדי שהקו לא יחצה מילים */
+  .wr29[data-tree] :is(.wr29-room[data-wide]>:is(h3,.wr29-doors),.wr29-series li:last-child:nth-child(odd),[data-one] .wr29-room>*){background:linear-gradient(90deg,transparent,var(--s29-page) 42% 58%,transparent) center/84px 100% no-repeat}
+}
+
+/* גם מה שבהמשך העולם עומד על אותו מרחב: באמצע, בלי מסגרות. הפעולה בזהב, והבחירה מסומנת בקו אור. שום יכולת ושום תוכן לא ירדו. */
+html .sod29-content:has(>.wr29[data-tree]){
+  & >:not(.wr29),& >:not(.wr29) :is(h2,h3,p,div,small,article,li,a,summary,button){text-align:center}
+  & :is(.sod29-world-catalog-item,.zvi-research,.sod29-world-orbit-finding,.sod29-world-public-updates) :is(*){justify-content:center}
+  & >:not(.wr29) .sod29-section-head{justify-content:center}
+  & :is(.sod29-orbit-index-actions,.r29-btn-group,.sod29-world-orbit-finding) :is(.sod29-action,.r29-btn),& .zvi-research__button,& .sod29-world-public-updates>.sod29-action,& .sod29-world-update-filters button,& .sod29-flight-directions button{border-color:transparent;background:none;box-shadow:none;color:var(--s29-brand-gold)}
+  & :is(.sod29-orbit-index-actions,.r29-btn-group){display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px}
+  & .sod29-world-update-filters button{border-radius:0}
+  & .sod29-world-update-filters button[aria-pressed="true"]{color:var(--s29-ink);box-shadow:inset 0 -2px var(--s29-brand-gold)}
+  & .sod29-research-orbit>button:not(.sod29-research-orbit-home),& .sod29-research-orbit li button{border-color:transparent;background:radial-gradient(closest-side,var(--s29-page) 55%,transparent);box-shadow:none;color:var(--s29-ink)}
+  html & :is(.k29-num,.k29-tier,.sod29-research-status,.sod29-world-update-state){border-color:transparent;background:none;box-shadow:none;padding-inline:4px}
+  & :is(.sod29-world-catalog-numbers,.zvi-research__card-labels,.sod29-world-update-meta){justify-content:center}
+  & .zvi-research :is(article,header,div,details){justify-items:center;align-items:center}
+  & .sod29-flight-feature{border-color:transparent;background:none;box-shadow:none}
+}
+html .sod29-root:is([data-frame-theme-preset="light"],[data-frame-theme-preset="parchment"]) .sod29-content:has(>.wr29[data-tree]) :is(.sod29-orbit-index-actions,.r29-btn-group,.sod29-world-update-filters,.sod29-world-public-updates,.zvi-research) :is(.sod29-action,.r29-btn,button:not([aria-pressed="true"])){color:color-mix(in oklab,var(--s29-brand-gold) 82%,var(--s29-ink))}
+.wr29-time>span [data-gem-operand]{display:inline-grid;align-items:center;min-height:44px}
