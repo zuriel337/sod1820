@@ -11,7 +11,6 @@ import { detectWebGLSupport } from "../../../lib/spatial/gpuCapability.js";
 import { roomOpen } from "../royal20/destinations.js";
 import Steps2029 from "../Steps2029.jsx";
 import { to } from "./address.js";
-import { createChamber } from "./chamberScene.js";
 import { Clock, Picker } from "./parts.jsx";
 import { useText } from "./texts.js";
 import "./chamber.css";
@@ -30,7 +29,8 @@ export default function Chamber({ at, verse: asked, word: chosen, term, rule, li
   const letters = useMemo(() => (one && !sealed ? [...bare(one.t)].map(c => [c, calcGem(c)]) : []), [one, sealed]), hits = useMemo(() => (verses || []).map((v, i) => [i, v.words.filter(w => w.hit).length]).filter(([, n]) => n), [verses]), near = hits[0]?.[0] ?? 0;
   const host = useRef(null), scene = useRef(null), act = useRef(null), [fault, setFault] = useState(() => !detectWebGLSupport()), [ready, setReady] = useState(false);
   act.current = got => { if (got.verse !== undefined) move({ p: got.verse < 0 ? "" : String(got.verse + 1), k: "" }); else if (got.word !== undefined) move({ k: got.word < 0 ? "" : String(got.word + 1) }); };
-  useEffect(() => { if (fault || !verses) return undefined; let on = true, one; setReady(false); try { one = createChamber(host.current, { light, calm: window.matchMedia("(prefers-reduced-motion: reduce)").matches, onPick: got => on && act.current(got) }); } catch { setFault(true); return undefined; } scene.current = one; one.ready.then(() => on && setReady(true), () => on && setFault(true)); return () => { on = false; one.stop(); scene.current = null; }; }, [light, fault, Boolean(verses)]); // eslint-disable-line
+  // The scene is read only here and only where it can stand, so the words of the chapter never wait for it.
+  useEffect(() => { if (fault || !verses) return undefined; let on = true, one; setReady(false); import("./chamberScene.js").then(({ createChamber }) => { if (!on) return undefined; one = createChamber(host.current, { light, calm: window.matchMedia("(prefers-reduced-motion: reduce)").matches, onPick: got => on && act.current(got) }); scene.current = one; return one.ready.then(() => on && setReady(true)); }).catch(() => on && setFault(true)); return () => { on = false; one?.stop(); scene.current = null; }; }, [light, fault, Boolean(verses)]); // eslint-disable-line
   useEffect(() => { if (verses) scene.current?.show({ verses, verse, word, near, letters }); }, [verses, verse, word, near, letters, light, ready]);
   const subject = one ? (sealed ? "" : bare(one.t)) : line ? line.words.map(w => w.t).join(" ") : "", fits = subject && subject.length <= 90 && !NAME.test(subject), total = one ? sum(one.t) : line ? line.words.reduce((n, w) => n + sum(w.t), 0) : 0;
   const part = book.wing ? SCROLLS[book.title] && AHAVAT_PARTS.find(p => p.id === SCROLLS[book.title]) : AHAVAT_PARTS.find(p => same(p.title) === same((line || verses?.[0])?.part || "")), open = id => roomOpen(id, locks), pass = (i, v) => move({ at: chapterOf(i).name, p: v < 0 ? "" : String(v + 1), k: "" });

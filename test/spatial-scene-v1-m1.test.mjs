@@ -157,9 +157,10 @@ const lab = "components/heichal/methods/", royalScenes = new Map([
   [royal + "hallScene2029.js", { opens: [royal + "RoyalHall2029.jsx"], inside: [] }],
   [lab + "labBodies.js", { opens: [lab + "Entrance.jsx"], inside: [] }],
   [lab + "palaceScene.js", { opens: [], inside: [lab + "PalaceScene.jsx"] }],
+  [lab + "chamberScene.js", { opens: [lab + "Chamber.jsx"], inside: [] }],
   [royal + "walk/walkScene.js", { opens: [royal + "walk/RoyalGate2029.jsx"], inside: [], lab: [lab + "labBodies.js"] }],
   [royal + "walk/models.js", { opens: [], inside: [royal + "walk/walkScene.js"] }],
-  [royal + "walk/matter.js", { opens: [], inside: [royal + "walk/models.js", royal + "walk/walkScene.js"], lab: [lab + "labBodies.js", lab + "palaceScene.js"] }],
+  [royal + "walk/matter.js", { opens: [], inside: [royal + "walk/models.js", royal + "walk/walkScene.js"], lab: [lab + "chamberScene.js", lab + "labBodies.js", lab + "palaceScene.js"] }],
 ]);
 const researchScenes = ["ConvergenceScene3D2029", "CubeScene3D2029", "IcosaScene3D2029", "StructureScene3D2029"];
 const s4SharedEdge = new Map([
