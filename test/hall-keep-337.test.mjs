@@ -30,6 +30,12 @@ test("one result is one line in the personal area, whatever the order of its add
   assert.equal(one.metadata.status, null); assert.equal(kept.offeredFinding(one), null);
   const verse = kept.verseThing({ place: "בראשית ב, ד", words: ["יהוה", "אלהים"], total: 112, link: "/heichal" }); assert.equal(verse.type, "verse"); assert.doesNotMatch(verse.metadata.text, /יהוה/);
 });
+test("a verse of the laboratory of the Tanakh is taken as a place alone, and is the same verse the palace keeps", () => {
+  const one = kept.placeThing({ book: "שמואל א׳", chapter: 2, verse: 3, to: 3, title: "x", link: "https://example.invalid" }); assert.equal(one.title, "שמואל א ב, ג"); assert.match(one.link, /^\/heichal\?lab=methods&v=palace&at=[^&]+&p=3$/);
+  assert.equal(kept.entityIdentity(one), kept.entityIdentity(kept.verseThing({ place: "שמואל א ב, ג", words: ["x"], total: 1, link: "/heichal" })));
+  assert.equal(kept.placeThing({ book: "בראשית", chapter: 1, verse: 1, to: 5 }).title, "בראשית א, א–ה");
+  for (const bad of [null, {}, { book: "ספר יצירה", chapter: 1, verse: 1, to: 1 }, { book: "בראשית", chapter: 51, verse: 1, to: 1 }, { book: "בראשית", chapter: 1, verse: 3, to: 2 }, { book: "בראשית", chapter: "1", verse: 1, to: 1 }]) assert.equal(kept.placeThing(bad), null);
+});
 test("one row in every place: the Hall and the museum use the site's own actions, and a pasted text is never handed on", () => {
   const row = read("src/components/heichal/HallKeep2029.jsx"), actions = read("src/components/experience2029/ResearchActions2029.jsx"), lab = read("src/components/heichal/methods/MethodsLab2029.jsx");
   assert.match(row, /<ResearchActions2029 /); assert.match(row, /if \(!thing && !value\) return share/); assert.doesNotMatch(row, /PersonalSaveButton2029|addToResearch|localStorage/);

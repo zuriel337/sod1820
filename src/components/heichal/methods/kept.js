@@ -3,7 +3,8 @@
 // so the same verse met in two rooms is one line in the personal area, and its link comes back to the exact place.
 import { makeEntity } from "../../../lib/research/entity.js";
 import { calcGem } from "../../../lib/gematriaCore.js";
-import { placeOf } from "../../../lib/research/textMethods2029/palace.js";
+import { BOOKS, placeOf } from "../../../lib/research/textMethods2029/palace.js";
+import { numeral } from "../../../lib/research/textMethods2029/model.js";
 import { readTopic } from "../../../lib/research/textMethods2029/topic.js";
 import { name } from "../../../lib/research/textMethods2029/words.js";
 import { expressionOf } from "./spaces.js";
@@ -16,6 +17,12 @@ const short = (text, most = 190) => { const t = name(text).replace(/\s+/g, " ").
 export const chapterThing = (places, link) => { const list = [places].flat(); return makeEntity({ type: "source", title: list.join(" · "), ref: `tanakh:${list.join("|")}`, link, metadata: { corpus: "תנ״ך" } }); };
 /** One verse with its words and what its letters come to. The Name is written the way the page writes it. */
 export const verseThing = ({ place, words, total, link }) => makeEntity({ type: "verse", title: place, ref: place, link, metadata: { text: short(words.join(" "), 600), value: total } });
+/** The verses that stand open in the laboratory of the Tanakh. Only a place is taken from its document, never a name, a text or an address. */
+export function placeThing(at) {
+  const book = BOOKS.find(b => b.title === String(at?.book || "").replace(/׳/g, "")), { chapter, verse, to } = at || {}; if (!book || ![chapter, verse, to].every(Number.isSafeInteger) || chapter < 1 || chapter > book.chapters || verse < 1 || verse > 176 || to < verse || to > 176) return null;
+  const name = `${book.title} ${numeral(chapter)}`, title = `${name}, ${numeral(verse)}${to > verse ? `–${numeral(to)}` : ""}`;
+  return makeEntity({ type: "verse", title, ref: title, link: hallLink({ v: "palace", at: name, p: verse }), metadata: {} });
+}
 /** What a method gave for one input. The address of the run is its identity, whatever the order of its fields. */
 export const resultThing = ({ title, say, address, link, ...more }) => makeEntity({ type: "finding", title: short(say ? `${title}: ${say}` : title), link: link || hallLink(address),
   ref: `methods:${new URLSearchParams(clean(address).filter(([k]) => k !== "v").sort(([a], [b]) => (a < b ? -1 : 1)))}`, metadata: { source: "book:ahavat-torah", status: null, ...more } });
