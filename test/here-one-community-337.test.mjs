@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { HERE_KINDS, clearHereDraft, composeHere, emptyHereDraft, loadHereDraft, openKinds, placeHere, placeStillClosed, readOwnWaiting, saveHereDraft, sendFailure } from "../src/lib/community/hereCommunity2029.js";
+import { HERE_KINDS, clearHereDraft, composeHere, emptyHereDraft, landedElsewhere, loadHereDraft, openKinds, placeHere, placeStillClosed, readOwnWaiting, saveHereDraft, sendFailure } from "../src/lib/community/hereCommunity2029.js";
 import { PLACE_WRITE, ROOM_KIND_LABEL } from "../src/lib/community/communityDiscussion2029.js";
 import { PLACE_RULES, placeContributionDecision } from "../src/lib/community/placeContributionPolicy2029.js";
 
@@ -108,6 +108,14 @@ test("a number whose page is not public yet is closed before the writing; no ans
   for (const open of [async () => ({ data: true, error: null }), async () => ({ data: null, error: null }), async () => ({ data: false, error: { code: "500" } }), async () => { throw new Error("offline"); }])
     assert.equal(await placeStillClosed(NUMBER, says(open)), false);
   const quiet = says(async () => ({ data: false })); for (const place of [POST, { type: "topic", id: "x" }, null]) assert.equal(await placeStillClosed(place, quiet), false); assert.equal(quiet.calls, 0);
+});
+
+test("the same words already standing in another place are reported; the same place or a missing answer says nothing", async () => {
+  const at = answer => ({ from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => answer }) }) }) });
+  assert.equal(await landedElsewhere("x", { type: "number", id: "358" }, at({ data: { target_type: "number", target_id: "878" }, error: null })), true);
+  assert.equal(await landedElsewhere("x", { type: "number", id: "358" }, at({ data: { target_type: "number", target_id: "358" }, error: null })), false);
+  for (const answer of [{ data: null, error: null }, { data: null, error: { message: "x" } }]) assert.equal(await landedElsewhere("x", { type: "number", id: "358" }, at(answer)), false);
+  assert.equal(await landedElsewhere("x", { type: "number", id: "358" }, { from: () => { throw new Error("offline"); } }), false);
 });
 
 test("every failure keeps the text and says so in plain words", () => {
