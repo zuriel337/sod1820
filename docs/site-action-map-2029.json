@@ -1268,6 +1268,32 @@
    "hook": "[data-action-id=\"hall.try\"]"
   },
   {
+   "id": "hall.tool",
+   "shown": "{tool}",
+   "name": "{tool}",
+   "textKey": "action.hall.tool",
+   "owner": "src/components/heichal/royal20/Palace.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/heichal",
+   "many": true,
+   "hook": "[data-action-id=\"hall.tool\"]"
+  },
+  {
+   "id": "hall.tools",
+   "shown": "מה עושים בכל {tool}",
+   "name": "מה עושים בכל {tool}",
+   "textKey": "action.hall.tools",
+   "owner": "src/components/heichal/royal20/Palace.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/heichal",
+   "many": true,
+   "hook": "[data-action-id=\"hall.tools\"]"
+  },
+  {
    "id": "hall.wing",
    "shown": "{wing}",
    "name": "{wing}",
@@ -6576,7 +6602,9 @@
     "subscribers.insert",
     "user_activity.insert"
    ],
-   "buttons": [],
+   "buttons": [
+    "מה המדדים האלה אומרים?"
+   ],
    "tests": [
     "test/journeys-14a-db-337.test.mjs",
     "test/legacy-routes-served-as-notice-2029.test.mjs",
@@ -6584,6 +6612,7 @@
     "test/public-history-reading-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
+    "test/revelation-2029.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs",
     "test/world-realm-2029.test.mjs"
    ]
@@ -6615,13 +6644,16 @@
     "subscribers.insert",
     "user_activity.insert"
    ],
-   "buttons": [],
+   "buttons": [
+    "מה המדדים האלה אומרים?"
+   ],
    "tests": [
     "test/legacy-routes-served-as-notice-2029.test.mjs",
     "test/page-action-identity-2029.browser.mjs",
     "test/public-history-reading-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
+    "test/revelation-2029.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs",
     "test/system-feed-public-sources-2029.test.mjs"
    ]
@@ -7950,6 +7982,7 @@
     "community_claimed_contributors",
     "community_feed_page_v2",
     "community_reply_counts",
+    "community_rhythm_v1",
     "community_thread_updates",
     "delete_my_els_matrix",
     "els_my_strong_ciphers",
@@ -7968,6 +8001,8 @@
     "record_referral",
     "rename_my_els_matrix",
     "request_els_library_review",
+    "research_findings_list_v1",
+    "research_findings_v1",
     "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
@@ -8044,6 +8079,7 @@
     "נקה סינון",
     "סגור גילוי",
     "סגור כלי מטריצה",
+    "סגירה",
     "סימון הציר הראשי",
     "סימון חופשי",
     "סרוק לאורך הציר הנבחר",
@@ -11511,7 +11547,8 @@
   },
   "community_rhythm_v1": {
    "routes": [
-    "/stats"
+    "/stats",
+    "/code"
    ],
    "tests": [
     "test/admin-command-room-337.browser.mjs",
@@ -11520,7 +11557,8 @@
   },
   "research_findings_list_v1": {
    "routes": [
-    "/stats"
+    "/stats",
+    "/code"
    ],
    "tests": [
     "test/research-metrics-2029.test.mjs"
@@ -11528,7 +11566,8 @@
   },
   "research_findings_v1": {
    "routes": [
-    "/stats"
+    "/stats",
+    "/code"
    ],
    "tests": [
     "test/admin-command-room-337.browser.mjs",
@@ -12136,7 +12175,7 @@
    "routesWithAnyTest": 13,
    "rpcs": 52,
    "tableWrites": 33,
-   "buttonLabels": 206
+   "buttonLabels": 208
   },
   "community": {
    "routes": 9,
@@ -12162,9 +12201,9 @@
   "ciphers": {
    "routes": 4,
    "routesWithAnyTest": 4,
-   "rpcs": 39,
+   "rpcs": 42,
    "tableWrites": 5,
-   "buttonLabels": 239
+   "buttonLabels": 240
   },
   "books": {
    "routes": 6,
