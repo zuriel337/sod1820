@@ -12,6 +12,10 @@ export const INTENTS = [
   { key: "מקור",  emoji: "📚", label: "מקור" },
   { key: "שאלה",  emoji: "❓", label: "שאלה" },
   { key: "תיקון", emoji: "🛠", label: "תיקון" },
+  // Accepted by public.add_contribution as well (pending until approved); listed so intentMeta names them instead of falling back (337, 25.12.2026).
+  { key: "צופן", emoji: "🔐", label: "צופן" },
+  { key: "גימטריה", emoji: "🔢", label: "גימטריה" },
+  { key: "קשר", emoji: "🔗", label: "קשר" },
 ];
 export const intentMeta = k => INTENTS.find(i => i.key === k) || { key: k, emoji: "•", label: k };
 

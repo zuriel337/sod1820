@@ -72,13 +72,12 @@
   {
    "id": "here.open",
    "shown": "כאן",
-   "name": "כאן · בבנייה · למנהל בלבד",
+   "name": "כאן · לחברים רשומים",
    "textKey": "action.here.open",
    "owner": "src/components/experience2029/SystemFrame2029.jsx",
    "on": "both",
    "opens": "panel",
    "inside": null,
-   "closed": true,
    "hook": ".sod29-command-island .sod29-dock-here"
   },
   {
@@ -2618,6 +2617,31 @@
    "closed": true,
    "many": true,
    "hook": "[data-action-id=\"here.dismiss\"]"
+  },
+  {
+   "id": "here.kind",
+   "shown": "{kind}",
+   "name": "{kind}",
+   "textKey": "action.here.kind",
+   "owner": "src/components/experience2029/HereCommunity2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "here.open",
+   "closed": true,
+   "many": true,
+   "hook": "[data-action-id=\"here.kind\"]"
+  },
+  {
+   "id": "here.send",
+   "shown": "פרסום התגובה",
+   "name": "פרסום התגובה",
+   "textKey": "action.here.send",
+   "owner": "src/components/experience2029/HereCommunity2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "here.open",
+   "closed": true,
+   "hook": "[data-action-id=\"here.send\"]"
   }
  ],
  "routes": [
@@ -9228,7 +9252,7 @@
     "test/community-first-upload-lazy-storage-2029.browser.mjs",
     "test/community-history-handoff-337.browser.mjs",
     "test/community-publish-media-reactions-2029.browser.py",
-    "test/personal-replies-community-2029.browser.py"
+    "test/here-one-community-337.browser.mjs"
    ]
   },
   "add_guest_community_message": {
@@ -11021,6 +11045,7 @@
     "test/community-discussion-337.test.mjs",
     "test/community-dislike-20261115.browser.mjs",
     "test/community-publish-media-reactions-2029.browser.py",
+    "test/here-one-community-337.test.mjs",
     "test/public-reading-full-account-transport.test.mjs",
     "test/writer-community-reuse-2029.browser.py"
    ]
@@ -11133,13 +11158,13 @@
    ],
    "tests": [
     "test/final-preparation-hosted.browser.mjs",
+    "test/here-one-community-337.browser.mjs",
+    "test/here-one-community-337.test.mjs",
     "test/home-loading-preview-continuity-2029.test.mjs",
     "test/number-fullpage-transitions-2029.browser.cjs",
     "test/number-loading-mobile-2029.browser.cjs",
     "test/number-phrase-document-reads-2029.test.mjs",
-    "test/number-progressive-material-2029.browser.cjs",
-    "test/public-canonical-parity-repair.test.mjs",
-    "test/public-reading-production-artifact.test.mjs"
+    "test/number-progressive-material-2029.browser.cjs"
    ]
   },
   "is_phrase_indexable": {

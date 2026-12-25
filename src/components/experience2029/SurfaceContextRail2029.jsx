@@ -338,6 +338,8 @@ export default function SurfaceContextRail2029({compass, ...props}) {
 
 import { researchPathHref } from "../../lib/research/researchPathRuntime.js";
 const SavedStrip2029 = lazy(() => import("./SavedStrip2029.jsx"));
+// The community tab loads when it is opened, with its reader and its composer (337, 25.12.2026).
+const HereCommunity2029 = lazy(() => import("./HereCommunity2029.jsx"));
 import { selectedTopicSourceReturn, resolveJourneySourceReturn } from "../../lib/research/journeySourceReturn.js";
 
 function stationName(point) {
@@ -348,7 +350,7 @@ function stationName(point) {
   return publicContextLabel(point.label || point.subject?.label) || "המקום הקודם";
 }
 
-function RoyalHere({context,children,sheet,review,entry,currentLabel,currentHref,returns,returnExact,go,
+function RoyalHere({context,children,sheet,review,view,entry,currentLabel,currentHref,returns,returnExact,go,
     target,close,onNumber,numberAvailable,openInspect,openWorkspace,journeyLocked,outline,rose,surface}) {
   const research = useResearch();
   const [tab, setTab] = useState(0);
@@ -387,7 +389,7 @@ function RoyalHere({context,children,sheet,review,entry,currentLabel,currentHref
   const steps = canJump ? research.researchPathSteps || [] : [];
   const [sections, setSections] = useState([]);
   useEffect(()=>{
-    if (!review || outline) {setSections([]);return;}
+    if (!view || outline) {setSections([]);return;}
     // The post outline and authenticated map remain with their owners.
     // Read only published headings of mounted, visible sections. No new readers.
     const main = document.querySelector("main");
@@ -415,7 +417,7 @@ function RoyalHere({context,children,sheet,review,entry,currentLabel,currentHref
     observer.observe(main,{childList:true,subtree:true});
     const timeout=setTimeout(()=>observer.disconnect(),8000);
     return ()=>{observer.disconnect();clearTimeout(timeout);cancelAnimationFrame(raf);};
-  },[dims.surfaceSections,tab,currentHref,surface,review,hall,calculator,Boolean(outline)]);
+  },[dims.surfaceSections,tab,currentHref,surface,view,hall,calculator,Boolean(outline)]);
   const actions = resolveContextActions({surface,target:active});
   const toNumber = active && numberAvailable && actions.some(a=>a.id==="number")
     ? numberExpressionFocusHref(number, {expression,method,crossingPartner:selection.crossingPartner}) : null;
@@ -454,7 +456,7 @@ function RoyalHere({context,children,sheet,review,entry,currentLabel,currentHref
     <div>{[["סגירה",{locator:carried.locator}],["עוד חצי שעה",{later:true}],["כיבוי בלשונית",{off:true}]].map(([title,value])=>
       <button data-action-id="here.dismiss" type="button" key={title} onClick={()=>hideHint(value.later ? {until:Date.now()+1800000} : value)}>{title}</button>)}</div>
   </aside>;
-  const tabs=["הקשר","מחקר","המסע שלי"];
+  const tabs=["הקשר","מחקר","המסע שלי",...(review ? [] : ["קהילה"])];
   const origin = source || (dims.cutLabel && dims.cutValue!=null ? dims.cutLabel+" · "+dims.cutValue : null);
   const identity = <div className="rh-identity">
     <div className="rh-heading"><span>{label}</span>{hasValue && !numberHere && <bdi>{number.toLocaleString("he-IL")}</bdi>}</div>
@@ -470,7 +472,9 @@ function RoyalHere({context,children,sheet,review,entry,currentLabel,currentHref
     <div className="sideTabs" role="group" aria-label="כאן">{tabs.map((name,i)=>
       <button data-action-id="here.tab" key={name} type="button" className="r29-btn is-quiet" aria-pressed={tab===i} onClick={()=>setTab(i)}>{name}</button>)}</div>
     <section className="rh-body" aria-label={tabs[tab]}>
-    {tab===0 ? review ? <>
+    {tab===3 ? <Suspense fallback={<p role="status">פותח את הקהילה…</p>}><HereCommunity2029 surface={surface} context={context} href={currentHref}
+      about={hasValue ? {expression,method,value:number} : null} ends={[...new Set([root,previous,...(returns?.stations || [])].filter(point=>point?.href).map(stationName))].slice(0,5)}/></Suspense>
+    : tab===0 ? view ? <>
       {identity}
       {outline || (sections.length ? <SurfaceProgressSpine2029 items={sections} activeId={sections.some(s=>s.id===dims.activeSectionId) ? dims.activeSectionId : null}
         interactive onSelect={sheet ? close : undefined} ariaLabel="מפת העמוד"/> : null)}
@@ -482,8 +486,8 @@ function RoyalHere({context,children,sheet,review,entry,currentLabel,currentHref
       {toNumber && <button data-action-id="here.number" type="button" className="rh-link" onClick={()=>onNumber(active)}>חלונית מספר · {number}</button>}
       {sections.filter(s=>surface!=="number" || /^rf-(parts|cross|thread)$/.test(s.id)).slice(0,6).map(s=><button data-action-id="here.section" type="button" key={s.id} className="rh-link" onClick={()=>visit(s)}>{s.label}</button>)}
       {advice}
-      {!review && target && <button data-action-id="here.inspect" className="rh-link" type="button" onClick={()=>openInspect(target)}>פתח לעומק</button>}
-      {review && !toNumber && (outline ? <><p>בחרו יחידה בפוסט כדי לחקור את המקור במקומו.</p>{outline}</>
+      {!view && target && <button data-action-id="here.inspect" className="rh-link" type="button" onClick={()=>openInspect(target)}>פתח לעומק</button>}
+      {view && !toNumber && (outline ? <><p>בחרו יחידה בפוסט כדי לחקור את המקור במקומו.</p>{outline}</>
         : !sections.length && <p>בחירת ביטוי או תוצאה בעמוד תציג כאן את המחקר הפעיל.</p>)}
       <Suspense fallback={null}><SavedStrip2029 currentHref={currentHref} onOpen={href=>go(href)} onAll={openWorkspace}/></Suspense>
     </> : <>

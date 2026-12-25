@@ -32,7 +32,7 @@ export const FRAME_ACTIONS = Object.freeze([
   action('surprise.open', '', 'הפתיעו אותי', TOPBAR, '.sod29-header .rs-die', { opens: 'page' }),
   action('personal.open', 'התחברות', 'התחברות לאזור האישי', FRAME, '.sod29-header .sod29-header-workspace', { opens: 'panel' }),
   // the bottom bar
-  action('here.open', 'כאן', 'כאן · בבנייה · למנהל בלבד', FRAME, `${bar} .sod29-dock-here`, { opens: 'panel', closed: true }),
+  action('here.open', 'כאן', 'כאן · לחברים רשומים', FRAME, `${bar} .sod29-dock-here`, { opens: 'panel' }),
   action('gematria.open', 'גימטריה', 'גימטריה · מספר, ביטוי ושיטות חישוב', FRAME, `${bar} .sod29-dock-gimatria`, { opens: 'panel' }),
   action('raziel.open', 'רזיאל', 'רזיאל · בבנייה', FRAME, `${bar} .sod29-raziel-orb`, { opens: 'panel', closed: true }),
   action('now.open', 'עכשיו', 'עכשיו', FRAME, icon(bar, 'now'), { opens: 'panel' }),

@@ -81,9 +81,9 @@ test("SOURCE: the canonical frame and rail carry it - the left panel and the bot
   assert.match(frame, /const showContextRail = \(surface !== "home" \|\| homeMapRail \|\| \(reviewHere && pageContext\?\.lens === "heichal"\)\) && surface !== "control"/);
   assert.match(frame, /\(surface === "home" && isAdmin === true\)\) && Array\.isArray/);
   assert.match(frame, /\(surface === "world" \|\| surface === "topic" \|\| homeMapRail\)/);   // the bottom bar's trail and progress
-  // "כאן" stays locked and labelled for the public; the construction badge leaves only where the map is live
-  assert.match(frame, /contextLocked \? "כאן בבנייה · למנהל בלבד" : homeMapRail \? "כאן · מפת הבית"/);
-  assert.match(frame, /postNavigationSource \|\| homeMapRail \|\| \(royalShell && !hereLocked\) \? null : <span className="sod29-construction-badge"/);
+  // ZURIEL 25.12.2026: "כאן" is open to every registered member and says so to a guest; the royal bar no longer calls it "under construction"
+  assert.match(frame, /contextLocked \? "כאן · לחברים רשומים" : homeMapRail \? "כאן · מפת הבית"/);
+  assert.match(frame, /royalShell \|\| postNavigationSource \|\| homeMapRail \? null : <span className="sod29-construction-badge"/);
   assert.match(frame, /const contextLocked = authLoading \|\| isAdmin !== true;/);
 });
 
