@@ -3,6 +3,7 @@ import { analyze } from "../../lib/aiAnalysis.js";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { buildNumberAiFactPack } from "../../lib/research/numberAiFactPack2029.js";
 import { NUMBER_GUEST_INVITATION } from "../../lib/supabaseApi2029.js";
+import NumberAiWaiting2029 from "./NumberAiWaiting2029.jsx";
 
 // AI analysis capability on the Number stage (sibling of Raziel) — NOT a second persona.
 // Zero provider calls on render; every call is an explicit click through the one canonical entry point
@@ -50,6 +51,8 @@ export default function NumberAiAnalysis2029({ projection, onUsable = null, fact
   // The answer while it is written (ZURIEL 25.12.2026): only sentences the server already checked. It is not a reading until the request ends.
   const [live, setLive] = useState(null);
   const readWhileWritten = useRef(new Set());
+  // The number and expression the running request was asked for: its waiting stage is not shown on another one.
+  const asked = useRef("");
   const [waiting, setWaiting] = useState(false);
   const [miss, setMiss] = useState(null);
   const [spent, setSpent] = useState({});
@@ -78,6 +81,7 @@ export default function NumberAiAnalysis2029({ projection, onUsable = null, fact
     if (readOnly || busy !== null || !pack.request) return;
     const memoKey = `${mode}|${subject}`;
     if (!again && sessionMemo.has(memoKey)) { setResults((r) => ({ ...r, [mode]: sessionMemo.get(memoKey) })); return; }
+    asked.current = subject;
     setBusy(mode); setMiss(null); setLive(null);
     // A press while the page is still reading its facts waits for them, so that the analysis gets the expressions and not only the method values.
     if (shown.current.factsLoading) {
@@ -124,12 +128,18 @@ export default function NumberAiAnalysis2029({ projection, onUsable = null, fact
     </div>
     {busy ? <p role="status">{waiting ? "מחכה לנתוני המספר" : live?.mode === busy ? "כותב את הניתוח" : "קורא את הנתונים המאומתים וכותב את הניתוח"} · {seconds} שניות</p> : null}
     {miss ? <p role="status" className="sod29-number-ai-analysis-miss">{miss}</p> : null}
-    {Object.keys(MODES).map((mode) => <React.Fragment key={mode}>
-      {results[mode] ? <Reading key={results[mode].length} label={MODES[mode].label} text={results[mode]} open={readWhileWritten.current.has(`${mode}|${subject}`)}
-        again={<button type="button" disabled={readOnly || busy !== null} onClick={() => run(mode, true)}>זווית אחרת</button>} /> : null}
-      {live?.mode === mode && live.subject === subject
-        ? <section><small>{MODES[mode].label}</small>{paragraphs(live.text).map((line, index) => <p key={index}>{line}</p>)}</section> : null}
-    </React.Fragment>)}
+    {Object.keys(MODES).map((mode) => {
+      const partial = live?.mode === mode && live.subject === subject
+        ? <section><small>{MODES[mode].label}</small>{paragraphs(live.text).map((line, index) => <p key={index}>{line}</p>)}</section> : null;
+      return <React.Fragment key={mode}>
+        {results[mode] ? <Reading key={results[mode].length} label={MODES[mode].label} text={results[mode]} open={readWhileWritten.current.has(`${mode}|${subject}`)}
+          again={<button type="button" disabled={readOnly || busy !== null} onClick={() => run(mode, true)}>זווית אחרת</button>} /> : null}
+        {busy === mode && asked.current === subject && pack.request
+          ? <NumberAiWaiting2029 root={pack.request.root} words={[...new Set([pack.request.expression, ...pack.request.parallels])]}
+              phase={waiting ? "facts" : partial ? "writing" : "sent"}>{partial}</NumberAiWaiting2029>
+          : partial}
+      </React.Fragment>;
+    })}
     {spent.regular && !user?.id ? <section role="note">
       <p>{GUEST_NOTE} {NUMBER_GUEST_INVITATION}</p>
       <a href={`/login?returnTo=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`}>הירשם בחינם</a>

@@ -55,9 +55,18 @@ try {
   const atRest = await shiftNow();
   await press("ניתוח");
   assert.equal(await page.evaluate(() => window.__asked[0]), "text/event-stream");
+  const stageAt = () => card.locator('.sod29-ai-wait-stations li[data-state="now"]').innerText();
+  assert.equal(await stageAt(), "הניתוח בדרך");
+  assert.equal(await card.locator(".sod29-ai-wait-orbit>b").innerText(), "358");
+  assert.ok((await card.locator(".sod29-ai-wait-ring em").allInnerTexts()).includes("נחש"), "the expressions of the same value go round the number");
+  await page.waitForTimeout(1500);
+  if (process.env.SHOTS) await card.screenshot({ path: `${process.env.SHOTS}/1-waiting.png` });
   await send("text", { add: "משפט ראשון שנכתב." });
   await card.getByText("משפט ראשון שנכתב.").waitFor({ timeout: 5000 });
   assert.match(await status(), /^כותב את הניתוח · \d+ שניות$/);
+  assert.equal(await stageAt(), "נכתב עכשיו");
+  await page.waitForTimeout(1100);
+  if (process.env.SHOTS) await card.screenshot({ path: `${process.env.SHOTS}/2-writing.png` });
   await page.waitForTimeout(700);
   await send("text", { add: "\nפסקה שנייה." });
   await card.getByText("פסקה שנייה.").waitFor({ state: "visible", timeout: 5000 });
@@ -66,6 +75,7 @@ try {
   await card.getByRole("button", { name: "זווית אחרת" }).waitFor({ timeout: 5000 });
   assert.equal(await card.locator("section").count(), 1, "the finished reading takes the place of the partial text");
   assert.equal(await card.getByText("פסקה שנייה.").isVisible(), true, "what was being read does not fold away");
+  assert.equal(await card.locator(".sod29-ai-wait").count(), 0, "the waiting stage leaves with the finished reading");
   console.log("PASS text appears while written and stays open when done");
   const writing = await shiftNow() - atRest;
 
