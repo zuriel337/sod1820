@@ -1,4 +1,5 @@
 import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
+import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 // Fusion A / renew, polish88, cross484 and calc666. Render the existing
 // NumberCore projections. No preview corpus, method list or parallel evaluator.
 import React, {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react'
@@ -817,7 +818,7 @@ export default function FusionNumberStage(props){
   <div className="rf-work">
    <div className="rf-textzone" id="rf-expressions">
    <form onSubmit={e=>{e.preventDefault();if(q.trim())onSearch(q.trim())}}><input value={q} onChange={e=>setQ(e.target.value)} placeholder="מספר או ביטוי אחר" aria-label="חיפוש מספר או ביטוי"/><button>חפש</button></form>
-   {history.length>0&&<button className="rf-back" onClick={()=>{recover(history.at(-1));setHistory(h=>h.slice(0,-1))}}>→ חזרה אל {history.at(-1).text} · {history.at(-1).key}</button>}
+   {history.length>0&&<button className="rf-back" onClick={()=>{recover(history.at(-1));setHistory(h=>h.slice(0,-1))}}><NavigationIcon2029 name="back" size={16}/> חזרה אל {history.at(-1).text} · {history.at(-1).key}</button>}
    <div className="rf-line"><h3>גימטריות שוות</h3><button onClick={()=>setAll(!all)} aria-expanded={all}>חיפוש ברשימה · {props.total||expressions.length} {all?'⌃':'⌄'}</button></div>
    {all&&<div className="rf-find"><input type="search" placeholder="חיפוש בביטויים שנטענו" aria-label="חיפוש בביטויים" value={filter} onChange={e=>setFilter(e.target.value)}/>
     <div>{expressions.filter(r=>r.phrase.includes(filter)).map(r=><Link key={r.phrase} to={numberExpressionFocusHref(root,{expression:r.phrase,method:'רגיל'})} onClick={e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&e.button===0){e.preventDefault();select(r.phrase)}}}>{r.phrase}</Link>)}</div>
@@ -850,7 +851,7 @@ export default function FusionNumberStage(props){
    <div className="rf-ops"><button onClick={onWorld}>◎ לעולם ולמחקר</button>{openLab&&<button type="button" data-lab-open onClick={openLab}>מעבדת הגימטריה בהיכל</button>}<button className="rf-violet" onClick={()=>analyze('תוצאה')}>✧ ניתוח בינה מלאכותית</button></div>
    </section>
    <Parts openLab={openLab} note={cutNote} key={text+'|'+key} {...{model,choice,caption,expressions,analyze,methods,label,changeMethod}} onResult={props.onCutNumber} choose={next=>{startCut.current=null;setCutNote('');choose(next);setFocus(next.ids?.length?'חתך':'תוצאה')}} expression={text} keyName={key} open={select} inspect={props.inspector} save={()=>setStation(saveLocation())}/>
-   {station&&<button className="rf-back" onClick={()=>recover(station)}>↩ חזרה אל {station.text} · {station.choice.name}</button>}
+   {station&&<button className="rf-back" onClick={()=>recover(station)}><NavigationIcon2029 name="back" size={16}/> חזרה אל {station.text} · {station.choice.name}</button>}
    <section className="rf-section" id="rf-cross"><h3>✧ הצלבות נסתרות</h3>
     <div className="rf-line"><strong>{text}</strong><span>{props.crossingsLoading?'טוען…':props.crossingsError?'לא ניתן לטעון כרגע':crossings.length+' הצלבות'}</span></div>
     <NumberCrossGraph2029 {...{text,crossings,label,tone,fmt}} open={ray&&crossings.some(c=>c.partner===ray.peer)?ray:null}

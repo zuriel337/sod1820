@@ -11,6 +11,7 @@ import './calculatorDiamond2029.css'
 import {SectionCrossings} from './RoyalProduct2029.jsx'
 import CalculatorEqualsPreview2029 from './CalculatorEqualsPreview2029.jsx'
 import CalculatorPrivate337 from './CalculatorPrivate337.jsx'
+import StepArrow2029 from '../experience2029/StepArrow2029.jsx'
 // ZURIEL 24.12.2026: the illuminated page (the approved picture). The method artwork and the engines are the product's own.
 import './calculatorIlluminated337.css'
 
@@ -328,6 +329,12 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
   enter.current=true
   patch({fromMethod:snapshot(),style:'space',wide:false,tools:false})
  }
+ // back and forward between the methods on the board (fa3f7676): back on the right, forward on the left, and the arrow keys
+ const ring=list.filter(x=>x.computedValue>0), at=ring.findIndex(x=>x.methodKey===m), before=at>0?ring[at-1]:null, after=at<0?null:ring[at+1]||null
+ const steps=<nav className="steps337" aria-label="בין השיטות">
+  <button type="button" disabled={!before} onClick={()=>method(before.methodKey)}><StepArrow2029 to="previous"/><span>{before?labelOf(before):'ההתחלה'}</span></button>
+  <button type="button" disabled={!after} onClick={()=>method(after.methodKey)}><span>{after?labelOf(after):'הסוף'}</span><StepArrow2029 to="next"/></button>
+ </nav>
  const details=expanded&&<div key={m} className="slot666">
   <section className="focus666 inside666" data-fam={famOf(m)} aria-label={caption} ref={panel} tabIndex={-1}
    onKeyDown={event=>{if(event.key==='Escape'){event.stopPropagation();close()}}}>
@@ -340,6 +347,7 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
     <strong><bdi>{t}</bdi> · {caption} <b dir="ltr">{fmt(v)}</b></strong>
     <button type="button" className="fold666" aria-label="סגירת הפירוט" onClick={close}>×</button>
    </div>
+   {steps}
    <MethodTabs id={id} tab={pane} setTab={tab=>patch({tab})}/>
    <div className="pane666" role="tabpanel" id={id+'-panel'} aria-labelledby={id+'-'+pane}>
     {pane==='calc'?art:pane==='learn'?meaning:<>{connections}

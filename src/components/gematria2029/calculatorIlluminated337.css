@@ -220,3 +220,10 @@ html:not([data-x337]):not([data-x337]):not([data-x337]) #root .sod29-root.royal-
 @media (max-width: 700px) {
   html:not([data-x337]):not([data-x337]):not([data-x337]) #root .sod29-root.royal-shell :is(#calculator-page337, #calculator-sheet337)[data-size337=dense] .calc666 .sc .cpm .chips .tile666 button.strip666 { height: 46px !important; min-height: 44px !important; }
 }
+
+/* Back and forward inside an opened method: back stands on the right, forward on the left, each says where it leads. */
+html:not([data-x337]):not([data-x337]):not([data-x337]) #root .sod29-root.royal-shell :is(#calculator-page337, #calculator-sheet337) .calc666 .focus666 .steps337 {
+  display: flex; justify-content: space-between; gap: 8px; direction: rtl; margin: 6px 0;
+  & button { display: inline-flex; align-items: center; gap: 6px; width: auto !important; min-height: 44px !important; margin: 0 !important; padding: 0 14px !important; border: 1px solid var(--fam) !important; border-radius: 999px !important; background: #fffaf0 !important; color: var(--fam) !important; box-shadow: none !important; font: 600 14px/1 Rubik, sans-serif !important; cursor: pointer; }
+  & button:disabled { opacity: .45; cursor: default; }
+}

@@ -1396,7 +1396,7 @@ function NumberPageBody({ resolvedAddress = null }) {
         {research.context?.returnTo?.href && !arrivedFromCalculator
           ? <button className="sod29-action" type="button" onClick={sourceReturn ? returnToSelectedSource : () => shell.returnExact()}>{ROYAL_SHELL_PREVIEW ? <NavigationIcon2029 name="back" size={16}/> : "↩ "}{labReturn ? "חזרה להיכל" : research.context.returnTo.label || "חזרה מדויקת"}</button>
           : originTopicSlug
-            ? <button className="sod29-action" type="button" onClick={returnToOriginTopic}>↩ חזרה להתכנסות</button>
+            ? <button className="sod29-action" type="button" onClick={returnToOriginTopic}><NavigationIcon2029 name="back" size={16}/> חזרה להתכנסות</button>
             : null}
         {focused && <><button className="sod29-action" type="button" onClick={clearExpressionFocus}
           aria-label={`הצג את ${root} בלי מיקוד`}>{ROYAL_SHELL_PREVIEW ? "ללא מיקוד" : <>הצג את {root} בלי מיקוד</>}</button>
