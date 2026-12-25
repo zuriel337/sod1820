@@ -232,7 +232,7 @@ export default function ElsSavedLibrary2029({ view = "public", onView, onOpen, o
   const personal = view === "mine";
   const data = useCipherLibrary({ view, query });
   return <section className="els29-library" aria-label="ספריית הצפנים">
-    <header className="els29-library-head"><div><span className="els29-library-eyebrow"><NavigationIcon2029 name="books" />ספריית הצפנים</span><h2>{personal ? "הצפנים שלי" : "צפנים שפורסמו"}</h2><p>מקום לחזור לממצאים, לפתוח צופן ולהמשיך לחקור.</p></div><button className="sod29-action" type="button" onClick={onClose}><NavigationIcon2029 name="back" size={18} /> חזור לחיפוש</button></header>
+    <header className="els29-library-head"><div><span className="els29-library-eyebrow"><NavigationIcon2029 name="books" />ספריית הצפנים</span><h2>{personal ? "הצפנים שלי" : "צפנים שפורסמו"}</h2><p>מקום לחזור לממצאים, לפתוח צופן ולהמשיך לחקור.</p></div><button className="sod29-action" type="button" onClick={onClose}>חזור לחיפוש</button></header>
     <div className="els29-library-toolbar">
       <div className="els29-library-tabs" role="group" aria-label="סוג ספריית הצפנים">
         <button type="button" className="sod29-action" aria-pressed={personal} onClick={() => onView("mine")}>הצפנים שלי</button>
