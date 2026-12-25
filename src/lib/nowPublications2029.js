@@ -276,7 +276,7 @@ export function mapItemsByActivity(items, extra = []) {
   return [lead, ...own.filter(item => key(item) !== key(member))].slice(0, Math.max(own.length, 1));
 }
 
-export const nowModels = (rows, now = Date.now(), seen = {}) => {
+const nowModelsCore = (rows, now = Date.now(), seen = {}) => {
   const models = sortedNowModels(rows, now);
   const latest = models.filter(model => model.seriesKey === REALITY_MAP_LATEST_KEY && !model.pinned)
     .sort((a, b) => seriesUpdateTime(b) - seriesUpdateTime(a) || String(a.id).localeCompare(String(b.id)))[0];
@@ -294,6 +294,26 @@ export const nowModels = (rows, now = Date.now(), seen = {}) => {
   return models.map(model => model === latest ? { ...latest, ...asUpdate, seriesLatest: true, seriesLatestBlinking: blinking } : model)
     .sort((a, b) => (Date.parse(b.at || 0) - Date.parse(a.at || 0)) || String(a.id).localeCompare(String(b.id)));
 };
+
+/**
+ * A channel announcement ("פוסט חדש") is a destination only when the post it names is a PUBLISHED post the same window already holds
+ * (ZURIEL 25.12.2026, rule 3: a draft is not a destination). The link of an announcement is URL syntax, not publication proof; the loaded
+ * post rows are published by construction (status filter at the reader). No match → the row stays a readable message without a link.
+ * Fails closed: an announcement of a post older than the loaded posts also loses its link, and keeps its text.
+ */
+const POST_PATH = /^\/post\/([^/?#]+)\/?(?:[?#].*)?$/;
+const postSlug = href => { const m = POST_PATH.exec(href || ""); if (!m) return null; try { return decodeURIComponent(m[1]); } catch { return m[1]; } };
+export function withPublishedPostLinks(models) {
+  // A published post is addressed as /post/<slug> (new) or /<slug> (an older post at its own root path): both name the same slug.
+  const lastSegment = href => { const path = String(href || "").split(/[?#]/)[0].replace(/\/+$/, ""); const part = path.slice(path.lastIndexOf("/") + 1); try { return decodeURIComponent(part); } catch { return part; } };
+  const published = new Set(models.filter(model => model.item?.sourceKind === "post").map(model => lastSegment(model.href)).filter(Boolean));
+  return models.map(model => {
+    if (model.item?.sourceKind !== "channel_update" || model.item.publication) return model;
+    const slug = postSlug(model.href);
+    return slug && !published.has(slug) ? { ...model, href: null, postUnproven: true } : model;
+  });
+}
+export const nowModels = (rows, now = Date.now(), seen = {}) => withPublishedPostLinks(nowModelsCore(rows, now, seen));
 
 /** Primary lenses with at least one row; "all" is always available. */
 export function availableNowLenses(models) {

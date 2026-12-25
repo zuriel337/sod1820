@@ -407,3 +407,16 @@ test("the site's own publications stand above the community's raw group rows, no
   assert.equal(entries.filter(entry => entry.kind === "run").length, 1);
   assert.deepEqual(ownFirst([]), []);
 });
+
+test("a channel announcement links to a post only when that post is a loaded, published post (a draft is not a destination, ZURIEL 25.12.2026)", () => {
+  const announce = (id, slug) => publicChannelToSystemItem({ id: `20000000-0000-4000-8000-00000000000${id}`, channel: "site-news", status: "live", page_only: false,
+    created_at: "2026-11-03T12:00:00Z", text: `פוסט חדש: ${slug}`, link_url: `https://sod1820.co.il/post/${slug}` });
+  const published = nowModels(rows([postRowToWorldUpdate(post(1)), announce(1, "p1"), announce(2, "draft-post")].filter(Boolean)));
+  const byText = text => published.find(model => model.title?.includes(text) || model.fullText?.includes(text));
+  const ok = byText("p1"), draft = byText("draft-post");
+  assert.ok(ok && draft, "both announcements are in the stream");
+  assert.equal(ok.href, "/post/p1", "the announcement keeps its link when the post (an older one at its own root path) is loaded and published");
+  assert.equal(draft.href, null);
+  assert.equal(draft.postUnproven, true);
+  assert.ok(draft.fullText.includes("draft-post"), "the message text stays readable");
+});
