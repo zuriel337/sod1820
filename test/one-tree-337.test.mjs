@@ -90,6 +90,13 @@ test("the World's room is in its address, its previous design stays reachable, a
   assert.match(view, /hidden=\{Boolean\(at\) && at !== id\}/, "a closed room is hidden, never removed: its door and its reads stay");
 });
 
+test("what the earlier page gave is still given: the whole history by number at its known address, the way back to everything, and the links about the person", () => {
+  const page = read(`${PAGE}/ContributorTree2029.jsx`);
+  assert.match(page, /WHOLE = "pc-discoveries-title"/); assert.match(page, /place\.hash !== `#\$\{WHOLE\}`/);
+  assert.match(page, /writerDiscoveryGroups2029\(history, \{ window: history\.length \}\)/, "the whole history, never only its newest part");
+  for (const words of ["כל היסטוריית הגילויים", "לכל הכתבים", "סגירת הפרטים", "ממצאים וכתבים", "הממצאים בעולם", "כל הכתבים"]) assert.ok(page.includes(words), words);
+});
+
 test("the public words are the site's voice", () => {
   for (const file of files.filter((name) => name.endsWith(".jsx"))) assert.doesNotMatch(read(file), /בעלים|בעל האתר/, file);
   assert.ok(existsSync(new URL("../src/components/contributor2029/hall/hallSwitch2029.js", import.meta.url)), "the seven directions stay for comparison");

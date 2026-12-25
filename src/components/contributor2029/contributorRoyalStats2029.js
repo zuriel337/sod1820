@@ -29,7 +29,7 @@ export function royalStats(view) {
   if (history?.length && view.discoveries.complete === true) tiles.push({ key: "gematria", label: history.length === 1 ? "גימטריה" : "גימטריות", value: history.length, more: false });
   for (const row of counts) if (row.key !== "gematria" && row.count > 0) tiles.push({ key: row.key, label: row.label, value: row.count, more: false });
   const media = known ? selectContributorItems(view, "media", "newest").rows.length : 0;
-  if (media > 0) tiles.push({ key: "media", label: "תמונות וסרטונים", value: media, more: false });
+  if (media > 0) tiles.push({ key: "media", label: "מדיה וגלריות", value: media, more: false });
   const reality = known ? items.filter((item) => item.reality === true).length : 0;
   if (reality > 0) tiles.push({ key: "reality", label: reality === 1 ? "תיעוד מציאות" : "תיעודי מציאות", value: reality, more: false });
   const mix = counts.filter(row => row.count > 0), total = mix.reduce((sum, row) => sum + row.count, 0);

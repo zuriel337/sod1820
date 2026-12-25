@@ -1,7 +1,7 @@
 // The branches of a writer's tree, from the public view the page already holds (337, 25.12.2026). A branch exists only for material that is really there; its number is the number of
 // rows the branch opens, and it is left out while it is not fully known. What hangs on a branch is taken from its own rows: numbers, topics, or the months of its material.
 import { selectContributorItems } from "../publicContributor2029Model.js";
-import { hallModel2029 } from "../hall/hallModel2029.js";
+import { contributorMaterial2029 } from "./contributorMaterial2029.js";
 
 export const WING_ORDER = Object.freeze(["sources", "gematria", "topics", "findings", "writings", "ciphers", "reality", "media", "community"]);
 const number = (value) => value.toLocaleString("he-IL"), MONTH = new Intl.DateTimeFormat("he-IL", { month: "long", timeZone: "Asia/Jerusalem" });
@@ -25,7 +25,7 @@ export function wingCount(view, id) {
 }
 
 export function contributorWings(view, sections, { requested = null, page = 0, narrow = true } = {}) {
-  const model = hallModel2029(view), titles = new Map(sections), most = narrow ? 14 : 26, few = narrow ? 7 : 12;
+  const model = contributorMaterial2029(view), titles = new Map(sections), most = narrow ? 14 : 26, few = narrow ? 7 : 12;
   const numbers = model.numbers, turned = numbers.length > most ? numbers.slice(page * most % numbers.length).concat(numbers).slice(0, most) : numbers, heavy = Math.max(1, ...numbers.map((entry) => entry.rows.length + entry.mentions.length * .5));
   return WING_ORDER.filter((id) => titles.has(id)).map((id) => {
     const rows = selectContributorItems(view, id, "newest").rows, count = wingCount(view, id);

@@ -156,7 +156,7 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
       {!loading && !error ? <p>אין דף ציבורי זמין בכתובת הזאת.</p> : null}
     </div> : <>
       {tree ? <ContributorTree2029 view={view} person={person} reading={reading} sections={sections} context={context} selection={selection} shown={shown} start={start} query={query} rawQuery={rawQuery} change={change}
-        detail={(item) => <div className="tl-detail">{item.type === "findings" ? metrics(item) : null}{item.kind === "message" ? null : <p className="pc-reason">{item.reason}</p>}
+        detail={(item) => <div className="tl-detail">{recordTimePrefix(item) && item.date ? <p className="pc-reason">{recordTimePrefix(item)}<time dateTime={item.date}>{bilingualDateLabel(item.date)}</time></p> : null}{item.type === "findings" ? metrics(item) : null}{item.kind === "message" ? null : <p className="pc-reason">{item.reason}</p>}
           {item.sourceTopics?.length ? <p className="pc-reason">נושאים שנרשמו במקור: {item.sourceTopics.join(", ")}</p> : null}{item.findingsUnavailable ? <p className="pc-source-state">המקור זמין לקריאה; המידע על ממצאים אינו זמין כרגע.</p> : null}
           {detail(item)}{Discussion && item.kind === "message" && item.href && item.publicationState ? <React.Suspense fallback={null}><Discussion catalog={item} /></React.Suspense> : null}<div className="pc-item-actions">{reading.actions(item)}</div></div>}
         selectedRef={selectedRef} activity={activity} states={<>{reads}{coverage}{findingsStates}{empty}{missing}</>} more={moreButton("ct-on")} avatarAction={avatarAction} title={<h1 id="public-contributor-title">{view.profile.name}</h1>} /> : <>
