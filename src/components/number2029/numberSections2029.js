@@ -7,8 +7,8 @@ export const NUMBER_SECTION_TABS = Object.freeze([
   ["worlds", "עולמות", ["number-worlds-live"]],
   ["links", "קשרים", ["number-connections-live", "number-people"]],
   ["math", "מתמטיקה", ["number-math", "number-fibonacci"]],
-  ["phrases", "ביטויים", ["number-expressions", "number-verses"]],
-  ["sources", "מקורות", ["number-content-live", "number-timeline-live"]],
+  ["phrases", "ביטויים", ["number-expressions"]],
+  ["sources", "מקורות", ["number-verses", "number-content-live", "number-timeline-live"]],
   ["next", "המשך", ["number-journey-gate", "number-research-gate"]],
 ]);
 
