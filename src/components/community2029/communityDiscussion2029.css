@@ -1,0 +1,9 @@
+.shared-discussion.r29{min-width:0;max-width:100%;margin-block:8px;overflow-wrap:anywhere;text-align:start}
+.shared-discussion [hidden]{display:none}
+.shared-discussion .discussion-body{margin-top:8px;padding:10px 12px;border:1px solid var(--s29-line);border-inline-start:3px solid var(--r29-gold);border-radius:14px;background:var(--s29-panel);color:var(--s29-ink);font:400 15px/1.6 var(--s29-font-ui)}
+.shared-discussion .discussion-body>p{margin:3px 0;color:var(--s29-muted)}
+.shared-discussion .discussion-links{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.shared-discussion .discussion-links a{display:inline-flex;align-items:center;color:var(--r29-gold-ink);min-height:44px;margin-inline-end:auto}
+.shared-discussion .discussion-body .sod29-community{padding:0;width:100%;margin:0;min-width:0}
+.shared-discussion .r29-btn{min-height:44px}
+.shared-discussion .r29-btn:disabled{opacity:.55}

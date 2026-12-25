@@ -1,0 +1,141 @@
+/* Royal Community tour v3 (337, 24.12.2026). PREVIEW ONLY. Layer over communityRoyalTour2029.css: semantic role tokens only (--r29-*, --rt-*), no hex, no brown.
+   Three looks over one set of components: hall (gold and sapphire on open ground), dome (deep night, stars), scroll (gilt rules, one page at a time).
+   No infinite animation here; motion answers a touch and is dropped for reduced motion. */
+.t3{--t3-star:color-mix(in oklab,var(--r29-shine) 92%,var(--r29-azure));--t3-line:color-mix(in oklab,var(--r29-gold) 46%,transparent);--t3-cool:color-mix(in oklab,var(--r29-azure) 70%,var(--r29-shine))}
+
+/* ── atmospheres ───────────────────────────────────────────────────────────── */
+.t3[data-look="hall"]{background:
+  radial-gradient(ellipse 60% 26% at 50% -4%,color-mix(in oklab,var(--r29-gold) 22%,transparent),transparent 70%),
+  radial-gradient(ellipse 70% 40% at 50% 0%,color-mix(in oklab,var(--r29-azure) 26%,transparent),transparent 72%),
+  radial-gradient(ellipse 50% 34% at 4% 70%,color-mix(in oklab,var(--r29-violet) 16%,transparent),transparent 74%),
+  linear-gradient(180deg,var(--rt-ground),var(--rt-deep))}
+.t3[data-look="dome"]{--rt-ground:color-mix(in oklab,var(--r29-sapphire) 14%,black);--rt-deep:color-mix(in oklab,var(--r29-sapphire) 8%,black);background:
+  radial-gradient(circle at 18% 12%,color-mix(in oklab,var(--r29-shine) 55%,transparent) 0 1px,transparent 1.5px) 0 0/90px 90px,
+  radial-gradient(circle at 72% 38%,color-mix(in oklab,var(--r29-shine) 40%,transparent) 0 1px,transparent 1.5px) 0 0/130px 130px,
+  radial-gradient(circle at 40% 80%,color-mix(in oklab,var(--r29-gold) 50%,transparent) 0 1px,transparent 1.5px) 0 0/170px 170px,
+  radial-gradient(ellipse 80% 40% at 50% 0%,color-mix(in oklab,var(--r29-violet) 30%,transparent),transparent 72%),
+  radial-gradient(ellipse 60% 30% at 90% 60%,color-mix(in oklab,var(--r29-azure) 18%,transparent),transparent 74%),
+  linear-gradient(180deg,var(--rt-ground),var(--rt-deep))}
+.t3[data-look="scroll"]{--rt-ground:color-mix(in oklab,var(--r29-sapphire) 40%,black);background:
+  linear-gradient(90deg,var(--rt-gold-soft) 0 1px,transparent 1px calc(100% - 1px),var(--rt-gold-soft) calc(100% - 1px)) 14px 0/calc(100% - 28px) 100% no-repeat,
+  radial-gradient(ellipse 90% 30% at 50% 0%,color-mix(in oklab,var(--r29-gold) 16%,transparent),transparent 70%),
+  linear-gradient(180deg,var(--rt-ground),var(--rt-deep))}
+
+/* ── crown and the three looks (always at hand, swipe-friendly) ───────────────── */
+.t3-crown h1{letter-spacing:.01em}
+.t3[data-look="hall"] .t3-crown::after{content:"";display:block;inline-size:min(260px,60%);block-size:1px;margin:10px auto 0;background:linear-gradient(90deg,transparent,var(--rt-gold),transparent)}
+.t3-looks{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;justify-content:safe center;padding-block:6px}
+.t3-looks::-webkit-scrollbar{display:none}
+.t3-looks button[aria-pressed="true"]{border-color:var(--rt-gold-line);background:linear-gradient(180deg,var(--rt-gold-soft),transparent);color:var(--rt-ink);box-shadow:0 0 18px -6px var(--rt-gold)}
+.t3-rooms{margin-block-start:2px}
+.t3-admin{text-align:center;padding-block:14px}
+.t3-admin button{min-block-size:44px;padding-inline:14px;border:0;background:transparent;color:var(--rt-faint);cursor:pointer;font:600 .82rem/1 var(--s29-font-ui,inherit);text-decoration:underline;text-decoration-color:var(--rt-hair);text-underline-offset:4px}
+
+/* ── the site switch and the site's own lane ─────────────────────────────────── */
+.t3-site{display:flex;justify-content:center;padding-block:4px 2px}
+.t3-site i{position:relative;inline-size:34px;block-size:20px;border-radius:999px;background:var(--rt-glass-strong);box-shadow:inset 0 0 0 1px var(--rt-hair);transition:background .25s}
+.t3-site i::after{content:"";position:absolute;inset-block:3px;inset-inline-start:3px;inline-size:14px;border-radius:50%;background:var(--rt-faint);transition:transform .25s,background .25s}
+.t3-site button[aria-checked="true"] i{background:color-mix(in oklab,var(--t3-cool) 36%,transparent)}
+.t3-site button[aria-checked="true"] i::after{transform:translateX(-14px);background:var(--t3-cool)}
+.t3-site b{color:var(--t3-cool);font-weight:650}
+.t3-site button[aria-checked="false"] b{color:var(--rt-faint)}
+/* a publication of the site is cool silver-azure with a thin rule; a contribution of the community is gold. They never share a colour. */
+.rt-scene[data-kind="site"],.rt-page[data-kind="site"]{--rt-numeral:linear-gradient(180deg,color-mix(in oklab,var(--r29-azure) 40%,var(--r29-shine)),var(--r29-azure) 70%,color-mix(in oklab,var(--r29-azure) 70%,var(--r29-sapphire)));--rt-gold-text:var(--t3-cool);--rt-gold-line:color-mix(in oklab,var(--r29-azure) 42%,transparent);--rt-gold:var(--r29-azure);
+  position:relative;padding-inline-start:16px}
+.rt-scene[data-kind="site"]::before{content:"";position:absolute;inset-block:10px;inset-inline-start:0;inline-size:2px;border-radius:2px;background:linear-gradient(180deg,var(--t3-cool),transparent)}
+.rt-scene[data-kind="site"] .rt-kind{border-color:color-mix(in oklab,var(--t3-cool) 50%,transparent);color:var(--t3-cool)}
+
+/* ── relative time ──────────────────────────────────────────────────────────── */
+.rt-agowrap{display:inline-flex;flex-wrap:wrap;gap:2px 8px;align-items:center}
+.rt-ago{min-block-size:44px;padding:0 4px;border:0;background:transparent;cursor:pointer;color:var(--rt-faint);font:600 .88rem/1 var(--s29-font-ui,inherit)}
+.rt-ago:hover time,.rt-ago[aria-expanded="true"] time{color:var(--rt-soft);text-decoration:underline;text-decoration-color:var(--rt-gold-line);text-underline-offset:4px}
+.rt-agoexact{color:var(--rt-faint);font:500 .84rem/1.5 var(--s29-font-ui,inherit)}
+
+/* ── seals and names ───────────────────────────────────────────────────────── */
+.t3-seal{flex:none;vertical-align:-2px}.t3-seal circle{fill:var(--rt-gold-soft);stroke:var(--rt-gold);stroke-width:1.4}.t3-seal path{fill:none;stroke:var(--rt-gold-text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rt-person[data-verified] .rt-person-ring{stroke:var(--rt-gold)}
+.rt-person:not([data-verified]) .rt-person-ring{stroke-opacity:.55}
+
+/* ── dome: the researchers as constellations ────────────────────────────────── */
+.t3-const{display:grid;gap:12px}
+.t3-sky{margin:0}.t3-sky svg{display:block;inline-size:100%;block-size:auto}
+.t3-lines{fill:none;stroke:var(--t3-line);stroke-width:.22;stroke-linejoin:round;opacity:.7}
+.t3-star{fill:var(--t3-star)}
+.t3-group .t3-halo{color:var(--rt-gold);opacity:.5;transition:opacity .3s}
+.t3-group[data-on] .t3-halo{opacity:1}
+.t3-core{fill:color-mix(in oklab,var(--r29-azure) 22%,var(--rt-deep));stroke:var(--rt-gold);stroke-width:.5}
+.t3-group:not([data-verified]) .t3-core{stroke-dasharray:1.3 1.1;stroke-opacity:.8}
+.t3-group[data-on] .t3-core{fill:var(--rt-gold-soft);stroke-width:.8}
+.t3-initial{fill:var(--rt-ink);font:700 4.4px var(--s29-font-ui,inherit);pointer-events:none}
+.t3-name{fill:var(--rt-soft);font:600 3.1px var(--s29-font-ui,inherit);pointer-events:none}
+.t3-group[data-on] .t3-name{fill:var(--rt-gold-text)}
+.t3-num{fill:var(--rt-soft);font:600 2.9px var(--s29-font-ui,inherit)}
+.t3-hit{fill:transparent;cursor:pointer}
+.t3-bridge{stroke:var(--t3-cool);stroke-width:.16;stroke-dasharray:.8 .9;opacity:.5}
+.t3-bridge.is-on{opacity:.9;stroke:var(--rt-gold);stroke-width:.24;stroke-dasharray:none}
+.t3-group:focus-visible circle.t3-hit,.t3-group [role="button"]:focus-visible{outline:2px solid var(--rt-gold);outline-offset:1px}
+.t3-pick{display:grid;gap:8px}
+.t3-pick header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.t3-pick h3{display:inline-flex;gap:6px;align-items:center;font:750 1.3rem/1.2 var(--s29-font-display,var(--s29-font-ui,inherit));color:var(--rt-ink)}
+.t3-pick header p{color:var(--rt-faint);font:500 .9rem/1.3 var(--s29-font-ui,inherit)}
+.t3-pick header .rt-go{margin-inline-start:auto}
+
+/* ── scroll: a rail of medallions ───────────────────────────────────────────── */
+.t3-medals{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding-block:10px;padding-inline:max(16px,calc(50% - 56px))}
+.t3-medals::-webkit-scrollbar{display:none}
+.t3-medals li{flex:none;scroll-snap-align:center}
+.t3-medals button{display:grid;justify-items:center;gap:6px;inline-size:112px;padding:6px 4px;border:0;background:transparent;cursor:pointer;color:var(--rt-soft);font:600 .9rem/1.2 var(--s29-font-ui,inherit);transition:transform .3s,color .3s}
+.t3-medal{display:grid;place-items:center;inline-size:72px;block-size:72px;border-radius:50%;background:radial-gradient(circle at 34% 28%,color-mix(in oklab,var(--r29-azure) 34%,var(--rt-deep)),var(--rt-deep) 70%);
+  box-shadow:0 0 0 1px var(--rt-gold-line),inset 0 0 0 4px var(--rt-deep),inset 0 0 0 5px color-mix(in oklab,var(--rt-gold) calc(var(--fill) * 70%),transparent);transition:box-shadow .3s}
+.t3-medals button:not([data-verified]) .t3-medal{box-shadow:0 0 0 1px var(--rt-hair),inset 0 0 0 4px var(--rt-deep),inset 0 0 0 5px color-mix(in oklab,var(--rt-gold) calc(var(--fill) * 40%),transparent)}
+.t3-medal b{font:700 1.7rem/1 var(--s29-font-display,var(--s29-font-ui,inherit));color:var(--rt-gold-text)}
+.t3-medal-name{display:inline-flex;gap:4px;align-items:center;justify-content:center;text-align:center}
+.t3-medals small{color:var(--rt-faint);font:600 .8rem/1 var(--s29-font-ui,inherit)}
+.t3-medals button[aria-pressed="true"]{color:var(--rt-ink);transform:translateY(-4px)}
+.t3-medals button[aria-pressed="true"] .t3-medal{box-shadow:0 0 0 1px var(--rt-gold),0 0 26px -4px var(--rt-gold),inset 0 0 0 4px var(--rt-deep),inset 0 0 0 5px var(--rt-gold)}
+
+/* ── the researcher's page ───────────────────────────────────────────────────── */
+.t3-researcher{display:grid;gap:14px}
+.t3-hop{display:flex;justify-content:space-between;align-items:center}
+.t3-hop span{display:inline-flex;gap:6px}
+.t3-hop .rt-go{border:0;background:transparent;cursor:pointer}
+.t3-researcher h2{display:inline-flex;gap:8px;align-items:center;justify-content:center}
+.t3-field{color:var(--rt-gold-text);font:600 .98rem/1.3 var(--s29-font-ui,inherit);text-align:center}
+.t3-own,.t3-road{margin:0;color:var(--rt-gold)}
+.t3-own svg{display:block;inline-size:min(100%,420px);margin-inline:auto}
+.t3-road svg{display:block;inline-size:100%;block-size:96px}
+.t3-ribbon{fill:color-mix(in oklab,var(--rt-gold) 22%,transparent);stroke:var(--rt-gold);stroke-width:.4;vector-effect:non-scaling-stroke}
+.t3-knot{fill:var(--rt-gold)}
+.t3-road figcaption{text-align:center;color:var(--rt-faint);font:600 .82rem/1.2 var(--s29-font-ui,inherit)}
+.t3-fields{display:flex;flex-wrap:wrap;gap:6px 18px}
+.t3-fields li{display:inline-flex;gap:8px;align-items:center;color:var(--rt-soft);font:600 .95rem/1.3 var(--s29-font-ui,inherit)}
+.t3-fields i{inline-size:8px;block-size:8px;border-radius:50%;background:var(--h,var(--rt-gold))}
+.t3-fields small{color:var(--rt-faint)}
+
+/* ── the manager's desk ──────────────────────────────────────────────────────── */
+.t3-desk{display:grid;gap:14px;margin-block-start:18px;padding-block-start:14px;border-block-start:1px dashed var(--rt-gold-line)}
+.t3-desk h2{color:var(--rt-gold-text);font:700 1rem/1.2 var(--s29-font-ui,inherit)}
+.t3-groups>ul{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.t3-groups>ul>li{display:grid;gap:6px;align-content:start;padding-block:8px;border-block-start:1px solid var(--rt-hair)}
+.t3-groups header{display:flex;justify-content:space-between;align-items:baseline}
+.t3-groups header b{color:var(--rt-ink);font:700 1.1rem/1.2 var(--s29-font-ui,inherit)}
+.t3-groups header span{color:var(--rt-faint);font:600 .84rem/1 var(--s29-font-ui,inherit)}
+.t3-g-n b{color:var(--rt-gold-text);font-size:1.3rem}
+.t3-kinds{display:grid;gap:4px}
+.t3-kinds li{display:grid;grid-template-columns:7em 1fr 3em;gap:8px;align-items:center;color:var(--rt-soft);font:500 .86rem/1.2 var(--s29-font-ui,inherit)}
+.t3-kinds i{block-size:6px;border-radius:3px;background:linear-gradient(90deg,var(--rt-gold),color-mix(in oklab,var(--rt-gold) 30%,transparent))}
+.t3-samples{display:grid;gap:4px}
+.t3-samples li{color:var(--rt-soft);font:400 .9rem/1.5 var(--s29-font-reading,inherit);padding-inline-start:10px;border-inline-start:2px solid var(--rt-gold-soft)}
+.t3-prev{text-align:center;color:var(--rt-faint)}
+
+@media (prefers-reduced-motion:reduce){.t3 *{transition:none!important}}
+@media (min-width:900px){.t3-const{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}.t3-medals{justify-content:center;padding-inline:16px}}
+@media (forced-colors:active){.t3-medal,.t3-core{border:1px solid CanvasText}.t3-star{fill:CanvasText}}
+
+/* findings: each evidence in its own state, inside the details only */
+.rt-research[data-state="partial"]{color:var(--rt-soft)}
+.rt-evid{display:grid;gap:4px}
+.rt-evid li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline;padding-block:4px;border-block-end:1px solid var(--rt-hair)}
+.rt-evid b{color:var(--rt-faint);font:650 .84rem/1 var(--s29-font-ui,inherit)}
+.rt-evid li[data-state="approved"] b{color:var(--rt-gold-text)}
+.rt-evid small{grid-column:1/-1;color:var(--rt-faint);font:500 .8rem/1.3 var(--s29-font-ui,inherit)}

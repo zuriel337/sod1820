@@ -1,0 +1,24 @@
+{
+  "provenance": {
+    "reader": "public.community_mail_arrivals_v1(p_limit, p_before)",
+    "readAt": "2026-12-21",
+    "mode": "read-only, public rows only (the same rows the public reader returns); no address, phone or private field",
+    "shortened": "bodies are shortened to the writer's own opening words; quoted replies and unrelated lines are removed; wording is never changed",
+    "valuesNote": "numbers written after '=' are the writers' own text; they are not calculated or verified here"
+  },
+  "mailRows": [
+    { "id": 147, "subject": "גד ואשר במקורות ובאקטואליה", "body": "בס\"ד רצ\"ב תמונה שהכנו ובנוסף: יעקב אשר=683 · חורבן הבית=683 · עולם אצילות=683", "created_at": "2026-12-11T11:59:03.030Z", "contributor_slug": "zion-siboni", "contributor_name": "ציון סיבוני", "category": "gilui-yomi", "parent_id": null, "thread_key": "fb84b929fa1932b4e1c2f50b231d96de", "proof_basis": "verified_webhook", "forwarded_by_name": null },
+    { "id": 148, "subject": "Re: גד ואשר במקורות ובאקטואליה", "body": "גד ואשר בני שפחת לאה זלפה. כל ערב (פרט לשבתות וימים טובים) המלכות יורדת מעולם האצילות לעולמות הפירוד בי\"ע, והשפחה יורשת גבירתה.", "created_at": "2026-12-11T13:41:19.637Z", "contributor_slug": "zion-siboni", "contributor_name": "ציון סיבוני", "category": "gilui-yomi", "parent_id": 147, "thread_key": "fb84b929fa1932b4e1c2f50b231d96de", "proof_basis": "verified_webhook", "forwarded_by_name": null },
+    { "id": 129, "subject": "Re: היום ה-1161, ה-1162 וה-1163 - יוסף עולה לגדולה", "body": "חזק וברוך. בראשית פרק מא פסוק לב (מקץ): נכון הדבר מעם האלהים (וממהר האלקים לעשותו) = 578 · הכנסת הל\"ח = 578", "created_at": "2026-12-07T11:04:33.750Z", "contributor_slug": "mail-source-5ba054ed0f004eceb82b37dd91653f39", "contributor_name": "חיים שטרית", "category": null, "parent_id": 128, "thread_key": "91c4d7e4feb26fc2a0e5570e3c006730", "proof_basis": "verified_webhook", "forwarded_by_name": null },
+    { "id": 130, "subject": "Re: היום ה-1161, ה-1162 וה-1163 - יוסף עולה לגדולה", "body": "יפה מאוד", "created_at": "2026-12-07T11:40:23.914Z", "contributor_slug": "lior-shitrit", "contributor_name": "ליאור שטרית", "category": null, "parent_id": 129, "thread_key": "91c4d7e4feb26fc2a0e5570e3c006730", "proof_basis": "verified_webhook", "forwarded_by_name": null },
+    { "id": 133, "subject": "Re: היום ה-1161, ה-1162 וה-1163 - יוסף עולה לגדולה", "body": "יסוד במלכות=578 · שלום רב=578 · דגל ישראל=578", "created_at": "2026-12-07T19:10:22.717Z", "contributor_slug": "zion-siboni", "contributor_name": "ציון סיבוני", "category": "gilui-yomi", "parent_id": 129, "thread_key": "91c4d7e4feb26fc2a0e5570e3c006730", "proof_basis": "verified_webhook", "forwarded_by_name": null },
+    { "id": 151, "subject": "התפשטות ישמעאל - 09 חודשים או 6 חודשים ?", "body": "בס\"ד יש מקור ל-6 חודשים וגם ל-\"7 חודשים\" (6 חודשים ויום אחד)", "created_at": "2026-12-13T21:43:24.584Z", "contributor_slug": "zion-siboni", "contributor_name": "ציון סיבוני", "category": "gilui-yomi", "parent_id": null, "thread_key": "cb7ed18e85604b9e25116c7efcc0351a", "proof_basis": "verified_webhook", "forwarded_by_name": null }
+  ],
+  "exampleItems": [
+    { "kind": "group_message", "groupProof": true, "state": "private", "sourceRef": "example:g1", "title": "קבוצת מחקר", "text": "דוגמה: שאלה על קשר בין שני ערכים שעלו בשיחה.", "credit": "נועה (דוגמה)", "source": "קבוצה", "arrivalAt": "2026-12-14T09:10:00Z", "visibility": "members" },
+    { "kind": "channel_update", "sourceRef": "example:c1", "title": "עדכון ערוץ", "text": "דוגמה: עדכון ציבורי מהערוץ עם קישור למקור.", "credit": "הערוץ (דוגמה)", "source": "ערוץ", "arrivalAt": "2026-12-14T08:00:00Z", "visibility": "public" },
+    { "kind": "recording", "sourceRef": "example:r1", "mediaRef": "example:media1", "title": "הקלטה", "text": "דוגמה: הקלטה שנשמרה עם כרזה ושמירת המקור.", "credit": "מערכת כי לה׳ המלוכה (דוגמה)", "source": "הקלטה", "arrivalAt": "2026-12-12T18:00:00Z", "visibility": "public" },
+    { "kind": "transcript", "sourceRef": "example:t1", "title": "תמלול", "text": "דוגמה: תמלול ההקלטה, מקושר לאותה זהות.", "credit": "מערכת כי לה׳ המלוכה (דוגמה)", "source": "תמלול", "arrivalAt": "2026-12-12T18:30:00Z", "visibility": "public" },
+    { "kind": "owner_material", "sourceRef": "example:o1", "title": "חומר שהוכנס", "text": "דוגמה: חומר שהוכנס ידנית, עם קרדיט.", "credit": "מערכת כי לה׳ המלוכה (דוגמה)", "source": "הוכנס ידנית", "arrivalAt": "2026-12-10T07:00:00Z", "visibility": "public" }
+  ]
+}
