@@ -59,3 +59,11 @@ test("the page has no brown fallback and no box around its blocks", () => {
 test("the site layer lets the public reader of what was opened through, for its three windows only", () => {
   assert.match(read("public-reading-deploy/transport.js"), /rpc === "research_open_activity_2029" && !url\.search[\s\S]{0,160}=== "p_window" && \["day","week","month"\]\.includes\(body\.p_window\)/);
 });
+
+test("the short page (25.12.2026): four details wait closed, nothing is removed, and there is one trend", () => {
+  for (const id of ["stats29-sections", "stats29-writers", "stats29-bots", "stats29-opened"]) assert.match(page, new RegExp(`<Fold id="${id}"`), id);
+  assert.doesNotMatch(page, /<details[^>]* open/, "closed at first");
+  assert.match(page, /state === "failed" \? <p className="stats29-retry"[\s\S]{0,260}state === "ready" \? children : <CanonicalProgress/); assert.match(page, /onOpen=\{load\}/, "what was opened is asked for only after a press");
+  assert.match(page, /filter\(w => !w\.siteAccount && w\.name\)/, "the account of the site is not named in the line of the fold");
+  assert.doesNotMatch(board, /form="trend"/); assert.ok(!GAUGE_SCREENS.stats.deep.includes("trend")); assert.match(page, /className="stats29-pair"/);
+});

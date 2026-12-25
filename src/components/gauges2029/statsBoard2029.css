@@ -11,7 +11,7 @@
 .sb337 .sr-only{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
 .sb337-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
 .sb337-side .rg29-svg{inline-size:min(230px,100%);block-size:auto}
-.is-lead>[data-gauge=trend],.sb337-gauge.is-wide{grid-column:1/-1}
+.sb337-gauge.is-wide{grid-column:1/-1}
 .sb337-doors{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;gap:0 28px;margin:0}
 .sb337-doors :is(a,button){display:inline-flex;align-items:center;min-block-size:44px;margin:0;padding:0 2px;border:0;background:none;cursor:pointer;font:600 16px/1 var(--s29-font-ui,inherit);color:var(--s29-accent-text);text-decoration:underline;text-decoration-color:var(--rg-gold);text-underline-offset:7px}
 .sb337-doors :is(a,button):focus-visible,.sb337-asked a:focus-visible{outline:2px solid var(--s29-focus-ring);outline-offset:1px}

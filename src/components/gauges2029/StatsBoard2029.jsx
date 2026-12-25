@@ -52,7 +52,6 @@ export default function StatsBoard2029({ readers, onState = null }) {
         {f.people ? <Gauge form="people" facts={f} high={250} /> : null}
         {f.total ? <Gauge form="total" facts={f} high={250} /> : null}
       </div>
-      {f.activity?.halves ? <Gauge form="trend" facts={f} high={230} title="קצב החיפושים במחשבונים" /> : null}
       <Doors><Link to="/gematria">למחשבון</Link><Link to="/code">לצופן התנ״כי</Link></Doors>
       {hidden ? <p className="sb337-private" role="status">מחקר פרטי פעיל. מה שמחפשים עכשיו אינו נכלל כאן.</p> : null}
     </section> : null}

@@ -163,7 +163,7 @@ export const GAUGE_SCREENS = Object.freeze({
   heichal: { top: "trends", deep: ["searches", "people"], reads: ["trends"], more: ["pulse", "today"] },
   community: { top: "clock", deep: ["week", "pulse"], reads: ["rhythm"] },
   researcher: { top: "stages", deep: ["states", "ring"], reads: ["findings"], scope: "researcher" },
-  stats: { top: "searches", deep: ["people", "total", "trend", "trends", "stages", "states", "clock", "week", "pulse"], activity: "computes", reads: ["pulse", "trends", "findings", "rhythm"], more: ["today"], scope: "all" },
+  stats: { top: "searches", deep: ["people", "total", "trends", "stages", "states", "clock", "week", "pulse"], activity: "computes", reads: ["pulse", "trends", "findings", "rhythm"], more: ["today"], scope: "all" },
 });
 
 /** What a stage needs beyond the reads of its screen: read only when that scene is the one that was drawn by lot. */

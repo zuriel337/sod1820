@@ -11,6 +11,7 @@ import { behaviourTrends, halfWeekTrends, addedTrends, weeklyTrend, trendText, t
 import { useDiscoveryCenter, DiscoveryTotals, DiscoveryFeatured, DiscoveryLatest, DiscoveryContributions, DiscoveryWriters } from "../components/experience2029/DiscoveryCenter2029.jsx";
 import { useAuth } from "../lib/AuthContext.jsx";
 import OpenActivity2029 from "../components/experience2029/OpenActivity2029.jsx";
+import { readOpenActivity } from "../lib/researchOpenActivity2029.js";
 import RoyalGaugeSlot2029 from "../components/gauges2029/RoyalGaugeSlot2029.jsx";
 import ErrorBoundary2029 from "../components/experience2029/ErrorBoundary2029.jsx";
 import { evaluateS4Capability } from "../lib/spatial/gpuCapability.js";
@@ -71,6 +72,21 @@ function Tile({ value, label, note, to, trend }) {
   if (!v) return null;
   const body = <><b>{v}</b><span>{label}{trend ? <> <Trend trend={trend} /></> : null}</span>{note ? <small>{note}</small> : null}</>;
   return to ? <Link className="stats29-tile" to={to}>{body}</Link> : <div className="stats29-tile">{body}</div>;
+}
+
+/** A detail that waits closed (ZURIEL 25.12.2026: "תקצר את דף הסטטיסטיקה"): its name and one line of what is inside stay on the page, and nothing was removed. */
+function Fold({ id, title, hint, onOpen = null, children }) {
+  return <details className="stats29-fold" data-fold={id} onToggle={e => e.currentTarget.open && onOpen?.()}><summary><h2 id={id}>{title}</h2>{hint ? <small>{hint}</small> : null}</summary><div>{children}</div></details>;
+}
+
+/** What was opened is asked for only when a reader opens it. The section itself draws nothing while it waits or when it has no answer, so the wait and the failure are said here. */
+function OpenedFold({ children }) {
+  const [state, setState] = useState("closed");
+  const load = () => { if (state === "ready" || state === "loading") return; setState("loading"); readOpenActivity("week").then(a => setState(a ? "ready" : "failed"), () => setState("failed")); };
+  return <Fold id="stats29-opened" title="פעילות מצטברת" hint="כל דף שנפתח, גם פעם אחת" onOpen={load}>
+    {state === "failed" ? <p className="stats29-retry" role="status">הנתונים לא נקראו הפעם. <button type="button" className="r29-btn is-quiet" data-opened-retry="true" onClick={load}>לנסות שוב</button></p>
+      : state === "closed" ? null : <div className="stats29-fold-wait">{state === "ready" ? children : <CanonicalProgress compact title="טוען פעילות מצטברת" phase="קורא את הימים שהושלמו" />}</div>}
+  </Fold>;
 }
 
 export default function Stats2029Page() {
@@ -164,6 +180,7 @@ export default function Stats2029Page() {
             {t.href ? <Link to={t.href}>{t.label}</Link> : <span>{t.label}</span>}
             <b className={`stats29-trend is-${t.dir}`}>{trendArrow(t.dir)} {t.pct != null ? `${Math.abs(t.pct).toLocaleString("he-IL")}%` : ""}</b>
             <small>{pulseCount(t.recent)} {t.basis === "halves" ? "בחצי השבוע האחרון" : "השבוע"} · {pulseCount(t.earlier)} {t.basis === "halves" ? "בחצי השבוע שלפניו" : "בשבוע ממוצע קודם"}</small>
+            <span className="stats29-pair" aria-hidden="true"><i style={{ "--k": t.recent / Math.max(t.recent, t.earlier) }} /><i style={{ "--k": t.earlier / Math.max(t.recent, t.earlier) }} /></span>
           </li>)}</ul>
         </section> : null}
         {(d.numbers?.length || d.content?.length || computedTotal > 0 || d.phrases?.length) ? <section className="stats29-block" aria-labelledby="stats29-hot">
@@ -174,8 +191,9 @@ export default function Stats2029Page() {
           {Array.isArray(d.phrases) && d.phrases.length ? (() => { const levels = pulseLevels2029(d.phrases); return <><h3>ביטויים מאושרים שנבחרו</h3><ol className="stats29-chips">{d.phrases.map(x => <li key={x.phrase}><span><b>{x.phrase}</b><small>{x.value}</small><PulseMeter level={levels.get(x)} count={x.events} unit="בחירות" admin={admin} /></span></li>)}</ol></>; })() : null}
         </section> : null}
         {sections.length ? <section className="stats29-block" aria-labelledby="stats29-sections">
-          <h2 id="stats29-sections">פעילות לפי מדורים</h2>
+          <Fold id="stats29-sections" title="פעילות לפי מדורים" hint={sections.slice(0, 3).map(x => SECTIONS[x.section]).join(", ")}>
           <ol className="stats29-bars">{sections.map(x => <li key={x.section}><span>{SECTIONS[x.section]}</span><i style={{ "--k": Math.max(.02, x.views / sections[0].views) }} /><small>{pulseCount(x.views)}</small></li>)}</ol>
+          </Fold>
         </section> : null}
         <section className="stats29-block" aria-labelledby="stats29-discoveries" data-stats-discoveries="true">
           <h2 id="stats29-discoveries">גילויים ותרומות</h2>
@@ -200,12 +218,13 @@ export default function Stats2029Page() {
               <Tile value={d.publications?.approved_convergences} label="התכנסויות שאושרו" to="/world" />
             </div>
         </section>
-        {center.model?.writers.length ? <section className="stats29-block" aria-labelledby="stats29-writers"><h2 id="stats29-writers">כותבים פעילים</h2><DiscoveryWriters writers={center.model.writers} bare /></section> : null}
+        {center.model?.writers.length ? <section className="stats29-block" aria-labelledby="stats29-writers"><Fold id="stats29-writers" title="כותבים פעילים" hint={center.model.writers.filter(w => !w.siteAccount && w.name).slice(0, 3).map(w => w.name).join(", ")}><DiscoveryWriters writers={center.model.writers} bare /></Fold></section> : null}
         {crawlers?.by_bot?.length ? <section className="stats29-block" aria-labelledby="stats29-bots">
-          <h2 id="stats29-bots">גוגל וסורקי בינה מלאכותית</h2>
+          <Fold id="stats29-bots" title="גוגל וסורקי בינה מלאכותית" hint={crawlers.by_bot.slice(0, 3).map(x => (BOTS[x.bot] || x.bot).split(" · ")[0]).join(", ")}>
           <p className="stats29-note">מכונות, לא אנשים: דפים שהוגשו לסורקים של מנועי חיפוש ובינה מלאכותית. נספר בקצה האתר.</p>
           <ol className="stats29-bars">{crawlers.by_bot.map(x => <li key={x.bot}><span>{BOTS[x.bot] || x.bot}</span><i style={{ "--k": Math.max(.01, x.hits / crawlers.by_bot[0].hits) }} /><small>{pulseCount(x.hits)}</small></li>)}</ol>
           {crawlers.by_section?.length ? <><h3>מה הם סורקים</h3><ol className="stats29-bars">{crawlers.by_section.filter(x => BUCKETS[x.bucket]).map(x => <li key={x.bucket}><span>{BUCKETS[x.bucket]}</span><i style={{ "--k": Math.max(.01, x.hits / crawlers.by_section[0].hits) }} /><small>{pulseCount(x.hits)}</small></li>)}</ol></> : null}
+          </Fold>
         </section> : null}
         {d.history?.views_total ? <section className="stats29-block stats29-since" aria-labelledby="stats29-since">
           <h2 id="stats29-since">הנתונים המצטברים מאז 2015</h2>
@@ -217,7 +236,7 @@ export default function Stats2029Page() {
           </div>
           {!visitorFloor && d.history.top_values?.length ? <><h3>{d.history.combined ? "הערכים שחושבו הכי הרבה מאז תחילת המדידה" : "הערכים שחושבו הכי הרבה (יוני עד נובמבר 2026)"}</h3>{(() => { const levels = pulseLevels2029(d.history.top_values, x => x.count); return <ol className="stats29-chips">{d.history.top_values.map(x => <li key={x.n}><Link to={"/number/" + x.n}><b>{x.n.toLocaleString("he-IL")}</b><PulseMeter level={levels.get(x)} count={x.count} unit="חישובים" admin={admin} /></Link></li>)}</ol>; })()}</> : null}
         </section> : null}
-        <OpenActivity2029 />
+        <section className="stats29-block" aria-labelledby="stats29-opened"><OpenedFold><OpenActivity2029 /></OpenedFold></section>
         <p className="stats29-note">רשימות הפופולריות מציגות פריטים עם 10 פעולות לפחות ו־{visitorFloor ? "5 מבקרים נפרדים" : "5 ביקורים"} לפחות. הספירות מתארות פעולות.
           {d.computed_at ? " עודכן " + new Date(d.computed_at).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem" }) /* date-rule-exempt: operational snapshot clock */ + "." : ""}</p>
       </> : null}
