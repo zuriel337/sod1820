@@ -126,7 +126,7 @@ export default function WorldRealm2029({ onSearch }) {
       <div className="wr29-pictures">{show(stream, (docs) => docs.map((doc) => <Picture key={doc.id} doc={doc} />))}</div>
     </Room>
 
-    <Room id="river" title={ROOMS.river[0]} branch="start" doors={<><Link to="/reality#family=16&view=river">לתיעודי משפחת 16</Link>
+    <Room id="river" title="נהרות הרמזים" branch="start" doors={<><Link to="/reality#family=16&view=river">לתיעודי משפחת 16</Link>
       {treasuryRiverOffered2029("family:14") && <Link to="/reality#family=14&view=river">נהר 14, מועמד</Link>}<Link to="/reality#look=book&set=14-45&important=1&view=river">נהר 14 עם 45</Link><Link to="/reality#look=book&topic=lotto&view=river">נהר הלוטו</Link></>}>
       <div className="wr29-river"><svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true">{["is-glow", "is-bank", "is-water", "is-light", "is-light "].map((line) => <path key={line} className={line.trim()} d="M0 62C40 62 50 36 90 40S150 66 190 56S250 34 300 44" />)}</svg>
         {part("family", (family) => family.map((n, i) => <span key={n} style={{ "--i": i }}>

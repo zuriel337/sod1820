@@ -91,6 +91,14 @@
     },
     {
       "kind": "renamed",
+      "token": "name:נהר הרמזים",
+      "to": "name:נהרות הרמזים",
+      "where": [
+        "/world"
+      ]
+    },
+    {
+      "kind": "renamed",
       "token": "button:סיום הבא ‹",
       "to": "button:הבא",
       "where": "everywhere"
