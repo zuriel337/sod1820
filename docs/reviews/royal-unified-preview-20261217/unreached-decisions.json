@@ -32,6 +32,7 @@
   "src/lib/research/els2029SpatialDepth.js": "חוזה או מנוע מחקר שנבדק וטרם חובר למסך. נשמר",
   "src/lib/research/els2029StatisticalControls.js": "חוזה או מנוע מחקר שנבדק וטרם חובר למסך. נשמר",
   "src/lib/research/flightStoryContract2029.js": "חוזה או מנוע מחקר שנבדק וטרם חובר למסך. נשמר",
+  "src/lib/research/gematriaIntake2029.js": "המקור של קורא הגימטריות בקליטה מוואטסאפ. נטען רק בשרת, דרך scripts/package-gematria-intake.mjs",
   "src/lib/research/gematriaMathFingerprint.js": "חוזה או מנוע מחקר שנבדק וטרם חובר למסך. נשמר",
   "src/lib/research/gematriaRootGate2029.js": "חוזה או מנוע מחקר שנבדק וטרם חובר למסך. נשמר",
   "src/lib/research/historicalAiBenchmark.js": "חוזה או מנוע מחקר שנבדק וטרם חובר למסך. נשמר",
