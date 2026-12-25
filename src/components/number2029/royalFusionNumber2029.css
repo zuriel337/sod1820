@@ -493,8 +493,8 @@
   }
 }
 
-/* מלכות on a wide screen (ZURIEL 25.12.2026): the search stands in the middle, the work runs in independent columns that
-   never wait for each other, and the analysis stays pinned on the left while the page scrolls. */
+/* מלכות on a wide screen (ZURIEL 25.12.2026): the search stands in the middle, the work runs in columns that never wait
+   for each other, and the analysis stays pinned on the left while the page scrolls. */
 @media (min-width: 1100px) {
   html:not([data-experience-2029="observatory"]) #root#root .sod29-root .sod29-number-page[data-fusion-page][data-number-view="number"] .rf-number[data-rf-smart] {
     & .rf-desk { container: nf-desk / inline-size; }
@@ -503,23 +503,39 @@
     & .rf-search form { display: flex; gap: 10px; width: min(660px, 100%); }
     & .rf-search input { --panel: var(--rf-pane); --line: var(--rf-g); --fg: var(--cream, #fff6dc); flex: 1 1 auto; min-width: 0; min-height: 56px; padding: 0 20px; border: 2px solid var(--rf-g); border-radius: 999px; background: var(--panel); text-align: center; font-size: 18px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--rf-g) 16%, transparent); }
     & .rf-search form button { --line: var(--rf-g); --fg: var(--rf-g); flex: none; min-width: 112px; min-height: 56px; border: 1px solid var(--rf-g); border-radius: 999px; font-size: 17px; }
-    & .rf-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-    & .rf-col > * { min-width: 0; }
-    & .rf-col-a { grid-column: 1; grid-row: 2; }
-    & .rf-col-b { grid-column: 1; grid-row: 3; }
-    & .rf-col-ai { grid-column: 2; grid-row: 2 / span 2; align-self: stretch; }
+
+    /* one work column: the methods come right after the number */
+    & .rf-cols { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    & .rf-col-a, & .rf-col-b { display: contents; }
+    & .rf-cols :is(.rf-identity, .rf-calczone, #rf-parts, .rf-back, .rf-textzone, .rf-around, #rf-cross, .rf-section) { min-width: 0; margin: 0; }
+    & .rf-cols .rf-identity { order: 1; }
+    & .rf-cols .rf-calczone { order: 2; }
+    & .rf-cols > * > .rf-section, & .rf-cols #rf-parts, & .rf-cols .rf-main > .rf-back { order: 3; }
+    & .rf-cols .rf-textzone { order: 4; }
+    & .rf-cols .rf-around { order: 5; padding: 0; border: 0; }
+    & .rf-desk.is-compact .rf-cols .rf-around, & .rf-desk.is-compact .rf-cols .rf-window { order: 2; }
+    & .rf-cols #rf-cross { order: 6; }
+    & .rf-cols .rf-around .rf-results:not(.expanded) { flex: none; height: 440px; min-height: 0; }
+
+    & .rf-col-ai { grid-column: 2; grid-row: 2; align-self: stretch; min-width: 0; }
     & .rf-col-ai aside.rf-intelligence { position: sticky; top: 90px; max-height: calc(100vh - 104px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; margin: 0; }
-    & .rf-col .rf-around .rf-results:not(.expanded) { flex: none; height: 440px; min-height: 0; }
-    & .rf-col .rf-around { margin: 0; padding: 0; border: 0; }
-    & .rf-col #rf-cross { margin: 0; }
+    & .rf-col-ai .rf-ai-header { font-size: 15px; gap: 8px; }
   }
 }
 @media (min-width: 1100px) {
-  @container nf-desk (min-width: 800px) {
+  @container nf-desk (min-width: 750px) {
     html:not([data-experience-2029="observatory"]) #root#root .sod29-root .sod29-number-page[data-fusion-page][data-number-view="number"] .rf-number[data-rf-smart] {
-      & .rf-deskgrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(230px, .82fr); }
-      & .rf-col-b { grid-column: 2; grid-row: 2; }
-      & .rf-col-ai { grid-column: 3; grid-row: 2; }
+      /* two work columns beside the analysis */
+      & .rf-deskgrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(220px, .8fr); }
+      & .rf-cols { display: contents; }
+      & .rf-col-a, & .rf-col-b { display: flex; flex-direction: column; gap: 10px; min-width: 0; grid-row: 2; }
+      & .rf-col-a { grid-column: 1; align-self: stretch; }
+      & .rf-col-b { grid-column: 2; }
+      & .rf-col-ai { grid-column: 3; }
+      /* the list takes whatever height is left, so the right column never ends in an empty stretch */
+      & .rf-col-a .rf-around { flex: 1 1 auto; display: flex; flex-direction: column; }
+      & .rf-col-a .rf-around .rf-window-body { display: contents; }
+      & .rf-col-a .rf-around .rf-results:not(.expanded) { flex: 1 1 0; height: auto; min-height: 440px; }
     }
   }
 }

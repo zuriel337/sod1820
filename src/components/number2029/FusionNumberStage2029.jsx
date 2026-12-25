@@ -842,6 +842,7 @@ export default function FusionNumberStage(props){
   <div className={(desk?'rf-desk':'rf-board')+(inWindow?' is-compact':'')}>
   {desk?<div className="rf-deskgrid">
    <div className="rf-search">{searchBox}</div>
+   <div className="rf-cols">
    <div className="rf-col rf-col-a">
     {identityBlock}
     <div className="rf-work">{textZone}</div>
@@ -851,6 +852,7 @@ export default function FusionNumberStage(props){
     <div className="rf-work">{methodZone}</div>
     {noValue}
     {showMain&&<div className="rf-main">{inWindow&&aroundBlock}{partsBlock}{crossBlock}</div>}
+   </div>
    </div>
    <div className="rf-col rf-col-ai">{aiAside}</div>
   </div>:<>
