@@ -3,7 +3,13 @@
 // it worked out in words. What the server supplied (canonical verses, research definitions) stays quotable.
 const RG_BARE = (v) => String(v ?? "").normalize("NFD").replace(/[\u0591-\u05C7]/g, "").replace(/[^\u05D0-\u05EA0-9]+/g, " ").trim();
 const RG_SOURCE = /(?<![\u05D0-\u05EA])[ובשהלמכ]{0,3}(?:פסוק|פסוקים|הכתוב|שנאמר|מדרש|גמרא|תלמוד|זוהר|חז["״]ל|רז["״]ל)(?![\u05D0-\u05EA])|(?<![\u05D0-\u05EA])(?:נאמר|כתוב) ב(?=[\u05D0-\u05EA"״])/u;
-const RG_QUOTED = /["״“]([^"״“”]{2,200})["״”]/gu;
+// Every pair is matched, a one-letter term included, so the next pair starts where it should. Gershayim inside an abbreviation are not a quotation mark.
+const RG_QUOTED = /["״“]([^"״“”]{1,200})["״”]/gu;
+const RG_GERSHAYIM = /(?<=[\u05D0-\u05EA])["״](?=[\u05D0-\u05EA](?![\u05D0-\u05EA"״]))/gu;
+// When the answer cites verses, two mentions without a mark stay: a lead-in that ends with a colon, and the cited verses in the plural (their exact text is
+// on screen). "The verse says ..." about one verse still needs its mark, and an attribution (נאמר, מדרש, a named book) always does.
+const RG_PLURAL = /(?<![\u05D0-\u05EA])[ובשהלמכ]{0,3}פסוקים(?![\u05D0-\u05EA])/u;
+const RG_ATTRIBUTION = /שנאמר|הכתוב|מדרש|גמרא|תלמוד|זוהר|חז["״]ל|רז["״]ל|(?:נאמר|כתוב) ב|(?<![\u05D0-\u05EA])[ובשמ]{0,2}(?:בראשית|ויקרא|במדבר|דברים|יהושע|שופטים|שמואל|מלכים|ישעיה|ישעיהו|ירמיה|ירמיהו|יחזקאל|הושע|יואל|עמוס|עובדיה|יונה|מיכה|נחום|חבקוק|צפניה|חגי|זכריה|מלאכי|תהלים|תהילים|משלי|איוב|קהלת|איכה|אסתר|דניאל|עזרא|נחמיה)(?![\u05D0-\u05EA])/u;
 const RG_MARK = /\{([א-ה])\}/g;
 const RG_DIGIT = "(?:אחת|אחד|שתיים|שניים|שלוש|שלושה|ארבע|ארבעה|חמש|חמישה|שש|שישה|שבע|שבעה|שמונה|תשע|תשעה)";
 const RG_PAIR = new RegExp(`(?<![\\u05D0-\\u05EA])${RG_DIGIT}\\s+ועוד\\s+${RG_DIGIT}(?![\\u05D0-\\u05EA])`, "gu");
@@ -11,14 +17,15 @@ const RG_SUM_NAME = /(?:חיבור|סכום|צירוף)\s+(?:ה)?ספרות/u;
 
 // `verses`: the supplied verses ({mark, text}). `known`: the rest of the supplied material. A sentence about a source stays only when it cites a supplied
 // verse by its mark, or quotes at least three words of it. Any quotation of three words or more must appear in the supplied material.
-export function unsupportedSourceClaim(sentence, verses = [], known = "") {
+export function unsupportedSourceClaim(sentence, verses = [], known = "", cited = false) {
   const text = String(sentence ?? "");
   const marks = [...text.matchAll(RG_MARK)].map((m) => m[1]);
   if (marks.some((mark) => !verses.some((v) => v.mark === mark))) return true;
-  const quotes = [...text.matchAll(RG_QUOTED)].map((m) => RG_BARE(m[1])).filter((q) => q.split(" ").length >= 3);
+  const quotes = [...text.replace(RG_GERSHAYIM, "").matchAll(RG_QUOTED)].map((m) => RG_BARE(m[1])).filter((q) => q.split(" ").length >= 3);
   const within = (pool, q) => pool.some((p) => ` ${RG_BARE(p)} `.includes(` ${q} `));
   if (quotes.some((q) => !within([...verses.map((v) => v.text), known], q))) return true;
   if (!RG_SOURCE.test(text)) return false;
+  if (cited && !quotes.length && !RG_ATTRIBUTION.test(text) && (/:\s*$/.test(text) || RG_PLURAL.test(text))) return false;
   return !marks.length && !quotes.some((q) => within(verses.map((v) => v.text), q));
 }
 

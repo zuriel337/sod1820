@@ -27,7 +27,7 @@ export function verseFilter(phrases, root) {
 
 // A single word sits in many verses and any choice among them is arbitrary, so only a phrase of two words or more brings a verse.
 // Per such phrase, the shortest quotable verse that holds it as whole words; then verses whose value is the number. Never more than `max` and `maxChars`.
-export function pickReadingVerses(rows, { phrases = [], root = 0, max = 3, maxChars = 420 } = {}) {
+export function pickReadingVerses(rows, { phrases = [], root = 0, max = 3, maxChars = 420, wholeValue = true } = {}) {
   const usable = (Array.isArray(rows) ? rows : []).filter((v) => v?.text && v?.book && !RV_GLUED.test(v.text)).sort((a, b) => a.text.length - b.text.length);
   const picked = [];
   let chars = 0;
@@ -37,7 +37,7 @@ export function pickReadingVerses(rows, { phrases = [], root = 0, max = 3, maxCh
     picked.push({ mark: RV_MARKS[picked.length], ref: `${verse.book} ${hebrewNumeral(verse.chapter)}, ${hebrewNumeral(verse.verse)}`, text: verse.text, why });
   };
   for (const phrase of (phrases || []).map(RV_HEB).filter((p) => p.includes(" "))) take(usable.find((v) => ` ${v.text} `.includes(` ${phrase} `)), `יש בו ״${phrase}״`);
-  for (const verse of usable.filter((v) => v.ragil === root).slice(0, 2)) take(verse, `ערך הפסוק כולו הוא ${root}`);
+  for (const verse of wholeValue ? usable.filter((v) => v.ragil === root).slice(0, 2) : []) take(verse, `ערך הפסוק כולו הוא ${root}`);
   return picked;
 }
 

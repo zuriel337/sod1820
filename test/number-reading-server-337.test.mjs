@@ -452,7 +452,7 @@ test("handler: the prompt carries the live count and this number's definitions o
   assert.equal(world.modelBodies.length, 1, "a repaired sentence does not cost a second model call");
   assert.match(world.countReads[0], /ragil=eq\.376&is_verified=eq\.true&is_published=eq\.true/);
   const prompt = world.modelBodies[0].messages[0].content, system = JSON.stringify(world.modelBodies[0].system);
-  assert.match(prompt, /49 ביטויים שערכם הרגיל/);
+  assert.doesNotMatch(prompt, /ביטויים שערכם הרגיל/, "the short reading is not told how many there are");
   assert.doesNotMatch(prompt + system, /המנוע|במנוע|שסופק|המאגר \(/, "nothing sent to the model names a part of the system");
   assert.doesNotMatch(prompt, /46 ביטויים|הגאולה = 50/);
   assert.match(system, /סגנון חובה לניתוח מספר/);
@@ -561,7 +561,7 @@ test("handler: canonical verses and phrase methods reach the model; a verse mark
   body.number_request.parallels = ["מי ימלוך", "כוס יין", "אזור חלציו"];
   const res = await call(body, { "cf-connecting-ip": "203.0.113.77" });
   const sent = world.modelBodies[0].messages[0].content;
-  assert.match(sent, /ביטויים נוספים באותו ערך: כוס יין, אזור חלציו, מי ימלוך \(בשיטת מילוי\)\./);
+  assert.match(sent, /ביטויים נוספים באותו ערך: כוס יין, אזור חלציו\./, "two plain phrases are enough: the other method stays out of the short reading");
   assert.match(sent, /\{א\} ישעיהו יא, ה \(יש בו ״אזור חלציו״\): והיה צדק/);
   assert.ok(res.analysis.includes("״והיה צדק אזור מתניו והאמונה אזור חלציו״ (ישעיהו יא, ה)"), res.analysis);
   assert.ok(!res.analysis.includes("הגיבור של הדור"), "a claim about a verse with no mark and no quotation goes");

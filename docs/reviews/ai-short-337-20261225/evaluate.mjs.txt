@@ -1,0 +1,38 @@
+// Offline: replays each returned stream through the branch's own truth rules. First verified sentence = the first moment the preview would show text.
+import { readFileSync, writeFileSync } from "node:fs";
+import { validateNumericOutput } from "./numguard.mjs";
+const repo = "/home/user/sod1820/supabase/functions/_shared/";
+const { filterNumberReading, cleanNumberReading, completeSentences } = await import(repo + "numberReading.js");
+const { numberPreview } = await import(repo + "numberStream.js");
+const here = new URL(".", import.meta.url).pathname;
+const cases = JSON.parse(readFileSync(here + "cases.json", "utf8"));
+const results = JSON.parse(readFileSync(here + process.argv[2], "utf8"));
+const PRICE = { "claude-haiku-5-5": [0.1, 0.5], "claude-sonnet-5-6": [2, 10], "gemini-2.5-flash": [0.3, 2.5] };
+const out = [];
+for (const r of results) {
+  const c = cases[r.case];
+  const gemini = c.url.includes("generativelanguage");
+  const user = gemini ? c.body.contents[0].parts[0].text : c.body.messages[0].content;
+  const facts = user.match(/פרטים מאומתים \(השתמש רק באלה\):\n(.*)\n/)[1];
+  const context = user.includes("רקע לכותב") ? user.slice(user.indexOf("רקע לכותב"), user.search(/\n\n(פסוקים מהמקור|אין פסוקים)/)) : "";
+  const verses = [...user.matchAll(/^\{([א-ה])\} (.+?) \(.*?\): (.+)$/gm)].map((m) => ({ mark: m[1], ref: m[2], text: m[3] }));
+  const rules = { supplied: facts, context, verses, blocked: (s) => !validateNumericOutput(s, [user]).ok };
+  const raw = r.deltas.map((d) => d[1]).join("").trim();
+  const preview = numberPreview(rules);
+  let first = null;
+  for (const [t, piece] of r.deltas) { if (preview.push(piece) && first === null) first = t; }
+  const cut = r.stop === "max_tokens" || r.stop === "MAX_TOKENS";
+  let text = raw ? cleanNumberReading(raw, rules) : null;
+  if (text && cut) text = completeSentences(text);
+  const { all, kept, text: filtered } = filterNumberReading(raw, rules);
+  const removed = raw.split(/(?<=[.!?׃])\s+|\n+/u).filter((s) => s.trim() && !/\{[א-ה]\}/.test(s) && !filtered.includes(s.trim()));
+  const [i, o] = PRICE[gemini ? "gemini-2.5-flash" : c.body.model];
+  const u = r.usage || {};
+  const agorot = ((u.input_tokens || 0) * i + (u.output_tokens || 0) * o) / 1e6 * 3.01 * 100;
+  out.push({ case: r.case, model: r.model, ok: Boolean(text) && !r.error, status: r.status, error: r.error, stop: r.stop, first_ms: first ?? (text ? r.ms_total : null), total_ms: r.ms_total,
+    in: u.input_tokens, out: u.output_tokens, agorot: Math.round(agorot * 1000) / 1000, words: text ? text.split(/\s+/).length : 0, kept: all ? Math.round((kept / all) * 100) : 0,
+    verses: verses.length, quoted: verses.filter((v) => text?.includes(v.text)).length, removed, raw, text });
+}
+writeFileSync(here + "evaluated.json", JSON.stringify(out, null, 1));
+console.table(out.map(({ removed, raw, text, model, ...x }) => x));
+console.log("total agorot", Math.round(out.reduce((a, x) => a + x.agorot, 0) * 100) / 100);

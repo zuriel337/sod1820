@@ -1,0 +1,88 @@
+// Builds the exact model requests of the experiment by running the branch's real ai-analyze handler locally. Database reads are real and read-only
+// (public key); budget, quota, trace, token log and the model APIs are stubbed, so nothing is written and nothing is billed.
+import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
+import { createRequire } from "node:module";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+const repo = "/home/user/sod1820", here = "/tmp/claude-0/s/757972456827/scratchpad/exp";
+const { build } = createRequire(repo + "/package.json")("esbuild");
+const anon = readFileSync(repo + "/src/lib/supabase.js", "utf8").match(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/)[0];
+const BASE = "https://linswmnnkjxvweumprav.supabase.co";
+const canonical = JSON.parse(readFileSync(here + "/canonical.json", "utf8"));
+const realFetch = globalThis.fetch;
+const read = async (path, init = {}) => {
+  const res = await realFetch(BASE + path, { ...init, headers: { apikey: anon, Authorization: "Bearer " + anon, "content-type": "application/json", ...(init.headers || {}) } });
+  if (!res.ok && res.status !== 206) throw new Error(path + " " + res.status);
+  return res;
+};
+const env = { SUPABASE_URL: "https://local.invalid", SUPABASE_SERVICE_ROLE_KEY: "x", SUPABASE_ANON_KEY: "x", ANTHROPIC_API_KEY: "x", GEMINI_API_KEY: "x" };
+let handler, captured = [];
+const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s });
+const reads = [];
+globalThis.fetch = async (input, init = {}) => {
+  const url = new URL(String(input?.url || input));
+  const body = init.body ? JSON.parse(init.body) : null;
+  const p = url.pathname;
+  if (url.host === "api.anthropic.com" || url.host === "generativelanguage.googleapis.com") {
+    captured.push({ url: url.origin + url.pathname, headers: Object.fromEntries([...new Headers(init.headers)].filter(([k]) => !/key|authorization/i.test(k))), body });
+    return json(url.host === "api.anthropic.com" ? { content: [{ type: "text", text: "בדיקה." }], usage: { input_tokens: 1, output_tokens: 1 }, stop_reason: "end_turn" }
+      : { candidates: [{ content: { parts: [{ text: "בדיקה." }] }, finishReason: "STOP" }], usageMetadata: { promptTokenCount: 1, candidatesTokenCount: 1 } });
+  }
+  if (p === "/rest/v1/tanach_verses") { reads.push("verses"); const r = await read(p + url.search); const rows = await r.json(); reads.push(rows.length); return json(rows); }
+  if (p === "/rest/v1/rpc/fn_number_lookup") return read(p + url.search, { method: "POST", body: init.body });
+  if (p === "/rest/v1/gematria_words") return read(p + url.search, { method: init.method || "GET", headers: Object.fromEntries(new Headers(init.headers).entries().filter(([k]) => /prefer|range/i.test(k))) });
+  if (p === "/rest/v1/rpc/metatron_context") return json({ canonical: canonical[body.p_request.entities[0]?.value.match(/\d+/)?.[0]] ?? canonical[current], context_version: "exp" });
+  if (p === "/auth/v1/user") return json({ id: "11111111-2222-4333-8444-555555555555" });
+  if (p === "/rest/v1/users") return json([{ role: "user" }]);
+  if (p === "/rest/v1/ai_token_log") return json([{ id: 1 }]);
+  if (p.endsWith("fn_capability_execution_gate_v1")) return json({ allowed: true, availability: { allowed: true }, entitlement: { allowed: true }, budget: { allowed: true, used: 0, limit: 20, tier: "user" } });
+  if (p.endsWith("name_reading_hold_v1")) return json({ allowed: true, hold_day: "2026-12-25", budget: { allowed: true, used: 0, limit: 20, tier: "user" }, availability: { allowed: true }, entitlement: { allowed: true } });
+  if (p.endsWith("name_reading_finish_v1")) return json({ settled: true });
+  if (p.endsWith("ai_service_budget_hold_v1")) return json({ allowed: true, day: "2026-12-25" });
+  if (p.includes("/rpc/op_trace_")) return json({ trace_id: "00000000-0000-4000-8000-000000000001", root_span_id: "00000000-0000-4000-8000-000000000002" });
+  return json([]);
+};
+globalThis.Deno = { env: { get: (k) => env[k] ?? "" }, serve: (fn) => { handler = fn; } };
+const out = await build({ entryPoints: [repo + "/supabase/functions/ai-analyze/index.ts"], bundle: true, platform: "neutral", format: "esm", write: false, logLevel: "silent", external: ["npm:*", "jsr:*", "https://*"] });
+const file = join(mkdtempSync(join(tmpdir(), "exp-")), "b.mjs");
+writeFileSync(file, out.outputFiles[0].text);
+await import(file);
+
+let current = "26";
+const hebrew = (s) => typeof s === "string" && s.length <= 60 && /^[\u05D0-\u05EA][\u05D0-\u05EA "'׳״־-]*$/.test(s);
+async function pageRequest(root, expression) {
+  const plain = (await (await read(`/rest/v1/gematria_words?select=phrase&ragil=eq.${root}&is_verified=eq.true&is_published=eq.true&order=lead_rank.asc.nullslast,visibility_tier.asc.nullslast,created_at.desc.nullslast&limit=12`)).json()).map((r) => r.phrase);
+  const look = await (await read("/rest/v1/rpc/fn_number_lookup?select=phrase,method", { method: "POST", body: JSON.stringify({ p_value: root, p_limit: 200 }) })).json();
+  const phrases = [...new Set([...plain, ...look.map((r) => r.phrase)])].filter((s) => hebrew(s) && s !== expression).slice(0, 12);
+  return { root, ...(expression ? { expression } : {}), methods: [{ key: "רגיל", value: root }], parallels: phrases, crossings: [] };
+}
+const cases = [];
+const STYLE_900 = "שלוש פסקאות קצרות בלבד, כ־150 עד 200 מילים.";
+const STYLE_400 = "שתי פסקאות קצרות בלבד, כ־80 עד 100 מילים.";
+for (const [root, expression] of [[358, "משיח"], [2212, ""], [1237, ""], [26, ""]]) {
+  current = String(root);
+  const number_request = await pageRequest(root, expression);
+  for (const mode of ["regular", "gemini", "deep"]) {
+    captured = [];
+    const res = await handler(new Request("https://local.invalid/functions/v1/ai-analyze", { method: "POST",
+      headers: { "content-type": "application/json", "cf-connecting-ip": "203.0.113.9", authorization: "Bearer synthetic-user-jwt" },
+      body: JSON.stringify({ kind: "number", again: false, contract: "number-ai-v1", subject: expression ? `${expression} (${root})` : String(root), visitor_id: "qa-exp", surface: "number-page:ai-reading", mode, number_request }) }));
+    const answer = await res.json();
+    if (captured.length !== 1) throw new Error(`${root}/${mode}: ${captured.length} model calls ${JSON.stringify(answer).slice(0, 300)}`);
+    const req = captured[0];
+    if (mode === "deep") cases.push({ id: `deep-${root}`, root, ...req });
+    else {
+      const name = mode === "gemini" ? "g900" : "h900";
+      cases.push({ id: `${name}-${root}`, root, ...req });
+      const short = structuredClone(req);
+      const text = JSON.stringify(short.body);
+      if (!text.includes(STYLE_900)) throw new Error("style sentence missing");
+      short.body = JSON.parse(text.replace(STYLE_900, STYLE_400));
+      if (short.body.max_tokens) short.body.max_tokens = 400; else short.body.generationConfig.maxOutputTokens = 400;
+      cases.push({ id: `${name.replace("900", "400")}-${root}`, root, ...short });
+    }
+  }
+}
+writeFileSync(here + "/all-cases.json", JSON.stringify(cases));
+console.log(cases.length, "cases;", reads.join(" "));
+for (const c of cases) console.log(c.id, c.body.model ?? "gemini", c.body.max_tokens ?? c.body.generationConfig.maxOutputTokens, JSON.stringify(c.body).length);

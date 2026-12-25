@@ -82,7 +82,12 @@ export function buildNumberFacts({ subject, methods, parallels, note }) {
   return parts.join(" ").slice(0, NUMBER_READING_LIMITS.factChars);
 }
 
-const nrShown = (parallels, mode) => (mode === "deep" ? parallels : parallels.slice(0, NUMBER_READING_REGULAR_PHRASES));
+// The short reading gets phrases of the plain value only, when there are two or more: mixed methods made it present another method as the plain one.
+const nrShown = (parallels, mode) => {
+  if (mode === "deep") return parallels;
+  const plain = parallels.filter((p) => !p.includes(" (בשיטת "));
+  return (plain.length >= 2 ? plain : parallels).slice(0, NUMBER_READING_REGULAR_PHRASES);
+};
 const nrFacts = (source, parallels, mode) => buildNumberFacts({ ...source, parallels: nrShown(parallels, mode) });
 // The same facts once the server knows the method of each phrase (fn_number_lookup rows): the plain value first, the rest labelled.
 export const numberFactsByMethod = (request, rows) => nrFacts(request.source, labelPhrases(request.source.parallels, rows), request.mode);
@@ -246,6 +251,7 @@ export function filterNumberReading(value, { supplied = "", blocked = () => fals
   const words = new Set(String(supplied).match(NR_WORD) || []);
   const askedForOwner = NR_OWNER.test(supplied); // a reader may ask about the name itself
   let all = 0, kept = 0, opening = null;
+  const cited = verses.some((v) => String(value ?? "").includes(`{${v.mark}}`));
   const lines = String(value ?? "").replace(/\r/g, "").split("\n").map((raw) => {
     const line = raw.trim();
     if (!line || /^#{1,6}\s/.test(line) || /^(?:[-*_]\s*){3,}$/.test(line) || /^\*\*[^*]{1,80}\*\*:?$/.test(line)) return "";
@@ -253,7 +259,7 @@ export function filterNumberReading(value, { supplied = "", blocked = () => fals
     const sentences = [];
     let dropped = false, broken = false;
     for (const s of plain.split(/(?<=[.!?׃])\s+/u)) {
-      const good = !nrForeign(s, words) && !NR_ABOUT_READER.test(s) && !NR_INSIDE.test(s) && (askedForOwner || !NR_OWNER.test(s)) && !blocked(s) && !unsupportedSourceClaim(s, verses, known) && !computedSumClaim(s, known);
+      const good = !nrForeign(s, words) && !NR_ABOUT_READER.test(s) && !NR_INSIDE.test(s) && (askedForOwner || !NR_OWNER.test(s)) && !blocked(s) && !unsupportedSourceClaim(s, verses, known, cited) && !computedSumClaim(s, known);
       all += s.length;
       // The sentence it leaned on is gone: the whole paragraph would read broken, so it goes.
       if (good && dropped && NR_LEANS.test(s)) broken = true;

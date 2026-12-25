@@ -60,3 +60,19 @@ test("verses: shortest whole-word match, glued words are not quoted, numerals in
   assert.equal(insertVerses("ראו ״{א}״ כאן", picked), "ראו ״הנה איש צמח שמו ומתחתיו יצמח״ (זכריה ו, יב) כאן");
   assert.deepEqual(labelPhrases(["ב ב", "א א"], [{ phrase: "ב ב", method: "גדול" }, { phrase: "א א", method: "רגיל" }]), ["א א", "ב ב (בשיטת גדול)"]);
 });
+
+test("a one-letter term in quotes does not break the pairing, and an abbreviation is not a quotation", () => {
+  assert.equal(unsupportedSourceClaim('כשמפרקים את המילה ל"נ" ו"חש" אפשר לשמוע בה את רעיון הקירוב, ערך המופיע בשם "נחש".', []), false);
+  assert.equal(unsupportedSourceClaim("בשנת תשפ\"ו כמו בשנת תשפ\"ז חוזר אותו רעיון של התחדשות.", []), false);
+});
+
+test("a sentence that only points to the verses stays when the answer cites one; an attribution still needs the verse itself", () => {
+  const verses = [{ mark: "א", text: "ואיבי תתה לי ערף משנאי ואצמיתם" }];
+  const lead = "ויש גם פסוק שלם באותו ערך, מתוך שירתו של דוד:";
+  assert.equal(unsupportedSourceClaim(lead, verses, "", true), false);
+  assert.equal(unsupportedSourceClaim(lead, verses, "", false), true);
+  assert.equal(unsupportedSourceClaim("כשקוראים את הפסוקים יחד, עולה הבחנה.", verses, "", true), false);
+  assert.equal(unsupportedSourceClaim("הפסוק אומר שהצדק ינצח.", verses, "", true), true, "what one verse says needs its mark");
+  assert.equal(unsupportedSourceClaim("פסוק בתהלים מבטיח שהקץ קרוב.", verses, "", true), true);
+  assert.equal(unsupportedSourceClaim("שנאמר שהגאולה תבוא בחודש הזה.", verses, "", true), true);
+});

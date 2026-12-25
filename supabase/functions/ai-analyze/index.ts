@@ -1198,7 +1198,9 @@ async function numberReadingMaterial(request: any): Promise<{ facts: string; ver
   const rows = filter ? await read(`tanach_verses?select=book,chapter,verse,text,ragil&or=${encodeURIComponent(filter)}&limit=200`) : null;
   return {
     facts: numberFactsByMethod(request, lookup),
-    verses: pickReadingVerses(rows, { phrases, root: request.root, max: numberReadingIsDeep(request) ? 5 : 3, maxChars: numberReadingIsDeep(request) ? 800 : 420 }),
+    verses: pickReadingVerses(rows, { phrases, root: request.root, max: numberReadingIsDeep(request) ? 5 : 3, maxChars: numberReadingIsDeep(request) ? 800 : 420,
+      // A verse that only happens to sum to the number carries no tie the short reading can explain; it stays for the deep one.
+      wholeValue: numberReadingIsDeep(request) }),
   };
 }
 // The live count of the number page's own list (getValuePhrasesPage: verified, published, regular method). A failed read is null: no count is stated at all.
@@ -4609,7 +4611,8 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
         const material = await numberReadingMaterial(numReq);
         facts = material.facts;
         numVerses = material.verses;
-        numContext = numberContextFacts(mtx, numReq.root, phraseCount);
+        // The short reading is not told how many phrases there are (it misstated the count); "none published yet" is still said.
+        numContext = numberContextFacts(mtx, numReq.root, numDeep || phraseCount === 0 ? phraseCount : null);
         mtxFacts = numContext + versesBlock(numVerses);
       }
     }
