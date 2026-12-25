@@ -217,7 +217,12 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
     if(!root.current)return
     const rail=prior.wide?root.current.firstElementChild:locationOf(root.current)
     if(prior.offset!=null&&panel.current)rail.scrollTop+=panel.current.getBoundingClientRect().top-prior.offset
-    else rail.scrollTop=prior.scroll||0
+    else {
+      // The browser's own scroll anchoring moved an exact return by some 50px while the page settled; it is off for that moment only.
+      rail.style.overflowAnchor='none'
+      rail.scrollTop=prior.scroll||0
+      setTimeout(()=>{rail.style.overflowAnchor=''},1500)
+    }
     restore.current=null
   })
   return ()=>cancelAnimationFrame(frame)
