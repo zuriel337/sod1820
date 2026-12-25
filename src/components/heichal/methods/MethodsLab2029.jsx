@@ -20,13 +20,14 @@ import One, { Ways } from "./One.jsx";
 import { spaceAt, stopOf } from "./spaces.js";
 import EXPERIMENTS from "../../../lib/research/textMethods2029/experiments.json";
 import "./methods.css";
+import "../writing.css";
 
 function Waiting({ what }) { const [s, set] = useState(0); useEffect(() => { const t = setInterval(() => set(x => x + 1), 1000); return () => clearInterval(t); }, []); return <div className="mt-wait" role="status"><i aria-hidden="true" /><p>פותח את {what === "torah" ? "התורה" : what === "tanakh" ? "התנ״ך" : what}{s > 0 && `, ${s} שנ׳`}</p></div>; }
 const TextChoice = ({ label = "באיזה טקסט", value, set, own = true }) => <label className="mt-field"><span>{label}</span><select value={value} onChange={e => set(e.target.value)}><option value="torah">התורה</option>{own && <option value="tanakh">התנ״ך כולו</option>}{SHELVES.map(([name, list]) => <optgroup key={name} label={name}>{list.map(t => <option key={t} value={t}>{t}</option>)}</optgroup>)}{own && <option value="own">טקסט שאדביק</option>}</select></label>;
 const Mark = ({ state }) => <i className="mt-mark" data-state={state} aria-hidden="true" />;
 
 function Lab({ method, q, put, start, torah, own, setOwn }) {
-  const id = q.t || "torah", { text, failed } = useText(id, own), mine = id === "own" && <label className="mt-own"><span>הדביקו טקסט בעברית, ושורה ריקה בין קטע לקטע. הוא נשאר אצלכם, ולא נשלח ולא נשמר.</span><textarea dir="rtl" rows={5} value={own} onChange={e => setOwn(e.target.value.slice(0, 60000))} /></label>, second = useText(method.id === "compare" ? q.t2 || id : null, own);
+  const id = q.t || "torah", { text, failed } = useText(id, own), mine = id === "own" && <label className="mt-own"><span>הדביקו טקסט בעברית, ושורה ריקה בין קטע לקטע. הוא נשאר אצלכם, ולא נשלח ולא נשמר.</span><span className="write337"><textarea dir="rtl" rows={5} value={own} placeholder="הדביקו או כתבו כאן" onChange={e => setOwn(e.target.value.slice(0, 60000))} /></span></label>, second = useText(method.id === "compare" ? q.t2 || id : null, own);
   return <>
     <div className="mt-try"><div><span>כמו בספר</span>{method.book.map(([title, p]) => <button type="button" className="r29-btn is-quiet" key={title} onClick={() => start(p)}>{title}</button>)}</div><div><span>דוגמאות חדשות</span>{method.fresh.map(([title, p]) => <button type="button" className="r29-btn is-quiet" key={title} onClick={() => start(p)}>{title}</button>)}</div></div>
     {mine}{failed ? <p>הטקסט לא נטען. בחרו אותו שוב.</p> : id === "own" && !text ? <div className="mt-inputs"><TextChoice value="own" set={t => put({ t, s: "", x: "", b: "", t2: "", s2: "", refs: "" })} /></div> : text ? <Run key={method.id} {...{ method, text, other: second.text, q, put, torah }} /> : <Waiting what={id} />}

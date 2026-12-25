@@ -2,6 +2,7 @@
 // letters, גת״ם, the crossings, the mathematics and the verses is one step. The subject goes in as a word; the document calculates it by itself.
 import React, { useEffect, useRef, useState } from "react";
 import foundation from "../../experience2029/royal2029.css?inline";
+import writing from "../writing.css?inline";
 import { OWNER_HALL } from "../../../lib/publicLaunch2029.js";
 import { useExperienceMode } from "../../../lib/experiencePreset2029.js";
 import { methodLabel } from "../../../lib/gematria.js";
@@ -19,7 +20,7 @@ const taken = msg => { const s = msg.point?.context?.selection; return s && type
 export default function LabFrame({ on, space, word, title, light, again, onSubject, onCalc }) {
   const frame = useRef(null), shell = use2029Shell(), mode = useExperienceMode(), [loaded, load] = useState(false), [ready, setReady] = useState(false), [failed, fail] = useState(false), [now, setNow] = useState(null), held = useRef(null), late = useRef(0), told = useRef(false), asked = useRef(""), want = useRef({}); want.current = { space, word, shell, onCalc };
   const post = message => frame.current?.contentWindow?.postMessage(message, "*");
-  useEffect(() => { if (!loaded) return; const tokens = getComputedStyle(frame.current); post({ kind: "royal337", light, mode, foundation, room: roomColours(frame.current, light), palette: Object.fromEntries(Array.from(tokens).filter(k => /^--s29-[\w-]+$/.test(k)).map(k => [k, tokens.getPropertyValue(k)])) }); }, [loaded, light, mode]);
+  useEffect(() => { if (!loaded) return; const tokens = getComputedStyle(frame.current); post({ kind: "royal337", light, mode, foundation: foundation + writing, room: roomColours(frame.current, light), palette: Object.fromEntries(Array.from(tokens).filter(k => /^--s29-[\w-]+$/.test(k)).map(k => [k, tokens.getPropertyValue(k)])) }); }, [loaded, light, mode]);
   const ask = () => { clearTimeout(late.current); setNow(null); onCalc?.(null); held.current = null; told.current = false; fail(false); post({ kind: "royal-subject", word, space }); late.current = setTimeout(() => fail(true), 8000); };
   // Asked once for each subject and room. Coming back to a room that was already open finds it as it was left.
   useEffect(() => { const key = `${word}|${space}|${again}`; if (!on || !loaded || !word || asked.current === key) return; asked.current = key; ask(); }, [on, loaded, word, space, again]); // eslint-disable-line

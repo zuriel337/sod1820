@@ -16,7 +16,7 @@ export default function Discovery({go,base,state,query,search,Field}){
   <img src={art.src} alt="" style={{objectPosition:art.end}} decoding="async" draggable="false"/>
   <h1>היכל המחקר</h1><p className="inv21">כל גילוי מתחיל בשאלה</p>
   <form role="search" onSubmit={e=>{e.preventDefault();ask(query)}}>
-   <label className="find21"><Field aria-label="חיפוש בהיכל: מילה, פרק או מספר" enterKeyHint="search" maxLength={90} placeholder="מילה, פרק או מספר" {...{query,search}}/></label>
+   <label className="find21 write337"><Field aria-label="חיפוש בהיכל: מילה, פרק או מספר" enterKeyHint="search" maxLength={90} placeholder="הקישו כאן מילה" {...{query,search}}/></label>
    <button data-action-id="hall.ask" className="enter21" type="submit">לחקור</button>
   </form>
   <button data-action-id="hall.walk" className="walk21" type="button" onClick={()=>go(walkHref(query,base),{state})}><Icon name="journey" size={22}/>להיכנס להיכל כמסע</button>

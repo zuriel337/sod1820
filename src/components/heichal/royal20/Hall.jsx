@@ -10,6 +10,7 @@ import {also} from "./live.js"
 import Steps2029,{Arrow,around} from "../Steps2029.jsx"
 import {useAuth} from "../../../lib/AuthContext.jsx"
 import "./gates.css"
+import "../writing.css"
 // The rest of the site for the same words, from the one site search (package 17); it loads with the first typed letter.
 const SiteResults=React.lazy(()=>import("../../experience2029/SiteSearch2029.jsx").then(m=>({default:m.SiteSearchInline2029})))
 // The line of research at the head of the Hall. It is shown while the laboratory of discovery is open (hallRegistrations2029.js).
@@ -89,7 +90,7 @@ export default function Hall({go,openWorkspace}){
  <h1>{wing?wing.title:'היכל המחקר'}</h1>
  {wing&&!found&&<div className="art21 wing-art21" aria-hidden="true">{emblem(wing.icon)}</div>}
  {!wing&&<p className="inv21">כל גילוי מתחיל בשאלה</p>}
- <label className="find21"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><Field aria-label="חיפוש בהיכל" placeholder="חיפוש בכל אגפי ההיכל" {...{query,search}}/></label></>}
+ <label className="find21 write337"><Field aria-label="חיפוש בהיכל" placeholder="הקישו מה לחפש בהיכל" {...{query,search}}/></label></>}
  {list?<section className="rooms21">
  {found?<small role="status">{found.length?(found.length===1?'כלי אחד מתאים':found.length+' כלים מתאימים'):'אין בהיכל כלי בשם הזה'}</small>:null}
  {list.map(row)}

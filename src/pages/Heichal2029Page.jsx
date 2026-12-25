@@ -452,6 +452,7 @@ import { useExperienceMode } from "../lib/experiencePreset2029.js";
 import { ROOM, roomColours } from "../components/heichal/roomColours.js";
 import "../components/heichal/lab.css";
 import foundation from "../components/experience2029/royal2029.css?inline";
+import writing from "../components/heichal/writing.css?inline";
 
 // Keep the lab's own opaque return point only for this tab and history entry.
 // Never put its expression or journey in links, storage or network requests.
@@ -513,7 +514,7 @@ export function RoyalHeichalPreview({canonical=false}) {
     if (!frame.current) return;
     const tokens = getComputedStyle(frame.current);
     const palette = Object.fromEntries(Array.from(tokens).filter(k => /^--s29-[\w-]+$/.test(k)).map(k => [k,tokens.getPropertyValue(k)]));
-    frame.current.contentWindow.postMessage({kind:"royal337",light,mode,foundation,palette,room:roomColours(frame.current,light)},"*");
+    frame.current.contentWindow.postMessage({kind:"royal337",light,mode,foundation:foundation+writing,palette,room:roomColours(frame.current,light)},"*");
   }, [light,mode]);
   useEffect(sync,[sync,lab]);
   React.useLayoutEffect(()=>{

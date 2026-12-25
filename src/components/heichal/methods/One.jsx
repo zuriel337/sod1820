@@ -23,7 +23,7 @@ export const TRY = ["אהבה", "ענן, אש", "תהלים קיט", "כה אמ�
 /** The line of the subject, the same in both ways. */
 export function Ask({ asked, busy, ask, label = "לחקור" }) {
   const [typed, type] = useState(asked), topic = useMemo(() => readTopic(typed), [typed]); useEffect(() => { type(asked); }, [asked]);
-  return <form className="tp-ask en-ask" role="search" onSubmit={e => { e.preventDefault(); if (topic.kind !== "none") ask(typed.trim()); }}><label><span className="mt-hide">מה חוקרים?</span><input value={typed} onChange={e => type(e.target.value)} maxLength={90} dir="rtl" enterKeyHint="search" placeholder="מילה, ביטוי, פרק או מספר" /></label><button type="submit" className="r29-btn is-primary" disabled={topic.kind === "none" || busy}>{label}</button></form>;
+  return <form className="tp-ask en-ask" role="search" onSubmit={e => { e.preventDefault(); if (topic.kind !== "none") ask(typed.trim()); }}><label className="write337"><span className="mt-hide">מה חוקרים? מילה, ביטוי, פרק או מספר</span><input value={typed} onChange={e => type(e.target.value)} maxLength={90} dir="rtl" enterKeyHint="search" placeholder="הקישו כאן מילה" /></label><button type="submit" className="r29-btn is-primary" disabled={topic.kind === "none" || busy}>{label}</button></form>;
 }
 export const Tries = ({ ask }) => <div className="pa-try"><span>למשל</span>{TRY.map(t => <button key={t} type="button" onClick={() => ask(t)}>{t}</button>)}</div>;
 /** The two ways, side by side. The subject and the place pass with it. */

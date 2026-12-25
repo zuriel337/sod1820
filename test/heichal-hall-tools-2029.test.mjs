@@ -86,3 +86,17 @@ test("the walk can always go on, and no station of it is empty: the steps stand 
   assert.match(css, /\.hm \.r29-btn\.is-primary:not\(:disabled\)\{color:var\(--g-on-gold\)\}/);
   assert.match(css, /\.en\[data-live\]>\.hall-steps\{position:sticky/);
 });
+
+test("one royal line to write on in every room of the Hall, brighter than its ground, and a room of a word asks for one instead of standing on an example", () => {
+  const css = read("src/components/heichal/writing.css"), doc = read("public/royal337/heichal-v20.html"), page = read("src/pages/Heichal2029Page.jsx"), frame = read("src/components/heichal/methods/LabFrame.jsx");
+  for (const file of ["methods/One.jsx", "methods/Topic.jsx", "methods/Palace.jsx", "methods/MethodsLab2029.jsx", "methods/runs.jsx", "royal20/Discovery.jsx", "royal20/Hall.jsx"]) assert.match(read(`src/components/heichal/${file}`), /write337/, file);
+  assert.match(css, /--w-lit:color-mix\(in srgb,#fff 82%/); assert.match(css, /\[data-frame-theme-preset=dark\]/);
+  // the document of the laboratories receives the same sheet, and holds no greeting of its own
+  assert.match(page, /foundation:foundation\+writing/); assert.match(frame, /foundation: foundation \+ writing/); assert.match(doc, /<div class="write337"><input id="word8"/);
+  const spoken = text => [...text].map(c => (c === " " ? c : `\\u${c.charCodeAt(0).toString(16).toUpperCase().padStart(4, "0")}`)).join("");
+  for (const words of ["שלום עולם", spoken("שלום עולם")]) assert.ok(!doc.includes(words));
+  assert.ok(doc.includes(`placeholder="${spoken("הקישו כאן מילה")}"`));
+  // until a word is given nothing is shown, and nothing is handed to the page as a result
+  assert.match(doc, /html\[data-ask\] \.vxRoot>main>:not\(#wordForm8,#warning8\)/); assert.match(doc, /if\(queued\|\|document\.documentElement\.dataset\.ask\)return/);
+  assert.match(doc, /\['royal-subject','royal-seed','v14-restore'\]\.includes\(e\.data\?\.kind\)\)delete document\.documentElement\.dataset\.ask/);
+});
