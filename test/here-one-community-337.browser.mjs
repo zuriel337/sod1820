@@ -16,7 +16,7 @@ let pw; for (const name of ["playwright", "@playwright/test"]) { try { pw = requ
 assert.ok(pw, "the here-community acceptance requires the pinned browser; never skip.");
 const executablePath = process.env.CHROMIUM_PATH || process.env.CHROMIUM_EXECUTABLE_PATH, SHOTS = process.env.HERE_SHOTS || "";
 const SUPABASE = "https://linswmnnkjxvweumprav.supabase.co", NEW_ID = "50000000-0000-4000-8000-000000000001", OPEN = ["lock_heichal", "lock_books", "lock_number", "lock_world", "lock_els", "lock_number_reading"];
-const SLUG = "here-one-community-fixture";
+const SLUG = "here-one-community-fixture", CLOSED = "number:!1,post:!1,topic:!1,book:!1,journey:!1";   // the one write table, as the build prints it
 const POST = { id: 5144, wp_id: null, slug: SLUG, source: "ai", link: null, title: "פוסט לבדיקת כאן", excerpt: "פוסט לבדיקה", author: "SOD1820", date: "2026-11-16T20:00:00+00:00", modified: "2026-11-16T20:05:00+00:00",
   tags: ["מה קורה"], categories: ["רמזים"], image_url: null, content: Array.from({ length: 6 }, (_, i) => `<p>פסקה ${i + 1} לבדיקה.</p>`).join("") };
 const row = over => ({ id: "10000000-0000-4000-8000-000000000001", parent_id: null, origin: "community_2029", target_type: "number", target_id: "358", status: "approved", deleted_at: null, thread_hidden_at: null,
@@ -25,7 +25,7 @@ const row = over => ({ id: "10000000-0000-4000-8000-000000000001", parent_id: nu
 async function start({ member = true, width = 390, palette = "dark", open = false } = {}) {
   const sent = [];
   const fx = await startFixture({
-    asset: open ? ({ path }) => /\/communityDiscussion2029-[^/]+\.js$/.test(path) ? { type: "application/javascript", body: readFileSync(dist + path, "utf8").replace("number:!1,post:!1", "number:!0,post:!0") } : null : null,
+    asset: open ? ({ path }) => { if (!/\.js$/.test(path)) return null; const code = readFileSync(dist + path, "utf8"); return code.includes(CLOSED) ? { type: "application/javascript", body: code.replace(CLOSED, CLOSED.replace("number:!1,post:!1", "number:!0,post:!0")) } : null; } : null,
     supabase: async ({ url, body }) => {
       const p = url.pathname;
       if (p === "/rest/v1/posts" && /slug|wp_id|id=/.test(url.search) && !/order=|limit=(?:[3-9]|\d\d)/.test(url.search)) return { body: [POST] };

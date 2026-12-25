@@ -1,5 +1,6 @@
 // Stage C is a projection of research_contributions. Subject identity selects
 // roots only. All descendants and reactions still belong to the message UUID.
+import { PLACE_WRITE } from "./placeContributionPolicy2029.js";
 import { groupRowEligible, mailRowEligible, REALITY } from "./communityGroupStream2029.js";
 import { COMMUNITY_THREAD_UUID as UUID } from "./communityThreadFocus.js";
 import { fetchCommunityMessagePath, fetchCommunityReply, fetchCommunityThread, publishCommunityMessage } from "./communityArchive.js";
@@ -37,7 +38,7 @@ const PLACE_ID = Object.freeze({
 export const PLACE_TYPES = Object.freeze(Object.keys(PLACE_ID));
 export const placeSubject = (type, id) => PLACE_ID[type]?.(String(id)) ? { type, id: String(id) } : null;
 // Writing: every type is OFF until its server guard is applied and verified (transport.js allowlist + supabase/proposed/.../place-comment-guard). Flipping one is a reviewed commit.
-export const PLACE_WRITE = Object.freeze({ __proto__: null, number: false, post: false, topic: false, book: false, journey: false });
+export { PLACE_WRITE };   // the one table, shared with the public gateway (placeContributionPolicy2029.js)
 export const placeWritable = type => PLACE_WRITE[type] === true;
 const isPlace = target => Boolean(PLACE_ID[target?.type]);
 const known = target => isPlace(target) ? PLACE_ID[target.type](target.id) === true

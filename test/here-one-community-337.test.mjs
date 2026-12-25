@@ -4,7 +4,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { HERE_KINDS, clearHereDraft, composeHere, emptyHereDraft, loadHereDraft, openKinds, placeHere, readOwnWaiting, saveHereDraft, sendFailure } from "../src/lib/community/hereCommunity2029.js";
-import { ROOM_KIND_LABEL } from "../src/lib/community/communityDiscussion2029.js";
+import { PLACE_WRITE, ROOM_KIND_LABEL } from "../src/lib/community/communityDiscussion2029.js";
+import { PLACE_RULES, placeContributionDecision } from "../src/lib/community/placeContributionPolicy2029.js";
 
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const POST = { type: "post", id: "5144" }, NUMBER = { type: "number", id: "358" };
@@ -46,10 +47,10 @@ const opened = async () => {
   const { registerHooks } = await import("node:module");
   const hooks = registerHooks({ load(url, context, next) {
     const out = next(url, context);
-    return /communityDiscussion2029\.js\?open/.test(url) ? { ...out, source: String(out.source).replace("number: false, post: false", "number: true, post: true") } : out;
+    return /placeContributionPolicy2029\.js\?open/.test(url) ? { ...out, source: String(out.source).replace("number: false, post: false", "number: true, post: true") } : out;
   }, resolve(spec, context, next) {
     const out = next(spec, context);
-    return /hereCommunity2029\.js\?open/.test(context.parentURL || "") && /communityDiscussion2029\.js$/.test(out.url) ? { ...out, url: out.url + "?open" } : out;
+    return /\.js\?open/.test(context.parentURL || "") && /(communityDiscussion2029|placeContributionPolicy2029)\.js$/.test(out.url) ? { ...out, url: out.url + "?open" } : out;
   } });
   try { return await import("../src/lib/community/hereCommunity2029.js?open"); } finally { hooks.deregister(); }
 };
@@ -74,6 +75,18 @@ test("when a place opens, all seven kinds become existing intents, and each asks
   const gem = send("gem", { body: "א", phrase: " נחש ", method: "רגיל" }, { value: 358 }).payload;
   assert.deepEqual(gem.gematriaClaim, { value: 358, claim: "נחש", method: "רגיל" }); assert.equal(gem.imageUrl, null);
   for (const kind of here.HERE_KINDS) if (kind.id !== "say" && kind.id !== "image") assert.equal(ROOM_KIND_LABEL[kind.intent] || kind.intent, kind.label, kind.id + " is named in the room as it was chosen");
+});
+
+test("the screen and the gateway share one table, and everything the screen composes is a shape the gateway admits once the place is open", async () => {
+  assert.equal(PLACE_WRITE, PLACE_RULES.write);
+  const here = await opened(), uid = "00000000-0000-4000-8000-000000000001", image = "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/gallery/community/" + uid + "/10000000-0000-4000-8000-000000000009.jpg";
+  const draft = { body: "מילים", phrase: "נחש", method: "רגיל", source: "מקור", credit: "דנה", when: "2026-12-24", to: "דוד" }, rules = { ...PLACE_RULES, write: { number: true } };
+  for (const kind of here.HERE_KINDS) {
+    const p = here.composeHere(kind.id, draft, { place: NUMBER, about: { expression: "משיח", method: "רגיל", value: 358 }, value: 358, image }).payload;
+    const call = { p_intent: p.intent, p_origin: p.origin, p_body: p.body, p_target_type: p.targetType, p_target_id: p.targetId, p_parent_id: null, p_title: null, p_gematria_claim: p.gematriaClaim, p_author_name: null, p_image_url: p.imageUrl };
+    assert.deepEqual(placeContributionDecision(call, uid, rules), { ok: true, route: "place", type: "number", id: "358" }, kind.id);
+    assert.equal(placeContributionDecision(call, uid, PLACE_RULES).ok, false, kind.id + " is refused as shipped");
+  }
 });
 
 test("every kind is one existing stored kind; no kind is invented here", () => {

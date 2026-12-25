@@ -3,6 +3,7 @@
 // reading is readPlaceRows, one writer is addContribution, removal is the community's own delete, and a picture goes up through the community's own upload.
 // Every kind except a plain comment waits for approval on the server (add_contribution stores it "pending"); nothing here can publish it.
 import { DISCUSSION_ORIGIN, LIKE_ANCHOR, placeSubject, placeWritable, roomRow } from "./communityDiscussion2029.js";
+import { publicSpeakerName } from "../publicIdentity.js";
 import { POST_COMMENT_MAX } from "../../components/experience2029/postComments2029.js";
 
 // id = the reader's choice; intent = the stored kind (research_contributions.intent). A picture is a source note that carries an image.
@@ -18,7 +19,7 @@ export const HERE_KINDS = Object.freeze([
 export const hereKind = id => HERE_KINDS.find(kind => kind.id === id) || HERE_KINDS[0];
 
 // What may be sent to a place NOW. A post already takes a plain comment on the live site (transport.js + PostCommentComposer2029); everything else opens for a place type
-// only together with its server guard (PLACE_WRITE in communityDiscussion2029, one reviewed commit after the approved SQL).
+// only together with its server guard (PLACE_WRITE in placeContributionPolicy2029, one reviewed commit after the approved SQL).
 export function openKinds(place) {
   if (!placeSubject(place?.type, place?.id)) return [];
   if (placeWritable(place.type)) return HERE_KINDS;
@@ -90,7 +91,7 @@ export async function readOwnWaiting(place, client, userId) {
     .is("deleted_at", null).is("thread_hidden_at", null).order("created_at", { ascending: false }).limit(50);
   if (error || !Array.isArray(data)) return [];
   return data.filter(row => row.status === "pending" && row.research_state !== LIKE_ANCHOR)
-    .map(row => roomRow({ ...row, status: "approved" }, place)).filter(Boolean).map(row => ({ ...row, waiting: true, likes: 0 }));
+    .map(row => roomRow({ ...row, status: "approved" }, place)).filter(Boolean).map(row => ({ ...row, author: publicSpeakerName(row.author), waiting: true, likes: 0 }));
 }
 
 // What the reader is writing now survives a refresh on this device, for this account and this place only, for a week. Text only; a chosen picture is not kept.
