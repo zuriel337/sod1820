@@ -10,3 +10,24 @@
 .sod29-workspace-list small,.sod29-workspace-section-head small,.sod29-workspace-section-head strong{color:var(--s29-ink)}
 /* the section count sits on a solid pill, so its contrast never depends on the wash behind it */
 .sod29-workspace-section-head small{background:var(--s29-panel);color:var(--s29-ink);border-radius:999px;padding:0 8px;min-inline-size:1.6em;text-align:center}
+/* The opened treasury stands on the open surface (072593a4, Design V2 14.17): hairlines instead of boxes. An item takes the whole line and its actions stand under it, so a title is never squeezed into a column of letters. */
+.sod29-workspace-research-state .sod29-workspace-pulse-stats{justify-content:center;gap:2px 16px}
+.sod29-workspace-research-state .sod29-workspace-pulse-stats span{display:inline-flex;align-items:baseline;gap:5px;min-width:0;padding:4px 0;border:0;border-radius:0}
+.sod29-workspace-research-state .sod29-workspace-pulse-stats small{font-size:14px}
+.sod29-workspace-research-state .sod29-workspace-sync-note{text-align:center;font-size:13px}
+.sod29-workspace-research-state .sod29-workspace-section-head{display:flex;justify-content:center;align-items:baseline;gap:8px;margin-block-start:10px}
+.sod29-workspace-research-state .sod29-workspace-section-head .sod29-workspace-unfollow{min-block-size:44px;padding:0 6px;border:0;background:none;color:var(--s29-accent-text);font:600 14px/1.3 var(--s29-font-ui,inherit);cursor:pointer}
+.sod29-workspace-research-state .sod29-workspace-list{gap:0}
+.sod29-workspace-research-state .sod29-workspace-follow-row{flex-wrap:wrap;justify-content:center;gap:0 10px;padding-block:2px;border-block-end:1px solid color-mix(in srgb,var(--s29-brand-gold) 22%,transparent)}
+.sod29-workspace-research-state .sod29-workspace-follow-row:last-child{border-block-end:0}
+.sod29-workspace-research-state .sod29-workspace-list button{border:0;border-radius:0;background:transparent}
+.sod29-workspace-research-state .sod29-workspace-follow-row .sod29-workspace-follow-open{flex:1 0 100%;justify-content:space-between;padding:8px 2px;font-size:16px}
+.sod29-workspace-research-state .sod29-workspace-follow-row .sod29-workspace-follow-open small{flex:none;font-size:13px}
+.sod29-workspace-research-state .sod29-workspace-follow-row .sod29-workspace-unfollow{flex:none;inline-size:auto;min-block-size:44px;padding:0 2px;color:var(--s29-accent-text);font:600 14px/1.3 var(--s29-font-ui,inherit);cursor:pointer}
+.sod29-workspace-research-state .sod29-workspace-follow-row select.sod29-workspace-unfollow{max-inline-size:120px;text-overflow:ellipsis}
+.sod29-workspace-research-state .sod29-workspace-follow-row select.sod29-workspace-unfollow option{background:var(--s29-panel);color:var(--s29-ink)}
+.sod29-workspace-research-state .sod29-workspace-follow-row>div:has(form){flex:1 0 100%;text-align:center}
+.sod29-workspace-research-state .sod29-workspace-follow-row form{text-align:start}
+.sod29-workspace-research-state .sod29-workspace-follow-row form button.sod29-action{justify-content:center;border:1px solid var(--s29-line-strong);border-radius:999px}
+.sod29-frame-state.state-empty:is(.sod29-workspace-research-state *,:has(~.sod29-workspace-research-state)){display:block;border:0;background:none;box-shadow:none;padding:4px 0;text-align:center}
+.sod29-frame-state.state-empty:is(.sod29-workspace-research-state *,:has(~.sod29-workspace-research-state)) .sod29-frame-state-icon{display:none}
