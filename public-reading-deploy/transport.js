@@ -629,6 +629,11 @@ function installPublicReadingWorker(policy) {
           const body = await jsonBody(req);
           return Object.keys(body).join(",") === "p_hours" && [24,168,336,720].includes(body.p_hours) ? readFetch(req) : denied();
         }
+        // "פעילות מצטברת" on /stats: the public reader of what was opened (granted to anon since 27.11.2026). The site layer refused it, so the section never drew.
+        if (rpc === "research_open_activity_2029" && !url.search) {
+          const body = await jsonBody(req);
+          return Object.keys(body).join(",") === "p_window" && ["day","week","month"].includes(body.p_window) ? readFetch(req) : denied();
+        }
         // Package 20A: the findings total, the findings list of one number and the community's days. Exactly the questions researchMetrics2029.js asks.
         if (rpc === "research_findings_v1" && !url.search) {
           const body = await jsonBody(req);
