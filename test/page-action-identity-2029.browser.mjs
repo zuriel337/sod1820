@@ -67,7 +67,8 @@ const STATES = [
   { state: 'or geula item', path: `/or-geula/video/${GEULA.id}`, ids: ['geula.back', 'geula.link', 'share.open'] },
   { state: 'writers', path: '/community/researchers', ids: ['people.search', 'people.open', 'continuity.next'] },
   { state: 'contact', path: '/contact', ids: ['contact.form', 'contact.email', 'contact.privacy'] },
-  { state: 'timeline', path: '/timeline', ids: ['history.open', 'history.next'] },
+  // /timeline opens on the axis of revelation; the dated list waits closed below it, and its actions are the same once it is opened.
+  { state: 'timeline', path: '/timeline', reach: async (page) => { await page.locator('.rv29-list > summary').click(); }, ids: ['history.open', 'history.next'] },
   { state: 'timeline, second page', path: '/timeline?page=2', ids: ['history.open', 'history.previous'] },
   { state: 'broadcasts', path: '/broadcasts', ids: ['history.open'] },
   { state: 'archive', path: '/archive', ids: ['archive.year', 'archive.years', 'archive.images', 'archive.treasures', 'archive.gallery', 'archive.posts', 'archive.reality', 'archive.open', 'archive.next'] },

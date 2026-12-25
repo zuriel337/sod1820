@@ -8,6 +8,7 @@ import ContentCardDate2029 from "./ContentCardDate2029.jsx";
 import { RoyalResearchCalculation, RoyalResearchMark } from "./RoyalResearchText2029.jsx";
 import "../experience2029/royal2029.css";
 import "./mapUnitTimeline2029.css";
+import ManagerNote2029 from "./ManagerNote2029.jsx";
 
 const timelineHref = mapWorldHref();
 
@@ -56,7 +57,7 @@ function PostCard({ lead, rows, entries, selected }) {
     <header>
       {lead.cover ? <img src={lead.cover} width={44} height={44} loading="lazy" decoding="async" alt="" /> : null}
       <div>
-        {lead.proposed ? <span className="r29-badge" data-tone="sky">שיוך לסדרה ממתין לאישור</span> : null}
+        {lead.proposed ? <ManagerNote2029><span className="r29-badge" data-tone="sky">שיוך לסדרה ממתין לאישור</span></ManagerNote2029> : null}
         <h3>{lead.postTitle}</h3>
       </div>
     </header>
@@ -117,6 +118,7 @@ export default function MapUnitTimeline2029({ children }) {
   return <section dir="rtl" className="r29 r29-hall map29-timeline" aria-labelledby="map29-heading">
     <header className="map29-series-head"><h2 id="map29-heading">מפת המציאות</h2>
       <Link className="r29-btn is-quiet" to="/world"><NavigationIcon2029 name="back" size={18} /> חזרה לעולם</Link></header>
+    <p className="sod29-muted">תצוגה בתוך העולם: אותם פוסטים וממצאים, מסודרים לפי יחידות.</p>
     {error ? <p role="status">טעינת היחידות נכשלה. <button className="r29-btn is-quiet" type="button" onClick={() => setAttempt(n => n + 1)}>ניסיון נוסף</button></p>
       : !entries ? <p role="status">טוען את היחידות…</p>
       : entries.length === 0 ? <p>אין כרגע יחידות זמינות להצגה.</p>
