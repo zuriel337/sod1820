@@ -334,11 +334,16 @@ async function hallGuest(browser, devices) {
         const body = page.frameLocator('section.hall-lab iframe').locator('body');
         await body.waitFor({ timeout });
         // The frame reports "ready" before its scene writes the text: wait for the words, up to the same limit as every page, and print how long it took.
+        // A laboratory that opens on its writing line alone (since the Hall package of 25.12.2026) is checked the way a visitor uses it: a word is written, and the answer must appear.
         const from = Date.now();
-        let words = 0;
-        while ((words = (await body.innerText({ timeout })).trim().length) <= 80 && Date.now() - from < timeout) await page.waitForTimeout(100);
-        assert.ok(words > 80, `the laboratory is almost empty (${words} characters)`);
-        console.log(`LAB ${profile} ${lab} ${words} characters, ${Date.now() - from}ms after the frame was ready`);
+        const line = body.getByRole('textbox').first();
+        let words = 0, written = false;
+        while ((words = (await body.innerText({ timeout })).trim().length) <= 80 && Date.now() - from < timeout) {
+          if (!written && words && await line.isVisible()) { await line.fill('משיח'); await line.press('Enter'); written = true; }
+          await page.waitForTimeout(100);
+        }
+        assert.ok(words > 80, `the laboratory is almost empty (${words} characters${written ? ' after a word was written' : ''})`);
+        console.log(`LAB ${profile} ${lab} ${words} characters${written ? ' after a word was written' : ''}, ${Date.now() - from}ms after the frame was ready`);
       });
       await check('closed book', async page => {
         await goto(page, production, '/heichal?lab=ahavat');

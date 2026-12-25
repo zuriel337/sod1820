@@ -67,7 +67,7 @@ export default function One({ search, open, light }) {
   const chapter = i => move({ q: [...topic.words, chapterOf(i).name].join(", "), in: "chapters" }), lit = said ? [...(said.both.size ? said.both : said.lit)].sort((a, b) => a - b) : [], lacks = said && at ? figureOf(at, said).lacks : "";
   return <section className="on" aria-label="מחקר אחד בכל המרחבים">
     <Ask {...{ asked, ask, busy }} />{!asked && <Tries ask={ask} />}
-    {said && <p className="on-read" role="status">{busy ? nowDoing(state) : [KIND[topic.kind], said.opening ? "" : name(said.expression), topic.passages.join(" · "), (!said.expression || said.opening) && topic.number ? fmt(topic.number) : ""].filter(Boolean).join(" · ")}</p>}
+    {said && <p className="on-read" role="status" data-busy={busy || undefined}>{busy ? nowDoing(state) : [KIND[topic.kind], said.opening ? "" : name(said.expression), topic.passages.join(" · "), (!said.expression || said.opening) && topic.number ? fmt(topic.number) : ""].filter(Boolean).join(" · ")}</p>}
     {said?.opening && <p className="on-opens">{said.opening.from === "passage" ? <>חדרי האותיות נפתחים במילות הפתיחה של {said.opening.place}: <b>{name(said.expression)}</b></> : <>חדרי האותיות נפתחים במילה הראשונה בתנ״ך שזה הערך שלה: <b>{name(said.expression)}</b>, {said.opening.place}</>}</p>}
     {said && <Keep {...{ said, at, q: asked }} calc={inside && ["letters", "space"].includes(at) ? calc : null} />}
     {!asked && <HallRow2029 title="מעבדת הגילוי · היכל המחקר" />}
