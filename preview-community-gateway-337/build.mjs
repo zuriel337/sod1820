@@ -14,7 +14,7 @@ process.chdir(fileURLToPath(new URL("../", import.meta.url)));
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trimEnd();
 const sha = git("rev-parse", "HEAD");
 const env = process.env;
-const branch = "claude/royal-community-337-clean-1798160000";
+const branch = "claude/royal-preview-stack-337-1798180000";
 if (env.VERCEL || env.VERCEL_ENV || env.VERCEL_TARGET_ENV) {
   const status = git("status", "--porcelain", "--untracked-files=no");
   const materialized = status === " M vercel.json" && isDeepStrictEqual(
