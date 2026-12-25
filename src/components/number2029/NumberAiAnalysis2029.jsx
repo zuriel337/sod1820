@@ -99,7 +99,8 @@ export default function NumberAiAnalysis2029({ projection, onUsable = null, fact
     const onText = (text) => { written = true; if (alive.current) setLive({ mode, subject, text }); };
     const raw = await analyze({ kind: "number", again, numberReading: { subject, request, mode, onText } });
     const out = raw?.ok && typeof raw.analysis === "string" ? raw.analysis : null;
-    if (out) { sessionMemo.set(memoKey, out); if (written) readWhileWritten.current.add(memoKey); share(out); }
+    if (out) { sessionMemo.set(memoKey, out); if (written) readWhileWritten.current.add(memoKey); }
+    if (out) share(out); // the three modes show the same finished reading
     if (!alive.current) return;
     setBusy(null);
     // A finished reading takes the place of the text written so far. An unfinished one stays readable beside the message,
