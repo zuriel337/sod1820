@@ -64,7 +64,7 @@ test('wiring: a member, a save made in this view, a lazy part, no static supabas
   const save = read('src/components/userCenter/SaveOffer2029.jsx'), part = read('src/components/experience2029/ParticipateOffer2029.jsx'), card = read('src/components/experience2029/SoftOffer2029.jsx'), rules = read('src/lib/community/participateOffer2029.js');
   assert.match(save, /React\.lazy\(\(\) => import\("\.\.\/experience2029\/ParticipateOffer2029\.jsx"\)\)/, 'the entry path pays nothing until a member has saved');
   assert.doesNotMatch(save, /participateOffer2029|AuthContext/, 'no rules and no account hook on the entry path');
-  assert.match(save, /save\.saved && !opened\.current\.saved && save\.guest === false/, 'only a save made in this view, by a member');
+  assert.match(save, /id && save\.saved && !was\.current\[1\] && !save\.guest/, 'only a save made in this view, by a member');
   assert.match(part, /auth\.user\.is_anonymous !== true/);
   assert.match(part, /import\("\.\.\/\.\.\/lib\/supabase\.js"\)/);
   assert.doesNotMatch(part, /^import[^\n]*supabase/m, 'the client is loaded only when the invitation is about to be checked');

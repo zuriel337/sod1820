@@ -10,7 +10,7 @@ export const OFFER_DWELL_MS = 12000;         // the finding stayed chosen this l
 export const ACCOUNT_OFFER_AFTER = 2;        // ZURIEL 204f0209: after the second item, never after the first
 const REST = Object.freeze({ save: 3 * DAY, account: 14 * DAY, participate: 7 * DAY });
 // One of these per visit, whichever comes first: a finding to keep, or an invitation to take part. The account card has its own rest and is not counted.
-const ONE_PER_VISIT = Object.freeze(["save", "participate"]);
+const ONE_PER_VISIT = ["save", "participate"];
 
 const local = () => { try { return globalThis.localStorage || null; } catch { return null; } };
 const session = () => { try { return globalThis.sessionStorage || null; } catch { return null; } };

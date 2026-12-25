@@ -10,8 +10,8 @@ const ParticipateOffer2029 = React.lazy(() => import("../experience2029/Particip
 export default function SaveOffer2029({ save, entity }) {
   const [due, setDue] = useState(null);
   const finding = offeredFinding(entity), id = finding ? entity.id : null;
-  const opened = useRef({ id, saved: save.saved });
-  if (opened.current.id !== id) opened.current = { id, saved: save.saved };   // what was already kept when this finding came into view asks nothing
+  const was = useRef([id, save.saved]);
+  if (was.current[0] !== id) was.current = [id, save.saved];   // what was already kept when this finding came into view asks nothing
   const open = Boolean(id) && !save.saved && !save.guestKept && !save.busy && save.phase === "idle";
   useEffect(() => {
     setDue(null);
@@ -25,8 +25,7 @@ export default function SaveOffer2029({ save, entity }) {
     return () => clearInterval(timer);
   }, [open, id]);
   const account = save.accountOffer > 0, ask = open && due === id && id !== null;
-  const savedHere = Boolean(id) && save.saved && !opened.current.saved && save.guest === false;
-  if (savedHere) return <Suspense fallback={null}><ParticipateOffer2029 entity={entity} /></Suspense>;
+  if (id && save.saved && !was.current[1] && !save.guest) return <Suspense fallback={null}><ParticipateOffer2029 entity={entity} /></Suspense>;
   if (!account && !ask) return null;
   return <Suspense fallback={null}>
     <SoftOffer2029 key={account ? "account" : "save"} kind={account ? "account" : "save"} entity={entity} keptCount={save.accountOffer}
