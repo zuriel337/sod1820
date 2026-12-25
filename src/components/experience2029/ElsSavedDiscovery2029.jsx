@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import StepArrow2029 from "./StepArrow2029.jsx";
 import { useResearch } from "../../lib/research/ResearchProvider.jsx";
 import { buildSavedElsDiscovery, readSavedElsDiscovery, elsSavedDiscoveryMatches, elsSavedDiscoveryReturn } from "../../lib/research/elsSavedDiscovery.js";
 
@@ -57,9 +58,9 @@ export default function ElsSavedDiscovery2029({ runs, state, busy, discoveryId, 
       <details><summary>המועמדים שנשמרו · {scan.data.items.length}</summary>
         <ul>{scan.data.items.slice(page * 20, (page + 1) * 20).map((item, i) => <li key={`${item.hitId}:${item.term}:${i}`}><bdi>{item.label || item.term}</bdi> · דילוג {item.skip} · התחלה {item.start} · מועמד לאימות</li>)}</ul>
         {scan.data.items.length > 20 ? <nav aria-label="עמודי מועמדים שמורים">
-          <button type="button" disabled={page === 0} onClick={() => setPage(value => value - 1)}>הקודם</button>
+          <button type="button" disabled={page === 0} onClick={() => setPage(value => value - 1)}><StepArrow2029 to="previous" /> הקודם</button>
           <span>עמוד {page + 1} מתוך {Math.ceil(scan.data.items.length / 20)}</span>
-          <button type="button" disabled={(page + 1) * 20 >= scan.data.items.length} onClick={() => setPage(value => value + 1)}>הבא</button>
+          <button type="button" disabled={(page + 1) * 20 >= scan.data.items.length} onClick={() => setPage(value => value + 1)}>הבא <StepArrow2029 to="next" /></button>
         </nav> : null}
       </details>
     </section> : null}

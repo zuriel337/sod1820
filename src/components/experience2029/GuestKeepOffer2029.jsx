@@ -5,6 +5,7 @@ import { useResearch } from "../../lib/research/ResearchProvider.jsx";
 import { personalActionsLocked } from "../../lib/publicLaunch2029.js";
 import { isPersonalResearchCloudRoute2029 } from "../../lib/research/researchContext.js";
 import { SYNC_FAILURE_STATUSES } from "../../lib/research/personalSaveDecision.js";
+import { measureSoftOffer } from "../../lib/research/softOffer2029.js";
 import "./guestKeepOffer2029.css";
 
 const MY_RESEARCH = "/2029/me/research";
@@ -35,6 +36,8 @@ export default function GuestKeepOffer2029({ inline = false }) {
     } else if (SYNC_FAILURE_STATUSES.includes(research.syncStatus)) setStep("failed");
   }, [step, research.syncStatus, research.syncPending]);
 
+  useEffect(() => { if (step === "done") measureSoftOffer("kept_items_attached", { kind: inline ? "personal" : "return" }); }, [step, inline]);
+
   if (!ready || !rows.length) return null;
 
   const attach = async () => {
@@ -58,7 +61,7 @@ export default function GuestKeepOffer2029({ inline = false }) {
   return <section className={`r29 guest-keep29${inline ? " is-inline" : ""}`} dir="rtl" role="region" aria-label="פריטים ששמרת לפני הכניסה" data-guest-keep-offer={step}>
     {step === "done" ? <>
       <p role="status"><strong>{one ? "הפריט נוסף לאזור האישי ✓" : `${rows.length} פריטים נוספו לאזור האישי ✓`}</strong></p>
-      <div className="guest-keep29-actions">
+      <div className="r29-btn-group">
         {inline ? null : <Link className="r29-btn is-primary" to={MY_RESEARCH} onClick={() => setRows([])}>לשמורים שלי</Link>}
         <button type="button" className="r29-btn is-quiet" onClick={() => setRows([])}>סגירה</button>
       </div>
@@ -66,7 +69,7 @@ export default function GuestKeepOffer2029({ inline = false }) {
       <p><strong>{one ? "לפני הכניסה שמרת פריט במכשיר הזה. לצרף אותו לחשבון שלך?" : `לפני הכניסה שמרת ${rows.length} פריטים במכשיר הזה. לצרף אותם לחשבון שלך?`}</strong></p>
       <ul>{names.map((name, index) => <li key={index}><bdi>{name}</bdi></li>)}{rows.length > names.length ? <li>ועוד {rows.length - names.length}</li> : null}</ul>
       {step === "failed" ? <p role="alert">השרת לא אישר עדיין. שום דבר לא נמחק, והפריטים נשארו במכשיר הזה.</p> : null}
-      <div className="guest-keep29-actions">
+      <div className="r29-btn-group">
         <button type="button" className="r29-btn is-primary" data-guest-keep="attach" disabled={step === "sending"} aria-busy={step === "sending"} onClick={attach}>{step === "sending" ? "מצרף לחשבון…" : step === "failed" ? "לנסות שוב" : "כן, לצרף"}</button>
         {step === "ask" && !inline ? <button type="button" className="r29-btn is-quiet" data-guest-keep="later" onClick={later}>לא עכשיו</button> : null}
         {step === "failed" && !inline ? <button type="button" className="r29-btn is-quiet" onClick={() => setRows([])}>סגירה</button> : null}

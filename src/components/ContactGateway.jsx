@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import NavigationIcon2029 from "./experience2029/NavigationIcon2029.jsx";
 import { useAuth } from "../lib/AuthContext.jsx";
 import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
 import { publicLaunchActionsLocked } from "../lib/publicLaunch2029.js";
@@ -199,7 +200,7 @@ export default function ContactGateway({
 
   if (mode === "issue") {
     return <div className="sod29-contact-gateway-detail">
-      <button className="sod29-contact-back" type="button" onClick={() => setMode(null)}>← חזרה</button>
+      <button className="sod29-contact-back" type="button" onClick={() => setMode(null)}><NavigationIcon2029 name="back" size={18} /> חזרה</button>
       <IssueReport
         pathname={pathname}
         sourceHref={contactContext.source_href || null}
@@ -215,11 +216,11 @@ export default function ContactGateway({
     </div>;
   }
 
-  if (mode === "hint" && actionsLocked) return <div role="status"><p>שליחת רמזים ושמירה באזור הפרטי אינן זמינות בגרסה זו.</p><button type="button" className="sod29-contact-back" onClick={() => setMode(null)}>← חזרה</button></div>;
+  if (mode === "hint" && actionsLocked) return <div role="status"><p>שליחת רמזים ושמירה באזור הפרטי אינן זמינות בגרסה זו.</p><button type="button" className="sod29-contact-back" onClick={() => setMode(null)}><NavigationIcon2029 name="back" size={18} /> חזרה</button></div>;
 
   if (mode === "hint") {
     return <div className="sod29-contact-gateway-detail">
-      <button className="sod29-contact-back" type="button" onClick={() => { setMode(null); setHintMounted(false); }}>← חזרה</button>
+      <button className="sod29-contact-back" type="button" onClick={() => { setMode(null); setHintMounted(false); }}><NavigationIcon2029 name="back" size={18} /> חזרה</button>
       <div className="sod29-panel-lead">
         <div className="sod29-kicker">מצאתי רמז</div>
         <h3>איפה הרמז צריך להישמר?</h3>
@@ -240,7 +241,7 @@ export default function ContactGateway({
 
   if (mode === "idea" || mode === "contact") {
     return <div className="sod29-contact-gateway-detail">
-      <button className="sod29-contact-back" type="button" onClick={() => setMode(null)}>← חזרה</button>
+      <button className="sod29-contact-back" type="button" onClick={() => setMode(null)}><NavigationIcon2029 name="back" size={18} /> חזרה</button>
       <ContactForm kind={mode} initialText={text} pathname={pathname} contactContext={contactContext} user={user} onDone={onDone} />
     </div>;
   }

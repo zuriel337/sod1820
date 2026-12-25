@@ -1,4 +1,5 @@
 import React, { useDeferredValue, useEffect, useMemo, useState } from "react";
+import StepArrow2029 from "../experience2029/StepArrow2029.jsx";
 import "./maamarEstherInternalMap2029.css";
 
 function normalizeSearch(value) {
@@ -185,8 +186,8 @@ export default function MaamarEstherInternalMap2029({ mapUrl, currentPage, onOpe
         </details>
 
         <nav className="maamar-map29-unit-nav" aria-label="מעבר בין יחידות באותו פרק">
-          <button type="button" disabled={!previousUnit} onClick={() => previousUnit && selectUnit(previousUnit)}>→ היחידה הקודמת</button>
-          <button type="button" disabled={!nextUnit} onClick={() => nextUnit && selectUnit(nextUnit)}>היחידה הבאה ←</button>
+          <button type="button" disabled={!previousUnit} onClick={() => previousUnit && selectUnit(previousUnit)}><StepArrow2029 to="previous" /> היחידה הקודמת</button>
+          <button type="button" disabled={!nextUnit} onClick={() => nextUnit && selectUnit(nextUnit)}>היחידה הבאה <StepArrow2029 to="next" /></button>
         </nav>
       </article>
     </div>

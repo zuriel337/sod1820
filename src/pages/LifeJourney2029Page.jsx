@@ -22,7 +22,7 @@ function LifeJourney2029Surface() {
   }), [raziel?.submit, shell.openRaziel, shell.razielLocked]);
   return <main data-experience-surface="life-journey-2029" data-experience-capability="person-life-journey">
     {returnHref ? <nav aria-label="חזרה למקום שממנו הגעת">
-      <Link className="sod29-action" to={returnHref}>חזרה למקום שממנו הגעת</Link>
+      <Link className="sod29-action" to={returnHref}><NavigationIcon2029 name="back" size={18} /> חזרה למקום שממנו הגעת</Link>
     </nav> : null}
     <PersonJourney variant="2029" CapabilitySurface={LifeJourneyCapabilities2029} onRequestHintExplanation={requestHintExplanation} />
   </main>;

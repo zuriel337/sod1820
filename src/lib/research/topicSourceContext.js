@@ -310,8 +310,9 @@ export function galleryOccurrenceItem(selected) {
 // Compose the existing stream selector with exact public occurrence admission.
 // The selector's captions/OCR/URLs are never trusted as public renderable content.
 // This is a bounded window, not a corpus count or an independent source collection.
-export async function loadPublicRealityStream2029({ listHints, fetchSourceContext }) {
-  const candidates = await listHints(12);
+// listMessages = the owner's own public posts that carry a picture and written gematria (streamMessages2029), already in this item shape.
+export async function loadPublicRealityStream2029({ listHints, fetchSourceContext, listMessages = null }) {
+  const [candidates, published] = await Promise.all([listHints(12), listMessages ? listMessages().catch(() => []) : []]);
   const ids = [...new Set((Array.isArray(candidates) ? candidates : [])
     .map(row => row?.id).filter(id => typeof id === 'string' && /^[a-f0-9-]{36}$/i.test(id)))].slice(0, 12);
   const result = ids.length ? await fetchSourceContext({ imageIds: ids }) : { items: [] };
@@ -335,7 +336,12 @@ export async function loadPublicRealityStream2029({ listHints, fetchSourceContex
       streamAddedAt: typeof candidate.stream_at === 'string' && Number.isFinite(Date.parse(candidate.stream_at))
         ? candidate.stream_at : null });
   }
-  return { items, coverage: { partial: true, occurrencesTruncated: result.occurrencesTruncated === true },
+  const urls = new Set(items.map(item => item.imageUrl)), words = text => text.replace(/<[^>]*>|[^\p{L}\p{N}]/gu, '').slice(0, 60);
+  const named = item => words(`${item.legacyPlacement?.originalName || ''}${item.legacyPlacement?.originalCaption || ''}`);
+  const told = new Set(items.flatMap(item => [named(item), words(item.legacyPlacement?.originalCaption || '')]).filter(text => text.length > 24));
+  const arrivals = published.length ? [...items, ...published.filter(item => !urls.has(item.imageUrl) && !told.has(named(item)))]
+    .sort((a, b) => (Date.parse(b.streamAddedAt) || 0) - (Date.parse(a.streamAddedAt) || 0)).slice(0, 12) : items;
+  return { items: arrivals, coverage: { partial: true, occurrencesTruncated: result.occurrencesTruncated === true },
     selectedCount: ids.length, withheld: ids.length - items.length };
 }
 

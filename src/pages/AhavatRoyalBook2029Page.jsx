@@ -1,4 +1,5 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import StepArrow2029 from "../components/experience2029/StepArrow2029.jsx";
 import BookGate2029 from "../components/books2029/royal/BookGate2029.jsx";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
@@ -122,7 +123,7 @@ function Museum() {
       <div className="arb29-room" ref={stage}>
         <nav className="arb29-lenses" ref={lenses} aria-label="עדשות על אותה בחירה">{ACTS.map(act => <div key={act}><h2>{act}</h2>{LENSES.filter(item => item.act === act).map(item => <button type="button" key={item.id} aria-pressed={item.id === state.lens} onClick={() => go({ lens: item.id })}><RoyalEmblem2029 id={item.id} /><span><b>{item.title}</b><small>{item.line}</small></span></button>)}</div>)}</nav>
         <section className="arb29-stage" aria-labelledby="arb29-stage-title" data-lens={state.lens}>
-          {journey && <div className="arb29-guide" role="region" aria-label={`מסע: ${journey.title}`}><p aria-live="polite">{step.text}</p><div><button type="button" className="r29-btn" disabled={!state.step} onClick={() => walk(journey.id, state.step - 1)}>הקודם</button><span>{state.step + 1} מתוך {journey.steps.length}</span>{state.step + 1 < journey.steps.length ? <button type="button" className="r29-btn is-primary" onClick={() => walk(journey.id, state.step + 1)}>הלאה במסע</button> : <button type="button" className="r29-btn is-primary" onClick={() => go({ journey: null, step: 0 })}>סיום המסע</button>}<button type="button" className="r29-btn" onClick={() => go({ journey: null, step: 0 })}>לצאת</button></div></div>}
+          {journey && <div className="arb29-guide" role="region" aria-label={`מסע: ${journey.title}`}><p aria-live="polite">{step.text}</p><div><button type="button" className="r29-btn" disabled={!state.step} onClick={() => walk(journey.id, state.step - 1)}><StepArrow2029 to="previous" /> הקודם</button><span>{state.step + 1} מתוך {journey.steps.length}</span>{state.step + 1 < journey.steps.length ? <button type="button" className="r29-btn is-primary" onClick={() => walk(journey.id, state.step + 1)}>הלאה במסע <StepArrow2029 to="next" /></button> : <button type="button" className="r29-btn is-primary" onClick={() => go({ journey: null, step: 0 })}>סיום המסע</button>}<button type="button" className="r29-btn" onClick={() => go({ journey: null, step: 0 })}>לצאת</button></div></div>}
           <h2 id="arb29-stage-title" className="arb29-display">{lens.title}<small>{lens.line}</small></h2>
           <Suspense fallback={<p className="arb29-wait" role="status">פותחים את {lens.title}…</p>}><Room {...context} /></Suspense>
         </section>

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 import { useNavigate } from "react-router-dom";
 import { useResearch } from "../../lib/research/ResearchProvider.jsx";
 import { runLifeJourneyNameResearch } from "../../lib/research/lifeJourneyNameResearch.js";
@@ -68,7 +69,7 @@ export default function LifeJourneyName2029({ name, profile, personRef, memberRe
         <span>פרטי · ללא ELS</span>
       </div>
       <div className="person-journey-capability-nav">
-        <button type="button" onClick={onReturn}>חזרה מדויקת למסע החיים</button>
+        <button type="button" onClick={onReturn}><NavigationIcon2029 name="back" size={18} /> חזרה מדויקת למסע החיים</button>
         <p>מוצגות רק תוצאות גימטריה שחזרו מהמנוע הקנוני, בלי שכבת פרשנות מקבילה.</p>
       </div>
 

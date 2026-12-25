@@ -94,6 +94,6 @@ export function buildCalculatorNumberNavigation(selection, location, current = {
   const returnHref = numberReadingReturnHref(location);
   if (!href || !returnHref) return null;
   return { href, context: { ...buildCalculatorResearchContext(selection), lens: "number",
-    returnTo: { href: returnHref, label: "מחשבון גימטריה", subject: current.subject || null,
-      selection: current.selection || null, lens: "gematria", dimensions: current.dimensions || {}, journey: current.journey || null } } };
+    returnTo: { href: returnHref, label: "מחשבון גימטריה", subject: current?.subject || null,
+      selection: current?.selection || null, lens: "gematria", dimensions: current?.dimensions || {}, journey: current?.journey || null } } };
 }
