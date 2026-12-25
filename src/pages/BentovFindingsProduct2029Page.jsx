@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import StepArrow2029 from "../components/experience2029/StepArrow2029.jsx";
 import BookFullscreenButton2029 from "../components/books2029/BookFullscreenButton2029.jsx";
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
 import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
@@ -179,7 +180,7 @@ const REVIEW_CHECKS = Object.freeze([
   Object.freeze({ key: "witness", label: "עד מקור", description: "הטענה הושוותה להקשר המלא, לא רק לשורה בודדת." }),
   Object.freeze({ key: "structure", label: "מבנה", description: "אופרנדים, שלבים והפניות נבדקו כאשר הם חלים." }),
   Object.freeze({ key: "fidelity", label: "נאמנות", description: "התקבלה החלטה אנושית: מלא, חלקי, אי־התאמה או לא חל." }),
-  Object.freeze({ key: "humanGate", label: "שער אנושי", description: "המלצת הביקורת מוכנה להכרעת צוריאל." }),
+  Object.freeze({ key: "humanGate", label: "שער אנושי", description: "המלצת הביקורת מוכנה להכרעת בעל האתר." }),
 ]);
 
 const FIDELITY_VERDICT_META = Object.freeze({
@@ -913,7 +914,7 @@ function FinalFindingExperience({ finding }) {
     </nav>
 
     <nav className="bentov29-final-navigator" aria-label="מעבר בין 33 הממצאים">
-      <a href={finalFindingHref(finding.number === 1 ? TOTAL_FINDINGS : finding.number - 1)} aria-label="הממצא הקודם">→</a>
+      <a href={finalFindingHref(finding.number === 1 ? TOTAL_FINDINGS : finding.number - 1)} aria-label="הממצא הקודם"><StepArrow2029 to="previous" /></a>
       <div>
         <span>{findingCode}</span>
         <strong>{finding.number} מתוך {TOTAL_FINDINGS}</strong>
@@ -927,7 +928,7 @@ function FinalFindingExperience({ finding }) {
           aria-label={`ממצא ${item.number}`}
         >{item.number}</a>)}
       </div>
-      <a href={finalFindingHref(finding.number === TOTAL_FINDINGS ? 1 : finding.number + 1)} aria-label="הממצא הבא">←</a>
+      <a href={finalFindingHref(finding.number === TOTAL_FINDINGS ? 1 : finding.number + 1)} aria-label="הממצא הבא"><StepArrow2029 to="next" /></a>
     </nav>
 
     <div className="bentov29-final-product-layout">

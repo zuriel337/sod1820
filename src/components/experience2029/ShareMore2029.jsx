@@ -41,9 +41,9 @@ export default function ShareMore2029({ href, title = "", label = "" }) {
 
   return <div className="r29-share-more" data-share-more="true">
     <div className="r29-share-more-row">
-      <button type="button" className="r29-btn is-quiet" data-action="community" onClick={toCommunity} aria-busy={opening}
+      <button data-action-id="share.community" type="button" className="r29-btn is-quiet" data-action="community" onClick={toCommunity} aria-busy={opening}
         aria-describedby="r29-share-community-hint"><span className="r29-btn-icon" aria-hidden="true"><NavigationIcon2029 name="community" /></span>{opening ? "פותחים את הקהילה…" : "שתפו בקהילה"}</button>
-      <button type="button" className="r29-btn is-quiet" data-action="qr" aria-expanded={qrOpen} aria-controls="r29-share-qr"
+      <button data-action-id="share.qr" type="button" className="r29-btn is-quiet" data-action="qr" aria-expanded={qrOpen} aria-controls="r29-share-qr"
         onClick={() => setQrOpen(open => !open)}><span className="r29-btn-icon r29-qr-glyph" aria-hidden="true">▦</span>{qrOpen ? "הסתרת הקוד" : "קוד QR"}</button>
     </div>
     <p id="r29-share-community-hint" className="r29-share-hint">{communityNote || `בקהילה מצרפים את ${label || "הקישור"} וכותבים כמה מילים משלכם לפני הפרסום.`}</p>

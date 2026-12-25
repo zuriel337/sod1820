@@ -46,8 +46,27 @@ test("public 2029 context actions stay closed to Heichal, and Number uses verifi
     assert.equal(source.includes('go?.("/heichal"'), false, `${name} must not navigate to unopened Heichal 2029`);
   }
   // Number b2531763 explicitly wired the existing Heichal action, alongside distinct saved-ELS and new-ELS destinations.
-  assert.match(number, /useFeatureState\("lock_heichal", \{ requireFlag: true, active: PUBLIC_READING_RELEASE && isAdmin === true \}\)/);
-  assert.match(number, /const openHeichal = !PUBLIC_READING_RELEASE \|\| \(isAdmin === true && !authLoading && !heichal.loading && heichal.allowed\)[\s\S]*?\? \(\) => shell\.go\("\/heichal"\) : undefined;/);
+  // Exercise the shipped admission code, including the flag read, for both shell profiles.
+  const admission = number.match(/  const heichal = useFeatureState\("lock_heichal"[\s\S]*?const openHeichal = [\s\S]*?: undefined;/)?.[0];
+  assert.ok(admission);
+  const evaluate = new Function("PUBLIC_READING_RELEASE", "ROYAL_SHELL_PREVIEW", "isAdmin", "authLoading", "useFeatureState", "shell", admission + "\nreturn openHeichal;");
+  for (let bits = 0; bits < 64; bits++) {
+    const [release, royal, admin, authLoading, loading, allowed] = [1,2,4,8,16,32].map(bit => Boolean(bits & bit));
+    for (const publicState of [undefined, "locked", "open"]) {
+      const open = evaluate(release, royal, admin, authLoading, (flag, options) => {
+        assert.equal(flag, "lock_heichal");
+        assert.equal(options.requireFlag, true);
+        assert.equal(options.active, release && (royal || admin));
+        assert.equal(options.readPublic, royal);
+        return { loading, allowed, publicState };
+      }, { go: path => path });
+      const verifiedAdmin = admin && !authLoading && allowed;
+      const releasedGate = royal && publicState === "open";
+      const admitted = !release || (!loading && (verifiedAdmin || releasedGate));
+      if (admitted) assert.equal(open(), "/heichal");
+      else assert.equal(open, undefined, JSON.stringify({ bits, publicState }));
+    }
+  }
   assert.match(number, /onOpenHeichal=\{openHeichal\}/);
   const cipherAction = number.match(/onOpenCipher=\{(kind => shell\.go\([\s\S]*?\))\}/)?.[1];
   assert.ok(cipherAction, "Number must wire the saved-cipher and new-search destinations");

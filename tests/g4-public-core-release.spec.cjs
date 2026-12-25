@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { installStorageEgressGuard } = require('./playwright-storage-egress-guard.cjs');
+const { expectCalculatorWindow, openNumberWindow, openNumberFromBar, frameAction, siteAction } = require('./fixtures/palace-number-window.cjs');
 
 const BASE = 'http://127.0.0.1:4173';
 const CLOSED_FLAGS = [
@@ -55,28 +56,38 @@ test('2029 Preview Home keeps the adopted page without claiming a public opening
   await page.goto(`${BASE}/2029`, { waitUntil: 'domcontentloaded' });
   await expect(page.locator('[data-experience-capability="home-composition"]')).toBeVisible();
   await expect(page.locator('[data-home-launch-notice="gradual-opening"]')).toHaveCount(0);
-  await expect(page.locator('[data-home-user-area="open"]')).toBeVisible();
   await expect(page.locator('[data-home-world="open"]')).toHaveCount(0);
-  await expect(page.locator('[data-experience-capability="home-composition"] a[href="/world"]').first()).toBeVisible();
-  await expect(page.locator('[data-experience-capability="home-composition"] a[href="/community/chat"]')).toHaveCount(0);
-  // ZURIEL 18.11.2026 "ארכיון ליעד פעיל": the archive tile leads to the open post index, not to the closed /archive.
-  await expect(page.locator('[data-experience-capability="home-composition"] a[href="/2029/posts"][data-home-archive="posts"]').first()).toBeVisible();
-  // Doc37 availability map uses the canonical address, while /els stays an alias.
-  // This test's explicit OPEN_FLAGS fixture admits the existing screen link.
-  const cipherAvailability = page.locator('[data-home-availability-map="true"] li').filter({ has: page.locator('a[href="/code"]') });
-  await expect(cipherAvailability).toBeVisible();
-  await expect(cipherAvailability).toContainText('פתוח לציבור');
-  await expect(page.locator('.h29-anchors a').filter({ hasText: 'הכותבים' })).toHaveAttribute('href', '/community/researchers');
-  const availability = page.locator('[data-home-availability-map="true"]');
+  // The palace Home is the short living Home (approved 22.12.2026). Every place the longer Home listed is still one step away: on the Home itself,
+  // in the frame's footer, or behind the community gate of the menu. None of them is dropped from this check.
+  const home = page.locator('[data-experience-capability="home-composition"]');
+  await expect(home.locator('[data-experience-capability="home-living"]')).toBeVisible();
+  await expect(home.locator('a[href="/community/chat"]')).toHaveCount(0);
+  await expect(home.locator('a[href="/gematria"]').first()).toBeVisible();
+  // The stream stands after the year window and the river entry (ZURIEL, 23.12.2026) and loads as the reader reaches it; its full version is the open book (24.12.2026).
+  await home.locator('#arrivals').evaluate((node) => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect(home.locator('a[href="/reality#look=book"]').first()).toBeVisible();
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  const footer = page.getByRole('contentinfo', { name: 'תחתית האתר' });
   for (const [label, path] of [
-    ['מחשבון גימטריה מקצועי', '/gematria'],
-    ['מחשבון הקהילה לשמות', '/community/calculator'],
+    ['העולם', '/world'],
+    ['דילוגי אותיות', '/code'],
     ['ספריית הצפנים', '/codes'],
-  ]) {
-    await expect(availability.getByRole('link', { name: label, exact: true })).toHaveAttribute('href', path);
-  }
-  await expect(availability.locator('a[href="/heichal"], a[href="/2029/journey"]')).toHaveCount(0);
-  await page.locator('[data-home-user-area="open"]').click();
+    ['מחשבון גימטריה מקצועי', '/gematria'],
+    ['פוסטים', '/post'],
+    ['ארכיון', '/archive'],
+  ]) await expect(footer.getByRole('link', { name: label, exact: true })).toHaveAttribute('href', path);
+  // The closed areas are not offered as a link anywhere on the page.
+  await expect(page.locator('a[href="/heichal"], a[href="/2029/journey"]')).toHaveCount(0);
+  await (await frameAction(page, 'menu.open')).click();
+  const menu = page.getByRole('dialog', { name: 'ניווט SOD1820', exact: true });
+  // ZURIEL 18.11.2026 "ארכיון ליעד פעיל": the posts door leads to the open post index.
+  await expect(menu.locator('a[href="/2029/posts"]').first()).toBeVisible();
+  await menu.getByRole('button', { name: 'שערי קהילה', exact: true }).click();
+  await expect(menu.getByRole('link', { name: 'הכתבים', exact: true })).toHaveAttribute('href', '/community/researchers');
+  await expect(menu.locator('a[href="/heichal"], a[href="/2029/journey"]')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveCount(0);
+  await (await frameAction(page, 'personal.open')).click();
   await expect(page.locator('[data-workspace-section="account"]')).toBeVisible();
   await expect(page.locator('[data-workspace-card="life-journey"]')).toHaveAttribute('aria-disabled', 'true');
 });
@@ -142,15 +153,9 @@ test('Number navigation requires an explicit value and opens its same full page 
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto(`${BASE}/2029`, { waitUntil: 'domcontentloaded' });
-    if (width < 720) await page.getByRole('button', { name: 'פתח ניווט' }).click();
-    await page.getByRole('button', { name: 'דף המספר', exact: true }).click();
-    const search = page.getByRole('dialog', { name: 'מספר / ביטוי', exact: true });
-    await expect(search).toBeVisible();
-    await expect(search.getByRole('textbox', { name: 'חיפוש' })).toHaveValue('');
-    await expect(page.locator('[data-number-core-root]')).toHaveCount(0);
-    await search.getByRole('textbox', { name: 'חיפוש' }).fill('1820');
-    await search.getByRole('button', { name: 'בדוק', exact: true }).click();
-    const drawer = page.locator('.sod29-number-drawer2029');
+    // ZURIEL 23.12.2026: "דף המספר" is out of the menu until the page is finished; a number is typed through גימטריה in the bottom bar.
+    await expect(page.getByRole('button', { name: 'דף המספר', exact: true })).toHaveCount(0);
+    const drawer = await openNumberFromBar(page, 1820);
     await expect(drawer.locator('[data-number-core-root="1820"]')).toBeVisible({ timeout: 30_000 });
     await drawer.getByRole('button', { name: 'פתח דף מלא ↗', exact: true }).click();
     await expect(page).toHaveURL(/\/2029\/number\/1820$/);
@@ -171,12 +176,7 @@ test('site search stays separate and a phrase in the Number drawer opens its cal
     await expect(siteSearch.getByRole('combobox', { name: 'מה מחפשים?' })).toBeVisible();
     await expect(siteSearch.locator('.sod29-number-drawer2029')).toHaveCount(0);
     await page.keyboard.press('Escape');
-    if (width < 720) await page.getByRole('button', { name: 'פתח ניווט' }).click();
-    await page.getByRole('button', { name: 'דף המספר', exact: true }).click();
-    const search = page.getByRole('dialog', { name: 'מספר / ביטוי', exact: true });
-    await search.getByRole('textbox', { name: 'חיפוש' }).fill('שלום');
-    await search.getByRole('button', { name: 'בדוק' }).click();
-    const drawer = page.locator('.sod29-number-drawer2029');
+    const drawer = await openNumberFromBar(page, 'שלום');
     await expect(drawer.locator('.sod29-number-core2029-root b')).toHaveText('376', { timeout: 30_000 });
     await drawer.getByRole('button', { name: 'פתח דף מלא ↗' }).click();
     const focusedNumber = `${BASE}/2029/number/376?focus=${encodeURIComponent('שלום')}&method=${encodeURIComponent('רגיל')}`;
@@ -187,11 +187,12 @@ test('site search stays separate and a phrase in the Number drawer opens its cal
     await expect(page.locator('[data-number-core-root="376"]')).toBeVisible({ timeout: 30_000 });
     // The canonical core now paints before the independent regular-order read.
     // Typography still must pass on real loaded content at all original widths.
-    await expect(page.locator('.sod29-number-v11-regular-track button strong').first()).toBeVisible({ timeout: 30_000 });
-    await expect(page.locator('.sod29-number-v10-method-head span').first()).toBeVisible({ timeout: 30_000 });
-    const type = await page.locator('.sod29-number-core2029.is-page').evaluate((core) => ({
-      regular: parseFloat(getComputedStyle(core.querySelector('.sod29-number-v11-regular-track button strong')).fontSize),
-      method: parseFloat(getComputedStyle(core.querySelector('.sod29-number-v10-method-head span')).fontSize),
+    const core = page.locator('.rf-number[data-number-core-root="376"]');
+    await expect(core.locator('.rf-reel button[aria-pressed]').first()).toBeVisible({ timeout: 30_000 });
+    await expect(core.locator('[data-experience-capability="number-method-glance"] button span').first()).toBeVisible({ timeout: 30_000 });
+    const type = await core.evaluate((element) => ({
+      regular: parseFloat(getComputedStyle(element.querySelector('.rf-reel button[aria-pressed]')).fontSize),
+      method: parseFloat(getComputedStyle(element.querySelector('[data-experience-capability="number-method-glance"] button span')).fontSize),
       overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     }));
     expect(type.regular).toBeGreaterThanOrEqual(12);
@@ -204,7 +205,7 @@ test('a large signed-in profile image cannot squeeze the account text', async ({
   for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto(`${BASE}/2029`, { waitUntil: 'domcontentloaded' });
-    await page.locator('[data-home-user-area="open"]').click();
+    await (await frameAction(page, 'personal.open')).click();
     const sizes = await page.locator('[data-workspace-section="account"]').evaluate((account) => {
       const card = document.createElement('div');
       card.className = 'sod29-workspace-account-connected';
@@ -232,17 +233,19 @@ test('posts, ELS, calculator and Number are reachable on mobile', async ({ page 
   await page.goto(`${BASE}/2029/posts`, { waitUntil: 'domcontentloaded' });
   await expect(page.locator('[data-experience-surface="posts-index"]')).toBeVisible();
   await page.goto(`${BASE}/els`, { waitUntil: 'domcontentloaded' });
+  // The reading modes are one action, els.mode; data-els-matrix-profile says which.
+  const mode = async (profile) => (await siteAction(page, 'els.mode')).and(page.locator(`[data-els-matrix-profile="${profile}"]`));
   // ZURIEL 6.11: ELS opens in Research for everyone. The existing local query is there at once and the story entry of
   // Guided does not appear by default; Guided stays reachable by explicit request, still with no invented result/matrix.
-  await expect(page.getByRole('button', { name: 'מחקר', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(await mode('research')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#els29-query input').first()).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'הסיפור לגילוי מודרך', exact: true })).toHaveCount(0);
   // Guided discovery is hidden for everyone until the AI is connected: no switch entry and no direct URL.
-  await expect(page.getByRole('button', { name: 'גילוי מודרך', exact: true })).toHaveCount(0);
+  await expect(await mode('guided')).toHaveCount(0);
   await page.goto(`${BASE}/els?mode=guided`, { waitUntil: 'domcontentloaded' });
-  await expect(page.getByRole('button', { name: 'מחקר', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(await mode('research')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('textbox', { name: 'הסיפור לגילוי מודרך', exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'קלאסי', exact: true }).click();
+  await (await mode('classic')).click();
   await expect(page.locator('[data-els-native-classic="v4"]')).toBeVisible();
   await expect(page.locator('#els29-query input').first()).toBeVisible();
   await expect(page.locator('[data-els-2029-surface="v1"]')).toBeVisible();
@@ -250,7 +253,14 @@ test('posts, ELS, calculator and Number are reachable on mobile', async ({ page 
   await expect(page.locator('[data-experience-surface="calculator-pro-2029"]')).toBeVisible();
   await expect(page.getByText('צוריאל')).toHaveCount(0);
   await page.locator('#calculator-pro-input').fill('שלום');
-  await expect(page.locator('[data-experience-surface="calculator-pro-2029"] [data-share-url]')).toHaveAttribute('data-share-url', /\/2029\/gematria\/viral\?/);
+  // The link that goes out: opened from the result itself, it carries the expression, the method and the value to the shared-result page.
+  await page.locator('[data-experience-surface="calculator-pro-2029"] [data-share-current="true"]').click();
+  const sharing = page.getByRole('dialog', { name: 'שיתוף השם והתוצאה', exact: true });
+  const sent = new URL(await sharing.locator('a[href^="https://t.me/share/url"]').getAttribute('href')).searchParams.get('url');
+  expect(sent).toMatch(/\/2029\/gematria\/viral\?/);
+  expect(Object.fromEntries(['q', 'm', 'v'].map((key) => [key, new URL(sent).searchParams.get(key)]))).toEqual({ q: 'שלום', m: 'רגיל', v: '376' });
+  await sharing.getByRole('button', { name: 'סגור', exact: true }).click();
+  await expect(sharing).toHaveCount(0);
   await page.getByRole('button', { name: /גלה הכל על 376/ }).click();
   await expect(page).toHaveURL(/\/2029\/number\/376(?:\?|$)/);
   await expect(page.locator('[data-number-core-root="376"]')).toBeVisible({ timeout: 30_000 });
@@ -278,7 +288,8 @@ test('World opens from Home and requests its grouped source reader', async ({ pa
   }));
   await page.goto(`${BASE}/2029`, { waitUntil: 'domcontentloaded' });
   const groupedRead = page.waitForResponse((response) => response.url().includes('/rpc/world_group_source_arrivals_v2'));
-  await page.locator('[data-experience-capability="home-composition"] a[href="/world"]').first().click();
+  // In the palace the way from Home to the World is the frame's footer.
+  await page.getByRole('contentinfo', { name: 'תחתית האתר' }).getByRole('link', { name: 'העולם', exact: true }).click();
   await expect(page).toHaveURL(`${BASE}/world`);
   // The landing shows a featured finding with its number orbit. General
   // reading views are available from the orbit's "עוד דרכי עיון" drawer.
@@ -323,6 +334,10 @@ test('World opens from Home and requests its grouped source reader', async ({ pa
     numberReadFailures.push(`${request.failure()?.errorText || 'request failed'} ${new URL(request.url()).pathname}`);
   });
   await page.locator('article[data-entity-type="convergence"] a[href="/2029/number/888"]').first().click();
+  // ZURIEL 22.12.2026: the number opens the calculator window over the Topic; its Number window leads to the same full page.
+  await expectCalculatorWindow(page, { value: 888 });
+  await (await openNumberWindow(page)).getByRole('button', { name: 'פתח דף מלא ↗', exact: true }).click();
+  await expect(page).toHaveURL(`${BASE}/2029/number/888`);
   try {
     await expect(page.locator('[data-number-core-root="888"]')).toBeVisible({ timeout: 30_000 });
   } catch (error) {
@@ -361,6 +376,10 @@ test('Topic number remains tappable when external fonts are unavailable', async 
   expect(box?.width).toBeGreaterThanOrEqual(44);
   expect(box?.height).toBeGreaterThanOrEqual(44);
   await number.click();
+  // ZURIEL 22.12.2026: the tap opens the calculator window over the Topic, and the full number page is one press inside its Number window.
+  await expectCalculatorWindow(page, { value: 888 });
+  await expect(page).toHaveURL(`${BASE}/topic/888-yeshua`);
+  await (await openNumberWindow(page)).getByRole('button', { name: 'פתח דף מלא ↗', exact: true }).click();
   await expect(page).toHaveURL(`${BASE}/2029/number/888`);
 });
 
@@ -389,6 +408,10 @@ test('Heichal and the other unopened areas stay closed', async ({ page }) => {
       await expect(page.locator('.sod29-command-island')).toBeVisible();
     } else await expect(page.locator('.mlock'), route).toBeVisible();
   }
+  // and no menu, bar or footer leads to the closed hall
+  await page.goto(`${BASE}/2029`, { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('footer a[href]').first()).toBeAttached();
+  await expect(page.locator('a[href="/heichal"], a[href="/היכל"]')).toHaveCount(0);
   expect(privateReads).toEqual([]);
 });
 

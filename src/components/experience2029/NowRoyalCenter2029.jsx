@@ -1,7 +1,10 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { GemExpression2029 } from "./GemOperand2029.jsx";
 import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 import { nowPinUntilLabel } from "../../lib/nowPublications2029.js";
+import { readResearchPulse } from "../../lib/researchPulse2029.js";
+import { relativeTimeLabel } from "../../lib/relativeTime2029.js";
+import { pulseLineModel, NOW_PULSE_HOURS } from "./NowPulseLine2029.jsx";
 import { numberExpressionFocusHref } from "../../lib/research/numberExpressionFocus.js";
 import "./royal2029.css";
 import "./nowRoyalCenter2029.css";
@@ -49,7 +52,7 @@ export function NowPinnedMessage2029({ pinned, onOpen }) {
           </div>;
         })}
         {central.statement ? <p className="rc29-statement" data-now-pinned-statement="true">{central.statement}</p> : null}
-        <p className="rc29-owner">המסר בנוסח הבעלים. המערכת לא מנסחת אותו מחדש.</p>
+        <p className="rc29-owner">דבר המערכת. המסר מוצג כפי שפורסם.</p>
       </div> : <>
         <p className="rc29-sum" data-now-pinned-summary="true" data-main-message={central.fromMainMessage ? "true" : undefined}>{central.fromMainMessage ? <i className="rc29-star" aria-hidden="true">✦</i> : null}{summary}</p>
         {groups.length ? <div className="rc29-nums is-mini" aria-label="המספרים בעדכון">{groups.map(group => {
@@ -68,17 +71,31 @@ export function NowPinnedMessage2029({ pinned, onOpen }) {
 
 const KIND_ICON = { group: "community", channel: "signal", series: "posts", site: "spark" };
 
-/** One source picker: "הכול" by default, then each source with its kind (group / channel / series / the site's publications). */
-export function NowSourcePicker2029({ choices, value, onChange, total }) {
+/** The sources as a row of small story circles (ZURIEL 25.12.2026, the look of the chat's Or HaGeula strip): "הכול", then each source by its newest update, each with how long ago it
+ *  last published; the site statistics is one more circle with the time of its latest counted event. A circle only filters the window (or opens the statistics); nothing new is read
+ *  except the pulse the window already reads (same reader, same cache). Order and choices are the picker's. */
+export function NowSourcePicker2029({ choices, value, onChange, total, onOpen = null }) {
+  const [statsAt, setStatsAt] = useState(null);
+  useEffect(() => {
+    let live = true;
+    readResearchPulse(NOW_PULSE_HOURS).then(data => { if (live) setStatsAt(pulseLineModel(data)?.latestAt || null); }, () => {});
+    return () => { live = false; };
+  }, []);
   if (!choices?.length) return null;
-  const chip = (id, label, kindLabel, icon, logo, count, kind = "all") => <button key={id || "all"} type="button" className="rc29-chip r29-chip" data-kind={kind} data-r29-kind={kind} aria-pressed={value === id}
-    onClick={() => onChange(id)} data-now-source={id || "all"} aria-label={`${label}${kindLabel ? ` · ${kindLabel}` : ""}, ${count} פרסומים בחלונית`}>
-    <span className="rc29-cm r29-medal" aria-hidden="true">{logo ? <img src={logo.src} alt="" width="28" height="28" loading="lazy" decoding="async" /> : <NavigationIcon2029 name={icon} size={16} />}</span>
-    <span aria-hidden="true"><b>{label}</b><small>{kindLabel}{count ? ` · ${count}` : ""}</small></span>
+  const ago = at => { const time = at && Number(at) ? new Date(at).toISOString() : typeof at === "string" ? at : null; return time ? relativeTimeLabel(time, "") : ""; };
+  const circle = (id, label, kindLabel, icon, logo, count, kind = "all", at = null) => <button key={id || "all"} type="button" className="rc29-story r29-chip" data-kind={kind} data-r29-kind={kind} aria-pressed={value === id}
+    onClick={() => onChange(id)} data-now-source={id || "all"} aria-label={`${label}${kindLabel ? ` · ${kindLabel}` : ""}, ${count} פרסומים בחלונית`} title={ago(at) || undefined}>
+    <span className="rc29-cm r29-medal" aria-hidden="true">{logo ? <img src={logo.src} alt="" width="40" height="40" loading="lazy" decoding="async" /> : <NavigationIcon2029 name={icon} size={20} />}</span>
+    <b aria-hidden="true">{label}</b>
+    <small aria-hidden="true">{ago(at) || (count ? `${count}` : "")}</small>
   </button>;
+  const newest = choices.reduce((best, item) => Math.max(best, item.latestAt || 0), 0);
   return <div className="rc29-src r29" role="group" aria-label="בחירת מקור">
-    {chip("", "הכול", "כל המקורות", "layers", null, total)}
-    {choices.map(item => chip(item.id, item.label, item.kindLabel, KIND_ICON[item.kind] || "spark", item.logo, item.count, item.kind))}
+    {circle("", "הכול", "כל המקורות", "layers", null, total, "all", newest || null)}
+    {choices.map(item => circle(item.id, item.label, item.kindLabel, KIND_ICON[item.kind] || "spark", item.logo, item.count, item.kind, item.latestAt || null))}
+    {statsAt && onOpen ? <a className="rc29-story r29-chip" href="/stats" data-now-source="stats" onClick={event => { event.preventDefault(); onOpen("/stats"); }} aria-label={`סטטיסטיקה, ${ago(statsAt)}`}>
+      <span className="rc29-cm r29-medal" aria-hidden="true"><NavigationIcon2029 name="graph" size={20} /></span><b aria-hidden="true">סטטיסטיקה</b><small aria-hidden="true">{ago(statsAt)}</small>
+    </a> : null}
   </div>;
 }
 

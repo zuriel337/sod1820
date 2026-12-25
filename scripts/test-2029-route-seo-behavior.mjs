@@ -29,12 +29,14 @@ const { publicReadingPath, publicTemporarilyClosed, PUBLIC_TEMPORARILY_CLOSED_RE
 const SITE = "https://sod1820.co.il";
 
 // kind -> what the server must do
+// ldTypes: the exact structured data a page carries of its own (default: none)
 //   index       200, X-Robots-Tag "index, follow, max-image-preview:large", canonical as given (default: the route itself)
 //   noindex     200, X-Robots-Tag starts with "noindex", canonical as given
 //   closed      200, "noindex, nofollow, noarchive", the release table says closed / service-closed
 //   closed503   a feature area that is closed only until it reopens soon (publicTemporarilyClosed): 503 + Retry-After, X-Robots-Tag "index, follow, max-image-preview:large"
 //               (kept in the index on purpose, #1236); the only kind allowed to be indexable with a non-200 status
 //   account     200, "noindex, nofollow, noarchive", the release table says account, canonical /login
+//   flag        a page that follows its live lock: with no readable "open" row it answers 200, "noindex, follow", canonical as given
 //   missing     404, noindex
 //   redirect    308 to `to`, then the target answers as `then`
 //   item        one item of a collection: no rows -> 404 noindex; source unavailable -> 503 noindex (never an indexable error)
@@ -60,7 +62,7 @@ const DECISIONS = {
   "/code": { kind: "index", note: "#1237: the Bible code is open to the public in Classic mode" },
   "/els": { kind: "redirect", to: "/code", then: { kind: "index", canonical: "/code" }, note: "#1237: the old /els address continues at /code (308, the query is kept)" },
   "/world": { kind: "index" },
-  "/books": { kind: "index" },
+  "/books": { kind: "index", ldTypes: ["CollectionPage", "BreadcrumbList"], note: "the royal library: its document carries its own structured data, never the site identity" },
 
   "/community/calculator": { kind: "index", note: "#1234: the bare address is indexable again; addresses with query inputs stay out of the index (the sample probes the bare address)" },
   "/community/comments": { kind: "noindex" },
@@ -91,8 +93,8 @@ const DECISIONS = {
   "/languages": { kind: "item" },
   "/research": { kind: "redirect", to: "/findings", then: { kind: "index" } },
   "/findings": { kind: "index" },
-  "/heichal": { kind: "account" },
-  "/היכל": { kind: "account" },
+  "/heichal": { kind: "flag", canonical: "/heichal", note: "open to the public by lock_heichal since 22.12.2026; open is covered by test/hall-search-share-337.test.mjs" },
+  "/היכל": { kind: "flag", canonical: "/heichal", note: "same page, Hebrew address" },
 
   "/login": { kind: "account" },
   "/auth/callback": { kind: "account" },
@@ -190,6 +192,10 @@ function expectDocument(label, a, d, route, mode) {
       check(label, a.title && !NOT_FOUND_TITLE.test(a.title), `title "${a.title}" is empty or a not-found title`);
       break;
     }
+    case "flag":
+      check(label, a.status === 200 && a.robots === "noindex, follow", `lock row missing or unreadable: want 200 "noindex, follow", got ${a.status} "${a.robots}"`);
+      check(label, a.canonical === want, `canonical ${a.canonical} != ${want}`);
+      break;
     case "missing":
       check(label, a.status === 404 && a.robots === NOINDEX_ALL, `want 404 "${NOINDEX_ALL}", got ${a.status} "${a.robots}"`);
       break;
@@ -240,7 +246,7 @@ for (const route of routes) {
     // CLN-04: the home-only site identity is on the home address (exactly once, exact tokens) and nowhere else. A redirect has no
     // document of its own; its target is judged. The /2029 alias shares the home metadata but is not the home address.
     const effective = d.kind === "redirect" ? d.to : url;
-    const wantIdentity = effective === "/" ? HOME_IDENTITY : NO_IDENTITY;
+    const wantIdentity = effective === "/" ? HOME_IDENTITY : d.ldTypes ? { ...NO_IDENTITY, ldTypes: d.ldTypes } : NO_IDENTITY;
     check(label, JSON.stringify(a.identity) === JSON.stringify(wantIdentity),
       `site identity ${JSON.stringify(a.identity)} != ${JSON.stringify(wantIdentity)} for ${effective}`);
   }

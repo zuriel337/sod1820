@@ -1,0 +1,137 @@
+// Package 8 (owner decision c54e8c15): what a guest keeps stays on the device, and reaches an account only by that account's own "yes".
+// The one research runtime with a fake browser store and a compare-and-set server; nothing leaves the machine.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createResearchSyncRuntime } from '../src/lib/research/researchSyncRuntime.js';
+import { applyResearchOps, emptyResearchState, principalStateKey } from '../src/lib/research/researchSyncState.js';
+import { guestKeepNotice } from '../src/lib/research/personalSaveIndicator.js';
+
+class Store { d = new Map(); full = false;
+  getItem(k) { return this.d.get(k) ?? null; }
+  setItem(k, v) { if (this.full) throw Object.assign(new Error('full'), { name: 'QuotaExceededError' }); this.d.set(k, String(v)); }
+  removeItem(k) { this.d.delete(k); } get length() { return this.d.size; } key(i) { return [...this.d.keys()][i]; } }
+class Server { data = new Map(); writes = 0; down = false;
+  st(u) { if (!this.data.has(u)) this.data.set(u, { ...emptyResearchState(), revision: 0 }); return this.data.get(u); }
+  read = async u => { if (this.down) throw new Error('offline'); return JSON.parse(JSON.stringify(this.st(u))); };
+  write = async (u, ops, { batchId, expectedRevision }) => { if (this.down) throw new Error('offline'); const s = this.st(u); if (expectedRevision !== s.revision) throw new Error('RESEARCH_SYNC_CONFLICT');
+    this.writes += 1; const next = { ...applyResearchOps(s, ops), revision: s.revision + 1 }; this.data.set(u, next);
+    return { ok: true, batch_id: batchId, applied_revision: next.revision, snapshot: JSON.parse(JSON.stringify(next)) }; }; }
+const settle = async () => { for (let i = 0; i < 6; i++) await new Promise(r => setTimeout(r, 8)); };
+const post = n => ({ id: `post:${n}`, ref: String(n), type: 'post', title: `פוסט ${n}` });
+const GUEST_RECORD = `${principalStateKey('guest')}:localonly`;
+function world() {
+  const storage = new Store(), server = new Server();
+  const enter = async (uid, cloudEnabled = false) => {   // a reading page: the cloud is not read until the person acts
+    const runtime = createResearchSyncRuntime({ userId: uid, storage, session: new Store(), delay: 1, resumePendingOnStart: false, cloudEnabled, readCloud: server.read, writeCloud: server.write });
+    runtime.start(); await settle(); return runtime; };
+  return { storage, server, enter, record: () => JSON.parse(storage.getItem(GUEST_RECORD) || 'null') };
+}
+// What the question's "כן, לצרף" does (GuestKeepOffer2029.jsx): adopt, read the account, send what it does not hold, and settle on the receipt.
+async function attach(runtime, rows, moved = null) {
+  const ids = moved || await runtime.localOnly('adopt', { confirm: true, ids: rows.map(r => r.id) });
+  runtime.setCloudAccess(true);
+  if (!(await runtime.retry())) return { ids, ok: false };
+  await runtime.localOnly('confirm', { confirm: true, ids }); await settle();
+  const s = runtime.getSnapshot(), ok = s.syncStatus === 'synced' && s.syncPending === 0;
+  if (ok) await runtime.localOnly('settle', { ids });
+  return { ids, ok };
+}
+
+test('a guest click is kept on the device, twice is one row, and nothing is sent', async () => {
+  const w = world(), g = await w.enter(null);
+  assert.deepEqual(await g.localOnly('keep', { entity: post(1) }), { ok: true, first: true, count: 1 });
+  assert.deepEqual(await g.localOnly('keep', { entity: post(1) }), { ok: true, first: true, count: 1 }, 'the same item again is not a second item');
+  assert.deepEqual(await g.localOnly('keep', { entity: post(2) }), { ok: true, first: false, count: 2 });
+  assert.deepEqual((await g.localOnly('kept')).map(r => r.entity.ref), ['1', '2']);
+  assert.equal(w.server.writes, 0); assert.equal(w.server.data.size, 0);
+});
+
+test('sign-in alone moves nothing; "yes" adds once, a second sign-in and a second device agree', async () => {
+  const w = world(); let r = await w.enter(null);
+  await r.localOnly('keep', { entity: post(1) }); await r.localOnly('keep', { entity: post(2) }); r.stop();
+  r = await w.enter('A');
+  const rows = await r.localOnly('offer');
+  assert.equal(rows.length, 2); await settle();
+  assert.equal(w.server.writes, 0, 'showing the question sends nothing');
+  const done = await attach(r, rows);
+  assert.equal(done.ok, true); assert.deepEqual(w.server.st('A').saved.map(x => x.ref).sort(), ['1', '2']);
+  assert.equal(w.record(), null, 'the guest record is gone');
+  assert.deepEqual(await r.localOnly('list'), [], 'and the account has no leftover device-only row');
+  const writes = w.server.writes; r.stop();
+  r = await w.enter('A', true);   // the same person signs in again
+  assert.deepEqual(await r.localOnly('offer'), []); assert.equal(w.server.writes, writes); assert.equal(w.server.st('A').saved.length, 2); r.stop();
+  const other = createResearchSyncRuntime({ userId: 'A', storage: new Store(), session: new Store(), delay: 1, resumePendingOnStart: false, cloudEnabled: true, readCloud: w.server.read, writeCloud: w.server.write });
+  other.start(); await settle();
+  assert.deepEqual(other.getSnapshot().saved.map(x => x.ref).sort(), ['1', '2'], 'a second device shows the items'); other.stop();
+});
+
+test('an item the account already holds is not added again', async () => {
+  const w = world(); w.server.data.set('A', { ...emptyResearchState(), saved: [{ ...post(1), title: 'הכותרת שבחשבון' }], revision: 4 });
+  let r = await w.enter(null); await r.localOnly('keep', { entity: post(1) }); r.stop();
+  r = await w.enter('A');
+  const done = await attach(r, await r.localOnly('offer'));
+  assert.equal(done.ok, true); assert.equal(w.server.writes, 0);
+  assert.deepEqual(w.server.st('A').saved.map(x => x.title), ['הכותרת שבחשבון']); r.stop();
+});
+
+test('another account on the same device sees nothing: after a yes, after a no, and after an unanswered question', async () => {
+  for (const answer of ['yes', 'no', 'none']) {
+    const w = world(); let r = await w.enter(null); await r.localOnly('keep', { entity: post(7) }); r.stop();
+    r = await w.enter('A'); const rows = await r.localOnly('offer'); assert.equal(rows.length, 1);
+    if (answer === 'yes') assert.equal((await attach(r, rows)).ok, true);
+    if (answer === 'no') assert.equal(await r.localOnly('decline'), 1);
+    r.stop();
+    r = await w.enter('B');
+    assert.deepEqual(await r.localOnly('offer'), [], answer); assert.deepEqual(await r.localOnly('offer', { declined: true }), [], answer);
+    assert.deepEqual(await r.localOnly('list'), [], answer);
+    assert.deepEqual(await r.localOnly('adopt', { confirm: true, ids: rows.map(x => x.id) }), [], `${answer}: even with the row's id`);
+    r.stop();
+    r = await w.enter(null); assert.deepEqual(await r.localOnly('kept'), [], `${answer}: nor the next guest`); r.stop();
+  }
+});
+
+test('"not now" is asked once, keeps the item for that account, and is never swept into a later yes', async () => {
+  const w = world(); let r = await w.enter(null); await r.localOnly('keep', { entity: post(1) }); r.stop();
+  r = await w.enter('A'); await r.localOnly('offer'); await r.localOnly('decline');
+  assert.deepEqual(await r.localOnly('offer'), []); assert.equal((await r.localOnly('offer', { declined: true })).length, 1); r.stop();
+  r = await w.enter(null); await r.localOnly('keep', { entity: post(2) }); r.stop();
+  r = await w.enter('A'); const rows = await r.localOnly('offer');
+  assert.deepEqual(rows.map(x => x.entity.ref), ['2']);
+  assert.equal((await attach(r, rows)).ok, true);
+  assert.deepEqual(w.server.st('A').saved.map(x => x.ref), ['2']);
+  assert.deepEqual((await r.localOnly('offer', { declined: true })).map(x => x.entity.ref), ['1']); r.stop();
+});
+
+test('an offline "yes" loses nothing, and the same rows go through on a retry', async () => {
+  const w = world(); let r = await w.enter(null); await r.localOnly('keep', { entity: post(1) }); r.stop();
+  r = await w.enter('A'); w.server.down = true;
+  const first = await attach(r, await r.localOnly('offer'));
+  assert.equal(first.ok, false); assert.equal((await r.localOnly('list')).length, 1, 'waiting in the account\'s own recovery record');
+  w.server.down = false;
+  assert.equal((await attach(r, [], first.ids)).ok, true); assert.deepEqual(w.server.st('A').saved.map(x => x.ref), ['1']); assert.deepEqual(await r.localOnly('list'), []); r.stop();
+});
+
+test('without the explicit yes nothing is adopted; a full or damaged store says so and changes nothing', async () => {
+  const w = world(); let r = await w.enter(null); await r.localOnly('keep', { entity: post(1) }); const before = w.storage.getItem(GUEST_RECORD);
+  w.storage.full = true; assert.deepEqual(await r.localOnly('keep', { entity: post(2) }), { ok: false, issue: 'quota' }); w.storage.full = false;
+  assert.equal(w.storage.getItem(GUEST_RECORD), before); r.stop();
+  r = await w.enter('A'); const rows = await r.localOnly('offer');
+  assert.deepEqual(await r.localOnly('adopt', { ids: rows.map(x => x.id) }), []); assert.deepEqual(await r.localOnly('keep', { entity: post(3) }), { ok: false, issue: 'invalid' }); r.stop();
+  w.storage.setItem(GUEST_RECORD, '{broken'); r = await w.enter(null);
+  assert.deepEqual(await r.localOnly('keep', { entity: post(4) }), { ok: false, issue: 'corrupt_state' }); assert.equal(w.storage.getItem(GUEST_RECORD), '{broken'); r.stop();
+});
+
+test('every message is plain Hebrew, and a device-only item is never called saved in the account', () => {
+  for (const r of [{ ok: true }, { issue: 'limit' }, { issue: 'quota' }, { issue: 'blocked' }, { issue: 'corrupt_state' }, undefined]) {
+    const text = guestKeepNotice(r); assert.match(text, /[א-ת]/); assert.doesNotMatch(text, /[a-z_]{3,}/i);
+  }
+  assert.match(guestKeepNotice({ ok: true }), /במכשיר הזה בלבד/);
+});
+
+test('the frame stays as light: the question lives behind the existing signed-in slot and runs only when a guest record exists', () => {
+  const slot = readFileSync(new URL('../src/components/experience2029/AccountLinkOffer2029.jsx', import.meta.url), 'utf8');
+  assert.match(slot, /user\?\.id && guestRecord \? <GuestKeepOffer2029/);
+  const frame = readFileSync(new URL('../src/components/experience2029/SystemFrame2029.jsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(frame, /GuestKeepOffer2029/); assert.match(frame, /const AccountLinkOffer2029 = React\.lazy\(/);
+});

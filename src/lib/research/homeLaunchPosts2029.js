@@ -3,6 +3,7 @@ import { publicPostOnlyFilter, hasSuppressedPublicPostTag } from "./publicPostBo
 import { CONTENT_SERIES_2029, contentSeriesKeysForPost, hasExactMembership } from "./contentSeries2029Identity.js";
 import { canonicalPostCategories } from "../postCategoryIdentity.js";
 import { stripHtml } from "../format.js";
+import { publicCreditName } from "../publicIdentity.js";
 
 // Doc37 HOME-01: existing editorial classification, never recency alone.
 // A named external writer or a series remains secondary even when categorized
@@ -81,7 +82,7 @@ export function projectHomeStandalonePosts(rows, { limit = HOME_STANDALONE_LIMIT
       id: row.id, slug: row.slug, source: row.source, link: row.link, wp_id: row.wp_id,
       title: stripHtml(row.title || ""), poster: row.thumb_url || row.image_url || null,
       excerpt: stripHtml(row.excerpt || "").replace(/\s+/g, " ").trim().slice(0, 160) || null,
-      author: stripHtml(row.author || "").trim() || null, publishedAt: row.date || null, sourcePost: row,
+      author: publicCreditName(stripHtml(row.author || "")) || null, publishedAt: row.date || null, sourcePost: row,
     }));
 }
 

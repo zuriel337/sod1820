@@ -1,0 +1,15 @@
+/* The page of one laboratory, around its document: the same ground, gold and lines as the document itself (roomColours.js). */
+html #root#root#root .royal-shell .hall-lab .r29-btn-group{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+html #root#root#root .royal-shell .hall-lab .r29-btn-group .r29-btn{width:auto;flex:none;padding-inline:18px!important}
+/* Every action of the row stands in the same small arch, alone or beside the others. */
+html #root#root#root .royal-shell :is(.hall-lab,.hall-keep) .research337 button:is(button){border-radius:26px 26px 12px 12px!important}
+html #root#root#root .royal-shell :is(.hall-lab,.hall-keep) .research337{--glint:currentColor;max-width:460px}html #root#root#root .royal-shell :is(.hall-lab,.hall-keep) .research337 :is(p,small){color:var(--lab-ink)}
+html #root#root#root .royal-shell :is(.hall-lab,.hall-keep) :is(.r29-btn-group .r29-btn,.research337 button){color:var(--lab-ink)!important;background:var(--royal-ground)!important;border-color:var(--royal-gold)!important;box-shadow:none}
+/* One background in the whole Hall: the ground of its rooms fills the page. The picture of the frame does not stand behind it as a second one; the
+   architecture of the Hall is its own picture, at the gate and in the walk, and it dissolves into this same ground. */
+html #root#root .sod29-root.surface-heichal{background:var(--royal-ground)!important}
+html #root#root .surface-heichal :is(.vista,.beam,.shade5),html #root#root .surface-heichal :has(>.vista)>canvas{display:none!important}
+html #root#root .surface-heichal :is(.hm.mt,#hall21,.court21){background:transparent}
+.hall-opening{position:relative;z-index:1;height:0}.hall-opening>*{width:min(100%,560px);margin-inline:auto!important}.hall-opening>p{padding:10px 18px;text-align:center;color:var(--lab-ink);background:var(--royal-ground)}
+/* The links of the number stand on the line of its two doors, and take the whole line when they are open. */
+.hall-lab .r29-btn-group>.hall-tree{width:auto;margin:0}.hall-lab .r29-btn-group>.hall-tree[open]{flex:1 0 100%;order:1}.hall-lab .hall-tree[open]>:not(summary){width:min(100%,560px);margin-inline:auto}

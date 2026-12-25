@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { supabase } from "../../lib/supabase.js";
 import {
@@ -6,10 +7,26 @@ import {
   createProofClient, sendPrimaryOtp, verifyPrimaryOtp, confirmAccountLink,
 } from "../../lib/accountLink.js";
 import "./accountLinkOffer2029.css";
+import GuestKeepOffer2029 from "./GuestKeepOffer2029.jsx";
+import { principalStateKey } from "../../lib/research/researchSyncState.js";
+
+// The same slot (a signed-in account, loaded after the frame) also asks about what the visitor kept as a guest. One chunk with this offer, so the frame does not grow.
+export { GuestKeepOffer2029 };
+const hasGuestRecord = () => { try { return localStorage.getItem(`${principalStateKey("guest")}:localonly`) != null; } catch { return false; } };
 
 // Offer shown ONLY to a signed-in account that has an owner-asserted link offer for itself. Historical link only:
 // the explanation says so before any proof is asked. "Not now" is recorded and the offer is not shown again.
-export default function AccountLinkOffer2029({ enabled = ACCOUNT_LINK_ENABLED, client = supabase }) {
+export default function AccountLinkOffer2029(props) {
+  const { user } = useAuth();
+  const [guestRecord] = useState(hasGuestRecord);
+  useEffect(() => { if (user?.id) import("../../lib/research/softOffer2029.js").then(offer => offer.signInCompleted(), () => {}); }, [user?.id]);   // measured once, only when this tab started the sign-in
+  return <>
+    {user?.id && guestRecord ? <GuestKeepOffer2029 key={user.id} /> : null}
+    <AccountLink2029 {...props} />
+  </>;
+}
+
+function AccountLink2029({ enabled = ACCOUNT_LINK_ENABLED, client = supabase }) {
   const { user } = useAuth();
   const [offer, setOffer] = useState(null);
   const [step, setStep] = useState("offer");     // offer | email | code | consent | done | failed
@@ -70,6 +87,6 @@ export default function AccountLinkOffer2029({ enabled = ACCOUNT_LINK_ENABLED, c
       <div className="sod29-action-row"><button type="button" className="sod29-action primary" onClick={confirm} disabled={!consent || busy}>אישור סופי</button><button type="button" className="sod29-action" onClick={dismiss} disabled={busy}>ביטול</button></div>
     </> : null}
     {step === "done" ? <p role="status"><span className="a29-stamp">היסטוריה אוחדה</span> ההיסטוריה של שני החשבונות אוחדה. חשבונות ההתחברות נשארו נפרדים.</p> : null}
-    {step === "failed" ? <p role="alert">לא הצלחנו לאמת. אפשר לנסות שוב מאוחר יותר. לא בוצע שינוי. <button type="button" className="sod29-nowpub-link" onClick={() => { setStep("offer"); setConsent(false); setCode(""); }}>חזרה</button></p> : null}
+    {step === "failed" ? <p role="alert">לא הצלחנו לאמת. אפשר לנסות שוב מאוחר יותר. לא בוצע שינוי. <button type="button" className="sod29-nowpub-link" onClick={() => { setStep("offer"); setConsent(false); setCode(""); }}><NavigationIcon2029 name="back" size={18} /> חזרה</button></p> : null}
   </section>;
 }

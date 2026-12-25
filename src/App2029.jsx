@@ -51,6 +51,7 @@ const BeitMidrash2029Page = lazy(
   () => import("./pages/BeitMidrash2029Page.jsx")
 );
 const Books2029Page = lazy(() => import("./pages/Books2029Page.jsx"));
+const RoyalBooks2029Page = lazy(() => import("./pages/RoyalBooks2029Page.jsx"));
 const Els2029Page = lazy(() => import("./pages/Els2029Page.jsx"));
 const PublicHistory2029Page = lazy(() => import("./pages/PublicHistory2029Page.jsx"));
 const PublicArchive2029Page = lazy(() => import("./pages/PublicArchive2029Page.jsx"));
@@ -351,10 +352,11 @@ function CanonicalBookAlias2029() {
   return <Navigate replace to={`${slug ? `/book/${encodeURIComponent(slug)}` : "/books"}${location.search}${location.hash}`} />;
 }
 
+// The library and its books are one page for every visitor (RoyalBooks2029Page says which); the same page opens the owner's desk (?view=desk).
 function BooksEntry2029() {
-  const { isAdmin, loading } = useAuth();
-  const { slug } = useParams();
-  if (PUBLIC_READING_RELEASE && (!isAdmin || loading || slug === "ahavat-torah")) return <PublicLibraryContinuity2029Page kind="books" />;
+  const { isAdmin, loading } = useAuth(), { slug } = useParams();
+  if (!isAdmin || !slug || slug === "ahavat-torah") return <Locked flag="lock_books" homeHref="/2029"><RoyalBooks2029Page /></Locked>;
+  if (PUBLIC_READING_RELEASE && (!isAdmin || loading || slug === "ahavat-torah")) return <Locked flag="lock_books" homeHref="/2029"><PublicLibraryContinuity2029Page kind="books" /></Locked>;
   return <Locked flag="lock_books" requireFlag allowAdminView homeHref="/2029"><Books2029Page /></Locked>;
 }
 
@@ -532,7 +534,7 @@ export default function App2029() {
               <Route path="/video/:assetId" element={<Video2029Page />} />
               <Route path="/books" element={<BooksEntry2029 />} />
               <Route path="/books/:slug" element={<CanonicalBookAlias2029 />} />
-              <Route path="/book/:slug" element={<BooksEntry2029 />} />
+              <Route path="/book/:slug" element={<BooksEntry2029 />}><Route path="*" /></Route>
               <Route path="/code" element={<FramedGate2029 flag="lock_els" surface="els" title="הצופן התנ״כי"><Els2029Page /></FramedGate2029>} />
               <Route path="/els" element={<ElsAddressAlias2029 />} />
               {PUBLIC_READING_RELEASE && <Route path="/findings" element={<PublishedFindings2029Page />} />}

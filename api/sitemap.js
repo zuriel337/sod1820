@@ -2,6 +2,8 @@ import { loadPublicForumIndexPage2029, loadPublicOrGeulaCollection2029 } from ".
 import { automaticContributorSlug2029 } from "../src/lib/research/contributorProfileAddress2029.js";
 import { PUBLIC_READING_PROFILE_ID, publicReadingContinuation, PUBLIC_HISTORICAL_LECTURE_PATHS } from "../src/lib/publicReadingRelease2029.js";
 import { projectPublicBook2029, fetchPublicLibraryItem2029, publicBookSourceAvailable2029 } from "../src/lib/research/publicLibraryContinuity2029.js";
+import { bookIsOpen2029 } from "../src/lib/bookOpen2029.js";
+import { AHAVAT_MUSEUM_PATH, AHAVAT_PARTS, ahavatPartHref } from "../src/data/ahavatParts2029.js";
 import { postsTaxonomyRoute2029, postMatchesTaxonomy2029 } from "../src/lib/research/postsTaxonomy2029Route.js";
 import { publicPostHref, publicPostUrl, postAddressSlug } from "../src/lib/publicPostUrls.js";
 import { publicPostOnlyFilter } from "../src/lib/research/publicPostBoundary.js";
@@ -251,6 +253,15 @@ async function fetchAll(path, { concurrentPages = 1 } = {}) {
   return out;
 }
 
+// The Hall is listed only while its live switch is open. A failed or malformed read leaves it out and never fails the sitemap.
+async function hallOpen2029() {
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/site_flags?select=enabled,mode&key=eq.lock_heichal`, { headers: HEADERS, signal: AbortSignal.timeout(5000) });
+    const rows = r.ok ? await r.json() : null;
+    return Array.isArray(rows) && rows.length === 1 && rows[0]?.enabled === false && ['all', 'anon'].includes(rows[0].mode);
+  } catch { return false; }
+}
+
 export default async function handler(req, res) {
   const catalogOnly = req.sitemapSection === 'catalog', contentOnly = req.sitemapSection === 'content';
   const productionReading = req.publicReadingProductionArtifact === true && req.publicReadingRelease === PUBLIC_READING_PROFILE_ID;
@@ -273,6 +284,7 @@ export default async function handler(req, res) {
   if (productionReading) urls.push({ loc: '/beit-midrash', priority: '0.6', changefreq: 'weekly' });
   // A sitemap <loc> is an escaped URL (sitemaps.org): the historical pages are kept by their decoded Hebrew path, so encode them like every other family.
   if (productionReading) for (const loc of PUBLIC_HISTORICAL_LECTURE_PATHS) urls.push({loc:encodeURI(loc),priority:'0.4',changefreq:'yearly'});
+  if (productionReading && !catalogOnly && await hallOpen2029()) urls.push({ loc: '/heichal', priority: '0.8', changefreq: 'weekly' });
   if (catalogOnly) urls.length = 0;
   let foundationSourceFailed = false;
   const readingProfile = req.publicReadingRelease === PUBLIC_READING_PROFILE_ID;
@@ -500,6 +512,8 @@ export default async function handler(req, res) {
     const books = await fetchAll('nodes?select=' + (productionReading
       ? 'id,type,label,description,identity_key,is_active,created_at,book_slug:metadata->>slug,source_ref_prefixes:metadata->source_ref_prefixes,identity_tiers:metadata->identity_tiers'
       : 'metadata,created_at') + '&type=eq.book&is_active=eq.true');
+    // The books open and close by their own flags (productLifecycle2029.js); one read for all of them, and today's release state when it fails.
+    const bookFlags = productionReading && books.length ? await fetchAll('site_flags?select=key,enabled,mode,updated_at&key=like.lock_book_*').catch(() => []) : [];
     for (const b of books) {
       const item = productionReading ? projectPublicBook2029(b) : null;
       if (productionReading) {
@@ -515,12 +529,14 @@ export default async function handler(req, res) {
           },
         });
         if (sourceError) throw sourceError;
-        if (reader?.readerState !== 'ready') continue;
+        if (reader?.readerState !== 'ready' || !(await bookIsOpen2029(item.slug, async key => bookFlags.filter(row => row.key === key)))) continue;
       }
       const slug = productionReading ? item?.slug : b?.metadata?.slug;
       if (!slug) continue;
       const lastmod = (b.created_at || '').slice(0, 10) || undefined;
       urls.push({ loc: '/book/' + encodeURIComponent(slug), lastmod, changefreq: 'weekly', priority: '0.7' });
+      // Ahavat Torah has an address for each of its parts and for its research rooms.
+      if (productionReading && slug === 'ahavat-torah') for (const path of [AHAVAT_MUSEUM_PATH, ...AHAVAT_PARTS.map(part => ahavatPartHref(part.id))]) urls.push({ loc: path, changefreq: 'monthly', priority: '0.6' });
     }
   } catch (e) { if (productionReading) failed = true; }
   return failed;

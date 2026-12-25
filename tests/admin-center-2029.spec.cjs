@@ -32,8 +32,9 @@ async function mockServer(page, calls) {
   });
   for (const [table, rows] of Object.entries(REST)) await page.route(new RegExp(`^${API}/rest/v1/${table}\\?`), route => {
     if (route.request().method() !== 'GET' && route.request().method() !== 'HEAD') { calls.push(`WRITE:${table}`); return route.fulfill({ status: 204, body: '' }); }
-    const list = rows();
-    return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'content-range': `0-${Math.max(0, list.length - 1)}/${list.length}` }, body: JSON.stringify(list) });
+    // Answered in pages, as the server does (the mailing list is read page by page against an exact count).
+    const all = rows(), q = new URL(route.request().url()).searchParams, from = Number(q.get('offset') || 0), list = all.slice(from, from + Number(q.get('limit') || 1000));
+    return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'content-range': `${list.length ? `${from}-${from + list.length - 1}` : '*'}/${all.length}`, 'access-control-allow-origin': '*', 'access-control-expose-headers': 'content-range' }, body: JSON.stringify(list) });
   });
   await page.route(`${API}/functions/v1/send-newsletter`, route => {
     const body = JSON.parse(route.request().postData() || '{}');

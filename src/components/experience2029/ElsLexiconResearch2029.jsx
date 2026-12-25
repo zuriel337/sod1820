@@ -1,4 +1,5 @@
 import { startElsTelemetry } from "../../lib/research/elsTelemetryRuntime2029.js";
+import StepArrow2029 from "./StepArrow2029.jsx";
 import { parseElsHitKey } from "../../lib/elsJourney.js";
 import { presentElsStructureFamilies } from "../../lib/research/elsStructurePresentation.js";
 import { describeElsDiscoveryPlan, elsResearchNextStep } from "../../lib/research/elsResearchAssessment.js";
@@ -489,7 +490,7 @@ export default function ElsLexiconResearch2029({
             <ol>{family.cards.slice(1).map(renderStructureCard)}</ol>
           </details> : null}
         </li>; })}</ol>
-        {families.length > 20 ? <nav aria-label="עמודי מבנים"><button className="r29-btn" type="button" disabled={pageIndex === 0} onClick={() => setPage(pageIndex - 1)}>הקודם</button><span>עמוד {pageIndex + 1} מתוך {Math.ceil(families.length / 20)}</span><button className="r29-btn" type="button" disabled={(pageIndex + 1) * 20 >= families.length} onClick={() => setPage(pageIndex + 1)}>הבא</button></nav> : null}
+        {families.length > 20 ? <nav aria-label="עמודי מבנים"><button className="r29-btn" type="button" disabled={pageIndex === 0} onClick={() => setPage(pageIndex - 1)}><StepArrow2029 to="previous" /> הקודם</button><span>עמוד {pageIndex + 1} מתוך {Math.ceil(families.length / 20)}</span><button className="r29-btn" type="button" disabled={(pageIndex + 1) * 20 >= families.length} onClick={() => setPage(pageIndex + 1)}>הבא <StepArrow2029 to="next" /></button></nav> : null}
       </section>
     <details className="els29-discovery-inspection" onToggle={event => { if (event.currentTarget.open) setInspectionVisited(true); }}>
       <summary>בדיקת הסימונים והשוואת מופעים</summary>

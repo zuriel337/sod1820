@@ -37,11 +37,12 @@ const ROOM_TOOL = /^(queue|journal|agents|utm|map)$/;
 
 // The existing readers, loaded with this page only (never with the public bundle).
 async function loadFrontApi() {
-  const [api, visits] = await Promise.all([import("../lib/supabaseApi2029.js"), import("../lib/visits.js")]);
+  const [api, visits, places] = await Promise.all([import("../lib/supabaseApi2029.js"), import("../lib/visits.js"), import("../lib/admin2029/placeApprovals2029.js")]);
   return {
     getRealtimeNow: api.getRealtimeNow, getAdminInbox: api.getAdminInbox, getRetention: api.getRetention,
     adminSuggestionsList: api.adminSuggestionsList, getEntriesDaily: visits.getEntriesDaily,
     getCommandCenter: visits.getCommandCenter, getSystemHealth: visits.getSystemHealth,
+    readPlaceApprovals: () => places.readPlaceApprovals(api.default),
   };
 }
 

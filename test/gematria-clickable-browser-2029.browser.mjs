@@ -9,6 +9,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { startFixture } from './helpers/authBrowserFixture.mjs';
+import { METHODS } from '../src/lib/gematria.js';
 
 const require = createRequire(import.meta.url);
 let pw; for (const name of ['playwright', '@playwright/test']) { try { pw = require(name); break; } catch {} }
@@ -20,7 +21,10 @@ const row = { id: 90077, slug: 'gematria-clickable-browser', title: 'גימטר�
   content: `<p>פתיחה</p>${filler}<p>הנה התגלות בגימטריה מסתתר 1237 כך נאמר.</p><p>משה = 345</p><p>הערך בגימטריה מסתתר 999 לא מתאים לאף ביטוי.</p>${filler}` };
 
 async function visit(width, run) {
-  const fixture = await startFixture({ supabase: async ({ url }) => {
+  const fixture = await startFixture({ supabase: async ({ url, body }) => {
+    // the method values the calculator window waits for, computed by the site's own engine
+    if (url.pathname === '/rest/v1/rpc/fn_method_profile') { const phrase = JSON.parse(body).p_phrase; return { body: METHODS.map(m => ({ method_key: m.key, display_label: m.label || m.key, computed_value: m.fn(phrase) })) }; }
+    if (url.pathname === '/rest/v1/gematria_methods') return { body: [] };
     if (url.pathname === '/rest/v1/posts') { const slug = url.searchParams.get('slug') || ''; return { body: slug && slug.includes(row.slug) ? [row] : [] }; }
     return null;
   } });
@@ -35,7 +39,7 @@ async function visit(width, run) {
 }
 const windowOf = page => page.locator('[role=dialog],[aria-modal=true]').first();
 // the window's tools load lazily ("טוען כלי מספרים…"): the text is read once the number is in it
-const loadedWindow = async (page, needle) => { await page.waitForFunction(n => { const w = document.querySelector('[role=dialog],[aria-modal=true]'); return !!w && w.innerText.includes(n) && !w.innerText.includes('טוען כלי מספרים'); }, needle, { timeout: 20000 }); return windowOf(page).innerText(); };
+const loadedWindow = async (page, needle) => { await page.waitForFunction(n => { const w = document.querySelector('[role=dialog],[aria-modal=true]'); return !!w && w.innerText.includes(n) && !/טוען כלי מספרים|פותח מחשבון/.test(w.innerText); }, needle, { timeout: 20000 }); return windowOf(page).innerText(); };
 
 for (const width of [390, 1280]) {
   test(`[${width}px] the expression and the number of a historical gematria in a stated method open the Number window with that method and return to the reading place`, { timeout: 90000 }, async () => {
@@ -50,11 +54,14 @@ for (const width of [390, 1280]) {
         const before = await page.evaluate(() => window.scrollY);
         await control.focus(); await control.click();
         await windowOf(page).waitFor({ timeout: 15000 });
-        const shown = await loadedWindow(page, '1237');
-        assert.match(shown, /התגלות/, `${name}: the window carries the expression`);
-        assert.match(shown, /1237/, `${name}: the window carries the number`);
-        assert.match(shown, /מסתתר/, `${name}: the stated method is kept in the window`);
-        assert.doesNotMatch(shown, /משה|345/, `${name}: nothing of another gematria`);
+        // ZURIEL 22.12.2026: every gematria opens the one calculator window. It opens on the clicked expression, with the stated method as its current method.
+        const calculator = windowOf(page).locator('#calculator-sheet337');
+        const current = calculator.locator('button.chip[aria-current="true"]');
+        await current.filter({ hasText: '1,237' }).waitFor({ timeout: 20000 });
+        assert.equal(await calculator.locator('input,textarea').first().inputValue(), 'התגלות', `${name}: the window carries the expression, and nothing of another gematria`);
+        assert.equal(await current.count(), 1, `${name}: one current method`);
+        assert.equal(await current.getAttribute('data-m'), 'מסתתר', `${name}: the stated method is kept in the window`);
+        assert.equal(await current.isEnabled(), true, `${name}: the method's value comes from the engine, not from the fast preview`);
         await page.keyboard.press('Escape');
         await windowOf(page).waitFor({ state: 'detached', timeout: 15000 });
         assert.equal(await page.evaluate(() => window.scrollY), before, `${name}: closing returns to the same place in the reading`);

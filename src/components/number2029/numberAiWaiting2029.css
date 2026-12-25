@@ -1,0 +1,30 @@
+/* The number in the middle, its expressions going round it (NumberAiWaiting2029). One memorable moment; everything else stays quiet. */
+.sod29-ai-wait{--gold-ai:var(--gold,var(--s29-accent-text));position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:218px;direction:rtl}
+.sod29-ai-wait-orbit{position:relative;height:178px;margin-inline:auto;width:100%;max-width:340px;transition:opacity .9s ease}
+.sod29-ai-wait-orbit svg{position:absolute;top:50%;left:50%;width:118px;height:118px;transform:translate(-50%,-50%) rotate(-90deg);fill:none;overflow:visible}
+.sod29-ai-wait-orbit circle{stroke:color-mix(in srgb,var(--gold-ai),transparent 82%);stroke-width:1.4}
+.sod29-ai-wait-orbit circle.sod29-ai-wait-arc{stroke:var(--gold-ai);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:22 78;animation:sod29-ai-sweep 1.9s linear infinite;filter:drop-shadow(0 0 5px var(--gold-ai))}
+.sod29-ai-wait-orbit>b{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:34px;line-height:1;font-weight:900;color:var(--s29-ink);font-variant-numeric:tabular-nums;text-shadow:0 0 24px color-mix(in srgb,var(--gold-ai),transparent 45%);animation:sod29-ai-breathe 2.6s ease-in-out infinite}
+.sod29-ai-wait-ring{position:absolute;inset:0;animation:sod29-ai-turn 22s linear infinite}
+.sod29-ai-wait-ring span{position:absolute;top:50%;left:50%;width:0;height:0;transform:rotate(var(--a)) translate(0,-70px)}
+.sod29-ai-wait-ring i{position:absolute;transform:translate(-50%,-50%) rotate(calc(-1 * var(--a)));font-style:normal}
+.sod29-ai-wait-ring em{display:block;white-space:nowrap;font-style:normal;font-size:14px;font-weight:700;color:var(--gold-ai);animation:sod29-ai-turn 22s linear infinite reverse,sod29-ai-glow 3s ease-in-out infinite;animation-delay:0s,calc(var(--i) * .45s)}
+.sod29-ai-wait-stations{display:flex;justify-content:center;gap:6px;margin:0;padding:6px 0 4px;list-style:none}
+.sod29-ai-wait-stations li{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--s29-muted);opacity:.55;white-space:nowrap}
+.sod29-ai-wait-stations li+li::before{content:"";width:14px;height:1px;background:currentColor;opacity:.6}
+.sod29-ai-wait-stations li::after{content:"";order:-1;width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor}
+.sod29-ai-wait-stations li+li::before{order:-2}
+.sod29-ai-wait-stations li[data-state="done"]{opacity:.85}
+.sod29-ai-wait-stations li[data-state="done"]::after{background:currentColor}
+.sod29-ai-wait-stations li[data-state="now"]{opacity:1;color:var(--gold-ai);font-weight:800}
+.sod29-ai-wait-stations li[data-state="now"]::after{background:currentColor;box-shadow:0 0 0 0 currentColor;animation:sod29-ai-ping 1.6s ease-out infinite}
+/* Once sentences arrive the circle steps back behind them: nothing below jumps, and the reader's eye moves to the text. */
+.sod29-ai-wait[data-phase="writing"] .sod29-ai-wait-orbit{position:absolute;inset:34px 0 auto;margin-inline:auto;opacity:.13;z-index:-1}
+.sod29-ai-wait section p{animation:sod29-ai-arrive .6s ease both}
+@keyframes sod29-ai-turn{to{transform:rotate(360deg)}}
+@keyframes sod29-ai-sweep{to{stroke-dashoffset:-100}}
+@keyframes sod29-ai-breathe{50%{transform:translate(-50%,-50%) scale(1.07)}}
+@keyframes sod29-ai-glow{50%{text-shadow:0 0 12px var(--gold-ai)}}
+@keyframes sod29-ai-ping{to{box-shadow:0 0 0 8px transparent}}
+@keyframes sod29-ai-arrive{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.sod29-ai-wait *,.sod29-ai-wait *::after{animation:none!important;transition:none!important}}

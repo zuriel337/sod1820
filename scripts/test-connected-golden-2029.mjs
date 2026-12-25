@@ -19,7 +19,7 @@ assert.match(app,/path="\/post\/:slug"/);
 assert.match(home,/Home2029/);
 assert.equal(/SurfaceSectionNav2029|PostSemanticLegend2029/.test(post),false,"the Post carries no section tabs and no legend (ZURIEL 25.11.2026)");
 assert.equal(/<ReadingContextRail2029/.test(post),false);
-assert.match(frame,/showContextRail \? <SurfaceContextRail2029[\s\S]{0,600}?onAskRaziel=\{razielLocked \? null :/);
+assert.match(frame,/showContextRail && !\(hereOpen && narrow\) \? <React\.Suspense fallback=\{null\}><SurfaceContextRail2029[\s\S]{0,600}?onAskRaziel=\{razielLocked \? null :/);
 // The in-page rail and the mobile context sheet both honour the Raziel lock.
 assert.ok((frame.match(/<SurfaceContextRail2029[\s\S]{0,900}?onAskRaziel=\{razielLocked \? null :/g) || []).length >= 2);
 assert.match(rail,/שאל את רזיאל/);
@@ -38,7 +38,7 @@ assert.match(frame,/use2029Palette\(experience\?\.experience\?\.environmentRole 
 assert.match(frame,/<Palette2029Provider value=\{palette\}>/);
 assert.match(paletteHook,/resolve2029Palette\(preset, environmentRole\)/);
 assert.match(palette,/RESEARCH_LAB_V2/);
-const LAB_PAGE_BG = { light: "#EEF5FF", parchment: "#F3EEE4", dark: "#0B0907" };
+const LAB_PAGE_BG = { light: "#EEF5FF", parchment: "#F3EEE4", dark: "#050B1D" };
 for (const [preset, pageBg] of Object.entries(LAB_PAGE_BG)) {
   const lab = resolve2029Palette(preset, "research_lab");
   assert.equal(lab.pageBg, pageBg, `research_lab pageBg in ${preset}`);

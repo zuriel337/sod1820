@@ -1,0 +1,8 @@
+3500c3500
+< var W = (stems) => new RegExp(`(?<![\u05D0-\u05EA])[\u05D5\u05D1\u05DB\u05DC\u05DE\u05E9\u05D4]{0,2}(?:${stems})`, "u"), NAME_READING_BLOCKED = Object.freeze([
+---
+> var W = (stems) => new RegExp(`(?<![\u05D0-\u05EA])[\u05D5\u05D1\u05DB\u05DC\u05DE\u05E9\u05D4]{0,2}(?:${stems})(?![\u05D0-\u05EA])`, "u"), NAME_READING_BLOCKED = Object.freeze([
+3508c3508
+<   ["money", /עשיר|עושר|יתעשר|תתעשר|ירוויח|תרוויח|הון עתק|מיליון|עוני|פשיטת רגל|ממון|ממוני|נכסים|דחקות|מחסור|כסף|משכורת|שקל|דולר|₪|\$|wealth|money|\brich\b|\bpoor\b|income/iu],
+---
+>   ["money", /עשיר|עושר|יתעשר|תתעשר|ירוויח|תרוויח|הון עתק|מיליון|עוני|פשיטת רגל|ממון|ממוני|נכסים|דחקות|מחסור|כסף|משכורת|(?<![א-ת])[ובכלשה]{0,2}שקל(?:ים)?(?![א-ת])|דולר|₪|\$|wealth|money|\brich\b|\bpoor\b|income/iu],

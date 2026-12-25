@@ -147,11 +147,17 @@ jobs:
           persist-credentials: false
       - name: Build the base using the same runtime and compare every shell metric
         if: github.event_name == 'pull_request'
+        # The live base is the palace, built with this switch. The head builds the palace without it, so both sides are the same design.
+        env:
+          VITE_ROYAL_FOUNDATION_PREVIEW: 'true'
         run: |
           (cd .speed-base && npm ci --no-audit --no-fund && npm run build)
           SHELL_BUDGET_ENFORCE=1 node scripts/test-2029-shell-budget.mjs --base-dist .speed-base/dist
       - name: Compare the public reading build in the same deployment profile
         if: github.event_name == 'pull_request'
+        # The live base is the palace, built with this switch. The head builds the palace without it, so both sides are the same design.
+        env:
+          VITE_ROYAL_FOUNDATION_PREVIEW: 'true'
         run: |
           (cd .speed-base && node scripts/build-public-reading-production.mjs)
           node scripts/build-public-reading-production.mjs
@@ -162,6 +168,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           VITE_HOME_2029_ENABLED: 'true'
           VITE_PUBLIC_FOUNDATION_PREVIEW: 'true'
+          VITE_ROYAL_FOUNDATION_PREVIEW: 'true'
         run: |
           export BEFORE_DIST="$RUNNER_TEMP/speed-before" AFTER_DIST="$RUNNER_TEMP/speed-after" OUT="$RUNNER_TEMP/speed-results"
           (cd .speed-base && npx --no-install vite build --outDir "$BEFORE_DIST")
@@ -192,7 +199,7 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: G1 capability sources, generated actions and existing surface regressions
         run: |
-          node --test test/site-action-routes-2029.test.mjs test/site-e2e-map.test.mjs test/els-capability-register.test.mjs test/system-self-model-2029.test.mjs test/site-link-registry.test.mjs test/raziel-site-links.test.mjs test/world-group-source-link-privacy.test.mjs test/community-calculator-continuity-2029.test.mjs test/discovery-center-2029.test.mjs test/writer-discovery-continuity-2029.test.mjs
+          node --test test/frame-action-identity-2029.test.mjs test/page-action-identity-2029.test.mjs test/one-search-337.test.mjs test/owner-name-337.test.mjs test/royal-palace-default-2029.test.mjs test/site-action-routes-2029.test.mjs test/site-e2e-map.test.mjs test/els-capability-register.test.mjs test/system-self-model-2029.test.mjs test/site-link-registry.test.mjs test/raziel-site-links.test.mjs test/world-group-source-link-privacy.test.mjs test/community-calculator-continuity-2029.test.mjs test/discovery-center-2029.test.mjs test/writer-discovery-continuity-2029.test.mjs
       - name: Server document metadata parity (crawler, AI and social documents for public routes, including the Beit Midrash learning area)
         run: node scripts/test-2029-server-seo-ai-parity.mjs
       - name: Beit Midrash strips move only themselves, never the page
@@ -218,6 +225,13 @@ jobs:
       - name: Number page contracts, the rest of the suite (reading order, provenance, parallel projection, method experience, identity overlap, calculator return, public research)
         run: >
           node --test
+          test/gematria-finding-identity-337.test.mjs
+          test/calculator-saved-method-337.test.mjs
+          test/number-cut-address-337.test.mjs
+          test/research-collections-337.test.mjs
+          test/research-path-autosave-337.test.mjs
+          test/research-path-conflict-337.test.mjs
+          test/research-path-station-337.test.mjs
           test/number-ai-analysis-2029.test.mjs
           test/number-anchor-universal-finding.test.mjs
           test/number-calculator-return-2029.test.mjs
@@ -357,7 +371,7 @@ jobs:
       - name: Calculator contracts, mounted (equals-preview lifecycle, community calculator runtime and continuity; react-test-renderer is a test-only helper, pinned, with no package or lockfile change)
         run: |
           npm install --no-save --package-lock=false react-test-renderer@19.3.0
-          node --test test/calculator-equals-preview-lifecycle.test.mjs test/community-calculator-runtime-2029.test.mjs test/community-calculator-continuity-2029.test.mjs test/discovery-ticker-2029.test.mjs
+          node --test test/calculator-equals-preview-lifecycle.test.mjs test/community-calculator-runtime-2029.test.mjs test/community-calculator-continuity-2029.test.mjs test/discovery-ticker-2029.test.mjs test/ticker-verses-2029.test.mjs test/river16-public-2029.test.mjs
       # These contracts also depend on Home, saved-library and transport changes outside ELS's path filter.
       - name: Previously unwired ELS contracts and mounted save privacy (every PR)
         run: >-
@@ -374,7 +388,7 @@ jobs:
       - name: Post document speed (the spellings of one post address are requested together; first-spelling preference, failure fall-through, 503/404 answers and single-request cases unchanged)
         run: node --test test/post-document-slug-variants-20261115.test.mjs
       - name: Reading-mode research and continuity contracts (verified-principal research provider, exact historical pages, root vercel.json content pin; previously unwired, drifted from approved changes and repaired; the research provider test mounts the real provider and needs react-test-renderer from the step above)
-        run: node --test test/doc37-research-reading-access.test.mjs test/public-continuity-closure-2029.test.mjs test/doc37-mixed-page-readiness.test.mjs
+        run: node --test test/doc37-research-reading-access.test.mjs test/research-path-member-337.test.mjs test/public-continuity-closure-2029.test.mjs test/doc37-mixed-page-readiness.test.mjs
       - name: Post at its original address starts its source read with the page code (the real entry function against stubbed hooks; the build without the public release keeps the plain page)
         run: node --test test/post-root-address-entry-20261115.test.mjs
       - name: Preview worker admission policy (Preview-only write allow-list, 28 cases; repaired fixture, no product change)
@@ -385,6 +399,7 @@ jobs:
         run: >
           node --test
           test/admin-open-destinations-2029.test.mjs
+          test/action-access-337.test.mjs
           test/footer-2029.test.mjs
           test/profile-notifications-hash-2029.test.mjs
           test/unlocked-2029-preview-boundary.test.mjs
@@ -780,7 +795,7 @@ jobs:
           node -e "require('@playwright/test').chromium.launch().then((b) => b.close())" || npx playwright install-deps chromium
         if: steps.select.outputs.heavy == 'true'
       - name: Sign-in acceptance in a real browser
-        run: node --test test/auth-browser-acceptance-2029.browser.mjs test/auth-storage-browser-2029.browser.mjs test/auth-lazy-2029.browser.mjs test/research-reading-admission-2029.browser.mjs
+        run: node --test test/auth-browser-acceptance-2029.browser.mjs test/auth-storage-browser-2029.browser.mjs test/auth-lazy-2029.browser.mjs test/research-reading-admission-2029.browser.mjs test/guest-keep-337.browser.mjs test/soft-offer-337.browser.mjs
         env:
           AUTH_EVIDENCE_DIR: ${{ runner.temp }}/auth-evidence
         if: steps.select.outputs.heavy == 'true'
@@ -807,6 +822,12 @@ jobs:
         if: steps.select.outputs.heavy == 'true'
       - name: Combined pending release (theme glyph, responsive Home media, late Community updates; real worker and CSP, isolated)
         run: node --test test/pending-release-20261119.browser.mjs
+        if: steps.select.outputs.heavy == 'true'
+      - name: Every action of the palace frame and of the pages is found by its fixed identity, and every control has a name of its own
+        run: node --test --test-concurrency=1 test/frame-action-identity-2029.browser.mjs test/page-action-identity-2029.browser.mjs
+        if: steps.select.outputs.heavy == 'true'
+      - name: One search - the header, the Home and the Hall give the same results, and a closed area is offered in none (package 17)
+        run: node --test test/one-search-337.browser.mjs test/owner-name-337.browser.mjs
         if: steps.select.outputs.heavy == 'true'
       - name: Community chat keeps one emblem under the shared frame intro (real artifact, mobile/desktop)
         run: node --test test/community-single-emblem-2029.browser.mjs

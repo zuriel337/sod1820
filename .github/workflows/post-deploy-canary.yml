@@ -72,6 +72,17 @@ jobs:
           echo "url=$URL" >> "$GITHUB_OUTPUT"
           echo "kind=$KIND" >> "$GITHUB_OUTPUT"
           echo "skip=$SKIP" >> "$GITHUB_OUTPUT"
+      - name: A run that checked nothing is not evidence
+        if: steps.target.outputs.skip == 'true'
+        env:
+          EVENT: ${{ github.event_name }}
+          TARGET_SHA: ${{ steps.target.outputs.sha }}
+        run: |
+          MESSAGE="canary NOT RUN for $TARGET_SHA: the daily budget is spent. This run is not evidence; read the sod1820/post-deploy-canary commit status."
+          echo "$MESSAGE" >> "$GITHUB_STEP_SUMMARY"
+          # Somebody asked for this run and will read its colour; the schedule asked for nothing.
+          if [ "$EVENT" = "workflow_dispatch" ]; then echo "::error::$MESSAGE"; exit 1; fi
+          echo "::warning::$MESSAGE"
       - name: Detect the edge security probe layer at the deployed SHA
         id: probe_layer
         if: steps.target.outputs.skip != 'true'

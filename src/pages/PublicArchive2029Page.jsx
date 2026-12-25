@@ -1,4 +1,5 @@
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
+import StepArrow2029 from "../components/experience2029/StepArrow2029.jsx";
 import React, { useEffect, useState } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { legacyArchiveContinuation2029 } from "../lib/legacyArchiveContinuation2029.js";
@@ -46,37 +47,37 @@ function ArchiveReader({ search }) {
         <p>{description}</p>
         <form key={search} className="sod29-input-row" action="/archive" method="get">
           {imageTab && <input type="hidden" name="tab" value={imageTab} />}
-          <label>שנת התיעוד <input name="year" type="number" min="1000" max="9998" required
+          <label>שנת התיעוד <input className="sod29-input" name="year" type="number" min="1000" max="9998" required
             placeholder="2025" defaultValue={new URLSearchParams(search).get("year") || ""} /></label>
-          <button className="sod29-action" type="submit">הצגת השנה</button>
+          <button data-action-id="archive.year" className="sod29-action" type="submit">הצגת השנה</button>
         </form>
         <nav className="sod29-actions" aria-label="עיון במקורות">
-          {firstYear && <a className="sod29-action" href={`#archive-${firstYear.key}`}>לפי שנה</a>}
-          {firstTopic && <a className="sod29-action" href={`#archive-${firstTopic.key}`}>לפי נושא</a>}
-          {search && <Link className="sod29-action" to="/archive">לארכיון המלא</Link>}
-          {imageTab !== "pool" && <Link className="sod29-action" to="/archive?tab=pool">מאגר התמונות</Link>}
-          {imageTab !== "cascade" && <Link className="sod29-action" to="/archive?tab=cascade">אוצרות הגילוי</Link>}
-          <Link className="sod29-action" to="/gallery">לגלריות ולתמונות</Link>
-          <Link className="sod29-action" to="/post">לכל הפוסטים</Link>
-          <Link className="sod29-action" to="/reality">לזרם המציאות</Link>
+          {firstYear && <a data-action-id="archive.years" className="sod29-action" href={`#archive-${firstYear.key}`}>לפי שנה</a>}
+          {firstTopic && <a data-action-id="archive.topics" className="sod29-action" href={`#archive-${firstTopic.key}`}>לפי נושא</a>}
+          {search && <Link data-action-id="archive.all" className="sod29-action" to="/archive">לארכיון המלא</Link>}
+          {imageTab !== "pool" && <Link data-action-id="archive.images" className="sod29-action" to="/archive?tab=pool">מאגר התמונות</Link>}
+          {imageTab !== "cascade" && <Link data-action-id="archive.treasures" className="sod29-action" to="/archive?tab=cascade">אוצרות הגילוי</Link>}
+          <Link data-action-id="archive.gallery" className="sod29-action" to="/gallery">לגלריות ולתמונות</Link>
+          <Link data-action-id="archive.posts" className="sod29-action" to="/post">לכל הפוסטים</Link>
+          <Link data-action-id="archive.reality" className="sod29-action" to="/reality">לזרם המציאות</Link>
         </nav>
       </header>
       {failed ? <div className="sod29-section" role="alert"><p>לא ניתן לטעון את האוספים כרגע.</p>
-        <button className="sod29-action" onClick={() => { setResult(null); setAttempt(n => n + 1); }}>ניסיון נוסף</button></div>
+        <button data-action-id="archive.retry" className="sod29-action" onClick={() => { setResult(null); setAttempt(n => n + 1); }}>ניסיון נוסף</button></div>
         : !data ? <p role="status">טוען אוספים…</p> : <>
           {data.selectionNotice && <p className="sod29-section" role="status">{data.selectionNotice}</p>}
           {!data.collections.length && !data.selectionNotice && <p className="sod29-section" role="status">לא נמצא תיעוד בבחירה זו.</p>}
           {data.collections.map(collection => <section key={collection.key} id={`archive-${collection.key}`} className="sod29-section" data-archive-collection={collection.key}>
             <h2>{collection.title}</h2>
             <ul className="sod29-list">{collection.items.map(item =>
-              <li key={item.href}><Link className="sod29-row" to={item.href}>{item.title}</Link></li>)}</ul>
-            {!data.year && collection.key.startsWith("year-") && <Link className="sod29-action"
+              <li key={item.href}><Link data-action-id="archive.open" className="sod29-row" to={item.href}>{item.title}</Link></li>)}</ul>
+            {!data.year && collection.key.startsWith("year-") && <Link data-action-id="archive.fullyear" className="sod29-action"
               to={publicArchiveHref2029(collection.title)}>לכל התיעוד משנת {collection.title}</Link>}
           </section>)}
           {data.partialMedia && <p role="status">לא ניתן לטעון כרגע את קישורי התמונות שבנושאים.</p>}
           {!data.selectionNotice && (data.hasMore || data.page > 1) && <nav className="sod29-actions" aria-label="עמודי פרסומים בארכיון">
-            {data.page > 1 && <Link className="sod29-action" to={publicArchiveHref2029(data.year, data.page - 1, data.tab)}>לעמוד הקודם</Link>}
-            {data.hasMore && <Link className="sod29-action" to={publicArchiveHref2029(data.year, data.page + 1, data.tab)}>לעמוד הבא</Link>}
+            {data.page > 1 && <Link data-action-id="archive.previous" className="sod29-action" to={publicArchiveHref2029(data.year, data.page - 1, data.tab)}><StepArrow2029 to="previous" /> לעמוד הקודם</Link>}
+            {data.hasMore && <Link data-action-id="archive.next" className="sod29-action" to={publicArchiveHref2029(data.year, data.page + 1, data.tab)}>לעמוד הבא <StepArrow2029 to="next" /></Link>}
           </nav>}
         </>}
     </article>

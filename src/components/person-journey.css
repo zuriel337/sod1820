@@ -8,7 +8,7 @@
   --pj-accent:var(--s29-accent,var(--accent,var(--ink)));
   --pj-accent-text:var(--s29-accent-text,var(--pj-accent));
   --pj-accent-btn:var(--s29-accent-btn,var(--pj-accent));
-  --pj-on-accent:var(--s29-on-accent,var(--bg));
+  --pj-on-accent:var(--s29-on-accent-btn,var(--bg));
   --pj-glow:var(--s29-glow,var(--pj-accent));
   --pj-gold:var(--pj-accent-text);
   display:grid;
@@ -708,7 +708,7 @@
 .person-journey-hint-explanation>div{display:grid;gap:3px}.person-journey-hint-explanation small{color:var(--pj-soft);line-height:1.55}.person-journey-hint-explanation button{display:inline-flex;min-height:44px;align-items:center;justify-content:center;border:1px solid var(--pj-accent-btn);border-radius:999px;padding:8px 14px;background:var(--pj-accent-btn);color:var(--pj-on-accent);text-decoration:none}.person-journey-hint-explanation button:disabled{cursor:not-allowed;opacity:.58}.person-journey-hint-explanation>p{grid-column:1/-1;margin:0}
 .person-journey-hint-media{grid-column:1/-1;display:grid;gap:12px;width:100%;border-top:1px solid var(--pj-line);padding-top:14px}
 .person-journey-hint-media>header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.person-journey-hint-media>header>div{display:grid;gap:3px}.person-journey-hint-media>header small,.person-journey-hint-media>small,.person-journey-hint-media figcaption{color:var(--pj-soft);font-size:var(--s29-type-small,15px);line-height:1.55}.person-journey-hint-media>header>span{border:1px solid var(--pj-line);border-radius:999px;padding:5px 10px;color:var(--pj-soft);font-size:var(--s29-type-small,15px)}
-.person-journey-hint-media figure{display:grid;gap:7px;margin:0}.person-journey-hint-media img{display:block;width:100%;max-height:360px;border:1px solid var(--pj-line);border-radius:16px;background:var(--pj-panel-soft);object-fit:contain}.person-journey-hint-media-reading{border:1px solid var(--pj-line);border-radius:13px;padding:11px;color:var(--pj-soft);background:var(--pj-panel-soft)}
+.person-journey-hint-media figure{display:grid;gap:7px;margin:0}.person-journey-hint-media img{display:block;width:100%;max-height:360px;border:1px solid var(--pj-line);border-radius:0;background:var(--pj-panel-soft);object-fit:contain}.person-journey-hint-media-reading{border:1px solid var(--pj-line);border-radius:13px;padding:11px;color:var(--pj-soft);background:var(--pj-panel-soft)}
 .person-journey-hint-media-actions{display:flex!important;align-items:center;flex-wrap:wrap;gap:8px}.person-journey-hint-media-input{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;clip-path:inset(50%)!important}.person-journey-hint-media-actions label,.person-journey-hint-media-actions button,.person-journey-hint-media .person-journey-error button,.person-journey-hint-media-pending button{display:inline-flex;min-height:44px;align-items:center;justify-content:center;border:1px solid var(--pj-line);border-radius:999px;padding:8px 13px;background:var(--pj-panel);color:var(--pj-ink);cursor:pointer}.person-journey-hint-media-actions label{border-color:var(--pj-accent-btn);background:var(--pj-accent-btn);color:var(--pj-on-accent)}.person-journey-hint-media-actions label[aria-disabled="true"]{cursor:not-allowed;opacity:.58}.person-journey-hint-media-input:focus-visible+label{outline:3px solid var(--s29-focus-ring,var(--pj-accent-btn));outline-offset:3px}
 .person-journey-hint-media-pending{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--pj-line);border-radius:13px;padding:11px;background:var(--pj-panel-soft)}.person-journey-hint-media .person-journey-error{display:flex;align-items:center;justify-content:space-between;gap:10px}.person-journey-hint-media .sod-canonical-progress{margin:0}
 .person-journey-empty,.person-journey-state,.person-journey-error{
@@ -841,7 +841,7 @@
 
 /* 3. IBM Plex Mono: numeric sequences, calculation values and progress only. */
 .person-journey.is-2029:not(#pj-v2) :is(.person-journey-numeric,time,bdi,.person-journey-focal strong,.person-journey-fact-grid strong:not(.is-text),.person-journey-capability-summary strong:not(.is-text),.person-journey-section-head small,.person-journey-family-research-grid dd,.person-journey-family-scope footer strong,.person-journey-family-sources article>strong){
-  font-family:var(--s29-font-numeric,"IBM Plex Mono","Roboto Mono","Courier New",monospace);
+  font-family:var(--s29-font-numeric,"IBM Plex Mono","Roboto Mono","IBM Plex Mono",monospace);
   font-variant-numeric:tabular-nums;
   letter-spacing:0;
 }
@@ -886,7 +886,7 @@
 
 /* 9b. Numeric structural slots (counters, dates, progress, ordinals) use the numeric face. */
 .person-journey.is-2029:not(#pj-v2) :is(.person-journey-maps>header>span,.person-journey-expression-matrix>header>span,.person-journey-relation-list>header>span,.life-time-map>header>span,.life-time-words>header>span,.life-time-words>header>div>small,.birth-map-spatial-details>article>b,.person-journey-guide-progress>span,.person-journey-guide-progress>strong,.person-journey-map-overview>article>strong,dl>div>dd,.person-journey-path-map li>i,.person-journey-expression-matrix>div>article>span,.person-journey-creation-triad>article>strong,.person-journey-creation-counts>span>b,.person-journey-creation-map>header>span,.life-time-intervals>div>article>b){
-  font-family:var(--s29-font-numeric,"IBM Plex Mono","Roboto Mono","Courier New",monospace);
+  font-family:var(--s29-font-numeric,"IBM Plex Mono","Roboto Mono","IBM Plex Mono",monospace);
   font-variant-numeric:tabular-nums;
   letter-spacing:0;
 }

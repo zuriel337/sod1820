@@ -1,3 +1,4 @@
+import { RoyalHeading } from "./RoyalMethods2029.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import { askRaziel } from "../../lib/supabaseApi2029.js";
 import { emit } from "../../lib/events.js";
@@ -68,7 +69,7 @@ export default function CalculatorAiAnalysis2029({ selection, ledger = null, sam
   return (
     <section className="sod29-calcpro-ai" data-experience-capability="calculator-ai-analysis" aria-label="ניתוח AI של השיטה">
       <header>
-        <b>ניתוח AI של השיטה · רזיאל</b>
+        <RoyalHeading label="ניתוח AI של השיטה · רזיאל" />
         <small>פרשנות, לא תוצאת חישוב. רץ רק בלחיצה.</small>
       </header>
       {!done ? (

@@ -27,6 +27,14 @@ export const POST_ARTICLE_FRAME_ATTRIBUTES = Object.freeze({
   "data-frame-reduced-motion": "false",
 });
 
+// The palace's own light in the room of a Post (royalShell2029.css: --bg, --fg and --gold of each theme, room light 3). The first document has no palace shell yet, so its
+// opening and its ground (post2029-royal-gate.css) read the same three roles from here; test/post-royal-gate-337.test.mjs holds the two together.
+export const POST_ARTICLE_ROYAL_LIGHT_2029 = Object.freeze({
+  dark: Object.freeze({ "--bg": "color-mix(in srgb,#0b698f 9%,#030a1b)", "--fg": "#faf9f4", "--gold": "#ffdc99" }),
+  light: Object.freeze({ "--bg": "#f6f9ff", "--fg": "#122546", "--gold": "#764717" }),
+  parchment: Object.freeze({ "--bg": "#f7e9ce", "--fg": "#122546", "--gold": "#744411" }),
+});
+
 // The palette part of the frame's token style for a preset (SystemFrame2029 shellStyle, same names, same order).
 export function postArticleFramePaletteStyle2029(preset) {
   const palette = resolve2029Palette(preset, ENVIRONMENT);
@@ -37,7 +45,8 @@ export function postArticleFramePaletteStyle2029(preset) {
     ["--s29-accent-secondary", palette.accentSecondary], ["--s29-discovery", palette.accentDiscovery], ["--s29-focus-ring", palette.focusRing],
     ["--s29-warm-accent", palette.warmAccent], ["--s29-brand-sapphire", palette.brandSapphire], ["--s29-brand-gold", palette.brandGold],
     ["--s29-brand-glow", palette.brandGlow], ["--s29-hero", palette.heroNum], ["--s29-ink", palette.ink], ["--s29-muted", palette.inkSoft],
-    ["--s29-glow", palette.glow], ["--s29-on-accent", palette.onAccent], ["--s29-accent-btn", palette.accentBtn],
+    ["--s29-glow", palette.glow], ["--s29-on-accent", palette.onAccent], ["--s29-accent-btn", palette.accentBtn], ["--s29-on-accent-btn", palette.onAccentBtn],
+    ...Object.entries(POST_ARTICLE_ROYAL_LIGHT_2029[preset] || POST_ARTICLE_ROYAL_LIGHT_2029.dark),
   ].map(([name, value]) => `${name}: ${value};`).join(" ");
 }
 
@@ -63,7 +72,24 @@ const escapeAttribute = value => String(value ?? "").replace(/[&<>"']/g, char =>
 // the store itself still runs and writes as before). Without scripts the document stays on the default preset, as the CSS defines it.
 export const POST_ARTICLE_THEME_SCRIPT = "<script data-sod-article-first-theme>(function(){var d=document.documentElement,ok=/^(light|parchment|dark)$/,v=null;"
   + "try{var s=localStorage;v=s.getItem(\"sod2029:theme-preset\");if(!ok.test(v||\"\")&&s.getItem(\"sod2029:theme-preset-seeded\")==null)v=s.getItem(\"sod-theme\")}catch(e){}"
-  + "d.setAttribute(\"data-theme-2029\",ok.test(v||\"\")?v:\"dark\")})()</script>";
+  + "try{var a=JSON.parse(s.getItem('sod2029:display'));if(a){"
+  + "if(a.text==='large'||a.text==='larger')d.setAttribute('data-s29-text',a.text);"
+  + "if(a.reading===true||a.layout==='read')d.setAttribute('data-s29-reading','true');"
+  + "if(a.layout==='focus'&&!a.reading)d.setAttribute('data-s29-layout','focus');"
+  + "if(a.contrast===true)d.setAttribute('data-s29-contrast','true')}}catch(e){}"
+  + "d.setAttribute(\"data-theme-2029\",ok.test(v||\"\")?v:\"dark\")})()</script>"
+  // The first document has no React shell yet. Keep its reading metrics in
+  // sync with the hydrated surface, even before the full stylesheet arrives.
+  + `<style data-sod-reading-prefs>
+html[data-s29-text=large]{font-size:115%!important}
+html[data-s29-text=larger]{font-size:130%!important}
+html[data-s29-text] .surface-post .sod29-reading-source :is(p,li,blockquote){font-size:1rem!important;line-height:1.55!important;overflow-wrap:anywhere}
+html[data-s29-reading] .surface-post .sod29-content :is(p,blockquote,article li){max-inline-size:64ch;line-height:1.95!important;letter-spacing:.015em;word-spacing:.08em;margin-inline:auto;overflow-wrap:anywhere}
+html[data-s29-layout=focus] .surface-post .sod29-content{max-inline-size:74ch;margin-inline:auto}
+html[data-s29-contrast] .surface-post .sod29-reading-source{color:#fff!important;background-color:#050915!important}
+html[data-s29-contrast]:not([data-theme-2029=dark]) .surface-post .sod29-reading-source{color:#070d1c!important;background-color:white!important}
+html[data-s29-contrast] .surface-post .sod29-reading-source :is(p,li,a,span){color:inherit!important;background-color:inherit!important}
+</style>`;
 
 // The frame's opening tag and its token style for the preset on <html> (a small script inside the frame; without scripts: the default preset).
 export function postArticleFrameOpen2029(extraAttributes = {}) {

@@ -35,7 +35,7 @@ test("single pinned region: one rail mounted by the shared frame, no second draw
   // existing mobile Context sheet are the only two projections.
   assert.equal((frame.match(/<SurfaceContextRail2029/g) || []).length, 2);
   assert.equal((frame.match(/<SurfaceContextRail2029\s+sheet/g) || []).length, 1);
-  assert.match(frame, /showContextRail \? <SurfaceContextRail2029/);
+  assert.match(frame, /showContextRail && !\(hereOpen && narrow\) \? <React\.Suspense fallback=\{null\}><SurfaceContextRail2029/);
   assert.doesNotMatch(frame, /<CompanionPanel2029|companionHasContext/);
   assert.doesNotMatch(post + topic, /<SurfaceContextRail2029|<ContextualInspector2029/);
 });

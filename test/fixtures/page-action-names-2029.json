@@ -1,0 +1,10 @@
+{
+  "note": "Accessible names that were already repeated when the page check was written (package 15, second scope). Each entry covers one finding, of its own size or smaller. The list may only shrink: nothing is added to make a check pass.",
+  "findings": [
+    { "state": "broadcasts", "kind": "repeated", "controls": { "history.open": 2 }, "why": "two channels each offer 'all the updates of the channel' without the channel's name" },
+    { "state": "topic", "kind": "repeated", "controls": { "topic.number": 1, "topic.value": 1 }, "why": "the topic's number, once at the top and once in its calculation" },
+    { "state": "topic", "kind": "repeated", "controls": { "topic.raziel": 1, "topic.step": 1 }, "why": "the closed Raziel button is drawn twice" },
+    { "state": "topic", "kind": "repeated", "controls": { "topic.equation": 2 }, "why": "one expression calculated in two methods; the method is outside the button's name" },
+    { "state": "display window", "kind": "repeated", "controls": { "display.choice": 2 }, "why": "'automatic' is a choice in two different settings, and the setting is outside the button's name" }
+  ]
+}

@@ -4,6 +4,9 @@
 // available yet (or fails) yields null and the surface draws nothing: no zero is ever invented and no old wall is used as a fallback.
 // Counts are by type and never summed; a writer appears (name, link, credit) only when the server says the profile is public.
 import { supabase } from "../supabase.js";
+import { isOwnerName, publicCreditName, publicSpeakerName } from "../publicIdentity.js";
+// A writer's name and link travel together; the owner's discovery stays the system's, without a name (publicIdentity.js).
+const publicCredit = (name, slug) => ({ creditName: publicCreditName(name) || null, creditSlug: isOwnerName(name) ? null : slug || null });
 
 export const DISCOVERY_FEED_TTL_MS = 60 * 1000;
 export const DISCOVERY_STATS_TTL_MS = 10 * 60 * 1000;
@@ -82,7 +85,7 @@ export function discoveryWorldActivity(activity) {
     return [{ id: row.id, finding, at, sourceAt: activityTime(row.source_at), kind: row.kind, kindLabel: ACTIVITY_KINDS[row.kind],
       type: row.type, typeLabel: Object.hasOwn(ACTIVITY_TYPES, row.type) ? ACTIVITY_TYPES[row.type] : ACTIVITY_TYPES.research, source: cipher ? "cipher" : "research", phrase: row.phrase,
       method: typeof row.method === "string" ? row.method : null,
-      value: Number.isSafeInteger(row.value) ? row.value : null, creditName: row.credit_name || null, creditSlug: row.credit_slug || null,
+      value: Number.isSafeInteger(row.value) ? row.value : null, ...publicCredit(row.credit_name, row.credit_slug),
       href: cipher ? `/codes/${encodeURIComponent(cipher)}` : `/world?finding=${finding}#finding-${finding}` }];
   }).sort((a, b) => (Date.parse(b.at) - Date.parse(a.at)) || b.at.localeCompare(a.at) || b.id.localeCompare(a.id));
   const identities = new Set();
@@ -112,7 +115,7 @@ const discovery = row => row && row.phrase && Number.isFinite(Number(row.value))
   id: String(row.id), phrase: String(row.phrase), value: Number(row.value), createdAt: row.created_at || null,
   // The identity of a discovery is phrase + method + value (ZURIEL 26.11.2026): the method and its value come from the engine through the reader, never always "regular".
   method: row.method || "רגיל", methodLabel: row.method_label || row.method || "רגיל",
-  creditName: row.credit_name || null, creditSlug: row.credit_slug || null,
+  ...publicCredit(row.credit_name, row.credit_slug),
 } : null;
 
 /** The newest ten discoveries bundled by number + writer, exactly in the server's order (active anchors first, then the rest, each tier
@@ -123,7 +126,7 @@ export function discoveryGroups(rows) {
     const members = (Array.isArray(row?.members) ? row.members : [])
       .map(member => discovery({ ...member, credit_name: row.credit_name, credit_slug: row.credit_slug })).filter(Boolean);
     if (!members.length || !Number.isSafeInteger(Number(row.value))) return null;
-    return { value: Number(row.value), creditName: row.credit_name || null, creditSlug: row.credit_slug || null,
+    return { value: Number(row.value), ...publicCredit(row.credit_name, row.credit_slug),
       latestAt: row.latest_at || members[0].createdAt, count: members.length,
       total: Math.max(members.length, count(row.total_count) || 0), anchor: row.is_anchor === true, members };
   }).filter(Boolean);
@@ -140,10 +143,10 @@ export function discoveryModel(feed) {
   const featuredWith = (Array.isArray(feed.featured_with) ? feed.featured_with : []).map(discovery).filter(Boolean).slice(0, 2);
   const latest = (Array.isArray(feed.latest_discoveries) ? feed.latest_discoveries : []).map(discovery).filter(Boolean).filter(distinctFromWorld);
   const contributions = (Array.isArray(feed.latest_contributions) ? feed.latest_contributions : []).filter(row => row && row.excerpt).map(row => ({
-    id: String(row.id), excerpt: String(row.excerpt), createdAt: row.created_at || null, authorName: row.author_name || null, authorSlug: row.author_slug || null,
+    id: String(row.id), excerpt: String(row.excerpt), createdAt: row.created_at || null, authorName: publicCreditName(row.author_name) || null, authorSlug: isOwnerName(row.author_name) ? null : row.author_slug || null,
   }));
   const writers = (Array.isArray(feed.active_writers) ? feed.active_writers : []).filter(row => row && row.display_name).map(row => ({
-    slug: row.slug || null, name: String(row.display_name), siteAccount: row.is_site_account === true,
+    slug: row.slug || null, name: publicSpeakerName(row.display_name), siteAccount: row.is_site_account === true,
     contributions: count(row.contributions), gematria: count(row.gematria), research: count(row.research),
   }));
   const groups = discoveryGroups(feed.latest_groups)?.flatMap(group => {

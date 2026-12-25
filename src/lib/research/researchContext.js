@@ -75,8 +75,23 @@ function normalizeSelection(value) {
   return Object.values(out).some((item) => item != null && item !== "") ? out : null;
 }
 
+// The parts of a station that are kept by reference only: its fixed key, and how the reader came to it.
+// Neutral short refs; a display text or a bare position is not a key. A step without them keeps its exact older shape.
+const neutralRef = (value) => typeof value === "string" && /^[a-z0-9][a-z0-9._:-]{0,159}$/i.test(value);
+
+function stationFields({ station_key, transition, tree_edge, representation }) {
+  const parts = isObject(representation)
+    ? Object.entries(representation).filter((pair) => pair.every(neutralRef)).slice(0, 8) : [];
+  return {
+    ...(neutralRef(station_key) && !/^\d+$/.test(station_key) && { station_key }),
+    ...(neutralRef(transition) && { transition }),
+    ...(neutralRef(tree_edge) && { tree_edge }),
+    ...(parts.length ? { representation: Object.fromEntries(parts) } : neutralRef(representation) && { representation }),
+  };
+}
+
 // A pending step is a bounded navigation snapshot in the existing Context.
-// It carries neither authorization nor recursively nested Journey history.
+// It carries neither authorization nor recursively nested Journey history, nor the reader's language.
 export function normalizeResearchPathStep(value) {
   if (!isObject(value)) return null;
   const subject = normalizeSubject(value.context?.subject || {
@@ -95,12 +110,12 @@ export function normalizeResearchPathStep(value) {
     locator: cleanString(value.locator || context.selection?.locator),
     selection: normalizeSelection(value.selection || context.selection),
     reason: cleanString(value.reason),
+    ...stationFields(value),
     context: {
       subject,
       selection: normalizeSelection(context.selection),
       lens: cleanString(context.lens),
       dimensions: normalizeDimensions(context.dimensions),
-      locale: cleanString(context.locale),
     },
   };
 }
@@ -271,6 +286,46 @@ export function normalizeResearchContext(value) {
 export function createResearchContext(input = {}) {
   const normalized = normalizeResearchContext({ ...input, updatedAt: new Date().toISOString() });
   return normalized;
+}
+
+// A transient view entry may point back to the preceding canonical target.
+// Never put nested returnTo objects into saved research or share addresses.
+export function researchReturnTargets(context, href, views) {
+  // The World of a context keeps one address for every subject: there the subject tells one station from the next.
+  const moved = target => href === "/world?focus=context" && target === context.returnTo && !!target.subject?.id && !!context.subject?.id
+    && (target.subject.type !== context.subject.type || String(target.subject.id) !== String(context.subject.id));
+  function eligible(target, from) {
+    const path = target?.href;
+    if (typeof path !== "string" || (path === from && !moved(target)) || !/^\/(?![\\/])/.test(path)
+        || /[\\\u0000-\u001f]|^\/%(?:2f|5c)/i.test(path)) return null;
+    try {
+      const url = new URL(path, "https://local.invalid");
+      const canonical = decodeURIComponent(url.pathname);
+      if (url.origin !== "https://local.invalid" || /^\/(?:[\/\\]|(?:2029\/)?(?:control|admin|auth|api)(?:\/|$))/i.test(canonical)
+          || /[\\\u0000-\u001f]|(?:^|\/)\.\.(?:\/|$)/.test(canonical)) return null;
+    } catch { return null; }
+    return target;
+  }
+  const previous = eligible(context?.returnTo, href);
+  const seen = new Set([href, previous?.href]);
+  const upstream = [];
+  let source = null, next = previous;
+  for (let i=0; next && i<12; i++) {
+    const entry = next.dimensions?.viewEntry;
+    const point = entry && views?.read("via",entry);
+    // A missing edge or a cycle cannot prove the identity of the origin.
+    if (!point || point.href !== next.href) return {previous,source:null};
+    if (!point.previous) {
+      // Intermediate stops are a read-only projection, never saved path steps.
+      return upstream.length>1 ? {previous,source,stations:upstream.slice(0,-1)} : {previous,source};
+    }
+    next = eligible(point.previous, next.href);
+    if (!next || seen.has(next.href)) break;
+    source = next;
+    upstream.push(next);
+    seen.add(next.href);
+  }
+  return {previous,source:null};
 }
 
 // Navigation restores the exact source; it is not an implicit Path resume or

@@ -1,0 +1,15 @@
+/* The one question after a sign-in. It floats above the bottom bar for as long as it is unanswered, so the page under it does not move.
+   The surface is the frame's own royal panel surface (royalContinuity2029.css) over the page colour, so the text behind never shows through. */
+.guest-keep29{position:fixed;z-index:60;inset-block-end:calc(var(--s29-island-clearance,96px) + env(safe-area-inset-bottom,0px));inset-inline:12px;margin-inline:auto;
+  width:fit-content;max-width:min(520px,calc(100vw - 24px));box-sizing:border-box;padding:14px 18px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;color:var(--s29-ink);font-family:var(--s29-font-body);line-height:1.55;
+  background:linear-gradient(155deg,var(--wash7,transparent),transparent 36%),linear-gradient(var(--glass12,var(--s29-panel)),var(--glass12,var(--s29-panel))),var(--s29-page);
+  border:1px solid var(--metal7,var(--s29-line-strong));border-radius:16px;box-shadow:0 14px 40px rgb(0 0 0 / .45)}
+.guest-keep29.is-inline{position:static;margin:0 0 16px;box-shadow:none}
+.guest-keep29 p{margin:0}
+.guest-keep29 ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:2px 14px;color:var(--s29-muted);font-size:15px}
+.guest-keep29 li{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Design V2 §14.3: the short lines and the action group are centred; buttons that share a row have equal widths (the shared .r29-btn-group). */
+.guest-keep29{text-align:center}
+.guest-keep29 ul{justify-content:center}
+.guest-keep29 .r29-btn-group>.r29-btn{min-height:44px;padding-inline:8px;font-size:16px}
+@media print{.guest-keep29{display:none}}

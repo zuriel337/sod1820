@@ -19,7 +19,10 @@
 
 /* ── The command bar ─────────────────────────────────────────────────────────────────────────────────────────── */
 .cr-bar{position:sticky;top:var(--s29-header-height,64px);z-index:25;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;
-  padding:10px 0;background:color-mix(in srgb,var(--s29-page) 86%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border-bottom:1px solid var(--cr-hair)}
+  padding:10px 0}
+/* The ground under the bar fades at both ends, so the bar stays readable over the page and is not a box. */
+.cr-bar::before{content:"";position:absolute;z-index:-1;inset:0 -44px;background:color-mix(in srgb,var(--s29-page) 86%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);
+  -webkit-mask-image:linear-gradient(90deg,transparent,black 12%,black 88%,transparent);mask-image:linear-gradient(90deg,transparent,black 12%,black 88%,transparent);pointer-events:none}
 .cr-bar-title{display:grid;gap:2px;min-width:0}
 .cr-bar-title h2{font-size:clamp(24px,3.2cqw,34px);font-weight:800;color:var(--r29-gold-ink)}
 .cr-bar-title>span{font-size:13px;color:var(--s29-muted)}
@@ -139,13 +142,14 @@
 }
 
 /* The day's figures on one horizon line. */
-.cr-horizon{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 14px;padding-block:6px;border-block:1px solid var(--cr-hair)}
-.cr .cr-fact{display:grid;align-content:start;justify-items:start;gap:2px;min-block-size:76px;min-width:0;padding:8px 0;border:0;background:none;color:inherit;text-align:start;cursor:pointer}
+.cr-horizon{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;padding-block:6px;border-block:1px solid var(--cr-hair)}
+.cr .cr-fact{display:grid;align-content:start;justify-items:center;gap:2px;min-block-size:76px;min-width:0;padding:8px 0;border:0;background:none;color:inherit;text-align:center;cursor:pointer}
 .cr-fact b{font:600 28px/1.1 var(--cr-num);font-variant-numeric:tabular-nums}
 .cr-fact>span{font-size:12.5px;line-height:1.35}
 .cr-fact small{font-size:11px;line-height:1.3;color:var(--s29-muted)}
 .cr-fact:hover b{color:var(--r29-gold-ink)}
-@container cr (min-width:900px){.cr-horizon{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@container cr (min-width:560px){.cr-horizon{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@container cr (min-width:1040px){.cr-horizon{grid-template-columns:repeat(8,minmax(0,1fr))}}
 
 .cr-progress{position:fixed;z-index:1950;inset-inline:12px;inset-block-end:calc(var(--s29-island-clearance,96px) + 8px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;pointer-events:none}
 .cr-progress .adm29-reading{position:static;align-self:center}
@@ -239,8 +243,13 @@
 .cr-meter b{font-family:var(--cr-num);color:var(--s29-ink)}
 
 /* ── The river of the day ────────────────────────────────────────────────────────────────────────────────────── */
-.cr-section-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-block-end:8px}
-.cr-section-head h3{font-size:22px;font-weight:800;color:var(--r29-gold-ink);margin-inline-end:auto}
+.cr-section-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 16px;margin-block-end:12px}
+.cr-section-head h3{flex:1 0 100%;font-size:22px;font-weight:800;color:var(--r29-gold-ink);text-align:center}
+@container cr (min-width:760px){
+  .cr-section-head{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+  .cr-section-head h3{grid-area:1/2}.cr-section-head>*{grid-row:1}
+  .cr-section-head .cr-filters{grid-column:1;justify-self:start}.cr-section-head>.r29-btn{grid-column:3;justify-self:end}
+}
 .cr-filters{display:flex;flex-wrap:wrap;gap:6px}
 .cr-filters .r29-chip{font:600 13px/1.2 var(--cr-text)}
 .cr-river{position:relative;margin:0;padding-block-end:6px}
@@ -270,12 +279,12 @@
 .cr-raziel p{display:grid;gap:3px}
 .cr-raziel p strong{font:800 18px/1.35 var(--cr-display)}
 .cr-raziel p small{font-size:13px;color:var(--s29-muted)}
-.cr-raziel-prompts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.cr-raziel-prompts{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .cr-raziel-prompts .r29-chip{white-space:normal;text-align:start;font:600 13.5px/1.35 var(--cr-text)}
-@container cr (min-width:980px){.cr-raziel{grid-template-columns:auto minmax(0,1fr) minmax(0,1.6fr)}.cr-raziel-prompts{grid-column:auto;justify-content:flex-end}}
+@container cr (min-width:980px){.cr-raziel{grid-template-columns:auto minmax(0,1fr) minmax(0,1.6fr)}.cr-raziel-prompts{grid-column:auto}}
 
 /* ── Gates as medallions ─────────────────────────────────────────────────────────────────────────────────────── */
-.cr-gates h3{font-size:22px;font-weight:800;color:var(--r29-gold-ink);margin-block-end:12px}
+.cr-gates h3{font-size:22px;font-weight:800;color:var(--r29-gold-ink);margin-block-end:12px;text-align:center}
 .cr-gates ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 6px}
 @container cr (min-width:860px){.cr-gates ul{grid-template-columns:repeat(8,minmax(0,1fr))}}
 .cr .cr-gate{display:grid;justify-items:center;gap:8px;inline-size:100%;padding:6px 2px;border:0;background:none;color:inherit;cursor:pointer;font:700 13px/1.3 var(--cr-text);text-align:center}
@@ -379,9 +388,10 @@
 /* ── Phone: the actions stay within reach while scrolling ───────────────────────────────────────────────────── */
 @container cr (max-width:640px){
   .cr-bar{display:contents}
+  .cr-bar::before{content:none}
   .cr-bar-title{order:-2}
   .cr-bar-actions{order:-1;position:sticky;top:var(--s29-header-height,64px);z-index:25;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 0;margin-block-start:-22px;
-    background:color-mix(in srgb,var(--s29-page) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--cr-hair)}
+    background:color-mix(in srgb,var(--s29-page) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);-webkit-mask-image:linear-gradient(90deg,transparent,black 18px,black calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent,black 18px,black calc(100% - 18px),transparent);margin-inline:-18px;padding-inline:18px;scroll-padding-inline:18px}
   .cr-bar-actions{gap:6px}
   .cr-bar-actions .r29-btn{flex:1 0 auto;padding-inline:10px}
   .cr-bar-actions::-webkit-scrollbar{display:none}

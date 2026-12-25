@@ -20,7 +20,7 @@ for(let r of [36,41]){c.strokeStyle=r===41?gold:'#986e30';c.lineWidth=.7;c.begin
 if(k===3){
 const pts=Array.from({length:14},(_,i)=>[Math.cos(i*tau/14+t*.24)*29,Math.sin(i*tau/14+t*.24)*29]);
 for(const [i,v] of pts.entries()){line(...v,...pts[(i+4)%14],'#559cce99',.65);dot(...v,1.5+.6*Math.sin(t*4+i),gold)}
-dot(0,0,18,'#0c2042');c.font='bold 22px Georgia';c.fillStyle=gold;c.textAlign='center';c.textBaseline='middle';c.fillText('AI',0,1)
+dot(0,0,18,'#0c2042');c.font='bold 22px Rubik';c.fillStyle=gold;c.textAlign='center';c.textBaseline='middle';c.fillText('AI',0,1)
 }else{
 const abc='אבגדהוזחטיכלמנסעפצקרשת',word=['צופן','בונה','תורה','אורה','שלום'][k];
 for(let j=0;j<16;j++){

@@ -1,6 +1,6 @@
 /* Ahavat Torah prototype: entry, table of contents, selection panel. Tokens only (--s29-*); scoped to .ahavat29. */
 .ahavat29-cover{margin:0;display:grid;gap:8px;justify-items:center;align-self:start}
-.ahavat29-cover img{display:block;width:min(100%,230px);height:auto;aspect-ratio:560/704;object-fit:cover;border:1px solid var(--a29-line-strong);border-radius:10px;background:var(--a29-panel);box-shadow:0 14px 34px -18px color-mix(in srgb,var(--s29-ink) 60%,transparent)}
+.ahavat29-cover img{display:block;width:min(100%,230px);height:auto;aspect-ratio:560/704;object-fit:contain;border:1px solid var(--a29-line-strong);border-radius:0;background:var(--a29-panel);box-shadow:0 14px 34px -18px color-mix(in srgb,var(--s29-ink) 60%,transparent)}
 .ahavat29-cover figcaption{color:var(--a29-muted);font:500 var(--s29-type-small)/1.4 var(--s29-font-ui);text-align:center}
 .ahavat29-recommended{margin-block-start:26px;display:grid;gap:4px}
 .ahavat29-recommended h2{margin:0;font:690 var(--s29-type-ui)/1.3 var(--s29-font-ui);color:var(--a29-gold)}
@@ -50,7 +50,7 @@
 .ahavat29-selection-picked{margin:0;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--a29-discovery) 9%,transparent);font:500 var(--s29-type-ui)/1.6 var(--s29-font-body)}
 .ahavat29-selection-actions{margin-block-start:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .ahavat29-selection-actions>:is(a,button){min-height:44px;padding:9px 16px;border:1px solid var(--a29-line-strong);border-radius:999px;display:inline-flex;align-items:center;background:var(--a29-panel);color:var(--a29-ink);font:600 var(--s29-type-ui)/1.3 var(--s29-font-ui);text-decoration:none;cursor:pointer}
-.ahavat29-selection-actions>a:first-child{background:var(--s29-accent-btn);color:var(--s29-on-accent);border-color:transparent}
+.ahavat29-selection-actions>a:first-child{background:var(--s29-accent-btn);color:var(--s29-on-accent-btn);border-color:transparent}
 .ahavat29-gaps{flex-basis:100%}
 
 .ahavat29-source-status{padding:0}
@@ -78,7 +78,7 @@
 }
 
 /* Prominent PDF action: source column header, all widths. */
-.ahavat29-source .book-fullscreen29-button[data-book-reader-secondary]{background:var(--s29-accent-btn);color:var(--s29-on-accent);border-color:transparent}
+.ahavat29-source .book-fullscreen29-button[data-book-reader-secondary]{background:var(--s29-accent-btn);color:var(--s29-on-accent-btn);border-color:transparent}
 @media(max-width:650px){.ahavat29-source .ahavat29-source-actions>:is(a,button){flex:1 1 140px}}
 
 /* Compact entry: short opening, contents search on the first screen. */

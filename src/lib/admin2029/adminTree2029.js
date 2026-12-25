@@ -84,6 +84,7 @@ export const CAPABILITIES = Object.freeze({
   inbox: [
     c("contact", "פניות מהאתר ודיווחי תקלות", "connected", "rpc admin_inbox · admin_mark_message_read"),
     c("email", "מיילים נכנסים ותשובה", "dormant", "inbound_emails · Edge email-reply"),
+    c("places", "תרומות מכאן שמחכות לאישור", "connected", "rpc admin_pending_contributions · approve_contribution · moderate_contribution"),
     c("suggestions", "המלצות מערכת (מטטרון) ממתינות", "connected", "rpc admin_suggestions_list · admin_suggestion_decide"),
     c("approvals", "מועמדים לאישור, רמזים והגדרות ממתינות", "connected", "rpc admin_command_center (counters)"),
     c("ciphers", "צפנים שהוגשו לספרייה", "linked", "request_els_library_review", "/code"),
@@ -119,7 +120,7 @@ export const CAPABILITIES = Object.freeze({
     c("maintenance", "תחזוקה והמלצות", "connected", "MaintenanceAttention2029 · admin_suggestions_list"),
     c("egress", "תעבורה החוצה, וידאו ועקבות ריצה", "linked", "ControlPlane2029Page", "/2029/control"),
     c("vercel-deploy", "Vercel: פריסה, דומיינים ושגיאות", "decision", "קריאה דרך Vercel MCP בסשן; אין קורא בממשק"),
-    c("costs", "עלויות ספקים (מסגרת Finance)", "decision", "PR #1018 · PR #1459 (טיוטות)"),
+    c("costs", "עלויות ספקים (מסגרת Finance)", "decision", "המסגרת תועדה (#1018); אין מסך"),
     c("backups", "גיבויים", "missing", "אין קורא; גיבוי Supabase מנוהל אצל הספק"),
   ],
   settings: [

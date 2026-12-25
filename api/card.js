@@ -138,7 +138,8 @@ export default async function handler(req) {
     const capLine = text('cap') || 'מפת המציאות';
     const titleSize = title.length <= 20 ? 88 : title.length <= 34 ? 70 : 54;
     const gold = '#e6c35c';
-    const unitTree = h('div', { style: { width: '1200px', height: '630px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontFamily: 'Heebo', position: 'relative',
+    const unitHeight = searchParams.get("format") === "square" ? 1200 : 630;
+    const unitTree = h('div', { style: { width: '1200px', height: unitHeight + 'px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontFamily: 'Heebo', position: 'relative',
         background: 'radial-gradient(circle at 50% 18%, #1d3a8a 0%, #11235f 42%, #070f33 100%)' } },
       h('div', { style: { display: 'flex', color: gold, fontSize: '30px', letterSpacing: '5px', marginBottom: '14px' } }, rev('סוד 1820') + '  ·  ' + rev(capLine)),
       h('div', { style: { display: 'flex', fontSize: `${titleSize}px`, fontWeight: 800, color: '#fff3c4', lineHeight: 1.12, textShadow: '0 0 36px rgba(230,195,92,0.5)', padding: '4px 40px', maxWidth: '1100px', textAlign: 'center' } }, rev(title)),
@@ -146,12 +147,14 @@ export default async function handler(req) {
       nums.length ? h('div', { style: { display: 'flex', flexDirection: 'row-reverse', gap: '18px', marginTop: '44px' } },
         ...nums.map((n) => h('div', { style: { display: 'flex', fontSize: '58px', fontWeight: 800, color: '#fff3c4', padding: '6px 30px', borderRadius: '999px', border: `3px solid ${gold}`, background: 'rgba(8,18,58,0.72)' } }, n))) : null,
       h('div', { style: { display: 'flex', fontSize: '28px', color: '#9fb4e8', marginTop: '40px' } }, rev('פוסט הבחירות') + ' · sod1820.co.il'));
-    return new ImageResponse(unitTree, { width: 1200, height: 630, fonts: [{ name: 'Heebo', data: font, weight: 800, style: 'normal' }] });
+    return new ImageResponse(unitTree, { width: 1200, height: unitHeight, fonts: [{ name: 'Heebo', data: font, weight: 800, style: 'normal' }] });
   }
   // 📸 פורמט סטורי (אינסטגרם/וואטסאפ) — 1080×1920 לאורך; ברירת מחדל 1200×630.
   const story = (searchParams.get('format') || '') === 'story';
+  const square = searchParams.get('format') === 'square';
   const W = story ? 1080 : 1200;
   const H = story ? 1920 : 630;
+  const outputHeight = square ? W : H;
 
   // 👑 Royal card, new logo (ZURIEL 18.11.2026): the brand lockup v2 (src/lib/brandAssets2029.js, _assets/logo.png is a resize-only,
   // uncropped derivative), navy and gold like the logo and the top bar. One structure for every kind:
@@ -184,7 +187,7 @@ export default async function handler(req) {
   const openLabel = kind === 'page' ? 'לכניסה לאתר ‹' : 'לפתיחת הממצא ‹';
 
   const logoDataUri = await loadLogo();
-  const logoSize = story ? 220 : 124;
+  const logoSize = story ? 220 : square ? 212 : 124;
   const gold = '#e3be5a';
   const ink = '#fff3d0';
   const heroLen = hero.length + (heroValue ? heroValue.length + 3 : 0);
@@ -196,11 +199,11 @@ export default async function handler(req) {
 
   const tree = h(
     'div',
-    { style: { width: `${W}px`, height: `${H}px`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+    { style: { width: `${W}px`, height: `${outputHeight}px`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
       background: 'radial-gradient(circle at 50% 30%, #1b2f7a 0%, #0d1a4a 45%, #060c26 100%)', fontFamily: 'Heebo', position: 'relative' } },
     // The full lockup, never cropped (logo_integrity / brand core). No emoji stand-in: a missing logo leaves the kind label as the brand line.
     logoDataUri
-      ? h('img', { src: logoDataUri, width: logoSize, height: logoSize, style: { position: 'absolute', top: story ? 90 : 18, left: (W - logoSize) / 2, objectFit: 'contain' } })
+      ? h('img', { src: logoDataUri, width: logoSize, height: logoSize, style: { position: 'absolute', top: story ? 90 : square ? 64 : 18, left: (W - logoSize) / 2, objectFit: 'contain' } })
       : null,
     h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: story ? 0 : 40, maxWidth: `${W - 120}px` } },
       h('div', { style: { display: 'flex', color: gold, fontSize: '30px', letterSpacing: '4px' } }, rev(KIND_LABEL[kind])),
@@ -211,15 +214,15 @@ export default async function handler(req) {
         heroValue ? h('div', { style: { display: 'flex', color: ink, fontSize: `${Math.round(heroSize * 1.1)}px`, fontWeight: 800 } }, heroValue) : null),
       chips.length ? h('div', { style: { display: 'flex', flexDirection: 'row-reverse', flexWrap: 'wrap', justifyContent: 'center', gap: '14px', marginTop: '18px' } },
         ...chips.map(chip)) : null),
-    h('div', { style: { position: 'absolute', bottom: story ? 260 : 70, display: 'flex', color: gold, fontSize: story ? '52px' : '40px', fontWeight: 800 } }, rev(hook)),
-    h('div', { style: { position: 'absolute', bottom: story ? 120 : 24, display: 'flex', width: `${W - 100}px`, justifyContent: 'space-between', color: gold, fontSize: story ? '36px' : '26px' } },
+    h('div', { style: { position: 'absolute', bottom: story ? 260 : square ? 166 : 70, display: 'flex', color: gold, fontSize: story ? '52px' : '40px', fontWeight: 800 } }, rev(hook)),
+    h('div', { style: { position: 'absolute', bottom: story ? 120 : square ? 70 : 24, display: 'flex', width: `${W - 100}px`, justifyContent: 'space-between', color: gold, fontSize: story ? '36px' : '26px' } },
       h('div', { style: { display: 'flex' } }, 'sod1820.co.il'),
       h('div', { style: { display: 'flex' } }, rev(openLabel)))
   );
 
   return new ImageResponse(tree, {
     width: W,
-    height: H,
+    height: outputHeight,
     fonts: [{ name: 'Heebo', data: font, weight: 800, style: 'normal' }],
   });
 }

@@ -1,3 +1,5 @@
+import { useDisplayPreferences } from "../../lib/experiencePreset2029.js";
+import StepArrow2029 from "./StepArrow2029.jsx";
 // The discovery ticker: one scene at a time (776 four ways + the year, 1335), moved by the visitor's own buttons and, when motion is allowed, every few seconds.
 // Quiet by default: it pauses on hover/focus and never moves under reduced motion. The reserved block size keeps CLS at 0 (scenes are bounded to one fixed size).
 import React, { useEffect, useState } from "react";
@@ -15,6 +17,7 @@ const REGULAR = "רגיל";
 const reducedMotion = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export default function DiscoveryTicker2029({ scenes = DISCOVERY_SCENES, post = DISCOVERY_POST, compact = false, storyRoute = false }) {
+  const { motion: reduce } = useDisplayPreferences();
   const feed = React.useContext(SystemFeedContext2029);
   const rows = feed?.discoveryRows;
   // A missing gallery row must not collapse the frame under a streamed article.
@@ -25,7 +28,8 @@ export default function DiscoveryTicker2029({ scenes = DISCOVERY_SCENES, post = 
   const river = family && !browse;
   const visible = React.useMemo(() => compact && rows?.length ? [...rows, ...scenes] : scenes, [compact, rows, scenes]);
   const [stopped, setStopped] = useState(false);
-  const [hidden, setHidden] = useState(false);
+  const [inactive, setHidden] = useState(false);
+  const hidden = inactive || reduce;
   useEffect(() => {
     if (typeof document === "undefined") return;
     const m = window.matchMedia?.("(prefers-reduced-motion: reduce)");
@@ -51,7 +55,7 @@ export default function DiscoveryTicker2029({ scenes = DISCOVERY_SCENES, post = 
     const previous = Math.max(0, visible.findIndex(row => row.id === id));
     return visible[(previous + step + count) % count].id;
   });
-  if (river) return <River16Story2029 family={family} hidden={hidden} browse={() => setBrowse(true)} />;
+  if (river) return <River16Story2029 family={family} hidden={hidden} still={reduce || reducedMotion()} browse={() => setBrowse(true)} />;
   if (compact) return <div className={expandedFallback ? "dt29-strip r16-wait" : "dt29-strip"} role="group" aria-roledescription="carousel"
     style={expandedFallback ? { minHeight: "inherit" } : undefined}
     aria-label="גילויים אחרונים" data-discovery-ticker={scene.id}
@@ -69,14 +73,14 @@ export default function DiscoveryTicker2029({ scenes = DISCOVERY_SCENES, post = 
       {scene.code && <small>קוד המציאות · </small>}{scene.family ? "סוד הזוג והבבואה" : scene.headline}
       {scene.words?.[0]?.method === "מסתתר" && <small> · מסתתר</small>}
     </Link>
-    <button type="button" onClick={() => go(-1)} aria-label="הגילוי הקודם">›</button>
-    <button type="button" className="dt29-stop" onClick={() => { setStopped(!stopped); setPaused(false); }}
-      aria-label={stopped ? "המשך החלפה אוטומטית" : "השהה החלפה אוטומטית"} aria-pressed={stopped}>{stopped ? "◀" : "Ⅱ"}</button>
-    <button type="button" onClick={() => go(1)} aria-label="הגילוי הבא">‹</button>
+    <button type="button" onClick={() => go(-1)} aria-label="הגילוי הקודם"><StepArrow2029 to="previous" /></button>
+    <button type="button" className="dt29-stop" disabled={hidden} onClick={() => { setStopped(!stopped); setPaused(false); }}
+      aria-label={hidden ? "החלפה אוטומטית מופסקת" : stopped ? "המשך החלפה אוטומטית" : "השהה החלפה אוטומטית"} aria-pressed={stopped || hidden}>{stopped || hidden ? "◀" : "Ⅱ"}</button>
+    <button type="button" onClick={() => go(1)} aria-label="הגילוי הבא"><StepArrow2029 to="next" /></button>
   </div>;
   return <div className="dt29" role="group" aria-roledescription="carousel" aria-label="גילויים אחרונים" data-discovery-ticker={scene.id}
     onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
-    <button type="button" className="dt29-nav" onClick={() => go(-1)} aria-label="הגילוי הקודם">›</button>
+    <button type="button" className="dt29-nav" onClick={() => go(-1)} aria-label="הגילוי הקודם"><StepArrow2029 to="previous" /></button>
     <div className="dt29-scene" aria-live="off">
       <GemValue2029 className="dt29-value" dir="ltr" value={scene.value} phrase={scene.words[0]?.text} method={scene.words[0]?.method} />
       <div className="dt29-body">
@@ -86,7 +90,7 @@ export default function DiscoveryTicker2029({ scenes = DISCOVERY_SCENES, post = 
         <p className="dt29-meta">{scene.credit}{href ? <> · <Link to={href}>לגילוי בפוסט</Link></> : null}</p>
       </div>
     </div>
-    <button type="button" className="dt29-nav" onClick={() => go(1)} aria-label="הגילוי הבא">‹</button>
+    <button type="button" className="dt29-nav" onClick={() => go(1)} aria-label="הגילוי הבא"><StepArrow2029 to="next" /></button>
     <p className="dt29-count" dir="ltr" aria-hidden="true">{(index % count) + 1} / {count}</p>
   </div>;
 }

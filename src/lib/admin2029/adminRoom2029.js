@@ -179,7 +179,7 @@ export function buildDomains({ front, room, board, now = Date.now() }) {
       secondary: posts ? `${n(num(posts.total))} פוסטים בסך הכול${lastAge == null ? "" : lastAge === 0 ? " · האחרון היום" : ` · האחרון לפני ${n(lastAge)} ימים`}` : "לא נקרא",
       level: !posts ? "unknown" : lastAge != null && lastAge > 7 ? "attention" : "calm",
       why: posts && lastAge != null && lastAge > 7 ? `לא פורסם פוסט ${n(lastAge)} ימים` : null,
-      series: weeks, seriesLabel: "פוסטים לשבוע, 12 שבועות", seriesKind: "bars",
+      quietDays: lastAge, series: weeks, seriesLabel: "פוסטים לשבוע, 12 שבועות", seriesKind: "bars",
       history: posts ? { unit: "פוסטים ביום", rows: perDay(recentDates, 30, today, date => date) } : null,
       details: [
         { label: "פוסטים בסך הכול", value: posts ? n(num(posts.total)) : "לא נקרא" },
@@ -198,7 +198,7 @@ export function buildDomains({ front, room, board, now = Date.now() }) {
       value: pulse ? num(pulse.analyses) : null, unit: "ניתוחים ב־30 יום",
       secondary: pulse ? `${cnt(num(pulse.users), "משתמש אחד", "משתמשים")} · 👍 ${n(up)} · 👎 ${n(down)}` : "לא נקרא",
       level: !pulse ? "unknown" : down > up ? "attention" : "calm",
-      why: down > up ? "יותר משובים שליליים מחיוביים" : null,
+      why: down > up ? "יותר משובים שליליים מחיוביים" : null, down,
       details: pulse ? [
         { label: "ניתוחים", value: n(num(pulse.analyses)) },
         { label: "משתמשים שונים", value: n(num(pulse.users)) },
@@ -281,7 +281,7 @@ export function buildDomains({ front, room, board, now = Date.now() }) {
         { label: "מושהות", value: parked, tone: "done" },
         { label: "הוחלפו", value: replaced, tone: "done" },
       ],
-      ready, decide, stale,
+      ready, decide, stale, snapshotAge,
       details: prs.filter(p => ["READY_FOR_APPROVAL", "AWAITING_DECISION", "BLOCKED", "IN_PROGRESS"].includes(p.cls)).slice(0, 8)
         .map(p => ({ label: `${p.number ? `#${p.number} · ` : ""}${p.title || p.branch || p.label}`, value: board?.classes?.[p.cls]?.he || p.cls })),
       actions: [{ label: "לוח הסגירה המלא", gate: "settings" }],
@@ -303,7 +303,7 @@ export function buildDomains({ front, room, board, now = Date.now() }) {
       level: !cost ? "unknown" : spike ? "attention" : "calm",
       why: spike ? "העלות היום גבוהה פי 3 ומעלה מהממוצע" : null,
       series: cost ? Array.from({ length: 30 }, (_, i) => { const day = shiftDay(today, i - 29); return { day, value: sum(byDay.filter(r => String(r.day).slice(0, 10) === day), "cost_usd") }; }) : null,
-      seriesLabel: "דולר ליום, 30 יום", seriesKind: "bars", spike,
+      seriesLabel: "דולר ליום, 30 יום", seriesKind: "bars", spike, today: todayCost,
       history: cost ? { unit: "דולר AI ביום", rows: Array.from({ length: 30 }, (_, i) => { const day = shiftDay(today, i - 29); return { day, value: Math.round(sum(byDay.filter(r => String(r.day).slice(0, 10) === day), "cost_usd") * 100) / 100 }; }) } : null,
       details: (cost?.by_source || []).slice(0, 8).map(r => ({ label: r.source || "—", value: `${usd(num(r.cost_usd))} · ${n(num(r.calls))} קריאות` })),
       actions: [{ label: "עלויות ומודלים", gate: "raziel" }],
@@ -395,60 +395,70 @@ export function buildPriorities({ front, room, domains, now = Date.now() }) {
   const suggestions = okData(front, "suggestions");
   const hints = okData(room, "hints");
   const contrib = okData(room, "contributions");
+  const places = okData(front, "places");
   const counters = command?.counters || {};
   const age = iso => { const a = ageDays(iso, now); return { days: a, bonus: a == null ? 0 : Math.min(20, Math.floor(a / 7)) }; };
   const items = [];
+  // `count` is the figure that belongs to the words of the item; the room never borrows another figure of the same domain for it.
   const push = item => items.push(item);
 
   const sec = domains.security;
   if (sec.value > 0) push({ id: "security", domain: "security", level: sec.level === "critical" ? "critical" : "attention", score: sec.level === "critical" ? 100 : 82,
-    title: cnt(sec.value, "התראת אבטחה אחת לא טופלה", "התראות אבטחה לא טופלו"), why: sec.secondary, action: { gate: "health" } });
+    count: sec.value, title: cnt(sec.value, "התראת אבטחה אחת לא טופלה", "התראות אבטחה לא טופלו"), why: sec.secondary, action: { gate: "health" } });
   for (const [index, job] of (domains.incidents.failing || []).slice(0, 3).entries()) push({ id: `cron:${job.job_name}`, domain: "incidents", level: "critical", score: 95 - index,
-    title: `ריצת רקע נכשלה: ${job.job_name}`, why: `${n(num(job.failures_24h) || 0)} כשלים ביממה`, action: { gate: "health" } });
+    count: domains.incidents.failing.length, title: `ריצת רקע נכשלה: ${job.job_name}`, why: `${n(num(job.failures_24h) || 0)} כשלים ביממה`, action: { gate: "health" } });
   const res = domains.resources;
   if (res.level === "critical" || res.level === "attention") push({ id: "capacity", domain: "resources", level: res.level, score: res.level === "critical" ? 92 : 78,
     title: res.why || "משאבים מעל הסף", why: res.growth == null ? "שומר הקיבולת" : `גדילה של ${n(res.growth)}% ב־7 ימים`, action: { gate: "health" } });
 
   if (inbox && num(inbox.unread) > 0) {
     const a = age(oldest((inbox.messages || []).filter(m => !m.read)));
-    push({ id: "contact", domain: "researchers", level: "attention", score: 60 + a.bonus, title: cnt(num(inbox.unread), "פנייה אחת שלא נקראה", "פניות שלא נקראו"),
+    push({ id: "contact", domain: "researchers", level: "attention", score: 60 + a.bonus, count: num(inbox.unread), title: cnt(num(inbox.unread), "פנייה אחת שלא נקראה", "פניות שלא נקראו"),
       why: waitText(a.days) || "מהאתר ומדיווחי תקלות", action: { gate: "inbox" } });
+  }
+  // Written from a page of the site ("כאן") and approved in the inbox gate. The hundreds of old imported rows are a separate line below.
+  if (places?.length) {
+    const a = age(oldest(places, row => row.at));
+    push({ id: "places", domain: "researchers", level: "attention", score: 62 + a.bonus, count: places.length, title: cnt(places.length, "תרומה אחת מהגולשים ממתינה לאישורך", "תרומות מהגולשים ממתינות לאישורך"),
+      why: waitText(a.days) || "נכתבו מתוך דפי האתר", action: { gate: "inbox" } });
   }
   const hintCount = hints ? hints.length : num(counters.hints_pending);
   if (hintCount > 0) {
     const a = age(oldest(hints));
-    push({ id: "hints", domain: "researchers", level: "attention", score: 55 + a.bonus, title: cnt(hintCount, "רמז אחד מהקהילה ממתין", "רמזים מהקהילה ממתינים"),
+    push({ id: "hints", domain: "researchers", level: "attention", score: 55 + a.bonus, count: hintCount, title: cnt(hintCount, "רמז אחד מהקהילה ממתין", "רמזים מהקהילה ממתינים"),
       why: waitText(a.days) || "דיווחי רמזים", action: { tool: "queue", source: "community_hint" } });
   }
-  if (num(counters.zuriel_definitions) > 0) push({ id: "definitions", domain: "researchers", level: "attention", score: 55, title: cnt(num(counters.zuriel_definitions), "הגדרה אחת ממתינה לך", "הגדרות ממתינות לך"),
+  if (num(counters.zuriel_definitions) > 0) push({ id: "definitions", domain: "researchers", level: "attention", score: 55, count: num(counters.zuriel_definitions), title: cnt(num(counters.zuriel_definitions), "הגדרה אחת ממתינה לך", "הגדרות ממתינות לך"),
     why: "הגדרות חוקרים חדשות", action: { gate: "inbox" } });
-  if (contrib && num(contrib.pending) > 0) {
+  // One table holds both kinds of waiting rows, so what was already named above is not counted twice.
+  const imported = contrib ? num(contrib.pending) - (places?.length || 0) : 0;
+  if (imported > 0) {
     const a = age(contrib.oldest);
-    push({ id: "contributions", domain: "content", level: "attention", score: 42 + a.bonus, title: cnt(num(contrib.pending), "תרומת מחקר אחת בהמתנה", "תרומות מחקר בהמתנה"),
+    push({ id: "contributions", domain: "content", level: "attention", score: 42 + a.bonus, count: imported, title: cnt(imported, "תרומת מחקר אחת בתור הישן", "תרומות מחקר בתור הישן"),
       why: waitText(a.days) || "תור התרומות", action: { tool: "queue", source: "research_contribution" } });
   }
   if (num(counters.recommendations_pending) > 0) {
     const a = age(oldest(command?.recommendations));
-    push({ id: "recommendations", domain: "raziel", level: "attention", score: 36 + a.bonus, title: cnt(num(counters.recommendations_pending), "המלצת מטטרון אחת ממתינה", "המלצות מטטרון ממתינות"),
+    push({ id: "recommendations", domain: "raziel", level: "attention", score: 36 + a.bonus, count: num(counters.recommendations_pending), title: cnt(num(counters.recommendations_pending), "המלצת מטטרון אחת ממתינה", "המלצות מטטרון ממתינות"),
       why: waitText(a.days) || "לאישור או לדחייה", action: { gate: "inbox" } });
   }
   const rel = domains.releases;
-  if (rel.ready > 0) push({ id: "ready", domain: "releases", level: "attention", score: 58, title: cnt(rel.ready, "עבודה אחת מוכנה לאישור שחרור", "עבודות מוכנות לאישור שחרור"), why: rel.secondary, action: { gate: "settings" } });
-  if (rel.decide > 0) push({ id: "decide", domain: "releases", level: "attention", score: 40 + Math.min(10, Math.floor(rel.decide / 5)), title: cnt(rel.decide, "עבודה אחת ממתינה להחלטה", "עבודות ממתינות להחלטה"), why: "יישור, השהיה מתועדת או סגירה", action: { gate: "settings" } });
-  if (rel.stale) push({ id: "snapshot", domain: "releases", level: "attention", score: 33, title: "צילום מצב השחרורים ישן", why: rel.secondary, action: { gate: "settings" } });
+  if (rel.ready > 0) push({ id: "ready", domain: "releases", level: "attention", score: 58, count: rel.ready, title: cnt(rel.ready, "עבודה אחת מוכנה לאישור שחרור", "עבודות מוכנות לאישור שחרור"), why: rel.secondary, action: { gate: "settings" } });
+  if (rel.decide > 0) push({ id: "decide", domain: "releases", level: "attention", score: 40 + Math.min(10, Math.floor(rel.decide / 5)), count: rel.decide, title: cnt(rel.decide, "עבודה אחת ממתינה להחלטה", "עבודות ממתינות להחלטה"), why: "יישור, השהיה מתועדת או סגירה", action: { gate: "settings" } });
+  if (rel.stale) push({ id: "snapshot", domain: "releases", level: "attention", score: 33, count: rel.snapshotAge, title: "צילום מצב השחרורים ישן", why: rel.secondary, action: { gate: "settings" } });
   if (domains.tasks.value > 0) push({ id: "tasks", domain: "tasks", level: "attention", score: 38 + Math.min(10, Math.floor(domains.tasks.value / 5)),
-    title: cnt(domains.tasks.value, "משימה אחת ממתינה או חסומה", "משימות ממתינות או חסומות"), why: "לפי השורה האחרונה ביומן", action: { tool: "journal" } });
-  if (domains.costs.spike) push({ id: "cost", domain: "costs", level: "attention", score: 70, title: "קפיצה בעלות ה־AI היום", why: domains.costs.secondary, action: { gate: "raziel" } });
-  if (domains.traffic.level === "attention") push({ id: "traffic", domain: "traffic", level: "attention", score: 45, title: "ירידה בכניסות אתמול", why: domains.traffic.why, action: { gate: "analytics" } });
-  if (domains.content.level === "attention") push({ id: "content", domain: "content", level: "attention", score: 30, title: domains.content.why, why: "קצב הפרסום", action: { gate: "content" } });
-  if (domains.raziel.level === "attention") push({ id: "raziel", domain: "raziel", level: "attention", score: 34, title: "משוב שלילי על ניתוחי רזיאל", why: domains.raziel.secondary, action: { gate: "raziel" } });
+    count: domains.tasks.value, title: cnt(domains.tasks.value, "משימה אחת ממתינה או חסומה", "משימות ממתינות או חסומות"), why: "לפי השורה האחרונה ביומן", action: { tool: "journal" } });
+  if (domains.costs.spike) push({ id: "cost", domain: "costs", level: "attention", score: 70, count: usd(domains.costs.today), title: "קפיצה בעלות ה־AI היום", why: domains.costs.secondary, action: { gate: "raziel" } });
+  if (domains.traffic.level === "attention") push({ id: "traffic", domain: "traffic", level: "attention", score: 45, count: domains.traffic.entrancesYesterday, title: "ירידה בכניסות אתמול", why: domains.traffic.why, action: { gate: "analytics" } });
+  if (domains.content.level === "attention") push({ id: "content", domain: "content", level: "attention", score: 30, count: domains.content.quietDays, title: domains.content.why, why: "קצב הפרסום", action: { gate: "content" } });
+  if (domains.raziel.level === "attention") push({ id: "raziel", domain: "raziel", level: "attention", score: 34, count: domains.raziel.down, title: "משוב שלילי על ניתוחי רזיאל", why: domains.raziel.secondary, action: { gate: "raziel" } });
   if (suggestions?.length) {
     const byCategory = suggestions.reduce((m, s) => m.set(s.category || "אחר", (m.get(s.category || "אחר") || 0) + 1), new Map());
     push({ id: "maintenance", domain: "incidents", level: "calm", score: 15 + Math.min(10, Math.floor(suggestions.length / 50)),
       title: suggestions.length >= 200 ? "200+ המלצות תחזוקה" : cnt(suggestions.length, "המלצת תחזוקה אחת", "המלצות תחזוקה"), why: [...byCategory].map(([k, v]) => `${k} ${n(v)}`).join(" · "), action: { gate: "inbox" } });
   }
   const unread = Object.values(domains).filter(row => row?.level === "unknown").map(row => row.label);
-  if (unread.length) push({ id: "unread", domain: null, level: "attention", score: 50, title: cnt(unread.length, "תחום אחד לא נקרא", "תחומים לא נקראו"), why: `${unread.join(", ")}. אין להניח שהכול תקין.`, action: { refresh: true } });
+  if (unread.length) push({ id: "unread", domain: null, level: "attention", score: 50, count: unread.length, title: cnt(unread.length, "תחום אחד לא נקרא", "תחומים לא נקראו"), why: `${unread.join(", ")}. אין להניח שהכול תקין.`, action: { refresh: true } });
 
   return items.sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
 }
@@ -464,16 +474,22 @@ export function buildRiver(front, days = 40) {
 
 // The pulse's figures that are not a domain of their own. Same shape as a domain, so each one opens the same source drawer.
 export function buildFacts({ front, domains }) {
-  const inbox = okData(front, "inbox"), command = okData(front, "command"), suggestions = okData(front, "suggestions");
+  const inbox = okData(front, "inbox"), command = okData(front, "command"), suggestions = okData(front, "suggestions"), places = okData(front, "places"), live = okData(front, "now");
   const rows = okData(front, "days"), today = front?.today || israelDay(), readAt = front?.readAt || null;
   const fact = (id, row) => ({ id, fact: true, level: row.value == null ? "unknown" : "calm", secondary: null, why: null, series: null, details: [], actions: [], ...row });
   const series = key => rows ? rows.filter(r => r.day >= shiftDay(today, -29) && r.day <= today).sort((a, b) => a.day.localeCompare(b.day)).map(r => ({ day: r.day, value: num(r[key]) })) : null;
   const todayRow = rows?.find(r => r.day === today);
   const yesterdayRow = rows?.find(r => r.day === shiftDay(today, -1));
   const traffic = domains.traffic;
-  const approvals = command ? pendingApprovals(command, suggestions) : null;
+  const approvals = command || places ? pendingApprovals(command, suggestions, places) : null;
   const mail = inbox ? mailingSummary(inbox.subscribers) : null;
   return {
+    now: fact("now", { label: "באתר עכשיו", icon: "graph", gate: "analytics", value: live ? num(live.now_visitors) : null, unit: "מבקרים ב־5 הדקות האחרונות",
+      secondary: live ? `${n(num(live.last30_visitors))} בחצי שעה` : null, details: traffic.details, source: { reader: "admin_realtime_now", table: "events", law: "traffic_intelligence_law", readAt } }),
+    contributions: fact("contributions", { label: "תרומות ממתינות", icon: "community", gate: "inbox", value: places ? places.length : null, unit: "נכתבו מתוך דפי האתר ומחכות לאישורך",
+      secondary: places?.length ? waitText(ageDays(oldest(places, row => row.at))) : places ? "אין ממתינות" : null,
+      details: (places || []).slice(0, 8).map(row => ({ label: `${row.kind} · ${row.where}`, value: row.author || "—" })),
+      source: { reader: "admin_pending_contributions", table: "research_contributions", law: "word_approval_required_law", readAt } }),
     today: fact("today", { label: "כניסות היום", icon: "graph", gate: "analytics", value: todayRow ? num(todayRow.entrances) : null, unit: "כניסות, עדיין נספר",
       series: series("entrances"), seriesLabel: "כניסות ב־30 יום", details: traffic.details, source: traffic.source }),
     yesterday: fact("yesterday", { label: "כניסות אתמול", icon: "graph", gate: "analytics", value: yesterdayRow ? num(yesterdayRow.entrances) : null, unit: "כניסות",
@@ -482,9 +498,9 @@ export function buildFacts({ front, domains }) {
       series: series("searches"), seriesLabel: "חיפושים ב־30 יום", source: { reader: "admin_entries_daily", table: "traffic_daily", law: "traffic_intelligence_law", readAt } }),
     inbox: fact("inbox", { label: "פניות שלא נקראו", icon: "conversation", gate: "inbox", value: inbox ? num(inbox.unread) : null, unit: "פניות",
       source: { reader: "admin_inbox", table: "contact_messages", law: "system_suggestions_law", readAt } }),
-    approvals: fact("approvals", { label: "ממתינים לאישורך", icon: "check", gate: "inbox", value: approvals?.total ?? null, unit: "המלצות, רמזים והגדרות",
+    approvals: fact("approvals", { label: "ממתינים לאישורך", icon: "check", gate: "inbox", value: approvals?.total ?? null, unit: "תרומות, המלצות, רמזים והגדרות",
       details: (approvals?.items || []).filter(i => i.value != null).map(i => ({ label: i.label, value: n(i.value) + (i.counted ? "" : " (לא בסכום)") })),
-      source: { reader: "admin_command_center · admin_suggestions_list", table: "nodes · community_hints · system_suggestions", law: "system_suggestions_law", readAt } }),
+      source: { reader: "admin_command_center · admin_pending_contributions · admin_suggestions_list", table: "nodes · research_contributions · community_hints · system_suggestions", law: "system_suggestions_law", readAt } }),
     mail: fact("mail", { label: "מנויי דיוור", icon: "mail", gate: "mail", value: inbox ? num(inbox.subscriber_count) : null, unit: "מנויים פעילים",
       secondary: mail ? cnt(mail.new7, "חדש אחד השבוע", "חדשים השבוע") : null,
       source: { reader: "admin_inbox", table: "subscribers", law: "subscription_funnel_law", readAt } }),

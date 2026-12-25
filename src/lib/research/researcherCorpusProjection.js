@@ -1,4 +1,5 @@
 import { researchObjectFacetDimensions } from "./researchObjectFinding.js";
+import { publicCreditName } from "../publicIdentity.js";
 
 const clean = (value) => value == null ? "" : String(value).trim();
 
@@ -142,7 +143,7 @@ export function normalizeResearcherCorpusRow(row, { registryRows = [] } = {}) {
     privacyScope: clean(row?.privacy_scope) || null,
     source: clean(row?.source) || null,
     sourceRef: clean(row?.source_ref) || null,
-    contributor: clean(row?.contributor) || null,
+    contributor: publicCreditName(clean(row?.contributor)) || null,
     createdAt: row?.created_at || null,
     engineVerified: row?.engine_verified === true,
     operationKind: clean(compound?.kind) || (verification ? "single-verification" : "other"),

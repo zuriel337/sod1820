@@ -12,6 +12,7 @@
 // 2029 (החלטת ZURIEL, 11.11.2026): הפיקסל פעיל גם במהדורת הקריאה הציבורית (בעבר היה no-op שם). הוא נקרא רק מהמסלולים
 // שיש להם תווית מדידה (readingTelemetryPath) — לא מדפי חשבון/אימות/ניהול — וצפיות-בוט לא נשלחות (sideEffectAllowed).
 
+import { isAnon } from "./privacy.js";
 import { sideEffectAllowed } from "./botVerdict.js"; // 🤖 BOT_READ_NO_SIDE_EFFECT_V1
 
 const META_PIXEL_ID = import.meta.env.VITE_META_PIXEL_ID;
@@ -75,6 +76,7 @@ export function trackMarketingPageview() {
   // ⛔ GA4 לא מושפע: לפי ההערה למטה, GA4 page_view נשלח ב-analytics.js וגוגל-אדס נספר דרך
   //    ה-config — כאן יש רק מטא. GA4 נשאר בבעלות שכבת-האנליטיקה, עם סינון-הבוטים שלה.
   if (!sideEffectAllowed("meta_capi_pageview")) return;
+  if (isAnon()) return; // מחקר פרטי: כתובת הדף (למשל דף מספר) אינה יוצאת לפיקסל
   const eventId = genEventId();
   if (META_PIXEL_ID && window.fbq) window.fbq("track", "PageView", {}, { eventID: eventId });
   sendCAPI("PageView", eventId, {});

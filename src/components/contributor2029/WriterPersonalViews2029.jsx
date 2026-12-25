@@ -1,4 +1,5 @@
 import React, { useId, useState } from "react";
+import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 import { use2029Palette } from "../../lib/palette2029.js";
 import { FrameState } from "../experience2029/Sod2029Shell.jsx";
 import "../experience2029/royal2029.css";
@@ -43,13 +44,13 @@ export function WriterPersonalLayout2029({ title = "", description = "", state =
       <span className="wp-ornament r29-rule" aria-hidden="true">◆</span>
       {text(description) ? <p className="wp-muted">{text(description)}</p> : null}
       <div className="wp-head-actions">
-        {back ? <a className="wp-head-action r29-btn is-quiet" href={back}>חזרה מדויקת</a> : null}
-        {typeof onOpenWorkspace === "function" ? <button className="wp-head-action r29-btn is-gold" type="button" onClick={onOpenWorkspace}>האזור האישי</button> : null}
-        {visitor ? <a className="wp-head-action r29-btn is-quiet" href={visitor}>איך זה נראה לאורחים</a> : null}
+        {back ? <a data-action-id="personal.back" className="wp-head-action r29-btn is-quiet" href={back}><NavigationIcon2029 name="back" size={18} /> חזרה מדויקת</a> : null}
+        {typeof onOpenWorkspace === "function" ? <button data-action-id="personal.window" className="wp-head-action r29-btn is-gold" type="button" onClick={onOpenWorkspace}>האזור האישי</button> : null}
+        {visitor ? <a data-action-id="personal.visitor" className="wp-head-action r29-btn is-quiet" href={visitor}>איך זה נראה לאורחים</a> : null}
       </div>
     </header>
     {items.length ? <nav className="wp-nav" aria-label="האזור האישי">
-      {items.map((item) => <a key={item.id || item.href} className="wp-nav-link" href={item.href} aria-current={item.active ? "page" : undefined}>{item.label}</a>)}
+      {items.map((item) => <a data-action-id="personal.module" key={item.id || item.href} className="wp-nav-link" href={item.href} aria-current={item.active ? "page" : undefined}>{item.label}</a>)}
     </nav> : null}
     {state === "loading" ? <FrameState kind="loading" title="טוען את האזור האישי" /> : null}
     {state === "error" || state === "unavailable" ? <FrameState kind="error" title="לא הצלחנו לטעון את האזור הזה." action={typeof onRetry === "function" ? <button type="button" className="wp-btn r29-btn is-gold" onClick={() => onRetry()}>נסו שוב</button> : null} /> : null}

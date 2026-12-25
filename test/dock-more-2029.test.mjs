@@ -1,5 +1,5 @@
 // The global command island: one bar that expands upward (preview, ZURIEL 19.11.2026).
-// Order כאן · שיתוף · רזיאל · עכשיו · עוד. "שיתוף" took the gimatria slot; gimatria is a direct tile inside "עוד".
+// Order כאן · גימטריה · רזיאל · עכשיו · עוד (Design V2 §14.16). ShareActions opens from עוד.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -7,20 +7,22 @@ const frame = readFileSync(new URL("../src/components/experience2029/SystemFrame
 const panel = readFileSync(new URL("../src/components/experience2029/MorePanel2029.jsx", import.meta.url), "utf8");
 const global = frame.slice(frame.indexOf("is-single-command-bar"), frame.indexOf("data-command-mode=\"tool\""));
 
-test("global dock: exactly five controls in the order כאן, שיתוף, רזיאל, עכשיו, עוד", () => {
+test("global dock: exactly five controls in the order כאן, גימטריה, רזיאל, עכשיו, עוד", () => {
   const at = (re) => { const m = global.match(re); assert.ok(m, String(re)); return m.index; };
-  const order = [at(/<small>כאן<\/small>/), at(/<small>שיתוף<\/small>/), at(/<RazielOrb/), at(/"עכשיו"/), at(/<small>עוד<\/small>/)];
+  const order = [at(/<small>כאן<\/small>/), at(/<small>גימטריה<\/small>/), at(/<RazielOrb/), at(/"עכשיו"/), at(/<small>עוד<\/small>/)];
   assert.deepEqual([...order].sort((a, b) => a - b), order, "bar order");
-  assert.match(global, /className="sod29-dock-share" onClick=\{openShare\}/);
+  assert.match(global, /className="sod29-dock-gimatria" onClick=\{openGimatria\}/);
   assert.match(global, /aria-label="עוד · פעולות, כלים, חיפוש ואזור אישי"/); assert.match(global, /onClick=\{openMore\}/);
-  assert.doesNotMatch(global, /<small>גימטריה<\/small>/, "gimatria left the bar for a direct tile in עוד");
+  assert.doesNotMatch(global, /<small>שיתוף<\/small>/);
+  assert.match(frame, /onShare=\{openShare\}/);
+  assert.match(panel, /icon="share" title="שיתוף"[^>]*onPress=\{onShare\}/);
   assert.equal((global.match(/<button\b/g) || []).length + (global.match(/<RazielOrb/g) || []).length, 5);
 });
 
 test("each bar entry says whether its expansion is open; one expansion at a time", () => {
   assert.match(frame, /const barExpansion = transientKind === TRANSIENT\.MORE \? \(transient\?\.payload\?\.shareOnly \? "share" : "more"\) : transientKind === TRANSIENT\.CONTEXT \? "here" : transientKind === TRANSIENT\.ATTENTION \|\| transientKind === TRANSIENT\.WORKSPACE \? "now" : null;/);
   assert.match(global, /aria-expanded=\{barExpansion === "here"\}/);
-  assert.match(global, /aria-expanded=\{barExpansion === "share"\}/);
+  assert.match(global, /aria-expanded=\{transientKind === TRANSIENT\.CAPABILITY && transient\?\.payload\?\.capability === "number"\}/);
   assert.match(global, /aria-expanded=\{barExpansion === "more"\}/);
   assert.match(frame, /expansion="here"/); assert.match(frame, /expansion=\{shareOnly \? "share" : "more"\}/);
 });
@@ -31,12 +33,22 @@ test("gimatria stays open to everyone: a direct tile in עוד with its own lock
   assert.match(panel, /<RoyalRow2029 icon="number" title="גימטריה"[^>]*state=\{numberLocked \? "locked" : "live"\}[^>]*onPress=\{onNumber\}/);
 });
 
-test("כאן keeps the admin context private and opens only the published Post outline for readers", () => {
-  assert.match(global, /className="sod29-dock-here" disabled=\{hereLocked\}/);
+test("כאן opens to every registered member; a guest gets the sign-in, or the published Post outline on a post", () => {
+  assert.match(global, /className="sod29-dock-here" disabled=\{hereLocked && authLoading\}/);
+  assert.match(global, /barExpansion==="here" \? closeTransient\(\) : hereLocked \? openWorkspace\(\) : openTransient\(TRANSIENT\.CONTEXT\)/);
+  // ZURIEL 25.12.2026: a member is a checked, non-anonymous account; the control room keeps its own rule and Raziel, the hall and the review tools still ask contextLocked
+  assert.match(frame, /const hereOpen = reviewHere \|\| \(contextLocked && !authLoading && user && !user\.is_anonymous && surface !== "control"\);/);
   assert.match(frame, /const contextLocked = authLoading \|\| isAdmin !== true;/);
-  assert.match(frame, /const hereLocked = contextLocked && !postNavigationSource;/);
+  assert.match(frame, /const hereLocked = contextLocked && !postNavigationSource && !hereOpen;/);
+  assert.match(frame, /const reviewHere = HERE_REVIEW && !authLoading && !user && surface !== "control";/);
+  const flags = readFileSync(new URL("../src/lib/publicLaunch2029.js", import.meta.url), "utf8");
+  const projection = flags.slice(flags.indexOf("export const OWNER_REVIEW"), flags.indexOf("export const OWNER_HALL"));
+  assert.match(projection, /VITE_PUBLIC_LAUNCH_READ_ONLY_PREVIEW === "true"/);
+  assert.match(projection, /VITE_ROYAL_HERE_REVIEW === "owner-only"/);
+  assert.ok(projection.includes(".includes(window.location.hostname)"));
+  assert.ok(flags.includes('OWNER_HALL = OWNER_REVIEW && import.meta.env?.VITE_ROYAL_HEICHAL_20 === "owner-only"'));
   assert.match(frame, /if \(kind === TRANSIENT\.CONTEXT && hereLocked\) return;/);
-  const guest = frame.indexOf("if (transientKind === TRANSIENT.CONTEXT && contextLocked)");
+  const guest = frame.indexOf("if (transientKind === TRANSIENT.CONTEXT && contextLocked && !hereOpen)");
   const admin = frame.indexOf("if (transientKind === TRANSIENT.CONTEXT) return", guest);
   assert.ok(guest >= 0 && admin > guest);
   const readerPanel = frame.slice(guest, admin);

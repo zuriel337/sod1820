@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import "./royal-open-lists-337.test.mjs"; // package 16: the open lists run in the same content job
 
 import { humanContentTitle } from "../src/lib/presentation/contentTitle.js";
 

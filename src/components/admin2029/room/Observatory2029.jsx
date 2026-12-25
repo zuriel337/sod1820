@@ -14,8 +14,8 @@ const DAYS = 30;
 const WIDE = 900;   // same width at which the stage puts the words beside the constellation
 const BRIEF_MS = 6000;
 // The word that follows a priority's number on its light.
-const TAG = { security: "התראות", cron: "כשל ריצה", capacity: "ג׳יגה", contact: "פניות", hints: "רמזים", definitions: "הגדרות", contributions: "תרומות",
-  recommendations: "המלצות", ready: "מוכנות", decide: "להחלטה", snapshot: "צילום ישן", tasks: "ממתינות", cost: "עלות היום", traffic: "ירידה", content: "ללא פרסום", raziel: "משוב" };
+const TAG = { security: "התראות", places: "לאישור", cron: "כשל ריצה", capacity: "ג׳יגה", contact: "פניות", hints: "רמזים", definitions: "הגדרות", contributions: "תרומות",
+  recommendations: "המלצות", ready: "מוכנות", decide: "להחלטה", snapshot: "ימים מהצילום", tasks: "ממתינות", cost: "עלות היום", traffic: "אתמול", content: "ימים ללא פרסום", raziel: "משוב שלילי" };
 const n = value => value == null ? "—" : Number(value).toLocaleString("he-IL");
 const longDay = iso => new Intl.DateTimeFormat("he-IL", { weekday: "short", day: "numeric", month: "long" }).format(new Date(`${iso}T12:00:00`));
 export const actionLabel = action => action.refresh ? "רענון" : action.tool === "queue" ? "לתור" : action.tool === "journal" ? "ליומן"
@@ -161,7 +161,7 @@ export default function Observatory2029({ domains, priorities, urgent, ready, ri
           const level = domain?.level || "unknown";
           const hot = past ? null : weights[id];
           const value = !domain ? "…" : past ? (historyAt(domain, day) == null ? "—" : id === "costs" ? usd(historyAt(domain, day)) : n(historyAt(domain, day)))
-            : hot ? hot.item.title.match(/\d[\d,.]*/)?.[0] || showValue(domain) : showValue(domain);
+            : hot && hot.item.count != null ? typeof hot.item.count === "number" ? n(hot.item.count) : hot.item.count : showValue(domain);
           const word = hot ? TAG[hot.item.id.split(":")[0]] : null;
           return <li key={id} className={`cr-at-${id}`} data-admin-domain={id} data-level={level}>
             <button type="button" className={`cr-orb is-${past ? "calm" : hot?.weight || (level === "unknown" ? "unknown" : "calm")}${past && historyAt(domain, day) == null ? " is-dim" : ""}`}

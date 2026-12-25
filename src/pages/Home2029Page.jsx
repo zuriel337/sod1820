@@ -23,6 +23,7 @@ import HomeComposition2029 from "../components/experience2029/HomeComposition202
 // This precomputed display shares the existing Home route chunk. Its effects only mount on approach.
 import ElsRotatingMatrixCard2029 from "../components/experience2029/ElsRotatingMatrixCard2029.jsx";
 import { useFeatureState } from "../components/MaintenanceLock.jsx";
+import { useHomePictureReturn2029 } from "../lib/homePictureReturn2029.js";
 import { CORE_PUBLIC_LAUNCH_2029 } from "../lib/publicLaunch2029.js";
 import { homeLivingRequested } from "../lib/homeLivingGate2029.js";
 function TemporalTreasures({ item }) {
@@ -326,6 +327,7 @@ function HomeBody({ primaryReader = null } = {}) {
   const location = useLocation();
   const living = HOME_COMPOSED && homeLivingRequested({ search: location.search, build: import.meta.env.VITE_HOME_LIVING_2029 === "true", dev: Boolean(import.meta.env.DEV) });
   const targetImageId = /^#reality-image-([a-f0-9-]{36})$/i.exec(location.hash)?.[1] || null;
+  useHomePictureReturn2029(targetImageId);
   const research = useResearch();
   const shell = use2029Shell();
   // "כאן" and the left panel on the Home (ZURIEL 4.12.2026): the map is built from the sections the Home renders; administrator only, the public sees "כאן" locked.
@@ -471,7 +473,7 @@ function HomeBody({ primaryReader = null } = {}) {
     navigate(`/researcher/${encodeURIComponent(slug)}`);
   };
 
-  const continuity = (
+  const continuity = import.meta.env.VITE_ROYAL_FOUNDATION_PREVIEW === 'true' && document.documentElement.dataset.home337==='short' && !context?.subject?.href ? null : (
     <section className="sod29-home-continuity" aria-label="רציפות אישית">
       <article className="sod29-home-lane">
         <div className="sod29-kicker">המשך</div>

@@ -73,7 +73,9 @@ self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.pathname.s
   const server = createServer({ key: readFileSync(join(dir, 'k.pem')), cert: readFileSync(join(dir, 'c.pem')) }, async (req, res) => {
     const host = (req.headers.host || '').split(':')[0];
     const url = new URL(req.url, `https://${host}`);
-    const chunks = []; for await (const chunk of req) chunks.push(chunk);
+    const chunks = [];
+    // A page that closes while its request is still being sent (ECONNRESET) ends that request only, never the whole fixture.
+    try { for await (const chunk of req) chunks.push(chunk); } catch { res.destroy(); return; }
     const body = Buffer.concat(chunks);
     const send = (status, type, data, headers = {}) => { res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store', ...headers }); res.end(data); };
     try {
@@ -121,7 +123,7 @@ self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.pathname.s
         return send(url.pathname.startsWith('/rest/v1/') ? 200 : 404, 'application/json', url.pathname.startsWith('/rest/v1/') ? '[]' : '{}', cors);
       }
       if (url.pathname === '/sw.js') { state.workerFetches++; return send(200, 'application/javascript', state.worker === 'good' ? goodWorker : staleWorker, { 'service-worker-allowed': '/' }); }
-      if (/^\/(assets|fonts|brand|backgrounds|cards|cipher-cards)\//.test(url.pathname) || url.pathname === '/site.webmanifest' || url.pathname === '/favicon.ico') {
+      if (/^\/(assets|fonts|brand|backgrounds|royal337|cards|cipher-cards)\//.test(url.pathname) || url.pathname === '/site.webmanifest' || url.pathname === '/favicon.ico') {
         const file = resolve(dist, '.' + url.pathname);
         if (!file.startsWith(dist + '/')) return send(400, 'text/plain', 'bad');
         const customStatic = staticAsset ? await staticAsset({ url, path: url.pathname }) : null;

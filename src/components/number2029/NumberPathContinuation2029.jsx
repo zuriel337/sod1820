@@ -1,4 +1,5 @@
 import React from "react";
+import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 import { researchPathHref } from "../../lib/research/researchPathRuntime.js";
 import { canonicalMethodPublicLabel } from "../../lib/presentation/canonicalPresentation.js";
 
@@ -11,7 +12,7 @@ export default function NumberPathContinuation2029({ active, selectionLabel, ste
     <div className="sod29-actions">
       <button type="button" className="sod29-action primary" onClick={onContinue}>{active ? "הוסף את הבחירה למסע" : "התחל מסע מהבחירה"}</button>
       <button type="button" className="sod29-action" onClick={onWorkspace}>שמירה וחידוש</button>
-      {onSourceReturn ? <button type="button" className="sod29-action" onClick={onSourceReturn}>חזרה למקור שנבחר בטופיק</button> : null}
+      {onSourceReturn ? <button type="button" className="sod29-action" onClick={onSourceReturn}><NavigationIcon2029 name="back" size={18} /> חזרה למקור שנבחר בטופיק</button> : null}
     </div>
     {error ? <p role="status">{error}</p> : null}
     {steps.length ? <details>

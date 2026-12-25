@@ -1,9 +1,11 @@
 import { sideEffectAllowed } from "./botVerdict.js"; // 🤖 BOT_READ_NO_SIDE_EFFECT_V1 — קריאה של בוט לא מייצרת תופעת-לוואי
 import { isAnon } from './privacy.js';
+import { readNumberStream } from './numberStream2029.js';
 import { isReadable } from './nameMask.js';
 import { stripHtml } from './format.js';
 import { postCategoryFilterNames } from './postCategoryIdentity.js';
 import supabase, { SUPABASE_URL, logActivity, subscribeEmail } from "./supabase.js";
+import { publicCreditName } from "./publicIdentity.js";
 
 // The rest of the database API (admin, research, statistics, AI), moved unchanged from ./supabase.js (SHELL_WEIGHT_REDUCTION_20261118):
 // ./supabase.js keeps the shared client and the reads every page needs; this module re-exports it, so a file that needs both imports
@@ -72,7 +74,7 @@ export async function getCategoryVideos(category = "וידאו", { limit = 60 } 
       video_url: r.video_url || null,
       poster_url: r.poster_url || (r.yt ? `https://i.ytimg.com/vi/${r.yt}/hqdefault.jpg` : null),
       uploaded_at: r.uploaded_at || null,
-      author: r.author || null,
+      author: publicCreditName(r.author) || null,
       featured: false, pinned: false, cipher_slug: null,
       is_cipher: !!r.is_cipher,
       post_only: !!r.post_only,
@@ -96,7 +98,7 @@ export async function getRealityVideos({ limit = 40 } = {}) {
       video_url: r.video_url || null,
       poster_url: r.poster_url || (r.yt ? `https://i.ytimg.com/vi/${r.yt}/hqdefault.jpg` : null),
       uploaded_at: r.uploaded_at || null,
-      author: r.author || null,
+      author: publicCreditName(r.author) || null,
       featured: false, pinned: false, cipher_slug: null,
       is_cipher: !!r.is_cipher,
       post_only: !!r.post_only,
@@ -800,8 +802,38 @@ async function getNameReading({ kind, nameReading, again, surface }) {
   } catch { return refuse('unavailable'); }
 }
 
-export async function getAiAnalysis({ kind, subject, facts, again, fast, engine, long, metatron, ref, ref_name, user_ref, operation, interaction_id, surface, persistAnalysis = true, nameReading = null }) {
+// Number page ("number-ai-v1", ZURIEL 20.12.2026): a closed structured request, the server builds the facts. Always returns an envelope, like getNameReading.
+export const NUMBER_READING_CONTRACT = 'number-ai-v1';
+export const NUMBER_READING_SURFACE = 'number-page:ai-reading';
+export const NUMBER_GUEST_INVITATION = 'רוצה להמשיך? הרשמה בחינם פותחת 20 ניתוחים ביום, ועוד 3 ניתוחים עמוקים.';
+async function getNumberReading({ numberReading, again }) {
+  const refuse = (error) => ({ ok: false, error });
+  if (!supabase) return refuse('unavailable');
+  try {
+    const answer = await supabase.functions.invoke('ai-analyze', { headers: { Accept: 'text/event-stream' }, body: {
+      kind: 'number', again: !!again, contract: NUMBER_READING_CONTRACT, subject: numberReading?.subject, visitor_id: aiVisitorId(),
+      number_request: numberReading?.request, interaction_id: aiInteractionId(), surface: NUMBER_READING_SURFACE, mode: numberReading?.mode,
+    } });
+    if (answer.error) return refuse('unavailable');
+    // A server that does not stream answers with the same JSON as before.
+    const data = typeof answer.data?.body?.getReader === 'function' ? await readNumberStream(answer.data, numberReading?.onText) : answer.data;
+    if (!data) return refuse('unavailable');
+    if (data?.error === 'quota') {
+      try { window.dispatchEvent(new CustomEvent('sod:ai-quota', { detail: { tier: data.tier, used: data.used, limit: data.limit, message: data.message } })); } catch { /* noop */ }
+      return { ok: false, error: 'quota', quota: { tier: data.tier || null, used: data.used ?? null, limit: data.limit ?? null }, message: data.message || null };
+    }
+    if (data?.error) return refuse(String(data.error));
+    const accepted = data?.reading_contract === NUMBER_READING_CONTRACT && data?.reading_kind === 'number'
+      && typeof data?.analysis === 'string' && data.analysis.trim();
+    if (!accepted) return refuse('contract');
+    const spent = data?.reading_quota;
+    return { ok: true, analysis: data.analysis, quota: spent ? { tier: spent.tier || null, used: spent.used ?? null, limit: spent.limit ?? null } : null };
+  } catch { return refuse('unavailable'); }
+}
+
+export async function getAiAnalysis({ kind, subject, facts, again, fast, engine, long, metatron, ref, ref_name, user_ref, operation, interaction_id, surface, persistAnalysis = true, nameReading = null, numberReading = null }) {
   if (nameReading) return getNameReading({ kind, nameReading, again, surface });
+  if (numberReading) return getNumberReading({ numberReading, again });
   if (!supabase) return null;
   try {
     // 📏 platform_tiers_law — visitor_id מאפשר ספירת-מכסה יציבה לאורח (מדויק יותר מ-IP).

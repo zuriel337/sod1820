@@ -1,6 +1,7 @@
 // Number's presentation of the existing anonymously admitted public finding
 // DTO. Visibility, source admission and calculation truth stay with its reader.
 import{isResearchPublicVisibleStatus,researchPublicStatusPresentation}from"./researchObjectPresentation.js";
+import { publicCreditName } from "../publicIdentity.js";
 const clean=value=>value==null?'':String(value).trim();
 const UUID='[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}';
 const sourceRef=new RegExp(`^(?:channel_updates|gallery_images):${UUID}$|^posts:[1-9]\\d*$`,'i');
@@ -24,7 +25,7 @@ export function publicNumberSourceCards(findings=[]){
    ||/^(?:הודעות? מקור|מקור מחקר|מקורות?)$/.test(title)&&!publicNumberSourceHref(row.sourceHref))continue;
   seen.add(id);
   const card={id,sourceRef:ref,title,detail:[row.kindLabel,row.roleLabel].map(clean).filter(Boolean).join(' · '),
-   contributor:clean(row.contributor)||null,createdAt:row.createdAt||null,
+   contributor:publicCreditName(clean(row.contributor))||null,createdAt:row.createdAt||null,
    href:publicNumberSourceHref(row.sourceHref),findingHref:publicNumberSourceHref(row.findingHref)};
   // Group the presentation by an already-admitted canonical source identity.
   // Every distinct finding and its exact public occurrence link remain intact.

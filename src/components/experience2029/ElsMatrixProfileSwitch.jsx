@@ -44,7 +44,7 @@ export default function ElsMatrixProfileSwitch({
       {(compact ? [...OPTIONS].reverse() : OPTIONS).filter((option) => !allowed || allowed.includes(option.key)).map((option) => {
         const selected = active === option.key;
         return (
-          <button
+          <button data-action-id="els.mode"
             key={option.key}
             type="button"
             className={selected ? "sod29-action primary" : "sod29-action"}

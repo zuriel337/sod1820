@@ -10,13 +10,12 @@
 :is([data-theme-2029="parchment"]) .sod29-reading-post[data-reality-map]{--rm-floor:var(--r29-amber)}
 .sod29-reading-post[data-reality-map]{--rm-floor:var(--r29-sapphire)}
 .sod29-reading-post[data-reality-map]{--rm-glow-a:var(--r29-violet-deep);--rm-glow-b:var(--r29-sapphire)}
-[data-theme-2029="dark"] .sod29-reading-post[data-reality-map]{--rm-floor:var(--r29-amber);--rm-glow-a:var(--r29-amber);--rm-glow-b:var(--r29-amber);--rm-glow-k:.3;--rm-gold-k:.35}
 /* Parchment is warm: its royal floor is bronze, not blue, so the page never reads grey. */
 .sod29-reading-post[data-reality-map]{
   --rm-gold:var(--r29-gold);--rm-gold-ink:var(--r29-gold-ink);--rm-sapphire:var(--r29-sapphire);--rm-azure:var(--r29-azure);--rm-violet:var(--r29-violet-deep);
   --sv-accent:var(--r29-gold);--sv-accent2:var(--r29-sapphire);
   --rm-hall:
-    radial-gradient(90% 55% at 50% -10%,color-mix(in srgb,var(--r29-gold) calc(var(--r29-glow) * var(--rm-gold-k,1)),transparent),transparent 70%),
+    radial-gradient(90% 125% at 50% -25%,color-mix(in srgb,var(--r29-gold) calc(var(--r29-glow) * var(--rm-gold-k,1)),transparent),transparent 70%) top/100% min(44%,9rem) no-repeat,
     radial-gradient(70% 70% at 100% 8%,color-mix(in srgb,var(--rm-glow-a) calc(var(--r29-glow) * var(--rm-glow-k,1)),transparent),transparent 65%),
     radial-gradient(80% 60% at 0% 112%,color-mix(in srgb,var(--rm-glow-b) calc(var(--r29-glow) * var(--rm-glow-k,1)),transparent),transparent 70%),
     linear-gradient(180deg,color-mix(in srgb,var(--rm-floor) var(--r29-wash),var(--s29-panel)),var(--s29-panel));
@@ -42,17 +41,13 @@
 }
 :is([data-theme-2029="light"],[data-theme-2029="parchment"]) .sod29-reading-post[data-reality-map] .sod29-reading-hero h1{text-shadow:none}
 
-/* ───────────── The story column: layered royal light instead of a flat panel ───────────── */
-.sod29-reading-post[data-reality-map] .sod29-reading-source{
-  border:var(--rm-frame)!important;background:var(--rm-hall)!important;box-shadow:var(--r29-shadow),var(--rm-double)!important;
-}
-.sod29-reading-post[data-reality-map] .sod29-reading-source::before{background:linear-gradient(90deg,transparent,var(--r29-gold),transparent);height:1px}
+/* The story column stands on the open ground of every Post (post2029-royal-gate.css), without a frame of its own. */
 
 /* ───────────── "מה התחדש בפוסט": the featured hall of the update layer ───────────── */
 .sod29-reading-post[data-reality-map] .sod29-update-strip{
   border-radius:var(--r29-radius-sm);border:var(--rm-frame);padding:.5rem 1rem;box-shadow:var(--r29-shadow);
   background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,var(--r29-violet-deep) var(--r29-glow),transparent),transparent 65%),
-    linear-gradient(180deg,color-mix(in srgb,var(--r29-gold) var(--r29-wash),var(--s29-panel)),var(--s29-panel));
+    linear-gradient(180deg,color-mix(in srgb,color-mix(in srgb,var(--r29-gold) var(--r29-own),var(--r29-sapphire)) var(--r29-wash),var(--s29-panel)),var(--s29-panel));
 }
 .sod29-reading-post[data-reality-map] .sod29-update-strip-kicker{
   opacity:1;padding:2px 12px;border-radius:999px;font:800 13px/1.5 var(--s29-font-ui,inherit);color:var(--s29-page);
@@ -128,13 +123,13 @@
 }
 .sod29-reading-post[data-reality-map] .sod29-unit-message i{
   display:inline-grid;place-items:center;flex:none;inline-size:34px;block-size:34px;border-radius:50%;font-size:17px;color:var(--r29-gold);
-  background:radial-gradient(circle at 50% 28%,color-mix(in srgb,var(--r29-gold) 30%,var(--s29-panel)),color-mix(in srgb,var(--s29-page) 35%,var(--s29-panel)) 72%);
+  background:radial-gradient(circle at 50% 28%,color-mix(in srgb,color-mix(in srgb,var(--r29-gold) var(--r29-own),var(--r29-sapphire)) 30%,var(--s29-panel)),color-mix(in srgb,var(--s29-page) 35%,var(--s29-panel)) 72%);
   box-shadow:0 0 0 1.5px color-mix(in srgb,var(--r29-gold) 70%,transparent),0 0 0 3.5px color-mix(in srgb,var(--s29-panel) 80%,transparent),0 6px 14px -6px color-mix(in srgb,var(--r29-gold) 60%,transparent);
 }
 /* chosen references: gold coins */
 .sod29-reading-post[data-reality-map] .sod29-unit-ref{
   color:var(--rm-gold-ink)!important;font-weight:700;border:1px solid color-mix(in srgb,var(--r29-gold) 62%,transparent);
-  background:radial-gradient(120% 140% at 50% 0%,color-mix(in srgb,var(--r29-gold) 24%,var(--s29-panel)),color-mix(in srgb,var(--r29-gold) 8%,var(--s29-panel)) 70%);
+  background:radial-gradient(120% 140% at 50% 0%,color-mix(in srgb,color-mix(in srgb,var(--r29-gold) var(--r29-own),var(--r29-sapphire)) 24%,var(--s29-panel)),color-mix(in srgb,color-mix(in srgb,var(--r29-gold) var(--r29-own),var(--r29-sapphire)) 8%,var(--s29-panel)) 70%);
   box-shadow:inset 0 1px 0 color-mix(in srgb,var(--r29-shine) 18%,transparent),0 4px 12px -6px color-mix(in srgb,var(--r29-gold) 60%,transparent);
 }
 .sod29-reading-post[data-reality-map] .sod29-unit-ref small{color:color-mix(in srgb,var(--r29-gold) 60%,var(--s29-muted))}
@@ -159,7 +154,7 @@
   border-color:color-mix(in srgb,var(--r29-gold) 42%,var(--s29-line))!important;
 }
 :is([data-theme-2029="light"],[data-theme-2029="parchment"]) .sod29-reading-post[data-reality-map] .sod29-reading-source section[data-sod-unit] :is(div,details)[style*="background"]{
-  background:color-mix(in srgb,var(--r29-gold) 7%,var(--s29-panel))!important;
+  background:color-mix(in srgb,color-mix(in srgb,var(--r29-gold) var(--r29-own),var(--r29-sapphire)) 7%,var(--s29-panel))!important;
   border-color:color-mix(in srgb,var(--r29-gold) 34%,var(--s29-line))!important;
 }
 
@@ -243,7 +238,7 @@
 .sod29-pu-bar button:disabled{opacity:.45;cursor:default}
 .sod29-pu-link{display:inline-block;margin-top:.5rem;direction:ltr;font-weight:600;overflow-wrap:anywhere;border:0;padding:0;color:var(--rm-azure);text-decoration:underline}
 .sod29-pu-images{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem}
-.sod29-pu-image{margin:0;display:grid;gap:.4rem;justify-items:center;text-align:center;padding:1rem;border-radius:18px;border:1px dashed color-mix(in srgb,var(--r29-gold) 55%,transparent);background:color-mix(in srgb,var(--rm-floor) 10%,transparent)}
+.sod29-pu-image{margin:0;display:grid;gap:.4rem;justify-items:center;text-align:center;padding:1rem;border-radius:0;border:1px dashed color-mix(in srgb,var(--r29-gold) 55%,transparent);background:color-mix(in srgb,var(--rm-floor) 10%,transparent)}
 .sod29-pu-image div{font-size:2rem;opacity:.8}
 .sod29-pu-image span{display:block;color:var(--s29-muted);font-size:.88rem}
 .sod29-pu-engine summary{cursor:pointer;font-weight:800;color:var(--rm-azure)}
@@ -299,8 +294,8 @@
 /* ───────────── Phase 1 (ZURIEL 13.11.2026): a clean start of the flagship Post — ONE outer gold hairline, no stacked frames, a rich sapphire core that breathes ───────────── */
 /* the update list is a plain container: its own frame/background/shadow are removed (the unit card inside carries its own sapphire hairline) */
 .sod29-reading-post[data-reality-map] .sod29-reading-source .sod29-update-stack{border:0;box-shadow:none;background:none;padding-inline:0}
-.sod29-reading-post[data-reality-map] .sod29-update-strip{box-shadow:none;border-color:color-mix(in srgb,var(--r29-gold) 24%,transparent);background:color-mix(in srgb,var(--r29-gold) 5%,var(--s29-panel))}
-.sod29-reading-post[data-reality-map] .sod29-reading-hero,.sod29-reading-post[data-reality-map] .sod29-reading-source{box-shadow:none!important}
+.sod29-reading-post[data-reality-map] .sod29-update-strip{box-shadow:none;border-color:color-mix(in srgb,var(--r29-gold) 24%,transparent);background:color-mix(in srgb,color-mix(in srgb,var(--r29-gold) var(--r29-own),var(--r29-sapphire)) 5%,var(--s29-panel))}
+.sod29-reading-post[data-reality-map] .sod29-reading-hero{box-shadow:none!important}
 /* inner scopes (older units, source cards): a faint line only where it separates a content scope — no gold frame, no shadow, no glow */
 .sod29-reading-post[data-reality-map] .sod29-reading-source [data-sod-unit]:not(.sod29-pu):is([data-sod-peak="auto"]:not([data-sod-peak-choice="off"]),[data-sod-peak-choice="on"]){
   border:1px solid color-mix(in srgb,var(--s29-line) 80%,transparent);box-shadow:none;
@@ -680,7 +675,7 @@
   place-items: center;
   vertical-align: middle;
   border: 1px solid currentColor;
-  border-radius: 3px;
+  border-radius: 0;
   color: var(--reading-timeline-gold);
 }
 .reading-unit-video::before {
@@ -753,7 +748,7 @@
 .sod29-reading-source .research-reading .research-compact-letters .research-letter-rows{
   display:flex;flex-wrap:wrap;justify-content:center
 }
-.sod29-reading-source .research-reading .letter-shade-0{--letter-accent:var(--r29-gold)}
+.sod29-reading-source .research-reading .letter-shade-0{--letter-accent:color-mix(in srgb,var(--r29-gold) var(--r29-own),var(--r29-sapphire));box-shadow:inset 0 0 0 1px var(--r29-gold)}
 .sod29-reading-source .research-reading .letter-shade-1{--letter-accent:var(--r29-sapphire)}
 .sod29-reading-source .research-reading .letter-shade-2{--letter-accent:var(--r29-teal)}
 .sod29-reading-source .research-reading .letter-shade-3{--letter-accent:var(--r29-rose)}

@@ -1,3 +1,6 @@
+import RoyalGaugeSlot2029 from "../gauges2029/RoyalGaugeSlot2029.jsx";
+import { OWNER_HALL } from "../../lib/publicLaunch2029.js";
+import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 // "הבית החי" (ZURIEL 4.12.2026, round 5): the living Home, built on the existing Home data and components. It is rendered by HomeComposition2029 in place of the
 // opening/updates/flagship band and the sections it replaces, so every other Home capability keeps its own place below it. Nothing here writes, owns a store or
 // invents a number: rows come from the shared Home reads (props) and from the bounded public readers in lib/research/homeLiving2029Readers.js, each admitted when its
@@ -8,6 +11,7 @@ import { use2029Shell } from "./Sod2029Shell.jsx";
 import WatchButton from "../WatchButton.jsx";
 import BellGlyph from "../BellGlyph.jsx";
 import { useAuth } from "../../lib/AuthContext.jsx";
+import { useFeatureState } from "../../lib/featureState.js";
 import { postFollowLocked } from "../../lib/research/postFollowOpenStore2029.js";
 import SeriesBell2029 from "./SeriesBell2029.jsx";
 import HomeSearch2029 from "./HomeSearch2029.jsx";
@@ -28,7 +32,10 @@ const RoyalSheet2029 = lazy(() => import("./RoyalSheet2029.jsx"));
 const HomeFeaturedPost2029 = lazy(() => import("./HomeFeaturedPost2029.jsx"));
 const LatestCipherRowSlot2029 = lazy(() => import("./LatestCipherRowSlot2029.jsx"));
 const HomeStreamVideo2029 = lazy(() => import("./HomeStreamVideo2029.jsx"));
+const DiscoverySequence2029 = lazy(() => import("./DiscoverySequence2029.jsx"));
 const DiscoverySection2029 = lazy(() => import("./DiscoverySection2029.jsx"));
+const HomeNewGematria2029 = lazy(() => import("./HomeNewGematria2029.jsx"));
+const HomeFallGate2029 = lazy(() => import("./HomeFallGate2029.jsx"));
 
 const clean = value => stripHtml(value == null ? "" : String(value)).replace(/\s+/g, " ").trim();
 const when = at => recordTimeLabel(at, "bilingual", "");
@@ -273,7 +280,7 @@ function GemGroup({ group }) {
 function Stream({ own, external, onOpenNow }) {
   const { openAttention, experience } = use2029Shell();
   const [ref, admitted] = useAdmitted();
-  const gem = useReader(admitted, async signal => gematriaIntakes(await (await import("../../lib/research/homeLiving2029Readers.js")).fetchLatestGematriaWords2029({ signal })));
+  const gem = useReader(admitted, async () => gematriaIntakes(await (await import("../gauges2029/gaugeReaders2029.js")).latestWords()));
   const orGeula = useReader(admitted, async signal => (await (await import("../../lib/research/homeLiving2029Readers.js")).fetchProcessedOrGeula2029({ signal })).items);
   const [filter, setFilter] = useState("all");
   const [shown, setShown] = useState(8);
@@ -526,7 +533,7 @@ function useHeightMemory(rootRef) {
 
 /* ───────────────────────── composition ───────────────────────── */
 export default function HomeLiving2029({
-  primarySeries, primarySpec, videoModels = [], videosHref = "/2029/posts?category=וידאו", ownModels = [], externalModels = [], systemPulse = null,
+  gateHome, front337=[], category337=[], target337, primarySeries, primarySpec, videoModels = [], videosHref = "/2029/posts?category=וידאו", ownModels = [], externalModels = [], systemPulse = null,
   notable = [], notableLoading = false, people = [], midrashOpen = false, journeyLocked = false, worldOpen = false, corePublic = false, orGeulaOpen = true,
   archiveHref = "/archive?tab=cascade", onNavigate, onOpenNow = null, onWorldNear = null, showSections = true, onOpeningReady = null, onVideosNear = null, onFeaturedNear = null, featured = null, mediaFor = null, elsEntry = null, continuity = null, otherSeries = null, buildingNote = null, families = null, latestUpdates = null,
 }) {
@@ -550,8 +557,12 @@ export default function HomeLiving2029({
       if (idle !== undefined) window.cancelIdleCallback(idle);
     };
   }, [onOpeningReady]);
+  const books = useFeatureState("lock_books", { requireFlag: true });
   const [featuredRef, featuredNear] = useAdmitted(showSections && Boolean(featured));
   useEffect(() => { if (featuredNear) onFeaturedNear?.(true); }, [featuredNear, onFeaturedNear]);
+  if (gateHome) return <div className="hl29 r29" ref={rootRef} lang={T.lang} dir={T.dir} data-experience-capability="home-living">
+    {shortFront337(mapItems, front337, latestUpdates, continuity, onNavigate, showSections, worldOpen, category337, target337, orGeulaOpen, primarySpec, !books.loading && books.allowed)}
+  </div>;
   return <div className="hl29 r29" ref={rootRef} lang={T.lang} dir={T.dir} data-experience-capability="home-living">
     <Opening lead={mapItems[0] || null} midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} onNavigate={onNavigate} />
     {latestUpdates}
@@ -579,4 +590,102 @@ export default function HomeLiving2029({
     <Contact />
     </>}
   </div>;
+}
+
+import * as L from 'react/jsx-runtime';
+const HomeStories337 = lazy(() => import("./HomeOrGeulaStories2029.jsx").then(m => ({default:m.ChatStories2029})));
+function shortFront337(series, feed, updates, resume, navigate, ready, worldOpen, category, target, orGeulaOpen, spec, booksOpen) {
+  const h = L.jsx, many = L.jsxs;
+  const icon = (path,box='0 0 24 24') => h('svg', {viewBox:box, 'aria-hidden':true, fill:'none', stroke:'currentColor',strokeWidth:1.5,strokeLinecap:'round',strokeLinejoin:'round',children:h('path',{d:path})});
+  const gate = (href,label,path) => many(Link,{to:href, children:[icon(path),label]});
+  const known=new Set((feed||[]).flatMap(m=>[m.href,m.title].filter(Boolean)));
+  const mapped=series.filter(a=>a.href&&a.title);
+  const pick=mapped.find(a=>!known.has(a.href)&&!known.has(a.title))||mapped[0];
+  const opening=many('section',{className:'entry337', 'aria-label':HOME_FIRST_WORDS.heading, children:[
+    h('h1',{children:h('span',{children:'סוד 1820'})}),
+    many('nav',{className:'doors337','aria-label':T.gates,'data-home-gates':'start-language',children:[
+      gate('/start',T.gateStart,'M4 20V9a8 8 0 0 1 16 0v11M2 20h20M8 20V10a4 4 0 0 1 8 0v10M12 2v2'),
+      gate(LANGUAGE_GATE,T.gateLanguage,'M3 5h11M8 2v3M12 5q-1 8-9 12M5 9q2 5 6 6M12 21l5-12 5 12M14 17h6')
+    ]})
+  ]});
+  // The reality-map region is always present: until its catalog answers (or if it cannot) it leads to the whole series.
+  const chosen=h('section',{'aria-label':'מפת המציאות','data-home-flagship':'true',children:many(Link,{className:'pick337',to:pick?.href||(spec?'/2029/posts?series='+encodeURIComponent(spec.key):'/post'),children:[
+    many('svg',{viewBox:'0 0 120 120',fill:'none',stroke:'currentColor','aria-hidden':true,children:[
+      ...[55,50,43,13].map(r=>h('circle',{cx:60,cy:60,r,strokeWidth:.7,strokeDasharray:r===50?'1 3':undefined},r)),
+      ...[...Array(12).keys()].map(n=>h('ellipse',{cx:60,cy:60,rx:16,ry:43,transform:'rotate('+n*15+' 60 60)',strokeWidth:.65,opacity:.62},'a'+n)),
+      h('path',{d:'M60 43 Q61 59 77 60 Q61 61 60 77 Q59 61 43 60 Q59 59 60 43',fill:'currentColor'})
+    ]}),
+    many('span',{children:[h('small',{children:pick?'גילוי נבחר מתוך מפת המציאות':'סדרה מתעדכנת'}),h('strong',{children:pick?clean(pick.title):'מפת המציאות'}),h('em',{children:pick?'לקריאה ←':T.mapMore})]})
+  ]})});
+  // The year window and the river entry stand before the stream (ZURIEL 23.12.2026, journal 806521a7), after the open rooms (ZURIEL 24.12.2026). Their place is held before they load.
+  const thisTime=h('div',{id:'hl29-now',className:'time337','data-home-living':'discovery',style:{minHeight:420},children:h(Suspense,{fallback:null,children:h(TimeWindow337,{})})});
+  const riverEntry=h('div',{className:'seqentry337',style:{minHeight:92},id:'home-river-entry',children:h(Suspense,{fallback:null,children:h(DiscoverySequence2029,{})})});
+   // Preview for acceptance: the open rooms, year window, river, reality stream, search, Remez community.
+   // ZURIEL 24.12.2026: the newest gematria, one short row before the stream. Its place is held before it loads.
+   const newest=h('div',{className:'newgem337',id:'home-new-gematria',children:h(Suspense,{fallback:null,children:h(HomeNewGematria2029,{})})});
+   // ZURIEL 24.12.2026: the royal entrance to the waterfall of hints, under the river entry. Its place is held before it loads.
+   const fallGate=h('div',{className:'fallgate337',id:'home-fall-gate',children:h(Suspense,{fallback:null,children:h(HomeFallGate2029,{})})});
+   return many(L.Fragment,{children:[opening, document.documentElement.dataset.palace337 ? h(PalaceReview337,{}) : null, thisTime, riverEntry, fallGate, resume, newest,
+   worldOpen&&h(Near337,{id:'arrivals',force:!!target,children:h(River337,{compact337:true,targetImageId:target})}),
+   // ZURIEL 24.12.2026: the book stands on the Home, after the reality stream, only while the Books are open; its scene loads when the row comes near.
+   booksOpen&&h(Near337,{id:'ahavat-torah',force:location.hash==='#ahavat-torah',children:h(BookPromo337,{})}),
+   // ZURIEL 24.12.2026: the search does not lead the Home. It waits below the open rooms, the Hall's gates and the reality stream, whole as it was.
+   h('div',{className:'seek337',children:h(HomeSearch2029,{onNavigate:navigate})}),
+   // ZURIEL 25.12.2026: the gauge is not at the head of the Home. It stands under the search: what was searched, and the latest gematrias.
+   h(RoyalGaugeSlot2029,{screen:'home'}),
+   updates,
+   h(Near337,{id:'home-dimension-five',children:h(Five337,{surface:'home',category337:category})}),
+   orGeulaOpen&&h(Near337,{id:'home-or-geula',children:h(HomeStories337,{entry:'home'})}),
+   ready?chosen:null]});
+}
+
+// ZURIEL 337, 22.12.2026: the Home front shows only rooms a visitor can open now: the number page, the calculator and, once the Hall's public
+// switch is open, the new letters lab beside them and the Hall's four gates (their
+// place is kept while the switch is read).
+const HallGates337=lazy(()=>import("../heichal/royal20/Hall.jsx").then(m=>({default:m.HomeGates})));
+const HallDoors20=OWNER_HALL ? HallGates337 : null;
+function PalaceReview337() {
+ const { hallPublic }=use2029Shell();
+ const h=L.jsx, many=L.jsxs, doc=document.documentElement;
+ const [variant, select]=React.useState(doc.dataset.palace337);
+ const choose=n=>{doc.dataset.palace337=n;select(n)};
+ const link=(to,art,label,copy,fresh)=>many(to?Link:'div',{...(to?{to}:{style:{visibility:'hidden'},'aria-hidden':true}),className:'palace-door337',children:[
+   fresh&&h('em',{children:fresh}),
+   h('div',{className:'symbol337','aria-hidden':true,children:art}),
+   h('strong',{children:label}),many('span',{children:[copy,h('b',{'aria-hidden':true,children:' ←'})]})
+ ]});
+ return many('div',{className:'review337',children:[
+   HallDoors20 ? <Suspense fallback={<Link className="gates-loading337" to="/?royal-room=heichal">{T.hallPassage}</Link>}>
+    <HallDoors20/>
+    <Link className="number-passage20" to="/number/358?focus=משיח&method=רגיל"><strong>358</strong> {T.numberPassage}</Link>
+   </Suspense> : many('section',{className:'announce337','aria-labelledby':'news337',children:[
+     h('h2',{id:'news337',children:T.openRooms}),
+     many('div',{className:'passages337',children:[
+       link('/number/358?focus=משיח&method=רגיל',h('b',{dir:'ltr',children:'358'}),'דף המספר','לחקירת משיח'),
+       link('/gematria',h(NavigationIcon2029,{name:'calculator',size:44}),'מחשבון גימטריה','לשם או ביטוי'),
+       hallPublic!==false && link(hallPublic?'/heichal?lab=gematria':null,h(NavigationIcon2029,{name:'letters',size:44}),'מעבדת האותיות','מילויים וחתכים',T.fresh)
+     ]})
+   ]}),
+   !HallDoors20 && hallPublic!==false && h(Suspense,{fallback:h('div',{className:'gates-loading337'}),children:hallPublic ? h(HallGates337,{}) : h('div',{className:'gates-loading337'})}),
+   doc.dataset.compare337==='yes'&&h('div',{className:'variants337',role:'group','aria-label':'השוואת פתיחים בפריוויו הפרטי',children:
+     ['שער המלך','היכל האור','גן הספיר'].map((title,j)=>{
+       const n=String(j+1);
+       return h('button',{type:'button','aria-pressed':variant===n,onClick:()=>choose(n),children:title},n)
+     })})
+ ]});
+}
+
+const River337=lazy(()=>import('../research/RealityRiver2029.jsx'));
+const TimeWindow337=lazy(()=>import('./TimeNow2029.jsx'));
+const Five337=lazy(()=>import('./DimensionFiveRow2029.jsx'));
+const BookPromo337=lazy(()=>import('../books2029/royal/promo/HomeBookPromo2029.jsx'));
+function Near337({id,force,children}){
+ const ref=React.useRef(null),[near,set]=React.useState(!!force);
+ React.useEffect(()=>{
+  if(near)return;
+  if(force||!window.IntersectionObserver){set(true);return}
+  const watch=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){set(true);watch.disconnect()}},{rootMargin:'320px'});
+  watch.observe(ref.current);return ()=>watch.disconnect();
+ },[near,force]);
+ return L.jsx('div',{className:'near337',id,ref,children:near&&L.jsx(Suspense,{fallback:null,children})});
 }

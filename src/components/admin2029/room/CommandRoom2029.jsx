@@ -13,6 +13,7 @@ import Observatory2029, { useBriefing, weightsOf } from "./Observatory2029.jsx";
 import SourcePanel2029 from "./SourcePanel2029.jsx";
 import { River, dayLabel } from "./RoomViz2029.jsx";
 import { loadRoomApi } from "./roomData2029.js";
+import PalacePulse2029 from "../../gauges2029/PalacePulse2029.jsx";
 import "./commandRoom2029.css";
 
 // Opened on demand only (Speed Law §3).
@@ -21,7 +22,7 @@ const RoomTools2029 = lazy(() => import("./RoomTools2029.jsx"));
 const Astrolabe2029 = lazy(() => import("./Astrolabe2029.jsx"));   // the second view of the same twelve domains
 
 const PROMPTS = ["מה מצב האתר היום ומה הכי דחוף?", "מה ממתין לאישורי ובאיזה סדר?", "האם יש חריגה בתנועה או בעלויות?"];
-const FACTS = ["today", "yesterday", "inbox", "approvals", "mail", "searches"];
+const FACTS = ["now", "today", "yesterday", "searches", "contributions", "inbox", "approvals", "mail"];
 const n = value => value == null ? "—" : Number(value).toLocaleString("he-IL");
 const clock = date => new Intl.DateTimeFormat("he-IL", { timeZone: "Asia/Jerusalem", hour: "2-digit", minute: "2-digit" }).format(date);
 
@@ -135,6 +136,14 @@ export default function CommandRoom2029({ principal, name, front, frontTotal = 0
           <small>{id === "today" ? "עדיין נספר" : front.data ? fact.secondary || "" : "קורא"}</small>
         </button>; })}
       </div>
+
+      <section className="cr-pulse" aria-labelledby="cr-pulse-title">
+        <header className="cr-section-head">
+          <h3 id="cr-pulse-title">דופק הארמון</h3>
+          <Link className="r29-btn is-quiet" to="/stats" data-admin-stats="true">לסטטיסטיקה המלאה</Link>
+        </header>
+        <PalacePulse2029 />
+      </section>
 
       <RiverOfTheDay rows={model.river} loading={!front.data} onSource={() => setPanel("traffic")} />
 

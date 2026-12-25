@@ -211,7 +211,45 @@ export function postReadingHtml2029(html, { videoPosters = null } = {}) {
     if (!clean(frame.getAttribute("title"))) frame.setAttribute("title", "מדיה מוטמעת מתוך הפוסט");
   }
   postVideoPlayerShape(template.content, videoPosters);
+  markLeadVideo2029(template.content);
   return template.innerHTML;
+}
+
+// The video a Post opens with (ZURIEL 23.12.2026, the royal gate): the first player of the body, when nothing but a short line and no picture stands before it. Its block is
+// marked here and takeLeadVideo2029 (below) stands it in the gate of the opening; a video deeper in the story stays exactly where its author put it. An attribute write, so
+// the server DOM and the browser produce the same markup. A player inside a live content unit belongs to its unit and is never taken.
+export const LEAD_VIDEO_TEXT_2029 = 200;
+const OTHER_MEDIA = "img,picture,table,svg,canvas,audio";
+function markLeadVideo2029(root) {
+  const player = [...root.querySelectorAll("video,iframe[src]")].find(node => node.localName === "video" || isPostVideoFrame2029(node.getAttribute("src")));
+  if (!player || player.closest("[data-sod-unit],details,aside,table,[data-media-role='secondary']")) return;
+  let before = "", picture = false, reached = false;
+  const walk = node => {
+    for (const child of node.childNodes) {
+      if (reached) return;
+      if (child === player) { reached = true; return; }
+      if (child.nodeType === 3) before += child.nodeValue;
+      else if (child.nodeType === 1 && !/^(?:style|script|template)$/i.test(child.localName)) { if (/^(?:img|picture|table|svg|canvas|iframe)$/i.test(child.localName)) picture = true; walk(child); }
+    }
+  };
+  walk(root);
+  if (picture || clean(before).length > LEAD_VIDEO_TEXT_2029) return;
+  let block = player;
+  // the wrappers that hold this player and nothing else (no words, no other media, no address of their own) go with it, so no empty line is left behind
+  for (let parent = block.parentElement; parent && !parent.id && !parent.querySelector(OTHER_MEDIA) && parent.querySelectorAll("video,iframe").length === 1
+    && !clean(parent.textContent.replace(player.textContent, "")); parent = parent.parentElement) block = parent;
+  block.setAttribute("data-lead-video", "true");
+}
+// { lead, body }: the marked block, and the article without it. A Post with no such block gives its article back unchanged.
+export function takeLeadVideo2029(html) {
+  if (typeof html !== "string" || !html.includes('data-lead-video="true"') || !globalThis.document?.createElement) return { lead: "", body: html };
+  const template = document.createElement("template"); template.innerHTML = html;
+  const block = template.content.querySelector('[data-lead-video="true"]');
+  if (!block) return { lead: "", body: html };
+  // in the gate the Post's cover is the poster (playGateVideo2029 hands it to the player), so a second picture is not loaded behind it
+  for (const video of block.matches("video") ? [block] : block.querySelectorAll("video")) video.removeAttribute("poster");
+  const lead = block.outerHTML; block.remove();
+  return { lead, body: template.innerHTML };
 }
 
 // Some WordPress Posts authored equalities as plain text with a colored value,
@@ -245,7 +283,7 @@ const gemOf = words => calcGem(String(words).replace(/[^א-ת]/g, ""));
 // A CLOSED wording → registered engine key table: a wording that is not a registered method ("קטנה", "מדויקת") is still recognised as a stated method (so the regular value is never
 // assumed for it) but carries NO key. Only the registered key travels (data-stated-method); the Number window then opens with that method, and the engine check stays explicit there.
 const STATED_METHODS = { "רגילה": "רגיל", "רגיל": "רגיל", "גדולה": "גדול", "גדול": "גדול", "סידורית": "סידורי", "סידורי": "סידורי", "מילוי": "מילוי", "במילוי": "מילוי",
-  "מסתתר": "מסתתר", "מסתתרת": "מסתתר", "קדמי": "קדמי", "קדמית": "קדמי", "משולש": "קדמי", "אתבש": "אתבש", "אלבם": "אלבם", "ריבוע": "ריבוע", "הכפלה": "הכפלה", "אטבח": "אטבח",
+  "מסתתר": "מסתתר", "מסתתרת": "מסתתר", "קדמי": "קדמי", "קדמית": "קדמי", "משולש": "קדמי", "אתבש": "אתבש", "אלבם": "אלבם", "ריבוע": "ריבוע", "הכפלה": "הכפלה", "אטבח": "אטבח_רבנו_חנאל",
   "קטנה": null, "קטן": null, "מדויקת": null, "מדוייקת": null };
 const STATED_WORDING = Object.keys(STATED_METHODS).sort((a, b) => b.length - a.length).join("|");
 const BGIM_METHOD = '(?:\\s+(?:בשיטת\\s+|שיטת\\s+)?(?:ה)?(?:' + STATED_WORDING + '))?';
@@ -346,21 +384,6 @@ export function postImageRenditionSet2029(src, facts = null) {
   const copies = POST_IMAGE_RENDITION_WIDTHS.filter(width => width <= original * POST_IMAGE_COPY_SHARE);
   return copies.length ? [...copies.map(width => `${thumb(url, width, POST_IMAGE_QUALITY)} ${width}w`), `${url} ${original}w`].join(", ") : "";
 }
-// The opening medallion in post2029-reading.css. Body images still use the
-// article column; opening the medallion still uses the original image.
-export const POST_COVER_IMAGE_SIZES = "(max-width: 760px) 76px, 88px";
-
-// A Post whose body carries its own video opens with the video, not with a separate cover image above it (ZURIEL 20.11.2026: "לא מתאים
-// לי שבכל פוסט רואים תמונה קטנה כזאת ואז וידאו ... צריך להיות קודם כל את הפרטים של הפוסט"). The cover stays the Post's image for cards and
-// sharing (image_url is unchanged); only the reading cover figure yields. One rule for the page and the first-document article.
-export function postReadingCoverYieldsToVideo2029(post) {
-  const html = post?.content;
-  if (typeof html !== "string") return false;
-  if (/<video[\s>]/i.test(html)) return true;
-  return [...html.matchAll(/<iframe\b[^>]*?\ssrc\s*=\s*(["'])(.*?)\1/gi)]
-    .some(([, , url]) => isPostVideoFrame2029(url));
-}
-
 function isPostVideoFrame2029(src) {
   if (!src) return false;
   try {
@@ -440,6 +463,11 @@ export function postArticleImageOriginals2029(html, cover = "") {
   return [...out];
 }
 // The facts of exactly these originals (what a first document carries): { url: width }.
+// The real size of one original ([width, height]), when the scan read both: the cover's window is drawn in it before the image arrives.
+export function postImageSizeFor2029(url, facts) {
+  const value = facts?.[clean(url)], width = Number(value?.[0]), height = Number(value?.[1]);
+  return Array.isArray(value) && width > 0 && height > 0 ? [Math.round(width), Math.round(height)] : null;
+}
 export function postImageFactsFor2029(urls, facts) {
   const out = {};
   for (const url of urls) { const width = factWidth(facts, url); if (width) out[url] = width; }

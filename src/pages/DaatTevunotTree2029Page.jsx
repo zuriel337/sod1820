@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import StepArrow2029 from "../components/experience2029/StepArrow2029.jsx";
 import BookFullscreenButton2029 from "../components/books2029/BookFullscreenButton2029.jsx";
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
 import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
@@ -116,9 +117,9 @@ function ReadingPanel({ section, onSelect }) {
     </section>
 
     <nav className="daat29-reader-nav" aria-label="מעבר בין סעיפים">
-      <button type="button" onClick={() => onSelect(section.id === 1 ? DAAT_TEVUNOT_SECTIONS.length : section.id - 1)}>→ הסעיף הקודם</button>
+      <button type="button" onClick={() => onSelect(section.id === 1 ? DAAT_TEVUNOT_SECTIONS.length : section.id - 1)}><StepArrow2029 to="previous" /> הסעיף הקודם</button>
       <a href="#daat29-source">למקור · עמוד {section.pdfPage}</a>
-      <button type="button" onClick={() => onSelect(section.id === DAAT_TEVUNOT_SECTIONS.length ? 1 : section.id + 1)}>הסעיף הבא ←</button>
+      <button type="button" onClick={() => onSelect(section.id === DAAT_TEVUNOT_SECTIONS.length ? 1 : section.id + 1)}>הסעיף הבא <StepArrow2029 to="next" /></button>
     </nav>
   </article>;
 }

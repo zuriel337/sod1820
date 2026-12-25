@@ -15,7 +15,7 @@ export const FRAME_FILES = Object.freeze(["src/components/experience2029/SystemF
 // built engine page); everything else in the gate's paths is checked by the core job only.
 const BROWSER = [/^src\//, /^public\//, /^tools\/els\//, /^package-lock\.json$/, /^\.nvmrc$/, /^\.github\/workflows\/els-core-compatibility-gate\.yml$/,
   /^scripts\/els-browser-shards\.mjs$/, /^scripts\/els-gate-scope\.mjs$/, /^test\/els-native-ui-browser\.test\.mjs$/, /^test\/els-browser-cutover\.test\.mjs$/,
-  /^test\/els-saved-discovery-browser\.test\.mjs$/, /^test\/els-discovery-structures-browser\.test\.mjs$/, /^test\/els-fable-public\.browser\.mjs$/,
+  /^test\/els-saved-discovery-browser\.test\.mjs$/, /^test\/els-discovery-structures-browser\.test\.mjs$/, /^test\/els-fable-public\.browser\.mjs$/, /^test\/cipher-save-reopen-337\.browser\.mjs$/,
   /^test\/fixtures\//];
 
 export function globToRegExp(glob) {

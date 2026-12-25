@@ -1,3 +1,4 @@
+import { OWNER_REVIEW } from "../lib/publicLaunch2029.js";
 import { verseIdentity } from "../lib/research/tanakhVerseIdentity.js";
 import { numberWorldHref } from "../lib/research/numberWorldMaterial2029.js";
 import { worldExactSourceHref } from "../lib/research/worldExactSource2029.js";
@@ -8,6 +9,7 @@ import SourceRepeatInfo2029 from '../components/research/SourceRepeatInfo2029.js
 import CanonicalMediaFigure2029 from "../components/experience2029/CanonicalMediaFigure2029.jsx";
 import WorldFilterGroup2029 from "../components/research/WorldFilterGroup2029.jsx";
 import WorldReadingSelection2029 from "../components/research/WorldReadingSelection2029.jsx";
+import { NumberLink2029, NumbersInPlace2029, ResearchText2029 } from "../components/research/ResearchNumbers2029.jsx";
 import { WorldExactReturn2029 } from "../components/research/WorldExactReturn2029.jsx";
 import ContextReturnAction2029 from "../components/experience2029/ContextReturnAction2029.jsx";
 import { PUBLIC_READING_RELEASE, publicReadingActionsLocked } from "../lib/publicReadingRelease2029.js";
@@ -110,6 +112,7 @@ const catalogLink = <Link className="sod29-action" to="/world?view=access">כל 
 
 const WorldNumberMaterial2029 = React.lazy(() => import("../components/research/NumberWorldMaterial2029.jsx"));
 const WorldFlightStory2029 = React.lazy(() => import("../components/research/WorldFlightStory2029.jsx"));
+const WorldRealm2029 = React.lazy(() => import("../components/research/WorldRealm2029.jsx"));
 const WorldPublicUpdates2029 = React.lazy(() => import("../components/research/WorldPublicUpdates2029.jsx"));
 const TopicConvergenceContent = React.lazy(() => import("../components/research/TopicConvergenceContent.jsx"));
 // Shown only in the Sources view; it also carries the elections seed bundle and its result-bundle engine.
@@ -1220,11 +1223,11 @@ function LiveWorldLanding({ research, shell, context }) {
     <div className="sod29-world-catalog-item" key={card.id}>
       <Link className="sod29-world-catalog-card" to={card.href} data-world-topic={card.refId}>
         <div className="sod29-world-catalog-meta"><span>{CONVERGENCE_LABEL}</span>{publicCreator(card.creator) ? <span>{publicCreator(card.creator).displayName}</span> : null}</div>
-        <strong>{card.label}</strong>{card.sub ? <p>{card.sub}</p> : null}
+        <strong><ResearchText2029 text={card.label} numbers={card.numbers} /></strong>{card.sub ? <p><ResearchText2029 text={card.sub} numbers={card.numbers} /></p> : null}
         <ContentCardDate2029 label="אושר לפרסום" value={card.approvedAt} />
         {!card.approvedAt && card.createdAt ? <ContentCardDate2029 label="נוסף לקטלוג" value={card.createdAt} /> : null}
         {card.occurredAt ? <ContentCardDate2029 label="מועד האירוע" value={card.occurredAt} /> : null}
-        {card.numbers?.length ? <div className="sod29-world-catalog-numbers" aria-label="מספרי הכרטיס: בולטים קודם">{levelNumbers(card.numbers, card.highlightNumbers, 5).map(({ n, level }) => <span key={n} className={`k29-num is-l${level}`}>{n}</span>)}</div> : null}
+        {card.numbers?.length ? <div className="sod29-world-catalog-numbers" aria-label="מספרי הכרטיס: בולטים קודם">{levelNumbers(card.numbers, card.highlightNumbers, 5).map(({ n, level }) => <GemValue2029 key={n} value={n} className={`k29-num is-l${level}`} />)}</div> : null}
         <small>לגלות את החיבורים ←</small>
       </Link>
       <ConvergenceRatings2029 quality={card.quality} meterScore={card.meterScore} highlightNumbers={card.highlightNumbers} numbers={card.numbers} autoTiers={cardIndex < 8} popover />
@@ -1334,7 +1337,7 @@ function LiveWorldLanding({ research, shell, context }) {
     <WorldPublicSourceSubjects2029 peopleIndex={landing.contributors} filterTarget={filterTarget} />
   </React.Suspense>;
   return <>
-    {catalogLink}
+    {onStart ? <React.Suspense fallback={<div className="sod29-world-realm-hold" role="status">פותח את חדרי העולם…</div>}><WorldRealm2029 onSearch={searchFromOrbit} /></React.Suspense> : catalogLink}
     <nav className="sod29-section sod29-world-main-nav sod29-world-reading-target" id="world-orbit" tabIndex={-1} aria-label="עיון בעולם">
       <WorldOrbitFindings2029 showFindings={onStart || onRealityMap}
         searchOpen={orbitMenuOpen} onSearch={() => setOrbitMenuOpen((open) => !open)}>
@@ -1543,8 +1546,8 @@ function LiveWorldLanding({ research, shell, context }) {
       {goldenJourneySection}
       <section className="sod29-home-review-entry sod29-world-journey-doors" id="world-journey-entry" aria-label="להמשיך למסע">
         <h2>מסעות מחקר</h2>
-        <div className="sod29-actions"><Link className="sod29-action primary"
-          to={numberExpressionFocusHref(878, { expression: "משיח", method: "מילוי" })}>878 · לתוך המילוי של משיח</Link></div>
+        <div className="sod29-actions"><NumberLink2029 className="sod29-action primary"
+          value={878} phrase="משיח" method="מילוי">878 · לתוך המילוי של משיח</NumberLink2029></div>
         <details><summary>אפשרויות המסע</summary>
           <p>אפשר לשמור נקודות ורצף ביניהן. אפשר לבחור מספר או ביטוי אחר דרך ״חיפוש בעולם״. המסע הערוך של 878 עדיין בבנייה. מסע החיים הוא מרחב אישי ופרטי.</p>
         </details>
@@ -2631,7 +2634,18 @@ function WorldBody() {
 const CipherWorldContinuation2029 = import.meta.env.VITE_ELS_UNIFIED_WORKSPACE === "true"
   ? React.lazy(() => import("../components/experience2029/SavedCipherContinuation2029.jsx").then(module => ({ default: module.CipherWorldContinuation2029 }))) : null;
 
+const ReviewTree = import.meta.env.VITE_ROYAL_HERE_REVIEW === "owner-only" && OWNER_REVIEW
+  ? React.lazy(() => import('../components/experience2029/RoyalTree337.jsx')) : null;
 export default function World2029Page() {
+  const {search}=useLocation();
+  if (ReviewTree && new URLSearchParams(search).has('tree')) {
+    return <Sod2029Shell surface={WORLD_EXPERIENCE.surface} title="העולם" contentHeading pageOwnsEmblem wide>
+      <React.Suspense fallback={<p role="status">פותח את העץ…</p>}><ReviewTree /></React.Suspense>
+    </Sod2029Shell>;
+  }
+  return <CanonicalWorld />;
+}
+function CanonicalWorld() {
   const { search } = useLocation();
   useEffect(() => {
     applySeo({
@@ -2653,6 +2667,7 @@ export default function World2029Page() {
       {CipherWorldContinuation2029 && new URLSearchParams(search).get("focus") === "context" ? <React.Suspense fallback={null}><CipherWorldContinuation2029 /></React.Suspense> : null}
       <WorldBody />
       <WorldReadingSelection2029 />
+      <NumbersInPlace2029 />
     </Sod2029Shell>
   );
 }

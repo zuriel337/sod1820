@@ -1,9 +1,9 @@
 import { emit } from "../../lib/events.js";
-import { GemValue2029 } from "./GemOperand2029.jsx";
+import { GemValue2029, useGemOpen2029 } from "./GemOperand2029.jsx";
 import { registerNavSpec2029 } from "../../lib/publicReadingNavSpec2029.js";
 import LatestUpdates from "./PostLatestUpdates2029.jsx";
 import { useSiteActivityView2029 } from "../../lib/useSiteActivityView2029.js";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import ExternalVideoFacade2029 from "./ExternalVideoFacade2029.jsx";
 import { GroupMessageText } from "../research/GroupSourceMeta2029.jsx";
 import { externalVideoLinksFromText } from "../../lib/community/messageLinks.js";
@@ -16,6 +16,7 @@ import { numberExpressionFocusHref } from "../../lib/research/numberExpressionFo
 import ShareActions from "../ShareActions.jsx";
 import { SHARE_SITE } from "../../lib/share.js";
 import { messageLinkPreviews, splitMessageLinks } from "../../lib/community/messageLinks.js";
+import { nowDiscussionSubjectKey } from "../../lib/nowDiscussionLink2029.js";
 import "./nowPublications2029.css";
 import SeriesLatestMark2029 from "./SeriesLatestMark2029.jsx";
 import NowThumb2029 from "./NowThumb2029.jsx";
@@ -164,6 +165,8 @@ function useNowPlayback(ref, entry) {
   }, [entry, ref]);
 }
 
+const NowDiscussionLink2029 = React.lazy(() => import("./NowDiscussionLink2029.jsx"));
+
 function RowDetail({ model, onOpen, feed, autoPlay = false, onSource = null, playbackEntry = null, story = false }) {
   const audioRef = useRef(null);
   useNowPlayback(audioRef, playbackEntry);
@@ -208,6 +211,7 @@ function RowDetail({ model, onOpen, feed, autoPlay = false, onSource = null, pla
       {seriesHref ? <button type="button" className="sod29-action" onClick={open(seriesHref)}>לסדרה{model.seriesLabel ? ` · ${model.seriesLabel}` : ""}</button> : null}
       {model.creatorHref ? <button type="button" className="sod29-action" data-now-action="creator-profile" onClick={open(model.creatorHref)}>לפרופיל · {model.item.creator}</button> : null}
       {onSource && model.sourceKey ? <button type="button" className="sod29-action" data-now-action="source-all" onClick={() => onSource(model.sourceKey)}>כל העדכונים מ{model.sourceName || "המקור"}</button> : null}
+      {nowDiscussionSubjectKey(model) ? <Suspense fallback={null}><NowDiscussionLink2029 model={model} onOpen={onOpen} /></Suspense> : null}
     </div>
     {postShareUrl(model) ? <div className="sod29-nowpub-share" data-share-target={postShareUrl(model)} aria-label="שיתוף הפרסום">
       <ShareActions force compact type="post" url={postShareUrl(model)} title={model.title} entityId={model.item.id} sourceSurface="now-post"
@@ -233,17 +237,21 @@ function RunGroup({ entry, children }) {
 
 // The update of the day (whole): every number group (gold chip that opens the number window, each phrase as one tidy row; the date line opens only the
 // number) and the owner's sentence. The ring around each number pulses three times and then rests (none for reduced motion).
-function TodayBand({ band, onOpen }) {
+// The band's numbers and phrases open the site's one gematria window, like every shown gematria.
+function TodayGem({ value, phrase = null, children, ...rest }) {
+  return <button type="button" {...rest} onClick={useGemOpen2029({ phrase, value, method: "רגיל" })}>{children}</button>;
+}
+function TodayBand({ band }) {
   return <section className="sod29-nowpub-today" data-now-today-band="true" aria-label={band.title}>
     <strong className="sod29-nowpub-today-title">{band.title}</strong>
     {band.groups.map(group => {
       const numberHref = numberExpressionFocusHref(group.value, { method: "רגיל" });
       return <div className="sod29-nowpub-today-group" key={group.value} data-now-today-group={group.value}>
-        {numberHref ? <button type="button" className="sod29-nowpub-today-num" onClick={() => onOpen?.(numberHref)} aria-label={`פתח את המספר ${group.value}`}>{group.value}</button>
+        {numberHref ? <TodayGem className="sod29-nowpub-today-num" value={group.value} aria-label={`פתח את המספר ${group.value}`}>{group.value}</TodayGem>
           : <b className="sod29-nowpub-today-num">{group.value}</b>}
         <ul className="sod29-nowpub-today-rows">{group.phrases.map(phrase => {
           const href = group.numberOnly.includes(phrase) ? null : numberExpressionFocusHref(group.value, { expression: phrase, method: "רגיל" });
-          return <li key={phrase}><span>{href ? <button type="button" className="sod29-nowpub-link" onClick={() => onOpen?.(href)}>{phrase}</button> : phrase}</span><b>= <GemValue2029 value={group.value} phrase={group.numberOnly.includes(phrase) ? null : phrase} method="רגיל" /></b></li>;
+          return <li key={phrase}><span>{href ? <TodayGem className="sod29-nowpub-link" value={group.value} phrase={phrase}>{phrase}</TodayGem> : phrase}</span><b>= <GemValue2029 value={group.value} phrase={group.numberOnly.includes(phrase) ? null : phrase} method="רגיל" /></b></li>;
         })}</ul>
       </div>;
     })}
@@ -397,8 +405,8 @@ export default function NowPublications2029({ feed, onOpen, timeMode, compact = 
     {/* ZURIEL 25.11.2026: «דופק האתר» (one fixed 168h read of the one public reader), above everything else in the window. */}
     <NowPulseLineSlot2029 onOpen={onOpen} />
     {/* ZURIEL 2.12.2026: "עכשיו" is for new information, not for a list of ciphers; a cipher that is published arrives here as an update row like any other. */}
-    {pinned ? <NowPinnedMessage2029 pinned={pinned} onOpen={href => { feed?.see?.(pinned.model.row); onOpen?.(href); }} /> : todayBand ? <TodayBand band={todayBand} onOpen={onOpen} /> : null}
-    <NowSourcePicker2029 choices={sourceChoices} value={sourceKey} onChange={pick(setSourceKey)} total={models.length} />
+    {pinned ? <NowPinnedMessage2029 pinned={pinned} onOpen={href => { feed?.see?.(pinned.model.row); onOpen?.(href); }} /> : todayBand ? <TodayBand band={todayBand} /> : null}
+    <NowSourcePicker2029 choices={sourceChoices} value={sourceKey} onChange={pick(setSourceKey)} total={models.length} onOpen={onOpen} />
     {!sourceKey ? <div className="sod29-nowpub-view r29" role="group" aria-label="תצוגת העדכונים" data-now-view={view}>
       <button type="button" className="r29-chip" aria-pressed={view === "sources"} onClick={() => setView("sources")}>לפי מקורות</button>
       <button type="button" className="r29-chip" aria-pressed={view === "all"} onClick={() => setView("all")}>הכול · כרונולוגי</button>
@@ -449,7 +457,7 @@ export default function NowPublications2029({ feed, onOpen, timeMode, compact = 
         })}
       </ul>}
     {!(threadsView && threads.length) && count < entries.length ? <button type="button" className="sod29-action sod29-nowpub-more-btn" onClick={() => setCount(n => n + PAGE)}>עוד · {visibleCount} מתוך {shown.length}</button> : null}
-    <button type="button" className="sod29-action sod29-nowpub-world" onClick={() => onOpen?.("/world")}>לחידושים בעולם ←</button>
+    <button type="button" className="sod29-action sod29-nowpub-world" onClick={() => onOpen?.("/community")}>לקהילה ←</button>
     <BuildingSignupNote2029 scope="now" />
   </section>;
 }
@@ -481,3 +489,15 @@ export function PostLatestUpdates2029(props) {
 }
 
 export { RowDetail as NowRowDetail2029 };
+
+export function AttentionProjection({ context, onWorkspace, onOpen, feed, timeMode }) {
+  // The mobile Now sheet and left Companion show the SAME authorized public rows.
+  // SystemFrame owns one useSystemFeed2029 watcher; the publications window creates no polling,
+  // independent ordering, research read or seen-state cache (see NowPublications2029).
+  return (
+    <>
+      <NowPublications2029 feed={feed} onOpen={onOpen} timeMode={timeMode} compact />
+      {context?.subject ? <button className="sod29-action primary" type="button" onClick={onWorkspace}>◎ פתח את האזור שלי</button> : null}
+    </>
+  );
+}

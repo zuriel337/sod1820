@@ -1,0 +1,562 @@
+{
+ "$comment": "Page families of the public router (src/App2029.jsx). Every <Route> must belong to a family; every affected family needs probes. Roles registered/admin are proven only in the isolated QA environment (site-qa-2029.yml), never against production. Probes are read-only GET navigations on a local static server of the built dist.",
+ "viewports": {
+  "mobile": {
+   "width": 390,
+   "height": 844
+  },
+  "desktop": {
+   "width": 1440,
+   "height": 900
+  }
+ },
+ "families": [
+  {
+   "id": "home",
+   "label": "דף הבית",
+   "routes": [
+    "/",
+    "/2029"
+   ],
+   "probes": [
+    {
+     "id": "home",
+     "url": "/"
+    }
+   ]
+  },
+  {
+   "id": "posts-index",
+   "label": "אינדקס פוסטים",
+   "routes": [
+    "/post",
+    "/2029/posts",
+    "/posts"
+   ],
+   "probes": [
+    {
+     "id": "post-index",
+     "url": "/post"
+    }
+   ]
+  },
+  {
+   "id": "post",
+   "label": "פוסט (כולל כתובת ישנה מקודדת וארוכה)",
+   "routes": [
+    "/post/:slug",
+    "/:slug"
+   ],
+   "probes": [
+    {
+     "id": "post-new",
+     "url": "/post/mah-kore-indian-paradise-flycatcher-isaiah-51"
+    },
+    {
+     "id": "post-old-encoded",
+     "url": "/post/%d7%90%d7%99%d7%9f-%d7%94%d7%91%d7%a8%d7%9b%d7%94-%d7%a9%d7%95%d7%a8%d7%94-%d7%90%d7%9c%d7%90-%d7%a2%d7%9c-%d7%93%d7%91%d7%a8-%d7%94%d7%a1%d7%9e%d7%95%d7%99-%d7%9e%d7%9f-%d7%94%d7%a2%d7%99%d7%9f"
+    },
+    {
+     "id": "post-slug-root",
+     "url": "/mah-kore-indian-paradise-flycatcher-isaiah-51",
+     "edge": "post slug at the root address"
+    },
+    {
+     "id": "post-missing",
+     "url": "/post/no-such-post-337-parity",
+     "edge": "unknown slug ends in a noindex 404"
+    }
+   ]
+  },
+  {
+   "id": "number-index",
+   "label": "אינדקס מספרים",
+   "routes": [
+    "/number"
+   ],
+   "probes": [
+    {
+     "id": "number-index",
+     "url": "/number"
+    }
+   ]
+  },
+  {
+   "id": "number-page",
+   "label": "דף מספר",
+   "routes": [
+    "/number/:value",
+    "/2029/number/:value"
+   ],
+   "probes": [
+    {
+     "id": "number-1",
+     "url": "/number/1"
+    },
+    {
+     "id": "number-358",
+     "url": "/number/358"
+    },
+    {
+     "id": "number-878",
+     "url": "/number/878"
+    },
+    {
+     "id": "number-1820",
+     "url": "/number/1820"
+    },
+    {
+     "id": "number-large",
+     "url": "/number/99999999",
+     "edge": "large number outside the admitted set"
+    },
+    {
+     "id": "number-zero",
+     "url": "/number/0",
+     "edge": "zero"
+    },
+    {
+     "id": "number-invalid",
+     "url": "/number/abc",
+     "edge": "non numeric, non phrase"
+    },
+    {
+     "id": "number-compat-prefix",
+     "url": "/2029/number/358",
+     "edge": "compatibility prefix, one permanent hop"
+    }
+   ]
+  },
+  {
+   "id": "phrase-page",
+   "label": "דף ביטוי (כתובת ביטוי תחת /number)",
+   "routes": [
+    "/number/:value"
+   ],
+   "probes": [
+    {
+     "id": "phrase-letter",
+     "url": "/number/%D7%90"
+    },
+    {
+     "id": "phrase-mid",
+     "url": "/number/%D7%94%D7%9E%D7%90%D7%95%D7%A8%20%D7%94%D7%92%D7%93%D7%95%D7%9C"
+    },
+    {
+     "id": "phrase-long",
+     "url": "/number/%D7%94%D7%95%D7%93%D7%95%20%D7%9C%D7%99%D7%94%D7%95%D7%94%20%D7%9B%D7%99%20%D7%98%D7%95%D7%91%20%D7%9B%D7%99%20%D7%9C%D7%A2%D7%95%D7%9C%D7%9D%20%D7%97%D7%A1%D7%93%D7%95",
+     "edge": "long verse phrase"
+    },
+    {
+     "id": "phrase-unpublished",
+     "url": "/number/%D7%91%D7%99%D7%98%D7%95%D7%99%20%D7%A9%D7%9C%D7%90%20%D7%A4%D7%95%D7%A8%D7%A1%D7%9D%20337",
+     "edge": "unknown phrase: noindex, no invented content"
+    }
+   ]
+  },
+  {
+   "id": "gematria-calculators",
+   "label": "גימטריה ומחשבונים",
+   "routes": [
+    "/gematria",
+    "/2029/gematria",
+    "/2029/gematria/viral",
+    "/2029/calculator",
+    "/community/calculator"
+   ],
+   "probes": [
+    {
+     "id": "gematria",
+     "url": "/gematria"
+    },
+    {
+     "id": "calculator",
+     "url": "/2029/calculator"
+    },
+    {
+     "id": "community-calculator",
+     "url": "/community/calculator"
+    }
+   ],
+   "engine": [
+    "משיח",
+    "ישראל",
+    "אברהם יצחק ויעקב",
+    "Hello",
+    "358",
+    "ךםןףץ",
+    "הודו ליהוה כי טוב כי לעולם חסדו",
+    "א",
+    "שָׁלוֹם",
+    "  "
+   ]
+  },
+  {
+   "id": "codes-els",
+   "label": "צפנים וקודים",
+   "routes": [
+    "/code",
+    "/els",
+    "/codes",
+    "/codes/:slug"
+   ],
+   "probes": [
+    {
+     "id": "code",
+     "url": "/code"
+    },
+    {
+     "id": "els-redirect",
+     "url": "/els",
+     "edge": "308 to /code"
+    },
+    {
+     "id": "codes-index",
+     "url": "/codes"
+    },
+    {
+     "id": "codes-first-item",
+     "discover": {
+      "from": "/codes",
+      "selector": "a[href^='/codes/']"
+     }
+    }
+   ]
+  },
+  {
+   "id": "taxonomy",
+   "label": "קטגוריות, תגיות ונושאים",
+   "routes": [
+    "/category/:slug",
+    "/tag/:slug",
+    "/topic/:slug"
+   ],
+   "probes": [
+    {
+     "id": "category-1",
+     "url": "/category/%D7%A1%D7%95%D7%93%20%D7%94%D7%90%D7%95%D7%AA%D7%99%D7%95%D7%AA%20%D7%95%D7%94%D7%9E%D7%A1%D7%A4%D7%A8%D7%99%D7%9D"
+    },
+    {
+     "id": "category-2",
+     "url": "/category/%D7%92%D7%9C%D7%A8%D7%99%D7%95%D7%AA%20%D7%92%D7%99%D7%9E%D7%98%D7%A8%D7%99%D7%94"
+    },
+    {
+     "id": "tag-1",
+     "url": "/tag/%D7%9B%D7%99%D7%A1%D7%95%D7%99%20%D7%A8%D7%90%D7%A9"
+    },
+    {
+     "id": "tag-latin",
+     "url": "/tag/Lubavitcher%20Rebbe",
+     "edge": "latin tag"
+    },
+    {
+     "id": "category-missing",
+     "url": "/category/no-such-category-337",
+     "edge": "unknown taxonomy slug"
+    },
+    {
+     "id": "topic-first",
+     "discover": {
+      "from": "/post",
+      "selector": "a[href^='/topic/']",
+      "optional": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "collections-series",
+   "label": "אוספים וסדרות",
+   "routes": [
+    "/verified",
+    "/or-geula",
+    "/or-geula/video/:id",
+    "/video/:assetId",
+    "/gallery",
+    "/findings",
+    "/research",
+    "/reality",
+    "/cross",
+    "/languages",
+    "/archive",
+    "/timeline",
+    "/broadcasts",
+    "/world"
+   ],
+   "probes": [
+    {
+     "id": "verified",
+     "url": "/verified"
+    },
+    {
+     "id": "or-geula",
+     "url": "/or-geula"
+    },
+    {
+     "id": "gallery",
+     "url": "/gallery"
+    },
+    {
+     "id": "findings",
+     "url": "/findings"
+    },
+    {
+     "id": "reality",
+     "url": "/reality"
+    },
+    {
+     "id": "world",
+     "url": "/world"
+    },
+    {
+     "id": "archive",
+     "url": "/archive"
+    },
+    {
+     "id": "timeline",
+     "url": "/timeline"
+    },
+    {
+     "id": "broadcasts",
+     "url": "/broadcasts"
+    },
+    {
+     "id": "cross",
+     "url": "/cross"
+    },
+    {
+     "id": "languages",
+     "url": "/languages"
+    },
+    {
+     "id": "research-redirect",
+     "url": "/research",
+     "edge": "redirect to /findings"
+    },
+    {
+     "id": "video-bad-id",
+     "url": "/video/not-a-valid-id",
+     "edge": "shape-invalid id: no source read"
+    }
+   ]
+  },
+  {
+   "id": "books",
+   "label": "ספרים",
+   "routes": [
+    "/books",
+    "/books/:slug",
+    "/book/:slug",
+    "/book/:slug/*"
+   ],
+   "probes": [
+    {
+     "id": "books",
+     "url": "/books"
+    },
+    {
+     "id": "book-part",
+     "url": "/book/ahavat-torah/noach"
+    },
+    {
+     "id": "book-first",
+     "discover": {
+      "from": "/books",
+      "selector": "a[href^='/book/']",
+      "optional": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "community",
+   "label": "קהילה וכותבים",
+   "routes": [
+    "/community",
+    "/community/chat",
+    "/community/researchers",
+    "/members",
+    "/community/researcher/:slug",
+    "/community/comments",
+    "/forum",
+    "/forum/:id",
+    "/community/researcher/me"
+   ],
+   "probes": [
+    {
+     "id": "community",
+     "url": "/community"
+    },
+    {
+     "id": "chat",
+     "url": "/community/chat"
+    },
+    {
+     "id": "researchers",
+     "url": "/community/researchers"
+    },
+    {
+     "id": "comments",
+     "url": "/community/comments",
+     "edge": "noindex"
+    },
+    {
+     "id": "forum-redirect",
+     "url": "/forum",
+     "edge": "redirect to the chat"
+    },
+    {
+     "id": "researcher-first",
+     "discover": {
+      "from": "/community/researchers",
+      "selector": "a[href^='/community/researcher/']",
+      "optional": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "learning",
+   "label": "הדרכה ובית מדרש",
+   "routes": [
+    "/start",
+    "/beit-midrash",
+    "/beit-midrash/:method"
+   ],
+   "probes": [
+    {
+     "id": "start",
+     "url": "/start"
+    },
+    {
+     "id": "beit-midrash",
+     "url": "/beit-midrash"
+    }
+   ]
+  },
+  {
+   "id": "account-closed",
+   "label": "חשבון, כניסה ומשטחים סגורים (אורח)",
+   "routes": [
+    "/login",
+    "/auth/callback",
+    "/heichal",
+    "/היכל",
+    "/2029/me/:module",
+    "/2029/control",
+    "/admin",
+    "/2029/journey",
+    "/2029/kingdom",
+    "/2029/preview",
+    "/2029/preview/follow-center",
+    "/2029/home-preview",
+    "/researcher/:slug"
+   ],
+   "probes": [
+    {
+     "id": "login",
+     "url": "/login"
+    },
+    {
+     "id": "heichal-guest",
+     "url": "/heichal",
+     "edge": "guest: closed or login prompt, no private data"
+    },
+    {
+     "id": "control-guest",
+     "url": "/2029/control",
+     "edge": "guest: closed"
+    },
+    {
+     "id": "admin-guest",
+     "url": "/admin",
+     "edge": "guest: closed"
+    }
+   ],
+   "rolesPending": [
+    "registered",
+    "admin"
+   ]
+  },
+  {
+   "id": "static-misc",
+   "label": "דפים נלווים",
+   "routes": [
+    "/contact",
+    "/early-access",
+    "/stats",
+    "/melech-hamisparim/718",
+    "*",
+    "/privacy",
+    "/updates",
+    "/map",
+    "/unsubscribe"
+   ],
+   "probes": [
+    {
+     "id": "contact",
+     "url": "/contact"
+    },
+    {
+     "id": "stats",
+     "url": "/stats"
+    },
+    {
+     "id": "unknown",
+     "url": "/zz-337-no-such-address",
+     "edge": "wildcard 404, noindex"
+    }
+   ]
+  },
+  {
+   "id": "preview-only",
+   "label": "משטחי פריוויו שאינם בבניית הציבור",
+   "routes": [
+    "/entity-hub-preview/:type/:key"
+   ],
+   "probes": [],
+   "expect": "compiled out of the public build"
+  },
+  {
+   "id": "historical-lectures",
+   "label": "הרצאות היסטוריות בכתובתן המקורית",
+   "routes": [
+    "/הוכחות-לאמיתות-התורה-משמים",
+    "/משיח-בשנת-התשעו",
+    "/משיח-בשנת-התשעו/מתי-שנת-הגאולה"
+   ],
+   "probes": [
+    {
+     "id": "lecture",
+     "url": "/הוכחות-לאמיתות-התורה-משמים"
+    }
+   ]
+  }
+ ],
+ "interactions": [
+  {
+   "id": "post",
+   "url": "/post/mah-kore-indian-paradise-flycatcher-isaiah-51"
+  },
+  {
+   "id": "number-358",
+   "url": "/number/358"
+  },
+  {
+   "id": "calculator",
+   "url": "/2029/calculator"
+  },
+  {
+   "id": "home",
+   "url": "/"
+  }
+ ],
+ "dockLabels": [
+  "כאן",
+  "שיתוף",
+  "גימטריה",
+  "רזיאל",
+  "עכשיו",
+  "עוד"
+ ]
+}

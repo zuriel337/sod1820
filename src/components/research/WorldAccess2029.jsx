@@ -48,7 +48,7 @@ function KnowledgeMap() {
         <Inventory mapAvailable={import.meta.env.VITE_MAP_READING_RELEASE === "true"}/>
       </React.Suspense>}
     </details>
-    <p>מסע החיים כפוף לנעילת הגישה שלו. ההיכל סגור לציבור.</p>
+    <p>מסע החיים כפוף לנעילת הגישה שלו.</p>
   </>;
 }
 
@@ -216,7 +216,7 @@ function Catalog() {
             {item.avatar && <img width="60" height="60" loading="lazy" src={item.avatar} alt="" />}
             {item.verse || family === "expression" ? <RegularEvidence text={item.text || item.title} recorded={item.value} verse={item.verse} />
               : family === "message" || family === "raw" ? <SourceEvidence source={item.source} />
-              : <strong>{item.title || "רשומה חסרת כותרת"}</strong>}
+              : <strong>{family === "number" && item.title ? <GemValue2029 value={String(item.title)}>{item.title}</GemValue2029> : item.title || "רשומה חסרת כותרת"}</strong>}
             {item.examples?.length > 0 && <div>דוגמאות מהמילון בגימטריה רגילה · {item.examples.map((text,k) =>
               <React.Fragment key={k}>{k > 0 && " · "}<GemExpression2029 value={item.value} phrase={text} method="ragil" /></React.Fragment>)}</div>}
             {item.detail && item.detail !== item.title && <div>{item.detail}</div>}

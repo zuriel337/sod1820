@@ -34,7 +34,7 @@ const SHAPES = {
   world: <><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/></>,
   heichal: <><path d="M3 4h18v3H3ZM5 7v13m4-13v13m6-13v13m4-13v13M3 21h8m2 0h8"/></>,
   posts: <><path d={POST_ICON_PATH_2029}/></>,
-  number: <text x="12" y="16" textAnchor="middle" stroke="none" fill="currentColor" fontSize="12" fontWeight="750" fontFamily="Arial, sans-serif">123</text>,
+  number: <text x="12" y="16" textAnchor="middle" stroke="none" fill="currentColor" fontSize="12" fontWeight="750" style={{ fontFamily: "var(--s29-font-ui)" }}>123</text>,
   books: <><path d="M12 5v16M3 4c4-1 6 0 9 1 3-1 5-2 9-1v16c-4-1-6 0-9 1-3-1-5-2-9-1Z"/></>,
   // Destinations that used to share a picture with another one (calculator = number, Beit Midrash = books, site map = world,
   // updates/privacy = the tools fallback). Same 24×24 grid, round 1.8px strokes, currentColor only.
@@ -50,7 +50,7 @@ const SHAPES = {
   tools: <>{[[3,3],[14,3],[3,14],[14,14]].map(([x,y])=><rect key={`${x}-${y}`} x={x} y={y} width="7" height="7" rx="1.5"/>)}</>,
   personal: <><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3Z"/></>,
   action: <path d="m13 2-9 12h7l-1 8 10-13h-7Z"/>,
-  back: <><path d="m9 4-6 6 6 6M3 10h11a6 6 0 0 1 0 12"/></>,
+  back: <><path d="m15 4 6 6-6 6M21 10H10a6 6 0 0 0 0 12"/></>,
   issue: <><circle cx="12" cy="12" r="9"/><path d="M12 6v7m0 4h.01"/></>,
 
   share: <><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></>,

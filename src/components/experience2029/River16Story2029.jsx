@@ -1,6 +1,10 @@
 import React, { useRef, useState } from "react";
+import StepArrow2029 from "./StepArrow2029.jsx";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useFeatureState } from "../../lib/featureState.js";
 import { GemValue2029 } from "./GemOperand2029.jsx";
+import { ROYAL_SHELL_PREVIEW } from "./royalShellPreview2029.js";
+import { TICKER_PROMO, versesForHour, versesSeconds } from "./tickerVerses2029.js";
 import "./river16Story2029.css";
 
 // Editorial captions from River16. This view is mounted only for the admitted gallery family.
@@ -63,8 +67,33 @@ const editorial=[[[
 // Keep the other three animated panels off the critical path of the first story.
 const EditorialSlides = React.lazy(() => import("./media/river16/Slides.jsx"));
 
-export default function River16Story2029({ family, hidden, browse }) {
+// The closed bar: a running ticker of verses. The line is far longer than the bar, so two copies make a seamless loop. It holds under the mouse or keyboard focus, in a hidden
+// tab and off screen. With reduced motion one whole verse stands still instead.
+function FoldVerses({ hold, still }) {
+  const [verses] = useState(() => versesForHour(new Date().getHours()));
+  const [away, setAway] = useState(false);
+  const books = useFeatureState("lock_books", { requireFlag: true });
+  const box = useRef(null);
+  React.useEffect(() => {
+    if (still || !box.current || typeof IntersectionObserver === "undefined") return undefined;
+    const watch = new IntersectionObserver(entries => setAway(!entries[entries.length - 1].isIntersecting));
+    watch.observe(box.current);
+    return () => watch.disconnect();
+  }, [still]);
+  const line = verse => <span key={verse.ref} className="r16-verse">{verse.text} <cite>{verse.ref}</cite></span>;
+  const promo = !books.loading && books.allowed ? <span key="promo" className="r16-verse r16-promo">{TICKER_PROMO.text} <b>{TICKER_PROMO.ref}</b></span> : null;
+  return <span ref={box} className={still ? "r16-verses still" : "r16-verses"} lang="he" dir="rtl" aria-hidden="true">
+    {still ? line(verses[0]) : <span className="r16-run" dir="ltr" style={{ animationDuration: `${versesSeconds(promo ? [...verses, TICKER_PROMO] : verses)}s`, animationPlayState: hold || away ? "paused" : "running" }}>
+      {[0, 1].map(copy => <span key={copy} dir="rtl">{verses.slice(0, TICKER_PROMO.after).map(line)}{promo}{verses.slice(TICKER_PROMO.after).map(line)}</span>)}
+    </span>}
+  </span>;
+}
+
+export default function River16Story2029({ family, hidden, still = false, browse }) {
   const [en, language] = useState(false);
+  // Royal shell: the stream is shown as one compact bar; one press opens the whole block, with every control it already had.
+  const [fold, setFold] = useState(ROYAL_SHELL_PREVIEW);
+  const [over, setOver] = useState(false);
   const [step, setStep] = useState(0);
   // null defers the river until first use. Keep the stations mounted during collapse.
   const [river, setRiver] = useState(null);
@@ -83,6 +112,13 @@ export default function River16Story2029({ family, hidden, browse }) {
   const location = useLocation();
   const navigate = useNavigate();
   const match = /^#river16(?:-(10|[0-9]))?$/.exec(location.hash);
+  // A press on the book's line goes to the book; anywhere else on the bar opens the stream, as before.
+  function pressFold(event) {
+    if (!fold || !event?.target?.closest?.(".r16-promo")) return setFold(!fold);
+    const row = document.getElementById(TICKER_PROMO.anchor);
+    if (row) row.scrollIntoView({ block: "start", behavior: still ? "auto" : "smooth" });
+    else navigate(TICKER_PROMO.to);
+  }
   function back() {
     if (location.state?.river16Return) navigate(-1);
     else navigate({pathname:location.pathname, search:location.search, hash:""}, {replace:true,preventScrollReset:true});
@@ -103,11 +139,20 @@ export default function River16Story2029({ family, hidden, browse }) {
     if (mode !== 0) choose(0);
     setRiver(true);
   }
-  return <section className="river16-story" data-discovery-ticker={family.id} lang={en?"en":"he"} dir={en?"ltr":"rtl"}
+  return <section className="river16-story" data-discovery-ticker={family.id} lang={en?"en":"he"} dir={en?"ltr":"rtl"} data-fold={ROYAL_SHELL_PREVIEW ? String(fold && !match) : undefined}
     aria-label={label("זרם המציאות","Reality Stream")}
     onKeyDown={e => { if (!match && open && e.key === "Escape") close(); }}
     onFocus={e => reading(e.target.matches(":focus-visible"))}
     onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) reading(false); }}>
+    {ROYAL_SHELL_PREVIEW && !match ? <button type="button" className="r16-fold" aria-expanded={!fold} aria-label={fold ? label("פסוקים. פתיחת זרם המציאות","Verses. Open the Reality stream") : undefined} aria-controls="r16-ticker" onClick={pressFold}
+      onPointerEnter={e => setOver(e.pointerType === "mouse")} onPointerLeave={() => setOver(false)}>
+      {fold ? <FoldVerses hold={over || focus || hidden || paused} still={still} /> : <>
+        <b dir="ltr">{value.toLocaleString("en-US")}</b>
+        <span><strong>{label("זרם המציאות","Reality stream")}</strong> · {rows[step][0]}</span>
+        <small>{label("11 תיעודים","11 records")}</small>
+      </>}
+      <em aria-hidden="true">{fold ? "⌄" : "⌃"}</em>
+    </button> : null}
     {match && <React.Suspense fallback={<span role="status">{label("פותח תחנות…","Loading…")}</span>}>
       <Family index={Number(match[1] ?? -1)} en={en} back={back} href={family.href}/>
     </React.Suspense>}
@@ -129,9 +174,9 @@ export default function River16Story2029({ family, hidden, browse }) {
       </div>}
       </div>
       <div className="r16-tools">
-        <button aria-label={label("הקודם","Previous")} onClick={()=>move(-1)}>{label("→","←")}</button>
+        <button aria-label={label("הקודם","Previous")} onClick={()=>move(-1)}><StepArrow2029 to="previous" ltr={Boolean(en)} /></button>
         <span className="r16-dots">{rows.map((_,i)=><i key={i} className={step===i?"lit":""}/>)}</span>
-        <button aria-label={label("הבא","Next")} onClick={()=>move(1)}>{label("←","→")}</button>
+        <button aria-label={label("הבא","Next")} onClick={()=>move(1)}><StepArrow2029 to="next" ltr={Boolean(en)} /></button>
         {mode===1?<a href="/#home-newsletter">{label("הרשמה לעדכונים","Subscribe")}</a>:mode>1?<a href={rows[step][4]} target="_blank" rel="noopener noreferrer">{rows[step][3]} ←</a>:step===3 ? <Link preventScrollReset state={{river16Return:true}} to={location.search+"#river16"}>{rows[step][2]}</Link> : <a href={sources[step]} target="_blank" rel="noopener noreferrer">{rows[step][2]} ←</a>}
         <button className="r29-btn is-icon is-quiet" aria-label={paused?label("המשך","Play"):label("השהיה","Pause")} onClick={()=>stop(!paused)}><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d={paused?"M4 2L14 8L4 14Z":"M3 2H6V14H3ZM10 2H13V14H10Z"}/></svg></span></button>
       </div>

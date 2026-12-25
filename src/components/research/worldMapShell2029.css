@@ -14,7 +14,7 @@
   --wm-f-focus: #176965; --wm-f-shadow: rgba(49,43,35,0.24);
 }
 :root[data-theme-2029="dark"] .wm29 {
-  --wm-f-ink: #F5F5F0; --wm-f-muted: #C6C6C1; --wm-f-panel: #17120E; --wm-f-soft: #211A13;
+  --wm-f-ink: #F5F5F0; --wm-f-muted: #C6C6C1; --wm-f-panel: #0A1530; --wm-f-soft: #0F2045;
   --wm-f-line: rgba(212,175,55,0.18); --wm-f-line-strong: rgba(212,175,55,0.38);
   --wm-f-accent: #A8C7FF; --wm-f-violet: #C2A8FA; --wm-f-cyan: #69DED7; --wm-f-warm: #DEBD77;
   --wm-f-focus: #69DED7; --wm-f-shadow: rgba(0,0,0,0.6);

@@ -1,11 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { normalizeResearchContext } from "./researchContext.js";
-import {
-  buildResearchPathRepresentation, buildResearchPathIdentityMetadata, buildResearchPathStep,
-  continueResearchPathContext, contextFromResearchPathSnapshot, contextFromResearchPathStep,
-  researchPathStepsForSave, researchPathHref, getLatestResearchPath,
-} from "./researchPathRuntime.js";
+import { buildResearchPathStep, continueResearchPathContext, contextFromResearchPathStep, researchPathHref, getLatestResearchPath } from "./researchPathRuntime.js";
+import { contextFromResearchPathSnapshot, buildResearchPathRepresentation, buildResearchPathIdentityMetadata, researchPathStepsForSave } from "./researchPathSave2029.js";
 
 const source = {
   href: "/post/source#paragraph-7", label: "מקור",

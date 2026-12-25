@@ -2,7 +2,7 @@
 // Presentation over existing public readers: latest posts, cipher posts, home videos and the
 // Home projection. Existing capability components arrive as slots so none is duplicated here.
 import React, { lazy, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import NowPulseLineSlot2029 from "./NowPulseLineSlot2029.jsx";
+import RoyalGaugeSlot2029 from "../gauges2029/RoyalGaugeSlot2029.jsx";
 import { Link, useNavigate } from "react-router-dom";
 import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 import { getLatestPostCards } from "../../lib/supabase.js";
@@ -522,6 +522,7 @@ export default function HomeComposition2029({
   // Start observers only once their actual sections are mounted. A ref
   // inside the lazy body may still be empty while its fallback is visible.
   const [openingReady, setOpeningReady] = useState(false);
+  const gateHome = living && import.meta.env.VITE_ROYAL_FOUNDATION_PREVIEW === 'true' && document.documentElement.dataset.home337 === 'short';
   const showSections = !living || openingReady || Boolean(typeof window !== "undefined" && window.location.hash);
   const topReady = Boolean(showSections && feed && !feed.loading && !feed.detailsPending);
   const [heroRef, heroAdmitted] = useApproach2029(topReady);
@@ -566,7 +567,7 @@ export default function HomeComposition2029({
   const latest = useMemo(() => postLatestModels2029(feed, null, { postsOnly }), [feed, postsOnly]);
   // The living stream keeps the classic list's gallery behaviour: a gallery update points at its in-page arrival (#reality-image-…), where the picture takes focus.
   const frontFeed = useMemo(() => living && feed
-    ? { ...feed, homeFront: postLatestModels2029(feed, null, { postsOnly, galleryInHome: true, living: true }) } : feed, [living, feed, postsOnly]);
+    ? { ...feed, ...separate337(postLatestModels2029(feed, null, { postsOnly, galleryInHome: true, living: true }), gateHome) } : feed, [living, feed, postsOnly, gateHome]);
   const livingOwn = useMemo(() => {
     if (!living) return latest;
     const shown = new Set(homeFrontRows(frontFeed?.homeFront || []).map(model => model.id));
@@ -619,7 +620,7 @@ export default function HomeComposition2029({
     {/* The living stylesheet is lazy too. Reserve the first viewport before either chunk arrives. */}
     {living ? <Suspense fallback={reserve}>
       <SystemFeedContext2029.Provider value={frontFeed}>
-      <HomeLiving2029 showSections={showSections} onOpeningReady={setOpeningReady} onVideosNear={setLivingVideosNear} onFeaturedNear={setLivingFeaturedNear} primarySeries={primarySeries} primarySpec={primarySpec} families={livingData?.families} videoModels={livingData?.videoModels} videosHref={HOME_VIDEOS_HREF}
+      <HomeLiving2029 gateHome={gateHome} front337={frontFeed?.homeFront} category337={frontFeed?.category337} target337={targetImageId} showSections={showSections} onOpeningReady={setOpeningReady} onVideosNear={setLivingVideosNear} onFeaturedNear={setLivingFeaturedNear} primarySeries={primarySeries} primarySpec={primarySpec} families={livingData?.families} videoModels={livingData?.videoModels} videosHref={HOME_VIDEOS_HREF}
         ownModels={livingOwn} externalModels={livingData?.externalModels} systemPulse={pulse} notable={data.notable} notableLoading={data.notableLoading} people={people} onWorldNear={setLivingWorldNear}
         midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} orGeulaOpen={orGeulaOpen} onNavigate={onNavigate} onOpenNow={onOpenNow}
         archiveHref={PUBLIC_READING_RELEASE ? "/archive?tab=cascade" : "/2029/posts"} featured={featured} mediaFor={homeMediaProps2029} elsEntry={elsEntry} continuity={continuity} otherSeries={<HomeOtherSeries state={seriesState} />}
@@ -636,7 +637,7 @@ export default function HomeComposition2029({
       <HomeFlagshipRegion state={seriesState} worldOpen={worldOpen} exclude={updatesShown} admitted={topReady} />
     </div>
     </>}
-    {showSections && <>
+    {showSections && !gateHome && <>
     <Section label="כלים וכניסות">
       <div className="h29-portions">
         {living ? null : calculator}
@@ -756,11 +757,11 @@ export default function HomeComposition2029({
         request. Reserve the deferred sections above the map on Back. */}
     {!showSections && <div aria-hidden="true" style={{ minBlockSize: "200svh" }} />}
     {/* The availability map is the Home's visible entrance to the open areas (the world, the library, the codes): it stays in view, as before (the release gates read its links). */}
-    <HomeAvailabilityMap worldOpen={worldOpen} journeyLocked={journeyLocked} />
-    {showSections && <>
+    {!gateHome && <HomeAvailabilityMap worldOpen={worldOpen} journeyLocked={journeyLocked} />}
+    {showSections && !gateHome && <>
     <section ref={summaryRef} className="h29-home-pulse r29 r29-hall" aria-labelledby="h29-pulse-title" data-home-pulse-statistics>
       <div className="h29-sec-h"><h2 id="h29-pulse-title">סטטיסטיקה ודופק האתר</h2><Link to="/stats">לכל הסטטיסטיקה ←</Link></div>
-      {summaryAdmitted ? <NowPulseLineSlot2029 onOpen={openHref} fullDates /> : null}
+      {summaryAdmitted ? <RoyalGaugeSlot2029 screen="home" /> : null}
       <div className="h29-quiet">
         {pulse?.corpusTotal ? <HomeWeekLine pulse={pulse} before={weekBefore} /> : <span>{summaryAdmitted && loading ? "בודק מה נוסף השבוע…" : "האתר מתחדש. כל אזור נפתח לציבור כשהוא בשל."}</span>}
         {!corePublic ? <a href="/map">מה כבר חי ומה בדרך ←</a> : null}
@@ -777,8 +778,27 @@ export default function HomeComposition2029({
         {entry}
       </div>
     </details>
+    </>}
+    {showSections && <>
     <section id="home-newsletter" className="h29-launch-card h29-newsletter-end" aria-label="הרשמה לעדכונים במייל" data-home-newsletter="end"><NewsletterSignup2029 /></section>
     </>}
   </div>;
 }
 
+
+import {contentSeriesByKey as series337,contentSeriesKeysForPost as identities337} from '../../lib/research/contentSeries2029Identity.js';
+import { publicCreditName } from "../../lib/publicIdentity.js";
+function separate337(rows, gateHome) {
+ if(!gateHome)return {homeFront:rows};
+ const category=series337('dimension-five').membership.find(rule=>rule.field==='categories').value;
+ const homeFront=[],category337=[];
+ for(const row of rows){
+  const post=row.item;
+  const id=String(row.id).replace(/^post:/,'');
+  const official=row.seriesKey==='dimension-five'||identities337({...post,id}).includes('dimension-five');
+  if(post.sourceKind!=='post'||(!official&&!post.categories?.includes(category)))homeFront.push(row);
+  else if(!official)category337.push({id,href:post.postHref||row.href,title:post.label||row.title,author:publicCreditName(post.author),
+   publishedAt:post.sourcePublishedAt,imageUrl:post.thumbUrl,kind337:row.isVideo||post.categories.includes('וידאו')?'video':post.categories.includes('שמע')?'audio':'article',guest337:true});
+ }
+ return {homeFront,category337};
+}

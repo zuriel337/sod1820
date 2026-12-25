@@ -172,6 +172,8 @@ export function articleFirstBoostSelector(selector) {
   const text = selector.trim();
   if (/^html(?![-\w])/i.test(text)) return text.replace(/^html/i, `html.${ARTICLE_FIRST_CLASS}:is(html)`);
   if (/^:root(?![-\w])/i.test(text)) return text.replace(/^:root/i, `:root.${ARTICLE_FIRST_CLASS}:is(html)`);
+  // the reader's theme is an attribute of <html> itself: a rule that starts with it names <html>, not something inside it
+  if (/^(?::is\(\s*)?\[data-theme-2029/.test(text)) return `html.${ARTICLE_FIRST_CLASS}${text}`;
   return `html.${ARTICLE_FIRST_CLASS} ${text}`;
 }
 

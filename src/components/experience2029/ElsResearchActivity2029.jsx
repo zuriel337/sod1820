@@ -1,4 +1,5 @@
 import React from "react";
+import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 import { useNavigate } from "react-router-dom";
 import CanonicalProgress from "../CanonicalProgress.jsx";
 import { useResearch } from "../../lib/research/ResearchProvider.jsx";
@@ -21,7 +22,7 @@ export default function ElsResearchActivity2029({ onOpenResult = null, selecting
     <p>המעקב והתוצאות זמניים בלשונית הזאת. רענון או סגירת האתר מפסיקים את המעקב. לא מופעל מודל ולא מחויבים טוקני AI.</p>
     {task.status === "CANCELLED" || task.status === "PARTIAL" ? <p>הבקשות הבאות לא יישלחו. בקשה שכבר הגיעה לשרת עשויה להסתיים; אין להסיק שלא קיימים ממצאים נוספים.</p> : null}
     <div>
-      <button type="button" className="sod29-action" onClick={back}>חזור למופע ולתוצאות המחקר</button>
+      <button type="button" className="sod29-action" onClick={back}><NavigationIcon2029 name="back" size={18} /> חזור למופע ולתוצאות המחקר</button>
       {!running ? <button type="button" className="sod29-action" onClick={() => {
         if (window.confirm("למחוק את תוצאת המחקר הזמנית מהמעקב? המטריצה והשיחות לא יימחקו.")) operation.clear();
       }}>נקה תוצאה זמנית</button> : null}

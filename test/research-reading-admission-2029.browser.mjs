@@ -6,7 +6,7 @@ function installProbe(){window.researchProbe=()=>{const el=document.querySelecto
 test('reading has no research cloud work; workspace admission preserves return context; personal save starts only on action',{timeout:60000},async()=>{
  let snapshots=0,writes=0,state=emptyResearchState(),revision=0;
  const fx=await startFixture({supabase:async({url,body})=>{
-  if(url.pathname==='/rest/v1/users')return {body:{id:url.searchParams.get('id')?.slice(3),role:'admin',tier:'member'}};
+  if(url.pathname==='/rest/v1/users')return {body:{id:url.searchParams.get('id')?.slice(3),role:'member',tier:'member'}};
   if(url.pathname.endsWith('/research_state_snapshot_v1')){snapshots++;return {body:{...state,revision}};}
   if(url.pathname.endsWith('/research_state_apply_ops_v1')){writes++;const q=JSON.parse(body);state=applyResearchOps(state,q.p_ops);revision++;return {body:{ok:true,batch_id:q.p_batch_id,applied_revision:revision,snapshot:{...state,revision}}};}
   return null;
@@ -20,8 +20,13 @@ test('reading has no research cloud work; workspace admission preserves return c
  await p.evaluate(()=>researchProbe().setResearchContext({subject:{id:'26',type:'number',label:'26',href:'/number/26'},returnTo:{href:'/world?focus=26',label:'העולם'}}));
  await nav('/post/fixture-absent');await p.waitForFunction(()=>researchProbe()?.researchWorkspaceActive===false&&researchProbe()?.syncStatus==='local_only');
  assert.equal(await p.evaluate(()=>researchProbe().context?.returnTo?.href),'/world?focus=26');const before=snapshots;await p.waitForTimeout(500);assert.equal(snapshots,before);assert.equal(writes,0);
- assert.equal(await p.evaluate(()=>researchProbe().addToResearch({id:'26',type:'number'})),false);
  assert.equal(await p.evaluate(()=>researchProbe().saveItem({id:'26',type:'number',title:'26',href:'/number/26'})),true);
  await p.waitForFunction(()=>researchProbe()?.syncStatus==='synced'&&researchProbe()?.syncPending===0);assert.ok(writes>0);assert.equal(await p.evaluate(()=>researchProbe().saved.length),1);
+ // Package 7b (53c696ac, decision 2): adding to research is an explicit personal action too, so it works on a reading page.
+ assert.equal(await p.evaluate(()=>researchProbe().addToResearch({id:'26',type:'number'})),true);
+ await p.waitForFunction(()=>researchProbe()?.syncStatus==='synced'&&researchProbe()?.syncPending===0);assert.equal(state.cart.length,1);assert.equal(await p.evaluate(()=>researchProbe().cart.length),1);
+ // Pinning is the same kind of action (ZURIEL 25.12.2026: saving is not only for the administrator).
+ assert.equal(await p.evaluate(()=>researchProbe().togglePin({id:'26',type:'number'})),true);
+ await p.waitForFunction(()=>researchProbe()?.syncStatus==='synced'&&researchProbe()?.syncPending===0);assert.equal(state.pinned.length,1);assert.equal(await p.evaluate(()=>researchProbe().isPinned('26')),true);
  }finally{await browser.close();await fx.close();}
 });
