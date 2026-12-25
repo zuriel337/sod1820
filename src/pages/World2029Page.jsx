@@ -81,6 +81,7 @@ import ContentCardDate2029 from "../components/research/ContentCardDate2029.jsx"
 import ResearchOrbit2029 from "../components/research/ResearchOrbit2029.jsx";
 import WorldOrbitFindings2029 from "../components/research/WorldOrbitFindings2029.jsx";
 import WorldWeeklyConnection2029 from "../components/research/WorldWeeklyConnection2029.jsx";
+import WorldScroll2029 from "../components/research/WorldScroll2029.jsx";
 import WorldHeichalHandoff2029 from "../components/research/WorldHeichalHandoff2029.jsx";
 import {
   WORLD_KNOWLEDGE_KIND,
@@ -140,7 +141,7 @@ function useWorldSectionActivation(enabled) {
     if (typeof IntersectionObserver === "undefined") { setEntered(true); return; }
     const observer = new IntersectionObserver((entries) => {
       if (entries.some((entry) => entry.isIntersecting)) { observer.disconnect(); setEntered(true); }
-    });
+    }, { rootMargin: "700px" });
     observer.observe(ref.current);
     return () => observer.disconnect();
   }, [enabled, entered]);
@@ -294,7 +295,12 @@ function subjectKey(subject) {
   return `${subject.type}:${subject.id}`;
 }
 
-function relationLabel(relationType) {
+// "×10" is said only when the two numbers really are ten times apart: the stored scale links also join numbers that are ×100 and ×1000 apart.
+function relationLabel(relationType, from, to) {
+  if (relationType === "scale_x10") {
+    const small = Math.min(Number(from), Number(to)), times = Math.max(Number(from), Number(to)) / small;
+    return small > 0 && [10, 100, 1000, 10000].includes(times) ? `קשר של ×${times}` : RELATION_LABELS.zero_scale;
+  }
   return RELATION_LABELS[relationType] || "קשר נוסף";
 }
 
@@ -2466,10 +2472,10 @@ function AnchoredWorld({ research, shell, subject, context, nodeId }) {
           return <div className="sod29-row" key={rowId} id={"world-edge-" + rowId} style={{ display:"grid",gridTemplateColumns:"minmax(0,1fr)",overflowWrap:"anywhere" }}>
             <div>
               <strong>{label}</strong>
-              <small>{relationLabel(relation?.relationType)} · {humanFacetLabel(counterpart?.type)}</small>
+              <small>{relationLabel(relation?.relationType, data.identity.label, counterpart?.label)} · {humanFacetLabel(counterpart?.type)}</small>
               {exactAdminLabel ? <small>שם מקור למנהל: {exactAdminLabel}</small> : null}
               {adminMode && counterpart?.space && counterpart.space !== "core" ? <small>גישה בגרף: {counterpart.space}</small> : null}
-              <small>{data.identity.label} · {relation?.relationType === "demand_signal" ? "ביקוש במערכת" : relationLabel(relation?.relationType)} · {label}</small>
+              <small>{data.identity.label} · {relation?.relationType === "demand_signal" ? "ביקוש במערכת" : relationLabel(relation?.relationType, data.identity.label, counterpart?.label)} · {label}</small>
               {whyOpen === rowId ? <div className="sod29-muted" style={{ marginTop: 8 }}>
                 {explanation.reasons.map((reason) => <div key={reason}>• {humanRelationReason(reason)}</div>)}
                 <div><b>{explanation.disclaimer}</b></div>
@@ -2646,7 +2652,7 @@ export default function World2029Page() {
   return <CanonicalWorld />;
 }
 function CanonicalWorld() {
-  const { search } = useLocation();
+  const { search } = useLocation(), show = new URLSearchParams(search);
   useEffect(() => {
     applySeo({
       title: `העולם · ${WORLD_EXPERIENCE.brand.canonicalLatinIdentity}`,
@@ -2664,6 +2670,7 @@ function CanonicalWorld() {
       description="רמזי גאולה מתוך סיפורים, תמונות ותיעוד, עם קשרים ומקורות מדויקים."
       status="עולם · גילוי"
     >
+      {show.get("tree") === "0" || show.get("scroll") === "0" ? null : <WorldScroll2029 />}
       {CipherWorldContinuation2029 && new URLSearchParams(search).get("focus") === "context" ? <React.Suspense fallback={null}><CipherWorldContinuation2029 /></React.Suspense> : null}
       <WorldBody />
       <WorldReadingSelection2029 />

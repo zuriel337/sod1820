@@ -63,7 +63,7 @@ html[data-experience-2029="observatory"] .wr29-river .is-light{animation:none}
 .wr29-researched ul{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 12px;margin:0;padding:0;list-style:none}
 .wr29-researched li{display:grid;justify-items:center;gap:8px;min-width:58px}
 .wr29-researched small{font-size:14px;color:var(--s29-muted)}
-.wr29-voices{display:grid;gap:16px;margin:0;padding:0;list-style:none;min-height:148px;align-content:start}
+.wr29-voices{display:grid;gap:16px;margin:0;padding:0;list-style:none;min-height:284px;align-content:start}
 .wr29 .wr29-voices a{display:grid;gap:4px;color:var(--s29-ink);min-height:44px}
 .wr29 .wr29-voices a:hover{text-decoration:none}
 .wr29-voices a>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;max-width:46ch;margin:0 auto;font:400 17px/1.6 var(--s29-font-body);overflow-wrap:anywhere}
@@ -92,7 +92,7 @@ html[data-experience-2029="observatory"] .wr29-river .is-light{animation:none}
   .wr29-series{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 72px;min-height:300px}
   .wr29-series li:last-child:nth-child(odd){grid-column:1/-1}
   .wr29-gates{grid-template-columns:repeat(8,minmax(0,1fr));min-height:130px}
-  .wr29-voices{min-height:180px}
+  .wr29-voices{min-height:230px}
 }
 @media (prefers-reduced-motion:reduce){.wr29 .r29-medal::before{transition:none}.wr29-river .is-light{animation:none}}
 
@@ -102,6 +102,10 @@ html[data-experience-2029="observatory"] .wr29-river .is-light{animation:none}
 .sod29-root:not([data-frame-theme-preset="light"],[data-frame-theme-preset="parchment"]) .wr29[data-tree]{--tree-ground:color-mix(in oklab,var(--s29-page) 84%,var(--s29-brand-sapphire))}
 .wr29 .tree-fruits bdi{color:var(--royal-gold)}
 .wr29-tree{margin:0 -12px}
+/* The line that stays under the header is lower than the line on the page. The page keeps the height it had, so nothing below moves. */
+.wr29[data-tree] .tree-walk{box-sizing:border-box;display:grid;align-content:center;height:112px}
+.wr29[data-tree] .tree-walk[data-stuck]{height:76px;margin-bottom:36px}
+@media(min-width:760px){.wr29[data-tree] .tree-walk{height:114px}.wr29[data-tree] .tree-walk[data-stuck]{height:90px;margin-bottom:24px}}
 /* The middle of the World is deep, so the sapphire medallions, the gold and the names stand out of it. */
 .wr29 .tree-stage::before{content:"";position:absolute;z-index:-2;pointer-events:none;inset:-40px calc(50% - 50vw) -90px;background:radial-gradient(62% 56% at 50% 54%,color-mix(in oklab,var(--tree-ground) 86%,transparent) 34%,transparent)}
 /* Eight medallions with their names need this height on any phone; a short screen scrolls to the trunk instead of laying one name on another. */
@@ -122,20 +126,4 @@ html[data-experience-2029="observatory"] .wr29-river .is-light{animation:none}
   .wr29[data-tree] :is(.wr29-room[data-wide]>:is(h3,.wr29-doors),.wr29-series li:last-child:nth-child(odd),[data-one] .wr29-room>*){background:linear-gradient(90deg,transparent,var(--s29-page) 42% 58%,transparent) center/84px 100% no-repeat}
 }
 
-/* גם מה שבהמשך העולם עומד על אותו מרחב: באמצע, בלי מסגרות. הפעולה בזהב, והבחירה מסומנת בקו אור. שום יכולת ושום תוכן לא ירדו. */
-html .sod29-content:has(>.wr29[data-tree]){
-  & >:not(.wr29),& >:not(.wr29) :is(h2,h3,p,div,small,article,li,a,summary,button){text-align:center}
-  & :is(.sod29-world-catalog-item,.zvi-research,.sod29-world-orbit-finding,.sod29-world-public-updates) :is(*){justify-content:center}
-  & >:not(.wr29) .sod29-section-head{justify-content:center}
-  & :is(.sod29-orbit-index-actions,.r29-btn-group,.sod29-world-orbit-finding) :is(.sod29-action,.r29-btn),& .zvi-research__button,& .sod29-world-public-updates>.sod29-action,& .sod29-world-update-filters button,& .sod29-flight-directions button{border-color:transparent;background:none;box-shadow:none;color:var(--s29-brand-gold)}
-  & :is(.sod29-orbit-index-actions,.r29-btn-group){display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px}
-  & .sod29-world-update-filters button{border-radius:0}
-  & .sod29-world-update-filters button[aria-pressed="true"]{color:var(--s29-ink);box-shadow:inset 0 -2px var(--s29-brand-gold)}
-  & .sod29-research-orbit>button:not(.sod29-research-orbit-home),& .sod29-research-orbit li button{border-color:transparent;background:radial-gradient(closest-side,var(--s29-page) 55%,transparent);box-shadow:none;color:var(--s29-ink)}
-  html & :is(.k29-num,.k29-tier,.sod29-research-status,.sod29-world-update-state){border-color:transparent;background:none;box-shadow:none;padding-inline:4px}
-  & :is(.sod29-world-catalog-numbers,.zvi-research__card-labels,.sod29-world-update-meta){justify-content:center}
-  & .zvi-research :is(article,header,div,details){justify-items:center;align-items:center}
-  & .sod29-flight-feature{border-color:transparent;background:none;box-shadow:none}
-}
-html .sod29-root:is([data-frame-theme-preset="light"],[data-frame-theme-preset="parchment"]) .sod29-content:has(>.wr29[data-tree]) :is(.sod29-orbit-index-actions,.r29-btn-group,.sod29-world-update-filters,.sod29-world-public-updates,.zvi-research) :is(.sod29-action,.r29-btn,button:not([aria-pressed="true"])){color:color-mix(in oklab,var(--s29-brand-gold) 82%,var(--s29-ink))}
 .wr29-time>span [data-gem-operand]{display:inline-grid;align-items:center;min-height:44px}
