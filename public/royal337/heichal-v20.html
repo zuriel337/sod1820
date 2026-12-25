@@ -3624,8 +3624,12 @@ function applyFoundation(){
  const amount=document.querySelector('button[data-a="h:whole"] bdi')
  const number=amount?.textContent.replace(/,/g,'')||''
  if(number!==last){last=number;parent.postMessage({kind:'lab-total',number},'*')}
+ // which verse of the Tanakh is open, as a place alone: the page around builds what is kept from its own text
+ const at=id=>document.getElementById(id),open=at('cat17')?.offsetParent&&at('verse17')?.offsetParent&&/^תנ.ך$/.test(at('cat17').selectedOptions[0]?.textContent.trim()||'')
+ const place=open?{book:at('book17').selectedOptions[0]?.textContent.trim(),chapter:at('ch17').selectedIndex+1,verse:at('verse17').selectedIndex+1,to:Math.max(at('verse17').selectedIndex,[...at('verse17').options].findIndex(x=>x.textContent===at('to17').selectedOptions[0]?.textContent))+1}:null,key=JSON.stringify(place)
+ if(key!==lastPlace){lastPlace=key;parent.postMessage({kind:'lab-verse',place},'*')}
 }
-let last=''
+let last='',lastPlace='null'
 new MutationObserver(applyFoundation).observe(document.body,{childList:true,subtree:true,characterData:true})
 const layer=document.createElement('style')
 document.head.append(layer)

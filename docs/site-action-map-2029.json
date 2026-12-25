@@ -8140,6 +8140,7 @@
     "notification_prefs_guest_get_v1",
     "posts_by_number_strict",
     "record_referral",
+    "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
    ],
@@ -8263,6 +8264,7 @@
     "notification_prefs_guest_get_v1",
     "posts_by_number_strict",
     "record_referral",
+    "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
    ],
@@ -10823,6 +10825,8 @@
     "/book/:slug",
     "/book/:slug/*",
     "/code",
+    "/heichal",
+    "/היכל",
     "/2029/number/:value",
     "/admin"
    ],
@@ -11886,7 +11890,7 @@
   "world-library": {
    "routes": 13,
    "routesWithAnyTest": 13,
-   "rpcs": 51,
+   "rpcs": 52,
    "tableWrites": 33,
    "buttonLabels": 197
   },
