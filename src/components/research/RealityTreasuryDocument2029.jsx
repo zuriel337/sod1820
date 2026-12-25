@@ -7,6 +7,7 @@ import { NumberOrigin2029, ResearchText2029 } from "./ResearchNumbers2029.jsx";
 import { useResearch } from "../../lib/research/ResearchProvider.jsx";
 import { useFeatureState } from "../MaintenanceLock.jsx";
 import ShareActions from "../ShareActions.jsx";
+import CanonicalMediaImage2029 from "../experience2029/CanonicalMediaImage2029.jsx";
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
 import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
 import { publicMediaCaption, publicMediaTitle } from "../../lib/presentation/contentTitle.js";
@@ -98,7 +99,7 @@ export default function RealityTreasuryDocument2029({ doc, face, focus, state, h
     <article ref={host} tabIndex={-1} className="tr29-stage" id={`treasury-doc-${doc.id}`} aria-label={title || "תיעוד מהגלריה"}
       onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); onClose(); } }}>
       <a className="tr29-picture" href={doc.url} target="_blank" rel="noreferrer" aria-label="פתיחת התמונה בגודל המקורי">
-        <img src={thumb(doc.url, 1200, 78)} alt={title || ""} decoding="async" />
+        <CanonicalMediaImage2029 src={thumb(doc.url, 1200, 78)} alt={title || ""} loading="eager" decoding="async" />
       </a>
 
       <div className="tr29-study">

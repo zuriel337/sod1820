@@ -134,7 +134,7 @@ button.tr29-doc-open{width:100%;padding:0;border:0;background:none;cursor:pointe
 .tr29 .tr29-close{position:absolute;z-index:2;inset-block-start:0;inset-inline-end:0;font-size:22px;background:var(--tr29-glass)}
 .tr29-picture{display:block;min-height:180px;text-align:center}
 .tr29-stage{--tr29-frame:12px}
-.tr29-picture img{display:block;margin:0 auto;width:auto;height:auto;max-width:100%;max-height:min(74vh,820px);filter:drop-shadow(0 26px 30px color-mix(in srgb,black 60%,transparent))}
+.tr29-picture img{display:block;margin:0 auto;width:auto;height:auto;background:none;max-width:100%;max-height:min(74vh,820px);filter:drop-shadow(0 26px 30px color-mix(in srgb,black 60%,transparent))}
 .tr29-study{position:relative;display:grid;align-content:center;gap:12px;min-width:0;text-align:center}
 .tr29-seat{display:grid;justify-items:center;gap:10px}
 .tr29 .tr29-seat .r29-medal{--r29-medal:128px;font-size:42px;box-shadow:0 0 40px color-mix(in srgb,var(--r29-gold) 40%,transparent)}
