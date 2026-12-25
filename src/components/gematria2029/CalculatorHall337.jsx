@@ -10,7 +10,7 @@ import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 // calculator button. It uses the hand-off the number page already uses for the
 // gematria room, so no second calculation and nothing in a new address.
 // `point` is the calculator's own snapshot, restored on the way back.
-export default function CalculatorHall337({ expression, methodKey, label, value, point, quick = false, returnHref, row = false, disabled = false }) {
+export default function CalculatorHall337({ expression, methodKey, label, value, point, quick = false, returnHref, row = false }) {
   const hall = useFeatureState("lock_heichal", { requireFlag: true, readPublic: true });
   const research = useResearch();
   const shell = use2029Shell();
@@ -44,7 +44,7 @@ export default function CalculatorHall337({ expression, methodKey, label, value,
 
   // A button inside an existing row of actions: it keeps its place while the
   // hall's state loads, and says "בעתיד" only when the hall is really closed.
-  if (row) return <button type="button" onClick={open} disabled={disabled || !ready}>
+  if (row) return <button type="button" onClick={open} disabled={!ready}>
     {!hall.loading && !hall.allowed ? "מחקר בהיכל · בעתיד" : failed ? failure : "מחקר בהיכל"}
   </button>;
 

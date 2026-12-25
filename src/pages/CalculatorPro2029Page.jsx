@@ -941,7 +941,7 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
                   {showOpening ? "סגור פתיחה" : "ראה פתיחה"}
                 </button>
                 <Link to={"/beit-midrash/" + encodeURIComponent(canonicalSelection.methodKey)}>למד את השיטה</Link>
-                <CalculatorHall337 row disabled={actionsLocked} quick={quick && DIAMOND} point={() => register.current?.()}
+                <CalculatorHall337 row quick={quick && DIAMOND} point={() => register.current?.()}
                   expression={canonicalSelection.expression} methodKey={canonicalSelection.methodKey} label={canonicalSelection.methodLabel} value={canonicalSelection.resultValue} />
                 <button type="button" className="is-raziel" onClick={openRaziel} disabled={actionsLocked}>✦ שאל את רזיאל</button>
               </div>

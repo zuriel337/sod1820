@@ -559,7 +559,7 @@ function CalculatorExperience() {
           {showMore ? (
             <div className="sod29-calc2029-actions is-more">
               <Link to={"/beit-midrash/" + encodeURIComponent(selection.methodKey)}>למד את השיטה</Link>
-              <CalculatorHall337 row disabled={actionsLocked} expression={selection?.expression} methodKey={selection?.methodKey} label={selection?.methodLabel} value={selection?.resultValue}
+              <CalculatorHall337 row expression={selection?.expression} methodKey={selection?.methodKey} label={selection?.methodLabel} value={selection?.resultValue}
                 returnHref={location.search ? undefined : "/gematria?" + new URLSearchParams({ q: selection?.expression || "", m: selection?.methodKey || "" })} />
               <button type="button" onClick={() => setShowCompare((value) => !value)} aria-expanded={showCompare}>
                 {showCompare ? "סגור השוואה" : "השווה"}
