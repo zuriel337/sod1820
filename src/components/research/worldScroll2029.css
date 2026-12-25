@@ -80,6 +80,7 @@ html .sod29-content:has(>.ws29,>.wr29[data-tree]){
   @media(min-width:480px){--ws-topics:2140px;--ws-news:1858px}
   @media(min-width:640px){--ws-news:1102px;--ws-plane:900px}
   @media(min-width:761px){--ws-topics:1200px;--ws-plane:718px}
+  @media(min-width:900px) and (max-width:1099px){--ws-topics:1222px;--ws-plane:768px}
   @media(min-width:1240px){--ws-topics:1076px;--ws-news:1010px;--ws-plane:672px}
   html & .sod29-flight-story.is-world .sod29-flight-feature{border-color:transparent;background:none;box-shadow:none}
   html & .sod29-flight-story.is-world :is(.sod29-flight-meta,.sod29-actions,.sod29-flight-breadcrumb){justify-content:center}
