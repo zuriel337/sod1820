@@ -81,6 +81,7 @@ import ContentCardDate2029 from "../components/research/ContentCardDate2029.jsx"
 import ResearchOrbit2029 from "../components/research/ResearchOrbit2029.jsx";
 import WorldOrbitFindings2029 from "../components/research/WorldOrbitFindings2029.jsx";
 import WorldWeeklyConnection2029 from "../components/research/WorldWeeklyConnection2029.jsx";
+import WorldScroll2029 from "../components/research/WorldScroll2029.jsx";
 import WorldHeichalHandoff2029 from "../components/research/WorldHeichalHandoff2029.jsx";
 import {
   WORLD_KNOWLEDGE_KIND,
@@ -140,7 +141,7 @@ function useWorldSectionActivation(enabled) {
     if (typeof IntersectionObserver === "undefined") { setEntered(true); return; }
     const observer = new IntersectionObserver((entries) => {
       if (entries.some((entry) => entry.isIntersecting)) { observer.disconnect(); setEntered(true); }
-    });
+    }, { rootMargin: "700px" });
     observer.observe(ref.current);
     return () => observer.disconnect();
   }, [enabled, entered]);
@@ -294,7 +295,15 @@ function subjectKey(subject) {
   return `${subject.type}:${subject.id}`;
 }
 
-function relationLabel(relationType) {
+// The scroll keeps the usual height of a section until its answer lands. An answer that failed or is shorter than usual gives the rest of the place back.
+const shortAnswer = (asked, loading, error, rows, usual) => (asked && !loading && (error || (rows?.length || 0) < usual) ? "" : undefined);
+
+// "×10" is said only when the two numbers really are ten times apart: the stored scale links also join numbers that are ×100 and ×1000 apart.
+function relationLabel(relationType, from, to) {
+  if (relationType === "scale_x10") {
+    const small = Math.min(Number(from), Number(to)), times = Math.max(Number(from), Number(to)) / small;
+    return small > 0 && [10, 100, 1000, 10000].includes(times) ? `קשר של ×${times}` : RELATION_LABELS.zero_scale;
+  }
   return RELATION_LABELS[relationType] || "קשר נוסף";
 }
 
@@ -1460,7 +1469,8 @@ function LiveWorldLanding({ research, shell, context }) {
 
     {onStart ? <>
       <WorldWeeklyConnection2029 />
-      <section ref={topicsSection} className="sod29-section sod29-world-featured-connections sod29-world-deferred" aria-label="נושאים ותוצרים">
+      <section ref={topicsSection} className="sod29-section sod29-world-featured-connections sod29-world-deferred" aria-label="נושאים ותוצרים"
+        data-short={shortAnswer(wantsStartTopics, allConvergences.loading, allConvergences.error, allConvergences.cards, 4)}>
         <div className="sod29-section-head"><h2>נושאים ותוצרים</h2></div>
         {wantsStartTopics ? (allConvergences.loading ? <p role="status">טוען נושאים…</p> : renderCatalogCards(allConvergences.cards.slice(0, 4))) : null}
         {allConvergences.error ? <p role="status">הנושאים אינם זמינים כרגע.</p> : null}
@@ -1468,7 +1478,7 @@ function LiveWorldLanding({ research, shell, context }) {
           <WorldPublicFindingList scope="all" autoOpen compact />
         </React.Suspense> : null}
       </section>
-      <div ref={updatesSection}><React.Suspense fallback={<p role="status">טוען עדכונים…</p>}>{wantsUpdates ? <WorldPublicUpdates2029 loading={landing.discoveryLoading} error={landing.discoveryError}
+      <div ref={updatesSection} data-short={shortAnswer(wantsUpdates, landing.discoveryLoading || !(landing.discovery || landing.discoveryError), landing.discoveryError, discoveryItems, 8)}><React.Suspense fallback={<p role="status">טוען עדכונים…</p>}>{wantsUpdates ? <WorldPublicUpdates2029 loading={landing.discoveryLoading} error={landing.discoveryError}
         items={discoveryItems} arrivals={landing.discovery?.arrivals || []}
         people={landing.contributors?.people || []} availability={landing.discovery?.groupArrivals}
         selectedSourceHash={location.hash} initialLimit={8} onOpen={openDiscoveryItem} />
@@ -2466,10 +2476,10 @@ function AnchoredWorld({ research, shell, subject, context, nodeId }) {
           return <div className="sod29-row" key={rowId} id={"world-edge-" + rowId} style={{ display:"grid",gridTemplateColumns:"minmax(0,1fr)",overflowWrap:"anywhere" }}>
             <div>
               <strong>{label}</strong>
-              <small>{relationLabel(relation?.relationType)} · {humanFacetLabel(counterpart?.type)}</small>
+              <small>{relationLabel(relation?.relationType, data.identity.label, counterpart?.label)} · {humanFacetLabel(counterpart?.type)}</small>
               {exactAdminLabel ? <small>שם מקור למנהל: {exactAdminLabel}</small> : null}
               {adminMode && counterpart?.space && counterpart.space !== "core" ? <small>גישה בגרף: {counterpart.space}</small> : null}
-              <small>{data.identity.label} · {relation?.relationType === "demand_signal" ? "ביקוש במערכת" : relationLabel(relation?.relationType)} · {label}</small>
+              <small>{data.identity.label} · {relation?.relationType === "demand_signal" ? "ביקוש במערכת" : relationLabel(relation?.relationType, data.identity.label, counterpart?.label)} · {label}</small>
               {whyOpen === rowId ? <div className="sod29-muted" style={{ marginTop: 8 }}>
                 {explanation.reasons.map((reason) => <div key={reason}>• {humanRelationReason(reason)}</div>)}
                 <div><b>{explanation.disclaimer}</b></div>
@@ -2664,6 +2674,7 @@ function CanonicalWorld() {
       description="רמזי גאולה מתוך סיפורים, תמונות ותיעוד, עם קשרים ומקורות מדויקים."
       status="עולם · גילוי"
     >
+      <WorldScroll2029 />
       {CipherWorldContinuation2029 && new URLSearchParams(search).get("focus") === "context" ? <React.Suspense fallback={null}><CipherWorldContinuation2029 /></React.Suspense> : null}
       <WorldBody />
       <WorldReadingSelection2029 />

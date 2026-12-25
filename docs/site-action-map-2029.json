@@ -6559,7 +6559,9 @@
     "subscribers.insert",
     "user_activity.insert"
    ],
-   "buttons": [],
+   "buttons": [
+    "מה המדדים האלה אומרים?"
+   ],
    "tests": [
     "test/journeys-14a-db-337.test.mjs",
     "test/legacy-routes-served-as-notice-2029.test.mjs",
@@ -6567,6 +6569,7 @@
     "test/public-history-reading-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
+    "test/revelation-2029.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs",
     "test/world-realm-2029.test.mjs"
    ]
@@ -6598,13 +6601,16 @@
     "subscribers.insert",
     "user_activity.insert"
    ],
-   "buttons": [],
+   "buttons": [
+    "מה המדדים האלה אומרים?"
+   ],
    "tests": [
     "test/legacy-routes-served-as-notice-2029.test.mjs",
     "test/page-action-identity-2029.browser.mjs",
     "test/public-history-reading-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
+    "test/revelation-2029.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs",
     "test/system-feed-public-sources-2029.test.mjs"
    ]
@@ -12106,7 +12112,7 @@
    "routesWithAnyTest": 13,
    "rpcs": 52,
    "tableWrites": 33,
-   "buttonLabels": 205
+   "buttonLabels": 207
   },
   "community": {
    "routes": 9,
