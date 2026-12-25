@@ -18,27 +18,43 @@ export function onTicker2029({ publishedAt, hours }, now = Date.now()) {
  * תיקון קל הוא החלפה מדויקת שנכתבה מראש, עם מספר המקומות שבהם היא חלה. הוא נכנס רק כשאושר.
  * הנוסח המקורי אינו משתנה לעולם: מוחזר טקסט חדש, והמקור נשמר לידו. תיקון שאינו מתאים למקור במדויק אינו חל כלל.
  */
+// מה באמת השתנה בתוך ההחלפה, במילים שלמות: בלי ההקשר שנכתב סביבו כדי למצוא את המקום
+function changed({ find, put }) {
+  let from = 0, back = 0;
+  while (from < find.length && from < put.length && find[from] === put[from]) from += 1;
+  while (from && /\S/u.test(find[from - 1])) from -= 1;
+  while (back < find.length - from && back < put.length - from && find.at(-1 - back) === put.at(-1 - back)) back += 1;
+  while (back && /[\p{L}\p{N}]/u.test(find.at(-back))) back -= 1;
+  return { from, back, was: find.slice(from, find.length - back), now: put.slice(from, put.length - back) };
+}
+function editPlaces2029(source, edit) {
+  return edit.changes.flatMap((change) => {
+    const places = [], { from, back, was, now } = changed(change);
+    for (let at = source.indexOf(change.find); at >= 0; at = source.indexOf(change.find, at + change.find.length)) places.push({ at: at + from, end: at + change.find.length - back, was, now });
+    return places.length === (change.times || 1) ? places : [];
+  }).sort((a, b) => a.at - b.at);
+}
 export function insightWording2029(original, edits = [], accepted = []) {
-  const source = String(original ?? ""), cuts = [];
-  for (const edit of edits) {
-    if (!accepted.includes(edit.id)) continue;
-    for (const { find, put, times = 1 } of edit.changes) {
-      const places = [];
-      for (let at = source.indexOf(find); at >= 0; at = source.indexOf(find, at + find.length)) places.push(at);
-      if (places.length === times) for (const at of places) cuts.push({ at, end: at + find.length, put, id: edit.id });
-    }
-  }
-  cuts.sort((a, b) => a.at - b.at);
+  const source = String(original ?? ""), cuts = edits.filter((edit) => accepted.includes(edit.id)).flatMap((edit) => editPlaces2029(source, edit).map((place) => ({ ...place, id: edit.id }))).sort((a, b) => a.at - b.at);
   const parts = [];
   let cursor = 0;
   for (const cut of cuts) {
     if (cut.at < cursor) continue; // שני תיקונים על אותה מילה: הראשון קובע
     if (cut.at > cursor) parts.push({ text: source.slice(cursor, cut.at) });
-    parts.push({ text: cut.put, was: source.slice(cut.at, cut.end), id: cut.id });
+    parts.push({ text: cut.now, was: cut.was, id: cut.id });
     cursor = cut.end;
   }
   if (cursor < source.length || !parts.length) parts.push({ text: source.slice(cursor) });
   return { text: parts.map((part) => part.text).join(""), parts, changed: cuts.length > 0 };
+}
+
+/** כל מקום שתיקון נוגע בו, כשני צדדים של אותו משפט: כפי שנכתב, וכפי שמוצע. מה שסביב המילה מובא מהמקור, אות באות. */
+export function insightPairs2029(original, edit) {
+  const source = String(original ?? ""), stops = /\n|, |\. | — /gu;
+  return editPlaces2029(source, edit).map(({ at, end, was, now }) => {
+    const edges = [...source.matchAll(stops)], from = edges.filter((one) => one.index + one[0].length <= at).at(-1), to = edges.find((one) => one.index >= end);
+    return { before: source.slice(from ? from.index + from[0].length : 0, at), was, now, after: source.slice(end, to ? to.index : source.length) };
+  });
 }
 
 /** הגימטריות שנכתבו בתובנה: ביטוי שהמנוע הקנוני נתן לו בדיוק את המספר שנכתב לידו. לפי הסדר שבו נכתבו. */
@@ -78,6 +94,14 @@ export function insightRow2029({ id, text, event = null, discovered = null, publ
     name: "", description: text, occurred_at: event, date_derived: null, discovered_at: discovered, stream_at: publishedAt, primary_value: numbers[0] ?? null, all_values: numbers, related_values: [] };
 }
 
+/** מה תלוי על ענפי התובנה בעץ: המספרים שנכתבו במילים, ומהשכבה של רזיאל רק מה שסומן ואושר. ענף שאין בו דבר אינו גדל. */
+export function insightBranches2029({ text, layer = [] }) {
+  const sums = [...insightSums2029(text), ...layer.filter((one) => one.kind === "sum").flatMap((one) => one.sums.map(([phrase, value]) => ({ phrase, value, method: "רגיל", added: true })))];
+  const numbers = sums.filter((sum, i) => sums.findIndex((one) => one.phrase === sum.phrase && one.value === sum.value) === i);
+  const own = (kind) => layer.filter((one) => one.kind === kind);
+  return [{ id: "verses", title: "הפרשה והפסוקים", items: own("verse") }, { id: "numbers", title: "המספרים", items: numbers }, { id: "records", title: "תיעודים קודמים", items: own("record") }].filter((branch) => branch.items.length);
+}
+
 /** שורת הטיקר, במבנה הקיים של הטיקר. */
 export function insightTickerRow2029({ id, text, headline, publishedAt }) {
   const [sum] = insightSums2029(text);
@@ -92,6 +116,6 @@ export function revelationAxis2029(docs) {
     const happened = doc.date?.iso && doc.date.basis === "תאריך האירוע" ? doc.date.iso : null, written = !happened && doc.date?.iso ? doc.date.iso : null;
     const added = doc.arrived ? doc.arrived.slice(0, 10) : null, date = happened || written || added;
     return { id: doc.id, label: firstWords(doc) || (doc.primaries?.[0] != null ? `תיעוד ${doc.primaries[0]}` : "תיעוד"), date, numbers: doc.primaries?.slice(0, 1) || [],
-      temporalRole: happened ? "occurred" : written ? "recorded" : added ? "admitted" : null, added: added && added !== date ? added : null, discovered: doc.discovered && doc.discovered !== date ? doc.discovered : null, href: `/reality#doc=${doc.id}` };
+      temporalRole: happened ? "occurred" : written ? "recorded" : added ? "admitted" : null, added: added && added !== date ? added : null, discovered: doc.discovered && doc.discovered !== date ? doc.discovered : null, href: doc.ref?.startsWith("research_contributions:") ? null : `/reality#doc=${doc.id}`, credit: doc.credit || null };
   });
 }

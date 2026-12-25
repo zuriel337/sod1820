@@ -5,7 +5,7 @@ import { buildTreasuryDocs2029 } from "./realityTreasury2029.js";
 import { TICKER_DEFAULT_HOURS_2029, insightRow2029, insightTickerRow2029, insightWording2029, onTicker2029 } from "./insight2029.js";
 import { keepTreasuryRecord2029 } from "./treasuryRecord2029.js";
 
-const KEY = "sod29-insight-demo-v1";
+const KEY = "sod29-insight-demo-v2"; // גרסה 2: אישור הנוסח נשמר בפני עצמו
 export const INSIGHT_DEMO_ID_2029 = "33700683-0386-4501-8182-000000000001";
 /** הבית הקיים של עדכונים בלי גלריה משלהם. */
 const GALLERY = Object.freeze({ id: "52dd781c-f1ca-486a-9167-9b1b9e2d7713", name: "עדכוני גלריה", wp_gallery_id: 10001 });
@@ -29,7 +29,7 @@ export const openInsightCase2029 = () => (opening ??= (async () => {
   } catch { /* מפתח שגוי או דפדפן בלי אחסון: המסך נפתח ריק, לכתיבה */ }
 })());
 
-const empty = () => ({ original: held.original, accepted: [], event: null, discovered: null, layer: [], hours: TICKER_DEFAULT_HOURS_2029, headline: null, from: null, publishedAt: null });
+const empty = () => ({ original: held.original, accepted: [], kept: [], approved: null, event: null, discovered: null, layer: [], hours: TICKER_DEFAULT_HOURS_2029, headline: null, from: null, publishedAt: null });
 const listeners = new Set();
 export function readInsightDemo2029() {
   try { const kept = JSON.parse(localStorage.getItem(KEY) || "null"); return kept?.original ? { ...empty(), ...kept } : empty(); } catch { return empty(); }
@@ -44,8 +44,8 @@ export const watchInsightDemo2029 = (tell) => { listeners.add(tell); return () =
 
 /** ההדגמה כתיעוד רגיל של הזרם, דרך אותו בונה של כל התיעודים. null כל עוד לא אושרה. */
 export function insightDemoDoc2029(draft = readInsightDemo2029()) {
-  if (!draft.publishedAt) return null;
   const id = draft.from?.id || INSIGHT_DEMO_ID_2029, { text } = insightWording2029(draft.original, held.edits, draft.accepted);
+  if (!draft.publishedAt || draft.approved !== text) return null; // נוסח שלא אושר, או שהשתנה אחרי האישור, אינו מופיע בשום מקום
   const row = insightRow2029({ id, text, event: draft.event, discovered: draft.discovered, publishedAt: draft.publishedAt, gallery: GALLERY });
   const [doc] = buildTreasuryDocs2029({ gals: [GALLERY], imgs: [row] });
   if (!doc) return null;
@@ -54,8 +54,8 @@ export function insightDemoDoc2029(draft = readInsightDemo2029()) {
 }
 /** שורות הטיקר בזמן נתון: כל עוד החלון פתוח, התובנה ראשונה. אחריו היא אינה בטיקר, ונשארת בכל שאר המקומות. */
 export function insightDemoTicker2029(draft, now = Date.now()) {
-  if (!onTicker2029(draft, now) || !draft.headline) return [];
   const { text } = insightWording2029(draft.original, held.edits, draft.accepted);
+  if (!onTicker2029(draft, now) || !draft.headline || draft.approved !== text) return [];
   return [insightTickerRow2029({ id: draft.from?.id || INSIGHT_DEMO_ID_2029, text, headline: draft.headline, publishedAt: draft.publishedAt })];
 }
 /** ההדגמה עומדת בזרם לפי מועד הפרסום שלה, כמו כל תיעוד. */

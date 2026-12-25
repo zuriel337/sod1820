@@ -20,7 +20,7 @@ import { recordTimeLabel } from "../../lib/relativeTime2029.js";
 import { galThumb } from "../../lib/img.js";
 import DesignCompare2029 from "../contributor2029/hall/DesignCompare2029.jsx";
 import { RESEARCHER_HALLS_REVIEW } from "../contributor2029/hall/hallSwitch2029.js";
-import InsightLeaf2029 from "./InsightLeaf2029.jsx";
+import { InsightSaid2029 } from "./InsightLeaf2029.jsx";
 import RevelationAxis2029 from "./RevelationAxis2029.jsx";
 import "../experience2029/royal2029.css";
 import "./realityTreasury2029.css";
@@ -73,15 +73,6 @@ const Room = React.forwardRef(function Room({ id, title, wide = false, branch = 
   </section>;
 });
 
-// תובנה שהיא מילים בלבד עומדת בזרם שלמה, ולא כתמונה עם כיתוב. המספרים שבמילים נפתחים, והתיעוד נפתח מהמספר ומהתאריך.
-function Said({ doc }) {
-  const full = formatFullContentCardDate(doc.date.iso || doc.arrived);
-  return <figure className="tr29-doc wr29-said">
-    <InsightLeaf2029 text={doc.description} numbers={doc.values} />
-    <figcaption>{doc.primaries[0] != null && <b dir="ltr"><GemValue2029 value={doc.primaries[0]} /></b>}<Link to={doc.href}>לתיעוד בספר המציאות</Link>
-      {full ? <time dateTime={doc.date.iso || doc.arrived}><span>{doc.date.iso ? "" : "נוסף לזרם "}{full.hebrew}</span></time> : null}</figcaption>
-  </figure>;
-}
 function Picture({ doc }) {
   const value = doc.primaries[0], full = formatFullContentCardDate(doc.date.iso);
   const words = doc.name.trim() || doc.description.replace(/<[^>]*>/g, " ").split("\n").map((line) => line.trim()).find(Boolean); // תמונה אינה מוצגת בלי הטקסט שלה
@@ -150,8 +141,8 @@ function Realm({ onSearch }) {
       <TreeWalk2029 label="מעבר בין ענפי העולם" walk={[{ id: "all", title: "כל העולם" }, ...wings]} here={room || "all"} go={go} />
     </section> : null}
     <At.Provider value={room}><div className="wr29-rooms" data-one={room ? "yes" : undefined}>{tree ? <TreeTrunk2029 /> : null}
-    <Room id="stream" title="זרם המציאות" wide doors={<><Link to="/reality">לכל התיעודים</Link>{InsightDesk2029 && tree && <Link to={within("stream", { insight: demo ? "life" : "words" })} state={{ worldRoom: true }}>{demo ? "החיים של התובנה" : "תובנה חדשה"}</Link>}</>}>
-      <div className="wr29-pictures">{show(stream, (docs) => docs.map((doc) => (doc.url ? <Picture key={doc.id} doc={doc} /> : <Said key={doc.id} doc={doc} />)))}</div>
+    <Room id="stream" title="זרם המציאות" wide doors={<><Link to="/reality">לכל התיעודים</Link>{InsightDesk2029 && tree && <Link to={within("stream", { insight: demo ? "life" : "words" })} state={{ worldRoom: true }}>{demo ? "התובנה באתר" : "תובנה חדשה"}</Link>}{InsightDesk2029 && tree && <Link to={within("stream", { insight: "tracks" })} state={{ worldRoom: true }}>שני המסלולים והעץ</Link>}</>}>
+      <div className="wr29-pictures">{show(stream, (docs) => docs.map((doc) => (doc.url ? <Picture key={doc.id} doc={doc} /> : <InsightSaid2029 key={doc.id} doc={doc} by={doc.credit || null} />)))}</div>
     </Room>
 
     <Room id="river" title="נהר הרמזים" branch="start" doors={<><Link to="/reality#family=16&view=river">לתיעודי משפחת 16</Link>

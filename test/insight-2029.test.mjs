@@ -2,8 +2,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { TICKER_DEFAULT_HOURS_2029, headlineChoices2029, insightHref2029, insightNumbers2029, insightRow2029, insightSums2029, insightTickerRow2029, insightWording2029, isTextInsight2029, onTicker2029, regular2029, revelationAxis2029 } from "../src/lib/research/insight2029.js";
+import { TICKER_DEFAULT_HOURS_2029, headlineChoices2029, insightBranches2029, insightHref2029, insightNumbers2029, insightPairs2029, insightRow2029, insightSums2029, insightTickerRow2029, insightWording2029, isTextInsight2029, onTicker2029, regular2029, revelationAxis2029 } from "../src/lib/research/insight2029.js";
 import { INSIGHT_DEMO_ID_2029, insightCase2029, insightDemoDoc2029, insightDemoTicker2029, setInsightCase2029, withInsightDemo2029 } from "../src/lib/research/insightDemo2029.js";
+import { loadWorldRealm2029 } from "../src/lib/research/worldRealm2029.js";
 import { buildTreasuryDocs2029 } from "../src/lib/research/realityTreasury2029.js";
 
 const ORIGINAL = `אחרי הלימוד של השבוע חיפשנו מילה אחת לזכור, וצריך לדעת שהיא קרובה — ״לב״ אותיות ״בל״.
@@ -22,7 +23,7 @@ setInsightCase2029({ original: ORIGINAL, edits: EDITS, layer: LAYER });
 const read = (path) => fs.readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const HOUR = 36e5, NOW = Date.parse("2026-12-25T12:00:00Z");
 const gallery = { id: "g", name: "עדכוני גלריה", wp_gallery_id: 10001 };
-const draft = (more = {}) => ({ original: ORIGINAL, accepted: [], layer: [], event: null, discovered: null, hours: 48, headline: "״לב״ אותיות ״בל״", from: null, publishedAt: new Date(NOW).toISOString(), ...more });
+const draft = (more = {}) => ({ original: ORIGINAL, accepted: [], layer: [], event: null, discovered: null, hours: 48, headline: "״לב״ אותיות ״בל״", from: null, publishedAt: new Date(NOW).toISOString(), approved: ORIGINAL, ...more });
 
 test("the author's words are shown letter for letter unless a correction was accepted one by one", () => {
   const as = (accepted) => insightWording2029(ORIGINAL, EDITS, accepted);
@@ -37,6 +38,38 @@ test("the author's words are shown letter for letter unless a correction was acc
   assert.equal(all.parts.map((part) => part.text).join(""), all.text);
   for (const edit of EDITS) assert.ok(edit.why && edit.from && edit.to, "every proposal says what changes and why");
   assert.doesNotMatch(read("src/components/research/InsightDesk2029.jsx"), /accepted:\s*(?:given|insightCase2029\(\))\.edits/, "nothing is preselected");
+});
+
+test("each correction stands against the source: the same sentence twice, and only the corrected word differs", () => {
+  const [word] = insightPairs2029(ORIGINAL, EDITS[0]);
+  assert.deepEqual([word.was, word.now], ["אחת", "יחידה"]);
+  assert.ok(ORIGINAL.includes(word.before + word.was + word.after), "the side of the source is an exact piece of the source");
+  const marks = insightPairs2029(ORIGINAL, EDITS[1]);
+  assert.ok(marks.length >= 2);
+  for (const pair of marks) {
+    assert.ok(ORIGINAL.includes(pair.before + pair.was + pair.after));
+    assert.equal(pair.now, `״${pair.was}״`);
+  }
+  assert.deepEqual(insightPairs2029(ORIGINAL, { changes: [{ find: "מילה שאינה שם", put: "אחרת" }] }), [], "a correction that does not fit the source exactly is not offered");
+  const compare = read("src/components/research/InsightCompare2029.jsx");
+  assert.ok(compare.indexOf('name="המקור"') > 0 && compare.indexOf('name="המקור"') < compare.indexOf('name="המוצע"'), "the source comes first");
+});
+
+test("nothing appears anywhere before the exact wording is approved, and a change after the approval takes it back", () => {
+  assert.equal(insightDemoDoc2029(draft({ approved: null })), null);
+  assert.equal(insightDemoTicker2029(draft({ approved: null }), NOW + HOUR).length, 0);
+  assert.equal(insightDemoDoc2029(draft({ accepted: ["word"] })), null, "another wording was approved");
+  const text = insightWording2029(ORIGINAL, EDITS, ["word"]).text;
+  assert.equal(insightDemoDoc2029(draft({ accepted: ["word"], approved: text })).description, text);
+  assert.match(read("src/components/research/InsightCompare2029.jsx"), /keep\(\{ approved: null, publishedAt: null/);
+});
+
+test("on the tree hang only the numbers that were written and the connections that were marked", () => {
+  const verse = { id: "v", kind: "verse", text: "פסוק", ref: "מקור" }, record = { id: "r", kind: "record", text: "תיעוד", href: "/x" };
+  assert.deepEqual(insightBranches2029({ text: ORIGINAL }).map((one) => one.id), ["numbers"]);
+  const branches = insightBranches2029({ text: ORIGINAL, layer: [...LAYER, verse, record] });
+  assert.deepEqual(branches.map((one) => [one.id, one.items.length]), [["verses", 1], ["numbers", 3], ["records", 1]]);
+  assert.deepEqual(insightBranches2029({ text: "מילים בלי מספר" }), [], "a branch that holds nothing does not grow");
 });
 
 test("the engine confirms every sum that is written, and a mirror is never an equality", () => {
@@ -66,6 +99,16 @@ test("a words-only insight is one stream record with one lasting address, and pi
   assert.equal(docs[0].description, ORIGINAL);
   assert.equal(docs[0].href, insightHref2029("a-1"));
   assert.equal(docs[0].url, null);
+});
+
+test("the World reads a record of words from the stream, with its own address, beside the pictures", async () => {
+  const gallery = { id: "g", name: "זרם", wp_gallery_id: 10001 }, asked = [];
+  const row = { id: "44444444-4444-4444-8444-444444444444", gallery_id: "g", wp_gallery_id: 10001, gallery, image_url: null, published: 1, min_tier: 0, curator_hidden: false, source: "update", image_type: "gematria", name: null, description: ORIGINAL, primary_value: 32, all_values: [32, 37], related_values: [], occurred_at: null, discovered_at: "2026-12-20", stream_at: "2026-12-25T10:00:00Z" };
+  const client = { from: (table) => { const step = new Proxy({}, { get: (_, key) => (key === "then" ? (ok, no) => Promise.resolve({ data: table === "gallery_images" ? [row, { ...row, id: "55555555-5555-4555-8555-555555555555", description: "" }] : [], error: null }).then(ok, no) : (...args) => { asked.push([table, key, ...args]); return step; }) }); return step; } };
+  const { docs, axis } = await loadWorldRealm2029({ client });
+  assert.deepEqual(docs.map((doc) => [doc.id, doc.description, doc.url, doc.href, doc.discovered]), [[row.id, ORIGINAL, null, insightHref2029(row.id), "2026-12-20"]]);
+  assert.equal(axis.length, 1);
+  assert.ok(asked.some((one) => one[0] === "gallery_images" && one[1] === "eq" && one[2] === "published") && asked.some((one) => one[1] === "not" && one[2] === "curator_hidden"), "the public conditions stay");
 });
 
 test("the ticker is a window: it closes on its own time, and the record stays everywhere else", () => {
@@ -108,7 +151,7 @@ test("continuing a message keeps its identity: no copy, and no second record in 
 
 test("the additions stay a separate, labelled layer with a source or a calculation, and nothing here writes", () => {
   for (const one of LAYER) assert.ok(one.href || one.sums || one.source || one.ref, `${one.id} says where it comes from`);
-  for (const file of ["src/components/research/InsightDesk2029.jsx", "src/components/research/InsightLayer2029.jsx", "src/lib/research/insight2029.js", "src/lib/research/insightDemo2029.js"]) {
+  for (const file of ["src/components/research/InsightDesk2029.jsx", "src/components/research/InsightLayer2029.jsx", "src/components/research/InsightCompare2029.jsx", "src/components/research/InsightLife2029.jsx", "src/components/research/InsightTree2029.jsx", "src/components/research/InsightTracks2029.jsx", "src/lib/research/contributionStream2029.js", "src/lib/research/insight2029.js", "src/lib/research/insightDemo2029.js"]) {
     assert.doesNotMatch(read(file), /\.(?:insert|upsert|update|rpc)\(|\.from\([^)]*\)[^;]*\.delete\(/, file);
     assert.doesNotMatch(read(file), /בעלים|צוריאל/, file);
   }
