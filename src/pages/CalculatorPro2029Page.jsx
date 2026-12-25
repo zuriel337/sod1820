@@ -709,6 +709,21 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
     </section>
   ) : null;
 
+  const equalsPreview = canonicalSelection ? (
+            <CalculatorEqualsPreview2029
+              selection={canonicalSelection} limit={6}
+              onOpenExpression={(item) => {
+                emit("calculator_2029", "equals_preview_phrase_opened", { props: { surface: "professional", method: canonicalSelection.methodKey } });
+                openExpression(item);
+              }}
+              onOpenAll={() => {
+                import("../lib/calculatorOutcome2029.js").then(m => m.recordEqualsPreview("all_opened", { method: canonicalSelection.methodKey }), () => {});
+                openNumber();
+              }}
+              onShown={(total) => { import("../lib/calculatorOutcome2029.js").then(m => m.recordEqualsPreview("shown", { method: canonicalSelection.methodKey, count: total }), () => {}); }}
+            />
+  ) : null;
+
   const words = (
       <CalculatorWordsBar2029
         trailing={<RoyalGaugeSlot2029 inline screen="calculator" />}
@@ -785,21 +800,8 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
               expression={canonicalSelection.expression} trace={trace} loading={ledgerState.loading} showStage={false} />
             <Link to={"/beit-midrash/" + encodeURIComponent(selectedKey)}>בית המדרש ←</Link>
           </React.Suspense>}
-          connections={<>
-          {canonicalSelection ? (
-            <CalculatorEqualsPreview2029
-              selection={canonicalSelection}
-              onOpenExpression={(item) => {
-                emit("calculator_2029", "equals_preview_phrase_opened", { props: { surface: "professional", method: canonicalSelection.methodKey } });
-                openExpression(item);
-              }}
-              onOpenAll={() => {
-                import("../lib/calculatorOutcome2029.js").then(m => m.recordEqualsPreview("all_opened", { method: canonicalSelection.methodKey }), () => {});
-                openNumber();
-              }}
-              onShown={(total) => { import("../lib/calculatorOutcome2029.js").then(m => m.recordEqualsPreview("shown", { method: canonicalSelection.methodKey, count: total }), () => {}); }}
-            />
-          ) : null}
+          equals={equalsPreview} connections={<>
+          {equalsPreview}
           {lens}</>}
           words={words} ledger={ledgerView} compare={canonicalSelection && (
             <CalculatorDuo2029

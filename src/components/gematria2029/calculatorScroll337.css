@@ -1,0 +1,51 @@
+/* ZURIEL 25.12.2026: "אני רוצה את השמאלי מתוך שלושת התמונות": the method board as a parchment scroll with wax-seal
+   medallions, and the daily word above the search box. Looks only: the markup, the canonical MethodSymbol artwork and every
+   value stay as they are. Classic view only; the other views keep their own boards. Loaded after the illuminated sheet. */
+
+html:not([data-x337]):not([data-x337]):not([data-x337]):not([data-x337]) #root .sod29-root.royal-shell :is(#calculator-page337, #calculator-sheet337) {
+  & .lead337 { min-height: 50px; margin: 0 0 8px; }
+  & .lead337 .sod29-calcpro-words { display: block; margin: 0; padding: 0; }
+  & .lead337 .sod29-calcpro-words-lead { --s29-line: #e9c46459; --s29-muted: #b9c4dc; --gold: #ffc247; background: #101d3a; color: #fff; }
+  & .lead337 .sod29-calcpro-words-lead :is(strong, bdi) { color: #fff !important; }
+  & .lead337 .sod29-calcpro-words-lead :is(em, .rg29-words bdi) { color: #ffc247 !important; }
+  & .lead337 .sod29-calcpro-words-lead :is(.sod29-calcpro-word-daily > span, small) { color: #b9c4dc !important; }
+
+  /* the parchment between two gilded rollers */
+  & .calc666[data-style=classic] .calcMethods.cp .sc .cpm .chips {
+    position: relative; display: grid !important; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)) !important; gap: 0 !important;
+    margin: 10px 8px !important; padding: 12px 6px !important; border: 0 !important; border-radius: 4px !important; overflow: visible !important;
+    background: repeating-linear-gradient(0deg, #78541e0d 0 2px, transparent 2px 7px), linear-gradient(90deg, #d9bd84, #f8ebc9 9%, #fdf4da 50%, #f8ebc9 91%, #d9bd84) !important;
+  }
+  & .calc666[data-style=classic] .calcMethods.cp .sc .cpm .chips::before,
+  & .calc666[data-style=classic] .calcMethods.cp .sc .cpm .chips::after {
+    content: ""; position: absolute; inset-inline: -8px; height: 14px; border-radius: 9px; display: block;
+    background: linear-gradient(180deg, #fbe7a6, #b8862f 45%, #6d4710); box-shadow: 0 3px 6px #321e0073;
+  }
+  & .calc666[data-style=classic] .calcMethods.cp .sc .cpm .chips::before { top: -7px; }
+  & .calc666[data-style=classic] .calcMethods.cp .sc .cpm .chips::after { bottom: -7px; }
+
+  /* one line of the scroll: seal, name over number */
+  & .calc666[data-style=classic] .calcMethods.cp .sc .cpm .chips .tile666 {
+    flex-direction: row !important; align-items: center !important; gap: 4px; height: auto !important; min-height: 58px !important; margin: 0 !important; padding: 0 4px !important;
+    background: none !important; border: 0 !important; border-bottom: 1px solid #7a54144d !important; border-inline-end: 1px solid #7a54144d !important; border-radius: 0 !important; box-shadow: none !important;
+  }
+  & .calc666[data-style=classic] .calcMethods.cp .sc .cpm .chips[class] .tile666 button.chip[data-m][data-calc-cp] {
+    flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; height: auto !important; min-height: 56px !important; padding: 4px 0 !important; gap: 0 !important;
+    justify-content: center !important; background: none !important; border: 0 !important; box-shadow: none !important;
+  }
+  & .calc666[data-style=classic] .calcMethods.cp .sc .cpm .chips .tile666 button.chip[data-m] > .mname { color: #6b3a12 !important; font: 600 13px/1.2 Rubik, sans-serif !important; }
+  & .calc666[data-style=classic] .calcMethods.cp .sc .cpm .chips .tile666 button.chip[data-m] > b { color: #1b1440 !important; font: 700 24px/1.15 Rubik, sans-serif !important; }
+  & .calc666[data-style=classic] .calcMethods.cp .sc .cpm .chips .tile666 button.strip666 {
+    order: -1; position: relative !important; flex: 0 0 44px; width: 44px !important; height: 44px !important; min-height: 44px !important; margin: 0 !important; padding: 0 !important;
+    justify-content: center; border: 0 !important; border-radius: 50% !important;
+    background: radial-gradient(circle at 36% 30%, color-mix(in srgb, var(--jewel) 65%, #fff), var(--jewel) 55%, color-mix(in srgb, var(--jewel) 55%, #000)) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--jewel) 85%, #000), 0 0 0 4px #0000001f, 0 3px 6px #3c1e0073 !important;
+  }
+  & .calc666[data-style=classic] .calcMethods.cp .sc .cpm .chips .tile666 button.strip666::before,
+  & .calc666[data-style=classic] .calcMethods.cp .sc .cpm .chips .tile666 button.strip666::after,
+  & .calc666[data-style=classic] .calcMethods.cp .sc .cpm .chips .tile666 button.strip666 svg.chevron337 { display: none !important; }
+  & .calc666[data-style=classic] .calcMethods.cp .sc .cpm .chips .tile666 button.strip666 svg.rf-method-symbol { width: 24px !important; height: 24px !important; color: #ffefc0 !important; }
+  & .calc666[data-style=classic] .calcMethods.cp .sc .cpm .chips .tile666[data-mark=active] { background: linear-gradient(90deg, transparent, #ffc4328c, transparent) !important; }
+  & .calc666[data-style=classic] .calcMethods.cp .sc .cpm .chips .tile666 :is(button.chip, button.strip666):focus-visible { outline: 3px solid #1b4fbf !important; outline-offset: 2px; }
+  & .calc666[data-style=classic] .calcMethods.cp .sc .cpm .chips .slot666 { grid-column: 1 / -1; margin: 6px 0; }
+}
