@@ -2678,7 +2678,7 @@ function CanonicalWorld() {
       symbol="◌"
       eyebrow={`${WORLD_EXPERIENCE.brand.identity} · ${WORLD_EXPERIENCE.experience.question}`}
       title="העולם"
-      description={show.get("view") ? undefined : "רמזי גאולה מתוך סיפורים, תמונות ותיעוד, עם קשרים ומקורות מדויקים."}
+      description={new URLSearchParams(search).get("view") ? undefined : "רמזי גאולה מתוך סיפורים, תמונות ותיעוד, עם קשרים ומקורות מדויקים."}
       status="עולם · גילוי"
     >
       <WorldScroll2029 />

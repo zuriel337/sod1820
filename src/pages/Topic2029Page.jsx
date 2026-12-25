@@ -32,6 +32,7 @@ import StoryTreeSequence2029 from "../components/research/StoryTreeSequence2029.
 import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
 import { NumbersInPlace2029, ResearchText2029 } from "../components/research/ResearchNumbers2029.jsx";
 import RoyalSheet2029, { RoyalAround2029, RoyalHeart2029, RoyalNumber2029, RoyalRoom2029 } from "../components/royalRoom2029/RoyalRoom2029.jsx";
+import { gateTitle2029 } from "../components/royalRoom2029/gateTitle2029.js";
 import { SYSTEM_BYLINE, publicAuthorName } from "../lib/publicIdentity.js";
 
 const clean = (value) => value == null ? "" : String(value).trim();
@@ -742,7 +743,7 @@ function TopicBody() {
 
   const people = publicPeople(golden?.people || []);
   return <RoyalSheet2029 className="rr29-topic" data-entity-type="convergence" data-canonical-slug={projection.slug} data-topic-density={golden?.density || "medium"}>
-    <RoyalHeart2029 id="topic-essential" title={projection.displayTitle || projection.title}
+    <RoyalHeart2029 id="topic-essential" title={gateTitle2029(projection.displayTitle || projection.title, projection.heroNumber)}
       number={projection.heroNumber != null ? <RoyalNumber2029 data-action-id="topic.number" className="sod29-topic-hero-number" value={projection.heroNumber} to={NUMBER_PAGE_BASE + "/" + projection.heroNumber} /> : null}
       near={secondaryNumbers.length ? secondaryNumbers.map((value) => <RoyalNumber2029 data-action-id="topic.anchor" key={value} value={value} to={NUMBER_PAGE_BASE + "/" + value} />) : null}
       around={projection.withheld || !projection.phrases.length ? null : <TopicPhrases rows={projection.phrases} onOpenExpression={openExpressionFocus} openingKey={expressionOpenState.key} />}>

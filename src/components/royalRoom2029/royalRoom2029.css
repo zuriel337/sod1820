@@ -151,6 +151,7 @@ html .sod29-content:has(>.ws29) .rr29 .sod29-topic-equation{display:grid;justify
 /* מה שנפתח: שורה אחת בזהב, בלי מסגרת */
 .rr29 details{width:100%;margin:0;border:0;border-radius:0;background:none}
 .rr29 summary{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0;color:var(--gold);font:600 17px/1.4 var(--s29-font-ui);cursor:pointer;list-style:none}
+.rr29 .sod29-topic-source-history summary{display:flex}
 .rr29 summary::-webkit-details-marker{display:none}
 .rr29 summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg) translate(-2px,-2px)}
 .rr29 details[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
