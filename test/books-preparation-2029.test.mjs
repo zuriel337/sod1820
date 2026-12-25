@@ -26,6 +26,13 @@ test("the review of the pages and the acceptance checks are counted from their r
     assert.ok(entry.inputs.length >= 1);
   }
 });
+test("a book is announced as opened only with its acceptance, its admission and the record of the live check", () => {
+  for (const [slug, record] of Object.entries(BOOK_ACCEPTANCE)) if (record.opened) {
+    assert.ok(record.open && record.approval && record.opened.on >= record.approval.on, slug);
+    const [file, anchor] = record.opened.evidence.split("#");
+    assert.ok(readFileSync(new URL(`../${file}`, import.meta.url), "utf8").includes(`<a id="${anchor}"></a>`), slug);
+  }
+});
 test("unknown, incomplete and corrupt preparation evidence fails closed without inventing a zero", () => {
   for (const entry of [null, {}, { steps: [] }, { steps: [null, null, null, null, null] }]) assert.deepEqual(bookPreparation(entry), { percent: null, ready: false, steps: [] });
   const entry = structuredClone(bundle.books["ahavat-torah"]);

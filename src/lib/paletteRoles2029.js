@@ -4,6 +4,6 @@ export function accentRoles2029(P) {
   return {
     surface: P.card, surface2: P.cardSoft, border: P.border, borderGold: P.borderStrong,
     gold: P.accent, goldLight: P.accentText, goldBright: P.heroNum, goldDim: P.accentDim, muted: P.inkSoft,
-    accentBtn: P.accentBtn, onAccent: P.onAccent,
+    accentBtn: P.accentBtn, onAccent: P.onAccent, onAccentBtn: P.onAccentBtn,
   };
 }

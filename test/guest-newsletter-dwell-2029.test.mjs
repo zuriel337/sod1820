@@ -7,3 +7,8 @@ test("the guest newsletter invitation is time-based only: half a minute on a vis
   assert.doesNotMatch(hook, /scrollY|addEventListener\("scroll"/);
   assert.match(hook, /document\.hidden/);
 });
+test("the site does not ask for now (ZURIEL 24.12.2026): the frame's invitation waits for one owner switch, and the forms a reader opens stay", () => {
+  const read = (p) => readFileSync(new URL(`../src/${p}`, import.meta.url), "utf8");
+  assert.match(hook, /export const GUEST_NEWSLETTER_ASKS = false;/);
+  assert.match(read("components/experience2029/SystemFrame2029.jsx"), /eligible: GUEST_NEWSLETTER_ASKS && !authLoading && !user/);
+});

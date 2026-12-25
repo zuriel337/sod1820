@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync, readdirSync } from "node:fs";
 import { DESIGN_V2_PALETTES, royalRoomVars } from "../src/lib/palette2029.js";
 import { findingColorChoices, projectFindingColor } from "../src/components/experience2029/elsFindingColors2029.js";
 
@@ -15,9 +16,13 @@ const night = DESIGN_V2_PALETTES.dark;
 assert.equal(night.focusRing.toUpperCase(), night.accentDiscovery.toUpperCase(), "focus follows the discovery role in every preset");
 assert.equal(DESIGN_V2_PALETTES.light.focusRing.toUpperCase(), DESIGN_V2_PALETTES.light.accentDiscovery.toUpperCase());
 assert.equal(night.onAccent.toUpperCase(), "#FFFFFF");
-// The approved warm black-brown atmosphere and Crown gold identity are untouched.
-assert.equal(night.pageBg, "#0B0907");
-assert.equal(night.card, "#17120E");
+// Night is dark sapphire on every surface (Design V2 §14.18, 24.12.2026); the Crown gold identity is untouched.
+assert.equal(night.pageBg, "#050B1D");
+assert.equal(night.card, "#0A1530");
+for (const role of ["pageBg", "card", "cardSoft", "cardRaised", "frame", "frameSoft"]) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(night[role].slice(i, i + 2), 16));
+  assert.ok(b > g && g > r, `${role} is a blue surface, never a brown one`);
+}
 assert.equal(night.brandGold, "#F9BA3F");
 assert.equal(night.brandSapphire, "#1957D9");
 assert.match(night.border, /212,175,55/);
@@ -26,7 +31,17 @@ assert.match(night.border, /212,175,55/);
 const lum = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
 for (const role of ["accentText", "accentSecondary", "accentDiscovery", "ink", "inkSoft"]) assert.ok(ratio(night[role], night.card) >= 4.5, `${role} on Night card`);
-assert.ok(ratio(night.onAccent, "#315DD5") >= 4.5, "white on the royal-blue action fill");
+assert.ok(ratio(night.onAccent, "#315DD5") >= 4.5, "white on the royal blue of a chosen state");
+
+// The main action (ZURIEL 24.12.2026, Design V2 §14.18): one gold fill and one dark ink in every preset; a chosen state stays royal blue.
+for (const [preset, p] of Object.entries(DESIGN_V2_PALETTES)) {
+  assert.equal(p.accentBtn, night.accentBtn, `${preset}: one action fill`); assert.equal(p.onAccentBtn, night.onAccentBtn, `${preset}: one action ink`);
+  for (const stop of p.accentBtn.match(/#[0-9A-F]{6}/gi)) assert.ok(ratio(p.onAccentBtn, stop) >= 4.5, `${preset}: action text on ${stop}`);
+}
+const styles = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? styles(`${dir}/${e.name}`) : e.name.endsWith(".css") ? [`${dir}/${e.name}`] : []);
+for (const file of styles(new URL("../src", import.meta.url).pathname)) for (const [, body] of readFileSync(file, "utf8").matchAll(/\{([^{}]*)\}/g)) {
+  if (/background(?:-color)?:[^;]*--s29-accent-btn/.test(body)) assert.doesNotMatch(body, /--s29-on-accent(?!-btn)/, `${file}: white text on the gold action fill`);
+}
 
 // The royal room roles (ZURIEL 23.12.2026): the books' night blue and lamp gold, one value per preset, readable as text in all three.
 const ROOM = { light: ["#EEF2F9", "#955600", "#FFFFFF"], parchment: ["#F0E0BD", "#8D4F00", "#FFF8E8"], dark: ["#0D1546", "#F2C868", "#1A1440"] };

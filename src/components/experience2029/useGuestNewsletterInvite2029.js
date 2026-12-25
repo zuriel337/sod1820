@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from "react";
 const UNTIL = "sod_legacy_newsletter_invite_until";
 const JOINED = "sod_legacy_newsletter_invite_joined";
 export const GUEST_NEWSLETTER_DWELL_MS = 30000;
+// ZURIEL 24.12.2026: the site does not ask a visitor to join the newsletter for now. The forms a reader opens (Home, footer, /newsletter) stay.
+// It comes back with package 8 of docs/2029-implementation-dependency-plan-v1.md, after an owner decision: set this to true.
+export const GUEST_NEWSLETTER_ASKS = false;
 const read = key => { try { return localStorage.getItem(key); } catch { return null; } };
 const write = (key, value) => { try { localStorage.setItem(key, value); } catch { /* optional browser hint */ } };
 const suppressed = () => read(JOINED) === "yes" || Number(read(UNTIL) || 0) > Date.now();

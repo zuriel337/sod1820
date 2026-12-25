@@ -283,7 +283,7 @@ const gemOf = words => calcGem(String(words).replace(/[^א-ת]/g, ""));
 // A CLOSED wording → registered engine key table: a wording that is not a registered method ("קטנה", "מדויקת") is still recognised as a stated method (so the regular value is never
 // assumed for it) but carries NO key. Only the registered key travels (data-stated-method); the Number window then opens with that method, and the engine check stays explicit there.
 const STATED_METHODS = { "רגילה": "רגיל", "רגיל": "רגיל", "גדולה": "גדול", "גדול": "גדול", "סידורית": "סידורי", "סידורי": "סידורי", "מילוי": "מילוי", "במילוי": "מילוי",
-  "מסתתר": "מסתתר", "מסתתרת": "מסתתר", "קדמי": "קדמי", "קדמית": "קדמי", "משולש": "קדמי", "אתבש": "אתבש", "אלבם": "אלבם", "ריבוע": "ריבוע", "הכפלה": "הכפלה", "אטבח": "אטבח",
+  "מסתתר": "מסתתר", "מסתתרת": "מסתתר", "קדמי": "קדמי", "קדמית": "קדמי", "משולש": "קדמי", "אתבש": "אתבש", "אלבם": "אלבם", "ריבוע": "ריבוע", "הכפלה": "הכפלה", "אטבח": "אטבח_רבנו_חנאל",
   "קטנה": null, "קטן": null, "מדויקת": null, "מדוייקת": null };
 const STATED_WORDING = Object.keys(STATED_METHODS).sort((a, b) => b.length - a.length).join("|");
 const BGIM_METHOD = '(?:\\s+(?:בשיטת\\s+|שיטת\\s+)?(?:ה)?(?:' + STATED_WORDING + '))?';

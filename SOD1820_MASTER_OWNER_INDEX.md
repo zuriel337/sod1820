@@ -121,6 +121,7 @@ Heichal finding → ELS matrix → Raziel → return עובר דרך בעלי EL
 | video transcript identity / source transcript / video-specific transcript representation | `video_transcription_law`, child of `content_translation_law`; publishing conventions retains post/video identity and publication/release |
 | contributor/source material | Research Intake + Research OS owners |
 | share UI primitive family | `canonical_ui_components_law` under Experience |
+| comments and discussion: one comment room for the whole palace (posts, numbers, journeys, books, ciphers, topics) | הכרעת צוריאל 24.12.2026 (אישור עקרוני), יומן `17d3b955` ו־`77149fce`. בעל התחום: קהילה, חבילה 18. הרחבת `communityDiscussion2029.js` שבענף הקהילה, שעוד אינו ב־main, ולא מערכת נוספת. תגובות, כותבים, תאריכים, לייקים ושרשורים היסטוריים נשמרים, והסתרת מקור נאכפת בשרת גם על התגובות שלו |
 
 ### L. EXPERIENCE / SYSTEM FRAME / DESIGN
 

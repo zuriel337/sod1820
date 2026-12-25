@@ -76,13 +76,15 @@ test('Claude river source/styles and canonical Follow controller/styles are not 
   //  - WatchButton.jsx, personal-area audit (ZURIEL 2.12.2026, "אין להציע הפעלת Push לפני שקיים מסלול משלוח תקין"): ONE line. `pushReady` also requires PUSH_MEMBER_DELIVERY (a local constant in WatchButton.jsx, false until
   //    a member-event push sender exists), so the post-follow "הפעל התראות" / "רישום המכשיר הזה" offer is not shown. No state, IO, consent, scope guard or request changed.
   //    Re-pinned on purpose; flagged for ZURIEL's confirmation on the PR.
+  //  - WatchButton.jsx, the gold main action (ZURIEL 24.12.2026, "והכפתור הצהוב בסדר", Design V2 §14.18): COLOUR ONLY. The text on the filled button uses onAccentBtn, the ink of the
+  //    gold fill, in place of the white onAccent. The chosen checkbox keeps royal blue with white. No state, IO, consent, scope guard, wording or request changed.
   // #337: Home anchor/focus, full calendars and native lazy media. Follow and Share retain their pinned owners.
   // 337, 13 Dec: exact authenticated Or Geula story topic and local-only fixture.
   // No Home, World, gallery, identity or push entitlement changed.
   const pins={
     'src/components/research/RealityRiver2029.jsx':'35e602db1635d5195515643c4bf70d369e083bd5812d2f98c3dd1b4a1797f2b3',
     'src/components/research/realityRiver2029.css':'951246e810316699eafd7f003978d8c63e29ac8741bfea2ccda7a898b6016d68',
-    'src/components/WatchButton.jsx':'ca51b6a5256d4c2e5c4393830658ae0f1d860096b517ca7e7382940762710d20',
+    'src/components/WatchButton.jsx':'00fd9fdb262b30a844814700c2cc4fe13f97f12274d980ba1c1cf18f59c4ea09',
     'src/components/followCenter2029/WatchControl2029.jsx':'087604fa8cbbd0332465e55d088055d717a0b11ed9521e5f662fc775e4029620',
     'src/components/followCenter2029/watchControl2029.css':'4a7eaf99c3948b2632e90c30e4188bc6c3b7d01e0a2709b9c9c29043f79fb44b',
   };

@@ -1,0 +1,122 @@
+// Package 8 in a real Chromium against the BUILT public-reading artifact (real service worker, real Supabase client, the fixture's in-memory Auth and a
+// compare-and-set research RPC). Nothing leaves the machine and nothing is written to production. For a phone (night, parchment) and a desktop (day):
+//   guest keeps a post -> the sign-in panel says it waits here -> sign-in returns to the same address and selection -> ONE question -> "yes" -> the server holds one copy;
+//   a reload and a second sign-in ask nothing and add nothing; another account on the same browser sees nothing; the page under the question does not move.
+// Run `node scripts/build-public-reading-production.mjs` first.   node --test --test-concurrency=1 test/guest-keep-337.browser.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { startFixture } from "./helpers/authBrowserFixture.mjs";
+import { siteAction } from "../scripts/lib/pageActions2029.mjs";
+import { applyResearchOps, emptyResearchState } from "../src/lib/research/researchSyncState.js";
+
+const require = createRequire(import.meta.url);
+let pw; for (const name of ["playwright", "@playwright/test"]) { try { pw = require(name); break; } catch { /* optional tooling */ } }
+assert.ok(pw, "the guest-keep acceptance requires the pinned browser; never skip.");
+const executablePath = process.env.CHROMIUM_PATH || process.env.CHROMIUM_EXECUTABLE_PATH;
+const SHOTS = process.env.GUEST_KEEP_SHOTS || "";
+const SLUG = "mah-kore-wild-animals-hyena-jackals-boar", PATH = `/post/${SLUG}?from=stream#sod29-reading`;
+const TITLE = "פלישת חיות הבר: צבוע במודיעין, תנים בתל אביב וחזיר בר בחיפה";
+const ROW = { id: 5144, wp_id: null, slug: SLUG, source: "ai", link: null, title: TITLE, excerpt: "פוסט לבדיקה", author: "SOD1820", date: "2026-11-16T20:00:00+00:00",
+  modified: "2026-11-16T20:05:00+00:00", tags: ["מה קורה"], categories: ["רמזים"], image_url: null, content: Array.from({ length: 6 }, (_, i) => `<p>פסקה ${i + 1}: מה קורה כשהחיות מגיעות אל העיר, צעד אחר צעד, עד התמונה המלאה.</p>`).join("\n") };
+const GUEST_RECORD = "sod_research_v2:guest:localonly";
+
+// One research state per account; the account is read from the bearer token the page really sends.
+function researchServer() {
+  const s = { accounts: new Map(), applies: 0 };
+  const account = headers => {
+    const token = String(headers?.authorization || "").replace(/^Bearer /, "");
+    let sub = "anon"; try { sub = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString()).sub || "anon"; } catch { /* anon */ }
+    if (!s.accounts.has(sub)) s.accounts.set(sub, { state: emptyResearchState(), revision: 0, receipts: new Map() });
+    return s.accounts.get(sub);
+  };
+  s.handle = async ({ url, body, req, headers }) => {
+    if (url.pathname === "/rest/v1/users") return { body: { id: url.searchParams.get("id")?.slice(3), role: "member", tier: "member" } };
+    if (url.pathname === "/rest/v1/posts" && /slug|wp_id|id=/.test(url.search) && !/order=|limit=(?:[2-9]|\d\d)/.test(url.search)) return { body: [ROW] };
+    const own = () => account(headers || req?.headers), snap = a => ({ ...a.state, revision: a.revision });
+    if (url.pathname.endsWith("/research_state_snapshot_v1")) return { body: snap(own()) };
+    if (url.pathname.endsWith("/research_state_apply_ops_v1")) {
+      const q = JSON.parse(body), a = own(); s.applies += 1;
+      if (!a.receipts.has(q.p_batch_id)) { a.state = applyResearchOps(a.state, q.p_ops); a.revision += 1; a.receipts.set(q.p_batch_id, a.revision); }
+      return { body: { ok: true, batch_id: q.p_batch_id, applied_revision: a.receipts.get(q.p_batch_id), snapshot: snap(a) } };
+    }
+    return null;
+  };
+  s.saved = id => (s.accounts.get(id)?.state.saved || []).map(x => x.type + ":" + x.ref);
+  return s;
+}
+
+const saveButton = page => page.locator(".post-action-bar [data-save-action=save]");
+const question = page => page.locator("[data-guest-keep-offer]");
+async function signIn(page, fx, email, scope = page) {
+  await scope.getByRole("textbox", { name: "כתובת מייל" }).fill(email);
+  const sent = page.waitForResponse(r => new URL(r.url()).pathname === "/auth/v1/otp" && r.status() === 200);
+  await scope.getByRole("button", { name: "שלחו לי קוד כניסה" }).click(); await sent;
+  await scope.getByRole("textbox", { name: "קוד כניסה מהמייל" }).fill(fx.auth.lastCode(email));
+  await scope.getByRole("button", { name: /כניסה לחשבון/ }).click();
+}
+const signedInAs = (page, id) => page.waitForFunction(want => Object.keys(localStorage).some(k => { try { return JSON.parse(localStorage.getItem(k))?.user?.id === want; } catch { return false; } }), id, { timeout: 30000 });
+
+const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 };
+for (const [name, theme, profile] of [["390", "dark", PHONE], ["390-parchment", "parchment", PHONE], ["1440", "light", { viewport: { width: 1440, height: 900 } }]]) {
+  test(`[${name}] keep as a guest, sign in, one question, one copy, and nothing for another account`, { timeout: 180000 }, async () => {
+    const srv = researchServer(), fx = await startFixture({ supabase: srv.handle });
+    const browser = await pw.chromium.launch({ ...(executablePath ? { executablePath } : {}), headless: true, args: fx.chromiumArgs, env: fx.browserEnv });
+    try {
+      const context = await browser.newContext({ ...profile, ignoreHTTPSErrors: true, locale: "he-IL", serviceWorkers: "allow" });
+      await context.addInitScript(`try{localStorage.setItem("sod2029:theme-preset","${theme}");localStorage.setItem("sod2029:theme-preset-seeded","1")}catch(e){}`);
+      const page = await context.newPage(), errors = []; page.on("pageerror", e => errors.push(String(e.message)));
+      const shot = async step => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}-${step}.png` }); };
+      const first = fx.auth.newUser("first@example.invalid", true), second = fx.auth.newUser("second@example.invalid", true);
+      await page.goto(fx.origin + PATH); await saveButton(page).waitFor({ timeout: 30000 });
+
+      await saveButton(page).click();
+      const panel = page.locator('[data-workspace-section="account"]'); await panel.waitFor({ timeout: 15000 });
+      await page.locator('[data-guest-kept-count="1"]').waitFor({ timeout: 15000 });
+      await shot("1-guest-panel");
+      assert.equal(await saveButton(page).getAttribute("data-guest-kept"), "true");
+      assert.match(await saveButton(page).getAttribute("aria-label"), /במכשיר בלבד/, "the button never claims an account save");
+      assert.equal(srv.applies, 0, "a guest's click sends nothing");
+      const kept = await page.evaluate(k => JSON.parse(localStorage.getItem(k)).items.length, GUEST_RECORD); assert.equal(kept, 1);
+
+      const before = page.url();
+      await signIn(page, fx, "first@example.invalid", panel); await signedInAs(page, first.id);
+      await question(page).waitFor({ timeout: 30000 });
+      assert.equal(new URL(page.url()).pathname + new URL(page.url()).search + new URL(page.url()).hash, new URL(before).pathname + new URL(before).search + new URL(before).hash, "back at the same address and selection");
+      assert.equal(await question(page).count(), 1, "one question");
+      assert.match(await question(page).innerText(), new RegExp(TITLE.slice(0, 16)));
+      assert.equal(srv.applies, 0, "signing in alone moves nothing");
+      await shot("2-question");
+      const box = await question(page).boundingBox(), size = page.viewportSize();
+      assert.ok(box.x >= 0 && box.x + box.width <= size.width + 1 && box.y >= 0 && box.y + box.height <= size.height, "the whole question is on the screen");
+      assert.deepEqual(await question(page).evaluate(el => { const b = el.getBoundingClientRect(); return [...el.querySelectorAll("p,li,button")].filter(x => { const r = x.getBoundingClientRect(); return r.left < b.left - 1 || r.right > b.right + 1; }).map(x => x.tagName); }), [], "no word runs out of the question");
+      assert.equal(await question(page).evaluate(el => getComputedStyle(el).position), "fixed", "it covers no layout, so the page under it does not move");
+
+      await question(page).locator('[data-guest-keep="attach"]').click();
+      await page.locator('[data-guest-keep-offer="done"]').waitFor({ timeout: 20000 });
+      await shot("3-done");
+      assert.equal(srv.saved(first.id).length, 1); const applies = srv.applies;
+      assert.equal(await page.evaluate(k => localStorage.getItem(k), GUEST_RECORD), null, "the guest record is empty");
+
+      await page.reload(); await saveButton(page).waitFor({ timeout: 30000 }); await page.waitForTimeout(1500);
+      assert.equal(await question(page).count(), 0, "answered once, never asked again"); assert.equal(srv.applies, applies); assert.equal(srv.saved(first.id).length, 1);
+      assert.equal(await saveButton(page).getAttribute("aria-pressed"), "true", "and the post shows as saved");
+
+      // Another account on the same browser, after a real sign-out.
+      await page.goto(fx.origin + "/login?returnTo=" + encodeURIComponent(PATH)); await page.locator('[data-auth-state="signed-in"]').waitFor({ timeout: 20000 });
+      await siteAction(page, "account.leave").click(); await page.locator('[data-auth-state="guest"]').waitFor({ timeout: 20000 });
+      await signIn(page, fx, "second@example.invalid"); await signedInAs(page, second.id);
+      await page.waitForURL(u => u.pathname === `/post/${SLUG}`, { timeout: 30000 }); await saveButton(page).waitFor({ timeout: 30000 }); await page.waitForTimeout(1500);
+      assert.equal(await question(page).count(), 0); assert.equal(await saveButton(page).getAttribute("aria-pressed"), "false"); assert.deepEqual(srv.saved(second.id), []);
+
+      // The first account on a second device.
+      fx.auth.forgetSendTimes();
+      const phone = await browser.newContext({ ...profile, ignoreHTTPSErrors: true, locale: "he-IL" }), other = await phone.newPage();
+      await other.goto(fx.origin + "/login?returnTo=" + encodeURIComponent("/2029/me/research")); await signIn(other, fx, "first@example.invalid"); await signedInAs(other, first.id);
+      await other.waitForURL(u => u.pathname === "/2029/me/research", { timeout: 30000 });
+      await other.getByText(TITLE.slice(0, 20)).first().waitFor({ timeout: 30000 });
+      if (SHOTS) await other.screenshot({ path: `${SHOTS}/${name}-4-second-device.png` });
+      assert.deepEqual(errors, []);
+    } finally { await browser.close(); await fx.close(); }
+  });
+}

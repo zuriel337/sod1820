@@ -10,6 +10,7 @@ import { FrameState, use2029Shell, UserAvatar2029, normalizeTarget } from "./Sys
 import { useOptionalRazielSession2029 } from "./RazielSessionMount2029.jsx";
 import { publicContextLabel, contextDisplayTitle, entityTypeNounHe } from "./razielSessionSeam2029.js";
 import { personalActionsLocked } from "../../lib/publicLaunch2029.js";
+import { useResearch } from "../../lib/research/ResearchProvider.jsx";
 import { getNotificationPrefs } from "../../lib/supabase.js";
 import { getUnreadCount } from "../../lib/notifications.js";
 import { getMyProfile } from "../../lib/commandCenter.js";
@@ -112,6 +113,18 @@ function AccountConnection2029() {
   </section>;
 }
 
+// What the visitor kept on this device waits for the account; the question itself comes after the sign-in (GuestKeepOffer2029).
+function GuestKeptNote2029() {
+  const { localOnlyResearch } = useResearch();
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    Promise.resolve(localOnlyResearch?.("kept")).then(rows => { if (alive) setCount(rows?.length || 0); }, () => {});
+    return () => { alive = false; };
+  }, [localOnlyResearch]);
+  return count ? <p data-guest-kept-count={count}><strong>{count === 1 ? "פריט אחד שמור במכשיר הזה." : `${count} פריטים שמורים במכשיר הזה.`}</strong> אחרי הכניסה נשאל אם לצרף לחשבון.</p> : null;
+}
+
 // "האזור האישי שלי" is one entry: PersonalHome2029 (account first, compact cards, lists on demand) over the existing owners.
 // A guest (or an account not yet verified) sees the account hall with the sign-in form and what opens after signing in.
 function PersonalGuestHome2029() {
@@ -120,7 +133,7 @@ function PersonalGuestHome2029() {
   const cards = personalCards({ signedIn: false });
   return <PersonalHomeLazy2029 signedIn={false} onReport={() => openIssueReport({ capability: "personal_area", returnToWorkspace: true })} avatar={<UserAvatar2029 user={null} profile={null} size="header" />} cards={cards}
     primary={null}
-    slots={{ account: <AccountConnection2029 />, guestNote: <FrameState kind="empty" title="האזור האישי שלך">התחברות לחשבון קיים תציג את הפרטים והשמורים שלך. שמירה ועריכה נעשות בפעולה מפורשת; התחברות אינה מפעילה רזיאל, חיוב או דיוור.</FrameState> }} />;
+    slots={{ account: <><GuestKeptNote2029 /><AccountConnection2029 /></>, guestNote: <FrameState kind="empty" title="האזור האישי שלך">התחברות לחשבון קיים תציג את הפרטים והשמורים שלך. שמירה ועריכה נעשות בפעולה מפורשת; התחברות אינה מפעילה רזיאל, חיוב או דיוור.</FrameState> }} />;
 }
 
 export default function WorkspaceProjection(props) {

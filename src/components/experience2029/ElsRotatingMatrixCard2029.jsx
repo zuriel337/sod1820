@@ -26,7 +26,7 @@ const SCOPE = Object.freeze({
   "--els-bg": NIGHT.pageBg, "--els-surface": NIGHT.card, "--els-ink": NIGHT.ink, "--els-ink-soft": NIGHT.inkSoft,
   "--els-line": NIGHT.borderStrong, "--els-cyan": NIGHT.accentDiscovery, "--els-violet": NIGHT.accentSecondary,
   "--els-blue": NIGHT.accentText, "--els-gold": NIGHT.brandGold, "--els-sapphire": NIGHT.brandSapphire,
-  "--els-focus": NIGHT.focusRing, "--els-btn": NIGHT.accentBtn, "--els-on-accent": NIGHT.onAccent,
+  "--els-focus": NIGHT.focusRing, "--els-btn": NIGHT.accentBtn, "--els-on-accent": NIGHT.onAccentBtn,
   "--els-hero": NIGHT.heroNum,
 });
 

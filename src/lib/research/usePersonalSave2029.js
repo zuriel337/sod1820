@@ -3,9 +3,9 @@ import { useAuth } from "../AuthContext.jsx";
 import { useResearch } from "./ResearchProvider.jsx";
 import { use2029Shell } from "../../components/experience2029/Sod2029Shell.jsx";
 import { personalActionsLocked } from "../publicLaunch2029.js";
-import { entityIdentity } from "./researchSyncState.js";
+import { entityIdentity, principalStateKey } from "./researchSyncState.js";
 import { SYNC_FAILURE_STATUSES, decideSaveClick, isCloudConfirmed, saveLabelState } from "./personalSaveDecision.js";
-import { conflictReapplySafe, indicatorFailureNotice, saveIndicatorPhase } from "./personalSaveIndicator.js";
+import { conflictReapplySafe, guestKeepNotice, indicatorFailureNotice, saveIndicatorPhase } from "./personalSaveIndicator.js";
 
 // The ONE save indicator of the site (state machine idle -> saving -> confirmed | failed with a retry), over the ONE research runtime.
 // "נשמר" is only ever the server's receipt: a local commit, a queued batch or a request in flight is "saving". Nothing is ever deleted here:
@@ -13,6 +13,9 @@ import { conflictReapplySafe, indicatorFailureNotice, saveIndicatorPhase } from 
 
 // Read-only diagnosis of the browser store, appended to a failure so a report names the real cause.
 const storageProbe = () => { try { let n = 0; const top = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i) || "", l = k.length + (localStorage.getItem(k) || "").length; n += l; top.push([k.split(":")[0].slice(0, 24), l]); } top.sort((a, b) => b[1] - a[1]); let w = "ok"; try { localStorage.setItem("__sod_probe", "x".repeat(2048)); localStorage.removeItem("__sod_probe"); } catch (e) { w = String(e?.name || "err"); } return " [אחסון: " + Math.round(n / 1024) + "KB, כתיבה: " + w + (w === "QuotaExceededError" ? " · האחסון מלא: היכנסו ל\"המחקר שלי\" ולחצו \"פנה מקום\"" : "") + ", גדולים: " + top.slice(0, 3).map(t => t[0] + "=" + Math.round(t[1] / 1024) + "KB").join(" ") + "]"; } catch (e) { return " [אחסון: " + String(e?.name || "חסום") + "]"; } };
+
+// A guest's kept items live in the recovery record of the 'guest' principal (researchLocalOnly.js, loaded on demand). Without that record nothing is loaded.
+const guestHasKept = () => { try { return localStorage.getItem(`${principalStateKey("guest")}:localonly`) != null; } catch { return false; } };
 
 export function usePersonalSave2029(entity, { locked } = {}) {
   const auth = useAuth(), research = useResearch(), shell = use2029Shell();
@@ -22,6 +25,15 @@ export function usePersonalSave2029(entity, { locked } = {}) {
   const identity = entityIdentity(entity), saved = Boolean(identity) && (research.saved || []).some(row => entityIdentity(row) === identity);
   const phase = saveIndicatorPhase({ saved, syncStatus: research.syncStatus, syncPending: research.syncPending, syncAwaitingAction: research.syncAwaitingAction, attempt: ui.attempt });
   const patch = next => setUi(prev => ({ ...prev, ...next }));
+  const guest = !auth.loading && !auth.user?.id;
+  const [guestKept, setGuestKept] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    setGuestKept(false);
+    if (guest && identity && guestHasKept()) Promise.resolve(research.localOnlyResearch?.("kept"))
+      .then(rows => { if (alive) setGuestKept(Boolean(rows?.some(row => row.bucket === "library" && entityIdentity(row.entity) === identity))); }, () => {});
+    return () => { alive = false; };
+  }, [guest, identity]);
   const pendingSafe = () => { try { return conflictReapplySafe(latest.current.exportPendingResearch?.()); } catch { return false; } };
 
   // The failure notice reads the state AFTER the failed attempt (a closure's render values are from before it) and names the REAL cause.
@@ -65,7 +77,20 @@ export function usePersonalSave2029(entity, { locked } = {}) {
     inFlight.current = true;
     retryThenWait(research.resolveResearchSyncConflict?.({ confirm: true, action: "reapply" }), "מצרף את הפריט לגרסה העדכנית בחשבון…");
   };
+  // A guest: the click is kept on this device, and the sign-in opens once (then only by a second click on a kept item).
+  const keepAsGuest = () => {
+    if (inFlight.current || !identity) return;
+    if (guestKept) { shell.openWorkspace?.(); return; }
+    inFlight.current = true;
+    Promise.resolve(research.localOnlyResearch?.("keep", { entity })).then(result => {
+      inFlight.current = false;
+      setGuestKept(result?.ok === true);
+      patch({ attempt: "idle", notice: guestKeepNotice(result) });
+      if (!result?.ok || result.first) shell.openWorkspace?.();
+    }, () => { inFlight.current = false; patch({ attempt: "idle", notice: guestKeepNotice() }); shell.openWorkspace?.(); });
+  };
   const save = () => {
+    if (guest) { keepAsGuest(); return; }
     if (locked ?? personalActionsLocked(auth)) { shell.openWorkspace?.(); patch({ notice: "יש להתחבר לחשבון קיים, ואז ללחוץ שוב על שמירה." }); return; }
     if (inFlight.current || !entity?.id) return;
     const r = research;
@@ -94,6 +119,6 @@ export function usePersonalSave2029(entity, { locked } = {}) {
     const ok = r.saveItem?.(entity);
     if (!ok) fail();
   };
-  return { saved, phase, labelState: saveLabelState({ saved, syncStatus: research.syncStatus, syncPending: research.syncPending }), notice: ui.notice, reclaim: ui.reclaim, fix: ui.fix,
+  return { saved, phase, guestKept: guest && guestKept, labelState: saveLabelState({ saved, syncStatus: research.syncStatus, syncPending: research.syncPending }), notice: ui.notice, reclaim: ui.reclaim, fix: ui.fix,
     busy: phase === "saving", save, reclaimAndRetry, resolveAndRetry };
 }
