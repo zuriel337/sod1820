@@ -628,7 +628,24 @@ function installPublicReadingWorker(policy) {
         }
         if (rpc === "research_pulse_2029" && !url.search) {
           const body = await jsonBody(req);
-          return Object.keys(body).join(",") === "p_hours" && [24,168,720].includes(body.p_hours) ? readFetch(req) : denied();
+          return Object.keys(body).join(",") === "p_hours" && [24,168,336,720].includes(body.p_hours) ? readFetch(req) : denied();
+        }
+        // Package 20A: the findings total, the findings list of one number and the community's days. Exactly the questions researchMetrics2029.js asks.
+        if (rpc === "research_findings_v1" && !url.search) {
+          const body = await jsonBody(req);
+          return Object.keys(body).sort().join(",") === "p_ref,p_scope" && (body.p_scope === "all" && body.p_ref === null
+            || body.p_scope === "number" && typeof body.p_ref === "string" && /^[1-9]\d{0,9}$/.test(body.p_ref)
+            || body.p_scope === "researcher" && typeof body.p_ref === "string" && /^[^\s/?#]{1,120}$/u.test(body.p_ref)) ? readFetch(req) : denied();
+        }
+        if (rpc === "research_findings_list_v1" && !url.search) {
+          const body = await jsonBody(req);
+          return Object.keys(body).sort().join(",") === "p_after,p_limit,p_number" && Number.isSafeInteger(body.p_number) && body.p_number >= 1 && body.p_number <= 2147483647
+            && Number.isSafeInteger(body.p_limit) && body.p_limit >= 1 && body.p_limit <= 40
+            && (body.p_after === null || typeof body.p_after === "string" && /^\d{1,17}\|[0-9a-f]{32}$/.test(body.p_after)) ? readFetch(req) : denied();
+        }
+        if (rpc === "community_rhythm_v1" && !url.search) {
+          const body = await jsonBody(req);
+          return Object.keys(body).join(",") === "p_after" && typeof body.p_after === "string" && /^\d{4}-\d\d-\d\d$/.test(body.p_after) ? readFetch(req) : denied();
         }
         if (rpc === "community_like_accounts_v1" && !url.search) {
           const body = await jsonBody(req);

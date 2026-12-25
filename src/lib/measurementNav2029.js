@@ -1,6 +1,5 @@
 import { captureMeasurement } from "./measurement2029.js";
 import { PUBLIC_READING_RELEASE } from "./publicReadingRelease2029.js";
-import { isAnon } from "./privacy.js";
 import { isBot } from "./botVerdict.js";
 import { readingMeasurementPath } from "./publicReadingTelemetry2029.js";
 // Navigation and opening moments (S4, 27.11.2026), through the existing emit() path and the closed nav_2029 / content families (tokens and bounded integers only).
@@ -35,7 +34,7 @@ function send(event, props, measurementContext) {
 const { steps } = readingNavSpec().nav_2029;
 export function numberResearchStep(step, expectedUserId) {
   try {
-    if (!PUBLIC_READING_RELEASE || sent >= CAP || !steps.values.includes(step) || isAnon() || isBot()) return false;
+    if (!PUBLIC_READING_RELEASE || sent >= CAP || !steps.values.includes(step) || isBot()) return false;
     if (!["sod1820.co.il", "www.sod1820.co.il"].includes(globalThis.location?.hostname)) return false;
     const context = captureMeasurement(steps.path);
     if (!context || context.auth.userId !== expectedUserId) return false;

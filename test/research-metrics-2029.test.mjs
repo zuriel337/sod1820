@@ -2,9 +2,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import vm from "node:vm";
+import { buildPublicReadingWorker } from "../public-reading-deploy/transport.js";
 import {
   RESEARCH_STAGES, RESEARCH_METRICS, RESEARCH_SOURCES, readFindings, readCommunityRhythm, forgetResearchMetrics, findingsModel, activityLayers, continueRhythm, readFindingsList, findingsListModel, FINDING_STATES,
-} from "../supabase/proposed/research-activity-layers-337-20261224/client/researchMetrics2029.js";
+} from "../src/lib/research/researchMetrics2029.js";
 
 const sql = readFileSync(new URL("../supabase/proposed/research-activity-layers-337-20261224/03-shared-readers.sql", import.meta.url), "utf8");
 const answer = (over = {}) => ({ version: 1, scope: "all", ref: null, generated_at: "2026-12-24T08:00:00Z", latest_at: "2026-12-23T08:00:00Z", records: 12, findings: 8,
@@ -101,9 +103,9 @@ test("an answer that does not continue exactly this snapshot leaves the snapshot
     live({ threads: { "2026-12-24": "1;0" } }), live({ hours: grid({ "0:9": 1 }) }), live({ hours: [] })]) assert.equal(continueRhythm(snapshot, bad), snapshot);
 });
 
-test("the deploy-order entries that wait for the first connected screen name real files", () => {
+test("the deploy-order entries name real files", () => {
   const root = new URL("../", import.meta.url), read = path => readFileSync(new URL(path, root), "utf8");
-  const entries = JSON.parse(read("supabase/proposed/research-activity-layers-337-20261224/client/deploy-order-entries.json"));
+  const entries = JSON.parse(read("supabase/proposed/APPLY-BEFORE-DEPLOY.json")).apply_before_deploy.filter(e => e.degradation_test === "test/research-metrics-2029.test.mjs");
   assert.deepEqual(entries.map(e => e.rpc), ["research_findings_v1", "community_rhythm_v1", "research_findings_list_v1"]);
   for (const e of entries) {
     assert.match(read(e.sql), new RegExp("create function public\\." + e.rpc + "\\(", "i"));
@@ -147,4 +149,21 @@ test("the list asks only a well-formed question, stores nothing, and answers nul
   assert.equal(c.calls.length, 0);
   assert.equal(findingsListModel(await readFindingsList(376, {}, c)), null); await readFindingsList(376, { limit: 40, after: "1798000000000000|" + K("a") }, c);
   assert.deepEqual(c.calls, [["research_findings_list_v1", { p_number: 376, p_limit: 12, p_after: null }], ["research_findings_list_v1", { p_number: 376, p_limit: 40, p_after: "1798000000000000|" + K("a") }]]);
+});
+
+test("the public worker lets through exactly the questions this module asks, and nothing beside them", async () => {
+  const listeners = {}, sent = [];
+  vm.runInNewContext(buildPublicReadingWorker("a".repeat(40), { anonKey: "synthetic" }), { self: { location: { origin: "https://sod1820.co.il" }, skipWaiting() {}, clients: { claim: async () => {}, get: async () => ({ type: "window", url: "https://sod1820.co.il/world" }) },
+    addEventListener: (name, handler) => { listeners[name] = handler; } }, URL, Response, Request, Set, Map, JSON, Date, fetch: async (...a) => { sent.push(a); return new Response("{}", { status: 200 }); } });
+  const ask = async (rpc, body) => { let pending; const request = new Request("https://linswmnnkjxvweumprav.supabase.co/rest/v1/rpc/" + rpc, { method: "POST", body: JSON.stringify(body) });
+    Object.defineProperty(request, "destination", { value: "" }); listeners.fetch({ request, clientId: "window", respondWith(v) { pending = v; } }); return (await pending).status; };
+  forgetResearchMetrics();
+  const asked = []; const c = { rpc: async (name, args) => { asked.push([name, args]); return { data: null, error: { status: 404 } }; } };
+  await readFindings("all", null, c); await readFindings("number", 358, c); await readFindings("researcher", "חוקר-א", c); await readCommunityRhythm("2026-12-23", c); await readFindingsList(358, {}, c); await readFindingsList(358, { limit: 40, after: "1|" + K("a") }, c);
+  assert.equal(asked.length, 6);
+  for (const [rpc, body] of asked) assert.equal(await ask(rpc, body), 200, rpc);
+  for (const [rpc, body] of [["research_findings_v1", {}], ["research_findings_v1", { p_scope: "all", p_ref: "x" }], ["research_findings_v1", { p_scope: "number", p_ref: 358 }], ["research_findings_v1", { p_scope: "number", p_ref: "1;x" }], ["research_findings_v1", { p_scope: "all", p_ref: null, x: 1 }],
+    ["research_findings_list_v1", { p_number: 358, p_limit: 41, p_after: null }], ["research_findings_list_v1", { p_number: 358 }], ["research_findings_list_v1", { p_number: 0, p_limit: 1, p_after: null }], ["community_rhythm_v1", { p_after: null }],
+    ["fn_research_finding_records_v1", { p_number: 358 }], ["fn_research_open_findings_v1", {}]]) assert.equal(await ask(rpc, body), 403, rpc + JSON.stringify(body));
+  assert.equal(sent.length, 6);
 });
