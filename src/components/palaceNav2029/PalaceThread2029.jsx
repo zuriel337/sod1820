@@ -1,6 +1,6 @@
 // Three doors, three acts, one map (ZURIEL 337, 26.12.2026): the name in the bar opens the map of the palace, the golden thread opens a small menu of the branch one
 // stands in, and the menu button opens the menu of the site, which is not touched. The small menu and the palace are files of their own and load only for a touch.
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import StepArrow2029 from "../experience2029/StepArrow2029.jsx";
@@ -33,6 +33,8 @@ function Thread({ preserveReturnFor }) {
   useEffect(() => { const el = line.current; if (!el) return undefined; el.scrollLeft = -el.scrollWidth;
     const edge = () => { const far = el.scrollWidth - el.clientWidth, at = Math.abs(el.scrollLeft); el.toggleAttribute("data-more-start", far > 2 && at > 2); el.toggleAttribute("data-more-end", far > 2 && at < far - 2); }; edge();
     const watch = new ResizeObserver(() => { el.scrollLeft = -el.scrollWidth; edge(); }); watch.observe(el); el.addEventListener("scroll", edge, { passive: true }); return () => { watch.disconnect(); el.removeEventListener("scroll", edge); }; }, [id]);
+  // Whether the thread is in sight is known before the first drawing, so the name in the bar is written once and does not change under the eye.
+  useLayoutEffect(() => { const el = nav.current; if (el) set({ seen: el.getBoundingClientRect().bottom > 56 }); }, [Boolean(here)]);
   useEffect(() => { const el = nav.current; if (!el) return undefined; const eye = new IntersectionObserver(([e]) => set({ seen: e.isIntersecting }), { rootMargin: "-56px 0px 0px" }); eye.observe(el); return () => { eye.disconnect(); set({ seen: false }); }; }, [Boolean(here)]);
   useEffect(() => { set({ menu: false }); }, [address]);
   useEffect(() => { if (!over) return undefined; const out = e => { if (!nav.current?.contains(e.target)) leave.current(); }, key = e => { if (e.key !== "Escape") return; leave.current(); setTimeout(() => lit.current?.focus({ preventScroll: true }), 190); };
@@ -49,7 +51,9 @@ function Thread({ preserveReturnFor }) {
 }
 /** What the frame holds. */
 export default function PalaceThread2029({ preserveReturnFor }) {
-  const { store } = usePalaceNav();
+  const { store } = usePalaceNav(), [, settle] = useState(false);
+  // The first drawing: the readers of the shared state listen only after it, so what the thread has just measured is read once more here, before the eye sees it.
+  useLayoutEffect(() => settle(true), []);
   useEffect(() => () => set({ over: false, menu: false }), []);
   return <><PlaceName /><Thread preserveReturnFor={preserveReturnFor} />{store.over && <Over waiting={<p className="kg-wait" role="status">הארמון נפתח…</p>} />}</>;
 }
