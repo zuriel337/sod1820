@@ -1,0 +1,64 @@
+// Round 4 requests: names with every method, crossings, and geometric structures. Every number comes from the site's engine (DB functions, stored method values, numberMathProfile); read-only.
+import { readFileSync, writeFileSync } from "node:fs";
+const repo = "/home/user/sod1820", here = new URL(".", import.meta.url).pathname;
+const { pickReadingVerses, verseFilter, versesBlock } = await import(repo + "/supabase/functions/_shared/readingVerses.js");
+const { analyzeNumberMath } = await import(repo + "/src/lib/research/numberMathProfile.js");
+const anon = readFileSync(repo + "/src/lib/supabase.js", "utf8").match(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/)[0];
+const read = async (path, body) => {
+  const r = await fetch("https://linswmnnkjxvweumprav.supabase.co/rest/v1/" + path, { method: body ? "POST" : "GET", body: body && JSON.stringify(body), headers: { apikey: anon, Authorization: "Bearer " + anon, "content-type": "application/json" } });
+  if (!r.ok) throw new Error(path.slice(0, 60) + " " + r.status + " " + (await r.text()).slice(0, 200));
+  return r.json();
+};
+const METHODS = [["מילוי", "miluy"], ["מסתתר", "misratar"], ["אתבש", "atbash"], ["אלבם", "albam"], ["סידורי", "siduri"], ["ריבוע", "ribua"], ["קדמי", "kadmi"]];
+const rowOf = async (w) => (await read(`gematria_words?select=*&phrase=eq.${encodeURIComponent(w)}&is_verified=eq.true&is_published=eq.true&limit=1`))[0];
+const equalTo = async (v, not) => (await read(`gematria_words?select=phrase&ragil=eq.${v}&is_verified=eq.true&is_published=eq.true&order=lead_rank.asc.nullslast,visibility_tier.asc.nullslast,created_at.desc.nullslast&limit=8`)).map((r) => r.phrase).filter((p) => p !== not && p.length <= 30).slice(0, 3);
+const versesFor = async (phrases, root, wholeValue) => {
+  const f = verseFilter(phrases, root);
+  const rows = f ? await read(`tanach_verses?select=book,chapter,verse,text,ragil&or=${encodeURIComponent(f)}&limit=200`) : [];
+  return pickReadingVerses(rows, { phrases, root, max: 3, maxChars: 420, wholeValue });
+};
+const base = JSON.parse(readFileSync(here + "r3s.json", "utf8"))[0].system;
+const cut = (s, from, to, put) => { const a = s.indexOf(from), b = to ? s.indexOf(to) : s.length; if (a < 0 || b < 0) throw new Error("prompt changed: " + from); return s.slice(0, a) + put + s.slice(b); };
+let system = base.replace("וכותב לקורא על מספר אחד ועל הביטויים ששווים לו.", "וכותב לקורא על ביטוי או מספר אחד ועל מה שנפתח ממנו.");
+if (system === base) throw new Error("prompt changed: opening");
+system = cut(system, "9. ", "10. ", "9. ארבע או חמש פסקאות קצרות, כ־250 עד 300 מילים. שזור את השכבות לסיפור אחד שהולך ונבנה; אל תמנה רשימה.\n");
+system += "\n12. הצלבה היא שני ביטויים ששווים זה לזה ביותר משיטה אחת. זה חשבון, לא טענה על קשר ביניהם.\n13. מבנה גיאומטרי: תאר רק את הצורה, השורות והערכים שכתובים. אל תחשב ואל תוסיף סכומים.\n14. ביטוי בעל משמעות קשה מזכירים בעדינות או משמיטים.";
+const make = async (id, kind, subject, facts, verses) => ({ root: id, model: "claude-sonnet-5-6", max_tokens: id.startsWith("name") ? 1700 : 1500, effort: "low", system,
+  user: `סוג הניתוח: ${kind}. רמז משלים חם, לא נבואה.\n\nהנושא: ${subject}\nפרטים מאומתים (השתמש רק באלה):\n${facts}\n${versesBlock(verses)}\nכתוב ניתוח בעברית לפי חוקי הברזל.` });
+
+const names = [], crossings = [], geometry = [];
+for (const [i, w] of ["משיח", "ישראל", "תורה", "אמת"].entries()) {
+  const row = await rowOf(w), layers = [], phrases = [];
+  const own = await equalTo(row.ragil, w); phrases.push(...own);
+  layers.push(`בשיטה הרגילה ״${w}״ = ${row.ragil}${own.length ? `, וכמוהו: ${own.join(", ")}` : ""}.`);
+  for (const [label, col] of METHODS) {
+    const v = row[col]; if (!v || v === row.ragil) continue;
+    const words = await equalTo(v, w); if (!words.length) continue;
+    phrases.push(...words);
+    layers.push(`בשיטת ${label} ״${w}״ = ${v}; בשיטה הרגילה שווים ל־${v}: ${words.join(", ")}.`);
+  }
+  names.push(await make("name" + (i + 1), "ביטוי אחד בכל שכבות החישוב שלו", `${w} (${row.ragil})`, layers.join(" "), await versesFor(phrases, row.ragil, false)));
+  const cross = (await read("rpc/strongest_crossings", { p_self: w, p_min: 2, p_limit: 5 }));
+  crossings.push(await make("cross" + (i + 1), "הצלבות: ביטויים שנפגשים עם הביטוי ביותר משיטה אחת", `${w} (${row.ragil})`,
+    cross.map((c) => `״${w}״ ו״${c.partner}״ שווים ב־${c.n_methods} שיטות: ${c.methods_detail}.`).join(" "), await versesFor([w, ...cross.map((c) => c.partner)], row.ragil, false)));
+}
+for (const [id, w] of [["tri1", "משיח"], ["tri2", "תורה"]]) {
+  const letters = [...w], totals = [];
+  for (let k = 1; k <= letters.length; k++) totals.push(Number(await read("rpc/triangle_word_calc", { p: letters.slice(0, k).join("") })));
+  const rows = totals.map((t, k) => t - (k ? totals[k - 1] : 0));
+  const row = await rowOf(w);
+  const words = await equalTo(totals.at(-1), w);
+  geometry.push(await make(id, "משולש המילה: המילה נבנית אות אחר אות", `${w} (${row.ragil})`,
+    `משולש של ${letters.length} שורות, כל שורה מוסיפה אות: ${rows.map((v, k) => `״${letters.slice(0, k + 1).join("")}״ = ${v}`).join(", ")}. סכום כל השורות (משולש מילה) = ${totals.at(-1)}.${words.length ? ` בשיטה הרגילה שווים ל־${totals.at(-1)}: ${words.join(", ")}.` : ""}`,
+    await versesFor(words, totals.at(-1), false)));
+}
+for (const [id, n] of [["geo1", 45], ["geo2", 2701], ["geo3", 541]]) {
+  const p = analyzeNumberMath(n), bits = [];
+  for (const f of p.figurate) if (f.sides === 3) bits.push(`${n} הוא מספר משולשי: משולש של ${f.index} שורות (1, 2, 3 ועד ${f.index}).`); else if (f.sides === 6) bits.push(`${n} הוא גם מספר משושה, ה־${f.index} בסדרה.`);
+  if (p.arithmetic.prime) bits.push(`${n} הוא מספר ראשוני${p.prime_context?.index ? `, הראשוני ה־${p.prime_context.index}` : ""}.`);
+  else if (p.arithmetic.semiprime) bits.push(`${n} = ${p.arithmetic.factorization.factors.map((x) => x.prime).join(" × ")}.`);
+  const words = await equalTo(n, ""); if (words.length) bits.push(`בשיטה הרגילה שווים ל־${n}: ${words.join(", ")}.`);
+  geometry.push(await make(id, "המבנה הגיאומטרי של המספר", String(n), bits.join(" "), await versesFor(words, n, true)));
+}
+for (const [f, set] of [["r4n.json", names], ["r4c.json", crossings], ["r4g.json", geometry]]) writeFileSync(here + f, JSON.stringify(set, null, 1));
+for (const c of [...names, ...crossings, ...geometry]) console.log("==", c.root, c.user.split("פרטים מאומתים (השתמש רק באלה):\n")[1].split("\nכתוב ניתוח")[0].slice(0, 700));

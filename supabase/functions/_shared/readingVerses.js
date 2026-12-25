@@ -4,7 +4,8 @@ const RV_MARKS = ["א", "ב", "ג", "ד", "ה"];
 const RV_HEB = (v) => String(v ?? "").replace(/[^\u05D0-\u05EA ]+/g, " ").replace(/\s+/g, " ").trim();
 // The verse text lost the maqaf of the source, so some words arrive glued ("אתהנחל"). A verse that may carry one is not quoted: skipping a good verse costs
 // little, showing a broken one does not. Remove when the source text is repaired.
-const RV_GLUED = /(?:^| )(?:את|כל|על|לא|אל|מן|בן)[א-ת]{4,}(?= |$)/u;
+// Also with a leading ו ("וכלהערבה") and before a definite article ("אלההר"); "אלהים" and its forms are one word.
+const RV_GLUED = /(?:^| )(?!ו?אלהי)ו?(?:את|כל|על|לא|אל|מן|בן)(?:[א-ת]{4,}|ה[א-ת]{2,})(?= |$)/u;
 const RV_NUM = [[400, "ת"], [300, "ש"], [200, "ר"], [100, "ק"], [90, "צ"], [80, "פ"], [70, "ע"], [60, "ס"], [50, "נ"], [40, "מ"], [30, "ל"], [20, "כ"], [10, "י"],
   [9, "ט"], [8, "ח"], [7, "ז"], [6, "ו"], [5, "ה"], [4, "ד"], [3, "ג"], [2, "ב"], [1, "א"]];
 export function hebrewNumeral(n) {

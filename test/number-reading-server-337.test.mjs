@@ -616,3 +616,11 @@ test("the background: a note reaches only the number it declares, a reading is n
   assert.doesNotMatch(out, /ZURIEL|צוריאל|research/);
   assert.deepEqual(numberNoteLanes("פרשנות: צומת 358:\n• נחש = נ + חש").sum, []);
 });
+
+test("a verse with glued words is not quoted, the name of God is not taken for a glued word", async () => {
+  const { pickReadingVerses } = await import("../supabase/functions/_shared/readingVerses.js");
+  const row = (text) => ({ book: "דברים", chapter: 4, verse: 49, text, ragil: 7 });
+  const picked = (text) => pickReadingVerses([row(text)], { root: 7 }).length;
+  for (const broken of ["וכלהערבה עבר הירדן", "ויעל אלההר ויהי שם", "ואתהעם הזה"]) assert.equal(picked(broken), 0, broken);
+  for (const whole of ["בראשית ברא אלהים את השמים", "ואלהי אברהם עמך", "ויבא אלהם משה", "אל ההר אשר שם"]) assert.equal(picked(whole), 1, whole);
+});
