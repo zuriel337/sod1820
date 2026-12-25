@@ -276,7 +276,7 @@ html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=
  & .h29-live-lead .h29-lead-card {display:flex!important;align-items:center!important;gap:16px!important;flex-direction:row!important;padding:8px 0 20px!important}
  & .h29-live-lead .h29-lead-pic{display:block!important;position:relative!important;width:clamp(88px,24vw,156px)!important;height:clamp(106px,28vw,134px)!important;flex:none!important;overflow:hidden!important;border-radius:12px!important}
  & .h29-live-lead .h29-lead-pic:empty{display:none!important}
- & .h29-live-lead .h29-lead-img{width:100%!important;height:100%!important;object-fit:cover!important}
+ & .h29-live-lead .h29-lead-img{width:100%!important;height:100%!important;object-fit:contain!important}
  & .h29-lead-card .h29-lead-body{display:flex!important;gap:6px!important;flex-direction:column;align-items:stretch!important;min-width:0;flex:1;padding:0!important;position:static!important;background:none!important}
  & .h29-lead-card .h29-lead-body strong{display:block!important;max-height:none!important;color:var(--q-fg)!important;font-size:clamp(18px,2.25vw,28px)!important;line-height:1.34!important;font-weight:550!important;text-wrap:pretty}
  & .h29-live-list .h29-live-item{border-top:1px solid var(--q-line)!important}
@@ -365,7 +365,7 @@ html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=
  & .stream-picks337 img{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);object-fit:contain}
  & .stream-picks337 button[aria-current=true]{border-color:var(--q-key);box-shadow:0 0 0 1px var(--q-key)}
  & .stream-stage337 :focus-visible{outline:2px solid var(--q-glyph);outline-offset:-2px}
- & .cover337{display:block;position:relative;overflow:hidden;width:100%;border-radius:13px;text-decoration:none}
+ & .cover337{display:block;position:relative;overflow:hidden;width:100%;border-radius:0;text-decoration:none}
  & .cover337:after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px #ecdba44a,inset 0 1px 0 #ffffff42;border-radius:inherit}
  & .cover337 img{width:100%!important;height:100%!important;max-height:none!important;display:block}
  & .episode337 strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35;margin:0;font-weight:510;font-size:15px;text-align:right;color:var(--q-fg)}
@@ -390,7 +390,7 @@ html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=
  & .episode337 strong{margin-top:10px}
  & .episode337 small{color:var(--q-soft);font-size:12px;text-align:right;display:block;line-height:1.45;margin-top:4px}
  & .cover337{aspect-ratio:3/4;background:linear-gradient(130deg,#221844,#354577)}
- & .cover337 img{object-fit:cover!important}
+ & .cover337 img{object-fit:contain!important}
  & .cover337 img[hidden]{display:none}
  & .media337{position:absolute;inset:auto 7px 7px auto;border:1px solid #c5b1f455;background:#110d26e8;border-radius:18px;display:flex;align-items:center;gap:5px;color:white;font-weight:500;font-size:12px;padding:4px 9px}
  & .media337 svg{color:#e2c5ff}
@@ -402,7 +402,13 @@ html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=
 html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=yes]) .hl29 {
  & .near337{min-height:clamp(301px,42vw,370px)}
  /* The stream's own height with its pictures, kept from the start: what stands below it does not move when they arrive. */
- & #arrivals:not(:has(#reality-stream>button)){min-height:min(calc(349px + 80vw),733px)}
+ /* The held place is the frame of the picture plus the rows under it, so the stream never pushes what stands below when it loads. */
+ & #arrivals:not(:has(#reality-stream>button)){min-height:calc(min(82vw - 38px,54svh,430px) + clamp(414px,360px + 15vw,451px))}
+ @media (min-width:900px){& #arrivals:not(:has(#reality-stream>button)){min-height:calc(min(58svh,520px) + 295px)}}
+ & .fallgate337{--hfg-place:430px;min-height:var(--hfg-place);margin-block-end:26px}
+ /* The new-gematria row: its height is known before its chunk and its reader arrive. */
+ & .newgem337{--hng-place:306px;min-height:var(--hng-place)}
+ @media(max-width:660px){& .newgem337{--hng-place:396px}}
  & .near337 :is(.space337,.stream337){min-height:inherit}
  & .near337 :is(.space337,.stream337)::before{mask-image:linear-gradient(to bottom,transparent,#000 22%,#000 70%,transparent);inset:0 -10px}
  & .near337 .follow337{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:14px;color:var(--q-key);padding:0;min-height:44px;cursor:pointer;background:none;border:none}
@@ -496,16 +502,16 @@ html[data-palace337][data-study=ink] #root .sod29-root.royal-shell .sod29-header
 html[data-home337] #root .sod29-root.royal-shell.surface-home .hl29 #arrivals .stream337{
  & .rail337{align-items:flex-start;touch-action:auto;padding-block:6px 10px}
  & .rail337 .r29-picture-frame{
-  width:min(64cqi,270px);height:min(64cqi,270px);margin-inline:auto;cursor:zoom-in;
-  position:relative;display:grid;place-items:center;border-radius:20px;padding:6px;
-  border:1px solid color-mix(in srgb,var(--q-key) 58%,var(--q-line));
-  background:linear-gradient(142deg,color-mix(in srgb,var(--q-glow) 20%,transparent),transparent 50%,color-mix(in srgb,var(--q-key) 11%,transparent));
-  box-shadow:0 5px 25px color-mix(in srgb,var(--q-glow) 17%,transparent),inset 0 0 0 3px color-mix(in srgb,var(--q-fg) 5%,transparent)}
- & .rail337 .r29-picture-frame[aria-expanded=true]{width:100%;height:min(62svh,620px);padding-bottom:39px;cursor:zoom-out}
- & .rail337 .r29-picture-frame[aria-expanded=true] .stream-zoom337{inset-inline-end:calc(50% - 15px);bottom:5px}
- & .rail337 .r29-image-surface{overflow:hidden;border-radius:14px;position:relative}
- & .rail337 .r29-picture-frame img{position:absolute;inset:0;object-fit:contain}
- & .stream-zoom337{position:absolute;inset-inline-end:-39px;bottom:calc(50% - 15px);width:30px;height:30px;border-radius:50%;padding:5px;
+  width:100%;height:min(82cqi,54svh,430px);margin-inline:auto;cursor:zoom-in;
+  position:relative;display:grid;place-items:center;border:0;border-radius:0;padding:0;box-shadow:none;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--q-glow) 44%,transparent),transparent)}
+ & .rail337 .r29-picture-frame[aria-expanded=true]{height:min(72svh,720px);cursor:zoom-out}
+ & .rail337 .r29-image-surface{overflow:visible;border-radius:0;position:relative}
+ /* The thin gold frame wraps the whole picture from outside (ZURIEL 23.12.2026, journal eaf1a790): nothing is cut and nothing covers it. */
+ & .rail337 .r29-picture-frame img{position:absolute;inset:0;margin:auto;box-sizing:border-box;width:auto;height:auto!important;max-width:100%;max-height:100%;object-fit:contain;
+  border:8px solid transparent;border-image:url("../research/media/treasury/frame.webp") 40/8px round;filter:drop-shadow(0 14px 16px color-mix(in srgb,black 52%,transparent))}
+ html[data-experience-2029="observatory"] & .rail337 .r29-picture-frame img{border:1px solid var(--q-key);border-image:none}
+ & .stream-zoom337{position:absolute;inset-inline-end:0;bottom:0;width:30px;height:30px;border-radius:50%;padding:5px;
   color:var(--q-fg);background:var(--q-base);border:1px solid var(--q-line);box-sizing:border-box;pointer-events:none}
  & :is(.stream-zoom337,.stream-toggle337 svg){fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
  & .rail337 .r29-picture.is-current .r29-picture-meta{
@@ -522,8 +528,16 @@ html[data-home337] #root .sod29-root.royal-shell.surface-home .hl29 #arrivals .s
   padding:0 4px;color:var(--q-key);background:none;border:0;cursor:pointer;text-decoration:none;font:inherit;font-size:.94rem;font-weight:560}
  & .stream-source337{grid-column:1;grid-row:1;justify-self:start}
  & .stream-all337{display:flex;width:fit-content;margin:auto}
- & .stream-caption337{border-radius:18px;background:linear-gradient(115deg,color-mix(in srgb,var(--q-glow) 9%,transparent),color-mix(in srgb,var(--q-fg) 4%,transparent));
-  border:1px solid var(--q-line);padding:10px 12px 0}
+ &::before{inset:0;-webkit-mask:linear-gradient(transparent,#000 30% 66%,transparent),linear-gradient(90deg,transparent,#000 24% 76%,transparent);-webkit-mask-composite:source-in;
+  mask:linear-gradient(transparent,#000 30% 66%,transparent),linear-gradient(90deg,transparent,#000 24% 76%,transparent);mask-composite:intersect}
+ & .stream-caption337{padding:0 6px}
+ & .rail337 .r29-num bdi{font-weight:800}
+ & .stream-picks337{gap:12px;align-items:flex-end}
+ & .stream-picks337 button{border:0;background:none;box-shadow:none;padding:0;overflow:visible;opacity:.72;transition:opacity .25s}
+ & .stream-picks337 img{inset:0;margin:auto;box-sizing:border-box;width:auto;height:auto;max-width:100%;max-height:100%;border:1px solid color-mix(in srgb,var(--q-key) 62%,transparent)}
+ & .stream-picks337 button:is(:hover,[aria-current=true]){opacity:1}
+ & .stream-picks337 button[aria-current=true] img{border:2px solid var(--q-key);box-shadow:0 0 18px color-mix(in srgb,var(--q-key) 46%,transparent)}
+ & .stream-picks337 button[aria-current=true]{box-shadow:none}
  & .stream-body337{line-height:1.65;max-height:3.3em;overflow:hidden;text-align:center;color:var(--q-fg);overflow-wrap:anywhere}
  & .stream-body337 p{font-size:1rem;line-height:1.65;white-space:pre-line;margin:0}
  & .stream-body337 p+p{margin-top:.7em}
@@ -536,6 +550,18 @@ html[data-home337] #root .sod29-root.royal-shell.surface-home .hl29 #arrivals .s
  & .stream-toggle337{width:100%}
  & .stream-toggle337 svg{height:16px;width:16px}
  & .stream-toggle337[aria-expanded=true] svg{transform:rotate(180deg)}
+}
+
+/* On a wide screen the words stand beside the picture, so neither side of the room is empty. */
+@media (min-width:900px){
+ html[data-home337] #root .sod29-root.royal-shell.surface-home .hl29 #arrivals .stream337{
+  & .rail337 .r29-picture{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:40px;padding-inline:4%}
+  & .rail337 .r29-picture-frame{height:min(58svh,520px)}
+  & .rail337 .r29-num bdi{font-size:2.7rem;line-height:1.1}
+  & .rail337 .r29-num::before,& .rail337 .r29-num::after{width:26px}
+  & .rail337 .r29-picture-title{font-size:1.4rem}
+  & .stream-caption337[data-open=false] .stream-body337{max-height:6.6em}
+ }
 }
 
 /* The old crown hung into the page and every room kept 56px clear for it, on top of the room's own padding.

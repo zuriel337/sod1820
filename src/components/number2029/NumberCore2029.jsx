@@ -213,6 +213,7 @@ export default function NumberCore2029({
   onOpenZero,
   onOpenPage,
   onOpenWorld,
+  personalActions = null,
   onOpenJourney,
   onOpenLife,
   onOpenHeichal,
@@ -791,6 +792,7 @@ export default function NumberCore2029({
 
     </section>}
 
+    {compact ? personalActions : null}
     {compact ? <footer className="sod29-number-core2029-foot sod29-number-dashboard-actions">
       {onOpenJourney ? <button type="button" onClick={onOpenJourney}>🗺 {journeyLabel || "צא למסע"}</button>
         : onOpenWorld ? <button type="button" onClick={onOpenWorld}>🗺 עולם</button> : null}

@@ -1,0 +1,21 @@
+/* The entrance to the waterfall of hints: crown, medallion and falling water, in the open space of the Home. No box. */
+.hfg29{--r29-medal:148px;--tr29-water-light:color-mix(in oklab,var(--r29-sapphire) 40%,var(--r29-shine));position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;inline-size:min(100%,560px);block-size:var(--hfg-place);margin-inline:auto;box-sizing:border-box;text-align:center;text-decoration:none;color:var(--q-fg)}
+.hfg29-crown{inline-size:82px;aspect-ratio:1;margin-block-end:-16px;position:relative;z-index:1;flex:none;background:url("../research/media/treasury/crown.webp") center/contain no-repeat;filter:drop-shadow(0 8px 10px color-mix(in srgb,black 60%,transparent)) drop-shadow(0 0 22px color-mix(in srgb,var(--r29-gold) 30%,transparent))}
+.hfg29-seat{position:relative;flex:none;display:grid;place-items:center;inline-size:var(--r29-medal);block-size:var(--r29-medal);border-radius:50%;font-size:23px;line-height:1.15;font-weight:700;color:color-mix(in oklab,var(--r29-gold) 62%,var(--r29-shine));background:radial-gradient(circle at 36% 20%,color-mix(in oklab,var(--r29-sapphire) 92%,black),color-mix(in oklab,var(--r29-sapphire) 76%,black) 46%,color-mix(in oklab,var(--r29-sapphire) 48%,black) 100%);box-shadow:0 14px 34px -8px black,0 0 60px color-mix(in srgb,var(--r29-sapphire) 80%,transparent)}
+.hfg29-seat::before{content:"";position:absolute;inset:-6%;background:url("../research/media/treasury/seat.webp") center/contain no-repeat;pointer-events:none;transition:filter .3s}
+.hfg29-seat>span{position:relative;inline-size:min-content}
+.hfg29-fall{display:block;flex:none;block-size:110px}
+.hfg29-words{position:absolute;inset-block-end:0;inset-inline:0;font-size:16px;line-height:1.5;color:var(--q-fg)}
+.hfg29:hover .hfg29-seat::before{filter:brightness(1.18) saturate(1.1)}
+.hfg29:hover .hfg29-words{color:var(--q-key)}
+.hfg29:focus-visible{outline:none}
+.hfg29:focus-visible .hfg29-seat{outline:2px solid var(--q-key);outline-offset:14px}
+/* The river's own drawing: the still one is seen first, the living water covers it. */
+.hfg29 .tr29-water{position:absolute;inset:0;z-index:-1;overflow:clip;pointer-events:none;mask-image:linear-gradient(#000 calc(100% - 90px),transparent calc(100% - 8px))}
+.hfg29 .tr29-water :is(svg,canvas){position:absolute;inset:0 auto auto 0;inline-size:100%;block-size:100%}
+.hfg29 .tr29-water[data-water="live"] svg{visibility:hidden}
+.hfg29 .tr29-water i{position:absolute;visibility:hidden}
+.hfg29 .tr29-water .is-glow{stroke:var(--r29-sapphire);opacity:.16}
+.hfg29 .tr29-water .is-bank{stroke:var(--r29-gold)}
+.hfg29 .tr29-water .is-water{stroke:color-mix(in oklab,var(--r29-sapphire) 62%,black)}
+.hfg29 .tr29-water .is-light{stroke:var(--tr29-water-light);opacity:.2}

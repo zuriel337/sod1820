@@ -2679,6 +2679,7 @@
     "נסו שוב",
     "נפתלי בנט",
     "סגירה",
+    "סגירה ⌃",
     "סגירת החלפת התמונה",
     "סגירת חלון חיבור החשבון הישן",
     "סגירת טופס ההתחברות",
@@ -2899,6 +2900,7 @@
     "סגור",
     "סגור תמונה",
     "סגירה",
+    "סגירה ⌃",
     "סגירת החלפת התמונה",
     "סגירת חלון חיבור החשבון הישן",
     "סגירת טופס ההתחברות",
@@ -2918,8 +2920,7 @@
     "צבע כחול",
     "ציטוט מההודעה",
     "צירוף קובץ או סרטון",
-    "קו תחתון",
-    "רגיל"
+    "קו תחתון"
    ],
    "tests": [
     "test/admin-home-dock-2029.browser.mjs",
@@ -3895,6 +3896,7 @@
     "test/post-reading-style-graph-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs",
+    "test/world-realm-2029.test.mjs",
     "test/writer-public-documents-20261122.test.mjs",
     "tests/g4-public-core-release.spec.cjs"
    ]
@@ -5562,9 +5564,9 @@
     "test/public-calculator-canonical-compatibility.test.mjs",
     "test/public-reading-middleware-entry.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
+    "test/research-numbers-2029.test.mjs",
     "test/research-reading-admission-2029.test.mjs",
-    "test/royal-connected-assets-2029.test.mjs",
-    "test/site-action-routes-2029.test.mjs"
+    "test/royal-connected-assets-2029.test.mjs"
    ]
   },
   {
@@ -5915,6 +5917,7 @@
     "לנסות שוב",
     "לעיגול העולם",
     "מה המדדים האלה אומרים?",
+    "מה הקהילה חוקרת",
     "מלח",
     "מלך ישראל",
     "ממצאים במקור",
@@ -6020,7 +6023,8 @@
     "posts_by_number_strict",
     "record_referral",
     "research_state_apply_ops_v1",
-    "research_state_snapshot_v1"
+    "research_state_snapshot_v1",
+    "world_gematria_lexical_lookup_v1"
    ],
    "writes": [
     "channel_updates.insert",
@@ -6429,6 +6433,7 @@
     "community_feed_page_v2",
     "community_reply_counts",
     "community_thread_updates",
+    "fn_method_profile",
     "ingest_event",
     "notification_prefs_guest_get_v1"
    ],
@@ -6445,7 +6450,8 @@
     "test/public-history-reading-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs"
+    "test/site-navigation-destinations-2029.browser.mjs",
+    "test/world-realm-2029.test.mjs"
    ]
   },
   {
@@ -6466,6 +6472,7 @@
     "community_feed_page_v2",
     "community_reply_counts",
     "community_thread_updates",
+    "fn_method_profile",
     "ingest_event",
     "notification_prefs_guest_get_v1"
    ],
@@ -6537,13 +6544,18 @@
    ],
    "rpcs": [
     "ai_signal",
-    "fn_method_profile",
-    "fn_number_lookup",
-    "fn_zero_scale",
-    "gematria_api",
-    "ingest_event",
+    "claim_daily_credit",
+    "claim_my_founding_grants",
+    "claim_research_lead",
+    "claim_wa_activity_credits",
+    "fn_research_path_append_v1",
+    "fn_research_path_fork_v1",
+    "fn_research_path_resume_v1",
+    "link_visitor_identity",
     "notification_prefs_guest_get_v1",
-    "posts_by_number_strict",
+    "record_referral",
+    "research_state_apply_ops_v1",
+    "research_state_snapshot_v1",
     "watch_toggle"
    ],
    "writes": [
@@ -6575,19 +6587,24 @@
     "trail_members.insert",
     "trails.insert",
     "trails.update",
-    "user_activity.insert"
+    "user_activity.insert",
+    "user_notes.upsert",
+    "users.update"
    ],
    "buttons": [
+    "×",
     "ביטול מעקב",
     "הגדלת תמונת השיתוף",
     "העתק קישור",
     "הפעל התראות",
-    "למקור ולהקשר",
-    "לנסות שוב",
+    "חלונית המספר",
     "מעקב ייפתח בהמשך",
     "מעקבים והתראות אינם פעילים בגרסת הקריאה",
+    "ניקוי",
     "נסו שוב",
     "סגירה",
+    "סגירת התיעוד",
+    "פתיחת התמונה בגודל המקורי",
     "שתף",
     "שתף כתמונה"
    ],
@@ -6597,8 +6614,10 @@
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-admin-admission.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
+    "test/reality-treasury-2029.test.mjs",
+    "test/research-numbers-2029.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs",
-    "tests/g4-public-core-release.spec.cjs"
+    "test/world-realm-2029.test.mjs"
    ]
   },
   {
@@ -9329,6 +9348,7 @@
     "/2029/posts",
     "/posts",
     "/research",
+    "/reality",
     "/cross",
     "/languages",
     "/login",
@@ -9393,6 +9413,7 @@
     "/2029/posts",
     "/posts",
     "/research",
+    "/reality",
     "/cross",
     "/languages",
     "/login",
@@ -9452,6 +9473,7 @@
     "/2029/posts",
     "/posts",
     "/research",
+    "/reality",
     "/login",
     "/auth/callback",
     "/community/chat",
@@ -9517,6 +9539,7 @@
     "/2029/posts",
     "/posts",
     "/research",
+    "/reality",
     "/cross",
     "/languages",
     "/login",
@@ -9949,7 +9972,8 @@
     "/world",
     "/topic/:slug",
     "/research",
-    "/reality",
+    "/timeline",
+    "/broadcasts",
     "/2029/journey",
     "/post/:slug",
     "/books",
@@ -10013,7 +10037,6 @@
     "/world",
     "/topic/:slug",
     "/research",
-    "/reality",
     "/2029/journey",
     "/findings",
     "/heichal",
@@ -10050,6 +10073,7 @@
     "/world",
     "/topic/:slug",
     "/research",
+    "/reality",
     "/2029/journey",
     "/post/:slug",
     "/books",
@@ -10091,6 +10115,7 @@
     "/world",
     "/topic/:slug",
     "/research",
+    "/reality",
     "/2029/journey",
     "/post/:slug",
     "/books",
@@ -10128,6 +10153,7 @@
     "/world",
     "/topic/:slug",
     "/research",
+    "/reality",
     "/2029/journey",
     "/post/:slug",
     "/books",
@@ -10163,7 +10189,6 @@
     "/gallery",
     "/world",
     "/topic/:slug",
-    "/reality",
     "/findings",
     "/heichal",
     "/היכל",
@@ -10188,7 +10213,6 @@
     "/gallery",
     "/world",
     "/topic/:slug",
-    "/reality",
     "/post/:slug",
     "/code",
     "/heichal",
@@ -10297,7 +10321,6 @@
     "/timeline",
     "/broadcasts",
     "/archive",
-    "/reality",
     "/cross",
     "/languages",
     "/login",
@@ -10431,6 +10454,7 @@
     "/2029/posts",
     "/posts",
     "/research",
+    "/reality",
     "/cross",
     "/languages",
     "/login",
@@ -10556,7 +10580,6 @@
     "/community/calculator",
     "/world",
     "/topic/:slug",
-    "/reality",
     "/findings",
     "/heichal",
     "/היכל",
@@ -10607,6 +10630,7 @@
     "/2029/posts",
     "/posts",
     "/research",
+    "/reality",
     "/cross",
     "/languages",
     "/login",
@@ -10695,6 +10719,7 @@
     "/2029/posts",
     "/posts",
     "/research",
+    "/reality",
     "/login",
     "/auth/callback",
     "/community/chat",
@@ -10757,6 +10782,7 @@
     "/2029/posts",
     "/posts",
     "/research",
+    "/reality",
     "/login",
     "/auth/callback",
     "/community/chat",
@@ -11231,6 +11257,7 @@
   "world_gematria_lexical_lookup_v1": {
    "routes": [
     "/world",
+    "/topic/:slug",
     "/community/chat",
     "/community/researcher/:slug"
    ],
@@ -11686,7 +11713,7 @@
    "routesWithAnyTest": 2,
    "rpcs": 56,
    "tableWrites": 34,
-   "buttonLabels": 143
+   "buttonLabels": 144
   },
   "posts": {
    "routes": 9,
@@ -11707,7 +11734,7 @@
    "routesWithAnyTest": 13,
    "rpcs": 51,
    "tableWrites": 33,
-   "buttonLabels": 171
+   "buttonLabels": 175
   },
   "community": {
    "routes": 9,

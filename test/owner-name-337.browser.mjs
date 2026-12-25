@@ -40,7 +40,7 @@ async function read(path) {
   const page = await context.newPage();
   await page.goto(fixture.origin + path, { waitUntil: 'domcontentloaded' });
   await page.locator('main').first().waitFor({ timeout: 20000 });
-  for (let step = 0; step < 6; step++) { await page.evaluate(() => scrollBy(0, innerHeight)); await page.waitForTimeout(500); }
+  for (let step = 0; step < 10; step++) { await page.evaluate(() => scrollBy(0, innerHeight)); await page.waitForTimeout(500); }
   if (path === '/') { const field = page.locator('.h29-royal-search input'); await field.fill('לבדיקה'); await page.locator('.ssi29 a').first().waitFor({ timeout: 15000 }); }
   // What a person reads, and what a screen reader or a hovering pointer gets.
   const seen = await page.evaluate(() => [document.title, document.body.innerText, ...[...document.querySelectorAll('[alt],[title],[aria-label],meta[content]')].flatMap((el) => ['alt', 'title', 'aria-label', 'content'].map((key) => el.getAttribute(key) || ''))].join('\n'));

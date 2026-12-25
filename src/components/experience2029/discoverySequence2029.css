@@ -1,0 +1,53 @@
+/* A single gold river, station by station; open space, no cards. The entries are one slim row (dense row law). */
+.seq29 { --seq29-gold: color-mix(in oklab, var(--s29-brand-gold) 82%, var(--s29-ink)); max-width: 920px; margin: 0 auto; }
+.seq29-entries { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 18px; }
+.seq29-title { font-size: 15px; color: var(--seq29-gold); }
+.seq29-entry { display: inline-flex; align-items: baseline; gap: 8px; min-height: 44px; background: none; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--seq29-gold) 50%, transparent); color: inherit; font: inherit; font-size: 14px; text-decoration: none; cursor: pointer; padding: 6px 2px; }
+.seq29-entry b { font-size: 18px; color: var(--seq29-gold); }
+.seq29-entry[aria-expanded="true"] { border-bottom-width: 2px; }
+.seq29-river { padding: 6px 0 4px; }
+.seq29-river ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+/* The river runs between the stations, never through a number. */
+.seq29-station { position: relative; justify-self: center; text-align: center; width: min(100%, 380px); padding: 0 6px; }
+.seq29-station::before { content: ""; display: block; width: 2px; height: 46px; margin: 8px auto 10px; background: linear-gradient(180deg, transparent, var(--seq29-gold)); }
+.seq29-station::after { content: ""; position: absolute; top: 58px; left: 50%; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #fff1bd; box-shadow: 0 0 14px 5px color-mix(in srgb, var(--seq29-gold) 55%, transparent); }
+.seq29-value { margin: 0; font-size: clamp(40px, 11vw, 66px); line-height: 1.05; font-weight: 800; font-variant-numeric: tabular-nums; }
+.seq29-orbs { display: flex; justify-content: center; gap: clamp(10px, 4vw, 22px); padding: 8px 0 4px; }
+.seq29-orb { display: grid; place-items: center; width: clamp(78px, 25vw, 112px); aspect-ratio: 1; border-radius: 50%; font-size: clamp(44px, 14vw, 64px); font-weight: 800; color: #3d1d00; text-shadow: 0 1px 0 rgba(255, 244, 205, .7);
+  background: radial-gradient(circle at 34% 28%, #fffbe6 0 7%, #ffe08a 22%, #e8a52e 52%, #9a5a0c 82%, #5c3104); box-shadow: 0 0 0 1px rgba(255, 236, 170, .55), 0 0 34px 6px rgba(255, 170, 50, .34), 0 16px 26px -10px #000;
+  animation: seq29-drop .9s cubic-bezier(.2, 1.5, .4, 1) both; }
+.seq29-year { display: block; margin-top: 8px; font-size: clamp(44px, 14vw, 72px); font-weight: 800; letter-spacing: .06em; line-height: 1.15; color: transparent; background: linear-gradient(180deg, #fff3c4 15%, #e7bf63 55%, #b98a2e); -webkit-background-clip: text; background-clip: text; }
+.seq29-sum { display: block; white-space: nowrap; font-size: clamp(44px, 13vw, 68px); font-weight: 800; line-height: 1.05; color: var(--seq29-gold); font-variant-numeric: tabular-nums; text-shadow: 0 0 30px color-mix(in srgb, var(--seq29-gold) 45%, transparent); }
+.seq29-sum small { font-size: .42em; }
+.seq29-fork { display: block; width: 100%; height: auto; margin: 4px 0; fill: none; stroke: var(--seq29-gold); stroke-width: 1.5; }
+.seq29-fork path { stroke-dasharray: 1; }
+.seq29-parts { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+.seq29-parts > span { display: grid; justify-items: center; }
+.seq29-parts .seq29-value { color: var(--seq29-gold); }
+.seq29-phrase { margin: 4px 0 0; font-size: 24px; font-weight: 700; }
+.seq29-phrase small { font-size: 14px; color: var(--seq29-gold); font-weight: 400; }
+.seq29-peaks { color: var(--seq29-gold); width: min(100%, 340px); margin: 0 auto; }
+.seq29-station.is-addition .seq29-value { font-size: clamp(60px, 18vw, 110px); }
+.seq29-station summary { display: grid; justify-items: center; min-height: 44px; cursor: pointer; list-style: none; }
+.seq29-station summary::-webkit-details-marker { display: none; }
+.seq29-station summary:focus-visible { outline: 2px solid var(--seq29-gold); outline-offset: 4px; }
+.seq29-station summary .seq29-value { color: var(--seq29-gold); display: block; }
+.seq29-station summary .seq29-phrase { display: block; margin: 0; }
+.seq29-inside { padding-top: 6px; font-size: 14px; }
+.seq29-inside p { margin: 2px 0; }
+.seq29-inside a { color: var(--seq29-gold); display: inline-block; min-height: 28px; }
+.seq29-words { display: grid; gap: 2px; margin-top: 10px; font-size: 16px; line-height: 1.5; }
+.seq29-picture { display: block; width: min(100%, 300px); height: auto; margin: 0 auto; border-radius: 14px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--seq29-gold) 70%, transparent), 0 0 34px color-mix(in srgb, var(--seq29-gold) 30%, transparent); }
+.seq29-foot { display: flex; justify-content: center; gap: 20px; margin: 18px 0 0; }
+.seq29-foot a { color: var(--seq29-gold); }
+.seq29-foot button { background: none; border: 0; color: inherit; font: inherit; cursor: pointer; min-height: 44px; }
+.seq29-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 18px; }
+@keyframes seq29-in { from { opacity: 0; transform: translateY(18px); } }
+@keyframes seq29-drop { from { opacity: 0; transform: translateY(-46px) scale(.5) rotate(-120deg); } }
+@keyframes seq29-draw { from { stroke-dashoffset: 1; } }
+/* Motion answers a tap: the words settle in, the sum's branches are drawn and the peaks rise again. */
+.seq29 .sa29-peak { animation: none; }
+.seq29 details[open] > .seq29-inside { animation: seq29-in .35s ease both; }
+.seq29 details[open] .seq29-fork path { animation: seq29-draw .8s ease both; }
+.seq29 details[open] .sa29-peak { animation: sa29-rise .6s cubic-bezier(.2, .8, .2, 1) both; }
+@media (prefers-reduced-motion: reduce) { .seq29-orb, .seq29 details[open] > .seq29-inside, .seq29 details[open] .seq29-fork path, .seq29 details[open] .sa29-peak { animation: none; } }

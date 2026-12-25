@@ -106,7 +106,8 @@ const sourceFixture = { name: "source-fixture", setup(build) {
   });
 } };
 const compiled = await build({ stdin: { contents: app, resolveDir: process.cwd(), loader: "jsx" }, bundle: true, write: false,
-  format: "iife", loader: { ".css": "empty" }, plugins: [sourceFixture], define: { "process.env.NODE_ENV": '"production"' } });
+  // as in the public build: the community review flag is off, so its code is not in this bundle
+  format: "iife", loader: { ".css": "empty" }, plugins: [sourceFixture], define: { "process.env.NODE_ENV": '"production"', "import.meta.env.ROYAL_GROUP_REVIEW": "false" } });
 const html = '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;scroll-behavior:auto}</style><div id="root"></div><script src="/app.js"></script>';
 
 async function run(browser, base, { width, legacy, late }) {
