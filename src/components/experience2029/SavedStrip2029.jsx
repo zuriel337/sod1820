@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { useResearch } from "../../lib/research/ResearchProvider.jsx";
-import { recentKept, keptPlace } from "../../lib/research/savedStrip2029.js";
+import { emptyKept, recentKept, keptPlace } from "../../lib/research/savedStrip2029.js";
 import { workspaceResearchHref } from "../../lib/research/razielWorkspaceProjection2029.js";
 import "./royal2029.css";
 import "./savedStrip2029.css";
@@ -23,7 +23,7 @@ export default function SavedStrip2029({ limit = 4, currentHref = "", onOpen, on
   }, [guest, research.localOnlyResearch]);
   if (auth.loading) return null;
   const { rows, total } = recentKept(guest ? { saved: device.map(row => row.entity) } : research, { limit, currentHref });
-  if (!rows.length) return emptyText ? <p className="saved29-empty">{emptyText}</p> : null;
+  if (!rows.length) return emptyText ? <p className="saved29-empty" role={guest || research.syncStatus === "synced" ? undefined : "status"}>{emptyKept({ guest, syncStatus: research.syncStatus, emptyText })}</p> : null;
   return <section className="r29 saved29" aria-label={heading} data-saved-strip={guest ? "device" : "account"}>
     <h3 className="saved29-h">{heading}<small>{keptPlace({ guest, syncStatus: research.syncStatus, syncPending: research.syncPending })}</small></h3>
     <ul>{rows.map(row => {

@@ -26,3 +26,10 @@ export function keptPlace({ guest, syncStatus, syncPending }) {
   if (guest) return "במכשיר הזה בלבד";
   return syncStatus === "synced" && !(syncPending > 0) ? "שמור בחשבון" : ["auth_loading", "loading"].includes(syncStatus) ? "קורא מהחשבון…" : syncPending > 0 ? "ממתין לאישור החשבון" : "";
 }
+
+// "Nothing saved" is said only when it is known: on a guest's device, or after the account itself answered. Until then the line says what is happening.
+export function emptyKept({ guest, syncStatus, emptyText }) {
+  if (guest || syncStatus === "synced") return emptyText;
+  return ["error", "conflict", "local_error", "local_recovery_required"].includes(syncStatus)
+    ? "לא הצלחנו לקרוא את השמורים מהחשבון כרגע. הם לא נמחקו." : "קורא את השמורים מהחשבון…";
+}

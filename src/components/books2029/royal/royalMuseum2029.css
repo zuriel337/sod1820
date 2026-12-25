@@ -5,7 +5,7 @@
 .arb29{
   --arb-ground:var(--royal-ground);--arb-sky:linear-gradient(#0a1238 0,#151b58 46rem,#3a357f 92rem,#1a1d5e 140rem,#0a1238 200rem);
   --arb-ink:#fff1d0;--arb-soft:#cdd1f3;--arb-fleck:var(--royal-gold);--arb-line:#6e70b8;--arb-face:#1c2370;--arb-face-hover:#2c3490;
-  --arb-pick:var(--royal-gold);--arb-pick-ink:var(--royal-on-gold);--arb-focus:#fff1d0;--arb-cross:#2a3188;--arb-net:#8f92dc;--arb-print:#ff9d7e;--arb-spell:#9fe0d2;
+  --arb-pick:var(--hall-pick,#2f56c9);--arb-pick-ink:var(--hall-pick-ink,#fff);--arb-focus:#fff1d0;--arb-cross:#2a3188;--arb-net:#8f92dc;--arb-print:#ff9d7e;--arb-spell:#9fe0d2;
   --arb-stone-1:#f3d7a2;--arb-stone-2:#e8ae6c;--arb-stone-3:#dd8f78;--arb-stone-4:#bfa0dc;--arb-stone-5:#93adf4;--arb-stone-shade:#1d2068;--arb-stone-lit:#fffaf0;
   --arb-glow:#ffbe64;--arb-glow-solid:#ffbe64;--arb-label:#fff1d0;--arb-label-soft:#cdd1f3;--arb-hush-high:#aeb4f4;--arb-hush-low:#3d44a6;--arb-glass:#fff8e6;--arb-glass-ink:#141b52;--arb-glass-mark:#b0380f;
   --arb-display:Rubik,"Sod Rubik Fallback",Arial,sans-serif;--arb-read:"Noto Sans Hebrew","Sod Hebrew Fallback",Rubik,Arial,sans-serif;
@@ -38,20 +38,20 @@
 .arb29 :is(button,summary){cursor:pointer}
 .arb29 .sod-share-actions{--s29-muted:var(--arb-soft)}
 /* The buttons are the one family of the site (royal2029.css); the room only gives that family its light. */
-.arb29 .r29-btn{--r29-control-round:6px;--r29-hue:var(--arb-line);--s29-line:var(--arb-line);--s29-panel:var(--arb-face);--s29-ink:var(--arb-ink);--s29-accent:var(--arb-pick);--s29-accent-btn:var(--arb-pick);--s29-on-accent-btn:var(--arb-pick-ink);font-size:1rem;font-weight:500;line-height:1.3}
+.arb29 .r29-btn{--r29-control-round:28px;--r29-hue:var(--arb-line);--s29-line:var(--arb-line);--s29-panel:var(--arb-face);--s29-ink:var(--arb-ink);--s29-accent:var(--arb-pick);font-size:1rem;font-weight:500;line-height:1.3}
 .arb29 .r29-btn.is-primary{font-weight:600}
 .arb29 button[aria-pressed=true]{background:var(--arb-pick);border-color:var(--arb-pick);color:var(--arb-pick-ink)}
 .arb29 button:disabled{opacity:.55;cursor:default}
 .arb29 :focus-visible{outline:3px solid var(--arb-focus);outline-offset:3px}
-.arb29 :is(.arb29-switch,.arb29-actions,.arb29-quick,.arb29-build-list){display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.arb29 .arb29-switch{gap:0}.arb29 .arb29-switch button{border-radius:0;margin-inline-start:-1px}.arb29 .arb29-switch button:first-child{border-start-start-radius:6px;border-end-start-radius:6px;margin:0}.arb29 .arb29-switch button:last-child{border-start-end-radius:6px;border-end-end-radius:6px}
+.arb29 :is(.arb29-switch,.arb29-actions,.arb29-quick,.arb29-build-list){display:flex;flex-wrap:wrap;justify-content:center;gap:8px;align-items:center}
+.arb29 .arb29-switch{gap:0}.arb29 .arb29-switch button{border-radius:0;margin-inline-start:-1px}.arb29 .arb29-switch button:first-child{border-start-start-radius:28px;border-end-start-radius:28px;margin:0}.arb29 .arb29-switch button:last-child{border-start-end-radius:28px;border-end-end-radius:28px}
 .arb29 canvas{display:block;width:100%;touch-action:pan-y}
 
 /* the gate: the title is cut from the 1905 title page */
-.arb29-gate{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);align-items:center;gap:10px clamp(24px,4vw,64px)}.arb29-gate>h1{grid-row:1/3}
+.arb29-gate{display:grid;justify-items:center;text-align:center;gap:10px}
 .arb29 .arb29-title{display:block;font:740 clamp(3rem,6.2vw,5.4rem)/1.05 var(--arb-display);letter-spacing:-.02em;white-space:nowrap;color:var(--arb-ink)}
-.arb29-gate>p{max-width:56ch;color:var(--arb-soft)}
-.arb29-gate-tools{display:flex;gap:10px;flex-wrap:wrap}.arb29 a.arb29-hall-link{min-height:44px;padding:0 8px;display:inline-flex;align-items:center;color:var(--arb-ink);text-underline-offset:5px}
+.arb29-gate>p{max-width:72ch;text-wrap:balance;color:var(--arb-soft)}
+.arb29-gate-tools{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.arb29 a.arb29-hall-link{min-height:44px;padding:0 8px;display:inline-flex;align-items:center;color:var(--arb-ink);text-underline-offset:5px}
 .arb29-wave{grid-column:1/-1;height:20px;background:var(--arb-fleck);-webkit-mask:url("/book-data/ahavat-torah.royal-wave.webp") center/auto 100% round;mask:url("/book-data/ahavat-torah.royal-wave.webp") center/auto 100% round;-webkit-mask-repeat:round no-repeat;mask-repeat:round no-repeat}
 .arb29-opening{min-height:900px;display:grid;place-content:center;justify-items:center;gap:14px}
 .arb29-wait{padding:80px 0;text-align:center;color:var(--arb-soft)}
@@ -158,7 +158,7 @@
 
 /* after the room */
 .arb29-carry,.arb29-journeys,.arb29-findings,.arb29-numbers{margin-top:clamp(40px,6vw,76px);display:grid;gap:16px}
-.arb29-carry{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px 28px}.arb29-carry>div{display:flex;flex-wrap:wrap;gap:8px}.arb29 [data-personal-save]{margin:0}.arb29 [data-personal-save] small{font-size:1rem;color:var(--arb-soft)}
+.arb29-carry{justify-items:center;text-align:center;gap:12px}.arb29-carry>div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.arb29 [data-personal-save]{margin:0}.arb29 [data-personal-save] small{font-size:1rem;color:var(--arb-soft)}
 .arb29-journeys ul{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}.arb29-journeys li+li{border-inline-start:1px solid var(--arb-line)}
 .arb29-journeys button{width:100%;height:100%;padding:14px 18px;border:0;background:none;display:grid;gap:6px;align-content:start;text-align:start}.arb29-journeys b{font-size:1.45rem;line-height:1.2;font-weight:700}.arb29-journeys button span{color:var(--arb-soft);line-height:1.4}.arb29-journeys i{display:flex;gap:6px;margin-top:6px;color:var(--arb-fleck)}
 .arb29-journeys button[aria-current]{background:var(--arb-face)}@media(hover:hover){.arb29-journeys button:hover{background:var(--arb-face)}}
@@ -175,14 +175,12 @@
 .arb29-leaf{overflow:auto;background:var(--arb-face);color:var(--arb-ink)}.arb29-leaf>div{width:100%;margin-inline:auto}.arb29-leaf[data-near]>div{width:190%}.arb29-leaf .book-pdf-page29{height:auto;overflow:visible;min-height:60vh;--s29-text:#222}
 
 /* מצפה: the instruments first, the ceremony second */
-.arb29[data-mode=observatory]{font-size:1rem}.arb29[data-mode=observatory] .arb29-title{font-size:clamp(2rem,3.4vw,2.9rem)}.arb29[data-mode=observatory] .arb29-gate>p{display:none}.arb29[data-mode=observatory] .arb29-gate{grid-template-columns:auto auto;justify-content:space-between}.arb29[data-mode=observatory] .arb29-gate>h1{grid-row:auto}.arb29[data-mode=observatory] .arb29-wave{height:10px}
+.arb29[data-mode=observatory]{font-size:1rem}.arb29[data-mode=observatory] .arb29-title{font-size:clamp(2rem,3.4vw,2.9rem)}.arb29[data-mode=observatory] .arb29-gate>p{display:none}.arb29[data-mode=observatory] .arb29-wave{height:10px}
 .arb29[data-mode=observatory] .arb29-lenses small{display:none}.arb29[data-mode=observatory] .arb29-lenses button{min-height:44px}.arb29[data-mode=observatory] .arb29-lenses b{font-size:1.12rem}
 @media(min-width:1180px){.arb29[data-mode=observatory] .arb29-room{grid-template-columns:172px minmax(0,1fr) 380px;gap:28px}}
 .arb29[data-mode=observatory] :is(.arb29-portions i,.arb29-bars i,.arb29-scale *,.arb29-seals path){transition:none}
 
 @media(max-width:1000px){
-  .arb29-gate{grid-template-columns:minmax(0,1fr)}.arb29-gate>h1{justify-self:center;grid-row:auto}
-  .arb29[data-mode=observatory] .arb29-gate{grid-template-columns:minmax(0,1fr)}
   .arb29-step{justify-content:space-between;flex:1 1 100%}
   .arb29-room,.arb29[data-mode=observatory] .arb29-room{grid-template-columns:minmax(0,1fr);gap:16px}
   .arb29-lenses{display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;margin-inline:calc(50% - 50vw);padding:2px 16px 8px}.arb29-lenses>div{display:contents}.arb29-lenses h2{display:none}
@@ -204,3 +202,5 @@
 }
 @media(prefers-reduced-motion:reduce){.arb29 *,.arb29 *::before{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media(forced-colors:active){.arb29-wave{background:CanvasText;forced-color-adjust:none}.arb29 button[aria-pressed=true]{background:Highlight!important;color:HighlightText!important;forced-color-adjust:none}.arb29-portions i,.arb29-bars i,.arb29-here,.arb29-here::before{forced-color-adjust:none}}
+/* The way back to the station of a journey: one thin line above the title, as wide as its words. */
+.arb29-return a{display:inline-flex;align-items:center;max-width:100%;min-height:44px;color:var(--arb-ink);text-decoration:underline;text-decoration-color:var(--arb-fleck);text-decoration-thickness:2px;text-underline-offset:7px}

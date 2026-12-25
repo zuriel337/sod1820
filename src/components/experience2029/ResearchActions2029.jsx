@@ -35,7 +35,7 @@ export default function ResearchActions2029({expression,method,label,result,root
       shell.openWorkspace?.();
       return;
     }
-    if(!research.researchWorkspaceActive)return inform("תיק המחקר אינו זמין כעת");
+    // Research and pin belong to every signed-in member, on every page (53c696ac, decision 2); the provider admits the action.
     const ok=pin?research.togglePin?.(finding):research.addToResearch?.(finding);
     inform(ok?(pin?(pinned?"ההצמדה הוסרה":"הוצמד"):"נוסף למחקר"):"הפעולה לא בוצעה. נסו שוב.");
   }
