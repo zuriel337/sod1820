@@ -41,7 +41,8 @@ const book = (slug, title, line) => ({ follows: `product:book:${slug}`, title, l
 /** Every room of the Hall by its id: its name, its one sentence and the availability that decides about it. */
 export const HALL_ROOMS = Object.freeze({
   ...Object.fromEntries(HALL_REGISTRATIONS.map(item => [item.surfaceId.slice(hallProductId("").length), { follows: null, title: item.product.title, line: item.product.line, availability: item.availability }])),
-  cipher: other("product:els", "הצופן התנ״כי", "כותבים מילה, מחפשים אותה בדילוגי אותיות בתנ״ך, ורואים אותה בתוך המטריצה."),
+  // Open to use and still being built: the Hall says so beside its name (ZURIEL 25.12.2026). The availability itself stays that of the cipher.
+  cipher: { ...other("product:els", "מעבדות הצופן", "כותבים מילה, מחפשים אותה בדילוגי אותיות בתנ״ך, ורואים אותה בתוך המטריצה."), badge: "בבנייה" },
   ahavat: book("ahavat-torah", "אהבת תורה", "קוראים את הספר, נכנסים למוזיאון שלו ורואים איך המחבר סופר את התורה."),
   families: other("product:books", "ספריית הספרים המלכותית", "בוחרים ספר מקור מן המדף, עם הסבר לכל עמוד."),
   raziel: other("product:raziel", "רזיאל", "מלווה מחקר שעונה מתוך המקורות של האתר."),

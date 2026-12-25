@@ -83,3 +83,9 @@ test("every calculation space has its picture, in one order for the laboratory, 
   assert.deepEqual(JSON.parse(order), SPACES.map(s => s.id)); assert.deepEqual(JSON.parse(hall.replaceAll("'", '"')), SPACES.map(s => s.room));
   for (const light of ["dark", "light", "parchment"]) { const file = readFileSync(new URL(`../src/components/heichal/methods/art/rooms-${light}.webp`, import.meta.url)); assert.ok(file.length > 20000 && file.length < 200000, `${light} ${file.length}`); }
 });
+test("the cipher stands in the Hall as the cipher laboratories, marked as being built, still open and still found by its old name", async () => {
+  const { HALL_ROOMS } = await import("../src/data/hallRegistrations2029.js"), { findRooms, roomOpen } = await import("../src/components/heichal/royal20/destinations.js"), { SPACES } = await import("../src/components/heichal/methods/spaces.js");
+  const { title, badge } = HALL_ROOMS.cipher, space = SPACES.find(s => s.id === "cipher");
+  assert.deepEqual([title, badge], ["מעבדות הצופן", "בבנייה"]); assert.deepEqual([space.title, space.badge], [title, badge]);
+  assert.equal(roomOpen("cipher", {}), true); for (const q of ["הצופן התנ״כי", "הצופן", "מעבדות הצופן"]) assert.ok(findRooms(q, {}).some(r => r.id === "cipher"), q);
+});

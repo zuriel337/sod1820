@@ -24,6 +24,7 @@ const listedHere=item=>item.kind==="hall"||item.href==="/heichal"
 const emblem=(name)=><Icon name={name} size={24}/>
 // A room that has an alcove of its own is shown by its picture, the same one it has inside the laboratory (methods/art, in the order of SPACES).
 const ALCOVES=['gematria','gatam','math','cross','tanakh','methods','cipher']
+const badge=r=>r.badge?<> <em className="badge21">{r.badge}</em></>:null
 const alcove=r=>ALCOVES.includes(r.id)?<i className="alcove21" aria-hidden="true" style={{'--at':ALCOVES.indexOf(r.id)}}/>:null
 // Illustrations of planned relationships. These never generate a finding.
 function Motif({r}){
@@ -91,14 +92,14 @@ export default function Hall({go,openWorkspace}){
  const found=clean(query)?findRooms(query,locks):null
  const books=!room&&inBooks(wing,locks),direct=straight(room,base,locks)
  const list=found||listed(wing,locks)
- const row=r=><button data-action-id="hall.room" key={r.id} className="line21" data-room-id={r.id} onClick={()=>select(wingOf(r),r)}>{alcove(r)||emblem(r.icon)}<b>{r.title}<small>{r.summary}</small></b><Arrow/></button>
+ const row=r=><button data-action-id="hall.room" key={r.id} className="line21" data-room-id={r.id} onClick={()=>select(wingOf(r),r)}>{alcove(r)||emblem(r.icon)}<b>{r.title}{badge(r)}<small>{r.summary}</small></b><Arrow/></button>
  const upTo=back?back.title:'היכל המחקר'
  if(direct)return <Navigate replace to={direct} state={state}/>
  const up=<button data-action-id="hall.crumb" onClick={()=>select()}>{!room&&<Icon name="back" size={16}/>}היכל המחקר</button>
  return <>{books&&<React.Suspense fallback={<div className="src-wait"/>}><Sources title={wing.title} up={up} state={state}/></React.Suspense>}
  <section id="hall21" dir="rtl"><div className={'court21 '+(wing?'wing21-'+wing.id:'home21')}><div className={books?"gate-body src-tools":"gate-body"} ref={court}>
  {wing&&!books?<div className="crumb21">{up}{room&&back&&<><span aria-hidden="true"><bdi dir="ltr">‹</bdi></span><button onClick={()=>select(wing)}>{wing.title}</button></>}</div>:null}
- {room?<section className="detail21" data-room={room.id}><h1>{room.title}</h1><Detail r={room} run={run} open={roomOpen(room.id,locks)}/><Steps2029 label="בין חדרי האגף" {...around(listed(open.find(w=>w.id===wing.id),locks),room.id,id=>select(wing,allRooms.find(r=>r.id===id)))} first="החדר הראשון" last="החדר האחרון"><button data-action-id="hall.return" className="return21" onClick={()=>select(back)}>חזרה אל {upTo}</button></Steps2029></section>:<>
+ {room?<section className="detail21" data-room={room.id}><h1>{room.title}{badge(room)}</h1><Detail r={room} run={run} open={roomOpen(room.id,locks)}/><Steps2029 label="בין חדרי האגף" {...around(listed(open.find(w=>w.id===wing.id),locks),room.id,id=>select(wing,allRooms.find(r=>r.id===id)))} first="החדר הראשון" last="החדר האחרון"><button data-action-id="hall.return" className="return21" onClick={()=>select(back)}>חזרה אל {upTo}</button></Steps2029></section>:<>
  {!wing&&roomOpen('methods',locks)?<React.Suspense fallback={<div className="ask21"/>}><Discovery {...{go,base,state,query,search,Field}}/></React.Suspense>:<>
  {books?<h2>כלים שעובדים על המקורות</h2>:<h1>{wing?wing.title:'היכל המחקר'}</h1>}
  {wing&&!books&&!found&&<div className="art21 wing-art21" aria-hidden="true">{emblem(wing.icon)}</div>}

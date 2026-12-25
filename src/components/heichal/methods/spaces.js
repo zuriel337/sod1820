@@ -3,6 +3,7 @@
 import { calcGem } from "../../../lib/gematriaCore.js";
 import { factorIntegerBounded, primeContextForNumber } from "../../../lib/research/numberMathProfile.js";
 import { fmt } from "../../../lib/research/textMethods2029/model.js";
+import { HALL_ROOMS } from "../../../data/hallRegistrations2029.js";
 import { chapterOf, placeOf } from "../../../lib/research/textMethods2029/palace.js";
 import { met } from "../../../lib/research/textMethods2029/topic.js";
 import { roomOpen } from "../royal20/destinations.js";
@@ -15,7 +16,7 @@ export const SPACES = [
   { id: "cross", room: "cross", title: "הצלבות", hint: "ביטויים עם אותו ערך", say: "ביטויים ששווים לנושא ביותר משיטה אחת, מתוך 1,265 ביטויים.", frame: "cross" },
   { id: "chapters", room: "tanakh", title: "התנ״ך", hint: "929 פרקים וחלונות", say: "הפרקים שבהם זה כתוב, והפסוקים עצמם.", frame: "tanakh", stop: 6, enter: "לפרקים ולפסוקים" },
   { id: "methods", room: "methods", title: "16 שיטות", hint: "מספר אהבת תורה", say: "שואלים על הנושא, משלבים שיטות, ורואים מה עמד בבדיקה ומה לא.", stop: 7, enter: "לשיטות ולתוצאות" },
-  { id: "cipher", room: "cipher", title: "הצופן", hint: "דילוגי אותיות", say: "מחפשים את הנושא בדילוגי אותיות בתנ״ך." },
+  { id: "cipher", room: "cipher", title: HALL_ROOMS.cipher.title, badge: HALL_ROOMS.cipher.badge, hint: "דילוגי אותיות", say: "מחפשים את הנושא בדילוגי אותיות בתנ״ך." },
 ];
 export const PLACES = ["ההיכל", "השער", "חדר המחקר", "הערך", "הצורה", "המספר", "הפרקים", "האימות"], LAST_STOP = PLACES.length - 1;
 export const openSpaces = locks => SPACES.filter(s => roomOpen(s.room, locks));
