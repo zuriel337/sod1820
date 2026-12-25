@@ -93,6 +93,12 @@ is "$(Q -c "update channel_updates set status='hidden' where id='00000000-0000-0
 Q -c "update channel_updates set status='intake' where id='00000000-0000-0000-0000-000000000002'; update channel_updates set group_source_intake_public=true where id='00000000-0000-0000-0000-000000000002'"
 run 02-label.sql
 is "$(public_view)" "$V0" '02 can run again for the rows that arrived later'
+run 02-label.rollback-last.sql   # an empty repeat is undone without touching the first run
+is "$(public_view)" "$V0" 'undoing the repeat keeps what a visitor sees'
+S2=$(state); Q -c "insert into channel_updates(id,text,source,status,channel,group_source_intake_public,ext_msg_id,credit,created_at) values ('00000000-0000-0000-0000-000000000009','הגיעה אחר כך','auto','private','torat-haremez',true,'m9','אורח',now())"
+run 02-label.sql; is "$(Q -c "select status from channel_updates where ext_msg_id='m9'")" intake 'the repeat names a message that arrived between'
+run 02-label.rollback-last.sql; is "$(Q -c "select status from channel_updates where ext_msg_id='m9'")|$(Q -c "delete from channel_updates where ext_msg_id='m9'")$(state)" "private|$S2" 'and undoing the repeat returns only that message; the first run stays'
+no 'the first run cannot be undone by the file of the repeat' run 02-label.rollback-last.sql
 no '01 cannot be undone while rows carry the new words' run 01-states.rollback.sql
 run 02-label.rollback.sql
 is "$(state)|$(Q -c "select count(private_reason) from research_objects")" "$S0|0" '02 rollback returns every row, marker included'
