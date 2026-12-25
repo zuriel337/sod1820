@@ -11,9 +11,9 @@ import { name } from "../../../lib/research/textMethods2029/words.js";
 import { to } from "./address.js";
 import Steps2029, { around } from "../Steps2029.jsx";
 import Icon from "../../experience2029/NavigationIcon2029.jsx";
-import HallRow2029 from "../HallRow2029.jsx";
 import Keep from "./Keep.jsx";
 import LabFrame from "./LabFrame.jsx";
+import { hallOf } from "../../books2029/royal/walk/hallArt.js";
 import { Clock, Front, useWide } from "./Palace.jsx";
 import Topic from "./Topic.jsx";
 import { SPACES, cipherHref, figureOf, openSpaces, primesLine, saidOf } from "./spaces.js";
@@ -26,7 +26,8 @@ export function Ask({ asked, busy, ask, label = "לחקור" }) {
   const [typed, type] = useState(asked), topic = useMemo(() => readTopic(typed), [typed]); useEffect(() => { type(asked); }, [asked]);
   return <form className="tp-ask en-ask" role="search" onSubmit={e => { e.preventDefault(); if (topic.kind !== "none") ask(typed.trim()); }}><label className="write337"><span className="mt-hide">מה חוקרים? מילה, ביטוי, פרק או מספר</span><input value={typed} onChange={e => type(e.target.value)} maxLength={90} dir="rtl" enterKeyHint="search" placeholder="הקישו כאן מילה" /></label><button type="submit" className="r29-btn is-primary" disabled={topic.kind === "none" || busy}>{label}</button></form>;
 }
-export const Tries = ({ ask }) => <div className="pa-try"><span>למשל</span>{TRY.map(t => <button key={t} type="button" onClick={() => ask(t)}>{t}</button>)}</div>;
+/** `now` is the example that stands open already. */
+export const Tries = ({ ask, now }) => <div className="pa-try"><span>{now ? "לדוגמה" : "למשל"}</span>{TRY.map(t => <button key={t} type="button" aria-current={t === now ? "true" : undefined} onClick={() => ask(t)}>{t}</button>)}</div>;
 /** The two ways, side by side. The subject and the place pass with it. */
 export const Ways = ({ way, turn }) => <div className="on-ways" role="group" aria-label="איך נכנסים">{[["walk", "כמסע"], ["one", "בדרך הרגילה"]].map(([id, title]) => <button key={id} type="button" className="r29-btn is-quiet" aria-pressed={way === id} onClick={() => way !== id && turn(id)}>{id === "walk" && <Icon name="journey" size={20} />}{title}</button>)}</div>;
 
@@ -42,10 +43,10 @@ const Drums = ({ said }) => { const n = Math.max(1, said.results.length), w = Ma
 const Skips = ({ said }) => { const list = [...said.expression.replace(/ /g, "")].slice(0, 5); return <>{Array.from({ length: 45 }, (_, i) => { const x = 110 - (i % 9) * 12.5, y = 12 + Math.floor(i / 9) * 14, k = i % 10 === 2 ? Math.floor(i / 10) : -1; return k >= 0 && list[k] ? <text key={i} x={x} y={y + 5} fontSize="17">{list[k]}</text> : <circle key={i} data-empty cx={x} cy={y} r="1.3" />; })}</>; };
 const MOTIF = { letters: Letters, space: Shape, math: Stones, cross: Links, chapters: Shelf, methods: Drums, cipher: Skips };
 
-function Arcade({ spaces, said, at, open }) {
+function Arcade({ spaces, said, at, open, sample }) {
   return <nav className="on-arcade" data-slim={at ? "" : undefined} aria-label="מרחבי החישוב">{at && <button type="button" onClick={() => open("")}><i className="on-arch" aria-hidden="true" /><b className="on-all" aria-hidden="true">✦</b><span>הכול יחד</span></button>}
-    {spaces.map(s => { const f = said ? figureOf(s.id, said) : { lacks: s.hint }, Motif = MOTIF[s.id], drawn = !at && !f.lacks, body = <><i className="on-arch" aria-hidden="true"><Picture id={s.id} /></i><span>{s.title}</span>{at && s.badge && <em className="on-badge">{s.badge}</em>}{drawn && <em className="on-fig"><svg viewBox="0 0 120 76" aria-hidden="true">{f.waits ? <circle className="on-wait" cx="60" cy="42" r="22" /> : <Motif said={said} />}</svg>{!f.waits && f.big && <b>{f.big}</b>}</em>}{at && !f.lacks && !f.waits && f.big && <b>{f.big}</b>}{!at && (s.badge && !(said && f.lacks) ? <em className="on-badge">{s.badge}</em> : <small>{f.lacks || f.unit}</small>)}</>;
-      return s.id === "cipher" && !f.lacks ? <Link key={s.id} data-space={s.id} to={cipherHref(said)}>{body}</Link> : <button key={s.id} type="button" data-space={s.id} aria-current={at === s.id ? "true" : undefined} data-lacks={said && f.lacks ? "" : undefined} onClick={() => open(s.id)}>{body}</button>; })}</nav>;
+    {spaces.map(s => { const known = said && figureOf(s.id, said), f = known && !(sample && known.waits) ? known : { lacks: s.hint }, Motif = MOTIF[s.id], drawn = !at && !f.lacks, body = <><i className="on-arch" aria-hidden="true"><Picture id={s.id} /></i><span>{s.title}</span>{at && s.badge && <em className="on-badge">{s.badge}</em>}{drawn && <em className="on-fig"><svg viewBox="0 0 120 76" aria-hidden="true">{f.waits ? <circle className="on-wait" cx="60" cy="42" r="22" /> : <Motif said={said} />}</svg>{!f.waits && f.big && <b>{f.big}</b>}</em>}{at && !f.lacks && !f.waits && f.big && <b>{f.big}</b>}{!at && (s.badge && !(said && !sample && f.lacks) ? <em className="on-badge">{s.badge}</em> : <small>{f.lacks || f.unit}</small>)}</>;
+      return s.id === "cipher" && !f.lacks ? <Link key={s.id} data-space={s.id} to={cipherHref(said)}>{body}</Link> : <button key={s.id} type="button" data-space={s.id} aria-current={at === s.id ? "true" : undefined} data-lacks={said && !sample && f.lacks ? "" : undefined} onClick={() => open(s.id)}>{body}</button>; })}</nav>;
 }
 /** A number without a word: the document of the laboratories starts from letters, so its first facts stand here and the rest on its own page. */
 function NumberFacts({ number }) {
@@ -57,29 +58,29 @@ function NumberFacts({ number }) {
 const Verses = ({ on, set }) => <button type="button" className="r29-btn" aria-expanded={on} onClick={() => set(!on)}>{on ? "לסגור את הפסוקים" : "לפסוקים, לפי ביטוי וערך"}</button>;
 
 export default function One({ search, open, light }) {
-  const go = useNavigate(), wide = useWide(), locks = useLiveLocks(), address = useMemo(() => Object.fromEntries(new URLSearchParams(search)), [search]), asked = address.q || "", topic = useMemo(() => readTopic(asked), [asked]), state = useResearch(address, open), said = useMemo(() => saidOf(state, topic, address.r), [state, topic, address.r]), spaces = openSpaces(locks), at = spaces.find(s => s.id === address.in)?.id || "", space = spaces.find(s => s.id === at), busy = busyAt(state);
+  const go = useNavigate(), wide = useWide(), locks = useLiveLocks(), address = useMemo(() => Object.fromEntries(new URLSearchParams(search)), [search]), asked = address.q || "", sample = !asked, shown = asked || TRY[0], topic = useMemo(() => readTopic(shown), [shown]), wants = sample && ["chapters", "methods"].includes(address.in), full = useMemo(() => (sample ? { ...address, v: "one", q: shown } : address), [address, sample, shown]), state = useResearch(wants ? full : address, open), within = sample ? new URLSearchParams(full).toString() : search, said = useMemo(() => saidOf(state, topic, address.r), [state, topic, address.r]), spaces = openSpaces(locks), at = spaces.find(s => s.id === address.in)?.id || "", space = spaces.find(s => s.id === at), busy = busyAt(state);
   const [verses, setVerses] = useState(false), [calc, setCalc] = useState(null), [again, ring] = useState(0), kept = useRef(""), room = useRef(null), turned = useRef(false), move = (more, how) => go(to("methods", new URLSearchParams(Object.entries({ v: "one", q: asked, in: at, ...more }).filter(([, v]) => v)).toString()), { preventScrollReset: true, ...how });
   const inside = !!said?.expression && (["letters", "space", "cross", "math"].includes(at) || (at === "chapters" && verses)); if (inside) kept.current = at === "chapters" ? "tanakh" : at;
-  const enter = id => { if (id === at) return ring(again + 1); turned.current = true; setVerses(false); move({ in: id }); }, ask = q => { setVerses(false); move({ q, in: at }); };
+  const enter = id => { if (id === at) return ring(again + 1); turned.current = true; setVerses(false); move({ q: shown, in: id }); }, ask = q => { setVerses(false); move({ q, in: at }); };
   useEffect(() => { warm(); }, []);
   // The tool that was opened comes into sight; going back to all of them does not move the page.
   useEffect(() => { const el = room.current; if (!turned.current || !at || !el) return; turned.current = false; const top = el.getBoundingClientRect().top; if (top < 60 || top > window.innerHeight * .45) el.scrollIntoView({ block: "start", behavior: prefersReducedMotion() ? "auto" : "smooth" }); }, [at]);
   const chapter = i => move({ q: [...topic.words, chapterOf(i).name].join(", "), in: "chapters" }), lit = said ? [...(said.both.size ? said.both : said.lit)].sort((a, b) => a - b) : [], lacks = said && at ? figureOf(at, said).lacks : "";
   return <section className="on" aria-label="מחקר אחד בכל המרחבים">
-    <Ask {...{ asked, ask, busy }} />{!asked && <Tries ask={ask} />}
-    {said && <p className="on-read" role="status" data-busy={busy || undefined}>{busy ? nowDoing(state) : [KIND[topic.kind], said.opening ? "" : name(said.expression), topic.passages.join(" · "), (!said.expression || said.opening) && topic.number ? fmt(topic.number) : ""].filter(Boolean).join(" · ")}</p>}
+    <Ask {...{ asked, ask }} busy={busy && !sample} />{sample && <Tries ask={ask} now={shown} />}
+    {said && !sample && <p className="on-read" role="status" data-busy={busy || undefined}>{busy ? nowDoing(state) : [KIND[topic.kind], said.opening ? "" : name(said.expression), topic.passages.join(" · "), (!said.expression || said.opening) && topic.number ? fmt(topic.number) : ""].filter(Boolean).join(" · ")}</p>}
     {said?.opening && <p className="on-opens">{said.opening.from === "passage" ? <>חדרי האותיות נפתחים במילות הפתיחה של {said.opening.place}: <b>{name(said.expression)}</b></> : <>חדרי האותיות נפתחים במילה הראשונה בתנ״ך שזה הערך שלה: <b>{name(said.expression)}</b>, {said.opening.place}</>}</p>}
-    {said && <Keep {...{ said, at, q: asked }} calc={inside && ["letters", "space"].includes(at) ? calc : null} />}
-    {!asked && <HallRow2029 title="מעבדת הגילוי · היכל המחקר" />}
+    {said && <Keep {...{ said, at, q: shown }} still={sample} calc={inside && ["letters", "space"].includes(at) ? calc : null} />}
     {asked && !said && <p>אין כאן מילה, פרק או מספר לחקור.</p>}
     {state.step === "failed" && <p role="alert" className="pa-wait">הטקסט לא נטען, ולכן אין עדיין פרקים ותוצאות. <button type="button" className="en-quiet" onClick={() => go(0)}>נסו שוב</button></p>}
-    {(said || !asked) && <Arcade {...{ spaces, said, at, open: enter }} />}
-    <div className="on-room" ref={room} data-open={at || undefined}>{!said && !asked && space && <><div className="on-name"><h2>{space.title}</h2>{space.badge && <em className="on-badge">{space.badge}</em>}</div><p className="on-say">{space.say}</p><p className="on-lacks">כתבו נושא בשורה שלמעלה, או בחרו דוגמה, והוא ייפתח כאן.</p><Tries ask={ask} /></>}{said && space && <>
+    {said && <Arcade {...{ spaces, said, at, open: enter, sample }} />}
+    {sample && !at && <Link className="on-walk" to={to("methods", "v=walk&walk=0")}><img src={hallOf(light, wide).src} alt="" loading="lazy" decoding="async" /><span><Icon name="journey" size={22} />להיכנס להיכל כמסע</span></Link>}
+    <div className="on-room" ref={room} data-open={at || undefined}>{said && space && <>
       <Steps2029 label="בין מרחבי החישוב" {...around([{ id: "", title: "הכול יחד" }, ...spaces.filter(s => s.id !== "cipher")], at, enter)} last="המרחב האחרון"><div className="on-name"><h2>{space.title}</h2></div></Steps2029><p className="on-say">{space.say}</p>
       {lacks && <Picture id={at} />}{lacks && <p className="on-lacks">{lacks} כדי לפתוח את המרחב הזה. כתבו אותו בשורה שלמעלה.</p>}
       {at === "math" && !said.expression && said.number && <NumberFacts number={said.number} />}
-      {at === "chapters" && <>{busy ? <Clock key={asked}>{nowDoing(state)}</Clock> : topic.words.length ? <Topic part="chapters" {...{ search, open, state }} /> : lit.length ? <><Front {...{ lit: said.lit, both: said.both, at: -1, pick: chapter, wide }} /><p className="pa-sum"><b>{fmt(lit.length)}</b><span>{lit.length === 1 ? "הפרק שהמחקר עומד בו" : "הפרקים שהמחקר הגיע אליהם"}. לחיצה על חלון חוקרת את הפרק.</span></p><div className="tp-spots">{lit.slice(0, 40).map(i => <button key={i} type="button" onClick={() => chapter(i)}>{chapterOf(i).name}</button>)}</div></> : <p>המחקר לא הגיע לפרק מסוים.</p>}{said.expression && <Verses on={verses} set={setVerses} />}</>}
-      {at === "methods" && <Topic part="methods" {...{ search, open, state }} />}</>}
+      {at === "chapters" && <>{busy ? <Clock key={shown}>{nowDoing(state)}</Clock> : topic.words.length ? <Topic part="chapters" {...{ search: within, open, state }} /> : lit.length ? <><Front {...{ lit: said.lit, both: said.both, at: -1, pick: chapter, wide }} /><p className="pa-sum"><b>{fmt(lit.length)}</b><span>{lit.length === 1 ? "הפרק שהמחקר עומד בו" : "הפרקים שהמחקר הגיע אליהם"}. לחיצה על חלון חוקרת את הפרק.</span></p><div className="tp-spots">{lit.slice(0, 40).map(i => <button key={i} type="button" onClick={() => chapter(i)}>{chapterOf(i).name}</button>)}</div></> : <p>המחקר לא הגיע לפרק מסוים.</p>}{said.expression && <Verses on={verses} set={setVerses} />}</>}
+      {at === "methods" && <Topic part="methods" {...{ search: within, open, state }} />}</>}
       {kept.current && said?.expression && <div hidden={!inside}><LabFrame on={inside} space={kept.current} word={said.expression} title={space?.title || "המעבדה"} {...{ light, again }} onSubject={q => move({ q })} onCalc={setCalc} /></div>}</div>
   </section>;
 }

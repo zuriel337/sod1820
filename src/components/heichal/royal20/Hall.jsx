@@ -46,10 +46,11 @@ function Detail({r,run,open,lit,base}){
  {open&&<HallWords lit={lit} rooms={[r]}/>}
  <p>{r.summary}</p>
  {open?<>
+ <div className="hall-beside">
  {page&&<Link data-action-id="hall.enter" className="enter21" to={page.to} state={{sodResearchIntent:"continue"}}>{page.cta}<Arrow/></Link>}
  {lab&&<button data-action-id={page?undefined:"hall.enter"} className={page?"also21":"enter21"} onClick={()=>run(r.action)}>{r.cta}<Arrow/></button>}
  {also[r.id]&&<Link className="also21" to={also[r.id].to} state={{sodResearchIntent:"continue"}}>{also[r.id].cta}<Arrow/></Link>}
- <HallRow2029 title={r.title+" · היכל המחקר"}/>
+ <HallRow2029 title={r.title+" · היכל המחקר"}/></div>
  <h2>מה עושים כאן</h2>
  <ol>{r.parts.map(x=><li key={x}>{x}</li>)}</ol>
  {r.note&&<p className="note21">{r.note}</p>}
@@ -101,15 +102,14 @@ export default function Hall({go,openWorkspace}){
  const up=<button data-action-id="hall.crumb" onClick={()=>select()}>{!room&&<Icon name="back" size={16}/>}היכל המחקר</button>
  return <>{books&&<React.Suspense fallback={<div className="src-wait"/>}><Sources title={wing.title} up={up} state={state}/></React.Suspense>}
  <section id="hall21" dir="rtl" style={hallVars(light)}><div className={'court21 '+(wing?'wing21-'+wing.id:'home21')}><div className={books?"gate-body src-tools":"gate-body"} ref={court}>
- {wing&&!books?<div className="crumb21">{up}{room&&back&&<><span aria-hidden="true"><bdi dir="ltr">‹</bdi></span><button onClick={()=>select(wing)}>{wing.title}</button></>}</div>:null}
+ {wing&&!books?<div className="crumb21">{up}{room&&back&&<><span aria-hidden="true"><bdi dir="ltr">‹</bdi></span><button onClick={()=>select(wing)}>{wing.title}</button></>}{!room&&<HallRow2029 title={wing.title+" · היכל המחקר"}/>}</div>:null}
  {room?<section className="detail21" data-room={room.id}><h1>{room.title}{badge(room)}</h1><Detail r={room} run={run} base={base} open={roomOpen(room.id,locks)} lit={lit}/>{beside.length>1?<Steps2029 label="בין חדרי האגף" {...around(beside,room.id,id=>select(wing,allRooms.find(r=>r.id===id)))} first="החדר הראשון" last="החדר האחרון">{home}</Steps2029>:home}</section>:<>
- {!wing&&roomOpen('methods',locks)?<React.Suspense fallback={<div className="ask21"/>}><Discovery {...{go,base,state,query,search,Field}}/></React.Suspense>:<>
+ {!wing&&roomOpen('methods',locks)?<React.Suspense fallback={<div className="ask21"/>}><Discovery share={<HallRow2029/>} {...{go,base,state,query,search,Field}}/></React.Suspense>:<>
  {books?<h2>כלים שעובדים על המקורות</h2>:<h1>{wing?wing.title:'היכל המחקר'}</h1>}
  {wing&&!books&&!found&&<div className="art21 wing-art21" aria-hidden="true">{emblem(wing.icon)}</div>}
  {!wing&&<p className="inv21">כל גילוי מתחיל בשאלה</p>}
  <label className="find21 write337"><Field aria-label="חיפוש בהיכל" placeholder="הקישו מה לחפש בהיכל" {...{query,search}}/></label></>}
  {!wing&&!found&&<HallThread/>}
- {!found&&!books&&<HallRow2029 title={wing?wing.title+" · היכל המחקר":undefined}/>}
  {found||wing?<section className="rooms21">
  {found?<small role="status">{found.length?(found.length===1?'כלי אחד מתאים':found.length+' כלים מתאימים'):'אין בהיכל כלי בשם הזה'}</small>:null}
  {list.map(row)}

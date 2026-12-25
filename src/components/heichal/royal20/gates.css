@@ -245,6 +245,7 @@ html[data-study=ink] .royal-shell[data-light=dark] #hall21:has(.line21){backgrou
 /* One main button in the whole Hall: the gold of the site with its dark letters. The walk stands beside it as the second way in. */
 #hall21 .enter21,#hall21 .info21 .enter21{background:var(--royal-gold);color:var(--royal-on-gold);border:0;box-shadow:none;font-weight:700}
 #hall21 .walk21{display:inline-flex;align-items:center;gap:8px;min-height:48px;margin-top:12px;padding:4px 24px;border:1.5px solid var(--gold);border-radius:36px;background:color-mix(in srgb,var(--ground) 78%,transparent);color:var(--fg);font:600 17px/1.3 Rubik,Arial,sans-serif}
+#hall21 .walks21{margin-top:12px}#hall21 .walks21>.walk21{margin-top:0}
 #hall21 .walk21:hover{background:color-mix(in srgb,var(--gold) 18%,var(--ground))}
 /* the words over the architecture stand in the light of the ground itself, so they are read on every column */
 #hall21 :is(h1,.inv21){text-shadow:0 0 3px var(--ground),0 0 8px var(--ground),0 0 18px var(--ground),0 0 30px var(--ground)}

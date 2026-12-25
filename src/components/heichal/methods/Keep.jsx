@@ -4,7 +4,8 @@ import React from "react";
 import HallKeep2029 from "../HallKeep2029.jsx";
 import { hallLink, subjectThing } from "./kept.js";
 
-export default function Keep({ said, q, at, calc }) {
+/** `still`: the subject is only the example of an empty room, and it is not told as the reader's research. */
+export default function Keep({ said, q, at, calc, still }) {
   const link = hallLink({ v: "one", q, in: at });
-  return <HallKeep2029 {...subjectThing({ said, calc, link })} link={link} title={`${q} · היכל המחקר`} />;
+  return <HallKeep2029 {...subjectThing({ said, calc, link })} link={link} still={still} title={`${q} · היכל המחקר`} />;
 }
