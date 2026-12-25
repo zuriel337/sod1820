@@ -2920,6 +2920,7 @@
    ],
    "tests": [
     "test/adsense-gating-2029.test.mjs",
+    "test/button-family-guard-2029.test.mjs",
     "test/content-title-presentation.test.mjs",
     "test/discovery-live-acceptance-2029.test.mjs",
     "test/doc37-mixed-page-readiness.test.mjs",
@@ -2929,8 +2930,7 @@
     "test/footer-2029.test.mjs",
     "test/group-sources-now-2029.test.mjs",
     "test/guest-keep-337.browser.mjs",
-    "test/home-video-window-337-2029.test.mjs",
-    "test/live-locks-337.test.mjs"
+    "test/home-video-window-337-2029.test.mjs"
    ]
   },
   {
@@ -3013,6 +3013,7 @@
    ],
    "tests": [
     "test/adsense-gating-2029.test.mjs",
+    "test/button-family-guard-2029.test.mjs",
     "test/content-title-presentation.test.mjs",
     "test/doc37-mixed-page-readiness.test.mjs",
     "test/doc37-series-layout-stability.browser.mjs",
@@ -3022,8 +3023,7 @@
     "test/posts-public-reading-seo.test.mjs",
     "test/posts-taxonomy-ui-2029.test.mjs",
     "test/posts-video-library-2029.test.mjs",
-    "test/public-url-exceptions-2029.test.mjs",
-    "test/royal-remnants-337.test.mjs"
+    "test/public-url-exceptions-2029.test.mjs"
    ]
   },
   {
@@ -6082,6 +6082,7 @@
     "test/adsense-gating-2029.test.mjs",
     "test/article-first-browser-2029.browser.mjs",
     "test/article-first-visual-continuity-2029.browser.mjs",
+    "test/button-family-guard-2029.test.mjs",
     "test/content-title-presentation.test.mjs",
     "test/doc37-mixed-page-readiness.test.mjs",
     "test/doc37-series-layout-stability.browser.mjs",
@@ -6089,8 +6090,7 @@
     "test/footer-2029.test.mjs",
     "test/global-living-ribbon-2029.browser.py",
     "test/home-atmosphere-preload-2029.test.mjs",
-    "test/home-first-words-2029.browser.mjs",
-    "test/home-live-updates-2029.test.mjs"
+    "test/home-first-words-2029.browser.mjs"
    ]
   },
   {
@@ -6173,6 +6173,7 @@
    ],
    "tests": [
     "test/adsense-gating-2029.test.mjs",
+    "test/button-family-guard-2029.test.mjs",
     "test/content-first-2029.test.mjs",
     "test/content-title-presentation.test.mjs",
     "test/doc37-mixed-page-readiness.test.mjs",
@@ -6182,8 +6183,7 @@
     "test/marketing-browser-2029.browser.mjs",
     "test/post2029-living-tree-infra.test.mjs",
     "test/posts-library-2029.browser.test.mjs",
-    "test/posts-public-reading-seo.test.mjs",
-    "test/posts-taxonomy-ui-2029.test.mjs"
+    "test/posts-public-reading-seo.test.mjs"
    ]
   },
   {
@@ -6414,6 +6414,7 @@
     "הצגת השנה"
    ],
    "tests": [
+    "test/button-family-guard-2029.test.mjs",
     "test/footer-2029.test.mjs",
     "test/gallery-history-quiet-share-2029.test.mjs",
     "test/gallery-shared-reading-position-2029.test.mjs",
@@ -6424,8 +6425,7 @@
     "test/public-reading-production-artifact.test.mjs",
     "test/raziel-site-links.test.mjs",
     "test/site-link-registry.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs",
-    "test/system-feed-public-sources-2029.test.mjs"
+    "test/site-navigation-destinations-2029.browser.mjs"
    ]
   },
   {
