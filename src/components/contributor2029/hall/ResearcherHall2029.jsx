@@ -10,6 +10,7 @@ import "./hall2029.css";
 const HALLS = {
   1: React.lazy(() => import("./HallClock2029.jsx")), 2: React.lazy(() => import("./HallRiver2029.jsx")), 3: React.lazy(() => import("./HallGates2029.jsx")),
   4: React.lazy(() => import("./HallStone2029.jsx")), 5: React.lazy(() => import("./HallSky2029.jsx")), 6: React.lazy(() => import("./HallScroll2029.jsx")),
+  7: React.lazy(() => import("./HallFirmamentRiver2029.jsx")),
 };
 const PEOPLE = [["tzvi-opoc", "צבי"], ["shachar-kandro", "קנדרו"], ["yaniv-levi", "יניב לוי"], ["shimon-haimov", "שמעון"]];
 

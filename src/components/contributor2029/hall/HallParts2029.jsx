@@ -23,7 +23,7 @@ export function Picture({ item, eager = false, words = true }) {
   const text = words ? item.words : "";
   return <figure className="rh-picture" data-words={text ? "yes" : undefined}>
     <a href={item.href || item.mediaUrl} aria-label={`פתיחת ${kindLabel(item)}${text ? `: ${text.slice(0, 80)}` : ""}`}>
-      <img src={item.picture} alt="" loading={eager ? "eager" : "lazy"} decoding="async" /></a>
+      <img src={item.picture} alt="" loading={eager ? "eager" : "lazy"} decoding="async" onLoad={(event) => { event.currentTarget.dataset.here = "yes"; }} /></a>
     {text ? <figcaption>{text}</figcaption> : null}
   </figure>;
 }
@@ -37,11 +37,12 @@ export function Text({ item }) {
 }
 export const Equals = ({ row }) => <li className="rh-equals"><Phrase row={row} /><i aria-hidden="true">=</i><Value row={row} /></li>;
 
-/** Everything one day holds: whole pictures, words, topics and gematria. The rest of the day opens in place. */
-export function DayWorks({ day, discoveries, eager = false, shown = 3, headingLevel: Heading = "h2" }) {
+/** Everything one day holds: whole pictures, words, topics and gematria. The rest of the day opens in place. When the reader follows one number (`about`), what writes it comes first. */
+export function DayWorks({ day, discoveries, about = null, eager = false, shown = 3, headingLevel: Heading = "h2" }) {
   const [open, setOpen] = useState(false);
-  const rows = discoveries.filter((row) => row.createdAt?.slice(0, 10) === day.date), works = day.items.filter((item) => item.kind !== "gematria");
-  const speaking = [...works.filter((item) => item.picture && item.words), ...works.filter((item) => !item.picture && (item.words || item.headline)), ...works.filter((item) => item.picture && !item.words)];
+  const tells = (value) => about && value === about.value ? 0 : 1, holds = (item) => about?.mentions.includes(item) ? 0 : 1;
+  const rows = discoveries.filter((row) => row.createdAt?.slice(0, 10) === day.date).sort((a, b) => tells(a.value) - tells(b.value)), works = day.items.filter((item) => item.kind !== "gematria");
+  const speaking = [...works.filter((item) => item.picture && item.words), ...works.filter((item) => !item.picture && (item.words || item.headline)), ...works.filter((item) => item.picture && !item.words)].sort((a, b) => holds(a) - holds(b));
   const silent = works.length - speaking.length, rest = Math.max(0, speaking.length - shown) + Math.max(0, rows.length - 6), all = open ? speaking : speaking.slice(0, shown);
   return <div className="rh-day" data-count={all.length}>
     <Heading className="rh-day-when"><When at={day.date} as="span" /></Heading>

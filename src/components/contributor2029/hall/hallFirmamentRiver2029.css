@@ -1,0 +1,55 @@
+/* The firmament that becomes a river. Only the light has a shape; the material stands in it, with no surface of its own. */
+.rh[data-direction="7"]{overflow:visible}
+.rh[data-direction="7"] .rh-choice{position:relative;z-index:1}
+.rh-fr{--rh-deep:color-mix(in oklab,var(--pc-accent) 58%,var(--s29-page));position:relative;isolation:isolate}
+.rh-fr-light{position:absolute;inset:-180px -60px -40px -105px;z-index:-1;pointer-events:none;
+  background:radial-gradient(56% 480px at 36% 520px,color-mix(in oklab,var(--rh-tone) 16%,transparent),transparent),linear-gradient(transparent,color-mix(in oklab,var(--s29-page) 58%,transparent) 420px calc(100% - 200px),transparent)}
+.rh-fr-light canvas{position:sticky;top:0;display:block;width:100%;height:100vh;height:100lvh;opacity:0;transition:opacity 1.4s ease}
+.rh-fr-light canvas[data-lit]{opacity:1}
+.rh-fr-top{position:relative;min-height:var(--sky,92svh);display:grid;grid-template-columns:minmax(0,2fr) minmax(320px,1fr);align-content:start;direction:ltr}
+.rh-fr-top>*{direction:rtl}
+.rh-fr-top>header{grid-column:2;padding-block:clamp(10px,2vw,28px) 20px}
+.public-contributor-2029 .rh-fr h1{font-size:clamp(2.6rem,1.1rem + 3.7vw,5rem);text-align:start}
+.rh-fr-story{grid-column:2;min-height:430px;padding-block-end:40px}
+.rh-fr-story .rh-story-value .rh-num{font-size:clamp(4rem,2rem + 5vw,7.4rem)}
+.rh-fr-story .rh-picture img{max-height:300px}
+.rh-fr-story :is(.rh-picture figcaption,.rh-text p){-webkit-line-clamp:4}
+.public-contributor-2029 .rh-fr button.rh-more{padding-inline:0}
+.rh-fr-ways .rh-more:first-child{color:var(--royal-gold)}
+.rh-fr-ways{display:flex;flex-wrap:wrap;gap:0 24px;margin-block-start:6px}
+.rh-fr-sky{position:absolute;inset-inline:0;inset-block-start:0;pointer-events:none}
+.rh-fr-sky svg{position:absolute;inset:0 auto auto 0;overflow:visible}
+.rh-fr-sky path{fill:none;stroke:var(--royal-gold);stroke-width:1.2;stroke-dasharray:1;animation:rh-fr-draw .9s var(--rh-ease) both}
+@keyframes rh-fr-draw{from{stroke-dashoffset:1}}
+.rh-fr-sky li{position:absolute;transform:translate(calc(-50% + var(--lean-x,0)*(4px + var(--near)*22px)),calc(-50% + var(--lean-y,0)*(3px + var(--near)*14px)));transition:transform .7s var(--rh-ease);line-height:1}
+.rh .rh-fr-sky button{position:relative;pointer-events:auto;display:grid;place-items:center;white-space:nowrap;min-width:46px;padding:0 6px;font-size:1em;font-weight:calc(300 + var(--near)*200);font-variant-numeric:lining-nums tabular-nums;color:color-mix(in oklab,var(--pc-ink) calc(62% + var(--near)*38%),var(--rh-tone));text-shadow:0 0 16px var(--s29-page),0 0 26px color-mix(in oklab,var(--rh-tone) 80%,transparent);transition:color .35s,transform .7s var(--rh-ease)}
+.rh .rh-fr-sky button::before{content:"";position:absolute;inset-inline-start:50%;inset-block-start:0;width:calc(3px + var(--near)*4px);aspect-ratio:1;border-radius:50%;translate:50% 0;background:color-mix(in oklab,var(--rh-tone) 40%,white);box-shadow:0 0 calc(8px + var(--near)*14px) 1px var(--rh-tone)}
+.rh .rh-fr-sky button:hover{color:var(--royal-gold);transform:scale(1.12)}
+.rh .rh-fr-sky [data-tied] button{color:var(--royal-gold)}
+.rh .rh-fr-sky [data-on]{z-index:1}
+.rh .rh-fr-sky [data-on] button{color:var(--royal-gold);transform:scale(1.35)}
+.rh .rh-fr-sky [data-on] button::before{background:var(--royal-gold);box-shadow:0 0 34px 8px var(--royal-gold)}
+.rh .rh-fr-next{position:absolute;inset-inline-end:0;inset-block-start:calc(var(--sky,92svh) - 60px)}
+.rh-fr-river{position:relative;display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(200px,20vw,320px);align-items:start;padding-block:30px 70px;scroll-margin-block-start:90px}
+.rh-fr-river>header{grid-column:2;grid-row:2;align-self:start}
+.public-contributor-2029 .rh-fr-river h2{text-align:start;font-size:clamp(1.9rem,1.2rem + 2.2vw,3.2rem);font-weight:400;line-height:1.15}
+.rh-fr-river h2 bdi{color:var(--royal-gold)}
+.rh-fr-river>header p{color:var(--pc-muted)}
+.rh-fr-springs{position:absolute;inset:0 auto auto 0;overflow:visible;pointer-events:none}
+.rh-fr-springs path{fill:none;stroke:var(--rh-line);stroke-width:1.2}
+.rh-fr-springs circle{fill:var(--royal-gold);filter:drop-shadow(0 0 7px var(--royal-gold))}
+.rh-fr-day{position:relative;grid-row:var(--row)/span 2;grid-column:1;padding-block-end:64px;min-width:0}
+.rh-fr-day[data-side=end]{grid-column:2;margin-block-start:70px}
+.rh-fr-day .rh-day-when{color:var(--royal-gold)}
+.rh-fr-day .rh-equations{font-size:1.2em}
+.rh-fr-day .rh-picture img{max-height:min(66svh,600px)}
+.rh-fr .rh-picture img:not([data-here]){width:300px;height:300px}
+.rh .rh-fr-on{grid-column:1/-1;justify-self:center;position:relative}
+@supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){.rh-fr-day .rh-works>*{animation:rh-fr-near linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
+@keyframes rh-fr-near{from{transform:perspective(1100px) translate3d(0,46px,-160px) rotateX(7deg);opacity:.45}}}}
+@media(max-width:1080px){.rh-fr-top{grid-template-columns:minmax(0,1.6fr) minmax(290px,1fr)}}
+@media(max-width:820px){.rh-fr-light{inset-inline:-18px}.public-contributor-2029 .rh-fr .rh-title :is(h1,p){text-align:center;margin-inline:auto}.rh-fr-top{display:block}.rh-fr-top>header{padding-block:18px 0;text-align:center;display:grid;justify-items:center}
+.rh-fr-sky{position:relative}
+.rh .rh-fr-next{position:relative;inset:auto;display:flex;margin:-34px auto 0}
+.rh-fr-story{min-height:400px;padding-block-start:14px;padding-inline-start:30px}
+.rh-fr-river{display:block;padding-inline-start:30px}.rh-fr-river>header{padding-block-end:26px}.rh-fr-day[data-side]{margin-block-start:0;padding-block-end:48px}}

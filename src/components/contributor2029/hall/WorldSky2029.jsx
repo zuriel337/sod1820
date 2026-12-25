@@ -7,7 +7,7 @@ import { Equals } from "./HallParts2029.jsx";
 import { loadWorldSky2029, placeWorldSky2029 } from "./worldSky2029.js";
 import "./worldSky2029.css";
 
-export default function WorldSky2029({ onBack }) {
+export default function WorldSky2029({ onBack, hall = "5" }) {
   const [people, setPeople] = useState(null), [failed, setFailed] = useState(false), [value, setValue] = useState(null);
   useEffect(() => { document.querySelector(".rh")?.scrollIntoView({ block: "start" }); }, []);
   useEffect(() => { let live = true; loadWorldSky2029().then((read) => { if (live) setPeople(read); }).catch(() => { if (live) setFailed(true); }); return () => { live = false; }; }, []);
@@ -22,7 +22,7 @@ export default function WorldSky2029({ onBack }) {
         {sky.shared.map(({ value: number, stars }) => stars.slice(1).map((star, index) => <line key={`${number}${star.slug}${index}`} data-on={number === chosen?.value || undefined} x1={stars[index].x * 1000} y1={stars[index].y * 1000} x2={star.x * 1000} y2={star.y * 1000} />))}</svg>
       {sky.groups.map((group) => <div key={group.slug} className="rh-world-group rh-tone" data-tone={group.tone}>
         {group.stars.map((star) => <i key={star.value} aria-hidden="true" data-on={star.value === chosen?.value || undefined} style={{ left: `${star.x * 100}%`, top: `${star.y * 100}%`, "--size": `${3 + Math.min(6, star.rows.length * 1.6)}px` }} />)}
-        <Link to={`/community/researcher/${group.slug}?hall=5`} style={{ left: `${group.cx * 100}%`, top: `${(group.cy - group.reach * 1.15) * 100 - 2}%` }}>{group.name}</Link></div>)}
+        <Link to={`/community/researcher/${group.slug}?hall=${hall}`} style={{ left: `${group.cx * 100}%`, top: `${(group.cy - group.reach * 1.15) * 100 - 2}%` }}>{group.name}</Link></div>)}
     </div>
     <div className="rh-world-shared">
       {sky.shared.length ? <><ul className="rh-world-numbers" aria-label="מספרים משותפים">{sky.shared.map((item) => <li key={item.value}><button type="button" aria-pressed={item.value === chosen.value} onClick={() => setValue(item.value)}><bdi>{item.value}</bdi></button></li>)}</ul>

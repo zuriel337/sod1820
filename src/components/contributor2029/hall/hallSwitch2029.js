@@ -1,7 +1,8 @@
-// The researcher's hall: six design directions for the owner's choice (337, 25.12.2026). Open on the World preview branch only; a release keeps it closed,
+// The researcher's hall: six design directions, and the seventh that joins the firmament with the river (337, 25.12.2026). Open on the World preview branch only; a release keeps it closed,
 // and then neither the directions nor their styles are part of any page. Decoration only: every address, reader and permission stays the page's own.
 export const RESEARCHER_HALLS_REVIEW = true;
 export const HALL_DIRECTIONS = Object.freeze([
+  ["7", "הרקיע והנהר", "המספרים ככוכבים, והפס שלהם יורד והופך לנהר הימים."],
   ["1", "שעון השמים", "כל ימי המחקר על טבעת אחת. מסובבים, והיום נפתח."],
   ["2", "נהר האור", "החומר זורם מהיום אל המקורות, בלי מסגרות."],
   ["3", "שדרת השערים", "גוללים פנימה, שער אחר שער."],
