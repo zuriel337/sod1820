@@ -15,7 +15,7 @@ export default function Steps2029({ label, back, next, first = "ההתחלה", l
     const on = event => {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || !["ArrowRight", "ArrowLeft"].includes(event.key)) return;
       // The keys belong to the Hall only while the visitor stands in it: nothing is focused, or something of this room is, and it is not a field.
-      const at = document.activeElement, home = nav.current?.closest("section"); if (at && at !== document.body && (!home?.contains(at) || at.matches(TYPING))) return;
+      const at = document.activeElement, home = nav.current?.closest("section,[data-steps-home]"); if (at && at !== document.body && (!home?.contains(at) || at.matches(TYPING))) return;
       const side = event.key === "ArrowRight" ? now.current.back : now.current.next; if (side) { event.preventDefault(); side.go(); }
     };
     window.addEventListener("keydown", on); return () => window.removeEventListener("keydown", on);

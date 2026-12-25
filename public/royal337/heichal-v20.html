@@ -3472,6 +3472,12 @@ if(parent!==window){
    }
  },true);
 }
+// The reader of the sources stands on one place again. The book is found by its own name in the text, and a place that is not there opens nothing.
+async function lab337Verse(book,chapter,verse,to){
+ const archive=await lc(0),at=archive.books.findIndex(b=>Ul(b)===book||b===book),rows=archive.verses.filter(v=>v[0]===at&&v[1]===chapter);
+ if(at<0||!rows.some(v=>v[2]===verse)||!rows.some(v=>v[2]===to)||to<verse)return false;
+ pe({sourceKind17:0,sourceBook17:at,sourceChapter17:chapter,sourceVerse17:verse,sourceTo17:to});Sa();return true;
+}
 // One research in the Hall: the page around this document holds the subject, and asks for the room that stands beside it. The word, the method and the
 // calculation are this document's own; nothing is computed outside and handed in. The answer says whether the room really stands on that subject.
 if(parent!==window){
@@ -3479,15 +3485,21 @@ if(parent!==window){
  sheet.addEventListener("cancel",e=>{if(["cross","math","tanakh"].includes(document.documentElement.dataset.one))e.preventDefault()});
  addEventListener("message",ev=>{
   if(ev.source!==parent||ev.data?.kind!=="royal-subject")return;
-  const {word,space}=ev.data,clean=typeof word==="string"&&word.length<=100?br(word):"",say=ok=>parent.postMessage({kind:"royal-subject",space,ok},"*");
+  const {word,space,method,locator,alone,at:open}=ev.data,clean=typeof word==="string"&&word.length<=(locator?500:100)?br(word):"",say=ok=>parent.postMessage({kind:"royal-subject",space,ok},"*");
+  // The exact place that was chosen, as this document itself wrote it: the shape, the method and the cells. It is replayed here and checked, never trusted.
+  const cut=typeof locator==="string"&&locator.length<=2048?/heichal\/([^/]+)\/(\d+)\/(\d+)\/(all|\d+(?:\.\d+)*)$/.exec(locator):null,form=cut&&/(?:^|\/)gatam\/v1\/([a-z]+)\/([a-z]+)\/heichal\//.exec(locator),place=cut&&cut[1]===clean&&ue[+cut[2]]?cut:null;
+  // A verse that stood open in the room of the Tanakh is opened again as it was.
+  const verse=space==="tanakh"&&typeof open==="string"?/^tanakh:([^:]{1,20}):(\d{1,3}):(\d{1,3}):(\d{1,3})$/.exec(open):null;
+  if(verse)return lab337Verse(verse[1],+verse[2],+verse[3],+verse[4]).then(say,()=>say(false));
   if(!clean||!["letters","space","cross","math","tanakh"].includes(space))return say(false);
-  document.documentElement.dataset.one=space;
+  // Inside the one research the page holds the line of the subject; a room that stands alone keeps its own.
+  if(!alone)document.documentElement.dataset.one=space;
   Me();
   if(space==="tanakh"){
    Sa(0);
    // The verses are unpacked first, so the field of the search may stand only a moment later. The whole Tanakh, and the exact words.
    const from=Date.now(),search=()=>{
-    if(document.documentElement.dataset.one!=="tanakh")return;
+    if(!alone&&document.documentElement.dataset.one!=="tanakh")return;
     const at=id=>document.getElementById(id),field=at("term17"),run=at("run17");
     if(!field||!run)return Date.now()-from>7000?say(false):setTimeout(search,80);
     for(const [id,value] of [["scope17","5"],["filter17","2"]]){at(id).value=value;at(id).dispatchEvent(new Event("change",{bubbles:true}))}
@@ -3497,8 +3509,15 @@ if(parent!==window){
    };
    return search();
   }
-  const first=space==="letters"?1:0;
-  if(!Be()||_().word8!==clean||!!_().gat17!==(space==="space")||_().k8!==first){_i(clean);_e("lab",{...Pt,...ut(clean,first)});if(space==="space")Ft("h:gat:space")}
+  const own=ue.indexOf(method),first=place?+place[2]:own>=0?own:space==="letters"?1:0,shaped=space==="space"||(space!=="letters"&&!!place&&!!form);
+  if(!Be()||_().word8!==clean||!!_().gat17!==shaped||_().k8!==first||place&&m2().selection?.locator!==locator){
+   _i(clean);_e("lab",{...Pt,...ut(clean,shaped?0:first,place&&!shaped?+place[3]:0)});
+   if(shaped){Ft("h:gat:space");if(place&&form&&["tri","square","steps","cube","star","hex"].includes(form[1])&&["word","letter"].includes(form[2])&&(form[1]!==_().form17||form[2]!==_().units17))_e("lab",ni(_(),{form17:form[1],units17:form[2]}))}
+   if(place&&place[4]!=="all"&&shaped===!!form){
+    const grid=qe(_()),have=new Set(grid.every.map(c=>c.id)),ids=place[4].split(".").map(Number);
+    if(ids.every(id=>have.has(id))){pe({ids8:ids,title8:So(grid,_()).find(c=>c.ids.join(".")===place[4])?.name||"\u05D1\u05D7\u05D9\u05E8\u05D4 \u05DE\u05E9\u05D5\u05DC\u05D1\u05EA"});Ce()}
+   }
+  }
   if(space==="cross")ae("cross");
   if(space==="math")vo("s:math");
   scrollTo(0,0);
