@@ -1952,6 +1952,91 @@
    "hook": "[data-action-id=\"password.continue\"]"
   },
   {
+   "id": "offer.save",
+   "shown": "שמירה",
+   "name": "שמירה",
+   "textKey": "action.offer.save",
+   "owner": "src/components/experience2029/SoftOffer2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/number/:value",
+   "hook": "[data-action-id=\"offer.save\"]"
+  },
+  {
+   "id": "offer.later",
+   "shown": "לא עכשיו",
+   "name": "לא עכשיו",
+   "textKey": "action.offer.later",
+   "owner": "src/components/experience2029/SoftOffer2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/number/:value",
+   "hook": "[data-action-id=\"offer.later\"]"
+  },
+  {
+   "id": "offer.off",
+   "shown": "בלי הצעות כאלה",
+   "name": "בלי הצעות כאלה",
+   "textKey": "action.offer.off",
+   "owner": "src/components/experience2029/SoftOffer2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/number/:value",
+   "hook": "[data-action-id=\"offer.off\"]"
+  },
+  {
+   "id": "offer.google",
+   "shown": "המשך עם Google",
+   "name": "המשך עם Google",
+   "textKey": "action.offer.google",
+   "owner": "src/components/experience2029/SoftOffer2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/number/:value",
+   "hook": "[data-action-id=\"offer.google\"]"
+  },
+  {
+   "id": "offer.email",
+   "shown": "המשך עם המייל שלי",
+   "name": "המשך עם המייל שלי",
+   "textKey": "action.offer.email",
+   "owner": "src/components/experience2029/SoftOffer2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/number/:value",
+   "hook": "[data-action-id=\"offer.email\"]"
+  },
+  {
+   "id": "saved.open",
+   "shown": "{title}",
+   "name": "{title}",
+   "textKey": "action.saved.open",
+   "owner": "src/components/experience2029/SavedStrip2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/number/:value",
+   "many": true,
+   "hook": "[data-action-id=\"saved.open\"]"
+  },
+  {
+   "id": "saved.all",
+   "shown": "לכל {number} השמורים",
+   "name": "לכל {number} השמורים",
+   "textKey": "action.saved.all",
+   "owner": "src/components/experience2029/SavedStrip2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/number/:value",
+   "hook": "[data-action-id=\"saved.all\"]"
+  },
+  {
    "id": "personal.primary",
    "shown": "{action}",
    "name": "{action}",
@@ -1961,6 +2046,17 @@
    "opens": null,
    "inside": "personal.open",
    "hook": "[data-action-id=\"personal.primary\"]"
+  },
+  {
+   "id": "personal.settings",
+   "shown": "הגדרות",
+   "name": "הגדרות",
+   "textKey": "action.personal.settings",
+   "owner": "src/components/experience2029/PersonalHome2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "personal.open",
+   "hook": "[data-action-id=\"personal.settings\"]"
   },
   {
    "id": "personal.palace",
