@@ -1,0 +1,14 @@
+/* A chapter behind its window (Chamber.jsx). Colours are those of the room (methods.css). */
+.hm.mt .ch{display:grid;gap:12px;text-align:center}.ch>*{min-width:0}.hm.mt .ch .hall-steps h2{font-size:clamp(1.5rem,6.4vw,2.3rem);font-weight:800;line-height:1.15}
+.ch-stage{position:relative;height:min(64vh,500px);cursor:grab;touch-action:pan-y;overflow:hidden;opacity:0;transition:opacity .35s;background:radial-gradient(ellipse at 50% 46%,color-mix(in srgb,var(--g-gold) 26%,transparent),transparent 68%)}.ch-stage[data-ready="1"]{opacity:1}
+@media(min-width:760px){.ch-stage{height:min(70vh,600px)}}
+.ch-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.ch-stage:active{cursor:grabbing}.ch-stage:not([data-depth="0"]){cursor:pointer}
+.ch-text{display:grid;gap:8px;justify-items:center}
+.hm .ch-line{max-width:46ch;font-size:1.25rem;line-height:1.5;text-wrap:balance}.hm.mt .ch-line button{min-height:44px;padding:2px 5px;border-radius:9px;font-weight:500}.hm.mt .ch-line button[data-hit]{background:var(--hall-gilt);color:var(--hall-gilt-ink);font-weight:800}
+.hm.mt .ch-line button[aria-pressed=true]{box-shadow:0 0 0 3px var(--hall-pick),0 0 0 5px var(--g-ground)}
+.ch-hits{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 8px;font-size:1.05rem}.ch-hits small{font-size:.9rem;font-weight:400;color:var(--g-soft)}
+.hm .ch-sum{font-size:1.1rem}.hm .ch-sum a{color:var(--g-gold);font-size:1.5rem;font-weight:900;padding-inline:4px}
+.ch-on{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 20px}.hm.mt .ch-on a{min-height:44px;color:var(--g-gold);text-decoration:underline;text-underline-offset:6px;text-decoration-color:color-mix(in srgb,var(--g-gold) 55%,transparent)}
+.ch-all{text-align:start}.ch-all summary{display:flex;justify-content:center;align-items:center;min-height:44px;cursor:pointer;color:var(--g-soft)}.hm .ch-all ol{display:grid;max-width:70ch;margin-inline:auto}
+.hm.mt .ch-all button{width:100%;min-height:44px;padding:6px 4px;display:grid;grid-template-columns:2.4em 1fr;text-align:start;line-height:1.6;font-size:1.1rem}.ch-all i{font-style:normal;font-weight:700;color:var(--g-gold)}.ch-all [aria-current]{background:color-mix(in srgb,var(--g-gold) 16%,transparent);border-radius:9px}
+.hm .ch-all mark{background:none;color:var(--g-gold);font-weight:800}

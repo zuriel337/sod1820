@@ -336,7 +336,7 @@ function ActiveResearchEnvironment() {
     <section className="sod29-section sod29-resume-panel">
       <div className="sod29-section-head">
         <div><div className="sod29-kicker">RESEARCH CONTEXT COMPILED</div><h2>{subject.label || subject.id}</h2><div className="sod29-muted">העוגן נשאר יציב; ה־Canvas והפעולות מתחלפים סביבו. בחירה בכלי אינה פתיחת אפליקציה חדשה.</div></div>
-        <div className="sod29-actions"><button className="sod29-action" disabled={actionsLocked} onClick={addSubject}>＋ הוסף למחקר</button><button className="sod29-action" disabled={actionsLocked || shell.razielLocked} onClick={openRazielFromServerGatedResult}>✦ רזיאל</button><button className="sod29-action primary" onClick={() => shell.returnExact()}>↩ {context?.returnTo?.label || "חזרה מדויקת"}</button></div>
+        <div className="sod29-actions"><button className="sod29-action" disabled={actionsLocked} onClick={addSubject}>＋ הוסף למחקר</button><button className="sod29-action" disabled={actionsLocked || shell.razielLocked} onClick={openRazielFromServerGatedResult}>✦ רזיאל</button><button className="sod29-action primary" onClick={() => shell.returnExact()}><Arrow back /> {context?.returnTo?.label || "חזרה מדויקת"}</button></div>
       </div>
       <div className="sod29-spine" aria-label="Research Spine">
         <span>שורש · {subject.label || subject.id}</span>
@@ -449,7 +449,11 @@ export default function Heichal2029Page() {
 // gated route, calls its loaders or changes the availability of /heichal.
 import { useThemePreset } from "../lib/themePreset2029.js";
 import { useExperienceMode } from "../lib/experiencePreset2029.js";
+import { ROOM, roomColours } from "../components/heichal/roomColours.js";
+import HallRow2029 from "../components/heichal/HallRow2029.jsx";
+import "../components/heichal/lab.css";
 import foundation from "../components/experience2029/royal2029.css?inline";
+import writing from "../components/heichal/writing.css?inline";
 
 // Keep the lab's own opaque return point only for this tab and history entry.
 // Never put its expression or journey in links, storage or network requests.
@@ -457,7 +461,11 @@ import foundation from "../components/experience2029/royal2029.css?inline";
 import CanonicalProgress from "../components/CanonicalProgress.jsx";
 import Hall20 from "../components/heichal/royal20/Hall.jsx";
 import {allRooms as rooms20} from "../components/heichal/royal20/map.js";
-import {activityFor,labOpen,roomHref,hallBase,wingHref} from "../components/heichal/royal20/destinations.js";
+import Steps2029,{Arrow,around} from "../components/heichal/Steps2029.jsx";
+import {useLiveLocks} from "../lib/featureState.js";
+import {activityFor,labHref,labOpen,labsBeside,roomHref,hallBase,wingHref,wingOf} from "../components/heichal/royal20/destinations.js";
+// The laboratory of discovery is read only when somebody enters it.
+const MethodsLab = React.lazy(() => import("../components/heichal/methods/MethodsLab2029.jsx"));
 export function RoyalHeichalPreview({canonical=false}) {
   const v20=OWNER_HALL || canonical;
   const frame = React.useRef(null);
@@ -469,6 +477,9 @@ export function RoyalHeichalPreview({canonical=false}) {
   const lab = v20 ? !!activity : id20==="gematria";
   const labTitle = v20 ? rooms20.find(r=>r.id===id20)?.title || "שערי הספרים" : "מעבדת הגימטריה המלכותית v14";
   const letters = id20==="gematria";
+  const locks = useLiveLocks();
+  const wing20 = wingOf(rooms20.find(r=>r.id===id20)) || {id:"sources",title:"שערי המקורות"};
+  const hallState = {labFrom:location.state?.labFrom,sodResearchIntent:"continue"};
   const research = useResearch();
   const shell = use2029Shell();
   const view = research.viewReturn;
@@ -504,7 +515,7 @@ export function RoyalHeichalPreview({canonical=false}) {
     if (!frame.current) return;
     const tokens = getComputedStyle(frame.current);
     const palette = Object.fromEntries(Array.from(tokens).filter(k => /^--s29-[\w-]+$/.test(k)).map(k => [k,tokens.getPropertyValue(k)]));
-    frame.current.contentWindow.postMessage({kind:"royal337",light,mode,foundation,palette},"*");
+    frame.current.contentWindow.postMessage({kind:"royal337",light,mode,foundation:foundation+writing,palette,room:roomColours(frame.current,light)},"*");
   }, [light,mode]);
   useEffect(sync,[sync,lab]);
   React.useLayoutEffect(()=>{
@@ -526,7 +537,7 @@ export function RoyalHeichalPreview({canonical=false}) {
         shell.go(room?roomHref(room,gate):gate,{state:{labFrom:location.state?.labFrom,sodResearchIntent:"continue"}});
         return;
       }
-      if(!letters && activity!=="space")return;
+      if(!letters && !["space","cross","math"].includes(activity))return;
       if(transfer.current==="failed")return;
       if(msg?.kind==="v14-seeded" && transfer.current==="pending") {
         if(!["exact","region","partial"].includes(msg.message))return fail();
@@ -597,11 +608,14 @@ export function RoyalHeichalPreview({canonical=false}) {
   },[lab,entryKey,view,sourceEntry]);
   const total=ready ? selection?.resultValue : null;
 
-  if (lab) return <section className="r29 hall-lab" aria-label={labTitle}>
+  if (v20 && id20 === "methods" && labOpen(id20)) return <React.Suspense fallback={<CanonicalProgress compact title="פותחים את מעבדת הגילוי" />}><MethodsLab /></React.Suspense>;
+  if (lab) return <section className="r29 hall-lab" aria-label={labTitle} style={{"--lab-ink":ROOM[light].ink}}>
     {!arrived && <CanonicalProgress compact title={"פותחים את "+labTitle} />}
     {arrived && (notice || !ready) && <p role="status">{notice || "מאמת את הבחירה בהיכל…"}</p>}
+    {v20 && <Steps2029 label="בין חדרי האגף" {...around(labsBeside(id20,locks),id20,id=>shell.go(labHref(id,gate),{state:hallState}))} first="החדר הראשון" last="החדר האחרון">
+      <Link className="r29-btn is-quiet" state={hallState} to={wingHref(wing20,gate)}>חזרה אל {wing20.title}</Link></Steps2029>}
     <div className="r29-btn-group">
-      {(!origin||v20) && <Link className="r29-btn is-quiet" state={{labFrom:location.state?.labFrom,sodResearchIntent:"continue"}} to={v20?(id20==="sources19"?wingHref({id:"sources"},gate):roomHref({id:id20},gate)):gate}>{v20?"‹ "+(id20==="gatam"?"גת״ם":labTitle):"חזרה להיכל"}</Link>}
+      {!origin && !v20 && <Link className="r29-btn is-quiet" state={{labFrom:location.state?.labFrom,sodResearchIntent:"continue"}} to={gate}>חזרה להיכל</Link>}
 
       {total!=null && <button className="r29-btn" type="button" data-lab-drawer
         onClick={()=>openResult(selection,true)}>חלונית {total}</button>}
@@ -610,6 +624,7 @@ export function RoyalHeichalPreview({canonical=false}) {
     {total!=null && <ResearchActions2029 key={selection.locator} expression={selection.expression}
       method={selection.method} label={methodLabel(selection.method)} result={total}
       root={source?.root} partial={Boolean(view?.read("heichal",entryKey)?.point?.context?.dimensions?.ids8?.length)} />}
+    {v20 && total==null && <HallRow2029 title={labTitle+" · היכל המחקר"}/>}
     <iframe ref={frame} aria-hidden={!ready} tabIndex={ready ? undefined : -1} style={ready ? undefined : {opacity:0,pointerEvents:"none"}} title={labTitle} sandbox="allow-scripts allow-forms"
       src={v20 ? "/royal337/heichal-"+(OWNER_HALL ? "v20" : "lab")+".html?activity="+activity : "/royal337/heichal-v14.html"} onLoad={()=>{
         setArrived(true);

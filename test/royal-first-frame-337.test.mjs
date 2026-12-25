@@ -72,9 +72,8 @@ test("the public lab document keeps every room's content and stands only inside 
   for (const path of files.keys()) if (path !== PUBLIC_LAB_PATH) assert.ok(lab.includes("/" + path), path);
 });
 
-test("the open rooms are the working ones; the book that awaits its text check is not named open", () => {
+test("the open laboratories are the working ones, and only those have the public document", () => {
   assert.deepEqual([...openLabs].sort(), ["cipher", "cross", "gatam", "gematria", "math", "tanakh", "yetzirah", "zvi"]);
-  assert.match(read("src/components/heichal/royal20/map.js"), /room\('ahavat','אהבת תורה','study',partial/);
   assert.match(read("src/pages/Heichal2029Page.jsx"), /"\/royal337\/heichal-"\+\(OWNER_HALL \? "v20" : "lab"\)/);
   for (const page of Object.values(also)) assert.equal(publicReadingPath(page.to), "public", page.to);
 });

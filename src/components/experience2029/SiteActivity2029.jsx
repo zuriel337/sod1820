@@ -5,7 +5,7 @@ import { publicReadingCapability } from '../../lib/publicReadingRelease2029.js';
 const sections = {home:'בית',now:'עכשיו',world:'עולם',calculator:'מחשבון',calculator_advanced:'מחשבון מתקדם',calculator_community:'מחשבון הקהילה',site_search:'חיפוש כללי',els:'צופן תנ״כי',cipher:'דפי צופן',number:'מספרים',posts:'פוסטים',books:'ספרים',videos:'סרטונים',community:'קהילה',journey:'מסעות',heichal:'היכל',personal:'אזור אישי',raziel:'רזיאל',other:'אחר · ללא שיוך מדור'};
 // Product state comes from the existing release owner (publicReadingRelease2029), not a new flag:
 // a section the public build does not open is shown as its product state, never as "no visitors".
-const PRODUCT_STATE = { journey: ['/journey', '0 · טרם הושק'], heichal: ['/heichal', 'סגור זמנית · בבנייה'], raziel: ['/raziel', 'סגור זמנית · בבנייה'], personal: ['/2029/me', 'בבדיקה · פתיחה מוגבלת; פתיחה בלבד נמדדת, ללא תוכן'] };
+const PRODUCT_STATE = { journey: ['/journey', '0 · טרם הושק'], raziel: ['/raziel', 'סגור זמנית · בבנייה'], personal: ['/2029/me', 'בבדיקה · פתיחה מוגבלת; פתיחה בלבד נמדדת, ללא תוכן'] };
 const closedState = key => PRODUCT_STATE[key] && publicReadingCapability(PRODUCT_STATE[key][0]) ? PRODUCT_STATE[key][1] : null;
 const ACTIONS = { typing: 'הקלדות', search: 'חיפושים יזומים', cross_search: 'חיפושי הצלבה', compute: 'חישובים', select: 'בחירת תוצאה', save: 'שמירות', share: 'שיתופים', view: 'פתיחות כלי' };
 const CLASSES = { human: 'אדם לפי המסווג הקנוני', bot: 'בוט', unknown: 'לא ידוע' };

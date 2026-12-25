@@ -29,7 +29,7 @@ test("every product is a valid surface registration, and its address is one that
     for (const file of item.acceptanceFixtures) assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), `${item.surfaceId}: ${file}`);
   }
   // The Hall answers at its own address in every state, and its live switch decides who enters.
-  for (const product of look().open) assert.ok((product.href === "/heichal" ? ["public", "account"] : ["public"]).includes(publicReadingPath(new URL(product.href, "https://sod1820.co.il").pathname)), product.href);
+  for (const product of look().open) assert.ok((product.href.split("?")[0] === "/heichal" ? ["public", "account"] : ["public"]).includes(publicReadingPath(new URL(product.href, "https://sod1820.co.il").pathname)), product.href);
 });
 test("nothing public is left outside: every open research area and every book in the system is registered", () => {
   const registered = new Set(ALL_PRODUCT_REGISTRATIONS.map(item => item.product.linkId).filter(Boolean));

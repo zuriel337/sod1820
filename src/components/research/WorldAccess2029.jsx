@@ -48,7 +48,7 @@ function KnowledgeMap() {
         <Inventory mapAvailable={import.meta.env.VITE_MAP_READING_RELEASE === "true"}/>
       </React.Suspense>}
     </details>
-    <p>מסע החיים כפוף לנעילת הגישה שלו. ההיכל סגור לציבור.</p>
+    <p>מסע החיים כפוף לנעילת הגישה שלו.</p>
   </>;
 }
 

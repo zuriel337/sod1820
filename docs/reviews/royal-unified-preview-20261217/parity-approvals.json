@@ -27,6 +27,26 @@
     },
     {
       "kind": "renamed",
+      "token": "button:המסע שלי",
+      "to": "button:האזור האישי",
+      "where": "everywhere"
+    },
+    {
+      "kind": "removed",
+      "token": "button:מבט אל 44 החיבורים לדף המספר מה עוד מתוכנן",
+      "where": "everywhere",
+      "decisionId": "efd0b5a4-ba55-4510-9bdd-d05dbb297218",
+      "approvedBy": "ZURIEL"
+    },
+    {
+      "kind": "removed",
+      "token": "nav:/languages",
+      "where": "everywhere",
+      "decisionId": "efd0b5a4-ba55-4510-9bdd-d05dbb297218",
+      "approvedBy": "ZURIEL"
+    },
+    {
+      "kind": "renamed",
       "token": "button:הבא ←",
       "to": "button:הבא",
       "where": "everywhere"
