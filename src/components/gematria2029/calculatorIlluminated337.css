@@ -249,3 +249,8 @@ html:not([data-x337]):not([data-x337]):not([data-x337]) #root .sod29-root.royal-
   & input { color: #131a46 !important; padding-inline: 40px !important; }
   & input::placeholder { color: #8a7a55 !important; font-weight: 500; font-size: 17px; }
 }
+
+/* The example words under the board were dark on dark: light chips like the writing field (25.12.2026). */
+html:not([data-x337]):not([data-x337]):not([data-x337]) #root .sod29-root.royal-shell :is(#calculator-page337, #calculator-sheet337) .calc666 .samples666 button {
+  background: #fffdf6 !important; border: 1px solid #d9a84899 !important; color: #161c48 !important;
+}
