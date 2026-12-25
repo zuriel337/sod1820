@@ -41,6 +41,9 @@ const RESEARCH_SECTIONS = [
   { key: "history", title: "אחרונים", limit: 8 },
 ];
 
+// "Empty" is said about an account only after it was read. A guest's list lives on this device and is always known.
+const libraryRead = (research, userId) => !userId || research?.syncStatus === "synced" || ["saved", "cart", "pinned"].some(key => research?.[key]?.length);
+
 const PersonalHomeLazy2029 = React.lazy(() => import("./PersonalHome2029.jsx"));
 
 function SavedItemEditor2029({ item, research }) {
@@ -98,7 +101,7 @@ export function ResearchStateSections({ research, go, onInspect, onOpenNumber, o
                   {sec.key === "saved" && e.type !== "raziel_session" ? <><CollectionPicker2029 item={e} research={research}/><SavedItemEditor2029 key={e.id} item={e} research={research}/></> : null}
                 </li>
               ))}
-            </ul> : <FrameState kind="empty" title="ריק">{sec.key === "saved" ? "לחץ ＋ שמור בבדיקה מהירה כדי לשמור פריט לספרייה." : "אין כאן עדיין פריטים."}</FrameState>}
+            </ul> : <FrameState kind="empty" title="ריק">{sec.key === "saved" ? "כפתור השמירה ליד כל מספר, ביטוי ופוסט מוסיף לכאן." : "אין כאן עדיין פריטים."}</FrameState>}
           </section>
         );
       })}
@@ -151,7 +154,7 @@ function WorkspaceProjectionOpen({ context, go, onRaziel, onOpenPrivateHints, jo
   const savedContext = pathResume?.latest?.representation?.context || null;
   const savedSubject = normalizeTarget(savedContext?.subject, "saved-research-path");
   const [actionState, setActionState] = useState(null);
-  const { user, profile, signOut, loading: authLoading } = useAuth();
+  const auth = useAuth(), { user, profile, signOut, loading: authLoading } = auth;
   const { openIssueReport } = use2029Shell();
   const userId = user?.id || null;
   const [follows, setFollows] = useState({ status: "loading", topics: [] });
@@ -161,6 +164,10 @@ function WorkspaceProjectionOpen({ context, go, onRaziel, onOpenPrivateHints, jo
   const [workspaceSection, setWorkspaceSection] = useState("home");
   const [focusSection, setFocusSection] = useState(null);   // a section the panel is asked to open (hooks stay above the early Raziel return)
   const [summaryAttempt, setSummaryAttempt] = useState(0);
+
+  // The account's own library is read when this panel opens, also from the Home, a post or a topic (072593a4: "saved" is what the account holds).
+  const readPersonalLibrary = research?.readPersonalLibrary, libraryLocked = personalActionsLocked(auth);
+  useEffect(() => { if (userId && !libraryLocked) readPersonalLibrary?.(); }, [userId, libraryLocked, readPersonalLibrary]);
 
   // Follow = canonical notification_prefs seam (user or approved guest getter); no new store.
   useEffect(() => {
@@ -268,7 +275,7 @@ function WorkspaceProjectionOpen({ context, go, onRaziel, onOpenPrivateHints, jo
   }
 
   const cards = personalCards({
-    signedIn: !!userId, stats, follows, inbox, research, journeyLocked, elsLocked, razielLocked,
+    signedIn: !!userId, stats, follows, inbox, research: libraryRead(research, userId) ? research : null, journeyLocked, elsLocked, razielLocked,
     savedConversations: Array.isArray(razielSession?.savedSessions) ? razielSession.savedSessions.length : null,
   });
   const primary = personalPrimaryAction({ signedIn: !!userId, hasContext: !!subject?.href, hasSavedPath: !!savedSubject });
@@ -315,8 +322,8 @@ function WorkspaceProjectionOpen({ context, go, onRaziel, onOpenPrivateHints, jo
         <span>מסלול שמור (נפרד מפריטים שמורים)</span>
         <strong>{savedSubject.label}</strong>
         <small>
-          {savedSubject.type}
-          {pathResume?.latest?.revision_no ? ` · revision ${pathResume.latest.revision_no}` : ""}
+          {entityTypeNounHe(savedSubject.type)}
+          {pathResume?.latest?.revision_no ? ` · גרסה ${pathResume.latest.revision_no}` : ""}
           {" · נשמר פרטי; התוכן נבדק מחדש כשפותחים אותו"}
         </small>
         <div className="sod29-actions">
