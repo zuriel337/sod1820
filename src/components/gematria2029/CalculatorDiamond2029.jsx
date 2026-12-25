@@ -10,6 +10,7 @@ import Orbit from './CalculatorOrbit2029.jsx'
 import './calculatorDiamond2029.css'
 import {SectionCrossings} from './RoyalProduct2029.jsx'
 import CalculatorEqualsPreview2029 from './CalculatorEqualsPreview2029.jsx'
+import CalculatorPrivate337 from './CalculatorPrivate337.jsx'
 // ZURIEL 24.12.2026: the illuminated page (the approved picture). The method artwork and the engines are the product's own.
 import './calculatorIlluminated337.css'
 
@@ -409,6 +410,7 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
  {draft&&<button className="erase666" type="button" aria-label="ניקוי" onClick={()=>{edit('');input.current.focus()}}>×</button>}
  {!classic&&<button className="go666" type="submit" disabled={!ready}>שוות</button>}</form>
  </section>
+ <CalculatorPrivate337/>
  {!classic&&toolkit}
  {family&&<button className="reset337" onClick={()=>patch({family:''})}>{family.label} · הצג הכול ×</button>}
  {room&&<div className="spaceRail666"><select aria-label="בחירת שיטה במרחב" value={m} onChange={e=>method(e.target.value)}>

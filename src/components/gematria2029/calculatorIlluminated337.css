@@ -206,3 +206,15 @@ html:not([data-x337]):not([data-x337]):not([data-x337]) #root .sod29-root.royal-
   & .sod29-calcpro .sod29-calcpro-inspector::before, & .sod29-calcpro .sod29-calcpro-inspector::after { display: none !important; }
   & .sod29-calcpro a.sod29-action { background: var(--s29-surface) !important; border-color: var(--s29-line) !important; color: var(--s29-text, #f3f7ff) !important; }
 }
+
+/* The private research row: one thin line under the writing field; the button keeps a 44px touch area. */
+.diamond337 .private337{display:flex;align-items:center;justify-content:center;gap:10px;margin:2px 0;direction:rtl;white-space:nowrap}
+html:not([data-x337]):not([data-x337]):not([data-x337]) #root .sod29-root.royal-shell :is(#calculator-page337, #calculator-sheet337) .calc666 .private337 {
+  & button { position: relative; display: inline-flex; align-items: center; gap: 5px; width: auto !important; height: 30px !important; min-height: 0 !important; margin: 0 !important; padding: 0 12px !important; border: 1px solid #9a6d1c99 !important; border-radius: 999px !important; background: #fffaf0 !important; color: #161c48 !important; box-shadow: none !important; font: 600 13px/1 Rubik, sans-serif !important; cursor: pointer; }
+  & button::after { content: ''; position: absolute; inset: -7px 0; }
+  &[data-on] button { background: #161c48 !important; border-color: #e8b95c !important; color: #ffe2a2 !important; }
+  & p { margin: 0; font: 500 12px/1.3 Rubik, sans-serif !important; color: #4a4f72 !important; }
+}
+@media (max-width: 700px) {
+  html:not([data-x337]):not([data-x337]):not([data-x337]) #root .sod29-root.royal-shell :is(#calculator-page337, #calculator-sheet337)[data-size337=dense] .calc666 .sc .cpm .chips .tile666 button.strip666 { height: 46px !important; min-height: 44px !important; }
+}
