@@ -9,3 +9,6 @@
 .sod29-lw .nst-row button:focus-visible{outline:2px solid var(--s29-accent,#315dd5);outline-offset:-2px}
 .sod29-lw [data-lw-off]{display:none!important}
 @media (min-width:701px){.sod29-lw .nst-row{gap:14px}.sod29-lw .nst-row button{flex:0 0 auto;font-size:16px;padding:0 14px}}
+/* The royal shell dresses every button on this page with !important; a tab is a word on the rule, not a panel. */
+#root .sod29-root.royal-shell .sod29-number-page .sod29-lw .nst-row button[role="tab"]{background-color:transparent!important;color:var(--s29-text,#f3efe4)!important}
+#root .sod29-root.royal-shell .sod29-number-page .sod29-lw .nst-row button[role="tab"][aria-selected="true"]{color:var(--s29-brand-gold,#b8872a)!important;border-bottom-color:var(--s29-brand-gold,#b8872a)!important}
