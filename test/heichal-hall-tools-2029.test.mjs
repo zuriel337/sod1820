@@ -154,6 +154,13 @@ test("the Tanakh is entered through the palace of 929 windows, a window opens in
   assert.match(from, /\/book\/ahavat-torah\?page=/); for (const file of ["Palace", "Topic", "MethodsLab2029"]) assert.match(read(`src/components/heichal/methods/${file}.jsx`), /<FromBook /, file);
 });
 
+test("every room of the Hall has one heading on the page itself, and the room is named by it", () => {
+  const page = read("src/pages/Heichal2029Page.jsx");
+  assert.match(page, /aria-labelledby="hall-lab-title"[\s\S]{0,260}<h1 id="hall-lab-title" className="hall-lab-title">\{labTitle\}<\/h1>/);
+  assert.equal(page.match(/id="hall-lab-title"/g).length, 1);
+  assert.match(read("src/components/heichal/lab.css"), /\.hall-lab-title\{position:absolute;[^}]*clip-path:inset\(50%\)/);
+});
+
 test("the Hall and its laboratories carry the shared ground and gold on themselves, and nothing lies over the row of sharing", async () => {
   const { hallVars } = await import("../src/components/heichal/roomColours.js");
   for (const light of ["dark", "light", "parchment"]) for (const name of ["--royal-ground", "--royal-gold", "--royal-on-gold"]) assert.match(hallVars(light)[name] || "", /^#[0-9A-F]{6}$/i, `${light} ${name}`);

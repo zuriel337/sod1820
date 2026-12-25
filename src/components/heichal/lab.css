@@ -1,4 +1,5 @@
 /* The page of one laboratory, around its document: the same ground, gold and lines as the document itself (roomColours.js). */
+.hall-lab-title{position:absolute;inline-size:1px;block-size:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* The line of the number stays at the head while the page moves under it, so it stands on the ground of the room and covers what passes. */
 html #root#root#root .royal-shell .hall-lab .r29-btn-group{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;background:var(--royal-ground)}
 html #root#root#root .royal-shell .hall-lab .r29-btn-group .r29-btn{width:auto;flex:none;padding-inline:8px!important}

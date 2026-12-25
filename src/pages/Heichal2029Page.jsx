@@ -631,7 +631,9 @@ export function RoyalHeichalPreview({canonical=false}) {
   const total=ready ? selection?.resultValue : null;
 
   if (v20 && id20 === "methods" && labOpen(id20)) return <React.Suspense fallback={<CanonicalProgress compact title="פותחים את מעבדת הגילוי" />}><MethodsLab /></React.Suspense>;
-  if (lab) return <section className="r29 hall-lab" data-family={wing20.royal||undefined} aria-label={labTitle} style={{...hallVars(light),"--lab-ink":ROOM[light].ink}}>
+  if (lab) return <section className="r29 hall-lab" data-family={wing20.royal||undefined} aria-labelledby="hall-lab-title" style={{...hallVars(light),"--lab-ink":ROOM[light].ink}}>
+    {/* The room writes its own name inside its document; the page still needs one heading of its own. */}
+    <h1 id="hall-lab-title" className="hall-lab-title">{labTitle}</h1>
     {v20 && <Steps2029 label="בין חדרי האגף" {...around(labsBeside(id20,locks).map(r=>({id:r.id,title:r.title.split(" · ")[0]})),id20,id=>shell.go(labHref(id,gate),{state:hallState}))} first="החדר הראשון" last="החדר האחרון">
       <Link className="r29-btn is-quiet" state={hallState} to={wingHref(wing20,gate)}>חזרה אל {wing20.title}</Link></Steps2029>}
     {v20 && <HallFamily2029 at={id20} counted={total!=null ? {method:selection.method,expression:view?.read("heichal",entryKey)?.point?.context?.dimensions?.word8 || selection.expression} : null} gate={gate} state={hallState} locks={locks}/>}
