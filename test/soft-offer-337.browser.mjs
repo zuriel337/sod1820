@@ -129,6 +129,8 @@ test("soft offer, the card, the strip and the personal area", { timeout: 200000,
       await centred(page.locator("[data-guest-keep-offer]")); await shot("5-question");
       await page.locator('[data-guest-keep="attach"]').click({ timeout: 40000 }); await page.locator('[data-guest-keep-offer="done"]').waitFor({ timeout: 20000 });
       assert.equal(srv.state.saved.length, 2);
+      // The step is sent when the card says done; the page is reloaded only after it arrived, so a slow machine does not cut the request in the middle.
+      for (let i = 0; i < 100 && !srv.events.some(e => e.includes("kept_items_attached")); i++) await page.waitForTimeout(100);
       await page.reload(); await page.locator(".sod29-header-workspace:visible").first().click({ timeout: 30000 }); await page.locator('[data-personal-area][data-signed-in="true"]').waitFor({ timeout: 30000 });
       await page.locator('[data-saved-strip="account"]').waitFor({ timeout: 20000 });
       const order = await page.evaluate(() => { const y = q => document.querySelector(q)?.getBoundingClientRect().top; return [y(".pa29-treasure"), y('[data-saved-strip="account"]'), y('[data-pa29-group="research"]'), y('[data-pa29-group="settings"]')]; });

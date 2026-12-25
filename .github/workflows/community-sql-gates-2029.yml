@@ -2,6 +2,7 @@ name: Community SQL gates 2029
 # Real isolated PostgreSQL 17 (same major as live) for the two community SQL payloads (ZURIEL, 7.12.2026):
 #  - supabase/proposed/community-account-trust-20261206 (account trust: apply, tests, md5 equality, rollbacks)
 #  - supabase/proposed/20261204150000_community_named_likes_PROPOSAL.sql (named likes, guest/historic counters, privacy)
+#  - supabase/proposed/COMMUNITY_PACKAGE_337_ISOLATED_TEST.sql (groups, letters, writers, counter, like anchor: privacy, rights, rollback)
 # Throwaway clusters only; nothing here touches Supabase or production.
 on:
   pull_request:
@@ -13,6 +14,12 @@ on:
       - 'supabase/proposed/20261203190000_community_registered_replies_and_reactions_PROPOSAL.sql'
       - 'test/community-named-likes-realpg.sh'
       - 'docs/reviews/community-one-release-20261207/**'
+      - 'supabase/proposed/*community_group_source_arrivals_v1*'
+      - 'supabase/proposed/*community_mail_*'
+      - 'supabase/proposed/*community_like_anchor_v1*'
+      - 'supabase/proposed/*community_writer_activity_v1*'
+      - 'supabase/proposed/COMMUNITY_PACKAGE_337_ISOLATED_TEST.sql'
+      - 'scripts/run-community-package-337-sql-test.sh'
       - '.github/workflows/community-sql-gates-2029.yml'
 permissions:
   contents: read
@@ -40,6 +47,10 @@ jobs:
           sudo -u postgres psql -Atc 'select version()' | grep -q 'PostgreSQL 17'
       - name: Named likes (real PostgreSQL)
         run: PG_BIN=/usr/lib/postgresql/17/bin bash test/community-named-likes-realpg.sh
+      - name: Community package 337 (own empty cluster, private socket)
+        run: |
+          PG_BIN=/usr/lib/postgresql/17/bin bash scripts/run-community-package-337-sql-test.sh | tee "$RUNNER_TEMP/community-337.log"
+          grep -q '^ALL CHECKS PASSED' "$RUNNER_TEMP/community-337.log"
       - name: Account trust (apply, tests, md5 equality, rollbacks)
         run: |
           chmod -R a+rX "$GITHUB_WORKSPACE"; chmod a+x "$HOME" || true
