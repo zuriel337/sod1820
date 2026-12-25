@@ -393,3 +393,15 @@ test("Now keeps the canonical title and source links even for equal media, inclu
   assert.equal(models[0].fullText, url);
   assert.equal(models[1].excerpt, items[1].fullText);
 });
+
+test("the site's own publications stand above the community's raw group rows, nothing hidden and each part in its own order", async () => {
+  const { buildNowEntries, ownFirst } = await import("../src/lib/nowPublications2029.js");
+  const group = (id, source) => ({ id, unverified: true, sourceName: source, at: "2026-12-25T10:00:00Z" });
+  const own = id => ({ id, unverified: false, sourceName: "site", at: "2026-12-25T09:00:00Z" });
+  const models = [group("g1", "תורת הרמז"), group("g2", "תורת הרמז"), own("p1"), group("g3", "בלייז"), own("p2")];
+  const entries = buildNowEntries(models);
+  const ids = entries.flatMap(entry => entry.kind === "run" ? entry.models.map(model => model.id) : [entry.model.id]);
+  assert.deepEqual(ids, ["p1", "p2", "g1", "g2", "g3"]);
+  assert.equal(entries.filter(entry => entry.kind === "run").length, 1);
+  assert.deepEqual(ownFirst([]), []);
+});

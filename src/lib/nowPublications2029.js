@@ -409,7 +409,17 @@ export function buildNowEntries(models, { rabbiBox = true, sourceRuns = true } =
     } else segment.push(model);
   }
   flush();
-  return entries;
+  return ownFirst(entries);
+}
+
+/**
+ * What the site itself publishes (a Post, the reality stream, a finding, a series, a channel, the Or HaGeula box) stands above the community's raw group rows (ZURIEL 25.12.2026).
+ * Presentation only: a STABLE partition of the same entries, so no row is hidden, merged or re-dated, and each part keeps its own newest-first order.
+ */
+export function ownFirst(entries) {
+  const raw = entry => entry.kind === "run" || (entry.kind === "row" && entry.model?.unverified);
+  const list_ = list(entries);
+  return [...list_.filter(entry => !raw(entry)), ...list_.filter(raw)];
 }
 
 /**
@@ -435,7 +445,7 @@ export function nowTodayBand(models, now = Date.now(), timeZone = "Asia/Jerusale
 // update stands first, i.e. rightmost in the RTL row; this replaces the fixed kind order of 11.11). A known public group with nothing in the
 // window is still listed (an honest empty state, never hidden), after the sources that have rows. Every choice says what KIND of source it
 // is. Built from the loaded rows only; a row without a valid time never moves its source forward.
-export const NOW_SOURCE_KIND_LABEL = Object.freeze({ group: "קבוצה", channel: "ערוץ", series: "סדרה", site: "פרסומי האתר" });
+export const NOW_SOURCE_KIND_LABEL = Object.freeze({ group: "קהילה", channel: "ערוץ", series: "סדרה", site: "פרסומי האתר" });
 const SITE_SOURCE_LABEL = Object.freeze({ "site:posts": "פרסומי האתר", "site:reality": "זרם המציאות", "site:els": "הצופן התנ״כי", "site:other": "עוד מהאתר" });
 const KNOWN_GROUPS = Object.freeze(["torat-haremez"]); // «כי לה׳ המלוכה — גימטריות» hidden from "עכשיו" (ZURIEL 19.11.2026, NOW_HIDDEN_GROUPS)
 const KIND_ORDER = Object.freeze(["group", "channel", "series", "site"]);
@@ -501,8 +511,10 @@ export function homeUpdateColumns(models, { siteLimit = HOME_SITE_LIMIT, sourceL
 export function nowSourceThreads(models) {
   const byTime = (a, b) => (Date.parse(b.at || 0) - Date.parse(a.at || 0)) || String(a.id).localeCompare(String(b.id));
   const all = list(models).filter(model => model?.id && model.sourceKey);
-  return nowSourceChoices(all).filter(choice => choice.count > 0)
+  const threads = nowSourceChoices(all).filter(choice => choice.count > 0)
     .map(choice => ({ ...choice, models: all.filter(model => model.sourceKey === choice.id).sort(byTime) }));
+  // The site's own sources first, the community's group sources after them; each part keeps the picker's newest-first order (ZURIEL 25.12.2026).
+  return [...threads.filter(thread => thread.kind !== "group"), ...threads.filter(thread => thread.kind === "group")];
 }
 
 /**
