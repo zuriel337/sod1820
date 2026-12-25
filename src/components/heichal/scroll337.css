@@ -63,7 +63,7 @@ html[data-room] .scroll337.scroll337 .sod29-number-v10-method-card>strong{grid-a
 
 html[data-room] .scroll337.scroll337 :is(.actions16,.modes16) button[aria-pressed=true]{border-radius:22px;padding:0 14px}html[data-room] .scroll337.scroll337 .hMatrix{background:none!important;border:0!important;box-shadow:none!important}
 html[data-room] .scroll337.scroll337 .tabs8 button{border-radius:22px;border-color:transparent!important}
-html[data-room] .scroll337.scroll337 :is(button,summary){min-height:44px}html[data-room] .scroll337.scroll337 summary{display:flex;align-items:center;justify-content:center}
+html[data-room] .scroll337.scroll337 :is(button,summary){min-height:44px}html[data-room] .scroll337.scroll337 summary{display:list-item;padding-block:10px;line-height:24px;text-align:center}
 /* chosen: the light of the scroll behind it, and the number in royal blue */
 html[data-room] .scroll337.scroll337 :is(.rail16 button.on,#scene8 .hCell.on,.strip12 button[aria-pressed=true],.sod29-number-v10-method-card[aria-pressed=true]){background:var(--glow337)!important}
 html[data-room] .scroll337.scroll337 :is(.rail16 button.on,#scene8 .hCell.on,.strip12 button[aria-pressed=true],.sod29-number-v10-method-card[aria-pressed=true]) :is(b,bdi,strong){color:var(--room-pick)!important}
