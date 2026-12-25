@@ -7,7 +7,7 @@
 .hall-dial>b{font:800 1.6rem/1 var(--s29-font-ui,Rubik),sans-serif;color:var(--royal-gold,currentColor)}.hall-dial[data-long]>b{font-size:1.15rem}
 .hall-dial>[data-gauge-slot]{position:absolute;inset:0}
 html #root#root#root .hall-dial-facts{all:unset;position:absolute;inset:0;border-radius:50%;cursor:pointer;color:var(--lab-ink,currentColor)}
-.hall-dial-facts svg{stroke-width:5;stroke-linecap:round}.hall-dial-facts small{position:absolute;inset:auto 0 18px;text-align:center;font:500 11.5px/1.1 var(--s29-font-ui,Rubik),sans-serif}
+.hall-dial-facts svg{stroke-width:5;stroke-linecap:round}.hall-dial-facts small{position:absolute;inset:auto 0 18px;text-align:center;font:500 12px/1.1 var(--s29-font-ui,Rubik),sans-serif}
 .hall-dial:has(.hall-dial-facts)>b{transform:translateY(-7px)}
 html #root#root#root .hall-dial-facts:focus-visible{outline:3px solid var(--royal-gold,currentColor);outline-offset:3px}
 .hall-doors{display:grid;min-width:0;justify-items:start;text-align:start}.hall-doors>p{margin:0;font:700 1.15rem/1.35 var(--s29-font-ui,Rubik),sans-serif;overflow-wrap:anywhere}.hall-doors>p small{font-size:.95rem;font-weight:400}

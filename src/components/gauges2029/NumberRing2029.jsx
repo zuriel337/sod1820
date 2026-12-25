@@ -1,10 +1,10 @@
 // What the dial of a room shows about its number, read after the page is readable. One lazy piece; the sheet behind it is the site's own.
 import React, { Suspense, lazy, useState } from "react";
-import { formsFor, he } from "../gauges2029/gaugeModels2029.js";
-import { useGaugeFacts } from "../gauges2029/useGaugeFacts2029.js";
+import { formsFor, he } from "./gaugeModels2029.js";
+import { useGaugeFacts } from "./useGaugeFacts2029.js";
 
-const Depth = lazy(() => import("../gauges2029/RoyalGaugeDepth2029.jsx"));
-export default function HallDialFacts2029({ screen, value, readers }) {
+const Depth = lazy(() => import("./RoyalGaugeDepth2029.jsx"));
+export default function NumberRing2029({ screen, value, readers }) {
   const [open, setOpen] = useState(false), { spec, facts } = useGaugeFacts(screen, { readers, value, open }), found = facts?.findings;
   if (!found?.total) return null;
   const forms = formsFor(facts, [spec.top, ...spec.deep]); if (!forms.length) return null;
