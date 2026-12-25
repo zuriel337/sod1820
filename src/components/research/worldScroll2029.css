@@ -71,9 +71,9 @@ html .sod29-content:has(>.ws29,>.wr29[data-tree]){
   & .sod29-world-update-meta{flex-flow:row wrap;align-items:baseline;justify-content:center;gap:0 10px}
   & .sod29-world-update-filters{flex-wrap:wrap;overflow:visible;gap:0 4px}
   & .sod29-world-update-grid article>button{align-self:center}
-  /* המקום של מה שנטען תוך כדי גלילה שמור מראש, ולכן מה שמתחתיו אינו זז */
-  & >.sod29-world-featured-connections{min-block-size:var(--ws-topics,2204px)}
-  & >div:has(>#world-public-updates){min-block-size:var(--ws-news,2040px)}
+  /* המקום של מה שנטען תוך כדי גלילה שמור מראש, ולכן מה שמתחתיו אינו זז. תשובה קצרה או כשל משחררים אותו, ולא נשאר חלל ריק */
+  & >.sod29-world-featured-connections:not([data-short]){min-block-size:var(--ws-topics,2204px)}
+  & >div:has(>#world-public-updates):not([data-short]){min-block-size:var(--ws-news,2040px)}
   & >[data-world-story-entry]{min-block-size:var(--ws-plane,956px)}
   @media(max-width:374px){--ws-topics:2322px;--ws-plane:1044px}
   @media(max-width:339px){--ws-topics:2440px;--ws-news:2130px;--ws-plane:1066px}

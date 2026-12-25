@@ -41,3 +41,14 @@ test("a scale link says how many times apart its two numbers really are", () => 
   assert.equal(relationLabel("scale_x10", "16"), "קשר של שינוי קנה־מידה");
   assert.equal(relationLabel("equals"), "שוויון");
 });
+
+test("the place kept for a section is given back when its answer is short or failed", () => {
+  for (const held of [".sod29-world-featured-connections", "div:has(>#world-public-updates)"]) assert.ok(css.includes(`& >${held}:not([data-short]){min-block-size:var(--ws-`), held);
+  const short = new Function(`return ${page.match(/const shortAnswer = (.+);/)[1]}`)();
+  assert.equal(short(false, false, null, [], 4), undefined, "not asked yet");
+  assert.equal(short(true, true, null, [], 4), undefined, "still loading");
+  assert.equal(short(true, false, null, [1, 2, 3, 4], 4), undefined, "the usual answer keeps the place, so nothing moves");
+  assert.equal(short(true, false, null, [1], 4), "");
+  assert.equal(short(true, false, new Error("x"), [], 4), "");
+  assert.match(page, /shortAnswer\(wantsUpdates, landing\.discoveryLoading \|\| !\(landing\.discovery \|\| landing\.discoveryError\)/, "before the request leaves there is no answer yet");
+});
