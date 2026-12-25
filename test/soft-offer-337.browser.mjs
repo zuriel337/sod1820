@@ -150,8 +150,9 @@ test("soft offer, the card, the strip and the personal area", { timeout: 200000,
 // The account's own library is read when the personal area opens, on any page: a member with saved items never reads "nothing saved" (072593a4).
 test("the personal area opened from the Home shows what the account holds, and says empty only after it was read", { timeout: 120000 }, async () => {
   const srv = server(); let hold = true, release; const held = new Promise(done => { release = done; });
-  srv.state = applyResearchOps(srv.state, [{ kind: "item_upsert", bucket: "library", entity: { id: "number:358", type: "number", ref: "358", title: "358", link: "/number/358", addedAt: 1 } }]);
-  assert.equal(srv.state.saved.length, 1);
+  srv.state = applyResearchOps(srv.state, [{ kind: "item_upsert", bucket: "library", entity: { id: "number:358", type: "number", ref: "358", title: "358", link: "/number/358", addedAt: 1 } },
+    { kind: "collection_add", collection: { id: "c1", name: "אוסף לבדיקה", createdAt: 1 } }]);
+  assert.equal(srv.state.saved.length, 1); assert.equal(srv.state.collections.length, 1);
   const fx = await startFixture({ supabase: async request => { if (hold && request.url.pathname.endsWith("/research_state_snapshot_v1")) await held; return srv.handle(request); } });
   const browser = await pw.chromium.launch({ ...(executablePath ? { executablePath } : {}), headless: true, args: fx.chromiumArgs, env: fx.browserEnv });
   try {
@@ -168,5 +169,11 @@ test("the personal area opened from the Home shows what the account holds, and s
     hold = false; release();
     await panel.locator('[data-saved-strip="account"] [data-action-id="saved.open"]', { hasText: "358" }).waitFor({ timeout: 20000 });
     assert.match(await panel.innerText(), /שמור בחשבון/); assert.equal(srv.applies, 0, "opening the area only reads");
+    // The opened list on a phone: the title has the whole line and its actions stand under it. It used to share one row with them and fell to one letter a line.
+    await panel.locator('[data-action-id="saved.all"]').click();
+    const row = panel.locator('[data-research-bucket="saved"] .sod29-workspace-follow-row').first(); await row.waitFor({ timeout: 15000 });
+    const at = await row.evaluate(el => { const r = q => el.querySelector(q).getBoundingClientRect(), line = el.getBoundingClientRect(), title = r(".sod29-workspace-follow-open");
+      return { share: title.width / line.width, under: [...el.querySelectorAll(".sod29-workspace-unfollow")].every(x => x.getBoundingClientRect().top >= title.bottom - 1), tall: [...el.querySelectorAll("button,select")].every(x => x.getBoundingClientRect().height >= 44), actions: el.querySelectorAll(".sod29-workspace-unfollow").length }; });
+    assert.ok(at.share > 0.97 && at.under && at.tall && at.actions === 3, JSON.stringify(at));
   } finally { release(); await browser.close(); await fx.close(); }
 });

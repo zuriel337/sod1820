@@ -94,6 +94,12 @@
       "token": "button:סיום הבא ‹",
       "to": "button:הבא",
       "where": "everywhere"
+    },
+    {
+      "kind": "renamed",
+      "token": "button:לחידושים בעולם ←",
+      "to": "button:לקהילה ←",
+      "where": "everywhere"
     }
   ]
 }

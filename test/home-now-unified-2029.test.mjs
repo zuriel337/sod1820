@@ -68,7 +68,7 @@ test("'עכשיו' threads: one thread per source, the most recently updated sou
   const items = [postRowToWorldUpdate(post(1, 30)), postRowToWorldUpdate(post(2, 10)), group(1, 1), group(2, 8), gallery(1, 3), gallery(2, 40)];
   const models = modelsOf(items);
   const threads = nowSourceThreads(models);
-  assert.deepEqual(threads.map(thread => thread.id), ["group:torat-haremez", "site:reality", "site:posts"], "ordered by each source's latest update");
+  assert.deepEqual(threads.map(thread => thread.id), ["site:reality", "site:posts", "group:torat-haremez"], "the site's own sources first (ZURIEL 25.12.2026), each part ordered by its sources' latest update");
   const reality = threads.find(thread => thread.id === "site:reality");
   assert.deepEqual(reality.models.map(model => model.id), ["gallery:10000000-0000-4000-8000-000000000001", "gallery:10000000-0000-4000-8000-000000000002"]);
   assert.ok(threads.every(thread => thread.count > 0 && thread.models.length === thread.count), "no empty thread, and the thread holds exactly the loaded rows");
