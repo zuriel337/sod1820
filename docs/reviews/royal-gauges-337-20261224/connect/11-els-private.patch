@@ -1,13 +1,15 @@
 diff --git a/src/components/experience2029/ElsNativeClassic2029.jsx b/src/components/experience2029/ElsNativeClassic2029.jsx
-index a96d769ef4..4a34f2f6d7 100644
+index a96d769ef4..f0c6e069b4 100644
 --- a/src/components/experience2029/ElsNativeClassic2029.jsx
 +++ b/src/components/experience2029/ElsNativeClassic2029.jsx
-@@ -1,4 +1,5 @@
- import { clearElsDraft, readElsDraft, writeElsDraft } from "../../lib/research/elsLocalRecovery.js";
+@@ -36,6 +36,7 @@ import {
+   projectElsGuidedOccurrenceCoverage,
+   projectElsGuidedSourceContext,
+ } from "../../lib/research/elsAutomaticResearchPlan.js";
 +import CalculatorPrivate337 from "../gematria2029/CalculatorPrivate337.jsx";
- import { startElsTelemetry, captureElsUi } from "../../lib/research/elsTelemetryRuntime2029.js";
- import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
- import { useMatrixDrag } from "./useMatrixDrag.js";
+ import "./royal2029.css";
+ import "./elsNativeClassic2029.css";
+ // Private search wall (ZURIEL 21.11.2026): loaded on demand; admin-only, never public. Settles in the module.
 @@ -2697,6 +2698,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null,
        </div>
        </div>
