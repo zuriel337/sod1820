@@ -68,3 +68,15 @@ test("the books stand on the same bar: the library, the gate of the book, its pa
 test("a word that is written with a gershayim stays one word, and a maqaf stands between two", () => {
   assert.deepEqual(['חכז״ל חשבו', 'תקכ"ג', "אור־גדול", "וַיֹּאמֶר, אֱלֹהִים"].map(plain), ["חכזל חשבו", "תקכג", "אור גדול", "ויאמר אלהים"]);
 });
+
+test("a word that was just written is what the page saves and shares, until a letter of it is chosen", () => {
+  const html = readFileSync(new URL("../public/royal337/heichal-v20.html", import.meta.url), "utf8"), from = html.indexOf("function told337(){");
+  const source = html.slice(from, html.indexOf("\nif(parent!==window){", from)), auto = "0.1.2.3";
+  const d = { word8: "משיח", k8: 0, style8: 0, ids8: [0, 1, 2, 3], auto8: auto }, letter = { expression: "מםמם", method: "רגיל", resultValue: 160, entityId: "160", locator: "heichal/משיח/0/0/" + auto };
+  const told = (dimensions, selection = letter) => new Function("m2", "qe", "ue", source + ";return told337()")(() => ({ dimensions, selection }), () => ({ whole: 1976 }), ["מילוי דמילוי"]).selection;
+  assert.deepEqual(told(d), { expression: "משיח", method: "מילוי דמילוי", resultValue: 1976, entityId: "1976", locator: "heichal/משיח/0/0/all" });
+  assert.equal(told({ ...d, auto8: "" }), letter, "a letter that was chosen is the letter");
+  assert.equal(told({ ...d, ids8: [4, 5] }), letter, "another cut is its own choice");
+  const other = { ...letter, expression: "נחש", resultValue: 358, locator: "selection" }; assert.equal(told(d, other), other, "a window of another word speaks for itself");
+  assert.match(html, /pe\(\{auto8:"",manual8:!1/, "every touch of a letter or a cut is a choice");
+});

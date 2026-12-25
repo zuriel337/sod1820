@@ -26,6 +26,7 @@ const archive = from('src/pages/PublicArchive2029Page.jsx', { page: '/archive' }
 const findings = from('src/pages/PublishedFindings2029Page.jsx', { page: '/findings' });
 const topic = from('src/pages/Topic2029Page.jsx', { page: '/topic/:slug' });
 const hall = from('src/components/heichal/royal20/Hall.jsx', { page: '/heichal' });
+const palace = from('src/components/heichal/royal20/Palace.jsx', { page: '/heichal' });
 const sources = from('src/components/heichal/royal20/Sources.jsx', { page: '/heichal?wing=sources' });
 const question = from('src/components/heichal/royal20/Discovery.jsx', { page: '/heichal' });
 const research = from('src/pages/Heichal2029Page.jsx', { page: '/heichal?workspace=research' });
@@ -106,9 +107,9 @@ export const PAGE_ACTIONS = Object.freeze([
   // a topic
   topic('topic.number', '{number}', '{number}', { opens: 'page' }),
   topic('topic.raziel', '✦ רזיאל · נעול', '✦ רזיאל · נעול', closed),
-  topic('topic.anchor', '{number} חיבור נוסף', '{number} חיבור נוסף', { ...many, opens: 'page' }),
+  topic('topic.anchor', '{number}', '{number} חיבור נוסף', { ...many, opens: 'page' }),
   topic('topic.section', '{section}', '{section}', many),
-  topic('topic.phrase', '{expression} פתח את החיבור ←', '{expression} פתח את החיבור ←', { ...many, opens: 'panel' }),
+  topic('topic.phrase', '{expression}', '{expression}', { ...many, opens: 'panel' }),
   topic('topic.equation', '{expression}', '{expression}', { ...many, opens: 'panel' }),
   topic('topic.value', '{number}', '{number}', { ...many, opens: 'panel' }),
   topic('topic.axis', '{number}', '{number}', { ...many, opens: 'page' }),
@@ -117,15 +118,18 @@ export const PAGE_ACTIONS = Object.freeze([
   topic('topic.next', 'המקור הבא בציר'),
   topic('topic.post', '{title}', '{title}', { ...many, opens: 'page' }),
   topic('topic.related', '{title}', '{title}', { ...many, opens: 'page' }),
-  topic('topic.world', 'פתח בעולם', 'פתח בעולם', { opens: 'page' }),
-  topic('topic.lead', 'פתח מספר מוביל', 'פתח מספר מוביל', { opens: 'page' }),
-  topic('topic.step', '✦ רזיאל · נעול', '✦ רזיאל · נעול', closed),
+  topic('topic.world', 'בעולם', 'בעולם', { opens: 'page' }),
+  topic('topic.lead', 'דף המספר {number}', 'דף המספר {number}', { opens: 'page' }),
+  topic('topic.timeline', 'בציר ההתגלות', 'בציר ההתגלות', { opens: 'page' }),
+  topic('topic.step', 'מה כדאי לבדוק עכשיו? · נעול', 'מה כדאי לבדוק עכשיו? · נעול', closed),
 
   // the entrance of the hall and its rooms
   hall('hall.search', '', 'חיפוש בהיכל'),
   question('hall.ask', 'לחקור', 'לחקור', { opens: 'page' }),
   question('hall.walk', 'להיכנס להיכל כמסע ←', 'להיכנס להיכל כמסע ←', { opens: 'page' }),
   question('hall.try', '{example}', '{example}', { ...many, opens: 'page' }),
+  palace('hall.tool', '{tool}', '{tool}', { ...many, opens: 'page' }),
+  palace('hall.tools', 'מה עושים בכל {tool}', 'מה עושים בכל {tool}', many),
   hall('hall.wing', '{wing}', '{wing}', many),
   hall('hall.journey', 'האזור האישי', 'האזור האישי', { opens: 'panel' }),
   hall('hall.home', 'דף הבית', 'דף הבית', { opens: 'page' }),
