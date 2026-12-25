@@ -125,6 +125,8 @@ export const PAGE_ACTIONS = Object.freeze([
   question('hall.ask', 'לחקור', 'לחקור', { opens: 'page' }),
   question('hall.walk', 'להיכנס להיכל כמסע ←', 'להיכנס להיכל כמסע ←', { opens: 'page' }),
   question('hall.try', '{example}', '{example}', { ...many, opens: 'page' }),
+  hall('hall.tool', '{tool}', '{tool}', { ...many, opens: 'page' }),
+  hall('hall.tools', 'מה עושים בכל כלי', 'מה עושים בכל כלי'),
   hall('hall.wing', '{wing}', '{wing}', many),
   hall('hall.journey', 'האזור האישי', 'האזור האישי', { opens: 'panel' }),
   hall('hall.home', 'דף הבית', 'דף הבית', { opens: 'page' }),

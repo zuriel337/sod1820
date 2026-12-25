@@ -10,6 +10,7 @@
 #hall21 .inv21{font:400 19px/1.4 var(--s29-font-ui);color:var(--mut);text-align:center;margin:5px 0 20px}
 #hall21 .find21{width:min(100%,470px);margin:16px auto}
 #hall21 .wing21-labs{--scene:url(./labWing.webp);--shine:#978aff}
+#hall21 .wing21-trials{--scene:url(./labWing.webp);--shine:#ffb83d}
 #hall21 .wing21-sources{--scene:url(./bookWing.webp);--shine:#6ad6cf}
 #hall21 .wing21-tools{--scene:url(./intelWing.webp);--shine:#c984ff}
 #hall21 .wing21-personal{--scene:url(./pathWing.webp);--shine:#ffb965}
@@ -270,7 +271,7 @@ html[data-study=ink] .royal-shell[data-light=dark] #hall21:has(.line21){backgrou
 [data-frame-theme-preset=parchment] #hall21 .hh-far{filter:sepia(.42) saturate(2.1) contrast(1.16) brightness(.95) hue-rotate(-6deg)}
 [data-frame-theme-preset=light] #hall21 .hh-far{filter:saturate(1.75) contrast(1.16) brightness(1.02)}
 /* The alcove of a room, from the sheet of its light. */
-#hall21 .alcove21{display:block;width:72px;aspect-ratio:5/6;border-radius:50% 50% 6px 6px/42% 42% 6px 6px;background:url(../methods/art/rooms-dark.webp) calc(var(--at)/6*100%) 0/700% 100% no-repeat;box-shadow:0 0 0 1.5px var(--gold)}
+#hall21 .alcove21{display:block;width:72px;aspect-ratio:5/6;border-radius:50% 50% 6px 6px/42% 42% 6px 6px;background:url(../methods/art/rooms-dark.webp) calc(var(--at)/8*100%) 0/900% 100% no-repeat;box-shadow:0 0 0 1.5px var(--gold)}
 [data-frame-theme-preset=light] #hall21 .alcove21{background-image:url(../methods/art/rooms-light.webp)}[data-frame-theme-preset=parchment] #hall21 .alcove21{background-image:url(../methods/art/rooms-parchment.webp)}
 #hall21 .line21:has(.alcove21){grid-template-columns:72px minmax(0,1fr) 18px!important}#hall21 .detail21 .art21:has(.alcove21){height:236px;max-height:none;background:none;border:0;box-shadow:none;mask-image:none;-webkit-mask-image:none}#hall21 .detail21 .art21:has(.alcove21)::before,#hall21 .detail21 .art21:has(.alcove21)::after{display:none}#hall21 .art21 .alcove21{width:180px}
 #hall21 .badge21{display:inline-block;margin-inline-start:6px;padding:1px 10px;border:1px solid var(--gold);border-radius:99px;font:600 14px/1.5 var(--s29-font-ui);color:var(--gold);vertical-align:middle;white-space:nowrap}

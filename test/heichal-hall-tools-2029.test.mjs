@@ -21,8 +21,8 @@ const hall = await load({ VITE_PUBLIC_READING_RELEASE: "public-reading-20261101"
 const closed = { enabled: true, mode: "all", message: null, updated_at: "2027-01-05T00:00:00Z" };
 
 test("only the tools that work are shown, and every room of the Hall keeps its content and its state", () => {
-  assert.deepEqual(ids(hall.openWings()), [["labs", ["methods", "gematria", "gatam", "cross", "math", "cipher"]], ["sources", ["tanakh", "yetzirah", "ahavat", "zvi", "families"]], ["personal", ["me"]]]);
-  assert.equal(hall.allRooms.length, 23, "a room that is not shown was deleted instead of kept");
+  assert.deepEqual(ids(hall.openWings()), [["labs", ["methods", "calculator", "gematria", "gatam", "cross", "math", "cipher"]], ["sources", ["tanakh", "yetzirah", "ahavat", "zvi", "families"]], ["personal", ["me"]], ["trials", ["trials"]]]);
+  assert.equal(hall.allRooms.length, 25, "a room that is not shown was deleted instead of kept");
   for (const room of hall.allRooms) assert.ok(hall.HALL_ROOMS[room.id] && room.title && room.summary && room.parts.length, room.id);
 });
 test("every shown tool says what is done in it and has a way in", () => {
@@ -45,6 +45,7 @@ test("a tool in preparation is told on the site map and has one record; a room t
   for (const item of under) assert.equal(item.open, item.id.startsWith("product:hall:") ? hall.roomOpen(item.id.slice(13)) : item.open, item.id);
 });
 test("the Hall, its branch in the menu and the home gates read the same open rooms, and none of them keeps a status or a list", () => {
+  for (const file of ["Palace.jsx"]) assert.doesNotMatch(read(`src/components/heichal/royal20/${file}`), /openWings|allRooms|זמין|בבנייה|בקרוב|ניסיוני"/, file);
   for (const file of ["Hall.jsx", "Tree.jsx", "HomeEntrance.jsx"]) { const text = read(`src/components/heichal/royal20/${file}`); assert.match(text, /(openWings|menuWings)\((useLiveLocks\(\)|locks)\)/, file); assert.doesNotMatch(text, /זמין|בבנייה|בקרוב|wings\.map\(/, file); }
   assert.match(read("src/components/experience2029/useSiteSearch2029.js"), /suggestions\(term, locks\)/);
 });
@@ -54,8 +55,21 @@ test("the laboratory of discovery opens the first wing for every visitor, and th
 });
 test("the branch of the Hall in the menu holds the Hall's own tools, and what has a row of its own in the menu is not repeated there", () => {
   const ids = hall.menuWings().flatMap(w => w.items.map(r => r.id)), all = hall.openWings().flatMap(w => w.items.map(r => r.id));
-  for (const id of ["cipher", "families", "ahavat", "me"]) { assert.ok(all.includes(id), id); assert.ok(!ids.includes(id), id); }
-  assert.deepEqual(ids, all.filter(id => !["cipher", "families", "ahavat", "me"].includes(id)));
+  for (const id of ["calculator", "cipher", "families", "ahavat", "me"]) { assert.ok(all.includes(id), id); assert.ok(!ids.includes(id), id); }
+  assert.deepEqual(ids, all.filter(id => !["calculator", "cipher", "families", "ahavat", "me", "trials"].includes(id)));
+});
+test("the families of the Hall have an order: the royal tools with the two calculators under a crown, the sources, and the experimental tools of the book last and apart", () => {
+  const open = hall.openWings(), royal = open.filter(w => w.royal), trial = open.filter(w => w.trial), room = id => hall.allRooms.find(r => r.id === id);
+  assert.deepEqual([royal.map(w => w.title), trial.map(w => w.title)], [["הכלים המלכותיים"], ["כלים ניסיוניים מספר אהבת תורה"]]); assert.equal(open[0], royal[0]); assert.equal(open.at(-1), trial[0]);
+  assert.deepEqual(royal[0].items.filter(r => r.crown).map(r => r.id), ["calculator", "gatam"]); assert.ok(royal[0].items.filter(r => r.id !== "methods").every(r => r.hint && !/ניסיוני/.test(r.badge || "")));
+  assert.equal(room("trials").badge, "ניסיוני"); assert.match(room("trials").note, /מועמדת לבדיקה, ואינה כלל של האתר/);
+  // an arch opens the tool itself, and the way of the experimental methods follows the entry of the visit
+  assert.deepEqual(["calculator", "gatam", "gematria", "cipher", "trials"].map(id => hall.enterHref(room(id), "/heichal")), ["/gematria", "/heichal?lab=gatam", "/heichal?lab=gematria", "/code", "/heichal?lab=methods&v=cards"]);
+  assert.match(hall.enterHref(room("trials"), "/?royal-room=heichal"), /^\/\?royal-room=heichal&lab=methods&v=cards$/);
+  // the calculator follows its own state, and the methods follow the laboratory they live in
+  assert.ok(!hall.roomOpen("calculator", { lock_gematria: closed })); assert.equal(hall.HALL_ROOMS.trials.follows, "product:hall:methods"); assert.equal(hall.HALL_ROOMS.trials.availability, hall.HALL_ROOMS.methods.availability);
+  const page = read("src/components/heichal/royal20/Hall.jsx"), at = ["<RoyalTools ", "<Portals open", "<TrialTools "].map(x => page.indexOf(x)); assert.ok(at[0] > 0 && at[0] < at[1] && at[1] < at[2]);
+  assert.match(read("src/components/heichal/royal20/HomeEntrance.jsx"), /!w\.personal&&!w\.trial/);
 });
 test("the home page has one entrance to the Hall: the open rooms, the plain way and the walk with the sign of the journey", () => {
   const home = read("src/components/heichal/royal20/HomeEntrance.jsx");
