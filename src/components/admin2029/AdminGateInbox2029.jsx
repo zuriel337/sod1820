@@ -77,8 +77,8 @@ export default function AdminGateInbox2029() {
           <span className="adm29-place-text" dir="auto">{r.text}</span>
           {r.image ? <a href={r.image} target="_blank" rel="noopener noreferrer"><img className="adm29-place-image" src={r.image} alt={`תמונה שנשלחה אל ${r.where}`} loading="lazy" decoding="async" width="96" height="96" /></a> : null}</span>
         <span className="adm29-row">
-          <button type="button" className="r29-btn is-primary" data-action-id="admin.place.approve" disabled={busy != null} onClick={() => act(`p${r.id}`, () => approvePlaceRow(r.id))}>אישור</button>
-          <button type="button" className="r29-btn is-quiet" data-action-id="admin.place.hide" disabled={busy != null} onClick={() => act(`p${r.id}`, () => hidePlaceRow(r.id))}>הסתרה</button>
+          <button type="button" className="r29-btn is-primary" disabled={busy != null} onClick={() => act(`p${r.id}`, () => approvePlaceRow(r.id))}>אישור</button>
+          <button type="button" className="r29-btn is-quiet" disabled={busy != null} onClick={() => act(`p${r.id}`, () => hidePlaceRow(r.id))}>הסתרה</button>
         </span>
       </li>)}</ul> : <p className="adm29-note">אין תרומות שמחכות.</p>}</ReadState>
       <p className="adm29-note">אישור מפרסם את אותה רשומה במקום שבו נכתבה ובקהילה, ומודיע לכותב. הסתרה אינה מוחקת.</p>
