@@ -100,6 +100,8 @@ test("soft offer, the card, the strip and the personal area", { timeout: 200000,
 
       await page.goto(fx.origin + `/post/${SLUG}`); const save = page.locator(".post-action-bar [data-save-action=save]"); await save.waitFor({ timeout: 30000 });
       await save.click(); await offer(page, "account").waitFor({ timeout: 15000 });
+      // The line about signing in without a password appears once the available sign-in methods were read; a slow machine reads them a moment after the card.
+      await offer(page, "account").getByText("חינם · ללא צורך בסיסמה").waitFor({ timeout: 15000 });
       const text = await offer(page, "account").innerText();
       for (const line of [/הגילוי הזה שלך/, /2 פריטים שמורים במכשיר הזה/, /מקום אישי לכל הגילויים/, /חינם · ללא צורך בסיסמה/, /המשך עם המייל שלי/, /אולי מאוחר יותר/, /עדכוני אתר במייל/]) assert.match(text, line);
       await onScreen(page, offer(page, "account")); await shot("2-account-offer");

@@ -8309,7 +8309,7 @@
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
     "test/g3-client-correlation.test.mjs",
-    "test/hall-search-share-337.test.mjs"
+    "test/hall-open-337.test.mjs"
    ]
   },
   {
