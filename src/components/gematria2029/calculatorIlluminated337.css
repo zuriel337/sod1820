@@ -183,3 +183,33 @@ html:not([data-x337]):not([data-x337]):not([data-x337]) #root .sod29-root.royal-
   & .sod29-spatial-method-stage :is(.sod29-spatial-method-stage__head span, .sod29-spatial-method-stage__result b, .sod29-spatial-method-stage__result b span, .sod29-spatial-method-stage__opening b, .sod29-spatial-method-stage__focus em) { color: var(--fam) !important; }
   & .sod29-spatial-method-stage__letter.is-focus { border-color: var(--fam) !important; }
 }
+
+/* ZURIEL 24.12.2026: much less room between the writing line and the squares; three to four rows are seen on a phone. */
+html:not([data-x337]):not([data-x337]):not([data-x337]) #root .sod29-root.royal-shell :is(#calculator-page337, #calculator-sheet337) {
+  & .calc666 .board666 { padding-block-start: 6px !important; margin-block-start: 0 !important; }
+  & .calc666 .board666 .input666 { padding-block: 0 !important; margin-block: 0 !important; gap: 4px !important; }
+  & .calc666 .board666 .jewel666 { margin: 0 !important; padding-block: 0 !important; min-height: 0 !important; }
+  & .calc666 .jewel666 form { min-height: 48px !important; height: 48px !important; margin-block: 0 !important; padding-block: 0 !important; }
+  & .calc666 .jewel666 form input { min-height: 0 !important; height: 44px !important; padding-block: 0 !important; font-size: 24px !important; }
+  & .calc666 .board666 .calcMethods, & .calc666 .board666 .calcMethods :is(.sc, .cpm) { margin-block-start: 0 !important; padding-block-start: 0 !important; }
+}
+@media (max-width: 700px) {
+  html:not([data-x337]):not([data-x337]):not([data-x337]) #root .sod29-root.royal-shell :is(#calculator-page337, #calculator-sheet337) {
+    &[data-size337=dense] .calc666 .sc .cpm .chips .tile666 { min-height: 0 !important; padding: 3px 2px 4px !important; }
+    &[data-size337=dense] .calc666 .sc .cpm .chips .tile666 button.chip[data-m][data-calc-cp] { min-height: 0 !important; height: auto !important; padding: 2px 2px 0 !important; gap: 0 !important; }
+    &[data-size337=dense] .calc666 .sc .cpm .chips .tile666 .chip .mname { min-height: 0 !important; height: auto !important; font-size: 12px !important; line-height: 15px !important; }
+    &[data-size337=dense] .calc666 .sc .cpm .chips .tile666 .chip b { font-size: 19px !important; line-height: 23px !important; }
+    &[data-size337=dense] .calc666 .sc .cpm .chips .tile666 button.strip666 { width: 40px !important; min-height: 38px !important; height: 38px !important; margin: 2px 0 0 !important; padding: 2px 0 !important; gap: 0 !important; border-radius: 6px !important; }
+    &[data-size337=dense] .calc666 .sc .cpm .chips .tile666 button.strip666 svg.rf-method-symbol { width: 24px !important; height: 24px !important; }
+    &[data-size337=dense] .calc666 .sc .cpm .chips .tile666 button.strip666 svg.chevron337 { width: 9px !important; height: 5px !important; }
+    &[data-size337=dense] .calc666 .sc .cpm .chips .tile666 .same337 { top: 1px !important; font-size: 11px !important; }
+  }
+}
+
+/* The foot of the calculator in the palette's own colours: sapphire ground, gold only as a line; no brown. */
+html:not([data-x337]):not([data-x337]):not([data-x337]) #root .sod29-root.royal-shell {
+  & :is(#calculator-page337, #calculator-sheet337) .calc666 .kit666 .classicLegend { background: var(--s29-surface) !important; border-color: var(--s29-line) !important; }
+  & .sod29-calcpro .sod29-calcpro-inspector { background: var(--s29-surface) !important; border-color: var(--s29-line) !important; box-shadow: none !important; }
+  & .sod29-calcpro .sod29-calcpro-inspector::before, & .sod29-calcpro .sod29-calcpro-inspector::after { display: none !important; }
+  & .sod29-calcpro a.sod29-action { background: var(--s29-surface) !important; border-color: var(--s29-line) !important; color: var(--s29-text, #f3f7ff) !important; }
+}
