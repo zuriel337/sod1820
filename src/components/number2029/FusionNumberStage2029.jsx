@@ -473,6 +473,13 @@ export default function FusionNumberStage(props){
  // מלכות only (ZURIEL 25.12.2026): the structure opens under the tapped square, and the squares fold into one window with the
  // list. מצפה and the comparison rooms keep their own behaviour.
  const royalMode=useExperienceMode()==='royal'
+ // Wide screens in מלכות: its own composition, with the search in the middle and the analysis pinned on the left.
+ const [wide,setWide]=useState(()=>typeof window!=='undefined'&&window.matchMedia('(min-width:1100px)').matches)
+ useEffect(()=>{
+   const query=window.matchMedia('(min-width:1100px)'),apply=e=>setWide(e.matches)
+   query.addEventListener('change',apply)
+   return ()=>query.removeEventListener('change',apply)
+ },[])
  const [compact,setCompact]=useState(()=>{try{return window.localStorage.getItem('sod29.number.compact')==='1'}catch{return false}})
  // Opening or closing the window never moves the tapped square: hold it for a moment while the page settles, and let go
  // the instant the reader scrolls or touches anything.
@@ -739,38 +746,29 @@ export default function FusionNumberStage(props){
    <div className="rf-ops">{openLab&&<button type="button" data-lab-open onClick={openLab}>מעבדת הגימטריה בהיכל</button>}<button className="rf-violet" onClick={()=>analyze('תוצאה')}>✧ ניתוח בינה מלאכותית</button></div>
  </>
  const kingdom=props.kingdom
+ const desk=smart&&wide
  const structure=inline=><Parts inline={inline} openLab={openLab} note={cutNote} key={text+'|'+key} {...{model,choice,caption,expressions,analyze,methods,label,changeMethod}} onResult={props.onCutNumber} choose={next=>{startCut.current=null;setCutNote('');choose(next);setFocus(next.ids?.length?'חתך':'תוצאה')}} expression={text} keyName={key} open={select} inspect={props.inspector} save={()=>setStation(saveLocation())}/>
- return <div className="rf-number" data-nk={kingdom||undefined} data-number-core-root={root} data-fusion-method={key} data-fusion-value={value}
-   data-rf-smart={smart?'':undefined} data-rf-warm={smart&&key&&tone(key)===ink[5]?'':undefined} style={smart&&key?{'--rf-m':tone(key)}:undefined}>
-  {pinned&&answer&&<div className="rf-aipin" role="region" aria-label="הניתוח המוצמד"><RazielSeal/><span><b>{answer.label}</b> · {answer.text.split(/\n+/)[0]}</span>
-   <button type="button" onClick={openAnalysis}>פתיחה</button><button type="button" aria-label="ביטול ההצמדה" onClick={()=>setPinned(false)}>✕</button></div>}
-  <div className={'rf-board'+(inWindow?' is-compact':'')}>
-  {kingdom?<React.Suspense fallback={<p role="status" className="rf-glance-loading">פותח את חלון הגילוי…</p>}>
-   <NumberKingdom variant={kingdom} {...{root,value,text,caption,label,methods,methodsLoading,changeMethod,select,matches,loading,expressions,crossings,meetings,quick,analyze,goSection,fmt,aiAside,searchBox,tools}}
-    methodKey={key} methodsError={props.methodsError} retry={props.retry} total={props.total} expressionsLoading={props.expressionsLoading} loadMore={props.loadMore}
-    crossingsLoading={props.crossingsLoading} onResult={onResult} onWorld={onWorld} onContinue={()=>props.onContinueRaziel?.(answer)}
-    askRaziel={props.discovery.askRaziel} razielLocked={props.razielLocked} onJourneyView={props.discovery.onJourneyView}
-    discovery={props.discovery} ribbon={props.focusRibbon} pulse={<div className="nk-pulse">{pulseBlock}</div>}
-    showCrossing={c=>{setPartner(c.partner);setFocus('הצלבה');setRay({peer:c.partner,m:c.methods[0]});requestAnimationFrame(()=>goSection('rf-cross'))}}/>
-  </React.Suspense>:
-  <div className="rf-top">
+ const showMain=value!=null||inWindow
+ const identityBlock=(
   <div className="rf-identity">
    <div className="rf-emblem"><FusionDial number={root}/><h1 style={{'--digits':String(root).length}}>{root}</h1></div>
    <div className="rf-line"><button className="rf-bio-link" aria-label={'מהות וחתימות · '+(text||fmt(root))} onClick={()=>goSection('rf-biography')}><strong>{text||fmt(root)}</strong> <small>✧ מהות</small></button><button className="rf-gate" onClick={onWorld}>◉ כניסה לעולם ←</button></div>
    {props.focusRibbon}
    {pulseBlock}
   </div>
-  {aiAside}
-  <div className="rf-work">
+ )
+ const textZone=(
    <div className="rf-textzone" id="rf-expressions">
-   {searchBox}
+   {!desk&&searchBox}
    <div className="rf-line"><h3>גימטריות שוות</h3><button onClick={()=>setAll(!all)} aria-expanded={all}>חיפוש ברשימה · {props.total||expressions.length} {all?'⌃':'⌄'}</button></div>
    {all&&<div className="rf-find"><input type="search" placeholder="חיפוש בביטויים שנטענו" aria-label="חיפוש בביטויים" value={filter} onChange={e=>setFilter(e.target.value)}/>
     <div>{expressions.filter(r=>r.phrase.includes(filter)).map(r=><Link key={r.phrase} to={numberExpressionFocusHref(root,{expression:r.phrase,method:'רגיל'})} onClick={e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&e.button===0){e.preventDefault();select(r.phrase)}}}>{r.phrase}</Link>)}</div>
     {props.total>expressions.length&&<button disabled={props.expressionsLoading} onClick={props.loadMore}>טען ביטויים נוספים</button>}</div>}
    <div className="rf-reel"><button aria-label="גלילה ימינה" onClick={()=>turn(1)}>→</button><div ref={rail}>{expressions.map(r=><button key={r.phrase} ref={text===r.phrase?active:null} aria-pressed={text===r.phrase} onClick={()=>select(r.phrase)}>{r.phrase}<small>רגיל · {fmt(root)}</small></button>)}{props.total>expressions.length&&<button onClick={props.loadMore}>עוד ביטויים</button>}</div><button aria-label="גלילה שמאלה" onClick={()=>turn(-1)}>←</button></div>
    </div>
-   {!inWindow&&<div className="rf-calczone" id="rf-calc">
+ )
+ const methodZone=!inWindow&&(
+   <div className="rf-calczone" id="rf-calc">
    <div className="rf-line"><h3>שיטות הגימטריה</h3>{methods.length>6&&<button className="rf-count" aria-expanded={more} onClick={()=>setMore(!more)}>{more?'שש שיטות ראשיות':'כל '+methods.length+' השיטות'}</button>}</div>
    {props.methodsError?<button onClick={props.retry}>טעינה חוזרת של השיטות</button>:!methods.length?<p role="status" className={methodsLoading||status==='loading'||(!method&&expressions.length===0)?'rf-glance-loading':undefined}>{methodsLoading||status==='loading'?'טוען שיטות…':'בחרו ביטוי לחישוב'}</p>:null}
    {smart&&value!=null&&methods.length>0&&<button type="button" className="rf-fold-toggle" data-rf-fold onClick={()=>fold(true)}>לכווץ את השיטות ולחבר לרשימה ⌃</button>}
@@ -778,12 +776,10 @@ export default function FusionNumberStage(props){
    {methods.length>6&&<button className="rf-more" aria-expanded={more} onClick={()=>setMore(!more)}>{more?'סגירת השיטות הנוספות':'עוד '+(methods.length-6)+' שיטות ⌄'}</button>}
    {more&&<div className={'rf-tiles rf-extended'+(peek?' peeking':'')}>{tiles(methods.slice(6))}</div>}
    <div className="rf-result" aria-live="polite"><div><small>התוצאה הפעילה · {caption}</small><strong>{text}</strong></div><button onClick={()=>onResult(value)} disabled={value==null||value===root} aria-label={'פתח דף מספר '+value}>{fmt(value)}</button><button type="button" className="rf-quick" onClick={quick} disabled={value==null} aria-label="חלונית המספר">חלונית<small>עוגן {root}</small></button></div>
-   </div>}
-  </div>
-  </div>}
-  {value==null&&key&&<section className="rf-section"><h3>{caption}</h3>{method?.executionKind==="context_activated"&&<p>השיטה דורשת סימון מפורש של אות רבתי במקור.</p>}{props.inspector}</section>}
-  {(value!=null||inWindow)&&<div className="rf-main">
-   {!kingdom&&<section className={'rf-around'+(inWindow?' rf-window':'')} id="rf-around">
+   </div>
+ )
+ const aroundBlock=!kingdom&&(
+   <section className={'rf-around'+(inWindow?' rf-window':'')} id="rf-around">
    {inWindow&&<div className="rf-tabs" role="group" aria-label="שיטות הגימטריה" data-experience-capability="number-method-glance" data-one-row={tabMethods.length<=6?'':undefined}>
      {tabMethods.map(m=><button key={m.methodKey} type="button" className="r29-chip rf-tab" style={{'--family':tone(m.methodKey)}} aria-pressed={m.methodKey===key} disabled={methodsLoading} onClick={()=>tapTab(m)}>
        <MethodSymbol methodKey={m.methodKey}/><span>{label(m)}</span><strong>{m.computedValue==null?'הקשר':fmt(m.computedValue)}</strong></button>)}
@@ -801,9 +797,13 @@ export default function FusionNumberStage(props){
    <div className="rf-line">{connections.length>5&&<button onClick={()=>setExpand(!expand)}>{expand?'צמצום':'כל הביטויים'}</button>}{value!==root&&value!=null&&<button onClick={()=>onResult(value)}>לדף {fmt(value)} ←</button>}</div>
    </div>
    {tools}
-   </section>}
+   </section>
+ )
+ const partsBlock=<>
    {value!=null&&!structureAt&&structure(false)}
    {station&&<button className="rf-back" onClick={()=>recover(station)}><NavigationIcon2029 name="back" size={16}/> חזרה אל {station.text} · {station.choice.name}</button>}
+ </>
+ const crossBlock=(
    <section className="rf-section" id="rf-cross"><h3>✧ הצלבות נסתרות</h3>
     <div className="rf-line"><strong>{text}</strong><span>{props.crossingsLoading?'טוען…':props.crossingsError?'לא ניתן לטעון כרגע':crossings.length+' הצלבות'}</span></div>
     <NumberCrossGraph2029 {...{text,crossings,label,tone,fmt}} open={ray&&crossings.some(c=>c.partner===ray.peer)?ray:null}
@@ -833,7 +833,50 @@ export default function FusionNumberStage(props){
       {id&&(id!=='rf-meetings'||meetings.length>0)&&<button onClick={()=>goSection(id)}>{id==='number-content-live'?'למקורות':id==='rf-parts'?'לבחירת חתך':id==='rf-cross'?'להצלבות':'למפגשים'} ←</button>}</div>)}
     </details>
    </section>
+ )
+ const noValue=value==null&&key&&<section className="rf-section"><h3>{caption}</h3>{method?.executionKind==="context_activated"&&<p>השיטה דורשת סימון מפורש של אות רבתי במקור.</p>}{props.inspector}</section>
+ return <div className="rf-number" data-nk={kingdom||undefined} data-number-core-root={root} data-fusion-method={key} data-fusion-value={value}
+   data-rf-smart={smart?'':undefined} data-rf-warm={smart&&key&&tone(key)===ink[5]?'':undefined} style={smart&&key?{'--rf-m':tone(key)}:undefined}>
+  {pinned&&answer&&<div className="rf-aipin" role="region" aria-label="הניתוח המוצמד"><RazielSeal/><span><b>{answer.label}</b> · {answer.text.split(/\n+/)[0]}</span>
+   <button type="button" onClick={openAnalysis}>פתיחה</button><button type="button" aria-label="ביטול ההצמדה" onClick={()=>setPinned(false)}>✕</button></div>}
+  <div className={(desk?'rf-desk':'rf-board')+(inWindow?' is-compact':'')}>
+  {desk?<div className="rf-deskgrid">
+   <div className="rf-search">{searchBox}</div>
+   <div className="rf-col rf-col-a">
+    {identityBlock}
+    <div className="rf-work">{textZone}</div>
+    {showMain&&!inWindow&&<div className="rf-main">{aroundBlock}</div>}
+   </div>
+   <div className="rf-col rf-col-b">
+    <div className="rf-work">{methodZone}</div>
+    {noValue}
+    {showMain&&<div className="rf-main">{inWindow&&aroundBlock}{partsBlock}{crossBlock}</div>}
+   </div>
+   <div className="rf-col rf-col-ai">{aiAside}</div>
+  </div>:<>
+  {kingdom?<React.Suspense fallback={<p role="status" className="rf-glance-loading">פותח את חלון הגילוי…</p>}>
+   <NumberKingdom variant={kingdom} {...{root,value,text,caption,label,methods,methodsLoading,changeMethod,select,matches,loading,expressions,crossings,meetings,quick,analyze,goSection,fmt,aiAside,searchBox,tools}}
+    methodKey={key} methodsError={props.methodsError} retry={props.retry} total={props.total} expressionsLoading={props.expressionsLoading} loadMore={props.loadMore}
+    crossingsLoading={props.crossingsLoading} onResult={onResult} onWorld={onWorld} onContinue={()=>props.onContinueRaziel?.(answer)}
+    askRaziel={props.discovery.askRaziel} razielLocked={props.razielLocked} onJourneyView={props.discovery.onJourneyView}
+    discovery={props.discovery} ribbon={props.focusRibbon} pulse={<div className="nk-pulse">{pulseBlock}</div>}
+    showCrossing={c=>{setPartner(c.partner);setFocus('הצלבה');setRay({peer:c.partner,m:c.methods[0]});requestAnimationFrame(()=>goSection('rf-cross'))}}/>
+  </React.Suspense>:
+  <div className="rf-top">
+  {identityBlock}
+  {aiAside}
+  <div className="rf-work">
+   {textZone}
+   {methodZone}
+  </div>
   </div>}
+  {noValue}
+  {showMain&&<div className="rf-main">
+   {aroundBlock}
+   {partsBlock}
+   {crossBlock}
+  </div>}
+  </>}
   </div>
   <Verses {...props} anchor={root} value={value??root}/>
   <section className="rf-section rf-deep"><h3>המשך המחקר · {fmt(root)}</h3>
