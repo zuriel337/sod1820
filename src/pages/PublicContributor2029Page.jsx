@@ -1,4 +1,3 @@
-import CommunityHistorySeal2029 from "../components/community2029/CommunityHistorySeal2029.jsx";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { loadPublicContributor2029 } from "../components/contributor2029/loadPublicContributor2029.js";
@@ -11,26 +10,19 @@ import { writerProfileSchema2029 } from "../lib/research/contributorProfileAddre
 import { applySeo, setJsonLd, removeJsonLd, SITE_URL } from "../lib/seo.js";
 import "./publicContributor2029.css";
 import "./publicContributorRoyal2029.css";
-import ContributorConnections2029 from "../components/contributor2029/ContributorConnections2029.jsx";
-import ContributorRoyalStats2029 from "../components/contributor2029/ContributorRoyalStats2029.jsx";
-import { royalStats } from "../components/contributor2029/contributorRoyalStats2029.js";
 import ContributorCommunityActivity2029 from "../components/contributor2029/ContributorCommunityActivity2029.jsx";
-import CommunityMessageContent from "../components/community2029/CommunityMessageContent.jsx";
 import CanonicalProgress from "../components/CanonicalProgress.jsx";
 import { fetchContributorFindingsPage } from "../lib/research/contributorFindingsProjection.js";
-import ContributorPersonMedallion2029 from "../components/contributor2029/ContributorPersonMedallion2029.jsx";
 import { contributorPersonView2029 } from "../components/contributor2029/contributorPersonView2029.js";
-import ContributorActionsController2029 from "../components/contributor2029/ContributorActionsController2029.jsx";
 import { useContributorReading2029 } from "../components/contributor2029/ContributorReadingController2029.jsx";
 import QuickProfileAvatar2029 from "../components/contributor2029/QuickProfileAvatar2029.jsx";
-import WriterDiscoveryFocus2029 from "../components/contributor2029/WriterDiscoveryFocus2029.jsx";
 import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
+import ContributorTree2029 from "../components/contributor2029/tree/ContributorTree2029.jsx";
 import { researchPublicStatusPresentation } from "../lib/research/researchObjectPresentation.js";
 
 const Discussion = import.meta.env?.ROYAL_GROUP_REVIEW === true
   ? React.lazy(() => import("../components/community2029/CommunityDiscussion2029.jsx")) : null;
 const VIDEO = /\.(mp4|webm|mov|m4v)([?#]|$)/i;
-const TYPE_LABELS = { sources: "מקור", findings: "ממצא", writings: "כתב", topics: "נושא" };
 const ContributorFindingsLens = React.lazy(() => import("../components/research/ContributorFindingsLens.jsx"));
 const VERIFICATION = { match: "טענה אומתה מול המנוע", mismatch: "טענה נסתרה במנוע", not_tested: "לא נבדקה טענה מול המנוע", method_unknown: "השיטה לא זוהתה" };
 const recordTimePrefix = (item) => item?.dateKind === "updated" ? "עודכן · " : item?.dateKind === "published" ? "פורסם · " : "";
@@ -60,9 +52,10 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
     if (!query) return picked;
     // Search inside the writer's own loaded material: titles, summaries, reasons and messages. Nothing outside the page's rows is read.
     const needle = query.toLocaleLowerCase("he");
+    // A whole number asks for that number itself, never for a longer one that holds it.
+    if (/^\d{1,6}$/.test(needle)) { const whole = new RegExp(`(^|\\D)${needle}(\\D|$)`); return { ...picked, rows: picked.rows.filter((item) => item.value === Number(needle) || [item.title, item.summary, item.communityBody].some((part) => typeof part === "string" && whole.test(part))) }; }
     return { ...picked, rows: picked.rows.filter((item) => [item.title, item.summary, item.reason, item.communityBody, item.label].some((part) => typeof part === "string" && part.toLocaleLowerCase("he").includes(needle))) };
   }, [view, context.section, context.sort, query]);
-  const stats = useMemo(() => royalStats(view), [view]);
   const [limit, setLimit] = useState(12);
   const selectedRef = useRef(null);
   useEffect(() => { setLimit(12); }, [context.section, selection.sort, query]);
@@ -74,7 +67,8 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
     [findingsPending, view?.findings, findingsState, context.section, onLoadFindings]);
   useEffect(() => {
     if (context.item && view) {
-      selectedRef.current?.scrollIntoView({ block: "nearest" });
+      const node = selectedRef.current;
+      node?.scrollIntoView({ block: node.offsetHeight > window.innerHeight * .55 ? "start" : "nearest" });
       selectedRef.current?.focus({ preventScroll: true });
     }
   }, [context.item, view]);
@@ -93,123 +87,64 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
   const style = { "--pc-ink": P.ink, "--pc-muted": P.inkSoft, "--pc-accent": P.accentText,
     "--pc-focus": P.focusRing || P.accent, "--pc-bg": P.pageBg,
     "--pc-secondary": P.accentSecondary, "--pc-discovery": P.accentDiscovery, ...contributorRoyalVars2029(P) };
+  const metrics = (item) => <div className="pc-metrics">
+    {researchPublicStatusPresentation(item.publicStatus) ? <span className={`sod29-research-status${researchPublicStatusPresentation(item.publicStatus).verified ? "" : " is-unverified"}`}
+      data-public-research-status={item.publicStatus} title={researchPublicStatusPresentation(item.publicStatus).detail}>{researchPublicStatusPresentation(item.publicStatus).label}</span> : null}
+    <span>חוזק: {item.strength ?? "לא דורג"}</span><span>איכות: {item.quality ?? "לא דורג"}</span>
+    <span>{VERIFICATION[item.verification] || "לא הוצהר אימות"}</span>
+    {item.value !== null ? <Link to={`${NUMBER_PAGE_BASE}/${item.value}`}>מספר <bdi className="pc-number">{item.value}</bdi></Link> : null}
+  </div>;
+  const detail = (item) => {
+    const video = item.mediaType === "video" || VIDEO.test(item.mediaUrl || "");
+    return <div className="pc-detail" id={`pc-detail-${encodeURIComponent(item.id)}`}>
+          {item.kind === "message" ? <p className="pc-reason">{item.reason}{item.sourceOnly ? " מקור ללא ממצאים משויכים." : ""}</p> : null}
+          {item.group ? <React.Suspense fallback={<p role="status">פותח את ראיות המקור…</p>}><ContributorFindingsLens timeMode="bilingual" projection={{ mode: "public_view", contributor: { displayName: view.profile.name },
+            sourceGroups: [item.group], topics: [], worldCounts: {}, counts: { sourceGroups: 1, engineVerified: 0,
+              topics: view.availability.topics === "ok" ? 0 : "לא זמין" }, availability: view.availability }} /></React.Suspense>
+            : item.summary ? <p className="pc-body">{item.summary}</p> : null}
+          {item.mediaUrl && !video ? <a className="pc-open" href={item.mediaUrl}>התמונה בגודל מלא ↗</a> : null}
+          {item.passageLinks ? <>
+            <p className="pc-reason">{item.passageSourceLabel}</p>
+            <ul>{item.passageLinks.map((passage, index) => <li key={passage.href}>
+              <a className="pc-open" href={passage.href}>{item.passageLinks.length === 1 ? "פתיחת הקטע במקור" : `פתיחת הודעה ${index + 1} במקור`} ↗</a>
+            </li>)}</ul>
+          </> : item.href ? <a className="pc-open" href={item.href}>{item.linkLabel || "פתיחת הפרסום המקורי"} ↗</a> : <p className="pc-reason">קישור מדויק לפרסום המקורי אינו זמין במידע שנטען.</p>}
+          {item.sourceHref ? <a className="pc-open" href={item.sourceHref}>פתיחת המקור ↗</a> : null}
+        </div>;
+  };
   const message = loading ? "טוען את דף הכותב…" : error ? "לא ניתן לקרוא את דף הכותב כרגע." : !view ? "הכותב לא נמצא." : null;
-  return <section className="public-contributor-2029" dir="rtl" lang="he" style={style} data-opening={view?.opening ? view.items.some((item) => item.kind === "message") ? "messages" : "yes" : undefined} aria-busy={loading || Boolean(view?.opening)} aria-labelledby="public-contributor-title">
+  const activity = activityFilter ? <ContributorCommunityActivity2029 authorKey={view?.communityAuthorKey} portrait={view?.profile.avatar ?? null}
+    filter={activityFilter} sort={selection.sort} initial={view?.community || null} onReply={onCommunityReply} enabled /> : null;
+  const findingsStates = <>
+    {context.section === "findings" && findingsState === "loading" ? <CanonicalProgress compact title={view?.findings ? "קורא ממצאים נוספים" : "קורא את כל הממצאים הציבוריים"} detail="מהחדש לישן" /> : null}
+    {context.section === "findings" && findingsState === "error" ? <div className="pc-notice" role="status"><p>לא ניתן לקרוא כרגע את שאר הממצאים. מוצגים הממצאים שכבר נקראו.</p>
+      <button type="button" onClick={onLoadFindings}>ניסיון נוסף</button></div> : null}
+  </>;
+  const coverage = view ? <>
+    {view.partial && !view.opening ? <p className="pc-notice" role="status">חלק מהמידע אינו זמין כרגע. מוצגים רק החומרים שנקראו ושויכו בוודאות.</p> : null}
+    {view.unattributed ? <p className="pc-notice" role="status">יש תוכן שלא שויך במדויק לכותב, ולכן אינו מופיע כאן.</p> : null}
+  </> : null;
+  const reads = view?.opening ? <div className="pc-opening"><CanonicalProgress compact title="קורא את כל חומרי הכותב" detail="המספרים, הגילויים והחיבורים; החומרים החדשים כבר מוצגים למטה" /></div> : null;
+  const empty = !view || selection.rows.length || view.opening || activityFilter || context.section === "findings" && findingsState === "loading" ? null : <p className="pc-notice" role="status">{!view.items.length
+    ? view.partial ? "המידע שנטען אינו כולל תוכן ציבורי זמין. אי אפשר לקבוע שאין תוכן נוסף." : "אין עדיין תוכן ציבורי משויך לכותב."
+    : query ? `לא נמצא חומר שמכיל ״${query}״ בתוך מה שנטען${view.partial || view.deferred ? ". עוד חומר נטען לפי הצורך" : ""}.` : "אין תוכן זמין במדור הזה מתוך המידע שנטען."}</p>;
+  const moreButton = (className) => view && !activityFilter && (start + shown.length < selection.rows.length || view.deferred || moreFindings) ? <button className={className} type="button" disabled={loadingAll || findingsState === "loading" && moreFindings} aria-busy={loadingAll}
+    onClick={() => { setLimit((value) => value + 12); const near = start + shown.length + 12 >= selection.rows.length;
+      if (view.deferred && near) onLoadAll?.(); if (moreFindings && near) onLoadFindings?.(); }}>
+    {loadingAll ? "טוען חומרים נוספים…" : "הצגת חומרים נוספים"}</button> : null;
+  const missing = !activityFilter && context.item && selectedIndex < 0 && view && !view.opening ? <p role="status" className="pc-notice">הפריט שבקישור אינו זמין במדור הזה.</p> : null;
+  return <section className="public-contributor-2029" dir="rtl" lang="he" style={style} data-tree={Boolean(view) || undefined} data-opening={view?.opening ? view.items.some((item) => item.kind === "message") ? "messages" : "yes" : undefined} aria-busy={loading || Boolean(view?.opening)} aria-labelledby="public-contributor-title">
     {context.returnHref ? <Link className="pc-return" to={context.returnHref}>חזרה למקום שממנו הגעת <span aria-hidden="true">↗</span></Link>
       : view?.canonicalHref?.startsWith("/community/researcher/") ? <Link className="pc-return" to="/community/researchers">כל הכתבים והחוקרים</Link> : null}
     {message ? <div className="pc-notice" role={error ? "alert" : "status"}>
       <h1 id="public-contributor-title">{message}</h1>
       {error && onRetry ? <button onClick={onRetry} type="button">ניסיון נוסף</button> : null}
       {!loading && !error ? <p>אין דף ציבורי זמין בכתובת הזאת.</p> : null}
-    </div> : <>
-      <header className="pc-profile">
-        <div className="pc-profile-copy"><p className="pc-eyebrow">{person?.eyebrow || "חבר קהילה"} · {view.contextLabel || "כתבים ומחקר"}</p>
-          <h1 id="public-contributor-title">{view.profile.name}</h1>
-          <CommunityHistorySeal2029 authorKey={view.communityAuthorKey} />
-          {view.profile.role ? <p className="pc-role">{view.profile.role}</p> : null}
-          {view.profile.bio ? <p className="pc-bio">{view.profile.bio}</p> : null}
-          {view.firstPublicationAt ? <p className="pc-role pc-since">פרסום מתועד באתר מאז <time dateTime={view.firstPublicationAt}>{bilingualDateLabel(view.firstPublicationAt)}</time></p>
-            : view.opening ? <p className="pc-role pc-since" aria-hidden="true">{"\u00a0"}</p> : null}
-          <p className="pc-boundary">{person?.boundary || "מה שהאדם כתב והעלה בקהילה ובמקורות. שיוך לאדם אינו אימות של תוכן."}</p>
-        </div>
-        <ContributorPersonMedallion2029 person={person} name={view.profile.name} avatar={view.profile.avatar} bio={view.profile.bio}
-          links={view.publicLinks || [{ href: `${view.canonicalHref}?section=findings`, label: "ממצאים וכתבים" },
-            ...(view.worldHref ? [{ href: view.worldHref, label: "הממצאים בעולם" }, { href: `${view.canonicalHref}?section=all`, label: "כל הכתבים" }] : [])]} avatarAction={avatarAction} />
-      </header>
-      {view.publicActions !== false ? <ContributorActionsController2029 view={view} onPublicData={reading.receivePublicData} excludedStudioIds={reading.featuredIds} /> : null}
-      {reading.header}
-      <ContributorRoyalStats2029 stats={stats} />
-      <WriterDiscoveryFocus2029 discoveries={view.discoveries} name={view.profile.name} />
-      <ContributorConnections2029 view={view} slug={decodeURIComponent(String(view.canonicalHref || "").split("/").pop() || "")} />
-      {view.opening ? <div className="pc-opening"><CanonicalProgress compact title="קורא את כל חומרי הכותב" detail="המספרים, הגילויים והחיבורים; החומרים החדשים כבר מוצגים למטה" /></div> : null}
-      {view.partial && !view.opening ? <p className="pc-notice" role="status">חלק מהמידע אינו זמין כרגע. מוצגים רק החומרים שנקראו ושויכו בוודאות.</p> : null}
-      {view.unattributed ? <p className="pc-notice" role="status">יש תוכן שלא שויך במדויק לכותב, ולכן אינו מופיע כאן.</p> : null}
-      <nav className="pc-filters" aria-label="סוג התוכן של הכותב">
-        {sections.map(([key, label]) => {
-          // A count is shown only when it is fully known: complete data and a section whose rows are all in the loaded view.
-          const others = key === "findings" ? view.items.filter((item) => item.type === "findings" && item.kind !== "finding").length : 0;
-          if (key === "findings" && view.findingsScope === "tree" && !view.findings?.complete) {
-            const total = view.findings?.total != null && !view.partial ? view.findings.total + others : null;
-            return <button type="button" key={key} aria-pressed={key === context.section} onClick={() => change("section", key)}>{label}{total ? <bdi className="pc-count">{total.toLocaleString("he-IL")}</bdi> : null}</button>;
-          }
-          const known = !view.partial && !view.deferred && key !== "community" && !view.activitySections?.[key] ? selectContributorItems(view, key, "newest").rows.length : null;
-          return <button type="button" key={key} aria-pressed={key === context.section} onClick={() => change("section", key)}>{label}{known ? <bdi className="pc-count">{known.toLocaleString("he-IL")}</bdi> : null}</button>;
-        })}
-        {view.worldHref ? <Link className="pc-open pc-world" to={view.worldHref}>הממצאים של {view.profile.name} בעולם ↗</Link> : null}
-        {view.mediaLibraryHref && context.section === "media" ? <Link className="pc-open pc-world" to={view.mediaLibraryHref}>תמונה אחת וכל הופעותיה בעולם</Link> : null}
-      </nav>
-      <div className="pc-list-heading"><h2>{sections.find(([key]) => key === context.section)?.[1]}</h2>
-        {context.section !== "all" && context.section !== view.entrySection ? <button className="pc-open" type="button" onClick={() => change("section", "all")}>לכל הכתבים</button> : null}
-        {context.section !== "community" && (query || (stats?.total || 0) + (view.items?.length || 0) > 0) ? <label className="pc-search">חיפוש בחומרי {view.profile.name}<input type="search" value={rawQuery} maxLength={80} placeholder="מילה, מספר או כותרת"
-          onChange={(event) => change("q", event.target.value.trim() ? event.target.value : null)} /></label> : null}
-        {context.section !== "community" || activityFilter ? <label>מיון <select value={selection.sort} onChange={(event) => change("sort", event.target.value)}>
-          <option value="newest">החדש ביותר</option><option value="oldest">הישן ביותר</option>
-          {selection.canDiscuss ? <option value="discussed">המדובר ביותר</option> : null}
-          {selection.canStrength ? <option value="strength">החזקים תחילה</option> : null}
-        </select></label> : null}
-      </div>
-      {activityFilter ? <ContributorCommunityActivity2029 authorKey={view.communityAuthorKey} portrait={view.profile.avatar ?? null}
-        filter={activityFilter} sort={selection.sort} initial={view.community || null} onReply={onCommunityReply} enabled /> : null}
-      {context.section === "findings" && findingsState === "loading" ? <CanonicalProgress compact title={view.findings ? "קורא ממצאים נוספים" : "קורא את כל הממצאים הציבוריים"} detail="מהחדש לישן" /> : null}
-      {context.section === "findings" && findingsState === "error" ? <div className="pc-notice" role="status"><p>לא ניתן לקרוא כרגע את שאר הממצאים. מוצגים הממצאים שכבר נקראו.</p>
-        <button type="button" onClick={onLoadFindings}>ניסיון נוסף</button></div> : null}
-      {start ? <button className="pc-more" type="button" onClick={() => change("item", null)}>לחומרים החדשים יותר</button> : null}
-      {activityFilter ? null : context.section === "findings" && findingsState === "loading" && !selection.rows.length ? null : !selection.rows.length ? view.opening ? null : <p className="pc-notice" role="status">{!view.items.length
-        ? view.partial ? "המידע שנטען אינו כולל תוכן ציבורי זמין. אי אפשר לקבוע שאין תוכן נוסף." : "אין עדיין תוכן ציבורי משויך לכותב."
-        : query ? `לא נמצא חומר שמכיל ״${query}״ בתוך מה שנטען${view.partial || view.deferred ? ". עוד חומר נטען לפי הצורך" : ""}.` : "אין תוכן זמין במדור הזה מתוך המידע שנטען."}</p> : <div className="pc-items">
-        {shown.map((item) => {
-          const expanded = item.id === context.item || Boolean(item.sourceRef) && item.sourceRef === context.item;
-          const video = item.mediaType === "video" || VIDEO.test(item.mediaUrl || "");
-          const date = bilingualDateLabel(item.date);
-          return <article className="pc-item" key={item.id} ref={expanded ? selectedRef : null} tabIndex={-1}>
-            <div className="pc-item-meta"><span>{item.label || TYPE_LABELS[item.type]}</span>{date ? <time dateTime={item.date}>{recordTimePrefix(item)}{date}</time> : <span>תאריך לא זמין</span>}</div>
-            {item.communityBody
-              // A community message, exactly as the community shows it (same renderer, type and media previews), with a way into its thread.
-              ? <div className="pc-community-message">
-                  <CommunityMessageContent text={item.communityBody} />
-                  {item.href ? <Link className="pc-community-open" to={item.href} onClick={() => reading.recordOpen(item)}>לפתיחת ההודעה בקהילה ←</Link> : null}
-                </div>
-              : <h3>{item.realityTitle ? <span className="pc-reality-title">{item.realityTitle}</span> : null}{item.href ? <a href={item.href} onClick={() => reading.recordOpen(item)}>{item.title}</a> : item.title}</h3>}
-            {item.mediaUrl ? video ? <video className="pc-catalog-media" src={item.mediaUrl} poster={item.mediaThumb || undefined} controls preload="none" aria-label={item.title} />
-              : <a href={item.href || item.mediaUrl} onClick={() => reading.recordOpen(item)}><img className="pc-catalog-media" src={item.mediaThumb || item.mediaUrl} alt={item.title} loading="lazy" decoding="async" width="480" height="300" /></a> : null}
-            {item.kind === "message" && item.summary && item.summary !== item.title ? <p className="pc-excerpt">{item.summary}</p> : null}
-            {item.sourceTopics?.length ? <p className="pc-reason">נושאים שנרשמו במקור: {item.sourceTopics.join(" · ")}</p> : null}
-            {Discussion && item.kind === "message" && item.href && item.publicationState ? <React.Suspense fallback={null}><Discussion catalog={item} /></React.Suspense> : null}
-            {item.kind === "message" ? null : <p className="pc-reason">{item.reason}</p>}
-            {item.findingsUnavailable ? <p className="pc-source-state">המקור זמין לקריאה; המידע על ממצאים אינו זמין כרגע.</p> : null}
-            {item.type === "findings" ? <div className="pc-metrics">
-              {researchPublicStatusPresentation(item.publicStatus) ? <span className={`sod29-research-status${researchPublicStatusPresentation(item.publicStatus).verified ? "" : " is-unverified"}`}
-                data-public-research-status={item.publicStatus} title={researchPublicStatusPresentation(item.publicStatus).detail}>{researchPublicStatusPresentation(item.publicStatus).label}</span> : null}
-              <span>חוזק: {item.strength ?? "לא דורג"}</span><span>איכות: {item.quality ?? "לא דורג"}</span>
-              <span>{VERIFICATION[item.verification] || "לא הוצהר אימות"}</span>
-              {item.value !== null ? <Link to={`${NUMBER_PAGE_BASE}/${item.value}`}>מספר <bdi className="pc-number">{item.value}</bdi></Link> : null}
-            </div> : null}
-            <button className="pc-disclose" type="button" aria-expanded={expanded} aria-controls={`pc-detail-${encodeURIComponent(item.id)}`} onClick={() => change("item", expanded ? null : item.id)}>{expanded ? "סגירת הפרטים" : "לקריאה והקשר"} <span aria-hidden="true">{expanded ? "−" : "+"}</span></button>
-            <div className="pc-item-actions">{reading.actions(item)}</div>
-            {expanded ? <div className="pc-detail" id={`pc-detail-${encodeURIComponent(item.id)}`}>
-              {item.kind === "message" ? <p className="pc-reason">{item.reason}{item.sourceOnly ? " מקור ללא ממצאים משויכים." : ""}</p> : null}
-              {item.group ? <React.Suspense fallback={<p role="status">פותח את ראיות המקור…</p>}><ContributorFindingsLens timeMode="bilingual" projection={{ mode: "public_view", contributor: { displayName: view.profile.name },
-                sourceGroups: [item.group], topics: [], worldCounts: {}, counts: { sourceGroups: 1, engineVerified: 0,
-                  topics: view.availability.topics === "ok" ? 0 : "לא זמין" }, availability: view.availability }} /></React.Suspense>
-                : item.summary ? <p className="pc-body">{item.summary}</p> : null}
-              {item.mediaUrl && !video ? <a className="pc-open" href={item.mediaUrl}>התמונה בגודל מלא ↗</a> : null}
-              {item.passageLinks ? <>
-                <p className="pc-reason">{item.passageSourceLabel}</p>
-                <ul>{item.passageLinks.map((passage, index) => <li key={passage.href}>
-                  <a className="pc-open" href={passage.href}>{item.passageLinks.length === 1 ? "פתיחת הקטע במקור" : `פתיחת הודעה ${index + 1} במקור`} ↗</a>
-                </li>)}</ul>
-              </> : item.href ? <a className="pc-open" href={item.href}>{item.linkLabel || "פתיחת הפרסום המקורי"} ↗</a> : <p className="pc-reason">קישור מדויק לפרסום המקורי אינו זמין במידע שנטען.</p>}
-              {item.sourceHref ? <a className="pc-open" href={item.sourceHref}>פתיחת המקור ↗</a> : null}
-            </div> : null}
-          </article>;
-        })}
-      </div>}
-      {!activityFilter && (start + shown.length < selection.rows.length || view.deferred || moreFindings) ? <button className="pc-more" type="button" disabled={loadingAll || findingsState === "loading" && moreFindings} aria-busy={loadingAll}
-        onClick={() => { setLimit((value) => value + 12); const near = start + shown.length + 12 >= selection.rows.length;
-          if (view.deferred && near) onLoadAll?.(); if (moreFindings && near) onLoadFindings?.(); }}>
-        {loadingAll ? "טוען חומרים נוספים…" : "הצגת חומרים נוספים"}</button> : null}
-      {!activityFilter && context.item && selectedIndex < 0 ? <p role="status" className="pc-notice">הפריט שבקישור אינו זמין במדור הזה.</p> : null}
-    </>}
+    </div> : <ContributorTree2029 view={view} person={person} reading={reading} sections={sections} context={context} selection={selection} shown={shown} start={start} query={query} rawQuery={rawQuery} change={change}
+        detail={(item) => <div className="tl-detail">{recordTimePrefix(item) && item.date ? <p className="pc-reason">{recordTimePrefix(item)}<time dateTime={item.date}>{bilingualDateLabel(item.date)}</time></p> : null}{item.type === "findings" ? metrics(item) : null}{item.kind === "message" ? null : <p className="pc-reason">{item.reason}</p>}
+          {item.sourceTopics?.length ? <p className="pc-reason">נושאים שנרשמו במקור: {item.sourceTopics.join(", ")}</p> : null}{item.findingsUnavailable ? <p className="pc-source-state">המקור זמין לקריאה; המידע על ממצאים אינו זמין כרגע.</p> : null}
+          {detail(item)}{Discussion && item.kind === "message" && item.href && item.publicationState ? <React.Suspense fallback={null}><Discussion catalog={item} /></React.Suspense> : null}<div className="pc-item-actions">{reading.actions(item)}</div></div>}
+        selectedRef={selectedRef} activity={activity} states={<>{reads}{coverage}{findingsStates}{empty}{missing}</>} more={moreButton("ct-on")} avatarAction={avatarAction} title={<h1 id="public-contributor-title">{view.profile.name}</h1>} />}
   </section>;
 }
 

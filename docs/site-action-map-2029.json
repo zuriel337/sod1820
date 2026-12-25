@@ -7004,6 +7004,7 @@
     "העתק קישור",
     "הפעל התראות",
     "הקודם",
+    "התחברות לשליחת הודעה",
     "חזרה לשיחה",
     "כל ההודעות בקהילה ←",
     "מי סימנו לייק",
@@ -8526,7 +8527,6 @@
     "add_contribution",
     "add_guest_community_message",
     "admin_boost_reaction",
-    "admin_set_home_featured_discovery_v1",
     "ai_signal",
     "award_share_credit",
     "claim_daily_credit",
@@ -8550,8 +8550,6 @@
     "community_tree_hints_list",
     "community_verified_user_ids_v1",
     "contributors_claim_legacy",
-    "discovery_center_feed_v1",
-    "discovery_center_stats_v1",
     "fn_research_path_append_v1",
     "fn_research_path_fork_v1",
     "fn_research_path_resume_v1",
@@ -8579,7 +8577,6 @@
     "×",
     "אהבתי",
     "אימוג׳ים",
-    "אימות חשבון",
     "ביטול",
     "ביטול מעקב",
     "הגדלת תמונת השיתוף",
@@ -8587,6 +8584,7 @@
     "החלפת תמונת הפרופיל שלי",
     "העתק קישור",
     "הפעל התראות",
+    "התחברות לשליחת הודעה",
     "חזרה לשיחה",
     "כל ההודעות בקהילה ←",
     "מי סימנו לייק",
@@ -8606,7 +8604,7 @@
     "ציטוט מההודעה",
     "צירוף קובץ או סרטון",
     "קו תחתון",
-    "רישום המכשיר הזה",
+    "שליחת הודעה לכותב",
     "שמירת הקדמה ציבורית",
     "שתף",
     "שתף כתמונה"
@@ -9255,8 +9253,7 @@
     "/",
     "/community",
     "/stats",
-    "/community/chat",
-    "/community/researcher/:slug"
+    "/community/chat"
    ],
    "tests": [
     "test/discovery-center-2029.test.mjs"
@@ -10084,8 +10081,7 @@
     "/",
     "/community",
     "/stats",
-    "/community/chat",
-    "/community/researcher/:slug"
+    "/community/chat"
    ],
    "tests": [
     "test/community-stats-337.browser.mjs",
@@ -10098,8 +10094,7 @@
     "/",
     "/community",
     "/stats",
-    "/community/chat",
-    "/community/researcher/:slug"
+    "/community/chat"
    ],
    "tests": [
     "test/community-stats-337.browser.mjs",
@@ -11903,7 +11898,7 @@
    "routesWithAnyTest": 9,
    "rpcs": 55,
    "tableWrites": 31,
-   "buttonLabels": 168
+   "buttonLabels": 169
   },
   "other": {
    "routes": 12,
