@@ -1,4 +1,4 @@
--- PROPOSAL ONLY. NOT APPLIED. Needs explicit ZURIEL approval for this exact file and SHA (CLAUDE.md 0.4), together with the wording in README.md for traffic_intelligence_law.
+-- PROPOSAL ONLY. NOT APPLIED. Runs after law-v16.sql and after steady-pulse-337-20261225/apply.sql. Needs explicit ZURIEL approval for this exact file and SHA (CLAUDE.md 0.4), together with the wording in README.md for traffic_intelligence_law.
 -- Public research trends. No new table, function or permission: research_pulse_2029 learns to answer one more window (336 hours), and ingest_event keeps the id of every
 -- already published expression instead of dropping the ones that were not approved one by one.
 begin;
@@ -7,7 +7,7 @@ create function pg_temp.once(p_src text, p_old text, p_new text) returns text la
   return replace(p_src, p_old, p_new);
 end $f$;
 do $apply$ declare s text := pg_get_functiondef('public.fn_ti_activity_pulse2029(integer)'::regprocedure); begin
-  if md5(s) <> '299fa87a1a318ae38404e284f9cfbef2' then raise exception 'drift: fn_ti_activity_pulse2029 is not the text this file was written for'; end if;
+  if md5(s) <> '6c919b4aca89c08cacff74bef7f0944a' then raise exception 'drift: fn_ti_activity_pulse2029 is not the text this file was written for'; end if;
   execute pg_temp.once(s, $t$begin
  payload := public.analytics_cache_get_v1(k,$t$, $t$begin
  -- What people research (ZURIEL be58f8ad 23.12.2026, 25.12.2026): the numbers and the already published expressions that at least THREE different visitors
@@ -20,6 +20,12 @@ do $apply$ declare s text := pg_get_functiondef('public.fn_ti_activity_pulse2029
      a timestamptz := (date_trunc('day',now() at time zone 'Asia/Jerusalem')-interval '14 days') at time zone 'Asia/Jerusalem';
      m timestamptz := (date_trunc('day',now() at time zone 'Asia/Jerusalem')-interval '7 days') at time zone 'Asia/Jerusalem';
    begin
+     -- Yesterday's list is served until the scheduled job writes today's; 'from' and 'to' say which days it covers.
+     if trend is null and coalesce(current_setting('sod.pulse_refresh',true),'')<>'1' then
+       select c.payload into trend from public.analytics_cache c
+       where c.cache_key='ti_activity_pulse2029:trends:v1' and c.cache_kind='memoized_result' and c.producer='fn_ti_activity_pulse2029' and c.invalidated_at is null
+         and c.producer_version=public.analytics_cache_producer_version_v1('fn_ti_activity_pulse2029') and c.computed_at>now()-interval '36 hours';
+     end if;
      if trend is null then
        if not pg_try_advisory_xact_lock(hashtextextended('ti_activity_pulse2029:trends:v1',1820)) then
          return jsonb_build_object('version',1,'state','refreshing','hours',336,'numbers','[]'::jsonb,'phrases','[]'::jsonb);
@@ -78,6 +84,8 @@ do $apply$ declare s text := pg_get_functiondef('public.ingest_event(text,text,t
   if md5(s) <> '64f27c6d944a5fd8feb24b875c9ee8cb' then raise exception 'drift: ingest_event is not the text this file was written for'; end if;
   execute pg_temp.once(s, $t$ and public.gematria_public_word_eligible(g.id) and g.public_trend_approved) then$t$, $t$ and public.gematria_public_word_eligible(g.id)) then$t$);
 end $apply$;
+-- Hourly, and free when today's list is already stored.
+select cron.schedule('ti-pulse-refresh-trends','50 * * * *',$c$select set_config('sod.pulse_refresh','1',false); select public.research_pulse_2029(336);$c$);
 -- The stored answers were written by the other text.
 delete from public.analytics_cache where producer = 'fn_ti_activity_pulse2029';
 commit;

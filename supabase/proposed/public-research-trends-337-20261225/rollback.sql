@@ -1,11 +1,12 @@
 -- Rollback of apply.sql: the three functions return to the exact text they had before.
 begin;
+select cron.unschedule('ti-pulse-refresh-trends');
 create function pg_temp.once(p_src text, p_old text, p_new text) returns text language plpgsql as $f$ begin
   if (length(p_src) - length(replace(p_src, p_old, ''))) <> length(p_old) then raise exception 'anchor is not there exactly once: %', left(p_old, 80); end if;
   return replace(p_src, p_old, p_new);
 end $f$;
 do $apply$ declare s text := pg_get_functiondef('public.fn_ti_activity_pulse2029(integer)'::regprocedure); begin
-  if md5(s) <> '3b042b220a3255f97476c8fcec51bdea' then raise exception 'drift: fn_ti_activity_pulse2029 is not the text this file was written for'; end if;
+  if md5(s) <> 'ab5661dd24f09f5ea17a77a23d503229' then raise exception 'drift: fn_ti_activity_pulse2029 is not the text this file was written for'; end if;
   execute pg_temp.once(s, $t$begin
  -- What people research (ZURIEL be58f8ad 23.12.2026, 25.12.2026): the numbers and the already published expressions that at least THREE different visitors
  -- opened or searched in the last fourteen whole days (Israel time), and whether the last week rose or fell. Places only: never a count, a name, a visitor or a typed text.
@@ -17,6 +18,12 @@ do $apply$ declare s text := pg_get_functiondef('public.fn_ti_activity_pulse2029
      a timestamptz := (date_trunc('day',now() at time zone 'Asia/Jerusalem')-interval '14 days') at time zone 'Asia/Jerusalem';
      m timestamptz := (date_trunc('day',now() at time zone 'Asia/Jerusalem')-interval '7 days') at time zone 'Asia/Jerusalem';
    begin
+     -- Yesterday's list is served until the scheduled job writes today's; 'from' and 'to' say which days it covers.
+     if trend is null and coalesce(current_setting('sod.pulse_refresh',true),'')<>'1' then
+       select c.payload into trend from public.analytics_cache c
+       where c.cache_key='ti_activity_pulse2029:trends:v1' and c.cache_kind='memoized_result' and c.producer='fn_ti_activity_pulse2029' and c.invalidated_at is null
+         and c.producer_version=public.analytics_cache_producer_version_v1('fn_ti_activity_pulse2029') and c.computed_at>now()-interval '36 hours';
+     end if;
      if trend is null then
        if not pg_try_advisory_xact_lock(hashtextextended('ti_activity_pulse2029:trends:v1',1820)) then
          return jsonb_build_object('version',1,'state','refreshing','hours',336,'numbers','[]'::jsonb,'phrases','[]'::jsonb);
