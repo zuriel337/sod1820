@@ -70,8 +70,12 @@ for (const [name, theme, profile] of [["390", "dark", PHONE], ["390-parchment", 
       const first = fx.auth.newUser("first@example.invalid", true), second = fx.auth.newUser("second@example.invalid", true);
       await page.goto(fx.origin + PATH); await saveButton(page).waitFor({ timeout: 30000 });
 
-      await saveButton(page).click();
-      const panel = page.locator('[data-workspace-section="account"]'); await panel.waitFor({ timeout: 15000 });
+      // The first item is only kept: no sign-in opens and nothing is asked (ZURIEL 204f0209). The guest's own second click on it opens the entry.
+      await saveButton(page).click(); await page.locator('.post-action-bar [data-guest-kept="true"]').waitFor({ timeout: 15000 }); await page.waitForTimeout(900);
+      const panel = page.locator('[data-workspace-section="account"]');
+      assert.equal(await panel.count(), 0, "the first item opens no sign-in"); assert.equal(await page.locator("[data-soft-offer]").count(), 0, "and brings no offer");
+      await shot("0-first-kept");
+      await saveButton(page).click(); await panel.waitFor({ timeout: 15000 });
       await page.locator('[data-guest-kept-count="1"]').waitFor({ timeout: 15000 });
       await shot("1-guest-panel");
       assert.equal(await saveButton(page).getAttribute("data-guest-kept"), "true");

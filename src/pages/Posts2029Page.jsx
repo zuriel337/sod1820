@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import StepArrow2029 from "../components/experience2029/StepArrow2029.jsx";
 import { Link, useLocation, useNavigationType, useSearchParams } from "react-router-dom";
 import Sod2029Shell, { FrameState } from "../components/experience2029/Sod2029Shell.jsx";
 import { fetchPostsCatalog2029, completeMixedSeriesPostsPage2029, postClassification2029, postsCatalogScope2029, postContentEntry2029 } from "../lib/research/postsCatalog2029Projection.js";
@@ -266,9 +267,9 @@ function PostsMediaLibrary2029({ media }) {
         </div>
       </section> : null}
       {!state.loading && !state.error && hasItems ? <nav className="sod29-posts-pagination" aria-label="עמודי הרשימה">
-        <button type="button" disabled={page <= 1} onClick={() => goToPage(page - 1)}>הקודמים</button>
+        <button type="button" disabled={page <= 1} onClick={() => goToPage(page - 1)}><StepArrow2029 to="previous" /> הקודמים</button>
         <span aria-live="polite">עמוד {page} מתוך {pages}</span>
-        <button type="button" disabled={page >= pages} onClick={() => goToPage(page + 1)}>הבאים</button>
+        <button type="button" disabled={page >= pages} onClick={() => goToPage(page + 1)}>הבאים <StepArrow2029 to="next" /></button>
       </nav> : null}
     </main>
   </Sod2029Shell>;

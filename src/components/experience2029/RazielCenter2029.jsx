@@ -1,4 +1,5 @@
 import { useSiteActivityView2029 } from "../../lib/useSiteActivityView2029.js";
+import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { recordTimeLabel } from "../../lib/relativeTime2029.js";
 import { filterRazielTitles, projectRazielConversation, projectSavedRazielConversations, projectRazielDossier, razielGroundingCopy, workspaceCreditBalance } from "../../lib/research/razielWorkspaceProjection2029.js";
@@ -157,7 +158,7 @@ export default function RazielCenter2029({ session, research, credits, onBack, o
   return (
     <section ref={root} className="sod29-raziel-center" data-raziel-center="true" aria-labelledby="sod29-raziel-center-title">
       <div className="sod29-raziel-center-head">
-        <button type="button" className="sod29-action" onClick={onBack}>חזרה לאזור האישי</button>
+        <button type="button" className="sod29-action" onClick={onBack}><NavigationIcon2029 name="back" size={18} /> חזרה לאזור האישי</button>
         <div>
           <div className="sod29-kicker">האזור של רזיאל</div>
           <h3 id="sod29-raziel-center-title" tabIndex={-1}>השיחות שלי</h3>

@@ -1,4 +1,6 @@
 import React from "react";
+import StepArrow2029 from "../experience2029/StepArrow2029.jsx";
+import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 import { AHAVAT_LETTER_FORMS, ahavatLetterNumber } from "../../data/ahavatTorahLetters2029.js";
 import { ahavatReaderUnitDomId } from "../../data/ahavatTorahReaderUnits2029.js";
 import "./ahavatLetterStudy2029.css";
@@ -10,11 +12,11 @@ export default function AhavatLetterStudy2029({ source, books, bookId, onBook, o
   const position = AHAVAT_LETTER_FORMS.findIndex(item => item.form === source.form);
   return <div className="ahavat29-letter-study" id="ahavat29-letter-overview" aria-label={`מבט על האות ${source.name}`}>
     <nav className="ahavat29-letter-stepper" aria-label="מעבר בין צורות האותיות">
-      <button type="button" disabled={position <= 0} onClick={() => onLetter(AHAVAT_LETTER_FORMS[position - 1].form)}>האות הקודמת</button>
+      <button type="button" disabled={position <= 0} onClick={() => onLetter(AHAVAT_LETTER_FORMS[position - 1].form)}><StepArrow2029 to="previous" /> האות הקודמת</button>
       <span><bdi>{position + 1}</bdi> מתוך <bdi>{AHAVAT_LETTER_FORMS.length}</bdi></span>
-      <button type="button" disabled={position >= AHAVAT_LETTER_FORMS.length - 1} onClick={() => onLetter(AHAVAT_LETTER_FORMS[position + 1].form)}>האות הבאה</button>
+      <button type="button" disabled={position >= AHAVAT_LETTER_FORMS.length - 1} onClick={() => onLetter(AHAVAT_LETTER_FORMS[position + 1].form)}>האות הבאה <StepArrow2029 to="next" /></button>
     </nav>
-    {retainedParasha && returnUnitId ? <div className="ahavat29-letter-continuity" aria-live="polite"><span>פרשת {retainedParasha} נשמרת בהחלפת אות</span><a href={`#${ahavatReaderUnitDomId(returnUnitId)}`} onClick={event => onNavigate(event, ahavatReaderUnitDomId(returnUnitId))}>חזור לפרשה הנבחרת</a></div> : null}
+    {retainedParasha && returnUnitId ? <div className="ahavat29-letter-continuity" aria-live="polite"><span>פרשת {retainedParasha} נשמרת בהחלפת אות</span><a href={`#${ahavatReaderUnitDomId(returnUnitId)}`} onClick={event => onNavigate(event, ahavatReaderUnitDomId(returnUnitId))}><NavigationIcon2029 name="back" size={18} /> חזור לפרשה הנבחרת</a></div> : null}
     <div className="ahavat29-letter-identity">
       <span>אות אחת · חמשת החומשים</span>
       <b className="ahavat29-letter-glyph" aria-hidden="true">{source.form}</b>

@@ -28,6 +28,9 @@ const ElsResearchActivity2029 = React.lazy(() => import("./ElsResearchActivity20
 import ResearchCollections2029, { CollectionPicker2029 } from "../userCenter/ResearchCollections2029.jsx";
 import { PATH_AUTOSAVE_TEXT } from "../../lib/research/pathSaveText2029.js";
 
+// Read when the personal area is open, so the frame that every page loads keeps its weight.
+const SavedStrip2029 = React.lazy(() => import("./SavedStrip2029.jsx"));
+
 // Native personal routes have one existing source. An unbuilt module never falls back to another product runtime.
 const PERSONAL_2029_MODULES = new Set(WRITER_PERSONAL_MODULES.map(([id]) => id));
 
@@ -365,7 +368,8 @@ function WorkspaceProjectionOpen({ context, go, onRaziel, onOpenPrivateHints, jo
   return <PersonalHomeLazy2029 signedIn={!!userId} onReport={() => openIssueReport({ capability: "personal_area", returnToWorkspace: true })} name={profileName} email={user?.email || ""} avatar={<UserAvatar2029 user={user} profile={profile} size="header" />}
     stats={stats} follows={follows} inbox={inbox} cards={cards} primary={primary} onPrimary={onPrimary} onNavigate={onNavigate} onAction={onAction}
     focusSection={focusSection} onSectionHandled={() => setFocusSection(null)} guestLists
-    slots={{ account: <AccountConnection2029 user={user} profile={profile} signOut={signOut} />, research: researchNode, follow: followNode, raziel: razielNode }} />;
+    slots={{ account: <AccountConnection2029 user={user} profile={profile} signOut={signOut} />, research: researchNode, follow: followNode, raziel: razielNode,
+      treasure: <React.Suspense fallback={null}><SavedStrip2029 limit={5} heading="השמורים והמוצמדים האחרונים" allLabel="לכל השמורים והאוספים" onOpen={href => go(href)} onAll={() => setFocusSection("research")} emptyText="עוד לא שמרת גילויים. כפתור השמירה ליד כל מספר, ביטוי ופוסט מוסיף אותם לכאן." /></React.Suspense> }} />;
 }
 
 // The visual comparison folds context independently from decorative intros.

@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from "react";
+import StepArrow2029 from "./experience2029/StepArrow2029.jsx";
 import { TYPEFACE } from "../lib/designTokens.js";
 import { use2029Palette } from "../lib/palette2029.js";
 import { useAuth } from "../lib/AuthContext.jsx";
@@ -309,8 +310,8 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
               </span>}
             {!likersLoading && likers && count("👍") > likers.total && <span style={{ fontSize: 12, color: P.accentDim }}>{`ועוד ${count("👍") - likers.total} לייקים מהארכיון ומהמערכת, ללא שמות`}</span>}
             {!likersLoading && likers && likers.total > COMMUNITY_LIKER_PAGE_SIZE && <span style={{ display: "flex", justifyContent: "center", gap: 8 }}>
-              <button type="button" disabled={likerPage === 0} onClick={() => setLikerPage(value => value - 1)}>הקודמים</button>
-              <button type="button" disabled={(likerPage + 1) * COMMUNITY_LIKER_PAGE_SIZE >= likers.total} onClick={() => setLikerPage(value => value + 1)}>הבאים</button>
+              <button type="button" disabled={likerPage === 0} onClick={() => setLikerPage(value => value - 1)}><StepArrow2029 to="previous" /> הקודמים</button>
+              <button type="button" disabled={(likerPage + 1) * COMMUNITY_LIKER_PAGE_SIZE >= likers.total} onClick={() => setLikerPage(value => value + 1)}>הבאים <StepArrow2029 to="next" /></button>
             </span>}
           </span>
         )}

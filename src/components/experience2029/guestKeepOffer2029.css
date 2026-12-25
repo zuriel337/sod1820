@@ -8,6 +8,8 @@
 .guest-keep29 p{margin:0}
 .guest-keep29 ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:2px 14px;color:var(--s29-muted);font-size:15px}
 .guest-keep29 li{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.guest-keep29-actions{display:flex;flex-wrap:wrap;gap:8px}
-.guest-keep29-actions>*{min-height:44px}
+/* Design V2 §14.3: the short lines and the action group are centred; buttons that share a row have equal widths (the shared .r29-btn-group). */
+.guest-keep29{text-align:center}
+.guest-keep29 ul{justify-content:center}
+.guest-keep29 .r29-btn-group>.r29-btn{min-height:44px;padding-inline:8px;font-size:16px}
 @media print{.guest-keep29{display:none}}
