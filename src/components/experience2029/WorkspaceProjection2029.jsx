@@ -101,7 +101,7 @@ export function ResearchStateSections({ research, go, onInspect, onOpenNumber, o
                   {sec.key === "saved" && e.type !== "raziel_session" ? <><CollectionPicker2029 item={e} research={research}/><SavedItemEditor2029 key={e.id} item={e} research={research}/></> : null}
                 </li>
               ))}
-            </ul> : <FrameState kind="empty" title="ריק">{sec.key === "saved" ? "לחץ ＋ שמור בבדיקה מהירה כדי לשמור פריט לספרייה." : "אין כאן עדיין פריטים."}</FrameState>}
+            </ul> : <FrameState kind="empty" title="ריק">{sec.key === "saved" ? "כפתור השמירה ליד כל מספר, ביטוי ופוסט מוסיף לכאן." : "אין כאן עדיין פריטים."}</FrameState>}
           </section>
         );
       })}
@@ -322,8 +322,8 @@ function WorkspaceProjectionOpen({ context, go, onRaziel, onOpenPrivateHints, jo
         <span>מסלול שמור (נפרד מפריטים שמורים)</span>
         <strong>{savedSubject.label}</strong>
         <small>
-          {savedSubject.type}
-          {pathResume?.latest?.revision_no ? ` · revision ${pathResume.latest.revision_no}` : ""}
+          {entityTypeNounHe(savedSubject.type)}
+          {pathResume?.latest?.revision_no ? ` · גרסה ${pathResume.latest.revision_no}` : ""}
           {" · נשמר פרטי; התוכן נבדק מחדש כשפותחים אותו"}
         </small>
         <div className="sod29-actions">
