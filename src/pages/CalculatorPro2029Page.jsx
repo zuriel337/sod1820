@@ -718,7 +718,8 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
 
   const words = (
       <CalculatorWordsBar2029
-        trailing={<SectionPulseSlot2029 inline weekly section="calculator" />}
+        // The full Diamond calculator already shows the statistics row, so the lone weekly counter stays only where that row is absent.
+        trailing={quick || !DIAMOND ? <SectionPulseSlot2029 inline weekly section="calculator" /> : null}
         currentExpression={info.expression}
         onPick={(word, kind) => {
           emit("calculator_2029", "words_bar_pick", { props: { surface: "professional", kind } });

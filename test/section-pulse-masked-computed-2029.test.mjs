@@ -21,7 +21,7 @@ test.after(() => rmSync(dir, { recursive: true, force: true }));
 
 // The live answer, as fn_ti_activity_pulse2029 returns it since the measurement window of 7.12.2026 (shape only, no real counts).
 const live = { version: 1, state: "measured", computed: { mask: "*****", events: 221 }, numbers: [{ n: 631, events: 4, last_at: "2026-12-08T10:00:00Z" }, { n: 12, events: 2, last_at: "2026-12-08T09:00:00Z" }],
-  history: { combined: true, top_values: [{ n: 631, count: 50 }] }, sections: [{ section: "els", views: 9 }], totals: { human: { calculator: 3, els_searches: 2 } } };
+  history: { combined: true, top_values: [{ n: 631, count: 50 }] }, sections: [{ section: "els", views: 9 }], totals: { human: { calculator: 3, computes: 2, els_searches: 2 } } };
 
 test("a masked `computed` object does not throw in the number strip, and a number's own opens still show", () => {
   const items = sectionPulseItems2029("number", live, 631);
@@ -34,7 +34,8 @@ test("a masked `computed` object does not throw in the number strip, and a numbe
 test("a masked `computed` object does not throw in the calculator strip", () => {
   const items = sectionPulseItems2029("calculator", live);
   assert.ok(!items.some(x => String(x.key).startsWith("c")), "no per-value rows from a masked total");
-  assert.ok(items.some(x => x.key === "a"), "the calculator action total stays");
+  // ZURIEL 24.12.2026: the strip names computations, not every calculator action.
+  assert.deepEqual(items.filter(x => x.key === "a").map(x => [x.s, String(x.b)]), [["חישובים", "2"]], "the computation total stays");
 });
 
 test("a list `computed` (the earlier answer) still shows its per-value rows", () => {
