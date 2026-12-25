@@ -112,7 +112,8 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
           <p className="pc-boundary">{person?.boundary || "מה שהאדם כתב והעלה בקהילה ובמקורות. שיוך לאדם אינו אימות של תוכן."}</p>
         </div>
         <ContributorPersonMedallion2029 person={person} name={view.profile.name} avatar={view.profile.avatar} bio={view.profile.bio}
-          links={view.publicLinks || [{ href: `${view.canonicalHref}?section=findings`, label: "ממצאים וכתבים" }]} avatarAction={avatarAction} />
+          links={view.publicLinks || [{ href: `${view.canonicalHref}?section=findings`, label: "ממצאים וכתבים" },
+            ...(view.worldHref ? [{ href: view.worldHref, label: "הממצאים בעולם" }, { href: `${view.canonicalHref}?section=all`, label: "כל הכתבים" }] : [])]} avatarAction={avatarAction} />
       </header>
       {view.publicActions !== false ? <ContributorActionsController2029 view={view} onPublicData={reading.receivePublicData} excludedStudioIds={reading.featuredIds} /> : null}
       {reading.header}
@@ -133,10 +134,11 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
           const known = !view.partial && !view.deferred && key !== "community" && !view.activitySections?.[key] ? selectContributorItems(view, key, "newest").rows.length : null;
           return <button type="button" key={key} aria-pressed={key === context.section} onClick={() => change("section", key)}>{label}{known ? <bdi className="pc-count">{known.toLocaleString("he-IL")}</bdi> : null}</button>;
         })}
-        {view.worldHref ? <Link className="pc-open pc-world" to={view.worldHref}>החומרים של {view.profile.name} בעולם ↗</Link> : null}
+        {view.worldHref ? <Link className="pc-open pc-world" to={view.worldHref}>הממצאים של {view.profile.name} בעולם ↗</Link> : null}
         {view.mediaLibraryHref && context.section === "media" ? <Link className="pc-open pc-world" to={view.mediaLibraryHref}>תמונה אחת וכל הופעותיה בעולם</Link> : null}
       </nav>
       <div className="pc-list-heading"><h2>{sections.find(([key]) => key === context.section)?.[1]}</h2>
+        {context.section !== "all" && context.section !== view.entrySection ? <button className="pc-open" type="button" onClick={() => change("section", "all")}>לכל הכתבים</button> : null}
         {context.section !== "community" && (query || (stats?.total || 0) + (view.items?.length || 0) > 0) ? <label className="pc-search">חיפוש בחומרי {view.profile.name}<input type="search" value={rawQuery} maxLength={80} placeholder="מילה, מספר או כותרת"
           onChange={(event) => change("q", event.target.value.trim() ? event.target.value : null)} /></label> : null}
         {context.section !== "community" || activityFilter ? <label>מיון <select value={selection.sort} onChange={(event) => change("sort", event.target.value)}>
