@@ -295,6 +295,9 @@ function subjectKey(subject) {
   return `${subject.type}:${subject.id}`;
 }
 
+// The scroll keeps the usual height of a section until its answer lands. An answer that failed or is shorter than usual gives the rest of the place back.
+const shortAnswer = (asked, loading, error, rows, usual) => (asked && !loading && (error || (rows?.length || 0) < usual) ? "" : undefined);
+
 // "×10" is said only when the two numbers really are ten times apart: the stored scale links also join numbers that are ×100 and ×1000 apart.
 function relationLabel(relationType, from, to) {
   if (relationType === "scale_x10") {
@@ -1466,7 +1469,8 @@ function LiveWorldLanding({ research, shell, context }) {
 
     {onStart ? <>
       <WorldWeeklyConnection2029 />
-      <section ref={topicsSection} className="sod29-section sod29-world-featured-connections sod29-world-deferred" aria-label="נושאים ותוצרים">
+      <section ref={topicsSection} className="sod29-section sod29-world-featured-connections sod29-world-deferred" aria-label="נושאים ותוצרים"
+        data-short={shortAnswer(wantsStartTopics, allConvergences.loading, allConvergences.error, allConvergences.cards, 4)}>
         <div className="sod29-section-head"><h2>נושאים ותוצרים</h2></div>
         {wantsStartTopics ? (allConvergences.loading ? <p role="status">טוען נושאים…</p> : renderCatalogCards(allConvergences.cards.slice(0, 4))) : null}
         {allConvergences.error ? <p role="status">הנושאים אינם זמינים כרגע.</p> : null}
@@ -1474,7 +1478,7 @@ function LiveWorldLanding({ research, shell, context }) {
           <WorldPublicFindingList scope="all" autoOpen compact />
         </React.Suspense> : null}
       </section>
-      <div ref={updatesSection}><React.Suspense fallback={<p role="status">טוען עדכונים…</p>}>{wantsUpdates ? <WorldPublicUpdates2029 loading={landing.discoveryLoading} error={landing.discoveryError}
+      <div ref={updatesSection} data-short={shortAnswer(wantsUpdates, landing.discoveryLoading || !(landing.discovery || landing.discoveryError), landing.discoveryError, discoveryItems, 8)}><React.Suspense fallback={<p role="status">טוען עדכונים…</p>}>{wantsUpdates ? <WorldPublicUpdates2029 loading={landing.discoveryLoading} error={landing.discoveryError}
         items={discoveryItems} arrivals={landing.discovery?.arrivals || []}
         people={landing.contributors?.people || []} availability={landing.discovery?.groupArrivals}
         selectedSourceHash={location.hash} initialLimit={8} onOpen={openDiscoveryItem} />
