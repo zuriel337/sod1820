@@ -18,7 +18,7 @@ export { safePublicUrl, approvedReturnHref };
 export const SECTIONS = Object.freeze([
   ["all", "הכול"], ["writings", "כתבים ומאמרים"], ["sources", "הודעות ומקורות"],
   ["findings", "ממצאים"], ["gematria", "גימטריות"], ["ciphers", "צפנים"], ["topics", "טופיקים"], ["reality", "תיעודי מציאות"],
-  ["media", "תמונות וסרטונים"], ["community", "בקהילה"],
+  ["media", "מדיה וגלריות"], ["community", "בקהילה"],
 ]);
 // A kind of material this writer may not have at all: offered only when there is some. The other sections are the page's fixed frame.
 export const OPTIONAL_SECTIONS = Object.freeze(["gematria", "ciphers", "reality"]);
