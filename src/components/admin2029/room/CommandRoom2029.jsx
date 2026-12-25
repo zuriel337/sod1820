@@ -9,6 +9,7 @@ import { Reading } from "../adminShared2029.jsx";
 import { DOMAINS, LEVELS, ROOM_GROUPS, ROOM_READS, buildRoom, readAdminRoom, showValue } from "../../../lib/admin2029/adminRoom2029.js";
 import { GATES } from "../../../lib/admin2029/adminTree2029.js";
 import { CLOSURE_BOARD } from "../../../lib/admin2029/closureBoard2029.js";
+import { closureCounts } from "../../../lib/admin2029/closure2029.js";
 import Observatory2029, { useBriefing, weightsOf } from "./Observatory2029.jsx";
 import SourcePanel2029 from "./SourcePanel2029.jsx";
 import { River, dayLabel } from "./RoomViz2029.jsx";
@@ -23,6 +24,7 @@ const Astrolabe2029 = lazy(() => import("./Astrolabe2029.jsx"));   // the second
 
 const PROMPTS = ["מה מצב האתר היום ומה הכי דחוף?", "מה ממתין לאישורי ובאיזה סדר?", "האם יש חריגה בתנועה או בעלויות?"];
 const FACTS = ["now", "today", "yesterday", "searches", "contributions", "inbox", "approvals", "mail"];
+const CLOSURE = closureCounts(CLOSURE_BOARD);
 const n = value => value == null ? "—" : Number(value).toLocaleString("he-IL");
 const clock = date => new Intl.DateTimeFormat("he-IL", { timeZone: "Asia/Jerusalem", hour: "2-digit", minute: "2-digit" }).format(date);
 
@@ -112,10 +114,10 @@ export default function CommandRoom2029({ principal, name, front, frontTotal = 0
         <button type="button" className="r29-btn is-gold" onClick={() => setPalette(true)} data-admin-palette="true" aria-keyshortcuts="/">כל הפעולות <kbd aria-hidden="true">/</kbd></button>
         <button type="button" className="r29-btn is-quiet" disabled={!stops.length} onClick={brief.running ? () => { brief.stop(); setFocus(null); } : brief.start} data-admin-brief="true">{brief.running ? "עצירת התדריך" : "תדריך"}</button>
         <button type="button" className="r29-btn is-quiet" onClick={() => onTool("queue")} data-admin-queue="true">תור</button>
-        <button type="button" className="r29-btn is-quiet" onClick={() => onAsk("")} data-admin-ask-raziel="true">רזיאל</button>
-        <button type="button" className="r29-btn is-quiet" onClick={() => onGate("mail")}>קמפיין</button>
+        <button type="button" className="r29-btn is-quiet" onClick={() => onAsk("")} data-admin-ask-raziel="true">לשאול את רזיאל</button>
+        <button type="button" className="r29-btn is-quiet" onClick={() => onGate("mail")}>קמפיין חדש</button>
         <button type="button" className="r29-btn is-quiet" aria-pressed={view === "astrolabe"} onClick={() => setView(v => v === "astrolabe" ? "observatory" : "astrolabe")} data-admin-view={view}>אסטרולבה</button>
-        <button type="button" className="r29-btn is-quiet" onClick={onRefresh} disabled={busy} data-admin-refresh="true">{busy ? "קורא…" : "רענון"}</button>
+        <button type="button" className="r29-btn is-quiet" onClick={onRefresh} disabled={busy} data-admin-refresh="true">{busy ? "קורא…" : "רענן"}</button>
       </div>
     </header>
 
@@ -165,6 +167,8 @@ export default function CommandRoom2029({ principal, name, front, frontTotal = 0
           <button type="button" className="r29-btn is-quiet" onClick={() => onTool("map")}>כל הכלים, כולל הניהול הישן</button>
           <Link className="r29-btn is-quiet" to="/2029/control">חדר הבקרה הטכני</Link>
         </div>
+        <p className="cr-closure cr-muted" data-admin-closure-line="true">סגירה לפני עבודה חדשה: <button type="button" className="cr-link" onClick={() => onGate("settings")}>
+          {n(CLOSURE.ready)} מוכנות לאישור · {n(CLOSURE.replaced)} הוחלפו (מוכח) · {n(CLOSURE.review)} לבדיקת החלפה · {n(CLOSURE.decide)} ממתינות להחלטה</button></p>
       </nav>
     </>}
    </div>

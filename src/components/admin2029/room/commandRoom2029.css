@@ -417,6 +417,7 @@
   .cr-bar-actions .r29-btn{font-size:12.5px;padding-inline:7px;min-inline-size:44px}
 }
 .cr .cr-link{display:inline-flex;align-items:center;min-block-size:44px}
+.cr-closure{margin:6px 0 0;text-align:center}.cr .cr-closure .cr-link{text-align:center}
 
 @keyframes cr-beat-soft{50%{opacity:.45}}
 @keyframes cr-turn{to{transform:rotate(360deg)}}
