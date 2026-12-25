@@ -230,6 +230,7 @@
   box-shadow:0 0 24px var(--r29-gold),0 0 0 4px color-mix(in srgb,var(--r29-gold) 28%,transparent)}
 .sod29-nowpub.is-royal .sod29-nowpub-row.r29-card:not(.is-new)::before{opacity:.8}
 .sod29-nowpub.is-royal .sod29-nowpub-title{font-size:18.5px;line-height:1.35}
+.sod29-nowpub.is-royal .sod29-nowpub-thumb:is(.is-glyph,.is-logo){flex-basis:34px;inline-size:34px;block-size:34px;font-size:14px;box-shadow:0 0 0 1px color-mix(in srgb,var(--r29-hue) 55%,transparent)}
 .sod29-nowpub.is-royal .sod29-nowpub-list{gap:2px}
 /* Out of the depth: a publication rises toward the reader as it enters the sheet (scroll-driven; no script, no layout shift). */
 @supports (animation-timeline:view()){
