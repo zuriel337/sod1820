@@ -76,6 +76,22 @@ export function splitMethod(rawPhrase) {
   return { phrase: p, method };
 }
 
+// trailingMethods: the writer names the method AFTER the number («= 787 גדול» · «=1237 *מסתתר*» · «= 1237 [ 2026 מילוי ]»).
+// Dropping it made a correct claim look like a wrong «רגיל» one. Returns the method of the claimed value itself (`method`)
+// and any further value+method the writer wrote beside it (`more`). Names only, never a guess: no name written → method=null.
+const TRAILING_NAMES = ["מילוי דמילוי", "אותיות אחרי", "אותיות לפני", "משולש גדול", "משולש מילה", "משולש הפוך", "מסתתר גדול",
+  "ריבוע גדול", "מילוי גדול", "הכפלה גדולה", "רגילה", "רגיל", "מסתתר", "משולש", "קדמי", "מילוי", "ריבוע", "סידורי", "הכפלה", "אתבש", "אלבם", "גדול"];
+const TRAILING_ALT = TRAILING_NAMES.join("|");
+const trailingName = (s) => (s === "רגילה" ? "רגיל" : s);
+export function trailingMethods(rest) {
+  const t = String(rest || "").replace(/["'׳״*_!]/g, "").replace(/\s+/g, " ").trim();
+  const own = t.match(new RegExp(`^[\\[(]?\\s*(?:בשיטת |בגימטריה |ב)?(${TRAILING_ALT})(?![א-ת])(?!\\s*\\d)`));
+  const more = [];
+  const re = new RegExp(`(\\d{2,5})\\s*(?:ב)?(${TRAILING_ALT})(?![א-ת])|(?<![א-ת])(${TRAILING_ALT})\\s*(\\d{2,5})`, "g");
+  for (let m; (m = re.exec(t));) more.push({ value: Number(m[1] || m[4]), method: trailingName(m[2] || m[3]) });
+  return { method: own ? trailingName(own[1]) : null, more };
+}
+
 const HEB = /[א-ת]/;
 const NIKUD_G = /[֑-ׇ]/g;
 const stripNikud = (s) => String(s || "").replace(NIKUD_G, "");
@@ -148,11 +164,15 @@ export function extractCandidates(rawText) {
     let mm = line.match(/^(.+?)\s*=\s*(\d{1,5})\b/);
     if (mm && HEB.test(mm[1])) {
       const val = Number(mm[2]);
-      const { phrase: ph, method } = splitMethod(mm[1]);
+      const { phrase: ph, method: before } = splitMethod(mm[1]);
+      const after = trailingMethods(line.slice(mm[0].length));
+      const method = before || after.method;
       const disp = origForm(ph), nf = clean(ph);
-      if (disp && HEB.test(nf || disp) && (nf || disp).length >= 2 && disp.length <= 48)
+      if (disp && HEB.test(nf || disp) && (nf || disp).length >= 2 && disp.length <= 48) {
         add(mk(ph, { type: "explicit-claim", value: val, method: method || undefined,
           why: method ? `הכתב: «${disp}» בשיטת «${method}» = ${val}` : `הכתב: «${disp}» = ${val} — שיטה לא צוינה (נדרש זיהוי/אימות)`, score: 100 }));
+        for (const x of after.more) add(mk(ph, { type: "explicit-claim", value: x.value, method: x.method, why: `הכתב: «${disp}» בשיטת «${x.method}» = ${x.value}`, score: 98 }));
+      }
       continue;
     }
     // equation (שורה): «A = B» (שני ביטויים עבריים). דילוג על משוואות-סכום (מטופלות בנפרד).
