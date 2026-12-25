@@ -28,6 +28,10 @@ const ElsResearchActivity2029 = React.lazy(() => import("./ElsResearchActivity20
 import ResearchCollections2029, { CollectionPicker2029 } from "../userCenter/ResearchCollections2029.jsx";
 import { PATH_AUTOSAVE_TEXT } from "../../lib/research/pathSaveText2029.js";
 
+// Read when the personal area is open, so the frame that every page loads keeps its weight.
+const SavedStrip2029 = React.lazy(() => import("./SavedStrip2029.jsx"));
+const SyncTrouble2029 = React.lazy(() => import("./SyncTrouble2029.jsx"));
+
 // Native personal routes have one existing source. An unbuilt module never falls back to another product runtime.
 const PERSONAL_2029_MODULES = new Set(WRITER_PERSONAL_MODULES.map(([id]) => id));
 
@@ -37,6 +41,9 @@ const RESEARCH_SECTIONS = [
   { key: "pinned", title: "מוצמדים", remove: "togglePin", removeWithEntity: true },
   { key: "history", title: "אחרונים", limit: 8 },
 ];
+
+// "Empty" is said about an account only after it was read. A guest's list lives on this device and is always known.
+const libraryRead = (research, userId) => !userId || research?.syncStatus === "synced" || ["saved", "cart", "pinned"].some(key => research?.[key]?.length);
 
 const PersonalHomeLazy2029 = React.lazy(() => import("./PersonalHome2029.jsx"));
 
@@ -69,7 +76,7 @@ export function ResearchStateSections({ research, go, onInspect, onOpenNumber, o
   const collections = Array.isArray(research?.collections) ? research.collections : [];
   const saved = Array.isArray(research?.saved) ? research.saved : [];
   if (["auth_loading","loading"].includes(syncStatus)) return <FrameState kind="loading" title="קורא את השמורים מהחשבון">תוכן שטרם נקרא אינו רשימה ריקה.</FrameState>;
-  if (["error","conflict","local_error","local_recovery_required"].includes(syncStatus)) return <FrameState kind="error" title="לא ניתן לקרוא את השמורים מהחשבון כרגע" action={<button type="button" className="sod29-action" onClick={()=>research.retryResearchSync?.()}>ניסיון סנכרון נוסף</button>}>זה לא אומר שאין שמורים. לא התקבל אישור מהשרת ולא הוחלף מידע בחשבון; המידע המקומי נשמר.</FrameState>;
+  if (["error","conflict","local_error","local_recovery_required"].includes(syncStatus)) return <React.Suspense fallback={<FrameState kind="loading" title="בודק את מצב הסנכרון">המידע שנשמר במכשיר לא נמחק.</FrameState>}><SyncTrouble2029 research={research} /></React.Suspense>;
   return (
     <div className="sod29-workspace-research-state" data-research-state-source="ResearchProvider" data-research-sync={syncStatus}>
       <ElsResearchActivity2029 />
@@ -95,7 +102,7 @@ export function ResearchStateSections({ research, go, onInspect, onOpenNumber, o
                   {sec.key === "saved" && e.type !== "raziel_session" ? <><CollectionPicker2029 item={e} research={research}/><SavedItemEditor2029 key={e.id} item={e} research={research}/></> : null}
                 </li>
               ))}
-            </ul> : <FrameState kind="empty" title="ריק">{sec.key === "saved" ? "לחץ ＋ שמור בבדיקה מהירה כדי לשמור פריט לספרייה." : "אין כאן עדיין פריטים."}</FrameState>}
+            </ul> : <FrameState kind="empty" title="ריק">{sec.key === "saved" ? "כפתור השמירה ליד כל מספר, ביטוי ופוסט מוסיף לכאן." : "אין כאן עדיין פריטים."}</FrameState>}
           </section>
         );
       })}
@@ -148,7 +155,7 @@ function WorkspaceProjectionOpen({ context, go, onRaziel, onOpenPrivateHints, jo
   const savedContext = pathResume?.latest?.representation?.context || null;
   const savedSubject = normalizeTarget(savedContext?.subject, "saved-research-path");
   const [actionState, setActionState] = useState(null);
-  const { user, profile, signOut, loading: authLoading } = useAuth();
+  const auth = useAuth(), { user, profile, signOut, loading: authLoading } = auth;
   const { openIssueReport } = use2029Shell();
   const userId = user?.id || null;
   const [follows, setFollows] = useState({ status: "loading", topics: [] });
@@ -158,6 +165,10 @@ function WorkspaceProjectionOpen({ context, go, onRaziel, onOpenPrivateHints, jo
   const [workspaceSection, setWorkspaceSection] = useState("home");
   const [focusSection, setFocusSection] = useState(null);   // a section the panel is asked to open (hooks stay above the early Raziel return)
   const [summaryAttempt, setSummaryAttempt] = useState(0);
+
+  // The account's own library is read when this panel opens, also from the Home, a post or a topic (072593a4: "saved" is what the account holds).
+  const readPersonalLibrary = research?.readPersonalLibrary, libraryLocked = personalActionsLocked(auth);
+  useEffect(() => { if (userId && !libraryLocked) readPersonalLibrary?.(); }, [userId, libraryLocked, readPersonalLibrary]);
 
   // Follow = canonical notification_prefs seam (user or approved guest getter); no new store.
   useEffect(() => {
@@ -265,7 +276,7 @@ function WorkspaceProjectionOpen({ context, go, onRaziel, onOpenPrivateHints, jo
   }
 
   const cards = personalCards({
-    signedIn: !!userId, stats, follows, inbox, research, journeyLocked, elsLocked, razielLocked,
+    signedIn: !!userId, stats, follows, inbox, research: libraryRead(research, userId) ? research : null, journeyLocked, elsLocked, razielLocked,
     savedConversations: Array.isArray(razielSession?.savedSessions) ? razielSession.savedSessions.length : null,
   });
   const primary = personalPrimaryAction({ signedIn: !!userId, hasContext: !!subject?.href, hasSavedPath: !!savedSubject });
@@ -312,8 +323,8 @@ function WorkspaceProjectionOpen({ context, go, onRaziel, onOpenPrivateHints, jo
         <span>מסלול שמור (נפרד מפריטים שמורים)</span>
         <strong>{savedSubject.label}</strong>
         <small>
-          {savedSubject.type}
-          {pathResume?.latest?.revision_no ? ` · revision ${pathResume.latest.revision_no}` : ""}
+          {entityTypeNounHe(savedSubject.type)}
+          {pathResume?.latest?.revision_no ? ` · גרסה ${pathResume.latest.revision_no}` : ""}
           {" · נשמר פרטי; התוכן נבדק מחדש כשפותחים אותו"}
         </small>
         <div className="sod29-actions">
@@ -365,7 +376,8 @@ function WorkspaceProjectionOpen({ context, go, onRaziel, onOpenPrivateHints, jo
   return <PersonalHomeLazy2029 signedIn={!!userId} onReport={() => openIssueReport({ capability: "personal_area", returnToWorkspace: true })} name={profileName} email={user?.email || ""} avatar={<UserAvatar2029 user={user} profile={profile} size="header" />}
     stats={stats} follows={follows} inbox={inbox} cards={cards} primary={primary} onPrimary={onPrimary} onNavigate={onNavigate} onAction={onAction}
     focusSection={focusSection} onSectionHandled={() => setFocusSection(null)} guestLists
-    slots={{ account: <AccountConnection2029 user={user} profile={profile} signOut={signOut} />, research: researchNode, follow: followNode, raziel: razielNode }} />;
+    slots={{ account: <AccountConnection2029 user={user} profile={profile} signOut={signOut} />, research: researchNode, follow: followNode, raziel: razielNode,
+      treasure: <React.Suspense fallback={null}><SavedStrip2029 limit={5} heading="השמורים והמוצמדים האחרונים" allLabel="לכל השמורים והאוספים" onOpen={href => go(href)} onAll={() => setFocusSection("research")} emptyText="עוד לא שמרת גילויים. כפתור השמירה ליד כל מספר, ביטוי ופוסט מוסיף אותם לכאן." /></React.Suspense> }} />;
 }
 
 // The visual comparison folds context independently from decorative intros.

@@ -8,9 +8,7 @@
 #hall21 .home21 .gate-body{padding-top:clamp(18px,4vh,60px)}
 #hall21 h1,#hall21 h2,#hall21 h4{color:var(--gold);font:500 clamp(32px,4vw,52px)/1.22 var(--s29-font-ui);margin:0;text-align:center;letter-spacing:-.02em}
 #hall21 .inv21{font:400 19px/1.4 var(--s29-font-ui);color:var(--mut);text-align:center;margin:5px 0 20px}
-#hall21 .find21{display:flex;align-items:center;gap:12px;border:1px solid var(--edge);border-radius:32px;background:var(--lake);width:min(100%,470px);margin:16px auto;padding:0 20px;color:var(--gold)}
-#hall21 .find21 input{min-width:0;width:100%;text-align:right;cursor:text;outline:0;color:var(--fg)}
-#hall21 .find21 input::placeholder{color:var(--mut)}
+#hall21 .find21{width:min(100%,470px);margin:16px auto}
 #hall21 .wing21-labs{--scene:url(./labWing.webp);--shine:#978aff}
 #hall21 .wing21-sources{--scene:url(./bookWing.webp);--shine:#6ad6cf}
 #hall21 .wing21-tools{--scene:url(./intelWing.webp);--shine:#c984ff}
@@ -115,27 +113,26 @@
  #hall21.home-gates20 .portals21{row-gap:30px}
  #hall21 .gate-body{padding-inline:10px}
 }
-#hall21 .find21 svg{height:21px;width:21px;flex:none}
-#hall21 .find21 input{font-size:16px}
 #hall21 .line21 svg{flex:none}
 #hall21 .stamp21{white-space:nowrap}
 #hall21 .gate-body{padding-bottom:55px}
 [data-royal-mode=observatory] #hall21 *{animation:none;transition:none}
 @keyframes gateRise20{from{opacity:.45;transform:translateY(5px)}to{opacity:1;transform:none}}
 
-/* One unframed reading surface, with independent light for each wing. */
+/* One unframed reading surface, with independent light for each wing. The ground and the gold are the shared ones of the site, and ink and soft are those of
+   the rooms (roomColours.js), so the Hall, its rooms and the laboratories inside them are one set of colours. */
 #hall21 {
- --paper:#08122c;--gold:#ffdd9f;--mut:#d1dbef;--fg:#f4f7ff;
- --available:#8fecd8;--locked:#e2cef9;--focus:#9bdfff;--glint:#ceb2ff;
+ --paper:var(--royal-ground);--gold:var(--royal-gold);--mut:#cdd1f3;--fg:#fff1d0;
+ --available:var(--gold);--locked:var(--mut);--focus:#9bdfff;--glint:#ceb2ff;
  --rule:color-mix(in srgb,var(--fg) 16%,transparent);
 }
 [data-frame-theme-preset=light] #hall21 {
- --paper:#f2f7ff;--gold:#704810;--mut:#334662;--fg:#132542;
- --available:#075a53;--locked:#583578;--focus:#124c9e;--glint:#7b59b0;
+ --mut:#3f4a74;--fg:#14235c;
+ --focus:#124c9e;--glint:#7b59b0;
 }
 [data-frame-theme-preset=parchment] #hall21 {
- --paper:#fff3d9;--gold:#643a0e;--mut:#59432e;--fg:#342919;
- --available:#135541;--locked:#603766;--focus:#75451c;--glint:#986434;
+ --mut:#5d4023;--fg:#38210f;
+ --focus:#75451c;--glint:#986434;
 }
 #hall21 .court21 {
  position:relative;isolation:isolate;
@@ -169,8 +166,7 @@
  box-shadow:0 0 0 4px #06112390,0 0 0 5px #f9d8a762,0 0 26px var(--shine)
 }
 #hall21 .wing-art21 {height:clamp(95px,13svh,146px);margin:13px auto 16px}
-#hall21 .find21{margin:12px auto 8px;gap:10px;min-height:46px;border-color:color-mix(in srgb,var(--gold) 44%,transparent);box-shadow:inset 0 1px 5px #0001}
-#hall21 .find21 svg{width:19px;height:19px}
+#hall21 .find21{margin:12px auto 8px}
 #hall21 .rooms21{margin:12px auto 20px}
 #hall21 .rooms21>small{display:block;margin:18px 0 8px;color:var(--mut);font-size:15px}
 #hall21 .line21{min-height:58px;border-color:var(--rule);padding:7px 10px;gap:10px;grid-template-columns:26px minmax(0,1fr) auto 13px}
@@ -191,7 +187,7 @@
 #hall21 .info21 .enter21:hover{filter:brightness(1.06)}
 #hall21 .return21{font-weight:550;margin:14px auto}
 #hall21 .info21 summary{line-height:1.5;padding:12px 4px;min-height:48px}
-#hall21 :is(a,button,summary):focus-visible,#hall21 .find21:focus-within{outline:2px solid var(--focus);outline-offset:3px}
+#hall21 :is(a,button,summary):focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 #hall21 .medal21 svg{color:#ffe7ad}
 #hall21 .portals21 b{font-weight:600}
 #hall21 .portals21 small{font-size:clamp(14px,1.7vw,16px)}
@@ -217,3 +213,64 @@
 #hall21 .line21,#hall21 .portals21 a,#hall21 .enter21{scroll-margin:120px 0}
 @media(prefers-reduced-motion:reduce){#hall21 *{transition:none!important;animation:none!important}}
 html[data-study=ink] .royal-shell[data-light=dark] #hall21:has(.line21){background:radial-gradient(ellipse 62% 1px at 50% 190px,#addefc70,transparent),radial-gradient(ellipse 90% 140px at 50% 190px,#388dff29,transparent)}
+
+/* The question of the Hall: the lit gate, and the line of research standing on its floor. */
+#hall21 .ask21{position:relative;isolation:isolate;min-height:clamp(330px,56svh,520px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:10px;--ground:var(--paper)}
+#hall21 .ask21 img{position:absolute;inset:-14px 0 0;width:100%;height:calc(100% + 14px);object-fit:cover;z-index:-2;mask-image:linear-gradient(transparent,#000 12% 62%,transparent 98%),linear-gradient(90deg,transparent,#000 16% 84%,transparent);mask-composite:intersect}
+#hall21 .ask21::after{content:"";pointer-events:none;position:absolute;inset:34% -4% -8%;z-index:-1;background:radial-gradient(ellipse 58% 60% at 50% 66%,color-mix(in srgb,var(--ground) 90%,transparent) 48%,transparent)}
+/* The shade reaches below the question; the row under it stands in front of the shade. */
+#hall21 .hall-row{position:relative}
+#hall21 .ask21 .inv21{margin:2px 0 12px;font-size:clamp(18px,2.4vw,22px);color:var(--fg)}
+#hall21 .ask21 form{display:flex;gap:8px;width:min(100%,600px)}
+#hall21 .ask21 .find21{flex:1;margin:0}
+#hall21 .ask21 .enter21{margin:0;min-height:56px;padding-inline:26px;font-size:18px;font-weight:700;border:0}
+#hall21 .try21{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:center;justify-content:center;margin:6px 0 0;color:var(--mut);font-size:16px}
+#hall21 .try21 button{min-width:44px;color:var(--fg);text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:5px}
+/* Only wings that hold open tools stand here, so the row of gates follows their number. */
+#hall21 .portals21{grid-template-columns:repeat(var(--gates,3),minmax(0,240px));justify-content:center}
+#hall21 .line21{grid-template-columns:26px minmax(0,1fr) 13px;padding-block:10px}
+#hall21 .line21 b small{display:block;font-weight:400;line-height:1.5;color:var(--mut);text-wrap:pretty}
+#hall21 .note21{font-size:16px;color:var(--mut)}
+#hall21 button.also21{background:none;border:0}
+#hall21 .also21{gap:8px}
+@media(max-width:760px){
+ #hall21 .ask21{min-height:min(52svh,430px)}
+ #hall21 .ask21 img{inset-inline:-14px;width:calc(100% + 28px)}
+ #hall21 .ask21 .enter21{padding-inline:20px}
+ #hall21 .portals21{gap:22px 10px}
+ #hall21 .portals21 b{font-size:clamp(15px,4.2vw,19px)}
+ #hall21 .portals21 small{font-size:14px}
+}
+/* One main button in the whole Hall: the gold of the site with its dark letters. The walk stands beside it as the second way in. */
+#hall21 .enter21,#hall21 .info21 .enter21{background:var(--royal-gold);color:var(--royal-on-gold);border:0;box-shadow:none;font-weight:700}
+#hall21 .walk21{display:inline-flex;align-items:center;gap:8px;min-height:48px;margin-top:12px;padding:4px 24px;border:1.5px solid var(--gold);border-radius:36px;background:color-mix(in srgb,var(--ground) 78%,transparent);color:var(--fg);font:600 17px/1.3 Rubik,Arial,sans-serif}
+#hall21 .walk21:hover{background:color-mix(in srgb,var(--gold) 18%,var(--ground))}
+/* the words over the architecture stand in the light of the ground itself, so they are read on every column */
+#hall21 :is(h1,.inv21){text-shadow:0 0 3px var(--ground),0 0 8px var(--ground),0 0 18px var(--ground),0 0 30px var(--ground)}
+
+/* The colours of the Hall stand at their full strength (ZURIEL 25.12.2026). Every wing has its own deep colour: violet for the laboratories, emerald for the
+   sources, garnet for the personal wing. The picture of the day is lit by gold and no longer by grey stone. */
+#hall21,.home21{--wing:#3c2a9e;--wing-lit:#6a4fe0}
+#hall21 .wing21-labs{--wing:#3c2a9e;--wing-lit:#6a4fe0}
+#hall21 .wing21-sources{--wing:#0a5f5a;--wing-lit:#12988c}
+#hall21 .wing21-tools{--wing:#6a1f86;--wing-lit:#a43ccc}
+#hall21 .wing21-personal{--wing:#8a1f33;--wing-lit:#d0453f}
+[data-frame-theme-preset=parchment] #hall21 .ask21 img{filter:sepia(.72) saturate(2.3) contrast(1.2) brightness(.86) hue-rotate(-8deg)}
+[data-frame-theme-preset=light] #hall21 .ask21 img{filter:sepia(.4) saturate(1.9) contrast(1.18) brightness(.93) hue-rotate(178deg)}
+#hall21 .line21{grid-template-columns:44px minmax(0,1fr) 18px!important;gap:14px!important}
+#hall21 .line21>svg:first-child,#hall21 .hh-rooms svg{box-sizing:border-box;width:44px!important;height:44px!important;padding:10px;border-radius:50%;color:#ffdc86;background:radial-gradient(circle at 38% 24%,var(--wing-lit),var(--wing) 68%);box-shadow:inset 0 0 0 1px #ffdc8688,0 0 0 2px #c98a1e,0 5px 12px -4px #0008}
+#hall21 .line21>.hall-arrow{color:var(--gold);stroke-width:2.6}
+#hall21 .line21 b{font-weight:700}
+#hall21 .medal21{background:radial-gradient(circle at 38% 24%,var(--wing-lit),var(--wing) 70%);color:#ffdc86}
+#hall21 .art21 svg:not(.network21){background:radial-gradient(circle at 38% 24%,var(--wing-lit),var(--wing) 72%);color:#ffdc86;box-shadow:0 0 0 4px #1a1030a8,0 0 0 6px #f0c053,0 0 34px var(--shine)}
+#hall21 .court21::before{background:radial-gradient(ellipse 50% 290px at 50% 150px,color-mix(in srgb,var(--shine,#ffb83d) 34%,transparent),transparent),radial-gradient(ellipse 90% 76% at center,var(--wash) 30%,color-mix(in srgb,var(--paper) 52%,transparent) 68%,transparent 100%)}
+#hall21 h1{font-weight:800}
+#hall21 .walk21{border-width:2px;font-weight:700}
+/* The hall with the carpet keeps its blue carpet: warm stone on parchment, clear stone on white. */
+[data-frame-theme-preset=parchment] #hall21 .hh-far{filter:sepia(.42) saturate(2.1) contrast(1.16) brightness(.95) hue-rotate(-6deg)}
+[data-frame-theme-preset=light] #hall21 .hh-far{filter:saturate(1.75) contrast(1.16) brightness(1.02)}
+/* The alcove of a room, from the sheet of its light. */
+#hall21 .alcove21{display:block;width:72px;aspect-ratio:5/6;border-radius:50% 50% 6px 6px/42% 42% 6px 6px;background:url(../methods/art/rooms-dark.webp) calc(var(--at)/6*100%) 0/700% 100% no-repeat;box-shadow:0 0 0 1.5px var(--gold)}
+[data-frame-theme-preset=light] #hall21 .alcove21{background-image:url(../methods/art/rooms-light.webp)}[data-frame-theme-preset=parchment] #hall21 .alcove21{background-image:url(../methods/art/rooms-parchment.webp)}
+#hall21 .line21:has(.alcove21){grid-template-columns:72px minmax(0,1fr) 18px!important}#hall21 .detail21 .art21:has(.alcove21){height:236px;max-height:none;background:none;border:0;box-shadow:none;mask-image:none;-webkit-mask-image:none}#hall21 .detail21 .art21:has(.alcove21)::before,#hall21 .detail21 .art21:has(.alcove21)::after{display:none}#hall21 .art21 .alcove21{width:180px}
+#hall21 .badge21{display:inline-block;margin-inline-start:6px;padding:1px 10px;border:1px solid var(--gold);border-radius:99px;font:600 14px/1.5 var(--s29-font-ui);color:var(--gold);vertical-align:middle;white-space:nowrap}

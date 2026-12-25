@@ -40,3 +40,11 @@
 @container np29 (max-width:560px){.nowpulse29-more-t{display:none}.nowpulse29-more{min-inline-size:28px;justify-content:center}.nowpulse29-num{min-inline-size:32px;padding:0 5px}}
 @container np29 (max-width:500px){.nowpulse29-grp[data-now-pulse-part=trend]{display:none}.nowpulse29-fx1{display:none}}
 @container np29 (max-width:330px){.nowpulse29-site{display:none}.nowpulse29{padding:0 8px;gap:0 6px}}
+
+/* The empty line before the first reading arrives (ZURIEL 25.12.2026): the same 44px slot with a slow gold sweep, so the wait reads as "loading" and not as a broken box.
+   Layout is unchanged (CLS stays 0); no sweep under reduced motion. */
+.nowpulse29.is-loading{position:relative;overflow:hidden}
+.nowpulse29.is-loading::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--s29-brand-gold) 14%,transparent) 50%,transparent 70%);
+  transform:translateX(100%);animation:nowpulse29-sweep 1.8s ease-in-out infinite}
+@keyframes nowpulse29-sweep{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.nowpulse29.is-loading::after{animation:none}}

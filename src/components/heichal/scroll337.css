@@ -1,0 +1,76 @@
+/* The room "אותיות וחתכים" as a scroll of parchment between two gilded rollers (ZURIEL 25.12.2026), in the look of the calculator: a wax seal for every method and
+   every cut, the name over the number, dark ink. Looks only: the document of the laboratories receives this sheet after writing.css, and no value is made here.
+   The scroll is parchment in every light, so its colours stand here once, and the document's own roles are read again inside it. */
+html[data-room] .scroll337.scroll337{--room-ground:#f8ebc9;--room-ink:#1b1440;--room-soft:#6b3a12;--room-gold:#8d4f00;--room-on-gold:#fff8e6;--room-line:#b08a4e;--room-pick:#1d3a8a;--room-on-pick:#fffaf0;
+  --bg:var(--room-ground);--pageBg:var(--room-ground);--paper:var(--room-ground);--g:var(--room-gold);--gold:var(--room-gold);--hGold:var(--room-gold);--brandGold:var(--room-gold);--ice:var(--room-gold);--teal9:var(--room-gold);--sea9:var(--room-gold);--honey:var(--room-gold);--warm:var(--room-gold);--violet:var(--room-gold);
+  --ink:var(--room-ink);--fg:var(--room-ink);--inkSoft:var(--room-soft);--soft:var(--room-soft);--mut:var(--room-soft);--muted:var(--room-soft);--line:#7a54144d;--line9:var(--line);--edge:var(--room-line);--room-raised:#fdf4da;
+  --s29-ink:var(--room-ink);--s29-muted:var(--room-soft);--s29-surface:transparent;--s29-border:var(--room-line);
+  --glow337:radial-gradient(closest-side,#ffc4328c,#ffc4323d 62%,transparent);--seal-ink:#ffefc0;--cell-round:0px;
+  position:relative;box-sizing:border-box;margin:26px 8px 22px;padding:20px 8px 22px;color:var(--room-ink)!important;color-scheme:light;
+  background:repeating-linear-gradient(0deg,#78541e0d 0 2px,transparent 2px 7px),linear-gradient(90deg,#d9bd84,#f8ebc9 5%,#fdf4da 50%,#f8ebc9 95%,#d9bd84)!important}
+html[data-room] .scroll337.scroll337::before,html[data-room] .scroll337.scroll337::after{content:"";position:absolute;inset-inline:-8px;height:14px;border-radius:9px;background:linear-gradient(180deg,#fbe7a6,#b8862f 45%,#6d4710);box-shadow:0 3px 6px #321e0073}
+html[data-room] .scroll337.scroll337::before{top:-7px}html[data-room] .scroll337.scroll337::after{bottom:-7px}
+html[data-room] .scroll337.scroll337 :is(bdi,strong,output){font-family:Rubik,Arial,sans-serif!important;color:var(--room-ink)!important;text-decoration:none}
+html[data-room] .scroll337.scroll337 :is(button,summary,select):focus-visible{outline:3px solid #1b4fbf!important;outline-offset:2px}
+
+/* the seal: a disc of wax in the colour of the family, with the method's own sign in gold */
+html[data-room] .scroll337 :is(.seal337,.strip12 svg){--jewel:#1c4f9e;box-sizing:border-box;flex:none;display:grid;place-items:center;width:46px;height:46px;padding:11px;border-radius:50%;color:var(--seal-ink)!important;
+  background:radial-gradient(circle at 36% 30%,color-mix(in srgb,var(--jewel) 65%,#fff),var(--jewel) 55%,color-mix(in srgb,var(--jewel) 55%,#000));
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--jewel) 85%,#000),0 0 0 4px #0000001f,0 3px 6px #3c1e0073}
+html[data-room] .scroll337 .seal337 svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
+html[data-room] .scroll337 .seal337[data-fam=fill]{--jewel:#0d7360}html[data-room] .scroll337 .seal337[data-fam=square]{--jewel:#9c2856}html[data-room] .scroll337 .seal337[data-fam=hidden]{--jewel:#5c3aa0}
+html[data-room] .scroll337 .seal337[data-fam=tri]{--jewel:#35509f}html[data-room] .scroll337 .seal337[data-fam=great]{--jewel:#9a6010}
+/* a cut is drawn on its seal: the letters that are taken shine, the others stay in the wax */
+html[data-room] .scroll337 .strip12 button>svg{padding:12px 9px;overflow:visible}html[data-room] .scroll337.scroll337 .strip12 svg path{fill:var(--seal-ink)!important;opacity:1}
+html[data-room] .scroll337.scroll337 .strip12 button:not([data-a="h:reset"]) svg .ghost9{opacity:.3}
+
+/* what is counted now */
+html[data-room] .scroll337.scroll337 .hControl{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:0 14px;margin:0;padding:8px 0 10px}
+html[data-room] .scroll337.scroll337 .hControl .seal337{grid-row:1/3;width:58px;height:58px;padding:14px}
+html[data-room] .scroll337.scroll337 .hControl #method8#method8{field-sizing:content;justify-self:start;padding-inline-start:0;min-height:44px;margin:0;padding-block:0;font:600 17px/1.2 Rubik,Arial,sans-serif;color:var(--room-soft)!important;background-color:transparent!important;border:0!important}
+html[data-room] .scroll337.scroll337 .hControl .amount13{justify-self:start;min-height:44px;padding:0;border:0!important}html[data-room] .scroll337.scroll337 .hControl bdi{font-size:38px;font-weight:700;line-height:1.1}
+
+/* one line of the scroll: name over number, a thin rule between two cells */
+html[data-room] .scroll337.scroll337 .rail16{width:100%;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--line)}html[data-room] .scroll337.scroll337 .rail16::before{display:none}
+html[data-room] .scroll337.scroll337 .rail16 button{width:100%;min-height:58px;padding:4px 2px;border:0!important;border-inline-end:1px solid var(--line)!important;box-shadow:none!important;color:var(--room-soft)!important;font:600 14px/1.25 Rubik,Arial,sans-serif;justify-content:center}
+html[data-room] .scroll337.scroll337 .rail16 button:last-child{border-inline-end:0!important}html[data-room] .scroll337.scroll337 .rail16 bdi{font-size:22px;font-weight:700;line-height:1.15}
+html[data-room] .scroll337.scroll337 .modes16{margin:6px 0 0}
+html[data-room] .scroll337.scroll337 :is(.modes16,.actions16,.dest8,.bottom8,.key12) button:not(.go16,.amount13,[aria-pressed=true]){padding:0 8px;border:0!important;background:none!important;color:var(--room-ink)!important;font:500 15px/1.3 Rubik,Arial,sans-serif}
+
+/* the letters stand on the parchment itself */
+html[data-room] .scroll337.scroll337 #scene8 .hCell{border:0!important;border-radius:10px;background:none!important;box-shadow:none!important}
+html[data-room] .scroll337.scroll337 .hCell b{color:var(--room-ink)!important;font-weight:700}html[data-room] .scroll337.scroll337 .hCell bdi{color:var(--room-soft)!important;font-weight:600}
+html[data-room] .scroll337.scroll337 #scene8::before{display:none!important}html[data-room] .scroll337.scroll337 .qFan path{stroke:#b8862f}
+
+/* the cut that is open, and the board of cuts: each with its own number */
+html[data-room] .scroll337.scroll337 .key12.key12{display:grid;grid-template-columns:1fr;justify-items:center;gap:2px;margin:12px 0 8px;padding:12px 0 2px;border:0;border-top:1px solid var(--line)}
+html[data-room] .scroll337.scroll337 .sum12.sum12{display:grid;grid-template-columns:1fr;justify-items:center;justify-self:stretch;gap:0;width:100%;text-align:center}html[data-room] .scroll337.scroll337 .sum12>*{width:auto;margin:0;padding:0;justify-content:center;text-align:center}html[data-room] .scroll337.scroll337 .name12.name12{display:grid;justify-items:center;width:100%}html[data-room] .scroll337.scroll337 .name12 :is(b,small){display:block;width:100%;text-align:center!important}
+html[data-room] .scroll337.scroll337 .name12 b{font:700 18px/1.3 Rubik,Arial,sans-serif;color:var(--room-ink)!important}html[data-room] .scroll337.scroll337 .value8 bdi{font-size:32px;font-weight:700}
+html[data-room] .scroll337.scroll337 .strip12:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;width:100%;max-width:none;margin:0;padding:0;overflow:visible;border:0;border-top:1px solid var(--line);background:none}
+html[data-room] .scroll337.scroll337 .strip12 button{display:grid;grid-template:"a n" auto "a v" auto/46px minmax(0,1fr);align-content:center;align-items:center;gap:0 8px;width:100%;max-width:none;min-height:66px;margin:0;padding:6px 8px;border:0!important;border-bottom:1px solid var(--line)!important;border-inline-end:1px solid var(--line)!important;background:none!important;text-align:center}
+html[data-room] .scroll337.scroll337 .strip12 button:nth-child(2n){border-inline-end:0!important}
+html[data-room] .scroll337.scroll337 .strip12 button>svg{grid-area:a}html[data-room] .scroll337.scroll337 .strip12 button>span{grid-area:n;font:600 14px/1.2 Rubik,Arial,sans-serif;color:var(--room-soft)!important}
+html[data-room] .scroll337.scroll337 .strip12 button>bdi{grid-area:v;font-size:24px;font-weight:700;line-height:1.15}html[data-room] .scroll337.scroll337 .strip12 button:not(:has(bdi))>span{grid-row:1/3}
+html[data-room] .scroll337.scroll337 .strip12 .more12{display:flex;justify-content:center}html[data-room] .scroll337.scroll337 .strip12 .more12>span{font-size:16px;color:var(--room-ink)!important;border-bottom:1px solid var(--room-line)}
+
+/* the board of methods, as in the calculator */
+html[data-room] .scroll337.scroll337 .read8{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}html[data-room] .scroll337.scroll337 .cut8 strong{font-size:24px}
+html[data-room] .scroll337.scroll337 :has(>.sod29-number-v10-method-card){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:1px solid var(--line)}
+html[data-room] .scroll337.scroll337 .sod29-number-v10-method-card{display:grid!important;grid-template:"a n" auto "a v" auto/46px minmax(0,1fr);align-content:center;align-items:center;gap:0 8px;min-height:66px;margin:0;padding:6px 8px;border:0!important;border-bottom:1px solid var(--line)!important;border-inline-end:1px solid var(--line)!important;border-radius:0;background:none!important;box-shadow:none!important;text-align:center}
+html[data-room] .scroll337.scroll337 .sod29-number-v10-method-card:nth-child(2n){border-inline-end:0!important}
+html[data-room] .scroll337.scroll337 .sod29-number-v10-method-card .seal337{grid-area:a}html[data-room] .scroll337.scroll337 .sod29-number-v10-method-card>span{grid-area:n;font:600 14px/1.2 Rubik,Arial,sans-serif;color:var(--room-soft)!important;text-align:center}
+html[data-room] .scroll337.scroll337 .sod29-number-v10-method-card>strong{grid-area:v;font-size:24px;font-weight:700;line-height:1.15;text-align:center}html[data-room] .scroll337.scroll337 .sod29-number-v10-method-card>strong[data-long]{font-size:18px}
+
+html[data-room] .scroll337.scroll337 :is(.actions16,.modes16) button[aria-pressed=true]{border-radius:22px;padding:0 14px}html[data-room] .scroll337.scroll337 .hMatrix{background:none!important;border:0!important;box-shadow:none!important}
+html[data-room] .scroll337.scroll337 .tabs8 button{border-radius:22px;border-color:transparent!important}
+html[data-room] .scroll337.scroll337 :is(button,summary){min-height:44px}html[data-room] .scroll337.scroll337 summary{display:list-item;padding-block:10px;line-height:24px;text-align:center}
+/* chosen: the light of the scroll behind it, and the number in royal blue */
+html[data-room] .scroll337.scroll337 :is(.rail16 button.on,#scene8 .hCell.on,.strip12 button[aria-pressed=true],.sod29-number-v10-method-card[aria-pressed=true]){background:var(--glow337)!important}
+html[data-room] .scroll337.scroll337 :is(.rail16 button.on,#scene8 .hCell.on,.strip12 button[aria-pressed=true],.sod29-number-v10-method-card[aria-pressed=true]) :is(b,bdi,strong){color:var(--room-pick)!important}
+html[data-room] .scroll337.scroll337 .go16{min-height:44px;padding:0 18px;background:var(--hall-gilt)!important;color:var(--hall-gilt-ink)!important;border:1px solid var(--hall-gilt-edge)!important;border-radius:24px;font:700 15px/1.2 Rubik,Arial,sans-serif}
+/* the line of this room: ivory in a double ring of gold, the word in the middle */
+html[data-room] main:has(>.scroll337)>#wordForm8 .write337.write337{--w-ink:#161c48;--w-soft:#55536c;--w-lit:#fffdf7;--w-gold:#d8a441;border-radius:22px;min-height:66px;color:#8d4f00!important}
+html[data-room] main:has(>.scroll337)>#wordForm8 .write337.write337>#word8#word8{color:var(--w-ink)!important;text-align:center;font-size:1.65rem!important;font-weight:600!important}
+@media(min-width:560px){html[data-room] .scroll337.scroll337{padding-inline:26px}html[data-room] .scroll337.scroll337 .strip12:not([hidden]){grid-template-columns:repeat(4,minmax(0,1fr))}html[data-room] .scroll337.scroll337 .strip12 button:nth-child(2n){border-inline-end:1px solid var(--line)!important}html[data-room] .scroll337.scroll337 .strip12 button:nth-child(4n){border-inline-end:0!important}
+  html[data-room] .scroll337.scroll337 :has(>.sod29-number-v10-method-card){grid-template-columns:repeat(3,minmax(0,1fr))}html[data-room] .scroll337.scroll337 .sod29-number-v10-method-card:nth-child(2n){border-inline-end:1px solid var(--line)!important}html[data-room] .scroll337.scroll337 .sod29-number-v10-method-card:nth-child(3n){border-inline-end:0!important}}
+@media(forced-colors:active){html[data-room] .scroll337.scroll337 :is([aria-pressed=true],.on){outline:2px solid Highlight}}

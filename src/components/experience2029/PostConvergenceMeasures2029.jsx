@@ -1,5 +1,6 @@
 // Adopted A disclosure; corrected under Reality Graph v8. No score engine or store.
 import React, { useEffect, useRef, useState } from "react";
+import StepArrow2029 from "./StepArrow2029.jsx";
 import { qualityStars, strengthValue } from "../../lib/ratings2029.js";
 import { projectCoverageChecks, sourceGroups } from "../../lib/research/contextDepthProjection2029.js";
 import { readPostConvergencePage2029, checkPostCalculation2029 } from "../../lib/research/post2029ReadingProjection.js";
@@ -114,7 +115,7 @@ export default function PostConvergenceMeasures2029({ sourcePost, sourceProjecti
       {listOpen ? <div className="k29-pcm-cards" aria-label="בחירת התכנסות">
         {page.status === "ready" && !page.cards.length ? <p>לא נמצא כרטיס ציבורי במסלול שנבדק.</p> : null}
         <ul>{page.cards.map(card => <li key={card.id}><p>{card.shared.map(n => `דרך המספר ${n}`).join(" · ")} — התכנסות {card.label}</p><p className="k29-pcm-fine">מסלול עקיף דרך תגיות המקור; אין כאן קשר ישיר מתועד או קשר סיבתי.</p><button type="button" onClick={() => void load(page.offset, card.id)}>בחירה: {card.label}</button></li>)}</ul>
-        <div className="k29-pcm-actions">{page.offset > 0 ? <button type="button" onClick={() => void load(Math.max(0, page.offset - 8))}>לעמוד הקודם</button> : null}{page.hasMore ? <button type="button" onClick={() => void load(page.nextOffset)}>לעמוד הבא</button> : null}</div>
+        <div className="k29-pcm-actions">{page.offset > 0 ? <button type="button" onClick={() => void load(Math.max(0, page.offset - 8))}><StepArrow2029 to="previous" /> לעמוד הקודם</button> : null}{page.hasMore ? <button type="button" onClick={() => void load(page.nextOffset)}>לעמוד הבא <StepArrow2029 to="next" /></button> : null}</div>
         <p className="k29-pcm-fine">סדר קבוע לפי המקור, ללא דירוג לפי הציון. מוצג עמוד תחום; אין כאן מניין של כל המחקר.</p>
       </div> : null}
       <details><summary>מקורות, הופעות ותלות</summary><p>{groups.length} קבוצות מקור/קובץ שזוהו בהיקף המוצג; עצמאותן טרם נבדקה.</p>

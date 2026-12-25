@@ -55,7 +55,7 @@
 .pc-item{display:flex;flex-direction:column;gap:10px;padding-block:16px;border-block-start:1px solid var(--pc-border);scroll-margin-block:90px}
 .pc-item>.pc-item-meta{order:-2}
 .pc-item>a:has(.pc-catalog-media),.pc-item>.pc-catalog-media{order:-1}
-.public-contributor-2029 .pc-catalog-media{display:block;max-height:260px;width:100%;object-fit:cover;border-radius:12px;background:var(--pc-soft)}
+.public-contributor-2029 .pc-catalog-media{display:block;max-height:260px;width:100%;object-fit:contain;border-radius:0;background:var(--pc-soft)}
 .pc-item-meta{display:flex;gap:4px 14px;flex-wrap:wrap;color:var(--pc-muted);font-size:var(--s29-type-small,16px)}
 .pc-item-meta>span:first-child{color:var(--pc-secondary)}
 .pc-item h3 a{color:var(--pc-ink);text-decoration:none}

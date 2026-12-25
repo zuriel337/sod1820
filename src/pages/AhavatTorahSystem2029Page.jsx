@@ -1,4 +1,5 @@
 import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import StepArrow2029 from "../components/experience2029/StepArrow2029.jsx";
 import BookFullscreenButton2029 from "../components/books2029/BookFullscreenButton2029.jsx";
 import BookReadingLayout2029 from "../components/books2029/BookReadingLayout2029.jsx";
 import CanonicalProgress from "../components/CanonicalProgress.jsx";
@@ -195,11 +196,11 @@ function SourcePanel({ page, contextLabel, onPage, readerUnit, onReturnToUnit, f
       <Suspense fallback={<CanonicalProgress compact title="טעינת עמוד המקור" />}><BookPdfPage2029 manifest={ahavatPdfManifest} page={page} selectionKey={readerUnit} /></Suspense>
     </div>
     <form className="ahavat29-page-nav" onSubmit={submitPage} aria-label="ניווט בכל 99 עמודי המקור">
-      <button type="button" disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label="לעמוד הקודם">הקודם</button>
+      <button type="button" disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label="לעמוד הקודם"><StepArrow2029 to="previous" /> הקודם</button>
       <label><span>עמוד PDF</span><input inputMode="numeric" min="1" max={AHAVAT_TORAH_SOURCE.pdfPages} value={pageDraft} onChange={event => setPageDraft(event.target.value)} /></label>
       <span>מתוך {AHAVAT_TORAH_SOURCE.pdfPages}</span>
       <button type="submit">עבור</button>
-      <button type="button" disabled={page >= AHAVAT_TORAH_SOURCE.pdfPages} onClick={() => onPage(page + 1)} aria-label="לעמוד הבא">הבא</button>
+      <button type="button" disabled={page >= AHAVAT_TORAH_SOURCE.pdfPages} onClick={() => onPage(page + 1)} aria-label="לעמוד הבא">הבא <StepArrow2029 to="next" /></button>
     </form>
     <details className="ahavat29-source-provenance" data-book-reader-secondary>
       <summary>פרטי המקור וקישורים</summary>
@@ -1101,7 +1102,7 @@ export default function AhavatTorahSystem2029Page({ publicReadOnly = false, prep
     <main className="ahavat29" data-study-focus={letterFocus ? "letters" : "book"} data-preview-only="true" data-publication-effect="none" data-source-identity={AHAVAT_TORAH_SOURCE.identity}>
       <section className="ahavat29-intro" aria-labelledby="ahavat29-title">
         <div>
-          {publicReadOnly ? <a className="sod29-action" href={returnTo}>→ חזרה לספרייה</a> : null}
+          {publicReadOnly ? <a className="sod29-action" href={returnTo}><NavigationIcon2029 name="back" size={18} /> חזרה לספרייה</a> : null}
           <span>ר׳ פנחס זלמן הורוויץ · תרס״ה</span>
           <h1 id="ahavat29-title">{letterFocus ? <>אהבת תורה <em>· מסע באותיות</em></> : <>אהבת תורה<br /><em>לקרוא, להבין ולחקור</em></>}</h1>
           <p>מנייני התורה, אותיותיה וחידושי הפרשות — עם הסבר בהיר לצד צילום הספר.</p>

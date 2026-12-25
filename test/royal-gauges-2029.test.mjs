@@ -161,3 +161,14 @@ test("the trend says places and a direction, tells an expression that is missing
   assert.equal(gaugeFacts({ screen: "home", value: "358", trends: asked }).own, null);
   assert.deepEqual(sceneReel(["searches"], [{ phrase: "פורסם" }], f.trends).map(s => s.word ? "published" : s.id), ["searches", "trends", "trends", "trends"], "searches and publications are never mixed");
 });
+test("one infrastructure for the whole site: a room chooses its drawing, and never its own reader, floor or loading", () => {
+  const src = new URL("../src/", import.meta.url).pathname, walk = dir => readdirSync(dir, { withFileTypes: true }).flatMap(d => d.isDirectory() ? walk(`${dir}${d.name}/`) : /\.(jsx?|mjs)$/.test(d.name) ? [`${dir}${d.name}`] : []);
+  for (const file of walk(src)) {
+    const rel = file.slice(src.length), s = readFileSync(file, "utf8");
+    if (rel.startsWith("components/gauges2029/")) { if (!rel.endsWith("useGaugeFacts2029.js")) assert.doesNotMatch(s, /readers\[|readers\??\.\w+\(/, `${rel}: facts come from useGaugeFacts`); continue; }
+    // The seat, a room's own light, and the one shared answer of the latest expressions. Everything else of the family stays behind the seat.
+    for (const [, name] of s.matchAll(/gauges2029\/(\w+)\.jsx?["']/g)) assert.ok(["RoyalGaugeSlot2029", "HallPulse2029"].includes(name) || name === "gaugeReaders2029" && /gaugeReaders2029\.js"\)\)\.latestWords/.test(s), `${rel} imports ${name}`);
+  }
+  assert.match(read("RoyalGaugeSlot2029.jsx"), /export const gaugeDrawing = load => lazy\(/);
+  for (const f of ["RoyalGaugeTop2029.jsx", "RoyalGaugeStage2029.jsx"]) assert.match(read(f), /useGaugeFacts\(screen, \{/, f);
+});

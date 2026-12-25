@@ -21,11 +21,15 @@ import { DISCOVERY_TOPIC_SLUGS } from '../lib/research/worldSourceConnections.js
 import { resolveTopicExpressionFocus2029 } from "../lib/research/topicExpressionFocus2029.js";
 import { gatePublicMethodRows, gateSourceSelectionIsCurrent } from "../lib/research/revelation1237Gate2029.js";
 import { applySeo, clearConvergenceJsonLd, setConvergenceJsonLd } from "../lib/seo.js";
+import { worldNodeLocation } from "../lib/research/worldLandingNavigation.js";
+import { worldReturnLinkState } from "../lib/historyEntryMemory2029.js";
+import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
 import "./topic2029.css";
 import ConvergenceRatings2029 from "../components/experience2029/ConvergenceRatings2029.jsx";
 import TopicNumberResearch2029 from "../components/research/TopicNumberResearch2029.jsx";
 import StoryTreeSequence2029 from "../components/research/StoryTreeSequence2029.jsx";
 import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
+import { NumbersInPlace2029, ResearchText2029 } from "../components/research/ResearchNumbers2029.jsx";
 
 const clean = (value) => value == null ? "" : String(value).trim();
 const textOf = (row) => clean(row?.text || row?.title || row?.phrase || row?.note);
@@ -92,14 +96,14 @@ function TopicFindings({ projection, onOpenExpression, openingKey = null }) {
 
   return <section className="sod29-section sod29-topic-section" id="topic-findings">
     <div className="sod29-section-head"><div><div className="sod29-kicker">הרמזים המרכזיים</div><h2>החיבורים שמחזיקים את הציר</h2></div></div>
-    {headline.map((text, i) => <h3 className="sod29-topic-headline" key={"h-" + i}>{text}</h3>)}
-    {hints.map((text, i) => <div className="sod29-topic-hint" key={"hint-" + i}>{text}</div>)}
+    {headline.map((text, i) => <h3 className="sod29-topic-headline" key={"h-" + i}><ResearchText2029 text={text} numbers={projection.numbers} /></h3>)}
+    {hints.map((text, i) => <div className="sod29-topic-hint" key={"hint-" + i}><ResearchText2029 text={text} numbers={projection.numbers} /></div>)}
     {concepts.map((row, i) => <div className="sod29-topic-finding-card" key={row.sourcePath || i}>
       {row.title ? <strong>{row.title}</strong> : null}
-      {row.text ? <p>{row.text}</p> : null}
-      {row.hint ? <small>{row.hint}</small> : null}
+      {row.text ? <p><ResearchText2029 text={row.text} numbers={projection.numbers} /></p> : null}
+      {row.hint ? <small><ResearchText2029 text={row.hint} numbers={projection.numbers} /></small> : null}
     </div>)}
-    {bullets.length ? <ul className="sod29-topic-bullets">{bullets.map((text, i) => <li key={"b-" + i}>{text}</li>)}</ul> : null}
+    {bullets.length ? <ul className="sod29-topic-bullets">{bullets.map((text, i) => <li key={"b-" + i}><ResearchText2029 text={text} numbers={projection.numbers} /></li>)}</ul> : null}
     {rows.length || numericClaims.length ? (() => {
       const allRows = [...numericClaims, ...rows];
       const primaryRows = allRows.filter((row) => claimNumber(row.value) != null && claimNumber(row.value) === projection.heroNumber).slice(0, 3);
@@ -118,7 +122,7 @@ function TopicFindings({ projection, onOpenExpression, openingKey = null }) {
               ? <button data-action-id="topic.equation" type="button" className="sod29-topic-equation-phrase" disabled={opening} onClick={open}>{phrase}</button>
               : <span className="sod29-topic-equation-phrase">{phrase || "חיבור מספרי"}</span>}
             {value != null ? <span className="sod29-topic-equation-equals">=</span> : null}
-            {value != null ? <Link data-action-id="topic.value" className="sod29-topic-equation-value" to={NUMBER_PAGE_BASE + "/" + value} onClick={(event) => {
+            {value != null ? <Link data-action-id="topic.value" className="sod29-topic-equation-value" to={NUMBER_PAGE_BASE + "/" + value} aria-haspopup={phrase && onOpenExpression ? "dialog" : undefined} onClick={(event) => {
               if (!phrase || !onOpenExpression || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
               event.preventDefault();
               if (!opening) open();
@@ -154,7 +158,7 @@ function TopicAuthoredConnections({ projection }) {
         return <article className="sod29-topic-axis-card" key={row.sourcePath || index}>
           {Number.isFinite(number) ? <Link data-action-id="topic.axis" className="sod29-topic-axis-number" to={NUMBER_PAGE_BASE + "/" + number}>{number}</Link> : null}
           <strong>{labels.join(" · ") || textOf(row) || "קשר"}</strong>
-          {row.note ? <p>{row.note}</p> : null}
+          {row.note ? <p><ResearchText2029 text={row.note} numbers={projection.numbers} /></p> : null}
         </article>;
       })}
     </div>
@@ -241,7 +245,7 @@ function TopicSourcesMedia({ golden, projection }) {
   const research = useResearch();
   const navigate = useNavigate();
   const location = useLocation();
-  const media = golden?.media || [];
+  const media = golden?.media || [], numbers = projection.numbers;
   const sourceContext = golden?.sourceContext;
   const selected = media.find((item) => item.reopen?.selection.locator === location.hash);
 
@@ -292,7 +296,7 @@ function TopicSourcesMedia({ golden, projection }) {
           data-relation-kind={item.contextRelation?.relationKind}>
           <div><CanonicalMediaFigure2029 item={item} thumbnail alt={`פתח תמונה מלאה: ${item.presentation?.label || item.label}`} contextNote={reason} onOpen={selectSource} /></div>
           <figcaption>
-            <h3>{item.presentation?.label || item.label}</h3>
+            <h3><ResearchText2029 text={item.presentation?.label || item.label} numbers={numbers} /></h3>
             <p className="sod29-topic-source-reason"><strong>הקשר כאן: </strong>{reason}</p>
             {occurrences.length > 1 ? <p className="sod29-topic-source-history-note">אותו מקור מופיע ב־{occurrences.length} מיקומים. ההופעות אינן ראיות עצמאיות.</p> : null}
             {occurrences.map((occurrence) => {
@@ -302,8 +306,8 @@ function TopicSourcesMedia({ golden, projection }) {
               const derived = p.dateProvenance?.occurredAt?.derivedFrom;
               return <details className="sod29-topic-source-history" key={occurrence.mediaId}>
                 <summary>{p.galleryName || "הגלריה המקורית"} · הכיתוב והמיקום המקוריים</summary>
-                {p.originalName ? <p className="sod29-topic-source-verbatim">{p.originalName}</p> : null}
-                <p className="sod29-topic-source-verbatim" data-original-caption={p.galleryImageId}>{p.originalCaption || "לא נשמר כיתוב במקור."}</p>
+                {p.originalName ? <p className="sod29-topic-source-verbatim"><ResearchText2029 text={p.originalName} numbers={numbers} /></p> : null}
+                <p className="sod29-topic-source-verbatim" data-original-caption={p.galleryImageId}><ResearchText2029 text={p.originalCaption || "לא נשמר כיתוב במקור."} numbers={numbers} /></p>
                 {p.originalCredit.author || p.originalCredit.publication ? <p>קרדיט שמור: {[p.originalCredit.author, p.originalCredit.publication].filter(Boolean).join(" · ")}</p> : null}
                 <p className="sod29-topic-source-meta">מיקום שמור בגלריה: {p.ordering ?? "לא תועד"}</p>
                 {p.occurredAt ? <p className="sod29-topic-source-meta">תאריך שמור: {p.occurredAt}. {derived === "path" ? "נגזר מתיקייה" : derived === "name" ? "נגזר משם הפריט" : "מקור התיארוך לא אומת"}; אינו תאריך אירוע מאומת.</p> : null}
@@ -314,7 +318,7 @@ function TopicSourcesMedia({ golden, projection }) {
             })}
             {item.postPlacement ? <div className="sod29-topic-source-history">
               <strong>הכיתוב המקורי בפוסט</strong>
-              <p className="sod29-topic-source-verbatim" data-original-post-caption>{item.postPlacement.originalCaption}</p>
+              <p className="sod29-topic-source-verbatim" data-original-post-caption><ResearchText2029 text={item.postPlacement.originalCaption} numbers={numbers} /></p>
               {item.postPlacement.originalCredit.author ? <p>קרדיט שמור: {item.postPlacement.originalCredit.author}</p> : null}
               <Link to={item.reopen.postHref} onClick={() => rememberReturn(item)}>פתח את הפוסט המקורי</Link>
             </div> : null}
@@ -392,7 +396,7 @@ function TopicCaveats({ projection }) {
   return <section className="sod29-section sod29-topic-caveats" id="topic-boundary" aria-label="הסתייגויות וגבולות">
     <div className="sod29-kicker">הערה חשובה</div>
     <h2>בין שוויון מספרי לבין הרמז</h2>
-    {caveats.map((text, i) => <p key={i}>{text}</p>)}
+    {caveats.map((text, i) => <p key={i}><ResearchText2029 text={text} numbers={projection.numbers} /></p>)}
   </section>;
 }
 
@@ -617,6 +621,12 @@ function TopicBody() {
       const resolved = await resolveTopicExpressionFocus2029(row);
       if (!isCurrentRequest()) return false;
       const focus = resolved.focus;
+      // No method in the source: the window still opens on the author's own expression, with every engine method; none is attributed to the source.
+      if (resolved.status === "needs_method" && !fromSource && shell.openNumber) {
+        shell.openNumber({ type: "phrase", id: resolved.expression, label: resolved.expression, expression: resolved.expression });
+        setExpressionOpenState({ key: null, error: null });
+        return true;
+      }
       if (resolved.status !== "ready" || !focus?.method) {
         setExpressionOpenState({ key: null, error: EXPRESSION_ERRORS[resolved.status] || EXPRESSION_ERRORS.profile_unavailable, errorKey: origin.key });
         return false;
@@ -769,7 +779,7 @@ function TopicBody() {
         <div className="sod29-kicker">ציר</div>
         {projection.heroNumber != null ? <Link data-action-id="topic.number" className="sod29-topic-hero-number" to={NUMBER_PAGE_BASE + "/" + projection.heroNumber}>{projection.heroNumber}</Link> : null}
         <h1>{projection.displayTitle || projection.title}</h1>
-        <p className="sod29-topic-summary">{discoveryIntro || projection.description}</p>
+        <p className="sod29-topic-summary"><ResearchText2029 text={discoveryIntro || projection.description} numbers={projection.numbers} /></p>
         <div className="sod29-topic-meta">
           {projection.authoredRows.length ? <span>{projection.authoredRows.length} שוויונות מרכזיים</span> : null}
           {projection.relatedPosts.length ? <span>{projection.relatedPosts.length} פוסטים בציר</span> : null}
@@ -797,7 +807,7 @@ function TopicBody() {
     <section className="sod29-section sod29-topic-intro" id="topic-essential">
       <div className="sod29-kicker">העיקר</div>
       <h2>מה מחבר את הציר הזה?</h2>
-      <p>{discoveryIntro || projection.description}</p>
+      <p><ResearchText2029 text={discoveryIntro || projection.description} numbers={projection.numbers} /></p>
       {discoveryIntro ? <details><summary>התקציר השמור של הטופיק</summary><p>{projection.description}</p><p>הנוסח השמור נשאר כלשונו. בקריאה המחוברת, 1237 מצוין כסף צירים למועמדות ולא כמספר אלקטורים בבחירות הכלליות.</p></details> : null}
       {sparse && !discoveryIntro ? <div className="sod29-topic-sparse-callout"><strong>יש כאן כרגע מעט חומר ישיר.</strong><span>הציר נשאר ממוקד, והחיבורים יצטברו רק כשיש להם מקור ברור.</span></div> : null}
     </section>
@@ -822,7 +832,10 @@ function TopicBody() {
       <div className="sod29-section-head"><div><div className="sod29-kicker">המשך</div><h2>רוצה להעמיק?</h2></div></div>
       <p>אפשר לפתוח את המספר המוביל, לראות את הציר בעולם או לשאול את רזיאל על חיבור מסוים.</p>
       <div className="sod29-actions">
-        <Link data-action-id="topic.world" className="sod29-action primary" to="/world">פתח בעולם</Link>
+        {/* אל הצומת של הנושא עצמו בעץ האחד, עם כתובת חזרה מדויקת. נושא בלי צומת פותח את העולם. */}
+        <Link data-action-id="topic.world" className="sod29-action primary" to={worldNodeLocation(clean(projection.entityRef).replace(/^node:/, "")) || "/world"}
+          state={worldReturnLinkState(projection.canonicalPath)}>פתח בעולם</Link>
+        {PUBLIC_READING_RELEASE && projection.imageIds.length ? <Link className="sod29-action" to={`/reality#card=${encodeURIComponent(projection.slug)}`}>התיעודים לפי שנים</Link> : null}
         {primaryNumbers[0] != null ? <Link data-action-id="topic.lead" className="sod29-action" to={NUMBER_PAGE_BASE + "/" + primaryNumbers[0]}>פתח מספר מוביל</Link> : null}
         <button data-action-id="topic.step" className="sod29-action" type="button" disabled={shell.razielLocked} onClick={() => shell.openRaziel({ topicSlug: projection.slug, topicTitle: projection.title, intent: "topic_next_step" })}>{shell.razielLocked ? "✦ רזיאל · נעול" : "✦ מה כדאי לבדוק עכשיו?"}</button>
       </div>
@@ -841,5 +854,6 @@ export default function Topic2029Page() {
     status="Topic"
   >
     <TopicBody />
+    <NumbersInPlace2029 except=".sod29-topic-equation-value" />
   </Sod2029Shell>;
 }

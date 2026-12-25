@@ -177,12 +177,12 @@ const worldRoutes = comparisons.reduce((source, predicate) => {
   return source.replace(predicate, "");
 }, frame);
 const worldLiteralCount = [...worldRoutes.matchAll(/"\/world"/g)].length;
-// 4 here + the Now publications window's own "all updates in the World" link (asserted next to AttentionProjection).
+// 4 here; the Now publications window ends at the Community, the owner of its updates (asserted next to AttentionProjection).
 assert.equal(worldLiteralCount, 4, "World destinations stay limited to navigation, opened updates and explicit contextual actions");
 assert.match(frame, /target && action\.href === "\/world" \? "\/world\?focus=context" : action\.href/);
 assert.match(frame, /go\(finding\.href === "\/world" \? "\/world\?focus=context" : finding\.href, \{ preserve: false, state: \{ sodResearchIntent: "continue" \} \}\)/);
 assert.match(read("src/components/experience2029/NowPublications2029.jsx"), /function AttentionProjection[\s\S]*<NowPublications2029 feed=\{feed\} onOpen=\{onOpen\}/);
-assert.match(fs.readFileSync(path.resolve("src/components/experience2029/NowPublications2029.jsx"), "utf8"), /onOpen\?\.\("\/world"\)/);
+assert.match(fs.readFileSync(path.resolve("src/components/experience2029/NowPublications2029.jsx"), "utf8"), /onOpen\?\.\("\/community"\)/);
 
 // Raziel route-action consumer is fail-closed and presentation-only.
 const validRazielRoute = {

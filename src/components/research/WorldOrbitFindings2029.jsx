@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { GemValue2029 } from "../experience2029/GemOperand2029.jsx";
+import { ResearchText2029 } from "./ResearchNumbers2029.jsx";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { worldExactSourceHref } from "../../lib/research/worldExactSource2029.js";
 import { NUMBER_MATERIAL_LABELS } from "../../lib/research/numberWorldMaterial2029.js";
@@ -179,7 +180,7 @@ export default function WorldOrbitFindings2029({ children, showFindings, onSearc
       <span className="sod29-treasury-kind">{chosen.type}</span>
       <small>צבי (OPOC)</small>
       <ContentCardDate2029 label={chosen.dateLabel || "נוסף למחקר"} value={chosen.date} />
-      <details><summary>על הגילוי</summary><p>{chosen.review || chosen.explanation}</p></details>
+      <details><summary>על הגילוי</summary><p><ResearchText2029 text={chosen.review || chosen.explanation} numbers={[chosen.value]} /></p></details>
       <div className="r29-btn-group">
         <Link className="r29-btn is-quiet" to={worldExactSourceHref(sourceRef)} state={{ returnTo: sliceReturn }}>הודעת המקור</Link>
         <button className="r29-btn is-quiet" type="button" aria-expanded={related} aria-controls="world-orbit-results"
@@ -247,7 +248,7 @@ export default function WorldOrbitFindings2029({ children, showFindings, onSearc
   <section className="sod29-treasury-picks" aria-label="עוד באוצר המלוכה">
     {otherFindings.map(finding => <Link key={finding.id} className="sod29-treasury-pick" data-world-research-front={finding.family}
       to={`/world?${paneSearch(null, finding.id)}#${anchorFor(finding.id)}`} preventScrollReset>
-      <bdi>{finding.value}</bdi><span className="sod29-treasury-kind">{finding.type}</span><strong>{finding.title}</strong>
+      <bdi><GemValue2029 value={finding.value} /></bdi><span className="sod29-treasury-kind">{finding.type}</span><strong><ResearchText2029 text={finding.title} numbers={[finding.value]} /></strong>
     </Link>)}
   </section>
   </>;

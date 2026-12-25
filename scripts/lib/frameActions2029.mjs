@@ -32,7 +32,7 @@ export const FRAME_ACTIONS = Object.freeze([
   action('surprise.open', '', 'הפתיעו אותי', TOPBAR, '.sod29-header .rs-die', { opens: 'page' }),
   action('personal.open', 'התחברות', 'התחברות לאזור האישי', FRAME, '.sod29-header .sod29-header-workspace', { opens: 'panel' }),
   // the bottom bar
-  action('here.open', 'כאן', 'כאן · בבנייה · למנהל בלבד', FRAME, `${bar} .sod29-dock-here`, { opens: 'panel', closed: true }),
+  action('here.open', 'כאן', 'כאן · לחברים רשומים', FRAME, `${bar} .sod29-dock-here`, { opens: 'panel' }),
   action('gematria.open', 'גימטריה', 'גימטריה · מספר, ביטוי ושיטות חישוב', FRAME, `${bar} .sod29-dock-gimatria`, { opens: 'panel' }),
   action('raziel.open', 'רזיאל', 'רזיאל · בבנייה', FRAME, `${bar} .sod29-raziel-orb`, { opens: 'panel', closed: true }),
   action('now.open', 'עכשיו', 'עכשיו', FRAME, icon(bar, 'now'), { opens: 'panel' }),
@@ -44,7 +44,7 @@ export const FRAME_ACTIONS = Object.freeze([
   action('nav.posts', 'פוסטים', 'פוסטים', FRAME, icon(nav, 'posts', 'a'), { on: 'desktop', opens: 'page' }),
   action('nav.community', 'קהילה', 'קהילה', FRAME, icon(nav, 'community', 'a'), { on: 'desktop', opens: 'page' }),
   action('nav.calculator', 'מחשבון גימטריה', 'מחשבון גימטריה', FRAME, icon(nav, 'calculator', 'a'), { on: 'desktop', opens: 'page' }),
-  action('nav.books', 'ספרים ומקורות', 'ספרים ומקורות · בבנייה', FRAME, icon(nav, 'books', 'a'), { on: 'desktop', opens: 'page' }),
+  action('nav.books', 'ספרים ומקורות', 'ספרים ומקורות', FRAME, icon(nav, 'books', 'a'), { on: 'desktop', opens: 'page' }),
   action('nav.study', 'בית המדרש', 'בית המדרש', FRAME, icon(nav, 'study', 'a'), { on: 'desktop', opens: 'page' }),
   action('nav.els', 'ELS · הצופן התנ״כי', 'ELS · הצופן התנ״כי', FRAME, icon(nav, 'els', 'a'), { on: 'desktop', opens: 'page' }),
   action('nav.issue', '', 'דווח על בעיה', FRAME, icon('.sod29-sidebar .sod29-rail-utilities', 'issue'), { on: 'desktop', opens: 'panel' }),

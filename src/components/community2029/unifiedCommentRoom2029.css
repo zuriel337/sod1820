@@ -1,0 +1,45 @@
+/* The unified comment room: the Community chat is the reference (flat rows on hairlines, a quiet action line, replies under a thin line, one inline composer).
+   Semantic role tokens only. No panel, no boxed comment, no coloured edge. The buttons are the Royal family's (.r29-btn); the quiet text actions are the chat's. */
+.ucr{margin-block:24px;color:var(--s29-ink);min-inline-size:0}
+.ucr-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 4px;font:700 1.05rem/1.4 var(--s29-font-ui,inherit);color:var(--s29-ink)}
+.ucr-head small{font-weight:400;font-size:.82rem;color:var(--s29-muted)}
+.ucr-count{font-variant-numeric:tabular-nums;color:var(--s29-muted);font-weight:600}
+.ucr ol{list-style:none;margin:0;padding:0}
+.ucr-thread{padding-block:14px;border-block-end:1px solid var(--s29-line);min-inline-size:0}
+.ucr-row{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;scroll-margin-top:110px}
+.ucr-avatar{inline-size:32px;block-size:32px;border-radius:50%;display:grid;place-items:center;font:700 .9rem/1 var(--s29-font-ui,inherit);color:var(--s29-accent-text);background:color-mix(in srgb,var(--s29-accent) 14%,transparent)}
+.ucr-who{margin:0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:.95rem}
+.ucr-who strong{overflow-wrap:anywhere}
+.ucr-who time{font-size:.8rem;color:var(--s29-muted)}
+.ucr-seal{font-size:.7rem;color:var(--s29-accent-text)}
+.ucr-text{margin:4px 0 0;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere;font-size:1rem}
+.ucr-actions{display:flex;align-items:center;flex-wrap:wrap;gap:0 4px;margin-block-start:2px;color:var(--s29-muted);font-size:.88rem}
+.ucr-act{display:inline-flex;align-items:center;gap:6px;min-block-size:44px;min-inline-size:44px;padding:0 10px;border:0;background:transparent;color:inherit;cursor:pointer;font:inherit}
+.ucr-act:hover,.ucr-act:focus-visible{color:var(--s29-accent-text)}
+.ucr-act[aria-pressed="true"]{color:var(--s29-accent-text);font-weight:700}
+.ucr-n{font-variant-numeric:tabular-nums;font-weight:600}
+.ucr-from{color:var(--s29-accent-text);text-decoration:none;font-size:.82rem;padding-inline:10px;min-block-size:44px;display:inline-flex;align-items:center}
+.ucr-from{max-inline-size:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;line-height:44px;padding-block:0;min-block-size:0;block-size:44px}
+.ucr-from:hover{text-decoration:underline}
+.ucr-replies{margin-block-start:4px;margin-inline-start:15px;padding-inline-start:14px;border-inline-start:2px solid var(--s29-line-strong)}
+.ucr-replies .ucr-row{padding-block-start:10px}
+.ucr-more{padding-inline-start:42px}
+.ucr-empty,.ucr-closed,.ucr-demo{margin:14px 0 0;color:var(--s29-muted);font-size:.9rem;line-height:1.6}
+.ucr-demo{padding-block-start:10px;border-block-start:1px dashed var(--s29-line)}
+.ucr-guest{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:16px 0 0;font-size:.92rem;color:var(--s29-muted)}
+.ucr-composer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:end;margin-block-start:16px}
+.ucr-composer textarea{grid-column:1;min-block-size:44px;max-block-size:160px;resize:vertical;border:1px solid var(--s29-line-strong);border-radius:10px;padding:10px 12px;background:var(--s29-panel);color:var(--s29-ink);font:inherit;line-height:1.6}
+.ucr-composer textarea:focus-visible{outline:2px solid var(--s29-focus-ring,var(--s29-accent));outline-offset:1px}
+.ucr-composer .r29-btn{grid-column:2}
+.ucr-replying{grid-column:1/-1;margin:0;font-size:.85rem;color:var(--s29-muted);display:flex;align-items:center;gap:6px}
+.ucr-sr{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:600px){.ucr-replies{margin-inline-start:10px;padding-inline-start:10px}.ucr-composer .r29-btn{min-inline-size:64px;padding-inline:12px}}
+/* Contribution kinds (hint, insight, source note, connection, gematria, cipher, picture): the same flat row, one quiet line above the text. Semantic tokens only. */
+.ucr-kind{margin:4px 0 0;display:inline-block;font-size:.8rem;font-weight:700;color:var(--s29-accent-text)}
+.ucr-title{margin:4px 0 0;font-weight:700;line-height:1.6;overflow-wrap:anywhere}
+.ucr-gem{margin:4px 0 0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;overflow-wrap:anywhere}
+.ucr-gem-n{font-size:1.15rem;font-variant-numeric:tabular-nums}
+.ucr-gem small{font-size:.8rem;color:var(--s29-muted)}
+.ucr-img{display:block;margin-top:8px;max-width:min(100%,420px)}
+.ucr-img img{display:block;width:100%;height:auto;max-height:360px;object-fit:contain;border-radius:8px}
+.ucr-wait{margin:4px 0 0;font-size:.88rem;line-height:1.6;color:var(--s29-muted)}

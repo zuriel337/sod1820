@@ -6,7 +6,7 @@ function installProbe(){window.researchProbe=()=>{const el=document.querySelecto
 test('reading has no research cloud work; workspace admission preserves return context; personal save starts only on action',{timeout:60000},async()=>{
  let snapshots=0,writes=0,state=emptyResearchState(),revision=0;
  const fx=await startFixture({supabase:async({url,body})=>{
-  if(url.pathname==='/rest/v1/users')return {body:{id:url.searchParams.get('id')?.slice(3),role:'admin',tier:'member'}};
+  if(url.pathname==='/rest/v1/users')return {body:{id:url.searchParams.get('id')?.slice(3),role:'member',tier:'member'}};
   if(url.pathname.endsWith('/research_state_snapshot_v1')){snapshots++;return {body:{...state,revision}};}
   if(url.pathname.endsWith('/research_state_apply_ops_v1')){writes++;const q=JSON.parse(body);state=applyResearchOps(state,q.p_ops);revision++;return {body:{ok:true,batch_id:q.p_batch_id,applied_revision:revision,snapshot:{...state,revision}}};}
   return null;
@@ -25,5 +25,8 @@ test('reading has no research cloud work; workspace admission preserves return c
  // Package 7b (53c696ac, decision 2): adding to research is an explicit personal action too, so it works on a reading page.
  assert.equal(await p.evaluate(()=>researchProbe().addToResearch({id:'26',type:'number'})),true);
  await p.waitForFunction(()=>researchProbe()?.syncStatus==='synced'&&researchProbe()?.syncPending===0);assert.equal(state.cart.length,1);assert.equal(await p.evaluate(()=>researchProbe().cart.length),1);
+ // Pinning is the same kind of action (ZURIEL 25.12.2026: saving is not only for the administrator).
+ assert.equal(await p.evaluate(()=>researchProbe().togglePin({id:'26',type:'number'})),true);
+ await p.waitForFunction(()=>researchProbe()?.syncStatus==='synced'&&researchProbe()?.syncPending===0);assert.equal(state.pinned.length,1);assert.equal(await p.evaluate(()=>researchProbe().isPinned('26')),true);
  }finally{await browser.close();await fx.close();}
 });

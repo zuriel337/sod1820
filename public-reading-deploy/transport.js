@@ -2,9 +2,10 @@ import { verifyReadingAdmin, verifyReadingPrincipal, isPublicNameReadingBody, is
 import { readingPersonalResponse } from "./personal-request.js";
 import { interceptOpeningMail } from "../preview-deploy/opening-mail-transport.js";
 import { interceptPublicReadingAdminAuth } from "../preview-deploy/admin-readonly-auth.js";
+import { PLACE_RULES, placeContributionDecision } from "../src/lib/community/placeContributionPolicy2029.js";
 import { COMMUNITY_UPLOAD_POLICY } from "../src/lib/community/communityUploadPolicy.js";
 import { publicMediaTimeRange, publicStorageMedia } from "../src/lib/mediaEgressGuard.js";
-import { readingTelemetryPath, readingWebVitalBody, readingVisitBody, readingEngagementBody, readingActionSpec, readingActionBody, readingMeasurementPath, readingMeasurementBody } from "../src/lib/publicReadingTelemetry2029.js";
+import { readingTelemetryPath, readingWebVitalBody, readingVisitBody, readingSearchBody, readingEngagementBody, readingActionSpec, readingActionBody, readingMeasurementPath, readingMeasurementBody } from "../src/lib/publicReadingTelemetry2029.js";
 import { readingStorySpec } from "../src/lib/publicReadingStorySpec2029.js";
 import { readingVideoSpec } from "../src/lib/publicReadingVideoSpec2029.js";
 import { readingNavSpec } from "../src/lib/publicReadingNavSpec2029.js";
@@ -100,7 +101,7 @@ function installPublicReadingWorker(policy) {
     const client = await self.clients.get(event.clientId);
     return Boolean(client && client.type === "window" && new URL(client.url).origin === self.location.origin);
   };
-  const visitWindows = new Map(), engagementWindows = new Map(), nameReadingWindows = new Map();
+  const visitWindows = new Map(), searchWindows = new Map(), engagementWindows = new Map(), nameReadingWindows = new Map();
   const withinWindowBudget = (windows, clientId, limit) => {
     const now = Date.now();
     for (const [key, value] of windows) if (now - value.at > 600000) windows.delete(key);
@@ -181,16 +182,12 @@ function installPublicReadingWorker(policy) {
         || !["👍", "👎", "💡", "🔥", "🙏", "✨"].includes(body.p_emoji)) return denied();
       publicTarget = body.p_id;
     } else {
-      if (keys !== "p_author_name,p_body,p_gematria_claim,p_image_url,p_intent,p_origin,p_parent_id,p_target_id,p_target_type,p_title"
-        || body.p_origin !== "community_2029" || body.p_intent !== "תגובה"
-        || !(body.p_target_type === "home" && body.p_target_id === "community"
-          || body.p_target_type === "post" && typeof body.p_target_id === "string" && /^[1-9]\d{0,9}$/.test(body.p_target_id))
-        || body.p_title !== null || body.p_gematria_claim !== null || body.p_image_url !== null
-        || !(body.p_parent_id === null || uuid(body.p_parent_id))
-        || typeof body.p_body !== "string" || !body.p_body.trim() || Array.from(body.p_body).length > 6000
-        || !(body.p_author_name === null || typeof body.p_author_name === "string" && body.p_author_name.length <= 200)) return denied();
+      // One shape table for every door (src/lib/community/placeContributionPolicy2029.js): the Community chat and a public post exactly as before, every other place only
+      // when its PLACE_WRITE entry is open. Whether a place is public, a method registered or a picture the writer's own is decided by the database guard, not here.
+      const decision = placeContributionDecision(body, uid, policy.placeRules);
+      if (!decision.ok) return denied();
       publicTarget = body.p_parent_id;
-      if (body.p_target_type === "post") {
+      if (decision.route === "post") {
         // Only a verified PUBLIC post takes a comment: the same public-post boundary the readers use (not a draft, not the forum). Read with the publishable key.
         const key = policy.anonKey || req.headers.get("apikey") || "";
         const boundary = "(tags.is.null,tags.not.ov.{טיוטה,פורום})";
@@ -358,7 +355,7 @@ function installPublicReadingWorker(policy) {
     if (url.origin === authOrigin && req.method === "GET" && ["image", "video", "audio", "track"].includes(req.destination)
       && publicStorageMedia(req.url)) return;
     if (url.origin === authOrigin && req.method === "POST"
-      && ["/rest/v1/rpc/ingest_event", "/rest/v1/rpc/track_visit", "/rest/v1/contact_messages"].includes(url.pathname)) {
+      && ["/rest/v1/rpc/ingest_event", "/rest/v1/rpc/track_visit", "/rest/v1/rpc/log_search_2029", "/rest/v1/contact_messages"].includes(url.pathname)) {
       event.respondWith((async () => {
         const columns = url.searchParams.get("columns");
         const contactColumns = url.pathname.endsWith("/contact_messages") && url.searchParams.size === 1
@@ -377,6 +374,10 @@ function installPublicReadingWorker(policy) {
         if (url.pathname.endsWith("/track_visit"))
           return policy.anonKey && readingVisitBody(body) && await publicSiteWindow(event)
             && withinWindowBudget(visitWindows, event.clientId, 120) ? anonymous() : denied();
+        // The private search wall: one settled search from a window of the public site, always without identity, at most 60 per window per 10 minutes.
+        if (url.pathname.endsWith("/log_search_2029"))
+          return policy.anonKey && readingSearchBody(body) && await publicSiteWindow(event)
+            && withinWindowBudget(searchWindows, event.clientId, 60) ? anonymous() : denied();
         // Identity-enabled events retain the occurrence-time Authorization header.
         // PostgREST verifies it; ingest_event derives auth.uid(), never a client ID.
         // Old anonymous events/RUM still use the unchanged paths below.
@@ -540,8 +541,10 @@ function installPublicReadingWorker(policy) {
           const token = /^Bearer ([A-Za-z0-9_.-]+)$/i.exec(req.headers.get("Authorization") || "")?.[1];
           const uid = token && token !== key ? await verifyReadingPrincipal({ token, apiKey: key, signal: req.signal }) : null;
           if (req.signal.aborted) return denied();
+          // A number reading may ask to be shown while it is written; only that one exact header is passed on.
+          const stream = isPublicNumberReadingBody(body) && req.headers.get("Accept") === "text/event-stream" ? { Accept: "text/event-stream" } : {};
           return readFetch(new Request(url.href, { method: "POST", signal: req.signal,
-            headers: { apikey: key, Authorization: "Bearer " + (uid ? token : key), "Content-Type": "application/json" }, body: raw }));
+            headers: { apikey: key, Authorization: "Bearer " + (uid ? token : key), "Content-Type": "application/json", ...stream }, body: raw }));
         })().catch(() => denied()));
         return;
       }
@@ -624,7 +627,24 @@ function installPublicReadingWorker(policy) {
         }
         if (rpc === "research_pulse_2029" && !url.search) {
           const body = await jsonBody(req);
-          return Object.keys(body).join(",") === "p_hours" && [24,168,720].includes(body.p_hours) ? readFetch(req) : denied();
+          return Object.keys(body).join(",") === "p_hours" && [24,168,336,720].includes(body.p_hours) ? readFetch(req) : denied();
+        }
+        // Package 20A: the findings total, the findings list of one number and the community's days. Exactly the questions researchMetrics2029.js asks.
+        if (rpc === "research_findings_v1" && !url.search) {
+          const body = await jsonBody(req);
+          return Object.keys(body).sort().join(",") === "p_ref,p_scope" && (body.p_scope === "all" && body.p_ref === null
+            || body.p_scope === "number" && typeof body.p_ref === "string" && /^[1-9]\d{0,9}$/.test(body.p_ref)
+            || body.p_scope === "researcher" && typeof body.p_ref === "string" && /^[^\s/?#]{1,120}$/u.test(body.p_ref)) ? readFetch(req) : denied();
+        }
+        if (rpc === "research_findings_list_v1" && !url.search) {
+          const body = await jsonBody(req);
+          return Object.keys(body).sort().join(",") === "p_after,p_limit,p_number" && Number.isSafeInteger(body.p_number) && body.p_number >= 1 && body.p_number <= 2147483647
+            && Number.isSafeInteger(body.p_limit) && body.p_limit >= 1 && body.p_limit <= 40
+            && (body.p_after === null || typeof body.p_after === "string" && /^\d{1,17}\|[0-9a-f]{32}$/.test(body.p_after)) ? readFetch(req) : denied();
+        }
+        if (rpc === "community_rhythm_v1" && !url.search) {
+          const body = await jsonBody(req);
+          return Object.keys(body).join(",") === "p_after" && typeof body.p_after === "string" && /^\d{4}-\d\d-\d\d$/.test(body.p_after) ? readFetch(req) : denied();
         }
         if (rpc === "community_like_accounts_v1" && !url.search) {
           const body = await jsonBody(req);
@@ -746,8 +766,8 @@ export function buildPublicReadingWorker(sourceSha, options) {
 
 function buildWorkerSource(sourceSha, { anonKey = "", gaId = "" } = {}) {
   if (!/^[a-f0-9]{40}$/.test(sourceSha)) throw new Error("exact_source_sha_required");
-  return `${publicStorageMedia.toString()}\n${readingTelemetryPath.toString()}\n${readingWebVitalBody.toString()}\n${readingVisitBody.toString()}\n${readingEngagementBody.toString()}\n${registerMeasurementFamilies2029.toString()}\n${readingStorySpec.toString()}\nregisterMeasurementFamilies2029(readingStorySpec());\n${readingVideoSpec.toString()}\nregisterMeasurementFamilies2029(readingVideoSpec());\n${readingNavSpec.toString()}\nregisterMeasurementFamilies2029(readingNavSpec());\n${readingAppHealthSpec.toString()}\nregisterMeasurementFamilies2029(readingAppHealthSpec());\n${readingActionSpec.toString()}\n${readingActionBody.toString()}\n${readingMeasurementPath.toString()}\n${readingMeasurementBody.toString()}\n${verifyReadingPrincipal.toString()}\n${isPublicNameReadingBody.toString()}\n${isPublicNumberReadingBody.toString()}\n${verifyReadingAdmin.toString()}\n${readingPersonalResponse.toString()}\n${interceptPublicReadingAdminAuth.toString()}\n${interceptOpeningMail.toString()}\n(${installPublicReadingWorker.toString()})(${JSON.stringify({ id: PUBLIC_READING_POLICY_ID,
-    sourceSha, anonKey, gaId: /^G-[A-Z0-9]{5,20}$/.test(gaId) ? gaId : "", reads: PUBLIC_READING_READ_RPCS, getReads: PUBLIC_READING_GET_RPCS, communityFields: COMMUNITY_PUBLIC_FIELDS, communityFeedFields: COMMUNITY_FEED_FIELDS, communityUpload: COMMUNITY_UPLOAD_POLICY })});\n`;
+  return `${publicStorageMedia.toString()}\n${placeContributionDecision.toString()}\n${readingTelemetryPath.toString()}\n${readingWebVitalBody.toString()}\n${readingVisitBody.toString()}\n${readingSearchBody.toString()}\n${readingEngagementBody.toString()}\n${registerMeasurementFamilies2029.toString()}\n${readingStorySpec.toString()}\nregisterMeasurementFamilies2029(readingStorySpec());\n${readingVideoSpec.toString()}\nregisterMeasurementFamilies2029(readingVideoSpec());\n${readingNavSpec.toString()}\nregisterMeasurementFamilies2029(readingNavSpec());\n${readingAppHealthSpec.toString()}\nregisterMeasurementFamilies2029(readingAppHealthSpec());\n${readingActionSpec.toString()}\n${readingActionBody.toString()}\n${readingMeasurementPath.toString()}\n${readingMeasurementBody.toString()}\n${verifyReadingPrincipal.toString()}\n${isPublicNameReadingBody.toString()}\n${isPublicNumberReadingBody.toString()}\n${verifyReadingAdmin.toString()}\n${readingPersonalResponse.toString()}\n${interceptPublicReadingAdminAuth.toString()}\n${interceptOpeningMail.toString()}\n(${installPublicReadingWorker.toString()})(${JSON.stringify({ id: PUBLIC_READING_POLICY_ID,
+    sourceSha, anonKey, gaId: /^G-[A-Z0-9]{5,20}$/.test(gaId) ? gaId : "", reads: PUBLIC_READING_READ_RPCS, getReads: PUBLIC_READING_GET_RPCS, communityFields: COMMUNITY_PUBLIC_FIELDS, communityFeedFields: COMMUNITY_FEED_FIELDS, communityUpload: COMMUNITY_UPLOAD_POLICY, placeRules: PLACE_RULES })});\n`;
 }
 
 // One deadline covers register, install, ready, controller and policy handshake.

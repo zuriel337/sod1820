@@ -4,7 +4,7 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import RoyalGauge2029 from "./RoyalGauges2029.jsx";
-import { readAll } from "./RoyalGaugeTop2029.jsx";
+import { useGaugeFacts } from "./useGaugeFacts2029.js";
 import { GAUGE_SCREENS, SCENE_READS, formsFor, gaugeFacts, gaugeSentence, he, monthLabel, sceneOrder, sceneReel } from "./gaugeModels2029.js";
 import { numberExpressionFocusHref } from "../../lib/research/numberExpressionFocus.js";
 import { relativeTimeLabel } from "../../lib/relativeTime2029.js";
@@ -42,33 +42,16 @@ function useTurning(ref, held) {
 }
 
 export default function RoyalGaugeStage2029({ screen, readers, pick = null, roll = Math.random, onOpen = null }) {
-  const spec = GAUGE_SCREENS[screen], changes = screen === "now", ref = useRef(null);
-  const [parts, setParts] = useState(null), [scene, setScene] = useState(null), [step, setStep] = useState(0), [open, setOpen] = useState(false), [over, setOver] = useState(false), [paused, setPaused] = useState(false), [from] = useState(() => roll());
+  const changes = screen === "now", ref = useRef(null);
+  const [scene, setScene] = useState(null), [step, setStep] = useState(0), [open, setOpen] = useState(false), [over, setOver] = useState(false), [paused, setPaused] = useState(false), [from] = useState(() => roll());
   const close = useCallback(() => setOpen(false), []);
-  useEffect(() => {
-    let live = true;
-    (async () => {
-      let got = { screen, now: new Date().toISOString().slice(0, 7), ...await readAll(readers, spec.reads, spec.scope) };
-      if (!live) return;
-      if (changes) { setParts(got); return; }
-      for (const id of pick ? [pick] : sceneOrder(spec.stage, lastScene(), from)) {
-        const more = SCENE_READS[id];
-        if (more) got = { ...got, ...await readAll(readers, more, spec.scope) };
-        if (!live) return;
-        if (formsFor(gaugeFacts(got), [id]).length) { setScene(id); if (!pick) keepScene(id); break; }
-      }
-      setParts(got);
-    })();
-    return () => { live = false; };
-  }, [spec, readers, screen, changes, pick, from]);
-  const ready = Boolean(parts);
-  useEffect(() => {
-    if (!open || !ready) return undefined;
-    let live = true;
-    readAll(readers, spec.more, spec.scope).then(got => { if (live) setParts(now => now && { ...now, ...got }); });
-    return () => { live = false; };
-  }, [open, ready, spec, readers]);
-  const facts = useMemo(() => (parts ? gaugeFacts(parts) : null), [parts]);
+  const { spec, facts } = useGaugeFacts(screen, { readers, open, prepare: changes ? null : async (got, read) => {
+    for (const id of pick ? [pick] : sceneOrder(GAUGE_SCREENS[screen].stage, lastScene(), from)) {
+      if (SCENE_READS[id]) got = { ...got, ...await read(SCENE_READS[id]) };
+      if (formsFor(gaugeFacts(got), [id]).length) { setScene(id); if (!pick) keepScene(id); break; }
+    }
+    return got;
+  } });
   const reel = useMemo(() => (facts && changes ? sceneReel(formsFor(facts, spec.stage).map(g => g.id).filter(id => !pick || id === pick), facts.words, facts.trends) : []), [facts, changes, spec, pick]);
   const { turning, still } = useTurning(ref, open || over || paused || reel.length < 2);
   useEffect(() => { if (!turning) return undefined; const t = setTimeout(() => setStep(s => s + 1), SCENE_MS); return () => clearTimeout(t); }, [turning, step]);

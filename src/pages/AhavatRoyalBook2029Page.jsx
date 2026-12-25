@@ -1,4 +1,5 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Steps2029 from "../components/heichal/Steps2029.jsx";
 import BookGate2029 from "../components/books2029/royal/BookGate2029.jsx";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
@@ -8,10 +9,12 @@ import { LETTER_PAGES } from "../data/ahavatTorahMethods2029.js";
 import { setExperienceMode, useExperienceMode } from "../lib/experiencePreset2029.js";
 import { royalRoomVars, use2029Palette } from "../lib/palette2029.js";
 import { makeEntity } from "../lib/research/entity.js";
+import { toLab } from "../lib/research/hallFocus2029.js";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
 import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
-import PersonalSaveButton2029 from "../components/userCenter/PersonalSaveButton2029.jsx";
+import HallKeep2029 from "../components/heichal/HallKeep2029.jsx";
 import { applySeo } from "../lib/seo.js";
+import { departEntry, historyEntryKey, holdPlace, readAnchor, returnDecision } from "../lib/historyEntryMemory2029.js";
 import { prefersReducedMotion } from "../lib/spatial/gpuCapability.js";
 import RoyalEmblem2029 from "../components/books2029/royal/RoyalEmblem2029.jsx";
 import RoyalFindings2029 from "../components/books2029/royal/RoyalFindings2029.jsx";
@@ -94,6 +97,7 @@ function Museum() {
   const enter = target => { if (target.lens === "source") { setLeaf(target.page); return; } go({ lens: target.lens, subject: target.subject, detail: target.detail || null, at: placeOf(room, normalizeSubject(target.subject), target.ref), ...("silent" in target ? { silent: target.silent } : {}) }); };
   const walk = (id, i) => { const next = AHAVAT_JOURNEYS_2029.find(item => item.id === id); go({ journey: id, step: i }); enter(next.steps[i]); stage.current?.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" }); };
   const show = target => { go({ journey: null }); enter(target); stage.current?.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" }); };
+  const leave = () => go({ journey: null, step: 0 }), station = i => journey?.steps[i] && { title: LENSES.find(item => item.id === journey.steps[i].lens)?.title || "צילום הדפוס", go: () => walk(journey.id, i) };
   const pageOf = form => LETTER_PAGES[form] || 35;
 
   // Everything that leaves the museum carries the same selection into the existing research system.
@@ -105,16 +109,21 @@ function Museum() {
     const subject = { id: "book:ahavat-torah", type: "book", label: "אהבת תורה", href: address }, selection = { expression: state.subject === THE_NAME ? "יהוה" : state.subject, resultValue: marks.total, sourceRef: `book:hebrewbooks:5635#p6:${state.subject === THE_NAME ? "DS-01" : "museum"}`, locator: place }, dimensions = { surfaceContextHref: address };
     research.updateResearchContext?.(() => ({ subject, selection, lens: lensName, dimensions, returnTo: { href: address, label: `אהבת תורה, ${lens.title}`, subject, selection, lens: state.lens, dimensions } }));
   };
+  // A link out of the museum keeps the place of the reader with this step of the history, and Back finds it, also after a refresh on the way.
+  const depart = event => { const link = event.target.closest?.("a[href]"); if (link) departEntry(historyEntryKey(), window.scrollY, readAnchor(link)); };
+  useEffect(() => { const { returning, top, anchor } = returnDecision(); return room && returning && (top != null || anchor) ? holdPlace(top ?? NaN, { ms: 6000, anchor }) : undefined; }, [room]);
   const term = state.subject === THE_NAME ? "יהוה" : state.subject.replace(/[\u05c1\u05c2]/g, "");
+  // The word goes to the laboratories as itself, and the way back is this exact place in the book.
+  const lab = room && marks && toLab({ word: term }, { href: address, label: `אהבת תורה, ${lens.title}`, subject: { id: "book:ahavat-torah", type: "book", label: "אהבת תורה", href: address }, lens: state.lens, dimensions: { surfaceContextHref: address } }, research.context);
 
   const context = room && marks && { room, marks: state.lens === "tower" || state.lens === "hall" ? stonesOf(marks) : marks, at, parasha, subject: state.subject, detail: state.detail, go, calm, onSource: setLeaf, pageOf, rule, yissachar: rule.perParasha, silent: state.silent, onSilent: silent => go({ silent }) };
   const table = room && marks && <RoyalTable2029 room={room} marks={marks} parasha={parasha} go={go} />;
-  return <Sod2029Shell wide surface="books" introVariant="none" title="אהבת תורה"><div className="arb29" dir="rtl" style={royalRoomVars(use2029Palette())} data-mode={mode} data-kind={kindOf(state.subject)}>
+  return <Sod2029Shell wide surface="books" introVariant="none" title="אהבת תורה"><div className="arb29" dir="rtl" onClickCapture={depart} style={royalRoomVars(use2029Palette())} data-mode={mode} data-kind={kindOf(state.subject)}>
     <header className="arb29-gate">
       <h1 className="arb29-title">אהבת תורה</h1>
       <p>ר׳ פנחס זלמן הורוויץ מקרקא ספר את התורה ביד: כל אות, כל תיבה וכל שם. כאן אפשר לספור איתו מחדש, דרך שתים עשרה עדשות על אותה בחירה.</p>
       <div className="arb29-gate-tools"><div className="arb29-switch" role="group" aria-label="אופן החוויה"><button type="button" className="r29-btn" aria-pressed={mode === "royal"} onClick={() => setExperienceMode("royal")}>מלכות</button><button type="button" className="r29-btn" aria-pressed={mode === "observatory"} onClick={() => setExperienceMode("observatory")}>מצפה</button></div>
-        <button type="button" className="r29-btn" onClick={() => setLeaf(1)}>לפתוח את הספר</button><Link className="arb29-hall-link" to={AHAVAT_BOOK_PATH}>לעמוד הספר</Link><Link className="arb29-hall-link" to="/books?shelf=ahavat-torah">היכל הספרים</Link></div>
+        <button type="button" className="r29-btn" onClick={() => setLeaf(1)}>לפתוח את הספר</button><Link className="arb29-hall-link" to={AHAVAT_BOOK_PATH}>לעמוד הספר</Link><Link className="arb29-hall-link" to="/books?shelf=ahavat-torah">היכל הספרים</Link></div><HallKeep2029 thing={heldPlace} title={AHAVAT_MUSEUM_METADATA.title} surface="book-museum" still />
       <span className="arb29-wave" aria-hidden="true" />
     </header>
     {!room ? <div className="arb29-opening" role="status">{failed ? <><p>טקסט התורה לא נטען, ולכן אין מה לספור.</p><button type="button" className="r29-btn" onClick={open}>לנסות שוב</button></> : <p>פותחים את 304,805 האותיות…</p>}</div> : <>
@@ -122,17 +131,17 @@ function Museum() {
       <div className="arb29-room" ref={stage}>
         <nav className="arb29-lenses" ref={lenses} aria-label="עדשות על אותה בחירה">{ACTS.map(act => <div key={act}><h2>{act}</h2>{LENSES.filter(item => item.act === act).map(item => <button type="button" key={item.id} aria-pressed={item.id === state.lens} onClick={() => go({ lens: item.id })}><RoyalEmblem2029 id={item.id} /><span><b>{item.title}</b><small>{item.line}</small></span></button>)}</div>)}</nav>
         <section className="arb29-stage" aria-labelledby="arb29-stage-title" data-lens={state.lens}>
-          {journey && <div className="arb29-guide" role="region" aria-label={`מסע: ${journey.title}`}><p aria-live="polite">{step.text}</p><div><button type="button" className="r29-btn" disabled={!state.step} onClick={() => walk(journey.id, state.step - 1)}>הקודם</button><span>{state.step + 1} מתוך {journey.steps.length}</span>{state.step + 1 < journey.steps.length ? <button type="button" className="r29-btn is-primary" onClick={() => walk(journey.id, state.step + 1)}>הלאה במסע</button> : <button type="button" className="r29-btn is-primary" onClick={() => go({ journey: null, step: 0 })}>סיום המסע</button>}<button type="button" className="r29-btn" onClick={() => go({ journey: null, step: 0 })}>לצאת</button></div></div>}
+          {journey && <div className="arb29-guide" role="region" aria-label={`מסע: ${journey.title}`}><Steps2029 label={`תחנות המסע ${journey.title}`} first="תחילת המסע" back={station(state.step - 1)} next={station(state.step + 1)} last="סוף המסע"><p aria-live="polite">{step.text}</p><small>{state.step + 1} מתוך {journey.steps.length}{station(state.step + 1) && <> · <button type="button" onClick={leave}>לצאת</button></>}</small>{!station(state.step + 1) && <button type="button" className="r29-btn is-primary" onClick={leave}>סיום המסע</button>}</Steps2029></div>}
           <h2 id="arb29-stage-title" className="arb29-display">{lens.title}<small>{lens.line}</small></h2>
           <Suspense fallback={<p className="arb29-wait" role="status">פותחים את {lens.title}…</p>}><Room {...context} /></Suspense>
         </section>
         {mode === "observatory" && table}
       </div>
       <section className="arb29-carry" aria-labelledby="arb29-carry-title"><h2 id="arb29-carry-title" className="arb29-display">{label(state.subject)} ממשיך מכאן</h2>
-        <div><PersonalSaveButton2029 royal entity={heldPlace} />
-          <Link className="r29-btn" to={`${NUMBER_PAGE_BASE}/${marks.total}`} onClick={() => carry("number")}>דף המספר {number(marks.total)}</Link>
+        <div><Link className="r29-btn" to={`${NUMBER_PAGE_BASE}/${marks.total}`} onClick={() => carry("number")}>דף המספר {number(marks.total)}</Link>
           <Link className="r29-btn" to={`/gematria?q=${encodeURIComponent(term)}`} onClick={() => carry("gematria")}>{kindOf(state.subject) === "letter" ? "האות" : "התיבה"} במחשבון</Link>
           {term.length > 1 && <Link className="r29-btn" to={`/code?mode=classic&term=${encodeURIComponent(term)}`} onClick={() => carry("els")}>בצופן התנ״כי</Link>}
+          {term.length > 1 && <Link className="r29-btn" to={lab.to} state={lab.state} onClick={() => research.updateResearchContext?.(lab.patch)}>במעבדות ההיכל</Link>}
           <Link className="r29-btn" to="/world?focus=context" onClick={() => carry("tree")}>בעץ האחד</Link></div>
       </section>
       <section className="arb29-journeys" aria-labelledby="arb29-journeys-title"><h2 id="arb29-journeys-title" className="arb29-display">מסעות בין העדשות</h2>

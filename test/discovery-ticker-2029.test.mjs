@@ -12,7 +12,7 @@ import Renderer, { act } from "react-test-renderer";
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const outfile = resolve(`.test-discovery-${process.pid}.mjs`);
 await build({ entryPoints: ["src/components/experience2029/DiscoverySection2029.jsx"], bundle: true, platform: "node", format: "esm", outfile, packages: "external",
-  loader: { ".css": "empty", ".js": "jsx" }, define: { "import.meta.env": "{}" }, jsx: "automatic" });
+  loader: { ".css": "empty", ".js": "jsx", ".webp": "empty" }, define: { "import.meta.env": "{}" }, jsx: "automatic" });
 const mod = await import(pathToFileURL(outfile));
 after(async () => { await rm(outfile, { force: true }); });
 const { default: Section } = mod;

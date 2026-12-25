@@ -91,7 +91,7 @@
 .sod29-frame-hint{display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:var(--s29-muted);font-size:var(--s29-type-micro)}.sod29-frame-hint kbd{border:1px solid var(--s29-line);border-bottom-color:var(--s29-line-strong);border-radius:7px;padding:3px 6px;color:var(--s29-ink);background:var(--s29-panel-soft)}
 
 .sod29-frame-state{display:grid;grid-template-columns:auto minmax(0,1fr);gap:11px;align-items:start;border:1px solid var(--s29-line);border-radius:17px;padding:14px;background:color-mix(in srgb,var(--s29-panel-soft) 84%,transparent);color:var(--s29-muted);line-height:1.55}
-.sod29-frame-state strong{display:block;color:var(--s29-ink);margin-bottom:4px}.sod29-frame-state-icon{width:31px;height:31px;border:1px solid var(--s29-line);border-radius:10px;display:grid;place-items:center;color:var(--s29-accent-text);font-weight:900}.sod29-frame-state.state-error{border-color:var(--s29-line-strong);border-inline-start-width:3px}.sod29-frame-state.state-gated{border-style:dashed}
+.sod29-frame-state strong{display:block;color:var(--s29-ink);margin-bottom:4px}.sod29-frame-state>:nth-child(3){grid-column:1/-1;justify-self:center}.sod29-frame-state-icon{width:31px;height:31px;border:1px solid var(--s29-line);border-radius:10px;display:grid;place-items:center;color:var(--s29-accent-text);font-weight:900}.sod29-frame-state.state-error{border-color:var(--s29-line-strong);border-inline-start-width:3px}.sod29-frame-state.state-gated{border-style:dashed}
 
 .sod29-inspect-identity{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;padding:14px 2px;border-bottom:1px solid var(--s29-line)}.sod29-inspect-identity .sod29-kicker{width:100%}.sod29-inspect-identity strong{font-size:clamp(28px,5vw,46px);line-height:1}.sod29-inspect-identity>span{color:var(--s29-muted);font-size:var(--s29-type-micro)}
 .sod29-panel-actions-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sod29-panel-actions-grid .sod29-action{text-align:center;justify-content:center}
@@ -814,7 +814,7 @@
 .sod29-contact-suggest>span:first-child{color:var(--s29-muted);font-size:var(--s29-type-micro)}
 .sod29-contact-suggest strong{margin-inline:auto 8px}
 .sod29-contact-privacy{margin:0;color:var(--s29-muted);font-size:var(--s29-type-micro);line-height:1.6}
-.sod29-contact-back{justify-self:start;border:0;background:transparent;color:var(--s29-accent-text);font:inherit;font-weight:800;cursor:pointer;padding:4px 0}
+.sod29-contact-back{justify-self:start;border:0;background:transparent;color:var(--s29-accent-text);font:inherit;font-weight:800;cursor:pointer;padding:0;min-height:44px}
 .sod29-contact-error{color:var(--s29-danger,var(--s29-accent));font-size:var(--s29-type-micro);font-weight:800}
 @media(max-width:640px){.sod29-contact-choice-grid,.sod29-contact-row{grid-template-columns:1fr}}
 

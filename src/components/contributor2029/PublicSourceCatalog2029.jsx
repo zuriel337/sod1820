@@ -7,6 +7,7 @@ import { approvedReturnHref } from "./publicContributor2029Model.js";
 import { CATALOG_FORMATS, selectSourceCatalog2029 } from "./publicSourceCatalog2029Model.js";
 import ContributorCommunityActivity2029 from "./ContributorCommunityActivity2029.jsx";
 import ContributorPersonMedallion2029 from "./ContributorPersonMedallion2029.jsx";
+import { contributorRoyalVars2029 } from "./contributorRoyalVars2029.js";
 import WriterDiscoveryFocus2029 from "./WriterDiscoveryFocus2029.jsx";
 import { contributorPersonView2029 } from "./contributorPersonView2029.js";
 import ContributorActionsController2029 from "./ContributorActionsController2029.jsx";
@@ -14,6 +15,9 @@ import { useContributorReading2029 } from "./ContributorReadingController2029.js
 
 const FORMAT_LABEL = { text: "טקסט", image: "תמונה", video: "וידאו", external_link: "קישור" };
 const recordTimePrefix = (item) => item?.dateKind === "updated" ? "עודכן · " : item?.dateKind === "published" ? "פורסם · " : "";
+
+const Discussion = import.meta.env?.ROYAL_GROUP_REVIEW === true
+  ? React.lazy(() => import("../community2029/CommunityDiscussion2029.jsx")) : null;
 
 export default function PublicSourceCatalog2029({ view, onRetry, onCommunityReply, avatarAction = null }) {
   const P = use2029Palette();
@@ -36,9 +40,8 @@ export default function PublicSourceCatalog2029({ view, onRetry, onCommunityRepl
   };
   const sourceCountKnown = view.catalog.sourcesAvailable && !view.catalog.truncated;
   return <section className="public-contributor-2029" dir="rtl" lang="he" aria-labelledby="public-contributor-title"
-    style={{ "--pc-ink": P.ink, "--pc-muted": P.inkSoft, "--pc-card": P.card, "--pc-soft": P.cardSoft,
-      "--pc-border": P.border, "--pc-accent": P.accentText, "--pc-focus": P.focusRing || P.accent,
-      "--pc-secondary": P.accentSecondary, "--pc-discovery": P.accentDiscovery }}>
+    style={{ "--pc-ink": P.ink, "--pc-muted": P.inkSoft, "--pc-accent": P.accentText, "--pc-focus": P.focusRing || P.accent,
+      "--pc-secondary": P.accentSecondary, "--pc-discovery": P.accentDiscovery, ...contributorRoyalVars2029(P) }}>
     {returnHref ? <Link className="pc-return" to={returnHref}>חזרה למקום שממנו הגעת ↗</Link> : null}
     <header className="pc-profile">
       <div className="pc-profile-copy"><p className="pc-eyebrow">{person?.eyebrow || "חבר קהילה"} · כתבים וחומרים</p><h1 id="public-contributor-title">{view.profile.name}</h1><CommunityHistorySeal2029 authorKey={view.communityAuthorKey} />
@@ -86,6 +89,7 @@ export default function PublicSourceCatalog2029({ view, onRetry, onCommunityRepl
         {item.media ? item.media.type === "video" ? <video className="pc-catalog-media" src={item.media.url} poster={item.media.thumbUrl || undefined} controls preload="none" aria-label={item.title} />
           : item.href ? <Link to={item.href} onClick={() => reading.recordOpen(item)}><img className="pc-catalog-media" src={item.media.thumbUrl || item.media.url} alt={item.title} loading="lazy" width="480" height="300" /></Link>
             : <img className="pc-catalog-media" src={item.media.thumbUrl || item.media.url} alt={item.title} loading="lazy" width="480" height="300" /> : null}
+        {Discussion && item.href && <React.Suspense fallback={null}><Discussion catalog={item}/></React.Suspense>}
         {item.paired ? <p className="pc-reason pc-paired">תמונה וטקסט בפרסום אחד</p> : null}
         {item.sourceTopics.length ? <p className="pc-reason">נושאים שנרשמו במקור: {item.sourceTopics.join(" · ")}</p> : null}
         {item.href ? <Link className="pc-open" to={item.href} onClick={() => reading.recordOpen(item)}>להופעה המדויקת בעולם ↗</Link> : <p className="pc-reason">הקישור להופעה המדויקת אינו זמין.</p>}

@@ -73,6 +73,27 @@ export default function PersonalHome2029({ signedIn, name, email, avatar, stats,
     stats?.credits != null ? { k: "credits", v: stats.credits, l: "קרדיטים" } : null,
   ].filter(Boolean);
   const guestCards = signedIn ? null : cards.filter(card => card.state === "live");
+  const identity = <div className="pa29-id">
+    <span className="pa29-avatar r29-medal" aria-hidden="true">{avatar}</span>
+    <div className="pa29-id-text">
+      <strong>{signedIn ? (name || "החשבון שלי") : "אורח"}</strong>
+      <small dir="ltr">{signedIn ? (email || "") : "לא מחובר"}</small>
+    </div>
+    {signedIn ? <button data-action-id="personal.settings" type="button" className="r29-btn is-quiet pa29-settings" onClick={focusAccount}><NavigationIcon2029 name="settings" size={18} />הגדרות</button>
+      : <span className="r29-badge pa29-badge" data-pa29-badge="out">אורח</span>}
+  </div>;
+  // The "account" section marker belongs to ONE element: the account entry itself (AccountConnection2029 in the frame, the contract's owner).
+  // This wrapper only lays it out and is the focus/scroll target, under its own hook.
+  const accountNode = <div className="pa29-account" data-pa29-account ref={accountRef}>{slots.account}</div>;
+  // How the palace looks and what is still being built: beside the account for a guest, at the end for a member, after their own research.
+  const house = <>
+    {openPalace ? <RoyalRow2029 icon="settings" title="הארמון שלי" hint="תצוגה ונגישות" kind="site" data={{ "data-action-id": "personal.palace" }} onPress={openPalace} /> : null}
+    <aside className="pa29-build r29-card" data-r29-kind="ember" data-pa29-build aria-label="האזור האישי בבנייה">
+      <span className="r29-badge pa29-build-badge" aria-hidden="true">בבנייה</span>
+      <p><strong>האזור האישי בבנייה.</strong> חלק מהכרטיסים עדיין נסגרים בכוונה, וכל כרטיס כזה אומר מה חסר.</p>
+      {onReport ? <button data-action-id="personal.report" type="button" className="pa29-report" data-pa29-report onClick={onReport}>נתקלתם בתקלה? דווחו כאן ←</button> : null}
+    </aside>
+  </>;
   const listsNode = (
       <section className="pa29-group pa29-lists" aria-label="רזיאל">
         <Disclosure id="companion" open={!!open.companion} onToggle={toggle} icon="raziel" hue="hint" title="רזיאל באזור האישי" hint="הצעה לצעד הבא, לפי בקשה בלבד">{slots.raziel}</Disclosure>
@@ -80,29 +101,17 @@ export default function PersonalHome2029({ signedIn, name, email, avatar, stats,
   );
   return <div className="pa29 r29" data-personal-area="2029" data-signed-in={signedIn ? "true" : "false"} data-pa29-look="sapphire">
     <section className="pa29-hall r29-hall is-feature" data-r29-kind="me" data-workspace-section="pulse" aria-label="החשבון שלי">
-      <div className="pa29-id">
-        <span className="pa29-avatar r29-medal" aria-hidden="true">{avatar}</span>
-        <div className="pa29-id-text">
-          <strong>{signedIn ? (name || "החשבון שלי") : "אורח"}</strong>
-          <small dir="ltr">{signedIn ? (email || "") : "לא מחובר"}</small>
-        </div>
-        <span className="r29-badge pa29-badge" data-pa29-badge={signedIn ? "in" : "out"}>{signedIn ? "מחובר" : "אורח"}</span>
-      </div>
+      {identity}
+      {/* The research comes first (ZURIEL 072593a4): what was active, then what was saved and pinned last; the account's own form is at the end of the page. */}
+      {signedIn ? <h2 className="pa29-treasure">אוצר המחקרים שלי</h2> : null}
+      {primary ? <div className="pa29-actions"><button data-action-id="personal.primary" type="button" className="pa29-primary" data-pa29-primary={primary.id} onClick={() => act(primary)}>{primary.label}</button></div> : null}
+      {signedIn ? slots.treasure : accountNode}
       {coins.length ? <div className="pa29-coins" data-pa29-count={coins.length} aria-label="תמונת מצב אישית">
         {coins.map(coin => <span key={coin.k} className="r29-coin pa29-coin" data-pa29-coin={coin.k}><b>{coin.v}</b><small>{coin.l}</small></span>)}
       </div> : null}
-      {primary ? <div className="pa29-actions"><button data-action-id="personal.primary" type="button" className="pa29-primary" data-pa29-primary={primary.id} onClick={() => act(primary)}>{primary.label}</button></div> : null}
-      {/* The "account" section marker belongs to ONE element: the account entry itself (AccountConnection2029 in the frame, the contract's owner).
-          This wrapper only lays it out and is the focus/scroll target, under its own hook. */}
-      <div className="pa29-account" data-pa29-account ref={accountRef}>{slots.account}</div>
     </section>
 
-    {openPalace && <RoyalRow2029 icon="settings" title="הארמון שלי" hint="תצוגה ונגישות" kind="site" data={{ "data-action-id": "personal.palace" }} onPress={openPalace} />}
-    <aside className="pa29-build r29-card" data-r29-kind="ember" data-pa29-build aria-label="האזור האישי בבנייה">
-      <span className="r29-badge pa29-build-badge" aria-hidden="true">בבנייה</span>
-      <p><strong>האזור האישי בבנייה.</strong> חלק מהכרטיסים עדיין נסגרים בכוונה, וכל כרטיס כזה אומר מה חסר.</p>
-      {onReport ? <button data-action-id="personal.report" type="button" className="pa29-report" data-pa29-report onClick={onReport}>נתקלתם בתקלה? דווחו כאן ←</button> : null}
-    </aside>
+    {signedIn ? null : house}
 
     {!signedIn && !guestLists ? <>
       {slots.guestNote ? <div className="pa29-note r29-card" data-r29-kind="research">{slots.guestNote}</div> : null}
@@ -125,6 +134,7 @@ export default function PersonalHome2029({ signedIn, name, email, avatar, stats,
         </section>;
       })}
       {listsNode}
+      {signedIn ? <section className="pa29-group" data-pa29-group="settings" aria-label="ניהול החשבון"><h3 className="pa29-h"><span className="r29-rule" aria-hidden="true">◆</span>ניהול החשבון</h3>{accountNode}{house}</section> : null}
     </>}
   </div>;
 }
