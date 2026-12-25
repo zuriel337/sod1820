@@ -1,0 +1,194 @@
+/* 337 · חדר אחד לנושא, לחוקר ולחדרי העולם. בלי קופסאות: המגילה, המרווח והזהב מפרידים. צבעים מתפקידי הערכה בלבד. */
+.rr29{--gold:var(--r29-gold-ink);--line:color-mix(in srgb,var(--r29-gold) 34%,transparent);min-height:0;max-width:1080px;margin:0 auto;padding-bottom:56px;text-align:center}
+.rr29::before{content:none}
+.rr29 :is(h1,h2,h3,p,ul){margin:0;padding:0}
+.rr29 ul{list-style:none}
+.rr29 a{text-decoration:none}
+.rr29 a:hover{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:5px}
+.rr29 small{font-size:14px;color:var(--s29-muted)}
+.rr29 :is(h1,h2,h3,strong,p){overflow-wrap:anywhere;text-wrap:balance}
+
+/* המגילה סביב עמוד אחד: שוליים צרים מאלה של העולם, כדי שהחומר יהיה רחב. שמו של העמוד עומד בלב, ולכן אינו חוזר מעליו */
+.sod29-content:has(>.rr29) .sod29-context-strip [data-context-role]:not([data-context-role="return"]),.sod29-content:has(>.rr29) .sod29-context-strip:not(:has([data-context-role="return"])){display:none}
+@media(min-width:900px){
+  .sod29-content:has(>.rr29){--ws-roll:34px;--ws-out:0px;padding-inline:74px}
+  .sod29-content:has(>.rr29) .ws29 .ws29-side{width:20px;background:url(../research/worldScroll/stem.svg) 0 0/20px 112px repeat-y}
+}
+/* המפה הצדדית נפתחת אחרי שהנושא נטען. המקום שלה שמור מהרגע הראשון, כדי שהמגילה לא תזוז */
+.sod29-root.closed-shell.surface-topic .sod29-main-stage:not(.has-context-rail){--read-inset:max(calc(var(--s29-context-rail-width) + var(--s29-context-rail-inset) * 2),var(--s29-sidecar-inset,0px))}
+/* העיטורים עומדים ליד הלב וליד שם של חדר, במקום שהשם משאיר להם */
+.rr29 :is(.rr29-heart,.rr29-room>header)::before,.rr29 :is(.rr29-heart,.rr29-room>header)::after{content:"";position:absolute;inset:84px auto auto 2px;width:64px;height:111px;background:url(../research/worldScroll/flourish.svg) 0 0/100% 100%;pointer-events:none}
+.rr29 :is(.rr29-heart,.rr29-room>header)::after{inset-inline:auto;right:2px;left:auto;transform:scaleX(-1)}
+.rr29 .rr29-heart:is(::before,::after){inset-block-start:18px}
+@media(min-width:900px){.rr29 .rr29-room>header::before{left:calc(50% - 250px)}.rr29 .rr29-room>header::after{right:calc(50% - 250px)}
+  .rr29 .rr29-heart[data-around]::before,.rr29 .rr29-heart[data-around]::after{content:none}
+  .rr29 .rr29-heart::before{left:calc(50% - 250px)}.rr29 .rr29-heart::after{right:calc(50% - 250px)}}
+
+/* מספר במדליון */
+.rr29-number{display:inline-grid;place-items:center;min-width:44px;min-height:44px}
+.rr29 a.rr29-number:is(:hover,:focus-visible) .r29-medal::before{filter:brightness(1.2) saturate(1.1)}
+.tr29 .rr29-number .r29-medal{--r29-medal:62px;font-size:21px}
+.tr29 .rr29-number .r29-medal[data-digits="4"]{font-size:18px}
+.tr29 .rr29-number .r29-medal:is([data-digits="5"],[data-digits="6"]){font-size:14px}
+
+/* הלב */
+.rr29-heart{position:relative;display:grid;justify-items:center;gap:26px;padding-top:14px;scroll-margin-top:88px}
+.rr29-heart>header{position:relative;z-index:1;display:grid;justify-items:center;gap:12px;max-width:600px}
+.tr29 .rr29-heart>header>.rr29-number .r29-medal{--r29-medal:142px;font-size:47px;box-shadow:0 0 70px color-mix(in oklab,var(--r29-sapphire) 60%,transparent),0 0 26px color-mix(in srgb,var(--r29-gold) 26%,transparent)}
+.tr29 .rr29-heart>header>.rr29-number .r29-medal[data-digits="4"]{font-size:41px}
+.tr29 .rr29-heart>header>.rr29-number .r29-medal:is([data-digits="5"],[data-digits="6"]){font-size:30px}
+.rr29-heart h1{margin-top:6px;font:700 clamp(27px,3.2vw,40px)/1.22 var(--s29-font-ui);color:var(--s29-ink)}
+.rr29-near{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 9px}
+@media(max-width:599px){.tr29 .rr29-near .r29-medal{--r29-medal:54px}}
+.rr29 .rr29-say{max-width:56ch;font:400 18px/1.7 var(--s29-font-body);color:var(--s29-ink);text-wrap:pretty}
+.rr29 .rr29-by{color:var(--gold);font-weight:600}
+
+.rr29-heart .k29-rate{justify-content:center;text-align:center;max-width:100%}
+
+/* שמות שווים סביב הלב */
+.rr29-around{width:100%;scroll-margin-top:88px}
+.rr29-around>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.rr29-side li+li,.rr29-side+.rr29-side li:first-child,.rr29-more li{position:relative}
+.rr29 .sod29-topic-phrase{display:inline-block;min-height:48px;padding:6px 10px;border:0;border-radius:0;background:none;color:var(--s29-ink);font:600 20px/1.4 var(--s29-font-ui);text-align:center;cursor:pointer}
+.rr29 .sod29-topic-phrase:is(:hover,:focus-visible){color:var(--gold)}
+.rr29-side svg{display:none}
+.rr29-more{margin-top:10px}
+.rr29-more ul{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px}
+@media(max-width:899px){
+  .rr29-side li+li::before,.rr29-side+.rr29-side li:first-child::before{content:"";display:block;width:92px;height:1px;margin:0 auto;background:linear-gradient(90deg,transparent,var(--r29-gold),transparent);opacity:.55}
+}
+@media(min-width:900px){
+  .rr29-heart[data-around]{grid-template-columns:minmax(0,1fr) minmax(0,330px) minmax(0,1fr)}
+  .rr29-heart[data-around]>header{grid-area:1/2;pointer-events:none}
+  .rr29-heart[data-around]>header>*{pointer-events:auto}
+  .rr29-heart[data-around]>.rr29-around{grid-area:1/1/2/4;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,330px) minmax(0,1fr)}
+  .rr29-side{position:relative;display:grid;grid-column:1;grid-row:1;padding-inline-end:44px}
+  .rr29-side[data-end]{grid-column:3;padding-inline:44px 0}
+  .rr29-side ul{display:grid;grid-auto-rows:1fr;align-items:center}
+  .rr29-side svg{position:absolute;display:block;inset-block:0;inset-inline-end:-86px;width:130px;height:100%;overflow:visible;fill:none;stroke:var(--r29-gold);opacity:.5;transform:scaleX(-1)}
+  .rr29-side[data-end] svg{inset-inline:-86px auto;transform:none}
+  .rr29-side path{vector-effect:non-scaling-stroke;stroke-width:1.2px}
+  .rr29-more{grid-column:1/-1}
+}
+
+/* ניווט בתוך הנושא: מילים בזהב, והקו מתחת לזו שפתוחה */
+.rr29>.sod29-surface-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:0 22px;margin:30px auto 0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible}
+.rr29>.sod29-surface-tabs button{min-height:44px;padding-inline:0;border-color:transparent;background:none;box-shadow:none;color:var(--gold);font:600 16px/1.3 var(--s29-font-ui)}
+.rr29>.sod29-surface-tabs button.is-active{color:var(--s29-ink);text-decoration:underline var(--r29-gold) 2px;text-underline-offset:9px}
+
+/* חדר */
+.rr29 :is(.rr29-room,.sod29-section){position:relative;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:18px;max-width:none;margin:0;padding:92px 0 0;border:0;border-radius:0;background:none;box-shadow:none;scroll-margin-top:24px}
+.rr29 :is(.rr29-room,.sod29-section)::before{content:"";position:absolute;inset:20px auto auto 50%;width:1px;height:58px;background:linear-gradient(180deg,transparent,var(--r29-gold));opacity:.6}
+.rr29-room>header{display:grid;justify-items:center;gap:12px}
+.tr29 .rr29-room>header .r29-medal{--r29-medal:52px}
+.rr29 :is(.rr29-room>header h2,.sod29-section h2){font:700 clamp(23px,2.6vw,30px)/1.25 var(--s29-font-ui);letter-spacing:0;color:var(--gold)}
+.rr29-room h2 bdi{color:var(--s29-muted);font-size:.72em;font-weight:600}
+.rr29 .sod29-section .sod29-kicker{display:none}
+.rr29 .sod29-section::after{content:"";position:absolute;inset:72px auto auto calc(50% - 5px);width:10px;height:10px;background:var(--r29-gold);transform:rotate(45deg)}
+.rr29 .sod29-section .sod29-section-head{margin:0}
+.rr29 .sod29-section>p{max-width:58ch;font-size:16px;line-height:1.7;color:var(--s29-muted)}
+
+/* דלתות */
+.rr29-doors{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 24px;margin:0}
+.rr29 :is(.rr29-doors a,.rr29-door){display:inline-flex;align-items:center;min-height:48px;padding:0;border:0;background:none;color:var(--gold);font:600 17px/1.3 var(--s29-font-ui);cursor:pointer}
+
+/* שורות: שם, ומתחתיו מה שנאמר עליו */
+.rr29-lines{display:grid;width:100%;max-width:760px}
+.rr29-lines li+li{border-top:1px solid;border-image:linear-gradient(90deg,transparent,var(--line) 24% 76%,transparent) 1}
+.rr29-lines li>:is(a,span){display:grid;justify-items:center;align-content:center;gap:3px;min-height:56px;padding:12px 8px;color:var(--s29-ink)}
+.rr29-lines strong{font:600 18px/1.45 var(--s29-font-ui);color:var(--s29-ink)}
+.rr29-lines a>span{max-width:62ch;font-size:16px;line-height:1.6;color:var(--s29-muted)}
+.rr29-lines small{display:block}
+
+/* שמות שעומדים סביב: זורמים באמצע, כל שם פעם אחת */
+.rr29-names{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:4px 28px;max-width:820px}
+.rr29-names li>:is(a,span){display:grid;justify-items:center;align-content:center;gap:2px;min-height:48px;color:var(--s29-ink)}
+.rr29-names strong{font:600 18px/1.4 var(--s29-font-ui)}
+.rr29-names a strong{color:var(--gold)}
+.rr29-names li[data-says]{flex-basis:100%}
+.rr29-names li span>span,.rr29-names a>span{max-width:56ch;font-size:16px;line-height:1.6;color:var(--s29-muted)}
+
+/* שערים: מדליון ושם */
+.rr29-gates{display:flex;flex-wrap:wrap;justify-content:center;gap:26px 14px;width:100%}
+.rr29-gates>:is(a,.rr29-gate){box-sizing:border-box;width:calc(50% - 7px)}
+.rr29-gate{display:grid;justify-items:center;align-content:start;gap:6px}
+.rr29-also{display:flex;flex-wrap:wrap;justify-content:center;gap:0 12px}
+.rr29 .rr29-also .k29-num.k29-num{border:0!important;background:none!important;padding:0;font-size:16px;color:var(--gold)}
+.rr29 .rr29-also .k29-num.is-l2{color:var(--s29-muted)}
+.rr29-gate>:not(a,.rr29-also){font-size:14px;color:var(--s29-muted)}
+.rr29-gate p{font-size:16px;line-height:1.6;color:var(--s29-muted);text-wrap:pretty}
+.rr29-gate .k29-rate{width:100%}
+.rr29-gate .k29-rate .k29-rate-row{justify-content:center;gap:2px 10px}
+.rr29-gate .k29-rate-row>.k29-rate-help{margin-inline-start:0}
+@media(max-width:759px){.rr29-gate p{display:none}}
+.rr29-gates a{display:grid;justify-items:center;align-content:start;gap:10px;padding-top:6px;color:var(--s29-ink)}
+.rr29-gates strong{font:600 17px/1.4 var(--s29-font-ui)}
+.rr29-pairs{display:grid;grid-template-columns:minmax(0,1fr);gap:30px 44px;width:100%}
+html .sod29-content:has(>.ws29) .rr29 .rr29-pairs>article{display:grid;justify-items:center;align-content:start;gap:8px;margin:0;padding:0;border:0;background:none}
+.rr29-pairs strong{font:600 18px/1.45 var(--s29-font-ui);color:var(--s29-ink)}
+.rr29-pairs p{max-width:46ch;font-size:16px;line-height:1.65;color:var(--s29-muted);text-wrap:pretty}
+@media(min-width:760px){.rr29-gates,.rr29-pairs{display:flex;flex-wrap:wrap;justify-content:center;gap:34px 36px}.rr29-gates>a{width:210px}.rr29-gates>.rr29-gate{width:230px}.rr29-pairs>article{width:300px}}
+
+/* דברים שנכתבו בנושא עצמו */
+.rr29 .sod29-topic-headline{max-width:30ch;font:700 clamp(22px,2.6vw,30px)/1.4 var(--s29-font-ui);color:var(--s29-ink)}
+.rr29 :is(.sod29-topic-hint,.sod29-topic-finding-card){max-width:64ch;margin:0;padding:0;border:0;border-radius:0;background:none;font-size:18px;line-height:1.75;color:var(--s29-ink)}
+.rr29 .sod29-topic-finding-card :is(strong){font:700 20px/1.4 var(--s29-font-ui);color:var(--s29-ink)}
+.rr29 .sod29-topic-finding-card p{color:var(--s29-ink);line-height:1.75;text-wrap:pretty}
+.rr29 .sod29-topic-bullets{display:grid;gap:12px;max-width:64ch;padding:0;line-height:1.7;font-size:18px}
+.rr29 .sod29-topic-bullets li+li::before{content:"";display:block;width:92px;height:1px;margin:0 auto 12px;background:linear-gradient(90deg,transparent,var(--r29-gold),transparent);opacity:.55}
+.rr29 :is(.sod29-topic-claims,.sod29-topic-supporting-equations){display:grid;gap:26px 40px;width:100%;margin:0;padding:0;border:0}
+html .sod29-content:has(>.ws29) .rr29 .sod29-topic-equation{display:grid;justify-items:center;align-content:start;gap:4px;min-height:0;margin:0;padding:0;border:0;background:none;opacity:1}
+.rr29 .sod29-topic-equation-line{flex-direction:column-reverse;align-items:center;gap:2px}
+.rr29 .sod29-topic-equation-equals{display:none}
+.rr29 .sod29-topic-equation .sod29-topic-equation-value{display:inline-grid;place-items:center;min-height:44px;font:700 38px/1.1 var(--s29-font-numeric);letter-spacing:0;color:var(--gold);text-shadow:none}
+.rr29 .sod29-topic-equation .sod29-topic-equation-phrase{width:auto;max-width:38ch;min-height:44px;font:600 19px/1.45 var(--s29-font-ui);color:var(--s29-ink)}
+.rr29 .sod29-topic-equation.is-primary .sod29-topic-equation-value{font-size:62px}
+.rr29 .sod29-topic-equation.is-primary .sod29-topic-equation-phrase{font-size:clamp(22px,2.4vw,28px)}
+.rr29 .sod29-topic-equation .sod29-topic-equation-phrase[data-long]{max-width:60ch;font:500 18px/1.75 var(--s29-font-body);text-wrap:pretty}
+.rr29 .sod29-topic-equation-note{font-size:14px}
+@media(min-width:760px){.rr29 .sod29-topic-supporting-equations{grid-template-columns:repeat(2,minmax(0,1fr))}.rr29 .sod29-topic-supporting-equations>:last-child:nth-child(odd){grid-column:1/-1}}
+
+/* מה שנפתח: שורה אחת בזהב, בלי מסגרת */
+.rr29 details{width:100%;margin:0;border:0;border-radius:0;background:none}
+.rr29 summary{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0;color:var(--gold);font:600 17px/1.4 var(--s29-font-ui);cursor:pointer;list-style:none}
+.rr29 summary::-webkit-details-marker{display:none}
+.rr29 summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.rr29 details[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+.rr29 .sod29-topic-depth-equations summary span{min-width:0;height:auto;border:0;color:var(--s29-muted);font-size:15px}
+.rr29 .sod29-topic-depth-equations>div{border:0}
+.rr29-note p{max-width:60ch;margin:0 auto 8px;font-size:16px;line-height:1.7;color:var(--s29-muted)}
+.rr29-note summary{font-size:15px;font-weight:500}
+.rr29-word{margin-top:64px}
+.rr29-word p{max-width:60ch;margin:0 auto;font-size:16px;line-height:1.7;color:var(--s29-muted)}
+
+/* תיעודים: תמונה שלמה במסגרת, והמילים מתחתיה */
+.rr29 .sod29-topic-source-list{display:grid;gap:52px;width:100%;margin:0}
+.rr29 .sod29-topic-source-card{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:16px;padding:0;border:0;border-radius:0;background:none}
+.rr29 .sod29-topic-source-card>div{width:min(100%,340px)}
+.rr29 .sod29-topic-source-card figcaption{display:grid;justify-items:center;gap:8px;max-width:62ch}
+.rr29 .sod29-topic-source-card h3{margin:0;font:600 19px/1.45 var(--s29-font-ui)}
+.rr29 .sod29-topic-source-card p{font-size:16px;line-height:1.7}
+.rr29 .sod29-topic-source-history{border:0;padding:0}
+.rr29 .sod29-topic-source-sequence{justify-content:center;margin:0;border:0}
+@media(min-width:900px){.rr29 .sod29-topic-source-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:56px 48px}.rr29 .sod29-topic-source-card:last-child:nth-child(odd){grid-column:1/-1}}
+
+.rr29 :is(a,button,summary):focus-visible{outline:2px solid var(--r29-gold);outline-offset:4px;border-radius:4px}
+
+/* חדר פנימי בעולם: גלגל השמות נעשה שורה אחת, והחומר עולה למסך הראשון */
+#world-orbit[data-inner]{padding-block:0}
+#world-orbit[data-inner] .sod29-research-orbit{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 22px;width:100%;aspect-ratio:auto}
+#world-orbit[data-inner] .sod29-research-orbit-rings{display:none}
+#world-orbit[data-inner] .sod29-research-orbit>ul,#world-orbit[data-inner] .sod29-research-orbit li{display:contents}
+#world-orbit[data-inner] .sod29-research-orbit button{position:static;width:auto;height:auto;aspect-ratio:auto;min-height:44px;margin:0;padding:0;border-color:transparent;background:none;box-shadow:none;transform:none;color:var(--r29-gold-ink,var(--s29-brand-gold));font:600 16px/1.3 var(--s29-font-ui)}
+#world-orbit[data-inner] .sod29-research-orbit button[aria-pressed="true"]{color:var(--s29-ink);text-decoration:underline var(--s29-brand-gold) 2px;text-underline-offset:9px}
+#world-reading :is(.sod29-world-reading-tools,.sod29-world-filter-drawer>summary){display:flex;justify-content:center}
+#world-reading .sod29-world-filter-drawer>summary{align-items:center;min-height:44px;color:var(--s29-brand-gold);font:600 16px/1.3 var(--s29-font-ui);list-style:none;cursor:pointer}
+/* המקום של הנושאים שמור עד שהם מגיעים, כדי שמה שמתחתיהם לא יקפוץ */
+#world-all-convergences[data-hold]{min-height:130vh}
+#world-all-convergences>.sod29-section-head{justify-content:center;text-align:center}
+#world-all-convergences>.sod29-section-head h2{color:var(--s29-brand-gold);font:700 clamp(23px,2.6vw,30px)/1.25 var(--s29-font-ui)}
+#world-all-convergences>.sod29-section-head bdi{color:var(--s29-muted);font-size:.72em}
+/* נושאים של חוקר: השערים עומדים על הגזע, ושער שנפתח מקבל את כל הרוחב */
+.td-gates{position:relative;width:min(100%,860px)}
+.td-gates .rr29-gate{position:relative;scroll-margin-top:110px}
+.td-gates .rr29-gate[data-open]{width:100%}

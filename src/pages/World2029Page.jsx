@@ -82,6 +82,8 @@ import ResearchOrbit2029 from "../components/research/ResearchOrbit2029.jsx";
 import WorldOrbitFindings2029 from "../components/research/WorldOrbitFindings2029.jsx";
 import WorldWeeklyConnection2029 from "../components/research/WorldWeeklyConnection2029.jsx";
 import WorldScroll2029 from "../components/research/WorldScroll2029.jsx";
+import { topicDisplayTitle2029 } from "../lib/research/topic2029Projection.js";
+import { RoyalNumber2029 } from "../components/royalRoom2029/RoyalRoom2029.jsx";
 import WorldHeichalHandoff2029 from "../components/research/WorldHeichalHandoff2029.jsx";
 import {
   WORLD_KNOWLEDGE_KIND,
@@ -1228,19 +1230,24 @@ function LiveWorldLanding({ research, shell, context }) {
     : null;
   const publicCreator = (creator) => landing.contributors?.people?.find((person) =>
     person.slug === creator || person.displayName === creatorLabel(creator));
-  const renderCatalogCards = (cards) => <div className="sod29-world-catalog-grid">{cards.map((card, cardIndex) =>
-    <div className="sod29-world-catalog-item" key={card.id}>
-      <Link className="sod29-world-catalog-card" to={card.href} data-world-topic={card.refId}>
-        <div className="sod29-world-catalog-meta"><span>{CONVERGENCE_LABEL}</span>{publicCreator(card.creator) ? <span>{publicCreator(card.creator).displayName}</span> : null}</div>
-        <strong><ResearchText2029 text={card.label} numbers={card.numbers} /></strong>{card.sub ? <p><ResearchText2029 text={card.sub} numbers={card.numbers} /></p> : null}
-        <ContentCardDate2029 label="אושר לפרסום" value={card.approvedAt} />
-        {!card.approvedAt && card.createdAt ? <ContentCardDate2029 label="נוסף לקטלוג" value={card.createdAt} /> : null}
-        {card.occurredAt ? <ContentCardDate2029 label="מועד האירוע" value={card.occurredAt} /> : null}
-        {card.numbers?.length ? <div className="sod29-world-catalog-numbers" aria-label="מספרי הכרטיס: בולטים קודם">{levelNumbers(card.numbers, card.highlightNumbers, 5).map(({ n, level }) => <GemValue2029 key={n} value={n} className={`k29-num is-l${level}`} />)}</div> : null}
-        <small>לגלות את החיבורים ←</small>
+  // כל נושא הוא שער: המספר שלו במדליון, השם, ומי שמצא. הדירוג והמועדים נשארים מתחתיו.
+  const renderCatalogCards = (cards) => <div className="r29 rr29 tr29"><div className="rr29-gates">{cards.map((card, cardIndex) => {
+    const [first, ...also] = card.numbers?.length ? levelNumbers(card.numbers, card.highlightNumbers, 5) : [];
+    const creator = publicCreator(card.creator)?.displayName;
+    return <div className="rr29-gate" key={card.id}>
+      <Link to={card.href} data-world-topic={card.refId}>
+        {first ? <RoyalNumber2029 value={first.n} /> : <i className="r29-medal" aria-hidden="true"><NavigationIcon2029 name="graph" size={26} /></i>}
+        <strong><ResearchText2029 text={topicDisplayTitle2029(card.label || "", first?.n)} numbers={card.numbers} /></strong>
+        {creator ? <small>{creator}</small> : null}
+        {card.sub ? <p><ResearchText2029 text={card.sub} numbers={card.numbers} /></p> : null}
       </Link>
+      {also.length ? <div className="rr29-also" aria-label="עוד מספרים בנושא, הבולטים קודם">{also.map(({ n, level }) => <GemValue2029 key={n} value={n} className={`k29-num is-l${level}`} />)}</div> : null}
+      <ContentCardDate2029 label="אושר לפרסום" value={card.approvedAt} />
+      {!card.approvedAt && card.createdAt ? <ContentCardDate2029 label="נוסף לקטלוג" value={card.createdAt} /> : null}
+      {card.occurredAt ? <ContentCardDate2029 label="מועד האירוע" value={card.occurredAt} /> : null}
       <ConvergenceRatings2029 quality={card.quality} meterScore={card.meterScore} highlightNumbers={card.highlightNumbers} numbers={card.numbers} autoTiers={cardIndex < 8} popover />
-    </div>)}</div>;
+    </div>;
+  })}</div></div>;
 
   const discoveryItems = Array.isArray(landing.discovery?.items) ? landing.discovery.items : [];
   useEffect(() => {
@@ -1346,8 +1353,8 @@ function LiveWorldLanding({ research, shell, context }) {
     <WorldPublicSourceSubjects2029 peopleIndex={landing.contributors} filterTarget={filterTarget} />
   </React.Suspense>;
   return <>
-    {onStart ? <React.Suspense fallback={<div className="sod29-world-realm-hold" role="status">פותח את חדרי העולם…</div>}><WorldRealm2029 onSearch={searchFromOrbit} /></React.Suspense> : catalogLink}
-    <nav className="sod29-section sod29-world-main-nav sod29-world-reading-target" id="world-orbit" tabIndex={-1} aria-label="עיון בעולם">
+    {onStart ? <React.Suspense fallback={<div className="sod29-world-realm-hold" role="status">פותח את חדרי העולם…</div>}><WorldRealm2029 onSearch={searchFromOrbit} /></React.Suspense> : onRealityMap ? catalogLink : null}
+    <nav className="sod29-section sod29-world-main-nav sod29-world-reading-target" id="world-orbit" tabIndex={-1} aria-label="עיון בעולם" data-inner={(!onStart && !onRealityMap) || undefined}>
       <WorldOrbitFindings2029 showFindings={onStart || onRealityMap}
         searchOpen={orbitMenuOpen} onSearch={() => setOrbitMenuOpen((open) => !open)}>
         <ResearchOrbit2029 home={{ label: "חיפוש ואינדקס בעולם", displayLabel: "חיפוש ואינדקס", expanded: orbitMenuOpen, controls: "world-orbit-menu" }}
@@ -1413,10 +1420,11 @@ function LiveWorldLanding({ research, shell, context }) {
       </div>
     </nav>
     {!onStart ? <div id="world-reading" tabIndex={-1} className="sod29-world-reading-target">
-      <div className="sod29-world-reading-tools">
+      {/* בחדר פנימי שמות החדרים עומדים מיד מעל החומר, ואין צורך בדרך חזרה אליהם. */}
+      {onRealityMap ? <div className="sod29-world-reading-tools">
         <Link className="sod29-action" to={{ pathname: location.pathname, search: location.search, hash: "#world-orbit" }}
           state={{ worldReadingJump: true }}>חזרה לעיגול</Link>
-      </div>
+      </div> : <div className="sod29-world-reading-tools">{catalogLink}</div>}
       {[WORLD_LANDING_VIEW.CONNECTIONS, WORLD_LANDING_VIEW.FINDINGS, WORLD_LANDING_VIEW.SOURCES].includes(activeView)
         ? <details className="sod29-world-filter-drawer"><summary>מסננים בתצוגה זו</summary><div ref={setFilterTarget} /></details> : null}
     </div> : null}
@@ -1509,9 +1517,8 @@ function LiveWorldLanding({ research, shell, context }) {
       {location.hash.startsWith("#world-discovery-") ? <React.Suspense fallback={<FrameState kind="loading" title="פותח את המקור">טוען את הקריאה והחישובים של המקור.</FrameState>}>
         <WorldConnectedDiscovery research={research} shell={shell} />
       </React.Suspense> : null}
-      <section className="sod29-section sod29-world-all-convergences" id="world-all-convergences" aria-label="עיון לפי נושאים וחיבורים">
-        <div className="sod29-section-head"><h2>נושאים וחיבורים</h2>
-          {allConvergences.total != null ? <span className="sod29-chip">{allConvergences.total} כרטיסים ציבוריים</span> : null}</div>
+      <section className="sod29-section sod29-world-all-convergences" id="world-all-convergences" aria-label="עיון לפי נושאים וחיבורים" data-hold={(!allConvergences.cards.length && !allConvergences.error && allConvergences.total !== 0) || undefined}>
+        <div className="sod29-section-head"><h2>נושאים וחיבורים{allConvergences.total != null ? <> <bdi>{allConvergences.total}</bdi></> : null}</h2></div>
         {WorldTzviConvergenceDrafts2029 ? <React.Suspense fallback={null}>
           <WorldTzviConvergenceDrafts2029 />
         </React.Suspense> : null}
@@ -1537,7 +1544,7 @@ function LiveWorldLanding({ research, shell, context }) {
           {catalogExpanded && allConvergences.hasMore ? <button className="sod29-action" disabled={allConvergences.loadingMore}
             onClick={loadMoreConvergences}>{allConvergences.loadingMore ? "טוען עוד…" : "טען עוד"}</button> : null}
         </div>
-        <details><summary>על הנושאים והחיבורים</summary>
+        <details hidden={!allConvergences.cards.length}><summary>על הנושאים והחיבורים</summary>
           <p className="sod29-muted">נושא הוא תחום רחב. התכנסות מציינת כמה מסלולים שנפגשים באותה נקודה. דירוג התצוגה מופיע בפרטי הכרטיס.</p>
         </details>
       </section>
@@ -2671,7 +2678,7 @@ function CanonicalWorld() {
       symbol="◌"
       eyebrow={`${WORLD_EXPERIENCE.brand.identity} · ${WORLD_EXPERIENCE.experience.question}`}
       title="העולם"
-      description="רמזי גאולה מתוך סיפורים, תמונות ותיעוד, עם קשרים ומקורות מדויקים."
+      description={show.get("view") ? undefined : "רמזי גאולה מתוך סיפורים, תמונות ותיעוד, עם קשרים ומקורות מדויקים."}
       status="עולם · גילוי"
     >
       {show.get("tree") === "0" || show.get("scroll") === "0" ? null : <WorldScroll2029 />}

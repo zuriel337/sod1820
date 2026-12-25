@@ -45,6 +45,10 @@ function cleanAttribution(content, source) {
   return [...new Set(values)];
 }
 
+/** השם בלי המספר שכבר עומד לידו במדליון. השם השמור אינו משתנה. */
+export const topicDisplayTitle2029 = (title, heroNumber) => (heroNumber == null ? title
+  : title.replace(new RegExp(`^\\s*${heroNumber}\\s*[—–-]\\s*`), "").trim() || title);
+
 export function buildTopic2029Projection(finding, { sourceContext = null } = {}) {
   if (!finding || finding.kind !== "convergence" || !clean(finding?.subject?.key)) return null;
 
@@ -68,9 +72,7 @@ export function buildTopic2029Projection(finding, { sourceContext = null } = {})
     : [];
 
   const heroNumber = highlightNumbers[0] ?? anchors[0] ?? null;
-  const displayTitle = heroNumber != null
-    ? title.replace(new RegExp(`^\\s*${heroNumber}\\s*[—–-]\\s*`), "").trim() || title
-    : title;
+  const displayTitle = topicDisplayTitle2029(title, heroNumber);
 
   return {
     id: clean(finding.id) || null,

@@ -1,6 +1,7 @@
 // The page of every writer and researcher as one tree of light (337, 25.12.2026): the person is the heart of the tree, every kind of public material is a branch, and what the chosen
 // branch carries hangs along the trunk that comes down from it. One space, one row of actions, one way to go right and left (the Hall's own Steps2029). Presentation only: the
 // readers, the addresses (?section, ?item, ?sort, ?q), the permissions and the honesty of every number stay the page's own.
+import { RoyalNumber2029 } from "../../royalRoom2029/RoyalRoom2029.jsx";
 import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import CommunityHistorySeal2029 from "../../community2029/CommunityHistorySeal2029.jsx";
@@ -46,6 +47,8 @@ function Leaf({ item, method, open, onOpen, detail, reading, focusRef, solo }) {
             : words ? <p className="tl-words" data-long={words.length > 90 || undefined}>{item.href ? <Go href={item.href} onClick={opened}>{words}</Go> : words}</p>
               : picture || video ? null : <p className="tl-words">{item.href ? <Go href={item.href} onClick={opened}>{kindLabel(item)}</Go> : kindLabel(item)}</p>}
         </>;
+  // A subject is a gate, the same gate as in the World and in the page of a subject: its number in the medal and its name below.
+  if (number) return <article className="rr29-gate" id={`tl-${encodeURIComponent(item.id)}`} data-form="axis" data-open={open || undefined} ref={focusRef} tabIndex={-1}><Go href={item.href} onClick={opened}><RoyalNumber2029 value={Number(number)} /><strong>{name}</strong></Go>{more}{open ? detail(item) : null}</article>;
   const kind = !phrase && !number && !picture && !video && item.kind !== "message" ? kindLabel(item) : null;
   return <article className="tl" id={`tl-${encodeURIComponent(item.id)}`} data-form={phrase || number || value !== null ? "axis" : picture ? "picture" : "words"} data-open={open || undefined} data-solo={solo || undefined} ref={focusRef} tabIndex={-1}>{body}{kind && kind !== words ? <p className="tl-kind">{kind}</p> : null}{more}{open ? detail(item) : null}</article>;
 }
@@ -54,13 +57,15 @@ function Leaf({ item, method, open, onOpen, detail, reading, focusRef, solo }) {
 function Day({ day, dated, ...leaf }) {
   const { openId, focusRef, methods } = leaf, one = (item, solo) => <Leaf key={item.id} item={item} solo={solo} method={methods.get(item.id)} open={openId === item.id || Boolean(item.sourceRef) && openId === item.sourceRef} focusRef={openId === item.id || Boolean(item.sourceRef) && openId === item.sourceRef ? focusRef : null} {...leaf} />;
   const axis = day.items.filter((item) => item.kind === "gematria" || item.type === "topics" || Number.isSafeInteger(item.value)), rest = day.items.filter((item) => !axis.includes(item)), wall = rest.filter((item) => isPicture(item) && !wordsOf(item) && !item.communityBody && openId !== item.id && openId !== item.sourceRef), speak = rest.filter((item) => !wall.includes(item));
+  const gates = axis.filter((item) => item.type === "topics" && /^\d{1,6}\s*[—–-]\s*\S/u.test(item.title));
   // Both sides of the trunk carry about the same; a single thing stands on the trunk itself.
   const sides = [[], []], load = [0, 0]; for (const item of speak) { const side = load[1] < load[0] ? 1 : 0; sides[side].push(item); load[side] += (item.mediaUrl ? 340 : 0) + 60 + Math.min(260, wordsOf(item).length * .62); }
   return <section className="td" aria-label={dated ? bilingualDateLabel(day.date) || undefined : undefined}>
     {dated ? <h3 className="td-when"><When at={day.date} /></h3> : null}
     {speak.length > 1 ? <div className="td-sides">{sides.map((items, side) => <div key={side}>{items.map((item) => one(item))}</div>)}</div> : speak.map((item) => one(item, true))}
     {wall.length ? <div className="td-wall" data-count={Math.min(wall.length, 4)}>{wall.map((item) => one(item))}</div> : null}
-    {axis.length ? <div className="td-axis">{axis.map((item) => one(item))}</div> : null}
+    {gates.length ? <div className="r29 rr29 tr29 td-gates"><div className="rr29-gates">{gates.map((item) => one(item))}</div></div> : null}
+    {axis.length > gates.length ? <div className="td-axis">{axis.filter((item) => !gates.includes(item)).map((item) => one(item))}</div> : null}
   </section>;
 }
 
