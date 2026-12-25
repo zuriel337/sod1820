@@ -8,7 +8,7 @@ import { readPlaceRows } from "../../lib/community/communityDiscussion2029.js";
 import { deleteCommunityMessage, fetchCommunityMessageActions } from "../../lib/community/communityMessageActions.js";
 import { forgetLikeSummary, loadLikeSummary } from "../../lib/community/communityLikeSummaries.js";
 import { uploadCommunityAttachment, validateCommunityAttachment } from "../../lib/community/communityAttachments.js";
-import { clearHereDraft, communityThreadHref, composeHere, emptyHereDraft, hereKind, isPersonalPath, loadHereDraft, openKinds, placeHere, readOwnWaiting, saveHereDraft, sendFailure, setMemberLike } from "../../lib/community/hereCommunity2029.js";
+import { clearHereDraft, communityThreadHref, composeHere, emptyHereDraft, hereKind, isPersonalPath, loadHereDraft, openKinds, placeHere, placeStillClosed, readOwnWaiting, saveHereDraft, sendFailure, setMemberLike } from "../../lib/community/hereCommunity2029.js";
 import { publicSpeakerName } from "../../lib/publicIdentity.js";
 import UnifiedCommentRoom2029 from "../community2029/UnifiedCommentRoom2029.jsx";
 import CanonicalProgress from "../CanonicalProgress.jsx";
@@ -32,7 +32,8 @@ export default function HereCommunity2029({ surface, context, about = null, ends
   const auth = useAuth();
   const uid = auth.user?.id && auth.user.is_anonymous !== true ? auth.user.id : null;
   const key = place ? place.type + ":" + place.id : "";
-  const kinds = useMemo(() => openKinds(place), [key]);
+  const [closed, setClosed] = useState(false);   // a number with no public page yet takes no additions
+  const kinds = useMemo(() => closed ? [] : openKinds(place), [key, closed]);
   const [kindId, setKindId] = useState("say");
   const [draft, setDraft] = useState(emptyHereDraft);
   const [file, setFile] = useState(null);
@@ -66,8 +67,9 @@ export default function HereCommunity2029({ surface, context, about = null, ends
     setKindId(kept?.kind || "say"); setDraft(kept?.fields || emptyHereDraft());
     setFile(null); setReplyTo(null); setProblem(null); setSaid(""); setRemoving(null); setMine({}); setHearts({}); uploaded.current = null;
     setRoom({ state: "loading", rows: [] });
-    if (place) read();
-    return () => { turn.current++; };
+    let live = true; setClosed(false);
+    if (place) { read(); if (uid) placeStillClosed(place, supabase).then(result => { if (live) setClosed(result); }); }
+    return () => { live = false; turn.current++; };
   }, [key, uid, read]);
 
   const write = patch => { const next = { ...draft, ...patch }; setDraft(next); setProblem(null); setSaid(""); saveHereDraft(uid, place, kindId, next); };
@@ -163,7 +165,8 @@ export default function HereCommunity2029({ surface, context, about = null, ends
     {busy ? <CanonicalProgress compact title={kind.id === "image" && !replyTo && !uploaded.current ? "מעלה את התמונה" : "שולח"} /> : null}
     <div className="r29-btn-group"><button data-action-id="here.send" type="submit" className="r29-btn is-primary" disabled={busy} aria-busy={busy}>{busy ? "שולח…" : kind.live || replyTo ? "פרסום התגובה" : "שליחה לאישור"}</button></div>
     <p className="here-com-note">{kind.live || replyTo ? "עולה מיד." : "עולה אחרי אישור."} ציבוריים: הטקסט, השם שלך, התאריך והמקום. הדרך, השמירות והמסע נשארים פרטיים.</p>
-  </form> : <p className="here-com-note">כרגע אפשר לקרוא כאן. הכתיבה עוד לא נפתחה.</p>;
+  </form> : closed ? <><p className="here-com-note">ל־{place.id} עוד אין חומר ציבורי, ולכן עוד אי אפשר להוסיף כאן. אפשר לכתוב עליו בקהילה.</p><p className="r29-btn-group"><Link className="r29-btn is-quiet" to="/community/chat">לקהילת הרמז</Link></p></>
+    : <p className="here-com-note">כרגע אפשר לקרוא כאן. הכתיבה עוד לא נפתחה.</p>;
 
   return <div className="here-com r29" data-here-place={key}>
     {!kind && said ? <p className="r29-status" data-state="success" role="status">{said}</p> : null}

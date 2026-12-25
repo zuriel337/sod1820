@@ -124,6 +124,13 @@ export async function setMemberLike(id, on, client) {
 }
 
 export const communityThreadHref = id => "/community/chat?thread=" + encodeURIComponent(id);
+// The database refuses a number whose page is not public yet. The reader hears it before writing, from the same admission the number page itself reads.
+// An answer that did not arrive closes nothing: the server decides at send time.
+export async function placeStillClosed(place, client) {
+  if (place?.type !== "number") return false;
+  try { const { data, error } = await client.rpc("is_number_indexable", { p_value: Number(place.id) }); return !error && data === false; } catch { return false; }
+}
+
 export function sendFailure(error) {
   const reason = [error?.message, error?.error, error?.code].filter(Boolean).join(" ");
   return /rate_limited/.test(reason) ? "נשלחו כבר כמה תגובות בשעה האחרונה. אפשר לנסות שוב מאוחר יותר."

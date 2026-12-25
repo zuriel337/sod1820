@@ -21,13 +21,14 @@ const POST = { id: 5144, wp_id: null, slug: SLUG, source: "ai", link: null, titl
 const row = over => ({ id: "10000000-0000-4000-8000-000000000001", parent_id: null, origin: "community_2029", target_type: "number", target_id: "358", status: "approved", deleted_at: null, thread_hidden_at: null,
   research_state: "discussion", intent: "תצפית", author_name: "נועה", title: null, body: "רמז קיים לבדיקה", image_url: null, gematria_claim: null, reactions: {}, created_at: "2026-12-24T10:00:00Z", ...over });
 
-async function start({ member = true, width = 390, palette = "dark", refuse = null } = {}) {
+async function start({ member = true, width = 390, palette = "dark", refuse = null, closed = false } = {}) {
   const sent = [], uploads = [];
   const fx = await startFixture({
     supabase: async ({ url, body }) => {
       const p = url.pathname;
       if (p === "/rest/v1/posts" && /slug|wp_id|id=/.test(url.search) && !/order=|limit=(?:[3-9]|\d\d)/.test(url.search)) return { body: [POST] };
       if (p === "/rest/v1/site_flags") return { body: OPEN.map(key => ({ key, enabled: false, mode: null, message: null })) };
+      if (p === "/rest/v1/rpc/is_number_indexable") return { body: !closed };
       if (p === "/rest/v1/rpc/add_contribution") { if (refuse) return { status: 400, body: { code: "P0001", message: refuse } }; sent.push(JSON.parse(body)); return { body: JSON.stringify(NEW_ID) }; }
       if (p.startsWith("/storage/v1/object/gallery/community/")) { uploads.push(p.replace("/storage/v1/object/", "")); return { body: { Id: NEW_ID, Key: uploads.at(-1) } }; }
       if (p === "/rest/v1/research_contributions") {
@@ -122,6 +123,16 @@ test("a member on a number: seven kinds, the value comes from the site's engine,
     await tab.locator(".ucr-thread", { hasText: "שקיעה" }).waitFor({ timeout: 15000 });
     assert.equal(s.uploads.length, 1); assert.match(s.uploads[0], /^gallery\/community\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.png$/); assert.ok(s.sent[1].p_image_url.endsWith(s.uploads[0])); assert.equal(s.sent[1].p_body, "שקיעה\n\nצילום: דנה");
     assert.deepEqual(s.errors, []);
+  } finally { await s.close(); }
+});
+
+test("a number with no public page yet says so before anything is written", { timeout: 60000 }, async () => {
+  const s = await start({ closed: true });
+  try {
+    await s.page.goto(s.fx.origin + "/number/4307", { waitUntil: "domcontentloaded" }); await openTab(s.page);
+    const tab = panel(s.page).locator(".here-com");
+    await tab.getByText("עוד אין חומר ציבורי").waitFor({ timeout: 15000 }); await shot(s.page, "number-closed-dark");
+    assert.equal(await tab.locator(".here-com-form").count(), 0); assert.equal(await tab.getByRole("link", { name: "לקהילת הרמז" }).getAttribute("href"), "/community/chat"); assert.deepEqual(s.errors, []);
   } finally { await s.close(); }
 });
 

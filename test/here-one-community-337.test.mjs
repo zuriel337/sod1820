@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { HERE_KINDS, clearHereDraft, composeHere, emptyHereDraft, loadHereDraft, openKinds, placeHere, readOwnWaiting, saveHereDraft, sendFailure } from "../src/lib/community/hereCommunity2029.js";
+import { HERE_KINDS, clearHereDraft, composeHere, emptyHereDraft, loadHereDraft, openKinds, placeHere, placeStillClosed, readOwnWaiting, saveHereDraft, sendFailure } from "../src/lib/community/hereCommunity2029.js";
 import { PLACE_WRITE, ROOM_KIND_LABEL } from "../src/lib/community/communityDiscussion2029.js";
 import { PLACE_RULES, placeContributionDecision } from "../src/lib/community/placeContributionPolicy2029.js";
 
@@ -102,6 +102,14 @@ test("a draft comes back only to the same account on the same place, for a week,
   saveHereDraft("u1", NUMBER, "say", fields, { store, now }); clearHereDraft({ store }); assert.equal(data.size, 0);
 });
 
+test("a number whose page is not public yet is closed before the writing; no answer closes nothing, and other places are not asked", async () => {
+  const says = answer => ({ calls: 0, rpc(name, args) { this.calls++; assert.deepEqual([name, args], ["is_number_indexable", { p_value: 358 }]); return answer(); } });
+  assert.equal(await placeStillClosed(NUMBER, says(async () => ({ data: false, error: null }))), true);
+  for (const open of [async () => ({ data: true, error: null }), async () => ({ data: null, error: null }), async () => ({ data: false, error: { code: "500" } }), async () => { throw new Error("offline"); }])
+    assert.equal(await placeStillClosed(NUMBER, says(open)), false);
+  const quiet = says(async () => ({ data: false })); for (const place of [POST, { type: "topic", id: "x" }, null]) assert.equal(await placeStillClosed(place, quiet), false); assert.equal(quiet.calls, 0);
+});
+
 test("every failure keeps the text and says so in plain words", () => {
   for (const message of ["rate_limited", "client_timeout", "AUTH_REQUIRED", "denied", "anything"]) assert.match(sendFailure({ message }), /נשאר כאן|מאוחר יותר/, message);
 });
@@ -110,7 +118,7 @@ test("SOURCE: one writer, one reader, one removal; the tab is loaded on demand a
   const tab = read("src/components/experience2029/HereCommunity2029.jsx"), rules = read("src/lib/community/hereCommunity2029.js"), rail = read("src/components/experience2029/SurfaceContextRail2029.jsx");
   assert.match(tab, /addContribution\(/); assert.match(tab, /readPlaceRows\(/); assert.match(tab, /deleteCommunityMessage\(/); assert.match(tab, /uploadCommunityAttachment\(/); assert.match(tab, /<UnifiedCommentRoom2029/);
   assert.doesNotMatch(tab + rules, /\.insert\(|\.upsert\(|\.update\(|\)\.delete\(|createContext|dangerouslySetInnerHTML/);
-  assert.deepEqual([...(tab + rules).matchAll(/\.rpc\("([a-z0-9_]+)"/g)].map(m => m[1]), ["toggle_contribution_reaction"]);
+  assert.deepEqual([...(tab + rules).matchAll(/\.rpc\("([a-z0-9_]+)"/g)].map(m => m[1]), ["toggle_contribution_reaction", "is_number_indexable"]);
   assert.match(rail, /lazy\(\(\) => import\("\.\/HereCommunity2029\.jsx"\)\)/);
   assert.doesNotMatch(rail + read("src/components/experience2029/SystemFrame2029.jsx"), /^import [^\n]*(HereCommunity2029|hereCommunity2029)/m);
 });
