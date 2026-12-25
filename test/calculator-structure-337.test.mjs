@@ -12,10 +12,17 @@ test('a phrase of fifteen words stands as five rows, in order, and other counts 
 });
 
 test('the structure panel loads only when opened and asks for a reading only on a press', () => {
-  const diamond = fs.readFileSync('src/components/gematria2029/CalculatorDiamond2029.jsx', 'utf8');
+  const area = fs.readFileSync('src/components/gematria2029/CalculatorStructuresArea337.jsx', 'utf8');
   const panel = fs.readFileSync('src/components/gematria2029/CalculatorStructure2029.jsx', 'utf8');
-  assert.match(diamond, /React\.lazy\(\(\)=>import\('\.\/CalculatorStructure2029\.jsx'\)\)/);
-  assert.doesNotMatch(diamond, /import CalculatorStructure2029 from/);
+  assert.match(area, /React\.lazy\(\(\) => import\("\.\/CalculatorStructure2029\.jsx"\)\)/);
+  assert.doesNotMatch(area, /import CalculatorStructure2029 from/);
   assert.equal((panel.match(/analyze\(/g) || []).length, 1);
   assert.match(panel, /onClick=\{\(\) => run\("regular"\)\}/);
+});
+
+test('every verse offered at the foot of the calculator stands as a triangle', () => {
+  const area = fs.readFileSync('src/components/gematria2029/CalculatorStructuresArea337.jsx', 'utf8');
+  const verses = [...area.matchAll(/\["[^"]+", "([^"]+)"\]/g)].map(m => m[1]);
+  assert.equal(verses.length, 3);
+  for (const verse of verses) assert.ok(wordTriangle(hebrewWords(verse).length), verse);
 });

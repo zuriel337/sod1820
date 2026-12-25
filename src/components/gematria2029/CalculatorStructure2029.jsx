@@ -70,10 +70,10 @@ export default function CalculatorStructure2029({ words, canonical = null, locke
       </p>
       {canonical != null && !verified ? <p role="status">לא ניתן לאמת את ערכי המילים כעת.</p> : null}
       <div className="wordTriangle337-actions">
-        <button type="button" className="r29-btn" disabled={!!shown.busy || !verified || locked || readOnly} onClick={() => run("regular")}>
+        <button type="button" disabled={!!shown.busy || !verified || locked || readOnly} onClick={() => run("regular")}>
           <RoyalHeading label={shown.busy === "regular" ? "מנתח…" : "ניתוח המבנה"} />
         </button>
-        {user?.id ? <button type="button" className="r29-btn" disabled={!!shown.busy || !verified || locked || readOnly} onClick={() => run("deep")}>
+        {user?.id ? <button type="button" disabled={!!shown.busy || !verified || locked || readOnly} onClick={() => run("deep")}>
           {shown.busy === "deep" ? "מעמיק…" : "ניתוח עמוק"}
         </button> : null}
       </div>
@@ -81,7 +81,7 @@ export default function CalculatorStructure2029({ words, canonical = null, locke
       {shown.text ? <div className="wordTriangle337-reading" aria-live="polite">
         <small>פרשנות, לא תוצאת חישוב</small>
         {paragraphs(shown.text).map((line, index) => <p key={index}>{line}</p>)}
-        {!shown.busy ? <button type="button" className="r29-btn" onClick={() => run("regular", true)}>זווית אחרת</button> : null}
+        {!shown.busy ? <button type="button" onClick={() => run("regular", true)}>זווית אחרת</button> : null}
       </div> : null}
       {shown.miss ? <p role="status">{shown.miss}</p> : null}
     </section>
