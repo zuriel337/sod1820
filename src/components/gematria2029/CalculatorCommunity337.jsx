@@ -8,7 +8,8 @@ const addDays = (day, n) => new Date(Date.parse(day + "T00:00:00Z") + n * 864e5)
 
 function weekOf(rhythm) {
   if (rhythm?.version !== 1 || !rhythm.through) return null;
-  const bars = Array.from({ length: DAYS }, (_, i) => Number(rhythm.cal?.[addDays(rhythm.through, i - DAYS + 1)]) || 0);
+  // a day's list has one entry for every share that opened a conversation; replies are not counted as shares
+  const bars = Array.from({ length: DAYS }, (_, i) => String(rhythm.threads?.[addDays(rhythm.through, i - DAYS + 1)] ?? "").split(",").filter(Boolean).length);
   const week = bars.slice(-7).reduce((sum, n) => sum + n, 0);
   return week ? { week, bars, top: Math.max(...bars) } : null;
 }
