@@ -75,7 +75,7 @@ const STATES = [
   { state: 'archive, one year', path: '/archive?year=2026', ids: ['archive.all', 'archive.year', 'archive.open'] },
   { state: 'findings', path: '/findings', ids: ['findings.books', 'findings.codes'] },
   { state: 'topic', path: `/topic/${TOPIC.slug}`, ids: ['topic.number', 'topic.raziel', 'topic.anchor', 'topic.equation', 'topic.value', 'topic.post', 'topic.related', 'topic.world', 'topic.lead', 'topic.step', 'share.open'] },
-  { state: 'hall', path: '/heichal', ids: ['hall.search', 'hall.ask', 'hall.walk', 'hall.try', 'hall.wing', 'hall.journey', 'hall.home'] },
+  { state: 'hall', path: '/heichal', ids: ['hall.search', 'hall.ask', 'hall.walk', 'hall.try', 'hall.tool', 'hall.tools', 'hall.wing', 'hall.journey', 'hall.home'] },
   { state: 'hall, a wing', path: '/heichal?wing=labs', ids: ['hall.search', 'hall.room', 'hall.all', 'hall.crumb'] },
   { state: 'hall, a room', path: '/heichal?wing=labs', reach: press('hall.room'), ids: ['hall.return', 'hall.crumb'] },
   { state: 'hall, the research table', path: '/heichal?workspace=research', ids: ['hall.gates'] },
