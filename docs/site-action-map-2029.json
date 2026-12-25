@@ -11456,7 +11456,8 @@
   },
   "community_rhythm_v1": {
    "routes": [
-    "/stats"
+    "/stats",
+    "/code"
    ],
    "tests": [
     "test/research-metrics-2029.test.mjs"
@@ -11464,7 +11465,8 @@
   },
   "research_findings_list_v1": {
    "routes": [
-    "/stats"
+    "/stats",
+    "/code"
    ],
    "tests": [
     "test/research-metrics-2029.test.mjs"
@@ -11472,7 +11474,8 @@
   },
   "research_findings_v1": {
    "routes": [
-    "/stats"
+    "/stats",
+    "/code"
    ],
    "tests": [
     "test/research-metrics-2029.test.mjs"
@@ -11698,30 +11701,6 @@
    ],
    "tests": [
     "test/raziel-safe-actions-preview.test.mjs"
-   ]
-  },
-  "community_rhythm_v1": {
-   "routes": [
-    "/code"
-   ],
-   "tests": [
-    "test/research-metrics-2029.test.mjs"
-   ]
-  },
-  "research_findings_list_v1": {
-   "routes": [
-    "/code"
-   ],
-   "tests": [
-    "test/research-metrics-2029.test.mjs"
-   ]
-  },
-  "research_findings_v1": {
-   "routes": [
-    "/code"
-   ],
-   "tests": [
-    "test/research-metrics-2029.test.mjs"
    ]
   },
   "account_link_begin_v1": {
