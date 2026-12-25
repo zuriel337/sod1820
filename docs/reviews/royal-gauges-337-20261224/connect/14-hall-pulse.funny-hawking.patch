@@ -151,18 +151,18 @@ index 0000000000..402acf3db4
 +@keyframes hp337-come{from{opacity:0}}
 +@media (forced-colors:active){.hp337-light{display:none}.hp337-thread>li::after,.hp337-words:not(:empty)::before{background:Highlight;forced-color-adjust:none}#hall21 .hp337 .hp337-thread>li::before{background:CanvasText}}
 diff --git a/src/components/heichal/royal20/Hall.jsx b/src/components/heichal/royal20/Hall.jsx
-index 9f6f3d96eb..8bf7d53121 100644
+index 6cf199f8c9..a8c32c1ada 100644
 --- a/src/components/heichal/royal20/Hall.jsx
 +++ b/src/components/heichal/royal20/Hall.jsx
-@@ -12,6 +12,7 @@ import {useAuth} from "../../../lib/AuthContext.jsx"
- import "./gates.css"
- import "../writing.css"
+@@ -14,6 +14,7 @@ import "../writing.css"
  import HallRow2029 from "../HallRow2029.jsx"
+ import {hallVars} from "../roomColours.js"
+ import {useThemePreset} from "../../../lib/themePreset2029.js"
 +import {HallThread,HallLight,HallWords,useHallLights} from "../../gauges2029/HallPulse2029.jsx"
  // The rest of the site for the same words, from the one site search (package 17); it loads with the first typed letter.
  const SiteResults=React.lazy(()=>import("../../experience2029/SiteSearch2029.jsx").then(m=>({default:m.SiteSearchInline2029})))
  // The line of research at the head of the Hall. It is shown while the laboratory of discovery is open (hallRegistrations2029.js).
-@@ -39,10 +40,11 @@ function Motif({r}){
+@@ -41,10 +42,11 @@ function Motif({r}){
   }
   return emblem(r.icon)
  }
@@ -176,7 +176,7 @@ index 9f6f3d96eb..8bf7d53121 100644
   <p>{r.summary}</p>
   {open?<>
   {page&&<Link data-action-id="hall.enter" className="enter21" to={page.to}>{page.cta}<Arrow/></Link>}
-@@ -56,12 +58,12 @@ function Detail({r,run,open}){
+@@ -58,12 +60,12 @@ function Detail({r,run,open}){
   </div>
  }
  
@@ -192,7 +192,7 @@ index 9f6f3d96eb..8bf7d53121 100644
   </section>
  )
  }
-@@ -73,7 +75,7 @@ export default function Hall({go,openWorkspace}){
+@@ -75,7 +77,7 @@ export default function Hall({go,openWorkspace}){
   const nav=useNavigationType()
   React.useLayoutEffect(()=>{if(nav==="PUSH")window.scrollTo({top:0,behavior:"instant"})},[location.key,nav])
   const [query,search]=useState(''),court=React.useRef(null)
@@ -201,7 +201,7 @@ index 9f6f3d96eb..8bf7d53121 100644
   const room=allRooms.find(r=>r.id===(params.get('lab')||params.get('room')))
   const wing=room ? wingOf(room) : open.find(w=>w.id===params.get('wing'))
   // The way back from a room: its wing, or the Hall itself when the wing holds nothing else that is open.
-@@ -92,19 +94,20 @@ export default function Hall({go,openWorkspace}){
+@@ -94,19 +96,20 @@ export default function Hall({go,openWorkspace}){
   const found=clean(query)?findRooms(query,locks):null
   const books=!room&&inBooks(wing,locks),direct=straight(room,base,locks)
   const list=found||listed(wing,locks)
@@ -211,7 +211,7 @@ index 9f6f3d96eb..8bf7d53121 100644
   if(direct)return <Navigate replace to={direct} state={state}/>
   const up=<button data-action-id="hall.crumb" onClick={()=>select()}>{!room&&<Icon name="back" size={16}/>}היכל המחקר</button>
   return <>{books&&<React.Suspense fallback={<div className="src-wait"/>}><Sources title={wing.title} up={up} state={state}/></React.Suspense>}
-  <section id="hall21" dir="rtl"><div className={'court21 '+(wing?'wing21-'+wing.id:'home21')}><div className={books?"gate-body src-tools":"gate-body"} ref={court}>
+  <section id="hall21" dir="rtl" style={hallVars(light)}><div className={'court21 '+(wing?'wing21-'+wing.id:'home21')}><div className={books?"gate-body src-tools":"gate-body"} ref={court}>
   {wing&&!books?<div className="crumb21">{up}{room&&back&&<><span aria-hidden="true"><bdi dir="ltr">‹</bdi></span><button onClick={()=>select(wing)}>{wing.title}</button></>}</div>:null}
 - {room?<section className="detail21" data-room={room.id}><h1>{room.title}{badge(room)}</h1><Detail r={room} run={run} open={roomOpen(room.id,locks)}/><Steps2029 label="בין חדרי האגף" {...around(listed(open.find(w=>w.id===wing.id),locks),room.id,id=>select(wing,allRooms.find(r=>r.id===id)))} first="החדר הראשון" last="החדר האחרון"><button data-action-id="hall.return" className="return21" onClick={()=>select(back)}>חזרה אל {upTo}</button></Steps2029></section>:<>
 + {room?<section className="detail21" data-room={room.id}><h1>{room.title}{badge(room)}</h1><Detail r={room} run={run} open={roomOpen(room.id,locks)} lit={lit}/><Steps2029 label="בין חדרי האגף" {...around(listed(open.find(w=>w.id===wing.id),locks),room.id,id=>select(wing,allRooms.find(r=>r.id===id)))} first="החדר הראשון" last="החדר האחרון"><button data-action-id="hall.return" className="return21" onClick={()=>select(back)}>חזרה אל {upTo}</button></Steps2029></section>:<>
@@ -224,7 +224,7 @@ index 9f6f3d96eb..8bf7d53121 100644
   {!found&&!books&&<HallRow2029 title={wing?wing.title+" · היכל המחקר":undefined}/>}
   {found||wing?<section className="rooms21">
   {found?<small role="status">{found.length?(found.length===1?'כלי אחד מתאים':found.length+' כלים מתאימים'):'אין בהיכל כלי בשם הזה'}</small>:null}
-@@ -113,7 +116,7 @@ export default function Hall({go,openWorkspace}){
+@@ -115,7 +118,7 @@ export default function Hall({go,openWorkspace}){
   {found?<React.Suspense fallback={null}><SiteResults at="hall" query={query} go={go} field={court} except={listedHere}/></React.Suspense>:null}
   <button data-action-id="hall.all" className="return21" onClick={()=>select()}>כל שערי ההיכל</button>
   </section>:<>
