@@ -31,7 +31,7 @@ function BoardSeat() {
 }
 
 /** The gate of the activity hall: its pillars are the sections of the window above it. */
-function HallGate({ sections, hours, latest }) {
+function HallGate({ sections, hours, latest, onOpen }) {
   const [open, setOpen] = useState(false), [able] = useState(() => evaluateS4Capability().ok), top = sections.slice(0, 11), max = top[0]?.views || 1;
   if (!top.length || !able) return null;
   // The tallest stands in the middle.
@@ -41,7 +41,7 @@ function HallGate({ sections, hours, latest }) {
     {open ? <ErrorBoundary2029 fallback={<p role="status">ההיכל לא נפתח הפעם. כל הנתונים שלו מופיעים בהמשך.</p>}><Suspense fallback={<CanonicalProgress compact title="פותח את היכל הפעילות" phase="טוען את ההיכל" />}><ActivityHall hours={hours} latest={latest} sections={SECTIONS} bots={BOTS} onClose={() => setOpen(false)} /></Suspense></ErrorBoundary2029>
       : <div className="stats29-gate"><div className="stats29-gate-row" aria-hidden="true">{row.map(x => <i key={x.section} style={{ "--k": Math.max(.06, x.views / max) }} />)}</div>
         <p>כל הפעילות באתר כהיכל אחד בתלת־ממד: עמוד לכל מדור, מנורה לכל מספר נחקר, נר לכל דף שנפתח.</p>
-        <button type="button" className="r29-btn is-primary" data-hall-open="true" onClick={() => setOpen(true)}>להיכנס להיכל</button></div>}
+        <button type="button" className="r29-btn is-primary" data-hall-open="true" onClick={() => { onOpen(); setOpen(true); }}>להיכנס להיכל</button></div>}
   </section>;
 }
 
@@ -97,10 +97,13 @@ export default function Stats2029Page() {
   const [manual, setManual] = useState(null), [round, setRound] = useState(0);
   // The weekly trend (ZURIEL 25.11.2026): this week against the week before, from the SAME reader and its cache: the 168h payload and the 720h payload
   // (the average week before = (720h minus 168h) over the number of weeks that is). Independent of the window buttons above; a part without data is left out, never drawn as zero.
-  const center = useDiscoveryCenter();
+  // The discoveries are the slowest answers of the page and stand far below its top: they are asked for when a reader comes toward them (or opens the hall), and not in the first second beside everything else.
+  const [wanted, setWanted] = useState(false), center = useDiscoveryCenter(wanted), want = useCallback(() => setWanted(true), []), nearing = useRef(null);
   // The discovery slot is the one block that can change height after the page is drawn (a late answer); a reader below it keeps their place (src/lib/keepReadingPlace2029.js).
   const stopKeeping = useRef(null);
-  const slotRef = useCallback(node => { stopKeeping.current?.(); stopKeeping.current = node ? keepReadingPlace(node) : null; }, []);
+  const slotRef = useCallback(node => { stopKeeping.current?.(); stopKeeping.current = node ? keepReadingPlace(node) : null;
+    nearing.current?.disconnect(); if (!node) return; if (!window.IntersectionObserver) { want(); return; }
+    nearing.current = new IntersectionObserver(list => { if (list.some(e => e.isIntersecting)) { nearing.current.disconnect(); want(); } }, { rootMargin: "1600px" }); nearing.current.observe(node); }, [want]);
   const [weekly, setWeekly] = useState(null);
   const [before, setBefore] = useState(null);
   // The page appears ONCE (27-28.11.2026, mobile jump): the pulse, the weekly trend, the corpus tiles, the week before and the discovery center are separate readers that
@@ -162,7 +165,7 @@ export default function Stats2029Page() {
       {!open && !state.failed ? <CanonicalProgress compact title="טוען את נתוני האתר" phase={manual ? "קורא את הטווח שנבחר" : "בוחר את הטווח הקצר ביותר שיש בו נתונים מלאים"} /> : null}
       {state.failed ? <p className="stats29-retry" role="status">הנתונים לא נקראו הפעם. <button type="button" className="r29-btn is-quiet" data-stats-retry="true" onClick={() => setRound(n => n + 1)}>לנסות שוב</button></p> : null}
       {d && open ? <>
-        <HallGate sections={sections} hours={r.hours} latest={center.model?.latest} />
+        <HallGate sections={sections} hours={r.hours} latest={center.model?.latest} onOpen={want} />
         <section className="stats29-block" aria-labelledby="stats29-site">
           <h2 id="stats29-site">האתר במספרים · {r.label}</h2>
           <div className="stats29-grid">
@@ -199,6 +202,7 @@ export default function Stats2029Page() {
           <h2 id="stats29-discoveries">גילויים ותרומות</h2>
           <div className="stats29-dc-slot" data-dc-state={center.status} ref={slotRef}>
           {center.status === "loading" ? <p className="stats29-dc-wait" role="status">טוען את הגילויים והתרומות…</p> : null}
+          {center.status !== "loading" && !center.model ? <p className="stats29-retry" role="status">הגילויים לא נקראו הפעם. <button type="button" className="r29-btn is-quiet" data-center-retry="true" onClick={center.reload}>לנסות שוב</button></p> : null}
           <DiscoveryTotals totals={center.totals} />
           <DiscoveryFeatured featured={center.model?.featured} featuredWith={center.model?.featuredWith} mode="stats" />
           {center.model?.latest.length || center.model?.contributions.length ? <div className={`dc29-grid${center.model.latest.length && center.model.contributions.length ? "" : " dc29-one"}`}>
@@ -218,7 +222,7 @@ export default function Stats2029Page() {
               <Tile value={d.publications?.approved_convergences} label="התכנסויות שאושרו" to="/world" />
             </div>
         </section>
-        {center.model?.writers.length ? <section className="stats29-block" aria-labelledby="stats29-writers"><Fold id="stats29-writers" title="כותבים פעילים" hint={center.model.writers.filter(w => !w.siteAccount && w.name).slice(0, 3).map(w => w.name).join(", ")}><DiscoveryWriters writers={center.model.writers} bare /></Fold></section> : null}
+        {center.model?.writers.length ? <section className="stats29-block" aria-labelledby="stats29-writers"><Fold id="stats29-writers" title="כותבים פעילים" hint={center.model.writers.filter(w => !w.siteAccount && w.name).slice(0, 3).map(w => w.name).join(", ")}><DiscoveryWriters writers={center.model.writers} bare /></Fold></section> : center.status === "loading" ? <div className="stats29-writers-wait" aria-hidden="true" /> : null}
         {crawlers?.by_bot?.length ? <section className="stats29-block" aria-labelledby="stats29-bots">
           <Fold id="stats29-bots" title="גוגל וסורקי בינה מלאכותית" hint={crawlers.by_bot.slice(0, 3).map(x => (BOTS[x.bot] || x.bot).split(" · ")[0]).join(", ")}>
           <p className="stats29-note">מכונות, לא אנשים: דפים שהוגשו לסורקים של מנועי חיפוש ובינה מלאכותית. נספר בקצה האתר.</p>

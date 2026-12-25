@@ -20,7 +20,7 @@ test("a round in which every window failed is said, with another try, and is nev
 
 test("the board is one more seat of the one family: searches first, the community last, no reader of its own", () => {
   const spec = GAUGE_SCREENS.stats;
-  assert.equal(spec.top, "searches"); assert.deepEqual(spec.reads, ["pulse", "trends", "findings", "rhythm"]);
+  assert.equal(spec.top, "searches"); assert.deepEqual([...spec.reads, ...spec.later], ["pulse", "trends", "findings", "rhythm"]);
   assert.deepEqual(formsFor(gaugeFacts({ screen: "stats" })), [], "nothing measured, nothing drawn");
   assert.match(page, /<RoyalGaugeSlot2029 key=\{round\} screen="stats" height="auto"/);
   const at = ["sb337-search", "sb337-asked", "sb337-found", "sb337-rhythm"].map(id => board.indexOf(`aria-labelledby="${id}"`));
@@ -66,4 +66,16 @@ test("the short page (25.12.2026): four details wait closed, nothing is removed,
   assert.match(page, /state === "failed" \? <p className="stats29-retry"[\s\S]{0,260}state === "ready" \? children : <CanonicalProgress/); assert.match(page, /onOpen=\{load\}/, "what was opened is asked for only after a press");
   assert.match(page, /filter\(w => !w\.siteAccount && w\.name\)/, "the account of the site is not named in the line of the fold");
   assert.doesNotMatch(board, /form="trend"/); assert.ok(!GAUGE_SCREENS.stats.deep.includes("trend")); assert.match(page, /className="stats29-pair"/);
+});
+
+test("a slow answer never holds a quick one (ZURIEL 25.12.2026: why was the page slow)", () => {
+  const read = p => readFileSync(new URL(`../src/${p}`, import.meta.url), "utf8");
+  const models = read("components/gauges2029/gaugeModels2029.js"), hook = read("components/gauges2029/useGaugeFacts2029.js"), board = read("components/gauges2029/StatsBoard2029.jsx"), page = read("pages/Stats2029Page.jsx");
+  assert.match(models, /stats: \{[^}]*reads: \["pulse", "trends"\], later: \["findings", "rhythm"\]/);
+  assert.ok(hook.indexOf("(spec.later || [])") < hook.indexOf("await read(spec.reads)"), "the slow reads leave together with the quick ones");
+  for (const band of ["findings", "rhythm"]) assert.match(board, new RegExp(`waiting\\.includes\\("${band}"\\) \\? <Waiting`));
+  // The discoveries (two to eight seconds on the server) are asked for on the way to them, and a failure is said with another try.
+  assert.match(page, /useDiscoveryCenter\(wanted\)/);
+  assert.match(page, /rootMargin: "1600px"/);
+  assert.match(page, /!center\.model \? <p className="stats29-retry"[\s\S]{0,200}center\.reload/);
 });

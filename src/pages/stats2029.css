@@ -105,3 +105,4 @@ a.stats29-tile:hover span{text-decoration:underline;text-underline-offset:4px}
 .stats29-pair i+i{block-size:4px;background:color-mix(in srgb,var(--s29-accent-text) 60%,transparent)}
 @media (min-width:900px){.stats29-trends{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 36px}}
 @media (prefers-reduced-motion:reduce){.stats29-fold>summary::after{transition:none}}
+.stats29-writers-wait{block-size:61px} /* the closed line of the writers, while the discoveries are on their way */

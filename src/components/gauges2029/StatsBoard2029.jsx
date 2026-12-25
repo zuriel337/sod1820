@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import RoyalGauge2029 from "./RoyalGauges2029.jsx";
 import { useGaugeFacts } from "./useGaugeFacts2029.js";
 import { israelHour } from "./RoyalGaugeTop2029.jsx";
+import CanonicalProgress from "../CanonicalProgress.jsx";
 import { gaugeNote, gaugeSentence, he } from "./gaugeModels2029.js";
 import { evaluateS4Capability } from "../../lib/spatial/gpuCapability.js";
 import { isAnon, onAnonChange } from "../../lib/privacy.js";
@@ -30,6 +31,9 @@ function Gauge({ form, facts, high, note = true, title = null, hour = null }) {
     <figcaption>{DRAWN.has(form) ? <span className="sr-only">{gaugeSentence(form, facts)}</span> : <b>{gaugeSentence(form, facts)}</b>}{note ? <span>{gaugeNote(form, facts)}</span> : null}</figcaption>
   </figure>;
 }
+/** A band whose answer is still on its way: its name and its full place, so nothing below it moves when it lands. */
+const Waiting = ({ band, title }) => <section className="sb337-band is-waiting" data-waiting={band}><h2>{title}</h2><CanonicalProgress compact title="קורא נתונים" phase={title} /></section>;
+const FOUND = "מהקליטה ועד הפרסום", RHYTHM = "הקצב של הקהילה";
 const Doors = ({ children }) => <p className="sb337-doors">{children}</p>;
 
 function Asked({ trends }) {
@@ -38,9 +42,9 @@ function Asked({ trends }) {
 }
 
 export default function StatsBoard2029({ readers, onState = null }) {
-  const { facts } = useGaugeFacts("stats", { readers, open: true }), [hidden, setHidden] = useState(isAnon), [hall, setHall] = useState(false);
+  const { facts, waiting } = useGaugeFacts("stats", { readers, open: true }), [hidden, setHidden] = useState(isAnon), [hall, setHall] = useState(false);
   useEffect(() => onAnonChange(setHidden), []);
-  const f = facts, any = Boolean(f && (f.searches || f.trends || f.findings || f.clock));
+  const f = facts, any = Boolean(f && (f.searches || f.trends || f.findings || f.clock || waiting.length));
   useEffect(() => { if (f) onState?.(any ? "ready" : "none"); }, [f, any, onState]);
   if (!any) return null;
   const three = Boolean(f.findings) && evaluateS4Capability().ok, stages = <RoyalGauge2029 form="stages" facts={f} />;
@@ -61,17 +65,17 @@ export default function StatsBoard2029({ readers, onState = null }) {
       <Asked trends={f.trends} />
     </section> : null}
     {f.findings ? <section className="sb337-band" aria-labelledby="sb337-found">
-      <h2 id="sb337-found">מהקליטה ועד הפרסום</h2>
+      <h2 id="sb337-found">{FOUND}</h2>
       {hall && three ? <figure className="sb337-gauge is-wide"><Suspense fallback={stages}><Pillars facts={f} fallback={stages} /></Suspense><figcaption><b>{gaugeSentence("stages", f)}</b><span>{gaugeNote("stages", f)}</span></figcaption></figure> : <Gauge form="stages" facts={f} high={280} />}
       <Gauge form="states" facts={f} high={120} title="מצב האישור" />
       <Doors>{three ? <button type="button" aria-pressed={hall} onClick={() => setHall(v => !v)}>{hall ? "חזרה לציור" : "העמודים בתלת־ממד"}</button> : null}<Link to="/world">לעץ המחקר</Link></Doors>
-    </section> : null}
+    </section> : waiting.includes("findings") ? <Waiting band="findings" title={FOUND} /> : null}
     {f.clock ? <section className="sb337-band is-three" aria-labelledby="sb337-rhythm">
-      <h2 id="sb337-rhythm">הקצב של הקהילה</h2>
+      <h2 id="sb337-rhythm">{RHYTHM}</h2>
       <Gauge form="clock" facts={f} high={300} hour={israelHour()} />
       {f.week ? <Gauge form="week" facts={f} high={270} /> : null}
       {f.days ? <Gauge form="pulse" facts={f} high={210} /> : null}
       <Doors><Link to="/community">לקהילה</Link></Doors>
-    </section> : null}
+    </section> : waiting.includes("rhythm") ? <Waiting band="rhythm" title={RHYTHM} /> : null}
   </div>;
 }
