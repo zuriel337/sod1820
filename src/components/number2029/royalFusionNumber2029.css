@@ -424,9 +424,10 @@
  & button.rf-tile[aria-pressed=true] svg{color:#fff}
  & .rf-textzone form input{--panel:color-mix(in srgb,#4a87e0 18%,var(--bg));--line:color-mix(in srgb,var(--rf-g) 75%,var(--bg));background-color:var(--panel);border:1px solid var(--line)}
  & .rf-textzone form input::placeholder{color:var(--rf-muted);opacity:1}
- & .rf-textzone form button{--panel:color-mix(in srgb,var(--rf-g) 24%,var(--bg));--line:var(--rf-g);background-color:var(--panel);border:1px solid var(--line)}
+ & .rf-textzone form button{--panel:color-mix(in srgb,#8f6c1f 60%,var(--bg));--line:var(--rf-g);background-color:var(--panel);border:1px solid var(--line)}
  & .rf-reel>div button{--panel:color-mix(in srgb,#4a87e0 22%,var(--bg));--line:color-mix(in srgb,#6fa0ee 55%,var(--bg));background:var(--panel);border:1px solid var(--line)}
- & .rf-reel>div button[aria-pressed=true]{background:color-mix(in srgb,var(--rf-g) 28%,var(--bg));border-color:var(--rf-g);box-shadow:inset 0 -2px var(--rf-g)}
+ & .rf-reel>div button[aria-pressed=true]{background:color-mix(in srgb,#8f6c1f 60%,var(--bg));border-color:var(--rf-g);box-shadow:inset 0 -2px var(--rf-g)}
+ & .rf-parts .sod29-take-apart-entry{justify-content:center}
  & .rf-parts .rf-cell{--cell:var(--family);--panel:color-mix(in srgb,var(--cell) 26%,var(--bg));--line:color-mix(in srgb,var(--cell) 80%,var(--bg));background:linear-gradient(165deg,color-mix(in srgb,var(--cell) 22%,transparent),transparent),var(--panel);border:1px solid var(--line)}
  & .rf-parts .rf-leaves .rf-cell{--cell:#c9973f}
  & .rf-parts .rf-leaves~.rf-leaves .rf-cell{--cell:#9a6fd0}
