@@ -42,7 +42,13 @@ export default function ResearchActions2029({expression,method,label,result,root
   const detail={option:"השם והתוצאה",url:"https://sod1820.co.il"+focused,
     title:expression+" · "+value+" · "+(label==="רגיל"||method==="רגיל"?"גימטריה רגילה":label||method)};
   const choices=focused?[detail,simple,{...detail,option:"כולל הפירוט",url:detail.url+"#rf-parts"}]:[simple];
-  const calculator=()=>shell.go("/gematria?"+new URLSearchParams({q:expression||String(value),...(method?{m:method}:{})}));
+  // When this same calculation was opened from the calculator, the button goes back to that exact place (ZURIEL 25.12.2026).
+  // On a phone the header has no return button, so this is the visible way back.
+  const calculator=()=>{
+    const back=research.context?.returnTo, from=back?.selection;
+    if(back?.lens==="gematria" && from?.expression===expression && from?.method===method && from?.resultValue===value && shell.returnExact) return shell.returnExact();
+    shell.go("/gematria?"+new URLSearchParams({q:expression||String(value),...(method?{m:method}:{})}));
+  };
   if(!valid)return <div className="research337" role="status"><small>ממתינים לתוצאת החישוב…</small></div>;
   return <div className="research337" role="group" aria-label="פעולות מחקר" dir="rtl">
     <PersonalSaveButton2029 royal compact entity={finding}/>
