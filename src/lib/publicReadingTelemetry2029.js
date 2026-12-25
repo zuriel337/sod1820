@@ -46,6 +46,15 @@ export function readingVisitBody(body) {
   return true;
 }
 
+// One settled search for the private search wall (log_search_2029, ZURIEL 21.11.2026): the words, their regular value and where
+// they were typed. The same limits the database function keeps; no visitor, session or address travels with it.
+export function readingSearchBody(body) {
+  if (!body || typeof body !== "object" || Array.isArray(body) || Object.keys(body).sort().join(",") !== "p_source,p_term,p_value"
+    || !["gematria", "els", "site"].includes(body.p_source)) return false;
+  return typeof body.p_term === "string" && body.p_term.length <= 120 && /[א-תA-Za-z0-9]/.test(body.p_term)
+    && (body.p_value === null || Number.isInteger(body.p_value) && body.p_value >= 0 && body.p_value <= 2147483647);
+}
+
 // Page engagement (ingest_event, surface=page, event_type=engagement). Anonymous like RUM:
 // no visitor/session identity, normalized route label and bounded timing counters only.
 export function readingEngagementBody(body) {
