@@ -108,10 +108,11 @@ test("alive (ZURIEL 25.11.2026): the server's own newest event time is carried, 
   assert.equal(pulseLineModel({ ...pulse168(), latest_event: "2026-11-25T14:00:00+00:00" }).latestAt, "2026-11-25T14:00:00+00:00");
   assert.equal(pulseLineModel({ ...pulse168(), latest_event: "not a time" }).latestAt, null);
   const home = fsSync.readFileSync("src/components/experience2029/HomeComposition2029.jsx", "utf8");
-  assert.ok(home.indexOf("<PostLatestUpdates2029 home") < home.indexOf("<NowPulseLineSlot2029"), "pulse line after the updates");
-  assert.match(home, /summaryAdmitted \? <NowPulseLineSlot2029/);
-  assert.match(home, /<NowPulseLineSlot2029 onOpen=\{openHref\} fullDates/);
-  assert.ok(home.indexOf("data-home-pulse-statistics") < home.indexOf("<NowPulseLineSlot2029"), "pulse is inside bottom statistics");
+  assert.ok(home.indexOf("<PostLatestUpdates2029 home") > 0 && home.indexOf("<PostLatestUpdates2029 home") < home.indexOf("<RoyalGaugeSlot2029"), "pulse line after the updates");
+  // ZURIEL 25.12.2026: the line of the Home is the shared gauge of the whole site; its sheet says when the last activity was, with both calendars.
+  assert.match(home, /summaryAdmitted \? <RoyalGaugeSlot2029 screen="home"/);
+  assert.match(fsSync.readFileSync("src/components/gauges2029/RoyalGaugeDepth2029.jsx", "utf8"), /פעילות אחרונה \{recordTimeLabel\(facts\.activity\.latestAt, "relative"\)\}/);
+  assert.ok(home.indexOf("data-home-pulse-statistics") < home.indexOf("<RoyalGaugeSlot2029"), "pulse is inside bottom statistics");
 });
 
 test("Now keeps relative activity time and Home opts into both full calendars", async () => {
