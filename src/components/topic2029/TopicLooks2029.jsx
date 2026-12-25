@@ -129,7 +129,7 @@ export function TopicVeil2029({ view, stage, hrefFor, at, change, year }) {
       </div>}
       {view.chosen.length > 1 && <div className="tl29-picks" role="group" aria-label="הנבחרים">
         <button type="button" className="r29-btn is-quiet" onClick={() => go(index - 1)}>הקודם</button>
-        <div>{view.chosen.map((one, i) => <button key={one.id} type="button" aria-pressed={i === index} aria-label={`נבחר ${i + 1}, ${topicRecordTitle2029(one)}`} onClick={() => go(i)}><img src={picture(one, 160)} alt="" loading="lazy" decoding="async" /></button>)}</div>
+        <div>{view.chosen.map((one, i) => <button key={one.id} type="button" aria-pressed={i === index} aria-label={`נבחר ${i + 1}, ${topicRecordTitle2029(one)}`} onClick={() => go(i)}>{one.url ? <img src={picture(one, 160)} alt="" loading="lazy" decoding="async" /> : i + 1}</button>)}</div>
         <button type="button" className="r29-btn is-quiet" onClick={() => go(index + 1)}>הבא</button>
       </div>}
       <div className="tl29-table">

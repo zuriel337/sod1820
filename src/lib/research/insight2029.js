@@ -57,11 +57,13 @@ export function insightPairs2029(original, edit) {
   });
 }
 
+const computed = ({ phrase, method }) => { try { return METHODS.find((one) => one.key === method).fn(phrase); } catch { return null; } };
 /** הגימטריות שנכתבו בתובנה: ביטוי שהמנוע הקנוני נתן לו בדיוק את המספר שנכתב לידו. לפי הסדר שבו נכתבו. */
 export function insightSums2029(text) {
   const found = new Map();
   for (const line of String(text ?? "").split("\n")) for (const part of researchTextParts2029(line)) {
-    if (part.expression && part.method && part.value > 9 && !found.has(part.phrase)) found.set(part.phrase, { phrase: part.phrase, value: part.value, method: part.method });
+    // שיטה שנכתבה ליד המספר אינה הוכחה: המנוע מחשב שוב, ורק מה שיצא שווה נקרא גימטריה
+    if (part.expression && part.method && part.value > 9 && !found.has(part.phrase) && computed(part) === part.value) found.set(part.phrase, { phrase: part.phrase, value: part.value, method: part.method });
   }
   return [...found.values()];
 }

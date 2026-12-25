@@ -14,8 +14,8 @@ const FIELDS = "id,text,image_url,thumb_url,channel,status,page_only,expires_at,
 const ISRAEL_DAY = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem", year: "numeric", month: "2-digit", day: "2-digit" });
 
 /** שורה ציבורית -> רמז לזרם, או null. המספרים הם רק אלה שנכתבו בטקסט ליד ביטוי ("גמר = 243"), לפי הסדר שבו נכתבו. */
-export function streamMessage2029(row, { now = Date.now(), words = false } = {}) {
-  const label = STREAM_MESSAGE_CHANNELS_2029[row?.channel];
+export function streamMessage2029(row, { now = Date.now(), words = false, channels = STREAM_MESSAGE_CHANNELS_2029 } = {}) {
+  const label = channels[row?.channel];
   if (!label || row.group_source_intake_public === true) return null;
   const item = publicChannelToSystemItem(row, { now });
   if (!item?.fullText || (words ? row.image_url : publicStorageMedia(item.mediaHref)?.kind !== "image")) return null;

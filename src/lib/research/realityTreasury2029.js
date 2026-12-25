@@ -48,6 +48,7 @@ export const TREASURY_KINDS_2029 = Object.freeze([
 // רק תמונות שאין תאריך בכותרת שלהן ויש תבנית תאריך בטקסט הקיים שלהן. קריאה בלבד, בלי הפעלת OCR.
 const DATE_LIKE = "[0-9] *[./-] *[0-9]{1,2} *[./-] *[0-9]{2}";
 const PUBLIC_EXTRA_FIELDS = "id,tags,importance";
+const WORDS_FIELDS = "id,gallery_id,wp_gallery_id,image_url,thumb_url,ordering,published,min_tier,curator_hidden,occurred_at,created_at,date_derived:ocr_meta->>date_derived,stream_at,name,description,primary_value,all_values,related_values,image_type,source,tags,importance";
 // "נבחר" = דירוג שאדם נתן (4 ומעלה). 20 הוא ברירת המחדל של המסד לכל תמונה חדשה, ולכן אינו בחירה של איש.
 const CHOSEN_FROM = 4, AUTOMATIC_RATING = 20;
 const ratedByHand = (value) => Number.isFinite(value) && value >= CHOSEN_FROM && value !== AUTOMATIC_RATING;
@@ -404,7 +405,7 @@ export async function loadFamilies2029(client, bases) {
 }
 
 export async function loadTreasury2029({ client, readOverview, bases = TREASURY_FAMILY_BASES_2029 }) {
-  const [overview, extras, galleryExtras, families, cards, ocr, published] = await Promise.all([
+  const [overview, extras, galleryExtras, families, cards, ocr, published, words] = await Promise.all([
     readOverview({ publicSourceOnly: true, client }),
     client.from("gallery_images").select(PUBLIC_EXTRA_FIELDS).eq("published", 1).eq("min_tier", 0)
       .not("curator_hidden", "is", true).or("importance.gte.4,tags.neq.{}").limit(1000),
@@ -415,15 +416,18 @@ export async function loadTreasury2029({ client, readOverview, bases = TREASURY_
       .filter("ocr_text", "match", DATE_LIKE).or(`name.is.null,name.not.match."${DATE_LIKE}"`).limit(1000),
     // פרסומים ציבוריים עם תמונה וגימטריה הם חלק מהזרם. קריאה שלא ענתה אינה מפילה את האוצר, והוא מסומן כחלקי.
     import("./streamMessages2029.js").then(async (m) => ({ join: m.withMessageDocs2029, rows: await m.readStreamMessages2029(client) })).catch(() => null),
+    // תובנה של הזרם שהיא מילים בלבד. קריאת התמונות דורשת תמונה, ולכן היא נקראת לידה, ונפתחת באותה כתובת קבועה.
+    client.from("gallery_images").select(WORDS_FIELDS).eq("published", 1).eq("min_tier", 0).not("curator_hidden", "is", true)
+      .eq("source", "update").is("image_url", null).limit(200),
   ]);
   if (extras.error) throw extras.error;
   if (galleryExtras.error) throw galleryExtras.error;
-  const docs = buildTreasuryDocs2029({ gals: overview.gals, imgs: overview.imgs, extras: extras.data || [], galleryExtras: galleryExtras.data || [], cards: cards.error ? [] : cards.data || [],
+  const docs = buildTreasuryDocs2029({ gals: overview.gals, imgs: [...overview.imgs, ...(words.data || [])], extras: [...(extras.data || []), ...(words.data || [])], galleryExtras: galleryExtras.data || [], cards: cards.error ? [] : cards.data || [],
       ocr: ocr.error ? [] : ocr.data || [] });
   return {
     docs: published ? published.join(docs, published.rows) : docs,
     families,
     cards: cards.error ? [] : cards.data || [],
-    partial: overview.coverage?.partial === true || !published,
+    partial: overview.coverage?.partial === true || !published || Boolean(words.error),
   };
 }

@@ -232,8 +232,9 @@ export async function loadPublicPeopleContinuation2029({ peopleReader, activityR
   })().catch(() => new Map())]);
   canceled(signal);
   if (!index || !Array.isArray(index.people)) throw new Error("invalid_public_people_response");
-  const { byActivity } = await import("./community/communityWriterActivity.js");
-  return { status: index.people.length ? "ready" : "empty", people: byActivity(index.people, activity), total: index.total };
+  // No activity was read: the people stay exactly as the existing projection gives them.
+  const people = activity.size ? (await import("./community/communityWriterActivity.js")).byActivity(index.people, activity) : index.people;
+  return { status: index.people.length ? "ready" : "empty", people, total: index.total };
 }
 
 const forumMembershipFields = "id,parent_id,origin,status,deleted_at,thread_hidden_at,target_type,target_id";

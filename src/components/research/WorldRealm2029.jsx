@@ -28,6 +28,7 @@ import "./worldRealm2029.css";
 
 // פרסום תובנה: הדגמה בפריוויו בלבד. בחבילת שחרור הדגל כבוי, והמסך וההדגמה אינם נכללים בה.
 const InsightDesk2029 = RESEARCHER_HALLS_REVIEW ? React.lazy(() => import("./InsightDesk2029.jsx")) : null;
+const Axis2029 = RESEARCHER_HALLS_REVIEW ? React.lazy(() => import("./Revelation2029.jsx")) : null;
 const readDemo = () => import("../../lib/research/insightDemo2029.js").then((m) => m.openInsightCase2029().then(() => m));
 
 function useNear(read) {
@@ -60,7 +61,7 @@ const messageHref = (item) => (COMMUNITY_STREAM_ADMITTED_2029 ? communityStreamH
 
 const Icon = ({ name }) => <NavigationIcon2029 name={name} size={24} />;
 // שמונת הענפים, בסדר שבו עוברים ביניהם. השם והסימן כאן, והחדר לוקח אותם מכאן.
-const ROOMS = { stream: ["זרם המציאות", "gallery"], river: ["נהר הרמזים", "signal"], time: ["העת הזאת", "now"], series: ["סדרות ומשפחות", "hash"], topics: ["שערי הנושאים", "door"], numbers: ["מספרים וצפנים", "cipher"], community: ["הקהילה", "community"], journeys: ["מסעות", "journey"] };
+const ROOMS = { stream: ["זרם המציאות", "gallery"], river: [Axis2029 ? "נהרות הרמזים" : "נהר הרמזים", "signal"], time: [Axis2029 ? "ציר ההתגלות" : "העת הזאת", "now"], series: ["סדרות ומשפחות", "hash"], topics: ["שערי הנושאים", "door"], numbers: ["מספרים וצפנים", "cipher"], community: ["הקהילה", "community"], journeys: ["מסעות", "journey"] };
 const At = React.createContext(null);
 
 const Room = React.forwardRef(function Room({ id, title, wide = false, branch = null, children, doors }, ref) {
@@ -145,16 +146,17 @@ function Realm({ onSearch }) {
       <div className="wr29-pictures">{show(stream, (docs) => docs.map((doc) => (doc.url ? <Picture key={doc.id} doc={doc} /> : <InsightSaid2029 key={doc.id} doc={doc} by={doc.credit || null} />)))}</div>
     </Room>
 
-    <Room id="river" title="נהר הרמזים" branch="start" doors={<><Link to="/reality#family=16&view=river">לתיעודי משפחת 16</Link>
+    <Room id="river" title={ROOMS.river[0]} branch="start" doors={<><Link to="/reality#family=16&view=river">לתיעודי משפחת 16</Link>
       {treasuryRiverOffered2029("family:14") && <Link to="/reality#family=14&view=river">נהר 14, מועמד</Link>}<Link to="/reality#look=book&set=14-45&important=1&view=river">נהר 14 עם 45</Link><Link to="/reality#look=book&topic=lotto&view=river">נהר הלוטו</Link></>}>
       <div className="wr29-river"><svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true">{["is-glow", "is-bank", "is-water", "is-light", "is-light "].map((line) => <path key={line} className={line.trim()} d="M0 62C40 62 50 36 90 40S150 66 190 56S250 34 300 44" />)}</svg>
         {part("family", (family) => family.map((n, i) => <span key={n} style={{ "--i": i }}>
         <GemValue2029 value={n} className="r29-medal" data-long={n > 999 || undefined} /></span>))}</div>
     </Room>
 
-    <Room id="time" title="העת הזאת" branch="end" doors={<><Link to="/#hl29-now">לכל גילויי השנה</Link>{tree && room !== "time" && <Link to={within("time", { axis: 1 })} state={{ worldRoom: true }} preventScrollReset>ציר ההתגלות</Link>}<Link to="/timeline">ציר האירועים והשנים</Link></>}>
-      {room === "time" && <nav className="wr29-inner" aria-label="מה רואים בהעת הזאת"><Link to={within("time")} state={{ worldRoom: true }} preventScrollReset aria-current={axis ? undefined : "true"}>גילוי השנה</Link><Link to={within("time", { axis: 1 })} state={{ worldRoom: true }} preventScrollReset aria-current={axis ? "true" : undefined}>ציר ההתגלות</Link></nav>}
-      {axis ? show(line, (docs) => <RevelationAxis2029 docs={docs} />) : <div className="wr29-time">{part("time", ([now]) => <><b dir="ltr"><GemValue2029 value={now.value} phrase={now.phrase} method={now.methodKey || now.method} /></b>
+    {/* ציר ההתגלות הוא הענף, והעת הזאת היא החלון שלו להווה. אותו מזהה חדר, כדי שכל קישור קיים ימשיך להיפתח. */}
+    <Room id="time" title={ROOMS.time[0]} branch="end" doors={<><Link to="/#hl29-now">לכל גילויי השנה</Link><Link to="/timeline">{Axis2029 ? "לציר המלא" : "ציר האירועים והשנים"}</Link></>}>
+      {room === "time" && Axis2029 && <nav className="wr29-inner" aria-label="מה רואים בציר ההתגלות"><Link to={within("time")} state={{ worldRoom: true }} preventScrollReset aria-current={axis ? undefined : "true"}>העת הזאת</Link><Link to={within("time", { axis: 1 })} state={{ worldRoom: true }} preventScrollReset aria-current={axis ? "true" : undefined}>לאורך השנים</Link></nav>}
+      {axis && Axis2029 ? <React.Suspense fallback={<div className="wr29-hold" />}><Axis2029 compact />{line?.length > 0 && <details className="wr29-days"><summary>התיעודים האחרונים לפי יום</summary><RevelationAxis2029 docs={line} /></details>}</React.Suspense> : <div className="wr29-time">{part("time", ([now]) => <><b dir="ltr"><GemValue2029 value={now.value} phrase={now.phrase} method={now.methodKey || now.method} /></b>
         <span><GemExpression2029 phrase={now.phrase} value={now.value} method={now.methodKey || now.method} /></span>
         <small>שנת {yearLabel2029({ calendar: "hebrew", year: currentYears2029().hebrew })}{now.method === "רגיל" ? "" : `, ${now.method}`}</small></>)}</div>}
     </Room>

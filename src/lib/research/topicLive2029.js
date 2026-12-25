@@ -9,7 +9,7 @@ import { publicPostHref } from "../publicPostUrls.js";
 import { buildContributorAuthorCoverage, resolveContributorAuthorCredit } from "./contributorAuthorAttribution.js";
 import { decodePublicEntities, publicMediaTitle } from "../presentation/contentTitle.js";
 
-const IMAGE_FIELDS = "id,gallery_id,wp_gallery_id,image_url,thumb_url,ordering,published,min_tier,curator_hidden,occurred_at,created_at,date_derived:ocr_meta->>date_derived,name,description,primary_value,all_values,related_values,image_type,source,stream_at:ocr_meta->>stream_at,ocr_text,tags,importance";
+const IMAGE_FIELDS = "id,gallery_id,wp_gallery_id,image_url,thumb_url,ordering,published,min_tier,curator_hidden,occurred_at,created_at,date_derived:ocr_meta->>date_derived,name,description,primary_value,all_values,related_values,image_type,source,stream_at,ocr_text,tags,importance";
 const CARD_FIELDS = "id,slug,title,subtitle,numbers,highlight_numbers,image_ids,findings,node_id,approved_at";
 const METHODS_FIRST = ["רגיל", "מסתתר", "גדול", "משולש", "מילוי", "קדמי", "אתבש", "אלבם"];
 const SAME_DAY_IMPORT = 6; // יום שבו נרשמו ביטויים רבים יחד הוא יום ייבוא, ולא תאריך של ממצא
@@ -103,7 +103,7 @@ export async function loadTopicLive2029({ client, slug, extraIds = [], extraCiph
   if (!card) return null;
   const root = (card.highlight_numbers || [])[0] ?? (card.numbers || [])[0] ?? null;
   const ids = [...new Set([...(card.image_ids || []), ...extraIds])], parts = {}, failed = [];
-  const images = () => client.from("gallery_images").select(IMAGE_FIELDS).eq("published", 1).eq("min_tier", 0).not("curator_hidden", "is", true).not("image_url", "is", null);
+  const images = () => client.from("gallery_images").select(IMAGE_FIELDS).eq("published", 1).eq("min_tier", 0).not("curator_hidden", "is", true).or("image_url.not.is.null,source.eq.update"); // תיעוד עם תמונה, או תובנה של הזרם שהיא מילים בלבד
   const read = async (key, job, empty = []) => { try { parts[key] = await job(); } catch { parts[key] = empty; failed.push(key); } };
   await Promise.all([
     read("images", async () => {
