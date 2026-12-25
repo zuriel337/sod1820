@@ -1,0 +1,33 @@
+diff --git a/src/components/experience2029/ElsNativeClassic2029.jsx b/src/components/experience2029/ElsNativeClassic2029.jsx
+index a96d769ef4..4a34f2f6d7 100644
+--- a/src/components/experience2029/ElsNativeClassic2029.jsx
++++ b/src/components/experience2029/ElsNativeClassic2029.jsx
+@@ -1,4 +1,5 @@
+ import { clearElsDraft, readElsDraft, writeElsDraft } from "../../lib/research/elsLocalRecovery.js";
++import CalculatorPrivate337 from "../gematria2029/CalculatorPrivate337.jsx";
+ import { startElsTelemetry, captureElsUi } from "../../lib/research/elsTelemetryRuntime2029.js";
+ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+ import { useMatrixDrag } from "./useMatrixDrag.js";
+@@ -2697,6 +2698,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null,
+       </div>
+       </div>
+       </form>
++      <CalculatorPrivate337 />
+       {unifiedWorkspace ? <details className="els29-royal-query-options">
+         <summary aria-label="אפשרויות חיפוש"><NavigationIcon2029 name="filter" size={18} /><span>אפשרויות חיפוש</span></summary>
+         {!advancedSearchOpen ? scopeControls : null}
+diff --git a/src/components/experience2029/elsNativeClassic2029.css b/src/components/experience2029/elsNativeClassic2029.css
+index 86da492338..6cb96b86ba 100644
+--- a/src/components/experience2029/elsNativeClassic2029.css
++++ b/src/components/experience2029/elsNativeClassic2029.css
+@@ -1383,3 +1383,10 @@
+ .els29-local-draft :is(label, [role="group"]) { display: flex; align-items: center; gap: .65rem; }
+ .els29-local-draft [role="group"] { flex-wrap: wrap; }
+ .els29-local-draft input { flex: none; }
++
++/* Private research beside the search of the cipher: the switch of the calculator (CalculatorPrivate337.jsx, privacy.js). One thin line, no frame. */
++.els29-native-query .private337{grid-column:1/-1;order:3;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 12px;color:var(--s29-muted);font-size:14px}
++.els29-native-query .private337 button{display:inline-flex;align-items:center;gap:7px;min-block-size:44px;margin:0;padding:0 4px;border:0;background:none;color:var(--s29-ink);font:600 15px/1 var(--s29-font-ui,inherit);cursor:pointer}
++.els29-native-query .private337[data-on] button{background:linear-gradient(var(--s29-brand-gold),var(--s29-brand-gold)) center calc(50% + 14px)/100% 2px no-repeat}
++.els29-native-query .private337 button:focus-visible{outline:2px solid var(--s29-focus-ring);outline-offset:-1px}
++.els29-native-query .private337 p{margin:0}

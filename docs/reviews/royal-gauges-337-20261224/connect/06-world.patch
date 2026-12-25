@@ -1,5 +1,5 @@
 diff --git a/src/pages/World2029Page.jsx b/src/pages/World2029Page.jsx
-index ca28822f77..5c5c948eab 100644
+index ca28822f77..a4c1dc1e6e 100644
 --- a/src/pages/World2029Page.jsx
 +++ b/src/pages/World2029Page.jsx
 @@ -1,3 +1,4 @@
@@ -27,7 +27,7 @@ index ca28822f77..5c5c948eab 100644
        status="עולם · גילוי"
      >
        {CipherWorldContinuation2029 && new URLSearchParams(search).get("focus") === "context" ? <React.Suspense fallback={null}><CipherWorldContinuation2029 /></React.Suspense> : null}
-+      <RoyalGaugeSlot2029 screen="world" />
++      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "0 28px" }}><RoyalGaugeSlot2029 inline screen="world" form="trends" only /><RoyalGaugeSlot2029 inline screen="world" /></div>
        <WorldBody />
        <WorldReadingSelection2029 />
      </Sod2029Shell>

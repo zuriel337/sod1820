@@ -46,6 +46,21 @@ export function peopleFacts(pulse) {
   return { value, hour: hour !== null && hour >= PEOPLE_FLOOR && hour <= value ? hour : null };
 }
 
+/** What people research: the numbers and the public expressions that 3 different people or more searched or opened in the last fourteen whole days, by place, never with a count or a name.
+ *  The reader is research_pulse_2029(336), the proposal of supabase/proposed/public-research-trends-337-20261225; the reader of today answers 24 hours to that question, and then there is no gauge. */
+export const TREND_HOURS = 336, TREND_FLOOR = 3;
+const turnOfPlace = t => (t === 1 || t === -1 ? t : null);
+export function trendFacts(answer) {
+  if (!pulseUsable(answer) || answer.hours !== TREND_HOURS || !(whole(answer.floor) >= TREND_FLOOR)) return null;
+  const list = (rows, key) => (Array.isArray(rows) ? rows : []).filter(r => key(r) && whole(r.place) >= 1).sort((a, b) => a.place - b.place);
+  const numbers = list(answer.numbers, r => whole(r.n) > 0).map(r => ({ n: r.n, place: r.place, turn: turnOfPlace(r.turn) }));
+  const phrases = list(answer.phrases, r => String(r.phrase || "").trim() && whole(r.value) > 0).map(r => ({ phrase: r.phrase.trim(), value: r.value, place: r.place, turn: turnOfPlace(r.turn) }));
+  return numbers.length || phrases.length ? { numbers, phrases } : null;
+}
+export const trendName = x => x.phrase || he(x.n);
+/** The place of one number among them, or null. */
+export const trendPlace = (trends, value) => trends?.numbers.find(x => String(x.n) === String(value)) || null;
+
 /** Every gematria calculation since the site began to record them. One total, as the reader gives it. */
 export function totalFacts(pulse) {
   const value = pulseUsable(pulse) ? whole(pulse.history?.gematria_total) : null, since = String(pulse?.history?.gematria_since || "").slice(0, 7);
@@ -120,6 +135,7 @@ export const monthLabel = key => `${MONTH_NAMES[Number(key.slice(5)) - 1]} ${key
 export const PEOPLE_LIGHTS = 150;
 /** Which gauges have something true to show, in the order the screen asks for them (its own gauge first). */
 export const GAUGE_FORMS = Object.freeze([
+  { id: "trends", name: "מה חוקרים", needs: f => f.trends },
   { id: "searches", name: "חיפושים", needs: f => f.searches },
   { id: "word", name: "גימטריות אחרונות", needs: f => f.words },
   { id: "people", name: "חוקרים", needs: f => f.people },
@@ -138,12 +154,12 @@ export const formsFor = (facts, allowed = GAUGE_FORMS.map(g => g.id)) => [...new
 /** The canonical seat of every gauge: what stands at the top of a screen, and what opens behind it. `reads` answer the top line; `more` is read only when it is opened.
  *  The site as a whole speaks first about its searches. The rhythm of the community leads only in the community. */
 export const GAUGE_SCREENS = Object.freeze({
-  calculator: { top: "figure", deep: ["trend", "searches"], activity: "computes", reads: ["pulse"], more: ["today"] },
-  number: { top: "ring", deep: ["stages", "states", "trend"], reads: ["findings", "list"], scope: "number" },
-  els: { top: "figure", deep: ["searches"], activity: "els_searches", reads: ["pulse"], more: ["today"] },
-  home: { top: "searches", stage: ["searches", "people", "total", "ring"], deep: ["word", "people", "total", "trend", "stages"], activity: "computes", reads: ["pulse", "words"], more: ["today", "findings"], scope: "all" },
-  now: { top: "searches", stage: ["searches", "people", "total"], deep: ["word", "people", "total", "trend"], activity: "computes", reads: ["pulse", "words"], more: ["today"] },
-  world: { top: "stages", deep: ["states", "ring"], reads: ["findings"], scope: "all" },
+  calculator: { top: "trends", deep: ["figure", "trend", "searches"], activity: "computes", reads: ["pulse", "trends"], more: ["today"] },
+  number: { top: "ring", deep: ["stages", "states", "trend", "trends"], reads: ["findings", "list", "trends"], scope: "number" },
+  els: { top: "trends", deep: ["figure", "searches"], activity: "els_searches", reads: ["pulse", "trends"], more: ["today"] },
+  home: { top: "trends", stage: ["trends", "searches", "people", "total"], deep: ["searches", "people", "total", "trend", "word", "stages"], activity: "computes", reads: ["pulse", "trends", "words"], more: ["today", "findings"], scope: "all" },
+  now: { top: "trends", stage: ["searches", "people", "total"], deep: ["searches", "people", "total", "trend", "word"], activity: "computes", reads: ["pulse", "trends", "words"], more: ["today"] },
+  world: { top: "stages", deep: ["states", "ring", "trends"], reads: ["findings", "trends"], scope: "all" },
   community: { top: "clock", deep: ["week", "pulse"], reads: ["rhythm"] },
   researcher: { top: "stages", deep: ["states", "ring"], reads: ["findings"], scope: "researcher" },
 });
@@ -155,12 +171,13 @@ export function sceneOrder(pool, last, roll) {
   const first = pool.filter(id => id !== last), at = Math.floor(roll * first.length) % (first.length || 1);
   return [...first.slice(at), ...first.slice(0, at), ...pool.filter(id => id === last)];
 }
-/** The changing window: a figure, two expressions, a figure, two expressions. Every scene is a true one, and it opens with the searches. */
-export function sceneReel(scenes, words) {
-  const out = [], list = words || [];
+/** The changing window: a figure, two of what people research, a figure, two more. Without trends the latest published expressions stand there instead; the two are never mixed. */
+export function sceneReel(scenes, words, trends = null) {
+  const lead = trends ? [...trends.numbers.slice(0, 6), ...trends.phrases.slice(0, 4)].sort((a, b) => a.place - b.place) : [];
+  const out = [], list = lead.length ? lead : words || [], kind = lead.length ? { id: "trends", key: "lead" } : { id: "word", key: "word" };
   for (let i = 0; i < Math.max(scenes.length, Math.min(3, Math.ceil(list.length / 2))); i++) {
     if (scenes[i]) out.push({ id: scenes[i] });
-    for (const k of [2 * i, 2 * i + 1]) if (list[k]) out.push({ id: "word", word: list[k] });
+    for (const k of [2 * i, 2 * i + 1]) if (list[k]) out.push({ id: kind.id, [kind.key]: list[k] });
   }
   return out;
 }
@@ -171,17 +188,24 @@ export function pulseAside(pulse) {
   const numbers = recentNumbers2029(Array.isArray(pulse.numbers) ? pulse.numbers : []).map(x => x?.n).filter(n => Number.isSafeInteger(n) && n > 0).slice(0, 6), els = activityFacts(pulse, "els_searches");
   return numbers.length || els ? { numbers, els: searchFacts(pulse) ? null : els } : null;
 }
-export function gaugeFacts({ screen, pulse = null, findings = null, list = null, rhythm = null, today = null, words = null, now = null }) {
+export function gaugeFacts({ screen, pulse = null, findings = null, list = null, rhythm = null, today = null, words = null, trends = null, value = null, now = null }) {
   const spec = GAUGE_SCREENS[screen], days = dayFacts(rhythm);
-  const latest = wordFacts(words);
-  return { searches: searchFacts(pulse, today), people: peopleFacts(pulse), total: totalFacts(pulse), words: latest, word: latest?.[0] || null, activity: spec?.activity ? activityFacts(pulse, spec.activity) : null, findings: findingFacts(findings), days, week: weekFacts(days), clock: clockFacts(rhythm), months: monthFacts(list, now),
+  const latest = wordFacts(words), asked = trendFacts(trends);
+  return { trends: asked, own: screen === "number" ? trendPlace(asked, value) : null, searches: searchFacts(pulse, today), people: peopleFacts(pulse), total: totalFacts(pulse), words: latest, word: latest?.[0] || null, activity: spec?.activity ? activityFacts(pulse, spec.activity) : null, findings: findingFacts(findings), days, week: weekFacts(days), clock: clockFacts(rhythm), months: monthFacts(list, now),
     aside: spec?.reads.includes("pulse") && spec.activity === "computes" ? pulseAside(pulse) : null };
 }
 
+const turnWords = x => (x.turn ? `, ${x.turn > 0 ? "בעלייה" : "בירידה"} מול השבוע שלפניו` : "");
 const pct = (a, b) => Math.round(a / b * 100);
 /** One plain sentence per gauge: what a screen reader hears, and what stands under the drawing. */
 export function gaugeSentence(form, f) {
   const x = f.findings, a = f.activity;
+  if (form === "trends") {
+    if (f.lead) return `${trendName(f.lead)}, בין המספרים והביטויים הנחקרים ביותר ב־14 הימים האחרונים${turnWords(f.lead)}`;
+    if (f.own) return `${he(f.own.n)} בין המספרים הנחקרים ביותר ב־14 הימים האחרונים${turnWords(f.own)}`;
+    const top = f.trends.numbers.length ? f.trends.numbers : f.trends.phrases, first = top.filter(x => x.place === top[0].place);
+    return `${first.length > 1 ? "הנחקרים ביותר" : "הנחקר ביותר"} ב־14 הימים האחרונים: ${first.slice(0, 3).map(trendName).join(", ")}`;
+  }
   if (form === "searches") return `${he(f.searches.total)} חיפושים ב־7 הימים האחרונים: ${he(f.searches.calc.value)} במחשבונים ו־${he(f.searches.els.value)} בצופן`;
   if (form === "word") return `${f.word.phrase} = ${he(f.word.value)} בגימטריה רגילה`;
   if (form === "people") return `${he(f.people.value)} חקרו במחשבונים ובצופן ב־7 הימים האחרונים${f.people.hour ? `, מהם ${he(f.people.hour)} בשעה האחרונה` : ""}`;
@@ -198,6 +222,7 @@ export function gaugeSentence(form, f) {
 }
 /** What is counted, in the reader's words. It stands in the open panel, beside the drawing it explains. */
 export function gaugeNote(form, f) {
+  if (form === "trends") return `מוצג רק מה שחקרו לפחות ${TREND_FLOOR} מבקרים שונים. הגובה הוא המקום ברשימה, לא כמות. בלי שמות, ובלי מי שבחר במחקר פרטי.${f.trends.phrases.length ? "" : " עוד אין ביטוי שעבר את הסף."}`;
   if (form === "searches") return "כל חישוב במחשבונים וכל חיפוש בצופן נספרים פעם אחת. נספרות פעולות, לא אנשים.";
   if (form === "word") return "כל קרן היא אות, וגובהה לפי ערכה. מוצגים ביטויים מאומתים שפורסמו באתר, מהחדש לישן.";
   if (form === "people") { const each = Math.ceil(f.people.value / PEOPLE_LIGHTS); return `כל אור הוא ${each > 1 ? `${he(each)} מבקרים` : "מבקר אחד"}. מי שנכנס משני מכשירים נספר פעמיים. רובוטים אינם נספרים.`; }

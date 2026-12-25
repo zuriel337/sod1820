@@ -1,0 +1,158 @@
+diff --git a/src/lib/analytics.js b/src/lib/analytics.js
+index 288999bf48..053daaf1d9 100644
+--- a/src/lib/analytics.js
++++ b/src/lib/analytics.js
+@@ -5,6 +5,7 @@
+ const GA_ID = import.meta.env.VITE_GA_ID;
+ import { readingMeasurementPath, readingTelemetryPath } from "./publicReadingTelemetry2029.js";
+ import { sideEffectAllowed } from "./botVerdict.js";
++import { isAnon } from "./privacy.js";
+ export const GA_ENABLED = !!GA_ID;
+ let inited = false;
+ 
+@@ -21,7 +22,7 @@ export function publicPageviewFields(path, { doc = globalThis.document, loc = gl
+   // A literal number has its public report identity even while its title is loading. A word or expression page gets its own
+   // GA4 identity once the page is admitted to the public catalog (robots "index"); free input stays in the family.
+   // The site's own measurement keeps every number page on its own (readingMeasurementPath, ZURIEL 24.11.2026).
+-  let pagePath = safe === "/number/:value" ? readingMeasurementPath(requested) || safe : safe;
++  let pagePath = safe === "/number/:value" && !isAnon() ? readingMeasurementPath(requested) || safe : safe;
+   if (!/^\/number\/\d{1,12}$/.test(pagePath) && !(ready && doc.head.querySelector("[name=robots][content^=index]"))) pagePath = safe;
+   const number = /^\/number\/([^:].*)$/.exec(pagePath);
+   let pageTitle = number ? `${number[1]} · דף המספר · SOD1820` : "SOD1820";
+diff --git a/src/lib/events.js b/src/lib/events.js
+index bb02592546..74bed52daa 100644
+--- a/src/lib/events.js
++++ b/src/lib/events.js
+@@ -5,6 +5,7 @@ import { readingActionProps } from "./publicReadingTelemetry2029.js";
+ import { supabase } from "./supabase.js";
+ import { getSodId, appContext, sessionId } from "./identity.js";
+ import { captureMeasurement, measurementBody, sendMeasurement } from "./measurement2029.js";
++import { isAnon } from "./privacy.js";
+ import { isBot } from "./botVerdict.js"; // מקור-אמת יחיד לפסק-הבוט (מיוצא-מחדש למטה)
+ 
+ function param(name) { try { return new URLSearchParams(location.search).get(name); } catch { return null; } }
+@@ -104,6 +105,8 @@ export function emit(surface, eventType, opts = {}) {
+ function emitPublicReadingAction(surface, eventType, opts = {}) {
+   try {
+     if (!supabase || isBot()) return;
++    // Private research: visits and faults are still counted (the page without its number, measurement2029.js); what was done in a tool is not.
++    if (isAnon() && !["page", "arrival", "app_health"].includes(surface)) return;
+     const context = opts.measurementContext || captureMeasurement();
+     const props = surface === 'page' && eventType === 'view' ? { page_views_version: 6 } : readingActionProps(surface, eventType, opts?.props);
+     if (!context || !props) return;
+diff --git a/src/lib/marketing.js b/src/lib/marketing.js
+index 86a5dc025a..85f61642c1 100644
+--- a/src/lib/marketing.js
++++ b/src/lib/marketing.js
+@@ -12,6 +12,7 @@
+ // 2029 (החלטת ZURIEL, 11.11.2026): הפיקסל פעיל גם במהדורת הקריאה הציבורית (בעבר היה no-op שם). הוא נקרא רק מהמסלולים
+ // שיש להם תווית מדידה (readingTelemetryPath) — לא מדפי חשבון/אימות/ניהול — וצפיות-בוט לא נשלחות (sideEffectAllowed).
+ 
++import { isAnon } from "./privacy.js";
+ import { sideEffectAllowed } from "./botVerdict.js"; // 🤖 BOT_READ_NO_SIDE_EFFECT_V1
+ 
+ const META_PIXEL_ID = import.meta.env.VITE_META_PIXEL_ID;
+@@ -75,6 +76,7 @@ export function trackMarketingPageview() {
+   // ⛔ GA4 לא מושפע: לפי ההערה למטה, GA4 page_view נשלח ב-analytics.js וגוגל-אדס נספר דרך
+   //    ה-config — כאן יש רק מטא. GA4 נשאר בבעלות שכבת-האנליטיקה, עם סינון-הבוטים שלה.
+   if (!sideEffectAllowed("meta_capi_pageview")) return;
++  if (isAnon()) return; // מחקר פרטי: כתובת הדף (למשל דף מספר) אינה יוצאת לפיקסל
+   const eventId = genEventId();
+   if (META_PIXEL_ID && window.fbq) window.fbq("track", "PageView", {}, { eventID: eventId });
+   sendCAPI("PageView", eventId, {});
+diff --git a/src/lib/measurement2029.js b/src/lib/measurement2029.js
+index 50a9485c63..3bfdde3d37 100644
+--- a/src/lib/measurement2029.js
++++ b/src/lib/measurement2029.js
+@@ -6,9 +6,12 @@ import { getVisitorId } from './visitorId.js';
+ import { measurementAuth, subscribeMeasurementAuth } from './measurementAuth2029.js';
+ import { readingTelemetryPath, readingMeasurementPath, readingMeasurementBody } from './publicReadingTelemetry2029.js';
+ import { startPageEngagement } from './engagement.js';
++import { isAnon } from './privacy.js';
+ 
+ export function captureMeasurement(path = globalThis.location?.pathname) {
+-  const auth = measurementAuth(), pagePath = readingMeasurementPath(path);
++  const auth = measurementAuth(), page = readingMeasurementPath(path);
++  // Private research: the visit is counted, the number that was opened is not (traffic_intelligence_law, "אינו נספר ואינו נרמז").
++  const pagePath = isAnon() && page?.startsWith('/number/') ? '/number/:value' : page;
+   if (!auth.ready || !pagePath) return null;
+   return Object.freeze({ auth, pagePath, path: readingTelemetryPath(pagePath),
+     sodId: getSodId({ bridgeLegacy: false }), visitorId: getVisitorId(),
+diff --git a/src/lib/privacy.js b/src/lib/privacy.js
+index 7249ab97c4..c58e339cda 100644
+--- a/src/lib/privacy.js
++++ b/src/lib/privacy.js
+@@ -1,14 +1,17 @@
+ // 🕶️ מצב אנונימי — חיפוש בלי שמירה בהיסטוריה האישית/הקיר.
+-// לפי החלטת המוצר: מכבה רק את ההיסטוריה האישית (search_log) ואת הקיר הציבורי (wall) —
+-// האנליטיקס הפנימי האנונימי (page_views/logView) ממשיך לעבוד כרגיל.
++// "מחקר פרטי" (ZURIEL 23.12.2026, be58f8ad; 25.12.2026): פתוח גם לאורחים. לא נרשמים היסטוריה, קיר, חישוב, חיפוש בצופן או פעולה בכלי.
++// ביקור בדף עדיין נספר, אבל דף מספר נספר בלי המספר (measurement2029.js, analytics.js), כדי שמחקר פרטי לא יגיע למגמות.
+ // נשמר ב-sessionStorage בלבד (לא בין דפדפנים) — בחירה מודעת לכל סשן, לא מתג דביק קבוע.
+ const KEY = "anon-search";
+ const subs = new Set();
++let memory = false; // a browser that refuses storage still keeps the choice until the page is closed
+ 
+ export function isAnon() {
++  if (memory) return true;
+   try { return sessionStorage.getItem(KEY) === "1"; } catch { return false; }
+ }
+ export function setAnon(on) {
++  memory = !!on;
+   try { on ? sessionStorage.setItem(KEY, "1") : sessionStorage.removeItem(KEY); } catch { /* ignore */ }
+   subs.forEach(fn => { try { fn(!!on); } catch { /* ignore */ } });
+ }
+diff --git a/src/lib/research/elsTelemetryRuntime2029.js b/src/lib/research/elsTelemetryRuntime2029.js
+index 5a03739db0..45cd9ba606 100644
+--- a/src/lib/research/elsTelemetryRuntime2029.js
++++ b/src/lib/research/elsTelemetryRuntime2029.js
+@@ -2,13 +2,14 @@ import { PUBLIC_READING_RELEASE } from '../publicReadingRelease2029.js';
+ import { captureMeasurement, measurementBody, sendMeasurement } from '../measurement2029.js';
+ import { readingActionProps } from '../publicReadingTelemetry2029.js';
+ import { isBot } from '../botVerdict.js';
++import { isAnon } from '../privacy.js';
+ import { createElsOperationTelemetry, elsUiAction } from './elsTelemetry2029.js';
+ function capture(source) {
+-  if(!PUBLIC_READING_RELEASE||source?.isAdmin||typeof location==='undefined'||!['sod1820.co.il','www.sod1820.co.il'].includes(location.hostname)||isBot())return null;
++  if(!PUBLIC_READING_RELEASE||source?.isAdmin||typeof location==='undefined'||!['sod1820.co.il','www.sod1820.co.il'].includes(location.hostname)||isBot()||isAnon())return null;
+   return captureMeasurement();
+ }
+ function send(context,event,props,options){
+-  if(!context)return false;
++  if(!context||isAnon())return false;
+   const safe=readingActionProps('els',event,props);
+   const body=safe&&measurementBody(context,'els',event,safe);
+   return body?sendMeasurement(context,body,options):false;
+diff --git a/test/private-research-337.test.mjs b/test/private-research-337.test.mjs
+new file mode 100644
+index 0000000000..88e421448f
+--- /dev/null
++++ b/test/private-research-337.test.mjs
+@@ -0,0 +1,27 @@
++// Private research (ZURIEL be58f8ad 23.12.2026, 25.12.2026): the one switch of privacy.js, for guests too. What is done under it never reaches the measurement, so it cannot reach a trend.
++import test from "node:test";
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++
++const store = new Map();
++globalThis.sessionStorage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) };
++const { build } = await import("esbuild");
++const out = await build({ stdin: { contents: 'export { publicPageviewFields } from "./src/lib/analytics.js"; export { setAnon } from "./src/lib/privacy.js";', resolveDir: new URL("..", import.meta.url).pathname, loader: "js" }, bundle: true, write: false, format: "esm", platform: "node", define: { "import.meta.env": "{}" }, logLevel: "silent" });
++const { publicPageviewFields, setAnon } = await import("data:text/javascript;base64," + Buffer.from(out.outputFiles[0].text).toString("base64"));
++const read = f => readFileSync(new URL(`../src/lib/${f}`, import.meta.url), "utf8");
++
++test("the address of a number leaves the site only in public research", () => {
++  const doc = { head: { querySelector: () => null }, title: "358 · דף המספר" }, loc = { origin: "https://site.test", href: "https://site.test/number/358", hostname: "site.test" };
++  assert.equal(publicPageviewFields("/number/358", { doc, loc }).fields.page_path, "/number/358");
++  setAnon(true);
++  const fields = publicPageviewFields("/number/358", { doc, loc }).fields;
++  setAnon(false);
++  assert.equal(fields.page_path, "/number/:value");
++  assert.doesNotMatch(JSON.stringify(fields), /358/);
++});
++test("every way out asks the same switch", () => {
++  assert.match(read("measurement2029.js"), /isAnon\(\) && page\?\.startsWith\('\/number\/'\) \? '\/number\/:value'/);
++  assert.match(read("events.js"), /if \(isAnon\(\) && !\["page", "arrival", "app_health"\]\.includes\(surface\)\) return;/);
++  assert.match(read("research/elsTelemetryRuntime2029.js"), /isBot\(\)\|\|isAnon\(\)\)return null/); assert.match(read("research/elsTelemetryRuntime2029.js"), /!context\|\|isAnon\(\)/);
++  for (const f of ["siteActivity2029.js", "searchLog2029.js", "measurementNav2029.js", "marketing.js"]) assert.match(read(f), /isAnon\(\)/, f);
++});

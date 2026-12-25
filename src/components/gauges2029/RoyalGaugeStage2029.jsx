@@ -18,6 +18,10 @@ const keepScene = id => { try { sessionStorage.setItem(KEY, id); } catch { /* th
 
 /** [figure, what it counts, one line under them] */
 export function sceneWords(id, f) {
+  if (id === "trends") {
+    const list = f.trends.numbers.length ? f.trends.numbers : f.trends.phrases, x = f.lead || list[0], up = x.turn ? (x.turn > 0 ? "בעלייה מהשבוע שעבר" : "בירידה מהשבוע שעבר") : "בשבועיים האחרונים";
+    return [x.phrase ? x.value : x.n, x.place === 1 && list.filter(y => y.place === 1).length === 1 ? "הנחקר ביותר" : "נחקר עכשיו", x.phrase ? `${x.phrase}, ${up}` : up];
+  }
   if (id === "searches") return [f.searches.total, "חיפושים השבוע", `${he(f.searches.calc.value)} במחשבונים ו־${he(f.searches.els.value)} בצופן`];
   if (id === "people") return [f.people.value, "חקרו השבוע", f.people.hour ? `${he(f.people.hour)} מהם בשעה האחרונה` : "במחשבונים ובצופן"];
   if (id === "total") return [f.total.value, "חישובי גימטריה", `מאז ${monthLabel(f.total.since)}`];
@@ -65,12 +69,13 @@ export default function RoyalGaugeStage2029({ screen, readers, pick = null, roll
     return () => { live = false; };
   }, [open, ready, spec, readers]);
   const facts = useMemo(() => (parts ? gaugeFacts(parts) : null), [parts]);
-  const reel = useMemo(() => (facts && changes ? sceneReel(formsFor(facts, spec.stage).map(g => g.id).filter(id => !pick || id === pick), facts.words) : []), [facts, changes, spec, pick]);
+  const reel = useMemo(() => (facts && changes ? sceneReel(formsFor(facts, spec.stage).map(g => g.id).filter(id => !pick || id === pick), facts.words, facts.trends) : []), [facts, changes, spec, pick]);
   const { turning, still } = useTurning(ref, open || over || paused || reel.length < 2);
   useEffect(() => { if (!turning) return undefined; const t = setTimeout(() => setStep(s => s + 1), SCENE_MS); return () => clearTimeout(t); }, [turning, step]);
   // Three neighbours among the latest that fit a line, the newest first: another handful at every visit.
+  const asked = useMemo(() => (facts?.trends ? [...facts.trends.numbers.slice(scene === "trends" ? 1 : 0), ...facts.trends.phrases].sort((a, b) => a.place - b.place).slice(0, 5) : []), [facts, scene]);
   const beside = useMemo(() => { const list = (facts?.words || []).filter(w => w.phrase.length <= 24).slice(0, 10), start = list.length > 3 ? Math.floor(from * (list.length - 2)) : 0; return list.slice(start, start + 3); }, [facts, from]);
-  const now = changes ? reel[step % (reel.length || 1)] : scene ? { id: scene } : null, shown = facts && now ? { ...facts, word: now.word || facts.word } : null;
+  const now = changes ? reel[step % (reel.length || 1)] : scene ? { id: scene } : null, shown = facts && now ? { ...facts, word: now.word || facts.word, lead: now.lead || null } : null;
   const line = shown ? sceneWords(now.id, shown) : null, isWord = now?.id === "word", forms = shown ? formsFor(facts, [now.id, spec.top, ...spec.deep]) : [];
   return <div ref={ref} className="rg29 rg29-stage" data-gauge-stage={screen} onPointerEnter={() => setOver(true)} onPointerLeave={() => setOver(false)} onFocus={e => { if (e.target.matches(":focus-visible")) setOver(true); }} onBlur={() => setOver(false)}>
     {shown ? <button key={changes ? step : now.id} type="button" className="rg29-scene" data-gauge={now.id} aria-haspopup="dialog" aria-label={`${gaugeSentence(now.id, shown)}. לפתיחת הנתונים`} onClick={() => { setOpen(true); onOpen?.(now.id); }}>
@@ -79,7 +84,8 @@ export default function RoyalGaugeStage2029({ screen, readers, pick = null, roll
     </button> : null}
     {changes && reel.length > 1 ? <button type="button" className="rg29-turn" aria-label={still ? "לנתון הבא" : paused ? "להמשיך להחליף נתונים" : "לעצור את החלפת הנתונים"} onClick={() => (still ? setStep(s => s + 1) : setPaused(p => !p))}>
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">{still ? <path d="M14 6l-6 6 6 6" /> : paused ? <path d="M16 6l-9 6 9 6z" /> : <path d="M9 6v12M15 6v12" />}</svg></button> : null}
-    {!changes && beside.length ? <div className="rg29-latest"><span className="rg29-latest-name">גימטריות אחרונות</span>{beside.map(w => <Link key={w.phrase} to={numberExpressionFocusHref(w.value, { expression: w.phrase })}><span>{w.phrase}</span><bdi>{he(w.value)}</bdi></Link>)}</div> : null}
+    {!changes && asked.length ? <div className="rg29-latest is-asked"><span className="rg29-latest-name">נחקרים עכשיו</span>{asked.map(x => <Link key={x.phrase || x.n} to={x.phrase ? numberExpressionFocusHref(x.value, { expression: x.phrase }) : `/number/${x.n}`}>{x.phrase ? <span>{x.phrase}</span> : null}<bdi>{he(x.phrase ? x.value : x.n)}</bdi>{x.turn ? <i data-turn={x.turn} role="img" aria-label={x.turn > 0 ? "בעלייה" : "בירידה"} /> : null}</Link>)}</div> : null}
+    {!changes && !asked.length && beside.length ? <div className="rg29-latest"><span className="rg29-latest-name">גימטריות אחרונות</span>{beside.map(w => <Link key={w.phrase} to={numberExpressionFocusHref(w.value, { expression: w.phrase })}><span>{w.phrase}</span><bdi>{he(w.value)}</bdi></Link>)}</div> : null}
     {open && shown ? <Suspense fallback={null}><Depth screen={screen} facts={shown} forms={forms} first={now.id} onClose={close} /></Suspense> : null}
   </div>;
 }

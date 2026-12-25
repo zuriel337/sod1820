@@ -29,7 +29,7 @@ index e7bd87b905..f3cced9a3a 100644
    <aside ref={ai} className={'rf-intelligence'+(aiOpen?' opened':'')}>
     <button className="rf-ai-header" data-ai-ready={analysisReady||undefined} aria-expanded={aiOpen} onClick={()=>openAi(!aiOpen)}><RazielSeal/><span>ניתוח בינה מלאכותית<small>{analysisReady?<><em>פתוח לשימוש</em> · {unfocused?'המספר '+fmt(root):analysisLabel}</>:analysisLabel}</small></span><b aria-hidden="true">{aiOpen?'−':'＋'}</b></button>
 diff --git a/src/pages/Number2029Page.jsx b/src/pages/Number2029Page.jsx
-index 8762e13ad3..e88d6c54dc 100644
+index 8762e13ad3..63b83cc0d8 100644
 --- a/src/pages/Number2029Page.jsx
 +++ b/src/pages/Number2029Page.jsx
 @@ -1,3 +1,4 @@
@@ -51,7 +51,7 @@ index 8762e13ad3..e88d6c54dc 100644
      ? "loading" : state.error || !data ? "failed" : "ready";
 -  const numberStats = <><SectionPulseSlot2029 inline section="number" value={root} /><React.Suspense fallback={null}><FindingsLine2029 scope="number" value={root} /></React.Suspense></>;
 +  const numberStats = <SectionPulseSlot2029 inline section="number" value={root} />;
-+  const numberGauge = <RoyalGaugeSlot2029 inline screen="number" value={root} />;
++  const numberGauge = <><RoyalGaugeSlot2029 inline screen="number" value={root} form="trends" only /><RoyalGaugeSlot2029 inline screen="number" value={root} /></>;
    const focused = focusExplicit && focusExpression;
    const sourceOnly = ROYAL_SHELL_PREVIEW && !focused && target?.href && !arrivedFromCalculator
      && target.href !== location.pathname + location.search && location.state?.sodEntryArrival === "internal";

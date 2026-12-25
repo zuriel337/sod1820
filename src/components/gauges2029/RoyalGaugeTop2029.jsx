@@ -2,7 +2,7 @@
 // the depth. Loaded on demand by RoyalGaugeSlot2029.jsx; the open sheet is a second lazy piece, and the 3D hall a third one, only when it is asked for.
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import RoyalGauge2029 from "./RoyalGauges2029.jsx";
-import { GAUGE_SCREENS, formsFor, gaugeFacts, gaugeSentence, he } from "./gaugeModels2029.js";
+import { GAUGE_SCREENS, formsFor, gaugeFacts, gaugeSentence, he, trendName } from "./gaugeModels2029.js";
 import "./royalGauges2029.css";
 
 const Depth = lazy(() => import("./RoyalGaugeDepth2029.jsx"));
@@ -11,6 +11,10 @@ export const israelHour = (now = new Date()) => Number(new Intl.DateTimeFormat("
 /** The few words beside the drawing: [figure, words, and a word before or after them that a narrow phone leaves out]. Two at most, so the line keeps its height on a phone. */
 export function gaugeWords(form, f) {
   const x = f.findings, a = f.activity;
+  if (form === "trends") {   // on the page of a number its own name already stands above
+    const list = f.trends.numbers.length ? f.trends.numbers : f.trends.phrases, first = list.filter(x => x.place === list[0].place);
+    return f.own ? [["", "נחקר עכשיו"]] : [[trendName(list[0]), first.length > 1 ? "נחקר עכשיו" : "הנחקר ביותר"]];
+  }
   if (form === "searches") return [[he(f.searches.calc.value), "במחשבונים", "חיפושים "], [he(f.searches.els.value), "בצופן", "", " השבוע"]];
   if (form === "word") return [[he(f.word.value), f.word.phrase]];
   if (form === "people") return [[he(f.people.value), "חקרו השבוע"]];
@@ -28,12 +32,12 @@ export function gaugeWords(form, f) {
 export const readAll = async (readers, keys, scope, value) => Object.fromEntries(await Promise.all(keys.map(async key => [key, await Promise.resolve().then(() => readers[key]?.({ scope, value })).catch(() => null) ?? null])));
 
 /** `readers` is the canonical set (gaugeReaders2029.js). A read that fails or is not applied leaves its gauge out; when nothing is left, the seat stays quiet. */
-export default function RoyalGaugeTop2029({ screen, value = null, readers, form = null, onOpen = null }) {
+export default function RoyalGaugeTop2029({ screen, value = null, readers, form = null, only = false, onOpen = null }) {
   const spec = GAUGE_SCREENS[screen], [parts, setParts] = useState(null), [open, setOpen] = useState(false), close = useCallback(() => setOpen(false), []);
   useEffect(() => {
     if (!spec || !readers) return undefined;
     let live = true; setParts(null);
-    readAll(readers, spec.reads, spec.scope, value).then(got => { if (live) setParts({ screen, now: new Date().toISOString().slice(0, 7), ...got }); });
+    readAll(readers, spec.reads, spec.scope, value).then(got => { if (live) setParts({ screen, value, now: new Date().toISOString().slice(0, 7), ...got }); });
     return () => { live = false; };
   }, [spec, readers, screen, value]);
   // What only the open panel shows is read when it is opened, so the top of a screen costs one read.
@@ -47,7 +51,7 @@ export default function RoyalGaugeTop2029({ screen, value = null, readers, form 
   const facts = useMemo(() => (parts ? gaugeFacts(parts) : null), [parts]);
   if (!facts) return null;
   const forms = formsFor(facts, [spec.top, ...spec.deep, ...(form ? [form] : [])]), top = forms.find(g => g.id === (form || spec.top)) || forms[0];
-  if (!top) return null;
+  if (!top || (only && top.id !== form)) return null;   // a second seat of a screen: its own form or nothing
   const words = gaugeWords(top.id, facts);
   return <>
     <button type="button" className="rg29 rg29-top" data-gauge={top.id} data-gauge-screen={screen} aria-haspopup="dialog" aria-label={`${gaugeSentence(top.id, facts)}. לפתיחת הנתונים`} onClick={() => { setOpen(true); onOpen?.(top.id); }}>

@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { GAUGE_FORMS, GAUGE_SCREENS, SCENE_READS, peopleFacts, sceneOrder, sceneReel, totalFacts, turnOf, wordFacts, activityFacts, searchFacts, clockFacts, formsFor, gaugeFacts, gaugeNote, gaugeSentence, monthFacts } from "../src/components/gauges2029/gaugeModels2029.js";
+import { GAUGE_FORMS, GAUGE_SCREENS, SCENE_READS, peopleFacts, trendFacts, sceneOrder, sceneReel, totalFacts, turnOf, wordFacts, activityFacts, searchFacts, clockFacts, formsFor, gaugeFacts, gaugeNote, gaugeSentence, monthFacts } from "../src/components/gauges2029/gaugeModels2029.js";
 
 const DIR = new URL("../src/components/gauges2029/", import.meta.url), files = readdirSync(DIR), read = f => readFileSync(new URL(f, DIR), "utf8");
 const STAGES = [["intake", "נקלטו", 21], ["calc", "החישוב אומת", 18], ["research", "אושרו מחקרית", 5], ["tree", "שולבו בעץ", 0], ["promo", "פורסמו", 5]].map(([id, label, count]) => ({ id, label, count }));
@@ -87,8 +87,11 @@ test("night has no brown: gold is a line, a digit or a light, and is never mixed
     assert.ok(!(/gold|warm/i.test(mix) && /sapphire|blue|depth|card/i.test(mix)), `gold over blue turns brown: ${mix}`);
 });
 
-test("the site speaks first about its searches: calculators and cipher lead on the Home and in Now, and the community leads only in the community", () => {
-  for (const id of ["home", "now"]) { assert.equal(GAUGE_SCREENS[id].top, "searches"); assert.deepEqual(GAUGE_SCREENS[id].reads, ["pulse", "words"], "the stage costs two public reads"); }
+test("the site speaks first about what people search: the trends and the searches lead on the Home and in Now, and the community leads only in the community", () => {
+  for (const id of ["home", "now"]) {
+    assert.equal(GAUGE_SCREENS[id].top, "trends"); assert.deepEqual(GAUGE_SCREENS[id].reads, ["pulse", "trends", "words"], "the stage costs three public reads");
+    assert.ok(GAUGE_SCREENS[id].stage.every(f => ["trends", "searches", "people", "total"].includes(f)), "findings and messages are not in the draw");
+  }
   for (const id of ["calculator", "els"]) assert.ok(GAUGE_SCREENS[id].deep.includes("searches"));
   const community = ["pulse", "clock", "week"];
   assert.deepEqual(Object.keys(GAUGE_SCREENS).filter(id => community.includes(GAUGE_SCREENS[id].top)), ["community"]);
@@ -138,4 +141,23 @@ test("the changing window can be stopped, rests by itself for reduced motion, an
   const stage = read("RoyalGaugeStage2029.jsx");
   assert.match(stage, /לעצור את החלפת הנתונים/); assert.match(stage, /prefers-reduced-motion: reduce/); assert.match(stage, /IntersectionObserver/); assert.match(stage, /visibilitychange/);
   assert.doesNotMatch(stage, /aria-live|setInterval|supabase|fetch\(/);
+});
+
+const asked = { version: 1, state: "measured", hours: 336, floor: 3, numbers: [{ n: 358, place: 1, turn: 1 }, { n: 441, place: 2, turn: null }, { n: 0, place: 3 }], phrases: [{ phrase: "אמת", value: 441, place: 1, turn: 0 }] };
+test("a public trend is drawn only from the reader that keeps the floor of three, and never from the reader of today", () => {
+  const t = trendFacts(asked);
+  assert.deepEqual(t.numbers, [{ n: 358, place: 1, turn: 1 }, { n: 441, place: 2, turn: null }]);
+  assert.equal(t.phrases[0].turn, null);
+  for (const bad of [null, { ...asked, hours: 24 }, { ...asked, floor: 2 }, { ...asked, floor: undefined }, { ...asked, state: "refreshing" }, { ...asked, numbers: [], phrases: [] }]) assert.equal(trendFacts(bad), null);
+  assert.equal(formsFor(gaugeFacts({ screen: "home", pulse, trends: { ...asked, hours: 24 } })).some(f => f.id === "trends"), false);
+  assert.doesNotMatch(JSON.stringify(trendFacts({ ...asked, numbers: [{ n: 358, place: 1, people: 11 }] })), /people|11/, "a count that slipped into the answer goes no further");
+});
+test("the trend says places and a direction, tells an expression that is missing, and names the number of the page only when it is there", () => {
+  const f = gaugeFacts({ screen: "home", trends: asked });
+  assert.equal(gaugeSentence("trends", f), "הנחקר ביותר ב־14 הימים האחרונים: 358");
+  assert.match(gaugeNote("trends", gaugeFacts({ screen: "home", trends: { ...asked, phrases: [] } })), /עוד אין ביטוי/);
+  assert.equal(gaugeFacts({ screen: "number", value: "358", trends: asked }).own.place, 1);
+  assert.equal(gaugeFacts({ screen: "number", value: "999", trends: asked }).own, null);
+  assert.equal(gaugeFacts({ screen: "home", value: "358", trends: asked }).own, null);
+  assert.deepEqual(sceneReel(["searches"], [{ phrase: "פורסם" }], f.trends).map(s => s.word ? "published" : s.id), ["searches", "trends", "trends", "trends"], "searches and publications are never mixed");
 });
