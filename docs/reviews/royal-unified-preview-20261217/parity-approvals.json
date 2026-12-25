@@ -124,6 +124,12 @@
       "token": "name:כאן בבנייה · למנהל בלבד",
       "to": "name:כאן · לחברים רשומים",
       "where": "everywhere"
+    },
+    {
+      "kind": "renamed",
+      "token": "button:קורא",
+      "to": "button:עדיין נספר קורא",
+      "where": ["/admin"]
     }
   ]
 }
