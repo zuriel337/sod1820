@@ -26,7 +26,7 @@
 /* ---- houses (a journey's own palette) */
 .j29-house{--j29-page:#17110a;--j29-surface:#21180f;--j29-ink:#f3e7c9;--j29-accent:#dcb45e;--j29-thread:#e8c472;
   background:radial-gradient(120% 70% at 50% -10%,color-mix(in oklab,var(--j29-accent) 24%,transparent),transparent 62%),var(--j29-page);
-  color:var(--j29-ink);border-radius:26px;padding:22px 16px 36px;position:relative;isolation:isolate;overflow:hidden}
+  color:var(--j29-ink);border-radius:26px;padding:22px 16px 36px;position:relative;isolation:isolate;overflow:hidden;overflow:clip}
 .j29-house[data-house="sapphire"]{--j29-page:#0b1534;--j29-surface:#13224d;--j29-ink:#e9eeff;--j29-accent:#e2bf64;--j29-thread:#7fa2ff;
   background:radial-gradient(90% 60% at 80% -10%,#2a4cab66,transparent 60%),radial-gradient(70% 50% at 0% 100%,#e2bf6433,transparent 70%),var(--j29-page)}
 .j29-house[data-house="parchment"]{--j29-page:#e6d3a6;--j29-surface:#efdfb8;--j29-ink:#3a2812;--j29-accent:#7b2d1b;--j29-thread:#7b2d1b;
@@ -261,3 +261,10 @@ button.j29-spine:focus-visible{outline:2px solid var(--j29-accent);outline-offse
 .j29-chamber:focus-visible{outline:2px solid var(--j29-accent);outline-offset:4px}
 .j29-frame-calc{margin:0 0 8px;font:600 15px/1.4 var(--j29-display,inherit);color:var(--j29-ink,inherit)}
 .j29-frame-calc b{color:var(--j29-gold,#e3c26b)}
+
+/* The Hall's bar between stations (Steps2029): it stays at the bottom of the screen while the journey is read, in the journey's own colours. */
+.j29-steps{position:sticky;bottom:0;z-index:4;margin:18px -16px -36px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+  background:linear-gradient(to top,var(--j29-page) 62%,transparent);--royal-gold:var(--j29-accent);--g-ink:var(--j29-ink);--g-soft:var(--j29-soft)}
+.j29-steps-at{font-variant-numeric:tabular-nums;color:var(--j29-soft);font-size:.9rem;white-space:nowrap}
+.j29-chamber:focus{outline:none}
+.j29-chamber:focus-visible{outline:2px solid var(--j29-accent);outline-offset:4px}

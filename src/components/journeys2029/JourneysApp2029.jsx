@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useStat
 import RoyalSheet2029 from "../experience2029/RoyalSheet2029.jsx";
 import ElsOperationMeter2029 from "../experience2029/ElsOperationMeter2029.jsx";
 import StationArt2029 from "./StationArt2029.jsx";
+import Steps2029 from "../heichal/Steps2029.jsx";
 import { publicCreditName } from "../../lib/publicIdentity.js";
 import {
   ARTS, HOUSES, artFits, JOURNEY_KINDS, MARKS, PUBLISH_REASONS, STATION_TYPES, TONES, editStation, journeyHref, makeStation, moveStation,
@@ -80,7 +81,7 @@ function StationLink({ slug, stationKey }) {
 
 function Chamber({ station, index, engine, current, onContinue, showPrivate = false, shareSlug = null }) {
   return <li className="j29-chamber" data-n={index + 1} data-size={station.representation?.size || "normal"} data-current={current || undefined}
-    id={`${STATION_ANCHOR}${station.station_key}`} tabIndex={current ? -1 : undefined} aria-current={current ? "location" : undefined}>
+    id={`${STATION_ANCHOR}${station.station_key}`} tabIndex={-1} aria-current={current ? "location" : undefined}>
     <div className="j29-chamber-head">
       <h3 className="j29-chamber-title">{station.label_key}</h3>
       <span className="j29-chip">{STATION_TYPES[station.entity_type]?.label || station.entity_type}</span>
@@ -97,7 +98,47 @@ function Chamber({ station, index, engine, current, onContinue, showPrivate = fa
   </li>;
 }
 
-export function JourneyReading({ title, summary, stations, engine, house, meta = null, actions = null, onContinue = null, showPrivate = false, currentKey = null, before = null, shareSlug = null }) {
+// Between the stations: the Hall's one bar (Steps2029, ZURIEL 25.12.2026: one language of navigation in books, chapters and journeys).
+// Back stands on the right, forward on the left, the arrow keys do the same, and each side names the station it leads to.
+// The bar follows the station in view; a press brings the next one to view, focuses it and puts its own address in the page.
+function StationSteps({ stations, at, onGo }) {
+  const i = Math.max(0, stations.findIndex((s) => s.station_key === at));
+  const side = (s) => s && { title: s.label_key || s.entity_ref, go: () => onGo(s.station_key) };
+  return <div className="j29-steps" data-steps-home="">
+    <Steps2029 label="מעבר בין תחנות" back={side(stations[i - 1])} next={side(stations[i + 1])} first="תחילת המסע" last="סוף המסע">
+      <span className="j29-steps-at">{i + 1} מתוך {stations.length}</span>
+    </Steps2029>
+  </div>;
+}
+
+function useStationInView(stations, start, enabled) {
+  const [at, setAt] = useState(start || stations[0]?.station_key || null);
+  useEffect(() => { if (start) setAt(start); }, [start]);
+  useEffect(() => {
+    if (!enabled || typeof IntersectionObserver !== "function") return undefined;
+    const io = new IntersectionObserver((entries) => {
+      const seen = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+      if (seen) setAt(seen.target.id.slice(STATION_ANCHOR.length));
+    }, { rootMargin: "-35% 0px -55% 0px" });
+    for (const s of stations) { const el = document.getElementById(`${STATION_ANCHOR}${s.station_key}`); if (el) io.observe(el); }
+    return () => io.disconnect();
+  }, [stations, enabled]);
+  const go = useCallback((key) => {
+    const el = document.getElementById(`${STATION_ANCHOR}${key}`);
+    if (!el) return;
+    setAt(key);
+    const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
+    el.focus({ preventScroll: true });
+    // The station's own address, in place: no new history entry, and the router's state stays as it was.
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}#${STATION_ANCHOR}${encodeURIComponent(key)}`);
+  }, []);
+  return [at, go];
+}
+
+export function JourneyReading({ title, summary, stations, engine, house, meta = null, actions = null, onContinue = null, showPrivate = false, currentKey = null, before = null, shareSlug = null, steps = false }) {
+  const stepping = steps && stations.length > 1;
+  const [at, goStation] = useStationInView(stations, currentKey, stepping);
   return <article className="j29-house" data-house={house || houseOf(stations)}>
     {before}
     <header className="j29-head">
@@ -110,6 +151,7 @@ export function JourneyReading({ title, summary, stations, engine, house, meta =
       {stations.map((s, i) => <Chamber key={s.station_key || i} station={s} index={i} engine={engine} onContinue={onContinue} showPrivate={showPrivate}
         current={Boolean(currentKey) && s.station_key === currentKey} shareSlug={shareSlug} />)}
     </ol>
+    {stepping ? <StationSteps stations={stations} at={at} onGo={goStation} /> : null}
   </article>;
 }
 
@@ -161,7 +203,7 @@ function PublicJourney({ slug, store, engine, go, signedIn, hash = "", navState 
   return <>
     <ElsOperationMeter2029 phase={phase} />
     <JourneyReading title={state.title} summary={state.summary} stations={state.stations} engine={engine} house={journeyHouse(state, state.stations)}
-      currentKey={currentKey} before={<ReturnRow back={back} go={go} />} shareSlug={state.slug || slug}
+      currentKey={currentKey} before={<ReturnRow back={back} go={go} />} shareSlug={state.slug || slug} steps
       meta={<>{publicCreditName(state.author_name) ? <span>מאת {publicCreditName(state.author_name)}</span> : null}<span>{state.stations.length} תחנות</span>
         {state.published_at ? <span>פורסם {dayText(state.published_at)}</span> : null}
         {state.forked_from ? <a href={journeyHref(state.forked_from.slug)}>הסתעף מ״{state.forked_from.title}״</a> : null}
