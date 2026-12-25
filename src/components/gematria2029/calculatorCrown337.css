@@ -24,6 +24,12 @@ html:not([data-x337]):not([data-x337]):not([data-x337]):not([data-x337]) #root#r
 
   /* ---------- the opening itself: the same drawing, on the ivory, without its box ---------- */
   & .crown337 .pane666 > .sod29-spatial-method-stage { margin: 8px 0 0; padding: 8px 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  & .crown337 .sod29-spatial-method-stage__result { border: 0; border-radius: 0; background: none; box-shadow: none; }
+  & .crown337 .sod29-spatial-method-stage__letters { grid-template-columns: repeat(var(--sms-count), minmax(52px, 1fr)); gap: 2px; }
+  & .crown337 .sod29-spatial-method-stage__letter { min-width: 52px; padding: 8px 2px; border: 0 !important; border-block-end: 2px solid transparent !important; border-radius: 0;
+    background: none !important; box-shadow: none; opacity: 1; }
+  & .crown337 .sod29-spatial-method-stage__letter.is-focus { transform: none; border-block-end-color: var(--c-leaf) !important; background: radial-gradient(closest-side, #ffe39a80, transparent) !important; }
+  & .crown337 .sod29-spatial-method-stage__focus { border: 0; border-block: 1px solid var(--c-hair); border-radius: 0; background: none; }
 
   /* ---------- the crown ---------- */
   & .crown337 .crown337head { position: relative; isolation: isolate; overflow: hidden; padding: 48px 8px 2px;
@@ -82,7 +88,7 @@ html:not([data-x337]):not([data-x337]):not([data-x337]):not([data-x337]) #root#r
   & .crown337 .structures337 { margin: 16px auto 4px; padding-top: 12px; max-width: 640px;
     background: linear-gradient(90deg, transparent, var(--c-leaf), transparent) top / 100% 1px no-repeat; }
   & .crown337 .structures337 h4 { width: 100%; display: flex; justify-content: center; align-items: center; gap: 6px; margin: 0 0 4px; color: var(--c-ink); font: 700 16px/1.3 Rubik, sans-serif; }
-  & .crown337 .structures337 h4 svg { width: 20px; height: 20px; color: var(--c-fam); }
+  & .crown337 .structures337 h4 svg { position: static !important; flex: none; width: 20px !important; height: 20px !important; margin: 0 !important; padding: 0 !important; color: var(--c-fam) !important; }
   & .crown337 .structures337 button, & .crown337 .structures337 a { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
     gap: 5px; min-height: 44px; min-width: 44px; padding: 0 6px; color: var(--c-ink); font: 500 14px/1.2 Rubik, sans-serif; border-block-end: 2px solid transparent; }
   & .crown337 .structures337 :is(button, a):focus-visible { outline: 2px solid var(--c-gold); outline-offset: 2px; border-radius: 8px; }
@@ -114,8 +120,9 @@ html:not([data-x337]):not([data-x337]):not([data-x337]):not([data-x337]) #root#r
   & .crown337 .bar337 :is(button, a):disabled { opacity: .5; cursor: default; }
   & .crown337 .bar337 > .ways337 > * { min-height: 58px; font-size: 14px; }
   & .crown337 .bar337 .ways337 > * + * { background: linear-gradient(var(--c-leaf), var(--c-leaf)) right center / 1px 22px no-repeat; }
+  & .crown337 .bar337 .hall337 { margin: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; color: var(--c-ink) !important; font: 600 14px/1.2 Rubik, sans-serif !important; width: auto !important; }
   & .crown337 .bar337 .hall337 svg { display: none; }
-  & .crown337 .bar337 .hall337 small { color: var(--c-soft) !important; font: 500 11px/1.25 Rubik, sans-serif; }
+  & .crown337 .bar337 .hall337 small { color: var(--c-soft) !important; font: 500 11px/1.25 Rubik, sans-serif !important; margin: 0 !important; }
   & .crown337 .bar337 .ai337 { color: var(--c-gold) !important; }
   & .crown337 .bar337 .ai337 .rf-heading { display: inline-flex; align-items: center; gap: 4px; font: inherit; color: inherit; }
   & .crown337 .bar337 .ai337 small { display: none; }
