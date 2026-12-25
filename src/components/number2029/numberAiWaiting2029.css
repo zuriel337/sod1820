@@ -1,7 +1,7 @@
 /* The number in the middle, its expressions going round it (NumberAiWaiting2029). One memorable moment; everything else stays quiet. */
 .sod29-ai-wait{--gold-ai:var(--gold,var(--s29-accent-text));position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:218px;direction:rtl}
 .sod29-ai-wait-orbit{position:relative;height:178px;margin-inline:auto;width:100%;max-width:340px;transition:opacity .9s ease}
-.sod29-ai-wait-orbit svg{position:absolute;top:50%;left:50%;width:118px;height:118px;transform:translate(-50%,-50%) rotate(-90deg);fill:none}
+.sod29-ai-wait-orbit svg{position:absolute;top:50%;left:50%;width:118px;height:118px;transform:translate(-50%,-50%) rotate(-90deg);fill:none;overflow:visible}
 .sod29-ai-wait-orbit circle{stroke:color-mix(in srgb,var(--gold-ai),transparent 82%);stroke-width:1.4}
 .sod29-ai-wait-orbit circle.sod29-ai-wait-arc{stroke:var(--gold-ai);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:22 78;animation:sod29-ai-sweep 1.9s linear infinite;filter:drop-shadow(0 0 5px var(--gold-ai))}
 .sod29-ai-wait-orbit>b{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:34px;line-height:1;font-weight:900;color:var(--s29-ink);font-variant-numeric:tabular-nums;text-shadow:0 0 24px color-mix(in srgb,var(--gold-ai),transparent 45%);animation:sod29-ai-breathe 2.6s ease-in-out infinite}
