@@ -5,7 +5,7 @@
 .map29-post-card { min-inline-size: 0; padding: 12px 16px; scroll-margin-block-start: 104px; }
 .map29-post-card[data-selected] { border-color: var(--s29-focus-ring); }
 .map29-post-card header { display: flex; align-items: center; gap: 8px; }
-.map29-post-card header img { flex: 0 0 44px; object-fit: cover; border-radius: 8px; }
+.map29-post-card header img { flex: 0 0 44px; object-fit: contain; border-radius: 0; }
 .map29-post-card h3 { margin: 0; font-size: 1.06rem; line-height: 1.4; }
 .map29-main-unit { margin-block-start: 8px; }
 .map29-main-unit h4, .map29-post-card p { margin-block: 3px; line-height: 1.55; }

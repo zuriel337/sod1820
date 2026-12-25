@@ -1,0 +1,3 @@
+/* שורת ההמשך של חלונית המספר: קישורים בלבד, בצבעי החלונית */
+.nw29{display:flex;flex-wrap:wrap;justify-content:center;gap:0 20px;padding:2px 12px 6px}
+.sod29-root .nw29 :is(a,button){padding:0;border:0;background:none;cursor:pointer;display:inline-flex;align-items:center;gap:5px;min-height:44px;font:600 15px/1.3 var(--s29-font-ui);color:var(--s29-gold-ink,var(--s29-gold));text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}

@@ -23,6 +23,7 @@ function fixturePlugin() {
     context: `export const useResearch=()=>({context:{journey:{id:'fixture-path'}},
       updateResearchContext:patch=>{window.__returnContext=patch;}});`,
     client: `
+      export const isPersonOnly=()=>false;
       const source='10000000-0000-4000-8000-000000000101';
       const unavailable='10000000-0000-4000-8000-000000000102';
       function row(index,value=1118){return {id:'00000000-0000-4000-8000-'+String(index+1).padStart(12,'0'),

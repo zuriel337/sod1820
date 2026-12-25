@@ -1,6 +1,6 @@
 /* Ahavat Torah prototype: entry, table of contents, selection panel. Tokens only (--s29-*); scoped to .ahavat29. */
 .ahavat29-cover{margin:0;display:grid;gap:8px;justify-items:center;align-self:start}
-.ahavat29-cover img{display:block;width:min(100%,230px);height:auto;aspect-ratio:560/704;object-fit:cover;border:1px solid var(--a29-line-strong);border-radius:10px;background:var(--a29-panel);box-shadow:0 14px 34px -18px color-mix(in srgb,var(--s29-ink) 60%,transparent)}
+.ahavat29-cover img{display:block;width:min(100%,230px);height:auto;aspect-ratio:560/704;object-fit:contain;border:1px solid var(--a29-line-strong);border-radius:0;background:var(--a29-panel);box-shadow:0 14px 34px -18px color-mix(in srgb,var(--s29-ink) 60%,transparent)}
 .ahavat29-cover figcaption{color:var(--a29-muted);font:500 var(--s29-type-small)/1.4 var(--s29-font-ui);text-align:center}
 .ahavat29-recommended{margin-block-start:26px;display:grid;gap:4px}
 .ahavat29-recommended h2{margin:0;font:690 var(--s29-type-ui)/1.3 var(--s29-font-ui);color:var(--a29-gold)}

@@ -194,9 +194,9 @@
 .sod29-root.surface-world .sod29-world-kind-card strong { font: 600 15px/1.4 var(--s29-font-ui); }
 .sod29-root.surface-world .sod29-world-kind-card p { margin: 0; color: var(--s29-muted); font: 400 13px/1.5 var(--s29-font-ui); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .sod29-root.surface-world .sod29-world-kind-card > span { margin-top: auto; color: var(--s29-accent-text); font: 500 12px/1.4 var(--s29-font-ui); }
-.sod29-world-cipher-art { aspect-ratio: 4 / 3; max-block-size: 164px; border-radius: 8px; background: var(--s29-panel-soft); }
+.sod29-world-cipher-art { aspect-ratio: 4 / 3; max-block-size: 164px; border-radius: 0; background: var(--s29-panel-soft); }
 .sod29-root.surface-world .sod29-world-media-shelf { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.sod29-root.surface-world .sod29-world-media-shelf article { min-width: 0; overflow: hidden; border: 1px solid var(--s29-line); border-radius: 13px; background: var(--s29-panel); }
+.sod29-root.surface-world .sod29-world-media-shelf article { min-width: 0; overflow: hidden; border: 1px solid var(--s29-line); border-radius: 0; background: var(--s29-panel); }
 .sod29-root.surface-world .sod29-world-media-shelf .sod29-canonical-media-figure { width: 100%; height: 164px; padding: 7px; }
 .sod29-root.surface-world .sod29-world-media-shelf article > div { display: grid; gap: 4px; padding: 10px 12px; }
 .sod29-root.surface-world .sod29-world-media-shelf strong { font: 600 14px/1.4 var(--s29-font-ui); }
@@ -205,7 +205,7 @@
 .sod29-root.surface-world .sod29-world-spatial-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .sod29-root.surface-world .sod29-world-spatial-card { min-width: 0; overflow: hidden; border: 1px solid var(--s29-line); border-radius: 15px; background: var(--s29-panel); }
 .sod29-root.surface-world .sod29-world-spatial-card > img,
-.sod29-root.surface-world .sod29-world-spatial-placeholder { width: 100%; height: 190px; object-fit: cover; background: var(--s29-panel-soft); border-bottom: 1px solid var(--s29-line); }
+.sod29-root.surface-world .sod29-world-spatial-placeholder { width: 100%; height: 190px; object-fit: contain; background: var(--s29-panel-soft); border-bottom: 1px solid var(--s29-line); }
 .sod29-root.surface-world .sod29-world-spatial-placeholder { display: grid; place-content: center; gap: 4px; text-align: center; }
 .sod29-root.surface-world .sod29-world-spatial-placeholder span { color: var(--s29-brand-gold); font: 600 38px/1 var(--s29-font-numeric); }
 .sod29-root.surface-world .sod29-world-spatial-placeholder small { color: var(--s29-muted); font: 500 13px var(--s29-font-ui); }
@@ -296,7 +296,7 @@
 
 /* Canonical public activity: one factual status vocabulary over existing World readers. */
 .sod29-root.surface-world .sod29-world-public-updates { min-width: 0; }
-.sod29-root.surface-world .sod29-world-update-filters { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+.sod29-root.surface-world .sod29-world-update-filters { display: flex; flex-wrap: wrap; justify-content: safe center; gap: 7px; margin-bottom: 12px; }
 .sod29-root.surface-world .sod29-world-update-filters button {
   min-height: 40px; border: 1px solid var(--s29-line); border-radius: 999px; padding: 8px 13px;
   background: var(--s29-panel); color: var(--s29-ink); font: 600 13px/1 var(--s29-font-ui); cursor: pointer;
@@ -314,7 +314,7 @@
 .sod29-root.surface-world .sod29-world-update-state.is-approved { color: var(--s29-discovery); }
 .sod29-root.surface-world .sod29-world-update-state.is-finding { color: var(--s29-accent-text); }
 /* §8.3 content visible before entry: a fixed-ratio box so the lazy image never shifts layout (CLS). */
-.sod29-root.surface-world .sod29-world-update-grid .sod29-world-update-thumb { aspect-ratio: 16 / 9; height: auto; border-radius: 10px; }
+.sod29-root.surface-world .sod29-world-update-grid .sod29-world-update-thumb { aspect-ratio: 16 / 9; height: auto; border-radius: 0; }
 .sod29-root.surface-world .sod29-world-update-grid h3 { margin: 0; font: 650 16px/1.4 var(--s29-font-ui); }
 .sod29-root.surface-world .sod29-world-update-grid p { margin: 0; color: var(--s29-ink-soft); font: 400 14px/1.55 var(--s29-font-body); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .sod29-root.surface-world .sod29-world-update-grid .sod29-world-update-creator { font: 550 13px/1.45 var(--s29-font-ui); }
@@ -518,7 +518,7 @@
   display: grid;
   place-items: center;
   align-self: start;
-  border-radius: 10px;
+  border-radius: 0;
   background: var(--s29-panel-soft);
 }
 .sod29-root.surface-world .sod29-world-primary-item.has-media .sod29-world-primary-media .sod29-canonical-media-figure {
@@ -582,3 +582,20 @@
   margin-block: .4rem;
   color: var(--s29-ink);
 }
+
+/* 337 · העולם הפתוח: בתצוגת הפתיחה החומר יושב במרחב עצמו. המרווח וקו הזהב הדק מפרידים, לא קופסאות.
+   פריסה בלבד: הצבעים, הכפתורים והפעולות הם של הספרייה המשותפת. */
+.sod29-world-realm-hold { display: grid; place-items: center; min-block-size: 2600px; align-content: start; color: var(--s29-muted); }
+.sod29-root.surface-world .sod29-world-main-nav { padding-inline: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.sod29-world-orbit-finding, .sod29-treasury-pick, .sod29-root.surface-world .sod29-world-featured-connections .sod29-world-catalog-item,
+.sod29-root.surface-world .sod29-world-featured-connections .zvi-research__card, .sod29-root.surface-world .sod29-world-public-updates article {
+  border: 0; border-radius: 0; background: none; box-shadow: none;
+}
+.sod29-treasury-pick, .sod29-root.surface-world .sod29-world-featured-connections .sod29-world-catalog-item,
+.sod29-root.surface-world .sod29-world-featured-connections .zvi-research__card, .sod29-root.surface-world .sod29-world-public-updates article {
+  border-block-start: 1px solid color-mix(in srgb, var(--s29-brand-gold) 42%, transparent);
+}
+.sod29-root.surface-world .sod29-world-featured-connections { box-shadow: none; }
+.sod29-root.surface-world :is(.sod29-world-main-nav, .sod29-world-featured-connections)::before { content: none; }
+.sod29-world-orbit-stage .sod29-research-orbit button[data-orbit-number] { overflow-wrap: normal; font-size: clamp(19px, 4vw, 25px); }
+.sod29-treasury-pick > bdi { font: 700 24px/1.2 var(--s29-font-numeric); color: color-mix(in oklab, var(--s29-brand-gold) 82%, var(--s29-ink)); }
