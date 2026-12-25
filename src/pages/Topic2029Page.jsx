@@ -366,6 +366,7 @@ function TopicCaveats({ projection }) {
   const caveats = (projection.caveats || []).map(textOf).filter(Boolean);
   if (!caveats.length) return null;
   return <section className="rr29-word" id="topic-boundary" aria-label="הסתייגויות וגבולות">
+    <h2>בין שוויון מספרי לבין הרמז</h2>
     {caveats.map((text, i) => <p key={i}><ResearchText2029 text={text} numbers={projection.numbers} /></p>)}
   </section>;
 }
@@ -786,7 +787,10 @@ function TopicBody() {
       {PUBLIC_READING_RELEASE && projection.imageIds.length ? <Link to={`/reality#card=${encodeURIComponent(projection.slug)}`}>התיעודים לפי שנים</Link> : null}
       {primaryNumbers[0] != null ? <Link data-action-id="topic.lead" to={NUMBER_PAGE_BASE + "/" + primaryNumbers[0]}>דף המספר {primaryNumbers[0]}</Link> : null}
       <button data-action-id="topic.step" className="rr29-door" type="button" disabled={shell.razielLocked} onClick={() => shell.openRaziel({ topicSlug: projection.slug, topicTitle: projection.title, intent: "topic_next_step" })}>{shell.razielLocked ? "מה כדאי לבדוק עכשיו? · נעול" : "מה כדאי לבדוק עכשיו?"}</button>
-    </>} />
+    </>}>
+      {/* נושא דל אומר זאת בגלוי, במקום שבו הקורא מחליט לאן להמשיך. */}
+      {sparse && !discoveryIntro ? <p className="sod29-topic-sparse">יש כאן כרגע מעט חומר ישיר. הנושא נשאר ממוקד, והחיבורים יצטברו רק כשיש להם מקור ברור.</p> : null}
+    </RoyalRoom2029>
   </RoyalSheet2029>;
 }
 
