@@ -32,7 +32,7 @@
 .sod29-world-story-source{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start;gap:clamp(22px,4vw,48px);margin-top:28px;padding-top:24px;border-top:1px solid var(--s29-line);scroll-margin-top:100px}
 .sod29-world-story-source:focus-visible{outline:2px solid var(--s29-accent);outline-offset:8px}
 .sod29-world-story-source figure{margin:0;min-width:0}
-.sod29-world-story-source .sod29-canonical-media-figure{width:100%;height:330px;background:var(--s29-panel-soft);border:1px solid var(--s29-line);border-radius:14px;overflow:hidden}
+.sod29-world-story-source .sod29-canonical-media-figure{width:100%;height:330px;background:var(--s29-panel-soft);border:1px solid var(--s29-line);border-radius:0;overflow:hidden}
 .sod29-world-story-source .sod29-canonical-media-figure img{width:100%;height:100%;max-height:330px;object-fit:contain}
 .sod29-world-story-source figcaption{margin-top:10px}
 .sod29-world-story-context{min-width:0}
@@ -831,7 +831,7 @@
   min-width:0;
   overflow:hidden;
   border:1px solid var(--s29-line);
-  border-radius:20px;
+  border-radius:0;
   background:color-mix(in srgb,var(--s29-panel-soft) 92%,transparent);
 }
 .sod29-world-media-frame{
@@ -1629,7 +1629,7 @@
   max-height:320px;
   object-fit:contain;
   border:1px solid var(--s29-line);
-  border-radius:12px;
+  border-radius:0;
   background:color-mix(in srgb,var(--s29-panel) 88%,transparent);
 }
 .sod29-world-gallery-triage-row{
@@ -1877,7 +1877,7 @@
 .sod29-world-witness{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px;margin-top:26px;padding:26px 0;border-top:1px solid var(--s29-line)}
 .sod29-world-witness>div{min-width:0}
 .sod29-world-witness:focus-visible{outline:2px solid var(--s29-accent);outline-offset:6px}
-.sod29-world-witness-source .sod29-canonical-media-figure{width:100%;height:320px;background:var(--s29-panel-soft);border:1px solid var(--s29-line);border-radius:14px;overflow:hidden}
+.sod29-world-witness-source .sod29-canonical-media-figure{width:100%;height:320px;background:var(--s29-panel-soft);border:1px solid var(--s29-line);border-radius:0;overflow:hidden}
 .sod29-world-witness-source img{width:100%;height:100%;object-fit:contain}
 .sod29-world-witness summary,.sod29-world-supporting>summary{min-height:44px;padding:12px 0;cursor:pointer;font-size:16px}
 .sod29-world-witness details{border-top:1px solid var(--s29-line);margin-top:12px}

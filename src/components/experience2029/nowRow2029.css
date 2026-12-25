@@ -1,7 +1,7 @@
 /* "עדכונים אחרונים" rows, shared by the Home strip and the end of a Post (NowRow2029.jsx). Moved unchanged from homeComposition2029.css
    (ZURIEL 29.11.2026); no other Home rule targets these classes, and this sheet loads BEFORE the Home sheet (imported first, and a shared chunk's styles load first in the build), so every rule keeps its place relative to the Home's own rules. */
 /* The bounded Home media (Media), moved with its component; it stays before every Home rule that sizes it, as before. */
-.h29-media { width: 100%; max-width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; background: var(--s29-panel-soft); }
+.h29-media { width: 100%; max-width: 100%; aspect-ratio: 16 / 10; object-fit: contain; display: block; background: var(--s29-panel-soft); }
 .h29-media.is-empty {
   display: grid; place-items: center; font: 600 26px var(--s29-font-numeric); color: var(--s29-brand-gold);
   background: linear-gradient(140deg, var(--s29-panel-soft), var(--s29-panel));
@@ -24,7 +24,7 @@
 .h29-live-item > button.h29-live-open { appearance: none; text-align: start; font: inherit; color: inherit; cursor: pointer; width: 100%; padding-inline: 12px; }
 .h29-live-item.h29-skel { min-height: 0; border: 0; border-radius: 10px; }
 .h29-live-item > a, .h29-live-item > button.h29-live-open, .h29-live-item > div { display: grid; grid-template-columns: 56px minmax(0,1fr); align-items: center; gap: 12px; padding: 8px 2px; block-size: 100%; box-sizing: border-box; color: inherit; text-decoration: none; }
-.h29-live-thumb { inline-size: 56px; block-size: 56px; border-radius: 10px; object-fit: cover; border: 1px solid color-mix(in srgb, var(--s29-brand-gold) 30%, transparent); }
+.h29-live-thumb { inline-size: 56px; block-size: 56px; border-radius: 0; object-fit: contain; border: 0; }
 .h29-live-thumb.is-empty { display: grid; place-items: center; background: color-mix(in srgb, var(--s29-brand-gold) 8%, transparent); color: var(--s29-brand-gold); }
 .h29-live-item > a > span, .h29-live-item > button.h29-live-open > span, .h29-live-item > div > span { display: grid; gap: 3px; min-width: 0; }
 .rc29-row .h29-live-thumb.is-logo { border-radius: 50%; object-fit: contain; }

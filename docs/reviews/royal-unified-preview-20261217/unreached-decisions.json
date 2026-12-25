@@ -13,6 +13,7 @@
   "src/components/experience2029/ReadingContextRail2029.jsx": "רכיב תצוגה שלם בלי מסך. נשמר; שיבוץ או פרישה בהחלטת בעלים",
   "src/components/experience2029/RegularVerseGolden2029.jsx": "רכיב תצוגה שלם בלי מסך. נשמר; שיבוץ או פרישה בהחלטת בעלים",
   "src/components/experience2029/TriangleMethodGolden2029.jsx": "רכיב תצוגה שלם בלי מסך. נשמר; שיבוץ או פרישה בהחלטת בעלים",
+  "src/components/experience2029/elsSavedPosterFocus2029.js": "תצוגת צופן שמור נחתכה לפיו בשוליים. מאז ״אין לחתוך תמונות״ התמונה מוצגת שלמה, והקובץ משמש רק את scripts/render-els-saved-media.mjs. נשמר; פרישה בהחלטת בעלים",
   "src/components/experience2029/livingRibbonPreview2029.js": "רכיב תצוגה שלם בלי מסך. נשמר; שיבוץ או פרישה בהחלטת בעלים",
   "src/components/gematria2029/CalculatorPulseLine2029.jsx": "רכיב תצוגה שלם בלי מסך. נשמר; שיבוץ או פרישה בהחלטת בעלים",
   "src/components/gematria2029/CalculatorPulseLineSlot2029.jsx": "רכיב תצוגה שלם בלי מסך. נשמר; שיבוץ או פרישה בהחלטת בעלים",

@@ -9,7 +9,7 @@
 .sod29-flight-meta{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--s29-muted);font-size:14px;line-height:1.7;margin-bottom:22px}
 .sod29-flight-meta>span:first-child{color:var(--s29-accent-text,var(--s29-accent));font-weight:600;letter-spacing:.08em}
 .sod29-flight-media{margin:0;align-self:center}
-.sod29-flight-media img{width:100%;height:auto;max-height:360px;display:block;object-fit:contain;border-radius:14px;background:var(--s29-panel-soft)}
+.sod29-flight-media img{width:100%;height:auto;max-height:360px;display:block;object-fit:contain;border-radius:0;background:var(--s29-panel-soft)}
 .sod29-flight-media figcaption{font-size:14px;line-height:1.6;color:var(--s29-muted);margin-top:10px}
 .sod29-flight-breadcrumb{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--s29-muted);margin-bottom:12px}
 .sod29-flight-breadcrumb button{min-height:44px;min-width:44px;background:none;border:0;color:var(--s29-accent-text,var(--s29-accent));font:inherit;cursor:pointer}

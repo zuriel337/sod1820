@@ -58,7 +58,7 @@ font-family:var(--s29-font-body,Arial),sans-serif;
  & .r16-tools a{margin-inline-end:7px}
  & .r16-entry-row{display:flex;align-items:stretch;border-block:1px solid #826d46;background:linear-gradient(105deg,#08162a,#183552)}
  & button.river-entry{display:flex;flex:1;gap:9px;align-items:center;text-align:start;padding:6px 3cqw;color:#ffe3a2}
- & .river-entry img{object-fit:contain;border:1px solid #b79c64;border-radius:5px;}
+ & .river-entry img{object-fit:contain;border:1px solid #b79c64;border-radius:0;}
  & .river-entry span>*{display:block}
  & .river-entry b{font-size:16px;line-height:1.2}
  & .river-entry small{color:#d9d6c8;font:13px/1.5 Arial}
