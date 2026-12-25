@@ -12,19 +12,20 @@ export const STREAM_MESSAGE_CHANNELS_2029 = Object.freeze({ "or-geula": "אור 
 const FIELDS = "id,text,image_url,thumb_url,channel,status,page_only,expires_at,created_at,link_url,credit,seo_title,topics,group_source_intake_public";
 const ISRAEL_DAY = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem", year: "numeric", month: "2-digit", day: "2-digit" });
 
-/** שורה ציבורית -> רמז לזרם, או null. המספרים הם רק אלה שנכתבו בטקסט ליד ביטוי ("גמר = 243"), לפי הסדר שבו נכתבו. */
-export function streamMessage2029(row, { now = Date.now() } = {}) {
-  const label = STREAM_MESSAGE_CHANNELS_2029[row?.channel];
+/** שורה ציבורית -> רמז לזרם, או null. המספרים הם רק אלה שנכתבו בטקסט ליד ביטוי ("גמר = 243"), לפי הסדר שבו נכתבו.
+    words: הודעה שהיא מילים בלבד, לציר ההתגלות. channels: הערוצים הציבוריים שהוא קורא. לזרם עצמו ההתנהגות אינה משתנה. */
+export function streamMessage2029(row, { now = Date.now(), words = false, channels = STREAM_MESSAGE_CHANNELS_2029 } = {}) {
+  const label = channels[row?.channel];
   if (!label || row.group_source_intake_public === true) return null;
   const item = publicChannelToSystemItem(row, { now });
-  if (!item?.fullText || publicStorageMedia(item.mediaHref)?.kind !== "image") return null;
+  if (!item?.fullText || (words ? row.image_url : publicStorageMedia(item.mediaHref)?.kind !== "image")) return null;
   // השורות נשארות כפי שנכתבו, כל אחת באותו ניקוי פרטיות. הכוכביות הן סימון ההדגשה של וואטסאפ; שני שוויונות שנכתבו בשורה אחת ברווח כפול יורדים כל אחד לשורה שלו.
   const text = String(row.text).replace(/(=[ \t]*\d[\d,]*)[ \t]{2,}(?=[^\n=]+=)/gu, "$1\n").split("\n")
     .map((line) => redactGroupText(stripHtml(line.replace(/\*/g, ""))).replace(/\[קישור[^\]]*\]/gu, "").trim()).join("\n").replace(/\n{3,}/g, "\n\n").trim();
   const values = [...new Set(descriptionLines2029(text).flatMap((line) => researchTextParts2029(line.text, { sum: line.value != null }))
     .filter((part) => (part.expression || part.phrase) && Number.isSafeInteger(part.value) && part.value > 9).map((part) => part.value))];
   if (!values.length) return null;
-  return { id: row.id, ref: item.sourceRef, url: item.mediaHref, thumbUrl: item.thumbUrl || null, text, values, tags: Array.isArray(row.topics) ? row.topics : [], arrived: item.at, day: ISRAEL_DAY.format(new Date(item.at)),
+  return { id: row.id, ref: item.sourceRef, url: words ? null : item.mediaHref, thumbUrl: item.thumbUrl || null, text, values, tags: Array.isArray(row.topics) ? row.topics : [], arrived: item.at, day: ISRAEL_DAY.format(new Date(item.at)),
     source: { label, href: item.publication?.href || null } };
 }
 
