@@ -44,10 +44,12 @@ export function DayWorks({ day, discoveries, about = null, eager = false, shown 
   const rows = discoveries.filter((row) => row.createdAt?.slice(0, 10) === day.date).sort((a, b) => tells(a.value) - tells(b.value)), works = day.items.filter((item) => item.kind !== "gematria");
   const speaking = [...works.filter((item) => item.picture && item.words), ...works.filter((item) => !item.picture && (item.words || item.headline)), ...works.filter((item) => item.picture && !item.words)].sort((a, b) => holds(a) - holds(b));
   const silent = works.length - speaking.length, rest = Math.max(0, speaking.length - shown) + Math.max(0, rows.length - 6), all = open ? speaking : speaking.slice(0, shown);
+  const sums = rows.length ? <ul className="rh-equations">{(open ? rows : rows.slice(0, 6)).map((row) => <Equals key={row.id} row={row} />)}</ul> : null, sumsFirst = about && holds(all[0]) === 1 && rows[0]?.value === about.value;
   return <div className="rh-day" data-count={all.length}>
     <Heading className="rh-day-when"><When at={day.date} as="span" /></Heading>
+    {sumsFirst ? sums : null}
     {all.length ? <div className="rh-works">{all.map((item, index) => item.picture ? <Picture key={item.id} item={item} eager={eager && index === 0} /> : <Text key={item.id} item={item} />)}</div> : null}
-    {rows.length ? <ul className="rh-equations">{(open ? rows : rows.slice(0, 6)).map((row) => <Equals key={row.id} row={row} />)}</ul> : null}
+    {sumsFirst ? null : sums}
     {rest || open ? <button type="button" className="rh-more" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "פחות" : `עוד ${wholeNumber(rest)} מאותו יום`}</button> : null}
     {silent && !all.length && !rows.length ? <p className="rh-quiet">{countWords(silent, "פריט אחד", "פריטים")} מהיום הזה, ברשימת כל החומרים.</p> : null}
   </div>;
