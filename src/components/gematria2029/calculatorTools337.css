@@ -39,4 +39,3 @@ html:not([data-x337]):not([data-x337]) #root#root .sod29-root #calculator-sheet3
 html:not([data-x337]):not([data-x337]) #root#root .sod29-root #calculator-sheet337 .quick337row > button:not(:disabled):hover { background: #e8b84b1f !important; }
 html:not([data-x337]):not([data-x337]) #root#root .sod29-root #calculator-sheet337 .quick337row > button:focus-visible { outline: 3px solid #ffd77d !important; outline-offset: -3px; }
 html:not([data-x337]):not([data-x337]) #root#root .sod29-root #calculator-sheet337 .tools337bar.is-quick p { margin: 6px 0 0; font-size: 14px; color: #f6e7bd; }
-html[data-theme="light"]:not([data-x337]) #root#root .sod29-root #calculator-sheet337 .quick337row > button { color: #4a3208 !important; }
