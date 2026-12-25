@@ -23,6 +23,13 @@
 
 .mt-mark{flex:none;width:11px;height:11px;border-radius:50%;border:2px solid currentColor;color:var(--g-gold);display:inline-block}.mt-mark[data-state=finds]{background:currentColor}.mt-mark[data-state=holds]{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}.mt-mark[data-state=number]{border-radius:2px;transform:rotate(45deg) scale(.85)}
 .mt-methods [aria-pressed=true] .mt-mark{color:inherit}
+/* the one laboratory of the book: two sides, and every way with its question and its printed page */
+.hm.mt .mt-sides{gap:26px;text-align:start}.mt-sides>p{text-align:center}.mt-sides>section{display:grid;gap:10px;align-content:start}.hm.mt .mt-sides h2{font-size:1.45rem;font-weight:800;line-height:1.2;color:var(--g-gold)}.mt-sides>section>p{color:var(--g-soft);margin-top:-6px}.hm.mt .mt-sides h3{font-size:.95rem;font-weight:600;color:var(--g-soft);margin-top:4px}
+.mt-sides>section>div>div{display:grid}.hm .mt-sides .r29-btn{--r29-control-round:0px;display:grid;grid-template-columns:14px minmax(0,1fr) auto;align-items:center;gap:0 10px;text-align:start;justify-items:start;min-height:52px;padding:7px 4px;border:0;border-bottom:1px solid color-mix(in srgb,var(--g-line) 45%,transparent);background:none;box-shadow:none;color:var(--g-ink);white-space:normal}
+.mt-sides .r29-btn>.mt-mark{grid-column:1;grid-row:1/3}.mt-sides .r29-btn>b{grid-column:2;grid-row:1;font-weight:700;font-size:1.1rem}.mt-sides .r29-btn>small{grid-column:2;grid-row:2;font-size:.95rem;font-weight:400;color:var(--g-soft)}.mt-sides .r29-btn>i{grid-column:3;grid-row:1/3;font-style:normal;font-weight:500;font-size:.95rem;color:var(--g-gold)}
+.hm .mt-sides .r29-btn[aria-pressed=true]{background:var(--room-pick,#1d3a8a);color:#fffaf0}.mt-sides .r29-btn[aria-pressed=true]>:is(small,i){color:inherit}
+.hm .mt-doors{display:flex;flex-wrap:wrap;gap:0 18px}.hm.mt .hm-sheet .mt-doors a{display:inline-flex;align-items:center;min-height:44px;border:0;width:auto;padding:0;font-weight:600;color:var(--g-gold);text-decoration:underline;text-underline-offset:5px}
+@media(min-width:700px) and (max-width:1099px){.hm.mt .mt-sides{grid-template-columns:1fr 1fr;column-gap:36px}.mt-sides>:is(p,.mt-key){grid-column:1/-1}}
 .hm .mt-key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.9rem;color:var(--g-soft)}.mt-key li{display:inline-flex;align-items:center;gap:7px}
 .mt-lab{display:grid;gap:14px;text-align:center;scroll-margin-top:12px}.mt-lab>*{width:100%;min-width:0}.hm.mt .mt-lab>h2{font-size:clamp(1.9rem,8vw,2.7rem);font-weight:800;line-height:1.1}.hm .mt-ask{font-size:1.15rem;color:var(--g-soft);margin-top:-8px}
 .hm .mt-lab h3{font-size:1rem;font-weight:600;color:var(--g-soft)}

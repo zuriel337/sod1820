@@ -1,11 +1,12 @@
-/* The façade of the royal tools, and the quiet place of the experimental ones (Palace.jsx). No box: arches, names and light. */
+/* The façade of the royal calculators, the floor of the laboratories under it, and the quiet place of the experimental ones (Palace.jsx). No box: arches, names and light. */
 /* The gold of the words is a brown on a light ground. A crown and a floor are not words: they stay gold in every light. */
 #hall21 .royal21{--crown:var(--royal-gold)}
 @supports (color:oklch(from red l c h)){[data-frame-theme-preset=light] #hall21 .royal21,[data-frame-theme-preset=parchment] #hall21 .royal21{--crown:oklch(from var(--royal-gold) .76 .15 80)}}
 #hall21 .royal21{margin:clamp(26px,4vh,48px) auto 0;text-align:center}
 #hall21 :is(.royal21,.trial21,.gates21) h2{font:700 clamp(24px,2.8vw,34px)/1.25 var(--s29-font-ui);letter-spacing:0}
 /* The arches stand on one floor, whatever the length of the words under it: the picture and the words of an arch are two rows that all the arches share. */
-#hall21 .front21{display:grid;grid-template-columns:repeat(2,minmax(0,132fr)) repeat(2,minmax(0,234fr)) repeat(2,minmax(0,132fr));gap:0 clamp(12px,1.7vw,22px);width:min(100%,1120px);margin:clamp(40px,5vh,56px) auto 0;position:relative}
+#hall21 .front21{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(14px,2.6vw,36px);width:min(100%,560px);margin:clamp(40px,5vh,56px) auto 0;position:relative}
+#hall21 .front21[data-crowned]{grid-template-columns:minmax(0,150fr) repeat(2,minmax(0,250fr)) minmax(0,150fr);gap:0 clamp(12px,1.9vw,26px);width:min(100%,880px)}
 #hall21 .front21 a{grid-area:1/var(--c)/3;display:grid;grid-template-rows:subgrid;min-width:0;color:inherit;text-decoration:none;scroll-margin:120px 0}
 #hall21 .front21 .arch21{align-self:end;width:100%;max-width:none;aspect-ratio:5/6;margin:0;border-radius:50% 50% 7px 7px/42% 42% 7px 7px}
 #hall21 .front21 .arch21::after{inset-inline:-14px;height:3px;background:var(--crown);box-shadow:0 7px 20px var(--shine)}
@@ -39,10 +40,12 @@
 #hall21 .trial21 p{margin:2px 0;text-align:inherit;font:400 16px/1.5 var(--s29-font-ui);color:var(--mut);text-wrap:pretty}
 #hall21 .trial21 .also21{justify-content:flex-start;margin:0}
 @media(max-width:760px){
- #hall21 .front21{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 10px;margin-top:38px}
- #hall21 .front21 a{grid-area:auto;grid-row:span 2}
- #hall21 .front21 a[data-crown]{grid-column:span 2;padding-inline:4px}
- #hall21 .front21 a:not([data-crown]) .arch21{margin-top:26px}
+ #hall21 .front21{gap:0 14px;margin-top:20px}
+ #hall21 .front21[data-crowned]{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;margin-top:38px}
+ #hall21 .front21[data-crowned] a{grid-area:auto;grid-row:span 2}
+ #hall21 .front21[data-crowned] a:not([data-crown]){padding-inline:15%}
+ #hall21 .front21[data-crowned] a:not([data-crown]) .arch21{margin-top:26px}
+ #hall21 .front21[data-crowned] a:not([data-crown]) .name21{margin-inline:-20%}
  #hall21 .front21 .name21{padding-top:11px}
  #hall21 .front21 a[data-crown] b{font-size:clamp(17px,5vw,21px)}
  #hall21 .front21 b{font-size:15px}

@@ -451,6 +451,7 @@ import { useThemePreset } from "../lib/themePreset2029.js";
 import { useExperienceMode } from "../lib/experiencePreset2029.js";
 import { ROOM, hallVars, roomColours } from "../components/heichal/roomColours.js";
 import HallKeep2029, { HallTreeLine } from "../components/heichal/HallKeep2029.jsx";
+import HallFamily2029 from "../components/heichal/HallFamily2029.jsx";
 import { useHallArrival } from "../components/heichal/useHallFocus.js";
 import { focusPatch } from "../lib/research/hallFocus2029.js";
 import "../components/heichal/lab.css";
@@ -624,15 +625,16 @@ export function RoyalHeichalPreview({canonical=false}) {
   const total=ready ? selection?.resultValue : null;
 
   if (v20 && id20 === "methods" && labOpen(id20)) return <React.Suspense fallback={<CanonicalProgress compact title="פותחים את מעבדת הגילוי" />}><MethodsLab /></React.Suspense>;
-  if (lab) return <section className="r29 hall-lab" aria-label={labTitle} style={{...hallVars(light),"--lab-ink":ROOM[light].ink}}>
-    {v20 && <Steps2029 label="בין חדרי האגף" {...around(labsBeside(id20,locks),id20,id=>shell.go(labHref(id,gate),{state:hallState}))} first="החדר הראשון" last="החדר האחרון">
+  if (lab) return <section className="r29 hall-lab" data-family={wing20.royal||undefined} aria-label={labTitle} style={{...hallVars(light),"--lab-ink":ROOM[light].ink}}>
+    {v20 && <Steps2029 label="בין חדרי האגף" {...around(labsBeside(id20,locks).map(r=>({id:r.id,title:r.title.split(" · ")[0]})),id20,id=>shell.go(labHref(id,gate),{state:hallState}))} first="החדר הראשון" last="החדר האחרון">
       <Link className="r29-btn is-quiet" state={hallState} to={wingHref(wing20,gate)}>חזרה אל {wing20.title}</Link></Steps2029>}
+    {v20 && <HallFamily2029 at={id20} counted={total!=null ? {method:selection.method,expression:view?.read("heichal",entryKey)?.point?.context?.dimensions?.word8 || selection.expression} : null} gate={gate} state={hallState} locks={locks}/>}
     <div className="r29-btn-group">
       {!origin && !v20 && <Link className="r29-btn is-quiet" state={{labFrom:location.state?.labFrom,sodResearchIntent:"continue"}} to={gate}>חזרה להיכל</Link>}
 
-      {total!=null && <button className="r29-btn" type="button" data-lab-drawer
+      {total!=null && <button className="r29-btn is-quiet" type="button" data-lab-drawer
         onClick={()=>openResult(selection,true)}>חלונית {total}</button>}
-      {total!=null && <button className="r29-btn" type="button" onClick={()=>openResult(selection,false)}>דף {total}</button>}
+      {total!=null && <button className="r29-btn is-quiet" type="button" onClick={()=>openResult(selection,false)}>דף {total}</button>}
       {total!=null && <HallTreeLine number={total}/>}
     </div>
     {total!=null && <ResearchActions2029 key={selection.locator} expression={selection.expression}

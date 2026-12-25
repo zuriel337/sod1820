@@ -9,7 +9,7 @@
 #hall21 h1,#hall21 h2,#hall21 h4{color:var(--gold);font:500 clamp(32px,4vw,52px)/1.22 var(--s29-font-ui);margin:0;text-align:center;letter-spacing:-.02em}
 #hall21 .inv21{font:400 19px/1.4 var(--s29-font-ui);color:var(--mut);text-align:center;margin:5px 0 20px}
 #hall21 .find21{width:min(100%,470px);margin:16px auto}
-#hall21 .wing21-labs{--scene:url(./labWing.webp);--shine:#978aff}
+#hall21 :is(.wing21-calc,.wing21-labs){--scene:url(./labWing.webp);--shine:#978aff}
 #hall21 .wing21-trials{--scene:url(./labWing.webp);--shine:#ffb83d}
 #hall21 .wing21-sources{--scene:url(./bookWing.webp);--shine:#6ad6cf}
 #hall21 .wing21-tools{--scene:url(./intelWing.webp);--shine:#c984ff}
@@ -252,7 +252,7 @@ html[data-study=ink] .royal-shell[data-light=dark] #hall21:has(.line21){backgrou
 /* The colours of the Hall stand at their full strength (ZURIEL 25.12.2026). Every wing has its own deep colour: violet for the laboratories, emerald for the
    sources, garnet for the personal wing. The picture of the day is lit by gold and no longer by grey stone. */
 #hall21,.home21{--wing:#3c2a9e;--wing-lit:#6a4fe0}
-#hall21 .wing21-labs{--wing:#3c2a9e;--wing-lit:#6a4fe0}
+#hall21 :is(.wing21-calc,.wing21-labs){--wing:#3c2a9e;--wing-lit:#6a4fe0}
 #hall21 .wing21-sources{--wing:#0a5f5a;--wing-lit:#12988c}
 #hall21 .wing21-tools{--wing:#6a1f86;--wing-lit:#a43ccc}
 #hall21 .wing21-personal{--wing:#8a1f33;--wing-lit:#d0453f}

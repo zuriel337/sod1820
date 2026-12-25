@@ -117,8 +117,8 @@ export default function Hall({go,openWorkspace}){
  {found?<React.Suspense fallback={null}><SiteResults at="hall" query={query} go={go} field={court} except={listedHere(found)}/></React.Suspense>:null}
  <button data-action-id="hall.all" className="return21" onClick={()=>select()}>כל שערי ההיכל</button>
  </section>:<>
- {open.filter(w=>w.royal).map(w=><RoyalTools key={w.id} wing={w} {...{base,state,lit}}/>)}
- <Portals open={open.filter(w=>!w.royal&&!w.trial)} locks={locks} lit={lit}/>
+ {open.filter(w=>w.royal||w.lab).map(w=><RoyalTools key={w.id} wing={w} {...{base,state,lit}}/>)}
+ <Portals open={open.filter(w=>!w.royal&&!w.lab&&!w.trial)} locks={locks} lit={lit}/>
  <div className="divider21">✧</div>
  {open.filter(w=>w.trial).map(w=><TrialTools key={w.id} wing={w} {...{base,state}}/>)}
  <div className="continued21">{base==="/heichal"&&isAdmin&&<button data-action-id="hall.workspace" onClick={()=>go("/heichal?workspace=research",{state})}>סביבת המחקר</button>}<button data-action-id="hall.journey" onClick={()=>run('journey')}>האזור האישי</button><button data-action-id="hall.home" onClick={()=>go('/')}>דף הבית</button></div>

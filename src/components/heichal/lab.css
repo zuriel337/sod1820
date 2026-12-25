@@ -1,10 +1,20 @@
 /* The page of one laboratory, around its document: the same ground, gold and lines as the document itself (roomColours.js). */
 html #root#root#root .royal-shell .hall-lab .r29-btn-group{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-html #root#root#root .royal-shell .hall-lab .r29-btn-group .r29-btn{width:auto;flex:none;padding-inline:18px!important}
-/* Every action of the row stands in the same small arch, alone or beside the others. */
-html #root#root#root .royal-shell :is(.hall-lab,.hall-keep) .research337 button:is(button){border-radius:26px 26px 12px 12px!important}
-html #root#root#root .royal-shell :is(.hall-lab,.hall-keep) .research337{--glint:currentColor;max-width:460px}html #root#root#root .royal-shell :is(.hall-lab,.hall-keep) .research337 :is(p,small){color:var(--lab-ink)}
-html #root#root#root .royal-shell :is(.hall-lab,.hall-keep) :is(.r29-btn-group .r29-btn,.research337 button){color:var(--lab-ink)!important;background:var(--royal-ground)!important;border-color:var(--royal-gold)!important;box-shadow:none}
+html #root#root#root .royal-shell .hall-lab .r29-btn-group .r29-btn{width:auto;flex:none;padding-inline:8px!important}
+/* The actions of the research stand in the open, one row in one place: a sign, a name under it, and no box around them (ZURIEL 25.12.2026). */
+html #root#root#root .royal-shell :is(.hall-lab,.hall-keep) .research337 button:is(button){border:0!important;border-radius:14px!important;background:none!important;box-shadow:none!important}
+html #root#root#root .royal-shell :is(.hall-lab,.hall-keep) .research337{--glint:currentColor;max-width:420px}html #root#root#root .royal-shell :is(.hall-lab,.hall-keep) .research337 :is(p,small){color:var(--lab-ink)}
+html #root#root#root .royal-shell :is(.hall-lab,.hall-keep) .research337 button svg{color:var(--royal-gold)}
+html #root#root#root .royal-shell :is(.hall-lab,.hall-keep) :is(.r29-btn-group .r29-btn,.research337 button){color:var(--lab-ink)!important}
+html #root#root#root .royal-shell .hall-lab .r29-btn-group .r29-btn{border:0!important;background:none!important;box-shadow:none!important;text-decoration:underline;text-decoration-color:var(--royal-gold);text-underline-offset:7px}
+/* The family of the calculators: one line of doors, the open one lit. The calculator has its door here, so the row does not repeat it. */
+.hall-family{display:flex;justify-content:center;gap:0 clamp(4px,2vw,26px);margin:0 auto 6px;direction:rtl}
+html #root#root .hall-family>a{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;min-width:74px;min-height:62px;padding:4px 6px;color:var(--lab-ink);text-align:center;text-decoration:none;font:600 15px/1.2 var(--s29-font-ui,Rubik),sans-serif}
+.hall-family svg{color:var(--royal-gold)}html #root#root .hall-family>a[aria-current]{font-weight:750;color:var(--royal-gold)}
+.hall-family>a::after{content:"";position:absolute;inset-inline:22%;bottom:0;height:3px;border-radius:3px;background:transparent}.hall-family>a[aria-current]::after{background:var(--royal-gold)}
+@media(hover:hover){.hall-family>a:hover::after{background:color-mix(in srgb,var(--royal-gold) 55%,transparent)}}.hall-family>a:focus-visible{outline:2px solid var(--royal-gold);outline-offset:-2px;border-radius:8px}
+html #root#root#root .royal-shell .hall-lab[data-family] .research337 button[data-research-calculator]{display:none!important}html #root#root#root .royal-shell .hall-lab[data-family] .research337{grid-template-columns:repeat(4,minmax(44px,1fr));max-width:368px}
+@media(min-width:700px){html #root#root .hall-family>a{grid-auto-flow:column;gap:9px;min-height:50px;font-size:17px;padding-inline:14px}}
 /* One background in the whole Hall: the ground of its rooms fills the page. The picture of the frame does not stand behind it as a second one; the
    architecture of the Hall is its own picture, at the gate and in the walk, and it dissolves into this same ground. */
 html #root#root .sod29-root.surface-heichal{background:var(--royal-ground)!important}

@@ -1283,14 +1283,15 @@
   },
   {
    "id": "hall.tools",
-   "shown": "מה עושים בכל כלי",
-   "name": "מה עושים בכל כלי",
+   "shown": "מה עושים בכל {tool}",
+   "name": "מה עושים בכל {tool}",
    "textKey": "action.hall.tools",
    "owner": "src/components/heichal/royal20/Hall.jsx",
    "on": "both",
    "opens": null,
    "inside": null,
    "page": "/heichal",
+   "many": true,
    "hook": "[data-action-id=\"hall.tools\"]"
   },
   {
