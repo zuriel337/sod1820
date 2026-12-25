@@ -26,10 +26,12 @@ export function publicContributorPerson2029(view, { kind = null, overview = null
   if (!view?.profile || !(safePublicUrl(view.canonicalHref)?.startsWith("/community/researcher/") || isCommunityPersonHref(view.canonicalHref))) {
     throw new Error("public_writer_projection_required");
   }
-  const catalogueComplete = view.kind === "source_catalog" && view.catalog?.sourcesAvailable === true
-    && view.catalog.truncated === false && Array.isArray(view.catalog.items)
-    && view.catalog.items.every((item) => typeof item?.id === "string" && item.id.length > 0);
-  const catalogue = [...new Map((view.catalog?.items || []).map((item) => [item.id, item])).values()];
+  // The catalogue is the writer's messages and articles; a separate catalogue view may still carry its own list.
+  const rows = Array.isArray(view.catalog?.items) ? view.catalog.items : (view.items || []).filter((item) => ["message", "post"].includes(item.kind));
+  const catalogueComplete = view.catalog?.sourcesAvailable === true && view.catalog.truncated === false && !view.opening
+    && (Array.isArray(view.catalog.items) || view.publicationCoverage?.posts?.complete === true)
+    && rows.every((item) => typeof item?.id === "string" && item.id.length > 0);
+  const catalogue = [...new Map(rows.map((item) => [item.id, item])).values()];
   const sourcePublications = measurement(catalogue.length, catalogueComplete,
     "contributorSourceCatalogProjection+posts", "public catalogue publications; paired media count once; not independent findings");
   const mediaPublications = measurement(catalogue.filter((item) => item.media).length, catalogueComplete,

@@ -57,6 +57,14 @@
 }
 @media (forced-colors:active){.public-contributor-2029 :is(.pc-profile,.pc-royal-stats,.pc-discoveries,.pc-item){border-color:CanvasText}}
 
+/* A message card: the picture whole, the words of the source under it, and the documentation name where it was published in the reality code. */
+.public-contributor-2029 .pc-excerpt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden;white-space:pre-line;color:var(--pc-ink);opacity:.9}
+.public-contributor-2029 .pc-reality-title{display:block;color:var(--royal-gold);font-size:1rem}
+.pc-mix-bar i[data-kind=gematria]{background:color-mix(in oklab,var(--pc-discovery) 55%,var(--royal-gold))}
+.pc-mix-bar i[data-kind=ciphers]{background:color-mix(in oklab,var(--pc-accent) 55%,var(--pc-ink))}
+.pc-mix-key li[data-kind=gematria]::before{background:color-mix(in oklab,var(--pc-discovery) 55%,var(--royal-gold))}
+.pc-mix-key li[data-kind=ciphers]::before{background:color-mix(in oklab,var(--pc-accent) 55%,var(--pc-ink))}
+
 /* Connections: numbers, topics and the one tree, from the writer's own material. */
 .public-contributor-2029>.pc-connections{order:5;display:grid;gap:12px;padding:16px 18px;border:1px solid var(--pc-border);border-radius:18px;background:var(--pc-soft)}
 .pc-connections h2{font-size:1.1rem}
@@ -72,3 +80,7 @@
 .public-contributor-2029 .sod29-history-seal{color:var(--royal-gold)}
 .public-contributor-2029 .sod29-history-seal summary{border-color:var(--pc-border);background:var(--pc-card)}
 .public-contributor-2029 .sod29-history-seal-description{background:var(--pc-card);border-color:var(--pc-border);color:var(--pc-ink);box-shadow:0 12px 30px color-mix(in oklab,var(--royal-ground) 70%,transparent)}
+/* While the full read runs, the places of the numbers, discoveries and connections are kept, so the list does not jump when they arrive. */
+.public-contributor-2029>.pc-opening{order:3;min-height:420px;padding:16px 18px;border:1px solid var(--pc-border);border-radius:18px;background:var(--pc-soft)}
+.public-contributor-2029[data-opening] .pc-person-copy{min-height:80px}
+@media (max-width:640px){.public-contributor-2029[data-opening] .pc-person-copy{min-height:155px}.public-contributor-2029 .pc-since{min-height:3.4em}}
