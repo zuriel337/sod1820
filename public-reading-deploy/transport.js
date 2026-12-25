@@ -544,8 +544,10 @@ function installPublicReadingWorker(policy) {
           const token = /^Bearer ([A-Za-z0-9_.-]+)$/i.exec(req.headers.get("Authorization") || "")?.[1];
           const uid = token && token !== key ? await verifyReadingPrincipal({ token, apiKey: key, signal: req.signal }) : null;
           if (req.signal.aborted) return denied();
+          // A number reading may ask to be shown while it is written; only that one exact header is passed on.
+          const stream = isPublicNumberReadingBody(body) && req.headers.get("Accept") === "text/event-stream" ? { Accept: "text/event-stream" } : {};
           return readFetch(new Request(url.href, { method: "POST", signal: req.signal,
-            headers: { apikey: key, Authorization: "Bearer " + (uid ? token : key), "Content-Type": "application/json" }, body: raw }));
+            headers: { apikey: key, Authorization: "Bearer " + (uid ? token : key), "Content-Type": "application/json", ...stream }, body: raw }));
         })().catch(() => denied()));
         return;
       }
