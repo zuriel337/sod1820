@@ -12,9 +12,12 @@ export const israelHour = (now = new Date()) => Number(new Intl.DateTimeFormat("
 export function gaugeWords(form, f) {
   const x = f.findings, a = f.activity;
   if (form === "searches") return [[he(f.searches.calc.value), "במחשבונים", "חיפושים "], [he(f.searches.els.value), "בצופן", "", " השבוע"]];
+  if (form === "word") return [[he(f.word.value), f.word.phrase]];
+  if (form === "people") return [[he(f.people.value), "חקרו השבוע"]];
+  if (form === "total") return [[he(f.total.value), "חישובי גימטריה"]];
   if (form === "ring" || form === "stages") return [[he(x.total), "ממצאים"], [he(x.approved), "אושרו"]];
   if (form === "states") return [[he(x.approved), "אושרו"], [he(x.states[2].count), "ממתינים"]].filter(([n]) => n !== "0");
-  if (form === "figure") return [["", `${a.label} השבוע`]];
+  if (form === "figure") return [["", "חיפושים השבוע"]];   // at the head of its own section; the sheet and the spoken sentence say where
   // The figure is always the one the drawing shows: the pulse and the lights are the community's messages, so the figure beside them is too.
   if (form === "pulse" || form === "week") return [[he(f.week.reduce((s, d) => s + d.n, 0)), "הודעות בקהילה השבוע"]];
   if (form === "clock") return [["", `השעה הפעילה ביותר`], [`${f.clock.peak}:00`, ""]];
@@ -22,7 +25,7 @@ export function gaugeWords(form, f) {
   return a.halves.pct === null ? [[he(a.halves.recent), "בחצי השבוע האחרון"]] : [[`${a.halves.dir === "down" ? "−" : a.halves.dir === "up" ? "+" : ""}${he(Math.abs(a.halves.pct))}%`, "בחצי השבוע האחרון"]];
 }
 
-const readAll = async (readers, keys, scope, value) => Object.fromEntries(await Promise.all(keys.map(async key => [key, await Promise.resolve().then(() => readers[key]?.({ scope, value })).catch(() => null) ?? null])));
+export const readAll = async (readers, keys, scope, value) => Object.fromEntries(await Promise.all(keys.map(async key => [key, await Promise.resolve().then(() => readers[key]?.({ scope, value })).catch(() => null) ?? null])));
 
 /** `readers` is the canonical set (gaugeReaders2029.js). A read that fails or is not applied leaves its gauge out; when nothing is left, the seat stays quiet. */
 export default function RoyalGaugeTop2029({ screen, value = null, readers, form = null, onOpen = null }) {

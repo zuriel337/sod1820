@@ -1,0 +1,672 @@
+diff --git a/src/components/gauges2029/RoyalGaugeDepth2029.jsx b/src/components/gauges2029/RoyalGaugeDepth2029.jsx
+index cee1a5e91c..5b482c0ea5 100644
+--- a/src/components/gauges2029/RoyalGaugeDepth2029.jsx
++++ b/src/components/gauges2029/RoyalGaugeDepth2029.jsx
+@@ -1,4 +1,4 @@
+-// The depth behind a gauge: the same facts, one drawing at a time, in the one dialog of the Royal layer (RoyalSheet2029). No second read is made here.
++// The depth behind a gauge: the same facts, one drawing at a time, in the one dialog of the Royal layer (RoyalSheet2029). What it needs beyond the top line is read by the seat when it opens.
+ import React, { lazy, Suspense, useState } from "react";
+ import { Link } from "react-router-dom";
+ import RoyalSheet2029 from "../experience2029/RoyalSheet2029.jsx";
+@@ -7,12 +7,14 @@ import { recordTimeLabel } from "../../lib/relativeTime2029.js";
+ import RoyalGauge2029 from "./RoyalGauges2029.jsx";
+ import { israelHour } from "./RoyalGaugeTop2029.jsx";
+ import { gaugeNote, gaugeSentence, he } from "./gaugeModels2029.js";
++import { numberExpressionFocusHref } from "../../lib/research/numberExpressionFocus.js";
+ import "./royalGauges2029.css";
+ 
+ const Hall = lazy(() => import("./StagesHall3D2029.jsx"));
+-const TITLES = Object.freeze({ calculator: "הפעילות במחשבון", number: "המחקר סביב המספר", els: "הפעילות בצופן התנ״כי", home: "דופק האתר", now: "דופק האתר", world: "התפתחות המחקר בעולם", community: "הקצב של הקהילה", researcher: "המחקר של החוקר" });
++const TITLES = Object.freeze({ calculator: "הפעילות במחשבון", number: "המחקר סביב המספר", els: "הפעילות בצופן התנ״כי", home: "החיפושים באתר", now: "החיפושים באתר", world: "התפתחות המחקר בעולם", community: "הקצב של הקהילה", researcher: "המחקר של החוקר" });
+ 
+-export default function RoyalGaugeDepth2029({ screen, facts, forms, first, onClose }) {
++export default function RoyalGaugeDepth2029({ screen, facts: given, forms, first, onClose }) {
++  const [word, setWord] = useState(given.word), facts = { ...given, word: word || given.word };
+   const [form, setForm] = useState(first), [hall, setHall] = useState(false), can3D = form === "stages" && evaluateS4Capability().ok;
+   const title = screen === "number" && facts.findings?.ref ? `המחקר סביב ${he(facts.findings.ref)}` : TITLES[screen];
+   return <RoyalSheet2029 titleId="rg29-title" onClose={onClose} data-sheet="gauge">
+@@ -22,11 +24,13 @@ export default function RoyalGaugeDepth2029({ screen, facts, forms, first, onClo
+       {hall && can3D ? <Suspense fallback={<RoyalGauge2029 form="stages" facts={facts} />}><Hall facts={facts} fallback={<RoyalGauge2029 form="stages" facts={facts} />} /></Suspense> : <RoyalGauge2029 key={form} form={form} facts={facts} hour={form === "clock" ? israelHour() : null} />}
+       <figcaption>{form === "states" || hall ? <span className="sr-only">{gaugeSentence(form, facts)}</span> : <b>{gaugeSentence(form, facts)}</b>}<span>{gaugeNote(form, facts)}</span></figcaption>
+     </figure>
+-    {facts.aside ? <p className="rg29 rg29-aside">{facts.aside.els ? <span><bdi>{he(facts.aside.els.value)}</bdi> {facts.aside.els.label} השבוע</span> : null}
++    {form === "word" ? <div className="rg29 rg29-pick" role="group" aria-label="גימטריות אחרונות">{facts.words.map(w => <button key={w.phrase} type="button" aria-pressed={w.phrase === facts.word.phrase} onClick={() => setWord(w)}><span>{w.phrase}</span> <bdi>{he(w.value)}</bdi></button>)}</div> : null}
++    {facts.aside && form !== "word" ? <p className="rg29 rg29-aside">{facts.aside.els ? <span><bdi>{he(facts.aside.els.value)}</bdi> {facts.aside.els.label} השבוע</span> : null}
+       {facts.aside.numbers.length ? <span>נפתחו לאחרונה {facts.aside.numbers.map(n => <Link key={n} to={`/number/${n}`} onClick={onClose}>{he(n)}</Link>)}</span> : null}
+       {facts.activity?.latestAt ? <span>פעילות אחרונה {recordTimeLabel(facts.activity.latestAt, "relative")}</span> : null}</p> : null}
+     <div className="rg29-doors">
+       {can3D ? <button type="button" className="r29-btn is-quiet" aria-pressed={hall} onClick={() => setHall(v => !v)}>{hall ? "חזרה לציור" : "אולם תלת־ממדי"}</button> : null}
++      {form === "word" ? <Link className="r29-btn is-quiet" to={numberExpressionFocusHref(facts.word.value, { expression: facts.word.phrase })} onClick={onClose}>לדף המספר {he(facts.word.value)}</Link> : null}
+       <Link className="r29-btn is-quiet" to="/stats">לכל הסטטיסטיקה</Link>
+       <button type="button" className="r29-btn is-primary" onClick={onClose}>סגירה</button>
+     </div>
+diff --git a/src/components/gauges2029/RoyalGaugeSlot2029.jsx b/src/components/gauges2029/RoyalGaugeSlot2029.jsx
+index 4fd60c8be0..f03f43391c 100644
+--- a/src/components/gauges2029/RoyalGaugeSlot2029.jsx
++++ b/src/components/gauges2029/RoyalGaugeSlot2029.jsx
+@@ -1,17 +1,27 @@
+-import React, { lazy, Suspense, useEffect, useState } from "react";
++import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
+ import { afterReadableContent2029 } from "../../lib/publicReadingRelease2029.js";
+ import ErrorBoundary2029 from "../experience2029/ErrorBoundary2029.jsx";
+-// The only piece a screen imports. It holds 44px from the first frame (no layout shift), waits for the readable content, and then loads the gauge and its readers.
++// The only piece a screen imports. It holds its height from the first frame (no layout shift), waits for the readable content and for the reader to come near it, and then loads the gauge and its readers.
+ // A failure inside it leaves the reserved line empty and never reaches the page (the same rule as SectionPulseSlot2029).
+-const Gauge = lazy(async () => {
+-  const [{ default: Top }, { gaugeReaders2029 }] = await Promise.all([import("./RoyalGaugeTop2029.jsx"), import("./gaugeReaders2029.js")]);
+-  return { default: props => <Top readers={gaugeReaders2029} {...props} /> };
++const withReaders = load => lazy(async () => {
++  const [{ default: Gauge }, { gaugeReaders2029 }] = await Promise.all([load(), import("./gaugeReaders2029.js")]);
++  return { default: props => <Gauge readers={gaugeReaders2029} {...props} /> };
+ });
+-export const GAUGE_HEIGHT = 44;
++const Line = withReaders(() => import("./RoyalGaugeTop2029.jsx")), Stage = withReaders(() => import("./RoyalGaugeStage2029.jsx"));
++// The Home and "Now" have a stage of 64px. On a phone the latest expressions of the Home stand on a second line (the switch is at 700px, the same as in the CSS).
++export const GAUGE_HEIGHT = 44, STAGE_HEIGHT = Object.freeze({ now: "64px", home: "clamp(64px, calc((700px - 100vw) * 999), 112px)" });
+ export default function RoyalGaugeSlot2029({ inline = false, start = false, ...props }) {
+-  const [ready, setReady] = useState(false), Tag = inline ? "span" : "div";
+-  useEffect(() => afterReadableContent2029(window.location.pathname, () => setReady(true)), []);
+-  return <Tag style={{ display: inline ? "inline-flex" : "flex", justifyContent: start ? "flex-start" : "center", minWidth: 0, maxWidth: "100%", height: GAUGE_HEIGHT }} data-gauge-slot={props.screen}>
++  const [ready, setReady] = useState(false), ref = useRef(null), Tag = inline ? "span" : "div", stage = STAGE_HEIGHT[props.screen], Gauge = stage ? Stage : Line;
++  useEffect(() => {
++    let watch = null;
++    const stop = afterReadableContent2029(window.location.pathname, () => {
++      if (!window.IntersectionObserver || !ref.current) { setReady(true); return; }
++      watch = new IntersectionObserver(list => { if (list.some(e => e.isIntersecting)) { watch.disconnect(); setReady(true); } }, { rootMargin: "320px" });
++      watch.observe(ref.current);
++    });
++    return () => { stop?.(); watch?.disconnect(); };
++  }, []);
++  return <Tag ref={ref} style={{ display: inline ? "inline-flex" : "flex", justifyContent: start ? "flex-start" : "center", minWidth: 0, maxWidth: "100%", height: stage || GAUGE_HEIGHT, ...(props.screen === "home" && { marginBlock: "4px 22px" }) }} data-gauge-slot={props.screen}>
+     {ready ? <ErrorBoundary2029 fallback={null}><Suspense fallback={null}><Gauge {...props} /></Suspense></ErrorBoundary2029> : null}
+   </Tag>;
+ }
+diff --git a/src/components/gauges2029/RoyalGaugeStage2029.jsx b/src/components/gauges2029/RoyalGaugeStage2029.jsx
+new file mode 100644
+index 0000000000..f42f5b47be
+--- /dev/null
++++ b/src/components/gauges2029/RoyalGaugeStage2029.jsx
+@@ -0,0 +1,85 @@
++// The stage of the gauges (ZURIEL 337, 25.12.2026), for the Home and for "Now": one drawing of light, a large figure and one plain line, 64px, with no frame.
++// The Home draws a scene by lot at every visit, never the same one twice in a row, with the latest expressions beside it. "Now" changes while it is open.
++// Every scene is a true answer of a public reader; a scene without an answer is not in the draw. A press opens the same depth as every other gauge.
++import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
++import { Link } from "react-router-dom";
++import RoyalGauge2029 from "./RoyalGauges2029.jsx";
++import { readAll } from "./RoyalGaugeTop2029.jsx";
++import { GAUGE_SCREENS, SCENE_READS, formsFor, gaugeFacts, gaugeSentence, he, monthLabel, sceneOrder, sceneReel } from "./gaugeModels2029.js";
++import { numberExpressionFocusHref } from "../../lib/research/numberExpressionFocus.js";
++import { relativeTimeLabel } from "../../lib/relativeTime2029.js";
++import "./royalGauges2029.css";
++
++const Depth = lazy(() => import("./RoyalGaugeDepth2029.jsx"));
++export const SCENE_MS = 7000;
++const KEY = "sod2029:gauge-scene";
++const lastScene = () => { try { return sessionStorage.getItem(KEY); } catch { return null; } };
++const keepScene = id => { try { sessionStorage.setItem(KEY, id); } catch { /* the draw works without a memory */ } };
++
++/** [figure, what it counts, one line under them] */
++export function sceneWords(id, f) {
++  if (id === "searches") return [f.searches.total, "חיפושים השבוע", `${he(f.searches.calc.value)} במחשבונים ו־${he(f.searches.els.value)} בצופן`];
++  if (id === "people") return [f.people.value, "חקרו השבוע", f.people.hour ? `${he(f.people.hour)} מהם בשעה האחרונה` : "במחשבונים ובצופן"];
++  if (id === "total") return [f.total.value, "חישובי גימטריה", `מאז ${monthLabel(f.total.since)}`];
++  if (id === "ring") return [f.findings.approved, "ממצאים אושרו", `מתוך ${he(f.findings.total)} שנקלטו`];
++  return [f.word.value, f.word.at ? relativeTimeLabel(f.word.at) : "בגימטריה", f.word.phrase];
++}
++
++/** What stops the change: a reader who looks at it or stands on it, a page that is not seen, a sheet that is open, and a system that asked for no motion. */
++function useTurning(ref, held) {
++  const [seen, setSeen] = useState(false), [still, setStill] = useState(true);
++  useEffect(() => {
++    const el = ref.current; if (!el) return undefined;
++    const media = matchMedia("(prefers-reduced-motion: reduce)"), quiet = () => setStill(media.matches || el.closest("[data-frame-reduced-motion]")?.dataset.frameReducedMotion === "true"), watch = new IntersectionObserver(list => setSeen(list.at(-1).isIntersecting && !document.hidden)), hide = () => setSeen(!document.hidden);
++    quiet(); watch.observe(el); media.addEventListener("change", quiet); document.addEventListener("visibilitychange", hide);
++    return () => { watch.disconnect(); media.removeEventListener("change", quiet); document.removeEventListener("visibilitychange", hide); };
++  }, [ref]);
++  return { turning: seen && !still && !held, still };
++}
++
++export default function RoyalGaugeStage2029({ screen, readers, pick = null, roll = Math.random, onOpen = null }) {
++  const spec = GAUGE_SCREENS[screen], changes = screen === "now", ref = useRef(null);
++  const [parts, setParts] = useState(null), [scene, setScene] = useState(null), [step, setStep] = useState(0), [open, setOpen] = useState(false), [over, setOver] = useState(false), [paused, setPaused] = useState(false), [from] = useState(() => roll());
++  const close = useCallback(() => setOpen(false), []);
++  useEffect(() => {
++    let live = true;
++    (async () => {
++      let got = { screen, now: new Date().toISOString().slice(0, 7), ...await readAll(readers, spec.reads, spec.scope) };
++      if (!live) return;
++      if (changes) { setParts(got); return; }
++      for (const id of pick ? [pick] : sceneOrder(spec.stage, lastScene(), from)) {
++        const more = SCENE_READS[id];
++        if (more) got = { ...got, ...await readAll(readers, more, spec.scope) };
++        if (!live) return;
++        if (formsFor(gaugeFacts(got), [id]).length) { setScene(id); if (!pick) keepScene(id); break; }
++      }
++      setParts(got);
++    })();
++    return () => { live = false; };
++  }, [spec, readers, screen, changes, pick, from]);
++  const ready = Boolean(parts);
++  useEffect(() => {
++    if (!open || !ready) return undefined;
++    let live = true;
++    readAll(readers, spec.more, spec.scope).then(got => { if (live) setParts(now => now && { ...now, ...got }); });
++    return () => { live = false; };
++  }, [open, ready, spec, readers]);
++  const facts = useMemo(() => (parts ? gaugeFacts(parts) : null), [parts]);
++  const reel = useMemo(() => (facts && changes ? sceneReel(formsFor(facts, spec.stage).map(g => g.id).filter(id => !pick || id === pick), facts.words) : []), [facts, changes, spec, pick]);
++  const { turning, still } = useTurning(ref, open || over || paused || reel.length < 2);
++  useEffect(() => { if (!turning) return undefined; const t = setTimeout(() => setStep(s => s + 1), SCENE_MS); return () => clearTimeout(t); }, [turning, step]);
++  // Three neighbours among the latest that fit a line, the newest first: another handful at every visit.
++  const beside = useMemo(() => { const list = (facts?.words || []).filter(w => w.phrase.length <= 24).slice(0, 10), start = list.length > 3 ? Math.floor(from * (list.length - 2)) : 0; return list.slice(start, start + 3); }, [facts, from]);
++  const now = changes ? reel[step % (reel.length || 1)] : scene ? { id: scene } : null, shown = facts && now ? { ...facts, word: now.word || facts.word } : null;
++  const line = shown ? sceneWords(now.id, shown) : null, isWord = now?.id === "word", forms = shown ? formsFor(facts, [now.id, spec.top, ...spec.deep]) : [];
++  return <div ref={ref} className="rg29 rg29-stage" data-gauge-stage={screen} onPointerEnter={() => setOver(true)} onPointerLeave={() => setOver(false)} onFocus={e => { if (e.target.matches(":focus-visible")) setOver(true); }} onBlur={() => setOver(false)}>
++    {shown ? <button key={changes ? step : now.id} type="button" className="rg29-scene" data-gauge={now.id} aria-haspopup="dialog" aria-label={`${gaugeSentence(now.id, shown)}. לפתיחת הנתונים`} onClick={() => { setOpen(true); onOpen?.(now.id); }}>
++      <RoyalGauge2029 form={now.id} facts={shown} size="line" />
++      <span className={isWord ? "rg29-say is-word" : "rg29-say"}><span><bdi>{he(line[0])}</bdi><small>{line[1]}</small></span><span className="rg29-under">{line[2]}</span></span>
++    </button> : null}
++    {changes && reel.length > 1 ? <button type="button" className="rg29-turn" aria-label={still ? "לנתון הבא" : paused ? "להמשיך להחליף נתונים" : "לעצור את החלפת הנתונים"} onClick={() => (still ? setStep(s => s + 1) : setPaused(p => !p))}>
++      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">{still ? <path d="M14 6l-6 6 6 6" /> : paused ? <path d="M16 6l-9 6 9 6z" /> : <path d="M9 6v12M15 6v12" />}</svg></button> : null}
++    {!changes && beside.length ? <div className="rg29-latest"><span className="rg29-latest-name">גימטריות אחרונות</span>{beside.map(w => <Link key={w.phrase} to={numberExpressionFocusHref(w.value, { expression: w.phrase })}><span>{w.phrase}</span><bdi>{he(w.value)}</bdi></Link>)}</div> : null}
++    {open && shown ? <Suspense fallback={null}><Depth screen={screen} facts={shown} forms={forms} first={now.id} onClose={close} /></Suspense> : null}
++  </div>;
++}
+diff --git a/src/components/gauges2029/RoyalGaugeTop2029.jsx b/src/components/gauges2029/RoyalGaugeTop2029.jsx
+index e68e029ab9..96700ec296 100644
+--- a/src/components/gauges2029/RoyalGaugeTop2029.jsx
++++ b/src/components/gauges2029/RoyalGaugeTop2029.jsx
+@@ -8,12 +8,16 @@ import "./royalGauges2029.css";
+ const Depth = lazy(() => import("./RoyalGaugeDepth2029.jsx"));
+ export const israelHour = (now = new Date()) => Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Asia/Jerusalem" }).format(now));
+ 
+-/** The few words beside the drawing: [figure, words]. Two at most, so the line keeps its height on a phone. */
++/** The few words beside the drawing: [figure, words, and a word before or after them that a narrow phone leaves out]. Two at most, so the line keeps its height on a phone. */
+ export function gaugeWords(form, f) {
+   const x = f.findings, a = f.activity;
++  if (form === "searches") return [[he(f.searches.calc.value), "במחשבונים", "חיפושים "], [he(f.searches.els.value), "בצופן", "", " השבוע"]];
++  if (form === "word") return [[he(f.word.value), f.word.phrase]];
++  if (form === "people") return [[he(f.people.value), "חקרו השבוע"]];
++  if (form === "total") return [[he(f.total.value), "חישובי גימטריה"]];
+   if (form === "ring" || form === "stages") return [[he(x.total), "ממצאים"], [he(x.approved), "אושרו"]];
+   if (form === "states") return [[he(x.approved), "אושרו"], [he(x.states[2].count), "ממתינים"]].filter(([n]) => n !== "0");
+-  if (form === "figure") return [["", `${a.label} השבוע`]];
++  if (form === "figure") return [["", "חיפושים השבוע"]];   // at the head of its own section; the sheet and the spoken sentence say where
+   // The figure is always the one the drawing shows: the pulse and the lights are the community's messages, so the figure beside them is too.
+   if (form === "pulse" || form === "week") return [[he(f.week.reduce((s, d) => s + d.n, 0)), "הודעות בקהילה השבוע"]];
+   if (form === "clock") return [["", `השעה הפעילה ביותר`], [`${f.clock.peak}:00`, ""]];
+@@ -21,17 +25,25 @@ export function gaugeWords(form, f) {
+   return a.halves.pct === null ? [[he(a.halves.recent), "בחצי השבוע האחרון"]] : [[`${a.halves.dir === "down" ? "−" : a.halves.dir === "up" ? "+" : ""}${he(Math.abs(a.halves.pct))}%`, "בחצי השבוע האחרון"]];
+ }
+ 
++export const readAll = async (readers, keys, scope, value) => Object.fromEntries(await Promise.all(keys.map(async key => [key, await Promise.resolve().then(() => readers[key]?.({ scope, value })).catch(() => null) ?? null])));
++
+ /** `readers` is the canonical set (gaugeReaders2029.js). A read that fails or is not applied leaves its gauge out; when nothing is left, the seat stays quiet. */
+ export default function RoyalGaugeTop2029({ screen, value = null, readers, form = null, onOpen = null }) {
+   const spec = GAUGE_SCREENS[screen], [parts, setParts] = useState(null), [open, setOpen] = useState(false), close = useCallback(() => setOpen(false), []);
+   useEffect(() => {
+     if (!spec || !readers) return undefined;
+     let live = true; setParts(null);
+-    Promise.all(spec.reads.map(key => Promise.resolve().then(() => readers[key]?.({ scope: spec.scope, value })).catch(() => null))).then(got => {
+-      if (live) setParts({ screen, now: new Date().toISOString().slice(0, 7), ...Object.fromEntries(spec.reads.map((key, i) => [key, got[i] ?? null])) });
+-    });
++    readAll(readers, spec.reads, spec.scope, value).then(got => { if (live) setParts({ screen, now: new Date().toISOString().slice(0, 7), ...got }); });
+     return () => { live = false; };
+   }, [spec, readers, screen, value]);
++  // What only the open panel shows is read when it is opened, so the top of a screen costs one read.
++  const ready = Boolean(parts);
++  useEffect(() => {
++    if (!open || !ready || !spec?.more) return undefined;
++    let live = true;
++    readAll(readers, spec.more, spec.scope, value).then(got => { if (live) setParts(now => now && { ...now, ...got }); });
++    return () => { live = false; };
++  }, [open, ready, spec, readers, value]);
+   const facts = useMemo(() => (parts ? gaugeFacts(parts) : null), [parts]);
+   if (!facts) return null;
+   const forms = formsFor(facts, [spec.top, ...spec.deep, ...(form ? [form] : [])]), top = forms.find(g => g.id === (form || spec.top)) || forms[0];
+@@ -40,7 +52,7 @@ export default function RoyalGaugeTop2029({ screen, value = null, readers, form
+   return <>
+     <button type="button" className="rg29 rg29-top" data-gauge={top.id} data-gauge-screen={screen} aria-haspopup="dialog" aria-label={`${gaugeSentence(top.id, facts)}. לפתיחת הנתונים`} onClick={() => { setOpen(true); onOpen?.(top.id); }}>
+       <RoyalGauge2029 form={top.id} facts={facts} size="line" hour={top.id === "clock" ? israelHour() : null} />
+-      <span className="rg29-words">{words.map(([n, w], i) => <span key={i}>{n ? <bdi>{n}</bdi> : null}{w ? <small>{w}</small> : null}</span>)}</span>
++      <span className="rg29-words">{words.map(([n, w, before, after], i) => <span key={i}>{n ? <bdi>{n}</bdi> : null}{w ? <small>{before ? <i className="rg29-roomy">{before}</i> : null}{w}{after ? <i className="rg29-wide">{after}</i> : null}</small> : null}</span>)}</span>
+     </button>
+     {open ? <Suspense fallback={null}><Depth screen={screen} facts={facts} forms={forms} first={top.id} onClose={close} /></Suspense> : null}
+   </>;
+diff --git a/src/components/gauges2029/RoyalGauges2029.jsx b/src/components/gauges2029/RoyalGauges2029.jsx
+index 40c0c48212..3d236ecb9e 100644
+--- a/src/components/gauges2029/RoyalGauges2029.jsx
++++ b/src/components/gauges2029/RoyalGauges2029.jsx
+@@ -3,14 +3,63 @@
+ // and two sizes: "line" (36px high, for the top of a screen) and "panel" (the open sheet). A panel is drawn at the real width of its place, 1 unit = 1 pixel, so
+ // its words keep their size on a phone.
+ import React, { useId, useLayoutEffect, useRef, useState } from "react";
+-import { DAY_NAMES, he, monthLabel } from "./gaugeModels2029.js";
++import { DAY_NAMES, PEOPLE_LIGHTS, he, monthLabel, turnOf } from "./gaugeModels2029.js";
+ 
+ const TAU = Math.PI * 2, share = (a, b) => (b > 0 ? Math.min(1, a / b) : 0);
+ const at = (cx, cy, r, turn) => [cx + Math.sin(turn * TAU) * r, cy - Math.cos(turn * TAU) * r];
+-const Svg = ({ w, h, children, className = "" }) => <svg className={`rg29-svg ${className}`} viewBox={`0 0 ${w} ${h}`} width={w} height={h} aria-hidden="true" focusable="false">{children}</svg>;
++const Svg = ({ w, h, children, className = "" }) => <svg className={`rg29-svg ${className}`} viewBox={`0 0 ${w} ${h}`} width={w} height={h} style={{ "--ratio": w / h }} aria-hidden="true" focusable="false">{children}</svg>;
+ const Bead = ({ x, y, r = 3, beat = false }) => <g className={beat ? "rg29-bead is-beat" : "rg29-bead"} style={{ transformOrigin: `${x}px ${y}px` }}><circle cx={x} cy={y} r={r * 2.5} className="rg29-halo" /><circle cx={x} cy={y} r={r} className="rg29-light" /></g>;
+ const Gold = ({ id, across = false }) => <defs><linearGradient id={id} x1="0" y1={across ? "0" : "1"} x2={across ? "1" : "0"} y2="0"><stop offset="0" className="rg29-g0" /><stop offset="1" className="rg29-g1" /></linearGradient></defs>;
+ 
++/** 0 · The arc of the searches: gold for the calculators, sapphire for the cipher, one half circle for the week. It is read from the right, like the page. */
++export function SearchesGauge({ facts, size, wide }) {
++  const id = useId(), line = size === "line", { calc, els, total } = facts.searches, W = line ? 62 : Math.min(wide, 460), w = line ? 5.5 : 20, r = line ? 27 : W / 2 - 34, c = W / 2, base = line ? 33 : r + 26, H = line ? 36 : base + 112;
++  const a = share(calc.value, total), gap = line ? .03 : .012, d = `M${c + r},${base}A${r},${r} 0 0 0 ${c - r},${base}`, on = t => [c + Math.cos(t * Math.PI) * r, base - Math.sin(t * Math.PI) * r], [bx, by] = on(a);
++  const side = (x, q, word, tone) => <g><circle cx={x} cy={base + 24} r="5" className={tone} /><text x={x} y={base + 58} className="rg29-num" fontSize="30">{he(q.value)}</text><text x={x} y={base + 81} className="rg29-word" fontSize="16">{word}</text>
++    {q.today === null ? null : <text x={x} y={base + 103} className="rg29-word" fontSize="14" style={{ direction: "rtl" }}>{he(q.today)} ביממה האחרונה</text>}</g>;
++  return <Svg w={W} h={H}><Gold id={id} across />
++    <path d={d} className="rg29-channel" strokeWidth={w} />
++    {line ? null : Array.from({ length: 41 }, (_, i) => { const t = i / 40 * Math.PI, k = r - w / 2 - 6, l = i % 5 ? 5 : 11; return <line key={i} x1={c + Math.cos(t) * k} y1={base - Math.sin(t) * k} x2={c + Math.cos(t) * (k - l)} y2={base - Math.sin(t) * (k - l)} className={i / 40 <= a ? "rg29-tick is-lit" : "rg29-tick"} />; })}
++    <path d={d} pathLength="1" className="rg29-cipher" strokeWidth={w} strokeDasharray={`0 ${a + gap} ${Math.max(0, 1 - a - gap)} 1`} />
++    <path d={d} pathLength="1" className="rg29-gold" stroke={`url(#${id})`} strokeWidth={w} strokeDasharray={`${Math.max(0, a - gap)} 1`} />
++    <Bead x={bx} y={by} r={line ? 1.6 : 4.5} />
++    {line ? null : <><text x={c} y={base - 26} className="rg29-num" fontSize={Math.min(68, r * .4)}>{he(total)}</text><text x={c} y={base} className="rg29-word" fontSize="17">חיפושים השבוע</text>
++      {side(c + r - 34, calc, "במחשבונים", "rg29-key-gold")}{side(c - r + 34, els, "בצופן", "rg29-key-cipher")}</>}
++  </Svg>;
++}
++
++/** 9 · The light of a word: every letter is a ray, first letter on the right, and its height follows its value. The rays of one word stand together. */
++export function WordGauge({ facts, size, wide }) {
++  const id = useId(), line = size === "line", { letters, value } = facts.word, gaps = letters.filter(l => l.gap).length, units = letters.length + gaps * .9;
++  const W = line ? Math.round(Math.min(72, Math.max(38, units * 5.2))) : wide, H = line ? 36 : 236, step = Math.min(line ? 7 : 58, (W - (line ? 4 : 20)) / units), mid = line ? 18 : 90, up = line ? 15.5 : 66, bar = Math.min(line ? 2.8 : 14, step * .58);
++  let x = W / 2 + units * step / 2 + step / 2; const top = Math.max(...letters.map(l => l.v));
++  return <Svg w={W} h={H}><defs><linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={mid - up} y2={mid + up}><stop offset="0" className="rg29-g1" /><stop offset=".5" className="rg29-g0" /><stop offset="1" className="rg29-g1" /></linearGradient></defs>
++    <line x1="1" x2={W - 1} y1={mid} y2={mid} className="rg29-hair" />
++    {letters.map((l, i) => { x -= step * (l.gap ? 1.9 : 1); const h = up * (.1 + .9 * Math.sqrt(l.v / top)); return <g key={i}><line x1={x} x2={x} y1={mid - h} y2={mid + h} stroke={`url(#${id})`} strokeWidth={bar} className="rg29-beam-ray" style={{ "--i": i, transformOrigin: `${x}px ${mid}px` }} />
++      {line ? null : <><text x={x} y={mid + up + 27} className="rg29-num" fontSize={Math.min(24, Math.max(12, step * .95))}>{l.c}</text>{step >= 19 ? <text x={x} y={mid - h - 9} className="rg29-word" fontSize={step < 26 ? 11 : 14}>{l.v}</text> : null}</>}</g>; })}
++    {line ? null : <text x={W / 2} y={H - 4} className="rg29-num" fontSize="32">{he(value)}</text>}
++  </Svg>;
++}
++
++/** 10 · Lights in the night: one for every person who searched this week. Those of the last hour stand in the middle and glow. */
++export function PeopleGauge({ facts, size, wide }) {
++  const line = size === "line", { value, hour } = facts.people, each = Math.ceil(value / PEOPLE_LIGHTS), n = Math.ceil(value / each), awake = hour ? Math.ceil(hour / each) : 0;
++  const S = line ? 36 : Math.min(wide, 290), c = S / 2, R = c - (line ? 2.5 : 16), dot = Math.min(line ? 2 : 9, R / Math.sqrt(n) * .5);
++  return <Svg w={S} h={S}>{line ? null : <circle cx={c} cy={c} r={c - 2} className="rg29-hair" />}
++    {Array.from({ length: n }, (_, i) => { const r = R * Math.sqrt((i + .5) / n), t = i * .381966, [x, y] = at(c, c, r, t); return i < awake ? <Bead key={i} x={x} y={y} r={dot} beat /> : <circle key={i} cx={x} cy={y} r={dot * (i % 3 ? .82 : 1)} className="rg29-soul" style={{ "--k": .62 + .38 * (1 - r / R) }} />; })}
++  </Svg>;
++}
++
++/** 11 · One golden thread since the beginning. Every turn is the same round number of calculations, so its length is the count. */
++export function TotalGauge({ facts, size, wide }) {
++  const id = useId(), line = size === "line", { value } = facts.total, turns = value / turnOf(value), S = line ? 36 : Math.min(wide, 270), c = S / 2, r0 = line ? 2.5 : 20, R = c - (line ? 2 : 12), n = Math.ceil(turns * 40);
++  const p = i => at(c, c, r0 + (R - r0) * (i / n), i / n * turns), [bx, by] = p(n);
++  return <Svg w={S} h={S}><Gold id={id} across /><circle cx={c} cy={c} r={R} className="rg29-well" />
++    <path d={Array.from({ length: n + 1 }, (_, i) => `${i ? "L" : "M"}${p(i).map(v => v.toFixed(2)).join(",")}`).join("")} pathLength="1" className="rg29-pulse" stroke={`url(#${id})`} strokeWidth={line ? 1.15 : 4} />
++    <Bead x={bx} y={by} r={line ? 1.7 : 5} />
++  </Svg>;
++}
++
+ /** 1 · A ring: how much of the whole. The bead stands where the measure ends; a thin second arc holds what was approved in part. */
+ export function RingGauge({ facts, size }) {
+   const id = useId(), line = size === "line", x = facts.findings, S = line ? 36 : 220, c = S / 2, w = line ? 4.5 : 15, r = c - (line ? 5 : 20), a = share(x.approved, x.total), p = share(x.states[1].count, x.total), [bx, by] = at(c, c, r, a);
+@@ -113,7 +162,7 @@ export function StatesGauge({ facts, size }) {
+     {size === "line" ? null : <span className="rg29-keys">{seen.map(s => <span key={s.id}><i data-state={s.id} /><bdi>{he(s.count)}</bdi> {s.label}</span>)}</span>}</span>;
+ }
+ 
+-const FORMS = { ring: RingGauge, pulse: PulseGauge, trend: TrendGauge, clock: ClockGauge, stages: StagesGauge, figure: FigureGauge, week: WeekGauge, states: StatesGauge };
++const FORMS = { searches: SearchesGauge, word: WordGauge, people: PeopleGauge, total: TotalGauge, ring: RingGauge, pulse: PulseGauge, trend: TrendGauge, clock: ClockGauge, stages: StagesGauge, figure: FigureGauge, week: WeekGauge, states: StatesGauge };
+ export default function RoyalGauge2029({ form, facts, size = "panel", hour = null }) {
+   const Form = FORMS[form], ref = useRef(null), [wide, setWide] = useState(0), panel = size === "panel";
+   useLayoutEffect(() => {
+diff --git a/src/components/gauges2029/gaugeModels2029.js b/src/components/gauges2029/gaugeModels2029.js
+index f18f213cff..04f6880c1f 100644
+--- a/src/components/gauges2029/gaugeModels2029.js
++++ b/src/components/gauges2029/gaugeModels2029.js
+@@ -3,6 +3,8 @@
+ // A part without data is null and its gauge is not offered: never a zero that nobody measured, never a trend that nobody compared.
+ import { pulseUsable, recentNumbers2029 } from "../../lib/researchPulse2029.js";
+ import { BEHAVIOUR_FLOOR, halfWeekTrends } from "../../lib/weeklyTrend2029.js";
++import { GEM } from "../../lib/gematriaCore.js";
++import { isRegularMethodIdentity } from "../../lib/research/methodIdentity.js";
+ 
+ const whole = n => (Number.isSafeInteger(n) && n >= 0 ? n : null);
+ export const he = n => Number(n).toLocaleString("he-IL");
+@@ -11,14 +13,14 @@ const addDays = (day, n) => new Date(Date.parse(day + "T00:00:00Z") + n * 864e5)
+ export const DAY_NAMES = Object.freeze(["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"]);
+ export const MONTH_NAMES = Object.freeze(["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"]);
+ 
+-/** What people did on the site in the last seven days. Events, never people; under the privacy floor there is no figure at all. */
++/** What people did on the site in the last seven days (or the last 24 hours). Every compute event comes from one of the calculators, so it is a search in a calculator. Events, never people; under the privacy floor there is no figure at all. */
+ const ACTIVITY = Object.freeze({
+-  computes: { label: "חישובי גימטריה", trend: "compute" },
+-  els_searches: { label: "חיפושי צופן", trend: null },
++  computes: { label: "חיפושים במחשבונים", trend: "compute" },
++  els_searches: { label: "חיפושים בצופן", trend: null },
+ });
+-export function activityFacts(pulse, key = "computes") {
++export function activityFacts(pulse, key = "computes", hours = 168) {
+   const spec = ACTIVITY[key];
+-  if (!spec || !pulseUsable(pulse) || pulse.hours !== 168) return null;
++  if (!spec || !pulseUsable(pulse) || pulse.hours !== hours) return null;
+   const floor = whole(pulse.threshold?.events) || BEHAVIOUR_FLOOR, value = whole(pulse.totals?.human?.[key]);
+   if (value === null || value < floor) return null;
+   // The server's own two halves of the same week. They must add up to the figure beside them, otherwise they are about something else.
+@@ -27,6 +29,48 @@ export function activityFacts(pulse, key = "computes") {
+   return { key, label: spec.label, value, halves: same, latestAt: Number.isFinite(Date.parse(pulse.latest_event)) ? pulse.latest_event : null };
+ }
+ 
++/** The searches of the week, the main figure of the site (ZURIEL 337, 24.12.2026): the calculators and the cipher, side by side. Both are whole and separate, so they share one arc. */
++export function searchFacts(pulse, today = null) {
++  const calc = activityFacts(pulse, "computes"), els = activityFacts(pulse, "els_searches");
++  if (!calc || !els) return null;
++  const day = key => activityFacts(today, key, 24)?.value ?? null;
++  return { total: calc.value + els.value, calc: { value: calc.value, today: day("computes") }, els: { value: els.value, today: day("els_searches") } };
++}
++
++/** How many different people calculated or searched the cipher in the window, and how many of them in the last hour. Only when the reader itself counted people: an event is never turned into
++ *  a person here. The field is the proposal of supabase/proposed/researchers-count-337-20261225; until it is applied there is no such gauge. Fewer than five is no figure. */
++export const PEOPLE_FLOOR = 5;
++export function peopleFacts(pulse) {
++  const people = pulseUsable(pulse) && pulse.hours === 168 ? pulse.researchers : null, value = whole(people?.window), hour = whole(people?.hour);
++  if (value === null || value < PEOPLE_FLOOR) return null;
++  return { value, hour: hour !== null && hour >= PEOPLE_FLOOR && hour <= value ? hour : null };
++}
++
++/** Every gematria calculation since the site began to record them. One total, as the reader gives it. */
++export function totalFacts(pulse) {
++  const value = pulseUsable(pulse) ? whole(pulse.history?.gematria_total) : null, since = String(pulse?.history?.gematria_since || "").slice(0, 7);
++  return value >= 1000 && /^\d{4}-\d\d$/.test(since) ? { value, since } : null;
++}
++/** One turn of the thread is a round number of calculations, and the thread has at most six turns. */
++export function turnOf(value) {
++  for (let unit = 10; ; unit *= 10) for (const k of [1, 2, 5]) if (value / (unit * k) <= 6) return unit * k;
++}
++
++/** The latest published expressions, each with the light of its own letters. The value is the site's (ragil); the canonical letters must add up to it, and an expression that was found by another method is not shown under its regular value. */
++export function wordFacts(rows, count = 12) {
++  const seen = new Set(), out = [];
++  for (const row of Array.isArray(rows) ? rows : []) {
++    const phrase = String(row?.phrase || "").trim().replace(/\s+/g, " "), value = whole(Number(row?.ragil));
++    if (!phrase || !value || seen.has(phrase) || (row.other_method && !isRegularMethodIdentity(row.other_method))) continue;
++    seen.add(phrase);
++    const letters = phrase.split(" ").flatMap((word, k) => [...word].filter(c => GEM[c]).map((c, i) => ({ c, v: GEM[c], gap: k > 0 && i === 0 })));
++    if (letters.length < 2 || letters.reduce((s, l) => s + l.v, 0) !== value) continue;
++    out.push({ phrase, value, letters, at: Number.isFinite(Date.parse(row.created_at)) ? row.created_at : null });
++    if (out.length >= count) break;
++  }
++  return out.length ? out : null;
++}
++
+ /** The findings of the site, of one number or of one researcher, from findingsModel(). Five stages (independent) and four approval states (exclusive). */
+ export function findingFacts(model) {
+   if (!model || !model.findings || !Array.isArray(model.stages)) return null;
+@@ -73,8 +117,13 @@ export function monthFacts(list, now) {
+ }
+ export const monthLabel = key => `${MONTH_NAMES[Number(key.slice(5)) - 1]} ${key.slice(0, 4)}`;
+ 
++export const PEOPLE_LIGHTS = 150;
+ /** Which gauges have something true to show, in the order the screen asks for them (its own gauge first). */
+ export const GAUGE_FORMS = Object.freeze([
++  { id: "searches", name: "חיפושים", needs: f => f.searches },
++  { id: "word", name: "גימטריות אחרונות", needs: f => f.words },
++  { id: "people", name: "חוקרים", needs: f => f.people },
++  { id: "total", name: "מאז ההתחלה", needs: f => f.total },
+   { id: "ring", name: "מד טבעתי", needs: f => f.findings },
+   { id: "pulse", name: "דופק חי", needs: f => f.days },
+   { id: "trend", name: "מגמה", needs: f => f.months || f.activity?.halves },
+@@ -86,27 +135,46 @@ export const GAUGE_FORMS = Object.freeze([
+ ]);
+ export const formsFor = (facts, allowed = GAUGE_FORMS.map(g => g.id)) => [...new Set(allowed)].map(id => GAUGE_FORMS.find(g => g.id === id)).filter(g => g && Boolean(g.needs(facts)));
+ 
+-/** The canonical seat of every gauge: what stands at the top of a screen, and what opens behind it. */
++/** The canonical seat of every gauge: what stands at the top of a screen, and what opens behind it. `reads` answer the top line; `more` is read only when it is opened.
++ *  The site as a whole speaks first about its searches. The rhythm of the community leads only in the community. */
+ export const GAUGE_SCREENS = Object.freeze({
+-  calculator: { top: "figure", deep: ["trend"], activity: "computes", reads: ["pulse"] },
++  calculator: { top: "figure", deep: ["trend", "searches"], activity: "computes", reads: ["pulse"], more: ["today"] },
+   number: { top: "ring", deep: ["stages", "states", "trend"], reads: ["findings", "list"], scope: "number" },
+-  els: { top: "figure", deep: [], activity: "els_searches", reads: ["pulse"] },
+-  home: { top: "pulse", deep: ["week", "clock", "trend", "stages"], activity: "computes", reads: ["pulse", "rhythm", "findings"], scope: "all" },
+-  now: { top: "pulse", deep: ["week", "clock"], activity: "computes", reads: ["pulse", "rhythm"] },
++  els: { top: "figure", deep: ["searches"], activity: "els_searches", reads: ["pulse"], more: ["today"] },
++  home: { top: "searches", stage: ["searches", "people", "total", "ring"], deep: ["word", "people", "total", "trend", "stages"], activity: "computes", reads: ["pulse", "words"], more: ["today", "findings"], scope: "all" },
++  now: { top: "searches", stage: ["searches", "people", "total"], deep: ["word", "people", "total", "trend"], activity: "computes", reads: ["pulse", "words"], more: ["today"] },
+   world: { top: "stages", deep: ["states", "ring"], reads: ["findings"], scope: "all" },
+   community: { top: "clock", deep: ["week", "pulse"], reads: ["rhythm"] },
+   researcher: { top: "stages", deep: ["states", "ring"], reads: ["findings"], scope: "researcher" },
+ });
+ 
++/** What a stage needs beyond the reads of its screen: read only when that scene is the one that was drawn by lot. */
++export const SCENE_READS = Object.freeze({ ring: ["findings"] });
++/** A new scene at every visit, never the one before it. `roll` is a number from 0 up to 1. */
++export function sceneOrder(pool, last, roll) {
++  const first = pool.filter(id => id !== last), at = Math.floor(roll * first.length) % (first.length || 1);
++  return [...first.slice(at), ...first.slice(0, at), ...pool.filter(id => id === last)];
++}
++/** The changing window: a figure, two expressions, a figure, two expressions. Every scene is a true one, and it opens with the searches. */
++export function sceneReel(scenes, words) {
++  const out = [], list = words || [];
++  for (let i = 0; i < Math.max(scenes.length, Math.min(3, Math.ceil(list.length / 2))); i++) {
++    if (scenes[i]) out.push({ id: scenes[i] });
++    for (const k of [2 * i, 2 * i + 1]) if (list[k]) out.push({ id: "word", word: list[k] });
++  }
++  return out;
++}
++
+ /** What the weekly line of the site already told and a drawing cannot: the numbers opened most recently (never a count) and the cipher searches of the week. */
+ export function pulseAside(pulse) {
+   if (!pulseUsable(pulse)) return null;
+   const numbers = recentNumbers2029(Array.isArray(pulse.numbers) ? pulse.numbers : []).map(x => x?.n).filter(n => Number.isSafeInteger(n) && n > 0).slice(0, 6), els = activityFacts(pulse, "els_searches");
+-  return numbers.length || els ? { numbers, els } : null;
++  return numbers.length || els ? { numbers, els: searchFacts(pulse) ? null : els } : null;
+ }
+-export function gaugeFacts({ screen, pulse = null, findings = null, list = null, rhythm = null, now = null }) {
++export function gaugeFacts({ screen, pulse = null, findings = null, list = null, rhythm = null, today = null, words = null, now = null }) {
+   const spec = GAUGE_SCREENS[screen], days = dayFacts(rhythm);
+-  return { activity: spec?.activity ? activityFacts(pulse, spec.activity) : null, findings: findingFacts(findings), days, week: weekFacts(days), clock: clockFacts(rhythm), months: monthFacts(list, now),
++  const latest = wordFacts(words);
++  return { searches: searchFacts(pulse, today), people: peopleFacts(pulse), total: totalFacts(pulse), words: latest, word: latest?.[0] || null, activity: spec?.activity ? activityFacts(pulse, spec.activity) : null, findings: findingFacts(findings), days, week: weekFacts(days), clock: clockFacts(rhythm), months: monthFacts(list, now),
+     aside: spec?.reads.includes("pulse") && spec.activity === "computes" ? pulseAside(pulse) : null };
+ }
+ 
+@@ -114,6 +182,10 @@ const pct = (a, b) => Math.round(a / b * 100);
+ /** One plain sentence per gauge: what a screen reader hears, and what stands under the drawing. */
+ export function gaugeSentence(form, f) {
+   const x = f.findings, a = f.activity;
++  if (form === "searches") return `${he(f.searches.total)} חיפושים ב־7 הימים האחרונים: ${he(f.searches.calc.value)} במחשבונים ו־${he(f.searches.els.value)} בצופן`;
++  if (form === "word") return `${f.word.phrase} = ${he(f.word.value)} בגימטריה רגילה`;
++  if (form === "people") return `${he(f.people.value)} חקרו במחשבונים ובצופן ב־7 הימים האחרונים${f.people.hour ? `, מהם ${he(f.people.hour)} בשעה האחרונה` : ""}`;
++  if (form === "total") return `${he(f.total.value)} חישובי גימטריה מאז ${monthLabel(f.total.since)}`;
+   if (form === "ring") return `${he(x.approved)} מתוך ${he(x.total)} ממצאים אושרו מחקרית`;
+   if (form === "stages") { const [all, calc, research, tree, promo] = x.stages.map(s => he(s.count)); return `נקלטו ${all} ממצאים. החישוב אומת ב־${calc}, אושרו מחקרית ${research}, שולבו בעץ ${tree} ופורסמו ${promo}`; }
+   if (form === "states") return x.states.filter(s => s.count).map(s => `${he(s.count)} ${s.label}`).join(", ");
+@@ -126,6 +198,10 @@ export function gaugeSentence(form, f) {
+ }
+ /** What is counted, in the reader's words. It stands in the open panel, beside the drawing it explains. */
+ export function gaugeNote(form, f) {
++  if (form === "searches") return "כל חישוב במחשבונים וכל חיפוש בצופן נספרים פעם אחת. נספרות פעולות, לא אנשים.";
++  if (form === "word") return "כל קרן היא אות, וגובהה לפי ערכה. מוצגים ביטויים מאומתים שפורסמו באתר, מהחדש לישן.";
++  if (form === "people") { const each = Math.ceil(f.people.value / PEOPLE_LIGHTS); return `כל אור הוא ${each > 1 ? `${he(each)} מבקרים` : "מבקר אחד"}. מי שנכנס משני מכשירים נספר פעמיים. רובוטים אינם נספרים.`; }
++  if (form === "total") return `כל סיבוב של החוט הוא ${he(turnOf(f.total.value))} חישובים.`;
+   if (form === "ring") return f.findings.states[1].count ? `הקשת המלאה היא ממצאים שאושרו. הקשת הדקה היא ${he(f.findings.states[1].count)} ממצאים שרק חלק מהראיות שלהם אושרו.` : `הקשת המלאה היא ממצאים שאושרו, ${pct(f.findings.approved, f.findings.total)}% מהם.`;
+   if (form === "stages") return "כל עמוד נמדד לבדו מול כל מה שנקלט, ולכן אין לחבר ביניהם.";
+   if (form === "states") return "כל ממצא נספר פעם אחת, במצב אחד.";
+diff --git a/src/components/gauges2029/gaugeReaders2029.js b/src/components/gauges2029/gaugeReaders2029.js
+index 2c88e3c869..c1f4042db7 100644
+--- a/src/components/gauges2029/gaugeReaders2029.js
++++ b/src/components/gauges2029/gaugeReaders2029.js
+@@ -1,5 +1,6 @@
+ // The canonical reads of the gauges: the one public pulse, and the three readers of #1808 through their one client. Nothing here is a new reader or a new cache.
+ import { readResearchPulse } from "../../lib/researchPulse2029.js";
++import { fetchLatestGematriaWords2029 } from "../../lib/research/homeLiving2029Readers.js";
+ import { findingsListModel, findingsModel, readCommunityRhythm, readFindings, readFindingsList } from "../../lib/research/researchMetrics2029.js";
+ 
+ // The day before the first of the previous month: at least a full month of days, and one shared answer for a whole month (the reader keeps one per date).
+@@ -7,8 +8,16 @@ export function rhythmAnchor(now = new Date()) {
+   const [y, m] = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem", year: "numeric", month: "2-digit" }).format(now).split("-").map(Number);
+   return new Date(Date.UTC(y, m - 2, 0)).toISOString().slice(0, 10);
+ }
++// The latest published expressions, a public answer that is the same for everyone. The gauge and the stream of the living Home take one answer, for ten minutes; a failure is not kept.
++let kept = null;
++export function latestWords(read = fetchLatestGematriaWords2029, now = Date.now()) {
++  if (!kept || now - kept.at > 600000) { const mine = { at: now, answer: read() }; kept = mine; mine.answer.catch(() => { if (kept === mine) kept = null; }); }
++  return kept.answer;
++}
+ export const gaugeReaders2029 = Object.freeze({
+   pulse: () => readResearchPulse(168),
++  today: () => readResearchPulse(24),
++  words: () => latestWords(),
+   findings: ({ scope, value }) => readFindings(scope, scope === "all" ? null : value).then(findingsModel),
+   list: ({ value }) => readFindingsList(value, { limit: 40 }).then(findingsListModel),
+   rhythm: () => readCommunityRhythm(rhythmAnchor()),
+diff --git a/src/components/gauges2029/royalGauges2029.css b/src/components/gauges2029/royalGauges2029.css
+index 64d0e29d82..e739557bb4 100644
+--- a/src/components/gauges2029/royalGauges2029.css
++++ b/src/components/gauges2029/royalGauges2029.css
+@@ -18,6 +18,7 @@
+ .rg29-channel{fill:none;stroke:var(--rg-channel)}
+ .rg29-hair{fill:none;stroke:color-mix(in srgb,var(--rg-gold) 38%,transparent);stroke-width:1}
+ .rg29-arc,.rg29-partly{fill:none;stroke-linecap:round}
++.rg29-gold,.rg29-cipher{fill:none}.rg29-cipher{stroke:var(--s29-accent-text)}.rg29-key-gold{fill:var(--rg-gold)}.rg29-key-cipher{fill:var(--s29-accent-text)}
+ .rg29-partly{stroke:color-mix(in srgb,var(--rg-gold) 62%,transparent);stroke-linecap:butt}
+ .rg29-tick{stroke:color-mix(in srgb,var(--rg-blue) 60%,transparent);stroke-width:1.4}.rg29-tick.is-lit{stroke:var(--rg-gold)}
+ .rg29-light{fill:var(--rg-flare)}.rg29-halo{fill:var(--rg-flare);opacity:.2}
+@@ -59,6 +60,32 @@
+ /* the seat at the top of a screen: one line, as wide as its words. The ids in :is() never exist: they only lift the seat above the button rules of the screen it sits in
+    (the number page frames every button with !important), so the same gauge has no frame on every screen. */
+ :is(#rg29 #rg29-seat,.rg29-top){display:inline-flex;align-items:center;gap:11px;max-inline-size:100%;block-size:44px;margin:0;padding:0 4px;border:0!important;background:none!important;box-shadow:none!important;font-family:var(--s29-font-ui,inherit);letter-spacing:normal;color:var(--rg-ink);cursor:pointer;text-align:start;white-space:nowrap}
++/* the stage of the Home and of "Now": the same drawings, larger. 64px, and a second line of 44px for the latest expressions on a phone. */
++.rg29-stage{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 34px;inline-size:100%;min-inline-size:0;block-size:100%;direction:rtl}
++:is(#rg29 #rg29-seat,.rg29-scene){display:flex;align-items:center;justify-content:center;gap:16px;flex:0 1 auto;min-inline-size:0;max-inline-size:100%;block-size:64px;margin:0;padding:0 4px;border:0!important;background:none!important;box-shadow:none!important;font-family:var(--s29-font-ui,inherit);letter-spacing:normal;color:var(--rg-ink);cursor:pointer;text-align:start}
++.rg29-scene .rg29-form{flex:none}.rg29-scene .rg29-svg{--size:60px;block-size:var(--size);inline-size:calc(var(--size)*var(--ratio));max-inline-size:none}
++.rg29-say{display:grid;gap:3px;min-inline-size:0}.rg29-say>span:first-child{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
++.rg29-say bdi{font-size:30px;line-height:1;font-weight:680;font-variant-numeric:tabular-nums lining-nums;color:var(--rg-ink)}
++.rg29-say small{font-size:16px;line-height:1.2;color:var(--rg-ink)}
++.rg29-under{font-size:14px;line-height:1.3;color:var(--rg-soft)}
++.is-word>.rg29-under{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15px;line-height:17px;color:var(--rg-ink)}.is-word small{font-size:13px;color:var(--rg-soft)}.is-word bdi{font-size:26px}
++.rg29-scene:hover .rg29-under{color:var(--rg-ink)}
++:is(#rg29 #rg29-seat,.rg29-turn){flex:none;display:grid;place-items:center;inline-size:44px;block-size:44px;margin:0;padding:0;border:0!important;background:none!important;box-shadow:none!important;cursor:pointer}
++.rg29-turn svg{fill:none;stroke:var(--rg-soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.rg29-turn:hover svg{stroke:var(--rg-ink)}
++:is(#rg29 #rg29-seat,.rg29-scene,.rg29-turn,.rg29-latest a,.rg29-pick button):focus-visible{outline:2px solid var(--s29-focus-ring);outline-offset:-1px}
++.rg29-stage[data-gauge-stage=now]{flex-wrap:nowrap;gap:4px;justify-content:space-between}:is(#rg29 #rg29-seat,.rg29-stage[data-gauge-stage=now] .rg29-scene){flex:1 1 auto;justify-content:flex-start}
++/* An expression that has no room leaves whole: the line wraps out of sight and nothing is cut in the middle. A phone shows one. */
++.rg29-latest{display:flex;flex-wrap:wrap;align-items:center;gap:0 22px;block-size:44px;min-inline-size:0;overflow:hidden;font-size:15px}
++.rg29-latest-name{color:var(--rg-soft);font-size:14px;line-height:44px}
++:is(#rg29 #rg29-seat,.rg29-latest a){display:inline-flex;align-items:center;gap:8px;max-inline-size:100%;block-size:44px;color:var(--rg-ink);text-decoration:none;white-space:nowrap}
++.rg29-latest a>span{overflow:hidden;text-overflow:ellipsis}.rg29-latest a bdi,.rg29-pick bdi{color:var(--s29-brand-gold);font-weight:680;font-variant-numeric:tabular-nums lining-nums}.rg29-latest a:hover span{text-decoration:underline;text-underline-offset:4px}
++@media (min-width:700px){.rg29-stage[data-gauge-stage=home]{flex-wrap:nowrap}:is(#rg29 #rg29-seat,.rg29-stage[data-gauge-stage=home] .rg29-scene){flex:none}.rg29-latest{max-inline-size:640px}}
++@media (max-width:699px){.rg29-latest{flex-wrap:nowrap;gap:0 14px}.rg29-latest-name{flex:none}.rg29-latest a{min-inline-size:0}:is(#rg29 #rg29-seat,.rg29-latest a~a){display:none}}
++@media (max-width:480px){.rg29-scene{gap:12px}.rg29-scene .rg29-svg{--size:50px}.rg29-say bdi{font-size:27px}.rg29-say small{font-size:15px}.is-word small{font-size:13px}}
++@media (max-width:350px){.rg29-scene{gap:9px;padding:0}.rg29-scene .rg29-svg{--size:40px}.rg29-say bdi{font-size:24px}.rg29-say small{font-size:14px}}
++.rg29-pick{display:flex;flex-wrap:wrap;justify-content:center;gap:0 20px;max-block-size:144px;overflow-y:auto}
++:is(#rg29 #rg29-seat,.rg29-pick button){min-block-size:44px;margin:0;padding:0 2px;border:0;background:none;cursor:pointer;font:500 15px/1.3 var(--s29-font-ui,inherit);color:var(--rg-soft);text-align:start}.rg29-pick button[aria-pressed=true]{color:var(--rg-ink);font-weight:650}
++.rg29-soul{fill:var(--rg-gold);fill-opacity:var(--k)}.rg29-well{fill:color-mix(in srgb,var(--rg-blue) 10%,transparent)}.rg29-beam-ray{stroke-linecap:round}
+ /* When there is no room for the second figure it leaves whole (it wraps out of the line); a figure is never cut. */
+ .rg29-words{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:20px 13px;block-size:25px;min-inline-size:0;overflow:hidden}
+ .rg29-words>span{flex:none;display:inline-flex;align-items:baseline;gap:5px}
+@@ -91,9 +118,13 @@
+ @media (prefers-reduced-motion:no-preference){
+   .sod29-root:not([data-frame-reduced-motion="true"]) .rg29-pulse{stroke-dasharray:1;animation:rg29-draw 900ms cubic-bezier(.3,.7,.2,1) backwards}
+   .sod29-root:not([data-frame-reduced-motion="true"]) .rg29-fill{animation:rg29-rise 700ms cubic-bezier(.3,.7,.2,1) backwards}
++  .sod29-root:not([data-frame-reduced-motion="true"]) .rg29-beam-ray{animation:rg29-rise 520ms cubic-bezier(.3,.7,.2,1) calc(min(var(--i),14)*26ms) backwards}
++  .sod29-root:not([data-frame-reduced-motion="true"]) .rg29-scene{animation:rg29-come 480ms ease-out backwards}
+   .sod29-root:not([data-frame-reduced-motion="true"]) .rg29-bead.is-beat .rg29-halo{animation:rg29-beat 2.4s ease-in-out infinite;transform-origin:inherit}
+ }
+ @keyframes rg29-draw{from{stroke-dashoffset:1}}
+ @keyframes rg29-rise{from{transform:scaleY(0)}}
++@keyframes rg29-come{from{opacity:0}}
+ @keyframes rg29-beat{0%,60%,100%{opacity:.16}20%{opacity:.62}}
+-@media (forced-colors:active){.rg29-svg *{stroke:CanvasText}.rg29-svg .rg29-channel{stroke:GrayText}.rg29-svg .rg29-arc{stroke:Highlight}.rg29-svg .rg29-level{fill:Highlight}.rg29-svg text{stroke:none;fill:CanvasText}.rg29-beam i,.rg29-keys i{forced-color-adjust:none}}
++.rg29-words i{font-style:normal;white-space:pre}@media (max-width:359px){.rg29-roomy{display:none}}@media (max-width:480px){.rg29-wide{display:none}}
++@media (forced-colors:active){.rg29-svg *{stroke:CanvasText}.rg29-svg .rg29-channel{stroke:GrayText}.rg29-svg .rg29-arc{stroke:Highlight}.rg29-svg .rg29-gold{stroke:Highlight}.rg29-svg .rg29-key-gold{fill:Highlight}.rg29-svg .rg29-level{fill:Highlight}.rg29-svg :is(.rg29-soul,.rg29-light){fill:Highlight}.rg29-svg text{stroke:none;fill:CanvasText}.rg29-beam i,.rg29-keys i{forced-color-adjust:none}}
+diff --git a/test/royal-gauges-2029.test.mjs b/test/royal-gauges-2029.test.mjs
+index 75403b637f..be67118a23 100644
+--- a/test/royal-gauges-2029.test.mjs
++++ b/test/royal-gauges-2029.test.mjs
+@@ -2,12 +2,12 @@
+ import test from "node:test";
+ import assert from "node:assert/strict";
+ import { readFileSync, readdirSync } from "node:fs";
+-import { GAUGE_FORMS, GAUGE_SCREENS, clockFacts, formsFor, gaugeFacts, gaugeNote, gaugeSentence, monthFacts } from "../src/components/gauges2029/gaugeModels2029.js";
++import { GAUGE_FORMS, GAUGE_SCREENS, SCENE_READS, peopleFacts, sceneOrder, sceneReel, totalFacts, turnOf, wordFacts, activityFacts, searchFacts, clockFacts, formsFor, gaugeFacts, gaugeNote, gaugeSentence, monthFacts } from "../src/components/gauges2029/gaugeModels2029.js";
+ 
+ const DIR = new URL("../src/components/gauges2029/", import.meta.url), files = readdirSync(DIR), read = f => readFileSync(new URL(f, DIR), "utf8");
+ const STAGES = [["intake", "נקלטו", 21], ["calc", "החישוב אומת", 18], ["research", "אושרו מחקרית", 5], ["tree", "שולבו בעץ", 0], ["promo", "פורסמו", 5]].map(([id, label, count]) => ({ id, label, count }));
+ const findings = { ref: "1237", findings: 21, partly: 0, awaiting: 16, noReview: 0, stages: STAGES };
+-const pulse = JSON.parse(readFileSync(new URL("./fixtures/pulse-live-shape-20261208.json", import.meta.url), "utf8"));
++const pulse = JSON.parse(readFileSync(new URL("./fixtures/pulse-live-shape-20261208.json", import.meta.url), "utf8")).sample;
+ const hours = Array.from({ length: 7 }, () => Array.from({ length: 24 }, (_, h) => (h === 7 ? 9 : 1)));
+ const rhythm = { version: 1, after: "2026-10-31", through: "2026-12-24", total: 224, cal: { "2026-12-21": 12, "2026-12-22": 3, "2026-12-24": 12 }, hours };
+ 
+@@ -15,7 +15,7 @@ test("six alternatives or more, each with one name, and every screen names only
+   assert.ok(GAUGE_FORMS.length >= 6);
+   assert.equal(new Set(GAUGE_FORMS.map(f => f.name)).size, GAUGE_FORMS.length);
+   assert.deepEqual(Object.keys(GAUGE_SCREENS), ["calculator", "number", "els", "home", "now", "world", "community", "researcher"]);
+-  for (const s of Object.values(GAUGE_SCREENS)) for (const id of [s.top, ...s.deep]) assert.ok(GAUGE_FORMS.some(f => f.id === id), id);
++  for (const s of Object.values(GAUGE_SCREENS)) for (const id of [s.top, ...(s.stage || []), ...s.deep]) assert.ok(GAUGE_FORMS.some(f => f.id === id), id);
+ });
+ test("no answer is no gauge: nothing is invented for a reader that failed", () => {
+   for (const screen of Object.keys(GAUGE_SCREENS)) assert.deepEqual(formsFor(gaugeFacts({ screen })), []);
+@@ -43,7 +43,10 @@ test("a trend by months needs the whole list; one page of it is not a trend", ()
+ });
+ test("the privacy floor of the pulse is kept: a masked count is no figure, and halves add up to the week", () => {
+   const f = gaugeFacts({ screen: "calculator", pulse }).activity;
+-  if (f?.halves) assert.equal(f.halves.recent + f.halves.earlier, f.value);
++  assert.equal(f.value, 40);
++  assert.equal(f.halves.recent + f.halves.earlier, f.value);
++  assert.equal(gaugeFacts({ screen: "calculator", pulse: { ...pulse, trend: [{ ...pulse.trend[0], recent: 26 }] } }).activity.halves, null, "halves of something else are not shown");
++  assert.equal(gaugeFacts({ screen: "calculator", pulse: { ...pulse, totals: { human: { computes: 9 } } } }).activity, null);
+   assert.equal(gaugeFacts({ screen: "calculator", pulse: { ...pulse, state: "refreshing" } }).activity, null);
+   assert.doesNotMatch(read("gaugeModels2029.js"), /visitor|user_id|session/i);
+ });
+@@ -83,3 +86,56 @@ test("night has no brown: gold is a line, a digit or a light, and is never mixed
+   for (const mix of css.match(/color-mix\([^;{}]*\)/g) || [])
+     assert.ok(!(/gold|warm/i.test(mix) && /sapphire|blue|depth|card/i.test(mix)), `gold over blue turns brown: ${mix}`);
+ });
++
++test("the site speaks first about its searches: calculators and cipher lead on the Home and in Now, and the community leads only in the community", () => {
++  for (const id of ["home", "now"]) { assert.equal(GAUGE_SCREENS[id].top, "searches"); assert.deepEqual(GAUGE_SCREENS[id].reads, ["pulse", "words"], "the stage costs two public reads"); }
++  for (const id of ["calculator", "els"]) assert.ok(GAUGE_SCREENS[id].deep.includes("searches"));
++  const community = ["pulse", "clock", "week"];
++  assert.deepEqual(Object.keys(GAUGE_SCREENS).filter(id => community.includes(GAUGE_SCREENS[id].top)), ["community"]);
++});
++test("the arc of the searches holds the calculators and the cipher apart, adds them once, and is not drawn when one of them is masked", () => {
++  const p = { ...pulse, hours: 168, totals: { ...pulse.totals, human: { ...pulse.totals.human, computes: 994, els_searches: 206 } } };
++  const day = { ...p, hours: 24, totals: { ...p.totals, human: { ...p.totals.human, computes: 139, els_searches: 36 } } };
++  assert.deepEqual(searchFacts(p, day), { total: 1200, calc: { value: 994, today: 139 }, els: { value: 206, today: 36 } });
++  assert.equal(searchFacts(p).calc.today, null, "no answer for the day is no figure, not zero");
++  assert.equal(searchFacts(p, p).calc.today, null, "a week is never shown as a day");
++  assert.equal(searchFacts({ ...p, totals: { ...p.totals, human: { ...p.totals.human, els_searches: null } } }), null);
++  assert.equal(activityFacts(p).label, "חיפושים במחשבונים");
++  assert.equal(gaugeSentence("searches", gaugeFacts({ screen: "home", pulse: p })), "1,200 חיפושים ב־7 הימים האחרונים: 994 במחשבונים ו־206 בצופן");
++});
++
++const word = (phrase, ragil, more) => ({ phrase, ragil, created_at: "2026-12-24T17:31:56Z", ...more });
++test("the latest gematrias: the letters of the canonical table add up to the value of the site, or the expression is not drawn", () => {
++  const f = wordFacts([word("תיקון כל התיקונים", 1237), word("תיקון  כל התיקונים", 1237), word("משיח", 359), word("הימין נגד השמאל", 548, { other_method: "מסתתר" }), word("בחירות לכנסת", 1186, { other_method: "רגיל" })]);
++  assert.deepEqual(f.map(w => [w.phrase, w.value]), [["תיקון כל התיקונים", 1237], ["בחירות לכנסת", 1186]], "once each, no wrong sum, and nothing of another method under its regular value");
++  assert.equal(f[0].letters.reduce((n, l) => n + l.v, 0), 1237);
++  assert.equal(f[0].letters.filter(l => l.gap).length, 2);
++  assert.equal(wordFacts([]), null); assert.equal(wordFacts(null), null);
++  assert.equal(gaugeSentence("word", gaugeFacts({ screen: "home", words: [word("משיח", 358)] })), "משיח = 358 בגימטריה רגילה");
++});
++test("people are shown only when the reader counted people, for the week, and never under five; an event is never called a person", () => {
++  const p = { ...pulse, hours: 168 };
++  assert.equal(peopleFacts(p), null, "the reader of today does not answer it");
++  assert.deepEqual(peopleFacts({ ...p, researchers: { window: 50, hour: 7 } }), { value: 50, hour: 7 });
++  assert.deepEqual(peopleFacts({ ...p, researchers: { window: 50, hour: 1 } }), { value: 50, hour: null }, "one person in the last hour is not told");
++  assert.equal(peopleFacts({ ...p, researchers: { window: 4, hour: null } }), null);
++  assert.equal(peopleFacts({ ...p, hours: 24, researchers: { window: 14, hour: null } }), null, "a day is not a week");
++  assert.match(gaugeNote("people", { people: { value: 50, hour: null } }), /משני מכשירים נספר פעמיים/);
++});
++test("one total since the beginning, and a turn of the thread is a round number", () => {
++  assert.deepEqual(totalFacts({ ...pulse, hours: 168, history: { gematria_total: 103380, gematria_since: "2026-06-16T16:12:27+00:00" } }), { value: 103380, since: "2026-06" });
++  assert.equal(totalFacts({ ...pulse, history: { gematria_total: 103380 } }), null);
++  for (const n of [1000, 9999, 103380, 4000000]) { const t = n / turnOf(n); assert.ok(t <= 6 && t > 2, `${n}: ${t}`); }
++});
++test("the Home draws a scene by lot and never the one before it; Now opens with the searches and then shows expressions between the figures", () => {
++  const pool = GAUGE_SCREENS.home.stage;
++  for (const last of [null, ...pool]) { const first = new Set(); for (let r = 0; r < 1; r += .01) { const o = sceneOrder(pool, last, r); assert.deepEqual([...o].sort(), [...pool].sort()); first.add(o[0]); } assert.ok(!first.has(last)); assert.equal(first.size, pool.length - (last ? 1 : 0)); }
++  assert.deepEqual(sceneReel(["searches", "total"], [1, 2, 3, 4, 5]).map(s => s.word || s.id), ["searches", 1, 2, "total", 3, 4, 5]);
++  assert.deepEqual(sceneReel([], null), []);
++  assert.ok(GAUGE_SCREENS.now.stage.every(id => !SCENE_READS[id]), "the window that opens often reads nothing extra");
++});
++test("the changing window can be stopped, rests by itself for reduced motion, and takes no other pulse of its own", () => {
++  const stage = read("RoyalGaugeStage2029.jsx");
++  assert.match(stage, /לעצור את החלפת הנתונים/); assert.match(stage, /prefers-reduced-motion: reduce/); assert.match(stage, /IntersectionObserver/); assert.match(stage, /visibilitychange/);
++  assert.doesNotMatch(stage, /aria-live|setInterval|supabase|fetch\(/);
++});

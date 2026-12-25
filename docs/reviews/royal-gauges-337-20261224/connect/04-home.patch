@@ -21,7 +21,7 @@ index ccc1578073..9068128214 100644
          {pulse?.corpusTotal ? <HomeWeekLine pulse={pulse} before={weekBefore} /> : <span>{summaryAdmitted && loading ? "בודק מה נוסף השבוע…" : "האתר מתחדש. כל אזור נפתח לציבור כשהוא בשל."}</span>}
          {!corePublic ? <a href="/map">מה כבר חי ומה בדרך ←</a> : null}
 diff --git a/src/components/experience2029/HomeLiving2029.jsx b/src/components/experience2029/HomeLiving2029.jsx
-index 33507a3562..b5ed5e4840 100644
+index 33507a3562..2d29c060ad 100644
 --- a/src/components/experience2029/HomeLiving2029.jsx
 +++ b/src/components/experience2029/HomeLiving2029.jsx
 @@ -1,3 +1,4 @@
@@ -29,14 +29,24 @@ index 33507a3562..b5ed5e4840 100644
  import { OWNER_HALL } from "../../lib/publicLaunch2029.js";
  import NavigationIcon2029 from "./NavigationIcon2029.jsx";
  // "הבית החי" (ZURIEL 4.12.2026, round 5): the living Home, built on the existing Home data and components. It is rendered by HomeComposition2029 in place of the
-@@ -599,6 +600,7 @@ function shortFront337(series, feed, updates, resume, navigate, ready, worldOpen
-   const pick=mapped.find(a=>!known.has(a.href)&&!known.has(a.title))||mapped[0];
-   const opening=many('section',{className:'entry337', 'aria-label':HOME_FIRST_WORDS.heading, children:[
-     h('h1',{children:h('span',{children:'סוד 1820'})}),
-+    h(RoyalGaugeSlot2029,{screen:'home'}),
-     many('nav',{className:'doors337','aria-label':T.gates,'data-home-gates':'start-language',children:[
-       gate('/start',T.gateStart,'M4 20V9a8 8 0 0 1 16 0v11M2 20h20M8 20V10a4 4 0 0 1 8 0v10M12 2v2'),
-       gate(LANGUAGE_GATE,T.gateLanguage,'M3 5h11M8 2v3M12 5q-1 8-9 12M5 9q2 5 6 6M12 21l5-12 5 12M14 17h6')
+@@ -276,7 +277,7 @@ function GemGroup({ group }) {
+ function Stream({ own, external, onOpenNow }) {
+   const { openAttention, experience } = use2029Shell();
+   const [ref, admitted] = useAdmitted();
+-  const gem = useReader(admitted, async signal => gematriaIntakes(await (await import("../../lib/research/homeLiving2029Readers.js")).fetchLatestGematriaWords2029({ signal })));
++  const gem = useReader(admitted, async () => gematriaIntakes(await (await import("../gauges2029/gaugeReaders2029.js")).latestWords()));
+   const orGeula = useReader(admitted, async signal => (await (await import("../../lib/research/homeLiving2029Readers.js")).fetchProcessedOrGeula2029({ signal })).items);
+   const [filter, setFilter] = useState("all");
+   const [shown, setShown] = useState(8);
+@@ -619,6 +620,8 @@ function shortFront337(series, feed, updates, resume, navigate, ready, worldOpen
+    booksOpen&&h(Near337,{id:'ahavat-torah',force:location.hash==='#ahavat-torah',children:h(BookPromo337,{})}),
+    // ZURIEL 24.12.2026: the search does not lead the Home. It waits below the open rooms, the Hall's gates and the reality stream, whole as it was.
+    h('div',{className:'seek337',children:h(HomeSearch2029,{onNavigate:navigate})}),
++   // ZURIEL 25.12.2026: the gauge is not at the head of the Home. It stands under the search: what was searched, and the latest gematrias.
++   h(RoyalGaugeSlot2029,{screen:'home'}),
+    updates,
+    h(Near337,{id:'home-dimension-five',children:h(Five337,{surface:'home',category337:category})}),
+    orGeulaOpen&&h(Near337,{id:'home-or-geula',children:h(HomeStories337,{entry:'home'})}),
 diff --git a/test/date-display-rule-2029.test.mjs b/test/date-display-rule-2029.test.mjs
 index 607e600b43..8a850a0a84 100644
 --- a/test/date-display-rule-2029.test.mjs

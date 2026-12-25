@@ -7,12 +7,14 @@ import { recordTimeLabel } from "../../lib/relativeTime2029.js";
 import RoyalGauge2029 from "./RoyalGauges2029.jsx";
 import { israelHour } from "./RoyalGaugeTop2029.jsx";
 import { gaugeNote, gaugeSentence, he } from "./gaugeModels2029.js";
+import { numberExpressionFocusHref } from "../../lib/research/numberExpressionFocus.js";
 import "./royalGauges2029.css";
 
 const Hall = lazy(() => import("./StagesHall3D2029.jsx"));
 const TITLES = Object.freeze({ calculator: "הפעילות במחשבון", number: "המחקר סביב המספר", els: "הפעילות בצופן התנ״כי", home: "החיפושים באתר", now: "החיפושים באתר", world: "התפתחות המחקר בעולם", community: "הקצב של הקהילה", researcher: "המחקר של החוקר" });
 
-export default function RoyalGaugeDepth2029({ screen, facts, forms, first, onClose }) {
+export default function RoyalGaugeDepth2029({ screen, facts: given, forms, first, onClose }) {
+  const [word, setWord] = useState(given.word), facts = { ...given, word: word || given.word };
   const [form, setForm] = useState(first), [hall, setHall] = useState(false), can3D = form === "stages" && evaluateS4Capability().ok;
   const title = screen === "number" && facts.findings?.ref ? `המחקר סביב ${he(facts.findings.ref)}` : TITLES[screen];
   return <RoyalSheet2029 titleId="rg29-title" onClose={onClose} data-sheet="gauge">
@@ -22,11 +24,13 @@ export default function RoyalGaugeDepth2029({ screen, facts, forms, first, onClo
       {hall && can3D ? <Suspense fallback={<RoyalGauge2029 form="stages" facts={facts} />}><Hall facts={facts} fallback={<RoyalGauge2029 form="stages" facts={facts} />} /></Suspense> : <RoyalGauge2029 key={form} form={form} facts={facts} hour={form === "clock" ? israelHour() : null} />}
       <figcaption>{form === "states" || hall ? <span className="sr-only">{gaugeSentence(form, facts)}</span> : <b>{gaugeSentence(form, facts)}</b>}<span>{gaugeNote(form, facts)}</span></figcaption>
     </figure>
-    {facts.aside ? <p className="rg29 rg29-aside">{facts.aside.els ? <span><bdi>{he(facts.aside.els.value)}</bdi> {facts.aside.els.label} השבוע</span> : null}
+    {form === "word" ? <div className="rg29 rg29-pick" role="group" aria-label="גימטריות אחרונות">{facts.words.map(w => <button key={w.phrase} type="button" aria-pressed={w.phrase === facts.word.phrase} onClick={() => setWord(w)}><span>{w.phrase}</span> <bdi>{he(w.value)}</bdi></button>)}</div> : null}
+    {facts.aside && form !== "word" ? <p className="rg29 rg29-aside">{facts.aside.els ? <span><bdi>{he(facts.aside.els.value)}</bdi> {facts.aside.els.label} השבוע</span> : null}
       {facts.aside.numbers.length ? <span>נפתחו לאחרונה {facts.aside.numbers.map(n => <Link key={n} to={`/number/${n}`} onClick={onClose}>{he(n)}</Link>)}</span> : null}
       {facts.activity?.latestAt ? <span>פעילות אחרונה {recordTimeLabel(facts.activity.latestAt, "relative")}</span> : null}</p> : null}
     <div className="rg29-doors">
       {can3D ? <button type="button" className="r29-btn is-quiet" aria-pressed={hall} onClick={() => setHall(v => !v)}>{hall ? "חזרה לציור" : "אולם תלת־ממדי"}</button> : null}
+      {form === "word" ? <Link className="r29-btn is-quiet" to={numberExpressionFocusHref(facts.word.value, { expression: facts.word.phrase })} onClick={onClose}>לדף המספר {he(facts.word.value)}</Link> : null}
       <Link className="r29-btn is-quiet" to="/stats">לכל הסטטיסטיקה</Link>
       <button type="button" className="r29-btn is-primary" onClick={onClose}>סגירה</button>
     </div>
