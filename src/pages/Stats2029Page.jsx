@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
@@ -11,7 +11,38 @@ import { behaviourTrends, halfWeekTrends, addedTrends, weeklyTrend, trendText, t
 import { useDiscoveryCenter, DiscoveryTotals, DiscoveryFeatured, DiscoveryLatest, DiscoveryContributions, DiscoveryWriters } from "../components/experience2029/DiscoveryCenter2029.jsx";
 import { useAuth } from "../lib/AuthContext.jsx";
 import OpenActivity2029 from "../components/experience2029/OpenActivity2029.jsx";
+import RoyalGaugeSlot2029 from "../components/gauges2029/RoyalGaugeSlot2029.jsx";
+import ErrorBoundary2029 from "../components/experience2029/ErrorBoundary2029.jsx";
+import { evaluateS4Capability } from "../lib/spatial/gpuCapability.js";
 import "./stats2029.css";
+
+// ZURIEL 337, 25.12.2026: the whole page in the palace. The royal gauges stand first, in their full size; the activity hall opens after a press; every earlier block stays, without its box.
+const ActivityHall = lazy(() => import("../components/stats2029/ActivityHall2029.jsx"));
+
+/** The seat of the gauges. It says what it is doing until the first answer, and offers another try when no reader answered. */
+function BoardSeat() {
+  const [round, setRound] = useState(0), [answer, setAnswer] = useState("loading");
+  return <div className="stats29-board" data-board={answer}>
+    {answer === "loading" ? <div className="stats29-board-wait"><CanonicalProgress compact title="פותח את המדים" phase="קורא מה מחפשים וחוקרים באתר" /></div> : null}
+    {answer === "none" ? <p className="stats29-retry" role="status">המדים לא נפתחו הפעם. <button type="button" className="r29-btn is-quiet" onClick={() => { setAnswer("loading"); setRound(n => n + 1); }}>לנסות שוב</button></p>
+      : <RoyalGaugeSlot2029 key={round} screen="stats" height="auto" onState={setAnswer} />}
+  </div>;
+}
+
+/** The gate of the activity hall: its pillars are the sections of the window above it. */
+function HallGate({ sections, hours, latest }) {
+  const [open, setOpen] = useState(false), [able] = useState(() => evaluateS4Capability().ok), top = sections.slice(0, 11), max = top[0]?.views || 1;
+  if (!top.length || !able) return null;
+  // The tallest stands in the middle.
+  const row = top.reduce((list, x, i) => (i % 2 ? [...list, x] : [x, ...list]), []);
+  return <section className="stats29-hall" aria-labelledby="stats29-hall">
+    <h2 id="stats29-hall">היכל הפעילות</h2>
+    {open ? <ErrorBoundary2029 fallback={<p role="status">ההיכל לא נפתח הפעם. כל הנתונים שלו מופיעים בהמשך.</p>}><Suspense fallback={<CanonicalProgress compact title="פותח את היכל הפעילות" phase="טוען את ההיכל" />}><ActivityHall hours={hours} latest={latest} sections={SECTIONS} bots={BOTS} onClose={() => setOpen(false)} /></Suspense></ErrorBoundary2029>
+      : <div className="stats29-gate"><div className="stats29-gate-row" aria-hidden="true">{row.map(x => <i key={x.section} style={{ "--k": Math.max(.06, x.views / max) }} />)}</div>
+        <p>כל הפעילות באתר כהיכל אחד בתלת־ממד: עמוד לכל מדור, מנורה לכל מספר נחקר, נר לכל דף שנפתח.</p>
+        <button type="button" className="r29-btn is-primary" data-hall-open="true" onClick={() => setOpen(true)}>להיכנס להיכל</button></div>}
+  </section>;
+}
 
 // ZURIEL 29.11.2026: a strength meter instead of counts for the public (pulseLevels2029, researchPulse2029.js); the count is the administrator's.
 const LEVEL_LOW = Object.freeze(["low", "פחות"]);
@@ -27,7 +58,7 @@ function PulseMeter({ level, count, unit, admin }) {
 // (crawlers) are shown apart from people; a block without data is not drawn.
 const BOTS = { Googlebot: "Google", Bingbot: "Bing", Applebot: "Apple", Meta: "Meta · פייסבוק ווואטסאפ", ClaudeBot: "Claude · Anthropic", GPTBot: "ChatGPT · OpenAI", CCBot: "Common Crawl", Amazonbot: "Amazon", Baidu: "Baidu", Yandex: "Yandex", DuckDuckBot: "DuckDuckGo" };
 const BUCKETS = { "/number": "דפי מספר", community: "קהילה", "post/slug": "פוסטים", home: "דף הבית", posts: "רשימת הפוסטים", "/topic": "נושאים", gallery: "גלריה", research: "מחקר", index: "מפת האתר", journey: "מסע", "/cross": "הצלבות" };
-const SECTIONS = { home: "בית", world: "עולם", calculator: "מחשבון", calculator_advanced: "מחשבון מתקדם", calculator_community: "מחשבון הקהילה", els: "צופן תנ״כי", cipher: "צפנים", number: "דפי מספר", posts: "פוסטים", books: "ספרים", videos: "סרטונים", community: "קהילה", now: "עכשיו" };
+const SECTIONS = { home: "בית", world: "עולם", calculator: "מחשבון", calculator_advanced: "מחשבון מתקדם", calculator_community: "מחשבון הקהילה", els: "צופן תנ״כי", cipher: "צפנים", number: "דפי מספר", posts: "פוסטים", books: "ספרים", videos: "סרטונים", community: "קהילה", now: "עכשיו", heichal: "היכל הספרים" };
 
 const TREND_NOTE = { average: "מול ממוצע השבוע בשלושת השבועות שלפניו", exact: "מול השבוע שלפניו" };
 function Trend({ trend }) {
@@ -47,7 +78,7 @@ export default function Stats2029Page() {
   const admin = isAdmin === true;   // the exact counts are for the administrator (ZURIEL 29.11.2026)
   const [state, setState] = useState({ loading: true });
   const [corpus, setCorpus] = useState(null);
-  const [manual, setManual] = useState(null);
+  const [manual, setManual] = useState(null), [round, setRound] = useState(0);
   // The weekly trend (ZURIEL 25.11.2026): this week against the week before, from the SAME reader and its cache: the 168h payload and the 720h payload
   // (the average week before = (720h minus 168h) over the number of weeks that is). Independent of the window buttons above; a part without data is left out, never drawn as zero.
   const center = useDiscoveryCenter();
@@ -85,9 +116,10 @@ export default function Stats2029Page() {
     let live = true;
     setState(s => ({ ...s, loading: true }));
     const job = manual ? readResearchPulse(manual).then(data => pulseUsable(data) ? { data, hours: manual, label: PULSE_WINDOWS.find(w => w[0] === manual)[1] } : null) : readAdaptivePulse();
-    job.then(r => live && setState({ result: r }), () => live && setState({ failed: true }));
+    // A round in which no window answered comes back as null: that is a failure to be said, with another try, and never an endless wait (25.12.2026, statement timeout 57014).
+    job.then(r => live && setState(r ? { result: r } : { failed: true }), () => live && setState({ failed: true }));
     return () => { live = false; };
-  }, [manual]);
+  }, [manual, round]);
 
   const r = state.result, d = r?.data;
   // The discoveries (the slowest reader) are not waited for: their slot reserves its height (stats2029.css), so they land without moving what is above or below by a screen.
@@ -106,13 +138,15 @@ export default function Stats2029Page() {
   return <Sod2029Shell surface="world" introVariant="compact" symbol={<NavigationIcon2029 name="now" />}
     eyebrow="סטטיסטיקה" title="מה קורה ב־SOD1820" description="מה נחקר, נקרא ונסרק באתר. נתונים מצרפיים בלבד: פעולות, לא אנשים.">
     <main className="stats29" dir="rtl" data-experience-surface="stats" aria-busy={!open && !state.failed ? "true" : undefined}>
+      <BoardSeat />
       <div className="stats29-window" role="group" aria-label="טווח הנתונים">
         <span aria-live="polite">{r && !state.loading ? `מוצג: ${r.label}` : shown && state.loading ? "טוען את הטווח…" : ""}</span>
         {PULSE_WINDOWS.map(([h, , short]) => <button key={h} type="button" aria-pressed={r?.hours === h} onClick={() => setManual(h)}>{short}</button>)}
       </div>
       {!open && !state.failed ? <CanonicalProgress compact title="טוען את נתוני האתר" phase={manual ? "קורא את הטווח שנבחר" : "בוחר את הטווח הקצר ביותר שיש בו נתונים מלאים"} /> : null}
-      {state.failed ? <p role="status">הנתונים אינם זמינים כרגע. אפשר לנסות שוב בעוד רגע.</p> : null}
+      {state.failed ? <p className="stats29-retry" role="status">הנתונים לא נקראו הפעם. <button type="button" className="r29-btn is-quiet" data-stats-retry="true" onClick={() => setRound(n => n + 1)}>לנסות שוב</button></p> : null}
       {d && open ? <>
+        <HallGate sections={sections} hours={r.hours} latest={center.model?.latest} />
         <section className="stats29-block" aria-labelledby="stats29-site">
           <h2 id="stats29-site">האתר במספרים · {r.label}</h2>
           <div className="stats29-grid">
@@ -141,7 +175,7 @@ export default function Stats2029Page() {
         </section> : null}
         {sections.length ? <section className="stats29-block" aria-labelledby="stats29-sections">
           <h2 id="stats29-sections">פעילות לפי מדורים</h2>
-          <ol className="stats29-bars">{sections.map(x => <li key={x.section}><span>{SECTIONS[x.section]}</span><i style={{ width: Math.max(4, Math.round(x.views / sections[0].views * 100)) + "%" }} /><small>{pulseCount(x.views)}</small></li>)}</ol>
+          <ol className="stats29-bars">{sections.map(x => <li key={x.section}><span>{SECTIONS[x.section]}</span><i style={{ "--k": Math.max(.02, x.views / sections[0].views) }} /><small>{pulseCount(x.views)}</small></li>)}</ol>
         </section> : null}
         <section className="stats29-block" aria-labelledby="stats29-discoveries" data-stats-discoveries="true">
           <h2 id="stats29-discoveries">גילויים ותרומות</h2>
@@ -170,8 +204,8 @@ export default function Stats2029Page() {
         {crawlers?.by_bot?.length ? <section className="stats29-block" aria-labelledby="stats29-bots">
           <h2 id="stats29-bots">גוגל וסורקי בינה מלאכותית</h2>
           <p className="stats29-note">מכונות, לא אנשים: דפים שהוגשו לסורקים של מנועי חיפוש ובינה מלאכותית. נספר בקצה האתר.</p>
-          <ol className="stats29-bars">{crawlers.by_bot.map(x => <li key={x.bot}><span>{BOTS[x.bot] || x.bot}</span><i style={{ width: Math.max(4, Math.round(x.hits / crawlers.by_bot[0].hits * 100)) + "%" }} /><small>{pulseCount(x.hits)}</small></li>)}</ol>
-          {crawlers.by_section?.length ? <><h3>מה הם סורקים</h3><ol className="stats29-bars">{crawlers.by_section.filter(x => BUCKETS[x.bucket]).map(x => <li key={x.bucket}><span>{BUCKETS[x.bucket]}</span><i style={{ width: Math.max(4, Math.round(x.hits / crawlers.by_section[0].hits * 100)) + "%" }} /><small>{pulseCount(x.hits)}</small></li>)}</ol></> : null}
+          <ol className="stats29-bars">{crawlers.by_bot.map(x => <li key={x.bot}><span>{BOTS[x.bot] || x.bot}</span><i style={{ "--k": Math.max(.01, x.hits / crawlers.by_bot[0].hits) }} /><small>{pulseCount(x.hits)}</small></li>)}</ol>
+          {crawlers.by_section?.length ? <><h3>מה הם סורקים</h3><ol className="stats29-bars">{crawlers.by_section.filter(x => BUCKETS[x.bucket]).map(x => <li key={x.bucket}><span>{BUCKETS[x.bucket]}</span><i style={{ "--k": Math.max(.01, x.hits / crawlers.by_section[0].hits) }} /><small>{pulseCount(x.hits)}</small></li>)}</ol></> : null}
         </section> : null}
         {d.history?.views_total ? <section className="stats29-block stats29-since" aria-labelledby="stats29-since">
           <h2 id="stats29-since">הנתונים המצטברים מאז 2015</h2>
