@@ -195,3 +195,4 @@ html .sod29-content:has(>.ws29) .rr29 .sod29-topic-equation{display:grid;justify
 .td-gates .rr29-gate[data-open]{width:100%}
 /* מקום של מסך שלם לשער שעדיין נטען, כדי שהחדרים שאחריו לא יקפצו */
 .rr29-hold{min-height:120vh}
+.rr29 .sod29-topic-phrase small{display:block;color:var(--gold);font-size:14px}
