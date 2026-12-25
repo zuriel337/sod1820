@@ -52,7 +52,7 @@ export function NowPinnedMessage2029({ pinned, onOpen }) {
           </div>;
         })}
         {central.statement ? <p className="rc29-statement" data-now-pinned-statement="true">{central.statement}</p> : null}
-        <p className="rc29-owner">המסר בנוסח הבעלים. המערכת לא מנסחת אותו מחדש.</p>
+        <p className="rc29-owner">דבר המערכת. המסר מוצג כפי שפורסם.</p>
       </div> : <>
         <p className="rc29-sum" data-now-pinned-summary="true" data-main-message={central.fromMainMessage ? "true" : undefined}>{central.fromMainMessage ? <i className="rc29-star" aria-hidden="true">✦</i> : null}{summary}</p>
         {groups.length ? <div className="rc29-nums is-mini" aria-label="המספרים בעדכון">{groups.map(group => {
