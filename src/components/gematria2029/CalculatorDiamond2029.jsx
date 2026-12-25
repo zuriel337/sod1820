@@ -332,7 +332,7 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
  {state.ledger&&ledger}{state.duo&&compare}
  </>}
  {state.book?.map(point=><button className="r29-btn" key={point.t+point.m} onClick={()=>undo({...point,book:state.book})}>{point.t} · {point.m}</button>)}
- {classic&&<p className="hint337">לחיצה על שיטה פותחת גימטריות שוות ומבנים. דף המספר נמצא בתוך הפתיחה</p>}
+ {classic&&<p className="hint337">לחיצה על הסמל פותחת את השיטה. לחיצה על המספר פותחת את דף המספר</p>}
  <small>הפנקס זמני עד לרענון. אין שמירה בחשבון.</small>
  </div>}</section>
  const itemOf=item=>({id:item.methodKey,name:labelOf(item),value:item.computedValue,glyph:<MethodSymbol methodKey={item.methodKey}/>})
@@ -394,9 +394,10 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
   const same=base&&!hasSofiot(t)&&value===methods.find(x=>x.methodKey===base)?.computedValue
   return <React.Fragment key={key}>
    <div className="tile666" data-pending={(!!t&&!canonicalSettled&&!row.profile.error)||undefined} data-fam={famOf(key)} data-mark={key===m?'active':'idle'} data-length={label.length>9?'long':'short'}>
+    {/* two doors (ZURIEL 25.12.2026): the number opens its page, the seal opens the method itself */}
     <button className="chip" type="button" data-calc-cp="meth" data-m={key} aria-current={key===m} disabled={!available}
-     aria-label={label+(value?' '+fmt(value):'')+' · '+(state.pick?'בחירת שיטה':on?'סגירת השיטה':'פתיחת השיטה')+(same?' · זהה ל'+base:'')}
-     onClick={()=>method(key)}>
+     aria-label={label+(value?' '+fmt(value):'')+' · '+(state.pick?'בחירת שיטה':'פתיחת דף המספר')+(same?' · זהה ל'+base:'')}
+     onClick={()=>state.pick?method(key):open(key,value)}>
      <span className="mname">{label}</span><b className="mono" dir="ltr">{value?fmt(value):t&&canonicalSettled?'הקשר':'—'}</b>
     </button>
     {same&&available&&<span className="same337" title={'זהה ל'+base}>≡</span>}
