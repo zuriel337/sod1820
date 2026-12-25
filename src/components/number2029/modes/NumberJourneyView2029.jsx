@@ -1,4 +1,5 @@
 import React from "react";
+import StepArrow2029 from "../../experience2029/StepArrow2029.jsx";
 import CanonicalVerseCards2029 from "../../experience2029/CanonicalVerseCards2029.jsx";
 import { MethodSymbol } from "../../gematria2029/RoyalMethods2029.jsx";
 import { publicLabelText } from "../../../lib/publicIdentity.js";
@@ -17,6 +18,14 @@ const titleOf = (item) => {
 const unique = (items) => [...new Set(items.filter(Boolean))];
 const fmt = (n) => (n == null ? "" : Number(n).toLocaleString("en-US"));
 const methodName = (row) => row?.label || canonicalMethodPublicLabel({ method_key: row?.methodKey, display_label: row?.displayLabel });
+
+// Back and forward between the stations (ZURIEL 25.12.2026), with the one shared arrow.
+function toStation(event, step) {
+  const at = event.currentTarget.closest("li"), next = step < 0 ? at?.previousElementSibling : at?.nextElementSibling;
+  if (!next) return;
+  next.scrollIntoView({ block: "center", behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  next.querySelector("button")?.focus({ preventScroll: true });
+}
 
 export default function NumberJourneyView2029({ root, expression, methodKey, value, methodRows = [], crossings = [], crossingsLoading,
   verses = [], verseCount = null, versesLoading, topics = [], findings = [], worlds = [], related = [], loading,
@@ -58,7 +67,11 @@ export default function NumberJourneyView2029({ root, expression, methodKey, val
       {answer ? <button type="button" className="nm-raziel" onClick={() => openRazielWithAnalysis(shell, research, { root, expression, method: methodKey, value, answer })}>המשך עם רזיאל{shell?.razielLocked ? " · בבנייה" : ""}</button> : null}</div>
     <ol className="nm-path">{stations.map((s, i) => <li key={s.id} data-station={s.id}>
       <span className="nm-node" aria-hidden="true">{i + 1}</span>
-      <div><h3>{s.name}</h3>{s.body}<button type="button" className="nm-go" onClick={s.action[1]}>{s.action[0]} ←</button></div>
+      <div><h3>{s.name}</h3>{s.body}<button type="button" className="nm-go" onClick={s.action[1]}>{s.action[0]}</button>
+        <nav className="nm-steps" aria-label="בין התחנות">
+          <button type="button" disabled={!i} onClick={event => toStation(event, -1)}><StepArrow2029 to="previous" />{stations[i - 1]?.name || "ההתחלה"}</button>
+          <button type="button" disabled={i === stations.length - 1} onClick={event => toStation(event, 1)}>{stations[i + 1]?.name || "הסוף"}<StepArrow2029 to="next" /></button>
+        </nav></div>
     </li>)}</ol>
     <div className="nm-next">
       <button type="button" className="nm-primary" onClick={onContinue}>{journeyActive ? "המשך במסע" : "צא למסע"}</button>

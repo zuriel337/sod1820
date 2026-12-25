@@ -220,3 +220,8 @@ html:is([data-theme-2029="light"], [data-theme-2029="parchment"]) #root .sod29-n
     & .rf-reel > div > button { flex: 1 0 auto; min-width: 72px; min-height: 48px; padding: 4px 8px; }
   }
 }
+
+/* Back and forward between journey stations. */
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .nm-path .nm-steps { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; }
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .nm-path .nm-steps button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid var(--nm-edge) !important; border-radius: 999px; background: transparent !important; color: var(--nm-muted); font-size: 13.5px; cursor: pointer; }
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .nm-path .nm-steps button:disabled { opacity: .4; cursor: default; }
