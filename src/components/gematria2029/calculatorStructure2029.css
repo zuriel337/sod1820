@@ -1,0 +1,14 @@
+.diamond337 .wordTriangle337{display:grid;gap:12px;justify-items:center;padding:16px 8px;border:1px solid var(--border);border-radius:14px;background:var(--glass)}
+.diamond337 .wordTriangle337 p{margin:0}
+.diamond337 .wordTriangle337-shape{display:grid;gap:6px;width:100%;justify-items:center}
+.diamond337 .wordTriangle337-shape>div{display:flex;gap:clamp(3px,1cqw,10px);justify-content:center;max-width:100%}
+.diamond337 .wordTriangle337-shape span{display:flex;flex-direction:column;align-items:center;min-width:0;padding:4px clamp(3px,1cqw,10px);border:1px solid var(--border);border-radius:8px;font-size:clamp(11px,2cqw,17px)}
+.diamond337 .wordTriangle337-shape span[data-side]{border-color:var(--gold);box-shadow:0 0 10px var(--glow)}
+.diamond337 .wordTriangle337-shape b{font-size:.82em;font-variant-numeric:tabular-nums;color:#b6c6e0}
+.diamond337 .wordTriangle337-shape span[data-side] b{color:#f6dc95}
+.diamond337 .wordTriangle337-sums{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px}
+.diamond337 .wordTriangle337-sums [data-side] b{color:#f6dc95}
+.diamond337 .wordTriangle337-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.diamond337 .wordTriangle337-reading{display:grid;gap:10px;max-width:68ch;justify-self:center;line-height:1.7}
+.diamond337 .wordTriangle337-reading small{color:#b6c6e0}
+.diamond337 .structureToggle337{display:inline-flex;align-items:center;gap:8px;justify-self:center;margin:8px auto}

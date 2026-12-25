@@ -10,6 +10,9 @@ import Orbit from './CalculatorOrbit2029.jsx'
 import './calculatorDiamond2029.css'
 import {SectionCrossings} from './RoyalProduct2029.jsx'
 import CalculatorEqualsPreview2029 from './CalculatorEqualsPreview2029.jsx'
+import {hebrewWords,wordTriangle} from '../../../supabase/functions/_shared/wordTriangle.js'
+// Speed Law: the word structure and its AI reading load only when the reader opens it.
+const CalculatorStructure2029=React.lazy(()=>import('./CalculatorStructure2029.jsx'))
 import CalculatorPrivate337 from './CalculatorPrivate337.jsx'
 import CalculatorHall337 from './CalculatorHall337.jsx'
 import CalculatorTools337,{CalculatorQuickRow337} from './CalculatorTools337.jsx'
@@ -414,6 +417,9 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
  </div>
  const names=<div className="samples666">{['אהבה','משיח','David'].map(name=><button type="button" key={name} onClick={()=>edit(name)}>{name}</button>)}</div>
  const en=info.englishApplicable
+ const phraseWords=!quick&&info.hebrewApplicable?hebrewWords(t):null
+ const triangle=phraseWords&&wordTriangle(phraseWords.length)
+ const regularValue=canonicalSettled?methods.find(item=>item.methodKey==='רגיל')?.computedValue??null:null
  return <div data-size337={size} data-word337={t||undefined} data-method337={m} data-value337={v??undefined} className="diamond337" hidden={sharing} style={sharing?{display:"none"}:undefined} id={quick?"calculator-sheet337":"calculator-page337"} ref={root} data-look={look}>
  {<svg width="0" height="0" aria-hidden="true" style={{position:'absolute'}}><defs><linearGradient id="leaf337" gradientUnits="userSpaceOnUse" x1="4" y1="2" x2="18" y2="22"><stop offset="0" stopColor="#fff6d2"/><stop offset=".45" stopColor="#ffd77d"/><stop offset=".7" stopColor="#d99a35"/><stop offset="1" stopColor="#ffe7a8"/></linearGradient></defs></svg>}
  {!quick&&<CalculatorTools337 expression={t} methodKey={m} label={caption} value={v} point={snapshot}/>}
@@ -437,6 +443,10 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
  {family&&<button className="reset337" onClick={()=>patch({family:''})}>{family.label} · הצג הכול ×</button>}
  {room&&<div className="spaceRail666"><select aria-label="בחירת שיטה במרחב" value={m} onChange={e=>method(e.target.value)}>
  {visible.map(item=><option key={item.methodKey} value={item.methodKey} disabled={!item.computedValue}>{labelOf(item)} · {fmt(item.computedValue)}</option>)}</select></div>}
+ {triangle&&<><button type="button" className="r29-btn structureToggle337" aria-expanded={!!state.structure} onClick={()=>patch({structure:!state.structure})}>
+ △ מבנה המילים · {phraseWords.length} מילים במשולש {state.structure?'⌃':'⌄'}</button>
+ {state.structure&&<React.Suspense fallback={<p role="status">פותח את המבנה…</p>}>
+ <CalculatorStructure2029 words={phraseWords} canonical={regularValue} locked={locked}/></React.Suspense>}</>}
  {gridView}
  {classic&&toolkit}
  {!draft&&<div className="classicNames">{names}</div>}
