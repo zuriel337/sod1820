@@ -70,6 +70,28 @@
    "hook": ".sod29-header .sod29-header-workspace"
   },
   {
+   "id": "place.map",
+   "shown": "{place}",
+   "name": "אתם ב{place}. פתיחת מפת הארמון",
+   "textKey": "action.place.map",
+   "owner": "src/components/palaceNav2029/PalaceThread2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "hook": ".sod29-header-leading .kg-namebar"
+  },
+  {
+   "id": "place.menu",
+   "shown": "{place}",
+   "name": "{place}, אתם כאן. החדרים שליד",
+   "textKey": "action.place.menu",
+   "owner": "src/components/palaceNav2029/PalaceThread2029.jsx",
+   "on": "both",
+   "opens": "menu",
+   "inside": null,
+   "hook": ".kg-thread ol button[aria-controls=\"kg-drop\"]"
+  },
+  {
    "id": "here.open",
    "shown": "כאן",
    "name": "כאן · לחברים רשומים",
@@ -4028,6 +4050,7 @@
     "test/or-geula-video-share-2029.test.mjs",
     "test/owner-name-337.test.mjs",
     "test/page-action-identity-2029.browser.mjs",
+    "test/palace-navigation-2029.test.mjs",
     "test/post-reading-style-graph-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs",
@@ -5767,8 +5790,7 @@
     "test/reliability-measurement-20261127.test.mjs",
     "test/spatial-scene-v1-m1.test.mjs",
     "test/stats-no-jump-2029.test.mjs",
-    "test/stats-recent-meter-2029.test.mjs",
-    "test/stats-royal-337.test.mjs"
+    "test/stats-recent-meter-2029.test.mjs"
    ]
   },
   {
@@ -5810,6 +5832,7 @@
     "test/admin-open-destinations-2029.test.mjs",
     "test/footer-2029.test.mjs",
     "test/home-first-words-2029.browser.mjs",
+    "test/palace-navigation-2029.test.mjs",
     "test/raziel-site-links.test.mjs",
     "test/site-link-registry.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs",
@@ -9202,10 +9225,10 @@
     "test/measurement-identity-20261115.test.mjs",
     "test/measurement-page-view-once-2029.test.mjs",
     "test/number-fullpage-provenance-2029.test.mjs",
+    "test/palace-navigation-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-full-account-transport.test.mjs",
-    "test/public-reading-release-2029.test.mjs",
-    "test/raziel-canonical-navigation-actions.test.mjs"
+    "test/public-reading-release-2029.test.mjs"
    ]
   },
   {
@@ -11524,6 +11547,7 @@
     "/code"
    ],
    "tests": [
+    "test/admin-command-room-337.browser.mjs",
     "test/research-metrics-2029.test.mjs"
    ]
   },
@@ -11542,6 +11566,7 @@
     "/code"
    ],
    "tests": [
+    "test/admin-command-room-337.browser.mjs",
     "test/research-metrics-2029.test.mjs"
    ]
   },

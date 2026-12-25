@@ -57,6 +57,8 @@ const searchFor = (word) => async (page) => {
 
 // name, address, the actions that must be there, and (when needed) how the state is reached and which area is read
 const ONLY = process.env.PAGE_ACTION_STATES?.split('|');   // a developer's shortcut: some states only
+// The way back from a room stands on the golden thread of the frame, which takes the place of the Hall's own line (337).
+const enterRoom = async (page) => { await press('hall.room')(page); await page.locator('.kg-thread a[href="/heichal?wing=labs"]').filter({ visible: true }).waitFor({ timeout: 15000 }); };
 const STATES = [
   { state: 'codes', path: '/codes', ids: ['library.collection', 'library.search', 'library.sort', 'library.open', 'library.next'] },
   { state: 'codes, second page', path: '/codes', reach: press('library.next'), ids: ['library.previous', 'library.open'] },
@@ -76,8 +78,8 @@ const STATES = [
   { state: 'findings', path: '/findings', ids: ['findings.books', 'findings.codes'] },
   { state: 'topic', path: `/topic/${TOPIC.slug}`, ids: ['topic.number', 'topic.raziel', 'topic.anchor', 'topic.equation', 'topic.value', 'topic.post', 'topic.related', 'topic.world', 'topic.lead', 'topic.step', 'share.open'] },
   { state: 'hall', path: '/heichal', ids: ['hall.search', 'hall.ask', 'hall.walk', 'hall.try', 'hall.tool', 'hall.tools', 'hall.wing', 'hall.journey', 'hall.home'] },
-  { state: 'hall, a wing', path: '/heichal?wing=labs', ids: ['hall.search', 'hall.room', 'hall.all', 'hall.crumb'] },
-  { state: 'hall, a room', path: '/heichal?wing=labs', reach: press('hall.room'), ids: ['hall.return', 'hall.crumb'] },
+  { state: 'hall, a wing', path: '/heichal?wing=labs', ids: ['hall.search', 'hall.room', 'hall.all'] },
+  { state: 'hall, a room', path: '/heichal?wing=labs', reach: enterRoom, ids: ['hall.enter'] },
   { state: 'hall, the research table', path: '/heichal?workspace=research', ids: ['hall.gates'] },
   { state: 'saved cipher in the code page', path: `/code?record=${CIPHER.id}`, ids: ['els.new', 'els.context', 'els.mode'] },
   { state: 'search window', path: '/contact', reach: searchFor('בדיקה'), area: WINDOW,
