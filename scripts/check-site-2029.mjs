@@ -374,7 +374,14 @@ async function numberReadingGuest(browser, devices, path) {
     await card.getByRole('status').filter({ hasText: /קורא את הנתונים המאומתים/ }).waitFor({ timeout: 5000 });
     console.log('PASS progress line with seconds is shown');
     await page.screenshot({ path: 'published-post-acceptance/ai-phone-working.png' });
-    await Promise.race([card.locator('section p').first().waitFor({ timeout: 150000 }), card.locator('.sod29-number-ai-analysis-miss, section[role=note]').first().waitFor({ timeout: 150000 })]);
+    // Diagnosis: what the card shows every 4 seconds, whether it is the same element, and when an answer arrives.
+    await page.evaluate(() => { const c = document.querySelector('.sod29-number-ai-analysis'); c.dataset.first = '1'; window.__loads = (window.__loads || 0) + 1; });
+    let told = 0; const watch = setInterval(async () => {
+      const now = await page.evaluate(() => { const c = document.querySelector('.sod29-number-ai-analysis'); return { same: c?.dataset.first === '1', sameDocument: window.__loads === 1, busy: c?.getAttribute('aria-busy'), text: (c?.innerText || 'NO CARD').replace(/\s+/g, ' ').slice(75, 260) }; }).catch((e) => ({ error: String(e.message).slice(0, 80) }));
+      console.log(`WATCH ${Math.round((Date.now() - started) / 1000)}s ${JSON.stringify(now)}`);
+      while (told < answers.length) { const a = answers[told++]; console.log(`ANSWER status=${a.status} engine=${a.body?.engine} error=${a.body?.error ?? null} contract=${a.body?.reading_contract} kind=${a.body?.reading_kind} chars=${a.body?.analysis?.length ?? null}`); }
+    }, 4000);
+    await Promise.race([card.locator('section p').first().waitFor({ timeout: 110000 }), card.locator('.sod29-number-ai-analysis-miss, section[role=note]').first().waitFor({ timeout: 110000 })]).finally(() => clearInterval(watch));
     const seconds = Math.round((Date.now() - started) / 1000);
     for (const a of answers) console.log(`ANSWER status=${a.status} engine=${a.body?.engine} model=${a.body?.model} error=${a.body?.error ?? null} quota=${JSON.stringify(a.body?.reading_quota ?? null)}`);
     const details = card.locator('details').first();
