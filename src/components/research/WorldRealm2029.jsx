@@ -118,6 +118,7 @@ function Realm({ onSearch }) {
   }, []);
   const stream = useMemo(() => (realm?.docs ? (demo ? [demo, ...realm.docs.filter((doc) => doc.id !== demo.id).slice(0, 2)] : realm.docs) : realm ? [] : null), [realm, demo]);
   const line = useMemo(() => (realm?.axis ? [...(demo ? [demo] : []), ...realm.axis.filter((doc) => doc.id !== demo?.id)] : realm ? [] : null), [realm, demo]);
+  const near = useMemo(() => [...new Set((line || []).map((doc) => doc.primaries?.[0]).filter(Number.isSafeInteger))].slice(0, 7), [line]); // המספרים של התיעודים האחרונים בזרם, וכל אחד מהם פותח את הציר שלו
   const [params, setParams] = useSearchParams(), tree = params.get("tree") !== "0", room = tree && ROOMS[params.get("room")] ? params.get("room") : null;
   const go = (id) => { const next = [...params].filter(([key]) => !["room", "view", "axis", "insight"].includes(key)); setParams(ROOMS[id] ? [...next, ["room", id]] : next, { preventScrollReset: true, state: { worldRoom: true } }); };
   // מה תלוי על כל ענף: אותו חומר שהחדר מציג. תמונה נטענת רק כשהענף שלה פתוח, והמקום שלה שמור מראש.
@@ -158,7 +159,7 @@ function Realm({ onSearch }) {
     {/* ציר ההתגלות הוא הענף, והעת הזאת היא החלון שלו להווה. אותו מזהה חדר, כדי שכל קישור קיים ימשיך להיפתח. */}
     <Room id="time" title={ROOMS.time[0]} branch="end" doors={<><Link to="/#hl29-now">לכל גילויי השנה</Link><Link to="/timeline">{Axis2029 ? "לציר המלא" : "ציר האירועים והשנים"}</Link></>}>
       {room === "time" && Axis2029 && <nav className="wr29-inner" aria-label="מה רואים בציר ההתגלות"><Link to={within("time")} state={{ worldRoom: true }} preventScrollReset aria-current={axis ? undefined : "true"}>העת הזאת</Link><Link to={within("time", { axis: 1 })} state={{ worldRoom: true }} preventScrollReset aria-current={axis ? "true" : undefined}>לאורך השנים</Link></nav>}
-      {axis && Axis2029 ? <React.Suspense fallback={<div className="wr29-hold" />}><Axis2029 compact />{line?.length > 0 && <details className="wr29-days"><summary>התיעודים האחרונים לפי יום</summary><RevelationAxis2029 docs={line} /></details>}</React.Suspense> : <div className="wr29-time">{part("time", ([now]) => <><b dir="ltr"><GemValue2029 value={now.value} phrase={now.phrase} method={now.methodKey || now.method} /></b>
+      {axis && Axis2029 ? <React.Suspense fallback={<div className="wr29-hold" />}><Axis2029 compact />{near.length > 0 && <p className="wr29-near"><b>צירים של מספרים מהזרם</b>{near.map((n) => <Link key={n} to={`/timeline?number=${n}`}><bdi>{n}</bdi></Link>)}</p>}{line?.length > 0 && <details className="wr29-days"><summary>התיעודים האחרונים לפי יום</summary><RevelationAxis2029 docs={line} /></details>}</React.Suspense> : <div className="wr29-time">{part("time", ([now]) => <><b dir="ltr"><GemValue2029 value={now.value} phrase={now.phrase} method={now.methodKey || now.method} /></b>
         <span><GemExpression2029 phrase={now.phrase} value={now.value} method={now.methodKey || now.method} /></span>
         <small>שנת {yearLabel2029({ calendar: "hebrew", year: currentYears2029().hebrew })}{now.method === "רגיל" ? "" : `, ${now.method}`}</small></>)}</div>}
     </Room>

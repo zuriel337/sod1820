@@ -79,9 +79,9 @@ test("every item says why it is here, once, in its strongest rank", () => {
   for (const one of made.items) for (const why of one.why) assert.ok(REVELATION_KINDS_2029.some((kind) => kind.key === why.kind) && why.text);
 });
 
-test("six lenses look at the same material, and a convergence is told by years, sources and writers without a score", () => {
+test("the lenses look at the same material, and a convergence is told by years, sources and writers without a score", () => {
   const made = axis({ posts: [post(7, "המשך לצופן משיח טבת עשירי", "2020-12-20"), post(9, "עשרה בטבת מאת: חיים שדה", "2015-12-22")], ciphers: [cipher("mine")], messages: [message(10, { text: "היום 22.12\nזמן גאולתנו = 2212 (משולש)\nמאת: יעקב בן" })] });
-  assert.deepEqual(REVELATION_LENSES_2029.map(([key]) => key), ["time", "number", "topic", "cipher", "source", "author"]);
+  assert.deepEqual(REVELATION_LENSES_2029.map(([key]) => key), ["time", "number", "topic", "cipher", "source", "author", "verse"]); // פסוק נוסף רק כשהוא כתוב בחומר
   assert.deepEqual(revelationLens2029(made, "time").map((row) => row.key), ["2015", "2020", "2026"]);
   assert.ok(revelationLens2029(made, "author").some((row) => row.key === "יעקב בן"));
   const { meetings } = revelationMeetings2029(made);

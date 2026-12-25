@@ -21,6 +21,11 @@
 .rv29-tabs button{min-height:48px;padding:0 2px;border-bottom:2px solid transparent;color:var(--s29-muted);font:600 17px/1.3 var(--s29-font-ui)}
 .rv29-tabs button[aria-pressed="true"]{color:var(--r29-gold-ink);border-color:var(--r29-gold)}
 .rv29-ways button{font-size:19px}
+.rv29-told{display:grid;justify-items:center;align-content:start;gap:4px;min-height:78px}
+.rv29-picked{display:flex;flex-wrap:wrap;justify-content:center;gap:0 20px}
+.rv29-picked button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;color:var(--r29-gold-ink);font:600 16px/1.3 var(--s29-font-ui)}
+.rv29-picked button:last-child{color:var(--s29-accent-text)}
+.rv29-further{display:grid;align-content:center;justify-items:center;width:min(100%,560px);min-height:72px}
 .rv29-lens{display:grid;justify-items:center;gap:6px;width:100%}
 .rv29-values{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:end;gap:0 6px;max-width:900px;min-height:64px}
 .rv29-values button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 9px;font:600 16px/1.3 var(--s29-font-ui);color:var(--s29-ink)}
@@ -136,7 +141,7 @@
 .rv29-threads [data-kind="link"]{stroke-dasharray:2 8;stroke-linecap:round;stroke-width:2.6}
 .rv29-threads [data-kind="read"]{stroke-dasharray:14 6 2 6}
 @media (min-width:1000px){
-  .rv29-meeting:not([data-narrow]){grid-template-columns:repeat(5,minmax(0,1fr));gap:130px 30px;align-items:start}
+  .rv29-meeting:not([data-narrow]){grid-template-columns:repeat(var(--rays,5),minmax(0,360px));justify-content:center;gap:130px 30px;align-items:start}
   .rv29-core{grid-column:1/-1}
   /* העובדה באמצע, המאומת לימינה, והפרשנות בקצה */
   .rv29-meeting>[data-ray="sum"]{order:1}.rv29-meeting>[data-ray="date"]{order:2}.rv29-meeting>[data-ray="fact"]{order:3}.rv29-meeting>[data-ray="link"]{order:4}.rv29-meeting>[data-ray="read"]{order:5}
@@ -150,7 +155,7 @@
   .rv29-meeting .rv29-own .rv29-mark{display:none}
 }
 /* בלב הציר: חמשת הקנים בשורה אחת גם בטלפון, והחוטים יורדים אליהם מן המוקד */
-.rv29-branches{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 2px;width:min(100%,820px);padding-top:34px}
+.rv29-branches{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,164px);justify-content:center;gap:0 2px;width:min(100%,820px);padding-top:34px}
 .rv29-branches button{display:grid;justify-items:center;align-content:start;gap:7px;min-height:96px;padding:6px 1px 8px;border-bottom:2px solid transparent;color:var(--s29-muted);font:600 13.5px/1.3 var(--s29-font-ui);text-wrap:balance}
 .rv29-branches .rv29-mark{width:28px;height:28px}
 .rv29-branches button[aria-pressed="true"]{color:var(--r29-gold-ink);border-color:var(--r29-gold)}
@@ -164,6 +169,15 @@
 .rv29-key{width:min(100%,620px)}
 .rv29-key summary{display:inline-flex;align-items:center;min-height:44px;color:var(--s29-accent-text);font:600 16px/1.3 var(--s29-font-ui);cursor:pointer;list-style:none}
 .rv29-key summary::-webkit-details-marker{display:none}
+.rv29.rv29 .rv29-named a{font-size:clamp(19px,2.2vw,24px);color:var(--r29-gold-ink)}
+/* על מה זה נשען: שלושה דברים נפרדים זה לצד זה, וקו דק ביניהם */
+.rv29-ground{width:min(100%,1080px)}
+.rv29-ground>div{display:grid;gap:30px;padding:14px 0 6px}
+.rv29-ground section{display:grid;justify-items:center;align-content:start;gap:8px;min-width:0}
+.rv29.rv29 .rv29-ground h3{font-size:19px}
+.rv29-ground section>p{max-width:40ch;font-size:16px;line-height:1.7}
+.rv29-rated{display:grid;justify-items:center;width:100%}
+@media (min-width:860px){.rv29-ground>div{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 36px}.rv29-ground section+section{background:linear-gradient(transparent,var(--rv-line) 18% 82%,transparent) right -18px top/1px 100% no-repeat;background-position:right 0 top 0}}
 .rv29-key dl{display:grid;gap:10px;padding:8px 0;text-align:start}
 .rv29-key dl>div{display:grid;grid-template-columns:170px minmax(0,1fr);align-items:center;gap:12px}
 .rv29-key dt{display:flex;align-items:center;gap:8px;font-weight:600}

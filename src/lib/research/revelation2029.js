@@ -10,6 +10,7 @@ import { insightSums2029 } from "./insight2029.js";
 import { pictureSums2029 } from "./pictureSums2029.js";
 import { buildTreasuryDocs2029, topicShortName2029, writtenDates2029 } from "./realityTreasury2029.js";
 import { researchTextParts2029 } from "./researchTextNumbers2029.js";
+import { findingClaim2029, findingItems2029, versesIn2029 } from "./revelationFindings2029.js";
 import { STREAM_MESSAGE_CHANNELS_2029, streamMessage2029 } from "./streamMessages2029.js";
 import { NOW_PUBLIC_CHANNELS_2029 } from "./systemFeedPublicSources2029.js";
 
@@ -23,8 +24,8 @@ export const REVELATION_KINDS_2029 = Object.freeze([
 export const revelationKind2029 = (key) => REVELATION_KINDS_2029.find((kind) => kind.key === key);
 const ORDER = REVELATION_KINDS_2029.map((kind) => kind.key);
 /** איך מביטים באותו ציר. מעבר ביניהם אינו מחליף את החומר ואינו מאבד את הפריט הפתוח. */
-export const REVELATION_LENSES_2029 = Object.freeze([["time", "זמן"], ["number", "מספר"], ["topic", "נושא"], ["cipher", "צופן"], ["source", "מקור"], ["author", "מחבר"]]);
-const SOURCES = Object.freeze({ picture: "תיעודים בתמונה", post: "פוסטים", cipher: "צפנים", message: "הודעות", topic: "נושאים", insight: "תובנות", event: "אירועים" });
+export const REVELATION_LENSES_2029 = Object.freeze([["time", "זמן"], ["number", "מספר"], ["topic", "נושא"], ["cipher", "צופן"], ["source", "מקור"], ["author", "מחבר"], ["verse", "פסוק"]]);
+const SOURCES = Object.freeze({ finding: "ממצאי חוקרים", picture: "תיעודים בתמונה", post: "פוסטים", cipher: "צפנים", message: "הודעות", topic: "נושאים", insight: "תובנות", event: "אירועים" });
 
 const uniq = (list) => [...new Set(list)];
 const line = (value) => decodePublicEntities(String(value ?? "")).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
@@ -43,17 +44,25 @@ export const hebrewDay2029 = (iso) => { const parts = Object.fromEntries(hebrewP
 const hebrewDaysIn = (text) => [...String(text || "").matchAll(HEBREW_DAY)].map((hit) => ({ day: DAY_NAMES[hit[1]] || letterDay(hit[1]), month: ENGLISH[MONTHS.indexOf(hit[2])], said: hit[0].trim() }));
 const civilText = (md) => { const [month, day] = md.split("-"); return `${Number(day)}.${Number(month)}`; };
 
+// נושא נרשם באחת משלוש צורות: רשימת ממצאים, ביטויים לבדם, או שורות של ביטוי ומספר. כולן נקראות כאן, וכל שוויון מחושב שוב.
+const listOf = (card) => (Array.isArray(card.findings) ? card.findings : []);
+const linesOf = (card) => { const own = card.findings; if (!own || Array.isArray(own) || typeof own !== "object") return []; const text = (one) => (typeof one === "string" ? one : one?.t);
+  return [...(own.phrases || []).filter((one) => typeof one === "string").map((one) => `«${one}» = ${card.numbers?.[0]}`), ...(own.rows || []).filter((one) => one?.p && one?.v).map((one) => `«${one.p}» = ${one.v}`), ...(own.bullets || []).map(text).filter((one) => typeof one === "string")]; };
+const isAuto = (card) => Boolean(card.findings?.auto) || /gap-?fill/iu.test(`${card.slug} ${card.created_by}`); // כרטיס שהמנוע פתח לבדו: אין לו מחבר, והוא עומד בהעמקה
+const listedSums = (card, number) => { const sums = new Map(), missed = []; for (const text of linesOf(card)) { const read = findingClaim2029({ title: text, kindLabel: "טענת מחקר" }, number); for (const one of read.sums) if (!sums.has(bare(one.phrase))) sums.set(bare(one.phrase), one); if (read.missed && (card.findings.phrases || card.findings.rows)) missed.push(read.missed); } return { sums: [...sums.values()], missed }; };
+
 /** מוקד הציר: המספר, הביטוי שחוזר בו, הימים שנכתבו עליו והצופן שנקרא בשמו. הכול מתוך הנושאים שכבר אושרו. */
 export function revelationFocus2029(number, cards = []) {
   const sums = new Map(), days = new Map(), codes = new Map(), texts = [];
   let civil = null;
   // נושא מביא איתו יום וצופן רק כשהוא עוסק במספר עצמו: המספר ראשון בו או כתוב בשמו, או שהממצא של המספר נוקב באותו יום שבשם הנושא.
   const about = (card) => card.numbers?.[0] === number || new RegExp(`(?<!\\d)${number}(?!\\d)`).test(`${card.title} ${card.slug}`)
-    || hebrewDaysIn(card.title).some((day) => (Array.isArray(card.findings) ? card.findings : []).some((one) => Number(one.n) === number && hebrewDaysIn(one.phrase).some((two) => two.day === day.day && two.month === day.month)));
+    || hebrewDaysIn(card.title).some((day) => listOf(card).some((one) => Number(one.n) === number && hebrewDaysIn(one.phrase).some((two) => two.day === day.day && two.month === day.month)));
   for (const card of cards) {
-    const own = [card.title, card.subtitle, ...(Array.isArray(card.findings) ? card.findings : []).flatMap((one) => [one.phrase, one.text])].filter((one) => typeof one === "string");
+    const own = [card.title, card.subtitle, ...listOf(card).flatMap((one) => [one.phrase, one.text]), ...linesOf(card)].filter((one) => typeof one === "string");
     if (about(card)) texts.push(...own);
-    for (const finding of Array.isArray(card.findings) ? card.findings : []) {
+    for (const one of listedSums(card, number).sums) if (!sums.has(bare(one.phrase))) sums.set(bare(one.phrase), { ...one, topic: card.slug });
+    for (const finding of listOf(card)) {
       if (Number(finding.n) !== number || typeof finding.phrase !== "string") continue;
       const named = String(finding.method || "").split(/[/·,]/u).map((name) => ENGINE.get(name.trim())).filter(Boolean);
       for (const piece of finding.phrase.split(/=|·|—|:|\.\s|[«»]/u)) {
@@ -72,7 +81,7 @@ export function revelationFocus2029(number, cards = []) {
   const often = (phrase) => text.split(phrase).length;
   const phrases = [...sums.values()].sort((a, b) => often(b.phrase) - often(a.phrase));
   return { number, numbers: [number], title: phrases[0] || null, sums: phrases, day: civil ? { civil, text: civilText(civil) } : null, hebrew: repeated?.times > 1 ? { day: repeated.day, month: repeated.month, text: `${hebrewWord(repeated)}` } : null,
-    codes: [...codes.values()], posts: uniq(cards.flatMap((card) => (Array.isArray(card.findings) ? card.findings : []).filter((one) => one.type === "post" && Number.isSafeInteger(one.id)).map((one) => one.id))) };
+    codes: [...codes.values()], posts: uniq(cards.flatMap((card) => listOf(card).filter((one) => one.type === "post" && Number.isSafeInteger(one.id)).map((one) => one.id))) };
 }
 /** תובנה אחת כמוקד: המספרים שנכתבו בה ואומתו, הביטויים שהובאו בה במירכאות ויום האירוע. שום מילה אינה משתנה ואינה מתווספת לה. */
 export function insightFocus2029(kase) {
@@ -162,15 +171,15 @@ const CHANNELS = Object.freeze({ ...STREAM_MESSAGE_CHANNELS_2029, "gilui-yomi": 
 const messageItem = (row, now) => { const one = streamMessage2029(row, { now, words: !row.image_url, channels: CHANNELS }); if (!one) return null; return { id: one.id, type: "message", iso: one.day, precision: "day", basis: `היום שבו פורסם ב${one.source.label.replace(/^ה/u, "")}`, title: "", words: one.text, picture: one.url || null, thumb: one.thumbUrl, href: STREAM_MESSAGE_CHANNELS_2029[row.channel] ? `/reality#look=book&doc=${one.id}` : `/broadcasts?${new URLSearchParams({ c: row.channel, u: one.id })}`,
   sums: partsSums(one.text, true).map(cleanSum), numbers: one.values, people: uniq([...people(one.text), credited(row.credit)].filter(Boolean)), tags: one.tags, topics: [] }; };
 const topicName = (card) => topicShortName2029(line(card.title)).replace(/\s*→.*$/u, "");
-const topicItem = (card) => ({ id: `topic-${card.slug}`, type: "topic", iso: String(card.approved_at || "").slice(0, 10), precision: "day", basis: "היום שבו נפתח הנושא", title: topicName(card), words: line(card.subtitle), picture: null, href: `/topic/${encodeURIComponent(card.slug)}`, sums: [], numbers: (card.numbers || []).filter(Number.isSafeInteger),
-  people: String(card.created_by || "").split("·").map((name) => person(name.trim())).filter((name) => name && /^[\u0590-\u05EA ]+$/u.test(name)), tags: [], topics: [card.slug], concept: (Array.isArray(card.findings) ? card.findings : []).find((one) => one.type === "concept")?.text || "" });
+const topicItem = (card, number) => ({ id: `topic-${card.slug}`, type: "topic", iso: String(card.approved_at || "").slice(0, 10), precision: "day", basis: "היום שבו נפתח הנושא", title: topicName(card), words: line(card.subtitle), picture: null, href: `/topic/${encodeURIComponent(card.slug)}`, ...listedSums(card, number), numbers: (card.numbers || []).filter(Number.isSafeInteger),
+  people: isAuto(card) ? [] : uniq(String(card.findings?.writer || card.created_by || "").split("·").map((name) => person(name.trim())).filter((name) => name && /^[\u0590-\u05EA][\u0590-\u05EA ]*(?:\([^)]*\))?$/u.test(name))), tags: [], topics: [card.slug], auto: isAuto(card), text: linesOf(card).join("\n"), concept: listOf(card).find((one) => one.type === "concept")?.text || "" });
 
 // למה הפריט על הציר. כל סיבה עומדת בפני עצמה, ובדרגה שלה.
 function whyOf(item, focus) {
-  const why = [], add = (kind, text, more = {}) => why.push({ kind, text, ...more }), all = `${item.title}\n${item.words}\n${item.tags.join("\n")}`;
+  const why = [], add = (kind, text, more = {}) => why.push({ kind, text, ...more }), all = `${item.title}\n${item.words}\n${item.text || ""}\n${item.tags.join("\n")}`;
   const exact = item.sums.filter((one) => focus.numbers.includes(one.value)), main = focus.numbers.find((n) => item.primaries?.includes(n)), inside = focus.numbers.find((n) => item.numbers.includes(n)), tagged = focus.numbers.find((n) => item.tags.some((tag) => new RegExp(`(?<!\\d)${n}(?!\\d)`).test(tag)));
   for (const one of exact) add("sum", `${one.phrase} = ${one.value}`, { sum: one });
-  for (const one of item.missed || []) if (focus.numbers.includes(one.value) && !exact.some((sum) => bare(sum.phrase) === bare(one.phrase))) add("link", `כתוב בו ${one.phrase} = ${one.value}. בכתיב הזה המנוע מחשב ${one.own}, ולכן הוא לא סומן כמאומת`, { missed: true });
+  for (const one of item.missed || []) if (focus.numbers.includes(one.value) && !exact.some((sum) => bare(sum.phrase) === bare(one.phrase))) add("link", `כתוב בו ${one.phrase} = ${one.value}. בכתיב הזה המנוע מחשב ${one.own}, ולכן הוא לא סומן כמאומת`, { missed: true, short: `${one.phrase}: כתוב ${one.value}, והמנוע מחשב ${one.own}` });
   if (item.iso && item.precision === "day") {
     const own = hebrewDay2029(item.iso);
     if (focus.day && item.iso.slice(5) === focus.day.civil) add("date", `נרשם ב־${focus.day.text}`);
@@ -185,7 +194,8 @@ function whyOf(item, focus) {
   for (const one of item.said || []) if (one.code ? one.code !== code : !exact.length) add("link", one.code ? `הצופן ${one.code} נזכר בתוך הפוסט` : `בתוך הפוסט ${one.phrase} כתוב ליד ${focus.number}`, one.code ? { code: one.code } : {});
   if (item.attached) add("link", "צורף לנושא בידי מי שבנה אותו");
   for (const one of item.near || []) add(one.kind, one.text);
-  if (item.type === "topic") { if (inside) add("link", `המספר ${focus.numbers.filter((n) => item.numbers.includes(n)).join(" ו־")} רשום בנושא`); if (item.concept) add("read", firstLine(item.concept.split(/(?<=[.;])\s/u)[0], 180)); }
+  if (item.type === "finding") { for (const one of item.claims.filter((claim) => claim.about)) add(one.kind, one.text); if (!why.length) add("link", `החוקר רשם את ההודעה ליד ${focus.number}. בממצאים הציבוריים שלה הקשר למספר לא כתוב`, { bare: true }); }
+  else if (item.type === "topic") { if (inside && !exact.length) add("link", `המספר ${focus.numbers.filter((n) => item.numbers.includes(n)).join(" ו־")} רשום בנושא`); if (item.concept) add("read", firstLine(item.concept.split(/(?<=[.;])\s/u)[0], 180)); }
   else if (main && !exact.length) add("link", `${main} נרשם כמספר הראשי. הביטוי שבתמונה לא נקרא ולכן לא אומת כאן`);
   else if (!exact.length && inside && !why.some((one) => one.missed)) add("link", item.type === "picture" ? `${inside} מופיע בתמונה, בלי חישוב שאומת` : `${inside} כתוב בו`);
   else if (!exact.length && tagged) add("link", `מתויג ${tagged}`);
@@ -194,24 +204,34 @@ function whyOf(item, focus) {
   return why.sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind));
 }
 // מי פתוח לקריאה ראשונה: מי שיש לו גימטריה מאומתת, צופן, יום או שיוך מפורש. מי שרק נושא את המספר נשאר בהעמקה, ואינו נעלם.
-const isOpen = (item) => item.type === "event" || item.type !== "picture" ? item.type === "event" || item.why.some((one) => one.kind !== "fact" || item.type === "cipher") : item.why.some((one) => one.kind === "sum" || one.kind === "date" || one.code || item.near) && Boolean(item.title || item.words || item.why.some((one) => one.sum));
+const isOpen = (item) => item.pending || item.auto ? false : item.type === "finding" ? item.why.some((one) => one.kind === "sum" || one.missed) : item.type === "event" || item.type !== "picture" ? item.type === "event" || item.why.some((one) => one.kind !== "fact" || item.type === "cipher") : item.why.some((one) => one.kind === "sum" || one.kind === "date" || one.code || item.near) && Boolean(item.title || item.words || item.why.some((one) => one.sum));
 
-/** כל החומר של הציר, כל פריט פעם אחת, מהישן לחדש. */
-export function buildRevelation2029({ number, cards = [], pictures = [], posts = [], ciphers = [], messages = [], insight = null, now = Date.now() }) {
-  const focus = insight ? insightFocus2029(insight) : revelationFocus2029(number, cards), attached = new Set(focus.posts);
-  const items = [...pictureItems(pictures, cards, focus), ...posts.map(postItem).filter((one) => one.href && one.title).map((one) => ({ ...one, attached: attached.has(one.post) })), ...ciphers.map(cipherItem), ...messages.map((row) => messageItem(row, now)).filter(Boolean), ...cards.map(topicItem), ...(insight ? insightItems2029(insight, focus) : [])];
+// הביטוי שבלב הציר הוא זה שנרשם ביותר רישומים נפרדים מכל ביטוי אחר. כשכמה ביטויים שווים, אף אחד מהם אינו נבחר במקום האחרים.
+function titleOf(focus, items) {
+  const times = new Map(), first = new Map(focus.sums.map((one) => [bare(one.phrase), one]));
+  for (const one of items) for (const key of new Set([...one.sums.filter((sum) => sum.value === focus.number).map((sum) => { const own = bare(sum.phrase); if (!first.has(own)) first.set(own, sum); return own; }), ...focus.sums.filter((sum) => one.type === "topic" && one.topics.includes(sum.topic)).map((sum) => bare(sum.phrase))])) times.set(key, (times.get(key) || 0) + 1);
+  const [top, next] = [...times].sort((a, b) => b[1] - a[1]);
+  return top && top[1] > (next?.[1] || 0) ? first.get(top[0]) : null;
+}
+/** כל החומר של הציר, כל פריט פעם אחת, מהישן לחדש. findings: מה שהחזיר הקורא הציבורי של ממצאי החוקרים. */
+export function buildRevelation2029(given) {
+  const { number, cards = [], pictures = [], posts = [], ciphers = [], messages = [], findings = [], insight = null, now = Date.now() } = given, focus = insight ? insightFocus2029(insight) : revelationFocus2029(number, cards), attached = new Set(focus.posts);
+  // הודעה שכבר עומדת על הציר מהערוץ הציבורי שלה נשארת רישום אחד, והממצאים שנרשמו ממנה מצטרפים אליה
+  const spoken = messages.map((row) => messageItem(row, now)).filter(Boolean), found = findingItems2029(findings, number), joined = new Map(found.map((one) => [one.id.slice(5), one]));
+  const items = [...pictureItems(pictures, cards, focus), ...posts.map(postItem).filter((one) => one.href && one.title).map((one) => ({ ...one, attached: attached.has(one.post) })), ...ciphers.map(cipherItem), ...spoken.map((one) => { const own = joined.get(one.id); return own && !own.pending ? { ...one, sums: [...one.sums, ...own.sums.filter((sum) => !one.sums.some((two) => bare(two.phrase) === bare(sum.phrase)))], missed: [...(one.missed || []), ...own.missed] } : one; }), ...found.filter((one) => !spoken.some((two) => two.id === one.id.slice(5))), ...cards.map((card) => topicItem(card, number)), ...(insight ? insightItems2029(insight, focus) : [])];
   const near = new Map((insight?.near || []).map((one) => [one.id, one.why])); // קשר שהוצע במפורש לפריט אחד, עם הנימוק שלו
   const seen = new Set(), files = new Set(), known = new Set([...cards.flatMap((card) => card.numbers || []), ...focus.numbers].filter((n) => n > 99));
   const kept = items.filter((one) => { if (seen.has(one.id) || (one.picture && files.has(one.picture))) return false; seen.add(one.id); if (one.picture) files.add(one.picture); return true; });
   // צופן ששמו נקרא בנושא, או שהמספר הוא הראשי שלו. עוגן משותף לבדו אינו קשר.
   const belongs = (one) => one.type !== "cipher" || ciphersOf(one, focus);
-  const all = kept.filter(belongs).map((one) => (near.has(one.id) ? { ...one, near: near.get(one.id) } : one)).map((one) => { const why = one.why || whyOf(one, focus); return { ...one, why, open: false, source: SOURCES[one.type] }; }).map((one) => ({ ...one, open: isOpen(one) })).filter((one) => one.why.some((two) => two.kind !== "fact" || one.type === "cipher" || one.type === "event"));
+  const all = kept.filter(belongs).map((one) => (near.has(one.id) ? { ...one, near: near.get(one.id) } : one)).map((one) => { const why = one.why || whyOf(one, focus); return { ...one, why, open: false, source: SOURCES[one.type], verses: versesIn2029(`${one.title}\n${one.words}\n${one.text || ""}`) }; }).map((one) => ({ ...one, open: isOpen(one) })).filter((one) => one.why.some((two) => two.kind !== "fact" || one.type === "cipher" || one.type === "event"));
   all.sort((a, b) => (a.iso || "9999").localeCompare(b.iso || "9999") || a.id.localeCompare(b.id));
   const shared = new Map();
   for (const one of all) for (const n of one.numbers) if (n !== focus.number && n > 99 && !(n >= 1990 && n <= 2040)) shared.set(n, (shared.get(n) || 0) + 1);
   const companions = [...shared].filter(([n, times]) => times > 1 && (known.has(n) || times > 2)).sort((a, b) => Number(known.has(b[0])) - Number(known.has(a[0])) || b[1] - a[1] || a[0] - b[0]).slice(0, 8).map(([n]) => n);
   const years = uniq(all.map((one) => one.iso.slice(0, 4)).filter(Boolean)).sort();
-  return { focus, items: all, companions, years, calendar: revelationCalendar2029(focus, years), topics: cards.map((card) => ({ slug: card.slug, name: topicName(card) })) };
+  if (!insight) { focus.title = titleOf(focus, all.filter((one) => !one.pending && !one.auto)); const named = cards.find((card) => !isAuto(card) && card.numbers?.[0] === number); focus.topic = !focus.title && named ? { name: topicName(named).replace(new RegExp(`^${number}\\s*[—–:-]\\s*`), ""), href: `/topic/${encodeURIComponent(named.slug)}` } : null; }
+  return { given, focus, items: all, companions, years, calendar: revelationCalendar2029(focus, years), topics: cards.map((card) => ({ slug: card.slug, name: topicName(card) })), rated: insight ? [] : cards.filter((card) => card.numbers?.[0] === number && !isAuto(card)).map((card) => ({ slug: card.slug, name: topicName(card), href: `/topic/${encodeURIComponent(card.slug)}`, quality: card.quality ?? null, meter: card.meter_score ?? null, highlights: card.highlight_numbers || [], numbers: card.numbers })) };
 }
 const ciphersOf = (one, focus) => focus.codes.some((term) => bare(term) === bare(one.title)) || focus.numbers.includes(one.numbers[0]) || focus.numbers.includes(one.skip);
 
@@ -223,6 +243,7 @@ export function revelationLens2029(axis, lens, items = axis.items) {
     if (lens === "number") for (const n of axis.companions) if (one.numbers.includes(n) || one.sums.some((sum) => sum.value === n)) put(n, n, one.id);
     if (lens === "topic") for (const topic of axis.topics) if (one.topics.includes(topic.slug) || (one.attached && topic.slug === axis.topics[0].slug)) put(topic.slug, topic.name, one.id);
     if (lens === "cipher") for (const reason of one.why) if (reason.code) put(reason.code, reason.code, one.id);
+    if (lens === "verse") for (const verse of one.verses || []) put(verse.key, verse.label, one.id);
     if (lens === "source") put(one.source, one.source, one.id);
     if (lens === "author") for (const name of one.people.length ? one.people : [SYSTEM_BYLINE]) put(name, name, one.id);
   }
@@ -265,16 +286,38 @@ export function revelationMeetings2029(axis, items = axis.items) {
   return { meetings: out.sort((a, b) => b.items[0].iso.localeCompare(a.items[0].iso)), rest: rest.sort((a, b) => b.iso.localeCompare(a.iso)) };
 }
 
-// אותו ביטוי שנרשם כמה פעמים הוא שורה אחת, וכל הרישומים שלו נשמרים איתה
-const once = (rows) => { const seen = new Map(); for (const row of rows) { const key = row.why.sum ? bare(row.why.sum.phrase) : row.item.id; if (seen.has(key)) seen.get(key).more.push(row.item); else seen.set(key, { ...row, more: [] }); } return [...seen.values()]; };
-/** ההתכנסות סביב המוקד: אותו חומר לפי דרגת הראיה. פריט עומד בדרגה החזקה שלו, פעם אחת. */
+// אותו ביטוי שנרשם כמה פעמים הוא שורה אחת, וכל הרישומים שלו נשמרים איתה. ביטוי שנרשם ביותר רישומים נפרדים עומד קודם, ואחריו החדש יותר. אין כאן ציון.
+const once = (rows) => { const seen = new Map(); for (const row of rows) { const key = row.why.sum ? bare(row.why.sum.phrase) : row.own || row.claim ? bare(row.why.text) : row.item.id; if (!seen.has(key)) seen.set(key, { ...row, more: [] }); else if (seen.get(key).item !== row.item && !seen.get(key).more.includes(row.item)) seen.get(key).more.push(row.item); } return [...seen.values()]; };
+/** ההתכנסות סביב המוקד: אותו חומר לפי דרגת הראיה. פריט עומד בדרגה החזקה שלו, פעם אחת. הודעה של חוקר ונושא שהוא רשימת ביטויים נושאים כמה ממצאים, וכל ממצא עומד בדרגה שלו. */
 export function revelationRays2029(axis, items = axis.items) {
   const rank = ["sum", "date", "link", "read", "fact"];
   const place = (one) => rank.find((kind) => one.why.some((reason) => reason.kind === kind));
   const rays = Object.fromEntries(ORDER.map((kind) => [kind, []]));
   for (const one of items) {
     if (one.spread) { for (const why of one.why) rays[why.kind].push({ item: one, why, own: true }); continue; } // לתובנה שבמרכז אין שורה: כל סיבה שלה עומדת בדרגה שלה
-    const kind = one.type === "cipher" ? "fact" : one.type === "topic" && !one.near ? "read" : place(one); rays[kind].push({ item: one, why: one.why.find((reason) => reason.kind === kind) || one.why[0] });
+    if (one.type === "finding" || (one.type === "topic" && one.sums.length)) { for (const why of [...one.why].reverse()) if (why.kind !== "fact") rays[why.kind].push({ item: one, why, claim: true }); continue; }
+    const kind = one.type === "cipher" ? "fact" : one.type === "topic" && !one.near ? (one.concept ? "read" : "link") : place(one); rays[kind].push({ item: one, why: one.why.find((reason) => reason.kind === kind) || one.why[0] });
   }
-  return REVELATION_KINDS_2029.map((kind) => ({ ...kind, rows: [...rays[kind.key].filter((row) => row.own), ...once(rays[kind.key].filter((row) => !row.own).reverse())] }));
+  return REVELATION_KINDS_2029.map((kind) => { const rows = once(rays[kind.key].filter((row) => !row.own).reverse()); return { ...kind, rows: [...rays[kind.key].filter((row) => row.own), ...(kind.key === "sum" ? rows.sort((a, b) => b.more.length - a.more.length) : rows)] }; });
+}
+
+/** שלושה חתכים של אותו חומר: מה שקשור ישירות למספר, מה שהתחדש, וכל מה שנושא אותו. */
+export const REVELATION_CUTS_2029 = Object.freeze([["direct", "קשור ישירות"], ["new", "מה התחדש"], ["all", "עוד עם המספר"]]);
+const MONTH_BACK = 30 * 864e5;
+export function revelationCut2029(axis, cut, now = Date.now()) {
+  if (cut === "all") return { items: axis.items, say: "כל מה שנושא את המספר, גם מה שהחישוב שבו עוד לא אומת או שהקשר שלו לא נכתב." };
+  const open = axis.items.filter((one) => one.open);
+  if (cut !== "new") return { items: open, say: "מה שיש לו גימטריה מאומתת, צופן, יום או שיוך מפורש למספר." };
+  const dated = open.filter((one) => one.iso && one.precision === "day").reverse(), from = new Date(now - MONTH_BACK).toISOString().slice(0, 10), fresh = dated.filter((one) => one.iso >= from);
+  return fresh.length ? { items: fresh, say: "מה שנרשם בשלושים הימים האחרונים, מהחדש לישן." } : { items: dated.slice(0, 5), say: "בשלושים הימים האחרונים לא נרשם כאן דבר חדש. אלה הרישומים האחרונים." };
+}
+/** צירוף של בחירות: בתוך אותה עדשה כל אחת מהן מספיקה, ובין עדשה לעדשה כולן נדרשות. picks: [{lens, key}]. except: עדשה שאינה נספרת, כדי שהמספרים שלידה יאמרו מה ייפתח. */
+export function revelationPicked2029(axis, items, picks, except = null) {
+  const lenses = uniq(picks.map((one) => one.lens)).filter((lens) => lens !== except);
+  return lenses.reduce((rows, lens) => { const own = new Set(revelationLens2029(axis, lens, items).filter((value) => picks.some((one) => one.lens === lens && one.key === value.key)).flatMap((value) => value.ids)); return rows.filter((one) => own.has(one.id)); }, items);
+}
+/** על מה המחקר נשען, בספירות בלבד: ביטויים שונים שאומתו, רישומים, סוגי מקור, כותבים ושנים. ספירה אינה ציון, וכמות אינה עצמאות. */
+export function revelationGround2029(axis) {
+  const items = axis.items.filter((one) => one.open), sums = new Set(items.flatMap((one) => one.why.filter((why) => why.sum).map((why) => bare(why.sum.phrase)))), people = uniq(items.flatMap((one) => one.people)), [name, times] = people.map((who) => [who, items.filter((one) => one.people.includes(who)).length]).sort((a, b) => b[1] - a[1])[0] || [];
+  return { sums: sums.size, items: items.length, sources: uniq(items.map((one) => one.source)), people, years: uniq(items.map((one) => one.iso.slice(0, 4)).filter(Boolean)), missed: new Set(items.flatMap((one) => one.why).filter((why) => why.missed).map((why) => why.short)).size, sole: people.length === 1 && items.every((one) => one.people.length) ? people[0] : null, top: times * 2 > items.length ? { name, count: times } : null };
 }
