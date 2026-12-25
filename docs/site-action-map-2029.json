@@ -9892,7 +9892,8 @@
     "/stats"
    ],
    "tests": [
-    "test/discovery-center-2029.test.mjs"
+    "test/discovery-center-2029.test.mjs",
+    "test/gematria-intake-surfaces-337.test.mjs"
    ]
   },
   "discovery_center_stats_v1": {
@@ -11248,6 +11249,7 @@
     "/community/researcher/:slug"
    ],
    "tests": [
+    "test/gematria-intake-surfaces-337.test.mjs",
     "test/writer-discovery-continuity-2029.test.mjs"
    ]
   },

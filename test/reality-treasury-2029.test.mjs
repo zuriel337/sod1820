@@ -270,11 +270,11 @@ test("a picture with its focus becomes one station of the existing journeys, and
 });
 
 test("a river that was not accepted is offered only where candidates are shown for acceptance", () => {
-  for (const key of ["family:14", "family:45", "set:14-45", "topic:lotto", "topic:aviation"]) {
+  for (const key of ["family:14", "family:45", "topic:aviation"]) {
     assert.equal(treasuryRiverOffered2029(key, false), false);
     assert.equal(treasuryRiverOffered2029(key, true), true);
   }
-  assert.equal(treasuryRiverOffered2029("family:16", false), true);
+  for (const key of ["family:16", "set:14-45", "topic:lotto"]) assert.equal(treasuryRiverOffered2029(key, false), true, key);
 });
 
 test("a combination of numbers follows the gallery filter: at least one, or all in one picture", () => {
@@ -345,7 +345,8 @@ test("a public address opens the book, the treasury and the accepted river; a ca
   const open = (hash) => admittedView2029(treasuryFilters2029(hash.slice(1)), false);
   assert.equal(open("#look=book").look, "book");
   assert.equal(open("#look=book&family=16&view=river").view, "river");
-  for (const hash of ["family=14", "family=45", "set=14-45", "topic=lotto", "nums=36,360&mode=and", "family=16&nums=14", "card=1237"]) assert.equal(open(`#look=book&view=river&${hash}`).view, "years", hash);
+  for (const hash of ["family=14", "family=45", "topic=aviation", "topic=lotto&family=14", "nums=36,360&mode=and", "family=16&nums=14", "card=1237"]) assert.equal(open(`#look=book&view=river&${hash}`).view, "years", hash);
+  for (const hash of ["topic=lotto", "set=14-45&important=1", "set=14-45"]) assert.equal(open(`#look=book&view=river&${hash}`).view, "river", hash);
   assert.equal(open("#look=book&view=river&family=14").family, 14);
   assert.equal(open("#look=hall").look, null);
   const topic = open("#look=book&view=topic&card=1237&page=dawn&manage=1");

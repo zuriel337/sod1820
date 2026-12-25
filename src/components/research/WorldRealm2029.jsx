@@ -86,7 +86,7 @@ export default function WorldRealm2029({ onSearch }) {
     </Room>
 
     <Room id="river" branch="start" icon="signal" title="נהר הרמזים" doors={<><Link to="/reality#family=16&view=river">לתיעודי משפחת 16</Link>
-      {treasuryRiverOffered2029("family:14") && <Link to="/reality#family=14&view=river">נהר 14, מועמד</Link>}{treasuryRiverOffered2029("topic:lotto") && <Link to="/reality#topic=lotto&view=river">נהר הלוטו, מועמד</Link>}</>}>
+      {treasuryRiverOffered2029("family:14") && <Link to="/reality#family=14&view=river">נהר 14, מועמד</Link>}<Link to="/reality#look=book&set=14-45&important=1&view=river">נהר 14 עם 45</Link><Link to="/reality#look=book&topic=lotto&view=river">נהר הלוטו</Link></>}>
       <div className="wr29-river"><svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true">{["is-glow", "is-bank", "is-water", "is-light", "is-light "].map((line) => <path key={line} className={line.trim()} d="M0 62C40 62 50 36 90 40S150 66 190 56S250 34 300 44" />)}</svg>
         {part("family", (family) => family.map((n, i) => <span key={n} style={{ "--i": i }}>
         <GemValue2029 value={n} className="r29-medal" data-long={n > 999 || undefined} /></span>))}</div>

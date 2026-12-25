@@ -4,7 +4,6 @@ import { useAuth } from "../../lib/AuthContext.jsx";
 import { numberResearchStep } from "../../lib/measurementNav2029.js";
 import { useLocation } from "react-router-dom";
 import NumberCore2029 from "./NumberCore2029.jsx";
-import ResearchActions2029 from "../experience2029/ResearchActions2029.jsx";
 import EnglishGematriaLane2029 from "../gematria2029/EnglishGematriaLane2029.jsx";
 import { CALCULATOR_INPUT_KIND, classifyCalculatorInput, filterProfileRowsForInput } from "../../lib/research/calculator2029Input.js";
 import { fetchEntityHubProjection } from "../../lib/research/entityHubProjection.js";
@@ -25,6 +24,7 @@ import "./numberDrawer2029.css";
 import { NUMBER_PAGE_BASE, isNumberPagePath } from "../../lib/research/numberPageAddress.js";
 import { shownByTime2029 } from "../../lib/research/gematriaTime2029.js";
 
+const ResearchActions2029 = React.lazy(() => import("../experience2029/ResearchActions2029.jsx"));
 const NumberWays2029 = React.lazy(() => import("../topic2029/NumberWays2029.jsx"));
 const GematriaYears2029 = React.lazy(() => import("../topic2029/GematriaYears2029.jsx"));
 const EMPTY_METHOD_PROFILE = Object.freeze([]);
@@ -742,9 +742,9 @@ function ReaderDrawer({
       onOpenResult={openExplicitRoot}
       onOpenPage={openPage}
       onOpenWorld={openWorld}
-      personalActions={<>{named
+      personalActions={<React.Suspense fallback={<div style={{ minHeight: 44 }}/>}>{named
         ? (activeResult != null ? <ResearchActions2029 key={`${expression}|${selectedMethodKey}`} personalOnly root={root} expression={clean(expression)} method={selectedProfile?.methodKey || clean(selectedMethodKey)} label={selectedProfile?.displayLabel} result={activeResult}/> : null)
-        : root ? <ResearchActions2029 key={root} personalOnly root={root} result={root}/> : null}</>}
+        : root ? <ResearchActions2029 key={root} personalOnly root={root} result={root}/> : null}</React.Suspense>}
       onRazielAction={razielIntent}
       onExpandRaziel={() => razielIntent("expand_panel")}
     /> : !dataState.loading ? <div className="sod29-number-drawer-status">הקלד ביטוי כדי לקבל שיטות, או מספר כדי לפתוח את ה־Root.</div> : null}

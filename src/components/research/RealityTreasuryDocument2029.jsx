@@ -12,7 +12,7 @@ import { formatFullContentCardDate } from "../../lib/research/contentCardDate202
 import { publicMediaCaption, publicMediaTitle } from "../../lib/presentation/contentTitle.js";
 import { thumb } from "../../lib/img.js";
 import { holdPlace } from "../../lib/historyEntryMemory2029.js";
-import { TREASURY_RIVERS_2029, TREASURY_TOPICS_2029, topicMatch2029, treasuryRiverOffered2029 } from "../../lib/research/realityTreasury2029.js";
+import { TREASURY_RIVERS_2029, TREASURY_TOPICS_2029, topicMatch2029, treasuryRiverAccepted2029, treasuryRiverOffered2029 } from "../../lib/research/realityTreasury2029.js";
 import { gallerySourceHref2029 } from "../../lib/research/gallerySourceHref2029.js";
 import { worldMediaPublicShare } from "../../lib/research/worldFindingShare.js";
 import { treasuryFocus2029, treasuryNumbers2029, treasuryResearchContext2029, treasuryRole2029, treasuryRoutes2029 } from "../../lib/research/treasuryNumbers2029.js";
@@ -153,7 +153,7 @@ export default function RealityTreasuryDocument2029({ doc, face, focus, state, h
             {routes.more > 0 && <Link to={hrefFor({ number: entry.value }, true)} state={TO_TOP}>עוד {routes.more} תיעודים עם <span dir="ltr">{entry.value}</span></Link>}
             {rivers.map(({ key, name, patch }) => {
               const river = TREASURY_RIVERS_2029[key] || {};
-              return <Link key={key} to={river.approved || hrefFor({ ...patch, view: "river" }, true)} state={river.approved ? undefined : TO_TOP}>{name}{!river.approved && ", מועמד"}</Link>;
+              return <Link key={key} to={river.approved || hrefFor({ ...patch, view: "river" }, true)} state={river.approved ? undefined : TO_TOP}>{name}{!treasuryRiverAccepted2029(river) && ", מועמד"}</Link>;
             })}
             {routes.topics.map((topic) => <Link key={topic.slug} to={`/topic/${topic.slug}`} onClick={remember}>{topic.title}</Link>)}
           </nav>

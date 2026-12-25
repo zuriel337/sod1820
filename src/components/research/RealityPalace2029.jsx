@@ -3,7 +3,7 @@
 // הבחירה כולה נשארת בכתובת, ולכן צירוף שנמצא באוצר נפתח כנהר או כטופיק בלי לשמור ובלי לשכפל דבר.
 import React, { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { TREASURY_KINDS_2029, TREASURY_SETS_2029, TREASURY_SHOWS_CANDIDATES_2029, TREASURY_TOPICS_2029, admittedView2029, parseCombination2029, topicShortName2029, treasuryCompanions2029, treasuryHasFilter2029, treasuryYears2029 } from "../../lib/research/realityTreasury2029.js";
+import { TREASURY_KINDS_2029, TREASURY_SETS_2029, TREASURY_SHOWS_CANDIDATES_2029, TREASURY_TOPICS_2029, admittedView2029, parseCombination2029, topicShortName2029, treasuryCompanions2029, treasuryHasFilter2029, treasuryRiverAccepted2029, treasuryYears2029 } from "../../lib/research/realityTreasury2029.js";
 import { numberWorldHref } from "../../lib/research/numberWorldMaterial2029.js";
 import { RecordPicture, RecordText, useRecords2029 } from "./RealityRecord2029.jsx";
 import "./realityHall2029.css";
@@ -161,7 +161,7 @@ export default function RealityPalace2029({ state, filters, chosenFilters, place
         <>
           <nav className="tr29-gates" aria-label="לבחור נהר">{gates}</nav>
           <div className="tp29-facts">
-            <h3>{title}</h3><p><b dir="ltr">{items.length}</b> תחנות{(!river || !river.approved) && <span>{river?.candidate ? "נהר מועמד לאישור" : "נהר מוצע, לא נשמר"}</span>}</p>
+            <h3>{title}</h3><p><b dir="ltr">{items.length}</b> תחנות{!treasuryRiverAccepted2029(river) && <span>{river?.candidate ? "נהר מועמד לאישור" : "נהר מוצע, לא נשמר"}</span>}</p>
             <div className="tr29-views" role="group" aria-label="מה רואים בנהר">
               <button type="button" aria-pressed={!filters.important} onClick={() => change({ important: null })}>הכול</button>
               <button type="button" aria-pressed={filters.important} onClick={() => change({ important: true })}>הנבחרים</button>
