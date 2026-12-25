@@ -517,6 +517,8 @@
     & .rf-cols #rf-cross { order: 6; }
     & .rf-cols .rf-around .rf-results:not(.expanded) { flex: none; height: 440px; min-height: 0; }
 
+    /* every block takes the full width of its column */
+    & .rf-cols :is(.rf-identity, .rf-calczone, #rf-parts, .rf-textzone, .rf-around, #rf-cross) { align-self: stretch; width: auto; }
     & .rf-col-ai { grid-column: 2; grid-row: 2; align-self: stretch; min-width: 0; }
     & .rf-col-ai aside.rf-intelligence { position: sticky; top: 90px; max-height: calc(100vh - 104px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; margin: 0; }
     & .rf-col-ai .rf-ai-header { font-size: 15px; gap: 8px; }
