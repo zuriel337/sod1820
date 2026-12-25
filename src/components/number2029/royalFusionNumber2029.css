@@ -424,15 +424,71 @@
  & button.rf-tile[aria-pressed=true] svg{color:#fff}
  & .rf-textzone form input{--panel:color-mix(in srgb,#4a87e0 18%,var(--bg));--line:color-mix(in srgb,var(--rf-g) 75%,var(--bg));background-color:var(--panel);border:1px solid var(--line)}
  & .rf-textzone form input::placeholder{color:var(--rf-muted);opacity:1}
- & .rf-textzone form button{--panel:color-mix(in srgb,#8f6c1f 60%,var(--bg));--line:var(--rf-g);background-color:var(--panel);border:1px solid var(--line)}
- & .rf-reel>div button{--panel:color-mix(in srgb,#4a87e0 22%,var(--bg));--line:color-mix(in srgb,#6fa0ee 55%,var(--bg));background:var(--panel);border:1px solid var(--line)}
- & .rf-reel>div button[aria-pressed=true]{background:color-mix(in srgb,#8f6c1f 60%,var(--bg));border-color:var(--rf-g);box-shadow:inset 0 -2px var(--rf-g)}
+ /* The gematria squares take the colour of the pressed method, one colour at a time: phrases quieter, the chosen phrase and
+    the rows below lighter. גדול is orange, which turns brown on the dark page, so there the fill stays blue and the edge orange. */
+ --sq:color-mix(in srgb,var(--rf-m,#448ddf) 30%,var(--bg));
+ --sq-on:color-mix(in srgb,var(--rf-m,#448ddf) 56%,var(--bg));
+ --sq-line:color-mix(in srgb,var(--rf-m,#448ddf) 55%,var(--bg));
+ --sq-line-on:color-mix(in srgb,var(--rf-m,#448ddf) 85%,var(--fg));
+ &[data-rf-warm]{--sq:color-mix(in srgb,#4a87e0 14%,var(--bg));--sq-on:color-mix(in srgb,#4a87e0 28%,var(--bg))}
+ & .rf-textzone form button{--panel:color-mix(in srgb,#4a87e0 14%,var(--bg));--line:var(--rf-g);background-color:var(--panel);border:1px solid var(--line)}
+ & .rf-reel>div button{--panel:var(--sq);--line:var(--sq-line);background:var(--panel);border:1px solid var(--line)}
+ & .rf-reel>div button[aria-pressed=true]{background:var(--sq-on);color:var(--fg);border:2px solid var(--sq-line-on)}
+ & .rf-results button{--panel:var(--sq-on);--line:var(--sq-line-on);background:var(--panel);border:1px solid var(--line)}
+ & .rf-results small{color:var(--fg)}
  & .rf-parts .sod29-take-apart-entry{justify-content:center}
- & .rf-parts .rf-cell{--cell:var(--family);--panel:color-mix(in srgb,var(--cell) 26%,var(--bg));--line:color-mix(in srgb,var(--cell) 80%,var(--bg));background:linear-gradient(165deg,color-mix(in srgb,var(--cell) 22%,transparent),transparent),var(--panel);border:1px solid var(--line)}
- & .rf-parts .rf-leaves .rf-cell{--cell:#c9973f}
- & .rf-parts .rf-leaves~.rf-leaves .rf-cell{--cell:#9a6fd0}
- & .rf-parts .rf-cell[aria-pressed=true]{background:linear-gradient(165deg,color-mix(in srgb,var(--cell) 68%,#0d1a36),color-mix(in srgb,var(--cell) 48%,#0d1a36));color:#fff;border:2px solid var(--rf-g)}
- & .rf-parts .rf-cell[aria-pressed=true] small{color:#ffe9b5}
+ & .rf-parts .rf-cell{--panel:var(--sq);--line:var(--sq-line);background:var(--panel);border:1px solid var(--line)}
+ & .rf-parts .rf-leaves .rf-cell{--panel:var(--sq-on);--line:var(--sq-line-on)}
+ & .rf-parts .rf-cell[aria-pressed=true]{background:var(--sq-on);color:var(--fg);border:2px solid var(--rf-g)}
+ & .rf-parts .rf-cell[aria-pressed=true] small{color:var(--fg)}
  & .rf-parts .rf-ops button{--line:color-mix(in srgb,#4a87e0 55%,var(--bg))}
  & .rf-parts .rf-ops button svg.rf-mask{color:var(--rf-g)}
+
+ /* the structure under the tapped square */
+ & .rf-tiles.peeking{grid-auto-flow:row dense}
+ & .rf-tiles>.rf-parts{grid-column:1/-1;min-width:0;margin:0 0 4px;padding:8px 6px;border:1px solid var(--sq-line);border-radius:18px;background:color-mix(in srgb,var(--rf-m,#448ddf) 8%,var(--bg))}
+ & .rf-parts .rf-fold>summary{display:flex;align-items:center;justify-content:center;gap:6px;width:max-content;min-height:44px;margin:6px auto 0;padding:0 18px;border:1px solid var(--sq-line);border-radius:999px;cursor:pointer;font-size:14px;list-style:none}
+ & .rf-parts .rf-fold>summary::-webkit-details-marker{display:none}
+ & .rf-parts .rf-fold>summary::after{content:"⌄"}
+ & .rf-parts .rf-fold[open]>summary::after{content:"⌃"}
+
+ /* folding the squares into one window with the list */
+ & button.rf-fold-toggle{--panel:color-mix(in srgb,#4a87e0 14%,var(--bg));--line:var(--rf-g);--fg:var(--rf-g);display:block;margin:4px auto 10px;min-height:44px;padding:0 18px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--rf-g);font-size:14px}
+ & .rf-window-body{display:contents}
+ & .rf-around.rf-window{border:0;margin:0;padding:6px 0 19px}
+ & .rf-around.rf-window .rf-window-body{display:flex;flex-direction:column;flex:1 1 auto;gap:6px;min-width:0;padding:10px 8px;border:2px solid var(--rf-m,#448ddf);border-radius:16px;background:var(--sq)}
+ & .rf-window .rf-results button{--panel:color-mix(in srgb,var(--rf-m,#448ddf) 8%,var(--bg));--line:var(--sq-line)}
+ & .rf-window-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px}
+ & .rf-window-acts button{--panel:color-mix(in srgb,var(--rf-m,#448ddf) 8%,var(--bg));--line:color-mix(in srgb,var(--rf-m,#448ddf) 80%,var(--fg));min-height:44px;min-width:0;padding:0 2px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:12.5px;white-space:nowrap}
+ & .rf-window>.rf-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;align-items:end;min-height:72px;margin:0}
+ & .rf-tabs button.rf-tab{--panel:color-mix(in srgb,var(--family) 10%,var(--bg));--line:color-mix(in srgb,var(--family) 45%,var(--bg));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:66px;margin:0 0 6px;padding:4px 1px;border-radius:13px;background:var(--panel);border:1px solid var(--line);line-height:1.15;box-shadow:none}
+ & .rf-tabs button.rf-tab svg{width:20px;height:20px;color:color-mix(in srgb,var(--family) 55%,var(--fg))}
+ & .rf-tabs button.rf-tab span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px}
+ & .rf-tabs button.rf-tab strong{font-size:14px;color:var(--rf-g)}
+ & .rf-tabs button.rf-tab[aria-pressed=true]{background:var(--sq);border:2px solid var(--rf-m,#448ddf);color:var(--fg);box-shadow:none}
+ & .rf-tabs[data-one-row] button.rf-tab[aria-pressed=true]{position:relative;z-index:1;min-height:74px;margin:0 0 -2px;border-bottom:0;border-radius:13px 13px 0 0}
+
+ /* two interlocking rows of equal gematrias, sliding sideways; wide screens keep their dense field */
+ @media(max-width:1099px) {
+  & .rf-work .rf-reel{min-block-size:133px}
+  & .rf-reel>div{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,minmax(58px,auto));grid-auto-columns:116px;gap:8px;padding:3px 0 6px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+  & .rf-reel>div button{width:auto;min-width:0;max-width:none;min-height:58px;padding:6px 8px;border-radius:16px;overflow-wrap:anywhere}
+  & .rf-reel>div button:nth-child(even){transform:translateX(-62px)}
+ }
+}
+
+/* wide screens: the middle column of the three is the work column, so it gets the room. The folded window takes it too. */
+@media (min-width: 1100px) {
+  html:not([data-experience-2029="observatory"]) #root#root .sod29-root .sod29-number-page[data-fusion-page][data-number-view="number"] .rf-number[data-rf-smart] {
+    & .rf-board .rf-tiles > #rf-parts { grid-column: 1 / -1; grid-row: auto; padding: 8px 6px; border: 1px solid var(--sq-line); }
+    & .rf-board .rf-window-body > #rf-parts { grid-column: auto; grid-row: auto; }
+    & .rf-board.is-compact .rf-around { grid-column: 2; grid-row: 1; }
+  }
+}
+@media (min-width: 1400px) {
+  html:not([data-experience-2029="observatory"]) #root#root .sod29-root .sod29-number-page[data-fusion-page][data-number-view="number"] .rf-number[data-rf-smart] {
+    & .rf-board { grid-template-columns: minmax(0, .82fr) minmax(0, 1.36fr) minmax(0, .92fr); }
+    & .rf-board.is-compact .rf-around { grid-row: 1 / span 2; }
+    & .rf-board.is-compact .rf-textzone { grid-row: 1 / span 3; }
+  }
 }
