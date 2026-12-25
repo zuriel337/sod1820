@@ -1,0 +1,36 @@
+// Round 6: the word-structure reading as the branch server builds it (same modules; values from ragil_calc, verses from tanach_verses).
+// Run from the repository root: NODE_USE_ENV_PROXY=1 node <this file> <round5.index.ts> <out index.ts> <out cases.json>
+import { readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+const load = (p) => import(resolve(p));
+const { parseNumberReadingRequest, numberReadingMaxTokens, numberReadingModelOptions, versesBlock, NUMBER_READING_CONTRACT } = await load("supabase/functions/_shared/numberReading.js");
+const { structureReadingMaterial, structureReadingSystem, STRUCTURE_READING_HINT } = await load("supabase/functions/_shared/structureReading.js");
+const source = readFileSync("src/lib/supabase.js", "utf8");
+const url = /https:\/\/[a-z]+\.supabase\.co/.exec(source)[0], key = /eyJ[A-Za-z0-9_.-]{100,}|sb_publishable_[A-Za-z0-9_-]+/.exec(source)[0];
+const read = async (path, init = {}) => {
+  const r = await fetch(`${url}/rest/v1/${path}`, { ...init, headers: { apikey: key, authorization: `Bearer ${key}`, "content-type": "application/json" } });
+  return r.ok ? r.json() : null;
+};
+const PHRASE = "יברכך יהוה וישמרך יאר יהוה פניו אליך ויחנך ישא יהוה פניו אליך וישם לך שלום";
+const cases = [];
+for (const [id, mode] of [["S-reg", "regular"], ["S-deep", "deep"]]) {
+  const { request } = parseNumberReadingRequest({ kind: "number", again: false, contract: NUMBER_READING_CONTRACT, subject: PHRASE, surface: "calculator:structure-reading",
+    mode, structure_request: { phrase: PHRASE } });
+  const material = await structureReadingMaterial(request, read);
+  if (!material) throw new Error("no material");
+  const user = `סוג הניתוח: ${STRUCTURE_READING_HINT}\n\n` + `הנושא: ${request.subject}\n` + `פרטים מאומתים (השתמש רק באלה):\n${material.facts}\n`
+    + versesBlock(material.verses) + "\nכתוב ניתוח בעברית לפי חוקי הברזל. כתוב באורך שנקבע.";
+  const options = numberReadingModelOptions(request);
+  cases.push({ id, model: options.model, effort: options.body.output_config.effort, max_tokens: numberReadingMaxTokens(request), system: structureReadingSystem(request), user,
+    facts: material.facts, verses: material.verses, phrase: request.subject });
+}
+const [from, out, json] = process.argv.slice(2);
+let text = readFileSync(from, "utf8");
+const systems = `const SYSTEMS = ${JSON.stringify(cases.map((c) => c.system))};`;
+const table = "const CASES: Record<string, { model: string; s: number; user: string; max_tokens: number; effort: string; thinking?: string }> = {\n"
+  + cases.map((c, s) => `${JSON.stringify(c.id)}:${JSON.stringify({ model: c.model, s, user: c.user, max_tokens: c.max_tokens, effort: c.effort })},`).join("\n") + "\n};";
+text = text.replace(/^const SYSTEMS = .*$/m, () => systems).replace(/const CASES: Record<[\s\S]*?\n\};/, () => table)
+  .replace(/round 5 \(/, "round 6 (").replace(/Date\.parse\("[^"]+"\)/, 'Date.parse("2026-12-26T12:00:00Z")')
+  .replace(/3 fixed requests[^\n]*?the caller/, "2 fixed requests, built from the branch's own handler; the caller").replace(/all cases together cost at most [0-9.]+ agorot/, "both cases together cost at most 19 agorot");
+writeFileSync(out, text);
+writeFileSync(json, JSON.stringify(cases, null, 1));

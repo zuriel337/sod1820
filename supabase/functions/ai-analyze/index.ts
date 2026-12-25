@@ -4572,7 +4572,9 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
     const hint = (KIND_HINT[kind] || "ניתוח כללי של הנתון שסופק.")
       + (nameReq?.kind === "name_lab" ? " אם סופקו ביטויים בעלי אותו ערך — נתח מה משותף להם וגזור מסר פרשני קצר על המילה/הביטוי עצמו (לא על אדם), בציטוט מדויק מהרשימה בלבד, בלי לחשב מספרים (גם לא שארית או הפרש)." : "");
     const nameDomain = nameReq?.kind === "name_domain" ? NAME_DOMAINS[nameReq.domain] : null;
-    const lengthRule = nameReq?.kind === "name_destiny"
+    const lengthRule = numReq?.structure
+      ? "כתוב באורך שנקבע."
+      : nameReq?.kind === "name_destiny"
       ? "כתוב בארבע התוויות (החוט המשותף / אופי / ייעוד / מסר): 2-3 משפטים בכל אחת מהשלוש הראשונות, ומשפט אחד ב״מסר״."
       : nameDomain
       ? `כתוב בשלוש התוויות (החוט המשותף / ${nameDomain.label} / מסר): 2 משפטים בחוט המשותף, 2-3 משפטים בשורת התחום, ומשפט אחד ב״מסר״.`
