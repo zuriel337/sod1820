@@ -8,15 +8,16 @@ import { chapterOf, placeOf } from "../../../lib/research/textMethods2029/palace
 import { met } from "../../../lib/research/textMethods2029/topic.js";
 import { roomOpen } from "../royal20/destinations.js";
 
-/** `room` decides whether the space is open (hallRegistrations2029.js), `frame` is the room of the laboratories' own document, `stop` its place in the walk and `enter` the door from there. */
+/** The order is the order of the Hall: the methods of Ahavat Torah are experimental, so they stand last (ZURIEL 25.12.2026).
+ * `at` is the picture of the space on the sheet of the rooms, `room` decides whether it is open (hallRegistrations2029.js), `frame` is the room of the laboratories' own document, `stop` its place in the walk and `enter` the door from there. */
 export const SPACES = [
-  { id: "letters", room: "gematria", title: "אותיות וחתכים", hint: "מילוי, פנים וקצוות", say: "כל אות נפתחת למילוי שלה, ואתם בוחרים מה נכנס לחשבון.", frame: "letters", stop: 3, enter: "לפתוח את האותיות" },
-  { id: "space", room: "gatam", title: "גת״ם", hint: "משולש, ריבוע ומגן דוד", say: "אותן אותיות עומדות במשולש, בריבוע או במגן דוד, ולכל צלע יש סכום.", frame: "space", stop: 4, enter: "לפתוח בגת״ם" },
-  { id: "math", room: "math", title: "מתמטיקה", hint: "גורמים, משפחות ויחסים", say: "גורמים, משפחות, פאי, פיבונאצ׳י ויחסים של המספר.", frame: "math", stop: 5, enter: "לחקור את המספר" },
-  { id: "cross", room: "cross", title: "הצלבות", hint: "ביטויים עם אותו ערך", say: "ביטויים ששווים לנושא ביותר משיטה אחת, מתוך 1,265 ביטויים.", frame: "cross" },
-  { id: "chapters", room: "tanakh", title: "התנ״ך", hint: "929 פרקים וחלונות", say: "הפרקים שבהם זה כתוב, והפסוקים עצמם.", frame: "tanakh", stop: 6, enter: "לפרקים ולפסוקים" },
-  { id: "methods", room: "methods", title: "16 שיטות", hint: "מספר אהבת תורה", say: "שואלים על הנושא, משלבים שיטות, ורואים מה עמד בבדיקה ומה לא.", stop: 7, enter: "לשיטות ולתוצאות" },
-  { id: "cipher", room: "cipher", title: HALL_ROOMS.cipher.title, badge: HALL_ROOMS.cipher.badge, hint: "דילוגי אותיות", say: "מחפשים את הנושא בדילוגי אותיות בתנ״ך." },
+  { id: "letters", at: 0, room: "gematria", title: "אותיות וחתכים", hint: "מילוי, פנים וקצוות", say: "כל אות נפתחת למילוי שלה, ואתם בוחרים מה נכנס לחשבון.", frame: "letters", stop: 3, enter: "לפתוח את האותיות" },
+  { id: "space", at: 1, room: "gatam", title: "גת״ם", hint: "משולש, ריבוע ומגן דוד", say: "אותן אותיות עומדות במשולש, בריבוע או במגן דוד, ולכל צלע יש סכום.", frame: "space", stop: 4, enter: "לפתוח בגת״ם" },
+  { id: "math", at: 2, room: "math", title: "מתמטיקה", hint: "גורמים, משפחות ויחסים", say: "גורמים, משפחות, פאי, פיבונאצ׳י ויחסים של המספר.", frame: "math", stop: 5, enter: "לחקור את המספר" },
+  { id: "cross", at: 3, room: "cross", title: "הצלבות", hint: "ביטויים עם אותו ערך", say: "ביטויים ששווים לנושא ביותר משיטה אחת, מתוך 1,265 ביטויים.", frame: "cross" },
+  { id: "chapters", at: 4, room: "tanakh", title: "התנ״ך", hint: "929 פרקים וחלונות", say: "הפרקים שבהם זה כתוב, והפסוקים עצמם.", frame: "tanakh", stop: 6, enter: "לפרקים ולפסוקים" },
+  { id: "cipher", at: 6, room: "cipher", title: HALL_ROOMS.cipher.title, badge: HALL_ROOMS.cipher.badge, hint: "דילוגי אותיות", say: "מחפשים את הנושא בדילוגי אותיות בתנ״ך." },
+  { id: "methods", at: 5, room: "methods", title: "16 שיטות", badge: HALL_ROOMS.trials.badge, hint: "מספר אהבת תורה", say: "שואלים על הנושא, משלבים שיטות, ורואים מה עמד בבדיקה ומה לא.", stop: 7, enter: "לשיטות ולתוצאות" },
 ];
 export const PLACES = ["ההיכל", "השער", "חדר המחקר", "הערך", "הצורה", "המספר", "הפרקים", "האימות"], LAST_STOP = PLACES.length - 1;
 export const openSpaces = locks => SPACES.filter(s => roomOpen(s.room, locks));

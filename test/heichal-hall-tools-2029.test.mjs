@@ -21,8 +21,8 @@ const hall = await load({ VITE_PUBLIC_READING_RELEASE: "public-reading-20261101"
 const closed = { enabled: true, mode: "all", message: null, updated_at: "2027-01-05T00:00:00Z" };
 
 test("only the tools that work are shown, and every room of the Hall keeps its content and its state", () => {
-  assert.deepEqual(ids(hall.openWings()), [["labs", ["methods", "gematria", "gatam", "cross", "math", "cipher"]], ["sources", ["tanakh", "yetzirah", "ahavat", "zvi", "families"]], ["personal", ["me"]]]);
-  assert.equal(hall.allRooms.length, 23, "a room that is not shown was deleted instead of kept");
+  assert.deepEqual(ids(hall.openWings()), [["calc", ["calculator", "gematria", "gatam", "math"]], ["labs", ["methods", "cross", "cipher"]], ["sources", ["tanakh", "yetzirah", "ahavat", "zvi", "families"]], ["personal", ["me"]], ["trials", ["trials"]]]);
+  assert.equal(hall.allRooms.length, 25, "a room that is not shown was deleted instead of kept");
   for (const room of hall.allRooms) assert.ok(hall.HALL_ROOMS[room.id] && room.title && room.summary && room.parts.length, room.id);
 });
 test("every shown tool says what is done in it and has a way in", () => {
@@ -45,17 +45,34 @@ test("a tool in preparation is told on the site map and has one record; a room t
   for (const item of under) assert.equal(item.open, item.id.startsWith("product:hall:") ? hall.roomOpen(item.id.slice(13)) : item.open, item.id);
 });
 test("the Hall, its branch in the menu and the home gates read the same open rooms, and none of them keeps a status or a list", () => {
+  for (const file of ["Palace.jsx"]) assert.doesNotMatch(read(`src/components/heichal/royal20/${file}`), /openWings|allRooms|זמין|בבנייה|בקרוב|ניסיוני"/, file);
   for (const file of ["Hall.jsx", "Tree.jsx", "HomeEntrance.jsx"]) { const text = read(`src/components/heichal/royal20/${file}`); assert.match(text, /(openWings|menuWings)\((useLiveLocks\(\)|locks)\)/, file); assert.doesNotMatch(text, /זמין|בבנייה|בקרוב|wings\.map\(/, file); }
   assert.match(read("src/components/experience2029/useSiteSearch2029.js"), /suggestions\(term, locks\)/);
 });
-test("the laboratory of discovery opens the first wing for every visitor, and the question of the Hall leads into it in two ways", async () => {
-  assert.equal(hall.openWings()[0].items[0].id, "methods"); assert.ok(hall.labOpen("methods"));
+test("the laboratory of discovery opens the laboratories for every visitor, and the question of the Hall leads into it in two ways", async () => {
+  assert.equal(hall.openWings().find(w => w.lab).items[0].id, "methods"); assert.ok(hall.labOpen("methods"));
   const ask = read("src/components/heichal/royal20/Discovery.jsx"); assert.match(ask, /askHref=.*labHref\("methods",base\).*v=one/); assert.match(ask, /walkHref=.*labHref\("methods",base\).*v=walk/);
 });
 test("the branch of the Hall in the menu holds the Hall's own tools, and what has a row of its own in the menu is not repeated there", () => {
   const ids = hall.menuWings().flatMap(w => w.items.map(r => r.id)), all = hall.openWings().flatMap(w => w.items.map(r => r.id));
-  for (const id of ["cipher", "families", "ahavat", "me"]) { assert.ok(all.includes(id), id); assert.ok(!ids.includes(id), id); }
-  assert.deepEqual(ids, all.filter(id => !["cipher", "families", "ahavat", "me"].includes(id)));
+  for (const id of ["calculator", "cipher", "families", "ahavat", "me"]) { assert.ok(all.includes(id), id); assert.ok(!ids.includes(id), id); }
+  assert.deepEqual(ids, all.filter(id => !["calculator", "cipher", "families", "ahavat", "me", "trials"].includes(id)));
+});
+test("five families in order: the royal calculators with two under a crown, the laboratories, the sources, the personal space, and the experimental methods of the book last and apart", () => {
+  const open = hall.openWings(), royal = open.filter(w => w.royal), trial = open.filter(w => w.trial), room = id => hall.allRooms.find(r => r.id === id);
+  assert.deepEqual(open.map(w => [w.id, w.title]), [["calc", "המחשבונים המלכותיים"], ["labs", "מעבדות המחקר"], ["sources", "שערי המקורות"], ["personal", "המרחב האישי"], ["trials", "שיטות ניסיוניות מאהבת תורה"]]);
+  assert.deepEqual(royal.concat(open.filter(w => w.lab)).map(w => w.items.map(r => r.id)), [["calculator", "gematria", "gatam", "math"], ["methods", "cross", "cipher"]]); assert.equal(open[0], royal[0]); assert.equal(open.at(-1), trial[0]);
+  assert.deepEqual(royal[0].items.filter(r => r.crown).map(r => r.id), ["calculator", "gatam"]); assert.ok(royal[0].items.every(r => r.hint && !/ניסיוני/.test(r.badge || "")));
+  assert.equal(room("trials").badge, "ניסיוני"); assert.match(room("trials").note, /מועמדת לבדיקה, ואינה כלל של האתר/);
+  // an arch opens the tool itself, and the way of the experimental methods follows the entry of the visit
+  assert.deepEqual(["calculator", "gatam", "gematria", "cipher", "trials"].map(id => hall.enterHref(room(id), "/heichal")), ["/gematria", "/heichal?lab=gatam", "/heichal?lab=gematria", "/code", "/heichal?lab=methods&v=cards"]);
+  assert.match(hall.enterHref(room("trials"), "/?royal-room=heichal"), /^\/\?royal-room=heichal&lab=methods&v=cards$/);
+  // the calculator follows its own state, and the methods follow the laboratory they live in
+  assert.ok(!hall.roomOpen("calculator", { lock_gematria: closed })); assert.equal(hall.HALL_ROOMS.trials.follows, "product:hall:methods"); assert.equal(hall.HALL_ROOMS.trials.availability, hall.HALL_ROOMS.methods.availability);
+  const page = read("src/components/heichal/royal20/Hall.jsx"), at = ["<RoyalTools ", "<Portals open", "<TrialTools "].map(x => page.indexOf(x)); assert.ok(at[0] > 0 && at[0] < at[1] && at[1] < at[2]);
+  assert.match(read("src/components/heichal/royal20/HomeEntrance.jsx"), /!w\.personal&&!w\.trial/);
+  // a tool that is entered from the façade opens at its head, and only the way back keeps the place
+  assert.match(read("src/pages/Heichal2029Page.jsx"), /if\(id20 && moved==="PUSH" && !location\.state\?\.returned\)window\.scrollTo\(\{top:0,behavior:"instant"\}\);\s*\},\[id20\]\)/);
 });
 test("the home page has one entrance to the Hall: the open rooms, the plain way and the walk with the sign of the journey", () => {
   const home = read("src/components/heichal/royal20/HomeEntrance.jsx");
@@ -87,7 +104,7 @@ test("the walk can always go on, and no station of it is empty: the steps stand 
   assert.match(css, /\.en\[data-live\]>\.hall-steps\{position:sticky/);
 });
 
-test("one royal line to write on in every room of the Hall, brighter than its ground, and a room of a word asks for one instead of standing on an example", () => {
+test("one royal line to write on in every room of the Hall, brighter than its ground, and a room of a word stands open on an example that is said to be one", () => {
   const css = read("src/components/heichal/writing.css"), doc = read("public/royal337/heichal-v20.html"), page = read("src/pages/Heichal2029Page.jsx"), frame = read("src/components/heichal/methods/LabFrame.jsx");
   for (const file of ["methods/One.jsx", "methods/Topic.jsx", "methods/Palace.jsx", "methods/MethodsLab2029.jsx", "methods/runs.jsx", "royal20/Discovery.jsx", "royal20/Hall.jsx"]) assert.match(read(`src/components/heichal/${file}`), /write337/, file);
   assert.match(css, /--w-lit:color-mix\(in srgb,#fff 82%/); assert.match(css, /\[data-frame-theme-preset=dark\]/);
@@ -96,9 +113,21 @@ test("one royal line to write on in every room of the Hall, brighter than its gr
   const spoken = text => [...text].map(c => (c === " " ? c : `\\u${c.charCodeAt(0).toString(16).toUpperCase().padStart(4, "0")}`)).join("");
   for (const words of ["שלום עולם", spoken("שלום עולם")]) assert.ok(!doc.includes(words));
   assert.ok(doc.includes(`placeholder="${spoken("הקישו כאן מילה")}"`));
-  // until a word is given nothing is shown, and nothing is handed to the page as a result
-  assert.match(doc, /html\[data-ask\] \.vxRoot>main>:not\(#wordForm8,#warning8\)/); assert.match(doc, /if\(queued\|\|document\.documentElement\.dataset\.ask\)return/);
+  // the calculator is seen on entry, without typing (ZURIEL, 25.12.2026): an example stands in it, opened exactly as a typed word is, and is called an example;
+  // it is told to the page as one, so it is never handed over as the reader's own result
+  assert.doesNotMatch(doc, /html\[data-ask\][^{}]*:not\(#wordForm8/); assert.match(doc, /subject\(\{word:"אהבה",space,alone:true,quiet:true\}\)/); assert.match(doc, /example337=\(\)=>\{if\(document\.documentElement\.dataset\.ask\)tell\(\)\}/);
+  assert.match(read("src/components/heichal/methods/One.jsx"), /<Tries ask=\{ask\} now=\{shown\} \/>/); assert.match(read("src/components/heichal/methods/One.jsx"), /still=\{sample\}/);
+  // one page and one scroll: the room says how tall it is, the page gives it that height, and the message is taken from the frame alone
+  const size = read("src/components/heichal/useRoomSize.js"); assert.match(size, /event\.source !== el\.contentWindow \|\| event\.origin !== "null"/); assert.match(size, /n <= 60000/);
+  assert.match(page, /useRoomSize\(frame,/); assert.match(frame, /useRoomSize\(frame,/); assert.match(doc, /kind:"hall-height",height/); assert.doesNotMatch(read("src/components/heichal/methods/methods.css"), /\.on-lab iframe\{[^}]*height:\d/);
+  assert.match(doc, /if\(queued\|\|document\.documentElement\.dataset\.ask\)return/);
   assert.match(doc, /\['royal-subject','royal-seed','v14-restore'\]\.includes\(e\.data\?\.kind\)\)delete document\.documentElement\.dataset\.ask/);
+});
+test("the way in as a walk opens at the gate with one clear step on, keeps the station on a refresh, and reads from the top down", () => {
+  const walk = read("src/components/heichal/methods/Entrance.jsx"), scene = read("src/components/books2029/royal/walk/walkScene.js"), bodies = read("src/components/heichal/methods/labBodies.js");
+  assert.match(read("src/components/heichal/royal20/Discovery.jsx"), /walkHref=.*:"1"\)/); assert.match(read("src/components/heichal/methods/One.jsx"), /v=walk&walk=1/);
+  assert.match(walk, /stop < 2 && stage !== "loading" && <button[^\n]*en-in/); assert.match(walk, /one\.go\(at, at > 2\)/); assert.match(walk, /ground: resolve2029Palette\(light\)\.royalGround/);
+  assert.match(scene, /own && s\.t === s\.goal && s\.t < AT/); assert.match(bodies, /\[\.\.\.letters\]\.reverse\(\)/);
 });
 test("the wing of the sources leads into the walk of the books, and says about every book what the library says", () => {
   const sources = hall.openWings().find(wing => wing.id === "sources"), room = id => hall.allRooms.find(item => item.id === id), shut = { lock_books: closed };
@@ -119,10 +148,10 @@ test("one gold for every main action and one royal blue for every choice, on the
   assert.match(sheet, /:is\(b,small,span,i,em\)\{color:inherit!important\}/); assert.doesNotMatch(methods, /\[aria-pressed=true\][^{}]*\{[^}]*background:var\(--g-gold\)/); assert.doesNotMatch(museum, /--arb-pick:var\(--royal-gold\)/);
   assert.equal(lab.match(/background:var\(--hall-gilt,var\(--room-gold\)\)!important/g).length, 1); assert.match(lab, /var\(--room-pick,/); assert.match(lab, /var\(--room-on-pick,/);
 });
-test("sharing stands in one row and one look in every room of the Hall and of its books", () => {
+test("sharing takes no line of its own: beside the main action or the way back, and one of the five actions where something can be kept", () => {
   const row = read("src/components/heichal/HallRow2029.jsx"), sheet = read("src/components/heichal/writing.css");
-  assert.match(row, /import\("\.\.\/ShareActions\.jsx"\)/, "sharing is the site's own"); assert.match(row, /\$\{pathname\}\$\{search\}/); assert.match(sheet, /\.hall-row\{display:flex;justify-content:center;width:100%;min-height:58px/);
-  for (const file of ["components/heichal/royal20/Hall.jsx", "components/heichal/royal20/Sources.jsx", "components/heichal/methods/One.jsx", "components/heichal/methods/Entrance.jsx", "components/heichal/HallKeep2029.jsx", "pages/RoyalLibrary2029Page.jsx", "pages/AhavatEntrance2029Page.jsx", "pages/AhavatPart2029Page.jsx"]) assert.match(read(`src/${file}`), /<HallRow2029 /, file);
+  assert.match(row, /import\("\.\.\/ShareActions\.jsx"\)/, "sharing is the site's own"); assert.match(row, /\$\{pathname\}\$\{search\}/); assert.match(sheet, /\.hall-row\{display:inline-flex;/); assert.doesNotMatch(sheet, /^\.hall-row\{[^}]*width:100%/m);
+  for (const file of ["components/heichal/royal20/Hall.jsx", "components/heichal/royal20/Sources.jsx", "components/heichal/methods/MethodsLab2029.jsx", "components/heichal/methods/Entrance.jsx", "components/heichal/HallKeep2029.jsx", "pages/RoyalLibrary2029Page.jsx", "pages/AhavatEntrance2029Page.jsx", "pages/AhavatPart2029Page.jsx"]) assert.match(read(`src/${file}`), /<HallRow2029 /, file);
   // the laboratory, its chapters and the museum hold the same row with what is open in it (test/hall-keep-337.test.mjs)
   for (const file of ["components/heichal/methods/MethodsLab2029.jsx", "components/heichal/methods/Chamber.jsx", "components/heichal/methods/Keep.jsx", "pages/Heichal2029Page.jsx", "pages/AhavatRoyalBook2029Page.jsx"]) assert.match(read(`src/${file}`), /<HallKeep2029 /, file);
   // with a result the same action is the middle one of the five
@@ -137,9 +166,17 @@ test("the Tanakh is entered through the palace of 929 windows, a window opens in
   assert.match(from, /\/book\/ahavat-torah\?page=/); for (const file of ["Palace", "Topic", "MethodsLab2029"]) assert.match(read(`src/components/heichal/methods/${file}.jsx`), /<FromBook /, file);
 });
 
+test("every room of the Hall has one heading on the page itself, and the room is named by it", () => {
+  const page = read("src/pages/Heichal2029Page.jsx");
+  assert.match(page, /aria-labelledby="hall-lab-title"[\s\S]{0,260}<h1 id="hall-lab-title" className="hall-lab-title">\{labTitle\}<\/h1>/);
+  assert.equal(page.match(/id="hall-lab-title"/g).length, 1);
+  assert.match(read("src/components/heichal/lab.css"), /\.hall-lab-title\{position:absolute;[^}]*clip-path:inset\(50%\)/);
+});
+
 test("the Hall and its laboratories carry the shared ground and gold on themselves, and nothing lies over the row of sharing", async () => {
   const { hallVars } = await import("../src/components/heichal/roomColours.js");
   for (const light of ["dark", "light", "parchment"]) for (const name of ["--royal-ground", "--royal-gold", "--royal-on-gold"]) assert.match(hallVars(light)[name] || "", /^#[0-9A-F]{6}$/i, `${light} ${name}`);
+  assert.match(read("src/pages/Heichal2029Page.jsx"), /page\.style\.setProperty\("--royal-ground",hallVars\(light\)\["--royal-ground"\]\)/, "the page around the Hall stands on the same ground"); assert.match(read("src/components/heichal/lab.css"), /\.sod29-root\.surface-heichal\{background:var\(--royal-ground\)!important\}/);
   assert.match(read("src/components/heichal/royal20/Hall.jsx"), /<section id="hall21" dir="rtl" style=\{hallVars\(light\)\}>/); assert.match(read("src/pages/Heichal2029Page.jsx"), /className="r29 hall-lab"[^>]*\{\.\.\.hallVars\(light\)/);
   assert.match(read("src/components/heichal/royal20/gates.css"), /\.ask21::after\{content:"";pointer-events:none;/); assert.match(read("src/components/heichal/royal20/gates.css"), /#hall21 \.hall-row\{position:relative\}/);
 });

@@ -26,6 +26,7 @@ const archive = from('src/pages/PublicArchive2029Page.jsx', { page: '/archive' }
 const findings = from('src/pages/PublishedFindings2029Page.jsx', { page: '/findings' });
 const topic = from('src/pages/Topic2029Page.jsx', { page: '/topic/:slug' });
 const hall = from('src/components/heichal/royal20/Hall.jsx', { page: '/heichal' });
+const palace = from('src/components/heichal/royal20/Palace.jsx', { page: '/heichal' });
 const sources = from('src/components/heichal/royal20/Sources.jsx', { page: '/heichal?wing=sources' });
 const question = from('src/components/heichal/royal20/Discovery.jsx', { page: '/heichal' });
 const research = from('src/pages/Heichal2029Page.jsx', { page: '/heichal?workspace=research' });
@@ -126,6 +127,8 @@ export const PAGE_ACTIONS = Object.freeze([
   question('hall.ask', 'לחקור', 'לחקור', { opens: 'page' }),
   question('hall.walk', 'להיכנס להיכל כמסע ←', 'להיכנס להיכל כמסע ←', { opens: 'page' }),
   question('hall.try', '{example}', '{example}', { ...many, opens: 'page' }),
+  palace('hall.tool', '{tool}', '{tool}', { ...many, opens: 'page' }),
+  palace('hall.tools', 'מה עושים בכל {tool}', 'מה עושים בכל {tool}', many),
   hall('hall.wing', '{wing}', '{wing}', many),
   hall('hall.journey', 'האזור האישי', 'האזור האישי', { opens: 'panel' }),
   hall('hall.home', 'דף הבית', 'דף הבית', { opens: 'page' }),

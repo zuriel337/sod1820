@@ -1,0 +1,9 @@
+/* 337 · התיעודים לפי יום: הגזע באמצע, וכל תיעוד עומד עליו במקומו בזמן */
+.rv29-days{position:relative;display:grid;gap:0;width:min(100%,720px);min-height:640px;margin:0 auto;padding:6px 0 0;list-style:none;align-content:start}
+.rv29-days li{position:relative;display:grid;justify-items:center;gap:2px;padding:34px 0 0;text-align:center}
+.rv29-days li::before{content:"";position:absolute;inset:0 auto auto 50%;width:1px;height:20px;background:var(--r29-gold);opacity:.75}
+.rv29-days li::after{content:"";position:absolute;inset:20px auto auto calc(50% - 4px);width:9px;height:9px;border-radius:50%;background:var(--r29-gold);box-shadow:0 0 14px color-mix(in srgb,var(--r29-gold) 55%,transparent)}
+.rv29-days time,.rv29-days .rv29-nodate{font:700 17px/1.5 var(--s29-font-ui);color:var(--r29-gold-ink)}
+.rv29-days small{font-size:15px;color:var(--s29-muted)}
+.rv29-days a{display:inline-flex;align-items:center;min-height:44px;max-width:44ch;color:var(--s29-ink);font-size:18px;line-height:1.5;text-wrap:balance}
+@media (forced-colors:active){.rv29-days li::after{background:Highlight}}
