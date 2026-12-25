@@ -16,6 +16,8 @@ html:not([data-x337]):not([data-x337]):not([data-x337]):not([data-x337]) #root .
     margin: 10px 8px !important; padding: 12px 6px !important; border: 0 !important; border-radius: 4px !important; overflow: visible !important;
     background: repeating-linear-gradient(0deg, #78541e0d 0 2px, transparent 2px 7px), linear-gradient(90deg, #d9bd84, #f8ebc9 9%, #fdf4da 50%, #f8ebc9 91%, #d9bd84) !important;
   }
+  /* ZURIEL 26.12.2026: two columns in the quick calculator too; its drawer is narrower than the page */
+  & .calc666[data-mode=drawer][data-style=classic] .calcMethods.cp .sc .cpm .chips { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)) !important; }
   & .calc666[data-style=classic] .calcMethods.cp .sc .cpm .chips::before,
   & .calc666[data-style=classic] .calcMethods.cp .sc .cpm .chips::after {
     content: ""; position: absolute; inset-inline: -8px; height: 14px; border-radius: 9px; display: block;
