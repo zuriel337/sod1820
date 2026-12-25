@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { compareShell, verifyRounds, staticImports, validateHistory, measureBuild, GUARDED_SOURCES } from "../scripts/test-2029-shell-budget.mjs";
+import { compareShell, compareSamples, verifyRounds, staticImports, validateHistory, measureBuild, GUARDED_SOURCES } from "../scripts/test-2029-shell-budget.mjs";
 
 // The ratchet itself (scripts/test-2029-shell-budget.mjs): what counts as a static import, how a raise is caught, what is measured.
 test("static imports: default/named/side-effect/CSS/multi-line/export-from count; lazy, dynamic and commented imports do not", () => {
@@ -91,16 +91,33 @@ test("actual merge base prevents spending unused budget", () => {
 });
 
 test("a second interleaved round distinguishes timing noise from confirmed slowdowns", () => {
-  const before = Array.from({length:5}, () => ({ primary_ms: 50, action_ms: 100, bytesReady: 4, bytesWindow: 5, journeyBytes: 7 }));
+  const before = Array.from({length:5}, () => ({ primary_ms: 50, action_ms: 100, bytesReady: 4000, bytesWindow: 5000, journeyBytes: 7000 }));
   const equal = { before, after: before };
   verifyRounds([equal]);
   assert.throws(() => verifyRounds([{ before, after: [] }]), /incomplete/);
   for (const key of Object.keys(before[0])) {
-    const bad = { before, after: before.map((r,i) => i<3 ? r : {...r,[key]: r[key]+1}) };
+    const step = /_ms$/.test(key) ? 1 : 65;   // one millisecond, or one byte past the tolerance
+    const bad = { before, after: before.map((r,i) => i<3 ? r : {...r,[key]: r[key]+step}) };
     assert.throws(() => verifyRounds([bad]), /confirmation required/);
     assert.throws(() => verifyRounds([bad,bad]), /confirmed regression/);
     verifyRounds([bad,equal]);
     assert.throws(() => verifyRounds([{ before, after: before.map(r => ({...r,[key]:null})) }]), /missing/);
+  }
+});
+
+test("the paired browser comparison allows max(64B, 0.1%) for bytes only, and still reports it", () => {
+  const rows = (over = {}) => Array.from({length:5}, () => ({ primary_ms: 5300, action_ms: 100, bytesReady: 60_000, bytesWindow: 949_755, journeyBytes: 1_140_844, ...over }));
+  const round = over => ({ before: rows(), after: rows(over) });
+  for (const [key, slack] of [["bytesReady", 64], ["bytesWindow", 949], ["journeyBytes", 1140]]) {
+    const base = rows()[0][key], inside = round({ [key]: base + slack }), past = round({ [key]: base + slack + 1 });
+    assert.deepEqual(compareSamples(inside.before, inside.after).tolerated, [key + ".median", key + ".p75"]);
+    verifyRounds([inside]);
+    assert.throws(() => verifyRounds([past, past]), /confirmed regression/);
+  }
+  for (const key of ["primary_ms", "action_ms"]) {
+    const slower = round({ [key]: rows()[0][key] + 1 });
+    assert.deepEqual(compareSamples(slower.before, slower.after).tolerated, []);
+    assert.throws(() => verifyRounds([slower, slower]), /confirmed regression/);
   }
 });
 
