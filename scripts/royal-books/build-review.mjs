@@ -33,7 +33,7 @@ if (process.argv[2] === "--serve") {
   await server.listen(); console.log(`http://127.0.0.1:${server.config.server.port}/scripts/royal-books/index.html`);
 } else {
   const out = resolve(process.argv[2]);
-  const run = (more = {}) => build(mergeConfig({ ...shared, build: {} }, { base: "./", plugins: [leaves, outside, asLive, faces, apart], logLevel: "error", build: { outDir: out, emptyOutDir: true, copyPublicDir: false, rollupOptions: { input: here("index.html"), ...more } } }));
+  const run = (more = {}) => build(mergeConfig({ ...shared, build: {} }, { base: "./", plugins: [leaves, outside, asLive, faces, apart], logLevel: "error", build: { outDir: out, emptyOutDir: true, copyPublicDir: false, assetsInlineLimit: 12000, rollupOptions: { input: here("index.html"), ...more } } }));
   // Everything the frame opens later (drawers, menus, search) travels as one file; what the books and the first paint need stays as the product splits it.
   const { output } = await run(), chunk = new Map(output.filter(o => o.type === "chunk").map(o => [o.fileName, o])), near = new Set();
   const take = (name, deep) => { const c = chunk.get(name); if (!c || near.has(name)) return; near.add(name); c.imports.forEach(n => take(n, false)); if (deep) c.dynamicImports.forEach(n => take(n, chunk.get(n)?.moduleIds.some(id => /books2029\/royal|(RoyalLibrary|RoyalBooks|AhavatRoyalBook|AhavatEntrance|AhavatPart|PublicServices)2029Page|royal-books/.test(id)))); };
@@ -45,7 +45,9 @@ if (process.argv[2] === "--serve") {
   const later = new Set([...chunk.values()].filter(c => !near.has(c.fileName)).flatMap(c => c.moduleIds));
   // Small modules that import nothing travel together: they cannot change the order in which anything runs, and the preview holds 512 files at most.
   const small = new Set([...near].map(n => chunk.get(n)).filter(c => !c.isEntry && !c.isDynamicEntry && !c.imports.length && c.moduleIds.length === 1 && /\/src\/(lib\/|components\/heichal\/roomColours)/.test(c.moduleIds[0]) && c.code.length < 40000).flatMap(c => c.moduleIds));
-  await run({ output: { codeSplitting: { includeDependenciesRecursively: false, groups: [{ name: "later", test: id => later.has(id) }, { name: "leaves", test: id => small.has(id) }] } } });
+  // So do the short parts of the Hall, which the review opens one after another.
+  const hall = new Set([...near].map(n => chunk.get(n)).filter(c => !c.isEntry && c.code.length < 30000 && c.moduleIds.every(id => /\/src\/components\/heichal\//.test(id) && !small.has(id))).flatMap(c => c.moduleIds));
+  await run({ output: { codeSplitting: { includeDependenciesRecursively: false, groups: [{ name: "later", test: id => later.has(id) }, { name: "leaves", test: id => small.has(id) }, { name: "hall", test: id => hall.has(id) }, { name: "lenses", test: /books2029\/royal\/Royal(Sieve|Silence|TypeCase|Source|Molad|Scribe)2029\.jsx/ }] } } });
   // Only the public files the review names travel with it.
   const page = join(out, "scripts/royal-books/index.html"), walk = dir => readdirSync(dir, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
   const html = readFileSync(page, "utf8").replace(/\s*<link rel="preconnect"[^>]*>/g, "").replace(/\s*(<noscript>)?<link href="https:\/\/fonts\.googleapis[^>]*>(<\/noscript>)?/g, "").replaceAll("../../", "./").replace(/(["'(])\/brand\//g, "$1./brand/"); writeFileSync(join(out, "index.html"), html); rmSync(join(out, "scripts"), { recursive: true });
