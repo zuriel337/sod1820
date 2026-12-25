@@ -7132,6 +7132,7 @@
     "link_visitor_identity",
     "notification_prefs_guest_get_v1",
     "record_referral",
+    "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
     "watch_toggle"
@@ -10670,6 +10671,7 @@
     "/stats",
     "/research",
     "/community/chat",
+    "/post/:slug",
     "/books",
     "/book/:slug",
     "/book/:slug/*",
@@ -10996,6 +10998,7 @@
     "/2029/number/:value"
    ],
    "tests": [
+    "test/public-reading-analytics-worker.test.mjs",
     "test/search-log-2029.test.mjs"
    ]
   },
@@ -11718,7 +11721,7 @@
   "posts": {
    "routes": 9,
    "routesWithAnyTest": 9,
-   "rpcs": 33,
+   "rpcs": 34,
    "tableWrites": 31,
    "buttonLabels": 125
   },

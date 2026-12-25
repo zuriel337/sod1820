@@ -84,7 +84,7 @@ export function NowSourcePicker2029({ choices, value, onChange, total, onOpen = 
   if (!choices?.length) return null;
   const ago = at => { const time = at && Number(at) ? new Date(at).toISOString() : typeof at === "string" ? at : null; return time ? relativeTimeLabel(time, "") : ""; };
   const circle = (id, label, kindLabel, icon, logo, count, kind = "all", at = null) => <button key={id || "all"} type="button" className="rc29-story r29-chip" data-kind={kind} data-r29-kind={kind} aria-pressed={value === id}
-    onClick={() => onChange(id)} data-now-source={id || "all"} aria-label={`${label}${kindLabel ? ` · ${kindLabel}` : ""}, ${count} פרסומים בחלונית${ago(at) ? `, ${ago(at)}` : ""}`}>
+    onClick={() => onChange(id)} data-now-source={id || "all"} aria-label={`${label}${kindLabel ? ` · ${kindLabel}` : ""}, ${count} פרסומים בחלונית`} title={ago(at) || undefined}>
     <span className="rc29-cm r29-medal" aria-hidden="true">{logo ? <img src={logo.src} alt="" width="40" height="40" loading="lazy" decoding="async" /> : <NavigationIcon2029 name={icon} size={20} />}</span>
     <b aria-hidden="true">{label}</b>
     <small aria-hidden="true">{ago(at) || (count ? `${count}` : "")}</small>
