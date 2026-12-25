@@ -342,6 +342,22 @@ async function hallGuest(browser, devices) {
 }
 
 // TEST BRANCH ONLY, never merged (ZURIEL 24.12.2026: "הפעלה דרך הכפתור באתר"). One real press of the AI reading button per run, as a guest, on the live site.
+// Free probe: the browser answers the analysis request itself, so no AI call is made. It shows which facts of the page change after it opens.
+async function numberFactsProbe(browser, devices, path) {
+  const context = await browser.newContext({ ...devices['iPhone 13'], locale: 'he-IL' }); const bodies = [], from = Date.now();
+  await context.route(/\/functions\/v1\/ai-analyze/, async (route) => {
+    if (route.request().method() !== 'POST') return route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } });
+    bodies.push({ at: Date.now() - from, request: route.request().postDataJSON()?.number_request });
+    return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ error: 'truncated' }) });
+  });
+  const page = await context.newPage(); await goto(page, production, path); const header = page.locator('.rf-ai-header').first(); await header.waitFor({ timeout });
+  if (await header.getAttribute('aria-expanded') !== 'true') await header.click();
+  const button = page.locator('.sod29-number-ai-analysis').first().getByRole('button', { name: 'ניתוח', exact: true });
+  for (const wait of [0, 400, 800, 1200, 2500, 4000, 6000]) { await page.waitForTimeout(wait); await button.click({ timeout: 15000 }).catch((e) => console.log(`PROBE press failed ${String(e.message).split('\n')[0]}`)); }
+  let last = ''; for (const b of bodies) { const now = JSON.stringify(b.request); console.log(`PROBE ${b.at}ms ${now === last ? 'same' : now}`); last = now; }
+  await context.close(); return false;
+}
+
 async function numberReadingGuest(browser, devices, path) {
   await mkdir('published-post-acceptance', { recursive: true });
   const open = async (page) => {
@@ -512,7 +528,7 @@ try {
   const browser = await chromium.launch({ executablePath, proxy, timeout, headless });
   try {
     const readingPath = extraPaths.find(path => /^\/number\/\d+$/.test(path));
-    if (readingPath) { if (await numberReadingGuest(browser, devices, readingPath).catch((e) => { console.log(`FAIL ${String(e?.message).slice(0, 600)}`); return true; })) process.exitCode = 1; await browser.close(); process.exit(process.exitCode || 0); }
+    if (readingPath) { if (await (extraPaths.includes('/number/1820') ? numberFactsProbe : numberReadingGuest)(browser, devices, readingPath).catch((e) => { console.log(`FAIL ${String(e?.message).slice(0, 600)}`); return true; })) process.exitCode = 1; await browser.close(); process.exit(process.exitCode || 0); }
     const postPaths = extraPaths.filter(path => /^\/post\/[^/?]+(?:\?.*)?$/.test(path));
     if (process.env.SITE_CHECK_MOBILE_ONLY === 'true') {
       if (await mobileGuest(browser, devices, extraPaths)) process.exitCode = 1;
