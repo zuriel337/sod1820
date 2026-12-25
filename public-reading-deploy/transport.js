@@ -4,7 +4,7 @@ import { interceptOpeningMail } from "../preview-deploy/opening-mail-transport.j
 import { interceptPublicReadingAdminAuth } from "../preview-deploy/admin-readonly-auth.js";
 import { COMMUNITY_UPLOAD_POLICY } from "../src/lib/community/communityUploadPolicy.js";
 import { publicMediaTimeRange, publicStorageMedia } from "../src/lib/mediaEgressGuard.js";
-import { readingTelemetryPath, readingWebVitalBody, readingVisitBody, readingEngagementBody, readingActionSpec, readingActionBody, readingMeasurementPath, readingMeasurementBody } from "../src/lib/publicReadingTelemetry2029.js";
+import { readingTelemetryPath, readingWebVitalBody, readingVisitBody, readingSearchBody, readingEngagementBody, readingActionSpec, readingActionBody, readingMeasurementPath, readingMeasurementBody } from "../src/lib/publicReadingTelemetry2029.js";
 import { readingStorySpec } from "../src/lib/publicReadingStorySpec2029.js";
 import { readingVideoSpec } from "../src/lib/publicReadingVideoSpec2029.js";
 import { readingNavSpec } from "../src/lib/publicReadingNavSpec2029.js";
@@ -100,7 +100,7 @@ function installPublicReadingWorker(policy) {
     const client = await self.clients.get(event.clientId);
     return Boolean(client && client.type === "window" && new URL(client.url).origin === self.location.origin);
   };
-  const visitWindows = new Map(), engagementWindows = new Map(), nameReadingWindows = new Map();
+  const visitWindows = new Map(), searchWindows = new Map(), engagementWindows = new Map(), nameReadingWindows = new Map();
   const withinWindowBudget = (windows, clientId, limit) => {
     const now = Date.now();
     for (const [key, value] of windows) if (now - value.at > 600000) windows.delete(key);
@@ -358,7 +358,7 @@ function installPublicReadingWorker(policy) {
     if (url.origin === authOrigin && req.method === "GET" && ["image", "video", "audio", "track"].includes(req.destination)
       && publicStorageMedia(req.url)) return;
     if (url.origin === authOrigin && req.method === "POST"
-      && ["/rest/v1/rpc/ingest_event", "/rest/v1/rpc/track_visit", "/rest/v1/contact_messages"].includes(url.pathname)) {
+      && ["/rest/v1/rpc/ingest_event", "/rest/v1/rpc/track_visit", "/rest/v1/rpc/log_search_2029", "/rest/v1/contact_messages"].includes(url.pathname)) {
       event.respondWith((async () => {
         const columns = url.searchParams.get("columns");
         const contactColumns = url.pathname.endsWith("/contact_messages") && url.searchParams.size === 1
@@ -377,6 +377,10 @@ function installPublicReadingWorker(policy) {
         if (url.pathname.endsWith("/track_visit"))
           return policy.anonKey && readingVisitBody(body) && await publicSiteWindow(event)
             && withinWindowBudget(visitWindows, event.clientId, 120) ? anonymous() : denied();
+        // The private search wall: one settled search from a window of the public site, always without identity, at most 60 per window per 10 minutes.
+        if (url.pathname.endsWith("/log_search_2029"))
+          return policy.anonKey && readingSearchBody(body) && await publicSiteWindow(event)
+            && withinWindowBudget(searchWindows, event.clientId, 60) ? anonymous() : denied();
         // Identity-enabled events retain the occurrence-time Authorization header.
         // PostgREST verifies it; ingest_event derives auth.uid(), never a client ID.
         // Old anonymous events/RUM still use the unchanged paths below.
@@ -746,7 +750,7 @@ export function buildPublicReadingWorker(sourceSha, options) {
 
 function buildWorkerSource(sourceSha, { anonKey = "", gaId = "" } = {}) {
   if (!/^[a-f0-9]{40}$/.test(sourceSha)) throw new Error("exact_source_sha_required");
-  return `${publicStorageMedia.toString()}\n${readingTelemetryPath.toString()}\n${readingWebVitalBody.toString()}\n${readingVisitBody.toString()}\n${readingEngagementBody.toString()}\n${registerMeasurementFamilies2029.toString()}\n${readingStorySpec.toString()}\nregisterMeasurementFamilies2029(readingStorySpec());\n${readingVideoSpec.toString()}\nregisterMeasurementFamilies2029(readingVideoSpec());\n${readingNavSpec.toString()}\nregisterMeasurementFamilies2029(readingNavSpec());\n${readingAppHealthSpec.toString()}\nregisterMeasurementFamilies2029(readingAppHealthSpec());\n${readingActionSpec.toString()}\n${readingActionBody.toString()}\n${readingMeasurementPath.toString()}\n${readingMeasurementBody.toString()}\n${verifyReadingPrincipal.toString()}\n${isPublicNameReadingBody.toString()}\n${isPublicNumberReadingBody.toString()}\n${verifyReadingAdmin.toString()}\n${readingPersonalResponse.toString()}\n${interceptPublicReadingAdminAuth.toString()}\n${interceptOpeningMail.toString()}\n(${installPublicReadingWorker.toString()})(${JSON.stringify({ id: PUBLIC_READING_POLICY_ID,
+  return `${publicStorageMedia.toString()}\n${readingTelemetryPath.toString()}\n${readingWebVitalBody.toString()}\n${readingVisitBody.toString()}\n${readingSearchBody.toString()}\n${readingEngagementBody.toString()}\n${registerMeasurementFamilies2029.toString()}\n${readingStorySpec.toString()}\nregisterMeasurementFamilies2029(readingStorySpec());\n${readingVideoSpec.toString()}\nregisterMeasurementFamilies2029(readingVideoSpec());\n${readingNavSpec.toString()}\nregisterMeasurementFamilies2029(readingNavSpec());\n${readingAppHealthSpec.toString()}\nregisterMeasurementFamilies2029(readingAppHealthSpec());\n${readingActionSpec.toString()}\n${readingActionBody.toString()}\n${readingMeasurementPath.toString()}\n${readingMeasurementBody.toString()}\n${verifyReadingPrincipal.toString()}\n${isPublicNameReadingBody.toString()}\n${isPublicNumberReadingBody.toString()}\n${verifyReadingAdmin.toString()}\n${readingPersonalResponse.toString()}\n${interceptPublicReadingAdminAuth.toString()}\n${interceptOpeningMail.toString()}\n(${installPublicReadingWorker.toString()})(${JSON.stringify({ id: PUBLIC_READING_POLICY_ID,
     sourceSha, anonKey, gaId: /^G-[A-Z0-9]{5,20}$/.test(gaId) ? gaId : "", reads: PUBLIC_READING_READ_RPCS, getReads: PUBLIC_READING_GET_RPCS, communityFields: COMMUNITY_PUBLIC_FIELDS, communityFeedFields: COMMUNITY_FEED_FIELDS, communityUpload: COMMUNITY_UPLOAD_POLICY })});\n`;
 }
 
