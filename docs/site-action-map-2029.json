@@ -72,13 +72,12 @@
   {
    "id": "here.open",
    "shown": "כאן",
-   "name": "כאן · בבנייה · למנהל בלבד",
+   "name": "כאן · לחברים רשומים",
    "textKey": "action.here.open",
    "owner": "src/components/experience2029/SystemFrame2029.jsx",
    "on": "both",
    "opens": "panel",
    "inside": null,
-   "closed": true,
    "hook": ".sod29-command-island .sod29-dock-here"
   },
   {
@@ -2592,6 +2591,31 @@
    "closed": true,
    "many": true,
    "hook": "[data-action-id=\"here.dismiss\"]"
+  },
+  {
+   "id": "here.kind",
+   "shown": "{kind}",
+   "name": "{kind}",
+   "textKey": "action.here.kind",
+   "owner": "src/components/experience2029/HereCommunity2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "here.open",
+   "closed": true,
+   "many": true,
+   "hook": "[data-action-id=\"here.kind\"]"
+  },
+  {
+   "id": "here.send",
+   "shown": "פרסום התגובה",
+   "name": "פרסום התגובה",
+   "textKey": "action.here.send",
+   "owner": "src/components/experience2029/HereCommunity2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "here.open",
+   "closed": true,
+   "hook": "[data-action-id=\"here.send\"]"
   }
  ],
  "routes": [

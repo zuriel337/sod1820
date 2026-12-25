@@ -836,7 +836,9 @@ function SystemFrame2029Body({
   }, [postPath]);
   const postNavigationSource = postPath && publishedSource?.path === postPath && publishedSource.source.isConnected ? publishedSource.source : null;
   const reviewHere = HERE_REVIEW && !authLoading && !user && surface !== "control";
-  const hereLocked = contextLocked && !postNavigationSource && !reviewHere;
+  // ZURIEL 25.12.2026 (5a1a5e0b): "כאן" is open to every registered member; a guest's press opens the sign-in. The administrator's own view is unchanged.
+  const hereOpen = reviewHere || (contextLocked && !authLoading && user && !user.is_anonymous && surface !== "control");
+  const hereLocked = contextLocked && !postNavigationSource && !hereOpen;
   const viewEntry = location.state?.sodViewEntry || location.key;
   const rememberDeparture = useCallback((href = currentHref) => {
     if (ROYAL_SHELL_PREVIEW) research.viewReturn?.departing(viewEntry,href,context?.returnTo,location.key);
@@ -1468,11 +1470,11 @@ function SystemFrame2029Body({
     ? { ids: progressSections.map((item) => item.id), index: progressIndex + 1, total: progressSections.length, label: progressSections[progressIndex].label }
     : null;
   // ELS owns its on-demand matrix inspector; avoid a second permanent pageContext column.
-  const compass = royalShell && (!contextLocked || reviewHere) ? {
-    review:reviewHere, returns, go, currentLabel, currentHref, surface, rose:<Rose/>,
+  const compass = royalShell && (!contextLocked || hereOpen) ? {
+    review:reviewHere, view:hereOpen, returns, go, currentLabel, currentHref, surface, rose:<Rose/>,
     entry:viewEntry, numberAvailable:!numberFeature.loading && !numberFeature.blocked,
     onNumber:subject => openCapability("number",subject),
-    outline:reviewHere && postNavigationSource ? <PublicPostNavigation2029 source={postNavigationSource} panel={OutlineBody} activeId={pageContext?.dimensions?.activeSectionId} onClose={closeTransient}/> : null,
+    outline:hereOpen && postNavigationSource ? <PublicPostNavigation2029 source={postNavigationSource} panel={OutlineBody} activeId={pageContext?.dimensions?.activeSectionId} onClose={closeTransient}/> : null,
     target:surfaceFocus || activeTarget, openWorkspace, openInspect, returnExact, journeyLocked, close:closeTransient
   } : null;
   const showContextRail = (surface !== "home" || homeMapRail || (reviewHere && pageContext?.lens === "heichal")) && surface !== "control" && surface !== "els" && surface !== "community"
@@ -1498,12 +1500,12 @@ function SystemFrame2029Body({
       return <PanelShell {...common} icon="◇" kicker="כלי" title={capability || "יכולת"}><FrameState kind="unavailable" title="הכלי עדיין לא מחובר כאן">כשהחיבור יהיה מוכן הוא ייפתח באותה חלונית, בלי להעביר אותך למערכת אחרת.</FrameState></PanelShell>;
     }
     if (transientKind === TRANSIENT.INSPECT) return <PanelShell {...common} icon={inspectTarget?.type === "number" ? "123" : "◎"} kicker="בדיקה" title={contextDisplayTitle(pageContext, inspectTarget) || "בדיקה מהירה"}><React.Suspense fallback={<div role="status">טוען פריט…</div>}><InspectProjection target={inspectTarget} context={pageContext} surface={surface} onSetFocus={setResearchFocus} onSave={saveToLibrary} onAddResearch={addToResearch} isSaved={Boolean(inspectTarget && research.cloudConfirmed === true && (research.saved || []).some((e) => e.id === inspectTarget.id || e.id === `${inspectTarget.type}:${inspectTarget.id}`))} inResearch={Boolean(inspectTarget && (research.cart || []).some((e) => e.id === inspectTarget.id || e.id === `${inspectTarget.type}:${inspectTarget.id}`))} onOpenNumber={openNumber} onNeedHelp={openIssueReport} shareHref={shareHref} /></React.Suspense></PanelShell>;
-    if (transientKind === TRANSIENT.CONTEXT && contextLocked && !reviewHere) {
+    if (transientKind === TRANSIENT.CONTEXT && contextLocked && !hereOpen) {
       if (!postNavigationSource) return null;
       return <React.Suspense fallback={null}><PublicPostNavigation2029 source={postNavigationSource} panel={PanelShell}
         {...common} activeId={pageContext?.dimensions?.activeSectionId} /></React.Suspense>;
     }
-    if (transientKind === TRANSIENT.CONTEXT) return <PanelShell {...common} activity={expansionActivity} expansion="here" icon={royalShell ? <Rose/> : "✦"} kicker="הקשר" title="כאן · מפת העמוד וההקשר">{!reviewHere && selectedRoyal("here")}{!reviewHere && bottomTrail.length ? <nav className="sod29-sheet-trail" aria-label="מסלול המחקר הנוכחי">{bottomTrail.filter(item => publicContextLabel(item.label)).map((item, i) => <span key={item.id || i}>{i ? " ‹ " : ""}{publicContextLabel(item.label)}</span>)}</nav> : null}<React.Suspense fallback={<span role="status">טוען את מפת העמוד…</span>}><SurfaceContextRail2029 sheet compass={compass}
+    if (transientKind === TRANSIENT.CONTEXT) return <PanelShell {...common} activity={expansionActivity} expansion="here" icon={royalShell ? <Rose/> : "✦"} kicker="הקשר" title="כאן · מפת העמוד וההקשר">{!hereOpen && selectedRoyal("here")}{!hereOpen && bottomTrail.length ? <nav className="sod29-sheet-trail" aria-label="מסלול המחקר הנוכחי">{bottomTrail.filter(item => publicContextLabel(item.label)).map((item, i) => <span key={item.id || i}>{i ? " ‹ " : ""}{publicContextLabel(item.label)}</span>)}</nav> : null}<React.Suspense fallback={<span role="status">טוען את מפת העמוד…</span>}><SurfaceContextRail2029 sheet compass={compass}
       surface={surface}
       context={pageContext}
       departure={{ location, currentLabel, go }}
@@ -1706,7 +1708,7 @@ function SystemFrame2029Body({
               {surface === "world" ? selectedRoyal("card") : null}
               {motion.hall && PreviewHall ? <React.Suspense fallback={<div role="status">פותח את ההיכל…</div>}><PreviewHall key={location.key} /></React.Suspense> : children}
             </main>
-            {showContextRail && !(reviewHere && narrow) ? <React.Suspense fallback={null}><SurfaceContextRail2029 compass={compass}
+            {showContextRail && !(hereOpen && narrow) ? <React.Suspense fallback={null}><SurfaceContextRail2029 compass={compass}
               surface={surface}
               context={pageContext}
               departure={{ location, currentLabel, go }}
@@ -1756,12 +1758,12 @@ function SystemFrame2029Body({
 
         {unifiedGlobalDock ? <div className="sod29-command-island is-unified-bar is-single-command-bar" role="toolbar" aria-label="מסלול המחקר והפעולות הזמינות עכשיו" data-raziel-anchor="center" data-command-mode="global" data-bar-expansion={barExpansion || undefined}>
           {hasActivity && !barExpansion ? <React.Suspense fallback={null}><ResearchActivity2029 task={researchTask} lab={LAB_SIMULATED_RESEARCH} onOpen={openActivity} /></React.Suspense> : null}
-          <button type="button" className="sod29-dock-here" disabled={hereLocked}
-            title={reviewHere ? "כאן · הקשר, מחקר והמסע שלי" : postNavigationSource ? "ניווט ביחידות הפוסט" : contextLocked ? "כאן בבנייה · למנהל בלבד" : homeMapRail ? "כאן · מפת הבית" : royalShell ? "כאן · הקשר, מחקר והמסע שלי" : "כאן בבנייה · גישת מנהל"}
-            onClick={() => barExpansion==="here" ? closeTransient() : openTransient(TRANSIENT.CONTEXT)} aria-expanded={barExpansion === "here"}
-            aria-label={reviewHere ? "כאן · הקשר, מחקר והמסע שלי" : postNavigationSource ? "כאן · ניווט ביחידות הפוסט" : contextLocked ? "כאן · בבנייה · למנהל בלבד" : readingProgress ? `כאן · מפת העמוד: חלק ${readingProgress.index} מתוך ${readingProgress.total}` : "כאן · מפת העמוד וההקשר"}
+          <button type="button" className="sod29-dock-here" disabled={hereLocked && authLoading}
+            title={hereOpen ? "כאן · הקשר, מחקר והמסע שלי" : postNavigationSource ? "ניווט ביחידות הפוסט" : contextLocked ? "כאן · לחברים רשומים" : homeMapRail ? "כאן · מפת הבית" : royalShell ? "כאן · הקשר, מחקר והמסע שלי" : "כאן בבנייה · גישת מנהל"}
+            onClick={() => barExpansion==="here" ? closeTransient() : hereLocked ? openWorkspace() : openTransient(TRANSIENT.CONTEXT)} aria-expanded={barExpansion === "here"}
+            aria-label={hereOpen ? "כאן · הקשר, מחקר והמסע שלי" : postNavigationSource ? "כאן · ניווט ביחידות הפוסט" : contextLocked ? "כאן · לחברים רשומים" : readingProgress ? `כאן · מפת העמוד: חלק ${readingProgress.index} מתוך ${readingProgress.total}` : "כאן · מפת העמוד וההקשר"}
             aria-haspopup="dialog" data-reading-progress={!contextLocked && readingProgress ? `${readingProgress.index}/${readingProgress.total}` : undefined}>
-            {royalShell ? <Rose/> : <NavigationIcon2029 name="layers" />}<small>כאן</small>{postNavigationSource || homeMapRail || (royalShell && !hereLocked) ? null : <span className="sod29-construction-badge" aria-hidden="true">בבנייה</span>}
+            {royalShell ? <Rose/> : <NavigationIcon2029 name="layers" />}<small>כאן</small>{royalShell || postNavigationSource || homeMapRail ? null : <span className="sod29-construction-badge" aria-hidden="true">בבנייה</span>}
             {!contextLocked && readingProgress ? <span className="sod29-dock-progress" aria-hidden="true">{readingProgress.ids.map((id,i) => <i key={id} className={i < readingProgress.index ? "is-read" : ""} />)}</span> : null}
           </button>
           {/* ZURIEL 17.12.2026 (Design V2 §14.16, canonical_ui_components_law v14 §1): the order is כאן · גימטריה · רזיאל · עכשיו · עוד.

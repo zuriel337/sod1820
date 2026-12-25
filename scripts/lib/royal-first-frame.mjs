@@ -104,8 +104,7 @@ ${f} :is(.ff-strip,.ff-end,.ff-rail,.ff-dock){position:absolute;z-index:50}
 .ff-dock::before{content:"";position:absolute;inset:-1px 24% auto;height:1px;background:linear-gradient(90deg,transparent,rgb(var(--rf-brow)/.85),transparent)}
 .ff-dock>*{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:61px}
 .ff-dock>:not(.ff-orb) svg{color:var(--rf-gold)}
-.ff-dock .ff-here{opacity:.84;flex-flow:row wrap;align-content:center;column-gap:4px}.ff-here svg{flex:0 0 100%;stroke-width:2.5}
-.ff-here i{font:500 11px/1.2 Rubik;color:var(--rf-gold)}
+.ff-here svg{stroke-width:2.5}
 .ff-orb b{position:absolute;top:-19px;display:grid;place-items:center;width:53px;height:53px;border-radius:50%;border:1px solid #e5adff;color:#ffe5ff;background:radial-gradient(circle,#fffaff,#ac56d9 15%,#532873 48%,#231137 70%);box-shadow:0 0 0 4px var(--rf-frame),0 0 0 5px color-mix(in srgb,var(--rf-gold) 38%,transparent),0 0 26px #ac5ff083}
 .ff-orb svg{width:51px;height:51px;stroke-width:.85}
 .ff-orb span{margin-top:35px;font-size:min(12px,2.8vw);letter-spacing:-.1px;white-space:nowrap;direction:rtl}.ff-orb small{font:inherit;color:var(--rf-gold)}
@@ -143,7 +142,7 @@ export const ROYAL_FIRST_FRAME_MARKUP_2029 = `<div class="sod29-first-frame" dir
   + `<div class="ff-end"><a class="ff-login" href="/login" aria-label="התחברות לאזור האישי"><span class="ff-face">${PERSON}</span></a>`
   + `<span class="ff-show" aria-hidden="true">${DISPLAY}<em>תצוגה ונגישות</em></span><a class="ff-find" href="/2029/posts" aria-label="חיפוש באתר">⌕</a></div>`
   + `<nav class="ff-dock" aria-label="כניסות מהירות">`
-  + `<span class="ff-here">${COMPASS}<span>כאן</span><i>בבנייה</i></span>`
+  + `<span class="ff-here">${COMPASS}<span>כאן</span></span>`
   + `<a class="ff-tool" href="/gematria">${CALCULATOR}<span>גימטריה</span></a>`
   + `<span class="ff-orb"><b aria-hidden="true">${SEAL}</b><span>רזיאל <small>בבנייה</small></span></span>`
   + `<a href="/2029/posts">${NOW}<span>עכשיו</span></a><a href="/map">${MORE}<span>עוד</span></a>`
