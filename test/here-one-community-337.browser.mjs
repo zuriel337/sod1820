@@ -21,7 +21,7 @@ const POST = { id: 5144, wp_id: null, slug: SLUG, source: "ai", link: null, titl
 const row = over => ({ id: "10000000-0000-4000-8000-000000000001", parent_id: null, origin: "community_2029", target_type: "number", target_id: "358", status: "approved", deleted_at: null, thread_hidden_at: null,
   research_state: "discussion", intent: "תצפית", author_name: "נועה", title: null, body: "רמז קיים לבדיקה", image_url: null, gematria_claim: null, reactions: {}, created_at: "2026-12-24T10:00:00Z", ...over });
 
-async function start({ member = true, width = 390, palette = "dark", refuse = null, closed = false } = {}) {
+async function start({ member = true, width = 390, palette = "dark", refuse = null, closed = false, elsewhere = null } = {}) {
   const sent = [], uploads = [];
   const fx = await startFixture({
     supabase: async ({ url, body }) => {
@@ -31,6 +31,7 @@ async function start({ member = true, width = 390, palette = "dark", refuse = nu
       if (p === "/rest/v1/rpc/is_number_indexable") return { body: !closed };
       if (p === "/rest/v1/rpc/add_contribution") { if (refuse) return { status: 400, body: { code: "P0001", message: refuse } }; sent.push(JSON.parse(body)); return { body: JSON.stringify(NEW_ID) }; }
       if (p.startsWith("/storage/v1/object/gallery/community/")) { uploads.push(p.replace("/storage/v1/object/", "")); return { body: { Id: NEW_ID, Key: uploads.at(-1) } }; }
+      if (p === "/rest/v1/research_contributions" && /[?&]id=eq\./.test(url.search)) { const last = sent.at(-1); return { body: [elsewhere || { target_type: last.p_target_type, target_id: last.p_target_id }] }; }
       if (p === "/rest/v1/research_contributions") {
         const post = /target_type=eq\.post/.test(url.search), pending = /status=eq\.pending/.test(url.search);
         if (pending) return { body: sent.filter(s => s.p_intent !== "תגובה" && s.p_target_type === (post ? "post" : "number")).slice(-1).map(s => row({ id: NEW_ID, status: "pending", intent: s.p_intent, body: s.p_body, image_url: s.p_image_url, gematria_claim: s.p_gematria_claim, author_name: "חבר" })) };
@@ -148,5 +149,18 @@ test("a refusal by the database keeps every word, also after a reload", { timeou
     assert.match(await form.getByRole("alert").innerText(), /אי אפשר להוסיף כאן כרגע.*נשאר כאן/); await shot(s.page, "number-refused-dark");
     await s.page.reload({ waitUntil: "domcontentloaded" }); await openTab(s.page);
     assert.equal(await field("מה מתגלה כאן?").inputValue(), "המילים שלי נשארות"); assert.equal(await field("מקור, לא חובה").inputValue(), "תהלים"); assert.deepEqual(s.errors, []);
+  } finally { await s.close(); }
+});
+
+test("the same words already standing in another place: the writer hears that nothing was added here, and keeps the words", { timeout: 60000 }, async () => {
+  const s = await start({ elsewhere: { target_type: "number", target_id: "878" } });
+  try {
+    await s.page.goto(s.fx.origin + "/number/358", { waitUntil: "domcontentloaded" });
+    await openTab(s.page);
+    const form = panel(s.page).locator(".here-com-form"), body = form.getByRole("textbox", { name: "מה דעתך?" });
+    await body.fill("אותן מילים בדיוק"); await form.locator('[data-action-id="here.send"]').click();
+    await form.getByRole("alert").waitFor({ timeout: 15000 });
+    assert.match(await form.getByRole("alert").innerText(), /כבר כתבת את אותן מילים במקום אחר/);
+    assert.equal(await body.inputValue(), "אותן מילים בדיוק"); assert.equal(await form.locator('[data-state="success"]').count(), 0); assert.deepEqual(s.errors, []);
   } finally { await s.close(); }
 });
