@@ -100,6 +100,20 @@
       "token": "button:לחידושים בעולם ←",
       "to": "button:לקהילה ←",
       "where": "everywhere"
+    },
+    {
+      "kind": "removed",
+      "token": "button:ההתחלה",
+      "where": "everywhere",
+      "decisionId": "71966ee6-7868-47b8-9f95-13551800cc16",
+      "approvedBy": "ZURIEL"
+    },
+    {
+      "kind": "removed",
+      "token": "button:הסוף",
+      "where": "everywhere",
+      "decisionId": "71966ee6-7868-47b8-9f95-13551800cc16",
+      "approvedBy": "ZURIEL"
     }
   ]
 }
