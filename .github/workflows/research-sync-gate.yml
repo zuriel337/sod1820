@@ -47,7 +47,7 @@ jobs:
           sudo -u postgres psql -v ON_ERROR_STOP=1 -c "ALTER ROLE postgres WITH PASSWORD 'fixture_only'"
           sudo -u postgres createdb research_sync_fixture
           PGPASSWORD=fixture_only psql -h localhost -U postgres -d research_sync_fixture -v ON_ERROR_STOP=1 -Atqc 'select current_database()'
-      - run: node --test src/lib/research/researchSyncRuntime.test.js src/lib/research/researchSyncRecovery.test.js test/research-sync-hardening.test.mjs test/research-saved-integration-2029.test.mjs test/guest-keep-337.test.mjs test/soft-offer-337.test.mjs
+      - run: node --test src/lib/research/researchSyncRuntime.test.js src/lib/research/researchSyncRecovery.test.js test/research-sync-hardening.test.mjs test/research-saved-integration-2029.test.mjs test/guest-keep-337.test.mjs
       - name: Journal lifecycle, lossless queue bound and real-runtime properties
         run: node --test src/lib/research/researchJournalLifecycle.test.js src/lib/research/researchJournalRuntime.test.js src/lib/research/researchQueueCompaction.test.js
       - name: Execute actual migration and adversarial SQL in disposable PostgreSQL
@@ -55,6 +55,8 @@ jobs:
           PGPASSWORD: fixture_only
         run: psql -h localhost -U postgres -d research_sync_fixture -v ON_ERROR_STOP=1 -f scripts/test-research-sync.sql
       - run: npm ci
+      - name: Soft registration rules (they read the personal area, which needs the installed packages)
+        run: node --test test/soft-offer-337.test.mjs
       - name: Journeys database proposal (package 14a; applied, attacked and rolled back on its own disposable PostgreSQL)
         run: node --test test/journeys-14a-db-337.test.mjs
       - name: Install isolated mounted-provider test helper (no package/lockfile change)
