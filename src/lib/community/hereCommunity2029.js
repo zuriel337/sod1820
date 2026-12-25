@@ -94,6 +94,15 @@ export async function readOwnWaiting(place, client, userId) {
     .map(row => roomRow({ ...row, status: "approved" }, place)).filter(Boolean).map(row => ({ ...row, author: publicSpeakerName(row.author), waiting: true, likes: 0 }));
 }
 
+// The same words sent twice within a day are ONE record: the database answers with the first one. When that one stands in another place, nothing was added here,
+// and the writer hears it instead of "sent". An answer that did not arrive says nothing.
+export async function landedElsewhere(id, place, client) {
+  try {
+    const { data, error } = await client.from("research_contributions").select("target_type,target_id").eq("id", id).maybeSingle();
+    return !error && !!data && !(data.target_type === place.type && String(data.target_id) === place.id);
+  } catch { return false; }
+}
+
 // What the reader is writing now survives a refresh on this device, for this account and this place only, for a week. Text only; a chosen picture is not kept.
 const DRAFT = "sod2029:here-draft", WEEK = 7 * 86400000;
 const box = () => { try { return globalThis.localStorage || null; } catch { return null; } };
