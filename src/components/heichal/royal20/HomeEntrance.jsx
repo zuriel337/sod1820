@@ -5,6 +5,7 @@ import React,{useEffect,useRef,useState} from "react"
 import {Link} from "react-router-dom"
 import Icon from "../../experience2029/NavigationIcon2029.jsx"
 import {useLiveLocks} from "../../../lib/featureState.js"
+import {royalRoomVars,use2029Palette} from "../../../lib/palette2029.js"
 import {useThemePreset} from "../../../lib/themePreset2029.js"
 import {prefersReducedMotion} from "../../../lib/spatial/gpuCapability.js"
 import {gate,openWings,roomHref,roomOpen} from "./destinations.js"
@@ -24,7 +25,7 @@ const WIDE="(min-width:760px)"
 const walked=(top,height)=>{const t=Math.max(0,Math.min(1,(height*.9-top)/(height*.82)));return t*t}
 export default function HomeEntrance(){
  const rooms=openWings(useLiveLocks()).filter(w=>w.id!=="personal").flatMap(w=>w.items),walk=roomOpen("methods")
- const night=useThemePreset()==="dark",stage=useRef(null),[wide,widen]=useState(()=>matchMedia(WIDE).matches)
+ const night=useThemePreset()==="dark",colours=royalRoomVars(use2029Palette()),stage=useRef(null),[wide,widen]=useState(()=>matchMedia(WIDE).matches)
  useEffect(()=>{const m=matchMedia(WIDE),on=()=>widen(m.matches);m.addEventListener("change",on);return ()=>m.removeEventListener("change",on)},[])
  useEffect(()=>{
   const el=stage.current;if(prefersReducedMotion()||!window.IntersectionObserver)return
@@ -32,7 +33,7 @@ export default function HomeEntrance(){
   const near=new IntersectionObserver(([e])=>{removeEventListener("scroll",on);if(e.isIntersecting){on();addEventListener("scroll",on,{passive:true})}},{rootMargin:"120px"})
   near.observe(el);return ()=>{near.disconnect();removeEventListener("scroll",on);cancelAnimationFrame(frame)}
  },[])
- return <section id="hall21" className="home-hall29" dir="rtl" data-night={night||undefined} aria-labelledby="home-hall29">
+ return <section id="hall21" className="home-hall29" dir="rtl" data-night={night||undefined} style={colours} aria-labelledby="home-hall29">
   <Link className="hh-stage" to={gate} ref={stage} tabIndex={-1} aria-hidden="true">
    <span className="hh-walk">
     <img className="hh-far" src={night?wide?hallNight:hallNightSmall:hallDay} alt="" loading="lazy" decoding="async" draggable="false"/>

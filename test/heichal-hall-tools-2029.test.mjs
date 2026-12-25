@@ -61,6 +61,11 @@ test("the home page has one entrance to the Hall: the open rooms, the plain way 
   const home = read("src/components/heichal/royal20/HomeEntrance.jsx");
   assert.match(read("src/components/heichal/royal20/Hall.jsx"), /export \{default as HomeGates\} from "\.\/HomeEntrance\.jsx"/);
   assert.match(home, /to=\{gate\}>להיכנס להיכל</); assert.match(home, /to=\{walkHref\("",gate\)\}><Icon name="journey"/);
+  // The home page is not a room of the Hall: the shared gold and ground come with the entrance, its images are freed from the rule of the home page, and the
+  // place that is kept before it arrives has its height.
+  const css = read("src/components/heichal/royal20/homeEntrance.css"), kept = read("src/components/experience2029/royalHome337.css");
+  assert.match(home, /royalRoomVars\(use2029Palette\(\)\)/); assert.match(css, /max-inline-size:none/);
+  for (const height of ["min-block-size:726px", "min-block-size:calc(clamp(340px,102vw,480px) + 200px)"]) { assert.ok(css.includes(height), height); assert.match(kept, new RegExp(`gates-loading337 \\{[^}]*${height.replace(/[()+]/g, "\\$&")}`)); }
   assert.match(home, /prefersReducedMotion\(\)/); assert.doesNotMatch(home, /from "three"/);
 });
 test("back stands first and points right, forward stands last and points left, and both say where they lead", () => {
