@@ -4,7 +4,7 @@
 import React, { lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 import { getPostsFromSupabase } from "../../lib/supabaseApi2029.js";
-import { ReadState, fmt, useAdminRead, when } from "./adminShared2029.jsx";
+import { Fold, ReadState, Reading, fmt, useAdminRead, when } from "./adminShared2029.jsx";
 
 const AdminCipherMediaBatch2029 = lazy(() => import("./AdminCipherMediaBatch2029.jsx"));
 
@@ -20,14 +20,12 @@ const PLACES = [
 ];
 
 export default function AdminGateContent2029() {
+  const asked = typeof window !== "undefined" && window.location.hash.startsWith("#cipher-media-batch=");   // the approved package opens from its own link
   const posts = useAdminRead(() => getPostsFromSupabase({ limit: 12, page: 1, orderBy: "date" }), []);
   return <div className="adm29-gate-body" data-admin-content="true">
-    <section className="adm29-panel" aria-label="מקומות התוכן">
-      <h3>לאן הולכים</h3>
-      <div className="adm29-gates compact">{PLACES.map(p => <Link key={p.to} to={p.to} className="adm29-gate-card" style={{ textDecoration: "none" }}>
-        <span className="adm29-gate-name">{p.label}</span><span className="adm29-gate-meta">{p.note}</span>
-      </Link>)}</div>
-    </section>
+    <nav className="adm29-panel" aria-label="מקומות התוכן">
+      <ul className="adm29-places">{PLACES.map(p => <li key={p.to}><Link to={p.to}><strong>{p.label}</strong><small>{p.note}</small></Link></li>)}</ul>
+    </nav>
     <section className="adm29-panel" aria-label="פורסם לאחרונה">
       <h3>פורסם לאחרונה</h3>
       <ReadState state={posts} label="פוסטים אחרונים">{d => <>
@@ -35,13 +33,14 @@ export default function AdminGateContent2029() {
           <span><Link to={`/post/${p.slug}`}>{p.title || p.slug}</Link><small>{when(p.date)}{Array.isArray(p.categories) && p.categories.length ? ` · ${p.categories.slice(0, 2).join(" · ")}` : ""}</small></span>
           <Link className="r29-btn is-quiet" to={`/post/${p.slug}`}>פתח לעריכה</Link>
         </li>)}</ul>
-        <p className="adm29-note">{fmt(d.total)} פוסטים ציבוריים. טיוטות ופוסטים שנותבו לפורום אינם ברשימה הזו.</p>
+        <p className="adm29-note is-centred">{fmt(d.total)} פוסטים ציבוריים. טיוטות ופוסטים שנותבו לפורום אינם ברשימה הזו.</p>
       </>}</ReadState>
     </section>
-    <Suspense fallback={null}><AdminCipherMediaBatch2029 /></Suspense>
-    <section className="adm29-panel" aria-label="מדיה">
-      <h3>מדיה וגלריה</h3>
-      <p className="adm29-note">העלאה, אצירה ו־OCR קיימים בשרת (media-upload-intent, gallery-ocr, upload-image) וטרם חוברו לממשק 2029. חיבורם ממתין להחלטה על המקום: כאן או בתוך הפוסט.</p>
-    </section>
+    <div className="adm29-quiet">
+      <Fold id="cipher-media" title="64 תמונות ל־16 צפנים" start={asked} seek={asked}>{() => <Suspense fallback={<Reading label="פותח את התמונות" />}><AdminCipherMediaBatch2029 /></Suspense>}</Fold>
+      <Fold id="media" title="מדיה וגלריה">
+        <p className="adm29-note is-centred">העלאת תמונות, אצירת גלריה וקריאת טקסט מתמונה פועלות בשרת, ועדיין אין להן מסך כאן. המקום שלהן ממתין להחלטה: בשער הזה או בתוך הפוסט.</p>
+      </Fold>
+    </div>
   </div>;
 }

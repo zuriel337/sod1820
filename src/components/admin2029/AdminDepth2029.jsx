@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { CAPABILITIES, CENSUS_20261201, GATES, STATE } from "../../lib/admin2029/adminTree2029.js";
-import { fmt } from "./adminShared2029.jsx";
+import { Fold, fmt } from "./adminShared2029.jsx";
 import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 
 const FILTERS = [["all", "הכול"], ["connected", "מחובר"], ["linked", "קישור"], ["dormant", "רדום"], ["decision", "החלטה"], ["missing", "חסר"]];
@@ -14,25 +14,25 @@ export default function AdminDepth2029({ onGate }) {
     const all = Object.values(CAPABILITIES).flat();
     return Object.fromEntries(FILTERS.map(([id]) => [id, id === "all" ? all.length : all.filter(row => row.state === id).length]));
   }, []);
-  return <section className="adm29-gate" aria-label="עומק המערכת" data-admin-depth="true">
-    <div className="adm29-panel">
-      <h3>העץ האחד של מרכז הניהול</h3>
-      <p className="adm29-note">כל יכולת ניהול שנמצאה בחיי הפרויקט, משויכת לשער אחד ולבעלים הקיים שלה. אין כאן מאגר, תור או הרשאה חדשים.</p>
+  return <section className="adm29-gate" aria-labelledby="adm29-depth-title" data-admin-depth="true">
+    <header className="adm29-gate-head"><h2 id="adm29-depth-title">עומק המערכת</h2><p>כל יכולת ניהול, לפי שער ומצב</p></header>
+    <div className="adm29-depth-top">
       <div className="adm29-filter" role="group" aria-label="סינון לפי מצב">{FILTERS.map(([id, label]) => <button key={id} type="button" className="r29-chip" aria-pressed={filter === id} onClick={() => setFilter(id)} data-admin-depth-filter={id}>{label} · {counts[id]}</button>)}</div>
     </div>
     {GATES.map(gate => {
       const rows = (CAPABILITIES[gate.id] || []).filter(row => filter === "all" || row.state === filter);
       if (!rows.length) return null;
-      return <div className="adm29-panel" key={gate.id} data-admin-depth-gate={gate.id} data-adm-family={gate.id}>
-        <div className="adm29-panel-head">
-          <h3><span className="r29-medal adm29-medal" style={{ "--r29-medal": "36px" }} aria-hidden="true"><NavigationIcon2029 name={gate.icon} size={19} /></span>{gate.label}</h3>
-          <span className="adm29-row"><span className="r29-badge" dir="ltr">{gate.owner}</span><span className="r29-badge">{gate.freeze}</span><button type="button" className="r29-btn is-quiet" onClick={() => onGate(gate.id)}>פתח</button></span>
-        </div>
-        <div className="adm29-caps" style={{ borderStyle: "solid" }}><ul>{rows.map(row => <li key={row.id} data-state={row.state}>
-          <span className={`adm29-state s-${row.state}`}>{STATE[row.state].label}</span>
-          <span className="adm29-cap-label">{row.where ? <Link to={row.where}>{row.label}</Link> : row.label}</span>
-          <code dir="ltr">{row.backend}</code>
-        </li>)}</ul></div>
+      const waits = rows.filter(row => row.state === "decision" || row.state === "missing").length;
+      return <div key={gate.id} className="adm29-depth-gate" data-admin-depth-gate={gate.id} data-adm-family={gate.id}>
+        <Fold id={`depth-${gate.id}`} key={filter} start={filter !== "all"} title={<><NavigationIcon2029 name={gate.icon} size={19} /><strong>{gate.label}</strong><span>{rows.length === 1 ? "יכולת אחת" : `${rows.length} יכולות`}{waits && filter === "all" ? `, ${waits} פתוחות` : ""}</span></>}>
+          <div className="adm29-caps-list"><ul>{rows.map(row => <li key={row.id} data-state={row.state}>
+            <span className={`adm29-state s-${row.state}`}>{STATE[row.state].label}</span>
+            <span className="adm29-cap-label">{row.where ? <Link to={row.where}>{row.label}</Link> : row.label}</span>
+            <code dir="ltr">{row.backend}</code>
+          </li>)}</ul></div>
+          <p className="adm29-note is-centred">בעל הסמכות: <bdi dir="ltr">{gate.owner}</bdi> · {gate.freeze}</p>
+          <div className="adm29-row"><button type="button" className="r29-btn is-quiet" onClick={() => onGate(gate.id)}>לשער {gate.short}</button></div>
+        </Fold>
       </div>;
     })}
     <div className="adm29-panel" data-admin-census="true">
