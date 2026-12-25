@@ -2048,7 +2048,7 @@ body:not([data-theme=dark]) .study8 .quick12{--keyInk:#104782;--keyGhost:#bfd1e9
 .strip12{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:8px}
 .strip12[hidden]{display:none}
 .strip12+.strip12{margin-top:8px;grid-template-columns:repeat(3,minmax(0,1fr));padding-inline-end:62px}
-.strip12 button{gap:11px;min-height:60px;padding:6px 8px;background:var(--keyFace);border:1px solid var(--keyRule);color:var(--ink);border-radius:13px;font:450 16px/1.2 Rubik}
+.strip12 button{gap:11px;min-height:60px;padding:6px 8px;background:var(--keyFace);border:1px solid var(--keyRule);color:var(--ink);border-radius:var(--cell-round,13px);font:450 16px/1.2 Rubik}
 .strip12 button:hover,.strip12 button.on{border-color:var(--keyInk);color:var(--keyInk);background:var(--keyActive)}
 .strip12 button.on{box-shadow:inset 0 0 0 1px var(--keyInk)}
 .strip12 button.more12{display:flex;flex-direction:column;gap:6px;width:54px;background:none;border-color:transparent;font-size:14px;color:var(--keyInk)}
@@ -2080,7 +2080,7 @@ body:not([data-theme=dark]) .study8 .quick12{--keyInk:#104782;--keyGhost:#bfd1e9
  .study8 .quick12 .value8{gap:3px}
  .strip12{gap:5px}
  .strip12+.strip12{padding-inline-end:44px;margin-top:5px}
- .strip12 button{min-height:52px;gap:4px;font-size:14px;padding:3px;border-radius:10px;line-height:1.08}
+ .strip12 button{min-height:52px;gap:4px;font-size:14px;padding:3px;border-radius:var(--cell-round,10px);line-height:1.08}
  .strip12 svg{width:32px;height:32px}
  .strip12 button.more12{width:39px;font-size:13px}
  #scene8:has(.hMatrix)>p{margin-top:4px;font-size:13px}
@@ -2309,10 +2309,10 @@ body[data-theme=dark] .study8 #scene8 .hScroll{--dock13:#0d2545}
 .study8 .rail16,.study8 .modes16,.actions16,.variants16,.target16,.balance16,.trace16,.lineage16{display:flex;justify-content:center;align-items:center;gap:4px 20px;flex-wrap:wrap}
 .study8 .rail16{position:relative;isolation:isolate;width:min(100%,555px);margin:auto;display:grid;grid-template-columns:1fr 1fr 1.3fr 1fr;gap:0;direction:rtl}
 .rail16:before{content:'';position:absolute;inset:50% 0 auto;height:1px;background:linear-gradient(90deg,transparent,var(--line) 25%,var(--line) 75%,transparent);z-index:-1}
-.study8 .rail16 button{font-size:15px;background:var(--bg);box-shadow:0 0 15px var(--bg);min-height:48px;width:fit-content;justify-self:center;display:flex;flex-direction:column;gap:0;border-radius:45%;padding:3px 10px;color:var(--soft)}
+.study8 .rail16 button{font-size:15px;background:var(--bg);box-shadow:0 0 15px var(--bg);min-height:48px;width:fit-content;justify-self:center;display:flex;flex-direction:column;gap:0;border-radius:var(--cell-round,45%);padding:3px 10px;color:var(--soft)}
 .study8 .rail16 bdi,.trace16 bdi,.balance16 bdi{font:500 16px var(--vxNum);color:var(--ink)}
 .study8 .rail16 button.on,.study8 .rail16 button.on bdi{color:var(--hGold)}
-.study8 .rail16 button.on{box-shadow:0 6px 16px -12px var(--hGold),inset 0 -2px var(--hGold);background:var(--paper);border-radius:16px}
+.study8 .rail16 button.on{box-shadow:0 6px 16px -12px var(--hGold),inset 0 -2px var(--hGold);background:var(--paper);border-radius:var(--cell-round,16px)}
 .study8 .modes16 button,.actions16 button,.study8 .lineage16 button,.study8 .detail16 button{color:var(--ice);padding:4px 8px;font-size:15px;min-height:44px;gap:5px;border-radius:10px}
 .study8 .lineage16{font-size:14px;color:var(--soft);overflow-wrap:anywhere}
 .study8 .lineage16 button{overflow-wrap:anywhere;max-width:100%}

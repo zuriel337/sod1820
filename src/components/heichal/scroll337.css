@@ -5,7 +5,7 @@ html[data-room] .scroll337.scroll337{--room-ground:#f8ebc9;--room-ink:#1b1440;--
   --bg:var(--room-ground);--pageBg:var(--room-ground);--paper:var(--room-ground);--g:var(--room-gold);--gold:var(--room-gold);--hGold:var(--room-gold);--brandGold:var(--room-gold);--ice:var(--room-gold);--teal9:var(--room-gold);--sea9:var(--room-gold);--honey:var(--room-gold);--warm:var(--room-gold);--violet:var(--room-gold);
   --ink:var(--room-ink);--fg:var(--room-ink);--inkSoft:var(--room-soft);--soft:var(--room-soft);--mut:var(--room-soft);--muted:var(--room-soft);--line:#7a54144d;--line9:var(--line);--edge:var(--room-line);--room-raised:#fdf4da;
   --s29-ink:var(--room-ink);--s29-muted:var(--room-soft);--s29-surface:transparent;--s29-border:var(--room-line);
-  --glow337:radial-gradient(closest-side,#ffc4328c,#ffc4323d 62%,transparent);--seal-ink:#ffefc0;
+  --glow337:radial-gradient(closest-side,#ffc4328c,#ffc4323d 62%,transparent);--seal-ink:#ffefc0;--cell-round:0px;
   position:relative;box-sizing:border-box;margin:26px 8px 22px;padding:20px 8px 22px;color:var(--room-ink)!important;color-scheme:light;
   background:repeating-linear-gradient(0deg,#78541e0d 0 2px,transparent 2px 7px),linear-gradient(90deg,#d9bd84,#f8ebc9 5%,#fdf4da 50%,#f8ebc9 95%,#d9bd84)!important}
 html[data-room] .scroll337.scroll337::before,html[data-room] .scroll337.scroll337::after{content:"";position:absolute;inset-inline:-8px;height:14px;border-radius:9px;background:linear-gradient(180deg,#fbe7a6,#b8862f 45%,#6d4710);box-shadow:0 3px 6px #321e0073}
@@ -14,7 +14,7 @@ html[data-room] .scroll337.scroll337 :is(bdi,strong,output){font-family:Rubik,Ar
 html[data-room] .scroll337.scroll337 :is(button,summary,select):focus-visible{outline:3px solid #1b4fbf!important;outline-offset:2px}
 
 /* the seal: a disc of wax in the colour of the family, with the method's own sign in gold */
-html[data-room] .scroll337 :is(.seal337,.strip12 button>svg){--jewel:#1c4f9e;box-sizing:border-box;flex:none;display:grid;place-items:center;width:46px;height:46px;padding:11px;border-radius:50%;color:var(--seal-ink)!important;
+html[data-room] .scroll337 :is(.seal337,.strip12 svg){--jewel:#1c4f9e;box-sizing:border-box;flex:none;display:grid;place-items:center;width:46px;height:46px;padding:11px;border-radius:50%;color:var(--seal-ink)!important;
   background:radial-gradient(circle at 36% 30%,color-mix(in srgb,var(--jewel) 65%,#fff),var(--jewel) 55%,color-mix(in srgb,var(--jewel) 55%,#000));
   box-shadow:0 0 0 3px color-mix(in srgb,var(--jewel) 85%,#000),0 0 0 4px #0000001f,0 3px 6px #3c1e0073}
 html[data-room] .scroll337 .seal337 svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
@@ -32,10 +32,10 @@ html[data-room] .scroll337.scroll337 .hControl .amount13{justify-self:start;min-
 
 /* one line of the scroll: name over number, a thin rule between two cells */
 html[data-room] .scroll337.scroll337 .rail16{width:100%;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--line)}html[data-room] .scroll337.scroll337 .rail16::before{display:none}
-html[data-room] .scroll337.scroll337 .rail16 button{width:100%;min-height:58px;padding:4px 2px;border:0!important;border-inline-end:1px solid var(--line)!important;border-radius:0;box-shadow:none!important;color:var(--room-soft)!important;font:600 14px/1.25 Rubik,Arial,sans-serif;justify-content:center}
+html[data-room] .scroll337.scroll337 .rail16 button{width:100%;min-height:58px;padding:4px 2px;border:0!important;border-inline-end:1px solid var(--line)!important;box-shadow:none!important;color:var(--room-soft)!important;font:600 14px/1.25 Rubik,Arial,sans-serif;justify-content:center}
 html[data-room] .scroll337.scroll337 .rail16 button:last-child{border-inline-end:0!important}html[data-room] .scroll337.scroll337 .rail16 bdi{font-size:22px;font-weight:700;line-height:1.15}
 html[data-room] .scroll337.scroll337 .modes16{margin:6px 0 0}
-html[data-room] .scroll337.scroll337 :is(.modes16,.actions16,.dest8,.bottom8,.key12) button:not(.go16,.amount13,[aria-pressed=true]){padding:0 8px;border:0!important;border-radius:0;background:none!important;color:var(--room-ink)!important;font:500 15px/1.3 Rubik,Arial,sans-serif}
+html[data-room] .scroll337.scroll337 :is(.modes16,.actions16,.dest8,.bottom8,.key12) button:not(.go16,.amount13,[aria-pressed=true]){padding:0 8px;border:0!important;background:none!important;color:var(--room-ink)!important;font:500 15px/1.3 Rubik,Arial,sans-serif}
 
 /* the letters stand on the parchment itself */
 html[data-room] .scroll337.scroll337 #scene8 .hCell{border:0!important;border-radius:10px;background:none!important;box-shadow:none!important}
@@ -47,7 +47,7 @@ html[data-room] .scroll337.scroll337 .key12.key12{display:grid;grid-template-col
 html[data-room] .scroll337.scroll337 .sum12.sum12{display:grid;grid-template-columns:1fr;justify-items:center;justify-self:stretch;gap:0;width:100%;text-align:center}html[data-room] .scroll337.scroll337 .sum12>*{width:auto;margin:0;padding:0;justify-content:center;text-align:center}html[data-room] .scroll337.scroll337 .name12.name12{display:grid;justify-items:center;width:100%}html[data-room] .scroll337.scroll337 .name12 :is(b,small){display:block;width:100%;text-align:center!important}
 html[data-room] .scroll337.scroll337 .name12 b{font:700 18px/1.3 Rubik,Arial,sans-serif;color:var(--room-ink)!important}html[data-room] .scroll337.scroll337 .value8 bdi{font-size:32px;font-weight:700}
 html[data-room] .scroll337.scroll337 .strip12:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;width:100%;max-width:none;margin:0;padding:0;overflow:visible;border:0;border-top:1px solid var(--line);background:none}
-html[data-room] .scroll337.scroll337 .strip12 button{display:grid;grid-template:"a n" auto "a v" auto/46px minmax(0,1fr);align-content:center;align-items:center;gap:0 8px;width:100%;max-width:none;min-height:66px;margin:0;padding:6px 8px;border:0!important;border-bottom:1px solid var(--line)!important;border-inline-end:1px solid var(--line)!important;border-radius:0;background:none!important;text-align:center}
+html[data-room] .scroll337.scroll337 .strip12 button{display:grid;grid-template:"a n" auto "a v" auto/46px minmax(0,1fr);align-content:center;align-items:center;gap:0 8px;width:100%;max-width:none;min-height:66px;margin:0;padding:6px 8px;border:0!important;border-bottom:1px solid var(--line)!important;border-inline-end:1px solid var(--line)!important;background:none!important;text-align:center}
 html[data-room] .scroll337.scroll337 .strip12 button:nth-child(2n){border-inline-end:0!important}
 html[data-room] .scroll337.scroll337 .strip12 button>svg{grid-area:a}html[data-room] .scroll337.scroll337 .strip12 button>span{grid-area:n;font:600 14px/1.2 Rubik,Arial,sans-serif;color:var(--room-soft)!important}
 html[data-room] .scroll337.scroll337 .strip12 button>bdi{grid-area:v;font-size:24px;font-weight:700;line-height:1.15}html[data-room] .scroll337.scroll337 .strip12 button:not(:has(bdi))>span{grid-row:1/3}
