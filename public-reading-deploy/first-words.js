@@ -399,6 +399,8 @@ function body(facts) {
 // One small style, scoped to the block; colours are inherited from the opening shell (dark, light and parchment themes alike).
 // The words have their own names for the site's font files (the same files, already preloaded or cached; nothing more is downloaded). `optional`: a file that is
 // ready is used, and a file that arrives after the words are on screen waits for the page, so a late font never moves a line being read.
+// The words are drawn whole. On a slow device the browser painted while it was still reading them, so a list was on screen with two of its five phrases
+// and moved when the others were read. They take no paint until their last child, the empty <template>, is read; a browser without :has() skips the rule.
 const STYLE = `<style>
 @font-face{font-family:'Sod First Words';src:url(/fonts/NotoSansHebrew-Regular.woff2) format('woff2');font-weight:400;font-display:optional}
 @font-face{font-family:'Sod First Words';src:url(/fonts/NotoSansHebrew-Bold.woff2) format('woff2');font-weight:700;font-display:optional}
@@ -414,6 +416,7 @@ const STYLE = `<style>
 .sod29-first-words li{min-inline-size:0}
 .sod29-first-words a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .sod29-first-words li span{opacity:.75;font-size:14px}
+.sod29-first-words:not(:has(>template)){visibility:hidden}
 </style>`;
 
 // The page's code first replaces the document's opening shell with its own twin of it (Opening2029.jsx, the Suspense fallback) and only then
@@ -426,7 +429,7 @@ export function firstWordsHtml2029(facts) {
   try {
     const inner = facts ? body(facts) : "";
     if (!inner) return "";
-    const html = `${STYLE}<main class="sod29-first-words" data-first-words="${esc(facts.kind)}">${inner}</main>${FIRST_WORDS_KEEPER}`;
+    const html = `${STYLE}<main class="sod29-first-words" data-first-words="${esc(facts.kind)}">${inner}<template></template></main>${FIRST_WORDS_KEEPER}`;
     return Buffer.byteLength(html, "utf8") <= FIRST_WORDS_MAX_BYTES ? html : "";
   } catch { return ""; }
 }

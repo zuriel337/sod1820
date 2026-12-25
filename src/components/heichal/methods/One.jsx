@@ -11,6 +11,7 @@ import { name } from "../../../lib/research/textMethods2029/words.js";
 import { to } from "./address.js";
 import Steps2029, { around } from "../Steps2029.jsx";
 import Icon from "../../experience2029/NavigationIcon2029.jsx";
+import HallRow2029 from "../HallRow2029.jsx";
 import Keep from "./Keep.jsx";
 import LabFrame from "./LabFrame.jsx";
 import { Clock, Front, useWide } from "./Palace.jsx";
@@ -68,7 +69,8 @@ export default function One({ search, open, light }) {
     <Ask {...{ asked, ask, busy }} />{!asked && <Tries ask={ask} />}
     {said && <p className="on-read" role="status">{busy ? nowDoing(state) : [KIND[topic.kind], said.opening ? "" : name(said.expression), topic.passages.join(" · "), (!said.expression || said.opening) && topic.number ? fmt(topic.number) : ""].filter(Boolean).join(" · ")}</p>}
     {said?.opening && <p className="on-opens">{said.opening.from === "passage" ? <>חדרי האותיות נפתחים במילות הפתיחה של {said.opening.place}: <b>{name(said.expression)}</b></> : <>חדרי האותיות נפתחים במילה הראשונה בתנ״ך שזה הערך שלה: <b>{name(said.expression)}</b>, {said.opening.place}</>}</p>}
-    {said && <Keep {...{ said, at, light, q: asked }} calc={inside && ["letters", "space"].includes(at) ? calc : null} />}
+    {said && <Keep {...{ said, at, q: asked }} calc={inside && ["letters", "space"].includes(at) ? calc : null} />}
+    {!asked && <HallRow2029 title="מעבדת הגילוי · היכל המחקר" />}
     {asked && !said && <p>אין כאן מילה, פרק או מספר לחקור.</p>}
     {state.step === "failed" && <p role="alert" className="pa-wait">הטקסט לא נטען, ולכן אין עדיין פרקים ותוצאות. <button type="button" className="en-quiet" onClick={() => go(0)}>נסו שוב</button></p>}
     {(said || !asked) && <Arcade {...{ spaces, said, at, open: enter }} />}
