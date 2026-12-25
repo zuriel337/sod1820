@@ -31,3 +31,9 @@
 .sod29-workspace-research-state .sod29-workspace-follow-row form button.sod29-action{justify-content:center;border:1px solid var(--s29-line-strong);border-radius:999px}
 .sod29-frame-state.state-empty:is(.sod29-workspace-research-state *,:has(~.sod29-workspace-research-state)){display:block;border:0;background:none;box-shadow:none;padding:4px 0;text-align:center}
 .sod29-frame-state.state-empty:is(.sod29-workspace-research-state *,:has(~.sod29-workspace-research-state)) .sod29-frame-state-icon{display:none}
+/* A collection's own actions: one centred line under its items; a name field or a question takes the line above them. */
+.sod29-workspace-research-state .sod29-actions.sod29-collection-edit.sod29-collection-edit{display:flex;flex-flow:row wrap;justify-content:center;align-items:center;gap:0 14px;padding-block:6px}
+.sod29-workspace-research-state .sod29-collection-edit>:is(input,small){flex:1 0 100%;text-align:center}
+.sod29-workspace-research-state .sod29-collection-edit>small{font-size:15px;line-height:1.5}
+.sod29-workspace-research-state .sod29-collection-edit>small:empty{display:none}
+.sod29-workspace-research-state .sod29-collection-edit.sod29-collection-edit>button{flex:0 1 auto;inline-size:auto;min-inline-size:104px;margin:0;text-align:center;justify-content:center;color:var(--s29-accent-text);font:600 15px/1.3 var(--s29-font-ui,inherit)}
