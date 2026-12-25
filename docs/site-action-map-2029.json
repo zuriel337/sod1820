@@ -197,7 +197,7 @@
   {
    "id": "nav.books",
    "shown": "ספרים ומקורות",
-   "name": "ספרים ומקורות · בבנייה",
+   "name": "ספרים ומקורות",
    "textKey": "action.nav.books",
    "owner": "src/components/experience2029/SystemFrame2029.jsx",
    "on": "desktop",
@@ -6182,7 +6182,7 @@
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
-    "test/home-follow-and-links-2029.test.mjs"
+    "test/hall-open-337.test.mjs"
    ]
   },
   {
@@ -8666,7 +8666,7 @@
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
-    "test/home-follow-and-links-2029.test.mjs"
+    "test/hall-open-337.test.mjs"
    ]
   },
   {
@@ -8820,7 +8820,7 @@
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
-    "test/home-follow-and-links-2029.test.mjs"
+    "test/hall-open-337.test.mjs"
    ]
   },
   {

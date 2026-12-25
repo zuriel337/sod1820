@@ -12,6 +12,12 @@ test("no screen carries a fixed sentence that the Hall is closed", () => {
   assert.deepEqual(files("src").filter(file => !/\.test\.js$/.test(file) && stale.test(readFileSync(file, "utf8"))), []);
 });
 
+test("the open Books row is not marked as under construction; its state comes only from lock_books", () => {
+  const frame = readFileSync("src/components/experience2029/SystemFrame2029.jsx", "utf8");
+  const row = frame.match(/item\.to === "\/books" \? \{[^}]*\}/)?.[0];
+  assert.ok(row); assert.match(row, /locked: booksLocked/); assert.doesNotMatch(row, /building/);
+});
+
 test("the Hall has no closed notice of its own, and its address keeps its own shell", () => {
   for (const path of ["/heichal", encodeURI("/היכל")]) {
     assert.equal(publicReadingCapability(path), null);
