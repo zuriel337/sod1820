@@ -8,7 +8,7 @@ import { readPlaceRows } from "../../lib/community/communityDiscussion2029.js";
 import { deleteCommunityMessage, fetchCommunityMessageActions } from "../../lib/community/communityMessageActions.js";
 import { forgetLikeSummary, loadLikeSummary } from "../../lib/community/communityLikeSummaries.js";
 import { uploadCommunityAttachment, validateCommunityAttachment } from "../../lib/community/communityAttachments.js";
-import { clearHereDraft, communityThreadHref, composeHere, emptyHereDraft, hereKind, isPersonalPath, loadHereDraft, openKinds, placeHere, placeStillClosed, readOwnWaiting, saveHereDraft, sendFailure, setMemberLike } from "../../lib/community/hereCommunity2029.js";
+import { clearHereDraft, communityThreadHref, composeHere, emptyHereDraft, hereKind, isPersonalPath, landedElsewhere, loadHereDraft, openKinds, placeHere, placeStillClosed, readOwnWaiting, saveHereDraft, sendFailure, setMemberLike } from "../../lib/community/hereCommunity2029.js";
 import { publicSpeakerName } from "../../lib/publicIdentity.js";
 import UnifiedCommentRoom2029 from "../community2029/UnifiedCommentRoom2029.jsx";
 import CanonicalProgress from "../CanonicalProgress.jsx";
@@ -116,6 +116,7 @@ export default function HereCommunity2029({ surface, context, about = null, ends
       const image = !replyTo && kind.id === "image" ? await picture() : null;
       if (principal.current !== sender) return;
       const id = await within(addContribution({ ...shape(image).payload, parentId: replyTo?.id || null }));
+      if (await landedElsewhere(id, place, supabase)) { fail({ field: "body", error: "כבר כתבת את אותן מילים במקום אחר באתר היום, ולכן לא נוסף כאן דבר. אפשר לשנות מעט את המילים ולשלוח." }); return; }
       clearHereDraft(); setDraft({ ...emptyHereDraft(), method: draft.method }); setFile(null); setReplyTo(null);
       const rows = await read();
       const up = rows?.some(row => row.id === id);
