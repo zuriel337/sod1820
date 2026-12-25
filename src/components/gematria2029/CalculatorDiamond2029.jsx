@@ -11,8 +11,10 @@ import './calculatorDiamond2029.css'
 import {SectionCrossings} from './RoyalProduct2029.jsx'
 import CalculatorEqualsPreview2029 from './CalculatorEqualsPreview2029.jsx'
 import CalculatorPrivate337 from './CalculatorPrivate337.jsx'
-import StepArrow2029 from '../experience2029/StepArrow2029.jsx'
 import CalculatorHall337 from './CalculatorHall337.jsx'
+import CalculatorCrown337 from './CalculatorCrown337.jsx'
+import {numberWorldHref} from '../../lib/research/numberWorldMaterial2029.js'
+import {Link} from 'react-router-dom'
 // ZURIEL 24.12.2026: the illuminated page (the approved picture). The method artwork and the engines are the product's own.
 import './calculatorIlluminated337.css'
 import './calculatorScroll337.css'
@@ -166,6 +168,8 @@ function pendingRows(rows,text){
  }))
 }
 const regular=CLIENT_GEMATRIA_METHODS.find(item=>item.key==='רגיל')
+// The number page's arrays and cuts, read when a method is opened.
+const NumberStructures2029=React.lazy(()=>import('../number2029/NumberStructures2029.jsx'))
 const labelOf=item=>item?.publicLabel||item?.label||item?.displayLabel||item?.methodKey
 const modelOf=item=>({m:item.methodKey,v:item.computedValue})
 const locationOf=node=>{
@@ -339,26 +343,14 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
  }
  // back and forward between the methods on the board (fa3f7676): back on the right, forward on the left, and the arrow keys
  const ring=list.filter(x=>x.computedValue>0), at=ring.findIndex(x=>x.methodKey===m), before=at>0?ring[at-1]:null, after=at<0?null:ring[at+1]||null
- const steps=<nav className="steps337" aria-label="בין השיטות">
-  <button type="button" disabled={!before} onClick={()=>method(before.methodKey)}><StepArrow2029 to="previous"/><span>{before?labelOf(before):'ההתחלה'}</span></button>
-  <button type="button" disabled={!after} onClick={()=>method(after.methodKey)}><span>{after?labelOf(after):'הסוף'}</span><StepArrow2029 to="next"/></button>
- </nav>
+ const step=item=>item?{title:labelOf(item),go:()=>method(item.methodKey)}:undefined
  const details=expanded&&<div key={m} className="slot666">
-  <section className="focus666 inside666" data-fam={famOf(m)} aria-label={caption} ref={panel} tabIndex={-1}
+  <section className="focus666 inside666 crown337" data-fam={famOf(m)} aria-label={caption} ref={panel} tabIndex={-1}
    onKeyDown={event=>{if(event.key==='Escape'){event.stopPropagation();close()}}}>
-    <div className="stripTitle">
-    <button type="button" className="spaceLaunch337" onClick={room?()=>patch({wide:!state.wide}):toSpace}>
-     <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.65" aria-hidden="true"><path d="M2 7V2H7M13 2H18V7M18 13V18H13M7 18H2V13"/></svg>
-     {room?(state.wide?'יציאה ממסך מלא':'מסך מלא'):'פתח במרחב'}
-    </button>
-    <span className="sigil337" aria-hidden="true"><MethodSymbol methodKey={m}/></span>
-    <strong><bdi>{t}</bdi> · {caption} <b dir="ltr">{fmt(v)}</b></strong>
-    <button type="button" className="fold666" aria-label="סגירת הפירוט" onClick={close}>×</button>
-   </div>
-   {steps}
+    <CalculatorCrown337 methodKey={m} caption={caption} value={v} text={t} before={step(before)} after={step(after)} grid={grid} host={panel} onClose={close}/>
    <MethodTabs id={id} tab={pane} setTab={tab=>patch({tab})}/>
    <div className="pane666" role="tabpanel" id={id+'-panel'} aria-labelledby={id+'-'+pane}>
-    {pane==='calc'?<>{equals}{art}</>:pane==='learn'?meaning:<>{connections}
+    {pane==='calc'?<>{equals}{art}{!pair&&<React.Suspense fallback={null}><NumberStructures2029 key={t+'|'+m} expression={t} methodKey={m} value={v} isWord={(word,sum)=>regular.fn(word)===sum} onWordPage={(word,sum)=>open('רגיל',sum,word)} onTransfer={word=>transfer(word)}/></React.Suspense>}</>:pane==='learn'?meaning:<>{connections}
       {t&&v&&<SectionCrossings key={t+m} choice={{text:t,sourceValue:v}} basis={m} onFollow={transfer}/>}
     </>}
     {cut>0&&<><div className="cutRoutes666">
@@ -372,13 +364,22 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
      <SectionCrossings auto choice={{text:cutWord,sourceValue:cut}} basis="רגיל" onFollow={transfer}/>
      <CalculatorEqualsPreview2029 selection={{...selection,expression:cutWord,methodKey:'רגיל',methodLabel:'רגיל',resultValue:cut}} onOpenExpression={item=>transfer(item.phrase)} onOpenAll={()=>open('רגיל',cut,cutWord)}/>
     </div>}</>}
-    <div className="stripActions">
-     <button onClick={()=>patch({tab:'worlds'})}>שוות</button>
-     <button onClick={()=>navigator.clipboard?.writeText([t,caption,v,cutWord,cut].filter(Boolean).join(' · ')).then(()=>patch({copied:true})).catch(()=>patch({copied:false}))}>{state.copied?'הועתק':'העתק'}</button>
-     <button onClick={()=>open()}>דף המספר</button>
+    <div className="bar337" role="group" aria-label={'פעולות · '+caption}>
+     <div className="ways337">
+      <button type="button" onClick={()=>open()}>דף המספר</button>
+      <CalculatorHall337 expression={t} methodKey={m} label={caption} value={v} point={snapshot} quick={quick}/>
+      <Link to={numberWorldHref({value:v,kind:'findings'})}>עץ האחד</Link>
+     </div>
+     <div className="tools337">
+      <button type="button" onClick={()=>patch({tab:'worlds'})}>שוות</button>
+      <button type="button" onClick={()=>navigator.clipboard?.writeText([t,caption,v,cutWord,cut].filter(Boolean).join(' · ')).then(()=>patch({copied:true})).catch(()=>patch({copied:false}))}>{state.copied?'הועתק':'העתק'}</button>
+      <button type="button" className="spaceLaunch337" onClick={room?()=>patch({wide:!state.wide}):toSpace}>
+       <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.65" aria-hidden="true"><path d="M2 7V2H7M13 2H18V7M18 13V18H13M7 18H2V13"/></svg>
+       {room?(state.wide?'יציאה ממסך מלא':'מסך מלא'):'פתח במרחב'}
+      </button>
+      <button type="button" className="ai337" disabled={locked} onClick={onRaziel}><RoyalHeading label="בינה מלכותית"/></button>
+     </div>
     </div>
-    <CalculatorHall337 expression={t} methodKey={m} label={caption} value={v} point={snapshot} quick={quick}/>
-    <button className="r29-btn ai337" disabled={locked} onClick={onRaziel}><RoyalHeading label="בינה מלכותית"/><small>{cut?cutWord+' · '+cut:caption+' · '+fmt(v)}</small></button>
    </div>
   </section></div>
  const slot=Math.min(list.length,Math.ceil((list.findIndex(x=>x.methodKey===m)+1)/cols)*cols)
