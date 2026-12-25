@@ -1,28 +1,122 @@
-diff --git a/src/components/research/worldScroll2029.css b/src/components/research/worldScroll2029.css
-index b25cd1fcec..e24303554a 100644
---- a/src/components/research/worldScroll2029.css
-+++ b/src/components/research/worldScroll2029.css
-@@ -124,3 +124,6 @@ html .sod29-content:has(>.ws29){
- @keyframes ws29-out{from{transform:translateX(calc(100% - var(--ws-roll)))}}
- @keyframes ws29-still{from{transform:translateX(calc(var(--ws-roll) - 100%))}}
- @media(forced-colors:active){.ws29{display:none}}
-+/* The gauges at the head of the World: one line of 44px at every width. A phone shows what people research; the findings are in its sheet. */
-+.world-gauges337{display:flex;justify-content:center;gap:0 28px;block-size:44px}
-+@media (max-width:699px){.world-gauges337>:last-child{display:none!important}}
-diff --git a/src/pages/World2029Page.jsx b/src/pages/World2029Page.jsx
-index 2e82f900f8..d9163a3a61 100644
---- a/src/pages/World2029Page.jsx
-+++ b/src/pages/World2029Page.jsx
-@@ -1,3 +1,4 @@
-+import RoyalGaugeSlot2029 from "../components/gauges2029/RoyalGaugeSlot2029.jsx";
- import { OWNER_REVIEW } from "../lib/publicLaunch2029.js";
- import { verseIdentity } from "../lib/research/tanakhVerseIdentity.js";
- import { numberWorldHref } from "../lib/research/numberWorldMaterial2029.js";
-@@ -2672,6 +2673,7 @@ function CanonicalWorld() {
-     >
-       {show.get("tree") === "0" || show.get("scroll") === "0" ? null : <WorldScroll2029 />}
-       {CipherWorldContinuation2029 && new URLSearchParams(search).get("focus") === "context" ? <React.Suspense fallback={null}><CipherWorldContinuation2029 /></React.Suspense> : null}
-+      <div className="world-gauges337"><RoyalGaugeSlot2029 inline screen="world" form="trends" only /><RoyalGaugeSlot2029 inline screen="world" /></div>
-       <WorldBody />
-       <WorldReadingSelection2029 />
-       <NumbersInPlace2029 />
+diff --git a/src/components/gauges2029/RoyalGaugeSlot2029.jsx b/src/components/gauges2029/RoyalGaugeSlot2029.jsx
+index 9af7b6c360..5f034ebb9b 100644
+--- a/src/components/gauges2029/RoyalGaugeSlot2029.jsx
++++ b/src/components/gauges2029/RoyalGaugeSlot2029.jsx
+@@ -8,11 +8,12 @@ export const gaugeDrawing = load => lazy(async () => {
+   const [{ default: Gauge }, { gaugeReaders2029 }] = await Promise.all([load(), import("./gaugeReaders2029.js")]);
+   return { default: props => <Gauge readers={gaugeReaders2029} {...props} /> };
+ });
+-const Line = gaugeDrawing(() => import("./RoyalGaugeTop2029.jsx")), Stage = gaugeDrawing(() => import("./RoyalGaugeStage2029.jsx"));
++const Line = gaugeDrawing(() => import("./RoyalGaugeTop2029.jsx")), Stage = gaugeDrawing(() => import("./RoyalGaugeStage2029.jsx")), Roots = gaugeDrawing(() => import("./WorldRoots2029.jsx"));
++// The World has two lines and their words under its tree: 120px on a phone, 76px from 760px.
+ // The Home and "Now" have a stage of 64px. On a phone the latest expressions of the Home stand on a second line (the switch is at 700px, the same as in the CSS).
+-export const GAUGE_HEIGHT = 44, STAGE_HEIGHT = Object.freeze({ now: "64px", home: "clamp(64px, calc((700px - 100vw) * 999), 112px)" });
++export const GAUGE_HEIGHT = 44, STAGE_HEIGHT = Object.freeze({ now: "64px", home: "clamp(64px, calc((700px - 100vw) * 999), 112px)", world: "clamp(76px, calc((760px - 100vw) * 999), 120px)" });
+ export default function RoyalGaugeSlot2029({ inline = false, start = false, drawing = null, height = null, ...props }) {
+-  const [ready, setReady] = useState(false), ref = useRef(null), Tag = inline ? "span" : "div", stage = STAGE_HEIGHT[props.screen], Gauge = drawing || (stage ? Stage : Line);
++  const [ready, setReady] = useState(false), ref = useRef(null), Tag = inline ? "span" : "div", stage = STAGE_HEIGHT[props.screen], Gauge = drawing || (props.screen === "world" ? Roots : stage ? Stage : Line);
+   useEffect(() => {
+     let watch = null;
+     const stop = afterReadableContent2029(window.location.pathname, () => {
+diff --git a/src/components/gauges2029/WorldRoots2029.jsx b/src/components/gauges2029/WorldRoots2029.jsx
+new file mode 100644
+index 0000000000..8fed3cb854
+--- /dev/null
++++ b/src/components/gauges2029/WorldRoots2029.jsx
+@@ -0,0 +1,16 @@
++// The gauges at the roots of the World's tree (ZURIEL 337, 25.12.2026: "העץ כפי שהוא, עם המדים מתחתיו", "באנימציה עדינה כאשר קיימת פעילות אמיתית").
++// The same two lines as at the head of any other room, with the same open sheet. They stand under the tree, so the tree keeps its place and its drawing.
++// The light breathes only when the public reader names the calculators or the cipher as active in the last 24 hours, above its own floor. A failed, an old or an empty answer: no motion and no words.
++import React from "react";
++import RoyalGaugeTop2029 from "./RoyalGaugeTop2029.jsx";
++import { useHallLights } from "./HallPulse2029.jsx";
++import { lightWords } from "./hallLights2029.js";
++import "./worldRoots2029.css";
++
++export default function WorldRoots2029({ screen, readers }) {
++  const words = lightWords(useHallLights(), ["gematria", "cipher"]);
++  return <div className="wt337" data-live={words ? "" : undefined}>
++    <div className="wt337-lines"><RoyalGaugeTop2029 screen={screen} readers={readers} form="trends" only /><RoyalGaugeTop2029 screen={screen} readers={readers} /></div>
++    <p className="wt337-words">{words}</p>
++  </div>;
++}
+diff --git a/src/components/gauges2029/worldRoots2029.css b/src/components/gauges2029/worldRoots2029.css
+new file mode 100644
+index 0000000000..9f3e3af490
+--- /dev/null
++++ b/src/components/gauges2029/worldRoots2029.css
+@@ -0,0 +1,17 @@
++/* The gauges under the World's tree: no box and no border. Every line keeps its height from the first frame. Only opacity and transform move, and only while there is real activity. */
++.wt337{--wt-lamp:var(--s29-brand-gold);display:grid;align-content:start;justify-items:center;inline-size:100%}
++/* a light is not a text: on a light ground the text gold is a brown (the same lamp as in the Hall) */
++@supports (color:oklch(from red l c h)){.wt337{--wt-lamp:oklch(from var(--s29-brand-gold) .82 .15 84)}}
++.wt337-lines{display:flex;flex-direction:column;align-items:center;block-size:88px}
++.wt337 .wt337-words{margin:0;block-size:28px;font:550 14px/28px var(--s29-font-ui);color:var(--s29-muted);white-space:nowrap}
++.wt337-words:not(:empty)::before{content:"";display:inline-block;inline-size:8px;block-size:8px;margin-inline-end:8px;border-radius:50%;background:var(--wt-lamp);box-shadow:0 0 8px 1px var(--wt-lamp);vertical-align:1px}
++@media (min-width:760px){.wt337-lines{flex-direction:row;gap:36px;block-size:44px}}
++@media (prefers-reduced-motion:no-preference){
++  .sod29-root:not([data-frame-reduced-motion="true"]) .wt337[data-live] .wt337-words::before{animation:wt337-breath 5.6s ease-in-out infinite}
++  .sod29-root:not([data-frame-reduced-motion="true"]) .wt337[data-live] [data-gauge="trends"] .rg29-bead{animation:wt337-lamp 5.6s ease-in-out infinite}
++  .sod29-root:not([data-frame-reduced-motion="true"]) .wt337[data-live] [data-gauge="trends"] g:nth-of-type(n+2)>.rg29-bead{animation-delay:.7s;animation-name:wt337-soft}
++}
++@keyframes wt337-breath{0%,100%{opacity:.5}50%{opacity:1}}
++@keyframes wt337-lamp{0%,100%{transform:scale(1)}50%{transform:scale(1.7)}}
++@keyframes wt337-soft{0%,100%{opacity:.62}50%{opacity:1}}
++@media (forced-colors:active){.wt337-words:not(:empty)::before{background:Highlight;forced-color-adjust:none}}
+diff --git a/src/components/research/WorldRealm2029.jsx b/src/components/research/WorldRealm2029.jsx
+index a53d4f5c18..32f5856374 100644
+--- a/src/components/research/WorldRealm2029.jsx
++++ b/src/components/research/WorldRealm2029.jsx
+@@ -22,6 +22,7 @@ import DesignCompare2029 from "../contributor2029/hall/DesignCompare2029.jsx";
+ import { RESEARCHER_HALLS_REVIEW } from "../contributor2029/hall/hallSwitch2029.js";
+ import { InsightSaid2029 } from "./InsightLeaf2029.jsx";
+ import RevelationAxis2029 from "./RevelationAxis2029.jsx";
++import RoyalGaugeSlot2029 from "../gauges2029/RoyalGaugeSlot2029.jsx";
+ import "../experience2029/royal2029.css";
+ import "./realityTreasury2029.css";
+ import "./worldRealm2029.css";
+@@ -140,6 +141,7 @@ function Realm({ onSearch }) {
+       <TreeStage2029 label="ענפי העולם" wings={wings} focus={room} onFocus={go} seed="1820" ready={Boolean(realm)} heart={<GemValue2029 value={1820} className="r29-medal" data-long />} />
+       <TreeWalk2029 label="מעבר בין ענפי העולם" walk={[{ id: "all", title: "כל העולם" }, ...wings]} here={room || "all"} go={go} />
+     </section> : null}
++    {tree && !room ? <RoyalGaugeSlot2029 screen="world" /> : null}
+     <At.Provider value={room}><div className="wr29-rooms" data-one={room ? "yes" : undefined}>{tree ? <TreeTrunk2029 /> : null}
+     <Room id="stream" title="זרם המציאות" wide doors={<><Link to="/reality">לכל התיעודים</Link>{InsightDesk2029 && tree && <Link to={within("stream", { insight: demo ? "life" : "words" })} state={{ worldRoom: true }}>{demo ? "התובנה באתר" : "תובנה חדשה"}</Link>}{InsightDesk2029 && tree && <Link to={within("stream", { insight: "tracks" })} state={{ worldRoom: true }}>שני המסלולים והעץ</Link>}</>}>
+       <div className="wr29-pictures">{show(stream, (docs) => docs.map((doc) => (doc.url ? <Picture key={doc.id} doc={doc} /> : <InsightSaid2029 key={doc.id} doc={doc} by={doc.credit || null} />)))}</div>
+diff --git a/test/world-roots-337.test.mjs b/test/world-roots-337.test.mjs
+new file mode 100644
+index 0000000000..a9ee23b9ba
+--- /dev/null
++++ b/test/world-roots-337.test.mjs
+@@ -0,0 +1,31 @@
++// The gauges under the World's tree (ZURIEL 337, 25.12.2026): the tree keeps its place, and the light moves only for real activity.
++import test from "node:test";
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++import { hallLights, lightWords } from "../src/components/gauges2029/hallLights2029.js";
++const read = f => readFileSync(new URL(`../src/components/${f}`, import.meta.url), "utf8");
++const realm = read("research/WorldRealm2029.jsx"), css = read("gauges2029/worldRoots2029.css"), roots = read("gauges2029/WorldRoots2029.jsx"), slot = read("gauges2029/RoyalGaugeSlot2029.jsx");
++
++test("the gauges stand after the whole tree and before the rooms, only while the whole tree is shown", () => {
++  const tree = realm.indexOf('className="wr29-tree"'), end = realm.indexOf("</section> : null}", tree), seat = realm.indexOf('<RoyalGaugeSlot2029 screen="world" />'), rooms = realm.indexOf('className="wr29-rooms"');
++  assert.ok(tree > 0 && end > tree && seat > end && rooms > seat);
++  assert.match(realm, /\{tree && !room \? <RoyalGaugeSlot2029 screen="world" \/> : null\}/);
++  assert.match(slot, /Roots = gaugeDrawing\(\(\) => import\("\.\/WorldRoots2029\.jsx"\)\)/, "loaded on demand");
++});
++test("the place is kept before the gauges load", () => {
++  assert.match(slot, /world: "clamp\(76px, calc\(\(760px - 100vw\) \* 999\), 120px\)"/);
++});
++test("words and motion only for an activity the public reader names in the last day", () => {
++  const now = Date.now(), day = { version: 1, state: "measured", hours: 24, to: new Date(now).toISOString(), sections: [{ section: "calculator", views: 29 }], totals: {} };
++  const say = p => lightWords(hallLights(p, now), ["gematria", "cipher"]);
++  assert.equal(say(day), "פעילות במחשבון ביממה האחרונה");
++  assert.equal(say({ ...day, sections: [] }), null);
++  assert.equal(say({ ...day, hours: 168 }), null);
++  assert.equal(say({ ...day, to: new Date(now - 5 * 3600000).toISOString() }), null);
++  assert.equal(say(null), null);
++  assert.match(roots, /data-live=\{words \? "" : undefined\}/);
++  const moving = css.split("\n").filter(l => /animation:|animation-name:/.test(l));
++  assert.equal(moving.length, 3);
++  for (const l of moving) assert.match(l, /data-frame-reduced-motion="true"[^{]*\.wt337\[data-live\]/);
++  assert.ok(css.indexOf("prefers-reduced-motion:no-preference") < css.indexOf("animation:"));
++});
