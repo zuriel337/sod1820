@@ -27,7 +27,8 @@ export default function CalculatorHall337({ expression, methodKey, label, value,
     const entry = shell.rememberDeparture?.(href) || location.key;
     const saved = point?.();
     // The quick calculator is a drawer over another page; it has its own slot.
-    if (saved) research.viewReturn.remember(quick ? "calculator-drawer" : "calculator", entry, saved);
+    // offset:null restores the page's own scroll; aligning by the method panel moves a press made far below it.
+    if (saved) research.viewReturn.remember(quick ? "calculator-drawer" : "calculator", entry, { ...saved, offset: null });
     research.viewReturn.remember("number", entry, { text: expression, key: methodKey, root: value });
     const root = String(value);
     const selection = { entityType: "number", entityId: root, expression, method: methodKey, resultValue: value, focusKind: "calculation" };
