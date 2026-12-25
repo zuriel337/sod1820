@@ -160,7 +160,7 @@ function Meeting({ axis, items, at, pick, station, whole = false }) {
   }, [rays, risen, wide, whole]);
   const { focus } = axis, place = whole ? "h-" : "", holding = (ray) => at && ray.rows.some((row) => !row.own && (row.item.id === at || row.more?.some((one) => one.id === at)));
   const branches = whole && !wide ? [...rays].sort((a, b) => BRANCHES.indexOf(a.key) - BRANCHES.indexOf(b.key)) : null, ray1 = branches && (branches.find((ray) => ray.key === chosen) || branches.find(holding) || branches[0]);
-  return <div className="rv29-meeting" id={whole ? "rv-heart" : undefined} data-whole={whole || undefined} ref={box}>
+  return <div className="rv29-meeting" id={whole ? "rv-heart" : undefined} data-whole={whole || undefined} data-narrow={branches ? "" : undefined} ref={box}>
     {threads.length > 0 && <svg className="rv29-threads" aria-hidden="true">{threads.map((one) => <path key={one.kind} data-kind={one.kind} d={one.d} />)}</svg>}
     <div className="rv29-core" data-words={focus.words ? "" : undefined}>{focus.words ? <><InsightLeaf2029 text={focus.words} numbers={focus.wordNumbers} data-size="open" /><p className="rv29-line"><span className="rv29-when">{focus.status}</span></p></> : <Heart focus={focus} />}</div>
     {risen && <div className="rv29-risen">{station(risen)}</div>}
