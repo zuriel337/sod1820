@@ -11,6 +11,7 @@ const UID = "11111111-1111-4111-8111-111111111111";
 const OTHER = "22222222-2222-4222-8222-222222222222";
 const IMG = uid => `https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/gallery/community/${uid}/33333333-3333-4333-8333-333333333333.png`;
 const base = { p_intent: "תגובה", p_origin: "community_2029", p_body: "שלום", p_target_type: "home", p_target_id: "community", p_parent_id: null, p_title: null, p_gematria_claim: null, p_author_name: null, p_image_url: null };
+const CLOSED = Object.freeze({ number: false, post: false, topic: false, book: false, journey: false });
 const open = Object.freeze({ number: true, post: true, topic: true, book: true, journey: true });
 const GEM = Object.freeze({ value: 358, claim: "משיח", method: "רגיל" });
 const D = (b, o = {}) => placeContributionDecision(b, "uid" in o ? o.uid : UID, { ...PLACE_RULES, write: o.write || PLACE_WRITE });
@@ -30,8 +31,9 @@ function before(body) {
     || !(body.p_author_name === null || typeof body.p_author_name === "string" && body.p_author_name.length <= 200));
 }
 
-test("closed by default, one table, and it agrees with the discussion model", () => {
-  assert.ok(Object.isFrozen(PLACE_WRITE) && Object.values(PLACE_WRITE).every(v => v === false));
+test("open exactly where the database guard has a public reader, one table, and it agrees with the discussion model", () => {
+  assert.ok(Object.isFrozen(PLACE_WRITE));
+  assert.deepEqual({ ...PLACE_WRITE }, { number: true, post: true, topic: true, book: false, journey: false });
   assert.deepEqual(Object.keys(PLACE_WRITE).sort(), [...PLACE_TYPES].sort());
   assert.deepEqual({ ...DISCUSSION_WRITE }, { ...PLACE_WRITE }, "the client table and the worker table must be the same table");
   assert.deepEqual([...PLACE_KINDS], ["תגובה", "תצפית", "חידוש", "מקור", "קשר", "גימטריה"]);
@@ -56,14 +58,14 @@ test("the two old doors accept exactly what they accepted before (a matrix of 2,
   };
   let n = 0;
   const walk = (keys, acc) => {
-    if (!keys.length) { n++; const body = { ...acc }; assert.equal(D(body).ok, before(body), JSON.stringify(body).slice(0, 160)); return; }
+    if (!keys.length) { n++; const body = { ...acc }; assert.equal(D(body, { write: CLOSED }).ok, before(body), JSON.stringify(body).slice(0, 160)); return; }
     const [k, ...rest] = keys;
     for (const v of vary[k]) walk(rest, { ...acc, [k]: v });
   };
   // a full cross product is ~10^9: take the product over the shape fields, and vary the rest one at a time around the valid base
   walk(["p_intent", "p_target_type", "p_target_id", "p_gematria_claim", "p_image_url"], { ...base });
   for (const k of ["p_origin", "p_parent_id", "p_author_name", "p_title", "p_body"]) for (const v of vary[k]) {
-    for (const [t, i] of [["home", "community"], ["post", "5147"], ["number", "358"]]) { n++; const b = { ...base, p_target_type: t, p_target_id: i, [k]: v }; assert.equal(D(b).ok, before(b), k + "=" + String(v).slice(0, 20)); }
+    for (const [t, i] of [["home", "community"], ["post", "5147"], ["number", "358"]]) { n++; const b = { ...base, p_target_type: t, p_target_id: i, [k]: v }; assert.equal(D(b, { write: CLOSED }).ok, before(b), k + "=" + String(v).slice(0, 20)); }
   }
   for (const extra of [{ x: 1 }, { author_user_id: UID }]) { const b = { ...base, ...extra }; assert.equal(D(b).ok, false); assert.equal(before(b), false); }
   const { p_title, ...short } = base; assert.equal(D(short).ok, false); assert.equal(before(short), false);
@@ -98,7 +100,7 @@ test("an answer is always a plain comment, and a closed type stays closed even w
   for (const k of [{ p_intent: "תצפית" }, { p_intent: "גימטריה", p_gematria_claim: GEM }, { p_intent: "מקור", p_image_url: IMG(UID) }]) assert.equal(into(k, open).ok, false);
   assert.equal(D({ ...base, p_target_type: "journey", p_target_id: "a", p_intent: "תצפית" }, { write: { ...open, journey: false } }).ok, false);
   assert.equal(D({ ...base, p_target_type: "number", p_target_id: "358", p_intent: "תצפית" }, { write: { ...open, number: false } }).ok, false);
-  assert.equal(D({ ...base, p_target_type: "number", p_target_id: "358" }, { write: PLACE_WRITE }).ok, false, "even a plain comment: closed");
+  assert.equal(D({ ...base, p_target_type: "number", p_target_id: "358" }, { write: CLOSED }).ok, false, "even a plain comment: closed");
 });
 
 test("gematria shape: exactly {value, claim, method}, a positive whole number, readable text", () => {
@@ -138,7 +140,7 @@ test("the serialised copy (what the worker really runs) decides exactly like the
     { ...base, p_target_type: "topic", p_target_id: "x", p_intent: "מקור", p_image_url: IMG(UID) }, { ...base, p_target_type: "journey", p_target_id: "a#st-1", p_intent: "תצפית" },
     { ...base, p_target_type: "number", p_target_id: "358", p_intent: "שאלה" }, { ...base, p_title: "t" }, { ...base, p_origin: "x" }];
   for (const b of bodies) assert.deepEqual(detached(b, UID, rules), placeContributionDecision(b, UID, { ...PLACE_RULES, write: open }), JSON.stringify(b).slice(0, 90));
-  assert.equal(detached({ ...base, p_target_type: "number", p_target_id: "358" }, UID, JSON.parse(JSON.stringify(PLACE_RULES))).ok, false, "closed travels closed");
+  assert.equal(detached({ ...base, p_target_type: "book", p_target_id: "ahavat-torah" }, UID, JSON.parse(JSON.stringify(PLACE_RULES))).ok, false, "closed travels closed");
 });
 
 test("the SQL proposal and the worker agree on the kinds, the host and the folder rule, grant nothing, and roll back everything it creates", () => {

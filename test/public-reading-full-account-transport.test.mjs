@@ -740,19 +740,31 @@ test('a post that is not public, missing or ambiguous takes no comment, and noth
 });
 test('a post comment of any other shape stays refused (target id, origin, intent, extra fields, size, parent)',async()=>{
  for(const body of [{...postBody,p_target_id:'05144'},{...postBody,p_target_id:'5144/../x'},{...postBody,p_target_id:5144},{...postBody,p_target_id:'12345678901'},
-   {...postBody,p_target_type:'topic'},{...postBody,p_origin:'broadcast'},{...postBody,p_intent:'שאלה'},{...postBody,p_title:'t'},{...postBody,p_image_url:'https://x.invalid/a.png'},
+   {...postBody,p_target_type:'book'},{...postBody,p_origin:'broadcast'},{...postBody,p_intent:'שאלה'},{...postBody,p_title:'t'},{...postBody,p_image_url:'https://x.invalid/a.png'},
    {...postBody,p_body:'x'.repeat(6001)},{...postBody,p_body:'  '},{...postBody,author_user_id:b},{...postBody,p_parent_id:'not-a-uuid'}]){
   const w=worker({role:'user',fetchAction:postsFetch([{id:5144}])});
   assert.equal((await w.request('/rest/v1/rpc/add_contribution',{body})).status,403,JSON.stringify(body).slice(0,80));
   assert.ok(!w.calls.some(r=>r.url.endsWith('/add_contribution')));
  }
 });
-test('every non-comment kind and every other place stays refused while PLACE_WRITE is closed (337, 25.12.2026)',async()=>{
+test('an open place passes each kind on exactly as it was written; a wrong shape stops here (337, 25.12.2026)',async()=>{
+ const claim={value:358,claim:'משיח',method:'רגיל'};
+ for(const [type,id] of [['number','358'],['topic','x'],['post','5144']]) for(const intent of ['תגובה','תצפית','חידוש','מקור','קשר','גימטריה']){
+  const body={...postBody,p_intent:intent,p_gematria_claim:intent==='גימטריה'?claim:null,p_target_type:type,p_target_id:id};
+  const w=worker({role:'user',fetchAction:postsFetch([{id:5144}])});
+  assert.equal((await w.request('/rest/v1/rpc/add_contribution',{body})).status,200,type+' '+intent);
+  assert.deepEqual(await w.calls.find(r=>r.url.endsWith('/add_contribution')).clone().json(),body);
+  const bad=worker({role:'user',fetchAction:postsFetch([{id:5144}])});
+  assert.equal((await bad.request('/rest/v1/rpc/add_contribution',{body:{...body,p_image_url:'https://example.com/a.png'}})).status,403);
+  assert.ok(!bad.calls.some(r=>r.url.endsWith('/add_contribution')));
+ }
+});
+test('a place whose entry is closed refuses every kind, even a plain comment (337, 25.12.2026)',async()=>{
  const kinds={תצפית:null,חידוש:null,מקור:null,קשר:null,גימטריה:{value:358,claim:'משיח',method:'רגיל'}};
  const bodies=[];
- for(const [intent,claim] of Object.entries(kinds)) for(const [type,id] of [['post','5144'],['number','358'],['topic','x'],['book','ahavat-torah'],['journey','a#st-1']])
+ for(const [intent,claim] of Object.entries(kinds)) for(const [type,id] of [['book','ahavat-torah'],['journey','a#st-1'],['home','community']])
   bodies.push({...postBody,p_intent:intent,p_gematria_claim:claim,p_target_type:type,p_target_id:id});
- bodies.push({...postBody,p_target_type:'number',p_target_id:'358'},{...postBody,p_target_type:'journey',p_target_id:'a'});   // even a plain comment: only chat and a public post are open
+ bodies.push({...postBody,p_target_type:'book',p_target_id:'x'},{...postBody,p_target_type:'journey',p_target_id:'a'});   // even a plain comment
  for(const body of bodies){
   const w=worker({role:'user',fetchAction:postsFetch([{id:5144}])});
   assert.equal((await w.request('/rest/v1/rpc/add_contribution',{body})).status,403,JSON.stringify(body).slice(0,90));

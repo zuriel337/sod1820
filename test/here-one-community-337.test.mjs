@@ -1,5 +1,5 @@
 // "כאן · קהילה אחת" (ZURIEL 25.12.2026, 337): the rules of taking part from any place. One record per addition, the place comes from the address, a private room gives no
-// place, a kind opens for a place only with its server guard, and nothing but the writer's own words and the named facts is sent.
+// place, a place opens only together with its server guard, and nothing but the writer's own words and the named facts is sent.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -28,11 +28,10 @@ test("the private rooms and the control room give no place, even with a number i
   assert.equal(placeHere({ surface: "control", href: "/2029/control", focus: { value: 358 } }), null);
 });
 
-test("as shipped: a post takes a plain comment (the live call), every other place is read only, an unknown place takes nothing", () => {
-  assert.deepEqual(openKinds(POST).map(k => k.id), ["say"]);
-  for (const place of [NUMBER, { type: "topic", id: "x" }, { type: "book", id: "x" }, { type: "journey", id: "x" }, { type: "life", id: "1" }, null]) assert.deepEqual(openKinds(place), []);
-  assert.match(composeHere("hint", { body: "x" }, { place: NUMBER }).error, /עוד לא נפתחה/);
-  assert.match(composeHere("hint", { body: "x" }, { place: POST }).error, /עוד לא נפתחה/, "only the plain comment is live on a post");
+test("as shipped: a number, a post and a topic take all seven kinds; a book and a journey are read only, an unknown place takes nothing", () => {
+  for (const place of [NUMBER, POST, { type: "topic", id: "x" }]) assert.equal(openKinds(place).length, 7, place.type);
+  for (const place of [{ type: "book", id: "x" }, { type: "journey", id: "x" }, { type: "life", id: "1" }, null]) assert.deepEqual(openKinds(place), []);
+  for (const kind of ["say", "hint"]) assert.match(composeHere(kind, { body: "x" }, { place: { type: "book", id: "x" } }).error, /עוד לא נפתחה/);
 });
 
 test("a comment is one community row on its own place, with nothing else in it", () => {
@@ -42,25 +41,10 @@ test("a comment is one community row on its own place, with nothing else in it",
   assert.match(composeHere("say", { body: "א".repeat(6001) }, { place: POST }).error, /ארוך מדי/);
 });
 
-// The same rules once a place is open: the module is loaded again with the one switch turned on in memory. The repository's own switch stays off (community-places-337).
-const opened = async () => {
-  const { registerHooks } = await import("node:module");
-  const hooks = registerHooks({ load(url, context, next) {
-    const out = next(url, context);
-    return /placeContributionPolicy2029\.js\?open/.test(url) ? { ...out, source: String(out.source).replace("number: false, post: false", "number: true, post: true") } : out;
-  }, resolve(spec, context, next) {
-    const out = next(spec, context);
-    return /\.js\?open/.test(context.parentURL || "") && /(communityDiscussion2029|placeContributionPolicy2029)\.js$/.test(out.url) ? { ...out, url: out.url + "?open" } : out;
-  } });
-  try { return await import("../src/lib/community/hereCommunity2029.js?open"); } finally { hooks.deregister(); }
-};
-
-test("when a place opens, all seven kinds become existing intents, and each asks only for what makes it checkable", async () => {
-  const here = await opened();
-  assert.deepEqual(here.openKinds(NUMBER).map(k => k.label), ["תגובה", "רמז", "גימטריה", "תובנה", "תמונה", "תיעוד", "קשר"]);
-  assert.deepEqual(here.openKinds({ type: "topic", id: "x" }), [], "each place type opens on its own");
+test("in an open place all seven kinds become existing intents, and each asks only for what makes it checkable", () => {
+  assert.deepEqual(openKinds(NUMBER).map(k => k.label), ["תגובה", "רמז", "גימטריה", "תובנה", "תמונה", "תיעוד", "קשר"]);
   const about = { expression: "משיח", method: "רגיל", value: 358 };
-  const send = (kind, draft, extra) => here.composeHere(kind, { ...here.emptyHereDraft(), ...draft }, { place: NUMBER, about, ...extra });
+  const send = (kind, draft, extra) => composeHere(kind, { ...emptyHereDraft(), ...draft }, { place: NUMBER, about, ...extra });
   assert.equal(send("hint", { body: "רמז", source: "תהלים ע״ח" }).payload.body, "רמז\n\nעל: משיח, רגיל, 358\nמקור: תהלים ע״ח");
   assert.equal(send("insight", { body: "תובנה" }, { about: null }).payload.body, "תובנה", "no empty lines");
   assert.equal(send("link", { body: "א" }).field, "to");
@@ -74,18 +58,19 @@ test("when a place opens, all seven kinds become existing intents, and each asks
   assert.equal(send("gem", { body: "א", phrase: "נחש", method: "רגיל" }).field, "phrase", "no value from the engine, no claim");
   const gem = send("gem", { body: "א", phrase: " נחש ", method: "רגיל" }, { value: 358 }).payload;
   assert.deepEqual(gem.gematriaClaim, { value: 358, claim: "נחש", method: "רגיל" }); assert.equal(gem.imageUrl, null);
-  for (const kind of here.HERE_KINDS) if (kind.id !== "say" && kind.id !== "image") assert.equal(ROOM_KIND_LABEL[kind.intent] || kind.intent, kind.label, kind.id + " is named in the room as it was chosen");
+  for (const kind of HERE_KINDS) if (kind.id !== "say" && kind.id !== "image") assert.equal(ROOM_KIND_LABEL[kind.intent] || kind.intent, kind.label, kind.id + " is named in the room as it was chosen");
 });
 
-test("the screen and the gateway share one table, and everything the screen composes is a shape the gateway admits once the place is open", async () => {
+test("the screen and the gateway share one table, and everything the screen composes is a shape the gateway admits once the place is open", () => {
   assert.equal(PLACE_WRITE, PLACE_RULES.write);
-  const here = await opened(), uid = "00000000-0000-4000-8000-000000000001", image = "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/gallery/community/" + uid + "/10000000-0000-4000-8000-000000000009.jpg";
+  const uid = "00000000-0000-4000-8000-000000000001", image = "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/gallery/community/" + uid + "/10000000-0000-4000-8000-000000000009.jpg";
   const draft = { body: "מילים", phrase: "נחש", method: "רגיל", source: "מקור", credit: "דנה", when: "2026-12-24", to: "דוד" }, rules = { ...PLACE_RULES, write: { number: true } };
-  for (const kind of here.HERE_KINDS) {
-    const p = here.composeHere(kind.id, draft, { place: NUMBER, about: { expression: "משיח", method: "רגיל", value: 358 }, value: 358, image }).payload;
+  for (const kind of HERE_KINDS) {
+    const p = composeHere(kind.id, draft, { place: NUMBER, about: { expression: "משיח", method: "רגיל", value: 358 }, value: 358, image }).payload;
     const call = { p_intent: p.intent, p_origin: p.origin, p_body: p.body, p_target_type: p.targetType, p_target_id: p.targetId, p_parent_id: null, p_title: null, p_gematria_claim: p.gematriaClaim, p_author_name: null, p_image_url: p.imageUrl };
     assert.deepEqual(placeContributionDecision(call, uid, rules), { ok: true, route: "place", type: "number", id: "358" }, kind.id);
-    assert.equal(placeContributionDecision(call, uid, PLACE_RULES).ok, false, kind.id + " is refused as shipped");
+    assert.equal(placeContributionDecision(call, uid, PLACE_RULES).ok, true, kind.id + " is admitted as shipped");
+    assert.equal(placeContributionDecision({ ...call, p_target_type: "book", p_target_id: "x" }, uid, PLACE_RULES).ok, false, kind.id + " is refused in a book");
   }
 });
 

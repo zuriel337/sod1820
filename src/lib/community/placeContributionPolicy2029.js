@@ -1,6 +1,6 @@
 // ONE source of truth for what may be written INTO A PLACE of the site (ZURIEL 25.12.2026, «כאן · קהילה אחת», 337). No imports: the public-reading transport worker and
 // the client read the same table, so opening a place type is ONE reviewed commit (flip its PLACE_WRITE entry), and only after the server guard
-// (supabase/proposed/here-one-community-337-20261225) is applied and verified. Everything is closed by default.
+// (supabase/proposed/here-one-community-337-20261225) is applied and verified. A number, a post and a topic are open together with that guard (337, 25.12.2026); a book and a journey have no public reader in the database yet and stay closed.
 //
 // The worker runs as serialised source (buildPublicReadingWorker), so the decision is ONE self-contained function that takes its rules as an argument; the rules travel
 // in the worker's policy object like every other table of the worker.
@@ -9,7 +9,7 @@
 //   this file / transport.js  SHAPE only: who may be asked to write what where. It cannot know whether a place is public or a method key is registered.
 //   the server guard (SQL)    the truth: public place, account, kind shape, registered method, the writer's own folder for a picture.
 // The old paths stay exactly as they were: a plain comment into the Community chat (home/community) and into a public post.
-export const PLACE_WRITE = Object.freeze({ __proto__: null, number: false, post: false, topic: false, book: false, journey: false });
+export const PLACE_WRITE = Object.freeze({ __proto__: null, number: true, post: true, topic: true, book: false, journey: false });
 export const PLACE_KINDS = Object.freeze(["תגובה", "תצפית", "חידוש", "מקור", "קשר", "גימטריה"]);
 export const PLACE_BODY_MAX = 6000;
 export const PLACE_STORAGE_HOST = "linswmnnkjxvweumprav.supabase.co";

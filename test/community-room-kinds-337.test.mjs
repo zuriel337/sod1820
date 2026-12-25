@@ -116,8 +116,8 @@ test("the room draws the kind, the title, the gematria and the picture in the sa
   assert.match(out, /מערכת כי לה׳ המלוכה/);
 });
 
-test("display only: writing stays closed everywhere and the transport, the guard and the SQL are untouched", () => {
-  assert.ok(Object.values(PLACE_WRITE).every(v => v === false));
+test("the room's projection only reads; where writing is open is the one shared table", () => {
+  assert.deepEqual(Object.keys(PLACE_WRITE).filter(type => PLACE_WRITE[type]), ["number", "post", "topic"]);
   assert.doesNotMatch(read("src/lib/community/communityDiscussion2029.js").split("// ── Room projection")[1], /addContribution|\.insert\(|\.rpc\(|\.update\(|\.upsert\(|\.delete\(/);
   assert.doesNotMatch(read("src/components/community2029/UnifiedCommentRoom2029.jsx"), /dangerouslySetInnerHTML|<script/);
 });
