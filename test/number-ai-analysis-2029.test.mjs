@@ -34,7 +34,7 @@ test("no provider call on render: analyze only inside click handler", () => {
 });
 
 test("three modes (owner 23.12.2026): regular and Gemini for everyone, deep for an account only; again reuses the contract", () => {
-  assert.match(comp, /numberReading: \{ subject, request, mode \}/);
+  assert.match(comp, /numberReading: \{ subject, request, mode, onText \}/);
   assert.match(comp, /<button \{\.\.\.ask\("regular"\)\}>\{busy === "regular" \? "מנתח…" : "ניתוח"\}<\/button>\s*<button \{\.\.\.ask\("gemini"\)\}>\{busy === "gemini" \? "מנתח…" : "ניתוח Gemini"\}<\/button>/, "both are offered to everyone");
   assert.match(comp, /\{user\?\.id \? <button \{\.\.\.ask\("deep"\)\}>\{busy === "deep" \? "מעמיק…" : "ניתוח עמוק"\}<\/button> : null\}/, "deep is for an account only");
   assert.equal([...comp.matchAll(/ask\("(?:regular|gemini|deep)"\)/g)].length, 3, "three modes and no fourth");
@@ -83,7 +83,7 @@ test("Hebrew route boundary migration: token match, new migration only, routing 
 test("every answer is a full one: summary first, the rest of the same answer on demand; no short or long variant", () => {
   assert.doesNotMatch(comp, /\blong\b|longMode/);
   assert.match(comp, /const memoKey = `\$\{mode\}\|\$\{subject\}`;/);
-  assert.match(comp, /<details><summary>הניתוח המלא<\/summary>/);
+  assert.match(comp, /<details open=\{open\}><summary>הניתוח המלא<\/summary>/);
   assert.match(comp, /ניתוח בינה מלאכותית · רזיאל/);
   const lib = read("src/lib/aiAnalysis.js");
   assert.match(lib, /if \(numberReading\) return getAiAnalysis\(\{ kind: "number", again, surface, numberReading \}\);/);
@@ -91,7 +91,7 @@ test("every answer is a full one: summary first, the rest of the same answer on 
 });
 
 test("a request shows its stage and real seconds, and an answer that arrives after the visitor moved on is not shown on the wrong number", () => {
-  assert.match(comp, /<p role="status">\{waiting \? "מחכה לנתוני המספר" : "קורא את הנתונים המאומתים וכותב את הניתוח"\} · \{seconds\} שניות<\/p>/);
+  assert.match(comp, /<p role="status">\{waiting \? "מחכה לנתוני המספר" : live\?\.mode === busy \? "כותב את הניתוח" : "קורא את הנתונים המאומתים וכותב את הניתוח"\} · \{seconds\} שניות<\/p>/);
   assert.match(comp, /if \(shown\.current\.subject !== subject\) return;/);
   assert.ok(comp.indexOf("sessionMemo.set(memoKey, out)") < comp.indexOf("if (shown.current.subject !== subject) return;"));
 });
@@ -134,4 +134,12 @@ test("guest quota: the note and the registration invitation reuse the existing w
   assert.match(comp, /\/login\?returnTo=/);
   assert.match(comp, /הירשם בחינם/);
   assert.doesNotMatch(comp, /^import .*\.css/m);
+});
+
+test("shown while written (owner 25.12.2026): the partial text is never memoised as a reading, and a failed \"another angle\" keeps the earlier one", () => {
+  assert.match(comp, /if \(out\) \{ sessionMemo\.set\(memoKey, out\); if \(written\) readWhileWritten\.current\.add\(memoKey\); \}/);
+  assert.equal([...comp.matchAll(/sessionMemo\.set\(/g)].length, 1);
+  assert.match(comp, /if \(sessionMemo\.has\(memoKey\) \|\| raw\?\.error === "refusal"\) setLive\(null\);/);
+  assert.match(comp, /live\?\.mode === mode && live\.subject === subject/, "text written for one number is not shown on another");
+  assert.doesNotMatch(comp, /aria-live/, "the progress line announces; the growing text is not read out piece by piece");
 });

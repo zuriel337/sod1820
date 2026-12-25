@@ -20,7 +20,7 @@ const edgePath = new URL("../supabase/functions/ai-analyze/index.ts", import.met
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 
 // ── fake world ────────────────────────────────────────────────────────────────────────────────────────────────────────
-const world = { gate: null, gateCalls: [], rpcCalls: [], models: [], modelBodies: [], tokenRows: [], lookupRows: [], profiles: {}, metatron: 0, sim: false, usage: new Map(), quotaChecks: [], authUser: null, role: "user", budgetHolds: [], budgetSettles: [] };
+const world = { gate: null, gateCalls: [], rpcCalls: [], models: [], modelBodies: [], tokenRows: [], modelHeaders: [], lookupRows: [], profiles: {}, metatron: 0, sim: false, usage: new Map(), quotaChecks: [], authUser: null, role: "user", budgetHolds: [], budgetSettles: [] };
 // Stateful stand-in for ai_quota_check / the gate budget (same rules as the live function: admin and an empty identity are not limited; the unit is taken atomically).
 const spendUnit = (identity, tier, limit) => {
   if (!identity) return { allowed: true, used: 0, limit: null, tier: "unknown" };
@@ -104,10 +104,28 @@ globalThis.fetch = async (input, init = {}) => {
     const next = world.models.shift() ?? { text: "" };
     if (next.disconnect) throw new Error("test transport interruption");
     if (next.status) return new Response("err", { status: next.status });
+    world.modelHeaders.push(Object.fromEntries(new Headers(init.headers)));
+    if (body.stream) return modelStream(next);
     return jsonResponse({ content: [{ type: "text", text: next.text }], usage: next.usage ?? { input_tokens: 100, output_tokens: 50 }, stop_reason: next.stop ?? "end_turn" });
   }
   return jsonResponse([]);
 };
+
+// The provider's streamed answer, cut into small pieces that split words and multi-byte letters. `cut` drops the closing events.
+function modelStream(next) {
+  const usage = next.usage ?? { input_tokens: 100, output_tokens: 50 };
+  const events = [
+    { type: "message_start", message: { usage: { input_tokens: usage.input_tokens, output_tokens: 1 } } },
+    { type: "content_block_start", index: 0, content_block: { type: "thinking" } },
+    { type: "content_block_delta", index: 0, delta: { type: "thinking_delta", thinking: "מחשבה 999" } },
+    { type: "content_block_start", index: 1, content_block: { type: "text" } },
+    ...(next.text.match(/[\s\S]{1,7}/g) || []).map((text) => ({ type: "content_block_delta", index: 1, delta: { type: "text_delta", text } })),
+    ...(next.cut ? [] : [{ type: "message_delta", delta: { stop_reason: next.stop ?? "end_turn" }, usage: { input_tokens: null, output_tokens: usage.output_tokens } }, { type: "message_stop" }]),
+  ];
+  const bytes = new TextEncoder().encode(events.map((e) => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join(""));
+  let at = 0;
+  return new Response(new ReadableStream({ pull(c) { if (at >= bytes.length) return c.close(); c.enqueue(bytes.slice(at, at += 33)); } }), { status: 200, headers: { "content-type": "text/event-stream" } });
+}
 
 test.before(async () => {
   globalThis.Deno = { env: { get: (k) => env[k] ?? "" }, serve: (fn) => { handler = fn; } };
@@ -121,7 +139,7 @@ test.before(async () => {
 test.after(() => { globalThis.fetch = realFetch; });
 
 const reset = (patch = {}) => {
-  Object.assign(world, { nameRpc:null, noHold:false, lostReply:false, pending:new Map(), gate: null, gateCalls: [], rpcCalls: [], models: [], modelBodies: [], tokenRows: [], metatron: 0, context: null, phraseCount: 49, countReads: [],
+  Object.assign(world, { nameRpc:null, noHold:false, lostReply:false, pending:new Map(), gate: null, gateCalls: [], rpcCalls: [], models: [], modelBodies: [], modelHeaders: [], tokenRows: [], metatron: 0, context: null, phraseCount: 49, countReads: [],
     lookupRows: { default: lookup("כוס יין", "מי ימלוך", "ליקוי", "יוסף", "המלכה ליהוה") }, profiles: {}, sim: false, usage: new Map(), quotaChecks: [], authUser: null, role: "user", serviceBudget: null, budgetHolds: [], budgetSettles: [] }, patch);
 };
 // The platform sets cf-connecting-ip on every request (live logs, 6,170/6,170); a test passes null to simulate its absence.
@@ -403,20 +421,94 @@ test("handler: the prompt carries the live count and this number's definitions o
   assert.ok(NUMBER_READING_STYLE.length < 900);
 });
 
-test("handler: an answer that breaks the rules twice is not shown, no stock sentence replaces it, and no unit is spent", async () => {
-  const bad = "המספר רומז ל־999 דברים. והוא גם 888 ועוד 777.";
-  reset({ sim: true, models: [{ text: bad }, { text: bad }] });
+test("handler: an answer that breaks the rules is not written again, no stock sentence replaces it, and no unit is spent", async () => {
+  reset({ sim: true, models: [{ text: "המספר רומז ל־999 דברים. והוא גם 888 ועוד 777." }, { text: FULL }] });
   const res = await call(numBody(), { "cf-connecting-ip": "203.0.113.62" });
   assert.deepEqual([res.analysis, res.error], [null, "truncated"]);
-  assert.equal(world.modelBodies.length, 2);
-  assert.equal(world.tokenRows.length, 2, "both calls stay in the cost log");
+  assert.equal(world.modelBodies.length, 1, "one click is one write");
+  assert.equal(world.tokenRows.length, 1, "the call stays in the cost log");
   assert.equal(world.usage.get("v:v-n1~num:n") || 0, 0);
-  reset({ sim: true, models: [{ text: bad }, { text: FULL }] });
-  assert.equal((await call(numBody(), { "cf-connecting-ip": "203.0.113.63" })).analysis, FULL, "the second attempt can still succeed");
+  assert.equal(world.pending.size, 0);
 });
 
 test("handler: a failed count read says nothing about a count and does not stop the reading", async () => {
   reset({ sim: true, phraseCount: null, models: [{ text: FULL }] });
   assert.equal((await call(numBody(), { "cf-connecting-ip": "203.0.113.64" })).analysis, FULL);
   assert.doesNotMatch(world.modelBodies[0].messages[0].content, /ספירת המאגר/);
+});
+
+// ── shown while it is written (ZURIEL 25.12.2026) ─────────────────────────────────────────────────────────────────────
+const callStream = async (body, ip) => {
+  const res = await handler(new Request("https://fake.test/functions/v1/ai-analyze", { method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": ip, accept: "text/event-stream" }, body: JSON.stringify(body) }));
+  assert.match(res.headers.get("content-type"), /^text\/event-stream/);
+  assert.equal(res.headers.get("access-control-allow-origin"), "*");
+  const events = (await res.text()).split("\n\n").filter(Boolean).map((block) => {
+    const [name, data] = block.split("\n");
+    return { name: name.slice("event: ".length), data: JSON.parse(data.slice("data: ".length)) };
+  });
+  const shown = [];
+  for (const { name, data } of events) if (name === "text") shown.push(data.add != null ? (shown.at(-1) || "") + data.add : data.text);
+  assert.equal(events.filter((e) => e.name === "done").length, 1);
+  assert.equal(events.at(-1).name, "done", "the answer is the last event");
+  return { shown, done: events.at(-1).data };
+};
+
+test("the models of the number page: Haiku 5.5 at low effort; the deep one on Sonnet 5.6 with the provider's fallback; no other surface changes", async () => {
+  reset({ sim: true, authUser: UID_N, role: "user", models: [{ text: FULL }, { text: FULL }, { text: FULL }] });
+  await call(numBody(), asUserN);
+  await call(numBody({ mode: "deep" }), asUserN);
+  await call({ kind: "verse", subject: "376", facts: "x", fast: true, visitor_id: "v-other" }, asUserN);
+  const [regular, deep, other] = world.modelBodies;
+  assert.deepEqual([regular.model, regular.output_config, regular.fallbacks, regular.thinking, regular.stream], ["claude-haiku-5-5", { effort: "low" }, undefined, undefined, undefined]);
+  assert.equal(world.modelHeaders[0]["anthropic-beta"], undefined);
+  assert.deepEqual([deep.model, deep.output_config, deep.fallbacks, world.modelHeaders[1]["anthropic-beta"]], ["claude-sonnet-5-6", { effort: "low" }, "default", "server-side-fallback-2026-07-01"]);
+  assert.deepEqual([other.model, other.output_config], ["claude-haiku-4-5", undefined]);
+  assert.deepEqual(world.budgetHolds.map((h) => h.p_model).slice(0, 2), ["claude-haiku-5-5", "claude-sonnet-5-6"], "the site budget prices the model that is called");
+});
+
+test("stream: the reader sees only finished, checked sentences while it is written; the last event is the ordinary answer", async () => {
+  const text = `# כותרת\n\n${FULL}\n\nהמספר גם רומז ל־999 דברים. ובדרך זו אתה משיח. וזה סוף הקריאה.`;
+  reset({ sim: true, models: [{ text, usage: { input_tokens: 700, output_tokens: 900 } }] });
+  const { shown, done } = await callStream(numBody(), "203.0.113.80");
+  assert.equal(world.modelBodies[0].stream, true);
+  assert.equal(world.modelBodies.length, 1);
+  assert.ok(shown.length >= 2, "more than one step before the end");
+  for (const step of shown) {
+    assert.doesNotMatch(step, /999|אתה משיח|כותרת|מחשבה/);
+    assert.match(step, /[.!?]$/, "never a cut sentence");
+    assert.ok(done.analysis.startsWith(step), "what was shown stays");
+  }
+  assert.equal(done.analysis, `${FULL}\n\nוזה סוף הקריאה.`);
+  assert.deepEqual([done.reading_contract, done.reading_kind, done.model], [NUMBER_READING_CONTRACT, "number", "claude-haiku-5-5"]);
+  assert.equal(world.usage.get("v:v-n1~num:n"), 1);
+  assert.deepEqual([world.budgetSettles[0].p_outcome, world.budgetSettles[0].p_in, world.budgetSettles[0].p_out], ["ok", 700, 900]);
+});
+
+test("stream: a broken stream, a refusal, a rule-breaking answer and a spent quota end with an error event and spend no unit", async () => {
+  for (const [model, error, outcome] of [
+    [{ text: FULL, cut: true }, "provider_stream", "unknown"],
+    [{ text: FULL, stop: "refusal" }, "refusal", "unknown"],
+    [{ text: "המספר רומז ל־999 דברים. והוא גם 888 ועוד 777." }, "truncated", "ok"],
+    [{ status: 503, text: "" }, "anthropic_503", "not_billed"],
+  ]) {
+    reset({ sim: true, models: [model] });
+    const { done } = await callStream(numBody(), "203.0.113.81");
+    assert.deepEqual([done.analysis, done.error], [null, error]);
+    assert.equal(world.usage.size, 0, `${error}: no unit`);
+    assert.equal(world.pending.size, 0, `${error}: hold released`);
+    assert.equal(world.budgetSettles[0].p_outcome, outcome, error);
+  }
+  reset({ sim: true });
+  world.usage.set("v:v-n1~num:n", 3);
+  const spent = await callStream(numBody(), "203.0.113.82");
+  assert.deepEqual([spent.done.error, spent.shown.length, world.modelBodies.length], ["quota", 0, 0]);
+});
+
+test("stream: Gemini answers as one event, written once; without the header nothing changes", async () => {
+  reset({ sim: true });
+  const { shown, done } = await callStream(numBody({ mode: "gemini" }), "203.0.113.83");
+  assert.deepEqual([shown.length, done.engine, done.analysis], [0, "gemini", FULL]);
+  reset({ sim: true, models: [{ text: FULL }] });
+  assert.equal((await call(numBody(), { "cf-connecting-ip": "203.0.113.84" })).analysis, FULL);
+  assert.equal(world.modelBodies[0].stream, undefined);
 });

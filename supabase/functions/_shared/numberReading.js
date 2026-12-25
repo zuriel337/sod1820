@@ -8,6 +8,21 @@ export const NUMBER_READING_KIND = "number";
 export const NUMBER_READING_SURFACE = "number-page:ai-reading";
 export const NUMBER_READING_FLAG = "lock_number_reading";
 
+// The models of the number page only (ZURIEL 25.12.2026, speed). Every other surface keeps the server's general models. `gemini` keeps GEMINI_MODEL.
+// A model without a row in api_pricing is refused by the site budget (service_budget_unpriced): the two rows come before this code is deployed.
+export const NUMBER_READING_MODELS = Object.freeze({ regular: "claude-haiku-5-5", deep: "claude-sonnet-5-6" });
+export const NUMBER_READING_EFFORT = "low";
+// The request fields a number reading adds to the model call. A declined deep reading is retried by the provider on its own fallback model;
+// claude-haiku-5-5 has no such fallback.
+export function numberReadingModelOptions(request) {
+  const deep = request?.mode === "deep";
+  return {
+    model: deep ? NUMBER_READING_MODELS.deep : NUMBER_READING_MODELS.regular,
+    body: { output_config: { effort: NUMBER_READING_EFFORT }, ...(deep ? { fallbacks: "default" } : {}) },
+    headers: deep ? { "anthropic-beta": "server-side-fallback-2026-07-01" } : {},
+  };
+}
+
 // Three modes (ZURIEL 23.12.2026): `regular` (Claude) and `gemini` are open to everyone and share one daily counter; `deep` is for a registered account and has
 // its own counter. Guest: 3 a day, then the invitation to register. Registered: 20 a day and 3 deep. Admin is not metered here. The address ceiling bounds a guest
 // who keeps changing the visitor id; it is wider than one guest because a mobile network puts many people behind one address. The service-wide budget
@@ -129,7 +144,6 @@ export const NUMBER_READING_STYLE = "\n\nסגנון חובה לניתוח מספ
   "4. אל תיתן לספרה או למספר משמעות שלא סופקה, ואל תוסיף מספר שלא סופק.\n" +
   "5. כמה ביטויים שווים למספר: רק לפי ״ספירת המאגר״ אם סופקה. אל תזכיר כמות אחרת.\n" +
   "6. לפני הסיום קרא שוב את התשובה ותקן כתיב, מין ומספר.";
-export const NUMBER_READING_RETRY = "\n\nתיקון חובה: הטיוטה הקודמת לא עמדה בכללים. כתוב מחדש בעברית תקנית בלבד, בלי כותרות, בלי מספר שלא סופק ובלי אות משפה אחרת.";
 
 const nrHasNumber = (text, root) => new RegExp(`(?<![\\d.,])${root}(?![\\d]|[.,]\\d)`).test(String(text ?? ""));
 // "במאגר 46 ביטויים מאומתים בערך 358." — a count written into a text on one day is not today's count.
@@ -159,9 +173,9 @@ const NR_ABOUT_READER = /(?:^|[\s"״(])(?:אתה|אתם|אתן|הינך|הנך)\
 function nrForeign(sentence, supplied) {
   return (sentence.match(NR_WORD) || []).some((w) => /[^\p{Script=Hebrew}\p{M}]/u.test(w) && !(supplied.has(w)));
 }
-// What the reader sees: plain paragraphs. Heading lines and design marks are removed, and a sentence that breaks a rule is dropped whole instead of paying for
-// another model call. When less than half of the text is left the answer is not good enough: null, and the caller asks once more or fails without spending a unit.
-export function cleanNumberReading(value, { supplied = "", blocked = () => false } = {}) {
+// What the reader sees: plain paragraphs. Heading lines and design marks are removed, and a sentence that breaks a rule is dropped whole. There is no second
+// model call (ZURIEL 25.12.2026): when less than half of the text is left the answer is not good enough (null) and no unit is spent.
+export function filterNumberReading(value, { supplied = "", blocked = () => false } = {}) {
   const words = new Set(String(supplied).match(NR_WORD) || []);
   let all = 0, kept = 0;
   const lines = String(value ?? "").replace(/\r/g, "").split("\n").map((raw) => {
@@ -174,6 +188,9 @@ export function cleanNumberReading(value, { supplied = "", blocked = () => false
       return good;
     }).join(" ").trim();
   });
-  if (!kept || kept * 2 < all) return null;
-  return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  return { text: lines.join("\n").replace(/\n{3,}/g, "\n\n").trim(), all, kept };
+}
+export function cleanNumberReading(value, rules) {
+  const { text, all, kept } = filterNumberReading(value, rules);
+  return !kept || kept * 2 < all ? null : text;
 }
