@@ -4,6 +4,7 @@ import React, { useContext, useState } from "react";
 import { Link } from "react-router-dom";
 import DiscoveryTicker2029 from "./DiscoveryTicker2029.jsx";
 import DiscoveryAxis2029 from "./DiscoveryAxis2029.jsx";
+import TimeWindow2029 from "./TimeWindow2029.jsx";
 import { DISCOVERY_POST, DISCOVERY_SCENES } from "./discoveryScenes2029.js";
 import { publicPostUnitHref } from "../../lib/publicPostUrls.js";
 import { SystemFeedContext2029 } from "./systemFeedContext2029.js";
@@ -58,7 +59,8 @@ export default function DiscoverySection2029() {
   if (!feed) return <><DiscoveryAxis2029 /><DiscoveryTicker2029 /></>;
   return <div className="dt29-majesty" dir="rtl">
     <div className="dt29-crest"><Crown /></div>
-    <p className="dt29-intro">אירועי התקופה, רמזי התורה והקשרים ביניהם</p>
+    <TimeWindow2029 />
+    <details className="dt29-more"><summary>אירועי התקופה, רמזי התורה והקשרים ביניהם</summary>
     {focus ? <div className="dt29-grid">
       <article className="dt29-feature" id="discovery-focus" aria-live="polite">
         <div className="dt29-date"><span>✧ {focus.code ? "קוד המציאות" : focus.family ? "משפחת המספרים" : "מוקד הגילוי"}</span>
@@ -93,5 +95,6 @@ export default function DiscoverySection2029() {
         </div>)}
       </details>
     </div>
+    </details>
   </div>;
 }

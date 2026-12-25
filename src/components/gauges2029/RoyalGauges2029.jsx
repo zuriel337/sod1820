@@ -3,13 +3,29 @@
 // and two sizes: "line" (36px high, for the top of a screen) and "panel" (the open sheet). A panel is drawn at the real width of its place, 1 unit = 1 pixel, so
 // its words keep their size on a phone.
 import React, { useId, useLayoutEffect, useRef, useState } from "react";
-import { DAY_NAMES, PEOPLE_LIGHTS, he, monthLabel, turnOf } from "./gaugeModels2029.js";
+import { DAY_NAMES, PEOPLE_LIGHTS, he, monthLabel, trendName, turnOf } from "./gaugeModels2029.js";
 
 const TAU = Math.PI * 2, share = (a, b) => (b > 0 ? Math.min(1, a / b) : 0);
 const at = (cx, cy, r, turn) => [cx + Math.sin(turn * TAU) * r, cy - Math.cos(turn * TAU) * r];
 const Svg = ({ w, h, children, className = "" }) => <svg className={`rg29-svg ${className}`} viewBox={`0 0 ${w} ${h}`} width={w} height={h} style={{ "--ratio": w / h }} aria-hidden="true" focusable="false">{children}</svg>;
 const Bead = ({ x, y, r = 3, beat = false }) => <g className={beat ? "rg29-bead is-beat" : "rg29-bead"} style={{ transformOrigin: `${x}px ${y}px` }}><circle cx={x} cy={y} r={r * 2.5} className="rg29-halo" /><circle cx={x} cy={y} r={r} className="rg29-light" /></g>;
 const Gold = ({ id, across = false }) => <defs><linearGradient id={id} x1="0" y1={across ? "0" : "1"} x2={across ? "1" : "0"} y2="0"><stop offset="0" className="rg29-g0" /><stop offset="1" className="rg29-g1" /></linearGradient></defs>;
+
+/** What people research: every number or expression is a light on a beam, the first of them in the middle and the highest. The height is the place in the list, never a count. */
+export function TrendsGauge({ facts, size, wide }) {
+  const id = useId(), line = size === "line", { numbers, phrases } = facts.trends, all = numbers.length ? numbers : phrases, W = line ? 62 : Math.min(wide, 560), H = line ? 36 : 250;
+  const count = line ? 5 : W < 400 ? 5 : 7, own = facts.lead || facts.own, shown = all.slice(0, count), mine = own && shown.findIndex(x => (x.phrase || x.n) === (own.phrase || own.n)), last = shown.at(-1).place, foot = H - (line ? 3 : 22), top = line ? 7 : 62, step = (W - (line ? 8 : 64)) / Math.max(1, count - 1);
+  const x = i => W / 2 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * step, y = p => top + (last > 1 ? (p - 1) / (last - 1) : 0) * (foot - top) * .6;
+  return <Svg w={W} h={H}><Gold id={id} />
+    <path d={`M${line ? 1 : 12},${foot}Q${W / 2},${foot + (line ? 3 : 14)} ${W - (line ? 1 : 12)},${foot}`} className="rg29-branch" />
+    {shown.map((t, i) => { const lit = own ? i === mine : i === 0, [cx, cy] = [x(i), y(t.place)]; return <g key={t.phrase || t.n}>
+      <line x1={cx} x2={cx} y1={foot} y2={cy} className={lit ? "rg29-pole is-lit" : "rg29-pole"} stroke={lit ? `url(#${id})` : undefined} strokeWidth={line ? 2 : lit ? 3 : 2} />
+      <Bead x={cx} y={cy} r={line ? 1.5 : lit ? 5 : 3.4} beat={!line && lit} />
+      {line ? null : <text x={cx} y={cy - 20} className={lit ? "rg29-num" : "rg29-num is-small"} fontSize={t.phrase ? 15 : lit ? 32 : W < 400 ? 18 : 21}>{trendName(t)}</text>}
+      {!line && t.turn ? <path d={t.turn > 0 ? `M${cx - 5},${cy + 24}l5,-8 5,8z` : `M${cx - 5},${cy + 16}l5,8 5,-8z`} className="rg29-turnmark" /> : null}
+    </g>; })}
+  </Svg>;
+}
 
 /** 0 · The arc of the searches: gold for the calculators, sapphire for the cipher, one half circle for the week. It is read from the right, like the page. */
 export function SearchesGauge({ facts, size, wide }) {
@@ -162,7 +178,7 @@ export function StatesGauge({ facts, size }) {
     {size === "line" ? null : <span className="rg29-keys">{seen.map(s => <span key={s.id}><i data-state={s.id} /><bdi>{he(s.count)}</bdi> {s.label}</span>)}</span>}</span>;
 }
 
-const FORMS = { searches: SearchesGauge, word: WordGauge, people: PeopleGauge, total: TotalGauge, ring: RingGauge, pulse: PulseGauge, trend: TrendGauge, clock: ClockGauge, stages: StagesGauge, figure: FigureGauge, week: WeekGauge, states: StatesGauge };
+const FORMS = { trends: TrendsGauge, searches: SearchesGauge, word: WordGauge, people: PeopleGauge, total: TotalGauge, ring: RingGauge, pulse: PulseGauge, trend: TrendGauge, clock: ClockGauge, stages: StagesGauge, figure: FigureGauge, week: WeekGauge, states: StatesGauge };
 export default function RoyalGauge2029({ form, facts, size = "panel", hour = null }) {
   const Form = FORMS[form], ref = useRef(null), [wide, setWide] = useState(0), panel = size === "panel";
   useLayoutEffect(() => {

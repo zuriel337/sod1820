@@ -1,0 +1,26 @@
+{
+  "note": "Manager desk only, loaded on demand. Read-only photograph of public.channel_updates on 24.12.2026. Counts are exact. Samples are cut to a short line, with links, emails and phone numbers removed and no writer names. Nothing here is opened to the public.",
+  "groups": [
+    {
+      "id": "blaze-888", "label": "בלייז 888", "status": "private", "total": 599, "last30": 263, "since": "2026-11-06", "last": "2026-12-24",
+      "kinds": [["תמונה", 386], ["הודעה קצרה", 151], ["הודעה ארוכה", 62]],
+      "flag": "511 מהשורות מסומנות group_source_intake_public, אבל הערוץ עצמו private",
+      "about": "גימטריה באנגלית, חישובי מספרים (888, 861), תמונות של חישובים ותובנות מתמטיות.",
+      "samples": ["Perfection = 358 (English Standard (Jewish)) · Perfection = 111 (English Ordinal) · Perfection = 666 (English Gematria)", "861 = T41 = 41 × 42 / 2 · 861 + 27 = 888 · 24 × 37 = 888", "יהי פאי ויחס הזהב רציונליים מכיוון שהם מסוגלים לבטל זה את זה…"]
+    },
+    {
+      "id": "ki-la-hamelucha-gematria", "label": "כי לה׳ המלוכה", "status": "private", "total": 7, "last30": 2, "since": "2026-09-24", "last": "2026-12-03",
+      "kinds": [["תמונה", 3], ["הודעה ארוכה", 2], ["הודעה קצרה", 2]],
+      "flag": "כל 7 השורות private; אין שורה שסומנה לפתיחה ציבורית",
+      "about": "סיכומי פנינים שהאתר עצמו כתב מהגילוי היומי ומתורת הרמז (לא הודעות חוקרים).",
+      "samples": ["פנינים מהגילוי היומי — 1237 ו־566", "פנינים מתורת הרמז — מפת המציאות באתר סוד 1820", "רמזי ה״גאולה = 45״ ממשיכים…"]
+    },
+    {
+      "id": "sfot-vheker", "label": "שפות וחקר", "status": "live", "total": 24, "last30": 3, "since": "2026-08-07", "last": "2026-12-07",
+      "kinds": [["הודעה קצרה", 19], ["הודעה ארוכה", 4], ["תמונה", 1]],
+      "flag": "19 מ־24 השורות כבר במצב live בערוץ; חלקן שיחה עם רזיאל ולא ממצא",
+      "about": "שיחה חופשית על שפה, הגייה וגימטריה, והסברי חישוב קצרים.",
+      "samples": ["כל זה שלא הוגים את האות ע׳ כבר צריך להשפיע על הגימטריה…", "צריך להבין גם את הקשרים המתמטיים בין מילים לבין משמעויות…", "כדי לחשב את המספר הזה בראש, דייסון לא השתמש בנוסחאות מסובכות…"]
+    }
+  ]
+}

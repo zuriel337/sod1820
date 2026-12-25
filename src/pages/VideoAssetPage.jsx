@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
 import { Navigate, Link, useParams } from "react-router-dom";
 import { supabase } from "../lib/supabase.js";
 import { applySeo, clearUnifiedVideoJsonLd, setUnifiedVideoJsonLd } from "../lib/seo.js";
@@ -137,7 +138,7 @@ export default function VideoAssetPage() {
   if (state.loading) return <div style={{ minHeight: "60vh", display: "grid", placeItems: "center", color: P.inkSoft }}>טוען סרטון…</div>;
   if (state.error || !asset) return <div style={{ direction: "rtl", maxWidth: 780, margin: "60px auto", padding: 24, color: P.ink }}>
     <h1>הסרטון לא נמצא</h1><p style={{ color: P.inkSoft }}>הקישור אינו קיים או שהמדיה אינה ציבורית.</p>
-    <Link to="/world">חזרה לעולם</Link>
+    <Link to="/world"><NavigationIcon2029 name="back" size={18} /> חזרה לעולם</Link>
   </div>;
 
   const series = Array.isArray(asset.series_keys) ? asset.series_keys : [];

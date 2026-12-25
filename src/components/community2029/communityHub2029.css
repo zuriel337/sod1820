@@ -1,0 +1,13 @@
+/* Functional acceptance preview only: structure and spacing, no palette, cards or motion. The royal visual language is applied later. */
+.hub29{display:grid;gap:12px;max-width:760px;margin-inline:auto;padding:12px}
+.hub29-note{font-size:.85rem}
+.hub29-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hub29-bar input[type=search]{flex:1 1 180px;min-height:40px;padding:0 10px}
+.hub29-bar [role=tablist]{display:flex;flex-wrap:wrap;gap:6px}
+.hub29-bar button{min-height:36px;padding:0 10px}
+.hub29-bar button[aria-selected=true]{font-weight:700;text-decoration:underline}
+.hub29-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.hub29-item{display:grid;gap:4px}
+.hub29-meta{display:flex;gap:8px;flex-wrap:wrap;font-size:.8rem}
+.hub29-item h3{margin:4px 0}
+.hub29-result{font-size:.9rem}

@@ -1,0 +1,90 @@
+{
+ "latest_groups": [
+  {
+   "value": 1237,
+   "is_anchor": true,
+   "latest_at": "2026-12-24T17:31:56.624541+00:00",
+   "credit_name": "סלי מור",
+   "credit_slug": "sali-mor",
+   "total_count": 3,
+   "members": [
+    {
+     "id": "a9bcb35a-0925-4faa-8c3d-418e462882e1",
+     "value": 1237,
+     "method": "רגיל",
+     "phrase": "תיקון כל התיקונים",
+     "created_at": "2026-12-24T17:31:56.624541+00:00",
+     "method_label": "רגיל"
+    },
+    {
+     "id": "70b1c56b-a034-4d38-9d3f-050954b83327",
+     "value": 1237,
+     "method": "רגיל",
+     "phrase": "מתוקן בעץ הדעת",
+     "created_at": "2026-12-24T15:44:29.439172+00:00",
+     "method_label": "רגיל"
+    }
+   ]
+  },
+  {
+   "value": 2368,
+   "is_anchor": false,
+   "latest_at": "2026-12-10T10:29:47.37142+00:00",
+   "credit_name": "סלי מור",
+   "credit_slug": "sali-mor",
+   "total_count": 2,
+   "members": [
+    {
+     "id": "36acbdee-3d21-4209-ae12-54e323fd9e3f",
+     "value": 2368,
+     "method": "רגיל",
+     "phrase": "המחדש בטובו בכל יום תמיד מעשה בראשית סוד יהוה",
+     "created_at": "2026-12-10T10:29:47.37142+00:00",
+     "method_label": "רגיל"
+    }
+   ]
+  },
+  {
+   "value": 1186,
+   "is_anchor": false,
+   "latest_at": "2026-12-09T00:46:40.719581+00:00",
+   "credit_name": "יצחק שחר קנדרו",
+   "credit_slug": "shachar-kandro",
+   "total_count": 4,
+   "members": [
+    {
+     "id": "3bad6694-fda8-4666-8344-f37258ce4b78",
+     "value": 1186,
+     "method": "רגיל",
+     "phrase": "בחירות לכנסת",
+     "created_at": "2026-12-09T00:46:40.719581+00:00",
+     "method_label": "רגיל"
+    },
+    {
+     "id": "e347b5d8-29f5-4b6c-a926-dd521706cee1",
+     "value": 1186,
+     "method": "רגיל",
+     "phrase": "גוש הימין חמישים וחמש",
+     "created_at": "2026-12-09T00:43:14.939472+00:00",
+     "method_label": "רגיל"
+    },
+    {
+     "id": "6f606146-adcb-47ed-aec4-04e9e4134666",
+     "value": 1186,
+     "method": "רגיל",
+     "phrase": "ממשלת שינוי",
+     "created_at": "2026-12-09T00:43:14.939472+00:00",
+     "method_label": "רגיל"
+    },
+    {
+     "id": "5695bc3b-2eef-48d2-a0ec-8b610e2cd958",
+     "value": 1186,
+     "method": "רגיל",
+     "phrase": "ממשלת השמאל",
+     "created_at": "2026-12-09T00:43:14.939472+00:00",
+     "method_label": "רגיל"
+    }
+   ]
+  }
+ ]
+}

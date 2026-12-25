@@ -1,4 +1,5 @@
 import React, { lazy, Suspense, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import StepArrow2029 from "../experience2029/StepArrow2029.jsx";
 import BookFullscreenButton2029 from "./BookFullscreenButton2029.jsx";
 import CanonicalProgress from "../CanonicalProgress.jsx";
 import { publicBookReadingLocation2029, publicBookReadingHref2029 } from "../../lib/research/bookPublicReadingLocation2029.js";
@@ -189,10 +190,10 @@ export default function BookSourceReader2029({ manifest, researchRows = [], publ
         </div>
 
         <form className="book-reader29-page-nav" onSubmit={submitPage} aria-label={`מעבר בין עמודי ${manifest.title}`} data-book-reader-secondary>
-          <button type="button" disabled={page <= 1} onClick={() => openPage(page - 1)}>→ הקודם</button>
+          <button type="button" disabled={page <= 1} onClick={() => openPage(page - 1)}><StepArrow2029 to="previous" /> הקודם</button>
           <label htmlFor={`book-reader29-page-${manifest.slug}`}><span>עמוד</span><input id={`book-reader29-page-${manifest.slug}`} inputMode="numeric" min="1" max={manifest.pdfPages} value={draftPage} onChange={event => setDraftPage(event.target.value)} /></label>
           <button type="submit">פתח</button>
-          <button type="button" disabled={page >= manifest.pdfPages} onClick={() => openPage(page + 1)}>הבא ←</button>
+          <button type="button" disabled={page >= manifest.pdfPages} onClick={() => openPage(page + 1)}>הבא <StepArrow2029 to="next" /></button>
         </form>
 
         {!locationIssue ? <a className="book-reader29-external" href={pdfPageUrl} target="_blank" rel="noreferrer" data-book-reader-secondary>פתח את עמוד {page} בחלון נפרד ↗</a> : null}

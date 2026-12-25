@@ -72,7 +72,7 @@
 .rg29-scene:hover .rg29-under{color:var(--rg-ink)}
 :is(#rg29 #rg29-seat,.rg29-turn){flex:none;display:grid;place-items:center;inline-size:44px;block-size:44px;margin:0;padding:0;border:0!important;background:none!important;box-shadow:none!important;cursor:pointer}
 .rg29-turn svg{fill:none;stroke:var(--rg-soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.rg29-turn:hover svg{stroke:var(--rg-ink)}
-:is(#rg29 #rg29-seat,.rg29-scene,.rg29-turn,.rg29-latest a,.rg29-pick button):focus-visible{outline:2px solid var(--s29-focus-ring);outline-offset:-1px}
+:is(#rg29 #rg29-seat,.rg29-scene,.rg29-turn,.rg29-latest a,.rg29-pick :is(a,button)):focus-visible{outline:2px solid var(--s29-focus-ring);outline-offset:-1px}
 .rg29-stage[data-gauge-stage=now]{flex-wrap:nowrap;gap:4px;justify-content:space-between}:is(#rg29 #rg29-seat,.rg29-stage[data-gauge-stage=now] .rg29-scene){flex:1 1 auto;justify-content:flex-start}
 /* An expression that has no room leaves whole: the line wraps out of sight and nothing is cut in the middle. A phone shows one. */
 .rg29-latest{display:flex;flex-wrap:wrap;align-items:center;gap:0 22px;block-size:44px;min-inline-size:0;overflow:hidden;font-size:15px}
@@ -80,9 +80,12 @@
 :is(#rg29 #rg29-seat,.rg29-latest a){display:inline-flex;align-items:center;gap:8px;max-inline-size:100%;block-size:44px;color:var(--rg-ink);text-decoration:none;white-space:nowrap}
 .rg29-latest a>span{overflow:hidden;text-overflow:ellipsis}.rg29-latest a bdi,.rg29-pick bdi{color:var(--s29-brand-gold);font-weight:680;font-variant-numeric:tabular-nums lining-nums}.rg29-latest a:hover span{text-decoration:underline;text-underline-offset:4px}
 @media (min-width:700px){.rg29-stage[data-gauge-stage=home]{flex-wrap:nowrap}:is(#rg29 #rg29-seat,.rg29-stage[data-gauge-stage=home] .rg29-scene){flex:none}.rg29-latest{max-inline-size:640px}}
-@media (max-width:699px){.rg29-latest{flex-wrap:nowrap;gap:0 14px}.rg29-latest-name{flex:none}.rg29-latest a{min-inline-size:0}:is(#rg29 #rg29-seat,.rg29-latest a~a){display:none}}
+@media (max-width:699px){.rg29-latest{flex-wrap:nowrap;gap:0 14px}.rg29-latest-name{flex:none}.rg29-latest a{min-inline-size:0}:is(#rg29 #rg29-seat,.rg29-latest:not(.is-asked) a~a){display:none}}
 @media (max-width:480px){.rg29-scene{gap:12px}.rg29-scene .rg29-svg{--size:50px}.rg29-say bdi{font-size:27px}.rg29-say small{font-size:15px}.is-word small{font-size:13px}}
-@media (max-width:350px){.rg29-scene{gap:9px;padding:0}.rg29-scene .rg29-svg{--size:40px}.rg29-say bdi{font-size:24px}.rg29-say small{font-size:14px}}
+@media (max-width:350px){:is(#rg29 #rg29-seat,.is-asked a:nth-of-type(n+5)){display:none}.rg29-scene{gap:9px;padding:0}.rg29-scene .rg29-svg{--size:40px}.rg29-say bdi{font-size:24px}.rg29-say small{font-size:14px}}
+:is(#rg29 #rg29-seat,.rg29-pick a){display:inline-flex;align-items:center;gap:7px;min-block-size:44px;padding:0 2px;color:var(--rg-ink);text-decoration:none;font:500 17px/1.3 var(--s29-font-ui,inherit)}.rg29-pick a:hover bdi{text-decoration:underline;text-underline-offset:4px}
+[data-turn]{inline-size:0;block-size:0;border-inline:4px solid transparent}[data-turn="1"]{border-block-end:7px solid currentColor}[data-turn="-1"]{border-block-start:7px solid currentColor}
+.rg29-pole{stroke:var(--rg-blue);stroke-linecap:round}.rg29-turnmark{fill:var(--rg-soft)}
 .rg29-pick{display:flex;flex-wrap:wrap;justify-content:center;gap:0 20px;max-block-size:144px;overflow-y:auto}
 :is(#rg29 #rg29-seat,.rg29-pick button){min-block-size:44px;margin:0;padding:0 2px;border:0;background:none;cursor:pointer;font:500 15px/1.3 var(--s29-font-ui,inherit);color:var(--rg-soft);text-align:start}.rg29-pick button[aria-pressed=true]{color:var(--rg-ink);font-weight:650}
 .rg29-soul{fill:var(--rg-gold);fill-opacity:var(--k)}.rg29-well{fill:color-mix(in srgb,var(--rg-blue) 10%,transparent)}.rg29-beam-ray{stroke-linecap:round}
@@ -112,7 +115,7 @@
 .rg29-hall-room{inline-size:100%}.rg29-hall{inline-size:100%;block-size:min(320px,36vh);touch-action:pan-y}
 .rg29-hall-names{display:grid;grid-template-columns:repeat(5,1fr);padding-inline:4%;font-size:13px;line-height:1.3;text-align:center;color:var(--rg-soft)}.rg29-hall-names span{padding-inline:3px}.rg29-hall-names b{display:block;font-size:17px;color:var(--rg-ink)}
 
-@media (max-width:480px){.r29-sheet[data-sheet=gauge]{gap:8px;padding-block:14px}.rg29-tabs{gap:0 16px}.rg29-panel{gap:10px;min-block-size:310px}.rg29-doors{gap:6px 8px}.rg29-hall{block-size:min(250px,31vh)}}
+@media (max-width:480px){.r29-sheet[data-sheet=gauge]{gap:8px;padding-block:14px}.rg29-tabs{gap:0 16px}.rg29-panel{gap:10px;min-block-size:310px}.rg29-panel>.rg29-form .rg29-svg{max-inline-size:230px;max-block-size:230px}.rg29-doors{gap:6px 8px}.rg29-hall{block-size:min(250px,31vh)}}
 
 /* motion: the measure arrives once; the only thing that keeps moving is the light of a living pulse, while it is on screen */
 @media (prefers-reduced-motion:no-preference){

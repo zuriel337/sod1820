@@ -37,3 +37,13 @@ test("the follow panel and the Post action row use only the Royal family", () =>
   assert.match(dialog, /r29-btn-group/);
   assert.match(dialog, /r29-btn is-primary/);
 });
+
+test("one step arrow (ZURIEL 337, 24.12.2026): back, on and return are drawn by their owners, never typed as signs", () => {
+  const read = path => readFileSync(new URL(`../src/${path}`, import.meta.url), "utf8"), arrow = read("components/experience2029/StepArrow2029.jsx");
+  assert.match(arrow, /next: "M19 12H5/, "on points left"); assert.match(arrow, /previous: "M5 12h14/, "back points right");
+  assert.match(arrow, /ArrowLeft: "next", ArrowRight: "previous"/, "the left arrow key goes on");
+  const screens = ["components/experience2029/DiscoveryTicker2029.jsx", "components/experience2029/ElsNativeClassic2029.jsx", "components/experience2029/SurfaceContextRail2029.jsx", "components/books2029/BookSourceReader2029.jsx", "pages/Posts2029Page.jsx", "pages/PublicArchive2029Page.jsx", "pages/SeferYetzirahWorld2029Page.jsx", "pages/BentovFindingsProduct2029Page.jsx"];
+  for (const file of screens) {
+    for (const [button] of read(file).matchAll(/<button\b[\s\S]{0,700}?<\/button>/g)) if (/(הבא|הבאה|הקודם|הקודמת|חזרה)/.test(button.replace(/<[^>]*>/g, " ")) || /aria-label="[^"]*(הבא|הקודם)/.test(button))
+      assert.doesNotMatch(button.replace(/aria-label="[^"]*"/g, ""), />\s*(?:<bdi[^>]*>)?\s*[‹›←→↩⌃⌄]/, `${file}: ${button.slice(0, 140)}`); }
+});

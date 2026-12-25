@@ -39,7 +39,7 @@ await build({ stdin: { contents: `
   // The Home composition renders the two areas from one shared read; this wrapper does the same for the test.
   const HomeSeriesCards = () => { const state = useHomeSeries(); return React.createElement(React.Fragment, null, React.createElement(HomeFlagshipRegion, {state}), React.createElement(HomeOtherSeries, {state})); };
   export {HomeSeriesCards, PrimarySeriesCard};
-`, loader: "jsx", resolveDir: process.cwd() }, bundle: true, platform: "node", format: "esm", outfile, external: ["react"], packages: "external", loader: { ".css": "empty", ".js": "jsx", ".json": "json" }, define: { "import.meta.env": "{}" } });
+`, loader: "jsx", resolveDir: process.cwd() }, bundle: true, platform: "node", format: "esm", outfile, external: ["react"], packages: "external", loader: { ".css": "empty", ".webp": "empty", ".js": "jsx", ".json": "json" }, define: { "import.meta.env": "{}" } });
 const { HomeSeriesCards, PrimarySeriesCard } = await import(pathToFileURL(outfile));
 after(async () => { await rm(outfile, { force: true }); delete globalThis.__homeSeries; });
 

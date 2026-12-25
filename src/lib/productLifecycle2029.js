@@ -16,7 +16,8 @@ export function productProgress(product, preparation) {
   return { percent, ready: steps.every(full), steps, done: steps.filter(full), open: steps.filter(step => !full(step)) };
 }
 
-const flagged = (availability, flags) => {
+/** What the flag of one product says now: open, for members or closed. Without a live row the registered state answers. */
+export const flagged = (availability, flags) => {
   const row = availability.flag ? flags?.[availability.flag] : null;
   if (!row) return { state: availability.state === "OPEN" ? "open" : "closed", since: null };
   return { state: !row.enabled ? "open" : row.mode === "anon" ? "members" : "closed", since: row.enabled ? null : String(row.updated_at || "").slice(0, 10) || null };

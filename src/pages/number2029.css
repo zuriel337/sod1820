@@ -262,8 +262,8 @@
 .sod29-number-hero-media img{
   width:112px;
   height:76px;
-  object-fit:cover;
-  border-radius:12px;
+  object-fit:contain;
+  border-radius:0;
 }
 .sod29-number-hero-media figcaption{
   min-width:0;
@@ -766,14 +766,14 @@
   margin:0;
   overflow:hidden;
   border:1px solid var(--s29-line);
-  border-radius:17px;
+  border-radius:0;
   background:color-mix(in srgb,var(--s29-panel-soft) 90%,transparent);
 }
 .sod29-number-media-grid img{
   display:block;
   width:100%;
   aspect-ratio:16/10;
-  object-fit:cover;
+  object-fit:contain;
 }
 .sod29-number-media-grid figcaption{
   display:grid;

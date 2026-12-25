@@ -1,4 +1,5 @@
 import React, { lazy, Suspense, useState } from "react";
+import StepArrow2029 from "../experience2029/StepArrow2029.jsx";
 import { methodMechanicalDefinition } from "../../lib/research/beitMidrashMethodDefinition.js";
 import { canonicalMethodPublicLabel } from "../../lib/presentation/canonicalPresentation.js";
 import { projectGematriaTrace } from "../../lib/research/gematriaTracePresentation.js";
@@ -24,9 +25,9 @@ export function TraceFamilyStage2029({ model, depth = "S2" }) {
       </div>
       {focus ? <div className="sod29-method-step-focus" aria-live="polite">
         <p>{focus.text}</p>
-        <div><button type="button" disabled={selected === 0} onClick={() => setSelected((i) => i - 1)}>הצעד הקודם</button>
+        <div><button type="button" disabled={selected === 0} onClick={() => setSelected((i) => i - 1)}><StepArrow2029 to="previous" /> הצעד הקודם</button>
           <span>{selected + 1} / {rows.length}</span>
-          <button type="button" disabled={selected >= rows.length - 1} onClick={() => setSelected((i) => i + 1)}>הצעד הבא</button></div>
+          <button type="button" disabled={selected >= rows.length - 1} onClick={() => setSelected((i) => i + 1)}>הצעד הבא <StepArrow2029 to="next" /></button></div>
       </div> : null}
   </>;
   return <section className="sod29-spatial-method-stage is-trace-family" dir="rtl" data-experience-capability="spatial-method-stage"

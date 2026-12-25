@@ -1,6 +1,6 @@
 .h29-stream-video {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: center;
-  border: 1px solid var(--s29-brand-gold); border-radius: var(--r29-radius, 20px);
+  border: 1px solid var(--s29-brand-gold); border-radius: 0;
   overflow: hidden; background: var(--s29-panel-soft);
 }
 .h29-stream-play, .h29-stream-video video {

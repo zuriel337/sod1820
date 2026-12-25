@@ -19,6 +19,7 @@ import { fetchWorldLanguageTriageProjection } from "../../lib/research/worldLang
 import { fetchWorldPublicBookContent } from "../../lib/research/worldBookContentProjection.js";
 import { NUMBER_PAGE_BASE } from "../../lib/research/numberPageAddress.js";
 import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
+import { ResearchText2029 } from "./ResearchNumbers2029.jsx";
 
 export const WORLD_KNOWLEDGE_OPTIONS = Object.freeze([
   { key: WORLD_KNOWLEDGE_KIND.NUMBERS, label: "מספרים ומילים", description: "מספרים, מילים וביטויים" },
@@ -155,8 +156,8 @@ function ZviMultiValueShelf({ projection }) {
     <p className="sod29-world-spatial-rule">הופעה היא מיקום מדויק בקורפוס, לא מקור עצמאי נוסף. הרשומות נשארות חזקות, אך מסומנות לבדיקה עד לפיצול או ליצירת יעד מבוסס.</p>
     <div className="sod29-world-kind-card-grid">{projection.cards.map((card) => <article key={card.id} className="sod29-world-kind-card sod29-world-multi-value-card">
       <small>מיקום בדוח #{card.rank} · חוזק: {card.review.connectionStrength} · {card.review.recommendation}</small>
-      <strong>{card.title}</strong>
-      <p>{card.statement}</p>
+      <strong><ResearchText2029 text={card.title} numbers={card.values} /></strong>
+      <p><ResearchText2029 text={card.statement} numbers={card.values} /></p>
       <div className="sod29-world-spatial-status" aria-label="מצב הממצא">
         <span>ראיות: {card.review.evidenceQuality}</span>
         <span>סטטוס רשומה: {publicationStateLabel(card.review.publicationState)}</span>
@@ -166,7 +167,7 @@ function ZviMultiValueShelf({ projection }) {
       <p><b>למה עדיין לא חובר:</b> {card.review.reason}</p>
       <div className="sod29-actions">
         {card.targets.map((target) => <Link key={target.value} className="sod29-action" to={target.href}>לערך {target.value}</Link>)}
-        {card.values.filter((value) => !card.targets.some((target) => target.value === value)).map((value) => <span key={value} className="sod29-action" aria-disabled="true">{value} · יעד חסר</span>)}
+        {card.values.filter((value) => !card.targets.some((target) => target.value === value)).map((value) => <span key={value} className="sod29-action" aria-disabled="true"><GemValue2029 value={value} /> · יעד חסר</span>)}
         <Link className="sod29-action primary" to={card.source.href}>להופעת המקור בספריית צבי</Link>
       </div>
       <details><summary>מזהה ומיקום מדויק</summary><p><code dir="ltr">{card.id}</code></p><p><code dir="ltr">{card.source.ref}</code></p></details>

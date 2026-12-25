@@ -7,9 +7,10 @@ import { isAnon } from './privacy.js';
 // Same list as admin_2029_analytics (site_activity.sections). Content-free tokens only.
 export const SECTIONS = new Set(['now','personal','raziel','calculator','calculator_advanced','calculator_community','site_search']);
 
-// A number a person typed or computed is never collected (v14: no personal search content in analytics): there is no `value` here, only the action, the method token, a public word id and the section.
-export function startSiteActivity(action, { method, wordId, section, expectedUserId, expectedPath } = {}) {
-  if (isBot() || isAnon()) return () => false;
+// A typed text is never collected. `number` is sent only by recordResearchTrend of searchLog2029.js (traffic_intelligence_law v16, public research trends); every other action carries no value.
+// Private research (ZURIEL 25.12.2026): the counting goes on, without the word and without the number.
+export function startSiteActivity(action, { method, wordId, number, section, expectedUserId, expectedPath } = {}) {
+  if (isBot()) return () => false;
   const context = captureMeasurement() || (section === 'personal' ? captureMeasurement('/personal') : null);
   const id = globalThis.crypto?.randomUUID?.();
   if (!context || !id || expectedUserId !== undefined && context.auth.userId !== expectedUserId
@@ -18,10 +19,15 @@ export function startSiteActivity(action, { method, wordId, section, expectedUse
   if (SECTIONS.has(section)) props.section = section;
   if (typeof method === 'string' && /^[a-z0-9_:-]{1,48}$/i.test(method)) props.method = method.toLowerCase();
   if (typeof wordId === 'string' && /^[0-9a-f-]{36}$/i.test(wordId)) props.word_id = wordId;
-  const body = measurementBody(context, 'activity_2029', action, props);
+  if (action === 'select' && Number.isSafeInteger(number) && number > 0 && number < 100000) props.number = number;
+  const hiddenAtStart = isAnon();
+  const build = hidden => { const out = { ...props }; if (hidden) { delete out.word_id; delete out.number; } return measurementBody(context, 'activity_2029', action, out); };
+  if (!build(hiddenAtStart)) return () => false;
   let sent = false;
   return () => {
-    if (sent || !body || isAnon() || isBot()) return false;
+    if (sent || isBot()) return false;
+    const body = build(hiddenAtStart || isAnon());
+    if (!body) return false;
     sent = true;
     return sendMeasurement(context, body);
   };

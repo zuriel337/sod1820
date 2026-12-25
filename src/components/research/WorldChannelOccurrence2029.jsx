@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { canPopWorldReturn, wasReturnedEntry, worldReturnLinkState } from "../../lib/historyEntryMemory2029.js";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
@@ -88,7 +89,7 @@ export default function WorldChannelOccurrence2029({ sourceRef, at, focusedFindi
         }}>חזרה למקום הקריאה</Link> : null}
         {zvi ? <Link className="sod29-action" to={group ? `/world?view=sources&source=tzvi-opoc${at ? `&at=${encodeURIComponent(at)}&sourceRef=${encodeURIComponent(sourceRef)}` : ""}#world-zvi-source-timeline` : libraryHref}>לספריית צבי</Link> : null}
         {via === "home" ? <Link className="sod29-action" to="/2029#home-sources">למקורות בדף הבית</Link> : null}
-        {videoReturn ? <Link className="sod29-action" to={videoReturn}>חזרה לסרטון</Link> : null}
+        {videoReturn ? <Link className="sod29-action" to={videoReturn}><NavigationIcon2029 name="back" size={18} /> חזרה לסרטון</Link> : null}
       </div>
     </div>
     {!resolved ? <p role="status">טוען את הודעת המקור…</p> : null}

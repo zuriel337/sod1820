@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import StepArrow2029 from "../experience2029/StepArrow2029.jsx";
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { fetchStoryTreeSequence2029 } from '../../lib/research/worldSourceConnections.js';
 
@@ -109,9 +110,9 @@ export default function StoryTreeSequence2029({ anchorNodeId, anchorLabel, resea
       <p>החיבור הוא להקשר המשותף בעץ; הוא אינו קובע קשר ישיר בין הסיפורים או מאמת את פרשנותם.</p>
       <details><summary>פרטי הקשר המתועד</summary><p>סוג הקשר כפי שנשמר: {story.relation.type}</p>
         <p dir="ltr">{story.relation.edgeRef}</p><p dir="ltr">{story.relation.fromNodeRef} → {story.relation.toNodeRef}</p></details>
-      <div className="sod29-actions"><button className="sod29-action" type="button" disabled={index <= 0} onClick={() => choose(index - 1)}>הסיפור הקודם</button>
+      <div className="sod29-actions"><button className="sod29-action" type="button" disabled={index <= 0} onClick={() => choose(index - 1)}><StepArrow2029 to="previous" /> הסיפור הקודם</button>
         <Link className="sod29-action" to={story.href} onClick={remember}>לקריאת הפוסט</Link>
-        <button className="sod29-action" type="button" disabled={index >= stories.length - 1} onClick={() => choose(index + 1)}>הסיפור הבא</button></div>
+        <button className="sod29-action" type="button" disabled={index >= stories.length - 1} onClick={() => choose(index + 1)}>הסיפור הבא <StepArrow2029 to="next" /></button></div>
     </article> : null}
   </section>;
 }

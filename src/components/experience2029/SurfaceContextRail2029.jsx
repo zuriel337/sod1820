@@ -1,4 +1,5 @@
 import { publicContextLabel, contextDisplayTitle, entityTypeNounHe } from "./razielSessionSeam2029.js";
+import StepArrow2029 from "./StepArrow2029.jsx";
 import React, { Suspense, lazy, useEffect, useState } from "react";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { useResearch } from "../../lib/research/ResearchProvider.jsx";
@@ -299,7 +300,7 @@ function ContextContents({
       data-station-count={stations.length}
     >
       <button type="button" className="sod29-glass-locator-step is-prev" disabled={!prevStation} onClick={() => goStation(-1)} aria-label={prevStation ? `לתחנה הקודמת: ${prevStation.label}` : "זו התחנה הראשונה"}>
-        <span aria-hidden="true">⌃</span>
+        <span aria-hidden="true"><StepArrow2029 to="previous" down /></span>
         <small aria-hidden="true">{prevStation?.label || ""}</small>
       </button>
       <button type="button" className="sod29-glass-locator-core" onClick={openSheet} aria-haspopup="dialog" aria-label={`פתח הקשר: ${stations[stationIndex].label}`}>
@@ -308,7 +309,7 @@ function ContextContents({
       </button>
       <button type="button" className="sod29-glass-locator-step is-next" disabled={!nextStation} onClick={() => goStation(1)} aria-label={nextStation ? `לתחנה הבאה: ${nextStation.label}` : "זו התחנה האחרונה"}>
         <small aria-hidden="true">{nextStation?.label || ""}</small>
-        <span aria-hidden="true">⌄</span>
+        <span aria-hidden="true"><StepArrow2029 to="next" down /></span>
       </button>
     </nav> : <button className="sod29-surface-context-mobile-cue" type="button" onClick={openSheet} aria-label="פתח הקשר">
       <span className="sod29-surface-context-mobile-cue-icon">✦</span>
@@ -336,6 +337,7 @@ export default function SurfaceContextRail2029({compass, ...props}) {
 }
 
 import { researchPathHref } from "../../lib/research/researchPathRuntime.js";
+const SavedStrip2029 = lazy(() => import("./SavedStrip2029.jsx"));
 import { selectedTopicSourceReturn, resolveJourneySourceReturn } from "../../lib/research/journeySourceReturn.js";
 
 function stationName(point) {
@@ -483,6 +485,7 @@ function RoyalHere({context,children,sheet,review,entry,currentLabel,currentHref
       {!review && target && <button data-action-id="here.inspect" className="rh-link" type="button" onClick={()=>openInspect(target)}>פתח לעומק</button>}
       {review && !toNumber && (outline ? <><p>בחרו יחידה בפוסט כדי לחקור את המקור במקומו.</p>{outline}</>
         : !sections.length && <p>בחירת ביטוי או תוצאה בעמוד תציג כאן את המחקר הפעיל.</p>)}
+      <Suspense fallback={null}><SavedStrip2029 currentHref={currentHref} onOpen={href=>go(href)} onAll={openWorkspace}/></Suspense>
     </> : <>
       <div className="rh-heading">כעת · {label}</div>
       {back(previous,"previous","חזרה לתחנה הקודמת")}

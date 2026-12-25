@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { FrameState } from '../experience2029/Sod2029Shell.jsx';
 import NavigationIcon2029 from '../experience2029/NavigationIcon2029.jsx';
+import { GemValue2029 } from '../experience2029/GemOperand2029.jsx';
 import PostTimeline2029 from '../experience2029/PostTimeline2029.jsx';
 import { fetchPost2029ReadingProjection } from '../../lib/research/post2029ReadingProjection.js';
 import { postRowToWorldUpdate } from '../../lib/research/worldDiscoveryStream.js';
@@ -114,7 +115,7 @@ export default function WorldFlightStory2029({ surface = 'world', research, shel
           ? 'מספר על צילום, שמו של הקפטן, מקום הנחיתה. מתוך סיפור טיסה 1073 נפתחים חיבורים לאנשים, לזמן ולמקורות שכבר פגשנו.'
           : 'הסיפור והצילום מובילים אל חיבורים מתועדים, אל המקור ואל שכבות המחקר הקשורות אליו.'}</p>
         {!home ? <p className="sod29-flight-lead" data-source-interpretation="zuriel-787">
-          <strong>787 · השנה, החג וההודיה.</strong> לפי קריאת המערכת, המפגש בין השנה המסוימת, ״ושמחת בחגך״ ונוסח ההודיה מאיר את סיפור ההצלה בכמה רבדים. זו קריאה פרשנית של החיבור, ולא עדות שהברכה נאמרה בטיסה.
+          <strong><GemValue2029 value={787} /> · השנה, החג וההודיה.</strong> לפי קריאת המערכת, המפגש בין השנה המסוימת, ״ושמחת בחגך״ ונוסח ההודיה מאיר את סיפור ההצלה בכמה רבדים. זו קריאה פרשנית של החיבור, ולא עדות שהברכה נאמרה בטיסה.
         </p> : null}
         <div className="sod29-flight-meta"><PostCategories2029 categories={post.categories} /><span>FZ1073</span>
           {renderPublicationDate ? renderPublicationDate(post.date) : date ? <span>פורסם באתר · {date}</span> : null}

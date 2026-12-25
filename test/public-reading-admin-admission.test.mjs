@@ -145,7 +145,7 @@ let table;const accessTable=()=>table??=(async()=>{const out=await build({entryP
  return import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].text).toString('base64'));})();
 async function screenHarness(path, expose, overrides={}) {
  const calls=[];
- const React={createElement:(type,props,...children)=>({type,props:{...props,children}}),Fragment:'fragment'};
+ const React={createElement:(type,props,...children)=>({type,props:{...props,children}}),Fragment:'fragment',lazy:load=>load};
  const policy=read('src/lib/publicReadingRelease2029.js').replaceAll('export ','').replace('import.meta.env?.VITE_PUBLIC_READING_RELEASE','\"public-reading-20261101\"');
  const actionsLocked=vm.runInNewContext(policy+';publicReadingActionsLocked;', {__SOD_2029_BUILD__:true});
  const context={React,PUBLIC_READING_RELEASE:true,publicReadingActionsLocked:actionsLocked,actionAccess2029:(await accessTable()).actionAccess2029,useAuth:()=>({isAdmin:false,user:null}),useEffect:()=>{},useMemo:fn=>fn(),useRef:initial=>({current:initial}),useState:initial=>[initial,()=>{}],use2029Palette:()=>({}),
@@ -156,7 +156,7 @@ async function screenHarness(path, expose, overrides={}) {
   // World/Tzvi release (337): the Heichal page reads its tree evidence through HeichalTreeEvidence2029 (a number subject has no finding id).
   heichalFindingId:()=>null,heichalEntityRequest:c=>c?.subject?.type==='number'?{type:'number',key:c.subject.id}:null,
   HeichalGraphRelations2029:'relations',HeichalSelectedFinding2029:'selected-finding',
-  Link:'a',FrameState:'state',Sod2029Shell:'shell',FeatureClosedNotice:'notice',NavigationIcon2029:'icon',...overrides};
+  Link:'a',FrameState:'state',SaveOffer2029:'save-offer',Sod2029Shell:'shell',FeatureClosedNotice:'notice',NavigationIcon2029:'icon',Arrow:'arrow',Steps2029:'steps',...overrides};
  let source=read(path).replace(/^import[\s\S]*?;\n/gm,'').replaceAll('export default ','').replaceAll('export ','');
  const compiled=(await transform(source,{loader:'jsx',format:'cjs'})).code;
  vm.createContext(context);vm.runInContext(compiled+';globalThis.renderTest='+expose+';',context);

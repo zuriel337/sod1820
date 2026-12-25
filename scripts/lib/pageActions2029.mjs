@@ -26,6 +26,8 @@ const archive = from('src/pages/PublicArchive2029Page.jsx', { page: '/archive' }
 const findings = from('src/pages/PublishedFindings2029Page.jsx', { page: '/findings' });
 const topic = from('src/pages/Topic2029Page.jsx', { page: '/topic/:slug' });
 const hall = from('src/components/heichal/royal20/Hall.jsx', { page: '/heichal' });
+const sources = from('src/components/heichal/royal20/Sources.jsx', { page: '/heichal?wing=sources' });
+const question = from('src/components/heichal/royal20/Discovery.jsx', { page: '/heichal' });
 const research = from('src/pages/Heichal2029Page.jsx', { page: '/heichal?workspace=research' });
 const els = from('src/pages/Els2029Page.jsx', { page: '/code' });
 const search = from(`${EXPERIENCE}SiteSearch2029.jsx`, { inside: 'search.open' });
@@ -33,6 +35,8 @@ const signin = from('src/components/auth2029/AccountEntry2029.jsx', { page: '/lo
 const callback = from('src/pages/OAuthCallback2029.jsx', { page: '/auth/callback' });
 const password = from('src/components/auth2029/NewPassword2029.jsx', { page: '/login' });
 const personal = from(`${EXPERIENCE}PersonalHome2029.jsx`, { inside: 'personal.open' });
+const offer = from(`${EXPERIENCE}SoftOffer2029.jsx`, { page: '/number/:value' });
+const saved = from(`${EXPERIENCE}SavedStrip2029.jsx`, { page: '/number/:value' });
 const mine = from('src/components/contributor2029/WriterPersonalViews2029.jsx', { page: '/2029/me/:module' });
 const display = from(`${EXPERIENCE}MyPalace2029.jsx`, { inside: 'display.open' });
 const share = from('src/components/ShareActions.jsx', { inside: 'share.open' });
@@ -118,11 +122,16 @@ export const PAGE_ACTIONS = Object.freeze([
 
   // the entrance of the hall and its rooms
   hall('hall.search', '', 'חיפוש בהיכל'),
+  question('hall.ask', 'לחקור', 'לחקור', { opens: 'page' }),
+  question('hall.walk', 'להיכנס להיכל כמסע ←', 'להיכנס להיכל כמסע ←', { opens: 'page' }),
+  question('hall.try', '{example}', '{example}', { ...many, opens: 'page' }),
   hall('hall.wing', '{wing}', '{wing}', many),
-  hall('hall.journey', 'המסע שלי', 'המסע שלי', { opens: 'panel' }),
+  hall('hall.journey', 'האזור האישי', 'האזור האישי', { opens: 'panel' }),
   hall('hall.home', 'דף הבית', 'דף הבית', { opens: 'page' }),
   hall('hall.workspace', 'סביבת המחקר', 'סביבת המחקר', closed),
   hall('hall.crumb', 'היכל המחקר', 'היכל המחקר', { page: '/heichal?wing=labs' }),
+  sources('hall.book', '{book}', '{book}', { ...many, opens: 'page' }),
+  sources('hall.library', 'לכל היכל הספרים', 'לכל היכל הספרים, עם מה שכבר מוכן בכל ספר', { opens: 'page' }),
   hall('hall.room', '{room}', '{room}', { ...many, page: '/heichal?wing=labs' }),
   hall('hall.all', 'כל שערי ההיכל', 'כל שערי ההיכל', { page: '/heichal?wing=labs' }),
   hall('hall.enter', '{action} ←', '{action} ←', { page: '/heichal?room=:id', opens: 'page' }),
@@ -185,8 +194,17 @@ export const PAGE_ACTIONS = Object.freeze([
   password('password.personal', 'לאזור האישי שלי ←', 'לאזור האישי שלי ←', { opens: 'page' }),
   password('password.continue', 'להמשך הגלישה', 'להמשך הגלישה', { opens: 'page' }),
 
+  // the one offer to save, the account card after the second item, and the strip of what this browser keeps
+  offer('offer.save', 'שמירה'),
+  offer('offer.later', 'לא עכשיו'),
+  offer('offer.off', 'בלי הצעות כאלה'),
+  offer('offer.google', 'המשך עם Google', 'המשך עם Google', { opens: 'page' }),
+  offer('offer.email', 'המשך עם המייל שלי', 'המשך עם המייל שלי', { opens: 'page' }),
+  saved('saved.open', '{title}', '{title}', { ...many, opens: 'page' }),
+  saved('saved.all', 'לכל {number} השמורים', 'לכל {number} השמורים', { opens: 'page' }),
   // the personal area: its window, and its own pages
   personal('personal.primary', '{action}'),
+  personal('personal.settings', 'הגדרות'),
   personal('personal.palace', 'הארמון שלי', 'הארמון שלי תצוגה ונגישות', { opens: 'panel' }),
   personal('personal.report', 'נתקלתם בתקלה? דווחו כאן ←', 'נתקלתם בתקלה? דווחו כאן ←', { opens: 'panel' }),
   personal('personal.guest', 'מה יש באזור האישי', 'מה יש באזור האישי אחרי כניסה: פרופיל, דף, שמורים, הודעות ועוד'),

@@ -1,4 +1,5 @@
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
+import StepArrow2029 from "../components/experience2029/StepArrow2029.jsx";
 import React, { useEffect, useState } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { legacyArchiveContinuation2029 } from "../lib/legacyArchiveContinuation2029.js";
@@ -75,8 +76,8 @@ function ArchiveReader({ search }) {
           </section>)}
           {data.partialMedia && <p role="status">לא ניתן לטעון כרגע את קישורי התמונות שבנושאים.</p>}
           {!data.selectionNotice && (data.hasMore || data.page > 1) && <nav className="sod29-actions" aria-label="עמודי פרסומים בארכיון">
-            {data.page > 1 && <Link data-action-id="archive.previous" className="sod29-action" to={publicArchiveHref2029(data.year, data.page - 1, data.tab)}>לעמוד הקודם</Link>}
-            {data.hasMore && <Link data-action-id="archive.next" className="sod29-action" to={publicArchiveHref2029(data.year, data.page + 1, data.tab)}>לעמוד הבא</Link>}
+            {data.page > 1 && <Link data-action-id="archive.previous" className="sod29-action" to={publicArchiveHref2029(data.year, data.page - 1, data.tab)}><StepArrow2029 to="previous" /> לעמוד הקודם</Link>}
+            {data.hasMore && <Link data-action-id="archive.next" className="sod29-action" to={publicArchiveHref2029(data.year, data.page + 1, data.tab)}>לעמוד הבא <StepArrow2029 to="next" /></Link>}
           </nav>}
         </>}
     </article>

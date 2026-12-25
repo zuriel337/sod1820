@@ -770,7 +770,7 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
       </div> : null}
       {DiamondCalculator ? <React.Suspense fallback={<div className="diamond337" role="status" style={{ minHeight: quick ? "55svh" : "100svh" }}>טוען מחשבון…</div>}>
         {quickShare && <section className="quick-share337" onKeyDown={e=>{if(e.key==="Escape"){e.stopPropagation();closeQuickShare()}}}>
-          <button autoFocus type="button" className="r29-btn" onClick={closeQuickShare}>חזרה לחישוב</button>
+          <button autoFocus type="button" className="r29-btn" onClick={closeQuickShare}><NavigationIcon2029 name="back" size={18} /> חזרה לחישוב</button>
           <SharePanel royal shareOnly share={quickShare}/>
         </section>}
         <DiamondCalculator sharing={!!quickShare} row={row} methods={displayHebrewRows} families={familyGroups} quick={quick}
