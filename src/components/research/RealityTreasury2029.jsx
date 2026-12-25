@@ -21,6 +21,8 @@ import {
   TREASURY_KINDS_2029, TREASURY_RIVERS_2029, TREASURY_SETS_2029, TREASURY_SHOWS_CANDIDATES_2029, TREASURY_TOPICS_2029, admittedView2029, filterTreasury2029, loadTreasury2029, parseCombination2029, treasuryAdvancedCount2029, treasuryDay2029, treasuryFace2029, treasuryFaces2029,
   treasuryFilters2029, treasuryGate2029, treasuryHasFilter2029, treasuryRiverAccepted2029, treasuryRiverOffered2029, treasuryTopicGates2029, treasuryYears2029,
 } from "../../lib/research/realityTreasury2029.js";
+import { RESEARCHER_HALLS_REVIEW } from "../contributor2029/hall/hallSwitch2029.js";
+import InsightLeaf2029 from "./InsightLeaf2029.jsx";
 import "./realityTreasury2029.css";
 
 const Stage = lazy(() => import("./RealityTreasuryDocument2029.jsx"));
@@ -56,7 +58,7 @@ function Document({ doc, family, sets, side, stage, latest = false, chosen = fal
     <figure className="tr29-doc" data-side={side} data-river-stop={side}>
       <Link to={doc.href} id={`treasury-open-${doc.id}`} className="tr29-doc-open" onClick={(event) => { if (ordinaryClick(event)) { event.preventDefault(); stage.open(doc.id); } }}
         aria-label={["תיעוד", face, when, "לפתיחה"].filter((part) => part != null && part !== "").join(", ")}>
-        <img src={galThumb({ thumb_url: doc.thumbUrl, image_url: doc.url }, 640)} alt="" loading="lazy" decoding="async" />
+        {doc.url ? <img src={galThumb({ thumb_url: doc.thumbUrl, image_url: doc.url }, 640)} alt="" loading="lazy" decoding="async" /> : <InsightLeaf2029 as="span" live={false} text={doc.description} />}
       </Link>
       <figcaption>
         <NumberOrigin2029.Provider value={stage.origin(doc)}>
@@ -224,6 +226,8 @@ export default function RealityTreasury2029({ page = false }) {
     let alive = true;
     setState((s) => (s.status === "ready" ? s : { status: "loading" }));
     loadTreasury2029({ client: getPublicResearchClient(), readOverview: getGalleriesOverview })
+      // תובנת ההדגמה של הפריוויו עומדת בין התיעודים רק אצל מי שפרסם אותה בדפדפן שלו; בחבילת שחרור הקוד הזה אינו קיים
+      .then(async (data) => (RESEARCHER_HALLS_REVIEW ? { ...data, docs: await import("../../lib/research/insightDemo2029.js").then((m) => m.openInsightCase2029().then(() => m.withInsightDemo2029(data.docs))) } : data))
       .then((data) => { if (alive) setState({ status: "ready", ...data }); })
       .catch(() => { if (alive) setState({ status: "failed" }); });
     return () => { alive = false; };

@@ -3,6 +3,7 @@
  "files": {
   "src/components/contributor2029/PublicSourceCatalog2029.jsx": "הדף הנפרד שהיה לחוקר אחד; כל החוקרים בדף המשותף (ZURIEL 25.12.2026). נשמר; פרישה בהחלטת בעלים",
   "src/components/contributor2029/publicSourceCatalog2029Model.js": "הדף הנפרד שהיה לחוקר אחד; כל החוקרים בדף המשותף (ZURIEL 25.12.2026). נשמר; פרישה בהחלטת בעלים",
+  "src/components/community2029/CommunityWithStream2029.jsx": "עטיפה קודמת של עמוד הקהילה בענף העולם; עמוד הקהילה ששוחרר מחליף אותה. נשמר; פרישה בהחלטת בעלים",
   "src/components/contributor2029/ContributorRankSeal2029.jsx": "רכיב תצוגה שלם בלי מסך. נשמר; שיבוץ או פרישה בהחלטת בעלים",
   "src/components/contributor2029/contributorNavigation2029.js": "רכיב תצוגה שלם בלי מסך. נשמר; שיבוץ או פרישה בהחלטת בעלים",
   "src/components/experience2029/ActivityPulse2029.jsx": "רכיב תצוגה שלם בלי מסך. נשמר; שיבוץ או פרישה בהחלטת בעלים",

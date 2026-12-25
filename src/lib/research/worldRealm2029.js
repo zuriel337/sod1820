@@ -54,8 +54,9 @@ export async function loadWorldRealm2029({ client }) {
   const [published] = await Promise.allSettled([import("./streamMessages2029.js").then(async (m) => m.withMessageDocs2029(docs.value || [], await m.readStreamMessages2029(client, { limit: 12 })))]);
   const value = (result) => (result.status === "fulfilled" ? result.value : null);
   // פרסומים ציבוריים עם תמונה וגימטריה עומדים בחדר לצד תמונות הזרם, לפי מועד ההגעה. כשהקריאה שלהם לא ענתה, תמונות הזרם נשארות.
-  const stream = value(docs) && (value(published) || value(docs)).sort((a, b) => (Date.parse(b.arrived) || 0) - (Date.parse(a.arrived) || 0)).slice(0, 4);
-  return { docs: stream, family: value(families)?.[16] || null, topics: value(topics), series: value(series), time: value(time) };
+  const stream = value(docs) && (value(published) || value(docs)).sort((a, b) => (Date.parse(b.arrived) || 0) - (Date.parse(a.arrived) || 0));
+  // אותם תיעודים בדיוק: ארבעת החדשים בזרם, וכולם על ציר ההתגלות
+  return { docs: stream && stream.slice(0, 4), axis: stream, family: value(families)?.[16] || null, topics: value(topics), series: value(series), time: value(time) };
 }
 
 // הודעה מהקהילה נפתחת בזרם של דף הקהילה. עד שהקהילה המלכותית משתחררת, בחבילת העולם הערך false וההודעה נפתחת במקום הקריאה שלה בעולם, כמו באתר היום.

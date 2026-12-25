@@ -8,6 +8,7 @@ import { treasuryFace2029 } from "../../lib/research/realityTreasury2029.js";
 import { NumberOrigin2029, ResearchText2029 } from "./ResearchNumbers2029.jsx";
 import { RecordCircles, circlesOf2029 } from "./RealityRecord2029.jsx";
 import { Doors, Strip, centre, ordinaryClick, picture } from "./RealityHallParts2029.jsx";
+import InsightLeaf2029 from "./InsightLeaf2029.jsx";
 import "./realityHall2029.css";
 
 const STEP = 24, AHEAD = 8, SETTLE_MS = 260;
@@ -78,7 +79,7 @@ export default function RealityHall2029({ items, family, sets, state, at, lens, 
             <figure key={item.id} className="th29-slide" data-index={n} aria-current={n === index || undefined}>
               <Link id={`treasury-open-${item.id}`} className="tr29-doc-open" to={item.href} tabIndex={n === index ? 0 : -1} aria-label={["פתיחת התיעוד", treasuryFace2029(item, family), publicMediaTitle(item.name)].filter((part) => part != null && part !== "").join(", ")}
                 onClick={(event) => { if (!ordinaryClick(event)) return; event.preventDefault(); if (n === index) stage.open(item.id); else go(n); }}>
-                <img src={picture(item, 900)} alt="" loading={Math.abs(n - start) < 2 ? "eager" : "lazy"} fetchPriority={n === start ? "high" : undefined} decoding="async" />
+                {item.url ? <img src={picture(item, 900)} alt="" loading={Math.abs(n - start) < 2 ? "eager" : "lazy"} fetchPriority={n === start ? "high" : undefined} decoding="async" /> : <InsightLeaf2029 as="span" live={false} text={item.description} />}
               </Link>
             </figure>
           ))}

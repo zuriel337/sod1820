@@ -14,6 +14,8 @@ const named = (value) => { const name = text(value); return name && !/^[a-z0-9_.
 const link = (value) => { try { const url = new URL(text(value)); return url.protocol === "https:" ? url.href : ""; } catch { return ""; } };
 
 export const treasuryRecordRow2029 = (doc) => known.get(doc.id) || null;
+/** רישום שהגיע יחד עם התיעוד עצמו (הודעה, הדגמה בפריוויו) ואינו נקרא שוב. */
+export const keepTreasuryRecord2029 = (id, row) => { known.set(id, row); };
 
 /** קורא יחד את כל הרישומים שחסרים על המסך. תיעוד שכבר נקרא, או שנמצא בקריאה, אינו נקרא שוב. */
 export async function readTreasuryRecords2029(client, docs) {

@@ -19,9 +19,16 @@ import { treasuryRiverOffered2029 } from "../../lib/research/realityTreasury2029
 import { recordTimeLabel } from "../../lib/relativeTime2029.js";
 import { galThumb } from "../../lib/img.js";
 import DesignCompare2029 from "../contributor2029/hall/DesignCompare2029.jsx";
+import { RESEARCHER_HALLS_REVIEW } from "../contributor2029/hall/hallSwitch2029.js";
+import InsightLeaf2029 from "./InsightLeaf2029.jsx";
+import RevelationAxis2029 from "./RevelationAxis2029.jsx";
 import "../experience2029/royal2029.css";
 import "./realityTreasury2029.css";
 import "./worldRealm2029.css";
+
+// פרסום תובנה: הדגמה בפריוויו בלבד. בחבילת שחרור הדגל כבוי, והמסך וההדגמה אינם נכללים בה.
+const InsightDesk2029 = RESEARCHER_HALLS_REVIEW ? React.lazy(() => import("./InsightDesk2029.jsx")) : null;
+const readDemo = () => import("../../lib/research/insightDemo2029.js").then((m) => m.openInsightCase2029().then(() => m));
 
 function useNear(read) {
   const ref = useRef(null);
@@ -66,6 +73,15 @@ const Room = React.forwardRef(function Room({ id, title, wide = false, branch = 
   </section>;
 });
 
+// תובנה שהיא מילים בלבד עומדת בזרם שלמה, ולא כתמונה עם כיתוב. המספרים שבמילים נפתחים, והתיעוד נפתח מהמספר ומהתאריך.
+function Said({ doc }) {
+  const full = formatFullContentCardDate(doc.date.iso || doc.arrived);
+  return <figure className="tr29-doc wr29-said">
+    <InsightLeaf2029 text={doc.description} numbers={doc.values} />
+    <figcaption>{doc.primaries[0] != null && <b dir="ltr"><GemValue2029 value={doc.primaries[0]} /></b>}<Link to={doc.href}>לתיעוד בספר המציאות</Link>
+      {full ? <time dateTime={doc.date.iso || doc.arrived}><span>{doc.date.iso ? "" : "נוסף לזרם "}{full.hebrew}</span></time> : null}</figcaption>
+  </figure>;
+}
 function Picture({ doc }) {
   const value = doc.primaries[0], full = formatFullContentCardDate(doc.date.iso);
   const words = doc.name.trim() || doc.description.replace(/<[^>]*>/g, " ").split("\n").map((line) => line.trim()).find(Boolean); // תמונה אינה מוצגת בלי הטקסט שלה
@@ -76,7 +92,16 @@ function Picture({ doc }) {
   </figure>;
 }
 
-export default function WorldRealm2029({ onSearch }) {
+/** העולם, או כתיבת תובנה במקומו: כל אחד מהם מסך שלם, והחזרה מהכתיבה היא לזרם. */
+export default function WorldRealm2029(props) {
+  const [params, setParams] = useSearchParams(), step = InsightDesk2029 && params.get("tree") !== "0" && params.get("room") === "stream" ? params.get("insight") : null;
+  if (!step) return <Realm {...props} />;
+  const to = (more) => setParams([...[...params].filter(([key]) => key !== "insight"), ...more], { preventScrollReset: true, state: { worldRoom: true } });
+  return <div className="r29 tr29 wr29" dir="rtl" data-tree="yes" data-writing="yes">
+    <React.Suspense fallback={<div className="wr29-hold"><CanonicalProgress compact title="פותח את כתיבת התובנה" /></div>}><InsightDesk2029 step={step} go={(next) => to([["insight", next]])} leave={() => to([])} /></React.Suspense></div>;
+}
+
+function Realm({ onSearch }) {
   const [realm, setRealm] = useState(null);
   const [community, arrivals] = useNear(readArrivals);
   const [researched, setResearched] = useState();
@@ -90,12 +115,22 @@ export default function WorldRealm2029({ onSearch }) {
   // null = עוד נטען. ריק = הקריאה לא ענתה, וזה נאמר במקום להיראות כמו "אין חומר".
   const show = (value, draw, Tag = "span") => (value === null ? null : value.length ? draw(value) : <Tag className="wr29-quiet">לא נטען כרגע. אפשר להיכנס מהקישור שמתחת.</Tag>);
   const part = (key, draw, tag) => show(realm ? realm[key] || [] : null, draw, tag);
+  // ההדגמה של הפריוויו מופיעה רק אצל מי שפרסם אותה בדפדפן שלו, ובאותם מקומות של תיעוד רגיל
+  const [demo, setDemo] = useState(null);
+  useEffect(() => {
+    if (!RESEARCHER_HALLS_REVIEW) return undefined;
+    let stop = () => {}, alive = true;
+    readDemo().then((m) => { if (!alive) return; const tell = (draft) => setDemo(m.insightDemoDoc2029(draft)); tell(); stop = m.watchInsightDemo2029(tell); });
+    return () => { alive = false; stop(); };
+  }, []);
+  const stream = useMemo(() => (realm?.docs ? (demo ? [demo, ...realm.docs.filter((doc) => doc.id !== demo.id).slice(0, 2)] : realm.docs) : realm ? [] : null), [realm, demo]);
+  const line = useMemo(() => (realm?.axis ? [...(demo ? [demo] : []), ...realm.axis.filter((doc) => doc.id !== demo?.id)] : realm ? [] : null), [realm, demo]);
   const [params, setParams] = useSearchParams(), tree = params.get("tree") !== "0", room = tree && ROOMS[params.get("room")] ? params.get("room") : null;
-  const go = (id) => { const next = [...params].filter(([key]) => key !== "room" && key !== "view"); setParams(ROOMS[id] ? [...next, ["room", id]] : next, { preventScrollReset: true, state: { worldRoom: true } }); };
+  const go = (id) => { const next = [...params].filter(([key]) => !["room", "view", "axis", "insight"].includes(key)); setParams(ROOMS[id] ? [...next, ["room", id]] : next, { preventScrollReset: true, state: { worldRoom: true } }); };
   // מה תלוי על כל ענף: אותו חומר שהחדר מציג. תמונה נטענת רק כשהענף שלה פתוח, והמקום שלה שמור מראש.
   const wings = useMemo(() => {
     const hung = {
-      stream: realm?.docs?.map((doc) => ({ key: doc.id, picture: room === "stream" ? galThumb({ thumb_url: doc.thumbUrl, image_url: doc.url }, 320) : null, label: String(doc.primaries[0]), href: `/reality#doc=${doc.id}`, say: `תיעוד ${doc.primaries[0]}, לפתיחה` })),
+      stream: stream?.map((doc) => ({ key: doc.id, picture: room === "stream" && doc.url ? galThumb({ thumb_url: doc.thumbUrl, image_url: doc.url }, 320) : null, label: String(doc.primaries[0]), href: `/reality#doc=${doc.id}`, say: `תיעוד ${doc.primaries[0]}, לפתיחה` })),
       river: realm?.family?.map((n, i) => ({ key: String(n), weight: .5 + i * .25, draw: <GemValue2029 value={n}><bdi>{n}</bdi></GemValue2029> })),
       time: realm?.time?.map((now) => ({ key: String(now.value), weight: 1, draw: <GemValue2029 value={now.value} phrase={now.phrase} method={now.methodKey || now.method}><bdi>{now.value}</bdi><span>{now.phrase}</span></GemValue2029> })),
       series: realm?.series?.map((row) => ({ key: row.id, name: row.name, pick: () => document.getElementById(`world-series-${row.id}`)?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }) })),
@@ -106,15 +141,17 @@ export default function WorldRealm2029({ onSearch }) {
     };
     // לעולם אין כאן מונה: העלים הם אור בלבד, ומספר מופיע רק על מה שתלוי בענף.
     return Object.entries(ROOMS).map(([id, [title, icon]]) => ({ id, title, count: 54, mark: <span className="r29-medal" aria-hidden="true"><Icon name={icon} /></span>, fruits: hung[id] || [] }));
-  }, [realm, ciphers, arrivals, room]);
+  }, [realm, stream, ciphers, arrivals, room]);
+  const within = (id, more = {}) => { const next = [...params].filter(([key]) => !["room", "view", "axis", "insight"].includes(key)); return `?${new URLSearchParams([...next, ["room", id], ...Object.entries(more)])}`; };
+  const axis = room === "time" && params.get("axis") === "1";
   return <div className="r29 tr29 wr29 tree-space" dir="rtl" data-tree={tree ? "yes" : undefined} data-world-return-pending={realm ? undefined : ""} aria-busy={!realm}>
     {tree ? <section className="wr29-tree" aria-label="עץ העולם">
       <TreeStage2029 label="ענפי העולם" wings={wings} focus={room} onFocus={go} seed="1820" ready={Boolean(realm)} heart={<GemValue2029 value={1820} className="r29-medal" data-long />} />
       <TreeWalk2029 label="מעבר בין ענפי העולם" walk={[{ id: "all", title: "כל העולם" }, ...wings]} here={room || "all"} go={go} />
     </section> : null}
     <At.Provider value={room}><div className="wr29-rooms" data-one={room ? "yes" : undefined}>{tree ? <TreeTrunk2029 /> : null}
-    <Room id="stream" title="זרם המציאות" wide doors={<Link to="/reality">לכל התיעודים</Link>}>
-      <div className="wr29-pictures">{part("docs", (docs) => docs.map((doc) => <Picture key={doc.id} doc={doc} />))}</div>
+    <Room id="stream" title="זרם המציאות" wide doors={<><Link to="/reality">לכל התיעודים</Link>{InsightDesk2029 && tree && <Link to={within("stream", { insight: demo ? "life" : "words" })} state={{ worldRoom: true }}>{demo ? "החיים של התובנה" : "תובנה חדשה"}</Link>}</>}>
+      <div className="wr29-pictures">{show(stream, (docs) => docs.map((doc) => (doc.url ? <Picture key={doc.id} doc={doc} /> : <Said key={doc.id} doc={doc} />)))}</div>
     </Room>
 
     <Room id="river" title="נהר הרמזים" branch="start" doors={<><Link to="/reality#family=16&view=river">לתיעודי משפחת 16</Link>
@@ -124,13 +161,14 @@ export default function WorldRealm2029({ onSearch }) {
         <GemValue2029 value={n} className="r29-medal" data-long={n > 999 || undefined} /></span>))}</div>
     </Room>
 
-    <Room id="time" title="העת הזאת" branch="end" doors={<><Link to="/#hl29-now">לכל גילויי השנה</Link><Link to="/timeline">ציר האירועים והשנים</Link></>}>
-      <div className="wr29-time">{part("time", ([now]) => <><b dir="ltr"><GemValue2029 value={now.value} phrase={now.phrase} method={now.methodKey || now.method} /></b>
+    <Room id="time" title="העת הזאת" branch="end" doors={<><Link to="/#hl29-now">לכל גילויי השנה</Link>{tree && room !== "time" && <Link to={within("time", { axis: 1 })} state={{ worldRoom: true }} preventScrollReset>ציר ההתגלות</Link>}<Link to="/timeline">ציר האירועים והשנים</Link></>}>
+      {room === "time" && <nav className="wr29-inner" aria-label="מה רואים בהעת הזאת"><Link to={within("time")} state={{ worldRoom: true }} preventScrollReset aria-current={axis ? undefined : "true"}>גילוי השנה</Link><Link to={within("time", { axis: 1 })} state={{ worldRoom: true }} preventScrollReset aria-current={axis ? "true" : undefined}>ציר ההתגלות</Link></nav>}
+      {axis ? show(line, (docs) => <RevelationAxis2029 docs={docs} />) : <div className="wr29-time">{part("time", ([now]) => <><b dir="ltr"><GemValue2029 value={now.value} phrase={now.phrase} method={now.methodKey || now.method} /></b>
         <span><GemExpression2029 phrase={now.phrase} value={now.value} method={now.methodKey || now.method} /></span>
-        <small>שנת {yearLabel2029({ calendar: "hebrew", year: currentYears2029().hebrew })}{now.method === "רגיל" ? "" : `, ${now.method}`}</small></>)}</div>
+        <small>שנת {yearLabel2029({ calendar: "hebrew", year: currentYears2029().hebrew })}{now.method === "רגיל" ? "" : `, ${now.method}`}</small></>)}</div>}
     </Room>
 
-    <Room id="series" title="סדרות ומשפחות" wide doors={<><Link to="/world?view=explore">לכל המספרים והמילים</Link><Link to="/world?view=access">כל הידע בעולם</Link></>}>
+    <Room id="series" title="סדרות ומשפחות" wide doors={<><Link to="/world?view=explore">לכל המספרים והמילים</Link><Link to="/world?view=reality-map">מפת המציאות</Link><Link to="/world?view=access">כל הידע בעולם</Link></>}>
       <ul className="wr29-series">{part("series", (series) => series.map((row) => <li key={row.id} id={`world-series-${row.id}`}><span>{row.name}</span>
         <span dir="ltr">{row.numbers.map((n, i) => <GemValue2029 key={n} value={n} style={{ "--g": (i / (row.numbers.length - 1)).toFixed(2) }} />)}</span></li>), "li")}</ul>
     </Room>

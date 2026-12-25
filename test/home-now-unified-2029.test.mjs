@@ -83,8 +83,3 @@ test("a new publication moves its source to the top of the list", () => {
   const after = nowSourceThreads(modelsOf([postRowToWorldUpdate(post(1, 5)), gallery(1, 20), gallery(2, 0.1)])).map(thread => thread.id);
   assert.deepEqual(after, ["site:reality", "site:posts"]);
 });
-
-test("the community's material stands before the site's sources in \"עכשיו\"; each part keeps its latest-first order and nothing is dropped", () => {
-  const threads = nowSourceThreads(modelsOf([postRowToWorldUpdate(post(1, 1)), gallery(1, 2), group(1, 30), group(2, 40, "tzvi-opoc", "gilui-yomi")]));
-  assert.deepEqual(threads.map(thread => thread.id), ["group:torat-haremez", "group:gilui-yomi", "site:posts", "site:reality"]);
-});

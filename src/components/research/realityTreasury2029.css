@@ -76,6 +76,7 @@
 .tr29-paths a{display:inline-flex;align-items:center;min-height:44px}
 .tr29-paths a[dir="ltr"]{font:700 18px/1 var(--s29-font-numeric);min-width:32px;justify-content:center}
 .tr29-status{min-height:44px;margin:20px 0}
+.tr29[data-look="book"] > .tr29-status[role="status"]{min-height:100vh}
 
 /* שנים */
 .tr29-year{margin:0 0 26px;padding:0 12px}

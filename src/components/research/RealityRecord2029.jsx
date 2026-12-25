@@ -14,6 +14,9 @@ import { researchTextParts2029 } from "../../lib/research/researchTextNumbers202
 import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 import { NumberLink2029, NumberOrigin2029, NumberPlace2029, ResearchText2029, useOpenNumber2029 } from "./ResearchNumbers2029.jsx";
 import { ordinaryClick } from "./RealityHallParts2029.jsx";
+import InsightLeaf2029 from "./InsightLeaf2029.jsx";
+
+const InsightLayer = React.lazy(() => import("./InsightLayer2029.jsx"));
 
 const NUMBERS_SHOWN = 14;
 
@@ -36,7 +39,9 @@ export function useRecords2029(docs) {
   return read;
 }
 
-export function RecordPicture({ doc, family, stage, eager = false, width = 1000, linked = true }) {
+export function RecordPicture({ doc, family, stage, eager = false, width = 1000, linked = true, place = null }) {
+  // תובנה שהיא מילים בלבד: המילים עומדות במקום התמונה, שלמות, והמספרים שבהן נפתחים
+  if (!doc.url) return <NumberOrigin2029.Provider value={linked && stage.origin ? stage.origin(doc) : null}><NumberPlace2029.Provider value={place || doc.id}><InsightLeaf2029 text={doc.description} numbers={doc.values} live={linked} data-size="open" /></NumberPlace2029.Provider></NumberOrigin2029.Provider>;
   const image = <img src={thumb(doc.url, width, 78)} alt="" loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} decoding="async" />;
   if (!linked) return <span className="tr29-doc-open tp29-picture">{image}</span>;
   return (
@@ -50,6 +55,7 @@ const When = ({ doc, why }) => {
   return (
     <p className="tp29-when">
       {full ? <time dateTime={doc.date.iso} title={doc.date.basis || undefined}>{full.hebrew} <bdi>{full.gregorian}</bdi>{doc.date.inImage && ", מתוך התמונה"}</time> : <span>{doc.date.label ? <bdi>{doc.date.label}</bdi> : "לא נרשם תאריך"}</span>}
+      {doc.discovered && <span>נמצא {formatFullContentCardDate(doc.discovered)?.hebrew} <bdi>{formatFullContentCardDate(doc.discovered)?.gregorian}</bdi></span>}
       {added && added.gregorian !== full?.gregorian && <span>נוסף לזרם {added.hebrew} <bdi>{added.gregorian}</bdi></span>}
       {why && <span>{why}</span>}
     </p>
@@ -57,6 +63,13 @@ const When = ({ doc, why }) => {
 };
 
 // הביטוי שנכתב על כל מספר של התיעוד. רק כשנכתב ביטוי אחד: כשיש כמה, המספר נפתח לבדו והביטויים נלחצים בתיאור.
+/** תובנה שהיא מילים, כשהיא פתוחה: התאריכים, הקרדיט, והשכבה הנפרדת שמתחת למילים. */
+export function InsightFacts2029({ doc }) {
+  const { credit } = treasuryRecord2029(doc, treasuryRecordRow2029(doc));
+  return <><div className="tp29-record in29-facts"><When doc={doc} />{credit && <p className="tp29-when"><span>{credit.name}</span></p>}</div>
+    {doc.layer?.length > 0 && <React.Suspense fallback={null}><InsightLayer layer={doc.layer} /></React.Suspense>}</>;
+}
+
 function writtenFor(record) {
   const found = new Map();
   const add = (value, phrase, method) => { const was = found.get(value); found.set(value, was && was.phrase !== phrase ? { phrase: null } : { phrase, method: method || was?.method || null }); };
@@ -120,7 +133,7 @@ function Text({ doc, family, sets, chosen = false, thread = null, linked = true 
         </div>
       </header>
       {thread?.length > 0 && <p className="tp29-thread">ממשיך מהתחנה הקודמת עם {list(thread)}</p>}
-      {record.lines.length ? (
+      {!doc.url ? null : record.lines.length ? (
         <div className="tp29-words">{record.lines.map((line, i) => (!line.text ? <br key={i} /> : <p key={i} className={line.value != null ? "is-sum" : besideSum(record.lines, i) ? "is-beside" : undefined}>{words(line.text, line.value != null)}</p>))}</div>
       ) : row && (inPicture ? (
         <div className="tp29-words"><p className="tp29-none">הטקסט כפי שנקרא מהתמונה</p>{inPicture.split("\n").map((line, i) => (line.trim() ? <p key={i}>{words(line)}</p> : <br key={i} />))}</div>
@@ -128,6 +141,7 @@ function Text({ doc, family, sets, chosen = false, thread = null, linked = true 
       {record.rows.length > 0 && <div className="tp29-words">{record.rows.map((entry) => <Row key={entry.expression + entry.value} entry={entry} />)}</div>}
       {!row ? <p className="tp29-none" role="status" data-world-return-pending>קורא את הגימטריות והמקור…</p> : (
         <>
+          {doc.layer?.length > 0 && <React.Suspense fallback={null}><InsightLayer layer={doc.layer} /></React.Suspense>}
           {numbers.length > 0 && (
             <ul className="tp29-more" aria-label="מספרים נוספים של התיעוד">
               {shown.map((entry) => <li key={entry.value}><NumberLink2029 value={entry.value} {...written.get(entry.value)} live={linked}><b dir="ltr" data-long={entry.value > 999 || undefined} data-huge={entry.value > 99999 || undefined}>{entry.value}</b>{entry.method && <small>{entry.method}</small>}</NumberLink2029></li>)}

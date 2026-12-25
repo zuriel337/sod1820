@@ -10,6 +10,7 @@ import { AuthProvider } from "../../src/lib/AuthContext.jsx";
 import ResearchProvider from "../../src/lib/research/ResearchProvider.jsx";
 import { setThemePreset, useThemePreset } from "../../src/lib/themePreset2029.js";
 import { isAhavatEntrance } from "../../src/data/ahavatParts2029.js";
+import { holdPlace } from "../../src/lib/historyEntryMemory2029.js";
 
 const AhavatEntrance = lazy(() => import("../../src/pages/AhavatEntrance2029Page.jsx")), Books = lazy(() => import("../../src/pages/RoyalBooks2029Page.jsx")), Stages = lazy(() => import("./stages/Stages.jsx")), SiteMap = lazy(() => import("../../src/pages/PublicServices2029Page.jsx"));
 const Walk = lazy(() => import("./walk/Walk.jsx")), Models = lazy(() => import("./walk/Models.jsx")), Index = lazy(() => import("./walk/Index.jsx")), Gates = lazy(() => import("./walk/Gates.jsx")), World = lazy(() => import("./world/World.jsx")), HallRoom = lazy(() => import("./hall/HallRoom.jsx")), HomeRoom = lazy(() => import("./hall/HallRoom.jsx").then(m => ({ default: m.HomeRoom })));
@@ -22,10 +23,20 @@ const split = path => { const [, pathname, search = "", hash = ""] = path.match(
 const joined = to => (typeof to === "string" ? to : `${to.pathname || ""}${to.search || ""}${to.hash || ""}`);
 const inner = () => { const { search, hash } = window.location, at = new URLSearchParams(search).get("at"); return at ? `${at}${at.includes("#") ? "" : hash}` : (search.includes("surface=") ? `${home}${search}${hash}` : FIRST); };
 const moves = (() => { const { state } = window.history, { href, search } = window.location; try { window.history.replaceState(state, "", `${home}?at=%2Fbooks`); const ok = window.location.search === "?at=%2Fbooks"; window.history.replaceState(state, "", href); return ok && window.location.search === search; } catch { return false; } })();
+// The viewer of a private review opens the file from its start on every refresh, and forgets the steps behind it. The tab remembers them, with their state, their keys and
+// the height of the open one, so a refresh stays where it was and Back goes on from there, as the browser does on the site itself. Only in this tab, and only for the review.
+const TRAIL = "royal-review:trail", again = (() => { try { const kept = JSON.parse(sessionStorage.getItem(TRAIL) || "null"), { search } = window.location; if (!moves || !kept?.list?.length || /[?&](at|surface)=/.test(search)) return null;
+  kept.list.forEach(({ path, usr, key }, k) => window.history[k ? "pushState" : "replaceState"]({ usr, key }, "", outer(path))); return kept; } catch { return null; } })(), trail = { list: again?.list || [] };
+if (again) { const read = performance.getEntriesByType.bind(performance); performance.getEntriesByType = type => (type === "navigation" ? [{ type: "reload" }] : read(type)); }
+const keepTrail = ({ pathname, search, hash, state, key }, action) => { const step = { path: `${pathname}${search}${hash}`, usr: state, key }, { list } = trail, k = list.findIndex(x => x.key === key);
+  trail.list = k >= 0 ? [...list.slice(0, k), step] : [...(action === "REPLACE" ? list.slice(0, -1) : list), step].slice(-20);
+  try { sessionStorage.setItem(TRAIL, JSON.stringify({ list: trail.list, y: Math.round(window.scrollY) })); } catch { /* the frame keeps nothing */ } };
 const here = path => ({ ...split(path), state: (moves && window.history.state?.usr) || null, key: (moves && window.history.state?.key) || "default" });
 function SiteRouter({ children }) {
   const [now, set] = useState(() => ({ location: here(inner()), action: "POP" })), kept = useRef({ list: [now.location], i: 0 });
   useEffect(() => { if (!moves) return undefined; const on = () => set({ location: here(inner()), action: "POP" }); window.addEventListener("popstate", on); return () => window.removeEventListener("popstate", on); }, []);
+  useEffect(() => { const save = () => keepTrail(now.location, now.action); save(); window.addEventListener("pagehide", save); return () => window.removeEventListener("pagehide", save); }, [now]);
+  useEffect(() => (again?.y ? holdPlace(again.y, { ms: 6000 }) : undefined), []);
   const navigator = useMemo(() => {
     const move = action => (to, state) => { const path = joined(to), key = Math.random().toString(36).slice(2, 10), location = { ...split(path), state: state ?? null, key }; if (moves) window.history[action === "PUSH" ? "pushState" : "replaceState"]({ usr: state ?? null, key }, "", outer(path)); else { const { list, i } = kept.current; kept.current = action === "PUSH" ? { list: [...list.slice(0, i + 1), location], i: i + 1 } : { list: list.map((item, k) => (k === i ? location : item)), i }; } set({ location, action }); };
     return { createHref: to => outer(joined(to)), encodeLocation: to => split(joined(to)), push: move("PUSH"), replace: move("REPLACE"), go: n => { if (moves) window.history.go(n); else { const { list, i } = kept.current, k = Math.max(0, Math.min(list.length - 1, i + n)); kept.current.i = k; set({ location: list[k], action: "POP" }); } } };

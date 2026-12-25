@@ -1,0 +1,109 @@
+/* 337 · תובנה: המילים הן היצירה. צבעים, גופנים ותנועה מהתפקידים הקיימים בלבד; בלי קופסאות, הזהב הוא קו, דיו ופעולה (עיצוב V2 §14.17–14.18). */
+.in29-leaf{display:block;box-sizing:border-box;width:100%;padding:22px 14px;text-align:center;color:var(--s29-ink);font:400 16px/1.75 var(--s29-font-body);
+  background:linear-gradient(90deg,transparent,var(--r29-gold) 22% 78%,transparent) top/100% 1px no-repeat,linear-gradient(90deg,transparent,var(--r29-gold) 22% 78%,transparent) bottom/100% 1px no-repeat,
+    radial-gradient(70% 60% at 50% 40%,color-mix(in oklab,var(--r29-sapphire) 16%,transparent),transparent)}
+.in29-leaf>*{display:block;margin:0 auto;max-width:44ch;text-wrap:pretty}
+.in29-leaf>p+p{margin-top:.9em}
+.in29-leaf[data-size="open"]{padding:30px 6px;font-size:clamp(19px,2.1vw,24px);line-height:1.85}
+.in29-leaf[data-size="open"] p:has(.rn29){line-height:2}
+.in29-leaf .rn29.gem-value-hit{padding-inline:0}
+.in29-leaf ins{text-decoration:none;color:var(--r29-gold-ink);border-bottom:1px solid var(--r29-gold)}
+.in29-thumb{display:grid;place-items:center;width:100%;height:100%;min-height:48px;font:700 20px/1 var(--s29-font-numeric);color:var(--r29-gold-ink);background:radial-gradient(circle,color-mix(in oklab,var(--r29-sapphire) 46%,transparent),transparent 72%)}
+
+.in29{--in29-line:color-mix(in srgb,var(--r29-gold) 46%,transparent);display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;gap:26px;box-sizing:border-box;width:min(100%,760px);min-height:78svh;margin:0 auto;padding:18px 0 30px;text-align:center}
+.in29 h2{margin:0;font:700 clamp(28px,4vw,40px)/1.2 var(--s29-font-ui);color:var(--r29-gold-ink);scroll-margin-top:calc(var(--s29-header-height,64px) + 12px)}
+.in29.in29 h2:is(:focus,:focus-visible){outline:0}
+.in29 h4{margin:0 0 6px;font:700 19px/1.4 var(--s29-font-ui);color:var(--r29-gold-ink)}
+.in29 p:where(:not(.in29-leaf>p)){margin-block:0}
+.in29 nav{width:100%}
+.in29-quiet{max-width:46ch;margin:0 auto;font-size:15px;line-height:1.6;color:var(--s29-muted)}
+.in29-say{max-width:44ch;font-size:17px;line-height:1.7}
+.in29 a{color:var(--s29-accent-text)}
+
+/* חמישה צעדים על חוט זהב אחד */
+.in29-steps{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0;padding:0;list-style:none}
+.in29-steps::before{content:"";position:absolute;inset:12px 10% auto;height:1px;background:var(--in29-line)}
+.in29-steps button{position:relative;display:grid;justify-items:center;gap:8px;width:100%;min-height:56px;padding:4px 0 0;border:0;background:none;color:var(--s29-muted);font:600 15px/1.2 var(--s29-font-ui);cursor:pointer}
+.in29-steps i{box-sizing:border-box;width:17px;height:17px;border-radius:50%;border:1px solid var(--r29-gold);background:var(--s29-page)}
+.in29-steps button[aria-current]{color:var(--r29-gold-ink)}
+.in29-steps button[aria-current] i{background:radial-gradient(circle at 50% 32%,color-mix(in oklab,var(--r29-gold) 70%,var(--r29-shine)),var(--r29-gold));box-shadow:0 0 18px color-mix(in srgb,var(--r29-gold) 60%,transparent)}
+
+.in29-part{display:grid;justify-items:center;gap:4px;width:100%}
+.in29-pick{display:inline-grid;grid-template-columns:22px minmax(0,auto);align-items:center;gap:4px 12px;min-height:48px;max-width:min(100%,54ch);padding:8px 6px;border:0;background:none;color:var(--s29-ink);font:500 17px/1.5 var(--s29-font-ui);text-align:center;cursor:pointer}
+.in29-pick i{position:relative;box-sizing:border-box;width:22px;height:22px;border:1.5px solid var(--r29-gold);border-radius:6px}
+.in29-pick[role=radio] i{border-radius:50%}
+.in29-pick[aria-checked=true] i::after{content:"";position:absolute;inset:4px;border-radius:inherit;background:var(--r29-gold)}
+.in29-pick[aria-checked=true]>span{color:var(--r29-gold-ink)}
+.in29-pick small{display:block;font-size:15px;font-weight:400;color:var(--s29-muted)}
+.in29-pick del{color:var(--s29-muted);text-decoration-color:color-mix(in srgb,var(--r29-gold) 70%,transparent)}
+.in29-pick ins{display:block;text-decoration:none}
+.in29-eq{display:block;font:700 17px/1.5 var(--s29-font-numeric);color:var(--r29-gold-ink)}
+.in29-row{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px}
+.in29-offer{display:grid;justify-items:center}
+.in29-offer>a{display:inline-flex;align-items:center;min-height:44px;font-size:15px}
+.in29-date{width:min(100%,340px)}
+.in29-write{display:grid;gap:8px;width:100%}
+.in29-write span{color:var(--s29-muted);font-size:15px}
+.in29-write textarea{box-sizing:border-box;width:100%;padding:16px;border:0;border-block:1px solid var(--in29-line);background:color-mix(in oklab,var(--r29-sapphire) 10%,transparent);color:var(--s29-ink);font:400 19px/1.75 var(--s29-font-body);text-align:center;resize:vertical}
+
+.in29-doors{display:flex;flex-wrap:wrap;justify-content:center;gap:0 22px}
+.in29-doors>*{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0;border:0;background:none;color:var(--s29-accent-text);font:600 16px/1.3 var(--s29-font-ui);text-decoration:none;cursor:pointer}
+.in29-doors>*:hover{text-decoration:underline}
+.in29-from{display:grid;width:100%}
+.in29-from button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;gap:12px;min-height:52px;padding:8px 4px;border:0;border-bottom:1px solid color-mix(in srgb,var(--r29-gold) 22%,transparent);background:none;color:var(--s29-ink);font:500 16px/1.5 var(--s29-font-ui);text-align:start;cursor:pointer}
+.in29-from b{font:700 20px/1 var(--s29-font-numeric);color:var(--r29-gold-ink)}
+.in29-from span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.in29-from small{color:var(--s29-muted);font-size:14px}
+.in29 ul,.in29 ol,.in29 dl{margin:0;padding:0;list-style:none}
+.in29-sums{display:grid;gap:4px;font-size:18px}
+.in29-sums li{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 10px;min-height:44px}
+.in29-sums [data-gem-operand="value"]{font:700 22px/1 var(--s29-font-numeric);color:var(--r29-gold-ink)}
+.in29-places{display:grid;gap:4px;font-size:17px;line-height:1.7}
+
+/* הפעולה הראשית נשארת ליד האגודל בטלפון */
+.in29 .in29-next{position:sticky;z-index:4;bottom:calc(var(--s29-island-clearance,104px) + env(safe-area-inset-bottom,0px));display:grid;justify-items:center;gap:6px;width:100%;padding-top:20px;pointer-events:none}
+.in29-next::before{content:"";position:absolute;z-index:-1;inset:-14px -8px calc(-1*(var(--s29-island-clearance,104px)));background:var(--ws-sheet,var(--s29-page));-webkit-mask-image:linear-gradient(transparent,#000 46%);mask-image:linear-gradient(transparent,#000 46%)}
+.in29-next>*{pointer-events:auto}
+.in29-next .r29-btn{min-width:min(100%,260px);min-height:52px;font-size:18px}
+.in29-next small{padding:2px 12px;font-size:14px;color:var(--s29-ink);background:color-mix(in oklab,var(--s29-page) 82%,transparent);border-radius:999px}
+
+.in29-moments{display:flex;flex-wrap:wrap;justify-content:center;gap:0 20px}
+.in29-moments button{min-height:48px;padding:0 2px;border:0;border-bottom:2px solid transparent;background:none;color:var(--s29-muted);font:600 16px/1.3 var(--s29-font-ui);cursor:pointer}
+.in29-moments [aria-selected=true]{color:var(--r29-gold-ink);border-color:var(--r29-gold)}
+.in29-ticker{display:grid;gap:8px;width:100%}
+.in29-ticker>.dt29-strip{width:100%;box-sizing:border-box}
+@media (max-width:599px){.in29-ticker>.dt29-strip{width:auto;margin-inline:calc(50% - 50vw + 15px)}}
+.in29-chain{display:grid;justify-items:center;font-size:17px}
+.in29-chain li{display:grid;justify-items:center}
+.in29-chain li+li::before{content:"";width:1px;height:26px;margin:6px 0;background:var(--r29-gold)}
+.in29-chain small{color:var(--s29-muted);font-size:15px}
+.in29-chain a{display:inline-flex;align-items:center;min-height:44px}
+.in29-layer{display:grid;justify-items:center;gap:6px;width:100%;text-align:center}
+.in29-layer h4,.in29-layer p,.in29-layer ul{margin:0}
+.in29-layer h4{font:700 18px/1.4 var(--s29-font-ui);color:var(--r29-gold-ink)}
+.in29-layer ul{display:grid;gap:14px;padding:6px 0 0;list-style:none}
+.in29-layer li{font-size:17px;line-height:1.6}
+.in29-layer li>a{display:inline-flex;align-items:center;min-height:44px}
+.in29-layer li small{display:block;color:var(--s29-muted);font-size:15px}
+.in29-lay{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:center;gap:0 8px}
+.in29-when{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 34px}
+.in29-when dt{font-size:15px;color:var(--s29-muted)}
+.in29-when dd{margin:0;font-size:17px}
+.in29-need{width:100%;font-size:16px;line-height:1.7}
+.in29-need summary{display:inline-flex;align-items:center;min-height:44px;color:var(--s29-accent-text);font-weight:600;cursor:pointer}
+.in29-need li{max-width:52ch;margin:0 auto 10px}
+.in29 :is(button,summary,a):focus-visible{outline:2px solid var(--s29-focus-ring,var(--s29-accent));outline-offset:3px}
+
+/* ציר ההתגלות: הגזע באמצע, וכל תיעוד עומד עליו במקומו בזמן */
+.in29-axis{position:relative;display:grid;gap:0;width:min(100%,720px);min-height:640px;margin:0 auto;padding:6px 0 0;list-style:none;align-content:start}
+.in29-axis li{position:relative;display:grid;justify-items:center;gap:2px;padding:34px 0 0;text-align:center}
+.in29-axis li::before{content:"";position:absolute;inset:0 auto auto 50%;width:1px;height:20px;background:var(--r29-gold);opacity:.75}
+.in29-axis li::after{content:"";position:absolute;inset:20px auto auto calc(50% - 4px);width:9px;height:9px;border-radius:50%;background:var(--r29-gold);box-shadow:0 0 14px color-mix(in srgb,var(--r29-gold) 55%,transparent)}
+.in29-axis time,.in29-axis .in29-nodate{font:700 17px/1.5 var(--s29-font-ui);color:var(--r29-gold-ink)}
+.in29-axis small{font-size:15px;color:var(--s29-muted)}
+.in29-axis a{display:inline-flex;align-items:center;min-height:44px;max-width:44ch;color:var(--s29-ink);font-size:18px;line-height:1.5;text-wrap:balance}
+@media (min-width:860px){.in29{gap:34px;padding-top:26px}}
+@media (max-width:359px){.in29-steps button{font-size:13px}}
+/* בערכות הבהירות הזהב כהה, וכפתור מלא בו נראה חום: הפעולה הראשית ספיר, והזהב נשאר השוליים */
+html .sod29-root:is([data-frame-theme-preset="light"],[data-frame-theme-preset="parchment"]) :is(.wr29,.tr29,.r29-sheet[data-sheet="treasury-filter"]) .r29-btn.is-gold{background:var(--r29-sapphire);border-color:var(--r29-gold);color:var(--r29-shine);box-shadow:none}
+@media (forced-colors:active){.in29-pick[aria-checked=true] i::after,.in29-axis li::after{background:Highlight}}

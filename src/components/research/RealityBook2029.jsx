@@ -32,7 +32,7 @@ export default function RealityBook2029({ items, family, sets, state, at, lens, 
 
   useEffect(() => {
     centre(strip.current, strip.current?.querySelector(`[data-index="${index}"]`), "smooth");
-    for (const near of [items[index + 1], items[index - 1]]) if (near) new Image().src = thumb(near.url, 1000, 78);
+    for (const near of [items[index + 1], items[index - 1]]) if (near?.url) new Image().src = thumb(near.url, 1000, 78);
     clearTimeout(settling.current);
     if (at ? !doc.ids.includes(at) : index > 0) settling.current = setTimeout(() => change({ at: doc.id }), SETTLE_MS);
     return () => clearTimeout(settling.current);

@@ -5,6 +5,7 @@ import CanonicalProgress from "../components/CanonicalProgress.jsx";
 import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
 import { GemExpression2029, GemValue2029 } from "../components/experience2029/GemOperand2029.jsx";
 import ShareActions from "../components/ShareActions.jsx";
+import Steps2029, { Arrow } from "../components/heichal/Steps2029.jsx";
 import HallRow2029 from "../components/heichal/HallRow2029.jsx";
 import JourneyReturn2029, { useJourneyBehind } from "../components/books2029/royal/JourneyReturn2029.jsx";
 import LetterTables2029 from "../components/books2029/royal/LetterTables2029.jsx";
@@ -14,6 +15,10 @@ import { keepBookPlace } from "../lib/bookReadingPlace2029.js";
 import { royalRoomVars, use2029Palette } from "../lib/palette2029.js";
 import { applySeo } from "../lib/seo.js";
 import { SHARE_SITE } from "../lib/share.js";
+import { wasReturnedEntry } from "../lib/historyEntryMemory2029.js";
+import { useReturnPlace } from "../lib/returnPlace2029.js";
+import { plain, toLab } from "../lib/research/hallFocus2029.js";
+import { useResearch } from "../lib/research/ResearchProvider.jsx";
 import "../components/books2029/royal/royalMuseum2029.css";
 import "../components/books2029/royal/royalReading2029.css";
 
@@ -43,7 +48,7 @@ function Unknown() {
 
 export default function AhavatPart2029Page({ part }) { return <BookGate2029 slug="ahavat-torah">{part ? <Reading part={part} /> : <Unknown />}</BookGate2029>; }
 function Reading({ part }) {
-  const { hash, key } = useLocation(), navigate = useNavigate(), behind = useJourneyBehind(), [data, setData] = useState(null), [failed, setFailed] = useState(false), [leaf, setLeaf] = useState(null), [narrow] = useState(() => globalThis.matchMedia?.("(max-width:900px)").matches || false), at = AHAVAT_PARTS.indexOf(part), before = AHAVAT_PARTS[at - 1], after = AHAVAT_PARTS[at + 1], title = ahavatPartTitle(part), url = `${SHARE_SITE}${ahavatPartHref(part.id)}`;
+  const { hash, key } = useLocation(), navigate = useNavigate(), research = useResearch(), behind = useJourneyBehind(), [data, setData] = useState(null), [failed, setFailed] = useState(false), [leaf, setLeaf] = useState(null), [narrow] = useState(() => globalThis.matchMedia?.("(max-width:900px)").matches || false), at = AHAVAT_PARTS.indexOf(part), before = AHAVAT_PARTS[at - 1], after = AHAVAT_PARTS[at + 1], title = ahavatPartTitle(part), url = `${SHARE_SITE}${ahavatPartHref(part.id)}`;
   const load = useCallback(() => { setFailed(false); fetch(`/book-data/ahavat-torah/${part.id}.json`).then(r => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).then(setData, () => setFailed(true)); }, [part.id]);
   useEffect(load, [load]);
   useEffect(() => { keepBookPlace("ahavat-torah", part.id); }, [part]);
@@ -54,7 +59,7 @@ function Reading({ part }) {
   const chosen = useRef(false);
   useEffect(() => {
     if (!data) return undefined;
-    const node = here && !left.has(key) && !chosen.current && document.getElementById(here);
+    const node = here && !left.has(key) && !wasReturnedEntry() && !chosen.current && document.getElementById(here);
     chosen.current = false;
     if (node) { node.scrollIntoView({ block: node.closest("dl") ? "center" : "start" }); node.focus({ preventScroll: true }); }
     const back = left.get(key), frame = back == null ? 0 : requestAnimationFrame(() => window.scrollTo({ top: back, behavior: "instant" }));
@@ -65,22 +70,32 @@ function Reading({ part }) {
   // Choosing a letter names it in the address and leaves the reader where they are.
   const choose = page => id => { chosen.current = true; navigate(`#${id || `p${page}`}`, { replace: true, state: behind, preventScrollReset: true }); };
   const share = (id, name) => <ShareActions type="page" variant="icon" appearance="quiet" url={`${url}#${id}`} title={`${name} · ${title} · אהבת תורה`} entityId={`book:ahavat-torah:${id}`} sourceSurface="book-part" iconLabel="לשתף את הקטע" iconCopiedLabel="הקישור לקטע הועתק" />;
+  // Back finds the reader at the same line, also when the page was loaded again on the way (the site's own memory of the place).
+  useReturnPlace({ ready: Boolean(data), entryKey: key });
+  // The neighbours in the book: the gate of the book stands before its first part.
+  const open = to => () => navigate(to, { state: behind }), back = before ? { title: ahavatPartTitle(before), go: open(ahavatPartHref(before.id)) } : { title: "שער הספר", go: open(AHAVAT_BOOK_PATH) }, next = after && { title: ahavatPartTitle(after), go: open(ahavatPartHref(after.id)) };
+  // The words that open a passage go to the laboratories, and the way back is this passage.
+  const toRooms = item => {
+    const words = plain(item.open).split(" ").slice(0, 6).join(" "); if (words.replace(/ /g, "").length < 2) return null;
+    const href = `${ahavatPartHref(part.id)}#${item.id}`, lab = toLab({ word: words }, { href, label: `אהבת תורה, ${title}`, subject: { id: `book:ahavat-torah:${item.id}`, type: "book", label: `אהבת תורה, ״${item.open}״`, href }, lens: "book", dimensions: { surfaceContextHref: href } }, research.context);
+    return <Link className="arr29-lab" to={lab.to} state={lab.state} onClick={() => research.updateResearchContext?.(lab.patch)}>״{words}״ במעבדות ההיכל</Link>;
+  };
   const grouped = data?.items?.some(item => item.portion);
   const scan = page => <button type="button" className="arr29-page" onClick={() => setLeaf(page)} aria-label={`עמוד ${page} בצילום הדפוס`}>עמוד {page}</button>;
   const passages = data?.items?.map(item => ({ id: item.id, name: item.open, page: item.page })) || data?.pages?.map(item => ({ id: `p${item.page}`, name: item.title.replace(/^(?:חתימת )?מגדל עוז · /, ""), page: item.page })) || [];
-  const head = <header className="arr29-head"><JourneyReturn2029 behind={behind} /><p className="arr29-crumb"><Link to={AHAVAT_BOOK_PATH} state={behind}>אהבת תורה</Link></p><h1 className="arb29-title">{title}</h1><p>{ahavatPartLine(part)}</p>
+  const head = <header className="arr29-head"><JourneyReturn2029 behind={behind} /><Steps2029 label="חלקי הספר" back={back} next={next} last="סוף הספר"><Link className="arr29-crumb" to={AHAVAT_BOOK_PATH} state={behind}>אהבת תורה</Link></Steps2029><h1 className="arb29-title">{title}</h1><p>{ahavatPartLine(part)}</p>
       <div className="arb29-actions"><button type="button" className="r29-btn" onClick={() => setLeaf(part.from)}>לראות את הדפוס</button></div><HallRow2029 url={url} title={`${title} · אהבת תורה`} image={AHAVAT_BOOK_METADATA.image} entityId={`book:ahavat-torah:${part.id}`} surface="book-part" shareLabel={isPortion(part) ? "הפרשה" : "הפרק"} /></header>;
   return <Sod2029Shell wide surface="books" introVariant="none" title={title}><div className="arb29 arr29 arr29-read" dir="rtl" style={royalRoomVars(use2029Palette())}>
-    <div className="arr29-body">
+    <div className="arr29-body" data-steps-home>
       {head}
       <nav className="arr29-side" aria-label={`בתוך ${title}`}>{data && <details open={!narrow}><summary>{passages.length === 1 ? "קטע אחד" : `${passages.length} קטעים`}</summary><ol>{passages.map(item => <li key={item.id}><Link to={`#${item.id}`} state={behind}>{item.name}</Link></li>)}</ol></details>}</nav>
       <div className="arr29-text">
         {!data && <div className="arr29-wait">{failed ? <><p>הפרק לא נטען.</p><div className="arb29-actions"><button type="button" className="r29-btn" onClick={load}>לנסות שוב</button></div></> : <CanonicalProgress compact title={`פותח את ${title}`} />}</div>}
         {data?.items?.map((item, i) => { const start = item.portion && item.portion !== data.items[i - 1]?.portion, H = grouped ? "h3" : "h2"; return <Fragment key={item.id}>{start && <h2 className="arb29-display arr29-portion">{item.portion}</h2>}
-          <article id={item.id} tabIndex={-1}><header><H className="arb29-display">״{item.open}״</H>{scan(item.page)}{share(item.id, item.open)}</header><p className="arr29-subject">{item.subject}.</p><Units units={item.units} level={grouped ? "h4" : "h3"} /><Checks checks={item.checks} live={item.live} /></article></Fragment>; })}
+          <article id={item.id} tabIndex={-1}><header><H className="arb29-display">״{item.open}״</H>{scan(item.page)}{share(item.id, item.open)}</header><p className="arr29-subject">{item.subject}.</p>{toRooms(item)}<Units units={item.units} level={grouped ? "h4" : "h3"} /><Checks checks={item.checks} live={item.live} /></article></Fragment>; })}
         {data?.pages?.map((item, i) => <article key={item.page} id={`p${item.page}`} tabIndex={-1}><header><h2 className="arb29-display">{passages[i].name}</h2>{scan(item.page)}{share(`p${item.page}`, item.title)}</header><p className="arr29-subject">{item.text}</p><Units units={item.units} level="h3" />
           {item.sums?.length > 0 && <><h3 className="arr29-sums-title">החשבונות שבעמוד, מחוברים מחדש</h3><ul className="arr29-sums">{item.sums.map((sum, k) => <Sum key={k} sum={sum} />)}</ul></>}{item.tables && <LetterTables2029 tables={item.tables} columns={data.columns} at={here} onChoose={choose(item.page)} />}</article>)}
-        {data && <><nav className="arr29-turn" aria-label="המשך הקריאה">{before && <Link to={ahavatPartHref(before.id)} state={behind} rel="prev"><small>לפני כן</small><b className="arb29-display">{ahavatPartTitle(before)}</b></Link>}{after && <Link to={ahavatPartHref(after.id)} state={behind} rel="next"><small>ממשיכים אל</small><b className="arb29-display">{ahavatPartTitle(after)}</b></Link>}</nav>
+        {data && <><nav className="arr29-turn" aria-label="המשך הקריאה">{before && <Link to={ahavatPartHref(before.id)} state={behind} rel="prev"><small><Arrow back /> לפני כן</small><b className="arb29-display">{ahavatPartTitle(before)}</b></Link>}{after && <Link to={ahavatPartHref(after.id)} state={behind} rel="next"><small>ממשיכים אל <Arrow /></small><b className="arb29-display">{ahavatPartTitle(after)}</b></Link>}</nav>
           <p className="arr29-back"><Link to={`${AHAVAT_BOOK_PATH}#contents`} state={behind}>לתוכן הספר</Link></p></>}
       </div></div>
     {leaf != null && <Suspense fallback={null}><RoyalSource2029 page={leaf} onClose={() => setLeaf(null)} /></Suspense>}

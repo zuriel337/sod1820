@@ -17,6 +17,8 @@ import { TREASURY_RIVERS_2029, TREASURY_TOPICS_2029, topicMatch2029, treasuryRiv
 import { gallerySourceHref2029 } from "../../lib/research/gallerySourceHref2029.js";
 import { worldMediaPublicShare } from "../../lib/research/worldFindingShare.js";
 import { treasuryFocus2029, treasuryNumbers2029, treasuryResearchContext2029, treasuryRole2029, treasuryRoutes2029 } from "../../lib/research/treasuryNumbers2029.js";
+import InsightLeaf2029 from "./InsightLeaf2029.jsx";
+import { InsightFacts2029 } from "./RealityRecord2029.jsx";
 
 const RELATED_STEP = 8;
 const TO_TOP = Object.freeze({ treasury: "top" });
@@ -66,7 +68,7 @@ export default function RealityTreasuryDocument2029({ doc, face, focus, state, h
   const title = publicMediaTitle(doc.name), caption = publicMediaCaption(doc.description);
   // אותו שיתוף ציבורי של תמונות הזרם, עם אותן בדיקות: קישור למקום התמונה בגלריה ולא לכתובת הקובץ
   // לפרסום של האתר אין מקום בגלריה: משתפים את הדף הציבורי שלו כשיש לו כזה
-  const share = useMemo(() => (doc.ref ? doc.from?.href && { url: window.location.origin + doc.from.href, title } : worldMediaPublicShare({ galleryImageId: doc.id, sourceRef: `gallery_images:${doc.id}`, imageUrl: doc.url, label: title,
+  const share = useMemo(() => (!doc.url ? null : doc.ref ? doc.from?.href && { url: window.location.origin + doc.from.href, title } : worldMediaPublicShare({ galleryImageId: doc.id, sourceRef: `gallery_images:${doc.id}`, imageUrl: doc.url, label: title,
     access: { scope: "public" }, legacyPlacement: { galleryImageId: doc.id, wpGalleryId: doc.galleries[0]?.wp } }, { origin: window.location.origin })), [doc, title]);
   const related = allRelated ? numbers.related : numbers.related.filter((item, index) => index < RELATED_STEP || item === entry);
 
@@ -98,9 +100,9 @@ export default function RealityTreasuryDocument2029({ doc, face, focus, state, h
   return (
     <article ref={host} tabIndex={-1} className="tr29-stage" id={`treasury-doc-${doc.id}`} aria-label={title || "תיעוד מהגלריה"}
       onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); onClose(); } }}>
-      <a className="tr29-picture" href={doc.url} target="_blank" rel="noreferrer" aria-label="פתיחת התמונה בגודל המקורי">
+      {doc.url ? <a className="tr29-picture" href={doc.url} target="_blank" rel="noreferrer" aria-label="פתיחת התמונה בגודל המקורי">
         <CanonicalMediaImage2029 src={thumb(doc.url, 1200, 78)} alt={title || ""} loading="eager" decoding="async" />
-      </a>
+      </a> : <NumberOrigin2029.Provider value={origin}><InsightLeaf2029 text={doc.description} numbers={known} data-size="open" /></NumberOrigin2029.Provider>}
 
       <div className="tr29-study">
         <button type="button" className="r29-btn is-quiet is-icon tr29-close" onClick={onClose} aria-label="סגירת התיעוד">×</button>
@@ -118,12 +120,13 @@ export default function RealityTreasuryDocument2029({ doc, face, focus, state, h
           </div>
         )}
 
+        {!doc.url && <InsightFacts2029 doc={doc} />}
         {/* אין תמונה בלי טקסט: מה שנכתב עליה עומד לידה, לפני רשימות המספרים */}
-        {caption && <NumberOrigin2029.Provider value={origin}>
+        {caption && doc.url && <NumberOrigin2029.Provider value={origin}>
           <p className="tr29-caption">{caption.split("\n").map((one, i) => <React.Fragment key={i}>{i > 0 && "\n"}<ResearchText2029 text={one} numbers={known} /></React.Fragment>)}</p>
         </NumberOrigin2029.Provider>}
 
-        {text === null ? <p className="r29-status tr29-reading" role="status">קורא את המספרים שבתמונה…</p> : (
+        {text === null ? <p className="r29-status tr29-reading" role="status">קורא את המספרים של התיעוד…</p> : (
           <div className="tr29-numbers">
             {numbers.primary && numbers.related.length + numbers.mentions.length > 0 && <div role="group" aria-label="המספר הראשי"><h4>ראשי</h4>{choice(numbers.primary, "primary")}</div>}
             {related.length > 0 && (

@@ -4,6 +4,7 @@
 // חיבור לעץ אינו תנאי להצגה — תיעוד ציבורי מוצג גם בלי צומת.
 import { isPublicSourceImage } from "./topicSourceContext.js";
 import { gallerySourceHref2029 } from "./gallerySourceHref2029.js";
+import { insightHref2029, isTextInsight2029 } from "./insight2029.js";
 
 export const TREASURY_FAMILY_BASES_2029 = Object.freeze([14, 16, 45]);
 
@@ -146,17 +147,18 @@ export function buildTreasuryDocs2029({ gals = [], imgs = [], extras = [], galle
   const galleries = new Map(gals.filter((g) => g?.id && gallerySourceHref2029(g.wp_gallery_id)).map((g) => [g.wp_gallery_id, g]));
   const byUrl = new Map();
   for (const row of imgs) {
-    if (!isPublicSourceImage(row)) continue;
+    const said = isTextInsight2029(row); // תובנה של הזרם שהיא טקסט בלבד: אותו תיעוד, בלי תמונה
+    if (!said && !isPublicSourceImage(row)) continue;
     const gallery = galleries.get(row.wp_gallery_id);
     if (!gallery || row.gallery_id !== gallery.id) continue;
-    const href = gallerySourceHref2029(gallery.wp_gallery_id, row.id);
+    const href = said ? insightHref2029(row.id) : gallerySourceHref2029(gallery.wp_gallery_id, row.id);
     if (!href) continue;
     const extra = moreImage.get(row.id) || {};
     const meta = moreGallery.get(gallery.id) || {};
     const name = typeof row.name === "string" ? row.name : "";
     const description = typeof row.description === "string" ? row.description : "";
     const next = {
-      id: row.id, ids: [row.id], url: row.image_url, thumbUrl: row.thumb_url || null, href,
+      id: row.id, ids: [row.id], url: row.image_url || null, thumbUrl: row.thumb_url || null, href,
       name, description, source: row.source || null, kind: row.image_type || null,
       primaries: ints(row.primary_value), values: uniq([...ints(row.all_values), ...ints(row.related_values)]),
       tags: Array.isArray(extra.tags) ? extra.tags.filter((t) => typeof t === "string") : [],
@@ -165,8 +167,9 @@ export function buildTreasuryDocs2029({ gals = [], imgs = [], extras = [], galle
       anchors: uniq([...ints(meta.anchor_number), ...ints(meta.anchor_numbers)]),
       date: treasuryDate2029(row, { ocrText: ocrText.get(row.id), heading: headings.get(row.id) }),
     };
-    const seen = byUrl.get(next.url);
-    if (!seen) { byUrl.set(next.url, next); continue; }
+    if (row.discovered_at) next.discovered = String(row.discovered_at).slice(0, 10); // מתי נמצא: רק כשנמסר, ובנפרד מהאירוע ומההוספה
+    const seen = byUrl.get(next.url || next.id);
+    if (!seen) { byUrl.set(next.url || next.id, next); continue; }
     // אותו קובץ בכמה גלריות = תיעוד אחד, עם כל ההופעות שלו.
     for (const key of ["ids", "primaries", "values", "tags", "anchors"]) seen[key] = uniq([...seen[key], ...next[key]]);
     if (!seen.galleries.some((g) => g.wp === gallery.wp_gallery_id)) seen.galleries.push(next.galleries[0]);

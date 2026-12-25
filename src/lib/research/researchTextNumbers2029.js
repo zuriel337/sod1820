@@ -26,6 +26,9 @@ const BGIM = new RegExp(`בגימטריה(?:\\s+(?:ב?שיטת\\s+|ב)?(${NAMES}
 const NAMED = /(?<![א-ת])(?:[ובלכמש]?המספר|[ובלכמש]?ה?מספרים|[ובלכמש]?רמזי|[ובלכמש]?משפחת)\s+$/u;
 const SEPARATOR = /=|[·|;,:()[\]!?•\n]|[–—]|\s-\s|\.(?=\s|$)/gu;
 const WORD = /[א-ת][א-ת֑-ׇ״׳"'־-]*/gu;
+const PHRASE = "[א-ת][א-ת '׳]{1,46}[א-ת]", CLOSED = /["״]$/u;
+const DASH_AFTER = new RegExp(`^\\s*[–—]\\s*["״]?(${PHRASE})["״]?(?=\\s*(?:[.,;:!?)\\n]|$))`, "u");
+const DASH_BEFORE = [`(?:^|[.,;:(\\n])\\s*["״]?(${PHRASE})["״]?\\s*[–—]\\s*$`, `.*(?<![א-ת])של\\s+["״]?(${PHRASE})["״]?\\s*[–—]\\s*$`].map((rule) => new RegExp(rule, "u"));
 const MAX_WORDS = 6, SHORT = 3, LONGEST = 48;
 
 const words = (text) => [...text.matchAll(WORD)].map((hit) => { const word = hit[0].replace(/["'״׳־-]+$/u, (tail) => (/^[׳']$/u.test(tail) ? tail : "")); return { start: hit.index, end: hit.index + word.length }; });
@@ -99,9 +102,25 @@ export function researchTextParts2029(text, { numbers = [], sum = false } = {}) 
     const wording = BGIM.exec(source.slice(0, hit.start));
     if (!wording || marks.has(hit.start)) continue;
     const method = wording[1] ? methodOf(wording[1]) : REGULAR;
-    const run = method && resolveStatedExpression(source.slice(0, wording.index), hit.value, (phrase) => method.fn(phrase));
+    const found = method && resolveStatedExpression(source.slice(0, wording.index), hit.value, (phrase) => method.fn(phrase));
+    // המירכאה הסוגרת של ״בן דוד״ אינה חלק מהביטוי
+    const run = found && CLOSED.test(found.expression) ? { ...found, expression: found.expression.slice(0, -1), length: found.length - 1 } : found;
     if (run) marks.set(run.offset, { start: run.offset, end: run.offset + run.length, expression: true, phrase: run.expression, value: hit.value, method: method.key });
     number(hit, { phrase: run?.expression, method: run ? method.key : null });
+  }
+  // "386 — דוד בן ישי", "הגימטריה של בנימין נתניהו — 683": קו מפריד בין מספר לביטוי. מסומן רק כשכל הקטע הכתוב שווה בדיוק למספר, בגימטריה רגילה.
+  for (const hit of digits) {
+    if (marks.get(hit.start)?.phrase) continue;
+    const tail = source.slice(hit.end), head = source.slice(0, hit.start), after = DASH_AFTER.exec(tail);
+    const near = [after && [after[1], hit.end + tail.indexOf(after[1])], ...DASH_BEFORE.map((rule) => { const found = rule.exec(head); return found && [found[1], head.lastIndexOf(found[1])]; })];
+    for (const one of near) {
+      if (!one || safely(REGULAR, one[0]) !== hit.value) continue;
+      const [phrase, start] = one, end = start + phrase.length;
+      if ([...marks.values()].some((mark) => mark.start < end && mark.end > start)) continue;
+      marks.set(start, { start, end, expression: true, phrase, value: hit.value, method: REGULAR.key });
+      number(hit, { phrase, method: REGULAR.key });
+      break;
+    }
   }
   for (const hit of digits) if (!marks.has(hit.start) && (known.has(hit.value) || NAMED.test(source.slice(0, hit.start)))) number(hit);
 
