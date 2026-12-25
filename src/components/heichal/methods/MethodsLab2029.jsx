@@ -13,6 +13,8 @@ import { RUNS, scopeFrom } from "./runs.jsx";
 import Uses from "./uses.jsx";
 import { CARDS } from "../../../lib/research/textMethods2029/cards.js";
 import Palace from "./Palace.jsx";
+import FromBook from "./FromBook.jsx";
+import HallRow2029 from "../HallRow2029.jsx";
 import { Findings, Journey, JourneyDesk } from "./Pass.jsx";
 import Topic from "./Topic.jsx";
 import Entrance from "./Entrance.jsx";
@@ -55,7 +57,7 @@ const LEFT = { at: new Map(), journey: [] };
 export default function MethodsLab2029({ extra = [] }) {
   const go = useNavigate(), { key, state, search } = useLocation(), light = useThemePreset(), kind = useNavigationType(), sheet = useRef(null), views = [...VIEWS, ...extra.map(x => [x.id, x.title])], here = Object.fromEntries(new URLSearchParams(search)), q = { ...here }, method = METHODS.find(m => m.id === q.m) || METHODS.find(m => m.id === "absence"), [own, setOwn] = useState(""), torah = useText("torah").text, lab = useRef(null), jump = useRef(false), view = views.some(([id]) => id === q.v) ? q.v : q.m ? "cards" : q.q ? "one" : "walk", [journey, setJourney] = useState(LEFT.journey), desk = useMemo(() => ({ open, journey, setJourney }), [journey]);
   if (!q.m || !Object.keys(q).some(k => !["m", "lab"].includes(k))) Object.assign(q, first(method));
-  const board = more => { const next = new URLSearchParams({ v: "palace", ...Object.fromEntries(["on", "w", "x", "r", "at"].map(k => [k, more[k] ?? (view === "palace" ? new URLSearchParams(search).get(k) : "") ?? ""]).filter(([, v]) => v)) }); go(to("methods", next.toString()), { replace: true, preventScrollReset: true }); };
+  const board = (more, how = {}) => { const next = new URLSearchParams({ v: "palace", ...Object.fromEntries(["on", "w", "x", "r", "at", "p", "k", "f"].map(k => [k, more[k] ?? (view === "palace" ? new URLSearchParams(search).get(k) : "") ?? ""]).filter(([, v]) => v)) }); go(to("methods", next.toString()), { replace: !how.push, preventScrollReset: true }); };
   const write = (next, how = { replace: true }) => go(to("methods", new URLSearchParams(Object.entries(next).filter(([k, v]) => k !== "lab" && v !== undefined && (v !== "" || k === "w"))).toString()), how);
   const put = more => write({ ...q, m: method.id, ...more }), start = p => (p.go ? go(to("museum", p.go)) : write({ m: method.id, ...p, ...(p.refs && { refs: "1" }) }));
   useEffect(() => { if (jump.current) { jump.current = false; lab.current?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); } }, [key, method.id]);
@@ -63,7 +65,7 @@ export default function MethodsLab2029({ extra = [] }) {
   // Coming back lands on the exact line. The texts of a view arrive a moment later, so the place waits until the page is long enough.
   useEffect(() => { const top = LEFT.at.get(search); if (!top || (kind !== "POP" && !state?.returned)) return undefined; const began = Date.now(); let frame; const land = () => { if (!sheet.current) return; if (document.documentElement.scrollHeight - window.innerHeight >= top) window.scrollTo({ top, behavior: "instant" }); else if (Date.now() - began < 6000) frame = requestAnimationFrame(land); }; land(); return () => cancelAnimationFrame(frame); }, []); // eslint-disable-line
   useEffect(() => { const on = () => { if (sheet.current) LEFT.at.set(search, window.scrollY); }; window.addEventListener("scroll", on, { passive: true }); return () => window.removeEventListener("scroll", on); }, [search]);
-  return <JourneyDesk.Provider value={desk}><section className="hm mt" dir="rtl" data-light={light} style={royalRoomVars(resolve2029Palette(light))} aria-labelledby="hm-name"><header className="hm-top"><nav aria-label="הדרך לכאן"><Link to="/heichal">היכל המחקר</Link><span aria-hidden="true">/</span><Link to="/heichal?wing=labs">מעבדות המחקר</Link></nav><h1 id="hm-name">מעבדת הגילוי</h1>{!["walk", "one"].includes(view) && <p>נותנים נושא, ושואלים עליו ב־16 שיטות מתוך ״אהבת תורה״.</p>}
+  return <JourneyDesk.Provider value={desk}><section className="hm mt" dir="rtl" data-light={light} style={royalRoomVars(resolve2029Palette(light))} aria-labelledby="hm-name"><header className="hm-top"><nav aria-label="הדרך לכאן"><Link to="/heichal">היכל המחקר</Link><span aria-hidden="true">/</span><Link to="/heichal?wing=labs">מעבדות המחקר</Link></nav><h1 id="hm-name">מעבדת הגילוי</h1>{!["walk", "one"].includes(view) && <>{view !== "palace" && <p>נותנים נושא, ושואלים עליו ב־16 שיטות מתוך הספר ״אהבת תורה״.</p>}<HallRow2029 title={`${views.find(([id]) => id === view)?.[1] || "מעבדת הגילוי"} · היכל המחקר`} /></>}
       {(view === "one" || (view === "walk" && here.walk !== undefined)) && <Ways way={view} turn={way => { const at = way === "walk" ? { v: "walk", q: here.q, walk: String(here.q ? stopOf(here.in) : 0) } : { v: "one", q: here.q, in: spaceAt(here.walk) }; go(to("methods", new URLSearchParams(Object.entries(at).filter(([, v]) => v)).toString()), { preventScrollReset: true }); }} />}</header>
     <div className="hm-sheet" data-view={view} ref={sheet}>
       {view === "walk" && <Entrance search={search} open={open} light={light} />}
@@ -75,7 +77,7 @@ export default function MethodsLab2029({ extra = [] }) {
       {extra.filter(x => x.id === view).map(({ id, View }) => <View key={id} q={q} open={open} put={(r, n) => go(to("methods", `v=${id}&r=${r}${n ? `&n=${n}` : ""}`), { replace: true, preventScrollReset: true })} />)}
       {view === "cards" && <><nav className="mt-methods" aria-label="השיטות"><p>בחרו שיטה, תנו לה נושא, וראו מה יוצא ומה היה יוצא סתם כך.</p>{GROUPS.map(([name, ids]) => <div key={name}><h2>{name}</h2><div>{ids.map(id => { const m = METHODS.find(x => x.id === id); return <button key={id} type="button" className="r29-btn is-quiet" aria-pressed={id === method.id} title={m.ask} onClick={() => { jump.current = true; write({ m: id, ...first(m) }); }}><Mark state={m.state} />{m.title}<span className="mt-hide">, {STATES[m.state]}</span></button>; })}</div></div>)}
         <ul className="mt-key">{Object.entries(STATES).map(([k, t]) => <li key={k}><Mark state={k} />{t}</li>)}</ul></nav>
-      <section className="mt-lab" aria-labelledby="mt-name" ref={lab}><h2 id="mt-name">{method.title}</h2><p className="mt-ask">{method.ask}</p>
+      <section className="mt-lab" aria-labelledby="mt-name" ref={lab}><h2 id="mt-name">{method.title}</h2><p className="mt-ask">{method.ask}</p><p className="mt-from"><FromBook id={method.id} /></p>
         <Lab {...{ method, q, put, start, torah, own, setOwn }} /></section>
       <Study method={method} />
       <section className="mt-else"><h2>דרכים נוספות בספר, שלא הפכו למעבדה</h2><ul>{ELSEWHERE.map(([title, page, line, where]) => <li key={title}><b>{title}</b> <small>עמ׳ {page}</small><p>{line}{where && <> <Link to={to("museum", where)}>פתחו</Link></>}</p></li>)}</ul></section></>}

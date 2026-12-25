@@ -20,10 +20,22 @@
 @media(forced-colors:active){.write337.write337{border-color:CanvasText;background:Canvas}.write337.write337::before{background:CanvasText}}
 /* The one main action of every room (ZURIEL 25.12.2026: "the colours are anaemic"): a plate of real gold with dark letters, in every light. */
 :root{--hall-gilt:linear-gradient(#ffe9a8,#f6c95f 38%,#e2a233 82%,#c98420);--hall-gilt-ink:#2b1603;--hall-gilt-edge:#a8690f}
-html :is(#hall21,.hm,.src337,#root) :is(.enter21,.hm .r29-btn.is-primary,.src337 .r29-btn.is-primary):not(:disabled){background:var(--hall-gilt)!important;color:var(--hall-gilt-ink)!important;border:1px solid #a8690f!important;box-shadow:inset 0 1px #fff8,0 7px 18px -6px #a8690fb0!important;text-shadow:none}
-html :is(#hall21,.hm,.src337,#root) :is(.enter21,.hm .r29-btn.is-primary,.src337 .r29-btn.is-primary):not(:disabled):hover{filter:brightness(1.07) saturate(1.1)}
-/* What is chosen carries the same gold as the action, so nothing in the Hall is a flat brown. */
-html .hm.hm :is(.r29-btn,.pa-list button,.tp-methods button)[aria-pressed=true]{background:var(--hall-gilt)!important;color:var(--hall-gilt-ink)!important;border-color:#a8690f!important}
+html :is(#hall21,.hm,.arb29,#root) :is(.enter21,.hm .r29-btn.is-primary,.arb29 .r29-btn.is-primary):not(:disabled){background:var(--hall-gilt)!important;color:var(--hall-gilt-ink)!important;border:1px solid #a8690f!important;box-shadow:inset 0 1px #fff8,0 7px 18px -6px #a8690fb0!important;text-shadow:none}
+html :is(#hall21,.hm,.arb29,#root) :is(.enter21,.hm .r29-btn.is-primary,.arb29 .r29-btn.is-primary):not(:disabled):hover{filter:brightness(1.07) saturate(1.1)}
+/* An action is gold and a choice is royal blue, so the two never look the same (Design V2 §14.18, 6). The blue and its ink are the site's own, read at the
+   root of the page before a room gives its own meaning to the same names. Whatever stands inside a filled button takes the ink of that button: a gold
+   figure on a gold plate cannot be read. */
+.sod29-root{--hall-pick:var(--s29-accent);--hall-pick-ink:var(--s29-on-accent)}
+html :is(.hm.hm,.arb29.arb29) :is(.r29-btn,.pa-list button,.tp-methods button,.arh29-topics button)[aria-pressed=true]{background:var(--hall-pick)!important;color:var(--hall-pick-ink)!important;border-color:var(--hall-gilt-edge)!important}
+html :is(.hm.hm,.arb29.arb29,#hall21) :is(.r29-btn.is-primary,.enter21,.r29-btn[aria-pressed=true],.arh29-topics button[aria-pressed=true]):not(:disabled) :is(b,small,span,i,em){color:inherit!important}
+/* The one row of actions, in one place in every room of the Hall and of the books: under the title and the main action, in the middle, in one look. A room
+   with a result shows the five actions of a result (ResearchActions2029); a room without one shows the last of them, sharing. */
+.hall-row{display:flex;justify-content:center;width:100%;min-height:58px;margin:8px auto 4px}
+html .hall-row.hall-row .sod-share-actions.is-entry .sod-share-entry.sod-share-entry{flex-direction:column;gap:4px;align-items:center;justify-content:center;width:84px;min-height:56px;height:58px;padding:6px 0!important;font:500 15px/1.25 Rubik,"Noto Sans Hebrew",sans-serif;
+  color:inherit!important;background:transparent!important;border:1px solid var(--room-gold,var(--royal-gold))!important;border-radius:26px 26px 12px 12px!important;box-shadow:none}
+/* Sharing is the middle one of the five, so it stands on the same line of the screen with a result and without one. */
+:is(.hall-lab,.hall-keep) .research337>button:nth-of-type(2){order:1}:is(.hall-lab,.hall-keep) .research337>[data-research-calculator]{order:2}:is(.hall-lab,.hall-keep) .research337>small{order:3}
+html .hall-row.hall-row .sod-share-entry svg{width:19px;height:19px;color:inherit}
 /* The hall by day is warm on parchment and clear on white, and its carpet stays blue; the photograph itself is grey stone. */
 [data-frame-theme-preset=parchment] .hm .en-stage>img{filter:sepia(.42) saturate(2.1) contrast(1.16) brightness(.95) hue-rotate(-6deg)}
 [data-frame-theme-preset=light] .hm .en-stage>img{filter:saturate(1.75) contrast(1.16) brightness(1.02)}

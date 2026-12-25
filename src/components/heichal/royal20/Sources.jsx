@@ -13,6 +13,7 @@ import {progressWords} from "../../products2029/ProductProgress2029.jsx"
 import RoyalBookSign2029 from "../../books2029/royal/library/RoyalBookSign2029.jsx"
 import RoyalGate2029 from "../../books2029/royal/walk/RoyalGate2029.jsx"
 import {Arrow} from "../Steps2029.jsx"
+import HallRow2029 from "../HallRow2029.jsx"
 import "../../books2029/royal/royalMuseum2029.css"
 import "../../books2029/royal/library/royalLibrary2029.css"
 import binding from "./art/binding.webp"
@@ -27,7 +28,7 @@ export default function Sources({title,up,state}){
  const of=slug=>products.find(p=>p.id===bookProductId(slug)),readable=slug=>isAdmin||Boolean(of(slug)?.open)
  return <div className="arb29 src337" dir="rtl" style={royalRoomVars(use2029Palette())}>
   {up}
-  <RoyalGate2029 picture="shelf" at={0} enter="להיכנס למסע הספרים" bookOpen={readable("ahavat-torah")} alt="שמונה ספרים על מדפי אבן, ואהבת תורה עומד לפניהם על כן מואר" onBook={slug=>go(bookDoor(slug,readable(slug)),{state})}>
+  <RoyalGate2029 picture="shelf" at={0} enter="להיכנס למסע הספרים" bookOpen={readable("ahavat-torah")} alt="שמונה ספרים על מדפי אבן, ואהבת תורה עומד לפניהם על כן מואר" onBook={slug=>go(bookDoor(slug,readable(slug)),{state})} beside={<HallRow2029 title={title+" · היכל המחקר"}/>}>
    <h1 className="arb29-title">{title}</h1>
    <p>כאן נכנסים אל הספרים עצמם. הולכים מן ההיכל אל המדף, עוצרים ליד ספר ונכנסים אליו.</p>
   </RoyalGate2029>

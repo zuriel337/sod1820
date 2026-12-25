@@ -5,12 +5,13 @@ import Icon from "../../experience2029/NavigationIcon2029.jsx"
 import {wings,allRooms} from "./map.js"
 import {OWNER_HALL} from "../../../lib/publicLaunch2029.js"
 import {useLiveLocks} from "../../../lib/featureState.js"
-import {gate,hallBase,labHref,activityFor,roomLive,labOpen,wingHref,roomHref,portalHref,wingOf,clean,findRooms,openWings,roomOpen,inBooks,straight,listed} from "./destinations.js"
+import {gate,hallBase,labHref,palaceHref,activityFor,roomLive,labOpen,wingHref,roomHref,portalHref,wingOf,clean,findRooms,openWings,roomOpen,inBooks,straight,listed} from "./destinations.js"
 import {also} from "./live.js"
 import Steps2029,{Arrow,around} from "../Steps2029.jsx"
 import {useAuth} from "../../../lib/AuthContext.jsx"
 import "./gates.css"
 import "../writing.css"
+import HallRow2029 from "../HallRow2029.jsx"
 // The rest of the site for the same words, from the one site search (package 17); it loads with the first typed letter.
 const SiteResults=React.lazy(()=>import("../../experience2029/SiteSearch2029.jsx").then(m=>({default:m.SiteSearchInline2029})))
 // The line of research at the head of the Hall. It is shown while the laboratory of discovery is open (hallRegistrations2029.js).
@@ -43,6 +44,7 @@ function Detail({r,run,open}){
  {page&&<Link data-action-id="hall.enter" className="enter21" to={page.to}>{page.cta}<Arrow/></Link>}
  {lab&&<button data-action-id={page?undefined:"hall.enter"} className={page?"also21":"enter21"} onClick={()=>run(r.action)}>{r.cta}<Arrow/></button>}
  {also[r.id]&&<Link className="also21" to={also[r.id].to}>{also[r.id].cta}<Arrow/></Link>}
+ <HallRow2029 title={r.title+" · היכל המחקר"}/>
  <h2>מה עושים כאן</h2>
  <ol>{r.parts.map(x=><li key={x}>{x}</li>)}</ol>
  {r.note&&<p className="note21">{r.note}</p>}
@@ -79,6 +81,8 @@ export default function Hall({go,openWorkspace}){
    if(action==='site')return go('/map')
    if(!labOpen(room?.id))return
    if(action==='gates')return go(labHref('sources19',base),{state})
+   // The Tanakh is entered through its palace; the picker by verse and value is one step further in.
+   if(action==='tanakh'&&roomOpen('methods',locks))return go(palaceHref(base),{state})
    if(room?.action===action)go(labHref(room.id,base),{state})
  }
  const found=clean(query)?findRooms(query,locks):null
@@ -97,6 +101,7 @@ export default function Hall({go,openWorkspace}){
  {wing&&!books&&!found&&<div className="art21 wing-art21" aria-hidden="true">{emblem(wing.icon)}</div>}
  {!wing&&<p className="inv21">כל גילוי מתחיל בשאלה</p>}
  <label className="find21 write337"><Field aria-label="חיפוש בהיכל" placeholder="הקישו מה לחפש בהיכל" {...{query,search}}/></label></>}
+ {!found&&!books&&<HallRow2029 title={wing?wing.title+" · היכל המחקר":undefined}/>}
  {found||wing?<section className="rooms21">
  {found?<small role="status">{found.length?(found.length===1?'כלי אחד מתאים':found.length+' כלים מתאימים'):'אין בהיכל כלי בשם הזה'}</small>:null}
  {list.map(row)}

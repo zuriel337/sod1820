@@ -10,6 +10,7 @@ import { STANDING, STATES } from "../../../lib/research/textMethods2029/verify.j
 import { askedOf, cameOf, name } from "../../../lib/research/textMethods2029/words.js";
 import { to } from "./address.js";
 import { Clock, Front, useWide } from "./Palace.jsx";
+import FromBook from "./FromBook.jsx";
 import { Actions } from "./Pass.jsx";
 import { SHELVES, warm } from "./texts.js";
 import { busyAt, nowDoing, useResearch } from "./useResearch.js";
@@ -23,7 +24,7 @@ function Stages({ stages }) {
 }
 function Result({ run, stages, standing, word }) {
   const came = cameOf(run), level = LEVEL[standing] || "exact", first = run.answer?.places?.list?.[0], place = Array.isArray(first) ? first[0] : first || run.answer?.from || run.answer?.place || run.args.passage || "";
-  return <li className="tp-result" data-standing={standing}><p className="tp-asked">{askedOf(run)}</p><h3>{came.head}</h3>{came.lines.length > 0 && <div className="tp-lines">{came.lines.map(l => <p key={l}>{l}</p>)}</div>}
+  return <li className="tp-result" data-standing={standing}><p className="tp-asked">{askedOf(run)}</p><FromBook id={run.method} short /><h3>{came.head}</h3>{came.lines.length > 0 && <div className="tp-lines">{came.lines.map(l => <p key={l}>{l}</p>)}</div>}
     {standing && <p className="tp-standing"><b>{STANDING[standing]}</b></p>}{stages.length > 0 && <Stages stages={stages} />}
     {run.answer && <Actions title={askedOf(run)} say={came.head} go={addressOf(run)} place={place} word={run.args.word || word} number={run.tool === "count_word" ? run.answer.total : 0} level={level} />}</li>;
 }
@@ -39,7 +40,7 @@ export default function Topic({ search, open, part = "", state: given }) {
   useEffect(() => { warm(); }, []);
   const lights = (address.l || "").split(",").filter(id => LIGHTS.some(l => l[0] === id)), words = state.topic?.words.length > 0, map = useMemo(() => (state.step === "done" && state.tanakh && words ? met({ topic: state.topic, lights, tanakh: state.tanakh, rule }) : null), [state, address.l, rule]), runs = state.out?.trace?.runs || [], busy = busyAt(state), changed = picked && picked.join() !== (address.ms || first(topic).join()) || lead !== (address.lead || "");
   const tap = id => { if (can(id)) pick(chosen.includes(id) ? chosen.filter(x => x !== id) : [...chosen, id]); }, begin = t => { const [q, more = {}] = t; go(to("methods", new URLSearchParams({ ...place, q, ...more }).toString()), { preventScrollReset: true }); }, light = id => research({ q: asked, ms: address.ms, lead: address.lead, l: (lights.includes(id) ? lights.filter(x => x !== id) : [...lights, id].slice(-2)).join(",") });
-  const at = map ? (map.alone ? [...map.lit] : map.where).sort((a, b) => a - b) : [], into = i => begin([`${state.topic.words.join(", ")}, ${chapterOf(i).name}`]);
+  const at = map ? (map.alone ? [...map.lit] : map.where).sort((a, b) => a - b) : [], into = i => part === "chapters" ? go(to("methods", new URLSearchParams({ v: "palace", on: "word", w: state.topic.words[0], ...(rule === "exact" && { r: rule }), at: chapterOf(i).name }).toString())) : begin([`${state.topic.words.join(", ")}, ${chapterOf(i).name}`]);
   return <>
     {part !== "chapters" && <section className="tp" aria-label="השיטות לנושא">{!part && <h2>מה חוקרים?</h2>}
       {!part && <form className="tp-ask" role="search" onSubmit={e => { e.preventDefault(); if (topic.kind !== "none") research(); }}><label className="write337"><span className="mt-hide">נושא: מילה, ביטוי, פרק או מספר</span><input value={typed} onChange={e => { type(e.target.value); pick(null); }} maxLength={90} dir="rtl" enterKeyHint="search" placeholder="הקישו כאן מילה" /></label><button type="submit" className="r29-btn is-primary" disabled={topic.kind === "none" || !chosen.length || busy}>חקרו</button></form>}

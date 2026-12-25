@@ -70,6 +70,9 @@ test("one word is asked of every method, and a refusal is an answer", () => {
   assert.equal(torahOnly, 1820); assert.equal(name.total, TANAKH.list.flat(2).filter(w => /^[משהוכלב]*יהוה$/.test(w)).length);
   assert.ok(name.found.find(f => f.id === "absence").say.includes("אסתר")); assert.ok(!JSON.stringify(name.found.map(f => [f.say, f.check])).includes("יהוה"));
   const water = P.research(TANAKH, "מים"), only = P.research(TANAKH, "מים", "prefixed", ["השמים", "שמים", "בשמים"]); assert.equal(water.total - only.total, ["השמים", "שמים", "בשמים"].reduce((n, w) => n + water.caught.find(c => c[0] === w)[1], 0));
+  // the palace is lit by every chapter that holds the word, and the counts are the same ones the sieve reports
+  assert.equal([...water.counts.values()].reduce((n, k) => n + k, 0), water.total); assert.deepEqual([...water.heat.keys()], [...water.counts.keys()]); assert.ok([...water.light.keys()].every(i => water.counts.has(i)));
+  assert.ok(P.likeOf("אור")("והאור") && !P.likeOf("אור")("מאורות") && !P.likeOf("אור", "exact")("האור"));
   assert.equal(P.research(TANAKH, "גגגג").total, 0); assert.equal(P.research(TANAKH, "a"), null);
   for (const f of water.found) assert.ok(["exact", "beyond", "usual", "none"].includes(f.strength) && (f.strength !== "beyond" || f.p <= .05));
 });

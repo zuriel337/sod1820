@@ -65,6 +65,7 @@ export default function One({ search, open, light }) {
   return <section className="on" aria-label="מחקר אחד בכל המרחבים">
     <Ask {...{ asked, ask, busy }} />{!asked && <Tries ask={ask} />}
     {said && <p className="on-read" role="status">{busy ? nowDoing(state) : [KIND[topic.kind], name(said.expression), topic.passages.join(" · "), !said.expression && topic.number ? fmt(topic.number) : ""].filter(Boolean).join(" · ")}</p>}
+    {said && <Keep {...{ said, at, light, q: asked }} calc={inside && ["letters", "space"].includes(at) ? calc : null} />}
     {asked && !said && <p>אין כאן מילה, פרק או מספר לחקור.</p>}
     {state.step === "failed" && <p role="alert" className="pa-wait">הטקסט לא נטען, ולכן אין עדיין פרקים ותוצאות. <button type="button" className="en-quiet" onClick={() => go(0)}>נסו שוב</button></p>}
     {said && <Arcade {...{ spaces, said, at, open: enter }} />}
@@ -75,6 +76,5 @@ export default function One({ search, open, light }) {
       {at === "chapters" && <>{busy ? <Clock key={asked}>{nowDoing(state)}</Clock> : topic.words.length ? <Topic part="chapters" {...{ search, open, state }} /> : lit.length ? <><Front {...{ lit: said.lit, both: said.both, at: -1, pick: chapter, wide }} /><p className="pa-sum"><b>{fmt(lit.length)}</b><span>{lit.length === 1 ? "הפרק שהמחקר עומד בו" : "הפרקים שהמחקר הגיע אליהם"}. לחיצה על חלון חוקרת את הפרק.</span></p><div className="tp-spots">{lit.slice(0, 40).map(i => <button key={i} type="button" onClick={() => chapter(i)}>{chapterOf(i).name}</button>)}</div></> : <p>המחקר לא הגיע לפרק מסוים.</p>}{said.expression && <Verses on={verses} set={setVerses} />}</>}
       {at === "methods" && <Topic part="methods" {...{ search, open, state }} />}</>}
       {kept.current && said?.expression && <div hidden={!inside}><LabFrame on={inside} space={kept.current} word={said.expression} title={space?.title || "המעבדה"} {...{ light, again }} onSubject={q => move({ q })} onCalc={setCalc} /></div>}</div>
-    {said && <Keep {...{ said, at, light, q: asked }} calc={inside && ["letters", "space"].includes(at) ? calc : null} />}
   </section>;
 }

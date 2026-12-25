@@ -12,6 +12,7 @@ import { useProducts2029 } from "../lib/useProducts2029.js";
 import ProductProgress2029, { progressWords } from "../components/products2029/ProductProgress2029.jsx";
 import RoyalBookSign2029 from "../components/books2029/royal/library/RoyalBookSign2029.jsx";
 import RoyalLeaves2029 from "../components/books2029/royal/library/RoyalLeaves2029.jsx";
+import HallRow2029 from "../components/heichal/HallRow2029.jsx";
 import RoyalGate2029 from "../components/books2029/royal/walk/RoyalGate2029.jsx";
 import "../components/books2029/royal/royalMuseum2029.css";
 import "../components/books2029/royal/library/royalLibrary2029.css";
@@ -71,7 +72,7 @@ export default function RoyalLibrary2029Page() {
   // The flagship is offered from the head of the page, from the walk and from the floor, each only while it is open.
   const tanakh = state["product:books:tanakh"], inside = readable("ahavat-torah"), Stone = inside ? Link : "a";
   return <Sod2029Shell wide surface="books" introVariant="none" title="היכל הספרים"><div className="arb29 arh29" dir="rtl" style={royalRoomVars(use2029Palette())}>
-    <RoyalGate2029 picture="shelf" at={3} bookOpen={inside} alt="שמונה ספרים על מדפי אבן, ואהבת תורה עומד לפניהם על כן מואר" onBook={name => { if (BOOK[name]) { wanted.current = true; pick({ shelf: name, walk: null }); } }}>
+    <RoyalGate2029 beside={<HallRow2029 title={LIBRARY_METADATA.title} surface="library" />} picture="shelf" at={3} bookOpen={inside} alt="שמונה ספרים על מדפי אבן, ואהבת תורה עומד לפניהם על כן מואר" onBook={name => { if (BOOK[name]) { wanted.current = true; pick({ shelf: name, walk: null }); } }}>
       <h1 className="arb29-title">היכל הספרים</h1>
       <p>{COUNT}, {number(PAGES)} עמודים. ליד כל ספר כתוב כמה מההכנה שלו כבר הושלם, ולחיצה מראה מה מוכן.</p>
       {inside && <div className="arb29-actions"><Link className="r29-btn is-primary arg29-main" to={AHAVAT_BOOK_PATH}>לפתוח את אהבת תורה</Link></div>}

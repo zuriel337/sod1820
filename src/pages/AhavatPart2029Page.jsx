@@ -5,6 +5,7 @@ import CanonicalProgress from "../components/CanonicalProgress.jsx";
 import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
 import { GemExpression2029, GemValue2029 } from "../components/experience2029/GemOperand2029.jsx";
 import ShareActions from "../components/ShareActions.jsx";
+import HallRow2029 from "../components/heichal/HallRow2029.jsx";
 import JourneyReturn2029, { useJourneyBehind } from "../components/books2029/royal/JourneyReturn2029.jsx";
 import LetterTables2029 from "../components/books2029/royal/LetterTables2029.jsx";
 import { AHAVAT_BOOK_METADATA, AHAVAT_BOOK_PATH, AHAVAT_MUSEUM_PATH, AHAVAT_PARTS, ahavatPartHref, ahavatPartLine, ahavatPartMetadata, ahavatPartTitle, isPortion } from "../data/ahavatParts2029.js";
@@ -68,7 +69,7 @@ function Reading({ part }) {
   const scan = page => <button type="button" className="arr29-page" onClick={() => setLeaf(page)} aria-label={`עמוד ${page} בצילום הדפוס`}>עמוד {page}</button>;
   const passages = data?.items?.map(item => ({ id: item.id, name: item.open, page: item.page })) || data?.pages?.map(item => ({ id: `p${item.page}`, name: item.title.replace(/^(?:חתימת )?מגדל עוז · /, ""), page: item.page })) || [];
   const head = <header className="arr29-head"><JourneyReturn2029 behind={behind} /><p className="arr29-crumb"><Link to={AHAVAT_BOOK_PATH} state={behind}>אהבת תורה</Link></p><h1 className="arb29-title">{title}</h1><p>{ahavatPartLine(part)}</p>
-      <div className="arb29-actions"><button type="button" className="r29-btn" onClick={() => setLeaf(part.from)}>לראות את הדפוס</button><ShareActions type="page" url={url} title={`${title} · אהבת תורה`} image={AHAVAT_BOOK_METADATA.image} entityId={`book:ahavat-torah:${part.id}`} sourceSurface="book-part" shareLabel={isPortion(part) ? "הפרשה" : "הפרק"} /></div></header>;
+      <div className="arb29-actions"><button type="button" className="r29-btn" onClick={() => setLeaf(part.from)}>לראות את הדפוס</button></div><HallRow2029 url={url} title={`${title} · אהבת תורה`} image={AHAVAT_BOOK_METADATA.image} entityId={`book:ahavat-torah:${part.id}`} surface="book-part" shareLabel={isPortion(part) ? "הפרשה" : "הפרק"} /></header>;
   return <Sod2029Shell wide surface="books" introVariant="none" title={title}><div className="arb29 arr29 arr29-read" dir="rtl" style={royalRoomVars(use2029Palette())}>
     <div className="arr29-body">
       {head}

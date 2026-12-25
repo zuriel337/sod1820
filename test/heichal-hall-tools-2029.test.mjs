@@ -82,7 +82,7 @@ test("what was calculated can be kept from the plain way and from the walk, with
 test("the walk can always go on, and no station of it is empty: the steps stand with the picture before the search, any station can be chosen, and an example holds the room", () => {
   const walk = read("src/components/heichal/methods/Entrance.jsx"), css = read("src/components/heichal/methods/methods.css");
   const steps = walk.indexOf('<Steps2029 label="תחנות המעבר"'); assert.ok(steps > walk.indexOf('className="en-stage"') && steps < walk.indexOf('className="en-say"')); assert.equal(walk.split("<Steps2029 ").length, 2);
-  assert.match(walk, /<select value=\{stop\}/); assert.match(walk, /const EXAMPLE = "[א-ת]+"/); assert.match(walk, /דוגמה: <b>\{EXAMPLE\}/); assert.match(walk, /said && asked && <Keep/);
+  assert.match(walk, /<select value=\{stop\}/); assert.match(walk, /const EXAMPLE = "[א-ת]+"/); assert.match(walk, /דוגמה: <b>\{EXAMPLE\}/); assert.match(walk, /said && asked \? <Keep/);
   assert.match(css, /\.hm \.r29-btn\.is-primary:not\(:disabled\)\{color:var\(--g-on-gold\)\}/);
   assert.match(css, /\.en\[data-live\]>\.hall-steps\{position:sticky/);
 });
@@ -111,8 +111,26 @@ test("the wing of the sources leads into the walk of the books, and says about e
   assert.match(code, /useProducts2029\(ALL_PRODUCT_REGISTRATIONS,\{books:true\}\)/); assert.match(code, /progressWords\(p,loading\)/); assert.match(code, /<RoyalGate2029 /); assert.doesNotMatch(code, /\d+%|בהכנה/);
   assert.match(read("src/components/heichal/royal20/Hall.jsx"), /React\.lazy\(\(\)=>import\("\.\/Sources\.jsx"\)\)/);
 });
-test("one gold for every main action and every choice of the Hall, on the page and inside the laboratories", () => {
-  const sheet = read("src/components/heichal/writing.css"), lab = read("public/royal337/heichal-v20.html");
-  assert.match(sheet, /--hall-gilt:linear-gradient/); assert.match(sheet, /\.enter21,\.hm \.r29-btn\.is-primary,\.src337 \.r29-btn\.is-primary/);
-  assert.equal(lab.match(/background:var\(--hall-gilt,var\(--room-gold\)\)!important/g).length, 2);
+test("one gold for every main action and one royal blue for every choice, on the page and inside the laboratories, and what stands in a filled button is read in its ink", () => {
+  const sheet = read("src/components/heichal/writing.css"), lab = read("public/royal337/heichal-v20.html"), methods = read("src/components/heichal/methods/methods.css"), museum = read("src/components/books2029/royal/royalMuseum2029.css");
+  assert.match(sheet, /--hall-gilt:linear-gradient/); assert.match(sheet, /\.enter21,\.hm \.r29-btn\.is-primary,\.arb29 \.r29-btn\.is-primary/);
+  assert.match(sheet, /--hall-pick:var\(--s29-accent\);--hall-pick-ink:var\(--s29-on-accent\)/); assert.match(sheet, /\[aria-pressed=true\]\{background:var\(--hall-pick\)!important;color:var\(--hall-pick-ink\)!important/);
+  // a gold number on a gold plate cannot be read (ZURIEL, 25.12.2026): a choice is never gold, and a number inside a button takes the ink of the button
+  assert.match(sheet, /:is\(b,small,span,i,em\)\{color:inherit!important\}/); assert.doesNotMatch(methods, /\[aria-pressed=true\][^{}]*\{[^}]*background:var\(--g-gold\)/); assert.doesNotMatch(museum, /--arb-pick:var\(--royal-gold\)/);
+  assert.equal(lab.match(/background:var\(--hall-gilt,var\(--room-gold\)\)!important/g).length, 1); assert.match(lab, /var\(--room-pick,/); assert.match(lab, /var\(--room-on-pick,/);
+});
+test("sharing stands in one row and one look in every room of the Hall and of its books", () => {
+  const row = read("src/components/heichal/HallRow2029.jsx"), sheet = read("src/components/heichal/writing.css");
+  assert.match(row, /import\("\.\.\/ShareActions\.jsx"\)/, "sharing is the site's own"); assert.match(row, /\$\{pathname\}\$\{search\}/); assert.match(sheet, /\.hall-row\{display:flex;justify-content:center;width:100%;min-height:58px/);
+  for (const file of ["components/heichal/royal20/Hall.jsx", "components/heichal/royal20/Sources.jsx", "components/heichal/methods/MethodsLab2029.jsx", "components/heichal/methods/Entrance.jsx", "components/heichal/methods/Keep.jsx", "pages/Heichal2029Page.jsx", "pages/RoyalLibrary2029Page.jsx", "pages/AhavatEntrance2029Page.jsx", "pages/AhavatPart2029Page.jsx", "pages/AhavatRoyalBook2029Page.jsx"]) assert.match(read(`src/${file}`), /<HallRow2029 /, file);
+  // with a result the same action is the middle one of the five
+  assert.match(sheet, /\.research337>button:nth-of-type\(2\)\{order:1\}/); assert.match(read("src/components/heichal/methods/One.jsx"), /<Keep [^]*<Arcade/);
+});
+test("the Tanakh is entered through the palace of 929 windows, a window opens into verses, words and letters, and every mechanism says which page of the book it comes from", () => {
+  assert.equal(hall.palaceHref("/heichal"), "/heichal?lab=methods&v=palace"); assert.match(read("src/components/heichal/royal20/Hall.jsx"), /action==='tanakh'&&roomOpen\('methods',locks\)\)return go\(palaceHref\(base\)/);
+  const palace = read("src/components/heichal/methods/Palace.jsx"), chamber = read("src/components/heichal/methods/Chamber.jsx"), lab = read("src/components/heichal/methods/MethodsLab2029.jsx"), from = read("src/components/heichal/methods/FromBook.jsx");
+  assert.match(palace, /lazy\(\(\) => import\("\.\/Chamber\.jsx"\)\)/); assert.match(palace, /labHref\("tanakh"/, "the picker by verse and value stays one step away"); assert.match(lab, /replace: !how\.push/);
+  // the divine name is never opened into letters, and the chapter is whole as text with or without 3D
+  assert.match(chamber, /sealed = one && NAME\.test/); assert.match(chamber, /<details className="ch-all" open=\{fault \|\| undefined\}>/); assert.doesNotMatch(chamber, /from "\.\/Palace\.jsx"/, "a circle between the palace and its chamber");
+  assert.match(from, /\/book\/ahavat-torah\?page=/); for (const file of ["Palace", "Topic", "MethodsLab2029"]) assert.match(read(`src/components/heichal/methods/${file}.jsx`), /<FromBook /, file);
 });

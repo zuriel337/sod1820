@@ -450,6 +450,7 @@ export default function Heichal2029Page() {
 import { useThemePreset } from "../lib/themePreset2029.js";
 import { useExperienceMode } from "../lib/experiencePreset2029.js";
 import { ROOM, roomColours } from "../components/heichal/roomColours.js";
+import HallRow2029 from "../components/heichal/HallRow2029.jsx";
 import "../components/heichal/lab.css";
 import foundation from "../components/experience2029/royal2029.css?inline";
 import writing from "../components/heichal/writing.css?inline";
@@ -623,6 +624,7 @@ export function RoyalHeichalPreview({canonical=false}) {
     {total!=null && <ResearchActions2029 key={selection.locator} expression={selection.expression}
       method={selection.method} label={methodLabel(selection.method)} result={total}
       root={source?.root} partial={Boolean(view?.read("heichal",entryKey)?.point?.context?.dimensions?.ids8?.length)} />}
+    {v20 && total==null && <HallRow2029 title={labTitle+" · היכל המחקר"}/>}
     <iframe ref={frame} aria-hidden={!ready} tabIndex={ready ? undefined : -1} style={ready ? undefined : {opacity:0,pointerEvents:"none"}} title={labTitle} sandbox="allow-scripts allow-forms"
       src={v20 ? "/royal337/heichal-"+(OWNER_HALL ? "v20" : "lab")+".html?activity="+activity : "/royal337/heichal-v14.html"} onLoad={()=>{
         setArrived(true);

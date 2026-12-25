@@ -2937,7 +2937,7 @@ html[data-room] :is(button,select,input,textarea,summary,a){color:var(--room-ink
 html[data-room] :is(select,option,input,textarea){background-color:var(--room-ground)!important}
 html[data-room] :is(button,summary,a) :is(b,strong,span,small,i,em,bdi){color:inherit!important}
 html[data-room] :is(output,bdi,.num,strong){color:var(--room-gold)!important}
-html[data-room] :is(button,a):is([aria-pressed=true],[aria-selected=true],[aria-current]:not([aria-current=false]),.on){background:var(--hall-gilt,var(--room-gold))!important;color:var(--hall-gilt-ink,var(--room-on-gold))!important;border-color:var(--hall-gilt-edge,var(--room-gold))!important}
+html[data-room] :is(button,a):is([aria-pressed=true],[aria-selected=true],[aria-current]:not([aria-current=false]),.on){background:var(--room-pick,var(--room-gold))!important;color:var(--room-on-pick,var(--room-on-gold))!important;border-color:var(--room-gold)!important}
 html[data-room] :is([aria-pressed=true],[aria-selected=true],[aria-current]:not([aria-current=false]),.on):is(button,a) *{color:inherit!important;border-color:currentColor}
 html[data-room] #scene8{background:none!important}
 html[data-room] .ink9{fill:var(--room-gold)!important}html[data-room] b{color:inherit}
@@ -3532,8 +3532,8 @@ if(parent!==window){
   if(ev.source!==parent)return;
   if(ev.data?.kind==="royal337"&&["dark","light","parchment"].includes(ev.data.light)){
    const root=document.documentElement,room=ev.data.room;
-   if(room&&["ground","ink","soft","gold","on-gold","line"].every(k=>/^(#[0-9a-f]{3,8}|rgba?\([\d.,% /]+\))$/i.test(room[k]))){
-    for(const k of ["ground","ink","soft","gold","on-gold","line"])root.style.setProperty("--room-"+k,room[k]);
+   if(room&&["ground","ink","soft","gold","on-gold","line","pick","on-pick"].every(k=>/^(#[0-9a-f]{3,8}|rgba?\([\d.,% /]+\))$/i.test(room[k]))){
+    for(const k of ["ground","ink","soft","gold","on-gold","line","pick","on-pick"])root.style.setProperty("--room-"+k,room[k]);
     root.dataset.room=ev.data.light;
     // A room that is one sheet of the document (a book, the mathematics) fills its frame, with nothing of another work behind it.
     if(["cross","math","tanakh","yetzirah","zvi","gates"].includes(new URLSearchParams(location.search).get("activity")))root.dataset.full="";

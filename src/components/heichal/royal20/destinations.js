@@ -14,6 +14,7 @@ const destination=(base,field,id)=>base+(base.includes("?")?"&":"?")+field+"="+e
 export const wingHref=(w,base=gate)=>destination(base,"wing",w.id)
 export const roomHref=(r,base=gate)=>destination(base,"room",r.id)
 export const labHref=(id,base=gate)=>destination(base,"lab",id)
+export const palaceHref=(base=gate)=>labHref("methods",base)+"&v=palace"
 
 // One state for each room (hallRegistrations2029.js), read with the live flags of the site. The Hall, the menu, the home gates and the site search
 // all take their rooms from openWings, so opening or closing a room is one change. A wing without an open room is not shown.

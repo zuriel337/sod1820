@@ -15,6 +15,7 @@ import { to } from "./address.js";
 import Steps2029, { around } from "../Steps2029.jsx";
 import Icon from "../../experience2029/NavigationIcon2029.jsx";
 import Keep from "./Keep.jsx";
+import HallRow2029 from "../HallRow2029.jsx";
 import { Ask, Tries } from "./One.jsx";
 import { Clock, useWide } from "./Palace.jsx";
 import { LAST_STOP, PLACES, cipherHref, figureOf, openSpaces, primesLine, saidOf, spaceAt } from "./spaces.js";
@@ -50,9 +51,9 @@ export default function Entrance({ search, open, light }) {
   return <section className="en" data-live={live || undefined} aria-label="הכניסה למעבדה"><div className="en-stage" ref={room}><img data-on={stage !== "ready" || undefined} src={art.src} alt={live ? "" : "היכל המחקר, ובקצהו שער מואר"} style={{ objectPosition: art.end }} decoding="async" draggable="false" />
     {live && stage !== "fault" && <Live {...{ light, stop, apart, said }} onStop={step} onReady={() => setStage("ready")} onFault={() => setStage("fault")} />}{stage === "loading" && <Clock key="walk">פותח את המעבר</Clock>}</div>
     {live && <Steps2029 label="תחנות המעבר" {...around(PLACES.map((title, id) => ({ id, title })), stop, step)} last="התחנה האחרונה"><label className="en-jump"><span className="mt-hide">לדלג לתחנה</span><select value={stop} onChange={e => step(Number(e.target.value))}>{PLACES.map((p, i) => <option key={p} value={i}>{i + 1}. {p}</option>)}</select></label><ol className="en-line29" aria-hidden="true">{PLACES.map((p, i) => <li key={p} data-now={i === stop || undefined} data-on={i <= stop || undefined} />)}</ol></Steps2029>}
-    <div className="en-say">{!live ? <><h2>מה חוקרים?</h2><p>תנו נושא אחד, והוא עומד בכל מרחבי החישוב של ההיכל: אותיות, גת״ם, מתמטיקה, הצלבות, תנ״ך, 16 שיטות והצופן.</p><Ask asked={asked} busy={busy} ask={q => go(to("methods", `v=one&q=${encodeURIComponent(q)}`))} /><Tries ask={q => go(to("methods", `v=one&q=${encodeURIComponent(q)}`))} /><button type="button" className="r29-btn" onClick={() => walk({ walk: 0 })}><Icon name="journey" size={20} />להיכנס להיכל כמסע</button></>
+    <div className="en-say">{!live ? <><h2>מה חוקרים?</h2><p>תנו נושא אחד, והוא עומד בכל מרחבי החישוב של ההיכל: אותיות, גת״ם, מתמטיקה, הצלבות, תנ״ך, 16 שיטות והצופן.</p><Ask asked={asked} busy={busy} ask={q => go(to("methods", `v=one&q=${encodeURIComponent(q)}`))} /><Tries ask={q => go(to("methods", `v=one&q=${encodeURIComponent(q)}`))} /><button type="button" className="r29-btn" onClick={() => walk({ walk: 0 })}><Icon name="journey" size={20} />להיכנס להיכל כמסע</button><HallRow2029 title="מעבדת הגילוי · היכל המחקר" /></>
       : <><h2>{PLACES[stop]}</h2>{sample && stop >= 2 && <p className="en-sample">דוגמה: <b>{EXAMPLE}</b>. כתבו נושא משלכם, והוא יחליף אותה.</p>}{busy && <Clock key={asked}>{nowDoing(state)}</Clock>}{state.step === "failed" && <p role="alert">הטקסט לא נטען. <button type="button" className="en-quiet" onClick={() => go(0)}>נסו שוב</button></p>}{stage === "fault" && <p>הדפדפן הזה לא פתח תלת־ממד. החישוב והמילים כאן בכל מקרה.</p>}
         <div className="en-words" aria-live="polite">{says[stop]}</div>
         <div className="en-acts">{APART[stop] && stands && stage !== "fault" && <button type="button" className="r29-btn" aria-pressed={apart} onClick={() => setApart(!apart)}>{apart ? "להחזיר למקום" : APART[stop]}</button>}{space && stands && <Link className="r29-btn is-primary" to={plain(here)}>{space.enter}</Link>}</div>{(stop <= 2 || sample) && <Ask {...{ asked, ask }} busy={busy && !sample} label="לחקור" />}{sample && <Tries ask={q => ask(q)} />}
-        {stop > 1 && said && asked && <Keep {...{ said, light, q: asked, at: here }} />}</>}</div></section>;
+        {stop > 1 && said && asked ? <Keep {...{ said, light, q: asked, at: here }} /> : <HallRow2029 title={`${PLACES[stop]} · היכל המחקר`} />}</>}</div></section>;
 }
