@@ -123,6 +123,12 @@ test("one royal line to write on in every room of the Hall, brighter than its gr
   assert.match(doc, /if\(queued\|\|document\.documentElement\.dataset\.ask\)return/);
   assert.match(doc, /\['royal-subject','royal-seed','v14-restore'\]\.includes\(e\.data\?\.kind\)\)delete document\.documentElement\.dataset\.ask/);
 });
+test("the way in as a walk opens at the gate with one clear step on, keeps the station on a refresh, and reads from the top down", () => {
+  const walk = read("src/components/heichal/methods/Entrance.jsx"), scene = read("src/components/books2029/royal/walk/walkScene.js"), bodies = read("src/components/heichal/methods/labBodies.js");
+  assert.match(read("src/components/heichal/royal20/Discovery.jsx"), /walkHref=.*:"1"\)/); assert.match(read("src/components/heichal/methods/One.jsx"), /v=walk&walk=1/);
+  assert.match(walk, /stop < 2 && stage !== "loading" && <button[^\n]*en-in/); assert.match(walk, /one\.go\(at, at > 2\)/); assert.match(walk, /ground: resolve2029Palette\(light\)\.royalGround/);
+  assert.match(scene, /own && s\.t === s\.goal && s\.t < AT/); assert.match(bodies, /\[\.\.\.letters\]\.reverse\(\)/);
+});
 test("the wing of the sources leads into the walk of the books, and says about every book what the library says", () => {
   const sources = hall.openWings().find(wing => wing.id === "sources"), room = id => hall.allRooms.find(item => item.id === id), shut = { lock_books: closed };
   assert.match(hall.portalHref(sources, "/heichal"), /wing=sources&walk=0$/); assert.doesNotMatch(hall.portalHref(hall.openWings()[0], "/heichal"), /walk=/);

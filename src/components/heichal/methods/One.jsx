@@ -74,7 +74,7 @@ export default function One({ search, open, light }) {
     {asked && !said && <p>אין כאן מילה, פרק או מספר לחקור.</p>}
     {state.step === "failed" && <p role="alert" className="pa-wait">הטקסט לא נטען, ולכן אין עדיין פרקים ותוצאות. <button type="button" className="en-quiet" onClick={() => go(0)}>נסו שוב</button></p>}
     {said && <Arcade {...{ spaces, said, at, open: enter, sample }} />}
-    {sample && !at && <Link className="on-walk" to={to("methods", "v=walk&walk=0")}><img src={hallOf(light, wide).src} alt="" loading="lazy" decoding="async" /><span><Icon name="journey" size={22} />להיכנס להיכל כמסע</span></Link>}
+    {sample && !at && <Link className="on-walk" to={to("methods", "v=walk&walk=1")}><img src={hallOf(light, wide).src} alt="" loading="lazy" decoding="async" /><span><Icon name="journey" size={22} />להיכנס להיכל כמסע</span></Link>}
     <div className="on-room" ref={room} data-open={at || undefined}>{said && space && <>
       <Steps2029 label="בין מרחבי החישוב" {...around([{ id: "", title: "הכול יחד" }, ...spaces.filter(s => s.id !== "cipher")], at, enter)} last="המרחב האחרון"><div className="on-name"><h2>{space.title}</h2></div></Steps2029><p className="on-say">{space.say}</p>
       {lacks && <Picture id={at} />}{lacks && <p className="on-lacks">{lacks} כדי לפתוח את המרחב הזה. כתבו אותו בשורה שלמעלה.</p>}

@@ -7,7 +7,7 @@ import {labHref,clean} from "./destinations.js"
 import Icon from "../../experience2029/NavigationIcon2029.jsx"
 const TRY=["אהבה","ענן, אש","תהלים קיט","337"]
 export const askHref=(subject,base)=>labHref("methods",base)+(clean(subject)?"&v=one&q="+encodeURIComponent(subject.trim()):"")
-export const walkHref=(subject,base)=>labHref("methods",base)+"&v=walk&walk="+(clean(subject)?"2&q="+encodeURIComponent(subject.trim()):"0")
+export const walkHref=(subject,base)=>labHref("methods",base)+"&v=walk&walk="+(clean(subject)?"2&q="+encodeURIComponent(subject.trim()):"1")
 export default function Discovery({share,go,base,state,query,search,Field}){
  const light=useThemePreset(),[wide,widen]=React.useState(()=>matchMedia("(min-width:760px)").matches)
  React.useEffect(()=>{const m=matchMedia("(min-width:760px)"),on=()=>widen(m.matches);m.addEventListener("change",on);return ()=>m.removeEventListener("change",on)},[])
