@@ -302,7 +302,7 @@ export function filterNumberReading(value, { supplied = "", blocked = () => fals
   const known = `${supplied}\n${context}`;
   const words = new Set(String(supplied).match(NR_WORD) || []);
   const askedForOwner = NR_OWNER.test(supplied); // a reader may ask about the name itself
-  let all = 0, kept = 0, opening = null;
+  let all = 0, kept = 0, opening = null, shown = false; // shown: a supplied verse already stands above the sentence
   const cited = verses.some((v) => String(value ?? "").includes(`{${v.mark}}`));
   const rest = String(value ?? "").replace(/\r/g, "").split("\n");
   const lines = rest.map((raw, at) => {
@@ -315,13 +315,14 @@ export function filterNumberReading(value, { supplied = "", blocked = () => fals
     for (const [at_, s] of parts.entries()) {
       // A lead-in that ends with a colon right before a supplied verse: the reader sees the exact words right after it.
       const intro = at_ === parts.length - 1 && /:\s*$/.test(s) && verses.some((v) => rest.slice(at + 1).join("\n").trimStart().startsWith(`{${v.mark}}`));
-      const good = !nrForeign(s, words) && !NR_ABOUT_READER.test(s) && !NR_INSIDE.test(s) && (askedForOwner || !NR_OWNER.test(s)) && !blocked(s) && !unsupportedSourceClaim(s, verses, known, cited, intro) && !computedSumClaim(s, known);
+      const good = !nrForeign(s, words) && !NR_ABOUT_READER.test(s) && !NR_INSIDE.test(s) && (askedForOwner || !NR_OWNER.test(s)) && !blocked(s) && !unsupportedSourceClaim(s, verses, known, cited, intro, shown) && !computedSumClaim(s, known);
       all += s.length;
       // The sentence it leaned on is gone: the whole paragraph would read broken, so it goes.
       if (good && dropped && NR_LEANS.test(s)) broken = true;
       if (opening === null && s) opening = good;
       dropped = !good;
       if (good) sentences.push(s);
+      if (good && verses.some((v) => s.includes(`{${v.mark}}`))) shown = true;
     }
     if (broken) return "";
     const out = sentences.join(" ").trim();

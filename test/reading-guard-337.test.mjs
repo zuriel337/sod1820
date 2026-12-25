@@ -84,3 +84,14 @@ test("a lead-in that ends with a colon right before a supplied verse stays; a sa
   assert.doesNotMatch(run("על זה אמרו חז״ל במדרש:\n\n{א}"), /חז״ל/);
   assert.doesNotMatch(run("ויש גם פסוק בספר איוב:\n\nוהוא חשוב מאוד."), /ספר איוב/);
 });
+
+test("commentary on a verse already shown stays; another verse, a book attribution or an unsupplied quote does not", () => {
+  const verses = [{ mark: "א", ref: "שמות לד, ד", text: "ויקח בידו שני לחת אבנים" }];
+  const run = (tail) => filterNumberReading(`הביטוי מופיע כאן: {א}. ${tail}`, { supplied: "541", verses }).text;
+  assert.match(run("לפי לשון הפסוק, משה נוטל את הלוחות בידו."), /לשון הפסוק/);
+  assert.match(run("בפסוק הזה הנתינה היא ביד."), /בפסוק הזה/);
+  assert.doesNotMatch(run("בפסוק אחר נאמר שהלוחות נשברו."), /נשברו/);
+  assert.doesNotMatch(run("הפסוק בתהלים מבטיח ישועה."), /מבטיח/);
+  assert.doesNotMatch(run("כפי שהפסוק אומר ״ויתן לו את התורה״."), /ויתן/);
+  assert.doesNotMatch(filterNumberReading("הפסוק אומר שהצדק ינצח. {א}.", { supplied: "541", verses }).text, /ינצח/, "nothing shown yet");
+});

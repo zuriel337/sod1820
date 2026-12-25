@@ -12,13 +12,17 @@ const RG_PLURAL = /(?<![\u05D0-\u05EA])[ובשהלמכ]{0,3}פסוקים(?![\u05
 const RG_ATTRIBUTION = /שנאמר|הכתוב|מדרש|גמרא|תלמוד|זוהר|חז["״]ל|רז["״]ל|(?:נאמר|כתוב) ב|(?<![\u05D0-\u05EA])[ובשמ]{0,2}(?:בראשית|ויקרא|במדבר|דברים|יהושע|שופטים|שמואל|מלכים|ישעיה|ישעיהו|ירמיה|ירמיהו|יחזקאל|הושע|יואל|עמוס|עובדיה|יונה|מיכה|נחום|חבקוק|צפניה|חגי|זכריה|מלאכי|תהלים|תהילים|משלי|איוב|קהלת|איכה|אסתר|דניאל|עזרא|נחמיה)(?![\u05D0-\u05EA])/u;
 const RG_SAGES = /שנאמר|מדרש|גמרא|תלמוד|זוהר|חז["״]ל|רז["״]ל|מסורת/u;
 const RG_MARK = /\{([א-ה])\}/g;
+// "the verse" the reader has already been shown, as opposed to some other verse.
+const RG_BACK = /(?<![\u05D0-\u05EA])(?:ו|ש|כש|וכש)?(?:ה|ב|ל|מה|שב|וב)פסוק(?:ים)?(?![\u05D0-\u05EA])(?!\s+(?:אחר|נוסף|אחרים|נוספים|שלישי)(?![\u05D0-\u05EA]))/u;
 const RG_DIGIT = "(?:אחת|אחד|שתיים|שניים|שלוש|שלושה|ארבע|ארבעה|חמש|חמישה|שש|שישה|שבע|שבעה|שמונה|תשע|תשעה)";
 const RG_PAIR = new RegExp(`(?<![\\u05D0-\\u05EA])${RG_DIGIT}\\s+ועוד\\s+${RG_DIGIT}(?![\\u05D0-\\u05EA])`, "gu");
 const RG_SUM_NAME = /(?:חיבור|סכום|צירוף)\s+(?:ה)?ספרות/u;
 
 // `verses`: the supplied verses ({mark, text}). `known`: the rest of the supplied material. A sentence about a source stays only when it cites a supplied
 // verse by its mark, or quotes at least three words of it. Any quotation of three words or more must appear in the supplied material.
-export function unsupportedSourceClaim(sentence, verses = [], known = "", cited = false, intro = false) {
+// "the verse says that…" or "promises" puts new content in its mouth: that still needs the words themselves.
+const RG_SAYS = /(?<![\u05D0-\u05EA])[וש]?(?:(?:אומר|מלמד|קובע|מגלה|מעיד|רומז|מכריז)(?:ת|ים|ות)?\s+(?:לנו\s+)?(?:ש|כי(?![\u05D0-\u05EA]))|(?:מבטיח|מנבא)(?:ה|ים|ות)?(?![\u05D0-\u05EA]))/u;
+export function unsupportedSourceClaim(sentence, verses = [], known = "", cited = false, intro = false, shown = false) {
   const text = String(sentence ?? "");
   const marks = [...text.matchAll(RG_MARK)].map((m) => m[1]);
   if (marks.some((mark) => !verses.some((v) => v.mark === mark))) return true;
@@ -27,6 +31,8 @@ export function unsupportedSourceClaim(sentence, verses = [], known = "", cited 
   if (quotes.some((q) => !within([...verses.map((v) => v.text), known], q))) return true;
   if (!RG_SOURCE.test(text)) return false;
   if (intro && !quotes.length && !RG_SAGES.test(text)) return false;
+  // Commentary on a verse already on the reader's screen: the exact words are there to check it against. Quotes were checked above.
+  if (shown && RG_BACK.test(text) && !RG_ATTRIBUTION.test(text) && !RG_SAYS.test(text)) return false;
   if (cited && !quotes.length && !RG_ATTRIBUTION.test(text) && (/:\s*$/.test(text) || RG_PLURAL.test(text))) return false;
   return !marks.length && !quotes.some((q) => within(verses.map((v) => v.text), q));
 }
