@@ -2,7 +2,7 @@
 .arb29.src337{min-height:0;padding:0 0 18px}
 .src337>button[data-action-id="hall.crumb"]{gap:8px;padding:0;border:0;background:none;font:inherit;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;color:var(--arb-ink);font-weight:500;text-underline-offset:6px;position:relative;z-index:2}
 .src337 .arg29-open{height:auto;min-height:54px}
-.src337 .arg29-open>button{min-height:54px;padding:4px 28px;border:1px solid #a8690f;border-radius:30px;background:var(--hall-gilt);color:var(--hall-gilt-ink);font-weight:700;font-size:1.12rem;text-decoration:none;box-shadow:inset 0 1px #fff8,0 7px 18px -6px #a8690fb0}.src337 .arg29-open svg{stroke:currentColor}
+.src337 .arg29-open .r29-btn{border-radius:30px;padding-inline:28px;text-decoration:none}.src337 .arg29-open svg{stroke:currentColor}
 .src337 .src-shelf{margin-top:26px}
 .src337 .src-shelf ul{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:0 18px;margin-top:18px;align-items:end}
 .src337 .src-shelf li>a{display:grid;color:var(--arb-ink);text-decoration:none}
