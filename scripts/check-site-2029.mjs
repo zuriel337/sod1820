@@ -21,7 +21,7 @@ const core = [
 const otherPublic = [
   ['/archive', /ארכיון/],
   ['/gallery', /גלריות/],
-  ['/timeline', /ציר הזמן/],
+  ['/timeline', /ציר (?:ההתגלות|הזמן)/],   // the axis of revelation; the earlier heading until it is released
   ['/books', /^היכל הספרים$/],
   ['/beit-midrash', /לומדים לגלות/],
   ['/findings', /ממצאים שפורסמו/],
