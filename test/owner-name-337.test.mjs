@@ -132,6 +132,7 @@ test("a public file that reads a stored name passes it through the resolver", ()
     "src/components/experience2029/HomeOrGeulaStories2029.jsx": "the row was already named by the resolver in its reader (publicContinuityReaders2029.js)",
     "src/components/experience2029/OrGeulaSourceShortcut2029.jsx": "the row was already named by the resolver in its reader (publicContinuityReaders2029.js)",
     "src/pages/PublicContinuity2029Page.jsx": "the row was already named by the resolver in its reader (publicContinuityReaders2029.js)",
+    "src/lib/community/placeContributionPolicy2029.js": "checks the request key of a write into a place; reads no stored name and shows none",
     "src/lib/community/communityGuestApi.js": "moderators' screen",
     "src/lib/community/communityNetBlocksApi.js": "moderators' screen",
     "src/pages/Researcher2029Page.jsx": "managers' screen",
