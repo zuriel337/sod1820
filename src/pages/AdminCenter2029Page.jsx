@@ -12,7 +12,7 @@ import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
 import { useAuth } from "../lib/AuthContext.jsx";
-import { CAPABILITIES, DECISION_COUNT, DORMANT_COUNT, GATES, LAYERS, adminHref, gateById, readAdminLocation } from "../lib/admin2029/adminTree2029.js";
+import { CAPABILITIES, DECISION_COUNT, DORMANT_COUNT, GATES, adminHref, gateById, readAdminLocation } from "../lib/admin2029/adminTree2029.js";
 import { FRONT_READS, frontTiles, readAdminFront } from "../lib/admin2029/adminFront2029.js";
 import { CLOSURE_BOARD } from "../lib/admin2029/closureBoard2029.js";
 import { closureCounts } from "../lib/admin2029/closure2029.js";
@@ -170,12 +170,12 @@ function CentreWay({ layer, gate, badges, onLayer, onGate }) {
     if (active) strip.scrollLeft += active.getBoundingClientRect().left + active.offsetWidth / 2 - strip.getBoundingClientRect().left - strip.clientWidth / 2;
   }, [layer, gate]);
   const place = (id, label, icon, here, press, extra) => <li key={id}><button type="button" className="adm29-way-place" aria-current={here ? "page" : undefined} onClick={press} {...extra}>
-    <NavigationIcon2029 name={icon} size={20} /><span>{label}</span>{badges[id] ? <b aria-label={`${badges[id]} ממתינים`}>{fmt(badges[id])}</b> : null}</button></li>;
+    <NavigationIcon2029 name={icon} size={20} /><span>{label || ({ front: "חדר המפקדה", gates: "כל השערים", depth: "עומק המערכת" })[id]}</span>{badges[id] ? <b aria-label={`${badges[id]} ממתינים`}>{fmt(badges[id])}</b> : null}</button></li>;
   return <nav className="adm29-way" aria-label="מרכז הניהול"><ul ref={row}>
-    {place("front", "חדר המפקדה", "kingdom", layer === "front", () => onLayer("front"), { "data-admin-layer-tab": "front" })}
+    {place("front", null, "kingdom", layer === "front", () => onLayer("front"), { "data-admin-layer-tab": "front" })}
     {GATES.map(one => place(one.id, one.short, one.icon, gate === one.id, () => onGate(one.id), { "data-admin-family-chip": one.id, "data-adm-family": one.id }))}
-    {place("gates", "כל השערים", "layers", layer === "gates" && !gate, () => onLayer("gates"), { "data-admin-layer-tab": "gates" })}
-    {place("depth", LAYERS.find(one => one.id === "depth").label, "depth", layer === "depth", () => onLayer("depth"), { "data-admin-layer-tab": "depth" })}
+    {place("gates", null, "layers", layer === "gates" && !gate, () => onLayer("gates"), { "data-admin-layer-tab": "gates" })}
+    {place("depth", null, "depth", layer === "depth", () => onLayer("depth"), { "data-admin-layer-tab": "depth" })}
   </ul></nav>;
 }
 

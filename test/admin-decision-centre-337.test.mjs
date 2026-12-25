@@ -67,6 +67,12 @@ test("the main row carries no technical name; it waits in the advanced details",
   assert.doesNotMatch(screen, /_law\b/); assert.match(gate, /פרטים מתקדמים: כל היכולות/);
 });
 
+test("every decision has its words on the button itself, where the capability guard reads them", () => {
+  const words = new Set([...read("src/lib/admin2029/decisionCentre2029.js").matchAll(/action\("\w+", "(\w+)"/g)].map(found => found[1]));
+  const button = read("src/components/admin2029/AdminGateInbox2029.jsx").match(/כן, למחוק" : \(\{([\s\S]*?)\}\)\[chosen\.word\]/)[1], written = new Set([...button.matchAll(/(\w+): "[^"]+"/g)].map(found => found[1]));
+  assert.ok(words.size >= 12); assert.deepEqual([...words].sort(), [...written].sort());
+});
+
 test("order: urgent first and whoever waited longest, or by type, or by date", () => {
   const { items } = buildCentre(full()), open = items.filter(row => !row.read);
   const byUrgency = orderItems(open); assert.deepEqual(byUrgency.map(group => group.id), ["urgent", "person", "calm"]); assert.equal(byUrgency[1].items[0].type, "hints", "the oldest person first");

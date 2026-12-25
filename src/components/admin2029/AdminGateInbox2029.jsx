@@ -119,7 +119,7 @@ export default function AdminGateInbox2029({ onChanged, onTotal }) {
 
     <div className="adm29-tools">
       <label><span>סדר</span><select className="r29-input" value={order} onChange={event => setOrder(event.target.value)} data-decision-order="true">{ORDERS.map(row => <option key={row.id} value={row.id}>{row.label}</option>)}</select></label>
-      {box ? <label className="adm29-tick"><input type="checkbox" checked={withRead} onChange={event => { setWithRead(event.target.checked); reopen("messages", { all: event.target.checked }); reopen("mail", { all: event.target.checked }); }} /><span>גם מה שנקרא</span></label> : null}
+      {box ? <button type="button" className="r29-chip" aria-pressed={withRead} disabled={reading > 0} data-admin-with-read="true" onClick={() => { const all = !withRead; setWithRead(all); reopen("messages", { all }); reopen("mail", { all }); }}>גם מה שנקרא</button> : null}
       <button type="button" className="r29-btn is-quiet" disabled={reading > 0 || Boolean(busy)} onClick={() => read(SOURCES)}>רענון</button>
     </div>
 
@@ -180,7 +180,9 @@ function Item({ row, open, onOpen, mark, busy, onAct }) {
       </dl>
       {row.note ? <p className="adm29-note is-centred">{row.note}</p> : null}
       {row.actions.length || row.links.length ? <div className="r29-btn-group">
-        {row.actions.map(chosen => <button type="button" key={chosen.id} className={`r29-btn ${chosen.tone === "primary" ? "is-primary" : "is-quiet"}`} disabled={Boolean(busy)} aria-busy={mine || undefined} onClick={() => press(chosen)} data-decide={chosen.id}>{sure === chosen.id ? "כן, למחוק" : chosen.label}</button>)}
+        {row.actions.map(chosen => <button type="button" key={chosen.id} className={`r29-btn ${chosen.tone === "primary" ? "is-primary" : "is-quiet"}`} disabled={Boolean(busy)} aria-busy={mine || undefined} onClick={() => press(chosen)} data-decide={chosen.id}>{sure === chosen.id ? "כן, למחוק" : ({
+          read: "סימון כנקרא", unread: "סימון כלא נקרא", approve: "אישור", checked: "נבדקה", hide: "הסתרה", reject: "דחייה", accept: "קבלה", later: "אחר כך", publish: "אישור לספרייה", fine: "ההודעה תקינה", hideThread: "הסתרת השיחה", remove: "מחיקת ההודעה",
+        })[chosen.word]}</button>)}
         {row.links.map(link => <a key={link.href} className="r29-btn is-quiet" href={link.href} {...(link.href.startsWith("mailto:") ? {} : { target: "_blank", rel: "noopener noreferrer" })}>{link.label}</a>)}
       </div> : null}
       {sure ? <p className="adm29-note is-centred" role="status">{row.actions.find(one => one.id === sure)?.confirm}</p> : null}

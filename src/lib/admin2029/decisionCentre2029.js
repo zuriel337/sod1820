@@ -71,7 +71,8 @@ export function splitContext(message) {
   return { body: text.slice(0, found.index).trim(), context: Object.fromEntries(found[1].split(" · ").map(part => [part.slice(0, part.indexOf("=")), part.slice(part.indexOf("=") + 1)])) };
 }
 
-const action = (id, label, extra = {}) => ({ id, label, tone: "quiet", ...extra });
+// `word` names the button; its words are written on the button itself (AdminGateInbox2029.jsx), where the capability guard reads them.
+const action = (id, word, extra = {}) => ({ id, word, tone: "quiet", ...extra });
 const realEmail = value => { const email = clean(value); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.toLowerCase() !== NO_REPLY ? email : null; };
 const mailLink = (email, subject) => email ? { label: "מענה במייל", href: `mailto:${encodeURIComponent(email).replace(/%40/g, "@")}?subject=${encodeURIComponent(`תשובה: ${subject}`)}`, external: true } : null;
 const item = row => ({ text: "", author: "", contact: null, where: null, href: null, image: null, facts: [], actions: [], note: null, tech: [], count: 1, ...row, links: (row.links || []).filter(Boolean) });
@@ -86,7 +87,7 @@ export function messageItem(row) {
   const title = generic ? cut(firstLine(body) || "פנייה ללא טקסט", 90) : subject;
   return item({ id: `message:${row.id}`, ref: { id: row.id }, source: "messages", type: fault ? "faults" : "messages", urgency: fault ? "urgent" : "person", at: row.created_at, read: row.read === true,
     kind: fault ? "תקלה" : /רעיון/.test(subject) ? "רעיון" : /^הודעה לכתב/.test(subject) ? "לכותב" : "פנייה", title, text: body, author: clean(row.name) || "גולש", contact: email, href, where: placeName(href),
-    links: [mailLink(email, title)], actions: [row.read ? action("unread", "סימון כלא נקרא", { done: "סומן כלא נקרא" }) : action("read", "סימון כנקרא", { tone: "primary", done: "סומן כנקרא" })],
+    links: [mailLink(email, title)], actions: [row.read ? action("unread", "unread", { done: "סומן כלא נקרא" }) : action("read", "read", { tone: "primary", done: "סומן כנקרא" })],
     note: email ? null : "לא הושארה כתובת לתשובה.", tech: [["טבלה", "contact_messages"], ["מזהה", row.id], ...Object.entries(context)] });
 }
 
@@ -105,7 +106,7 @@ export function abuseItem(row) {
   return item({ id: `report:${row.report_id}`, ref: { id: row.report_id }, source: "reports", type: "faults", urgency: "urgent", at: row.created_at, kind: "דיווח על הודעה", title: cut(firstLine(row.body) || "הודעה בקהילה", 90), text: clean(row.body),
     author: clean(row.author_name) || "חבר הקהילה", where: "שיחת הקהילה", href: siteHref(communityMessageShareUrl(UUID_CHAT, path)),
     facts: [["מי דיווח", clean(row.reporter_name) || "חבר הקהילה"], ["סיבה", clean([row.reason, row.note].filter(Boolean).join(" · ")) || "לא נכתבה"], Number(row.report_count) > 1 ? ["דיווחים", String(row.report_count)] : null].filter(Boolean),
-    actions: [action("dismiss", "ההודעה תקינה", { tone: "primary", done: "הדיווח נסגר" }), action("hide_thread", "הסתרת השיחה", { done: "השיחה הוסתרה" }), action("delete", "מחיקת ההודעה", { done: "ההודעה נמחקה", confirm: "למחוק את ההודעה? לחיצה נוספת מוחקת." })],
+    actions: [action("dismiss", "fine", { tone: "primary", done: "הדיווח נסגר" }), action("hide_thread", "hideThread", { done: "השיחה הוסתרה" }), action("delete", "remove", { done: "ההודעה נמחקה", confirm: "למחוק את ההודעה? לחיצה נוספת מוחקת." })],
     tech: [["פונקציה", "community_admin_reports"], ["מזהה", row.message_id]] });
 }
 
@@ -114,7 +115,7 @@ export function contributionItem(row, { held = null, heldKnown = true, posts = {
   const post = row.place?.type === "post" ? posts[row.place.id] : null, imported = row.origin === IMPORTED_ORIGIN;
   const path = held?.path || (row.parent ? [row.parent, row.id] : [row.id]);
   const href = post?.slug ? `/post/${encodeURIComponent(post.slug)}` : row.href || (row.chat || held ? siteHref(communityMessageShareUrl(UUID_CHAT, path)) : null);
-  const hide = action("hide", "הסתרה", { done: "התרומה הוסתרה" }), approve = action("approve", "אישור", { tone: "primary", done: "התרומה אושרה" });
+  const hide = action("hide", "hide", { done: "התרומה הוסתרה" }), approve = action("approve", "approve", { tone: "primary", done: "התרומה אושרה" });
   const undecided = !heldKnown && !row.privateMessage && !imported;
   return item({ id: `contribution:${row.id}`, ref: { id: row.id, held: Boolean(held) }, source: imported ? "imported" : "contributions", type: "contributions", urgency: "person", at: row.at, kind: row.kind, title: row.title || cut(firstLine(row.text) || row.kind, 90), text: row.text,
     author: row.author || (row.privateMessage ? "שולח בוואטסאפ" : "חבר הקהילה"), where: post?.title ? `פוסט: ${post.title}` : row.where, href, image: row.image,
@@ -128,7 +129,7 @@ export function contributionItem(row, { held = null, heldKnown = true, posts = {
 // Already public, written by a guest and not yet looked at by a moderator. A quiet list of its own: nobody waits for it.
 export function guestItem(row) {
   return item({ id: `guest:${row.id}`, ref: { id: row.id, held: true }, source: "held", type: "contributions", urgency: "calm", at: row.at, kind: "הודעת אורח", title: cut(firstLine(row.body) || "הודעה", 90), text: clean(row.body), author: row.author || "אורח", where: "שיחת הקהילה",
-    href: siteHref(communityMessageShareUrl(UUID_CHAT, row.path)), actions: [action("approve", "נבדקה", { tone: "primary", done: "סומן שנבדקה" }), action("hide", "הסתרה", { done: "ההודעה הוסתרה" })],
+    href: siteHref(communityMessageShareUrl(UUID_CHAT, row.path)), actions: [action("approve", "checked", { tone: "primary", done: "סומן שנבדקה" }), action("hide", "hide", { done: "ההודעה הוסתרה" })],
     note: "ההודעה כבר מוצגת באתר.", tech: [["פונקציה", "community_guest_unreviewed"], ["מזהה", row.id]] });
 }
 
@@ -137,7 +138,7 @@ export function hintItem(row) {
   return item({ id: `hint:${row.id}`, ref: { id: row.id, number, occurred: row.occurred_at || null }, source: "hints", type: "hints", urgency: "person", at: row.created_at, kind: "רמז", title: number ? `רמז על המספר ${number}` : cut(firstLine(row.description) || "רמז מהקהילה", 90), text: clean(row.description), author: clean(row.reporter_name) || "גולש",
     href: number ? `/number/${number}` : inner, where: number ? `המספר ${number}` : inner ? placeName(inner) : "טופס הרמזים", image,
     facts: [row.occurred_at ? ["תאריך האירוע", clean(row.occurred_at).slice(0, 10)] : null].filter(Boolean), links: [source && !inner ? { label: "המקור שצורף", href: source, external: true } : null],
-    actions: [...(image ? [action("approve", "אישור", { tone: "primary", done: "הרמז אושר ונוסף לגלריה" })] : []), action("reject", "דחייה", { done: "הרמז נדחה" })],
+    actions: [...(image ? [action("approve", "approve", { tone: "primary", done: "הרמז אושר ונוסף לגלריה" })] : []), action("reject", "reject", { done: "הרמז נדחה" })],
     note: image ? "אישור מוסיף את התמונה לגלריית הקהילה." : "לרמז אין תמונה. השרת מאשר רק רמז עם תמונה, ולכן אפשר כאן רק לדחות.", tech: [["טבלה", "community_hints"], ["מזהה", row.id]] });
 }
 
@@ -145,7 +146,7 @@ export function cipherItem(row) {
   const title = clean(row.title) || clean(row.search_term) || "צופן";
   return item({ id: `cipher:${row.id}`, ref: { id: row.id }, source: "ciphers", type: "ciphers", urgency: "person", at: row.created_at, kind: "בקשה לספרייה", title, text: clean(row.note), author: clean(row.author_name) || "חבר הקהילה", image: webHref(row.image_url),
     href: row.slug ? `/codes/${encodeURIComponent(row.slug)}` : null, where: "ספריית הצפנים", facts: [["ביטוי", clean(row.search_term) || "—"], row.skip_distance ? ["דילוג", String(row.skip_distance)] : null].filter(Boolean),
-    actions: [action("publish", "אישור לספרייה", { tone: "primary", done: "הצופן אושר לספרייה" }), action("decline", "דחייה", { done: "הבקשה נדחתה; הצופן נשאר בדף הכותב" })],
+    actions: [action("publish", "publish", { tone: "primary", done: "הצופן אושר לספרייה" }), action("decline", "reject", { done: "הבקשה נדחתה; הצופן נשאר בדף הכותב" })],
     note: "השרת בודק את הצופן מול הטקסט לפני שהוא מתפרסם. דחייה מחזירה אותו לדף הכותב ואינה מוחקת.", tech: [["טבלה", "els_records"], ["מזהה", row.id]] });
 }
 
@@ -155,7 +156,7 @@ export function adviceItem(row) {
   const facts = [Number(evidence.visits) > 0 ? ["ביקורים", Number(evidence.visits).toLocaleString("he-IL")] : null, Number(evidence.words) > 0 ? ["ביטויים במאגר", Number(evidence.words).toLocaleString("he-IL")] : null, clean(evidence.sample) ? ["דוגמה", clean(evidence.sample)] : null].filter(Boolean);
   return item({ id: `advice:${row.id}`, ref: { id: row.id }, source: "command", type: "recommendations", urgency: "calm", at: row.created_at || null, kind: "מטטרון", title: `${ADVICE[row.type] || "המלצה"}${target ? `: ${target}` : ""}`,
     text: clean(row.reason).replace(/\s*\([^()]*(?:Gap Detector|fn_)[^()]*\)/g, ""), author: "מטטרון", href: number ? `/number/${number}` : null, where: number ? `המספר ${number}` : null, facts,
-    actions: [action("approved", "אישור", { tone: "primary", done: "ההמלצה אושרה" }), action("rejected", "דחייה", { done: "ההמלצה נדחתה" })], note: "אישור רושם את ההחלטה. הביצוע עצמו נעשה בנפרד.",
+    actions: [action("approved", "approve", { tone: "primary", done: "ההמלצה אושרה" }), action("rejected", "reject", { done: "ההמלצה נדחתה" })], note: "אישור רושם את ההחלטה. הביצוע עצמו נעשה בנפרד.",
     tech: [["סוג", row.type || "—"], ["ביטחון", row.confidence ?? "—"], ["מזהה", row.id], ...(evidence.source ? [["גלאי", evidence.source]] : [])] });
 }
 
@@ -180,7 +181,7 @@ export function systemItem(group) {
   const text = readable ? raw : MEANING[group.detector] || "הגלאי כתב המלצה טכנית. הנוסח המלא נמצא בפרטים המתקדמים.";
   return item({ id: `system:${group.key}`, ref: { ids: group.rows.map(row => row.id), latest: (group.latest || group.rows[0]).id, detector: group.detector }, source: "suggestions", type: "recommendations", urgency: urgent ? "urgent" : "calm", at: group.newest, kind, title, text, author: "גלאי המערכת", count: group.count,
     facts: [group.count > 1 ? ["חזרה", `${group.count} פעמים`] : null].filter(Boolean),
-    actions: [action("accepted", "קבלה", { tone: "primary", done: "ההמלצה התקבלה" }), action("later", "אחר כך", { done: "ההמלצה נדחתה למועד אחר" }), action("rejected", "דחייה", { done: "ההמלצה נדחתה" })],
+    actions: [action("accepted", "accept", { tone: "primary", done: "ההמלצה התקבלה" }), action("later", "later", { done: "ההמלצה נדחתה למועד אחר" }), action("rejected", "reject", { done: "ההמלצה נדחתה" })],
     note: `${group.possiblyStale ? "לא חזרה זמן רב, וייתכן שכבר אינה רלוונטית. " : ""}המערכת אינה משנה את עצמה: קבלה רושמת החלטה בלבד.${group.count > 1 ? ` ההכרעה חלה על כל ${group.count} המופעים.` : ""}`,
     tech: [["גלאי", group.detector || group.category || "—"], ["כותרת מקורית", group.title], ...(readable ? [] : [["הודעת הגלאי", raw]]), ["בעלות", group.owner], ["מופעים", group.count]] });
 }
@@ -188,7 +189,7 @@ export function systemItem(group) {
 export function mailItem(row) {
   const subject = clean(row.subject) || "(ללא נושא)", email = realEmail(row.from_email);
   return item({ id: `mail:${row.id}`, ref: { id: row.id }, source: "mail", type: "mail", urgency: "calm", at: row.received_at, read: row.read === true, kind: row.replied_at ? "נענה" : "מייל", title: subject, text: clean(row.body_text), author: clean(row.from_name) || clean(row.from_email) || "—", contact: email,
-    where: "תיבת הדואר", links: [mailLink(email, subject)], actions: [row.read ? action("unread", "סימון כלא נקרא", { done: "סומן כלא נקרא" }) : action("read", "סימון כנקרא", { tone: "primary", done: "סומן כנקרא" })],
+    where: "תיבת הדואר", links: [mailLink(email, subject)], actions: [row.read ? action("unread", "unread", { done: "סומן כלא נקרא" }) : action("read", "read", { tone: "primary", done: "סומן כנקרא" })],
     note: clean(row.body_text) ? null : "למייל הזה אין גוף טקסט. אפשר לקרוא אותו בתיבת הדואר.", tech: [["טבלה", "inbound_emails"], ["מזהה", row.id]] });
 }
 

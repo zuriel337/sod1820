@@ -110,6 +110,8 @@ test("one kind by its address, the letters in pages and marked in two steps, and
     await page.waitForFunction(() => document.querySelectorAll('[data-type="mail"]').length === 30, null, { timeout: 20000 }); assert.match(await page.locator('[data-admin-box="mail"]').innerText(), /70 לא נקראו, מתוך 70/);
     const all = page.locator('[data-admin-mail-all="true"]'); await all.click(); assert.deepEqual(calls, [], "the first press only asks"); assert.match(await all.innerText(), /70/); await all.click(); await becomes("mail", 0);
     await page.locator('[data-decision-type="messages"]').click(); await page.waitForURL(/type=messages/); assert.match(await page.locator('[data-admin-box="messages"]').innerText(), /2 לא נקראו, מתוך 3/);
+    const read = page.locator('[data-admin-with-read="true"]'), letters = page.locator('[data-type="messages"]'), before = await letters.count();
+    await read.click(); await page.waitForFunction(n => document.querySelectorAll('[data-type="messages"]').length > n, before, { timeout: 15000 }); assert.equal(await read.getAttribute("aria-pressed"), "true", "what was read is one press away");
     await page.goto(new URL("/admin?tool=queue", page.url()).href, { waitUntil: "domcontentloaded" }); await page.waitForURL(/gate=inbox/, { timeout: 30000 }); await page.locator("[data-admin-inbox]").waitFor({ timeout: 30000 });
   } finally { await close(); }
 });
