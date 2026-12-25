@@ -4,7 +4,7 @@
 .ah337-stage canvas{display:block;inline-size:100%!important;block-size:100%!important;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .ah337-stage canvas:active{cursor:grabbing}
 .ah337-names{position:absolute;inset:0;pointer-events:none;overflow:hidden;direction:ltr}
-.ah337-names button{position:absolute;inset:0 auto auto 0;display:inline-flex;align-items:baseline;gap:6px;margin:0;padding:3px 10px;border:0;border-radius:99px;pointer-events:auto;visibility:hidden;white-space:nowrap;direction:rtl;font:500 14px/1.35 var(--s29-font-ui,inherit);color:var(--s29-ink);background:color-mix(in srgb,var(--s29-page) 82%,transparent);cursor:pointer}
+.ah337-names button{position:absolute;inset:0 auto auto 0;display:inline-flex;align-items:baseline;gap:6px;margin:0;padding:8px 6px;border:0;pointer-events:auto;visibility:hidden;white-space:nowrap;direction:rtl;font:500 14px/1.35 var(--s29-font-ui,inherit);color:var(--s29-ink);background:none;text-shadow:0 0 2px var(--s29-page),0 0 5px var(--s29-page),0 0 9px var(--s29-page),0 0 14px var(--s29-page);cursor:pointer}
 .ah337-names b{color:var(--ah-gold);font-weight:650;font-variant-numeric:tabular-nums}
 .ah337-names [aria-pressed=true]{outline:2px solid var(--ah-gold)}
 .ah337-wait{position:absolute;inset-inline:16px;inset-block-start:34%;margin:0;text-align:center}
