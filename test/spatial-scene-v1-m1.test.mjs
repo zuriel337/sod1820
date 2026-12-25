@@ -155,9 +155,9 @@ const royal = "components/books2029/royal/";
 // The methods laboratory of the Hall is a private room that stands on the same walk: its bodies and its palace use the one stone and the one light.
 const lab = "components/heichal/methods/", royalScenes = new Map([
   [royal + "hallScene2029.js", { opens: [royal + "RoyalHall2029.jsx"], inside: [] }],
-  [lab + "labBodies.js", { opens: [lab + "Entrance.jsx"], inside: [] }],
+  [lab + "labBodies.js", { opens: [lab + "Chamber.jsx", lab + "Entrance.jsx"], inside: [] }],
   [lab + "palaceScene.js", { opens: [], inside: [lab + "PalaceScene.jsx"] }],
-  [lab + "chamberScene.js", { opens: [lab + "Chamber.jsx"], inside: [] }],
+  [lab + "chamberScene.js", { opens: [], inside: [lab + "labBodies.js"] }],
   [royal + "walk/walkScene.js", { opens: [royal + "walk/RoyalGate2029.jsx"], inside: [], lab: [lab + "labBodies.js"] }],
   [royal + "walk/models.js", { opens: [], inside: [royal + "walk/walkScene.js"] }],
   [royal + "walk/matter.js", { opens: [], inside: [royal + "walk/models.js", royal + "walk/walkScene.js"], lab: [lab + "chamberScene.js", lab + "labBodies.js", lab + "palaceScene.js"] }],

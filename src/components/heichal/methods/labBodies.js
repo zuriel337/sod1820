@@ -5,6 +5,8 @@ import * as THREE from "three";
 import { LAMPS, canvasOf, clamp, ease, letterFace, lit, mix, sheet } from "../../books2029/royal/walk/matter.js";
 import { SIZE, plan } from "../../../lib/research/textMethods2029/palace.js";
 export { createWalk } from "../../books2029/royal/walk/walkScene.js";
+// The chapter comes with the bodies of the walk: a chunk of its own made the bundler put its helpers in one more opening file for every page.
+export { createChamber } from "./chamberScene.js";
 const sign = (air, text, tint, tall) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(tall, tall), lit(air, { map: sheet(canvasOf(256, 256, (g, w) => { g.font = `800 ${text.length > 1 ? Math.min(150, 420 / text.length) : 200}px ${letterFace}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff"; g.fillText(text, w / 2, w * .54); })), tint, self: .5, clear: true, side: THREE.DoubleSide })); m.renderOrder = 4; return m; };
 const MANY = 6000;
 
