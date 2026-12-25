@@ -91,6 +91,8 @@ export default function EarlyAccess2029Page() {
     "--c-secondary": P.accentSecondary,
     "--c-discovery": P.accentDiscovery,
     "--c-on-primary": P.onAccent,
+    "--c-action": P.accentBtn,
+    "--c-on-action": P.onAccentBtn,
     "--c-focus": P.focusRing,
     "--c-brand-gold": P.brandGold,
     "--c-brand-glow": P.brandGlow,

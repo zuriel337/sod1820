@@ -22,6 +22,10 @@ const MATRIX_HIGHLIGHTS = Object.freeze({
   ].map(Object.freeze)),
 });
 
+// The main action of a screen (ZURIEL 24.12.2026): one gold in Day, Parchment and Night, with one dark ink on it. It replaces the blue fill of Design V2 §14.2.
+// A chosen tab, switch or checkbox stays on `accent`, so an action and a state never look the same. Text on this fill uses onAccentBtn, never onAccent.
+const PRIMARY_FILL = "linear-gradient(180deg, #FFE3A0, #F2C868 46%, #D9A441)", PRIMARY_INK = "#1A1440";
+
 // Royal projection: same semantic roles in Day, Parchment and Night.
 // royalGround / royalGold / onRoyalGold (ZURIEL 23.12.2026): the night blue and the lamp gold of the royal books, shared by any royal room.
 // The ground is a room's own sky, not the page surface (pageBg); the gold is the light on it, not the Crown (brandGold); text on that gold uses onRoyalGold.
@@ -46,8 +50,9 @@ export const DESIGN_V2_PALETTES = Object.freeze({
     accentDiscovery: "#086C70",
     accentDim: "#647797",
     heroNum: "#2454B8",
-    accentBtn: "linear-gradient(135deg, #315DD5, #2454B8)",
+    accentBtn: PRIMARY_FILL,
     onAccent: "#FFFFFF",
+    onAccentBtn: PRIMARY_INK,
     glow: "rgba(49,93,213,0.10)",
     focusRing: "#086C70",
     warmAccent: "#80601D",
@@ -78,8 +83,9 @@ export const DESIGN_V2_PALETTES = Object.freeze({
     accentDiscovery: "#176965",
     accentDim: "#76694F",
     heroNum: "#284E9F",
-    accentBtn: "linear-gradient(135deg, #315DD5, #284E9F)",
+    accentBtn: PRIMARY_FILL,
     onAccent: "#FFFFFF",
+    onAccentBtn: PRIMARY_INK,
     glow: "rgba(40,78,159,0.10)",
     focusRing: "#176965",
     warmAccent: "#80601D",
@@ -92,32 +98,33 @@ export const DESIGN_V2_PALETTES = Object.freeze({
   }),
   dark: Object.freeze({
     preset: "dark", mode: "dark",
-    matrix: Object.freeze({ ...MATRIX_HIGHLIGHTS, surface: "#17120E", ink: "#F5EBDD", frame: "#D4AF37" }),
+    matrix: Object.freeze({ ...MATRIX_HIGHLIGHTS, surface: "#0A1530", ink: "#F5EBDD", frame: "#D4AF37" }),
     successText: "#81DDB0",
     dangerText: "#FF9AA6",
-    pageBg: "#0B0907",
-    card: "#17120E",
-    cardSoft: "#211A13",
-    cardRaised: "#211A13",
-    cardGrad: "linear-gradient(145deg, #211A13, #17120E)",
-    // ZURIEL 19.11.2026 (Design V2 §14.9, option 5): the Night FRAME (top bar, side rails, bottom bar, its panels, drawer) is a deep, quiet blue
-    // charcoal; pages and posts keep the warm surfaces above. Day and Parchment have no frame tone: the frame uses their card surfaces.
-    frame: "#10141D",
-    frameSoft: "#171C28",
+    // Night is the palace's own dark sapphire on every surface (ZURIEL 23.12 and 24.12.2026, Design V2 §14.18). It replaces the warm black-brown that came before the palace.
+    pageBg: "#050B1D",
+    card: "#0A1530",
+    cardSoft: "#0F2045",
+    cardRaised: "#142A58",
+    cardGrad: "linear-gradient(158deg,#17326A,#0D1E44 44%,#07112A)",
+    // The Night frame (top bar, side rails, bottom bar, its panels, drawer) is one step deeper than the cards. Day and Parchment have no frame tone.
+    frame: "#081228",
+    frameSoft: "#0E1C3C",
     border: "rgba(212,175,55,0.18)",
     borderStrong: "rgba(212,175,55,0.38)",
     ink: "#F5F5F0",
-    inkSoft: "#C6C6C1",
+    inkSoft: "#C9D5E8",
     // Semantic roles follow Design V2 Night: royal blue action, violet depth, cyan discovery/focus.
-    // The warm black-brown surfaces, gold-tinted borders and Brand gold are the approved identity atmosphere.
+    // The gold-tinted borders and the Brand gold are the light on the sapphire.
     accent: "#315DD5",
     accentText: "#A8C7FF",
     accentSecondary: "#C2A8FA",
     accentDiscovery: "#69DED7",
     accentDim: "#BCA57F",
     heroNum: "#F6E27A",
-    accentBtn: "linear-gradient(135deg, #3A6BEE, #2858DE)",  // ZURIEL 19.11.2026 (Design V2 §14.2, §14.9): a stronger royal blue for primary actions at Night; white text >= 4.5:1 on both stops
+    accentBtn: PRIMARY_FILL,
     onAccent: "#FFFFFF",
+    onAccentBtn: PRIMARY_INK,
     glow: "rgba(49,93,213,0.28)",
     focusRing: "#69DED7",
     warmAccent: "#DEBD77",
@@ -139,7 +146,7 @@ const RESEARCH_LAB_V2 = Object.freeze({
     pageBg: "#F3EEE4", cardSoft: "#E9E7E6", cardGrad: "linear-gradient(145deg,#FFFAF0,#E8EDF5)",
   }),
   dark: Object.freeze({
-    pageBg: "#0B0907", cardSoft: "#211A13", cardGrad: "linear-gradient(145deg,#211A13,#17120E)",
+    pageBg: "#050B1D", cardSoft: "#0F2045", cardGrad: "linear-gradient(158deg,#17326A,#0D1E44 44%,#07112A)",
   }),
 });
 

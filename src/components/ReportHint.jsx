@@ -88,7 +88,7 @@ export default function ReportHint({ value = null, variant = "button", label, in
             <div style={{ fontSize: 42, marginBottom: 10 }}>🌳</div>
             <div style={{ color: P.accentText, fontFamily: TYPEFACE.display, fontSize: 21, fontWeight: 800, marginBottom: 8 }}>תודה! הרמז התקבל</div>
             <div style={{ color: P.inkSoft, fontFamily: TYPEFACE.body, fontSize: 14, lineHeight: 1.7, marginBottom: 18 }}>הצוות יבדוק אותו — ואם הוא מתאים, הוא יופיע בזרם המציאות. כל רמז מוסיף לעץ האחד.</div>
-            <button onClick={close} style={{ cursor: "pointer", border: "none", borderRadius: 999, background: `linear-gradient(135deg,${P.accent},${P.accentBtn || P.accent})`, color: P.onAccent || "#1a0e00", fontFamily: TYPEFACE.ui, fontWeight: 800, fontSize: 15, padding: "11px 26px" }}>סגור</button>
+            <button onClick={close} style={{ cursor: "pointer", border: "none", borderRadius: 999, background: P.accentBtn, color: P.onAccentBtn, fontFamily: TYPEFACE.ui, fontWeight: 800, fontSize: 15, padding: "11px 26px" }}>סגור</button>
           </div>
         ) : (
           <>
@@ -131,7 +131,7 @@ export default function ReportHint({ value = null, variant = "button", label, in
               {err && <div style={{ color: "#e0796f", fontFamily: TYPEFACE.ui, fontSize: 13, fontWeight: 700 }}>{err}</div>}
 
               <button onClick={submit} disabled={busy}
-                style={{ cursor: busy ? "wait" : "pointer", border: "none", borderRadius: 999, background: `linear-gradient(135deg,${P.accent},${P.accentBtn || P.accent})`, color: P.onAccent || "#1a0e00", fontFamily: TYPEFACE.ui, fontWeight: 800, fontSize: 15.5, padding: "12px 20px", marginTop: 2 }}>
+                style={{ cursor: busy ? "wait" : "pointer", border: "none", borderRadius: 999, background: P.accentBtn, color: P.onAccentBtn, fontFamily: TYPEFACE.ui, fontWeight: 800, fontSize: 15.5, padding: "12px 20px", marginTop: 2 }}>
                 {busy ? "📤 שולח…" : "📤 שליחת הרמז"}
               </button>
               <div style={{ color: P.accentDim, fontFamily: TYPEFACE.body, fontSize: 11, textAlign: "center", lineHeight: 1.5 }}>הדיווח עובר בדיקה לפני פרסום. אין צורך בהרשמה.</div>

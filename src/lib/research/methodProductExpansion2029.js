@@ -33,6 +33,7 @@ const TEXT_PRODUCTS = Object.freeze({
   "אתבש": Object.freeze({ family: "cipher", basis: "regular", note: "האותיות אחרי ההחלפה" }),
   "אלבם": Object.freeze({ family: "cipher", basis: "regular", note: "האותיות אחרי ההחלפה" }),
   "אטבח": Object.freeze({ family: "cipher", basis: "regular", note: "האותיות אחרי ההחלפה" }),
+  "אטבח_רבנו_חנאל": Object.freeze({ family: "cipher", basis: "regular", note: "האותיות אחרי ההחלפה" }),
   "אותיות אחרי": Object.freeze({ family: "cipher", basis: "regular", note: "האות הבאה בא״ב" }),
   "אותיות לפני": Object.freeze({ family: "cipher", basis: "regular", note: "האות הקודמת בא״ב" }),
 });

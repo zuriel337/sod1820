@@ -36,3 +36,12 @@ export function indicatorFailureNotice({ syncStatus, storageIssue = null, reclai
   if (syncStatus === 'error') return { action: null, text: `השרת לא אישר את השמירה (אין חיבור, או שהשרת לא ענה). הפריט נשמר במכשיר ולא נמחק; אפשר ללחוץ שוב כדי לנסות.${code}` };
   return saveFailureNotice(base);
 }
+
+// A guest's click keeps the item on this device only. The text never says "saved": that word belongs to the server's receipt.
+export function guestKeepNotice({ ok, issue } = {}) {
+  if (ok) return 'נשמר במכשיר הזה בלבד. אחרי הכניסה לחשבון נשאל אם לצרף אותו.';
+  if (issue === 'limit') return 'אפשר להחזיק במכשיר עד 100 פריטים. היכנסו לחשבון כדי לצרף אותם ולהמשיך לשמור.';
+  if (issue === 'quota') return 'האחסון של הדפדפן מלא, ולכן הפריט לא נשמר. היכנסו לחשבון ולחצו שוב על שמירה.';
+  if (issue === 'blocked') return 'הדפדפן חוסם שמירה במכשיר, ולכן הפריט לא נשמר. היכנסו לחשבון ולחצו שוב על שמירה.';
+  return 'הפריט לא נשמר במכשיר. היכנסו לחשבון ולחצו שוב על שמירה.';
+}

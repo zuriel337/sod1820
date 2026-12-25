@@ -94,6 +94,9 @@ returns jsonb language sql immutable parallel safe set search_path to 'pg_catalo
       -- One picture in the gallery: exactly the address gallerySourceHref2029 builds. Any other question mark is cut below.
       when e.s->>'href' ~ '^/world\?view=gallery&gallery=[1-9][0-9]{0,8}(&image=([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})(#gallery-source-\2)?)?$'
       then e.s->>'href'
+      -- One passage of Ahavat Torah keeps its part and passage anchor (books session, main cc6b33b52); identical to the client (journeyModel2029 BOOK_PASSAGE_HREF).
+      when e.s->>'href' ~ '^/book/ahavat-torah/[a-z0-9][a-z0-9-]{0,39}#p[0-9]{1,3}(-[A-Za-z0-9_-]{1,40})?$'
+      then e.s->>'href'
       when split_part(split_part(e.s->>'href', '#', 1), '?', 1)
         ~ '^/((2029/)?number|post|topic|world|verse|books?|beit-midrash|gematria|or-geula|findings|timeline|languages|reality|gallery|video|tag|category)(/[^/\\[:space:][:cntrl:]]+)*$'
         and length(e.s->>'href') <= 1200 and e.s->>'href' !~* '\.\.|%2f|%5c'

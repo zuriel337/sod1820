@@ -6,10 +6,25 @@ import {
   createProofClient, sendPrimaryOtp, verifyPrimaryOtp, confirmAccountLink,
 } from "../../lib/accountLink.js";
 import "./accountLinkOffer2029.css";
+import GuestKeepOffer2029 from "./GuestKeepOffer2029.jsx";
+import { principalStateKey } from "../../lib/research/researchSyncState.js";
+
+// The same slot (a signed-in account, loaded after the frame) also asks about what the visitor kept as a guest. One chunk with this offer, so the frame does not grow.
+export { GuestKeepOffer2029 };
+const hasGuestRecord = () => { try { return localStorage.getItem(`${principalStateKey("guest")}:localonly`) != null; } catch { return false; } };
 
 // Offer shown ONLY to a signed-in account that has an owner-asserted link offer for itself. Historical link only:
 // the explanation says so before any proof is asked. "Not now" is recorded and the offer is not shown again.
-export default function AccountLinkOffer2029({ enabled = ACCOUNT_LINK_ENABLED, client = supabase }) {
+export default function AccountLinkOffer2029(props) {
+  const { user } = useAuth();
+  const [guestRecord] = useState(hasGuestRecord);
+  return <>
+    {user?.id && guestRecord ? <GuestKeepOffer2029 key={user.id} /> : null}
+    <AccountLink2029 {...props} />
+  </>;
+}
+
+function AccountLink2029({ enabled = ACCOUNT_LINK_ENABLED, client = supabase }) {
   const { user } = useAuth();
   const [offer, setOffer] = useState(null);
   const [step, setStep] = useState("offer");     // offer | email | code | consent | done | failed

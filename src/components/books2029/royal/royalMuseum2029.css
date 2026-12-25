@@ -38,7 +38,7 @@
 .arb29 :is(button,summary){cursor:pointer}
 .arb29 .sod-share-actions{--s29-muted:var(--arb-soft)}
 /* The buttons are the one family of the site (royal2029.css); the room only gives that family its light. */
-.arb29 .r29-btn{--r29-control-round:6px;--r29-hue:var(--arb-line);--s29-line:var(--arb-line);--s29-panel:var(--arb-face);--s29-ink:var(--arb-ink);--s29-accent:var(--arb-pick);--s29-accent-btn:var(--arb-pick);--s29-on-accent:var(--arb-pick-ink);font-size:1rem;font-weight:500;line-height:1.3}
+.arb29 .r29-btn{--r29-control-round:6px;--r29-hue:var(--arb-line);--s29-line:var(--arb-line);--s29-panel:var(--arb-face);--s29-ink:var(--arb-ink);--s29-accent:var(--arb-pick);--s29-accent-btn:var(--arb-pick);--s29-on-accent-btn:var(--arb-pick-ink);font-size:1rem;font-weight:500;line-height:1.3}
 .arb29 .r29-btn.is-primary{font-weight:600}
 .arb29 button[aria-pressed=true]{background:var(--arb-pick);border-color:var(--arb-pick);color:var(--arb-pick-ink)}
 .arb29 button:disabled{opacity:.55;cursor:default}

@@ -46,7 +46,7 @@
 .els29-research-eyebrow{color:var(--r29-gold-ink);font-size:var(--s29-type-ui);font-weight:700}
 .els29-discovery-header>label,.els29-discovery-header>.els29-discovery-actions{justify-content:center}
 .els29-discovery-header>.els29-discovery-actions>button:not(.r29-btn){flex:1 1 190px;max-width:320px;border-color:color-mix(in srgb,var(--r29-sapphire) 46%,var(--s29-line));background:color-mix(in srgb,var(--r29-sapphire) 12%,var(--s29-panel));font-weight:650}
-.els29-discovery-header>.els29-discovery-actions>.els29-start-discovery:not(.r29-btn){background:var(--s29-accent);color:var(--s29-on-accent);border-color:color-mix(in srgb,var(--r29-gold) 60%,var(--s29-accent));box-shadow:inset 0 1px 0 #ffffff24,0 6px 18px -12px var(--r29-sapphire)}
+.els29-discovery-header>.els29-discovery-actions>.els29-start-discovery:not(.r29-btn){background:var(--s29-accent-btn);color:var(--s29-on-accent-btn);border-color:color-mix(in srgb,var(--r29-gold) 60%,var(--s29-accent));box-shadow:inset 0 1px 0 #ffffff24,0 6px 18px -12px var(--r29-sapphire)}
 .els29-discovery-header>.els29-discovery-settings{max-width:760px;width:100%;box-sizing:border-box;margin-inline:auto;border-block-start:1px solid color-mix(in srgb,var(--r29-gold) 28%,var(--s29-line))}
 .els29-discovery-settings[open]{text-align:start}
 .els29-discovery-settings>summary{text-align:center;color:var(--s29-accent-text)}

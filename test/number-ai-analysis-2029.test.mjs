@@ -52,7 +52,7 @@ test("one instance, directly discoverable from the Number stage footer, not in M
   assert.equal([...core.matchAll(/<NumberAiAnalysis2029 /g)].length, 1);
   // World/Tzvi release (337, 1.12.2026): the same single instance, now loaded on demand behind a live status (Speed Law).
   assert.match(core, /const NumberAiAnalysis2029 = React\.lazy\(\(\) => import\("\.\/NumberAiAnalysis2029\.jsx"\)\);/);
-  assert.match(core, /const renderAnalysis = \(visible\) => visible \? <React\.Suspense fallback=\{<p role="status">[^<]+<\/p>\}>\s*<NumberAiAnalysis2029 projection=\{projection\} \/>\s*<\/React\.Suspense> : null;/);
+  assert.match(core, /const renderAnalysis = \(visible, onUsable\) => visible \? <React\.Suspense fallback=\{<p role="status">[^<]+<\/p>\}>\s*<NumberAiAnalysis2029 projection=\{projection\} onUsable=\{onUsable\} \/>\s*<\/React\.Suspense> : null;/);
   const footer = core.slice(core.indexOf('className="sod29-number-v10-stage-actions"'));
   assert.ok(footer.indexOf("◈ ניתוח בינה מלאכותית") > 0 && footer.indexOf("◈ ניתוח בינה מלאכותית") < footer.indexOf("</footer>"));
   assert.ok(core.indexOf("<NumberAiAnalysis2029 ") > core.indexOf("onClose={() => setShowCalculation(false)}"), "not inside MethodInspector");
@@ -60,7 +60,7 @@ test("one instance, directly discoverable from the Number stage footer, not in M
   assert.match(core, /renderAnalysis=\{renderAnalysis\}/);
   assert.ok(core.includes("{renderAnalysis(showAiAnalysis)}"));
   const stage = read("src/components/number2029/FusionNumberStage2029.jsx");
-  assert.ok(stage.includes("{props.renderAnalysis(aiOpen)}"));
+  assert.ok(stage.includes("{props.renderAnalysis(aiOpen,reportUsable)}"));
   assert.ok(stage.includes("ניתוח בינה מלאכותית"));
   assert.doesNotMatch(stage, /<NumberAiAnalysis2029 |function runAnalysis/);
   assert.ok(comp.indexOf("if (readOnly || busy !== null || !pack.request) return;") > 0);

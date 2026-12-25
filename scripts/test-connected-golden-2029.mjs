@@ -38,7 +38,7 @@ assert.match(frame,/use2029Palette\(experience\?\.experience\?\.environmentRole 
 assert.match(frame,/<Palette2029Provider value=\{palette\}>/);
 assert.match(paletteHook,/resolve2029Palette\(preset, environmentRole\)/);
 assert.match(palette,/RESEARCH_LAB_V2/);
-const LAB_PAGE_BG = { light: "#EEF5FF", parchment: "#F3EEE4", dark: "#0B0907" };
+const LAB_PAGE_BG = { light: "#EEF5FF", parchment: "#F3EEE4", dark: "#050B1D" };
 for (const [preset, pageBg] of Object.entries(LAB_PAGE_BG)) {
   const lab = resolve2029Palette(preset, "research_lab");
   assert.equal(lab.pageBg, pageBg, `research_lab pageBg in ${preset}`);
