@@ -167,6 +167,8 @@ export default function Campaign718Page2029() {
     "--c-secondary": P.accentSecondary,
     "--c-discovery": P.accentDiscovery,
     "--c-on-primary": P.onAccent,
+    "--c-action": P.accentBtn,
+    "--c-on-action": P.onAccentBtn,
     "--c-focus": P.focusRing,
     "--c-brand-sapphire": P.brandSapphire,
     "--c-brand-gold": P.brandGold,

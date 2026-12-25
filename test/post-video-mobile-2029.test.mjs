@@ -58,7 +58,7 @@ test("no site-updates window opens by itself on a Post; other reading pages keep
   for (const path of ["/post/universe-size", "/2029/post/abc"]) assert.equal(guestNewsletterRoute2029(path), false, path);
   for (const path of ["/", "/world", "/number/26", "/2029/posts", "/post"]) assert.equal(guestNewsletterRoute2029(path), true, path);
   const frame = readFileSync(new URL("../src/components/experience2029/SystemFrame2029.jsx", import.meta.url), "utf8");
-  assert.match(frame, /eligible: !authLoading && !user && surface !== "post" && guestNewsletterRoute2029\(location\.pathname\)/, "an original Post address (surface post) is excluded too");
+  assert.match(frame, /eligible: GUEST_NEWSLETTER_ASKS && !authLoading && !user && surface !== "post" && guestNewsletterRoute2029\(location\.pathname\)/, "an original Post address (surface post) is excluded too");
 });
 
 test("verified viewing sibling is the only automatic source, including the first document", async () => {

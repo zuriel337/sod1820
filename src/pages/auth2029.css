@@ -14,7 +14,7 @@
 .sod29-auth-card .sod29-auth-code{text-align:center;font-size:24px;letter-spacing:.15em}
 .sod29-auth-primary,.sod29-auth-secondary,.sod29-auth-link,.sod29-auth-return{display:flex;align-items:center;justify-content:center;min-height:48px;line-height:1.5;text-align:center;font:600 16px/1.5 var(--s29-font-ui);text-decoration:none;cursor:pointer}
 .sod29-auth-primary,.sod29-auth-secondary{width:100%;gap:10px;padding:12px 16px;border-radius:999px;border:1px solid color-mix(in srgb,var(--s29-brand-gold) 50%,var(--s29-line));margin-top:10px}
-.sod29-auth-primary{background:var(--s29-accent-btn,var(--s29-accent));color:var(--s29-on-accent);border-color:color-mix(in srgb,var(--s29-brand-gold) 38%,transparent)}
+.sod29-auth-primary{background:var(--s29-accent-btn,var(--s29-accent));color:var(--s29-on-accent-btn);border-color:color-mix(in srgb,var(--s29-brand-gold) 38%,transparent)}
 .sod29-auth :is(.sod29-auth-primary,.sod29-auth-secondary):not(:disabled):active{transform:scale(.97)}
 .sod29-provider-mark{flex:none;inline-size:22px;block-size:22px;display:block}
 .sod29-auth-secondary{background:transparent;color:var(--s29-ink)}

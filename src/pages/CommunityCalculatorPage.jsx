@@ -268,7 +268,7 @@ function BabyNameTool({ P, methodStates, initialState, onStateChange, renderTool
             </div>
             {/* העמקה */}
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
-              <Link to={`/number/${a.value}`} style={{ ...chip, background: P.accentBtn, color: P.onAccent }}>🔢 דף המספר {a.value}</Link>
+              <Link to={`/number/${a.value}`} style={{ ...chip, background: P.accentBtn, color: P.onAccentBtn }}>🔢 דף המספר {a.value}</Link>
               <Link to={`/journey?from=${a.value}`} style={{ ...chip, background: P.card, color: P.accentText, border: `1px solid ${P.border}` }}>🎲 צאו למסע</Link>
               <a href={waHref("", `בדקתי את השם "${a.name}" בגימטריה ✨ רגיל ${a.value}\n${SITE_URL}/community/calculator`)} target="_blank" rel="noopener noreferrer" style={{ ...chip, background: "#25D366", color: "#06310f" }}>🟢 שתפו</a>
             </div>
@@ -621,7 +621,7 @@ export default function CommunityCalculatorPage({
                 <div style={{ color: P.accentDim, fontFamily: TYPEFACE.ui, fontSize: 11.5 }}>גימטריה של התאריך · לחצו לחקירה →</div>
               </Link>
               <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap", marginTop: 14 }}>
-                <button onClick={() => { setName1(heb.clean); setDateMode(false); window.scrollTo({ top: 0, behavior: "smooth" }); }} style={pillBtn(P.accentBtn, P.onAccent)}>
+                <button onClick={() => { setName1(heb.clean); setDateMode(false); window.scrollTo({ top: 0, behavior: "smooth" }); }} style={pillBtn(P.accentBtn, P.onAccentBtn)}>
                   🔢 כל השיטות הזמינות לתאריך שלי
                 </button>
                 <a href={waHref("", `התאריך העברי שלי: ${heb.pretty} = ${heb.value} בגימטריה ✨\nגלו את שלכם:\n${SITE_URL}/community/calculator`)} target="_blank" rel="noopener noreferrer" style={pillBtn("#25D366", "#06310f")}>🟢 שתפו</a>
@@ -691,7 +691,7 @@ export default function CommunityCalculatorPage({
           {!r2 && analysis.length > 0 && (
             <div style={{ background: P.cardSoft, border: `1px solid ${P.border}`, borderRadius: 16, padding: "16px 18px" }}>
               {!showAnalysis ? (
-                <button onClick={() => setShowAnalysis(true)} style={{ ...pillBtn(P.accentBtn, P.onAccent), width: "100%", justifyContent: "center", boxSizing: "border-box" }}>
+                <button onClick={() => setShowAnalysis(true)} style={{ ...pillBtn(P.accentBtn, P.onAccentBtn), width: "100%", justifyContent: "center", boxSizing: "border-box" }}>
                   🔮 גלו מה מסתתר בשם «{name1.trim()}»
                 </button>
               ) : (

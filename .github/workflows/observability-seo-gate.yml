@@ -82,7 +82,7 @@ jobs:
       - name: Canonical presentation regressions
         run: |
           node scripts/test_gematria_methods.mjs
-          node --test test/one-engine-parity-337.test.mjs test/english-methods-337.test.mjs
+          node --test test/one-engine-parity-337.test.mjs test/english-methods-337.test.mjs test/methods-followup-337.test.mjs
 
       - name: Calculator 2029 interaction contract
         run: npm run test:calculator-2029-golden

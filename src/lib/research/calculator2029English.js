@@ -2,12 +2,10 @@ import { EN_METHODS } from "../englishGematria.js";
 import { classifyCalculatorInput, isEnglishMethodKey, isReportableValue } from "./calculator2029Input.js";
 
 // English lane for Calculator 2029.
-// Registry state (verified live 2026-10-12): en_ordinal / en_full_reduction / en_reverse_ordinal /
-// en_reverse_reduction exist with SQL implementations but are active=false (Human Gate), so
-// fn_method_profile does not return them and the Registry has no Agrippa/Latin row at all.
-// Until activation, values here are an instant preview from the existing englishGematria.js
-// definitions, marked non-canonical and never selectable or shareable. When the Registry
-// returns a canonical row for the same key, that row replaces the preview automatically.
+// Registry state (read live 2026-12-24): en_ordinal, en_full_reduction and en_reverse_ordinal are active, so
+// fn_method_profile returns them. en_reverse_reduction is registered but not verified, and Agrippa/Latin has no row.
+// Every value here is an instant preview from englishGematria.js, marked non-canonical and never selectable or
+// shareable. When the Registry returns a row for the same key, that row replaces the preview automatically.
 
 const REGISTRY_KEY_BY_ENGLISH_KEY = Object.freeze({
   ordinal: "en_ordinal",
@@ -17,8 +15,8 @@ const REGISTRY_KEY_BY_ENGLISH_KEY = Object.freeze({
   agrippa: null,
 });
 
-export const ENGLISH_LANE_PENDING_NOTE = "ממתין להפעלה קנונית במנוע";
-// The registry holds this one unverified, with an open conflict (dependency_verified_at is null); it is not merely waiting for activation.
+export const ENGLISH_LANE_PENDING_NOTE = "ממתין לתשובת המנוע";
+// The registry holds this one unverified, with an open conflict (dependency_verified_at is null); it is not merely waiting for an answer.
 export const ENGLISH_LANE_UNVERIFIED_NOTE = "טרם אומתה במנוע";
 const UNVERIFIED_KEYS = Object.freeze(["en_reverse_reduction"]);
 

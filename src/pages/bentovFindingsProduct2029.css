@@ -88,7 +88,7 @@
 .bentov29-axes{display:grid;gap:6px;margin:14px 0}
 .bentov29-axes>div{display:grid;grid-template-columns:63px 1fr;gap:8px;padding:9px 10px;border-bottom:1px solid var(--s29-line);font-size:var(--b29-type-meta)}
 .bentov29-axes dt{color:var(--s29-muted)}.bentov29-axes dd{margin:0;color:var(--s29-ink);font-weight:700}
-.bentov29-local-action{min-height:46px;margin-top:auto;border:1px solid var(--s29-line-strong);border-radius:14px;background:var(--s29-accent-btn);color:var(--s29-on-accent);font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.bentov29-local-action{min-height:46px;margin-top:auto;border:1px solid var(--s29-line-strong);border-radius:14px;background:var(--s29-accent-btn);color:var(--s29-on-accent-btn);font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
 .bentov29-local-note{display:block;margin-top:8px;text-align:center;color:var(--s29-muted);font-size:var(--b29-type-meta);line-height:1.45}
 
 .bentov29-verification{display:grid;gap:18px;padding:clamp(20px,3vw,30px);border:1px solid var(--s29-line);border-radius:24px;background:linear-gradient(145deg,color-mix(in srgb,var(--s29-panel) 96%,transparent),color-mix(in srgb,var(--s29-panel-soft) 85%,transparent))}

@@ -8,7 +8,7 @@
 .sod29-email-verify[data-variant="2029"] [data-field]{min-height:44px!important;box-sizing:border-box!important;font-family:inherit!important;font-size:var(--s29-type-ui,16px)!important;color:var(--s29-ink)!important;background:var(--s29-panel)!important;border:1px solid var(--s29-line-strong)!important}
 .sod29-email-verify[data-variant="2029"] [data-field=otp]{font-size:var(--s29-type-lead,21px)!important}
 .sod29-email-verify[data-variant="2029"] [data-action]{min-height:44px!important;min-width:44px!important;font-family:inherit!important;font-size:var(--s29-type-ui,16px)!important;font-weight:700!important;color:var(--s29-accent-text)!important;background:transparent!important;border:1px solid var(--s29-line-strong)!important;border-radius:999px!important;opacity:1!important;cursor:pointer}
-.sod29-email-verify[data-variant="2029"] [data-action=send],.sod29-email-verify[data-variant="2029"] [data-action=verify]{color:var(--s29-on-accent,#fff)!important;background:var(--s29-accent-btn,var(--s29-accent))!important;border-color:transparent!important}
+.sod29-email-verify[data-variant="2029"] [data-action=send],.sod29-email-verify[data-variant="2029"] [data-action=verify]{color:var(--s29-on-accent-btn)!important;background:var(--s29-accent-btn,var(--s29-accent))!important;border-color:transparent!important}
 .sod29-email-verify[data-variant="2029"] [data-action=resend]{border-color:transparent!important;text-decoration:underline;text-underline-offset:4px;padding:4px 12px!important}
 .sod29-email-verify[data-variant="2029"] [data-action]:disabled{cursor:progress;opacity:.75!important}
 .sod29-email-verify[data-variant="2029"] [data-action=resend]:disabled{text-decoration:none;color:var(--s29-muted)!important}

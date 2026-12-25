@@ -241,7 +241,7 @@ export default function HomePreview2029Page() {
     "--s29-discovery": palette.accentDiscovery, "--s29-focus-ring": palette.focusRing,
     "--s29-warm-accent": palette.warmAccent, "--s29-brand-sapphire": palette.brandSapphire, "--s29-brand-gold": palette.brandGold,
     "--s29-brand-glow": palette.brandGlow, "--s29-hero": palette.heroNum, "--s29-ink": palette.ink,
-    "--s29-muted": palette.inkSoft, "--s29-on-accent": palette.onAccent, "--s29-accent-btn": palette.accentBtn,
+    "--s29-muted": palette.inkSoft, "--s29-on-accent": palette.onAccent, "--s29-accent-btn": palette.accentBtn, "--s29-on-accent-btn": palette.onAccentBtn,
     "--s29-font-ui": TYPEFACE.ui, "--s29-font-body": TYPEFACE.body, "--s29-font-numeric": TYPEFACE.numeric,
     "--s29-raziel-blue": RAZIEL_PRESENCE.blue, "--s29-raziel-indigo": RAZIEL_PRESENCE.indigo,
     "--s29-raziel-violet": RAZIEL_PRESENCE.violet, "--s29-raziel-glow": RAZIEL_PRESENCE.glow,

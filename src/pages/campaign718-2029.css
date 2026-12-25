@@ -173,8 +173,8 @@
   min-height:58px;
   border:0;
   border-radius:16px;
-  background:linear-gradient(135deg,var(--c-primary),var(--c-secondary));
-  color:var(--c-on-primary);
+  background:var(--c-action);
+  color:var(--c-on-action);
   font:900 16px "Rubik",sans-serif;
   padding:12px 22px;
   cursor:pointer;
@@ -277,7 +277,7 @@
   font-weight:900;
   text-decoration:none;
 }
-.sod29-campaign718-actions a:first-child{color:var(--c-on-primary);border:0}
+.sod29-campaign718-actions a:first-child{color:var(--c-on-action);border:0}
 .sod29-campaign718-footer{display:flex;justify-content:center;gap:10px;color:var(--c-text-soft);font-size:14px;padding-top:24px}
 @media (max-width:620px){
   .sod29-campaign718{padding:20px 14px 44px}

@@ -6,7 +6,7 @@
 //  - the record is principal-scoped (key carries the principal) and is only ever read back for that principal.
 //  - an item leaves the record only when it is present in the confirmed state (cloud + queued ops), i.e. nothing is lost.
 //  - syncing is an explicit, caller-confirmed commit of ordinary item_upsert ops through the one journal.
-import { entityIdentity, makeResearchOp } from './researchSyncState.js';
+import { entityIdentity, makeResearchOp, principalStateKey } from './researchSyncState.js';
 
 const BUCKETS = [['library', 'saved'], ['cart', 'cart'], ['pinned', 'pinned']];
 const recordKey = key => `${key}:localonly`;
@@ -156,4 +156,65 @@ export function reclaim({ storage, key, principal, confirm: confirmed, now }) {
   }
   return { count: removed, bytes: freedBytes, archived: history.length };
 }
-export const api = { list, confirm, extras, reclaim };
+// What a guest chose to keep, and how it reaches an account (package 8). The same recovery record, under the browser's own 'guest' principal: no second store.
+//  - keep: an explicit click of a guest. Nothing is sent anywhere.
+//  - offer: the rows ONE account may be asked about. Showing the question binds them to that account, so another account on this device never sees them.
+//  - adopt: that account said yes to exactly these rows (never to ones it declined before). They move into its OWN recovery record (written first, removed from the guest record after), and confirm() sends them as usual.
+//  - decline: they stay on the device, bound to the account that was asked, and are never asked about again on their own.
+const GUEST = 'guest', GUEST_LIMIT = 100;
+const guestKey = principalStateKey(GUEST);
+const readGuest = storage => readFull(storage, guestKey, GUEST);
+const writeRecord = (storage, key, principal, items, extras) => storage.setItem(recordKey(key), JSON.stringify({ principal, items, extras, at: Date.now() }));
+const plain = row => ({ bucket: row.bucket, entity: row.entity });
+
+export function keep({ storage, principal, bucket = 'library', entity }) {
+  if (principal !== GUEST || !entityIdentity(entity) || !BUCKETS.some(([b]) => b === bucket)) return { ok: false, issue: 'invalid' };
+  if (!storage) return { ok: false, issue: 'blocked' };
+  let record;
+  try { record = readGuest(storage); } catch { return { ok: false, issue: 'corrupt_state' }; }
+  const row = { bucket, entity }, id = rowId(row);
+  const mine = record.items.filter(r => !r.asked && rowId(r) !== id);
+  if (mine.length >= GUEST_LIMIT) return { ok: false, issue: 'limit' };
+  try { writeRecord(storage, guestKey, GUEST, [...record.items.filter(r => rowId(r) !== id), row], record.extras); }
+  catch (error) { return { ok: false, issue: /quota/i.test(String(error?.name || error?.message)) ? 'quota' : 'blocked' }; }
+  return { ok: true, first: !mine.length };
+}
+export const kept = ({ storage, principal }) => principal === GUEST ? readGuest(storage).items.filter(r => !r.asked).map(row => ({ id: rowId(row), ...plain(row) })) : [];
+
+const isMine = principal => r => !r.asked || r.asked === principal;
+export function offer({ storage, principal, current, declined = false }) {
+  if (!principal || principal === GUEST) return [];
+  const record = readGuest(storage), mine = isMine(principal);
+  const rows = record.items.filter(r => mine(r) && (declined || !r.declined));
+  if (rows.some(r => !r.asked)) writeRecord(storage, guestKey, GUEST, record.items.map(r => rows.includes(r) ? { ...r, asked: principal } : r), record.extras);
+  const present = new Set(rowsOf(current).map(rowId));
+  return rows.map(row => ({ id: rowId(row), ...plain(row), inAccount: present.has(rowId(row)) }));
+}
+export function decline({ storage, principal }) {
+  if (!principal || principal === GUEST) return 0;
+  const record = readGuest(storage), rows = record.items.filter(isMine(principal));
+  if (rows.length) writeRecord(storage, guestKey, GUEST, record.items.map(r => rows.includes(r) ? { ...r, asked: principal, declined: true } : r), record.extras);
+  return rows.length;
+}
+export function adopt({ storage, key, principal, ids, confirm: confirmed }) {
+  if (!principal || principal === GUEST || confirmed !== true || !Array.isArray(ids)) return [];
+  const record = readGuest(storage), wanted = new Set(ids), rows = record.items.filter(r => r.asked === principal && wanted.has(rowId(r)));
+  if (!rows.length) return [];
+  const own = readFull(storage, key, principal), merged = new Map(own.items.map(r => [rowId(r), r]));
+  for (const row of rows) if (!merged.has(rowId(row))) merged.set(rowId(row), plain(row));
+  writeRecord(storage, key, principal, [...merged.values()], own.extras);
+  const rest = record.items.filter(r => !rows.includes(r));
+  if (rest.length || Object.keys(record.extras).length) writeRecord(storage, guestKey, GUEST, rest, record.extras);
+  else storage.removeItem(recordKey(guestKey));
+  return rows.map(rowId);
+}
+// After the server's receipt only: a row the account now holds leaves the recovery record, so deleting it later in the account does not bring it back.
+export function settle({ storage, key, principal, current, ids, live }) {
+  if (!live || !Array.isArray(ids)) return 0;
+  const present = new Set(rowsOf(current).map(rowId)), wanted = new Set(ids), own = readFull(storage, key, principal);
+  const items = own.items.filter(r => !(wanted.has(rowId(r)) && present.has(rowId(r))));
+  if (items.length !== own.items.length) writeRecord(storage, key, principal, items, own.extras);
+  return own.items.length - items.length;
+}
+// The only operations the runtime hands out.
+export const api = { list, confirm, extras, reclaim, keep, kept, offer, decline, adopt, settle };
