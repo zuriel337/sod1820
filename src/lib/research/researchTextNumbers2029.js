@@ -108,7 +108,7 @@ export function researchTextParts2029(text, { numbers = [], sum = false } = {}) 
     if (run) marks.set(run.offset, { start: run.offset, end: run.offset + run.length, expression: true, phrase: run.expression, value: hit.value, method: method.key });
     number(hit, { phrase: run?.expression, method: run ? method.key : null });
   }
-  // "386 — דוד בן ישי", "הגימטריה של בנימין נתניהו — 683": קו מפריד בין מספר לביטוי. מסומן רק כשכל הקטע הכתוב שווה בדיוק למספר, בגימטריה רגילה.
+  // "26 — הויה", "הגימטריה של אחד — 13": קו מפריד בין מספר לביטוי. מסומן רק כשכל הקטע הכתוב שווה בדיוק למספר, בגימטריה רגילה.
   for (const hit of digits) {
     if (marks.get(hit.start)?.phrase) continue;
     const tail = source.slice(hit.end), head = source.slice(0, hit.start), after = DASH_AFTER.exec(tail);

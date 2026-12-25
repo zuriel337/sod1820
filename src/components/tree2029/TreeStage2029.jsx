@@ -34,7 +34,7 @@ export default function TreeStage2029({ wings, focus = null, onFocus, heart = nu
   // The words follow the same camera as the light.
   function words(state) {
     const { cam, tree } = state, far = Math.max(0, Math.min(1, 1 - (cam.zoom - 1) * 2.4)), lean = { ...cam, yaw: cam.yaw + state.lean[0] * .16, pitch: cam.pitch + state.lean[1] * .1 };
-    const put = (node, spot, dx, dy, show) => { node.style.transform = `translate(${(spot.x + dx).toFixed(1)}px,${(spot.y + dy).toFixed(1)}px) translate(-50%,-50%)`; node.style.opacity = show.toFixed(2); node.style.visibility = show < .04 ? "hidden" : "visible"; };
+    const put = (node, spot, dx, dy, show) => { node.style.transform = `translate(${(spot.x + dx).toFixed(1)}px,${(spot.y + dy).toFixed(1)}px) translate(-50%,-50%)`; node.style.zIndex = String(Math.max(0, 900 - Math.round(spot.y))); node.style.opacity = show.toFixed(2); node.style.visibility = show < .04 ? "hidden" : "visible"; };
     state.shown = lean;
     if (state.ready) [...names.current.children].forEach((node, w) => { if (tree.tips[w]) put(node, project(lean, tree.tips[w]), tree.names[w].x, tree.names[w].y, far); });
     if (state.ready) [...fruits.current.children].forEach((list, w) => { const show = Math.max(0, (state.on[w] - .5) * 2) * (1 - far); list.style.visibility = show < .04 ? "hidden" : "visible"; if (show >= .04 || !state.laid) [...list.children].forEach((node, i) => { const leaf = state.spots[w][i]; if (leaf) put(node, project(lean, leaf.at), 0, node.offsetHeight / 2 + 4, show); }); });

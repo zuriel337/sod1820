@@ -63,7 +63,7 @@ export default function PublicHistory2029Page({ path }) {
       </li>)}</ul>
     </section>)}
     {(data.previousHref || data.nextHref) && <nav className="sod29-actions" aria-label="דפדוף בפרסומים">
-      {data.previousHref && <Link data-action-id="history.previous" className="sod29-action" to={data.previousHref}>לעמוד הקודם</Link>}
+      {data.previousHref && <Link data-action-id="history.previous" className="sod29-action" to={data.previousHref === "/timeline" ? "/timeline?page=1" : data.previousHref}>לעמוד הקודם</Link>}
       {data.nextHref && <Link data-action-id="history.next" className="sod29-action" to={data.nextHref}>לעמוד הבא</Link>}
     </nav>}
   </>;
