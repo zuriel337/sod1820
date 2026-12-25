@@ -26,6 +26,8 @@ const MISS = Object.freeze({
   service_budget_day: "מכסת הניתוחים של האתר להיום נוצלה. אפשר לנסות שוב מחר.",
   service_budget_trial: "ניתוח המספר אינו זמין כרגע.",
 });
+// Answers that mean nobody can analyse now, whatever the visitor's own allowance is.
+const CLOSED = new Set(["availability", "service_budget_day", "service_budget_trial"]);
 const paragraphs = (value) => String(value).split(/\n+/).map((line) => line.trim()).filter(Boolean);
 
 // The opening paragraph is the summary; the rest of the same answer opens on demand (no second request).
@@ -35,7 +37,7 @@ function Reading({ label, text, again }) {
     {rest.length ? <details><summary>הניתוח המלא</summary>{rest.map((line, index) => <p key={index}>{line}</p>)}</details> : null}{again}</section>;
 }
 
-export default function NumberAiAnalysis2029({ projection }) {
+export default function NumberAiAnalysis2029({ projection, onUsable = null }) {
   const { user } = useAuth();
   const pack = buildNumberAiFactPack(projection);
   const packKey = pack ? pack.facts : "";
@@ -52,7 +54,9 @@ export default function NumberAiAnalysis2029({ projection }) {
     setMiss(null);
     setResults(Object.fromEntries(Object.keys(MODES).map((mode) => [mode, sessionMemo.get(`${mode}|${packKey}`) || null])));
   }, [packKey]);
-  useEffect(() => { setSpent({}); }, [user?.id]);
+  // The panel's header says that the analysis is open; the server's answer is what takes that word back, and another account starts afresh.
+  const account = useRef(user?.id);
+  useEffect(() => { setSpent({}); if (account.current !== user?.id) { account.current = user?.id; onUsable?.(true); } }, [user?.id, onUsable]);
   // Operation visibility: the live stage and the real seconds while a request is running.
   useEffect(() => {
     if (!busy) { setSeconds(0); return undefined; }
@@ -77,6 +81,7 @@ export default function NumberAiAnalysis2029({ projection }) {
     const family = mode === "deep" ? "deep" : "regular";
     const used = raw?.error === "quota" || (raw?.ok && raw.quota?.limit != null && raw.quota.used >= raw.quota.limit);
     setSpent((current) => ({ ...current, [family]: used }));
+    if (family === "regular" || CLOSED.has(raw?.error)) onUsable?.(!used && !CLOSED.has(raw?.error));
     // The visitor moved to another number meanwhile: the answer stays in the memo of its own number and is not shown here.
     if (shownPack.current !== packKey) return;
     // A failed "another angle" never erases the reading already on screen.

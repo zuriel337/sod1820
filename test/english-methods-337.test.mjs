@@ -47,6 +47,10 @@ test("an unverified method is marked as such, and the others as waiting", () => 
   assert.ok([...rows.values()].every(row => row.previewOnly && !row.canonical));
 });
 
+test("a surface that holds only the key still shows the registry's name, never the internal key", () => {
+  assert.deepEqual(methods.map(key => canonicalMethodPublicLabel(key)), ["English Ordinal", "Full Reduction", "Reverse Ordinal", "Reverse Reduction"]);
+});
+
 test("no instant Hebrew value belongs to a method that is still held in the parity test", () => {
   const parity = read("test/one-engine-parity-337.test.mjs"), frozen = JSON.parse(read("test/fixtures/one-engine-method-values-20261223.json"));
   const held = JSON.parse(parity.match(/const HELD = (\[.*?\]);/)[1]);

@@ -607,6 +607,9 @@ surface by surface; they do not copy its rules into a page stylesheet.
 
 ### 14.2 Royal blue for primary actions and share
 
+*[מוחלף חלקית ב־§14.18 סעיף 6, ‏24.12.2026]* מילוי הפעולה הראשית הוא זהב ולא כחול. שאר הסעיף בתוקף: כחול מלכותי נשאר לטקסט פעיל, למצב נבחר
+ולקישור.
+
 - Primary actions and **share** use **royal blue**: the palette's `accentPrimary` fill with
   `onAccent` text, and `accentText` for royal-blue text on a surface. This includes the bar's
   “שיתוף” entry, the main share button and the selected state of a share option.
@@ -717,7 +720,7 @@ charcoal, the full blue charcoal also inside posts, and a blue frame around warm
   drawer — uses a deep, quiet blue charcoal from the palette owner: `frame #10141D`, `frameSoft #171C28`
   (`src/lib/paletteTokens2029.js`, Night), exposed by the System Frame as `--s29-frame` and
   `--s29-frame-soft`. Day and Parchment have no frame tone; their frame uses their card surfaces.
-- **Pages and posts keep their warmth.** The page background, post halls and content surfaces keep the
+- *[מוחלף ב־§14.18]* **Pages and posts keep their warmth.** The page background, post halls and content surfaces keep the
   current warm Night (`pageBg #0B0907`, `card #17120E`, `cardSoft #211A13`) and their character.
 - **Primary actions** use a stronger royal blue at Night: `accentBtn` `#3A6BEE → #2858DE` with
   `onAccent` text (formerly `#315DD5 → #2454B8`). White text reads at 4.65:1 and 5.93:1 on the two stops.
@@ -953,7 +956,7 @@ Type, spacing and centering inside these components follow §5 (UI type 14–16p
      - מוקד תנועה אמביינטי אחד לכל היותר בתצוגה (§14.15 סעיף 8).
    - (ו) **פרטיות:** אין מידע אישי באמנות, בכתובת או בטלמטריה, ותוכן פרטי אינו מוצג כאמנות ציבורית.
    - (ז) **ארכיטקטורה אחת:** מעטפת אחת, סרגל אחד, `ResearchProvider` אחד ומקור עדכונים אחד. עיצוב של חדר אינו יוצר בעלים, מאגר או מנגנון מקבילים.
-   - (ח) **מה נשמר ללא שינוי:** חוק שורה מלאה, §8.3 (תוכן גלוי לפני כניסה), חוק אינדוקס פתוח, שמות, §14.2 (פעולה ראשית בכחול מלכותי), §14.14 סעיף 5 והסרגלים (§14.9, §11, §14.5, §14.16).
+   - (ח) **מה נשמר ללא שינוי:** חוק שורה מלאה, §8.3 (תוכן גלוי לפני כניסה), חוק אינדוקס פתוח, שמות, §14.2 (פעולה ראשית; מילוי הזהב לפי §14.18 סעיף 6), §14.14 סעיף 5 והסרגלים (§14.9, §11, §14.5, §14.16).
 7. **מרחב פתוח אינו ריק.**
    - חוק שורה מלאה ממשיך לחול על פריטים קצרים: שורות סטטיסטיקה, תגיות, חיוויים וקישורים.
    - המרחב הפתוח חל על הבמה האמנותית ועל התוכן.
@@ -970,6 +973,26 @@ Type, spacing and centering inside these components follow §5 (UI type 14–16p
    - §14.16 סעיפים 12–13: הוחלפו בסעיף זה.
 
    כל שאר הסעיפים נשארים.
+
+### 14.18 ערכת הלילה: ספיר כהה בכל המשטחים, וסרגל תחתון אחד · Human Gate ZURIEL · 23–24.12.2026
+
+ZURIEL, 23.12.2026: «מאשר עקרונית את כיוון הספיר הכהה במקום המשטחים החומים בערכת הלילה, תוך שמירה על זהב, עומק וחופש אמנותי. הצג את
+השינוי בספרייה לפני החלתו.» ‏24.12.2026: «להפוך את הכל למלכותי ויש גם את הסרגל התחתון למטה».
+
+1. **משטחי הלילה.** הערכים יושבים רק ב־`src/lib/paletteTokens2029.js`: `pageBg #050B1D` · `card #0A1530` · `cardSoft #0F2045` ·
+   `cardRaised #142A58` · `frame #081228` · `frameSoft #0E1C3C`. אין משטח חום בלילה. הסעיף מחליף את "Pages and posts keep their warmth"
+   שב־§14.9. ערכות היום והקלף אינן משתנות.
+2. **זהב הוא אור, קו ודיו, ולא מילוי של משטח.** מילוי זהב שקוף מעל לוח כהה נראה חום. לכן כל שטיפת צבע בשכבה המשותפת (`royal2029.css`) נושאת
+   בלילה רק `--r29-own` מהגוון שלה מעל ספיר, והגוון המלא נשאר במסגרת, בטקסט ובסמל. אור הכתר באולם ארוך שומר על גובהו ואינו מציף את העמוד.
+3. **סרגל תחתון אחד.** הסרגל הכללי וסרגל הכלי (הצופן) חולקים גוף אחד, סמלי קו בזהב, תוויות של 14px, מונה כמטבע זהב ליד הסמל, ו"בבנייה"
+   באותה שורה עם השם. הפעולות, הסדר, הנעילות והתוויות אינם משתנים.
+4. **חופש אמנותי.** §14.17 נשאר בתוקף. עיצוב שאושר בחדר מסוים שומר על צבעיו.
+5. **מקור אחד, גם בפריוויו.** משטח רגיל קורא את משתני הפלטה. חדר שיש לו קרקע משלו קורא `royalGround`, `royalGold` ו־`onRoyalGold` דרך
+   `royalRoomVars`. אין העתק מקומי של ערך. תמונה, יצירה וחומר מצויר אינם משטח ממשק. היישור לפי סשן:
+   `docs/reviews/royal-night-alignment-337-20261224/README.md`.
+6. **הפעולה הראשית בזהב (ZURIEL, 24.12.2026: «והכפתור הצהוב בסדר»).** מילוי אחד בשלוש הערכות, `accentBtn`, ועליו דיו כהה אחד,
+   `onAccentBtn`. שניהם יושבים ב־`src/lib/paletteTokens2029.js`. לשונית, מתג או תיבה שנבחרו נשארים בכחול מלכותי עם `onAccent`, כדי שפעולה
+   ומצב לא ייראו אותו הדבר. הזהב כאן הוא זהב אטום ובהיר, ולכן אינו נראה חום. זהב אינו סימן לאימות, לאיכות או להצלחה.
 
 ## Naming / product language law — carried from V1 · 11.11.2026
 

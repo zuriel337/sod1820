@@ -1,0 +1,76 @@
+import React, { useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { useAuth } from "../../lib/AuthContext.jsx";
+import { useResearch } from "../../lib/research/ResearchProvider.jsx";
+import { personalActionsLocked } from "../../lib/publicLaunch2029.js";
+import { isPersonalResearchCloudRoute2029 } from "../../lib/research/researchContext.js";
+import { SYNC_FAILURE_STATUSES } from "../../lib/research/personalSaveDecision.js";
+import "./guestKeepOffer2029.css";
+
+const MY_RESEARCH = "/2029/me/research";
+const nameOf = entity => entity?.title || String(entity?.ref ?? "");
+
+// ONE question after a sign-in (package 8): the items this browser kept while its visitor was a guest. Nothing moves without "כן, לצרף", and
+// "נוספו" appears only on the server's receipt. The same recovery record and journal as every other device-only item (researchLocalOnly.js).
+// `inline`: the same question inside "המחקר שלי", where a declined item is still waiting for its account.
+export default function GuestKeepOffer2029({ inline = false }) {
+  const auth = useAuth(), research = useResearch(), { pathname } = useLocation();
+  const [rows, setRows] = useState([]), [step, setStep] = useState("ask");   // ask | sending | done | failed
+  const ids = useRef(null), latest = useRef(research); latest.current = research;
+  const ready = !personalActionsLocked(auth) && (inline || !isPersonalResearchCloudRoute2029(pathname));
+
+  useEffect(() => {
+    if (!ready || step !== "ask") return undefined;
+    let alive = true;
+    Promise.resolve(research.localOnlyResearch?.("offer", { declined: inline })).then(found => { if (alive) setRows(found || []); }, () => { if (alive) setRows([]); });
+    return () => { alive = false; };
+  }, [ready, inline, auth.user?.id]);
+
+  // The receipt: a synced runtime with an empty queue. Only then do the rows leave the device's recovery record.
+  useEffect(() => {
+    if (step !== "sending" || ids.current?.sent !== true) return;
+    if (research.syncStatus === "synced" && research.syncPending === 0) {
+      setStep("done");
+      Promise.resolve(research.localOnlyResearch?.("settle", { ids: ids.current.list })).catch(() => {});
+    } else if (SYNC_FAILURE_STATUSES.includes(research.syncStatus)) setStep("failed");
+  }, [step, research.syncStatus, research.syncPending]);
+
+  if (!ready || !rows.length) return null;
+
+  const attach = async () => {
+    setStep("sending");
+    try {
+      // First the choice itself is made durable on this device, then the account is read, then only what it does not hold is sent.
+      if (!ids.current) ids.current = { list: await research.localOnlyResearch("adopt", { confirm: true, ids: rows.map(row => row.id) }), sent: false };
+      if (!ids.current.list.length) { setRows([]); return; }   // answered in another tab
+      if (!(await latest.current.retryResearchSync?.())) { setStep("failed"); return; }
+      await latest.current.localOnlyResearch("confirm", { confirm: true, ids: ids.current.list });
+      ids.current.sent = true;
+      const now = latest.current;
+      if (now.syncStatus === "synced" && now.syncPending === 0) { setStep("done"); now.localOnlyResearch("settle", { ids: ids.current.list }).catch(() => {}); }
+      else if (SYNC_FAILURE_STATUSES.includes(now.syncStatus)) setStep("failed");
+    } catch { setStep("failed"); }
+  };
+  const later = () => { setRows([]); Promise.resolve(research.localOnlyResearch?.("decline")).catch(() => {}); };
+  const one = rows.length === 1;
+  const names = rows.slice(0, 3).map(row => nameOf(row.entity)).filter(Boolean);
+
+  return <section className={`r29 guest-keep29${inline ? " is-inline" : ""}`} dir="rtl" role="region" aria-label="פריטים ששמרת לפני הכניסה" data-guest-keep-offer={step}>
+    {step === "done" ? <>
+      <p role="status"><strong>{one ? "הפריט נוסף לאזור האישי ✓" : `${rows.length} פריטים נוספו לאזור האישי ✓`}</strong></p>
+      <div className="guest-keep29-actions">
+        {inline ? null : <Link className="r29-btn is-primary" to={MY_RESEARCH} onClick={() => setRows([])}>לשמורים שלי</Link>}
+        <button type="button" className="r29-btn is-quiet" onClick={() => setRows([])}>סגירה</button>
+      </div>
+    </> : <>
+      <p><strong>{one ? "לפני הכניסה שמרת פריט במכשיר הזה. לצרף אותו לחשבון שלך?" : `לפני הכניסה שמרת ${rows.length} פריטים במכשיר הזה. לצרף אותם לחשבון שלך?`}</strong></p>
+      <ul>{names.map((name, index) => <li key={index}><bdi>{name}</bdi></li>)}{rows.length > names.length ? <li>ועוד {rows.length - names.length}</li> : null}</ul>
+      {step === "failed" ? <p role="alert">השרת לא אישר עדיין. שום דבר לא נמחק, והפריטים נשארו במכשיר הזה.</p> : null}
+      <div className="guest-keep29-actions">
+        <button type="button" className="r29-btn is-primary" data-guest-keep="attach" disabled={step === "sending"} aria-busy={step === "sending"} onClick={attach}>{step === "sending" ? "מצרף לחשבון…" : step === "failed" ? "לנסות שוב" : "כן, לצרף"}</button>
+        {step === "ask" && !inline ? <button type="button" className="r29-btn is-quiet" data-guest-keep="later" onClick={later}>לא עכשיו</button> : null}
+        {step === "failed" && !inline ? <button type="button" className="r29-btn is-quiet" onClick={() => setRows([])}>סגירה</button> : null}
+      </div>
+    </>}
+  </section>;
+}

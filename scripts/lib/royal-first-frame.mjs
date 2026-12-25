@@ -9,11 +9,11 @@
 // the display centre).
 
 // The palace's own colours, per light. base/tile/fg/key are the ground of royalHome337.css; the rest is what the closed frame paints
-// (royalContinuity2029.css): frame = --bg of the bars, ink = --fg, gold = --gold, tool = the calculator's blue, line, brow = the gold hairline.
+// (royalContinuity2029.css): frame = --bg of the bars, ink = --fg, gold = --gold, tool = the display control's blue, bar = the bottom bar, line, brow = the gold hairline.
 export const ROYAL_FIRST_FRAME_2029 = Object.freeze({
-  dark: { base: '#080f20', tile: '#101c31', fg: '#f2f5ff', key: '#f0d397', frame: '#041325', ink: '#faf9f4', gold: '#ffdc99', tool: '#a8c7ff', line: '#68edf73d', brow: '249 186 63', strip: '#111d37,#10141d 55%,#252320', glow: '55 81 138', chat: '#07040e' },
-  light: { base: '#f2f5fa', tile: '#ffffffc4', fg: '#122747', key: '#805a14', frame: '#f6f9ff', ink: '#122546', gold: '#764717', tool: '#2454b8', line: '#17366733', brow: '135 94 19', strip: '#dfe7fa,#fff 55%,#f4f1ea', glow: '197 215 243', chat: '#f2f5fa' },
-  parchment: { base: '#f7f1e4', tile: '#fffaf0', fg: '#27273b', key: '#745013', frame: '#f7e9ce', ink: '#122546', gold: '#744411', tool: '#284e9f', line: '#7548123d', brow: '128 87 14', strip: '#dfe2eb,#fff9ee 55%,#f4eada', glow: '235 218 188', chat: '#f7f1e4' },
+  dark: { base: '#080f20', tile: '#101c31', fg: '#f2f5ff', key: '#f0d397', frame: '#041325', ink: '#faf9f4', gold: '#ffdc99', tool: '#a8c7ff', line: '#68edf73d', brow: '249 186 63', strip: '#0a1c41,#081228 55%,#0a1c41', bar: '#0f2045,#050b1d', glow: '55 81 138', chat: '#07040e' },
+  light: { base: '#f2f5fa', tile: '#ffffffc4', fg: '#122747', key: '#805a14', frame: '#f6f9ff', ink: '#122546', gold: '#764717', tool: '#2454b8', line: '#17366733', brow: '135 94 19', strip: '#dfe7fa,#fff 55%,#f4f1ea', bar: '#eaf0f9,#f4f7fc', glow: '197 215 243', chat: '#f2f5fa' },
+  parchment: { base: '#f7f1e4', tile: '#fffaf0', fg: '#27273b', key: '#745013', frame: '#f7e9ce', ink: '#122546', gold: '#744411', tool: '#284e9f', line: '#7548123d', brow: '128 87 14', strip: '#dfe2eb,#fff9ee 55%,#f4eada', bar: '#eee3cf,#f4edde', glow: '235 218 188', chat: '#f7f1e4' },
 });
 
 // The grounds of the rooms before their pictures arrive, in the document itself. Order = the frame's own data-illumination.
@@ -100,12 +100,12 @@ ${f} :is(.ff-strip,.ff-end,.ff-rail,.ff-dock){position:absolute;z-index:50}
 .ff-end .ff-find{display:none;font-size:26px;line-height:26px;margin-inline-start:2px}
 .ff-face{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#0a142c;border:1px solid #f4b93ed3;color:#a8c7ff!important}
 .ff-rail{display:none;position:fixed!important;right:8px;top:78px;bottom:10px;width:62px;border-radius:22px;border:1px solid var(--rf-line);background:linear-gradient(155deg,#68edf71c,transparent 36%),var(--rf-frame);box-shadow:0 0 24px #01052129}
-.ff-dock{position:fixed!important;bottom:0;left:50%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));direction:ltr;width:min(100%,554px);height:calc(68px + env(safe-area-inset-bottom));padding:5px 6px env(safe-area-inset-bottom);border-radius:26px 26px 0 0;background:radial-gradient(ellipse at bottom,#68edf71c,transparent 70%),var(--rf-frame);box-shadow:0 -10px 35px #03042633,inset 0 1px var(--rf-line)}
+.ff-dock{position:fixed!important;bottom:0;left:50%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));direction:ltr;width:min(100%,554px);height:calc(68px + env(safe-area-inset-bottom));padding:5px 6px env(safe-area-inset-bottom);border-radius:26px 26px 0 0;background:linear-gradient(var(--rf-bar));box-shadow:0 -10px 35px #03042633,inset 0 1px var(--rf-line)}
 .ff-dock::before{content:"";position:absolute;inset:-1px 24% auto;height:1px;background:linear-gradient(90deg,transparent,rgb(var(--rf-brow)/.85),transparent)}
 .ff-dock>*{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:61px}
-.ff-dock .ff-tool svg{color:var(--rf-tool)}
-.ff-dock .ff-here{opacity:.84}.ff-here svg{color:var(--rf-gold);stroke-width:2.5}
-.ff-here i{position:absolute;inset:0 0 auto auto;font:500 9px/10px Rubik;opacity:.86}
+.ff-dock>:not(.ff-orb) svg{color:var(--rf-gold)}
+.ff-dock .ff-here{opacity:.84;flex-flow:row wrap;align-content:center;column-gap:4px}.ff-here svg{flex:0 0 100%;stroke-width:2.5}
+.ff-here i{font:500 11px/1.2 Rubik;color:var(--rf-gold)}
 .ff-orb b{position:absolute;top:-19px;display:grid;place-items:center;width:53px;height:53px;border-radius:50%;border:1px solid #e5adff;color:#ffe5ff;background:radial-gradient(circle,#fffaff,#ac56d9 15%,#532873 48%,#231137 70%);box-shadow:0 0 0 4px var(--rf-frame),0 0 0 5px color-mix(in srgb,var(--rf-gold) 38%,transparent),0 0 26px #ac5ff083}
 .ff-orb svg{width:51px;height:51px;stroke-width:.85}
 .ff-orb span{margin-top:35px;font-size:min(12px,2.8vw);letter-spacing:-.1px;white-space:nowrap;direction:rtl}.ff-orb small{font:inherit;color:var(--rf-gold)}

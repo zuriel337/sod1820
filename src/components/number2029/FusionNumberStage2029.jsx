@@ -1,7 +1,7 @@
 import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
 // Fusion A / renew, polish88, cross484 and calc666. Render the existing
 // NumberCore projections. No preview corpus, method list or parallel evaluator.
-import React, {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react'
+import React, {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react'
 import {deriveCrossings} from '../../lib/research/numberCoreProjection.js'
 import {numberTimelineToRows} from '../../lib/research/timeline2029.js'
 import {humanContentTitle} from '../../lib/presentation/contentTitle.js'
@@ -12,6 +12,8 @@ import {RazielSeal} from '../experience2029/RoyalMotion2029.jsx'
 import {numberExpressionFocusHref,isRegularMethodIdentity} from '../../lib/research/numberExpressionFocus.js'
 import {numberCutCode,numberCutIds} from '../../lib/research/numberCutAddress2029.js'
 import {getValuePhrasesPage} from '../../lib/supabaseApi2029.js'
+import {useLiveLocks} from '../../lib/featureState.js'
+import {buildNumberAiFactPack} from '../../lib/research/numberAiFactPack2029.js'
 import {isVerifiedMethodTrace,projectGematriaTrace} from '../../lib/research/gematriaTracePresentation.js'
 import {useGemOpen2029} from '../experience2029/GemOperand2029.jsx'
 import {METHODS,DEPTH_METHODS,methodLetters, miluiLettersV, MILUI_VAR_DEFAULT} from '../../lib/gematria.js'
@@ -514,6 +516,8 @@ function Biography({root,text,profile,months,milestones,following,toggleFollow,m
  </div>
 }
 
+// The day on which the server answered that this visitor cannot analyse any more, kept while moving between numbers in one visit.
+let closedDay=null
 export default function FusionNumberStage(props){
  const {projection,expression:text,stage,method,methods,selectMethod,expressions,onSelect,label,
   onSearch,onWorld,onResult,trace,loading,crossings,meetings,methodsLoading,status}=props
@@ -533,6 +537,13 @@ export default function FusionNumberStage(props){
    catch{return null}
  },[])
  const quick=useGemOpen2029({phrase:text,value,method:key})
+ // ZURIEL 24.12.2026: the page says that the analysis is on, only when it can be used: its own live lock is open (the read the page already makes; an
+ // unknown lock says nothing), this number has verified data for a request, and the server has not said that today's allowance is used up.
+ const analysisOpen=useLiveLocks(flags=>flags?.lock_number_reading?.enabled===false)
+ const analysisRequest=useMemo(()=>Boolean(buildNumberAiFactPack(projection)?.request),[projection])
+ const [analysisUsable,setAnalysisUsable]=useState(()=>closedDay!==new Date().toDateString())
+ const reportUsable=useCallback(usable=>{closedDay=usable?null:new Date().toDateString();setAnalysisUsable(usable)},[])
+ const analysisReady=analysisOpen&&analysisRequest&&analysisUsable&&import.meta.env?.VITE_PUBLIC_LAUNCH_READ_ONLY_PREVIEW!=='true'
  const [q,setQ]=useState(''),[filter,setFilter]=useState('')
  const [more,setMore]=useState(false),[all,setAll]=useState(false)
  const [partner,setPartner]=useState(props.startPartner||null),[ray,setRay]=useState(null)
@@ -784,7 +795,7 @@ export default function FusionNumberStage(props){
    <NumberPulse {...{root,projection,status,anchorRows}} statistics={props.statistics} gauge={props.gauge} history={historyData} total={props.total||expressions.length} pulse={props.pulse} onLife={props.onLife}/>
   </div>
   <aside ref={ai} id="rf-ai" className={'rf-intelligence'+(aiOpen?' opened':'')}>
-   <button className="rf-ai-header" aria-expanded={aiOpen} onClick={()=>openAi(!aiOpen)}><RazielSeal/><span>ניתוח בינה מלאכותית · רזיאל<small>{analysisLabel}</small></span><b aria-hidden="true">{aiOpen?'−':'＋'}</b></button>
+   <button className="rf-ai-header" data-ai-ready={analysisReady||undefined} aria-expanded={aiOpen} onClick={()=>openAi(!aiOpen)}><RazielSeal/><span>ניתוח בינה מלאכותית · רזיאל<small>{analysisReady?<><em>פתוח לשימוש</em> · {unfocused?'המספר '+fmt(root):analysisLabel}</>:analysisLabel}</small></span><b aria-hidden="true">{aiOpen?'−':'＋'}</b></button>
    <div className="rf-ai-entry">
     <button type="button" className="rf-continue" onClick={()=>props.onContinueRaziel?.(answer)}>המשך עם רזיאל{props.razielLocked?' · בבנייה':''}</button>
     {answer&&<button type="button" className="rf-pinbtn" aria-pressed={pinned} onClick={()=>setPinned(!pinned)}>{pinned?'✓ הניתוח מוצמד':'הצמדת הניתוח'}</button>}
@@ -799,7 +810,7 @@ export default function FusionNumberStage(props){
     {cut.length>0&&<button onClick={()=>jump(document.getElementById('rf-parts'))}>{cut.map(c=>c.text).join(' · ')} = {fmt(totalOf(cut))}</button>}
     {partner&&!pair&&focus==='הצלבה'&&<small>השותף שנבחר · {partner} · אין כרגע התאמה מאומתת בתוצאות שנטענו</small>}
     {pair&&<button onClick={()=>jump(document.getElementById('rf-cross'))}>{text} ↔ {pair.partner}<small>{pair.methods.map(m=>label(m)+' '+fmt(m.value)).join(' · ')}</small></button>}
-    {props.renderAnalysis(aiOpen)}
+    {props.renderAnalysis(aiOpen,reportUsable)}
     {from.current&&<button onClick={()=>{openAi(from.current.dataset.wasOpen==="true");requestAnimationFrame(()=>{window.scrollTo({top:Number(from.current?.dataset.scroll||0),behavior:'instant'});from.current?.focus({preventScroll:true})})}}>חזרה לבחירה ←</button>}
    </div>
   </aside>

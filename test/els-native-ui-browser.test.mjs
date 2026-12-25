@@ -4264,12 +4264,12 @@ test('design integration: royal controls preserve matrix identity and stable tou
     await page.locator('#els29-query input').first().focus();
     const submit=page.locator('.els29-native-search');
     const primary=await submit.evaluate(el=>({background:getComputedStyle(el).backgroundImage,color:getComputedStyle(el).color,font:getComputedStyle(el).fontFamily}));
-    // The primary action role is royal blue in every preset (Design V2 section 4); Night keeps the approved
-    // warm black-brown surfaces and Crown gold as identity atmosphere, not as the action color.
+    // The primary action is gold with its own dark ink in every preset (ZURIEL 24.12.2026; royal blue before that). A chosen state stays royal blue.
     // Interaction tests below still enforce the same matrix identity and touch geometry in all presets.
-    // Night primary is the stronger royal of Design V2 section 14.9 (ZURIEL 19.11.2026); Day and Parchment keep #315DD5.
-    assert.match(primary.background,preset==='dark'?/58, 107, 238/:/49, 93, 213/,`${preset}: shared primary palette`);
-    assert.equal(primary.color,'rgb(255, 255, 255)');
+    const shared=await submit.evaluate(el=>{const probe=document.createElement('i');probe.style.cssText='background:var(--s29-accent-btn);color:var(--s29-on-accent-btn)';el.parentElement.append(probe);
+     const look=getComputedStyle(probe),value={background:look.backgroundImage,color:look.color};probe.remove();return value;});
+    assert.match(primary.background,/242, 200, 104/,`${preset}: the primary action is the approved gold`);
+    assert.deepEqual({background:primary.background,color:primary.color},shared,`${preset}: shared primary palette`);
     assert.match(primary.font,/Rubik/);
     assert.ok(await page.locator('[data-palette-probe]').evaluate(el=>{const p=JSON.parse(el.dataset.paletteProbe),root=getComputedStyle(el.closest('.sod29-root'));return p.accent===root.getPropertyValue('--s29-accent').trim()&&p.panel===root.getPropertyValue('--s29-panel').trim();}),'frame children inherit the same preset/environment palette as its CSS');
     const mode=page.locator('.els29-native-search-mode button').last();
@@ -4307,7 +4307,7 @@ test('design integration: royal controls preserve matrix identity and stable tou
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${width}/${preset}: no document overflow`);
     assert.deepEqual((await identity(page)).axis,baseline.axis,'presentation does not replace the axis');
     const matrix=await page.locator('.els29-native-matrix-scroll').evaluate(el=>getComputedStyle(el).backgroundColor);
-    assert.equal(matrix,{light:'rgb(255, 254, 249)',parchment:'rgb(255, 244, 212)',dark:'rgb(23, 18, 14)'}[preset]);
+    assert.equal(matrix,{light:'rgb(255, 254, 249)',parchment:'rgb(255, 244, 212)',dark:'rgb(10, 21, 48)'}[preset]);   // night: the deep sapphire that replaced brown (ZURIEL 24.12.2026)
     if(process.env.ELS_SCREENSHOT_DIR){mkdirSync(process.env.ELS_SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:join(process.env.ELS_SCREENSHOT_DIR,`integrated-${preset}-${width}.png`),fullPage:true});}
    }
    for(const setting of ['os','frame']){

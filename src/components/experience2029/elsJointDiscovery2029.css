@@ -24,7 +24,7 @@
 .els29-joint-chips .is-rare{color:var(--s29-brand-gold);border-color:currentColor}
 .els29-joint-chips .is-chance{color:var(--s29-muted)}
 .els29-joint-actions{display:flex;gap:6px;flex:none}
-.els29-joint-actions .is-primary:not(:disabled){background:var(--s29-accent);color:var(--s29-on-accent);border-color:var(--s29-accent)}
+.els29-joint-actions .is-primary:not(:disabled){background:var(--s29-accent-btn);color:var(--s29-on-accent-btn);border-color:var(--s29-accent)}
 .els29-joint-discovery nav{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;margin-block-start:12px}
 .els29-joint-legend{color:var(--s29-muted)}
 .els29-quick-review .els29-joint-discovery{margin-block:6px;padding:10px}

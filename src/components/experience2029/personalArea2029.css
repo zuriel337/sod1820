@@ -36,8 +36,8 @@
 .pa29-actions{display:grid}
 /* The ONE main action: royal blue (Design V2 §14.2, ZURIEL 19.11.2026; formerly gold), onAccent text in every preset. */
 .pa29-primary{min-block-size:48px;inline-size:100%;padding:0 18px;border-radius:999px;cursor:pointer;font:800 16px/1.2 var(--s29-font-ui,inherit);text-align:center;
-  color:var(--s29-on-accent);border:1px solid color-mix(in srgb,var(--r29-gold) 38%,transparent);background:var(--s29-accent-btn,var(--s29-accent));
-  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--r29-shine) 24%,transparent),0 10px 22px -12px color-mix(in srgb,var(--s29-accent) 85%,transparent)}
+  color:var(--s29-on-accent-btn);border:1px solid color-mix(in srgb,var(--r29-gold) 38%,transparent);background:var(--s29-accent-btn,var(--s29-accent));
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--r29-shine) 24%,transparent),0 10px 22px -12px color-mix(in srgb,var(--r29-gold) 70%,transparent)}
 .pa29-primary:hover{filter:brightness(1.05)}
 .pa29-primary:focus-visible,.pa29 :is(.pa29-card,.pa29-more-head):focus-visible,.pa29 summary:focus-visible{outline:2px solid var(--s29-focus-ring,var(--s29-accent));outline-offset:3px}
 
@@ -127,8 +127,8 @@ button.pa29-card,.pa29-more-head{cursor:pointer}
 /* the main action of the form: gold, like the hall's */
 /* The sign-in action is the hall's one primary action: royal blue (Design V2 §14.2, ZURIEL 19.11.2026; formerly gold). */
 .pa29-account .sod29-account-entry button.sod29-auth-primary[type="submit"]{min-block-size:50px;margin-top:2px;border-radius:999px;font:800 16px/1.2 var(--s29-font-ui,inherit);
-  color:var(--s29-on-accent);border:1px solid color-mix(in srgb,var(--r29-gold) 38%,transparent);background:var(--s29-accent-btn,var(--s29-accent));
-  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--r29-shine) 24%,transparent),0 10px 22px -12px color-mix(in srgb,var(--s29-accent) 85%,transparent)}
+  color:var(--s29-on-accent-btn);border:1px solid color-mix(in srgb,var(--r29-gold) 38%,transparent);background:var(--s29-accent-btn,var(--s29-accent));
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--r29-shine) 24%,transparent),0 10px 22px -12px color-mix(in srgb,var(--r29-gold) 70%,transparent)}
 .pa29-account .sod29-account-entry button.sod29-auth-primary[type="submit"]:disabled{opacity:.6}
 /* alternatives: "או" rule, the providers in two columns, then the links */
 .pa29-account .sod29-auth-alternatives{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:2px}
