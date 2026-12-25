@@ -15,7 +15,7 @@ import Keep from "./Keep.jsx";
 import LabFrame from "./LabFrame.jsx";
 import { Clock, Front, useWide } from "./Palace.jsx";
 import Topic from "./Topic.jsx";
-import { cipherHref, figureOf, openSpaces, primesLine, saidOf } from "./spaces.js";
+import { SPACES, cipherHref, figureOf, openSpaces, primesLine, saidOf } from "./spaces.js";
 import { warm } from "./texts.js";
 import { busyAt, nowDoing, useResearch } from "./useResearch.js";
 
@@ -29,7 +29,9 @@ export const Tries = ({ ask }) => <div className="pa-try"><span>למשל</span>{
 /** The two ways, side by side. The subject and the place pass with it. */
 export const Ways = ({ way, turn }) => <div className="on-ways" role="group" aria-label="איך נכנסים">{[["walk", "כמסע"], ["one", "בדרך הרגילה"]].map(([id, title]) => <button key={id} type="button" className="r29-btn is-quiet" aria-pressed={way === id} onClick={() => way !== id && turn(id)}>{id === "walk" && <Icon name="journey" size={20} />}{title}</button>)}</div>;
 
-// Inside every arch stands the subject itself, drawn from the same numbers as the figure under it.
+/** The picture of a space: its alcove in the palace (scripts/royal-books/rooms), from one sheet for every light. */
+export const Picture = ({ id }) => <i className="on-pic" aria-hidden="true" style={{ "--at": SPACES.findIndex(s => s.id === id) }} />;
+// Under the picture of every arch stands the subject itself, drawn from the same numbers as the figure beside it.
 const Letters = ({ said }) => { const list = said.value?.letters.filter(([c]) => c) || [], few = list.slice(0, 8), w = Math.min(22, 104 / Math.max(1, few.length)); return <>{few.map(([c, v], i) => { const x = 60 + (few.length - 1) / 2 * w - i * w, h = 6 + Math.sqrt(v / 400) * 34; return <g key={i}><rect x={x - w * .36} y={70 - h} width={w * .72} height={h} rx="1.5" /><text x={x} y={62 - h} fontSize={Math.min(20, w * 1.05)}>{c}</text></g>; })}</>; };
 const Shape = ({ said }) => { const rows = said.shape.rows.slice(0, 7), s = Math.min(17, 66 / rows.length); return <>{rows.map(({ row }, i) => Array.from({ length: i + 1 }, (_, j) => <g key={`${i}-${j}`}><rect data-empty={!row[j] || undefined} x={60 + (i / 2 - j) * s - s * .44} y={6 + i * s} width={s * .88} height={s * .88} rx="1.5" />{row[j] && s > 11 && <text className="on-cut" x={60 + (i / 2 - j) * s} y={6 + i * s + s * .68} fontSize={s * .68}>{row[j][0]}</text>}</g>))}</>; };
 const Stones = ({ said }) => { const n = said.number; if (n.prime) return <>{Array.from({ length: 36 }, (_, i) => <rect key={i} x="58.4" y="6" width="3.2" height="9" rx="1" transform={`rotate(${i * 10} 60 40)`} />)}</>; const line = n.total === 1 ? ["1"] : primesLine(n); return <text className="on-primes" x="60" y="44" fontSize={Math.max(10, Math.min(26, 190 / line.join(" × ").length))} direction="ltr">{line.map((p, i) => { const [base, up] = p.split("^"); return <React.Fragment key={p}>{i > 0 && " × "}{base}{up && <tspan dy="-7" fontSize="11">{up}</tspan>}{up && <tspan dy="7">{"\u200b"}</tspan>}</React.Fragment>; })}</text>; };
@@ -40,9 +42,9 @@ const Skips = ({ said }) => { const list = [...said.expression.replace(/ /g, "")
 const MOTIF = { letters: Letters, space: Shape, math: Stones, cross: Links, chapters: Shelf, methods: Drums, cipher: Skips };
 
 function Arcade({ spaces, said, at, open }) {
-  return <nav className="on-arcade" data-slim={at ? "" : undefined} aria-label="מרחבי החישוב">{at && <button type="button" onClick={() => open("")}><i className="on-arch" aria-hidden="true" /><b aria-hidden="true">✦</b><span>הכול יחד</span></button>}
-    {spaces.map(s => { const f = figureOf(s.id, said), Motif = MOTIF[s.id], body = <><i className="on-arch" aria-hidden="true" />{!at && <svg viewBox="0 0 120 76" aria-hidden="true">{!f.lacks && !f.waits && <Motif said={said} />}{f.waits && <circle className="on-wait" cx="60" cy="42" r="14" />}</svg>}<b>{f.lacks ? "" : f.waits ? "…" : f.big || (at ? "✧" : "")}</b><span>{s.title}</span>{!at && <small>{f.lacks || f.unit}</small>}</>;
-      return s.id === "cipher" && !f.lacks ? <Link key={s.id} data-space={s.id} to={cipherHref(said)}>{body}</Link> : <button key={s.id} type="button" data-space={s.id} aria-current={at === s.id ? "true" : undefined} data-lacks={f.lacks ? "" : undefined} onClick={() => open(s.id)}>{body}</button>; })}</nav>;
+  return <nav className="on-arcade" data-slim={at ? "" : undefined} aria-label="מרחבי החישוב">{at && <button type="button" onClick={() => open("")}><i className="on-arch" aria-hidden="true" /><b className="on-all" aria-hidden="true">✦</b><span>הכול יחד</span></button>}
+    {spaces.map(s => { const f = said ? figureOf(s.id, said) : { lacks: s.hint }, Motif = MOTIF[s.id], drawn = !at && !f.lacks, body = <><i className="on-arch" aria-hidden="true"><Picture id={s.id} /></i><span>{s.title}</span>{drawn && <em className="on-fig"><svg viewBox="0 0 120 76" aria-hidden="true">{f.waits ? <circle className="on-wait" cx="60" cy="42" r="22" /> : <Motif said={said} />}</svg>{!f.waits && f.big && <b>{f.big}</b>}</em>}{at && !f.lacks && !f.waits && f.big && <b>{f.big}</b>}{!at && <small>{f.lacks || f.unit}</small>}</>;
+      return s.id === "cipher" && !f.lacks ? <Link key={s.id} data-space={s.id} to={cipherHref(said)}>{body}</Link> : <button key={s.id} type="button" data-space={s.id} aria-current={at === s.id ? "true" : undefined} data-lacks={said && f.lacks ? "" : undefined} onClick={() => open(s.id)}>{body}</button>; })}</nav>;
 }
 /** A number without a word: the document of the laboratories starts from letters, so its first facts stand here and the rest on its own page. */
 function NumberFacts({ number }) {
@@ -64,14 +66,15 @@ export default function One({ search, open, light }) {
   const chapter = i => move({ q: [...topic.words, chapterOf(i).name].join(", "), in: "chapters" }), lit = said ? [...(said.both.size ? said.both : said.lit)].sort((a, b) => a - b) : [], lacks = said && at ? figureOf(at, said).lacks : "";
   return <section className="on" aria-label="מחקר אחד בכל המרחבים">
     <Ask {...{ asked, ask, busy }} />{!asked && <Tries ask={ask} />}
-    {said && <p className="on-read" role="status">{busy ? nowDoing(state) : [KIND[topic.kind], name(said.expression), topic.passages.join(" · "), !said.expression && topic.number ? fmt(topic.number) : ""].filter(Boolean).join(" · ")}</p>}
+    {said && <p className="on-read" role="status">{busy ? nowDoing(state) : [KIND[topic.kind], said.opening ? "" : name(said.expression), topic.passages.join(" · "), (!said.expression || said.opening) && topic.number ? fmt(topic.number) : ""].filter(Boolean).join(" · ")}</p>}
+    {said?.opening && <p className="on-opens">{said.opening.from === "passage" ? <>חדרי האותיות נפתחים במילות הפתיחה של {said.opening.place}: <b>{name(said.expression)}</b></> : <>חדרי האותיות נפתחים במילה הראשונה בתנ״ך שזה הערך שלה: <b>{name(said.expression)}</b>, {said.opening.place}</>}</p>}
     {said && <Keep {...{ said, at, light, q: asked }} calc={inside && ["letters", "space"].includes(at) ? calc : null} />}
     {asked && !said && <p>אין כאן מילה, פרק או מספר לחקור.</p>}
     {state.step === "failed" && <p role="alert" className="pa-wait">הטקסט לא נטען, ולכן אין עדיין פרקים ותוצאות. <button type="button" className="en-quiet" onClick={() => go(0)}>נסו שוב</button></p>}
-    {said && <Arcade {...{ spaces, said, at, open: enter }} />}
-    <div className="on-room" ref={room} data-open={at || undefined}>{said && space && <>
+    {(said || !asked) && <Arcade {...{ spaces, said, at, open: enter }} />}
+    <div className="on-room" ref={room} data-open={at || undefined}>{!said && !asked && space && <><div className="on-name"><h2>{space.title}</h2></div><p className="on-say">{space.say}</p><p className="on-lacks">כתבו נושא בשורה שלמעלה, או בחרו דוגמה, והוא ייפתח כאן.</p><Tries ask={ask} /></>}{said && space && <>
       <Steps2029 label="בין מרחבי החישוב" {...around([{ id: "", title: "הכול יחד" }, ...spaces.filter(s => s.id !== "cipher")], at, enter)} last="המרחב האחרון"><div className="on-name"><h2>{space.title}</h2></div></Steps2029><p className="on-say">{space.say}</p>
-      {lacks && <p className="on-lacks">{lacks} כדי לפתוח את המרחב הזה. כתבו אותו בשורה שלמעלה.</p>}
+      {lacks && <Picture id={at} />}{lacks && <p className="on-lacks">{lacks} כדי לפתוח את המרחב הזה. כתבו אותו בשורה שלמעלה.</p>}
       {at === "math" && !said.expression && said.number && <NumberFacts number={said.number} />}
       {at === "chapters" && <>{busy ? <Clock key={asked}>{nowDoing(state)}</Clock> : topic.words.length ? <Topic part="chapters" {...{ search, open, state }} /> : lit.length ? <><Front {...{ lit: said.lit, both: said.both, at: -1, pick: chapter, wide }} /><p className="pa-sum"><b>{fmt(lit.length)}</b><span>{lit.length === 1 ? "הפרק שהמחקר עומד בו" : "הפרקים שהמחקר הגיע אליהם"}. לחיצה על חלון חוקרת את הפרק.</span></p><div className="tp-spots">{lit.slice(0, 40).map(i => <button key={i} type="button" onClick={() => chapter(i)}>{chapterOf(i).name}</button>)}</div></> : <p>המחקר לא הגיע לפרק מסוים.</p>}{said.expression && <Verses on={verses} set={setVerses} />}</>}
       {at === "methods" && <Topic part="methods" {...{ search, open, state }} />}</>}

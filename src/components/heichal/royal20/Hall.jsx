@@ -22,6 +22,9 @@ const Discovery=React.lazy(()=>import("./Discovery.jsx"))
 const Sources=React.lazy(()=>import("./Sources.jsx"))
 const listedHere=item=>item.kind==="hall"||item.href==="/heichal"
 const emblem=(name)=><Icon name={name} size={24}/>
+// A room that has an alcove of its own is shown by its picture, the same one it has inside the laboratory (methods/art, in the order of SPACES).
+const ALCOVES=['gematria','gatam','math','cross','tanakh','methods','cipher']
+const alcove=r=>ALCOVES.includes(r.id)?<i className="alcove21" aria-hidden="true" style={{'--at':ALCOVES.indexOf(r.id)}}/>:null
 // Illustrations of planned relationships. These never generate a finding.
 function Motif({r}){
  const words={mirrors:['ש','ל','ו','ם'],cipher:['מ','ג','ל','ת'],math:['1','2','3','5','8','13'],builder:['מילוי','חתך','מילוי']}
@@ -38,7 +41,7 @@ function Motif({r}){
 function Detail({r,run,open}){
  const page=roomLive(r),lab=r.action&&(labOpen(r.id)||!activityFor(r.id))
  return <div className="info21">
- <div className={'art21 wing21-'+wingOf(r).id} aria-hidden="true"><Motif r={r}/></div>
+ <div className={'art21 wing21-'+wingOf(r).id} aria-hidden="true">{alcove(r)||<Motif r={r}/>}</div>
  <p>{r.summary}</p>
  {open?<>
  {page&&<Link data-action-id="hall.enter" className="enter21" to={page.to}>{page.cta}<Arrow/></Link>}
@@ -88,7 +91,7 @@ export default function Hall({go,openWorkspace}){
  const found=clean(query)?findRooms(query,locks):null
  const books=!room&&inBooks(wing,locks),direct=straight(room,base,locks)
  const list=found||listed(wing,locks)
- const row=r=><button data-action-id="hall.room" key={r.id} className="line21" data-room-id={r.id} onClick={()=>select(wingOf(r),r)}>{emblem(r.icon)}<b>{r.title}<small>{r.summary}</small></b><Arrow/></button>
+ const row=r=><button data-action-id="hall.room" key={r.id} className="line21" data-room-id={r.id} onClick={()=>select(wingOf(r),r)}>{alcove(r)||emblem(r.icon)}<b>{r.title}<small>{r.summary}</small></b><Arrow/></button>
  const upTo=back?back.title:'היכל המחקר'
  if(direct)return <Navigate replace to={direct} state={state}/>
  const up=<button data-action-id="hall.crumb" onClick={()=>select()}>{!room&&<Icon name="back" size={16}/>}היכל המחקר</button>

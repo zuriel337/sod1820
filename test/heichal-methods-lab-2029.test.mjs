@@ -70,3 +70,16 @@ test("where the canonical text gives another number, the finding says so, with t
 test("the entrance counts with the site's own calculator, and the walk is read only when somebody walks in", () => {
   const door = src("components/heichal/methods/Entrance.jsx"); assert.match(src("components/heichal/methods/spaces.js"), /import \{[^}]*\bcalcGem\b[^}]*\} from "\.\.\/\.\.\/\.\.\/lib\/gematriaCore\.js"/); assert.match(door, /import\("\.\/labBodies\.js"\)/); assert.doesNotMatch(door, /from "[^"]*(three|walkScene|labBodies)/);
 });
+test("a chapter and a number open the rooms of the letters too, with words of the canonical text that are named as such", async () => {
+  const { openingOf, saidOf, figureOf } = await import("../src/components/heichal/methods/spaces.js"), { calcGem } = await import("../src/lib/gematriaCore.js"), tanakh = await open("tanakh");
+  assert.deepEqual(openingOf(readTopic("תהלים קיט"), tanakh), { text: "אשרי תמימי דרך", from: "passage", place: "תהלים קיט" });
+  const number = openingOf(readTopic("337"), tanakh); assert.equal(calcGem(number.text), 337); assert.equal(openingOf(readTopic("אור"), null), null);
+  tanakh.verses.forEach((v, i) => { if (i && tanakh.parashaOf[i] === tanakh.parashaOf[i - 1]) return; assert.ok(v.length, String(i)); });
+  const said = saidOf({ step: "done", tanakh, out: { trace: { runs: [] } } }, readTopic("תהלים קיט")); for (const id of ["letters", "space", "math", "cross", "cipher"]) assert.ok(!figureOf(id, said).lacks, id);
+  assert.ok(figureOf("letters", saidOf({ step: "open" }, readTopic("תהלים קיט"))).waits); assert.ok(!openingOf({ passages: ["תהלים א"], words: [] }, tanakh).text.includes("יהוה"));
+});
+test("every calculation space has its picture, in one order for the laboratory, the Hall and the maker of the sheets", async () => {
+  const { SPACES } = await import("../src/components/heichal/methods/spaces.js"), order = readFileSync(new URL("../scripts/royal-books/rooms/rooms.js", import.meta.url), "utf8").match(/ROOMS = (\[[^\]]+\])/)[1], hall = src("components/heichal/royal20/Hall.jsx").match(/ALCOVES=(\[[^\]]+\])/)[1];
+  assert.deepEqual(JSON.parse(order), SPACES.map(s => s.id)); assert.deepEqual(JSON.parse(hall.replaceAll("'", '"')), SPACES.map(s => s.room));
+  for (const light of ["dark", "light", "parchment"]) { const file = readFileSync(new URL(`../src/components/heichal/methods/art/rooms-${light}.webp`, import.meta.url)); assert.ok(file.length > 20000 && file.length < 200000, `${light} ${file.length}`); }
+});

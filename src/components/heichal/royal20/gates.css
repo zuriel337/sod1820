@@ -267,3 +267,7 @@ html[data-study=ink] .royal-shell[data-light=dark] #hall21:has(.line21){backgrou
 /* The hall with the carpet keeps its blue carpet: warm stone on parchment, clear stone on white. */
 [data-frame-theme-preset=parchment] #hall21 .hh-far{filter:sepia(.42) saturate(2.1) contrast(1.16) brightness(.95) hue-rotate(-6deg)}
 [data-frame-theme-preset=light] #hall21 .hh-far{filter:saturate(1.75) contrast(1.16) brightness(1.02)}
+/* The alcove of a room, from the sheet of its light. */
+#hall21 .alcove21{display:block;width:72px;aspect-ratio:5/6;border-radius:50% 50% 6px 6px/42% 42% 6px 6px;background:url(../methods/art/rooms-dark.webp) calc(var(--at)/6*100%) 0/700% 100% no-repeat;box-shadow:0 0 0 1.5px var(--gold)}
+[data-frame-theme-preset=light] #hall21 .alcove21{background-image:url(../methods/art/rooms-light.webp)}[data-frame-theme-preset=parchment] #hall21 .alcove21{background-image:url(../methods/art/rooms-parchment.webp)}
+#hall21 .line21:has(.alcove21){grid-template-columns:72px minmax(0,1fr) 18px!important}#hall21 .detail21 .art21:has(.alcove21){height:236px;max-height:none;background:none;border:0;box-shadow:none;mask-image:none;-webkit-mask-image:none}#hall21 .detail21 .art21:has(.alcove21)::before,#hall21 .detail21 .art21:has(.alcove21)::after{display:none}#hall21 .art21 .alcove21{width:180px}
