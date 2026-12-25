@@ -145,3 +145,10 @@
   border-block-end:2px solid transparent}
 .rc29-src .rc29-chip.r29-chip[aria-pressed="true"]{border-block-end-color:var(--r29-gold);background:none;box-shadow:none}
 .rc29-src .rc29-chip.r29-chip[aria-pressed="true"] .r29-medal{box-shadow:0 0 0 2px color-mix(in srgb,var(--r29-gold) 80%,transparent),0 0 14px color-mix(in srgb,var(--r29-gold) 45%,transparent)}
+
+/* The three tabs of the sheet leave the capsule (ZURIEL 25.12.2026): a plain row of titles, the open one lit with a gold line under it. Same buttons, same actions, same order.
+   Specificity matches the frame's own selectors so no frame file is touched. */
+.sod29-root.native-frame .sod29-frame-panel .sod29-now{background:none;border-radius:0;padding:0;gap:6px;box-shadow:none;border-block-end:1px solid color-mix(in srgb,var(--r29-gold,var(--s29-brand-gold)) 18%,var(--s29-line))}
+.sod29-root.native-frame .sod29-frame-panel .sod29-now-tab{border-radius:0;background:none;box-shadow:none;border-block-end:2px solid transparent;justify-content:center;font-weight:700}
+.sod29-root.native-frame .sod29-frame-panel .sod29-now-tab[aria-pressed="true"]{background:none;box-shadow:none;border-block-end-color:var(--r29-gold,var(--s29-brand-gold));color:var(--r29-gold-ink,var(--s29-ink))}
+.sod29-root.native-frame .sod29-frame-panel .sod29-now-tab:disabled{opacity:.55}
