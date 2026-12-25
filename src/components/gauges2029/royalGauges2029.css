@@ -26,6 +26,7 @@
 .rg29-pulse-shade{fill:none;stroke:var(--rg-blue);opacity:.26;stroke-linejoin:round}
 .rg29-dot{fill:var(--rg-gold)}
 .rg29-ray{stroke:var(--rg-blue);stroke-opacity:calc(.35 + var(--k) * .65);stroke-linecap:round}.rg29-ray.is-peak{stroke:var(--rg-flare)}
+.rg29-crown{stroke:var(--rg-gold);stroke-linecap:round}
 .rg29-star{fill:var(--rg-blue);fill-opacity:calc(.4 + var(--k) * .6)}.rg29-star.is-peak{fill:var(--rg-flare);fill-opacity:1}
 .rg29-hand{stroke:var(--rg-ink)}
 .rg29-shaft{fill:var(--rg-channel)}
