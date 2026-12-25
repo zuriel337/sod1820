@@ -1,16 +1,16 @@
 // The head of the opened method (ZURIEL 337, 25.12.2026): a crown (the symbol, the value large in ink, under a gold arch) tied to the tile
 // that was pressed by one gold thread. Back and forward are the Hall's own (Steps2029). The closed calculator is not styled from here.
-import React, {useLayoutEffect, useState} from 'react'
+import React, {useLayoutEffect, useRef, useState} from 'react'
 import Steps2029 from '../heichal/Steps2029.jsx'
 import {MethodSymbol} from './RoyalMethods2029.jsx'
 import './calculatorCrown337.css'
 
 // From the middle of the pressed tile, across to the middle of the panel, and down into the seal.
-function Thread({grid, host, methodKey}) {
+function Thread({host, methodKey}) {
   const [at, setAt] = useState(null)
   useLayoutEffect(() => {
     const place = () => {
-      const tile = Array.from(grid.current?.querySelectorAll('[data-open666]') || []).find(node => node.dataset.open666 === methodKey)?.closest('.tile666')
+      const tile = Array.from(host.current?.closest('.chips')?.querySelectorAll('[data-open666]') || []).find(node => node.dataset.open666 === methodKey)?.closest('.tile666')
       const box = host.current?.getBoundingClientRect(), from = tile?.getBoundingClientRect()
       // Only a tile right above the panel is tied: in the other views the board is elsewhere.
       if (!box || !from || from.bottom > box.top + 40 || box.top - from.bottom > 40) return setAt(null)
@@ -22,7 +22,7 @@ function Thread({grid, host, methodKey}) {
     const watch = new ResizeObserver(place)
     watch.observe(host.current)
     return () => watch.disconnect()
-  }, [grid, host, methodKey])
+  }, [host, methodKey])
   if (!at) return null
   const {w, x} = at, c = w / 2, turn = Math.sign(c - x) * 10
   const path = Math.abs(c - x) < 24 ? `M${x} 0 C${x} 24 ${c} 22 ${c} 48`
@@ -32,9 +32,10 @@ function Thread({grid, host, methodKey}) {
   </svg>
 }
 
-export default function CalculatorCrown337({methodKey, caption, value, text, before, after, grid, host, onClose}) {
-  return <div className="crown337head">
-    <Thread grid={grid} host={host} methodKey={methodKey}/>
+export default function CalculatorCrown337({methodKey, caption, value, text, before, after, onClose}) {
+  const head = useRef(null)
+  return <div className="crown337head" ref={head}>
+    <Thread host={head} methodKey={methodKey}/>
     <button type="button" className="fold666" aria-label="סגירת הפירוט" onClick={onClose}>×</button>
     <Steps2029 label="בין השיטות" back={before} next={after}>
       <span className="sigil337" aria-hidden="true"><MethodSymbol methodKey={methodKey}/></span>

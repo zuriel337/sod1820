@@ -347,7 +347,7 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
  const details=expanded&&<div key={m} className="slot666">
   <section className="focus666 inside666 crown337" data-fam={famOf(m)} aria-label={caption} ref={panel} tabIndex={-1}
    onKeyDown={event=>{if(event.key==='Escape'){event.stopPropagation();close()}}}>
-    <CalculatorCrown337 methodKey={m} caption={caption} value={v} text={t} before={step(before)} after={step(after)} grid={grid} host={panel} onClose={close}/>
+    <CalculatorCrown337 methodKey={m} caption={caption} value={v} text={t} before={step(before)} after={step(after)} onClose={close}/>
    <MethodTabs id={id} tab={pane} setTab={tab=>patch({tab})}/>
    <div className="pane666" role="tabpanel" id={id+'-panel'} aria-labelledby={id+'-'+pane}>
     {pane==='calc'?<>{equals}{art}{!pair&&<React.Suspense fallback={null}><NumberStructures2029 key={t+'|'+m} expression={t} methodKey={m} value={v} isWord={(word,sum)=>regular.fn(word)===sum} onWordPage={(word,sum)=>open('רגיל',sum,word)} onTransfer={word=>transfer(word)}/></React.Suspense>}</>:pane==='learn'?meaning:<>{connections}
