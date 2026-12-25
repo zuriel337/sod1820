@@ -18,4 +18,5 @@
 .here-com-name{align-self:center;max-inline-size:100%;font-size:.88rem;color:var(--s29-muted);overflow-wrap:anywhere}
 .here-com-ends{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px}
 .here-com-ends .ucr-act{color:var(--s29-muted)}
+[data-frame-theme-preset="dark"] .here-com-form input[type="date"]{color-scheme:dark}
 @media (forced-colors:active){.here-com-kind[aria-pressed="true"]{border-block-end-color:Highlight}}

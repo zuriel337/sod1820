@@ -159,13 +159,14 @@ export default function HereCommunity2029({ surface, context, about = null, ends
       {["doc", "image"].includes(kind.id) ? <Field own={own} name="when" type="date" label="מתי זה קרה, אם ידוע" value={draft.when} onChange={event => write({ when: event.target.value })} /> : null}
     </>}
     {problem ? <p className="r29-status" data-state="error" role="alert">{problem.error}</p> : null}
+    {said ? <p className="r29-status" data-state="success" role="status">{said}</p> : null}
     {busy ? <CanonicalProgress compact title={kind.id === "image" && !replyTo && !uploaded.current ? "מעלה את התמונה" : "שולח"} /> : null}
     <div className="r29-btn-group"><button data-action-id="here.send" type="submit" className="r29-btn is-primary" disabled={busy} aria-busy={busy}>{busy ? "שולח…" : kind.live || replyTo ? "פרסום התגובה" : "שליחה לאישור"}</button></div>
     <p className="here-com-note">{kind.live || replyTo ? "עולה מיד." : "עולה אחרי אישור."} ציבוריים: הטקסט, השם שלך, התאריך והמקום. הדרך, השמירות והמסע נשארים פרטיים.</p>
   </form> : <p className="here-com-note">כרגע אפשר לקרוא כאן. הכתיבה עוד לא נפתחה.</p>;
 
   return <div className="here-com r29" data-here-place={key}>
-    {said ? <p className="r29-status" data-state="success" role="status">{said}</p> : null}
+    {!kind && said ? <p className="r29-status" data-state="success" role="status">{said}</p> : null}
     {!kind && problem ? <p className="r29-status" data-state="error" role="alert">{problem.error}</p> : null}
     <UnifiedCommentRoom2029 place={place} composer={composer || <></>} heading={"השיחה על " + place.label}
       rows={room.rows.map(row => hearts[row.id] ? { ...row, likes: hearts[row.id].total, liked: hearts[row.id].liked_by_me } : row)} onLike={heart}

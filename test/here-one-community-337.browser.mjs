@@ -84,6 +84,8 @@ test("a member comments on a post from כאן: one record through the real gatew
     await shot(s.page, "post-parchment");
     await form.locator('[data-action-id="here.send"]').click();
     await panel(s.page).getByText("זה עלה, כאן ובקהילת הרמז.").waitFor({ timeout: 15000 });
+    const [said, button] = await Promise.all([form.getByRole("status").boundingBox(), form.locator('[data-action-id="here.send"]').boundingBox()]);
+    assert.ok(button.y - said.y >= 0 && button.y - said.y < 120, "the answer to the press is right above the button that was pressed");
     await panel(s.page).locator(".ucr-thread", { hasText: "תגובה מתוך כאן" }).waitFor();
     assert.equal(s.sent.length, 1);
     assert.deepEqual(s.sent[0], { p_intent: "תגובה", p_origin: "community_2029", p_body: "תגובה מתוך כאן", p_target_type: "post", p_target_id: "5144", p_parent_id: null, p_title: null, p_gematria_claim: null, p_author_name: null, p_image_url: null });
