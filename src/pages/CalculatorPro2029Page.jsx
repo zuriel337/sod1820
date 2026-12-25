@@ -996,6 +996,8 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
         </aside>
       </div>
       <Link className="sod29-action" to="/community/calculator">מחשבון הקהילה לשמות ולהשוואה</Link>
+      {/* ZURIEL 25.12.2026: "the Google of numbers" has one more door, from the calculator. */}
+      <Link className="sod29-action" to="/number"><NavigationIcon2029 name="number" size={16}/> הגוגל של המספרים</Link>
     </section>
   );
 }
