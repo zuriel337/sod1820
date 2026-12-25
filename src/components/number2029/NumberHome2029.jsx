@@ -36,8 +36,8 @@ export default function NumberHome2029() {
   let letter = 0;
   return <section className="nh29" dir="rtl">
     <h1 className="nh29-logo" aria-label={TITLE}>
-      {TITLE.split(" ").map((word, w) => <span key={w} aria-hidden="true">{[...word].map((char, i) =>
-        <i key={i} data-c={letter % 6} style={{ animationDelay: `${letter++ * 40}ms` }}>{char}</i>)}</span>)}
+      {TITLE.split(" ").flatMap((word, w) => [w ? " " : null, <span key={w} aria-hidden="true">{[...word].map((char, i) =>
+        <i key={i} data-c={letter % 6} style={{ animationDelay: `${letter++ * 40}ms` }}>{char}</i>)}</span>])}
     </h1>
     <p className="nh29-sub">גלו קשרים נסתרים בין מספרים, שמות, פסוקים ורמזים</p>
 
