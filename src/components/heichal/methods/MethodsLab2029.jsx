@@ -17,6 +17,8 @@ import Palace from "./Palace.jsx";
 import FromBook from "./FromBook.jsx";
 import HallKeep2029 from "../HallKeep2029.jsx";
 import { viewThing } from "./kept.js";
+import { useHallArrival } from "../useHallFocus.js";
+import { useAuth } from "../../../lib/AuthContext.jsx";
 import { Findings, Journey, JourneyDesk } from "./Pass.jsx";
 import Topic from "./Topic.jsx";
 import Entrance from "./Entrance.jsx";
@@ -56,10 +58,15 @@ const Study = ({ method }) => { const tests = EXPERIMENTS.rows.filter(r => r.met
   {tests.length > 0 && <><h3>ניסויים על דוגמאות שאינן של המחבר</h3><ul>{tests.map(t => <li key={t.title}><Mark state={t.verdict} /><div><b>{t.title}</b><p>{t.found}</p>{t.chance && <small>{t.chance}</small>}</div></li>)}</ul></>}</section>; };
 
 // What a reader left behind on the way out: how far each address was read, and the journey that was being built.
-const LEFT = { at: new Map(), journey: [] };
+const LEFT = { who: null, at: new Map(), journey: [] };
+// What one account left here is never shown to the next one that opens the Hall in the same tab.
+const leftOf = who => { if (LEFT.who !== who) { LEFT.who = who; LEFT.at.clear(); LEFT.journey = []; } return LEFT; };
 /** @param {{ id: string, title: string, View: Function }[]} extra views that only the workshop has (the recorded researches and the rows that wait for approval). */
 export default function MethodsLab2029({ extra = [] }) {
-  const go = useNavigate(), { key, state, search } = useLocation(), light = useThemePreset(), kind = useNavigationType(), sheet = useRef(null), views = [...VIEWS, ...extra.map(x => [x.id, x.title])], here = Object.fromEntries(new URLSearchParams(search)), q = { ...here }, method = METHODS.find(m => m.id === q.m) || METHODS.find(m => m.id === "absence"), [own, setOwn] = useState(""), [ran, tell] = useState(null), torah = useText("torah").text, lab = useRef(null), jump = useRef(false), view = views.some(([id]) => id === q.v) ? q.v : q.m ? "cards" : q.q ? "one" : "walk", [journey, setJourney] = useState(LEFT.journey), desk = useMemo(() => ({ open, journey, setJourney }), [journey]);
+  const go = useNavigate(), { key, state, search } = useLocation(), light = useThemePreset(), kind = useNavigationType(), sheet = useRef(null), views = [...VIEWS, ...extra.map(x => [x.id, x.title])], here = Object.fromEntries(new URLSearchParams(search)), q = { ...here }, method = METHODS.find(m => m.id === q.m) || METHODS.find(m => m.id === "absence"), [own, setOwn] = useState(""), [ran, tell] = useState(null), torah = useText("torah").text, lab = useRef(null), jump = useRef(false), view = views.some(([id]) => id === q.v) ? q.v : q.m ? "cards" : q.q ? "one" : "walk", [journey, setJourney] = useState(leftOf(useAuth().user?.id || "guest").journey), desk = useMemo(() => ({ open, journey, setJourney }), [journey]);
+  // A research that arrives from another room stands here on its own subject. A first visit is an empty line.
+  const { held } = useHallArrival(), empty = !Object.keys(here).some(k => k !== "lab");
+  useEffect(() => { const q = held?.word || held?.value; if (empty && q && String(q).length <= 90) go(to("methods", `v=one&q=${encodeURIComponent(q)}`), { replace: true, state }); }, [empty]); // eslint-disable-line
   if (!q.m || !Object.keys(q).some(k => !["m", "lab"].includes(k))) Object.assign(q, first(method));
   const board = (more, how = {}) => { const next = new URLSearchParams({ v: "palace", ...Object.fromEntries(["on", "w", "x", "r", "at", "p", "k", "f"].map(k => [k, more[k] ?? (view === "palace" ? new URLSearchParams(search).get(k) : "") ?? ""]).filter(([, v]) => v)) }); go(to("methods", next.toString()), { replace: !how.push, preventScrollReset: true }); };
   const write = (next, how = { replace: true }) => go(to("methods", new URLSearchParams(Object.entries(next).filter(([k, v]) => k !== "lab" && v !== undefined && (v !== "" || k === "w"))).toString()), how);
