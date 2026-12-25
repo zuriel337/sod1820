@@ -211,11 +211,14 @@
   box-shadow:0 14px 20px -18px color-mix(in srgb,var(--r29-gold) 80%,transparent);padding-inline:2px}
 
 /* THE CONSTELLATION: story circles are stars on one gold thread. */
-.sod29-nowpub.is-royal .rc29-src{position:relative}
-.sod29-nowpub.is-royal .rc29-src::before{content:"";position:absolute;z-index:0;inset-inline:6px;inset-block-start:34px;block-size:1px;pointer-events:none;
+/* Room for the lit star: its ring and glow stay whole inside the scrolling strip, and its name stands clear of it. */
+.sod29-nowpub.is-royal .rc29-src{position:relative;justify-content:safe center;padding:16px 14px 8px}
+.sod29-nowpub.is-royal .rc29-src .rc29-story{gap:10px}
+.sod29-nowpub.is-royal .sod29-nowpub-view{justify-content:center}
+.sod29-nowpub.is-royal .rc29-src::before{content:"";position:absolute;z-index:0;inset-inline:6px;inset-block-start:45px;block-size:1px;pointer-events:none;
   background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--r29-gold) 60%,transparent) 14%,color-mix(in srgb,var(--r29-gold) 60%,transparent) 86%,transparent)}
 .sod29-nowpub.is-royal .rc29-src .rc29-story{position:relative;z-index:1}
-.sod29-nowpub.is-royal .rc29-story[aria-pressed="true"] .r29-medal{transform:scale(1.1);box-shadow:0 0 0 5px color-mix(in srgb,var(--r29-gold) 24%,transparent),0 0 26px color-mix(in srgb,var(--r29-gold) 70%,transparent)}
+.sod29-nowpub.is-royal .rc29-story[aria-pressed="true"] .r29-medal{transform:scale(1.1);box-shadow:0 0 0 5px color-mix(in srgb,var(--r29-gold) 24%,transparent),0 0 14px color-mix(in srgb,var(--r29-gold) 60%,transparent)}
 @media (prefers-reduced-motion:no-preference){.sod29-nowpub.is-royal .rc29-story .r29-medal{transition:transform var(--s29-motion,180ms) ease,box-shadow var(--s29-motion,180ms) ease}}
 
 /* THE RIVER: the publications are lights along one thread of light; the thread begins at the sheet's reading edge. */
