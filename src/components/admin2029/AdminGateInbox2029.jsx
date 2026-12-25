@@ -6,6 +6,7 @@ import React, { useMemo, useState } from "react";
 import supabase, { adminNotifyGet, adminSetInboundRead, adminSetMessageRead, adminSuggestionDecide, adminSuggestionsList, getAdminInbox } from "../../lib/supabaseApi2029.js";
 import { getCommandCenter, reviewRecommendation } from "../../lib/visits.js";
 import { pendingApprovals } from "../../lib/admin2029/adminFront2029.js";
+import { approvePlaceRow, hidePlaceRow, readPlaceApprovals } from "../../lib/admin2029/placeApprovals2029.js";
 import { ReadState, Stat, fmt, useAdminRead, when } from "./adminShared2029.jsx";
 
 async function readInbound() {
@@ -20,13 +21,14 @@ export default function AdminGateInbox2029() {
   const inbound = useAdminRead(readInbound, [refresh]);
   const command = useAdminRead(getCommandCenter, [refresh]);
   const suggestions = useAdminRead(() => adminSuggestionsList("pending", 200), [refresh]);
+  const places = useAdminRead(() => readPlaceApprovals(supabase), [refresh]);
   const channels = useAdminRead(adminNotifyGet, []);
   const [showRead, setShowRead] = useState(false);
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(null);
   const act = async (key, fn) => { setBusy(key); setError(null); try { await fn(); setRefresh(v => v + 1); } catch (e) { setError(String(e?.message || e)); } finally { setBusy(null); } };
   const messages = useMemo(() => (inbox.data?.messages || []).filter(m => showRead || !m.read), [inbox.data, showRead]);
-  const approvals = pendingApprovals(command.data, suggestions.data);
+  const approvals = pendingApprovals(command.data, suggestions.data, places.data);
   const grouped = useMemo(() => {
     const map = new Map();
     for (const s of suggestions.data || []) { const k = s.category || s.detector || "אחר"; map.set(k, [...(map.get(k) || []), s]); }
@@ -64,6 +66,22 @@ export default function AdminGateInbox2029() {
           <p className="adm29-note">מענה במייל קיים (Edge email-reply) ואינו נפתח בשלב הזה.</p>
         </>;
       }}</ReadState>
+    </section>
+
+    <section className="adm29-panel" aria-label="ממתינים מכאן" data-admin-place-approvals="true">
+      <h3>נשלחו מ״כאן״ ומחכים לך</h3>
+      <ReadState state={places} label="תרומות מכאן">{rows => rows.length ? <ul className="adm29-rows">{rows.map(r => <li key={r.id} data-place-approval={r.id}>
+        <span><strong>{r.kind}</strong> · {r.href ? <a href={r.href} target="_blank" rel="noopener noreferrer">{r.where}</a> : r.where}
+          <small>{r.author || "חבר"} · {when(r.at)}</small>
+          {r.gematria ? <small>{[r.gematria.claim, r.gematria.value].filter(v => v != null).join(" = ")}{r.gematria.method ? ` · ${r.gematria.method}` : ""}</small> : null}
+          <span className="adm29-place-text" dir="auto">{r.text}</span>
+          {r.image ? <a href={r.image} target="_blank" rel="noopener noreferrer"><img className="adm29-place-image" src={r.image} alt={`תמונה שנשלחה אל ${r.where}`} loading="lazy" decoding="async" width="96" height="96" /></a> : null}</span>
+        <span className="adm29-row">
+          <button type="button" className="r29-btn is-primary" disabled={busy != null} onClick={() => act(`p${r.id}`, () => approvePlaceRow(r.id))}>אישור</button>
+          <button type="button" className="r29-btn is-quiet" disabled={busy != null} onClick={() => act(`p${r.id}`, () => hidePlaceRow(r.id))}>הסתרה</button>
+        </span>
+      </li>)}</ul> : <p className="adm29-note">אין תרומות שמחכות.</p>}</ReadState>
+      <p className="adm29-note">אישור מפרסם את אותה רשומה במקום שבו נכתבה ובקהילה, ומודיע לכותב. הסתרה אינה מוחקת.</p>
     </section>
 
     <section className="adm29-panel" aria-label="ממתינים לאישור">
