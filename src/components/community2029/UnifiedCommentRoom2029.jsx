@@ -7,7 +7,7 @@ import "./unifiedCommentRoom2029.css";
 // THE comment room of every place (ZURIEL 24.12.2026, 337). The Community chat is its reference: flat rows on hairlines, a quiet action line, replies under
 // a thin line, ONE inline composer. No panel, no boxed comment, no coloured edge, no second «write a comment» button where the bar offers «תגובה»:
 // the bar focuses this composer (composerRef). It draws nothing about WHERE it is placed; the place only names itself.
-// Data comes in as plain rows (the same record is the community message): {id,parentId,author,verified,text,at,likes,liked,from?}. `from` is the place the
+// Data comes in as plain rows (the same record is the community message): {id,parentId,author,verified,text,at,likes,liked,from?,kind?,title?,gematria?,image?} (roomRow of communityDiscussion2029 builds them; kind is the reader's word, e.g. «רמז»). `from` is the place the
 // comment was written in when it is shown somewhere else: «נכתב ב…» with an exact link. Writing and likes go out through callbacks, so a place that is not
 // enabled for writing (communityDiscussion2029 PLACE_WRITE) simply passes no onSend and the room says so, instead of offering a box the server would refuse.
 const when = new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -21,7 +21,11 @@ function Row({ c, reply, onLike, onReply, from }) {
     <div className="ucr-main">
       <p className="ucr-who"><strong>{name}</strong>{c.verified ? <span className="ucr-seal" title="חוקר מאומת" aria-label="חוקר מאומת">✓</span> : null}
         {ok ? <time dateTime={c.at}>{when.format(new Date(c.at))}</time> : null}</p>
-      <p className="ucr-text" dir="auto">{c.text}</p>
+      {c.kind ? <p className="ucr-kind" data-kind={c.kind}>{c.kind}</p> : null}
+      {c.title ? <p className="ucr-title" dir="auto">{c.title}</p> : null}
+      {c.gematria ? <p className="ucr-gem" dir="auto">{c.gematria.value !== null ? <b className="ucr-gem-n">{c.gematria.value}</b> : null}{c.gematria.claim ? <span>{c.gematria.claim}</span> : null}{c.gematria.method ? <small>{c.gematria.method}</small> : null}</p> : null}
+      {c.text ? <p className="ucr-text" dir="auto">{c.text}</p> : null}
+      {c.image ? <a className="ucr-img" href={c.image} target="_blank" rel="noopener noreferrer"><img src={c.image} alt={c.title || c.kind || "תמונה מהקהילה"} loading="lazy" decoding="async" /></a> : null}
       <div className="ucr-actions">
         <button type="button" className="ucr-act" aria-pressed={Boolean(c.liked)} onClick={() => onLike?.(c.id)} aria-label={`לייק, ${c.likes || 0}`}>
           <span aria-hidden="true">{c.liked ? "♥" : "♡"}</span>{c.likes ? <b className="ucr-n">{c.likes}</b> : null}</button>
