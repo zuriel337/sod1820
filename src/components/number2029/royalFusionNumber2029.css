@@ -532,6 +532,14 @@
       & .rf-col-a { grid-column: 1; align-self: stretch; }
       & .rf-col-b { grid-column: 2; }
       & .rf-col-ai { grid-column: 3; }
+      /* a narrow number column: the number takes its own line, so the pulse circle never touches a digit */
+      & .rf-col-a { container: nf-a / inline-size; }
+      @container nf-a (max-width: 280px) {
+        & .rf-identity { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+        & .rf-identity > * { grid-column: 1; }
+        & .rf-identity .rf-emblem { justify-self: stretch; }
+        & .rf-identity .rf-pulse { grid-column: 1; grid-row: 2; }
+      }
       /* the list takes whatever height is left, so the right column never ends in an empty stretch */
       & .rf-col-a .rf-around { flex: 1 1 auto; display: flex; flex-direction: column; }
       & .rf-col-a .rf-around .rf-window-body { display: contents; }
