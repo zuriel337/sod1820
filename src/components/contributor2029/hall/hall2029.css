@@ -22,7 +22,7 @@
 .rh-title p{margin-block-start:.5em;max-width:34ch;color:var(--pc-muted);font-size:clamp(1.05rem,.95rem + .5vw,1.35rem)}
 .rh-choice{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 32px;max-width:1240px;margin-inline:auto;font-size:.95rem}
 .rh-choice p{display:flex;gap:0 18px;max-width:100%;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
-.rh-choice a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--pc-muted)}
+.rh-choice a{flex:none;display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--pc-muted)}
 .rh-choice a[aria-current]{color:var(--royal-gold);box-shadow:inset 0 -1px var(--royal-gold)}
 .rh-reading{display:grid;align-content:center;gap:24px;min-height:min(86svh,820px);max-width:1040px;margin-inline:auto}
 .rh-when time{display:inline-flex;align-items:baseline;gap:.7em;flex-wrap:wrap}

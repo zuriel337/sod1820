@@ -12,7 +12,7 @@
 .rh-scroll-words{white-space:pre-line;overflow:hidden;max-height:100%;overflow-wrap:anywhere;font-family:var(--s29-font-ui,Rubik,sans-serif)}
 [data-size=voice] .rh-scroll-words{font-size:clamp(2rem,1.2rem + 3.6vw,4.6rem);line-height:1.12;letter-spacing:-.02em;text-wrap:balance}
 [data-size=verse] .rh-scroll-words{font-size:clamp(1.35rem,1rem + 1.5vw,2.3rem);line-height:1.36}
-[data-size=column] .rh-scroll-words{font-family:var(--s29-font-body,"Noto Sans Hebrew",sans-serif);max-width:44ch;-webkit-mask:linear-gradient(#000 84%,transparent);mask:linear-gradient(#000 84%,transparent)}
+[data-size=column] .rh-scroll-words{font-family:var(--s29-font-body,"Noto Sans Hebrew",sans-serif);max-width:44ch;-webkit-mask:linear-gradient(black 84%,transparent);mask:linear-gradient(black 84%,transparent)}
 .rh-scroll-roll [data-picture] .rh-scroll-words{font-size:clamp(1.05rem,.9rem + .7vw,1.4rem);line-height:1.5;max-width:30ch;letter-spacing:0}
 .rh-scroll .rh-when{color:var(--royal-gold)}
 .rh-scroll-hands{display:flex;justify-content:center;gap:40px;color:var(--royal-gold)}

@@ -32,7 +32,7 @@ export function Text({ item }) {
   return <div className="rh-text">
     {heading ? <h3><Go href={item.href}>{heading}</Go></h3> : null}
     {body ? <p>{body}</p> : null}
-    {!heading && item.href ? <Go className="rh-go" href={item.href}>{kindLabel(item)} · לקריאה המלאה</Go> : null}
+    {!heading && item.href ? <Go className="rh-go" href={item.href}>לקריאה המלאה</Go> : null}
   </div>;
 }
 export const Equals = ({ row }) => <li className="rh-equals"><Phrase row={row} /><i aria-hidden="true">=</i><Value row={row} /></li>;

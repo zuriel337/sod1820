@@ -1,5 +1,5 @@
 .rh-gates{position:relative}
-.rh-gates-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 9% 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9% 91%,transparent);perspective:1100px;perspective-origin:50% 46%}
+.rh-gates-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,black 9% 91%,transparent);mask:linear-gradient(90deg,transparent,black 9% 91%,transparent);perspective:1100px;perspective-origin:50% 46%}
 .rh-gates-lane,.rh-gate{position:absolute;inset:0;transform-style:preserve-3d}
 .rh-gates-lane{will-change:transform}
 .rh-arch{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}

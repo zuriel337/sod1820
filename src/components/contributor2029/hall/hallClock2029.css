@@ -1,4 +1,4 @@
-.rh-clock-sky{position:relative;height:clamp(360px,41vw,600px);overflow:hidden;margin-inline:auto;-webkit-mask:linear-gradient(#000 72%,transparent);mask:linear-gradient(#000 72%,transparent)}
+.rh-clock-sky{position:relative;height:clamp(360px,41vw,600px);overflow:hidden;margin-inline:auto;-webkit-mask:linear-gradient(black 72%,transparent);mask:linear-gradient(black 72%,transparent)}
 .rh-clock-ring{position:absolute;inset-block-start:0;left:50%;width:min(1240px,170vw);transform:translateX(-50%);overflow:visible;touch-action:pan-y;cursor:grab}
 .rh-clock-ring:active{cursor:grabbing}
 .rh-clock-ring circle{fill:none;stroke:var(--rh-line);stroke-width:1.2}

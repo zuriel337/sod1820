@@ -1,6 +1,6 @@
 .rh-sky{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:0 clamp(16px,3vw,48px);align-items:start}
 .rh-sky header{padding-block:clamp(16px,4vw,56px) 24px}
-.rh-sky-dome{grid-column:1;grid-row:1/span 2;overflow:hidden;height:min(78svh,800px);-webkit-mask:radial-gradient(closest-side,#000 74%,transparent);mask:radial-gradient(closest-side,#000 74%,transparent);background:radial-gradient(closest-side,color-mix(in oklab,var(--rh-tone) 20%,transparent),transparent)}
+.rh-sky-dome{grid-column:1;grid-row:1/span 2;overflow:hidden;height:min(78svh,800px);-webkit-mask:radial-gradient(closest-side,black 74%,transparent);mask:radial-gradient(closest-side,black 74%,transparent);background:radial-gradient(closest-side,color-mix(in oklab,var(--rh-tone) 20%,transparent),transparent)}
 .rh-sky-field{position:relative;width:100%;height:100%;transform:translate(var(--x),var(--y)) scale(1.12);transition:transform 1.1s var(--rh-ease)}
 .rh-sky-field svg{position:absolute;inset:0;width:100%;height:100%}
 .rh-sky-field line{stroke:color-mix(in oklab,var(--rh-tone) 60%,transparent);stroke-width:1;vector-effect:non-scaling-stroke;opacity:.6}
