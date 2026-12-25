@@ -13,6 +13,7 @@
 // Measured as a story (story_2029, ZURIEL 29.11.2026): item_view once per item and opening, with the time it was shown (dwell_ms); next / prev
 // for the reader's own move only (an automatic advance is an item_view of the next item, never next); close; complete when the last item ends.
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import StepArrow2029 from "./StepArrow2029.jsx";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { contentSeriesByKey } from "../../lib/research/contentSeries2029Identity.js";
@@ -98,8 +99,8 @@ export default function DimensionFiveFeed2029({ items: rowItems = [], startIndex
     const before = typeof document !== "undefined" ? document.activeElement : null;
     const onKey = event => {
       if (event.key === "Escape") { event.preventDefault(); close(); }
-      else if (event.key === "ArrowRight" || event.key === "ArrowDown") go(1);
-      else if (event.key === "ArrowLeft" || event.key === "ArrowUp") go(-1);
+      else if (event.key === "ArrowLeft" || event.key === "ArrowDown") go(1);
+      else if (event.key === "ArrowRight" || event.key === "ArrowUp") go(-1);
       else if (event.key === "Tab" && dialogRef.current) {
         const nodes = [...dialogRef.current.querySelectorAll("button, a[href], video, audio, [tabindex]:not([tabindex='-1'])")].filter(node => node.getClientRects().length);
         if (!nodes.length) return;
@@ -153,13 +154,13 @@ export default function DimensionFiveFeed2029({ items: rowItems = [], startIndex
           {cur.en ? <track kind="subtitles" src={cur.en} srcLang="en" label="English" /> : null}
         </video>}
       {cur ? <>
-        <button type="button" className="d5f29-arrow is-prev" onClick={() => go(-1)} aria-label="הקודם" title="הקודם">▲</button>
-        <button type="button" className="d5f29-arrow is-next" onClick={() => go(1)} aria-label="הבא" title="הבא">▼</button>
+        <button type="button" className="d5f29-arrow is-prev" onClick={() => go(-1)} aria-label="הקודם" title="הקודם"><StepArrow2029 to="previous" down /></button>
+        <button type="button" className="d5f29-arrow is-next" onClick={() => go(1)} aria-label="הבא" title="הבא"><StepArrow2029 to="next" down /></button>
       </> : null}
     </div>
     <div className="d5f29-foot">
       {cur ? <>
-        <button type="button" className="d5f29-next" onClick={() => go(1)}>{cur.kind === "audio" ? "הבא ↓" : "הסרטון הבא ↓"}</button>
+        <button type="button" className="d5f29-next" onClick={() => go(1)}>{cur.kind === "audio" ? "הבא" : "הסרטון הבא"} <StepArrow2029 to="next" down /></button>
         <button type="button" className="d5f29-post" onClick={toPost}>📖 לפוסט המלא</button>
         <button type="button" className="d5f29-share" onClick={share} aria-label="שיתוף">🔗</button>
       </> : null}

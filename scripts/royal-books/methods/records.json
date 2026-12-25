@@ -1,0 +1,1489 @@
+{
+ "written": false,
+ "note": "הצעה לאישור. שום שורה לא נכתבה.",
+ "sha256": {
+  "A": "0227f1bdaf2818ab794a61ffa6efa99e66a0ea2cd8359d31cbeac451d69ca4ef",
+  "B": "225fad4004398adebd2021bf77ae315af00c757cb9a34ac605a2418b21afe49a"
+ },
+ "methods": [
+  {
+   "package": "A",
+   "kind": "observation",
+   "status": "candidate",
+   "privacy_scope": "private",
+   "engine_verified": false,
+   "source": "HebrewBooks 5635",
+   "source_ref": "book:hebrewbooks:5635#method:sieve",
+   "statement": "שיטת מחקר בספר אהבת תורה, עמ׳ 69–70: הנפה. מניין של מילה לפי כלל כתוב, עם רשימה גלויה של מה שהוצא.",
+   "evidence": "מה עשה המחבר: ספר רמ״ח עשיות במשכן ותרמ״ז פעמים ״משה״. קודם תפס הכול, ואחר כך הוציא בשמן את המילים שאינן נמנות.",
+   "meta": {
+    "source_refs": [
+     "book:hebrewbooks:5635#p69"
+    ],
+    "research_only": true,
+    "canonical": false,
+    "published": false,
+    "attribution_type": "source_author",
+    "human_gate": "ZURIEL",
+    "truth_boundary": "כלי לשאלות. תוצאה שלו היא תצפית בטקסט, לא כוונה ולא סוד.",
+    "ext": {
+     "procedure": {
+      "procedure_key": "ahavat-torah:sieve",
+      "version": 2,
+      "family": "count_with_rule",
+      "steps": [
+       "בוחרים מילה, טקסט וכלל: צורה מדויקת, או גם עם תחיליות ו׳ ב׳ כ׳ ל׳ מ׳ ה׳ ש׳.",
+       "אוספים כל מקום שהכלל תופס.",
+       "מוציאים צורה או מקום, וכותבים כל הוצאה.",
+       "סופרים מה שנשאר, ומחשבים כמה מניינים שונים אפשר לקבל אם ההוצאות חופשיות."
+      ],
+      "input": "מילה, כלל תחיליות, טקסט, ורשימה כתובה של מה שהוצא.",
+      "output": "מניין, ורשימת ההוצאות כחלק מן התוצאה.",
+      "parameters": {
+       "text": "string",
+       "passage": "string",
+       "word": "string",
+       "rule": "exact | prefixed",
+       "leave_out": "array"
+      },
+      "required": [
+       "text",
+       "word"
+      ],
+      "fits": "כמה פעמים מילה כתובה, באילו צורות, והיכן. כל הוצאה נכתבת.",
+      "does_not_fit": "כשהשאלה היא איפה היא מרוכזת (where_dense) או איפה היא חסרה (longest_silence).",
+      "input_identity": "טקסט בשם, מהדורה וקטע (ספר, פרק, פסוק)",
+      "locator": "כל תשובה נושאת ספר, פרק ופסוק",
+      "kind": "מניין מדויק",
+      "expectedness": "כמה מניינים שונים אפשר לקבל בהוצאות אחרות.",
+      "limit": "כשההוצאות נבחרות אחרי שיודעים את היעד, אפשר להגיע כמעט לכל מספר.",
+      "lineage": "הטקסט בלבד. אינה נשענת על ממצא אחר",
+      "replay": "scripts/royal-books/methods/model.js · גרסה 2",
+      "result_class": "OBSERVATION",
+      "verdict": "מונה ומאתרת במדויק",
+      "already_exists": "חיפוש שם בתנ״ך (fn_name_in_tanach) סופר פסוקים עם מילה מדויקת. אין בו כלל תחיליות ואין הוצאות."
+     }
+    }
+   }
+  },
+  {
+   "package": "A",
+   "kind": "observation",
+   "status": "candidate",
+   "privacy_scope": "private",
+   "engine_verified": false,
+   "source": "HebrewBooks 5635",
+   "source_ref": "book:hebrewbooks:5635#method:column",
+   "statement": "שיטת מחקר בספר אהבת תורה, עמ׳ 35–41: הטור. היחידה שבה מילה או אות מרוכזת יותר מן הרגיל.",
+   "evidence": "מה עשה המחבר: הדפיס לוח לכל אות: כמה פעמים היא באה בכל אחת מ־54 הפרשיות.",
+   "meta": {
+    "source_refs": [
+     "book:hebrewbooks:5635#p36"
+    ],
+    "research_only": true,
+    "canonical": false,
+    "published": false,
+    "attribution_type": "source_author",
+    "human_gate": "ZURIEL",
+    "truth_boundary": "כלי לשאלות. תוצאה שלו היא תצפית בטקסט, לא כוונה ולא סוד.",
+    "ext": {
+     "procedure": {
+      "procedure_key": "ahavat-torah:column",
+      "version": 2,
+      "family": "distribution",
+      "steps": [
+       "מחלקים את הטקסט ליחידות: פרשות, פרקים או עמודים.",
+       "סופרים בכל יחידה.",
+       "מחשבים כמה היה צפוי לפי אורך היחידה.",
+       "מדווחים על היחידה עם היחס הגבוה, ועל היחידות שבהן אין אף מופע."
+      ],
+      "input": "אות או מילה, וטקסט שמחולק ליחידות.",
+      "output": "היחידה שבה היא מרוכזת ביותר, והיחידות שבהן היא חסרה.",
+      "parameters": {
+       "text": "string",
+       "word": "string",
+       "rule": "exact | prefixed"
+      },
+      "required": [
+       "text",
+       "word"
+      ],
+      "fits": "באיזה פרק או פרשה מילה או אות מרוכזת יותר מן הצפוי לפי האורך, ובכמה יחידות אין אותה כלל.",
+      "does_not_fit": "כשרוצים רק את המספר הכולל (count_word).",
+      "input_identity": "טקסט בשם, מהדורה וקטע (ספר, פרק, פסוק)",
+      "locator": "כל תשובה נושאת ספר, פרק ופסוק",
+      "kind": "מניין מדויק, ועליו השוואה למקרה",
+      "expectedness": "מופעים מפוזרים באקראי לפי אורך היחידות.",
+      "limit": "ריכוז אומר על מה הפרק מדבר. הוא אינו רמז.",
+      "lineage": "הטקסט בלבד. אינה נשענת על ממצא אחר",
+      "replay": "scripts/royal-books/methods/model.js · גרסה 2",
+      "result_class": "OBSERVATION",
+      "verdict": "מונה ומאתרת במדויק",
+      "already_exists": "מיקומי אותיות בתורה (torahOccurrenceAdapter). אין השוואה לאורך היחידה, ואין נביאים וכתובים."
+     }
+    }
+   }
+  },
+  {
+   "package": "A",
+   "kind": "observation",
+   "status": "candidate",
+   "privacy_scope": "private",
+   "engine_verified": false,
+   "source": "HebrewBooks 5635",
+   "source_ref": "book:hebrewbooks:5635#method:vocabulary",
+   "statement": "שיטת מחקר בספר אהבת תורה, עמ׳ 47: אוצר המילים. כמה מילים שונות יש בקטע, ביחס לאורכו.",
+   "evidence": "מה עשה המחבר: מנה 732 תיבות שונות בפרשת בראשית. בטקסט האתר יוצא 731.",
+   "meta": {
+    "source_refs": [
+     "book:hebrewbooks:5635#p47"
+    ],
+    "research_only": true,
+    "canonical": false,
+    "published": false,
+    "attribution_type": "source_author",
+    "human_gate": "ZURIEL",
+    "truth_boundary": "כלי לשאלות. תוצאה שלו היא תצפית בטקסט, לא כוונה ולא סוד.",
+    "ext": {
+     "procedure": {
+      "procedure_key": "ahavat-torah:vocabulary",
+      "version": 2,
+      "family": "count_distinct",
+      "steps": [
+       "לוקחים קטע רצוף.",
+       "סופרים כל צורה כתובה פעם אחת.",
+       "משווים לקטעים אחרים באותו מספר מילים, באותו טקסט."
+      ],
+      "input": "קטע רצוף.",
+      "output": "מספר המילים השונות, ואלה שנאמרו פעם אחת.",
+      "parameters": {
+       "text": "string",
+       "passage": "string"
+      },
+      "required": [
+       "text",
+       "passage"
+      ],
+      "fits": "כמה מילים שונות יש בקטע, כמה נאמרו פעם אחת, ואיך זה ביחס לקטעים באותו אורך.",
+      "does_not_fit": "כששואלים על מילה מסוימת.",
+      "input_identity": "טקסט בשם, מהדורה וקטע (ספר, פרק, פסוק)",
+      "locator": "כל תשובה נושאת ספר, פרק ופסוק",
+      "kind": "מניין מדויק",
+      "expectedness": "קטעים אחרים באותו אורך.",
+      "limit": "צורה כתובה אינה שורש: ״הלך״ ו״וילך״ נחשבות שתיים.",
+      "lineage": "הטקסט בלבד. אינה נשענת על ממצא אחר",
+      "replay": "scripts/royal-books/methods/model.js · גרסה 2",
+      "result_class": "OBSERVATION",
+      "verdict": "מונה ומאתרת במדויק",
+      "already_exists": "לא נמצאה יכולת כזאת."
+     }
+    }
+   }
+  },
+  {
+   "package": "A",
+   "kind": "observation",
+   "status": "candidate",
+   "privacy_scope": "private",
+   "engine_verified": false,
+   "source": "HebrewBooks 5635",
+   "source_ref": "book:hebrewbooks:5635#method:nth",
+   "statement": "שיטת מחקר בספר אהבת תורה, עמ׳ 16, 49, 71, 87: הכתובת. מה עומד במקום ה־N, כשסופרים מן ההתחלה.",
+   "evidence": "מה עשה המחבר: קרא מספר ככתובת: השם ה־1,383, והפסוק ה־440 בתורה, ״ותכחש שרה״.",
+   "meta": {
+    "source_refs": [
+     "book:hebrewbooks:5635#p49"
+    ],
+    "research_only": true,
+    "canonical": false,
+    "published": false,
+    "attribution_type": "source_author",
+    "human_gate": "ZURIEL",
+    "truth_boundary": "כלי לשאלות. תוצאה שלו היא תצפית בטקסט, לא כוונה ולא סוד.",
+    "ext": {
+     "procedure": {
+      "procedure_key": "ahavat-torah:nth",
+      "version": 2,
+      "family": "address",
+      "steps": [
+       "בוחרים מה סופרים: שמות ה׳, פסוקים או מילים.",
+       "סופרים מתחילת הטקסט ועוצרים ב־N.",
+       "מביאים את מה שעומד שם."
+      ],
+      "input": "מספר, ומה סופרים.",
+      "output": "מקום אחד מדויק.",
+      "parameters": {
+       "text": "string",
+       "unit": "verses | words | names",
+       "n": "integer"
+      },
+      "required": [
+       "text",
+       "unit",
+       "n"
+      ],
+      "fits": "מה עומד במקום ה־N מתחילת הטקסט: פסוק, מילה, או שם ה׳.",
+      "does_not_fit": "כהוכחה לקשר בין מספר למילה: ההתאמות האלה יוצאות באותה תדירות גם בסדר אקראי.",
+      "input_identity": "טקסט בשם, מהדורה וקטע (ספר, פרק, פסוק)",
+      "locator": "כל תשובה נושאת ספר, פרק ופסוק",
+      "kind": "מניין מדויק",
+      "expectedness": "אותו מספר בטקסט שסדרו עורבב.",
+      "limit": "הכתובת עצמה תמיד נכונה. ההתאמה בין המספר לבין מילה שנמצאת שם יוצאת באותה תדירות גם בסדר אקראי.",
+      "lineage": "הטקסט בלבד. אינה נשענת על ממצא אחר",
+      "replay": "scripts/royal-books/methods/model.js · גרסה 2",
+      "result_class": "NEGATIVE_RESULT",
+      "verdict": "לא יותר מהמקרה",
+      "already_exists": "חיפוש פסוקים לפי ערך (fn_verses_by_gematria) מחפש סכום, לא מקום."
+     }
+    }
+   }
+  },
+  {
+   "package": "A",
+   "kind": "observation",
+   "status": "candidate",
+   "privacy_scope": "private",
+   "engine_verified": false,
+   "source": "HebrewBooks 5635",
+   "source_ref": "book:hebrewbooks:5635#method:centre",
+   "statement": "שיטת מחקר בספר אהבת תורה, עמ׳ 71: האמצע. הפריט שעומד באמצע.",
+   "evidence": "מה עשה המחבר: חז״ל מסרו ש״דרש דרש״ הוא חציין של תיבות. המחבר הראה שהוא האמצע של התיבות הכפולות.",
+   "meta": {
+    "source_refs": [
+     "book:hebrewbooks:5635#p71"
+    ],
+    "research_only": true,
+    "canonical": false,
+    "published": false,
+    "attribution_type": "source_author",
+    "human_gate": "ZURIEL",
+    "truth_boundary": "כלי לשאלות. תוצאה שלו היא תצפית בטקסט, לא כוונה ולא סוד.",
+    "ext": {
+     "procedure": {
+      "procedure_key": "ahavat-torah:centre",
+      "version": 2,
+      "family": "median",
+      "steps": [
+       "בוחרים מה מונים: אותיות, מילים, פסוקים או מילים כפולות.",
+       "כותבים את כל הפריטים לפי הסדר.",
+       "לוקחים את האמצעי; כשהמניין זוגי, את שני האמצעיים."
+      ],
+      "input": "טקסט, ומה מונים: אותיות, מילים, פסוקים או כפולות.",
+      "output": "פריט אחד, או שניים כשהמניין זוגי.",
+      "parameters": {
+       "text": "string",
+       "passage": "string",
+       "unit": "letters | words | verses"
+      },
+      "required": [
+       "text",
+       "unit"
+      ],
+      "fits": "מה עומד באמצע הטקסט או הקטע, במילים, באותיות או בפסוקים.",
+      "does_not_fit": "כהוכחה: תמיד יש אמצע, והוא זז עם הכלל והמהדורה.",
+      "input_identity": "טקסט בשם, מהדורה וקטע (ספר, פרק, פסוק)",
+      "locator": "כל תשובה נושאת ספר, פרק ופסוק",
+      "kind": "מניין מדויק",
+      "expectedness": "אין. תמיד יש אמצע.",
+      "limit": "תמיד יש אמצע. הוא זז כשמשנים את הכלל או את המהדורה.",
+      "lineage": "הטקסט בלבד. אינה נשענת על ממצא אחר",
+      "replay": "scripts/royal-books/methods/model.js · גרסה 2",
+      "result_class": "OBSERVATION",
+      "verdict": "מונה ומאתרת במדויק",
+      "already_exists": "לא נמצאה יכולת כזאת."
+     }
+    }
+   }
+  },
+  {
+   "package": "A",
+   "kind": "observation",
+   "status": "candidate",
+   "privacy_scope": "private",
+   "engine_verified": false,
+   "source": "HebrewBooks 5635",
+   "source_ref": "book:hebrewbooks:5635#method:absence",
+   "statement": "שיטת מחקר בספר אהבת תורה, עמ׳ 82: ההיעדר. אילו אותיות אינן בקטע, וכמה זה נדיר.",
+   "evidence": "מה עשה המחבר: שם לב שברשימת המסעות אין אף ז׳.",
+   "meta": {
+    "source_refs": [
+     "book:hebrewbooks:5635#p82"
+    ],
+    "research_only": true,
+    "canonical": false,
+    "published": false,
+    "attribution_type": "source_author",
+    "human_gate": "ZURIEL",
+    "truth_boundary": "כלי לשאלות. תוצאה שלו היא תצפית בטקסט, לא כוונה ולא סוד.",
+    "ext": {
+     "procedure": {
+      "procedure_key": "ahavat-torah:absence",
+      "version": 2,
+      "family": "missing_symbol",
+      "steps": [
+       "לוקחים קטע רצוף.",
+       "סופרים את 22 האותיות, אות סופית עם הרגילה.",
+       "לכל אות חסרה: כמה היה צפוי לפי שכיחותה בספר.",
+       "מוצאים את הקטע הארוך ביותר בספר בלי האות הזאת.",
+       "בודקים בכמה קטעים באותו אורך היא חסרה."
+      ],
+      "input": "קטע רצוף.",
+      "output": "האותיות החסרות, ועד כמה זה נדיר בספר.",
+      "parameters": {
+       "text": "string",
+       "passage": "string"
+      },
+      "required": [
+       "text",
+       "passage"
+      ],
+      "fits": "אילו מ־22 האותיות אינן בקטע, כמה היו צפויות, וכמה נדיר קטע באותו אורך בלי האות.",
+      "does_not_fit": "למילה שחסרה (longest_silence), ולסדר אלף־בית שחסרה בו אות (alphabet_order).",
+      "input_identity": "טקסט בשם, מהדורה וקטע (ספר, פרק, פסוק)",
+      "locator": "כל תשובה נושאת ספר, פרק ופסוק",
+      "kind": "מניין מדויק, ועליו השוואה למקרה",
+      "expectedness": "כל הקטעים באותו אורך; ולקטע הארוך: אותם פסוקים בסדר מעורבב.",
+      "limit": "נדיר אינו מכוון. רשימת שמות מקומות פשוט חוזרת על אותן מילים.",
+      "lineage": "הטקסט בלבד. אינה נשענת על ממצא אחר",
+      "replay": "scripts/royal-books/methods/model.js · גרסה 2",
+      "result_class": "OBSERVATION",
+      "verdict": "מגלה יותר מהמקרה",
+      "already_exists": "לא נמצאה יכולת כזאת."
+     }
+    }
+   }
+  },
+  {
+   "package": "A",
+   "kind": "observation",
+   "status": "candidate",
+   "privacy_scope": "private",
+   "engine_verified": false,
+   "source": "HebrewBooks 5635",
+   "source_ref": "book:hebrewbooks:5635#method:silence",
+   "statement": "שיטת מחקר בספר אהבת תורה, עמ׳ 6: השתיקה. הקטע הארוך ביותר שבו מילה אינה נאמרת.",
+   "evidence": "מה עשה המחבר: עמד על קטעים ארוכים שבהם שם ה׳ אינו נזכר.",
+   "meta": {
+    "source_refs": [
+     "book:hebrewbooks:5635#p6"
+    ],
+    "research_only": true,
+    "canonical": false,
+    "published": false,
+    "attribution_type": "source_author",
+    "human_gate": "ZURIEL",
+    "truth_boundary": "כלי לשאלות. תוצאה שלו היא תצפית בטקסט, לא כוונה ולא סוד.",
+    "ext": {
+     "procedure": {
+      "procedure_key": "ahavat-torah:silence",
+      "version": 2,
+      "family": "longest_gap",
+      "steps": [
+       "אוספים את מקומות המילה.",
+       "מודדים את המרחק באותיות בין כל שני מופעים סמוכים.",
+       "לוקחים את הארוך ביותר.",
+       "משווים ליחס של שאר המילים השכיחות."
+      ],
+      "input": "מילה שבאה לפחות פעמיים.",
+      "output": "אורך באותיות, ושני הפסוקים שבקצוות.",
+      "parameters": {
+       "text": "string",
+       "passage": "string",
+       "word": "string",
+       "rule": "exact | prefixed",
+       "leave_out": "array"
+      },
+      "required": [
+       "text",
+       "word"
+      ],
+      "fits": "הקטע הארוך ביותר שבו מילה אינה נאמרת, מאיפה עד איפה.",
+      "does_not_fit": "למילה שבאה פחות מפעמיים.",
+      "input_identity": "טקסט בשם, מהדורה וקטע (ספר, פרק, פסוק)",
+      "locator": "כל תשובה נושאת ספר, פרק ופסוק",
+      "kind": "מניין מדויק, ועליו השוואה למקרה",
+      "expectedness": "שאר המילים השכיחות באותו טקסט.",
+      "limit": "רוב המילים השכיחות שותקות יותר מפיזור אקראי, כי מילים הולכות לפי נושא. לכן אורך לבדו אינו ממצא.",
+      "lineage": "הטקסט בלבד. אינה נשענת על ממצא אחר",
+      "replay": "scripts/royal-books/methods/model.js · גרסה 2",
+      "result_class": "OBSERVATION",
+      "verdict": "מונה ומאתרת במדויק",
+      "already_exists": "קרבה בין מילים (fn_tanach_proximity) מודדת מרחק בתוך פסוק בלבד."
+     }
+    }
+   }
+  },
+  {
+   "package": "A",
+   "kind": "observation",
+   "status": "candidate",
+   "privacy_scope": "private",
+   "engine_verified": false,
+   "source": "HebrewBooks 5635",
+   "source_ref": "book:hebrewbooks:5635#method:formula",
+   "statement": "שיטת מחקר בספר אהבת תורה, עמ׳ 54, 60, 74, 82: יוצא הדופן. הפריט ברשימה שנאמר אחרת.",
+   "evidence": "מה עשה המחבר: ברשימת הנשיאים מצא שלשלושה שבטים חסרה המילה ״נשיא״.",
+   "meta": {
+    "source_refs": [
+     "book:hebrewbooks:5635#p82"
+    ],
+    "research_only": true,
+    "canonical": false,
+    "published": false,
+    "attribution_type": "source_author",
+    "human_gate": "ZURIEL",
+    "truth_boundary": "כלי לשאלות. תוצאה שלו היא תצפית בטקסט, לא כוונה ולא סוד.",
+    "ext": {
+     "procedure": {
+      "procedure_key": "ahavat-torah:formula",
+      "version": 2,
+      "family": "odd_one_out",
+      "steps": [
+       "לוקחים קטע שחוזר על נוסח, או מילים שפותחות כל פריט.",
+       "חותכים לפריטים.",
+       "מוצאים מילים שחוזרות ברוב הפריטים.",
+       "מסמנים באיזה פריט כל אחת מהן חסרה.",
+       "בסריקה של ספר שלם: לכל נוסח של 2–4 מילים שבא 12 פעמים ומעלה, מה המילה הבאה הרגילה, ואיפה באה אחרת."
+      ],
+      "input": "רשימה שחוזרת על נוסח, או מילים שפותחות כל פריט.",
+      "output": "טבלה של פריטים ומילים, והתאים הריקים.",
+      "parameters": {
+       "text": "string",
+       "passage": "string",
+       "opener": "string",
+       "next_word": "boolean"
+      },
+      "required": [
+       "text"
+      ],
+      "fits": "ברשימה שחוזרת על נוסח: איזה פריט אומר אותו אחרת. אפשר לתת קטע (כל פסוק הוא פריט), או מילות פתיחה וללכת אחרי המילה הבאה.",
+      "does_not_fit": "לשני קטעים מקבילים (compare_passages).",
+      "input_identity": "טקסט בשם, מהדורה וקטע (ספר, פרק, פסוק)",
+      "locator": "כל תשובה נושאת ספר, פרק ופסוק",
+      "kind": "מניין מדויק, ועליו השוואה למקרה",
+      "expectedness": "כמה מילים חוזרות בקטעים אחרים באותו אורך; ולמקום החריג: החלפת סדר הפריטים.",
+      "limit": "החיסרון הוא עובדה. ההסבר לו הוא פירוש.",
+      "lineage": "הטקסט בלבד. אינה נשענת על ממצא אחר",
+      "replay": "scripts/royal-books/methods/model.js · גרסה 2",
+      "result_class": "OBSERVATION",
+      "verdict": "מגלה יותר מהמקרה",
+      "already_exists": "לא נמצאה יכולת כזאת."
+     }
+    }
+   }
+  },
+  {
+   "package": "A",
+   "kind": "observation",
+   "status": "candidate",
+   "privacy_scope": "private",
+   "engine_verified": false,
+   "source": "HebrewBooks 5635",
+   "source_ref": "book:hebrewbooks:5635#method:compare",
+   "statement": "שיטת מחקר בספר אהבת תורה, עמ׳ 66: שתי נוסחאות. ההבדלים בין שתי הופעות של אותו דבר.",
+   "evidence": "מה עשה המחבר: השווה את פרשת ״אנכי״ בשתי הופעותיה, ומצא שלושה שינויים.",
+   "meta": {
+    "source_refs": [
+     "book:hebrewbooks:5635#p66"
+    ],
+    "research_only": true,
+    "canonical": false,
+    "published": false,
+    "attribution_type": "source_author",
+    "human_gate": "ZURIEL",
+    "truth_boundary": "כלי לשאלות. תוצאה שלו היא תצפית בטקסט, לא כוונה ולא סוד.",
+    "ext": {
+     "procedure": {
+      "procedure_key": "ahavat-torah:compare",
+      "version": 2,
+      "family": "alignment",
+      "steps": [
+       "לוקחים שני קטעים.",
+       "מיישרים מילה מול מילה כך שמספר השינויים הקטן ביותר.",
+       "מפרידים: אותו כתיב, חסר ויתר, מילה אחרת, מילה שנוספה.",
+       "בסדרה של מקבילות: סופרים כל חילוף בכל כיוון."
+      ],
+      "input": "שני קטעים.",
+      "output": "כל ההבדלים, במקומם.",
+      "parameters": {
+       "text": "string",
+       "passage": "string",
+       "other_text": "string",
+       "other_passage": "string"
+      },
+      "required": [
+       "text",
+       "passage",
+       "other_text",
+       "other_passage"
+      ],
+      "fits": "שני קטעים מקבילים, מילה מול מילה: מה זהה, מה שונה בכתיב, ומה שונה ממש.",
+      "does_not_fit": "לקטעים שאינם מקבילים.",
+      "input_identity": "טקסט בשם, מהדורה וקטע (ספר, פרק, פסוק)",
+      "locator": "כל תשובה נושאת ספר, פרק ופסוק",
+      "kind": "מניין מדויק, ועליו השוואה למקרה",
+      "expectedness": "שני קטעים מקריים באותו טקסט; ולכיוון החילוף: הטלת מטבע בכל מקום.",
+      "limit": "עובד כשהקטעים באמת מקבילים. שני קטעים סתם חולקים רק מעט מילים.",
+      "lineage": "הטקסט בלבד. אינה נשענת על ממצא אחר",
+      "replay": "scripts/royal-books/methods/model.js · גרסה 2",
+      "result_class": "OBSERVATION",
+      "verdict": "מגלה יותר מהמקרה",
+      "already_exists": "לא נמצאה יכולת כזאת."
+     }
+    }
+   }
+  },
+  {
+   "package": "A",
+   "kind": "observation",
+   "status": "candidate",
+   "privacy_scope": "private",
+   "engine_verified": false,
+   "source": "HebrewBooks 5635",
+   "source_ref": "book:hebrewbooks:5635#method:census",
+   "statement": "שיטת מחקר בספר אהבת תורה, עמ׳ 35–43: הסכום והחלקים. האם החלקים עולים לסכום שכתוב.",
+   "evidence": "מה עשה המחבר: רשם סכום מתחת לכל לוח. הסכומים שלו חושפים 27 טעויות דפוס בתאים.",
+   "meta": {
+    "source_refs": [
+     "book:hebrewbooks:5635#p41"
+    ],
+    "research_only": true,
+    "canonical": false,
+    "published": false,
+    "attribution_type": "source_author",
+    "human_gate": "ZURIEL",
+    "truth_boundary": "כלי לשאלות. תוצאה שלו היא תצפית בטקסט, לא כוונה ולא סוד.",
+    "ext": {
+     "procedure": {
+      "procedure_key": "ahavat-torah:census",
+      "version": 2,
+      "family": "stated_total",
+      "steps": [
+       "קוראים את המספרים שכתובים במילים.",
+       "מוציאים גילאים (מספר שאחריו ״שנה״).",
+       "מחברים.",
+       "משווים לסכום שהכתוב אומר, ורושמים פער."
+      ],
+      "input": "קטע שיש בו מספרים כתובים במילים, והסכום שהוא מצהיר.",
+      "output": "סכום, פער, ורשימת החלקים.",
+      "parameters": {
+       "text": "string",
+       "passage": "string",
+       "total": "integer",
+       "leave_out_after": "array"
+      },
+      "required": [
+       "text",
+       "passage"
+      ],
+      "fits": "קורא את המספרים שכתובים במילים בקטע, מחבר אותם, ובודק מול סכום.",
+      "does_not_fit": "לגימטריה (gematria_value), ולמניין של מילים (count_word).",
+      "input_identity": "טקסט בשם, מהדורה וקטע (ספר, פרק, פסוק)",
+      "locator": "כל תשובה נושאת ספר, פרק ופסוק",
+      "kind": "מניין מדויק",
+      "expectedness": "אותם מספרים, מעורבבים בין המקומות באותו ספר.",
+      "limit": "פער יכול להיות בטקסט, במניין אחר, או בקריאה של המספר.",
+      "lineage": "הטקסט בלבד. אינה נשענת על ממצא אחר",
+      "replay": "scripts/royal-books/methods/model.js · גרסה 2",
+      "result_class": "OBSERVATION",
+      "verdict": "מגלה יותר מהמקרה",
+      "already_exists": "לא נמצאה יכולת כזאת."
+     }
+    }
+   }
+  },
+  {
+   "package": "A",
+   "kind": "observation",
+   "status": "candidate",
+   "privacy_scope": "private",
+   "engine_verified": false,
+   "source": "HebrewBooks 5635",
+   "source_ref": "book:hebrewbooks:5635#method:voices",
+   "statement": "שיטת מחקר בספר אהבת תורה, עמ׳ 25–31: הקולות. כמה מילים אומר כל דובר.",
+   "evidence": "מה עשה המחבר: חילק את התורה לפי הדובר, ומנה תיבות לכל אחד.",
+   "meta": {
+    "source_refs": [
+     "book:hebrewbooks:5635#p25"
+    ],
+    "research_only": true,
+    "canonical": false,
+    "published": false,
+    "attribution_type": "source_author",
+    "human_gate": "ZURIEL",
+    "truth_boundary": "כלי לשאלות. תוצאה שלו היא תצפית בטקסט, לא כוונה ולא סוד.",
+    "ext": {
+     "procedure": {
+      "procedure_key": "ahavat-torah:voices",
+      "version": 2,
+      "family": "partition",
+      "steps": [
+       "מזהים כותרות דיבור: ״ויען… ויאמר״.",
+       "כל מילה הולכת לדובר אחד.",
+       "מחברים לכל דובר, ובודקים שהכול נסגר למניין הספר."
+      ],
+      "input": "טקסט שכותב מי מדבר (״ויען… ויאמר״), או סימון ידני.",
+      "output": "כמה מילים לכל קול.",
+      "parameters": {
+       "text": "string",
+       "passage": "string",
+       "speakers": "array"
+      },
+      "required": [
+       "text",
+       "speakers"
+      ],
+      "fits": "כמה מילים אומר כל דובר, לפי כותרות ״ויען… ויאמר״.",
+      "does_not_fit": "לסיפור בלי כותרות כאלה.",
+      "input_identity": "טקסט בשם, מהדורה וקטע (ספר, פרק, פסוק)",
+      "locator": "כל תשובה נושאת ספר, פרק ופסוק",
+      "kind": "מניין מדויק",
+      "expectedness": "אין. זו חלוקה שלמה.",
+      "limit": "לפי כותרות בלבד. סיפור שבא אחרי דיבור נרשם אצל הדובר האחרון עד הכותרת הבאה.",
+      "lineage": "הטקסט בלבד. אינה נשענת על ממצא אחר",
+      "replay": "scripts/royal-books/methods/model.js · גרסה 2",
+      "result_class": "OBSERVATION",
+      "verdict": "מונה ומאתרת במדויק",
+      "already_exists": "החלוקה שבמוזיאון הספר היא לתורה בלבד, ומסומנת ידנית."
+     }
+    }
+   }
+  },
+  {
+   "package": "A",
+   "kind": "observation",
+   "status": "candidate",
+   "privacy_scope": "private",
+   "engine_verified": false,
+   "source": "HebrewBooks 5635",
+   "source_ref": "book:hebrewbooks:5635#method:steps",
+   "statement": "שיטת מחקר בספר אהבת תורה, עמ׳ 75: מרווח שווה. מילה שחוזרת במרחקים שווים.",
+   "evidence": "מה עשה המחבר: מצא חמישה שמות ה׳ רצופים, ושלוש תיבות בין אחד לשני.",
+   "meta": {
+    "source_refs": [
+     "book:hebrewbooks:5635#p75"
+    ],
+    "research_only": true,
+    "canonical": false,
+    "published": false,
+    "attribution_type": "source_author",
+    "human_gate": "ZURIEL",
+    "truth_boundary": "כלי לשאלות. תוצאה שלו היא תצפית בטקסט, לא כוונה ולא סוד.",
+    "ext": {
+     "procedure": {
+      "procedure_key": "ahavat-torah:steps",
+      "version": 2,
+      "family": "equal_interval",
+      "steps": [
+       "אוספים את מקומות המילה.",
+       "מודדים מרחק במילים בין מופע למופע.",
+       "מוצאים את הרצף הארוך ביותר של אותו מרחק."
+      ],
+      "input": "מילה שבאה לפחות שלוש פעמים.",
+      "output": "הרצף, המרחק, וכמה פעמים יוצא רצף כזה כשמערבבים את המרחקים.",
+      "parameters": {
+       "text": "string",
+       "passage": "string",
+       "word": "string",
+       "rule": "exact | prefixed",
+       "leave_out": "array"
+      },
+      "required": [
+       "text",
+       "word"
+      ],
+      "fits": "האם מילה חוזרת במרחק קבוע של מילים. מגלה רשימות שחוזרות על נוסח.",
+      "does_not_fit": "לדילוג באותיות (els_search).",
+      "input_identity": "טקסט בשם, מהדורה וקטע (ספר, פרק, פסוק)",
+      "locator": "כל תשובה נושאת ספר, פרק ופסוק",
+      "kind": "מניין מדויק, ועליו השוואה למקרה",
+      "expectedness": "אותם מרחקים בסדר מעורבב; ובסריקת פרקים: פסוקי הפרק בסדר מעורבב.",
+      "limit": "כמעט כל הרצפים הארוכים הם רשימות שחוזרות על נוסח. השיטה מגלה רשימות.",
+      "lineage": "הטקסט בלבד. אינה נשענת על ממצא אחר",
+      "replay": "scripts/royal-books/methods/model.js · גרסה 2",
+      "result_class": "OBSERVATION",
+      "verdict": "מגלה יותר מהמקרה",
+      "already_exists": "מנוע הצופן מודד דילוג באותיות. כאן הצעד הוא במילים."
+     }
+    }
+   }
+  },
+  {
+   "package": "A",
+   "kind": "observation",
+   "status": "candidate",
+   "privacy_scope": "private",
+   "engine_verified": false,
+   "source": "HebrewBooks 5635",
+   "source_ref": "book:hebrewbooks:5635#method:edges",
+   "statement": "שיטת מחקר בספר אהבת תורה, עמ׳ 47, 90, 99: ראש וסוף. יחידות שנפתחות ונסגרות באותה מילה.",
+   "evidence": "מה עשה המחבר: חיפש פסוקים ופרשיות שמסתיימים במילה שבה התחילו.",
+   "meta": {
+    "source_refs": [
+     "book:hebrewbooks:5635#p90"
+    ],
+    "research_only": true,
+    "canonical": false,
+    "published": false,
+    "attribution_type": "source_author",
+    "human_gate": "ZURIEL",
+    "truth_boundary": "כלי לשאלות. תוצאה שלו היא תצפית בטקסט, לא כוונה ולא סוד.",
+    "ext": {
+     "procedure": {
+      "procedure_key": "ahavat-torah:edges",
+      "version": 2,
+      "family": "ring",
+      "steps": [
+       "מחלקים לפסוקים או לפרקים.",
+       "משווים מילה ראשונה לאחרונה.",
+       "מביאים את כל המקומות."
+      ],
+      "input": "טקסט שמחולק לפסוקים או לפרקים.",
+      "output": "רשימת המקומות.",
+      "parameters": {
+       "text": "string",
+       "passage": "string",
+       "unit": "verses | units"
+      },
+      "required": [
+       "text",
+       "unit"
+      ],
+      "fits": "אילו פסוקים או פרקים מסתיימים במילה שבה התחילו.",
+      "does_not_fit": "לקטע קצר מכמה פסוקים.",
+      "input_identity": "טקסט בשם, מהדורה וקטע (ספר, פרק, פסוק)",
+      "locator": "כל תשובה נושאת ספר, פרק ופסוק",
+      "kind": "מניין מדויק, ועליו השוואה למקרה",
+      "expectedness": "אותן התחלות עם סופים מעורבבים.",
+      "limit": "מעט מקרים בכל ספר. מראה מבנה ספרותי, לא יותר.",
+      "lineage": "הטקסט בלבד. אינה נשענת על ממצא אחר",
+      "replay": "scripts/royal-books/methods/model.js · גרסה 2",
+      "result_class": "OBSERVATION",
+      "verdict": "מגלה יותר מהמקרה",
+      "already_exists": "לא נמצאה יכולת כזאת."
+     }
+    }
+   }
+  },
+  {
+   "package": "A",
+   "kind": "observation",
+   "status": "candidate",
+   "privacy_scope": "private",
+   "engine_verified": false,
+   "source": "HebrewBooks 5635",
+   "source_ref": "book:hebrewbooks:5635#method:span",
+   "statement": "שיטת מחקר בספר אהבת תורה, עמ׳ 49–63, 81, 87: מקצה לקצה. כמה פסוקים, מילים ואותיות יש בקטע.",
+   "evidence": "מה עשה המחבר: ספר 307 תיבות בעקדה, כמניין ״רבקה״, ועוד עשרות התאמות כאלה.",
+   "meta": {
+    "source_refs": [
+     "book:hebrewbooks:5635#p49"
+    ],
+    "research_only": true,
+    "canonical": false,
+    "published": false,
+    "attribution_type": "source_author",
+    "human_gate": "ZURIEL",
+    "truth_boundary": "כלי לשאלות. תוצאה שלו היא תצפית בטקסט, לא כוונה ולא סוד.",
+    "ext": {
+     "procedure": {
+      "procedure_key": "ahavat-torah:span",
+      "version": 2,
+      "family": "count_span",
+      "steps": [
+       "לוקחים קטע רצוף.",
+       "סופרים פסוקים, מילים ואותיות.",
+       "מחפשים בקטע מילה שזה הערך שלה."
+      ],
+      "input": "קטע רצוף.",
+      "output": "שלושה מספרים, והמילים ששוות להם.",
+      "parameters": {
+       "text": "string",
+       "passage": "string"
+      },
+      "required": [
+       "text"
+      ],
+      "fits": "כמה פסוקים, מילים, אותיות ושמות ה׳ יש בקטע.",
+      "does_not_fit": "כהוכחה שמניין שווה לערך של מילה: זה יוצא באותה תדירות גם במקרה.",
+      "input_identity": "טקסט בשם, מהדורה וקטע (ספר, פרק, פסוק)",
+      "locator": "כל תשובה נושאת ספר, פרק ופסוק",
+      "kind": "מניין מדויק",
+      "expectedness": "אותו מניין מול פרקים אחרים.",
+      "limit": "הספירה מדויקת. ההתאמה למילה יוצאת כמעט באותה תדירות גם כשמחליפים בין פרקים.",
+      "lineage": "הטקסט בלבד. אינה נשענת על ממצא אחר",
+      "replay": "scripts/royal-books/methods/model.js · גרסה 2",
+      "result_class": "NEGATIVE_RESULT",
+      "verdict": "לא יותר מהמקרה",
+      "already_exists": "מחשבון הגימטריה מוצא מילים לפי ערך. הערך כאן מחושב באותו מנוע."
+     }
+    }
+   }
+  },
+  {
+   "package": "A",
+   "kind": "observation",
+   "status": "candidate",
+   "privacy_scope": "private",
+   "engine_verified": false,
+   "source": "HebrewBooks 5635",
+   "source_ref": "book:hebrewbooks:5635#method:layers",
+   "statement": "פעולת חשבון בספר אהבת תורה, עמ׳ 22: הנדבכים. חילוק מניין במספר.",
+   "evidence": "מה עשה המחבר: חילק 1,820 ל־70 נדבכים של 26.",
+   "meta": {
+    "source_refs": [
+     "book:hebrewbooks:5635#p22"
+    ],
+    "research_only": true,
+    "canonical": false,
+    "published": false,
+    "attribution_type": "source_author",
+    "human_gate": "ZURIEL",
+    "truth_boundary": "חשבון בלבד. אינה שיטת מחקר ואינה ראיה.",
+    "ext": {
+     "numeric_op": {
+      "divide_into_equal_layers": {
+       "procedure_key": "ahavat-torah:layers",
+       "version": 2,
+       "family": "numeric_op",
+       "steps": [
+        "לוקחים מניין ומספר.",
+        "מחלקים, ורושמים קומות שלמות ושארית."
+       ],
+       "input": "מניין ומספר לחלק בו.",
+       "output": "קומות שלמות ושארית.",
+       "parameters": {
+        "text": "string",
+        "word": "string",
+        "rule": "exact | prefixed",
+        "by": "integer"
+       },
+       "required": [
+        "text",
+        "word",
+        "by"
+       ],
+       "fits": "חשבון בלבד: מניין של מילה מחולק במספר, קומות שלמות ושארית.",
+       "does_not_fit": "כמחקר: חלוקה בלי שארית קורית גם סתם.",
+       "input_identity": "טקסט בשם, מהדורה וקטע (ספר, פרק, פסוק)",
+       "locator": "כל תשובה נושאת ספר, פרק ופסוק",
+       "kind": "מניין מדויק",
+       "expectedness": "אחת לכל N מספרים מתחלקת גם סתם.",
+       "limit": "חלוקה בלי שארית קורית גם סתם. ב־26, בערך אחת ל־26 במספרים גדולים.",
+       "lineage": "הטקסט בלבד. אינה נשענת על ממצא אחר",
+       "replay": "scripts/royal-books/methods/model.js · גרסה 2",
+       "result_class": "DERIVATION",
+       "verdict": "חשבון, לא מחקר",
+       "already_exists": "קיימת: פעולות מספריות במנוע המחקר (numeric_operators)."
+      }
+     }
+    }
+   }
+  },
+  {
+   "package": "A",
+   "kind": "observation",
+   "status": "candidate",
+   "privacy_scope": "private",
+   "engine_verified": false,
+   "source": "HebrewBooks 5635",
+   "source_ref": "book:hebrewbooks:5635#method:building",
+   "statement": "פעולת חשבון בספר אהבת תורה, עמ׳ 16–24: הבניין. קטעים שנבחרו ומתחברים למספר.",
+   "evidence": "מה עשה המחבר: חיבר פסוקים, פרשיות ושמות עד שיצא 1,820, בעשרות דרכים.",
+   "meta": {
+    "source_refs": [
+     "book:hebrewbooks:5635#p16"
+    ],
+    "research_only": true,
+    "canonical": false,
+    "published": false,
+    "attribution_type": "source_author",
+    "human_gate": "ZURIEL",
+    "truth_boundary": "חשבון בלבד. אינה שיטת מחקר ואינה ראיה.",
+    "ext": {
+     "numeric_op": {
+      "sum_to_target": {
+       "procedure_key": "ahavat-torah:building",
+       "version": 2,
+       "family": "target_sum",
+       "steps": [
+        "בוחרים יחידות ויעד.",
+        "מחברים.",
+        "סופרים כמה בחירות מגיעות ליעד ולשכניו."
+       ],
+       "input": "יחידות ומספר יעד.",
+       "output": "סכום ומרחק מן היעד.",
+       "parameters": {
+        "text": "string",
+        "unit": "letters | words | verses | names",
+        "target": "integer"
+       },
+       "required": [
+        "text",
+        "unit",
+        "target"
+       ],
+       "fits": "בכמה דרכים אפשר לחבר יחידות של הטקסט ולהגיע למספר יעד. מראה למה חיבור עד יעד אינו ראיה.",
+       "does_not_fit": "כדי להוכיח שמספר מיוחד.",
+       "input_identity": "טקסט בשם, מהדורה וקטע (ספר, פרק, פסוק)",
+       "locator": "כל תשובה נושאת ספר, פרק ופסוק",
+       "kind": "מניין מדויק",
+       "expectedness": "מספר הבחירות שמגיעות ליעד הסמוך.",
+       "limit": "כשמותר לבחור מה לחבר, מגיעים לכל מספר. לכן כאן מוצג כמה דרכים יש ליעד ולשכניו.",
+       "lineage": "הטקסט בלבד. אינה נשענת על ממצא אחר",
+       "replay": "scripts/royal-books/methods/model.js · גרסה 2",
+       "result_class": "NEGATIVE_RESULT",
+       "verdict": "לא יותר מהמקרה",
+       "already_exists": "חיבור של ערכים קיים במחשבון. חיבור של קטעי טקסט אינו קיים."
+      }
+     }
+    }
+   }
+  }
+ ],
+ "results": [
+  {
+   "package": "B",
+   "kind": "observation",
+   "status": "candidate",
+   "privacy_scope": "private",
+   "engine_verified": false,
+   "source": "מעבדת השיטות, שלב שני",
+   "source_ref": "book:hebrewbooks:5635#result:phase2-g1",
+   "parent_ref": "book:hebrewbooks:5635#method:absence",
+   "statement": "האם פרק שלם שחסרה בו אות צפויה שכיח יותר מהמקרה? לא. 25 מול 18 בתורה ובנביאים, 9 מול 5 בכתובים. אחרי תיקון אינו עומד.",
+   "evidence": "docs/research-library/ahavat-torah/METHODS_LAB_PHASE2_20261224.md",
+   "meta": {
+    "research_only": true,
+    "canonical": false,
+    "published": false,
+    "human_gate": "ZURIEL",
+    "truth_boundary": "תצפית על הטקסט. אינה מוכיחה כוונה.",
+    "ext": {
+     "method_run": {
+      "procedure_key": "ahavat-torah:absence",
+      "method_version": "2",
+      "protocol": "docs/research-library/ahavat-torah/METHODS_PROTOCOL_PHASE2_20261224.md",
+      "result_class": "NEGATIVE_RESULT",
+      "selection_protocol": "PRE_REGISTERED_TARGET",
+      "p": 0.029,
+      "p_corrected": 0.17,
+      "relation_to_method": "derived_from"
+     }
+    }
+   }
+  },
+  {
+   "package": "B",
+   "kind": "observation",
+   "status": "candidate",
+   "privacy_scope": "private",
+   "engine_verified": false,
+   "source": "מעבדת השיטות, שלב שני",
+   "source_ref": "book:hebrewbooks:5635#result:phase2-d7",
+   "parent_ref": "book:hebrewbooks:5635#method:absence",
+   "statement": "הקטע הארוך ביותר בתורה בלי כל אחת מן האותיות, מול ערבוב פסוקים? עשר אותיות נעדרות לאורך גדול מן הצפוי: א ז ט כ ל נ ס פ צ ק.",
+   "evidence": "docs/research-library/ahavat-torah/METHODS_LAB_PHASE2_20261224.md",
+   "meta": {
+    "research_only": true,
+    "canonical": false,
+    "published": false,
+    "human_gate": "ZURIEL",
+    "truth_boundary": "תצפית על הטקסט. אינה מוכיחה כוונה.",
+    "ext": {
+     "method_run": {
+      "procedure_key": "ahavat-torah:absence",
+      "method_version": "2",
+      "protocol": "docs/research-library/ahavat-torah/METHODS_PROTOCOL_PHASE2_20261224.md",
+      "result_class": "OBSERVATION",
+      "selection_protocol": "PRE_REGISTERED_TARGET",
+      "relation_to_method": "derived_from"
+     }
+    }
+   }
+  },
+  {
+   "package": "B",
+   "kind": "observation",
+   "status": "candidate",
+   "privacy_scope": "private",
+   "engine_verified": false,
+   "source": "מעבדת השיטות, שלב שלישי",
+   "source_ref": "book:hebrewbooks:5635#result:phase3-h1",
+   "parent_ref": "book:hebrewbooks:5635#method:absence",
+   "statement": "אותה שאלה בביקורת חזקה: מערבבים גושים של עשרה פסוקים? בתורה 7 אותיות מעל הסף, מול 1 במקרה. בנביאים 3, ואינו עומד. לכן זו תצפית על התורה ולא כלל.",
+   "evidence": "docs/research-library/ahavat-torah/METHODS_LAB_PHASE3_20261224.md",
+   "meta": {
+    "research_only": true,
+    "canonical": false,
+    "published": false,
+    "human_gate": "ZURIEL",
+    "truth_boundary": "תצפית על הטקסט. אינה מוכיחה כוונה.",
+    "ext": {
+     "method_run": {
+      "procedure_key": "ahavat-torah:absence",
+      "method_version": "2",
+      "protocol": "docs/research-library/ahavat-torah/METHODS_PROTOCOL_PHASE3_20261224.md",
+      "result_class": "OBSERVATION",
+      "selection_protocol": "PRE_REGISTERED_TARGET",
+      "p": 0.0004997501249375312,
+      "p_corrected": 0.001999000499750125,
+      "relation_to_method": "derived_from"
+     }
+    }
+   }
+  },
+  {
+   "package": "B",
+   "kind": "observation",
+   "status": "candidate",
+   "privacy_scope": "private",
+   "engine_verified": false,
+   "source": "מעבדת השיטות, שלב שלישי",
+   "source_ref": "book:hebrewbooks:5635#result:phase3-h2",
+   "parent_ref": "book:hebrewbooks:5635#method:absence",
+   "statement": "כמה פסוקים מכילים את כל 22 האותיות? 17 בתורה ובנביאים מול 34 במקרה: פחות, לא יותר. בכתובים 9 מול 14, ואינו מובהק. ההשערה על ריבוי נפלה. ההסבר הפשוט: מילים חוזרות בתוך פסוק.",
+   "evidence": "docs/research-library/ahavat-torah/METHODS_LAB_PHASE3_20261224.md",
+   "meta": {
+    "research_only": true,
+    "canonical": false,
+    "published": false,
+    "human_gate": "ZURIEL",
+    "truth_boundary": "תצפית על הטקסט. אינה מוכיחה כוונה.",
+    "ext": {
+     "method_run": {
+      "procedure_key": "ahavat-torah:absence",
+      "method_version": "2",
+      "protocol": "docs/research-library/ahavat-torah/METHODS_PROTOCOL_PHASE3_20261224.md",
+      "result_class": "NEGATIVE_RESULT",
+      "selection_protocol": "PRE_REGISTERED_TARGET",
+      "p": 0.0029985007496251873,
+      "p_corrected": 0.005997001499250375,
+      "independent_replay": "same_result",
+      "relation_to_method": "derived_from"
+     }
+    }
+   }
+  },
+  {
+   "package": "B",
+   "kind": "observation",
+   "status": "candidate",
+   "privacy_scope": "private",
+   "engine_verified": false,
+   "source": "מעבדת השיטות, שלב שלישי",
+   "source_ref": "book:hebrewbooks:5635#result:phase3-l6",
+   "parent_ref": "book:hebrewbooks:5635#method:absence",
+   "statement": "באילו פרקים הפסוקים פותחים לפי סדר האלף־בית, ומה חסר בהם? נמצאו 13 פרקים מתוך 929, כולם ידועים. אין פרק נוסף. במשנה אין אף אחד.",
+   "evidence": "docs/research-library/ahavat-torah/METHODS_LAB_PHASE3_20261224.md",
+   "meta": {
+    "research_only": true,
+    "canonical": false,
+    "published": false,
+    "human_gate": "ZURIEL",
+    "truth_boundary": "תצפית על הטקסט. אינה מוכיחה כוונה.",
+    "ext": {
+     "method_run": {
+      "procedure_key": "ahavat-torah:absence",
+      "method_version": "2",
+      "protocol": "docs/research-library/ahavat-torah/METHODS_PROTOCOL_PHASE3_20261224.md",
+      "result_class": "OBSERVATION",
+      "selection_protocol": "PRE_REGISTERED_TARGET",
+      "independent_replay": "same_result",
+      "relation_to_method": "derived_from"
+     }
+    }
+   }
+  },
+  {
+   "package": "B",
+   "kind": "observation",
+   "status": "candidate",
+   "privacy_scope": "private",
+   "engine_verified": false,
+   "source": "מעבדת השיטות, שלב שני",
+   "source_ref": "book:hebrewbooks:5635#result:phase2-g2-g3",
+   "parent_ref": "book:hebrewbooks:5635#method:formula",
+   "statement": "האם הפריט החריג ברשימה הוא האחרון או הראשון? לא. התוצאה הראשונה הייתה טעות מדידה, ואחרי התיקון אינה עומדת.",
+   "evidence": "docs/research-library/ahavat-torah/METHODS_LAB_PHASE2_20261224.md",
+   "meta": {
+    "research_only": true,
+    "canonical": false,
+    "published": false,
+    "human_gate": "ZURIEL",
+    "truth_boundary": "תצפית על הטקסט. אינה מוכיחה כוונה.",
+    "ext": {
+     "method_run": {
+      "procedure_key": "ahavat-torah:formula",
+      "method_version": "2",
+      "protocol": "docs/research-library/ahavat-torah/METHODS_PROTOCOL_PHASE2_20261224.md",
+      "result_class": "NEGATIVE_RESULT",
+      "selection_protocol": "PRE_REGISTERED_TARGET",
+      "relation_to_method": "derived_from"
+     }
+    }
+   }
+  },
+  {
+   "package": "B",
+   "kind": "observation",
+   "status": "candidate",
+   "privacy_scope": "private",
+   "engine_verified": false,
+   "source": "מעבדת השיטות, שלב שלישי",
+   "source_ref": "book:hebrewbooks:5635#result:phase3-h4",
+   "parent_ref": "book:hebrewbooks:5635#method:formula",
+   "statement": "האם תרגום אונקלוס מעיד על אותן שבירות נוסח בתורה? כן. ב־22 מתוך 23 המקומות שאפשר לבדוק גם התרגום חורג. המקום היחיד שנותר הוא הבדל כתיב (עתודים, עתדים).",
+   "evidence": "docs/research-library/ahavat-torah/METHODS_LAB_PHASE3_20261224.md",
+   "meta": {
+    "research_only": true,
+    "canonical": false,
+    "published": false,
+    "human_gate": "ZURIEL",
+    "truth_boundary": "תצפית על הטקסט. אינה מוכיחה כוונה.",
+    "ext": {
+     "method_run": {
+      "procedure_key": "ahavat-torah:formula",
+      "method_version": "2",
+      "protocol": "docs/research-library/ahavat-torah/METHODS_PROTOCOL_PHASE3_20261224.md",
+      "result_class": "OBSERVATION",
+      "selection_protocol": "PRE_REGISTERED_TARGET",
+      "p": 0.0001999600079984003,
+      "p_corrected": 0.0009998000399920016,
+      "relation_to_method": "derived_from"
+     }
+    }
+   }
+  },
+  {
+   "package": "B",
+   "kind": "observation",
+   "status": "candidate",
+   "privacy_scope": "private",
+   "engine_verified": false,
+   "source": "מעבדת השיטות, שלב שלישי",
+   "source_ref": "book:hebrewbooks:5635#result:phase3-h5",
+   "parent_ref": "book:hebrewbooks:5635#method:formula",
+   "statement": "האם שבירות נוסח נופלות בפסוקים שיש בהם קרי וכתיב? לא. 4 מתוך 56, מול 2 במקרה.",
+   "evidence": "docs/research-library/ahavat-torah/METHODS_LAB_PHASE3_20261224.md",
+   "meta": {
+    "research_only": true,
+    "canonical": false,
+    "published": false,
+    "human_gate": "ZURIEL",
+    "truth_boundary": "תצפית על הטקסט. אינה מוכיחה כוונה.",
+    "ext": {
+     "method_run": {
+      "procedure_key": "ahavat-torah:formula",
+      "method_version": "2",
+      "protocol": "docs/research-library/ahavat-torah/METHODS_PROTOCOL_PHASE3_20261224.md",
+      "result_class": "NEGATIVE_RESULT",
+      "selection_protocol": "PRE_REGISTERED_TARGET",
+      "p": 0.2421515696860628,
+      "p_corrected": 0.2421515696860628,
+      "relation_to_method": "derived_from"
+     }
+    }
+   }
+  },
+  {
+   "package": "B",
+   "kind": "observation",
+   "status": "candidate",
+   "privacy_scope": "private",
+   "engine_verified": false,
+   "source": "מעבדת השיטות, שלב שני",
+   "source_ref": "book:hebrewbooks:5635#result:phase2-g4",
+   "parent_ref": "book:hebrewbooks:5635#method:compare",
+   "statement": "חילוף כתיב בכיוון אחד בין שמואל ומלכים לדברי הימים? עומד חילוף אחד, ״דוד״ ל״דויד״, והוא ידוע במחקר.",
+   "evidence": "docs/research-library/ahavat-torah/METHODS_LAB_PHASE2_20261224.md",
+   "meta": {
+    "research_only": true,
+    "canonical": false,
+    "published": false,
+    "human_gate": "ZURIEL",
+    "truth_boundary": "תצפית על הטקסט. אינה מוכיחה כוונה.",
+    "ext": {
+     "method_run": {
+      "procedure_key": "ahavat-torah:compare",
+      "method_version": "2",
+      "protocol": "docs/research-library/ahavat-torah/METHODS_PROTOCOL_PHASE2_20261224.md",
+      "result_class": "OBSERVATION",
+      "selection_protocol": "PRE_REGISTERED_TARGET",
+      "p": 0.008,
+      "p_corrected": 0.03,
+      "relation_to_method": "derived_from"
+     }
+    }
+   }
+  },
+  {
+   "package": "B",
+   "kind": "observation",
+   "status": "candidate",
+   "privacy_scope": "private",
+   "engine_verified": false,
+   "source": "מעבדת השיטות, שלב שני",
+   "source_ref": "book:hebrewbooks:5635#result:phase2-g5",
+   "parent_ref": "book:hebrewbooks:5635#method:census",
+   "statement": "מספרים רצופים שמצטרפים בדיוק לסכום שאחריהם? בתורה ובנביאים 8 מול 1 במקרה. בכתובים ובמשנה אינו עומד.",
+   "evidence": "docs/research-library/ahavat-torah/METHODS_LAB_PHASE2_20261224.md",
+   "meta": {
+    "research_only": true,
+    "canonical": false,
+    "published": false,
+    "human_gate": "ZURIEL",
+    "truth_boundary": "תצפית על הטקסט. אינה מוכיחה כוונה.",
+    "ext": {
+     "method_run": {
+      "procedure_key": "ahavat-torah:census",
+      "method_version": "2",
+      "protocol": "docs/research-library/ahavat-torah/METHODS_PROTOCOL_PHASE2_20261224.md",
+      "result_class": "OBSERVATION",
+      "selection_protocol": "PRE_REGISTERED_TARGET",
+      "p": 0.0005,
+      "p_corrected": 0.0045,
+      "relation_to_method": "derived_from"
+     }
+    }
+   }
+  },
+  {
+   "package": "B",
+   "kind": "observation",
+   "status": "candidate",
+   "privacy_scope": "private",
+   "engine_verified": false,
+   "source": "מעבדת השיטות, שלב שלישי",
+   "source_ref": "book:hebrewbooks:5635#result:phase3-h6",
+   "parent_ref": "book:hebrewbooks:5635#method:census",
+   "statement": "אותה שאלה, בקורא מספרים שנבנה מחדש? בתורה ובנביאים 7 מול 0. בכתובים ובמשנה 3 מול 2. אותה מסקנה. אחד מן השבעה, ביחזקאל מח, יח, הוא צירוף של מידות ולא סכום של חלקים.",
+   "evidence": "docs/research-library/ahavat-torah/METHODS_LAB_PHASE3_20261224.md",
+   "meta": {
+    "research_only": true,
+    "canonical": false,
+    "published": false,
+    "human_gate": "ZURIEL",
+    "truth_boundary": "תצפית על הטקסט. אינה מוכיחה כוונה.",
+    "ext": {
+     "method_run": {
+      "procedure_key": "ahavat-torah:census",
+      "method_version": "2",
+      "protocol": "docs/research-library/ahavat-torah/METHODS_PROTOCOL_PHASE3_20261224.md",
+      "result_class": "OBSERVATION",
+      "selection_protocol": "PRE_REGISTERED_TARGET",
+      "p": 0.0004997501249375312,
+      "p_corrected": 0.001999000499750125,
+      "independent_replay": "same_result",
+      "relation_to_method": "derived_from"
+     }
+    }
+   }
+  },
+  {
+   "package": "B",
+   "kind": "observation",
+   "status": "candidate",
+   "privacy_scope": "private",
+   "engine_verified": false,
+   "source": "מעבדת השיטות, שלב שלישי",
+   "source_ref": "book:hebrewbooks:5635#result:phase3-l7",
+   "parent_ref": "book:hebrewbooks:5635#method:census",
+   "statement": "כל הסכומים בתנ״ך שכתוב בהם ״כל״? 105 סכומים: 20 נסגרים, 12 קרובים ואינם נסגרים, ול־73 אין פירוט לפניהם. כמה מן ההתאמות הן צירוף מקרי, ולכן כל אחת נקראת לגופה.",
+   "evidence": "docs/research-library/ahavat-torah/METHODS_LAB_PHASE3_20261224.md",
+   "meta": {
+    "research_only": true,
+    "canonical": false,
+    "published": false,
+    "human_gate": "ZURIEL",
+    "truth_boundary": "תצפית על הטקסט. אינה מוכיחה כוונה.",
+    "ext": {
+     "method_run": {
+      "procedure_key": "ahavat-torah:census",
+      "method_version": "2",
+      "protocol": "docs/research-library/ahavat-torah/METHODS_PROTOCOL_PHASE3_20261224.md",
+      "result_class": "OBSERVATION",
+      "selection_protocol": "PRE_REGISTERED_TARGET",
+      "independent_replay": "same_result",
+      "relation_to_method": "derived_from"
+     }
+    }
+   }
+  },
+  {
+   "package": "B",
+   "kind": "observation",
+   "status": "candidate",
+   "privacy_scope": "private",
+   "engine_verified": false,
+   "source": "מעבדת השיטות, שלב שלישי",
+   "source_ref": "book:hebrewbooks:5635#result:phase3-l8",
+   "parent_ref": "book:hebrewbooks:5635#method:census",
+   "statement": "האם שינוי של אות אחת במילת מספר סוגר פער? באחד מתוך 12: במדבר ג, כח, ״שש״ ו״שלש״, הצעה ידועה. בשאר לא, ולכן זה אינו כלי כללי לתיקון.",
+   "evidence": "docs/research-library/ahavat-torah/METHODS_LAB_PHASE3_20261224.md",
+   "meta": {
+    "research_only": true,
+    "canonical": false,
+    "published": false,
+    "human_gate": "ZURIEL",
+    "truth_boundary": "תצפית על הטקסט. אינה מוכיחה כוונה.",
+    "ext": {
+     "method_run": {
+      "procedure_key": "ahavat-torah:census",
+      "method_version": "2",
+      "protocol": "docs/research-library/ahavat-torah/METHODS_PROTOCOL_PHASE3_20261224.md",
+      "result_class": "NEGATIVE_RESULT",
+      "selection_protocol": "PRE_REGISTERED_TARGET",
+      "relation_to_method": "derived_from"
+     }
+    }
+   }
+  },
+  {
+   "package": "B",
+   "kind": "observation",
+   "status": "candidate",
+   "privacy_scope": "private",
+   "engine_verified": false,
+   "source": "מעבדת השיטות, שלב שלישי",
+   "source_ref": "book:hebrewbooks:5635#result:phase3-l9",
+   "parent_ref": "book:hebrewbooks:5635#method:census",
+   "statement": "רשימות הערים ביהושע: האם מניין השמות שווה לסכום הכתוב? ב־11 מתוך 15 רשימות הסכום אפשרי. בנגב יהודה כתוב 29 ויש לפחות 36 שמות.",
+   "evidence": "docs/research-library/ahavat-torah/METHODS_LAB_PHASE3_20261224.md",
+   "meta": {
+    "research_only": true,
+    "canonical": false,
+    "published": false,
+    "human_gate": "ZURIEL",
+    "truth_boundary": "תצפית על הטקסט. אינה מוכיחה כוונה.",
+    "ext": {
+     "method_run": {
+      "procedure_key": "ahavat-torah:census",
+      "method_version": "2",
+      "protocol": "docs/research-library/ahavat-torah/METHODS_PROTOCOL_PHASE3_20261224.md",
+      "result_class": "OBSERVATION",
+      "selection_protocol": "PRE_REGISTERED_TARGET",
+      "relation_to_method": "derived_from"
+     }
+    }
+   }
+  },
+  {
+   "package": "B",
+   "kind": "observation",
+   "status": "candidate",
+   "privacy_scope": "private",
+   "engine_verified": false,
+   "source": "מעבדת השיטות, שלב שלישי",
+   "source_ref": "book:hebrewbooks:5635#result:phase3-l10",
+   "parent_ref": "book:hebrewbooks:5635#method:census",
+   "statement": "עזרא ב מול נחמיה ז: איך מספרים נפרדים כשרשימה נכתבת פעמיים? מתוך 36 שורות מקבילות 18 שונות. ב־12 מהן התחלפה מילת מספר אחת, ובאף אחת לא אות אחת.",
+   "evidence": "docs/research-library/ahavat-torah/METHODS_LAB_PHASE3_20261224.md",
+   "meta": {
+    "research_only": true,
+    "canonical": false,
+    "published": false,
+    "human_gate": "ZURIEL",
+    "truth_boundary": "תצפית על הטקסט. אינה מוכיחה כוונה.",
+    "ext": {
+     "method_run": {
+      "procedure_key": "ahavat-torah:census",
+      "method_version": "2",
+      "protocol": "docs/research-library/ahavat-torah/METHODS_PROTOCOL_PHASE3_20261224.md",
+      "result_class": "OBSERVATION",
+      "selection_protocol": "POST_HOC_EXPLORATORY",
+      "relation_to_method": "derived_from"
+     }
+    }
+   }
+  },
+  {
+   "package": "B",
+   "kind": "observation",
+   "status": "candidate",
+   "privacy_scope": "private",
+   "engine_verified": false,
+   "source": "מעבדת השיטות, שלב שני",
+   "source_ref": "book:hebrewbooks:5635#result:phase2-g6-g7",
+   "parent_ref": "book:hebrewbooks:5635#method:sieve",
+   "statement": "האם מילה באה בפרק שבע או עשר פעמים יותר מן הצפוי? לא. 533 מול 572 בשבע, 199 מול 223 בעשר.",
+   "evidence": "docs/research-library/ahavat-torah/METHODS_LAB_PHASE2_20261224.md",
+   "meta": {
+    "research_only": true,
+    "canonical": false,
+    "published": false,
+    "human_gate": "ZURIEL",
+    "truth_boundary": "תצפית על הטקסט. אינה מוכיחה כוונה.",
+    "ext": {
+     "method_run": {
+      "procedure_key": "ahavat-torah:sieve",
+      "method_version": "2",
+      "protocol": "docs/research-library/ahavat-torah/METHODS_PROTOCOL_PHASE2_20261224.md",
+      "result_class": "NEGATIVE_RESULT",
+      "selection_protocol": "PRE_REGISTERED_TARGET",
+      "relation_to_method": "derived_from"
+     }
+    }
+   }
+  },
+  {
+   "package": "B",
+   "kind": "observation",
+   "status": "candidate",
+   "privacy_scope": "private",
+   "engine_verified": false,
+   "source": "מעבדת השיטות, שלב שני",
+   "source_ref": "book:hebrewbooks:5635#result:phase2-g8",
+   "parent_ref": "book:hebrewbooks:5635#method:sieve",
+   "statement": "מילה שמניין הופעותיה שווה לגימטריה שלה? 6 מול 6 במקרה. לא עומד.",
+   "evidence": "docs/research-library/ahavat-torah/METHODS_LAB_PHASE2_20261224.md",
+   "meta": {
+    "research_only": true,
+    "canonical": false,
+    "published": false,
+    "human_gate": "ZURIEL",
+    "truth_boundary": "תצפית על הטקסט. אינה מוכיחה כוונה.",
+    "ext": {
+     "method_run": {
+      "procedure_key": "ahavat-torah:sieve",
+      "method_version": "2",
+      "protocol": "docs/research-library/ahavat-torah/METHODS_PROTOCOL_PHASE2_20261224.md",
+      "result_class": "NEGATIVE_RESULT",
+      "selection_protocol": "PRE_REGISTERED_TARGET",
+      "relation_to_method": "derived_from"
+     }
+    }
+   }
+  },
+  {
+   "package": "B",
+   "kind": "observation",
+   "status": "candidate",
+   "privacy_scope": "private",
+   "engine_verified": false,
+   "source": "מעבדת השיטות, שלב שני",
+   "source_ref": "book:hebrewbooks:5635#result:phase2-g9",
+   "parent_ref": "book:hebrewbooks:5635#method:column",
+   "statement": "שתי מילים שנמנעות זו מזו בפרקים? ״אמר״ ו״סביב״, 17 מול 35, אינו עומד אחרי תיקון. נשאר מועמד.",
+   "evidence": "docs/research-library/ahavat-torah/METHODS_LAB_PHASE2_20261224.md",
+   "meta": {
+    "research_only": true,
+    "canonical": false,
+    "published": false,
+    "human_gate": "ZURIEL",
+    "truth_boundary": "תצפית על הטקסט. אינה מוכיחה כוונה.",
+    "ext": {
+     "method_run": {
+      "procedure_key": "ahavat-torah:column",
+      "method_version": "2",
+      "protocol": "docs/research-library/ahavat-torah/METHODS_PROTOCOL_PHASE2_20261224.md",
+      "result_class": "NEGATIVE_RESULT",
+      "selection_protocol": "PRE_REGISTERED_TARGET",
+      "p_corrected": 0.17,
+      "relation_to_method": "derived_from"
+     }
+    }
+   }
+  }
+ ]
+}

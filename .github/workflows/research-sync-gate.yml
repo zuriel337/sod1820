@@ -15,6 +15,7 @@ on:
       - 'test/research-sync-hardening.test.mjs'
       - 'test/research-saved-integration-2029.test.mjs'
       - 'test/guest-keep-337.test.mjs'
+      - 'test/soft-offer-337.test.mjs'
       - 'supabase/proposed/journeys-14a-337/**'
       - 'test/journeys-14a-db-337.test.mjs'
       - '.github/workflows/research-sync-gate.yml'
@@ -54,6 +55,8 @@ jobs:
           PGPASSWORD: fixture_only
         run: psql -h localhost -U postgres -d research_sync_fixture -v ON_ERROR_STOP=1 -f scripts/test-research-sync.sql
       - run: npm ci
+      - name: Soft registration rules (they read the personal area, which needs the installed packages)
+        run: node --test test/soft-offer-337.test.mjs
       - name: Journeys database proposal (package 14a; applied, attacked and rolled back on its own disposable PostgreSQL)
         run: node --test test/journeys-14a-db-337.test.mjs
       - name: Install isolated mounted-provider test helper (no package/lockfile change)

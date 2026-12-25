@@ -15,7 +15,7 @@ const load = async (name, define) => {
   const outfile = resolve(`.test-ticker-verses-${name}-${process.pid}.mjs`);
   after(() => rm(outfile, { force: true }));
   await build({ entryPoints: ["src/components/experience2029/River16Story2029.jsx"], bundle: true, platform: "node", format: "esm", outfile, packages: "external",
-    loader: { ".css": "empty", ".js": "jsx" }, define, jsx: "automatic" });
+    loader: { ".css": "empty", ".js": "jsx", ".webp": "empty" }, define, jsx: "automatic" });
   return (await import(pathToFileURL(outfile))).default;
 };
 // The public release opens the Books to everyone. Without it nothing answers for their lock, and an unanswered lock is closed.

@@ -1,0 +1,14 @@
+.hall-steps{direction:rtl;display:grid;grid-template-columns:minmax(96px,auto) minmax(0,1fr) minmax(96px,auto);align-items:center;gap:6px 14px;width:min(100%,720px);margin:0 auto 10px}
+.hall-steps>div{min-width:0;text-align:center}
+html #root#root#root .hall-steps button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:48px;min-width:48px;padding:4px 2px;font:600 16px/1.2 var(--s29-font-ui,Rubik,Arial,sans-serif);color:var(--g-ink,var(--lab-ink,currentColor));background:none!important;border:0!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent}
+html #root#root#root .hall-steps [data-step=next]{justify-content:flex-end;text-align:end}
+.hall-arrow{display:inline-flex;flex:none;stroke-width:1.8}.hall-arrow svg{stroke-width:inherit}
+.hall-steps .hall-arrow{font-size:19.2px;color:var(--royal-gold,currentColor);transition:transform .2s}
+html #root#root#root .hall-steps button:focus-visible{outline:2px solid var(--royal-gold,currentColor);outline-offset:3px;border-radius:10px}
+html #root#root#root .hall-steps button[aria-disabled=true]{cursor:default;font-weight:400;color:var(--g-soft,var(--lab-ink,currentColor))}
+.hall-steps button[aria-disabled=true] svg{visibility:hidden}
+@media(hover:hover){.hall-steps [data-step=back]:not([aria-disabled]):hover svg{transform:translateX(4px)}.hall-steps [data-step=next]:not([aria-disabled]):hover svg{transform:translateX(-4px)}}
+@media(max-width:560px){.hall-steps{grid-template-columns:minmax(78px,auto) minmax(0,1fr) minmax(78px,auto);gap:6px}html #root#root#root .hall-steps button{font-size:15px;max-width:104px}}
+@media(prefers-reduced-motion:reduce){.hall-steps .hall-arrow{transition:none}}
+/* What can be kept, one row of the site's own actions under the calculation. */
+.hall-keep{width:min(100%,460px);justify-self:center;margin-inline:auto}

@@ -1,7 +1,7 @@
 // Royal Community tour v2 — the connected metrics, drawn once (337, 24.12.2026). PREVIEW ONLY. Props in, markup out.
 // Every figure here takes the `metrics` view from communityMetricsAdapter2029.js. With null the visitor sees nothing and the manager sees "לא זמין עדיין".
 // useMetrics is the ONE seam: today it answers null, or the structure-only sample when the manager asks for it; when package 20A is applied its body becomes
-//   const { readFindings, findingsModel } = await import("../../lib/research/researchMetrics2029.js"); metricsView(findingsModel(await readFindings()))
+//   metricsView(findingsModel(await readFindings())), with both readers loaded on demand from package 20A's researchMetrics2029 module,
 // and nothing else in the community changes.
 import React, { useEffect, useState } from "react";
 import { metricsView, heldBy, stageRows, isSample } from "../../lib/community/communityMetricsAdapter2029.js";

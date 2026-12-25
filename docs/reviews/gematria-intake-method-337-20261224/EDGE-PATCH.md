@@ -12,7 +12,7 @@ if (admitted.ok !== true || admitted.claims?.length) trace.push({ msgId, step: "
 ```
 
 - `text` חייב להיות הטקסט שנשמר בשורה. כשל כאן אינו מפיל את הקליטה.
-- `admitMessage` מגיע מ־`src/lib/research/gematriaIntake2029.js`. נדרש bundle כמו זה של `expression-extract`, עם בדיקת זהות למקור.
+- `admitMessage` מגיע מ־`supabase/functions/_shared/gematriaIntake.source.js`. נדרש bundle כמו זה של `expression-extract`, עם בדיקת זהות למקור.
 - לתגובות: `ins` של תגובה נשמר פרטי, והשער ידחה אותו. זו ההתנהגות הרצויה.
 
 **`wa-process`, `wa-webhook`** · להעביר ל־`wa_add_word` גם `p_value` ו־`p_method` כשנכתבו בהודעה. בלעדיהם הקריאה ממשיכה לעבוד, והמילה ממתינה בלי שיטה ואינה מתפרסמת.

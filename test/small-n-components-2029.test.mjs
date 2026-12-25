@@ -12,7 +12,7 @@ import Notice from './src/components/experience2029/FeatureClosedNotice2029.jsx'
 export const render = (el) => renderToStaticMarkup(React.createElement(MemoryRouter, null, el));export { Notice, NotFound, React };`,
       resolveDir: process.cwd(), loader: "jsx",
     },
-    bundle: true, write: false, platform: "node", format: "cjs", external: ["react", "react-dom/server", "react-router-dom"], loader: { ".js": "jsx" },
+    bundle: true, write: false, platform: "node", format: "cjs", external: ["react", "react-dom/server", "react-router-dom"], loader: { ".js": "jsx", ".css": "empty" },
     define: { "import.meta.env": "{}", __SOD_2029_BUILD__: "true" },
   });
   const module = { exports: {} };

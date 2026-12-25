@@ -719,7 +719,7 @@ function SystemFrame2029Body({
     : ROYAL_SHELL_PREVIEW && item.to==="/heichal" ? {...item,locked:heichalLocked && !heichalFeature.adminViewAllowed}
     : item.to === "/heichal" && (contextLocked || !HEICHAL_ADMIN_WORKSPACE_2029) ? (PUBLIC_READING_RELEASE ? { ...item, to: "/findings", label: "ממצאים שפורסמו" } : { ...item, locked: heichalLocked && !heichalFeature.adminViewAllowed }) : item.to === "/2029/journey" ? { ...item, locked: journeyLocked && !journeyFeature.adminViewAllowed } : item.label === "העולם" ? { ...item, locked: worldLocked || WORLD_MAINTENANCE, maintenance: WORLD_MAINTENANCE, building: !PUBLIC_READING_RELEASE } : item);
   // "דף המספר" waits outside the menu until the page is finished (ZURIEL 23.12.2026). Its row stays in the lists above, ready to return.
-  const directNav = (corePublicViewer ? CORE_DIRECT_NAV : DIRECT_NAV).filter((item) => !ROYAL_SHELL_PREVIEW || item.action !== "number-search").map((item) => (item.to === "/els" || item.to === "/code") ? { ...item, locked: elsFeature.loading || (elsFeature.blocked && !elsFeature.adminViewAllowed), building: !PUBLIC_READING_RELEASE } : item.to === "/books" ? { ...item, building:ROYAL_SHELL_PREVIEW, locked: booksLocked && !booksFeature.adminViewAllowed } : item.to === "/beit-midrash" ? beitMidrashNavItem(item, isAdmin) : item.action === "number-search" || isNumberPagePath(item.to) ? { ...item, locked: numberLocked } : item);
+  const directNav = (corePublicViewer ? CORE_DIRECT_NAV : DIRECT_NAV).filter((item) => !ROYAL_SHELL_PREVIEW || item.action !== "number-search").map((item) => (item.to === "/els" || item.to === "/code") ? { ...item, locked: elsFeature.loading || (elsFeature.blocked && !elsFeature.adminViewAllowed), building: !PUBLIC_READING_RELEASE } : item.to === "/books" ? { ...item, locked: booksLocked && !booksFeature.adminViewAllowed } : item.to === "/beit-midrash" ? beitMidrashNavItem(item, isAdmin) : item.action === "number-search" || isNumberPagePath(item.to) ? { ...item, locked: numberLocked } : item);
   const [branch,choose] = useState(null);
   const [navOpen, setNavOpen] = useState(false);
 
@@ -1628,7 +1628,7 @@ function SystemFrame2029Body({
                 <span>SOD1820</span><i>/</i><b dir={royalShell ? "auto" : undefined}>{motion.hall ? "היכל המחקר" : royalShell && location.pathname.includes("gematria") ? "מחשבון" : royalShell && surface==="number" ? "דף המספר" : title || BRAND_LOCKUP_2029.alt}</b>
                 {pageContext?.subject ? <span className="sod29-orientation-context"><i>/</i><span className="sod29-context-name">{contextDisplayTitle(pageContext) || "ההקשר הנוכחי"}</span></span> : null}
                 {activeUnitScope ? <span className="sod29-orientation-unit" data-active-unit={activeUnitScope.id}><i>/</i><span className="sod29-orientation-unit-name">{activeUnitScope.label}</span>
-                  <button type="button" className="sod29-orientation-back" onClick={backToPostScope} aria-label="חזרה להיקף הפוסט כולו">← כל הפוסט</button></span> : null}
+                  <button type="button" className="sod29-orientation-back" onClick={backToPostScope} aria-label="חזרה להיקף הפוסט כולו"><NavigationIcon2029 name="back" size={18} /> כל הפוסט</button></span> : null}
               </div>
               <i className="sod29-header-rail" aria-hidden="true" />
             </div>

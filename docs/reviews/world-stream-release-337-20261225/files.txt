@@ -1,3 +1,4 @@
+docs/reviews/royal-unified-preview-20261217/unreached-decisions.json
 src/components/books2029/ahavatBookEntry2029.css
 src/components/books2029/booksLibraryCard2029.css
 src/components/books2029/depthsLearningWorkspace2029.css
@@ -134,3 +135,4 @@ test/topic-public-findings-via-number-2029.browser.test.mjs
 test/world-finding-return-place-2029.browser.test.mjs
 test/world-gallery-entry-follow-chain-2029.test.mjs
 test/world-realm-2029.test.mjs
+tests/g4-public-core-release.spec.cjs

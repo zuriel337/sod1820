@@ -1,0 +1,26 @@
+// The canonical reads of the gauges: the one public pulse, and the three readers of #1808 through their one client. Nothing here is a new reader or a new cache.
+import { readResearchPulse } from "../../lib/researchPulse2029.js";
+import { fetchLatestGematriaWords2029 } from "../../lib/research/homeLiving2029Readers.js";
+import { TREND_HOURS } from "./gaugeModels2029.js";
+import { findingsListModel, findingsModel, readCommunityRhythm, readFindings, readFindingsList } from "../../lib/research/researchMetrics2029.js";
+
+// The day before the first of the previous month: at least a full month of days, and one shared answer for a whole month (the reader keeps one per date).
+export function rhythmAnchor(now = new Date()) {
+  const [y, m] = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem", year: "numeric", month: "2-digit" }).format(now).split("-").map(Number);
+  return new Date(Date.UTC(y, m - 2, 0)).toISOString().slice(0, 10);
+}
+// The latest published expressions, a public answer that is the same for everyone. The gauge and the stream of the living Home take one answer, for ten minutes; a failure is not kept.
+let kept = null;
+export function latestWords(read = fetchLatestGematriaWords2029, now = Date.now()) {
+  if (!kept || now - kept.at > 600000) { const mine = { at: now, answer: read() }; kept = mine; mine.answer.catch(() => { if (kept === mine) kept = null; }); }
+  return kept.answer;
+}
+export const gaugeReaders2029 = Object.freeze({
+  pulse: () => readResearchPulse(168),
+  today: () => readResearchPulse(24),
+  trends: () => readResearchPulse(TREND_HOURS),
+  words: () => latestWords(),
+  findings: ({ scope, value }) => readFindings(scope, scope === "all" ? null : value).then(findingsModel),
+  list: ({ value }) => readFindingsList(value, { limit: 40 }).then(findingsListModel),
+  rhythm: () => readCommunityRhythm(rhythmAnchor()),
+});

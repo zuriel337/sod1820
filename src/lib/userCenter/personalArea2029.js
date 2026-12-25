@@ -6,10 +6,11 @@
 // so with the real reason; it is never a dead tile.
 import { WRITER_PERSONAL_MODULES, writerPersonalHref } from "./writerPersonal2029.js";
 
+// The order is the owner's (072593a4, ZURIEL 24.12.2026): first what a person came back for, their research; the account and its settings come last.
 export const PERSONAL_GROUPS = Object.freeze([
-  { id: "me", title: "החשבון והדף שלי", hue: "me" },
-  { id: "research", title: "המחקר והמסע", hue: "research" },
+  { id: "research", title: "המחקרים, הצפנים והמסעות שלי", hue: "research" },
   { id: "connect", title: "קשר ועדכונים", hue: "connect" },
+  { id: "me", title: "החשבון והדף שלי", hue: "me" },
   { id: "account", title: "קרדיטים וגישה", hue: "account" },
 ]);
 

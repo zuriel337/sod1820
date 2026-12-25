@@ -814,7 +814,7 @@
 .sod29-contact-suggest>span:first-child{color:var(--s29-muted);font-size:var(--s29-type-micro)}
 .sod29-contact-suggest strong{margin-inline:auto 8px}
 .sod29-contact-privacy{margin:0;color:var(--s29-muted);font-size:var(--s29-type-micro);line-height:1.6}
-.sod29-contact-back{justify-self:start;border:0;background:transparent;color:var(--s29-accent-text);font:inherit;font-weight:800;cursor:pointer;padding:4px 0}
+.sod29-contact-back{justify-self:start;border:0;background:transparent;color:var(--s29-accent-text);font:inherit;font-weight:800;cursor:pointer;padding:0;min-height:44px}
 .sod29-contact-error{color:var(--s29-danger,var(--s29-accent));font-size:var(--s29-type-micro);font-weight:800}
 @media(max-width:640px){.sod29-contact-choice-grid,.sod29-contact-row{grid-template-columns:1fr}}
 

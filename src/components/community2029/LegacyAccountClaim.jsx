@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from "react";
+import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { claimLegacyContributor, isLegacyContributorId } from "../../lib/community/legacyClaim.js";
@@ -44,7 +45,7 @@ export default function LegacyAccountClaim({ contributorId, embedded = false, on
   };
   const Title = embedded ? "h3" : "h1";
   return <section className={`sod29-community-claim${embedded ? " sod29-community-claim--embedded" : ""}`} aria-label="תביעת חשבון ישן">
-    {!embedded ? <Link className="sod29-community-text-action" to={back}>→ חזרה לקהילה</Link> : null}
+    {!embedded ? <Link className="sod29-community-text-action" to={back}><NavigationIcon2029 name="back" size={18} /> חזרה לקהילה</Link> : null}
     {!embedded ? <><Title>אימות החשבון הישן</Title><p>ההודעות והלייקים מהצ׳אט הישן נשמרו. מחברים אותם לחשבון הנוכחי באמצעות המייל המאומת ששימש אז.</p></> : null}
     {known?.name ? <div className="sod29-community-claim-person"><strong>{known.name}</strong></div> : null}
     {!valid ? <p role="alert">הקישור אינו תקין. פתחו את הפרופיל מתוך הודעה ישנה ונסו שוב.</p> : null}

@@ -54,6 +54,7 @@ test("878 opens the Number window from both World entries, and the ways on sit i
   const drawer = read("src/components/number2029/NumberDrawer2029.jsx"), core = read("src/components/number2029/NumberCore2029.jsx"), actions = read("src/components/experience2029/ResearchActions2029.jsx");
   // ZURIEL 24.12.2026: the calculator only calculates; save, research and pin sit at the foot of the number window, next to World and full page.
   assert.doesNotMatch(read("src/pages/CalculatorPro2029Page.jsx") + read("src/components/gematria2029/CalculatorDiamond2029.jsx"), /ResearchActions2029|number\.window\./);
+  assert.doesNotMatch(actions, /researchWorkspaceActive|isAdmin/, "research and pin answer every signed-in member, on every page");
   assert.equal((drawer.match(/<ResearchActions2029 [^>]*personalOnly/g) || []).length, 2, "an expression with its method, or the number alone");
   assert.match(core, /\{compact \? personalActions : null\}\s*\{compact \? <footer/);
   assert.equal((drawer.match(/rememberCalculator\(rememberDeparture\?\.\(/g) || []).length, 3, "Back from the page, from the World and from a topic or a river reopens the calculator at the exact place");

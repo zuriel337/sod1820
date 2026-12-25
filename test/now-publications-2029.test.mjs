@@ -134,12 +134,14 @@ test("series previews (same Home reader) keep every approved series present even
   assert.equal(nowModels(rows(dup))[0].seriesKey, "messages-from-righteous");
 });
 
-test("the words of the message are shown (Or HaGeula as text only, ZURIEL 19.11.2026); unverified source rows stay two lines", () => {
+test("the words of the message are shown (Or HaGeula as text only, ZURIEL 19.11.2026); unverified source rows show the whole message (ZURIEL 25.12.2026)", () => {
   const gen = nowExcerpt({ unverified: false, title: "מסר מאור הגאולה", fullText: "מילות המסר עצמן שנמשכות הלאה", summary: "" });
   assert.equal(gen.excerpt, "מילות המסר עצמן שנמשכות הלאה"); assert.equal(gen.excerptIsLead, false);
   const lead = nowExcerpt({ unverified: false, title: "פתיחה של המסר…", fullText: "פתיחה של המסר ועוד המשך ארוך", summary: "" });
   assert.equal(lead.excerptIsLead, true, "text that starts with the title replaces it, no repetition");
-  assert.deepEqual(nowExcerpt({ unverified: true, title: "t", fullText: "ארוך מאוד", summary: "" }), { excerpt: "", excerptIsLead: false });
+  // ZURIEL 25.12.2026: the community's own messages are shown whole, an unverified group arrival included (it stays labelled unverified by its row).
+  assert.deepEqual(nowExcerpt({ unverified: true, title: "t", fullText: "ארוך מאוד", summary: "" }), { excerpt: "ארוך מאוד", excerptIsLead: false });
+  assert.equal(nowExcerpt({ title: "t", fullText: "א".repeat(2000), summary: "" }).excerpt.length, 1200);
   assert.equal(nowExcerpt({ unverified: false, title: "קצר", fullText: "קצר", summary: "" }).excerpt, "");
   const id = "9d4e6b80-f52b-4461-9231-ca30f37f0db9";
   const ch = publicChannelToSystemItem({ id, channel: "or-geula", status: "live", page_only: false, created_at: "2026-11-03T09:49:00Z", text: "הגאולה קרובה ויש להתחזק בכל יום", image_url: MP4 });
@@ -392,4 +394,29 @@ test("Now keeps the canonical title and source links even for equal media, inclu
   assert.equal(models[0].excerpt, "");
   assert.equal(models[0].fullText, url);
   assert.equal(models[1].excerpt, items[1].fullText);
+});
+
+test("the site's own publications stand above the community's raw group rows, nothing hidden and each part in its own order", async () => {
+  const { buildNowEntries, ownFirst } = await import("../src/lib/nowPublications2029.js");
+  const group = (id, source) => ({ id, unverified: true, sourceName: source, at: "2026-12-25T10:00:00Z" });
+  const own = id => ({ id, unverified: false, sourceName: "site", at: "2026-12-25T09:00:00Z" });
+  const models = [group("g1", "תורת הרמז"), group("g2", "תורת הרמז"), own("p1"), group("g3", "בלייז"), own("p2")];
+  const entries = buildNowEntries(models);
+  const ids = entries.flatMap(entry => entry.kind === "run" ? entry.models.map(model => model.id) : [entry.model.id]);
+  assert.deepEqual(ids, ["p1", "p2", "g1", "g2", "g3"]);
+  assert.equal(entries.filter(entry => entry.kind === "run").length, 1);
+  assert.deepEqual(ownFirst([]), []);
+});
+
+test("a channel announcement links to a post only when that post is a loaded, published post (a draft is not a destination, ZURIEL 25.12.2026)", () => {
+  const announce = (id, slug) => publicChannelToSystemItem({ id: `20000000-0000-4000-8000-00000000000${id}`, channel: "site-news", status: "live", page_only: false,
+    created_at: "2026-11-03T12:00:00Z", text: `פוסט חדש: ${slug}`, link_url: `https://sod1820.co.il/post/${slug}` });
+  const published = nowModels(rows([postRowToWorldUpdate(post(1)), announce(1, "p1"), announce(2, "draft-post")].filter(Boolean)));
+  const byText = text => published.find(model => model.title?.includes(text) || model.fullText?.includes(text));
+  const ok = byText("p1"), draft = byText("draft-post");
+  assert.ok(ok && draft, "both announcements are in the stream");
+  assert.equal(ok.href, "/post/p1", "the announcement keeps its link when the post (an older one at its own root path) is loaded and published");
+  assert.equal(draft.href, null);
+  assert.equal(draft.postUnproven, true);
+  assert.ok(draft.fullText.includes("draft-post"), "the message text stays readable");
 });

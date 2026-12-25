@@ -459,11 +459,11 @@ html[data-study=ink] #root .sod29-root.royal-shell[data-room=community]:has(#com
 /* Reserve the entrance when artwork and Hall are still loading. */
 html[data-palace337] .royal-shell .review337 {display:flow-root}
 html[data-palace337] .royal-shell .gates-loading337 {
- display:block;min-block-size:clamp(440px,138vw,600px);padding-block-start:26px;
+ display:block;box-sizing:border-box;min-block-size:calc(clamp(340px,102vw,480px) + 230px);margin-block:8px 18px;padding-block-start:26px;
  color:var(--gold);font-weight:600;text-align:center
 }
 @media(min-width:760px) {
- html[data-palace337] .royal-shell .gates-loading337 {min-block-size:350px}
+ html[data-palace337] .royal-shell .gates-loading337 {min-block-size:726px;margin-block:18px 26px}
 }
 /* ZURIEL 23.12.2026: the golden horizon, one thin arc of light over violet that is almost black, so the messages stay easy to read (before it: space-community*.webp and palace-community*.webp, kept). The conversation keeps a quiet ground. */
 html[data-study=ink] #root#root .sod29-root.royal-shell[data-room=community]:not([data-light=light],[data-light=parchment]):has(#community-new-chat){--q-base:#07040e;--pc-base:#07040e}

@@ -177,7 +177,7 @@ export function keep({ storage, principal, bucket = 'library', entity }) {
   if (mine.length >= GUEST_LIMIT) return { ok: false, issue: 'limit' };
   try { writeRecord(storage, guestKey, GUEST, [...record.items.filter(r => rowId(r) !== id), row], record.extras); }
   catch (error) { return { ok: false, issue: /quota/i.test(String(error?.name || error?.message)) ? 'quota' : 'blocked' }; }
-  return { ok: true, first: !mine.length };
+  return { ok: true, first: !mine.length, count: mine.length + 1 };
 }
 export const kept = ({ storage, principal }) => principal === GUEST ? readGuest(storage).items.filter(r => !r.asked).map(row => ({ id: rowId(row), ...plain(row) })) : [];
 

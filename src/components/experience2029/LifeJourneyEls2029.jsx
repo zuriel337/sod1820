@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 import { supabase } from "../../lib/supabase.js";
 import { els2029ReplaySelectionKey } from "../../lib/research/els2029ReplayClient.js";
 import {
@@ -110,7 +111,7 @@ export default function LifeJourneyEls2029({ name, context, onVerified, onReturn
         <span>els_automatic_research_plan_v1</span>
       </div>
       <div className="person-journey-capability-nav">
-        <button type="button" onClick={onReturn}>חזרה מדויקת למסע החיים</button>
+        <button type="button" onClick={onReturn}><NavigationIcon2029 name="back" size={18} /> חזרה מדויקת למסע החיים</button>
         <p>התוכנית הוכנה לשם שנבחר בלבד. בני משפחה אחרים לא נסרקים אוטומטית.</p>
       </div>
 

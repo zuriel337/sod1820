@@ -21,11 +21,16 @@ test('one settled operation sends once, with the occurrence account and no expre
  c.token='account-B';done();done();assert.equal(c.sent.length,1);assert.equal(c.sent[0].context.auth.token,'account-A');
  assert.ok(!JSON.stringify(c.sent).includes('private'));assert.match(c.sent[0].body.props.operation_id,/^[0-9a-f-]{36}$/);
 });
-test('separate real operations get different IDs; bot and privacy mode suppress collection',()=>{
+test('separate real operations get different IDs; a bot is not counted; private research is counted without the word',()=>{
  const c=client();c.activity.recordSiteActivity('search');c.activity.recordSiteActivity('search');
  assert.notEqual(c.sent[0].body.props.operation_id,c.sent[1].body.props.operation_id);
- c.bot=true;c.activity.recordSiteActivity('search');c.bot=false;c.anon=true;c.activity.recordSiteActivity('search');assert.equal(c.sent.length,2);
- c.anon=false;const done=c.activity.startSiteActivity('compute');c.anon=true;done();assert.equal(c.sent.length,2,'opt-out during computation suppresses result');
+ c.bot=true;c.activity.recordSiteActivity('search');c.bot=false;assert.equal(c.sent.length,2);
+ // ZURIEL 25.12.2026: in private research the counting goes on, without the word.
+ const wordId='22222222-2222-4222-8222-222222222222';
+ c.activity.recordSiteActivity('select',{wordId});assert.equal(c.sent[2].body.props.word_id,wordId);
+ c.anon=true;c.activity.recordSiteActivity('select',{wordId});assert.equal(c.sent.length,4);assert.ok(!('word_id' in c.sent[3].body.props));
+ c.anon=false;const done=c.activity.startSiteActivity('select',{wordId});c.anon=true;done();
+ assert.equal(c.sent.length,5);assert.ok(!('word_id' in c.sent[4].body.props),'private research turned on during the operation drops the word');
 });
 test('worker-compatible action contract separates typing/search/compute/selection and rejects free text',()=>{
  for(const event of ['typing','search','compute','select','save','share','view']){

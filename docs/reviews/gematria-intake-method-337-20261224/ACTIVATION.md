@@ -72,9 +72,9 @@
 | `02-rollback.sql` | `9a3ea599a66d63844917df9cc669cf0f59c8398b22deb04945d1d922e673a019` |
 | `03-verify.sql` | `4319a3af719da5f891c3368b81ad6eeeb6f6f5dc0168a9a2b82ed69a463a0e13` |
 | `index.ts` | `37ebbbefce5703645cf2ecfdf4214a02116d451bd7384dfca6453b5b58e3d769` |
-| `gematriaIntake.generated.js` | `e17aa15f3b7a669dc8e61daf5b2c6c7fd8e00a9b7a186d3274af9c479674a9e1` |
+| `gematriaIntake.generated.js` | `28f9fc9df2ef80043f71106d1446ad40c8b9a8682f40abc31704b4bb85518c5e` |
 
-הקוד שנכנס ל־main: שני קובצי הפונקציה, `src/lib/analysisFlow.js` (קריאת שיטה שנכתבה אחרי המספר), `src/lib/research/gematriaIntake2029.js`, `scripts/package-gematria-intake.mjs`, הבדיקות והתיקייה הזאת.
+הקוד שנכנס ל־main: שני קובצי הפונקציה, `src/lib/analysisFlow.js` (קריאת שיטה שנכתבה אחרי המספר), `supabase/functions/_shared/gematriaIntake.source.js`, `scripts/package-gematria-intake.mjs`, הבדיקות והתיקייה הזאת.
 
 ## מה השתנה בהכנה האחרונה
 
