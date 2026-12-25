@@ -26,6 +26,8 @@ async function open({ refuse = false, syncStatus = "synced" } = {}) {
   const commit = op => { box.state = applyResearchOps(box.state, [op]); return true; };
   const research = () => ({ ...box.state, syncStatus: box.syncStatus, syncPending: box.syncPending,
     addCollection: name => { if (refuse) return null; const id = `c${++box.n}`; return commit(makeResearchOp("collection_add", { collection: { id, name } })) && id; },
+    updateCollection: (id, patch) => !refuse && commit(makeResearchOp("collection_update", { id, patch })),
+    removeCollection: id => !refuse && commit(makeResearchOp("collection_remove", { id })),
     assignCollection: (itemId, coll) => { const item = box.state.saved.find(row => row.id === itemId);
       return !refuse && !!item && commit(makeResearchOp("collection_assign", { entity_type: item.type, entity_ref: entityRef(item), coll_id: coll })); } });
   box.draw = () => React.act(async () => root.render(React.createElement(React.Fragment, null,
@@ -82,4 +84,30 @@ test("nothing is called saved before the account has it, and a refusal is said",
   const refused = await open({ refuse: true });
   await refused.type("א"); await refused.submit();
   assert.match(refused.host.textContent, /האוסף לא נוצר/);
+});
+
+const press = async (box, name) => { const button = [...box.host.querySelectorAll("details button")].find(node => node.textContent === name); assert.ok(button, name);
+  await React.act(async () => button.click()); await box.draw(); };
+const rename = async (box, text) => { await press(box, "שינוי שם"); const input = box.host.querySelector("details input");
+  await React.act(async () => { Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set.call(input, text); input.dispatchEvent(new window.Event("input", { bubbles: true })); });
+  await React.act(async () => box.host.querySelector("details form").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }))); await box.draw(); };
+
+test("a collection gets a new name, never one that is taken", async () => {
+  const box = await open();
+  for (const name of ["משיח", "גאולה"]) { await box.type(name); await box.submit(); }
+  await rename(box, " אור  הגאולה ");
+  assert.deepEqual(box.state.collections.map(c => c.name), ["אור הגאולה", "גאולה"]);
+  await rename(box, "גאולה");
+  assert.deepEqual(box.state.collections.map(c => c.name), ["אור הגאולה", "גאולה"]);
+  assert.match(box.host.querySelector("details").textContent, /כבר יש אוסף בשם הזה/);
+});
+
+test("removing a collection asks first and keeps its items saved", async () => {
+  const box = await open();
+  await box.type("משיח"); await box.submit(); await box.choose(0, "c1");
+  await press(box, "מחיקה");
+  assert.equal(box.state.collections.length, 1, "the first press only asks");
+  await press(box, "ביטול"); await press(box, "מחיקה"); await press(box, "מחיקת האוסף");
+  assert.equal(box.state.collections.length, 0);
+  assert.deepEqual(box.state.saved.map(item => [item.id, item.coll ?? null]), [["phrase:משיח", null], ["number:424", null]]);
 });

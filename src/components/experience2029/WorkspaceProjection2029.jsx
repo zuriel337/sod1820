@@ -30,6 +30,7 @@ import { PATH_AUTOSAVE_TEXT } from "../../lib/research/pathSaveText2029.js";
 
 // Read when the personal area is open, so the frame that every page loads keeps its weight.
 const SavedStrip2029 = React.lazy(() => import("./SavedStrip2029.jsx"));
+const SyncTrouble2029 = React.lazy(() => import("./SyncTrouble2029.jsx"));
 
 // Native personal routes have one existing source. An unbuilt module never falls back to another product runtime.
 const PERSONAL_2029_MODULES = new Set(WRITER_PERSONAL_MODULES.map(([id]) => id));
@@ -75,7 +76,7 @@ export function ResearchStateSections({ research, go, onInspect, onOpenNumber, o
   const collections = Array.isArray(research?.collections) ? research.collections : [];
   const saved = Array.isArray(research?.saved) ? research.saved : [];
   if (["auth_loading","loading"].includes(syncStatus)) return <FrameState kind="loading" title="קורא את השמורים מהחשבון">תוכן שטרם נקרא אינו רשימה ריקה.</FrameState>;
-  if (["error","conflict","local_error","local_recovery_required"].includes(syncStatus)) return <FrameState kind="error" title="לא ניתן לקרוא את השמורים מהחשבון כרגע" action={<button type="button" className="sod29-action" onClick={()=>research.retryResearchSync?.()}>ניסיון סנכרון נוסף</button>}>זה לא אומר שאין שמורים. לא התקבל אישור מהשרת ולא הוחלף מידע בחשבון; המידע המקומי נשמר.</FrameState>;
+  if (["error","conflict","local_error","local_recovery_required"].includes(syncStatus)) return <React.Suspense fallback={<FrameState kind="loading" title="בודק את מצב הסנכרון">המידע שנשמר במכשיר לא נמחק.</FrameState>}><SyncTrouble2029 research={research} /></React.Suspense>;
   return (
     <div className="sod29-workspace-research-state" data-research-state-source="ResearchProvider" data-research-sync={syncStatus}>
       <ElsResearchActivity2029 />

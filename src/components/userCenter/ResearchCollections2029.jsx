@@ -1,5 +1,5 @@
 // Collections of the personal library (12.5): create one, and put a saved item in it. ResearchProvider owns the data and its sync;
-// this only calls addCollection and assignCollection, which had no caller. An item is in one collection, as in the data today.
+// this only calls addCollection, updateCollection, removeCollection and assignCollection. An item is in one collection, as in the data today.
 // `empty` is what the page shows when there are none.
 import React, { useId, useState } from "react";
 
@@ -19,6 +19,37 @@ export function CollectionPicker2029({ item, research }) {
     <option value="">ללא אוסף</option>
     {collections.map(collection => <option key={collection.id} value={collection.id}>{collection.name}</option>)}
   </select>{failed ? <small role="status">השיוך לא נשמר. נסו שוב.</small> : null}</>;
+}
+
+// Inside one opened collection: its name, and its removal. Removing takes away the collection only; its items stay saved, as the reducer does.
+function CollectionEdit2029({ collection, others, research }) {
+  const id = useId();
+  const [mode, setMode] = useState(""), [name, setName] = useState(collection.name), [note, setNote] = useState("");
+  const close = text => { setMode(""); setNote(text); };
+  const rename = event => {
+    event.preventDefault();
+    const clean = nameOf(name).slice(0, NAME_MAX);
+    if (!clean) return;
+    if (others.some(other => same(other.name, clean))) { setNote("כבר יש אוסף בשם הזה."); return; }
+    if (clean === collection.name) { close(""); return; }
+    if (research?.updateCollection?.(collection.id, { name: clean })) close("השם שונה."); else setNote("השם לא שונה. נסו שוב.");
+  };
+  if (mode === "rename") return <form className="sod29-actions" onSubmit={rename}>
+    <input id={id} aria-label={`שם חדש לאוסף ${collection.name}`} value={name} maxLength={NAME_MAX} autoFocus onChange={event => { setName(event.target.value); setNote(""); }} />
+    <button type="submit" className="sod29-action" disabled={!nameOf(name)}>שמירת השם</button>
+    <button type="button" className="sod29-workspace-unfollow" onClick={() => { setName(collection.name); close(""); }}>ביטול</button>
+    <small role="status">{note}</small>
+  </form>;
+  if (mode === "remove") return <div className="sod29-actions" role="group" aria-label={`מחיקת האוסף ${collection.name}`}>
+    <small>האוסף יימחק. הפריטים שבו נשארים שמורים.</small>
+    <button type="button" className="sod29-action" onClick={() => { if (!research?.removeCollection?.(collection.id)) close("האוסף לא נמחק. נסו שוב."); }}>מחיקת האוסף</button>
+    <button type="button" className="sod29-workspace-unfollow" autoFocus onClick={() => close("")}>ביטול</button>
+  </div>;
+  return <div className="sod29-actions">
+    <button type="button" className="sod29-workspace-unfollow" onClick={() => { setName(collection.name); setNote(""); setMode("rename"); }}>שינוי שם</button>
+    <button type="button" className="sod29-workspace-unfollow" onClick={() => { setNote(""); setMode("remove"); }}>מחיקה</button>
+    <small role="status">{note}</small>
+  </div>;
 }
 
 export default function ResearchCollections2029({ research, onOpen, empty = null }) {
@@ -53,6 +84,7 @@ export default function ResearchCollections2029({ research, onOpen, empty = null
           {items.length ? <ul className="sod29-workspace-list">{items.map(item => <li key={item.id}>
             <button type="button" className="sod29-workspace-follow-open" onClick={() => onOpen?.(item)}>{item.title || "פתח פריט שמור"}</button></li>)}</ul>
             : <small>האוסף ריק. בוחרים אוסף ליד כל פריט שמור.</small>}
+          <CollectionEdit2029 collection={collection} others={collections.filter(other => other.id !== collection.id)} research={research} />
         </details></li>;
       })}
     </ul> : empty}
