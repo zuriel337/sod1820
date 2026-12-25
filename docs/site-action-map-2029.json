@@ -1268,6 +1268,32 @@
    "hook": "[data-action-id=\"hall.try\"]"
   },
   {
+   "id": "hall.tool",
+   "shown": "{tool}",
+   "name": "{tool}",
+   "textKey": "action.hall.tool",
+   "owner": "src/components/heichal/royal20/Palace.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/heichal",
+   "many": true,
+   "hook": "[data-action-id=\"hall.tool\"]"
+  },
+  {
+   "id": "hall.tools",
+   "shown": "מה עושים בכל {tool}",
+   "name": "מה עושים בכל {tool}",
+   "textKey": "action.hall.tools",
+   "owner": "src/components/heichal/royal20/Palace.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/heichal",
+   "many": true,
+   "hook": "[data-action-id=\"hall.tools\"]"
+  },
+  {
    "id": "hall.wing",
    "shown": "{wing}",
    "name": "{wing}",
@@ -3019,6 +3045,8 @@
     "פתיחת הספר המסע לשער החמישים של ציון דוד סיבוני"
    ],
    "tests": [
+    "test/admin-command-room-337.browser.mjs",
+    "test/admin-decision-centre-337.browser.mjs",
     "test/admin-home-dock-2029.browser.mjs",
     "test/admin-place-approvals-337.browser.mjs",
     "test/adsense-gating-2029.test.mjs",
@@ -3028,9 +3056,7 @@
     "test/ahavat-count-spatial-source-2029.browser.test.mjs",
     "test/ahavat-letter-continuous-study-2029.browser.test.mjs",
     "test/ahavat-letter-guided-exploration-2029.browser.test.mjs",
-    "test/ahavat-letter-source-comparison-2029.browser.test.mjs",
-    "test/ahavat-letter-spatial-acceptance-2029.browser.test.mjs",
-    "test/ahavat-letter-visual-workspace-2029.browser.test.mjs"
+    "test/ahavat-letter-source-comparison-2029.browser.test.mjs"
    ]
   },
   {
@@ -5730,6 +5756,7 @@
     "תלת־ממד"
    ],
    "tests": [
+    "test/admin-command-room-337.browser.mjs",
     "test/community-stats-337.browser.mjs",
     "test/edge-security-probe-20261126.test.mjs",
     "test/keep-reading-place-2029.browser.mjs",
@@ -8056,6 +8083,7 @@
    ],
    "tests": [
     "test/action-access-337.test.mjs",
+    "test/admin-decision-centre-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/check-site-visual-receipt.test.cjs",
     "test/cipher-save-reopen-337.browser.mjs",
@@ -8065,8 +8093,7 @@
     "test/edge-security-probe-20261126.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
     "test/els-2029-matrix-profile-switch.test.mjs",
-    "test/els-2029-raziel-consumer.test.mjs",
-    "test/els-2029-research-bar.test.mjs"
+    "test/els-2029-raziel-consumer.test.mjs"
    ]
   },
   {
@@ -8250,6 +8277,7 @@
    ],
    "tests": [
     "test/action-access-337.test.mjs",
+    "test/admin-decision-centre-337.browser.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
     "test/community-royal-tour6-337.test.mjs",
@@ -8259,8 +8287,7 @@
     "test/els-2029-raziel-consumer.test.mjs",
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
-    "test/els-saved-cipher-owner-actions.test.mjs",
-    "test/footer-2029.test.mjs"
+    "test/els-saved-cipher-owner-actions.test.mjs"
    ]
   },
   {
@@ -9064,45 +9091,60 @@
    ],
    "rpcs": [
     "add_contribution",
+    "add_guest_community_message",
     "admin_2029_analytics",
     "admin_ai_cost",
     "admin_ai_pulse",
     "admin_ai_rate",
     "admin_ai_recent",
+    "admin_attention_feed_v2",
     "admin_command_center",
     "admin_community_verification_v1",
     "admin_entries_daily",
     "admin_pending_contributions",
+    "admin_pending_hints",
     "admin_real_traffic",
     "admin_realtime_now",
     "admin_recommendation_review",
     "admin_retention",
     "admin_set_community_verified_v1",
+    "admin_suggestion_decide",
     "admin_suggestions_list",
     "admin_system_health",
     "admin_user_journey",
     "admin_users_overview",
     "ai_signal",
+    "approve_community_hint",
     "approve_contribution",
     "award_share_credit",
     "claim_daily_credit",
     "claim_my_founding_grants",
     "claim_research_lead",
     "claim_wa_activity_credits",
+    "community_admin_reports",
     "community_anchor_merge_v1",
     "community_claimed_contributors",
     "community_feed_page_v2",
+    "community_guest_review",
+    "community_guest_unreviewed",
     "community_like_anchor_v1",
     "community_reply_counts",
+    "community_resolve_report",
     "community_thread_updates",
+    "community_tree_hint_set",
+    "community_tree_hints_by_number",
+    "community_tree_hints_list",
     "community_verified_user_ids_v1",
     "get_work_log_current",
     "ingest_event",
     "link_identity",
     "link_visitor_identity",
     "moderate_contribution",
+    "moderate_els_matrix",
+    "my_community_hint_status_v1",
     "notification_prefs_guest_get_v1",
     "record_referral",
+    "reject_community_hint",
     "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
@@ -9112,6 +9154,7 @@
     "channel_updates.insert",
     "channel_updates.update",
     "chat_messages.insert",
+    "community_hints.insert",
     "contact_messages.insert",
     "contact_messages.update",
     "gallery_images.delete",
@@ -9142,10 +9185,18 @@
     "users.update"
    ],
    "buttons": [
-    "שאל"
+    "הבא בתדריך",
+    "חזרה",
+    "חזרה לחדר המפקדה",
+    "סגירה",
+    "פירוט ומקור",
+    "שאל",
+    "✕"
    ],
    "tests": [
     "test/admin-center-2029.test.mjs",
+    "test/admin-command-room-2029.test.mjs",
+    "test/admin-decision-centre-337.test.mjs",
     "test/context-navigation-links-2029.test.mjs",
     "test/edge-security-probe-20261126.test.mjs",
     "test/measurement-identity-20261115.test.mjs",
@@ -9154,9 +9205,7 @@
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-full-account-transport.test.mjs",
     "test/public-reading-release-2029.test.mjs",
-    "test/raziel-canonical-navigation-actions.test.mjs",
-    "test/river16-public-2029.test.mjs",
-    "test/royal-integration-337.test.mjs"
+    "test/raziel-canonical-navigation-actions.test.mjs"
    ]
   },
   {
@@ -9196,6 +9245,7 @@
     "פתיחה"
    ],
    "tests": [
+    "test/admin-decision-centre-337.browser.mjs",
     "test/admitted-numbers-2029.test.mjs",
     "test/ahavat-count-spatial-source-2029.browser.test.mjs",
     "test/ahavat-letter-spatial-acceptance-2029.browser.test.mjs",
@@ -9206,8 +9256,7 @@
     "test/article-first-critical-css-2029.test.mjs",
     "test/books-wide-dual-experience-2029.browser.test.mjs",
     "test/central-els-hint-media-world-2029.browser.test.mjs",
-    "test/central-shell-alignment-2029.browser.py",
-    "test/central-topbar-menu-completion-2029.browser.py"
+    "test/central-shell-alignment-2029.browser.py"
    ]
   }
  ],
@@ -9265,7 +9314,8 @@
     "/",
     "/community",
     "/community/chat",
-    "/community/researcher/:slug"
+    "/community/researcher/:slug",
+    "/admin"
    ],
    "tests": [
     "test/public-reading-full-account-transport.test.mjs",
@@ -9859,7 +9909,8 @@
     "/",
     "/community",
     "/community/chat",
-    "/community/researcher/:slug"
+    "/community/researcher/:slug",
+    "/admin"
    ],
    "tests": [
     "test/public-reading-full-account-transport.test.mjs"
@@ -9871,9 +9922,12 @@
     "/",
     "/community",
     "/community/chat",
-    "/community/researcher/:slug"
+    "/community/researcher/:slug",
+    "/admin"
    ],
    "tests": [
+    "test/admin-decision-centre-337.browser.mjs",
+    "test/admin-place-approvals-337.browser.mjs",
     "test/public-reading-full-account-transport.test.mjs"
    ]
   },
@@ -10056,7 +10110,8 @@
     "/",
     "/community",
     "/community/chat",
-    "/community/researcher/:slug"
+    "/community/researcher/:slug",
+    "/admin"
    ],
    "tests": [
     "test/public-reading-full-account-transport.test.mjs"
@@ -10068,7 +10123,8 @@
     "/",
     "/community",
     "/community/chat",
-    "/community/researcher/:slug"
+    "/community/researcher/:slug",
+    "/admin"
    ],
    "tests": [
     "test/public-reading-full-account-transport.test.mjs"
@@ -10080,7 +10136,8 @@
     "/",
     "/community",
     "/community/chat",
-    "/community/researcher/:slug"
+    "/community/researcher/:slug",
+    "/admin"
    ],
    "tests": [
     "test/public-reading-full-account-transport.test.mjs"
@@ -10904,14 +10961,14 @@
     "/admin"
    ],
    "tests": [
+    "test/admin-command-room-337.browser.mjs",
     "test/admin-home-dock-2029.browser.mjs",
     "test/community-calculator-runtime-2029.test.mjs",
     "test/community-stats-337.browser.mjs",
     "test/m0a-db-permissions-contract.test.mjs",
     "test/m0d-world-candidate-visible.browser.mjs",
     "test/now-pulse-line-2029.test.mjs",
-    "test/sitewide-statistics-rollout.test.mjs",
-    "test/trends-window-transport-337.test.mjs"
+    "test/sitewide-statistics-rollout.test.mjs"
    ]
   },
   "research_state_apply_ops_v1": {
@@ -11356,7 +11413,8 @@
     "/books",
     "/book/:slug",
     "/book/:slug/*",
-    "/code"
+    "/code",
+    "/admin"
    ],
    "tests": [
     "test/els-public-auto.test.mjs",
@@ -11830,7 +11888,9 @@
     "/2029/control",
     "/admin"
    ],
-   "tests": []
+   "tests": [
+    "test/admin-decision-centre-337.browser.mjs"
+   ]
   },
   "admin_system_health": {
    "routes": [
@@ -11895,11 +11955,19 @@
    ],
    "tests": []
   },
-  "admin_command_center": {
+  "admin_attention_feed_v2": {
    "routes": [
     "/admin"
    ],
    "tests": []
+  },
+  "admin_command_center": {
+   "routes": [
+    "/admin"
+   ],
+   "tests": [
+    "test/admin-decision-centre-337.browser.mjs"
+   ]
   },
   "admin_community_verification_v1": {
    "routes": [
@@ -11914,6 +11982,7 @@
     "/admin"
    ],
    "tests": [
+    "test/admin-command-room-337.browser.mjs",
     "test/raziel-ordinary-route-contract.test.mjs"
    ]
   },
@@ -11922,8 +11991,18 @@
     "/admin"
    ],
    "tests": [
+    "test/admin-command-room-337.browser.mjs",
+    "test/admin-decision-centre-337.browser.mjs",
     "test/admin-place-approvals-337.browser.mjs",
     "test/admin-place-approvals-337.test.mjs"
+   ]
+  },
+  "admin_pending_hints": {
+   "routes": [
+    "/admin"
+   ],
+   "tests": [
+    "test/admin-decision-centre-337.browser.mjs"
    ]
   },
   "admin_real_traffic": {
@@ -11958,6 +12037,14 @@
     "test/community-verified-badge-2029.test.mjs"
    ]
   },
+  "admin_suggestion_decide": {
+   "routes": [
+    "/admin"
+   ],
+   "tests": [
+    "test/admin-decision-centre-337.browser.mjs"
+   ]
+  },
   "admin_user_journey": {
    "routes": [
     "/admin"
@@ -11970,13 +12057,34 @@
    ],
    "tests": []
   },
+  "approve_community_hint": {
+   "routes": [
+    "/admin"
+   ],
+   "tests": []
+  },
   "approve_contribution": {
    "routes": [
     "/admin"
    ],
    "tests": [
+    "test/admin-decision-centre-337.browser.mjs",
     "test/admin-place-approvals-337.browser.mjs"
    ]
+  },
+  "community_admin_reports": {
+   "routes": [
+    "/admin"
+   ],
+   "tests": [
+    "test/admin-decision-centre-337.browser.mjs"
+   ]
+  },
+  "community_resolve_report": {
+   "routes": [
+    "/admin"
+   ],
+   "tests": []
   },
   "get_work_log_current": {
    "routes": [
@@ -11991,7 +12099,22 @@
     "/admin"
    ],
    "tests": [
+    "test/admin-decision-centre-337.browser.mjs",
     "test/admin-place-approvals-337.browser.mjs"
+   ]
+  },
+  "my_community_hint_status_v1": {
+   "routes": [
+    "/admin"
+   ],
+   "tests": []
+  },
+  "reject_community_hint": {
+   "routes": [
+    "/admin"
+   ],
+   "tests": [
+    "test/admin-decision-centre-337.browser.mjs"
    ]
   }
  },
@@ -12034,9 +12157,9 @@
   "other": {
    "routes": 12,
    "routesWithAnyTest": 11,
-   "rpcs": 77,
-   "tableWrites": 36,
-   "buttonLabels": 107
+   "rpcs": 92,
+   "tableWrites": 37,
+   "buttonLabels": 113
   },
   "services": {
    "routes": 9,

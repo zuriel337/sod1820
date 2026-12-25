@@ -166,8 +166,8 @@ test("one infrastructure for the whole site: a room chooses its drawing, and nev
   for (const file of walk(src)) {
     const rel = file.slice(src.length), s = readFileSync(file, "utf8");
     if (rel.startsWith("components/gauges2029/")) { if (!rel.endsWith("useGaugeFacts2029.js")) assert.doesNotMatch(s, /readers\[|readers\??\.\w+\(/, `${rel}: facts come from useGaugeFacts`); continue; }
-    // The seat, a room's own light, and the one shared answer of the latest expressions. Everything else of the family stays behind the seat.
-    for (const [, name] of s.matchAll(/gauges2029\/(\w+)\.jsx?["']/g)) assert.ok(["RoyalGaugeSlot2029", "HallPulse2029"].includes(name) || name === "gaugeReaders2029" && /gaugeReaders2029\.js"\)\)\.latestWords/.test(s), `${rel} imports ${name}`);
+    // The seat, a room's own seat or light (the Hall, the command room), and the one shared answer of the latest expressions. Everything else of the family stays behind the seat.
+    for (const [, name] of s.matchAll(/gauges2029\/(\w+)\.jsx?["']/g)) assert.ok(["RoyalGaugeSlot2029", "HallPulse2029", "PalacePulse2029"].includes(name) || name === "gaugeReaders2029" && /gaugeReaders2029\.js"\)\)\.latestWords/.test(s), `${rel} imports ${name}`);
   }
   assert.match(read("RoyalGaugeSlot2029.jsx"), /export const gaugeDrawing = load => lazy\(/);
   for (const f of ["RoyalGaugeTop2029.jsx", "RoyalGaugeStage2029.jsx"]) assert.match(read(f), /useGaugeFacts\(screen, \{/, f);

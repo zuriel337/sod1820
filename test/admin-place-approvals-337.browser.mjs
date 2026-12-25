@@ -1,4 +1,4 @@
-// "נשלחו מ״כאן״ ומחכים לך" (337) in a real Chromium against the BUILT public-reading artifact: the real service worker, the real Supabase client and an in-memory
+// What visitors sent and waits for an approval (337), inside the one centre of messages and approvals, in a real Chromium against the BUILT public-reading artifact: the real service worker, the real Supabase client and an in-memory
 // administrator. Nothing leaves the machine and nothing is written to production. A phone in the night palette and a desktop in the day palette:
 // the waiting list shows who wrote, where and what; "אישור" approves the SAME row without a copy, "הסתרה" hides it; a read that failed says so.
 // Run `node scripts/build-public-reading-production.mjs` first.   node --test --test-concurrency=1 test/admin-place-approvals-337.browser.mjs
@@ -24,6 +24,7 @@ async function inbox({ width, palette, broken = false }) {
     const p = url.pathname;
     if (p === "/rest/v1/users") return { body: [{ id: user.id, role: "admin", display_name: "מנהל", username: "admin" }] };
     if (p === "/rest/v1/rpc/admin_pending_contributions") return broken ? { status: 500, body: { message: "unavailable" } } : { body: rows };
+    if (p === "/rest/v1/rpc/community_guest_unreviewed") return { body: [] };   // nothing is held for a review here
     if (p === "/rest/v1/rpc/approve_contribution" || p === "/rest/v1/rpc/moderate_contribution") {
       const sent = JSON.parse(body); calls.push([p.split("/").pop(), sent]); rows = rows.filter(r => r.id !== sent.p_id); return { body: {} };
     }
@@ -47,11 +48,15 @@ for (const [width, palette] of [[390, "dark"], [1440, "light"]]) test(`an admini
   try {
     const list = page.locator("[data-admin-place-approvals]"), rows = list.locator("[data-place-approval]");
     await rows.nth(2).waitFor({ timeout: 30000 });
-    const text = await list.innerText(); for (const word of ["נועה", "דוד", "מרים", "358", "נחש", "ראיתי את המספר הזה היום"]) assert.ok(text.includes(word), `the list shows ${word}`);
+    const text = await list.innerText(); for (const word of ["נועה", "דוד", "מרים", "358", "ראיתי את המספר הזה היום"]) assert.ok(text.includes(word), `the list shows ${word}`);
+    // Read first: the full text, the claim and the place are in the opened row, and only there are the decisions offered.
+    const open = async row => { const head = row.locator(".adm29-item-head"); if (await head.getAttribute("aria-expanded") !== "true") await head.click(); await row.getByRole("button", { name: "אישור", exact: true }).waitFor(); };
+    assert.equal(await rows.getByRole("button", { name: "אישור", exact: true }).count(), 0, "no decision before reading");
+    await open(rows.nth(1)); assert.match(await rows.nth(1).innerText(), /נחש/); assert.equal(await rows.nth(1).locator("[data-decision-place]").getAttribute("href"), "/topic/geula"); await open(rows.first());
     for (const b of await list.getByRole("button").all()) { const r = await b.boundingBox(); assert.ok(r.height >= 44 && r.width >= 44, `a 44px target, got ${JSON.stringify(r)}`); }
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "no sideways scroll");
-    await rows.first().getByRole("button", { name: "אישור" }).click(); await page.waitForFunction(() => document.querySelectorAll("[data-place-approval]").length === 2, null, { timeout: 15000 });
-    await rows.first().getByRole("button", { name: "הסתרה" }).click(); await page.waitForFunction(() => document.querySelectorAll("[data-place-approval]").length === 1, null, { timeout: 15000 });
+    await rows.first().getByRole("button", { name: "אישור", exact: true }).click(); await page.waitForFunction(() => document.querySelectorAll("[data-place-approval]").length === 2, null, { timeout: 15000 });
+    await open(rows.first()); await rows.first().getByRole("button", { name: "הסתרה", exact: true }).click(); await page.waitForFunction(() => document.querySelectorAll("[data-place-approval]").length === 1, null, { timeout: 15000 });
     assert.deepEqual(calls, [["approve_contribution", { p_id: id(1), p_canonical: false, p_project: false }], ["moderate_contribution", { p_id: id(2), p_status: "hidden" }]]);
     assert.deepEqual(errors, []);
   } finally { await close(); }

@@ -34,6 +34,16 @@ export function ReadState({ state, label, children }) {
   return <>{state.loading ? <Reading label={`${label} (מרענן)`} /> : null}{children(state.data)}</>;
 }
 
+// A quiet line that opens in its place. What is inside is built (and read) only once it is opened, so a gate shows its work and not its whole depth.
+export function Fold({ title, id, start = false, seek = false, onOpen, children }) {
+  const [open, setOpen] = useState(start), seen = useRef(false), node = useRef(null);
+  useEffect(() => { if (open && !seen.current) { seen.current = true; onOpen?.(); } }, [open, onOpen]);
+  useEffect(() => { if (seek) node.current?.scrollIntoView({ block: "start" }); }, [seek]);   // asked for by the address: bring it into view
+  return <details ref={node} className="adm29-fold" data-admin-fold={id} open={open} onToggle={event => setOpen(event.currentTarget.open)}>
+    <summary>{title}</summary>{open ? <div className="adm29-fold-body">{typeof children === "function" ? children() : children}</div> : null}
+  </details>;
+}
+
 export const fmt = value => value == null || value === "" || !Number.isFinite(Number(value)) ? "—" : Number(value).toLocaleString("he-IL");
 export const when = value => value && Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "—";
 export const pct = value => value == null || !Number.isFinite(Number(value)) ? "—" : `${(Number(value) * 100).toLocaleString("he-IL", { maximumFractionDigits: 1 })}%`;

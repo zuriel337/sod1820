@@ -1,0 +1,21 @@
+/* The pulse of the palace in the command room: open ground, no box and no border. Every place keeps its size from the first frame, so an answer moves nothing.
+   Under 620px (DRAWN in PalaceGauges2029.jsx) a gauge is one line, a small drawing beside its sentence. */
+.pp337-room{container:pp337 / inline-size;min-inline-size:0}
+.pp337-seat{block-size:352px}.pp337-seat>div{inline-size:100%}
+.pp337{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:88px;inline-size:100%;align-content:start}
+:is(#rg29 #rg29-seat,.pp337-gauge){display:grid;grid-template-columns:100px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;align-items:center;gap:3px 14px;min-inline-size:0;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:start}
+button.pp337-gauge{cursor:pointer}
+.pp337-gauge strong{grid-column:2;align-self:end;font:700 15px/1.3 var(--s29-font-ui,inherit);color:var(--rg-ink)}
+.pp337-gauge small{grid-column:2;align-self:start;font-size:13px;line-height:1.4;color:var(--rg-soft);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.pp337-gauge-draw{grid-column:1;grid-row:1/-1;display:grid;place-items:center;min-inline-size:0}
+button.pp337-gauge:hover small{color:var(--rg-ink)}
+:is(#rg29 #rg29-seat,.pp337-gauge):focus-visible{outline:2px solid var(--s29-focus-ring);outline-offset:3px}
+@container pp337 (min-width:620px){
+  .pp337-seat{block-size:736px}
+  .pp337{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:356px;gap:24px 28px}
+  :is(#rg29 #rg29-seat,.pp337-gauge){grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) 62px;align-content:stretch;justify-items:center;text-align:center;gap:8px}
+  .pp337-gauge :is(strong,small){grid-column:1}.pp337-gauge strong{font-size:17px}.pp337-gauge small{max-inline-size:38ch;font-size:14px}
+  .pp337-gauge-draw{grid-row:2;inline-size:100%;block-size:100%}
+  .pp337-gauge .rg29-svg{inline-size:auto;block-size:auto;max-inline-size:100%;max-block-size:240px}
+}
+@container pp337 (min-width:1160px){.pp337-seat{block-size:356px}.pp337{grid-template-columns:repeat(4,minmax(0,1fr))}}
