@@ -25,3 +25,5 @@ html #root .hall-tree li :is(a,b){display:inline-flex;align-items:center;min-hei
 @media(hover:hover){html #root .hall-tree li a:hover{text-decoration:underline}}
 /* The golden thread of the frame (.kg-seat) says the way and holds the neighbours. Where it has a seat, the lines of the Hall that say the same rest. Without a seat nothing here applies. */
 html #root#root#root .sod29-root:has(.kg-seat) :is(.crumb21,nav[aria-label="הדרך לכאן"],.hall-steps:is([aria-label="בין חדרי האגף"],[aria-label="בין מרחבי החישוב"])){display:none}
+/* A room that opens on a living example keeps its place from the first frame, and the example is wider than the row of actions over it. */
+.hall-keep:has(>.hall-example){width:min(100%,640px)}.hall-example{display:grid;justify-items:center;align-content:start;min-height:calc(min(100vw - 24px,620px)*.76 + 326px)}

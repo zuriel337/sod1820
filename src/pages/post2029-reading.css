@@ -1849,6 +1849,9 @@ html[data-theme-2029="parchment"] .sod29-reading-source [data-legacy-low~="parch
 /* Reading counter host (ZURIEL 9.12.2026): a Post that asks for a fixed number of readings places an empty host; the round counter loads when the reader nears it. The host keeps the footprint of the loaded counter (measured 546-585px from 320 to 1440px wide), before and after, so nothing moves. */
 .sod29-reading-source [data-sod-reading-counter]{display:grid;align-content:center;min-block-size:590px;max-inline-size:360px;margin-inline:auto}
 .sod29-reading-source [data-sod-reading-counter] .sod29-reading-counter{margin-block:0}
+/* The structure of the priestly blessing keeps its place before it is loaded, so the words under it do not move. */
+.sod29-reading-source [data-spatial-reveal="sg_birkat_kohanim_outer_inner_v1"]{display:grid;align-content:start;min-block-size:816px;margin-block:8px 20px}
+@media(max-width:560px){.sod29-reading-source [data-spatial-reveal="sg_birkat_kohanim_outer_inner_v1"]{min-block-size:calc((100vw - 83px)*.76 + 419px)}}
 
 /* The opening calculator's reserved place (post 1387): the empty state's height, so the lazy code arriving moves nothing. */
 .sod29-hero-calc-reserve{box-sizing:border-box;width:100%;max-width:520px;min-height:151px;margin:6px auto 0}
