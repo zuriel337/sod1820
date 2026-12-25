@@ -237,6 +237,39 @@
       "degradation_test": "test/community-guest-like-degradation-2029.test.mjs"
     },
     {
+      "rpc": "research_findings_v1",
+      "sql": "supabase/proposed/research-activity-layers-337-20261224/03-shared-readers.sql",
+      "rollback_sql": "supabase/proposed/research-activity-layers-337-20261224/03-shared-readers.rollback.sql",
+      "callers": [
+        "src/lib/research/researchMetrics2029.js"
+      ],
+      "introduced_by": "337 · package 20A shared research metrics (SQL applied with ZURIEL's approval of #1808, 24-25.12.2026)",
+      "deployed_before_sql": "degrades_gracefully",
+      "degradation_test": "test/research-metrics-2029.test.mjs"
+    },
+    {
+      "rpc": "community_rhythm_v1",
+      "sql": "supabase/proposed/research-activity-layers-337-20261224/03-shared-readers.sql",
+      "rollback_sql": "supabase/proposed/research-activity-layers-337-20261224/03-shared-readers.rollback.sql",
+      "callers": [
+        "src/lib/research/researchMetrics2029.js"
+      ],
+      "introduced_by": "337 · package 20A shared research metrics (SQL applied with ZURIEL's approval of #1808, 24-25.12.2026)",
+      "deployed_before_sql": "degrades_gracefully",
+      "degradation_test": "test/research-metrics-2029.test.mjs"
+    },
+    {
+      "rpc": "research_findings_list_v1",
+      "sql": "supabase/proposed/research-activity-layers-337-20261224/04-findings-list.sql",
+      "rollback_sql": "supabase/proposed/research-activity-layers-337-20261224/04-findings-list.rollback.sql",
+      "callers": [
+        "src/lib/research/researchMetrics2029.js"
+      ],
+      "introduced_by": "337 · package 20A shared research metrics (SQL applied with ZURIEL's approval of #1808, 24-25.12.2026)",
+      "deployed_before_sql": "degrades_gracefully",
+      "degradation_test": "test/research-metrics-2029.test.mjs"
+    },
+    {
       "rpc": "community_group_source_arrivals_v1",
       "sql": "supabase/proposed/20261219000000_community_group_source_arrivals_v1_PROPOSAL.sql",
       "rollback_sql": "supabase/proposed/ROLLBACK_20261219000000_community_group_source_arrivals_v1.sql",

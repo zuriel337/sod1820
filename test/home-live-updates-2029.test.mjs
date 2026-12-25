@@ -110,7 +110,7 @@ test("opening, shared updates, complete editorial gates, bottom statistics and o
     '<Reveal id="arrivals"', '<Section title="אור הגאולה"', 'data-home-pulse-statistics', 'data-home-more="true"', '<Section title="שביעי באוקטובר"', 'data-home-newsletter="end"'].map(marker => body.indexOf(marker));
   assert.ok(order.every((found, i) => found > (order[i - 1] || 0)), order.join(","));
   assert.equal((body.match(/<NewsletterSignup2029 \/>/g) || []).length, 1);
-  assert.match(body, /summaryAdmitted \? <NowPulseLineSlot2029/);
+  assert.match(body, /summaryAdmitted \? <RoyalGaugeSlot2029 screen="home"/);
   assert.match(body, /discoveryAdmitted \? <Suspense/);
 });
 

@@ -2755,7 +2755,6 @@
     "סגירת חלון חיבור החשבון הישן",
     "סגירת טופס ההתחברות",
     "סגירת כרטיס הכותב",
-    "סטטיסטיקה",
     "פתח את החיבור בעולם ←",
     "פתח את העולם ←",
     "פתח את הפוסט ←",
@@ -2985,7 +2984,6 @@
     "סגירת חלון חיבור החשבון הישן",
     "סגירת טופס ההתחברות",
     "סגירת כרטיס הכותב",
-    "סטטיסטיקה",
     "סנכרון מחדש ושמירה",
     "עריכת יחידה",
     "פינוי ושמירה",
@@ -2993,7 +2991,8 @@
     "פתח את העולם ←",
     "פתח את הפוסט ←",
     "פתח בדף המספר",
-    "פתח בעולם ←"
+    "פתח בעולם ←",
+    "פתיחת הספר המסע לשער החמישים של ציון דוד סיבוני"
    ],
    "tests": [
     "test/admin-home-dock-2029.browser.mjs",
@@ -10827,7 +10826,8 @@
     "test/m0a-db-permissions-contract.test.mjs",
     "test/m0d-world-candidate-visible.browser.mjs",
     "test/now-pulse-line-2029.test.mjs",
-    "test/sitewide-statistics-rollout.test.mjs"
+    "test/sitewide-statistics-rollout.test.mjs",
+    "test/trends-window-transport-337.test.mjs"
    ]
   },
   "research_state_apply_ops_v1": {
@@ -11859,7 +11859,7 @@
    "routesWithAnyTest": 2,
    "rpcs": 58,
    "tableWrites": 34,
-   "buttonLabels": 151
+   "buttonLabels": 150
   },
   "posts": {
    "routes": 9,

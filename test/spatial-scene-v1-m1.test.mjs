@@ -147,6 +147,7 @@ const s4EntryPoints = [
   "components/books2029/yetzirahModels/YetzirahModelCanvas.jsx",
   "components/experience2029/BirthMapScene3D2029.jsx",
   "components/experience2029/GlyphVolume2029.jsx",
+  "components/gauges2029/StagesHall3D2029.jsx",
   ...["ConvergenceScene3D2029", "CubeScene3D2029", "IcosaScene3D2029", "MistaterScene3D2029", "StructureScene3D2029"].map(scene),
 ];
 // The royal books (2029) draw with three.js alone, without React: a scene is opened by `import()` inside its own component, only when the visitor asks to
@@ -165,7 +166,7 @@ const lab = "components/heichal/methods/", royalScenes = new Map([
 const researchScenes = ["ConvergenceScene3D2029", "CubeScene3D2029", "IcosaScene3D2029", "StructureScene3D2029"];
 const s4SharedEdge = new Map([
   [scene("MistaterScene3D2029"), [...researchScenes, "RoyalSpatialMaterials2029"].map(scene)],
-  [scene("RoyalSpatialMaterials2029"), researchScenes.map(scene)],
+  [scene("RoyalSpatialMaterials2029"), [...researchScenes.map(scene), "components/gauges2029/StagesHall3D2029.jsx"]],
   [scene("ConvergenceScene3D2029"), ["CubeScene3D2029", "IcosaScene3D2029", "StructureScene3D2029"].map(scene)],
   [scene("StructureScene3D2029"), ["CubeScene3D2029", "IcosaScene3D2029"].map(scene)],
 ]);
