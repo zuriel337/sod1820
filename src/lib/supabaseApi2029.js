@@ -1,5 +1,6 @@
 import { sideEffectAllowed } from "./botVerdict.js"; // 🤖 BOT_READ_NO_SIDE_EFFECT_V1 — קריאה של בוט לא מייצרת תופעת-לוואי
 import { isAnon } from './privacy.js';
+import { readNumberStream } from './numberStream2029.js';
 import { isReadable } from './nameMask.js';
 import { stripHtml } from './format.js';
 import { postCategoryFilterNames } from './postCategoryIdentity.js';
@@ -809,11 +810,14 @@ async function getNumberReading({ numberReading, again }) {
   const refuse = (error) => ({ ok: false, error });
   if (!supabase) return refuse('unavailable');
   try {
-    const { data, error } = await supabase.functions.invoke('ai-analyze', { body: {
+    const answer = await supabase.functions.invoke('ai-analyze', { headers: { Accept: 'text/event-stream' }, body: {
       kind: 'number', again: !!again, contract: NUMBER_READING_CONTRACT, subject: numberReading?.subject, visitor_id: aiVisitorId(),
       number_request: numberReading?.request, interaction_id: aiInteractionId(), surface: NUMBER_READING_SURFACE, mode: numberReading?.mode,
     } });
-    if (error) return refuse('unavailable');
+    if (answer.error) return refuse('unavailable');
+    // A server that does not stream answers with the same JSON as before.
+    const data = typeof answer.data?.body?.getReader === 'function' ? await readNumberStream(answer.data, numberReading?.onText) : answer.data;
+    if (!data) return refuse('unavailable');
     if (data?.error === 'quota') {
       try { window.dispatchEvent(new CustomEvent('sod:ai-quota', { detail: { tier: data.tier, used: data.used, limit: data.limit, message: data.message } })); } catch { /* noop */ }
       return { ok: false, error: 'quota', quota: { tier: data.tier || null, used: data.used ?? null, limit: data.limit ?? null }, message: data.message || null };
