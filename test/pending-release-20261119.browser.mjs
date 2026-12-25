@@ -141,6 +141,8 @@ for(const width of [390,1440]) test(`combined Home ${width}: responsive media st
   assert.deepEqual(opened.filter(id=>id.startsWith('post:')),rows.map(row=>'post:'+row.id));
   assert.deepEqual(opened.filter(id=>id.startsWith('cipher:')),arrivals.map(row=>'cipher:'+row.id));
   for(const arrival of arrivals)assert.equal(await page.locator(`.hl29 a[href="/codes/${arrival.slug}"]`).count(),1,'a cipher is listed once');
+  // The stream loads when a reader comes near it; the jump to the updates above passed over it.
+  await page.locator('#arrivals').scrollIntoViewIfNeeded();
   for(const section of ['#reality-stream','#home-dimension-five','#home-or-geula'])await page.locator(section).scrollIntoViewIfNeeded();
   await page.waitForTimeout(600);
   // No film file is asked for before a deliberate press (ZURIEL 4.12.2026).
