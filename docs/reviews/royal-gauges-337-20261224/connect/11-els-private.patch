@@ -1,8 +1,8 @@
 diff --git a/src/components/experience2029/ElsNativeClassic2029.jsx b/src/components/experience2029/ElsNativeClassic2029.jsx
-index a96d769ef4..f0c6e069b4 100644
+index a03cbfdaca..36607e4fe8 100644
 --- a/src/components/experience2029/ElsNativeClassic2029.jsx
 +++ b/src/components/experience2029/ElsNativeClassic2029.jsx
-@@ -36,6 +36,7 @@ import {
+@@ -37,6 +37,7 @@ import {
    projectElsGuidedOccurrenceCoverage,
    projectElsGuidedSourceContext,
  } from "../../lib/research/elsAutomaticResearchPlan.js";
@@ -10,7 +10,7 @@ index a96d769ef4..f0c6e069b4 100644
  import "./royal2029.css";
  import "./elsNativeClassic2029.css";
  // Private search wall (ZURIEL 21.11.2026): loaded on demand; admin-only, never public. Settles in the module.
-@@ -2697,6 +2698,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null,
+@@ -2698,6 +2699,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null,
        </div>
        </div>
        </form>
@@ -19,17 +19,49 @@ index a96d769ef4..f0c6e069b4 100644
          <summary aria-label="אפשרויות חיפוש"><NavigationIcon2029 name="filter" size={18} /><span>אפשרויות חיפוש</span></summary>
          {!advancedSearchOpen ? scopeControls : null}
 diff --git a/src/components/experience2029/elsNativeClassic2029.css b/src/components/experience2029/elsNativeClassic2029.css
-index 86da492338..6cb96b86ba 100644
+index 86da492338..0ada3a08b7 100644
 --- a/src/components/experience2029/elsNativeClassic2029.css
 +++ b/src/components/experience2029/elsNativeClassic2029.css
-@@ -1383,3 +1383,10 @@
+@@ -1383,3 +1383,18 @@
  .els29-local-draft :is(label, [role="group"]) { display: flex; align-items: center; gap: .65rem; }
  .els29-local-draft [role="group"] { flex-wrap: wrap; }
  .els29-local-draft input { flex: none; }
 +
-+/* Private research beside the search of the cipher: the switch of the calculator (CalculatorPrivate337.jsx, privacy.js). One thin line, no frame. */
-+.els29-native-query .private337{grid-column:1/-1;order:3;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 12px;color:var(--s29-muted);font-size:14px}
-+.els29-native-query .private337 button{display:inline-flex;align-items:center;gap:7px;min-block-size:44px;margin:0;padding:0 4px;border:0;background:none;color:var(--s29-ink);font:600 15px/1 var(--s29-font-ui,inherit);cursor:pointer}
-+.els29-native-query .private337[data-on] button{background:linear-gradient(var(--s29-brand-gold),var(--s29-brand-gold)) center calc(50% + 14px)/100% 2px no-repeat}
++/* Private research beside the search of the cipher: the switch of the calculator (CalculatorPrivate337.jsx, privacy.js), on one line without a frame. */
++.els29-native-query .private337{grid-column:1/-1;order:3;display:flex;justify-content:center}
++.els29-native-query .private337 button{display:inline-flex;align-items:center;gap:10px;min-block-size:44px;max-inline-size:100%;margin:0;padding:0 4px;border:0;background:none;color:var(--s29-ink);text-align:start;cursor:pointer}
++.els29-native-query .private337-mark{display:inline-flex;flex:none;color:var(--s29-accent-text)}
++.els29-native-query .private337-text{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;min-inline-size:0}
++.els29-native-query .private337-text b{font:600 15px/1.35 var(--s29-font-ui,inherit)}
++.els29-native-query .private337-text small{color:var(--s29-muted);font:400 13px/1.35 var(--s29-font-ui,inherit)}
++.els29-native-query .private337 i{position:relative;flex:none;inline-size:36px;block-size:20px;border:1px solid var(--s29-line-strong);border-radius:999px}
++.els29-native-query .private337 i::after{content:"";position:absolute;inset-block-start:3px;inset-inline-start:3px;inline-size:12px;block-size:12px;border-radius:50%;background:var(--s29-muted);transition:inset-inline-start .18s}
++.els29-native-query .private337[data-on] i{border-color:var(--s29-brand-gold)}
++.els29-native-query .private337[data-on] i::after{inset-inline-start:19px;background:var(--s29-brand-gold)}
 +.els29-native-query .private337 button:focus-visible{outline:2px solid var(--s29-focus-ring);outline-offset:-1px}
-+.els29-native-query .private337 p{margin:0}
++@media (prefers-reduced-motion:reduce){.els29-native-query .private337 i::after{transition:none}}
++@media (forced-colors:active){.els29-native-query .private337 i::after{background:ButtonText}}
+diff --git a/src/components/gematria2029/CalculatorPrivate337.jsx b/src/components/gematria2029/CalculatorPrivate337.jsx
+new file mode 100644
+index 0000000000..e012a9f527
+--- /dev/null
++++ b/src/components/gematria2029/CalculatorPrivate337.jsx
+@@ -0,0 +1,18 @@
++import React,{useEffect,useState} from 'react'
++import NavigationIcon2029 from '../experience2029/NavigationIcon2029.jsx'
++import {isAnon,setAnon,onAnonChange} from '../../lib/privacy.js'
++
++// Private research next to the writing field (ZURIEL 24.12.2026). It turns on the site's existing "search without saving"
++// switch (privacy.js, this browser tab only). traffic_intelligence_law v17 (25.12.2026): with it on, the action is
++// counted without the word or number (that code arrives with the measurement patch). One line, so the squares stay in view.
++export default function CalculatorPrivate337(){
++ const [on,setOn]=useState(isAnon)
++ useEffect(()=>onAnonChange(setOn),[])
++ return <div className="private337" data-on={on||undefined}>
++  <button type="button" role="switch" aria-checked={on} onClick={()=>setAnon(!on)}>
++   <span className="private337-mark"><NavigationIcon2029 name="privacy" size={16}/></span>
++   <span className="private337-text"><b>{on?'מחקר פרטי פעיל':'מחקר פרטי'}</b><small>{on?'החיפוש לא נשמר ולא נכנס למגמות':'מילה שכבר באתר יכולה להופיע במגמות'}</small></span>
++   <i aria-hidden="true"/>
++  </button>
++ </div>
++}

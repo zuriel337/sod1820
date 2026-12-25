@@ -1,5 +1,16 @@
+diff --git a/src/components/research/worldScroll2029.css b/src/components/research/worldScroll2029.css
+index b25cd1fcec..e24303554a 100644
+--- a/src/components/research/worldScroll2029.css
++++ b/src/components/research/worldScroll2029.css
+@@ -124,3 +124,6 @@ html .sod29-content:has(>.ws29){
+ @keyframes ws29-out{from{transform:translateX(calc(100% - var(--ws-roll)))}}
+ @keyframes ws29-still{from{transform:translateX(calc(var(--ws-roll) - 100%))}}
+ @media(forced-colors:active){.ws29{display:none}}
++/* The gauges at the head of the World: one line of 44px at every width. A phone shows what people research; the findings are in its sheet. */
++.world-gauges337{display:flex;justify-content:center;gap:0 28px;block-size:44px}
++@media (max-width:699px){.world-gauges337>:last-child{display:none!important}}
 diff --git a/src/pages/World2029Page.jsx b/src/pages/World2029Page.jsx
-index ca28822f77..a4c1dc1e6e 100644
+index 2e82f900f8..d9163a3a61 100644
 --- a/src/pages/World2029Page.jsx
 +++ b/src/pages/World2029Page.jsx
 @@ -1,3 +1,4 @@
@@ -7,27 +18,11 @@ index ca28822f77..a4c1dc1e6e 100644
  import { OWNER_REVIEW } from "../lib/publicLaunch2029.js";
  import { verseIdentity } from "../lib/research/tanakhVerseIdentity.js";
  import { numberWorldHref } from "../lib/research/numberWorldMaterial2029.js";
-@@ -92,7 +93,6 @@ import {
- import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
- 
- const MapTimeline = import.meta.env.VITE_MAP_READING_RELEASE === "true" ? React.lazy(() => import("../components/research/MapUnitTimeline2029.jsx")) : null;
--const FindingsLine2029 = React.lazy(() => import("../components/research/FindingsLine2029.jsx"));
- const WorldAllResearchTable = React.lazy(() => import("../components/research/WorldAllResearchTable.jsx"));
- const WorldTzviConvergenceDrafts2029 = import.meta.env.VITE_WORLD_DRAFTS_REVIEW === "true"
-   ? React.lazy(() => import("../components/research/WorldTzviConvergenceDrafts2029.jsx")) : null;
-@@ -1435,7 +1435,6 @@ function LiveWorldLanding({ research, shell, context }) {
-         <button className="sod29-action" type="submit">חיפוש ממצאים</button>
-       </form>
-       </WorldFilterGroup2029>
--      <React.Suspense fallback={null}><FindingsLine2029 /></React.Suspense>
-       <React.Suspense fallback={<p role="status">טוען ממצאים…</p>}>
-         <WorldPublicFindingList key={findingQuery + ":" + findingTier} scope="all" query={findingQuery} tier={findingTier} autoOpen />
-       </React.Suspense>
-@@ -2665,6 +2664,7 @@ function CanonicalWorld() {
-       status="עולם · גילוי"
+@@ -2672,6 +2673,7 @@ function CanonicalWorld() {
      >
+       {show.get("tree") === "0" || show.get("scroll") === "0" ? null : <WorldScroll2029 />}
        {CipherWorldContinuation2029 && new URLSearchParams(search).get("focus") === "context" ? <React.Suspense fallback={null}><CipherWorldContinuation2029 /></React.Suspense> : null}
-+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "0 28px" }}><RoyalGaugeSlot2029 inline screen="world" form="trends" only /><RoyalGaugeSlot2029 inline screen="world" /></div>
++      <div className="world-gauges337"><RoyalGaugeSlot2029 inline screen="world" form="trends" only /><RoyalGaugeSlot2029 inline screen="world" /></div>
        <WorldBody />
        <WorldReadingSelection2029 />
-     </Sod2029Shell>
+       <NumbersInPlace2029 />
