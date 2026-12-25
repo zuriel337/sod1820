@@ -82,7 +82,7 @@ import ResearchOrbit2029 from "../components/research/ResearchOrbit2029.jsx";
 import WorldOrbitFindings2029 from "../components/research/WorldOrbitFindings2029.jsx";
 import WorldWeeklyConnection2029 from "../components/research/WorldWeeklyConnection2029.jsx";
 import WorldScroll2029 from "../components/research/WorldScroll2029.jsx";
-import { topicDisplayTitle2029 } from "../lib/research/topic2029Projection.js";
+import { gateTitle2029 } from "../components/royalRoom2029/gateTitle2029.js";
 import { RoyalNumber2029 } from "../components/royalRoom2029/RoyalRoom2029.jsx";
 import WorldHeichalHandoff2029 from "../components/research/WorldHeichalHandoff2029.jsx";
 import {
@@ -1237,7 +1237,7 @@ function LiveWorldLanding({ research, shell, context }) {
     return <div className="rr29-gate" key={card.id}>
       <Link to={card.href} data-world-topic={card.refId}>
         {first ? <RoyalNumber2029 value={first.n} /> : <i className="r29-medal" aria-hidden="true"><NavigationIcon2029 name="graph" size={26} /></i>}
-        <strong><ResearchText2029 text={topicDisplayTitle2029(card.label || "", first?.n)} numbers={card.numbers} /></strong>
+        <strong><ResearchText2029 text={gateTitle2029(card.label || "", first?.n)} numbers={card.numbers} /></strong>
         {creator ? <small>{creator}</small> : null}
         {card.sub ? <p><ResearchText2029 text={card.sub} numbers={card.numbers} /></p> : null}
       </Link>

@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
-import { topicDisplayTitle2029 } from "../src/lib/research/topic2029Projection.js";
+import { gateTitle2029 } from "../src/components/royalRoom2029/gateTitle2029.js";
 
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
 const ROOM = "src/components/royalRoom2029/RoyalRoom2029.jsx", CSS = "src/components/royalRoom2029/royalRoom2029.css";
@@ -41,8 +41,8 @@ test("a gate of the World keeps the dates, the ratings and the researcher of eve
 });
 
 test("the number in the medal is not said again in the name, and a name is never emptied", () => {
-  assert.equal(topicDisplayTitle2029("1032 — רחום וחנון", 1032), "רחום וחנון");
-  assert.equal(topicDisplayTitle2029("ציר המצור → 2212", 2212), "ציר המצור → 2212");
-  assert.equal(topicDisplayTitle2029("1032 — ", 1032), "1032 — ");
-  assert.equal(topicDisplayTitle2029("עכּוב", undefined), "עכּוב");
+  assert.equal(gateTitle2029("1032 — רחום וחנון", 1032), "רחום וחנון");
+  assert.equal(gateTitle2029("ציר המצור → 2212", 2212), "ציר המצור → 2212");
+  assert.equal(gateTitle2029("1032 — ", 1032), "1032 — ");
+  assert.equal(gateTitle2029("עכּוב", undefined), "עכּוב");
 });

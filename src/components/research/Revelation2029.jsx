@@ -2,7 +2,7 @@
 // שלוש התצוגות הקודמות נשמרות להשוואה, בפריוויו בלבד, בכתובת ?as=.
 // המקום של הקורא נשמר בכתובת: המוקד, התצוגה, העדשה והפריט הפתוח. מעבר ביניהם אינו סוגר את הפריט, וחזרה אחורה מגיעה לאותה נקודה.
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigationType, useSearchParams } from "react-router-dom";
 import CanonicalProgress from "../CanonicalProgress.jsx";
 import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 import { readAnonymousSourceRows2029 } from "../../lib/readAnonymousSourceRows2029.js";
@@ -23,6 +23,9 @@ import "./revelation2029.css";
 export const REVELATION_WAYS_2029 = Object.freeze([["whole", "הציר עם ההתכנסות"], ["stream", "הזרם החכם"], ["axis", "הציר לבדו"], ["meeting", "ההתכנסות לבדה"]]);
 const FRESH = 12e4; // חזרה אחורה מפוסט או מתיעוד, בתוך שתי דקות, פותחת את אותו ציר בלי קריאה נוספת
 let held = null;
+// רשימה שנפתחה נשארת פתוחה בחזרה אחורה, כדי שהקורא יעמוד באותו מקום. כניסה חדשה לציר מתחילה סגורה
+const openedLists = new Set();
+const useOpened = (name) => { const [open, setOpen] = useState(() => openedLists.has(name)); return [open, () => { openedLists.add(name); setOpen(true); }]; };
 const ORDER = REVELATION_KINDS_2029.map((kind) => kind.key);
 const count = (n, one, many) => (n === 1 ? one : `${n} ${many}`);
 const RANK = ["sum", "date", "link", "read", "fact"];
@@ -93,10 +96,10 @@ function Station({ one, focus, open, toggle, deep, place = "", lead = false, not
 
 // בתוך שנה אחת אומרים את היום, ובשאר המקומות את השנה
 const Row = ({ one, pick, text, more = 0, place = "", day = false }) => <button type="button" className="rv29-row" id={`row-${place}${one.id}`} onClick={() => pick(one.id)}><bdi>{day && one.precision === "day" ? `${Number(one.iso.slice(8))}.${Number(one.iso.slice(5, 7))}` : one.iso.slice(0, 4) || "—"}</bdi><span>{text || rowName(one)}{more > 0 && <small> ועוד {more === 1 ? "רישום" : `${more} רישומים`}</small>}</span></button>;
-function Rest({ items, pick, first = 4, name = "עוד", day = false }) {
-  const [take, setTake] = useState(first), more = items.length - take;
+function Rest({ items, pick, keep, first = 4, name = "עוד", day = false }) {
+  const [all, openAll] = useOpened(keep), take = all ? items.length : first, more = items.length - take;
   return <>{items.slice(0, take).map((one) => <Row key={one.id} one={one} pick={pick} day={day} />)}
-    {more > 0 && <button type="button" className="rv29-next" onClick={() => setTake(items.length)}>{name} {more}</button>}</>;
+    {more > 0 && <button type="button" className="rv29-next" onClick={openAll}>{name} {more}</button>}</>;
 }
 
 /** חלופה 1. הזרם: מהחדש לישן, וגילויים שנפגשים עומדים יחד. החדש פתוח, ומה שקדם לו נמשך אחריו. */
@@ -124,10 +127,10 @@ function leadsOf(items, take) {
   return items.filter((one) => picked.includes(one));
 }
 const Growth = ({ year, focus }) => {
-  const [all, setAll] = useState(false), sums = all ? year.sums : year.sums.slice(0, 3);
+  const [all, openAll] = useOpened(`${focus.number}/sums/${year.year}`), sums = all ? year.sums : year.sums.slice(0, 3);
   if (!year.sums.length && !year.codes.length && !year.numbers.length && !year.people.length) return null;
   return <p className="rv29-growth"><b>נכנס למחקר</b>{year.codes.map((code) => <span key={code}>הצופן {code}</span>)}{sums.map((sum) => <span key={sum.phrase}><GemExpression2029 phrase={sum.phrase} value={sum.value} method={sum.methods.length === 1 ? sum.methods[0] : null} /></span>)}
-    {year.sums.length > sums.length && <button type="button" onClick={() => setAll(true)}>ועוד {year.sums.length - sums.length} ביטויים של {focus.numbers.join(" ו־")}</button>}
+    {year.sums.length > sums.length && <button type="button" onClick={openAll}>ועוד {year.sums.length - sums.length} ביטויים של {focus.numbers.join(" ו־")}</button>}
     {year.numbers.length > 0 && <span>לצד {focus.number}: {year.numbers.map((n) => <React.Fragment key={n}><GemValue2029 value={n} /> </React.Fragment>)}</span>}{year.people.length > 0 && <span>מאת {year.people.join(", ")}</span>}</p>;
 };
 // שני צידי השדרה. במחשב כל צד זורם לבדו, בלי רווחים ריקים; בטלפון הם טור אחד לפי הסדר.
@@ -142,14 +145,14 @@ function Axis({ axis, items, at, pick, station, whole = false }) {
       <Growth year={year} focus={axis.focus} />
       <Sides items={shown.filter((one) => one !== center)} station={station} />
       {center && (whole ? <p className="rv29-doors"><button type="button" onClick={() => document.getElementById("rv-heart")?.scrollIntoView({ block: "start" })}>כאן עומדת התובנה שבלב הציר</button></p> : <div className="rv29-center">{station(center)}</div>)}
-      {year.items.some((one) => !shown.includes(one) && one !== center) && <div className="rv29-rows"><Rest items={year.items.filter((one) => !shown.includes(one) && one !== center)} pick={pick} first={0} day name={`עוד מ־${year.year}:`} /></div>}
+      {year.items.some((one) => !shown.includes(one) && one !== center) && <div className="rv29-rows"><Rest items={year.items.filter((one) => !shown.includes(one) && one !== center)} pick={pick} keep={`${axis.focus.number}/${year.year}`} first={0} day name={`עוד מ־${year.year}:`} /></div>}
     </section>; })}
     {undated.length > 0 && <section className="rv29-year"><h3>בלי תאריך מאומת</h3><Sides items={undated} station={station} /></section>}
   </div>;
 }
 
 /** מה התחדש: מהחדש לישן, בלי חלוקה לשנים. */
-const Fresh = ({ items, pick, station }) => <div className="rv29-axis"><section className="rv29-year"><Sides items={items.slice(0, 6)} station={station} />{items.length > 6 && <div className="rv29-rows"><Rest items={items.slice(6)} pick={pick} first={4} day /></div>}</section></div>;
+const Fresh = ({ axis, items, pick, station }) => <div className="rv29-axis"><section className="rv29-year"><Sides items={items.slice(0, 6)} station={station} />{items.length > 6 && <div className="rv29-rows"><Rest items={items.slice(6)} pick={pick} keep={`${axis.focus.number}/new`} first={4} day /></div>}</section></div>;
 
 const BRANCHES = ["sum", "date", "fact", "link", "read"]; // סדר הקנים: המאומת מימין, העובדה באמצע, הפרשנות בקצה
 /** ההתכנסות: המוקד באמצע, וסביבו החומר לפי דרגת הראיה. החוט אל כל דרגה נראה אחרת, כמו הסימן שלה.
@@ -179,20 +182,20 @@ function Meeting({ axis, items, at, pick, station, whole = false }) {
     <div className="rv29-core" data-words={focus.words ? "" : undefined}>{focus.words ? <><InsightLeaf2029 text={focus.words} numbers={focus.wordNumbers} data-size="open" /><p className="rv29-line"><span className="rv29-when">{focus.status}</span></p></> : <Heart focus={focus} />}</div>
     {risen && <div className="rv29-risen">{station(risen)}</div>}
     {branches && <div className="rv29-branches" role="group" aria-label="החומר לפי דרגת הראיה">{branches.map((ray) => <button key={ray.key} type="button" data-ray={ray.key} aria-pressed={ray === ray1} onClick={() => setChosen(ray.key)}><Mark kind={ray.key} /><span>{ray.name}</span></button>)}</div>}
-    {ray1 && <section key={ray1.key} aria-label={ray1.name}><p className="rv29-quiet">{ray1.say}</p>{ray1.key === "fact" && <Calendar axis={axis} />}<Ray rows={ray1.rows} at={at} pick={pick} station={station} place={place} first={3} /></section>}
+    {ray1 && <section key={ray1.key} aria-label={ray1.name}><p className="rv29-quiet">{ray1.say}</p>{ray1.key === "fact" && <Calendar axis={axis} />}<Ray rows={ray1.rows} keep={`${axis.focus.number}/${ray1.key}`} at={at} pick={pick} station={station} place={place} first={3} /></section>}
     {!branches && rays.map((ray) => <section key={ray.key} data-ray={ray.key} aria-label={ray.name}><header><Mark kind={ray.key} /><h3>{ray.name}</h3><p>{ray.say}</p></header>
       {ray.key === "fact" && <Calendar axis={axis} />}
-      <Ray rows={ray.rows} at={wide ? null : at} pick={pick} station={station} place={place} first={whole ? 3 : 5} /></section>)}
+      <Ray rows={ray.rows} keep={`${axis.focus.number}/${ray.key}`} at={wide ? null : at} pick={pick} station={station} place={place} first={whole ? 3 : 5} /></section>)}
   </div>;
 }
-function Ray({ rows, at, pick, station, place = "", first = 5 }) {
-  const [take, setTake] = useState(Math.max(first, rows.filter((row) => row.own).length + (first > 3 ? 3 : 0))), [spot, setSpot] = useState(null), holds = (row) => !row.own && (row.item.id === at || row.more?.some((one) => one.id === at)), shown = rows.slice(0, take);
+function Ray({ rows, at, pick, station, keep, place = "", first = 5 }) {
+  const [all, openAll] = useOpened(keep), take = all ? rows.length : Math.max(first, rows.filter((row) => row.own).length + (first > 3 ? 3 : 0)), [spot, setSpot] = useState(null), holds = (row) => !row.own && (row.item.id === at || row.more?.some((one) => one.id === at)), shown = rows.slice(0, take);
   // הודעה אחת יכולה לעמוד בכמה שורות, כל ממצא בשורה שלו. היא נפתחת במקום שנלחץ, ורק שם, וזה גם המקום שאליו חוזרים.
   const chosen = rows.find((row) => row === spot && holds(row)) || rows.find(holds), list = chosen && !shown.includes(chosen) ? [...shown, chosen] : shown, held = new Set(spot && !spot.own && list.includes(spot) ? [spot.item.id] : []);
   const text = ({ why, item, claim }) => (why.sum ? `${why.sum.phrase} (${sumMethods2029(why.sum.methods)})` : claim ? why.short || why.text : item.type === "topic" && why.kind === "read" ? why.text : null);
   return <div className="rv29-rows">{list.map((row, i) => { if (row.own) return <p key={i} className="rv29-own"><Why why={row.why} /></p>; const again = row !== spot && held.has(row.item.id); held.add(row.item.id);
     return row === chosen ? <React.Fragment key={i}>{station([row.item, ...(row.more || [])].find((one) => one.id === at))}</React.Fragment> : <Row key={i} one={row.item} pick={(id) => { setSpot(row); pick(id); }} text={text(row)} more={row.more?.length} place={again ? `${place}${i}-` : place} />; })}
-    {rows.length > take && <button type="button" className="rv29-next" onClick={() => setTake(rows.length)}>עוד {rows.length - take}</button>}</div>;
+    {rows.length > take && <button type="button" className="rv29-next" onClick={openAll}>עוד {rows.length - take}</button>}</div>;
 }
 
 const Heart = ({ focus }) => <><GemValue2029 value={focus.number} className="r29-medal rv29-stone" data-long={focus.number > 999 || undefined}><span dir="ltr">{focus.number}</span></GemValue2029>
@@ -229,6 +232,7 @@ function Lens({ axis, items, by, picks, go, choose }) {
 
 export default function Revelation2029({ start = 2212, given = null, compact = false }) {
   const [params, setParams] = useSearchParams(), asked = Number(params.get("number")), number = Number.isSafeInteger(asked) && asked > 9 ? asked : start;
+  const arrival = useNavigationType(); useState(() => { if (arrival !== "POP") openedLists.clear(); });
   const [axis, setAxis] = useState(() => given || (held?.axis.focus.number === number && Date.now() - held.at < FRESH ? held.axis : null)), [stage, setStage] = useState("קורא את התיעודים, הנושאים וההודעות"), [failed, setFailed] = useState(false), [tries, setTries] = useState(0);
   useEffect(() => {
     if (given) { setAxis(given); return undefined; }

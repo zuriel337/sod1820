@@ -193,3 +193,10 @@ test("one page: the convergence is its heart and the years follow, and the earli
   assert.match(view, /from: !shut && heart \? "heart" : null/);
   assert.match(view, /className="rv29-branches" role="group"/, "on a phone the five ranks stand in one row");
 });
+
+test("a list that was opened on the axis stays open on the way back, and a new visit starts closed", () => {
+  const page = read("src/components/research/Revelation2029.jsx");
+  assert.match(page, /if \(arrival !== "POP"\) openedLists\.clear\(\)/);
+  assert.equal((page.match(/<Rest /g) || []).length, (page.match(/<Rest .*?keep=/g) || []).length, "every list has its own name");
+  assert.equal((page.match(/<Ray /g) || []).length, (page.match(/<Ray .*?keep=/g) || []).length);
+});
