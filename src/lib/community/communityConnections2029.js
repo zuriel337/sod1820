@@ -9,7 +9,7 @@ export const COMMUNITY_CONNECTION_SLOTS = Object.freeze({
   now: Object.freeze({ label: "עכשיו", owner: "NowPublications2029 / useSystemFeed2029 (royal-integration-337-20261217, GPT)", sends: ["ref", "sourceRef", "credit", "arrivalAt", "visibility"], receives: [], gate: "מוקפא עד קבלת קהילת הרמז המלכותית; לאמת מזהה מקור ומופע, קרדיט, הרשאה, זמן פרסום ועדכון; לא להעתיק פריטים ולא לבנות מנגנון עדכונים" }),
   treasury: Object.freeze({ label: "אוצר המחקרים", owner: "מרחב המחקר והעולם (עץ ידע אחד)", sends: ["ref", "subjectRef", "mentionedValues"], receives: [], gate: "ערך שנזכר הוא טקסט שחולץ, לא ממצא; הכנסה לאוצר רק דרך Human Gate" }),
   journeys: Object.freeze({ label: "המסעות", owner: "מסעות המחקר (research_workspace_law v5)", sends: ["ref", "subjectRef", "threadKey"], receives: [], gate: "חזרה מדויקת למקור ולשרשור; בלי מצב אישי בכתובת" }),
-  statistics: Object.freeze({ label: "Royal Statistics", owner: "ANALYTICS_337_20261129 / Traffic Intelligence", sends: ["scope", "kind"], receives: [], gate: "סיווג חזותי בלבד לפי סוג המרחב; אין איסוף, פס או שאילתה חדשים בלי החלטה" }),
+  statistics: Object.freeze({ label: "Royal Statistics", owner: "ANALYTICS_337_20261129 / Traffic Intelligence", sends: ["scope", "kind"], receives: [], gate: "סיווג חזותי בלבד לפי סוג המרחב; אין איסוף, פס או שאילתה חדשים בלי החלטה. מספר חוקרים: entity_collective_count בלבד, בכל מסך (חבילה 7, תלויה בחבילה 20); שלושה ציורים מהספרייה (שעון השבוע, לוח ארבע השנים, ספירלת השיחות) בפריוויו בלבד מנתון קפוא, השאר בחבילה 20" }),
   languages: Object.freeze({ label: "שפות", owner: "content_translation_law v4", sends: ["ref", "lang"], receives: [], gate: "שפה מקורית נשמרת; תרגום מקושר לאותה זהות; בלי ירושת גימטריה ובלי פיצול דיון" }),
 });
 

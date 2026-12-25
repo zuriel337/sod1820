@@ -1,0 +1,147 @@
+/* Royal Community gateway: the five-question ladder (cg-*), the shared findings view (cf-*) and the three library figures (cr-fig*).
+   Every colour is a role of the shared royal layer (--r29-*, --s29-*); no hex / rgb / hsl, no second palette. Open space, a light line, type and one finite
+   entrance — no boxes. The compact findings form (cf-compact) is self-contained so Home and the "now" window can use it without this file's other parts. */
+
+/* ── the ladder and the filters ───────────────────────────────────────────────────────────────────────────────────────── */
+.cg{display:grid;gap:clamp(16px,2.4vw,28px);margin-block:clamp(8px,2vw,20px) clamp(26px,4vw,48px)}
+.cg-head{text-align:center;display:grid;gap:6px;justify-items:center}
+.cg-title{margin:0;font:700 clamp(1.5rem,3.4vw,2.2rem)/1.15 var(--s29-font-display,var(--s29-font-ui,inherit));color:var(--s29-ink)}
+.cg-lead{margin:0;max-inline-size:62ch;font:400 1.02rem/1.75 var(--s29-font-reading,inherit);color:var(--s29-muted)}
+.cg-gate{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;position:relative}
+.cg-gate::before{content:"";position:absolute;inset-inline:10%;inset-block-start:31px;block-size:2px;border-radius:2px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--r29-gold),var(--r29-azure),var(--r29-violet),transparent);opacity:.55;box-shadow:0 0 16px color-mix(in srgb,var(--r29-azure) var(--r29-glow),transparent)}
+.cg-node{display:grid;justify-items:center;gap:4px;inline-size:100%;padding:6px 4px 10px;border:0;background:transparent;color:var(--s29-ink);font:inherit;cursor:pointer;border-radius:16px;position:relative;
+  transition:transform var(--s29-motion,.2s) ease}
+.cg-medal{--r29-medal:44px;transition:box-shadow var(--s29-motion,.25s) ease}
+.cg-node[aria-pressed="true"] .cg-medal{box-shadow:0 0 0 4px color-mix(in srgb,var(--r29-gold) 38%,transparent),0 0 34px -2px color-mix(in srgb,var(--r29-gold) var(--r29-glow),transparent)}
+.cg-node:hover .cg-medal{transform:translateY(-2px)}
+.cg-node:focus-visible{outline:2px solid var(--s29-focus-ring,var(--s29-accent));outline-offset:2px}
+.cg-label{font:700 .96rem/1.2 var(--s29-font-ui,inherit)}
+.cg-asks{font:500 .76rem/1.4 var(--s29-font-ui,inherit);color:var(--s29-muted);max-inline-size:17ch;text-align:center}
+.cg-filters{display:flex;flex-wrap:wrap;gap:10px 14px;justify-content:center;align-items:end}
+.cg-filters label{display:grid;gap:4px;font:600 .8rem/1 var(--s29-font-ui,inherit);color:var(--s29-muted);min-inline-size:0}
+.cg-filters .r29-input{inline-size:min(100%,170px)}
+.cg-clear{min-block-size:44px;padding:6px 14px;border:0;background:transparent;cursor:pointer;color:var(--r29-gold-ink);font:700 .9rem/1 var(--s29-font-ui,inherit);border-block-end:1px solid color-mix(in srgb,var(--r29-gold) 60%,transparent)}
+.cg-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 0;font:600 .82rem/1.4 var(--s29-font-ui,inherit);color:var(--s29-muted)}
+.cg-line a{color:var(--r29-gold-ink);text-decoration:none;border-block-end:1px solid color-mix(in srgb,var(--r29-gold) 50%,transparent)}
+.cg-state{color:var(--s29-ink)}
+.cg-number{text-decoration:none}
+
+/* ── the shared findings view ─────────────────────────────────────────────────────────────────────────────────────── */
+.cf{color:var(--s29-ink);font-family:var(--s29-font-body,inherit)}
+.cf-heading{margin:0 0 6px;font:700 clamp(1.4rem,3vw,2rem)/1.2 var(--s29-font-display,var(--s29-font-ui,inherit))}
+.cf ol,.cf ul{list-style:none;margin:0;padding:0}
+.cf .cf-medal{--r29-medal:46px;flex:none}
+.cf-title{font:700 1.08rem/1.4 var(--s29-font-display,var(--s29-font-ui,inherit));color:var(--s29-ink)}
+
+/* full: the finding is the centre — open lines on a hairline, the lead larger */
+.cf-full{max-inline-size:860px;margin-inline:auto;padding-block:clamp(10px,2vw,28px)}
+.cf-full .cf-heading{text-align:center;margin-block-end:clamp(8px,2vw,22px)}
+.cf-full li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 clamp(12px,2vw,20px);padding-block:clamp(16px,2.4vw,28px);animation:cf-rise var(--s29-motion-duration,.5s) ease both;
+  border-block-start:1px solid color-mix(in srgb,var(--s29-line) 55%,transparent)}
+.cf-full li:first-child{border-block-start:0}
+.cf-full li.is-lead .cf-medal{--r29-medal:60px;box-shadow:0 0 0 6px color-mix(in srgb,var(--r29-hue) calc(var(--r29-wash-open) * .8),transparent),0 0 40px -4px color-mix(in srgb,var(--r29-hue) var(--r29-glow),transparent)}
+.cf-full header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-block-end:2px}
+.cf-researcher{font:700 1rem/1.3 var(--s29-font-ui,inherit)}
+.cf-full header small{font:500 .8rem/1 var(--s29-font-ui,inherit);color:var(--s29-muted)}
+.cf-full .cf-title{margin:2px 0 4px;font-size:clamp(1.2rem,2.4vw,1.6rem)}
+.cf-full li:not(.is-lead) .cf-title{font-size:1.15rem}
+.cf-excerpt{margin:0;max-inline-size:62ch;font:400 1.04rem/1.85 var(--s29-font-reading,inherit);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.cf-full li.is-lead .cf-excerpt{font-size:1.14rem;-webkit-line-clamp:4}
+.cf-numbers{display:flex;flex-wrap:wrap;gap:6px 8px;margin:10px 0 0}
+.cf-dates{display:flex;flex-wrap:wrap;gap:2px 20px;margin:12px 0 0;font:500 .84rem/1.5 var(--s29-font-ui,inherit);color:var(--s29-muted)}
+.cf-dates time{color:var(--s29-ink);font-weight:700;font-variant-numeric:tabular-nums;font-family:var(--s29-font-numeric,var(--s29-font-ui,inherit));margin-inline-start:4px}
+.cf-marks{display:flex;flex-wrap:wrap;gap:4px 18px;margin:10px 0 0;font:600 .84rem/1.5 var(--s29-font-ui,inherit)}
+.cf-marks li{display:inline-flex;align-items:center;gap:7px;padding:0;border:0;animation:none;color:var(--s29-muted)}
+.cf-marks li::before{content:"";inline-size:9px;block-size:9px;border-radius:50%;flex:none;border:1.5px solid color-mix(in srgb,var(--s29-muted) 60%,transparent)}
+.cf-marks li[data-state="done"]{color:var(--s29-ink)}
+.cf-marks li[data-state="done"]::before{background:var(--r29-gold);border-color:var(--r29-gold);box-shadow:0 0 10px color-mix(in srgb,var(--r29-gold) var(--r29-glow),transparent)}
+.cf-marks li[data-state="pending"]::before{border-color:var(--r29-amber);background:color-mix(in srgb,var(--r29-amber) 30%,transparent)}
+.cf-marks a{color:var(--r29-gold-ink);text-decoration:none;border-block-end:1px solid color-mix(in srgb,var(--r29-gold) 50%,transparent)}
+
+/* compact: Home and the "now" window — one line per finding, the same facts in the same order */
+.cf-compact{display:grid;gap:4px}
+.cf-compact .cf-heading{font-size:1.05rem;margin:0 0 2px}
+.cf-compact li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;min-block-size:48px;padding-block:6px}
+.cf-compact li + li{border-block-start:1px solid color-mix(in srgb,var(--s29-line) 45%,transparent)}
+.cf-compact .cf-medal{--r29-medal:34px}
+.cf-compact .cf-title{display:block;font-size:.98rem;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cf-compact small{display:block;font:500 .76rem/1.45 var(--s29-font-ui,inherit);color:var(--s29-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cf-seal{text-decoration:none;white-space:nowrap}
+
+/* ── the three library figures, beside the findings ───────────────────────────────────────────────────────────────── */
+.cr-figures{margin-block:clamp(40px,6vw,88px);display:grid;gap:clamp(18px,3vw,34px);position:relative;isolation:isolate}
+.cr-figures::before{content:"";position:absolute;inset:-6% -4% 0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 55% 45% at 30% 38%,color-mix(in srgb,var(--r29-violet) calc(var(--r29-glow) * .55),transparent),transparent 70%),radial-gradient(ellipse 45% 40% at 78% 60%,color-mix(in srgb,var(--r29-gold) calc(var(--r29-glow) * .45),transparent),transparent 72%)}
+.cr-figures-head{text-align:center;display:grid;gap:6px;justify-items:center}
+.cr-figures-head h2{margin:0;font:700 clamp(1.4rem,3vw,2rem)/1.2 var(--s29-font-display,var(--s29-font-ui,inherit));color:var(--s29-ink)}
+.cr-figures-head p{margin:0;max-inline-size:60ch;font:500 .92rem/1.7 var(--s29-font-ui,inherit);color:var(--s29-muted)}
+.cr-figures-field{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(18px,3vw,44px);align-items:center}
+.cr-figures-field .cr-board{grid-column:1/-1}
+.cr-fig{margin:0;display:grid;gap:12px;justify-items:center;animation:cf-rise calc(var(--s29-motion-duration,.5s) * 1.4) ease both}
+.cr-fig svg{inline-size:100%;block-size:auto;overflow:visible;max-block-size:78vh}
+.cr-spiral svg{max-inline-size:540px}
+.cr-clock svg{max-inline-size:450px}
+.cr-board .cr-board-years{inline-size:100%;max-inline-size:1000px;display:grid;gap:clamp(6px,1vw,14px)}
+.cr-board-year{position:relative;padding-block-start:22px}
+.cr-board-year svg{max-block-size:none}
+.cr-board-label{position:absolute;inset-block-start:0;inset-inline-end:0;font:700 1rem/1 var(--s29-font-ui,inherit);color:var(--s29-ink)}
+.cr-board-months{position:absolute;inset-block-start:2px;inset-inline:0;block-size:18px;font:600 .74rem/1 var(--s29-font-ui,inherit);color:var(--s29-muted)}
+.cr-board-months span{position:absolute;inset-block-start:0}
+.cr-fig figcaption{display:grid;gap:3px;text-align:center;max-inline-size:56ch}
+.cr-fig figcaption b{font:700 1.15rem/1.3 var(--s29-font-display,var(--s29-font-ui,inherit));color:var(--s29-ink)}
+.cr-fig figcaption span{font:500 .95rem/1.7 var(--s29-font-reading,inherit);color:var(--s29-ink)}
+.cr-fig figcaption small{font:500 .78rem/1.6 var(--s29-font-ui,inherit);color:var(--s29-muted)}
+.cr-figures-note{margin:0;text-align:center;font:500 .8rem/1.6 var(--s29-font-ui,inherit);color:var(--s29-muted);max-inline-size:70ch;margin-inline:auto}
+.cr-fig-tick{font:600 2.6px/1 var(--s29-font-numeric,var(--s29-font-ui,inherit));fill:var(--s29-muted)}
+.cr-fig-day{font:600 2.4px/1 var(--s29-font-ui,inherit);fill:var(--s29-ink);paint-order:stroke;stroke:var(--s29-page);stroke-width:.5px}
+.cr-fig-day.is-shabbat{fill:var(--r29-gold-ink)}
+.cr-fig-year{font:700 2.8px/1 var(--s29-font-ui,inherit);fill:var(--s29-ink);paint-order:stroke;stroke:var(--s29-page);stroke-width:.6px}
+/* week clock */
+.cr-clock-halo{fill:color-mix(in srgb,var(--r29-gold) calc(var(--r29-wash) * .8),transparent);filter:blur(1.2px)}
+.cr-clock-cell{fill:color-mix(in srgb,var(--r29-gold) calc(var(--l) * 96%),color-mix(in srgb,var(--s29-ink) 8%,transparent));transition:opacity var(--s29-motion,.2s) ease}
+.cr-clock-cell:hover{opacity:.75}
+.cr-clock-cell[data-shabbat]{fill:color-mix(in srgb,var(--r29-azure) calc(var(--l) * 96%),color-mix(in srgb,var(--s29-ink) 8%,transparent))}
+/* four-year board */
+.cr-board-dot{fill:color-mix(in srgb,var(--r29-azure) calc(var(--l) * 100%),color-mix(in srgb,var(--s29-line) 70%,transparent))}
+.cr-board-dot[data-peak]{fill:var(--r29-gold);filter:drop-shadow(0 0 .8px var(--r29-gold))}
+/* conversation spiral */
+.cr-spiral-halo{fill:color-mix(in srgb,var(--r29-violet) calc(var(--r29-wash) * 1.2),transparent)}
+.cr-spiral-ring{fill:none;stroke:color-mix(in srgb,var(--r29-gold) var(--r29-hair),transparent);stroke-width:.2;stroke-dasharray:.5 1.2}
+.cr-spiral-dot{fill:none;stroke-linecap:round}
+.cr-spiral-dot[data-tier="0"]{stroke:color-mix(in srgb,var(--s29-line) 80%,transparent);stroke-width:.55}
+.cr-spiral-dot[data-tier="1"]{stroke:color-mix(in srgb,var(--r29-azure) 55%,transparent);stroke-width:.8}
+.cr-spiral-dot[data-tier="2"]{stroke:color-mix(in srgb,var(--r29-azure) 85%,transparent);stroke-width:1.2}
+.cr-spiral-dot[data-tier="3"]{stroke:color-mix(in srgb,var(--r29-violet) 90%,transparent);stroke-width:1.8}
+.cr-spiral-dot[data-tier="4"]{stroke:color-mix(in srgb,var(--r29-gold) 88%,transparent);stroke-width:2.6}
+.cr-spiral-dot[data-tier="5"]{stroke:var(--r29-gold);stroke-width:3.6;filter:drop-shadow(0 0 1.4px var(--r29-gold))}
+
+@keyframes cf-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (max-width:860px){
+  .cr-figures-field{grid-template-columns:minmax(0,1fr)}
+  .cg-gate{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .cg-asks{display:none}
+}
+@media (max-width:520px){
+  .cg-label{font-size:.78rem}
+  .cg-medal{--r29-medal:38px}
+  .cg-gate::before{inset-block-start:28px}
+  .cf-full li{grid-template-columns:minmax(0,1fr)}
+  .cf-full .cf-medal{display:none}
+  .cf-dates{gap:2px 14px}
+}
+@media (prefers-reduced-motion:reduce){
+  .cg *,.cf *,.cr-fig,.cr-fig *,.cr-figures *{animation:none!important;transition:none!important}
+}
+@media (forced-colors:active){
+  .cg-gate::before,.cr-figures::before{display:none}
+}
+
+/* ── strip details and the compact preview ────────────────────────────────────────────────────────────────────────── */
+.cg-open{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:2px 14px;inline-size:100%;font:500 .78rem/1.5 var(--s29-font-ui,inherit);color:var(--r29-amber-ink,var(--s29-muted))}
+.cg-open li::before{content:"? ";font-weight:700}
+.cg-promo{display:inline-flex;flex-wrap:wrap;gap:6px;inline-size:100%}
+.cg-dest{opacity:.5;cursor:default}
+.cg-dest[data-allowed]{opacity:1;border-style:dashed}
+.cr-compact-demo{max-inline-size:560px;margin:clamp(24px,4vw,56px) auto 0;display:grid;gap:10px}
+.cr-compact-note{margin:0;font:500 .8rem/1.6 var(--s29-font-ui,inherit);color:var(--s29-muted)}

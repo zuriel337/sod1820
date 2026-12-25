@@ -1,0 +1,82 @@
+/* The writer family as a royal room (337, 24.12.2026). Surfaces come from the canonical room roles through contributorRoyalVars2029 (--royal-ground, --royal-gold, --royal-on-gold)
+   and the page's own --pc-* roles; the ink, accent and focus ring are the palette's. No literal colour and no old-palette fallback in this file. Day and parchment keep their own values. */
+.public-contributor-2029{max-width:1040px;gap:18px}
+.public-contributor-2029{display:flex;flex-direction:column}
+
+/* The hall: the hero is one lit surface with a gold hairline; the medallion and the name sit in it. */
+.public-contributor-2029 .pc-profile{position:relative;padding:clamp(18px,3.4vw,34px);border:1px solid var(--pc-border);border-radius:22px;
+  background:radial-gradient(120% 140% at 12% 0%,color-mix(in oklab,var(--royal-ground) 72%,var(--royal-gold)) -40%,var(--royal-ground) 58%) ,var(--royal-ground);
+  box-shadow:inset 0 1px 0 color-mix(in oklab,var(--royal-gold) 38%,transparent)}
+.public-contributor-2029 .pc-profile h1{font-weight:700}
+.public-contributor-2029 .pc-eyebrow{color:var(--royal-gold);letter-spacing:.02em}
+.public-contributor-2029 .pc-role{color:var(--pc-ink);opacity:.86}
+
+/* In numbers: real counts, tiles with the number in lamp gold. */
+.public-contributor-2029>.pc-royal-stats{order:3;display:grid;gap:12px;padding:16px 18px;border:1px solid var(--pc-border);border-radius:18px;background:var(--pc-soft)}
+.pc-royal-stats h2{font-size:1.05rem;color:var(--pc-ink)}
+.pc-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin:0}
+.pc-tiles>div{display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:var(--pc-card);border-block-start:2px solid var(--royal-gold)}
+.pc-tiles dt{font-size:.88rem;color:var(--pc-muted)}
+.pc-tiles dd{margin:0;font:800 1.7rem/1.1 var(--s29-font-numeric,var(--s29-font-display,inherit));font-variant-numeric:tabular-nums;color:var(--royal-gold)}
+.pc-mix{display:grid;gap:6px}
+.pc-mix-bar{display:flex;gap:3px;block-size:10px;margin:0;border-radius:999px;overflow:hidden}
+.pc-mix-bar i{display:block;min-inline-size:6px;border-radius:999px;background:var(--pc-accent)}
+.pc-mix-bar i[data-kind=findings]{background:var(--pc-discovery)}
+.pc-mix-bar i[data-kind=writings]{background:var(--royal-gold)}
+.pc-mix-bar i[data-kind=sources]{background:var(--pc-accent)}
+.pc-mix-bar i[data-kind=topics]{background:var(--pc-secondary)}
+.pc-mix-key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;padding:0;list-style:none;font-size:.86rem;color:var(--pc-muted)}
+.pc-mix-key li::before{content:"";display:inline-block;inline-size:9px;block-size:9px;margin-inline-end:6px;border-radius:50%;background:var(--pc-accent)}
+.pc-mix-key li[data-kind=findings]::before{background:var(--pc-discovery)}
+.pc-mix-key li[data-kind=writings]::before{background:var(--royal-gold)}
+.pc-mix-key li[data-kind=topics]::before{background:var(--pc-secondary)}
+
+/* The latest discoveries: the site's one gematria line, newest first. */
+.public-contributor-2029>.pc-discoveries{order:5;margin:0;padding:16px 18px;border:1px solid var(--pc-border);border-radius:18px;background:var(--pc-soft)}
+.pc-discoveries-head h2{font-size:1.1rem}
+.pc-discovery-lines{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:6px 22px;list-style:none;margin:12px 0 0;padding:0}
+.pc-discovery-lines>li{padding-block:10px;border-block-end:1px solid var(--pc-border);min-inline-size:0}
+.pc-discovery-lines .gl29{color:var(--pc-ink)}
+.pc-discovery-lines .gl29-medal{--r29-medal:64px;font-size:20px}
+.pc-discovery-history{margin-block-start:12px}
+.pc-discovery-history>summary{cursor:pointer;color:var(--pc-accent);font-weight:600;min-block-size:44px;display:flex;align-items:center}
+
+/* Searching inside the writer's material. */
+.public-contributor-2029 .pc-search{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.public-contributor-2029 .pc-search input{min-inline-size:min(100%,240px);padding-inline:12px;background:var(--pc-card);border-radius:999px}
+
+/* Publications as panels, not bare rows. */
+.public-contributor-2029 .pc-item{padding:16px 18px;border:1px solid var(--pc-border);border-radius:16px;background:var(--pc-card);border-block-start:2px solid var(--royal-gold)}
+.public-contributor-2029 .pc-item-meta>span:first-child{color:var(--royal-gold)}
+.public-contributor-2029 .pc-filters{border-block-end-color:var(--pc-border)}
+.public-contributor-2029 .pc-filters button[aria-pressed=true]{border-block-end-color:var(--royal-gold)}
+@media (max-width:640px){
+  .public-contributor-2029 .pc-profile{border-radius:18px;padding:16px}
+  .pc-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pc-discovery-lines{grid-template-columns:minmax(0,1fr)}
+}
+@media (forced-colors:active){.public-contributor-2029 :is(.pc-profile,.pc-royal-stats,.pc-discoveries,.pc-item){border-color:CanvasText}}
+
+/* A message card: the picture whole, the words of the source under it, and the documentation name where it was published in the reality code. */
+.public-contributor-2029 .pc-excerpt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden;white-space:pre-line;color:var(--pc-ink);opacity:.9}
+.public-contributor-2029 .pc-reality-title{display:block;color:var(--royal-gold);font-size:1rem}
+.pc-mix-bar i[data-kind=gematria]{background:color-mix(in oklab,var(--pc-discovery) 55%,var(--royal-gold))}
+.pc-mix-bar i[data-kind=ciphers]{background:color-mix(in oklab,var(--pc-accent) 55%,var(--pc-ink))}
+.pc-mix-key li[data-kind=gematria]::before{background:color-mix(in oklab,var(--pc-discovery) 55%,var(--royal-gold))}
+.pc-mix-key li[data-kind=ciphers]::before{background:color-mix(in oklab,var(--pc-accent) 55%,var(--pc-ink))}
+
+/* Connections: numbers, topics and the one tree, from the writer's own material. */
+.public-contributor-2029>.pc-connections{order:5;display:grid;gap:12px;padding:16px 18px;border:1px solid var(--pc-border);border-radius:18px;background:var(--pc-soft)}
+.pc-connections h2{font-size:1.1rem}
+.pc-conn-row{display:grid;gap:6px}
+.pc-conn-row h3{font-size:.95rem;font-weight:600;color:var(--pc-muted)}
+.pc-conn-row ul{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.pc-conn-row .r29-chip{text-decoration:none;color:var(--pc-ink)}
+.pc-conn-row .r29-chip small{margin-inline-start:6px;color:var(--pc-muted)}
+.pc-conn-tree{margin:0}
+.pc-conn-tree a{display:inline-flex;align-items:center;min-block-size:44px;color:var(--royal-gold);font-weight:600}
+
+/* The history seal on the royal surfaces takes the room roles (the same seal in the classic chat keeps its own file untouched). */
+.public-contributor-2029 .sod29-history-seal{color:var(--royal-gold)}
+.public-contributor-2029 .sod29-history-seal summary{border-color:var(--pc-border);background:var(--pc-card)}
+.public-contributor-2029 .sod29-history-seal-description{background:var(--pc-card);border-color:var(--pc-border);color:var(--pc-ink);box-shadow:0 12px 30px color-mix(in oklab,var(--royal-ground) 70%,transparent)}

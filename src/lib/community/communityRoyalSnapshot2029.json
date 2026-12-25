@@ -17,8 +17,8 @@
   "exampleItems": [
     { "kind": "group_message", "groupProof": true, "state": "private", "sourceRef": "example:g1", "title": "קבוצת מחקר", "text": "דוגמה: שאלה על קשר בין שני ערכים שעלו בשיחה.", "credit": "נועה (דוגמה)", "source": "קבוצה", "arrivalAt": "2026-12-14T09:10:00Z", "visibility": "members" },
     { "kind": "channel_update", "sourceRef": "example:c1", "title": "עדכון ערוץ", "text": "דוגמה: עדכון ציבורי מהערוץ עם קישור למקור.", "credit": "הערוץ (דוגמה)", "source": "ערוץ", "arrivalAt": "2026-12-14T08:00:00Z", "visibility": "public" },
-    { "kind": "recording", "sourceRef": "example:r1", "mediaRef": "example:media1", "title": "הקלטה", "text": "דוגמה: הקלטה שנשמרה עם כרזה ושמירת המקור.", "credit": "צוריאל (דוגמה)", "source": "הקלטה", "arrivalAt": "2026-12-12T18:00:00Z", "visibility": "public" },
-    { "kind": "transcript", "sourceRef": "example:t1", "title": "תמלול", "text": "דוגמה: תמלול ההקלטה, מקושר לאותה זהות.", "credit": "צוריאל (דוגמה)", "source": "תמלול", "arrivalAt": "2026-12-12T18:30:00Z", "visibility": "public" },
-    { "kind": "owner_material", "sourceRef": "example:o1", "title": "חומר שהוכנס", "text": "דוגמה: חומר שהוכנס ידנית, עם קרדיט.", "credit": "צוריאל (דוגמה)", "source": "הוכנס ידנית", "arrivalAt": "2026-12-10T07:00:00Z", "visibility": "public" }
+    { "kind": "recording", "sourceRef": "example:r1", "mediaRef": "example:media1", "title": "הקלטה", "text": "דוגמה: הקלטה שנשמרה עם כרזה ושמירת המקור.", "credit": "מערכת כי לה׳ המלוכה (דוגמה)", "source": "הקלטה", "arrivalAt": "2026-12-12T18:00:00Z", "visibility": "public" },
+    { "kind": "transcript", "sourceRef": "example:t1", "title": "תמלול", "text": "דוגמה: תמלול ההקלטה, מקושר לאותה זהות.", "credit": "מערכת כי לה׳ המלוכה (דוגמה)", "source": "תמלול", "arrivalAt": "2026-12-12T18:30:00Z", "visibility": "public" },
+    { "kind": "owner_material", "sourceRef": "example:o1", "title": "חומר שהוכנס", "text": "דוגמה: חומר שהוכנס ידנית, עם קרדיט.", "credit": "מערכת כי לה׳ המלוכה (דוגמה)", "source": "הוכנס ידנית", "arrivalAt": "2026-12-10T07:00:00Z", "visibility": "public" }
   ]
 }

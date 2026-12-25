@@ -16,9 +16,14 @@ import { publicSpeakerName } from "../../lib/publicIdentity.js";
 // Re-exported unchanged: the link-admission helpers now live in the dependency-free contributorLinkPolicy2029.js.
 export { safePublicUrl, approvedReturnHref };
 export const SECTIONS = Object.freeze([
-  ["all", "הכול"], ["writings", "כתבים ומאמרים"], ["sources", "מקורות ועדכונים"],
-  ["findings", "ממצאים"], ["topics", "התכנסויות ונושאים"], ["media", "מדיה וגלריות"], ["community", "הודעות, לייקים ותגובות"],
+  ["all", "הכול"], ["writings", "כתבים ומאמרים"], ["sources", "הודעות ומקורות"],
+  ["findings", "ממצאים"], ["gematria", "גימטריות"], ["ciphers", "צפנים"], ["topics", "טופיקים"], ["reality", "תיעודי מציאות"],
+  ["media", "תמונות וסרטונים"], ["community", "בקהילה"],
 ]);
+// A kind of material this writer may not have at all: offered only when there is some. The other sections are the page's fixed frame.
+export const OPTIONAL_SECTIONS = Object.freeze(["gematria", "ciphers", "reality"]);
+const inSection = (item, section) => section === "all" || (section === "media" ? item.media
+  : section === "reality" ? item.reality === true : section === "gematria" || section === "ciphers" ? item.kind === section : item.type === section);
 const text = (v) => typeof v === "string" ? v.trim() : "";
 const finite = (v) => v !== null && v !== "" && v !== undefined && Number.isFinite(Number(v)) ? Number(v) : null;
 const blocked = new Set(["private", "person_only", "public_candidate", "draft", "triage", "rejected", "pending"]);
@@ -49,6 +54,9 @@ export function isExactlyAttributed(row, identity) {
   if (slug) return slug === identity.slug;
   const code = text(row?.contributor_code || row?.meta?.contributor_code);
   if (code) return code === String(identity.code);
+  // A finding extracted from this writer's own message: the message's stable identity is the credit.
+  const sourceId = text(row?.source_contributor_id);
+  if (sourceId) return sourceId === identity.id;
   // Only registered aliases, never display-name similarity or content matching.
   return list(identity.wa_names).includes(text(row?.contributor || row?.credit));
 }
@@ -68,6 +76,25 @@ export function communityMessageHref2029(id, parentId = null) {
   const params = new URLSearchParams({ thread: parent || own });
   if (parent) { params.set("reply", own); params.set("path", `${parent},${own}`); }
   return `/community/chat?${params}`;
+}
+
+// A public finding opens at its own canonical address, the one the server card and the sitemap policy already use.
+const findingItem = (row) => ({ id: `finding:${row.id}`, type: "findings", kind: "finding", title: text(row.statement) || "ממצא ללא כותרת",
+  date: row.created_at, href: COMMUNITY_ID.test(row.id || "") ? `/world?finding=${row.id}#finding-${row.id}` : null, linkLabel: "פתיחת הממצא", value: finite(row.value),
+  // The current reader carries confidence, not a Research Strength or quality measure. Do not invent any of them.
+  strength: null, quality: null, verification: row?.engine_detail?.verification_state || null,
+  // M0-D: the stored public status only (approved / canonical / candidate), labelled by the page; never inferred.
+  publicStatus: researchPublicStatusPresentation(row.status)?.status || null,
+  reason: "ממצא עם שיוך מפורש לכותב; השיוך אינו אימות של תוכנו." });
+
+// Findings pages read on demand (fetchContributorFindingsPage) join the same list. Until the last page is read, findings older than the last row
+// read so far wait, so the list never shows a hidden gap: `findingsBefore` is that line.
+export function appendContributorFindingsPage(view, page, identity) {
+  const items = new Map(view.items.map((item) => [item.id, item]));
+  for (const row of list(page?.rows)) if (publicResearch(row) && isExactlyAttributed(row, identity) && !items.has(`finding:${row.id}`)) items.set(`finding:${row.id}`, findingItem(row));
+  const total = page.total ?? view.findings?.total ?? null;
+  return { ...view, items: [...items.values()], findings: { total, next: page.next, complete: page.complete,
+    before: page.complete ? null : list(page.rows).at(-1)?.created_at || view.findings?.before || null } };
 }
 
 export function buildPublicContributorView(projection, identity) {
@@ -108,7 +135,7 @@ export function buildPublicContributorView(projection, identity) {
         lexicalTags: [], lexicalWorlds: [] };
       sourceGroups.push(safeGroup);
       const locator = new URLSearchParams({ view: "sources", source: identity.slug, sourceRef: key });
-      items.push({ id: key, type: "sources", title: safeGroup.title, date: group.createdAt,
+      items.push({ id: key, sourceRef: key, type: "sources", kind: "message", label: "הודעה", title: safeGroup.title, date: group.createdAt,
         summary: safeSource.text, href: `/world?${locator}#source-occurrence-${source.id}`, media: Boolean(safeSource.imageUrl || safeSource.thumbUrl),
         reason: "מקור שנמסר בשם משויך ומאושר של הכותב.", group: safeGroup,
         sourceOnly: availability.research === "ok" && !rows.length,
@@ -116,16 +143,8 @@ export function buildPublicContributorView(projection, identity) {
     }
     for (const row of rows) {
       const finding = list(group.universalFindings).find((f) => f.subject?.key === row.id);
-      items.push({ id: `finding:${row.id}`, type: "findings", title: text(finding?.subject?.label) || text(row.statement) || "ממצא ללא כותרת",
-        date: row.created_at, href: null,
-        sourceHref: safePublicUrl(source?.linkUrl), value: finite(row.value),
-        // The current reader carries confidence, not a Research Strength or quality measure.
-        // Nor does it carry a canonical per-Finding destination. Do not invent any of them.
-        strength: null, quality: null,
-        verification: row?.engine_detail?.verification_state || null,
-        // M0-D: the stored public status only (approved / canonical / candidate), labelled by the page; never inferred.
-        publicStatus: researchPublicStatusPresentation(row.status)?.status || null,
-        reason: "ממצא עם שיוך מפורש לכותב; השיוך אינו אימות של תוכנו." });
+      items.push({ ...findingItem(row), title: text(finding?.subject?.label) || text(row.statement) || "ממצא ללא כותרת",
+        sourceHref: safePublicUrl(source?.linkUrl) });
     }
   }
   // Contributions are already selected by author_contributor_id by the canonical reader.
@@ -164,12 +183,35 @@ export function buildPublicContributorView(projection, identity) {
     partial: Object.values(availability).some((v) => v !== "ok" && v !== "not_applicable")
       || Object.entries(projection.loadState || {}).some(([key, value]) => key.endsWith("Truncated") && value === true),
     deferred: projection.loadState?.contributionsDeferred === true,
+    // "tree": the page holds only the findings already placed in the tree; the full public list is read when the reader opens the findings.
+    findingsScope: projection.loadState?.researchObjectsTreeOnly === true ? "tree" : "full",
     unattributed,
   };
 }
 
+// The source catalogue's own reading of each message (format, media, paired picture and text, topics written in the source), for any writer.
+// Presentation only: identities, order, addresses and publication state stay the reader's.
+export function withSourceCatalog2029(view, catalog, { worldHref = null, mediaLibraryHref = null } = {}) {
+  const byRef = new Map(list(catalog?.items).map((item) => [item.sourceRef, item]));
+  const items = view.items.map((item) => {
+    const source = item.kind === "message" ? byRef.get(item.sourceRef) : null;
+    if (!source) return item;
+    const mediaUrl = safePublicUrl(source.media?.url);
+    return { ...item, publicationState: source.publicationState, linkedSourceRefs: source.linkedSourceRefs,
+      ...(mediaUrl ? { media: true, mediaUrl, mediaThumb: safePublicUrl(source.media.thumbUrl), mediaType: source.media.type } : {}),
+      paired: source.formats.includes("paired_media"),
+      sourceTopics: source.evidence?.categoryBasis === "channel_updates.topics" ? source.sourceTopics : [] };
+  });
+  const messages = items.filter((item) => item.kind === "message");
+  return { ...view, items, ...(messages.length ? { worldHref, mediaLibraryHref } : {}),
+    // The person panel measures publications only from a complete source read.
+    ...(messages.length || view.availability?.sources !== "ok" ? { catalog: { sourcesAvailable: view.availability?.sources === "ok",
+      truncated: catalog?.loadState?.sourceMessagesTruncated === true } } : {}) };
+}
+
 export function selectContributorItems(view, section, requestedSort) {
-  const rows = view.items.filter((item) => section === "all" || (section === "media" ? item.media : item.type === section));
+  const before = section === "findings" && view.findings?.complete === false ? finite(Date.parse(view.findings.before)) : null;
+  const rows = view.items.filter((item) => inSection(item, section) && (before === null || finite(Date.parse(item.date)) === null || Date.parse(item.date) >= before));
   const canDiscuss = rows.some((item) => finite(item.commentCount) !== null);
   const canStrength = section === "findings" && rows.some((item) => finite(item.strength) !== null);
   const sort = requestedSort === "discussed" && !canDiscuss || requestedSort === "strength" && !canStrength ? "newest" : requestedSort;
@@ -198,7 +240,7 @@ export function appendContributorPublicationCatalog(view, catalogue, identity) {
     const normalized = normalizeWorldAllResearchRow(row, "contribution");
     const id = normalized.id;
     const href = safePublicUrl(normalized.href) || `${canonicalHref}?${new URLSearchParams({ section: "sources", item: id })}`;
-    put({ id, sourceRef: `research_contributions:${row.id}`, type: "sources", label: "תרומה",
+    put({ id, sourceRef: `research_contributions:${row.id}`, type: "sources", kind: "contribution", label: "תרומה",
       title: normalized.statement || "תרומה ללא כותרת", summary: row.body || "", date: row.created_at,
       href, media: Boolean(safePublicUrl(normalized.mediaUrl)), mediaUrl: safePublicUrl(normalized.mediaUrl),
       linkedSourceRefs: [row.projected_insight_id && `insights:${row.projected_insight_id}`].filter(Boolean),
@@ -207,7 +249,7 @@ export function appendContributorPublicationCatalog(view, catalogue, identity) {
   for (const row of catalogue.posts?.rows || []) {
     if (!row.slug) continue;
     const mediaUrl = safePublicUrl(row.thumb_url || row.image_url);
-    put({ id: `post:${row.id}`, sourceRef: `posts:${row.id}`, type: "writings", title: humanContentTitle(row.title, { max: 0 }),
+    put({ id: `post:${row.id}`, sourceRef: `posts:${row.id}`, type: "writings", kind: "post", label: "מאמר", title: humanContentTitle(row.title, { max: 0 }),
       date: contributorPublicationRecordTime(row), dateKind: contributorPublicationRecordTimeKind(row),
       href: safePublicUrl(publicPostHref(row)), media: Boolean(mediaUrl), mediaUrl,
       reason: row.author === identity.display_name ? "מאמר שהמערכת מייחסת לכותב." : "מאמר בהשתתפות הכותב." });
@@ -232,7 +274,7 @@ export function appendContributorPublicationCatalog(view, catalogue, identity) {
     if (!row.slug || (!submitted && ((row.status !== "published" && row.self_published !== true) || row.visibility !== "public"))) continue;
     const mediaUrl = safePublicUrl(row.image_url);
     put({ id: `els:${row.id}`, sourceRef: `els_records:${row.id}`,
-      type: row.attributionBasis === "source_author_credit" ? "findings" : "sources",
+      type: row.attributionBasis === "source_author_credit" ? "findings" : "sources", kind: "ciphers",
       label: row.attributionBasis === "source_author_credit" ? "צופן שמור" : "צופן שהועלה",
       title: text(row.title || row.search_term), date: row.created_at, href: submitted ? `/code?record=${encodeURIComponent(row.id)}` : `/codes/${encodeURIComponent(row.slug)}`,
       media: Boolean(mediaUrl), mediaUrl, strength: null, quality: null, value: null, verification: null,
@@ -241,7 +283,7 @@ export function appendContributorPublicationCatalog(view, catalogue, identity) {
         : "צופן שהועלה מחשבון זה; חשבון המעלה אינו קובע מי המחבר. פרסום אינו אימות." });
   }
   for (const discovery of (catalogue.gematria?.rows || []).map(writerGematriaDiscovery).filter(Boolean)) {
-    put({ id: `gematria:${discovery.id}`, sourceRef: `gematria_words:${discovery.id}`, type: "findings", label: "גימטריה",
+    put({ id: `gematria:${discovery.id}`, sourceRef: `gematria_words:${discovery.id}`, type: "findings", kind: "gematria", label: "גימטריה",
       title: `${discovery.phrase} = ${discovery.value}${discovery.method !== "רגיל" ? ` (${discovery.method})` : ""}`,
       date: discovery.createdAt, href: numberPageHref(discovery.value), linkLabel: `פתיחת המספר ${discovery.value}`,
       value: discovery.value, strength: null, quality: null, verification: "match",
@@ -262,10 +304,22 @@ export function appendContributorPublicationCatalog(view, catalogue, identity) {
   }
   for (const row of catalogue.topics?.rows || []) {
     if (row.status !== "approved" || !row.slug) continue;
-    put({ id: `topic:${row.slug}`, sourceRef: `topic_cards:${row.slug}`, type: "topics",
+    put({ id: `topic:${row.slug}`, sourceRef: `topic_cards:${row.slug}`, type: "topics", kind: "topic",
       title: text(row.title), summary: text(row.subtitle), date: row.approved_at,
       href: `/topic/${encodeURIComponent(row.slug)}`,
       reason: "הקרנת נושא קיימת עם קרדיט יצירה מפורש; אין כאן נושא חדש." });
+  }
+  // Reality documentation is the writer's own message whose picture was published in the reality code: the same item, marked, never a second copy.
+  const pictures = new Map(), pictureRefs = new Map();
+  for (const row of catalogue.reality?.rows || []) {
+    if (row.published !== 1 || row.min_tier !== 0 || row.curator_hidden === true) continue;
+    if (safePublicUrl(row.image_url)) pictures.set(row.image_url, row);
+    const ref = /channel_updates:[0-9a-f-]{36}/i.exec(row.source || "")?.[0];
+    if (ref) pictureRefs.set(ref, row);
+  }
+  if (pictures.size || pictureRefs.size) for (const item of items.values()) {
+    const picture = item.kind === "message" ? pictureRefs.get(item.sourceRef) || pictures.get(item.mediaUrl) || pictures.get(item.group?.source?.imageUrl) : null;
+    if (picture) put({ ...item, reality: true, label: "תיעוד מציאות", realityTitle: humanContentTitle(picture.name, { max: 0 }) || null });
   }
   for (const row of Array.isArray(identity.media) ? identity.media : []) {
     const url = safePublicUrl(typeof row === "string" ? row : row?.url || row?.src || row?.image_url);

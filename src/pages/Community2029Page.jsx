@@ -193,10 +193,19 @@ function CommunityDesignPreview() {
 const DESIGN_REVIEW = import.meta.env.VITE_ROYAL_HERE_REVIEW === "owner-only" && OWNER_REVIEW;
 const CommunityHub2029 = import.meta.env.VITE_ROYAL_HERE_REVIEW === "owner-only" ? React.lazy(() => import("../components/community2029/CommunityHub2029.jsx")) : null;
 const CommunityRoyalPreview2029 = import.meta.env.VITE_ROYAL_HERE_REVIEW === "owner-only" ? React.lazy(() => import("../components/community2029/CommunityRoyalPreview2029.jsx")) : null;
+const CommunityTour2029 = import.meta.env.VITE_ROYAL_HERE_REVIEW === "owner-only" ? React.lazy(() => import("../components/community2029/CommunityTour2029.jsx")) : null;
+const CommunityRoyalTour3 = import.meta.env.VITE_ROYAL_HERE_REVIEW === "owner-only" ? React.lazy(() => import("../components/community2029/CommunityRoyalTour3.jsx")) : null;
+const CommunityRoyalTour4 = import.meta.env.VITE_ROYAL_HERE_REVIEW === "owner-only" ? React.lazy(() => import("../components/community2029/CommunityRoyalTour4.jsx")) : null;
+const CommunityRoyalTour5 = import.meta.env.VITE_ROYAL_HERE_REVIEW === "owner-only" ? React.lazy(() => import("../components/community2029/CommunityRoyalTour5.jsx")) : null;
+const CommunityRoyalTour6 = import.meta.env.VITE_ROYAL_HERE_REVIEW === "owner-only" ? React.lazy(() => import("../components/community2029/CommunityRoyalTour6.jsx")) : null;
+// The live royal stream (tour 6's front over the live readers) is in every build, as its own lazy chunk, and only at ?view=stream. The classic chat is the default and is NOT touched: no entry to the stream is added to it (ZURIEL, 24.12.2026); the way is only from the stream to the chat.
+const CommunityRoyalStream6 = React.lazy(() => import("../components/community2029/CommunityRoyalStream6.jsx"));
+const CommunityRoyalTour2029 = import.meta.env.VITE_ROYAL_HERE_REVIEW === "owner-only" ? React.lazy(() => import("../components/community2029/CommunityRoyalTour2029.jsx")) : null;
 
 export default function Community2029Page() {
   const [params] = useSearchParams();
-  const Design = DESIGN_REVIEW && params.get("data") !== "live" ? { hub: CommunityHub2029, royal: CommunityRoyalPreview2029 }[params.get("view")] : null;
-  if (Design) return <Sod2029Shell><React.Suspense fallback={null}><Design /></React.Suspense></Sod2029Shell>;
+  const Design = DESIGN_REVIEW && params.get("data") !== "live" ? { hub: CommunityHub2029, royal: CommunityRoyalPreview2029, tour: CommunityTour2029, tour2: CommunityRoyalTour2029, tour3: CommunityRoyalTour3, tour4: CommunityRoyalTour4, tour5: CommunityRoyalTour5, tour6: CommunityRoyalTour6 }[params.get("view")] : null;
+  if (!Design && params.get("view") === "stream") return <Sod2029Shell><React.Suspense fallback={null}><CommunityRoyalStream6 /></React.Suspense></Sod2029Shell>;
+  if (Design) return <Sod2029Shell surface={params.get("view") === "comments" ? "community" : undefined}><React.Suspense fallback={null}><Design /></React.Suspense></Sod2029Shell>;
   return PUBLIC_LAUNCH_READ_ONLY_PREVIEW || params.get("data") === "live" ? <CommunityChatTransition2029Page /> : <CommunityDesignPreview />;
 }

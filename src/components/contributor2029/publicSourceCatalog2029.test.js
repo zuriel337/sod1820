@@ -61,12 +61,12 @@ test("native live publication state survives the public adapter without broadeni
   assert.ok(view.catalog.items.every(item=>item.publicationState==="live"));
 });
 
-test("Tzvi loader calls the canonical SOURCE_LIBRARY wrapper; entry reads only already-promoted tree findings, never the full research corpus",async()=>{
+test("the writer with the largest source library opens on the one general page; entry reads only already-promoted tree findings, never the full research corpus",async()=>{
   const calls=[];const researchReads=[];const identity={...catalogFixtureIdentity,public_visibility:"public"};
   const sources=catalogFixtureSources();
   // One already-promoted canonical finding carrying a term: reading it must not trigger a lexical lookup on entry.
   const promoted={id:"r-promoted",created_at:"2026-10-02T10:00:00Z",kind:"equality",statement:"ממצא",terms:["אור"],value:207,
-    source_ref:`channel_updates:${sources[0].id}`,contributor:identity.display_name,status:"canonical",promoted_node_id:"node-1",privacy_scope:"public"};
+    source_ref:`channel_updates:${sources[0].id}`,contributor:identity.display_name,source_contributor_id:identity.id,status:"canonical",promoted_node_id:"node-1",privacy_scope:"public"};
   const client={from(table){
     calls.push(table);
     // The only research relation the source library may touch is the canonical per-contributor view, and only as the
@@ -76,30 +76,29 @@ test("Tzvi loader calls the canonical SOURCE_LIBRARY wrapper; entry reads only a
     if(table==="world_contributor_research_v2")researchReads.push(read);
     let filters=[];
     const b={select:()=>b,eq:(k,v)=>{read.filters.push(["eq",k,v]);filters.push(r=>String(r[k])===String(v));return b;},
-      in:(k,v)=>{read.filters.push(["in",k]);filters.push(r=>v.includes(r[k]));return b;},is:(k,v)=>{read.filters.push(["is",k,v]);filters.push(r=>r[k]==null&&v===null);return b;},
+      limit:()=>b.range(),then:(f,g)=>b.range().then(f,g),in:(k,v)=>{read.filters.push(["in",k]);filters.push(r=>v.includes(r[k]));return b;},is:(k,v)=>{read.filters.push(["is",k,v]);filters.push(r=>r[k]==null&&v===null);return b;},
       or:(v)=>{read.filters.push(["or",v]);return b;},not:(k,op,v)=>{read.filters.push(["not",k,op,v]);return b;},like:(k,v)=>{read.filters.push(["like",k,v]);return b;},order:()=>b,
       maybeSingle:()=>Promise.resolve({data:identity}),
       range:()=>{const data=table==="channel_updates"?sources.filter(r=>filters.every(f=>f(r))):table==="world_contributor_research_v2"?[promoted]:[];return Promise.resolve({data,count:data.length});}};
     return b;
   },rpc(name){calls.push(`rpc:${name}`);
     // The one bounded public reader the page adds: the writer's gematria discoveries (writer_public_material_v1). Anything else is a lexical lookup.
-    if(name==="writer_public_material_v1")return Promise.resolve({data:[],error:null});
+    if(["writer_public_material_v1","writer_public_contributions_page_v1"].includes(name))return Promise.resolve({data:[],error:null});
     throw new Error("lexical_lookup_was_requested");}};
   const view=await loadPublicContributor2029("tzvi-opoc",{publicClient:()=>client});
-  assert.equal(view.kind,"source_catalog");
-  // research is loaded as the promoted tree slice, not deferred; the model still maps a deferred projection to true
-  assert.equal(view.catalog.researchDeferred,false);
-  assert.equal(sourceCatalogFixtureView().catalog.researchDeferred,true);
-  assert.equal(view.catalog.recentItems.length,20);
+  assert.equal(view.kind,undefined,"no separate page kind for any writer");
+  assert.equal(view.findingsScope,"tree");
+  assert.ok(view.items.filter(item=>item.kind==="message").length>20);
+  const finding=view.items.find(item=>item.kind==="finding");
+  assert.equal(finding.title,"ממצא");
   assert.equal(calls.includes("research_objects"),false);
-  assert.deepEqual(calls.filter(call=>call.startsWith("rpc:")),["rpc:writer_public_material_v1"]);
+  assert.deepEqual(calls.filter(call=>call.startsWith("rpc:")),["rpc:writer_public_contributions_page_v1","rpc:writer_public_material_v1"]);
   assert.ok(researchReads.length>0);
   for(const read of researchReads){
     assert.deepEqual(read.filters.filter(f=>f[0]==="eq"&&f[1]==="status"),[["eq","status","canonical"]]);
     assert.ok(read.filters.some(f=>f[0]==="not"&&f[1]==="promoted_node_id"&&f[2]==="is"&&f[3]===null));
     assert.equal(read.filters.some(f=>f[0]==="like"),false);
   }
-  assert.equal(calls.filter(table=>table==="channel_updates").length,3);
 });
 
 test("five native articles join once and the recent twenty are recomputed by update/publication time",()=>{
@@ -132,16 +131,3 @@ test("article load failure keeps native sources and signals incomplete catalogue
   assert.deepEqual(view.catalog.items,base.catalog.items);
 });
 
-test("Tzvi loader composes only post metadata and the canonical gematria discoveries alongside the canonical source catalogue",async()=>{
-  const identity={...catalogFixtureIdentity,public_visibility:"public"};
-  const client={from(){const q={select:()=>q,eq:()=>q,maybeSingle:async()=>({data:identity})};return q;}};
-  const view=await loadPublicContributor2029("tzvi-opoc",{publicClient:()=>client,
-    projectionReader:async()=>({mode:"public_view",contributor:identity,availability:{},sourceGroups:[]}),
-    catalogReader:async(slug,options)=>{await options.findingsReader(slug,{mode:"public_view"});return sourceCatalogFixture();},
-    publicationReader:async(row,options)=>{
-      assert.equal(row.id,identity.id);assert.equal(options.client,client);assert.deepEqual(options.families,["posts","gematria"]);
-      return{posts:{rows:[{id:5000,slug:"article",title:"Article",date:"2026-01-01"}],complete:true,availability:"ok"}};
-    }});
-  assert.ok(view.catalog.items.some(item=>item.sourceRef==="posts:5000"));
-  assert.equal(view.catalog.recentItems.length,20);
-});

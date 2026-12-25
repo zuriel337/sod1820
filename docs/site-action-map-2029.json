@@ -2556,15 +2556,21 @@
     "איפוס",
     "ביטול",
     "ביטול מעקב",
+    "ביטול תשובה",
     "הבחירות",
     "הגדלת תמונת השיתוף",
     "הדגשה",
     "החלפת תמונת הפרופיל שלי",
+    "הכיכר",
+    "הממצא עומד בעץ האחד",
     "העתק קישור",
     "הפעל התראות",
+    "הקהילה בשעות ובשנים",
     "השהיית תנועת המטריצה",
+    "חזרה לזרם",
     "חזרה לשיחה",
     "חיפוש",
+    "חיפוש, לייקים ועמודי כותבים",
     "חפש",
     "כל ההודעות בקהילה ←",
     "לכל המקורות ב״עכשיו״ ←",
@@ -2587,6 +2593,7 @@
     "סגירה",
     "סגירה ⌃",
     "סגירת החלפת התמונה",
+    "סגירת השרשור וחזרה לזרם",
     "סגירת חלון חיבור החשבון הישן",
     "סגירת טופס ההתחברות",
     "סגירת כרטיס הכותב",
@@ -2617,14 +2624,14 @@
     "test/auth-2029.browser.py",
     "test/central-topbar-menu-completion-2029.browser.py",
     "test/closure-gate-hardening-2029.test.mjs",
+    "test/community-classic-untouched-337.test.mjs",
     "test/community-royal-337.test.mjs",
-    "test/content-first-2029.test.mjs",
-    "test/doc37-series-layout-stability.browser.mjs",
-    "test/doc37-series-layout-stability.test.mjs",
-    "test/els-background-research.browser.test.mjs",
-    "test/els-home-card-2029.test.mjs",
-    "test/els-my-research-reopen.browser.test.mjs",
-    "test/els-raziel-responsive-browser.test.mjs"
+    "test/community-royal-tour-337.test.mjs",
+    "test/community-royal-tour4-337.test.mjs",
+    "test/community-royal-tour5-337.test.mjs",
+    "test/community-royal-tour6-337.test.mjs",
+    "test/community-tour-337.test.mjs",
+    "test/content-first-2029.test.mjs"
    ]
   },
   {
@@ -2761,6 +2768,7 @@
     "בדיקה חדשה במנוע",
     "ביטול",
     "ביטול מעקב",
+    "ביטול תשובה",
     "ביטול ↶",
     "הבא",
     "הבחירות",
@@ -2769,19 +2777,24 @@
     "החזר את המקורות למקומם",
     "החלפת התוכן",
     "החלפת תמונת הפרופיל שלי",
+    "הכיכר",
+    "הממצא עומד בעץ האחד",
     "הנוסח המאושר",
     "העתק מסמך",
     "העתק קישור",
     "העתקת נוסח התפילה",
     "הפעל התראות",
     "הצג הכול",
+    "הקהילה בשעות ובשנים",
     "הקודם",
     "השהיית תנועת המטריצה",
     "התחברות",
     "זיהוי מספרים וביטויים",
+    "חזרה לזרם",
     "חזרה ליחידה ↺",
     "חזרה לשיחה",
     "חיפוש",
+    "חיפוש, לייקים ועמודי כותבים",
     "חפש",
     "טען שיטות מהמנוע",
     "כל ההודעות בקהילה ←",
@@ -2810,6 +2823,7 @@
     "סגירה",
     "סגירה ⌃",
     "סגירת החלפת התמונה",
+    "סגירת השרשור וחזרה לזרם",
     "סגירת חלון חיבור החשבון הישן",
     "סגירת טופס ההתחברות",
     "סגירת כרטיס הכותב",
@@ -2821,14 +2835,7 @@
     "פתח את העולם ←",
     "פתח את הפוסט ←",
     "פתח בדף המספר",
-    "פתח בעולם ←",
-    "פתיחת הספר המסע לשער החמישים של ציון דוד סיבוני",
-    "פתיחת התמונה המצורפת",
-    "צבע זהב",
-    "צבע כחול",
-    "ציטוט מההודעה",
-    "צירוף קובץ או סרטון",
-    "קו תחתון"
+    "פתח בעולם ←"
    ],
    "tests": [
     "test/admin-home-dock-2029.browser.mjs",
@@ -3200,14 +3207,14 @@
     "test/allowlist-measurement-20261127.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
+    "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
     "test/els-2029-matrix-profile-switch.test.mjs",
     "test/els-2029-raziel-consumer.test.mjs",
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
-    "test/els-saved-cipher-owner-actions.test.mjs",
-    "test/home-follow-and-links-2029.test.mjs"
+    "test/els-saved-cipher-owner-actions.test.mjs"
    ]
   },
   {
@@ -3326,6 +3333,7 @@
     "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
+    "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
     "test/els-2029-matrix-profile-switch.test.mjs",
@@ -3333,8 +3341,7 @@
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
-    "test/gallery-history-quiet-share-2029.test.mjs",
-    "test/gallery-shared-reading-position-2029.test.mjs"
+    "test/gallery-history-quiet-share-2029.test.mjs"
    ]
   },
   {
@@ -3565,6 +3572,7 @@
     "add_contribution",
     "add_guest_community_message",
     "admin_boost_reaction",
+    "admin_set_home_featured_discovery_v1",
     "ai_signal",
     "award_share_credit",
     "claim_daily_credit",
@@ -3589,6 +3597,8 @@
     "community_tree_hints_list",
     "community_verified_user_ids_v1",
     "contributors_claim_legacy",
+    "discovery_center_feed_v1",
+    "discovery_center_stats_v1",
     "ingest_event",
     "link_identity",
     "link_visitor_identity",
@@ -3611,11 +3621,17 @@
     "אימוג׳ים",
     "איפוס",
     "ביטול",
+    "ביטול תשובה",
     "הגדלת תמונת השיתוף",
     "הדגשה",
     "החלפת תמונת הפרופיל שלי",
+    "הכיכר",
+    "הממצא עומד בעץ האחד",
     "העתק קישור",
+    "הקהילה בשעות ובשנים",
+    "חזרה לזרם",
     "חזרה לשיחה",
+    "חיפוש, לייקים ועמודי כותבים",
     "כל ההודעות בקהילה ←",
     "לכל השיחות",
     "מי סימנו לייק",
@@ -3625,6 +3641,7 @@
     "נסו שוב",
     "סגירה",
     "סגירת החלפת התמונה",
+    "סגירת השרשור וחזרה לזרם",
     "סגירת חלון חיבור החשבון הישן",
     "סגירת טופס ההתחברות",
     "סגירת כרטיס הכותב",
@@ -3640,17 +3657,17 @@
    ],
    "tests": [
     "test/auth-contract-2029.test.mjs",
+    "test/community-classic-untouched-337.test.mjs",
     "test/community-hub-337.test.mjs",
     "test/community-royal-337.test.mjs",
+    "test/community-royal-tour-337.test.mjs",
+    "test/community-royal-tour4-337.test.mjs",
+    "test/community-royal-tour5-337.test.mjs",
+    "test/community-royal-tour6-337.test.mjs",
+    "test/community-tour-337.test.mjs",
     "test/content-first-2029.test.mjs",
     "test/first-words-2029.test.mjs",
-    "test/footer-2029.test.mjs",
-    "test/gilui-yomi-now-discussion-2029.test.mjs",
-    "test/group-sources-now-2029.test.mjs",
-    "test/owner-name-337.browser.mjs",
-    "test/post-document-cdn-cache.test.mjs",
-    "test/public-reading-production-artifact.test.mjs",
-    "test/public-url-continuity-2029.test.mjs"
+    "test/footer-2029.test.mjs"
    ]
   },
   {
@@ -5998,6 +6015,7 @@
     "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
+    "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
     "test/els-2029-matrix-profile-switch.test.mjs",
@@ -6005,8 +6023,7 @@
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
-    "test/home-follow-and-links-2029.test.mjs",
-    "test/home-live-updates-2029.test.mjs"
+    "test/home-follow-and-links-2029.test.mjs"
    ]
   },
   {
@@ -6524,8 +6541,7 @@
     "test/reality-treasury-2029.test.mjs",
     "test/research-numbers-2029.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs",
-    "test/world-realm-2029.test.mjs",
-    "tests/g4-public-core-release.spec.cjs"
+    "test/world-realm-2029.test.mjs"
    ]
   },
   {
@@ -6747,13 +6763,11 @@
     "claim_my_founding_grants",
     "claim_research_lead",
     "claim_wa_activity_credits",
-    "community_anchor_merge_v1",
     "community_claimed_contributors",
     "community_feed_page_v2",
     "community_guest_review",
     "community_guest_unreviewed",
     "community_like_accounts_v1",
-    "community_like_anchor_v1",
     "community_like_summaries_v1",
     "community_presence_online",
     "community_presence_ping",
@@ -6861,12 +6875,12 @@
     "test/community-actions-reply-inline-2029.browser.mjs",
     "test/community-behavior-continuity-2029.browser.mjs",
     "test/community-card-cold-entry-2029.browser.py",
+    "test/community-classic-untouched-337.test.mjs",
     "test/community-compact-signed-in-20261101.browser.py",
     "test/community-discussion-337.browser.mjs",
     "test/community-dislike-20261115.browser.mjs",
     "test/community-draft-reply-bell.browser.py",
-    "test/community-first-upload-lazy-storage-2029.browser.mjs",
-    "test/community-group-stream-337.test.mjs"
+    "test/community-first-upload-lazy-storage-2029.browser.mjs"
    ]
   },
   {
@@ -6985,6 +6999,7 @@
     "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
+    "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
     "test/els-2029-matrix-profile-switch.test.mjs",
@@ -6992,8 +7007,7 @@
     "test/els-2029-semantic-surface.test.mjs",
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
-    "test/els-saved-cipher-owner-actions.test.mjs",
-    "test/home-follow-and-links-2029.test.mjs"
+    "test/els-saved-cipher-owner-actions.test.mjs"
    ]
   },
   {
@@ -7344,10 +7358,10 @@
     "test/books-unified-reader-2029.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
+    "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
-    "test/els-2029-matrix-profile-switch.test.mjs",
-    "test/els-2029-raziel-consumer.test.mjs"
+    "test/els-2029-matrix-profile-switch.test.mjs"
    ]
   },
   {
@@ -7520,10 +7534,10 @@
     "test/books-unified-reader-2029.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
+    "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
-    "test/els-2029-matrix-profile-switch.test.mjs",
-    "test/els-2029-raziel-consumer.test.mjs"
+    "test/els-2029-matrix-profile-switch.test.mjs"
    ]
   },
   {
@@ -7684,10 +7698,10 @@
     "test/books-unified-reader-2029.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
+    "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
-    "test/els-2029-matrix-profile-switch.test.mjs",
-    "test/els-2029-raziel-consumer.test.mjs"
+    "test/els-2029-matrix-profile-switch.test.mjs"
    ]
   },
   {
@@ -7848,13 +7862,13 @@
     "test/check-site-visual-receipt.test.cjs",
     "test/cipher-save-reopen-337.browser.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
+    "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/edge-security-probe-20261126.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
     "test/els-2029-matrix-profile-switch.test.mjs",
     "test/els-2029-raziel-consumer.test.mjs",
-    "test/els-2029-research-bar.test.mjs",
-    "test/els-2029-semantic-surface.test.mjs"
+    "test/els-2029-research-bar.test.mjs"
    ]
   },
   {
@@ -8024,6 +8038,7 @@
     "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
+    "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
     "test/els-2029-matrix-profile-switch.test.mjs",
@@ -8031,8 +8046,7 @@
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
-    "test/footer-2029.test.mjs",
-    "test/g3-client-correlation.test.mjs"
+    "test/footer-2029.test.mjs"
    ]
   },
   {
@@ -8136,6 +8150,7 @@
     "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
+    "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
     "test/els-2029-matrix-profile-switch.test.mjs",
@@ -8143,8 +8158,7 @@
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
-    "test/g3-client-correlation.test.mjs",
-    "test/hall-search-share-337.test.mjs"
+    "test/g3-client-correlation.test.mjs"
    ]
   },
   {
@@ -8333,6 +8347,7 @@
     "add_contribution",
     "add_guest_community_message",
     "admin_boost_reaction",
+    "admin_set_home_featured_discovery_v1",
     "ai_signal",
     "award_share_credit",
     "claim_daily_credit",
@@ -8356,6 +8371,8 @@
     "community_tree_hints_list",
     "community_verified_user_ids_v1",
     "contributors_claim_legacy",
+    "discovery_center_feed_v1",
+    "discovery_center_stats_v1",
     "fn_research_path_append_v1",
     "fn_research_path_fork_v1",
     "fn_research_path_resume_v1",
@@ -8416,7 +8433,9 @@
     "שתף כתמונה"
    ],
    "tests": [
-    "test/m0d-contributor-view-v2.test.mjs"
+    "test/community-researcher-royal-337.test.mjs",
+    "test/m0d-contributor-view-v2.test.mjs",
+    "test/researcher-one-page-337.test.mjs"
    ]
   },
   {
@@ -8469,6 +8488,7 @@
     "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
+    "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
     "test/els-2029-matrix-profile-switch.test.mjs",
@@ -8476,8 +8496,7 @@
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
-    "test/home-follow-and-links-2029.test.mjs",
-    "test/home-live-updates-2029.test.mjs"
+    "test/home-follow-and-links-2029.test.mjs"
    ]
   },
   {
@@ -8623,6 +8642,7 @@
     "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
+    "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
     "test/els-2029-matrix-profile-switch.test.mjs",
@@ -8630,8 +8650,7 @@
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
-    "test/home-follow-and-links-2029.test.mjs",
-    "test/home-live-updates-2029.test.mjs"
+    "test/home-follow-and-links-2029.test.mjs"
    ]
   },
   {
@@ -9053,7 +9072,9 @@
    "routes": [
     "/2029",
     "/",
-    "/stats"
+    "/community",
+    "/stats",
+    "/community/researcher/:slug"
    ],
    "tests": [
     "test/discovery-center-2029.test.mjs"
@@ -9497,7 +9518,6 @@
     "/community",
     "/codes",
     "/codes/:slug",
-    "/community/chat",
     "/books",
     "/book/:slug",
     "/book/:slug/*",
@@ -9634,7 +9654,6 @@
     "/community",
     "/codes",
     "/codes/:slug",
-    "/community/chat",
     "/books",
     "/book/:slug",
     "/book/:slug/*",
@@ -9889,9 +9908,12 @@
    "routes": [
     "/2029",
     "/",
-    "/stats"
+    "/community",
+    "/stats",
+    "/community/researcher/:slug"
    ],
    "tests": [
+    "test/community-stats-337.browser.mjs",
     "test/discovery-center-2029.test.mjs",
     "test/gematria-intake-surfaces-337.test.mjs"
    ]
@@ -9900,9 +9922,12 @@
    "routes": [
     "/2029",
     "/",
-    "/stats"
+    "/community",
+    "/stats",
+    "/community/researcher/:slug"
    ],
    "tests": [
+    "test/community-stats-337.browser.mjs",
     "test/discovery-center-2029.test.mjs"
    ]
   },
@@ -10633,6 +10658,7 @@
    "tests": [
     "test/admin-home-dock-2029.browser.mjs",
     "test/community-calculator-runtime-2029.test.mjs",
+    "test/community-stats-337.browser.mjs",
     "test/m0a-db-permissions-contract.test.mjs",
     "test/m0d-world-candidate-visible.browser.mjs",
     "test/now-pulse-line-2029.test.mjs",
@@ -11673,7 +11699,7 @@
    "routesWithAnyTest": 2,
    "rpcs": 58,
    "tableWrites": 34,
-   "buttonLabels": 144
+   "buttonLabels": 151
   },
   "posts": {
    "routes": 9,
@@ -11699,9 +11725,9 @@
   "community": {
    "routes": 9,
    "routesWithAnyTest": 9,
-   "rpcs": 52,
+   "rpcs": 55,
    "tableWrites": 31,
-   "buttonLabels": 159
+   "buttonLabels": 166
   },
   "other": {
    "routes": 12,

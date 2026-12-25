@@ -1,3 +1,4 @@
+import { publicSpeakerName } from "../publicIdentity.js";
 // Who was active last in the community, for the writers lists. The server reader counts every public activity (messages, replies,
 // cipher and post comments, published ciphers, group messages, mail). Before it exists in the database
 // (PGRST202) the lists keep their own order.
@@ -12,7 +13,7 @@ export function activityBySlug(rows) {
   for (const row of Array.isArray(rows) ? rows : []) {
     const slug = String(row?.contributor_slug || "").trim();
     const at = Date.parse(row?.last_at);
-    if (slug && Number.isFinite(at) && !map.has(slug)) map.set(slug, { at: new Date(at).toISOString(), kind: row.last_kind, name: String(row.contributor_name || "").trim() });
+    if (slug && Number.isFinite(at) && !map.has(slug)) map.set(slug, { at: new Date(at).toISOString(), kind: row.last_kind, name: publicSpeakerName(String(row.contributor_name || "").trim()) });
   }
   return map;
 }
