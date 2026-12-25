@@ -38,6 +38,24 @@ const Methods = ({p, children}) => p.methodsError
   ? <button type="button" className="nk-link" onClick={p.retry}>טעינה חוזרת של השיטות</button>
   : !p.methods.length ? <p className="nk-note nk-methods-wait" role="status">{p.methodsLoading ? 'טוען שיטות…' : 'בחרו ביטוי לחישוב'}</p> : children
 
+// Many methods at entry, the rest one tap away; the chosen one is always among those shown.
+function atEntry(p, limit) {
+  if (p.methods.length <= limit) return p.methods
+  const shown = p.methods.slice(0, limit), picked = p.methods.find(m => m.methodKey === p.methodKey)
+  if (picked && !shown.includes(picked)) shown[limit - 1] = picked
+  return shown
+}
+
+function Rest({p, shown}) {
+  const [open, setOpen] = useState(false)
+  const rest = p.methods.filter(m => !shown.includes(m))
+  if (!rest.length) return null
+  return <>
+    {open ? <div className="nk-grid nk-rest">{rest.map(m => <MethodButton key={m.methodKey} p={p} m={m} symbol={26}/>)}</div> : null}
+    <button type="button" className="nk-link nk-more" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? 'סגירת השיטות הנוספות' : 'עוד ' + rest.length + ' שיטות'}</button>
+  </>
+}
+
 function Ident({p}) {
   return <p className="nk-ident">
     <button type="button" onClick={() => p.goSection('rf-biography')} aria-label={'מהות וחתימות · ' + p.text}><b>{p.text || p.fmt(p.root)}</b> <small>✧ מהות</small></button>
@@ -46,20 +64,19 @@ function Ident({p}) {
 }
 
 function Grid({p}) {
-  const [all, setAll] = useState(false)
-  const picked = p.methods.findIndex(m => m.methodKey === p.methodKey)
-  const shown = all || picked >= 12 ? p.methods : p.methods.slice(0, 12)
+  const shown = atEntry(p, 12)
   return <Methods p={p}>
     <div className="nk-grid">{shown.map(m => <MethodButton key={m.methodKey} p={p} m={m}/>)}</div>
-    {p.methods.length > 12 ? <button type="button" className="nk-link nk-more" aria-expanded={all} onClick={() => setAll(!all)}>{all ? 'שתים־עשרה הראשונות' : 'עוד ' + (p.methods.length - 12) + ' שיטות'}</button> : null}
+    <Rest p={p} shown={shown}/>
   </Methods>
 }
 
 function Dial({p}) {
   const disc = useRef()
   const n = p.methods.length
-  const split = n <= 13 ? n : Math.max(13, n - 9)
-  const rings = [p.methods.slice(0, split), p.methods.slice(split)]
+  // two rings of twelve and eight: what a phone holds without the jewels touching
+  const shown = atEntry(p, 20)
+  const rings = [shown.slice(0, 12), shown.slice(12)]
   const idx = rings.map(r => r.findIndex(m => m.methodKey === p.methodKey))
   const turns = [
     useTurn(idx[0] < 0 || !rings[0].length ? null : -idx[0] * 360 / rings[0].length),
@@ -92,24 +109,28 @@ function Dial({p}) {
   </div>
 }
 
+const DialRest = ({p}) => <Rest p={p} shown={atEntry(p, 20)}/>
+
 function Canopy({p}) {
   const wide = useWide(), cols = wide ? 8 : 4, row = 84
-  const height = Math.max(1, Math.ceil(p.methods.length / cols)) * row + 8
+  const shown = atEntry(p, wide ? 24 : 16)
+  const height = Math.max(1, Math.ceil(shown.length / cols)) * row + 8
   const spot = i => ({x: 100 - (i % cols + .5) * 100 / cols, y: Math.floor(i / cols) * row + 34 + (i % 2) * 10})
   const limb = i => {
     const {x, y} = spot(i)
     return `M${x} ${y} C ${x} ${y + 70}, 50 ${height - 36}, 50 ${height + 34}`
   }
-  const picked = p.methods.findIndex(m => m.methodKey === p.methodKey)
+  const picked = shown.findIndex(m => m.methodKey === p.methodKey)
   return <Methods p={p}>
     <div className="nk-canopy" style={{height: height + 34}}>
       <svg viewBox={`0 0 100 ${height + 34}`} preserveAspectRatio="none" aria-hidden="true" fill="none">
-        {p.methods.map((m, i) => <path key={m.methodKey} d={limb(i)}/>)}
+        {shown.map((m, i) => <path key={m.methodKey} d={limb(i)}/>)}
         {picked >= 0 ? <path key={'live' + p.methodKey} d={limb(picked)} className="live" pathLength="100"/> : null}
       </svg>
-      {p.methods.map((m, i) => <MethodButton key={m.methodKey} p={p} m={m} symbol={34} className="nk-fruit"
+      {shown.map((m, i) => <MethodButton key={m.methodKey} p={p} m={m} symbol={34} className="nk-fruit"
         style={{left: spot(i).x + '%', top: spot(i).y - 26, width: 100 / cols + '%'}}/>)}
     </div>
+    <Rest p={p} shown={shown}/>
   </Methods>
 }
 
@@ -145,7 +166,7 @@ export default function NumberKingdom2029({variant, ...p}) {
       <h1 className="nk-illum" style={{'--digits': String(p.root).length}}>{p.root}</h1>
       <Ident p={p}/>
     </header> : null}
-    {variant === 'crown' ? <header className="nk-head">{p.ribbon}<Dial p={p}/><Ident p={p}/></header> : null}
+    {variant === 'crown' ? <header className="nk-head">{p.ribbon}<Dial p={p}/><DialRest p={p}/><Ident p={p}/></header> : null}
     {tree ? <header className="nk-head">
       {p.ribbon}
       <div id="rf-calc"><Canopy p={p}/></div>

@@ -1,30 +1,35 @@
 /* Three מלכות alternatives (ZURIEL 25.12.2026). Each room has its own material and light (design contract §14.17);
    the actions and their names are the same in all of them. Preview comparison only. */
 
+/* The room keeps its own palette inside itself; the stage below it stays in the site's theme. */
 #root .royal-shell [data-fusion-page] .rf-number[data-nk] {
-  --k-leaf: linear-gradient(180deg, #a96d12 6%, #d9a53c 40%, #7c4600 70%, #c89332 96%);
-  background: var(--bg); color: var(--fg); padding-top: 12px; overflow-x: clip;
-  --rf-g: var(--gold); --rf-edge: var(--k-hair); --rf-muted: var(--k-soft); --rf-glass: var(--bg);
-  --rf-pane: var(--k-lift); --rf-mist: var(--k-hair); --rf-purple: #7a46b8;
+  overflow-x: clip;
 
-  &[data-nk=scroll] { --fg: #161c48; --bg: #fbf6e9; --gold: #8d4f00; --k-soft: #55536c; --k-lift: #fffdf7; --k-hair: #8d4f0033; --k-pick: #1d3a8a; }
-  &[data-nk=crown] { --fg: #fff8e8; --bg: #0a132b; --gold: #f0c468; --k-soft: #c2cbe4; --k-lift: #122046; --k-hair: #e8b95c40; --k-pick: #f0c468; --rf-purple: #c8a4ff;
-    --k-leaf: linear-gradient(180deg, #fff7dc 8%, #ffdf95 45%, #d39638 68%, #ffe7ab 92%);
-    background: radial-gradient(90% 420px at 50% 120px, #2a3f8f 0%, transparent 72%), radial-gradient(70% 300px at 100% 0, #4a2a78 0%, transparent 70%), var(--bg); }
-  &[data-nk=tree] { --fg: #173226; --bg: #eef4ea; --gold: #855400; --k-soft: #4c6253; --k-lift: #fbfdf8; --k-hair: #3f6b4a36; --k-pick: #1f5a3c;
-    background: radial-gradient(80% 380px at 50% 0, #fdf3cf 0%, transparent 75%), linear-gradient(180deg, #e3efe6, #f4f6ea 520px, var(--bg)); }
+  & .nk {
+    --k-leaf: linear-gradient(180deg, #a96d12 6%, #d9a53c 40%, #7c4600 70%, #c89332 96%);
+    --rf-g: var(--gold); --rf-edge: var(--k-hair); --rf-muted: var(--k-soft); --rf-glass: var(--bg);
+    --rf-pane: var(--k-lift); --rf-mist: var(--k-hair); --rf-purple: #7a46b8;
+    margin-inline: -10px; padding: 12px 10px 16px; border-radius: 18px; background: var(--bg); color: var(--fg);
+  }
+  & .nk-scroll { --fg: #161c48; --bg: #fbf6e9; --gold: #8d4f00; --k-soft: #55536c; --k-lift: #fffdf7; --k-hair: #8d4f0033; }
+  & .nk-crown { --fg: #fff8e8; --bg: #0a132b; --gold: #f0c468; --k-soft: #c2cbe4; --k-lift: #122046; --k-hair: #e8b95c40; --rf-purple: #c8a4ff;
+    --k-leaf: linear-gradient(180deg, #fff7dc 8%, #ffdf95 45%, #d39638 68%, #ffe7ab 92%); }
+  & .nk.nk-crown { background: radial-gradient(90% 420px at 50% 200px, #2a3f8f 0%, transparent 72%), radial-gradient(70% 300px at 100% 0, #4a2a78 0%, transparent 70%), var(--bg); }
+  & .nk-tree { --fg: #173226; --bg: #eef4ea; --gold: #855400; --k-soft: #4c6253; --k-lift: #fbfdf8; --k-hair: #3f6b4a36; }
+  & .nk.nk-tree { background: radial-gradient(80% 380px at 50% 0, #fdf3cf 0%, transparent 75%), linear-gradient(180deg, #e3efe6, #f4f6ea 520px, var(--bg)); }
 
-  & [data-fam=base] { --fam: #81e5f5; --jewel: #1c4f9e; --ink-fam: #0d4677; }
-  & [data-fam=fill] { --fam: #65d6c2; --jewel: #0d7360; --ink-fam: #0b5a4b; }
-  & [data-fam=square] { --fam: #eea9bc; --jewel: #9c2856; --ink-fam: #8a1f49; }
-  & [data-fam=hidden] { --fam: #c3a9ef; --jewel: #5c3aa0; --ink-fam: #4c2d8a; }
-  & [data-fam=tri] { --fam: #9fbafa; --jewel: #35509f; --ink-fam: #273f86; }
-  & [data-fam=great] { --fam: #f3c47e; --jewel: #9a6010; --ink-fam: #744709; }
-  &[data-nk=crown] [data-fam] { --ink-fam: var(--fam); }
+  & .nk [data-fam=base] { --fam: #81e5f5; --jewel: #1c4f9e; --ink-fam: #0d4677; }
+  & .nk [data-fam=fill] { --fam: #65d6c2; --jewel: #0d7360; --ink-fam: #0b5a4b; }
+  & .nk [data-fam=square] { --fam: #eea9bc; --jewel: #9c2856; --ink-fam: #8a1f49; }
+  & .nk [data-fam=hidden] { --fam: #c3a9ef; --jewel: #5c3aa0; --ink-fam: #4c2d8a; }
+  & .nk [data-fam=tri] { --fam: #9fbafa; --jewel: #35509f; --ink-fam: #273f86; }
+  & .nk [data-fam=great] { --fam: #f3c47e; --jewel: #9a6010; --ink-fam: #744709; }
+  & .nk.nk-crown [data-fam] { --ink-fam: var(--fam); }
 
   & .nk { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
   & .nk > * { min-width: 0; }
-  & :where(.nk) :is(button, a, input) { background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 0; text-decoration: none; }
+  & .nk :is(button, a, input) { background: transparent; border: 0; box-shadow: none; }
+  & :where(.nk) :is(button, a, input) { border-radius: 0; padding: 0; text-decoration: none; }
   & .nk button { cursor: pointer; min-height: 44px; }
   & .nk-head { text-align: center; }
   & .nk-note { color: var(--k-soft); padding: 14px 0; text-align: center; }
@@ -40,17 +45,16 @@
   & .nk-search form button { color: var(--gold); font-weight: 700; padding: 0 10px; }
   & .nk-search .rf-back { color: var(--gold); min-height: 44px; font-size: 14px; }
   & .rf-intelligence { margin: 0; }
-  &[data-nk=scroll] .rf-intelligence, &[data-nk=tree] .rf-intelligence { background: var(--k-lift); border: 1px solid var(--k-hair); }
-  &[data-nk=scroll] .rf-intelligence::before, &[data-nk=scroll] .rf-intelligence::after,
-  &[data-nk=tree] .rf-intelligence::before, &[data-nk=tree] .rf-intelligence::after { display: none; }
-  &[data-nk=scroll] .rf-intelligence :is(.rf-ai-header, .rf-ai-header small, .rf-ai-header span), &[data-nk=tree] .rf-intelligence :is(.rf-ai-header, .rf-ai-header small, .rf-ai-header span) { color: var(--fg); }
+  & :is(.nk-scroll, .nk-tree) .rf-intelligence { background: var(--k-lift); border: 1px solid var(--k-hair); }
+  & :is(.nk-scroll, .nk-tree) .rf-intelligence::before, & :is(.nk-scroll, .nk-tree) .rf-intelligence::after { display: none; }
+  & :is(.nk-scroll, .nk-tree) .rf-intelligence :is(.rf-ai-header, .rf-ai-header small, .rf-ai-header span) { color: var(--fg); }
 
   /* ——— the shared window ——— */
   & .nk-window { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
   & .nk-window > * { min-width: 0; }
   & .nk-method { display: grid; justify-items: center; align-content: start; gap: 1px; min-height: 66px; text-align: center; color: var(--fg); font-size: 13px; line-height: 1.15; }
   & .nk-gem { display: grid; place-items: center; color: var(--ink-fam); }
-  & .nk-gem svg { width: 100%; height: 100%; }
+  & .nk-gem svg { width: 100%; height: 100%; color: inherit; margin: 0; }
   & .nk-method-name { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   & .nk-method b { color: var(--ink-fam); font-size: 15px; font-variant-numeric: tabular-nums; }
 
@@ -106,7 +110,10 @@
   & .nk-scroll .nk-method:not(:nth-child(3n)) { border-inline-end: 1px solid var(--k-hair); }
   & .nk-scroll .nk-method[aria-pressed=true] { background: var(--jewel); color: #fff8e8; }
   & .nk-scroll .nk-method[aria-pressed=true] :is(.nk-gem, b) { color: #ffe2a2; }
-  & .nk-scroll .nk-more { text-align: center; }
+  & .nk .nk-more { text-align: center; }
+  & .nk-rest { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 0; padding-block: 8px; }
+  & .nk-rest .nk-method[aria-pressed=true] { background: var(--jewel); color: #fff8e8; border-radius: 12px; }
+  & .nk-rest .nk-method[aria-pressed=true] :is(.nk-gem, b) { color: #ffe2a2; }
   & .nk-scroll .nk-facets button { font-size: 16px; }
   & .nk-scroll .nk-view { background: linear-gradient(90deg, #8d4f000d, transparent 9% 91%, #8d4f000d); padding-inline: 10px; }
 
@@ -162,9 +169,9 @@
     & .nk-scroll, & .nk-crown { grid-template-columns: minmax(0, 430px) minmax(0, 1fr); column-gap: 28px; grid-template-rows: auto auto auto 1fr; }
     & .nk-scroll > :is(.nk-head, .nk-pulse, .rf-intelligence, .nk-search), & .nk-crown > :is(.nk-head, .nk-pulse, .rf-intelligence, .nk-search) { grid-column: 1; }
     & .nk-scroll > .nk-window, & .nk-crown > .nk-window { grid-column: 2; grid-row: 1 / span 4; }
-    & .nk-scroll .nk-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    & .nk-scroll .nk-grid:not(.nk-rest) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     & .nk-scroll .nk-method:not(:nth-child(3n)) { border-inline-end: 0; }
-    & .nk-scroll .nk-method:not(:nth-child(6n)) { border-inline-end: 1px solid var(--k-hair); }
+    & .nk-scroll .nk-method:not(:nth-child(4n)) { border-inline-end: 1px solid var(--k-hair); }
     & .nk-scroll .nk-view, & .nk-crown .nk-view { height: 470px; }
     & .nk-tree { max-width: 940px; margin-inline: auto; }
     & .nk-limbs { grid-template-columns: 170px minmax(0, 1fr); }
