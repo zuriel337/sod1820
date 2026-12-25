@@ -6006,7 +6006,6 @@
     "אימות חשבון",
     "אפס מסננים",
     "אפס סינון",
-    "בזרם המציאות",
     "ביטול מעקב",
     "גימטריה",
     "הבא",
@@ -6031,6 +6030,7 @@
     "חפש",
     "יחידת המקור · נפתחת בלשונית חדשה",
     "לדף המספר ←",
+    "לזרם, על העץ של העולם",
     "למטריצת המקור",
     "למקור ולהקשר",
     "לנסות שוב",
@@ -9258,7 +9258,7 @@
     "test/community-first-upload-lazy-storage-2029.browser.mjs",
     "test/community-history-handoff-337.browser.mjs",
     "test/community-publish-media-reactions-2029.browser.py",
-    "test/personal-replies-community-2029.browser.py"
+    "test/here-one-community-337.browser.mjs"
    ]
   },
   "add_guest_community_message": {
@@ -11067,6 +11067,7 @@
     "test/community-discussion-337.test.mjs",
     "test/community-dislike-20261115.browser.mjs",
     "test/community-publish-media-reactions-2029.browser.py",
+    "test/here-one-community-337.test.mjs",
     "test/public-reading-full-account-transport.test.mjs",
     "test/writer-community-reuse-2029.browser.py"
    ]
@@ -11179,13 +11180,13 @@
    ],
    "tests": [
     "test/final-preparation-hosted.browser.mjs",
+    "test/here-one-community-337.browser.mjs",
+    "test/here-one-community-337.test.mjs",
     "test/home-loading-preview-continuity-2029.test.mjs",
     "test/number-fullpage-transitions-2029.browser.cjs",
     "test/number-loading-mobile-2029.browser.cjs",
     "test/number-phrase-document-reads-2029.test.mjs",
-    "test/number-progressive-material-2029.browser.cjs",
-    "test/public-canonical-parity-repair.test.mjs",
-    "test/public-reading-production-artifact.test.mjs"
+    "test/number-progressive-material-2029.browser.cjs"
    ]
   },
   "is_phrase_indexable": {
