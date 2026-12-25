@@ -1,4 +1,4 @@
--- PROPOSAL, NOT APPLIED. Needs ZURIEL's explicit approval (DB change).
+-- APPLIED to the live database on 25.12.2026 with ZURIEL's approval (migration ai_service_budget_monthly_v1). Kept as the record of what ran.
 -- Today the AI service budget is a 31-day window: from 18.1.2027 every paid AI call is refused (service_budget_trial).
 -- This replaces the window by a calendar-month cap with no end date. Unchanged: 10 ILS per day, 250 agorot per single call,
 -- prices from api_pricing, fail-closed, grants. The period cap stays 300 ILS, now per Israeli calendar month.

@@ -32,10 +32,11 @@ const FACTS_WAIT_MS = 10000;
 const paragraphs = (value) => String(value).split(/\n+/).map((line) => line.trim()).filter(Boolean);
 
 // The opening paragraph is the summary; the rest of the same answer opens on demand (no second request).
-function Reading({ label, text, again }) {
+// An answer that was read while it was written stays open, so that nothing the reader is on folds away.
+function Reading({ label, text, open, again }) {
   const [first, ...rest] = paragraphs(text);
   return <section><small>{label}</small><p>{first}</p>
-    {rest.length ? <details><summary>הניתוח המלא</summary>{rest.map((line, index) => <p key={index}>{line}</p>)}</details> : null}{again}</section>;
+    {rest.length ? <details open={open}><summary>הניתוח המלא</summary>{rest.map((line, index) => <p key={index}>{line}</p>)}</details> : null}{again}</section>;
 }
 
 export default function NumberAiAnalysis2029({ projection, onUsable = null, factsLoading = false }) {
@@ -46,6 +47,9 @@ export default function NumberAiAnalysis2029({ projection, onUsable = null, fact
   const subject = pack ? pack.subject : "";
   const [results, setResults] = useState({});
   const [busy, setBusy] = useState(null);
+  // The answer while it is written (ZURIEL 25.12.2026): only sentences the server already checked. It is not a reading until the request ends.
+  const [live, setLive] = useState(null);
+  const readWhileWritten = useRef(new Set());
   const [waiting, setWaiting] = useState(false);
   const [miss, setMiss] = useState(null);
   const [spent, setSpent] = useState({});
@@ -74,7 +78,7 @@ export default function NumberAiAnalysis2029({ projection, onUsable = null, fact
     if (readOnly || busy !== null || !pack.request) return;
     const memoKey = `${mode}|${subject}`;
     if (!again && sessionMemo.has(memoKey)) { setResults((r) => ({ ...r, [mode]: sessionMemo.get(memoKey) })); return; }
-    setBusy(mode); setMiss(null);
+    setBusy(mode); setMiss(null); setLive(null);
     // A press while the page is still reading its facts waits for them, so that the analysis gets the expressions and not only the method values.
     if (shown.current.factsLoading) {
       setWaiting(true);
@@ -85,11 +89,16 @@ export default function NumberAiAnalysis2029({ projection, onUsable = null, fact
       if (shown.current.subject !== subject) { setBusy(null); return; }
     }
     const request = shown.current.pack?.request || pack.request;
-    const raw = await analyze({ kind: "number", again, numberReading: { subject, request, mode } });
+    let written = false;
+    const onText = (text) => { written = true; if (alive.current) setLive({ mode, subject, text }); };
+    const raw = await analyze({ kind: "number", again, numberReading: { subject, request, mode, onText } });
     const out = raw?.ok && typeof raw.analysis === "string" ? raw.analysis : null;
-    if (out) sessionMemo.set(memoKey, out);
+    if (out) { sessionMemo.set(memoKey, out); if (written) readWhileWritten.current.add(memoKey); }
     if (!alive.current) return;
     setBusy(null);
+    // A finished reading takes the place of the text written so far. An unfinished one stays readable beside the message,
+    // unless the provider refused it or an earlier reading of this kind is on the screen.
+    if (sessionMemo.has(memoKey) || raw?.error === "refusal") setLive(null);
     // The deep allowance is separate; the regular one is shared by both engines.
     const family = mode === "deep" ? "deep" : "regular";
     const used = raw?.error === "quota" || (raw?.ok && raw.quota?.limit != null && raw.quota.used >= raw.quota.limit);
@@ -113,11 +122,14 @@ export default function NumberAiAnalysis2029({ projection, onUsable = null, fact
       <button {...ask("gemini")}>{busy === "gemini" ? "מנתח…" : "ניתוח Gemini"}</button>
       {user?.id ? <button {...ask("deep")}>{busy === "deep" ? "מעמיק…" : "ניתוח עמוק"}</button> : null}
     </div>
-    {busy ? <p role="status">{waiting ? "מחכה לנתוני המספר" : "קורא את הנתונים המאומתים וכותב את הניתוח"} · {seconds} שניות</p> : null}
+    {busy ? <p role="status">{waiting ? "מחכה לנתוני המספר" : live?.mode === busy ? "כותב את הניתוח" : "קורא את הנתונים המאומתים וכותב את הניתוח"} · {seconds} שניות</p> : null}
     {miss ? <p role="status" className="sod29-number-ai-analysis-miss">{miss}</p> : null}
-    {Object.keys(MODES).map((mode) => results[mode]
-      ? <Reading key={`${mode}|${results[mode].length}`} label={MODES[mode].label} text={results[mode]}
-          again={<button type="button" disabled={readOnly || busy !== null} onClick={() => run(mode, true)}>זווית אחרת</button>} /> : null)}
+    {Object.keys(MODES).map((mode) => <React.Fragment key={mode}>
+      {results[mode] ? <Reading key={results[mode].length} label={MODES[mode].label} text={results[mode]} open={readWhileWritten.current.has(`${mode}|${subject}`)}
+        again={<button type="button" disabled={readOnly || busy !== null} onClick={() => run(mode, true)}>זווית אחרת</button>} /> : null}
+      {live?.mode === mode && live.subject === subject
+        ? <section><small>{MODES[mode].label}</small>{paragraphs(live.text).map((line, index) => <p key={index}>{line}</p>)}</section> : null}
+    </React.Fragment>)}
     {spent.regular && !user?.id ? <section role="note">
       <p>{GUEST_NOTE} {NUMBER_GUEST_INVITATION}</p>
       <a href={`/login?returnTo=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`}>הירשם בחינם</a>
