@@ -54,7 +54,7 @@ export default function NumberCrossGraph2029({ text, crossings, label, tone, fmt
         const isOpen = open?.peer === row.partner;
         return <React.Fragment key={row.partner}>
           <div className={'nxg-row' + (isOpen ? ' is-open' : '')} data-rank={Math.min(4, row.methods.length)}>
-            <button type="button" className="nxg-name" aria-expanded={isOpen} aria-label={row.partner + ' · הצלבה ' + strength(row.methods.length) + ' · ' + row.methods.length + ' שיטות'} onClick={() => onName(row)}>{row.partner}</button>
+            <button type="button" className="nxg-name" aria-expanded={isOpen} aria-label={row.partner + ' · הצלבה ' + strength(row.methods.length) + ' · ' + row.methods.length + ' שיטות'} onClick={() => onName(row)}>{row.partner}<small aria-hidden="true">{strength(row.methods.length)} · {row.methods.length} שיטות</small></button>
             {at.length > 1 && <i className="nxg-line" aria-hidden="true" style={{ gridColumn: (at[0] + 2) + ' / ' + (at[at.length - 1] + 3), '--span': at[at.length - 1] - at[0] + 1 }} />}
             {cols.map((col, i) => {
               const m = row.methods.find((x) => x.methodKey === col.methodKey);
