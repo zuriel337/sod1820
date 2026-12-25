@@ -1,0 +1,140 @@
+diff --git a/src/lib/searchLog2029.js b/src/lib/searchLog2029.js
+index 9fb04cd2d7..efd9758d20 100644
+--- a/src/lib/searchLog2029.js
++++ b/src/lib/searchLog2029.js
+@@ -3,6 +3,7 @@
+ // sent or stored. Bots and the anonymous mode ("חיפוש בלי שמירה") are never logged. Shown to admins only; never public.
+ import { supabase } from "./supabase.js";
+ import { isBot } from "./botVerdict.js";
++import { calcGem } from "./gematriaCore.js";
+ import { isAnon } from "./privacy.js";
+ 
+ export const SEARCH_SOURCES = Object.freeze(["gematria", "els", "site"]);
+@@ -19,18 +20,36 @@ export function regularValueOf(rows) {
+   return Number.isSafeInteger(value) && value >= 0 ? value : null;
+ }
+ 
+-export function logSearch2029(term, value = null, source = "gematria", { rpc = (_name, args) => supabase.rpc("log_search_2029", args), settleMs = SEARCH_SETTLE_MS } = {}) {
++export function logSearch2029(term, value = null, source = "gematria", { rpc = (_name, args) => supabase.rpc("log_search_2029", args), trend = recordResearchTrend, settleMs = SEARCH_SETTLE_MS } = {}) {
+   const t = normalizeSearchTerm(term);
+   if (!SEARCH_SOURCES.includes(source) || !t || !/[א-תA-Za-z0-9]/.test(t)) return false;
+-  if (unavailable || isBot() || isAnon()) return false;
++  if (isBot() || isAnon()) return false;
+   clearTimeout(timers.get(source));
+   timers.set(source, setTimeout(() => {
+     timers.delete(source);
+     if (lastSent.get(source) === t || isAnon()) return;
+     lastSent.set(source, t);
++    if (source !== "site") void Promise.resolve(trend(t, value)).catch(() => {});
++    if (unavailable) return;
+     Promise.resolve(rpc("log_search_2029", { p_term: t, p_value: Number.isSafeInteger(value) ? value : null, p_source: source }))
+       .then(result => { if (result?.error?.code === "PGRST202" || result?.status === 404) unavailable = true; }) // writer not applied yet: stop for this page life
+       .catch(() => {}); // never breaks the page
+   }, settleMs));
+-  return true;
++  return !unavailable;
++}
++
++// One settled public search, for the trends (floor of three different visitors, in SQL): its value, and the id of the expression when the site itself already published it.
++// An expression that is not published leaves here as a number only; the text never leaves. Not in private research, not for bots, not retroactive.
++export async function recordResearchTrend(term, value, { find = publicWord, send } = {}) {
++  if (isBot() || isAnon()) return false;
++  const digits = /^\d{1,5}$/.test(term), word = digits ? null : await find(term).catch(() => null);
++  // The cipher gives no value: the regular one is computed here, by the same core table, from Hebrew letters only.
++  const number = digits ? Number(term) : Number.isSafeInteger(value) ? value : word?.ragil ?? calcGem(term);
++  if (!(number > 0)) return false;
++  const record = send || (await import("./siteActivity2029.js")).recordSiteActivity;
++  return record("select", { wordId: word?.id, number });
++}
++async function publicWord(term) {
++  const { data } = await supabase.from("gematria_words").select("id,ragil").eq("phrase", term).eq("is_published", true).eq("is_verified", true).limit(1);
++  return data?.[0] || null;
+ }
+diff --git a/src/lib/siteActivity2029.js b/src/lib/siteActivity2029.js
+index 880cbb4c23..cde82cb3d1 100644
+--- a/src/lib/siteActivity2029.js
++++ b/src/lib/siteActivity2029.js
+@@ -7,9 +7,9 @@ import { isAnon } from './privacy.js';
+ // Same list as admin_2029_analytics (site_activity.sections). Content-free tokens only.
+ export const SECTIONS = new Set(['now','personal','raziel','calculator','calculator_advanced','calculator_community','site_search']);
+ 
+-// A number a person typed or computed is never collected (v14: no personal search content in analytics): there is no `value` here, only the action, the method token, a public word id and the section.
+-// Private research (ZURIEL 25.12.2026): the counting goes on, without the word. Only the public word id is left out.
+-export function startSiteActivity(action, { method, wordId, section, expectedUserId, expectedPath } = {}) {
++// A typed text is never collected. `number` is sent only by recordResearchTrend of searchLog2029.js (traffic_intelligence_law v16, public research trends); every other action carries no value.
++// Private research (ZURIEL 25.12.2026): the counting goes on, without the word and without the number.
++export function startSiteActivity(action, { method, wordId, number, section, expectedUserId, expectedPath } = {}) {
+   if (isBot()) return () => false;
+   const context = captureMeasurement() || (section === 'personal' ? captureMeasurement('/personal') : null);
+   const id = globalThis.crypto?.randomUUID?.();
+@@ -19,8 +19,9 @@ export function startSiteActivity(action, { method, wordId, section, expectedUse
+   if (SECTIONS.has(section)) props.section = section;
+   if (typeof method === 'string' && /^[a-z0-9_:-]{1,48}$/i.test(method)) props.method = method.toLowerCase();
+   if (typeof wordId === 'string' && /^[0-9a-f-]{36}$/i.test(wordId)) props.word_id = wordId;
++  if (action === 'select' && Number.isSafeInteger(number) && number > 0 && number < 100000) props.number = number;
+   const hiddenAtStart = isAnon();
+-  const build = hidden => { const out = { ...props }; if (hidden) delete out.word_id; return measurementBody(context, 'activity_2029', action, out); };
++  const build = hidden => { const out = { ...props }; if (hidden) { delete out.word_id; delete out.number; } return measurementBody(context, 'activity_2029', action, out); };
+   if (!build(hiddenAtStart)) return () => false;
+   let sent = false;
+   return () => {
+diff --git a/test/reliability-measurement-20261127.test.mjs b/test/reliability-measurement-20261127.test.mjs
+index c7367290f1..bcc7ee117f 100644
+--- a/test/reliability-measurement-20261127.test.mjs
++++ b/test/reliability-measurement-20261127.test.mjs
+@@ -60,17 +60,21 @@ test("the client emits engagement version 2 and sends issue reports to the suppo
+   assert.ok(handover.includes("`ENGAGEMENT_CUTOVER_MS` (3.12.2026 ב־00:00 UTC"), "the release order names the client switch");
+ });
+ 
+-test("a number a person typed or computed is never collected nor listed: fixed mask and a cumulative count only (ZURIEL 27.11.2026)", async () => {
++test("a number a person typed or computed is never listed, and is collected only for the public trends: fixed mask and a cumulative count (ZURIEL 27.11.2026; traffic_intelligence_law v16, 25.12.2026)", async () => {
+   const root = new URL("../", import.meta.url);
+   const rd = p => readFileSync(new URL(p, root), "utf8");
+   const emitter = rd("src/lib/siteActivity2029.js");
+-  assert.doesNotMatch(emitter.replace(/^\s*\/\/.*$/gm, ""), /props\.number|\bvalue\b/, "the emitter has no value and sets no number");
++  const code = emitter.replace(/^\s*\/\/.*$/gm, "");
++  assert.doesNotMatch(code, /\bvalue\b/, "the emitter has no value");
++  assert.deepEqual(code.match(/^.*props\.number.*$/gm)?.map(line => line.trim()), ["if (action === 'select' && Number.isSafeInteger(number) && number > 0 && number < 100000) props.number = number;"], "one guarded place sets a number, for a settled public search only");
+   // The client list stays identical to the live ingest_event allow-list (test/analytics-followups-20261118.test.mjs), which still admits an optional activity_2029.number:
+   // narrowing the database list is an ingest_event change and needs its own approval. Until then NO caller may pass a value, so none is ever sent.
+   const { readdirSync, statSync } = await import("node:fs");
+   const files = []; (function walk(d) { for (const n of readdirSync(d)) { const f = d + "/" + n; if (statSync(f).isDirectory()) walk(f); else if (/\.(jsx?|mjs)$/.test(n) && !/\.test\./.test(n)) files.push(f); } })(new URL("../src", import.meta.url).pathname);
+   const offenders = files.filter(f => /\b(?:start|record)SiteActivity\([^)]*\bvalue\b/.test(readFileSync(f, "utf8")));
+   assert.deepEqual(offenders, [], "no shipped caller passes a computed or typed value to the activity family");
++  const numbered = files.filter(f => /(?:SiteActivity|\brecord)\((?!action,)[^)]*\bnumber\b/.test(readFileSync(f, "utf8"))).map(f => f.split("/src/")[1]);
++  assert.deepEqual(numbered, ["lib/searchLog2029.js"], "only recordResearchTrend passes a number, and never in private research");
+   const apply = rd("supabase/proposed/measurement-reliability-20261127/03-floors-by-visitor.sql");
+   assert.match(apply, /'computed_refs','\[\]'::jsonb,/);
+   assert.match(apply, /'computed',jsonb_build_object\('mask','\*\*\*\*\*','events'/);
+diff --git a/test/search-log-2029.test.mjs b/test/search-log-2029.test.mjs
+index a82ec2762d..714a9042b4 100644
+--- a/test/search-log-2029.test.mjs
++++ b/test/search-log-2029.test.mjs
+@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
+ 
+ const store = new Map();
+ globalThis.sessionStorage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) };
+-const { logSearch2029, normalizeSearchTerm, regularValueOf } = await import("../src/lib/searchLog2029.js");
++const { logSearch2029, recordResearchTrend, normalizeSearchTerm, regularValueOf } = await import("../src/lib/searchLog2029.js");
+ const wait = ms => new Promise(r => setTimeout(r, ms));
+ 
+ test("typing settles into one row per source with the last term; a repeat is not sent twice", async () => {
+@@ -58,3 +58,18 @@ test("the admin wall (admin_search_wall_2029) explains a missing reader (PGRST20
+   const users = execSync("grep -rl SearchWall2029 src", { encoding: "utf8" }).trim().split("\n").sort();
+   assert.deepEqual(users, ["src/components/experience2029/SearchWall2029.jsx", "src/pages/ControlPlane2029Page.jsx"], "no public surface imports the wall");
+ });
++
++test("a settled public search reaches the trends once, as a value and a public id only; a site search and private research never do", async () => {
++  const trends = [], rpc = () => Promise.resolve({}), trend = async (...a) => { trends.push(a); };
++  logSearch2029("אהבה רבה", 220, "gematria", { rpc, trend, settleMs: 5 }); logSearch2029("בית", null, "site", { rpc, trend, settleMs: 5 });
++  await wait(25);
++  assert.deepEqual(trends, [["אהבה רבה", 220]]);
++  const sent = [], send = (...a) => { sent.push(a); return true; };
++  await recordResearchTrend("אהבה רבה", 220, { find: async () => null, send }); await recordResearchTrend("משיח", null, { find: async () => ({ id: "w", ragil: 358 }), send }); await recordResearchTrend("358", null, { find: async () => { throw new Error("not asked"); }, send });
++  assert.deepEqual(sent, [["select", { wordId: undefined, number: 220 }], ["select", { wordId: "w", number: 358 }], ["select", { wordId: undefined, number: 358 }]]);
++  assert.equal(await recordResearchTrend("תורה", null, { find: async () => null, send }), true); assert.deepEqual(sent.pop(), ["select", { wordId: undefined, number: 611 }]);
++  assert.equal(await recordResearchTrend("hello", null, { find: async () => null, send }), false);
++  store.set("anon-search", "1");
++  assert.equal(await recordResearchTrend("משיח", 358, { find: async () => null, send }), false); store.delete("anon-search");
++  assert.equal(sent.length, 3);
++});

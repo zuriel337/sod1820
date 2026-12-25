@@ -67,9 +67,10 @@ import RoyalGaugeSlot2029 from "../components/gauges2029/RoyalGaugeSlot2029.jsx"
 | `02-number.kind-gates.patch` | סשן דף המספר והמחשבון | אותו חיבור, לדף האמיתי עם מלכות, מצפה ומסע (ענף `claude/kind-gates-r0u9j2`, ראש `645da64cd4`). בא במקום `02-number.patch`, לא בנוסף |
 | `03-els.patch` | מנהל השחרורים | שורת החיפושים השבועית |
 | `09-calculator-update.kind-gates.patch` | סשן דף המספר והמחשבון | הגרסה המעודכנת של המדים, למי שכבר חיבר את `00`, `01` ו־`02` (ענף `claude/kind-gates-r0u9j2`, ראש `c3ffa88e9c`). קובצי המדים, הבדיקה שלהם ומושב המגמות בדף המספר |
-| `10-collect-trends.AFTER-APPROVAL.patch` | סשן המדידה | דבר. שולח את הערך ואת מזהה הביטוי שכבר פורסם מחיפוש ציבורי. v16 אושר והוחל; נשאר לשלב אחרי `12` |
+| `10-collect-trends.patch` | סשן המדידה | דבר. שולח את הערך ואת מזהה הביטוי שכבר פורסם מחיפוש ציבורי בלבד, לפי v16. נכנס אחרי `12`. מעדכן את `reliability-measurement-20261127.test.mjs`: מספר נאסף במקום אחד ומוגן, ורק למגמות |
+| `10-collect-trends.kind-gates.patch` | סשן המדידה | אותו תיקון, אם `claude/kind-gates-r0u9j2` כבר נכנס. בא במקום `10-collect-trends.patch`, לא בנוסף |
 | `11-els-private.patch` | מנהל השחרורים | דבר. מוסיף לצופן את כפתור ״מחקר פרטי״ של המחשבון (`CalculatorPrivate337.jsx`, מגיע עם `claude/kind-gates-r0u9j2`). המשפט ״החיפוש נכנס למגמות״ נכון רק אחרי `10` |
-| `12-private-exits.AFTER-1815.patch` | סשן המדידה | דבר. סוגר את יציאות המדידה במחקר פרטי, ומוסיף את `test/private-research-337.test.mjs`. נשמר כתיקון כי #1815 הפתוח נשען על אותן ספריות: נכנס אחרי ש־#1815 מוכרע, ולפני `10` |
+| `12-private-exits.AFTER-1815.patch` | סשן המדידה | דבר. במחקר פרטי הפעולה נספרת בלי המילה ובלי המספר (ZURIEL, 25.12.2026): התוכן יורד ביציאה המשותפת, `measurementBody`. ספירת החישובים עצמה נמצאת ב־`claude/kind-gates-r0u9j2`. מוסיף את `test/private-research-337.test.mjs`. נכנס אחרי ש־#1815 מוכרע, אחרי אישור [v17](../../../supabase/proposed/private-research-count-337-20261225/README.md), ולפני `10` |
 | `04-home.patch` | מנהל השחרורים | שורת הדופק. בדף הבית הקצר הבמה נכנסת מתחת לחיפוש |
 | `05-now.patch` | מנהל השחרורים | שורת הדופק בראש החלונית |
 | `06-world.patch` | סשן העולם | שורת הממצאים, ומעלה אותה לראש העולם, עם מושב המגמות לצדה |

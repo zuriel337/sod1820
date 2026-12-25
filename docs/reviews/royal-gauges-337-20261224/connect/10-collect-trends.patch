@@ -73,6 +73,34 @@ index 42000c466d..ffb01d0eb1 100644
    const body = measurementBody(context, 'activity_2029', action, props);
    let sent = false;
    return () => {
+diff --git a/test/reliability-measurement-20261127.test.mjs b/test/reliability-measurement-20261127.test.mjs
+index c7367290f1..bcc7ee117f 100644
+--- a/test/reliability-measurement-20261127.test.mjs
++++ b/test/reliability-measurement-20261127.test.mjs
+@@ -60,17 +60,21 @@ test("the client emits engagement version 2 and sends issue reports to the suppo
+   assert.ok(handover.includes("`ENGAGEMENT_CUTOVER_MS` (3.12.2026 ב־00:00 UTC"), "the release order names the client switch");
+ });
+ 
+-test("a number a person typed or computed is never collected nor listed: fixed mask and a cumulative count only (ZURIEL 27.11.2026)", async () => {
++test("a number a person typed or computed is never listed, and is collected only for the public trends: fixed mask and a cumulative count (ZURIEL 27.11.2026; traffic_intelligence_law v16, 25.12.2026)", async () => {
+   const root = new URL("../", import.meta.url);
+   const rd = p => readFileSync(new URL(p, root), "utf8");
+   const emitter = rd("src/lib/siteActivity2029.js");
+-  assert.doesNotMatch(emitter.replace(/^\s*\/\/.*$/gm, ""), /props\.number|\bvalue\b/, "the emitter has no value and sets no number");
++  const code = emitter.replace(/^\s*\/\/.*$/gm, "");
++  assert.doesNotMatch(code, /\bvalue\b/, "the emitter has no value");
++  assert.deepEqual(code.match(/^.*props\.number.*$/gm)?.map(line => line.trim()), ["if (action === 'select' && Number.isSafeInteger(number) && number > 0 && number < 100000) props.number = number;"], "one guarded place sets a number, for a settled public search only");
+   // The client list stays identical to the live ingest_event allow-list (test/analytics-followups-20261118.test.mjs), which still admits an optional activity_2029.number:
+   // narrowing the database list is an ingest_event change and needs its own approval. Until then NO caller may pass a value, so none is ever sent.
+   const { readdirSync, statSync } = await import("node:fs");
+   const files = []; (function walk(d) { for (const n of readdirSync(d)) { const f = d + "/" + n; if (statSync(f).isDirectory()) walk(f); else if (/\.(jsx?|mjs)$/.test(n) && !/\.test\./.test(n)) files.push(f); } })(new URL("../src", import.meta.url).pathname);
+   const offenders = files.filter(f => /\b(?:start|record)SiteActivity\([^)]*\bvalue\b/.test(readFileSync(f, "utf8")));
+   assert.deepEqual(offenders, [], "no shipped caller passes a computed or typed value to the activity family");
++  const numbered = files.filter(f => /(?:SiteActivity|\brecord)\((?!action,)[^)]*\bnumber\b/.test(readFileSync(f, "utf8"))).map(f => f.split("/src/")[1]);
++  assert.deepEqual(numbered, ["lib/searchLog2029.js"], "only recordResearchTrend passes a number, and never in private research");
+   const apply = rd("supabase/proposed/measurement-reliability-20261127/03-floors-by-visitor.sql");
+   assert.match(apply, /'computed_refs','\[\]'::jsonb,/);
+   assert.match(apply, /'computed',jsonb_build_object\('mask','\*\*\*\*\*','events'/);
 diff --git a/test/search-log-2029.test.mjs b/test/search-log-2029.test.mjs
 index a82ec2762d..714a9042b4 100644
 --- a/test/search-log-2029.test.mjs
