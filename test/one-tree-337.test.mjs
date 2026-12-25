@@ -41,6 +41,9 @@ test("the words of a phone never leave the stage and never cover one another", (
   const tree = growTree({ wings, frame, seed: "a" }), spots = tree.names.map((name, i) => { const tip = project(tree.all, tree.tips[i]); return { x: tip.x + name.x, y: tip.y + name.y }; });
   spots.forEach((a, i) => { assert.ok(a.x - 42 >= -1 && a.x + 42 <= 391, `name ${i} at ${a.x}`);
     spots.slice(i + 1).forEach((b) => assert.ok(Math.abs(a.x - b.x) > 80 || Math.abs(a.y - b.y) > 50, "two names meet")); });
+  const world = growTree({ frame: treeFrame(390, 470), seed: "1820", wings: wings.map((one) => ({ ...one, count: 0, w: 92, h: 98 })) });
+  const marks = world.names.map((name, i) => { const tip = project(world.all, world.tips[i]); return { x: tip.x + name.x, y: tip.y + name.y }; });
+  marks.forEach((a, i) => marks.slice(i + 1).forEach((b) => assert.ok(Math.abs(a.x - b.x) >= 88 || Math.abs(a.y - b.y) >= 92, "a medallion covers a name on a short phone")));
   assert.equal(JSON.stringify(growTree({ wings, frame, seed: "a" }).tips), JSON.stringify(tree.tips), "the same person has the same tree every time");
 });
 

@@ -97,11 +97,13 @@ html[data-experience-2029="observatory"] .wr29-river .is-light{animation:none}
 @media (prefers-reduced-motion:reduce){.wr29 .r29-medal::before{transition:none}.wr29-river .is-light{animation:none}}
 
 /* על העץ האחד (25.12.2026): הענף הנבחר לבדו על כל הרוחב, והגזע הרציף של העץ מחליף את הקווים הקצרים שבין החדרים. */
-.wr29[data-tree]{--royal-gold:var(--r29-gold-ink);max-width:1240px;margin-top:-18px}
+.wr29[data-tree]{--royal-gold:var(--r29-gold-ink);max-width:1240px;margin-top:-6px}
 /* האוויר שסביב המילים לובש את הכחול של העולם, כדי שלא ייראו כתמים כהים. בערכות הבהירות הוא נשאר צבע העמוד. */
 .sod29-root:not([data-frame-theme-preset="light"],[data-frame-theme-preset="parchment"]) .wr29[data-tree]{--tree-ground:color-mix(in oklab,var(--s29-page) 72%,var(--s29-brand-sapphire))}
 .wr29 .tree-fruits bdi{color:var(--royal-gold)}
 .wr29-tree{margin:0 -12px}
+/* Eight medallions with their names need this height on any phone; a short screen scrolls to the trunk instead of laying one name on another. */
+@media(max-width:759px){.wr29 .tree-stage{height:clamp(470px,56svh,520px)}}
 .wr29 .tree-stage :is(a,[role=button]):hover{text-decoration:none}
 .wr29[data-tree] .wr29-rooms{padding-block:34px 20px}
 .wr29[data-tree] [data-one] .wr29-room{grid-column:1/-1}
