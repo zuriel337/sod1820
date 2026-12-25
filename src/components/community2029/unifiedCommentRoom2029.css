@@ -42,3 +42,4 @@
 .ucr-gem small{font-size:.8rem;color:var(--s29-muted)}
 .ucr-img{display:block;margin-top:8px;max-width:min(100%,420px)}
 .ucr-img img{display:block;width:100%;height:auto;max-height:360px;object-fit:contain;border-radius:8px}
+.ucr-wait{margin:4px 0 0;font-size:.88rem;line-height:1.6;color:var(--s29-muted)}

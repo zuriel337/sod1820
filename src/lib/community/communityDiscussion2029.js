@@ -255,7 +255,7 @@ export async function submitDiscussion(target, { text, parent, root }, client) {
 // row, shown in every place it belongs to, with credit, date and a link to where it was written. The room draws it from this projection; it never stores a copy.
 // Display only: whether a kind may be WRITTEN into a place stays with PLACE_WRITE and the server guard, and every kind except «תגובה» reaches the room only
 // after approval (add_contribution stores it pending), because the readers below take status = approved only.
-// The label names the thing in the reader's words: «רמז» is the label of the stored kind «תצפית», «תובנה» of «חידוש», «תיעוד» of «מקור».
+// The label names the thing in the reader's words: «רמז» is the label of the stored kind «תצפית», «תובנה» of «חידוש», «תיעוד» of «מקור» («תמונה» when it carries a picture).
 export const ROOM_KIND_LABEL = Object.freeze({ __proto__: null, "תצפית": "רמז", "חידוש": "תובנה", "מקור": "תיעוד", "קשר": "קשר", "גימטריה": "גימטריה", "צופן": "צופן",
   "שאלה": "שאלה", "השערה": "השערה", "תיקון": "תיקון" });
 export const roomKindLabel = intent => (typeof intent === "string" ? ROOM_KIND_LABEL[intent] : null) || null;
@@ -294,7 +294,7 @@ export function roomRow(raw, place, placeRef) {
   const title = clip(raw.title, 200), image = roomImageUrl(raw.image_url), gematria = roomGematria(raw.gematria_claim);
   if (!body && !title && !image && !gematria) return null;
   return { id: raw.id, parentId: valid(raw.parent_id) ? raw.parent_id : null, author: raw.author_name || null, text: body, at: raw.created_at, likes: likesOf(raw.reactions),
-    kind: roomKindLabel(raw.intent), title, image, gematria,
+    kind: raw.intent === "מקור" && image ? "תמונה" : roomKindLabel(raw.intent), title, image, gematria,
     from: from && typeof from.label === "string" && typeof from.href === "string" ? { id: from.id, label: from.label, href: from.href } : undefined };
 }
 

@@ -1,0 +1,21 @@
+/* The community tab of "כאן": an open composer on the panel itself (no box of its own), kinds as a quiet centred row, then the one comment room. Role tokens only. */
+.here-com{display:grid;gap:14px;min-inline-size:0;color:var(--s29-ink)}
+.here-com .ucr{margin-block:0}
+.here-com .ucr-head{margin-block-start:22px}
+.here-com-form{display:grid;gap:12px;min-inline-size:0}
+.here-com-kinds{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}
+.here-com-kind{display:grid;inline-size:76px;justify-items:center;gap:3px;min-block-size:56px;padding:6px 2px;border:0;border-block-end:2px solid transparent;background:none;color:var(--s29-muted);font:500 14px/1.3 var(--s29-font-ui,inherit);cursor:pointer}
+.here-com-kind:hover{color:var(--s29-ink)}
+.here-com-kind[aria-pressed="true"]{color:var(--gold,var(--s29-accent-text));border-block-end-color:currentColor}
+.here-com-kind:focus-visible{outline:2px solid var(--s29-focus-ring,var(--s29-accent));outline-offset:-2px;border-radius:8px}
+.here-com-value{margin:0;text-align:center;font-size:.95rem;line-height:1.6;color:var(--s29-muted);overflow-wrap:anywhere}
+.here-com-value b{margin-inline-start:6px;font-size:1.5rem;font-variant-numeric:tabular-nums;color:var(--gold,var(--s29-accent-text))}
+.here-com-lead,.here-com-note{margin:0;text-align:center;font-size:.9rem;line-height:1.6;color:var(--s29-muted)}
+.here-com-note a{display:inline-block;padding-block:12px;color:var(--gold,var(--s29-accent-text))}
+.here-com-file{position:relative;cursor:pointer}
+.here-com-file input{position:absolute;inset:0;inline-size:100%;block-size:100%;opacity:0;cursor:pointer}
+.here-com-file:focus-within{outline:2px solid var(--s29-focus-ring,var(--s29-accent));outline-offset:2px}
+.here-com-name{align-self:center;max-inline-size:100%;font-size:.88rem;color:var(--s29-muted);overflow-wrap:anywhere}
+.here-com-ends{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px}
+.here-com-ends .ucr-act{color:var(--s29-muted)}
+@media (forced-colors:active){.here-com-kind[aria-pressed="true"]{border-block-end-color:Highlight}}
