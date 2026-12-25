@@ -263,6 +263,40 @@ test('a move between rooms keeps the palace on the screen while the next room lo
   } finally { await browser?.close(); await fixture.close(); }
 });
 
+// A slow device paints while it still reads the document. The answer stops here after every list item in turn: a list that is on screen with two of its five
+// phrases moves when the others are read (.0040 on a number page at 1440, seen in CI on 25.12.2026). The words take no paint until they are whole.
+test('public words that arrive in two parts are drawn once, whole', {timeout:60000}, async () => {
+  const html = withFirstWords2029(await readFile(new URL('../public-reading-deploy/.generated/2029.html', import.meta.url), 'utf8'), firstWordsHtml2029(WORDS_FACTS['/number/358'])).html;
+  const from = html.indexOf('<main class="sod29-first-words"'), cuts = [...html.slice(from, html.indexOf('</main>', from)).matchAll(/<\/(?:h1|p|li)>/g)].map(found => from + found.index + found[0].length);
+  assert.ok(from > 0 && cuts.length >= 6, 'the document carries the words of the number');
+  const server = createServer((request, response) => {
+    const {pathname, searchParams} = new URL(request.url, 'http://localhost'), cut = Number(searchParams.get('cut'));
+    if (pathname !== '/number/358') { response.writeHead(404); response.end(); return; }
+    response.writeHead(200, {'content-type':'text/html; charset=utf-8'});
+    response.write(html.slice(0, cut)); setTimeout(() => response.end(html.slice(cut)), 500);
+  });
+  await new Promise(done => server.listen(0, '127.0.0.1', done));
+  let browser;
+  try {
+    browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
+    await Promise.all(cuts.map(async cut => {
+      const context = await browser.newContext({viewport:{width:1440,height:844}, reducedMotion:'reduce'});
+      // Only the document is under test: no other file comes, so the page reports by itself right after its last byte, before the opening gives up on them.
+      const page = await context.newPage(), told = new Promise(done => page.exposeFunction('tell', done).then(async () => {
+        await page.addInitScript(() => {
+          let shifts = 0; new PerformanceObserver(list => { for (const entry of list.getEntries()) shifts += entry.value; }).observe({type:'layout-shift', buffered:true});
+          document.addEventListener('DOMContentLoaded', () => setTimeout(() => window.tell({shifts, drawn:getComputedStyle(document.querySelector('[data-first-words]')).visibility}), 120));
+        });
+        await page.goto(`http://127.0.0.1:${server.address().port}/number/358?cut=${cut}`, {waitUntil:'commit'});
+      }));
+      const seen = await told;
+      assert.equal(seen.drawn, 'visible', 'the whole words are on screen');
+      assert.ok(seen.shifts < .001, `after "${html.slice(cut - 30, cut)}": nothing moves (${seen.shifts})`);
+      await context.close();
+    }));
+  } finally { await browser?.close(); server.closeAllConnections(); await new Promise(done => server.close(done)); }
+});
+
 // The site's font files are held back on purpose, each kind by a different time: the words are already on screen in the measured stand-ins, and a file that
 // arrives late must not move the line being read. Same limit as above (.001). Before the words had their own `optional` faces this moved up to .05.
 test('a font file that arrives after the public words are on screen moves nothing', {timeout:60000}, async () => {

@@ -34,18 +34,18 @@ function CollectionEdit2029({ collection, others, research }) {
     if (clean === collection.name) { close(""); return; }
     if (research?.updateCollection?.(collection.id, { name: clean })) close("השם שונה."); else setNote("השם לא שונה. נסו שוב.");
   };
-  if (mode === "rename") return <form className="sod29-actions" onSubmit={rename}>
+  if (mode === "rename") return <form className="sod29-actions sod29-collection-edit" onSubmit={rename}>
     <input id={id} aria-label={`שם חדש לאוסף ${collection.name}`} value={name} maxLength={NAME_MAX} autoFocus onChange={event => { setName(event.target.value); setNote(""); }} />
     <button type="submit" className="sod29-action" disabled={!nameOf(name)}>שמירת השם</button>
     <button type="button" className="sod29-workspace-unfollow" onClick={() => { setName(collection.name); close(""); }}>ביטול</button>
     <small role="status">{note}</small>
   </form>;
-  if (mode === "remove") return <div className="sod29-actions" role="group" aria-label={`מחיקת האוסף ${collection.name}`}>
+  if (mode === "remove") return <div className="sod29-actions sod29-collection-edit" role="group" aria-label={`מחיקת האוסף ${collection.name}`}>
     <small>האוסף יימחק. הפריטים שבו נשארים שמורים.</small>
     <button type="button" className="sod29-action" onClick={() => { if (!research?.removeCollection?.(collection.id)) close("האוסף לא נמחק. נסו שוב."); }}>מחיקת האוסף</button>
     <button type="button" className="sod29-workspace-unfollow" autoFocus onClick={() => close("")}>ביטול</button>
   </div>;
-  return <div className="sod29-actions">
+  return <div className="sod29-actions sod29-collection-edit">
     <button type="button" className="sod29-workspace-unfollow" onClick={() => { setName(collection.name); setNote(""); setMode("rename"); }}>שינוי שם</button>
     <button type="button" className="sod29-workspace-unfollow" onClick={() => { setNote(""); setMode("remove"); }}>מחיקה</button>
     <small role="status">{note}</small>
