@@ -10,6 +10,7 @@ import {numberWorldHref} from '../../../lib/research/numberWorldMaterial2029.js'
 import {verseIdentity} from '../../../lib/research/tanakhVerseIdentity.js'
 import {worldVerseLocation} from '../../../lib/research/worldLandingNavigation.js'
 import {publicPostHref} from '../../../lib/publicPostUrls.js'
+import {publicCreditName} from '../../../lib/publicIdentity.js'
 import {useGemOpen2029} from '../../experience2029/GemOperand2029.jsx'
 
 export const FACETS = [
@@ -117,7 +118,7 @@ function Codes(p) {
     {!read || read.loading ? <Wait n={p.fmt(p.value)}/> : read.error ? <None>הצפנים לא נטענו כרגע.</None> : !read.rows.length ? <None>עוד לא פורסם צופן סביב {p.fmt(p.value)}.</None> :
       <ul className="nk-rows nk-thumbs">{read.rows.map(c => <li key={c.id}><Link to={'/codes/' + encodeURIComponent(c.slug)}>
         {c.miniImage || c.image ? <img src={c.miniImage || c.image} alt="" width="56" height="42" loading="lazy" decoding="async"/> : null}
-        <span><b>{c.title}</b><small>{c.term ? c.term + (c.skip ? ' · דילוג ' + c.skip : '') : c.author || ''}</small></span></Link></li>)}</ul>}
+        <span><b>{c.title}</b><small>{c.term ? c.term + (c.skip ? ' · דילוג ' + c.skip : '') : publicCreditName(c.author)}</small></span></Link></li>)}</ul>}
     {d.value === p.value && d.findings.length ? <><h4>ממצאים</h4><ul className="nk-rows">{d.findings.slice(0, 8).map((f, i) => <li key={f.id || i}>
       <Link to={f.id ? '/world?finding=' + encodeURIComponent(f.id) : numberWorldHref({value: p.value, kind: 'findings'})}><b>{humanContentTitle(f.title || f.label || f.summary || 'ממצא', {max: 90})}</b></Link></li>)}</ul></> : null}
     <Link className="nk-link" to={'/codes?anchor=' + p.value}>כל הצפנים סביב {p.fmt(p.value)}</Link>
