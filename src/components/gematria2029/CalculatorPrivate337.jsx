@@ -11,7 +11,7 @@ export default function CalculatorPrivate337(){
  return <div className="private337" data-on={on||undefined}>
   <button type="button" role="switch" aria-checked={on} onClick={()=>setAnon(!on)}>
    <span className="private337-mark"><NavigationIcon2029 name="privacy" size={16}/></span>
-   <span className="private337-text"><b>{on?'מחקר פרטי פעיל':'מחקר פרטי'}</b><small>{on?'לא נשלח ולא נספר':'המילה יכולה להופיע בקיר המילים, בלי שם'}</small></span>
+   <span className="private337-text"><b>{on?'מחקר פרטי פעיל':'מחקר פרטי'}</b><small>{on?'לא נשלח ולא נספר':'מילה שכבר באתר יכולה להופיע במגמות'}</small></span>
    <i aria-hidden="true"/>
   </button>
  </div>
