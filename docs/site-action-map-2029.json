@@ -11057,6 +11057,7 @@
     "/2029/number/:value"
    ],
    "tests": [
+    "test/public-reading-analytics-worker.test.mjs",
     "test/search-log-2029.test.mjs"
    ]
   },
