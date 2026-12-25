@@ -18,7 +18,7 @@
 .els29-library-card{min-width:0;border:1px solid var(--s29-line);border-radius:20px;overflow:hidden;background:var(--s29-panel);transition:border-color 180ms ease,transform 180ms ease}
 .els29-library-card>a{display:flex;flex-direction:column;height:100%;color:var(--s29-ink);text-decoration:none}
 .els29-library-preview{box-sizing:border-box;inline-size:100%;block-size:clamp(150px,45vw,206px);padding:12px;background:color-mix(in srgb,var(--s29-accent-secondary) 5%,var(--s29-panel-soft));border-bottom:1px solid var(--s29-line)}
-.els29-library-preview img{border-radius:12px}
+.els29-library-preview img{border-radius:0}
 .els29-library-preview .cipher-card-art-placeholder{font:500 22px var(--s29-font-display)}
 .els29-library-preview .sod29-ui-icon{width:36px;height:36px}
 .els29-library-card-body{display:flex;flex:1;flex-direction:column;gap:10px;padding:20px;min-width:0}

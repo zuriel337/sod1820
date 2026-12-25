@@ -2,6 +2,7 @@ import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.
 import { GALLERY_CATALOG_INTRO } from "../lib/galleryCatalogIntro2029.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { NumbersInPlace2029 } from "../components/research/ResearchNumbers2029.jsx";
 import Sod2029Shell, { FrameState } from "../components/experience2029/Sod2029Shell.jsx";
 import CanonicalMediaImage2029 from "../components/experience2029/CanonicalMediaImage2029.jsx";
 import ShareActions from "../components/ShareActions.jsx";
@@ -11,6 +12,7 @@ import { worldMediaPublicShare } from "../lib/research/worldFindingShare.js";
 import { SourceMethodResearch } from "../components/research/Revelation1237Gate2029.jsx";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
 import { getImagesByGallery, getGalleriesOverview, getRealityHints, searchArchiveOcrIds } from "../lib/supabaseApi2029.js";
+import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
 import { fetchGallerySourceContext } from "../lib/research/entityHubProjection.js";
 import { fetchNumberMethodProfile } from "../lib/research/numberCoreProjection.js";
 import { resolveTopicExpressionFocus2029 } from "../lib/research/topicExpressionFocus2029.js";
@@ -214,6 +216,8 @@ function GalleryImageCard({ item, index, selected, opening, error, onRemember, o
         <span className="g29-number-label">המספרים שסומנו</span><div className="g29-tags">{source.numbers.slice(0, 3).map(numberLink)}</div>
         {source.numbers.length > 3 ? <details className="g29-more-numbers"><summary>עוד {source.numbers.length - 3} מספרים</summary><div className="g29-tags">{source.numbers.slice(3).map(numberLink)}</div></details> : null}
       </div> : null}
+      {PUBLIC_READING_RELEASE ? <Link className="g29-text-link" to={`/reality#doc=${encodeURIComponent(item.galleryImageId)}`}
+        onClick={(event) => { if (ordinaryClick(event)) onRemember(item); }}>התיעוד בזרם המציאות</Link> : null}
       <details className="g29-depth" onToggle={(event) => {
         if (event.currentTarget.open) { setDepthVisited(true); onSelect(item); }
       }}>
@@ -513,5 +517,5 @@ export default function Gallery2029Page() {
   const params = new URLSearchParams(location.search);
   const image = params.get("image") ?? galleryImageFragment2029(location.hash);
   return <Sod2029Shell surface="world" symbol={<NavigationIcon2029 name="gallery" />} title="גלריות" introVariant="none" pageOwnsEmblem>{params.has("gallery") ? <GalleryBody />
-    : image ? <GalleryImageLocation key={image} imageId={image} /> : <GalleryCatalogBody />}</Sod2029Shell>;
+    : image ? <GalleryImageLocation key={image} imageId={image} /> : <GalleryCatalogBody />}<NumbersInPlace2029 /></Sod2029Shell>;
 }

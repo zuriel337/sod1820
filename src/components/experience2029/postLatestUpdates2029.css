@@ -35,7 +35,7 @@
 .sod29-home-latest .h29-lead-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; overflow: hidden; border-radius: var(--r29-radius-sm); text-decoration: none; color: inherit;
   border: 1px solid color-mix(in srgb, var(--s29-brand-gold) 55%, transparent); box-shadow: 0 18px 44px -26px color-mix(in srgb, var(--s29-brand-gold) 70%, transparent); }
 .sod29-home-latest .h29-lead-pic { display: block; aspect-ratio: 16 / 9; background: color-mix(in srgb, var(--s29-brand-gold) 8%, transparent); overflow: hidden; }
-.sod29-home-latest .h29-lead-img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.sod29-home-latest .h29-lead-img { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }
 .sod29-home-latest .h29-lead-body { display: grid; gap: 6px; align-content: center; padding: 12px 16px 14px; min-inline-size: 0; }
 .sod29-home-latest .h29-lead-body strong { font: 800 clamp(20px, 4.4vw, 28px)/1.25 var(--s29-font-display, var(--s29-font-ui)); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .sod29-home-latest .h29-lead-body .h29-live-meta { font-size: 12.5px; }
@@ -63,11 +63,11 @@
 .h29-lead-pic > i { position:absolute; inset:0; margin:auto; display:grid; place-items:center; width:44px; height:44px; border-radius:50%; font:20px/1 sans-serif; color:var(--s29-brand-gold); background:var(--s29-panel); border:1px solid currentColor; }
 /* Physical left in both writing directions. Stay above the command island on narrow screens. */
 .h29-frame-video { position:fixed; z-index:60; left:max(10px,env(safe-area-inset-left)); bottom:calc(var(--s29-island-clearance,90px) + env(safe-area-inset-bottom,0px));
-  display:flex; align-items:center; max-inline-size:min(286px,calc(100vw - 24px)); border:1px solid var(--s29-line-strong); border-radius:var(--r29-radius-sm);
+  display:flex; align-items:center; max-inline-size:min(286px,calc(100vw - 24px)); border:1px solid var(--s29-line-strong); border-radius:0;
   color:var(--s29-ink); background:var(--s29-panel); box-shadow:0 5px 20px color-mix(in srgb,var(--s29-ink) 12%,transparent); }
 .h29-frame-video .h29-lead-card { display:flex; align-items:center; padding:5px; gap:9px; text-decoration:none; color:inherit; font-size:15px; line-height:1.3; }
-.h29-frame-video .h29-lead-pic { flex:none; width:64px; height:48px; overflow:hidden; border-radius:var(--r29-radius-sm); }
-.h29-frame-video .h29-lead-img { width:100%; height:100%; object-fit:cover; }
+.h29-frame-video .h29-lead-pic { flex:none; width:64px; height:48px; overflow:hidden; border-radius:0; }
+.h29-frame-video .h29-lead-img { width:100%; height:100%; object-fit:contain; }
 .h29-frame-video .h29-lead-pic > i { width:30px; height:30px; font-size:15px; }
 .h29-frame-video > button { flex:none; width:44px; min-height:44px; cursor:pointer; border:0; background:transparent; color:inherit; font-size:22px; }
 @media(min-width:76em) {

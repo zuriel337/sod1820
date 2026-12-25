@@ -48,6 +48,11 @@ const evidenceSizes = [
 const assets = import.meta.glob("./*.webp", { eager:true, import:"default", query:"?url" });
 const external = {target:"_blank", rel:"noopener noreferrer"};
 
+// The same eleven records for the river of family 16. One source of notes and pictures; nothing is copied.
+export const RIVER16_RECORDS = notes.map(([[badge, date, title], , , , , caption], i) => ({ index: i, badge, date, title, caption,
+  source: { src: assets[`./${i}-0.webp`], width: evidenceSizes[i][0][0], height: evidenceSizes[i][0][1] },
+  illustration: { src: assets[`./${i}-1.webp`], width: evidenceSizes[i][1][0], height: evidenceSizes[i][1][1] } }));
+
 function Note({ index, en, initial }) {
   const [[badge,date,title], text, url, credit, archive, caption] = notes[index];
   const [value,heading,body,publisher] = translation[index];
