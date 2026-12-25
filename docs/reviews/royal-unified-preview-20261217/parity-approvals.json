@@ -135,6 +135,20 @@
       "where": "everywhere",
       "decisionId": "87796bcd-7a6f-4305-a58c-100662595e9a",
       "approvedBy": "ZURIEL"
+    },
+    {
+      "kind": "removed",
+      "token": "button:לעולם ולמחקר",
+      "where": "everywhere",
+      "decisionId": "87796bcd-7a6f-4305-a58c-100662595e9a",
+      "approvedBy": "ZURIEL"
+    },
+    {
+      "kind": "removed",
+      "token": "button:מסע כללי צא למסע בעולם של עולמות · מספרים · מקורות · תחנות",
+      "where": "/number/:value /2029/number/:value",
+      "decisionId": "87796bcd-7a6f-4305-a58c-100662595e9a",
+      "approvedBy": "ZURIEL"
     }
   ]
 }
