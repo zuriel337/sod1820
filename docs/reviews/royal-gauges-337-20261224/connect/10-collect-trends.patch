@@ -51,26 +51,31 @@ index 9fb04cd2d7..efd9758d20 100644
 +  return data?.[0] || null;
  }
 diff --git a/src/lib/siteActivity2029.js b/src/lib/siteActivity2029.js
-index 42000c466d..ffb01d0eb1 100644
+index 880cbb4c23..cde82cb3d1 100644
 --- a/src/lib/siteActivity2029.js
 +++ b/src/lib/siteActivity2029.js
-@@ -7,8 +7,8 @@ import { isAnon } from './privacy.js';
+@@ -7,9 +7,9 @@ import { isAnon } from './privacy.js';
  // Same list as admin_2029_analytics (site_activity.sections). Content-free tokens only.
  export const SECTIONS = new Set(['now','personal','raziel','calculator','calculator_advanced','calculator_community','site_search']);
  
 -// A number a person typed or computed is never collected (v14: no personal search content in analytics): there is no `value` here, only the action, the method token, a public word id and the section.
+-// Private research (ZURIEL 25.12.2026): the counting goes on, without the word. Only the public word id is left out.
 -export function startSiteActivity(action, { method, wordId, section, expectedUserId, expectedPath } = {}) {
 +// A typed text is never collected. `number` is sent only by recordResearchTrend of searchLog2029.js (traffic_intelligence_law v16, public research trends); every other action carries no value.
++// Private research (ZURIEL 25.12.2026): the counting goes on, without the word and without the number.
 +export function startSiteActivity(action, { method, wordId, number, section, expectedUserId, expectedPath } = {}) {
-   if (isBot() || isAnon()) return () => false;
+   if (isBot()) return () => false;
    const context = captureMeasurement() || (section === 'personal' ? captureMeasurement('/personal') : null);
    const id = globalThis.crypto?.randomUUID?.();
-@@ -18,6 +18,7 @@ export function startSiteActivity(action, { method, wordId, section, expectedUse
+@@ -19,8 +19,9 @@ export function startSiteActivity(action, { method, wordId, section, expectedUse
    if (SECTIONS.has(section)) props.section = section;
    if (typeof method === 'string' && /^[a-z0-9_:-]{1,48}$/i.test(method)) props.method = method.toLowerCase();
    if (typeof wordId === 'string' && /^[0-9a-f-]{36}$/i.test(wordId)) props.word_id = wordId;
 +  if (action === 'select' && Number.isSafeInteger(number) && number > 0 && number < 100000) props.number = number;
-   const body = measurementBody(context, 'activity_2029', action, props);
+   const hiddenAtStart = isAnon();
+-  const build = hidden => { const out = { ...props }; if (hidden) delete out.word_id; return measurementBody(context, 'activity_2029', action, out); };
++  const build = hidden => { const out = { ...props }; if (hidden) { delete out.word_id; delete out.number; } return measurementBody(context, 'activity_2029', action, out); };
+   if (!build(hiddenAtStart)) return () => false;
    let sent = false;
    return () => {
 diff --git a/test/reliability-measurement-20261127.test.mjs b/test/reliability-measurement-20261127.test.mjs
