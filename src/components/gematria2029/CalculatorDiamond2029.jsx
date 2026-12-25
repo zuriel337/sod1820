@@ -12,7 +12,7 @@ import {SectionCrossings} from './RoyalProduct2029.jsx'
 import CalculatorEqualsPreview2029 from './CalculatorEqualsPreview2029.jsx'
 import CalculatorPrivate337 from './CalculatorPrivate337.jsx'
 import CalculatorHall337 from './CalculatorHall337.jsx'
-import CalculatorTools337 from './CalculatorTools337.jsx'
+import CalculatorTools337,{CalculatorQuickRow337} from './CalculatorTools337.jsx'
 import CalculatorCrown337 from './CalculatorCrown337.jsx'
 import {numberWorldHref} from '../../lib/research/numberWorldMaterial2029.js'
 import {Link} from 'react-router-dom'
@@ -419,8 +419,8 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
  {!quick&&<CalculatorTools337 expression={t} methodKey={m} label={caption} value={v} point={snapshot}/>}
  <section className="calc666" data-mode={quick?'drawer':'full'} data-sky="royal" data-style={style} data-wide={state.wide?'yes':'no'} dir="rtl">
  <div className="calcInner">
- {quick?<button className="r29-btn goFull337" onClick={()=>changeMode(snapshot())}>מחשבון מלא</button>
-  :null}
+ {quick&&<CalculatorQuickRow337 expression={t} methodKey={m} label={caption} value={v} point={snapshot}
+   onFull={()=>changeMode(snapshot())} onNumber={ready?()=>open():null} onShare={onShare&&ready?onShare:null}/>}
  {state.prior&&<button className="r29-btn" onClick={()=>undo(state.prior)}><NavigationIcon2029 name="back" size={15}/> חזרה לחתך · {state.prior.t}</button>}
  {state.fromMethod&&!state.wide&&<button className="backMethod337" onClick={()=>undo(state.fromMethod)}><NavigationIcon2029 name="back" size={15}/> חזרה לפירוט · {m}</button>}
  <div className="board666"><div className="input666">

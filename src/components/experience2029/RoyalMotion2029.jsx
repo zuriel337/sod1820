@@ -412,15 +412,11 @@ const CalculatorExperience = React.lazy(() =>
 // a bare number opens on its leading exact expression (the same order the Number window uses), else on the Number window.
 const numberOf = target => Number.isSafeInteger(target?.resultValue) ? target.resultValue : /^\d+$/.test(target?.id || "") ? Number(target.id) : null;
 function QuickCalculator({ payload, target, open }) {
-  // ZURIEL 25.12.2026: the Number window gets the word and method the calculator is on now, not the ones it opened with.
-  const onNumber = event => {
-    const at = event?.currentTarget.parentElement.querySelector(".diamond337[data-word337]")?.dataset;
-    open("number", at ? { type: "phrase", id: at.word337, label: at.word337, expression: at.word337, method: at.method337, resultValue: Number(at.value337) || null } : target, { window: true });
-  };
   const seed = payload.quick ? payload.seed || "" : target?.expression || (target?.type === "phrase" ? target.label : "") || "";
   const number = payload.quick || seed ? null : numberOf(target);
   const [lead, setLead] = useState(null);
-  const fallback = useRef(onNumber);
+  // A bare number with no exact expression opens the Number window. From inside the calculator, its row leads to the number page.
+  const fallback = useRef(null);
   fallback.current = () => open("number", target, { window: true });
   useEffect(() => {
     if (!number) return undefined;
@@ -436,7 +432,6 @@ function QuickCalculator({ payload, target, open }) {
         {text == null ? <div role="status">פותח מחשבון…</div> : <React.Suspense fallback={<div role="status">פותח מחשבון…</div>}>
           <CalculatorExperience key={text + "|" + method} quick initialPoint={payload.point} initialExpression={text} initialMethod={method} />
         </React.Suspense>}
-        <button type="button" className="r29-btn is-quiet" onClick={onNumber}>חלונית המספר{number ? " " + number : ""}</button>
   </>;
 }
 const extras = {QuickCalculator,Compass,RoyalShellBar2029,Wings,HomeCrownLight,GateMark,RazielSeal,Tree,FocusLine,Resize,PanelTitle};
