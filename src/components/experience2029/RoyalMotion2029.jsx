@@ -412,12 +412,16 @@ const CalculatorExperience = React.lazy(() =>
 // a bare number opens on its leading exact expression (the same order the Number window uses), else on the Number window.
 const numberOf = target => Number.isSafeInteger(target?.resultValue) ? target.resultValue : /^\d+$/.test(target?.id || "") ? Number(target.id) : null;
 function QuickCalculator({ payload, target, open }) {
-  const onNumber = () => open("number", target, { window: true });
+  // ZURIEL 25.12.2026: the Number window gets the word and method the calculator is on now, not the ones it opened with.
+  const onNumber = event => {
+    const at = event?.currentTarget.parentElement.querySelector(".diamond337[data-word337]")?.dataset;
+    open("number", at ? { type: "phrase", id: at.word337, label: at.word337, expression: at.word337, method: at.method337, resultValue: Number(at.value337) || null } : target, { window: true });
+  };
   const seed = payload.quick ? payload.seed || "" : target?.expression || (target?.type === "phrase" ? target.label : "") || "";
   const number = payload.quick || seed ? null : numberOf(target);
   const [lead, setLead] = useState(null);
   const fallback = useRef(onNumber);
-  fallback.current = onNumber;
+  fallback.current = () => open("number", target, { window: true });
   useEffect(() => {
     if (!number) return undefined;
     const controller = new AbortController(), { signal } = controller;
@@ -446,8 +450,11 @@ export default function RoyalSkin({children,closeGate,openNumber,...props}){
    if(!subject||!opener.current)return
    event.preventDefault();event.stopPropagation();opener.current(subject)
   }
+  // The Number window's way back to the calculator, with its word and method.
+  const back=event=>opener.current?.(event.detail)
   document.addEventListener('click',take,true)
-  return ()=>document.removeEventListener('click',take,true)
+  window.addEventListener('sod29:calculator',back)
+  return ()=>{document.removeEventListener('click',take,true);window.removeEventListener('sod29:calculator',back)}
  },[])
  const enabled=useRoyalShell2029()
  const motion=useRoyalMotion({...props,enabled})

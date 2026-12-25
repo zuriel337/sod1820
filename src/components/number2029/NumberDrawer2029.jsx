@@ -672,6 +672,11 @@ function ReaderDrawer({
           ? `${selectedProfile?.displayLabel || selectedProfile?.methodKey || clean(selectedMethodKey) || "בחר שיטה"} · אותה חלונית, אותו הקשר`
           : "תצוגת המספר באותה חלונית · בלי לפתוח Drawer נוסף"}</small>
       </div>
+      <button type="button" className="sod29-number-drawer-back" data-experience-action="contextual-number-calculator"
+        onClick={() => window.dispatchEvent(new CustomEvent("sod29:calculator", { detail: surfaceMode === "focus" && clean(expression)
+          ? { type: "phrase", id: clean(expression), label: clean(expression), expression: clean(expression), method: clean(selectedMethodKey) || null }
+          : { type: "number", id: String(root ?? ""), label: String(root ?? ""), resultValue: Number.isSafeInteger(root) ? root : null } }))}
+      ><NavigationIcon2029 name="calculator" size={16}/> למחשבון</button>
       {surfaceMode === "number" && originFocus?.expression ? <button
         type="button"
         className="sod29-number-drawer-back"
