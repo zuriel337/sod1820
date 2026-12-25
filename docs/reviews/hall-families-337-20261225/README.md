@@ -4,7 +4,7 @@
 
 מצב: IMPLEMENTED ו־COMMITTED בענף ובפריוויו הפרטי. לא מוזג ולא נפרס. #1828 (רציפות ההיכל) מוזגה בנפרד, והעבודה כאן מיושרת מעליה.
 
-המיפוי: [TOOLS_MAP.md](TOOLS_MAP.md).
+המיפוי: [TOOLS_MAP.md](TOOLS_MAP.md). ביקורת הניווט ושלוש החלופות לקו ההתמצאות: [NAVIGATION_AUDIT.md](NAVIGATION_AUDIT.md).
 
 ## הסדר בעמוד ההיכל
 
