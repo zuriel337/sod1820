@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ACCOUNT_OFFER_AFTER, SOFT_OFFER_EVENTS, offeredFinding, pageIsBusy, signInCompleted, signInStarted, softOfferAllowed, softOfferDismissed, softOfferShown } from '../src/lib/research/softOffer2029.js';
-import { keptPlace, recentKept } from '../src/lib/research/savedStrip2029.js';
+import { emptyKept, keptPlace, recentKept } from '../src/lib/research/savedStrip2029.js';
 import { PERSONAL_GROUPS } from '../src/lib/userCenter/personalArea2029.js';
 
 class Store { d = new Map(); getItem(k) { return this.d.get(k) ?? null; } setItem(k, v) { this.d.set(k, String(v)); } removeItem(k) { this.d.delete(k); } }
@@ -76,6 +76,15 @@ test('the strip: pinned first, then the newest, one row per item, and "in the ac
   assert.equal(keptPlace({ guest: false, syncStatus: 'synced', syncPending: 0 }), 'שמור בחשבון');
   assert.notEqual(keptPlace({ guest: false, syncStatus: 'synced', syncPending: 2 }), 'שמור בחשבון');
   assert.notEqual(keptPlace({ guest: false, syncStatus: 'error', syncPending: 0 }), 'שמור בחשבון');
+});
+
+test('"nothing saved" is said only when it is known', () => {
+  const emptyText = 'עוד לא שמרת גילויים.', say = (syncStatus, guest = false) => emptyKept({ guest, syncStatus, emptyText });
+  assert.equal(say('synced'), emptyText); assert.equal(say('local_only', true), emptyText, 'a guest\'s list lives on this device');
+  for (const status of ['local_only', 'loading', 'auth_loading', 'syncing', 'pending', 'resolving']) assert.match(say(status), /קורא את השמורים/);
+  for (const status of ['error', 'conflict', 'local_error', 'local_recovery_required']) assert.match(say(status), /לא נמחקו/);
+  const area = read('src/components/experience2029/WorkspaceProjection2029.jsx');
+  assert.match(area, /readPersonalLibrary\?\.\(\)/, 'opening the area reads the account, on any page');
 });
 
 test('the personal area opens with the research and ends with the account', () => {

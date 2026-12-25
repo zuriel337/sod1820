@@ -218,6 +218,8 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
     }
     return {
       admitPersonalAction,
+      // Opening the personal area is the person asking for their own library, on whatever page they stand. A read only: nothing that waits is sent.
+      readPersonalLibrary() { if (personalAllowed.current) setPersonalDemand(true); },
       addToResearch(entity) {
         // Explicit like saveItem: a signed-in member adds from any page (53c696ac, decision 2).
         if (!entity?.id || !entity?.type || !admitPersonalAction()) return false;
