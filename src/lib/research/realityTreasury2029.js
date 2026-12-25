@@ -20,12 +20,12 @@ export const TREASURY_TOPICS_2029 = Object.freeze([
     core: /מטוס|תעופה|טיסה|FZ1073/u, maybe: /נתב.ג|אל.על/u }),
 ]);
 
-// נהר 16 מאושר. 14 ולוטו מועמדים לקבלה עד צפייה בפריוויו המשולב. כל נהר אחר הוא הצעה בלבד, עד אישור צוריאל.
+// נהר 16 מאושר. 14 ולוטו מועמדים לקבלה עד צפייה בפריוויו המשולב. כל נהר אחר הוא הצעה בלבד, עד אישור ZURIEL.
 export const TREASURY_RIVERS_2029 = Object.freeze({
   "family:16": Object.freeze({ approved: "/#river16" }), "family:14": Object.freeze({ candidate: true }), "topic:lotto": Object.freeze({ candidate: true }),
   "family:45": Object.freeze({ candidate: true }), "set:14-45": Object.freeze({ candidate: true }),
 });
-// true בפריוויו העולם, כדי שצוריאל יראה את המועמדים ויקבל אותם. false בחבילת השחרור: לציבור מוצע רק נהר שאושר.
+// true בפריוויו העולם, כדי שZURIEL יראה את המועמדים ויקבל אותם. false בחבילת השחרור: לציבור מוצע רק נהר שאושר.
 export const TREASURY_SHOWS_CANDIDATES_2029 = true;
 export const treasuryRiverOffered2029 = (key, candidates = TREASURY_SHOWS_CANDIDATES_2029) => candidates || Boolean(TREASURY_RIVERS_2029[key]?.approved);
 // מה כתובת פותחת לציבור: הספר, האוצר ונהר שאושר. כתובת של מועמד נפתחת על אותה בחירה באוצר, ושער של נושא קיים נפתח בלי הדף החי שעוד לא עבר לכתובת שלו.
@@ -116,7 +116,7 @@ export function treasuryArrival2029(row) {
 // המקום על ציר הזמן: התאריך הרשום של התיעוד. תיעוד חדש שעדיין אין לו תאריך עומד ביום שבו נוסף, ולא נעלם בסוף.
 export const treasuryDay2029 = (doc) => doc.date.iso || doc.arrived?.slice(0, 10) || "";
 
-// התאריך שצוריאל רשם קודם לכול: בכותרת, בראש התיאור או בראש התמונה. תאריך תיקיית ההעלאה, מועד הקליטה ומועד
+// התאריך שZURIEL רשם קודם לכול: בכותרת, בראש התיאור או בראש התמונה. תאריך תיקיית ההעלאה, מועד הקליטה ומועד
 // ההוספה לזרם אינם תאריך של תיעוד ולעולם לא מוצגים. לכל תאריך נשמר המקור שלו.
 export function treasuryDate2029(row, { ocrText = null, heading = null } = {}) {
   const title = writtenDates2029(row?.name)[0];
