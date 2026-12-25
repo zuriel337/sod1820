@@ -42,6 +42,7 @@ const display = from(`${EXPERIENCE}MyPalace2029.jsx`, { inside: 'display.open' }
 const share = from('src/components/ShareActions.jsx', { inside: 'share.open' });
 const shareMore = from(`${EXPERIENCE}ShareMore2029.jsx`, { inside: 'share.open' });
 const here = from(`${EXPERIENCE}SurfaceContextRail2029.jsx`, { inside: 'here.open', closed: true });
+const hereCommunity = from(`${EXPERIENCE}HereCommunity2029.jsx`, { inside: 'here.open', closed: true });
 
 export const PAGE_ACTIONS = Object.freeze([
   // the ciphers library, and books that open through the same reader
@@ -239,7 +240,7 @@ export const PAGE_ACTIONS = Object.freeze([
   shareMore('share.qr', 'קוד QR'),
   from(`${EXPERIENCE}FindingShareSheet2029.jsx`, { inside: 'share.open' })('share.close', '×', 'סגירה'),
 
-  // the window of the bottom bar's middle button, still closed to the public
+  // the window of the bottom bar's "here" button: registered members (a guest gets the sign-in)
   here('here.tab', '{tab}', '{tab}', many),
   here('here.page', 'פתיחת דף {number}', 'פתיחת דף {number}', { opens: 'page' }),
   here('here.number', 'חלונית מספר · {number}', 'חלונית מספר · {number}', { opens: 'panel' }),
@@ -251,6 +252,8 @@ export const PAGE_ACTIONS = Object.freeze([
   here('here.workspace', 'מרחב העבודה שלי', 'מרחב העבודה שלי', { opens: 'panel' }),
   here('here.hint', 'הדרך חזרה לחתך בהיכל'),
   here('here.dismiss', '{choice}', '{choice}', many),
+  hereCommunity('here.kind', '{kind}', '{kind}', many),
+  hereCommunity('here.send', 'פרסום התגובה'),
 ]);
 
 const HOOKS = new Map([...FRAME_ACTIONS, ...PAGE_ACTIONS].map((entry) => [entry.id, entry.hook]));

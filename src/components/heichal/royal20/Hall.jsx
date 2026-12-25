@@ -49,9 +49,9 @@ function Detail({r,run,open,lit}){
  {open&&<HallWords lit={lit} rooms={[r]}/>}
  <p>{r.summary}</p>
  {open?<>
- {page&&<Link data-action-id="hall.enter" className="enter21" to={page.to}>{page.cta}<Arrow/></Link>}
+ {page&&<Link data-action-id="hall.enter" className="enter21" to={page.to} state={{sodResearchIntent:"continue"}}>{page.cta}<Arrow/></Link>}
  {lab&&<button data-action-id={page?undefined:"hall.enter"} className={page?"also21":"enter21"} onClick={()=>run(r.action)}>{r.cta}<Arrow/></button>}
- {also[r.id]&&<Link className="also21" to={also[r.id].to}>{also[r.id].cta}<Arrow/></Link>}
+ {also[r.id]&&<Link className="also21" to={also[r.id].to} state={{sodResearchIntent:"continue"}}>{also[r.id].cta}<Arrow/></Link>}
  <HallRow2029 title={r.title+" · היכל המחקר"}/>
  <h2>מה עושים כאן</h2>
  <ol>{r.parts.map(x=><li key={x}>{x}</li>)}</ol>
