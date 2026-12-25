@@ -51,8 +51,11 @@ html:not([data-x337]):not([data-x337]):not([data-x337]):not([data-x337]) #root#r
   & .crown337 .rf-cut { display: grid; justify-items: center; }
   & .crown337 details.sod29-method-provenance { border: 0; border-radius: 0; border-block: 1px solid var(--c-hair); }
   /* taking the calculation apart, on the same ivory: no card, the pieces stand in the open */
-  & .crown337 .sod29-take-apart { margin: 8px 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--c-ink); }
-  & .crown337 .sod29-take-apart__symbol { border: 0; color: var(--c-fam); }
+  & .crown337 .sod29-take-apart { margin: 8px 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--c-ink);
+    /* the soft words stay readable, and the two kinds of cubes keep their two colours */
+    --s29-ink-soft: var(--c-soft); --s29-accent: #315dd5; --s29-brand-gold: #b8872a; }
+  & .crown337 .sod29-take-apart__symbol { border: 0; color: var(--c-ink); }
+  & .crown337 .sod29-take-apart :is(small, .sod29-take-apart__count, .sod29-take-apart__note, .sod29-take-apart__boundary) { color: var(--c-soft) !important; }
   & .crown337 .sod29-take-apart__tag { background: var(--c-lift); color: var(--c-ink); }
   & .crown337 .sod29-take-apart-entry { justify-content: center; }
   & .crown337 .sod29-take-apart-entry__button { padding: 0 6px !important; background: none !important; border: 0 !important; border-block-end: 1px solid var(--c-leaf) !important;
