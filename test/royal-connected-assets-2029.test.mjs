@@ -46,7 +46,7 @@ test('approved cipher and calculator routes each mount their section statistics 
  assert.doesNotMatch(fs.readFileSync('src/pages/CommunityCalculator2029Page.jsx','utf8'),/SectionPulseSlot2029|NowPulseLineSlot2029|CalculatorPulseLineSlot2029/);
  const now=fs.readFileSync('src/components/experience2029/NowPublications2029.jsx','utf8');
  assert.doesNotMatch(now,/SectionPulseSlot2029|CalculatorPulseLineSlot2029/);
- assert.equal((now.match(/<NowPulseLineSlot2029\b/g)||[]).length,1,'the Now pulse line is mounted once');
+ assert.equal((now.match(/<RoyalGaugeSlot2029\b/g)||[]).length,1,'the Now pulse is declared once, in one place');
  // ZURIEL 25.11.2026 (no empty places on the Home either): the same line, mounted once on the Home, lazily.
  assert.equal((fs.readFileSync('src/components/experience2029/HomeComposition2029.jsx','utf8').match(/<RoyalGaugeSlot2029\b/g)||[]).length,1,'the Home mounts the pulse line once');
  const number=fs.readFileSync('src/pages/Number2029Page.jsx','utf8');
