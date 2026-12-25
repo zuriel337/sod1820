@@ -11990,7 +11990,8 @@
     "/admin"
    ],
    "tests": [
-    "test/admin-place-approvals-337.browser.mjs"
+    "test/admin-place-approvals-337.browser.mjs",
+    "test/participate-offer-337.browser.mjs"
    ]
   },
   "get_work_log_current": {
