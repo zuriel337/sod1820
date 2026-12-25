@@ -89,11 +89,25 @@ const nrShown = (parallels, mode) => {
   return (plain.length >= 2 ? plain : parallels).slice(0, NUMBER_READING_REGULAR_PHRASES);
 };
 const nrFacts = (source, parallels, mode) => buildNumberFacts({ ...source, parallels: nrShown(parallels, mode) });
+// Which findings the short reading sees first (zero tokens, ZURIEL 25.12.2026): a phrase the number's own definitions speak about, then a phrase that stands
+// in a canonical verse, then the page's order. Only the order changes: nothing is added and nothing is dropped from the request.
+export function rankReadingPhrases(parallels, { context = "", verses = [] } = {}) {
+  const bare = (s) => String(s || "").replace(/[\u0591-\u05C7]/g, "").replace(/\u05BE/g, " ");
+  const known = ` ${bare(context).replace(/[^\u05D0-\u05EA]+/g, " ")} `, texts = verses.map((v) => ` ${bare(v.text)} `);
+  const score = (labelled) => {
+    const p = ` ${bare(labelled.replace(/ \(בשיטת [^)]*\)$/, ""))} `;
+    if (known.includes(p)) return 2;
+    return p.trim().includes(" ") && texts.some((t) => t.includes(p)) ? 1 : 0;
+  };
+  return [...parallels].map((p, i) => ({ p, i, s: score(p) })).sort((a, b) => b.s - a.s || a.i - b.i).map((x) => x.p);
+}
+
 // The same facts once the server knows the method of each phrase (fn_number_lookup rows): the plain value first, the rest labelled.
-export const numberFactsByMethod = (request, rows) => nrFacts(request.source, labelPhrases(request.source.parallels, rows), request.mode);
+export const numberFactsByMethod = (request, rows, hints) =>
+  nrFacts(request.source, rankReadingPhrases(labelPhrases(request.source.parallels, rows), hints), request.mode);
 // The phrases the model is actually told about (and the chosen expression): a verse is supplied only for one of these.
-export const numberReadingPhrases = (request, rows) => [...request.phrases.filter((p) => !request.source.parallels.includes(p)),
-  ...nrShown(labelPhrases(request.source.parallels, rows), request.mode).map((p) => p.replace(/ \(בשיטת [^)]*\)$/, ""))];
+export const numberReadingPhrases = (request, rows, hints) => [...request.phrases.filter((p) => !request.source.parallels.includes(p)),
+  ...nrShown(rankReadingPhrases(labelPhrases(request.source.parallels, rows), hints), request.mode).map((p) => p.replace(/ \(בשיטת [^)]*\)$/, ""))];
 
 // parse → { legacy:true } (not this contract: the old admin-only shape keeps its path unchanged) | { ok:false, error } | { ok:true, request }
 export function parseNumberReadingRequest(body) {

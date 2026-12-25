@@ -12,7 +12,7 @@ import { NAME_READING_CONTRACT, nameReadingBudgetKey } from "../supabase/functio
 import {
   NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_SURFACE, NUMBER_READING_LIMITS, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES,
   NUMBER_READING_CUT_NOTE, numberReadingBudgetKey, numberReadingDailyLimit, numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences,
-  cleanNumberReading, numberContextFacts, NUMBER_READING_STYLE, readerCanonText, readerFacts,
+  cleanNumberReading, numberContextFacts, rankReadingPhrases, NUMBER_READING_STYLE, readerCanonText, readerFacts,
 } from "../supabase/functions/_shared/numberReading.js";
 import { buildAiFacts } from "../src/lib/aiAnalysis.js";
 
@@ -555,6 +555,14 @@ test("stream: Gemini answers as one event, written once; without the header noth
   assert.equal(world.modelBodies[0].stream, undefined);
 });
 
+test("the findings shown first: a phrase the definitions speak about, then a phrase standing in a verse, then the page's order; nothing added or lost", () => {
+  const list = ["רמז פלא", "יבא שילה", "נחש", "ציור אלוהי (בשיטת גדול)"];
+  const ranked = rankReadingPhrases(list, { context: "צומת 358: נחש ומשיח.", verses: [{ text: "לא יסור שבט מיהודה עד כי יבא שילה" }] });
+  assert.deepEqual(ranked, ["נחש", "יבא שילה", "רמז פלא", "ציור אלוהי (בשיטת גדול)"]);
+  assert.deepEqual(rankReadingPhrases(list), list);
+  assert.deepEqual(rankReadingPhrases(["חש"], { context: "נחש" }), ["חש"], "a part of a word is not a mention");
+});
+
 test("provider backup: one attempt on the second provider, only for a provider failure, only for the regular reading, only before the reader saw text", async () => {
   const run = async (model, req = {}, ip = "203.0.113.91", stream = false) => {
     reset({ sim: true, models: [model] });
@@ -587,7 +595,7 @@ test("handler: canonical verses and phrase methods reach the model; a verse mark
   body.number_request.parallels = ["מי ימלוך", "כוס יין", "אזור חלציו"];
   const res = await call(body, { "cf-connecting-ip": "203.0.113.77" });
   const sent = world.modelBodies[0].messages[0].content;
-  assert.match(sent, /ביטויים נוספים באותו ערך: כוס יין, אזור חלציו\./, "two plain phrases are enough: the other method stays out of the short reading");
+  assert.match(sent, /ביטויים נוספים באותו ערך: אזור חלציו, כוס יין\./, "the phrase that stands in a verse first; two plain phrases are enough, so the other method stays out");
   assert.match(sent, /\{א\} ישעיהו יא, ה \(יש בו ״אזור חלציו״\): והיה צדק/);
   assert.ok(res.analysis.includes("״והיה צדק אזור מתניו והאמונה אזור חלציו״ (ישעיהו יא, ה)"), res.analysis);
   assert.ok(!res.analysis.includes("הגיבור של הדור"), "a claim about a verse with no mark and no quotation goes");

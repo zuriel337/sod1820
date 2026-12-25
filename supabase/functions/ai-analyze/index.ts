@@ -1184,7 +1184,7 @@ async function fetchMetatronContext(subject: string, ask: string, channel: strin
   return null;
 }
 // Canonical material of one number reading: two bounded reads. A failed read leaves the facts as they came and no verse (the model is told to quote none).
-async function numberReadingMaterial(request: any): Promise<{ facts: string; verses: any[] }> {
+async function numberReadingMaterial(request: any, context = ""): Promise<{ facts: string; verses: any[] }> {
   const none = { facts: request.facts, verses: [] };
   if (!SB_URL || !SB_SVC) return none;
   const read = async (path: string, init: RequestInit = {}) => {
@@ -1194,11 +1194,13 @@ async function numberReadingMaterial(request: any): Promise<{ facts: string; ver
     } catch { return null; }
   };
   const lookup = await read("rpc/fn_number_lookup?select=phrase,method", { method: "POST", body: JSON.stringify({ p_value: request.root, p_limit: 200 }) });
-  const phrases = numberReadingPhrases(request, lookup);
-  const filter = verseFilter(phrases, request.root);
+  // Verses are looked up for every phrase of the request, so that the ones standing in a verse can be chosen; then only the shown ones are quoted.
+  const filter = verseFilter(numberReadingPhrases({ ...request, mode: "deep" }, lookup), request.root);
   const rows = filter ? await read(`tanach_verses?select=book,chapter,verse,text,ragil&or=${encodeURIComponent(filter)}&limit=200`) : null;
+  const hints = { context, verses: Array.isArray(rows) ? rows : [] };
+  const phrases = numberReadingPhrases(request, lookup, hints);
   return {
-    facts: numberFactsByMethod(request, lookup),
+    facts: numberFactsByMethod(request, lookup, hints),
     verses: pickReadingVerses(rows, { phrases, root: request.root, max: numberReadingIsDeep(request) ? 5 : 3, maxChars: numberReadingIsDeep(request) ? 800 : 420,
       // A verse that only happens to sum to the number carries no tie the short reading can explain; it stays for the deep one.
       wholeValue: numberReadingIsDeep(request) }),
@@ -4609,11 +4611,11 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
       // A number reading gets the context of its own number and the live count, and its own writing rules (ZURIEL 24.12.2026).
       if (numReq) {
         sys = NUMBER_READING_BASE + numberReadingStyle(numReq);
-        const material = await numberReadingMaterial(numReq);
-        facts = material.facts;
-        numVerses = material.verses;
         // The short reading is not told how many phrases there are (it misstated the count); "none published yet" is still said.
         numContext = numberContextFacts(mtx, numReq.root, numDeep || phraseCount === 0 ? phraseCount : null);
+        const material = await numberReadingMaterial(numReq, numContext);
+        facts = material.facts;
+        numVerses = material.verses;
         mtxFacts = numContext + versesBlock(numVerses);
       }
     }
