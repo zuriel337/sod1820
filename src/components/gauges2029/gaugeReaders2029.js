@@ -15,11 +15,29 @@ export function latestWords(read = fetchLatestGematriaWords2029, now = Date.now(
   if (!kept || now - kept.at > 600000) { const mine = { at: now, answer: read() }; kept = mine; mine.answer.catch(() => { if (kept === mine) kept = null; }); }
   return kept.answer;
 }
+// The published ciphers: the rows and the rules of the public library itself, with only the few fields a drawing needs. One read in ten minutes; a failure is not kept.
+const CIPHER_FIELDS = "slug,title,search_term,scope,skip_distance,created_at,library_published_at,home_hidden,status,visibility";
+const CIPHER_PAGE = 1000;
+let ciphersKept = null;
+export function publishedCiphers(read = null, now = Date.now()) {
+  if (!ciphersKept || now - ciphersKept.at > 600000) {
+    const mine = { at: now, answer: (async () => {
+      const [{ publicLibraryQuery2029, readPublicLibraryRows2029 }, { cipherFacts }] = await Promise.all([import("../../lib/research/publicLibraryContinuity2029.js"), import("./cipherFacts2029.js")]);
+      const spec = { ...publicLibraryQuery2029({ kind: "codes", sort: "date" }), select: CIPHER_FIELDS, limit: CIPHER_PAGE }, rows = [];
+      // The server answers a thousand rows at most. A full page has another one after it, so the count is always of the whole library.
+      for (let page = null; !page || page.length === CIPHER_PAGE;) { page = await (read || readPublicLibraryRows2029)({ ...spec, offset: rows.length }); rows.push(...page); }
+      return cipherFacts(rows);
+    })() };
+    ciphersKept = mine; mine.answer.catch(() => { if (ciphersKept === mine) ciphersKept = null; });
+  }
+  return ciphersKept.answer;
+}
 export const gaugeReaders2029 = Object.freeze({
   pulse: () => readResearchPulse(168),
   today: () => readResearchPulse(24),
   trends: () => readResearchPulse(TREND_HOURS),
   words: () => latestWords(),
+  ciphers: () => publishedCiphers(),
   findings: ({ scope, value }) => readFindings(scope, scope === "all" ? null : value).then(findingsModel),
   list: ({ value }) => readFindingsList(value, { limit: 40 }).then(findingsListModel),
   rhythm: () => readCommunityRhythm(rhythmAnchor()),

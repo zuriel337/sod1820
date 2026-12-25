@@ -179,6 +179,7 @@ export const GAUGE_FORMS = Object.freeze([
   { id: "figure", name: "מספר", needs: f => f.activity },
   { id: "week", name: "נרות השבוע", needs: f => f.week },
   { id: "states", name: "מצב האישור", needs: f => f.findings },
+  { id: "leaps", name: "דילוגי הצפנים", needs: f => f.ciphers },
 ]);
 export const formsFor = (facts, allowed = GAUGE_FORMS.map(g => g.id)) => [...new Set(allowed)].map(id => GAUGE_FORMS.find(g => g.id === id)).filter(g => g && Boolean(g.needs(facts)));
 
@@ -187,13 +188,14 @@ export const formsFor = (facts, allowed = GAUGE_FORMS.map(g => g.id)) => [...new
 export const GAUGE_SCREENS = Object.freeze({
   calculator: { top: "trends", deep: ["figure", "trend", "searches"], activity: "computes", reads: ["pulse", "trends"], more: ["today"] },
   number: { top: "ring", deep: ["stages", "states", "trend", "trends"], reads: ["findings", "list", "trends"], scope: "number" },
-  els: { top: "trends", deep: ["figure", "searches"], activity: "els_searches", reads: ["pulse", "trends"], more: ["today"] },
+  els: { top: "figure", deep: ["trends", "searches"], activity: "els_searches", reads: ["pulse", "trends"], more: ["today"] },
   home: { top: "trends", stage: ["trends", "searches", "people", "total"], deep: ["searches", "people", "total", "trend", "word", "stages"], activity: "computes", reads: ["pulse", "trends", "words"], more: ["today", "findings"], scope: "all" },
   now: { top: "trends", stage: ["searches", "people", "total"], deep: ["searches", "people", "total", "trend", "word"], activity: "computes", reads: ["pulse", "trends"], more: ["today", "words"] },
   world: { top: "stages", deep: ["states", "ring", "trends"], reads: ["findings", "trends"], scope: "all" },
   heichal: { top: "trends", deep: ["searches", "people"], reads: ["trends"], more: ["pulse", "today"] },
   community: { top: "clock", deep: ["week", "pulse"], reads: ["rhythm"] },
   researcher: { top: "stages", deep: ["states", "ring"], reads: ["findings"], scope: "researcher" },
+  ciphers: { top: "leaps", deep: [], reads: ["ciphers"] },   // the board under the work of /code
   stats: { top: "searches", deep: ["people", "total", "trends", "stages", "states", "clock", "week", "pulse"], activity: "computes", reads: ["pulse", "trends"], later: ["findings", "rhythm"], more: ["today"], scope: "all" },
 });
 
@@ -221,10 +223,10 @@ export function pulseAside(pulse) {
   const numbers = recentNumbers2029(Array.isArray(pulse.numbers) ? pulse.numbers : []).map(x => x?.n).filter(n => Number.isSafeInteger(n) && n > 0).slice(0, 6), els = activityFacts(pulse, "els_searches");
   return numbers.length || els ? { numbers, els: searchFacts(pulse) ? null : els } : null;
 }
-export function gaugeFacts({ screen, pulse = null, findings = null, list = null, rhythm = null, today = null, words = null, trends = null, value = null, now = null }) {
+export function gaugeFacts({ screen, pulse = null, findings = null, list = null, rhythm = null, today = null, words = null, trends = null, ciphers = null, value = null, now = null }) {
   const spec = GAUGE_SCREENS[screen], days = dayFacts(rhythm);
   const latest = wordFacts(words), asked = trendFacts(trends);
-  return { trends: asked, own: screen === "number" ? trendPlace(asked, value) : null, searches: searchFacts(pulse, today), people: peopleFacts(pulse), total: totalFacts(pulse), words: latest, word: latest?.[0] || null, activity: spec?.activity ? activityFacts(pulse, spec.activity) : null, added: addedFacts(pulse), findings: findingFacts(findings), days, week: weekFacts(days), clock: clockFacts(rhythm), months: monthFacts(list, now),
+  return { ciphers, trends: asked, own: screen === "number" ? trendPlace(asked, value) : null, searches: searchFacts(pulse, today), people: peopleFacts(pulse), total: totalFacts(pulse), words: latest, word: latest?.[0] || null, activity: spec?.activity ? activityFacts(pulse, spec.activity) : null, added: addedFacts(pulse), findings: findingFacts(findings), days, week: weekFacts(days), clock: clockFacts(rhythm), months: monthFacts(list, now),
     aside: spec?.reads.includes("pulse") && spec.activity === "computes" ? pulseAside(pulse) : null };
 }
 
