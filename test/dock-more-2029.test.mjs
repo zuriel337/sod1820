@@ -33,10 +33,13 @@ test("gimatria stays open to everyone: a direct tile in עוד with its own lock
   assert.match(panel, /<RoyalRow2029 icon="number" title="גימטריה"[^>]*state=\{numberLocked \? "locked" : "live"\}[^>]*onPress=\{onNumber\}/);
 });
 
-test("כאן keeps the admin context private and opens only the published Post outline for readers", () => {
-  assert.match(global, /className="sod29-dock-here" disabled=\{hereLocked\}/);
+test("כאן opens to every registered member; a guest gets the sign-in, or the published Post outline on a post", () => {
+  assert.match(global, /className="sod29-dock-here" disabled=\{hereLocked && authLoading\}/);
+  assert.match(global, /barExpansion==="here" \? closeTransient\(\) : hereLocked \? openWorkspace\(\) : openTransient\(TRANSIENT\.CONTEXT\)/);
+  // ZURIEL 25.12.2026: a member is a checked, non-anonymous account; the control room keeps its own rule and Raziel, the hall and the review tools still ask contextLocked
+  assert.match(frame, /const hereOpen = reviewHere \|\| \(contextLocked && !authLoading && user && !user\.is_anonymous && surface !== "control"\);/);
   assert.match(frame, /const contextLocked = authLoading \|\| isAdmin !== true;/);
-  assert.match(frame, /const hereLocked = contextLocked && !postNavigationSource && !reviewHere;/);
+  assert.match(frame, /const hereLocked = contextLocked && !postNavigationSource && !hereOpen;/);
   assert.match(frame, /const reviewHere = HERE_REVIEW && !authLoading && !user && surface !== "control";/);
   const flags = readFileSync(new URL("../src/lib/publicLaunch2029.js", import.meta.url), "utf8");
   const projection = flags.slice(flags.indexOf("export const OWNER_REVIEW"), flags.indexOf("export const OWNER_HALL"));
@@ -45,7 +48,7 @@ test("כאן keeps the admin context private and opens only the published Post o
   assert.ok(projection.includes(".includes(window.location.hostname)"));
   assert.ok(flags.includes('OWNER_HALL = OWNER_REVIEW && import.meta.env?.VITE_ROYAL_HEICHAL_20 === "owner-only"'));
   assert.match(frame, /if \(kind === TRANSIENT\.CONTEXT && hereLocked\) return;/);
-  const guest = frame.indexOf("if (transientKind === TRANSIENT.CONTEXT && contextLocked && !reviewHere)");
+  const guest = frame.indexOf("if (transientKind === TRANSIENT.CONTEXT && contextLocked && !hereOpen)");
   const admin = frame.indexOf("if (transientKind === TRANSIENT.CONTEXT) return", guest);
   assert.ok(guest >= 0 && admin > guest);
   const readerPanel = frame.slice(guest, admin);
