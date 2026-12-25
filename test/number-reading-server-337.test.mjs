@@ -624,3 +624,13 @@ test("a verse with glued words is not quoted, the name of God is not taken for a
   for (const broken of ["וכלהערבה עבר הירדן", "ויעל אלההר ויהי שם", "ואתהעם הזה"]) assert.equal(picked(broken), 0, broken);
   for (const whole of ["בראשית ברא אלהים את השמים", "ואלהי אברהם עמך", "ויבא אלהם משה", "אל ההר אשר שם"]) assert.equal(picked(whole), 1, whole);
 });
+
+test("a section mark at the end of a verse is not part of its words or its value", async () => {
+  const { pickReadingVerses, verseFilter } = await import("../supabase/functions/_shared/readingVerses.js");
+  const row = (text, ragil) => ({ book: "במדבר", chapter: 6, verse: 24, text, ragil });
+  const [verse] = pickReadingVerses([row("יברכך יהוה וישמרך ס", 914)], { root: 854 });
+  assert.equal(verse.text, "יברכך יהוה וישמרך");
+  assert.equal(pickReadingVerses([row("יברכך יהוה וישמרך ס", 914)], { root: 914 }).length, 0);
+  assert.equal(pickReadingVerses([row("ויהי אור פ", 100 + 80)], { root: 100 })[0].text, "ויהי אור");
+  for (const value of ["ragil.eq.854", "ragil.eq.914", "ragil.eq.934"]) assert.ok(verseFilter([], 854).includes(value), value);
+});

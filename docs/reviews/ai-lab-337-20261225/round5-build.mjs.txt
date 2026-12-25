@@ -1,0 +1,23 @@
+// Round 5: the priestly blessing. Every value below was returned by the site engine (ragil_calc, gematria_words) on 25.12.2026.
+import { readFileSync, writeFileSync } from "node:fs";
+const repo = "/home/user/sod1820", here = new URL(".", import.meta.url).pathname;
+const { versesBlock } = await import(repo + "/supabase/functions/_shared/readingVerses.js");
+const system = JSON.parse(readFileSync(here + "r4g.json", "utf8"))[0].system;
+const verses = versesBlock([
+  { mark: "א", ref: "במדבר ו, כד", why: "הפסוק הראשון", text: "יברכך יהוה וישמרך" },
+  { mark: "ב", ref: "במדבר ו, כה", why: "הפסוק השני", text: "יאר יהוה פניו אליך ויחנך" },
+  { mark: "ג", ref: "במדבר ו, כו", why: "הפסוק השלישי", text: "ישא יהוה פניו אליך וישם לך שלום" },
+]);
+const make = (root, kind, facts, background, max_tokens) => ({ root, model: "claude-sonnet-5-6", max_tokens, effort: "low", system,
+  user: `סוג הניתוח: ${kind}. רמז משלים חם, לא נבואה.\n\nהנושא: ברכת כהנים\nפרטים מאומתים (השתמש רק באלה):\n${facts}\n${background}${verses}\nכתוב ניתוח בעברית לפי חוקי הברזל.` });
+const structure = "שלושה פסוקים, וכל אחד ארוך מקודמו: 3 מילים ו־15 אותיות, 5 מילים ו־20 אותיות, 7 מילים ו־25 אותיות. ערכי הפסוקים בשיטה הרגילה: 854, 538, 1326, וביחד 2718. השם יהוה מופיע פעם אחת בכל פסוק. ״פניו אליך״ חוזר בפסוק השני ובשלישי. המילה האחרונה ״שלום״ = 376.";
+const triangle = "חמש־עשרה מילות הברכה מסודרות כמשולש של 5 שורות (1, 2, 3, 4, 5 מילים). תשע המילים שבשתי הצלעות המשופעות: יברכך, יהוה, וישמרך, יאר, פניו, אליך, יהוה, פניו, שלום. ערכן 1820. שש המילים שבפנים: יהוה, ויחנך, ישא, אליך, וישם, לך. ערכן 898. ביחד 2718. 1820 = 70 × 26, ו־26 הוא ערך השם יהוה.";
+const background = "\n\nרקע לכותב, הקורא לא רואה אותו (רעיון שאתה מביא ממנו, הצג אותו במלואו):\nגימטריה מאומתת (שוויון ערכים בלבד):\n• ״פנים חדשות״ = 898 בשיטה הרגילה.\nקשר מחקרי מוצע (לא עובדה):\n• ערך המילים הפנימיות, 898, נפגש עם ״פנים חדשות״, בברכה שמזכירה פעמיים את הפנים.\nטענה שנמסרת במסורת ולא נבדקה כאן:\n• השם יהוה מופיע בתורה 1820 פעמים.\n";
+const set = [
+  make("bk1", "המבנה של שלושת הפסוקים", structure, "", 1500),
+  make("bk2", "המשולש של מילות הברכה: מה בצלעות ומה בפנים", triangle, background, 1500),
+  make("bk3", "ניתוח עמוק: המבנה, המשולש והקשרים ביניהם", structure + " " + triangle, background, 3200),
+];
+set[2].system = system.replace(/9\. .*\n/, "9. שבע עד תשע פסקאות, כ־450 עד 600 מילים. בנה מהלך אחד: הלשון, המבנה, המשולש, ומה אפשר ללמוד מהם.\n");
+if (set[2].system === system) throw new Error("prompt changed");
+writeFileSync(here + "r5.json", JSON.stringify(set, null, 1));

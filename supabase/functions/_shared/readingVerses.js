@@ -6,6 +6,13 @@ const RV_HEB = (v) => String(v ?? "").replace(/[^\u05D0-\u05EA ]+/g, " ").replac
 // little, showing a broken one does not. Remove when the source text is repaired.
 // Also with a leading ו ("וכלהערבה") and before a definite article ("אלההר"); "אלהים" and its forms are one word.
 const RV_GLUED = /(?:^| )(?!ו?אלהי)ו?(?:את|כל|על|לא|אל|מן|בן)(?:[א-ת]{4,}|ה[א-ת]{2,})(?= |$)/u;
+// The source rows end a section with its mark (ס or פ), and their stored value counts that letter. The mark is not part of the verse: drop it from the
+// text and from the value. Remove when the source values are repaired.
+const RV_SECTION = { "ס": 60, "פ": 80 };
+const rvClean = (row) => {
+  const mark = / ([ספ])$/u.exec(row.text)?.[1];
+  return mark ? { ...row, text: row.text.slice(0, -2), ragil: row.ragil - RV_SECTION[mark] } : row;
+};
 const RV_NUM = [[400, "ת"], [300, "ש"], [200, "ר"], [100, "ק"], [90, "צ"], [80, "פ"], [70, "ע"], [60, "ס"], [50, "נ"], [40, "מ"], [30, "ל"], [20, "כ"], [10, "י"],
   [9, "ט"], [8, "ח"], [7, "ז"], [6, "ו"], [5, "ה"], [4, "ד"], [3, "ג"], [2, "ב"], [1, "א"]];
 export function hebrewNumeral(n) {
@@ -22,14 +29,14 @@ export function hebrewNumeral(n) {
 // The one bounded read: verses that hold one of the phrases as written, or whose own value is the number. PostgREST `or` filter; letters and spaces only.
 export function verseFilter(phrases, root) {
   const parts = [...new Set((phrases || []).map(RV_HEB).filter((p) => p.includes(" ")))].slice(0, 12).map((p) => `text.like."*${p}*"`);
-  if (Number.isSafeInteger(root) && root > 0) parts.push(`ragil.eq.${root}`);
+  if (Number.isSafeInteger(root) && root > 0) parts.push(`ragil.eq.${root}`, ...Object.values(RV_SECTION).map((extra) => `ragil.eq.${root + extra}`));
   return parts.length ? `(${parts.join(",")})` : "";
 }
 
 // A single word sits in many verses and any choice among them is arbitrary, so only a phrase of two words or more brings a verse.
 // Per such phrase, the shortest quotable verse that holds it as whole words; then verses whose value is the number. Never more than `max` and `maxChars`.
 export function pickReadingVerses(rows, { phrases = [], root = 0, max = 3, maxChars = 420, wholeValue = true } = {}) {
-  const usable = (Array.isArray(rows) ? rows : []).filter((v) => v?.text && v?.book && !RV_GLUED.test(v.text)).sort((a, b) => a.text.length - b.text.length);
+  const usable = (Array.isArray(rows) ? rows : []).filter((v) => v?.text && v?.book && !RV_GLUED.test(v.text)).map(rvClean).sort((a, b) => a.text.length - b.text.length);
   const picked = [];
   let chars = 0;
   const take = (verse, why) => {
