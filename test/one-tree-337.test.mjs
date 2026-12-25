@@ -36,6 +36,14 @@ test("motion stops for a reader who asked for less of it, and the tree is still 
   assert.match(light, /if \(!gl\) return drawnTree\(canvas\)/);
 });
 
+test("the middle stays deep under the names: strands cover instead of adding up to white, and the letters keep a quiet edge", () => {
+  const light = read(`${TREE}/treeLight2029.js`), css = read(`${TREE}/tree2029.css`);
+  for (const [, cover] of light.matchAll(/a\*mix\((\.\d+),1\.,uDay\)\)/g)) assert.ok(Number(cover) >= .8, `a strand covers what is behind it (${cover})`);
+  assert.match(css, /--tree-tone:color-mix\([^;]*--s29-brand-sapphire/, "the light is sapphire, not the pale ink of a link");
+  assert.match(css, /\.tree-names li span[^{]*\{text-shadow:[^}]*--tree-ground/);
+  assert.match(read(`${TREE}/TreeStage2029.jsx`), /real \/ 1000 \* \(state\.ready/, "the tree grows by the clock, so a slow device is not left without it");
+});
+
 test("the words of a phone never leave the stage and never cover one another", () => {
   const frame = treeFrame(390, 410), wings = Array.from({ length: 8 }, (_, i) => wing(`w${i}`, 40));
   const tree = growTree({ wings, frame, seed: "a" }), spots = tree.names.map((name, i) => { const tip = project(tree.all, tree.tips[i]); return { x: tip.x + name.x, y: tip.y + name.y }; });

@@ -1,6 +1,6 @@
 /* The one tree (337, 25.12.2026): one space, one trunk, one way to move. No card, no frame, no tile: light, distance and type part one thing from another.
    Colour comes only from roles the page already holds: --royal-gold, --royal-ground, the ink, and --tree-tone / --tree-deep for the light itself. */
-.tree-space{position:relative;isolation:isolate;--tree-tone:var(--s29-accent-text);--tree-deep:var(--s29-brand-sapphire);--tree-ink:var(--s29-ink);--tree-soft:var(--s29-muted);
+.tree-space{position:relative;isolation:isolate;--tree-tone:color-mix(in oklab,var(--s29-accent-text) 52%,var(--s29-brand-sapphire));--tree-deep:var(--s29-brand-sapphire);--tree-ink:var(--s29-ink);--tree-soft:var(--s29-muted);
   --tree-hair:color-mix(in oklab,var(--royal-gold) 34%,transparent);--tree-ground:var(--s29-page);--tree-ease:cubic-bezier(.22,.8,.24,1);color:var(--tree-ink)}
 .tree-stage{position:relative;height:clamp(368px,48svh,440px);touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .tree-stage>canvas{position:absolute;z-index:-1;pointer-events:none;inset:-96px auto auto calc(50% - 50vw);opacity:0;transition:opacity .9s var(--tree-ease);
@@ -10,11 +10,14 @@
 .tree-stage ul{list-style:none;margin:0;padding:0}
 .tree-stage li,.tree-heart{position:absolute;inset:0 auto auto 0;will-change:transform}
 .tree-stage :is(li button,li a,li [role=button]){all:unset;box-sizing:border-box;cursor:pointer;display:grid;justify-items:center;align-content:center;min-width:52px;min-height:48px;padding:2px 6px;text-align:center;color:var(--tree-ink);-webkit-tap-highlight-color:transparent;
-  background:radial-gradient(closest-side,color-mix(in oklab,var(--tree-ground) 82%,transparent) 30%,color-mix(in oklab,var(--tree-ground) 46%,transparent) 66%,transparent)}
+  background:radial-gradient(closest-side,color-mix(in oklab,var(--tree-ground) 58%,transparent) 20%,color-mix(in oklab,var(--tree-ground) 26%,transparent) 62%,transparent)}
 .tree-stage :is(li button,li a,li [role=button]):focus-visible{outline:2px solid var(--s29-focus-ring,var(--royal-gold));outline-offset:1px;border-radius:12px}
 .tree-stage bdi{font:500 21px/1.05 var(--s29-font-numeric,var(--s29-font-ui));font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
 .tree-names bdi{color:var(--royal-gold);font-size:22px}
-.tree-names span{font:500 15px/1.2 var(--s29-font-ui);max-width:92px;text-wrap:balance}
+/* A name is read before the light behind it: the light goes quiet around the letters. */
+.tree-stage :is(.tree-names,.tree-fruits) :is(bdi,span:not(.r29-medal)){text-shadow:0 0 2px var(--tree-ground),0 0 5px var(--tree-ground),0 0 10px var(--tree-ground)}
+.tree-stage .tree-names li span:not(.r29-medal){text-shadow:0 0 2px var(--tree-ground),0 0 5px var(--tree-ground),0 0 8px var(--tree-ground),0 0 14px var(--tree-ground)}
+.tree-names span{font:600 15px/1.2 var(--s29-font-ui);max-width:92px;text-wrap:balance}
 .tree-names button:is(:hover,:focus-visible) span{color:var(--royal-gold)}
 .tree-fruits :is(bdi,span){position:relative}
 .tree-fruits bdi{font-size:calc(17px + var(--weight)*11px);transition:color .2s}

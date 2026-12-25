@@ -42,8 +42,8 @@ export default function TreeStage2029({ wings, focus = null, onFocus, heart = nu
   }
   function step(state, now) {
     state.handle = 0; if (!state.seen || document.hidden) { state.last = 0; return; }
-    const gap = state.last ? Math.min(now - state.last, 60) : 16, calm = Math.max(0, Math.min(1, (REST - (now - state.moved)) / 2200)), quiet = still() || state.low; state.last = now; state.time += gap / 1000 * calm;
-    const aim = state.ready ? 1 : TRUNK * 1.02; state.grow = quiet ? aim : state.grow + Math.min(aim - state.grow, gap / 1000 * (state.ready ? .62 : .3)) || state.grow;
+    const gap = state.last ? Math.min(now - state.last, 60) : 16, real = state.last ? Math.min(now - state.last, 500) : 16, calm = Math.max(0, Math.min(1, (REST - (now - state.moved)) / 2200)), quiet = still() || state.low; state.last = now; state.time += gap / 1000 * calm;
+    const aim = state.ready ? 1 : TRUNK * 1.02; state.grow = quiet ? aim : state.grow + Math.min(aim - state.grow, real / 1000 * (state.ready ? .62 : .3)) || state.grow;
     if (state.fly) { const t = quiet ? 1 : Math.min(1, (now - state.fly.at) / state.fly.long); state.cam = between(state.fly.from, state.fly.to, ease(t)); if (t >= 1) { state.cam = state.fly.to; state.fly = null; } }
     else if (state.drag) { const side = around(state, state.drag > 0 ? 1 : -1); state.cam = between(camOf(state, state.at), side === null ? pull(state) : camOf(state, side), side === null ? 1 : Math.min(.5, Math.abs(state.drag) * .6)); }
     let moving = Boolean(state.fly || state.drag || state.grow < aim - .001);
