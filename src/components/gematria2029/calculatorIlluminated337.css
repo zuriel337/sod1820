@@ -204,7 +204,9 @@ html:not([data-x337]):not([data-x337]):not([data-x337]) #root .sod29-root.royal-
   & :is(#calculator-page337, #calculator-sheet337) .calc666 .kit666 .classicLegend { background: var(--s29-surface) !important; border-color: var(--s29-line) !important; }
   & .sod29-calcpro .sod29-calcpro-inspector { background: var(--s29-surface) !important; border-color: var(--s29-line) !important; box-shadow: none !important; }
   & .sod29-calcpro .sod29-calcpro-inspector::before, & .sod29-calcpro .sod29-calcpro-inspector::after { display: none !important; }
-  & .sod29-calcpro a.sod29-action { background: var(--s29-surface) !important; border-color: var(--s29-line) !important; color: var(--s29-text, #f3f7ff) !important; }
+  & .sod29-calcpro a.sod29-action { background: var(--s29-surface) !important; border-color: var(--s29-line) !important; color: inherit !important; }
+  /* the foot's words take the theme's own ink, so they are read by day and by night */
+  & :is(#calculator-page337, #calculator-sheet337) .calc666 .kit666 .classicLegend, & :is(#calculator-page337, #calculator-sheet337) .calc666 .kit666 .classicLegend :is(button, summary, span, b, a) { color: inherit !important; }
 }
 
 /* The private research row: one thin line under the writing field; the button keeps a 44px touch area. */
