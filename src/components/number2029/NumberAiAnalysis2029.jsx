@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { analyze } from "../../lib/aiAnalysis.js";
 import { useAuth } from "../../lib/AuthContext.jsx";
-import { buildNumberAiFactPack } from "../../lib/research/numberAiFactPack2029.js";
+import { buildNumberAiFactPack, NUMBER_AI_SOON } from "../../lib/research/numberAiFactPack2029.js";
 import { NUMBER_GUEST_INVITATION } from "../../lib/supabaseApi2029.js";
 
 // AI analysis capability on the Number stage (sibling of Raziel) — NOT a second persona.
@@ -20,7 +20,7 @@ const GUEST_NOTE = "הניתוחים החינמיים להיום נוצלו.";
 const QUOTA_NOTE = "ניצלת את הניתוחים להיום. ניתוח חדש יתאפשר מחר.";
 const DEEP_NOTE = "ניצלת את הניתוחים העמוקים להיום. ניתוח עמוק חדש יתאפשר מחר.";
 const MISS = Object.freeze({
-  availability: "ניתוח המספר סגור כרגע.",
+  availability: NUMBER_AI_SOON,
   truncated: "הניתוח לא הושלם, ולכן לא נוצל ניתוח. אפשר לנסות שוב.",
   service_budget_day: "מכסת הניתוחים של האתר להיום נוצלה. אפשר לנסות שוב מחר.",
   service_budget_trial: "ניתוח המספר אינו זמין כרגע.",

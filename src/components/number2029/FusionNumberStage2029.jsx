@@ -13,7 +13,7 @@ import {numberExpressionFocusHref,isRegularMethodIdentity} from '../../lib/resea
 import {numberCutCode,numberCutIds} from '../../lib/research/numberCutAddress2029.js'
 import {getValuePhrasesPage} from '../../lib/supabaseApi2029.js'
 import {useLiveLocks} from '../../lib/featureState.js'
-import {buildNumberAiFactPack} from '../../lib/research/numberAiFactPack2029.js'
+import {buildNumberAiFactPack,NUMBER_AI_SOON} from '../../lib/research/numberAiFactPack2029.js'
 import {isVerifiedMethodTrace,projectGematriaTrace} from '../../lib/research/gematriaTracePresentation.js'
 import {useGemOpen2029} from '../experience2029/GemOperand2029.jsx'
 import {METHODS,DEPTH_METHODS,methodLetters, miluiLettersV, MILUI_VAR_DEFAULT} from '../../lib/gematria.js'
@@ -541,6 +541,8 @@ export default function FusionNumberStage(props){
  // ZURIEL 24.12.2026: the page says that the analysis is on, only when it can be used: its own live lock is open (the read the page already makes; an
  // unknown lock says nothing), this number has verified data for a request, and the server has not said that today's allowance is used up.
  const analysisOpen=useLiveLocks(flags=>flags?.lock_number_reading?.enabled===false)
+ // ZURIEL 25.12.2026: while the lock is closed the page says that the analysis is coming back; an open or unknown lock never shows it.
+ const analysisClosed=useLiveLocks(flags=>flags?.lock_number_reading?.enabled===true)
  const analysisRequest=useMemo(()=>Boolean(buildNumberAiFactPack(projection)?.request),[projection])
  const [analysisUsable,setAnalysisUsable]=useState(()=>closedDay!==new Date().toDateString())
  const reportUsable=useCallback(usable=>{closedDay=usable?null:new Date().toDateString();setAnalysisUsable(usable)},[])
@@ -751,7 +753,7 @@ export default function FusionNumberStage(props){
    <NumberPulse {...{root,projection,status,anchorRows}} statistics={props.statistics} history={historyData} total={props.total||expressions.length} pulse={props.pulse} onLife={props.onLife}/>
   </div>
   <aside ref={ai} className={'rf-intelligence'+(aiOpen?' opened':'')}>
-   <button className="rf-ai-header" data-ai-ready={analysisReady||undefined} aria-expanded={aiOpen} onClick={()=>openAi(!aiOpen)}><RazielSeal/><span>ניתוח בינה מלאכותית<small>{analysisReady?<><em>פתוח לשימוש</em> · {unfocused?'המספר '+fmt(root):analysisLabel}</>:analysisLabel}</small></span><b aria-hidden="true">{aiOpen?'−':'＋'}</b></button>
+   <button className="rf-ai-header" data-ai-ready={analysisReady||undefined} aria-expanded={aiOpen} onClick={()=>openAi(!aiOpen)}><RazielSeal/><span>ניתוח בינה מלאכותית<small>{analysisReady?<><em>פתוח לשימוש</em> · {unfocused?'המספר '+fmt(root):analysisLabel}</>:analysisClosed?NUMBER_AI_SOON:analysisLabel}</small></span><b aria-hidden="true">{aiOpen?'−':'＋'}</b></button>
    <div className="rf-ai-body">
     {props.focusSource && <small>{props.focusSource}</small>}
     <small>המיקוד משנה את התצוגה בלבד. הניתוח מבוסס על נתוני הדף המאומתים.</small>

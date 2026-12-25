@@ -4,6 +4,8 @@
 // Prompt/SYSTEM/KIND_HINT.number stay in ai-analyze; the canonical fact string comes from aiAnalysis.buildAiFacts.
 import { buildAiFacts } from "../aiAnalysis.js";
 
+// The one sentence for a closed analysis (ZURIEL 25.12.2026): in the panel header while its live lock is closed, and as the answer when the server refuses for that reason.
+export const NUMBER_AI_SOON = "בימים הקרובים נדליק מחדש את הבינה המלאכותית";
 export const NUMBER_AI_LIMITS = Object.freeze({ methods: 8, phrases: 12, crossings: 4 });
 
 const text = (v) => String(v ?? "").trim();

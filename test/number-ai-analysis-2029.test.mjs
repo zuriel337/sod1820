@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { buildNumberAiFactPack, NUMBER_AI_LIMITS } from "../src/lib/research/numberAiFactPack2029.js";
+import { buildNumberAiFactPack, NUMBER_AI_LIMITS, NUMBER_AI_SOON } from "../src/lib/research/numberAiFactPack2029.js";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const comp = read("src/components/number2029/NumberAiAnalysis2029.jsx");
@@ -123,4 +123,13 @@ test("guest quota: the note and the registration invitation reuse the existing w
   assert.match(comp, /\/login\?returnTo=/);
   assert.match(comp, /הירשם בחינם/);
   assert.doesNotMatch(comp, /^import .*\.css/m);
+});
+
+test("closed analysis (owner 25.12.2026): the page says it is coming back only while the live lock is closed, never beside an open one", () => {
+  const stage = readFileSync(new URL("../src/components/number2029/FusionNumberStage2029.jsx", import.meta.url), "utf8");
+  const panel = readFileSync(new URL("../src/components/number2029/NumberAiAnalysis2029.jsx", import.meta.url), "utf8");
+  assert.equal(NUMBER_AI_SOON, "בימים הקרובים נדליק מחדש את הבינה המלאכותית");
+  assert.match(stage, /analysisClosed=useLiveLocks\(flags=>flags\?\.lock_number_reading\?\.enabled===true\)/, "an unknown lock is not a closed one");
+  assert.match(stage, /analysisReady\?<><em>פתוח לשימוש<\/em>[^\n]*:analysisClosed\?NUMBER_AI_SOON:analysisLabel\}/, "open first, then closed, then the plain subject");
+  assert.match(panel, /availability: NUMBER_AI_SOON,/, "a request refused for the lock gets the same sentence");
 });
