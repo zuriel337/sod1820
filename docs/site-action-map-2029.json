@@ -197,7 +197,7 @@
   {
    "id": "nav.books",
    "shown": "ספרים ומקורות",
-   "name": "ספרים ומקורות · בבנייה",
+   "name": "ספרים ומקורות",
    "textKey": "action.nav.books",
    "owner": "src/components/experience2029/SystemFrame2029.jsx",
    "on": "desktop",
@@ -6182,7 +6182,7 @@
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
-    "test/home-follow-and-links-2029.test.mjs"
+    "test/hall-open-337.test.mjs"
    ]
   },
   {
@@ -7217,6 +7217,7 @@
     "link_visitor_identity",
     "notification_prefs_guest_get_v1",
     "record_referral",
+    "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
     "watch_toggle"
@@ -8665,7 +8666,7 @@
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
-    "test/home-follow-and-links-2029.test.mjs"
+    "test/hall-open-337.test.mjs"
    ]
   },
   {
@@ -8819,7 +8820,7 @@
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
-    "test/home-follow-and-links-2029.test.mjs"
+    "test/hall-open-337.test.mjs"
    ]
   },
   {
@@ -10812,6 +10813,7 @@
     "/stats",
     "/research",
     "/community/chat",
+    "/post/:slug",
     "/books",
     "/book/:slug",
     "/book/:slug/*",
@@ -11864,7 +11866,7 @@
   "posts": {
    "routes": 9,
    "routesWithAnyTest": 9,
-   "rpcs": 33,
+   "rpcs": 34,
    "tableWrites": 31,
    "buttonLabels": 125
   },

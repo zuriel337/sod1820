@@ -78,12 +78,17 @@
 }
 
 /* ── The "עכשיו" sheet: the existing row markup takes the Royal card; thumbnails become medallions ─────────────────────────────────── */
-.sod29-nowpub.is-royal{gap:12px}
-.sod29-nowpub.is-royal .sod29-nowpub-list{gap:8px}
-.sod29-nowpub.is-royal .r29-card{overflow:hidden}
-.sod29-nowpub.is-royal .r29-card[data-tone]::before{inset-block:10px;inset-inline-start:0;inline-size:3px;inset-inline-end:auto;inset-block-start:10px;
-  background:var(--r29-hue);box-shadow:0 0 10px color-mix(in srgb,var(--r29-hue) 70%,transparent)}
-.sod29-nowpub.is-royal .r29-card[data-tone]:is([open],.is-selected)::before{inset-block:0}
+.sod29-nowpub.is-royal{gap:10px}
+/* Out of the boxes (ZURIEL 25.12.2026): the list under the crown is not a stack of framed cards. Each publication is an open line on the sheet, a hairline apart; the only
+   frame left on the sheet is the pinned crown above it. A new item keeps one short glowing mark on its edge. Rows keep their markup, behaviour and data. */
+.sod29-nowpub.is-royal .sod29-nowpub-list{gap:0}
+.sod29-nowpub.is-royal :is(.sod29-nowpub-row,.sod29-nowpub-run,.sod29-nowpub-box).r29-card{border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;
+  border-block-end:1px solid color-mix(in srgb,var(--r29-gold) 16%,var(--s29-line))}
+.sod29-nowpub.is-royal .sod29-nowpub-list>li:last-child>.r29-card{border-block-end:0}
+.sod29-nowpub.is-royal .r29-card::before{display:none}
+.sod29-nowpub.is-royal .r29-card.is-new::before{display:block;inset-block:16px;inset-inline-start:0;inline-size:3px;background:var(--r29-gold);
+  box-shadow:0 0 10px color-mix(in srgb,var(--r29-gold) 70%,transparent)}
+.sod29-nowpub.is-royal .r29-card:is([open],.is-selected){background:color-mix(in srgb,var(--r29-hue) 7%,transparent)}
 .sod29-nowpub.is-royal .r29-card.is-source{border-style:solid}
 .sod29-nowpub.is-royal .sod29-nowpub-thumb:is(.is-glyph,.is-logo){border-radius:50%;
   color:color-mix(in srgb,var(--r29-hue) 85%,var(--s29-ink));
@@ -118,3 +123,122 @@
     linear-gradient(180deg,color-mix(in srgb,var(--r29-sapphire) calc(var(--r29-wash) * 1.5),var(--s29-panel)),var(--s29-panel));
   box-shadow:var(--r29-shadow),inset 0 0 0 3px color-mix(in srgb,var(--s29-panel) 70%,transparent),inset 0 0 0 4px color-mix(in srgb,var(--r29-gold) var(--r29-hair),transparent);display:-webkit-flex;overflow:visible}
 .rc29-sum[data-main-message] .rc29-star{font-style:normal;color:var(--r29-gold);font-size:.8em;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--r29-gold) 70%,transparent))}
+
+/* ── "הכתר" (ZURIEL 25.12.2026, option א׳ of the "עכשיו" sheet): the pinned Post is the one large card, framed twice in gold; its numbers are coins; everything under it
+   stays quiet. Presentation only, over the same markup and the same feed; every colour is a canonical role resolved by royal2029.css. ─────────────────────────────────── */
+.rc29-pin.is-feature{position:relative;gap:14px;padding:20px 18px 18px;border-radius:var(--r29-radius);
+  border:1px solid color-mix(in srgb,var(--r29-gold) var(--r29-frame),var(--s29-line));
+  background:radial-gradient(110% 120% at 85% -10%,color-mix(in srgb,var(--r29-gold) calc(var(--r29-glow) * 1.1),transparent),transparent 62%),
+    linear-gradient(180deg,color-mix(in srgb,var(--r29-sapphire) calc(var(--r29-wash) * 1.4),var(--s29-panel)),var(--s29-panel));
+  box-shadow:var(--r29-shadow),inset 0 0 0 4px color-mix(in srgb,var(--s29-panel) 72%,transparent),inset 0 0 0 5px color-mix(in srgb,var(--r29-gold) var(--r29-hair),transparent)}
+.rc29-pin.is-feature .rc29-pin-title{font-size:clamp(21px,4.4vw,27px);line-height:1.3;color:var(--r29-gold-ink)}
+.rc29-pin.is-feature .rc29-nums.is-mini{gap:10px}
+.rc29-pin.is-feature .rc29-nums.is-mini .r29-coin{min-block-size:44px;font-size:22px;padding-inline:18px}
+.rc29-pin.is-feature .rc29-update{border:0;border-radius:0;background:none;box-shadow:none;padding:2px 14px 2px 0;border-inline-start:3px solid var(--r29-gold);padding-inline-start:14px}
+.rc29-pin.is-feature .rc29-acts{margin-block-start:2px}
+@media (min-width:900px){
+  .rc29-pin.is-feature{padding:24px 26px 22px}
+}
+
+/* The sources are small story circles (ZURIEL 25.12.2026), the look of the chat's Or HaGeula strip: a round medal in a gold ring, the name, and how long ago it last published.
+   No box around a circle; the open one is lit by a brighter ring. */
+.rc29-src{gap:4px;padding:4px 2px 8px}
+.rc29-story{flex:none;display:grid;justify-items:center;align-content:start;gap:3px;inline-size:84px;padding:2px;border:0;background:none;box-shadow:none;border-radius:0;
+  color:var(--s29-ink);font:inherit;text-decoration:none;cursor:pointer;min-block-size:44px}
+.rc29-story .r29-medal{--r29-medal:54px;--r29-hue:var(--r29-gold);outline:2px solid color-mix(in srgb,var(--r29-gold) 70%,transparent);outline-offset:2px}
+.rc29-story[aria-pressed="true"] .r29-medal{outline-color:var(--r29-gold);box-shadow:0 0 14px color-mix(in srgb,var(--r29-gold) 55%,transparent)}
+.rc29-story b{max-inline-size:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 13px/1.3 var(--s29-font-ui,inherit)}
+.rc29-story small{font:500 12px/1.2 var(--s29-font-ui,inherit);color:var(--s29-muted);white-space:nowrap}
+.rc29-story[aria-pressed="true"] b{color:var(--r29-gold-ink)}
+.rc29-story:focus-visible{outline:2px solid var(--s29-focus-ring,var(--s29-accent));outline-offset:2px;border-radius:12px}
+.rc29-story img{inline-size:100%;block-size:100%;object-fit:cover;border-radius:50%}
+/* The circles keep the shared chip class (one button family) and drop its pill box. */
+.rc29-src .rc29-story.r29-chip,.rc29-src .rc29-story.r29-chip[aria-pressed="true"]{display:grid;border:0;border-radius:0;background:none;box-shadow:none;padding:2px;min-block-size:44px;white-space:normal}
+
+/* The three tabs of the sheet leave the capsule (ZURIEL 25.12.2026): a plain row of titles, the open one lit with a gold line under it. Same buttons, same actions, same order.
+   Specificity matches the frame's own selectors so no frame file is touched. */
+.sod29-root.native-frame .sod29-frame-panel .sod29-now{background:none;border-radius:0;padding:0;gap:6px;box-shadow:none;border-block-end:1px solid color-mix(in srgb,var(--r29-gold,var(--s29-brand-gold)) 18%,var(--s29-line))}
+.sod29-root.native-frame .sod29-frame-panel .sod29-now-tab{border-radius:0;background:none;box-shadow:none;border-block-end:2px solid transparent;justify-content:center;font-weight:700}
+.sod29-root.native-frame .sod29-frame-panel .sod29-now-tab[aria-pressed="true"]{background:none;box-shadow:none;border-block-end-color:var(--r29-gold,var(--s29-brand-gold));color:var(--r29-gold-ink,var(--s29-ink))}
+.sod29-root.native-frame .sod29-frame-panel .sod29-now-tab:disabled{opacity:.55}
+
+/* ── The message, whole, in a hierarchy (ZURIEL 25.12.2026) ────────────────────────────────────────────────────────────────────────────────────────────────
+   Who and when first and small, then the title strong, then the full message in readable lines; a new item is told by the gold mark on its edge, and the open row takes
+   the whole width of the sheet. Presentation over the same row markup; the row's own order is changed with `order`, never by moving data. */
+.sod29-nowpub.is-royal .sod29-nowpub-text{gap:5px}
+.sod29-nowpub.is-royal .sod29-nowpub-meta{order:-1;gap:2px 10px;font:600 12.5px/1.4 var(--s29-font-ui,inherit);color:var(--s29-muted)}
+.sod29-nowpub.is-royal .sod29-nowpub-meta>span:first-child{color:var(--r29-gold-ink)}
+.sod29-nowpub.is-royal .sod29-nowpub-title{-webkit-line-clamp:3;font:800 17px/1.4 var(--s29-font-ui,inherit);color:var(--s29-ink)}
+.sod29-nowpub.is-royal .sod29-nowpub-excerpt{display:block;-webkit-line-clamp:unset;overflow:visible;font:500 15.5px/1.7 var(--s29-font-ui,inherit);color:color-mix(in srgb,var(--s29-ink) 90%,var(--s29-muted));white-space:pre-line;max-inline-size:70ch}
+.sod29-nowpub.is-royal .sod29-nowpub-excerpt.is-lead{font-weight:500;font-size:16px;color:var(--s29-ink)}
+.sod29-nowpub.is-royal :is(.sod29-nowpub-row.is-link,.sod29-nowpub-row>summary){align-items:flex-start;padding-block:14px}
+.sod29-nowpub.is-royal .sod29-nowpub-thumb:is(.is-glyph,.is-logo){margin-block-start:2px}
+
+/* ── "שמי הארמון" (ZURIEL 25.12.2026, preview): out of the boxes. The sheet is one sky: the pinned message is the sun, the sources are stars on a thread, the publications are lights on a
+   river of light, and what is newer sits nearer and brighter. Presentation only, over the same markup, data and behaviour; every colour is a canonical role resolved by royal2029.css, no
+   hex, no serif. Motion is compositor-only (opacity/transform), starts only where the browser supports scroll-driven timelines, and is off under reduced motion. ─────────────────────── */
+.sod29-nowpub.is-royal{position:relative;isolation:isolate;gap:12px}
+/* Gold dust over the head of the sheet: static points, a slow twinkle (opacity only). */
+.sod29-nowpub.is-royal::before{content:"";position:absolute;z-index:-1;inset-inline:0;inset-block-start:0;block-size:460px;pointer-events:none;opacity:.8;
+  background:
+    radial-gradient(1.4px 1.4px at 12% 18%,color-mix(in srgb,var(--r29-gold) 85%,transparent),transparent 60%),
+    radial-gradient(1px 1px at 84% 9%,color-mix(in srgb,var(--r29-shine) 80%,transparent),transparent 60%),
+    radial-gradient(1.6px 1.6px at 30% 42%,color-mix(in srgb,var(--r29-gold) 70%,transparent),transparent 60%),
+    radial-gradient(1px 1px at 92% 36%,color-mix(in srgb,var(--r29-gold) 75%,transparent),transparent 60%),
+    radial-gradient(1.2px 1.2px at 58% 64%,color-mix(in srgb,var(--r29-shine) 70%,transparent),transparent 60%),
+    radial-gradient(1px 1px at 8% 78%,color-mix(in srgb,var(--r29-gold) 70%,transparent),transparent 60%),
+    radial-gradient(1.3px 1.3px at 74% 88%,color-mix(in srgb,var(--r29-gold) 60%,transparent),transparent 60%)}
+@media (prefers-reduced-motion:no-preference){.sod29-nowpub.is-royal::before{animation:sod29-sky-twinkle 7s ease-in-out infinite alternate}}
+@keyframes sod29-sky-twinkle{from{opacity:.45}to{opacity:.9}}
+
+/* THE SUN: the pinned message loses its frame and becomes the brightest light, centred. */
+.sod29-nowpub.is-royal .rc29-pin.is-feature{border:0;border-radius:0;background:none;box-shadow:none;text-align:center;justify-items:center;padding:38px 6px 26px;gap:12px}
+.sod29-nowpub.is-royal .rc29-pin.is-feature::before{z-index:-1;inset:-34px -18px 0;block-size:auto;background:radial-gradient(closest-side at 50% 44%,color-mix(in srgb,var(--r29-shine) 34%,transparent),color-mix(in srgb,var(--r29-gold) 20%,transparent) 38%,transparent 74%)}
+.sod29-nowpub.is-royal .rc29-pin.is-feature::after{content:"";position:absolute;inset-inline:16%;inset-block-start:0;block-size:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--r29-gold),transparent);box-shadow:0 0 16px var(--r29-gold)}
+.sod29-nowpub.is-royal .rc29-pin.is-feature .rc29-pin-top{justify-content:center}
+.sod29-nowpub.is-royal .rc29-pin.is-feature .rc29-pin-title{font-size:clamp(26px,7vw,40px);line-height:1.15;font-weight:800;max-inline-size:16ch;text-wrap:balance;color:var(--s29-ink);
+  text-shadow:0 0 34px color-mix(in srgb,var(--r29-gold) 70%,transparent)}
+.sod29-nowpub.is-royal .rc29-pin.is-feature .rc29-update{border-inline-start:0;padding:0;justify-items:center;text-align:center;max-inline-size:40ch}
+.sod29-nowpub.is-royal .rc29-pin.is-feature .rc29-update-head{color:var(--r29-gold-ink)}
+.sod29-nowpub.is-royal .rc29-pin.is-feature .rc29-sum{font-size:16.5px;color:color-mix(in srgb,var(--s29-ink) 92%,var(--s29-muted))}
+.sod29-nowpub.is-royal .rc29-pin.is-feature .rc29-nums.is-mini{justify-content:center;gap:6px 18px}
+.sod29-nowpub.is-royal .rc29-pin.is-feature .rc29-nums.is-mini .r29-coin{font-size:24px;font-weight:800;color:var(--r29-gold-ink);text-shadow:0 0 18px color-mix(in srgb,var(--r29-gold) 70%,transparent)}
+.sod29-nowpub.is-royal .rc29-pin.is-feature .rc29-acts{justify-content:center}
+
+/* THE HORIZON: the pulse line (and the measurement session's gauge in its place) is a lit line on the sheet, not a framed bar. */
+.sod29-nowpub.is-royal :is(.nowpulse29,.nowpulse29.is-loading){border:0;border-radius:0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--r29-gold) 70%,transparent) 20%,var(--r29-shine) 50%,color-mix(in srgb,var(--r29-violet) 60%,transparent) 80%,transparent) bottom/100% 1px no-repeat;
+  box-shadow:0 14px 20px -18px color-mix(in srgb,var(--r29-gold) 80%,transparent);padding-inline:2px}
+
+/* THE CONSTELLATION: story circles are stars on one gold thread. */
+/* Room for the lit star: its ring and glow stay whole inside the scrolling strip, and its name stands clear of it. */
+.sod29-nowpub.is-royal .rc29-src{position:relative;justify-content:safe center;padding:16px 14px 8px}
+.sod29-nowpub.is-royal .rc29-src .rc29-story{gap:10px}
+.sod29-nowpub.is-royal .sod29-nowpub-view{justify-content:center}
+.sod29-nowpub.is-royal .rc29-src::before{content:"";position:absolute;z-index:0;inset-inline:6px;inset-block-start:45px;block-size:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--r29-gold) 60%,transparent) 14%,color-mix(in srgb,var(--r29-gold) 60%,transparent) 86%,transparent)}
+.sod29-nowpub.is-royal .rc29-src .rc29-story{position:relative;z-index:1}
+.sod29-nowpub.is-royal .rc29-story[aria-pressed="true"] .r29-medal{transform:scale(1.1);box-shadow:0 0 0 5px color-mix(in srgb,var(--r29-gold) 24%,transparent),0 0 14px color-mix(in srgb,var(--r29-gold) 60%,transparent)}
+@media (prefers-reduced-motion:no-preference){.sod29-nowpub.is-royal .rc29-story .r29-medal{transition:transform var(--s29-motion,180ms) ease,box-shadow var(--s29-motion,180ms) ease}}
+
+/* THE RIVER: the publications are lights along one thread of light; the thread begins at the sheet's reading edge. */
+.sod29-nowpub.is-royal>:is(.sod29-nowpub-list,.sod29-nowpub-threads){position:relative;margin-block-start:6px}
+.sod29-nowpub.is-royal>:is(.sod29-nowpub-list,.sod29-nowpub-threads)::before{content:"";position:absolute;z-index:0;inset-block:0;inset-inline-start:8px;inline-size:2px;pointer-events:none;
+  background:linear-gradient(180deg,var(--r29-gold),color-mix(in srgb,var(--r29-gold) 14%,transparent) 78%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--r29-gold) 60%,transparent)}
+.sod29-nowpub.is-royal :is(.sod29-nowpub-row,.sod29-nowpub-run,.sod29-nowpub-box).r29-card{padding-inline-start:34px;border-block-end:0}
+.sod29-nowpub.is-royal :is(.sod29-nowpub-row.is-link,.sod29-nowpub-row>summary){padding-inline-start:34px}
+.sod29-nowpub.is-royal .sod29-nowpub-row.r29-card::before{display:block;z-index:1;inset-block:22px auto;inset-inline-start:3px;inline-size:12px;block-size:12px;border-radius:50%;
+  background:color-mix(in srgb,var(--r29-hue) 80%,var(--s29-ink));box-shadow:0 0 12px color-mix(in srgb,var(--r29-hue) 80%,transparent),0 0 0 3px color-mix(in srgb,var(--s29-page) 70%,transparent)}
+.sod29-nowpub.is-royal .sod29-nowpub-row.r29-card.is-new::before{inline-size:16px;block-size:16px;inset-inline-start:1px;inset-block:20px auto;background:var(--r29-gold);
+  box-shadow:0 0 24px var(--r29-gold),0 0 0 4px color-mix(in srgb,var(--r29-gold) 28%,transparent)}
+.sod29-nowpub.is-royal .sod29-nowpub-row.r29-card:not(.is-new)::before{opacity:.8}
+.sod29-nowpub.is-royal .sod29-nowpub-title{font-size:18.5px;line-height:1.35}
+.sod29-nowpub.is-royal .sod29-nowpub-list{gap:2px}
+/* Out of the depth: a publication rises toward the reader as it enters the sheet (scroll-driven; no script, no layout shift). */
+@supports (animation-timeline:view()){
+  @media (prefers-reduced-motion:no-preference){
+    .sod29-nowpub.is-royal>.sod29-nowpub-list>li,.sod29-nowpub.is-royal>.sod29-nowpub-threads>li{transform-origin:0 50%;animation:sod29-rise linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
+    @keyframes sod29-rise{from{opacity:.28;transform:scale(.965) translateY(10px)}to{opacity:1;transform:none}}
+  }
+}
+@media (forced-colors:active){.sod29-nowpub.is-royal::before{display:none}}
