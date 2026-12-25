@@ -9,8 +9,8 @@ import "./calculatorTools337.css";
 // "אותיות וחתכים" takes the calculator's one hand-off (same word, method and value). The other calculations open in the hall's
 // laboratory of methods, which takes the word in its own address and stands it in every space of calculation. Only laboratories the hall itself opens are listed; the list arrives after the calculator has drawn, into a row whose height is already held.
 // [room, name, icon, the space inside the laboratory of methods; none = the calculator's hand-off]
-const TOOLS = [["gematria", "אותיות וחתכים", "letters"], ["gatam", "גת״ם", "shapes", "space"], ["math", "מתמטיקה", "hash", "math"],
-  ["cross", "מעבדת ההצלבות", "combinations", "cross"], ["tanakh", "התנ״ך", "books", "chapters"], ["methods", "16 שיטות", "spark", "all"]];
+const TOOLS = [["cross", "מעבדת ההצלבות", "combinations", "cross"], ["gematria", "אותיות וחתכים", "letters"], ["gatam", "גת״ם", "shapes", "space"],
+  ["math", "מתמטיקה", "hash", "math"], ["tanakh", "התנ״ך", "books", "chapters"], ["methods", "16 שיטות", "spark", "all"]];
 const methodsHref = (expression, space) => "/heichal?" + new URLSearchParams({ lab: "methods", q: expression, ...(space !== "all" && { in: space }) });
 
 export default function CalculatorTools337({ expression, methodKey, label, value, point }) {

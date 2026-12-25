@@ -14,3 +14,7 @@ html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calcu
 html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .tools337bar p { margin: 6px 0 0; font-size: 14px; color: #f6e7bd; }
 html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .tools337bar p a { color: #ffd77d; min-height: 44px; display: inline-flex; align-items: center; }
 html[data-theme="light"]:not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .tools337row > button { color: #4a3208 !important; }
+/* on a phone the row slides; its far edge fades to say there is more */
+@media (max-width: 700px) {
+  html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .tools337row { -webkit-mask-image: linear-gradient(to left, #000 88%, transparent); mask-image: linear-gradient(to left, #000 88%, transparent); }
+}
