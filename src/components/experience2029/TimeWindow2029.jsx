@@ -5,6 +5,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { TIME_DISCOVERIES, YEAR_ANCHORS } from "../../lib/research/timeDiscoveries2029.js";
 import { useDisplayPreferences } from "../../lib/experiencePreset2029.js";
+import StepArrow2029 from "./StepArrow2029.jsx";
 import "./timeWindow2029.css";
 
 const STEP_MS = 8000;
@@ -76,9 +77,9 @@ export default function TimeWindow2029({ items = TIME_DISCOVERIES }) {
       </details>
     </article>
     <div className="tw29-controls">
-      <button type="button" onClick={() => move(-1)} aria-label="הגילוי הקודם">›</button>
+      <button type="button" onClick={() => move(-1)} aria-label="הגילוי הקודם"><StepArrow2029 to="previous" /></button>
       <span aria-hidden="true" dir="ltr">{at + 1} / {items.length}</span>
-      <button type="button" onClick={() => move(1)} aria-label="הגילוי הבא">‹</button>
+      <button type="button" onClick={() => move(1)} aria-label="הגילוי הבא"><StepArrow2029 to="next" /></button>
       <button type="button" onClick={() => setPaused(!paused)} aria-pressed={paused} aria-label={paused ? "המשך החלפה אוטומטית" : "השהה החלפה אוטומטית"}>{paused ? "◀" : "Ⅱ"}</button>
       <button type="button" className="tw29-all" aria-expanded={open} onClick={() => keep({ open: !open })}>{open ? "סגירה" : `כל הגילויים (${items.length})`}</button>
     </div>

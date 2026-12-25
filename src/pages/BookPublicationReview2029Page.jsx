@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import StepArrow2029 from "../components/experience2029/StepArrow2029.jsx";
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
 import Sod2029Shell, { FrameState } from "../components/experience2029/Sod2029Shell.jsx";
 import { formatDateHe, formatDateHebrewCal } from "../lib/format.js";
@@ -422,9 +423,9 @@ function ReviewScreen({ book, packet, evidencePresentation, partial, offset, onO
       </div> : <FrameState title="אין מועמדים בחלון הזה">לא נמצאו רשומות מורשות המסומנות כמועמדות לפרסום עבור הספר הזה.</FrameState>}
 
       <nav className="book-review29-pagination" aria-label="דפדוף ברשימת הביקורת">
-        <button type="button" className="sod29-action" disabled={offset <= 0} onClick={() => onOffset(Math.max(0, offset - PAGE_SIZE))}>העמוד הקודם</button>
+        <button type="button" className="sod29-action" disabled={offset <= 0} onClick={() => onOffset(Math.max(0, offset - PAGE_SIZE))}><StepArrow2029 to="previous" /> העמוד הקודם</button>
         <span>מוצגים {page.total ? `${safeCount(offset + 1)}–${safeCount(offset + (packet.items?.length || 0))}` : "0"} מתוך {safeCount(page.total)}</span>
-        <button type="button" className="sod29-action" disabled={!page.hasMore} onClick={() => onOffset(offset + PAGE_SIZE)}>העמוד הבא</button>
+        <button type="button" className="sod29-action" disabled={!page.hasMore} onClick={() => onOffset(offset + PAGE_SIZE)}>העמוד הבא <StepArrow2029 to="next" /></button>
       </nav>
     </section>
   </>;

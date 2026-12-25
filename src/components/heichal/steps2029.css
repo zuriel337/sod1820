@@ -2,8 +2,8 @@
 .hall-steps>div{min-width:0;text-align:center}
 html #root#root#root .hall-steps button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:48px;min-width:48px;padding:4px 2px;font:600 16px/1.2 var(--s29-font-ui,Rubik,Arial,sans-serif);color:var(--g-ink,var(--lab-ink,currentColor));background:none!important;border:0!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent}
 html #root#root#root .hall-steps [data-step=next]{justify-content:flex-end;text-align:end}
-.hall-arrow{flex:none;width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.hall-steps .hall-arrow{width:24px;height:24px;stroke:var(--royal-gold,currentColor);transition:transform .2s}
+.hall-arrow{display:inline-flex;flex:none;stroke-width:1.8}.hall-arrow svg{stroke-width:inherit}
+.hall-steps .hall-arrow{font-size:19.2px;color:var(--royal-gold,currentColor);transition:transform .2s}
 html #root#root#root .hall-steps button:focus-visible{outline:2px solid var(--royal-gold,currentColor);outline-offset:3px;border-radius:10px}
 html #root#root#root .hall-steps button[aria-disabled=true]{cursor:default;font-weight:400;color:var(--g-soft,var(--lab-ink,currentColor))}
 .hall-steps button[aria-disabled=true] svg{visibility:hidden}

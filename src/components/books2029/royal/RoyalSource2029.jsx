@@ -1,4 +1,5 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
+import StepArrow2029 from "../../experience2029/StepArrow2029.jsx";
 import { getBookReaderManifest } from "../../../data/bookReader2029.js";
 
 const Page = lazy(() => import("../BookPdfPage2029.jsx"));
@@ -10,7 +11,7 @@ export default function RoyalSource2029({ page, onClose, slug = "ahavat-torah" }
   const turn = by => setNow(value => Math.max(1, Math.min(manifest.pdfPages, value + by)));
   return <dialog ref={dialog} className="arb29-source" aria-labelledby="arb29-source-title" onClose={() => { if (!dialog.current?.open) onClose(); }} onClick={event => { if (event.target === dialog.current) onClose(); }}>
     <header><h2 id="arb29-source-title" className="arb29-display">{slug === "ahavat-torah" ? "" : `${manifest.title}, `}עמוד {now} בסריקה</h2>
-      <div><button type="button" className="r29-btn" onClick={() => turn(-1)} disabled={now === 1}>הקודם</button><button type="button" className="r29-btn" onClick={() => turn(1)} disabled={now === manifest.pdfPages}>הבא</button><button type="button" className="r29-btn" aria-pressed={near} onClick={() => setNear(!near)}>{near ? "להקטין" : "להגדיל"}</button><a className="r29-btn" href={`/book/${slug}?page=${now}`}>לקורא המלא</a><button type="button" className="r29-btn" autoFocus onClick={onClose}>סגירה</button></div></header>
+      <div><button type="button" className="r29-btn" onClick={() => turn(-1)} disabled={now === 1}><StepArrow2029 to="previous" /> הקודם</button><button type="button" className="r29-btn" onClick={() => turn(1)} disabled={now === manifest.pdfPages}>הבא <StepArrow2029 to="next" /></button><button type="button" className="r29-btn" aria-pressed={near} onClick={() => setNear(!near)}>{near ? "להקטין" : "להגדיל"}</button><a className="r29-btn" href={`/book/${slug}?page=${now}`}>לקורא המלא</a><button type="button" className="r29-btn" autoFocus onClick={onClose}>סגירה</button></div></header>
     <div className="arb29-leaf" data-near={near || undefined}><div data-book-pdf-frame><Suspense fallback={<p className="arb29-wait" role="status">פותחים את הספר…</p>}><Page manifest={manifest} page={now} selectionKey={`museum-${slug}-${now}`} /></Suspense></div></div>
     <p>{slug === "ahavat-torah" ? "אהבת תורה, קראקא תרס״ה (1905). הצילום מ־HebrewBooks, ספר 5635." : `${manifest.title}. ${manifest.author}.`}</p>
   </dialog>;

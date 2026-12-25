@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
 import { Link } from "react-router-dom";
 import { TYPEFACE } from "../lib/designTokens.js";
 import { use2029Palette } from "../lib/palette2029.js";
@@ -97,7 +98,7 @@ export default function PrivacyPage() {
         </p>
 
         <div style={{ textAlign: "center", marginTop: 34 }}>
-          <Link to="/" style={{ color: P.accentDim, textDecoration: "none", fontFamily: TYPEFACE.ui, fontSize: 13 }}>← חזרה לאתר</Link>
+          <Link to="/" style={{ color: P.accentDim, textDecoration: "none", fontFamily: TYPEFACE.ui, fontSize: 15, display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44 }}><NavigationIcon2029 name="back" size={18} /> חזרה לאתר</Link>
         </div>
       </div>
     </div>

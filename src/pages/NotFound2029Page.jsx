@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
 import { Link, useLocation } from "react-router-dom";
 import { applySeo } from "../lib/seo.js";
 import { use2029Palette } from "../lib/palette2029.js";
@@ -23,7 +24,7 @@ export default function NotFound2029Page() {
       <div style={{ fontFamily: TYPEFACE.ui, fontSize: 12, letterSpacing: ".12em", color: P.accentDim }}>404 · SOD1820</div>
       <h1 style={{ fontFamily: TYPEFACE.display, fontSize: "clamp(30px,7vw,52px)", margin: "12px 0" }}>העמוד לא נמצא</h1>
       <p style={{ color: P.inkSoft, lineHeight: 1.8 }}>הכתובת שביקשתם אינה קיימת או הוחלפה.</p>
-      <Link to="/" style={{ display: "inline-block", marginTop: 18, color: P.accentText, fontWeight: 800 }}>חזרה לדף הראשי</Link>
+      <Link to="/" style={{ display: "inline-block", marginTop: 18, color: P.accentText, fontWeight: 800 }}><NavigationIcon2029 name="back" size={18} /> חזרה לדף הראשי</Link>
     </section>
   </main>;
 }

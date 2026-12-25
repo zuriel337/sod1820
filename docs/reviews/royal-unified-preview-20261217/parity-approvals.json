@@ -44,6 +44,56 @@
       "where": "everywhere",
       "decisionId": "efd0b5a4-ba55-4510-9bdd-d05dbb297218",
       "approvedBy": "ZURIEL"
+    },
+    {
+      "kind": "renamed",
+      "token": "button:הבא ←",
+      "to": "button:הבא",
+      "where": "everywhere"
+    },
+    {
+      "kind": "renamed",
+      "token": "button:הבא ↓ הסרטון הבא ↓",
+      "to": "button:הבא הסרטון הבא",
+      "where": "everywhere"
+    },
+    {
+      "kind": "renamed",
+      "token": "button:היחידה הבאה ←",
+      "to": "button:היחידה הבאה",
+      "where": "everywhere"
+    },
+    {
+      "kind": "renamed",
+      "token": "button:המשך: ←",
+      "to": "button:המשך:",
+      "where": [
+        "/world",
+        "/topic/:slug"
+      ]
+    },
+    {
+      "kind": "renamed",
+      "token": "button:הסעיף הבא ←",
+      "to": "button:הסעיף הבא",
+      "where": [
+        "/2029/control"
+      ]
+    },
+    {
+      "kind": "renamed",
+      "token": "button:לכיוון הבא ←",
+      "to": "button:לכיוון הבא",
+      "where": [
+        "/world",
+        "/topic/:slug"
+      ]
+    },
+    {
+      "kind": "renamed",
+      "token": "button:סיום הבא ‹",
+      "to": "button:הבא",
+      "where": "everywhere"
     }
   ]
 }

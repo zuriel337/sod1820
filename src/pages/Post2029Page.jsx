@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
 import { createPortal } from "react-dom";
 import { Link, useLocation, useParams } from "react-router-dom";
 import Sod2029Shell, { FrameState, use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
@@ -1724,7 +1725,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
         {/* The numbers box is gone from the opening (ZURIEL 25.11.2026); the numbers stay in the text and open the same check. */}
       </div>
       {worldReturn ? <div className="sod29-actions" aria-label="חזרה למפת המציאות">
-        <Link className="sod29-action" to={worldReturn}>חזרה לאותה בחירה בעולם</Link>
+        <Link className="sod29-action" to={worldReturn}><NavigationIcon2029 name="back" size={18} /> חזרה לאותה בחירה בעולם</Link>
       </div> : null}
     </header>
 

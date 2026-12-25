@@ -40,9 +40,9 @@ async function attach(runtime, rows, moved = null) {
 
 test('a guest click is kept on the device, twice is one row, and nothing is sent', async () => {
   const w = world(), g = await w.enter(null);
-  assert.deepEqual(await g.localOnly('keep', { entity: post(1) }), { ok: true, first: true });
-  assert.deepEqual(await g.localOnly('keep', { entity: post(1) }), { ok: true, first: true });
-  assert.deepEqual(await g.localOnly('keep', { entity: post(2) }), { ok: true, first: false });
+  assert.deepEqual(await g.localOnly('keep', { entity: post(1) }), { ok: true, first: true, count: 1 });
+  assert.deepEqual(await g.localOnly('keep', { entity: post(1) }), { ok: true, first: true, count: 1 }, 'the same item again is not a second item');
+  assert.deepEqual(await g.localOnly('keep', { entity: post(2) }), { ok: true, first: false, count: 2 });
   assert.deepEqual((await g.localOnly('kept')).map(r => r.entity.ref), ['1', '2']);
   assert.equal(w.server.writes, 0); assert.equal(w.server.data.size, 0);
 });

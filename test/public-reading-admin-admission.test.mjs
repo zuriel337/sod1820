@@ -156,7 +156,7 @@ async function screenHarness(path, expose, overrides={}) {
   // World/Tzvi release (337): the Heichal page reads its tree evidence through HeichalTreeEvidence2029 (a number subject has no finding id).
   heichalFindingId:()=>null,heichalEntityRequest:c=>c?.subject?.type==='number'?{type:'number',key:c.subject.id}:null,
   HeichalGraphRelations2029:'relations',HeichalSelectedFinding2029:'selected-finding',
-  Link:'a',FrameState:'state',Sod2029Shell:'shell',FeatureClosedNotice:'notice',NavigationIcon2029:'icon',Arrow:'arrow',Steps2029:'steps',...overrides};
+  Link:'a',FrameState:'state',SaveOffer2029:'save-offer',Sod2029Shell:'shell',FeatureClosedNotice:'notice',NavigationIcon2029:'icon',Arrow:'arrow',Steps2029:'steps',...overrides};
  let source=read(path).replace(/^import[\s\S]*?;\n/gm,'').replaceAll('export default ','').replaceAll('export ','');
  const compiled=(await transform(source,{loader:'jsx',format:'cjs'})).code;
  vm.createContext(context);vm.runInContext(compiled+';globalThis.renderTest='+expose+';',context);

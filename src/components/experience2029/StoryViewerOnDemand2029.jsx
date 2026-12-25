@@ -1,4 +1,5 @@
 import { useDisplayPreferences } from "../../lib/experiencePreset2029.js";
+import StepArrow2029 from "./StepArrow2029.jsx";
 import React, { useEffect, useLayoutEffect, useRef, useState, Suspense } from "react";
 import { recordTimeLabel } from "../../lib/relativeTime2029.js";
 import { SHARE_SITE } from "../../lib/share.js";
@@ -190,10 +191,10 @@ export default function StoryViewerOnDemand2029({ opening, report, entry, rail, 
       </Suspense>
     </article>
     {rail && <footer>
-      {panel ? <button type="button" className="r29-btn is-quiet" onClick={() => setPanel(null)}>חזרה לסטורי</button> : <>
-      <button type="button" className="r29-btn is-quiet" disabled={!index} onClick={() => move(-1)}>› הקודם</button>
+      {panel ? <button type="button" className="r29-btn is-quiet" onClick={() => setPanel(null)}><NavigationIcon2029 name="back" size={18} /> חזרה לסטורי</button> : <>
+      <button type="button" className="r29-btn is-quiet" disabled={!index} onClick={() => move(-1)}><StepArrow2029 to="previous" /> הקודם</button>
       {photo && <button type="button" className="r29-btn" onClick={() => setPaused(p => !p)}>{paused ? "המשך" : "השהיה"}</button>}
-      <button type="button" className="r29-btn is-primary" onClick={() => move(1)}>{last ? "סיום" : "הבא ‹"}</button>
+      <button type="button" className="r29-btn is-primary" onClick={() => move(1)}>{last ? "סיום" : <>הבא <StepArrow2029 to="next" /></>}</button>
       </>}
     </footer>}
   </dialog>;

@@ -2014,6 +2014,91 @@
    "hook": "[data-action-id=\"password.continue\"]"
   },
   {
+   "id": "offer.save",
+   "shown": "שמירה",
+   "name": "שמירה",
+   "textKey": "action.offer.save",
+   "owner": "src/components/experience2029/SoftOffer2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/number/:value",
+   "hook": "[data-action-id=\"offer.save\"]"
+  },
+  {
+   "id": "offer.later",
+   "shown": "לא עכשיו",
+   "name": "לא עכשיו",
+   "textKey": "action.offer.later",
+   "owner": "src/components/experience2029/SoftOffer2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/number/:value",
+   "hook": "[data-action-id=\"offer.later\"]"
+  },
+  {
+   "id": "offer.off",
+   "shown": "בלי הצעות כאלה",
+   "name": "בלי הצעות כאלה",
+   "textKey": "action.offer.off",
+   "owner": "src/components/experience2029/SoftOffer2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/number/:value",
+   "hook": "[data-action-id=\"offer.off\"]"
+  },
+  {
+   "id": "offer.google",
+   "shown": "המשך עם Google",
+   "name": "המשך עם Google",
+   "textKey": "action.offer.google",
+   "owner": "src/components/experience2029/SoftOffer2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/number/:value",
+   "hook": "[data-action-id=\"offer.google\"]"
+  },
+  {
+   "id": "offer.email",
+   "shown": "המשך עם המייל שלי",
+   "name": "המשך עם המייל שלי",
+   "textKey": "action.offer.email",
+   "owner": "src/components/experience2029/SoftOffer2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/number/:value",
+   "hook": "[data-action-id=\"offer.email\"]"
+  },
+  {
+   "id": "saved.open",
+   "shown": "{title}",
+   "name": "{title}",
+   "textKey": "action.saved.open",
+   "owner": "src/components/experience2029/SavedStrip2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/number/:value",
+   "many": true,
+   "hook": "[data-action-id=\"saved.open\"]"
+  },
+  {
+   "id": "saved.all",
+   "shown": "לכל {number} השמורים",
+   "name": "לכל {number} השמורים",
+   "textKey": "action.saved.all",
+   "owner": "src/components/experience2029/SavedStrip2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/number/:value",
+   "hook": "[data-action-id=\"saved.all\"]"
+  },
+  {
    "id": "personal.primary",
    "shown": "{action}",
    "name": "{action}",
@@ -2023,6 +2108,17 @@
    "opens": null,
    "inside": "personal.open",
    "hook": "[data-action-id=\"personal.primary\"]"
+  },
+  {
+   "id": "personal.settings",
+   "shown": "הגדרות",
+   "name": "הגדרות",
+   "textKey": "action.personal.settings",
+   "owner": "src/components/experience2029/PersonalHome2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "personal.open",
+   "hook": "[data-action-id=\"personal.settings\"]"
   },
   {
    "id": "personal.palace",
@@ -2983,6 +3079,7 @@
    ],
    "tests": [
     "test/adsense-gating-2029.test.mjs",
+    "test/button-family-guard-2029.test.mjs",
     "test/content-title-presentation.test.mjs",
     "test/discovery-live-acceptance-2029.test.mjs",
     "test/doc37-mixed-page-readiness.test.mjs",
@@ -2992,8 +3089,7 @@
     "test/footer-2029.test.mjs",
     "test/group-sources-now-2029.test.mjs",
     "test/guest-keep-337.browser.mjs",
-    "test/home-video-window-337-2029.test.mjs",
-    "test/live-locks-337.test.mjs"
+    "test/home-video-window-337-2029.test.mjs"
    ]
   },
   {
@@ -3076,6 +3172,7 @@
    ],
    "tests": [
     "test/adsense-gating-2029.test.mjs",
+    "test/button-family-guard-2029.test.mjs",
     "test/content-title-presentation.test.mjs",
     "test/doc37-mixed-page-readiness.test.mjs",
     "test/doc37-series-layout-stability.browser.mjs",
@@ -3085,8 +3182,7 @@
     "test/posts-public-reading-seo.test.mjs",
     "test/posts-taxonomy-ui-2029.test.mjs",
     "test/posts-video-library-2029.test.mjs",
-    "test/public-url-exceptions-2029.test.mjs",
-    "test/royal-remnants-337.test.mjs"
+    "test/public-url-exceptions-2029.test.mjs"
    ]
   },
   {
@@ -3228,7 +3324,6 @@
     "גלילה שמאלה",
     "המשך עם החתך בהיכל",
     "הצגת ממצאים למספר",
-    "חזרה למקור שנבחר בטופיק",
     "חלונית המספר",
     "חפש",
     "חפש ✦",
@@ -3473,10 +3568,11 @@
     "גימטריה",
     "הגדלת תמונת השיתוף",
     "היכל",
+    "המשך עם Google",
+    "המשך עם המייל שלי",
     "העתק קישור",
     "הפתיעו אותי",
     "חזור לכלי הצופן",
-    "חזרה לחישוב",
     "חיפוש",
     "חלונית",
     "כל ההודעות בקהילה ←",
@@ -3498,6 +3594,7 @@
     "צירוף קובץ או סרטון",
     "שוות",
     "שיתוף",
+    "שמירה",
     "שתף",
     "שתף כתמונה",
     "תלת־ממד",
@@ -3784,15 +3881,17 @@
     "+ הוספת שם להשוואה",
     "×",
     "הגדלת תמונת השיתוף",
+    "המשך עם Google",
+    "המשך עם המייל שלי",
     "העתק קישור",
     "הפתיעו אותי",
-    "חזרה לחישוב",
     "ניקוי השדה",
     "נסה שוב",
     "סגור פירוט שיטה",
     "סגירה",
     "סנכרון מחדש ושמירה",
     "פינוי ושמירה",
+    "שמירה",
     "שתף",
     "שתף כתמונה",
     "תצוגה ונגישות",
@@ -4404,7 +4503,6 @@
     "התחברו או הירשמו לחיפוש מתקדם",
     "חזור להגדרות החיפוש האחרון",
     "חזור לחיפוש",
-    "חזור למופע ולתוצאות המחקר",
     "חזור לממצא המדורג",
     "חידוש הטעינה",
     "חלון החיפוש",
@@ -4452,7 +4550,8 @@
     "רוצים ממצאים מחוברים? עברו להצלבה",
     "שורות הבאות",
     "שורות קודמות",
-    "שחזר טיוטה"
+    "שחזר טיוטה",
+    "שמור ופרסם את הצופן"
    ],
    "tests": [
     "test/first-words-2029.test.mjs",
@@ -4559,7 +4658,6 @@
     "התחברו או הירשמו לחיפוש מתקדם",
     "חזור להגדרות החיפוש האחרון",
     "חזור לחיפוש",
-    "חזור למופע ולתוצאות המחקר",
     "חזור לממצא המדורג",
     "חידוש הטעינה",
     "חלון החיפוש",
@@ -4607,7 +4705,8 @@
     "רוצים ממצאים מחוברים? עברו להצלבה",
     "שורות הבאות",
     "שורות קודמות",
-    "שחזר טיוטה"
+    "שחזר טיוטה",
+    "שמור ופרסם את הצופן"
    ],
    "tests": [
     "test/live-locks-337.test.mjs",
@@ -5265,10 +5364,11 @@
     "גימטריה",
     "הגדלת תמונת השיתוף",
     "היכל",
+    "המשך עם Google",
+    "המשך עם המייל שלי",
     "העתק קישור",
     "הפתיעו אותי",
     "חזור לכלי הצופן",
-    "חזרה לחישוב",
     "חיפוש",
     "חלונית",
     "כל ההודעות בקהילה ←",
@@ -5290,6 +5390,7 @@
     "צירוף קובץ או סרטון",
     "שוות",
     "שיתוף",
+    "שמירה",
     "שתף",
     "שתף כתמונה",
     "תלת־ממד",
@@ -5483,10 +5584,11 @@
     "גימטריה",
     "הגדלת תמונת השיתוף",
     "היכל",
+    "המשך עם Google",
+    "המשך עם המייל שלי",
     "העתק קישור",
     "הפתיעו אותי",
     "חזור לכלי הצופן",
-    "חזרה לחישוב",
     "חיפוש",
     "חלונית",
     "כל ההודעות בקהילה ←",
@@ -5506,6 +5608,7 @@
     "צירוף קובץ או סרטון",
     "שוות",
     "שיתוף",
+    "שמירה",
     "שתף",
     "שתף כתמונה",
     "תלת־ממד",
@@ -5855,6 +5958,8 @@
     "הגדלת תמונת השיתוף",
     "היכנס לתוך הקובייה",
     "המשך בהיכל",
+    "המשך עם Google",
+    "המשך עם המייל שלי",
     "העתק קישור",
     "הפעל התראות",
     "הצג את העולם בלי מיקוד",
@@ -5904,6 +6009,7 @@
     "רישום המכשיר הזה",
     "רענון הגלריות",
     "שיתוף",
+    "שמירה",
     "שתף",
     "שתף כתמונה",
     "תלת־ממד",
@@ -6138,6 +6244,7 @@
     "test/adsense-gating-2029.test.mjs",
     "test/article-first-browser-2029.browser.mjs",
     "test/article-first-visual-continuity-2029.browser.mjs",
+    "test/button-family-guard-2029.test.mjs",
     "test/content-title-presentation.test.mjs",
     "test/doc37-mixed-page-readiness.test.mjs",
     "test/doc37-series-layout-stability.browser.mjs",
@@ -6145,8 +6252,7 @@
     "test/footer-2029.test.mjs",
     "test/global-living-ribbon-2029.browser.py",
     "test/home-atmosphere-preload-2029.test.mjs",
-    "test/home-first-words-2029.browser.mjs",
-    "test/home-live-updates-2029.test.mjs"
+    "test/home-first-words-2029.browser.mjs"
    ]
   },
   {
@@ -6229,6 +6335,7 @@
    ],
    "tests": [
     "test/adsense-gating-2029.test.mjs",
+    "test/button-family-guard-2029.test.mjs",
     "test/content-first-2029.test.mjs",
     "test/content-title-presentation.test.mjs",
     "test/doc37-mixed-page-readiness.test.mjs",
@@ -6238,8 +6345,7 @@
     "test/marketing-browser-2029.browser.mjs",
     "test/post2029-living-tree-infra.test.mjs",
     "test/posts-library-2029.browser.test.mjs",
-    "test/posts-public-reading-seo.test.mjs",
-    "test/posts-taxonomy-ui-2029.test.mjs"
+    "test/posts-public-reading-seo.test.mjs"
    ]
   },
   {
@@ -6321,10 +6427,11 @@
     "גימטריה",
     "הגדלת תמונת השיתוף",
     "היכל",
+    "המשך עם Google",
+    "המשך עם המייל שלי",
     "העתק קישור",
     "הפתיעו אותי",
     "חזור לכלי הצופן",
-    "חזרה לחישוב",
     "חיפוש",
     "חלונית",
     "כל ההודעות בקהילה ←",
@@ -6346,6 +6453,7 @@
     "צירוף קובץ או סרטון",
     "שוות",
     "שיתוף",
+    "שמירה",
     "שתף",
     "שתף כתמונה",
     "תלת־ממד",
@@ -6471,6 +6579,7 @@
     "הצגת השנה"
    ],
    "tests": [
+    "test/button-family-guard-2029.test.mjs",
     "test/footer-2029.test.mjs",
     "test/gallery-history-quiet-share-2029.test.mjs",
     "test/gallery-shared-reading-position-2029.test.mjs",
@@ -6481,8 +6590,7 @@
     "test/public-reading-production-artifact.test.mjs",
     "test/raziel-site-links.test.mjs",
     "test/site-link-registry.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs",
-    "test/system-feed-public-sources-2029.test.mjs"
+    "test/site-navigation-destinations-2029.browser.mjs"
    ]
   },
   {
@@ -7023,7 +7131,6 @@
     "הצג בציר החיים",
     "חזרה לאטלס",
     "חזרה לתמונה שלי",
-    "חזרה מדויקת למסע החיים",
     "נסה להסיר שוב",
     "סיים וחזור למסע החיים",
     "רענן סטטוסים"
@@ -7318,6 +7425,8 @@
     "הורד את שתי קריאות המקור",
     "הכן זוגות לחיפוש",
     "המשך לסרוק צורות",
+    "המשך עם Google",
+    "המשך עם המייל שלי",
     "המשך עם פייבל",
     "העתק קישור",
     "הצג את פסוק תחילת הציר",
@@ -7329,7 +7438,6 @@
     "התחברו או הירשמו לחיפוש מתקדם",
     "חזור להגדרות החיפוש האחרון",
     "חזור לחיפוש",
-    "חזור למופע ולתוצאות המחקר",
     "חזור לממצא המדורג",
     "חידוש הטעינה",
     "חלון החיפוש",
@@ -7376,8 +7484,7 @@
     "עמודות שמאלה",
     "עצור סריקה",
     "עצור תנועה",
-    "פינוי ושמירה",
-    "פעולות לציר הנבחר"
+    "פינוי ושמירה"
    ],
    "tests": [
     "test/action-access-337.test.mjs",
@@ -7491,6 +7598,8 @@
     "הורד את שתי קריאות המקור",
     "הכן זוגות לחיפוש",
     "המשך לסרוק צורות",
+    "המשך עם Google",
+    "המשך עם המייל שלי",
     "המשך עם פייבל",
     "העתק קישור",
     "הצג את פסוק תחילת הציר",
@@ -7502,7 +7611,6 @@
     "התחברו או הירשמו לחיפוש מתקדם",
     "חזור להגדרות החיפוש האחרון",
     "חזור לחיפוש",
-    "חזור למופע ולתוצאות המחקר",
     "חזור לממצא המדורג",
     "חידוש הטעינה",
     "חלון החיפוש",
@@ -7549,8 +7657,7 @@
     "עמודות שמאלה",
     "עצור סריקה",
     "עצור תנועה",
-    "פינוי ושמירה",
-    "פעולות לציר הנבחר"
+    "פינוי ושמירה"
    ],
    "tests": [
     "test/action-access-337.test.mjs",
@@ -7652,6 +7759,8 @@
     "הורד את שתי קריאות המקור",
     "הכן זוגות לחיפוש",
     "המשך לסרוק צורות",
+    "המשך עם Google",
+    "המשך עם המייל שלי",
     "המשך עם פייבל",
     "העתק קישור",
     "הצג את פסוק תחילת הציר",
@@ -7663,7 +7772,6 @@
     "התחברו או הירשמו לחיפוש מתקדם",
     "חזור להגדרות החיפוש האחרון",
     "חזור לחיפוש",
-    "חזור למופע ולתוצאות המחקר",
     "חזור לממצא המדורג",
     "חידוש הטעינה",
     "חלון החיפוש",
@@ -7710,8 +7818,7 @@
     "עמודות שמאלה",
     "עצור סריקה",
     "עצור תנועה",
-    "פינוי ושמירה",
-    "פעולות לציר הנבחר"
+    "פינוי ושמירה"
    ],
    "tests": [
     "test/action-access-337.test.mjs",
@@ -7830,7 +7937,6 @@
     "חזור לגילוי מילים ומבנים",
     "חזור להגדרות החיפוש האחרון",
     "חזור לחיפוש",
-    "חזור למופע ולתוצאות המחקר",
     "חזור לממצא המדורג",
     "חלון החיפוש",
     "חפש את הבחירה כציר",
@@ -8265,8 +8371,6 @@
     "המשך מהמסלול השמור",
     "התחברות",
     "התחברות לאזור האישי",
-    "חזור למופע ולתוצאות המחקר",
-    "חזרה לאזור האישי",
     "יצירת אוסף",
     "לא עכשיו",
     "ניסיון נוסף",
@@ -8350,8 +8454,6 @@
     "המשך מהמסלול השמור",
     "התחברות",
     "התחברות לאזור האישי",
-    "חזור למופע ולתוצאות המחקר",
-    "חזרה לאזור האישי",
     "יצירת אוסף",
     "לא עכשיו",
     "ניסיון נוסף",
@@ -8634,13 +8736,13 @@
     "הבא",
     "הגדלת תמונת השיתוף",
     "המשך בהיכל",
+    "המשך עם Google",
     "המשך עם החתך בהיכל",
+    "המשך עם המייל שלי",
     "העתק קישור",
     "הפתיעו אותי",
     "הצגת ממצאים למספר",
     "הקודם",
-    "חזרה לחישוב",
-    "חזרה למקור שנבחר בטופיק",
     "חלונית המספר",
     "חפש",
     "חפש ✦",
@@ -8660,6 +8762,7 @@
     "פינוי ושמירה",
     "פסוקים נוספים",
     "פתח דף מלא ↗",
+    "שמירה",
     "שמירה וחידוש",
     "שתף",
     "שתף כתמונה",
@@ -8830,17 +8933,19 @@
     "החל אישור 33/33 בתצוגה",
     "הממצא הבא",
     "הממצא הקודם",
+    "המשך עם Google",
+    "המשך עם המייל שלי",
     "הצג מוצר מלא 33/33",
     "התבוננו בפסקת המקור",
     "התרחק מהמבנה",
-    "חזרה למבנה הנבחר",
     "נסה שוב",
     "סגור תלת־ממד",
     "סגור — בהכנה",
     "סנכרון מחדש ושמירה",
     "עבור",
     "פינוי ושמירה",
-    "פתח"
+    "פתח",
+    "שמירה"
    ],
    "tests": [
     "test/ahavat-book-prototype-2029.browser.test.mjs",
@@ -11706,28 +11811,28 @@
    "routesWithAnyTest": 9,
    "rpcs": 34,
    "tableWrites": 31,
-   "buttonLabels": 234
+   "buttonLabels": 242
   },
   "world-library": {
    "routes": 13,
    "routesWithAnyTest": 13,
    "rpcs": 51,
    "tableWrites": 33,
-   "buttonLabels": 194
+   "buttonLabels": 197
   },
   "community": {
    "routes": 9,
    "routesWithAnyTest": 9,
    "rpcs": 53,
    "tableWrites": 31,
-   "buttonLabels": 157
+   "buttonLabels": 159
   },
   "other": {
    "routes": 12,
    "routesWithAnyTest": 11,
    "rpcs": 71,
    "tableWrites": 36,
-   "buttonLabels": 108
+   "buttonLabels": 107
   },
   "services": {
    "routes": 9,
@@ -11741,7 +11846,7 @@
    "routesWithAnyTest": 4,
    "rpcs": 39,
    "tableWrites": 5,
-   "buttonLabels": 240
+   "buttonLabels": 239
   },
   "books": {
    "routes": 6,
@@ -11762,14 +11867,14 @@
    "routesWithAnyTest": 2,
    "rpcs": 26,
    "tableWrites": 6,
-   "buttonLabels": 52
+   "buttonLabels": 48
   },
   "admin": {
    "routes": 1,
    "routesWithAnyTest": 1,
    "rpcs": 27,
    "tableWrites": 31,
-   "buttonLabels": 19
+   "buttonLabels": 21
   }
  },
  "caveat": "Reachable-by-import is an upper bound of what a route can do (shared components appear on many routes). Button labels are the literal JSX texts and aria-labels. A test listed here only mentions the route, component or RPC; it is not proof the action works end to end."

@@ -35,6 +35,8 @@ const signin = from('src/components/auth2029/AccountEntry2029.jsx', { page: '/lo
 const callback = from('src/pages/OAuthCallback2029.jsx', { page: '/auth/callback' });
 const password = from('src/components/auth2029/NewPassword2029.jsx', { page: '/login' });
 const personal = from(`${EXPERIENCE}PersonalHome2029.jsx`, { inside: 'personal.open' });
+const offer = from(`${EXPERIENCE}SoftOffer2029.jsx`, { page: '/number/:value' });
+const saved = from(`${EXPERIENCE}SavedStrip2029.jsx`, { page: '/number/:value' });
 const mine = from('src/components/contributor2029/WriterPersonalViews2029.jsx', { page: '/2029/me/:module' });
 const display = from(`${EXPERIENCE}MyPalace2029.jsx`, { inside: 'display.open' });
 const share = from('src/components/ShareActions.jsx', { inside: 'share.open' });
@@ -192,8 +194,17 @@ export const PAGE_ACTIONS = Object.freeze([
   password('password.personal', 'לאזור האישי שלי ←', 'לאזור האישי שלי ←', { opens: 'page' }),
   password('password.continue', 'להמשך הגלישה', 'להמשך הגלישה', { opens: 'page' }),
 
+  // the one offer to save, the account card after the second item, and the strip of what this browser keeps
+  offer('offer.save', 'שמירה'),
+  offer('offer.later', 'לא עכשיו'),
+  offer('offer.off', 'בלי הצעות כאלה'),
+  offer('offer.google', 'המשך עם Google', 'המשך עם Google', { opens: 'page' }),
+  offer('offer.email', 'המשך עם המייל שלי', 'המשך עם המייל שלי', { opens: 'page' }),
+  saved('saved.open', '{title}', '{title}', { ...many, opens: 'page' }),
+  saved('saved.all', 'לכל {number} השמורים', 'לכל {number} השמורים', { opens: 'page' }),
   // the personal area: its window, and its own pages
   personal('personal.primary', '{action}'),
+  personal('personal.settings', 'הגדרות'),
   personal('personal.palace', 'הארמון שלי', 'הארמון שלי תצוגה ונגישות', { opens: 'panel' }),
   personal('personal.report', 'נתקלתם בתקלה? דווחו כאן ←', 'נתקלתם בתקלה? דווחו כאן ←', { opens: 'panel' }),
   personal('personal.guest', 'מה יש באזור האישי', 'מה יש באזור האישי אחרי כניסה: פרופיל, דף, שמורים, הודעות ועוד'),
