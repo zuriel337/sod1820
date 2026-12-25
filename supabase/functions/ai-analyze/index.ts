@@ -15,6 +15,7 @@ import { NAME_DOMAINS, NAME_READING_CONTRACT, NAME_READING_FLAG, NAME_READING_MA
 import { readPersonalMemoryPolicy, gatePersonalContext, PERSONAL_MEMORY_CLOSED } from "../_shared/personalMemoryPolicy.js";
 import { NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit, numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences, numberReadingModelOptions, cleanNumberReading, numberContextFacts, numberReadingStyle, numberFactsByMethod, numberReadingPhrases, pickReadingVerses, verseFilter, versesBlock, NUMBER_READING_BASE, NUMBER_READING_HINT, readerFacts } from "../_shared/numberReading.js";
 import { numberPreview, readModelStream, streamNumberAnswer, wantsNumberStream } from "../_shared/numberStream.js";
+import { STRUCTURE_READING_HINT, structureReadingMaterial, structureReadingSystem } from "../_shared/structureReading.js";
 import { withProviderBackup } from "../_shared/providerBackup.js";
 // ai-analyze — ניתוח AI גנרי. fast=true → Haiku (מהיר, לכלים אינטראקטיביים); אחרת Sonnet (עומק).
 // יושר: מפרש רק עובדות שסופקו, לא מחשב גימטריה, מפריד עובדה מפרשנות, בלי נבואות.
@@ -1205,6 +1206,16 @@ async function numberReadingMaterial(request: any, context = ""): Promise<{ fact
       // A verse that only happens to sum to the number carries no tie the short reading can explain; it stays for the deep one.
       wholeValue: numberReadingIsDeep(request) }),
   };
+}
+// Material of a calculator structure reading: every word value from the engine, and the verses that make up the phrase. null → no reading.
+async function structureMaterial(request: any): Promise<{ facts: string; verses: any[] } | null> {
+  if (!SB_URL || !SB_SVC) return null;
+  return structureReadingMaterial(request, async (path: string, init: RequestInit = {}) => {
+    try {
+      const r = await fetch(`${SB_URL}/rest/v1/${path}`, { ...init, headers: svcHeaders(), signal: AbortSignal.timeout(6000) });
+      return r.ok ? await r.json() : null;
+    } catch { return null; }
+  });
 }
 // The live count of the number page's own list (getValuePhrasesPage: verified, published, regular method). A failed read is null: no count is stated at all.
 async function publishedNumberNotes(): Promise<any[] | null> {
@@ -4584,7 +4595,17 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
     let numVerses: any[] = [];
     let numContext = "";
     // Name readings skip metatron_context: the name is not sent to a second reader, and the permitted numbers stay exactly the evidence.
-    if (kind !== "contact_triage" && !nameReq) {
+    if (numReq?.structure) {
+      const material = await structureMaterial(numReq);
+      if (!material) {
+        await finishOperationalTrace(activeTrace, "failed_with_reason", "structure_material");
+        return json({ analysis: null, engine: effEngine, error: "unavailable", reading_contract: NUMBER_READING_CONTRACT, trace_id: activeTrace?.traceId || null });
+      }
+      sys = structureReadingSystem(numReq);
+      facts = material.facts;
+      numVerses = material.verses;
+      mtxFacts = versesBlock(numVerses);
+    } else if (kind !== "contact_triage" && !nameReq) {
       const mtxSpanId = crypto.randomUUID();
       const mtxStartedAt = new Date().toISOString();
       const [mtx, phraseCount, notes] = await Promise.all([
@@ -4652,9 +4673,9 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
         "מותר 1-6 motifs. כל motif חייב להישען על finding_ids שסופקו. אל תמציא מזהים. קלף/טארוט אינו חלק מהשלב הזה."
       : "";
     const user =
-      `סוג הניתוח: ${numReq ? NUMBER_READING_HINT : hint}\n\n` +
+      `סוג הניתוח: ${numReq?.structure ? STRUCTURE_READING_HINT : numReq ? NUMBER_READING_HINT : hint}\n\n` +
       (subject ? `הנושא: ${subject}\n` : "") +
-      (facts ? `${factsPrefix}\n${numReq ? readerFacts(facts) : facts}\n` : "") +
+      (facts ? `${factsPrefix}\n${numReq && !numReq.structure ? readerFacts(facts) : facts}\n` : "") +
       mtxFacts +
       (again ? "\nזו בקשה לקריאה *נוספת* — הבא זווית/רובד אחר ממה שכבר נאמר." : "") +
       structuredReflectionInstruction +

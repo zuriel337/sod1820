@@ -5,6 +5,7 @@
 import { isOwnerName } from "../../../src/lib/publicIdentity.js";
 import { computedSumClaim, unsupportedSourceClaim } from "./readingGuard.js";
 import { insertVerses, labelPhrases } from "./readingVerses.js";
+import { STRUCTURE_READING_CAPS, STRUCTURE_READING_SURFACE, parseStructureReadingRequest } from "./structureReading.js";
 export { pickReadingVerses, verseFilter, versesBlock } from "./readingVerses.js";
 
 export const NUMBER_READING_CONTRACT = "number-ai-v1";
@@ -19,7 +20,8 @@ export const NUMBER_READING_EFFORT = "low";
 // The request fields a number reading adds to the model call. A declined deep reading is retried by the provider on its own fallback model;
 // claude-haiku-5-5 has no such fallback.
 export function numberReadingModelOptions(request) {
-  const deep = request?.mode === "deep";
+  // A structure reading is written by the deeper model in both modes: the small one failed it in the lab.
+  const deep = request?.mode === "deep" || !!request?.structure;
   return {
     model: deep ? NUMBER_READING_MODELS.deep : NUMBER_READING_MODELS.regular,
     // The regular reading answers straight away: no internal reasoning tokens, so the first words arrive early and the bill stays small.
@@ -70,7 +72,10 @@ export function numberReadingDailyLimit(tier, deep = false) {
 export const numberReadingIsDeep = (request) => request?.mode === "deep";
 export const numberReadingEngine = (request) => (request?.mode === "gemini" ? "gemini" : "claude");
 // The cap follows the mode, not who asks: a short focused reading, or the full one.
-export function numberReadingMaxTokens(request) { return numberReadingIsDeep(request) ? NUMBER_READING_CAPS.full : NUMBER_READING_CAPS.regular; }
+export function numberReadingMaxTokens(request) {
+  const caps = request?.structure ? STRUCTURE_READING_CAPS : NUMBER_READING_CAPS;
+  return numberReadingIsDeep(request) ? caps.full : caps.regular;
+}
 
 // Mirrors aiAnalysis.buildAiFacts for the number page (subject, methods, parallels, note) — same words, same order.
 export function buildNumberFacts({ subject, methods, parallels, note }) {
@@ -113,6 +118,7 @@ export const numberReadingPhrases = (request, rows, hints) => [...request.phrase
 export function parseNumberReadingRequest(body) {
   if (nrPlain(body?.kind) !== NUMBER_READING_KIND) return { legacy: true };
   if (body?.contract !== NUMBER_READING_CONTRACT && !Object.hasOwn(body || {}, "number_request")) return { legacy: true };
+  if (body.surface === STRUCTURE_READING_SURFACE) return parseStructureReadingRequest(body, NUMBER_READING_CONTRACT);
   if (body.contract !== NUMBER_READING_CONTRACT) return { ok: false, error: "contract_mismatch" };
   if (!nrExact(body, NR_KEYS, ["visitor_id", "interaction_id"])) return { ok: false, error: "bad_request" };
   if (typeof body.again !== "boolean") return { ok: false, error: "bad_request" };

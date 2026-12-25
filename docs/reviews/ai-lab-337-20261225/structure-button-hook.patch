@@ -1,0 +1,35 @@
+diff --git a/src/components/gematria2029/CalculatorDiamond2029.jsx b/src/components/gematria2029/CalculatorDiamond2029.jsx
+index a4676392e3..1f16c5a4dd 100644
+--- a/src/components/gematria2029/CalculatorDiamond2029.jsx
++++ b/src/components/gematria2029/CalculatorDiamond2029.jsx
+@@ -11,6 +11,9 @@ import './calculatorDiamond2029.css'
+ import {SectionCrossings} from './RoyalProduct2029.jsx'
+ import CalculatorRoyalFront2029 from './CalculatorRoyalFront2029.jsx'
+ import CalculatorEqualsPreview2029 from './CalculatorEqualsPreview2029.jsx'
++import {hebrewWords,wordTriangle} from '../../../supabase/functions/_shared/wordTriangle.js'
++// Speed Law: the word structure and its AI reading load only when the reader opens it.
++const CalculatorStructure2029=React.lazy(()=>import('./CalculatorStructure2029.jsx'))
+ 
+ 
+ const fmt=n=>Number(n).toLocaleString('en-US')
+@@ -367,6 +370,9 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
+  </div></div></div></div>
+  const names=<div className="samples666">{['אהבה','משיח','David'].map(name=><button type="button" key={name} onClick={()=>edit(name)}>{name}</button>)}</div>
+  const en=info.englishApplicable
++ const phraseWords=!quick&&info.hebrewApplicable?hebrewWords(t):null
++ const triangle=phraseWords&&wordTriangle(phraseWords.length)
++ const regularValue=canonicalSettled?methods.find(item=>item.methodKey==='רגיל')?.computedValue??null:null
+  return <div className="diamond337" hidden={sharing} style={sharing?{display:"none"}:undefined} id={quick?"calculator-sheet337":"calculator-page337"} ref={root} data-look={look}>
+  <section className="calc666" data-mode={quick?'drawer':'full'} data-sky="royal" data-style={style} data-wide={state.wide?'yes':'no'} dir="rtl">
+  <div className="calcInner">
+@@ -390,6 +396,10 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
+  {family&&<button className="reset337" onClick={()=>patch({family:''})}>{family.label} · הצג הכול ×</button>}
+  {room&&<div className="spaceRail666"><select aria-label="בחירת שיטה במרחב" value={m} onChange={e=>method(e.target.value)}>
+  {visible.map(item=><option key={item.methodKey} value={item.methodKey} disabled={!item.computedValue}>{labelOf(item)} · {fmt(item.computedValue)}</option>)}</select></div>}
++ {triangle&&<><button type="button" className="r29-btn structureToggle337" aria-expanded={!!state.structure} onClick={()=>patch({structure:!state.structure})}>
++ △ מבנה המילים · {phraseWords.length} מילים במשולש {state.structure?'⌃':'⌄'}</button>
++ {state.structure&&<React.Suspense fallback={<p role="status">פותח את המבנה…</p>}>
++ <CalculatorStructure2029 words={phraseWords} canonical={regularValue} locked={locked}/></React.Suspense>}</>}
+  {gridView}
+  {en&&englishBlock}
+  <small role="status" className="note666">{row.profile.error?'לא ניתן לאמת את השיטות כעת':canonicalSettled?'לפי מרשם השיטות':t?'חישוב מיידי':''}</small>
