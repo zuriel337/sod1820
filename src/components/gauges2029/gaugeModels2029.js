@@ -132,6 +132,37 @@ export function monthFacts(list, now) {
 }
 export const monthLabel = key => `${MONTH_NAMES[Number(key.slice(5)) - 1]} ${key.slice(0, 4)}`;
 
+/** What was added to the site in the same week and what is published in it, as the pulse counts them: pieces of content, never people and never what somebody did. */
+export function addedFacts(pulse) {
+  if (!pulseUsable(pulse) || pulse.hours !== 168) return null;
+  const some = n => whole(n) || null, out = { posts: some(pulse.added?.posts), messages: some(pulse.added?.community_messages), convergences: some(pulse.publications?.approved_convergences), ciphers: some(pulse.publications?.public_ciphers) };
+  return Object.values(out).some(Boolean) ? out : null;
+}
+
+/** The changing measures of "עכשיו" (ZURIEL 337, 25.12.2026): what people research and what the palace added, one after the other. Every one stands on an answer that the window already has:
+ *  the week's pulse, the trends, and the publications of the shared feed (`stream`). A measure without an answer is not in the round, and nothing is read for it.
+ *  `press`: a depth of the family, or a source of the same window. */
+export function nowMeasures(f, stream = {}) {
+  const T = f?.trends, asked = T ? (T.numbers.length ? T.numbers : T.phrases) : [], top = asked[0], up = T ? [...T.numbers, ...T.phrases].filter(x => x.turn > 0 && x !== top) : [];
+  const alone = top && asked.filter(x => x.place === 1).length === 1, h = f?.activity?.halves, a = f?.added, turn = x => (x.turn > 0 ? "בעלייה מהשבוע שעבר" : x.turn < 0 ? "בירידה מהשבוע שעבר" : "בשבועיים האחרונים");
+  const figure = x => (x.phrase ? x.value : x.n), one = (id, name, form, value, label, under, more = {}) => ({ id, name, form, value, label, under, press: { depth: id }, ...more });
+  const research = [
+    top && one("trends", "נחקרים", "trends", figure(top), alone ? "הנחקר ביותר" : "נחקר עכשיו", top.phrase ? `${top.phrase}, ${turn(top)}` : turn(top), { lead: top }),
+    f?.searches && one("searches", "חיפושים", "searches", f.searches.total, "חיפושים השבוע", `${he(f.searches.calc.value)} במחשבונים ו־${he(f.searches.els.value)} בצופן`),
+    up[0] && one("rising", "עולים", "trends", figure(up[0]), "בעלייה", up.length > 1 ? `ואחריו ${up.slice(1, 4).map(trendName).join(", ")}` : up[0].phrase || "מול השבוע שלפניו", { lead: up[0], press: { depth: "trends" } }),
+    f?.people && one("people", "חוקרים", "people", f.people.value, "חקרו השבוע", f.people.hour ? `${he(f.people.hour)} מהם בשעה האחרונה` : "במחשבונים ובצופן"),
+    h && one("trend", "קצב", "trend", h.recent, "חיפושים", `במחשבונים בחצי שבוע, קודם ${he(h.earlier)}`),
+    f?.total && one("total", "מאז ההתחלה", "total", f.total.value, "חישובים", `בגימטריה, מאז ${monthLabel(f.total.since)}`),
+  ], site = [
+    stream.reality && { id: "reality", name: "זרם המציאות", image: stream.reality.thumb || null, form: "rays", rays: 1, value: null, label: "זרם המציאות", under: stream.reality.title, at: stream.reality.at, press: { source: stream.reality.source } },
+    a?.messages && one("community", "קהילה", "rays", a.messages, a.messages === 1 ? "הודעה בקהילה" : "הודעות בקהילה", "בשבוע האחרון", { rays: a.messages, press: { href: "/community" } }),
+    a?.posts && one("posts", "פוסטים", "rays", a.posts, a.posts === 1 ? "פוסט חדש" : "פוסטים חדשים", "בשבוע האחרון", { rays: a.posts, press: stream.posts ? { source: stream.posts } : { href: "/stats" } }),
+    a?.convergences && one("published", "התכנסויות", "rays", a.convergences, "התכנסויות אושרו", a.ciphers ? `ופורסמו ${he(a.ciphers)} צפנים` : "ומוצגות באתר", { rays: a.convergences, press: { href: "/world" } }),
+  ], out = [], R = research.filter(Boolean), S = site.filter(Boolean);
+  for (let i = 0; i < Math.max(R.length, S.length); i++) { if (R[i]) out.push(R[i]); if (S[i]) out.push(S[i]); }
+  return out;
+}
+
 export const PEOPLE_LIGHTS = 150;
 /** Which gauges have something true to show, in the order the screen asks for them (its own gauge first). */
 export const GAUGE_FORMS = Object.freeze([
@@ -158,7 +189,7 @@ export const GAUGE_SCREENS = Object.freeze({
   number: { top: "ring", deep: ["stages", "states", "trend", "trends"], reads: ["findings", "list", "trends"], scope: "number" },
   els: { top: "trends", deep: ["figure", "searches"], activity: "els_searches", reads: ["pulse", "trends"], more: ["today"] },
   home: { top: "trends", stage: ["trends", "searches", "people", "total"], deep: ["searches", "people", "total", "trend", "word", "stages"], activity: "computes", reads: ["pulse", "trends", "words"], more: ["today", "findings"], scope: "all" },
-  now: { top: "trends", stage: ["searches", "people", "total"], deep: ["searches", "people", "total", "trend", "word"], activity: "computes", reads: ["pulse", "trends", "words"], more: ["today"] },
+  now: { top: "trends", stage: ["searches", "people", "total"], deep: ["searches", "people", "total", "trend", "word"], activity: "computes", reads: ["pulse", "trends"], more: ["today", "words"] },
   world: { top: "stages", deep: ["states", "ring", "trends"], reads: ["findings", "trends"], scope: "all" },
   heichal: { top: "trends", deep: ["searches", "people"], reads: ["trends"], more: ["pulse", "today"] },
   community: { top: "clock", deep: ["week", "pulse"], reads: ["rhythm"] },
@@ -192,7 +223,7 @@ export function pulseAside(pulse) {
 export function gaugeFacts({ screen, pulse = null, findings = null, list = null, rhythm = null, today = null, words = null, trends = null, value = null, now = null }) {
   const spec = GAUGE_SCREENS[screen], days = dayFacts(rhythm);
   const latest = wordFacts(words), asked = trendFacts(trends);
-  return { trends: asked, own: screen === "number" ? trendPlace(asked, value) : null, searches: searchFacts(pulse, today), people: peopleFacts(pulse), total: totalFacts(pulse), words: latest, word: latest?.[0] || null, activity: spec?.activity ? activityFacts(pulse, spec.activity) : null, findings: findingFacts(findings), days, week: weekFacts(days), clock: clockFacts(rhythm), months: monthFacts(list, now),
+  return { trends: asked, own: screen === "number" ? trendPlace(asked, value) : null, searches: searchFacts(pulse, today), people: peopleFacts(pulse), total: totalFacts(pulse), words: latest, word: latest?.[0] || null, activity: spec?.activity ? activityFacts(pulse, spec.activity) : null, added: addedFacts(pulse), findings: findingFacts(findings), days, week: weekFacts(days), clock: clockFacts(rhythm), months: monthFacts(list, now),
     aside: spec?.reads.includes("pulse") && spec.activity === "computes" ? pulseAside(pulse) : null };
 }
 

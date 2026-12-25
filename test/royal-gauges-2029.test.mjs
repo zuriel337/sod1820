@@ -89,7 +89,7 @@ test("night has no brown: gold is a line, a digit or a light, and is never mixed
 
 test("the site speaks first about what people search: the trends and the searches lead on the Home and in Now, and the community leads only in the community", () => {
   for (const id of ["home", "now"]) {
-    assert.equal(GAUGE_SCREENS[id].top, "trends"); assert.deepEqual(GAUGE_SCREENS[id].reads, ["pulse", "trends", "words"], "the stage costs three public reads");
+    assert.equal(GAUGE_SCREENS[id].top, "trends"); assert.deepEqual(GAUGE_SCREENS[id].reads, id === "home" ? ["pulse", "trends", "words"] : ["pulse", "trends"], "three public reads on the Home, two in Now; the expressions of Now are read when its depth opens");
     assert.ok(GAUGE_SCREENS[id].stage.every(f => ["trends", "searches", "people", "total"].includes(f)), "findings and messages are not in the draw");
   }
   for (const id of ["calculator", "els"]) assert.ok(GAUGE_SCREENS[id].deep.includes("searches"));

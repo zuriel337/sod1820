@@ -11,13 +11,14 @@ import { relativeTimeLabel, timelineDateLabel } from "../../lib/relativeTime2029
 import { availableNowLenses, buildNowEntries, defaultNowLens, latestRunAt, NOW_LENS_TONE, filterNowBySource, filterNowModels, nowLensCounts, nowModels, nowPinnedMessage, nowTodayBand, nowSecondaryChoices, nowSeriesHref, nowSourceChoices, nowSourceThreads } from "../../lib/nowPublications2029.js";
 import { NowPinnedMessage2029, NowSourceEmpty2029, NowSourcePicker2029 } from "./NowRoyalCenter2029.jsx";
 import BuildingSignupNote2029 from "./BuildingSignupNote2029.jsx";
-import NowPulseLineSlot2029 from "./NowPulseLineSlot2029.jsx";
+import RoyalGaugeSlot2029 from "../gauges2029/RoyalGaugeSlot2029.jsx";
 import { numberExpressionFocusHref } from "../../lib/research/numberExpressionFocus.js";
 import ShareActions from "../ShareActions.jsx";
 import { SHARE_SITE } from "../../lib/share.js";
 import { messageLinkPreviews, splitMessageLinks } from "../../lib/community/messageLinks.js";
 import { nowDiscussionSubjectKey } from "../../lib/nowDiscussionLink2029.js";
 import "./nowPublications2029.css";
+import "./nowPalaceSheet2029.css";
 import SeriesLatestMark2029 from "./SeriesLatestMark2029.jsx";
 import NowThumb2029 from "./NowThumb2029.jsx";
 import NowDimensionFive2029 from "./NowDimensionFive2029.jsx";
@@ -345,6 +346,12 @@ function SourceThread({ thread, onOpen, feed, timeMode, onSource }) {
   </li>;
 }
 
+// ZURIEL 337, 25.12.2026 "הדופק החי": what stands above the publications folds into one line each, so the new publications are on the first screen. Nothing was taken out:
+// the pinned message opens whole, and the sources, the order, the lenses, the series and the media stand together behind one control.
+function PinnedFold({ title, note, children }) {
+  return <details className="now337-pin"><summary><span className="now337-pin-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 18h16M4.5 15L3 7l5.5 4L12 5l3.5 6L21 7l-1.5 8z" /></svg></span><strong>{title}</strong>{note ? <small>{note}</small> : null}</summary>{children}</details>;
+}
+
 export default function NowPublications2029({ feed, onOpen, timeMode, compact = false }) {
   // The compact pane mounts only when the reader opens the "עכשיו" panel: that open is the domain view (one per mount).
   useSiteActivityView2029('now');
@@ -401,18 +408,27 @@ export default function NowPublications2029({ feed, onOpen, timeMode, compact = 
   const threadsView = view === "sources" && !sourceKey && !secondaryActive && !media;
   const threads = useMemo(() => threadsView ? nowSourceThreads(shown) : [], [threadsView, shown]);
 
-  return <section className="sod29-nowpub is-royal r29" aria-label="פרסומים" aria-busy={initialLoading || additionalLoading}>
-    {/* ZURIEL 25.11.2026: «דופק האתר» (one fixed 168h read of the one public reader), above everything else in the window. */}
-    <NowPulseLineSlot2029 onOpen={onOpen} />
-    {/* ZURIEL 2.12.2026: "עכשיו" is for new information, not for a list of ciphers; a cipher that is published arrives here as an update row like any other. */}
-    {pinned ? <NowPinnedMessage2029 pinned={pinned} onOpen={href => { feed?.see?.(pinned.model.row); onOpen?.(href); }} /> : todayBand ? <TodayBand band={todayBand} /> : null}
-    <NowSourcePicker2029 choices={sourceChoices} value={sourceKey} onChange={pick(setSourceKey)} total={models.length} onOpen={onOpen} />
-    {!sourceKey ? <div className="sod29-nowpub-view r29" role="group" aria-label="תצוגת העדכונים" data-now-view={view}>
-      <button type="button" className="r29-chip" aria-pressed={view === "sources"} onClick={() => setView("sources")}>לפי מקורות</button>
-      <button type="button" className="r29-chip" aria-pressed={view === "all"} onClick={() => setView("all")}>הכול · כרונולוגי</button>
-    </div> : null}
-    {sourceKey === "channel:site-news" && <SiteNewsHistory />}
-    {lenses.length > 1 || choices.series.length > 0 || choices.media.length > 1 ? <details className="sod29-nowpub-more" open={secondaryActive || undefined}>
+  const stream = useMemo(() => {
+    const item = allModels.filter(model => model.sourceKey === "site:reality").sort((a, b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0))[0];
+    return { reality: item ? { source: "site:reality", title: item.title, at: item.at, thumb: item.thumb || (item.image ? item.mediaHref : null) } : null, posts: allModels.some(model => model.sourceKey === "site:posts") ? "site:posts" : null };
+  }, [allModels]);
+  const toSource = id => { setSourceKey(id); setCount(PAGE); };
+  const order = chosenSource ? chosenSource.label : secondaryActive ? "מסונן" : view === "sources" ? "לפי מקורות" : "לפי זמן", fresh = chosenSource || secondaryActive ? 0 : feed?.newCount || 0;
+
+  return <section className="sod29-nowpub is-royal is-pulse337 r29" aria-label="פרסומים" aria-busy={initialLoading || additionalLoading}>
+    <RoyalGaugeSlot2029 screen="now" stream={stream} onSource={toSource} onGo={onOpen} />
+    {pinned ? <PinnedFold title={pinned.central.postTitle || pinned.central.title || "הפוסט הנעוץ"} note="נעוץ"><NowPinnedMessage2029 pinned={pinned} onOpen={href => { feed?.see?.(pinned.model.row); onOpen?.(href); }} /></PinnedFold>
+      : todayBand ? <PinnedFold title={todayBand.title} note={todayBand.groups.map(group => group.value).join(", ")}><TodayBand band={todayBand} /></PinnedFold> : null}
+    <div className="now337-bar">
+      <details className="now337-order">
+        <summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4" /></svg><span>{order}</span></summary>
+        <div className="now337-fold">
+          <NowSourcePicker2029 choices={sourceChoices} value={sourceKey} onChange={pick(setSourceKey)} total={models.length} onOpen={onOpen} />
+          {!sourceKey ? <div className="sod29-nowpub-view r29" role="group" aria-label="תצוגת העדכונים" data-now-view={view}>
+            <button type="button" className="r29-chip" aria-pressed={view === "sources"} onClick={() => setView("sources")}>לפי מקורות</button>
+            <button type="button" className="r29-chip" aria-pressed={view === "all"} onClick={() => setView("all")}>הכול · כרונולוגי</button>
+          </div> : null}
+          {lenses.length > 1 || choices.series.length > 0 || choices.media.length > 1 ? <details className="sod29-nowpub-more" open={secondaryActive || undefined}>
       <summary>מסננים נוספים{secondaryActive ? " · פעיל" : ""}</summary>
       <div className="sod29-nowpub-filters" role="group" aria-label="סינון פרסומים">
         {lenses.map(item => <button key={item.id} type="button" className="sod29-nowpub-chip" data-tone={NOW_LENS_TONE[item.id]} aria-pressed={activeLens === item.id}
@@ -423,11 +439,15 @@ export default function NowPublications2029({ feed, onOpen, timeMode, compact = 
         {choices.series.length > 0 ? <label>סדרה<select value={series} onChange={event => pick(setSeries)(event.target.value)}><option value="">כל הסדרות</option>{choices.series.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label> : null}
         {choices.media.length > 1 ? <label>מדיה<select value={media} onChange={event => pick(setMedia)(event.target.value)}><option value="">כל סוגי המדיה</option>{choices.media.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label> : null}
       </div>
-    </details> : null}
+          </details> : null}
+        </div>
+      </details>
+      {chosenSource || secondaryActive ? <button type="button" className="now337-clear" onClick={clear}>הצג הכול</button> : null}
+      <span className="now337-state" role="status" data-busy={initialLoading || additionalLoading ? "" : undefined}>{initialLoading ? "טוען פרסומים…" : additionalLoading ? "קורא עוד פרסומים…" : fresh ? `${fresh} חדשים` : ""}</span>
+    </div>
+    {sourceKey === "channel:site-news" && <SiteNewsHistory />}
 
     <div className="sod29-nowpub-status" aria-live="polite">
-      {initialLoading ? <p role="status">טוען פרסומים…</p> : null}
-      {additionalLoading && !initialLoading ? <p role="status">קורא פרסומים נוספים…</p> : null}
       {hardError ? <p role="alert">הפרסומים אינם זמינים כרגע. <button type="button" className="sod29-nowpub-link" onClick={feed?.refreshNowDetails}>ניסיון נוסף</button></p> : null}
       {!hardError && models.length > 0 && (additionalUnavailable || partial) ? <p role="status">חלק מהמקורות לא נקראו. <button type="button" className="sod29-nowpub-link" onClick={feed?.refreshNowDetails}>ניסיון נוסף</button></p> : null}
       {feed?.groupArrivals && feed.groupArrivals.state !== "connected" ? <p role="status">{feed.groupArrivals.message}</p> : null}
@@ -457,8 +477,9 @@ export default function NowPublications2029({ feed, onOpen, timeMode, compact = 
         })}
       </ul>}
     {!(threadsView && threads.length) && count < entries.length ? <button type="button" className="sod29-action sod29-nowpub-more-btn" onClick={() => setCount(n => n + PAGE)}>עוד · {visibleCount} מתוך {shown.length}</button> : null}
-    <button type="button" className="sod29-action sod29-nowpub-world" onClick={() => onOpen?.("/community")}>לקהילה ←</button>
-    <BuildingSignupNote2029 scope="now" />
+    {/* The foot of the list comes with the list, so an arriving publication does not push it. */}
+    {initialLoading || additionalLoading ? null : <><button type="button" className="sod29-action sod29-nowpub-world" onClick={() => onOpen?.("/community")}>לקהילה ←</button>
+    <BuildingSignupNote2029 scope="now" /></>}
   </section>;
 }
 
