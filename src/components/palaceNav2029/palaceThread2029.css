@@ -1,0 +1,35 @@
+/* The golden thread and the name of the place. The colours are the roles of the frame (--s29-*). */
+.sod29-root{--kg-wood-1:#8a5a2e;--kg-wood-2:#5b3619;--kg-wood-3:#3a210f;--kg-bronze:#b98242;--kg-gold:#f6c95f;--kg-gold-lit:#fff0c2;--kg-mine:#35e0ff;--kg-live:#ff9d3c;--kg-ink:var(--s29-ink);--kg-night:#070b2e;--kg-leaf:#f6c95f}
+.sod29-root[data-frame-theme-preset="light"]{--kg-wood-1:#a87443;--kg-wood-2:#7c4f28;--kg-wood-3:#5c3819;--kg-bronze:#b07a35;--kg-gold:#a86f0c;--kg-gold-lit:#e09a10;--kg-mine:#0a7cc0;--kg-live:#d96a08;--kg-night:#dfe8fa;--kg-leaf:#c08a24}
+.sod29-root[data-frame-theme-preset="parchment"]{--kg-wood-1:#8f5a28;--kg-wood-2:#673c16;--kg-wood-3:#44250b;--kg-bronze:#a4692a;--kg-gold:#8f5a08;--kg-gold-lit:#c27c08;--kg-mine:#0b6fae;--kg-live:#c8500a;--kg-night:#ecd2a0;--kg-leaf:#a87420}
+.kg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:where(.kg-over,.kg-thread) :is(button,a),.kg-namebar{font:inherit;color:inherit;text-decoration:none;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:is(.kg-over,.kg-thread,.kg-choice) :focus-visible,.kg-namebar:focus-visible{outline:2px solid var(--kg-gold);outline-offset:-2px;border-radius:8px}
+/* the name in the bar: it opens the map */
+/* The name stands once in the bar. A part of a post that is being read keeps its own line, with the way back to the whole post; a phone never had room for it. */
+html #root#root#root .sod29-header:has(.kg-namebar) .sod29-orientation:not(:has(.sod29-orientation-unit)),html #root#root#root .sod29-header:has(.kg-namebar) .sod29-orientation>:not(.sod29-orientation-unit){display:none!important}
+@media(max-width:720px){html #root#root#root .sod29-header:has(.kg-namebar) .sod29-orientation{display:none!important}}
+html #root#root#root .sod29-header:has(.kg-namebar) .sod29-orientation{order:1}
+.kg-namebar{display:inline-flex;align-items:center;gap:8px;min-height:44px;max-width:min(34vw,320px);padding-inline:6px;color:var(--kg-gold);font-size:16px}
+.kg-namebar b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kg-down{flex:none;width:11px;height:8px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+@media(max-width:480px){.kg-namebar{max-width:calc(50vw - 82px);font-size:14px!important;gap:5px;padding-inline:0}}
+/* the golden thread: one low line. Its words are small, its gems are smaller, and the place to touch is larger than what is seen */
+.kg-thread{position:relative;z-index:6;display:flex;align-items:stretch;justify-content:center;height:26px;margin:0 0 10px;cursor:pointer;--kg-touch:4px 0 14px}
+.kg-thread::before{content:"";position:absolute;inset-inline:0;bottom:2px;height:1px;background:linear-gradient(90deg,transparent,var(--kg-gold) 26%,var(--kg-gold) 74%,transparent);opacity:.5}
+.kg-thread ol{list-style:none;display:flex;margin:-4px 0 -14px;padding:0;min-width:0;height:44px;overflow:auto hidden;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y;transition:opacity .14s}.kg-thread ol::-webkit-scrollbar{display:none}
+.kg-thread[data-open] ol{opacity:0}
+.kg-thread ol{--a:0px;--b:0px;mask-image:linear-gradient(to left,transparent,#000 var(--a),#000 calc(100% - var(--b)),transparent)}.kg-thread [data-more-start]{--a:34px}.kg-thread [data-more-end]{--b:34px}
+.kg-thread ol>li{flex:none;display:flex}.kg-full{display:none}@media(min-width:900px){.kg-full{display:inline}.kg-short{display:none}}
+.kg-thread ol>li>:is(a,button){position:relative;display:flex;align-items:center;gap:5px;min-width:44px;justify-content:center;box-sizing:border-box;padding:4px 10px 20px;font-size:13px;line-height:1;white-space:nowrap;color:var(--s29-ink)}
+.kg-thread ol>li>*::after{content:"";position:absolute;bottom:14.5px;left:50%;width:4px;height:4px;translate:-50% 0;rotate:45deg;background:var(--kg-gold);transition:scale .2s}
+.kg-thread ol>li>a:hover{color:var(--kg-gold)}.kg-thread ol>li>a:hover::after{scale:1.5}
+.kg-thread .kg-sign>a{color:var(--kg-gold)}.kg-sign svg{width:15px;height:15px}
+.kg-thread ol>li>button{color:var(--kg-gold);font-weight:700}
+.kg-thread ol>li>button::after{width:6px;height:6px;bottom:13.5px;background:var(--kg-gold-lit);box-shadow:0 0 0 1px var(--kg-gold),0 0 9px 1px var(--kg-gold)}
+.kg-thread .kg-down{width:8px;height:6px}
+.kg-side{flex:none;display:grid;place-items:center;width:40px;height:44px;margin-top:-4px;padding-bottom:18px;box-sizing:border-box;color:var(--kg-gold);opacity:.7}.kg-side:hover{opacity:1}.kg-side svg{width:13px;height:13px}
+.kg-namebar b{animation:kg-in .25s both}
+.kg-wait{position:fixed;z-index:90;inset:0;display:grid;place-items:center;margin:0;background:var(--kg-night);color:var(--kg-gold);font-size:18px}
+@keyframes kg-in{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.kg-namebar b{animation:none!important}}
