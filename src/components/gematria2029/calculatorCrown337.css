@@ -99,7 +99,13 @@ html:not([data-x337]):not([data-x337]):not([data-x337]):not([data-x337]) #root#r
     box-shadow: 0 0 0 4px var(--c-lift), 0 0 0 5px #c29a4366, 0 0 26px #ffd87a80 !important; }
   & .crown337 .sigil337 svg.rf-method-symbol { width: 36px !important; height: 36px !important; padding: 0 !important; margin: 0; color: var(--c-fam) !important; stroke: currentColor; }
   & .crown337 .crownName337 { margin-top: 6px; color: var(--c-fam); font: 700 17px/1.3 Rubik, sans-serif; }
-  & .crown337 .crownValue337 { margin: 2px 0 0; color: var(--c-ink); font: 800 62px/1.08 Rubik, sans-serif; text-shadow: 0 2px 0 var(--c-lift), 0 0 28px #ffd87ab3; }
+  /* the value stands in the site's own dial: the ring fills with the approved findings of the number, a press opens its sheet */
+  & .crown337 .hall-dial { width: 164px; height: 164px; margin: 8px auto 2px; --royal-gold: var(--c-gold); --lab-ink: var(--c-ink); }
+  & .crown337 .hall-dial > b { color: var(--c-ink); font: 800 50px/1 Rubik, sans-serif; text-shadow: 0 2px 0 var(--c-lift), 0 0 28px #ffd87ab3; }
+  & .crown337 .hall-dial[data-digits="4"] > b { font-size: 40px; }
+  & .crown337 .hall-dial[data-digits="5"] > b { font-size: 34px; }
+  & .crown337 .hall-dial[data-long]:not([data-digits="5"]) > b { font-size: 27px; }
+  & .crown337 .hall-dial-facts small { inset-block-end: 34px; font-size: 14px; }
   & .crown337 .crownText337 { margin: 0 0 4px; color: var(--c-soft); font: 500 16px/1.4 Rubik, sans-serif; overflow-wrap: anywhere; }
 
   /* ---------- the three views ---------- */
@@ -179,7 +185,7 @@ html[data-experience-2029=observatory]:not([data-x337]):not([data-x337]):not([da
     --c-pick: #9fbafa; --c-fam: var(--fam); }
   & .crown337 .crown337head { background: radial-gradient(75% 200px at 50% 150px, #f2c86826, transparent 100%); }
   & .crown337 .sigil337 { background: radial-gradient(circle at 40% 30%, #1c2766, #0d1546) !important; }
-  & .crown337 .crownValue337 { text-shadow: 0 0 28px #f2c86866; }
+  & .crown337 .hall-dial > b { text-shadow: 0 0 28px #f2c86866; }
   & .crown337 .structures337 .cell337[aria-pressed=true] { background: radial-gradient(closest-side, #f2c86859, transparent); }
 }
 
@@ -189,7 +195,6 @@ html[data-experience-2029=observatory]:not([data-x337]):not([data-x337]):not([da
   html:not([data-x337]):not([data-x337]):not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell :is(#calculator-page337, #calculator-sheet337) {
     & .crown337 .hall-steps { grid-template-columns: minmax(70px, auto) minmax(0, 1fr) minmax(70px, auto); }
     & .crown337 .hall-steps button { max-width: 92px; }
-    & .crown337 .crownValue337 { font-size: 56px; }
   }
 }
 @media (prefers-reduced-motion: reduce) {

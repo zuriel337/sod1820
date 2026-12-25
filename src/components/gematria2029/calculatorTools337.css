@@ -39,3 +39,14 @@ html:not([data-x337]):not([data-x337]) #root#root .sod29-root #calculator-sheet3
 html:not([data-x337]):not([data-x337]) #root#root .sod29-root #calculator-sheet337 .quick337row > button:not(:disabled):hover { background: #e8b84b1f !important; }
 html:not([data-x337]):not([data-x337]) #root#root .sod29-root #calculator-sheet337 .quick337row > button:focus-visible { outline: 3px solid #ffd77d !important; outline-offset: -3px; }
 html:not([data-x337]):not([data-x337]) #root#root .sod29-root #calculator-sheet337 .tools337bar.is-quick p { margin: 6px 0 0; font-size: 14px; color: #f6e7bd; }
+
+/* The community's line under the tools: one low row, no box. Its height is held before the figure arrives. */
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .tools337bar p.community337 { height: 44px; margin: 0; display: flex; justify-content: center; overflow: hidden; }
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .community337 a {
+  display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 44px; margin: 0; color: #f6e7bd; font: 500 13px/1.2 Rubik, sans-serif; text-decoration: none; white-space: nowrap;
+}
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .community337 svg { width: 60px; height: 20px; flex: none; fill: #e8b84b; }
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .community337 strong { color: #ffd77d; font-weight: 800; }
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .community337 a:focus-visible { outline: 3px solid #ffd77d; outline-offset: -3px; }
+html[data-theme="light"]:not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .community337 :is(a, strong) { color: #4a3208; }
+@media (max-width: 370px) { html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .community337 svg { display: none; } }

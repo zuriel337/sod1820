@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 import CalculatorHall337 from "./CalculatorHall337.jsx";
+import CalculatorCommunity337 from "./CalculatorCommunity337.jsx";
 import "./calculatorTools337.css";
 
 // ZURIEL 25.12.2026: above the calculator, the tools of the hall and a way to write a חידוש.
@@ -60,5 +61,6 @@ export default function CalculatorTools337({ expression, methodKey, label, value
         expression={expression} methodKey={methodKey} label={label} value={value} point={point}/>)}
     </div>
     {note337(note)}
+    <CalculatorCommunity337/>
   </nav>;
 }

@@ -3,6 +3,7 @@
 import React, {useEffect, useRef, useState} from 'react'
 import Steps2029 from '../heichal/Steps2029.jsx'
 import {MethodSymbol} from './RoyalMethods2029.jsx'
+import HallDial2029 from '../heichal/HallDial2029.jsx'
 import './calculatorCrown337.css'
 
 // From the middle of the pressed tile, across to the middle of the panel, and down into the seal.
@@ -41,7 +42,7 @@ export default function CalculatorCrown337({methodKey, caption, value, text, bef
       <span className="sigil337" aria-hidden="true"><MethodSymbol methodKey={methodKey}/></span>
       <strong className="crownName337">{caption}</strong>
     </Steps2029>
-    <p className="crownValue337" dir="ltr">{Number(value).toLocaleString('en-US')}</p>
+    <HallDial2029 number={value}/>
     <p className="crownText337"><bdi>{text}</bdi></p>
   </div>
 }
