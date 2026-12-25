@@ -1,7 +1,7 @@
 // gematriaIntake2029: what one message claims, ready for the server gate gematria_intake_message_v1.
 // No AI and no calculation here: the canonical extractor (analysisFlow.extractCandidates) reads the claims line by line,
 // and the database engine decides. A line with «= number» that could not be read is returned in `unread`, never dropped.
-import { extractCandidates } from "../analysisFlow.js";
+import { extractCandidates } from "../../../src/lib/analysisFlow.js";
 
 const EDGE = /^[^א-ת]+|[^א-ת]+$/g;
 const cleanPhrase = s => String(s || "").replace(/["'׳״’]/g, "").replace(/[*_~\-–—־]/g, " ").replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, " ").replace(EDGE, "").replace(/\s+/g, " ").trim();

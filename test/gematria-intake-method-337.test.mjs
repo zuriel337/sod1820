@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { localPgBin, startLocalPg } from "./helpers/els-matrix-reading-durable-jobs-local-pg.mjs";
 import { extractCandidates, trailingMethods } from "../src/lib/analysisFlow.js";
-import { admitMessage, intakeClaims } from "../src/lib/research/gematriaIntake2029.js";
+import { admitMessage, intakeClaims } from "../supabase/functions/_shared/gematriaIntake.source.js";
 
 // 337 · one intake for every researcher, the method is always kept, one approval publishes.
 // The proposal runs against a REAL throwaway PostgreSQL holding the live schema and the live engine functions. The project database is never touched.

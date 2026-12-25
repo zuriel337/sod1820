@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { localPgBin, startLocalPg } from "./helpers/els-matrix-reading-durable-jobs-local-pg.mjs";
 import { BUNDLE, bundleGematriaIntake } from "../scripts/package-gematria-intake.mjs";
-import * as source from "../src/lib/research/gematriaIntake2029.js";
+import * as source from "../supabase/functions/_shared/gematriaIntake.source.js";
 
 const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const ingest = read("supabase/functions/wa-channel-ingest/index.ts");
