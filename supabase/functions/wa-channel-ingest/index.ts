@@ -19,6 +19,7 @@ import { WAPITO_PROVIDER, probeWapitoSource, providerOf, runWapitoSources } from
 import { buildWriterIndex, resolveWriterContributorId } from "../_shared/waWriterIdentity.js";
 import { orGeulaIntakeUpdate } from "../_shared/orGeulaSourceTitle.js";
 import { WA_MEDIA_MAX_BYTES, waMessageMediaKind, waPublicImageDestination, waPublicMediaPath, waSniffMedia, waStableAssetId, waUploadAlreadyExists } from "../_shared/waMediaAsset.js";
+import { admitMessage } from "../_shared/gematriaIntake.generated.js";
 import { waGroupIntakePublic, waGroupMessageRoute, waInspectPublicGroupMedia, waIsPrivateMediaRef, waProveAndPublishGroupMedia, waReadPrivateGroupMedia, waRecoverMissingGroupMessages, waGroupSenderFingerprint } from "../_shared/waGroupMedia.js";
 
 const ADMIN_KEY = (Deno.env.get("FB_ADMIN_KEY") || "").trim();
@@ -35,6 +36,16 @@ const BOT_CREDIT = "רזיאל · AI";
 
 const sb = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
 let trace: any[] = [];
+
+// The one automatic path for a gematria written in a proven group message (337). Claims are only READ here; the server function checks the proof, the researcher's open grant,
+// the source text, the engine and the method again, and a writer without a grant changes nothing. A failure never stops the message itself.
+async function admitGematria(updateId: string | undefined, text: string, msgId: string): Promise<void> {
+  if (!updateId) return;
+  try {
+    const r = await admitMessage((name: string, args: unknown) => sb.rpc(name, args as any), updateId, text);
+    if (r?.ok !== true || r.claims?.length) trace.push({ msgId, step: "gematria-intake", ok: r?.ok === true, reason: r?.reason, results: r?.claims?.map((c: any) => c.result) });
+  } catch (e) { trace.push({ msgId, step: "gematria-intake", ok: false, reason: String(e) }); }
+}
 
 function isBlockedText(text: string, patterns: string[]): boolean {
   if (!patterns.length) return false;
@@ -447,11 +458,13 @@ async function ingestSource(
           });
         // A failed proof leaves the row without proof => never in public World reads (a reply is private anyway).
         if (pr.error || pr.data?.ok !== true) trace.push({ msgId, step: "group-proof-skip", channel: src.channel, reason: String(pr.error?.message || pr.data?.error || "unknown") });
+        else if (!groupReply) await admitGematria(ins.data?.id, text, msgId);
       } else if (route.groupMedia && route.kind && waIsPrivateMediaRef(imageUrl) && keep.media && !groupReply) {
         // A media reply is not proven or published here: it stays a private source (marker closed) until Community admission.
         // Image / video / audio: the same identity rule through the media proof; the public copy only if the server says publishable.
         await waProveAndPublishGroupMedia({ sb, trace, bucket: MEDIA_2029_BUCKET, updateId: ins.data?.id, source: src, msgId, chatId,
           senderId, typeMessage: typ, kind: route.kind, sourceTs: ts, media: keep.media, verifyCopy: route.kind === "audio" });
+        await admitGematria(ins.data?.id, text, msgId);
       }
     }
   }
