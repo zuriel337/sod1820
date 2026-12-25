@@ -34,7 +34,7 @@
   & :where(.nk) :is(button, a, input) { border-radius: 0; padding: 0; text-decoration: none; }
   & .nk button { cursor: pointer; min-height: 44px; }
   & .nk :is(.nk-link, .nk-active-acts button, .nk-search button, .nk-tools :is(button, select), .nk-ident button:last-child) { --fg: var(--gold); }
-  & .nk :is(.nk-facets button, .nk-sub button) { --fg: var(--k-soft); }
+  & .nk :is(.nk-facets button, .nk-sub button) { --fg: var(--k-soft); --line: transparent; }
   & .nk input { --panel: var(--k-lift); }
   & .nk-head { text-align: center; }
   & .nk-note { color: var(--k-soft); padding: 14px 0; text-align: center; }
@@ -45,7 +45,7 @@
   & .nk-ident b { font-size: 19px; color: var(--fg); }
   & .nk-ident small { display: inline; color: var(--gold); }
   & .nk-pulse { text-align: center; }
-  & .nk .rf-signals b { color: var(--fg); }
+  & .nk :is(.rf-signals b, .rg29-words bdi) { color: var(--fg); }
   & .nk-search form { display: flex; gap: 8px; border-bottom: 1px solid var(--k-hair); }
   & .nk-search input { flex: 1; min-height: 44px; font-size: 16px; color: var(--fg); }
   & .nk-search form button { color: var(--gold); font-weight: 700; padding: 0 10px; }
