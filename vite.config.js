@@ -82,6 +82,11 @@ export default defineConfig({
       // of the initial document. Keep their small shared runtime in one
       // download and leave the deferred page, client and lab imports alone.
       output: {
+        // Every page downloads the names of the deferred files (the entry chunk's preload table). Seven hash characters
+        // instead of eight (the least the bundler accepts here) keep that table small.
+        entryFileNames: 'assets/[name]-[hash:7].js',
+        chunkFileNames: 'assets/[name]-[hash:7].js',
+        assetFileNames: 'assets/[name]-[hash:7][extname]',
         codeSplitting: {
           groups: [{
             name: 'publicReadingRelease2029',
