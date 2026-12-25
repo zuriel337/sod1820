@@ -2073,6 +2073,18 @@
    "hook": "[data-action-id=\"offer.save\"]"
   },
   {
+   "id": "offer.participate",
+   "shown": "לכתוב בקהילה",
+   "name": "לכתוב בקהילה",
+   "textKey": "action.offer.participate",
+   "owner": "src/components/experience2029/SoftOffer2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/number/:value",
+   "hook": "[data-action-id=\"offer.participate\"]"
+  },
+  {
    "id": "offer.later",
    "shown": "לא עכשיו",
    "name": "לא עכשיו",
@@ -3659,6 +3671,7 @@
     "חלונית",
     "כל ההודעות בקהילה ←",
     "כלים",
+    "לכתוב בקהילה",
     "מה מסתתר בשם שלך?",
     "ניסיון נוסף",
     "ניקוי",
@@ -3979,6 +3992,7 @@
     "המשך עם המייל שלי",
     "העתק קישור",
     "הפתיעו אותי",
+    "לכתוב בקהילה",
     "ניקוי השדה",
     "נסה שוב",
     "סגור פירוט שיטה",
@@ -5469,6 +5483,7 @@
     "חלונית",
     "כל ההודעות בקהילה ←",
     "כלים",
+    "לכתוב בקהילה",
     "מה מסתתר בשם שלך?",
     "ניסיון נוסף",
     "ניקוי",
@@ -5689,6 +5704,7 @@
     "חלונית",
     "כל ההודעות בקהילה ←",
     "כלים",
+    "לכתוב בקהילה",
     "ניסיון נוסף",
     "ניקוי",
     "ניקוי השדה",
@@ -6078,6 +6094,7 @@
     "חפש",
     "יחידת המקור · נפתחת בלשונית חדשה",
     "לדף המספר ←",
+    "לכתוב בקהילה",
     "למטריצת המקור",
     "למקור ולהקשר",
     "לנסות שוב",
@@ -6540,6 +6557,7 @@
     "חלונית",
     "כל ההודעות בקהילה ←",
     "כלים",
+    "לכתוב בקהילה",
     "מה מסתתר בשם שלך?",
     "ניסיון נוסף",
     "ניקוי",
@@ -7494,6 +7512,7 @@
     "fn_research_path_resume_v1",
     "gematria_method_trace",
     "ingest_event",
+    "is_number_indexable",
     "link_identity",
     "link_visitor_identity",
     "log_search_2029",
@@ -7567,6 +7586,7 @@
     "להראות",
     "לחפש",
     "לכל הגילויים",
+    "לכתוב בקהילה",
     "למטריצת המקור",
     "לנסות שוב",
     "לספור",
@@ -7597,8 +7617,7 @@
     "עבור",
     "עוד אפשרויות תצוגה",
     "עמודות ימינה",
-    "עמודות שמאלה",
-    "עצור סריקה"
+    "עמודות שמאלה"
    ],
    "tests": [
     "test/action-access-337.test.mjs",
@@ -7667,6 +7686,7 @@
     "fn_research_path_resume_v1",
     "gematria_method_trace",
     "ingest_event",
+    "is_number_indexable",
     "link_identity",
     "link_visitor_identity",
     "log_search_2029",
@@ -7740,6 +7760,7 @@
     "להראות",
     "לחפש",
     "לכל הגילויים",
+    "לכתוב בקהילה",
     "למטריצת המקור",
     "לנסות שוב",
     "לספור",
@@ -7770,8 +7791,7 @@
     "עבור",
     "עוד אפשרויות תצוגה",
     "עמודות ימינה",
-    "עמודות שמאלה",
-    "עצור סריקה"
+    "עמודות שמאלה"
    ],
    "tests": [
     "test/action-access-337.test.mjs",
@@ -7828,6 +7848,7 @@
     "fn_research_path_resume_v1",
     "gematria_method_trace",
     "ingest_event",
+    "is_number_indexable",
     "link_identity",
     "link_visitor_identity",
     "log_search_2029",
@@ -7901,6 +7922,7 @@
     "להראות",
     "לחפש",
     "לכל הגילויים",
+    "לכתוב בקהילה",
     "למטריצת המקור",
     "לנסות שוב",
     "לספור",
@@ -7931,8 +7953,7 @@
     "עבור",
     "עוד אפשרויות תצוגה",
     "עמודות ימינה",
-    "עמודות שמאלה",
-    "עצור סריקה"
+    "עמודות שמאלה"
    ],
    "tests": [
     "test/action-access-337.test.mjs",
@@ -8887,6 +8908,7 @@
     "חפש ✦",
     "טעינה חוזרת של השיטות",
     "טען ביטויים נוספים",
+    "לכתוב בקהילה",
     "מעבדת הגימטריה בהיכל",
     "ניקוי השדה",
     "ניתוח בינה מלאכותית של הנתונים המוצגים כעת",
@@ -9021,6 +9043,7 @@
     "fn_research_path_resume_v1",
     "gematria_api",
     "ingest_event",
+    "is_number_indexable",
     "link_identity",
     "link_visitor_identity",
     "notification_prefs_guest_get_v1",
@@ -9077,6 +9100,7 @@
     "הצג מוצר מלא 33/33",
     "התבוננו בפסקת המקור",
     "התרחק מהמבנה",
+    "לכתוב בקהילה",
     "נסה שוב",
     "סגור תלת־ממד",
     "סגור — בהכנה",
@@ -11246,7 +11270,11 @@
   "is_number_indexable": {
    "routes": [
     "/number/:value",
-    "/2029/number/:value"
+    "/books",
+    "/book/:slug",
+    "/book/:slug/*",
+    "/2029/number/:value",
+    "/2029/control"
    ],
    "tests": [
     "test/final-preparation-hosted.browser.mjs",
@@ -12094,7 +12122,8 @@
    ],
    "tests": [
     "test/admin-decision-centre-337.browser.mjs",
-    "test/admin-place-approvals-337.browser.mjs"
+    "test/admin-place-approvals-337.browser.mjs",
+    "test/participate-offer-337.browser.mjs"
    ]
   },
   "community_admin_reports": {
@@ -12163,21 +12192,21 @@
    "routesWithAnyTest": 9,
    "rpcs": 34,
    "tableWrites": 31,
-   "buttonLabels": 242
+   "buttonLabels": 247
   },
   "world-library": {
    "routes": 13,
    "routesWithAnyTest": 13,
    "rpcs": 52,
    "tableWrites": 33,
-   "buttonLabels": 207
+   "buttonLabels": 208
   },
   "community": {
    "routes": 9,
    "routesWithAnyTest": 9,
    "rpcs": 55,
    "tableWrites": 31,
-   "buttonLabels": 167
+   "buttonLabels": 168
   },
   "other": {
    "routes": 12,
@@ -12203,7 +12232,7 @@
   "books": {
    "routes": 6,
    "routesWithAnyTest": 5,
-   "rpcs": 38,
+   "rpcs": 39,
    "tableWrites": 5,
    "buttonLabels": 244
   },
@@ -12224,9 +12253,9 @@
   "admin": {
    "routes": 1,
    "routesWithAnyTest": 1,
-   "rpcs": 27,
+   "rpcs": 28,
    "tableWrites": 31,
-   "buttonLabels": 21
+   "buttonLabels": 22
   }
  },
  "caveat": "Reachable-by-import is an upper bound of what a route can do (shared components appear on many routes). Button labels are the literal JSX texts and aria-labels. A test listed here only mentions the route, component or RPC; it is not proof the action works end to end."
