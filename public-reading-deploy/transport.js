@@ -2,6 +2,7 @@ import { verifyReadingAdmin, verifyReadingPrincipal, isPublicNameReadingBody, is
 import { readingPersonalResponse } from "./personal-request.js";
 import { interceptOpeningMail } from "../preview-deploy/opening-mail-transport.js";
 import { interceptPublicReadingAdminAuth } from "../preview-deploy/admin-readonly-auth.js";
+import { PLACE_RULES, placeContributionDecision } from "../src/lib/community/placeContributionPolicy2029.js";
 import { COMMUNITY_UPLOAD_POLICY } from "../src/lib/community/communityUploadPolicy.js";
 import { publicMediaTimeRange, publicStorageMedia } from "../src/lib/mediaEgressGuard.js";
 import { readingTelemetryPath, readingWebVitalBody, readingVisitBody, readingSearchBody, readingEngagementBody, readingActionSpec, readingActionBody, readingMeasurementPath, readingMeasurementBody } from "../src/lib/publicReadingTelemetry2029.js";
@@ -181,16 +182,12 @@ function installPublicReadingWorker(policy) {
         || !["👍", "👎", "💡", "🔥", "🙏", "✨"].includes(body.p_emoji)) return denied();
       publicTarget = body.p_id;
     } else {
-      if (keys !== "p_author_name,p_body,p_gematria_claim,p_image_url,p_intent,p_origin,p_parent_id,p_target_id,p_target_type,p_title"
-        || body.p_origin !== "community_2029" || body.p_intent !== "תגובה"
-        || !(body.p_target_type === "home" && body.p_target_id === "community"
-          || body.p_target_type === "post" && typeof body.p_target_id === "string" && /^[1-9]\d{0,9}$/.test(body.p_target_id))
-        || body.p_title !== null || body.p_gematria_claim !== null || body.p_image_url !== null
-        || !(body.p_parent_id === null || uuid(body.p_parent_id))
-        || typeof body.p_body !== "string" || !body.p_body.trim() || Array.from(body.p_body).length > 6000
-        || !(body.p_author_name === null || typeof body.p_author_name === "string" && body.p_author_name.length <= 200)) return denied();
+      // One shape table for every door (src/lib/community/placeContributionPolicy2029.js): the Community chat and a public post exactly as before, every other place only
+      // when its PLACE_WRITE entry is open. Whether a place is public, a method registered or a picture the writer's own is decided by the database guard, not here.
+      const decision = placeContributionDecision(body, uid, policy.placeRules);
+      if (!decision.ok) return denied();
       publicTarget = body.p_parent_id;
-      if (body.p_target_type === "post") {
+      if (decision.route === "post") {
         // Only a verified PUBLIC post takes a comment: the same public-post boundary the readers use (not a draft, not the forum). Read with the publishable key.
         const key = policy.anonKey || req.headers.get("apikey") || "";
         const boundary = "(tags.is.null,tags.not.ov.{טיוטה,פורום})";
@@ -786,8 +783,8 @@ export function buildPublicReadingWorker(sourceSha, options) {
 
 function buildWorkerSource(sourceSha, { anonKey = "", gaId = "" } = {}) {
   if (!/^[a-f0-9]{40}$/.test(sourceSha)) throw new Error("exact_source_sha_required");
-  return `${publicStorageMedia.toString()}\n${readingTelemetryPath.toString()}\n${readingWebVitalBody.toString()}\n${readingVisitBody.toString()}\n${readingSearchBody.toString()}\n${readingEngagementBody.toString()}\n${registerMeasurementFamilies2029.toString()}\n${readingStorySpec.toString()}\nregisterMeasurementFamilies2029(readingStorySpec());\n${readingVideoSpec.toString()}\nregisterMeasurementFamilies2029(readingVideoSpec());\n${readingNavSpec.toString()}\nregisterMeasurementFamilies2029(readingNavSpec());\n${readingAppHealthSpec.toString()}\nregisterMeasurementFamilies2029(readingAppHealthSpec());\n${readingActionSpec.toString()}\n${readingActionBody.toString()}\n${readingMeasurementPath.toString()}\n${readingMeasurementBody.toString()}\n${verifyReadingPrincipal.toString()}\n${isPublicNameReadingBody.toString()}\n${isPublicNumberReadingBody.toString()}\n${verifyReadingAdmin.toString()}\n${readingPersonalResponse.toString()}\n${interceptPublicReadingAdminAuth.toString()}\n${interceptOpeningMail.toString()}\n(${installPublicReadingWorker.toString()})(${JSON.stringify({ id: PUBLIC_READING_POLICY_ID,
-    sourceSha, anonKey, gaId: /^G-[A-Z0-9]{5,20}$/.test(gaId) ? gaId : "", reads: PUBLIC_READING_READ_RPCS, getReads: PUBLIC_READING_GET_RPCS, communityFields: COMMUNITY_PUBLIC_FIELDS, communityFeedFields: COMMUNITY_FEED_FIELDS, communityUpload: COMMUNITY_UPLOAD_POLICY })});\n`;
+  return `${publicStorageMedia.toString()}\n${placeContributionDecision.toString()}\n${readingTelemetryPath.toString()}\n${readingWebVitalBody.toString()}\n${readingVisitBody.toString()}\n${readingSearchBody.toString()}\n${readingEngagementBody.toString()}\n${registerMeasurementFamilies2029.toString()}\n${readingStorySpec.toString()}\nregisterMeasurementFamilies2029(readingStorySpec());\n${readingVideoSpec.toString()}\nregisterMeasurementFamilies2029(readingVideoSpec());\n${readingNavSpec.toString()}\nregisterMeasurementFamilies2029(readingNavSpec());\n${readingAppHealthSpec.toString()}\nregisterMeasurementFamilies2029(readingAppHealthSpec());\n${readingActionSpec.toString()}\n${readingActionBody.toString()}\n${readingMeasurementPath.toString()}\n${readingMeasurementBody.toString()}\n${verifyReadingPrincipal.toString()}\n${isPublicNameReadingBody.toString()}\n${isPublicNumberReadingBody.toString()}\n${verifyReadingAdmin.toString()}\n${readingPersonalResponse.toString()}\n${interceptPublicReadingAdminAuth.toString()}\n${interceptOpeningMail.toString()}\n(${installPublicReadingWorker.toString()})(${JSON.stringify({ id: PUBLIC_READING_POLICY_ID,
+    sourceSha, anonKey, gaId: /^G-[A-Z0-9]{5,20}$/.test(gaId) ? gaId : "", reads: PUBLIC_READING_READ_RPCS, getReads: PUBLIC_READING_GET_RPCS, communityFields: COMMUNITY_PUBLIC_FIELDS, communityFeedFields: COMMUNITY_FEED_FIELDS, communityUpload: COMMUNITY_UPLOAD_POLICY, placeRules: PLACE_RULES })});\n`;
 }
 
 // One deadline covers register, install, ready, controller and policy handshake.
