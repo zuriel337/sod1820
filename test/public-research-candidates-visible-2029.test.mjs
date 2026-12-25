@@ -105,9 +105,9 @@ const finding = (n, changes = {}) => ({ id: id(n), created_at: `2026-10-${String
   privacy_scope: "public", status: "approved", value: 1118,
   meta: { ext: { presentation: { statement_role: "research_statement" } } }, ...changes });
 
-function backend(rows, { faulty = false } = {}) {
+function backend(rows, { faulty = false, sources: more = [] } = {}) {
   const calls = [];
-  const sources = [{ id: sourceId, status: "live", channel: "public", contributor_id: ZVI_SOURCE_CONTRIBUTOR_ID }];
+  const sources = [{ id: sourceId, status: "live", channel: "public", contributor_id: ZVI_SOURCE_CONTRIBUTOR_ID }, ...more];
   const client = { from(table) {
     const filters = []; let cap = Infinity; const call = { table, filters }; calls.push(call);
     const request = {
@@ -124,12 +124,15 @@ function backend(rows, { faulty = false } = {}) {
         if (!faulty || table === "channel_updates") for (const [operation, key, value] of filters) {
           if (operation === "eq") result = result.filter((row) => row[key] === value);
           if (operation === "in") result = result.filter((row) => value.includes(row[key]));
+          if (operation === "or" && key.startsWith("source_contributor_id.is.null,")) {
+            result = result.filter((row) => row.source_contributor_id == null || row.source_contributor_id !== key.split(".neq.")[1]);
+          }
           if (operation === "or" && key.startsWith("created_at.lt.")) {
             const [, at, cursorId] = /^created_at\.lt\."([^"]+)",and\(created_at\.eq\."[^"]+",id\.lt\.([0-9a-f-]+)\)$/.exec(key);
             result = result.filter((row) => row.created_at < at || (row.created_at === at && row.id < cursorId));
           }
         }
-        result.sort((a, b) => b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id));
+        result.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)) || b.id.localeCompare(a.id));
         return Promise.resolve({ data: result.slice(0, cap), error: null }).then(resolve, reject);
       },
     };
@@ -159,6 +162,25 @@ test("finding pages: verified tier first, then public candidates; status unchang
   assert.doesNotMatch(candidateCall.fields, /source_contributor_id/);
   // Zvi's exact source home is still derived from the admitted live source, never output as an id.
   assert.ok(second.rows.every((row) => !JSON.stringify(row).includes(ZVI_SOURCE_CONTRIBUTOR_ID)));
+});
+
+test("finding pages: a page may leave one contributor out, in both tiers, and every other page stays as it was", async () => {
+  const other = id(901), elsewhere = `channel_updates:${other}`;
+  const rows = [finding(1), finding(2, { status: "candidate" }), finding(3, { source_contributor_id: null, source_ref: elsewhere }),
+    finding(4, { status: "candidate", source_contributor_id: null, source_ref: elsewhere })];
+  const sources = [{ id: other, status: "live", channel: "public", contributor_id: id(77) }], { client, calls } = backend(rows, { sources });
+  const page = await fetchWorldPublicFindingsPage({ client, value: 1118, exceptContributorId: ZVI_SOURCE_CONTRIBUTOR_ID });
+  assert.deepEqual(page.rows.map((row) => row.id), [id(3), id(4)]);
+  const except = `source_contributor_id.is.null,source_contributor_id.neq.${ZVI_SOURCE_CONTRIBUTOR_ID}`;
+  const asked = (list, table) => list.filter((call) => call.table === table).flatMap((call) => call.filters).some(([, value]) => value === except);
+  assert.ok(asked(calls, "world_contributor_research_v1"), "left out by the database, so a page is never filled with rows that will not be shown");
+  assert.ok(!asked(calls, "research_objects"), "the table has no such column");
+  const plain = backend(rows, { sources });
+  assert.deepEqual((await fetchWorldPublicFindingsPage({ client: plain.client, value: 1118 })).rows.map((row) => row.id), [id(1), id(3), id(2), id(4)]);
+  assert.ok(!asked(plain.calls, "world_contributor_research_v1"));
+  for (const wrong of [{ exceptContributorId: "צבי" }, { exceptContributorId: ZVI_SOURCE_CONTRIBUTOR_ID, contributorId: ZVI_SOURCE_CONTRIBUTOR_ID }]) {
+    await assert.rejects(fetchWorldPublicFindingsPage({ client, value: 1118, ...wrong }), /invalid_public_discovery_page/);
+  }
 });
 
 test("finding pages: a faulty upstream cannot leak private, person_only or dossier candidates", async () => {

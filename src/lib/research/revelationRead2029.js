@@ -25,10 +25,14 @@ const saidOf = (focus) => [...focus.codes.slice(0, 2).map((code) => ({ code })),
 const insideOf = ({ code, phrase }, number) => { const word = String(code || phrase).replace(/[^\p{L} ]/gu, "_"), near = word.replace(/_/g, "."), beside = `${near}[^0-9]{0,60}\\\\m${number}\\\\M|\\\\m${number}\\\\M[^0-9]{0,60}${near}`; return query("posts", { select: POST, order: "date.asc", limit: "80", and: `(content.like."*${word}*"${phrase ? `,content.match."${beside}"` : ""},or(${publicPostOnlyFilter()}))` }); };
 const ciphersOf = (test) => query("els_records", { select: CIPHER, status: "eq.published", visibility: "eq.public", limit: "12", ...test });
 
+// הממצאים של צבי, כשורות וכנושאים שנפתחו מהם בלבד, אינם עולים על הציר. הם נשארים בבתיהם: דף המספר, דף הנושא ודף החוקר.
+const OFF_AXIS = "צבי (OPOC)", offAxis = (card) => [card.findings?.writer, card.created_by].filter(Boolean).every((name) => name === OFF_AXIS) && Boolean(card.created_by);
+// הודעה שמצטטת שמות פנימיים של המערכת היא הערת עבודה, ולא תיעוד. היא נשארת בכתובת שלה.
+const workNote = (row) => /\b(?:channel_updates|research_objects|gallery_images|els_records|topic_cards|work_log)\b/.test(String(row.text || ""));
 /** דף אחד של ממצאי החוקרים, מהקורא הציבורי הקיים: הוא קובע מה מותר להציג ובאיזה מעמד. */
 export async function readRevelationFindings2029(number, cursor = null) {
-  const [{ fetchWorldPublicFindingsPage }, { getPublicResearchClient }] = await Promise.all([import("./worldPublicFindingReader.js"), import("./researchViewMode.js")]);
-  return fetchWorldPublicFindingsPage({ client: getPublicResearchClient(), value: number, cursor, pageSize: 50, numberMaterial: true });
+  const [{ fetchWorldPublicFindingsPage }, { getPublicResearchClient }, { ZVI_SOURCE_CONTRIBUTOR_ID }] = await Promise.all([import("./worldPublicFindingReader.js"), import("./researchViewMode.js"), import("./worldZviApprovedFindings2029.js")]);
+  return fetchWorldPublicFindingsPage({ client: getPublicResearchClient(), value: number, cursor, pageSize: 50, numberMaterial: true, exceptContributorId: ZVI_SOURCE_CONTRIBUTOR_ID });
 }
 const WAIT = 6e3, soon = (reading) => { let clock; return Promise.race([reading, new Promise((_, fail) => { clock = setTimeout(fail, WAIT, new Error("late")); })]).finally(() => clearTimeout(clock)); }; // מקור איטי אינו מעכב את הציר
 const pageOf = (page) => ({ rows: page?.rows || [], cursor: page?.hasMore ? page.nextCursor : null });
@@ -42,12 +46,13 @@ export async function moreRevelation2029(axis, findings) {
 export async function readRevelation2029(readRows, number, { stage = () => {}, findings = null } = {}) {
   const missing = [], found = findings ? soon(findings(number)).then(pageOf).catch(() => { missing.push("ממצאי החוקרים"); return pageOf(null); }) : pageOf(null), safe = (name, path) => readRows(path).catch((error) => { if (error?.name === "AbortError") throw error; missing.push(name); return []; });
   stage("קורא את התיעודים, הנושאים וההודעות");
-  const [cards, pictures, numbered, messages] = await Promise.all([
+  const [listed, pictures, numbered, spoken] = await Promise.all([
     safe("הנושאים", query("topic_cards_public", { select: "id,slug,title,subtitle,numbers,findings,image_ids,status,created_by,approved_at,quality,meter_score,highlight_numbers", status: "eq.approved", numbers: `cs.{${number}}`, order: "approved_at.asc" })),
     safe("התיעודים", query("gallery_images", { select: PICTURE, published: "eq.1", min_tier: "eq.0", curator_hidden: "not.is.true", and: `(or(primary_value.eq.${number},all_values.cs.{${number}}),${SHOWN})`, order: "id.asc", limit: "200" })),
     safe("הצפנים", ciphersOf({ or: `(primary_number.eq.${number},skip_distance.eq.${number})` })),
     safe("ההודעות", query("channel_updates", { select: MESSAGE, status: "eq.live", page_only: "eq.false", group_source_intake_public: "eq.false", text: `like.*${number}*`, order: "created_at.asc", limit: "40" })),
   ]);
+  const cards = listed.filter((card) => !offAxis(card)), messages = spoken.filter((row) => !workNote(row));
   const focus = revelationFocus2029(number, cards);
   stage("מוצא את הפוסטים והצפנים שהמחקר קרא להם בשם");
   const said = saidOf(focus);
