@@ -443,6 +443,8 @@ export default function NowPublications2029({ feed, onOpen, timeMode, compact = 
         </div>
       </details>
       {chosenSource || secondaryActive ? <button type="button" className="now337-clear" onClick={clear}>הצג הכול</button> : null}
+      {/* Always here, whether the pulse answered or not. */}
+      <a className="now337-stats" href="/stats" onClick={e => { if (onOpen && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) { e.preventDefault(); onOpen("/stats"); } }}>סטטיסטיקה</a>
       <span className="now337-state" role="status" data-busy={initialLoading || additionalLoading ? "" : undefined}>{initialLoading ? "טוען פרסומים…" : additionalLoading ? "קורא עוד פרסומים…" : fresh ? `${fresh} חדשים` : ""}</span>
     </div>
     {sourceKey === "channel:site-news" && <SiteNewsHistory />}
