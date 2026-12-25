@@ -8,7 +8,9 @@
   & .nk {
     --k-leaf: linear-gradient(180deg, #a96d12 6%, #d9a53c 40%, #7c4600 70%, #c89332 96%);
     --rf-g: var(--gold); --rf-edge: var(--k-hair); --rf-muted: var(--k-soft); --rf-glass: var(--bg);
-    --rf-pane: var(--k-lift); --rf-mist: var(--k-hair); --rf-purple: #7a46b8;
+    --rf-pane: var(--k-lift); --rf-mist: var(--k-soft); --rf-purple: #7a46b8;
+    /* the site theme paints every button on this page with --panel/--line/--fg; inside the room those are the room's own */
+    --panel: transparent; --line: var(--k-hair);
     margin-inline: -10px; padding: 12px 10px 16px; border-radius: 18px; background: var(--bg); color: var(--fg);
   }
   & .nk-scroll { --fg: #161c48; --bg: #fbf6e9; --gold: #8d4f00; --k-soft: #55536c; --k-lift: #fffdf7; --k-hair: #8d4f0033; }
@@ -31,6 +33,9 @@
   & .nk :is(button, a, input) { background: transparent; border: 0; box-shadow: none; }
   & :where(.nk) :is(button, a, input) { border-radius: 0; padding: 0; text-decoration: none; }
   & .nk button { cursor: pointer; min-height: 44px; }
+  & .nk :is(.nk-link, .nk-active-acts button, .nk-search button, .nk-tools :is(button, select), .nk-ident button:last-child) { --fg: var(--gold); }
+  & .nk :is(.nk-facets button, .nk-sub button) { --fg: var(--k-soft); }
+  & .nk input { --panel: var(--k-lift); }
   & .nk-head { text-align: center; }
   & .nk-note { color: var(--k-soft); padding: 14px 0; text-align: center; }
   & .nk h4 { margin: 14px 0 2px; font-size: 14px; font-weight: 700; color: var(--gold); }
@@ -40,6 +45,7 @@
   & .nk-ident b { font-size: 19px; color: var(--fg); }
   & .nk-ident small { display: inline; color: var(--gold); }
   & .nk-pulse { text-align: center; }
+  & .nk .rf-signals b { color: var(--fg); }
   & .nk-search form { display: flex; gap: 8px; border-bottom: 1px solid var(--k-hair); }
   & .nk-search input { flex: 1; min-height: 44px; font-size: 16px; color: var(--fg); }
   & .nk-search form button { color: var(--gold); font-weight: 700; padding: 0 10px; }
@@ -94,7 +100,7 @@
   & .nk-strip a { flex: 0 0 auto; }
   & .nk-strip img { width: 96px; height: 96px; object-fit: cover; border-radius: 10px; display: block; }
   & .nk-raziel p { text-align: center; color: var(--fg); }
-  & .nk-raziel .nk-primary { display: block; width: 100%; min-height: 48px; margin-block: 8px; border-radius: 999px; background: linear-gradient(135deg, #6d3bb5, #4a2a86); color: #fff; font-weight: 700; }
+  & .nk-raziel .nk-primary { --fg: #fff; display: block; width: 100%; min-height: 48px; margin-block: 8px; border-radius: 999px; background: linear-gradient(135deg, #6d3bb5, #4a2a86); color: #fff; font-weight: 700; }
   & .nk-raziel .nk-link { text-align: center; }
   & .nk-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 14px; border-top: 1px solid var(--k-hair); }
   & .nk-tools :is(.rf-lenses, .rf-ops) { display: contents; }
@@ -144,9 +150,9 @@
 
   /* ——— 3 · עץ המספר החי ——— */
   & .nk-canopy { position: relative; }
-  & .nk-canopy svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  & .nk-canopy path { stroke: #6d8f6c; stroke-opacity: .28; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
-  & .nk-canopy path.live { stroke: #c08a1e; stroke-opacity: 1; stroke-width: 3; stroke-dasharray: 100; animation: nk-sap .8s ease-out both; }
+  & .nk-canopy > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  & .nk-canopy > svg path { stroke: #6d8f6c; stroke-opacity: .28; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+  & .nk-canopy > svg path.live { stroke: #c08a1e; stroke-opacity: 1; stroke-width: 3; stroke-dasharray: 100; animation: nk-sap .8s ease-out both; }
   & .nk .nk-fruit { position: absolute; transform: translateX(-50%); min-height: 0; padding-inline: 2px; }
   & .nk-fruit .nk-gem { border-radius: 50% 50% 50% 8px; padding: 5px; box-sizing: border-box; background: var(--k-lift); box-shadow: 0 0 0 1px var(--k-hair), 0 4px 10px #17322622; }
   & .nk-fruit :is(.nk-method-name, b) { padding-inline: 3px; background: #eef4eacc; }

@@ -78,10 +78,9 @@ function Dial({p}) {
   const shown = atEntry(p, 20)
   const rings = [shown.slice(0, 12), shown.slice(12)]
   const idx = rings.map(r => r.findIndex(m => m.methodKey === p.methodKey))
-  const turns = [
-    useTurn(idx[0] < 0 || !rings[0].length ? null : -idx[0] * 360 / rings[0].length),
-    useTurn(idx[1] < 0 || !rings[1].length ? null : -idx[1] * 360 / rings[1].length),
-  ]
+  // the chosen jewel stands at the crown's tip; the other ring sits half a step off, so nothing hides behind it
+  const place = r => !rings[r].length ? null : idx[r] >= 0 ? -idx[r] * 360 / rings[r].length : 180 / rings[r].length
+  const turns = [useTurn(place(0)), useTurn(place(1))]
   const tilt = e => {
     if (e.pointerType !== 'mouse') return
     const box = disc.current.getBoundingClientRect()
