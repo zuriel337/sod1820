@@ -4,6 +4,8 @@
 // (name_reading_hold_v1 / name_reading_finish_v1 / ai_usage): another key suffix, not another counter. Pure module: no I/O, no Deno, unit-testable in node.
 import { isOwnerName } from "../../../src/lib/publicIdentity.js";
 import { computedSumClaim, unsupportedSourceClaim } from "./readingGuard.js";
+import { insertVerses, labelPhrases } from "./readingVerses.js";
+export { pickReadingVerses, verseFilter, versesBlock } from "./readingVerses.js";
 
 export const NUMBER_READING_CONTRACT = "number-ai-v1";
 export const NUMBER_READING_KIND = "number";
@@ -80,6 +82,10 @@ export function buildNumberFacts({ subject, methods, parallels, note }) {
   return parts.join(" ").slice(0, NUMBER_READING_LIMITS.factChars);
 }
 
+const nrFacts = (source, parallels, mode) => buildNumberFacts({ ...source, parallels: mode === "deep" ? parallels : parallels.slice(0, NUMBER_READING_REGULAR_PHRASES) });
+// The same facts once the server knows the method of each phrase (fn_number_lookup rows): the plain value first, the rest labelled.
+export const numberFactsByMethod = (request, rows) => nrFacts(request.source, labelPhrases(request.source.parallels, rows), request.mode);
+
 // parse → { legacy:true } (not this contract: the old admin-only shape keeps its path unchanged) | { ok:false, error } | { ok:true, request }
 export function parseNumberReadingRequest(body) {
   if (nrPlain(body?.kind) !== NUMBER_READING_KIND) return { legacy: true };
@@ -123,7 +129,9 @@ export function parseNumberReadingRequest(body) {
   const root = String(raw.root);
   const subject = expression && !/^\d+$/.test(expression) ? `${expression} (${root})` : root;
   const note = crossings.length ? `התכנסויות שהוצגו: ${crossings.join(", ")}.` : "";
-  return { ok: true, request: Object.freeze({ subject, root: raw.root, facts: buildNumberFacts({ subject, methods, parallels: body.mode === "deep" ? parallels : parallels.slice(0, NUMBER_READING_REGULAR_PHRASES), note }), again: body.again, mode: body.mode }) };
+  const source = Object.freeze({ subject, methods, parallels, note });
+  return { ok: true, request: Object.freeze({ subject, root: raw.root, facts: nrFacts(source, parallels, body.mode), again: body.again, mode: body.mode, source,
+    phrases: Object.freeze([...(expression && !/^\d+$/.test(expression) ? [expression] : []), ...parallels]) }) };
 }
 
 export const NUMBER_READING_CUT_NOTE = "הניתוח הגיע לאורך המרבי ונעצר בסוף משפט שלם.";
@@ -163,7 +171,7 @@ export const NUMBER_READING_STYLE = "\n\nסגנון חובה לניתוח מספ
 
 // The regular reading is short and focused; the deep reading keeps the style alone.
 export const NUMBER_READING_SHORT = "\n9. שלוש פסקאות קצרות בלבד, כ־150 עד 200 מילים. בחר את שני החיבורים החזקים ואל תעבור על כל הרשימה.\n" +
-  "10. אל תצטט פסוק ואל תייחס אמירה למקור. מספרים בספרות ורק כפי שנכתבו בבקשה, לא במילים.\n" +
+  "10. פסוק מצטטים רק בסימן שלו. מספרים בספרות ורק כפי שנכתבו בבקשה, לא במילים.\n" +
   "11. חיבור חלש פשוט משמיטים; אין צורך להודיע שאין קשר.";
 export const numberReadingStyle = (request) => NUMBER_READING_STYLE + (numberReadingIsDeep(request) ? "" : NUMBER_READING_SHORT);
 
@@ -229,7 +237,8 @@ const nrPolish = (line) => line.replace(/(^|\s)([והבלמשכ])-(?=[\u05D0-\u0
   .replace(/(^|\s)([ובלמש]?)הספרה (\d{2,})( היא)?/gu, (m, gap, prefix, digits, was) => `${gap}${prefix}המספר ${digits}${was ? " הוא" : ""}`);
 // What the reader sees: plain paragraphs. Heading lines and design marks are removed, and a sentence that breaks a rule is dropped whole. There is no second
 // model call (ZURIEL 25.12.2026): when less than half of the text is left the answer is not good enough (null) and no unit is spent.
-export function filterNumberReading(value, { supplied = "", blocked = () => false, verses = [] } = {}) {
+export function filterNumberReading(value, { supplied = "", blocked = () => false, verses = [], context = "" } = {}) {
+  const known = `${supplied}\n${context}`;
   const words = new Set(String(supplied).match(NR_WORD) || []);
   const askedForOwner = NR_OWNER.test(supplied); // a reader may ask about the name itself
   let all = 0, kept = 0, opening = null;
@@ -240,7 +249,7 @@ export function filterNumberReading(value, { supplied = "", blocked = () => fals
     const sentences = [];
     let dropped = false, broken = false;
     for (const s of plain.split(/(?<=[.!?׃])\s+/u)) {
-      const good = !nrForeign(s, words) && !NR_ABOUT_READER.test(s) && !NR_INSIDE.test(s) && (askedForOwner || !NR_OWNER.test(s)) && !blocked(s) && !unsupportedSourceClaim(s, verses) && !computedSumClaim(s);
+      const good = !nrForeign(s, words) && !NR_ABOUT_READER.test(s) && !NR_INSIDE.test(s) && (askedForOwner || !NR_OWNER.test(s)) && !blocked(s) && !unsupportedSourceClaim(s, verses, known) && !computedSumClaim(s, known);
       all += s.length;
       // The sentence it leaned on is gone: the whole paragraph would read broken, so it goes.
       if (good && dropped && NR_LEANS.test(s)) broken = true;
@@ -253,7 +262,7 @@ export function filterNumberReading(value, { supplied = "", blocked = () => fals
     kept += sentences.reduce((n, s) => n + s.length, 0);
     return out;
   });
-  const text = lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  const text = insertVerses(lines.join("\n").replace(/\n{3,}/g, "\n\n").trim(), verses);
   return { text, all, kept: opening === false && (NR_POINTS_BACK.test(text) || NR_LEANS.test(text)) ? 0 : kept };
 }
 export function cleanNumberReading(value, rules) {

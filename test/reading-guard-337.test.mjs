@@ -2,6 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { computedSumClaim, unsupportedSourceClaim } from "../supabase/functions/_shared/readingGuard.js";
+import { hebrewNumeral, labelPhrases, pickReadingVerses, insertVerses } from "../supabase/functions/_shared/readingVerses.js";
 import { cleanNumberReading, numberReadingModelOptions, numberReadingStyle, parseNumberReadingRequest } from "../supabase/functions/_shared/numberReading.js";
 
 const VERSE = "והיה צדק אזור מתניו והאמונה אזור חלציו";
@@ -9,9 +10,9 @@ const VERSE = "והיה צדק אזור מתניו והאמונה אזור חל�
 test("a claim about a verse goes unless it quotes supplied words", () => {
   const wrong = "הביטוי \"אזור חלציו\" מזכיר את הפסוק על המשיח שהצדק יהיה אזור חלציו, ולכן הוא קרוב במיוחד למשיח עצמו.";
   assert.equal(unsupportedSourceClaim(wrong), true);
-  assert.equal(unsupportedSourceClaim(wrong, [VERSE]), true, "quoting a two-word phrase of the verse does not verify what is said about it");
-  assert.equal(unsupportedSourceClaim(`כמו שנאמר בפסוק "${VERSE}".`, [VERSE]), false);
-  assert.equal(unsupportedSourceClaim("בפסוקים רבים \"צמח\" מכוון אל המשיח, כמו \"הנה איש צמח שמו\".", [VERSE]), true);
+  assert.equal(unsupportedSourceClaim(wrong, [{ mark: "א", text: VERSE }]), true, "quoting a two-word phrase of the verse does not verify what is said about it");
+  assert.equal(unsupportedSourceClaim(`כמו שנאמר בפסוק "${VERSE}".`, [{ mark: "א", text: VERSE }]), false);
+  assert.equal(unsupportedSourceClaim("בפסוקים רבים \"צמח\" מכוון אל המשיח, כמו \"הנה איש צמח שמו\".", [{ mark: "א", text: VERSE }]), true);
   for (const plain of ["השם יהוה הוא השם הקדוש ביותר בתורה.", "זהו פירוש אפשרי ולא קביעה.", "שם שנתן ליעקב לפי המסורת."]) assert.equal(unsupportedSourceClaim(plain), false, plain);
 });
 
@@ -35,4 +36,27 @@ test("the regular reading is short, without reasoning tokens; the deep reading i
     number_request: { root: 358, expression: "משיח", methods: [{ key: "רגיל", value: 358 }], parallels: ["א א", "ב ב", "ג ג", "ד ד", "ה ה", "ו ו"] } });
   assert.ok(!parseNumberReadingRequest(body("regular")).request.facts.includes("ה ה"));
   assert.ok(parseNumberReadingRequest(body("deep")).request.facts.includes("ו ו"));
+});
+
+test("supplied material stays quotable: a verse mark, and a digit sum that the research definition states", () => {
+  assert.equal(unsupportedSourceClaim("כמו בפסוק {א} בספר.", [{ mark: "א", text: VERSE }]), false);
+  assert.equal(unsupportedSourceClaim("כמו בפסוק {ב} בספר.", [{ mark: "א", text: VERSE }]), true);
+  assert.equal(unsupportedSourceClaim("״הנה איש צמח שמו״ מתחבר לכאן.", []), true, "a quotation from memory");
+  const definition = "358 = 3+5+8: תהליך ההתפתחות — שלוש ועוד חמש שווה שמונה";
+  assert.equal(computedSumClaim("זהו תהליך: שלוש ועוד חמש שווה שמונה.", definition), false);
+  assert.equal(computedSumClaim("חיבור הספרות מלמד על התפתחות.", definition), false);
+  assert.equal(computedSumClaim("ארבע ועוד חמש שווה תשע.", definition), true);
+});
+
+test("verses: shortest whole-word match, glued words are not quoted, numerals in letters", () => {
+  const rows = [
+    { book: "זכריה", chapter: 6, verse: 12, text: "הנה איש צמח שמו ומתחתיו יצמח", ragil: 1 },
+    { book: "בראשית", chapter: 32, verse: 24, text: "ויקחם ויעברם אתהנחל ויעבר אתאשרלו", ragil: 2212 },
+    { book: "שמות", chapter: 1, verse: 20, text: "וייטב אלהים למילדת וירב העם ויעצמו מאד", ragil: 2212 },
+  ];
+  const picked = pickReadingVerses(rows, { phrases: ["צמח", "איש צמח"], root: 2212 });
+  assert.deepEqual(picked.map((v) => [v.mark, v.ref]), [["א", "זכריה ו, יב"], ["ב", "שמות א, כ"]]);
+  assert.deepEqual([hebrewNumeral(15), hebrewNumeral(16), hebrewNumeral(176)], ["טו", "טז", "קעו"]);
+  assert.equal(insertVerses("ראו ״{א}״ כאן", picked), "ראו ״הנה איש צמח שמו ומתחתיו יצמח״ (זכריה ו, יב) כאן");
+  assert.deepEqual(labelPhrases(["ב ב", "א א"], [{ phrase: "ב ב", method: "גדול" }, { phrase: "א א", method: "רגיל" }]), ["א א", "ב ב (בשיטת גדול)"]);
 });

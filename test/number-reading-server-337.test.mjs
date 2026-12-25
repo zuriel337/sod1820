@@ -20,7 +20,7 @@ const edgePath = new URL("../supabase/functions/ai-analyze/index.ts", import.met
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 
 // ── fake world ────────────────────────────────────────────────────────────────────────────────────────────────────────
-const world = { gate: null, gateCalls: [], rpcCalls: [], models: [], modelBodies: [], tokenRows: [], modelHeaders: [], lookupRows: [], profiles: {}, metatron: 0, sim: false, usage: new Map(), quotaChecks: [], authUser: null, role: "user", budgetHolds: [], budgetSettles: [] };
+const world = { gate: null, gateCalls: [], rpcCalls: [], models: [], modelBodies: [], tokenRows: [], modelHeaders: [], lookupRows: [], profiles: {}, metatron: 0, sim: false, usage: new Map(), quotaChecks: [], verseReads: [], verseRows: null, authUser: null, role: "user", budgetHolds: [], budgetSettles: [] };
 // Stateful stand-in for ai_quota_check / the gate budget (same rules as the live function: admin and an empty identity are not limited; the unit is taken atomically).
 const spendUnit = (identity, tier, limit) => {
   if (!identity) return { allowed: true, used: 0, limit: null, tier: "unknown" };
@@ -93,6 +93,7 @@ globalThis.fetch = async (input, init = {}) => {
     world.countReads.push(url);
     return new Response("[]", { status: world.phraseCount === null ? 500 : 206, headers: world.phraseCount === null ? {} : { "content-range": `0-0/${world.phraseCount}` } });
   }
+  if (url.includes("/rest/v1/tanach_verses")) { world.verseReads.push(url); return jsonResponse(world.verseRows ?? []); }
   if (url.includes("/rest/v1/ai_token_log")) { world.tokenRows.push(body); return jsonResponse([{ id: world.tokenRows.length }]); }
   if (url.includes("/rpc/op_trace_")) return jsonResponse({ trace_id: "00000000-0000-4000-8000-000000000001", root_span_id: "00000000-0000-4000-8000-000000000002" });
   if (url.includes("generativelanguage.googleapis.com")) {
@@ -140,7 +141,7 @@ test.after(() => { globalThis.fetch = realFetch; });
 
 const reset = (patch = {}) => {
   Object.assign(world, { nameRpc:null, noHold:false, lostReply:false, pending:new Map(), gate: null, gateCalls: [], rpcCalls: [], models: [], modelBodies: [], modelHeaders: [], tokenRows: [], metatron: 0, context: null, phraseCount: 49, countReads: [],
-    lookupRows: { default: lookup("כוס יין", "מי ימלוך", "ליקוי", "יוסף", "המלכה ליהוה") }, profiles: {}, sim: false, usage: new Map(), quotaChecks: [], authUser: null, role: "user", serviceBudget: null, budgetHolds: [], budgetSettles: [] }, patch);
+    lookupRows: { default: lookup("כוס יין", "מי ימלוך", "ליקוי", "יוסף", "המלכה ליהוה") }, profiles: {}, sim: false, usage: new Map(), quotaChecks: [], verseReads: [], verseRows: null, authUser: null, role: "user", serviceBudget: null, budgetHolds: [], budgetSettles: [] }, patch);
 };
 // The platform sets cf-connecting-ip on every request (live logs, 6,170/6,170); a test passes null to simulate its absence.
 const call = async (body, headers = {}) => {
@@ -239,7 +240,8 @@ test("handler: a guest number reading — closed shape, lock flag, visitor + add
   assert.match(world.modelBodies[0].messages[0].content, /ערך לפי שיטה \(מאומת\): רגיל=376 · מילוי=600\./);
   assert.match(world.modelBodies[0].messages[0].content, /ביטויים נוספים באותו ערך: כוס יין, מי ימלוך\./);
   assert.doesNotMatch(world.modelBodies[0].messages[0].content, /עד כ־450 מילים/, "a guest gets the same full reading as an account");
-  assert.match(world.modelBodies[0].messages[0].content, /אין הגבלת אורך/);
+  assert.match(world.modelBodies[0].messages[0].content, /באורך שנקבע לניתוח מספר/);
+  assert.doesNotMatch(world.modelBodies[0].messages[0].content, /אין הגבלת אורך/, "the regular reading is short for everyone");
   assert.equal(world.metatron, 1, "the existing knowledge-treasury context is still read for a number reading");
   assert.equal(world.usage.get("v:v-n1~num:n"), 1);
   assert.equal(world.usage.get("ip:203.0.113.50~num:n"), 1);
@@ -548,4 +550,20 @@ test("stream: Gemini answers as one event, written once; without the header noth
   reset({ sim: true, models: [{ text: FULL }] });
   assert.equal((await call(numBody(), { "cf-connecting-ip": "203.0.113.84" })).analysis, FULL);
   assert.equal(world.modelBodies[0].stream, undefined);
+});
+
+test("handler: canonical verses and phrase methods reach the model; a verse mark becomes the exact text and its place", async () => {
+  const verse = { book: "ישעיהו", chapter: 11, verse: 5, text: "והיה צדק אזור מתניו והאמונה אזור חלציו", ragil: 1 };
+  reset({ sim: true, models: [{ text: FULL + " כך כתוב בנביא: {א} והוא משלים את התמונה. הפסוק אומר שהצדק הוא הגיבור של הדור." }] });
+  world.verseRows = [verse];
+  world.lookupRows[376] = [{ phrase: "כוס יין", method: "רגיל" }, { phrase: "מי ימלוך", method: "מילוי" }];
+  const body = numBody();
+  body.number_request.parallels = ["מי ימלוך", "כוס יין", "אזור חלציו"];
+  const res = await call(body, { "cf-connecting-ip": "203.0.113.77" });
+  const sent = world.modelBodies[0].messages[0].content;
+  assert.match(sent, /ביטויים נוספים באותו ערך: כוס יין, אזור חלציו, מי ימלוך \(בשיטת מילוי\)\./);
+  assert.match(sent, /\{א\} ישעיהו יא, ה \(יש בו ״אזור חלציו״\): והיה צדק/);
+  assert.ok(res.analysis.includes("״והיה צדק אזור מתניו והאמונה אזור חלציו״ (ישעיהו יא, ה)"), res.analysis);
+  assert.ok(!res.analysis.includes("הגיבור של הדור"), "a claim about a verse with no mark and no quotation goes");
+  assert.equal(world.verseReads.length, 1);
 });

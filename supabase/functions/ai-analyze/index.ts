@@ -13,7 +13,7 @@ import { readElsRazielReadingContext, elsRazielReadingText } from "../_shared/el
 import { verifyFunctionalPreviewIdentity } from "../_shared/functionalPreviewIdentity.js";
 import { NAME_DOMAINS, NAME_READING_CONTRACT, NAME_READING_FLAG, NAME_READING_MAX_MODEL_CALLS, parseNameReadingRequest, loadNameReadingEvidence, formatNameReadingFacts, nameReadingAllowances, publicNameReadingEvidence, nameReadingViolations, nameReadingLabels, nameContentRetryInstruction, NAME_READING_QUOTA, NAME_READING_QUOTA_MESSAGES, nameReadingBudgetKey, nameReadingDailyLimit } from "../_shared/nameReading.js";
 import { readPersonalMemoryPolicy, gatePersonalContext, PERSONAL_MEMORY_CLOSED } from "../_shared/personalMemoryPolicy.js";
-import { NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit, numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences, numberReadingModelOptions, cleanNumberReading, numberContextFacts, numberReadingStyle, NUMBER_READING_BASE, NUMBER_READING_HINT, readerFacts } from "../_shared/numberReading.js";
+import { NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit, numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences, numberReadingModelOptions, cleanNumberReading, numberContextFacts, numberReadingStyle, numberFactsByMethod, pickReadingVerses, verseFilter, versesBlock, NUMBER_READING_BASE, NUMBER_READING_HINT, readerFacts } from "../_shared/numberReading.js";
 import { numberPreview, readModelStream, streamNumberAnswer, wantsNumberStream } from "../_shared/numberStream.js";
 // ai-analyze — ניתוח AI גנרי. fast=true → Haiku (מהיר, לכלים אינטראקטיביים); אחרת Sonnet (עומק).
 // יושר: מפרש רק עובדות שסופקו, לא מחשב גימטריה, מפריד עובדה מפרשנות, בלי נבואות.
@@ -1181,6 +1181,26 @@ async function fetchMetatronContext(subject: string, ask: string, channel: strin
     if (r.ok) return await r.json();
   } catch { /* fail-open */ }
   return null;
+}
+// Canonical material of one number reading: two bounded reads. A failed read leaves the facts as they came and no verse (the model is told to quote none).
+async function numberReadingMaterial(request: any): Promise<{ facts: string; verses: any[] }> {
+  const none = { facts: request.facts, verses: [] };
+  if (!SB_URL || !SB_SVC) return none;
+  const read = async (path: string, init: RequestInit = {}) => {
+    try {
+      const r = await fetch(`${SB_URL}/rest/v1/${path}`, { ...init, headers: svcHeaders() });
+      return r.ok ? await r.json() : null;
+    } catch { return null; }
+  };
+  const filter = verseFilter(request.phrases, request.root);
+  const [lookup, rows] = await Promise.all([
+    read("rpc/fn_number_lookup?select=phrase,method", { method: "POST", body: JSON.stringify({ p_value: request.root, p_limit: 200 }) }),
+    filter ? read(`tanach_verses?select=book,chapter,verse,text,ragil&or=${encodeURIComponent(filter)}&limit=200`) : null,
+  ]);
+  return {
+    facts: numberFactsByMethod(request, lookup),
+    verses: pickReadingVerses(rows, { phrases: request.phrases, root: request.root, max: numberReadingIsDeep(request) ? 5 : 3, maxChars: numberReadingIsDeep(request) ? 800 : 420 }),
+  };
 }
 // The live count of the number page's own list (getValuePhrasesPage: verified, published, regular method). A failed read is null: no count is stated at all.
 async function publishedPhraseCount(root: number): Promise<number | null> {
@@ -4533,6 +4553,8 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
       ? `כתוב בשלוש התוויות (החוט המשותף / ${nameDomain.label} / מסר): 2 משפטים בחוט המשותף, 2-3 משפטים בשורת התחום, ומשפט אחד ב״מסר״.`
       : (!numReq && wantLong && tier === "anon")
       ? "כתוב ניתוח מלא ומעמיק אך תמציתי — עד כ־450 מילים, ובלי להיעצר באמצע משפט. פְּתח במשמעות חמה וישירה, ואז העמק ושזור את ההתכנסויות כהעשרה."
+      : numReq && !numDeep
+      ? "כתוב קצר וממוקד, באורך שנקבע לניתוח מספר."
       : wantLong
       ? "כתוב ניתוח מלא ומעמיק — אין הגבלת אורך. פְּתח במשמעות חמה וישירה, ואז העמק ושזור את ההתכנסויות/ההצלבות כהעשרה; תן לרעיון לנשום. אל תמתח באופן מלאכותי ואל תחזור על עצמך — עומק אמיתי, לא אריכות."
       : (isCollection ? "כתוב סינתזה שמחברת בין פריטי האוסף — עד 6 משפטים." : "2-4 משפטים.");
@@ -4545,6 +4567,8 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
     let sys = kind === "contact_triage" ? SYSTEM_CONTACT_TRIAGE : baseSystem;
     let mtxVersion: unknown = null;
     let mtxFacts = "";
+    let numVerses: any[] = [];
+    let numContext = "";
     // Name readings skip metatron_context: the name is not sent to a second reader, and the permitted numbers stay exactly the evidence.
     if (kind !== "contact_triage" && !nameReq) {
       const mtxSpanId = crypto.randomUUID();
@@ -4583,7 +4607,11 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
       // A number reading gets the context of its own number and the live count, and its own writing rules (ZURIEL 24.12.2026).
       if (numReq) {
         sys = NUMBER_READING_BASE + numberReadingStyle(numReq);
-        mtxFacts = numberContextFacts(mtx, numReq.root, phraseCount);
+        const material = await numberReadingMaterial(numReq);
+        facts = material.facts;
+        numVerses = material.verses;
+        numContext = numberContextFacts(mtx, numReq.root, phraseCount);
+        mtxFacts = numContext + versesBlock(numVerses);
       }
     }
 
@@ -4674,7 +4702,7 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
     // statement about the reader is dropped whole. null → too little is left; the existing single retry runs, and a second null fails without spending a unit.
     // Shown while it is written: the reader sees only finished sentences that already passed the same rules as the final text.
     const callNumberClean = async (prompt: string) => {
-      const rules = { supplied: numReq!.facts, blocked: (s: string) => !validateNumericOutput(s, permittedNumericTexts).ok };
+      const rules = { supplied: facts, context: numContext, verses: numVerses, blocked: (s: string) => !validateNumericOutput(s, permittedNumericTexts).ok };
       const preview = show && numOptions ? numberPreview(rules) : null;
       const res = (numOptions
         ? await runClaude(model, prompt, maxTokens, sys, false, { ...numOptions, onDelta: preview ? (delta: string) => { const event = preview.push(delta); if (event) show!(event); } : undefined })
