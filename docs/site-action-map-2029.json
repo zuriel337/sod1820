@@ -3020,6 +3020,7 @@
    ],
    "tests": [
     "test/admin-home-dock-2029.browser.mjs",
+    "test/admin-place-approvals-337.browser.mjs",
     "test/adsense-gating-2029.test.mjs",
     "test/ahavat-centered-actions-2029.browser.test.mjs",
     "test/ahavat-compact-source-return-2029.browser.test.mjs",
@@ -3029,8 +3030,7 @@
     "test/ahavat-letter-guided-exploration-2029.browser.test.mjs",
     "test/ahavat-letter-source-comparison-2029.browser.test.mjs",
     "test/ahavat-letter-spatial-acceptance-2029.browser.test.mjs",
-    "test/ahavat-letter-visual-workspace-2029.browser.test.mjs",
-    "test/ahavat-parasha-letter-atlas-2029.browser.test.mjs"
+    "test/ahavat-letter-visual-workspace-2029.browser.test.mjs"
    ]
   },
   {
@@ -9050,6 +9050,7 @@
     "src/pages/AdminCenter2029Page.jsx"
    ],
    "rpcs": [
+    "add_contribution",
     "admin_2029_analytics",
     "admin_ai_cost",
     "admin_ai_pulse",
@@ -9058,6 +9059,7 @@
     "admin_command_center",
     "admin_community_verification_v1",
     "admin_entries_daily",
+    "admin_pending_contributions",
     "admin_real_traffic",
     "admin_realtime_now",
     "admin_recommendation_review",
@@ -9068,20 +9070,30 @@
     "admin_user_journey",
     "admin_users_overview",
     "ai_signal",
+    "approve_contribution",
     "award_share_credit",
     "claim_daily_credit",
     "claim_my_founding_grants",
     "claim_research_lead",
     "claim_wa_activity_credits",
+    "community_anchor_merge_v1",
+    "community_claimed_contributors",
+    "community_feed_page_v2",
+    "community_like_anchor_v1",
+    "community_reply_counts",
+    "community_thread_updates",
+    "community_verified_user_ids_v1",
     "get_work_log_current",
     "ingest_event",
     "link_identity",
     "link_visitor_identity",
+    "moderate_contribution",
     "notification_prefs_guest_get_v1",
     "record_referral",
     "research_pulse_2029",
     "research_state_apply_ops_v1",
-    "research_state_snapshot_v1"
+    "research_state_snapshot_v1",
+    "toggle_contribution_reaction"
    ],
    "writes": [
     "channel_updates.insert",
@@ -9220,7 +9232,8 @@
     "/book/:slug",
     "/book/:slug/*",
     "/code",
-    "/community/researcher/:slug"
+    "/community/researcher/:slug",
+    "/admin"
    ],
    "tests": [
     "test/community-actions-reply-inline-2029.browser.mjs",
@@ -9230,7 +9243,7 @@
     "test/community-first-upload-lazy-storage-2029.browser.mjs",
     "test/community-history-handoff-337.browser.mjs",
     "test/community-publish-media-reactions-2029.browser.py",
-    "test/personal-replies-community-2029.browser.py"
+    "test/here-one-community-337.browser.mjs"
    ]
   },
   "add_guest_community_message": {
@@ -9735,7 +9748,8 @@
     "/",
     "/community",
     "/post/:slug",
-    "/community/researcher/:slug"
+    "/community/researcher/:slug",
+    "/admin"
    ],
    "tests": [
     "test/community-discussion-337.test.mjs"
@@ -9774,7 +9788,8 @@
     "/book/:slug",
     "/book/:slug/*",
     "/code",
-    "/community/researcher/:slug"
+    "/community/researcher/:slug",
+    "/admin"
    ],
    "tests": []
   },
@@ -9811,7 +9826,8 @@
     "/book/:slug",
     "/book/:slug/*",
     "/code",
-    "/community/researcher/:slug"
+    "/community/researcher/:slug",
+    "/admin"
    ],
    "tests": [
     "test/community-action-row-20261210.browser.mjs",
@@ -9867,7 +9883,8 @@
     "/",
     "/community",
     "/post/:slug",
-    "/community/researcher/:slug"
+    "/community/researcher/:slug",
+    "/admin"
    ],
    "tests": [
     "test/community-discussion-337.test.mjs"
@@ -9944,7 +9961,8 @@
     "/book/:slug",
     "/book/:slug/*",
     "/code",
-    "/community/researcher/:slug"
+    "/community/researcher/:slug",
+    "/admin"
    ],
    "tests": [
     "test/auth-2029.browser.py",
@@ -10005,7 +10023,8 @@
     "/book/:slug",
     "/book/:slug/*",
     "/code",
-    "/community/researcher/:slug"
+    "/community/researcher/:slug",
+    "/admin"
    ],
    "tests": [
     "test/community-action-row-20261210.browser.mjs",
@@ -10067,7 +10086,8 @@
     "/books",
     "/book/:slug",
     "/book/:slug/*",
-    "/community/researcher/:slug"
+    "/community/researcher/:slug",
+    "/admin"
    ],
    "tests": [
     "test/community-verified-badge-2029.test.mjs"
@@ -11016,13 +11036,15 @@
     "/community",
     "/community/chat",
     "/post/:slug",
-    "/community/researcher/:slug"
+    "/community/researcher/:slug",
+    "/admin"
    ],
    "tests": [
     "test/community-discussion-337.browser.mjs",
     "test/community-discussion-337.test.mjs",
     "test/community-dislike-20261115.browser.mjs",
     "test/community-publish-media-reactions-2029.browser.py",
+    "test/here-one-community-337.test.mjs",
     "test/public-reading-full-account-transport.test.mjs",
     "test/writer-community-reuse-2029.browser.py"
    ]
@@ -11135,13 +11157,13 @@
    ],
    "tests": [
     "test/final-preparation-hosted.browser.mjs",
+    "test/here-one-community-337.browser.mjs",
+    "test/here-one-community-337.test.mjs",
     "test/home-loading-preview-continuity-2029.test.mjs",
     "test/number-fullpage-transitions-2029.browser.cjs",
     "test/number-loading-mobile-2029.browser.cjs",
     "test/number-phrase-document-reads-2029.test.mjs",
-    "test/number-progressive-material-2029.browser.cjs",
-    "test/public-canonical-parity-repair.test.mjs",
-    "test/public-reading-production-artifact.test.mjs"
+    "test/number-progressive-material-2029.browser.cjs"
    ]
   },
   "is_phrase_indexable": {
@@ -11878,6 +11900,15 @@
     "test/raziel-ordinary-route-contract.test.mjs"
    ]
   },
+  "admin_pending_contributions": {
+   "routes": [
+    "/admin"
+   ],
+   "tests": [
+    "test/admin-place-approvals-337.browser.mjs",
+    "test/admin-place-approvals-337.test.mjs"
+   ]
+  },
   "admin_real_traffic": {
    "routes": [
     "/admin"
@@ -11922,12 +11953,28 @@
    ],
    "tests": []
   },
+  "approve_contribution": {
+   "routes": [
+    "/admin"
+   ],
+   "tests": [
+    "test/admin-place-approvals-337.browser.mjs"
+   ]
+  },
   "get_work_log_current": {
    "routes": [
     "/admin"
    ],
    "tests": [
     "test/admin-center-2029.test.mjs"
+   ]
+  },
+  "moderate_contribution": {
+   "routes": [
+    "/admin"
+   ],
+   "tests": [
+    "test/admin-place-approvals-337.browser.mjs"
    ]
   }
  },
@@ -11970,7 +12017,7 @@
   "other": {
    "routes": 12,
    "routesWithAnyTest": 11,
-   "rpcs": 71,
+   "rpcs": 77,
    "tableWrites": 36,
    "buttonLabels": 107
   },
