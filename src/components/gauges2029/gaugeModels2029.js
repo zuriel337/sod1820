@@ -3,6 +3,8 @@
 // A part without data is null and its gauge is not offered: never a zero that nobody measured, never a trend that nobody compared.
 import { pulseUsable, recentNumbers2029 } from "../../lib/researchPulse2029.js";
 import { BEHAVIOUR_FLOOR, halfWeekTrends } from "../../lib/weeklyTrend2029.js";
+import { GEM } from "../../lib/gematriaCore.js";
+import { isRegularMethodIdentity } from "../../lib/research/methodIdentity.js";
 
 const whole = n => (Number.isSafeInteger(n) && n >= 0 ? n : null);
 export const he = n => Number(n).toLocaleString("he-IL");
@@ -11,20 +13,62 @@ const addDays = (day, n) => new Date(Date.parse(day + "T00:00:00Z") + n * 864e5)
 export const DAY_NAMES = Object.freeze(["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"]);
 export const MONTH_NAMES = Object.freeze(["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"]);
 
-/** What people did on the site in the last seven days. Events, never people; under the privacy floor there is no figure at all. */
+/** What people did on the site in the last seven days (or the last 24 hours). Every compute event comes from one of the calculators, so it is a search in a calculator. Events, never people; under the privacy floor there is no figure at all. */
 const ACTIVITY = Object.freeze({
-  computes: { label: "חישובי גימטריה", trend: "compute" },
-  els_searches: { label: "חיפושי צופן", trend: null },
+  computes: { label: "חיפושים במחשבונים", trend: "compute" },
+  els_searches: { label: "חיפושים בצופן", trend: null },
 });
-export function activityFacts(pulse, key = "computes") {
+export function activityFacts(pulse, key = "computes", hours = 168) {
   const spec = ACTIVITY[key];
-  if (!spec || !pulseUsable(pulse) || pulse.hours !== 168) return null;
+  if (!spec || !pulseUsable(pulse) || pulse.hours !== hours) return null;
   const floor = whole(pulse.threshold?.events) || BEHAVIOUR_FLOOR, value = whole(pulse.totals?.human?.[key]);
   if (value === null || value < floor) return null;
   // The server's own two halves of the same week. They must add up to the figure beside them, otherwise they are about something else.
   const halves = spec.trend ? halfWeekTrends(pulse).find(t => t.key === spec.trend) : null;
   const same = halves && halves.recent + halves.earlier === value ? { recent: halves.recent, earlier: halves.earlier, dir: halves.dir, pct: halves.pct } : null;
   return { key, label: spec.label, value, halves: same, latestAt: Number.isFinite(Date.parse(pulse.latest_event)) ? pulse.latest_event : null };
+}
+
+/** The searches of the week, the main figure of the site (ZURIEL 337, 24.12.2026): the calculators and the cipher, side by side. Both are whole and separate, so they share one arc. */
+export function searchFacts(pulse, today = null) {
+  const calc = activityFacts(pulse, "computes"), els = activityFacts(pulse, "els_searches");
+  if (!calc || !els) return null;
+  const day = key => activityFacts(today, key, 24)?.value ?? null;
+  return { total: calc.value + els.value, calc: { value: calc.value, today: day("computes") }, els: { value: els.value, today: day("els_searches") } };
+}
+
+/** How many different people calculated or searched the cipher in the window, and how many of them in the last hour. Only when the reader itself counted people: an event is never turned into
+ *  a person here. The field is the proposal of supabase/proposed/researchers-count-337-20261225; until it is applied there is no such gauge. Fewer than five is no figure. */
+export const PEOPLE_FLOOR = 5;
+export function peopleFacts(pulse) {
+  const people = pulseUsable(pulse) && pulse.hours === 168 ? pulse.researchers : null, value = whole(people?.window), hour = whole(people?.hour);
+  if (value === null || value < PEOPLE_FLOOR) return null;
+  return { value, hour: hour !== null && hour >= PEOPLE_FLOOR && hour <= value ? hour : null };
+}
+
+/** Every gematria calculation since the site began to record them. One total, as the reader gives it. */
+export function totalFacts(pulse) {
+  const value = pulseUsable(pulse) ? whole(pulse.history?.gematria_total) : null, since = String(pulse?.history?.gematria_since || "").slice(0, 7);
+  return value >= 1000 && /^\d{4}-\d\d$/.test(since) ? { value, since } : null;
+}
+/** One turn of the thread is a round number of calculations, and the thread has at most six turns. */
+export function turnOf(value) {
+  for (let unit = 10; ; unit *= 10) for (const k of [1, 2, 5]) if (value / (unit * k) <= 6) return unit * k;
+}
+
+/** The latest published expressions, each with the light of its own letters. The value is the site's (ragil); the canonical letters must add up to it, and an expression that was found by another method is not shown under its regular value. */
+export function wordFacts(rows, count = 12) {
+  const seen = new Set(), out = [];
+  for (const row of Array.isArray(rows) ? rows : []) {
+    const phrase = String(row?.phrase || "").trim().replace(/\s+/g, " "), value = whole(Number(row?.ragil));
+    if (!phrase || !value || seen.has(phrase) || (row.other_method && !isRegularMethodIdentity(row.other_method))) continue;
+    seen.add(phrase);
+    const letters = phrase.split(" ").flatMap((word, k) => [...word].filter(c => GEM[c]).map((c, i) => ({ c, v: GEM[c], gap: k > 0 && i === 0 })));
+    if (letters.length < 2 || letters.reduce((s, l) => s + l.v, 0) !== value) continue;
+    out.push({ phrase, value, letters, at: Number.isFinite(Date.parse(row.created_at)) ? row.created_at : null });
+    if (out.length >= count) break;
+  }
+  return out.length ? out : null;
 }
 
 /** The findings of the site, of one number or of one researcher, from findingsModel(). Five stages (independent) and four approval states (exclusive). */
@@ -73,8 +117,13 @@ export function monthFacts(list, now) {
 }
 export const monthLabel = key => `${MONTH_NAMES[Number(key.slice(5)) - 1]} ${key.slice(0, 4)}`;
 
+export const PEOPLE_LIGHTS = 150;
 /** Which gauges have something true to show, in the order the screen asks for them (its own gauge first). */
 export const GAUGE_FORMS = Object.freeze([
+  { id: "searches", name: "חיפושים", needs: f => f.searches },
+  { id: "word", name: "גימטריות אחרונות", needs: f => f.words },
+  { id: "people", name: "חוקרים", needs: f => f.people },
+  { id: "total", name: "מאז ההתחלה", needs: f => f.total },
   { id: "ring", name: "מד טבעתי", needs: f => f.findings },
   { id: "pulse", name: "דופק חי", needs: f => f.days },
   { id: "trend", name: "מגמה", needs: f => f.months || f.activity?.halves },
@@ -86,27 +135,46 @@ export const GAUGE_FORMS = Object.freeze([
 ]);
 export const formsFor = (facts, allowed = GAUGE_FORMS.map(g => g.id)) => [...new Set(allowed)].map(id => GAUGE_FORMS.find(g => g.id === id)).filter(g => g && Boolean(g.needs(facts)));
 
-/** The canonical seat of every gauge: what stands at the top of a screen, and what opens behind it. */
+/** The canonical seat of every gauge: what stands at the top of a screen, and what opens behind it. `reads` answer the top line; `more` is read only when it is opened.
+ *  The site as a whole speaks first about its searches. The rhythm of the community leads only in the community. */
 export const GAUGE_SCREENS = Object.freeze({
-  calculator: { top: "figure", deep: ["trend"], activity: "computes", reads: ["pulse"] },
+  calculator: { top: "figure", deep: ["trend", "searches"], activity: "computes", reads: ["pulse"], more: ["today"] },
   number: { top: "ring", deep: ["stages", "states", "trend"], reads: ["findings", "list"], scope: "number" },
-  els: { top: "figure", deep: [], activity: "els_searches", reads: ["pulse"] },
-  home: { top: "pulse", deep: ["week", "clock", "trend", "stages"], activity: "computes", reads: ["pulse", "rhythm", "findings"], scope: "all" },
-  now: { top: "pulse", deep: ["week", "clock"], activity: "computes", reads: ["pulse", "rhythm"] },
+  els: { top: "figure", deep: ["searches"], activity: "els_searches", reads: ["pulse"], more: ["today"] },
+  home: { top: "searches", stage: ["searches", "people", "total", "ring"], deep: ["word", "people", "total", "trend", "stages"], activity: "computes", reads: ["pulse", "words"], more: ["today", "findings"], scope: "all" },
+  now: { top: "searches", stage: ["searches", "people", "total"], deep: ["word", "people", "total", "trend"], activity: "computes", reads: ["pulse", "words"], more: ["today"] },
   world: { top: "stages", deep: ["states", "ring"], reads: ["findings"], scope: "all" },
   community: { top: "clock", deep: ["week", "pulse"], reads: ["rhythm"] },
   researcher: { top: "stages", deep: ["states", "ring"], reads: ["findings"], scope: "researcher" },
 });
 
+/** What a stage needs beyond the reads of its screen: read only when that scene is the one that was drawn by lot. */
+export const SCENE_READS = Object.freeze({ ring: ["findings"] });
+/** A new scene at every visit, never the one before it. `roll` is a number from 0 up to 1. */
+export function sceneOrder(pool, last, roll) {
+  const first = pool.filter(id => id !== last), at = Math.floor(roll * first.length) % (first.length || 1);
+  return [...first.slice(at), ...first.slice(0, at), ...pool.filter(id => id === last)];
+}
+/** The changing window: a figure, two expressions, a figure, two expressions. Every scene is a true one, and it opens with the searches. */
+export function sceneReel(scenes, words) {
+  const out = [], list = words || [];
+  for (let i = 0; i < Math.max(scenes.length, Math.min(3, Math.ceil(list.length / 2))); i++) {
+    if (scenes[i]) out.push({ id: scenes[i] });
+    for (const k of [2 * i, 2 * i + 1]) if (list[k]) out.push({ id: "word", word: list[k] });
+  }
+  return out;
+}
+
 /** What the weekly line of the site already told and a drawing cannot: the numbers opened most recently (never a count) and the cipher searches of the week. */
 export function pulseAside(pulse) {
   if (!pulseUsable(pulse)) return null;
   const numbers = recentNumbers2029(Array.isArray(pulse.numbers) ? pulse.numbers : []).map(x => x?.n).filter(n => Number.isSafeInteger(n) && n > 0).slice(0, 6), els = activityFacts(pulse, "els_searches");
-  return numbers.length || els ? { numbers, els } : null;
+  return numbers.length || els ? { numbers, els: searchFacts(pulse) ? null : els } : null;
 }
-export function gaugeFacts({ screen, pulse = null, findings = null, list = null, rhythm = null, now = null }) {
+export function gaugeFacts({ screen, pulse = null, findings = null, list = null, rhythm = null, today = null, words = null, now = null }) {
   const spec = GAUGE_SCREENS[screen], days = dayFacts(rhythm);
-  return { activity: spec?.activity ? activityFacts(pulse, spec.activity) : null, findings: findingFacts(findings), days, week: weekFacts(days), clock: clockFacts(rhythm), months: monthFacts(list, now),
+  const latest = wordFacts(words);
+  return { searches: searchFacts(pulse, today), people: peopleFacts(pulse), total: totalFacts(pulse), words: latest, word: latest?.[0] || null, activity: spec?.activity ? activityFacts(pulse, spec.activity) : null, findings: findingFacts(findings), days, week: weekFacts(days), clock: clockFacts(rhythm), months: monthFacts(list, now),
     aside: spec?.reads.includes("pulse") && spec.activity === "computes" ? pulseAside(pulse) : null };
 }
 
@@ -114,6 +182,10 @@ const pct = (a, b) => Math.round(a / b * 100);
 /** One plain sentence per gauge: what a screen reader hears, and what stands under the drawing. */
 export function gaugeSentence(form, f) {
   const x = f.findings, a = f.activity;
+  if (form === "searches") return `${he(f.searches.total)} חיפושים ב־7 הימים האחרונים: ${he(f.searches.calc.value)} במחשבונים ו־${he(f.searches.els.value)} בצופן`;
+  if (form === "word") return `${f.word.phrase} = ${he(f.word.value)} בגימטריה רגילה`;
+  if (form === "people") return `${he(f.people.value)} חקרו במחשבונים ובצופן ב־7 הימים האחרונים${f.people.hour ? `, מהם ${he(f.people.hour)} בשעה האחרונה` : ""}`;
+  if (form === "total") return `${he(f.total.value)} חישובי גימטריה מאז ${monthLabel(f.total.since)}`;
   if (form === "ring") return `${he(x.approved)} מתוך ${he(x.total)} ממצאים אושרו מחקרית`;
   if (form === "stages") { const [all, calc, research, tree, promo] = x.stages.map(s => he(s.count)); return `נקלטו ${all} ממצאים. החישוב אומת ב־${calc}, אושרו מחקרית ${research}, שולבו בעץ ${tree} ופורסמו ${promo}`; }
   if (form === "states") return x.states.filter(s => s.count).map(s => `${he(s.count)} ${s.label}`).join(", ");
@@ -126,6 +198,10 @@ export function gaugeSentence(form, f) {
 }
 /** What is counted, in the reader's words. It stands in the open panel, beside the drawing it explains. */
 export function gaugeNote(form, f) {
+  if (form === "searches") return "כל חישוב במחשבונים וכל חיפוש בצופן נספרים פעם אחת. נספרות פעולות, לא אנשים.";
+  if (form === "word") return "כל קרן היא אות, וגובהה לפי ערכה. מוצגים ביטויים מאומתים שפורסמו באתר, מהחדש לישן.";
+  if (form === "people") { const each = Math.ceil(f.people.value / PEOPLE_LIGHTS); return `כל אור הוא ${each > 1 ? `${he(each)} מבקרים` : "מבקר אחד"}. מי שנכנס משני מכשירים נספר פעמיים. רובוטים אינם נספרים.`; }
+  if (form === "total") return `כל סיבוב של החוט הוא ${he(turnOf(f.total.value))} חישובים.`;
   if (form === "ring") return f.findings.states[1].count ? `הקשת המלאה היא ממצאים שאושרו. הקשת הדקה היא ${he(f.findings.states[1].count)} ממצאים שרק חלק מהראיות שלהם אושרו.` : `הקשת המלאה היא ממצאים שאושרו, ${pct(f.findings.approved, f.findings.total)}% מהם.`;
   if (form === "stages") return "כל עמוד נמדד לבדו מול כל מה שנקלט, ולכן אין לחבר ביניהם.";
   if (form === "states") return "כל ממצא נספר פעם אחת, במצב אחד.";

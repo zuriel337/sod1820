@@ -2,12 +2,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { GAUGE_FORMS, GAUGE_SCREENS, clockFacts, formsFor, gaugeFacts, gaugeNote, gaugeSentence, monthFacts } from "../src/components/gauges2029/gaugeModels2029.js";
+import { GAUGE_FORMS, GAUGE_SCREENS, SCENE_READS, peopleFacts, sceneOrder, sceneReel, totalFacts, turnOf, wordFacts, activityFacts, searchFacts, clockFacts, formsFor, gaugeFacts, gaugeNote, gaugeSentence, monthFacts } from "../src/components/gauges2029/gaugeModels2029.js";
 
 const DIR = new URL("../src/components/gauges2029/", import.meta.url), files = readdirSync(DIR), read = f => readFileSync(new URL(f, DIR), "utf8");
 const STAGES = [["intake", "נקלטו", 21], ["calc", "החישוב אומת", 18], ["research", "אושרו מחקרית", 5], ["tree", "שולבו בעץ", 0], ["promo", "פורסמו", 5]].map(([id, label, count]) => ({ id, label, count }));
 const findings = { ref: "1237", findings: 21, partly: 0, awaiting: 16, noReview: 0, stages: STAGES };
-const pulse = JSON.parse(readFileSync(new URL("./fixtures/pulse-live-shape-20261208.json", import.meta.url), "utf8"));
+const pulse = JSON.parse(readFileSync(new URL("./fixtures/pulse-live-shape-20261208.json", import.meta.url), "utf8")).sample;
 const hours = Array.from({ length: 7 }, () => Array.from({ length: 24 }, (_, h) => (h === 7 ? 9 : 1)));
 const rhythm = { version: 1, after: "2026-10-31", through: "2026-12-24", total: 224, cal: { "2026-12-21": 12, "2026-12-22": 3, "2026-12-24": 12 }, hours };
 
@@ -15,7 +15,7 @@ test("six alternatives or more, each with one name, and every screen names only 
   assert.ok(GAUGE_FORMS.length >= 6);
   assert.equal(new Set(GAUGE_FORMS.map(f => f.name)).size, GAUGE_FORMS.length);
   assert.deepEqual(Object.keys(GAUGE_SCREENS), ["calculator", "number", "els", "home", "now", "world", "community", "researcher"]);
-  for (const s of Object.values(GAUGE_SCREENS)) for (const id of [s.top, ...s.deep]) assert.ok(GAUGE_FORMS.some(f => f.id === id), id);
+  for (const s of Object.values(GAUGE_SCREENS)) for (const id of [s.top, ...(s.stage || []), ...s.deep]) assert.ok(GAUGE_FORMS.some(f => f.id === id), id);
 });
 test("no answer is no gauge: nothing is invented for a reader that failed", () => {
   for (const screen of Object.keys(GAUGE_SCREENS)) assert.deepEqual(formsFor(gaugeFacts({ screen })), []);
@@ -43,7 +43,10 @@ test("a trend by months needs the whole list; one page of it is not a trend", ()
 });
 test("the privacy floor of the pulse is kept: a masked count is no figure, and halves add up to the week", () => {
   const f = gaugeFacts({ screen: "calculator", pulse }).activity;
-  if (f?.halves) assert.equal(f.halves.recent + f.halves.earlier, f.value);
+  assert.equal(f.value, 40);
+  assert.equal(f.halves.recent + f.halves.earlier, f.value);
+  assert.equal(gaugeFacts({ screen: "calculator", pulse: { ...pulse, trend: [{ ...pulse.trend[0], recent: 26 }] } }).activity.halves, null, "halves of something else are not shown");
+  assert.equal(gaugeFacts({ screen: "calculator", pulse: { ...pulse, totals: { human: { computes: 9 } } } }).activity, null);
   assert.equal(gaugeFacts({ screen: "calculator", pulse: { ...pulse, state: "refreshing" } }).activity, null);
   assert.doesNotMatch(read("gaugeModels2029.js"), /visitor|user_id|session/i);
 });
@@ -82,4 +85,57 @@ test("night has no brown: gold is a line, a digit or a light, and is never mixed
   const css = readFileSync(new URL("../src/components/gauges2029/royalGauges2029.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   for (const mix of css.match(/color-mix\([^;{}]*\)/g) || [])
     assert.ok(!(/gold|warm/i.test(mix) && /sapphire|blue|depth|card/i.test(mix)), `gold over blue turns brown: ${mix}`);
+});
+
+test("the site speaks first about its searches: calculators and cipher lead on the Home and in Now, and the community leads only in the community", () => {
+  for (const id of ["home", "now"]) { assert.equal(GAUGE_SCREENS[id].top, "searches"); assert.deepEqual(GAUGE_SCREENS[id].reads, ["pulse", "words"], "the stage costs two public reads"); }
+  for (const id of ["calculator", "els"]) assert.ok(GAUGE_SCREENS[id].deep.includes("searches"));
+  const community = ["pulse", "clock", "week"];
+  assert.deepEqual(Object.keys(GAUGE_SCREENS).filter(id => community.includes(GAUGE_SCREENS[id].top)), ["community"]);
+});
+test("the arc of the searches holds the calculators and the cipher apart, adds them once, and is not drawn when one of them is masked", () => {
+  const p = { ...pulse, hours: 168, totals: { ...pulse.totals, human: { ...pulse.totals.human, computes: 994, els_searches: 206 } } };
+  const day = { ...p, hours: 24, totals: { ...p.totals, human: { ...p.totals.human, computes: 139, els_searches: 36 } } };
+  assert.deepEqual(searchFacts(p, day), { total: 1200, calc: { value: 994, today: 139 }, els: { value: 206, today: 36 } });
+  assert.equal(searchFacts(p).calc.today, null, "no answer for the day is no figure, not zero");
+  assert.equal(searchFacts(p, p).calc.today, null, "a week is never shown as a day");
+  assert.equal(searchFacts({ ...p, totals: { ...p.totals, human: { ...p.totals.human, els_searches: null } } }), null);
+  assert.equal(activityFacts(p).label, "חיפושים במחשבונים");
+  assert.equal(gaugeSentence("searches", gaugeFacts({ screen: "home", pulse: p })), "1,200 חיפושים ב־7 הימים האחרונים: 994 במחשבונים ו־206 בצופן");
+});
+
+const word = (phrase, ragil, more) => ({ phrase, ragil, created_at: "2026-12-24T17:31:56Z", ...more });
+test("the latest gematrias: the letters of the canonical table add up to the value of the site, or the expression is not drawn", () => {
+  const f = wordFacts([word("תיקון כל התיקונים", 1237), word("תיקון  כל התיקונים", 1237), word("משיח", 359), word("הימין נגד השמאל", 548, { other_method: "מסתתר" }), word("בחירות לכנסת", 1186, { other_method: "רגיל" })]);
+  assert.deepEqual(f.map(w => [w.phrase, w.value]), [["תיקון כל התיקונים", 1237], ["בחירות לכנסת", 1186]], "once each, no wrong sum, and nothing of another method under its regular value");
+  assert.equal(f[0].letters.reduce((n, l) => n + l.v, 0), 1237);
+  assert.equal(f[0].letters.filter(l => l.gap).length, 2);
+  assert.equal(wordFacts([]), null); assert.equal(wordFacts(null), null);
+  assert.equal(gaugeSentence("word", gaugeFacts({ screen: "home", words: [word("משיח", 358)] })), "משיח = 358 בגימטריה רגילה");
+});
+test("people are shown only when the reader counted people, for the week, and never under five; an event is never called a person", () => {
+  const p = { ...pulse, hours: 168 };
+  assert.equal(peopleFacts(p), null, "the reader of today does not answer it");
+  assert.deepEqual(peopleFacts({ ...p, researchers: { window: 50, hour: 7 } }), { value: 50, hour: 7 });
+  assert.deepEqual(peopleFacts({ ...p, researchers: { window: 50, hour: 1 } }), { value: 50, hour: null }, "one person in the last hour is not told");
+  assert.equal(peopleFacts({ ...p, researchers: { window: 4, hour: null } }), null);
+  assert.equal(peopleFacts({ ...p, hours: 24, researchers: { window: 14, hour: null } }), null, "a day is not a week");
+  assert.match(gaugeNote("people", { people: { value: 50, hour: null } }), /משני מכשירים נספר פעמיים/);
+});
+test("one total since the beginning, and a turn of the thread is a round number", () => {
+  assert.deepEqual(totalFacts({ ...pulse, hours: 168, history: { gematria_total: 103380, gematria_since: "2026-06-16T16:12:27+00:00" } }), { value: 103380, since: "2026-06" });
+  assert.equal(totalFacts({ ...pulse, history: { gematria_total: 103380 } }), null);
+  for (const n of [1000, 9999, 103380, 4000000]) { const t = n / turnOf(n); assert.ok(t <= 6 && t > 2, `${n}: ${t}`); }
+});
+test("the Home draws a scene by lot and never the one before it; Now opens with the searches and then shows expressions between the figures", () => {
+  const pool = GAUGE_SCREENS.home.stage;
+  for (const last of [null, ...pool]) { const first = new Set(); for (let r = 0; r < 1; r += .01) { const o = sceneOrder(pool, last, r); assert.deepEqual([...o].sort(), [...pool].sort()); first.add(o[0]); } assert.ok(!first.has(last)); assert.equal(first.size, pool.length - (last ? 1 : 0)); }
+  assert.deepEqual(sceneReel(["searches", "total"], [1, 2, 3, 4, 5]).map(s => s.word || s.id), ["searches", 1, 2, "total", 3, 4, 5]);
+  assert.deepEqual(sceneReel([], null), []);
+  assert.ok(GAUGE_SCREENS.now.stage.every(id => !SCENE_READS[id]), "the window that opens often reads nothing extra");
+});
+test("the changing window can be stopped, rests by itself for reduced motion, and takes no other pulse of its own", () => {
+  const stage = read("RoyalGaugeStage2029.jsx");
+  assert.match(stage, /לעצור את החלפת הנתונים/); assert.match(stage, /prefers-reduced-motion: reduce/); assert.match(stage, /IntersectionObserver/); assert.match(stage, /visibilitychange/);
+  assert.doesNotMatch(stage, /aria-live|setInterval|supabase|fetch\(/);
 });

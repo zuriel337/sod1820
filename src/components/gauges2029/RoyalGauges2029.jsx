@@ -3,13 +3,62 @@
 // and two sizes: "line" (36px high, for the top of a screen) and "panel" (the open sheet). A panel is drawn at the real width of its place, 1 unit = 1 pixel, so
 // its words keep their size on a phone.
 import React, { useId, useLayoutEffect, useRef, useState } from "react";
-import { DAY_NAMES, he, monthLabel } from "./gaugeModels2029.js";
+import { DAY_NAMES, PEOPLE_LIGHTS, he, monthLabel, turnOf } from "./gaugeModels2029.js";
 
 const TAU = Math.PI * 2, share = (a, b) => (b > 0 ? Math.min(1, a / b) : 0);
 const at = (cx, cy, r, turn) => [cx + Math.sin(turn * TAU) * r, cy - Math.cos(turn * TAU) * r];
-const Svg = ({ w, h, children, className = "" }) => <svg className={`rg29-svg ${className}`} viewBox={`0 0 ${w} ${h}`} width={w} height={h} aria-hidden="true" focusable="false">{children}</svg>;
+const Svg = ({ w, h, children, className = "" }) => <svg className={`rg29-svg ${className}`} viewBox={`0 0 ${w} ${h}`} width={w} height={h} style={{ "--ratio": w / h }} aria-hidden="true" focusable="false">{children}</svg>;
 const Bead = ({ x, y, r = 3, beat = false }) => <g className={beat ? "rg29-bead is-beat" : "rg29-bead"} style={{ transformOrigin: `${x}px ${y}px` }}><circle cx={x} cy={y} r={r * 2.5} className="rg29-halo" /><circle cx={x} cy={y} r={r} className="rg29-light" /></g>;
 const Gold = ({ id, across = false }) => <defs><linearGradient id={id} x1="0" y1={across ? "0" : "1"} x2={across ? "1" : "0"} y2="0"><stop offset="0" className="rg29-g0" /><stop offset="1" className="rg29-g1" /></linearGradient></defs>;
+
+/** 0 · The arc of the searches: gold for the calculators, sapphire for the cipher, one half circle for the week. It is read from the right, like the page. */
+export function SearchesGauge({ facts, size, wide }) {
+  const id = useId(), line = size === "line", { calc, els, total } = facts.searches, W = line ? 62 : Math.min(wide, 460), w = line ? 5.5 : 20, r = line ? 27 : W / 2 - 34, c = W / 2, base = line ? 33 : r + 26, H = line ? 36 : base + 112;
+  const a = share(calc.value, total), gap = line ? .03 : .012, d = `M${c + r},${base}A${r},${r} 0 0 0 ${c - r},${base}`, on = t => [c + Math.cos(t * Math.PI) * r, base - Math.sin(t * Math.PI) * r], [bx, by] = on(a);
+  const side = (x, q, word, tone) => <g><circle cx={x} cy={base + 24} r="5" className={tone} /><text x={x} y={base + 58} className="rg29-num" fontSize="30">{he(q.value)}</text><text x={x} y={base + 81} className="rg29-word" fontSize="16">{word}</text>
+    {q.today === null ? null : <text x={x} y={base + 103} className="rg29-word" fontSize="14" style={{ direction: "rtl" }}>{he(q.today)} ביממה האחרונה</text>}</g>;
+  return <Svg w={W} h={H}><Gold id={id} across />
+    <path d={d} className="rg29-channel" strokeWidth={w} />
+    {line ? null : Array.from({ length: 41 }, (_, i) => { const t = i / 40 * Math.PI, k = r - w / 2 - 6, l = i % 5 ? 5 : 11; return <line key={i} x1={c + Math.cos(t) * k} y1={base - Math.sin(t) * k} x2={c + Math.cos(t) * (k - l)} y2={base - Math.sin(t) * (k - l)} className={i / 40 <= a ? "rg29-tick is-lit" : "rg29-tick"} />; })}
+    <path d={d} pathLength="1" className="rg29-cipher" strokeWidth={w} strokeDasharray={`0 ${a + gap} ${Math.max(0, 1 - a - gap)} 1`} />
+    <path d={d} pathLength="1" className="rg29-gold" stroke={`url(#${id})`} strokeWidth={w} strokeDasharray={`${Math.max(0, a - gap)} 1`} />
+    <Bead x={bx} y={by} r={line ? 1.6 : 4.5} />
+    {line ? null : <><text x={c} y={base - 26} className="rg29-num" fontSize={Math.min(68, r * .4)}>{he(total)}</text><text x={c} y={base} className="rg29-word" fontSize="17">חיפושים השבוע</text>
+      {side(c + r - 34, calc, "במחשבונים", "rg29-key-gold")}{side(c - r + 34, els, "בצופן", "rg29-key-cipher")}</>}
+  </Svg>;
+}
+
+/** 9 · The light of a word: every letter is a ray, first letter on the right, and its height follows its value. The rays of one word stand together. */
+export function WordGauge({ facts, size, wide }) {
+  const id = useId(), line = size === "line", { letters, value } = facts.word, gaps = letters.filter(l => l.gap).length, units = letters.length + gaps * .9;
+  const W = line ? Math.round(Math.min(72, Math.max(38, units * 5.2))) : wide, H = line ? 36 : 236, step = Math.min(line ? 7 : 58, (W - (line ? 4 : 20)) / units), mid = line ? 18 : 90, up = line ? 15.5 : 66, bar = Math.min(line ? 2.8 : 14, step * .58);
+  let x = W / 2 + units * step / 2 + step / 2; const top = Math.max(...letters.map(l => l.v));
+  return <Svg w={W} h={H}><defs><linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={mid - up} y2={mid + up}><stop offset="0" className="rg29-g1" /><stop offset=".5" className="rg29-g0" /><stop offset="1" className="rg29-g1" /></linearGradient></defs>
+    <line x1="1" x2={W - 1} y1={mid} y2={mid} className="rg29-hair" />
+    {letters.map((l, i) => { x -= step * (l.gap ? 1.9 : 1); const h = up * (.1 + .9 * Math.sqrt(l.v / top)); return <g key={i}><line x1={x} x2={x} y1={mid - h} y2={mid + h} stroke={`url(#${id})`} strokeWidth={bar} className="rg29-beam-ray" style={{ "--i": i, transformOrigin: `${x}px ${mid}px` }} />
+      {line ? null : <><text x={x} y={mid + up + 27} className="rg29-num" fontSize={Math.min(24, Math.max(12, step * .95))}>{l.c}</text>{step >= 19 ? <text x={x} y={mid - h - 9} className="rg29-word" fontSize={step < 26 ? 11 : 14}>{l.v}</text> : null}</>}</g>; })}
+    {line ? null : <text x={W / 2} y={H - 4} className="rg29-num" fontSize="32">{he(value)}</text>}
+  </Svg>;
+}
+
+/** 10 · Lights in the night: one for every person who searched this week. Those of the last hour stand in the middle and glow. */
+export function PeopleGauge({ facts, size, wide }) {
+  const line = size === "line", { value, hour } = facts.people, each = Math.ceil(value / PEOPLE_LIGHTS), n = Math.ceil(value / each), awake = hour ? Math.ceil(hour / each) : 0;
+  const S = line ? 36 : Math.min(wide, 290), c = S / 2, R = c - (line ? 2.5 : 16), dot = Math.min(line ? 2 : 9, R / Math.sqrt(n) * .5);
+  return <Svg w={S} h={S}>{line ? null : <circle cx={c} cy={c} r={c - 2} className="rg29-hair" />}
+    {Array.from({ length: n }, (_, i) => { const r = R * Math.sqrt((i + .5) / n), t = i * .381966, [x, y] = at(c, c, r, t); return i < awake ? <Bead key={i} x={x} y={y} r={dot} beat /> : <circle key={i} cx={x} cy={y} r={dot * (i % 3 ? .82 : 1)} className="rg29-soul" style={{ "--k": .62 + .38 * (1 - r / R) }} />; })}
+  </Svg>;
+}
+
+/** 11 · One golden thread since the beginning. Every turn is the same round number of calculations, so its length is the count. */
+export function TotalGauge({ facts, size, wide }) {
+  const id = useId(), line = size === "line", { value } = facts.total, turns = value / turnOf(value), S = line ? 36 : Math.min(wide, 270), c = S / 2, r0 = line ? 2.5 : 20, R = c - (line ? 2 : 12), n = Math.ceil(turns * 40);
+  const p = i => at(c, c, r0 + (R - r0) * (i / n), i / n * turns), [bx, by] = p(n);
+  return <Svg w={S} h={S}><Gold id={id} across /><circle cx={c} cy={c} r={R} className="rg29-well" />
+    <path d={Array.from({ length: n + 1 }, (_, i) => `${i ? "L" : "M"}${p(i).map(v => v.toFixed(2)).join(",")}`).join("")} pathLength="1" className="rg29-pulse" stroke={`url(#${id})`} strokeWidth={line ? 1.15 : 4} />
+    <Bead x={bx} y={by} r={line ? 1.7 : 5} />
+  </Svg>;
+}
 
 /** 1 · A ring: how much of the whole. The bead stands where the measure ends; a thin second arc holds what was approved in part. */
 export function RingGauge({ facts, size }) {
@@ -113,7 +162,7 @@ export function StatesGauge({ facts, size }) {
     {size === "line" ? null : <span className="rg29-keys">{seen.map(s => <span key={s.id}><i data-state={s.id} /><bdi>{he(s.count)}</bdi> {s.label}</span>)}</span>}</span>;
 }
 
-const FORMS = { ring: RingGauge, pulse: PulseGauge, trend: TrendGauge, clock: ClockGauge, stages: StagesGauge, figure: FigureGauge, week: WeekGauge, states: StatesGauge };
+const FORMS = { searches: SearchesGauge, word: WordGauge, people: PeopleGauge, total: TotalGauge, ring: RingGauge, pulse: PulseGauge, trend: TrendGauge, clock: ClockGauge, stages: StagesGauge, figure: FigureGauge, week: WeekGauge, states: StatesGauge };
 export default function RoyalGauge2029({ form, facts, size = "panel", hour = null }) {
   const Form = FORMS[form], ref = useRef(null), [wide, setWide] = useState(0), panel = size === "panel";
   useLayoutEffect(() => {

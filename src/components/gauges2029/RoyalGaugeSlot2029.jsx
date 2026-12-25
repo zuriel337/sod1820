@@ -1,17 +1,27 @@
-import React, { lazy, Suspense, useEffect, useState } from "react";
+import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { afterReadableContent2029 } from "../../lib/publicReadingRelease2029.js";
 import ErrorBoundary2029 from "../experience2029/ErrorBoundary2029.jsx";
-// The only piece a screen imports. It holds 44px from the first frame (no layout shift), waits for the readable content, and then loads the gauge and its readers.
+// The only piece a screen imports. It holds its height from the first frame (no layout shift), waits for the readable content and for the reader to come near it, and then loads the gauge and its readers.
 // A failure inside it leaves the reserved line empty and never reaches the page (the same rule as SectionPulseSlot2029).
-const Gauge = lazy(async () => {
-  const [{ default: Top }, { gaugeReaders2029 }] = await Promise.all([import("./RoyalGaugeTop2029.jsx"), import("./gaugeReaders2029.js")]);
-  return { default: props => <Top readers={gaugeReaders2029} {...props} /> };
+const withReaders = load => lazy(async () => {
+  const [{ default: Gauge }, { gaugeReaders2029 }] = await Promise.all([load(), import("./gaugeReaders2029.js")]);
+  return { default: props => <Gauge readers={gaugeReaders2029} {...props} /> };
 });
-export const GAUGE_HEIGHT = 44;
+const Line = withReaders(() => import("./RoyalGaugeTop2029.jsx")), Stage = withReaders(() => import("./RoyalGaugeStage2029.jsx"));
+// The Home and "Now" have a stage of 64px. On a phone the latest expressions of the Home stand on a second line (the switch is at 700px, the same as in the CSS).
+export const GAUGE_HEIGHT = 44, STAGE_HEIGHT = Object.freeze({ now: "64px", home: "clamp(64px, calc((700px - 100vw) * 999), 112px)" });
 export default function RoyalGaugeSlot2029({ inline = false, start = false, ...props }) {
-  const [ready, setReady] = useState(false), Tag = inline ? "span" : "div";
-  useEffect(() => afterReadableContent2029(window.location.pathname, () => setReady(true)), []);
-  return <Tag style={{ display: inline ? "inline-flex" : "flex", justifyContent: start ? "flex-start" : "center", minWidth: 0, maxWidth: "100%", height: GAUGE_HEIGHT }} data-gauge-slot={props.screen}>
+  const [ready, setReady] = useState(false), ref = useRef(null), Tag = inline ? "span" : "div", stage = STAGE_HEIGHT[props.screen], Gauge = stage ? Stage : Line;
+  useEffect(() => {
+    let watch = null;
+    const stop = afterReadableContent2029(window.location.pathname, () => {
+      if (!window.IntersectionObserver || !ref.current) { setReady(true); return; }
+      watch = new IntersectionObserver(list => { if (list.some(e => e.isIntersecting)) { watch.disconnect(); setReady(true); } }, { rootMargin: "320px" });
+      watch.observe(ref.current);
+    });
+    return () => { stop?.(); watch?.disconnect(); };
+  }, []);
+  return <Tag ref={ref} style={{ display: inline ? "inline-flex" : "flex", justifyContent: start ? "flex-start" : "center", minWidth: 0, maxWidth: "100%", height: stage || GAUGE_HEIGHT, ...(props.screen === "home" && { marginBlock: "4px 22px" }) }} data-gauge-slot={props.screen}>
     {ready ? <ErrorBoundary2029 fallback={null}><Suspense fallback={null}><Gauge {...props} /></Suspense></ErrorBoundary2029> : null}
   </Tag>;
 }

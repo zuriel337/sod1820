@@ -18,6 +18,7 @@
 .rg29-channel{fill:none;stroke:var(--rg-channel)}
 .rg29-hair{fill:none;stroke:color-mix(in srgb,var(--rg-gold) 38%,transparent);stroke-width:1}
 .rg29-arc,.rg29-partly{fill:none;stroke-linecap:round}
+.rg29-gold,.rg29-cipher{fill:none}.rg29-cipher{stroke:var(--s29-accent-text)}.rg29-key-gold{fill:var(--rg-gold)}.rg29-key-cipher{fill:var(--s29-accent-text)}
 .rg29-partly{stroke:color-mix(in srgb,var(--rg-gold) 62%,transparent);stroke-linecap:butt}
 .rg29-tick{stroke:color-mix(in srgb,var(--rg-blue) 60%,transparent);stroke-width:1.4}.rg29-tick.is-lit{stroke:var(--rg-gold)}
 .rg29-light{fill:var(--rg-flare)}.rg29-halo{fill:var(--rg-flare);opacity:.2}
@@ -59,6 +60,32 @@
 /* the seat at the top of a screen: one line, as wide as its words. The ids in :is() never exist: they only lift the seat above the button rules of the screen it sits in
    (the number page frames every button with !important), so the same gauge has no frame on every screen. */
 :is(#rg29 #rg29-seat,.rg29-top){display:inline-flex;align-items:center;gap:11px;max-inline-size:100%;block-size:44px;margin:0;padding:0 4px;border:0!important;background:none!important;box-shadow:none!important;font-family:var(--s29-font-ui,inherit);letter-spacing:normal;color:var(--rg-ink);cursor:pointer;text-align:start;white-space:nowrap}
+/* the stage of the Home and of "Now": the same drawings, larger. 64px, and a second line of 44px for the latest expressions on a phone. */
+.rg29-stage{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 34px;inline-size:100%;min-inline-size:0;block-size:100%;direction:rtl}
+:is(#rg29 #rg29-seat,.rg29-scene){display:flex;align-items:center;justify-content:center;gap:16px;flex:0 1 auto;min-inline-size:0;max-inline-size:100%;block-size:64px;margin:0;padding:0 4px;border:0!important;background:none!important;box-shadow:none!important;font-family:var(--s29-font-ui,inherit);letter-spacing:normal;color:var(--rg-ink);cursor:pointer;text-align:start}
+.rg29-scene .rg29-form{flex:none}.rg29-scene .rg29-svg{--size:60px;block-size:var(--size);inline-size:calc(var(--size)*var(--ratio));max-inline-size:none}
+.rg29-say{display:grid;gap:3px;min-inline-size:0}.rg29-say>span:first-child{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.rg29-say bdi{font-size:30px;line-height:1;font-weight:680;font-variant-numeric:tabular-nums lining-nums;color:var(--rg-ink)}
+.rg29-say small{font-size:16px;line-height:1.2;color:var(--rg-ink)}
+.rg29-under{font-size:14px;line-height:1.3;color:var(--rg-soft)}
+.is-word>.rg29-under{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15px;line-height:17px;color:var(--rg-ink)}.is-word small{font-size:13px;color:var(--rg-soft)}.is-word bdi{font-size:26px}
+.rg29-scene:hover .rg29-under{color:var(--rg-ink)}
+:is(#rg29 #rg29-seat,.rg29-turn){flex:none;display:grid;place-items:center;inline-size:44px;block-size:44px;margin:0;padding:0;border:0!important;background:none!important;box-shadow:none!important;cursor:pointer}
+.rg29-turn svg{fill:none;stroke:var(--rg-soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.rg29-turn:hover svg{stroke:var(--rg-ink)}
+:is(#rg29 #rg29-seat,.rg29-scene,.rg29-turn,.rg29-latest a,.rg29-pick button):focus-visible{outline:2px solid var(--s29-focus-ring);outline-offset:-1px}
+.rg29-stage[data-gauge-stage=now]{flex-wrap:nowrap;gap:4px;justify-content:space-between}:is(#rg29 #rg29-seat,.rg29-stage[data-gauge-stage=now] .rg29-scene){flex:1 1 auto;justify-content:flex-start}
+/* An expression that has no room leaves whole: the line wraps out of sight and nothing is cut in the middle. A phone shows one. */
+.rg29-latest{display:flex;flex-wrap:wrap;align-items:center;gap:0 22px;block-size:44px;min-inline-size:0;overflow:hidden;font-size:15px}
+.rg29-latest-name{color:var(--rg-soft);font-size:14px;line-height:44px}
+:is(#rg29 #rg29-seat,.rg29-latest a){display:inline-flex;align-items:center;gap:8px;max-inline-size:100%;block-size:44px;color:var(--rg-ink);text-decoration:none;white-space:nowrap}
+.rg29-latest a>span{overflow:hidden;text-overflow:ellipsis}.rg29-latest a bdi,.rg29-pick bdi{color:var(--s29-brand-gold);font-weight:680;font-variant-numeric:tabular-nums lining-nums}.rg29-latest a:hover span{text-decoration:underline;text-underline-offset:4px}
+@media (min-width:700px){.rg29-stage[data-gauge-stage=home]{flex-wrap:nowrap}:is(#rg29 #rg29-seat,.rg29-stage[data-gauge-stage=home] .rg29-scene){flex:none}.rg29-latest{max-inline-size:640px}}
+@media (max-width:699px){.rg29-latest{flex-wrap:nowrap;gap:0 14px}.rg29-latest-name{flex:none}.rg29-latest a{min-inline-size:0}:is(#rg29 #rg29-seat,.rg29-latest a~a){display:none}}
+@media (max-width:480px){.rg29-scene{gap:12px}.rg29-scene .rg29-svg{--size:50px}.rg29-say bdi{font-size:27px}.rg29-say small{font-size:15px}.is-word small{font-size:13px}}
+@media (max-width:350px){.rg29-scene{gap:9px;padding:0}.rg29-scene .rg29-svg{--size:40px}.rg29-say bdi{font-size:24px}.rg29-say small{font-size:14px}}
+.rg29-pick{display:flex;flex-wrap:wrap;justify-content:center;gap:0 20px;max-block-size:144px;overflow-y:auto}
+:is(#rg29 #rg29-seat,.rg29-pick button){min-block-size:44px;margin:0;padding:0 2px;border:0;background:none;cursor:pointer;font:500 15px/1.3 var(--s29-font-ui,inherit);color:var(--rg-soft);text-align:start}.rg29-pick button[aria-pressed=true]{color:var(--rg-ink);font-weight:650}
+.rg29-soul{fill:var(--rg-gold);fill-opacity:var(--k)}.rg29-well{fill:color-mix(in srgb,var(--rg-blue) 10%,transparent)}.rg29-beam-ray{stroke-linecap:round}
 /* When there is no room for the second figure it leaves whole (it wraps out of the line); a figure is never cut. */
 .rg29-words{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:20px 13px;block-size:25px;min-inline-size:0;overflow:hidden}
 .rg29-words>span{flex:none;display:inline-flex;align-items:baseline;gap:5px}
@@ -91,9 +118,13 @@
 @media (prefers-reduced-motion:no-preference){
   .sod29-root:not([data-frame-reduced-motion="true"]) .rg29-pulse{stroke-dasharray:1;animation:rg29-draw 900ms cubic-bezier(.3,.7,.2,1) backwards}
   .sod29-root:not([data-frame-reduced-motion="true"]) .rg29-fill{animation:rg29-rise 700ms cubic-bezier(.3,.7,.2,1) backwards}
+  .sod29-root:not([data-frame-reduced-motion="true"]) .rg29-beam-ray{animation:rg29-rise 520ms cubic-bezier(.3,.7,.2,1) calc(min(var(--i),14)*26ms) backwards}
+  .sod29-root:not([data-frame-reduced-motion="true"]) .rg29-scene{animation:rg29-come 480ms ease-out backwards}
   .sod29-root:not([data-frame-reduced-motion="true"]) .rg29-bead.is-beat .rg29-halo{animation:rg29-beat 2.4s ease-in-out infinite;transform-origin:inherit}
 }
 @keyframes rg29-draw{from{stroke-dashoffset:1}}
 @keyframes rg29-rise{from{transform:scaleY(0)}}
+@keyframes rg29-come{from{opacity:0}}
 @keyframes rg29-beat{0%,60%,100%{opacity:.16}20%{opacity:.62}}
-@media (forced-colors:active){.rg29-svg *{stroke:CanvasText}.rg29-svg .rg29-channel{stroke:GrayText}.rg29-svg .rg29-arc{stroke:Highlight}.rg29-svg .rg29-level{fill:Highlight}.rg29-svg text{stroke:none;fill:CanvasText}.rg29-beam i,.rg29-keys i{forced-color-adjust:none}}
+.rg29-words i{font-style:normal;white-space:pre}@media (max-width:359px){.rg29-roomy{display:none}}@media (max-width:480px){.rg29-wide{display:none}}
+@media (forced-colors:active){.rg29-svg *{stroke:CanvasText}.rg29-svg .rg29-channel{stroke:GrayText}.rg29-svg .rg29-arc{stroke:Highlight}.rg29-svg .rg29-gold{stroke:Highlight}.rg29-svg .rg29-key-gold{fill:Highlight}.rg29-svg .rg29-level{fill:Highlight}.rg29-svg :is(.rg29-soul,.rg29-light){fill:Highlight}.rg29-svg text{stroke:none;fill:CanvasText}.rg29-beam i,.rg29-keys i{forced-color-adjust:none}}
