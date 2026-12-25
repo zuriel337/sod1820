@@ -33,16 +33,16 @@ const GATE_VIEWS = {
 const AdminDepth2029 = lazy(() => import("../components/admin2029/AdminDepth2029.jsx"));
 // The command room (front layer, ADMIN_COMMAND_ROOM_337) is its own chunk as well.
 const CommandRoom2029 = lazy(() => import("../components/admin2029/room/CommandRoom2029.jsx"));
-const ROOM_TOOL = /^(queue|journal|agents|utm|map)$/;
+const ROOM_TOOL = /^(journal|agents|utm|map)$/;
 
 // The existing readers, loaded with this page only (never with the public bundle).
 async function loadFrontApi() {
-  const [api, visits, places] = await Promise.all([import("../lib/supabaseApi2029.js"), import("../lib/visits.js"), import("../lib/admin2029/placeApprovals2029.js")]);
+  const [api, visits, places, centre] = await Promise.all([import("../lib/supabaseApi2029.js"), import("../lib/visits.js"), import("../lib/admin2029/placeApprovals2029.js"), import("../lib/admin2029/decisionCentre2029.js")]);
   return {
     getRealtimeNow: api.getRealtimeNow, getAdminInbox: api.getAdminInbox, getRetention: api.getRetention,
     adminSuggestionsList: api.adminSuggestionsList, getEntriesDaily: visits.getEntriesDaily,
     getCommandCenter: visits.getCommandCenter, getSystemHealth: visits.getSystemHealth,
-    readPlaceApprovals: () => places.readPlaceApprovals(api.default),
+    readPlaceApprovals: () => places.readPlaceApprovals(api.default), readDesk: () => centre.readDesk(api.default),
   };
 }
 
@@ -82,7 +82,7 @@ function AdminCenterBody({ auth }) {
   const { gate, layer } = readAdminLocation(location.search);
   const [front, setFront] = useState({ loading: true, data: null, done: 0 });
   const [refresh, setRefresh] = useState(0);
-  const version = useRef(0);
+  const version = useRef(0), decided = useRef(false);
 
   const load = useCallback(async () => {
     if (!principal || !isAdmin) return;
@@ -100,9 +100,15 @@ function AdminCenterBody({ auth }) {
   useEffect(() => { if (!authLoading && isAdmin && principal) load(); return () => { version.current++; }; }, [authLoading, isAdmin, principal, load, refresh]);
 
   const tiles = useMemo(() => front.data ? frontTiles(front.data) : null, [front.data]);
+  // A decision was made inside a gate: the room's figures are read again on the way out, so no old number is left standing. Until that reading arrives, the
+  // decision centre's own figure (it reads its sources again after every decision) is the one the navigation and the gates show.
+  const [waiting, setWaiting] = useState(null);
+  useEffect(() => { setWaiting(null); }, [front.data]);
+  useEffect(() => { if (gate !== "inbox" && decided.current) { decided.current = false; setRefresh(v => v + 1); } }, [gate, layer]);
+  const badges = useMemo(() => badgesFrom(tiles, waiting), [tiles, waiting]);
   const go = useCallback(next => navigate(adminHref(next)), [navigate]);
   const askRaziel = useCallback(prompt => navigate(`${adminHref({ gate: "raziel" })}${prompt ? `&q=${encodeURIComponent(prompt)}` : ""}`), [navigate]);
-  const openTool = useCallback((next, source) => navigate(next ? `/admin?tool=${next}${source ? `&source=${encodeURIComponent(source)}` : ""}` : "/admin"), [navigate]);
+  const openTool = useCallback(next => navigate(next ? `/admin?tool=${next}` : "/admin"), [navigate]);
 
   if (authLoading) return <main role="status" aria-label="אימות חשבון המנהל" dir="rtl" className="sod29-section" style={{ minHeight: "100vh" }}><p>מאמתים את חשבון המנהל…</p></main>;
   if (!isAdmin || !principal) return <Navigate replace to="/2029" />;
@@ -111,6 +117,8 @@ function AdminCenterBody({ auth }) {
   const GateView = activeGate ? GATE_VIEWS[activeGate.id] : null;
   const name = profile?.display_name || profile?.username || "";
   const query = new URLSearchParams(location.search);
+  // The former intake queue lives inside the one decision centre; its saved addresses keep working.
+  if (layer === "front" && query.get("tool") === "queue") return <Navigate replace to={`${adminHref({ gate: "inbox" })}&type=sources${query.get("source") ? `&source=${encodeURIComponent(query.get("source"))}` : ""}`} />;
   const tool = layer === "front" && ROOM_TOOL.test(query.get("tool") || "") ? query.get("tool") : null;
 
   return <Sod2029Shell
@@ -120,44 +128,32 @@ function AdminCenterBody({ auth }) {
     status="ADMIN · פרטי"
     surface="control"
     symbol={<NavigationIcon2029 name="kingdom" />}
-    introVariant={layer === "front" ? "none" : "hero"}
-    pageOwnsEmblem={layer === "front"}
+    introVariant="none"
+    pageOwnsEmblem
     wide
   >
     <div className="adm29 r29" dir="rtl" data-admin-center="true" data-adm-look="hall" data-admin-layer={layer} data-admin-gate={gate || ""}>
+      <h1 className="adm29-page-name">מרכז הניהול</h1>
       {front.loading && layer !== "front" ? <ReadingStrip label="קורא את תמונת המצב" done={front.done} total={FRONT_READS.length} /> : null}
 
-      <nav className="adm29-layers" aria-label="שכבות מרכז הניהול">
-        {LAYERS.map(row => <button key={row.id} type="button" className="r29-chip adm29-layer" aria-pressed={layer === row.id}
-          onClick={() => go({ layer: row.id })} data-admin-layer-tab={row.id}>
-          <span className="adm29-layer-text"><strong>{row.label}</strong><small>{row.note}</small></span>
-        </button>)}
-      </nav>
+      <CentreWay layer={layer} gate={activeGate?.id || null} badges={badges} onLayer={id => go({ layer: id })} onGate={id => go({ gate: id })} />
 
       {layer === "front" ? <Suspense fallback={<ReadingStrip label="פותח את חדר המפקדה" />}>
         <CommandRoom2029 principal={principal} name={name} front={front} frontTotal={FRONT_READS.length} refreshKey={refresh} onRefresh={() => setRefresh(v => v + 1)}
-          onGate={id => go({ gate: id })} onAsk={askRaziel} tool={tool} toolSource={query.get("source")} onTool={openTool} />
+          onGate={(id, type) => navigate(`${adminHref({ gate: id })}${type ? `&type=${type}` : ""}`)} onAsk={askRaziel} tool={tool} onTool={openTool} />
       </Suspense> : null}
 
-      {layer === "gates" && !activeGate ? <GateGrid tiles={tiles} onGate={id => go({ gate: id })} /> : null}
+      {layer === "gates" && !activeGate ? <GateGrid tiles={tiles} waiting={waiting} badges={badges} onGate={id => go({ gate: id })} /> : null}
 
       {layer === "gates" && activeGate ? <section className="adm29-gate" aria-labelledby="adm29-gate-title" data-admin-gate-open={activeGate.id} data-adm-family={activeGate.id}>
-        <header className="adm29-gate-head r29-hall" data-adm-family={activeGate.id}>
-          <Medal family={activeGate.id} size={56} />
-          <div className="adm29-gate-title">
-            <span className="adm29-kicker">{activeGate.motto}</span>
-            <h2 id="adm29-gate-title">{activeGate.label}</h2>
-          </div>
-          <div className="adm29-gate-actions">
-            <span className="r29-badge" title="בעל הסמכות לתחום" dir="ltr">{activeGate.owner}</span>
-            <button type="button" className="r29-btn is-quiet" onClick={() => go({ layer: "gates" })} data-admin-back="true">כל השערים</button>
-          </div>
+        <header className="adm29-gate-head">
+          <h2 id="adm29-gate-title">{activeGate.label}</h2>
+          <p>{activeGate.motto}</p>
         </header>
-        <FamilyStrip active={activeGate.id} onGate={id => go({ gate: id })} />
         <Suspense fallback={<ReadingStrip label={`פותח את ${activeGate.label}`} />}>
-          <GateView principal={principal} front={front.data} />
+          <GateView principal={principal} front={front.data} onChanged={() => { decided.current = true; }} onTotal={setWaiting} />
         </Suspense>
-        <GateCapabilities gateId={activeGate.id} />
+        <GateCapabilities gateId={activeGate.id} owner={activeGate.owner} />
       </section> : null}
 
       {layer === "depth" ? <Suspense fallback={<ReadingStrip label="פותח את עומק המערכת" />}><AdminDepth2029 onGate={id => go({ gate: id })} /></Suspense> : null}
@@ -165,41 +161,50 @@ function AdminCenterBody({ auth }) {
   </Sod2029Shell>;
 }
 
-// The families as a row of choices: every gate one tap away from any gate.
-function FamilyStrip({ active = null, onGate, badges = {} }) {
-  return <nav className="adm29-families" aria-label="תחומי הניהול">
-    {GATES.map(row => <button key={row.id} type="button" className="r29-chip adm29-family-chip" data-adm-family={row.id} aria-pressed={active === row.id}
-      onClick={() => onGate(row.id)} data-admin-family-chip={row.id}>
-      <Medal family={row.id} size={28} />
-      <span>{row.short}</span>
-      {badges[row.id] ? <b className="r29-badge is-new adm29-chip-count">{fmt(badges[row.id])}</b> : null}
-    </button>)}
-  </nav>;
+// ONE way through the whole centre, the same on every screen: the command room, the eight gates and the depth, each one tap away. On a phone the row scrolls
+// sideways and keeps the open place in view; there is no second row of layers and no title card above the work.
+function CentreWay({ layer, gate, badges, onLayer, onGate }) {
+  const row = useRef(null);
+  useEffect(() => {
+    const strip = row.current, active = strip?.querySelector('[aria-current="page"]');
+    if (active) strip.scrollLeft += active.getBoundingClientRect().left + active.offsetWidth / 2 - strip.getBoundingClientRect().left - strip.clientWidth / 2;
+  }, [layer, gate]);
+  const place = (id, label, icon, here, press, extra) => <li key={id}><button type="button" className="adm29-way-place" aria-current={here ? "page" : undefined} onClick={press} {...extra}>
+    <NavigationIcon2029 name={icon} size={20} /><span>{label}</span>{badges[id] ? <b aria-label={`${badges[id]} ממתינים`}>{fmt(badges[id])}</b> : null}</button></li>;
+  return <nav className="adm29-way" aria-label="מרכז הניהול"><ul ref={row}>
+    {place("front", "חדר המפקדה", "kingdom", layer === "front", () => onLayer("front"), { "data-admin-layer-tab": "front" })}
+    {GATES.map(one => place(one.id, one.short, one.icon, gate === one.id, () => onGate(one.id), { "data-admin-family-chip": one.id, "data-adm-family": one.id }))}
+    {place("gates", "כל השערים", "layers", layer === "gates" && !gate, () => onLayer("gates"), { "data-admin-layer-tab": "gates" })}
+    {place("depth", LAYERS.find(one => one.id === "depth").label, "depth", layer === "depth", () => onLayer("depth"), { "data-admin-layer-tab": "depth" })}
+  </ul></nav>;
 }
 
-const badgesFrom = tiles => {
+const badgesFrom = (tiles, waiting = null) => {
   const out = {};
   for (const tile of tiles || []) if (tile.attention && Number(tile.value) > 0) out[tile.gate] = (out[tile.gate] || 0) + Number(tile.value);
+  if (waiting != null) out.inbox = waiting;
   return out;
 };
 // Closure (ZURIEL 1.12.2026): open PRs that wait for a release decision or for closing, from the closure gate's snapshot.
 const CLOSURE = closureCounts(CLOSURE_BOARD);
-const gateStat = (tiles, gateId) => {
+const gateStat = (tiles, gateId, waiting = null) => {
   if (gateId === "settings") return `מוכנות לאישור · ${fmt(CLOSURE.ready)}`;
-  const byGate = { analytics: "today", mail: "mail", users: "registered", inbox: "approvals", health: "anomalies" };
+  // One figure for the decision centre everywhere: what waits for a decision and what was not read yet, exactly as its badge and its own list say.
+  if (gateId === "inbox" && waiting != null) return `מחכים לך · ${fmt(waiting)}`;
+  if (gateId === "inbox") { const parts = (tiles || []).filter(row => row.gate === "inbox").map(row => row.value); return parts.length ? `מחכים לך · ${parts.some(value => value == null) ? "—" : fmt(parts.reduce((sum, value) => sum + Number(value), 0))}` : null; }
+  const byGate = { analytics: "today", mail: "mail", users: "registered", health: "anomalies" };
   const tile = (tiles || []).find(row => row.id === byGate[gateId]);
   return tile ? `${tile.label} · ${fmt(tile.value)}` : null;
 };
 
 // ── The gates: halls ───────────────────────────────────────────────────────
-function GateGrid({ tiles, onGate }) {
-  const badges = badgesFrom(tiles);
+function GateGrid({ tiles, waiting, badges, onGate }) {
   return <div className="adm29-gates is-hall" role="list">
     {GATES.map(row => {
       const caps = CAPABILITIES[row.id] || [];
       const live = caps.filter(cap => cap.state === "connected" || cap.state === "linked").length;
-      const stat = gateStat(tiles, row.id);
-      return <button type="button" role="listitem" key={row.id} className="r29-hall adm29-gate-card"
+      const stat = gateStat(tiles, row.id, waiting);
+      return <button type="button" role="listitem" key={row.id} className="adm29-gate-card"
         data-adm-family={row.id} onClick={() => onGate(row.id)} data-admin-gate-card={row.id}>
         <Medal family={row.id} size={52} />
         <span className="adm29-gate-text">
@@ -215,10 +220,11 @@ function GateGrid({ tiles, onGate }) {
 }
 
 // The deep layer of every gate: what exists, what is connected here, what was built and not connected, what waits for a decision.
-function GateCapabilities({ gateId }) {
+function GateCapabilities({ gateId, owner }) {
   const rows = CAPABILITIES[gateId] || [];
   return <details className="adm29-caps" data-admin-gate-capabilities={gateId}>
-    <summary>כל היכולות בתחום ({rows.length}) · מה מחובר, מה רדום ומה ממתין להחלטה</summary>
+    <summary>פרטים מתקדמים: כל היכולות בתחום ({rows.length}), המקורות והחוק</summary>
+    <p className="adm29-note is-centred">בעל הסמכות לתחום: <bdi dir="ltr">{owner}</bdi></p>
     <ul>{rows.map(row => <li key={row.id} data-state={row.state}>
       <span className={`adm29-state s-${row.state}`}>{STATE_SHORT[row.state]}</span>
       <span className="adm29-cap-label">{row.where ? <Link to={row.where}>{row.label}</Link> : row.label}</span>

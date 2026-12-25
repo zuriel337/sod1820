@@ -1,28 +1,14 @@
-// The room's own screens (/admin?tool=…): the restored intake queue, the work log as tasks and journal, the agents, a link
-// builder, and the map of every tool of the old admin. All read-only; acting stays in the existing gates and pages.
+// The room's own screens (/admin?tool=…): the work log as tasks and journal, the agents, a link builder, and the map of every tool of the old admin. All read-only; acting stays in the existing gates and pages.
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ReadState, useAdminRead, when } from "../adminShared2029.jsx";
-import { ageDays, taskStates } from "../../../lib/admin2029/adminRoom2029.js";
-import { readQueue } from "./roomData2029.js";
+import { when } from "../adminShared2029.jsx";
+import { taskStates } from "../../../lib/admin2029/adminRoom2029.js";
 import { MISSING, OLD_TOOLS, TOOL_STATES } from "./toolsMap2029.js";
 import { ROOM_TOOLS } from "./CommandPalette2029.jsx";
 
-export const SOURCE_LABELS = Object.freeze({
-  comment: { label: "תגובות", to: "/community/comments" },
-  research_contribution: { label: "תרומות מחקר", to: "/community/comments" },
-  community_hint: { label: "רמזים מהקהילה", gate: "inbox" },
-  contact: { label: "פניות מהאתר", gate: "inbox" },
-  whatsapp: { label: "שיחות וואטסאפ", gate: "inbox" },
-  els: { label: "צפנים לבדיקה", to: "/code" },
-  research_object: { label: "מועמדים מחקריים", to: "/findings" },
-  channel: { label: "ערוצים", to: "/broadcasts" },
-  direct_message: { label: "הודעות אישיות", to: "/community" },
-});
-const sourceLabel = type => SOURCE_LABELS[type]?.label || type;
 const n = value => Number(value || 0).toLocaleString("he-IL");
 
-export default function RoomTools2029({ tool, source, agents, work, onBack, onTool, onGate }) {
+export default function RoomTools2029({ tool, agents, work, onBack, onTool, onGate }) {
   const current = ROOM_TOOLS.find(t => t.id === tool) || ROOM_TOOLS[0];
   const top = useRef(null);
   // A tool replaces the whole stage: bring its heading into view, otherwise a scrolled page stays at the bottom.
@@ -38,38 +24,11 @@ export default function RoomTools2029({ tool, source, agents, work, onBack, onTo
         {ROOM_TOOLS.map(t => <button type="button" key={t.id} className="r29-chip" aria-pressed={t.id === current.id} onClick={() => onTool(t.id)}>{t.label}</button>)}
       </nav>
     </header>
-    {current.id === "queue" ? <Queue initial={source} onGate={onGate} /> : null}
     {current.id === "journal" ? <Journal work={work} /> : null}
     {current.id === "agents" ? <Agents agents={agents} /> : null}
     {current.id === "utm" ? <Utm /> : null}
     {current.id === "map" ? <ToolMap onTool={onTool} onGate={onGate} /> : null}
   </section>;
-}
-
-function Queue({ initial, onGate }) {
-  const queue = useAdminRead(readQueue, []);
-  const [source, setSource] = useState(initial || null);
-  return <ReadState state={queue} label="קורא את תור הקליטה">{data => {
-    const rows = source ? data.rows.filter(row => row.source_type === source) : data.rows;
-    const bySource = [...data.bySource].sort((a, b) => b.n - a.n);
-    const place = SOURCE_LABELS[source];
-    return <>
-      <div className="cr-queue-sources" role="group" aria-label="מקורות">
-        <button type="button" className="cr-source-pick" aria-pressed={!source} onClick={() => setSource(null)}><b>{n(bySource.reduce((s, r) => s + r.n, 0))}</b><span>הכול</span></button>
-        {bySource.map(row => <button type="button" key={row.source_type} className="cr-source-pick" aria-pressed={source === row.source_type} onClick={() => setSource(row.source_type)}>
-          <b>{n(row.n)}</b><span>{sourceLabel(row.source_type)}</span>
-          <small>{ageDays(row.oldest) != null ? `הוותיק: ${n(ageDays(row.oldest))} ימים` : ""}</small>
-        </button>)}
-      </div>
-      {data.note ? <p className="cr-muted">{data.note}</p> : null}
-      {place ? <p className="cr-queue-act">הטיפול נעשה {place.to ? <Link to={place.to}>בדף {place.label}</Link> : <button type="button" className="r29-btn is-quiet" onClick={() => onGate(place.gate)}>בשער {place.label}</button>} (המסך הזה קורא בלבד).</p> : null}
-      <ul className="cr-list">{rows.slice(0, 80).map(row => <li key={row.attention_key}>
-        <span className="cr-list-kind">{sourceLabel(row.source_type)}</span>
-        <span className="cr-list-main"><bdi>{row.title || row.context_label || "ללא כותרת"}</bdi><small><bdi>{row.actor_name || "—"}</bdi> · {when(row.created_at)}</small></span>
-        <span className="cr-list-age">{ageDays(row.created_at) != null ? `${n(ageDays(row.created_at))} ימים` : "—"}</span>
-      </li>)}</ul>
-    </>;
-  }}</ReadState>;
 }
 
 const STATE_LABEL = { waiting: "ממתינה / חסומה", active: "בעבודה", closed: "נסגרה", other: "אחר" };
@@ -129,7 +88,7 @@ function ToolMap({ onTool, onGate }) {
   const [state, setState] = useState("all");
   const counts = Object.fromEntries(Object.keys(TOOL_STATES).map(key => [key, OLD_TOOLS.filter(t => t.status === key).length]));
   const rows = OLD_TOOLS.filter(t => state === "all" || t.status === state);
-  const open = home => home.tool ? onTool(home.tool) : onGate(home.gate);
+  const open = home => home.tool ? onTool(home.tool) : onGate(home.gate, home.type);
   return <>
     <div className="cr-filters" role="group" aria-label="מצב הכלי">
       <button type="button" className="r29-chip" aria-pressed={state === "all"} onClick={() => setState("all")}>הכול ({OLD_TOOLS.length})</button>

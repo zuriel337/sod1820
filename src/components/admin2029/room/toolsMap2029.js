@@ -11,7 +11,7 @@ export const TOOL_STATES = Object.freeze({
 
 const t = (key, label, status, backend, home = null, note = "") => Object.freeze({ key, label, status, backend, home, note });
 export const OLD_TOOLS = Object.freeze([
-  t("warroom", "חדר המפקדה: תור קליטה מאוחד", "restored", "admin_attention_feed_v2", { tool: "queue" }, "קריאה; טיפול בשערים הקיימים"),
+  t("warroom", "חדר המפקדה: תור קליטה מאוחד", "restored", "admin_attention_feed_v2", { gate: "inbox" }, "רשימה אחת להכרעה; המקורות הגולמיים בתחתיתה"),
   t("roadmap", "מפת העבודה", "restored", "get_work_log_current · closure-gate", { tool: "journal" }),
   t("worklog", "יומן עבודה", "restored", "get_work_log_current", { tool: "journal" }, "קריאה בלבד"),
   t("agents", "סוכנים ועלויות", "restored", "admin_agents_dashboard", { tool: "agents" }),
@@ -49,7 +49,7 @@ export const OLD_TOOLS = Object.freeze([
   t("language", "מנוע שפה", "ready", "admin_words_console"),
   t("topics", "כרטיסי נושא", "ready", "admin_topic_cards_full"),
   t("chiddushim", "אישור חידושים", "ready", "chiddush_submissions", null, "דורש פעולת אישור"),
-  t("hintreports", "דיווחי רמזים", "ready", "admin_pending_hints", { tool: "queue", source: "community_hint" }, "הצפייה בתור; אישור ודחייה טרם הוחזרו"),
+  t("hintreports", "דיווחי רמזים", "restored", "admin_pending_hints", { gate: "inbox", type: "hints" }, "קריאה, אישור ודחייה במרכז ההודעות"),
   t("walink", "חיבור וואטסאפ לחשבון", "ready", "admin_wa_candidates · admin_link_wa"),
   t("upload", "העלאת תמונה", "ready", "media-upload-intent", { gate: "content" }),
   t("ocr", "OCR", "ready", "gallery-ocr"),

@@ -33,7 +33,9 @@ async function mockServer(page, calls) {
   for (const [table, rows] of Object.entries(REST)) await page.route(new RegExp(`^${API}/rest/v1/${table}\\?`), route => {
     if (route.request().method() !== 'GET' && route.request().method() !== 'HEAD') { calls.push(`WRITE:${table}`); return route.fulfill({ status: 204, body: '' }); }
     // Answered in pages, as the server does (the mailing list is read page by page against an exact count).
-    const all = rows(), q = new URL(route.request().url()).searchParams, from = Number(q.get('offset') || 0), list = all.slice(from, from + Number(q.get('limit') || 1000));
+    // Equality filters are honoured, so an exact count of one state (unread, pending) is the count of that state.
+    const q = new URL(route.request().url()).searchParams, equal = [...q].filter(([, value]) => value.startsWith('eq.'));
+    const all = rows().filter(row => equal.every(([column, value]) => !(column in row) || String(row[column]) === value.slice(3))), from = Number(q.get('offset') || 0), list = all.slice(from, from + Number(q.get('limit') || 1000));
     return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'content-range': `${list.length ? `${from}-${from + list.length - 1}` : '*'}/${all.length}`, 'access-control-allow-origin': '*', 'access-control-expose-headers': 'content-range' }, body: JSON.stringify(list) });
   });
   await page.route(`${API}/functions/v1/send-newsletter`, route => {
@@ -71,7 +73,8 @@ for (const look of ['a']) for (const [vp, viewport] of [['mobile-390', { width: 
     await expect(page.locator('[data-admin-raziel-presence]')).toHaveAttribute('data-admin-raziel-presence', 'oracle');
     await expect(page.locator('[data-admin-tile="today"] .cr-fact-value')).toHaveText('154', { timeout: 30_000 });
     await expect(page.locator('[data-admin-tile="inbox"] .cr-fact-value')).toHaveText('14');
-    await expect(page.locator('[data-admin-tile="approvals"] .cr-fact-value')).toHaveText('26');
+    // Everything that waits for a decision: 23 of Metatron, 9 subjects of the detectors, 3 hints, 2 contributions, one cipher and one fault report. The 801 automatic drafts are beside the sum.
+    await expect(page.locator('[data-admin-tile="approvals"] .cr-fact-value')).toHaveText('39');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
     await shot(page, `${label}-1-front`);
 
@@ -95,6 +98,8 @@ for (const look of ['a']) for (const [vp, viewport] of [['mobile-390', { width: 
 
     await page.goto(`${BASE}/admin?gate=inbox`, { waitUntil: 'domcontentloaded' });
     await expect(page.locator('[data-admin-message]').first()).toBeVisible({ timeout: 45_000 });
+    await expect(page.locator('[data-decision-type="all"] b')).toHaveText('53', { timeout: 30_000 });   // the same 39, and the 14 letters that were not read
+    await expect(page.locator('[data-admin-family-chip="inbox"] b')).toHaveText('53');
     await shot(page, `${label}-4-inbox`);
 
     await page.goto(`${BASE}/admin?gate=raziel`, { waitUntil: 'domcontentloaded' });

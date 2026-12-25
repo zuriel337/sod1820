@@ -56,10 +56,21 @@ const RPC = {
     returning_daily: TRAFFIC.slice(-30).map(r => ({ d: r.day.slice(5), new: Math.round(r.visitors * 0.78), ret: Math.round(r.visitors * 0.22) })),
     cohorts: [["30/11", 3, 2], ["23/11", 5, 3], ["16/11", 4, 2], ["09/11", 2, 0], ["02/11", 6, 2]].map(([week, size, active]) => ({ week, size, active })) },
   admin_command_center: { counters: { recommendations_pending: 23, demand_gaps: 4, zuriel_definitions: 0, hints_pending: 3, journey_drafts: 801, convergences_new_7d: 12 },
-    metatron_status: { scanned_values: 1820, open_desk: 14, last_scan: "2026-11-22" },
+    metatron_status: { generated_at: "2026-12-01T14:30:00Z", laws: { active: 210 }, discoveries: { waiting: 14, total: 60 }, alerts: { red: 1, orange: 9, yellow: 12, green: 40 } },
     recommendations: Array.from({ length: 6 }, (_, i) => ({ id: 70 + i, type: i % 2 ? "connect_node" : "create_topic", target_entity: ["337", "718", "1820", "חנוכה", "86", "26"][i], reason: "ביקוש חוזר בלי צומת בגרף", confidence: 0.8 - i * 0.05 })),
     demand_gaps: [{ key: "שמונה מאות", visits: 41 }, { key: "קורונה", visits: 22 }], recent_discoveries: [{ value: 337, group_size: 6, sample: "דוגמה" }] },
   admin_suggestions_list: suggestions(),
+  // The one decision centre (message 189): one synthetic row for every kind of thing that waits, each with the shape its own reader returns.
+  admin_pending_contributions: [
+    { id: "00000000-0000-4000-8000-000000000001", status: "pending", deleted_at: null, thread_hidden_at: null, parent_id: null, intent: null, title: null, body: "תרומה סינתטית ראשונה, מתוך פוסט.", image_url: null, gematria_claim: null, target_type: "post", target_id: "37000", author_name: "תורם א", origin: "community_2029", created_at: "2026-11-30T09:00:00Z" },
+    { id: "00000000-0000-4000-8000-000000000002", status: "pending", deleted_at: null, thread_hidden_at: null, parent_id: null, intent: null, title: null, body: "תרומה סינתטית שנייה, מוחזקת לבחינה.", image_url: null, gematria_claim: null, target_type: "post", target_id: "37001", author_name: "תורם ב", origin: "community_2029", created_at: "2026-11-29T09:00:00Z" },
+  ],
+  community_guest_unreviewed: [
+    { id: "00000000-0000-4000-8000-000000000002", body: "תרומה סינתטית שנייה, מוחזקת לבחינה.", created_at: "2026-11-29T09:00:00Z", path: ["00000000-0000-4000-8000-000000000002"], author_name: "תורם ב · ממתינה לבחינה: account_hold" },
+    { id: "00000000-0000-4000-8000-000000000003", body: "הודעת אורח סינתטית שכבר מוצגת.", created_at: "2026-11-28T09:00:00Z", path: ["00000000-0000-4000-8000-000000000003"], author_name: "אורח" },
+  ],
+  community_admin_reports: [],
+  admin_pending_hints: Array.from({ length: 3 }, (_, i) => ({ id: 60 + i, number: [337, 718, 1820][i], description: "רמז סינתטי לבדיקה.", reporter_name: `שולח ${i + 1}`, image_url: null, source_url: null, occurred_at: null, created_at: `2026-11-2${i + 1}T10:00:00Z` })),
   admin_system_health: { generated_at: "2026-12-01T14:30:00Z", usage: { ai_cost_usd_7d: 0.04, ai_cost_basis: "ESTIMATED", storage_egress_guard: { state: "OK" }, storage_egress_observed_latest: { storage_get_bytes: 412 * 1048576 } },
     db: { connections: 37, max_connections: 90, idle_in_transaction: 0 }, security: { unacked: 69, recent_24h: null },
     cron: ["channel-thumbs", "check_stuck_messages_raziel", "g4-kpi-funnel-hourly", "ga4-daily-server-sync", "gallery-thumbs", "gsc-daily-sync", "health-watch", "wa-raziel"].map(job_name => ({ job_name, last_status: "succeeded", active: true, last_run_at: "2026-12-01T14:30:00Z", failures_24h: 0 })) },
@@ -80,6 +91,9 @@ const RPC = {
   admin_notify_get: [{ channel: "email", enabled: true, updated_at: "2026-11-01T10:00:00Z" }, { channel: "whatsapp", enabled: true, updated_at: "2026-11-01T10:00:00Z" }],
 };
 const REST = {
+  contact_messages: () => RPC.admin_inbox.messages,
+  feedback: () => [{ id: 41, context: "issue_report", target: "/number/337", detail: "הכפתור לא מגיב במכשיר שלי.", meta: { path: "/number/337", viewport: "phone", auth: "anonymous" }, created_at: "2026-11-30T12:00:00Z" }],
+  els_records: () => [{ id: "00000000-0000-4000-8000-000000000009", title: "צופן סינתטי", search_term: "דוגמה", note: "", author_name: "חוקר לדוגמה", slug: null, skip_distance: 26, image_url: null, status: "pending", created_at: "2026-11-27T10:00:00Z" }],
   subscribers: subscribers,
   newsletter_campaigns: campaigns,
   site_flags: () => FLAGS,

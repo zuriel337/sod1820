@@ -1,4 +1,5 @@
 import { canReceiveNewsletter } from "../../../supabase/functions/newsletter-signup/purpose.js";
+import { groupSuggestions } from "../maintenanceAttention2029.js";
 
 // ADMIN_CENTER_UNIFIED_337 — the front layer: one bounded read of the existing admin readers, and the pure rules that turn it
 // into a calm daily picture. Every reader is the existing one (src/lib/supabaseApi2029.js, src/lib/visits.js); a failed read is
@@ -141,21 +142,27 @@ export function campaignHistory(rows) {
   };
 }
 
-// Pending approvals as the existing command centre counts them. Only items that wait for a human decision are counted in the front
-// total ("בלי להציף"): Metatron recommendations, community hints and definitions. Automatic journey drafts (801 on 1.12.2026) and the
-// maintenance recommendations (122, most of them a repeated capacity watch) are shown beside the total, not inside it.
-export function pendingApprovals(command, suggestions, places) {
+// What waits among the system's own recommendations: SUBJECTS, not repeated rows (the same capacity watch written a hundred times is one thing to decide).
+// A cipher that asked for the library is counted as a cipher and not again as the detector's note about it.
+export const systemSubjects = rows => groupSuggestions((Array.isArray(rows) ? rows : []).filter(row => row.detector !== "els_library_request"));
+
+// Pending approvals: everything that waits for a human decision, exactly the sum the decision centre lists (ZURIEL 25.12.2026, message 189: "מונים מדויקים");
+// together with the unread site messages of the tile beside it, it is the centre's own total. The maintenance recommendations are therefore inside, counted by
+// subject ("בלי להציף"). Automatic journey drafts (801 on 1.12.2026) wait for nobody and stay beside the total.
+export function pendingApprovals(command, suggestions, places, desk) {
   const k = command?.counters || {};
   const items = [
-    ["place_contributions", "תרומות מכאן", Array.isArray(places) ? places.length : null, true],
+    ["place_contributions", "תרומות", Array.isArray(places) ? places.length : null, true],
     ["recommendations_pending", "המלצות מטטרון", k.recommendations_pending, true],
+    ["system_suggestions", "המלצות מערכת", Array.isArray(suggestions) ? systemSubjects(suggestions).length : null, true],
     ["hints_pending", "רמזים מהקהילה", k.hints_pending, true],
+    ["library_requests", "צפנים לספרייה", desk?.ciphers, true],
+    ["fault_reports", "דיווחים", desk?.reports, true],
     ["zuriel_definitions", "הגדרות ממתינות", k.zuriel_definitions, true],
-    ["system_suggestions", "המלצות תחזוקה", Array.isArray(suggestions) ? suggestions.length : null, false],
     ["journey_drafts", "טיוטות מסע אוטומטיות", k.journey_drafts, false],
   ].map(([id, label, value, counted]) => ({ id, label, value: num(value), counted }));
   const known = items.filter(row => row.counted && row.value != null);
-  return { items, total: known.length ? known.reduce((sum, row) => sum + row.value, 0) : null, beside: items.filter(row => !row.counted && row.value) };
+  return { items, partial: known.length < items.filter(row => row.counted).length, total: known.length ? known.reduce((sum, row) => sum + row.value, 0) : null, beside: items.filter(row => !row.counted && row.value) };
 }
 
 // Anomalies from the existing health summary: unhandled security alerts and background runs that failed in the last day.
@@ -175,7 +182,7 @@ export function anomalies(health) {
 
 // The front read: each reader independently (Promise.allSettled), each with its own state. `api` is injected so the contract is
 // testable without a network; the page passes the existing readers.
-export const FRONT_READS = Object.freeze(["now", "days", "inbox", "users", "command", "suggestions", "places", "health"]);
+export const FRONT_READS = Object.freeze(["now", "days", "inbox", "users", "command", "suggestions", "places", "desk", "health"]);
 export async function readAdminFront(api, { today = israelDay() } = {}) {
   const reads = {
     now: () => api.getRealtimeNow(5),
@@ -185,6 +192,7 @@ export async function readAdminFront(api, { today = israelDay() } = {}) {
     command: () => api.getCommandCenter(),
     suggestions: () => api.adminSuggestionsList("pending", 200),
     places: () => api.readPlaceApprovals(),
+    desk: () => api.readDesk(),
     health: () => api.getSystemHealth(),
   };
   const settled = await Promise.allSettled(FRONT_READS.map(key => Promise.resolve().then(reads[key])));
@@ -206,7 +214,7 @@ export function frontTiles(front) {
   const inbox = front?.inbox?.ok ? front.inbox.data : null;
   const mail = inbox ? mailingSummary(inbox.subscribers) : null;
   const retention = front?.users?.ok ? front.users.data : null;
-  const approvals = pendingApprovals(front?.command?.ok ? front.command.data : null, front?.suggestions?.ok ? front.suggestions.data : null, front?.places?.ok ? front.places.data : null);
+  const approvals = pendingApprovals(front?.command?.ok ? front.command.data : null, front?.suggestions?.ok ? front.suggestions.data : null, front?.places?.ok ? front.places.data : null, front?.desk?.ok ? front.desk.data : null);
   const anomalyList = anomalies(front?.health?.ok ? front.health.data : null);
   return [
     { id: "now", gate: "analytics", label: "באתר עכשיו", value: front?.now?.ok ? num(front.now.data.now_visitors) : null, note: front?.now?.ok ? `${num(front.now.data.last30_visitors) ?? "—"} בחצי השעה האחרונה` : "לא נקרא" },
@@ -217,7 +225,7 @@ export function frontTiles(front) {
     // (newest first) only serves "new this week".
     { id: "mail", gate: "mail", label: "רשימת תפוצה פעילה", value: inbox ? num(inbox.subscriber_count) : null, note: mail ? `${mail.new7} חדשים בשבוע` : "לא נקרא" },
     { id: "inbox", gate: "inbox", label: "פניות שלא נקראו", value: inbox ? num(inbox.unread) : null, note: inbox ? "מהאתר ומדיווחי תקלות" : "לא נקרא", attention: num(inbox?.unread) > 0 },
-    { id: "approvals", gate: "inbox", label: "ממתינים לאישורך", value: approvals.total, note: approvals.total == null ? "לא נקרא" : [...approvals.items.filter(row => row.counted && row.value), ...approvals.beside].map(row => `${row.label} ${row.value}`).slice(0, 3).join(" · ") || "אין", attention: approvals.total > 0 },
+    { id: "approvals", gate: "inbox", label: "ממתינים לאישורך", value: approvals.total, note: approvals.total == null ? "לא נקרא" : [...(approvals.partial ? ["חלק מהמקורות לא נקראו"] : []), ...[...approvals.items.filter(row => row.counted && row.value), ...approvals.beside].map(row => `${row.label} ${row.value}`)].slice(0, 3).join(" · ") || "אין", attention: approvals.total > 0 },
     { id: "anomalies", gate: "health", label: "חריגות", value: anomalyList ? anomalyList.length : null, note: anomalyList ? anomalyList[0]?.label || "לא נמצאה חריגה בקריאה הזו" : "לא נקרא", attention: anomalyList?.length > 0 },
   ];
 }
@@ -227,7 +235,7 @@ export function frontTiles(front) {
 // analyses and recommends; it changes nothing (raziel-attention is read-only and admin-gated).
 export function adminDigest(front) {
   const tiles = frontTiles(front);
-  const approvals = pendingApprovals(front?.command?.ok ? front.command.data : null, front?.suggestions?.ok ? front.suggestions.data : null, front?.places?.ok ? front.places.data : null);
+  const approvals = pendingApprovals(front?.command?.ok ? front.command.data : null, front?.suggestions?.ok ? front.suggestions.data : null, front?.places?.ok ? front.places.data : null, front?.desk?.ok ? front.desk.data : null);
   const anomalyList = anomalies(front?.health?.ok ? front.health.data : null) || [];
   const unread = FRONT_READS.filter(key => !front?.[key]?.ok);
   const sample = anomalyList.slice(0, 8).map((row, index) => ({ id: `a${index + 1}`, source: "חריגה", tier: row.level, writer: "מערכת", title: row.label }));

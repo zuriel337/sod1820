@@ -37,7 +37,7 @@ function IsraelClock() {
 // The drawer and the palette sit in the frame root, above the frame's bottom bar: inside the page content they stay under it.
 const overlay = node => createPortal(<div className="r29 cr cr-overlay">{node}</div>, document.querySelector(".sod29-root") || document.body);
 
-export default function CommandRoom2029({ principal, name, front, frontTotal = 0, refreshKey, onRefresh, onGate, onAsk, tool, toolSource, onTool }) {
+export default function CommandRoom2029({ principal, name, front, frontTotal = 0, refreshKey, onRefresh, onGate, onAsk, tool, onTool }) {
   const navigate = useNavigate();
   const [room, setRoom] = useState({ loading: true, data: null, done: 0 });
   const [panel, setPanel] = useState(null);
@@ -84,8 +84,8 @@ export default function CommandRoom2029({ principal, name, front, frontTotal = 0
   const busy = front.loading || room.loading;
   const act = useCallback(action => {
     if (action.refresh) onRefresh();
-    else if (action.tool) onTool(action.tool, action.source);
-    else onGate(action.gate);
+    else if (action.tool) onTool(action.tool);
+    else onGate(action.gate, action.type);
   }, [onRefresh, onTool, onGate]);
   const run = useCallback(action => {
     if (action.domain) setPanel(action.domain);
@@ -113,7 +113,7 @@ export default function CommandRoom2029({ principal, name, front, frontTotal = 0
       <div className="cr-bar-actions">
         <button type="button" className="r29-btn is-gold" onClick={() => setPalette(true)} data-admin-palette="true" aria-keyshortcuts="/">כל הפעולות <kbd aria-hidden="true">/</kbd></button>
         <button type="button" className="r29-btn is-quiet" disabled={!stops.length} onClick={brief.running ? () => { brief.stop(); setFocus(null); } : brief.start} data-admin-brief="true">{brief.running ? "עצירת התדריך" : "תדריך"}</button>
-        <button type="button" className="r29-btn is-quiet" onClick={() => onTool("queue")} data-admin-queue="true">תור</button>
+        <button type="button" className="r29-btn is-quiet" onClick={() => onGate("inbox")} data-admin-queue="true">הודעות ואישורים</button>
         <button type="button" className="r29-btn is-quiet" onClick={() => onAsk("")} data-admin-ask-raziel="true">לשאול את רזיאל</button>
         <button type="button" className="r29-btn is-quiet" onClick={() => onGate("mail")}>קמפיין חדש</button>
         <button type="button" className="r29-btn is-quiet" aria-pressed={view === "astrolabe"} onClick={() => setView(v => v === "astrolabe" ? "observatory" : "astrolabe")} data-admin-view={view}>אסטרולבה</button>
@@ -122,7 +122,7 @@ export default function CommandRoom2029({ principal, name, front, frontTotal = 0
     </header>
 
     {tool ? <Suspense fallback={<Reading label="פותח את הכלי" />}>
-      <RoomTools2029 key={`${tool}:${toolSource || ""}`} tool={tool} source={toolSource} agents={room.data?.agents?.ok ? room.data.agents.data : null}
+      <RoomTools2029 key={tool} tool={tool} agents={room.data?.agents?.ok ? room.data.agents.data : null}
         work={room.data?.work?.ok ? room.data.work.data : null} onBack={() => onTool(null)} onTool={onTool} onGate={onGate} />
     </Suspense> : <>
       <Observatory2029 domains={visible} priorities={model.priorities} urgent={model.urgent} ready={ready} river={model.river}

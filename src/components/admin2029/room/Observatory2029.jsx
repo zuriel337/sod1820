@@ -18,7 +18,7 @@ const TAG = { security: "התראות", places: "לאישור", cron: "כשל ר
   recommendations: "המלצות", ready: "מוכנות", decide: "להחלטה", snapshot: "ימים מהצילום", tasks: "ממתינות", cost: "עלות היום", traffic: "אתמול", content: "ימים ללא פרסום", raziel: "משוב שלילי" };
 const n = value => value == null ? "—" : Number(value).toLocaleString("he-IL");
 const longDay = iso => new Intl.DateTimeFormat("he-IL", { weekday: "short", day: "numeric", month: "long" }).format(new Date(`${iso}T12:00:00`));
-export const actionLabel = action => action.refresh ? "רענון" : action.tool === "queue" ? "לתור" : action.tool === "journal" ? "ליומן"
+export const actionLabel = action => action.refresh ? "רענון" : action.gate === "inbox" ? "לקריאה ולהכרעה" : action.tool === "journal" ? "ליומן"
   : action.tool === "agents" ? "לסוכנים" : `לשער ${gateById(action.gate)?.short || ""}`;
 
 // Urgent stands out, waiting is marked, calm recedes. The same threshold as the count in the model (buildRoom).

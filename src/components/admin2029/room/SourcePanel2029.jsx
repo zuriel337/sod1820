@@ -69,7 +69,7 @@ export default function SourcePanel2029({ domain, onClose, onGate, onTool, retur
       <div className="r29-btn-group cr-panel-actions">
         {(domain.actions || []).map(action => action.to
           ? <Link key={action.label} className="r29-btn is-quiet" to={action.to} onClick={onClose}>{action.label}</Link>
-          : <button type="button" key={action.label} className="r29-btn is-quiet" onClick={() => { onClose(); action.tool ? onTool(action.tool) : onGate(action.gate); }}>{action.label}</button>)}
+          : <button type="button" key={action.label} className="r29-btn is-quiet" onClick={() => { onClose(); action.tool ? onTool(action.tool) : onGate(action.gate, action.type); }}>{action.label}</button>)}
         {(domain.actions || []).some(action => action.gate === domain.gate) ? null
           : <button type="button" className="r29-btn is-gold" onClick={() => { onClose(); onGate(domain.gate); }}>לשער {gateById(domain.gate)?.short}</button>}
       </div>

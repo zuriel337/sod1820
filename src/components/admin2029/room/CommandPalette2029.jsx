@@ -8,7 +8,6 @@ import { DOMAINS } from "../../../lib/admin2029/adminRoom2029.js";
 import { OLD_TOOLS, TOOL_STATES } from "./toolsMap2029.js";
 
 export const ROOM_TOOLS = Object.freeze([
-  { id: "queue", label: "תור קליטה: כל מה שמחכה", icon: "conversation" },
   { id: "journal", label: "יומן ומשימות", icon: "journal" },
   { id: "agents", label: "סוכנים ועלויות", icon: "spark" },
   { id: "utm", label: "בונה קישור למדידה (UTM)", icon: "share" },
@@ -19,10 +18,12 @@ export function paletteItems(waiting = [], facts = []) {
   const items = [
     ...waiting.map(item => ({ group: "ממתין עכשיו", id: `p-${item.id}`, label: item.title, hint: item.why, icon: DOMAINS.find(d => d.id === item.domain)?.icon || "signal", run: item.action })),
     { group: "פעולות מהירות", id: "q-refresh", label: "רענון כל הנתונים", icon: "signal", run: { refresh: true } },
+    { group: "פעולות מהירות", id: "q-decide", label: "הודעות ואישורים: כל מה שמחכה", icon: "conversation", run: { gate: "inbox" } },
     { group: "פעולות מהירות", id: "q-campaign", label: "קמפיין דיוור חדש", icon: "mail", run: { gate: "mail" } },
     { group: "פעולות מהירות", id: "q-raziel", label: "לשאול את רזיאל", icon: "raziel", run: { ask: "" } },
     { group: "פעולות מהירות", id: "q-control", label: "חדר הבקרה הטכני", icon: "depth", run: { to: "/2029/control" } },
     ...ROOM_TOOLS.map(t => ({ group: "כלי החדר", id: `t-${t.id}`, label: t.label, icon: t.icon, run: { tool: t.id } })),
+    { group: "כלי החדר", id: "t-sources", label: "כל המקורות: וואטסאפ, ערוצים ומועמדים", icon: "conversation", run: { gate: "inbox", type: "sources" } },
     ...DOMAINS.map(d => ({ group: "תחומים (המספר והמקור)", id: `d-${d.id}`, label: d.label, icon: d.icon, run: { domain: d.id } })),
     ...facts.map(f => ({ group: "המספרים של היום (והמקור)", id: `f-${f.id}`, label: f.label, icon: f.icon, run: { fact: f.id } })),
     ...GATES.map(g => ({ group: "שערי ניהול", id: `g-${g.id}`, label: g.label, icon: g.icon, run: { gate: g.id } })),

@@ -89,7 +89,8 @@ test("front: a failed reader is 'לא נקרא' and a null tile, never zero", as
     getAdminInbox: async () => { throw new Error("timeout"); },  // the mail and inbox tiles must then be unknown
     getRetention: async () => ({ reg_total: 239, reg_active_7d: 12 }),
     getCommandCenter: async () => ({ counters: { recommendations_pending: 2, hints_pending: 1, journey_drafts: 801 } }),
-    adminSuggestionsList: async () => [{ id: 1 }, { id: 2 }],
+    // One subject that its detector wrote twice, and another one: two decisions, not three.
+    adminSuggestionsList: async () => [{ id: 1, status: "pending", detector: "web_vitals_regression", title: "האטה בפוסטים: LCP p75 3944" }, { id: 2, status: "pending", detector: "web_vitals_regression", title: "האטה בפוסטים: LCP p75 3944" }, { id: 3, status: "pending", detector: "pending_ratings", title: "1184 ניתוחי AI ממתינים" }],
     getSystemHealth: async () => null,
     readPlaceApprovals: async () => { throw new Error("timeout"); },
   };
@@ -102,8 +103,10 @@ test("front: a failed reader is 'לא נקרא' and a null tile, never zero", as
   assert.equal(tiles.inbox.value, null);
   assert.equal(tiles.mail.value, null);
   assert.equal(tiles.anomalies.value, null);
-  assert.equal(tiles.approvals.value, 3, "automatic drafts and maintenance recommendations are shown beside the total, not counted in it");
-  assert.match(tiles.approvals.note, /המלצות תחזוקה 2/);
+  // ZURIEL 25.12.2026 (message 189): one centre, one sum. A system recommendation is decided there, so it is counted, by subject; the automatic drafts stay beside.
+  assert.equal(tiles.approvals.value, 5, "Metatron 2, hints 1, two system subjects; 801 automatic drafts are beside the total, not counted in it");
+  assert.match(tiles.approvals.note, /המלצות מערכת 2/); assert.doesNotMatch(String(tiles.approvals.value), /80/);
+  assert.equal(front.places.ok, false); assert.match(tiles.approvals.note, /חלק מהמקורות לא נקראו/, "a source that failed is said, never counted as zero");
   const digest = adminDigest(front);
   assert.ok(!JSON.stringify(digest).includes("@"), "the Raziel digest carries no e-mail");
   assert.match(digest.scope_note, /inbox/);
