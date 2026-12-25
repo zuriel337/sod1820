@@ -400,8 +400,8 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
  <div className="calcInner">
  {quick?<button className="r29-btn goFull337" onClick={()=>changeMode(snapshot())}>מחשבון מלא</button>
   :null}
- {state.prior&&<button className="r29-btn" onClick={()=>undo(state.prior)}>↶ חזרה לחתך · {state.prior.t}</button>}
- {state.fromMethod&&!state.wide&&<button className="backMethod337" onClick={()=>undo(state.fromMethod)}>↶ חזרה לפירוט · {m}</button>}
+ {state.prior&&<button className="r29-btn" onClick={()=>undo(state.prior)}><NavigationIcon2029 name="back" size={15}/> חזרה לחתך · {state.prior.t}</button>}
+ {state.fromMethod&&!state.wide&&<button className="backMethod337" onClick={()=>undo(state.fromMethod)}><NavigationIcon2029 name="back" size={15}/> חזרה לפירוט · {m}</button>}
  <div className="board666"><div className="input666">
  <section className="jewel666">
  {!classic&&!room&&(style==='revelation'&&ready?<Orbit items={methods.filter(item=>item.computedValue>0).slice(0,6).map(itemOf)} current={m} active={itemOf(current)} open={()=>open()} select={method} animate={look!=='observatory'}/>:<Halo value={v} method={caption} onClick={()=>open()} en={false}/>)}
