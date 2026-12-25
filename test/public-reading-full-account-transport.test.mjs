@@ -747,6 +747,18 @@ test('a post comment of any other shape stays refused (target id, origin, intent
   assert.ok(!w.calls.some(r=>r.url.endsWith('/add_contribution')));
  }
 });
+test('every non-comment kind and every other place stays refused while PLACE_WRITE is closed (337, 25.12.2026)',async()=>{
+ const kinds={תצפית:null,חידוש:null,מקור:null,קשר:null,גימטריה:{value:358,claim:'משיח',method:'רגיל'}};
+ const bodies=[];
+ for(const [intent,claim] of Object.entries(kinds)) for(const [type,id] of [['post','5144'],['number','358'],['topic','x'],['book','ahavat-torah'],['journey','a#st-1']])
+  bodies.push({...postBody,p_intent:intent,p_gematria_claim:claim,p_target_type:type,p_target_id:id});
+ bodies.push({...postBody,p_target_type:'number',p_target_id:'358'},{...postBody,p_target_type:'journey',p_target_id:'a'});   // even a plain comment: only chat and a public post are open
+ for(const body of bodies){
+  const w=worker({role:'user',fetchAction:postsFetch([{id:5144}])});
+  assert.equal((await w.request('/rest/v1/rpc/add_contribution',{body})).status,403,JSON.stringify(body).slice(0,90));
+  assert.ok(!w.calls.some(r=>r.url.endsWith('/add_contribution')));
+ }
+});
 test('Community comments in chat and posts require a registered account', async () => {
  const path='/rest/v1/rpc/add_contribution';
  for (const [jwt,isAnonymous] of [[ANON,false],[token(a,'anon'),false],[token(),true]]) {
