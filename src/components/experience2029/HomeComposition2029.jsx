@@ -2,7 +2,7 @@
 // Presentation over existing public readers: latest posts, cipher posts, home videos and the
 // Home projection. Existing capability components arrive as slots so none is duplicated here.
 import React, { lazy, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import NowPulseLineSlot2029 from "./NowPulseLineSlot2029.jsx";
+import RoyalGaugeSlot2029 from "../gauges2029/RoyalGaugeSlot2029.jsx";
 import { Link, useNavigate } from "react-router-dom";
 import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 import { getLatestPostCards } from "../../lib/supabase.js";
@@ -761,7 +761,7 @@ export default function HomeComposition2029({
     {showSections && !gateHome && <>
     <section ref={summaryRef} className="h29-home-pulse r29 r29-hall" aria-labelledby="h29-pulse-title" data-home-pulse-statistics>
       <div className="h29-sec-h"><h2 id="h29-pulse-title">סטטיסטיקה ודופק האתר</h2><Link to="/stats">לכל הסטטיסטיקה ←</Link></div>
-      {summaryAdmitted ? <NowPulseLineSlot2029 onOpen={openHref} fullDates /> : null}
+      {summaryAdmitted ? <RoyalGaugeSlot2029 screen="home" /> : null}
       <div className="h29-quiet">
         {pulse?.corpusTotal ? <HomeWeekLine pulse={pulse} before={weekBefore} /> : <span>{summaryAdmitted && loading ? "בודק מה נוסף השבוע…" : "האתר מתחדש. כל אזור נפתח לציבור כשהוא בשל."}</span>}
         {!corePublic ? <a href="/map">מה כבר חי ומה בדרך ←</a> : null}

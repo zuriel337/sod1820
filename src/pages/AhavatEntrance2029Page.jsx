@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import BookGate2029 from "../components/books2029/royal/BookGate2029.jsx";
 import { Link } from "react-router-dom";
 import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
-import ShareActions from "../components/ShareActions.jsx";
+import HallRow2029 from "../components/heichal/HallRow2029.jsx";
 import { AHAVAT_BOOK_METADATA, AHAVAT_BOOK_PATH, AHAVAT_MUSEUM_PATH, AHAVAT_PART_GROUPS, AHAVAT_PARTS, ahavatPart, ahavatPartHref, ahavatPartTitle } from "../data/ahavatParts2029.js";
 import { ALL_PRODUCT_REGISTRATIONS, bookProductId } from "../data/bookRegistrations2029.js";
 import { readBookPlace } from "../lib/bookReadingPlace2029.js";
@@ -26,7 +26,7 @@ function Entrance() {
   const product = useProducts2029(ALL_PRODUCT_REGISTRATIONS, { books: true }).products.find(item => item.id === bookProductId("ahavat-torah")), [last] = useState(() => ahavatPart(readBookPlace("ahavat-torah")));
   useEffect(() => { applySeo({ ...AHAVAT_BOOK_METADATA, type: "book" }); }, []);
   return <Sod2029Shell wide surface="books" introVariant="none" title="אהבת תורה"><div className="arb29 arr29" dir="rtl" style={royalRoomVars(use2029Palette())}>
-    <RoyalGate2029 picture="book" at={4} alt="ספר אהבת תורה בכריכת ספיר וזהב, על כן אבן" beside={<ShareActions type="page" url={`${SHARE_SITE}${AHAVAT_BOOK_PATH}`} title={AHAVAT_BOOK_METADATA.title} image={AHAVAT_BOOK_METADATA.image} entityId="book:ahavat-torah" sourceSurface="book-entrance" shareLabel="הספר" />}>
+    <RoyalGate2029 picture="book" at={4} alt="ספר אהבת תורה בכריכת ספיר וזהב, על כן אבן" beside={<HallRow2029 url={`${SHARE_SITE}${AHAVAT_BOOK_PATH}`} title={AHAVAT_BOOK_METADATA.title} image={AHAVAT_BOOK_METADATA.image} entityId="book:ahavat-torah" surface="book-entrance" shareLabel="הספר" />}>
       <h1 className="arb29-title">אהבת תורה</h1>
       <p>ר׳ פנחס זלמן הורוויץ מקרקוב ספר את התורה ביד: כל אות, כל תיבה וכל שם. 99 עמודים מתרס״ה, עם הסבר לכל עמוד וצילום הדפוס.</p>
       <div className="arb29-actions"><Link className="r29-btn is-primary arg29-main" to={ahavatPartHref((last || AHAVAT_PARTS[0]).id)}>{last && last !== AHAVAT_PARTS[0] ? `להמשיך ב${ahavatPartTitle(last)}` : "להתחיל לקרוא"}</Link><Link className="arg29-quiet" to={AHAVAT_MUSEUM_PATH}>לחדרי המחקר</Link></div>

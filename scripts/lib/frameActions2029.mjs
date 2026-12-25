@@ -44,7 +44,7 @@ export const FRAME_ACTIONS = Object.freeze([
   action('nav.posts', 'פוסטים', 'פוסטים', FRAME, icon(nav, 'posts', 'a'), { on: 'desktop', opens: 'page' }),
   action('nav.community', 'קהילה', 'קהילה', FRAME, icon(nav, 'community', 'a'), { on: 'desktop', opens: 'page' }),
   action('nav.calculator', 'מחשבון גימטריה', 'מחשבון גימטריה', FRAME, icon(nav, 'calculator', 'a'), { on: 'desktop', opens: 'page' }),
-  action('nav.books', 'ספרים ומקורות', 'ספרים ומקורות · בבנייה', FRAME, icon(nav, 'books', 'a'), { on: 'desktop', opens: 'page' }),
+  action('nav.books', 'ספרים ומקורות', 'ספרים ומקורות', FRAME, icon(nav, 'books', 'a'), { on: 'desktop', opens: 'page' }),
   action('nav.study', 'בית המדרש', 'בית המדרש', FRAME, icon(nav, 'study', 'a'), { on: 'desktop', opens: 'page' }),
   action('nav.els', 'ELS · הצופן התנ״כי', 'ELS · הצופן התנ״כי', FRAME, icon(nav, 'els', 'a'), { on: 'desktop', opens: 'page' }),
   action('nav.issue', '', 'דווח על בעיה', FRAME, icon('.sod29-sidebar .sod29-rail-utilities', 'issue'), { on: 'desktop', opens: 'panel' }),

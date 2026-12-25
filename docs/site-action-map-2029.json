@@ -197,7 +197,7 @@
   {
    "id": "nav.books",
    "shown": "ספרים ומקורות",
-   "name": "ספרים ומקורות · בבנייה",
+   "name": "ספרים ומקורות",
    "textKey": "action.nav.books",
    "owner": "src/components/experience2029/SystemFrame2029.jsx",
    "on": "desktop",
@@ -1232,6 +1232,43 @@
    "hook": "[data-action-id=\"hall.search\"]"
   },
   {
+   "id": "hall.ask",
+   "shown": "לחקור",
+   "name": "לחקור",
+   "textKey": "action.hall.ask",
+   "owner": "src/components/heichal/royal20/Discovery.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/heichal",
+   "hook": "[data-action-id=\"hall.ask\"]"
+  },
+  {
+   "id": "hall.walk",
+   "shown": "להיכנס להיכל כמסע ←",
+   "name": "להיכנס להיכל כמסע ←",
+   "textKey": "action.hall.walk",
+   "owner": "src/components/heichal/royal20/Discovery.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/heichal",
+   "hook": "[data-action-id=\"hall.walk\"]"
+  },
+  {
+   "id": "hall.try",
+   "shown": "{example}",
+   "name": "{example}",
+   "textKey": "action.hall.try",
+   "owner": "src/components/heichal/royal20/Discovery.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/heichal",
+   "many": true,
+   "hook": "[data-action-id=\"hall.try\"]"
+  },
+  {
    "id": "hall.wing",
    "shown": "{wing}",
    "name": "{wing}",
@@ -1246,8 +1283,8 @@
   },
   {
    "id": "hall.journey",
-   "shown": "המסע שלי",
-   "name": "המסע שלי",
+   "shown": "האזור האישי",
+   "name": "האזור האישי",
    "textKey": "action.hall.journey",
    "owner": "src/components/heichal/royal20/Hall.jsx",
    "on": "both",
@@ -1292,6 +1329,31 @@
    "inside": null,
    "page": "/heichal?wing=labs",
    "hook": "[data-action-id=\"hall.crumb\"]"
+  },
+  {
+   "id": "hall.book",
+   "shown": "{book}",
+   "name": "{book}",
+   "textKey": "action.hall.book",
+   "owner": "src/components/heichal/royal20/Sources.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/heichal?wing=sources",
+   "many": true,
+   "hook": "[data-action-id=\"hall.book\"]"
+  },
+  {
+   "id": "hall.library",
+   "shown": "לכל היכל הספרים",
+   "name": "לכל היכל הספרים, עם מה שכבר מוכן בכל ספר",
+   "textKey": "action.hall.library",
+   "owner": "src/components/heichal/royal20/Sources.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/heichal?wing=sources",
+   "hook": "[data-action-id=\"hall.library\"]"
   },
   {
    "id": "hall.room",
@@ -2693,7 +2755,6 @@
     "סגירת חלון חיבור החשבון הישן",
     "סגירת טופס ההתחברות",
     "סגירת כרטיס הכותב",
-    "סטטיסטיקה",
     "פתח את החיבור בעולם ←",
     "פתח את העולם ←",
     "פתח את הפוסט ←",
@@ -2923,7 +2984,6 @@
     "סגירת חלון חיבור החשבון הישן",
     "סגירת טופס ההתחברות",
     "סגירת כרטיס הכותב",
-    "סטטיסטיקה",
     "סנכרון מחדש ושמירה",
     "עריכת יחידה",
     "פינוי ושמירה",
@@ -2931,7 +2991,8 @@
     "פתח את העולם ←",
     "פתח את הפוסט ←",
     "פתח בדף המספר",
-    "פתח בעולם ←"
+    "פתח בעולם ←",
+    "פתיחת הספר המסע לשער החמישים של ציון דוד סיבוני"
    ],
    "tests": [
     "test/admin-home-dock-2029.browser.mjs",
@@ -6121,7 +6182,7 @@
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
-    "test/home-follow-and-links-2029.test.mjs"
+    "test/hall-open-337.test.mjs"
    ]
   },
   {
@@ -7156,6 +7217,7 @@
     "link_visitor_identity",
     "notification_prefs_guest_get_v1",
     "record_referral",
+    "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
     "watch_toggle"
@@ -8113,13 +8175,24 @@
    ],
    "buttons": [
     "×",
+    "הגדלת תמונת השיתוף",
+    "העתק",
+    "העתק קישור",
     "חפש",
+    "חקרו",
+    "להאיר",
+    "לחקור",
+    "לתחנה הבאה",
+    "לתחנה הקודמת",
     "ניסיון נוסף",
     "ניקוי החיפוש",
+    "נסו שוב",
     "סגירה",
     "סנכרון מחדש ושמירה",
     "פינוי ושמירה",
     "קשרים מצומת המספר המתועד",
+    "שתף",
+    "שתף כתמונה",
     "תלת־ממד",
     "✦ רזיאל",
     "✦ שאל את רזיאל",
@@ -8225,13 +8298,24 @@
    ],
    "buttons": [
     "×",
+    "הגדלת תמונת השיתוף",
+    "העתק",
+    "העתק קישור",
     "חפש",
+    "חקרו",
+    "להאיר",
+    "לחקור",
+    "לתחנה הבאה",
+    "לתחנה הקודמת",
     "ניסיון נוסף",
     "ניקוי החיפוש",
+    "נסו שוב",
     "סגירה",
     "סנכרון מחדש ושמירה",
     "פינוי ושמירה",
     "קשרים מצומת המספר המתועד",
+    "שתף",
+    "שתף כתמונה",
     "תלת־ממד",
     "✦ רזיאל",
     "✦ שאל את רזיאל",
@@ -8582,7 +8666,7 @@
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
-    "test/home-follow-and-links-2029.test.mjs"
+    "test/hall-open-337.test.mjs"
    ]
   },
   {
@@ -8736,7 +8820,7 @@
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
-    "test/home-follow-and-links-2029.test.mjs"
+    "test/hall-open-337.test.mjs"
    ]
   },
   {
@@ -10729,6 +10813,7 @@
     "/stats",
     "/research",
     "/community/chat",
+    "/post/:slug",
     "/books",
     "/book/:slug",
     "/book/:slug/*",
@@ -10743,7 +10828,8 @@
     "test/m0a-db-permissions-contract.test.mjs",
     "test/m0d-world-candidate-visible.browser.mjs",
     "test/now-pulse-line-2029.test.mjs",
-    "test/sitewide-statistics-rollout.test.mjs"
+    "test/sitewide-statistics-rollout.test.mjs",
+    "test/trends-window-transport-337.test.mjs"
    ]
   },
   "research_state_apply_ops_v1": {
@@ -11775,12 +11861,12 @@
    "routesWithAnyTest": 2,
    "rpcs": 58,
    "tableWrites": 34,
-   "buttonLabels": 151
+   "buttonLabels": 150
   },
   "posts": {
    "routes": 9,
    "routesWithAnyTest": 9,
-   "rpcs": 33,
+   "rpcs": 34,
    "tableWrites": 31,
    "buttonLabels": 125
   },
@@ -11796,7 +11882,7 @@
    "routesWithAnyTest": 13,
    "rpcs": 51,
    "tableWrites": 33,
-   "buttonLabels": 175
+   "buttonLabels": 197
   },
   "community": {
    "routes": 9,

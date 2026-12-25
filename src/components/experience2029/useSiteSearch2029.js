@@ -29,7 +29,7 @@ export function useSiteSearch2029(query, { filter = "all", composing = false, re
     && !(HALL.test(href) && publicReleaseLock("lock_heichal", locks?.lock_heichal).enabled));
   const items = useMemo(() => {
     const places = invalid || composing || !["all", "places"].includes(filter) ? []
-      : siteSearchPlaces(term, { production: PUBLIC_READING_PRODUCTION_ARTIFACT, rooms: suggestions(term) });
+      : siteSearchPlaces(term, { production: PUBLIC_READING_PRODUCTION_ARTIFACT, rooms: suggestions(term, locks) });
     return [...places, ...(eligible && filter !== "places" ? siteSearchItems(groups, filter) : [])].filter(item => offered(item.href));
   }, [invalid, composing, eligible, groups, filter, term, locks, isAdmin]);
   const loading = eligible && filter !== "places" && SITE_SEARCH_GROUPS.some(g => !groups[g.key] || groups[g.key].state === "loading");

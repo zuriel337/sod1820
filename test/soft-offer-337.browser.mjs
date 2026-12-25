@@ -100,6 +100,8 @@ test("soft offer, the card, the strip and the personal area", { timeout: 200000,
 
       await page.goto(fx.origin + `/post/${SLUG}`); const save = page.locator(".post-action-bar [data-save-action=save]"); await save.waitFor({ timeout: 30000 });
       await save.click(); await offer(page, "account").waitFor({ timeout: 15000 });
+      // The line about signing in without a password appears once the available sign-in methods were read; a slow machine reads them a moment after the card.
+      await offer(page, "account").getByText("חינם · ללא צורך בסיסמה").waitFor({ timeout: 15000 });
       const text = await offer(page, "account").innerText();
       for (const line of [/הגילוי הזה שלך/, /2 פריטים שמורים במכשיר הזה/, /מקום אישי לכל הגילויים/, /חינם · ללא צורך בסיסמה/, /המשך עם המייל שלי/, /אולי מאוחר יותר/, /עדכוני אתר במייל/]) assert.match(text, line);
       await onScreen(page, offer(page, "account")); await shot("2-account-offer");
@@ -144,3 +146,34 @@ test("soft offer, the card, the strip and the personal area", { timeout: 200000,
       assert.deepEqual(errors, []);
     } finally { await browser.close(); await fx.close(); }
   }))));
+
+// The account's own library is read when the personal area opens, on any page: a member with saved items never reads "nothing saved" (072593a4).
+test("the personal area opened from the Home shows what the account holds, and says empty only after it was read", { timeout: 120000 }, async () => {
+  const srv = server(); let hold = true, release; const held = new Promise(done => { release = done; });
+  srv.state = applyResearchOps(srv.state, [{ kind: "item_upsert", bucket: "library", entity: { id: "number:358", type: "number", ref: "358", title: "358", link: "/number/358", addedAt: 1 } },
+    { kind: "collection_add", collection: { id: "c1", name: "אוסף לבדיקה", createdAt: 1 } }]);
+  assert.equal(srv.state.saved.length, 1); assert.equal(srv.state.collections.length, 1);
+  const fx = await startFixture({ supabase: async request => { if (hold && request.url.pathname.endsWith("/research_state_snapshot_v1")) await held; return srv.handle(request); } });
+  const browser = await pw.chromium.launch({ ...(executablePath ? { executablePath } : {}), headless: true, args: fx.chromiumArgs, env: fx.browserEnv });
+  try {
+    const context = await browser.newContext({ ...PHONE, ignoreHTTPSErrors: true, locale: "he-IL" });
+    const user = fx.auth.newUser("member@example.invalid", true, "fixture-password");
+    const signed = await fx.auth.handle(new Request("https://linswmnnkjxvweumprav.supabase.co/auth/v1/token?grant_type=password", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: user.email, password: "fixture-password" }) }));
+    await context.addInitScript(session => localStorage.setItem("sb-linswmnnkjxvweumprav-auth-token", JSON.stringify(session)), await signed.json());
+    const page = await context.newPage();
+    await page.goto(fx.origin + "/", { waitUntil: "domcontentloaded" });
+    await page.locator(".sod29-header-workspace:visible").first().click({ timeout: 40000 });
+    const panel = page.locator('[data-personal-area][data-signed-in="true"]'); await panel.waitFor({ timeout: 30000 });
+    await panel.getByText("קורא את השמורים מהחשבון").first().waitFor({ timeout: 20000 });
+    assert.doesNotMatch(await panel.innerText(), /עוד לא שמרת|אין עדיין פריטים שמורים/, "before the account answered nothing is called empty");
+    hold = false; release();
+    await panel.locator('[data-saved-strip="account"] [data-action-id="saved.open"]', { hasText: "358" }).waitFor({ timeout: 20000 });
+    assert.match(await panel.innerText(), /שמור בחשבון/); assert.equal(srv.applies, 0, "opening the area only reads");
+    // The opened list on a phone: the title has the whole line and its actions stand under it. It used to share one row with them and fell to one letter a line.
+    await panel.locator('[data-action-id="saved.all"]').click();
+    const row = panel.locator('[data-research-bucket="saved"] .sod29-workspace-follow-row').first(); await row.waitFor({ timeout: 15000 });
+    const at = await row.evaluate(el => { const r = q => el.querySelector(q).getBoundingClientRect(), line = el.getBoundingClientRect(), title = r(".sod29-workspace-follow-open");
+      return { share: title.width / line.width, under: [...el.querySelectorAll(".sod29-workspace-unfollow")].every(x => x.getBoundingClientRect().top >= title.bottom - 1), tall: [...el.querySelectorAll("button,select")].every(x => x.getBoundingClientRect().height >= 44), actions: el.querySelectorAll(".sod29-workspace-unfollow").length }; });
+    assert.ok(at.share > 0.97 && at.under && at.tall && at.actions === 3, JSON.stringify(at));
+  } finally { release(); await browser.close(); await fx.close(); }
+});

@@ -3,6 +3,7 @@ import React, { lazy, StrictMode, Suspense, useEffect, useMemo, useRef, useState
 import { createRoot } from "react-dom/client";
 import { Link, Route, Router, Routes, useLocation, useNavigate } from "react-router-dom";
 import { light as lamp } from "./lamp.js";
+import "../../src/components/heichal/lab.css";
 import "./walk/back.css";
 import Outside from "./outside.jsx";
 import { AuthProvider } from "../../src/lib/AuthContext.jsx";
@@ -11,9 +12,9 @@ import { setThemePreset, useThemePreset } from "../../src/lib/themePreset2029.js
 import { isAhavatEntrance } from "../../src/data/ahavatParts2029.js";
 
 const AhavatEntrance = lazy(() => import("../../src/pages/AhavatEntrance2029Page.jsx")), Books = lazy(() => import("../../src/pages/RoyalBooks2029Page.jsx")), Stages = lazy(() => import("./stages/Stages.jsx")), SiteMap = lazy(() => import("../../src/pages/PublicServices2029Page.jsx"));
-const Walk = lazy(() => import("./walk/Walk.jsx")), Models = lazy(() => import("./walk/Models.jsx")), Index = lazy(() => import("./walk/Index.jsx")), Gates = lazy(() => import("./walk/Gates.jsx")), World = lazy(() => import("./world/World.jsx"));
+const Walk = lazy(() => import("./walk/Walk.jsx")), Models = lazy(() => import("./walk/Models.jsx")), Index = lazy(() => import("./walk/Index.jsx")), Gates = lazy(() => import("./walk/Gates.jsx")), World = lazy(() => import("./world/World.jsx")), HallRoom = lazy(() => import("./hall/HallRoom.jsx")), HomeRoom = lazy(() => import("./hall/HallRoom.jsx").then(m => ({ default: m.HomeRoom })));
 const STUDIES = { "books-royal-walk": Walk, "books-royal-models": Models, "books-royal-index": Index, "books-royal-gates": Gates, "books-royal-world": World };
-const home = window.location.pathname, FIRST = "/books";
+const home = window.location.pathname, FIRST = "/heichal";
 // The review runs the site's own addresses. A file has one address of its own, so the address of the site travels in `?at=`: /book/ahavat-torah/noach
 // is …/index.html?at=/book/ahavat-torah/noach. A study of the workshop keeps its `?surface=`. A frame that refuses history writes keeps a list in memory.
 const outer = path => (path.startsWith(home) ? path : `${home}?at=${encodeURIComponent(path)}`);
@@ -31,6 +32,11 @@ function SiteRouter({ children }) {
   }, []);
   return <Router location={now.location} navigationType={now.action} navigator={navigator}>{children}</Router>;
 }
+// The review has no database, and without the switches of the site every wing reads as closed. These are the switches as they stood on the live site
+// (site_flags, read 24.12.2026), so the menu here says open and closed as the site says it.
+const SWITCHES = { lock_heichal: false, lock_books: false, lock_els: false, lock_world: false, lock_number: false, lock_number_reading: false, lock_name_reading: false, lock_cross: true, lock_raziel_site: true, lock_raziel_voice: true, lock_life_journey: true, lock_context_actions: true, lock_context_tools: true };
+{ const real = window.fetch.bind(window), rows = Object.entries(SWITCHES).map(([key, enabled]) => ({ key, enabled, mode: "all", message: null, updated_at: "2026-12-24T00:00:00Z" }));
+  window.fetch = (input, init) => (/\/rest\/v1\/site_flags/.test(typeof input === "string" ? input : input?.url || "") ? Promise.resolve(new Response(JSON.stringify(rows), { status: 200, headers: { "content-type": "application/json" } })) : real(input, init)); }
 // A published review is served from a folder and may refuse history writes; the data stays beside the page.
 if (import.meta.env.PROD) {
   const real = window.fetch.bind(window);
@@ -45,7 +51,7 @@ function Rooms() {
   const go = useNavigate(), { pathname, search } = useLocation(), light = useThemePreset(), Study = pathname === home ? STUDIES[surfaceOf(search)] : null;
   // The studies of the workshop still name the rooms by their old review address; the room now stands at its own.
   const old = pathname === home && !Study, study = useRef(null), from = useRef(null); useEffect(() => { if (Study) study.current = search; }); useEffect(() => { from.current = pathname; }, [pathname]);
-  useEffect(() => { if (!old) return; const q = new URLSearchParams(search), hall = surfaceOf(search) === "books-royal-hall", rooms = surfaceOf(search) === "books-royal"; q.delete("surface"); const rest = q.toString(); go(`${rooms ? "/book/ahavat-torah/museum" : hall ? "/books" : FIRST}${rest ? `?${rest}` : ""}`, { replace: true }); }, [old]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!old) return; const q = new URLSearchParams(search), hall = surfaceOf(search) === "books-royal-hall", methods = surfaceOf(search) === "books-royal-methods", rooms = surfaceOf(search) === "books-royal"; q.delete("surface"); if (methods) { q.set("lab", "methods"); const { lab, ...more } = Object.fromEntries(q); go(`/heichal?${new URLSearchParams({ lab, ...more })}`, { replace: true }); return; } const rest = q.toString(); go(`${rooms ? "/book/ahavat-torah/museum" : hall ? "/books" : FIRST}${rest ? `?${rest}` : ""}`, { replace: true }); }, [old]); // eslint-disable-line react-hooks/exhaustive-deps
   // A plain address of the site is a page of the review as well.
   useEffect(() => { const on = event => { const href = event.target.closest?.("a[href^='/']")?.getAttribute("href"); if (!href || href.startsWith(home) || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey) return; event.preventDefault(); go(href); }; window.addEventListener("click", on); return () => window.removeEventListener("click", on); }, [go]);
   // A new page opens at its top; a choice inside a page stays where the reader is.
@@ -53,7 +59,8 @@ function Rooms() {
   lamp(light);
   if (old) return null;
   if (Study) return <Suspense fallback={null}><Study {...{ light, setLight: setThemePreset, search }} /></Suspense>;
-  return <><Suspense fallback={null}><Routes><Route path="/books" element={<Books />} /><Route path="/book/ahavat-torah" element={<Entrance search={search} />} /><Route path="/book/:slug" element={<Books />}><Route path="*" /></Route><Route path="/map" element={<SiteMap kind="map" />} /><Route path="/review/stages" element={<Stages />} /><Route path="*" element={<Outside />} /></Routes></Suspense>
+  return <><Suspense fallback={null}><Routes><Route path="/" element={<HomeRoom />} /><Route path="/heichal" element={<HallRoom />} /><Route path="/books" element={<Books />} /><Route path="/book/ahavat-torah" element={<Entrance search={search} />} /><Route path="/book/:slug" element={<Books />}><Route path="*" /></Route><Route path="/map" element={<SiteMap kind="map" />} /><Route path="/review/stages" element={<Stages />} /><Route path="*" element={<Outside />} /></Routes></Suspense>
+    {!study.current && /^\/books?(\/ahavat-torah)?$/.test(pathname) && <Link className="rw-back" to="/heichal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7H19M5 12H19M5 17H13" /></svg>היכל המחקר</Link>}
     {study.current && <Link className="rw-back" to={`${home}${study.current}`} state={{ returned: true }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12L9 19" /></svg>חזרה אל {HERE[surfaceOf(study.current)]}</Link>}</>;
 }
 createRoot(document.getElementById("root")).render(<StrictMode><AuthProvider><SiteRouter><ResearchProvider><Rooms /></ResearchProvider></SiteRouter></AuthProvider></StrictMode>);

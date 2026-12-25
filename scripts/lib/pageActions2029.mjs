@@ -26,6 +26,8 @@ const archive = from('src/pages/PublicArchive2029Page.jsx', { page: '/archive' }
 const findings = from('src/pages/PublishedFindings2029Page.jsx', { page: '/findings' });
 const topic = from('src/pages/Topic2029Page.jsx', { page: '/topic/:slug' });
 const hall = from('src/components/heichal/royal20/Hall.jsx', { page: '/heichal' });
+const sources = from('src/components/heichal/royal20/Sources.jsx', { page: '/heichal?wing=sources' });
+const question = from('src/components/heichal/royal20/Discovery.jsx', { page: '/heichal' });
 const research = from('src/pages/Heichal2029Page.jsx', { page: '/heichal?workspace=research' });
 const els = from('src/pages/Els2029Page.jsx', { page: '/code' });
 const search = from(`${EXPERIENCE}SiteSearch2029.jsx`, { inside: 'search.open' });
@@ -120,11 +122,16 @@ export const PAGE_ACTIONS = Object.freeze([
 
   // the entrance of the hall and its rooms
   hall('hall.search', '', 'חיפוש בהיכל'),
+  question('hall.ask', 'לחקור', 'לחקור', { opens: 'page' }),
+  question('hall.walk', 'להיכנס להיכל כמסע ←', 'להיכנס להיכל כמסע ←', { opens: 'page' }),
+  question('hall.try', '{example}', '{example}', { ...many, opens: 'page' }),
   hall('hall.wing', '{wing}', '{wing}', many),
-  hall('hall.journey', 'המסע שלי', 'המסע שלי', { opens: 'panel' }),
+  hall('hall.journey', 'האזור האישי', 'האזור האישי', { opens: 'panel' }),
   hall('hall.home', 'דף הבית', 'דף הבית', { opens: 'page' }),
   hall('hall.workspace', 'סביבת המחקר', 'סביבת המחקר', closed),
   hall('hall.crumb', 'היכל המחקר', 'היכל המחקר', { page: '/heichal?wing=labs' }),
+  sources('hall.book', '{book}', '{book}', { ...many, opens: 'page' }),
+  sources('hall.library', 'לכל היכל הספרים', 'לכל היכל הספרים, עם מה שכבר מוכן בכל ספר', { opens: 'page' }),
   hall('hall.room', '{room}', '{room}', { ...many, page: '/heichal?wing=labs' }),
   hall('hall.all', 'כל שערי ההיכל', 'כל שערי ההיכל', { page: '/heichal?wing=labs' }),
   hall('hall.enter', '{action} ←', '{action} ←', { page: '/heichal?room=:id', opens: 'page' }),

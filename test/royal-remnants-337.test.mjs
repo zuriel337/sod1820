@@ -52,8 +52,9 @@ test("the ticker's steps are the one drawn arrow; a chevron typed inside Hebrew 
   assert.equal([...ticker.matchAll(/aria-label="הגילוי הקודם"><StepArrow2029 to="previous" ?\/>/g)].length, 2, "previous is the shared arrow, which points right");
   assert.equal([...ticker.matchAll(/aria-label="הגילוי הבא"><StepArrow2029 to="next" ?\/>/g)].length, 2, "next is the shared arrow, which points left");
   assert.match(read("src/components/experience2029/StepArrow2029.jsx"), /next: "M19 12H5m6-6-6 6 6 6", previous: "M5 12h14m-6-6 6 6-6 6"/);
-  assert.equal([...hall.matchAll(/<bdi dir="ltr">‹<\/bdi>/g)].length, 2);
-  for (const source of [ticker, hall]) assert.doesNotMatch(source.replace(/<bdi dir="ltr">[‹›]<\/bdi>/g, ""), /[‹›]/);
+  // One in the Hall. The entrance of the home page moved to its own file and says where it leads in words, without a chevron.
+  assert.equal([...hall.matchAll(/<bdi dir="ltr">‹<\/bdi>/g)].length, 1);
+  for (const source of [ticker, hall, read("src/components/heichal/royal20/HomeEntrance.jsx"), read("src/components/heichal/Steps2029.jsx")]) assert.doesNotMatch(source.replace(/<bdi dir="ltr">[‹›]<\/bdi>/g, ""), /[‹›]/);
 });
 
 test("the one icon owner draws the way back to the right, and its number in the site font", () => {
