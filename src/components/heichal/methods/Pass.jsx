@@ -3,7 +3,9 @@
 import { CANONICAL_SAYS } from "../../../lib/research/textMethods2029/canonical.js";
 import React, { createContext, useContext, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import PersonalSaveButton2029 from "../../userCenter/PersonalSaveButton2029.jsx";
 import { to } from "./address.js";
+import { hallLink, resultThing } from "./kept.js";
 import { fmt } from "../../../lib/research/textMethods2029/model.js";
 import { METHODS } from "../../../lib/research/textMethods2029/study.js";
 import { candidateFinding } from "../../../lib/research/textMethods2029/handoff.js";
@@ -15,7 +17,9 @@ export const JourneyDesk = createContext(null);
 export function Actions(item) {
   const { open, journey, setJourney } = useContext(JourneyDesk), { title, say, go, place, number, word, level } = item, [out, setOut] = useState(false), [busy, setBusy] = useState(false), { method, q } = parse(go), key = `${title}|${go || ""}`, inside = journey.some(s => s.key === key);
   const join = async () => { if (inside) return setJourney(l => l.filter(s => s.key !== key)); setBusy(true); let station = null; try { station = await methodStation({ method, q, open }); } catch { /* the text did not open: the station joins without a number */ } setBusy(false); setJourney(l => (l.some(s => s.key === key) ? l : [...l, { key, title, say, go, place, station: station || stationMethod(method, q) }])); };
-  return <><div className="pa-acts">{go && <Link to={to("methods", go)}>פתחו בשיטה</Link>}{method && <button type="button" aria-pressed={inside} disabled={busy} onClick={join}>{busy ? "מחשב" : inside ? "במסע" : "הוסיפו למסע"}</button>}<button type="button" aria-expanded={out} onClick={() => setOut(!out)}>לעולם</button></div>
+  // A result in a list has one button of keeping, as a finding of the book has; opened in its method it stands under the whole row.
+  const thing = useMemo(() => { const address = Object.fromEntries(new URLSearchParams(go || "")); return resultThing({ title, say, address: go ? address : { finding: title }, link: hallLink(go ? address : { v: "findings" }), level, place }); }, [title, say, go, level, place]);
+  return <><div className="pa-acts">{go && <Link to={to("methods", go)}>פתחו בשיטה</Link>}{method && <button type="button" aria-pressed={inside} disabled={busy} onClick={join}>{busy ? "מחשב" : inside ? "במסע" : "הוסיפו למסע"}</button>}<button type="button" aria-expanded={out} onClick={() => setOut(!out)}>לעולם</button><PersonalSaveButton2029 royal entity={thing} /></div>
     {out && <Out {...{ title, say, go, place, number, word, level, method }} />}</>;
 }
 function Out({ title, say, go, place, number, word, level, method }) {

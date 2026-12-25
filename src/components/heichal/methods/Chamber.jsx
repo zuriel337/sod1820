@@ -11,6 +11,8 @@ import { detectWebGLSupport } from "../../../lib/spatial/gpuCapability.js";
 import { roomOpen } from "../royal20/destinations.js";
 import Steps2029 from "../Steps2029.jsx";
 import { to } from "./address.js";
+import HallKeep2029 from "../HallKeep2029.jsx";
+import { chapterThing, hallLink, verseThing } from "./kept.js";
 import { Clock, Picker } from "./parts.jsx";
 import { useText } from "./texts.js";
 import "./chamber.css";
@@ -23,7 +25,7 @@ const lab = more => to("methods", new URLSearchParams(Object.entries(more).filte
 function chapterIn(text, at) {
   const { book, chapter } = chapterOf(at), out = []; text.verses.forEach((words, i) => { const [b, c] = text.refs[i]; if (book.wing ? text.parashaOf[i] === chapter - 1 : b === book.b && c === chapter) out.push({ words, part: book.wing ? "" : text.parashot[text.parashaOf[i]].name }); }); return out;
 }
-export default function Chamber({ at, verse: asked, word: chosen, term, rule, light, move, children }) {
+export default function Chamber({ at, address, verse: asked, word: chosen, term, rule, light, move, children }) {
   const { book, name } = chapterOf(at), { text, failed } = useText(book.wing ? book.title : "torah"), list = useMemo(() => (text ? chapterIn(text, at) : null), [text, at]), like = useMemo(() => (term ? likeOf(term, rule) : () => false), [term, rule]), locks = useLiveLocks();
   const verses = useMemo(() => list?.map((v, i) => ({ mark: numeral(i + 1), part: v.part, words: v.words.map(t => ({ t, show: hide(t), hit: like(t) })) })), [list, like]), verse = verses && asked >= 0 && asked < verses.length ? asked : -1, line = verse >= 0 ? verses[verse] : null, word = line && chosen >= 0 && chosen < line.words.length ? chosen : -1, one = word >= 0 ? line.words[word] : null, sealed = one && NAME.test(one.t);
   const letters = useMemo(() => (one && !sealed ? [...bare(one.t)].map(c => [c, calcGem(c)]) : []), [one, sealed]), hits = useMemo(() => (verses || []).map((v, i) => [i, v.words.filter(w => w.hit).length]).filter(([, n]) => n), [verses]), near = hits[0]?.[0] ?? 0;
@@ -34,10 +36,13 @@ export default function Chamber({ at, verse: asked, word: chosen, term, rule, li
   useEffect(() => { if (verses) scene.current?.show({ verses, verse, word, near, letters }); }, [verses, verse, word, near, letters, light, ready]);
   const subject = one ? (sealed ? "" : bare(one.t)) : line ? line.words.map(w => w.t).join(" ") : "", fits = subject && subject.length <= 90 && !NAME.test(subject), total = one ? sum(one.t) : line ? line.words.reduce((n, w) => n + sum(w.t), 0) : 0;
   const part = book.wing ? SCROLLS[book.title] && AHAVAT_PARTS.find(p => p.id === SCROLLS[book.title]) : AHAVAT_PARTS.find(p => same(p.title) === same((line || verses?.[0])?.part || "")), open = id => roomOpen(id, locks), pass = (i, v) => move({ at: chapterOf(i).name, p: v < 0 ? "" : String(v + 1), k: "" });
+  // What is open can be kept as what it is: the word with its value, the verse with its words, or the chapter. The Name is kept only within its verse.
+  const link = hallLink(address), kept = one && !sealed ? { value: { expression: subject, method: "רגיל", resultValue: total }, own: true } : line ? { thing: verseThing({ place: `${name}, ${numeral(verse + 1)}`, words: line.words.map(w => w.t), total, link }) } : asked >= 0 && !verses ? {} : { thing: chapterThing(name, link) };
   const deep = one ? { title: `פסוק ${numeral(verse + 1)}`, go: () => move({ k: "" }) } : line ? { title: "כל הפרק", go: () => move({ p: "", k: "" }) } : { title: "הארמון", go: () => move({ at: "", p: "", k: "" }) };
   const next = one ? line.words[word + 1] && { title: hide(line.words[word + 1].t), go: () => move({ k: String(word + 2) }) } : line ? verses[verse + 1] && { title: `פסוק ${numeral(verse + 2)}`, go: () => move({ p: String(verse + 2) }) } : at + 1 < SIZE && { title: chapterOf(at + 1).name, go: () => pass(at + 1, -1) };
   return <section className="ch" aria-labelledby="ch-name">
     <Steps2029 label="בתוך הפרק" back={deep} next={next || undefined} last={one ? "סוף הפסוק" : line ? "סוף הפרק" : "סוף התנ״ך"}><h2 id="ch-name">{name}{line && `, ${numeral(verse + 1)}`}</h2></Steps2029>
+    <HallKeep2029 {...kept} link={link} title={`${name}${line ? `, ${numeral(verse + 1)}` : ""} · היכל המחקר`} />
     {failed ? <p className="pa-wait" role="alert">הטקסט לא נטען. בחרו את הפרק שוב.</p> : !verses ? <Clock key={at}>פותח את {name}</Clock> : <>
       {!fault && <><div className="ch-stage" ref={host} data-ready={ready ? 1 : 0} data-depth={one ? 2 : line ? 1 : 0} role="img" aria-label={`${name} כמגילה פתוחה. אותו טקסט כתוב גם מתחתיה.`} />
         <p className="pa-hint">{one ? "כל אות עם ערכה. נגיעה במילה סוגרת אותה." : line ? "געו במילה כדי לפתוח אותה לאותיות." : "גררו לצד כדי לגלול. געו בפסוק כדי לפתוח אותו."}</p></>}

@@ -11,8 +11,7 @@ import { royalRoomVars, use2029Palette } from "../lib/palette2029.js";
 import { makeEntity } from "../lib/research/entity.js";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
 import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
-import HallRow2029 from "../components/heichal/HallRow2029.jsx";
-import PersonalSaveButton2029 from "../components/userCenter/PersonalSaveButton2029.jsx";
+import HallKeep2029 from "../components/heichal/HallKeep2029.jsx";
 import { applySeo } from "../lib/seo.js";
 import { prefersReducedMotion } from "../lib/spatial/gpuCapability.js";
 import RoyalEmblem2029 from "../components/books2029/royal/RoyalEmblem2029.jsx";
@@ -116,7 +115,7 @@ function Museum() {
       <h1 className="arb29-title">אהבת תורה</h1>
       <p>ר׳ פנחס זלמן הורוויץ מקרקא ספר את התורה ביד: כל אות, כל תיבה וכל שם. כאן אפשר לספור איתו מחדש, דרך שתים עשרה עדשות על אותה בחירה.</p>
       <div className="arb29-gate-tools"><div className="arb29-switch" role="group" aria-label="אופן החוויה"><button type="button" className="r29-btn" aria-pressed={mode === "royal"} onClick={() => setExperienceMode("royal")}>מלכות</button><button type="button" className="r29-btn" aria-pressed={mode === "observatory"} onClick={() => setExperienceMode("observatory")}>מצפה</button></div>
-        <button type="button" className="r29-btn" onClick={() => setLeaf(1)}>לפתוח את הספר</button><Link className="arb29-hall-link" to={AHAVAT_BOOK_PATH}>לעמוד הספר</Link><Link className="arb29-hall-link" to="/books?shelf=ahavat-torah">היכל הספרים</Link></div><HallRow2029 title={AHAVAT_MUSEUM_METADATA.title} surface="book-museum" />
+        <button type="button" className="r29-btn" onClick={() => setLeaf(1)}>לפתוח את הספר</button><Link className="arb29-hall-link" to={AHAVAT_BOOK_PATH}>לעמוד הספר</Link><Link className="arb29-hall-link" to="/books?shelf=ahavat-torah">היכל הספרים</Link></div><HallKeep2029 thing={heldPlace} title={AHAVAT_MUSEUM_METADATA.title} surface="book-museum" />
       <span className="arb29-wave" aria-hidden="true" />
     </header>
     {!room ? <div className="arb29-opening" role="status">{failed ? <><p>טקסט התורה לא נטען, ולכן אין מה לספור.</p><button type="button" className="r29-btn" onClick={open}>לנסות שוב</button></> : <p>פותחים את 304,805 האותיות…</p>}</div> : <>
@@ -131,8 +130,7 @@ function Museum() {
         {mode === "observatory" && table}
       </div>
       <section className="arb29-carry" aria-labelledby="arb29-carry-title"><h2 id="arb29-carry-title" className="arb29-display">{label(state.subject)} ממשיך מכאן</h2>
-        <div><PersonalSaveButton2029 royal entity={heldPlace} />
-          <Link className="r29-btn" to={`${NUMBER_PAGE_BASE}/${marks.total}`} onClick={() => carry("number")}>דף המספר {number(marks.total)}</Link>
+        <div><Link className="r29-btn" to={`${NUMBER_PAGE_BASE}/${marks.total}`} onClick={() => carry("number")}>דף המספר {number(marks.total)}</Link>
           <Link className="r29-btn" to={`/gematria?q=${encodeURIComponent(term)}`} onClick={() => carry("gematria")}>{kindOf(state.subject) === "letter" ? "האות" : "התיבה"} במחשבון</Link>
           {term.length > 1 && <Link className="r29-btn" to={`/code?mode=classic&term=${encodeURIComponent(term)}`} onClick={() => carry("els")}>בצופן התנ״כי</Link>}
           <Link className="r29-btn" to="/world?focus=context" onClick={() => carry("tree")}>בעץ האחד</Link></div>

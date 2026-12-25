@@ -35,6 +35,9 @@ html .hall-row.hall-row .sod-share-actions.is-entry .sod-share-entry.sod-share-e
   color:inherit!important;background:transparent!important;border:1px solid var(--room-gold,var(--royal-gold))!important;border-radius:26px 26px 12px 12px!important;box-shadow:none}
 /* Sharing is the middle one of the five, so it stands on the same line of the screen with a result and without one. */
 :is(.hall-lab,.hall-keep) .research337>button:nth-of-type(2){order:1}:is(.hall-lab,.hall-keep) .research337>[data-research-calculator]{order:2}:is(.hall-lab,.hall-keep) .research337>small{order:3}
+/* Inside the row of a thing that is kept, sharing is one of its actions and takes the place of one. A thing without a number has no calculator: four, not five. */
+.research337 .hall-row{margin:0;min-height:0}html .research337 .hall-row.hall-row :is(.sod-share-actions,.sod-share-actions>*){width:100%;margin:0}html .hall-keep .research337 .hall-row.hall-row .sod-share-actions.is-entry .sod-share-entry.sod-share-entry{width:100%;height:auto;font-size:clamp(13px,3.5vw,15px)}
+html #root#root#root .royal-shell .hall-keep .research337[data-keeps=thing]{grid-template-columns:repeat(4,minmax(44px,1fr));max-width:368px}
 html .hall-row.hall-row .sod-share-entry svg{width:19px;height:19px;color:inherit}
 /* The hall by day is warm on parchment and clear on white, and its carpet stays blue; the photograph itself is grey stone. */
 [data-frame-theme-preset=parchment] .hm .en-stage>img{filter:sepia(.42) saturate(2.1) contrast(1.16) brightness(.95) hue-rotate(-6deg)}

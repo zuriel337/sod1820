@@ -450,7 +450,7 @@ export default function Heichal2029Page() {
 import { useThemePreset } from "../lib/themePreset2029.js";
 import { useExperienceMode } from "../lib/experiencePreset2029.js";
 import { ROOM, hallVars, roomColours } from "../components/heichal/roomColours.js";
-import HallRow2029 from "../components/heichal/HallRow2029.jsx";
+import HallKeep2029 from "../components/heichal/HallKeep2029.jsx";
 import "../components/heichal/lab.css";
 import foundation from "../components/experience2029/royal2029.css?inline";
 import writing from "../components/heichal/writing.css?inline";
@@ -494,6 +494,7 @@ export function RoyalHeichalPreview({canonical=false}) {
   const gate = hallBase(location.pathname);
   const [selection,select] = useState(null);
   const [notice,setNotice] = useState("");
+  const [held,setHeld] = useState(null), place = React.useRef(null); // the verse that stands open in the laboratory of the Tanakh
   const [arrived,setArrived] = useState(false);
   // Ignore v14's initial example and all intermediate recalculations.
   const transfer = React.useRef(sourceEntry ? cached?.point ? "restore" : "pending" : "open");
@@ -537,6 +538,9 @@ export function RoyalHeichalPreview({canonical=false}) {
         shell.go(room?roomHref(room,gate):gate,{state:{labFrom:location.state?.labFrom,sodResearchIntent:"continue"}});
         return;
       }
+      // A place only (book, chapter, verse); the page names it and builds its address. What it holds loads with the first place.
+      if(v20 && msg?.kind==="lab-verse"){const turn=place.current={};if(!msg.place)return setHeld(null);
+        import("../components/heichal/methods/kept.js").then(({placeThing})=>{if(turn===place.current)setHeld({lab:id20,thing:placeThing(msg.place)})}).catch(()=>{});return;}
       if(!letters && !["space","cross","math"].includes(activity))return;
       if(transfer.current==="failed")return;
       if(msg?.kind==="v14-seeded" && transfer.current==="pending") {
@@ -624,7 +628,7 @@ export function RoyalHeichalPreview({canonical=false}) {
     {total!=null && <ResearchActions2029 key={selection.locator} expression={selection.expression}
       method={selection.method} label={methodLabel(selection.method)} result={total}
       root={source?.root} partial={Boolean(view?.read("heichal",entryKey)?.point?.context?.dimensions?.ids8?.length)} />}
-    {v20 && total==null && <HallRow2029 title={labTitle+" · היכל המחקר"}/>}
+    {v20 && total==null && <HallKeep2029 thing={held?.lab===id20?held.thing:null} title={labTitle+" · היכל המחקר"}/>}
     <iframe ref={frame} aria-hidden={!ready} tabIndex={ready ? undefined : -1} style={ready ? undefined : {opacity:0,pointerEvents:"none"}} title={labTitle} sandbox="allow-scripts allow-forms"
       src={v20 ? "/royal337/heichal-"+(OWNER_HALL ? "v20" : "lab")+".html?activity="+activity : "/royal337/heichal-v14.html"} onLoad={()=>{
         setArrived(true);
