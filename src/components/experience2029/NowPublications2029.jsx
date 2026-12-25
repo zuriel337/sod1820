@@ -421,7 +421,7 @@ export default function NowPublications2029({ feed, onOpen, timeMode, compact = 
       : todayBand ? <PinnedFold title={todayBand.title} note={todayBand.groups.map(group => group.value).join(", ")}><TodayBand band={todayBand} /></PinnedFold> : null}
     <div className="now337-bar">
       <details className="now337-order">
-        <summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4" /></svg><span>{order}</span></summary>
+        <summary aria-label={`סדר וסינון: ${order}`}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4" /></svg><span>{order}</span></summary>
         <div className="now337-fold">
           <NowSourcePicker2029 choices={sourceChoices} value={sourceKey} onChange={pick(setSourceKey)} total={models.length} onOpen={onOpen} />
           {!sourceKey ? <div className="sod29-nowpub-view r29" role="group" aria-label="תצוגת העדכונים" data-now-view={view}>
