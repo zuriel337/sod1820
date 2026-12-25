@@ -1,5 +1,6 @@
 // The living book of methods. A letter stands on the right page, crosses the fold, and opens on the left one.
 import {
+  NIGHT,
   bench,
   lines,
   units,
@@ -39,16 +40,16 @@ function book(x, b) {
   for (let i = 4; i > 0; i--)
     for (const e of [x0 - i * 1.1, x1 + i * 1.1]) {
       page(x, sx, e, y0 + i * 2.2, y1 + i * 2.4);
-      x.fillStyle = i % 2 ? "#a87431" : "#1a0f06";
+      x.fillStyle = i % 2 ? "#a87431" : NIGHT.deep;
       x.fill();
     }
   for (const e of [x0, x1]) {
     page(x, sx, e, y0, y1);
     const g = x.createLinearGradient(sx, 0, e, 0);
-    g.addColorStop(0, "#05040a");
-    g.addColorStop(0.12, "#14101d");
-    g.addColorStop(0.45, "#1f1a2b");
-    g.addColorStop(1, "#120e1a");
+    g.addColorStop(0, NIGHT.deep);
+    g.addColorStop(0.12, NIGHT.leafDeep);
+    g.addColorStop(0.45, NIGHT.leaf);
+    g.addColorStop(1, NIGHT.leafDeep);
     x.fillStyle = g;
     x.fill();
     x.lineWidth = 1.4;

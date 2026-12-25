@@ -1,7 +1,7 @@
-/* The journey of a number. Loads with the journey only. It keeps its own night in every lighting preset, because the drawings are light on dark. */
+/* The journey of a number. Loads with the journey only. It stands on the site's own sapphire night (journeyNight2029.js) in every lighting preset, because the drawings are light on dark. */
 .nj29 { --nj-pale: #f7e8c6; --nj-ink: #cdb68a; --nj-dots: radial-gradient(circle at 2.5px 2.5px, #ffdf9a 0 1.4px, #a56a1c 2.2px, transparent 2.6px) 0 0 / 5px 5px repeat-x;
   position: relative; isolation: isolate; box-sizing: border-box; min-width: 0; contain: inline-size; color: var(--nj-pale); font: 400 16px/1.45 Rubik, Arial, sans-serif; color-scheme: dark; direction: rtl; text-align: right;
-  padding: 6px 20px 28px; background: radial-gradient(120% 620px at 50% 90px, #1d1209, #0b0705 55%, #070504); }
+  padding: 6px 20px 28px; background: radial-gradient(120% 620px at 50% 90px, color-mix(in srgb, var(--royal-ground) 84%, var(--nj-lift)), var(--royal-ground) 34%, color-mix(in srgb, var(--royal-ground) 34%, var(--nj-deep)) 68%, var(--nj-deep)); }
 .nj29 :is(h2, h3, p, ul, ol) { margin: 0; padding: 0; }
 .nj29 :is(ul, ol) { list-style: none; }
 /* The number page paints every button with its own panel (royal foundation, !important). In the journey the drawing is the ground, so its buttons stay bare. */
@@ -20,9 +20,9 @@
 .nj-rail .past + li::before { background-image: radial-gradient(circle at 2.5px 2.5px, #ffdf9a 0 1.4px, #a56a1c 2.2px, transparent 2.6px); }
 .nj-rail button { width: 100%; min-height: 64px; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 11px 0 4px; --nj-c: var(--nj-ink); }
 .nj-rail button:hover { --nj-c: #fff1cd; }
-.nj-rail i { width: 20px; height: 20px; border-radius: 50%; background: #150c05; box-shadow: inset 0 0 0 2px #7d5a26; }
+.nj-rail i { width: 20px; height: 20px; border-radius: 50%; background: var(--nj-deep); box-shadow: inset 0 0 0 2px #7d5a26; }
 .nj-rail .past i { background: radial-gradient(circle at 38% 32%, #e9bd6c, #8a5a1c 70%); box-shadow: none; }
-.nj-rail .now i { background: radial-gradient(circle at 38% 32%, #fffbe9, #ffd98a 30%, #b9771f 72%); box-shadow: 0 0 0 4px #0c0703, 0 0 0 6px #e6b35c, 0 0 18px 4px rgba(230, 165, 68, .5); }
+.nj-rail .now i { background: radial-gradient(circle at 38% 32%, #fffbe9, #ffd98a 30%, #b9771f 72%); box-shadow: 0 0 0 4px var(--nj-deep), 0 0 0 6px #e6b35c, 0 0 18px 4px rgba(230, 165, 68, .5); }
 .nj-rail .now button { --nj-c: #fff1cd; font-weight: 600; }
 
 .nj-stage { position: relative; overflow: hidden; height: clamp(340px, 46svh, 460px); margin: 6px -20px 0; }
@@ -34,16 +34,16 @@
 .nj-stage .scrub { pointer-events: auto; width: min(62%, 300px); height: 44px; margin: 0; background: none; appearance: none; -webkit-appearance: none; direction: rtl; cursor: grab; touch-action: pan-y; }
 .nj-stage .scrub::-webkit-slider-runnable-track { height: 5px; background: radial-gradient(circle at 2.5px 2.5px, #ffdf9a 0 1.2px, #8f5a18 2px, transparent 2.4px) 0 0 / 7px 5px repeat-x; }
 .nj-stage .scrub::-moz-range-track { height: 5px; background: radial-gradient(circle at 2.5px 2.5px, #ffdf9a 0 1.2px, #8f5a18 2px, transparent 2.4px) 0 0 / 7px 5px repeat-x; }
-.nj-stage .scrub::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -10.5px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fffbe9, #ffd98a 26%, #b9771f 66%, #3d2106); box-shadow: 0 2px 8px #000; }
-.nj-stage .scrub::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fffbe9, #ffd98a 26%, #b9771f 66%, #3d2106); }
+.nj-stage .scrub::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -10.5px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fffbe9, #ffd98a 26%, #b9771f 66%, var(--nj-deep)); box-shadow: 0 2px 8px var(--nj-deep); }
+.nj-stage .scrub::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fffbe9, #ffd98a 26%, #b9771f 66%, var(--nj-deep)); }
 .nj-stage .over { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.nj-stage .turn { position: absolute; bottom: 4px; min-height: 44px; padding: 0 14px; --nj-c: #f3dfb4; font-size: 15px; text-shadow: 0 0 6px #000, 0 0 6px #000; }
+.nj-stage .turn { position: absolute; bottom: 4px; min-height: 44px; padding: 0 14px; --nj-c: #f3dfb4; font-size: 15px; text-shadow: 0 0 6px var(--nj-deep), 0 0 6px var(--nj-deep); }
 .nj-stage .turn.a { right: 0; } .nj-stage .turn.b { left: 0; } .nj-stage .turn:disabled { opacity: .35; }
-.nj-stage .leaflabel { position: absolute; transform: translateY(-50%); min-height: 44px; display: flex; align-items: center; padding: 0; pointer-events: auto; font-size: 15px; line-height: 1.2; --nj-c: #fbeac4; text-shadow: 0 0 5px #000, 0 0 5px #000; }
+.nj-stage .leaflabel { position: absolute; transform: translateY(-50%); min-height: 44px; display: flex; align-items: center; padding: 0; pointer-events: auto; font-size: 15px; line-height: 1.2; --nj-c: #fbeac4; text-shadow: 0 0 5px var(--nj-deep), 0 0 5px var(--nj-deep); }
 .nj-stage .leaflabel.r { justify-content: flex-end; text-align: left; } .nj-stage .leaflabel.l { justify-content: flex-start; text-align: right; }
 
 .nj-stage .spread { height: 100%; box-sizing: border-box; display: grid; grid-template-columns: 36% 64%; max-width: 860px; margin: 0 auto; padding: 0 12px; }
-.nj-stage :is(.lp, .lt) { background: linear-gradient(100deg, #1b1420, #120d18 60%, #0a070d); box-shadow: inset 0 0 0 1px #8a5d26, inset 0 0 0 7px #0d0910, inset 0 0 0 8px rgba(230, 179, 92, .3); min-width: 0; }
+.nj-stage :is(.lp, .lt) { background: linear-gradient(100deg, var(--nj-leaf), var(--nj-leaf-deep) 60%, var(--nj-deep)); box-shadow: inset 0 0 0 1px #8a5d26, inset 0 0 0 7px var(--nj-leaf-deep), inset 0 0 0 8px rgba(230, 179, 92, .3); min-width: 0; }
 .nj-stage .lp { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border-radius: 0 7px 7px 0; padding: 14px; }
 .nj-stage .lt { border-radius: 7px 0 0 7px; padding: 14px 12px; display: flex; flex-direction: column; justify-content: center; transform-origin: 100% 50%; transition: transform .9s cubic-bezier(.2, .7, .2, 1), opacity .5s; }
 .nj-stage .shut .lt { transform: perspective(1200px) rotateY(76deg); opacity: 0; }
@@ -72,13 +72,14 @@
 .nj29.nj29 .nj-link { display: inline-flex; align-items: center; min-height: 44px; color: #ffd98c; text-decoration: underline; text-underline-offset: 4px; margin-top: 4px; }
 .nj-ledger { margin: 18px auto 0; max-width: 420px; text-align: start; }
 .nj-ledger h3 { text-align: center; }
-.nj-ledger li { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; padding: 5px 0; border-top: 1px solid #33220f; }
+.nj-ledger li { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; padding: 5px 0; border-top: 1px solid var(--nj-leaf); }
 .nj-ledger b { font-weight: 500; } .nj-ledger span { color: #b9a47a; overflow-wrap: anywhere; text-align: left; direction: ltr; } .nj-ledger i { font-style: normal; color: #ffd98c; }
 .nj-none { padding-block: 40px; }
 
 @media (max-width: 359px) { .nj-stage .lt { padding: 12px 8px; } .nj-stage .lt li { gap: 6px; padding: 4px 2px; } }
 @media (min-width: 900px) {
-  .nj29 { padding-inline: 40px; display: grid; grid-template-columns: 1.55fr 1fr; gap: 0 48px; align-items: center; }
+  /* Beside the page the sapphire is a light behind the drawing, so the journey has no edge of its own. */
+  .nj29 { background: radial-gradient(50% 52% at 50% 48%, color-mix(in srgb, var(--royal-ground) 84%, var(--nj-lift)), var(--royal-ground) 40%, color-mix(in srgb, var(--royal-ground) 40%, var(--nj-deep)) 74%, var(--nj-deep)); padding-inline: 40px; display: grid; grid-template-columns: 1.55fr 1fr; gap: 0 48px; align-items: center; }
   .nj-rail { grid-column: 1 / -1; margin: 0; padding: 0; overflow: visible; }
   .nj-stage { height: min(62svh, 600px); margin: 10px 0 0; }
   .nj-stage:not(.nj-river) .nj-host > canvas { -webkit-mask-image: linear-gradient(90deg, transparent, #000 12% 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12% 88%, transparent); }

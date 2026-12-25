@@ -10,6 +10,7 @@ import { readJourneyExtras } from "./journeyExtras2029.js";
 import { ledger, scene } from "./journeyReading2029.js";
 import { KINDS, kindOf, methodsOf, numberJourneyStations, stationFace } from "./journeyStations2029.js";
 import { numberPageHref as numberHref } from "../../../lib/research/numberPageAddress.js";
+import { nightVars } from "./journeyNight2029.js";
 import "../../experience2029/royal2029.css";
 import "./numberJourney2029.css";
 
@@ -144,10 +145,10 @@ export default function NumberJourney2029({ value, reader = "guest", ready = tru
     if (href) navigate(href);
   };
 
-  if (!settled) return <section className="nj29 r29" aria-busy="true" aria-label="המסע"><div className="nj-rail" /><div className="nj-stage"><p className="nj-wait" role="status">אוסף את תחנות המסע</p></div><div className="nj-text" /></section>;
-  if (!now) return <section className="nj29 r29 nj-none" aria-label="המסע"><p>עדיין אין באתר חומר שאפשר לבנות ממנו מסע ל־{value}.</p>{onClose ? <button type="button" className="r29-btn is-quiet" onClick={onClose}>חזרה לדף המספר</button> : null}</section>;
+  if (!settled) return <section style={nightVars} className="nj29 r29" aria-busy="true" aria-label="המסע"><div className="nj-rail" /><div className="nj-stage"><p className="nj-wait" role="status">אוסף את תחנות המסע</p></div><div className="nj-text" /></section>;
+  if (!now) return <section style={nightVars} className="nj29 r29 nj-none" aria-label="המסע"><p>עדיין אין באתר חומר שאפשר לבנות ממנו מסע ל־{value}.</p>{onClose ? <button type="button" className="r29-btn is-quiet" onClick={onClose}>חזרה לדף המספר</button> : null}</section>;
 
-  return <section className="nj29 r29" aria-label={`המסע של ${value}`} data-station={kindOf(now)}>
+  return <section style={nightVars} className="nj29 r29" aria-label={`המסע של ${value}`} data-station={kindOf(now)}>
     <ol className="nj-rail" ref={rail} onKeyDown={keys}>
       {stations.map((s, i) => <li key={s.station_key} className={i < at ? "past" : i === at ? "now" : undefined}>
         <button type="button" aria-current={i === at ? "step" : undefined} onClick={() => go(s)}><i aria-hidden="true" /><span>{KINDS[kindOf(s)]}</span></button>

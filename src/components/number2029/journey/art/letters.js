@@ -1,5 +1,5 @@
 // The letters themselves. Every letter is cut from its method's stone, and can open, change into another letter, or travel.
-import { el, sheet, facetBar, goldFill, stoneOf, text, clamp, lerp, ease, loop, rgba, HEX, glow } from "./material.js";
+import { el, sheet, facetBar, goldFill, stoneOf, text, clamp, lerp, ease, loop, rgba, HEX, glow, NIGHT } from "./material.js";
 export * from "./material.js";
 const Z = 104,
   B = Math.round(Z * 1.36),
@@ -66,7 +66,7 @@ function finish(mask, s, w) {
     q.fillRect(0, 0, w, B);
     x.drawImage(t, 0, 0);
   };
-  rim(s === "gold" ? 4.4 : 6.4, "#1a0d04");
+  rim(s === "gold" ? 2.6 : 5.2, NIGHT.deep);
   if (s !== "gold") rim(3.8, goldFill(x, B * 0.2, B * 0.86));
   x.drawImage(b, 0, 0);
   return c;

@@ -111,3 +111,12 @@ test("the journey stays outside the page's first load and keeps no engine or sto
   assert.doesNotMatch(all, /localStorage|sessionStorage|\.rpc\(|supabase|\.insert\(|\.upsert\(/);
   assert.doesNotMatch(all, /^import .*art\//m);
 });
+
+test("the ground of the journey comes from the site's palette, and no drawing keeps a brown of its own", async () => {
+  const { readdirSync, readFileSync } = await import("node:fs"), dir = new URL("../src/components/number2029/journey/", import.meta.url);
+  const { NIGHT, nightVars } = await import(new URL("journeyNight2029.js", dir));
+  const { resolve2029Palette } = await import("../src/lib/paletteTokens2029.js"), night = resolve2029Palette("dark");
+  assert.equal(NIGHT.ground, night.royalGround); assert.equal(nightVars["--royal-ground"], night.royalGround); assert.equal(NIGHT.deep, night.pageBg);
+  const files = ["numberJourney2029.css", ...readdirSync(new URL("art/", dir)).map((f) => `art/${f}`)];
+  for (const f of files) assert.doesNotMatch(readFileSync(new URL(f, dir), "utf8"), /#(070504|0b0705|1d1209|1a0d04|0c0703|120a04|080503|1d1108|241407|1a0e05|2a1705|2a1404)\b|rgba\((5,3,2|7,4,2|9,5,3|10,6,3)/i, f);
+});

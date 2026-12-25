@@ -1,7 +1,7 @@
 // Seven methods, each in the shape of its own rule. רגיל: a letter is as large as its value. מסתתר: letters stand at the height of their
 // value and the stone is the step between neighbours. אתבש: the alphabet is one ribbon folded in half. אלבם: the alphabet is a wheel.
 // מילוי: the rest of a letter's name hangs from it. קדמי (shown as משולש): a letter stands on all the letters before it. גדול: only a final letter grows.
-import { sheet, loop, ease, clamp, lerp, text, glow, glyph, morph, ready, facetBar, bead, goldFill, HEX, TAU, rgba, wide } from "./letters.js";
+import { sheet, loop, ease, clamp, lerp, text, glow, glyph, morph, ready, facetBar, bead, goldFill, HEX, TAU, rgba, wide, NIGHT } from "./letters.js";
 
 const ABC = [..."אבגדהוזחטיכלמנסעפצקרשת"], FIN = { ך: "כ", ם: "מ", ן: "נ", ף: "פ", ץ: "צ" };
 export const place = (c) => ABC.indexOf(FIN[c] || c);
@@ -33,7 +33,7 @@ function large(x, ch, stone, px, py, z, full, a = 1) {
   if (!LARGE.has(id)) {
     const s = Math.ceil(q * 1.36), w = Math.ceil(q * wide(ch) + q * 0.36), board = () => { const c = document.createElement("canvas"); c.width = w; c.height = s; const o = c.getContext("2d"); o.font = `700 ${q}px Rubik`; o.textAlign = "center"; o.direction = "rtl"; o.lineJoin = "round"; return [c, o]; };
     const [c, o] = board(), [face, f] = board();
-    o.lineWidth = q * 0.075; o.strokeStyle = "#1a0d04"; o.strokeText(ch, w / 2, s * 0.76);
+    o.lineWidth = q * (stone === "gold" ? 0.04 : 0.062); o.strokeStyle = NIGHT.deep; o.strokeText(ch, w / 2, s * 0.76);
     if (stone !== "gold") { o.lineWidth = q * 0.036; o.strokeStyle = goldFill(o, s * 0.2, s * 0.86); o.strokeText(ch, w / 2, s * 0.76); }
     f.fillText(ch, w / 2, s * 0.76); f.globalCompositeOperation = "source-in";
     if (stone === "gold") { f.fillStyle = goldFill(f, s * 0.2, s * 0.86); f.fillRect(0, 0, w, s); }

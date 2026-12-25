@@ -1,5 +1,6 @@
 // The prism of methods. One expression goes in; every method is a ray with its own number. Touch a ray and the letters are read again.
 import {
+  NIGHT,
   bench,
   lines,
   units,
@@ -120,7 +121,7 @@ function paint(x, G, t, { sc, W, H, hit }) {
     Lb = [tip.x - hw, base],
     R = [tip.x + hw, base],
     M = [tip.x, base - hw * 0.42];
-  face([T, Lb, R], "#0d0b16");
+  face([T, Lb, R], NIGHT.deep);
   face([T, Lb, M], "rgba(190,205,255,.34)");
   face([T, M, R], "rgba(120,140,220,.2)");
   face([Lb, M, R], "rgba(255,240,210,.16)");
@@ -150,10 +151,10 @@ function paint(x, G, t, { sc, W, H, hit }) {
     at = (i) => wave(open, i, cols, 0.5);
   {
     const g = x.createLinearGradient(0, yy - z, 0, yy + z);
-    g.addColorStop(0, "rgba(9,5,3,0)");
-    g.addColorStop(0.35, "rgba(9,5,3,.72)");
-    g.addColorStop(0.65, "rgba(9,5,3,.72)");
-    g.addColorStop(1, "rgba(9,5,3,0)");
+    g.addColorStop(0, rgba(NIGHT.deep, 0));
+    g.addColorStop(0.35, rgba(NIGHT.deep, 0.72));
+    g.addColorStop(0.65, rgba(NIGHT.deep, 0.72));
+    g.addColorStop(1, rgba(NIGHT.deep, 0));
     if (here !== "רגיל" || meet) {
       x.fillStyle = g;
       x.fillRect(W / 2 - G.w / 2, yy - z, G.w, z * 2);

@@ -1,5 +1,5 @@
 // Two expressions and every number they both reach. Each number is one strand, coloured by the two methods that meet in it.
-import { sheet, loop, ease, lerp, clamp, rgba, HEX, glow, text, bead, lines, units, glyph, ready } from "./letters.js";
+import { sheet, loop, ease, lerp, clamp, rgba, HEX, glow, text, bead, lines, units, glyph, ready, NIGHT } from "./letters.js";
 import { shape, method } from "../journeyReading2029.js";
 export async function create(host, { calm, onItem }) {
   await ready();
@@ -67,7 +67,7 @@ export async function create(host, { calm, onItem }) {
       ]) {
         const h = k === "רגיל" ? HEX.gold : HEX[method(k).s];
         for (const [col, w] of [
-          ["rgba(5,3,2,.9)", 11],
+          [rgba(NIGHT.deep, 0.9), 11],
           [rgba(h, 0.95), 7],
           ["rgba(255,255,255,.42)", 1.6],
         ]) {
@@ -86,7 +86,7 @@ export async function create(host, { calm, onItem }) {
         const [px, py] = at(i, 0.5),
           r = (v > 999 ? 31 : 28) * lit;
         glow(x, px, py, r * 2.6, "#e6a544", 0.4 * lit);
-        x.fillStyle = "#0c0703";
+        x.fillStyle = NIGHT.deep;
         x.beginPath();
         x.arc(px, py, r, 0, 7);
         x.fill();

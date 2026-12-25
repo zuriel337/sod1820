@@ -1,5 +1,5 @@
 // The tree of discoveries. A branch exists only when the link is stored. Small leaves show how much waits at its end.
-import { sheet, bead, ease, HEX, TAU, lerp, el, rnd, text, glow, star, loop, facetArc, goldFill } from "./material.js";
+import { sheet, bead, ease, HEX, TAU, lerp, el, rnd, text, glow, star, loop, facetArc, goldFill, NIGHT } from "./material.js";
 export async function create(host, { calm, onItem }) {
   await document.fonts.load("600 20px Rubik", "א");
   const S = sheet(host),
@@ -97,7 +97,7 @@ export async function create(host, { calm, onItem }) {
           y1 = lerp(base, hi, (i + 1.6) / steps),
           up = L0.filter((l) => l.p[0][1] < y0).length,
           w = 3 + up * 1.7 + (i < 7 ? (7 - i) * 1.6 : 0);
-        x.strokeStyle = ["#2a1705", "#a86f28", "#f6cf83"][pass];
+        x.strokeStyle = [NIGHT.deep, "#a86f28", "#f6cf83"][pass];
         x.lineWidth = [w + 3, w, Math.max(1, w * 0.2)][pass];
         x.beginPath();
         x.moveTo(sway(y0) - (pass === 2 ? w * 0.22 : 0), y0);
@@ -112,7 +112,7 @@ export async function create(host, { calm, onItem }) {
       const N = 26,
         w0 = 5.2;
       for (const [c, dw] of [
-        ["#2a1705", 2.6],
+        [NIGHT.deep, 2.6],
         ["#b67b2d", 0],
         ["#f7d48c", -1],
       ]) {
@@ -170,7 +170,7 @@ export async function create(host, { calm, onItem }) {
             x.rotate(Math.PI / 4);
             x.fillStyle = goldFill(x, -9, 9);
             x.fillRect(-9, -9, 18, 18);
-            x.fillStyle = "#2a1404";
+            x.fillStyle = NIGHT.deep;
             x.fillRect(-5.6, -5.6, 11.2, 11.2);
             x.fillStyle = "#ffd98a";
             x.fillRect(-2.6, -2.6, 5.2, 5.2);
@@ -189,7 +189,7 @@ export async function create(host, { calm, onItem }) {
     // The root seal
     const y = base + 16;
     glow(x, B.X, y, 70, "#e6a544", 0.5);
-    x.fillStyle = "#120a04";
+    x.fillStyle = NIGHT.deep;
     x.beginPath();
     x.ellipse(B.X, y, 46, 25, 0, 0, TAU);
     x.fill();

@@ -1,4 +1,6 @@
 // Shared 2D material: stone facets taken from the stones themselves, gold and beads.
+import { NIGHT } from "../journeyNight2029.js";
+export { NIGHT };
 export const HEX = {
   ragil: "#2f5bff",
   miluy: "#12c27a",
@@ -236,7 +238,7 @@ export function text(x, s, px, py, size, o = {}) {
   }
   if (o.halo !== 0) {
     x.lineWidth = o.halo || size * 0.3;
-    x.strokeStyle = "rgba(7,4,2,.86)";
+    x.strokeStyle = rgba(NIGHT.deep, 0.8);
     x.strokeText(s, px, py);
   }
   x.fillStyle = o.c || goldFill(x, py - size * 0.55, py + size * 0.55);

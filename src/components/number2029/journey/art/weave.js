@@ -1,5 +1,6 @@
 // The weave. Every letter is a thread, as wide as its value allows, and all of them pass through one number.
 import {
+  NIGHT,
   bench,
   lines,
   units,
@@ -35,7 +36,7 @@ function thread(x, a, b, w, h, k, o) {
       return [lerp(a.x, b.x, v ? e : lerp(e, q, 0.2)) + Math.sin(q * Math.PI * 2) * o.s, lerp(a.y, b.y, q)];
     };
   for (const [c, m] of [
-    ["rgba(5,3,2,.9)", w + 3],
+    [rgba(NIGHT.deep, 0.9), w + 3],
     [rgba(h, 0.95), w],
     ["rgba(255,255,255,.35)", Math.max(0.5, w * 0.22)],
   ]) {
@@ -187,7 +188,7 @@ function paint(x, G, t, { sc, W, H, hit }) {
     if (sc.B.gaps.length) gapMarks(x, sc.B, G.b.P, G.b.z * 0.92, gb, hit, sc.api);
     n = sc.v;
   }
-  x.fillStyle = "#0c0703";
+  x.fillStyle = NIGHT.deep;
   x.beginPath();
   x.arc(G.cx, G.cy, G.r * 0.84, 0, TAU);
   x.fill();

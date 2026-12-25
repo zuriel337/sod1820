@@ -1,5 +1,5 @@
 // The river. Documents stand on its banks in the order of time. A longer stretch of water is a longer stretch of time.
-import { sheet, bead, ease, TAU, clamp, lerp, el, rnd, text, glow, load, loop, goldFill } from "./material.js";
+import { sheet, bead, ease, TAU, clamp, lerp, el, rnd, text, glow, load, loop, goldFill, rgba, NIGHT } from "./material.js";
 const day = (d) => (d ? d.slice(0, 10).split("-").reverse().map(Number).join(".") : "");
 export async function create(host, { calm, onSay, onItem }) {
   await document.fonts.load("600 20px Rubik", "א");
@@ -46,14 +46,14 @@ export async function create(host, { calm, onSay, onItem }) {
       };
     x.clearRect(0, 0, W, H);
     const sky = x.createLinearGradient(0, 0, 0, hy * 1.4);
-    sky.addColorStop(0, "#070504");
-    sky.addColorStop(1, "#241407");
+    sky.addColorStop(0, rgba(NIGHT.ground, 0));
+    sky.addColorStop(1, NIGHT.leaf);
     x.fillStyle = sky;
     x.fillRect(0, 0, W, hy * 1.4);
     glow(x, W / 2 - camx * 30, hy, W * 0.55, "#c98532", 0.5);
     const land = x.createLinearGradient(0, hy, 0, H);
-    land.addColorStop(0, "#1d1108");
-    land.addColorStop(1, "#080503");
+    land.addColorStop(0, NIGHT.ground);
+    land.addColorStop(1, rgba(NIGHT.ground, 0));
     x.fillStyle = land;
     x.fillRect(0, hy, W, H - hy);
     // Water, far to near
@@ -109,6 +109,19 @@ export async function create(host, { calm, onSay, onItem }) {
       x.fill();
     }
     x.restore();
+    // Beside text the land melts into the ground of the journey. The documents are drawn after it, so they are never faded.
+    if (W > 520) {
+      const side = x.createLinearGradient(0, 0, W, 0);
+      side.addColorStop(0, "#000");
+      side.addColorStop(0.16, "rgba(0,0,0,0)");
+      side.addColorStop(0.84, "rgba(0,0,0,0)");
+      side.addColorStop(1, "#000");
+      x.save();
+      x.globalCompositeOperation = "destination-out";
+      x.fillStyle = side;
+      x.fillRect(0, 0, W, H);
+      x.restore();
+    }
     // Year stones on the near bank
     Y.forEach((y) => {
       const d = y.z - cam;
@@ -139,14 +152,14 @@ export async function create(host, { calm, onSay, onItem }) {
       x.fill();
       x.fillStyle = goldFill(x, base, py);
       x.fillRect(px - w * 0.3, base, w * 0.6, py - base);
-      x.fillStyle = "#1a0e05";
+      x.fillStyle = NIGHT.deep;
       x.fillRect(px - w * 0.3 + 1, base + pad * 0.6, w * 0.6 - 2, py - base - pad);
       x.fillStyle = goldFill(x, base - h - pad * 2, base);
       x.fillRect(px - w / 2 - pad, base - h - pad * 2, w + pad * 2, h + pad * 2);
       x.fillStyle = "#fff";
       x.drawImage(q.img, px - w / 2, base - h - pad, w, h);
       if (!on) {
-        x.fillStyle = `rgba(10,6,3,${clamp((d - 1.5) * 0.25, 0.12, 0.55)})`;
+        x.fillStyle = rgba(NIGHT.deep, clamp((d - 1.5) * 0.25, 0.12, 0.55));
         x.fillRect(px - w / 2, base - h - pad, w, h);
       }
       if (s > 60) text(x, day(q.on), px, (base + py) / 2, clamp(s * 0.056, 10, 19), { w: 600, halo: 0, max: w * 0.56 });
