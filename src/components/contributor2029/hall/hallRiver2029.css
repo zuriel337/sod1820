@@ -1,4 +1,5 @@
 .rh-river header{display:grid;justify-items:center;text-align:center;padding-block:clamp(28px,7vw,84px) clamp(20px,3vw,40px)}
+.rh-river header .rh-title{display:grid;justify-items:center}
 .rh-river-run{position:relative;max-width:1320px;margin-inline:auto;display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(120px,15vw,240px);align-items:start;padding-block:20px 60px}
 .rh-river-water{position:absolute;inset:0;pointer-events:none;overflow:visible}
 .rh-river-water path{fill:none;stroke-linecap:round}
@@ -13,4 +14,5 @@
 .rh-stop .rh-day-when{color:var(--royal-gold)}
 .rh-stop .rh-equations{font-size:1.15em}
 .rh-river-on{display:flex;margin-inline:auto}
-@media(max-width:760px){.rh-river-wide{stroke-width:54}.rh-river-mid{stroke-width:22}.rh-river-run{display:block}.rh-stop,.rh-stop:nth-of-type(n){max-width:none;padding-inline-start:46px;margin-block:0}}
+@media(max-width:760px){.rh-river-wide{stroke-width:54}.rh-river-mid{stroke-width:22}.rh-river header .rh-title{display:grid;justify-items:center}
+.rh-river-run{display:block}.rh-stop,.rh-stop:nth-of-type(n){max-width:none;padding-inline-start:46px;margin-block:0}}

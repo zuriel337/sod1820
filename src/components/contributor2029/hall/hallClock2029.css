@@ -12,6 +12,7 @@
 .rh-clock-day .rh-day-when{position:absolute;clip-path:inset(50%)}
 .rh-clock-hand{fill:var(--royal-gold)}
 .rh-clock-heart{position:absolute;inset-inline:16px;inset-block-start:36%;display:grid;justify-items:center;text-align:center;pointer-events:none}
+.rh-clock-heart .rh-title{display:grid;justify-items:center}
 .rh-clock-control{display:flex;align-items:center;justify-content:center;gap:20px;max-width:720px;margin-inline:auto;color:var(--pc-muted)}
 .rh-clock-control button:disabled{opacity:.35;cursor:default}
 .rh-clock-control input{flex:1;accent-color:var(--royal-gold);min-height:44px;direction:rtl}
@@ -21,4 +22,5 @@
 .rh-clock-day .rh-works{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start;gap:36px 56px}
 .rh-clock-day .rh-equations{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 40px;font-size:1.2em}
 .rh-clock-day .rh-more{justify-self:center}
-@media(max-width:640px){.rh-clock-sky{height:330px}.rh-clock-heart{inset-block-start:36%}.rh-clock-control{gap:10px}}
+@media(max-width:640px){.rh-clock-sky{height:330px}.rh-clock-heart{inset-block-start:36%}.rh-clock-heart .rh-title{display:grid;justify-items:center}
+.rh-clock-control{gap:10px}}

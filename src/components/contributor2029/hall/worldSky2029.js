@@ -9,7 +9,7 @@ import { hallTone } from "./hallModel2029.js";
 export const WORLD_PEOPLE = Object.freeze(["tzvi-opoc", "christina", "shimon-haimov", "shachar-kandro", "yaniv-levi", "zion-siboni"]);
 const GOLDEN = 2.399963;
 // Six places around the sky, wide enough apart for a name and its stars.
-const PLACES = [[.5, .54, .2], [.18, .28, .13], [.82, .27, .13], [.2, .76, .12], [.8, .77, .1], [.5, .1, .09]];
+const PLACES = [[.5, .59, .2], [.2, .3, .13], [.79, .28, .13], [.2, .76, .12], [.8, .77, .1], [.5, .2, .08]];
 const byLatest = (rows) => { const map = new Map(); for (const row of rows) map.set(row.value, [...(map.get(row.value) || []), row]); return [...map].map(([value, list]) => ({ value, rows: list })); };
 
 export async function loadWorldSky2029({ client = getPublicResearchClient(), slugs = WORLD_PEOPLE } = {}) {

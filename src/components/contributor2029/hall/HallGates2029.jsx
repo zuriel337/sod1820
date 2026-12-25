@@ -5,6 +5,7 @@ import "./hallGates2029.css";
 
 const DEPTH = 1500;
 const Arch = () => <svg className="rh-arch" viewBox="0 0 1200 900" preserveAspectRatio="none" aria-hidden="true">
+  <defs><radialGradient id="rh-arch-glow" gradientUnits="userSpaceOnUse" cx="600" cy="480" r="1500"><stop offset=".28" /><stop offset=".62" /><stop offset="1" /></radialGradient></defs>
   <path className="rh-arch-wall" fillRule="evenodd" d="M-2600-2200H3800V2600H-2600ZM150 900V430C150 190 350 40 600 40S1050 190 1050 430V900Z" />
   <path className="rh-arch-floor" d="M150 900H1050M150 900V880M1050 900V880" /><path className="rh-arch-edge" d="M150 900V430C150 190 350 40 600 40S1050 190 1050 430V900" /><path className="rh-arch-inner" d="M176 900V436C176 210 362 66 600 66S1024 210 1024 436V900" /></svg>;
 export default function HallGates2029({ model }) {
