@@ -104,16 +104,16 @@ const clean = value => value == null ? "" : String(value).trim();
 const hasAny = (values, wanted) => list(values).some(value => wanted.includes(value));
 
 /**
- * The words of the message itself (not only a headline). Unverified source rows (Zvi) stay two lines: no excerpt.
+ * The words of the message itself (not only a headline). Since ZURIEL 25.12.2026 the community's own messages are shown whole too, including unverified group
+ * arrivals (their text is already redacted when the row is built); each is still labelled unverified. The excerpt is the message up to 1,200 characters.
  * When the short title is just the beginning of the text, the text replaces it (`excerptIsLead`) instead of repeating it.
  */
-export function nowExcerpt({ unverified, title, fullText, summary }) {
-  if (unverified) return { excerpt: "", excerptIsLead: false };
+export function nowExcerpt({ title, fullText, summary }) {
   const body = (fullText || summary || "").replace(/\s+/g, " ").trim();
   if (!body || body === title) return { excerpt: "", excerptIsLead: false };
   const stem = title.replace(/[…\s]+$/g, "");
   const lead = body.startsWith(stem) && body.length > stem.length;
-  return { excerpt: body.slice(0, 420), excerptIsLead: lead };
+  return { excerpt: body.slice(0, 1200), excerptIsLead: lead };
 }
 
 /** Compact, filterable model for one feed row (see feedRows). */

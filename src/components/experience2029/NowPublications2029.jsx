@@ -453,7 +453,7 @@ export default function NowPublications2029({ feed, onOpen, timeMode, compact = 
         })}
       </ul>}
     {!(threadsView && threads.length) && count < entries.length ? <button type="button" className="sod29-action sod29-nowpub-more-btn" onClick={() => setCount(n => n + PAGE)}>עוד · {visibleCount} מתוך {shown.length}</button> : null}
-    <button type="button" className="sod29-action sod29-nowpub-world" onClick={() => onOpen?.("/world")}>לחידושים בעולם ←</button>
+    <button type="button" className="sod29-action sod29-nowpub-world" onClick={() => onOpen?.("/community")}>לקהילה ←</button>
     <BuildingSignupNote2029 scope="now" />
   </section>;
 }
