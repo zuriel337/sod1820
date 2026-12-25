@@ -1,6 +1,6 @@
 /* 337 · ציר ההתגלות. שדרת אור אחת יורדת לאורך השנים, והחומר עומד משני צידיה על לילה פתוח. בלי קופסאות: המרווח, האור והסימן מפרידים.
    הצבעים הם תפקידי הספרייה המשותפת בלבד; הזהב הוא קו, דיו ופעולה (עיצוב V2 §14.17–14.18). */
-.rv29.rv29{--rv-line:color-mix(in srgb,var(--r29-gold) 48%,transparent);display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:22px;min-height:100svh;padding:0 4px 40px;text-align:center;color:var(--s29-ink)}
+.rv29.rv29{--rv-line:color-mix(in srgb,var(--r29-gold) 48%,transparent);display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;gap:22px;min-height:100svh;padding:0 4px 40px;text-align:center;color:var(--s29-ink)}
 .rv29 :where(h2,h3,h4,p,ol,dl,dd,blockquote){margin:0;padding:0}
 .rv29 ol{list-style:none}
 .rv29 button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}
