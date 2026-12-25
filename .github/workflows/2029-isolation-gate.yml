@@ -297,6 +297,9 @@ jobs:
       - name: Theme and Reality Stream browser acceptance
         run: node --test test/theme-separation-2029.browser.mjs test/reality-river-2029.browser.test.mjs
         if: steps.select.outputs.heavy == 'true'
+      - name: Now discussion link browser acceptance (synthetic public responses, no live call)
+        run: node test/now-discussion-link-2029.browser.cjs
+        if: steps.select.outputs.heavy == 'true'
       - name: Start isolated 2029 preview
         run: |
           cp dist/2029.html dist/index.html

@@ -2,6 +2,7 @@
 // Scenario: the "לדיון בקהילה" link inside an OPENED Now row (ZURIEL 25.12.2026). It must appear only after an existing public community thread is verified,
 // never while the list is drawn, never for a row with no thread or a failed read, and it must lead to the exact thread address.
 // Covers the phone (390) and the desktop (1440), guest only. Run: npm run build, then node test/now-discussion-link-2029.browser.cjs
+// (the browser is the one Playwright installed; SOD_CHROMIUM_PATH overrides it). CI: the "Now discussion link browser acceptance" step of 2029-isolation-gate.yml.
 const { chromium } = require("playwright"), fs = require("fs"), path = require("path"), http = require("http"), assert = require("assert/strict");
 const root = path.resolve(process.env.SOD_NOW_DIST || "dist"), out = process.env.SOD_NOW_OUT || "/tmp/now-discussion-link-2029";
 fs.mkdirSync(out, { recursive: true });
@@ -52,7 +53,7 @@ async function open(browser, { width, height }) {
 }
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: process.env.SOD_CHROMIUM_PATH || "/usr/bin/chromium", args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+  const browser = await chromium.launch({ ...(process.env.SOD_CHROMIUM_PATH ? { executablePath: process.env.SOD_CHROMIUM_PATH } : {}), args: ["--no-sandbox", "--disable-dev-shm-usage"] });
   await new Promise(r => server.listen(0, "127.0.0.1", r));
   const origin = "http://127.0.0.1:" + server.address().port, results = [];
   let current = null;
