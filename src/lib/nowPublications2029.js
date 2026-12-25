@@ -409,7 +409,17 @@ export function buildNowEntries(models, { rabbiBox = true, sourceRuns = true } =
     } else segment.push(model);
   }
   flush();
-  return entries;
+  return ownFirst(entries);
+}
+
+/**
+ * What the site itself publishes (a Post, the reality stream, a finding, a series, a channel, the Or HaGeula box) stands above the community's raw group rows (ZURIEL 25.12.2026).
+ * Presentation only: a STABLE partition of the same entries, so no row is hidden, merged or re-dated, and each part keeps its own newest-first order.
+ */
+export function ownFirst(entries) {
+  const raw = entry => entry.kind === "run" || (entry.kind === "row" && entry.model?.unverified);
+  const list_ = list(entries);
+  return [...list_.filter(entry => !raw(entry)), ...list_.filter(raw)];
 }
 
 /**
@@ -501,8 +511,10 @@ export function homeUpdateColumns(models, { siteLimit = HOME_SITE_LIMIT, sourceL
 export function nowSourceThreads(models) {
   const byTime = (a, b) => (Date.parse(b.at || 0) - Date.parse(a.at || 0)) || String(a.id).localeCompare(String(b.id));
   const all = list(models).filter(model => model?.id && model.sourceKey);
-  return nowSourceChoices(all).filter(choice => choice.count > 0)
+  const threads = nowSourceChoices(all).filter(choice => choice.count > 0)
     .map(choice => ({ ...choice, models: all.filter(model => model.sourceKey === choice.id).sort(byTime) }));
+  // The site's own sources first, the community's group sources after them; each part keeps the picker's newest-first order (ZURIEL 25.12.2026).
+  return [...threads.filter(thread => thread.kind !== "group"), ...threads.filter(thread => thread.kind === "group")];
 }
 
 /**
