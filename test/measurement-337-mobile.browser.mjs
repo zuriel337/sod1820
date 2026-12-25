@@ -36,7 +36,7 @@ const result = await build({
       ? <ChatStoryRail2029 items={stories} />
       : <Shortcut entry={entry} feed={{expandedRows:[{id:item.id,title:item.label,item}]}} />}</MemoryRouter>);
   ` },
-  bundle: true, write: false, format: "iife", outfile: "bundle.js", loader: { ".css": "empty" },
+  bundle: true, write: false, format: "iife", outfile: "bundle.js", loader: { ".css": "empty", ".webp": "empty" },
   define: { __OR_GEULA_CHAT_STORY_REVIEW__: String(review), "import.meta.env": "{}", "process.env.NODE_ENV": "\"production\"" },
   plugins: [{ name: "isolated-event-boundary", setup(api) {
     api.onResolve({ filter: /(?:^|\/)events\.js$/ }, () => ({path:"events",namespace:"fixture"}));

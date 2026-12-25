@@ -56,7 +56,7 @@ test("only the Now sheet uses its existing relative-only display", () => {
   const frameFile = name => fs.readFileSync(path.join(ROOT, "src/components/experience2029", name), "utf8");
   assert.match(frameFile("NowPublications2029.jsx"), /<NowPulseLineSlot2029 onOpen=\{onOpen\} \/>/);
   assert.match(frameFile("NowPulseLine2029.jsx"), /fullDates \? recordTimeLabel\(model\.latestAt, "relative"\) : relativeTimeLabel\(model\.latestAt\)/);
-  assert.match(frameFile("HomeComposition2029.jsx"), /<NowPulseLineSlot2029 onOpen=\{openHref\} fullDates \/>/);
+  assert.match(frameFile("HomeComposition2029.jsx"), /<RoyalGaugeSlot2029 screen="home" \/>/);
 });
 
 test("shared surfaces preserve both calendars and their intended relative time policy", () => {

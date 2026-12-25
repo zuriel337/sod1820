@@ -1,5 +1,5 @@
 import { supabase, contributorHref } from "../supabase.js";
-import { PUBLIC_READING_RELEASE, publicReadingPath, publicReadingCapability } from "../publicReadingRelease2029.js";
+import { isHeichalWorkspacePath, PUBLIC_READING_RELEASE, publicReadingPath, publicReadingCapability } from "../publicReadingRelease2029.js";
 import { getPublicResearchClient } from "../research/researchViewMode.js";
 import { safePublicUrl } from "../../components/contributor2029/contributorLinkPolicy2029.js";
 
@@ -16,6 +16,7 @@ export function personalReturnHref(value, { native2029 = false, publicReading = 
     const publicDestination = publicReading && !/^\/(?:api|auth|admin|login)(?:\/|$)/.test(path)
       && (["public", "post-lookup", "continuation"].includes(publicReadingPath(url.pathname, { search: url.search }))
         || /^\/2029\/me\/(?:public-page|page-editor|profile|messages|notifications|progress|research|notes)$/.test(path)
+        || isHeichalWorkspacePath(path) // the Hall is open: a sign-in started there returns there
         || publicReadingCapability(path));
     const allowedPath = publicReading ? publicDestination : native2029
       // App2029 owns these canonical paths even when they have no /2029 prefix.

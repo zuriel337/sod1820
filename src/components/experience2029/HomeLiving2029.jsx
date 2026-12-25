@@ -1,3 +1,4 @@
+import RoyalGaugeSlot2029 from "../gauges2029/RoyalGaugeSlot2029.jsx";
 import { OWNER_HALL } from "../../lib/publicLaunch2029.js";
 import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 // "הבית החי" (ZURIEL 4.12.2026, round 5): the living Home, built on the existing Home data and components. It is rendered by HomeComposition2029 in place of the
@@ -279,7 +280,7 @@ function GemGroup({ group }) {
 function Stream({ own, external, onOpenNow }) {
   const { openAttention, experience } = use2029Shell();
   const [ref, admitted] = useAdmitted();
-  const gem = useReader(admitted, async signal => gematriaIntakes(await (await import("../../lib/research/homeLiving2029Readers.js")).fetchLatestGematriaWords2029({ signal })));
+  const gem = useReader(admitted, async () => gematriaIntakes(await (await import("../gauges2029/gaugeReaders2029.js")).latestWords()));
   const orGeula = useReader(admitted, async signal => (await (await import("../../lib/research/homeLiving2029Readers.js")).fetchProcessedOrGeula2029({ signal })).items);
   const [filter, setFilter] = useState("all");
   const [shown, setShown] = useState(8);
@@ -630,6 +631,8 @@ function shortFront337(series, feed, updates, resume, navigate, ready, worldOpen
    booksOpen&&h(Near337,{id:'ahavat-torah',force:location.hash==='#ahavat-torah',children:h(BookPromo337,{})}),
    // ZURIEL 24.12.2026: the search does not lead the Home. It waits below the open rooms, the Hall's gates and the reality stream, whole as it was.
    h('div',{className:'seek337',children:h(HomeSearch2029,{onNavigate:navigate})}),
+   // ZURIEL 25.12.2026: the gauge is not at the head of the Home. It stands under the search: what was searched, and the latest gematrias.
+   h(RoyalGaugeSlot2029,{screen:'home'}),
    updates,
    h(Near337,{id:'home-dimension-five',children:h(Five337,{surface:'home',category337:category})}),
    orGeulaOpen&&h(Near337,{id:'home-or-geula',children:h(HomeStories337,{entry:'home'})}),

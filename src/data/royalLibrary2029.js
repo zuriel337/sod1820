@@ -8,20 +8,20 @@ export const LIBRARY_SHELVES = Object.freeze([
   { id: "scholars", title: "החוקרים", line: "ספירה, שיחה ודרשה", books: ["ahavat-torah", "daat-tevunot", "maamar-esther"] },
   { id: "guest", title: "האורח", line: "מסע באנגלית", books: ["bentov-brief-tour-higher-consciousness"] },
 ]);
-// What a book looks like when it is itself: one drawn sign, made of its own numbers.
+// What a book looks like when it is itself: one drawn sign, made of its own numbers, and the colour of its leather (`coat`), the same in the walk and in the Hall.
 export const LIBRARY_CHARACTER = Object.freeze({
-  "ahavat-torah": { sign: "tower", line: "1,820 פעמים השם, 26 בשורה ו־70 שורות.", door: "לעלות במגדל" },
-  "sefer-yetzirah": { sign: "gates", line: "22 אותיות. כל זוג הוא שער, ויחד 231 שערים. הלוח השלם בעמוד 203.", door: "להיכנס לשערים", page: 203 },
-  "sefer-habahir": { sign: "lights", line: "90 יחידות קצרות במפת הקריאה: שאלה, משל, מאמר ומהלך. כל אחת נקודת אור.", door: "לקרוא בספר" },
-  "sefer-hapliah": { sign: "palaces", line: "327 עמודים ב־11 שערי קריאה. עובי כל קשת הוא מספר העמודים שלה.", door: "לקרוא בספר" },
-  "sefer-raziel-hamalach": { sign: "names", line: "שמות של 72, של 42 ושל 22, בעמודים 47 עד 58.", door: "לקרוא בספר", page: 48 },
-  "daat-tevunot": { sign: "voices", line: "שיחה בין הנשמה לשכל. כל קו הוא תור אחד, לפי הסדר.", door: "להקשיב לשיחה" },
-  "maamar-esther": { sign: "scroll", line: "מגילה פתוחה: פתיחה ועשרה פרקים, לפי אורכם בספר.", door: "לפתוח את המגילה" },
-  "bentov-brief-tour-higher-consciousness": { sign: "shells", line: "מערכת בתוך מערכת: כל טבעת היא חלק בספר, ועוביה מספר העמודים.", door: "לצאת למסע" },
+  "ahavat-torah": { coat: [22, 66, 138], sign: "tower", line: "1,820 פעמים השם, 26 בשורה ו־70 שורות.", door: "לעלות במגדל" },
+  "sefer-yetzirah": { coat: [126, 34, 48], sign: "gates", line: "22 אותיות. כל זוג הוא שער, ויחד 231 שערים. הלוח השלם בעמוד 203.", door: "להיכנס לשערים", page: 203 },
+  "sefer-habahir": { coat: [30, 92, 74], sign: "lights", line: "90 יחידות קצרות במפת הקריאה: שאלה, משל, מאמר ומהלך. כל אחת נקודת אור.", door: "לקרוא בספר" },
+  "sefer-hapliah": { coat: [150, 88, 26], sign: "palaces", line: "327 עמודים ב־11 שערי קריאה. עובי כל קשת הוא מספר העמודים שלה.", door: "לקרוא בספר" },
+  "sefer-raziel-hamalach": { coat: [92, 48, 132], sign: "names", line: "שמות של 72, של 42 ושל 22, בעמודים 47 עד 58.", door: "לקרוא בספר", page: 48 },
+  "daat-tevunot": { coat: [32, 98, 124], sign: "voices", line: "שיחה בין הנשמה לשכל. כל קו הוא תור אחד, לפי הסדר.", door: "להקשיב לשיחה" },
+  "maamar-esther": { coat: [116, 44, 92], sign: "scroll", line: "מגילה פתוחה: פתיחה ועשרה פרקים, לפי אורכם בספר.", door: "לפתוח את המגילה" },
+  "bentov-brief-tour-higher-consciousness": { coat: [66, 76, 92], short: "סיור קצר בתודעה", sign: "shells", line: "מערכת בתוך מערכת: כל טבעת היא חלק בספר, ועוביה מספר העמודים.", door: "לצאת למסע" },
 });
 // A book that has a manifest and no place of its own yet: it stands on the shelf by itself, drawn from its own chapters.
 export const LIBRARY_NEW_SHELF = Object.freeze({ id: "new", title: "נוספו למדף", line: "ספרים שההכנה שלהם התחילה" });
-export const characterOf = manifest => LIBRARY_CHARACTER[manifest.slug] || { sign: "scroll", line: manifest.introduction, door: "לקרוא בספר" };
+export const characterOf = manifest => LIBRARY_CHARACTER[manifest.slug] || { coat: [66, 76, 92], sign: "scroll", line: manifest.introduction, door: "לקרוא בספר" };
 export const shelvesFor = slugs => { const placed = new Set(LIBRARY_SHELVES.flatMap(shelf => shelf.books)), rest = slugs.filter(slug => !placed.has(slug)); return [...LIBRARY_SHELVES.map(shelf => ({ ...shelf, books: shelf.books.filter(slug => slugs.includes(slug)) })), ...(rest.length ? [{ ...LIBRARY_NEW_SHELF, books: rest }] : [])]; };
 // Pages whose printed line was looked at in the scan on 23.12.2026 and carries the subject. Anything else in the index is a candidate.
 const YZ = "sefer-yetzirah", RZ = "sefer-raziel-hamalach", PL = "sefer-hapliah", BH = "sefer-habahir", AT = "ahavat-torah", DT = "daat-tevunot";

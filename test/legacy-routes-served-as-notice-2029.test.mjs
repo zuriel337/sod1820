@@ -24,8 +24,9 @@ test("the public archive owns its address and the old gallery-update alias", () 
   assert.equal(publicReadingContinuation("/gallery-updates"), "/archive");
 });
 
-test("ordinary research and Heichal visits reach the public findings reader while workspace requests keep their gate", () => {
-  for (const path of ["/research", "/heichal", encodeURI("/היכל")]) {
+// The Hall left this list when it opened to the public (22.12.2026): its own address serves its own room (test/hall-open-337.test.mjs).
+test("an ordinary research visit reaches the public findings reader while a workspace request keeps its gate", () => {
+  for (const path of ["/research"]) {
     assert.equal(publicReadingContinuation(path), "/findings");
     assert.equal(publicReadingContinuation(path, "?utm_source=share", "#item"), "/findings?utm_source=share#item");
     assert.equal(publicTemporarilyClosed(path), false);
