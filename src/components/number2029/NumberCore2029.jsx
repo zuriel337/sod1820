@@ -418,8 +418,8 @@ export default function NumberCore2029({
         /> : null}
 
 </>;
-  const renderAnalysis = (visible) => visible ? <React.Suspense fallback={<p role="status">פותח את אפשרויות הניתוח…</p>}>
-          <NumberAiAnalysis2029 projection={projection} />
+  const renderAnalysis = (visible, onUsable) => visible ? <React.Suspense fallback={<p role="status">פותח את אפשרויות הניתוח…</p>}>
+          <NumberAiAnalysis2029 projection={projection} onUsable={onUsable} />
         </React.Suspense> : null;
   if (!compact && fusion && ROYAL_SHELL_PREVIEW) {
     return <FusionNumberStage

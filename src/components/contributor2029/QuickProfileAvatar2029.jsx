@@ -49,7 +49,7 @@ export default function QuickProfileAvatar2029({ view, onSaved }) {
     <button ref={trigger} className="qa29-trigger" type="button" aria-haspopup="dialog" aria-label="החלפת תמונת הפרופיל שלי" onClick={() => setOpenedScope(scope)}><span>📷 החלפת תמונה</span></button>
     <dialog ref={modal} className="qa29-dialog" aria-labelledby={titleId} onCancel={e => { e.preventDefault(); e.stopPropagation(); close(); }} onKeyDown={e => { if (e.key === "Escape") e.stopPropagation(); }} onPointerMove={e => e.stopPropagation()}>
       {open ? <div className="qa29-content"><header><h2 id={titleId}>החלפת תמונת הפרופיל</h2><button className="qa29-close" type="button" onClick={close} aria-label="סגירת החלפת התמונה">×</button></header>
-        <React.Suspense fallback={<p role="status">טוען את עורך התמונה…</p>}><ProfileSettings key={scope} avatarOnly onAvatarSave={save} onDone={() => { if (active.current === scope) { close(); onSaved?.(); } }} t={{ fieldBg: P.cardSoft, ink: P.ink, line: P.border, sub: P.inkSoft, acc: P.accentText, danger: P.dangerText, btnBg: P.accentBtn, btnText: P.onAccent }} /></React.Suspense>
+        <React.Suspense fallback={<p role="status">טוען את עורך התמונה…</p>}><ProfileSettings key={scope} avatarOnly onAvatarSave={save} onDone={() => { if (active.current === scope) { close(); onSaved?.(); } }} t={{ fieldBg: P.cardSoft, ink: P.ink, line: P.border, sub: P.inkSoft, acc: P.accentText, danger: P.dangerText, btnBg: P.accentBtn, btnText: P.onAccentBtn }} /></React.Suspense>
       </div> : null}
     </dialog>
   </span>;

@@ -59,8 +59,8 @@
 .sod29-number-drawer-empty button{
   border:1px solid transparent;
   border-radius:999px;
-  background:var(--s29-accent);
-  color:var(--s29-on-accent,#120d04);
+  background:var(--s29-accent-btn);
+  color:var(--s29-on-accent-btn);
   padding:7px 11px;
   font:inherit;
   font-size:var(--sod29-number-ui,14px);

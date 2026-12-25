@@ -43,11 +43,11 @@ eq("ריבוע(גג) — ribua_definition", ribua("גג"), 9);
 eq("ריבוע(דוד) — ribua_definition", ribua("דוד"), 28);
 eq("ריבוע(בנין) — ribua_definition", ribua("בנין"), 228);
 eq("ריבוע(נחמן) — ribua_definition", ribua("נחמן"), 354);
-eq("ריבוע(פולייס) — ribua_definition", ribua("פולייס"), 740);
+eq("ריבוע(ירושלים) — ribua_definition", ribua("ירושלים"), 2650);
 eq("ריבוע(צוריאל) — ribua_definition", ribua("צוריאל"), 1432);
-eq("ריבוע(צוריאל פולייס) — ribua_definition multiword", ribua("צוריאל פולייס"), 2172);
+eq("ריבוע(יום משיח) — ribua_definition multiword", ribua("יום משיח"), 1170);
 eq("אלבם(רב) — albam_def", byKey["אלבם"].fn("רב"), 49);
-eq("אטבח(יום משיח) — christina/atbach JS map (own consistency, see DRIFT note vs SQL fn_atbach)", byKey["אטבח"].fn("יום משיח"), 506);
+eq("אטב״ח(משיח) — Rabenu Hananel, equal to fn_atbach_rabenu_hananel", byKey["אטבח_רבנו_חנאל"].fn("משיח"), 352);
 eq("אותיות אחרי(רזיאל) — otiot_shift_methods", byKey["אותיות אחרי"].fn("רזיאל"), 370);
 ok("methodLabel(קדמי) exposes the public משולש alias while preserving the internal key", methodLabel("קדמי") === "משולש");
 
@@ -77,8 +77,8 @@ ok("GADOL_BASE maps 'משולש גדול'→'קדמי'", GADOL_BASE["משולש 
 eq("משולש מילה(צוריאל) = ריבוע(צוריאל) for a single word (documented identity)", triangleWord("צוריאל"), ribua("צוריאל"));
 eq("משולש מילה(צוריאל) — locked example", triangleWord("צוריאל"), 1432);
 eq("משולש הפוך(צוריאל) — locked example", triangleReverse("צוריאל"), 927);
-eq("משולש מילה(צוריאל פולייס) crosses the space (≠ ribua which is per-word)", triangleWord("צוריאל פולייס"), 4194);
-ok("משולש מילה(צוריאל פולייס) ≠ ריבוע(צוריאל פולייס) — the documented distinction", triangleWord("צוריאל פולייס") !== ribua("צוריאל פולייס"));
+eq("משולש מילה(יום משיח) crosses the space (≠ ribua which is per-word)", triangleWord("יום משיח"), 1394);
+ok("משולש מילה(יום משיח) ≠ ריבוע(יום משיח) — the documented distinction", triangleWord("יום משיח") !== ribua("יום משיח"));
 eq("משולש מדרגות(משיח בן דויד) — locked example", stairTriangle("משיח בן דויד"), 866);
 
 // ---------- 5) DEPTH_METHODS / METHODS are already display-consumed (client dispatch) — sanity ----------
@@ -96,7 +96,7 @@ const EXPECTED_DB_COLS = {
   "ריבוע גדול": "ribua_gadol",
 };
 for (const [k, v] of Object.entries(EXPECTED_DB_COLS)) eq(`METHOD_DB_COLS['${k}']`, METHOD_DB_COLS[k], v);
-ok("METHOD_DB_COLS has no entry for dispatch-only methods (אטבח)", METHOD_DB_COLS["אטבח"] === undefined);
+ok("METHOD_DB_COLS has no entry for dispatch-only methods (אטב״ח)", METHOD_DB_COLS["אטבח_רבנו_חנאל"] === undefined);
 ok("METHOD_DB_COLS has no entry for candidate depth methods (משולש מילה)", METHOD_DB_COLS["משולש מילה"] === undefined);
 
 // ---------- 7) src/lib/supabase.js GEM_METHOD_COL refactor — behavior-preservation proxy check ----------
@@ -109,7 +109,7 @@ eq("GEM_METHOD_COL source: kadmi", METHOD_DB_COLS["קדמי"], "kadmi");
 // ---------- 8) Composite Research Transforms — must equal composition of canonical atomic outputs ----------
 ok("COMPOSITE_METHODS has exactly the 4 requested composites", COMPOSITE_METHODS.length === 4);
 for (const c of COMPOSITE_METHODS) {
-  const word = "צוריאל פולייס";
+  const word = "יום משיח";
   const result = computeComposite(c.key, word);
   ok(`composite ${c.key} returns a result`, !!result);
   if (!result) continue;

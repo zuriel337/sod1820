@@ -2965,9 +2965,9 @@
     "test/edge-security-probe-20261126.test.mjs",
     "test/footer-2029.test.mjs",
     "test/group-sources-now-2029.test.mjs",
+    "test/guest-keep-337.browser.mjs",
     "test/home-video-window-337-2029.test.mjs",
-    "test/live-locks-337.test.mjs",
-    "test/measurement-hebrew-path-20261118.test.mjs"
+    "test/live-locks-337.test.mjs"
    ]
   },
   {
@@ -8005,8 +8005,6 @@
     "חפש",
     "חקרו",
     "לחקור",
-    "לתחנה הבאה",
-    "לתחנה הקודמת",
     "ניסיון נוסף",
     "ניקוי החיפוש",
     "נסו שוב",
@@ -8123,8 +8121,6 @@
     "חפש",
     "חקרו",
     "לחקור",
-    "לתחנה הבאה",
-    "לתחנה הקודמת",
     "ניסיון נוסף",
     "ניקוי החיפוש",
     "נסו שוב",
@@ -8166,6 +8162,9 @@
     "src/pages/WriterPersonal2029Page.jsx"
    ],
    "rpcs": [
+    "account_link_begin_v1",
+    "account_link_dismiss_v1",
+    "account_link_offer_v1",
     "ai_signal",
     "award_share_credit",
     "claim_daily_credit",
@@ -8199,7 +8198,10 @@
     "users.update"
    ],
    "buttons": [
+    "אימות",
     "אימות זהות",
+    "אישור סופי",
+    "ביטול",
     "האזור האישי",
     "הארמון שלי",
     "המשך מהמסלול השמור",
@@ -8208,6 +8210,7 @@
     "חזור למופע ולתוצאות המחקר",
     "חזרה לאזור האישי",
     "יצירת אוסף",
+    "לא עכשיו",
     "ניסיון נוסף",
     "נסו שוב",
     "נתקלתם בתקלה? דווחו כאן ←",
@@ -8215,6 +8218,7 @@
     "שיחה חדשה",
     "שלח",
     "שלחו לי קישור למייל",
+    "שליחת קוד",
     "שמור מסלול",
     "שמור שם",
     "שמירת העריכה",
@@ -8243,6 +8247,9 @@
     "src/pages/WriterPersonal2029Page.jsx"
    ],
    "rpcs": [
+    "account_link_begin_v1",
+    "account_link_dismiss_v1",
+    "account_link_offer_v1",
     "ai_signal",
     "award_share_credit",
     "claim_daily_credit",
@@ -8276,7 +8283,10 @@
     "users.update"
    ],
    "buttons": [
+    "אימות",
     "אימות זהות",
+    "אישור סופי",
+    "ביטול",
     "האזור האישי",
     "הארמון שלי",
     "המשך מהמסלול השמור",
@@ -8285,6 +8295,7 @@
     "חזור למופע ולתוצאות המחקר",
     "חזרה לאזור האישי",
     "יצירת אוסף",
+    "לא עכשיו",
     "ניסיון נוסף",
     "נסו שוב",
     "נתקלתם בתקלה? דווחו כאן ←",
@@ -8292,6 +8303,7 @@
     "שיחה חדשה",
     "שלח",
     "שלחו לי קישור למייל",
+    "שליחת קוד",
     "שמור מסלול",
     "שמור שם",
     "שמירת העריכה",
@@ -11347,6 +11359,27 @@
     "test/raziel-safe-actions-preview.test.mjs"
    ]
   },
+  "account_link_begin_v1": {
+   "routes": [
+    "/community/researcher/me",
+    "/2029/me/:module"
+   ],
+   "tests": []
+  },
+  "account_link_dismiss_v1": {
+   "routes": [
+    "/community/researcher/me",
+    "/2029/me/:module"
+   ],
+   "tests": []
+  },
+  "account_link_offer_v1": {
+   "routes": [
+    "/community/researcher/me",
+    "/2029/me/:module"
+   ],
+   "tests": []
+  },
   "dm_send": {
    "routes": [
     "/community/researcher/me",
@@ -11614,7 +11647,7 @@
    "routesWithAnyTest": 13,
    "rpcs": 51,
    "tableWrites": 33,
-   "buttonLabels": 180
+   "buttonLabels": 176
   },
   "community": {
    "routes": 9,
@@ -11661,9 +11694,9 @@
   "personal": {
    "routes": 2,
    "routesWithAnyTest": 2,
-   "rpcs": 23,
+   "rpcs": 26,
    "tableWrites": 6,
-   "buttonLabels": 42
+   "buttonLabels": 52
   },
   "admin": {
    "routes": 1,

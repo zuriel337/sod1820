@@ -76,7 +76,7 @@
 .ahavat29-letter-identity>a{display:inline-flex;align-items:center;min-height:44px;padding:8px;font:500 16px/1.5 var(--s29-font-ui);color:var(--s29-accent-text);text-underline-offset:4px}
 .ahavat29-letter-identity>a:focus-visible{outline:3px solid var(--s29-focus-ring);outline-offset:3px}
 .ahavat29-letter-identity button,.ahavat29-study-mode button{min-height:44px;min-width:44px;padding:10px 14px;border:1px solid var(--s29-line-strong);border-radius:10px;background:var(--s29-panel);color:var(--s29-accent-text);font:500 16px/1.5 var(--s29-font-ui);cursor:pointer}
-.ahavat29-letter-identity button{background:var(--s29-accent);border-color:var(--s29-accent);color:var(--s29-on-accent)}
+.ahavat29-letter-identity button{background:var(--s29-accent-btn);border-color:var(--s29-accent);color:var(--s29-on-accent-btn)}
 .ahavat29-letter-landscape{min-width:0;display:flex;flex-direction:column;padding:24px clamp(12px,2vw,28px);gap:14px}
 .ahavat29-letter-landscape-heading>span{color:var(--s29-accent-text)}
 .ahavat29-letter-landscape-heading p{margin:6px 0 0;font:400 18px/1.65 var(--s29-font-body);color:var(--s29-text)}

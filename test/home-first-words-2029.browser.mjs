@@ -179,7 +179,7 @@ for (const [theme, ground] of Object.entries({dark:['#080f20','#041325','#07040e
       browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium', args:fixture.chromiumArgs, env:fixture.browserEnv});
       await Promise.all(Object.keys(WORDS_FACTS).flatMap(path => [320, 390, 1440].map(async width => {
         const context = await browser.newContext({viewport:{width,height:844}, ignoreHTTPSErrors:true, reducedMotion:'reduce'});
-        await context.addInitScript(preset => { localStorage.setItem('sod2029:theme-preset', preset); window.shifts = 0; new PerformanceObserver(list => { for (const entry of list.getEntries()) window.shifts += entry.value; }).observe({type:'layout-shift', buffered:true}); }, theme);
+        await context.addInitScript(preset => { localStorage.setItem('sod2029:theme-preset', preset); window.shifts = 0; new PerformanceObserver(list => { for (const entry of list.getEntries()) { window.shifts += entry.value; (window.moved ||= []).push(...(entry.sources || []).map(source => `${source.node?.nodeName || '?'}.${String(source.node?.className?.baseVal ?? source.node?.className ?? '').slice(0, 60)} ${Math.round(source.previousRect.y)}>${Math.round(source.currentRect.y)} ${Math.round(source.previousRect.x)}>${Math.round(source.currentRect.x)}`)); } }).observe({type:'layout-shift', buffered:true}); }, theme);
         const page = await context.newPage();
         await page.route(/\/assets\/.*\.js/, () => {});
         await page.goto(fixture.origin+path, {waitUntil:'commit'});
@@ -191,14 +191,14 @@ for (const [theme, ground] of Object.entries({dark:['#080f20','#041325','#07040e
           const words = document.querySelector('[data-first-words]');
           const text = [...words.querySelectorAll('h1,h2,p,a,li span')].map(node => { const a = light(getComputedStyle(node).color); return [node.textContent.slice(0, 30), Math.min(...grounds.map(ground => { const b = light(ground); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); }))]; });
           const box = words.querySelector('h1').getBoundingClientRect(), strip = document.querySelector('.ff-strip').getBoundingClientRect();
-          return {poor: text.filter(([, ratio]) => ratio < 4.5), top: box.top, strip: strip.bottom, overflow: document.documentElement.scrollWidth - innerWidth, shifts: window.shifts,
+          return {poor: text.filter(([, ratio]) => ratio < 4.5), top: box.top, strip: strip.bottom, overflow: document.documentElement.scrollWidth - innerWidth, shifts: window.shifts, moved: window.moved || [],
             hit: words.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)), small: [...words.querySelectorAll('ul a')].filter(a => a.closest('li').getBoundingClientRect().height < 44).length};
         }, ground);
         const at = `${path} ${width} ${theme}`;
         assert.deepEqual(seen.poor, [], at);
         assert.ok(seen.top >= seen.strip, `${at}: the heading (${seen.top}) is under the strip (${seen.strip})`);
         assert.ok(seen.overflow <= 0, `${at}: no sideways scroll`);
-        assert.ok(seen.shifts < .001, `${at}: nothing moves (${seen.shifts})`);
+        assert.ok(seen.shifts < .001, `${at}: nothing moves (${seen.shifts}; ${seen.moved.join(' | ')})`);
         assert.equal(seen.hit, true, `${at}: nothing covers the heading`);
         assert.equal(seen.small, 0, `${at}: every row is a full touch target`);
         await context.close();

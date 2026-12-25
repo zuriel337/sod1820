@@ -41,11 +41,11 @@
 /* light and parchment: the bar keeps the dark palette */
 .sod29-root.closed-shell.native-frame[data-frame-theme-preset="light"],
 .sod29-root.closed-shell.native-frame[data-frame-theme-preset="parchment"] {
-  --s29-glass: rgb(16 11 28 / .90); --s29-pod-line: #f9ba3f; --s29-rail: rgb(249 186 63 / .7);
+  --s29-glass: rgb(8 18 40 / .90); --s29-pod-line: #f9ba3f; --s29-rail: rgb(249 186 63 / .7);
 }
 .sod29-root.native-frame[data-frame-theme-preset="light"] .sod29-header.closed-orientation,
 .sod29-root.native-frame[data-frame-theme-preset="parchment"] .sod29-header.closed-orientation {
-  --s29-panel: #17120e; --s29-panel-soft: #211a13; --s29-line-strong: rgb(212 175 55 / .38); --s29-line: rgb(212 175 55 / .18);
+  --s29-panel: #0a1530; --s29-panel-soft: #0f2045; --s29-line-strong: rgb(212 175 55 / .38); --s29-line: rgb(212 175 55 / .18);
   --s29-muted: #c6c6c1; --s29-ink: #f5f5f0; --s29-accent-text: #a8c7ff; --s29-focus-ring: #69ded7; --s29-brand-gold: #f9ba3f;
   --s29-glass-lift: rgb(245 245 240 / .11); --s29-glass-edge: rgb(245 245 240 / .14); --s29-glass-shine: rgb(245 245 240 / .12);
   color: var(--s29-ink);
@@ -226,11 +226,11 @@ html[data-crown-scrolled="true"] .sod29-root.closed-shell.native-frame .sod29-he
 /* ── Accessibility and fallbacks ──────────────────────────────────────────────────────────────────────────────────── */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .sod29-root.closed-shell.native-frame[data-frame-theme-preset] { --s29-glass: var(--s29-panel); }
-  .sod29-root.closed-shell.native-frame[data-frame-theme-preset="light"], .sod29-root.closed-shell.native-frame[data-frame-theme-preset="parchment"] { --s29-glass: #17120e; }
+  .sod29-root.closed-shell.native-frame[data-frame-theme-preset="light"], .sod29-root.closed-shell.native-frame[data-frame-theme-preset="parchment"] { --s29-glass: #0a1530; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .sod29-root.closed-shell.native-frame[data-frame-theme-preset] { --s29-glass: var(--s29-panel); }
-  .sod29-root.closed-shell.native-frame[data-frame-theme-preset="light"], .sod29-root.closed-shell.native-frame[data-frame-theme-preset="parchment"] { --s29-glass: #17120e; }
+  .sod29-root.closed-shell.native-frame[data-frame-theme-preset="light"], .sod29-root.closed-shell.native-frame[data-frame-theme-preset="parchment"] { --s29-glass: #0a1530; }
   .sod29-root.closed-shell.native-frame[data-frame-theme-preset] .sod29-header.closed-orientation::before,
   .sod29-root.closed-shell.native-frame .sod29-header-crown::after { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }

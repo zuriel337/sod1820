@@ -1,10 +1,18 @@
 import React, { useCallback, useEffect, useState } from "react";
 
+// The same question component as after the sign-in, from the same chunk.
+const GuestKeepOffer2029 = React.lazy(() => import("../experience2029/AccountLinkOffer2029.jsx").then(module => ({ default: module.GuestKeepOffer2029 })));
+
 const BUCKET = { library: "שמורים", cart: "סל מחקר", pinned: "מוצמדים" };
 
 // Items this device holds that the account does not. Listing is read-only; syncing needs an explicit click per item
 // (or on "all"), and nothing here deletes anything.
+// First, what this visitor kept on the device before signing in (also after "לא עכשיו"); then the rows below.
 export default function LocalOnlyResearch2029({ research }) {
+  return <><React.Suspense fallback={null}><GuestKeepOffer2029 inline /></React.Suspense><DeviceOnlyRows2029 research={research} /></>;
+}
+
+function DeviceOnlyRows2029({ research }) {
   const [items, setItems] = useState([]), [busy, setBusy] = useState(false), [notice, setNotice] = useState("");
   const refresh = useCallback(() => {
     Promise.resolve(research.localOnlyResearch?.('list')).then(rows => setItems(Array.isArray(rows) ? rows : []), () => setItems([]));
