@@ -12,7 +12,7 @@ import { numberExpressionFocusHref } from "../../lib/research/numberExpressionFo
 import "./royalGauges2029.css";
 
 const Hall = lazy(() => import("./StagesHall3D2029.jsx"));
-const TITLES = Object.freeze({ calculator: "הפעילות במחשבון", number: "המחקר סביב המספר", els: "הפעילות בצופן התנ״כי", home: "החיפושים באתר", now: "החיפושים באתר", world: "התפתחות המחקר בעולם", community: "הקצב של הקהילה", researcher: "המחקר של החוקר" });
+const TITLES = Object.freeze({ calculator: "הפעילות במחשבון", number: "המחקר סביב המספר", els: "הפעילות בצופן התנ״כי", home: "החיפושים באתר", now: "החיפושים באתר", world: "התפתחות המחקר בעולם", heichal: "מה חוקרים עכשיו", community: "הקצב של הקהילה", researcher: "המחקר של החוקר" });
 
 export default function RoyalGaugeDepth2029({ screen, facts: given, forms, first, onClose }) {
   const [word, setWord] = useState(given.word), facts = { ...given, word: word || given.word };

@@ -1,0 +1,247 @@
+diff --git a/src/components/gauges2029/HallPulse2029.jsx b/src/components/gauges2029/HallPulse2029.jsx
+new file mode 100644
+index 0000000000..da334560f0
+--- /dev/null
++++ b/src/components/gauges2029/HallPulse2029.jsx
+@@ -0,0 +1,29 @@
++// The pulse of the Hall (ZURIEL 337, 25.12.2026): the seat of the thread, and the light of a room. This is all that Hall.jsx imports; the thread and its readers load after the readable
++// content. Every place keeps its size from the first frame, so a light that comes on moves nothing.
++import React, { Suspense, lazy, useEffect, useState } from "react";
++import { afterReadableContent2029 } from "../../lib/publicReadingRelease2029.js";
++import { readResearchPulse } from "../../lib/researchPulse2029.js";
++import ErrorBoundary2029 from "../experience2029/ErrorBoundary2029.jsx";
++import { HALL_TOOLS, hallLights, lightWords } from "./hallLights2029.js";
++import "./hallPulse2029.css";
++const Thread = lazy(() => import("./TrendThread2029.jsx"));
++function useReadable() {
++  const [ready, setReady] = useState(false);
++  useEffect(() => afterReadableContent2029(window.location.pathname, () => setReady(true)), []);
++  return ready;
++}
++export function HallThread(props) {
++  const ready = useReadable();
++  return <div className="hp337-seat">{ready ? <ErrorBoundary2029 fallback={null}><Suspense fallback={null}><Thread {...props} /></Suspense></ErrorBoundary2029> : null}</div>;
++}
++/** The rooms that are lit now. A failed or an old answer lights nothing. */
++export function useHallLights() {
++  const ready = useReadable(), [lit, setLit] = useState({});
++  useEffect(() => { let live = true; if (ready) readResearchPulse(24).then(d => { if (live) setLit(hallLights(d)); }, () => {}); return () => { live = false; }; }, [ready]);
++  return lit;
++}
++const ids = rooms => rooms.map(r => r.id);
++/** The light itself: in the arch of a wing, behind the sign of a room, or over its picture. Drawing only; the words stand beside it. */
++export const HallLight = ({ lit, rooms, at }) => (lightWords(lit, ids(rooms)) ? <span className="hp337-light" data-at={at} aria-hidden="true" /> : null);
++/** The words that say what the light is. A room or a wing that can be lit keeps the place of its words also when it is dark. */
++export const HallWords = ({ lit, rooms }) => (ids(rooms).some(id => HALL_TOOLS[id]) ? <em className="hp337-words">{lightWords(lit, ids(rooms))}</em> : null);
+diff --git a/src/components/gauges2029/TrendThread2029.jsx b/src/components/gauges2029/TrendThread2029.jsx
+new file mode 100644
+index 0000000000..6f0da07e82
+--- /dev/null
++++ b/src/components/gauges2029/TrendThread2029.jsx
+@@ -0,0 +1,32 @@
++// The thread of light at the head of the Hall (ZURIEL 337, 25.12.2026: "שורה מלכותית דקה של מספרים נחקרים"): what people research, as lamps on one gold thread.
++// The same facts, the same drawing and the same open sheet as every gauge of the family; only the numbers stand on the line itself. The light of a lamp follows its place, never a count.
++import React, { lazy, Suspense, useEffect, useMemo, useState } from "react";
++import { Link } from "react-router-dom";
++import RoyalGauge2029 from "./RoyalGauges2029.jsx";
++import { readAll } from "./RoyalGaugeTop2029.jsx";
++import { gaugeReaders2029 } from "./gaugeReaders2029.js";
++import { GAUGE_SCREENS, formsFor, gaugeFacts, gaugeSentence, he } from "./gaugeModels2029.js";
++import { numberExpressionFocusHref } from "../../lib/research/numberExpressionFocus.js";
++import "./royalGauges2029.css";
++const Depth = lazy(() => import("./RoyalGaugeDepth2029.jsx"));
++const SPEC = GAUGE_SCREENS.heichal, MAX = 13;
++
++export default function TrendThread2029({ readers = gaugeReaders2029 }) {
++  const [parts, setParts] = useState(null), [open, setOpen] = useState(false);
++  useEffect(() => { let live = true; readAll(readers, SPEC.reads).then(got => { if (live) setParts({ screen: "heichal", ...got }); }); return () => { live = false; }; }, [readers]);
++  useEffect(() => {
++    if (!open) return undefined;
++    let live = true; readAll(readers, SPEC.more).then(got => { if (live) setParts(now => ({ ...now, ...got })); }); return () => { live = false; };
++  }, [open, readers]);
++  const facts = useMemo(() => (parts ? gaugeFacts(parts) : null), [parts]);
++  if (!facts?.trends) return null;
++  const list = [...facts.trends.numbers, ...facts.trends.phrases].sort((a, b) => a.place - b.place).slice(0, MAX), last = Math.max(2, list.at(-1).place);
++  return <div className="rg29 hp337">
++    <button type="button" className="hp337-name" aria-haspopup="dialog" aria-label={`${gaugeSentence("trends", facts)}. לפתיחת הנתונים`} onClick={() => setOpen(true)}>
++      <RoyalGauge2029 form="trends" facts={facts} size="line" /><span>מה חוקרים<small>בשבועיים האחרונים</small></span>
++    </button>
++    <ol className="hp337-thread" aria-label="המספרים הנחקרים ביותר, לפי הסדר">{list.map((x, i) => <li key={x.phrase || x.n} style={{ "--k": 1 - (x.place - 1) / (last - 1), "--i": i }} data-first={x.place === 1 || undefined}>
++      <Link to={x.phrase ? numberExpressionFocusHref(x.value, { expression: x.phrase }) : `/number/${x.n}`}><bdi>{x.phrase || he(x.n)}</bdi>{x.turn ? <i data-turn={x.turn} role="img" aria-label={x.turn > 0 ? "בעלייה" : "בירידה"} /> : null}</Link></li>)}</ol>
++    {open ? <Suspense fallback={null}><Depth screen="heichal" facts={facts} forms={formsFor(facts, [SPEC.top, ...SPEC.deep])} first="trends" onClose={() => setOpen(false)} /></Suspense> : null}
++  </div>;
++}
+diff --git a/src/components/gauges2029/hallPulse2029.css b/src/components/gauges2029/hallPulse2029.css
+new file mode 100644
+index 0000000000..50f7255109
+--- /dev/null
++++ b/src/components/gauges2029/hallPulse2029.css
+@@ -0,0 +1,57 @@
++/* The pulse of the Hall. No box and no border: a thread, lamps, and light that comes from inside a gate. The light is pale gold that is ADDED to the picture under it (screen), because gold that
++   lies half clear over sapphire turns brown (Design V2 §14.18). Only opacity and transform move. */
++#hall21{--hp-lamp:var(--s29-brand-gold);--hp-white:color-mix(in oklab,var(--hp-lamp) 40%,white)}
++/* one lamp in the three lightings: on a light ground the text gold is a brown, and a light is not a text */
++@supports (color:oklch(from red l c h)){#hall21{--hp-lamp:oklch(from var(--s29-brand-gold) .87 .13 86);--hp-white:oklch(from var(--s29-brand-gold) .965 .05 92)}}
++.hp337-seat{block-size:64px;margin:10px auto 2px;inline-size:min(100%,1080px)}
++.hp337{display:flex;align-items:stretch;justify-content:center;gap:18px;block-size:100%;min-inline-size:0;direction:rtl}
++#hall21 .hp337-name.hp337-name{flex:none;display:flex;align-items:center;justify-content:flex-start;gap:11px;min-block-size:44px;margin:0;padding:0 2px;border:0;background:none;color:var(--rg-ink);cursor:pointer;text-align:start}
++.hp337-name>span{display:grid;font:650 17px/1.25 var(--s29-font-ui)}
++#hall21 .hp337-name small{font:400 13px/1.35 var(--s29-font-ui);color:var(--rg-soft)}
++#hall21 .hp337 .hp337-thread{position:relative;display:flex;grid-template-columns:none;max-inline-size:none;align-items:stretch;gap:0;min-inline-size:0;margin:0;padding:0 2px;list-style:none;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;text-align:center}
++.hp337-thread::-webkit-scrollbar{display:none}
++#hall21 .hp337 .hp337-thread>li{position:relative;flex:none;display:block;margin:0;padding:0;border:0}
++#hall21 .hp337 .hp337-thread>li::before{content:"";position:absolute;inset:auto 0 13px;margin:0;block-size:2px;background:var(--rg-gold);opacity:calc(.42 + var(--k)*.58)}
++#hall21 .hp337 .hp337-thread>li:last-child::before{background:linear-gradient(to left,var(--rg-gold) 40%,transparent)}
++/* the lamp: its size and its strength follow the place in the list */
++#hall21 .hp337 .hp337-thread>li::after{content:"";position:absolute;inset-block-end:14px;inset-inline-start:50%;inline-size:calc(5px + var(--k)*5px);aspect-ratio:1;margin:0;translate:50% 50%;border-radius:50%;background:var(--rg-flare);box-shadow:0 0 calc(4px + var(--k)*10px) calc(var(--k)*3px) var(--rg-gold)}
++.hp337-thread a{display:flex;align-items:center;justify-content:center;gap:4px;min-inline-size:48px;block-size:100%;padding:0 9px 21px;color:var(--rg-ink);text-decoration:none;font:600 17px/1 var(--s29-font-ui)}
++.hp337-thread bdi{font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
++.hp337-thread [data-first] a{font-size:25px;font-weight:720}
++.hp337-thread a:hover bdi{text-decoration:underline;text-decoration-color:var(--rg-gold);text-underline-offset:5px}
++.hp337-thread i{color:var(--rg-soft)}
++.hp337-thread a:focus-visible{outline:2px solid var(--s29-focus-ring);outline-offset:-3px}
++
++/* the light of a room */
++.hp337-light{position:absolute;pointer-events:none;mix-blend-mode:screen}
++/* a gate: somebody lit the room behind it. The light stands on the threshold, climbs the walls and leaves the picture its colours. */
++.hp337-light[data-at=gate]{inset:5px;border-radius:inherit;background:radial-gradient(ellipse 34% 62% at 50% 100%,var(--hp-white),color-mix(in srgb,var(--hp-white) 62%,transparent) 42%,transparent 78%),radial-gradient(ellipse 88% 72% at 50% 104%,var(--hp-lamp),color-mix(in srgb,var(--hp-lamp) 40%,transparent) 52%,transparent 84%)}
++.arch21:has(.hp337-light){box-shadow:0 0 0 3px color-mix(in oklab,var(--s29-brand-sapphire) 40%,black),0 0 0 4px var(--hp-lamp),0 0 46px -8px var(--hp-lamp)!important}
++.arch21:has(.hp337-light)::after{height:3px!important;background:linear-gradient(90deg,transparent,var(--hp-lamp) 18%,var(--hp-white) 50%,var(--hp-lamp) 82%,transparent)!important;box-shadow:0 5px 22px 2px var(--hp-lamp)!important}
++/* a sign: a ring of light around it */
++#hall21 .line21:has(.hp337-light){position:relative}
++.hp337-light[data-at=sign]{inset-block:0;inset-inline-start:-8px;inline-size:80px;mix-blend-mode:normal;background:radial-gradient(circle at 50% 50%,var(--hp-lamp) 27px,color-mix(in srgb,var(--hp-lamp) 55%,transparent) 31px,color-mix(in srgb,var(--hp-lamp) 17%,transparent) 36px,transparent 40px);z-index:-1}
++#hall21 .line21:has(.hp337-light)>svg:first-child{box-shadow:inset 0 0 0 1px var(--hp-white),0 0 0 2px var(--hp-lamp)!important}
++.hp337-light[data-at=art]{inset:0;background:radial-gradient(ellipse 46% 96% at 50% 104%,var(--hp-white),color-mix(in srgb,var(--hp-lamp) 56%,transparent) 46%,transparent 80%)}
++#hall21 .hp337-words{display:block;min-block-size:1.45em;font:550 14px/1.45 var(--s29-font-ui);color:var(--fg);text-wrap:balance}
++#hall21 .portals21 .hp337-words{min-block-size:2.9em;margin-block-start:3px}
++.hp337-words:not(:empty)::before{content:"";display:inline-block;inline-size:8px;block-size:8px;margin-inline-end:7px;border-radius:50%;background:var(--hp-lamp);box-shadow:0 0 7px 1px var(--hp-lamp);vertical-align:1px}
++@media (max-width:760px){
++  #hall21 .portals21 .hp337-words{min-block-size:4.35em}
++  .hp337{gap:10px}.hp337-seat{margin-block:8px 0}
++  #hall21 .hp337 .hp337-thread{justify-content:flex-start;mask-image:linear-gradient(to left,black calc(100% - 34px),transparent)}
++  .hp337-thread>li:last-child{margin-inline-end:26px!important}
++  #hall21 .hp337-name.hp337-name{gap:0}.hp337-name .rg29-form.rg29-form{display:none}
++  .hp337-name>span{font-size:15px}#hall21 .hp337-name small{font-size:12px}
++}
++@media (max-width:350px){#hall21 .portals21 .hp337-words{min-block-size:5.8em}}
++/* the breath: slow, never dark, and only where a light really stands */
++@media (prefers-reduced-motion:no-preference){
++  .sod29-root:not([data-frame-reduced-motion="true"]) .hp337-light{animation:hp337-breath 5.6s ease-in-out infinite}
++  .sod29-root:not([data-frame-reduced-motion="true"]) .hp337-thread>li[data-first]::after{animation:hp337-lamp 5.6s ease-in-out infinite}
++  .sod29-root:not([data-frame-reduced-motion="true"]) .hp337-thread>li{animation:hp337-come 420ms ease-out calc(var(--i)*45ms) backwards}
++}
++@keyframes hp337-breath{0%,100%{opacity:.58}50%{opacity:1}}
++@keyframes hp337-lamp{0%,100%{transform:scale(.82)}50%{transform:scale(1.18)}}
++@keyframes hp337-come{from{opacity:0}}
++@media (forced-colors:active){.hp337-light{display:none}.hp337-thread>li::after,.hp337-words:not(:empty)::before{background:Highlight;forced-color-adjust:none}#hall21 .hp337 .hp337-thread>li::before{background:CanvasText}}
+diff --git a/src/components/heichal/royal20/Hall.jsx b/src/components/heichal/royal20/Hall.jsx
+index 98b24aced0..d1bc958aca 100644
+--- a/src/components/heichal/royal20/Hall.jsx
++++ b/src/components/heichal/royal20/Hall.jsx
+@@ -12,6 +12,7 @@ import {useAuth} from "../../../lib/AuthContext.jsx"
+ import "./gates.css"
+ import "../writing.css"
+ import HallRow2029 from "../HallRow2029.jsx"
++import {HallThread,HallLight,HallWords,useHallLights} from "../../gauges2029/HallPulse2029.jsx"
+ // The rest of the site for the same words, from the one site search (package 17); it loads with the first typed letter.
+ const SiteResults=React.lazy(()=>import("../../experience2029/SiteSearch2029.jsx").then(m=>({default:m.SiteSearchInline2029})))
+ // The line of research at the head of the Hall. It is shown while the laboratory of discovery is open (hallRegistrations2029.js).
+@@ -35,10 +36,11 @@ function Motif({r}){
+  }
+  return emblem(r.icon)
+ }
+-function Detail({r,run,open}){
++function Detail({r,run,open,lit}){
+  const page=roomLive(r),lab=r.action&&(labOpen(r.id)||!activityFor(r.id))
+  return <div className="info21">
+- <div className={'art21 wing21-'+wingOf(r).id} aria-hidden="true"><Motif r={r}/></div>
++ <div className={'art21 wing21-'+wingOf(r).id} aria-hidden="true">{open&&<HallLight lit={lit} rooms={[r]} at="art"/>}<Motif r={r}/></div>
++ {open&&<HallWords lit={lit} rooms={[r]}/>}
+  <p>{r.summary}</p>
+  {open?<>
+  {page&&<Link data-action-id="hall.enter" className="enter21" to={page.to}>{page.cta}<Arrow/></Link>}
+@@ -52,12 +54,12 @@ function Detail({r,run,open}){
+  </div>
+ }
+ 
+-function Portals({open,locks}){
++function Portals({open,locks,lit}){
+  const location=useLocation()
+  return ( <section className="portals21" aria-label="אגפי ההיכל" style={{'--gates':open.length}}>
+  {open.map(w=><Link data-action-id="hall.wing" key={w.id} data-wing={w.id} to={portalHref(w,hallBase(location.pathname),locks)} state={{labFrom:location.state?.labFrom,sodResearchIntent:"continue"}} className={'wing21-'+w.id}>
+- <span className="arch21"><span className="skylight21"/><i>✦</i><span className="medal21">{emblem(w.icon)}</span></span>
+- <b>{w.title}</b><small>{w.items.map(r=>r.title.split(' · ')[0]).join(', ')}</small></Link>)}
++ <span className="arch21"><span className="skylight21"/><HallLight lit={lit} rooms={w.items} at="gate"/><i>✦</i><span className="medal21">{emblem(w.icon)}</span></span>
++ <b>{w.title}</b><small>{w.items.map(r=>r.title.split(' · ')[0]).join(', ')}</small><HallWords lit={lit} rooms={w.items}/></Link>)}
+  </section>
+ )
+ }
+@@ -69,7 +71,7 @@ export default function Hall({go,openWorkspace}){
+  const nav=useNavigationType()
+  React.useLayoutEffect(()=>{if(nav==="PUSH")window.scrollTo({top:0,behavior:"instant"})},[location.key,nav])
+  const [query,search]=useState(''),court=React.useRef(null)
+- const locks=useLiveLocks(),open=openWings(locks)
++ const locks=useLiveLocks(),open=openWings(locks),lit=useHallLights()
+  const room=allRooms.find(r=>r.id===(params.get('lab')||params.get('room')))
+  const wing=room ? wingOf(room) : open.find(w=>w.id===params.get('wing'))
+  // The way back from a room: its wing, or the Hall itself when the wing holds nothing else that is open.
+@@ -88,19 +90,20 @@ export default function Hall({go,openWorkspace}){
+  const found=clean(query)?findRooms(query,locks):null
+  const books=!room&&inBooks(wing,locks),direct=straight(room,base,locks)
+  const list=found||listed(wing,locks)
+- const row=r=><button data-action-id="hall.room" key={r.id} className="line21" data-room-id={r.id} onClick={()=>select(wingOf(r),r)}>{emblem(r.icon)}<b>{r.title}<small>{r.summary}</small></b><Arrow/></button>
++ const row=r=><button data-action-id="hall.room" key={r.id} className="line21" data-room-id={r.id} onClick={()=>select(wingOf(r),r)}>{emblem(r.icon)}<b>{r.title}<small>{r.summary}</small><HallWords lit={lit} rooms={[r]}/></b><HallLight lit={lit} rooms={[r]} at="sign"/><Arrow/></button>
+  const upTo=back?back.title:'היכל המחקר'
+  if(direct)return <Navigate replace to={direct} state={state}/>
+  const up=<button data-action-id="hall.crumb" onClick={()=>select()}>{!room&&<Icon name="back" size={16}/>}היכל המחקר</button>
+  return <>{books&&<React.Suspense fallback={<div className="src-wait"/>}><Sources title={wing.title} up={up} state={state}/></React.Suspense>}
+  <section id="hall21" dir="rtl"><div className={'court21 '+(wing?'wing21-'+wing.id:'home21')}><div className={books?"gate-body src-tools":"gate-body"} ref={court}>
+  {wing&&!books?<div className="crumb21">{up}{room&&back&&<><span aria-hidden="true"><bdi dir="ltr">‹</bdi></span><button onClick={()=>select(wing)}>{wing.title}</button></>}</div>:null}
+- {room?<section className="detail21" data-room={room.id}><h1>{room.title}</h1><Detail r={room} run={run} open={roomOpen(room.id,locks)}/><Steps2029 label="בין חדרי האגף" {...around(listed(open.find(w=>w.id===wing.id),locks),room.id,id=>select(wing,allRooms.find(r=>r.id===id)))} first="החדר הראשון" last="החדר האחרון"><button data-action-id="hall.return" className="return21" onClick={()=>select(back)}>חזרה אל {upTo}</button></Steps2029></section>:<>
++ {room?<section className="detail21" data-room={room.id}><h1>{room.title}</h1><Detail r={room} run={run} open={roomOpen(room.id,locks)} lit={lit}/><Steps2029 label="בין חדרי האגף" {...around(listed(open.find(w=>w.id===wing.id),locks),room.id,id=>select(wing,allRooms.find(r=>r.id===id)))} first="החדר הראשון" last="החדר האחרון"><button data-action-id="hall.return" className="return21" onClick={()=>select(back)}>חזרה אל {upTo}</button></Steps2029></section>:<>
+  {!wing&&roomOpen('methods',locks)?<React.Suspense fallback={<div className="ask21"/>}><Discovery {...{go,base,state,query,search,Field}}/></React.Suspense>:<>
+  {books?<h2>כלים שעובדים על המקורות</h2>:<h1>{wing?wing.title:'היכל המחקר'}</h1>}
+  {wing&&!books&&!found&&<div className="art21 wing-art21" aria-hidden="true">{emblem(wing.icon)}</div>}
+  {!wing&&<p className="inv21">כל גילוי מתחיל בשאלה</p>}
+  <label className="find21 write337"><Field aria-label="חיפוש בהיכל" placeholder="הקישו מה לחפש בהיכל" {...{query,search}}/></label></>}
++ {!wing&&!found&&<HallThread/>}
+  {!found&&!books&&<HallRow2029 title={wing?wing.title+" · היכל המחקר":undefined}/>}
+  {found||wing?<section className="rooms21">
+  {found?<small role="status">{found.length?(found.length===1?'כלי אחד מתאים':found.length+' כלים מתאימים'):'אין בהיכל כלי בשם הזה'}</small>:null}
+@@ -109,7 +112,7 @@ export default function Hall({go,openWorkspace}){
+  {found?<React.Suspense fallback={null}><SiteResults at="hall" query={query} go={go} field={court} except={listedHere}/></React.Suspense>:null}
+  <button data-action-id="hall.all" className="return21" onClick={()=>select()}>כל שערי ההיכל</button>
+  </section>:<>
+- <Portals open={open} locks={locks}/>
++ <Portals open={open} locks={locks} lit={lit}/>
+  <div className="divider21">✧</div>
+  <div className="continued21">{base==="/heichal"&&isAdmin&&<button data-action-id="hall.workspace" onClick={()=>go("/heichal?workspace=research",{state})}>סביבת המחקר</button>}<button data-action-id="hall.journey" onClick={()=>run('journey')}>האזור האישי</button><button data-action-id="hall.home" onClick={()=>go('/')}>דף הבית</button></div>
+ 
+diff --git a/test/hall-pulse-337.test.mjs b/test/hall-pulse-337.test.mjs
+new file mode 100644
+index 0000000000..4a740013b9
+--- /dev/null
++++ b/test/hall-pulse-337.test.mjs
+@@ -0,0 +1,22 @@
++// The pulse of the Hall (ZURIEL 337, 25.12.2026): what must stay true wherever the light and the thread stand.
++import test from "node:test";
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++const read = f => readFileSync(new URL(`../src/components/${f}`, import.meta.url), "utf8");
++const hall = read("heichal/royal20/Hall.jsx"), seat = read("gauges2029/HallPulse2029.jsx"), css = read("gauges2029/hallPulse2029.css");
++test("the Hall loads the thread only after its readable content, and takes no new read", () => {
++  assert.match(seat, /lazy\(\(\) => import\("\.\/TrendThread2029\.jsx"\)\)/);
++  assert.doesNotMatch(hall, /TrendThread2029|royalGauges2029|RoyalGauge/);
++  assert.deepEqual([...seat.matchAll(/readResearchPulse\((\d+)\)/g)].map(m => m[1]), ["24"]);
++  assert.doesNotMatch(seat + read("gauges2029/TrendThread2029.jsx"), /supabase|\.rpc\(|fetch\(|ingest/);
++});
++test("a light never stands without its words", () => {
++  const lights = hall.match(/<HallLight /g).length, words = hall.match(/<HallWords /g).length;
++  assert.equal(lights, 3); assert.equal(words, 3);
++});
++test("the light takes the colours of the one palette and stands still for whoever asked for no motion", () => {
++  assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b/i);
++  const moving = css.slice(css.indexOf("prefers-reduced-motion:no-preference"));
++  assert.doesNotMatch(css.slice(0, css.indexOf("prefers-reduced-motion:no-preference")), /animation:/);
++  for (const line of moving.split("\n").filter(l => /animation:/.test(l))) assert.match(line, /data-frame-reduced-motion/);
++});

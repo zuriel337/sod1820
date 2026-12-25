@@ -160,6 +160,7 @@ export const GAUGE_SCREENS = Object.freeze({
   home: { top: "trends", stage: ["trends", "searches", "people", "total"], deep: ["searches", "people", "total", "trend", "word", "stages"], activity: "computes", reads: ["pulse", "trends", "words"], more: ["today", "findings"], scope: "all" },
   now: { top: "trends", stage: ["searches", "people", "total"], deep: ["searches", "people", "total", "trend", "word"], activity: "computes", reads: ["pulse", "trends", "words"], more: ["today"] },
   world: { top: "stages", deep: ["states", "ring", "trends"], reads: ["findings", "trends"], scope: "all" },
+  heichal: { top: "trends", deep: ["searches", "people"], reads: ["trends"], more: ["pulse", "today"] },
   community: { top: "clock", deep: ["week", "pulse"], reads: ["rhythm"] },
   researcher: { top: "stages", deep: ["states", "ring"], reads: ["findings"], scope: "researcher" },
 });
