@@ -474,6 +474,12 @@ export function RoyalHeichalPreview({canonical=false}) {
   const v20=OWNER_HALL || canonical;
   const frame = React.useRef(null);
   const light = useThemePreset();
+  // The page stands on the ground of the Hall, so there is one background and not two (lab.css paints it; nothing above the Hall knows this colour).
+  React.useLayoutEffect(()=>{
+    const page=document.documentElement;
+    page.style.setProperty("--royal-ground",hallVars(light)["--royal-ground"]);
+    return ()=>page.style.removeProperty("--royal-ground");
+  },[light]);
   const mode = useExperienceMode();
   const location = useLocation();
   const id20 = new URLSearchParams(location.search).get("lab");
@@ -639,7 +645,7 @@ export function RoyalHeichalPreview({canonical=false}) {
     </div>
     {total!=null && <ResearchActions2029 key={selection.locator} expression={selection.expression}
       method={selection.method} label={methodLabel(selection.method)} result={total}
-      root={source?.root ?? (origin?.subject?.type==="number" ? Number(origin.subject.id) : undefined)} partial={Boolean(view?.read("heichal",entryKey)?.point?.context?.dimensions?.ids8?.length)} />}
+      root={source?.root ?? (origin?.subject?.type==="number" ? Number(origin.subject.id) : undefined)} partial={Boolean(view?.read("heichal",entryKey)?.point?.context?.dimensions?.ids8?.length) && !selection.locator.endsWith("/all")} />}
     {v20 && total==null && <HallKeep2029 thing={held?.lab===id20?held.thing:null} at={held?.lab===id20?held.at:""} title={labTitle+" · היכל המחקר"}/>}
     {/* What the room is doing stands over the empty document and takes no line of its own, so nothing moves when the document arrives. */}
     <div className="hall-opening">{!arrived ? <CanonicalProgress compact title={"פותחים את "+labTitle} /> : (notice || !ready) && <p role="status">{notice || "מאמת את הבחירה בהיכל…"}</p>}</div>

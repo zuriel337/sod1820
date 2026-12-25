@@ -1,5 +1,6 @@
 /* The page of one laboratory, around its document: the same ground, gold and lines as the document itself (roomColours.js). */
-html #root#root#root .royal-shell .hall-lab .r29-btn-group{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+/* The line of the number stays at the head while the page moves under it, so it stands on the ground of the room and covers what passes. */
+html #root#root#root .royal-shell .hall-lab .r29-btn-group{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;background:var(--royal-ground)}
 html #root#root#root .royal-shell .hall-lab .r29-btn-group .r29-btn{width:auto;flex:none;padding-inline:8px!important}
 /* The actions of the research stand in the open, one row in one place: a sign, a name under it, and no box around them (ZURIEL 25.12.2026). */
 html #root#root#root .royal-shell :is(.hall-lab,.hall-keep) .research337 button:is(button){border:0!important;border-radius:14px!important;background:none!important;box-shadow:none!important}
@@ -17,7 +18,7 @@ html #root#root#root .royal-shell .hall-lab[data-family] .research337 button[dat
 @media(min-width:700px){html #root#root .hall-family>a{grid-auto-flow:column;gap:9px;min-height:50px;font-size:17px;padding-inline:14px}}
 /* One background in the whole Hall: the ground of its rooms fills the page. The picture of the frame does not stand behind it as a second one; the
    architecture of the Hall is its own picture, at the gate and in the walk, and it dissolves into this same ground. */
-html #root#root .sod29-root.surface-heichal{background:var(--royal-ground)!important}
+html #root#root .sod29-root.surface-heichal{background:var(--royal-ground)!important}html:has(.surface-heichal .hall-lab,.surface-heichal .hm,.surface-heichal #hall21){background:var(--royal-ground)!important}
 html #root#root .surface-heichal :is(.vista,.beam,.shade5),html #root#root .surface-heichal :has(>.vista)>canvas{display:none!important}
 html #root#root .surface-heichal :is(.hm.mt,#hall21,.court21){background:transparent}
 .hall-opening{position:relative;z-index:1;height:0}.hall-opening>*{width:min(100%,560px);margin-inline:auto!important}.hall-opening>p{padding:10px 18px;text-align:center;color:var(--lab-ink);background:var(--royal-ground)}

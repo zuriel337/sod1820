@@ -157,6 +157,7 @@ test("the Tanakh is entered through the palace of 929 windows, a window opens in
 test("the Hall and its laboratories carry the shared ground and gold on themselves, and nothing lies over the row of sharing", async () => {
   const { hallVars } = await import("../src/components/heichal/roomColours.js");
   for (const light of ["dark", "light", "parchment"]) for (const name of ["--royal-ground", "--royal-gold", "--royal-on-gold"]) assert.match(hallVars(light)[name] || "", /^#[0-9A-F]{6}$/i, `${light} ${name}`);
+  assert.match(read("src/pages/Heichal2029Page.jsx"), /page\.style\.setProperty\("--royal-ground",hallVars\(light\)\["--royal-ground"\]\)/, "the page around the Hall stands on the same ground"); assert.match(read("src/components/heichal/lab.css"), /\.sod29-root\.surface-heichal\{background:var\(--royal-ground\)!important\}/);
   assert.match(read("src/components/heichal/royal20/Hall.jsx"), /<section id="hall21" dir="rtl" style=\{hallVars\(light\)\}>/); assert.match(read("src/pages/Heichal2029Page.jsx"), /className="r29 hall-lab"[^>]*\{\.\.\.hallVars\(light\)/);
   assert.match(read("src/components/heichal/royal20/gates.css"), /\.ask21::after\{content:"";pointer-events:none;/); assert.match(read("src/components/heichal/royal20/gates.css"), /#hall21 \.hall-row\{position:relative\}/);
 });
