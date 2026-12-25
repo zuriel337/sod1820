@@ -41,6 +41,9 @@ html:not([data-x337]):not([data-x337]):not([data-x337]):not([data-x337]) #root#r
   & .crown337 .sod29-ms-word { padding: 10px 0; border: 0; border-radius: 0; background: linear-gradient(90deg, transparent, var(--c-hair), transparent) top / 100% 1px no-repeat; }
   & .crown337 .sod29-ms-tile { border: 0; border-radius: 50%; background: none; box-shadow: none; }
   & .crown337 .sod29-ms-tile.is-new { background: radial-gradient(closest-side, #ffe39a, #ffe39a73 70%, transparent) !important; }
+  & .crown337 :is(.sod29-ms-card, .sod29-ms-ledger-tile) { border: 0; border-radius: 0; background: none; box-shadow: none; }
+  & .crown337 :is(.sod29-method-step-focus, .sod29-spatial-method-stage__depth-controls) button { padding: 0 4px; border: 0 !important; border-block-end: 1px solid var(--c-leaf) !important;
+    border-radius: 0; background: none !important; color: var(--c-ink) !important; }
   /* the opening's choices: open lines, no card */
   & .crown337 .rf-product { margin: 10px auto; padding: 0; max-width: 640px; border-radius: 0; background: none; text-align: center; }
   & .crown337 .rf-product select { min-height: 44px; background: transparent !important; border: 0 !important; border-block-end: 1px solid var(--c-leaf) !important; border-radius: 0; color: var(--c-ink); }
