@@ -1,0 +1,25 @@
+{
+ "note": "Claim lines only, letter for letter, from two messages whose sender was proven by the server and whose findings are already public on the site. This repository is public, so the three messages that still wait were run from a private file only (GEMATRIA_REAL_FILE) and are described in README.md without their text.",
+ "messages": [
+  {
+   "id": "8d30aba8-e510-443b-9de0-456df8875a22",
+   "who": "kandro",
+   "status": "live",
+   "lines": [
+    "*גדעון איזנקוט ראש הממשלה=1237*",
+    "*רוסיה איראן סין ארהב=1237 מסתתר*",
+    " *ה ת ח ל ה  ח ד ש ה = 1237* *מסתתר* ",
+    "*מתן כהנא=566* "
+   ]
+  },
+  {
+   "id": "60ee7dd1-f2c2-42b0-8a36-89a4fa9190e4",
+   "who": "yaniv",
+   "status": "intake",
+   "lines": [
+    ".יָמִין וּשְׂמֹאול, תִּפְרֹצִי = 1237  [ 2026 מילוי ]",
+    "תִּפְרֹצִי בתשפז =5787 ריבוע"
+   ]
+  }
+ ]
+}

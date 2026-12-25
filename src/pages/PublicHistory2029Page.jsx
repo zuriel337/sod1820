@@ -5,6 +5,11 @@ import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
 import { readAnonymousSourceRows2029 } from "../lib/readAnonymousSourceRows2029.js";
 import { PUBLIC_HISTORY_READING, readPublicHistory2029 } from "../lib/publicHistoryReading2029.js";
 import { applySeo } from "../lib/seo.js";
+import { ResearchText2029 } from "../components/research/ResearchNumbers2029.jsx";
+
+// כותרת שנכתבו בה שוויון או "בגימטריה": הגימטריה נלחצת בנפרד, ושאר הכותרת ממשיכה לפתוח את הפריט. תאריכים אינם נוגעים בזה.
+const readable = data => ({ ...data, sections: data.sections.map(section => ({ ...section,
+  items: section.items.map(item => ({ ...item, title: <ResearchText2029 text={item.title} /> })) })) });
 
 export default function PublicHistory2029Page({ path }) {
   const { search, hash } = useLocation();
@@ -25,7 +30,7 @@ export default function PublicHistory2029Page({ path }) {
     const controller = new AbortController();
     const readRows = source => readAnonymousSourceRows2029(source, controller.signal);
     readPublicHistory2029(readRows, path, search, hash).then(data => {
-      if (!controller.signal.aborted) setResult({ address, data });
+      if (!controller.signal.aborted) setResult({ address, data: readable(data) });
     }).catch(() => {
       if (!controller.signal.aborted) setResult({ address, failed: true });
     });
