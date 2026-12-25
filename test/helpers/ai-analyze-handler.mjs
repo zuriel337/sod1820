@@ -36,6 +36,7 @@ import {
   NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit,
   numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences,
 } from "../../supabase/functions/_shared/numberReading.js";
+import { numberPreview, readModelStream, streamNumberAnswer, wantsNumberStream } from "../../supabase/functions/_shared/numberStream.js";
 import { verifyFunctionalPreviewIdentity } from "../../supabase/functions/_shared/functionalPreviewIdentity.js";
 import { readPersonalMemoryPolicy, gatePersonalContext, PERSONAL_MEMORY_CLOSED } from "../../supabase/functions/_shared/personalMemoryPolicy.js";
 import { PAUSED_POLICY, POLICY_FUNCTION_MISSING } from "./personal-memory-policy-fixture.mjs";
@@ -178,7 +179,7 @@ export async function runAiAnalyze({
     ...envOverrides,
   };
   const imports = [...source.matchAll(/^import .*;$/gm)].map(([line]) => line);
-  assert.equal(imports.length, 16, "review any new handler dependency before mocking it");
+  assert.equal(imports.length, 17, "review any new handler dependency before mocking it");
   assert.ok(imports[0].includes('import { callClaudeReliable }'));
   assert.ok(imports[1].includes('import { selectRazielIntelligence, RAZIEL_LEVELS }'));
   assert.ok(imports[2].includes('import { whatsappSurfaceProfileText, continuationHrefFromSurface }'));
@@ -204,6 +205,8 @@ export async function runAiAnalyze({
   assert.equal(imports[14], 'import { readPersonalMemoryPolicy, gatePersonalContext, PERSONAL_MEMORY_CLOSED } from "../_shared/personalMemoryPolicy.js";');
   // Number readings (number-ai-v1): the real shared module (pure, no I/O) - reviewed here, not mocked.
   assert.ok(imports[15].includes('from "../_shared/numberReading.js"') && imports[15].includes('parseNumberReadingRequest'));
+  // The number reading shown while it is written: the real module (no I/O of its own). Without the stream header the handler answers as before.
+  assert.equal(imports[16], 'import { numberPreview, readModelStream, streamNumberAnswer, wantsNumberStream } from "../_shared/numberStream.js";');
   let handler;
   runInNewContext(stripTypeScriptTypes(source.replace(/^import .*;\n/gm, "")), {
     Deno: { env: { get: (key) => env[key] }, serve: (fn) => { handler = fn; } },
@@ -234,6 +237,7 @@ export async function runAiAnalyze({
     formatNameReadingFacts, nameReadingAllowances, publicNameReadingEvidence, nameReadingViolations, nameReadingLabels, nameContentRetryInstruction,
     NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit,
     numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences,
+    numberPreview, readModelStream, streamNumberAnswer, wantsNumberStream,
     callClaudeReliable: async (options) => {
       models.push(options);
       const sequence = Array.isArray(modelResults) ? modelResults : null;
