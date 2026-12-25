@@ -27,12 +27,17 @@ function Dome({ list, index }) {
   return <span className="np337-dome" aria-hidden="true"><span className="np337-arc" />{list.map((m, i) => { let k = ((i - index) % n + n) % n; if (k > n / 2) k -= n; return <i key={m.id} data-top={k ? undefined : ""} style={{ "--turn": `${-k * step}deg`, "--far": Math.min(1, Math.abs(k) / 3.4) }} />; })}</span>;
 }
 
+const WOVEN = 3;
 export default function NowPalacePulse2029({ readers, design = "thread", stream = null, at = null, onSource = null, onGo = null }) {
   const ref = useRef(null), start = useRef(null), moved = useRef(false);
   const [open, setOpen] = useState(null), [index, setIndex] = useState(null), [way, setWay] = useState(1), [over, setOver] = useState(false), [paused, setPaused] = useState(false), [byHand, setByHand] = useState(false);
   const { spec, facts } = useGaugeFacts("now", { readers, open: Boolean(open) });
+  // The seats inside the river hold measures 1 to WOVEN, so its head does not repeat them.
   // A measure that stands inside the river speaks of the research; what the palace added is already the river itself.
-  const fixed = at !== null, list = useMemo(() => (facts ? nowMeasures(facts, stream || {}).filter(m => !fixed || m.press.depth) : []), [facts, stream, fixed]), n = list.length;
+  const fixed = at !== null, list = useMemo(() => {
+    const all = facts ? nowMeasures(facts, stream || {}) : [], woven = all.filter(m => m.press.depth);
+    return fixed ? woven : design === "river" ? all.filter(m => !woven.slice(1, 1 + WOVEN).includes(m)) : all;
+  }, [facts, stream, fixed, design]), n = list.length;
   // A measure that joins later (the feed lands after the pulse) never moves the one on screen.
   const [first] = useState(kept), shown = n ? list[fixed ? at % n : (index === null ? firstMeasure(list, first) : Math.max(0, list.findIndex(m => m.id === index)))] : null, place = shown ? list.indexOf(shown) : 0;
   const { turning, still } = useTurning(ref, fixed || Boolean(open) || over || paused || n < 2);

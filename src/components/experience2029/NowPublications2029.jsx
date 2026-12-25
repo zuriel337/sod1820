@@ -435,7 +435,8 @@ export default function NowPublications2029({ feed, onOpen, timeMode, compact = 
             <button type="button" className="r29-chip" aria-pressed={view === "sources"} onClick={() => setView("sources")}>לפי מקורות</button>
             <button type="button" className="r29-chip" aria-pressed={view === "all"} onClick={() => setView("all")}>הכול · כרונולוגי</button>
           </div> : null}
-          {lenses.length > 1 || choices.series.length > 0 || choices.media.length > 1 ? <>
+          {lenses.length > 1 || choices.series.length > 0 || choices.media.length > 1 ? <details className="sod29-nowpub-more" open={secondaryActive || undefined}>
+      <summary>מסננים נוספים{secondaryActive ? " · פעיל" : ""}</summary>
       <div className="sod29-nowpub-filters" role="group" aria-label="סינון פרסומים">
         {lenses.map(item => <button key={item.id} type="button" className="sod29-nowpub-chip" data-tone={NOW_LENS_TONE[item.id]} aria-pressed={activeLens === item.id}
           aria-label={`${item.label}, ${counts[item.id]} פרסומים שנטענו בחלונית`} title={`${counts[item.id]} פרסומים שנטענו בחלונית`}
@@ -445,7 +446,7 @@ export default function NowPublications2029({ feed, onOpen, timeMode, compact = 
         {choices.series.length > 0 ? <label>סדרה<select value={series} onChange={event => pick(setSeries)(event.target.value)}><option value="">כל הסדרות</option>{choices.series.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label> : null}
         {choices.media.length > 1 ? <label>מדיה<select value={media} onChange={event => pick(setMedia)(event.target.value)}><option value="">כל סוגי המדיה</option>{choices.media.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label> : null}
       </div>
-          </> : null}
+          </details> : null}
         </div>
       </details>
       {chosenSource || secondaryActive ? <button type="button" className="now337-clear" onClick={clear}>הצג הכול</button> : null}

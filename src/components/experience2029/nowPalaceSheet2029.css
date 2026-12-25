@@ -47,4 +47,4 @@
 .sod29-nowpub.is-pulse337 .sod29-nowpub-threads{gap:0}
 .sod29-nowpub.is-pulse337 .sod29-nowpub-older{padding-inline:28px 0}
 .sod29-nowpub.is-pulse337 .sod29-nowpub-older>summary{margin-block:-6px -2px;font-size:14px}
-@media (max-width:350px){.sod29-nowpub.is-pulse337 :is(.sod29-nowpub-row.is-link,.sod29-nowpub-row>summary){gap:9px;padding-inline:26px 18px}.sod29-nowpub.is-pulse337 .sod29-nowpub-meta>span:first-child{min-inline-size:4.5em}}
+@media (max-width:350px){.sod29-nowpub.is-pulse337 :is(.sod29-nowpub-row.is-link,.sod29-nowpub-row>summary){gap:9px;padding-inline:26px 18px}.sod29-nowpub.is-pulse337 .sod29-nowpub-meta>span:nth-of-type(2):not(.r29-badge){display:none}}
