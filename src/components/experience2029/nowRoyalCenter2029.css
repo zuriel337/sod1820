@@ -161,3 +161,15 @@
 .sod29-root.native-frame .sod29-frame-panel .sod29-now-tab{border-radius:0;background:none;box-shadow:none;border-block-end:2px solid transparent;justify-content:center;font-weight:700}
 .sod29-root.native-frame .sod29-frame-panel .sod29-now-tab[aria-pressed="true"]{background:none;box-shadow:none;border-block-end-color:var(--r29-gold,var(--s29-brand-gold));color:var(--r29-gold-ink,var(--s29-ink))}
 .sod29-root.native-frame .sod29-frame-panel .sod29-now-tab:disabled{opacity:.55}
+
+/* ── The message, whole, in a hierarchy (ZURIEL 25.12.2026) ────────────────────────────────────────────────────────────────────────────────────────────────
+   Who and when first and small, then the title strong, then the full message in readable lines; a new item is told by the gold mark on its edge, and the open row takes
+   the whole width of the sheet. Presentation over the same row markup; the row's own order is changed with `order`, never by moving data. */
+.sod29-nowpub.is-royal .sod29-nowpub-text{gap:5px}
+.sod29-nowpub.is-royal .sod29-nowpub-meta{order:-1;gap:2px 10px;font:600 12.5px/1.4 var(--s29-font-ui,inherit);color:var(--s29-muted)}
+.sod29-nowpub.is-royal .sod29-nowpub-meta>span:first-child{color:var(--r29-gold-ink)}
+.sod29-nowpub.is-royal .sod29-nowpub-title{-webkit-line-clamp:3;font:800 17px/1.4 var(--s29-font-ui,inherit);color:var(--s29-ink)}
+.sod29-nowpub.is-royal .sod29-nowpub-excerpt{display:block;-webkit-line-clamp:unset;overflow:visible;font:500 15.5px/1.7 var(--s29-font-ui,inherit);color:color-mix(in srgb,var(--s29-ink) 90%,var(--s29-muted));white-space:pre-line;max-inline-size:70ch}
+.sod29-nowpub.is-royal .sod29-nowpub-excerpt.is-lead{font-weight:500;font-size:16px;color:var(--s29-ink)}
+.sod29-nowpub.is-royal :is(.sod29-nowpub-row.is-link,.sod29-nowpub-row>summary){align-items:flex-start;padding-block:14px}
+.sod29-nowpub.is-royal .sod29-nowpub-thumb:is(.is-glyph,.is-logo){margin-block-start:2px}

@@ -134,12 +134,14 @@ test("series previews (same Home reader) keep every approved series present even
   assert.equal(nowModels(rows(dup))[0].seriesKey, "messages-from-righteous");
 });
 
-test("the words of the message are shown (Or HaGeula as text only, ZURIEL 19.11.2026); unverified source rows stay two lines", () => {
+test("the words of the message are shown (Or HaGeula as text only, ZURIEL 19.11.2026); unverified source rows show the whole message (ZURIEL 25.12.2026)", () => {
   const gen = nowExcerpt({ unverified: false, title: "מסר מאור הגאולה", fullText: "מילות המסר עצמן שנמשכות הלאה", summary: "" });
   assert.equal(gen.excerpt, "מילות המסר עצמן שנמשכות הלאה"); assert.equal(gen.excerptIsLead, false);
   const lead = nowExcerpt({ unverified: false, title: "פתיחה של המסר…", fullText: "פתיחה של המסר ועוד המשך ארוך", summary: "" });
   assert.equal(lead.excerptIsLead, true, "text that starts with the title replaces it, no repetition");
-  assert.deepEqual(nowExcerpt({ unverified: true, title: "t", fullText: "ארוך מאוד", summary: "" }), { excerpt: "", excerptIsLead: false });
+  // ZURIEL 25.12.2026: the community's own messages are shown whole, an unverified group arrival included (it stays labelled unverified by its row).
+  assert.deepEqual(nowExcerpt({ unverified: true, title: "t", fullText: "ארוך מאוד", summary: "" }), { excerpt: "ארוך מאוד", excerptIsLead: false });
+  assert.equal(nowExcerpt({ title: "t", fullText: "א".repeat(2000), summary: "" }).excerpt.length, 1200);
   assert.equal(nowExcerpt({ unverified: false, title: "קצר", fullText: "קצר", summary: "" }).excerpt, "");
   const id = "9d4e6b80-f52b-4461-9231-ca30f37f0db9";
   const ch = publicChannelToSystemItem({ id, channel: "or-geula", status: "live", page_only: false, created_at: "2026-11-03T09:49:00Z", text: "הגאולה קרובה ויש להתחזק בכל יום", image_url: MP4 });
