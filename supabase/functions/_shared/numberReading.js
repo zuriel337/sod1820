@@ -137,16 +137,31 @@ export function completeSentences(value, minChars = 60) {
 // Three things the first live answers got wrong: a phrase count frozen inside an old definition ("46 ביטויים"), definitions of other numbers sent with every
 // number, and text the reader should not see (raw "##" headings, a letter of another alphabet inside a Hebrew word, "אתה משיח"). The rules below are pure.
 
+// A number reading has its own instructions (25.12.2026). The site's general ones speak of an engine and of what was supplied, and the model repeated both to
+// the reader. Nothing sent to the model names a part of the system.
+export const NUMBER_READING_BASE = "אתה פרשן עברי באתר גימטריה ותורה, וכותב לקורא על מספר אחד ועל הביטויים ששווים לו.\n" +
+  "חוקי ברזל:\n" +
+  "1. אל תחשב גימטריה בעצמך, ואל תוסיף מספר, ביטוי, מקור או פסוק שלא כתובים בבקשה.\n" +
+  "2. שוויון הערך הוא עובדה; המשמעות היא פירוש. אמור פעם אחת בלבד בכל הקריאה שהפירוש הוא רמז.\n" +
+  "3. בלי נבואות, תאריכים עתידיים או טענות על אנשים חיים.\n" +
+  "4. אם אין קשר אמיתי בין הביטויים, אמור זאת ביושר.";
+
 // Added to the system prompt of a number reading only.
 export const NUMBER_READING_STYLE = "\n\nסגנון חובה לניתוח מספר:\n" +
-  "1. עברית תקנית בלבד. כל מילה חייבת להיות מילה קיימת בעברית. בלי מילים מומצאות ובלי אות משפה אחרת.\n" +
-  "2. פסקאות רגילות בלבד: בלי כותרות, בלי תבליטים ובלי סימני עיצוב. הפסקה הראשונה היא תקציר של שניים או שלושה משפטים.\n" +
-  "3. הנושא הוא המספר, לא הקורא. אל תייחס לקורא תכונה, תפקיד, ייעוד או עתיד.\n" +
-  "4. אל תיתן לספרה או למספר משמעות שלא סופקה, ואל תוסיף מספר שלא סופק.\n" +
-  "5. כמה ביטויים שווים למספר: רק לפי ״ספירת המאגר״ אם סופקה. אל תזכיר כמות אחרת.\n" +
-  "6. לפני הסיום קרא שוב את התשובה ותקן כתיב, מין ומספר.\n" +
-  "7. כתוב לקורא על המספר עצמו: בלי להזכיר הנחיות, כללים, סדר עבודה, מה שנמסר לך או מי כתב הגדרה.\n" +
-  "8. אל תבסס מסקנה מרכזית על אתבש לבדו.";
+  "1. עברית תקנית, חמה ומדויקת. בלי מילים מומצאות ובלי אות משפה אחרת.\n" +
+  "2. פסקאות רגילות בלבד, בלי כותרות ותבליטים.\n" +
+  "3. המשפט הראשון אומר את המספר ואת הביטוי שעליו הקריאה.\n" +
+  "4. הקורא לא רואה את הבקשה: הצג כל מילה או רעיון במלואם לפני שאתה נשען עליהם.\n" +
+  "5. אל תייחס לקורא תכונה, תפקיד, ייעוד או עתיד.\n" +
+  "6. אל תכתוב על הנחיות, נתונים שקיבלת, מנוע, מאגר, סדר עבודה או מי כתב הגדרה.\n" +
+  "7. אל תזכיר כמות ביטויים אחרת מזו שנכתבה, ואל תבסס מסקנה מרכזית על אתבש לבדו.\n" +
+  "8. מספר של כמה ספרות הוא ״המספר״, לא ״הספרה״. קרא שוב ותקן כתיב, מין ומספר.";
+
+export const NUMBER_READING_HINT = "מספר אחד: הביטויים ששווים לו ומה עשוי לחבר ביניהם. רמז משלים חם, לא נבואה.";
+// The same facts as the number page builds (they stay the source for the number guard), worded for the model without system terms.
+export const readerFacts = (facts) => String(facts ?? "")
+  .replace("ערכי המנוע (מאומתים, אל תחשב מחדש):", "ערך לפי שיטה (מאומת):")
+  .replace("מקבילות באותו ערך (עובדה):", "ביטויים נוספים באותו ערך:");
 
 const nrHasNumber = (text, root) => new RegExp(`(?<![\\d.,])${root}(?![\\d]|[.,]\\d)`).test(String(text ?? ""));
 // "במאגר 46 ביטויים מאומתים בערך 358." — a count written into a text on one day is not today's count.
@@ -158,29 +173,34 @@ const NR_OWNER = /צוריאל|zuriel/iu;
 export function readerCanonText(value) {
   return String(value ?? "").split("\n").filter((line) => !/^\s*כלל[- ]הצגה/.test(line)).join("\n")
     .replace(/\s*\(\s*(?:צוריאל[^)]*|מאומת במנוע)\)/gu, "")
+    .replace(/(^|\s)(?:במנוע|בְּמנוע|במאגר)(?![\u05D0-\u05EA])/gu, "")
     .replace(/(הגדרת|פרשנות|פירוש|שיטת)\s+צוריאל(\s+[\u05D0-\u05EA]+)?/gu, (m, kind, next) => kind + (next && !isOwnerName(`צוריאל${next}`) ? next : ""))
-    .replace(/צוריאל(\s+[\u05D0-\u05EA]+)?/gu, (m, next) => "המערכת" + (next && !isOwnerName(m) ? next : ""));
+    .replace(/צוריאל(\s+[\u05D0-\u05EA]+)?/gu, (m, next) => "המערכת" + (next && !isOwnerName(m) ? next : ""))
+    .replace(/^\s*הגדרת\s*—\s*/u, "הגדרה: ").replace(/^\s*פרשנות\s*—\s*/u, "פרשנות: ");
 }
 const NR_OTHER_ALPHABET = /(?![\p{Script=Hebrew}])\p{L}/u;
 
 // The knowledge-treasury context of ONE number: only definitions that speak about this number, without counts frozen in their text, the graph nodes and the
 // engraved facts as they are, and the live count the number page itself shows (verified and published, regular method). null count → no sentence about a count.
+// The context call cuts a definition at 300 characters, often inside a word: only whole sentences go to the model (25.12.2026).
+const NR_CANON_CUT = 300;
+const nrWholeSentences = (raw) => (String(raw ?? "").length < NR_CANON_CUT ? String(raw ?? "") : String(raw).slice(0, Math.max(String(raw).lastIndexOf("\n"), String(raw).lastIndexOf(". ") + 1, 0))).trim();
 export function numberContextFacts(ctx, root, publishedCount) {
   const c = ctx?.canonical || {}, parts = [], rows = (v) => (Array.isArray(v) ? v : []);
   const readable = (t) => readerCanonText(t).trim();
   if (Number.isSafeInteger(publishedCount) && publishedCount >= 0) {
-    parts.push(publishedCount ? `ספירת המאגר (חיה): ${publishedCount} ביטויים מאומתים שפורסמו וערכם הרגיל ${root}.` : `ספירת המאגר (חיה): אין עדיין ביטוי מאומת שפורסם וערכו הרגיל ${root}.`);
+    parts.push(publishedCount ? `כמה ביטויים שווים למספר: ${publishedCount} ביטויים שערכם הרגיל ${root}.` : `עדיין לא פורסם ביטוי שערכו הרגיל ${root}.`);
   }
-  const defs = rows(c.definitions).map((d) => String(d?.content || "").trim()).filter((t) => nrHasNumber(t, root))
+  const defs = rows(c.definitions).map((d) => nrWholeSentences(d?.content)).filter((t) => nrHasNumber(t, root))
     .map((t) => readable(t.replace(NR_FROZEN_COUNT, ""))).filter((t) => t.length > 2);
-  if (defs.length) parts.push("הגדרות קנוניות:\n" + defs.map((t) => "• " + t).join("\n"));
+  if (defs.length) parts.push("הגדרות:\n" + defs.map((t) => "• " + t).join("\n"));
   // A label in another alphabet is left out: the model copies what it is given, and the reading is Hebrew only.
   const graph = rows(c.graph).map((g) => readable(g?.label)).filter((t) => t && t !== String(root) && !NR_OTHER_ALPHABET.test(t));
   if (graph.length) parts.push("קשרים נוספים: " + graph.join(" · "));
   const engraved = rows(c.engraved_facts).map((e) => readable(e?.statement)).filter(Boolean).slice(0, 5);
-  if (engraved.length) parts.push("עובדות-חקוקות: " + engraved.join(" · "));
+  if (engraved.length) parts.push("עובדות נוספות: " + engraved.join(" · "));
   if (!parts.length) return "";
-  return ("\n\nהקשר נוסף (עובדות מאומתות, לתמיכה בלבד; הפרד עובדה מרמז):\n" + parts.join("\n")).slice(0, 1400);
+  return ("\n\nרקע לכותב, הקורא לא רואה אותו (רעיון שאתה מביא ממנו, הצג אותו במלואו):\n" + parts.join("\n")).slice(0, 1400);
 }
 
 const NR_WORD = /[\p{L}\p{M}]+/gu;
@@ -190,9 +210,12 @@ function nrForeign(sentence, supplied) {
   return (sentence.match(NR_WORD) || []).some((w) => /[^\p{Script=Hebrew}\p{M}]/u.test(w) && !(supplied.has(w)));
 }
 // Words that only make sense inside the system: what the model was handed, and working rules that are not for the reader.
-const NR_INSIDE = /(?<![\u05D0-\u05EA])[והש]{0,3}סופ(?:ק|קה|קו|קים|קות)(?![\u05D0-\u05EA])|ההנחיות|כלי סדר עבודה|עדיפות(?: ה)?מחקר|מטטרון|כלל[- ]הצגה|חישוב מחדש|(?:ב|ערכי ה)מנוע(?![\u05D0-\u05EA])/u;
+const NR_INSIDE = /(?<![\u05D0-\u05EA])[והש]{0,3}סופ(?:ק|קה|קו|קים|קות)(?![\u05D0-\u05EA])|ההנחיות|כלי סדר עבודה|עדיפות(?: ה)?מחקר|מטטרון|כלל[- ]הצגה|חישוב מחדש|ספירת המאגר|(?<![\u05D0-\u05EA])[ומשהבלכ]{0,3}מנוע(?![\u05D0-\u05EA])/u;
 // A sentence that opens this way leans on the one before it.
 const NR_LEANS = /^(?:ו?לכן|על כן|לפיכך|משום כך|מכאן ש|אם כך|כלומר)(?![\u05D0-\u05EA])/u;
+// Two slips the live answers made that need no model to repair: "ו-חוזה" for "וחוזה", and "הספרה 26" for a number of several digits.
+const nrPolish = (line) => line.replace(/(^|\s)([והבלמשכ])-(?=[\u05D0-\u05EA])/gu, "$1$2")
+  .replace(/(^|\s)([ובלמש]?)הספרה (\d{2,})( היא)?/gu, (m, gap, prefix, digits, was) => `${gap}${prefix}המספר ${digits}${was ? " הוא" : ""}`);
 // What the reader sees: plain paragraphs. Heading lines and design marks are removed, and a sentence that breaks a rule is dropped whole. There is no second
 // model call (ZURIEL 25.12.2026): when less than half of the text is left the answer is not good enough (null) and no unit is spent.
 export function filterNumberReading(value, { supplied = "", blocked = () => false } = {}) {
@@ -202,7 +225,7 @@ export function filterNumberReading(value, { supplied = "", blocked = () => fals
   const lines = String(value ?? "").replace(/\r/g, "").split("\n").map((raw) => {
     const line = raw.trim();
     if (!line || /^#{1,6}\s/.test(line) || /^(?:[-*_]\s*){3,}$/.test(line) || /^\*\*[^*]{1,80}\*\*:?$/.test(line)) return "";
-    const plain = line.replace(/^>\s+/, "").replace(/^[-*•]\s+/, "").replace(/\*\*|__|`/g, "").replace(/(^|\s)\*(\S[^*]*)\*/g, "$1$2");
+    const plain = nrPolish(line.replace(/^>\s+/, "").replace(/^[-*•]\s+/, "").replace(/\*\*|__|`/g, "").replace(/(^|\s)\*(\S[^*]*)\*/g, "$1$2"));
     const sentences = [];
     let dropped = false, broken = false;
     for (const s of plain.split(/(?<=[.!?׃])\s+/u)) {

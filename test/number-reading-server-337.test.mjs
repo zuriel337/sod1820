@@ -12,7 +12,7 @@ import { NAME_READING_CONTRACT, nameReadingBudgetKey } from "../supabase/functio
 import {
   NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_SURFACE, NUMBER_READING_LIMITS, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES,
   NUMBER_READING_CUT_NOTE, numberReadingBudgetKey, numberReadingDailyLimit, numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences,
-  cleanNumberReading, numberContextFacts, NUMBER_READING_STYLE, readerCanonText,
+  cleanNumberReading, numberContextFacts, NUMBER_READING_STYLE, readerCanonText, readerFacts,
 } from "../supabase/functions/_shared/numberReading.js";
 import { buildAiFacts } from "../src/lib/aiAnalysis.js";
 
@@ -234,8 +234,8 @@ test("handler: a guest number reading — closed shape, lock flag, visitor + add
   assert.equal(world.modelBodies.length, 1);
   assert.equal(world.modelBodies[0].max_tokens, 3200);
   assert.match(world.modelBodies[0].model, /haiku/i);
-  assert.match(world.modelBodies[0].messages[0].content, /ערכי המנוע \(מאומתים, אל תחשב מחדש\): רגיל=376 · מילוי=600\./);
-  assert.match(world.modelBodies[0].messages[0].content, /מקבילות באותו ערך \(עובדה\): כוס יין, מי ימלוך\./);
+  assert.match(world.modelBodies[0].messages[0].content, /ערך לפי שיטה \(מאומת\): רגיל=376 · מילוי=600\./);
+  assert.match(world.modelBodies[0].messages[0].content, /ביטויים נוספים באותו ערך: כוס יין, מי ימלוך\./);
   assert.doesNotMatch(world.modelBodies[0].messages[0].content, /עד כ־450 מילים/, "a guest gets the same full reading as an account");
   assert.match(world.modelBodies[0].messages[0].content, /אין הגבלת אורך/);
   assert.equal(world.metatron, 1, "the existing knowledge-treasury context is still read for a number reading");
@@ -390,12 +390,12 @@ const DEFS = [
 
 test("context of one number: only its own definitions, no count frozen in a text, the live count of the number page", () => {
   const text = numberContextFacts({ canonical: { definitions: DEFS, convergences: [{ value: 376, group_size: 48 }], graph: [{ label: "376", type: "number" }, { label: "שלום ↔ Peace", type: "language_bridge" }] } }, 376, 49);
-  assert.match(text, /ספירת המאגר \(חיה\): 49 ביטויים מאומתים שפורסמו וערכם הרגיל 376\./);
+  assert.match(text, /כמה ביטויים שווים למספר: 49 ביטויים שערכם הרגיל 376\./);
   assert.match(text, /שלום=376 \(רגיל\)\./);
   assert.doesNotMatch(text, /צוריאל|כלל-הצגה|Peace|בעץ|מטטרון/, "no author tag, no note to the writer, no other alphabet");
   assert.doesNotMatch(text, /46|48|הגאולה|language_bridge/);
   assert.equal(numberContextFacts({ canonical: { definitions: DEFS } }, 37, null), "", "37 is not 376, and an unread count is not stated");
-  assert.match(numberContextFacts(null, 7, 0), /אין עדיין ביטוי מאומת שפורסם וערכו הרגיל 7\./);
+  assert.match(numberContextFacts(null, 7, 0), /עדיין לא פורסם ביטוי שערכו הרגיל 7\./);
 });
 
 test("the shown text: plain Hebrew paragraphs; a sentence with a foreign letter, an unsupplied number or a statement about the reader is dropped whole", () => {
@@ -408,7 +408,7 @@ test("the shown text: plain Hebrew paragraphs; a sentence with a foreign letter,
 
 test("what is sent and shown carries no owner name, no inside words and no paragraph that lost its footing", () => {
   const data = readerCanonText("הגדרת צוריאל — צמח = 358:\nפירוש (צוריאל): צומח בשלבים.\nכלל-הצגה (צוריאל): להפריד.\nכך קבע צוריאל.\nשיטת צוריאל פולייס");
-  assert.equal(data, "הגדרת — צמח = 358:\nפירוש: צומח בשלבים.\nכך קבע המערכת.\nשיטת");
+  assert.equal(data, "הגדרה: צמח = 358:\nפירוש: צומח בשלבים.\nכך קבע המערכת.\nשיטת");
   const asked = "הנושא: \"משיח (358)\".";
   assert.equal(cleanNumberReading("משיח שווה 358 בשיטה הרגילה. הפירוש שצוריאל מציע הוא אחר. והסוף של הפסקה טוב.", { supplied: asked }), "משיח שווה 358 בשיטה הרגילה. והסוף של הפסקה טוב.");
   assert.equal(cleanNumberReading("צוריאל הוא שם שאפשר לבדוק.", { supplied: "הנושא: \"צוריאל\"." }), "צוריאל הוא שם שאפשר לבדוק.", "a reader may ask about the name itself");
@@ -420,6 +420,27 @@ test("what is sent and shown carries no owner name, no inside words and no parag
   assert.equal(cleanNumberReading("עניין מסופק נשאר כאן.", { supplied: asked }), "עניין מסופק נשאר כאן.", "a doubtful matter is an ordinary word");
 });
 
+// The three answers of version 105 that did not pass (25.12.2026), kept as they came from the model. What needs no model to decide is checked here.
+test("the answers that failed on 25.12.2026 no longer reach the reader with system terms or the two slips", () => {
+  const failed = JSON.parse(readFileSync(new URL("./fixtures/number-reading-v105-failed.json", import.meta.url), "utf8"));
+  assert.equal(failed.length, 3);
+  for (const { subject, text } of failed) {
+    assert.match(text, /מנוע/, `${subject}: the stored answer is the failing one`);
+    const shown = cleanNumberReading(text, { supplied: subject });
+    assert.ok(shown && shown.length > text.length * 0.7, `${subject}: most of the answer stays`);
+    assert.doesNotMatch(shown, /מנוע|ספירת המאגר|[והבל]-[א-ת]|הספרה \d\d/, subject);
+  }
+  assert.equal(cleanNumberReading("הספרה 26 היא ערכו של השם, והיה ו-הויה קרובות."), "המספר 26 הוא ערכו של השם, והיה והויה קרובות.");
+  assert.equal(readerFacts("ערכי המנוע (מאומתים, אל תחשב מחדש): רגיל=26. מקבילות באותו ערך (עובדה): כבד."), "ערך לפי שיטה (מאומת): רגיל=26. ביטויים נוספים באותו ערך: כבד.");
+});
+
+test("a definition cut by the context call reaches the model as whole sentences with a clean title", () => {
+  const cut = `הגדרת צוריאל — צמח = 358:\nבריבוע מדורג צמח הוא 358. ${"המשך ".repeat(60)}`.slice(0, 300);
+  const out = numberContextFacts({ canonical: { definitions: [{ content: cut }] } }, 358, null);
+  assert.match(out, /• הגדרה: צמח = 358:\nבריבוע מדורג צמח הוא 358\./);
+  assert.doesNotMatch(out, /המשך|הגדרת/);
+});
+
 test("handler: the prompt carries the live count and this number's definitions only, and the reader gets the cleaned text from one model call", async () => {
   reset({ sim: true, context: { rules: "כלל חי", canonical: { definitions: DEFS } }, models: [{ text: `# כותרת\n\n${FULL}\n\nהמספר גם רומז ל־999 דברים. ובדרך זו אתה משיח.` }] });
   const res = await call(numBody(), { "cf-connecting-ip": "203.0.113.61" });
@@ -427,7 +448,8 @@ test("handler: the prompt carries the live count and this number's definitions o
   assert.equal(world.modelBodies.length, 1, "a repaired sentence does not cost a second model call");
   assert.match(world.countReads[0], /ragil=eq\.376&is_verified=eq\.true&is_published=eq\.true/);
   const prompt = world.modelBodies[0].messages[0].content, system = JSON.stringify(world.modelBodies[0].system);
-  assert.match(prompt, /49 ביטויים מאומתים/);
+  assert.match(prompt, /49 ביטויים שערכם הרגיל/);
+  assert.doesNotMatch(prompt + system, /המנוע|במנוע|שסופק|המאגר \(/, "nothing sent to the model names a part of the system");
   assert.doesNotMatch(prompt, /46 ביטויים|הגאולה = 50/);
   assert.match(system, /סגנון חובה לניתוח מספר/);
   assert.doesNotMatch(system, /כלל חי/, "the system's working rules are not sent to a number reading");

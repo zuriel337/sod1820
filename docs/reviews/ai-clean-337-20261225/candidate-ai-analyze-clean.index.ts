@@ -3792,49 +3792,69 @@ function isOwnerName(name) {
   return OWNER_NAMES.has(key) || OWNER_FULL_NAMES.has(fingerprint(key));
 }
 
-var NUMBER_READING_STYLE = `
+const NUMBER_READING_BASE = "אתה פרשן עברי באתר גימטריה ותורה, וכותב לקורא על מספר אחד ועל הביטויים ששווים לו.\n" +
+  "חוקי ברזל:\n" +
+  "1. אל תחשב גימטריה בעצמך, ואל תוסיף מספר, ביטוי, מקור או פסוק שלא כתובים בבקשה.\n" +
+  "2. שוויון הערך הוא עובדה; המשמעות היא פירוש. אמור פעם אחת בלבד בכל הקריאה שהפירוש הוא רמז.\n" +
+  "3. בלי נבואות, תאריכים עתידיים או טענות על אנשים חיים.\n" +
+  "4. אם אין קשר אמיתי בין הביטויים, אמור זאת ביושר.";
 
-סגנון חובה לניתוח מספר:
-1. עברית תקנית בלבד. כל מילה חייבת להיות מילה קיימת בעברית. בלי מילים מומצאות ובלי אות משפה אחרת.
-2. פסקאות רגילות בלבד: בלי כותרות, בלי תבליטים ובלי סימני עיצוב. הפסקה הראשונה היא תקציר של שניים או שלושה משפטים.
-3. הנושא הוא המספר, לא הקורא. אל תייחס לקורא תכונה, תפקיד, ייעוד או עתיד.
-4. אל תיתן לספרה או למספר משמעות שלא סופקה, ואל תוסיף מספר שלא סופק.
-5. כמה ביטויים שווים למספר: רק לפי ״ספירת המאגר״ אם סופקה. אל תזכיר כמות אחרת.
-6. לפני הסיום קרא שוב את התשובה ותקן כתיב, מין ומספר.
-7. כתוב לקורא על המספר עצמו: בלי להזכיר הנחיות, כללים, סדר עבודה, מה שנמסר לך או מי כתב הגדרה.
-8. אל תבסס מסקנה מרכזית על אתבש לבדו.`, nrHasNumber = (text, root) => new RegExp(`(?<![\\d.,])${root}(?![\\d]|[.,]\\d)`).test(String(text ?? "")), NR_FROZEN_COUNT = /[^.!?\n]*\d+\s+ביטויים[^.!?\n]*[.!?]?/gu;
+// Added to the system prompt of a number reading only.
+const NUMBER_READING_STYLE = "\n\nסגנון חובה לניתוח מספר:\n" +
+  "1. עברית תקנית, חמה ומדויקת. בלי מילים מומצאות ובלי אות משפה אחרת.\n" +
+  "2. פסקאות רגילות בלבד, בלי כותרות ותבליטים.\n" +
+  "3. המשפט הראשון אומר את המספר ואת הביטוי שעליו הקריאה.\n" +
+  "4. הקורא לא רואה את הבקשה: הצג כל מילה או רעיון במלואם לפני שאתה נשען עליהם.\n" +
+  "5. אל תייחס לקורא תכונה, תפקיד, ייעוד או עתיד.\n" +
+  "6. אל תכתוב על הנחיות, נתונים שקיבלת, מנוע, מאגר, סדר עבודה או מי כתב הגדרה.\n" +
+  "7. אל תזכיר כמות ביטויים אחרת מזו שנכתבה, ואל תבסס מסקנה מרכזית על אתבש לבדו.\n" +
+  "8. מספר של כמה ספרות הוא ״המספר״, לא ״הספרה״. קרא שוב ותקן כתיב, מין ומספר.";
+
+const NUMBER_READING_HINT = "מספר אחד: הביטויים ששווים לו ומה עשוי לחבר ביניהם. רמז משלים חם, לא נבואה.";
+// The same facts as the number page builds (they stay the source for the number guard), worded for the model without system terms.
+const readerFacts = (facts) => String(facts ?? "")
+  .replace("ערכי המנוע (מאומתים, אל תחשב מחדש):", "ערך לפי שיטה (מאומת):")
+  .replace("מקבילות באותו ערך (עובדה):", "ביטויים נוספים באותו ערך:");
+
+var nrHasNumber = (text, root) => new RegExp(`(?<![\\d.,])${root}(?![\\d]|[.,]\\d)`).test(String(text ?? "")), NR_FROZEN_COUNT = /[^.!?\n]*\d+\s+ביטויים[^.!?\n]*[.!?]?/gu;
 const NR_OWNER = /צוריאל|zuriel/iu;
 function readerCanonText(value) {
   return String(value ?? "").split("\n").filter((line) => !/^\s*כלל[- ]הצגה/.test(line)).join("\n")
     .replace(/\s*\(\s*(?:צוריאל[^)]*|מאומת במנוע)\)/gu, "")
+    .replace(/(^|\s)(?:במנוע|בְּמנוע|במאגר)(?![\u05D0-\u05EA])/gu, "")
     .replace(/(הגדרת|פרשנות|פירוש|שיטת)\s+צוריאל(\s+[\u05D0-\u05EA]+)?/gu, (m, kind, next) => kind + (next && !isOwnerName(`צוריאל${next}`) ? next : ""))
-    .replace(/צוריאל(\s+[\u05D0-\u05EA]+)?/gu, (m, next) => "המערכת" + (next && !isOwnerName(m) ? next : ""));
+    .replace(/צוריאל(\s+[\u05D0-\u05EA]+)?/gu, (m, next) => "המערכת" + (next && !isOwnerName(m) ? next : ""))
+    .replace(/^\s*הגדרת\s*—\s*/u, "הגדרה: ").replace(/^\s*פרשנות\s*—\s*/u, "פרשנות: ");
 }
 const NR_OTHER_ALPHABET = /(?![\p{Script=Hebrew}])\p{L}/u;
+const NR_CANON_CUT = 300;
+const nrWholeSentences = (raw) => (String(raw ?? "").length < NR_CANON_CUT ? String(raw ?? "") : String(raw).slice(0, Math.max(String(raw).lastIndexOf("\n"), String(raw).lastIndexOf(". ") + 1, 0))).trim();
 function numberContextFacts(ctx, root, publishedCount) {
   const c = ctx?.canonical || {}, parts = [], rows = (v) => (Array.isArray(v) ? v : []);
   const readable = (t) => readerCanonText(t).trim();
   if (Number.isSafeInteger(publishedCount) && publishedCount >= 0) {
-    parts.push(publishedCount ? `ספירת המאגר (חיה): ${publishedCount} ביטויים מאומתים שפורסמו וערכם הרגיל ${root}.` : `ספירת המאגר (חיה): אין עדיין ביטוי מאומת שפורסם וערכו הרגיל ${root}.`);
+    parts.push(publishedCount ? `כמה ביטויים שווים למספר: ${publishedCount} ביטויים שערכם הרגיל ${root}.` : `עדיין לא פורסם ביטוי שערכו הרגיל ${root}.`);
   }
-  const defs = rows(c.definitions).map((d) => String(d?.content || "").trim()).filter((t) => nrHasNumber(t, root))
+  const defs = rows(c.definitions).map((d) => nrWholeSentences(d?.content)).filter((t) => nrHasNumber(t, root))
     .map((t) => readable(t.replace(NR_FROZEN_COUNT, ""))).filter((t) => t.length > 2);
-  if (defs.length) parts.push("הגדרות קנוניות:\n" + defs.map((t) => "• " + t).join("\n"));
+  if (defs.length) parts.push("הגדרות:\n" + defs.map((t) => "• " + t).join("\n"));
   // A label in another alphabet is left out: the model copies what it is given, and the reading is Hebrew only.
   const graph = rows(c.graph).map((g) => readable(g?.label)).filter((t) => t && t !== String(root) && !NR_OTHER_ALPHABET.test(t));
   if (graph.length) parts.push("קשרים נוספים: " + graph.join(" · "));
   const engraved = rows(c.engraved_facts).map((e) => readable(e?.statement)).filter(Boolean).slice(0, 5);
-  if (engraved.length) parts.push("עובדות-חקוקות: " + engraved.join(" · "));
+  if (engraved.length) parts.push("עובדות נוספות: " + engraved.join(" · "));
   if (!parts.length) return "";
-  return ("\n\nהקשר נוסף (עובדות מאומתות, לתמיכה בלבד; הפרד עובדה מרמז):\n" + parts.join("\n")).slice(0, 1400);
+  return ("\n\nרקע לכותב, הקורא לא רואה אותו (רעיון שאתה מביא ממנו, הצג אותו במלואו):\n" + parts.join("\n")).slice(0, 1400);
 }
 
 var NR_WORD = /[\p{L}\p{M}]+/gu, NR_ABOUT_READER = /(?:^|[\s"״(])(?:אתה|אתם|אתן|הינך|הנך)\s+(?:ה?משיח|ה?גואל|ה?נביא|ה?נבחר)/u;
 function nrForeign(sentence, supplied) {
   return (sentence.match(NR_WORD) || []).some((w) => /[^\p{Script=Hebrew}\p{M}]/u.test(w) && !supplied.has(w));
 }
-const NR_INSIDE = /(?<![\u05D0-\u05EA])[והש]{0,3}סופ(?:ק|קה|קו|קים|קות)(?![\u05D0-\u05EA])|ההנחיות|כלי סדר עבודה|עדיפות(?: ה)?מחקר|מטטרון|כלל[- ]הצגה|חישוב מחדש|(?:ב|ערכי ה)מנוע(?![\u05D0-\u05EA])/u;
+const NR_INSIDE = /(?<![\u05D0-\u05EA])[והש]{0,3}סופ(?:ק|קה|קו|קים|קות)(?![\u05D0-\u05EA])|ההנחיות|כלי סדר עבודה|עדיפות(?: ה)?מחקר|מטטרון|כלל[- ]הצגה|חישוב מחדש|ספירת המאגר|(?<![\u05D0-\u05EA])[ומשהבלכ]{0,3}מנוע(?![\u05D0-\u05EA])/u;
 const NR_LEANS = /^(?:ו?לכן|על כן|לפיכך|משום כך|מכאן ש|אם כך|כלומר)(?![\u05D0-\u05EA])/u;
+const nrPolish = (line) => line.replace(/(^|\s)([והבלמשכ])-(?=[\u05D0-\u05EA])/gu, "$1$2")
+  .replace(/(^|\s)([ובלמש]?)הספרה (\d{2,})( היא)?/gu, (m, gap, prefix, digits, was) => `${gap}${prefix}המספר ${digits}${was ? " הוא" : ""}`);
 function filterNumberReading(value, { supplied = "", blocked = () => false } = {}) {
   const words = new Set(String(supplied).match(NR_WORD) || []);
   const askedForOwner = NR_OWNER.test(supplied); // a reader may ask about the name itself
@@ -3842,7 +3862,7 @@ function filterNumberReading(value, { supplied = "", blocked = () => false } = {
   const lines = String(value ?? "").replace(/\r/g, "").split("\n").map((raw) => {
     const line = raw.trim();
     if (!line || /^#{1,6}\s/.test(line) || /^(?:[-*_]\s*){3,}$/.test(line) || /^\*\*[^*]{1,80}\*\*:?$/.test(line)) return "";
-    const plain = line.replace(/^>\s+/, "").replace(/^[-*•]\s+/, "").replace(/\*\*|__|`/g, "").replace(/(^|\s)\*(\S[^*]*)\*/g, "$1$2");
+    const plain = nrPolish(line.replace(/^>\s+/, "").replace(/^[-*•]\s+/, "").replace(/\*\*|__|`/g, "").replace(/(^|\s)\*(\S[^*]*)\*/g, "$1$2"));
     const sentences = [];
     let dropped = false, broken = false;
     for (const s of plain.split(/(?<=[.!?׃])\s+/u)) {
@@ -7730,14 +7750,14 @@ ${out2.text}` : out2.text, ...rMatrix && !responseDegraded ? { els_matrix_status
           replay: { ownerRuleRefs: ["research_strategy_layer_law v15"] },
           privacy: { redactionApplied: !0, rawPrivatePayloadLogged: !1 }
         }
-      }), contextSpanId = mtxSpanId, mtx && (sys = numReq ? baseSystem : baseSystem + metatronRulesBlock(mtx), mtxFacts = metatronFactsBlock(mtx), mtxVersion = mtx.context_version ?? null), numReq && (sys += NUMBER_READING_STYLE, mtxFacts = numberContextFacts(mtx, numReq.root, phraseCount));
+      }), contextSpanId = mtxSpanId, mtx && (sys = numReq ? baseSystem : baseSystem + metatronRulesBlock(mtx), mtxFacts = metatronFactsBlock(mtx), mtxVersion = mtx.context_version ?? null), numReq && (sys = NUMBER_READING_BASE + NUMBER_READING_STYLE, mtxFacts = numberContextFacts(mtx, numReq.root, phraseCount));
     }
-    let factsPrefix = kind === "name_lab" ? "\u05DE\u05DE\u05E6\u05D0\u05D9-\u05DE\u05E0\u05D5\u05E2 (Findings) \u05E2\u05DC \u05D4\u05E9\u05DD \u05DB\u05DE\u05D9\u05DC\u05D4 \u2014 \u05DC\u05DB\u05DC \u05DE\u05DE\u05E6\u05D0 \u05DE\u05D2\u05D1\u05DC\u05EA-\u05D0\u05D9\u05DE\u05D5\u05EA \u05DE\u05E4\u05D5\u05E8\u05E9\u05EA \u05DE\u05E9\u05DC\u05D5, \u05DC\u05D0 \u05E2\u05D5\u05D1\u05D3\u05EA-\u05D0\u05DE\u05EA \u05D0\u05D5\u05E0\u05D9\u05D1\u05E8\u05E1\u05DC\u05D9\u05EA (\u05D4\u05E9\u05EA\u05DE\u05E9 \u05E8\u05E7 \u05D1\u05D0\u05DC\u05D4, \u05D5\u05D0\u05DC \u05EA\u05E1\u05D9\u05E7 \u05DE\u05D4\u05DF \u05E2\u05DC \u05D0\u05D3\u05DD):" : kind === "contact_triage" ? "\u05D0\u05D5\u05EA\u05D5\u05EA \u05DE\u05E6\u05D8\u05D1\u05E8\u05D9\u05DD \u05DE\u05D4\u05DE\u05E2\u05E8\u05DB\u05EA (\u05DC\u05DC\u05D0 \u05D8\u05E7\u05E1\u05D8 \u05DE\u05E9\u05EA\u05DE\u05E9 \u05D2\u05D5\u05DC\u05DE\u05D9; \u05D4\u05E9\u05EA\u05DE\u05E9 \u05E8\u05E7 \u05D1\u05D0\u05DC\u05D4):" : kind === "name_destiny" ? "\u05E2\u05E8\u05DB\u05D9 \u05D2\u05D9\u05DE\u05D8\u05E8\u05D9\u05D4 \u05D5\u05D1\u05D9\u05D8\u05D5\u05D9\u05D9\u05DD \u05E9\u05E9\u05D5\u05D5\u05D9\u05DD \u05DC\u05E9\u05DD \u05D5\u05DC\u05E8\u05DB\u05D9\u05D1\u05D9\u05D5, \u05DE\u05D4\u05DE\u05E0\u05D5\u05E2 (\u05E2\u05D5\u05D1\u05D3\u05D4; \u05D4\u05E9\u05EA\u05DE\u05E9 \u05E8\u05E7 \u05D1\u05D0\u05DC\u05D4 \u2014 \u05D4\u05D0\u05D5\u05E4\u05D9, \u05D4\u05D9\u05D9\u05E2\u05D5\u05D3 \u05D5\u05D4\u05DE\u05E1\u05E8 \u05D4\u05DD \u05E4\u05E8\u05E9\u05E0\u05D5\u05EA \u05D1\u05DC\u05D1\u05D3):" : kind === "name_domain" ? "\u05E2\u05E8\u05DB\u05D9 \u05D2\u05D9\u05DE\u05D8\u05E8\u05D9\u05D4 \u05D5\u05D1\u05D9\u05D8\u05D5\u05D9\u05D9\u05DD \u05E9\u05E9\u05D5\u05D5\u05D9\u05DD \u05DC\u05E9\u05DD \u05D5\u05DC\u05E8\u05DB\u05D9\u05D1\u05D9\u05D5, \u05DE\u05D4\u05DE\u05E0\u05D5\u05E2 (\u05E2\u05D5\u05D1\u05D3\u05D4; \u05D4\u05E9\u05EA\u05DE\u05E9 \u05E8\u05E7 \u05D1\u05D0\u05DC\u05D4 \u2014 \u05D4\u05E7\u05E8\u05D9\u05D0\u05D4 \u05D1\u05EA\u05D7\u05D5\u05DD \u05D5\u05D4\u05DE\u05E1\u05E8 \u05D4\u05DD \u05E4\u05E8\u05E9\u05E0\u05D5\u05EA \u05D1\u05DC\u05D1\u05D3):" : "\u05E2\u05D5\u05D1\u05D3\u05D5\u05EA \u05DE\u05D0\u05D5\u05DE\u05EA\u05D5\u05EA \u05DE\u05D4\u05DE\u05E0\u05D5\u05E2 (\u05D4\u05E9\u05EA\u05DE\u05E9 \u05E8\u05E7 \u05D1\u05D0\u05DC\u05D4):", structuredNameReflection = kind === "name_lab" && body?.operation === "normalized_reflection", structuredReflectionInstruction = structuredNameReflection ? `
-\u05DE\u05E6\u05D1 normalized_reflection: \u05D4\u05D7\u05D6\u05E8 JSON \u05EA\u05E7\u05D9\u05DF \u05D1\u05DC\u05D1\u05D3, \u05D1\u05DC\u05D9 Markdown \u05D5\u05D1\u05DC\u05D9 \u05D8\u05E7\u05E1\u05D8 \u05DE\u05E1\u05D1\u05D9\u05D1. \u05DE\u05D1\u05E0\u05D4: {"message":"\u05DE\u05E1\u05E8 \u05E4\u05E8\u05E9\u05E0\u05D9 \u05E2\u05DE\u05D5\u05E7 \u05D0\u05DA \u05DC\u05D0 \u05D0\u05D9\u05E9\u05D9/\u05E0\u05D1\u05D5\u05D0\u05D9","motifs":[{"key":"slug","label":"\u05DE\u05D5\u05D8\u05D9\u05D1 \u05D1\u05E2\u05D1\u05E8\u05D9\u05EA","summary":"\u05E1\u05D9\u05DB\u05D5\u05DD","finding_ids":["\u05E8\u05E7 \u05DE\u05D6\u05D4\u05D9\u05DD \u05E9\u05DE\u05D5\u05E4\u05D9\u05E2\u05D9\u05DD \u05D1\u05E1\u05D5\u05D2\u05E8\u05D9\u05D9\u05DD \u05D4\u05DE\u05E8\u05D5\u05D1\u05E2\u05D9\u05DD \u05D1\u05D7\u05D5\u05DE\u05E8"],"frame":{"essence":"\u05DE\u05D4\u05D5\u05EA","power":"\u05DB\u05D5\u05D7","shadow":"\u05E6\u05DC/\u05E1\u05D9\u05DB\u05D5\u05DF","balance":"\u05D0\u05D9\u05D6\u05D5\u05DF","action":"\u05DB\u05D9\u05D5\u05D5\u05DF \u05DE\u05E2\u05E9\u05D9"}}]}. \u05DE\u05D5\u05EA\u05E8 1-6 motifs. \u05DB\u05DC motif \u05D7\u05D9\u05D9\u05D1 \u05DC\u05D4\u05D9\u05E9\u05E2\u05DF \u05E2\u05DC finding_ids \u05E9\u05E1\u05D5\u05E4\u05E7\u05D5. \u05D0\u05DC \u05EA\u05DE\u05E6\u05D9\u05D0 \u05DE\u05D6\u05D4\u05D9\u05DD. \u05E7\u05DC\u05E3/\u05D8\u05D0\u05E8\u05D5\u05D8 \u05D0\u05D9\u05E0\u05D5 \u05D7\u05DC\u05E7 \u05DE\u05D4\u05E9\u05DC\u05D1 \u05D4\u05D6\u05D4.` : "", user = `\u05E1\u05D5\u05D2 \u05D4\u05E0\u05D9\u05EA\u05D5\u05D7: ${hint}
+    let factsPrefix = kind === "name_lab" ? "\u05DE\u05DE\u05E6\u05D0\u05D9-\u05DE\u05E0\u05D5\u05E2 (Findings) \u05E2\u05DC \u05D4\u05E9\u05DD \u05DB\u05DE\u05D9\u05DC\u05D4 \u2014 \u05DC\u05DB\u05DC \u05DE\u05DE\u05E6\u05D0 \u05DE\u05D2\u05D1\u05DC\u05EA-\u05D0\u05D9\u05DE\u05D5\u05EA \u05DE\u05E4\u05D5\u05E8\u05E9\u05EA \u05DE\u05E9\u05DC\u05D5, \u05DC\u05D0 \u05E2\u05D5\u05D1\u05D3\u05EA-\u05D0\u05DE\u05EA \u05D0\u05D5\u05E0\u05D9\u05D1\u05E8\u05E1\u05DC\u05D9\u05EA (\u05D4\u05E9\u05EA\u05DE\u05E9 \u05E8\u05E7 \u05D1\u05D0\u05DC\u05D4, \u05D5\u05D0\u05DC \u05EA\u05E1\u05D9\u05E7 \u05DE\u05D4\u05DF \u05E2\u05DC \u05D0\u05D3\u05DD):" : kind === "contact_triage" ? "\u05D0\u05D5\u05EA\u05D5\u05EA \u05DE\u05E6\u05D8\u05D1\u05E8\u05D9\u05DD \u05DE\u05D4\u05DE\u05E2\u05E8\u05DB\u05EA (\u05DC\u05DC\u05D0 \u05D8\u05E7\u05E1\u05D8 \u05DE\u05E9\u05EA\u05DE\u05E9 \u05D2\u05D5\u05DC\u05DE\u05D9; \u05D4\u05E9\u05EA\u05DE\u05E9 \u05E8\u05E7 \u05D1\u05D0\u05DC\u05D4):" : kind === "name_destiny" ? "\u05E2\u05E8\u05DB\u05D9 \u05D2\u05D9\u05DE\u05D8\u05E8\u05D9\u05D4 \u05D5\u05D1\u05D9\u05D8\u05D5\u05D9\u05D9\u05DD \u05E9\u05E9\u05D5\u05D5\u05D9\u05DD \u05DC\u05E9\u05DD \u05D5\u05DC\u05E8\u05DB\u05D9\u05D1\u05D9\u05D5, \u05DE\u05D4\u05DE\u05E0\u05D5\u05E2 (\u05E2\u05D5\u05D1\u05D3\u05D4; \u05D4\u05E9\u05EA\u05DE\u05E9 \u05E8\u05E7 \u05D1\u05D0\u05DC\u05D4 \u2014 \u05D4\u05D0\u05D5\u05E4\u05D9, \u05D4\u05D9\u05D9\u05E2\u05D5\u05D3 \u05D5\u05D4\u05DE\u05E1\u05E8 \u05D4\u05DD \u05E4\u05E8\u05E9\u05E0\u05D5\u05EA \u05D1\u05DC\u05D1\u05D3):" : kind === "name_domain" ? "\u05E2\u05E8\u05DB\u05D9 \u05D2\u05D9\u05DE\u05D8\u05E8\u05D9\u05D4 \u05D5\u05D1\u05D9\u05D8\u05D5\u05D9\u05D9\u05DD \u05E9\u05E9\u05D5\u05D5\u05D9\u05DD \u05DC\u05E9\u05DD \u05D5\u05DC\u05E8\u05DB\u05D9\u05D1\u05D9\u05D5, \u05DE\u05D4\u05DE\u05E0\u05D5\u05E2 (\u05E2\u05D5\u05D1\u05D3\u05D4; \u05D4\u05E9\u05EA\u05DE\u05E9 \u05E8\u05E7 \u05D1\u05D0\u05DC\u05D4 \u2014 \u05D4\u05E7\u05E8\u05D9\u05D0\u05D4 \u05D1\u05EA\u05D7\u05D5\u05DD \u05D5\u05D4\u05DE\u05E1\u05E8 \u05D4\u05DD \u05E4\u05E8\u05E9\u05E0\u05D5\u05EA \u05D1\u05DC\u05D1\u05D3):" : numReq ? "פרטים מאומתים (השתמש רק באלה):" : "\u05E2\u05D5\u05D1\u05D3\u05D5\u05EA \u05DE\u05D0\u05D5\u05DE\u05EA\u05D5\u05EA \u05DE\u05D4\u05DE\u05E0\u05D5\u05E2 (\u05D4\u05E9\u05EA\u05DE\u05E9 \u05E8\u05E7 \u05D1\u05D0\u05DC\u05D4):", structuredNameReflection = kind === "name_lab" && body?.operation === "normalized_reflection", structuredReflectionInstruction = structuredNameReflection ? `
+\u05DE\u05E6\u05D1 normalized_reflection: \u05D4\u05D7\u05D6\u05E8 JSON \u05EA\u05E7\u05D9\u05DF \u05D1\u05DC\u05D1\u05D3, \u05D1\u05DC\u05D9 Markdown \u05D5\u05D1\u05DC\u05D9 \u05D8\u05E7\u05E1\u05D8 \u05DE\u05E1\u05D1\u05D9\u05D1. \u05DE\u05D1\u05E0\u05D4: {"message":"\u05DE\u05E1\u05E8 \u05E4\u05E8\u05E9\u05E0\u05D9 \u05E2\u05DE\u05D5\u05E7 \u05D0\u05DA \u05DC\u05D0 \u05D0\u05D9\u05E9\u05D9/\u05E0\u05D1\u05D5\u05D0\u05D9","motifs":[{"key":"slug","label":"\u05DE\u05D5\u05D8\u05D9\u05D1 \u05D1\u05E2\u05D1\u05E8\u05D9\u05EA","summary":"\u05E1\u05D9\u05DB\u05D5\u05DD","finding_ids":["\u05E8\u05E7 \u05DE\u05D6\u05D4\u05D9\u05DD \u05E9\u05DE\u05D5\u05E4\u05D9\u05E2\u05D9\u05DD \u05D1\u05E1\u05D5\u05D2\u05E8\u05D9\u05D9\u05DD \u05D4\u05DE\u05E8\u05D5\u05D1\u05E2\u05D9\u05DD \u05D1\u05D7\u05D5\u05DE\u05E8"],"frame":{"essence":"\u05DE\u05D4\u05D5\u05EA","power":"\u05DB\u05D5\u05D7","shadow":"\u05E6\u05DC/\u05E1\u05D9\u05DB\u05D5\u05DF","balance":"\u05D0\u05D9\u05D6\u05D5\u05DF","action":"\u05DB\u05D9\u05D5\u05D5\u05DF \u05DE\u05E2\u05E9\u05D9"}}]}. \u05DE\u05D5\u05EA\u05E8 1-6 motifs. \u05DB\u05DC motif \u05D7\u05D9\u05D9\u05D1 \u05DC\u05D4\u05D9\u05E9\u05E2\u05DF \u05E2\u05DC finding_ids \u05E9\u05E1\u05D5\u05E4\u05E7\u05D5. \u05D0\u05DC \u05EA\u05DE\u05E6\u05D9\u05D0 \u05DE\u05D6\u05D4\u05D9\u05DD. \u05E7\u05DC\u05E3/\u05D8\u05D0\u05E8\u05D5\u05D8 \u05D0\u05D9\u05E0\u05D5 \u05D7\u05DC\u05E7 \u05DE\u05D4\u05E9\u05DC\u05D1 \u05D4\u05D6\u05D4.` : "", user = `\u05E1\u05D5\u05D2 \u05D4\u05E0\u05D9\u05EA\u05D5\u05D7: ${numReq ? NUMBER_READING_HINT : hint}
 
 ` + (subject ? `\u05D4\u05E0\u05D5\u05E9\u05D0: ${subject}
 ` : "") + (facts ? `${factsPrefix}
-${facts}
+${numReq ? readerFacts(facts) : facts}
 ` : "") + mtxFacts + (again ? `
 \u05D6\u05D5 \u05D1\u05E7\u05E9\u05D4 \u05DC\u05E7\u05E8\u05D9\u05D0\u05D4 *\u05E0\u05D5\u05E1\u05E4\u05EA* \u2014 \u05D4\u05D1\u05D0 \u05D6\u05D5\u05D5\u05D9\u05EA/\u05E8\u05D5\u05D1\u05D3 \u05D0\u05D7\u05E8 \u05DE\u05DE\u05D4 \u05E9\u05DB\u05D1\u05E8 \u05E0\u05D0\u05DE\u05E8.` : "") + structuredReflectionInstruction + `
 \u05DB\u05EA\u05D5\u05D1 \u05E0\u05D9\u05EA\u05D5\u05D7 \u05D1\u05E2\u05D1\u05E8\u05D9\u05EA \u05DC\u05E4\u05D9 \u05D7\u05D5\u05E7\u05D9 \u05D4\u05D1\u05E8\u05D6\u05DC. ${lengthRule}`, maxTokens = numReq ? numberReadingMaxTokens() : wantLong ? tier === "anon" ? 1200 : 3200 : isCollection ? 650 : kind === "name_destiny" ? 800 : kind === "name_domain" ? 700 : kind === "number" ? 1200 : 400, numOptions = numReq && effEngine !== "gemini" ? numberReadingModelOptions(numReq) : null, model = effEngine === "gemini" ? GEMINI_MODEL : numOptions ? numOptions.model : (holdReq ? !numDeep : body?.fast) ? FAST_MODEL : MODEL, permittedNumericTexts = nameReq ? [facts] : [subject, facts, mtxFacts], callModelRaw = (prompt) => effEngine === "gemini" ? runGemini(prompt, maxTokens, sys) : runClaude(model, prompt, maxTokens, sys, !!nameReq), nameLabels = nameReq ? nameReadingLabels(nameReq) : [], nameViolationsOf = (res) => {

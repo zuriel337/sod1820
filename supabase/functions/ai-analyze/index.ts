@@ -13,7 +13,7 @@ import { readElsRazielReadingContext, elsRazielReadingText } from "../_shared/el
 import { verifyFunctionalPreviewIdentity } from "../_shared/functionalPreviewIdentity.js";
 import { NAME_DOMAINS, NAME_READING_CONTRACT, NAME_READING_FLAG, NAME_READING_MAX_MODEL_CALLS, parseNameReadingRequest, loadNameReadingEvidence, formatNameReadingFacts, nameReadingAllowances, publicNameReadingEvidence, nameReadingViolations, nameReadingLabels, nameContentRetryInstruction, NAME_READING_QUOTA, NAME_READING_QUOTA_MESSAGES, nameReadingBudgetKey, nameReadingDailyLimit } from "../_shared/nameReading.js";
 import { readPersonalMemoryPolicy, gatePersonalContext, PERSONAL_MEMORY_CLOSED } from "../_shared/personalMemoryPolicy.js";
-import { NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit, numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences, numberReadingModelOptions, cleanNumberReading, numberContextFacts, NUMBER_READING_STYLE } from "../_shared/numberReading.js";
+import { NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit, numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences, numberReadingModelOptions, cleanNumberReading, numberContextFacts, NUMBER_READING_STYLE, NUMBER_READING_BASE, NUMBER_READING_HINT, readerFacts } from "../_shared/numberReading.js";
 import { numberPreview, readModelStream, streamNumberAnswer, wantsNumberStream } from "../_shared/numberStream.js";
 // ai-analyze — ניתוח AI גנרי. fast=true → Haiku (מהיר, לכלים אינטראקטיביים); אחרת Sonnet (עומק).
 // יושר: מפרש רק עובדות שסופקו, לא מחשב גימטריה, מפריד עובדה מפרשנות, בלי נבואות.
@@ -4582,7 +4582,7 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
       }
       // A number reading gets the context of its own number and the live count, and its own writing rules (ZURIEL 24.12.2026).
       if (numReq) {
-        sys += NUMBER_READING_STYLE;
+        sys = NUMBER_READING_BASE + NUMBER_READING_STYLE;
         mtxFacts = numberContextFacts(mtx, numReq.root, phraseCount);
       }
     }
@@ -4598,7 +4598,7 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
           ? "ערכי גימטריה וביטויים ששווים לשם ולרכיביו, מהמנוע (עובדה; השתמש רק באלה — האופי, הייעוד והמסר הם פרשנות בלבד):"
           : kind === "name_domain"
             ? "ערכי גימטריה וביטויים ששווים לשם ולרכיביו, מהמנוע (עובדה; השתמש רק באלה — הקריאה בתחום והמסר הם פרשנות בלבד):"
-            : "עובדות מאומתות מהמנוע (השתמש רק באלה):";
+            : numReq ? "פרטים מאומתים (השתמש רק באלה):" : "עובדות מאומתות מהמנוע (השתמש רק באלה):";
     const structuredNameReflection = kind === "name_lab" && body?.operation === "normalized_reflection";
     const structuredReflectionInstruction = structuredNameReflection
       ? "\nמצב normalized_reflection: החזר JSON תקין בלבד, בלי Markdown ובלי טקסט מסביב. מבנה: " +
@@ -4606,9 +4606,9 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
         "מותר 1-6 motifs. כל motif חייב להישען על finding_ids שסופקו. אל תמציא מזהים. קלף/טארוט אינו חלק מהשלב הזה."
       : "";
     const user =
-      `סוג הניתוח: ${hint}\n\n` +
+      `סוג הניתוח: ${numReq ? NUMBER_READING_HINT : hint}\n\n` +
       (subject ? `הנושא: ${subject}\n` : "") +
-      (facts ? `${factsPrefix}\n${facts}\n` : "") +
+      (facts ? `${factsPrefix}\n${numReq ? readerFacts(facts) : facts}\n` : "") +
       mtxFacts +
       (again ? "\nזו בקשה לקריאה *נוספת* — הבא זווית/רובד אחר ממה שכבר נאמר." : "") +
       structuredReflectionInstruction +
