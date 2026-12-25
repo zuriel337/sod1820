@@ -181,7 +181,9 @@ export const NUMBER_READING_BASE = "אתה פרשן עברי באתר גימטר
   "3. בלי נבואות, תאריכים עתידיים או טענות על אנשים חיים.\n" +
   "4. אם אין קשר אמיתי בין הביטויים, אמור זאת ביושר.\n" +
   "5. אל תספר מה אמרו חז״ל, המסורת או חוקרים אם זה לא כתוב בבקשה. על פסוק אמור רק מה שלשונו אומרת.\n" +
-  "6. ביטוי שכתוב לידו (בשיטת …) שווה למספר רק בשיטה ההיא: כשאתה מזכיר אותו, אמור באיזו שיטה.";
+  "6. ביטוי שכתוב לידו (בשיטת …) שווה למספר רק בשיטה ההיא: כשאתה מזכיר אותו, אמור באיזו שיטה.\n" +
+  "7. החשבון ולשון הפסוק הם עובדה. מה שמסומן ברקע כפרשנות או כקשר מחקרי מוצע איננו עובדה: אם אתה מביא אותו, אמור באותו משפט שזו פרשנות או הצעה.\n" +
+  "8. ביטוי הוא צירוף מילים ששווה למספר, גם כשהוא נשמע כקביעה על אדם, על אירוע או על הבטחה: מזכירים אותו כביטוי, לא מאשרים את תוכנו ולא מתארים אדם שנזכר בו.";
 
 // Added to the system prompt of a number reading only.
 export const NUMBER_READING_STYLE = "\n\nסגנון חובה לניתוח מספר:\n" +
@@ -233,20 +235,49 @@ const NR_OTHER_ALPHABET = /(?![\p{Script=Hebrew}])\p{L}/u;
 // The context call cuts a definition at 300 characters, often inside a word: only whole sentences go to the model (25.12.2026).
 const NR_CANON_CUT = 300;
 const nrWholeSentences = (raw) => (String(raw ?? "").length < NR_CANON_CUT ? String(raw ?? "") : String(raw).slice(0, Math.max(String(raw).lastIndexOf("\n"), String(raw).lastIndexOf(". ") + 1, 0))).trim();
+// A note reaches only the numbers it declares it is about ("value:45,111 · …"). One that declares a context without a value is an internal work note.
+// A note read without its context (the context call) must at least name the number.
+const nrNoteAbout = (d, root) => {
+  if (d?.context === undefined) return nrHasNumber(d?.content, root);
+  const declared = /value:\s*(\d+(?:\s*,\s*\d+)*)/.exec(String(d.context ?? ""))?.[1];
+  return !!declared && declared.split(",").some((n) => Number(n) === Number(root));
+};
+// The lanes a reader is told apart, under the names the revelation axis uses (verified gematria · interpretation · proposed research link); what may be
+// called a fact is truth_axes_foundation_law: an engine equality and the words of a verse. A claim is never a fact because its sum is right.
+const NR_LANE_LABEL = /^[•*-]?\s*(עובדה|פירוש|פרשנות|רמז)\s*(?:\([^)]*\))?\s*:\s*/u;
+export function numberNoteLanes(text) {
+  const sum = [], read = [];
+  let lane = null;
+  for (const raw of String(text ?? "").split("\n")) {
+    let line = raw.replace(/\s*\([^()]*[A-Za-z][^()]*\)/g, "").trim();
+    const label = NR_LANE_LABEL.exec(line);
+    if (label) { lane = label[1] === "עובדה" ? sum : read; line = line.slice(label[0].length); }
+    else if (lane === null) { lane = /^(?:פרשנות|פירוש|רמז)/u.test(line) ? read : sum; line = line.replace(/^(?:הגדרה|פרשנות|פירוש|רמז)\s*[:—]\s*/u, ""); }
+    line = line.replace(/^[•*-]\s*/u, "").trim();
+    if (line.length > 2) lane.push(line);
+  }
+  return { sum, read };
+}
+
 export function numberContextFacts(ctx, root, publishedCount) {
   const c = ctx?.canonical || {}, parts = [], rows = (v) => (Array.isArray(v) ? v : []);
   const readable = (t) => readerCanonText(t).trim();
   if (Number.isSafeInteger(publishedCount) && publishedCount >= 0) {
     parts.push(publishedCount ? `כמה ביטויים שווים למספר: ${publishedCount} ביטויים שערכם הרגיל ${root}.` : `עדיין לא פורסם ביטוי שערכו הרגיל ${root}.`);
   }
-  const defs = rows(c.definitions).map((d) => nrWholeSentences(d?.content)).filter((t) => nrHasNumber(t, root))
-    .map((t) => readable(t.replace(NR_FROZEN_COUNT, ""))).filter((t) => t.length > 2);
-  if (defs.length) parts.push("הגדרות:\n" + defs.map((t) => "• " + t).join("\n"));
+  const lanes = { sum: [], read: [], link: [] };
+  for (const note of rows(c.definitions).filter((d) => nrNoteAbout(d, root))) {
+    const { sum, read } = numberNoteLanes(readable(nrWholeSentences(note.content).replace(NR_FROZEN_COUNT, "")));
+    lanes.sum.push(...sum); lanes.read.push(...read);
+  }
   // A label in another alphabet is left out: the model copies what it is given, and the reading is Hebrew only.
   const graph = rows(c.graph).map((g) => readable(g?.label)).filter((t) => t && t !== String(root) && !NR_OTHER_ALPHABET.test(t));
-  if (graph.length) parts.push("קשרים נוספים: " + graph.join(" · "));
-  const engraved = rows(c.engraved_facts).map((e) => readable(e?.statement)).filter(Boolean).slice(0, 5);
-  if (engraved.length) parts.push("עובדות נוספות: " + engraved.join(" · "));
+  // A recorded research statement is a proposal, whatever it was filed as. One with another alphabet is a working note and stays out.
+  const engraved = rows(c.engraved_facts).map((e) => readable(e?.statement)).filter((t) => t && !NR_OTHER_ALPHABET.test(t)).slice(0, 5);
+  lanes.link.push(...graph, ...engraved);
+  for (const [key, title] of [["sum", "גימטריה מאומתת (שוויון ערכים בלבד):"], ["read", "פרשנות (משמעות שניתנה לדברים, לא עובדה):"], ["link", "קשר מחקרי מוצע (הצעה, לא הוכחה):"]]) {
+    if (lanes[key].length) parts.push(title + "\n" + lanes[key].map((t) => "• " + t).join("\n"));
+  }
   if (!parts.length) return "";
   return ("\n\nרקע לכותב, הקורא לא רואה אותו (רעיון שאתה מביא ממנו, הצג אותו במלואו):\n" + parts.join("\n")).slice(0, 1400);
 }

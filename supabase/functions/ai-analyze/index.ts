@@ -1207,6 +1207,16 @@ async function numberReadingMaterial(request: any, context = ""): Promise<{ fact
   };
 }
 // The live count of the number page's own list (getValuePhrasesPage: verified, published, regular method). A failed read is null: no count is stated at all.
+async function publishedNumberNotes(): Promise<any[] | null> {
+  if (!SB_URL || !SB_SVC) return null;
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/researcher_definitions?select=content,context&status=in.(applied,ai_replied)&context=ilike.*value:*&order=created_at.desc&limit=200`,
+      { headers: svcHeaders(), signal: AbortSignal.timeout(4000) });
+    const rows = r.ok ? await r.json() : null;
+    return Array.isArray(rows) ? rows : null;
+  } catch { return null; }
+}
+
 async function publishedPhraseCount(root: number): Promise<number | null> {
   if (!SB_URL || !SB_SVC) return null;
   try {
@@ -4577,9 +4587,10 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
     if (kind !== "contact_triage" && !nameReq) {
       const mtxSpanId = crypto.randomUUID();
       const mtxStartedAt = new Date().toISOString();
-      const [mtx, phraseCount] = await Promise.all([
+      const [mtx, phraseCount, notes] = await Promise.all([
         fetchMetatronContext(subject, subject || facts.slice(0, 120), (numReq ? !numDeep : body?.fast) ? "site-analyze-fast" : "site-analyze"),
         numReq ? publishedPhraseCount(numReq.root) : null,
+        numReq ? publishedNumberNotes() : null,
       ]);
       const mtxEndedAt = new Date().toISOString();
       await recordOperationalSpan(activeTrace, {
@@ -4612,7 +4623,9 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
       if (numReq) {
         sys = NUMBER_READING_BASE + numberReadingStyle(numReq);
         // The short reading is not told how many phrases there are (it misstated the count); "none published yet" is still said.
-        numContext = numberContextFacts(mtx, numReq.root, numDeep || phraseCount === 0 ? phraseCount : null);
+        // The context call hands the five newest notes to every number; the notes are read with the number each declares, and chosen by it.
+        const noteContext = notes ? { canonical: { ...(mtx?.canonical || {}), definitions: notes } } : mtx;
+        numContext = numberContextFacts(noteContext, numReq.root, numDeep || phraseCount === 0 ? phraseCount : null);
         const material = await numberReadingMaterial(numReq, numContext);
         facts = material.facts;
         numVerses = material.verses;

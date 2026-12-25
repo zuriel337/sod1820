@@ -12,7 +12,7 @@ import { NAME_READING_CONTRACT, nameReadingBudgetKey } from "../supabase/functio
 import {
   NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_SURFACE, NUMBER_READING_LIMITS, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES,
   NUMBER_READING_CUT_NOTE, numberReadingBudgetKey, numberReadingDailyLimit, numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences,
-  cleanNumberReading, numberContextFacts, rankReadingPhrases, NUMBER_READING_STYLE, readerCanonText, readerFacts,
+  cleanNumberReading, numberContextFacts, numberNoteLanes, rankReadingPhrases, NUMBER_READING_STYLE, readerCanonText, readerFacts,
 } from "../supabase/functions/_shared/numberReading.js";
 import { buildAiFacts } from "../src/lib/aiAnalysis.js";
 
@@ -444,7 +444,7 @@ test("the answers that failed on 25.12.2026 no longer reach the reader with syst
 test("a definition cut by the context call reaches the model as whole sentences with a clean title", () => {
   const cut = `הגדרת צוריאל — צמח = 358:\nבריבוע מדורג צמח הוא 358. ${"המשך ".repeat(60)}`.slice(0, 300);
   const out = numberContextFacts({ canonical: { definitions: [{ content: cut }] } }, 358, null);
-  assert.match(out, /• הגדרה: צמח = 358:\nבריבוע מדורג צמח הוא 358\./);
+  assert.match(out, /• צמח = 358:\n• בריבוע מדורג צמח הוא 358\./);
   assert.doesNotMatch(out, /המשך|הגדרת/);
 });
 
@@ -601,4 +601,18 @@ test("handler: canonical verses and phrase methods reach the model; a verse mark
   assert.ok(!res.analysis.includes("הגיבור של הדור"), "a claim about a verse with no mark and no quotation goes");
   assert.equal(world.verseReads.length, 1);
   assert.ok(!decodeURIComponent(world.verseReads[0]).includes("בשיטת"), "the method label is not part of the phrase that is searched");
+});
+
+test("the background: a note reaches only the number it declares, a reading is never filed as a fact, a work note stays out", () => {
+  const notes = [
+    { context: "value:358 · צמח", content: "הגדרת צוריאל — צמח = 358:\nעובדה (מאומת במנוע): צ=90 · צמ=130 · צמח=138.\nפירוש (צוריאל): צמח צומח בשלבים." },
+    { context: "שיטה חדשה", content: "בקשת שיטה: יום משיח = 130." },
+  ];
+  assert.equal(numberContextFacts({ canonical: { definitions: notes } }, 130, null), "", "130 inside a note about 358, or inside a work note, is not about 130");
+  const out = numberContextFacts({ canonical: { definitions: notes, engraved_facts: [{ statement: "358 research note. ZURIEL interpretation: x" }], graph: [{ type: "convergence", label: "358 — נחש = משיח" }] } }, 358, null);
+  assert.match(out, /גימטריה מאומתת \(שוויון ערכים בלבד\):\n• צמח = 358:\n• צ=90/);
+  assert.match(out, /פרשנות \(משמעות שניתנה לדברים, לא עובדה\):\n• צמח צומח בשלבים\./);
+  assert.match(out, /קשר מחקרי מוצע \(הצעה, לא הוכחה\):\n• 358 — נחש = משיח/);
+  assert.doesNotMatch(out, /ZURIEL|צוריאל|research/);
+  assert.deepEqual(numberNoteLanes("פרשנות: צומת 358:\n• נחש = נ + חש").sum, []);
 });
