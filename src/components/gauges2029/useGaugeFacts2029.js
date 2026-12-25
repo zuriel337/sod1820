@@ -14,9 +14,12 @@ export function useGaugeFacts(screen, { readers, value = null, open = false, pre
     let live = true; setParts(null);
     (async () => {
       const read = keys => readAll(readers, keys, spec.scope, value);
+      // `later`: the slow answers of a wide board. They leave together with the first ones and join when they land, so a slow answer never holds a quick one.
+      const later = (spec.later || []).map(key => read([key]));
       let got = { screen, value, now: new Date().toISOString().slice(0, 7), ...await read(spec.reads) };
       if (live && before.current) got = await before.current(got, read);
       if (live) setParts(got);
+      for (const one of later) one.then(part => { if (live) setParts(now => now && { ...now, ...part }); });
     })();
     return () => { live = false; };
   }, [spec, readers, screen, value]);
@@ -28,5 +31,5 @@ export function useGaugeFacts(screen, { readers, value = null, open = false, pre
     readAll(readers, spec.more, spec.scope, value).then(got => { if (live) setParts(now => now && { ...now, ...got }); });
     return () => { live = false; };
   }, [open, ready, spec, readers, value]);
-  return { spec, facts: useMemo(() => (parts ? gaugeFacts(parts) : null), [parts]) };
+  return { spec, waiting: parts ? (spec?.later || []).filter(key => !(key in parts)) : [], facts: useMemo(() => (parts ? gaugeFacts(parts) : null), [parts]) };
 }

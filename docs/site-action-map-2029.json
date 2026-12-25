@@ -5724,6 +5724,7 @@
     "claim_my_founding_grants",
     "claim_research_lead",
     "claim_wa_activity_credits",
+    "community_rhythm_v1",
     "convergences_for_author",
     "discovery_center_feed_v1",
     "discovery_center_stats_v1",
@@ -5733,6 +5734,8 @@
     "link_visitor_identity",
     "notification_prefs_guest_get_v1",
     "record_referral",
+    "research_findings_list_v1",
+    "research_findings_v1",
     "research_open_activity_2029",
     "research_pulse_2029",
     "research_state_apply_ops_v1",
@@ -5746,6 +5749,9 @@
     "users.update"
    ],
    "buttons": [
+    "לנסות שוב",
+    "לסגור את ההיכל",
+    "סגירה",
     "פתח בדף המספר",
     "תלת־ממד"
    ],
@@ -5758,9 +5764,10 @@
     "test/public-menu-sections-2029.test.mjs",
     "test/pulse-shape-contract-2029.test.mjs",
     "test/reliability-measurement-20261127.test.mjs",
+    "test/spatial-scene-v1-m1.test.mjs",
     "test/stats-no-jump-2029.test.mjs",
     "test/stats-recent-meter-2029.test.mjs",
-    "test/weekly-trend-2029.test.mjs"
+    "test/stats-royal-337.test.mjs"
    ]
   },
   {
@@ -11469,13 +11476,38 @@
     "test/public-reading-full-account-transport.test.mjs"
    ]
   },
+  "community_rhythm_v1": {
+   "routes": [
+    "/stats"
+   ],
+   "tests": [
+    "test/research-metrics-2029.test.mjs"
+   ]
+  },
+  "research_findings_list_v1": {
+   "routes": [
+    "/stats"
+   ],
+   "tests": [
+    "test/research-metrics-2029.test.mjs"
+   ]
+  },
+  "research_findings_v1": {
+   "routes": [
+    "/stats"
+   ],
+   "tests": [
+    "test/research-metrics-2029.test.mjs"
+   ]
+  },
   "research_open_activity_2029": {
    "routes": [
     "/stats"
    ],
    "tests": [
     "test/open-activity-2029.browser.mjs",
-    "test/open-activity-2029.test.mjs"
+    "test/open-activity-2029.test.mjs",
+    "test/stats-royal-337.test.mjs"
    ]
   },
   "get_category_videos": {
@@ -12022,9 +12054,9 @@
   "services": {
    "routes": 9,
    "routesWithAnyTest": 9,
-   "rpcs": 27,
+   "rpcs": 30,
    "tableWrites": 5,
-   "buttonLabels": 13
+   "buttonLabels": 16
   },
   "ciphers": {
    "routes": 4,
