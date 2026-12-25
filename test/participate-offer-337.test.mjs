@@ -68,7 +68,7 @@ test('wiring: a member, a save made in this view, a lazy part, no static supabas
   assert.match(part, /auth\.user\.is_anonymous !== true/);
   assert.match(part, /import\("\.\.\/\.\.\/lib\/supabase\.js"\)/);
   assert.doesNotMatch(part, /^import[^\n]*supabase/m, 'the client is loaded only when the invitation is about to be checked');
-  assert.match(part, /softOfferShown\("participate"\)/);
+  assert.match(part, /claimOffer\("participate", \{ place \}\)/);   // the visit and the gap are claimed through the one decision (offerDecision2029.js)
   assert.match(card, /data-action-id="offer\.participate"/);
   assert.match(card, /offer\.later[\s\S]*offer\.off/, 'the same two ways to decline');
   assert.match(card, /navigate\(target\.href\)/);
