@@ -110,6 +110,9 @@ test("topic: tag or explicit word is included, a weak word is only a suggestion"
   assert.equal(topicMatch2029({ tags: ["מספרי לוטו"], name: "", description: "" }, lotto), "core");
   assert.equal(topicMatch2029({ tags: [], name: "", description: "זכה בלוטו" }, lotto), "core");
   assert.equal(topicMatch2029({ tags: [], name: "", description: "בהגרלה של אתמול" }, lotto), "suggested");
+  assert.equal(topicMatch2029({ tags: [], name: "המספר היומי שיצא היום בפיס", description: "787 = תשפ\"ז" }, lotto), "core");
+  assert.equal(topicMatch2029({ tags: [], name: "", description: "עלון מפעל הפיס" }, lotto), "core");
+  for (const text of ["הודעה בקבוצת הפיסבוק", "הפיסקה האחרונה"]) assert.equal(topicMatch2029({ tags: [], name: "", description: text }, lotto), null);
   assert.equal(topicMatch2029({ tags: [], name: "רכבת", description: "" }, lotto), null);
 });
 

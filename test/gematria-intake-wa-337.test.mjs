@@ -10,7 +10,7 @@ const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const ingest = read("supabase/functions/wa-channel-ingest/index.ts");
 
 test("the server reads claims with the site's own extractor: the packaged file is exactly what the source builds", async () => {
-  assert.equal(read(BUNDLE), await bundleGematriaIntake());
+  assert.ok(read(BUNDLE) === await bundleGematriaIntake(), "the source changed: run node scripts/package-gematria-intake.mjs");
   const packed = await import("../" + BUNDLE);
   for (const text of ["התגלות = 1237 במסתתר", "*תיקון כל התיקונים* = 1237", "בוקר טוב לכולם", "787 גדול"]) assert.deepEqual(packed.intakeClaims(text), source.intakeClaims(text));
 });

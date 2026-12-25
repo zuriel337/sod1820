@@ -15,7 +15,7 @@ export const TREASURY_SETS_2029 = Object.freeze([
 // נושאים שנשענים על תגיות קיימות. "core" = תגית או מילה מפורשת; "maybe" = הצעה לאישור בלבד.
 export const TREASURY_TOPICS_2029 = Object.freeze([
   Object.freeze({ key: "lotto", title: "לוטו", tags: ["לוטו", "מספרי לוטו"],
-    core: /לוטו|מפעל הפיס/u, maybe: /הגרלה|הגרלת|חיש.?גד|בפיס/u }),
+    core: /לוטו|(?<![א-ת])[בהו]?הפיס(?![א-ת])|(?<![א-ת])ו?בפיס(?![א-ת])/u, maybe: /הגרלה|הגרלת|חיש.?גד/u }),
   Object.freeze({ key: "aviation", title: "תעופה", tags: ["מטוס", "FZ1073", "Flydubai"],
     core: /מטוס|תעופה|טיסה|FZ1073/u, maybe: /נתב.ג|אל.על/u }),
 ]);
