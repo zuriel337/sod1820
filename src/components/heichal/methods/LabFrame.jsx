@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import foundation from "../../experience2029/royal2029.css?inline";
 import writing from "../writing.css?inline";
+import scroll from "../scroll337.css?inline";
 import { OWNER_HALL } from "../../../lib/publicLaunch2029.js";
 import { useExperienceMode } from "../../../lib/experiencePreset2029.js";
 import { methodLabel } from "../../../lib/gematria.js";
@@ -25,7 +26,7 @@ export default function LabFrame({ on, space, word, title, light, again, onSubje
   const { context } = useResearch(), places = useRef({}), before = useRef(); before.current = context;
   const place = () => { const mine = places.current[`${word}|${space}`], held_ = heldSubject(before.current); return mine || (held_?.word === plain(word) ? held_.locator : null) || undefined; };
   const post = message => frame.current?.contentWindow?.postMessage(message, "*");
-  useEffect(() => { if (!loaded) return; const tokens = getComputedStyle(frame.current); post({ kind: "royal337", light, mode, foundation: foundation + writing, room: roomColours(frame.current, light), palette: Object.fromEntries(Array.from(tokens).filter(k => /^--s29-[\w-]+$/.test(k)).map(k => [k, tokens.getPropertyValue(k)])) }); }, [loaded, light, mode]);
+  useEffect(() => { if (!loaded) return; const tokens = getComputedStyle(frame.current); post({ kind: "royal337", light, mode, foundation: foundation + writing + scroll, room: roomColours(frame.current, light), palette: Object.fromEntries(Array.from(tokens).filter(k => /^--s29-[\w-]+$/.test(k)).map(k => [k, tokens.getPropertyValue(k)])) }); }, [loaded, light, mode]);
   const ask = () => { clearTimeout(late.current); setNow(null); onCalc?.(null); held.current = null; told.current = false; fail(false); post({ kind: "royal-subject", word, space, locator: place() }); late.current = setTimeout(() => fail(true), 8000); };
   // Asked once for each subject and room. Coming back to a room that was already open finds it as it was left.
   useEffect(() => { const key = `${word}|${space}|${again}`; if (!on || !loaded || !word || asked.current === key) return; asked.current = key; ask(); }, [on, loaded, word, space, again]); // eslint-disable-line
@@ -45,7 +46,7 @@ export default function LabFrame({ on, space, word, title, light, again, onSubje
   const other = now && now.expression.replace(/\s+/g, " ").trim() !== word && ["letters", "space"].includes(space);
   return <div className="on-lab">
     {!ready && !failed && <Clock key={space}>פותח את {title}</Clock>}{failed && <p role="alert" className="pa-wait">המעבדה לא קיבלה את הנושא. <button type="button" className="en-quiet" onClick={ask}>נסו שוב</button></p>}
-    <iframe ref={frame} title={title} data-ready={ready || undefined} sandbox="allow-scripts allow-forms" src={`/royal337/heichal-${OWNER_HALL ? "v20" : "lab"}.html?activity=letters`} onLoad={() => { load(true); post({ kind: "royal-ready" }); }} />
+    <iframe ref={frame} title={title} data-ready={ready || undefined} sandbox="allow-scripts allow-forms" src={`/royal337/heichal-${OWNER_HALL ? "v20" : "lab"}.html?activity=letters`} onLoad={() => { load(true); post({ kind: "royal-ready" }); import("../methodSeals.js").then(m => post({ kind: "hall-seals", seals: m.methodSeals() })).catch(() => {}); }} />
     {now && ["letters", "space"].includes(space) && <p className="on-now"><span>{now.expression}, {methodLabel(now.method)}</span><b>{fmt(now.resultValue)}</b><button type="button" onClick={() => result(now, true)}>חלונית המספר</button><button type="button" onClick={() => result(now, false)}>דף המספר</button>{other && <button type="button" onClick={() => onSubject(now.expression)}>לחקור את זה בכל המרחבים</button>}</p>}
   </div>;
 }

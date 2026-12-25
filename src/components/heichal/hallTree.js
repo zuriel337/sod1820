@@ -4,12 +4,14 @@ export const RELATIONS = { mentions: "אזכור", contains: "מכיל", contain
 const times = (a, b) => ({ 10: "פי עשרה", 100: "פי מאה", 1000: "פי אלף" })[Math.max(a, b) / Math.min(a, b)];
 // A topic that an engine gathered by itself was published, but nobody checked it as a link; it is only recorded.
 const gathered = topic => /^מנוע(?=\s|$)/.test(topic.created_by || "");
+// A guess, a question or a link that the engine did not confirm can be approved to be published and still nobody verified it: it stays with the proposals.
+const CHECK = "קשר לבדיקה", sure = f => f.humanGateVerified && !["השערה", "שאלת מחקר"].includes(f.kindLabel) && (f.kindLabel !== CHECK || f.storedEngineVerified === true);
 const short = text => { const t = String(text || "").replace(/\s+/g, " ").trim(); return t.length > 120 ? `${t.slice(0, 118).replace(/\s\S*$/, "")}…` : t; };
 const inside = href => (typeof href === "string" && /^\/(?!\/)/.test(href) ? href : null);
 const hrefOf = node => (node.type === "number" && /^\d{1,15}$/.test(node.label) ? `/number/${Number(node.label)}` : inside(node.href));
 
 export function treeOf(number, { topics = [], findings = [], graph = [] }) {
-  const one = row => ({ key: row.id, label: short(row.statement), href: inside(row.canonicalFindingHref) || inside(row.href), say: row.attributionLabel || "" });
+  const one = row => ({ key: row.id, label: short(row.title), href: inside(row.findingHref) || inside(row.href), say: [sure(row) && row.kindLabel === CHECK ? "" : row.kindLabel, row.contributor].filter(Boolean).join(" · ") });
   const topic = (t, say) => ({ key: `topic:${t.slug}`, label: short(t.title), href: `/topic/${encodeURIComponent(t.slug)}`, say });
   const [anchor, ...links] = graph, seen = new Set(), recorded = topics.filter(gathered).map(t => topic(t, "נושא שנאסף אוטומטית"));
   for (const link of links) {
@@ -19,7 +21,7 @@ export function treeOf(number, { topics = [], findings = [], graph = [] }) {
     recorded.push({ key: r.id, label: short(far.label), href: hrefOf(far), say: (r.relationType === "scale_x10" && times(number, Number(far.label))) || RELATIONS[r.relationType] });
   }
   return {
-    verified: [...topics.filter(t => !gathered(t)).map(t => topic(t, "נושא שאושר")), ...findings.filter(f => f.humanGateVerified).map(one)],
-    waiting: findings.filter(f => !f.humanGateVerified).map(one), recorded,
+    verified: [...topics.filter(t => !gathered(t)).map(t => topic(t, "נושא שאושר")), ...findings.filter(sure).map(one)],
+    waiting: findings.filter(f => !sure(f)).map(one), recorded,
   };
 }

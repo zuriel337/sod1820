@@ -456,6 +456,7 @@ import { focusPatch } from "../lib/research/hallFocus2029.js";
 import "../components/heichal/lab.css";
 import foundation from "../components/experience2029/royal2029.css?inline";
 import writing from "../components/heichal/writing.css?inline";
+import scroll from "../components/heichal/scroll337.css?inline";
 
 // Keep the lab's own opaque return point only for this tab and history entry.
 // Never put its expression or journey in links, storage or network requests.
@@ -523,7 +524,7 @@ export function RoyalHeichalPreview({canonical=false}) {
     if (!frame.current) return;
     const tokens = getComputedStyle(frame.current);
     const palette = Object.fromEntries(Array.from(tokens).filter(k => /^--s29-[\w-]+$/.test(k)).map(k => [k,tokens.getPropertyValue(k)]));
-    frame.current.contentWindow.postMessage({kind:"royal337",light,mode,foundation:foundation+writing,palette,room:roomColours(frame.current,light)},"*");
+    frame.current.contentWindow.postMessage({kind:"royal337",light,mode,foundation:foundation+writing+scroll,palette,room:roomColours(frame.current,light)},"*");
   }, [light,mode]);
   useEffect(sync,[sync,lab]);
   React.useLayoutEffect(()=>{
@@ -635,11 +636,12 @@ export function RoyalHeichalPreview({canonical=false}) {
     {v20 && total==null && <HallKeep2029 thing={held?.lab===id20?held.thing:null} at={held?.lab===id20?held.at:""} title={labTitle+" · היכל המחקר"}/>}
     {/* What the room is doing stands over the empty document and takes no line of its own, so nothing moves when the document arrives. */}
     <div className="hall-opening">{!arrived ? <CanonicalProgress compact title={"פותחים את "+labTitle} /> : (notice || !ready) && <p role="status">{notice || "מאמת את הבחירה בהיכל…"}</p>}</div>
-    <iframe ref={frame} aria-hidden={!ready} tabIndex={ready ? undefined : -1} style={ready ? undefined : {opacity:0,pointerEvents:"none"}} title={labTitle} sandbox="allow-scripts allow-forms"
+    <iframe key={activity} ref={frame} aria-hidden={!ready} tabIndex={ready ? undefined : -1} style={ready ? undefined : {opacity:0,pointerEvents:"none"}} title={labTitle} sandbox="allow-scripts allow-forms"
       src={v20 ? "/royal337/heichal-"+(OWNER_HALL ? "v20" : "lab")+".html?activity="+activity : "/royal337/heichal-v14.html"} onLoad={()=>{
         setArrived(true);
         const point=view?.read("heichal",entryKey)?.point;
         sync();
+        if(["letters","space"].includes(activity)){const paper=frame.current.contentWindow;import("../components/heichal/methodSeals.js").then(m=>paper.postMessage({kind:"hall-seals",seals:m.methodSeals()},"*")).catch(()=>{})}
         if(point) frame.current.contentWindow.postMessage({kind:"v14-restore",point},"*");
         else if(source) frame.current.contentWindow.postMessage({kind:"royal-seed",
           expression:source.text,method:source.key,label:methodLabel(source.key),branch:source.choice?.branch,

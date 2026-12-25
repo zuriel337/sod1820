@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { continues, focusPatch, heldSubject, labFor, plain, toLab } from "../src/lib/research/hallFocus2029.js";
 import { treeOf } from "../src/components/heichal/hallTree.js";
+import { projectPublicResearchFinding } from "../src/lib/research/worldZviApprovedFindings2029.js";
 
 const read = file => readFileSync(new URL(`../${file}`, import.meta.url), "utf8"), files = dir => readdirSync(new URL(`../${dir}`, import.meta.url), { recursive: true }).filter(f => /\.jsx?$/.test(f)).map(f => `${dir}/${f}`);
 const LAB = "heichal/משיח מוצפן בתורה/0/3/1.4", value = { expression: "אור", method: "רגיל", resultValue: 207 }, stand = { href: "/heichal?lab=gatam", entry: "e2", room: "גת״ם" };
@@ -36,9 +37,12 @@ test("every page hands its research to a laboratory in one way, with the exact w
 });
 test("the one tree is shown in three separate kinds, and what the system wrote for itself is not a link", () => {
   const edge = (id, relationType, far) => ({ projection: { relations: [{ id, relationType, fromNodeId: "n", toNodeId: far.id, from: { id: "n", label: "1237", type: "number" }, to: far }] } });
-  const tree = treeOf(1237, { topics: [{ slug: "a b", title: "נושא" }, { slug: "gapfill-1237", title: "1237, 25 ביטויים", created_by: "מנוע · gap-fill" }], findings: [{ id: "1", statement: "מאומת", humanGateVerified: true, canonicalFindingHref: "/world?finding=1" }, { id: "2", statement: "ממתין", humanGateVerified: false, href: "https://x.invalid" }],
+  // The findings pass through the site's own projection, so a field that it does not give cannot stand here by mistake.
+  const idOf = n => `00000000-0000-4000-8000-00000000000${n}`, finding = (n, statement, status, kind = "observation") => projectPublicResearchFinding({ id: idOf(n), statement, status, contributor: "חוקר", kind, privacy_scope: "public", meta: {}, created_at: "2026-12-25T00:00:00Z" }, { sourceRef: `posts:${n}` });
+  const tree = treeOf(1237, { topics: [{ slug: "a b", title: "נושא" }, { slug: "gapfill-1237", title: "1237, 25 ביטויים", created_by: "מנוע · gap-fill" }], findings: [finding(1, "מאומת", "approved"), finding(2, "ממתין", "candidate"), finding(4, "ייתכן", "approved", "hypothesis"), finding(5, "לא נבדק", "approved", "relation"), { ...finding(6, "קשר שחושב", "approved", "relation"), storedEngineVerified: true }, { ...finding(3, "קישור זר", "candidate"), findingHref: "", href: "https://x.invalid" }],
     graph: [{ identity: { sourceIdentity: { nodeId: "n" } } }, edge("e1", "scale_x10", { id: "m", type: "number", label: "12370" }), edge("e2", "demand_signal", { id: "d", type: "system", label: "ביקוש" }), edge("e3", "mentions", { id: "s", type: "system", label: "מערכת" }), edge("e4", "equals", { id: "w", type: "entity", label: "מושיע" }), edge("e5", "related", { id: "w", type: "entity", label: "מושיע" })] });
-  assert.deepEqual(tree.verified.map(x => x.href), ["/topic/a%20b", "/world?finding=1"]); assert.deepEqual(tree.waiting.map(x => [x.label, x.href]), [["ממתין", null]]);
+  assert.deepEqual(tree.verified.map(x => x.href), ["/topic/a%20b", `/world?finding=${idOf(1)}`, `/world?finding=${idOf(6)}`]); assert.deepEqual([tree.verified[1].label, tree.verified[1].say], ["מאומת", "תצפית · חוקר"]); assert.equal(tree.verified[2].say, "חוקר");
+  assert.deepEqual(tree.waiting.map(x => [x.label, x.href]), [["ממתין", `/world?finding=${idOf(2)}`], ["ייתכן", `/world?finding=${idOf(4)}`], ["לא נבדק", `/world?finding=${idOf(5)}`], ["קישור זר", null]]);
   assert.deepEqual(tree.recorded.map(x => [x.label, x.href, x.say]), [["1237, 25 ביטויים", "/topic/gapfill-1237", "נושא שנאסף אוטומטית"], ["12370", "/number/12370", "פי עשרה"], ["מושיע", null, "שוויון מתועד"]]);
   const far = label => treeOf(500, { graph: [{ identity: { sourceIdentity: { nodeId: "n" } } }, edge("e", "scale_x10", { id: "z", type: "number", label })] }).recorded[0].say; assert.deepEqual(["5", "50", "500000", "7"].map(far), ["פי מאה", "פי עשרה", "פי אלף", "אותן ספרות, עם אפסים"], "five and five hundred are not ten times");
   const view = read("src/components/heichal/HallTree2029.jsx"); for (const say of ["קשרים מאומתים", "הצעות קשר", "רישום של קשר אינו אימות שלו"]) assert.match(view, new RegExp(say)); assert.doesNotMatch(view, /\.insert\(|\.upsert\(|\.update\(|localStorage/);
