@@ -435,7 +435,7 @@ export function nowTodayBand(models, now = Date.now(), timeZone = "Asia/Jerusale
 // update stands first, i.e. rightmost in the RTL row; this replaces the fixed kind order of 11.11). A known public group with nothing in the
 // window is still listed (an honest empty state, never hidden), after the sources that have rows. Every choice says what KIND of source it
 // is. Built from the loaded rows only; a row without a valid time never moves its source forward.
-export const NOW_SOURCE_KIND_LABEL = Object.freeze({ group: "קבוצה", channel: "ערוץ", series: "סדרה", site: "פרסומי האתר" });
+export const NOW_SOURCE_KIND_LABEL = Object.freeze({ group: "קהילה", channel: "ערוץ", series: "סדרה", site: "פרסומי האתר" });
 const SITE_SOURCE_LABEL = Object.freeze({ "site:posts": "פרסומי האתר", "site:reality": "זרם המציאות", "site:els": "הצופן התנ״כי", "site:other": "עוד מהאתר" });
 const KNOWN_GROUPS = Object.freeze(["torat-haremez"]); // «כי לה׳ המלוכה — גימטריות» hidden from "עכשיו" (ZURIEL 19.11.2026, NOW_HIDDEN_GROUPS)
 const KIND_ORDER = Object.freeze(["group", "channel", "series", "site"]);
