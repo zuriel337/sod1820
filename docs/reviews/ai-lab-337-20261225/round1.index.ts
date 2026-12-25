@@ -2,7 +2,7 @@
 // Not for production; ai-analyze is not touched. 30 fixed requests, built from the branch's own handler; the caller sends only a case name and the lab token.
 // Each case runs once per instance. Cost is counted from the providers' usage, and a call that could pass the ceiling of 60 agorot is not sent
 // (all cases together cost at most 39.9 agorot). Deployed with verify_jwt on; no tools, no search, no database, no storage, no quota.
-const CLOSES_AT = Date.parse("2026-12-25T19:50:00Z");
+const CLOSES_AT = Date.parse("2026-12-26T02:00:00Z");
 const TOKEN_SHA256 = "320a097b2e194179a37bf06f9fa0c8b850bb9199ca85f819faee8b51f0c3cb5e";
 const CAP_AGOROT = 60, ILS_PER_USD = 3.01;
 const PRICE: Record<string, number[]> = { "claude-haiku-5-5": [0.1, 0.5], "claude-sonnet-5-6": [2, 10], "gemini-2.5-flash": [0.3, 2.5] }; // USD per million
