@@ -20,7 +20,7 @@ export default function HallClock2029({ model }) {
         <circle r="452" className="rh-clock-band" /><circle r="368" /><circle r="360" className="rh-clock-thin" />
         <g style={{ transform: `rotate(${at * STEP}deg)`, transition: reducedMotion() ? "none" : undefined }} className="rh-clock-turn">
           {days.map((day, index) => { const length = 14 + 70 * Math.sqrt(day.items.length / most); return <line key={day.date} data-on={index === at || undefined} x1="0" x2="0" y1="-368" y2={-368 - length} transform={`rotate(${-index * STEP})`} />; })}
-          {months.map(([month, index]) => <text key={`${month}${index}`} y="-326" transform={`rotate(${-index * STEP})`}>{month}</text>)}
+          {months.map(([month, index]) => <text key={`${month}${index}`} y="-458" transform={`rotate(${-index * STEP})`}>{month}</text>)}
         </g>
         <path d="M0-350l-7 14h14z" className="rh-clock-hand" />
       </svg>

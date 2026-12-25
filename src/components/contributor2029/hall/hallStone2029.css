@@ -1,6 +1,6 @@
 .rh-stone{max-width:1380px;margin-inline:auto}
 .rh-stone header{padding-block:clamp(16px,3vw,36px) 0}
-.rh-stone-table{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:clamp(16px,4vw,64px)}
+.rh-stone-table{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:center;gap:clamp(16px,4vw,64px)}
 .rh-stone-story{min-height:560px;display:grid;align-content:center}
 .rh-stone-gem{order:2;width:100%;max-height:84svh;touch-action:pan-y;cursor:grab;user-select:none}
 .rh-stone-gem:active{cursor:grabbing}

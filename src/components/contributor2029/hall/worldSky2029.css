@@ -5,10 +5,11 @@
 .rh-tone[data-tone=rose]{--rh-tone:color-mix(in oklab,var(--pc-secondary) 62%,var(--royal-gold))}
 .rh-world{animation:rh-world-out 1s var(--rh-ease)}
 @keyframes rh-world-out{from{transform:scale(1.35);opacity:0}}
-.rh-world header{text-align:center;padding-block-start:20px}
+.rh-world header{text-align:center}
+.public-contributor-2029 .rh-world h1{font-size:clamp(2rem,1.2rem + 2.4vw,3.4rem)}
 .rh-world header h1{margin-inline:auto}
 .rh-world header p{color:var(--pc-muted);margin-block-start:10px}
-.rh-world-sky{position:relative;height:min(78svh,820px)}
+.rh-world-sky{position:relative;height:min(80svh,840px);margin-block-start:-10px}
 .rh-world-sky svg{position:absolute;inset:0;width:100%;height:100%}
 .rh-world-sky line{stroke:var(--rh-line);vector-effect:non-scaling-stroke;opacity:.5}
 .rh-world-sky line[data-on]{stroke:var(--royal-gold);stroke-width:2;opacity:1}

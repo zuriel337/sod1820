@@ -14,7 +14,7 @@ export default function HallGates2029({ model }) {
     if (flat) return undefined; let frame = 0;
     const draw = () => { frame = 0; const node = walk.current; if (!node || !lane.current) return; const span = node.offsetHeight - window.innerHeight, part = Math.max(0, Math.min(1, -node.getBoundingClientRect().top / span)), z = part * days.length * DEPTH;
       lane.current.style.transform = `translateZ(${z}px)`;
-      for (const [index, gate] of [...lane.current.children].entries()) { const near = z - index * DEPTH; gate.style.opacity = String(near > 60 ? Math.max(0, 1 - (near - 60) / 420) : Math.max(0, Math.min(1, (near + DEPTH * 2.9) / (DEPTH * .9)))); gate.style.setProperty("--near", String(Math.max(0, Math.min(1, (near + DEPTH * .95) / 500)))); gate.style.visibility = near > 480 || near < -DEPTH * 2.9 ? "hidden" : "visible"; }
+      for (const [index, gate] of [...lane.current.children].entries()) { const near = z - index * DEPTH; gate.style.opacity = String(near > 60 ? Math.max(0, 1 - (near - 60) / 420) : Math.max(0, Math.min(1, (near + DEPTH * 2.9) / (DEPTH * .9)))); gate.style.setProperty("--near", String(Math.max(0, Math.min(1, (near + DEPTH * .95) / 500, 1 - (near - 40) / 170)))); gate.style.visibility = near > 480 || near < -DEPTH * 2.9 ? "hidden" : "visible"; }
       setAt(Math.round(z / DEPTH)); };
     const ask = () => { frame ||= requestAnimationFrame(draw); }; draw(); window.addEventListener("scroll", ask, { passive: true }); window.addEventListener("resize", ask);
     return () => { window.removeEventListener("scroll", ask); window.removeEventListener("resize", ask); cancelAnimationFrame(frame); };
