@@ -2,14 +2,14 @@
 // It removes what a model may not assert on its own: a claim about a verse or a source, a quotation that is not in the supplied material, and a digit sum
 // it worked out in words. What the server supplied (canonical verses, research definitions) stays quotable.
 const RG_BARE = (v) => String(v ?? "").normalize("NFD").replace(/[\u0591-\u05C7]/g, "").replace(/[^\u05D0-\u05EA0-9]+/g, " ").trim();
-const RG_SOURCE = /(?<![\u05D0-\u05EA])[ובשהלמכ]{0,3}(?:פסוק|פסוקים|הכתוב|שנאמר|מדרש|גמרא|תלמוד|זוהר|חז["״]ל|רז["״]ל)(?![\u05D0-\u05EA])|(?<![\u05D0-\u05EA])(?:נאמר|כתוב) ב(?!(?:ה|ו|הם|הן|תוכה|תוכו)(?![\u05D0-\u05EA]))(?=[\u05D0-\u05EA"״])/u;
+const RG_SOURCE = /(?<![\u05D0-\u05EA])[ובשהלמכ]{0,3}(?:פסוק|פסוקים|הכתוב(?!\s+ב(?:ביטוי|משולש|תוך)(?![\u05D0-\u05EA]))|שנאמר|מדרש|גמרא|תלמוד|זוהר|חז["״]ל|רז["״]ל)(?![\u05D0-\u05EA])|(?<![\u05D0-\u05EA])(?:נאמר|כתוב) ב(?!(?:ה|ו|הם|הן|תוכה|תוכו|תוך|ביטוי|משולש)(?![\u05D0-\u05EA]))(?=[\u05D0-\u05EA"״])/u;
 // Every pair is matched, a one-letter term included, so the next pair starts where it should. Gershayim inside an abbreviation are not a quotation mark.
 const RG_QUOTED = /["״“]([^"״“”]{1,200})["״”]/gu;
 const RG_GERSHAYIM = /(?<=[\u05D0-\u05EA])["״](?=[\u05D0-\u05EA](?![\u05D0-\u05EA"״]))/gu;
 // When the answer cites verses, two mentions without a mark stay: a lead-in that ends with a colon, and the cited verses in the plural (their exact text is
 // on screen). "The verse says ..." about one verse still needs its mark, and an attribution (נאמר, מדרש, a named book) always does.
 const RG_PLURAL = /(?<![\u05D0-\u05EA])[ובשהלמכ]{0,3}פסוקים(?![\u05D0-\u05EA])/u;
-const RG_ATTRIBUTION = /שנאמר|הכתוב|מדרש|גמרא|תלמוד|זוהר|חז["״]ל|רז["״]ל|(?:נאמר|כתוב) ב(?!(?:ה|ו|הם|הן|תוכה|תוכו)(?![\u05D0-\u05EA]))|(?<![\u05D0-\u05EA])[ובשמ]{0,2}(?:בראשית|ויקרא|במדבר|דברים|יהושע|שופטים|שמואל|מלכים|ישעיה|ישעיהו|ירמיה|ירמיהו|יחזקאל|הושע|יואל|עמוס|עובדיה|יונה|מיכה|נחום|חבקוק|צפניה|חגי|זכריה|מלאכי|תהלים|תהילים|משלי|איוב|קהלת|איכה|אסתר|דניאל|עזרא|נחמיה)(?![\u05D0-\u05EA])/u;
+const RG_ATTRIBUTION = /שנאמר|הכתוב(?!\s+ב(?:ביטוי|משולש|תוך)(?![\u05D0-\u05EA]))|מדרש|גמרא|תלמוד|זוהר|חז["״]ל|רז["״]ל|(?:נאמר|כתוב) ב(?!(?:ה|ו|הם|הן|תוכה|תוכו|תוך|ביטוי|משולש)(?![\u05D0-\u05EA]))|(?<![\u05D0-\u05EA])[ובשמ]{0,2}(?:בראשית|ויקרא|במדבר|דברים|יהושע|שופטים|שמואל|מלכים|ישעיה|ישעיהו|ירמיה|ירמיהו|יחזקאל|הושע|יואל|עמוס|עובדיה|יונה|מיכה|נחום|חבקוק|צפניה|חגי|זכריה|מלאכי|תהלים|תהילים|משלי|איוב|קהלת|איכה|אסתר|דניאל|עזרא|נחמיה)(?![\u05D0-\u05EA])/u;
 // "every verse" of the cited ones, as long as it does not widen to the whole book.
 const RG_EACH = /(?<![\u05D0-\u05EA])[ובשהלמכ]{0,3}כל\s+פסוק(?![\u05D0-\u05EA])(?!\s+(?:ב(?:תורה|תנ|מקרא)|שב))/u;
 const RG_SAGES = /שנאמר|מדרש|גמרא|תלמוד|זוהר|חז["״]ל|רז["״]ל|מסורת/u;

@@ -69,3 +69,15 @@ test("sentences the filter dropped in round 5 stay; widening claims still go", a
   for (const s of keep.slice(0, 4)) assert.ok(out.includes(s), s);
   for (const s of drop) assert.ok(!out.includes(s), s);
 });
+
+// Round 6 (25.12.2026): true sentences of the live answers that the filter removed.
+test("words written in the phrase are not a claim about a source", async () => {
+  const { unsupportedSourceClaim } = await import("../supabase/functions/_shared/readingGuard.js");
+  const verses = [{ mark: "א", ref: "במדבר ו, כה", text: "יאר יהוה פניו אליך ויחנך" }];
+  assert.equal(unsupportedSourceClaim("השם, הכתוב בביטוי 3 פעמים, נמצא גם בצלעות.", verses), false);
+  assert.equal(unsupportedSourceClaim("אפשר לקרוא בזה רמז לכך שהשם, הכתוב בתוך הברכה, גם מקיף אותה.", verses), false);
+  assert.equal(unsupportedSourceClaim("הכתוב אומר שהשם שומר.", verses), true);
+  const across = "אחר כך ״אליך ויחנך ישא יהוה״.";
+  assert.equal(unsupportedSourceClaim(across, verses), true); // words that are in no supplied verse
+  assert.equal(unsupportedSourceClaim(across, verses, "יאר יהוה פניו אליך ויחנך ישא יהוה פניו"), false); // the reader's own phrase may be quoted
+});

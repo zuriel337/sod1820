@@ -4598,6 +4598,7 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
     let numContext = "";
     // Name readings skip metatron_context: the name is not sent to a second reader, and the permitted numbers stay exactly the evidence.
     if (numReq?.structure) {
+      numContext = numReq.subject; // the reader's own phrase may be quoted across its verses
       const material = await structureMaterial(numReq);
       if (!material) {
         await finishOperationalTrace(activeTrace, "failed_with_reason", "structure_material");
