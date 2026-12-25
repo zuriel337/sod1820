@@ -48,5 +48,4 @@ html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calcu
 html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .community337 svg { width: 60px; height: 20px; flex: none; fill: #e8b84b; }
 html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .community337 strong { color: #ffd77d; font-weight: 800; }
 html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .community337 a:focus-visible { outline: 3px solid #ffd77d; outline-offset: -3px; }
-html[data-theme="light"]:not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .community337 :is(a, strong) { color: #4a3208; }
 @media (max-width: 370px) { html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .community337 svg { display: none; } }
