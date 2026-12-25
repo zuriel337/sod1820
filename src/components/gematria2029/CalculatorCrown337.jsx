@@ -1,6 +1,6 @@
 // The head of the opened method (ZURIEL 337, 25.12.2026): a crown (the symbol, the value large in ink, under a gold arch) tied to the tile
 // that was pressed by one gold thread. Back and forward are the Hall's own (Steps2029). The closed calculator is not styled from here.
-import React, {useLayoutEffect, useRef, useState} from 'react'
+import React, {useEffect, useRef, useState} from 'react'
 import Steps2029 from '../heichal/Steps2029.jsx'
 import {MethodSymbol} from './RoyalMethods2029.jsx'
 import './calculatorCrown337.css'
@@ -8,7 +8,7 @@ import './calculatorCrown337.css'
 // From the middle of the pressed tile, across to the middle of the panel, and down into the seal.
 function Thread({host, methodKey}) {
   const [at, setAt] = useState(null)
-  useLayoutEffect(() => {
+  useEffect(() => {
     const place = () => {
       const tile = Array.from(host.current?.closest('.chips')?.querySelectorAll('[data-open666]') || []).find(node => node.dataset.open666 === methodKey)?.closest('.tile666')
       const box = host.current?.getBoundingClientRect(), from = tile?.getBoundingClientRect()
