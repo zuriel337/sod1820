@@ -12,6 +12,7 @@ import {SectionCrossings} from './RoyalProduct2029.jsx'
 import CalculatorEqualsPreview2029 from './CalculatorEqualsPreview2029.jsx'
 import CalculatorPrivate337 from './CalculatorPrivate337.jsx'
 import StepArrow2029 from '../experience2029/StepArrow2029.jsx'
+import CalculatorHall337 from './CalculatorHall337.jsx'
 // ZURIEL 24.12.2026: the illuminated page (the approved picture). The method artwork and the engines are the product's own.
 import './calculatorIlluminated337.css'
 
@@ -369,6 +370,7 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
      <button onClick={()=>navigator.clipboard?.writeText([t,caption,v,cutWord,cut].filter(Boolean).join(' · ')).then(()=>patch({copied:true})).catch(()=>patch({copied:false}))}>{state.copied?'הועתק':'העתק'}</button>
      <button onClick={()=>open()}>דף המספר</button>
     </div>
+    <CalculatorHall337 expression={t} methodKey={m} label={caption} value={v}/>
     <button className="r29-btn ai337" disabled={locked} onClick={onRaziel}><RoyalHeading label="בינה מלכותית"/><small>{cut?cutWord+' · '+cut:caption+' · '+fmt(v)}</small></button>
    </div>
   </section></div>
