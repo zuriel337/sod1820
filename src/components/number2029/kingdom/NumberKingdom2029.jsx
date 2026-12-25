@@ -94,7 +94,7 @@ function Dial({p}) {
       <svg className="nk-orbits" viewBox="0 0 400 400" aria-hidden="true" fill="none">
         <circle cx="200" cy="200" r="196"/><circle cx="200" cy="200" r="172" className="nk-spin" strokeDasharray="1 7"/>
         <circle cx="200" cy="200" r="118"/><circle cx="200" cy="200" r="86" className="nk-spin back" strokeDasharray="28 12"/>
-        <path d="M168 58l14 12 18-22 18 22 14-12-6 30h-52z" className="nk-crownmark"/>
+        <path d="M184 256l8 7 8-12 8 12 8-7-3.5 17h-25z" className="nk-crownmark"/>
       </svg>
       {rings.map((ring, r) => ring.map((m, i) => <MethodButton key={m.methodKey} p={p} m={m} symbol={r ? 24 : 28} className={r ? 'nk-jewel inner' : 'nk-jewel'}
         style={{'--a': i * 360 / ring.length + turns[r] + 'deg'}}/>))}
