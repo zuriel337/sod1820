@@ -1,0 +1,55 @@
+/* The one tree (337, 25.12.2026): one space, one trunk, one way to move. No card, no frame, no tile: light, distance and type part one thing from another.
+   Colour comes only from roles the page already holds: --royal-gold, --royal-ground, the ink, and --tree-tone / --tree-deep for the light itself. */
+.tree-space{position:relative;isolation:isolate;--tree-tone:color-mix(in oklab,var(--s29-accent-text) 52%,var(--s29-brand-sapphire));--tree-deep:var(--s29-brand-sapphire);--tree-ink:var(--s29-ink);--tree-soft:var(--s29-muted);
+  --tree-hair:color-mix(in oklab,var(--royal-gold) 34%,transparent);--tree-ground:var(--s29-page);--tree-ease:cubic-bezier(.22,.8,.24,1);color:var(--tree-ink)}
+.tree-stage{position:relative;height:clamp(368px,48svh,440px);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.tree-stage>canvas{position:absolute;z-index:-1;pointer-events:none;inset:-96px auto auto calc(50% - 50vw);opacity:0;transition:opacity .9s var(--tree-ease);
+  -webkit-mask:linear-gradient(transparent,#000 90px calc(100% - 120px),transparent 98%);mask:linear-gradient(transparent,#000 90px calc(100% - 120px),transparent 98%)}
+.tree-stage>canvas{width:100vw;height:calc(100% + 164px)}
+.tree-stage>canvas[data-lit]{opacity:1}
+.tree-stage ul{list-style:none;margin:0;padding:0}
+.tree-stage li,.tree-heart{position:absolute;inset:0 auto auto 0;will-change:transform}
+.tree-stage :is(li button,li a,li [role=button]){all:unset;box-sizing:border-box;cursor:pointer;display:grid;justify-items:center;align-content:center;min-width:52px;min-height:48px;padding:2px 6px;text-align:center;color:var(--tree-ink);-webkit-tap-highlight-color:transparent;
+  background:radial-gradient(closest-side,color-mix(in oklab,var(--tree-ground) 58%,transparent) 20%,color-mix(in oklab,var(--tree-ground) 26%,transparent) 62%,transparent)}
+.tree-stage :is(li button,li a,li [role=button]):focus-visible{outline:2px solid var(--s29-focus-ring,var(--royal-gold));outline-offset:1px;border-radius:12px}
+.tree-stage bdi{font:500 21px/1.05 var(--s29-font-numeric,var(--s29-font-ui));font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.tree-names bdi{color:var(--royal-gold);font-size:22px}
+/* A name is read before the light behind it: the light goes quiet around the letters. */
+.tree-stage :is(.tree-names,.tree-fruits) :is(bdi,span:not(.r29-medal)){text-shadow:0 0 2px var(--tree-ground),0 0 5px var(--tree-ground),0 0 10px var(--tree-ground)}
+.tree-stage .tree-names li span:not(.r29-medal){text-shadow:0 0 2px var(--tree-ground),0 0 5px var(--tree-ground),0 0 8px var(--tree-ground),0 0 14px var(--tree-ground)}
+.tree-names span{font:600 15px/1.2 var(--s29-font-ui);max-width:92px;text-wrap:balance}
+.tree-names button:is(:hover,:focus-visible) span{color:var(--royal-gold)}
+.tree-fruits :is(bdi,span){position:relative}
+.tree-fruits bdi{font-size:calc(17px + var(--weight)*11px);transition:color .2s}
+.tree-fruits :is(button,a,[role=button]){min-width:48px}
+.tree-fruits span{font:400 14px/1.25 var(--s29-font-ui);max-width:104px;text-wrap:balance}
+.tree-fruits :is(li[data-long],li:has(.tree-picture)) bdi{color:var(--royal-gold);font-size:17px}
+.tree-fruits :is(button,a,[role=button]):is(:hover,:focus-visible) :is(bdi,span),.tree-fruits [aria-pressed=true] bdi{color:var(--royal-gold)}
+/* A wing may carry its own medallion, and a fruit may be a whole small picture. */
+.tree-names .r29-medal{--r29-medal:38px;margin-bottom:3px;transition:filter .2s}
+.tree-names button:is(:hover,:focus-visible) .r29-medal{filter:brightness(1.2)}
+.tree-picture{--side:92px;display:grid;place-items:end center;width:var(--side);height:var(--side)}
+.tree-picture img{max-width:var(--side);max-height:var(--side);border-radius:2px;filter:drop-shadow(0 8px 14px color-mix(in oklab,var(--tree-ground) 50%,black))}
+@media(min-width:760px){
+  .tree-names .r29-medal{--r29-medal:58px;margin-bottom:6px}.tree-picture{--side:150px}
+  .tree-stage{height:clamp(400px,50vh,600px)}
+  .tree-names bdi{font-size:30px}.tree-names span{font-size:18px;max-width:150px}
+  .tree-fruits bdi{font-size:calc(20px + var(--weight)*16px)}.tree-fruits span{font-size:16px;max-width:150px}.tree-fruits li[data-long] bdi{font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){.tree-stage>canvas{transition:none}}
+
+/* The walk between the branches stays in reach while the material is read. */
+.tree-mark{height:1px;margin-bottom:-1px}
+.tree-walk{position:sticky;z-index:5;top:calc(var(--s29-header-height,64px) - 6px);width:100%;padding:14px 12px 10px;isolation:isolate}
+.tree-walk::before{content:"";position:absolute;z-index:-1;inset:0 calc(50% - 50vw) -16px;opacity:0;transition:opacity .25s;background:color-mix(in oklab,var(--tree-ground) 78%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);-webkit-mask:linear-gradient(#000 68%,transparent);mask:linear-gradient(#000 68%,transparent)}
+.tree-walk[data-stuck]::before{opacity:1}
+html .tree-space.tree-space .tree-walk[data-stuck] h2{font-size:clamp(1.12rem,1.02rem + .6vw,1.5rem)}
+.tree-walk .hall-steps{margin-bottom:0}
+html .tree-space.tree-space .tree-walk h2{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 .4em;font:600 clamp(1.35rem,1.15rem + 1vw,2rem)/1.15 var(--s29-font-ui);color:var(--tree-ink);text-wrap:balance}
+.tree-walk h2 bdi{white-space:nowrap;color:var(--royal-gold);font-weight:500;font-variant-numeric:lining-nums tabular-nums}
+.tree-trunk{display:none}
+@media(min-width:900px){
+  /* The trunk never stops on a wide screen, and the light on it stays where the reader is. */
+  .tree-trunk{display:block;position:absolute;z-index:-1;inset:120px auto 90px 50%;width:3px;margin-left:-1.5px;border-radius:3px;background:linear-gradient(transparent,color-mix(in oklab,var(--tree-tone) 42%,transparent) 90px calc(100% - 200px),transparent)}
+  .tree-trunk>i{position:sticky;top:calc(50vh - 190px);display:block;width:3px;height:380px;max-height:100%;background:linear-gradient(transparent,var(--royal-gold) 50%,transparent);filter:drop-shadow(0 0 9px var(--royal-gold))}
+}
