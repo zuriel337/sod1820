@@ -37,6 +37,7 @@ import {
   phraseOf,
 } from "../lib/research/numberCoreProjection.js";
 import NumberCore2029 from "../components/number2029/NumberCore2029.jsx";
+import { revealNumberSection } from "../components/number2029/numberSections2029.js";
 import NumberPathContinuation2029 from "../components/number2029/NumberPathContinuation2029.jsx";
 import { selectedTopicSourceReturn, resolveJourneySourceReturn } from "../lib/research/journeySourceReturn.js";
 import { applySeo } from "../lib/seo.js";
@@ -280,6 +281,7 @@ function NumberPageBody({ resolvedAddress = null }) {
     chooseView("number");
     if (id === "rf-ai") { setAiRequest((n) => n + 1); return; }
     requestAnimationFrame(() => requestAnimationFrame(() => {
+      revealNumberSection(id);
       const node = id ? document.getElementById(id) : null;
       if (node) node.scrollIntoView({ block: "start" }); else window.scrollTo({ top: 0 });
     }));
@@ -1573,7 +1575,7 @@ function NumberPageBody({ resolvedAddress = null }) {
         onOpenMethodLesson={openMethodLesson}
         onOpenJourney={continueJourney}
         journeyLabel={research.context?.dimensions?.journey2029Active ? "המשך במסע" : GOLDEN_878_JOURNEY_OPEN && root === GOLDEN_WORLD_JOURNEY_878.rootValue ? "צא למסע 878" : "צא למסע"}
-        onOpenLife={() => document.getElementById("number-essential")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+        onOpenLife={() => { revealNumberSection("number-essential"); document.getElementById("number-essential")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}
         onRazielAction={askRaziel}
         onExpandRaziel={() => askRaziel("expand_panel")}
       />
@@ -1659,7 +1661,6 @@ function NumberPageBody({ resolvedAddress = null }) {
         navigate(source.href, { state: { sodResearchIntent: "continue" } });
       }}
       onFocusContext={focusSurfaceContext}
-      onJourney={continueJourney}
       onPersonalJourney={() => askRaziel("personal_journey_from_number", {
         kind: "personal_journey",
         root,

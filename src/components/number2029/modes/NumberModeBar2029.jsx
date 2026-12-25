@@ -1,6 +1,7 @@
 import React from "react";
 import { setExperienceMode, useExperienceMode } from "../../../lib/experiencePreset2029.js";
 import NavigationIcon2029 from "../../experience2029/NavigationIcon2029.jsx";
+import { revealNumberSection } from "../numberSections2029.js";
 import "./numberModes2029.css";
 
 // מלכות · מצפה · מסע, inside the number page (ZURIEL 24.12.2026). מלכות and מצפה are the two approved experience modes and
@@ -21,7 +22,7 @@ export default function NumberModeBar2029({ view, onView }) {
     setExperienceMode(id);
     onView("number");
   };
-  const jump = (id) => document.getElementById(id)?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  const jump = (id) => (revealNumberSection(id), document.getElementById(id))?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   return <div className="nm-bar" data-number-modes={active}>
     <div className="nm-switch" role="group" aria-label="מצב דף המספר">
       {MODES.map(([id, name, hint, symbol]) => <button type="button" key={id} data-number-mode={id} aria-pressed={active === id} onClick={() => choose(id)}>

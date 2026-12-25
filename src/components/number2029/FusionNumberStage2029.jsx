@@ -26,6 +26,7 @@ import {Link} from 'react-router-dom'
 import '../experience2029/royal2029.css'
 import './royalFusionNumber2029.css'
 import NumberCrossGraph2029 from './NumberCrossGraph2029.jsx'
+import {revealNumberSection} from './numberSections2029.js'
 import NumberPeek2029 from './modes/NumberPeek2029.jsx'
 import {useNumberAnalysis} from './modes/numberAnalysisBridge2029.js'
 import {afterReadableContent2029} from '../../lib/publicReadingRelease2029.js'
@@ -255,6 +256,7 @@ const investigations=[
  ['בדיקת נדירות','נדרש מאגר השוואה מוגדר ומספר ניסיונות ידוע.']
 ]
 function goSection(id){
+ revealNumberSection(id)
  const node=document.getElementById(id)
  if(!node){document.querySelector('.rf-deep')?.scrollIntoView({block:'start'});return}
  for(let p=node;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true
@@ -729,7 +731,7 @@ export default function FusionNumberStage(props){
     <button onClick={()=>goSection('rf-parts')}>מבנים וחתכים ↓</button>
     <button onClick={()=>goSection('rf-cross')}>הצלבות ↓</button>
    </nav>
-   <div className="rf-ops"><button onClick={onWorld}>◎ לעולם ולמחקר</button>{openLab&&<button type="button" data-lab-open onClick={openLab}>מעבדת הגימטריה בהיכל</button>}<button className="rf-violet" onClick={()=>analyze('תוצאה')}>✧ ניתוח בינה מלאכותית</button></div>
+   <div className="rf-ops">{openLab&&<button type="button" data-lab-open onClick={openLab}>מעבדת הגימטריה בהיכל</button>}<button className="rf-violet" onClick={()=>analyze('תוצאה')}>✧ ניתוח בינה מלאכותית</button></div>
    </section>
    <Parts openLab={openLab} note={cutNote} key={text+'|'+key} {...{model,choice,caption,expressions,analyze,methods,label,changeMethod}} onResult={props.onCutNumber} choose={next=>{startCut.current=null;setCutNote('');choose(next);setFocus(next.ids?.length?'חתך':'תוצאה')}} expression={text} keyName={key} open={select} inspect={props.inspector} save={()=>setStation(saveLocation())}/>
    {station&&<button className="rf-back" onClick={()=>recover(station)}><NavigationIcon2029 name="back" size={16}/> חזרה אל {station.text} · {station.choice.name}</button>}

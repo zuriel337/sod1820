@@ -59,7 +59,10 @@ test("Number Living World mobile hierarchy keeps one primary action, compact orb
 
   assert.match(page, /קשרים בולטים/);
   assert.match(page, /נקודות המשך מתוך המחקר הקיים/);
-  assert.match(page, /<DepthButton primary[\s\S]*?>פתח את העולם סביב/);
+  // Owner 25.12.2026 (87796bcd): one button per action. The world is entered at the gate beside the number, not again below.
+  const stage = readFileSync(new URL("../src/components/number2029/FusionNumberStage2029.jsx", import.meta.url), "utf8");
+  assert.equal(stage.match(/className="rf-gate" onClick=\{onWorld\}/g)?.length, 1);
+  assert.doesNotMatch(page, /פתח את העולם סביב|קח אותי למסע/);
   assert.match(css, /grid-template-columns:1fr 1fr/);
   assert.match(css, /\.sod29-lw-actions \.sod29-lw-btn\.is-primary\{grid-column:1\/-1\}/);
   assert.match(css, /\.sod29-lw-crown-orbit\{width:155px\}/);
