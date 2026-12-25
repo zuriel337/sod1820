@@ -10,7 +10,7 @@ import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 // calculator button. It uses the hand-off the number page already uses for the
 // gematria room, so no second calculation and nothing in a new address.
 // `point` is the calculator's own snapshot, restored on the way back.
-export default function CalculatorHall337({ expression, methodKey, label, value, point, quick = false, returnHref, row = false, room = "gematria", tool = "", icon = "" }) {
+export default function CalculatorHall337({ expression, methodKey, label, value, point, quick = false, returnHref, row = false, room = "gematria", tool = "", icon = "", href: toolHref = "" }) {
   const hall = useFeatureState("lock_heichal", { requireFlag: true, readPublic: true });
   const research = useResearch();
   const shell = use2029Shell();
@@ -24,7 +24,7 @@ export default function CalculatorHall337({ expression, methodKey, label, value,
   const open = () => import("../heichal/royal20/destinations.js").then(({ labHref }) => {
     setFailed(false);
     // A tool of the hall's row also opens before a word was typed: there is nothing to carry then.
-    if (!ready) return shell.go(labHref(room), { preserve: false });
+    if (!ready || toolHref) return shell.go(toolHref || labHref(room), { preserve: false });
     const href = returnHref || location.pathname + location.search + location.hash;
     const entry = shell.rememberDeparture?.(href) || location.key;
     // The calculator restores its own scroll. The frame's saved position was taken after the page had already moved (53px on a computer).
