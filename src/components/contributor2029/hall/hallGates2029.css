@@ -6,7 +6,7 @@
 .rh-arch-wall{fill:url(#rh-arch-glow);opacity:.96}
 #rh-arch-glow stop{stop-color:color-mix(in oklab,var(--royal-ground) 62%,var(--rh-tone))}
 #rh-arch-glow stop:nth-child(2){stop-color:color-mix(in oklab,var(--royal-ground) 90%,var(--rh-tone))}
-#rh-arch-glow stop:nth-child(3){stop-color:color-mix(in oklab,var(--royal-ground) 55%,black)}
+#rh-arch-glow stop:nth-child(3){stop-color:color-mix(in oklab,var(--royal-ground) 50%,var(--s29-page))}
 .rh-arch-floor{fill:none;stroke:var(--royal-gold);stroke-width:1.4;vector-effect:non-scaling-stroke}
 .rh-gates-end{position:absolute;inset:0;background:radial-gradient(38vmin 46vmin at 50% 46%,color-mix(in oklab,var(--rh-tone) 60%,white),color-mix(in oklab,var(--rh-tone) 40%,transparent) 34%,transparent 100%)}
 .rh-gate-open{opacity:var(--near,1)}
