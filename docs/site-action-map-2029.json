@@ -7898,6 +7898,7 @@
     "community_claimed_contributors",
     "community_feed_page_v2",
     "community_reply_counts",
+    "community_rhythm_v1",
     "community_thread_updates",
     "delete_my_els_matrix",
     "els_my_strong_ciphers",
@@ -7916,6 +7917,8 @@
     "record_referral",
     "rename_my_els_matrix",
     "request_els_library_review",
+    "research_findings_list_v1",
+    "research_findings_v1",
     "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
@@ -7992,6 +7995,7 @@
     "נקה סינון",
     "סגור גילוי",
     "סגור כלי מטריצה",
+    "סגירה",
     "סימון הציר הראשי",
     "סימון חופשי",
     "סרוק לאורך הציר הנבחר",
@@ -11618,6 +11622,30 @@
     "test/raziel-safe-actions-preview.test.mjs"
    ]
   },
+  "community_rhythm_v1": {
+   "routes": [
+    "/code"
+   ],
+   "tests": [
+    "test/research-metrics-2029.test.mjs"
+   ]
+  },
+  "research_findings_list_v1": {
+   "routes": [
+    "/code"
+   ],
+   "tests": [
+    "test/research-metrics-2029.test.mjs"
+   ]
+  },
+  "research_findings_v1": {
+   "routes": [
+    "/code"
+   ],
+   "tests": [
+    "test/research-metrics-2029.test.mjs"
+   ]
+  },
   "account_link_begin_v1": {
    "routes": [
     "/community/researcher/me",
@@ -11932,9 +11960,9 @@
   "ciphers": {
    "routes": 4,
    "routesWithAnyTest": 4,
-   "rpcs": 39,
+   "rpcs": 42,
    "tableWrites": 5,
-   "buttonLabels": 239
+   "buttonLabels": 240
   },
   "books": {
    "routes": 6,
