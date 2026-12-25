@@ -22,8 +22,13 @@ export const openWings=(flags=null)=>wings.map(w=>({...w,items:w.items.filter(r=
 // The rooms of a wing whose tool opens inside the Hall, in their order: what back and forward pass through.
 export const labsBeside=(id,flags=null)=>(openWings(flags).find(w=>w.items.some(r=>r.id===id))?.items||[]).filter(r=>labOpen(r.id)&&(r.id==="methods"||activityFor(r.id)&&!live[r.id]))
 export const menuWings=(flags=null)=>openWings(flags).map(w=>({...w,items:w.items.filter(r=>!OWN_MENU_PLACE.includes(r.id))})).filter(w=>w.items.length)
-// A wing that holds one open room leads straight to it.
-export const portalHref=(w,base=gate)=>w.items.length===1 ? roomHref(w.items[0],base) : wingHref(w,base)
+// A wing that holds one open room leads straight to it. The gate of the sources leads into the walk of the books, at its first step (Sources.jsx).
+export const inBooks=(w,flags=null)=>w?.id==="sources"&&roomOpen("families",flags)
+export const portalHref=(w,base=gate,flags=null)=>w.items.length===1 ? roomHref(w.items[0],base) : wingHref(w,base)+(inBooks(w,flags) ? "&walk=0" : "")
+// The two rooms that are the books themselves have no page of explanation in between: the library is the wing, and the book is its own page.
+export const straight=(r,base=gate,flags=null)=>!r||!roomOpen("families",flags)||!roomOpen(r.id,flags) ? null : r.id==="families" ? wingHref(wingOf(r),base) : r.id==="ahavat" ? live.ahavat.to : null
+// What a wing lists, and what back and forward pass through: everything but the books, which stand on the shelf above.
+export const listed=(w,flags=null)=>w&&inBooks(w,flags) ? w.items.filter(r=>!straight(r,gate,flags)) : w?.items||[]
 
 // The public artifact carries the derived document of the open labs only. Never advertise an absent executable.
 // The laboratory of discovery has no document of its own: it is a page of the product.

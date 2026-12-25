@@ -245,3 +245,25 @@ html[data-study=ink] .royal-shell[data-light=dark] #hall21:has(.line21){backgrou
 #hall21 .walk21:hover{background:color-mix(in srgb,var(--gold) 18%,var(--ground))}
 /* the words over the architecture stand in the light of the ground itself, so they are read on every column */
 #hall21 :is(h1,.inv21){text-shadow:0 0 3px var(--ground),0 0 8px var(--ground),0 0 18px var(--ground),0 0 30px var(--ground)}
+
+/* The colours of the Hall stand at their full strength (ZURIEL 25.12.2026). Every wing has its own deep colour: violet for the laboratories, emerald for the
+   sources, garnet for the personal wing. The picture of the day is lit by gold and no longer by grey stone. */
+#hall21,.home21{--wing:#3c2a9e;--wing-lit:#6a4fe0}
+#hall21 .wing21-labs{--wing:#3c2a9e;--wing-lit:#6a4fe0}
+#hall21 .wing21-sources{--wing:#0a5f5a;--wing-lit:#12988c}
+#hall21 .wing21-tools{--wing:#6a1f86;--wing-lit:#a43ccc}
+#hall21 .wing21-personal{--wing:#8a1f33;--wing-lit:#d0453f}
+[data-frame-theme-preset=parchment] #hall21 .ask21 img{filter:sepia(.72) saturate(2.3) contrast(1.2) brightness(.86) hue-rotate(-8deg)}
+[data-frame-theme-preset=light] #hall21 .ask21 img{filter:sepia(.4) saturate(1.9) contrast(1.18) brightness(.93) hue-rotate(178deg)}
+#hall21 .line21{grid-template-columns:44px minmax(0,1fr) 18px!important;gap:14px!important}
+#hall21 .line21>svg:first-child,#hall21 .hh-rooms svg{box-sizing:border-box;width:44px!important;height:44px!important;padding:10px;border-radius:50%;color:#ffdc86;background:radial-gradient(circle at 38% 24%,var(--wing-lit),var(--wing) 68%);box-shadow:inset 0 0 0 1px #ffdc8688,0 0 0 2px #c98a1e,0 5px 12px -4px #0008}
+#hall21 .line21>.hall-arrow{color:var(--gold);stroke-width:2.6}
+#hall21 .line21 b{font-weight:700}
+#hall21 .medal21{background:radial-gradient(circle at 38% 24%,var(--wing-lit),var(--wing) 70%);color:#ffdc86}
+#hall21 .art21 svg:not(.network21){background:radial-gradient(circle at 38% 24%,var(--wing-lit),var(--wing) 72%);color:#ffdc86;box-shadow:0 0 0 4px #1a1030a8,0 0 0 6px #f0c053,0 0 34px var(--shine)}
+#hall21 .court21::before{background:radial-gradient(ellipse 50% 290px at 50% 150px,color-mix(in srgb,var(--shine,#ffb83d) 34%,transparent),transparent),radial-gradient(ellipse 90% 76% at center,var(--wash) 30%,color-mix(in srgb,var(--paper) 52%,transparent) 68%,transparent 100%)}
+#hall21 h1{font-weight:800}
+#hall21 .walk21{border-width:2px;font-weight:700}
+/* The hall with the carpet keeps its blue carpet: warm stone on parchment, clear stone on white. */
+[data-frame-theme-preset=parchment] #hall21 .hh-far{filter:sepia(.42) saturate(2.1) contrast(1.16) brightness(.95) hue-rotate(-6deg)}
+[data-frame-theme-preset=light] #hall21 .hh-far{filter:saturate(1.75) contrast(1.16) brightness(1.02)}

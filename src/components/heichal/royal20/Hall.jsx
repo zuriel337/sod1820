@@ -1,11 +1,11 @@
 // Adapted from the owner's Royal Heichal v20 handoff, using the product frame and router.
 import React,{useState} from "react"
-import {Link,useLocation,useNavigationType} from "react-router-dom"
+import {Link,Navigate,useLocation,useNavigationType} from "react-router-dom"
 import Icon from "../../experience2029/NavigationIcon2029.jsx"
 import {wings,allRooms} from "./map.js"
 import {OWNER_HALL} from "../../../lib/publicLaunch2029.js"
 import {useLiveLocks} from "../../../lib/featureState.js"
-import {gate,hallBase,labHref,activityFor,roomLive,labOpen,wingHref,roomHref,portalHref,wingOf,clean,findRooms,openWings,roomOpen} from "./destinations.js"
+import {gate,hallBase,labHref,activityFor,roomLive,labOpen,wingHref,roomHref,portalHref,wingOf,clean,findRooms,openWings,roomOpen,inBooks,straight,listed} from "./destinations.js"
 import {also} from "./live.js"
 import Steps2029,{Arrow,around} from "../Steps2029.jsx"
 import {useAuth} from "../../../lib/AuthContext.jsx"
@@ -17,6 +17,8 @@ const SiteResults=React.lazy(()=>import("../../experience2029/SiteSearch2029.jsx
 // The one search field of the Hall: at the gate it is the question, in a wing it finds a room. One field, one identity.
 const Field=({query,search,...own})=><input data-action-id="hall.search" type="search" value={query} onInput={e=>search(e.currentTarget.value)} {...own}/>
 const Discovery=React.lazy(()=>import("./Discovery.jsx"))
+// The books and their walk load with the wing of the sources only.
+const Sources=React.lazy(()=>import("./Sources.jsx"))
 const listedHere=item=>item.kind==="hall"||item.href==="/heichal"
 const emblem=(name)=><Icon name={name} size={24}/>
 // Illustrations of planned relationships. These never generate a finding.
@@ -48,10 +50,10 @@ function Detail({r,run,open}){
  </div>
 }
 
-function Portals({open}){
+function Portals({open,locks}){
  const location=useLocation()
  return ( <section className="portals21" aria-label="אגפי ההיכל" style={{'--gates':open.length}}>
- {open.map(w=><Link data-action-id="hall.wing" key={w.id} data-wing={w.id} to={portalHref(w,hallBase(location.pathname))} state={{labFrom:location.state?.labFrom,sodResearchIntent:"continue"}} className={'wing21-'+w.id}>
+ {open.map(w=><Link data-action-id="hall.wing" key={w.id} data-wing={w.id} to={portalHref(w,hallBase(location.pathname),locks)} state={{labFrom:location.state?.labFrom,sodResearchIntent:"continue"}} className={'wing21-'+w.id}>
  <span className="arch21"><span className="skylight21"/><i>✦</i><span className="medal21">{emblem(w.icon)}</span></span>
  <b>{w.title}</b><small>{w.items.map(r=>r.title.split(' · ')[0]).join(', ')}</small></Link>)}
  </section>
@@ -80,30 +82,34 @@ export default function Hall({go,openWorkspace}){
    if(room?.action===action)go(labHref(room.id,base),{state})
  }
  const found=clean(query)?findRooms(query,locks):null
- const list=found||wing?.items
+ const books=!room&&inBooks(wing,locks),direct=straight(room,base,locks)
+ const list=found||listed(wing,locks)
  const row=r=><button data-action-id="hall.room" key={r.id} className="line21" data-room-id={r.id} onClick={()=>select(wingOf(r),r)}>{emblem(r.icon)}<b>{r.title}<small>{r.summary}</small></b><Arrow/></button>
  const upTo=back?back.title:'היכל המחקר'
- return <section id="hall21" dir="rtl"><div className={'court21 '+(wing?'wing21-'+wing.id:'home21')}><div className="gate-body" ref={court}>
- {wing?<div className="crumb21"><button data-action-id="hall.crumb" onClick={()=>select()}>{!room&&<Icon name="back" size={16}/>}היכל המחקר</button>{room&&back&&<><span aria-hidden="true"><bdi dir="ltr">‹</bdi></span><button onClick={()=>select(wing)}>{wing.title}</button></>}</div>:null}
- {room?<section className="detail21" data-room={room.id}><h1>{room.title}</h1><Detail r={room} run={run} open={roomOpen(room.id,locks)}/><Steps2029 label="בין חדרי האגף" {...around(open.find(w=>w.id===wing.id)?.items||[],room.id,id=>select(wing,allRooms.find(r=>r.id===id)))} first="החדר הראשון" last="החדר האחרון"><button data-action-id="hall.return" className="return21" onClick={()=>select(back)}>חזרה אל {upTo}</button></Steps2029></section>:<>
+ if(direct)return <Navigate replace to={direct} state={state}/>
+ const up=<button data-action-id="hall.crumb" onClick={()=>select()}>{!room&&<Icon name="back" size={16}/>}היכל המחקר</button>
+ return <>{books&&<React.Suspense fallback={<div className="src-wait"/>}><Sources title={wing.title} up={up} state={state}/></React.Suspense>}
+ <section id="hall21" dir="rtl"><div className={'court21 '+(wing?'wing21-'+wing.id:'home21')}><div className={books?"gate-body src-tools":"gate-body"} ref={court}>
+ {wing&&!books?<div className="crumb21">{up}{room&&back&&<><span aria-hidden="true"><bdi dir="ltr">‹</bdi></span><button onClick={()=>select(wing)}>{wing.title}</button></>}</div>:null}
+ {room?<section className="detail21" data-room={room.id}><h1>{room.title}</h1><Detail r={room} run={run} open={roomOpen(room.id,locks)}/><Steps2029 label="בין חדרי האגף" {...around(listed(open.find(w=>w.id===wing.id),locks),room.id,id=>select(wing,allRooms.find(r=>r.id===id)))} first="החדר הראשון" last="החדר האחרון"><button data-action-id="hall.return" className="return21" onClick={()=>select(back)}>חזרה אל {upTo}</button></Steps2029></section>:<>
  {!wing&&roomOpen('methods',locks)?<React.Suspense fallback={<div className="ask21"/>}><Discovery {...{go,base,state,query,search,Field}}/></React.Suspense>:<>
- <h1>{wing?wing.title:'היכל המחקר'}</h1>
- {wing&&!found&&<div className="art21 wing-art21" aria-hidden="true">{emblem(wing.icon)}</div>}
+ {books?<h2>כלים שעובדים על המקורות</h2>:<h1>{wing?wing.title:'היכל המחקר'}</h1>}
+ {wing&&!books&&!found&&<div className="art21 wing-art21" aria-hidden="true">{emblem(wing.icon)}</div>}
  {!wing&&<p className="inv21">כל גילוי מתחיל בשאלה</p>}
  <label className="find21 write337"><Field aria-label="חיפוש בהיכל" placeholder="הקישו מה לחפש בהיכל" {...{query,search}}/></label></>}
- {list?<section className="rooms21">
+ {found||wing?<section className="rooms21">
  {found?<small role="status">{found.length?(found.length===1?'כלי אחד מתאים':found.length+' כלים מתאימים'):'אין בהיכל כלי בשם הזה'}</small>:null}
  {list.map(row)}
  {OWNER_HALL&&!found&&wing.id==='sources'&&<button className="return21" onClick={()=>run('gates')}>פתיחת שערי הספרים</button>}
  {found?<React.Suspense fallback={null}><SiteResults at="hall" query={query} go={go} field={court} except={listedHere}/></React.Suspense>:null}
  <button data-action-id="hall.all" className="return21" onClick={()=>select()}>כל שערי ההיכל</button>
  </section>:<>
- <Portals open={open}/>
+ <Portals open={open} locks={locks}/>
  <div className="divider21">✧</div>
  <div className="continued21">{base==="/heichal"&&isAdmin&&<button data-action-id="hall.workspace" onClick={()=>go("/heichal?workspace=research",{state})}>סביבת המחקר</button>}<button data-action-id="hall.journey" onClick={()=>run('journey')}>האזור האישי</button><button data-action-id="hall.home" onClick={()=>go('/')}>דף הבית</button></div>
 
  </>}
  </>}
 
- </div></div></section>
+ </div></div></section></>
 }

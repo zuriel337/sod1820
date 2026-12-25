@@ -15,13 +15,13 @@ import inkArt from "./art/page-40-ink.webp";
 import linesArt from "./art/lines-40.webp";
 import grainArt from "./art/wall.webp";
 import { LAMPS, airOf, canvasOf, clamp, coverOf, ease, letterFace, lit, masonry, mix, pictureOf, raw, release, sheet, word } from "./matter.js";
+import { characterOf } from "../../../../data/royalLibrary2029.js";
 import { book, sapphire, shin, silence, tower, voices } from "./models.js";
 export const EXHIBITS = [["tower", tower], ["shin", shin], ["voices", voices], ["silence", silence], ["sapphire", sapphire], ["book", book]];
 export const LAST = 6 + EXHIBITS.length;
 // Where the picture of the gate is open, in its own pixels.
 const GATES = { tall: { src: tallGate, w: 768, h: 1376, cx: 385, spring: 455, r: 180, base: 1130, doors: [314, 454], top: 315, metre: 3 / 360 }, wide: { src: wideGate, w: 1376, h: 768, cx: 686, spring: 315, r: 149, base: 660, doors: [627, 744], top: 210, metre: 3 / 298 } };
 const LINE = { x: 33, y: 969, w: 468, h: 96 }, LOST = { x: 410.7, y: 1016.4 }; // page 40: the three enlarged lines, and the gap where the ר is missing
-const COATS = [[126, 34, 48], [30, 92, 74], [92, 48, 132], [150, 88, 26], null, [32, 98, 124], [116, 44, 92], [66, 76, 92]];
 /** `bodies` ([id, make][]) opens another room behind the same gate: the hall, the gate, and then the bodies at once, without the way of the book. */
 export function createWalk(host, { light, calm, start = 0, room, onRest, onMove, bodies }) {
   const own = !!bodies, AT = own ? 2 : 6; let list = bodies || EXHIBITS; const END = AT + list.length;
@@ -37,7 +37,7 @@ export function createWalk(host, { light, calm, start = 0, room, onRest, onMove,
   function buildHall(image) {
     // The picture of the Hall is thrown from the visitor's first place onto a real floor, walls and vault, so walking changes it as walking does.
     const v = hallOf(light, wide), vp = parseFloat(v.end.split(" ")[1]) / 100, tan = Math.tan(fov / 2 * Math.PI / 180), ratio = image.width / image.height;
-    const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { map: { value: sheet(image) }, uFit: { value: new THREE.Vector3(tan * 1.06, ratio, 1 - vp) }, uAspect: { value: 1 }, uLevel: { value: lamp.hall }, uTone: { value: light === "parchment" ? new THREE.Vector3(1, .87, .66) : new THREE.Vector3(1, 1, 1) }, uFlame: air.uFlame, uFire: air.uFire, uFog: air.uFog, uGone: { value: 0 } },
+    const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { map: { value: sheet(image) }, uFit: { value: new THREE.Vector3(tan * 1.06, ratio, 1 - vp) }, uAspect: { value: 1 }, uLevel: { value: lamp.hall }, uTone: { value: light === "parchment" ? new THREE.Vector3(1.08, .83, .5) : light === "light" ? new THREE.Vector3(.84, .95, 1.12) : new THREE.Vector3(1, 1, 1) }, uFlame: air.uFlame, uFire: air.uFire, uFog: air.uFog, uGone: { value: 0 } },
       vertexShader: "varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}",
       fragmentShader: "varying vec3 vW;uniform sampler2D map;uniform vec3 uFit,uTone,uFlame,uFire,uFog;uniform float uAspect,uLevel,uGone;void main(){float z=max(.4,-vW.z);vec2 s=vW.xy/z/uFit.x*.5;vec2 uv=uAspect>uFit.y?vec2(.5+s.x/uAspect,uFit.z+s.y*uFit.y/uAspect):vec2(.5+s.x/uFit.y,uFit.z+s.y);uv=clamp(uv,.003,.997);vec3 c=texture2D(map,uv).rgb*uTone*uLevel;float d=length(uFlame-vW);c+=c*uFire*.22/(1.+d*d*.12);gl_FragColor=vec4(mix(c,uFog,uGone),1.);}" });
     const long = DEEP + 3, mid = -DEEP / 2 + 1.5, top = high + FLOOR; hall.userData.m = m;
@@ -71,7 +71,7 @@ export function createWalk(host, { light, calm, start = 0, room, onRest, onMove,
     const back = add(way, new THREE.CircleGeometry(3.4, 48), lit(air, { map: sheet(canvasOf(256, 256, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, "#ffffff"); r.addColorStop(.5, "#ffffff88"); r.addColorStop(1, "#ffffff00"); g.fillStyle = r; g.fillRect(0, 0, w, w); })), tint: lamp.glow, self: light === "dark" ? .5 : .3, clear: true }), 0, 2, SHELF - 1.2); back.renderOrder = -1;
     add(way, new THREE.PlaneGeometry(16, 12), lit(air, { map: stone, tint: lamp.stone }), 0, 6, SHELF - 1.3);
     const step = lit(air, { map: stone, tint: lamp.stone, shine: .3 }), span = wide ? 5.6 : 3.4; add(way, new THREE.BoxGeometry(span, 2.2, .7), step, 0, 1.1, SHELF - .5); add(way, new THREE.BoxGeometry(span, .86, .7), step, 0, .43, SHELF + .2);
-    const covers = data.books.map((b, i) => sheet(coverOf(coverImage, b.title, COATS[i])));
+    const covers = data.books.map((b, i) => sheet(coverOf(coverImage, b.title, b.slug === "ahavat-torah" ? null : characterOf(b).coat)));
     const page = lit(air, { tint: "#e8d6a8" }), others = data.books.map((b, i) => ({ ...b, i })).filter(b => b.slug !== "ahavat-torah"), low = [1, -1, 2, -2].slice(0, wide ? 2 + 2 * (others.length > 9) : 2), high = others.length - low.length, gap = Math.min(wide ? 1.12 : .82, (span - .2) / high), places = [...Array.from({ length: high }, (_, k) => [((high - 1) / 2 - k) * gap, 2.2, SHELF - .5]), ...low.map(k => [k * (wide ? 1.5 : 1.06), .86, SHELF + .2])], small = Math.min(1, gap / .8);
     others.forEach((b, k) => { const [x, y, z] = places[k], thick = .05 + b.pages * .0012, shell = lit(air, { map: covers[b.i], shine: 1.5 }), size = k < high ? small : 1, m = add(way, new THREE.BoxGeometry(.74 * size, size, thick), [page, page, page, page, shell, page], x, y + size / 2, z); m.userData.slug = b.slug; m.userData.name = b.title; m.rotation.y = -x * .07; signs.push(m); });
     cover = covers[data.books.findIndex(b => b.slug === "ahavat-torah")];

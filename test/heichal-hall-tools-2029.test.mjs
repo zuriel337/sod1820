@@ -65,7 +65,7 @@ test("the home page has one entrance to the Hall: the open rooms, the plain way 
   // place that is kept before it arrives has its height.
   const css = read("src/components/heichal/royal20/homeEntrance.css"), kept = read("src/components/experience2029/royalHome337.css");
   assert.match(home, /royalRoomVars\(use2029Palette\(\)\)/); assert.match(css, /max-inline-size:none/);
-  for (const height of ["min-block-size:726px", "min-block-size:calc(clamp(340px,102vw,480px) + 200px)"]) { assert.ok(css.includes(height), height); assert.match(kept, new RegExp(`gates-loading337 \\{[^}]*${height.replace(/[()+]/g, "\\$&")}`)); }
+  for (const height of ["min-block-size:726px", "min-block-size:calc(clamp(340px,102vw,480px) + 230px)"]) { assert.ok(css.includes(height), height); assert.match(kept, new RegExp(`gates-loading337 \\{[^}]*${height.replace(/[()+]/g, "\\$&")}`)); }
   assert.match(home, /prefersReducedMotion\(\)/); assert.doesNotMatch(home, /from "three"/);
 });
 test("back stands first and points right, forward stands last and points left, and both say where they lead", () => {
@@ -99,4 +99,20 @@ test("one royal line to write on in every room of the Hall, brighter than its gr
   // until a word is given nothing is shown, and nothing is handed to the page as a result
   assert.match(doc, /html\[data-ask\] \.vxRoot>main>:not\(#wordForm8,#warning8\)/); assert.match(doc, /if\(queued\|\|document\.documentElement\.dataset\.ask\)return/);
   assert.match(doc, /\['royal-subject','royal-seed','v14-restore'\]\.includes\(e\.data\?\.kind\)\)delete document\.documentElement\.dataset\.ask/);
+});
+test("the wing of the sources leads into the walk of the books, and says about every book what the library says", () => {
+  const sources = hall.openWings().find(wing => wing.id === "sources"), room = id => hall.allRooms.find(item => item.id === id), shut = { lock_books: closed };
+  assert.match(hall.portalHref(sources, "/heichal"), /wing=sources&walk=0$/); assert.doesNotMatch(hall.portalHref(hall.openWings()[0], "/heichal"), /walk=/);
+  assert.equal(hall.straight(room("ahavat"), "/heichal"), "/book/ahavat-torah"); assert.match(hall.straight(room("families"), "/heichal"), /wing=sources$/); assert.equal(hall.straight(room("tanakh"), "/heichal"), null);
+  assert.deepEqual(hall.listed(sources).map(item => item.id), ["tanakh", "yetzirah", "zvi"], "a book is told twice in one wing");
+  // The library that was closed takes its walk with it, and the wing keeps the tools that work.
+  assert.doesNotMatch(hall.portalHref(hall.openWings(shut).find(wing => wing.id === "sources"), "/heichal", shut), /walk=/); assert.equal(hall.straight(room("ahavat"), "/heichal", { lock_book_ahavat_torah: closed }), null);
+  const page = read("src/components/heichal/royal20/Sources.jsx"), code = page.replace(/^\s*\/\/.*$/gm, "");
+  assert.match(code, /useProducts2029\(ALL_PRODUCT_REGISTRATIONS,\{books:true\}\)/); assert.match(code, /progressWords\(p,loading\)/); assert.match(code, /<RoyalGate2029 /); assert.doesNotMatch(code, /\d+%|בהכנה/);
+  assert.match(read("src/components/heichal/royal20/Hall.jsx"), /React\.lazy\(\(\)=>import\("\.\/Sources\.jsx"\)\)/);
+});
+test("one gold for every main action and every choice of the Hall, on the page and inside the laboratories", () => {
+  const sheet = read("src/components/heichal/writing.css"), lab = read("public/royal337/heichal-v20.html");
+  assert.match(sheet, /--hall-gilt:linear-gradient/); assert.match(sheet, /\.enter21,\.hm \.r29-btn\.is-primary,\.src337 \.r29-btn\.is-primary/);
+  assert.equal(lab.match(/background:var\(--hall-gilt,var\(--room-gold\)\)!important/g).length, 2);
 });

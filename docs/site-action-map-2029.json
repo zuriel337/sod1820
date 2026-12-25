@@ -1331,6 +1331,31 @@
    "hook": "[data-action-id=\"hall.crumb\"]"
   },
   {
+   "id": "hall.book",
+   "shown": "{book}",
+   "name": "{book}",
+   "textKey": "action.hall.book",
+   "owner": "src/components/heichal/royal20/Sources.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/heichal?wing=sources",
+   "many": true,
+   "hook": "[data-action-id=\"hall.book\"]"
+  },
+  {
+   "id": "hall.library",
+   "shown": "לכל היכל הספרים",
+   "name": "לכל היכל הספרים, עם מה שכבר מוכן בכל ספר",
+   "textKey": "action.hall.library",
+   "owner": "src/components/heichal/royal20/Sources.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/heichal?wing=sources",
+   "hook": "[data-action-id=\"hall.library\"]"
+  },
+  {
    "id": "hall.room",
    "shown": "{room}",
    "name": "{room}",
@@ -8005,6 +8030,8 @@
     "חפש",
     "חקרו",
     "לחקור",
+    "לתחנה הבאה",
+    "לתחנה הקודמת",
     "ניסיון נוסף",
     "ניקוי החיפוש",
     "נסו שוב",
@@ -8121,6 +8148,8 @@
     "חפש",
     "חקרו",
     "לחקור",
+    "לתחנה הבאה",
+    "לתחנה הקודמת",
     "ניסיון נוסף",
     "ניקוי החיפוש",
     "נסו שוב",
@@ -11647,7 +11676,7 @@
    "routesWithAnyTest": 13,
    "rpcs": 51,
    "tableWrites": 33,
-   "buttonLabels": 176
+   "buttonLabels": 180
   },
   "community": {
    "routes": 9,

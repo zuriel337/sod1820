@@ -18,3 +18,12 @@
 .write337.write337[data-small]>input{min-height:44px;font-size:1.05rem!important}.write337.write337[data-small]>input::placeholder{font-size:1rem}
 .write337.write337:has([aria-invalid=true]){border-style:dashed}
 @media(forced-colors:active){.write337.write337{border-color:CanvasText;background:Canvas}.write337.write337::before{background:CanvasText}}
+/* The one main action of every room (ZURIEL 25.12.2026: "the colours are anaemic"): a plate of real gold with dark letters, in every light. */
+:root{--hall-gilt:linear-gradient(#ffe9a8,#f6c95f 38%,#e2a233 82%,#c98420);--hall-gilt-ink:#2b1603;--hall-gilt-edge:#a8690f}
+html :is(#hall21,.hm,.src337,#root) :is(.enter21,.hm .r29-btn.is-primary,.src337 .r29-btn.is-primary):not(:disabled){background:var(--hall-gilt)!important;color:var(--hall-gilt-ink)!important;border:1px solid #a8690f!important;box-shadow:inset 0 1px #fff8,0 7px 18px -6px #a8690fb0!important;text-shadow:none}
+html :is(#hall21,.hm,.src337,#root) :is(.enter21,.hm .r29-btn.is-primary,.src337 .r29-btn.is-primary):not(:disabled):hover{filter:brightness(1.07) saturate(1.1)}
+/* What is chosen carries the same gold as the action, so nothing in the Hall is a flat brown. */
+html .hm.hm :is(.r29-btn,.pa-list button,.tp-methods button)[aria-pressed=true]{background:var(--hall-gilt)!important;color:var(--hall-gilt-ink)!important;border-color:#a8690f!important}
+/* The hall by day is warm on parchment and clear on white, and its carpet stays blue; the photograph itself is grey stone. */
+[data-frame-theme-preset=parchment] .hm .en-stage>img{filter:sepia(.42) saturate(2.1) contrast(1.16) brightness(.95) hue-rotate(-6deg)}
+[data-frame-theme-preset=light] .hm .en-stage>img{filter:saturate(1.75) contrast(1.16) brightness(1.02)}

@@ -453,7 +453,7 @@ html[data-study=ink] #root .sod29-root.royal-shell[data-room=community]:has(#com
 /* Reserve the entrance when artwork and Hall are still loading. */
 html[data-palace337] .royal-shell .review337 {display:flow-root}
 html[data-palace337] .royal-shell .gates-loading337 {
- display:block;box-sizing:border-box;min-block-size:calc(clamp(340px,102vw,480px) + 200px);margin-block:8px 18px;padding-block-start:26px;
+ display:block;box-sizing:border-box;min-block-size:calc(clamp(340px,102vw,480px) + 230px);margin-block:8px 18px;padding-block-start:26px;
  color:var(--gold);font-weight:600;text-align:center
 }
 @media(min-width:760px) {

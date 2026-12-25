@@ -20,7 +20,7 @@ const RoyalSource2029 = lazy(() => import("../components/books2029/royal/RoyalSo
 // Every book that has a manifest stands here; a new one finds its shelf by itself (shelvesFor).
 const MANIFESTS = getAllBookReaderManifests(), SLUGS = MANIFESTS.map(book => book.slug), BOOK = Object.fromEntries(MANIFESTS.map(book => [book.slug, book])), SHELVES = shelvesFor(SLUGS);
 const LONGEST = Math.max(...MANIFESTS.map(book => book.pdfPages)), PAGES = MANIFESTS.reduce((sum, book) => sum + book.pdfPages, 0), number = v => v.toLocaleString("he-IL"), NONE = { seen: [], maybe: [] };
-const short = slug => (slug === "bentov-brief-tour-higher-consciousness" ? "סיור קצר בתודעה" : BOOK[slug].title), START = { shelf: "ahavat-torah", subject: "chariot" };
+const short = slug => characterOf(BOOK[slug]).short || BOOK[slug].title, START = { shelf: "ahavat-torah", subject: "chariot" };
 const CHUMASH = [12, 23, 33, 43, 54], books = n => (n === 1 ? "ספר אחד" : `${n} ספרים`), pages = n => (n === 1 ? "עמוד אחד" : `${n} עמודים`), COUNT = ["", "ספר אחד", "שני ספרים", "שלושה ספרים", "ארבעה ספרים", "חמישה ספרים", "שישה ספרים", "שבעה ספרים", "שמונה ספרים", "תשעה ספרים", "עשרה ספרים"][SLUGS.length] || books(SLUGS.length);
 // Torah, Prophets, Writings: the twenty-four books, before any page of them is here.
 const TANAKH = [["תורה", 5], ["נביאים", 8], ["כתובים", 11]];
