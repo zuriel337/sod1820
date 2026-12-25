@@ -156,8 +156,11 @@ function Tree(p) {
   const here = '/number/' + p.value
   return <>
     {d.relations.length ? <ul className="nk-rows">{d.relations.slice(0, 14).map((r, i) => {
-      const other = [r.to, r.from].find(end => end?.href && !end.href.endsWith(here)) || r.to
-      const title = canonicalGraphRelationTitle(r, {})
+      // the projection hands findings; the edge itself, with both ends, is inside each one
+      const edge = r.projection?.relations?.[0] || r
+      const mine = [edge.from, edge.to].find(end => end?.type === 'number' && end.label === String(p.value))
+      const other = mine === edge.to ? edge.from : edge.to
+      const title = canonicalGraphRelationTitle(edge, {anchorId: mine?.id})
       return <li key={r.id || i}>{other?.href ? <Link to={other.href}><b>{title}</b></Link> : <span><b>{title}</b></span>}</li>
     })}</ul> : <None>עוד אין קשרים מאומתים בעץ סביב {p.fmt(p.value)}.</None>}
     <Link className="nk-link" to={numberWorldHref({value: p.value, kind: 'findings'})}>{p.fmt(p.value)} בעץ האחד</Link>
