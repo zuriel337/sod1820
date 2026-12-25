@@ -42,6 +42,7 @@ test("a gate of the World keeps the dates, the ratings and the researcher of eve
 
 test("the number in the medal is not said again in the name, and a name is never emptied", () => {
   assert.equal(gateTitle2029("1032 — רחום וחנון", 1032), "רחום וחנון");
+  assert.equal(gateTitle2029("אליהו הנביא — 120", 120), "אליהו הנביא");
   assert.equal(gateTitle2029("ציר המצור → 2212", 2212), "ציר המצור → 2212");
   assert.equal(gateTitle2029("1032 — ", 1032), "1032 — ");
   assert.equal(gateTitle2029("עכּוב", undefined), "עכּוב");
