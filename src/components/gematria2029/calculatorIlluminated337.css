@@ -211,10 +211,10 @@ html:not([data-x337]):not([data-x337]):not([data-x337]) #root .sod29-root.royal-
 
 /* The private research box (ZURIEL 24.12.2026): one tidy box as wide as the writing field, the whole of it is the switch. */
 html:not([data-x337]):not([data-x337]):not([data-x337]) #root .sod29-root.royal-shell :is(#calculator-page337, #calculator-sheet337) .calc666 .private337 {
-  direction: rtl; margin: 9px 0 3px;
-  & button { display: flex; align-items: center; gap: 9px; width: 100% !important; height: 40px !important; min-height: 0 !important; margin: 0 !important; padding: 0 8px !important; border: 1px solid #d9a84899 !important; border-radius: 12px !important; background: #fffdf6 !important; color: #161c48 !important; box-shadow: 0 1px 4px #8a6a1f1f !important; text-align: right; cursor: pointer; position: relative; }
-  & button::after { content: ''; position: absolute; inset: -2px 0; }
-  & .private337-mark { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 9px; background: #f6e7bf; color: #7a5410; }
+  direction: rtl; margin: 7px 0 0;
+  & button { display: flex; align-items: center; gap: 9px; width: 100% !important; height: 36px !important; min-height: 0 !important; margin: 0 !important; padding: 0 8px !important; border: 1px solid #d9a84899 !important; border-radius: 12px !important; background: #fffdf6 !important; color: #161c48 !important; box-shadow: 0 1px 4px #8a6a1f1f !important; text-align: right; cursor: pointer; position: relative; }
+  & button::after { content: ''; position: absolute; inset: -4px 0; }
+  & .private337-mark { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 8px; background: #f6e7bf; color: #7a5410; }
   & .private337-text { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
   & .private337-text b { font: 700 13px/1.25 Rubik, sans-serif !important; color: #161c48 !important; }
   & .private337-text small { font: 500 11.5px/1.3 Rubik, sans-serif !important; color: #5a5f80 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
