@@ -8,7 +8,8 @@ import ExternalVideoFacade2029 from "./ExternalVideoFacade2029.jsx";
 import { GroupMessageText } from "../research/GroupSourceMeta2029.jsx";
 import { externalVideoLinksFromText } from "../../lib/community/messageLinks.js";
 import { relativeTimeLabel, timelineDateLabel } from "../../lib/relativeTime2029.js";
-import { availableNowLenses, buildNowEntries, defaultNowLens, latestRunAt, NOW_LENS_TONE, filterNowBySource, filterNowModels, nowLensCounts, nowModels, nowPinnedMessage, nowTodayBand, nowSecondaryChoices, nowSeriesHref, nowSourceChoices, nowSourceThreads } from "../../lib/nowPublications2029.js";
+import { availableNowLenses, buildNowEntries, defaultNowLens, latestRunAt, NOW_LENS_TONE, filterNowBySource, filterNowModels, nowLensCounts, nowModels, nowOpenedText, nowPinnedMessage, nowTodayBand, nowSecondaryChoices, nowSeriesHref, nowSourceChoices, nowSourceThreads } from "../../lib/nowPublications2029.js";
+import { use2029Shell } from "./Sod2029Shell.jsx";
 import { NowPinnedMessage2029, NowSourceEmpty2029, NowSourcePicker2029 } from "./NowRoyalCenter2029.jsx";
 import BuildingSignupNote2029 from "./BuildingSignupNote2029.jsx";
 import RoyalGaugeSlot2029 from "../gauges2029/RoyalGaugeSlot2029.jsx";
@@ -84,14 +85,15 @@ function RowPreview({ model }) {
 // The dot sits INSIDE the title/lead text (first thing the eye reads), never at the end of the row.
 const LiveDot = ({ label }) => label ? <i className="sod29-nowpub-dot" role="img" aria-label={label} title={label} /> : null;
 
-function RowHead({ model, timeMode }) {
+function RowHead({ model, timeMode, headline = null }) {
   const when = relativeTimeLabel(model.at, "זמן לא צוין");
   const rich = Boolean(model.previewKind);
   return <>
     {rich ? <RowPreview model={model} /> : <NowThumb2029 model={model} />}
     <span className="sod29-nowpub-text">
-      {model.excerptIsLead ? null : <strong className="sod29-nowpub-title"><LiveDot label={model.dot} />{model.title}</strong>}
-      {model.excerpt ? <span className={`sod29-nowpub-excerpt${model.excerptIsLead ? " is-lead" : ""}`}>{model.excerptIsLead ? <LiveDot label={model.dot} /> : null}{model.excerpt}</span> : null}
+      {headline != null ? headline ? <strong className="sod29-nowpub-title is-opened"><LiveDot label={model.dot} />{headline}</strong> : null
+        : <>{model.excerptIsLead ? null : <strong className="sod29-nowpub-title"><LiveDot label={model.dot} />{model.title}</strong>}
+      {model.excerpt ? <span className={`sod29-nowpub-excerpt${model.excerptIsLead ? " is-lead" : ""}`}>{model.excerptIsLead ? <LiveDot label={model.dot} /> : null}{model.excerpt}</span> : null}</>}
       <small className="sod29-nowpub-meta">
         {model.byline.length ? <span>{model.byline.join(" · ")}</span> : null}
         <span className={model.unverified ? "is-unverified" : undefined}>{model.typeLabel}</span>
@@ -168,7 +170,11 @@ function useNowPlayback(ref, entry) {
 
 const NowDiscussionLink2029 = React.lazy(() => import("./NowDiscussionLink2029.jsx"));
 
-function RowDetail({ model, onOpen, feed, autoPlay = false, onSource = null, playbackEntry = null, story = false }) {
+function RowDetail({ model, onOpen, feed, autoPlay = false, onSource = null, playbackEntry = null, story = false, text = model.fullText }) {
+  const shell = use2029Shell();
+  // A number, or the expression of a written gematria, opens the Number window itself over the sheet
+  // (asked for this sheet, ZURIEL 25.12.2026; elsewhere a gematria opens the calculator, 22.12); without the shell the address is opened as before.
+  const onNumber = (href, found) => shell?.openCapability && found ? shell.openCapability("number", { type: "number", id: String(found.value), label: String(found.value), resultValue: found.value, ...(found.phrase ? { expression: found.phrase } : null) }, { window: true }) : onOpen?.(href);
   const audioRef = useRef(null);
   useNowPlayback(audioRef, playbackEntry);
   const seriesHref = nowSeriesHref(model);
@@ -189,8 +195,8 @@ function RowDetail({ model, onOpen, feed, autoPlay = false, onSource = null, pla
       : model.audio && model.mediaHref ? <audio ref={audioRef} className="sod29-nowpub-audio" src={model.mediaHref} controls preload="none" aria-label={`הקלטה · ${model.title}`} />
       : model.image && model.mediaHref
       ? <img className="sod29-nowpub-image" src={model.mediaHref} alt={`תמונה · ${model.title}`} loading="lazy" decoding="async" /> : null}
-    {story && /^https?:\/\/\S+$/i.test(model.fullText) && externalVideoLinksFromText(model.fullText).length ? null : model.fullText && model.fullText !== model.title ? <p className="sod29-nowpub-body">{model.item?.sourceKind === "group_message" ? <GroupMessageText text={model.fullText} onNumber={(href) => onOpen?.(href)} /> : model.fullText}</p>
-      : model.summary ? <p className="sod29-nowpub-body is-summary" data-now-detail="summary">{model.summary}</p> : null}
+    {story && /^https?:\/\/\S+$/i.test(model.fullText) && externalVideoLinksFromText(model.fullText).length ? null : text && text !== model.title ? <p className="sod29-nowpub-body">{["group_message", "channel_update"].includes(model.item?.sourceKind) ? <GroupMessageText text={text} onNumber={onNumber} ownWindow={Boolean(shell?.openCapability)} /> : text}</p>
+      : !model.fullText && model.summary ? <p className="sod29-nowpub-body is-summary" data-now-detail="summary">{model.summary}</p> : null}
     {!model.fullText && model.summary && model.href ? <small data-now-detail="excerpt-note">זהו התקציר שפורסם; המשך הפרסום בעמוד המלא.</small> : null}
     {/* YouTube / Vimeo links: the shared click-to-load card. A public group source shows it too (ZURIEL 11.11.2026): the group reader only lets a
         canonical YouTube address through (world_group_source_arrivals_v2) and the row keeps its "מקור · טרם נבדק" label below. */}
@@ -279,11 +285,12 @@ function BoxGroup({ entry, children }) {
 function Row({ model, onOpen, feed, timeMode, onSource }) {
   // Tapping the ▶ on the picture opens the row AND starts that video (one tap), instead of only expanding it.
   const [playIntent, setPlayIntent] = useState(false);
-  const [opened, setOpened] = useState(false);
+  const [opened, setOpened] = useState(false), [open, setOpen] = useState(false);
+  const reading = useMemo(() => opened ? nowOpenedText(model) : null, [opened, model]);
   const className = `sod29-nowpub-row r29-card is-${model.media}${model.previewKind ? " has-preview" : ""}${model.unverified ? " is-source" : ""}${model.row.isNew ? " is-new" : ""}`;
-  if (model.canExpand) return <li><details className={className} data-tone={model.tone} onToggle={event => { if (event.currentTarget.open) { setOpened(true); feed?.see?.(model.row); } }}>
-    <summary onClick={event => { if (model.video && event.target.closest?.(".sod29-nowpub-preview")) setPlayIntent(true); }}><RowHead model={model} timeMode={timeMode} /></summary>
-    {opened ? <RowDetail model={model} onOpen={onOpen} feed={feed} autoPlay={playIntent} onSource={onSource} /> : null}
+  if (model.canExpand) return <li><details className={className} data-tone={model.tone} onToggle={event => { setOpen(event.currentTarget.open); if (event.currentTarget.open) { setOpened(true); feed?.see?.(model.row); } }}>
+    <summary onClick={event => { if (model.video && event.target.closest?.(".sod29-nowpub-preview")) setPlayIntent(true); }}><RowHead model={model} timeMode={timeMode} headline={open && reading ? reading.headline : null} /></summary>
+    {opened ? <RowDetail model={model} text={reading.body} onOpen={onOpen} feed={feed} autoPlay={playIntent} onSource={onSource} /> : null}
   </details></li>;
   return <li><button type="button" className={`${className} is-link`} data-tone={model.tone} disabled={!model.href}
     onClick={() => { feed?.see?.(model.row); if (model.href) onOpen?.(model.href); }}>
@@ -313,15 +320,15 @@ function WideRow({ model, selected, onSelect, timeMode }) {
 
 function WideDetail({ model, onOpen, feed, timeMode, autoPlay, onSource }) {
   if (!model) return <p className="sod29-nowpub-empty" role="status">בחרו פרסום מהרשימה.</p>;
-  const when = relativeTimeLabel(model.at, "זמן לא צוין");
+  const when = relativeTimeLabel(model.at, "זמן לא צוין"), reading = nowOpenedText(model);
   return <article className="sod29-nowpub-pane" data-tone={model.tone} aria-label={model.title}>
-    <h3 className="sod29-nowpub-pane-title"><LiveDot label={model.dot} />{model.title}</h3>
+    {reading.headline ? <h3 className="sod29-nowpub-pane-title"><LiveDot label={model.dot} />{reading.headline}</h3> : null}
     <small className="sod29-nowpub-meta">
       {model.byline.length ? <span>{model.byline.join(" · ")}</span> : null}
       <span className={model.unverified ? "is-unverified" : undefined}>{model.typeLabel}</span>
       <time dateTime={model.at || undefined}>{when}</time>
     </small>
-    <RowDetail key={model.id} model={model} onOpen={onOpen} feed={feed} autoPlay={autoPlay} onSource={onSource} />
+    <RowDetail key={model.id} model={model} text={reading.body} onOpen={onOpen} feed={feed} autoPlay={autoPlay} onSource={onSource} />
   </article>;
 }
 
