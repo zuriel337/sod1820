@@ -50,6 +50,7 @@ test("approval publishes the same row and never copies it; hiding deletes nothin
 
 test("the front counts what waits, and an unread list stays unread", async () => {
   assert.equal(pendingApprovals({ counters: { hints_pending: 1 } }, [], [1, 2]).total, 3);
+  const split = pendingApprovals(null, [], [{ comment: true }, { comment: true }, { comment: false }]); assert.equal(split.total, 3); assert.deepEqual(split.items.slice(0, 2).map(row => [row.label, row.value]), [["תגובות", 2], ["תרומות", 1]], "a comment and a research contribution are counted apart");
   assert.equal(pendingApprovals(null, null, null).total, null);
   const tile = front => frontTiles(front).find(t => t.id === "approvals");
   assert.match(tile(await readAdminFront({ readPlaceApprovals: async () => [1, 2] }, { today: "2026-12-25" })).note, /תרומות 2/);

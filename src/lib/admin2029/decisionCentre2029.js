@@ -12,12 +12,13 @@ import { moderateMatrix } from "../elsMatrices.js";
 import { adminSetInboundRead, adminSetMessageRead, adminSuggestionDecide } from "../supabaseApi2029.js";
 import { reviewRecommendation } from "../visits.js";
 import { systemSubjects } from "./adminFront2029.js";
-import { CONTRIBUTION_FIELDS, IMPORTED_ORIGIN, approvePlaceRow, hidePlaceRow, placeApprovalRow, readPlaceApprovals } from "./placeApprovals2029.js";
+import { CONTRIBUTION_FIELDS, IMPORTED_ORIGIN, approvePlaceRow, hidePlaceRow, placeApprovalRow, publishCommentRow, readPlaceApprovals } from "./placeApprovals2029.js";
 
 // ── The types ZURIEL asked to keep apart, and the three urgency levels, each one explained in words. ──
 export const DECISION_TYPES = Object.freeze([
   { id: "faults", label: "דיווחי תקלות", one: "דיווח" },
   { id: "messages", label: "הודעות", one: "הודעה" },
+  { id: "comments", label: "תגובות", one: "תגובה" },
   { id: "contributions", label: "תרומות", one: "תרומה" },
   { id: "hints", label: "רמזים", one: "רמז" },
   { id: "ciphers", label: "צפנים", one: "צופן" },
@@ -115,20 +116,20 @@ export function contributionItem(row, { held = null, heldKnown = true, posts = {
   const post = row.place?.type === "post" ? posts[row.place.id] : null, imported = row.origin === IMPORTED_ORIGIN;
   const path = held?.path || (row.parent ? [row.parent, row.id] : [row.id]);
   const href = post?.slug ? `/post/${encodeURIComponent(post.slug)}` : row.href || (row.chat || held ? siteHref(communityMessageShareUrl(UUID_CHAT, path)) : null);
-  const hide = action("hide", "hide", { done: "התרומה הוסתרה" }), approve = action("approve", "approve", { tone: "primary", done: "התרומה אושרה" });
+  const hide = action("hide", "hide", { done: row.comment ? "התגובה הוסתרה" : "התרומה הוסתרה" }), approve = action("approve", "approve", { tone: "primary", done: row.comment ? "התגובה פורסמה" : "התרומה אושרה" });
   const undecided = !heldKnown && !row.privateMessage && !imported;
-  return item({ id: `contribution:${row.id}`, ref: { id: row.id, held: Boolean(held) }, source: imported ? "imported" : "contributions", type: "contributions", urgency: "person", at: row.at, kind: row.kind, title: row.title || cut(firstLine(row.text) || row.kind, 90), text: row.text,
+  return item({ id: `contribution:${row.id}`, ref: { id: row.id, held: Boolean(held), comment: row.comment === true }, source: imported ? "imported" : "contributions", type: row.comment ? "comments" : "contributions", urgency: "person", at: row.at, kind: row.kind, title: row.title || cut(firstLine(row.text) || row.kind, 90), text: row.text,
     author: row.author || (row.privateMessage ? "שולח בוואטסאפ" : "חבר הקהילה"), where: post?.title ? `פוסט: ${post.title}` : row.where, href, image: row.image,
     facts: row.gematria ? [["גימטריה", [row.gematria.claim, row.gematria.value].filter(value => value != null).join(" = ") + (row.gematria.method ? ` · ${row.gematria.method}` : "")]] : [],
     actions: undecided ? [] : row.privateMessage ? [hide] : [approve, hide],
     note: undecided ? "לא ניתן לבדוק כרגע אם ההודעה מוחזקת לבחינה, ולכן אין כאן הכרעה. אפשר לרענן." : row.privateMessage ? "נשלחה בהודעה פרטית, ולכן אינה מתפרסמת מכאן. הסתרה מוציאה אותה מהרשימה ואינה מוחקת."
-      : held ? "ההודעה מוחזקת לבחינה ועדיין אינה מוצגת. אישור מפרסם אותה במקומה, והסתרה אינה מוחקת." : "אישור מפרסם את אותה רשומה במקום שבו נכתבה ומודיע לכותב. הסתרה אינה מוחקת.",
+      : held ? "ההודעה מוחזקת לבחינה ועדיין אינה מוצגת. אישור מפרסם אותה במקומה, והסתרה אינה מוחקת." : row.comment ? "אישור מפרסם את התגובה במקום שבו נכתבה. תגובה אינה נכנסת לעץ, והסתרה אינה מוחקת." : "אישור מפרסם את אותה רשומה במקום שבו נכתבה ומודיע לכותב. הסתרה אינה מוחקת.",
     tech: [["טבלה", "research_contributions"], ["מקור", row.origin || "—"], ["מזהה", row.id], ...(held?.codes ? [["סיבת ההחזקה", held.codes]] : [])] });
 }
 
 // Already public, written by a guest and not yet looked at by a moderator. A quiet list of its own: nobody waits for it.
 export function guestItem(row) {
-  return item({ id: `guest:${row.id}`, ref: { id: row.id, held: true }, source: "held", type: "contributions", urgency: "calm", at: row.at, kind: "הודעת אורח", title: cut(firstLine(row.body) || "הודעה", 90), text: clean(row.body), author: row.author || "אורח", where: "שיחת הקהילה",
+  return item({ id: `guest:${row.id}`, ref: { id: row.id, held: true }, source: "held", type: "comments", urgency: "calm", at: row.at, kind: "הודעת אורח", title: cut(firstLine(row.body) || "הודעה", 90), text: clean(row.body), author: row.author || "אורח", where: "שיחת הקהילה",
     href: siteHref(communityMessageShareUrl(UUID_CHAT, row.path)), actions: [action("approve", "checked", { tone: "primary", done: "סומן שנבדקה" }), action("hide", "hide", { done: "ההודעה הוסתרה" })],
     note: "ההודעה כבר מוצגת באתר.", tech: [["פונקציה", "community_guest_unreviewed"], ["מזהה", row.id]] });
 }
@@ -247,7 +248,7 @@ export async function readDesk(client, options) {
   return { reports: issues.length + reports.length, ciphers: ciphers.length };
 }
 // Which sources a type stands on. `held` only refines the contributions, and `imported` has its own quiet list.
-export const TYPE_SOURCES = Object.freeze({ faults: ["messages", "issues", "reports"], messages: ["messages"], contributions: ["contributions"], hints: ["hints"], ciphers: ["ciphers"], recommendations: ["command", "suggestions"], mail: ["mail"] });
+export const TYPE_SOURCES = Object.freeze({ faults: ["messages", "issues", "reports"], messages: ["messages"], comments: ["contributions"], contributions: ["contributions"], hints: ["hints"], ciphers: ["ciphers"], recommendations: ["command", "suggestions"], mail: ["mail"] });
 export const SOURCE_NAMES = Object.freeze({ messages: "ההודעות מהאתר", issues: "דיווחי התקלות", reports: "הדיווחים על הודעות", contributions: "התרומות", held: "ההודעות המוחזקות לבחינה", imported: "התור מהאתר הקודם", hints: "הרמזים", ciphers: "הצפנים", command: "המלצות מטטרון", suggestions: "המלצות המערכת", mail: "המיילים" });
 
 // ── The one picture: items, an exact figure per type, and what stands beside the list. ──
@@ -300,7 +301,7 @@ export function orderItems(items, order = "urgency") {
 const HINT_ERRORS = { no_image: "לרמז אין תמונה, ולכן השרת לא אישר אותו.", not_pending: "הרמז כבר טופל.", not_found: "הרמז לא נמצא.", not_admin: "אין הרשאת מנהל." };
 const SUPERSEDED = "מופע קודם של המלצה שהתקבלה";
 export const decisionWriters = client => ({
-  setMessageRead: adminSetMessageRead, setMailRead: adminSetInboundRead, approveContribution: approvePlaceRow, hideContribution: hidePlaceRow, reviewHeld: reviewGuestMessage, approveHint, rejectHint, moderateMatrix, reviewRecommendation, decideSuggestion: adminSuggestionDecide,
+  setMessageRead: adminSetMessageRead, setMailRead: adminSetInboundRead, approveContribution: approvePlaceRow, publishComment: publishCommentRow, hideContribution: hidePlaceRow, reviewHeld: reviewGuestMessage, approveHint, rejectHint, moderateMatrix, reviewRecommendation, decideSuggestion: adminSuggestionDecide,
   // Every letter that had already arrived when the list was read; one that came in the meantime stays unread.
   setAllMailRead: async upTo => { const { error } = await client.from("inbound_emails").update({ read: true }).eq("read", false).lte("received_at", upTo); if (error) throw error; },
   resolveReport: async (id, how) => { const { error } = await client.rpc("community_resolve_report", { p_report: id, p_action: how }); if (error) throw error; },
@@ -313,7 +314,7 @@ export async function decide(row, actionId, writers, onStep = () => {}) {
     case "mail": return writers.setMailRead(id, actionId === "read");
     case "report": return writers.resolveReport(id, actionId);
     case "guest": return writers.reviewHeld(id, actionId);
-    case "contribution": return row.ref.held ? writers.reviewHeld(id, actionId) : actionId === "approve" ? writers.approveContribution(id) : writers.hideContribution(id);
+    case "contribution": return row.ref.held ? writers.reviewHeld(id, actionId) : actionId !== "approve" ? writers.hideContribution(id) : row.ref.comment ? writers.publishComment(id) : writers.approveContribution(id);
     case "hint": return hint(actionId === "approve" ? writers.approveHint(id, { number: row.ref.number ?? undefined, occurred: row.ref.occurred }) : writers.rejectHint(id));
     case "cipher": return writers.moderateMatrix(id, actionId === "publish" ? "published" : "draft");
     case "advice": return writers.reviewRecommendation(id, actionId);
@@ -329,4 +330,14 @@ export async function decide(row, actionId, writers, onStep = () => {}) {
     }
     default: throw new Error("סוג לא מוכר.");
   }
+}
+// Several comments in one decision ("יותר פשוט וקל לאשר", ZURIEL 25.12.2026). One by one through the same writer, and it stops at the first refusal and says how many were saved.
+export const approvable = rows => rows.filter(row => row.type === "comments" && row.actions.some(one => one.id === "approve"));
+export async function approveComments(rows, writers, onStep = () => {}) {
+  const list = approvable(rows);
+  for (const [index, row] of list.entries()) {
+    try { await decide(row, "approve", writers); } catch (error) { throw new Error(`${index ? `פורסמו ${index} מתוך ${list.length}. ` : ""}${error?.message || error}`); }
+    onStep(index + 1, list.length);
+  }
+  return list.length;
 }

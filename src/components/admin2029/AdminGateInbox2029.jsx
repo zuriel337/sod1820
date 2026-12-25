@@ -6,12 +6,12 @@ import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useStat
 import { useLocation, useNavigate } from "react-router-dom";
 import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 import supabase, { adminNotifyGet } from "../../lib/supabaseApi2029.js";
-import { DECISION_TYPES, ORDERS, SOURCE_NAMES, TYPE_SOURCES, URGENCY, WAITING_TYPES, buildCentre, decide, decisionReaders, decisionWriters, orderItems } from "../../lib/admin2029/decisionCentre2029.js";
+import { DECISION_TYPES, ORDERS, SOURCE_NAMES, TYPE_SOURCES, URGENCY, WAITING_TYPES, approvable, approveComments, buildCentre, decide, decisionReaders, decisionWriters, orderItems } from "../../lib/admin2029/decisionCentre2029.js";
 import { recordTimeLabel } from "../../lib/relativeTime2029.js";
 import { Fold, ReadState, Reading, fmt, useAdminRead, when } from "./adminShared2029.jsx";
 
 const SourceFeed2029 = lazy(() => import("./room/SourceFeed2029.jsx"));   // the raw feed of every source, on demand only
-const ICONS = { faults: "issue", messages: "conversation", contributions: "community", hints: "discovery", ciphers: "cipher", recommendations: "signal", mail: "mail" };
+const ICONS = { faults: "issue", messages: "conversation", comments: "community", contributions: "graph", hints: "discovery", ciphers: "cipher", recommendations: "signal", mail: "mail" };
 const SOURCES = ["messages", "issues", "reports", "contributions", "held", "hints", "ciphers", "command", "suggestions", "mail", "imported"];
 const FIRST = { all: 6, one: 20 }, STEP = 20;
 const urgencyLabel = id => URGENCY.find(row => row.id === id)?.label;
@@ -47,7 +47,7 @@ export default function AdminGateInbox2029({ onChanged, onTotal }) {
   useEffect(() => { if (centre.total != null) onTotal?.(centre.total); }, [centre.total, onTotal]);
   // What was saved is said for a while and then clears the view; what failed stays until it is answered.
   useEffect(() => { if (!notice || notice.error) return undefined; const timer = setTimeout(() => setNotice(null), 9000); return () => clearTimeout(timer); }, [notice]);
-  const waitingFor = id => (id === "all" ? WAITING_TYPES.flatMap(row => TYPE_SOURCES[row.id]) : TYPE_SOURCES[id]).some(source => !sources[source]) || (id === "all" || id === "contributions") && !sources.held;
+  const waitingFor = id => (id === "all" ? WAITING_TYPES.flatMap(row => TYPE_SOURCES[row.id]) : TYPE_SOURCES[id]).some(source => !sources[source]) || ["all", "comments", "contributions"].includes(id) && !sources.held;
   const value = id => { const known = id === "all" ? centre.total : centre.counts[id].value; return known != null ? fmt(known) : waitingFor(id) ? "…" : "—"; };
 
   const pick = useCallback(next => {
@@ -77,6 +77,12 @@ export default function AdminGateInbox2029({ onChanged, onTotal }) {
     await read(row.source === "contributions" || row.source === "held" ? ["contributions", "held"] : [row.source]);
     if (alive.current) setGone(now => { const left = new Set(now); left.delete(row.id); return left; });
   };
+  const publishAll = async rows => {
+    setBusy({ id: "comments:all", done: 0, total: rows.length }); setNotice(null); setOpen(null);
+    try { const count = await approveComments(rows, writers, (done, total) => { if (alive.current) setBusy({ id: "comments:all", done, total }); }); if (alive.current) setNotice({ text: `${fmt(count)} תגובות פורסמו` }); }
+    catch (error) { if (alive.current) setNotice({ error: true, text: String(error?.message || error) }); }
+    finally { onChanged?.(); await read(["contributions", "held"]); if (alive.current) setBusy(null); }
+  };
   const undo = async row => {
     setBusy({ id: row.id }); setNotice(null);
     try { await decide(row, row.actions[0].id, writers); onChanged?.(); await refreshAfter(row); if (alive.current) { setNotice({ text: "הוחזר כפי שהיה" }); setOpen(row.id); } }
@@ -101,7 +107,7 @@ export default function AdminGateInbox2029({ onChanged, onTotal }) {
   const beyond = id => ({ calm: type === "mail" ? "mail" : "recommendations", person: "messages", recommendations: "recommendations", messages: "messages", mail: "mail" })[id];
   const groupCount = group => group.items.filter(row => !row.read).length + (beyond(group.id) && (type === "all" || type === beyond(group.id)) ? centre.counts[beyond(group.id)].more : 0);
   const box = type === "mail" ? centre.boxes.mail : type === "messages" || type === "faults" ? centre.boxes.messages : null, boxId = type === "mail" ? "mail" : "messages";
-  const failed = centre.failed.filter(id => type === "all" ? id !== "mail" : TYPE_SOURCES[type].includes(id) || type === "contributions" && id === "held");
+  const failed = centre.failed.filter(id => type === "all" ? id !== "mail" : TYPE_SOURCES[type].includes(id) || ["comments", "contributions"].includes(type) && id === "held");
   const settled = !waitingFor(type) && !(type === "mail" && mailClosed);
 
   return <div className="adm29-gate-body adm29-centre" data-admin-inbox="true" data-admin-place-approvals="true" ref={list}>
@@ -125,6 +131,8 @@ export default function AdminGateInbox2029({ onChanged, onTotal }) {
 
     {box ? <p className="adm29-note is-centred" data-admin-box={boxId}>{fmt(box.unread)} לא נקראו, מתוך {fmt(box.total)} שהתקבלו{type === "faults" ? " בטופסי האתר" : ""}.</p> : null}
     {failed.length ? <p className="adm29-warn" role="alert" data-admin-read-failed="true">לא ניתן לקרוא כרגע: {failed.map(id => SOURCE_NAMES[id]).join(", ")}. המספר אינו ידוע, ואין בכך הוכחה לאפס. <button type="button" className="adm29-link" onClick={() => read(failed)}>ניסיון חוזר</button></p> : null}
+
+    {type === "comments" && approvable(listed).length > 1 ? <AllComments key={approvable(listed).length} rows={approvable(listed)} busy={Boolean(busy)} onAll={publishAll} /> : null}
 
     {groups.map(group => <section key={group.id} className="adm29-group" data-decision-group={group.id} aria-label={group.label || "הרשימה"}>
       {group.label && (type === "all" || groups.length > 1) ? <header><h3>{group.label}<b dir="ltr">{fmt(groupCount(group))}</b></h3>{group.note ? <p className="adm29-note">{group.note}</p> : null}</header> : null}
@@ -157,8 +165,13 @@ function Item({ row, open, onOpen, mark, busy, onAct }) {
   const mine = busy?.id === row.id, body = `item-${row.id.replace(/[^\w-]/g, "-")}`;
   // Where the title is only the beginning of the text, the text itself is shown, so nothing is read twice.
   const own = row.text && row.text.startsWith(row.title.replace(/…$/, ""));
+  // A short comment is read whole in the list, so it can be decided there without opening it.
+  const quick = !open && row.type === "comments" && !row.read && row.text.length <= 280 && !row.image;
   const press = chosen => { if (chosen.confirm && sure !== chosen.id) { setSure(chosen.id); return; } setSure(null); onAct(chosen); };
-  return <li className="adm29-item" data-decision={row.id} data-type={row.type} data-read={row.read || undefined} data-open={open || undefined}
+  const decisions = row.actions.map(chosen => <button type="button" key={chosen.id} className={`r29-btn ${chosen.tone === "primary" ? "is-primary" : "is-quiet"}`} disabled={Boolean(busy)} aria-busy={mine || undefined} onClick={() => press(chosen)} data-decide={chosen.id}>{sure === chosen.id ? "כן, למחוק" : ({
+    read: "סימון כנקרא", unread: "סימון כלא נקרא", approve: "אישור", checked: "נבדקה", hide: "הסתרה", reject: "דחייה", accept: "קבלה", later: "אחר כך", publish: "אישור לספרייה", fine: "ההודעה תקינה", hideThread: "הסתרת השיחה", remove: "מחיקת ההודעה",
+  })[chosen.word]}</button>);
+  return <li className="adm29-item" data-decision={row.id} data-type={row.type} data-read={row.read || undefined} data-open={open || undefined} data-quick={quick || undefined}
     data-admin-message={row.source === "messages" ? row.ref.id : undefined} data-place-approval={row.source === "contributions" ? row.ref.id : undefined}>
     <button type="button" className="adm29-item-head" aria-expanded={open} aria-controls={open ? body : undefined} onClick={onOpen}>
       <NavigationIcon2029 name={ICONS[row.type]} size={20} />
@@ -169,6 +182,7 @@ function Item({ row, open, onOpen, mark, busy, onAct }) {
       </span>
       <i aria-hidden="true" />
     </button>
+    {quick ? <div className="r29-btn-group adm29-quick">{decisions}</div> : null}
     {open ? <div className="adm29-item-body" id={body}>
       {row.text ? (own && row.text === row.title ? null : <div className="adm29-item-full" dir="auto">{row.text}</div>) : null}
       {row.image ? <a className="adm29-item-image" href={row.image} target="_blank" rel="noopener noreferrer"><img src={row.image} alt={`התמונה שצורפה: ${row.title}`} loading="lazy" decoding="async" width="320" height="240" /></a> : null}
@@ -180,15 +194,22 @@ function Item({ row, open, onOpen, mark, busy, onAct }) {
       </dl>
       {row.note ? <p className="adm29-note is-centred">{row.note}</p> : null}
       {row.actions.length || row.links.length ? <div className="r29-btn-group">
-        {row.actions.map(chosen => <button type="button" key={chosen.id} className={`r29-btn ${chosen.tone === "primary" ? "is-primary" : "is-quiet"}`} disabled={Boolean(busy)} aria-busy={mine || undefined} onClick={() => press(chosen)} data-decide={chosen.id}>{sure === chosen.id ? "כן, למחוק" : ({
-          read: "סימון כנקרא", unread: "סימון כלא נקרא", approve: "אישור", checked: "נבדקה", hide: "הסתרה", reject: "דחייה", accept: "קבלה", later: "אחר כך", publish: "אישור לספרייה", fine: "ההודעה תקינה", hideThread: "הסתרת השיחה", remove: "מחיקת ההודעה",
-        })[chosen.word]}</button>)}
+        {decisions}
         {row.links.map(link => <a key={link.href} className="r29-btn is-quiet" href={link.href} {...(link.href.startsWith("mailto:") ? {} : { target: "_blank", rel: "noopener noreferrer" })}>{link.label}</a>)}
       </div> : null}
       {sure ? <p className="adm29-note is-centred" role="status">{row.actions.find(one => one.id === sure)?.confirm}</p> : null}
       <details className="adm29-tech"><summary>פרטים מתקדמים</summary><dl className="adm29-facts" dir="ltr">{row.tech.map(([label, text], index) => <div key={index}><dt><bdi>{label}</bdi></dt><dd><bdi>{String(text)}</bdi></dd></div>)}</dl></details>
     </div> : null}
   </li>;
+}
+
+// Every comment that is listed, in one decision and two presses; whoever should not appear is hidden first.
+function AllComments({ rows, busy, onAll }) {
+  const [sure, setSure] = useState(false);
+  return <div className="adm29-all">
+    <button type="button" className="r29-btn is-primary" disabled={busy} data-admin-comments-all="true" onClick={() => { if (!sure) { setSure(true); return; } setSure(false); onAll(rows); }}>{sure ? `כן, לפרסם ${fmt(rows.length)} תגובות` : "אישור כל התגובות"}</button>
+    <p className="adm29-note is-centred" role="status">{sure ? "כל התגובות שברשימה יפורסמו באתר. את מה שלא מתאים כדאי להסתיר קודם." : "תגובות מתפרסמות במקום שבו נכתבו ואינן נכנסות לעץ."}</p>
+  </div>;
 }
 
 function MailTools({ box, left, pages, busy, newest, onMore, onAll }) {

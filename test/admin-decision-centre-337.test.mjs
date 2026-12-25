@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { DECISION_TYPES, FAULT_WORDS, TYPE_SOURCES, WAITING_TYPES, buildCentre, contributionItem, decide, decisionReaders, hintItem, issueItem, messageItem, orderItems, siteHref, systemItem } from "../src/lib/admin2029/decisionCentre2029.js";
+import { DECISION_TYPES, FAULT_WORDS, TYPE_SOURCES, WAITING_TYPES, approvable, approveComments, buildCentre, contributionItem, decide, decisionReaders, hintItem, issueItem, messageItem, orderItems, siteHref, systemItem } from "../src/lib/admin2029/decisionCentre2029.js";
 import { placeApprovalRow } from "../src/lib/admin2029/placeApprovals2029.js";
 import { frontTiles, pendingApprovals, systemSubjects } from "../src/lib/admin2029/adminFront2029.js";
 
@@ -15,16 +15,16 @@ const letter = (n, over = {}) => ({ id: n, name: `פונה ${n}`, email: `w${n}@
 const suggestion = (n, over = {}) => ({ id: n, status: "pending", detector: "dependency_upgrade_radar", category: "platform", title: "עדכון vite זמין: 8.0.0 → 8.4.4", reason: "גרסה חדשה", created_at: `2026-12-${10 + n}T10:00:00Z`, ...over });
 const full = () => ({
   messages: ok({ rows: [letter(1), letter(2, { message: "הדף לא נפתח לי" }), letter(3, { read: true })], unread: 4, total: 17 }), issues: ok([{ id: "i1", detail: "הכפתור לא מגיב", meta: { path: "/code", auth: "guest" }, created_at: "2026-12-24T10:00:00Z" }]),
-  reports: ok([]), contributions: ok({ rows: [placeApprovalRow({ ...raw, id: id(1) }), placeApprovalRow({ ...raw, id: id(2) })], posts: {} }), held: ok([]), hints: ok([{ id: "h1", number: 337, description: "רמז", image_url: "https://example.invalid/a.jpg", created_at: "2026-12-01T10:00:00Z" }]),
+  reports: ok([]), contributions: ok({ rows: [placeApprovalRow({ ...raw, id: id(1) }), placeApprovalRow({ ...raw, id: id(2), intent: "תצפית" })], posts: {} }), held: ok([]), hints: ok([{ id: "h1", number: 337, description: "רמז", image_url: "https://example.invalid/a.jpg", created_at: "2026-12-01T10:00:00Z" }]),
   ciphers: ok([]), command: ok({ counters: { recommendations_pending: 5, zuriel_definitions: 0, hints_pending: 1, journey_drafts: 801 }, recommendations: [{ id: 9, type: "write_article", target_entity: "312", reason: "ביקוש", evidence: {} }] }),
   suggestions: ok([suggestion(1), suggestion(2), suggestion(3, { detector: "runtime_error_incident", title: "תקלה" })]), mail: ok({ rows: [], unread: 140, total: 157, closed: true }), imported: ok({ rows: [], total: 685, closed: true }),
 });
 
 test("an exact figure for every type, and the sum is exactly what waits", () => {
   const centre = buildCentre(full()), value = type => centre.counts[type].value;
-  assert.deepEqual(WAITING_TYPES.map(row => row.id), ["faults", "messages", "contributions", "hints", "ciphers", "recommendations"], "the kinds that were asked for, kept apart");
+  assert.deepEqual(WAITING_TYPES.map(row => row.id), ["faults", "messages", "comments", "contributions", "hints", "ciphers", "recommendations"], "the kinds that were asked for, kept apart");
   assert.equal(value("faults"), 2, "one letter that speaks of a fault and one report of the form"); assert.equal(value("messages"), 3, "one shown and two the server counted beyond the page");
-  assert.equal(value("contributions"), 2); assert.equal(value("hints"), 1); assert.equal(value("ciphers"), 0); assert.equal(value("recommendations"), 7, "one of Metatron's five was loaded, and two subjects of the detectors");
+  assert.equal(value("comments"), 1); assert.equal(value("contributions"), 1, "a comment and a research contribution are never one figure"); assert.equal(value("hints"), 1); assert.equal(value("ciphers"), 0); assert.equal(value("recommendations"), 7, "one of Metatron's five was loaded, and two subjects of the detectors");
   assert.equal(value("mail"), 140); assert.equal(centre.total, 15, "mail, old imports and automatic drafts are beside the sum"); assert.deepEqual(centre.boxes.messages, { unread: 4, total: 17 });
   assert.equal(centre.imported.total, 685);
 });
@@ -81,17 +81,19 @@ test("every decision has its words on the button itself, where the capability gu
 test("order: urgent first and whoever waited longest, or by type, or by date", () => {
   const { items } = buildCentre(full()), open = items.filter(row => !row.read);
   const byUrgency = orderItems(open); assert.deepEqual(byUrgency.map(group => group.id), ["urgent", "person", "calm"]); assert.equal(byUrgency[1].items[0].type, "hints", "the oldest person first");
-  assert.deepEqual(orderItems(open, "type").map(group => group.id), ["faults", "messages", "contributions", "hints", "recommendations"]);
+  assert.deepEqual(orderItems(open, "type").map(group => group.id), ["faults", "messages", "comments", "contributions", "hints", "recommendations"]);
   const dated = orderItems(open, "new")[0].items.map(row => Date.parse(row.at || "") || 0); assert.deepEqual(dated, [...dated].sort((a, b) => b - a));
 });
 
 test("each decision goes to the existing writer of its domain, and a refusal is an error", async () => {
   const calls = [], log = name => async (...args) => { calls.push([name, ...args]); return name.startsWith("hint") ? { ok: true } : true; };
-  const writers = { setMessageRead: log("message"), setMailRead: log("mail"), approveContribution: log("approve"), hideContribution: log("hide"), reviewHeld: log("held"), approveHint: log("hint-yes"), rejectHint: log("hint-no"), moderateMatrix: log("cipher"), reviewRecommendation: log("advice"), decideSuggestion: log("system"), resolveReport: log("report") };
-  const place = placeApprovalRow({ ...raw, id: id(5) });
+  const writers = { setMessageRead: log("message"), setMailRead: log("mail"), approveContribution: log("approve"), publishComment: log("publish"), hideContribution: log("hide"), reviewHeld: log("held"), approveHint: log("hint-yes"), rejectHint: log("hint-no"), moderateMatrix: log("cipher"), reviewRecommendation: log("advice"), decideSuggestion: log("system"), resolveReport: log("report") };
+  const place = placeApprovalRow({ ...raw, id: id(5), intent: "תצפית" }), comment = placeApprovalRow({ ...raw, id: id(8) });
   await decide(messageItem(letter(1)), "read", writers); await decide(contributionItem(place), "approve", writers); await decide(contributionItem(place), "hide", writers);
   await decide(contributionItem(place, { held: { held: true, path: [id(5)] } }), "approve", writers); await decide(hintItem({ id: "h1", number: 7, description: "x" }), "reject", writers);
   assert.deepEqual(calls, [["message", 1, true], ["approve", id(5)], ["hide", id(5)], ["held", id(5), "approve"], ["hint-no", "h1"]]);
+  calls.length = 0; await decide(contributionItem(comment), "approve", writers); await decide(contributionItem(comment), "hide", writers);
+  assert.deepEqual(calls, [["publish", id(8)], ["hide", id(8)]], "a comment is published in its place and is not linked to the tree");
   await assert.rejects(decide(contributionItem(placeApprovalRow({ ...raw, id: id(6), origin: "whatsapp_dm" })), "approve", writers), /אינה זמינה/, "a decision that is not offered cannot be made");
   await assert.rejects(decide(hintItem({ id: "h2", number: 7, description: "x", image_url: "https://example.invalid/a.jpg" }), "approve", { ...writers, approveHint: async () => ({ ok: false, error: "no_image" }) }), /אין תמונה/);
   // One meaning, one decision; an accepted update opens one record on the server, so the older rows are set aside.
@@ -103,4 +105,13 @@ test("reading: the mailbox answers with the server's exact figures, and a failed
   const table = count => { const t = { then: (yes, no) => Promise.resolve(count === null ? { data: null, count: null, error: { message: "x" } } : { data: [{ id: 1, read: false }], count, error: null }).then(yes, no) }; for (const m of ["select", "eq", "order", "range"]) t[m] = () => t; return t; };
   let asked = 0; const box = await decisionReaders({ from: () => table(asked++ ? 157 : 140) }).mail(); assert.deepEqual([box.unread, box.total, box.closed, box.rows.length], [140, 157, true, 0]);
   await assert.rejects(decisionReaders({ from: () => table(null) }).messages());
+});
+
+test("all the comments in one decision: comments only, one by one, and a refusal says how many were saved", async () => {
+  const row = (n, over = {}) => contributionItem(placeApprovalRow({ ...raw, id: id(n), ...over })), research = row(3, { intent: "חידוש" }), direct = row(4, { origin: "whatsapp_dm", intent: "מקור", target_type: null, target_id: null });
+  const rows = [row(1), row(2), research, direct, contributionItem(placeApprovalRow({ ...raw, id: id(5) }), { heldKnown: false })], done = [], steps = [];
+  assert.deepEqual(approvable(rows).map(one => one.ref.id), [id(1), id(2)], "research, a private message and a comment that may be held are left for a decision of their own"); assert.equal(research.type, "contributions");
+  assert.equal(await approveComments(rows, { publishComment: async one => done.push(one) }, (n, all) => steps.push([n, all])), 2); assert.deepEqual(done, [id(1), id(2)]); assert.deepEqual(steps, [[1, 2], [2, 2]]);
+  let calls = 0; await assert.rejects(approveComments(rows, { publishComment: async () => { if (calls++) throw new Error("permission denied"); } }), /פורסמו 1 מתוך 2\. permission denied/);
+  assert.equal(placeApprovalRow({ ...raw, id: id(6), origin: "openweb" }).comment, false, "the old imports keep their own quiet list and their own path");
 });

@@ -23,8 +23,8 @@ const store = () => ({
   suggestions: [{ id: 41, status: "pending", detector: "capacity_growth_guard", category: "platform", title: "CAPACITY_WARNING", reason: "DB 2447 MB > 1400 MiB", created_at: "2026-12-23T10:00:00Z" }, { id: 42, status: "pending", detector: "capacity_growth_guard", category: "platform", title: "CAPACITY_WARNING", reason: "DB 2440 MB > 1400 MiB", created_at: "2026-12-22T10:00:00Z" }],
 });
 
-async function centre({ width, palette, search = "", refuse = [] }) {
-  const db = store(), calls = [], errors = []; let user;
+async function centre({ width, palette, search = "", refuse = [], comments = [] }) {
+  const db = store(), calls = [], errors = []; let user; db.waiting.push(...comments);
   const fx = await startFixture({ supabase: async ({ url, method, body }) => {
     const p = url.pathname, rpc = p.startsWith("/rest/v1/rpc/") ? p.split("/").pop() : null, table = !rpc && p.startsWith("/rest/v1/") ? p.split("/").pop() : null, sent = body && String(body).startsWith("{") ? JSON.parse(body) : {};
     if (table === "users") return { body: [{ id: user.id, role: "admin", display_name: "מנהל", username: "admin" }] };
@@ -43,6 +43,7 @@ async function centre({ width, palette, search = "", refuse = [] }) {
     if (rpc === "admin_suggestions_list") return { body: db.suggestions };
     if (rpc === "admin_command_center") return { body: { counters: { recommendations_pending: 0, zuriel_definitions: 0, hints_pending: db.hints.length }, recommendations: [] } };
     if (rpc === "community_guest_unreviewed" || rpc === "community_admin_reports") return { body: [] };
+    if (rpc === "moderate_contribution" && refuse.includes(sent.p_id)) return { status: 403, body: { message: "permission denied" } };
     if (rpc === "moderate_contribution" || rpc === "approve_contribution") { calls.push([rpc, sent]); db.waiting = db.waiting.filter(row => row.id !== sent.p_id); return { body: {} }; }
     if (rpc === "reject_community_hint") { calls.push([rpc, sent]); db.hints = db.hints.filter(row => row.id !== sent.p_id); return { body: { ok: true } }; }
     if (rpc === "admin_suggestion_decide") { calls.push([rpc, sent]); db.suggestions = db.suggestions.filter(row => row.id !== sent.p_id); return { body: {} }; }
@@ -114,4 +115,26 @@ test("one kind by its address, the letters in pages and marked in two steps, and
     await read.click(); await page.waitForFunction(n => document.querySelectorAll('[data-type="messages"]').length > n, before, { timeout: 15000 }); assert.equal(await read.getAttribute("aria-pressed"), "true", "what was read is one press away");
     await page.goto(new URL("/admin?tool=queue", page.url()).href, { waitUntil: "domcontentloaded" }); await page.waitForURL(/gate=inbox/, { timeout: 30000 }); await page.locator("[data-admin-inbox]").waitFor({ timeout: 30000 });
   } finally { await close(); }
+});
+
+const comment = (n, body, over = {}) => ({ id: id(n), origin: "community_2029", status: "pending", deleted_at: null, thread_hidden_at: null, title: null, image_url: null, gematria_claim: null, target_type: "number", target_id: "358", intent: "תגובה", author_name: `כותב ${n}`, body, created_at: `2026-12-2${n - 2}T10:00:00Z`, ...over });
+for (const [width, palette] of [[390, "light"], [1440, "dark"]]) test(`comments: read in the list, one press each, and the rest together in two, at ${width}`, { timeout: 120000 }, async () => {
+  const long = "מילים ארוכות ".repeat(40), { page, calls, errors, close, figure, becomes } = await centre({ width, palette, search: "?gate=inbox&type=comments", comments: [comment(2, "תגובה ראשונה"), comment(3, "תגובה פוגעת"), comment(4, "תגובה שלישית"), comment(5, long)] });
+  try {
+    await becomes("comments", 4); assert.equal(await figure("contributions"), "1", "research stays apart");
+    const row = n => page.locator(`[data-place-approval="${id(n)}"]`); assert.equal(await row(1).count(), 0, "a research contribution is not in this list");
+    assert.equal(await row(5).locator("[data-decide]").count(), 0, "a long comment is opened before it is decided"); assert.match(await row(2).innerText(), /תגובה ראשונה/);
+    for (const b of await page.locator(".adm29-quick button, .adm29-all button, .adm29-type").all()) { const r = await b.boundingBox(); assert.ok(r.height >= 43.5 && r.width >= 43.5, JSON.stringify(r)); }
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "no sideways scroll");
+    if (process.env.ADMIN_SHOTS) await page.screenshot({ path: `${process.env.ADMIN_SHOTS}/comments-${width}.png` });
+    await row(3).locator('[data-decide="hide"]').click(); await becomes("comments", 3);
+    const all = page.locator("[data-admin-comments-all]"); await all.click(); assert.equal(calls.length, 1, "the first press only asks"); assert.match(await all.innerText(), /כן, לפרסם 3 תגובות/); await all.click(); await becomes("comments", 0);
+    assert.deepEqual(calls, [["moderate_contribution", { p_id: id(3), p_status: "hidden" }], ...[2, 4, 5].map(n => ["moderate_contribution", { p_id: id(n), p_status: "approved" }])], "published where they were written, never linked to the tree");
+    assert.equal(await figure("contributions"), "1"); assert.deepEqual(errors, []);
+  } finally { await close(); }
+});
+
+test("a refusal in the middle: what was saved leaves the list, and the rest stays", { timeout: 90000 }, async () => {
+  const { page, close, becomes } = await centre({ width: 390, palette: "dark", search: "?gate=inbox&type=comments", refuse: [id(3)], comments: [comment(2, "א"), comment(3, "ב"), comment(4, "ג")] });
+  try { await becomes("comments", 3); const all = page.locator("[data-admin-comments-all]"); await all.click(); await all.click(); await becomes("comments", 2); assert.match(await page.locator('[data-admin-notice][role="alert"]').innerText(), /פורסמו 1 מתוך 3/); } finally { await close(); }
 });

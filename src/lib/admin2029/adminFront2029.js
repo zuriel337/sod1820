@@ -152,7 +152,8 @@ export const systemSubjects = rows => groupSuggestions((Array.isArray(rows) ? ro
 export function pendingApprovals(command, suggestions, places, desk) {
   const k = command?.counters || {};
   const items = [
-    ["place_contributions", "תרומות", Array.isArray(places) ? places.length : null, true],
+    ["place_comments", "תגובות", Array.isArray(places) ? places.filter(row => row?.comment).length : null, true],
+    ["place_contributions", "תרומות", Array.isArray(places) ? places.filter(row => !row?.comment).length : null, true],
     ["recommendations_pending", "המלצות מטטרון", k.recommendations_pending, true],
     ["system_suggestions", "המלצות מערכת", Array.isArray(suggestions) ? systemSubjects(suggestions).length : null, true],
     ["hints_pending", "רמזים מהקהילה", k.hints_pending, true],

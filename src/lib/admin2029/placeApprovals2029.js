@@ -4,6 +4,7 @@
 //   read:    admin_pending_contributions, without the hundreds of rows imported from the previous site (they have their own quiet list in the centre)
 //   approve: approve_contribution with p_project=false. The SAME row becomes public in its place and is linked to the one tree, and its writer is told.
 //            p_project=true would also copy it into another table, so it is never sent from here.
+//   comment: moderate_contribution "approved". It is published where it was written and is not linked to the tree (ZURIEL 25.12.2026: only research and what enters the tree needs him).
 //   hide:    moderate_contribution "hidden". Nothing is deleted.
 import { placeSubject, roomGematria, roomImageUrl, roomKindLabel } from "../community/communityDiscussion2029.js";
 import { approveContribution, moderateContribution } from "../contributions.js";
@@ -27,7 +28,8 @@ function whereOf(raw) {
 export function placeApprovalRow(raw) {
   if (!raw?.id || raw.status !== "pending" || raw.deleted_at || raw.thread_hidden_at) return null;
   const image = roomImageUrl(raw.image_url);
-  return { id: raw.id, kind: raw.intent === "מקור" && image ? "תמונה" : roomKindLabel(raw.intent) || "תגובה", author: raw.author_name || "", title: raw.title || "",
+  // A comment is conversation: it is published in its place and never enters the tree. Everything else is research and is decided one by one.
+  return { id: raw.id, comment: raw.intent === "תגובה" && raw.origin !== "whatsapp_dm" && raw.origin !== IMPORTED_ORIGIN, kind: raw.intent === "מקור" && image ? "תמונה" : roomKindLabel(raw.intent) || "תגובה", author: raw.author_name || "", title: raw.title || "",
     text: String(raw.body || ""), gematria: roomGematria(raw.gematria_claim), image, at: raw.created_at, parent: raw.parent_id || null, origin: raw.origin || null, ...whereOf(raw) };
 }
 
@@ -40,4 +42,5 @@ export async function readPlaceApprovals(client) {
 }
 
 export const approvePlaceRow = (id, write = approveContribution) => write(id, { canonical: false, project: false });
+export const publishCommentRow = (id, write = moderateContribution) => write(id, "approved");
 export const hidePlaceRow = (id, write = moderateContribution) => write(id, "hidden");
