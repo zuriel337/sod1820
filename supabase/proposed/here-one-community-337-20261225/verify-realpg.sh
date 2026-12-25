@@ -97,6 +97,10 @@ expect_err "$(try $U1 '{}' number 358 תצפית "'$P'")" place_comment_shape 'a
 expect_err "$(try $U1 '{}' number 787 תגובה "'$P'")" place_wrong_thread 'an answer into another place'
 expect_err "$(try $U1 '{}' number 358 תגובה "'44444444-4444-4444-8444-444444444444'")" place_wrong_thread 'an answer to a parent that does not exist'
 # 7. not matched by the guard
+# a row that names no place (the archive import writes origin openweb with no target at all, and has no signed-in user) is none of this guard's business
+for spec in "'openweb', null, null" "'community_2029', null, null" "null, 'number', '358'" "null, null, null"; do
+  expect_ok "$(Q -c "insert into research_contributions(origin,target_type,target_id,intent,body,status) values ($spec,'תגובה','x','approved') returning id;" || true)" "a row without a place passes untouched: $spec"
+done
 for spec in "number 787 מקור zuriel_manual" "number 631 מקור auto-core" "home community תגובה community_2029" "life 1 שאלה community_2029" "number 359 חידוש els"; do set -- $spec
   expect_ok "$(try '' '' "$1" "$2" "$3" null null "'x'" null null "$4")" "unmatched stays untouched: $spec"; done
 is "$(Q -c "select (public.community_place_public_v2('constructor','1'))::text || (public.community_place_public_v2('toString','1'))::text || (public.community_place_public_v2('post','5147'))::text || (public.community_place_public_v2('number','abc'))::text || (public.community_place_public_v2('book','x'))::text || (public.community_place_public_v2('journey','x'))::text")" "falsefalsetruefalsefalsefalse" 'resolver: unknown names closed, bad number text does not fail, book and journey closed'

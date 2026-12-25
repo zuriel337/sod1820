@@ -60,7 +60,8 @@ CREATE FUNCTION public.rc_place_contribution_guard_v2()
 AS $function$
 declare v_parent record; v_claim jsonb; v_value numeric;
 begin
-  if NEW.origin not in ('community_2029', 'openweb') or NEW.target_type not in ('number', 'post', 'topic', 'book', 'journey') then return NEW; end if;
+  -- coalesce: a row without an origin or without a target (the archive import writes none) is not a contribution into a place; a bare NOT IN would be NULL and fall through.
+  if coalesce(NEW.origin, '') not in ('community_2029', 'openweb') or coalesce(NEW.target_type, '') not in ('number', 'post', 'topic', 'book', 'journey') then return NEW; end if;
   if auth.uid() is null or coalesce(auth.jwt()->>'is_anonymous', 'false') = 'true' then raise exception 'community_account_required'; end if;
   if NEW.intent is null or NEW.intent <> all (array['תגובה', 'תצפית', 'חידוש', 'מקור', 'קשר', 'גימטריה']::text[]) then raise exception 'place_kind_not_allowed'; end if;
   if NEW.title is not null or NEW.body is null or btrim(NEW.body) = '' then raise exception 'place_comment_shape'; end if;
