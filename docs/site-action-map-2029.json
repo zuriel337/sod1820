@@ -1268,6 +1268,32 @@
    "hook": "[data-action-id=\"hall.try\"]"
   },
   {
+   "id": "hall.tool",
+   "shown": "{tool}",
+   "name": "{tool}",
+   "textKey": "action.hall.tool",
+   "owner": "src/components/heichal/royal20/Palace.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/heichal",
+   "many": true,
+   "hook": "[data-action-id=\"hall.tool\"]"
+  },
+  {
+   "id": "hall.tools",
+   "shown": "מה עושים בכל {tool}",
+   "name": "מה עושים בכל {tool}",
+   "textKey": "action.hall.tools",
+   "owner": "src/components/heichal/royal20/Palace.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/heichal",
+   "many": true,
+   "hook": "[data-action-id=\"hall.tools\"]"
+  },
+  {
    "id": "hall.wing",
    "shown": "{wing}",
    "name": "{wing}",

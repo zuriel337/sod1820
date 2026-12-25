@@ -24,7 +24,7 @@ const WIDE="(min-width:760px)"
 /** How far the visitor has walked in: 0 when the gate comes into sight, 1 when it stands before the eyes. */
 const walked=(top,height)=>{const t=Math.max(0,Math.min(1,(height*.9-top)/(height*.82)));return t*t}
 export default function HomeEntrance(){
- const rooms=openWings(useLiveLocks()).filter(w=>w.id!=="personal").flatMap(w=>w.items),walk=roomOpen("methods")
+ const rooms=openWings(useLiveLocks()).filter(w=>!w.personal&&!w.trial).flatMap(w=>w.items),walk=roomOpen("methods")
  const night=useThemePreset()==="dark",colours=royalRoomVars(use2029Palette()),stage=useRef(null),[wide,widen]=useState(()=>matchMedia(WIDE).matches)
  useEffect(()=>{const m=matchMedia(WIDE),on=()=>widen(m.matches);m.addEventListener("change",on);return ()=>m.removeEventListener("change",on)},[])
  useEffect(()=>{

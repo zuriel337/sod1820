@@ -1,0 +1,20 @@
+/* The head of a room that holds a number: the dial, and beside it what is counted and its doors. No box. */
+/* two columns in the middle of the room; the links of the number open under both */
+.hall-stage{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:0 18px;min-height:112px;margin:2px auto 4px;direction:rtl;color:var(--lab-ink,currentColor)}
+.hall-dial{position:relative;grid-row:1/span 2;display:grid;place-items:center;width:92px;height:92px}
+.hall-dial svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--royal-gold,currentColor);stroke-width:1.5}
+.hall-dial .hall-dial-ticks{stroke-width:5;stroke-dasharray:1 4.9;opacity:.6}
+.hall-dial>b{position:relative;z-index:1;pointer-events:none;font:800 1.6rem/1 var(--s29-font-ui,Rubik),sans-serif;color:var(--royal-gold,currentColor)}.hall-dial[data-long]>b{font-size:1.15rem}
+.hall-dial>[data-gauge-slot]{position:absolute;inset:0}
+html #root#root#root .hall-dial-facts{all:unset;background:none!important;position:absolute;inset:0;border-radius:50%;cursor:pointer;color:var(--lab-ink,currentColor)}
+.hall-dial-facts svg{stroke-width:5;stroke-linecap:round}.hall-dial-facts small{position:absolute;inset:auto 0 18px;text-align:center;font:500 12px/1.1 var(--s29-font-ui,Rubik),sans-serif}
+.hall-dial:has(.hall-dial-facts)>b{transform:translateY(-7px)}
+html #root#root#root .hall-dial-facts:focus-visible{outline:3px solid var(--royal-gold,currentColor);outline-offset:3px}
+.hall-doors{display:grid;min-width:0;justify-items:start;text-align:start}.hall-doors>p{margin:0;font:700 1.15rem/1.35 var(--s29-font-ui,Rubik),sans-serif;overflow-wrap:anywhere}.hall-doors>p small{font-size:.95rem;font-weight:400}
+.hall-doors>div{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px}
+html #root#root#root .hall-doors>div>button{all:unset;background:none!important;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;min-width:44px;font:600 16px/1.3 var(--s29-font-ui,Rubik),sans-serif;text-decoration:underline;text-decoration-color:var(--royal-gold,currentColor);text-underline-offset:7px}
+html #root#root#root .hall-doors>div>button:focus-visible{outline:2px solid var(--royal-gold,currentColor);outline-offset:2px;border-radius:6px}
+.hall-stage>.hall-tree{width:auto;max-width:560px;margin:0;justify-self:start;text-align:start}.hall-stage>.hall-tree>summary{padding:0}.hall-stage>.hall-tree[open]{grid-column:1/-1;justify-self:center;text-align:center}.hall-stage:has(>.hall-tree[open])>.hall-dial{grid-row:1}
+/* The place of the head is kept from the first frame, so the calculator under it does not move when the number arrives. */
+.hall-wait{display:flex;justify-content:center;min-height:58px}.hall-wait[data-counts]{min-height:176px}
+@media(forced-colors:active){.hall-dial svg{stroke:CanvasText}}
