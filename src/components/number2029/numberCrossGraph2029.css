@@ -27,7 +27,7 @@
   min-height: 44px; min-width: 0; width: auto; margin: 0; padding: 2px 4px; border: 0 !important; border-radius: 8px; background: transparent !important; box-shadow: none !important; cursor: pointer;
 }
 #root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .nxg .nxg-name { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; text-align: right; font-size: 15px; line-height: 1.2; color: var(--fg); }
-#root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .nxg .nxg-name small { display: block; font-size: 11px; line-height: 1.25; font-weight: 400; color: var(--tier, var(--fg)); }
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .nxg .nxg-name small { display: block; font-size: 11px; line-height: 1.25; font-weight: 400; color: color-mix(in srgb, var(--tier, var(--fg)) 55%, var(--fg)); }
 #root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .nxg .nxg-name[aria-expanded="true"] { color: var(--rf-g); font-weight: 700; }
 #root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .nxg .nxg-dot { display: grid; place-items: center; padding: 0; }
 #root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .nxg .nxg-head button {
