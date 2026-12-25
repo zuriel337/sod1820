@@ -12,7 +12,7 @@ import { NAME_READING_CONTRACT, nameReadingBudgetKey } from "../supabase/functio
 import {
   NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_SURFACE, NUMBER_READING_LIMITS, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES,
   NUMBER_READING_CUT_NOTE, numberReadingBudgetKey, numberReadingDailyLimit, numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences,
-  cleanNumberReading, numberContextFacts, NUMBER_READING_STYLE,
+  cleanNumberReading, numberContextFacts, NUMBER_READING_STYLE, readerCanonText,
 } from "../supabase/functions/_shared/numberReading.js";
 import { buildAiFacts } from "../src/lib/aiAnalysis.js";
 
@@ -392,8 +392,7 @@ test("context of one number: only its own definitions, no count frozen in a text
   const text = numberContextFacts({ canonical: { definitions: DEFS, convergences: [{ value: 376, group_size: 48 }], graph: [{ label: "376", type: "number" }, { label: "שלום ↔ Peace", type: "language_bridge" }] } }, 376, 49);
   assert.match(text, /ספירת המאגר \(חיה\): 49 ביטויים מאומתים שפורסמו וערכם הרגיל 376\./);
   assert.match(text, /שלום=376 \(רגיל\)\./);
-  assert.match(text, /כלל-הצגה: 376 הוא צומת\./);
-  assert.match(text, /קשרים בעץ: שלום ↔ Peace/);
+  assert.doesNotMatch(text, /צוריאל|כלל-הצגה|Peace|בעץ|מטטרון/, "no author tag, no note to the writer, no other alphabet");
   assert.doesNotMatch(text, /46|48|הגאולה|language_bridge/);
   assert.equal(numberContextFacts({ canonical: { definitions: DEFS } }, 37, null), "", "37 is not 376, and an unread count is not stated");
   assert.match(numberContextFacts(null, 7, 0), /אין עדיין ביטוי מאומת שפורסם וערכו הרגיל 7\./);
@@ -407,6 +406,20 @@ test("the shown text: plain Hebrew paragraphs; a sentence with a foreign letter,
   assert.equal(cleanNumberReading("כתיב עם \u05E9\u05B8\u05C1לום מנוקד. וגם \"מרכאות\", ו־376!"), "כתיב עם \u05E9\u05B8\u05C1לום מנוקד. וגם \"מרכאות\", ו־376!", "vowel points are Hebrew");
 });
 
+test("what is sent and shown carries no owner name, no inside words and no paragraph that lost its footing", () => {
+  const data = readerCanonText("הגדרת צוריאל — צמח = 358:\nפירוש (צוריאל): צומח בשלבים.\nכלל-הצגה (צוריאל): להפריד.\nכך קבע צוריאל.\nשיטת צוריאל פולייס");
+  assert.equal(data, "הגדרת — צמח = 358:\nפירוש: צומח בשלבים.\nכך קבע המערכת.\nשיטת");
+  const asked = "הנושא: \"משיח (358)\".";
+  assert.equal(cleanNumberReading("משיח שווה 358 בשיטה הרגילה. הפירוש שצוריאל מציע הוא אחר. והסוף של הפסקה טוב.", { supplied: asked }), "משיח שווה 358 בשיטה הרגילה. והסוף של הפסקה טוב.");
+  assert.equal(cleanNumberReading("צוריאל הוא שם שאפשר לבדוק.", { supplied: "הנושא: \"צוריאל\"." }), "צוריאל הוא שם שאפשר לבדוק.", "a reader may ask about the name itself");
+  for (const inside of ["ההתכנסויות שסופקו מעשירות.", "זהו כלי סדר עבודה בלבד.", "עדיפות המחקר לשיטה הרגילה קובעת.", "הערך נבדק במנוע בלי חישוב מחדש."]) {
+    assert.equal(cleanNumberReading(`המספר הזה מופיע בכמה ביטויים שונים. ${inside}`, { supplied: asked }), "המספר הזה מופיע בכמה ביטויים שונים.", inside);
+  }
+  const broken = "פסקה ראשונה שלמה וארוכה מספיק כדי להישאר בתשובה, עם עוד כמה מילים. ויש בה משפט נוסף שממשיך את אותו עניין עד סופו, בלי שום בעיה.\n\nיש לציין הבחנה. הקשר Messiah נמצא. לכן אין להציג את הקריאה הזו כעובדה.";
+  assert.equal(cleanNumberReading(broken, { supplied: asked }), "פסקה ראשונה שלמה וארוכה מספיק כדי להישאר בתשובה, עם עוד כמה מילים. ויש בה משפט נוסף שממשיך את אותו עניין עד סופו, בלי שום בעיה.");
+  assert.equal(cleanNumberReading("עניין מסופק נשאר כאן.", { supplied: asked }), "עניין מסופק נשאר כאן.", "a doubtful matter is an ordinary word");
+});
+
 test("handler: the prompt carries the live count and this number's definitions only, and the reader gets the cleaned text from one model call", async () => {
   reset({ sim: true, context: { rules: "כלל חי", canonical: { definitions: DEFS } }, models: [{ text: `# כותרת\n\n${FULL}\n\nהמספר גם רומז ל־999 דברים. ובדרך זו אתה משיח.` }] });
   const res = await call(numBody(), { "cf-connecting-ip": "203.0.113.61" });
@@ -417,7 +430,7 @@ test("handler: the prompt carries the live count and this number's definitions o
   assert.match(prompt, /49 ביטויים מאומתים/);
   assert.doesNotMatch(prompt, /46 ביטויים|הגאולה = 50/);
   assert.match(system, /סגנון חובה לניתוח מספר/);
-  assert.match(system, /כלל חי/, "the live system rules still apply");
+  assert.doesNotMatch(system, /כלל חי/, "the system's working rules are not sent to a number reading");
   assert.ok(NUMBER_READING_STYLE.length < 900);
 });
 

@@ -2,6 +2,7 @@
 // A closed, bounded, structured request. The client never sends the `facts` text: the server builds the same canonical facts string from this structure
 // (buildNumberFacts mirrors aiAnalysis.buildAiFacts), so free text of a guest cannot become a prompt. Same quota family as the name readings
 // (name_reading_hold_v1 / name_reading_finish_v1 / ai_usage): another key suffix, not another counter. Pure module: no I/O, no Deno, unit-testable in node.
+import { isOwnerName } from "../../../src/lib/publicIdentity.js";
 
 export const NUMBER_READING_CONTRACT = "number-ai-v1";
 export const NUMBER_READING_KIND = "number";
@@ -143,28 +144,43 @@ export const NUMBER_READING_STYLE = "\n\nסגנון חובה לניתוח מספ
   "3. הנושא הוא המספר, לא הקורא. אל תייחס לקורא תכונה, תפקיד, ייעוד או עתיד.\n" +
   "4. אל תיתן לספרה או למספר משמעות שלא סופקה, ואל תוסיף מספר שלא סופק.\n" +
   "5. כמה ביטויים שווים למספר: רק לפי ״ספירת המאגר״ אם סופקה. אל תזכיר כמות אחרת.\n" +
-  "6. לפני הסיום קרא שוב את התשובה ותקן כתיב, מין ומספר.";
+  "6. לפני הסיום קרא שוב את התשובה ותקן כתיב, מין ומספר.\n" +
+  "7. כתוב לקורא על המספר עצמו: בלי להזכיר הנחיות, כללים, סדר עבודה, מה שנמסר לך או מי כתב הגדרה.\n" +
+  "8. אל תבסס מסקנה מרכזית על אתבש לבדו.";
 
 const nrHasNumber = (text, root) => new RegExp(`(?<![\\d.,])${root}(?![\\d]|[.,]\\d)`).test(String(text ?? ""));
 // "במאגר 46 ביטויים מאומתים בערך 358." — a count written into a text on one day is not today's count.
 const NR_FROZEN_COUNT = /[^.!?\n]*\d+\s+ביטויים[^.!?\n]*[.!?]?/gu;
 
+// The owner's name is never public text (ZURIEL 24.12.2026; System Voice Law, 25.12.2026). The definitions are research notes written for the team, so the
+// copy sent to the model loses the author tag, the notes addressed to the writer and the name itself. isOwnerName also knows the full name.
+const NR_OWNER = /צוריאל|zuriel/iu;
+export function readerCanonText(value) {
+  return String(value ?? "").split("\n").filter((line) => !/^\s*כלל[- ]הצגה/.test(line)).join("\n")
+    .replace(/\s*\(\s*(?:צוריאל[^)]*|מאומת במנוע)\)/gu, "")
+    .replace(/(הגדרת|פרשנות|פירוש|שיטת)\s+צוריאל(\s+[\u05D0-\u05EA]+)?/gu, (m, kind, next) => kind + (next && !isOwnerName(`צוריאל${next}`) ? next : ""))
+    .replace(/צוריאל(\s+[\u05D0-\u05EA]+)?/gu, (m, next) => "המערכת" + (next && !isOwnerName(m) ? next : ""));
+}
+const NR_OTHER_ALPHABET = /(?![\p{Script=Hebrew}])\p{L}/u;
+
 // The knowledge-treasury context of ONE number: only definitions that speak about this number, without counts frozen in their text, the graph nodes and the
 // engraved facts as they are, and the live count the number page itself shows (verified and published, regular method). null count → no sentence about a count.
 export function numberContextFacts(ctx, root, publishedCount) {
   const c = ctx?.canonical || {}, parts = [], rows = (v) => (Array.isArray(v) ? v : []);
+  const readable = (t) => readerCanonText(t).trim();
   if (Number.isSafeInteger(publishedCount) && publishedCount >= 0) {
     parts.push(publishedCount ? `ספירת המאגר (חיה): ${publishedCount} ביטויים מאומתים שפורסמו וערכם הרגיל ${root}.` : `ספירת המאגר (חיה): אין עדיין ביטוי מאומת שפורסם וערכו הרגיל ${root}.`);
   }
   const defs = rows(c.definitions).map((d) => String(d?.content || "").trim()).filter((t) => nrHasNumber(t, root))
-    .map((t) => t.replace(NR_FROZEN_COUNT, "").trim()).filter((t) => t.length > 2);
-  if (defs.length) parts.push("הגדרות-צוריאל קנוניות:\n" + defs.map((t) => "• " + t).join("\n"));
-  const graph = rows(c.graph).map((g) => String(g?.label || "").trim()).filter((t) => t && t !== String(root));
-  if (graph.length) parts.push("קשרים בעץ: " + graph.join(" · "));
-  const engraved = rows(c.engraved_facts).map((e) => String(e?.statement || "").trim()).filter(Boolean).slice(0, 5);
+    .map((t) => readable(t.replace(NR_FROZEN_COUNT, ""))).filter((t) => t.length > 2);
+  if (defs.length) parts.push("הגדרות קנוניות:\n" + defs.map((t) => "• " + t).join("\n"));
+  // A label in another alphabet is left out: the model copies what it is given, and the reading is Hebrew only.
+  const graph = rows(c.graph).map((g) => readable(g?.label)).filter((t) => t && t !== String(root) && !NR_OTHER_ALPHABET.test(t));
+  if (graph.length) parts.push("קשרים נוספים: " + graph.join(" · "));
+  const engraved = rows(c.engraved_facts).map((e) => readable(e?.statement)).filter(Boolean).slice(0, 5);
   if (engraved.length) parts.push("עובדות-חקוקות: " + engraved.join(" · "));
   if (!parts.length) return "";
-  return ("\n\nהקשר נוסף מהעץ-האחד (מטטרון — עובדות מאומתות, השתמש כתמיכה בלבד, הפרד עובדה מרמז):\n" + parts.join("\n")).slice(0, 1400);
+  return ("\n\nהקשר נוסף (עובדות מאומתות, לתמיכה בלבד; הפרד עובדה מרמז):\n" + parts.join("\n")).slice(0, 1400);
 }
 
 const NR_WORD = /[\p{L}\p{M}]+/gu;
@@ -173,20 +189,34 @@ const NR_ABOUT_READER = /(?:^|[\s"״(])(?:אתה|אתם|אתן|הינך|הנך)\
 function nrForeign(sentence, supplied) {
   return (sentence.match(NR_WORD) || []).some((w) => /[^\p{Script=Hebrew}\p{M}]/u.test(w) && !(supplied.has(w)));
 }
+// Words that only make sense inside the system: what the model was handed, and working rules that are not for the reader.
+const NR_INSIDE = /(?<![\u05D0-\u05EA])[והש]{0,3}סופ(?:ק|קה|קו|קים|קות)(?![\u05D0-\u05EA])|ההנחיות|כלי סדר עבודה|עדיפות(?: ה)?מחקר|מטטרון|כלל[- ]הצגה|חישוב מחדש|(?:ב|ערכי ה)מנוע(?![\u05D0-\u05EA])/u;
+// A sentence that opens this way leans on the one before it.
+const NR_LEANS = /^(?:ו?לכן|על כן|לפיכך|משום כך|מכאן ש|אם כך|כלומר)(?![\u05D0-\u05EA])/u;
 // What the reader sees: plain paragraphs. Heading lines and design marks are removed, and a sentence that breaks a rule is dropped whole. There is no second
 // model call (ZURIEL 25.12.2026): when less than half of the text is left the answer is not good enough (null) and no unit is spent.
 export function filterNumberReading(value, { supplied = "", blocked = () => false } = {}) {
   const words = new Set(String(supplied).match(NR_WORD) || []);
+  const askedForOwner = NR_OWNER.test(supplied); // a reader may ask about the name itself
   let all = 0, kept = 0;
   const lines = String(value ?? "").replace(/\r/g, "").split("\n").map((raw) => {
     const line = raw.trim();
     if (!line || /^#{1,6}\s/.test(line) || /^(?:[-*_]\s*){3,}$/.test(line) || /^\*\*[^*]{1,80}\*\*:?$/.test(line)) return "";
     const plain = line.replace(/^>\s+/, "").replace(/^[-*•]\s+/, "").replace(/\*\*|__|`/g, "").replace(/(^|\s)\*(\S[^*]*)\*/g, "$1$2");
-    return plain.split(/(?<=[.!?׃])\s+/u).filter((s) => {
-      const good = !nrForeign(s, words) && !NR_ABOUT_READER.test(s) && !blocked(s);
-      all += s.length; if (good) kept += s.length;
-      return good;
-    }).join(" ").trim();
+    const sentences = [];
+    let dropped = false, broken = false;
+    for (const s of plain.split(/(?<=[.!?׃])\s+/u)) {
+      const good = !nrForeign(s, words) && !NR_ABOUT_READER.test(s) && !NR_INSIDE.test(s) && (askedForOwner || !NR_OWNER.test(s)) && !blocked(s);
+      all += s.length;
+      // The sentence it leaned on is gone: the whole paragraph would read broken, so it goes.
+      if (good && dropped && NR_LEANS.test(s)) broken = true;
+      dropped = !good;
+      if (good) sentences.push(s);
+    }
+    if (broken) return "";
+    const out = sentences.join(" ").trim();
+    kept += sentences.reduce((n, s) => n + s.length, 0);
+    return out;
   });
   return { text: lines.join("\n").replace(/\n{3,}/g, "\n\n").trim(), all, kept };
 }

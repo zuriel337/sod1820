@@ -4575,7 +4575,8 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
       });
       contextSpanId = mtxSpanId;
       if (mtx) {
-        sys = baseSystem + metatronRulesBlock(mtx);
+        // The system's working rules are not sent to a number reading (25.12.2026): the reader got them back as text, with the owner's name in them.
+        sys = numReq ? baseSystem : baseSystem + metatronRulesBlock(mtx);
         mtxFacts = metatronFactsBlock(mtx);
         mtxVersion = mtx.context_version ?? null;
       }
@@ -4673,7 +4674,7 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
     // statement about the reader is dropped whole. null → too little is left; the existing single retry runs, and a second null fails without spending a unit.
     // Shown while it is written: the reader sees only finished sentences that already passed the same rules as the final text.
     const callNumberClean = async (prompt: string) => {
-      const rules = { supplied: permittedNumericTexts.join("\n"), blocked: (s: string) => !validateNumericOutput(s, permittedNumericTexts).ok };
+      const rules = { supplied: numReq!.facts, blocked: (s: string) => !validateNumericOutput(s, permittedNumericTexts).ok };
       const preview = show && numOptions ? numberPreview(rules) : null;
       const res = (numOptions
         ? await runClaude(model, prompt, maxTokens, sys, false, { ...numOptions, onDelta: preview ? (delta: string) => { const event = preview.push(delta); if (event) show!(event); } : undefined })

@@ -1,4 +1,4 @@
--- PROPOSAL, NOT APPLIED. Needs ZURIEL's explicit approval (CLAUDE.md §0.4).
+-- APPLIED 25.12.2026 with ZURIEL's approval, as migration api_pricing_number_models_v1.
 -- Prices for the two models of the number page (ZURIEL 25.12.2026, speed update). Without these rows the site budget refuses every call with them
 -- (service_budget_unpriced), so this runs BEFORE the ai-analyze code that names the models is deployed.
 -- Source: Anthropic's public price list, read 25.12.2026. claude-haiku-5-5 is the price of a prompt up to 100,000 tokens; a number prompt is far below it.
