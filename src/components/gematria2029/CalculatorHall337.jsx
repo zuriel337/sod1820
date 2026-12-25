@@ -25,6 +25,9 @@ export default function CalculatorHall337({ expression, methodKey, label, value,
     setFailed(false);
     const href = returnHref || location.pathname + location.search + location.hash;
     const entry = shell.rememberDeparture?.(href) || location.key;
+    // The calculator restores its own scroll. The frame's saved position was taken after the page had already moved (53px on a computer).
+    const via = research.viewReturn.read("via", entry);
+    if (via) research.viewReturn.remember("via", entry, { ...via, locationKey: undefined });
     const saved = point?.();
     // The quick calculator is a drawer over another page; it has its own slot.
     // offset:null restores the page's own scroll; aligning by the method panel moves a press made far below it.
