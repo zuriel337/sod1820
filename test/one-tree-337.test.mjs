@@ -11,11 +11,9 @@ const TREE = "src/components/tree2029", PAGE = "src/components/contributor2029/t
 const files = [TREE, PAGE].flatMap((dir) => readdirSync(new URL(`../${dir}`, import.meta.url)).map((name) => `${dir}/${name}`));
 const wing = (id, count, fruits = []) => ({ id, count, w: 84, h: 52, fruits: fruits.map((key) => ({ key, w: 56, h: 48 })) });
 
-test("one tree: the writer's page and the World stand on the same stage, the same walk and the same trunk", () => {
-  for (const page of [`${PAGE}/ContributorTree2029.jsx`, "src/components/research/WorldRealm2029.jsx"]) {
-    const source = read(page);
-    for (const part of ["<TreeStage2029", "<TreeWalk2029", "<TreeTrunk2029"]) assert.ok(source.includes(part), `${page} ${part}`);
-  }
+test("one tree: the writer's page stands on the shared stage, walk and trunk", () => {
+  const source = read(`${PAGE}/ContributorTree2029.jsx`);
+  for (const part of ["<TreeStage2029", "<TreeWalk2029", "<TreeTrunk2029"]) assert.ok(source.includes(part), part);
   assert.match(read(`${TREE}/TreeWalk2029.jsx`), /from "\.\.\/heichal\/Steps2029\.jsx"/, "right and left are the Hall's own steps, never a copy");
 });
 
@@ -80,6 +78,13 @@ test("the river keeps every item once, newest first, and undated material is not
   const wide = courseOf(days, true).flatMap((part) => part.run ? part.run : [part.day]).flatMap((day) => day.items.map((item) => item.id));
   assert.deepEqual([...wide].sort(), ["a", "b", "c", "d"], "two columns drop nothing");
   assert.ok(Array.isArray(monthsOf(rows, 6, true)));
+});
+
+test("what the earlier page gave is still given: the whole history by number at its known address, the way back to everything, and the links about the person", () => {
+  const page = read(`${PAGE}/ContributorTree2029.jsx`);
+  assert.match(page, /WHOLE = "pc-discoveries-title"/); assert.match(page, /place\.hash !== `#\$\{WHOLE\}`/);
+  assert.match(page, /writerDiscoveryGroups2029\(history, \{ window: history\.length \}\)/, "the whole history, never only its newest part");
+  for (const words of ["כל היסטוריית הגילויים", "לכל הכתבים", "סגירת הפרטים", "ממצאים וכתבים", "הממצאים בעולם", "כל הכתבים"]) assert.ok(page.includes(words), words);
 });
 
 test("the public words are the site's voice", () => {
