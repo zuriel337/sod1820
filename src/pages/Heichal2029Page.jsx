@@ -454,10 +454,9 @@ import HallKeep2029 from "../components/heichal/HallKeep2029.jsx";
 import HallRow2029 from "../components/heichal/HallRow2029.jsx";
 import useRoomSize from "../components/heichal/useRoomSize.js";
 import HallFamily2029 from "../components/heichal/HallFamily2029.jsx";
-import { MEETS } from "../lib/research/birkatKohanim2029.js";
+import { CROSS_EXAMPLE } from "../lib/research/birkatKohanim2029.js";
 // The living example of the room of the crossings: the stones of the priestly blessing. It stands until the reader writes a word.
 const BirkatCrossing = React.lazy(() => import("../components/heichal/birkat/BirkatCrossing2029.jsx"));
-const CROSS_EXAMPLE = { expression: MEETS.phrase, method: MEETS.method, resultValue: MEETS.value };
 import { useHallArrival } from "../components/heichal/useHallFocus.js";
 import { focusPatch } from "../lib/research/hallFocus2029.js";
 import "../components/heichal/lab.css";
