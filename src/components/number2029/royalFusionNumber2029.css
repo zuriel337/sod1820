@@ -510,7 +510,8 @@
     & .rf-cols :is(.rf-identity, .rf-calczone, #rf-parts, .rf-back, .rf-textzone, .rf-around, #rf-cross, .rf-section) { min-width: 0; margin: 0; }
     & .rf-cols .rf-identity { order: 1; }
     & .rf-cols .rf-calczone { order: 2; }
-    & .rf-cols > * > .rf-section, & .rf-cols #rf-parts, & .rf-cols .rf-main > .rf-back { order: 3; }
+    /* only the blocks of a column are reordered: a structure under its square or inside the window stays where it opened */
+    & .rf-cols > * > .rf-section, & .rf-cols > * > .rf-main > :is(#rf-parts, .rf-back) { order: 3; }
     & .rf-cols .rf-textzone { order: 4; }
     & .rf-cols .rf-around { order: 5; padding: 0; border: 0; }
     & .rf-desk.is-compact .rf-cols .rf-around, & .rf-desk.is-compact .rf-cols .rf-window { order: 2; }
