@@ -3,7 +3,7 @@ import { GemValue2029, useGemOpen2029 } from "./GemOperand2029.jsx";
 import { registerNavSpec2029 } from "../../lib/publicReadingNavSpec2029.js";
 import LatestUpdates from "./PostLatestUpdates2029.jsx";
 import { useSiteActivityView2029 } from "../../lib/useSiteActivityView2029.js";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import ExternalVideoFacade2029 from "./ExternalVideoFacade2029.jsx";
 import { GroupMessageText } from "../research/GroupSourceMeta2029.jsx";
 import { externalVideoLinksFromText } from "../../lib/community/messageLinks.js";
@@ -16,6 +16,7 @@ import { numberExpressionFocusHref } from "../../lib/research/numberExpressionFo
 import ShareActions from "../ShareActions.jsx";
 import { SHARE_SITE } from "../../lib/share.js";
 import { messageLinkPreviews, splitMessageLinks } from "../../lib/community/messageLinks.js";
+import { nowDiscussionSubjectKey } from "../../lib/nowDiscussionLink2029.js";
 import "./nowPublications2029.css";
 import SeriesLatestMark2029 from "./SeriesLatestMark2029.jsx";
 import NowThumb2029 from "./NowThumb2029.jsx";
@@ -164,6 +165,8 @@ function useNowPlayback(ref, entry) {
   }, [entry, ref]);
 }
 
+const NowDiscussionLink2029 = React.lazy(() => import("./NowDiscussionLink2029.jsx"));
+
 function RowDetail({ model, onOpen, feed, autoPlay = false, onSource = null, playbackEntry = null, story = false }) {
   const audioRef = useRef(null);
   useNowPlayback(audioRef, playbackEntry);
@@ -208,6 +211,7 @@ function RowDetail({ model, onOpen, feed, autoPlay = false, onSource = null, pla
       {seriesHref ? <button type="button" className="sod29-action" onClick={open(seriesHref)}>לסדרה{model.seriesLabel ? ` · ${model.seriesLabel}` : ""}</button> : null}
       {model.creatorHref ? <button type="button" className="sod29-action" data-now-action="creator-profile" onClick={open(model.creatorHref)}>לפרופיל · {model.item.creator}</button> : null}
       {onSource && model.sourceKey ? <button type="button" className="sod29-action" data-now-action="source-all" onClick={() => onSource(model.sourceKey)}>כל העדכונים מ{model.sourceName || "המקור"}</button> : null}
+      {nowDiscussionSubjectKey(model) ? <Suspense fallback={null}><NowDiscussionLink2029 model={model} onOpen={onOpen} /></Suspense> : null}
     </div>
     {postShareUrl(model) ? <div className="sod29-nowpub-share" data-share-target={postShareUrl(model)} aria-label="שיתוף הפרסום">
       <ShareActions force compact type="post" url={postShareUrl(model)} title={model.title} entityId={model.item.id} sourceSurface="now-post"
