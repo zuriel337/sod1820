@@ -9,7 +9,10 @@ export default function CalculatorPrivate337(){
  const [on,setOn]=useState(isAnon)
  useEffect(()=>onAnonChange(setOn),[])
  return <div className="private337" data-on={on||undefined}>
-  <button type="button" aria-pressed={on} onClick={()=>setAnon(!on)}><NavigationIcon2029 name="privacy" size={15}/>{on?'מחקר פרטי פעיל':'מחקר פרטי'}</button>
-  <p role="status">{on?'המילה לא תופיע בקיר':'המילה תופיע בקיר שכולם רואים, בלי שם'}</p>
+  <button type="button" role="switch" aria-checked={on} onClick={()=>setAnon(!on)}>
+   <span className="private337-mark"><NavigationIcon2029 name="privacy" size={16}/></span>
+   <span className="private337-text"><b>{on?'מחקר פרטי פעיל':'מחקר פרטי'}</b><small>{on?'המילה לא תופיע בקיר':'המילה תופיע בקיר שכולם רואים, בלי שם'}</small></span>
+   <i aria-hidden="true"/>
+  </button>
  </div>
 }
