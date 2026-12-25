@@ -227,3 +227,15 @@ html:not([data-x337]):not([data-x337]):not([data-x337]) #root .sod29-root.royal-
   & button { display: inline-flex; align-items: center; gap: 6px; width: auto !important; min-height: 44px !important; margin: 0 !important; padding: 0 14px !important; border: 1px solid var(--fam) !important; border-radius: 999px !important; background: #fffaf0 !important; color: var(--fam) !important; box-shadow: none !important; font: 600 14px/1 Rubik, sans-serif !important; cursor: pointer; }
   & button:disabled { opacity: .45; cursor: default; }
 }
+
+/* ZURIEL 24.12.2026: the writing field is brighter and dressed: white page, gold frame, a soft golden light and a search mark. Same height. */
+html:not([data-x337]):not([data-x337]):not([data-x337]) #root .sod29-root.royal-shell :is(#calculator-page337, #calculator-sheet337) .calc666 .board666 .jewel666 form {
+  background: linear-gradient(180deg, #fff 0%, #fffdf6 100%) !important;
+  border: 2px solid #e0b04c !important; border-radius: 16px !important;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 4px #d9a84899, 0 0 22px 4px #ffd87a66, inset 0 1px 6px #c99b3b26 !important;
+  &::before { content: ''; position: absolute; inset-inline-start: 14px; top: 50%; width: 22px; height: 22px; translate: 0 -50%; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9781f' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m15.5 15.5 5 5'/%3E%3C/svg%3E") center / contain no-repeat; }
+  &:focus-within { border-color: #c8901f !important; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #d9a848, 0 0 28px 8px #ffd87a80 !important; }
+  & input { color: #131a46 !important; padding-inline: 40px !important; }
+  & input::placeholder { color: #8a7a55 !important; font-weight: 500; font-size: 17px; }
+}

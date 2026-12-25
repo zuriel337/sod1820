@@ -414,7 +414,7 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
  <section className="jewel666">
  {!classic&&!room&&(style==='revelation'&&ready?<Orbit items={methods.filter(item=>item.computedValue>0).slice(0,6).map(itemOf)} current={m} active={itemOf(current)} open={()=>open()} select={method} animate={look!=='observatory'}/>:<Halo value={v} method={caption} onClick={()=>open()} en={false}/>)}
  <form key="live-input" role="search" onSubmit={e=>{e.preventDefault();if(ready){patch({strip:true,tab:'worlds'});enter.current=true}}}>
- <input ref={input} id={quick?'quick-calculator-pro-input':'calculator-pro-input'} dir="auto" autoComplete="off" spellCheck="false" type="text" maxLength="180" value={draft} onChange={e=>edit(e.target.value)} placeholder="מילה, ביטוי או מספר · English" aria-label="שם, מילה או ביטוי, או מספר"/>
+ <input ref={input} id={quick?'quick-calculator-pro-input':'calculator-pro-input'} dir="auto" placeholder="כתוב מילה, שם או פסוק" autoComplete="off" spellCheck="false" type="text" maxLength="180" value={draft} onChange={e=>edit(e.target.value)} placeholder="מילה, ביטוי או מספר · English" aria-label="שם, מילה או ביטוי, או מספר"/>
  {draft&&<button className="erase666" type="button" aria-label="ניקוי" onClick={()=>{edit('');input.current.focus()}}>×</button>}
  {!classic&&<button className="go666" type="submit" disabled={!ready}>שוות</button>}</form>
  </section>
