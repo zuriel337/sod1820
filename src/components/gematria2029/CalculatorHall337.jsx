@@ -19,13 +19,15 @@ export default function CalculatorHall337({ expression, methodKey, label, value,
   const ready = !hall.loading && hall.allowed && !!research.viewReturn && !!expression && value > 0;
   if (!ready && !row) return null;
 
-  const open = () => {
+  // The hall owns its addresses; they load on this click and not with the calculator. Everything else happens in one step with the
+  // navigation: changing the research context earlier re-drew the calculator, the page shifted, and the way back landed lower.
+  const open = () => import("../heichal/royal20/destinations.js").then(({ labHref }) => {
+    setFailed(false);
     const href = returnHref || location.pathname + location.search + location.hash;
     const entry = shell.rememberDeparture?.(href) || location.key;
     const saved = point?.();
     // The quick calculator is a drawer over another page; it has its own slot.
-    // offset:null restores the page's own scroll position: aligning by the method panel landed 105px lower from the row under the board.
-    if (saved) research.viewReturn.remember(quick ? "calculator-drawer" : "calculator", entry, { ...saved, offset: null });
+    if (saved) research.viewReturn.remember(quick ? "calculator-drawer" : "calculator", entry, saved);
     research.viewReturn.remember("number", entry, { text: expression, key: methodKey, root: value });
     const root = String(value);
     const selection = { entityType: "number", entityId: root, expression, method: methodKey, resultValue: value, focusKind: "calculation" };
@@ -35,12 +37,8 @@ export default function CalculatorHall337({ expression, methodKey, label, value,
         returnTo: { href, label: expression + " · " + label, subject: { type: "number", id: root, label: root, href },
           selection, lens: quick ? current?.lens || null : "gematria", dimensions, journey: current?.journey } };
     });
-    setFailed(false);
-    // The hall owns its addresses; they load on this click and not with the calculator.
-    import("../heichal/royal20/destinations.js").then(({ labHref }) =>
-      shell.go(labHref("gematria"), { preserve: false, state: { sodResearchIntent: "continue", labFrom: entry } }),
-    () => setFailed(true));
-  };
+    shell.go(labHref("gematria"), { preserve: false, state: { sodResearchIntent: "continue", labFrom: entry } });
+  }, () => setFailed(true));
   const failure = "ההיכל לא נפתח. לנסות שוב";
 
   // A button inside an existing row of actions: it keeps its place while the
