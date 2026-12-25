@@ -79,7 +79,8 @@
 :is(.sod29-calcpro-words-lead, #cwl#cwl#cwl) .rg29-top { block-size: 48px; gap: 8px; inline-size: 100%; justify-content: center; }
 :is(.sod29-calcpro-words-lead, #cwl#cwl#cwl) .rg29-top .rg29-svg { inline-size: 32px; block-size: 32px; }
 :is(.sod29-calcpro-words-lead, #cwl#cwl#cwl) .rg29-words { display: flex; flex-direction: row; align-items: center; gap: 8px; block-size: auto; max-block-size: none; overflow: visible; }
-:is(.sod29-calcpro-words-lead, #cwl#cwl#cwl) .rg29-words > span { display: flex; flex-direction: column-reverse; align-items: center; }
+:is(.sod29-calcpro-words-lead, #cwl#cwl#cwl) .rg29-words > span { display: flex; flex-direction: column-reverse; align-items: center; gap: 0; margin: 0; padding: 0; }
+:is(.sod29-calcpro-words-lead, #cwl#cwl#cwl) .rg29-words bdi { color: var(--s29-accent); }
 :is(.sod29-calcpro-words-lead, #cwl#cwl#cwl) :is(.sod29-calcpro-word-daily > span, .rg29-words small) {
   font-size: 11.5px; font-weight: 400; line-height: 1.35; color: var(--s29-muted); white-space: nowrap;
 }
