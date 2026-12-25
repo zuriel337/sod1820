@@ -27,8 +27,7 @@ const faces = { name: "royal-books-faces", generateBundle(_, bundle) { for (cons
 const apart = { name: "royal-books-apart", generateBundle(_, bundle) { for (const item of Object.values(bundle)) if (typeof item.code === "string") item.code = item.code.replace(/\b[a-z]{20}\.supabase\.co/g, "review.invalid").replace(/eyJ[\w-]+\.eyJ[\w-]+\.[\w-]+/g, "review"); } };
 // The live review derives the document of the laboratories when it is asked for, as the built one and the site carry it.
 const labs = { name: "royal-books-labs", configureServer(server) { server.middlewares.use((req, res, next) => { const name = (req.url || "").split("?")[0].slice(1), bytes = /^royal337\/(heichal-lab\.html|lab\/)/.test(name) && publicLabDocument(readFileSync(join(root, "public/royal337/heichal-v20.html"), "utf8")).get(name); if (!bytes) return next(); res.setHeader("content-type", name.endsWith("html") ? "text/html" : "image/webp"); res.end(bytes); }); } };
-const { kingdom } = process.env.KINGDOM_REVIEW === "1" ? await import("./kingdom/plugin.mjs") : {};
-const shared = { ...product, root, configFile: false, plugins: [paper, kingdom, ...product.plugins.filter(p => p?.name !== "royal-product-assets")] };
+const shared = { ...product, root, configFile: false, plugins: [paper, ...product.plugins.filter(p => p?.name !== "royal-product-assets")] };
 if (process.argv[2] === "--serve") {
   const server = await createServer(mergeConfig(shared, { plugins: [labs], server: { port: Number(process.argv[3]) || 5201, host: "127.0.0.1", strictPort: true } }));
   await server.listen(); console.log(`http://127.0.0.1:${server.config.server.port}/scripts/royal-books/index.html`);
