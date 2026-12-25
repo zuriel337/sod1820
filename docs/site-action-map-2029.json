@@ -6992,6 +6992,7 @@
    ],
    "buttons": [
     "×",
+    "אהבתי",
     "אימוג׳ים",
     "איפוס",
     "ביטול",
@@ -8605,7 +8606,8 @@
    ],
    "tests": [
     "test/community-researcher-royal-337.test.mjs",
-    "test/m0d-contributor-view-v2.test.mjs"
+    "test/m0d-contributor-view-v2.test.mjs",
+    "test/researcher-one-page-337.test.mjs"
    ]
   },
   {
@@ -11889,7 +11891,7 @@
    "routesWithAnyTest": 9,
    "rpcs": 55,
    "tableWrites": 31,
-   "buttonLabels": 167
+   "buttonLabels": 168
   },
   "other": {
    "routes": 12,

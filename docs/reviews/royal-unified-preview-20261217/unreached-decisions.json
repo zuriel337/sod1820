@@ -2,6 +2,8 @@
  "$comment": "Source files no address loads and server functions nothing in the repository or the database schedule calls (checked 23.12.2026). Nothing here is deleted without an owner decision. A new entry is needed when the capability guard finds another one.",
  "files": {
   "src/components/contributor2029/ContributorRankSeal2029.jsx": "רכיב תצוגה שלם בלי מסך. נשמר; שיבוץ או פרישה בהחלטת בעלים",
+  "src/components/contributor2029/PublicSourceCatalog2029.jsx": "הדף הנפרד של צבי. הוחלף בדף החוקר האחיד (337, 25.12.2026). נשמר; פרישה בהחלטת בעלים",
+  "src/components/contributor2029/publicSourceCatalog2029Model.js": "הדף הנפרד של צבי. הוחלף בדף החוקר האחיד (337, 25.12.2026). נשמר; פרישה בהחלטת בעלים",
   "src/components/contributor2029/contributorNavigation2029.js": "רכיב תצוגה שלם בלי מסך. נשמר; שיבוץ או פרישה בהחלטת בעלים",
   "src/components/experience2029/ActivityPulse2029.jsx": "רכיב תצוגה שלם בלי מסך. נשמר; שיבוץ או פרישה בהחלטת בעלים",
   "src/components/experience2029/HomeUpdatesPreview2029.jsx": "רכיב תצוגה שלם בלי מסך. נשמר; שיבוץ או פרישה בהחלטת בעלים",
