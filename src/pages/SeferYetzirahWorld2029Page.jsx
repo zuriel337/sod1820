@@ -1,4 +1,6 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
+import StepArrow2029 from "../components/experience2029/StepArrow2029.jsx";
+import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
 import BookFullscreenButton2029 from "../components/books2029/BookFullscreenButton2029.jsx";
 import BookReadingLayout2029 from "../components/books2029/BookReadingLayout2029.jsx";
 import StructureCatalog, { isSupportedStructure } from "../components/books2029/SeferYetzirahStructureCatalog2029.jsx";
@@ -89,7 +91,7 @@ function SourcePanel({ page, onPage, onReturn, hasStructure, compact = false, on
   return <aside ref={fullscreenRef} tabIndex={-1} id="yetzirah29-source" className="yetzirah29-source book-fullscreen29-target" data-source-image={scannedSource ? "true" : undefined} aria-labelledby="yetzirah29-source-title">
     <header>
       <div><span>הספר פתוח תמיד</span><h2 id="yetzirah29-source-title">עמוד PDF {page}</h2></div>
-      {hasStructure && <button className="yetzirah29-return" type="button" onClick={onReturn}>חזרה למבנה הנבחר</button>}<BookFullscreenButton2029 targetRef={fullscreenRef} fallbackHref={pdfUrl} controls="yetzirah29-source" />
+      {hasStructure && <button className="yetzirah29-return" type="button" onClick={onReturn}><NavigationIcon2029 name="back" size={18} /> חזרה למבנה הנבחר</button>}<BookFullscreenButton2029 targetRef={fullscreenRef} fallbackHref={pdfUrl} controls="yetzirah29-source" />
     </header>
     {learningSource && page === 53 && <div className="dw-source-actions"><button type="button" aria-pressed={sourceFocus} onClick={()=>setSourceFocus(value=>!value)}>{sourceFocus ? 'הצג את העמוד המלא' : 'התמקד בפסקת העומקים'}</button><button type="button" aria-pressed={sourceZoom} onClick={()=>setSourceZoom(value=>!value)}>{sourceZoom ? 'התאם לרוחב' : 'הגדל את המקור'}</button><span>דברי הספר · צילום המקור</span></div>}
     <div className="yetzirah29-pdf" data-book-pdf-frame>
@@ -106,11 +108,11 @@ function SourcePanel({ page, onPage, onReturn, hasStructure, compact = false, on
       <iframe key={`${page}:${sourceRevision}:${nativeRevision}`} src={pdfUrl} title={`${SEFER_YETZIRAH_SOURCE.title}, עמוד ${page}`} loading={scannedSource?'lazy':'eager'} />
     </div>
     <form className="yetzirah29-page-nav" onSubmit={submit} aria-label="מעבר בין 220 עמודי הספר">
-      <button type="button" disabled={page <= 1} onClick={() => onPage(page - 1)}>הקודם</button>
+      <button type="button" disabled={page <= 1} onClick={() => onPage(page - 1)}><StepArrow2029 to="previous" /> הקודם</button>
       <label><span>עמוד</span><input value={draft} min="1" max="220" inputMode="numeric" onChange={event => setDraft(event.target.value)} /></label>
       <span>מתוך 220</span>
       <button type="submit">עבור</button>
-      <button type="button" disabled={page >= 220} onClick={() => onPage(page + 1)}>הבא</button>
+      <button type="button" disabled={page >= 220} onClick={() => onPage(page + 1)}>הבא <StepArrow2029 to="next" /></button>
     </form>
     <dl data-book-reader-secondary>
       <div><dt>ספר</dt><dd>{SEFER_YETZIRAH_SOURCE.shortTitle}</dd></div>

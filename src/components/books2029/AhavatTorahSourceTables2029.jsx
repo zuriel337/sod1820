@@ -1,4 +1,5 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import StepArrow2029 from "../experience2029/StepArrow2029.jsx";
 import { AHAVAT_PEOPLE_BOOKS, ahavatPeopleRows, ahavatPeopleCsv } from "../../data/ahavatTorahPeople2029.js";
 import { ahavatLetterNumber } from "../../data/ahavatTorahLetters2029.js";
 import { AHAVAT_TORAH_SOURCE } from "../../data/ahavatTorahSystem2029.js";
@@ -98,9 +99,9 @@ function RootColumnNavigation({ columnId, onSelect }) {
   const journey = ahavatRootColumnJourney(columnId);
   if (!journey) return null;
   return <nav className="ahavat29-ds01-controls" aria-label={`המשך הקריאה בטור ${journey.position}`}>
-    <button type="button" disabled={!journey.previous} title={journey.previous?.title} onClick={() => onSelect(journey.previous)}>הטור הקודם</button>
+    <button type="button" disabled={!journey.previous} title={journey.previous?.title} onClick={() => onSelect(journey.previous)}><StepArrow2029 to="previous" /> הטור הקודם</button>
     <span>טור {journey.position} מתוך {journey.total}</span>
-    <button type="button" disabled={!journey.next} title={journey.next?.title} onClick={() => onSelect(journey.next)}>המשך לטור הבא</button>
+    <button type="button" disabled={!journey.next} title={journey.next?.title} onClick={() => onSelect(journey.next)}>המשך לטור הבא <StepArrow2029 to="next" /></button>
   </nav>;
 }
 

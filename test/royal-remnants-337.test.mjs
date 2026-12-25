@@ -47,10 +47,11 @@ test("the footer's e-mail button is the palace button; the card form is not touc
 });
 
 // Third scope.
-test("a chevron typed inside Hebrew text is isolated, so it points where the action goes", () => {
+test("the ticker's steps are the one drawn arrow; a chevron typed inside Hebrew text is isolated, so it points where the action goes", () => {
   const ticker = read("src/components/experience2029/DiscoveryTicker2029.jsx"), hall = read("src/components/heichal/royal20/Hall.jsx");
-  assert.equal([...ticker.matchAll(/aria-label="הגילוי הקודם"><bdi dir="ltr">›<\/bdi>/g)].length, 2, "previous points right");
-  assert.equal([...ticker.matchAll(/aria-label="הגילוי הבא"><bdi dir="ltr">‹<\/bdi>/g)].length, 2, "next points left");
+  assert.equal([...ticker.matchAll(/aria-label="הגילוי הקודם"><StepArrow2029 to="previous" ?\/>/g)].length, 2, "previous is the shared arrow, which points right");
+  assert.equal([...ticker.matchAll(/aria-label="הגילוי הבא"><StepArrow2029 to="next" ?\/>/g)].length, 2, "next is the shared arrow, which points left");
+  assert.match(read("src/components/experience2029/StepArrow2029.jsx"), /next: "M19 12H5m6-6-6 6 6 6", previous: "M5 12h14m-6-6 6 6-6 6"/);
   assert.equal([...hall.matchAll(/<bdi dir="ltr">‹<\/bdi>/g)].length, 2);
   for (const source of [ticker, hall]) assert.doesNotMatch(source.replace(/<bdi dir="ltr">[‹›]<\/bdi>/g, ""), /[‹›]/);
 });

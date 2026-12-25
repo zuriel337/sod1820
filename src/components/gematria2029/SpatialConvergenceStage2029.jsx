@@ -1,4 +1,5 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import StepArrow2029 from "../experience2029/StepArrow2029.jsx";
 import { useInRouterContext, useLocation, useNavigate } from "react-router-dom";
 import { fetchGematriaMethodTrace } from "../../lib/research/gematriaTrace.js";
 import { isVerifiedMethodTrace } from "../../lib/research/gematriaTracePresentation.js";
@@ -344,8 +345,8 @@ export default function SpatialConvergenceStage2029({ card, traceClient, traces:
         {focus.status !== "verified" && focus.status !== "pending" ? <small className="sod29-spatial-convergence__warn">{STATUS_LABEL[focus.status]} — המסלול מוצג אך אינו נספר.</small> : null}
       </p>
       <div className="r29-btn-group">
-        <button type="button" className="r29-btn" disabled={index === 0} onClick={() => goTo(index - 1)}>המסלול הקודם</button>
-        <button type="button" className="r29-btn" disabled={index >= last} onClick={() => goTo(index + 1)}>המסלול הבא</button>
+        <button type="button" className="r29-btn" disabled={index === 0} onClick={() => goTo(index - 1)}><StepArrow2029 to="previous" /> המסלול הקודם</button>
+        <button type="button" className="r29-btn" disabled={index >= last} onClick={() => goTo(index + 1)}>המסלול הבא <StepArrow2029 to="next" /></button>
         {reduced ? null : <button type="button" className="r29-btn" onClick={toggle}>{playing ? "עצירה" : "הצגת המסלולים ברצף"}</button>}
       </div>
       {focus.status === "verified" ? <LedgerFor path={focus} /> : focus.status === "pending" ? <div className="sod29-spatial-convergence__ledger is-reserved" role="status">בודק את הביטוי מול המנוע…</div> : null}

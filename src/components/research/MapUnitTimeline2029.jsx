@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 import { Link, useLocation } from "react-router-dom";
 import { addedDateLabel } from "../../lib/research/postSourceUpdates2029.js";
 import { mapLeadId, mapTimelinePostIds, mapUnitReading, mapWorldHref } from "../../lib/research/mapUnitReading2029.js";
@@ -115,7 +116,7 @@ export default function MapUnitTimeline2029({ children }) {
   const posts = [...new Set([...mapTimelinePostIds, ...(entries?.map(row => row.postId) || [])])];
   return <section dir="rtl" className="r29 r29-hall map29-timeline" aria-labelledby="map29-heading">
     <header className="map29-series-head"><h2 id="map29-heading">מפת המציאות</h2>
-      <Link className="r29-btn is-quiet" to="/world">חזרה לעולם</Link></header>
+      <Link className="r29-btn is-quiet" to="/world"><NavigationIcon2029 name="back" size={18} /> חזרה לעולם</Link></header>
     {error ? <p role="status">טעינת היחידות נכשלה. <button className="r29-btn is-quiet" type="button" onClick={() => setAttempt(n => n + 1)}>ניסיון נוסף</button></p>
       : !entries ? <p role="status">טוען את היחידות…</p>
       : entries.length === 0 ? <p>אין כרגע יחידות זמינות להצגה.</p>
