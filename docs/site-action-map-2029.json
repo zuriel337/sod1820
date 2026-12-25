@@ -7196,8 +7196,10 @@
     "claim_my_founding_grants",
     "claim_research_lead",
     "claim_wa_activity_credits",
+    "community_anchor_merge_v1",
     "community_claimed_contributors",
     "community_feed_page_v2",
+    "community_like_anchor_v1",
     "community_reply_counts",
     "community_thread_updates",
     "community_verified_user_ids_v1",
@@ -7220,6 +7222,7 @@
     "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
+    "toggle_contribution_reaction",
     "watch_toggle"
    ],
    "writes": [
@@ -9689,6 +9692,7 @@
     "/2029",
     "/",
     "/community",
+    "/post/:slug",
     "/community/researcher/:slug"
    ],
    "tests": [
@@ -9820,6 +9824,7 @@
     "/2029",
     "/",
     "/community",
+    "/post/:slug",
     "/community/researcher/:slug"
    ],
    "tests": [
@@ -10966,6 +10971,7 @@
     "/",
     "/community",
     "/community/chat",
+    "/post/:slug",
     "/community/researcher/:slug"
    ],
    "tests": [
@@ -11866,7 +11872,7 @@
   "posts": {
    "routes": 9,
    "routesWithAnyTest": 9,
-   "rpcs": 34,
+   "rpcs": 37,
    "tableWrites": 31,
    "buttonLabels": 125
   },
