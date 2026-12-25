@@ -2,6 +2,8 @@ import { use2029Shell } from "./Sod2029Shell.jsx";
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 import RoyalRow2029 from "./RoyalRow2029.jsx";
+// The newest public gematrias with their dates, and the site totals, at the very top (ZURIEL 25.12.2026). Lazy: it reads through the discovery centre's own readers.
+const PersonalLatestGematrias2029 = React.lazy(() => import("./PersonalLatestGematrias2029.jsx"));
 import { PERSONAL_GROUPS } from "../../lib/userCenter/personalArea2029.js";
 import "./royal2029.css";
 import "./personalLook2029.css";
@@ -100,6 +102,7 @@ export default function PersonalHome2029({ signedIn, name, email, avatar, stats,
       </section>
   );
   return <div className="pa29 r29" data-personal-area="2029" data-signed-in={signedIn ? "true" : "false"} data-pa29-look="sapphire">
+    <Suspense fallback={<div style={{ minBlockSize: 168, marginBlockEnd: 14 }} aria-hidden="true" />}><PersonalLatestGematrias2029 /></Suspense>
     <section className="pa29-hall r29-hall is-feature" data-r29-kind="me" data-workspace-section="pulse" aria-label="החשבון שלי">
       {identity}
       {/* The research comes first (ZURIEL 072593a4): what was active, then what was saved and pinned last; the account's own form is at the end of the page. */}
