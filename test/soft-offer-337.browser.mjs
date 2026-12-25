@@ -32,6 +32,7 @@ function server() {
     if (p.endsWith("/research_state_snapshot_v1")) return { body: snap() };
     if (p.endsWith("/research_state_apply_ops_v1")) {
       const q = JSON.parse(body); s.applies += 1;
+      if (!s.receipts.has(q.p_batch_id) && s.strict && q.p_expected_revision !== s.revision) return { status: 409, body: { code: "P0001", message: "RESEARCH_SYNC_CONFLICT" } };
       if (!s.receipts.has(q.p_batch_id)) { s.state = applyResearchOps(s.state, q.p_ops); s.revision += 1; s.receipts.set(q.p_batch_id, s.revision); }
       return { body: { ok: true, batch_id: q.p_batch_id, applied_revision: s.receipts.get(q.p_batch_id), snapshot: snap() } };
     }
@@ -176,4 +177,40 @@ test("the personal area opened from the Home shows what the account holds, and s
       return { share: title.width / line.width, under: [...el.querySelectorAll(".sod29-workspace-unfollow")].every(x => x.getBoundingClientRect().top >= title.bottom - 1), tall: [...el.querySelectorAll("button,select")].every(x => x.getBoundingClientRect().height >= 44), actions: el.querySelectorAll(".sod29-workspace-unfollow").length }; });
     assert.ok(at.share > 0.97 && at.under && at.tall && at.actions === 3, JSON.stringify(at));
   } finally { release(); await browser.close(); await fx.close(); }
+});
+
+// A second device changed the account while this one was open. The treasury is not lost and not called empty: one press joins what this device added to the
+// account's newer version. Then the collection is renamed and removed, and its items stay (072593a4, packages 8, 10 and 12).
+test("a member joins this device to the account's newer version by one press, then renames and removes a collection", { timeout: 120000 }, async () => {
+  const srv = server(), seed = ref => ({ kind: "item_upsert", bucket: "library", entity: { id: `number:${ref}`, type: "number", ref: String(ref), title: String(ref), link: `/number/${ref}`, addedAt: 1 } });
+  srv.strict = true; srv.state = applyResearchOps(srv.state, [seed(358)]);
+  const fx = await startFixture({ supabase: request => srv.handle(request) });
+  const browser = await pw.chromium.launch({ ...(executablePath ? { executablePath } : {}), headless: true, args: fx.chromiumArgs, env: fx.browserEnv });
+  try {
+    const context = await browser.newContext({ ...PHONE, ignoreHTTPSErrors: true, locale: "he-IL" }), user = fx.auth.newUser("member@example.invalid", true, "fixture-password");
+    const signed = await fx.auth.handle(new Request("https://linswmnnkjxvweumprav.supabase.co/auth/v1/token?grant_type=password", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: user.email, password: "fixture-password" }) }));
+    await context.addInitScript(session => localStorage.setItem("sb-linswmnnkjxvweumprav-auth-token", JSON.stringify(session)), await signed.json());
+    const page = await context.newPage(); await page.goto(fx.origin + "/", { waitUntil: "domcontentloaded" });
+    await page.locator(".sod29-header-workspace:visible").first().click({ timeout: 40000 });
+    const panel = page.locator('[data-personal-area][data-signed-in="true"]'); await panel.waitFor({ timeout: 30000 });
+    await panel.locator('[data-action-id="saved.all"]').click({ timeout: 20000 });
+    const room = panel.locator('[data-research-bucket="collections"]'); await room.waitFor({ timeout: 15000 });
+    srv.state = applyResearchOps(srv.state, [seed(1820)]); srv.revision += 1;
+    await room.locator("input").first().fill("גאולה"); await room.getByRole("button", { name: "יצירת אוסף" }).click();
+    const join = panel.locator('[data-save-action="resolve"]'); await join.waitFor({ timeout: 20000 });
+    assert.match(await panel.innerText(), /המכשיר והחשבון אינם באותה גרסה/); assert.doesNotMatch(await panel.innerText(), /אין עדיין פריטים שמורים/);
+    assert.ok((await join.boundingBox()).height >= 44);
+    const lay = await join.evaluate(el => { const box = el.closest(".sod29-frame-state").getBoundingClientRect(), b = el.getBoundingClientRect(), words = el.previousElementSibling.getBoundingClientRect(); return { words: words.width / box.width, off: Math.abs((b.left + b.right - box.left - box.right) / 2) }; });
+    assert.ok(lay.words > 0.7 && lay.off <= 2, `the words take the width and the button stands centred below them: ${JSON.stringify(lay)}`); if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/conflict.png` });
+    await join.click();
+    const made = room.locator("details").first(); await made.waitFor({ timeout: 20000 });
+    await page.waitForFunction(() => document.querySelector("[data-research-sync]")?.dataset.researchSync === "synced", null, { timeout: 20000 });
+    assert.deepEqual([srv.state.collections.map(c => c.name), srv.state.saved.map(s => s.id).sort()], [["גאולה"], ["number:1820", "number:358"]], "both devices' work is in the account");
+    await made.locator("summary").click(); await made.getByRole("button", { name: "שינוי שם" }).click(); await made.locator("input").fill("אור הגאולה"); await made.getByRole("button", { name: "שמירת השם" }).click();
+    await room.getByText("אור הגאולה").first().waitFor();
+    await made.getByRole("button", { name: "מחיקה" }).click(); await made.getByRole("button", { name: "מחיקת האוסף" }).click();
+    await room.locator("details").waitFor({ state: "detached" });
+    await page.waitForFunction(() => document.querySelector("[data-research-sync]")?.dataset.researchSync === "synced", null, { timeout: 20000 });
+    assert.deepEqual([srv.state.collections.length, srv.state.saved.length], [0, 2], "the collection is gone, its items are not");
+  } finally { await browser.close(); await fx.close(); }
 });

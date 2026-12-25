@@ -7197,8 +7197,10 @@
     "claim_my_founding_grants",
     "claim_research_lead",
     "claim_wa_activity_credits",
+    "community_anchor_merge_v1",
     "community_claimed_contributors",
     "community_feed_page_v2",
+    "community_like_anchor_v1",
     "community_reply_counts",
     "community_thread_updates",
     "community_verified_user_ids_v1",
@@ -7221,6 +7223,7 @@
     "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
+    "toggle_contribution_reaction",
     "watch_toggle"
    ],
    "writes": [
@@ -8138,6 +8141,7 @@
     "notification_prefs_guest_get_v1",
     "posts_by_number_strict",
     "record_referral",
+    "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
    ],
@@ -8261,6 +8265,7 @@
     "notification_prefs_guest_get_v1",
     "posts_by_number_strict",
     "record_referral",
+    "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
    ],
@@ -8410,6 +8415,7 @@
     "שמור שם",
     "שמירת העריכה",
     "שמירת הפנקס",
+    "שמירת השם",
     "➕ הוסף קישור"
    ],
    "tests": [
@@ -8493,6 +8499,7 @@
     "שמור שם",
     "שמירת העריכה",
     "שמירת הפנקס",
+    "שמירת השם",
     "➕ הוסף קישור"
    ],
    "tests": [
@@ -9691,6 +9698,7 @@
     "/2029",
     "/",
     "/community",
+    "/post/:slug",
     "/community/researcher/:slug"
    ],
    "tests": [
@@ -9822,6 +9830,7 @@
     "/2029",
     "/",
     "/community",
+    "/post/:slug",
     "/community/researcher/:slug"
    ],
    "tests": [
@@ -10820,6 +10829,8 @@
     "/book/:slug",
     "/book/:slug/*",
     "/code",
+    "/heichal",
+    "/היכל",
     "/2029/number/:value",
     "/admin"
    ],
@@ -10968,6 +10979,7 @@
     "/",
     "/community",
     "/community/chat",
+    "/post/:slug",
     "/community/researcher/:slug"
    ],
    "tests": [
@@ -11868,7 +11880,7 @@
   "posts": {
    "routes": 9,
    "routesWithAnyTest": 9,
-   "rpcs": 34,
+   "rpcs": 37,
    "tableWrites": 31,
    "buttonLabels": 125
   },
@@ -11882,7 +11894,7 @@
   "world-library": {
    "routes": 13,
    "routesWithAnyTest": 13,
-   "rpcs": 51,
+   "rpcs": 52,
    "tableWrites": 33,
    "buttonLabels": 197
   },
@@ -11933,7 +11945,7 @@
    "routesWithAnyTest": 2,
    "rpcs": 26,
    "tableWrites": 6,
-   "buttonLabels": 48
+   "buttonLabels": 50
   },
   "admin": {
    "routes": 1,

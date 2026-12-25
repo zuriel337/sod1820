@@ -75,7 +75,7 @@ test("back stands first and points right, forward stands last and points left, a
   for (const file of ["src/components/heichal/methods/One.jsx", "src/components/heichal/methods/Entrance.jsx", "src/components/heichal/royal20/Hall.jsx", "src/pages/Heichal2029Page.jsx"]) assert.match(read(file), /<Steps2029 label=/, file);
 });
 test("what was calculated can be kept from the plain way and from the walk, with the actions of the site and an exact way back", () => {
-  const keep = read("src/components/heichal/methods/Keep.jsx"); assert.match(keep, /<ResearchActions2029 /); assert.match(keep, /link=\{link\}/);
+  const keep = read("src/components/heichal/methods/Keep.jsx"); assert.match(keep, /<HallKeep2029 /); assert.match(read("src/components/heichal/HallKeep2029.jsx"), /<ResearchActions2029 /); assert.match(keep, /link=\{link\}/);
   for (const file of ["One.jsx", "Entrance.jsx"]) assert.match(read(`src/components/heichal/methods/${file}`), /<Keep /, file);
 });
 
@@ -122,7 +122,9 @@ test("one gold for every main action and one royal blue for every choice, on the
 test("sharing stands in one row and one look in every room of the Hall and of its books", () => {
   const row = read("src/components/heichal/HallRow2029.jsx"), sheet = read("src/components/heichal/writing.css");
   assert.match(row, /import\("\.\.\/ShareActions\.jsx"\)/, "sharing is the site's own"); assert.match(row, /\$\{pathname\}\$\{search\}/); assert.match(sheet, /\.hall-row\{display:flex;justify-content:center;width:100%;min-height:58px/);
-  for (const file of ["components/heichal/royal20/Hall.jsx", "components/heichal/royal20/Sources.jsx", "components/heichal/methods/MethodsLab2029.jsx", "components/heichal/methods/Entrance.jsx", "components/heichal/methods/Keep.jsx", "pages/Heichal2029Page.jsx", "pages/RoyalLibrary2029Page.jsx", "pages/AhavatEntrance2029Page.jsx", "pages/AhavatPart2029Page.jsx", "pages/AhavatRoyalBook2029Page.jsx"]) assert.match(read(`src/${file}`), /<HallRow2029 /, file);
+  for (const file of ["components/heichal/royal20/Hall.jsx", "components/heichal/royal20/Sources.jsx", "components/heichal/methods/One.jsx", "components/heichal/methods/Entrance.jsx", "components/heichal/HallKeep2029.jsx", "pages/RoyalLibrary2029Page.jsx", "pages/AhavatEntrance2029Page.jsx", "pages/AhavatPart2029Page.jsx"]) assert.match(read(`src/${file}`), /<HallRow2029 /, file);
+  // the laboratory, its chapters and the museum hold the same row with what is open in it (test/hall-keep-337.test.mjs)
+  for (const file of ["components/heichal/methods/MethodsLab2029.jsx", "components/heichal/methods/Chamber.jsx", "components/heichal/methods/Keep.jsx", "pages/Heichal2029Page.jsx", "pages/AhavatRoyalBook2029Page.jsx"]) assert.match(read(`src/${file}`), /<HallKeep2029 /, file);
   // with a result the same action is the middle one of the five
   assert.match(sheet, /\.research337>button:nth-of-type\(2\)\{order:1\}/); assert.match(read("src/components/heichal/methods/One.jsx"), /<Keep [^]*<Arcade/);
 });
