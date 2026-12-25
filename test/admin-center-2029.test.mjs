@@ -90,6 +90,7 @@ test("front: a failed reader is 'לא נקרא' and a null tile, never zero", as
     getCommandCenter: async () => ({ counters: { recommendations_pending: 2, hints_pending: 1, journey_drafts: 801 } }),
     adminSuggestionsList: async () => [{ id: 1 }, { id: 2 }],
     getSystemHealth: async () => null,
+    readPlaceApprovals: async () => { throw new Error("timeout"); },
   };
   const front = await readAdminFront(api, { today: "2026-12-01" });
   assert.equal(front.inbox.ok, false);

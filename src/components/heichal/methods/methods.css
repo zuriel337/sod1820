@@ -168,7 +168,7 @@
 /* one research in all the spaces: the subject, and an arcade that holds it. The arches share their pillars and one floor; nothing else is boxed */
 .on{display:grid;gap:18px;justify-items:center}.hm.mt .hm-sheet:is([data-view=one])>:is(.on,.pa-tabs){width:min(100%,1180px)}
 .on-ways{display:flex;justify-content:center;gap:6px;margin-top:8px}.hm .on-ways .r29-btn{--r29-control-round:999px;--r29-hue:var(--g-line);min-height:44px;padding:4px 20px;font-size:1.05rem;font-weight:600}
-.on-read{text-align:center;color:var(--g-soft)}.hm.mt .hm-sheet .on-read{min-height:1.5em}
+.on-read{text-align:center;color:var(--g-soft)}.hm.mt .hm-sheet .on-read{min-height:1.5em}.on-read[data-busy]{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .on-arcade{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));width:100%;border-bottom:3px solid var(--g-gold)}
 /* the arch is architecture, drawn as its own piece like the gates of the Hall (.arch21), and the way in lies over it */
 .on-pic{display:block;width:min(100%,230px);aspect-ratio:5/6;margin-inline:auto;background:url(art/rooms-dark.webp) calc(var(--at)/6*100%) 0/700% 100% no-repeat;-webkit-mask:linear-gradient(#000 74%,transparent 99%);mask:linear-gradient(#000 74%,transparent 99%);transition:transform .5s}.hm[data-light=light] .on-pic{background-image:url(art/rooms-light.webp)}.hm[data-light=parchment] .on-pic{background-image:url(art/rooms-parchment.webp)}

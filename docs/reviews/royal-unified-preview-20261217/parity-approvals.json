@@ -100,6 +100,30 @@
       "token": "button:לחידושים בעולם ←",
       "to": "button:לקהילה ←",
       "where": "everywhere"
+    },
+    {
+      "kind": "removed",
+      "token": "button:הלאה במסע",
+      "where": [
+        "/books",
+        "/book/:slug",
+        "/book/:slug/*"
+      ],
+      "decisionId": "0275c113-43a3-4197-ab3d-8abdc21a78e7",
+      "approvedBy": "ZURIEL",
+      "note": "The action stays: the same button of the museum walk now carries the name of the next station, which is data and has no fixed words."
+    },
+    {
+      "kind": "renamed",
+      "token": "name:כאן · בבנייה · למנהל בלבד",
+      "to": "name:כאן · לחברים רשומים",
+      "where": "everywhere"
+    },
+    {
+      "kind": "renamed",
+      "token": "name:כאן בבנייה · למנהל בלבד",
+      "to": "name:כאן · לחברים רשומים",
+      "where": "everywhere"
     }
   ]
 }
