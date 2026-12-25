@@ -724,7 +724,7 @@ function TopicBody() {
         const section = navItems.find((item) => `#${item.targetId || item.id}` === href);
         if (section) setActiveSectionId(section.id);
       }}>
-      <React.Suspense fallback={<FrameState kind="loading" title="פותח את השער">טוען את 1,237 — התגלות.</FrameState>}>
+      <React.Suspense fallback={<div className="rr29-hold"><FrameState kind="loading" title="פותח את השער">טוען את 1,237 — התגלות.</FrameState></div>}>
         <Revelation1237Gate2029 readers={REVELATION_GATE_READERS} relatedPosts={projection.relatedPosts || []}
           onOpenExpression={openExpressionFocus} onRememberSource={rememberGallerySource} unavailableSourceIds={unavailableSourceIds} openingKey={expressionOpenState.key}
           focusError={expressionOpenState.error} focusErrorKey={expressionOpenState.errorKey} />
