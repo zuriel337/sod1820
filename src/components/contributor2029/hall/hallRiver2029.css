@@ -1,0 +1,16 @@
+.rh-river header{display:grid;justify-items:center;text-align:center;padding-block:clamp(28px,7vw,84px) clamp(20px,3vw,40px)}
+.rh-river-run{position:relative;max-width:1320px;margin-inline:auto;display:grid;padding-block:20px 60px}
+.rh-river-water{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.rh-river-water path{fill:none;stroke-linecap:round}
+.rh-river-wide{stroke:color-mix(in oklab,var(--rh-tone) 9%,transparent);stroke-width:150}
+.rh-river-mid{stroke:color-mix(in oklab,var(--rh-tone) 16%,transparent);stroke-width:62}
+.rh-river-thread{stroke:var(--rh-line);stroke-width:1}
+.rh-river-light{stroke:var(--royal-gold);stroke-width:2.6;stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 8px var(--royal-gold))}
+.rh-river-water circle{fill:var(--royal-gold)}
+.rh-stop{position:relative;width:min(43%,540px);margin-block-end:-40px}
+.rh-stop[data-side=end]{justify-self:end}
+.rh-stop:first-of-type{margin-block-start:10px}
+.rh-stop .rh-day-when{color:var(--royal-gold)}
+.rh-stop .rh-equations{font-size:1.15em}
+.rh-river-on{display:flex;margin-inline:auto}
+@media(max-width:760px){.rh-river-wide{stroke-width:54}.rh-river-mid{stroke-width:22}.rh-stop,.rh-stop[data-side=end]{width:auto;justify-self:stretch;padding-inline-start:46px;margin-block-end:52px}}

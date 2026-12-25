@@ -1,0 +1,18 @@
+.rh-scroll{width:100vw;margin-inline:calc(50% - 50vw)}
+.rh-scroll-roll{display:flex;align-items:stretch;gap:clamp(48px,7vw,130px);height:min(80svh,780px);min-height:540px;overflow-x:auto;overflow-y:hidden;padding-inline:clamp(20px,8vw,150px);scrollbar-color:var(--royal-gold) transparent;scrollbar-width:thin;overscroll-behavior-x:contain;
+  background:linear-gradient(var(--rh-line),var(--rh-line)) 0 26px/100% 1px no-repeat,linear-gradient(var(--rh-line),var(--rh-line)) 0 calc(100% - 26px)/100% 1px no-repeat,linear-gradient(transparent 26px,color-mix(in oklab,var(--rh-tone) 9%,transparent) 26px calc(100% - 26px),transparent calc(100% - 26px))}
+.rh-scroll-roll>*{flex:none;display:grid;align-content:center;padding-block:46px;max-width:min(84vw,760px)}
+.rh-scroll-roll>article{grid-template-rows:auto minmax(0,1fr) auto;align-content:stretch}
+.rh-scroll-open .rh-equations{margin-block-start:32px;font-size:1.3em}
+.public-contributor-2029 .rh-scroll h1{font-size:clamp(3.4rem,2rem + 8vw,9rem)}
+.rh-scroll-body{display:flex;align-items:center;gap:36px;min-height:0}
+.rh-scroll-body a{flex:0 1 auto;height:100%;display:grid;align-items:center;max-width:46vw}
+.rh-scroll-body img{max-height:100%;max-width:100%;object-fit:contain;min-height:0;border-radius:3px}
+.rh-scroll-words{white-space:pre-line;overflow:hidden;max-height:100%;overflow-wrap:anywhere;font-family:var(--s29-font-ui,Rubik,sans-serif)}
+[data-size=voice] .rh-scroll-words{font-size:clamp(2rem,1.2rem + 3.6vw,4.6rem);line-height:1.12;letter-spacing:-.02em;text-wrap:balance}
+[data-size=verse] .rh-scroll-words{font-size:clamp(1.35rem,1rem + 1.5vw,2.3rem);line-height:1.36}
+[data-size=column] .rh-scroll-words{font-family:var(--s29-font-body,"Noto Sans Hebrew",sans-serif);max-width:44ch;-webkit-mask:linear-gradient(#000 84%,transparent);mask:linear-gradient(#000 84%,transparent)}
+.rh-scroll-roll [data-picture] .rh-scroll-words{font-size:clamp(1.05rem,.9rem + .7vw,1.4rem);line-height:1.5;max-width:30ch;letter-spacing:0}
+.rh-scroll .rh-when{color:var(--royal-gold)}
+.rh-scroll-hands{display:flex;justify-content:center;gap:40px;color:var(--royal-gold)}
+@media(max-width:640px){.rh-scroll-body{flex-direction:column;align-items:flex-start;justify-content:center;gap:14px}.rh-scroll-body a{max-width:78vw;height:auto;flex:0 1 auto;min-height:0}.rh-scroll-body img{max-height:46svh}.rh-scroll-roll>*{max-width:80vw}}

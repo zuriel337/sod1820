@@ -82,5 +82,5 @@
 .public-contributor-2029 .sod29-history-seal-description{background:var(--pc-card);border-color:var(--pc-border);color:var(--pc-ink);box-shadow:0 12px 30px color-mix(in oklab,var(--royal-ground) 70%,transparent)}
 /* While the full read runs, the places of the numbers, discoveries and connections are kept, so the list does not jump when they arrive. */
 .public-contributor-2029>.pc-opening{order:3;min-height:420px;padding:16px 18px;border:1px solid var(--pc-border);border-radius:18px;background:var(--pc-soft)}
-.public-contributor-2029[data-opening=messages] .pc-person-copy{min-height:80px}
-@media (max-width:640px){.public-contributor-2029[data-opening=messages] .pc-person-copy{min-height:155px}}
+.public-contributor-2029[data-opening] .pc-person-copy{min-height:80px}
+@media (max-width:640px){.public-contributor-2029[data-opening] .pc-person-copy{min-height:155px}.public-contributor-2029 .pc-since{min-height:3.4em}}

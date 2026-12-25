@@ -1,0 +1,51 @@
+/* The researcher's hall: open space. Colour comes only from the page's royal roles (--royal-*, --pc-*); the researcher's own light is one of the same roles. */
+.public-contributor-2029[data-hall]{max-width:none;overflow-x:clip}
+.public-contributor-2029[data-hall]>:not(.rh){width:100%;max-width:1040px;margin-inline:auto}
+.public-contributor-2029[data-hall]>.rh{order:1}
+.rh{--rh-tone:var(--pc-accent);--rh-line:color-mix(in oklab,var(--royal-gold) 46%,transparent);--rh-hair:color-mix(in oklab,var(--royal-gold) 22%,transparent);--rh-ease:cubic-bezier(.22,.8,.24,1);
+  position:relative;color:var(--pc-ink);font-size:var(--s29-type-body,18px);line-height:1.7}
+.rh[data-tone=violet]{--rh-tone:var(--pc-secondary)}
+.rh[data-tone=teal]{--rh-tone:var(--pc-discovery)}
+.rh[data-tone=amber]{--rh-tone:var(--royal-gold)}
+.rh[data-tone=rose]{--rh-tone:color-mix(in oklab,var(--pc-secondary) 62%,var(--royal-gold))}
+.rh :is(ul,ol){list-style:none;margin:0;padding:0}
+.rh :is(p,figure,h1,h2,h3){margin:0}
+.rh a{color:inherit}
+.rh .rh-num{font-variant-numeric:lining-nums tabular-nums;color:var(--royal-gold);direction:ltr;unicode-bidi:isolate;cursor:pointer}
+.rh .rh-phrase{font-family:var(--s29-font-ui,Rubik,sans-serif)}
+.rh :is(.rh-num,.rh-phrase):hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.rh :is([role=button],a,button):focus-visible{outline:2px solid var(--pc-focus);outline-offset:4px;border-radius:6px}
+.rh button{font:inherit;color:inherit;background:none;border:0;min-height:44px;cursor:pointer}
+.public-contributor-2029 .rh h1{font-size:clamp(2.6rem,1.4rem + 5.2vw,6rem);font-weight:500;line-height:1.02;letter-spacing:-.025em;text-wrap:balance}
+.rh-title p{margin-block-start:.5em;max-width:34ch;color:var(--pc-muted);font-size:clamp(1.05rem,.95rem + .5vw,1.35rem)}
+.rh-choice{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 32px;max-width:1240px;margin-inline:auto;font-size:.95rem}
+.rh-choice p{display:flex;flex-wrap:wrap;gap:0 18px}
+.rh-choice a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--pc-muted)}
+.rh-choice a[aria-current]{color:var(--royal-gold);box-shadow:inset 0 -1px var(--royal-gold)}
+.rh-reading{display:grid;align-content:center;gap:24px;min-height:min(86svh,820px);max-width:1040px;margin-inline:auto}
+.rh-when time{display:inline-flex;align-items:baseline;gap:.7em;flex-wrap:wrap}
+.rh-when small{font-size:.72em;color:var(--pc-muted);font-weight:400}
+.rh-picture{display:grid;gap:12px;justify-items:start}
+.rh-picture a{display:block;max-width:100%}
+.rh-picture img{display:block;max-width:100%;width:auto;height:auto;max-height:min(62svh,520px);min-height:120px;object-fit:contain;border-radius:3px;filter:drop-shadow(0 26px 34px color-mix(in oklab,var(--royal-ground) 60%,black))}
+.rh-picture figcaption,.rh-text p{white-space:pre-line;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7;overflow:hidden;max-width:54ch;overflow-wrap:anywhere}
+.rh-text h3{font-size:clamp(1.3rem,1.1rem + .9vw,1.9rem);font-weight:500;line-height:1.3;text-wrap:balance}
+.rh-text h3 a{text-decoration:none}
+.rh-go,.rh-more,.rh-story-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--royal-gold);font-size:.95rem;text-decoration:none;padding:0}
+.rh-go:hover,.rh-more:hover,.rh-story-links a:hover{text-decoration:underline;text-underline-offset:.3em}
+.rh-equals{display:flex;align-items:baseline;gap:.5em;flex-wrap:wrap}
+.rh-equals i{color:var(--pc-muted);font-style:normal}
+.rh-equals .rh-num{font-size:1.25em}
+.rh-day-when{font-size:clamp(1.35rem,1.1rem + 1vw,2rem);font-weight:400}
+.rh-day{display:grid;gap:18px;align-content:start}
+.rh-works{display:grid;gap:28px}
+.rh-story-value .rh-num{font-size:clamp(4rem,2.4rem + 7vw,9rem);line-height:.9;font-weight:300;letter-spacing:-.04em}
+.rh-story-phrases{display:flex;flex-wrap:wrap;gap:4px 1.1em;font-size:1.2em}
+.rh-story-links{display:flex;flex-wrap:wrap;gap:0 24px}
+.rh-story{display:grid;gap:14px;align-content:start}
+@media (prefers-reduced-motion:reduce){.rh *,.rh{animation:none!important;transition:none!important}}
+
+/* Below the hall: every material, with the page's own filters, search and actions, in the same open space. */
+.public-contributor-2029[data-hall] .pc-item{border:0;border-block-start:1px solid color-mix(in oklab,var(--royal-gold) 26%,transparent);border-radius:0;background:none;padding:22px 0}
+.public-contributor-2029[data-hall] .pc-items{gap:12px 48px}
+.public-contributor-2029[data-hall] .pc-catalog-media{width:auto;max-width:100%;height:auto;max-height:340px;object-fit:contain;background:none;border:0}

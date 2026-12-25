@@ -1,0 +1,25 @@
+.rh-gates{position:relative}
+.rh-gates-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;perspective:1100px;perspective-origin:50% 46%}
+.rh-gates-lane,.rh-gate{position:absolute;inset:0;transform-style:preserve-3d}
+.rh-gates-lane{will-change:transform}
+.rh-arch{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.rh-arch-wall{fill:color-mix(in oklab,var(--royal-ground) 88%,var(--rh-tone));opacity:.72}
+.rh-arch-edge{fill:none;stroke:var(--royal-gold);stroke-width:2.4;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 10px color-mix(in oklab,var(--royal-gold) 60%,transparent))}
+.rh-arch-inner{fill:none;stroke:var(--rh-line);vector-effect:non-scaling-stroke}
+.rh-gate-open{position:absolute;inset:17% 17% 11%;display:grid;align-content:center;justify-items:center;overflow:hidden}
+.rh-gate-open .rh-day{width:min(100%,900px);gap:14px}
+.rh-gate-open .rh-day-when{text-align:center;color:var(--royal-gold);font-size:1.3rem}
+.rh-gate-open .rh-day-when time{justify-content:center}
+.rh-gate-open .rh-works{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));align-items:center;gap:36px}
+.rh-gate-open .rh-picture img{max-height:min(38svh,340px)}
+.rh-gate-open :is(.rh-picture figcaption,.rh-text p){-webkit-line-clamp:4}
+.rh-gate-open .rh-equations{display:flex;flex-wrap:wrap;justify-content:center;gap:0 28px}
+.rh-gate-name{text-align:center}
+.rh-gate-name .rh-title{display:grid;justify-items:center}
+.rh-gates-steps{position:absolute;inset-inline:0;bottom:84px;display:flex;justify-content:center;gap:40px;color:var(--royal-gold);z-index:2}
+.rh-gates-steps button:disabled{opacity:.3}
+.rh-gates[data-flat] .rh-gate{position:relative;inset:auto;margin-block:64px}
+.rh-gates[data-flat] :is(.rh-arch){display:none}
+.rh-gates[data-flat] .rh-gate-open{position:static;overflow:visible}
+.rh-gates[data-flat] .rh-gate-name{padding-block:80px}
+@media(max-width:640px){.rh-gate-open{inset:15% 15% 17%}.rh-gate-open .rh-works>:nth-child(n+2){display:none}.rh-gate-open .rh-picture img{max-height:32svh}.rh-arch-edge{stroke-width:1.8}}

@@ -25,10 +25,12 @@ import { useContributorReading2029 } from "../components/contributor2029/Contrib
 import QuickProfileAvatar2029 from "../components/contributor2029/QuickProfileAvatar2029.jsx";
 import WriterDiscoveryFocus2029 from "../components/contributor2029/WriterDiscoveryFocus2029.jsx";
 import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
+import { hallOf } from "../components/contributor2029/hall/hallSwitch2029.js";
 import { researchPublicStatusPresentation } from "../lib/research/researchObjectPresentation.js";
 
 const Discussion = import.meta.env?.ROYAL_GROUP_REVIEW === true
   ? React.lazy(() => import("../components/community2029/CommunityDiscussion2029.jsx")) : null;
+const ResearcherHall = React.lazy(() => import("../components/contributor2029/hall/ResearcherHall2029.jsx"));
 const VIDEO = /\.(mp4|webm|mov|m4v)([?#]|$)/i;
 const TYPE_LABELS = { sources: "מקור", findings: "ממצא", writings: "כתב", topics: "נושא" };
 const ContributorFindingsLens = React.lazy(() => import("../components/research/ContributorFindingsLens.jsx"));
@@ -93,8 +95,9 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
   const style = { "--pc-ink": P.ink, "--pc-muted": P.inkSoft, "--pc-accent": P.accentText,
     "--pc-focus": P.focusRing || P.accent, "--pc-bg": P.pageBg,
     "--pc-secondary": P.accentSecondary, "--pc-discovery": P.accentDiscovery, ...contributorRoyalVars2029(P) };
+  const hall = view ? hallOf(params) : null;
   const message = loading ? "טוען את דף הכותב…" : error ? "לא ניתן לקרוא את דף הכותב כרגע." : !view ? "הכותב לא נמצא." : null;
-  return <section className="public-contributor-2029" dir="rtl" lang="he" style={style} data-opening={view?.opening ? view.items.some((item) => item.kind === "message") ? "messages" : "yes" : undefined} aria-busy={loading || Boolean(view?.opening)} aria-labelledby="public-contributor-title">
+  return <section className="public-contributor-2029" dir="rtl" lang="he" style={style} data-hall={hall || undefined} data-opening={view?.opening ? view.items.some((item) => item.kind === "message") ? "messages" : "yes" : undefined} aria-busy={loading || Boolean(view?.opening)} aria-labelledby="public-contributor-title">
     {context.returnHref ? <Link className="pc-return" to={context.returnHref}>חזרה למקום שממנו הגעת <span aria-hidden="true">↗</span></Link>
       : view?.canonicalHref?.startsWith("/community/researcher/") ? <Link className="pc-return" to="/community/researchers">כל הכתבים והחוקרים</Link> : null}
     {message ? <div className="pc-notice" role={error ? "alert" : "status"}>
@@ -102,26 +105,26 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
       {error && onRetry ? <button onClick={onRetry} type="button">ניסיון נוסף</button> : null}
       {!loading && !error ? <p>אין דף ציבורי זמין בכתובת הזאת.</p> : null}
     </div> : <>
-      <header className="pc-profile">
+      {hall ? <React.Suspense fallback={<h1 id="public-contributor-title">{view.profile.name}</h1>}><ResearcherHall view={view} hall={hall} /></React.Suspense> : <header className="pc-profile">
         <div className="pc-profile-copy"><p className="pc-eyebrow">{person?.eyebrow || "חבר קהילה"} · {view.contextLabel || "כתבים ומחקר"}</p>
           <h1 id="public-contributor-title">{view.profile.name}</h1>
           <CommunityHistorySeal2029 authorKey={view.communityAuthorKey} />
           {view.profile.role ? <p className="pc-role">{view.profile.role}</p> : null}
           {view.profile.bio ? <p className="pc-bio">{view.profile.bio}</p> : null}
-          {view.firstPublicationAt ? <p className="pc-role">פרסום מתועד באתר מאז <time dateTime={view.firstPublicationAt}>{bilingualDateLabel(view.firstPublicationAt)}</time></p>
-            : view.opening ? <p className="pc-role" aria-hidden="true">{"\u00a0"}</p> : null}
+          {view.firstPublicationAt ? <p className="pc-role pc-since">פרסום מתועד באתר מאז <time dateTime={view.firstPublicationAt}>{bilingualDateLabel(view.firstPublicationAt)}</time></p>
+            : view.opening ? <p className="pc-role pc-since" aria-hidden="true">{"\u00a0"}</p> : null}
           <p className="pc-boundary">{person?.boundary || "מה שהאדם כתב והעלה בקהילה ובמקורות. שיוך לאדם אינו אימות של תוכן."}</p>
         </div>
         <ContributorPersonMedallion2029 person={person} name={view.profile.name} avatar={view.profile.avatar} bio={view.profile.bio}
           links={view.publicLinks || [{ href: `${view.canonicalHref}?section=findings`, label: "ממצאים וכתבים" },
             ...(view.worldHref ? [{ href: view.worldHref, label: "הממצאים בעולם" }, { href: `${view.canonicalHref}?section=all`, label: "כל הכתבים" }] : [])]} avatarAction={avatarAction} />
-      </header>
+      </header>}
       {view.publicActions !== false ? <ContributorActionsController2029 view={view} onPublicData={reading.receivePublicData} excludedStudioIds={reading.featuredIds} /> : null}
       {reading.header}
-      <ContributorRoyalStats2029 stats={stats} />
+      {hall ? null : <><ContributorRoyalStats2029 stats={stats} />
       <WriterDiscoveryFocus2029 discoveries={view.discoveries} name={view.profile.name} />
-      <ContributorConnections2029 view={view} slug={decodeURIComponent(String(view.canonicalHref || "").split("/").pop() || "")} />
-      {view.opening ? <div className="pc-opening"><CanonicalProgress compact title="קורא את כל חומרי הכותב" detail="המספרים, הגילויים והחיבורים; החומרים החדשים כבר מוצגים למטה" /></div> : null}
+      <ContributorConnections2029 view={view} slug={decodeURIComponent(String(view.canonicalHref || "").split("/").pop() || "")} /></>}
+      {view.opening && !hall ? <div className="pc-opening"><CanonicalProgress compact title="קורא את כל חומרי הכותב" detail="המספרים, הגילויים והחיבורים; החומרים החדשים כבר מוצגים למטה" /></div> : null}
       {view.partial && !view.opening ? <p className="pc-notice" role="status">חלק מהמידע אינו זמין כרגע. מוצגים רק החומרים שנקראו ושויכו בוודאות.</p> : null}
       {view.unattributed ? <p className="pc-notice" role="status">יש תוכן שלא שויך במדויק לכותב, ולכן אינו מופיע כאן.</p> : null}
       <nav className="pc-filters" aria-label="סוג התוכן של הכותב">

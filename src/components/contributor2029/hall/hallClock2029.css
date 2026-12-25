@@ -1,0 +1,21 @@
+.rh-clock-sky{position:relative;height:clamp(380px,50vw,640px);overflow:hidden;max-width:1400px;margin-inline:auto;-webkit-mask:linear-gradient(#000 72%,transparent);mask:linear-gradient(#000 72%,transparent)}
+.rh-clock-ring{position:absolute;inset-block-start:0;left:50%;width:min(1240px,170vw);transform:translateX(-50%);overflow:visible;touch-action:pan-y;cursor:grab}
+.rh-clock-ring:active{cursor:grabbing}
+.rh-clock-ring circle{fill:none;stroke:var(--rh-line);stroke-width:1.2}
+.rh-clock-ring .rh-clock-band{stroke:color-mix(in oklab,var(--rh-tone) 12%,transparent);stroke-width:96}
+.rh-clock-ring .rh-clock-thin{stroke:var(--rh-hair);stroke-width:.8}
+.rh-clock-turn{transform-origin:0 0;transition:transform .7s var(--rh-ease)}
+.rh-clock-turn line{stroke:color-mix(in oklab,var(--rh-tone) 78%,var(--pc-ink));stroke-width:3.4;stroke-linecap:round;opacity:.62;transition:opacity .4s,stroke .4s}
+.rh-clock-turn line[data-on]{stroke:var(--royal-gold);opacity:1;stroke-width:7;filter:drop-shadow(0 0 12px var(--royal-gold))}
+.rh-clock-hand{fill:var(--royal-gold)}
+.rh-clock-heart{position:absolute;inset-inline:16px;inset-block-start:46%;display:grid;justify-items:center;text-align:center;pointer-events:none}
+.rh-clock-control{display:flex;align-items:center;justify-content:center;gap:20px;max-width:720px;margin-inline:auto;color:var(--pc-muted)}
+.rh-clock-control button:disabled{opacity:.35;cursor:default}
+.rh-clock-control input{flex:1;accent-color:var(--royal-gold);min-height:44px;direction:rtl}
+.rh-clock-day{max-width:1120px;margin:8px auto 40px;min-height:560px}
+.rh-clock-day .rh-day-when{text-align:center;color:var(--royal-gold)}
+.rh-clock-day .rh-day-when time{justify-content:center}
+.rh-clock-day .rh-works{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start;gap:36px 56px}
+.rh-clock-day .rh-equations{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 40px;font-size:1.2em}
+.rh-clock-day .rh-more{justify-self:center}
+@media(max-width:640px){.rh-clock-sky{height:330px}.rh-clock-heart{inset-block-start:40%}.rh-clock-control{gap:10px}}
