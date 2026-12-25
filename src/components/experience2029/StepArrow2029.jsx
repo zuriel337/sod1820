@@ -26,7 +26,7 @@ function onKeys(event) {
 export default function StepArrow2029({ to, down = false, ltr = false }) {
   const mark = useRef(null), forward = to === "next";
   useEffect(() => {
-    const row = forward && !down && mark.current ? rowOf(mark.current) : null;
+    const row = forward && !down && mark.current?.closest ? rowOf(mark.current) : null;
     row?.addEventListener("keydown", onKeys);
     return () => row?.removeEventListener("keydown", onKeys);
   });
