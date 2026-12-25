@@ -1,7 +1,7 @@
 # משפחת המדים המלכותיים · 337
 
 **מצב:** מימוש בענף `claude/admiring-dijkstra-qlj1je`. לא מוזג, לא נפרס, אין SQL. הרכיבים כאן, והחיבור למסכים נמסר כקובץ תיקון נפרד לכל מסך, לבעל המסך.
-**חוזים:** `canonical_ui_components_law` v15 · `canonical_colors_law` v4 · `traffic_intelligence_law` v15 · Design V2 ‏§14.17 ו־§14.18 (‏§14.18 נמצא ב־#1811, שטרם מוזג).
+**חוזים:** `canonical_ui_components_law` v15 · `canonical_colors_law` v4 · `traffic_intelligence_law` v16 · Design V2 ‏§14.17 ו־§14.18.
 
 ## מה יש
 
@@ -67,7 +67,7 @@ import RoyalGaugeSlot2029 from "../components/gauges2029/RoyalGaugeSlot2029.jsx"
 | `02-number.kind-gates.patch` | סשן דף המספר והמחשבון | אותו חיבור, לדף האמיתי עם מלכות, מצפה ומסע (ענף `claude/kind-gates-r0u9j2`, ראש `645da64cd4`). בא במקום `02-number.patch`, לא בנוסף |
 | `03-els.patch` | מנהל השחרורים | שורת החיפושים השבועית |
 | `09-calculator-update.kind-gates.patch` | סשן דף המספר והמחשבון | הגרסה המעודכנת של המדים, למי שכבר חיבר את `00`, `01` ו־`02` (ענף `claude/kind-gates-r0u9j2`, ראש `c3ffa88e9c`). קובצי המדים, הבדיקה שלהם ומושב המגמות בדף המספר |
-| `10-collect-trends.AFTER-APPROVAL.patch` | סשן המדידה | דבר. שולח את הערך ואת מזהה הביטוי שכבר פורסם מחיפוש ציבורי. **רק אחרי אישור v16** |
+| `10-collect-trends.AFTER-APPROVAL.patch` | סשן המדידה | דבר. שולח את הערך ואת מזהה הביטוי שכבר פורסם מחיפוש ציבורי. v16 אושר והוחל; נשאר לשלב אחרי `12` |
 | `11-els-private.patch` | מנהל השחרורים | דבר. מוסיף לצופן את כפתור ״מחקר פרטי״ של המחשבון (`CalculatorPrivate337.jsx`, מגיע עם `claude/kind-gates-r0u9j2`). המשפט ״החיפוש נכנס למגמות״ נכון רק אחרי `10` |
 | `12-private-exits.AFTER-1815.patch` | סשן המדידה | דבר. סוגר את יציאות המדידה במחקר פרטי, ומוסיף את `test/private-research-337.test.mjs`. נשמר כתיקון כי #1815 הפתוח נשען על אותן ספריות: נכנס אחרי ש־#1815 מוכרע, ולפני `10` |
 | `04-home.patch` | מנהל השחרורים | שורת הדופק. בדף הבית הקצר הבמה נכנסת מתחת לחיפוש |
