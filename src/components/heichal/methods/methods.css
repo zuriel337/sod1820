@@ -8,7 +8,7 @@
 .hm button,.hm a,.hm input{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}.hm button:not(.r29-btn){background:none;border:0;padding:0}
 /* the buttons are the site's one family (royal2029.css); the room gives it its own light */
 .hm{--r29-control-round:28px;--r29-hue:var(--g-gold);--r29-gold:var(--g-gold);--s29-line:var(--g-line);--s29-panel:var(--g-ground);--s29-ink:var(--g-ink);--s29-accent:var(--g-gold);--s29-accent-btn:var(--g-gold);--s29-on-accent:var(--g-on-gold)}
-.hm .r29-btn[aria-pressed=true]{background:var(--g-gold);color:var(--g-on-gold);border-color:var(--g-gold)}
+.hm .r29-btn.is-primary:not(:disabled){color:var(--g-on-gold)}.hm .r29-btn[aria-pressed=true]{background:var(--g-gold);color:var(--g-on-gold);border-color:var(--g-gold)}
 .hm input{cursor:text}
 .hm :focus-visible{outline:3px solid var(--g-focus);outline-offset:2px}
 .hm-top{display:grid;gap:2px;text-align:center;margin-bottom:14px}.hm-top nav{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 12px;font-size:.95rem;color:var(--g-soft)}.hm-top nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}.hm-top nav a:hover{color:var(--g-gold)}
@@ -149,11 +149,16 @@
 .en-sum{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px;font-size:1.15rem}.en-sum b{color:var(--g-gold)}.hm .en-sum button{min-height:44px;font-weight:600;text-decoration:underline;text-decoration-color:var(--g-gold);text-underline-offset:6px}
 .en-came{display:grid;gap:8px;width:100%;max-width:520px}.en-came li{display:grid;text-align:start;padding-inline-start:12px;border-inline-start:2px solid var(--g-gold)}.en-came span,.en-came em{font-size:.95rem;color:var(--g-soft)}.en-came b{font-size:1.15rem}
 .en-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;min-height:46px}.hm .en-acts>*{min-height:46px;display:inline-flex;align-items:center;font-weight:700}.hm .en-acts button[aria-pressed=true]{background:var(--g-gold);color:var(--g-ground);border-color:var(--g-gold)}
-.en-line29{display:flex;gap:4px;margin:0;padding:0;list-style:none}.en-line29 li{flex:1}.en-line29 li{height:4px;border-radius:2px;background:color-mix(in srgb,var(--g-line) 60%,transparent);position:relative}.en-line29 li[data-on]{background:var(--g-gold)}.en-line29 li[aria-current]{height:8px;margin-block:-2px}
+.en-line29{display:flex;gap:4px;margin:0;padding:0;list-style:none}.en-line29 li{flex:1}.en-line29 li{height:4px;border-radius:2px;background:color-mix(in srgb,var(--g-line) 60%,transparent);position:relative}.en-line29 li[data-on]{background:var(--g-gold)}.en-line29 li[data-now]{height:8px;margin-block:-2px}
 .hm .en-quiet{min-height:44px;text-decoration:underline;text-underline-offset:6px;color:var(--g-soft)}
+/* back, forward and the choice of a station belong to the picture: right under it, and on a phone always in sight between the frame's two bars */
+.en>.hall-steps{margin:0 auto;z-index:2}.en-jump{display:block}.en>.hall-steps>div{display:flex;flex-direction:column-reverse}
+.hm .en-jump select{width:auto;max-width:100%;min-height:44px;padding:4px 10px;border:0;background:none;color:var(--g-gold);font:700 1.1rem/1.2 inherit;font-family:inherit;text-align:center;text-align-last:center;cursor:pointer}.hm .en-jump option{color:#14235c;background:#fff}
+.en-sample{color:var(--g-soft)}.en-sample b{color:var(--g-gold)}
+@media(max-width:899px){.en[data-live]{display:flex;flex-direction:column}.en[data-live]>.en-say{width:100%}.en[data-live]>.hall-steps{position:sticky;top:62px;bottom:calc(86px + env(safe-area-inset-bottom));width:100%;padding:2px 0;background:var(--g-ground);box-shadow:0 0 12px 8px var(--g-ground)}}
 /* on a phone the question stands on the first screen, under the picture */
 @media(max-width:899px){.en:not([data-live]) .en-stage{aspect-ratio:auto;height:min(24svh,260px)}.en:not([data-live]){gap:8px}}
-@media(min-width:900px){.en{grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:28px}.en-stage{grid-area:1/2;aspect-ratio:1320/860;max-height:none;width:100%;margin:0}.en-say{grid-area:1/1}}
+@media(min-width:900px){.en{grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:28px}.en[data-live]{align-items:start;grid-template-rows:auto 1fr}.en>.hall-steps{grid-area:1/2;margin-bottom:-18px}.en-stage{grid-area:2/2;aspect-ratio:1320/860;max-height:none;width:100%;margin:0}.en-say{grid-area:1/1/span 2/2}.en:not([data-live])>.en-stage{grid-area:1/2/span 2/3}}
 @media(prefers-reduced-motion:reduce){.en-stage img{transition:none}}
 
 /* one research in all the spaces: the subject, and an arcade that holds it. The arches share their pillars and one floor; nothing else is boxed */

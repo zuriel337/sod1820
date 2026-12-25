@@ -51,8 +51,9 @@ test("a chevron typed inside Hebrew text is isolated, so it points where the act
   const ticker = read("src/components/experience2029/DiscoveryTicker2029.jsx"), hall = read("src/components/heichal/royal20/Hall.jsx");
   assert.equal([...ticker.matchAll(/aria-label="הגילוי הקודם"><bdi dir="ltr">›<\/bdi>/g)].length, 2, "previous points right");
   assert.equal([...ticker.matchAll(/aria-label="הגילוי הבא"><bdi dir="ltr">‹<\/bdi>/g)].length, 2, "next points left");
-  assert.equal([...hall.matchAll(/<bdi dir="ltr">‹<\/bdi>/g)].length, 2);
-  for (const source of [ticker, hall]) assert.doesNotMatch(source.replace(/<bdi dir="ltr">[‹›]<\/bdi>/g, ""), /[‹›]/);
+  // One in the Hall. The entrance of the home page moved to its own file and says where it leads in words, without a chevron.
+  assert.equal([...hall.matchAll(/<bdi dir="ltr">‹<\/bdi>/g)].length, 1);
+  for (const source of [ticker, hall, read("src/components/heichal/royal20/HomeEntrance.jsx"), read("src/components/heichal/Steps2029.jsx")]) assert.doesNotMatch(source.replace(/<bdi dir="ltr">[‹›]<\/bdi>/g, ""), /[‹›]/);
 });
 
 test("the one icon owner draws the way back to the right, and its number in the site font", () => {

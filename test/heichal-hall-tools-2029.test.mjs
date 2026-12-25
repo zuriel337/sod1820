@@ -78,3 +78,11 @@ test("what was calculated can be kept from the plain way and from the walk, with
   const keep = read("src/components/heichal/methods/Keep.jsx"); assert.match(keep, /<ResearchActions2029 /); assert.match(keep, /link=\{link\}/);
   for (const file of ["One.jsx", "Entrance.jsx"]) assert.match(read(`src/components/heichal/methods/${file}`), /<Keep /, file);
 });
+
+test("the walk can always go on, and no station of it is empty: the steps stand with the picture before the search, any station can be chosen, and an example holds the room", () => {
+  const walk = read("src/components/heichal/methods/Entrance.jsx"), css = read("src/components/heichal/methods/methods.css");
+  const steps = walk.indexOf('<Steps2029 label="תחנות המעבר"'); assert.ok(steps > walk.indexOf('className="en-stage"') && steps < walk.indexOf('className="en-say"')); assert.equal(walk.split("<Steps2029 ").length, 2);
+  assert.match(walk, /<select value=\{stop\}/); assert.match(walk, /const EXAMPLE = "[א-ת]+"/); assert.match(walk, /דוגמה: <b>\{EXAMPLE\}/); assert.match(walk, /said && asked && <Keep/);
+  assert.match(css, /\.hm \.r29-btn\.is-primary:not\(:disabled\)\{color:var\(--g-on-gold\)\}/);
+  assert.match(css, /\.en\[data-live\]>\.hall-steps\{position:sticky/);
+});
