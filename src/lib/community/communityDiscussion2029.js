@@ -249,3 +249,64 @@ export async function submitDiscussion(target, { text, parent, root }, client) {
   if (!isPlace(target) && (await readDiscussionRoots(target,client)).ids.length) throw Error("thread already started");
   return addContribution({intent:"תגובה",origin:POST_COMMENT_ORIGIN,body,targetType:target.type,targetId:target.id});
 }
+
+// ── Room projection of ONE record (ZURIEL 25.12.2026, «כאן · קהילה אחת»; 337) ───────────────────────────────────────────────────────
+// A contribution that is not a plain comment (a hint, an insight, a source note, a connection, a gematria, a cipher, a picture) is the SAME research_contributions
+// row, shown in every place it belongs to, with credit, date and a link to where it was written. The room draws it from this projection; it never stores a copy.
+// Display only: whether a kind may be WRITTEN into a place stays with PLACE_WRITE and the server guard, and every kind except «תגובה» reaches the room only
+// after approval (add_contribution stores it pending), because the readers below take status = approved only.
+// The label names the thing in the reader's words: «רמז» is the label of the stored kind «תצפית», «תובנה» of «חידוש», «תיעוד» of «מקור».
+export const ROOM_KIND_LABEL = Object.freeze({ __proto__: null, "תצפית": "רמז", "חידוש": "תובנה", "מקור": "תיעוד", "קשר": "קשר", "גימטריה": "גימטריה", "צופן": "צופן",
+  "שאלה": "שאלה", "השערה": "השערה", "תיקון": "תיקון" });
+export const roomKindLabel = intent => (typeof intent === "string" ? ROOM_KIND_LABEL[intent] : null) || null;
+
+// A picture is shown only when it is a public object of this project's Storage over https: no other host, no credentials, no port, no local or data URL.
+const STORAGE_HOST = "linswmnnkjxvweumprav.supabase.co";
+export function roomImageUrl(value) {
+  if (typeof value !== "string" || !value.trim() || value.length > 2000) return null;
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === "https:" && url.hostname === STORAGE_HOST && !url.username && !url.password && !url.port
+      && url.pathname.startsWith("/storage/v1/object/public/") ? url.href : null;
+  } catch { return null; }
+}
+const clip = (value, max) => typeof value === "string" && value.trim() ? Array.from(value.trim()).slice(0, max).join("") : null;
+// gematria_claim is {value, claim, method}; only what a reader can read is kept, and a claim without a finite value is not shown as a number.
+export function roomGematria(claim) {
+  if (!claim || typeof claim !== "object" || Array.isArray(claim)) return null;
+  const value = Number(claim.value), line = clip(claim.claim, 300), method = clip(claim.method, 80);
+  const shown = Number.isFinite(value) && Number.isInteger(value) && value >= 0 ? value : null;
+  return shown === null && !line ? null : { value: shown, claim: line, method };
+}
+const likesOf = reactions => {
+  const r = reactions && typeof reactions === "object" ? reactions : {};
+  const legacy = Number(r.likes), added = Number(r.community_likes);
+  return (Number.isFinite(legacy) && legacy > 0 ? legacy : 0) + (Array.isArray(r["👍"]) ? r["👍"].length : 0) + (Number.isFinite(added) && added > 0 ? added : 0);
+};
+
+// raw: a research_contributions row. place: the place the room belongs to {type,id}. placeRef(target): the caller's {id,label,href} for the place the row was written in
+// (null = none), so this module invents no route. Returns null for a row that must not be shown (not approved, deleted, hidden, a like-holder, another origin).
+export function roomRow(raw, place, placeRef) {
+  if (!visible(raw) || raw.research_state === LIKE_ANCHOR || raw.origin !== POST_COMMENT_ORIGIN) return null;
+  const own = raw.target_type === place?.type && raw.target_id === place?.id;
+  const from = !own && typeof placeRef === "function" ? placeRef({ type: raw.target_type, id: raw.target_id, rowId: raw.id }) : null;
+  const body = clip(raw.body, POST_COMMENT_MAX) || "";
+  const title = clip(raw.title, 200), image = roomImageUrl(raw.image_url), gematria = roomGematria(raw.gematria_claim);
+  if (!body && !title && !image && !gematria) return null;
+  return { id: raw.id, parentId: valid(raw.parent_id) ? raw.parent_id : null, author: raw.author_name || null, text: body, at: raw.created_at, likes: likesOf(raw.reactions),
+    kind: roomKindLabel(raw.intent), title, image, gematria,
+    from: from && typeof from.label === "string" && typeof from.href === "string" ? { id: from.id, label: from.label, href: from.href } : undefined };
+}
+
+// The room's reader: approved, undeleted, unhidden rows of one place, newest first, mapped by roomRow. The public research client only (no account is read).
+export const ROOM_ROW_LIMIT = 200;
+export async function readPlaceRows(place, client, placeRef) {
+  if (!placeSubject(place?.type, place?.id)) throw Error("unknown place");
+  const { data, error } = await client.from("research_contributions")
+    .select(fields + ",intent,author_name,title,body,image_url,gematria_claim,reactions,created_at")
+    .eq("origin", POST_COMMENT_ORIGIN).eq("target_type", place.type).eq("target_id", place.id).eq("status", "approved")
+    .is("deleted_at", null).is("thread_hidden_at", null)
+    .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(ROOM_ROW_LIMIT);
+  if (error || !Array.isArray(data)) throw error || Error("room unavailable");
+  return data.map(row => roomRow(row, place, placeRef)).filter(Boolean);
+}
