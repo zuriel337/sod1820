@@ -10,7 +10,7 @@ import { withPublicContributorPerson2029 } from "./publicContributorPerson2029.j
 import { writerDiscoveryView2029 } from "./writerDiscoveries2029.js";
 import { publicSpeakerName } from "../../lib/publicIdentity.js";
 
-async function readPublicContributorIdentity(slug, client) {
+export async function readPublicContributorIdentity(slug, client) {
   const key = typeof slug === "string" ? slug.trim() : "";
   if (!key || key === "me" || !/^[\p{L}\p{N}_-]{1,160}$/u.test(key)) return null;
   const { data: identity, error } = await client.from("contributors")

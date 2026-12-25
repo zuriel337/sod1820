@@ -1,13 +1,15 @@
 /* The researcher's hall: open space. Colour comes only from the page's royal roles (--royal-*, --pc-*); the researcher's own light is one of the same roles. */
-.public-contributor-2029[data-hall]{max-width:none;overflow-x:clip}
+.public-contributor-2029[data-hall]{max-width:none}
 .public-contributor-2029[data-hall]>:not(.rh){width:100%;max-width:1040px;margin-inline:auto}
 .public-contributor-2029[data-hall]>.rh{order:1}
 .rh{--rh-tone:var(--pc-accent);--rh-line:color-mix(in oklab,var(--royal-gold) 46%,transparent);--rh-hair:color-mix(in oklab,var(--royal-gold) 22%,transparent);--rh-ease:cubic-bezier(.22,.8,.24,1);
-  position:relative;color:var(--pc-ink);font-size:var(--s29-type-body,18px);line-height:1.7}
+  position:relative;min-height:100svh;overflow-x:clip;color:var(--pc-ink);font-size:var(--s29-type-body,18px);line-height:1.7}
 .rh[data-tone=violet]{--rh-tone:var(--pc-secondary)}
 .rh[data-tone=teal]{--rh-tone:var(--pc-discovery)}
 .rh[data-tone=amber]{--rh-tone:var(--royal-gold)}
 .rh[data-tone=rose]{--rh-tone:color-mix(in oklab,var(--pc-secondary) 62%,var(--royal-gold))}
+@media(min-width:1051px){.public-contributor-2029[data-hall]>.rh{width:calc(100vw - 210px);margin-inline:calc(50% - 50vw + 105px)}}
+@media(max-width:1050px){.public-contributor-2029[data-hall]>.rh{width:100vw;margin-inline:calc(50% - 50vw);padding-inline:18px}}
 .rh :is(ul,ol){list-style:none;margin:0;padding:0}
 .rh :is(p,figure,h1,h2,h3){margin:0}
 .rh a{color:inherit}

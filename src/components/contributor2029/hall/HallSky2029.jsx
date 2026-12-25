@@ -1,7 +1,10 @@
 // Direction 5, the firmament: every number of the researcher is a star, larger the more phrases it holds. A line is drawn only between two numbers the researcher wrote in the same message.
 import React, { useMemo, useState } from "react";
 import { DayWorks, NumberStory, Title } from "./HallParts2029.jsx";
+import CanonicalProgress from "../../CanonicalProgress.jsx";
 import "./hallSky2029.css";
+
+const WorldSky = React.lazy(() => import("./WorldSky2029.jsx"));
 
 const GOLDEN = 2.399963, W = 1200, H = 760;
 function firmament(model) {
@@ -14,12 +17,13 @@ function firmament(model) {
   return { stars, links: [...links] };
 }
 export default function HallSky2029({ model }) {
-  const { stars, links } = useMemo(() => firmament(model), [model]), [on, setOn] = useState(0), star = stars[on];
+  const { stars, links } = useMemo(() => firmament(model), [model]), [on, setOn] = useState(0), [world, setWorld] = useState(false), star = stars[on];
   if (!star) return <Title model={model} />;
+  if (world) return <React.Suspense fallback={<div className="rh-reading"><CanonicalProgress compact title="פותח את שמי העולם" /></div>}><WorldSky onBack={() => setWorld(false)} /></React.Suspense>;
   const tied = new Set(links.filter(([, pair]) => pair.includes(star)).flatMap(([, pair]) => pair.map((item) => item.key)));
   const shift = { "--x": `${((W / 2 - star.x) / W * 34).toFixed(2)}%`, "--y": `${((H / 2 - star.y) / H * 26).toFixed(2)}%` };
   return <div className="rh-sky">
-    <header><Title model={model} /></header>
+    <header><Title model={model} /><button type="button" className="rh-more" onClick={() => setWorld(true)}>לצאת אל שמי העולם</button></header>
     <div className="rh-sky-dome"><div className="rh-sky-field" style={shift}>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">{links.map(([key, [a, b]]) => <line key={key} x1={a.x} y1={a.y} x2={b.x} y2={b.y} data-on={a === star || b === star || undefined} />)}</svg>
       <ul>{stars.map((item, index) => <li key={item.key} style={{ left: `${item.x / W * 100}%`, top: `${item.y / H * 100}%`, "--size": `${item.size}px` }} data-on={index === on || undefined} data-tied={tied.has(item.key) || undefined} data-far={index > 13 || undefined}>

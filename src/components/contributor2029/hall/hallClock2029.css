@@ -1,14 +1,17 @@
-.rh-clock-sky{position:relative;height:clamp(380px,50vw,640px);overflow:hidden;max-width:1400px;margin-inline:auto;-webkit-mask:linear-gradient(#000 72%,transparent);mask:linear-gradient(#000 72%,transparent)}
+.rh-clock-sky{position:relative;height:clamp(360px,41vw,600px);overflow:hidden;margin-inline:auto;-webkit-mask:linear-gradient(#000 72%,transparent);mask:linear-gradient(#000 72%,transparent)}
 .rh-clock-ring{position:absolute;inset-block-start:0;left:50%;width:min(1240px,170vw);transform:translateX(-50%);overflow:visible;touch-action:pan-y;cursor:grab}
 .rh-clock-ring:active{cursor:grabbing}
 .rh-clock-ring circle{fill:none;stroke:var(--rh-line);stroke-width:1.2}
 .rh-clock-ring .rh-clock-band{stroke:color-mix(in oklab,var(--rh-tone) 12%,transparent);stroke-width:96}
 .rh-clock-ring .rh-clock-thin{stroke:var(--rh-hair);stroke-width:.8}
 .rh-clock-turn{transform-origin:0 0;transition:transform .7s var(--rh-ease)}
-.rh-clock-turn line{stroke:color-mix(in oklab,var(--rh-tone) 78%,var(--pc-ink));stroke-width:3.4;stroke-linecap:round;opacity:.62;transition:opacity .4s,stroke .4s}
+.rh-clock-turn line{stroke:color-mix(in oklab,var(--rh-tone) 78%,var(--pc-ink));stroke-width:4;stroke-linecap:round;opacity:.62;transition:opacity .4s,stroke .4s}
 .rh-clock-turn line[data-on]{stroke:var(--royal-gold);opacity:1;stroke-width:7;filter:drop-shadow(0 0 12px var(--royal-gold))}
+.rh-clock-turn text{fill:var(--pc-muted);font-size:17px;text-anchor:middle}
+.rh-clock-now{margin-block-start:18px!important;color:var(--royal-gold);font-size:clamp(1.3rem,1rem + 1vw,1.9rem)}
+.rh-clock-day .rh-day-when{position:absolute;clip-path:inset(50%)}
 .rh-clock-hand{fill:var(--royal-gold)}
-.rh-clock-heart{position:absolute;inset-inline:16px;inset-block-start:46%;display:grid;justify-items:center;text-align:center;pointer-events:none}
+.rh-clock-heart{position:absolute;inset-inline:16px;inset-block-start:40%;display:grid;justify-items:center;text-align:center;pointer-events:none}
 .rh-clock-control{display:flex;align-items:center;justify-content:center;gap:20px;max-width:720px;margin-inline:auto;color:var(--pc-muted)}
 .rh-clock-control button:disabled{opacity:.35;cursor:default}
 .rh-clock-control input{flex:1;accent-color:var(--royal-gold);min-height:44px;direction:rtl}

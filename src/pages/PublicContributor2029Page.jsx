@@ -105,7 +105,7 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
       {error && onRetry ? <button onClick={onRetry} type="button">ניסיון נוסף</button> : null}
       {!loading && !error ? <p>אין דף ציבורי זמין בכתובת הזאת.</p> : null}
     </div> : <>
-      {hall ? <React.Suspense fallback={<h1 id="public-contributor-title">{view.profile.name}</h1>}><ResearcherHall view={view} hall={hall} /></React.Suspense> : <header className="pc-profile">
+      {hall ? <React.Suspense fallback={<div style={{ order: 1, minHeight: "100svh" }}><h1 id="public-contributor-title">{view.profile.name}</h1></div>}><ResearcherHall view={view} hall={hall} /></React.Suspense> : <header className="pc-profile">
         <div className="pc-profile-copy"><p className="pc-eyebrow">{person?.eyebrow || "חבר קהילה"} · {view.contextLabel || "כתבים ומחקר"}</p>
           <h1 id="public-contributor-title">{view.profile.name}</h1>
           <CommunityHistorySeal2029 authorKey={view.communityAuthorKey} />
