@@ -3020,6 +3020,7 @@
    ],
    "tests": [
     "test/admin-home-dock-2029.browser.mjs",
+    "test/admin-place-approvals-337.browser.mjs",
     "test/adsense-gating-2029.test.mjs",
     "test/ahavat-centered-actions-2029.browser.test.mjs",
     "test/ahavat-compact-source-return-2029.browser.test.mjs",
@@ -3029,8 +3030,7 @@
     "test/ahavat-letter-guided-exploration-2029.browser.test.mjs",
     "test/ahavat-letter-source-comparison-2029.browser.test.mjs",
     "test/ahavat-letter-spatial-acceptance-2029.browser.test.mjs",
-    "test/ahavat-letter-visual-workspace-2029.browser.test.mjs",
-    "test/ahavat-parasha-letter-atlas-2029.browser.test.mjs"
+    "test/ahavat-letter-visual-workspace-2029.browser.test.mjs"
    ]
   },
   {
@@ -11877,6 +11877,7 @@
     "/admin"
    ],
    "tests": [
+    "test/admin-place-approvals-337.browser.mjs",
     "test/admin-place-approvals-337.test.mjs"
    ]
   },
@@ -11928,7 +11929,9 @@
    "routes": [
     "/admin"
    ],
-   "tests": []
+   "tests": [
+    "test/admin-place-approvals-337.browser.mjs"
+   ]
   },
   "get_work_log_current": {
    "routes": [
@@ -11942,7 +11945,9 @@
    "routes": [
     "/admin"
    ],
-   "tests": []
+   "tests": [
+    "test/admin-place-approvals-337.browser.mjs"
+   ]
   }
  },
  "summary": {
