@@ -25,6 +25,10 @@ html:not([data-x337]):not([data-x337]):not([data-x337]):not([data-x337]) #root#r
   /* ---------- the opening itself: the same drawing, on the ivory, without its box ---------- */
   & .crown337 .pane666 > .sod29-spatial-method-stage { margin: 8px 0 0; padding: 8px 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
   & .crown337 .sod29-spatial-method-stage__result { border: 0; border-radius: 0; background: none; box-shadow: none; }
+  & .crown337 .sod29-spatial-method-stage :is(span, strong, b) { color: inherit !important; text-shadow: none; }
+  & .crown337 .sod29-spatial-method-stage__ledger { display: flex !important; flex-wrap: wrap; justify-content: center; column-gap: 14px !important; overflow: visible !important; }
+  & .crown337 .sod29-spatial-method-stage__ledger-word { display: inline-flex; flex-wrap: wrap; justify-content: center; }
+  & .crown337 .sod29-spatial-method-stage__ledger-letter { min-width: 34px !important; padding: 4px 2px !important; border: 0 !important; background: none !important; box-shadow: none !important; }
   & .crown337 .sod29-spatial-method-stage__letters { grid-template-columns: repeat(var(--sms-count), minmax(52px, 1fr)); gap: 2px; }
   & .crown337 .sod29-spatial-method-stage__letter { min-width: 52px; padding: 8px 2px; border: 0 !important; border-block-end: 2px solid transparent !important; border-radius: 0;
     background: none !important; box-shadow: none; opacity: 1; }
@@ -80,7 +84,7 @@ html:not([data-x337]):not([data-x337]):not([data-x337]):not([data-x337]) #root#r
     color: var(--c-ink) !important; font: 600 18px/1.3 Rubik, sans-serif !important; }
   & .crown337 .sod29-calcpro-equals-list > button:first-child { flex-basis: 100%; min-height: 48px !important; font-size: 24px !important; font-weight: 700 !important; }
   & .crown337 .sod29-calcpro-equals-list > button:is(:nth-child(2), :nth-child(3)) { font-size: 20px !important; }
-  & .crown337 .sod29-calcpro-equals-list > button:is(:hover, :focus-visible) { border-block-end-color: var(--c-leaf) !important; }
+  & .crown337 .sod29-calcpro-equals-list > button:is(:hover, :focus-visible) { text-decoration: underline 2px var(--c-leaf); text-underline-offset: 6px; }
   & .crown337 .sod29-calcpro-equals-list > button.is-more { flex-basis: 100%; color: var(--c-gold) !important; font-size: 14px !important; }
   & .crown337 .sod29-calcpro-equals > small { display: block; margin-top: 2px; color: var(--c-soft) !important; font-size: 11.5px !important; line-height: 1.35; }
 
