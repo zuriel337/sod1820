@@ -78,12 +78,17 @@
 }
 
 /* ── The "עכשיו" sheet: the existing row markup takes the Royal card; thumbnails become medallions ─────────────────────────────────── */
-.sod29-nowpub.is-royal{gap:12px}
-.sod29-nowpub.is-royal .sod29-nowpub-list{gap:8px}
-.sod29-nowpub.is-royal .r29-card{overflow:hidden}
-.sod29-nowpub.is-royal .r29-card[data-tone]::before{inset-block:10px;inset-inline-start:0;inline-size:3px;inset-inline-end:auto;inset-block-start:10px;
-  background:var(--r29-hue);box-shadow:0 0 10px color-mix(in srgb,var(--r29-hue) 70%,transparent)}
-.sod29-nowpub.is-royal .r29-card[data-tone]:is([open],.is-selected)::before{inset-block:0}
+.sod29-nowpub.is-royal{gap:10px}
+/* Out of the boxes (ZURIEL 25.12.2026): the list under the crown is not a stack of framed cards. Each publication is an open line on the sheet, a hairline apart; the only
+   frame left on the sheet is the pinned crown above it. A new item keeps one short glowing mark on its edge. Rows keep their markup, behaviour and data. */
+.sod29-nowpub.is-royal .sod29-nowpub-list{gap:0}
+.sod29-nowpub.is-royal :is(.sod29-nowpub-row,.sod29-nowpub-run,.sod29-nowpub-box).r29-card{border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;
+  border-block-end:1px solid color-mix(in srgb,var(--r29-gold) 16%,var(--s29-line))}
+.sod29-nowpub.is-royal .sod29-nowpub-list>li:last-child>.r29-card{border-block-end:0}
+.sod29-nowpub.is-royal .r29-card::before{display:none}
+.sod29-nowpub.is-royal .r29-card.is-new::before{display:block;inset-block:16px;inset-inline-start:0;inline-size:3px;background:var(--r29-gold);
+  box-shadow:0 0 10px color-mix(in srgb,var(--r29-gold) 70%,transparent)}
+.sod29-nowpub.is-royal .r29-card:is([open],.is-selected){background:color-mix(in srgb,var(--r29-hue) 7%,transparent)}
 .sod29-nowpub.is-royal .r29-card.is-source{border-style:solid}
 .sod29-nowpub.is-royal .sod29-nowpub-thumb:is(.is-glyph,.is-logo){border-radius:50%;
   color:color-mix(in srgb,var(--r29-hue) 85%,var(--s29-ink));
@@ -129,8 +134,14 @@
 .rc29-pin.is-feature .rc29-pin-title{font-size:clamp(21px,4.4vw,27px);line-height:1.3;color:var(--r29-gold-ink)}
 .rc29-pin.is-feature .rc29-nums.is-mini{gap:10px}
 .rc29-pin.is-feature .rc29-nums.is-mini .r29-coin{min-block-size:44px;font-size:22px;padding-inline:18px}
-.rc29-pin.is-feature .rc29-update{border-radius:var(--r29-radius-sm)}
+.rc29-pin.is-feature .rc29-update{border:0;border-radius:0;background:none;box-shadow:none;padding:2px 14px 2px 0;border-inline-start:3px solid var(--r29-gold);padding-inline-start:14px}
 .rc29-pin.is-feature .rc29-acts{margin-block-start:2px}
 @media (min-width:900px){
   .rc29-pin.is-feature{padding:24px 26px 22px}
 }
+
+/* The sources are coins, not pills in boxes: a round medal with its number, the name beside it, a gold underline on the one in use. */
+.rc29-src .rc29-chip.r29-chip{border:0;background:none;box-shadow:none;border-radius:0;padding:4px 6px;min-block-size:46px;
+  border-block-end:2px solid transparent}
+.rc29-src .rc29-chip.r29-chip[aria-pressed="true"]{border-block-end-color:var(--r29-gold);background:none;box-shadow:none}
+.rc29-src .rc29-chip.r29-chip[aria-pressed="true"] .r29-medal{box-shadow:0 0 0 2px color-mix(in srgb,var(--r29-gold) 80%,transparent),0 0 14px color-mix(in srgb,var(--r29-gold) 45%,transparent)}
