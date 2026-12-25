@@ -5,7 +5,8 @@ import vm from "node:vm";
 import { transformWithOxc } from "vite";
 import { fetchCommunityThreadTotals, normalizeCommunityThreadFocus, legacyLikeCount } from "../../lib/community/communityArchive.js";
 import { communityAccountReturnHref, communityChatHref, communityPersonReturnHref, communityReadingReturnHref } from "../../lib/community/communityPersonNavigation.js";
-import { plainMessageText, parseMessageFormatting, encodeMessageFormatting } from "../../lib/community/messageFormatting.js";
+import { MESSAGE_FORMAT_PREFIX, plainMessageText, parseMessageFormatting, encodeMessageFormatting } from "../../lib/community/messageFormatting.js";
+import { whatsappRuns } from "../../lib/community/whatsappFormatting2029.js";
 import { splitMessageLinks, messageLinkPreviews } from "../../lib/community/messageLinks.js";
 import { splitMessageNumbers } from "../../lib/community/messageNumbers.js";
 import { numberPageHref } from "../../lib/research/numberPageAddress.js";
@@ -267,7 +268,7 @@ test("a long message expands in place and a direct message link opens its full t
 test("a number written in a message opens the existing Number capability in place; dates stay text and styled runs stay styled", async () => {
   const opened = [];
   const h = await harness("./CommunityMessageContent.jsx", ["CommunityMessageContent", "MessageNumber", "MessageNumbersText"], {
-    parseMessageFormatting, splitMessageLinks, messageLinkPreviews, splitMessageNumbers, numberPageHref,
+    parseMessageFormatting, MESSAGE_FORMAT_PREFIX, whatsappRuns, splitMessageLinks, messageLinkPreviews, splitMessageNumbers, numberPageHref,
     use2029Shell: () => ({ openNumber: target => opened.push(target) }), use2029Palette: () => ({ warmAccent: "#aa8800", accentText: "#0044aa" }),
   });
   const textOf = node => elements(node).filter(item => typeof item === "string");
@@ -303,7 +304,7 @@ test("a number written in a message opens the existing Number capability in plac
 
 test("the collapsed preview never turns a number inside a web address, a date or a telephone number into a Number link", async () => {
   const message = await harness("./CommunityLive2029.jsx", ["LiveMessage"], { plainMessageText, communityMessageShareUrl: () => null });
-  const content = await harness("./CommunityMessageContent.jsx", ["MessageNumbersText", "MessageNumber"], { splitMessageNumbers, numberPageHref, use2029Shell: () => ({}) });
+  const content = await harness("./CommunityMessageContent.jsx", ["MessageNumbersText", "MessageNumber"], { whatsappRuns, splitMessageNumbers, numberPageHref, use2029Shell: () => ({}) });
   const body = "ראו https://example.com/p?id=1237 וגם www.example.com/a?x=55 וגם example.com?id=77 ובתאריך 12–11–2026 ובטלפון 050 123 4567 ובמספר 848 ובשנת 2026. "
     + "משפט ארוך. ".repeat(120);
   const nodes = elements(message.render(message.LiveMessage, { row: { ...row, body }, focused: false }));
