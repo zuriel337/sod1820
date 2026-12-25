@@ -17,6 +17,8 @@ import {useLiveLocks} from '../../lib/featureState.js'
 import {buildNumberAiFactPack} from '../../lib/research/numberAiFactPack2029.js'
 import {totalOf,scene,cutName,MaskIcon} from './numberStructureScene2029.jsx'
 import {useGemOpen2029} from '../experience2029/GemOperand2029.jsx'
+import TakeApartEntry2029 from '../gematria2029/TakeApartEntry2029.jsx'
+import {useExperienceMode} from '../../lib/experiencePreset2029.js'
 import {METHODS,DEPTH_METHODS,methodLetters} from '../../lib/gematria.js'
 import {fetchVersesByGematria} from '../../lib/research/verseGematriaSources.js'
 import CanonicalVerseCards2029 from '../experience2029/CanonicalVerseCards2029.jsx'
@@ -167,6 +169,7 @@ function CutValues({phrase,method,parts}){
 }
 
 function Parts({model,choice,choose,openLab,note,caption,keyName,expressions,expression,analyze,inspect,save,onResult,methods,label,changeMethod,open}){
+ const royal=useExperienceMode()==='royal'
  const panel=choice.panel||""
  const set=panel=>choose({...choice,panel,other:""})
  const other=choice.other||''
@@ -182,13 +185,14 @@ function Parts({model,choice,choose,openLab,note,caption,keyName,expressions,exp
  const peers=useMemo(()=>comparisonRows(model,choice,selected,amount,expression,keyName,expressions,methods,label,panel),[panel,choice,model,expression,keyName,expressions,methods,label])
  const picked=peers.find(p=>p.phrase+'|'+p.key===other)||peers[0]
  function select(next){choose({shape:choice.shape,...next})}
- return <section className="rf-section rf-parts" id="rf-parts">
+ return <section className="rf-section rf-parts" id="rf-parts" style={{'--family':tone(keyName)}}>
   <div className="rf-line rf-structure-title">
    <h3><MethodSymbol methodKey={keyName}/>{model?.kind==='fill'?'פתיחת מילוי':model?.kind==='triangle'?'מבנה השיטה':model?.kind==='composite'?'רכיבי השיטה':model?.kind==='pairs'?'הפרשים בין אותיות':model?.kind==='cipher'?'החלפת אותיות':'פתיחת אותיות'} · {caption}</h3>
    {keyName==='רגיל'&&methods.some(m=>m.methodKey==='מילוי')&&<button onClick={()=>changeMethod('מילוי')}>פתיחת מילוי ←</button>}
    {keyName!=='ריבוע'&&methods.some(m=>m.methodKey==='ריבוע')&&<button onClick={()=>changeMethod('ריבוע')}>משולש הריבוע ←</button>}
   </div>
   {note&&!choice.ids?.length&&<small role="status">{note}</small>}
+  {royal&&model&&<TakeApartEntry2029 expression={expression} methodKey={keyName}/>}
   {model&&<>
   {(model.kind==='plain'||choice.shape)&&<div className="rf-ops rf-shapes">{[['','אותיות'],['square','מערך ריבועי'],['triangle','מערך משולש']].map(([shape,title])=><button key={title} aria-pressed={(choice.shape||'')===shape} onClick={()=>choose({shape})}><MethodSymbol methodKey={shape==='square'?'ריבוע':shape?'קדמי':'רגיל'}/>{title}</button>)}</div>}
   <div className={'rf-tree rf-'+model.kind}>

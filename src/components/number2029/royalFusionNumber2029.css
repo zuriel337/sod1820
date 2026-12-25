@@ -413,3 +413,25 @@
   min-block-size: 230px; margin: 0; padding-block-start: 12px;
 }
 @keyframes rf-ai-lit{0%{opacity:.35}55%{opacity:1;transform:scale(1.09)}100%{transform:none}}
+
+/* ZURIEL 25.12.2026: livelier colour for מלכות as it is today, on the dark page. Each method keeps its own colour; in an opened
+   method every row of letters has one colour. מצפה and the comparison rooms keep their own look. The shared button rule paints
+   background and border from --panel/--line, so those are set here rather than overridden. */
+#root .royal-shell:not([data-royal-mode=observatory]) [data-fusion-page] .rf-number:not([data-nk]) {
+ & button.rf-tile{--panel:color-mix(in srgb,var(--family) 30%,var(--bg));--line:color-mix(in srgb,var(--family) 62%,var(--bg));background-color:var(--panel);background-image:linear-gradient(165deg,color-mix(in srgb,var(--family) 34%,transparent),transparent 68%);border:1px solid var(--line);box-shadow:inset 0 -3px var(--family),0 5px 12px #0000003d}
+ & button.rf-tile svg{color:color-mix(in srgb,var(--family) 45%,var(--fg))}
+ & button.rf-tile[aria-pressed=true]{background:linear-gradient(160deg,#ffffff26,transparent 50%,#0002),color-mix(in srgb,var(--family) 82%,#0d1a36);color:#fff;border:2px solid var(--rf-g);box-shadow:0 0 0 2px color-mix(in srgb,var(--rf-g) 30%,transparent),0 8px 16px #00000050}
+ & button.rf-tile[aria-pressed=true] svg{color:#fff}
+ & .rf-textzone form input{--panel:color-mix(in srgb,#4a87e0 18%,var(--bg));--line:color-mix(in srgb,var(--rf-g) 75%,var(--bg));background-color:var(--panel);border:1px solid var(--line)}
+ & .rf-textzone form input::placeholder{color:var(--rf-muted);opacity:1}
+ & .rf-textzone form button{--panel:color-mix(in srgb,var(--rf-g) 24%,var(--bg));--line:var(--rf-g);background-color:var(--panel);border:1px solid var(--line)}
+ & .rf-reel>div button{--panel:color-mix(in srgb,#4a87e0 22%,var(--bg));--line:color-mix(in srgb,#6fa0ee 55%,var(--bg));background:var(--panel);border:1px solid var(--line)}
+ & .rf-reel>div button[aria-pressed=true]{background:color-mix(in srgb,var(--rf-g) 28%,var(--bg));border-color:var(--rf-g);box-shadow:inset 0 -2px var(--rf-g)}
+ & .rf-parts .rf-cell{--cell:var(--family);--panel:color-mix(in srgb,var(--cell) 26%,var(--bg));--line:color-mix(in srgb,var(--cell) 80%,var(--bg));background:linear-gradient(165deg,color-mix(in srgb,var(--cell) 22%,transparent),transparent),var(--panel);border:1px solid var(--line)}
+ & .rf-parts .rf-leaves .rf-cell{--cell:#c9973f}
+ & .rf-parts .rf-leaves~.rf-leaves .rf-cell{--cell:#9a6fd0}
+ & .rf-parts .rf-cell[aria-pressed=true]{background:linear-gradient(165deg,color-mix(in srgb,var(--cell) 68%,#0d1a36),color-mix(in srgb,var(--cell) 48%,#0d1a36));color:#fff;border:2px solid var(--rf-g)}
+ & .rf-parts .rf-cell[aria-pressed=true] small{color:#ffe9b5}
+ & .rf-parts .rf-ops button{--line:color-mix(in srgb,#4a87e0 55%,var(--bg))}
+ & .rf-parts .rf-ops button svg.rf-mask{color:var(--rf-g)}
+}
