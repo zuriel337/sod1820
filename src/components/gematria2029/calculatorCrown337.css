@@ -44,6 +44,12 @@ html:not([data-x337]):not([data-x337]):not([data-x337]):not([data-x337]) #root#r
   & .crown337 :is(.sod29-ms-card, .sod29-ms-ledger-tile) { border: 0; border-radius: 0; background: none; box-shadow: none; }
   & .crown337 :is(.sod29-method-step-focus, .sod29-spatial-method-stage__depth-controls) button { padding: 0 4px; border: 0 !important; border-block-end: 1px solid var(--c-leaf) !important;
     border-radius: 0; background: none !important; color: var(--c-ink) !important; }
+  & .crown337 .sod29-method-lens { margin: 14px auto 4px; padding: 12px 0 0; max-width: 640px; border: 0; border-radius: 0; box-shadow: none; text-align: center;
+    background: linear-gradient(90deg, transparent, var(--c-leaf), transparent) top / 100% 1px no-repeat; }
+  & .crown337 .sod29-method-lens > button, & .crown337 .rf-cut > button.r29-btn { min-height: 44px; width: auto; padding: 0 4px !important; margin-inline: auto; background: none !important; border: 0 !important;
+    border-block-end: 1px solid var(--c-leaf) !important; border-radius: 0 !important; box-shadow: none !important; color: var(--c-ink) !important; font: 600 15px/1.3 Rubik, sans-serif !important; }
+  & .crown337 .rf-cut { display: grid; justify-items: center; }
+  & .crown337 details.sod29-method-provenance { border: 0; border-radius: 0; border-block: 1px solid var(--c-hair); }
   /* the opening's choices: open lines, no card */
   & .crown337 .rf-product { margin: 10px auto; padding: 0; max-width: 640px; border-radius: 0; background: none; text-align: center; }
   & .crown337 .rf-product select { min-height: 44px; background: transparent !important; border: 0 !important; border-block-end: 1px solid var(--c-leaf) !important; border-radius: 0; color: var(--c-ink); }
