@@ -94,7 +94,7 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
     "--pc-focus": P.focusRing || P.accent, "--pc-bg": P.pageBg,
     "--pc-secondary": P.accentSecondary, "--pc-discovery": P.accentDiscovery, ...contributorRoyalVars2029(P) };
   const message = loading ? "טוען את דף הכותב…" : error ? "לא ניתן לקרוא את דף הכותב כרגע." : !view ? "הכותב לא נמצא." : null;
-  return <section className="public-contributor-2029" dir="rtl" lang="he" style={style} aria-busy={loading} aria-labelledby="public-contributor-title">
+  return <section className="public-contributor-2029" dir="rtl" lang="he" style={style} data-opening={view?.opening ? view.items.some((item) => item.kind === "message") ? "messages" : "yes" : undefined} aria-busy={loading || Boolean(view?.opening)} aria-labelledby="public-contributor-title">
     {context.returnHref ? <Link className="pc-return" to={context.returnHref}>חזרה למקום שממנו הגעת <span aria-hidden="true">↗</span></Link>
       : view?.canonicalHref?.startsWith("/community/researcher/") ? <Link className="pc-return" to="/community/researchers">כל הכתבים והחוקרים</Link> : null}
     {message ? <div className="pc-notice" role={error ? "alert" : "status"}>
@@ -108,7 +108,8 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
           <CommunityHistorySeal2029 authorKey={view.communityAuthorKey} />
           {view.profile.role ? <p className="pc-role">{view.profile.role}</p> : null}
           {view.profile.bio ? <p className="pc-bio">{view.profile.bio}</p> : null}
-          {view.firstPublicationAt ? <p className="pc-role">פרסום מתועד באתר מאז <time dateTime={view.firstPublicationAt}>{bilingualDateLabel(view.firstPublicationAt)}</time></p> : null}
+          {view.firstPublicationAt ? <p className="pc-role">פרסום מתועד באתר מאז <time dateTime={view.firstPublicationAt}>{bilingualDateLabel(view.firstPublicationAt)}</time></p>
+            : view.opening ? <p className="pc-role" aria-hidden="true">{"\u00a0"}</p> : null}
           <p className="pc-boundary">{person?.boundary || "מה שהאדם כתב והעלה בקהילה ובמקורות. שיוך לאדם אינו אימות של תוכן."}</p>
         </div>
         <ContributorPersonMedallion2029 person={person} name={view.profile.name} avatar={view.profile.avatar} bio={view.profile.bio}
@@ -120,7 +121,7 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
       <ContributorRoyalStats2029 stats={stats} />
       <WriterDiscoveryFocus2029 discoveries={view.discoveries} name={view.profile.name} />
       <ContributorConnections2029 view={view} slug={decodeURIComponent(String(view.canonicalHref || "").split("/").pop() || "")} />
-      {view.opening ? <p className="pc-notice" role="status">שאר חומרי הכותב נטענים…</p> : null}
+      {view.opening ? <div className="pc-opening"><CanonicalProgress compact title="קורא את כל חומרי הכותב" detail="המספרים, הגילויים והחיבורים; החומרים החדשים כבר מוצגים למטה" /></div> : null}
       {view.partial && !view.opening ? <p className="pc-notice" role="status">חלק מהמידע אינו זמין כרגע. מוצגים רק החומרים שנקראו ושויכו בוודאות.</p> : null}
       {view.unattributed ? <p className="pc-notice" role="status">יש תוכן שלא שויך במדויק לכותב, ולכן אינו מופיע כאן.</p> : null}
       <nav className="pc-filters" aria-label="סוג התוכן של הכותב">
@@ -174,8 +175,7 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
             {item.kind === "message" && item.summary && item.summary !== item.title ? <p className="pc-excerpt">{item.summary}</p> : null}
             {item.sourceTopics?.length ? <p className="pc-reason">נושאים שנרשמו במקור: {item.sourceTopics.join(" · ")}</p> : null}
             {Discussion && item.kind === "message" && item.href && item.publicationState ? <React.Suspense fallback={null}><Discussion catalog={item} /></React.Suspense> : null}
-            <p className="pc-reason">{item.reason}</p>
-            {item.sourceOnly ? <p className="pc-source-state">מקור ללא ממצאים משויכים.</p> : null}
+            {item.kind === "message" ? null : <p className="pc-reason">{item.reason}</p>}
             {item.findingsUnavailable ? <p className="pc-source-state">המקור זמין לקריאה; המידע על ממצאים אינו זמין כרגע.</p> : null}
             {item.type === "findings" ? <div className="pc-metrics">
               {researchPublicStatusPresentation(item.publicStatus) ? <span className={`sod29-research-status${researchPublicStatusPresentation(item.publicStatus).verified ? "" : " is-unverified"}`}
@@ -187,6 +187,7 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
             <button className="pc-disclose" type="button" aria-expanded={expanded} aria-controls={`pc-detail-${encodeURIComponent(item.id)}`} onClick={() => change("item", expanded ? null : item.id)}>{expanded ? "סגירת הפרטים" : "לקריאה והקשר"} <span aria-hidden="true">{expanded ? "−" : "+"}</span></button>
             <div className="pc-item-actions">{reading.actions(item)}</div>
             {expanded ? <div className="pc-detail" id={`pc-detail-${encodeURIComponent(item.id)}`}>
+              {item.kind === "message" ? <p className="pc-reason">{item.reason}{item.sourceOnly ? " מקור ללא ממצאים משויכים." : ""}</p> : null}
               {item.group ? <React.Suspense fallback={<p role="status">פותח את ראיות המקור…</p>}><ContributorFindingsLens timeMode="bilingual" projection={{ mode: "public_view", contributor: { displayName: view.profile.name },
                 sourceGroups: [item.group], topics: [], worldCounts: {}, counts: { sourceGroups: 1, engineVerified: 0,
                   topics: view.availability.topics === "ok" ? 0 : "לא זמין" }, availability: view.availability }} /></React.Suspense>

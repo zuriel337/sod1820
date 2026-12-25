@@ -12,7 +12,6 @@ const PARTS = Object.freeze([
   ["topics", "טופיקים", (item) => item.type === "topics"],
 ]);
 
-
 export function royalStats(view) {
   if (!view || view.opening) return { tiles: [], mix: [], total: 0 };
   const known = !view.partial && !view.deferred;

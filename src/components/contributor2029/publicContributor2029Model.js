@@ -97,6 +97,10 @@ export function appendContributorFindingsPage(view, page, identity) {
     before: page.complete ? null : list(page.rows).at(-1)?.created_at || view.findings?.before || null } };
 }
 
+// The site's own automatic "new post" notice is written when a post row is created, before anyone knows whether it will be public. It is not the
+// writer's message: a public post is already in the list at its own address, and a draft's title must not be told here. Same rule for every writer.
+const isNewPostNotice = (source) => source?.channel === "main" && /^\s*(?:📰\s*)?פוסט חדש\s*:/u.test(text(source.text));
+
 export function buildPublicContributorView(projection, identity) {
   if (!projection || projection.mode !== "public_view" || !identity?.id
     || projection.contributor?.id !== identity.id) throw new Error("public_contributor_contract");
@@ -110,9 +114,9 @@ export function buildPublicContributorView(projection, identity) {
       return exact;
     });
     const candidateSource = original.source;
-    const source = candidateSource && published.has(candidateSource.status)
+    const source = candidateSource && published.has(candidateSource.status) && !isNewPostNotice(candidateSource)
       && isExactlyAttributed(candidateSource, identity) ? candidateSource : null;
-    if (candidateSource && published.has(candidateSource.status) && !source) unattributed = true;
+    if (candidateSource && published.has(candidateSource.status) && !source && !isNewPostNotice(candidateSource)) unattributed = true;
     if (!source && !rows.length) continue;
     const key = original.sourceRef || original.id;
     if (!key) continue;
@@ -180,7 +184,8 @@ export function buildPublicContributorView(projection, identity) {
     items: unique, sourceGroups, availability, communityAuthorKey: identity.id,
     // "not_applicable" (e.g. the Media7 public-media reader, which runs only for one source catalogue) is not a missing read:
     // counting it as one marked every other writer page partial and hid its section counts.
-    partial: Object.values(availability).some((v) => v !== "ok" && v !== "not_applicable")
+    // It supplies a picture's public copy, never a row, so its absence hides no material either.
+    partial: Object.entries(availability).some(([key, v]) => key !== "publicMedia" && v !== "ok" && v !== "not_applicable")
       || Object.entries(projection.loadState || {}).some(([key, value]) => key.endsWith("Truncated") && value === true),
     deferred: projection.loadState?.contributionsDeferred === true,
     // "tree": the page holds only the findings already placed in the tree; the full public list is read when the reader opens the findings.
@@ -197,7 +202,8 @@ export function withSourceCatalog2029(view, catalog, { worldHref = null, mediaLi
     const source = item.kind === "message" ? byRef.get(item.sourceRef) : null;
     if (!source) return item;
     const mediaUrl = safePublicUrl(source.media?.url);
-    return { ...item, publicationState: source.publicationState, linkedSourceRefs: source.linkedSourceRefs,
+    // The words the source carries (with a paired picture, the words sent beside it). A bare "📷 עדכון" mark is not words.
+    return { ...item, summary: source.text || "", publicationState: source.publicationState, linkedSourceRefs: source.linkedSourceRefs,
       ...(mediaUrl ? { media: true, mediaUrl, mediaThumb: safePublicUrl(source.media.thumbUrl), mediaType: source.media.type } : {}),
       paired: source.formats.includes("paired_media"),
       sourceTopics: source.evidence?.categoryBasis === "channel_updates.topics" ? source.sourceTopics : [] };
