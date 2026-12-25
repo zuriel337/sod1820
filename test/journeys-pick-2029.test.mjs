@@ -126,3 +126,16 @@ test("adding a picked station: a new journey the first time, then the end of the
   assert.equal((await addStationToJourney(store, { pathId: life.path_id, station: two })).error, "life_journey_private");
   assert.equal((await addStationToJourney(store, { station: { ...two, label_key: "life_journey" } })).error, "life_journey_private");
 });
+
+test("a public journey's byline goes through the site's public identity: the owner is never named, other researchers are", async () => {
+  const { createRemoteJourneyStore } = await import("../src/lib/journeys2029/journeyStore2029.js");
+  const answers = {
+    fn_research_path_public_v1: { ok: true, slug: "a", title: "מסע", author_name: "zuriel337", stations: [] },
+    fn_research_path_library_v1: { ok: true, total: 2, items: [{ slug: "a", author_name: "צוריאל" }, { slug: "b", author_name: "יצחק שחר קנדרו" }] },
+  };
+  const store = createRemoteJourneyStore({ client: { rpc: async (name) => ({ data: answers[name], error: null }) } });
+  assert.equal((await store.publicJourney("a")).author_name, null);
+  assert.deepEqual((await store.library()).items.map((i) => i.author_name), [null, "יצחק שחר קנדרו"]);
+  const missing = createRemoteJourneyStore({ client: { rpc: async () => ({ data: { ok: false, error: "not_found" }, error: null }) } });
+  assert.deepEqual(await missing.publicJourney("x"), { ok: false, error: "not_found" });
+});

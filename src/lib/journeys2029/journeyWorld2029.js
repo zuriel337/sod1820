@@ -4,6 +4,7 @@
 // a topic, finding, picture or researcher that the World adds tomorrow arrives through the same reader tomorrow.
 import { makeStation, stationHref, isPublicStationType, cleanPickedFrom, journeyHref } from "./journeyModel2029.js";
 import { isGatedStationType } from "./journeyGate2029.js";
+import { publicCreditName } from "../publicIdentity.js";
 
 // The groups a person sees when a topic opens, in this order. `source` names who feeds the group; `waits` names
 // the package it still depends on, so the studio can say plainly what is not connected yet instead of hiding it.
@@ -73,7 +74,7 @@ export function buildTopicMaterial({ topic = null, root = null, world = null, ph
   // Public ciphers by number (fetchPublicLibrary2029 codes, anchor), and the World's living topic when it is on main.
   // The guest address of a cipher is /codes/<slug>; the credit is the public one the library already computed.
   for (const c of [...(ciphers?.items || []), ...(live?.ciphers || [])]) add("ciphers", { type: "cipher", ref: c.slug || c.id, title: c.title || c.term || c.search_term,
-    href: c.href || (c.slug ? `/codes/${encodeURIComponent(c.slug)}` : null), date: c.publishedAt || c.created_at, mark: "source", credit: c.author ?? c.author_name });
+    href: c.href || (c.slug ? `/codes/${encodeURIComponent(c.slug)}` : null), date: c.publishedAt || c.created_at, mark: "source", credit: publicCreditName(c.author ?? c.author_name) || null });
   for (const b of books?.items || []) add("books", { type: "book", ref: b.ref || b.id, title: b.title, href: b.href || null, date: b.date, mark: "source", credit: b.credit });
   for (const p of [...(live?.posts || []), ...(world?.imprecisePosts || [])]) add("posts", { type: "post", ref: p.slug || p.id, title: p.title, href: p.href || null, date: p.date, mark: "source" });
   for (const p of world?.people || []) add("researchers", { type: "person", ref: p.slug, title: p.name || p.displayName || p.slug, href: p.href || null, mark: "source" });

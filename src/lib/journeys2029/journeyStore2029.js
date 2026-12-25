@@ -7,12 +7,20 @@
 //           claims to be the site: every answer carries `sandbox: true`.
 // No third store, no copy of the tables, no parallel revision logic on the server.
 import { HOUSES, cleanTitle, hasLifeTrace, isStationKey, mintStationKey, publicStations, publishCheck, publicationCheck } from "./journeyModel2029.js";
+import { publicCreditName } from "../publicIdentity.js";
 
 const uuid = () => (globalThis.crypto?.randomUUID?.() || `00000000-0000-4000-8000-${Date.now().toString(16).padStart(12, "0").slice(-12)}`);
 const clone = (value) => JSON.parse(JSON.stringify(value));
 const opKey = (prefix) => `${prefix}:${uuid()}`;
 
 // ---------------------------------------------------------------- remote
+const publicName = (name) => publicCreditName(name) || null;
+function namedPublic(r) {
+  if (!r?.ok) return r;
+  return { ...r, ...("author_name" in r && { author_name: publicName(r.author_name) }),
+    ...(Array.isArray(r.items) && { items: r.items.map((i) => (i && "author_name" in i ? { ...i, author_name: publicName(i.author_name) } : i)) }) };
+}
+
 export function createRemoteJourneyStore({ client }) {
   const call = async (name, args) => {
     if (!client) return { ok: false, error: "supabase_unavailable" };
@@ -55,10 +63,11 @@ export function createRemoteJourneyStore({ client }) {
       p_path_id: pathId, p_revision_no: revisionNo, p_title: title, p_summary: summary, p_show_name: showName, p_library: library, p_preview: preview,
     }),
     hide: (pathId) => call("fn_research_path_hide_v1", { p_path_id: pathId }),
-    publicJourney: (slug) => call("fn_research_path_public_v1", { p_slug: slug }),
+    // The one place a public journey brings a name: through the site's public identity (the owner is never named; project_codex 4 §6).
+    publicJourney: (slug) => call("fn_research_path_public_v1", { p_slug: slug }).then(namedPublic),
     library: ({ sort = "new", limit = 24, offset = 0, query = null, entityType = null, entityRef = null } = {}) => call("fn_research_path_library_v1", {
       p_sort: sort, p_limit: limit, p_offset: offset, p_query: query, p_entity_type: entityType, p_entity_ref: entityRef,
-    }),
+    }).then(namedPublic),
     forkPublic: (slug, stationKey = null) => call("fn_research_path_fork_public_v1", { p_slug: slug, p_station_key: stationKey, p_fork_key: opKey("journey-fork") }),
   };
 }

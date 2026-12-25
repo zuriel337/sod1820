@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useStat
 import RoyalSheet2029 from "../experience2029/RoyalSheet2029.jsx";
 import ElsOperationMeter2029 from "../experience2029/ElsOperationMeter2029.jsx";
 import StationArt2029 from "./StationArt2029.jsx";
+import { publicCreditName } from "../../lib/publicIdentity.js";
 import {
   ARTS, HOUSES, artFits, JOURNEY_KINDS, MARKS, PUBLISH_REASONS, STATION_TYPES, TONES, editStation, journeyHref, makeStation, moveStation,
   journeyHouse, myJourneysHref, parseJourneysPath, parseRoyalContinueId, publishCheck, removeStation, royalContinueId, setHouse, setStationStyle,
@@ -160,7 +161,7 @@ function PublicJourney({ slug, store, engine, go, signedIn, hash = "", navState 
     <ElsOperationMeter2029 phase={phase} />
     <JourneyReading title={state.title} summary={state.summary} stations={state.stations} engine={engine} house={journeyHouse(state, state.stations)}
       currentKey={currentKey} before={<ReturnRow back={back} go={go} />} shareSlug={state.slug || slug}
-      meta={<>{state.author_name ? <span>מאת {state.author_name}</span> : null}<span>{state.stations.length} תחנות</span>
+      meta={<>{publicCreditName(state.author_name) ? <span>מאת {publicCreditName(state.author_name)}</span> : null}<span>{state.stations.length} תחנות</span>
         {state.published_at ? <span>פורסם {dayText(state.published_at)}</span> : null}
         {state.forked_from ? <a href={journeyHref(state.forked_from.slug)}>הסתעף מ״{state.forked_from.title}״</a> : null}
         {state.in_library ? <span className="j29-chip" data-state="library">בספרייה</span> : null}</>}
@@ -188,7 +189,7 @@ function Spine({ item, go }) {
       <span className="j29-beads" aria-hidden="true">{Array.from({ length: n }, (_, k) => <i key={k} />)}</span>
     </div>
     <div className="j29-spine-body">{item.summary ? <p>{item.summary}</p> : null}
-      <span className="j29-meta"><span>{item.station_count} תחנות</span>{item.author_name ? <span>מאת {item.author_name}</span> : null}
+      <span className="j29-meta"><span>{item.station_count} תחנות</span>{publicCreditName(item.author_name) ? <span>מאת {publicCreditName(item.author_name)}</span> : null}
         {item.published_at ? <span>{dayText(item.published_at)}</span> : null}</span></div>
   </a></li>;
 }
