@@ -1,7 +1,7 @@
 # משפחת המדים המלכותיים · 337
 
 **מצב:** מימוש בענף `claude/admiring-dijkstra-qlj1je`. לא מוזג, לא נפרס, אין SQL. הרכיבים כאן, והחיבור למסכים נמסר כקובץ תיקון נפרד לכל מסך, לבעל המסך.
-**חוזים:** `canonical_ui_components_law` v15 · `canonical_colors_law` v4 · `traffic_intelligence_law` v16 · Design V2 ‏§14.17 ו־§14.18.
+**חוזים:** `canonical_ui_components_law` v15 · `canonical_colors_law` v4 · `traffic_intelligence_law` v17 · Design V2 ‏§14.17 ו־§14.18.
 
 ## מה יש
 
@@ -69,7 +69,7 @@ import RoyalGaugeSlot2029 from "../components/gauges2029/RoyalGaugeSlot2029.jsx"
 | `09-calculator-update.kind-gates.patch` | סשן דף המספר והמחשבון | הגרסה המעודכנת של המדים, למי שכבר חיבר את `00`, `01` ו־`02` (ענף `claude/kind-gates-r0u9j2`, ראש `c3ffa88e9c`). קובצי המדים, הבדיקה שלהם ומושב המגמות בדף המספר |
 | `10-collect-trends.patch` | סשן המדידה | דבר. שולח את הערך ואת מזהה הביטוי שכבר פורסם מחיפוש ציבורי בלבד, לפי v16. נכנס אחרי `12`. מעדכן את `reliability-measurement-20261127.test.mjs`: מספר נאסף במקום אחד ומוגן, ורק למגמות |
 | `11-els-private.patch` | מנהל השחרורים | דבר. מוסיף לצופן את כפתור ״מחקר פרטי״ של המחשבון (`CalculatorPrivate337.jsx`, מגיע עם `claude/kind-gates-r0u9j2`). המשפט ״החיפוש נכנס למגמות״ נכון רק אחרי `10` |
-| `12-private-exits.AFTER-1815.patch` | סשן המדידה | דבר. במחקר פרטי הפעולה נספרת בלי המילה ובלי המספר (ZURIEL, 25.12.2026): התוכן יורד ביציאה המשותפת, `measurementBody`. ספירת החישובים במצב פרטי כלולה כאן; הקוד שלה נכתב בסשן המחשבון (`1409e68001`), שהחזיר אותו אצלו בגלל v16. מוסיף את `test/private-research-337.test.mjs`. נכנס אחרי ש־#1815 מוכרע, אחרי אישור [v17](../../../supabase/proposed/private-research-count-337-20261225/README.md), ולפני `10` |
+| `12-private-exits.AFTER-1815.patch` | סשן המדידה | דבר. במחקר פרטי הפעולה נספרת בלי המילה ובלי המספר (ZURIEL, 25.12.2026): התוכן יורד ביציאה המשותפת, `measurementBody`. ספירת החישובים במצב פרטי כלולה כאן; הקוד שלה נכתב בסשן המחשבון (`1409e68001`), שהחזיר אותו אצלו בגלל v16. מוסיף את `test/private-research-337.test.mjs`. נכנס אחרי ש־#1815 מוכרע ולפני `10`. [v17](../../../supabase/proposed/private-research-count-337-20261225/README.md) כבר פעיל |
 | `04-home.patch` | מנהל השחרורים | שורת הדופק. בדף הבית הקצר הבמה נכנסת מתחת לחיפוש |
 | `05-now.patch` | מנהל השחרורים | שורת הדופק בראש החלונית |
 | `06-world.patch` | סשן העולם | שורת הממצאים, ומעלה אותה לראש העולם, עם מושב המגמות לצדה |
