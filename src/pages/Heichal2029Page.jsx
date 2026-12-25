@@ -449,7 +449,7 @@ export default function Heichal2029Page() {
 // gated route, calls its loaders or changes the availability of /heichal.
 import { useThemePreset } from "../lib/themePreset2029.js";
 import { useExperienceMode } from "../lib/experiencePreset2029.js";
-import { ROOM, roomColours } from "../components/heichal/roomColours.js";
+import { ROOM, hallVars, roomColours } from "../components/heichal/roomColours.js";
 import HallRow2029 from "../components/heichal/HallRow2029.jsx";
 import "../components/heichal/lab.css";
 import foundation from "../components/experience2029/royal2029.css?inline";
@@ -609,7 +609,7 @@ export function RoyalHeichalPreview({canonical=false}) {
   const total=ready ? selection?.resultValue : null;
 
   if (v20 && id20 === "methods" && labOpen(id20)) return <React.Suspense fallback={<CanonicalProgress compact title="פותחים את מעבדת הגילוי" />}><MethodsLab /></React.Suspense>;
-  if (lab) return <section className="r29 hall-lab" aria-label={labTitle} style={{"--lab-ink":ROOM[light].ink}}>
+  if (lab) return <section className="r29 hall-lab" aria-label={labTitle} style={{...hallVars(light),"--lab-ink":ROOM[light].ink}}>
     {!arrived && <CanonicalProgress compact title={"פותחים את "+labTitle} />}
     {arrived && (notice || !ready) && <p role="status">{notice || "מאמת את הבחירה בהיכל…"}</p>}
     {v20 && <Steps2029 label="בין חדרי האגף" {...around(labsBeside(id20,locks),id20,id=>shell.go(labHref(id,gate),{state:hallState}))} first="החדר הראשון" last="החדר האחרון">

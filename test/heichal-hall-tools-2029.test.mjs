@@ -134,3 +134,10 @@ test("the Tanakh is entered through the palace of 929 windows, a window opens in
   assert.match(chamber, /sealed = one && NAME\.test/); assert.match(chamber, /<details className="ch-all" open=\{fault \|\| undefined\}>/); assert.doesNotMatch(chamber, /from "\.\/Palace\.jsx"/, "a circle between the palace and its chamber");
   assert.match(from, /\/book\/ahavat-torah\?page=/); for (const file of ["Palace", "Topic", "MethodsLab2029"]) assert.match(read(`src/components/heichal/methods/${file}.jsx`), /<FromBook /, file);
 });
+
+test("the Hall and its laboratories carry the shared ground and gold on themselves, and nothing lies over the row of sharing", async () => {
+  const { hallVars } = await import("../src/components/heichal/roomColours.js");
+  for (const light of ["dark", "light", "parchment"]) for (const name of ["--royal-ground", "--royal-gold", "--royal-on-gold"]) assert.match(hallVars(light)[name] || "", /^#[0-9A-F]{6}$/i, `${light} ${name}`);
+  assert.match(read("src/components/heichal/royal20/Hall.jsx"), /<section id="hall21" dir="rtl" style=\{hallVars\(light\)\}>/); assert.match(read("src/pages/Heichal2029Page.jsx"), /className="r29 hall-lab"[^>]*\{\.\.\.hallVars\(light\)/);
+  assert.match(read("src/components/heichal/royal20/gates.css"), /\.ask21::after\{content:"";pointer-events:none;/); assert.match(read("src/components/heichal/royal20/gates.css"), /#hall21 \.hall-row\{position:relative\}/);
+});

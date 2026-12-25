@@ -12,6 +12,8 @@ import {useAuth} from "../../../lib/AuthContext.jsx"
 import "./gates.css"
 import "../writing.css"
 import HallRow2029 from "../HallRow2029.jsx"
+import {hallVars} from "../roomColours.js"
+import {useThemePreset} from "../../../lib/themePreset2029.js"
 // The rest of the site for the same words, from the one site search (package 17); it loads with the first typed letter.
 const SiteResults=React.lazy(()=>import("../../experience2029/SiteSearch2029.jsx").then(m=>({default:m.SiteSearchInline2029})))
 // The line of research at the head of the Hall. It is shown while the laboratory of discovery is open (hallRegistrations2029.js).
@@ -67,7 +69,7 @@ function Portals({open,locks}){
 }
 export {default as HomeGates} from "./HomeEntrance.jsx"
 export default function Hall({go,openWorkspace}){
- const location=useLocation(),params=new URLSearchParams(location.search)
+ const light=useThemePreset(),location=useLocation(),params=new URLSearchParams(location.search)
  const base=hallBase(location.pathname)
  const {isAdmin}=useAuth() // the research environment is still the administrator's
  const nav=useNavigationType()
@@ -97,7 +99,7 @@ export default function Hall({go,openWorkspace}){
  if(direct)return <Navigate replace to={direct} state={state}/>
  const up=<button data-action-id="hall.crumb" onClick={()=>select()}>{!room&&<Icon name="back" size={16}/>}היכל המחקר</button>
  return <>{books&&<React.Suspense fallback={<div className="src-wait"/>}><Sources title={wing.title} up={up} state={state}/></React.Suspense>}
- <section id="hall21" dir="rtl"><div className={'court21 '+(wing?'wing21-'+wing.id:'home21')}><div className={books?"gate-body src-tools":"gate-body"} ref={court}>
+ <section id="hall21" dir="rtl" style={hallVars(light)}><div className={'court21 '+(wing?'wing21-'+wing.id:'home21')}><div className={books?"gate-body src-tools":"gate-body"} ref={court}>
  {wing&&!books?<div className="crumb21">{up}{room&&back&&<><span aria-hidden="true"><bdi dir="ltr">‹</bdi></span><button onClick={()=>select(wing)}>{wing.title}</button></>}</div>:null}
  {room?<section className="detail21" data-room={room.id}><h1>{room.title}{badge(room)}</h1><Detail r={room} run={run} open={roomOpen(room.id,locks)}/><Steps2029 label="בין חדרי האגף" {...around(listed(open.find(w=>w.id===wing.id),locks),room.id,id=>select(wing,allRooms.find(r=>r.id===id)))} first="החדר הראשון" last="החדר האחרון"><button data-action-id="hall.return" className="return21" onClick={()=>select(back)}>חזרה אל {upTo}</button></Steps2029></section>:<>
  {!wing&&roomOpen('methods',locks)?<React.Suspense fallback={<div className="ask21"/>}><Discovery {...{go,base,state,query,search,Field}}/></React.Suspense>:<>

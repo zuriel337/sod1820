@@ -217,7 +217,9 @@ html[data-study=ink] .royal-shell[data-light=dark] #hall21:has(.line21){backgrou
 /* The question of the Hall: the lit gate, and the line of research standing on its floor. */
 #hall21 .ask21{position:relative;isolation:isolate;min-height:clamp(330px,56svh,520px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:10px;--ground:var(--paper)}
 #hall21 .ask21 img{position:absolute;inset:-14px 0 0;width:100%;height:calc(100% + 14px);object-fit:cover;z-index:-2;mask-image:linear-gradient(transparent,#000 12% 62%,transparent 98%),linear-gradient(90deg,transparent,#000 16% 84%,transparent);mask-composite:intersect}
-#hall21 .ask21::after{content:"";position:absolute;inset:34% -4% -8%;z-index:-1;background:radial-gradient(ellipse 58% 60% at 50% 66%,color-mix(in srgb,var(--ground) 90%,transparent) 48%,transparent)}
+#hall21 .ask21::after{content:"";pointer-events:none;position:absolute;inset:34% -4% -8%;z-index:-1;background:radial-gradient(ellipse 58% 60% at 50% 66%,color-mix(in srgb,var(--ground) 90%,transparent) 48%,transparent)}
+/* The shade reaches below the question; the row under it stands in front of the shade. */
+#hall21 .hall-row{position:relative}
 #hall21 .ask21 .inv21{margin:2px 0 12px;font-size:clamp(18px,2.4vw,22px);color:var(--fg)}
 #hall21 .ask21 form{display:flex;gap:8px;width:min(100%,600px)}
 #hall21 .ask21 .find21{flex:1;margin:0}
