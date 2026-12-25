@@ -34,7 +34,7 @@ test("no provider call on render: analyze only inside click handler", () => {
 });
 
 test("three modes (owner 23.12.2026): regular and Gemini for everyone, deep for an account only; again reuses the contract", () => {
-  assert.match(comp, /numberReading: \{ subject: pack\.subject, request: pack\.request, mode \}/);
+  assert.match(comp, /numberReading: \{ subject, request, mode \}/);
   assert.match(comp, /<button \{\.\.\.ask\("regular"\)\}>\{busy === "regular" \? "מנתח…" : "ניתוח"\}<\/button>\s*<button \{\.\.\.ask\("gemini"\)\}>\{busy === "gemini" \? "מנתח…" : "ניתוח Gemini"\}<\/button>/, "both are offered to everyone");
   assert.match(comp, /\{user\?\.id \? <button \{\.\.\.ask\("deep"\)\}>\{busy === "deep" \? "מעמיק…" : "ניתוח עמוק"\}<\/button> : null\}/, "deep is for an account only");
   assert.equal([...comp.matchAll(/ask\("(?:regular|gemini|deep)"\)/g)].length, 3, "three modes and no fourth");
@@ -52,7 +52,7 @@ test("one instance, directly discoverable from the Number stage footer, not in M
   assert.equal([...core.matchAll(/<NumberAiAnalysis2029 /g)].length, 1);
   // World/Tzvi release (337, 1.12.2026): the same single instance, now loaded on demand behind a live status (Speed Law).
   assert.match(core, /const NumberAiAnalysis2029 = React\.lazy\(\(\) => import\("\.\/NumberAiAnalysis2029\.jsx"\)\);/);
-  assert.match(core, /const renderAnalysis = \(visible, onUsable\) => visible \? <React\.Suspense fallback=\{<p role="status">[^<]+<\/p>\}>\s*<NumberAiAnalysis2029 projection=\{projection\} onUsable=\{onUsable\} \/>\s*<\/React\.Suspense> : null;/);
+  assert.match(core, /const renderAnalysis = \(visible, onUsable\) => visible \? <React\.Suspense fallback=\{<p role="status">[^<]+<\/p>\}>\s*<NumberAiAnalysis2029 projection=\{projection\} onUsable=\{onUsable\} factsLoading=\{materialStatus === "loading"\} \/>\s*<\/React\.Suspense> : null;/);
   const footer = core.slice(core.indexOf('className="sod29-number-v10-stage-actions"'));
   assert.ok(footer.indexOf("◈ ניתוח בינה מלאכותית") > 0 && footer.indexOf("◈ ניתוח בינה מלאכותית") < footer.indexOf("</footer>"));
   assert.ok(core.indexOf("<NumberAiAnalysis2029 ") > core.indexOf("onClose={() => setShowCalculation(false)}"), "not inside MethodInspector");
@@ -82,7 +82,7 @@ test("Hebrew route boundary migration: token match, new migration only, routing 
 
 test("every answer is a full one: summary first, the rest of the same answer on demand; no short or long variant", () => {
   assert.doesNotMatch(comp, /\blong\b|longMode/);
-  assert.match(comp, /const memoKey = `\$\{mode\}\|\$\{packKey\}`;/);
+  assert.match(comp, /const memoKey = `\$\{mode\}\|\$\{subject\}`;/);
   assert.match(comp, /<details><summary>הניתוח המלא<\/summary>/);
   assert.match(comp, /ניתוח בינה מלאכותית · רזיאל/);
   const lib = read("src/lib/aiAnalysis.js");
@@ -91,9 +91,20 @@ test("every answer is a full one: summary first, the rest of the same answer on 
 });
 
 test("a request shows its stage and real seconds, and an answer that arrives after the visitor moved on is not shown on the wrong number", () => {
-  assert.match(comp, /<p role="status">קורא את הנתונים המאומתים וכותב את הניתוח · \{seconds\} שניות<\/p>/);
-  assert.match(comp, /if \(shownPack\.current !== packKey\) return;/);
-  assert.ok(comp.indexOf("sessionMemo.set(memoKey, out)") < comp.indexOf("if (shownPack.current !== packKey) return;"));
+  assert.match(comp, /<p role="status">\{waiting \? "מחכה לנתוני המספר" : "קורא את הנתונים המאומתים וכותב את הניתוח"\} · \{seconds\} שניות<\/p>/);
+  assert.match(comp, /if \(shown\.current\.subject !== subject\) return;/);
+  assert.ok(comp.indexOf("sessionMemo.set(memoKey, out)") < comp.indexOf("if (shown.current.subject !== subject) return;"));
+});
+
+test("an early press keeps its answer: the answer belongs to the number and expression, and the request waits for the page's facts", () => {
+  // Live finding, 25.12.2026: the facts grew while the answer was on its way, and the answer was dropped without a word.
+  assert.doesNotMatch(comp, /pack\.facts/, "a snapshot of the facts never decides whether an answer is shown");
+  assert.match(comp, /const subject = pack \? pack\.subject : "";/);
+  assert.match(comp, /const memoKey = `\$\{mode\}\|\$\{subject\}`;/);
+  const wait = comp.indexOf("shown.current.factsLoading && Date.now() < until"), send = comp.indexOf("await analyze({");
+  assert.ok(wait > 0 && wait < send, "the wait comes before the one request");
+  assert.match(comp, /const FACTS_WAIT_MS = 10000;/, "the wait is bounded");
+  assert.match(comp, /const request = shown\.current\.pack\?\.request \|\| pack\.request;/);
 });
 
 test("closed number-ai-v1 request: bounded, Hebrew-only free text, registry method keys, no facts text", () => {
