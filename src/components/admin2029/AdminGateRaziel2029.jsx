@@ -32,8 +32,8 @@ function RazielDashboard({ front }) {
     <AskRaziel front={front} />
     <div className="adm29-grid2">
       <section className="adm29-panel" aria-label="שימוש ועלויות">
-        <div className="adm29-panel-head"><h3>שימוש ועלויות · 30 ימים</h3><span className="adm29-note">תמחור לפי מודל (הערכה)</span></div>
-        <ReadState state={cost} label="עלויות AI">{d => <>
+        <div className="adm29-panel-head"><h3>שימוש ועלויות</h3><span className="adm29-note">30 ימים, הערכה לפי מחירי המודלים</span></div>
+        <ReadState state={cost} label="עלויות הבינה">{d => <>
           <div className="adm29-stats"><Stat label="עלות" value={usd(d.total?.cost_usd)} /><Stat label="קריאות" value={fmt(d.total?.calls)} /><Stat label="טוקנים" value={fmt(d.total?.total_tokens)} /></div>
           <details><summary>לפי מקור</summary><KeyRows rows={d.by_source} /></details>
           <details><summary>לפי מודל</summary><KeyRows rows={d.by_model} /></details>
@@ -44,8 +44,8 @@ function RazielDashboard({ front }) {
         <h3>איכות ומשובים</h3>
         <ReadState state={pulse} label="איכות התשובות">{d => <>
           <div className="adm29-stats"><Stat label="ניתוחים" value={fmt(d.analyses)} /><Stat label="משתמשים" value={fmt(d.users)} /><Stat label="👍 / 👎 גולשים" value={`${fmt(d.up)} / ${fmt(d.down)}`} /><Stat label="ממתינים לדירוג שלך" value={fmt(d.pending_ratings)} /></div>
-          <div className="adm29-stats"><Stat label="המשיכו" value={`${fmt(d.continue_rate)}%`} /><Stat label="יצרו מחקר" value={`${fmt(d.research_rate)}%`} /><Stat label="שיתפו" value={`${fmt(d.share_rate)}%`} /><Stat label="תרומות ידע" value={fmt(d.knowledge_contributions)} /></div>
-          <p className="adm29-note">מנועים: Claude {fmt(d.claude)} · Gemini {fmt(d.gemini)} · עמוקים {fmt(d.deep)} · אורך ממוצע {fmt(d.avg_len)} תווים.</p>
+          <div className="adm29-stats"><Stat label="המשיכו" value={rate(d.continue_rate)} /><Stat label="יצרו מחקר" value={rate(d.research_rate)} /><Stat label="שיתפו" value={rate(d.share_rate)} /><Stat label="תרומות ידע" value={fmt(d.knowledge_contributions)} /></div>
+          <p className="adm29-note is-centred">מנועים: Claude {fmt(d.claude)} · Gemini {fmt(d.gemini)} · עמוקים {fmt(d.deep)} · אורך ממוצע {fmt(d.avg_len)} תווים.</p>
         </>}</ReadState>
       </section>
     </div>
@@ -58,22 +58,26 @@ function RazielDashboard({ front }) {
       <ReadState state={command} label="מצב מטטרון">{d => {
         const m = d.metatron_status || {};
         return <>
-          <div className="adm29-stats">{Object.entries(m).filter(([, v]) => typeof v === "number" || typeof v === "string").slice(0, 6).map(([k, v]) => <Stat key={k} label={k} value={typeof v === "number" ? fmt(v) : String(v).slice(0, 24)} />)}</div>
-          <details><summary>פערי ביקוש (נחפש ואין בגרף) · {fmt(d.counters?.demand_gaps)}</summary><KeyRows rows={(d.demand_gaps || []).map(g => ({ key: g.key, visits: g.visits }))} /></details>
+          <div className="adm29-stats"><Stat label="תגליות שלא נקראו" value={fmt(m.discoveries?.waiting)} /><Stat label="התראות דחופות" value={fmt(m.alerts?.red)} /><Stat label="התראות לבדיקה" value={fmt(m.alerts?.orange)} /><Stat label="חוקים פעילים" value={fmt(m.laws?.active)} /></div>
+          <details><summary>מה חיפשו ועדיין אין בעץ · {fmt(d.counters?.demand_gaps)}</summary><KeyRows rows={(d.demand_gaps || []).map(g => ({ key: g.key, visits: g.visits }))} /></details>
           <details><summary>תגליות אחרונות · {fmt((d.recent_discoveries || []).length)}</summary><KeyRows rows={(d.recent_discoveries || []).map(r => ({ sample: `${r.value} · ${r.sample || ""}`, group: r.group_size }))} /></details>
-          <p className="adm29-note">סריקת הלילה של מטטרון (metatron-nightly) כבויה. הפעלתה היא החלטה שלך.</p>
+          <p className="adm29-note is-centred">סריקת הלילה של מטטרון כבויה, והפעלתה מחייבת החלטה.</p>
         </>;
       }}</ReadState>
     </section>
   </div>;
 }
 
+// A rate that was not read is a dash, never "—%".
+const rate = value => fmt(value) === "—" ? "—" : `${fmt(value)}%`;
+const KINDS = { number: "המספר", name: "השם", phrase: "הביטוי", word: "המילה", verse: "הפסוק", post: "פוסט", els: "צופן", compare: "השוואה", gematria: "גימטריה" };
+
 function Recent({ row }) {
   const [rated, setRated] = useState(row.admin_rating ?? null);
-  const rate = async value => { if (await adminAiRate(row.id, value)) setRated(value); };
+  const vote = async value => { if (await adminAiRate(row.id, value)) setRated(value); };
   return <li>
-    <span><strong>{row.kind || "ניתוח"} · <bdi>{row.subject || ""}</bdi></strong><small>{when(row.created_at)} · {row.engine || ""} {row.model || ""}{row.up_votes || row.down_votes ? ` · 👍${row.up_votes || 0} 👎${row.down_votes || 0}` : ""}</small></span>
-    <span className="adm29-row"><button type="button" className="r29-btn is-quiet" aria-pressed={rated === 1} onClick={() => rate(1)} aria-label="טוב">👍</button><button type="button" className="r29-btn is-quiet" aria-pressed={rated === -1} onClick={() => rate(-1)} aria-label="לא טוב">👎</button></span>
+    <span><strong>{KINDS[row.kind] || (/[א-ת]/.test(row.kind || "") ? row.kind : "ניתוח")} <bdi>{row.subject || ""}</bdi></strong><small>{when(row.created_at)}{row.model || row.engine ? <> · <bdi dir="ltr">{row.model || row.engine}</bdi></> : null}{row.up_votes || row.down_votes ? ` · 👍${row.up_votes || 0} 👎${row.down_votes || 0}` : ""}</small></span>
+    <span className="adm29-row"><button type="button" className="r29-btn is-quiet" aria-pressed={rated === 1} onClick={() => vote(1)} aria-label="טוב">👍</button><button type="button" className="r29-btn is-quiet" aria-pressed={rated === -1} onClick={() => vote(-1)} aria-label="לא טוב">👎</button></span>
   </li>;
 }
 
@@ -108,6 +112,6 @@ function AskRaziel({ front }) {
       <input style={{ flex: "1 1 260px" }} value={message} onChange={e => setMessage(e.target.value)} placeholder="שאלה לרזיאל" aria-label="שאלה לרזיאל" />
       <button type="submit" className="r29-btn is-primary" disabled={busy || !message.trim()}>שאל</button>
     </form>
-    <p className="adm29-note">כל שאלה היא קריאת מודל אחת (עלות AI), ונשמרת בשיחת רזיאל הקיימת שלך. נשלחים רק מספרי תמונת המצב, בלי שמות, מיילים או תוכן הודעות.</p>
+    <p className="adm29-note is-centred">כל שאלה היא קריאת מודל אחת (עלות AI), ונשמרת בשיחת רזיאל הקיימת שלך. נשלחים רק מספרי תמונת המצב, בלי שמות, מיילים או תוכן הודעות.</p>
   </section>;
 }
