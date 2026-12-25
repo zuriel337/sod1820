@@ -1,0 +1,434 @@
+{
+ "provenance": {
+  "frozen": "2026-12-24",
+  "by": "a read-only run of the proposed research_findings_list_v1 rules (research-findings-list-337-20261224/01-list-reader.sql) over the live public rows",
+  "limit": 13,
+  "note": "First 13 findings per number, newest first. Public, source open to a visitor, not person-only; research approval and tree placement are NOT required. One row per canonical claim identity."
+ },
+ "numbers": {
+  "1237": [
+   {
+    "t": "רוסיה איראן סין ארהב",
+    "k": "w",
+    "sid": "9c74d5db",
+    "d": "2026-11-26",
+    "c": true,
+    "r": true,
+    "n": "יצחק שחר קנדרו",
+    "s": "shachar-kandro"
+   },
+   {
+    "t": "גדעון איזנקוט ראש הממשלה",
+    "k": "w",
+    "sid": "828c3cbb",
+    "d": "2026-11-26",
+    "c": true,
+    "r": true,
+    "n": "יצחק שחר קנדרו",
+    "s": "shachar-kandro"
+   },
+   {
+    "t": "מעבדות לחירות היום",
+    "k": "w",
+    "sid": "9070ec05",
+    "d": "2026-11-26",
+    "c": true,
+    "r": true,
+    "n": "סלי מור",
+    "s": "sali-mor"
+   },
+   {
+    "t": "«יהוה הנה מקום» (קדמי/משולש) ↔ «וראית את אחרי» (רגיל)",
+    "k": "c",
+    "sid": "54caeb20",
+    "d": "2026-09-15",
+    "c": true,
+    "r": false,
+    "ch": "torat-haremez"
+   },
+   {
+    "t": "«וראית את אחרי» (רגיל) ↔ «התגלות» (מסתתר)",
+    "k": "c",
+    "sid": "54caeb20",
+    "d": "2026-09-15",
+    "c": true,
+    "r": false,
+    "ch": "torat-haremez"
+   },
+   {
+    "t": "הביטוי «יהוה הנה מקום» בחשבון קדמי/משולש",
+    "k": "c",
+    "sid": "54caeb20",
+    "d": "2026-09-15",
+    "c": false,
+    "r": false,
+    "ch": "torat-haremez"
+   },
+   {
+    "t": "הערך 1237 חוזר בשני ביטויים נפרדים מאותו פרק, בשיטות רגיל ומסתתר",
+    "k": "c",
+    "sid": "20a45d7a",
+    "d": "2026-09-15",
+    "c": false,
+    "r": false,
+    "ch": "gilui-yomi"
+   },
+   {
+    "t": "«וראית את אחרי» (רגיל) ↔ «התגלות» (מסתתר)",
+    "k": "c",
+    "sid": "20a45d7a",
+    "d": "2026-09-15",
+    "c": true,
+    "r": false,
+    "ch": "gilui-yomi"
+   },
+   {
+    "t": "«התגלות» במסתתר",
+    "k": "c",
+    "sid": "54caeb20",
+    "d": "2026-09-15",
+    "c": true,
+    "r": false,
+    "ch": "torat-haremez"
+   },
+   {
+    "t": "«וראית את אחרי» רגיל",
+    "k": "c",
+    "sid": "54caeb20",
+    "d": "2026-09-15",
+    "c": true,
+    "r": false,
+    "ch": "torat-haremez"
+   },
+   {
+    "t": "בשמות ל״ג:כ״א, הביטוי «יהוה הנה מקום» (קדמי/משולש)",
+    "k": "c",
+    "sid": "20a45d7a",
+    "d": "2026-09-15",
+    "c": true,
+    "r": false,
+    "ch": "gilui-yomi"
+   },
+   {
+    "t": "הביטוי «מָחַץ רֹאשׁ, עַל־אֶרֶץ רַבָּה»",
+    "k": "c",
+    "sid": "cd3fd885",
+    "d": "2026-07-21",
+    "c": true,
+    "r": false,
+    "ch": "gilui-yomi",
+    "n": "יניב לוי",
+    "s": "yaniv-levi"
+   },
+   {
+    "t": "«שר הדין חודש אב התשפו» (שיטת מסתתר)",
+    "k": "c",
+    "sid": "154470f5",
+    "d": "2026-07-21",
+    "c": false,
+    "r": false,
+    "ch": "gilui-yomi",
+    "n": "יניב לוי",
+    "s": "yaniv-levi"
+   }
+  ],
+  "14": [
+   {
+    "t": "מספר ההגרלה המצוין (14 ביולי) תואם לערך הגימטרי של «דוד»",
+    "k": "c",
+    "sid": "f900cde3",
+    "d": "2026-07-14",
+    "c": false,
+    "r": false,
+    "ch": "torat-haremez",
+    "i": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/_thumb/c/f900cde3-00af-41cf-967c-07449f82cd20.jpg"
+   },
+   {
+    "t": "שם «דוד»",
+    "k": "c",
+    "sid": "22162cf5",
+    "d": "2026-08-27",
+    "c": true,
+    "r": false,
+    "ch": "torat-haremez",
+    "n": "שמעון חיימוב",
+    "s": "shimon-haimov",
+    "i": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/_thumb/c/d73d43c6-c9bf-429e-b881-152a1b9e2c08.jpg"
+   },
+   {
+    "t": "בפסוק משלי ל׳ א׳ מופיע הצירוף «לאיתיאל לאיתיאל» בן 14 אותיות",
+    "k": "c",
+    "sid": "651cb4fb",
+    "d": "2026-07-22",
+    "c": false,
+    "r": true,
+    "ch": "torat-haremez",
+    "n": "צבי (OPOC)",
+    "s": "tzvi-opoc"
+   },
+   {
+    "t": "שלושה ביטויים שונים — גובה המטוס, «אלופו של עולם פלוס דוד» ו«יד» — משויכים כולם למספר 14",
+    "k": "c",
+    "sid": "0b83957b",
+    "d": "2026-10-01",
+    "c": false,
+    "r": false,
+    "ch": "or-geula"
+   },
+   {
+    "t": "גובה המטוס (14 אלף רגל) ↔ «אלופו של עולם פלוס דוד» ↔ «יד»",
+    "k": "c",
+    "sid": "0b83957b",
+    "d": "2026-10-01",
+    "c": true,
+    "r": false,
+    "ch": "or-geula"
+   },
+   {
+    "t": "הביטוי «יד»",
+    "k": "c",
+    "sid": "0b83957b",
+    "d": "2026-10-01",
+    "c": true,
+    "r": false,
+    "ch": "or-geula"
+   },
+   {
+    "t": "הביטוי «אלופו של עולם פלוס דוד»",
+    "k": "c",
+    "sid": "0b83957b",
+    "d": "2026-10-01",
+    "c": false,
+    "r": false,
+    "ch": "or-geula"
+   },
+   {
+    "t": "שששבע",
+    "k": "x",
+    "sid": "ed5f2237",
+    "d": "2026-09-08",
+    "c": true,
+    "r": false,
+    "n": "יניב לוי",
+    "s": "yaniv-levi"
+   },
+   {
+    "t": "צופן בספרייה",
+    "k": "x",
+    "sid": "cd404c46",
+    "d": "2026-08-04",
+    "c": false,
+    "r": false,
+    "n": "נריה דויטש",
+    "s": "neria-deutsch"
+   }
+  ],
+  "16": [
+   {
+    "t": "8 כפול 2 שווה 16, כלומר נרשמת הספרה 6 עם שארית 1",
+    "k": "c",
+    "sid": "494c3d3d",
+    "d": "2026-08-10",
+    "c": false,
+    "r": false,
+    "ch": "sfot-vheker"
+   }
+  ],
+  "45": [
+   {
+    "t": "אל דוד",
+    "k": "c",
+    "sid": "9e10f502",
+    "d": "2026-10-30",
+    "c": true,
+    "r": true,
+    "ch": "torat-haremez",
+    "n": "צבי (OPOC)",
+    "s": "tzvi-opoc",
+    "m": "רגיל"
+   },
+   {
+    "t": "לוט",
+    "k": "c",
+    "sid": "9e10f502",
+    "d": "2026-10-30",
+    "c": true,
+    "r": true,
+    "ch": "torat-haremez",
+    "n": "צבי (OPOC)",
+    "s": "tzvi-opoc",
+    "m": "רגיל"
+   },
+   {
+    "t": "450 ↔ 45 (תמי / המשיח יעשה צדק מול גאולה)",
+    "k": "c",
+    "sid": "d4403832",
+    "d": "2026-09-14",
+    "c": true,
+    "r": false,
+    "ch": "torat-haremez"
+   },
+   {
+    "t": "המילה «גאולה»",
+    "k": "c",
+    "sid": "d4403832",
+    "d": "2026-09-14",
+    "c": true,
+    "r": false,
+    "ch": "torat-haremez"
+   },
+   {
+    "t": "ביתדויד",
+    "k": "x",
+    "sid": "7bce5c4c",
+    "d": "2026-08-26",
+    "c": true,
+    "r": false,
+    "n": "יניב לוי",
+    "s": "yaniv-levi"
+   }
+  ],
+  "358": [
+   {
+    "t": "מפלגה גדי איזנקוט",
+    "k": "w",
+    "sid": "ab6e4de7",
+    "d": "2026-12-10",
+    "c": true,
+    "r": true,
+    "n": "יצחק שחר קנדרו",
+    "s": "shachar-kandro"
+   },
+   {
+    "t": "המושג «משיח»",
+    "k": "c",
+    "sid": "5f410c87",
+    "d": "2026-08-15",
+    "c": true,
+    "r": false,
+    "ch": "torat-haremez",
+    "i": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/_thumb/c/5f410c87-c527-409d-b127-01025ada8b09.jpg"
+   },
+   {
+    "t": "«שבנו» והמילה «משיח» טוענות לערך גימטרי זהה",
+    "k": "c",
+    "sid": "7404e21f",
+    "d": "2026-07-12",
+    "c": true,
+    "r": true,
+    "ch": "torat-haremez",
+    "n": "צבי (OPOC)",
+    "s": "tzvi-opoc"
+   },
+   {
+    "t": "«יבא שילה» ↔ «משיח» (ערך גימטרי זהה)",
+    "k": "c",
+    "sid": "5539d957",
+    "d": "2026-10-16",
+    "c": true,
+    "r": true,
+    "ch": "torat-haremez",
+    "n": "צבי (OPOC)",
+    "s": "tzvi-opoc",
+    "tr": true
+   },
+   {
+    "t": "המילה «משיח» עולה בגימטריה",
+    "k": "c",
+    "sid": "29ecb937",
+    "d": "2026-09-07",
+    "c": true,
+    "r": true,
+    "ch": "torat-haremez",
+    "n": "צבי (OPOC)",
+    "s": "tzvi-opoc",
+    "tr": true
+   },
+   {
+    "t": "הביטוי הנדיר «עתה שבנו» המופיע פעמיים בתנ״ך מכיל את המילה «שבנו», השווה בגימטריה ל«משיח»",
+    "k": "c",
+    "sid": "8a93a0bd",
+    "d": "2026-08-26",
+    "c": false,
+    "r": true,
+    "ch": "torat-haremez",
+    "n": "צבי (OPOC)",
+    "s": "tzvi-opoc"
+   },
+   {
+    "t": "שבנו ↔ משיח (אותו ערך גימטרי)",
+    "k": "c",
+    "sid": "8a93a0bd",
+    "d": "2026-08-26",
+    "c": true,
+    "r": true,
+    "ch": "torat-haremez",
+    "n": "צבי (OPOC)",
+    "s": "tzvi-opoc"
+   },
+   {
+    "t": "ערך הגימטריה של «שבנו» שווה לערך הגימטריה של «משיח»",
+    "k": "c",
+    "sid": "8a93a0bd",
+    "d": "2026-08-26",
+    "c": true,
+    "r": true,
+    "ch": "torat-haremez",
+    "n": "צבי (OPOC)",
+    "s": "tzvi-opoc",
+    "tr": true
+   },
+   {
+    "t": "משיח ↔ הגשמה (אותו ערך גימטרי)",
+    "k": "c",
+    "sid": "89adcfeb",
+    "d": "2026-07-14",
+    "c": true,
+    "r": false,
+    "ch": "torat-haremez"
+   },
+   {
+    "t": "המילים משיח, ההגשמה, הגשמי והשמחה חולקות לכאורה את אותו ערך",
+    "k": "c",
+    "sid": "89adcfeb",
+    "d": "2026-07-14",
+    "c": false,
+    "r": false,
+    "ch": "torat-haremez"
+   },
+   {
+    "t": "שם «הגשמי»",
+    "k": "c",
+    "sid": "89adcfeb",
+    "d": "2026-07-14",
+    "c": true,
+    "r": false,
+    "ch": "torat-haremez"
+   },
+   {
+    "t": "«יבא שילה» = «משיח»",
+    "k": "c",
+    "sid": "53e6b55b",
+    "d": "2026-07-24",
+    "c": true,
+    "r": true,
+    "ch": "torat-haremez",
+    "n": "צבי (OPOC)",
+    "s": "tzvi-opoc",
+    "tr": true
+   },
+   {
+    "t": "«שבנו» והמילה «משיח» חולקות גימטריה זהה",
+    "k": "c",
+    "sid": "1ae7321d",
+    "d": "2026-07-23",
+    "c": true,
+    "r": true,
+    "ch": "torat-haremez",
+    "n": "צבי (OPOC)",
+    "s": "tzvi-opoc",
+    "tr": true
+   }
+  ]
+ }
+}
