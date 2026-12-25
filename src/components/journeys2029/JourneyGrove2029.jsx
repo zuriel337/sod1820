@@ -61,7 +61,7 @@ function Seeds({ sources, seeds, setSeeds, onGrow }) {
       <input className="j29-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="חיפוש טופיק: שם, נושא או מספר" aria-label="חיפוש טופיק" />
       <form className="jg-num" onSubmit={(e) => { e.preventDefault(); const n = Number(num); if (Number.isSafeInteger(n) && n > 0) toggle({ number: n }); setNum(""); }}>
         <input inputMode="numeric" value={num} onChange={(e) => setNum(e.target.value.replace(/\D/g, "").slice(0, 7))} placeholder="מספר" aria-label="זרע ממספר" />
-        <button type="submit" className="j29-btn" disabled={!num}>לשתול</button>
+        <button type="submit" className="r29-btn" disabled={!num}>לשתול</button>
       </form>
     </div>
     {page.failed ? <p className="j29-error">רשימת הטופיקים לא נקראה. נסו שוב בעוד רגע, או התחילו ממספר.</p> : null}
@@ -72,11 +72,11 @@ function Seeds({ sources, seeds, setSeeds, onGrow }) {
         {t.approvedAt ? <small>{t.approvedAt}</small> : null}</button></li>;
     })}</ul>
     {!page.items.length && !phase && !page.failed ? <p className="j29-note">{query ? "לא נמצא טופיק כזה. נסו מילה אחרת, או מספר." : "אין עדיין טופיקים ציבוריים."}</p> : null}
-    {page.hasMore ? <button type="button" className="j29-btn" data-kind="quiet" onClick={more} disabled={Boolean(phase)}>עוד טופיקים</button> : null}
+    {page.hasMore ? <button type="button" className="r29-btn" onClick={more} disabled={Boolean(phase)}>עוד טופיקים</button> : null}
     <div className="jg-ground" aria-label="נשתל" aria-live="polite">{seeds.length ? seeds.map((s) => <button key={seedKey(s)} type="button" className="jg-root"
       onClick={() => toggle(s)} aria-label={`הסרת ${seedLabel(s)}`}><b>{seedLabel(s)}</b><i aria-hidden="true">×</i></button>)
       : <span className="j29-note">עוד לא נשתל דבר.</span>}</div>
-    <div className="jg-dock"><button type="button" className="j29-btn" data-kind="primary" disabled={!seeds.length} onClick={onGrow}>
+    <div className="jg-dock"><button type="button" className="r29-btn is-primary" disabled={!seeds.length} onClick={onGrow}>
       {seeds.length > 1 ? `להצמיח ${seeds.length} עצים` : "להצמיח עץ"}</button></div>
   </div>;
 }
@@ -118,7 +118,7 @@ function Leaves({ group, material, picks, toggle, onClose }) {
       <input type="checkbox" checked={picks.has(m.key)} onChange={() => toggle(m)} />
       <span><b>{m.title}</b> <span className="j29-chip">{KIND[m.type] || m.type}</span> <Chip mark={m.mark} /><Meta m={m} /></span>
     </label></li>)}</ul>
-    <div className="j29-actions"><button type="button" className="j29-btn" data-kind="primary" onClick={onClose}>חזרה לעץ · {picks.size} נבחרו</button></div>
+    <div className="j29-actions"><button type="button" className="r29-btn is-primary" onClick={onClose}>חזרה לעץ · {picks.size} נבחרו</button></div>
   </section>;
 }
 
@@ -156,7 +156,7 @@ export default function JourneyGrove2029({ sources, house, stations = [], root =
   return <RoyalSheet2029 titleId="jg-title" onClose={onClose}><div className="j29 jg" data-house={house}>
     <ElsOperationMeter2029 phase={phase} />
     <header className="jg-head">
-      {step === "grow" && mode === "grow" ? <button type="button" className="j29-btn" data-kind="quiet" onClick={() => { setStep("seeds"); setProposal(null); }} aria-label="חזרה לבחירת זרעים">›</button> : null}
+      {step === "grow" && mode === "grow" ? <button type="button" className="r29-btn" onClick={() => { setStep("seeds"); setProposal(null); }} aria-label="חזרה לבחירת זרעים">›</button> : null}
       <h2 id="jg-title">{mode === "buds" ? "ניצנים חדשים" : step === "seeds" ? "עץ המסע · בחירת זרעים" : "עץ המסע"}</h2>
     </header>
 
@@ -165,7 +165,7 @@ export default function JourneyGrove2029({ sources, house, stations = [], root =
     {open && material ? <Leaves group={open} material={material} picks={pickSet} toggle={toggle} onClose={() => setOpen(null)} /> : null}
 
     {step === "grow" && mode === "grow" && !proposal && !open ? <>
-      {seeds.length > 1 ? <nav className="jg-trees" aria-label="העצים">{seeds.map((s) => <button key={seedKey(s)} type="button" className="j29-btn" aria-pressed={active === seedKey(s)}
+      {seeds.length > 1 ? <nav className="jg-trees" aria-label="העצים">{seeds.map((s) => <button key={seedKey(s)} type="button" className="r29-btn" aria-pressed={active === seedKey(s)}
         onClick={() => { setActive(seedKey(s)); setOpen(null); }}>{seedLabel(s)}</button>)}</nav> : null}
       {material === null ? <p className="j29-error">החומר של הזרע הזה לא נקרא. נסו שוב.</p> : null}
       {material ? <>
@@ -174,8 +174,8 @@ export default function JourneyGrove2029({ sources, house, stations = [], root =
         <Tree material={material} picks={pickSet} onOpen={setOpen} />
       </> : null}
       <div className="jg-dock">
-        <button type="button" className="j29-btn" data-kind="primary" disabled={!picks.size} onClick={addPicks}>להוסיף {picks.size || ""} תחנות</button>
-        <button type="button" className="j29-btn" disabled={!Object.values(materials).some(Boolean)} onClick={propose}>הציעו לי מסע</button>
+        <button type="button" className="r29-btn is-primary" disabled={!picks.size} onClick={addPicks}>להוסיף {picks.size || ""} תחנות</button>
+        <button type="button" className="r29-btn" disabled={!Object.values(materials).some(Boolean)} onClick={propose}>הציעו לי מסע</button>
       </div>
     </> : null}
 
@@ -186,9 +186,9 @@ export default function JourneyGrove2029({ sources, house, stations = [], root =
         <span><b>{p.station.label_key}</b> <span className="j29-chip">{KIND[p.station.entity_type] || p.station.entity_type}</span> <Chip mark={p.station.representation?.mark} /></span>
       </label>)}</div> : <p className="j29-note">אין מה להציע מעבר למה שכבר במסע.</p>}
       <div className="jg-dock">
-        <button type="button" className="j29-btn" data-kind="primary" disabled={!proposal.some((p) => p.keep)}
+        <button type="button" className="r29-btn is-primary" disabled={!proposal.some((p) => p.keep)}
           onClick={() => { onAdd(proposal.filter((p) => p.keep).map((p) => p.station)); onClose(); }}>להוסיף את המסומנות</button>
-        <button type="button" className="j29-btn" data-kind="quiet" onClick={() => setProposal(null)}>חזרה לעץ</button>
+        <button type="button" className="r29-btn" onClick={() => setProposal(null)}>חזרה לעץ</button>
       </div>
     </> : null}
 
@@ -197,8 +197,8 @@ export default function JourneyGrove2029({ sources, house, stations = [], root =
       {material === null ? <p className="j29-error">החומר לא נקרא. נסו שוב.</p> : null}
       {material && !buds.length ? <p className="j29-note">אין כרגע ניצנים חדשים.</p> : null}
       <ul className="jg-buds">{buds.map((m) => <li key={m.key}><span><b>{m.title}</b> <span className="j29-chip">{KIND[m.type] || m.type}</span> <Chip mark={m.mark} /><Meta m={m} /></span>
-        <button type="button" className="j29-btn" onClick={() => onAdd(fresh([materialToStation(m, { house })]))}>להוסיף</button></li>)}</ul>
-      <div className="jg-dock"><button type="button" className="j29-btn" data-kind="quiet" onClick={onClose}>סגירה</button></div>
+        <button type="button" className="r29-btn" onClick={() => onAdd(fresh([materialToStation(m, { house })]))}>להוסיף</button></li>)}</ul>
+      <div className="jg-dock"><button type="button" className="r29-btn" onClick={onClose}>סגירה</button></div>
     </> : null}
 
   </div></RoyalSheet2029>;
