@@ -183,7 +183,7 @@
     & .nk-scroll .nk-method:not(:nth-child(3n)) { border-inline-end: 0; }
     & .nk-scroll .nk-method:not(:nth-child(4n)) { border-inline-end: 1px solid var(--k-hair); }
     & .nk-scroll .nk-view, & .nk-crown .nk-view { height: 470px; }
-    & .nk-tree { max-width: 940px; margin-inline: auto; }
+    & .nk-tree { width: 100%; max-width: 940px; justify-self: center; margin-inline: 0; }
     & .nk-limbs { grid-template-columns: 170px minmax(0, 1fr); }
   }
 
