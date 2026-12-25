@@ -9,6 +9,9 @@ import { BOOKS, chapterOf } from "../../../lib/research/textMethods2029/palace.j
 import { KIND, readTopic } from "../../../lib/research/textMethods2029/topic.js";
 import { name } from "../../../lib/research/textMethods2029/words.js";
 import { to } from "./address.js";
+import Steps2029, { around } from "../Steps2029.jsx";
+import Icon from "../../experience2029/NavigationIcon2029.jsx";
+import Keep from "./Keep.jsx";
 import LabFrame from "./LabFrame.jsx";
 import { Clock, Front, useWide } from "./Palace.jsx";
 import Topic from "./Topic.jsx";
@@ -24,7 +27,7 @@ export function Ask({ asked, busy, ask, label = "לחקור" }) {
 }
 export const Tries = ({ ask }) => <div className="pa-try"><span>למשל</span>{TRY.map(t => <button key={t} type="button" onClick={() => ask(t)}>{t}</button>)}</div>;
 /** The two ways, side by side. The subject and the place pass with it. */
-export const Ways = ({ way, turn }) => <div className="on-ways" role="group" aria-label="איך נכנסים">{[["walk", "כמסע"], ["one", "בדרך הרגילה"]].map(([id, title]) => <button key={id} type="button" className="r29-btn is-quiet" aria-pressed={way === id} onClick={() => way !== id && turn(id)}>{title}</button>)}</div>;
+export const Ways = ({ way, turn }) => <div className="on-ways" role="group" aria-label="איך נכנסים">{[["walk", "כמסע"], ["one", "בדרך הרגילה"]].map(([id, title]) => <button key={id} type="button" className="r29-btn is-quiet" aria-pressed={way === id} onClick={() => way !== id && turn(id)}>{id === "walk" && <Icon name="journey" size={20} />}{title}</button>)}</div>;
 
 // Inside every arch stands the subject itself, drawn from the same numbers as the figure under it.
 const Letters = ({ said }) => { const list = said.value?.letters.filter(([c]) => c) || [], few = list.slice(0, 8), w = Math.min(22, 104 / Math.max(1, few.length)); return <>{few.map(([c, v], i) => { const x = 60 + (few.length - 1) / 2 * w - i * w, h = 6 + Math.sqrt(v / 400) * 34; return <g key={i}><rect x={x - w * .36} y={70 - h} width={w * .72} height={h} rx="1.5" /><text x={x} y={62 - h} fontSize={Math.min(20, w * 1.05)}>{c}</text></g>; })}</>; };
@@ -52,7 +55,7 @@ const Verses = ({ on, set }) => <button type="button" className="r29-btn" aria-e
 
 export default function One({ search, open, light }) {
   const go = useNavigate(), wide = useWide(), locks = useLiveLocks(), address = useMemo(() => Object.fromEntries(new URLSearchParams(search)), [search]), asked = address.q || "", topic = useMemo(() => readTopic(asked), [asked]), state = useResearch(address, open), said = useMemo(() => saidOf(state, topic, address.r), [state, topic, address.r]), spaces = openSpaces(locks), at = spaces.find(s => s.id === address.in)?.id || "", space = spaces.find(s => s.id === at), busy = busyAt(state);
-  const [verses, setVerses] = useState(false), [again, ring] = useState(0), kept = useRef(""), room = useRef(null), turned = useRef(false), move = (more, how) => go(to("methods", new URLSearchParams(Object.entries({ v: "one", q: asked, in: at, ...more }).filter(([, v]) => v)).toString()), { preventScrollReset: true, ...how });
+  const [verses, setVerses] = useState(false), [calc, setCalc] = useState(null), [again, ring] = useState(0), kept = useRef(""), room = useRef(null), turned = useRef(false), move = (more, how) => go(to("methods", new URLSearchParams(Object.entries({ v: "one", q: asked, in: at, ...more }).filter(([, v]) => v)).toString()), { preventScrollReset: true, ...how });
   const inside = !!said?.expression && (["letters", "space", "cross", "math"].includes(at) || (at === "chapters" && verses)); if (inside) kept.current = at === "chapters" ? "tanakh" : at;
   const enter = id => { if (id === at) return ring(again + 1); turned.current = true; setVerses(false); move({ in: id }); }, ask = q => { setVerses(false); move({ q, in: at }); };
   useEffect(() => { warm(); }, []);
@@ -66,11 +69,12 @@ export default function One({ search, open, light }) {
     {state.step === "failed" && <p role="alert" className="pa-wait">הטקסט לא נטען, ולכן אין עדיין פרקים ותוצאות. <button type="button" className="en-quiet" onClick={() => go(0)}>נסו שוב</button></p>}
     {said && <Arcade {...{ spaces, said, at, open: enter }} />}
     <div className="on-room" ref={room} data-open={at || undefined}>{said && space && <>
-      <div className="on-name"><h2>{space.title}</h2><p>{space.say}</p></div>
+      <Steps2029 label="בין מרחבי החישוב" {...around([{ id: "", title: "הכול יחד" }, ...spaces.filter(s => s.id !== "cipher")], at, enter)} last="המרחב האחרון"><div className="on-name"><h2>{space.title}</h2></div></Steps2029><p className="on-say">{space.say}</p>
       {lacks && <p className="on-lacks">{lacks} כדי לפתוח את המרחב הזה. כתבו אותו בשורה שלמעלה.</p>}
       {at === "math" && !said.expression && said.number && <NumberFacts number={said.number} />}
       {at === "chapters" && <>{busy ? <Clock key={asked}>{nowDoing(state)}</Clock> : topic.words.length ? <Topic part="chapters" {...{ search, open, state }} /> : lit.length ? <><Front {...{ lit: said.lit, both: said.both, at: -1, pick: chapter, wide }} /><p className="pa-sum"><b>{fmt(lit.length)}</b><span>{lit.length === 1 ? "הפרק שהמחקר עומד בו" : "הפרקים שהמחקר הגיע אליהם"}. לחיצה על חלון חוקרת את הפרק.</span></p><div className="tp-spots">{lit.slice(0, 40).map(i => <button key={i} type="button" onClick={() => chapter(i)}>{chapterOf(i).name}</button>)}</div></> : <p>המחקר לא הגיע לפרק מסוים.</p>}{said.expression && <Verses on={verses} set={setVerses} />}</>}
       {at === "methods" && <Topic part="methods" {...{ search, open, state }} />}</>}
-      {kept.current && said?.expression && <div hidden={!inside}><LabFrame on={inside} space={kept.current} word={said.expression} title={space?.title || "המעבדה"} {...{ light, again }} onSubject={q => move({ q })} /></div>}</div>
+      {kept.current && said?.expression && <div hidden={!inside}><LabFrame on={inside} space={kept.current} word={said.expression} title={space?.title || "המעבדה"} {...{ light, again }} onSubject={q => move({ q })} onCalc={setCalc} /></div>}</div>
+    {said && <Keep {...{ said, at, light, q: asked }} calc={inside && ["letters", "space"].includes(at) ? calc : null} />}
   </section>;
 }

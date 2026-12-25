@@ -1,0 +1,22 @@
+/* The Hall on the home page. One perspective: the gate stands at 0, the lamps of the rooms behind it, the picture of the Hall at the end. --in walks. */
+#hall21.home-hall29{--gate:1000px;--go:400px;--aisle:185px;--lamp:66px;--rise:-104px;--eye:47%;--ground:var(--royal-ground);max-width:1180px;margin:18px auto 26px;padding:0;overflow:hidden}
+.hh-stage{--in:.62;display:block;height:510px;position:relative;overflow:hidden;perspective:800px;perspective-origin:50% var(--eye);-webkit-mask:linear-gradient(transparent,#000 7% 66%,transparent 99%),linear-gradient(90deg,transparent,#000 14% 86%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(transparent,#000 7% 66%,transparent 99%),linear-gradient(90deg,transparent,#000 14% 86%,transparent);mask-composite:intersect}
+.hh-walk{position:absolute;left:50%;top:var(--eye);transform-style:preserve-3d;transform:translateZ(calc(var(--in)*var(--go)));will-change:transform}
+.hh-walk>*{position:absolute;left:0;top:0}
+.hh-gate{width:var(--gate);max-width:none;height:auto;transform:translate(-50%,-48.5%)}
+.hh-far{width:calc(var(--gate)*.86);max-width:none;height:auto;transform:translate(-50%,-54%) translateZ(-2000px) scale(3.5)}
+.hh-lamp{width:var(--lamp);height:var(--lamp);display:grid;place-items:center;border-radius:50%;color:#ffe9b4;background:radial-gradient(circle at 45% 20%,#3a5c9c,#0a1533 78%);box-shadow:0 0 0 1px #f2cf86,0 0 0 5px #0a1533a8,0 0 0 6px #c99c52,0 0 46px 8px #ffbf5f8c;transform:translate(-50%,-50%) translate3d(calc(var(--side)*var(--aisle)),var(--rise),calc(-190px - var(--row)*330px))}
+#hall21.home-hall29:not([data-night]){--aisle:158px}
+.hh-lamp svg{width:46%;height:46%}
+#hall21.home-hall29 .hh-say{position:relative;margin-top:-92px;padding-inline:16px;text-align:center}
+#hall21.home-hall29 h2{margin:0;font:800 clamp(34px,5vw,54px)/1.15 var(--s29-font-ui);color:var(--gold);text-wrap:balance;text-shadow:0 0 18px var(--ground),0 0 34px var(--ground),0 1px 3px var(--ground)}
+#hall21.home-hall29 .hh-say p{margin:6px auto 0;font-size:clamp(17px,1.8vw,20px);line-height:1.5;text-shadow:0 0 14px var(--ground),0 0 6px var(--ground)}
+.hh-ways{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 14px;margin-top:16px}
+#hall21.home-hall29 .hh-ways a{margin:0;min-height:50px;display:inline-flex;align-items:center;gap:9px;text-decoration:none}
+.hh-rooms{display:flex;justify-content:center;gap:4px;margin-top:22px;padding-inline:10px}
+#hall21 .hh-rooms a{flex:0 1 96px;min-width:72px;min-height:64px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;font:500 15px/1.25 var(--s29-font-ui);color:var(--fg);text-decoration:none;text-align:center;text-wrap:balance}
+#hall21 .hh-rooms svg{color:var(--gold);flex:none}
+#hall21 .hh-rooms a:is(:hover,:focus-visible) span{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:5px}
+@media(max-width:1100px){.hh-rooms{justify-content:flex-start;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,transparent,#000 26px calc(100% - 26px),transparent);mask:linear-gradient(90deg,transparent,#000 26px calc(100% - 26px),transparent)}.hh-rooms::-webkit-scrollbar{display:none}#hall21 .hh-rooms a{flex:0 0 88px;scroll-snap-align:center}}
+@media(max-width:759px){#hall21.home-hall29,#hall21.home-hall29:not([data-night]){--gate:min(118vw,560px);--go:185px;--rise:-88px;--aisle:min(24vw,112px);--lamp:52px;--eye:49%;margin-block:8px 18px}.hh-stage{height:clamp(340px,102vw,480px);-webkit-mask:linear-gradient(transparent,#000 12% 70%,transparent 99%),linear-gradient(90deg,transparent,#000 9% 91%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(transparent,#000 12% 70%,transparent 99%),linear-gradient(90deg,transparent,#000 9% 91%,transparent);mask-composite:intersect}.hh-far{width:calc(var(--gate)*1.35)}.home-hall29:not([data-night]) .hh-far{width:calc(var(--gate)*1.9)}#hall21.home-hall29 .hh-say{margin-top:-66px}#hall21.home-hall29 .hh-ways a{padding-inline:19px}}
+[data-royal-mode=observatory] .hh-stage{--in:.62!important}

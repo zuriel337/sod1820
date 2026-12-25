@@ -45,10 +45,31 @@ test("a tool in preparation is told on the site map and has one record; a room t
   for (const item of under) assert.equal(item.open, item.id.startsWith("product:hall:") ? hall.roomOpen(item.id.slice(13)) : item.open, item.id);
 });
 test("the Hall, its branch in the menu and the home gates read the same open rooms, and none of them keeps a status or a list", () => {
-  for (const file of ["Hall.jsx", "Tree.jsx"]) { const text = read(`src/components/heichal/royal20/${file}`); assert.match(text, /openWings\((useLiveLocks\(\)|locks)\)/, file); assert.doesNotMatch(text, /זמין|בבנייה|בקרוב|wings\.map\(/, file); }
+  for (const file of ["Hall.jsx", "Tree.jsx", "HomeEntrance.jsx"]) { const text = read(`src/components/heichal/royal20/${file}`); assert.match(text, /(openWings|menuWings)\((useLiveLocks\(\)|locks)\)/, file); assert.doesNotMatch(text, /זמין|בבנייה|בקרוב|wings\.map\(/, file); }
   assert.match(read("src/components/experience2029/useSiteSearch2029.js"), /suggestions\(term, locks\)/);
 });
 test("the laboratory of discovery opens the first wing for every visitor, and the question of the Hall leads into it in two ways", async () => {
   assert.equal(hall.openWings()[0].items[0].id, "methods"); assert.ok(hall.labOpen("methods"));
   const ask = read("src/components/heichal/royal20/Discovery.jsx"); assert.match(ask, /askHref=.*labHref\("methods",base\).*v=one/); assert.match(ask, /walkHref=.*labHref\("methods",base\).*v=walk/);
+});
+test("the branch of the Hall in the menu holds the Hall's own tools, and what has a row of its own in the menu is not repeated there", () => {
+  const ids = hall.menuWings().flatMap(w => w.items.map(r => r.id)), all = hall.openWings().flatMap(w => w.items.map(r => r.id));
+  for (const id of ["cipher", "families", "ahavat", "me"]) { assert.ok(all.includes(id), id); assert.ok(!ids.includes(id), id); }
+  assert.deepEqual(ids, all.filter(id => !["cipher", "families", "ahavat", "me"].includes(id)));
+});
+test("the home page has one entrance to the Hall: the open rooms, the plain way and the walk with the sign of the journey", () => {
+  const home = read("src/components/heichal/royal20/HomeEntrance.jsx");
+  assert.match(read("src/components/heichal/royal20/Hall.jsx"), /export \{default as HomeGates\} from "\.\/HomeEntrance\.jsx"/);
+  assert.match(home, /to=\{gate\}>להיכנס להיכל</); assert.match(home, /to=\{walkHref\("",gate\)\}><Icon name="journey"/);
+  assert.match(home, /prefersReducedMotion\(\)/); assert.doesNotMatch(home, /from "three"/);
+});
+test("back stands first and points right, forward stands last and points left, and both say where they lead", () => {
+  const steps = read("src/components/heichal/Steps2029.jsx");
+  assert.ok(steps.indexOf('data-step="back"') < steps.indexOf('data-step="next"')); assert.match(steps, /event\.key === "ArrowRight" \? now\.current\.back : now\.current\.next/);
+  assert.match(steps, /אחורה, אל/); assert.match(steps, /קדימה, אל/);
+  for (const file of ["src/components/heichal/methods/One.jsx", "src/components/heichal/methods/Entrance.jsx", "src/components/heichal/royal20/Hall.jsx", "src/pages/Heichal2029Page.jsx"]) assert.match(read(file), /<Steps2029 label=/, file);
+});
+test("what was calculated can be kept from the plain way and from the walk, with the actions of the site and an exact way back", () => {
+  const keep = read("src/components/heichal/methods/Keep.jsx"); assert.match(keep, /<ResearchActions2029 /); assert.match(keep, /link=\{link\}/);
+  for (const file of ["One.jsx", "Entrance.jsx"]) assert.match(read(`src/components/heichal/methods/${file}`), /<Keep /, file);
 });

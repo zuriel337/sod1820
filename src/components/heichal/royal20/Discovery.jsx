@@ -4,6 +4,7 @@ import React from "react"
 import {hallOf} from "../../books2029/royal/walk/hallArt.js"
 import {useThemePreset} from "../../../lib/themePreset2029.js"
 import {labHref,clean} from "./destinations.js"
+import Icon from "../../experience2029/NavigationIcon2029.jsx"
 const TRY=["אהבה","ענן, אש","תהלים קיט","337"]
 export const askHref=(subject,base)=>labHref("methods",base)+(clean(subject)?"&v=one&q="+encodeURIComponent(subject.trim()):"")
 export const walkHref=(subject,base)=>labHref("methods",base)+"&v=walk&walk="+(clean(subject)?"2&q="+encodeURIComponent(subject.trim()):"0")
@@ -18,7 +19,7 @@ export default function Discovery({go,base,state,query,search,Field}){
    <label className="find21"><Field aria-label="חיפוש בהיכל: מילה, פרק או מספר" enterKeyHint="search" maxLength={90} placeholder="מילה, פרק או מספר" {...{query,search}}/></label>
    <button data-action-id="hall.ask" className="enter21" type="submit">לחקור</button>
   </form>
-  <button data-action-id="hall.walk" className="walk21" type="button" onClick={()=>go(walkHref(query,base),{state})}>להיכנס להיכל כמסע <span aria-hidden="true">←</span></button>
+  <button data-action-id="hall.walk" className="walk21" type="button" onClick={()=>go(walkHref(query,base),{state})}><Icon name="journey" size={22}/>להיכנס להיכל כמסע</button>
   {!clean(query)&&<p className="try21"><span>למשל</span>{TRY.map(t=><button data-action-id="hall.try" key={t} type="button" onClick={()=>ask(t)}>{t}</button>)}</p>}
  </div>
 }

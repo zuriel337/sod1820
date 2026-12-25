@@ -1,8 +1,8 @@
 /* The page of one laboratory, around its document: the same ground, gold and lines as the document itself (roomColours.js). */
 html #root#root#root .royal-shell .hall-lab .r29-btn-group{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 html #root#root#root .royal-shell .hall-lab .r29-btn-group .r29-btn{width:auto;flex:none;padding-inline:18px!important}
-html #root#root#root .royal-shell .hall-lab .research337{--glint:currentColor;max-width:460px}html #root#root#root .royal-shell .hall-lab .research337 :is(p,small){color:var(--lab-ink)}
-html #root#root#root .royal-shell .hall-lab :is(.r29-btn-group .r29-btn,.research337 button){color:var(--lab-ink)!important;background:var(--royal-ground)!important;border-color:var(--royal-gold)!important;box-shadow:none}
+html #root#root#root .royal-shell :is(.hall-lab,.hall-keep) .research337{--glint:currentColor;max-width:460px}html #root#root#root .royal-shell :is(.hall-lab,.hall-keep) .research337 :is(p,small){color:var(--lab-ink)}
+html #root#root#root .royal-shell :is(.hall-lab,.hall-keep) :is(.r29-btn-group .r29-btn,.research337 button){color:var(--lab-ink)!important;background:var(--royal-ground)!important;border-color:var(--royal-gold)!important;box-shadow:none}
 /* One background in the whole Hall: the ground of its rooms fills the page. The picture of the frame does not stand behind it as a second one; the
    architecture of the Hall is its own picture, at the gate and in the walk, and it dissolves into this same ground. */
 html #root#root .sod29-root.surface-heichal{background:var(--royal-ground)!important}

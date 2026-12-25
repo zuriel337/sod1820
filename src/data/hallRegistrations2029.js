@@ -32,6 +32,10 @@ export const HALL_REGISTRATIONS = Object.freeze([
   tool("return", "חיבורים למרחבי המערכת", "מעבר מכל כלי בהיכל אל אותו נושא בשאר האתר, וחזרה.", "world", "BUILDING"),
 ]);
 
+/** Rooms that already have a place of their own in the menu of the site (the cipher, the books, the personal area). They stand in the Hall, and the Hall's
+ * branch in the menu does not repeat them (ZURIEL 25.12.2026). */
+export const OWN_MENU_PLACE = Object.freeze(["cipher", "families", "ahavat", "me"]);
+
 const other = (id, title, line) => { const { availability } = PRODUCT_REGISTRATIONS.find(item => item.surfaceId === id); return { follows: id, title, line, availability }; };
 const book = (slug, title, line) => ({ follows: `product:book:${slug}`, title, line, availability: { state: BOOK_ACCEPTANCE[slug]?.open ? "OPEN" : "BUILDING", flag: `lock_book_${slug.replace(/-/g, "_")}` } });
 /** Every room of the Hall by its id: its name, its one sentence and the availability that decides about it. */

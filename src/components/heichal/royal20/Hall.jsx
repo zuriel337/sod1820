@@ -7,6 +7,7 @@ import {OWNER_HALL} from "../../../lib/publicLaunch2029.js"
 import {useLiveLocks} from "../../../lib/featureState.js"
 import {gate,hallBase,labHref,activityFor,roomLive,labOpen,wingHref,roomHref,portalHref,wingOf,clean,findRooms,openWings,roomOpen} from "./destinations.js"
 import {also} from "./live.js"
+import Steps2029,{Arrow,around} from "../Steps2029.jsx"
 import {useAuth} from "../../../lib/AuthContext.jsx"
 import "./gates.css"
 // The rest of the site for the same words, from the one site search (package 17); it loads with the first typed letter.
@@ -36,13 +37,13 @@ function Detail({r,run,open}){
  <div className={'art21 wing21-'+wingOf(r).id} aria-hidden="true"><Motif r={r}/></div>
  <p>{r.summary}</p>
  {open?<>
- {page&&<Link data-action-id="hall.enter" className="enter21" to={page.to}>{page.cta}<span aria-hidden="true">←</span></Link>}
- {lab&&<button data-action-id={page?undefined:"hall.enter"} className={page?"also21":"enter21"} onClick={()=>run(r.action)}>{r.cta}<span aria-hidden="true">←</span></button>}
- {also[r.id]&&<Link className="also21" to={also[r.id].to}>{also[r.id].cta} <span aria-hidden="true">←</span></Link>}
+ {page&&<Link data-action-id="hall.enter" className="enter21" to={page.to}>{page.cta}<Arrow/></Link>}
+ {lab&&<button data-action-id={page?undefined:"hall.enter"} className={page?"also21":"enter21"} onClick={()=>run(r.action)}>{r.cta}<Arrow/></button>}
+ {also[r.id]&&<Link className="also21" to={also[r.id].to}>{also[r.id].cta}<Arrow/></Link>}
  <h2>מה עושים כאן</h2>
  <ol>{r.parts.map(x=><li key={x}>{x}</li>)}</ol>
  {r.note&&<p className="note21">{r.note}</p>}
- </>:<><p>הכלי הזה עדיין בהכנה, ואין מה להפעיל בו כרגע.</p><Link className="also21" to="/map">מה עוד בהכנה באתר <span aria-hidden="true">←</span></Link></>}
+ </>:<><p>הכלי הזה עדיין בהכנה, ואין מה להפעיל בו כרגע.</p><Link className="also21" to="/map">מה עוד בהכנה באתר<Arrow/></Link></>}
  </div>
 }
 
@@ -55,14 +56,7 @@ function Portals({open}){
  </section>
 )
 }
-export function HomeGates(){
- const locks=useLiveLocks(),open=openWings(locks)
- return <section id="hall21" className="home-gates20" dir="rtl" aria-label="שערי היכל המחקר">
-  <Link className="gate-title20" to={gate}>שערי היכל המחקר <span>←</span></Link>
-  {roomOpen("methods",locks)&&<Link className="also21" to={labHref("methods")}>מעבדת הגילוי: נותנים נושא ומתחילים לחקור <span aria-hidden="true">←</span></Link>}
-  <Portals open={open}/>
- </section>
-}
+export {default as HomeGates} from "./HomeEntrance.jsx"
 export default function Hall({go,openWorkspace}){
  const location=useLocation(),params=new URLSearchParams(location.search)
  const base=hallBase(location.pathname)
@@ -86,11 +80,11 @@ export default function Hall({go,openWorkspace}){
  }
  const found=clean(query)?findRooms(query,locks):null
  const list=found||wing?.items
- const row=r=><button data-action-id="hall.room" key={r.id} className="line21" data-room-id={r.id} onClick={()=>select(wingOf(r),r)}>{emblem(r.icon)}<b>{r.title}<small>{r.summary}</small></b><span aria-hidden="true"><bdi dir="ltr">‹</bdi></span></button>
+ const row=r=><button data-action-id="hall.room" key={r.id} className="line21" data-room-id={r.id} onClick={()=>select(wingOf(r),r)}>{emblem(r.icon)}<b>{r.title}<small>{r.summary}</small></b><Arrow/></button>
  const upTo=back?back.title:'היכל המחקר'
  return <section id="hall21" dir="rtl"><div className={'court21 '+(wing?'wing21-'+wing.id:'home21')}><div className="gate-body" ref={court}>
  {wing?<div className="crumb21"><button data-action-id="hall.crumb" onClick={()=>select()}>{!room&&<Icon name="back" size={16}/>}היכל המחקר</button>{room&&back&&<><span aria-hidden="true"><bdi dir="ltr">‹</bdi></span><button onClick={()=>select(wing)}>{wing.title}</button></>}</div>:null}
- {room?<section className="detail21" data-room={room.id}><h1>{room.title}</h1><Detail r={room} run={run} open={roomOpen(room.id,locks)}/><button data-action-id="hall.return" className="return21" onClick={()=>select(back)}>חזרה אל {upTo}</button></section>:<>
+ {room?<section className="detail21" data-room={room.id}><h1>{room.title}</h1><Detail r={room} run={run} open={roomOpen(room.id,locks)}/><Steps2029 label="בין חדרי האגף" {...around(open.find(w=>w.id===wing.id)?.items||[],room.id,id=>select(wing,allRooms.find(r=>r.id===id)))} first="החדר הראשון" last="החדר האחרון"><button data-action-id="hall.return" className="return21" onClick={()=>select(back)}>חזרה אל {upTo}</button></Steps2029></section>:<>
  {!wing&&roomOpen('methods',locks)?<React.Suspense fallback={<div className="ask21"/>}><Discovery {...{go,base,state,query,search,Field}}/></React.Suspense>:<>
  <h1>{wing?wing.title:'היכל המחקר'}</h1>
  {wing&&!found&&<div className="art21 wing-art21" aria-hidden="true">{emblem(wing.icon)}</div>}

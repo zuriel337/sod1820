@@ -1,5 +1,5 @@
 import {allRooms, wings,matchRooms} from "./map.js"
-import {HALL_ROOMS} from "../../../data/hallRegistrations2029.js"
+import {HALL_ROOMS,OWN_MENU_PLACE} from "../../../data/hallRegistrations2029.js"
 import {flagged} from "../../../lib/productLifecycle2029.js"
 import {releasedFlags} from "../../../lib/closedAreas2029.js"
 import {live,openLabs} from "./live.js"
@@ -19,6 +19,9 @@ export const labHref=(id,base=gate)=>destination(base,"lab",id)
 // all take their rooms from openWings, so opening or closing a room is one change. A wing without an open room is not shown.
 export const roomOpen=(id,flags=null)=>Boolean(HALL_ROOMS[id])&&flagged(HALL_ROOMS[id].availability,releasedFlags(flags)).state==="open"
 export const openWings=(flags=null)=>wings.map(w=>({...w,items:w.items.filter(r=>roomOpen(r.id,flags))})).filter(w=>w.items.length)
+// The rooms of a wing whose tool opens inside the Hall, in their order: what back and forward pass through.
+export const labsBeside=(id,flags=null)=>(openWings(flags).find(w=>w.items.some(r=>r.id===id))?.items||[]).filter(r=>labOpen(r.id)&&(r.id==="methods"||activityFor(r.id)&&!live[r.id]))
+export const menuWings=(flags=null)=>openWings(flags).map(w=>({...w,items:w.items.filter(r=>!OWN_MENU_PLACE.includes(r.id))})).filter(w=>w.items.length)
 // A wing that holds one open room leads straight to it.
 export const portalHref=(w,base=gate)=>w.items.length===1 ? roomHref(w.items[0],base) : wingHref(w,base)
 
