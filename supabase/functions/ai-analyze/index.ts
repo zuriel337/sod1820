@@ -15,6 +15,7 @@ import { NAME_DOMAINS, NAME_READING_CONTRACT, NAME_READING_FLAG, NAME_READING_MA
 import { readPersonalMemoryPolicy, gatePersonalContext, PERSONAL_MEMORY_CLOSED } from "../_shared/personalMemoryPolicy.js";
 import { NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit, numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences, numberReadingModelOptions, cleanNumberReading, numberContextFacts, numberReadingStyle, numberFactsByMethod, numberReadingPhrases, pickReadingVerses, verseFilter, versesBlock, NUMBER_READING_BASE, NUMBER_READING_HINT, readerFacts } from "../_shared/numberReading.js";
 import { numberPreview, readModelStream, streamNumberAnswer, wantsNumberStream } from "../_shared/numberStream.js";
+import { withProviderBackup } from "../_shared/providerBackup.js";
 // ai-analyze — ניתוח AI גנרי. fast=true → Haiku (מהיר, לכלים אינטראקטיביים); אחרת Sonnet (עומק).
 // יושר: מפרש רק עובדות שסופקו, לא מחשב גימטריה, מפריד עובדה מפרשנות, בלי נבואות.
 //
@@ -4309,7 +4310,7 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
     // A number reading names one of three closed modes; the provider and the model follow from the mode here, never from a free field.
     const effEngine = numReq ? numberReadingEngine(numReq) : nameReq ? "claude" : engine;
     const numDeep = numReq ? numberReadingIsDeep(numReq) : false;
-    const outEngine = numReq ? effEngine : engine;
+    let outEngine = numReq ? effEngine : engine; // changes only when the backup provider answered
     if (holdReq && !(effEngine === "gemini" ? GEMINI_KEY : ANTHROPIC_KEY)) return json({ analysis: null, engine: effEngine, error: "not_configured" });
 
     // 📏 מכסת-AI (ai_quota_law) — רק ה-AI *העמוק* (Sonnet, ברירת-מחדל) תחת מכסת 3/יום.
@@ -4650,7 +4651,7 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
       : wantLong ? (tier === "anon" ? 1200 : 3200)
       : (isCollection ? 650 : (kind === "name_destiny" ? 800 : kind === "name_domain" ? 700 : kind === "number" ? 1200 : 400));
     const numOptions = numReq && effEngine !== "gemini" ? numberReadingModelOptions(numReq) : null;
-    const model = effEngine === "gemini" ? GEMINI_MODEL : numOptions ? numOptions.model : ((holdReq ? !numDeep : body?.fast) ? FAST_MODEL : MODEL);
+    let model = effEngine === "gemini" ? GEMINI_MODEL : numOptions ? numOptions.model : ((holdReq ? !numDeep : body?.fast) ? FAST_MODEL : MODEL);
     // Input-bound provenance guard only: subject/facts may originate at the caller boundary.
     // This guard prevents NEW numeric literals in model output; it does not certify caller facts as true.
     const permittedNumericTexts = nameReq ? [facts] : [subject, facts, mtxFacts];
@@ -4706,9 +4707,15 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
     const callNumberClean = async (prompt: string) => {
       const rules = { supplied: facts, context: numContext, verses: numVerses, blocked: (s: string) => !validateNumericOutput(s, permittedNumericTexts).ok };
       const preview = show && numOptions ? numberPreview(rules) : null;
-      const res = (numOptions
-        ? await runClaude(model, prompt, maxTokens, sys, false, { ...numOptions, onDelta: preview ? (delta: string) => { const event = preview.push(delta); if (event) show!(event); } : undefined })
-        : await callModelRaw(prompt)) as any;
+      let seen = false;
+      // The regular reading only: a deep reading is never silently answered by a smaller model.
+      const res = (await withProviderBackup({
+        primary: () => numOptions
+          ? runClaude(model, prompt, maxTokens, sys, false, { ...numOptions, onDelta: preview ? (delta: string) => { const event = preview.push(delta); if (event) { seen = true; show!(event); } } : undefined })
+          : callModelRaw(prompt),
+        backup: !numDeep && effEngine !== "gemini" && GEMINI_KEY ? () => runGemini(prompt, maxTokens, sys) : null,
+        shown: () => seen,
+      })) as any;
       if (res.error) return res;
       const text = cleanNumberReading(res.text, rules);
       return { ...res, text: text ?? "", unclean: text === null };
@@ -4719,6 +4726,9 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
     const modelStartedAt = new Date().toISOString();
     const out = await callSelectedModel(user);
     const modelEndedAt = new Date().toISOString();
+    // The trace, the token log and the answer name the provider that actually wrote it.
+    const backupFor = (out as any).backupFor || null;
+    if (backupFor) { model = GEMINI_MODEL; outEngine = "gemini"; }
     // Name readings were already checked against the evidence numbers inside callNameGuarded; they never enter the numeric-retry branch below
     // (that branch re-enters the model and would multiply the calls behind one quota unit).
     const firstGuard = (out.error || nameReq)
@@ -4744,7 +4754,8 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
         intelligence_level: isDeep || numDeep ? "deep" : "fast",
         provider: outEngine === "gemini" ? "google" : "anthropic",
         model,
-        routing_reason: body?.engine ? "caller_selected_engine" : "default_engine",
+        routing_reason: backupFor ? "provider_backup" : body?.engine ? "caller_selected_engine" : "default_engine",
+        ...(backupFor ? { escalation_reason: backupFor } : {}),
         output_use: out.error ? "not_applicable" : firstGuard.ok ? "used" : "rejected",
         stop_reason: out.error || (firstGuard.ok ? null : "numeric_truth_guard_untrusted_literal"),
         retry_ordinal: 0,

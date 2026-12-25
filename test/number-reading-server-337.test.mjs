@@ -98,6 +98,7 @@ globalThis.fetch = async (input, init = {}) => {
   if (url.includes("/rpc/op_trace_")) return jsonResponse({ trace_id: "00000000-0000-4000-8000-000000000001", root_span_id: "00000000-0000-4000-8000-000000000002" });
   if (url.includes("generativelanguage.googleapis.com")) {
     world.modelBodies.push({ ...body, engine: "gemini" });
+    if (world.geminiDown) return new Response("err", { status: 503 });
     return jsonResponse({ candidates: [{ content: { parts: [{ text: FULL }] }, finishReason: "STOP" }], usageMetadata: { promptTokenCount: 100, candidatesTokenCount: 50 } });
   }
   if (url.includes("api.anthropic.com")) {
@@ -140,7 +141,7 @@ test.before(async () => {
 test.after(() => { globalThis.fetch = realFetch; });
 
 const reset = (patch = {}) => {
-  Object.assign(world, { nameRpc:null, noHold:false, lostReply:false, pending:new Map(), gate: null, gateCalls: [], rpcCalls: [], models: [], modelBodies: [], modelHeaders: [], tokenRows: [], metatron: 0, context: null, phraseCount: 49, countReads: [],
+  Object.assign(world, { geminiDown: false, nameRpc:null, noHold:false, lostReply:false, pending:new Map(), gate: null, gateCalls: [], rpcCalls: [], models: [], modelBodies: [], modelHeaders: [], tokenRows: [], metatron: 0, context: null, phraseCount: 49, countReads: [],
     lookupRows: { default: lookup("כוס יין", "מי ימלוך", "ליקוי", "יוסף", "המלכה ליהוה") }, profiles: {}, sim: false, usage: new Map(), quotaChecks: [], verseReads: [], verseRows: null, authUser: null, role: "user", serviceBudget: null, budgetHolds: [], budgetSettles: [] }, patch);
 };
 // The platform sets cf-connecting-ip on every request (live logs, 6,170/6,170); a test passes null to simulate its absence.
@@ -341,7 +342,7 @@ test("handler: a reading stopped by the cap is trimmed to its last whole sentenc
 });
 
 test("handler: a provider failure or a refusal spends no unit and returns no reading", async () => {
-  reset({ sim: true, models: [{ status: 503 }] });
+  reset({ sim: true, geminiDown: true, models: [{ status: 503 }] });
   const res = await call(numBody(), { "cf-connecting-ip": "203.0.113.61" });
   assert.equal(res.analysis, null);
   assert.equal(world.usage.size, 0);
@@ -371,11 +372,13 @@ test("handler: every provider call is reserved in the site's daily budget first 
   assert.deepEqual([world.budgetHolds.length, world.budgetHolds[0].p_max_tokens], [1, 900]);
   assert.ok(world.budgetHolds[0].p_input_chars > 500);
   assert.deepEqual([world.budgetSettles[0].p_ticket, world.budgetSettles[0].p_outcome, world.budgetSettles[0].p_in, world.budgetSettles[0].p_out], [world.budgetHolds[0].p_ticket, "ok", 700, 900]);
+  world.geminiDown = true;
   assert.equal((await call(numBody(), net)).analysis, null);
-  assert.equal(world.budgetSettles[1].p_outcome, "not_billed");
+  assert.deepEqual(world.budgetSettles.slice(1).map((x) => [/gemini/.test(x.p_model), x.p_outcome]), [[false, "not_billed"], [true, "not_billed"]]);
+  world.geminiDown = false;
   assert.equal((await call(numBody({ mode: "gemini" }), net)).engine, "gemini");
-  assert.match(world.budgetHolds[2].p_model, /gemini/);
-  assert.equal(world.budgetSettles[2].p_outcome, "ok");
+  assert.match(world.budgetHolds[3].p_model, /gemini/);
+  assert.equal(world.budgetSettles[3].p_outcome, "ok");
 });
 
 test("the name reading is untouched by this package: its prompts and its answer stay as they are live", async () => {
@@ -530,7 +533,7 @@ test("stream: a broken stream, a refusal, a rule-breaking answer and a spent quo
     [{ text: "המספר רומז ל־999 דברים. והוא גם 888 ועוד 777." }, "truncated", "ok"],
     [{ status: 503, text: "" }, "anthropic_503", "not_billed"],
   ]) {
-    reset({ sim: true, models: [model] });
+    reset({ sim: true, geminiDown: true, models: [model] });
     const { done } = await callStream(numBody(), "203.0.113.81");
     assert.deepEqual([done.analysis, done.error], [null, error]);
     assert.equal(world.usage.size, 0, `${error}: no unit`);
@@ -550,6 +553,29 @@ test("stream: Gemini answers as one event, written once; without the header noth
   reset({ sim: true, models: [{ text: FULL }] });
   assert.equal((await call(numBody(), { "cf-connecting-ip": "203.0.113.84" })).analysis, FULL);
   assert.equal(world.modelBodies[0].stream, undefined);
+});
+
+test("provider backup: one attempt on the second provider, only for a provider failure, only for the regular reading, only before the reader saw text", async () => {
+  const run = async (model, req = {}, ip = "203.0.113.91", stream = false) => {
+    reset({ sim: true, models: [model] });
+    const body = numBody(req);
+    const done = stream ? (await callStream(body, ip)).done : await call(body, { "cf-connecting-ip": ip, ...(body.mode === "deep" ? asUserN : {}) });
+    return { done, engines: world.modelBodies.map((b) => b.engine || "claude") };
+  };
+  for (const failure of [{ status: 529 }, { status: 401 }, { disconnect: true }]) {
+    const { done, engines } = await run(failure);
+    assert.deepEqual([done.analysis, done.engine, done.model, engines.at(-1)], [FULL, "gemini", "gemini-2.5-flash", "gemini"], JSON.stringify(failure));
+    assert.equal(world.tokenRows.at(-1).model, "gemini-2.5-flash");
+  }
+  for (const [model, why] of [[{ status: 400 }, "our request"], [{ text: FULL, stop: "refusal" }, "refusal"]]) {
+    const { done, engines } = await run(model);
+    assert.deepEqual([done.analysis, engines.includes("gemini")], [null, false], why);
+  }
+  reset({ authUser: UID_N, sim: true, models: [{ status: 529 }] });
+  assert.equal((await call(numBody({ mode: "deep" }), { ...asUserN })).analysis, null);
+  assert.equal(world.modelBodies.some((b) => b.engine === "gemini"), false, "deep is not answered by a smaller model");
+  const cut = await run({ text: FULL, cut: true }, {}, "203.0.113.92", true);
+  assert.deepEqual([cut.done.analysis, cut.done.error, cut.engines.includes("gemini")], [null, "provider_stream", false], "text already on screen is not replaced");
 });
 
 test("handler: canonical verses and phrase methods reach the model; a verse mark becomes the exact text and its place", async () => {
