@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import ExternalVideoFacade2029 from "../experience2029/ExternalVideoFacade2029.jsx";
 import { messageLinkPreviews, splitMessageLinks } from "../../lib/community/messageLinks.js";
-import { parseMessageFormatting } from "../../lib/community/messageFormatting.js";
+import { MESSAGE_FORMAT_PREFIX, parseMessageFormatting } from "../../lib/community/messageFormatting.js";
+import { whatsappRuns } from "../../lib/community/whatsappFormatting2029.js";
 import { use2029Palette } from "../../lib/palette2029.js";
 import { fetchLinkPreview } from "../../lib/community/linkPreviewClient.js";
 import { splitMessageNumbers } from "../../lib/community/messageNumbers.js";
@@ -54,14 +55,18 @@ export function MessageNumber({ value, children }) {
   }}>{children}</a>;
 }
 
-// The collapsed preview of a long message is plain text; its numbers are links too, so a long gematria post is readable before it is opened.
+const PREVIEW_TAG = { bold: "strong", italic: "em", strike: "s" };
+// The collapsed preview of a long message shows its emphasis; its numbers are links too, so a long gematria post is readable before it is opened.
 export function MessageNumbersText({ text }) {
-  return <>{splitMessageNumbers(text).map((piece, index) => piece.number == null ? <React.Fragment key={index}>{piece.text}</React.Fragment> : <MessageNumber key={index} value={piece.number}>{piece.text}</MessageNumber>)}</>;
+  return <>{whatsappRuns(text).map((run, at) => <React.Fragment key={at}>{run.marks.reduceRight((inner, mark) => React.createElement(PREVIEW_TAG[mark], null, inner),
+    <>{splitMessageNumbers(run.text).map((piece, index) => piece.number == null ? <React.Fragment key={index}>{piece.text}</React.Fragment> : <MessageNumber key={index} value={piece.number}>{piece.text}</MessageNumber>)}</>)}</React.Fragment>)}</>;
 }
 
 export default function CommunityMessageContent({ text, previewsOnly = false, bodyRef, skipImages = false }) {
   const palette = use2029Palette();
   const nodes = parseMessageFormatting(text);
+  // A plain message (written here or copied from WhatsApp) shows its *emphasis* instead of the asterisks; the composer's own format keeps every character.
+  const plain = !String(text ?? "").startsWith(MESSAGE_FORMAT_PREFIX);
   const previewParts = [];
   // Keep a styled URL inside ONE LTR anchor, including when a selection marks
   // only part of it. Splitting it into RTL siblings reverses URL fragments.
@@ -74,7 +79,7 @@ export default function CommunityMessageContent({ text, previewsOnly = false, bo
       while (length > 0 && runIndex < runs.length) {
         const run = runs[runIndex], size = Math.min(length, run.text.length - runOffset);
         let piece = run.text.slice(runOffset, runOffset + size);
-        for (const mark of [...run.marks].reverse()) piece = mark === "bold" ? <strong>{piece}</strong> : mark === "underline" ? <u>{piece}</u> : <span className={`sod29-community-text-${mark}`}>{piece}</span>;
+        for (const mark of [...run.marks].reverse()) piece = mark === "bold" ? <strong>{piece}</strong> : mark === "underline" ? <u>{piece}</u> : mark === "italic" ? <em>{piece}</em> : mark === "strike" ? <s>{piece}</s> : <span className={`sod29-community-text-${mark}`}>{piece}</span>;
         pieces.push(<React.Fragment key={`${runIndex}:${runOffset}`}>{piece}</React.Fragment>);
         length -= size; runOffset += size;
         if (runOffset === run.text.length) { runIndex++; runOffset = 0; }
@@ -96,7 +101,7 @@ export default function CommunityMessageContent({ text, previewsOnly = false, bo
     const output = []; let runs = [];
     const flush = () => { if (runs.length) { output.push(...renderInline(runs, `${path}:${output.length}`)); runs = []; } };
     const visit = (node, marks) => {
-      if (node.type === "text") { if (node.text) runs.push({ text: node.text, marks }); return; }
+      if (node.type === "text") { if (plain) runs.push(...whatsappRuns(node.text)); else if (node.text) runs.push({ text: node.text, marks }); return; }
       if (node.type === "quote") { flush(); output.push(<blockquote key={`${path}:quote:${output.length}`}>{renderBlocks(node.children, marks, `${path}:quote:${output.length}`)}</blockquote>); return; }
       for (const child of node.children) visit(child, [...marks, node.type]);
     };
