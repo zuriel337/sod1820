@@ -1,0 +1,195 @@
+diff --git a/src/components/gematria2029/CalculatorDiamond2029.jsx b/src/components/gematria2029/CalculatorDiamond2029.jsx
+index f679b3c65c..a8a6afd31c 100644
+--- a/src/components/gematria2029/CalculatorDiamond2029.jsx
++++ b/src/components/gematria2029/CalculatorDiamond2029.jsx
+@@ -10,6 +10,9 @@ import Orbit from './CalculatorOrbit2029.jsx'
+ import './calculatorDiamond2029.css'
+ import {SectionCrossings} from './RoyalProduct2029.jsx'
+ import CalculatorEqualsPreview2029 from './CalculatorEqualsPreview2029.jsx'
++import {hebrewWords,wordTriangle} from '../../../supabase/functions/_shared/wordTriangle.js'
++// Speed Law: the word structure and its AI reading load only when the reader opens it.
++const CalculatorStructure2029=React.lazy(()=>import('./CalculatorStructure2029.jsx'))
+ import CalculatorPrivate337 from './CalculatorPrivate337.jsx'
+ import CalculatorHall337 from './CalculatorHall337.jsx'
+ import CalculatorTools337,{CalculatorQuickRow337} from './CalculatorTools337.jsx'
+@@ -414,6 +417,9 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
+  </div>
+  const names=<div className="samples666">{['אהבה','משיח','David'].map(name=><button type="button" key={name} onClick={()=>edit(name)}>{name}</button>)}</div>
+  const en=info.englishApplicable
++ const phraseWords=!quick&&info.hebrewApplicable?hebrewWords(t):null
++ const triangle=phraseWords&&wordTriangle(phraseWords.length)
++ const regularValue=canonicalSettled?methods.find(item=>item.methodKey==='רגיל')?.computedValue??null:null
+  return <div data-size337={size} data-word337={t||undefined} data-method337={m} data-value337={v??undefined} className="diamond337" hidden={sharing} style={sharing?{display:"none"}:undefined} id={quick?"calculator-sheet337":"calculator-page337"} ref={root} data-look={look}>
+  {<svg width="0" height="0" aria-hidden="true" style={{position:'absolute'}}><defs><linearGradient id="leaf337" gradientUnits="userSpaceOnUse" x1="4" y1="2" x2="18" y2="22"><stop offset="0" stopColor="#fff6d2"/><stop offset=".45" stopColor="#ffd77d"/><stop offset=".7" stopColor="#d99a35"/><stop offset="1" stopColor="#ffe7a8"/></linearGradient></defs></svg>}
+  {!quick&&<CalculatorTools337 expression={t} methodKey={m} label={caption} value={v} point={snapshot}/>}
+@@ -437,6 +443,10 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
+  {family&&<button className="reset337" onClick={()=>patch({family:''})}>{family.label} · הצג הכול ×</button>}
+  {room&&<div className="spaceRail666"><select aria-label="בחירת שיטה במרחב" value={m} onChange={e=>method(e.target.value)}>
+  {visible.map(item=><option key={item.methodKey} value={item.methodKey} disabled={!item.computedValue}>{labelOf(item)} · {fmt(item.computedValue)}</option>)}</select></div>}
++ {triangle&&<><button type="button" className="r29-btn structureToggle337" aria-expanded={!!state.structure} onClick={()=>patch({structure:!state.structure})}>
++ △ מבנה המילים · {phraseWords.length} מילים במשולש {state.structure?'⌃':'⌄'}</button>
++ {state.structure&&<React.Suspense fallback={<p role="status">פותח את המבנה…</p>}>
++ <CalculatorStructure2029 words={phraseWords} canonical={regularValue} locked={locked}/></React.Suspense>}</>}
+  {gridView}
+  {classic&&toolkit}
+  {!draft&&<div className="classicNames">{names}</div>}
+diff --git a/src/components/gematria2029/CalculatorStructure2029.jsx b/src/components/gematria2029/CalculatorStructure2029.jsx
+new file mode 100644
+index 0000000000..3cf63d415f
+--- /dev/null
++++ b/src/components/gematria2029/CalculatorStructure2029.jsx
+@@ -0,0 +1,89 @@
++import React, { useEffect, useRef, useState } from "react";
++import { analyze } from "../../lib/aiAnalysis.js";
++import { useAuth } from "../../lib/AuthContext.jsx";
++import { CLIENT_GEMATRIA_METHODS } from "../../lib/research/gematriaCalculationContract.js";
++import { sumAt, wordTriangle } from "../../../supabase/functions/_shared/wordTriangle.js";
++import { RoyalHeading } from "./RoyalMethods2029.jsx";
++import "./calculatorStructure2029.css";
++
++// The words of a long phrase as a triangle. The shape and the values are shown without any AI call; a reading is written only on a press, by the same
++// server path, allowance and truth filter as the number page's reading (the server computes every value again with the engine).
++const regular = CLIENT_GEMATRIA_METHODS.find((item) => item.key === "רגיל");
++const readOnly = import.meta.env?.VITE_PUBLIC_LAUNCH_READ_ONLY_PREVIEW === "true";
++const sessionMemo = new Map();
++const fmt = (value) => value.toLocaleString("en-US");
++const paragraphs = (value) => String(value).split(/\n+/).map((line) => line.trim()).filter(Boolean);
++const MISS = Object.freeze({
++  quota: "הניתוחים להיום נוצלו. ניתוח חדש יתאפשר מחר.",
++  availability: "ניתוח המבנה סגור כרגע.",
++  truncated: "הניתוח לא הושלם, ולכן לא נוצל ניתוח. אפשר לנסות שוב.",
++  service_budget_day: "מכסת הניתוחים של האתר להיום נוצלה. אפשר לנסות שוב מחר.",
++});
++
++export default function CalculatorStructure2029({ words, canonical = null, locked = false }) {
++  const { user } = useAuth();
++  const phrase = words.join(" ");
++  const shape = wordTriangle(words.length);
++  const values = words.map((word) => regular.fn(word));
++  const total = values.reduce((sum, v) => sum + v, 0);
++  // The engine's own result for the whole phrase confirms the word values; without it nothing is sent.
++  const verified = canonical === total;
++  const [state, setState] = useState({ key: "", busy: "", text: "", miss: "" });
++  const [seconds, setSeconds] = useState(0);
++  const current = useRef(phrase);
++  current.current = phrase;
++  const done = (mode) => sessionMemo.get(`${mode}|${phrase}`) || "";
++  useEffect(() => {
++    if (!state.busy) { setSeconds(0); return undefined; }
++    const started = Date.now();
++    const timer = setInterval(() => setSeconds(Math.floor((Date.now() - started) / 1000)), 1000);
++    return () => clearInterval(timer);
++  }, [state.busy]);
++  if (!shape) return null;
++
++  const run = async (mode, again = false) => {
++    if (state.busy || !verified || locked || readOnly) return;
++    if (!again && done(mode)) { setState({ key: phrase, busy: "", text: done(mode), miss: "" }); return; }
++    setState({ key: phrase, busy: mode, text: "", miss: "" });
++    const onText = (text) => setState((old) => (old.key === phrase ? { ...old, text } : old));
++    const raw = await analyze({ kind: "number", again, numberReading: { subject: phrase.slice(0, 180), phrase, mode, onText } });
++    const answer = raw?.ok && typeof raw.analysis === "string" ? raw.analysis : "";
++    if (answer) sessionMemo.set(`${mode}|${phrase}`, answer);
++    setState((old) => (old.key === phrase
++      ? { key: phrase, busy: "", text: answer || old.text, miss: answer ? "" : MISS[raw?.error] || "אין תשובה כרגע. אפשר לנסות שוב." } : old));
++  };
++
++  const shown = state.key === phrase ? state : { busy: "", text: "", miss: "" };
++  const sides = new Set(shape.sides);
++  return (
++    <section className="wordTriangle337" aria-label="מבנה המילים" data-experience-capability="calculator-word-structure">
++      <div className="wordTriangle337-shape" role="img" aria-label={`${words.length} מילים במשולש של ${shape.rows.length} שורות`}>
++        {shape.rows.map((row) => <div key={row[0]}>
++          {row.map((i) => <span key={i} data-side={sides.has(i) || undefined}><bdi>{words[i]}</bdi><b>{fmt(values[i])}</b></span>)}
++        </div>)}
++      </div>
++      <p className="wordTriangle337-sums">
++        <span data-side>בצלעות <b>{fmt(sumAt(values, shape.sides))}</b></span>
++        <span>בשאר <b>{fmt(sumAt(values, shape.inner))}</b></span>
++        <span>ביחד <b>{fmt(total)}</b></span>
++        <small>לפי חישוב רגיל</small>
++      </p>
++      {canonical != null && !verified ? <p role="status">לא ניתן לאמת את ערכי המילים כעת.</p> : null}
++      <div className="wordTriangle337-actions">
++        <button type="button" className="r29-btn" disabled={!!shown.busy || !verified || locked || readOnly} onClick={() => run("regular")}>
++          <RoyalHeading label={shown.busy === "regular" ? "מנתח…" : "ניתוח המבנה"} />
++        </button>
++        {user?.id ? <button type="button" className="r29-btn" disabled={!!shown.busy || !verified || locked || readOnly} onClick={() => run("deep")}>
++          {shown.busy === "deep" ? "מעמיק…" : "ניתוח עמוק"}
++        </button> : null}
++      </div>
++      {shown.busy ? <p role="status">{shown.text ? "כותב את הניתוח" : "קורא את המבנה"} · {seconds} שניות</p> : null}
++      {shown.text ? <div className="wordTriangle337-reading" aria-live="polite">
++        <small>פרשנות, לא תוצאת חישוב</small>
++        {paragraphs(shown.text).map((line, index) => <p key={index}>{line}</p>)}
++        {!shown.busy ? <button type="button" className="r29-btn" onClick={() => run("regular", true)}>זווית אחרת</button> : null}
++      </div> : null}
++      {shown.miss ? <p role="status">{shown.miss}</p> : null}
++    </section>
++  );
++}
+diff --git a/src/components/gematria2029/calculatorStructure2029.css b/src/components/gematria2029/calculatorStructure2029.css
+new file mode 100644
+index 0000000000..c18ab2d502
+--- /dev/null
++++ b/src/components/gematria2029/calculatorStructure2029.css
+@@ -0,0 +1,14 @@
++.diamond337 .wordTriangle337{display:grid;gap:12px;justify-items:center;padding:16px 8px;border:1px solid var(--border);border-radius:14px;background:var(--glass)}
++.diamond337 .wordTriangle337 p{margin:0}
++.diamond337 .wordTriangle337-shape{display:grid;gap:6px;width:100%;justify-items:center}
++.diamond337 .wordTriangle337-shape>div{display:flex;gap:clamp(3px,1cqw,10px);justify-content:center;max-width:100%}
++.diamond337 .wordTriangle337-shape span{display:flex;flex-direction:column;align-items:center;min-width:0;padding:4px clamp(3px,1cqw,10px);border:1px solid var(--border);border-radius:8px;font-size:clamp(11px,2cqw,17px)}
++.diamond337 .wordTriangle337-shape span[data-side]{border-color:var(--gold);box-shadow:0 0 10px var(--glow)}
++.diamond337 .wordTriangle337-shape b{font-size:.82em;font-variant-numeric:tabular-nums;color:#b6c6e0}
++.diamond337 .wordTriangle337-shape span[data-side] b{color:#f6dc95}
++.diamond337 .wordTriangle337-sums{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px}
++.diamond337 .wordTriangle337-sums [data-side] b{color:#f6dc95}
++.diamond337 .wordTriangle337-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
++.diamond337 .wordTriangle337-reading{display:grid;gap:10px;max-width:68ch;justify-self:center;line-height:1.7}
++.diamond337 .wordTriangle337-reading small{color:#b6c6e0}
++.diamond337 .structureToggle337{display:inline-flex;align-items:center;gap:8px;justify-self:center;margin:8px auto}
+diff --git a/src/lib/supabaseApi2029.js b/src/lib/supabaseApi2029.js
+index 6c9a0cde28..624bed66b3 100644
+--- a/src/lib/supabaseApi2029.js
++++ b/src/lib/supabaseApi2029.js
+@@ -812,7 +812,8 @@ async function getNumberReading({ numberReading, again }) {
+   try {
+     const answer = await supabase.functions.invoke('ai-analyze', { headers: { Accept: 'text/event-stream' }, body: {
+       kind: 'number', again: !!again, contract: NUMBER_READING_CONTRACT, subject: numberReading?.subject, visitor_id: aiVisitorId(),
+-      number_request: numberReading?.request, interaction_id: aiInteractionId(), surface: NUMBER_READING_SURFACE, mode: numberReading?.mode,
++      ...(numberReading?.phrase ? { structure_request: { phrase: numberReading.phrase }, surface: 'calculator:structure-reading' }
++        : { number_request: numberReading?.request, surface: NUMBER_READING_SURFACE }), interaction_id: aiInteractionId(), mode: numberReading?.mode,
+     } });
+     if (answer.error) return refuse('unavailable');
+     // A server that does not stream answers with the same JSON as before.
+diff --git a/supabase/functions/_shared/wordTriangle.js b/supabase/functions/_shared/wordTriangle.js
+new file mode 100644
+index 0000000000..1b935a90af
+--- /dev/null
++++ b/supabase/functions/_shared/wordTriangle.js
+@@ -0,0 +1,25 @@
++// The words of a phrase arranged as a triangle: one word in the first row and one more in each row, in their order.
++// Geometry only, shared by the calculator and the AI server. No gematria here: values come from the engine of each caller. Pure: no I/O.
++export const TRIANGLE_ROWS = Object.freeze({ 6: 3, 10: 4, 15: 5, 21: 6, 28: 7, 36: 8 });
++
++// The Hebrew words of a phrase, without vowels, accents and punctuation; a maqaf separates words. null when any part is not a Hebrew word.
++export function hebrewWords(phrase) {
++  const words = String(phrase ?? "").normalize("NFD").replace(/\u05BE/g, " ").replace(/[\u0591-\u05C7]/g, "")
++    .replace(/[.,:;!?"'()\[\]{}\u05C0\u05C3\u05F3\u05F4\u2013\u2014-]/g, " ").split(/\s+/).filter(Boolean);
++  return words.length && words.every((word) => /^[\u05D0-\u05EA]+$/.test(word)) ? words : null;
++}
++
++// Positions of the words: by row, on the two slanted sides (first and last of every row), and all the others. null when the count makes no triangle.
++export function wordTriangle(count) {
++  const size = TRIANGLE_ROWS[count];
++  if (!size) return null;
++  const rows = [], sides = [], inner = [];
++  for (let r = 0, at = 0; r < size; r += 1) {
++    const row = Array.from({ length: r + 1 }, () => at++);
++    rows.push(row);
++    row.forEach((index, place) => (place === 0 || place === r ? sides : inner).push(index));
++  }
++  return { rows, sides, inner };
++}
++
++export const sumAt = (values, indexes) => indexes.reduce((sum, index) => sum + values[index], 0);
