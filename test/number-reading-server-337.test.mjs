@@ -566,4 +566,5 @@ test("handler: canonical verses and phrase methods reach the model; a verse mark
   assert.ok(res.analysis.includes("״והיה צדק אזור מתניו והאמונה אזור חלציו״ (ישעיהו יא, ה)"), res.analysis);
   assert.ok(!res.analysis.includes("הגיבור של הדור"), "a claim about a verse with no mark and no quotation goes");
   assert.equal(world.verseReads.length, 1);
+  assert.ok(!decodeURIComponent(world.verseReads[0]).includes("בשיטת"), "the method label is not part of the phrase that is searched");
 });

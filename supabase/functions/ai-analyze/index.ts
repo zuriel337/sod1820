@@ -13,7 +13,7 @@ import { readElsRazielReadingContext, elsRazielReadingText } from "../_shared/el
 import { verifyFunctionalPreviewIdentity } from "../_shared/functionalPreviewIdentity.js";
 import { NAME_DOMAINS, NAME_READING_CONTRACT, NAME_READING_FLAG, NAME_READING_MAX_MODEL_CALLS, parseNameReadingRequest, loadNameReadingEvidence, formatNameReadingFacts, nameReadingAllowances, publicNameReadingEvidence, nameReadingViolations, nameReadingLabels, nameContentRetryInstruction, NAME_READING_QUOTA, NAME_READING_QUOTA_MESSAGES, nameReadingBudgetKey, nameReadingDailyLimit } from "../_shared/nameReading.js";
 import { readPersonalMemoryPolicy, gatePersonalContext, PERSONAL_MEMORY_CLOSED } from "../_shared/personalMemoryPolicy.js";
-import { NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit, numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences, numberReadingModelOptions, cleanNumberReading, numberContextFacts, numberReadingStyle, numberFactsByMethod, pickReadingVerses, verseFilter, versesBlock, NUMBER_READING_BASE, NUMBER_READING_HINT, readerFacts } from "../_shared/numberReading.js";
+import { NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit, numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences, numberReadingModelOptions, cleanNumberReading, numberContextFacts, numberReadingStyle, numberFactsByMethod, numberReadingPhrases, pickReadingVerses, verseFilter, versesBlock, NUMBER_READING_BASE, NUMBER_READING_HINT, readerFacts } from "../_shared/numberReading.js";
 import { numberPreview, readModelStream, streamNumberAnswer, wantsNumberStream } from "../_shared/numberStream.js";
 // ai-analyze — ניתוח AI גנרי. fast=true → Haiku (מהיר, לכלים אינטראקטיביים); אחרת Sonnet (עומק).
 // יושר: מפרש רק עובדות שסופקו, לא מחשב גימטריה, מפריד עובדה מפרשנות, בלי נבואות.
@@ -1192,14 +1192,13 @@ async function numberReadingMaterial(request: any): Promise<{ facts: string; ver
       return r.ok ? await r.json() : null;
     } catch { return null; }
   };
-  const filter = verseFilter(request.phrases, request.root);
-  const [lookup, rows] = await Promise.all([
-    read("rpc/fn_number_lookup?select=phrase,method", { method: "POST", body: JSON.stringify({ p_value: request.root, p_limit: 200 }) }),
-    filter ? read(`tanach_verses?select=book,chapter,verse,text,ragil&or=${encodeURIComponent(filter)}&limit=200`) : null,
-  ]);
+  const lookup = await read("rpc/fn_number_lookup?select=phrase,method", { method: "POST", body: JSON.stringify({ p_value: request.root, p_limit: 200 }) });
+  const phrases = numberReadingPhrases(request, lookup);
+  const filter = verseFilter(phrases, request.root);
+  const rows = filter ? await read(`tanach_verses?select=book,chapter,verse,text,ragil&or=${encodeURIComponent(filter)}&limit=200`) : null;
   return {
     facts: numberFactsByMethod(request, lookup),
-    verses: pickReadingVerses(rows, { phrases: request.phrases, root: request.root, max: numberReadingIsDeep(request) ? 5 : 3, maxChars: numberReadingIsDeep(request) ? 800 : 420 }),
+    verses: pickReadingVerses(rows, { phrases, root: request.root, max: numberReadingIsDeep(request) ? 5 : 3, maxChars: numberReadingIsDeep(request) ? 800 : 420 }),
   };
 }
 // The live count of the number page's own list (getValuePhrasesPage: verified, published, regular method). A failed read is null: no count is stated at all.

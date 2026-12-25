@@ -55,7 +55,7 @@ test("verses: shortest whole-word match, glued words are not quoted, numerals in
     { book: "שמות", chapter: 1, verse: 20, text: "וייטב אלהים למילדת וירב העם ויעצמו מאד", ragil: 2212 },
   ];
   const picked = pickReadingVerses(rows, { phrases: ["צמח", "איש צמח"], root: 2212 });
-  assert.deepEqual(picked.map((v) => [v.mark, v.ref]), [["א", "זכריה ו, יב"], ["ב", "שמות א, כ"]]);
+  assert.deepEqual(picked.map((v) => [v.mark, v.ref]), [["א", "זכריה ו, יב"], ["ב", "שמות א, כ"]], "the single word brings none; the two-word phrase does");
   assert.deepEqual([hebrewNumeral(15), hebrewNumeral(16), hebrewNumeral(176)], ["טו", "טז", "קעו"]);
   assert.equal(insertVerses("ראו ״{א}״ כאן", picked), "ראו ״הנה איש צמח שמו ומתחתיו יצמח״ (זכריה ו, יב) כאן");
   assert.deepEqual(labelPhrases(["ב ב", "א א"], [{ phrase: "ב ב", method: "גדול" }, { phrase: "א א", method: "רגיל" }]), ["א א", "ב ב (בשיטת גדול)"]);

@@ -20,12 +20,13 @@ export function hebrewNumeral(n) {
 
 // The one bounded read: verses that hold one of the phrases as written, or whose own value is the number. PostgREST `or` filter; letters and spaces only.
 export function verseFilter(phrases, root) {
-  const parts = [...new Set((phrases || []).map(RV_HEB).filter((p) => p.length > 2))].slice(0, 12).map((p) => `text.like."*${p}*"`);
+  const parts = [...new Set((phrases || []).map(RV_HEB).filter((p) => p.includes(" ")))].slice(0, 12).map((p) => `text.like."*${p}*"`);
   if (Number.isSafeInteger(root) && root > 0) parts.push(`ragil.eq.${root}`);
   return parts.length ? `(${parts.join(",")})` : "";
 }
 
-// Per phrase, the shortest quotable verse that holds it as whole words; then verses whose value is the number. Never more than `max` and `maxChars`.
+// A single word sits in many verses and any choice among them is arbitrary, so only a phrase of two words or more brings a verse.
+// Per such phrase, the shortest quotable verse that holds it as whole words; then verses whose value is the number. Never more than `max` and `maxChars`.
 export function pickReadingVerses(rows, { phrases = [], root = 0, max = 3, maxChars = 420 } = {}) {
   const usable = (Array.isArray(rows) ? rows : []).filter((v) => v?.text && v?.book && !RV_GLUED.test(v.text)).sort((a, b) => a.text.length - b.text.length);
   const picked = [];
@@ -35,7 +36,7 @@ export function pickReadingVerses(rows, { phrases = [], root = 0, max = 3, maxCh
     chars += verse.text.length;
     picked.push({ mark: RV_MARKS[picked.length], ref: `${verse.book} ${hebrewNumeral(verse.chapter)}, ${hebrewNumeral(verse.verse)}`, text: verse.text, why });
   };
-  for (const phrase of (phrases || []).map(RV_HEB).filter((p) => p.length > 2)) take(usable.find((v) => ` ${v.text} `.includes(` ${phrase} `)), `יש בו ״${phrase}״`);
+  for (const phrase of (phrases || []).map(RV_HEB).filter((p) => p.includes(" "))) take(usable.find((v) => ` ${v.text} `.includes(` ${phrase} `)), `יש בו ״${phrase}״`);
   for (const verse of usable.filter((v) => v.ragil === root).slice(0, 2)) take(verse, `ערך הפסוק כולו הוא ${root}`);
   return picked;
 }

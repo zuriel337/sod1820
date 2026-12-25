@@ -82,9 +82,13 @@ export function buildNumberFacts({ subject, methods, parallels, note }) {
   return parts.join(" ").slice(0, NUMBER_READING_LIMITS.factChars);
 }
 
-const nrFacts = (source, parallels, mode) => buildNumberFacts({ ...source, parallels: mode === "deep" ? parallels : parallels.slice(0, NUMBER_READING_REGULAR_PHRASES) });
+const nrShown = (parallels, mode) => (mode === "deep" ? parallels : parallels.slice(0, NUMBER_READING_REGULAR_PHRASES));
+const nrFacts = (source, parallels, mode) => buildNumberFacts({ ...source, parallels: nrShown(parallels, mode) });
 // The same facts once the server knows the method of each phrase (fn_number_lookup rows): the plain value first, the rest labelled.
 export const numberFactsByMethod = (request, rows) => nrFacts(request.source, labelPhrases(request.source.parallels, rows), request.mode);
+// The phrases the model is actually told about (and the chosen expression): a verse is supplied only for one of these.
+export const numberReadingPhrases = (request, rows) => [...request.phrases.filter((p) => !request.source.parallels.includes(p)),
+  ...nrShown(labelPhrases(request.source.parallels, rows), request.mode).map((p) => p.replace(/ \(בשיטת [^)]*\)$/, ""))];
 
 // parse → { legacy:true } (not this contract: the old admin-only shape keeps its path unchanged) | { ok:false, error } | { ok:true, request }
 export function parseNumberReadingRequest(body) {
