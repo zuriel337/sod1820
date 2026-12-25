@@ -92,7 +92,7 @@ const RPC = {
 };
 const REST = {
   contact_messages: () => RPC.admin_inbox.messages,
-  feedback: () => [{ id: 41, context: "issue_report", target: "/number/337", detail: "הכפתור לא מגיב במכשיר שלי.", meta: { path: "/number/337", viewport: "phone", auth: "anonymous" }, created_at: "2026-11-30T12:00:00Z" }],
+  feedback: () => [{ id: 41, context: "issue_report", target: "/number/337", detail: "הכפתור לא מגיב במכשיר שלי.", meta: { path: "/number/337", viewport: "phone", auth: "anonymous" }, reporter: "anonymous", created_at: "2026-11-30T12:00:00Z" }],
   els_records: () => [{ id: "00000000-0000-4000-8000-000000000009", title: "צופן סינתטי", search_term: "דוגמה", note: "", author_name: "חוקר לדוגמה", slug: null, skip_distance: 26, image_url: null, status: "pending", created_at: "2026-11-27T10:00:00Z" }],
   subscribers: subscribers,
   newsletter_campaigns: campaigns,

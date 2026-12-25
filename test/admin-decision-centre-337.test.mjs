@@ -67,6 +67,11 @@ test("the main row carries no technical name; it waits in the advanced details",
   assert.doesNotMatch(screen, /_law\b/); assert.match(gate, /פרטים מתקדמים: כל היכולות/);
 });
 
+test("a fault report says who sent it: a guest, a signed-in reader or an administrator", () => {
+  const who = reporter => issueItem({ id: 1, detail: "x", target: null, meta: {}, reporter, created_at: "2026-12-24T10:00:00Z" }).author;
+  assert.deepEqual([who("registered"), who("admin"), who("anonymous"), who(undefined)], ["משתמש רשום", "מנהל", "אורח", "אורח"]);
+});
+
 test("every decision has its words on the button itself, where the capability guard reads them", () => {
   const words = new Set([...read("src/lib/admin2029/decisionCentre2029.js").matchAll(/action\("\w+", "(\w+)"/g)].map(found => found[1]));
   const button = read("src/components/admin2029/AdminGateInbox2029.jsx").match(/כן, למחוק" : \(\{([\s\S]*?)\}\)\[chosen\.word\]/)[1], written = new Set([...button.matchAll(/(\w+): "[^"]+"/g)].map(found => found[1]));

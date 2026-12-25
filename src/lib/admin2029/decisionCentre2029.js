@@ -96,7 +96,7 @@ export const REPORT_DAYS = 30;
 export function issueItem(row) {
   const meta = row.meta && typeof row.meta === "object" ? row.meta : {}, href = siteHref(meta.source_href) || siteHref(meta.path);
   return item({ id: `issue:${row.id}`, ref: { id: row.id }, source: "issues", type: "faults", urgency: "urgent", at: row.created_at, kind: "משהו לא עובד", title: cut(firstLine(row.detail) || "דיווח בלי מלל", 90), text: clean(row.detail),
-    author: meta.auth === "registered" ? "משתמש רשום" : meta.auth === "admin" ? "מנהל" : "אורח", href, where: placeName(href),
+    author: row.reporter === "registered" ? "משתמש רשום" : row.reporter === "admin" ? "מנהל" : "אורח", href, where: placeName(href),
     facts: [meta.viewport ? ["מכשיר", { phone: "טלפון", tablet: "טאבלט", desktop: "מחשב" }[meta.viewport] || meta.viewport] : null].filter(Boolean),
     note: `הדיווח מוצג ${REPORT_DAYS} יום. בשרת אין עדיין סימון ״טופל״ לדיווחים מהסוג הזה.`, tech: [["טבלה", "feedback"], ["מזהה", row.id], ...Object.entries(meta).filter(([, value]) => value != null && typeof value !== "object")] });
 }
@@ -216,7 +216,7 @@ export function heldRow(row) {
 export function decisionReaders(client, { now = Date.now() } = {}) {
   return {
     messages: ({ all = false } = {}) => mailbox(client, "contact_messages", "id,name,email,subject,message,read,created_at", "created_at", { all, last: MESSAGE_LIMIT - 1 }),
-    issues: () => rowsOf(client.from("feedback").select("id,detail,target,meta,created_at").eq("context", "issue_report").gte("created_at", new Date(now - REPORT_DAYS * 864e5).toISOString()).order("created_at", { ascending: false }).limit(100)),
+    issues: () => rowsOf(client.from("feedback").select("id,detail,target,meta,created_at,reporter:meta->>auth").eq("context", "issue_report").gte("created_at", new Date(now - REPORT_DAYS * 864e5).toISOString()).order("created_at", { ascending: false }).limit(100)),
     reports: async () => { const { data, error } = await client.rpc("community_admin_reports", { p_limit: 100 }); if (error) throw error; return data || []; },
     contributions: async () => {
       const rows = await readPlaceApprovals(client), ids = [...new Set(rows.filter(row => row.place?.type === "post").map(row => Number(row.place.id)))];
