@@ -13,6 +13,9 @@ html:not([data-x337]):not([data-x337]):not([data-x337]):not([data-x337]) #root#r
   & .structures337 .wordTriangle337-sums small { color: var(--s-soft); }
   & .structures337 .wordTriangle337-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 22px; }
   & .structures337 .wordTriangle337-actions button, & .structures337 .wordTriangle337-reading button { display: inline-flex; align-items: center; gap: 8px; }
+  /* the site's AI heading is drawn for a dark ground: here its words and seal take the board's gold */
+  & .structures337 .wordTriangle337-actions button .rf-heading { display: inline-flex; align-items: center; gap: 8px; background: none !important; }
+  & .structures337 .wordTriangle337-actions button .rf-heading :is(b, svg) { color: var(--s-gold) !important; -webkit-text-fill-color: currentColor !important; background: none !important; text-shadow: none !important; filter: none !important; }
   & .structures337 .wordTriangle337-reading { display: grid; gap: 10px; max-width: 68ch; justify-self: center; line-height: 1.7; text-align: start; }
   & .structures337 .wordTriangle337-reading small { color: var(--s-soft); }
 }
