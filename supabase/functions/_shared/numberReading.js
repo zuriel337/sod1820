@@ -179,13 +179,15 @@ export const NUMBER_READING_BASE = "אתה פרשן עברי באתר גימטר
   "1. אל תחשב גימטריה בעצמך, ואל תוסיף מספר, ביטוי, מקור או פסוק שלא כתובים בבקשה.\n" +
   "2. שוויון הערך הוא עובדה; המשמעות היא פירוש. אמור פעם אחת בלבד בכל הקריאה שהפירוש הוא רמז.\n" +
   "3. בלי נבואות, תאריכים עתידיים או טענות על אנשים חיים.\n" +
-  "4. אם אין קשר אמיתי בין הביטויים, אמור זאת ביושר.";
+  "4. אם אין קשר אמיתי בין הביטויים, אמור זאת ביושר.\n" +
+  "5. אל תספר מה אמרו חז״ל, המסורת או חוקרים אם זה לא כתוב בבקשה. על פסוק אמור רק מה שלשונו אומרת.\n" +
+  "6. ביטוי שכתוב לידו (בשיטת …) שווה למספר רק בשיטה ההיא: כשאתה מזכיר אותו, אמור באיזו שיטה.";
 
 // Added to the system prompt of a number reading only.
 export const NUMBER_READING_STYLE = "\n\nסגנון חובה לניתוח מספר:\n" +
   "1. עברית תקנית, חמה ומדויקת. בלי מילים מומצאות ובלי אות משפה אחרת.\n" +
   "2. פסקאות רגילות בלבד, בלי כותרות ותבליטים.\n" +
-  "3. המשפט הראשון אומר את המספר ואת הביטוי שעליו הקריאה.\n" +
+  "3. המשפט הראשון אומר את המספר, ואת הביטוי שנבחר אם נבחר כזה. ״רגיל״, ״מילוי״ וכדומה הם שמות של שיטות חישוב, לא ביטויים.\n" +
   "4. הקורא לא רואה את הבקשה: הצג כל מילה או רעיון במלואם לפני שאתה נשען עליהם.\n" +
   "5. אל תייחס לקורא תכונה, תפקיד, ייעוד או עתיד.\n" +
   "6. אל תכתוב על הנחיות, נתונים שקיבלת, מנוע, מאגר, סדר עבודה או מי כתב הגדרה.\n" +
@@ -200,9 +202,14 @@ export const numberReadingStyle = (request) => NUMBER_READING_STYLE + (numberRea
 
 export const NUMBER_READING_HINT = "מספר אחד: הביטויים ששווים לו ומה עשוי לחבר ביניהם. רמז משלים חם, לא נבואה.";
 // The same facts as the number page builds (they stay the source for the number guard), worded for the model without system terms.
-export const readerFacts = (facts) => String(facts ?? "")
-  .replace("ערכי המנוע (מאומתים, אל תחשב מחדש):", "ערך לפי שיטה (מאומת):")
-  .replace("מקבילות באותו ערך (עובדה):", "ביטויים נוספים באותו ערך:");
+export const readerFacts = (facts) => {
+  let text = String(facts ?? "");
+  // With no chosen expression there is no "main phrase": the short model took the method name, or the number itself, for one (tested 25.12.2026).
+  const number = /הנושא: "(\d+)"\./.exec(text)?.[1];
+  if (number) text = text.replace(`הנושא: "${number}".`, `הנושא: המספר ${number}, בלי ביטוי נבחר.`)
+    .replace(`ערכי המנוע (מאומתים, אל תחשב מחדש): רגיל=${number}.`, "").replace("מקבילות באותו ערך (עובדה):", "ביטויים ששווים למספר הזה:").replace(/ {2,}/g, " ");
+  return text.replace("ערכי המנוע (מאומתים, אל תחשב מחדש):", "ערך לפי שיטה (מאומת):").replace("מקבילות באותו ערך (עובדה):", "ביטויים נוספים באותו ערך:");
+};
 
 const nrHasNumber = (text, root) => new RegExp(`(?<![\\d.,])${root}(?![\\d]|[.,]\\d)`).test(String(text ?? ""));
 // "במאגר 46 ביטויים מאומתים בערך 358." — a count written into a text on one day is not today's count.
@@ -266,14 +273,18 @@ export function filterNumberReading(value, { supplied = "", blocked = () => fals
   const askedForOwner = NR_OWNER.test(supplied); // a reader may ask about the name itself
   let all = 0, kept = 0, opening = null;
   const cited = verses.some((v) => String(value ?? "").includes(`{${v.mark}}`));
-  const lines = String(value ?? "").replace(/\r/g, "").split("\n").map((raw) => {
+  const rest = String(value ?? "").replace(/\r/g, "").split("\n");
+  const lines = rest.map((raw, at) => {
     const line = raw.trim();
     if (!line || /^#{1,6}\s/.test(line) || /^(?:[-*_]\s*){3,}$/.test(line) || /^\*\*[^*]{1,80}\*\*:?$/.test(line)) return "";
     const plain = nrPolish(line.replace(/^>\s+/, "").replace(/^[-*•]\s+/, "").replace(/\*\*|__|`/g, "").replace(/(^|\s)\*(\S[^*]*)\*/g, "$1$2"));
     const sentences = [];
     let dropped = false, broken = false;
-    for (const s of plain.split(/(?<=[.!?׃])\s+/u)) {
-      const good = !nrForeign(s, words) && !NR_ABOUT_READER.test(s) && !NR_INSIDE.test(s) && (askedForOwner || !NR_OWNER.test(s)) && !blocked(s) && !unsupportedSourceClaim(s, verses, known, cited) && !computedSumClaim(s, known);
+    const parts = plain.split(/(?<=[.!?׃])\s+/u);
+    for (const [at_, s] of parts.entries()) {
+      // A lead-in that ends with a colon right before a supplied verse: the reader sees the exact words right after it.
+      const intro = at_ === parts.length - 1 && /:\s*$/.test(s) && verses.some((v) => rest.slice(at + 1).join("\n").trimStart().startsWith(`{${v.mark}}`));
+      const good = !nrForeign(s, words) && !NR_ABOUT_READER.test(s) && !NR_INSIDE.test(s) && (askedForOwner || !NR_OWNER.test(s)) && !blocked(s) && !unsupportedSourceClaim(s, verses, known, cited, intro) && !computedSumClaim(s, known);
       all += s.length;
       // The sentence it leaned on is gone: the whole paragraph would read broken, so it goes.
       if (good && dropped && NR_LEANS.test(s)) broken = true;

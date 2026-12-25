@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { computedSumClaim, unsupportedSourceClaim } from "../supabase/functions/_shared/readingGuard.js";
 import { hebrewNumeral, labelPhrases, pickReadingVerses, insertVerses } from "../supabase/functions/_shared/readingVerses.js";
-import { cleanNumberReading, numberReadingModelOptions, numberReadingStyle, parseNumberReadingRequest } from "../supabase/functions/_shared/numberReading.js";
+import { cleanNumberReading, filterNumberReading, numberReadingModelOptions, numberReadingStyle, parseNumberReadingRequest } from "../supabase/functions/_shared/numberReading.js";
 
 const VERSE = "והיה צדק אזור מתניו והאמונה אזור חלציו";
 
@@ -75,4 +75,12 @@ test("a sentence that only points to the verses stays when the answer cites one;
   assert.equal(unsupportedSourceClaim("הפסוק אומר שהצדק ינצח.", verses, "", true), true, "what one verse says needs its mark");
   assert.equal(unsupportedSourceClaim("פסוק בתהלים מבטיח שהקץ קרוב.", verses, "", true), true);
   assert.equal(unsupportedSourceClaim("שנאמר שהגאולה תבוא בחודש הזה.", verses, "", true), true);
+});
+
+test("a lead-in that ends with a colon right before a supplied verse stays; a saying of the sages, or a lead-in before nothing, does not", () => {
+  const verses = [{ mark: "א", ref: "איוב ה, ב", text: "כי לאויל יהרג כעש" }];
+  const run = (text) => filterNumberReading(text, { supplied: "2212", verses }).text;
+  assert.match(run("ויש גם פסוק מדברי אליפז בספר איוב:\n\n{א}"), /אליפז בספר איוב:/);
+  assert.doesNotMatch(run("על זה אמרו חז״ל במדרש:\n\n{א}"), /חז״ל/);
+  assert.doesNotMatch(run("ויש גם פסוק בספר איוב:\n\nוהוא חשוב מאוד."), /ספר איוב/);
 });
