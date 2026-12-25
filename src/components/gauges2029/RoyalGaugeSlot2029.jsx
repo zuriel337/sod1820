@@ -8,11 +8,12 @@ export const gaugeDrawing = load => lazy(async () => {
   const [{ default: Gauge }, { gaugeReaders2029 }] = await Promise.all([load(), import("./gaugeReaders2029.js")]);
   return { default: props => <Gauge readers={gaugeReaders2029} {...props} /> };
 });
-const Line = gaugeDrawing(() => import("./RoyalGaugeTop2029.jsx")), Stage = gaugeDrawing(() => import("./RoyalGaugeStage2029.jsx"));
+const Line = gaugeDrawing(() => import("./RoyalGaugeTop2029.jsx")), Stage = gaugeDrawing(() => import("./RoyalGaugeStage2029.jsx")), Roots = gaugeDrawing(() => import("./WorldRoots2029.jsx"));
+// The World has two lines and their words under its tree: 120px on a phone, 76px from 760px.
 // The Home and "Now" have a stage of 64px. On a phone the latest expressions of the Home stand on a second line (the switch is at 700px, the same as in the CSS).
-export const GAUGE_HEIGHT = 44, STAGE_HEIGHT = Object.freeze({ now: "64px", home: "clamp(64px, calc((700px - 100vw) * 999), 112px)" });
+export const GAUGE_HEIGHT = 44, STAGE_HEIGHT = Object.freeze({ now: "64px", home: "clamp(64px, calc((700px - 100vw) * 999), 112px)", world: "clamp(76px, calc((760px - 100vw) * 999), 120px)" });
 export default function RoyalGaugeSlot2029({ inline = false, start = false, drawing = null, height = null, ...props }) {
-  const [ready, setReady] = useState(false), ref = useRef(null), Tag = inline ? "span" : "div", stage = STAGE_HEIGHT[props.screen], Gauge = drawing || (stage ? Stage : Line);
+  const [ready, setReady] = useState(false), ref = useRef(null), Tag = inline ? "span" : "div", stage = STAGE_HEIGHT[props.screen], Gauge = drawing || (props.screen === "world" ? Roots : stage ? Stage : Line);
   useEffect(() => {
     let watch = null;
     const stop = afterReadableContent2029(window.location.pathname, () => {

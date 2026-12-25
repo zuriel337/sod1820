@@ -1,0 +1,17 @@
+/* The gauges under the World's tree: no box and no border. Every line keeps its height from the first frame. Only opacity and transform move, and only while there is real activity. */
+.wt337{--wt-lamp:var(--s29-brand-gold);display:grid;align-content:start;justify-items:center;inline-size:100%}
+/* a light is not a text: on a light ground the text gold is a brown (the same lamp as in the Hall) */
+@supports (color:oklch(from red l c h)){.wt337{--wt-lamp:oklch(from var(--s29-brand-gold) .82 .15 84)}}
+.wt337-lines{display:flex;flex-direction:column;align-items:center;block-size:88px}
+.wt337 .wt337-words{margin:0;block-size:28px;font:550 14px/28px var(--s29-font-ui);color:var(--s29-muted);white-space:nowrap}
+.wt337-words:not(:empty)::before{content:"";display:inline-block;inline-size:8px;block-size:8px;margin-inline-end:8px;border-radius:50%;background:var(--wt-lamp);box-shadow:0 0 8px 1px var(--wt-lamp);vertical-align:1px}
+@media (min-width:760px){.wt337-lines{flex-direction:row;gap:36px;block-size:44px}}
+@media (prefers-reduced-motion:no-preference){
+  .sod29-root:not([data-frame-reduced-motion="true"]) .wt337[data-live] .wt337-words::before{animation:wt337-breath 5.6s ease-in-out infinite}
+  .sod29-root:not([data-frame-reduced-motion="true"]) .wt337[data-live] [data-gauge="trends"] .rg29-bead{animation:wt337-lamp 5.6s ease-in-out infinite}
+  .sod29-root:not([data-frame-reduced-motion="true"]) .wt337[data-live] [data-gauge="trends"] g:nth-of-type(n+2)>.rg29-bead{animation-delay:.7s;animation-name:wt337-soft}
+}
+@keyframes wt337-breath{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes wt337-lamp{0%,100%{transform:scale(1)}50%{transform:scale(1.7)}}
+@keyframes wt337-soft{0%,100%{opacity:.62}50%{opacity:1}}
+@media (forced-colors:active){.wt337-words:not(:empty)::before{background:Highlight;forced-color-adjust:none}}

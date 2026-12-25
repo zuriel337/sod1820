@@ -22,6 +22,7 @@ import DesignCompare2029 from "../contributor2029/hall/DesignCompare2029.jsx";
 import { RESEARCHER_HALLS_REVIEW } from "../contributor2029/hall/hallSwitch2029.js";
 import { InsightSaid2029 } from "./InsightLeaf2029.jsx";
 import RevelationAxis2029 from "./RevelationAxis2029.jsx";
+import RoyalGaugeSlot2029 from "../gauges2029/RoyalGaugeSlot2029.jsx";
 import "../experience2029/royal2029.css";
 import "./realityTreasury2029.css";
 import "./worldRealm2029.css";
@@ -141,12 +142,13 @@ function Realm({ onSearch }) {
       <TreeStage2029 label="ענפי העולם" wings={wings} focus={room} onFocus={go} seed="1820" ready={Boolean(realm)} heart={<GemValue2029 value={1820} className="r29-medal" data-long />} />
       <TreeWalk2029 label="מעבר בין ענפי העולם" walk={[{ id: "all", title: "כל העולם" }, ...wings]} here={room || "all"} go={go} />
     </section> : null}
+    {tree && !room ? <RoyalGaugeSlot2029 screen="world" /> : null}
     <At.Provider value={room}><div className="wr29-rooms" data-one={room ? "yes" : undefined}>{tree ? <TreeTrunk2029 /> : null}
     <Room id="stream" title="זרם המציאות" wide doors={<><Link to="/reality">לכל התיעודים</Link>{InsightDesk2029 && tree && <Link to={within("stream", { insight: demo ? "life" : "words" })} state={{ worldRoom: true }}>{demo ? "התובנה באתר" : "תובנה חדשה"}</Link>}{InsightDesk2029 && tree && <Link to={within("stream", { insight: "tracks" })} state={{ worldRoom: true }}>שני המסלולים והעץ</Link>}</>}>
       <div className="wr29-pictures">{show(stream, (docs) => docs.map((doc) => (doc.url ? <Picture key={doc.id} doc={doc} /> : <InsightSaid2029 key={doc.id} doc={doc} by={doc.credit || null} />)))}</div>
     </Room>
 
-    <Room id="river" title={ROOMS.river[0]} branch="start" doors={<><Link to="/reality#family=16&view=river">לתיעודי משפחת 16</Link>
+    <Room id="river" title={Axis2029 ? "נהרות הרמזים" : "נהר הרמזים"} branch="start" doors={<><Link to="/reality#family=16&view=river">לתיעודי משפחת 16</Link>
       {treasuryRiverOffered2029("family:14") && <Link to="/reality#family=14&view=river">נהר 14, מועמד</Link>}<Link to="/reality#look=book&set=14-45&important=1&view=river">נהר 14 עם 45</Link><Link to="/reality#look=book&topic=lotto&view=river">נהר הלוטו</Link></>}>
       <div className="wr29-river"><svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true">{["is-glow", "is-bank", "is-water", "is-light", "is-light "].map((line) => <path key={line} className={line.trim()} d="M0 62C40 62 50 36 90 40S150 66 190 56S250 34 300 44" />)}</svg>
         {part("family", (family) => family.map((n, i) => <span key={n} style={{ "--i": i }}>
