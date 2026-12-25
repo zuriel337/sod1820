@@ -31,6 +31,9 @@ import NumberPeek2029 from './modes/NumberPeek2029.jsx'
 import {useNumberAnalysis} from './modes/numberAnalysisBridge2029.js'
 import {afterReadableContent2029} from '../../lib/publicReadingRelease2029.js'
 
+// Preview comparison of the מלכות alternatives (ZURIEL 25.12.2026). Loaded only when one of them is chosen.
+const NumberKingdom=React.lazy(()=>import('./kingdom/NumberKingdom2029.jsx'))
+
 const fmt=n=>n==null?'—':Number(n).toLocaleString('en-US')
 const ink=['#448ddf','#16c2aa','#ab40c5','#4a74ff','#ea3162','#d98232']
 const tones={'רגיל':0,'מילוי':1,'מסתתר':2,'קדמי':3,'ריבוע':4,'גדול':5}
@@ -667,17 +670,7 @@ export default function FusionNumberStage(props){
      onSelect={row=>select(row.phrase,row.items[0].methodKey)} onPage={value!==root?()=>onResult(value):null}
      onAll={()=>goSection('rf-around')} onClose={()=>setPeek(null)}/>]:[methodButton(m)])
  const openAnalysis=()=>{openAi(true);requestAnimationFrame(()=>jump(ai.current))}
- return <div className="rf-number" data-number-core-root={root} data-fusion-method={key} data-fusion-value={value}>
-  {pinned&&answer&&<div className="rf-aipin" role="region" aria-label="הניתוח המוצמד"><RazielSeal/><span><b>{answer.label}</b> · {answer.text.split(/\n+/)[0]}</span>
-   <button type="button" onClick={openAnalysis}>פתיחה</button><button type="button" aria-label="ביטול ההצמדה" onClick={()=>setPinned(false)}>✕</button></div>}
-  <div className="rf-board">
-  <div className="rf-top">
-  <div className="rf-identity">
-   <div className="rf-emblem"><FusionDial number={root}/><h1 style={{'--digits':String(root).length}}>{root}</h1></div>
-   <div className="rf-line"><button className="rf-bio-link" aria-label={'מהות וחתימות · '+(text||fmt(root))} onClick={()=>goSection('rf-biography')}><strong>{text||fmt(root)}</strong> <small>✧ מהות</small></button><button className="rf-gate" onClick={onWorld}>◉ כניסה לעולם ←</button></div>
-   {props.focusRibbon}
-   <NumberPulse {...{root,projection,status,anchorRows}} statistics={props.statistics} gauge={props.gauge} history={historyData} total={props.total||expressions.length} pulse={props.pulse} onLife={props.onLife}/>
-  </div>
+ const aiAside=(
   <aside ref={ai} id="rf-ai" className={'rf-intelligence'+(aiOpen?' opened':'')}>
    <button className="rf-ai-header" data-ai-ready={analysisReady||undefined} aria-expanded={aiOpen} onClick={()=>openAi(!aiOpen)}><RazielSeal/><span>ניתוח בינה מלאכותית · רזיאל<small>{analysisReady?<><em>פתוח לשימוש</em> · {unfocused?'המספר '+fmt(root):analysisLabel}</>:analysisLabel}</small></span><b aria-hidden="true">{aiOpen?'−':'＋'}</b></button>
    <div className="rf-ai-entry">
@@ -698,10 +691,46 @@ export default function FusionNumberStage(props){
     {from.current&&<button onClick={()=>{openAi(from.current.dataset.wasOpen==="true");requestAnimationFrame(()=>{window.scrollTo({top:Number(from.current?.dataset.scroll||0),behavior:'instant'});from.current?.focus({preventScroll:true})})}}>חזרה לבחירה ←</button>}
    </div>
   </aside>
-  <div className="rf-work">
-   <div className="rf-textzone" id="rf-expressions">
+ )
+ const searchBox=<>
    <form onSubmit={e=>{e.preventDefault();if(q.trim())onSearch(q.trim())}}><input value={q} onChange={e=>setQ(e.target.value)} placeholder="מספר או ביטוי אחר" aria-label="חיפוש מספר או ביטוי"/><button>חפש</button></form>
    {history.length>0&&<button className="rf-back" onClick={()=>{recover(history.at(-1));setHistory(h=>h.slice(0,-1))}}><NavigationIcon2029 name="back" size={16}/> חזרה אל {history.at(-1).text} · {history.at(-1).key}</button>}
+ </>
+ const pulseBlock=<NumberPulse {...{root,projection,status,anchorRows}} statistics={props.statistics} gauge={props.gauge} history={historyData} total={props.total||expressions.length} pulse={props.pulse} onLife={props.onLife}/>
+ const tools=<>
+   <nav className="rf-lenses" aria-label="עדשות המחקר">
+    <select aria-label="עדשות המחקר" value={lens} onChange={e=>{const id=e.target.value;if(id){setLens(id);goSection(id)}}}>
+     <option value="">עדשות המחקר</option>{lenses.map(([t,id])=><option key={id} value={id}>{t}</option>)}
+    </select>
+    <button onClick={()=>goSection('rf-parts')}>מבנים וחתכים ↓</button>
+    <button onClick={()=>goSection('rf-cross')}>הצלבות ↓</button>
+   </nav>
+   <div className="rf-ops">{openLab&&<button type="button" data-lab-open onClick={openLab}>מעבדת הגימטריה בהיכל</button>}<button className="rf-violet" onClick={()=>analyze('תוצאה')}>✧ ניתוח בינה מלאכותית</button></div>
+ </>
+ const kingdom=props.kingdom
+ return <div className="rf-number" data-nk={kingdom||undefined} data-number-core-root={root} data-fusion-method={key} data-fusion-value={value}>
+  {pinned&&answer&&<div className="rf-aipin" role="region" aria-label="הניתוח המוצמד"><RazielSeal/><span><b>{answer.label}</b> · {answer.text.split(/\n+/)[0]}</span>
+   <button type="button" onClick={openAnalysis}>פתיחה</button><button type="button" aria-label="ביטול ההצמדה" onClick={()=>setPinned(false)}>✕</button></div>}
+  <div className="rf-board">
+  {kingdom?<React.Suspense fallback={<p role="status" className="rf-glance-loading">פותח את חלון הגילוי…</p>}>
+   <NumberKingdom variant={kingdom} {...{root,value,text,caption,label,methods,methodsLoading,changeMethod,select,matches,loading,expressions,crossings,meetings,quick,analyze,goSection,fmt,aiAside,searchBox,tools}}
+    methodKey={key} methodsError={props.methodsError} retry={props.retry} total={props.total} expressionsLoading={props.expressionsLoading} loadMore={props.loadMore}
+    crossingsLoading={props.crossingsLoading} onResult={onResult} onWorld={onWorld} onContinue={()=>props.onContinueRaziel?.(answer)}
+    askRaziel={props.discovery.askRaziel} razielLocked={props.razielLocked} onJourneyView={props.discovery.onJourneyView}
+    discovery={props.discovery} ribbon={props.focusRibbon} pulse={<div className="nk-pulse">{pulseBlock}</div>}
+    showCrossing={c=>{setPartner(c.partner);setFocus('הצלבה');setRay({peer:c.partner,m:c.methods[0]});requestAnimationFrame(()=>goSection('rf-cross'))}}/>
+  </React.Suspense>:
+  <div className="rf-top">
+  <div className="rf-identity">
+   <div className="rf-emblem"><FusionDial number={root}/><h1 style={{'--digits':String(root).length}}>{root}</h1></div>
+   <div className="rf-line"><button className="rf-bio-link" aria-label={'מהות וחתימות · '+(text||fmt(root))} onClick={()=>goSection('rf-biography')}><strong>{text||fmt(root)}</strong> <small>✧ מהות</small></button><button className="rf-gate" onClick={onWorld}>◉ כניסה לעולם ←</button></div>
+   {props.focusRibbon}
+   {pulseBlock}
+  </div>
+  {aiAside}
+  <div className="rf-work">
+   <div className="rf-textzone" id="rf-expressions">
+   {searchBox}
    <div className="rf-line"><h3>גימטריות שוות</h3><button onClick={()=>setAll(!all)} aria-expanded={all}>חיפוש ברשימה · {props.total||expressions.length} {all?'⌃':'⌄'}</button></div>
    {all&&<div className="rf-find"><input type="search" placeholder="חיפוש בביטויים שנטענו" aria-label="חיפוש בביטויים" value={filter} onChange={e=>setFilter(e.target.value)}/>
     <div>{expressions.filter(r=>r.phrase.includes(filter)).map(r=><Link key={r.phrase} to={numberExpressionFocusHref(root,{expression:r.phrase,method:'רגיל'})} onClick={e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&e.button===0){e.preventDefault();select(r.phrase)}}}>{r.phrase}</Link>)}</div>
@@ -717,22 +746,15 @@ export default function FusionNumberStage(props){
    <div className="rf-result" aria-live="polite"><div><small>התוצאה הפעילה · {caption}</small><strong>{text}</strong></div><button onClick={()=>onResult(value)} disabled={value==null||value===root} aria-label={'פתח דף מספר '+value}>{fmt(value)}</button><button type="button" className="rf-quick" onClick={quick} disabled={value==null} aria-label="חלונית המספר">חלונית<small>עוגן {root}</small></button></div>
    </div>
   </div>
-  </div>
+  </div>}
   {value==null&&key&&<section className="rf-section"><h3>{caption}</h3>{method?.executionKind==="context_activated"&&<p>השיטה דורשת סימון מפורש של אות רבתי במקור.</p>}{props.inspector}</section>}
   {value!=null&&<div className="rf-main">
-   <section className="rf-around" id="rf-around">
+   {!kingdom&&<section className="rf-around" id="rf-around">
    <div className="rf-line"><h3>מה חי סביב {fmt(value)} <small>{connections.length}</small></h3><select aria-label="שיטת החיבור" value={selectedScope?scope:''} onChange={e=>setScope(e.target.value)}><option value="">כל השיטות</option>{available.map(i=><option key={i.methodKey} value={i.methodKey}>{label(i)}</option>)}</select></div>
    {loading?<p role="status">טוען חיבורים…</p>:!connections.length?<p>אין חיבורים להצגה כעת.</p>:<div className={'rf-results'+(expand?' expanded':'')}>{connections.map(row=><button key={row.phrase} onClick={()=>select(row.phrase,selectedScope?.methodKey||row.items[0].methodKey)}><strong>{row.phrase}</strong><small>{row.items.map(label).join(' · ')}</small></button>)}</div>}
    <div className="rf-line">{connections.length>5&&<button onClick={()=>setExpand(!expand)}>{expand?'צמצום':'כל הביטויים'}</button>}{value!==root&&<button onClick={()=>onResult(value)}>לדף {fmt(value)} ←</button>}</div>
-   <nav className="rf-lenses" aria-label="עדשות המחקר">
-    <select aria-label="עדשות המחקר" value={lens} onChange={e=>{const id=e.target.value;if(id){setLens(id);goSection(id)}}}>
-     <option value="">עדשות המחקר</option>{lenses.map(([t,id])=><option key={id} value={id}>{t}</option>)}
-    </select>
-    <button onClick={()=>goSection('rf-parts')}>מבנים וחתכים ↓</button>
-    <button onClick={()=>goSection('rf-cross')}>הצלבות ↓</button>
-   </nav>
-   <div className="rf-ops">{openLab&&<button type="button" data-lab-open onClick={openLab}>מעבדת הגימטריה בהיכל</button>}<button className="rf-violet" onClick={()=>analyze('תוצאה')}>✧ ניתוח בינה מלאכותית</button></div>
-   </section>
+   {tools}
+   </section>}
    <Parts openLab={openLab} note={cutNote} key={text+'|'+key} {...{model,choice,caption,expressions,analyze,methods,label,changeMethod}} onResult={props.onCutNumber} choose={next=>{startCut.current=null;setCutNote('');choose(next);setFocus(next.ids?.length?'חתך':'תוצאה')}} expression={text} keyName={key} open={select} inspect={props.inspector} save={()=>setStation(saveLocation())}/>
    {station&&<button className="rf-back" onClick={()=>recover(station)}><NavigationIcon2029 name="back" size={16}/> חזרה אל {station.text} · {station.choice.name}</button>}
    <section className="rf-section" id="rf-cross"><h3>✧ הצלבות נסתרות</h3>

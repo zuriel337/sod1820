@@ -56,6 +56,8 @@ import "./number2029.css";
 import { publicLabelText } from "../lib/publicIdentity.js";
 // Number page modes מלכות · מצפה · מסע (ZURIEL 24.12.2026). The journey view and the community room load on demand.
 import NumberModeBar2029 from "../components/number2029/modes/NumberModeBar2029.jsx";
+import KingdomSwitch2029, { useKingdomPreview } from "../components/number2029/kingdom/KingdomSwitch2029.jsx";
+import { useExperienceMode } from "../lib/experiencePreset2029.js";
 import { openRazielWithAnalysis } from "../components/number2029/modes/numberAnalysisBridge2029.js";
 // Private search wall (ZURIEL 21.11.2026): loaded on demand; admin-only, never public. Settles in the module.
 const logSearch = (...args) => void import("../lib/searchLog2029.js").then(m => m.logSearch2029(...args)).catch(() => {});
@@ -273,6 +275,9 @@ function NumberPageBody({ resolvedAddress = null }) {
   // מלכות · מצפה · מסע: presentation only. The page, its selection and its analysis stay mounted while the view changes.
   const [view, setView] = useState(() => JOURNEY_VIEW_ENTRIES.has(viewEntry) ? "journey" : "number");
   const [aiRequest, setAiRequest] = useState(0);
+  const experienceMode = useExperienceMode();
+  const [kingdomChoice, chooseKingdom] = useKingdomPreview();
+  const kingdom = experienceMode === "royal" ? kingdomChoice : "";
   const chooseView = (next) => {
     if (next === "journey") JOURNEY_VIEW_ENTRIES.add(viewEntry); else JOURNEY_VIEW_ENTRIES.delete(viewEntry);
     setView(next);
@@ -1415,6 +1420,7 @@ function NumberPageBody({ resolvedAddress = null }) {
     {regularPhraseState.error ? <p role="alert">סדר הביטויים השמור לא נטען כרגע. <button type="button" className="sod29-action" onClick={() => regularPhraseState.rows.length ? loadMoreRegularPhrases() : setRegularReadAttempt(n => n + 1)}>נסה שוב את הסדר השמור</button></p> : null}
     {!ROYAL_SHELL_PREVIEW && focusRibbon}
     {ROYAL_SHELL_PREVIEW && <NumberModeBar2029 view={view} onView={chooseView}/>}
+    {ROYAL_SHELL_PREVIEW && view === "number" && experienceMode === "royal" && <KingdomSwitch2029 choice={kingdomChoice} onChoose={chooseKingdom}/>}
     {ROYAL_SHELL_PREVIEW && view === "journey" ? <React.Suspense fallback={<p role="status">פותח את המסע…</p>}><NumberJourneyView2029
       key={root}
       root={root}
@@ -1466,6 +1472,8 @@ function NumberPageBody({ resolvedAddress = null }) {
       <NumberCore2029 key={ROYAL_SHELL_PREVIEW ? returnKey : undefined}
         fusion={ROYAL_SHELL_PREVIEW ? {
           expression: activeExpression, timeline, stageFamilies, families, methodKeyOf: methodKey, phraseOf,
+          kingdom, discovery: { value: stageRoot, ready: !!stageData && !methodResultState.loading, topics: stageTopics, worlds: stageWorlds,
+            relations: stageRelations, findings: stageFindings, sources: stageSources, surface: stageSurface, askRaziel, onJourneyView: () => chooseView("journey") },
           statistics: numberStats, gauge: numberGauge,
           profile: {
             anchor: anchorRow, catalog: curationState.catalog,
