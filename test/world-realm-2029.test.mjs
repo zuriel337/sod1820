@@ -42,7 +42,7 @@ test("the rooms own no store, write, engine or journey: every door is an address
   assert.doesNotMatch(view, /\.(insert|update|upsert|delete|rpc)\(|localStorage|sessionStorage/);
   for (const door of ["/reality", "/reality#family=16&view=river", "/timeline", "/world?view=explore", "/world?view=access", "/world?view=connections", "/codes", "/gematria", "/community/chat", "/community/researchers"])
     assert.ok(view.includes(`to="${door}"`), door);
-  assert.match(view, /נהר 14, מועמד/); assert.match(view, /נהר הלוטו, מועמד/);
+  assert.match(view, /נהר 14, מועמד/); assert.match(view, />נהר הלוטו</); assert.match(view, />נהר 14 עם 45</);
   assert.equal(TIME_DISCOVERIES.filter((item) => item.value === 787)[0].phrase, "השבעתי");
   assert.ok(numberExpressionFocusHref(878, { expression: "משיח", method: "מילוי" }));
   assert.match(view, /m\.getCollectiveCount\("number", row\.entity_ref\)/); // the canonical count, never the ranking's own

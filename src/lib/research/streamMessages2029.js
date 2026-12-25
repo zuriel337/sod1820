@@ -9,7 +9,7 @@ import { researchTextParts2029 } from "./researchTextNumbers2029.js";
 import { descriptionLines2029 } from "./treasuryRecord2029.js";
 
 export const STREAM_MESSAGE_CHANNELS_2029 = Object.freeze({ "or-geula": "אור הגאולה", "reality-code": "קוד המציאות" });
-const FIELDS = "id,text,image_url,thumb_url,channel,status,page_only,expires_at,created_at,link_url,credit,seo_title,group_source_intake_public";
+const FIELDS = "id,text,image_url,thumb_url,channel,status,page_only,expires_at,created_at,link_url,credit,seo_title,topics,group_source_intake_public";
 const ISRAEL_DAY = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem", year: "numeric", month: "2-digit", day: "2-digit" });
 
 /** שורה ציבורית -> רמז לזרם, או null. המספרים הם רק אלה שנכתבו בטקסט ליד ביטוי ("גמר = 243"), לפי הסדר שבו נכתבו. */
@@ -24,7 +24,7 @@ export function streamMessage2029(row, { now = Date.now() } = {}) {
   const values = [...new Set(descriptionLines2029(text).flatMap((line) => researchTextParts2029(line.text, { sum: line.value != null }))
     .filter((part) => (part.expression || part.phrase) && Number.isSafeInteger(part.value) && part.value > 9).map((part) => part.value))];
   if (!values.length) return null;
-  return { id: row.id, ref: item.sourceRef, url: item.mediaHref, thumbUrl: item.thumbUrl || null, text, values, arrived: item.at, day: ISRAEL_DAY.format(new Date(item.at)),
+  return { id: row.id, ref: item.sourceRef, url: item.mediaHref, thumbUrl: item.thumbUrl || null, text, values, tags: Array.isArray(row.topics) ? row.topics : [], arrived: item.at, day: ISRAEL_DAY.format(new Date(item.at)),
     source: { label, href: item.publication?.href || null } };
 }
 
@@ -48,7 +48,7 @@ export function newStreamMessages2029(messages, kept) {
 const titled = (text) => { const [first, ...rest] = text.split("\n"); return !first.includes("=") && first.length <= 120 ? { title: first, body: rest.join("\n").trim() } : { title: "", body: text }; };
 export const messageDoc2029 = (one) => ({
   id: one.id, ids: [one.id], ref: one.ref, url: one.url, thumbUrl: one.thumbUrl, href: `/reality#look=book&doc=${one.id}`, from: one.source,
-  name: titled(one.text).title, description: titled(one.text).body, source: "channel", kind: "gematria", primaries: one.values.slice(0, 1), values: one.values, tags: [],
+  name: titled(one.text).title, description: titled(one.text).body, source: "channel", kind: "gematria", primaries: one.values.slice(0, 1), values: one.values, tags: one.tags || [],
   rated: false, chosenFor: [], arrived: one.arrived, galleries: [], anchors: [],
   date: { iso: one.day, year: one.day.slice(0, 4), label: one.day.split("-").reverse().join("."), basis: `היום שבו פורסם ב${one.source.label}`, rank: 3 },
 });

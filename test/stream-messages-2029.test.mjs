@@ -19,6 +19,7 @@ test("a public post with a picture and written gematria is a hint of the stream,
   assert.deepEqual([doc.primaries, doc.ref, doc.galleries, doc.date.iso], [[787], `channel_updates:${id(1)}`, [], "2026-12-23"]);
   assert.match(doc.date.basis, /פורסם באור הגאולה/);
   assert.equal(treasuryCredit2029(doc, null).name, "יעקב בן");
+  assert.deepEqual(doc.tags, []); assert.deepEqual(messageDoc2029(streamMessage2029(row(1, { topics: ["לוטו"] }), { now })).tags, ["לוטו"]); // the tag kept on the post itself
 });
 
 test("a picture without words, words without gematria, a group member's message, a hidden or an expired one never enter", () => {

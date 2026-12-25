@@ -19,7 +19,7 @@ import { formatFullContentCardDate } from "../../lib/research/contentCardDate202
 import { galThumb } from "../../lib/img.js";
 import {
   TREASURY_KINDS_2029, TREASURY_RIVERS_2029, TREASURY_SETS_2029, TREASURY_SHOWS_CANDIDATES_2029, TREASURY_TOPICS_2029, admittedView2029, filterTreasury2029, loadTreasury2029, parseCombination2029, treasuryAdvancedCount2029, treasuryDay2029, treasuryFace2029, treasuryFaces2029,
-  treasuryFilters2029, treasuryGate2029, treasuryHasFilter2029, treasuryRiverOffered2029, treasuryTopicGates2029, treasuryYears2029,
+  treasuryFilters2029, treasuryGate2029, treasuryHasFilter2029, treasuryRiverAccepted2029, treasuryRiverOffered2029, treasuryTopicGates2029, treasuryYears2029,
 } from "../../lib/research/realityTreasury2029.js";
 import "./realityTreasury2029.css";
 
@@ -313,7 +313,7 @@ export default function RealityTreasury2029({ page = false }) {
   const chosen = [filters.family ? `family:${filters.family}` : set && `set:${set.key}`, filters.topic && `topic:${filters.topic}`, filters.card && `card:${filters.card}`, filters.nums.length && `nums:${filters.nums}`].filter(Boolean);
   const river = chosen.length === 1 ? TREASURY_RIVERS_2029[chosen[0]] || {} : null;
   // נהר מאושר הוא הבחירה שאושרה בלבד: מספר או סינון שנוסף לה הוא כבר הצעה
-  const riverView = TREASURY_SHOWS_CANDIDATES_2029 || Boolean(river?.approved);
+  const riverView = TREASURY_SHOWS_CANDIDATES_2029 || treasuryRiverAccepted2029(river);
   const inRiver = riverView && filters.view === "river";
   const advanced = treasuryAdvancedCount2029(filters);
   // החלופה לקבלה: אותם תיעודים באולם אחד במקום בקיר. מוצעת רק היכן שמוצגים מועמדים.
@@ -324,8 +324,8 @@ export default function RealityTreasury2029({ page = false }) {
   const isOn = (field, value) => filters[field] === value && !(field === "family" && set);
   const toggle = (field, value) => change(field === "set" ? (set ? { set: null, family: null, meet: null, important: null, view: null } : { set: value, family: null, important: true, view: "river" })
     : { [field]: isOn(field, value) ? null : value, ...(field === "family" ? { set: null, meet: null } : {}) });
-  // בספר בוחרים מקור אחד לנהר או נושא אחד לאוצר: בחירה חדשה מחליפה את הקודמת, ולחיצה חוזרת מנקה
-  const only = (field, value) => change({ family: null, set: null, meet: null, topic: null, card: null, nums: null, mode: null, primary: null, number: null, important: null, [field]: asked[field] === value ? null : value });
+  // בספר בוחרים מקור אחד לנהר או נושא אחד לאוצר: בחירה חדשה מחליפה את הקודמת, ולחיצה חוזרת מנקה. נהר של סט נפתח בנבחרים שלו, כמו בקיר.
+  const only = (field, value) => change({ family: null, set: null, meet: null, topic: null, card: null, nums: null, mode: null, primary: null, number: null, important: field === "set" && asked.view === "river" && asked.set !== value ? true : null, [field]: asked[field] === value ? null : value });
   const medal = (key, label, name, field, value) => (
     <button key={key} type="button" className="tr29-gate" aria-pressed={isOn(field, value)} onClick={() => (filters.look === "book" ? only : toggle)(field, value)}>
       <span className="r29-medal" data-long={String(label).length > 3 || undefined}><span dir={/^\d/.test(label) ? "ltr" : undefined}>{label}</span></span>
@@ -396,11 +396,11 @@ export default function RealityTreasury2029({ page = false }) {
 
       {within}
 
-      {ready && (card || (!inRiver && !inHall && result.family) || (inRiver && river && !river.approved)) && (
+      {ready && (card || (!inRiver && !inHall && result.family) || (inRiver && river && !treasuryRiverAccepted2029(river))) && (
         <p className="tr29-paths">
           {!inRiver && !inHall && result.family?.map((n) => <NumberLink2029 key={n} value={n} dir="ltr">{n}</NumberLink2029>)}
           {card && <Link to={`/topic/${card.slug}`}>למחקר המלא של הטופיק</Link>}
-          {inRiver && river && !river.approved && <span>{river.candidate ? "נהר מועמד לאישור" : "נהר מוצע"}</span>}
+          {inRiver && river && !treasuryRiverAccepted2029(river) && <span>{river.candidate ? "נהר מועמד לאישור" : "נהר מוצע"}</span>}
         </p>
       )}
 

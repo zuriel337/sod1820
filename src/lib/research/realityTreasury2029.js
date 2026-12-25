@@ -20,14 +20,15 @@ export const TREASURY_TOPICS_2029 = Object.freeze([
     core: /מטוס|תעופה|טיסה|FZ1073/u, maybe: /נתב.ג|אל.על/u }),
 ]);
 
-// נהר 16 מאושר. 14 ולוטו מועמדים לקבלה עד צפייה בפריוויו המשולב. כל נהר אחר הוא הצעה בלבד, עד אישור ZURIEL.
+// נהר 16 מאושר, ויש לו דף משלו (approved). לוטו והסט 14 עם 45 התקבלו לציבור ב־25.12.2026 (accepted). 14 לבד ו־45 לבד מועמדים. כל נהר אחר הוא הצעה בלבד, עד אישור ZURIEL.
 export const TREASURY_RIVERS_2029 = Object.freeze({
-  "family:16": Object.freeze({ approved: "/#river16" }), "family:14": Object.freeze({ candidate: true }), "topic:lotto": Object.freeze({ candidate: true }),
-  "family:45": Object.freeze({ candidate: true }), "set:14-45": Object.freeze({ candidate: true }),
+  "family:16": Object.freeze({ approved: "/#river16" }), "family:14": Object.freeze({ candidate: true }), "topic:lotto": Object.freeze({ accepted: true }),
+  "family:45": Object.freeze({ candidate: true }), "set:14-45": Object.freeze({ accepted: true }),
 });
 // true בפריוויו העולם, כדי שZURIEL יראה את המועמדים ויקבל אותם. false בחבילת השחרור: לציבור מוצע רק נהר שאושר.
 export const TREASURY_SHOWS_CANDIDATES_2029 = false;
-export const treasuryRiverOffered2029 = (key, candidates = TREASURY_SHOWS_CANDIDATES_2029) => candidates || Boolean(TREASURY_RIVERS_2029[key]?.approved);
+export const treasuryRiverAccepted2029 = (river) => Boolean(river?.approved || river?.accepted);
+export const treasuryRiverOffered2029 = (key, candidates = TREASURY_SHOWS_CANDIDATES_2029) => candidates || treasuryRiverAccepted2029(TREASURY_RIVERS_2029[key]);
 // מה כתובת פותחת לציבור: הספר, האוצר ונהר שאושר. כתובת של מועמד נפתחת על אותה בחירה באוצר, ושער של נושא קיים נפתח בלי הדף החי שעוד לא עבר לכתובת שלו.
 export function admittedView2029(filters, candidates = TREASURY_SHOWS_CANDIDATES_2029) {
   if (candidates) return filters;
