@@ -35,6 +35,11 @@ test("one answer of the public library, with its own rules and without who saved
   assert.equal(spec.table, "els_records"); assert.deepEqual(spec.eq, { status: "published", visibility: "public" });
   assert.doesNotMatch(spec.select, /owner|author|visitor|positions|image/);
 });
+test("a library larger than one answer of the server is counted whole", async () => {
+  const many = Array.from({ length: 1003 }, (_, i) => row(`s${i}`, "אור", i + 1)), offsets = [];
+  const f = await publishedCiphers(async s => { offsets.push(s.offset); return many.slice(s.offset, s.offset + s.limit); }, 9e9);
+  assert.equal(f.total, 1003); assert.equal(f.leaps.length, 1003); assert.deepEqual(offsets, [0, 1000]);
+});
 test("the head of the cipher is about the cipher: its own searches of the week, and the site's trends behind it", () => {
   assert.equal(GAUGE_SCREENS.els.top, "figure"); assert.deepEqual(GAUGE_SCREENS.els.deep, ["trends", "searches"]);
   assert.match(src("components/gauges2029/RoyalGaugeTop2029.jsx"), /els_searches" \? "חיפושים בצופן השבוע"/);
