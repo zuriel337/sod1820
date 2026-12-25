@@ -77,6 +77,7 @@ test("the river keeps every item once, newest first, and undated material is not
 test("the World's room is in its address, its previous design stays reachable, and no room is dropped", () => {
   const view = read("src/components/research/WorldRealm2029.jsx");
   for (const id of ["stream", "river", "time", "series", "topics", "numbers", "community", "journeys"]) assert.match(view, new RegExp(`<Room(?: ref=\\{\\w+\\})? id="${id}"`), id);
+  for (const [, id, title] of view.matchAll(/<Room(?: ref=\{\w+\})? id="(\w+)" title="([^"]+)"/g)) assert.ok(view.includes(`${id}: ["${title}", `), `${id}: the branch and its room carry one name`);
   assert.match(view, /params\.get\("room"\)/); assert.match(view, /params\.get\("tree"\) !== "0"/);
   assert.match(view, /hidden=\{Boolean\(at\) && at !== id\}/, "a closed room is hidden, never removed: its door and its reads stay");
 });

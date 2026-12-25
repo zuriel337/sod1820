@@ -56,8 +56,8 @@ const Icon = ({ name }) => <NavigationIcon2029 name={name} size={24} />;
 const ROOMS = { stream: ["זרם המציאות", "gallery"], river: ["נהר הרמזים", "signal"], time: ["העת הזאת", "now"], series: ["סדרות ומשפחות", "hash"], topics: ["שערי הנושאים", "door"], numbers: ["מספרים וצפנים", "cipher"], community: ["הקהילה", "community"], journeys: ["מסעות", "journey"] };
 const At = React.createContext(null);
 
-const Room = React.forwardRef(function Room({ id, wide = false, branch = null, children, doors }, ref) {
-  const at = React.useContext(At), [title, icon] = ROOMS[id];
+const Room = React.forwardRef(function Room({ id, title, wide = false, branch = null, children, doors }, ref) {
+  const at = React.useContext(At), [, icon] = ROOMS[id];
   return <section ref={ref} id={`world-room-${id}`} hidden={Boolean(at) && at !== id} className="wr29-room" data-room={id} data-wide={wide || undefined} data-branch={branch || undefined} aria-labelledby={`world-room-${id}-name`}>
     <span className="r29-medal wr29-node" aria-hidden="true"><Icon name={icon} /></span>
     <h3 id={`world-room-${id}-name`}>{title}</h3>
@@ -113,40 +113,40 @@ export default function WorldRealm2029({ onSearch }) {
       <TreeWalk2029 label="מעבר בין ענפי העולם" walk={[{ id: "all", title: "כל העולם" }, ...wings]} here={room || "all"} go={go} />
     </section> : null}
     <At.Provider value={room}><div className="wr29-rooms" data-one={room ? "yes" : undefined}>{tree ? <TreeTrunk2029 /> : null}
-    <Room id="stream" wide doors={<Link to="/reality">לכל התיעודים</Link>}>
+    <Room id="stream" title="זרם המציאות" wide doors={<Link to="/reality">לכל התיעודים</Link>}>
       <div className="wr29-pictures">{part("docs", (docs) => docs.map((doc) => <Picture key={doc.id} doc={doc} />))}</div>
     </Room>
 
-    <Room id="river" branch="start" doors={<><Link to="/reality#family=16&view=river">לתיעודי משפחת 16</Link>
+    <Room id="river" title="נהר הרמזים" branch="start" doors={<><Link to="/reality#family=16&view=river">לתיעודי משפחת 16</Link>
       {treasuryRiverOffered2029("family:14") && <Link to="/reality#family=14&view=river">נהר 14, מועמד</Link>}<Link to="/reality#look=book&set=14-45&important=1&view=river">נהר 14 עם 45</Link><Link to="/reality#look=book&topic=lotto&view=river">נהר הלוטו</Link></>}>
       <div className="wr29-river"><svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true">{["is-glow", "is-bank", "is-water", "is-light", "is-light "].map((line) => <path key={line} className={line.trim()} d="M0 62C40 62 50 36 90 40S150 66 190 56S250 34 300 44" />)}</svg>
         {part("family", (family) => family.map((n, i) => <span key={n} style={{ "--i": i }}>
         <GemValue2029 value={n} className="r29-medal" data-long={n > 999 || undefined} /></span>))}</div>
     </Room>
 
-    <Room id="time" branch="end" doors={<><Link to="/#hl29-now">לכל גילויי השנה</Link><Link to="/timeline">ציר האירועים והשנים</Link></>}>
+    <Room id="time" title="העת הזאת" branch="end" doors={<><Link to="/#hl29-now">לכל גילויי השנה</Link><Link to="/timeline">ציר האירועים והשנים</Link></>}>
       <div className="wr29-time">{part("time", ([now]) => <><b dir="ltr"><GemValue2029 value={now.value} phrase={now.phrase} method={now.methodKey || now.method} /></b>
         <span><GemExpression2029 phrase={now.phrase} value={now.value} method={now.methodKey || now.method} /></span>
         <small>שנת {yearLabel2029({ calendar: "hebrew", year: currentYears2029().hebrew })}{now.method === "רגיל" ? "" : `, ${now.method}`}</small></>)}</div>
     </Room>
 
-    <Room id="series" wide doors={<><Link to="/world?view=explore">לכל המספרים והמילים</Link><Link to="/world?view=access">כל הידע בעולם</Link></>}>
+    <Room id="series" title="סדרות ומשפחות" wide doors={<><Link to="/world?view=explore">לכל המספרים והמילים</Link><Link to="/world?view=access">כל הידע בעולם</Link></>}>
       <ul className="wr29-series">{part("series", (series) => series.map((row) => <li key={row.id} id={`world-series-${row.id}`}><span>{row.name}</span>
         <span dir="ltr">{row.numbers.map((n, i) => <GemValue2029 key={n} value={n} style={{ "--g": (i / (row.numbers.length - 1)).toFixed(2) }} />)}</span></li>), "li")}</ul>
     </Room>
 
-    <Room id="topics" wide doors={<Link to="/world?view=connections">לכל הנושאים</Link>}>
+    <Room id="topics" title="שערי הנושאים" wide doors={<Link to="/world?view=connections">לכל הנושאים</Link>}>
       <nav className="wr29-gates" aria-label="שערי הנושאים">{part("topics", (topics) => topics.map((topic) => <Link key={topic.slug} to={`/topic/${encodeURIComponent(topic.slug)}`}>
         <span className="r29-medal" data-long={topic.value > 999 || undefined} aria-hidden="true">{topic.value ?? <NavigationIcon2029 name="graph" size={24} />}</span><span>{topic.name}</span></Link>))}</nav>
     </Room>
 
-    <Room ref={library} id="numbers" branch="start" doors={<><Link to="/codes">לספריית הצפנים</Link><Link to="/gematria">למחשבון</Link></>}>
+    <Room ref={library} id="numbers" title="מספרים וצפנים" branch="start" doors={<><Link to="/codes">לספריית הצפנים</Link><Link to="/gematria">למחשבון</Link></>}>
       <form className="wr29-ask" onSubmit={onSearch}><input className="r29-input" name="q" type="search" maxLength={160} required placeholder="מספר או ביטוי" aria-label="מספר או ביטוי" />
         <button className="r29-btn is-gold" type="submit">חיפוש</button></form>
       <p className="wr29-names">{show(ciphers, (items) => items.map((item) => <Link key={item.id} to={item.href}>{item.title}</Link>))}</p>
     </Room>
 
-    <Room ref={community} id="community" branch="end" doors={<><Link to="/community/chat">לשיחה</Link><Link to="/community/researchers">לחוקרים</Link></>}>
+    <Room ref={community} id="community" title="הקהילה" branch="end" doors={<><Link to="/community/chat">לשיחה</Link><Link to="/community/researchers">לחוקרים</Link></>}>
       {COLLECTIVE_READ_ADMITTED_2029 && <div className="wr29-researched" aria-live="polite">{researched === undefined ? <button type="button" className="r29-btn is-quiet" onClick={askResearched}>מה הקהילה חוקרת</button>
         : researched === null ? <CanonicalProgress compact title="קורא את המספרים שהקהילה חוקרת" />
           : <ul aria-label="מספרים שהקהילה חוקרת">{show(researched, (rows) => rows.map((row) => <li key={row.entity_ref}><GemValue2029 value={Number(row.entity_ref)} className="r29-medal"
@@ -155,7 +155,7 @@ export default function WorldRealm2029({ onSearch }) {
         <span>{item.label}</span><small><b>{item.creator}</b> {recordTimeLabel(item.arrivalAt)}</small></Link></li>), "li")}</ul>
     </Room>
 
-    <Room id="journeys" wide doors={<Link to="/world?view=explore&kind=spatial">מסע במרחב</Link>}>
+    <Room id="journeys" title="מסעות" wide doors={<Link to="/world?view=explore&kind=spatial">מסע במרחב</Link>}>
       <p className="wr29-path"><NumberLink2029 value={878} phrase="משיח" method="מילוי"><b dir="ltr">878</b><span>לתוך המילוי של משיח</span></NumberLink2029></p>
     </Room>
     </div></At.Provider>
