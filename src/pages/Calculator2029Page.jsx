@@ -40,6 +40,7 @@ import {
   pickVerifiedShareDiscovery,
 } from "../lib/research/calculator2029Viral.js";
 import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
+import CalculatorHall337 from "../components/gematria2029/CalculatorHall337.jsx";
 import { publicLaunchActionsLocked } from "../lib/publicLaunch2029.js";
 import { applySeo } from "../lib/seo.js";
 import { CALCULATOR_PRO_SEO } from "../lib/research/calculatorProSeo2029.js";
@@ -445,14 +446,6 @@ function CalculatorExperience() {
     navigate(destination.href, { state: { sodResearchIntent: "continue" } });
   };
 
-  const openHeichal = () => {
-    if (PUBLIC_READING_RELEASE) return;
-    if (!selection) return;
-    updateSelectionContext(selection, { focusOrigin: "calculator-2029" });
-    research.updateResearchContext?.({ lens: "heichal" });
-    navigate("/heichal");
-  };
-
   const openRaziel = () => {
     if (!selection || selection.resultValue == null) return;
     const numberCoreFocus = {
@@ -566,7 +559,8 @@ function CalculatorExperience() {
           {showMore ? (
             <div className="sod29-calc2029-actions is-more">
               <Link to={"/beit-midrash/" + encodeURIComponent(selection.methodKey)}>למד את השיטה</Link>
-              <button type="button" disabled={actionsLocked || PUBLIC_READING_RELEASE} onClick={openHeichal}>{PUBLIC_READING_RELEASE ? "מחקר בהיכל · בעתיד" : "חקור בהיכל"}</button>
+              <CalculatorHall337 row disabled={actionsLocked} expression={selection?.expression} methodKey={selection?.methodKey} label={selection?.methodLabel} value={selection?.resultValue}
+                returnHref={location.search ? undefined : "/gematria?" + new URLSearchParams({ q: selection?.expression || "", m: selection?.methodKey || "" })} />
               <button type="button" onClick={() => setShowCompare((value) => !value)} aria-expanded={showCompare}>
                 {showCompare ? "סגור השוואה" : "השווה"}
               </button>

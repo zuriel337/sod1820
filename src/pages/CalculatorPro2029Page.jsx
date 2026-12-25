@@ -14,6 +14,7 @@ import { FINDING_NOT_SENT, findingCardUrl, findingShareMessage } from "../lib/sh
 import MethodLens2029 from "../components/gematria2029/MethodLens2029.jsx";
 import CalculatorEqualsPreview2029 from "../components/gematria2029/CalculatorEqualsPreview2029.jsx";
 import CalculatorWordsBar2029 from "../components/gematria2029/CalculatorWordsBar2029.jsx";
+import CalculatorHall337 from "../components/gematria2029/CalculatorHall337.jsx";
 import CalculatorRoyalFront2029 from "../components/gematria2029/CalculatorRoyalFront2029.jsx";
 import CalculatorOpening2029 from "../components/gematria2029/CalculatorOpening2029.jsx";
 import CalculatorDuo2029 from "../components/gematria2029/CalculatorDuo2029.jsx";
@@ -461,14 +462,6 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
     if (!destination) return;
     setNumberDestination(destination);
     navigate(destination.href, { state: { sodResearchIntent: "continue" } });
-  };
-
-  const openHeichal = () => {
-    if (PUBLIC_READING_RELEASE) return;
-    if (!canonicalSelection) return;
-    research.updateResearchContext?.(buildCalculatorResearchContext(canonicalSelection, { focusOrigin: "calculator-pro-2029" }));
-    research.updateResearchContext?.({ lens: "heichal" });
-    navigate("/heichal");
   };
 
   const openRaziel = () => {
@@ -948,7 +941,8 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
                   {showOpening ? "סגור פתיחה" : "ראה פתיחה"}
                 </button>
                 <Link to={"/beit-midrash/" + encodeURIComponent(canonicalSelection.methodKey)}>למד את השיטה</Link>
-                <button type="button" onClick={openHeichal} disabled={actionsLocked || PUBLIC_READING_RELEASE}>{PUBLIC_READING_RELEASE ? "מחקר בהיכל · בעתיד" : "חקור בהיכל"}</button>
+                <CalculatorHall337 row disabled={actionsLocked} quick={quick && DIAMOND} point={() => register.current?.()}
+                  expression={canonicalSelection.expression} methodKey={canonicalSelection.methodKey} label={canonicalSelection.methodLabel} value={canonicalSelection.resultValue} />
                 <button type="button" className="is-raziel" onClick={openRaziel} disabled={actionsLocked}>✦ שאל את רזיאל</button>
               </div>
               <CalculatorOpening2029 selection={canonicalSelection} open={showOpening} onClose={() => setShowOpening(false)} />
