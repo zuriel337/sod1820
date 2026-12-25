@@ -2,7 +2,12 @@
 // and where it would be written. The numbers of the experiments are not here: they are computed (experiments.mjs) and shown beside this.
 // state: finds = gives a result beyond chance on new texts; holds = exact, but only counts or locates; chance = no more than chance; number = arithmetic only.
 export const STATES = { finds: "מגלה יותר מהמקרה", holds: "מונה ומאתרת במדויק", chance: "לא יותר מהמקרה", number: "חשבון, לא מחקר" };
-export const GROUPS = [["להשוות", ["compare", "formula", "census", "voices"]], ["לשאול מה חסר", ["absence", "silence"]], ["לספור ולמקם", ["sieve", "column", "vocabulary", "nth", "centre"]], ["לחפש סדר", ["steps", "edges", "span"]], ["חשבון על המניין", ["layers", "building"]]];
+// One laboratory, two sides (ZURIEL 25.12.2026): what searches the words of the Torah itself, and what calculates on the numbers that came out of them.
+export const SIDES = [
+  { id: "text", title: "חיפוש ומחקר בתורה", say: "שואלים את הכתוב עצמו: מה יש בו, מה חסר ואיפה זה עומד.", groups: [["להשוות", ["compare", "formula", "voices"]], ["לשאול מה חסר", ["absence", "silence"]], ["לספור ולמקם", ["sieve", "column", "vocabulary", "nth", "centre"]], ["לחפש סדר", ["steps", "edges"]]] },
+  { id: "number", title: "חישוב ניסיוני", say: "חשבון על מספרים שיצאו מן הכתוב. אינו שיטת גימטריה.", groups: [["מן הכתוב אל המספר", ["census", "span"]], ["חשבון על המניין", ["layers", "building"]]] },
+];
+export const GROUPS = SIDES.flatMap(side => side.groups);
 const PROC = "שיטת מחקר. מקומה ברשומת מחקר (research_objects) עם שלבים כתובים, מועמדת עד לאישור. לא כלל ולא שיטת גימטריה.";
 const OP = "פעולה על מספר. נרשמת כפעולה מספרית בתוך רשומת מחקר (numeric_op), ולעולם לא כשיטת גימטריה.";
 export const METHODS = [

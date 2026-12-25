@@ -1383,3 +1383,18 @@
 .els29-local-draft :is(label, [role="group"]) { display: flex; align-items: center; gap: .65rem; }
 .els29-local-draft [role="group"] { flex-wrap: wrap; }
 .els29-local-draft input { flex: none; }
+
+/* Private research beside the search of the cipher: the switch of the calculator (CalculatorPrivate337.jsx, privacy.js), on one line without a frame. */
+.els29-native-query .private337{grid-column:1/-1;order:3;display:flex;justify-content:center}
+.els29-native-query .private337 button{display:inline-flex;align-items:center;gap:10px;min-block-size:44px;max-inline-size:100%;margin:0;padding:0 4px;border:0;background:none;color:var(--s29-ink);text-align:start;cursor:pointer}
+.els29-native-query .private337-mark{display:inline-flex;flex:none;color:var(--s29-accent-text)}
+.els29-native-query .private337-text{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;min-inline-size:0}
+.els29-native-query .private337-text b{font:600 15px/1.35 var(--s29-font-ui,inherit)}
+.els29-native-query .private337-text small{color:var(--s29-muted);font:400 13px/1.35 var(--s29-font-ui,inherit)}
+.els29-native-query .private337 i{position:relative;flex:none;inline-size:36px;block-size:20px;border:1px solid var(--s29-line-strong);border-radius:999px}
+.els29-native-query .private337 i::after{content:"";position:absolute;inset-block-start:3px;inset-inline-start:3px;inline-size:12px;block-size:12px;border-radius:50%;background:var(--s29-muted);transition:inset-inline-start .18s}
+.els29-native-query .private337[data-on] i{border-color:var(--s29-brand-gold)}
+.els29-native-query .private337[data-on] i::after{inset-inline-start:19px;background:var(--s29-brand-gold)}
+.els29-native-query .private337 button:focus-visible{outline:2px solid var(--s29-focus-ring);outline-offset:-1px}
+@media (prefers-reduced-motion:reduce){.els29-native-query .private337 i::after{transition:none}}
+@media (forced-colors:active){.els29-native-query .private337 i::after{background:ButtonText}}

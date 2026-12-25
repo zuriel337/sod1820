@@ -84,7 +84,7 @@ function Reading({ part }) {
   const scan = page => <button type="button" className="arr29-page" onClick={() => setLeaf(page)} aria-label={`עמוד ${page} בצילום הדפוס`}>עמוד {page}</button>;
   const passages = data?.items?.map(item => ({ id: item.id, name: item.open, page: item.page })) || data?.pages?.map(item => ({ id: `p${item.page}`, name: item.title.replace(/^(?:חתימת )?מגדל עוז · /, ""), page: item.page })) || [];
   const head = <header className="arr29-head"><JourneyReturn2029 behind={behind} /><Steps2029 label="חלקי הספר" back={back} next={next} last="סוף הספר"><Link className="arr29-crumb" to={AHAVAT_BOOK_PATH} state={behind}>אהבת תורה</Link></Steps2029><h1 className="arb29-title">{title}</h1><p>{ahavatPartLine(part)}</p>
-      <div className="arb29-actions"><button type="button" className="r29-btn" onClick={() => setLeaf(part.from)}>לראות את הדפוס</button></div><HallRow2029 url={url} title={`${title} · אהבת תורה`} image={AHAVAT_BOOK_METADATA.image} entityId={`book:ahavat-torah:${part.id}`} surface="book-part" shareLabel={isPortion(part) ? "הפרשה" : "הפרק"} /></header>;
+      <div className="arb29-actions"><button type="button" className="r29-btn" onClick={() => setLeaf(part.from)}>לראות את הדפוס</button><HallRow2029 url={url} title={`${title} · אהבת תורה`} image={AHAVAT_BOOK_METADATA.image} entityId={`book:ahavat-torah:${part.id}`} surface="book-part" shareLabel={isPortion(part) ? "הפרשה" : "הפרק"} /></div></header>;
   return <Sod2029Shell wide surface="books" introVariant="none" title={title}><div className="arb29 arr29 arr29-read" dir="rtl" style={royalRoomVars(use2029Palette())}>
     <div className="arr29-body" data-steps-home>
       {head}
