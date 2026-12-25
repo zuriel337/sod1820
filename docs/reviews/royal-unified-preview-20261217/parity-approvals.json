@@ -274,6 +274,19 @@
       "token": "name:עלות AI",
       "to": "name:עלות בינה",
       "where": ["/admin"]
+    },
+    {
+      "kind": "renamed",
+      "token": "button:מחשבון מלא",
+      "to": "button:מלא",
+      "where": "everywhere"
+    },
+    {
+      "kind": "removed",
+      "token": "button:חלונית המספר",
+      "where": "everywhere",
+      "decisionId": "5530e3b9-9c6a-4741-8731-2761d9dc4230",
+      "approvedBy": "ZURIEL"
     }
   ]
 }
