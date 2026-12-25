@@ -20,8 +20,8 @@ export default function NumberStructures2029({expression, methodKey, value, isWo
   const word = selected.map(c => c.text).join('')
   const cuts = model.kind === 'triangle' ? model.cuts.filter(c => FIRST_CUTS.includes(c.name)) : model.cuts
   const toggle = id => setIds(list => list.includes(id) ? list.filter(x => x !== id) : [...list, id])
-  return <section className="structures337" aria-label="מבנים וחתכים" data-kind={model.kind} data-dense={model.width > 7 || undefined}>
-    <h4><MethodSymbol methodKey={methodKey}/> מבנים</h4>
+  const title = <><MethodSymbol methodKey={methodKey}/> מבנים</>
+  const view = <>
     {shapes && <div className="shapes337" role="group" aria-label="צורת המבנה">{SHAPES.map(([key, title]) =>
       <button type="button" key={title} aria-pressed={shape === key} onClick={() => { setShape(key); setIds([]) }}>{title}</button>)}</div>}
     <div className="cells337">{model.line.map((line, i) => <div className="row337" key={i}>
@@ -42,5 +42,9 @@ export default function NumberStructures2029({expression, methodKey, value, isWo
         <button type="button" onClick={() => setIds([])}>כל הביטוי</button>
       </div>
     </>}</div>
+  </>
+  // A method that already draws its own rows above keeps its cuts one press away, so the letters are not shown twice.
+  return <section className="structures337" aria-label="מבנים וחתכים" data-kind={model.kind} data-dense={model.width > 7 || undefined}>
+    {shapes ? <><h4>{title}</h4>{view}</> : <details className="fold337"><summary>{title} וחתכים</summary>{view}</details>}
   </section>
 }
