@@ -12,7 +12,6 @@ import { availableNowLenses, buildNowEntries, defaultNowLens, latestRunAt, NOW_L
 import { NowPinnedMessage2029, NowSourceEmpty2029, NowSourcePicker2029 } from "./NowRoyalCenter2029.jsx";
 import BuildingSignupNote2029 from "./BuildingSignupNote2029.jsx";
 import RoyalGaugeSlot2029 from "../gauges2029/RoyalGaugeSlot2029.jsx";
-import { NOW_DESIGNS, chooseNowDesign337, nowDesign337 } from "./nowDesignPreview2029.js";
 import { numberExpressionFocusHref } from "../../lib/research/numberExpressionFocus.js";
 import ShareActions from "../ShareActions.jsx";
 import { SHARE_SITE } from "../../lib/share.js";
@@ -349,8 +348,6 @@ function SourceThread({ thread, onOpen, feed, timeMode, onSource }) {
 
 // ZURIEL 337, 25.12.2026 "הדופק החי": what stands above the publications folds into one line each, so the new publications are on the first screen. Nothing was taken out:
 // the pinned message opens whole, and the sources, the order, the lenses, the series and the media stand together behind one control.
-const PULSE_HEIGHT = Object.freeze({ thread: "88px", dome: "162px", river: "72px" });
-const RIVER_SEATS = Object.freeze({ 1: 1, 4: 2, 7: 3 });
 function PinnedFold({ title, note, children }) {
   return <details className="now337-pin"><summary><span className="now337-pin-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 18h16M4.5 15L3 7l5.5 4L12 5l3.5 6L21 7l-1.5 8z" /></svg></span><strong>{title}</strong>{note ? <small>{note}</small> : null}</summary>{children}</details>;
 }
@@ -411,24 +408,20 @@ export default function NowPublications2029({ feed, onOpen, timeMode, compact = 
   const threadsView = view === "sources" && !sourceKey && !secondaryActive && !media;
   const threads = useMemo(() => threadsView ? nowSourceThreads(shown) : [], [threadsView, shown]);
 
-  const [design, setDesign] = useState(nowDesign337);
   const stream = useMemo(() => {
     const item = allModels.filter(model => model.sourceKey === "site:reality").sort((a, b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0))[0];
     return { reality: item ? { source: "site:reality", title: item.title, at: item.at, thumb: item.thumb || (item.image ? item.mediaHref : null) } : null, posts: allModels.some(model => model.sourceKey === "site:posts") ? "site:posts" : null };
   }, [allModels]);
   const toSource = id => { setSourceKey(id); setCount(PAGE); };
-  const pulse = (at = null) => <RoyalGaugeSlot2029 key={design} screen="now" design={design} height={PULSE_HEIGHT[design]} at={at} stream={stream} onSource={toSource} onGo={onOpen} />;
-  const riverSeat = i => design === "river" && RIVER_SEATS[i] ? <li key={`pulse-${i}`} className="now337-seat">{pulse(RIVER_SEATS[i])}</li> : null;
   const order = chosenSource ? chosenSource.label : secondaryActive ? "מסונן" : view === "sources" ? "לפי מקורות" : "לפי זמן", fresh = chosenSource || secondaryActive ? 0 : feed?.newCount || 0;
 
-  return <section className="sod29-nowpub is-royal is-pulse337 r29" data-now-design={design} aria-label="פרסומים" aria-busy={initialLoading || additionalLoading}>
-    <p className="now337-choice" role="group" aria-label="חלופות לבחירה, בפריוויו בלבד">{NOW_DESIGNS.map(([n, id, name]) => <button key={id} type="button" aria-pressed={design === id} onClick={() => { chooseNowDesign337(id); setDesign(id); }}>{n}. {name}</button>)}</p>
-    {pulse()}
+  return <section className="sod29-nowpub is-royal is-pulse337 r29" aria-label="פרסומים" aria-busy={initialLoading || additionalLoading}>
+    <RoyalGaugeSlot2029 screen="now" stream={stream} onSource={toSource} onGo={onOpen} />
     {pinned ? <PinnedFold title={pinned.central.postTitle || pinned.central.title || "הפוסט הנעוץ"} note="נעוץ"><NowPinnedMessage2029 pinned={pinned} onOpen={href => { feed?.see?.(pinned.model.row); onOpen?.(href); }} /></PinnedFold>
       : todayBand ? <PinnedFold title={todayBand.title} note={todayBand.groups.map(group => group.value).join(", ")}><TodayBand band={todayBand} /></PinnedFold> : null}
     <div className="now337-bar">
       <details className="now337-order">
-        <summary><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4" /></svg><span>{order}</span></summary>
+        <summary aria-label={`סדר וסינון: ${order}`}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4" /></svg><span>{order}</span></summary>
         <div className="now337-fold">
           <NowSourcePicker2029 choices={sourceChoices} value={sourceKey} onChange={pick(setSourceKey)} total={models.length} onOpen={onOpen} />
           {!sourceKey ? <div className="sod29-nowpub-view r29" role="group" aria-label="תצוגת העדכונים" data-now-view={view}>
@@ -450,7 +443,9 @@ export default function NowPublications2029({ feed, onOpen, timeMode, compact = 
         </div>
       </details>
       {chosenSource || secondaryActive ? <button type="button" className="now337-clear" onClick={clear}>הצג הכול</button> : null}
-      <span className="now337-state" role="status">{initialLoading ? "טוען פרסומים…" : additionalLoading ? "קורא עוד פרסומים…" : fresh ? `${fresh} חדשים` : ""}</span>
+      {/* Always here, whether the pulse answered or not. */}
+      <a className="now337-stats" href="/stats" onClick={e => { if (onOpen && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) { e.preventDefault(); onOpen("/stats"); } }}>סטטיסטיקה</a>
+      <span className="now337-state" role="status" data-busy={initialLoading || additionalLoading ? "" : undefined}>{initialLoading ? "טוען פרסומים…" : additionalLoading ? "קורא עוד פרסומים…" : fresh ? `${fresh} חדשים` : ""}</span>
     </div>
     {sourceKey === "channel:site-news" && <SiteNewsHistory />}
 
@@ -466,7 +461,7 @@ export default function NowPublications2029({ feed, onOpen, timeMode, compact = 
         {models.length && (activeLens !== "all" || secondaryActive || sourceKey) ? <> <button type="button" className="sod29-nowpub-link" onClick={clear}>הצג הכול</button></> : null}</p> : null}
 
     {threadsView && threads.length
-      ? <ul className="sod29-nowpub-threads" data-now-threads="true">{threads.map((thread, i) => <React.Fragment key={thread.id}>{riverSeat(i)}<SourceThread thread={thread} onOpen={onOpen} feed={feed} timeMode={timeMode} onSource={(id, total = PAGE) => { setSourceKey(id); setCount(Math.max(PAGE, total)); }} /></React.Fragment>)}</ul>
+      ? <ul className="sod29-nowpub-threads" data-now-threads="true">{threads.map(thread => <SourceThread key={thread.id} thread={thread} onOpen={onOpen} feed={feed} timeMode={timeMode} onSource={(id, total = PAGE) => { setSourceKey(id); setCount(Math.max(PAGE, total)); }} />)}</ul>
       : wide
       ? <div className="sod29-nowpub-split">
         <ul className="sod29-nowpub-list">{visibleEntries.map(entry => {
@@ -477,10 +472,10 @@ export default function NowPublications2029({ feed, onOpen, timeMode, compact = 
         {shown.length ? <WideDetail model={selected} onOpen={onOpen} feed={feed} timeMode={timeMode} autoPlay={playId === selected?.id} onSource={sourceKey ? null : pick(setSourceKey)} /> : null}
       </div>
       : <ul className="sod29-nowpub-list">
-        {visibleEntries.flatMap((entry, i) => {
+        {visibleEntries.map(entry => {
           const row = model => <Row key={model.id} model={model} onOpen={onOpen} feed={feed} timeMode={timeMode} onSource={sourceKey ? null : pick(setSourceKey)} />;
-          return [riverSeat(i), entry.kind === "run" ? <RunGroup key={entry.id} entry={entry}>{entry.models.map(row)}</RunGroup>
-            : entry.kind === "box" ? <BoxGroup key={entry.id} entry={entry}>{entry.models.map(row)}</BoxGroup> : row(entry.model)];
+          return entry.kind === "run" ? <RunGroup key={entry.id} entry={entry}>{entry.models.map(row)}</RunGroup>
+            : entry.kind === "box" ? <BoxGroup key={entry.id} entry={entry}>{entry.models.map(row)}</BoxGroup> : row(entry.model);
         })}
       </ul>}
     {!(threadsView && threads.length) && count < entries.length ? <button type="button" className="sod29-action sod29-nowpub-more-btn" onClick={() => setCount(n => n + PAGE)}>עוד · {visibleCount} מתוך {shown.length}</button> : null}

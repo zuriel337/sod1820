@@ -1,4 +1,4 @@
-/* The living pulse at the head of "עכשיו" (ZURIEL 337, 25.12.2026). Three designs of one component: a thread, a dome, and measures inside the river of the publications.
+/* The living pulse at the head of "עכשיו" (ZURIEL 337, 25.12.2026). One line, and under it the measures as lights on a thread.
    No box and no fill behind a measure: sapphire night, gold line, light. Colours are the roles of .rg29. Every height is fixed before the answer arrives. */
 .np337{position:relative;inline-size:100%;min-inline-size:0;direction:rtl;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 :is(#rg29 #rg29-seat,.np337 button){margin:0;border:0!important;background:none!important;box-shadow:none!important;font-family:var(--s29-font-ui,inherit);letter-spacing:normal;color:var(--rg-ink);cursor:pointer}
@@ -14,15 +14,13 @@
 .np337-under{font-size:14px;line-height:1.35;color:var(--rg-soft);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;overflow-wrap:anywhere}
 .np337-under time{color:var(--rg-ink)}
 .np337-step{display:inline-flex;align-items:center;justify-content:center;gap:2px;min-inline-size:44px;block-size:44px;padding:0}
-.np337-step svg{flex:none;fill:none;stroke:var(--rg-soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.np337-step small{font-size:14px;color:var(--rg-soft);white-space:nowrap}
-.np337-step:hover svg{stroke:var(--rg-ink)}.np337-step:hover small{color:var(--rg-ink)}
+.np337-step svg{flex:none;fill:none;stroke:var(--rg-soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.np337-step:hover svg{stroke:var(--rg-ink)}
 .np337.is-empty.is-empty{display:grid;grid-template:1fr/1fr;place-items:center;block-size:100%}.np337.is-empty a{color:var(--s29-accent-text)}
 .np337.is-waiting.is-waiting{display:grid;grid-template:1fr/1fr;align-items:center;block-size:100%}.np337.is-waiting i{block-size:1px;background:linear-gradient(90deg,transparent,var(--rg-gold),transparent);opacity:.6}
 
-/* 1 · the thread: one line, and under it the measures as lights on a thread */
-.np337[data-now-pulse=thread]{display:grid;grid-template-columns:minmax(0,1fr) 44px;grid-template-rows:62px 26px}
-[data-now-pulse=thread] .np337-measure{block-size:62px}
-[data-now-pulse=thread] .np337-hands{display:grid;place-items:center}
+.np337{display:grid;grid-template-columns:minmax(0,1fr) 44px;grid-template-rows:62px 26px}
+.np337 .np337-measure{block-size:62px}
+.np337 .np337-hands{display:grid;place-items:center}
 .np337-thread{grid-column:1/-1;position:relative;display:flex;justify-content:space-between}
 .np337-thread::before{content:"";position:absolute;inset-inline:4%;inset-block-start:50%;block-size:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--rg-gold) 55%,transparent) 12% 88%,transparent)}
 .np337-thread button{position:relative;flex:1 1 0;min-inline-size:24px;block-size:26px;padding:0;display:grid;place-items:center}
@@ -31,37 +29,14 @@
 .np337-thread button[aria-pressed=true] i{inline-size:26px;background:var(--rg-channel);box-shadow:0 0 0 3px var(--s29-page),0 0 16px 2px color-mix(in srgb,var(--rg-flare) 40%,transparent)}
 .np337-thread button[aria-pressed=true] i::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--rg-flare);transform-origin:100% 50%}
 
-/* 2 · the dome: the measures are lamps on one arc that turns under a still top */
-.np337[data-now-pulse=dome]{display:grid;justify-items:center;grid-template-rows:122px 40px;overflow:hidden}
-.np337-dome{position:absolute;inset-inline-start:50%;inset-block-start:16px;inline-size:0;block-size:0;--r:max(230px,min(50vw,420px))}
-.np337-arc{position:absolute;inset-block-start:0;inset-inline-start:calc(var(--r)*-1);inline-size:calc(var(--r)*2);block-size:calc(var(--r)*2);border-radius:50%;border:1px solid color-mix(in srgb,var(--rg-gold) 62%,transparent);
-  background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--rg-blue) 38%,transparent),transparent 34%);mask:linear-gradient(black,transparent 34%)}
-.np337-dome i{position:absolute;inset-block-start:-4px;left:-4px;inline-size:8px;block-size:8px;border-radius:50%;background:var(--rg-blue);transform-origin:4px calc(var(--r) + 4px);transform:rotate(var(--turn));opacity:calc(1 - var(--far)*.8)}
-.np337-dome i[data-top]{background:var(--rg-flare);opacity:1;box-shadow:0 0 0 5px color-mix(in srgb,var(--rg-flare) 22%,transparent),0 0 26px 7px color-mix(in srgb,var(--rg-flare) 46%,transparent)}
-[data-now-pulse=dome] :is(.np337-measure,.np337-hands){position:relative;z-index:1}
-[data-now-pulse=dome] .np337-measure{inline-size:auto;max-inline-size:100%;block-size:88px;align-self:end;justify-content:center;gap:16px}
-[data-now-pulse=dome] .np337-mark{inline-size:auto}[data-now-pulse=dome] .np337-head{flex-direction:column;align-items:flex-start;gap:3px}
-[data-now-pulse=dome] .np337-head bdi{font-size:42px;letter-spacing:-.01em}[data-now-pulse=dome] .np337-mark .rg29-svg{--size:min(58px,calc(100px/var(--ratio)))}
-[data-now-pulse=dome] .np337-hands{inline-size:100%;display:grid;grid-template-columns:1fr 44px 1fr}[data-now-pulse=dome] .is-back{justify-self:start}[data-now-pulse=dome] .is-next{justify-self:end}[data-now-pulse=dome] .is-pause{grid-column:2;grid-row:1}
-[data-now-pulse=dome] .is-back{grid-column:1}[data-now-pulse=dome] .is-next{grid-column:3}
-
-/* 3 · in the river: a measure is one more light on the thread of the publications */
-.np337[data-now-pulse=river] .np337-hands{flex:none;margin-inline-start:4px}
-.np337[data-now-pulse=river]{display:flex;align-items:center;block-size:72px;padding-inline-start:34px}
-.np337[data-now-pulse=river]::before{content:"";position:absolute;inset-inline-start:4px;inset-block-start:50%;inline-size:34px;block-size:1px;background:linear-gradient(to left,var(--rg-gold),transparent)}
-[data-now-pulse=river] .np337-measure{flex-direction:row-reverse;justify-content:space-between;block-size:72px}
-[data-now-pulse=river] .np337-head bdi{font-size:25px}[data-now-pulse=river] .np337-mark{inline-size:auto}
-
-@media (max-width:350px){.np337-measure{gap:9px}.np337-mark{inline-size:68px}.np337-mark .rg29-svg{--size:min(40px,calc(68px/var(--ratio)))}.np337-head bdi{font-size:25px}.np337-head b{font-size:15px}.np337-under{font-size:13px}[data-now-pulse=dome] .np337-head bdi{font-size:34px}[data-now-pulse=dome] .np337-mark .rg29-svg{--size:min(48px,calc(82px/var(--ratio)))}}
-@media (min-width:981px){.np337[data-now-pulse=thread]{max-inline-size:620px;margin-inline:auto}}
+@media (max-width:350px){.np337-measure{gap:9px}.np337-mark{inline-size:68px}.np337-mark .rg29-svg{--size:min(40px,calc(68px/var(--ratio)))}.np337-head bdi{font-size:25px}.np337-head b{font-size:15px}.np337-under{font-size:13px}}
+@media (min-width:981px){.np337{max-inline-size:620px;margin-inline:auto}}
 @media (prefers-reduced-motion:no-preference){
   .sod29-root:not([data-frame-reduced-motion="true"]) .np337 .np337-measure{animation:np337-in 520ms cubic-bezier(.2,.7,.2,1) backwards;--from:-26px}
   .sod29-root:not([data-frame-reduced-motion="true"]) .np337 .np337-measure[data-way=back]{--from:26px}
-  .sod29-root:not([data-frame-reduced-motion="true"]) .np337-dome i{transition:transform 760ms cubic-bezier(.3,.7,.2,1),opacity 760ms}
   .sod29-root:not([data-frame-reduced-motion="true"]) .np337-thread i[data-run]::before{animation:np337-fill var(--ms) linear}
   .sod29-root:not([data-frame-reduced-motion="true"]) .np337.is-waiting i{animation:rg29-beat 1.8s ease-in-out infinite}
 }
 @keyframes np337-in{from{opacity:0;transform:translateX(var(--from))}}
 @keyframes np337-fill{from{transform:scaleX(0)}}
-@media (forced-colors:active){.np337-thread i,.np337-dome i{background:CanvasText}.np337-thread button[aria-pressed=true] i::before,.np337-dome i[data-top]{background:Highlight}}
-@media (max-width:350px){.np337[data-now-pulse=river]{padding-inline-start:26px}[data-now-pulse=river] .np337-mark .rg29-svg{--size:min(34px,calc(52px/var(--ratio)))}[data-now-pulse=river] .np337-head{gap:6px}[data-now-pulse=river] .np337-head bdi{font-size:22px}}
+@media (forced-colors:active){.np337-thread i{background:CanvasText}.np337-thread button[aria-pressed=true] i::before{background:Highlight}}

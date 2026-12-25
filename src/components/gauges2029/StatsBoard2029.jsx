@@ -10,7 +10,6 @@ import { gaugeNote, gaugeSentence, he } from "./gaugeModels2029.js";
 import { evaluateS4Capability } from "../../lib/spatial/gpuCapability.js";
 import { isAnon, onAnonChange } from "../../lib/privacy.js";
 import { numberExpressionFocusHref } from "../../lib/research/numberExpressionFocus.js";
-import { use2029Shell } from "../experience2029/Sod2029Shell.jsx";
 import "./royalGauges2029.css";
 import "./statsBoard2029.css";
 
@@ -43,9 +42,6 @@ function Asked({ trends }) {
 }
 
 export default function StatsBoard2029({ readers, onState = null }) {
-  // PREVIEW ONLY (337): a link with ?now337=1..3 opens "עכשיו" by itself. It leaves with the choice.
-  const { openAttention } = use2029Shell(), openNow = useRef(openAttention); openNow.current = openAttention;
-  useEffect(() => { if (/[?&]now337=/.test(window.location.search)) openNow.current?.(); }, []);
   const { facts, waiting } = useGaugeFacts("stats", { readers, open: true }), [hidden, setHidden] = useState(isAnon), [hall, setHall] = useState(false);
   useEffect(() => onAnonChange(setHidden), []);
   const f = facts, any = Boolean(f && (f.searches || f.trends || f.findings || f.clock || waiting.length));

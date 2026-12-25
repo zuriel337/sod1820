@@ -42,4 +42,6 @@ test("opening the sheet costs the two reads of the statistics page; the drawing 
 test("the sheet keeps every tool of the stream, in one fold, and the publications start under one line of the pulse", async () => {
   const sheet = await read("experience2029/NowPublications2029.jsx"), fold = sheet.slice(sheet.indexOf("now337-order"), sheet.indexOf("</details>", sheet.indexOf("now337-order")));
   for (const tool of ["NowSourcePicker2029", "הכול · כרונולוגי", "לפי מקורות", "סדרה", "מדיה"]) assert.ok(fold.includes(tool), tool);
+  const bar = sheet.slice(sheet.indexOf("now337-bar"), sheet.indexOf("now337-state")).replace(fold, "");
+  assert.match(bar, /<a className="now337-stats" href="\/stats"/, "the way to all the statistics stands in the bar, and does not wait for the pulse");
 });
