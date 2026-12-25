@@ -3,7 +3,7 @@ import { OWNER_HALL } from "../lib/publicLaunch2029.js";
 import { methodLabel } from "../lib/gematria.js";
 import { useAuth } from "../lib/AuthContext.jsx";
 import React, { useEffect, useMemo, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigationType } from "react-router-dom";
 import Sod2029Shell, { FrameState, use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
 import { fetchEntityHubProjection } from "../lib/research/entityHubProjection.js";
@@ -508,6 +508,11 @@ export function RoyalHeichalPreview({canonical=false}) {
   React.useLayoutEffect(()=>{
     if(lab && sourceEntry)window.scrollTo({top:0,behavior:"instant"});
   },[lab,sourceEntry]);
+  // A room that is entered from the façade opens at its head; the way back keeps the place that was left.
+  const moved = useNavigationType();
+  React.useLayoutEffect(()=>{
+    if(id20 && moved==="PUSH" && !location.state?.returned)window.scrollTo({top:0,behavior:"instant"});
+  },[id20]); // eslint-disable-line react-hooks/exhaustive-deps
   const openResult = (selected, drawer) => {
     if (!selected) return;
     const id = String(selected.resultValue);

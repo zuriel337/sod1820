@@ -70,6 +70,8 @@ test("the families of the Hall have an order: the royal tools with the two calcu
   assert.ok(!hall.roomOpen("calculator", { lock_gematria: closed })); assert.equal(hall.HALL_ROOMS.trials.follows, "product:hall:methods"); assert.equal(hall.HALL_ROOMS.trials.availability, hall.HALL_ROOMS.methods.availability);
   const page = read("src/components/heichal/royal20/Hall.jsx"), at = ["<RoyalTools ", "<Portals open", "<TrialTools "].map(x => page.indexOf(x)); assert.ok(at[0] > 0 && at[0] < at[1] && at[1] < at[2]);
   assert.match(read("src/components/heichal/royal20/HomeEntrance.jsx"), /!w\.personal&&!w\.trial/);
+  // a tool that is entered from the façade opens at its head, and only the way back keeps the place
+  assert.match(read("src/pages/Heichal2029Page.jsx"), /if\(id20 && moved==="PUSH" && !location\.state\?\.returned\)window\.scrollTo\(\{top:0,behavior:"instant"\}\);\s*\},\[id20\]\)/);
 });
 test("the home page has one entrance to the Hall: the open rooms, the plain way and the walk with the sign of the journey", () => {
   const home = read("src/components/heichal/royal20/HomeEntrance.jsx");

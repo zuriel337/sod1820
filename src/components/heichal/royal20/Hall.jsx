@@ -96,7 +96,7 @@ export default function Hall({go,openWorkspace}){
  const row=r=><button data-action-id="hall.room" key={r.id} className="line21" data-room-id={r.id} onClick={()=>select(wingOf(r),r)}>{alcove(r)||emblem(r.icon)}<b>{r.title}{badge(r)}<small>{r.summary}</small><HallWords lit={lit} rooms={[r]}/></b><HallLight lit={lit} rooms={[r]} at="sign"/><Arrow/></button>
  const beside=room?listed(open.find(w=>w.id===wing.id),locks):[]
  // The way back stands between the neighbours of a room; a room that is alone in its wing has only the way back.
- const home=<button data-action-id="hall.return" className="return21" onClick={()=>select(back)}>חזרה אל {back?back.title:'היכל המחקר'}</button>
+ const upTo=back?back.title:'היכל המחקר',home=<button data-action-id="hall.return" className="return21" onClick={()=>select(back)}>חזרה אל {upTo}</button>
  if(direct)return <Navigate replace to={direct} state={state}/>
  const up=<button data-action-id="hall.crumb" onClick={()=>select()}>{!room&&<Icon name="back" size={16}/>}היכל המחקר</button>
  return <>{books&&<React.Suspense fallback={<div className="src-wait"/>}><Sources title={wing.title} up={up} state={state}/></React.Suspense>}
