@@ -57,7 +57,7 @@ test('approved cipher and calculator routes each mount their section statistics 
  assert.match(library,/\{cipherList \? <SectionPulseSlot2029 weekly section="els" \/> : null\}/,
   'the library shows the weekly count only on cipher collection pages');
  const els=fs.readFileSync('src/pages/Els2029Page.jsx','utf8');
- assert.equal((els.match(/^    <SectionPulseSlot2029 weekly section="els" \/>$/gm)||[]).length,1,'the saved and unified cipher views retain the weekly count');
+ assert.equal((els.match(/^    <RoyalGaugeSlot2029 screen="els" \/>$/gm)||[]).length,1,'the saved and unified cipher views retain the weekly count');
 });
 
 
