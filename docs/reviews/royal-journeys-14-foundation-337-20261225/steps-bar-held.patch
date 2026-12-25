@@ -1,0 +1,107 @@
+--- a/src/components/journeys2029/JourneysApp2029.jsx
++++ b/src/components/journeys2029/JourneysApp2029.jsx
+@@ -2,6 +2,7 @@
+ import RoyalSheet2029 from "../experience2029/RoyalSheet2029.jsx";
+ import ElsOperationMeter2029 from "../experience2029/ElsOperationMeter2029.jsx";
+ import StationArt2029 from "./StationArt2029.jsx";
++import Steps2029 from "../heichal/Steps2029.jsx";
+ import {
+   ARTS, HOUSES, artFits, JOURNEY_KINDS, MARKS, PUBLISH_REASONS, STATION_TYPES, TONES, editStation, journeyHref, makeStation, moveStation,
+   journeyHouse, myJourneysHref, parseJourneysPath, parseRoyalContinueId, publishCheck, removeStation, royalContinueId, setHouse, setStationStyle,
+@@ -78,7 +79,7 @@
+ 
+ function Chamber({ station, index, engine, current, onContinue, showPrivate = false, shareSlug = null }) {
+   return <li className="j29-chamber" data-n={index + 1} data-size={station.representation?.size || "normal"} data-current={current || undefined}
+-    id={`${STATION_ANCHOR}${station.station_key}`} tabIndex={current ? -1 : undefined} aria-current={current ? "location" : undefined}>
++    id={`${STATION_ANCHOR}${station.station_key}`} tabIndex={-1} aria-current={current ? "location" : undefined}>
+     <div className="j29-chamber-head">
+       <h3 className="j29-chamber-title">{station.label_key}</h3>
+       <span className="j29-chip">{STATION_TYPES[station.entity_type]?.label || station.entity_type}</span>
+@@ -95,7 +96,47 @@
+   </li>;
+ }
+ 
+-export function JourneyReading({ title, summary, stations, engine, house, meta = null, actions = null, onContinue = null, showPrivate = false, currentKey = null, before = null, shareSlug = null }) {
++// Between the stations: the Hall's one bar (Steps2029, ZURIEL 25.12.2026: one language of navigation in books, chapters and journeys).
++// Back stands on the right, forward on the left, the arrow keys do the same, and each side names the station it leads to.
++// The bar follows the station in view; a press brings the next one to view, focuses it and puts its own address in the page.
++function StationSteps({ stations, at, onGo }) {
++  const i = Math.max(0, stations.findIndex((s) => s.station_key === at));
++  const side = (s) => s && { title: s.label_key || s.entity_ref, go: () => onGo(s.station_key) };
++  return <div className="j29-steps" data-steps-home="">
++    <Steps2029 label="מעבר בין תחנות" back={side(stations[i - 1])} next={side(stations[i + 1])} first="תחילת המסע" last="סוף המסע">
++      <span className="j29-steps-at">{i + 1} מתוך {stations.length}</span>
++    </Steps2029>
++  </div>;
++}
++
++function useStationInView(stations, start, enabled) {
++  const [at, setAt] = useState(start || stations[0]?.station_key || null);
++  useEffect(() => { if (start) setAt(start); }, [start]);
++  useEffect(() => {
++    if (!enabled || typeof IntersectionObserver !== "function") return undefined;
++    const io = new IntersectionObserver((entries) => {
++      const seen = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
++      if (seen) setAt(seen.target.id.slice(STATION_ANCHOR.length));
++    }, { rootMargin: "-35% 0px -55% 0px" });
++    for (const s of stations) { const el = document.getElementById(`${STATION_ANCHOR}${s.station_key}`); if (el) io.observe(el); }
++    return () => io.disconnect();
++  }, [stations, enabled]);
++  const go = useCallback((key) => {
++    const el = document.getElementById(`${STATION_ANCHOR}${key}`);
++    if (!el) return;
++    setAt(key);
++    const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
++    el.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
++    el.focus({ preventScroll: true });
++    // The station's own address, in place: no new history entry, and the router's state stays as it was.
++    window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}#${STATION_ANCHOR}${encodeURIComponent(key)}`);
++  }, []);
++  return [at, go];
++}
++
++export function JourneyReading({ title, summary, stations, engine, house, meta = null, actions = null, onContinue = null, showPrivate = false, currentKey = null, before = null, shareSlug = null, steps = false }) {
++  const stepping = steps && stations.length > 1;
++  const [at, goStation] = useStationInView(stations, currentKey, stepping);
+   return <article className="j29-house" data-house={house || houseOf(stations)}>
+     {before}
+     <header className="j29-head">
+@@ -108,6 +149,7 @@
+       {stations.map((s, i) => <Chamber key={s.station_key || i} station={s} index={i} engine={engine} onContinue={onContinue} showPrivate={showPrivate}
+         current={Boolean(currentKey) && s.station_key === currentKey} shareSlug={shareSlug} />)}
+     </ol>
++    {stepping ? <StationSteps stations={stations} at={at} onGo={goStation} /> : null}
+   </article>;
+ }
+ 
+@@ -159,7 +201,7 @@
+   return <>
+     <ElsOperationMeter2029 phase={phase} />
+     <JourneyReading title={state.title} summary={state.summary} stations={state.stations} engine={engine} house={journeyHouse(state, state.stations)}
+-      currentKey={currentKey} before={<ReturnRow back={back} go={go} />} shareSlug={state.slug || slug}
++      currentKey={currentKey} before={<ReturnRow back={back} go={go} />} shareSlug={state.slug || slug} steps
+       meta={<>{state.author_name ? <span>מאת {state.author_name}</span> : null}<span>{state.stations.length} תחנות</span>
+         {state.published_at ? <span>פורסם {dayText(state.published_at)}</span> : null}
+         {state.forked_from ? <a href={journeyHref(state.forked_from.slug)}>הסתעף מ״{state.forked_from.title}״</a> : null}
+--- a/src/components/journeys2029/journeys2029.css
++++ b/src/components/journeys2029/journeys2029.css
+@@ -26,7 +26,7 @@
+ /* ---- houses (a journey's own palette) */
+ .j29-house{--j29-page:#17110a;--j29-surface:#21180f;--j29-ink:#f3e7c9;--j29-accent:#dcb45e;--j29-thread:#e8c472;
+   background:radial-gradient(120% 70% at 50% -10%,color-mix(in oklab,var(--j29-accent) 24%,transparent),transparent 62%),var(--j29-page);
+-  color:var(--j29-ink);border-radius:26px;padding:22px 16px 36px;position:relative;isolation:isolate;overflow:hidden}
++  color:var(--j29-ink);border-radius:26px;padding:22px 16px 36px;position:relative;isolation:isolate;overflow:hidden;overflow:clip}
+ .j29-house[data-house="sapphire"]{--j29-page:#0b1534;--j29-surface:#13224d;--j29-ink:#e9eeff;--j29-accent:#e2bf64;--j29-thread:#7fa2ff;
+   background:radial-gradient(90% 60% at 80% -10%,#2a4cab66,transparent 60%),radial-gradient(70% 50% at 0% 100%,#e2bf6433,transparent 70%),var(--j29-page)}
+ .j29-house[data-house="parchment"]{--j29-page:#e6d3a6;--j29-surface:#efdfb8;--j29-ink:#3a2812;--j29-accent:#7b2d1b;--j29-thread:#7b2d1b;
+@@ -269,3 +269,10 @@
+ .j29-chamber:focus-visible{outline:2px solid var(--j29-accent);outline-offset:4px}
+ .j29-frame-calc{margin:0 0 8px;font:600 15px/1.4 var(--j29-display,inherit);color:var(--j29-ink,inherit)}
+ .j29-frame-calc b{color:var(--j29-gold,#e3c26b)}
++
++/* The Hall's bar between stations (Steps2029): it stays at the bottom of the screen while the journey is read, in the journey's own colours. */
++.j29-steps{position:sticky;bottom:0;z-index:4;margin:18px -16px -36px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));
++  background:linear-gradient(to top,var(--j29-page) 62%,transparent);--royal-gold:var(--j29-accent);--g-ink:var(--j29-ink);--g-soft:var(--j29-soft)}
++.j29-steps-at{font-variant-numeric:tabular-nums;color:var(--j29-soft);font-size:.9rem;white-space:nowrap}
++.j29-chamber:focus{outline:none}
++.j29-chamber:focus-visible{outline:2px solid var(--j29-accent);outline-offset:4px}
