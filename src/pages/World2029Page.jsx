@@ -1518,7 +1518,7 @@ function LiveWorldLanding({ research, shell, context }) {
         <WorldConnectedDiscovery research={research} shell={shell} />
       </React.Suspense> : null}
       <section className="sod29-section sod29-world-all-convergences" id="world-all-convergences" aria-label="עיון לפי נושאים וחיבורים" data-hold={(!allConvergences.cards.length && !allConvergences.error && allConvergences.total !== 0) || undefined}>
-        <div className="sod29-section-head"><h2>נושאים וחיבורים{allConvergences.total != null ? <> <bdi>{allConvergences.total}</bdi></> : null}</h2></div>
+        <div className="sod29-section-head"><h2>נושאים וחיבורים</h2>{allConvergences.total != null ? <span>{allConvergences.total} כרטיסים ציבוריים</span> : null}</div>
         {WorldTzviConvergenceDrafts2029 ? <React.Suspense fallback={null}>
           <WorldTzviConvergenceDrafts2029 />
         </React.Suspense> : null}
