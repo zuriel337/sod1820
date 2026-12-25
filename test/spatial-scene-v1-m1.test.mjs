@@ -182,7 +182,8 @@ test("lazy boundary: three/@react-three stays inside the closed S4 graph and def
     .filter(({ text }) => /from\s+["'](three|three\/[^"']*|@react-three\/[^"']*)["']|import\(["']three/.test(text))
     .map(({ rel }) => rel).sort();
   assert.deepEqual(offenders, [...gpuModules, ...royalScenes.keys()].sort());
-  const home = (mod) => mod.startsWith(lab) ? lab : royal;
+  // the take-apart scene lives with the calculator: its importers are looked for in all of the source, not in one folder
+  const home = (mod) => mod.startsWith(lab) ? lab : mod.startsWith("components/gematria2029/") ? "" : royal;
   for (const [mod, { opens, inside, lab: rooms }] of royalScenes) {
     const spec = `["'][^"']*\\/${mod.split("/").pop().replace(/\./g, "\\.")}["']`, refs = (edge) => sources.filter(({ rel, text }) => rel !== mod && rel.startsWith(home(mod)) && edge.test(text)).map(({ rel }) => rel).sort();
     assert.deepEqual(refs(new RegExp(`\\bfrom\\s*${spec}|(?:^|\\n)\\s*import\\s*${spec}`)), inside, `${mod}: static edges stay inside the walk`);
