@@ -32,3 +32,16 @@ test("the frame opens the new calculator by default; the calculator's own row le
   const row = readFileSync(new URL("../src/components/gematria2029/CalculatorTools337.jsx", import.meta.url), "utf8");
   for (const label of ["מלא", "חידוש", "חלונית", 'tool="היכל"', "שיתוף"]) assert.ok(row.includes(label), label);
 });
+
+test("the row's window opens on what the reader has: the tapped number, the word with its value, and the word alone before the engine answers", () => {
+  const row = readFileSync(new URL("../src/components/gematria2029/CalculatorTools337.jsx", import.meta.url), "utf8");
+  const source = row.match(/export (function windowSubject337[\s\S]*?\n\})/)[1];
+  const subject = new Function(source + "\nreturn windowSubject337;")();
+  const target = { type: "number", id: "888", label: "888", resultValue: 888 }, arrival = { expression: "ביטוי מוביל", target };
+  assert.equal(subject({ expression: "ביטוי מוביל", methodKey: "רגיל", value: undefined, arrival }), target, "a tapped number stays the number, settled or not");
+  assert.equal(subject({ expression: "ביטוי מוביל", methodKey: "רגיל", value: 888, arrival }), target);
+  assert.deepEqual(subject({ expression: "משיח", methodKey: "רגיל", value: 358, arrival }), { type: "number", id: "358", label: "358", resultValue: 358, expression: "משיח", method: "רגיל" });
+  assert.deepEqual(subject({ expression: "משיח", methodKey: "רגיל", value: undefined }), { type: "phrase", id: "משיח", label: "משיח", expression: "משיח", method: "רגיל" }, "a quick press never opens an empty window");
+  assert.equal(subject({ expression: "", methodKey: "רגיל", value: undefined, arrival }), null, "nothing typed: the page's own subject");
+  assert.match(row, /openCapability\?\.\("number", windowSubject337\(\{ expression, methodKey, value, arrival \}\), \{ window: true \}\)/);
+});

@@ -32,13 +32,23 @@ const note337 = note => note && <p role="status">{note} <Link to="/community/cha
 
 // ZURIEL 25.12.2026: in the quick calculator, one low row instead of a button on a line of its own. Each button is the
 // existing mechanism: the full calculator, the community draft, the number page, the hall and the royal share sheet.
-export function CalculatorQuickRow337({ expression, methodKey, label, value, point, onFull, onShare }) {
+// What the Number window opens on. A number that was tapped stays that number for as long as its own expression stands in the
+// calculator. Otherwise it is the word: with its value once the engine has settled, and by itself for a press before that,
+// so a quick press never opens an empty window (the window asks the same engine).
+export function windowSubject337({ expression, methodKey, value, arrival }) {
+  if (!expression) return null;
+  if (arrival?.target && arrival.expression === expression) return arrival.target;
+  if (value > 0) return { type: "number", id: String(value), label: String(value), resultValue: value, expression, method: methodKey };
+  return { type: "phrase", id: expression, label: expression, expression, method: methodKey };
+}
+
+export function CalculatorQuickRow337({ expression, methodKey, label, value, point, onFull, onShare, arrival }) {
   const [write, note] = useWrite337(expression, label, value);
   const shell = use2029Shell();
   // ZURIEL 26.12.2026: the Number window again, for a quick look with the calculator's word and method; the window itself
   // opens the full number page ("דף המספר" at its head). Before anything was typed it opens on the page's own subject.
   const has = value > 0 && !!expression;
-  const peek = () => shell.openCapability?.("number", has ? { type: "number", id: String(value), label: String(value), resultValue: value, expression, method: methodKey } : null, { window: true });
+  const peek = () => shell.openCapability?.("number", windowSubject337({ expression, methodKey, value, arrival }), { window: true });
   return <nav className="tools337bar is-quick" aria-label="פעולות המחשבון">
     <div className="quick337row">
       <button type="button" data-action-id="calculator.full" onClick={onFull} aria-label="מחשבון מלא"><NavigationIcon2029 name="expand" size={20}/><span>מלא</span></button>

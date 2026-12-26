@@ -185,7 +185,7 @@ const locationOf=node=>{
  return document.scrollingElement
 }
 export default function CalculatorDiamond2029({row,methods,families,quick,selection,initial,inputRef,choose,changeDraft,
-  navigateNumber,changeMode,stage,meaning,connections,equals,onShare,sharing,words,register,ledger,compare,englishBlock,locked,onRaziel,look}){
+  navigateNumber,changeMode,stage,meaning,connections,equals,onShare,sharing,words,register,ledger,compare,englishBlock,locked,onRaziel,look,arrival}){
  const [state,setState]=useState(()=>initial||{})
  const patch=next=>setState(old=>({...old,...next}))
  const style=state.style||'classic',classic=style==='classic',room=style==='space'
@@ -426,7 +426,7 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
  {!quick&&<CalculatorTools337 expression={t} methodKey={m} label={caption} value={v} point={snapshot}/>}
  <section className="calc666" data-mode={quick?'drawer':'full'} data-sky="royal" data-style={style} data-wide={state.wide?'yes':'no'} dir="rtl">
  <div className="calcInner">
- {quick&&<CalculatorQuickRow337 expression={t} methodKey={m} label={caption} value={v} point={snapshot}
+ {quick&&<CalculatorQuickRow337 arrival={arrival} expression={t} methodKey={m} label={caption} value={v} point={snapshot}
    onFull={()=>changeMode(snapshot())} onShare={onShare&&ready?onShare:null}/>}
  {!quick&&<CalculatorRoyalFront2029 onDrawer={()=>changeMode(snapshot())} numberLabel="דף המספר" onNumber={ready?()=>open():undefined}/>}
  {state.prior&&<button className="r29-btn" onClick={()=>undo(state.prior)}><NavigationIcon2029 name="back" size={15}/> חזרה לחתך · {state.prior.t}</button>}
