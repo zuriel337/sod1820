@@ -97,12 +97,10 @@ test("what ZURIEL decided on 23.12 and is still closed stays on record", () => {
 
 // Screens that still write the rule themselves. The list may only shrink; a new screen asks actionAccess2029().
 const OWN_RULE = [
-  "src/components/ContactGateway.jsx", "src/components/PostFollowBox.jsx", "src/components/WatchButton.jsx",
-  "src/components/community2029/CommunityLive2029.jsx", "src/components/community2029/LegacyOpenWebChat2029.jsx",
-  "src/components/contributor2029/ContributorActionsController2029.jsx", "src/components/contributor2029/ContributorReadingController2029.jsx",
-  "src/components/contributor2029/QuickProfileAvatar2029.jsx", "src/lib/research/ResearchProvider.jsx", "src/lib/research/postFollowOpenStore2029.js",
-  "src/pages/Calculator2029Page.jsx", "src/pages/CalculatorPro2029Page.jsx", "src/pages/CommunityCalculator2029Page.jsx",
-  "src/pages/Els2029Page.jsx", "src/pages/Heichal2029Page.jsx", "src/pages/World2029Page.jsx",
+  "src/components/WatchButton.jsx",   // pinned byte for byte to its last approved version (world-gallery-entry-follow-chain-2029)
+  "src/components/community2029/CommunityLive2029.jsx", "src/components/contributor2029/ContributorActionsController2029.jsx",
+  "src/lib/research/ResearchProvider.jsx", "src/lib/research/postFollowOpenStore2029.js",
+  "src/pages/Calculator2029Page.jsx", "src/pages/CalculatorPro2029Page.jsx", "src/pages/CommunityCalculator2029Page.jsx", "src/pages/World2029Page.jsx",
 ];
 test("no new screen decides for itself who may act", () => {
   const found = execFileSync("git", ["grep", "--untracked", "-lE", "public(Reading|Launch)ActionsLocked\\(", "--", "src"], { encoding: "utf8" }).trim().split("\n")

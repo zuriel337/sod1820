@@ -27,11 +27,14 @@ export const ACTION_ACCESS_2029 = Object.freeze({
   "research.collection": action("account", "research_state_apply_ops_v1"),
   "research.path": action("account", "fn_research_path_append_v1"),
   "research.engine": action("administrator", "els-search-bridge"),
+  "els.workspace": action("administrator", "els-search-bridge"),
   "heichal.workspace": action("administrator", "research-run"),
   "follow.other": action("administrator", "watch_toggle", "account"),
   "hint.send": action("launch", "community_hints"),
   "profile.avatar": action("launch", "/api/contributor-self"),
+  "contributor.save": action("launch", "research_state_apply_ops_v1"),
   "contributor.message": action("launch", "/api/contributor-interactions"),
+  "community.archive": action("launch", "add_contribution"),
   "community.write": action("community", "add_contribution"),
 });
 

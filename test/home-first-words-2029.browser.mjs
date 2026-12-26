@@ -9,6 +9,8 @@ import {join} from 'node:path';
 import {dist, startFixture} from './helpers/authBrowserFixture.mjs';
 import {firstWordsHtml2029,withFirstWords2029} from '../public-reading-deploy/first-words.js';
 import {withRoutePreloads2029} from '../public-reading-deploy/route-preload.js';
+// The Home's own opening from the first paint (26.12.2026): measured in its own file, run with this one.
+import './home-opening-continuity-337.browser.mjs';
 const {chromium}=createRequire(import.meta.url)('playwright');
 for(const width of [320,390,1440])for(const unavailable of [false,true])test(`Home ${width}: worker ${unavailable?'unavailable keeps public words':'admitted replaces first words once'}`,{timeout:60000},async()=>{
  const fixture=await startFixture({documentFor:({path,template})=>path==='/'?withFirstWords2029(template,firstWordsHtml2029({kind:'home'})).html:null});

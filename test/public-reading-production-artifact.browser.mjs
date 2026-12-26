@@ -110,7 +110,12 @@ test("actual built 2029 source admits only its worker; synthetic signed service 
           if (navigator.serviceWorker.controller !== previous) { clearTimeout(timer); resolve(); }
         });
       });
-      await (await navigator.serviceWorker.getRegistration()).update(); await changed;
+      // The browser runs its own check shortly after a reload. An update() asked while that one is still reading joins it and gets its answer,
+      // which here is the script served before the switch. So ask again until the replacement happens; the ten seconds above still decide.
+      const registration = await navigator.serviceWorker.getRegistration();
+      let done = false; changed.then(() => { done = true; }, () => { done = true; });
+      while (!done) { await registration.update(); await Promise.race([changed.catch(() => {}), new Promise(next => setTimeout(next, 250))]); }
+      await changed;
     });
     assert.equal(await page.evaluate(async () => (await fetch("/api/contributor-self", { method: "POST", body: "{}" })).status), 200);
     assert.equal(syntheticWrites, 2, "byte-exact Legacy worker releases old guard only after actual replacement");
