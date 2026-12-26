@@ -9,7 +9,8 @@ import { signInWithConfiguredProvider } from "../../lib/auth.js";
 import { safePreviewOAuthReturnPath } from "../../lib/oauthReturn.js";
 import { canonicalMethodPublicLabel } from "../../lib/presentation/canonicalPresentation.js";
 import { participateTarget } from "../../lib/community/participateOffer2029.js";
-import { measureSoftOffer, offeredFinding, signInStarted, softOfferDismissed } from "../../lib/research/softOffer2029.js";
+import { measureSoftOffer, offeredFinding, signInStarted } from "../../lib/research/softOffer2029.js";
+import { offerAccepted, offerDismissed } from "../../lib/research/offerDecision2029.js";
 import "./royal2029.css";
 import "./guestKeepOffer2029.css";
 import "./softOffer2029.css";
@@ -32,16 +33,16 @@ export default function SoftOffer2029({ kind, entity, keptCount = 0, onSave, onC
     return () => document.removeEventListener("keydown", key);
   });
   const close = () => { if (card.current?.contains(document.activeElement)) document.activeElement.blur?.(); onClose?.(); };
-  function later(forever = false) { softOfferDismissed(kind, { forever }); measureSoftOffer(forever ? "soft_offer_off" : "soft_offer_later", { kind }); close(); }
-  const save = () => { measureSoftOffer("soft_offer_accepted", { kind, action: "save" }); close(); onSave?.(); };
-  const target = participateTarget(entity);
-  const take = () => { measureSoftOffer("soft_offer_accepted", { kind, action: "participate" }); close(); if (target) navigate(target.href); };
-  const byEmail = () => { measureSoftOffer("soft_offer_accepted", { kind, action: "email" }); close(); shell.openWorkspace?.(); };
+  function later(forever = false) { offerDismissed(kind, { forever }); measureSoftOffer(forever ? "soft_offer_off" : "soft_offer_later", { kind }); close(); }
+  const target = participateTarget(entity), accepted = action => { offerAccepted(kind, { place: target ? String(target.value) : null }); measureSoftOffer("soft_offer_accepted", { kind, action }); close(); };
+  const save = () => { accepted("save"); onSave?.(); };
+  const take = () => { accepted("participate"); if (target) navigate(target.href); };
+  const byEmail = () => { accepted("email"); shell.openWorkspace?.(); };
   const byGoogle = async () => {
     // A redirect cannot finish where the browser keeps nothing; the e-mail code does.
     if (probeAuthStorage() === "none") { byEmail(); return; }
     setBusy(true); setFailed(false);
-    measureSoftOffer("soft_offer_accepted", { kind, action: "google" }); signInStarted("google");
+    offerAccepted(kind); measureSoftOffer("soft_offer_accepted", { kind, action: "google" }); signInStarted("google");
     try { const result = await signInWithConfiguredProvider("google", { returnTo: safePreviewOAuthReturnPath(pathname + search + hash) }); if (result?.error) throw result.error; }
     catch { measureSoftOffer("signin_failed", { action: "google" }); if (alive.current) { setBusy(false); setFailed(true); } }
   };

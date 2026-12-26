@@ -30,11 +30,11 @@ export default function HallTree2029({ number }) {
   if (state.failed) return <p role="status">הקשרים לא נקראו כרגע. <button type="button" onClick={() => retry(again + 1)}>לנסות שוב</button></p>;
   const none = !state.verified.length && !state.waiting.length && !state.recorded.length;
   return <>
-    {none && <p>עדיין אין בעץ קשרים ציבוריים של {number}.</p>}
+    {none && <p>עדיין לא פורסמו קשרים של {number}.</p>}
     <Part title="קשרים מאומתים" note="אושרו לפרסום" rows={state.verified} />
     <Part title="הצעות קשר" note="פורסמו, וטרם אומתו" rows={state.waiting} />
     <Part title="רשומים בעץ" note="רישום של קשר אינו אימות שלו" rows={state.recorded} />
     {state.partial && <p role="status">חלק מהקשרים לא נקרא כרגע. <button type="button" onClick={() => retry(again + 1)}>לנסות שוב</button></p>}
-    <div className="hall-tree-on"><Link to="/world?focus=context" state={keep}>להמשיך בעץ האחד</Link><WatchButton variant="2029" topic={`number:${number}`} source="hall" label={`מעקב אחרי ${number}`} /></div>
+    <div className="hall-tree-on"><Link to="/world?focus=context" state={keep}>להמשיך בעולם</Link><WatchButton variant="2029" topic={`number:${number}`} source="hall" label={`מעקב אחרי ${number}`} /></div>
   </>;
 }

@@ -84,7 +84,7 @@ export default function MethodsLab2029({ extra = [] }) {
     <div className="hm-sheet" data-view={view} ref={sheet}>
       {view === "walk" && <Entrance search={search} open={open} light={light} />}
       {view === "one" && <One search={search} open={open} light={light} />}
-      <nav className="mu-tabs pa-tabs" aria-label="חלקי המעבדה">{[...TABS, ...extra.map(x => [x.id, x.title])].map(([id, title]) => <button key={id} type="button" aria-pressed={view === id || (id === "one" && view === "walk")} onClick={() => go(to("methods", id === "one" ? "" : `v=${id}`))}>{title}</button>)}</nav>
+      {["walk", "one"].includes(view) ? <More q={here.q} extra={extra} /> : <nav className="mu-tabs pa-tabs" aria-label="חלקי המעבדה">{[...TABS, ...extra.map(x => [x.id, x.title])].map(([id, title]) => <button key={id} type="button" aria-pressed={view === id || (id === "one" && view === "walk")} onClick={() => go(to("methods", id === "one" ? "" : `v=${id}`))}>{title}</button>)}</nav>}
       {view === "topic" && <Topic search={search} open={open} />}
       {view === "palace" && <Palace q={Object.fromEntries(new URLSearchParams(search))} put={board} open={open} light={light} />}
       {view === "findings" && <Findings />}
@@ -97,6 +97,12 @@ export default function MethodsLab2029({ extra = [] }) {
       <section className="mt-else"><h2>דרכים נוספות בספר, שלא הפכו למעבדה</h2><ul>{ELSEWHERE.map(([title, page, line, where]) => <li key={title}><b>{title}</b> <small>עמ׳ {page}</small><p>{line}{where && <> <Link to={to("museum", where)}>פתחו</Link></>}</p></li>)}</ul></section></>}
       <Journey />
     </div></section></JourneyDesk.Provider>;
+}
+// Under the research itself the other parts of the laboratory are doors that say what is behind them. A line of tabs there looked like a page with nothing in it.
+// A subject of one word goes with the reader into the palace.
+function More({ q = "", extra }) {
+  const word = /^[א-ת]{2,14}$/.test(q) ? q : "";
+  return <nav className="lab-more" aria-labelledby="lab-more"><h2 id="lab-more">עוד במעבדת הגילוי</h2><ul>{[["palace", "ארמון 929", word ? `באילו פרקים בתנ״ך כתובה המילה ״${word}״` : "כותבים מילה, והפרקים שבהם היא כתובה נדלקים", word && { w: word, on: "word" }], ["cards", "16 השיטות", "כל שיטה מן הספר ״אהבת תורה״, עם דוגמה שאפשר לשנות"], ["findings", "מה נמצא", "התוצאות של השיטות האלה, וגם מה שלא עמד בבדיקה"], ...extra.map(x => [x.id, x.title, ""])].map(([v, title, say, more]) => <li key={v}><Link to={to("methods", new URLSearchParams({ v, ...more }).toString())}><b>{title}</b><small>{say}</small></Link></li>)}</ul></nav>;
 }
 const TABS = [["one", "המחקר"], ["palace", "הארמון"], ["cards", "16 שיטות"], ["findings", "מה נמצא"]], VIEWS = [...TABS, ["walk"], ["topic"]];
 const first = m => { const p = m.fresh[0][1]; return { ...p }; };
