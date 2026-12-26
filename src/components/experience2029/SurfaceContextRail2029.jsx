@@ -17,11 +17,10 @@ const GoldenProjectorModeLayer2029 = lazy(() => import("./GoldenProjectorModeLay
 // The contextual video layer shows only to the administrator, after its own research read; it loads only for the administrator
 // and no longer with the frame on every page (shell weight 3/8, SHELL_WEIGHT_REDUCTION_20261118).
 const ContextualVideoLayer2029 = lazy(() => import("./ContextualVideoLayer2029.jsx"));
+import { buildLearnHelpSeed, getLearnFragment } from "../../lib/entryLearnFragments2029.js";
 import {
-  buildLearnHelpSeed,
   emitEntryLearn,
   getConceptFamiliarity,
-  getLearnFragment,
   isEntryLearnSurfaceActive,
   LEARN_LAYER,
   LEARN_SCOPE,

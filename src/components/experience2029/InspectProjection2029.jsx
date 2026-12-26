@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import { FrameState } from "./SystemFrame2029.jsx";
 import LearnMark2029 from "./LearnMark2029.jsx";
 import { publicContextLabel, contextDisplayTitle, entityTypeNounHe } from "./razielSessionSeam2029.js";
-import { buildLearnHelpSeed, emitEntryLearn, getConceptFamiliarity, getLearnFragment, isEntryLearnSurfaceActive, LEARN_LAYER, LEARN_SCOPE, markConceptFamiliarity } from "../../lib/entryLearn2029.js";
+import { buildLearnHelpSeed, getLearnFragment } from "../../lib/entryLearnFragments2029.js";
+import { emitEntryLearn, getConceptFamiliarity, isEntryLearnSurfaceActive, LEARN_LAYER, LEARN_SCOPE, markConceptFamiliarity } from "../../lib/entryLearn2029.js";
 const ShareActions = React.lazy(() => import("../ShareActions.jsx"));
 const SharePending2029 = () => <div className="sod-share-actions" dir="rtl" aria-hidden="true" data-share-pending="true" style={{ marginTop: 10, display: "flex", visibility: "hidden" }}><button type="button" tabIndex={-1} disabled>·</button></div>;
 

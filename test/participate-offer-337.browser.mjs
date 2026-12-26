@@ -70,6 +70,8 @@ for (const [width, palette] of [[390, "dark"], [1440, "light"]]) test(`a member 
     assert.ok(box.x >= 0 && box.x + box.width <= size.width + 1 && box.y >= 0 && box.y + box.height <= size.height, `the card is on the screen: ${JSON.stringify(box)}`);
     for (const b of await offer(page, "participate").getByRole("button").all()) { const r = await b.boundingBox(); assert.ok(r.height >= 44, "a 44px target"); }
     await act(page, "offer.later").click(); await offer(page, "participate").waitFor({ state: "detached", timeout: 5000 });
+    // The event is sent by a small file loaded on the press; a reload in the same instant would cut it off, so it is awaited here (up to 10 seconds) and judged below.
+    for (let i = 0; i < 100 && !s.events.some(e => e.includes("soft_offer_later")); i++) await page.waitForTimeout(100);
     await page.reload(); await page.locator(".research337 [data-save-finding]").waitFor({ timeout: 40000 }); await page.waitForTimeout(7000);
     assert.equal(await page.locator("[data-soft-offer]").count(), 0, "a finding that was already kept asks nothing, and not now rests");
     assert.deepEqual(s.writes, [], "nothing is added, approved or published from the offer");

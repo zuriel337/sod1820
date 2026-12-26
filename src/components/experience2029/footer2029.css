@@ -48,9 +48,12 @@
    during loading (URL fragment, reload/back restoration) clamps to the bottom of the short loading document, the footer sits in the
    viewport, and it jumps out of it when the real content arrives (measured lab CLS 0.66-1.17 -> <= 0.23, same fixture).
    Once real content replaces the placeholder the footer is back at the end of the page exactly as before; the rule is skipped by
-   browsers without :has() and then behaves as before. */
+   browsers without :has() and then behaves as before. The place of the golden thread (.kg-seat) may stand first: it is part of the frame,
+   not content of the route. */
 .sod29-root:has(.sod29-main-stage>.sod29-content>.sod-canonical-progress:only-child,
-  .sod29-main-stage>.sod29-content>[data-intro-symbol-only]:first-child+.sod-canonical-progress:last-child) .f29{display:none}
+  .sod29-main-stage>.sod29-content>[data-intro-symbol-only]:first-child+.sod-canonical-progress:last-child,
+  .sod29-main-stage>.sod29-content>.kg-seat:first-child+.sod-canonical-progress:last-child,
+  .sod29-main-stage>.sod29-content>.kg-seat:first-child+[data-intro-symbol-only]+.sod-canonical-progress:last-child) .f29{display:none}
 /* the "מימד חמש" row's place before its code arrives (DimensionFiveRow2029.jsx keeps the same height while it reads) */
 .f29-d5-slot{grid-column:1/-1;min-width:0;min-block-size:220px;margin-block-end:16px}
 @media (max-width: 620px){.f29-d5-slot{min-block-size:200px}}
