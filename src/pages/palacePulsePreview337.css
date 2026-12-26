@@ -1,6 +1,6 @@
 .pp337 { max-width: 760px; margin: 0 auto; padding: 16px 16px 96px; color: var(--s29-text, #efe6d2); font-family: Rubik, sans-serif; }
 .pp337 h1 { margin: 0; font-size: 26px; color: var(--s29-accent-text, #d5b477); }
-.pp337 header p, .pp337-note { margin: 4px 0; font-size: 14px; color: var(--s29-muted, #b6a995); }
+.pp337 header p, .pp337-sub, .pp337-note { margin: 4px 0; font-size: 14px; color: var(--s29-muted, #b6a995); }
 .pp337 h2 { margin: 28px 0 4px; font-size: 17px; color: var(--s29-accent-text, #d5b477); }
 .pp337 ul { list-style: none; margin: 0; padding: 0; }
 .pp337-row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 0; border-bottom: 1px solid color-mix(in srgb, var(--s29-accent-text, #d5b477) 18%, transparent); }

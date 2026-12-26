@@ -1,11 +1,12 @@
 // Palace pulse (337): what a public message says about numbers, with no AI and no calculation.
 // The claims are read by the canonical extractor (analysisFlow.extractCandidates, the one gematriaIntake uses); the database engine
-// decides what is true. Three things stay apart: a number that is only written, a claim «phrase = number» that the engine has not
-// confirmed, and a claim it has. A reality-stream item is an event, never a research finding, whatever numbers it carries.
+// decides what is true. Four things stay apart: a number that is only written, a claim «phrase = number» the engine has not
+// confirmed, a claim it has (a verified number novelty, not a research approval), and an approved finding. A written number never
+// becomes a finding, a convergence or a reality event. A verified claim from a source cleared for publication is eligible whatever
+// its subject; its source and writer stay with it.
 import { detectDateClaims, detectSources, extractCandidates } from "../analysisFlow.js";
 
-export const PULSE_LAYERS = Object.freeze({ group: "קבוצות הרמז", mail: "מיילים של הכותבים", community: "קהילת הרמז", finding: "ממצאים בעולם", post: "פוסטים", event: "אירועי מציאות" });
-export const RESEARCH_LAYERS = Object.freeze(new Set(["group", "mail", "community", "finding", "post"]));
+export const PULSE_LAYERS = Object.freeze({ group: "קבוצות הרמז", mail: "מיילים של הכותבים", community: "קהילת הרמז", finding: "ממצאים בעולם", post: "פוסטים", event: "זרם המציאות" });
 export const DEFAULT_METHOD = "רגיל";
 
 // The same rule as numbersInText (communityRoyalTour6Findings.js), without its snapshot of findings.
@@ -37,6 +38,7 @@ export function readPulseMessage(text) {
 
 // messages: [{key, layer, text, at, writer, label, href}] — one entry per source message; the same key is read once.
 // A claim written again (another group, another day) is one claim with more occurrences, never a second count.
+// approved: the claim also reached us as an approved public finding.
 export function buildPulse(messages) {
   const claims = new Map(), mentions = new Map(), seen = new Set();
   const ordered = [...messages].filter(m => m && m.key && PULSE_LAYERS[m.layer] && Number.isFinite(Date.parse(m.at)))
@@ -44,16 +46,17 @@ export function buildPulse(messages) {
   for (const message of ordered) {
     if (seen.has(message.key)) continue;
     seen.add(message.key);
-    const read = readPulseMessage(message.text), research = RESEARCH_LAYERS.has(message.layer);
+    const read = readPulseMessage(message.text);
     const from = { key: message.key, layer: message.layer, at: message.at, writer: message.writer || null, label: message.label || PULSE_LAYERS[message.layer], href: message.href || null, verses: read.sources, date: read.date };
-    if (research) for (const claim of read.claims) {
-      const entry = claims.get(claim.key) || { ...claim, occurrences: [] };
+    for (const claim of read.claims) {
+      const entry = claims.get(claim.key) || { ...claim, approved: false, occurrences: [] };
+      entry.approved ||= message.layer === "finding";
       entry.occurrences.push(from);
       claims.set(claim.key, entry);
     }
-    for (const n of research ? read.mentions : [...read.mentions, ...read.claims.map(c => c.value)]) {
-      const entry = mentions.get(n) || { number: n, messages: 0, events: 0, latest: from };
-      if (research) entry.messages += 1; else entry.events += 1;
+    for (const n of read.mentions) {
+      const entry = mentions.get(n) || { number: n, messages: 0, latest: from };
+      entry.messages += 1;
       mentions.set(n, entry);
     }
   }
@@ -91,4 +94,12 @@ export function realityMarks(verified, known = new Set()) {
     entry.keys.add(from.key); days.set(day, entry); numbers.set(claim.value, days);
   }
   return [...numbers].map(([n, days]) => ({ n, marks: marks(days, "g") })).sort((a, b) => a.n - b.n);
+}
+
+// A verified claim is shown as a finding only when it was approved: it came from the approved findings, or one of its sources is
+// already an approved public finding on that number. Everything else verified is a novelty.
+export function splitVerified(verified, known = new Set()) {
+  const approved = [], novel = [];
+  for (const claim of verified) (claim.approved || claim.occurrences.some(o => known.has(o.key + "|" + claim.value)) ? approved : novel).push(claim);
+  return { approved, novel };
 }
