@@ -8,6 +8,8 @@ import "./calculatorStructure2029.css";
 
 // The words of a long phrase as a triangle. The shape and the values are shown without any AI call; a reading is written only on a press, by the same
 // server path, allowance and truth filter as the number page's reading (the server computes every value again with the engine).
+// ZURIEL 26.12.2026: published before the server that writes the reading; the buttons open when ai-analyze answers a structure request.
+const READING_LIVE = false;
 const regular = CLIENT_GEMATRIA_METHODS.find((item) => item.key === "רגיל");
 const readOnly = import.meta.env?.VITE_PUBLIC_LAUNCH_READ_ONLY_PREVIEW === "true";
 const sessionMemo = new Map();
@@ -69,14 +71,14 @@ export default function CalculatorStructure2029({ words, canonical = null, locke
         <small>לפי חישוב רגיל</small>
       </p>
       {canonical != null && !verified ? <p role="status">לא ניתן לאמת את ערכי המילים כעת.</p> : null}
-      <div className="wordTriangle337-actions">
+      {READING_LIVE ? <div className="wordTriangle337-actions">
         <button type="button" disabled={!!shown.busy || !verified || locked || readOnly} onClick={() => run("regular")}>
           <RoyalHeading label={shown.busy === "regular" ? "מנתח…" : "ניתוח המבנה"} />
         </button>
         {user?.id ? <button type="button" disabled={!!shown.busy || !verified || locked || readOnly} onClick={() => run("deep")}>
           {shown.busy === "deep" ? "מעמיק…" : "ניתוח עמוק"}
         </button> : null}
-      </div>
+      </div> : null}
       {shown.busy ? <p role="status">{shown.text ? "כותב את הניתוח" : "קורא את המבנה"} · {seconds} שניות</p> : null}
       {shown.text ? <div className="wordTriangle337-reading" aria-live="polite">
         <small>פרשנות, לא תוצאת חישוב</small>
