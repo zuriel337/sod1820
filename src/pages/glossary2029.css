@@ -1,0 +1,76 @@
+/* /2029/glossary. An open room: the terms are an index on one side, and the chosen one is told in large letters beside it. No boxes but the search field.
+   Shared parts (field, button, status, waiting, error) keep the look of royal2029.css; only the letters are drawn here. */
+.gls29{position:relative;isolation:isolate;max-inline-size:1120px;min-block-size:70vh;margin-inline:auto;padding:20px clamp(16px,3vw,40px) 72px;color:var(--s29-ink);
+  --gls29-letter:color-mix(in oklab,var(--s29-brand-gold) 78%,var(--s29-ink));--gls29-quiet:color-mix(in oklab,var(--s29-muted) 35%,var(--s29-ink));--gls29-hair:color-mix(in srgb,var(--s29-brand-gold) 34%,var(--s29-line))}
+/* The sky of the frame has bright stars and, by day, a grey haze. A feathered shade of the page keeps the words readable over both; it has no edge. */
+.gls29::before{content:"";position:absolute;z-index:-2;inset:-60px -10vw -120px;pointer-events:none;background:color-mix(in srgb,var(--s29-page) 74%,transparent);
+  mask:linear-gradient(transparent,#000 180px calc(100% - 220px),transparent),linear-gradient(90deg,transparent,#000 13vw calc(100% - 13vw),transparent);mask-composite:intersect}
+.gls29 .r29-status{color:var(--gls29-quiet)}
+.gls29>.sod29-frame-state{margin-block-start:28px}
+
+.gls29-search{display:flex;flex-wrap:wrap;align-items:end;gap:6px 16px;margin-block-end:18px}
+.gls29-search .r29-field{inline-size:min(100%,22rem)}
+.gls29-search .r29-status{min-block-size:28px;display:flex;align-items:center}
+
+.gls29-terms{display:grid}
+.gls29-term{margin:0;font:inherit}
+.gls29-term>button{position:relative;display:grid;gap:2px;inline-size:100%;min-block-size:44px;padding:9px 16px;border:0;border-radius:var(--r29-control-soft,12px);background:none;color:inherit;text-align:start;cursor:pointer}
+.gls29-term>button::before{content:"";position:absolute;inset-block:12px;inset-inline-start:0;inline-size:3px;border-radius:3px;background:var(--gls29-hair);transition:inset-block var(--s29-motion,180ms) ease,background-color var(--s29-motion,180ms) ease}
+.gls29-term span{font:640 21px/1.25 var(--s29-font-display,var(--s29-font-ui))}
+.gls29-term small{font:400 15px/1.45 var(--s29-font-ui);color:var(--gls29-quiet)}
+.gls29-term>button[aria-expanded=true]::before{inset-block:4px;background:var(--s29-brand-gold)}
+.gls29-term>button[aria-expanded=true] span{color:var(--gls29-letter)}
+@media (hover:hover){.gls29-term>button:hover::before{inset-block:4px}.gls29-term>button:hover span{color:var(--gls29-letter)}}
+.gls29-term>button:focus-visible{outline:2px solid var(--s29-focus-ring,var(--s29-accent));outline-offset:2px}
+
+/* The chosen term. The light behind the letters is the only ground it has. */
+.gls29-panel{position:relative;isolation:isolate;display:grid;justify-items:center;gap:18px;padding:20px 8px 34px;animation:gls29-open .32s ease-out}
+.gls29-panel::before{content:"";position:absolute;z-index:-1;inset:-30px -8px auto;block-size:30rem;pointer-events:none;background:radial-gradient(ellipse 50% 15rem at 50% 15rem,color-mix(in srgb,var(--s29-brand-sapphire) 24%,transparent),color-mix(in srgb,var(--s29-brand-sapphire) 9%,transparent) 55%,transparent)}
+.gls29-panel figure{display:grid;justify-items:center;gap:14px;inline-size:100%;margin:0}
+.gls29-panel figcaption{max-inline-size:34rem;font:400 15px/1.55 var(--s29-font-ui);color:var(--gls29-quiet);text-align:center;text-wrap:balance}
+.gls29-text{max-inline-size:34rem;margin:0;font:400 17px/1.75 var(--s29-font-ui)}
+@keyframes gls29-open{from{opacity:0}}
+
+.gls29-panel :is(b,i,strong){font-style:normal;color:var(--gls29-letter)}
+.gls29-cells{display:flex;justify-content:center;gap:clamp(14px,4vw,40px)}
+.gls29-cells>span{display:grid;justify-items:center;gap:6px}
+.gls29-cells b{font:600 clamp(54px,9vw,104px)/1.05 var(--s29-font-display,var(--s29-font-ui))}
+.gls29-cells small{font:500 20px/1.2 var(--s29-font-numeric,var(--s29-font-ui));color:var(--s29-ink)}
+.gls29-from{padding-inline-end:clamp(14px,4vw,40px);border-inline-end:1px solid var(--gls29-hair)}
+.gls29-cells.is-mirror>span{gap:0}
+.gls29-cells.is-mirror b{font-size:clamp(46px,7vw,82px)}
+.gls29-cells.is-mirror b+b{padding-block-start:4px;border-block-start:1px solid var(--gls29-hair);color:var(--s29-ink)}
+.gls29-equation{margin:0;font:500 22px/1.4 var(--s29-font-ui)}
+.gls29-panel [data-gem-operand]{display:inline-block;min-inline-size:44px;padding-block:9px;text-align:center;text-decoration:underline;text-decoration-color:var(--gls29-hair);text-decoration-thickness:1px;text-underline-offset:.24em}
+.gls29-panel [data-gem-operand]:focus-visible{outline:2px solid var(--s29-focus-ring,var(--s29-accent));outline-offset:2px;border-radius:6px}
+
+/* One line of the verse, and the same letters as a board. A letter that is not read stays quiet, and still readable. */
+.gls29-row,.gls29-matrix{display:grid;grid-template-columns:repeat(var(--gls29-n),1fr);justify-items:center;inline-size:100%}
+.gls29-panel :is(.gls29-row,.gls29-matrix) i{font:400 clamp(20px,2.7vw,30px)/1.5 var(--s29-font-display,var(--s29-font-ui));color:var(--gls29-quiet)}
+.gls29-panel :is(.gls29-row,.gls29-matrix) i[data-lit]{font-weight:700;color:var(--gls29-letter);text-shadow:0 0 18px color-mix(in srgb,var(--s29-brand-gold) 45%,transparent)}
+.gls29-row{max-inline-size:36rem}
+.gls29-row small{grid-row:2;justify-self:stretch;margin-inline:calc(50%/8);padding-block-start:4px;border:1px solid var(--gls29-hair);border-block-start:0;border-end-start-radius:10px;border-end-end-radius:10px;text-align:center;font:500 16px/1.6 var(--s29-font-numeric,var(--s29-font-ui))}
+.gls29-matrix{max-inline-size:24rem}
+.gls29-panel .gls29-matrix i{font-size:clamp(28px,4vw,40px);line-height:1.35}
+
+.gls29-initials{display:grid;justify-items:center;gap:6px}
+.gls29-initials p{display:flex;flex-wrap:wrap;justify-content:center;gap:0 .5em;margin:0;font:400 clamp(30px,5vw,50px)/1.3 var(--s29-font-display,var(--s29-font-ui));color:var(--gls29-quiet)}
+.gls29-initials b{font-weight:700}
+.gls29-initials strong{font:700 clamp(50px,8vw,88px)/1.1 var(--s29-font-display,var(--s29-font-ui))}
+.gls29-equal{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:clamp(12px,3vw,32px);inline-size:min(100%,34rem);font:500 clamp(24px,4vw,38px)/1.2 var(--s29-font-display,var(--s29-font-ui))}
+.gls29-equal>span:first-child{justify-self:end}
+.gls29-equal .gls29-total{font:700 clamp(50px,8vw,92px)/1.1 var(--s29-font-numeric,var(--s29-font-ui))}
+.gls29-record{display:grid;gap:12px;margin:0}
+.gls29-record>div{display:grid;grid-template-columns:7rem 1fr;gap:12px;align-items:baseline}
+.gls29-record dt{font:400 15px/1.5 var(--s29-font-ui);color:var(--gls29-quiet)}
+.gls29-record dd{margin:0;font:600 clamp(19px,2.4vw,25px)/1.35 var(--s29-font-display,var(--s29-font-ui))}
+
+/* Wide: the terms keep their column and never move. The last, empty track takes the height the explanation needs. */
+@media (min-width:900px){
+  .gls29-search .r29-status{min-block-size:44px}
+  .gls29-terms{grid-template-columns:minmax(17rem,22rem) minmax(0,1fr);grid-template-rows:repeat(var(--gls29-count),auto) 1fr;column-gap:clamp(28px,5vw,72px)}
+  .gls29-term{grid-column:1}
+  .gls29-panel{grid-column:2;grid-row:1/-1;position:sticky;inset-block-start:96px;align-self:start;padding-block-start:30px}
+}
+@media (prefers-reduced-motion:reduce){.gls29-panel{animation:none}.gls29-term>button::before{transition:none}}
+@media (forced-colors:active){.gls29-term>button[aria-expanded=true]::before{background:Highlight}.gls29-panel i[data-lit]{color:Highlight;text-shadow:none}.gls29-panel::before{display:none}}

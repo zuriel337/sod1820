@@ -68,7 +68,7 @@ export function kingdomGaps(kingdom) {
   return { missing: [...[...kingdom.labels.keys()].filter(h => !have.has(h) && !["/", "/login"].includes(h)), ...wings.flatMap(w => w.items).filter(r => !rooms.has(r.id) && !rooms.has(r.title)).map(r => r.id)], doubled: [...count].filter(([, n]) => n > 1).map(([h]) => h) };
 }
 
-const UNDER = [["/post", "/post"], ["/posts", "/post"], ["/tag", "/post"], ["/video", "/post"], ["/or-geula/video", "/or-geula"], ["/beit-midrash", "/beit-midrash"], ["/forum", "people"], ["/members", "/community/researchers"], ["/researcher", "/community/researchers"]];
+const UNDER = [["/post", "/post"], ["/posts", "/post"], ["/tag", "/post"], ["/video", "/post"], ["/or-geula/video", "/or-geula"], ["/beit-midrash", "/beit-midrash"], ["/glossary", "/beit-midrash"], ["/forum", "people"], ["/members", "/community/researchers"], ["/researcher", "/community/researchers"]];
 // Not places of the palace: the way in, the desk of the system, and previews.
 const NO_PLACE = /^\/(login|auth|start|admin|control|early-access|unsubscribe|journey|kingdom|preview|home-preview|name|raziel|credits|entity-hub-preview)(\/|$)/;
 /** Where an address stands: the space, the family, the room, and what is open inside it (a method, a portion of the Torah, a part of the page of a number). */

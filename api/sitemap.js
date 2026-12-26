@@ -203,6 +203,7 @@ function unifiedVideoPageTag(pageUrl, assets = []) {
 const STATIC = [
   { loc: '/',             priority: '1.0', changefreq: 'daily'   },
   { loc: '/start',        priority: '0.8', changefreq: 'monthly' },
+  { loc: '/2029/glossary', priority: '0.6', changefreq: 'monthly' },
   { loc: '/map',          priority: '0.6', changefreq: 'monthly' },
   { loc: '/privacy',      priority: '0.3', changefreq: 'yearly'  },
   { loc: '/broadcasts',   priority: '0.6', changefreq: 'daily'   },
@@ -269,7 +270,7 @@ export default async function handler(req, res) {
   const foundationStatics = new Set(["/", "/world", "/post", "/map", "/privacy", "/number"]);
   if (req.publicReadingRelease === PUBLIC_READING_PROFILE_ID) foundationStatics.add("/gematria");
   // "/start" (כאן מתחילים) is a public welcome page again (ZURIEL 25.11.2026, Open Index Law): its STATIC row is admitted in the public release.
-  if (productionReading) for (const path of ['/books', '/archive', '/timeline', '/broadcasts', '/code', '/codes', '/codes/' + encodeURIComponent('מחקר'), '/or-geula', '/community/researchers', '/start']) foundationStatics.add(path);
+  if (productionReading) for (const path of ['/books', '/archive', '/timeline', '/broadcasts', '/code', '/codes', '/codes/' + encodeURIComponent('מחקר'), '/or-geula', '/community/researchers', '/start', '/2029/glossary']) foundationStatics.add(path);
   const urls = foundation ? STATIC.filter(row => foundationStatics.has(row.loc)) : [...STATIC];
   if (foundation && !urls.some(row => row.loc === "/number")) urls.push({ loc: "/number", priority: "0.6", changefreq: "monthly" });
   if (req.publicReadingRelease === PUBLIC_READING_PROFILE_ID && !urls.some(row => row.loc === "/gallery")) urls.push({ loc: "/gallery", priority: "0.6", changefreq: "weekly" });
