@@ -31,8 +31,7 @@ export const tellingNumber2029 = (n) => Number.isSafeInteger(n) && n > 9 && !(n 
 
 /** מתי מספר מתעורר (ZURIEL, 26.12.2026): שלושה ימים שונים ב־90 הימים האחרונים, או שניים ב־30, ולפחות באחד מהם הוא במרכז. */
 export const AWAKE_2029 = Object.freeze([{ within: 90, least: 3 }, { within: 30, least: 2 }].map(Object.freeze));
-/** הכלל האחד, על סימנים של שכבה אחת: {value, day: "YYYY-MM-DD", source, central}. נספרים ימים ולא סימנים, ומקור שחזר נספר ביום הראשון שלו בלבד.
-    תיעודי מציאות (momentGatherings2029) ומחקר (צפנים שפורסמו וממצאים מאומתים) הם שתי הפעלות נפרדות: הימים של האחת אינם נוספים לימים של השנייה. */
+/** הכלל האחד, על סימנים: {value, day: "YYYY-MM-DD", source, central}. נספרים ימים ולא סימנים, ומקור שחזר נספר ביום הראשון שלו בלבד. הסימן חוזר כמו שנמסר, עם כל שדה נוסף שלו. */
 export function awakeNumbers2029(marks, { now = Date.now() } = {}) {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(now), values = new Map(); // היום לפי שעון ישראל
   const back = (days) => new Date(Date.parse(today) - days * 864e5).toISOString().slice(0, 10);
@@ -49,4 +48,15 @@ export function awakeNumbers2029(marks, { now = Date.now() } = {}) {
     const seen = since(list, AWAKE_2029[0].within);
     return [{ value, marks: seen, days: days(seen), central: seen.filter((one) => one.central).length }];
   }).sort((a, b) => b.days.length - a.days.length || b.central - a.central || a.value - b.value);
+}
+
+/** שלוש שכבות, כלל אחד. מציאות: ימי אירוע שתועדו. מחקר: צפנים שפורסמו וממצאים שחישובם אומת. משולבת: מספר שימיו משתי השכבות יחד מגיעים לסף; יום שמופיע בשתיהן הוא יום אחד.
+    תיעוד של צופן או ממצא שכבר נספר במחקר נמסר עם אותו source, וכך הוא אינו נספר פעמיים. both = המספר התעורר בכל אחת מהשכבות לבדה, והוא מופיע בשתיהן. */
+export function awakeLayers2029({ reality = [], research = [] }, options) {
+  const alone = { reality: awakeNumbers2029(reality, options), research: awakeNumbers2029(research, options) };
+  const both = new Set(alone.reality.map((one) => one.value).filter((n) => alone.research.some((one) => one.value === n))), flag = (one) => ({ ...one, both: both.has(one.value) });
+  const from = (one, layer) => [...new Set(one.marks.filter((mark) => mark.layer === layer).map((mark) => mark.day))].sort();
+  const joined = awakeNumbers2029(Object.entries({ reality, research }).flatMap(([layer, marks]) => marks.map((mark) => ({ ...mark, layer }))), options)
+    .map((one) => flag({ ...one, reality: from(one, "reality"), research: from(one, "research") })).filter((one) => one.reality.length && one.research.length);
+  return { reality: alone.reality.map(flag), research: alone.research.map(flag), joined };
 }

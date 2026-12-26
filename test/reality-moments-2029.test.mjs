@@ -2,8 +2,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { momentCarriers2029, momentCenter2029, momentGatherings2029, momentMeetings2029, momentNumbers2029, momentTitle2029, momentWhen2029, momentWords2029, realityMoments2029 } from "../src/lib/research/realityMoments2029.js";
-import { awakeNumbers2029 } from "../src/lib/research/recordNumbers2029.js";
+import { momentCarriers2029, momentCenter2029, momentGatherings2029, momentMarks2029, momentMeetings2029, momentNumbers2029, momentTitle2029, momentWhen2029, momentWords2029, realityMoments2029 } from "../src/lib/research/realityMoments2029.js";
+import { awakeLayers2029, awakeNumbers2029 } from "../src/lib/research/recordNumbers2029.js";
 import { parasha2029 } from "../src/lib/research/realityParasha2029.js";
 import { briefLines2029 } from "../src/lib/research/treasuryRecord2029.js";
 import { treasuryFilters2029 } from "../src/lib/research/realityTreasury2029.js";
@@ -131,5 +131,18 @@ test("הכלל האחד חל גם על שכבת המחקר, בנפרד ובלי 
   assert.equal(awakeNumbers2029(late, { now: Date.parse("2026-12-25T22:30:00Z") }).length, 1, "אחרי חצות בישראל זה כבר 26.12");
   const docs = [doc("a", { primaries: [1820], date: on("2026-12-20") })];
   assert.deepEqual(momentGatherings2029(docs, { now }), []);
-  assert.deepEqual(awake([mark("cipher:a", "2026-12-10", 1820)]), [], "יום מציאות אחד ויום מחקר אחד אינם מצטרפים להתעוררות");
+  assert.deepEqual(awake([mark("cipher:a", "2026-12-10", 1820)]), [], "יום אחד אינו מעיר, בשום שכבה לבדה");
+});
+
+test("השכבה המשולבת: ימי מציאות וימי מחקר מצטרפים, יום משותף נספר פעם אחת", () => {
+  const now = Date.parse("2026-12-26"), mark = (source, day, value, more = {}) => ({ source, day, value, central: true, ...more });
+  const layers = (reality, research) => { const out = awakeLayers2029({ reality, research }, { now }); return Object.fromEntries(Object.entries(out).map(([key, list]) => [key, list.map((one) => [one.value, one.days.length, one.both])])); };
+  assert.deepEqual(layers([mark("r1", "2026-12-20", 1820)], [mark("c1", "2026-12-10", 1820)]), { reality: [], research: [], joined: [[1820, 2, false]] });
+  assert.deepEqual(layers([mark("r1", "2026-12-20", 1820)], [mark("c1", "2026-12-20", 1820)]).joined, [], "אותו יום בשתי השכבות הוא יום אחד");
+  assert.deepEqual(layers([mark("c1", "2026-12-20", 1820)], [mark("c1", "2026-12-10", 1820)]).joined, [], "תיעוד של אותו צופן אינו מקור שני");
+  assert.deepEqual(layers([mark("r1", "2026-12-20", 1820, { central: false })], [mark("c1", "2026-12-10", 1820, { central: false })]).joined, [], "בלי מרכז אחד לפחות אין התעוררות");
+  assert.deepEqual(layers([mark("r1", "2026-12-20", 14), mark("r2", "2026-12-01", 14)], []), { reality: [[14, 2, false]], research: [], joined: [] }, "מציאות לבדה אינה משולבת");
+  assert.deepEqual(layers([mark("r1", "2026-12-20", 14), mark("r2", "2026-12-01", 14)], [mark("f1", "2026-12-20", 14), mark("f2", "2026-12-05", 14)]), { reality: [[14, 2, true]], research: [[14, 2, true]], joined: [[14, 3, true]] });
+  const [one] = awakeLayers2029({ reality: momentMarks2029([doc("a", { primaries: [683], date: on("2026-12-20") })]), research: [mark("f1", "2026-12-10", 683, { approved: false })] }, { now }).joined;
+  assert.deepEqual([one.reality, one.research, one.marks.find((seen) => seen.layer === "research").approved], [["2026-12-20"], ["2026-12-10"], false], "כל יום נשאר עם השכבה והמעמד שלו");
 });

@@ -115,12 +115,16 @@ export function momentCarriers2029(docs) {
   return (n) => { if (!counts.has(n)) counts.set(n, docs.filter((doc) => carries2029(doc, n)).length); return counts.get(n); };
 }
 
-/** המספרים שמתעוררים במציאות, לפי הכלל האחד (awakeNumbers2029). נספר רק יום אירוע שנרשם: לא יום עדכון, פרסום או הוספה.
+/** ימי המציאות של כל מספר, לכלל ההתעוררות. נספר רק יום אירוע שנרשם: לא יום עדכון, פרסום או הוספה.
     מספר נספר כשהוא ראשי או קשור; מה שרק מוזכר בתמונה, יום מתוך תאריך ודילוג של צופן אינם נספרים. צופן ומחקר אינם ימי מציאות, ולכן אינם נכנסים לכאן. */
-export function momentGatherings2029(docs, { now = Date.now(), limit = 5 } = {}) {
-  const marks = docs.filter((doc) => doc.date.iso && momentWhen2029(doc).say === DAY_NAMES_2029.event).flatMap((doc) => {
+export function momentMarks2029(docs) {
+  return docs.filter((doc) => doc.date.iso && momentWhen2029(doc).say === DAY_NAMES_2029.event).flatMap((doc) => {
     const { primary, related } = treasuryNumbers2029(doc), center = momentCenter2029(doc), skips = skipNumbers2029(`${doc.name || ""}\n${doc.description || ""}`);
     return uniq([primary, ...related].filter(Boolean).map((one) => one.value)).filter((n) => !skips.includes(n)).map((value) => ({ value, day: doc.date.iso, source: doc.id, central: center.includes(value), doc }));
   });
-  return awakeNumbers2029(marks, { now }).slice(0, limit).map(({ marks: seen, ...one }) => ({ ...one, docs: seen.map((mark) => mark.doc) }));
+}
+
+/** המספרים שמתעוררים במציאות, לפי הכלל האחד. */
+export function momentGatherings2029(docs, { now = Date.now(), limit = 5 } = {}) {
+  return awakeNumbers2029(momentMarks2029(docs), { now }).slice(0, limit).map(({ marks: seen, ...one }) => ({ ...one, docs: seen.map((mark) => mark.doc) }));
 }
