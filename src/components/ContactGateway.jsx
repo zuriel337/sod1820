@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import NavigationIcon2029 from "./experience2029/NavigationIcon2029.jsx";
 import { useAuth } from "../lib/AuthContext.jsx";
 import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
+import { actionAccess2029 } from "../lib/actionAccess2029.js";
 import { publicLaunchActionsLocked } from "../lib/publicLaunch2029.js";
 import { copyLink } from "../lib/share.js";
 import { contactSourceHref } from "./experience2029/contactSource2029.js";
@@ -177,8 +178,8 @@ export default function ContactGateway({
   onDone,
   onOpenPrivateHints = null,
 }) {
-  const { user, isAdmin } = useAuth() || {};
-  const actionsLocked = publicLaunchActionsLocked(isAdmin);
+  const auth = useAuth() || {}, { user } = auth;
+  const actionsLocked = !actionAccess2029("hint.send", auth).allowed;
   const [text, setText] = useState(() => normalize(initialText));
   const [mode, setMode] = useState(null);
   const [hintMounted, setHintMounted] = useState(false);
