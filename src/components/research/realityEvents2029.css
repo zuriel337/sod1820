@@ -1,0 +1,106 @@
+/* 337 · זרם האירועים. חוט אור אחד יורד מהאירוע החדש אל הישן; עליו יושב המספר של כל אירוע, ומשני צדיו התמונה והמילים.
+   בלי קופסאות: האור, המרווח וקו הזהב מפרידים. כל הצבעים הם תפקידי הערכה (.r29, .tr29). */
+.re29{--re-line:color-mix(in srgb,var(--r29-gold) 34%,transparent);--re-beam:color-mix(in oklab,var(--r29-azure) 45%,var(--r29-shine));display:grid;gap:40px;min-width:0;padding:4px 14px 0;text-align:center}
+.re29 :is(p,h3,h4,ul){margin:0;padding:0}
+.re29 ul{list-style:none}
+.re29 .rv29-mark{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--r29-gold-ink)}
+.re29-intro{margin-bottom:-22px!important;font-size:16px;line-height:1.6;color:var(--s29-muted)}
+
+/* אירוע */
+.re29-event{position:relative;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:14px;min-width:0;scroll-margin-top:calc(var(--s29-header-height,64px) + 14px)}
+.re29-event>header{display:grid;justify-items:center;gap:6px}
+.re29-event :is(h3,h4){max-width:30ch;font:700 clamp(20px,2vw,25px)/1.36 var(--s29-font-ui);color:var(--s29-ink);text-wrap:balance;overflow-wrap:anywhere}
+.re29-event[data-heart] h3{max-width:26ch;font-size:clamp(26px,3.5vw,42px);line-height:1.24;color:var(--r29-gold-ink)}
+.re29-event :is(h3,h4) .rn29{color:inherit}
+.re29-when{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:center;gap:0 12px;font-size:15px;line-height:1.6;color:var(--s29-muted)}
+.re29-when b{font-weight:700;color:var(--r29-gold-ink)}
+.re29-when bdi{font-family:var(--s29-font-numeric)}
+.re29-event[data-heart] .re29-when{font-size:16px}
+.re29-event[data-heart] .re29-when b{font-size:19px}
+.re29-node{display:flex;justify-content:center;gap:10px;min-height:20px}
+.re29-node i{align-self:center;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 50% 38%,var(--r29-shine),var(--r29-gold) 62%,transparent 74%);box-shadow:0 0 14px var(--r29-gold)}
+.tr29 .re29-node .r29-medal{--r29-medal:62px;font-size:22px}
+.tr29 .re29-node .r29-medal[data-long]{font-size:17px}
+.tr29 .re29-node .r29-medal[data-huge]{font-size:11px}
+.tr29 .re29-event[data-heart] .re29-node .r29-medal{--r29-medal:84px;font-size:31px;box-shadow:0 0 46px color-mix(in oklab,var(--r29-sapphire) 60%,transparent),0 0 22px color-mix(in srgb,var(--r29-gold) 34%,transparent)}
+.tr29 .re29-event[data-heart] .re29-node .r29-medal[data-long]{font-size:22px}
+.tr29 .re29-node a.r29-medal:hover{text-decoration:none}
+.tr29 .re29-event>.tp29-picture{--tr29-frame:9px;width:100%}
+.tr29 .re29-event>.tp29-picture img{max-height:min(62vh,520px)}
+/* מידות התמונה אינן ידועות לפני הטעינה: המקום של האירוע הראשון שמור מראש, כדי שמה שמתחתיו לא יקפוץ */
+.tr29 .re29-event[data-heart]>a.tp29-picture{display:grid;align-content:center;min-height:280px}
+.re29-say{display:grid;justify-items:center;gap:10px;width:100%;min-width:0}
+.re29-say>.tp29-record{width:100%;max-width:60ch}
+.tr29 .re29-event[data-short] .tp29-words{text-align:center}
+.tr29 .re29-event .tp29-record dl{justify-content:center}
+.re29-more{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;border:0;background:none;color:var(--s29-accent-text);font:600 16px/1.3 var(--s29-font-ui);cursor:pointer}
+.re29-more:hover{text-decoration:underline;text-underline-offset:5px}
+
+/* מה נפגש: שכבת המערכת, מתחת למילים ובנפרד מהן */
+.re29-meet{width:100%;font-size:15px;line-height:1.5;color:var(--s29-ink)}
+.re29-meet h4{max-width:none;font:700 20px/1.4 var(--s29-font-ui);color:var(--r29-gold-ink)}
+.re29-meet ul{display:grid;gap:14px}
+.re29-meet li{display:grid;justify-items:center;align-content:start;gap:4px;min-width:0}
+.re29-meet li>b{font:600 15px/1.45 var(--s29-font-ui);color:var(--s29-muted);text-wrap:balance}
+.re29-meet li>div{display:grid;justify-items:center;gap:6px;min-width:0;max-width:100%}
+.re29-meet li>div>a:not(.re29-other){display:inline-flex;align-items:center;gap:5px;min-height:44px;font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.re29-meet small{font-size:14px;color:var(--s29-muted)}
+.re29-sum{font:700 17px/1.5 var(--s29-font-ui);color:var(--r29-gold-ink);text-wrap:balance}
+.re29-meet:not([data-full]) ul{border-top:1px solid var(--re-line);padding-top:12px}
+.tr29 .re29-other{display:grid;grid-template-columns:64px minmax(0,auto);align-items:center;gap:12px;max-width:340px;min-height:56px;color:var(--s29-ink);text-align:start}
+.re29-other img{width:64px;height:56px;object-fit:contain}
+.re29-other:not(:has(img)){grid-template-columns:minmax(0,1fr)!important}
+.re29-other>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:500 15px/1.45 var(--s29-font-ui);overflow-wrap:anywhere}
+.re29-other bdi{margin-inline-end:7px;font:700 15px/1 var(--s29-font-numeric);color:var(--r29-gold-ink)}
+.re29-day{display:grid;justify-items:center;gap:8px;width:100%}
+.re29-day>b{font:600 15px/1.5 var(--s29-font-ui);color:var(--s29-muted)}
+.re29-day>div{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 26px}
+
+/* מה מתאסף עכשיו */
+.re29-now{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:14px}
+.re29-now h3,.re29-year{font:700 clamp(23px,2.6vw,31px)/1.3 var(--s29-font-ui);color:var(--r29-gold-ink)}
+.re29-now ul{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 34px}
+.tr29 .re29-now li>a{display:grid;justify-items:center;gap:3px;min-width:104px;max-width:150px;color:var(--s29-ink)}
+.tr29 .re29-now .r29-medal{--r29-medal:78px;margin-bottom:8px;font-size:28px;box-shadow:0 0 34px color-mix(in oklab,var(--r29-sapphire) 58%,transparent)}
+.tr29 .re29-now .r29-medal[data-long]{font-size:19px}
+.re29-now b{font:700 17px/1.4 var(--s29-font-ui)}
+.re29-now small{font-size:14px;line-height:1.45;color:var(--s29-muted)}
+
+/* השנים */
+.re29-years{position:relative;display:flex;justify-content:safe center;width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+.re29-years::before{content:"";position:absolute;inset:20px 0 auto;height:1px;background:linear-gradient(90deg,transparent,var(--re-line) 12% 88%,transparent)}
+.tr29 .re29-years a{position:relative;flex:1 0 58px;max-width:88px;display:grid;justify-items:center;align-content:start;gap:5px;min-height:76px;padding:42px 2px 0;color:var(--s29-ink);font:600 15px/1 var(--s29-font-numeric);white-space:nowrap}
+.re29-years i{--d:calc(8px + var(--w)*18px);position:absolute;top:calc(20px - var(--d)/2);width:var(--d);height:var(--d);border-radius:50%;background:radial-gradient(circle at 50% 38%,var(--r29-shine),color-mix(in oklab,var(--r29-gold) 78%,var(--r29-shine)) 34%,var(--r29-gold) 62%,transparent 72%);box-shadow:0 0 calc(6px + var(--w)*20px) color-mix(in srgb,var(--r29-gold) 60%,transparent)}
+.re29-years small{font:500 13px/1 var(--s29-font-numeric);color:var(--s29-muted)}
+.tr29 .re29-years [aria-current="true"]{color:var(--r29-gold-ink);text-decoration:underline;text-decoration-color:var(--r29-gold);text-decoration-thickness:2px;text-underline-offset:6px}
+
+/* הזרם: בטלפון החוט עובר רק בין האירועים, ולעולם לא מאחורי מילים */
+.re29-stream{display:grid;gap:0;min-width:0}
+.re29-stream>*{position:relative}
+.re29-stream>*::before{content:"";justify-self:center;display:block;width:2px;height:56px;margin:26px auto 18px;border-radius:2px;background:linear-gradient(transparent,var(--re-beam) 14% 86%,transparent)}
+.re29-year{display:grid;justify-items:center}
+.tr29 .re29-year .r29-medal{--r29-medal:92px;font-size:24px}
+.tr29 .re29-year .r29-medal>span:not([dir]){max-width:60px;font-size:14px;line-height:1.25}
+
+@media (min-width:900px){
+  .re29{gap:52px;padding-inline:0}
+  .re29-event[data-heart]{grid-template:"head head head" auto "pic node say" auto "meet meet meet" auto "day day day" auto/minmax(0,1fr) 128px minmax(0,1fr);gap:22px 0;align-items:start}
+  .re29-event:not([data-heart]){grid-template:"pic node head" auto "pic node say" 1fr "day day day" auto/minmax(0,1fr) 128px minmax(0,1fr);gap:12px 0}
+  .re29-stream .re29-event:nth-child(even){grid-template-areas:"head node pic" "say node pic" "day day day"}
+  .re29-event>header{grid-area:head}.re29-event>.re29-node{grid-area:node}.re29-event>.re29-say{grid-area:say}.re29-event>.re29-meet{grid-area:meet}.re29-event>.re29-day{grid-area:day;padding-top:14px}
+  .tr29 .re29-event>.tp29-picture{grid-area:pic;align-self:start;--tr29-frame:12px}
+  .tr29 .re29-stream .re29-event:not(:has(>.re29-day))>.tp29-picture{position:sticky;top:calc(var(--s29-header-height,64px) + 24px)}
+  .re29-event>.in29-leaf{grid-area:pic}
+  .re29-node{flex-direction:column;align-items:center;justify-content:flex-start;position:relative;z-index:1}
+  .re29-stream{gap:76px;padding:26px 0 10px;background:linear-gradient(transparent,color-mix(in oklab,var(--r29-azure) 45%,var(--r29-shine)) 60px calc(100% - 120px),transparent) 50%/2px 100% no-repeat,linear-gradient(90deg,transparent,color-mix(in srgb,var(--r29-sapphire) 46%,transparent),transparent) 50%/130px 100% no-repeat}
+  .re29-stream>*::before{content:none}
+  .re29-event>.re29-day{background:var(--re-night,transparent)}
+  .re29-meet[data-full]{padding-top:10px}
+  .re29-meet[data-full] h4{margin-bottom:12px}
+  /* חמישה חוטים שיורדים מקו אור אחד, כמו ההתכנסות שבציר ההתגלות */
+  .re29-meet[data-full] ul{position:relative;display:flex;justify-content:center;gap:0 26px}
+  .re29-meet[data-full] li{flex:0 1 270px}
+  .re29-meet[data-full] li::before{content:"";width:2px;height:34px;margin-bottom:6px;background:linear-gradient(var(--re-beam),var(--r29-gold))}
+  .re29-meet[data-full] ul::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,var(--r29-gold) 16% 84%,transparent)}
+}
+@media (min-width:1200px){.re29-event[data-heart]{grid-template-columns:minmax(0,1.08fr) 128px minmax(0,1fr)}}

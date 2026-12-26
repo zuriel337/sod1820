@@ -9,6 +9,7 @@ import { RecordPicture, RecordText, useRecords2029 } from "./RealityRecord2029.j
 import "./realityHall2029.css";
 import "./realityPalace2029.css";
 
+const Events = lazy(() => import("./RealityEvents2029.jsx"));
 const Book = lazy(() => import("./RealityBook2029.jsx"));
 const Journey = lazy(() => import("./RealityJourney2029.jsx"));
 const TopicLive = lazy(() => import("../topic2029/TopicLive2029.jsx"));
@@ -34,7 +35,7 @@ function Rows({ items, family, sets, stage }) {
   );
 }
 
-export default function RealityPalace2029({ state, filters, chosenFilters, place, result, count, topics, title, change, hrefFor, stage, openDoc, openFilters, advanced, medal, gates, river, records, within, wall }) {
+export default function RealityPalace2029({ state, filters, chosenFilters, place, result, count, topics, title, change, hrefFor, stage, openDoc, openFilters, advanced, medal, gates, river, records, within, wall, years }) {
   const view = filters.view === "new" ? "stream" : filters.view === "years" ? "treasury" : filters.view;
   const [draft, setDraft] = useState("");
   const nums = filters.nums, picked = treasuryHasFilter2029(chosenFilters);
@@ -42,7 +43,7 @@ export default function RealityPalace2029({ state, filters, chosenFilters, place
   const flows = admittedView2029({ ...filters, view: "river" }).view === "river"; // לבחירה הזאת יש נהר שמוצע כאן. אחרת הכניסה לנהר היא הנהר המאושר.
   // מה שנבחר באוצר נשאר גם בנהר ובטופיק; הזרם תמיד מתחיל נקי, מהחדש ביותר
   const rooms = [
-    { key: "stream", name: "זרם המציאות", what: "החדש והנבחרים", to: hrefFor({}, true) },
+    { key: "stream", name: "זרם המציאות", what: "האירועים והתיעודים", to: hrefFor({}, true) },
     { key: "treasury", name: "אוצר הגלריות", what: "חיפוש וצירופי מספרים", to: view === "stream" ? hrefFor({ view: "years" }, true) : hrefFor({ view: "years", important: null, doc: null, at: null, hint: null }) },
     { key: "river", name: "נהר הרמזים", what: "סיפור מחקרי מתמשך", to: view === "stream" || !flows ? hrefFor({ view: "river" }, true) : hrefFor({ view: "river", doc: null, at: null }) },
   ];
@@ -126,11 +127,15 @@ export default function RealityPalace2029({ state, filters, chosenFilters, place
               <button type="button" aria-pressed={!filters.important} onClick={() => change({ important: null })}>החדש ביותר</button>
               <button type="button" aria-pressed={filters.important} onClick={() => change({ important: true })}>הנבחרים</button>
             </div>
+            <button type="button" className="r29-btn is-quiet" aria-pressed={filters.layout === "book"} onClick={() => change({ layout: filters.layout === "book" ? null : "book" })}>{filters.layout === "book" ? "כזרם" : "כספר"}</button>
             {sheet}
           </div>
+          {picked && filters.layout !== "book" && !openDoc && <div className="tp29-facts"><h3>{title}</h3><p><b dir="ltr">{items.length}</b> תיעודים</p>{roots[0] && <Link to={`/timeline?number=${roots[0]}`}>ציר ההתגלות של <bdi>{roots[0]}</bdi></Link>}</div>}
           {(combined || chips.length > 0) && chosen}
-          {openDoc ? stage.render(openDoc, null) : items.length ? <Suspense fallback={<p className="r29-status tr29-status" role="status">פותח את הספר…</p>}>
+          {openDoc ? stage.render(openDoc, null) : items.length ? filters.layout !== "book" ? <Suspense fallback={<p className="r29-status tr29-status" role="status">פותח את הזרם…</p>}>
+            <Events items={items} family={result.family} sets={result.sets} state={state} filters={filters} picked={picked} lens={filters.important ? "chosen" : "new"} stage={stage} years={years()} asked={roots} hrefFor={hrefFor} /></Suspense> : <Suspense fallback={<p className="r29-status tr29-status" role="status">פותח את הספר…</p>}>
             <Book key={JSON.stringify(filters)} items={items} family={result.family} sets={result.sets} state={state} at={place.at} lens={filters.important ? "chosen" : "new"} stage={stage} hrefFor={hrefFor} change={change} /></Suspense> : empty}
+          {picked && next}
           {onward}
         </>
       )}

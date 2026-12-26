@@ -124,6 +124,8 @@ const partsSums = (text, listed = false, missed = []) => { const seen = new Map(
   return [...seen.values()]; };
 const EDGE = /^["״«»'׳\s]+|["״«»'׳\s]+$/gu;
 const cleanSum = (one) => ({ ...one, phrase: one.phrase.replace(EDGE, "") });
+/** השוויונות שנכתבו בטקסט, ורק אלה שהמנוע חישב וקיבל בדיוק את המספר שנכתב לידם. משמש גם את זרם המציאות. */
+export const writtenSums2029 = (text) => partsSums(text, true).map(cleanSum);
 const byText = (text) => { const hit = /(?:^|[\n|(\s])מאת\s*:?\s*([\u0590-\u05EA]+["״'׳]?[\u0590-\u05EA]+(?:\s+[\u0590-\u05EA]+["״'׳]?[\u0590-\u05EA]+){0,2}?)\s*(?=[:.,\n|)]|\s-|$)/u.exec(String(text || "")); return hit ? hit[1].replace(/^["״'׳]+|["״'׳]+$/gu, "").trim() : ""; };
 const person = (name) => (publicAuthorName(name) === SYSTEM_BYLINE ? null : publicCreditName(name) || null); // המערכת, הבעלים וסוכנים אינם כותב נפרד
 const people = (text) => { const said = byText(text), names = /^(\S+)\s+ו(\S+)$/u.exec(said)?.slice(1) || [said]; return names.map(person).filter(Boolean); };

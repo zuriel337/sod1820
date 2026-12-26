@@ -16,6 +16,7 @@ import WorldHeichalHandoff2029 from "./WorldHeichalHandoff2029.jsx";
 import { RESEARCHER_HALLS_REVIEW } from "../contributor2029/hall/hallSwitch2029.js";
 import { ResearchText2029 } from "./ResearchNumbers2029.jsx";
 import InsightLeaf2029 from "./InsightLeaf2029.jsx";
+import { Mark } from "./RevelationMark2029.jsx";
 import "../experience2029/royal2029.css";
 import "./realityTreasury2029.css";
 import "./revelation2029.css";
@@ -31,14 +32,7 @@ const count = (n, one, many) => (n === 1 ? one : `${n} ${many}`);
 const RANK = ["sum", "date", "link", "read", "fact"];
 const strongest = (one) => [...one.why].sort((a, b) => RANK.indexOf(a.kind) - RANK.indexOf(b.kind));
 
-const MARKS = {
-  fact: <circle cx="10" cy="10" r="4.6" fill="currentColor" stroke="none" />,
-  sum: <path d="M4 7.5h12M4 12.5h12" />,
-  date: <path d="M13.6 3.6a7 7 0 1 0 0 12.8 5.6 5.6 0 0 1 0-12.8Z" />,
-  link: <><circle cx="4.4" cy="10" r="2.2" /><circle cx="15.6" cy="10" r="2.2" /><path d="M8 10h4" strokeDasharray="1.5 1.6" /></>,
-  read: <path d="M4 12.5c0-3.4 1.6-5.6 4.2-6.6M4 12.5a2 2 0 1 0 2-2M11.4 12.5c0-3.4 1.6-5.6 4.2-6.6M11.4 12.5a2 2 0 1 0 2-2" />,
-};
-export const Mark = ({ kind }) => <svg className="rv29-mark" data-kind={kind} viewBox="0 0 20 20" aria-hidden="true">{MARKS[kind]}</svg>;
+export { Mark };
 const Sum = ({ sum }) => <><GemExpression2029 phrase={sum.phrase} value={sum.value} method={sum.methods.length === 1 ? sum.methods[0] : null} /> <GemValue2029 value={sum.value} phrase={sum.phrase} method={sum.methods.length === 1 ? sum.methods[0] : null} />{sum.methods[0] !== "רגיל" || sum.methods.length > 1 ? <small> {sumMethods2029(sum.methods)}</small> : null}</>;
 const Why = ({ why, full = false }) => <span className="rv29-why" data-kind={why.kind}><Mark kind={why.kind} /><span>{full && <b>{revelationKind2029(why.kind).name}</b>}{why.sum ? <Sum sum={why.sum} /> : <ResearchText2029 text={why.text} />}</span></span>;
 // כמה סיבות מאותה דרגה עומדות תחת שם אחד

@@ -252,7 +252,7 @@ export function treasuryFilters2029(search = "") {
     nums: uniq((p.get("nums") || "").split(/[,\s]+/).filter((v) => /^\d{1,9}$/.test(v)).map(Number)).slice(0, 12),
     mode: p.get("mode") === "and" ? "and" : "or",
     primary: p.get("primary") === "1",
-    layout: p.get("layout") === "compact" ? "compact" : "reading",
+    layout: ["compact", "book"].includes(p.get("layout")) ? p.get("layout") : "reading",
     year: /^(\d{4}|none)$/.test(p.get("year") || "") ? p.get("year") : null,
     gallery: int("gallery"),
     kind: TREASURY_KINDS_2029.some((k) => k.key === p.get("kind")) ? p.get("kind") : null,

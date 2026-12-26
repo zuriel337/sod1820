@@ -9,7 +9,7 @@ import { publicMediaTitle } from "../../lib/presentation/contentTitle.js";
 import { thumb } from "../../lib/img.js";
 import { treasuryFace2029 } from "../../lib/research/realityTreasury2029.js";
 import { TREASURY_ROLE_TEXT_2029, treasuryCircles2029 } from "../../lib/research/treasuryNumbers2029.js";
-import { readTreasuryRecords2029, treasuryRecord2029, treasuryRecordRow2029 } from "../../lib/research/treasuryRecord2029.js";
+import { briefLines2029, readTreasuryRecords2029, treasuryRecord2029, treasuryRecordRow2029 } from "../../lib/research/treasuryRecord2029.js";
 import { researchTextParts2029 } from "../../lib/research/researchTextNumbers2029.js";
 import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 import { NumberLink2029, NumberOrigin2029, NumberPlace2029, ResearchText2029, useOpenNumber2029 } from "./ResearchNumbers2029.jsx";
@@ -109,7 +109,9 @@ export function RecordText({ origin, ...rest }) {
   return <NumberOrigin2029.Provider value={origin ? origin(rest.doc) : null}><NumberPlace2029.Provider value={rest.doc.id}><Text {...rest} /></NumberPlace2029.Provider></NumberOrigin2029.Provider>;
 }
 
-function Text({ doc, family, sets, chosen = false, thread = null, linked = true }) {
+const CODE = /(\/codes\/[^\s)]+)/u;
+// head/facts/lines/brief: זרם האירועים מציג את השם והיום בעצמו, ופותח בשורות הראשונות של אותן מילים
+function Text({ doc, family, sets, chosen = false, thread = null, linked = true, head = true, facts = true, lines = null, brief = false }) {
   const row = treasuryRecordRow2029(doc);
   const record = useMemo(() => treasuryRecord2029(doc, row), [doc, row]);
   const [all, setAll] = useState(false);
@@ -118,28 +120,30 @@ function Text({ doc, family, sets, chosen = false, thread = null, linked = true 
   const shown = all || numbers.length <= NUMBERS_SHOWN + 2 ? numbers : numbers.slice(0, NUMBERS_SHOWN);
   const known = useMemo(() => new Set([record.numbers.primary, ...record.numbers.related, ...record.numbers.mentions].filter(Boolean).map((entry) => entry.value)), [record]);
   const written = useMemo(() => writtenFor(record), [record]);
-  const words = (text, sum) => <ResearchText2029 text={text} numbers={known} sum={sum} live={linked} />;
+  // כתובת של צופן שנרשמה בתוך המילים היא דלת, לא שורת כתובת
+  const words = (text, sum) => text.split(CODE).map((part, i) => (i % 2 ? (linked ? <Link key={i} to={part}>לצופן</Link> : null) : part && <ResearchText2029 key={i} text={part} numbers={known} sum={sum} live={linked} />));
   const list = (entries) => entries.map((value, i) => <React.Fragment key={value}>{i > 0 && ", "}<NumberLink2029 value={value} live={linked} className="rn29"><bdi>{value}</bdi></NumberLink2029></React.Fragment>);
   // אין תמונה בלי טקסט: כשלא נכתב תיאור, מוצג מה שכתוב בתמונה עצמה, ונאמר שזה מקורו. החלק שאחרי "תיאור:" הוא תיאור אוטומטי ואינו מוצג.
   const inPicture = record.lines.length ? "" : String(row?.ocr_text || "").replace(/\\n/g, "\n").split(/\n\s*(?:תיאור|נושאים):/u)[0].trim();
   const more = dates.filter(({ iso }) => iso !== doc.date.iso).slice(0, 3);
+  const cut = (list) => (brief ? briefLines2029(list).lines : list), said = lines || record.lines;
   return (
     <div className="tp29-record">
-      <header>
+      {head && <header>
         <RecordCircles circles={circles} written={written} live={linked} />
         <div>
           {record.title && <h3>{words(record.title)}</h3>}
           <When doc={doc} why={chosen ? (doc.chosenFor[0] ? `נבחר לנושא ${doc.chosenFor[0].title}` : "נבחר בדירוג") : ""} />
         </div>
-      </header>
+      </header>}
       {thread?.length > 0 && <p className="tp29-thread">ממשיך מהתחנה הקודמת עם {list(thread)}</p>}
-      {!doc.url ? null : record.lines.length ? (
-        <div className="tp29-words">{record.lines.map((line, i) => (!line.text ? <br key={i} /> : <p key={i} className={line.value != null ? "is-sum" : besideSum(record.lines, i) ? "is-beside" : undefined}>{words(line.text, line.value != null)}</p>))}</div>
+      {!doc.url ? null : record.lines.length ? said.length > 0 && (
+        <div className="tp29-words">{cut(said).map((line, i, all) => (!line.text ? <br key={i} /> : <p key={i} className={line.value != null ? "is-sum" : besideSum(all, i) ? "is-beside" : undefined}>{words(line.text, line.value != null)}</p>))}</div>
       ) : row && (inPicture ? (
-        <div className="tp29-words"><p className="tp29-none">הטקסט כפי שנקרא מהתמונה</p>{inPicture.split("\n").map((line, i) => (line.trim() ? <p key={i}>{words(line)}</p> : <br key={i} />))}</div>
+        <div className="tp29-words"><p className="tp29-none">הטקסט כפי שנקרא מהתמונה</p>{cut(inPicture.split("\n").map((text) => ({ text: text.trim() }))).map(({ text }, i) => (text ? <p key={i}>{words(text)}</p> : <br key={i} />))}</div>
       ) : <p className="tp29-none">לא נכתב תיאור לתמונה הזאת.</p>)}
-      {record.rows.length > 0 && <div className="tp29-words">{record.rows.map((entry) => <Row key={entry.expression + entry.value} entry={entry} />)}</div>}
-      {!row ? <p className="tp29-none" role="status" data-world-return-pending>קורא את הגימטריות והמקור…</p> : (
+      {facts && record.rows.length > 0 && <div className="tp29-words">{record.rows.map((entry) => <Row key={entry.expression + entry.value} entry={entry} />)}</div>}
+      {!row ? (facts || !record.lines.length) && <p className="tp29-none" role="status" data-world-return-pending>קורא את הגימטריות והמקור…</p> : facts && (
         <>
           {doc.layer?.length > 0 && <React.Suspense fallback={null}><InsightLayer layer={doc.layer} /></React.Suspense>}
           {numbers.length > 0 && (

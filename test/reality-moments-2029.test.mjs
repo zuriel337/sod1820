@@ -1,0 +1,104 @@
+// 337 · זרם האירועים: השם, היום והמפגשים נגזרים מהתיעודים כפי שהם. שום מילה אינה משתנה ושום תאריך אינו מומצא.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { momentCarriers2029, momentCenter2029, momentGatherings2029, momentMeetings2029, momentNumbers2029, momentTitle2029, momentWhen2029, momentWords2029, realityMoments2029 } from "../src/lib/research/realityMoments2029.js";
+import { parasha2029 } from "../src/lib/research/realityParasha2029.js";
+import { briefLines2029 } from "../src/lib/research/treasuryRecord2029.js";
+import { treasuryFilters2029 } from "../src/lib/research/realityTreasury2029.js";
+
+const doc = (id, more = {}) => ({ id, ids: [id], url: "x", name: "", description: "", primaries: [], values: more.primaries || [], chosenFor: [], tags: [], ...more, date: { iso: "", label: "", basis: "", ...(more.date || {}) } });
+const on = (iso, basis = "תאריך האירוע") => ({ iso, basis });
+
+test("הערת עדכון יורדת מהשם בלבד, ומה שנכתב על היום נשאר", () => {
+  const of = (name) => momentTitle2029({ name });
+  assert.deepEqual(of("עדכון 23/4/2026 נוספו 3 תמונות חדשות"), { title: "", note: true });
+  assert.deepEqual(of("עדכון 15/4/2021 יום העצמאות ה73 של מדינת ישראל נוספה תמונה"), { title: "יום העצמאות ה73 של מדינת ישראל", note: true });
+  assert.deepEqual(of("עדכון 29/7/2020 ערב תשעה באב - נוספה תמונה חדשה"), { title: "ערב תשעה באב", note: true });
+  assert.equal(of("עדכון 6.3.2018 תמונה 2 מתוך 3").title, "");
+  assert.deepEqual(of("עדכון תוכנה לטיל"), { title: "", note: false }, "כלל השמות הקנוני נשאר בתוקף");
+  assert.deepEqual(of("רעידת אדמה בעוצמה 4.5"), { title: "רעידת אדמה בעוצמה 4.5", note: false });
+});
+
+test("בלי שם, השורה הראשונה שנכתבה היא הכותרת ואינה חוזרת; שורה ארוכה נשארת במקומה", () => {
+  const words = momentWords2029(doc("a", { name: "עדכון 1/2/2020", description: "דוד מגיע לירושלים\n\nהמשך הדברים\nדוד = 14" }));
+  assert.equal(words.title, "דוד מגיע לירושלים");
+  assert.deepEqual(words.lines.map((line) => line.text), ["המשך הדברים", "דוד = 14"]);
+  const long = "א".repeat(120), kept = momentWords2029(doc("b", { description: long }));
+  assert.equal(kept.title, ""); assert.equal(kept.lines[0].text, long);
+  const said = momentWords2029(doc("w", { url: "", description: "שורה קצרה\nועוד אחת" }));
+  assert.equal(said.title, ""); assert.equal(said.lines.length, 2, "מילים בלי תמונה עומדות שלמות");
+  assert.deepEqual(momentWords2029(doc("c", { description: "## הקפצה\nשורה אמיתית" })).title, "שורה אמיתית");
+});
+
+test("הפתיחה הקצרה עוצרת בסוף שורה, ולעולם לא באמצעה", () => {
+  const lines = ["ראשונה ".repeat(20).trim(), "שנייה ".repeat(20).trim(), "שלישית ".repeat(20).trim()].map((text) => ({ text })), brief = briefLines2029(lines);
+  assert.ok(brief.more); assert.ok(brief.lines.every((line) => lines.includes(line)));
+  const one = briefLines2029([{ text: "מ".repeat(900) }]);
+  assert.equal(one.lines.length, 1); assert.equal(one.more, false);
+});
+
+test("יום הוספה, יום עדכון ויום פרסום אינם מוצגים כיום האירוע", () => {
+  const say = (more) => momentWhen2029(doc("a", more)).say;
+  assert.equal(say({ date: on("2026-12-21") }), "יום האירוע");
+  assert.equal(say({ name: "עדכון 23/4/2026 נוספה תמונה", date: on("2026-04-23", "התאריך שנרשם בכותרת") }), "יום העדכון באתר");
+  assert.equal(say({ date: on("2020-01-01", "תאריך שמופיע בתוך התמונה") }), "התאריך שבתמונה");
+  const added = momentWhen2029(doc("b", { arrived: "2026-12-24T10:00:00Z" }));
+  assert.equal(added.say, "נוסף לזרם"); assert.equal(added.dated, false);
+  const none = momentWhen2029(doc("c"));
+  assert.equal(none.hebrew, ""); assert.equal(none.dated, false);
+});
+
+test("אירועים מאותו יום בארכיון נאספים; מה שנוסף לזרם עומד לבדו", () => {
+  const list = realityMoments2029([doc("a", { arrived: "2026-12-24", date: on("2026-12-16") }), doc("b", { arrived: "2026-12-16", date: on("2026-12-16") }), doc("c", { date: on("2019-07-25") }), doc("d", { date: on("2019-07-25") }), doc("e"), doc("f")]);
+  assert.deepEqual(list.map((one) => one.docs.map((d) => d.id).join("")), ["a", "b", "cd", "e", "f"]);
+});
+
+test("יום זהה בשנה אחרת נחשב מפגש רק כשאותו מספר עומד במרכז של שניהם", () => {
+  const now = doc("a", { primaries: [16], date: on("2026-12-16") }), docs = [now, doc("b", { primaries: [16], date: on("2019-12-16") }), doc("c", { primaries: [45], date: on("2018-12-16") }), doc("d", { values: [16], date: on("2017-12-16") }), doc("e", { primaries: [14], date: on("2026-12-16") })];
+  const found = momentMeetings2029(now, docs);
+  assert.deepEqual(found.find((one) => one.key === "civil").rows.map((row) => row.doc.id), ["b"]);
+  assert.deepEqual(found.find((one) => one.key === "day").docs.map((one) => one.id), ["e"]);
+  assert.deepEqual([...new Set(found.map((one) => one.kind))].sort(), ["date", "fact"]);
+  assert.ok(!momentMeetings2029(doc("z", { primaries: [16], arrived: "2026-12-16" }), docs).some((one) => one.kind === "date"), "תיעוד בלי יום אירוע אינו מקבל מפגש תאריך");
+});
+
+test("רק גימטריה שהמנוע אימת מוצגת כמאומתת", () => {
+  const found = momentMeetings2029(doc("a", { description: "דוד = 14\nדוד = 15", primaries: [14] }), []).filter((one) => one.kind === "sum");
+  assert.deepEqual(found.map((one) => one.value), [14]);
+});
+
+test("שנים ומספרים חד־ספרתיים אינם חיבור; מה מתאסף נספר לפי ימים שונים", () => {
+  assert.deepEqual(momentNumbers2029(doc("a", { primaries: [5, 14, 2026, 5787] })), [14]);
+  const at = (id, day, n) => doc(id, { primaries: [n], date: on(day) });
+  const docs = [at("a", "2026-12-01", 14), at("b", "2026-11-01", 140), at("c", "2026-10-01", 14), at("d", "2026-10-01", 45), at("e", "2026-10-01", 45), at("f", "2026-10-01", 45), at("g", "2019-01-01", 45)];
+  const list = momentGatherings2029(docs, { families: { 14: [14, 140] }, now: Date.parse("2026-12-26") });
+  assert.deepEqual(list.map((one) => [one.value, one.family, one.days.length]), [[14, true, 3]]);
+  assert.equal(momentCarriers2029(docs)(45), 4);
+});
+
+test("פרשת השבוע לפי ארץ ישראל; בשבת של חג אין פרשה", () => {
+  assert.equal(parasha2029("2026-12-24").name, "ויחי");
+  assert.equal(parasha2029("2023-03-15").name, "ויקהל־פקודי");
+  assert.equal(parasha2029("2026-04-04"), null);
+});
+
+test("כתובות קיימות נשארות כפי שהיו; הספר הוא תצוגה ולא מוצר נוסף", () => {
+  assert.equal(treasuryFilters2029("look=book").look, "book");
+  assert.equal(treasuryFilters2029("look=book").layout, "reading");
+  assert.equal(treasuryFilters2029("look=book&layout=book").layout, "book");
+  assert.equal(treasuryFilters2029("look=book&layout=other").layout, "reading");
+  const page = readFileSync(new URL("../src/components/research/RealityTreasury2029.jsx", import.meta.url), "utf8"), view = readFileSync(new URL("../src/components/research/RealityEvents2029.jsx", import.meta.url), "utf8");
+  assert.match(page, /\(page \? "look=book" : ""\)/, "רק כניסה נקייה לדף נפתחת בזרם");
+  assert.match(view, /import\("\.\.\/\.\.\/lib\/research\/realityParasha2029\.js"\)/, "לוח הפרשות נטען אחרי הזרם");
+  assert.doesNotMatch(view, /fetch\(|supabase|\.rpc\(/, "אין כאן קריאה נוספת");
+});
+
+test("יום מתוך תאריך כתוב אינו המספר של האירוע, ואינו יוצר מפגש", () => {
+  assert.deepEqual(momentCenter2029(doc("a", { description: "31/12/2019 21:21 מסר מספר 429", primaries: [31] })), []);
+  assert.deepEqual(momentCenter2029(doc("b", { description: "14/7/2026 14 = דוד", primaries: [14] })), [14]);
+  assert.deepEqual(momentCenter2029(doc("c", { description: "בלי מספר", primaries: [45] })), [45], "מספר שנקבע לתיעוד נשאר");
+  assert.deepEqual(momentCenter2029(doc("r", { description: "רמזי 14/45 מלבנון בשעה 3:58 = משיח", primaries: [14, 58] })), [14, 58]);
+  const now = doc("d", { description: "16 מיליון ביום ה־16", primaries: [16], date: on("2026-12-16") });
+  assert.ok(!momentMeetings2029(now, [now, doc("e", { description: "16/12/2019 מסר מספר 404", primaries: [16], date: on("2019-12-16") })]).some((one) => one.key === "civil"));
+});

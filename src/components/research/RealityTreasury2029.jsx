@@ -193,7 +193,8 @@ export default function RealityTreasury2029({ page = false }) {
   const { pathname, search, hash, key: entryKey, state: arrival } = useLocation();
   const navigate = useNavigate();
   const research = useResearch();
-  const query = hash.replace(/^#/, "");
+  // כניסה נקייה לדף נפתחת בזרם האירועים. כל כתובת עם בחירה, וגם #treasury, נפתחת כמו תמיד.
+  const query = hash.replace(/^#/, "") || (page ? "look=book" : "");
   const place = useMemo(() => treasuryFilters2029(query), [query]);
   // המקום (תיעוד פתוח ומוקד) נפרד מהסינון: מעבר בין מספרים אינו מחשב מחדש את הזרם ואינו סוגר את מה שכבר נפתח בו.
   const picked = JSON.stringify({ ...place, ...CLOSED, at: null });
@@ -367,7 +368,7 @@ export default function RealityTreasury2029({ page = false }) {
     <section ref={host} className="r29 tr29" id="treasury" data-world-return-pending={state.status === "loading" ? "treasury" : undefined} data-look="book" data-view={inRiver ? "river" : "years"} aria-label="ספר המציאות">
       {status || <Suspense fallback={<p className="r29-status tr29-status" role="status">פותח את האולם…</p>}>
         <Palace state={state} filters={filters} chosenFilters={asked} place={place} result={result} count={(patch) => read({ ...patch, mode: patch.mode || "or" }).items.length} topics={topics} title={title} change={change} hrefFor={hrefFor}
-          stage={stage} openDoc={openDoc} openFilters={() => setFiltering(true)} advanced={advanced} medal={medal} gates={gates} river={river} records={records} within={within} wall={filters.view === "years" ? years() : null} />
+          stage={stage} openDoc={openDoc} openFilters={() => setFiltering(true)} advanced={advanced} medal={medal} gates={gates} river={river} records={records} within={within} wall={filters.view === "years" ? years() : null} years={() => treasuryYears2029(read({ year: null }).items)} />
       </Suspense>}
       {paths}
       {sheet}

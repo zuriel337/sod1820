@@ -95,3 +95,17 @@ export function sharedExpressions2029(docs, nums, limit = 12) {
   }
   return [...found.values()].map((entry) => ({ ...entry, docs: [...entry.docs] })).sort((a, b) => b.docs.length - a.docs.length || a.expression.length - b.expression.length).slice(0, limit);
 }
+
+const BRIEF = 300;
+/** פתיחה קצרה: שורות שלמות עד בערך 300 אותיות. שורה אינה נחתכת באמצע. */
+export function briefLines2029(lines) {
+  const out = [];
+  let length = 0;
+  for (const line of lines) {
+    if (out.some((one) => one.text) && length + line.text.length > BRIEF) break;
+    out.push(line);
+    length += line.text.length;
+  }
+  while (out.length && !out.at(-1).text) out.pop();
+  return { lines: out, more: lines.slice(out.length).some((line) => line.text) };
+}
