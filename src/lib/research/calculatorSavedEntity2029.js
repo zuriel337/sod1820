@@ -19,11 +19,11 @@ export function calculatorSavedExpressionHref(selection) {
 
 // null when the engine did not say which version it calculated with: such a choice keeps the one phrase row.
 const findingOf = selection => gematriaFindingIdentity({ expression: selection?.expression,
-  methodKey: selection?.methodKey, methodVersion: selection?.methodVersion });
+  methodKey: selection?.methodKey, methodVersion: selection?.methodVersion, cut: selection?.cut, cellCount: selection?.cellCount });
 
 // The phrase row stands for this choice when it recorded this method (an old row may not know its version).
 function phraseIsThisChoice(phrase, finding) {
-  if (clean(phrase?.metadata?.method) !== finding.methodKey) return false;
+  if (finding.cut || clean(phrase?.metadata?.method) !== finding.methodKey) return false;   // a phrase row is always the whole expression
   const named = gematriaIdentityOfSavedPhrase(phrase);
   return !named || named.id === finding.id;
 }
@@ -47,11 +47,11 @@ export function buildCalculatorSavedEntity(selection, previous = null) {
   const finding = findingOf(selection);
   const phrase = previous?.type === "phrase" && clean(previous.ref) === expression ? previous : null;
   const saved = finding && previous?.type === "finding" && previous.ref === finding.id ? previous : null;
-  const own = saved || (finding && phrase && !phraseIsThisChoice(phrase, finding));
+  const own = saved || (finding && (finding.cut || (phrase && !phraseIsThisChoice(phrase, finding))));
   const old = own ? saved : phrase;
   const version = selection.methodVersion == null || !Number.isFinite(Number(selection.methodVersion))
     ? null : Number(selection.methodVersion);
-  const title = own ? `${expression} · ${methodLabel}` : expression;
+  const title = own ? `${expression} · ${methodLabel}${finding.cut ? " · חתך" : ""}` : expression;
   const entity = makeEntity({
     type: own ? "finding" : "phrase",
     ref: own ? finding.id : expression,
@@ -64,6 +64,7 @@ export function buildCalculatorSavedEntity(selection, previous = null) {
       method: methodKey,
       methodLabel,
       methodVersion: version,
+      ...(finding ? { findingId: finding.id } : {}),   // the same in every room and for every reader, whichever kind of row holds it
       calculatorSaved: true,
       savedResultValue: Number(selection.resultValue),
     },

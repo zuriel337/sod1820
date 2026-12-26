@@ -5,6 +5,7 @@ import { HDate } from "@hebcal/core";
 // Package 12: one identity for a finding, and one saved item per method, run in the same calculator job.
 import "./gematria-finding-identity-337.test.mjs";
 import "./calculator-saved-method-337.test.mjs";
+import "./finding-identity-rooms-337.test.mjs";
 import { calculateGematriaEnvelope, CLIENT_GEMATRIA_METHODS } from "../src/lib/research/gematriaCalculationContract.js";
 import {
   parseCommunityCalculatorState, selectCommunityCalculatorResult,

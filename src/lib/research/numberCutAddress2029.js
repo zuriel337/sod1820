@@ -21,6 +21,13 @@ export function numberCutCode(ids, cells) {
   return code.length <= MAX_CODE ? code : null;
 }
 
+// The cut of an address in the terms of the finding identity: which cells, out of how many. null when it is not a cut.
+export function numberCutOrdinals(code) {
+  const size = Number(typeof code === "string" && code.length <= MAX_CODE && CODE.exec(code)?.[1]);
+  const cells = size ? numberCutIds(code, Array.from({ length: size }, (_, id) => ({ id }))) : null;
+  return cells && { cut: cells, cellCount: size };
+}
+
 // The cell names of this layout, or null when the code belongs to a layout of another size.
 export function numberCutIds(code, cells) {
   const match = typeof code === "string" && code.length <= MAX_CODE && CODE.exec(code);

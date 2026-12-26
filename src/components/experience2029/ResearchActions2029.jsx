@@ -2,6 +2,9 @@ import React, {useState} from "react";
 import {useAuth} from "../../lib/AuthContext.jsx";
 import {useResearch} from "../../lib/research/ResearchProvider.jsx";
 import {entityFromPhrase,entityFromNumber} from "../../lib/research/entity.js";
+import {buildCalculatorSavedEntity,matchingSavedCalculatorPhrase} from "../../lib/research/calculatorSavedEntity2029.js";
+import {localMethodVersion} from "../../lib/research/gematriaFindingIdentity.js";
+import {numberCutOrdinals,readNumberCut} from "../../lib/research/numberCutAddress2029.js";
 import {entityIdentity} from "../../lib/research/researchSyncState.js";
 import {numberExpressionFocusHref} from "../../lib/research/numberExpressionFocus.js";
 import {personalActionsLocked} from "../../lib/publicLaunch2029.js";
@@ -22,12 +25,16 @@ export default function ResearchActions2029({expression,method,label,result,root
   const valid=result!=null && Number.isSafeInteger(value) && value>0;
   const bare=valid && numberExpressionFocusHref(value);
   const focused=valid && named && numberExpressionFocusHref(value,{expression,method});
+  // The same finding is the same item here, in the calculator, in the Hall and in the books (12.1): expression, method, version and cut.
+  const choice=!given && focused && {expression,methodKey:method,methodLabel:label,resultValue:value,methodVersion:localMethodVersion(method),
+    ...numberCutOrdinals(readNumberCut(/\?[^#]*/.exec(link||"")?.[0]))};
+  const kept=choice && buildCalculatorSavedEntity(choice,matchingSavedCalculatorPhrase(choice,research.saved));
   const finding=given || {
-    ...(named ? entityFromPhrase(expression,value) : entityFromNumber(value)),
+    ...(kept || (named ? entityFromPhrase(expression,value) : entityFromNumber(value))),
     link:link || focused || bare,
-    metadata:{method:named?method:null,value,root:root??value,...(partner?{crossingPartner:partner}:{})}
+    metadata:{...kept?.metadata,method:named?method:null,value,root:root??value,...(partner?{crossingPartner:partner}:{})}
   };
-  const same=row=>entityIdentity(row)===entityIdentity(finding);
+  const same=row=>entityIdentity(row)===entityIdentity(finding) || Boolean(finding.metadata?.findingId && row?.metadata?.findingId===finding.metadata.findingId);
   const inResearch=(research.cart||[]).some(same);
   const saved=(research.saved||[]).find(same);
   const pinned=research.isPinned?.(finding.id);

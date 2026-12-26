@@ -10,7 +10,7 @@
 // A cut is written as ordinals of the method's own cells in reading order, with the number of cells they were chosen
 // from. Row and column are not used: the same letters sit in a different row and column when a line is shown as a
 // square or a triangle. The number of cells is kept, so letters 1-2 of one layout are never taken for letters 1-2 of another.
-import { normalizeForCalc } from "../gematria.js";
+import { DEPTH_METHODS, METHODS, normalizeForCalc } from "../gematria.js";
 import { universalFindingId } from "./universalFinding.js";
 
 const KIND = "gematria";
@@ -73,6 +73,21 @@ export function readGematriaFindingId(id) {
     const identity = gematriaFindingIdentity({ expression: subject, methodKey, methodVersion, cut: part && cut, cellCount, textSource });
     return identity?.id === id ? identity : null;
   } catch { return null; }
+}
+
+// The version of the definition that the browser's own engine calculates with, for the rooms that calculate here and do not ask
+// the server. null for a method this engine does not have (a retired table, an English method): it is never guessed.
+// test/finding-identity-rooms-337.test.mjs holds it equal to the live registry copy.
+const SECOND_DEFINITION = ["אטבח_רבנו_חנאל", "מילוי בלבד"];
+export const localMethodVersion = key => ([...METHODS, ...DEPTH_METHODS].some(method => method.key === key) ? (SECOND_DEFINITION.includes(key) ? 2 : 1) : null);
+
+// A method with several inputs (a composed method, a method of a book) asks a question and not one expression. Its finding is the
+// method, its version and its inputs, in any order; how the page was shown is not an input.
+export function composedFindingId({ methodKey, methodVersion, inputs } = {}) {
+  const method = text(methodKey), version = Number(methodVersion);
+  const given = Object.entries(inputs || {}).map(([key, value]) => [key, text(value)]).filter(([, value]) => value).sort(([a], [b]) => (a < b ? -1 : 1));
+  if (!method || !Number.isSafeInteger(version) || version < 1 || !given.length) return null;
+  return universalFindingId({ kind: "composed_method", subjectKey: method, sourceIdentity: JSON.stringify([version, given]) });
 }
 
 // Rows saved before this identity existed stay exactly as they are. A saved expression can be named only when it
