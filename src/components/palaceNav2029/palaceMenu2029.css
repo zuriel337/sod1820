@@ -1,0 +1,21 @@
+/* the small menu: it comes down out of the line and lies over the page, so nothing under it moves. No frame; the night behind it fades to the sides */
+.kg-drop{position:absolute;z-index:1;inset-block-start:-1px;left:50%;translate:-50% 0;width:min(100vw,600px);box-sizing:border-box;padding:0 clamp(12px,3vw,34px) 12px;color:var(--s29-ink);cursor:default;animation:kg-drop .24s cubic-bezier(.2,.8,.2,1) both}
+@keyframes kg-drop{from{opacity:0;clip-path:inset(0 0 100% 0)}to{opacity:1;clip-path:inset(0 0 -30px 0)}}
+.kg-drop[data-shut]{animation:kg-lift .17s ease-in both}@keyframes kg-lift{from{opacity:1;clip-path:inset(0 0 -30px 0)}to{opacity:0;clip-path:inset(0 0 100% 0)}}
+.kg-drop::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--kg-veil);--kg-veil:linear-gradient(180deg,var(--kg-night),color-mix(in srgb,var(--kg-night) 97%,var(--kg-gold)));mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.kg-drop::after{content:"";position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,var(--kg-gold) 26%,var(--kg-gold) 74%,transparent);opacity:.7}
+.kg-head{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;min-height:44px;font-size:14px;text-align:center}
+.kg-thread .kg-head>:is(a,strong){display:grid;place-items:center;min-height:44px;color:var(--kg-gold);font-weight:700}
+.kg-drop button{display:grid;place-items:center;width:44px;height:44px;color:var(--kg-gold)}.kg-drop .kg-down{width:11px;height:8px}
+.kg-up .kg-down{rotate:180deg}.kg-close .kg-down{display:none}.kg-close::before{content:"";width:13px;height:13px;background:linear-gradient(45deg,transparent 46%,currentColor 46% 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,currentColor 46% 54%,transparent 54%)}
+.kg-drop ul{list-style:none;margin:0 auto;padding:0 8px;box-sizing:border-box;display:grid;width:fit-content;max-width:100%;max-height:min(46vh,308px);overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--kg-bronze) transparent;animation:kg-in .2s both}
+.kg-drop ul[data-many]{width:auto;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
+@media(min-width:700px){.kg-drop ul[data-many=long]{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.kg-drop li{display:flex;align-items:center;min-width:0}
+.kg-drop li>a{flex:1;display:flex;align-items:center;gap:9px;min-width:0;min-height:44px;font-size:14px;line-height:1.2}
+.kg-drop li i{flex:none;width:5px;height:5px;rotate:45deg;background:var(--kg-gold);opacity:.6}
+.kg-drop li>a:hover{color:var(--kg-gold)}.kg-drop li>a:hover i{opacity:1}
+.kg-drop .is-lit>a{color:var(--kg-gold);font-weight:700}.kg-drop .is-lit i{opacity:1;background:var(--kg-gold-lit);box-shadow:0 0 0 1px var(--kg-gold),0 0 9px 1px var(--kg-gold)}
+.kg-drop li>button{flex:none;width:36px}.kg-drop li .kg-down{rotate:90deg;width:9px;height:7px;opacity:.8}
+@media(min-width:700px){.kg-drop{width:max-content;min-width:400px;max-width:660px}.kg-drop ul[data-many]{column-gap:26px}}
+@media(prefers-reduced-motion:reduce){.kg-drop,.kg-drop ul{animation:none!important}}
