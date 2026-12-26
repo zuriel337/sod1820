@@ -500,6 +500,7 @@ jobs:
           test/reading-flow-restore-2029.test.mjs
           test/home-route-preload-2029.test.mjs
           test/stats-no-jump-2029.test.mjs
+          test/stats-royal-337.test.mjs
           test/stats-recent-meter-2029.test.mjs
           test/home-pinned-lead-early-2029.test.mjs
           src/lib/research/publicLibraryContinuity2029.test.js
