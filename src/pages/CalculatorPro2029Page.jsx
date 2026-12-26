@@ -4,16 +4,17 @@ import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
 import { useExperienceMode } from "../lib/experiencePreset2029.js";
 import { GemExpression2029, GemValue2029 } from "../components/experience2029/GemOperand2029.jsx";
 import { useAuth } from "../lib/AuthContext.jsx";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState, useLayoutEffect } from "react";
 import { Link, Navigate, useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import Sod2029Shell, { use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
-import SectionPulseSlot2029 from "../components/experience2029/SectionPulseSlot2029.jsx";
+import RoyalGaugeSlot2029 from "../components/gauges2029/RoyalGaugeSlot2029.jsx";
 import ShareActions from "../components/ShareActions.jsx";
 import { FINDING_NOT_SENT, findingCardUrl, findingShareMessage } from "../lib/share.js";
 import MethodLens2029 from "../components/gematria2029/MethodLens2029.jsx";
 import CalculatorEqualsPreview2029 from "../components/gematria2029/CalculatorEqualsPreview2029.jsx";
 import CalculatorWordsBar2029 from "../components/gematria2029/CalculatorWordsBar2029.jsx";
+import CalculatorHall337 from "../components/gematria2029/CalculatorHall337.jsx";
 import CalculatorRoyalFront2029 from "../components/gematria2029/CalculatorRoyalFront2029.jsx";
 import CalculatorOpening2029 from "../components/gematria2029/CalculatorOpening2029.jsx";
 import CalculatorDuo2029 from "../components/gematria2029/CalculatorDuo2029.jsx";
@@ -253,6 +254,16 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
+  // The frame opens its context column when the page has a subject. A page opened with a word names it before the first paint,
+  // so the column is there from the start and the board does not move when the calculation settles (ZURIEL 26.12.2026).
+  useLayoutEffect(() => {
+    if (quick || !DIAMOND || !seedExpression) return;
+    const href = location.pathname + location.search;
+    if (research.context?.dimensions?.surfaceContextHref === href) return;
+    research.updateResearchContext?.({ subject: { type: "phrase", id: seedExpression, label: seedExpression, href: "/2029/gematria" },
+      selection: null, lens: "gematria", dimensions: { surfaceContextHref: href, calculationSelection: false, source: "calculator-2029" } });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const row = useCalculatorRow(seedExpression);
   const { info } = row;
   const emptyInput = !info.expression;
@@ -396,7 +407,9 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
   }, [canonicalSelection?.expression, canonicalSelection?.methodKey, canonicalSelection?.resultValue]);
 
   // Binding a settled address must not emit a second result_selected event.
-  useEffect(() => {
+  // Before paint: when the address is rewritten (m= is added), a painted frame with the old bound
+  // address drops the context column and the board jumps out and back.
+  useLayoutEffect(() => {
     if (quick || !DIAMOND) return;
     const href = location.pathname + location.search;
     if (canonicalSelection && research.context?.dimensions?.surfaceContextHref !== href) {
@@ -461,14 +474,6 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
     if (!destination) return;
     setNumberDestination(destination);
     navigate(destination.href, { state: { sodResearchIntent: "continue" } });
-  };
-
-  const openHeichal = () => {
-    if (PUBLIC_READING_RELEASE) return;
-    if (!canonicalSelection) return;
-    research.updateResearchContext?.(buildCalculatorResearchContext(canonicalSelection, { focusOrigin: "calculator-pro-2029" }));
-    research.updateResearchContext?.({ lens: "heichal" });
-    navigate("/heichal");
   };
 
   const openRaziel = () => {
@@ -716,10 +721,24 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
     </section>
   ) : null;
 
+  const equalsPreview = canonicalSelection ? (
+            <CalculatorEqualsPreview2029
+              selection={canonicalSelection} limit={6}
+              onOpenExpression={(item) => {
+                emit("calculator_2029", "equals_preview_phrase_opened", { props: { surface: "professional", method: canonicalSelection.methodKey } });
+                openExpression(item);
+              }}
+              onOpenAll={() => {
+                import("../lib/calculatorOutcome2029.js").then(m => m.recordEqualsPreview("all_opened", { method: canonicalSelection.methodKey }), () => {});
+                openNumber();
+              }}
+              onShown={(total) => { import("../lib/calculatorOutcome2029.js").then(m => m.recordEqualsPreview("shown", { method: canonicalSelection.methodKey, count: total }), () => {}); }}
+            />
+  ) : null;
+
   const words = (
       <CalculatorWordsBar2029
-        // The full Diamond calculator already shows the statistics row, so the lone weekly counter stays only where that row is absent.
-        trailing={quick || !DIAMOND ? <SectionPulseSlot2029 inline weekly section="calculator" /> : null}
+        trailing={quick || !DIAMOND ? <RoyalGaugeSlot2029 inline screen="calculator" /> : null}
         currentExpression={info.expression}
         onPick={(word, kind) => {
           emit("calculator_2029", "words_bar_pick", { props: { surface: "professional", kind } });
@@ -793,21 +812,8 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
               expression={canonicalSelection.expression} trace={trace} loading={ledgerState.loading} showStage={false} />
             <Link to={"/beit-midrash/" + encodeURIComponent(selectedKey)}>בית המדרש ←</Link>
           </React.Suspense>}
-          connections={<>
-          {canonicalSelection ? (
-            <CalculatorEqualsPreview2029
-              selection={canonicalSelection}
-              onOpenExpression={(item) => {
-                emit("calculator_2029", "equals_preview_phrase_opened", { props: { surface: "professional", method: canonicalSelection.methodKey } });
-                openExpression(item);
-              }}
-              onOpenAll={() => {
-                import("../lib/calculatorOutcome2029.js").then(m => m.recordEqualsPreview("all_opened", { method: canonicalSelection.methodKey }), () => {});
-                openNumber();
-              }}
-              onShown={(total) => { import("../lib/calculatorOutcome2029.js").then(m => m.recordEqualsPreview("shown", { method: canonicalSelection.methodKey, count: total }), () => {}); }}
-            />
-          ) : null}
+          equals={equalsPreview} connections={<>
+          {equalsPreview}
           {lens}</>}
           words={words} ledger={ledgerView} compare={canonicalSelection && (
             <CalculatorDuo2029
@@ -949,7 +955,8 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
                   {showOpening ? "סגור פתיחה" : "ראה פתיחה"}
                 </button>
                 <Link to={"/beit-midrash/" + encodeURIComponent(canonicalSelection.methodKey)}>למד את השיטה</Link>
-                <button type="button" onClick={openHeichal} disabled={actionsLocked || PUBLIC_READING_RELEASE}>{PUBLIC_READING_RELEASE ? "מחקר בהיכל · בעתיד" : "חקור בהיכל"}</button>
+                <CalculatorHall337 row quick={quick && DIAMOND} point={() => register.current?.()}
+                  expression={canonicalSelection.expression} methodKey={canonicalSelection.methodKey} label={canonicalSelection.methodLabel} value={canonicalSelection.resultValue} />
                 <button type="button" className="is-raziel" onClick={openRaziel} disabled={actionsLocked}>✦ שאל את רזיאל</button>
               </div>
               <CalculatorOpening2029 selection={canonicalSelection} open={showOpening} onClose={() => setShowOpening(false)} />
@@ -997,6 +1004,8 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
         </aside>
       </div>
       <Link className="sod29-action" to="/community/calculator">מחשבון הקהילה לשמות ולהשוואה</Link>
+      {/* ZURIEL 25.12.2026: "the Google of numbers" has one more door, from the calculator. */}
+      <Link className="sod29-action" to="/number"><NavigationIcon2029 name="number" size={16}/> הגוגל של המספרים</Link>
     </section>
   );
 }

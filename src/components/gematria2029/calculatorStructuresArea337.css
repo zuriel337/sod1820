@@ -1,0 +1,22 @@
+/* The area of structures at the foot of the calculator: the board's own ivory, ink and gold (as the opened method), Rubik, no box. */
+html:not([data-x337]):not([data-x337]):not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell :is(#calculator-page337, #calculator-sheet337) {
+  & .calc666 .calcInner .structures337 {
+    --s-ink: #161c48; --s-soft: #55536c; --s-gold: #8d4f00; --s-leaf: #c29a43; --s-hair: #8d4f0038;
+    display: grid; gap: 10px; justify-items: center; width: min(100%, 800px); margin: 14px auto 6px; padding: 14px 6px 4px; text-align: center; font-family: Rubik, sans-serif;
+    border: 0; border-top: 1px solid var(--s-hair); border-radius: 0; background: none; box-shadow: none; color: var(--s-ink);
+  }
+  & .structures337 :is(h3, p) { margin: 0; font-family: Rubik, sans-serif !important; }
+  & .structures337 h3 { font-size: 20px; font-weight: 800; color: var(--s-ink) !important; }
+  & .structures337 p { max-width: 44ch; font-size: 14px; line-height: 1.5; color: var(--s-soft) !important; }
+  & .structures337 :is(.verses337, .doors337) { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 22px; }
+  & .structures337 button { min-height: 44px; margin: 0; padding: 0 4px !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; font: 700 15px/1.2 Rubik, sans-serif !important; color: var(--s-gold) !important; cursor: pointer; }
+  & .structures337 .verses337 button { border-bottom: 2px solid transparent !important; }
+  & .structures337 .verses337 button[aria-pressed=true] { color: var(--s-ink) !important; border-bottom-color: var(--s-leaf) !important; }
+  & .structures337 button:disabled { opacity: .5; }
+  & .structures337 button:focus-visible { outline: 3px solid var(--s-leaf); outline-offset: 2px; }
+  & .structures337 .doors337 .tool337 { display: inline-flex; align-items: center; gap: 7px; flex-direction: row; min-width: 0; width: auto; }
+  & .structures337 .doors337 .tool337 svg { color: var(--s-gold); }
+}
+html[data-experience-2029=observatory]:not([data-x337]):not([data-x337]):not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell :is(#calculator-page337, #calculator-sheet337) {
+  & .calc666 .calcInner .structures337 { --s-ink: #f6eed8; --s-soft: #c2cbe4; --s-gold: #f2c868; --s-leaf: #b8913f; --s-hair: #f2c86833; }
+}

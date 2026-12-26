@@ -198,7 +198,8 @@ test("lazy boundary: three/@react-three stays inside the closed S4 graph and def
   assert.match(source("PalaceMap2029.jsx"), /\bimport\("\.\/PalaceScene2029\.jsx"\)/);
   assert.match(source("PalaceThread2029.jsx"), /\bimport\("\.\/PalaceOver2029\.jsx"\)/);
   for (const [file, part] of [["PalaceMap2029.jsx", "PalaceScene2029"], ["PalaceThread2029.jsx", "PalaceOver2029"]]) assert.doesNotMatch(source(file), new RegExp(`\\bfrom\\s*"[^"]*${part}`));
-  const home = (mod) => mod.startsWith(lab) ? lab : mod.startsWith(royal) ? royal : mod.slice(0, mod.lastIndexOf("/") + 1);
+  // the take-apart scene lives with the calculator: its importers are looked for in all of the source, not in one folder
+  const home = (mod) => mod.startsWith(lab) ? lab : mod.startsWith("components/gematria2029/") ? "" : royal;
   for (const [mod, { opens, inside, lab: rooms }] of royalScenes) {
     const spec = `["'][^"']*\\/${mod.split("/").pop().replace(/\./g, "\\.")}["']`, refs = (edge) => sources.filter(({ rel, text }) => rel !== mod && rel.startsWith(home(mod)) && edge.test(text)).map(({ rel }) => rel).sort();
     assert.deepEqual(refs(new RegExp(`\\bfrom\\s*${spec}|(?:^|\\n)\\s*import\\s*${spec}`)), inside, `${mod}: static edges stay inside the walk`);

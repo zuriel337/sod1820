@@ -5,7 +5,7 @@ import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Sod2029Shell, { use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
-import SectionPulseSlot2029 from "../components/experience2029/SectionPulseSlot2029.jsx";
+import RoyalGaugeSlot2029 from "../components/gauges2029/RoyalGaugeSlot2029.jsx";
 import ShareActions from "../components/ShareActions.jsx";
 import { FINDING_NOT_SENT, findingCardUrl, findingShareMessage } from "../lib/share.js";
 // the calculation of the chosen method is drawn by the one canonical stage (the plain list of steps was retired); loaded when a calculation is opened
@@ -40,6 +40,7 @@ import {
   pickVerifiedShareDiscovery,
 } from "../lib/research/calculator2029Viral.js";
 import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
+import CalculatorHall337 from "../components/gematria2029/CalculatorHall337.jsx";
 import { publicLaunchActionsLocked } from "../lib/publicLaunch2029.js";
 import { applySeo } from "../lib/seo.js";
 import { CALCULATOR_PRO_SEO } from "../lib/research/calculatorProSeo2029.js";
@@ -445,14 +446,6 @@ function CalculatorExperience() {
     navigate(destination.href, { state: { sodResearchIntent: "continue" } });
   };
 
-  const openHeichal = () => {
-    if (PUBLIC_READING_RELEASE) return;
-    if (!selection) return;
-    updateSelectionContext(selection, { focusOrigin: "calculator-2029" });
-    research.updateResearchContext?.({ lens: "heichal" });
-    navigate("/heichal");
-  };
-
   const openRaziel = () => {
     if (!selection || selection.resultValue == null) return;
     const numberCoreFocus = {
@@ -566,7 +559,8 @@ function CalculatorExperience() {
           {showMore ? (
             <div className="sod29-calc2029-actions is-more">
               <Link to={"/beit-midrash/" + encodeURIComponent(selection.methodKey)}>למד את השיטה</Link>
-              <button type="button" disabled={actionsLocked || PUBLIC_READING_RELEASE} onClick={openHeichal}>{PUBLIC_READING_RELEASE ? "מחקר בהיכל · בעתיד" : "חקור בהיכל"}</button>
+              <CalculatorHall337 row expression={selection?.expression} methodKey={selection?.methodKey} label={selection?.methodLabel} value={selection?.resultValue}
+                returnHref={location.search ? undefined : "/gematria?" + new URLSearchParams({ q: selection?.expression || "", m: selection?.methodKey || "" })} />
               <button type="button" onClick={() => setShowCompare((value) => !value)} aria-expanded={showCompare}>
                 {showCompare ? "סגור השוואה" : "השווה"}
               </button>
@@ -644,7 +638,7 @@ function CalculatorBody() {
       title="מה מסתתר בשם שלך?"
       description="הקלידו שם בעברית וגלו מה מסתתר בו. אפשר לשתף בקישור, ולהמשיך לעומק במחשבון המקצועי."
     >
-      <SectionPulseSlot2029 weekly section="calculator" />
+      <RoyalGaugeSlot2029 screen="calculator" />
       <CalculatorExperience />
     </Sod2029Shell>
   );

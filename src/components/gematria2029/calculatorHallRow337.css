@@ -1,8 +1,0 @@
-/* One row, 44px: it scrolls sideways on a phone and sits centred on a wide screen. */
-.diamond337 .hallRow337{display:flex;gap:6px;height:48px;margin:0 0 6px;padding:2px 0;overflow-x:auto;scrollbar-width:none;justify-content:safe center;align-items:center;direction:rtl}
-.diamond337 .hallRow337::-webkit-scrollbar{display:none}
-.diamond337:not(#_):not(#_):not(#_) .calc666 .hallRow337 a{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:44px;box-sizing:border-box;padding:0 12px;white-space:nowrap;text-decoration:none;border:1px solid #d9c48f!important;border-radius:999px!important;background:#fffaf0!important;color:#4a4338!important;font:600 14px/1 var(--s29-font-ui,sans-serif)!important}
-.diamond337 .hallRow337 a svg{color:#7c560c}
-/* The calculator's own statistics line, centred under the Hall row (ZURIEL 24.12.2026). The slot keeps its height. */
-.diamond337 .calcStats337{display:flex;flex-wrap:wrap;column-gap:8px;justify-content:center;min-width:0;direction:rtl}
-.diamond337 .calcStats337>div{min-width:0;max-width:100%;margin:2px 0 6px!important;display:flex;justify-content:center;align-items:center}

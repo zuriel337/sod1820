@@ -385,7 +385,7 @@ export default function NumberCore2029({
           {(stageWorlds.length || stageRelatedNumbers.length) ? <section className="sod29-number-v10-world-teaser">
             <div className="sod29-number-v10-panel-head">
               <div><span>טעימה מהעולם</span><strong>מה מתחבר לתוצאה {stageRoot}</strong></div>
-              <button type="button" onClick={() => onOpenWorld?.()}>פתח עולם ↗</button>
+              {!(fusion && ROYAL_SHELL_PREVIEW) && <button type="button" onClick={() => onOpenWorld?.()}>פתח עולם ↗</button>}
             </div>
             <div className="sod29-number-v10-world-row">
               {stageWorlds.slice(0, 3).map((world) => <button key={world.label} type="button" onClick={() => onRazielAction?.("explain_world", { kind: "world", world: world.label, count: world.count || 0, resultValue: stageRoot })}>

@@ -812,7 +812,8 @@ async function getNumberReading({ numberReading, again }) {
   try {
     const answer = await supabase.functions.invoke('ai-analyze', { headers: { Accept: 'text/event-stream' }, body: {
       kind: 'number', again: !!again, contract: NUMBER_READING_CONTRACT, subject: numberReading?.subject, visitor_id: aiVisitorId(),
-      number_request: numberReading?.request, interaction_id: aiInteractionId(), surface: NUMBER_READING_SURFACE, mode: numberReading?.mode,
+      ...(numberReading?.phrase ? { structure_request: { phrase: numberReading.phrase }, surface: 'calculator:structure-reading' }
+        : { number_request: numberReading?.request, surface: NUMBER_READING_SURFACE }), interaction_id: aiInteractionId(), mode: numberReading?.mode,
     } });
     if (answer.error) return refuse('unavailable');
     // A server that does not stream answers with the same JSON as before.
