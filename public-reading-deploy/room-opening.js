@@ -24,22 +24,40 @@ export const ROOM_OPENINGS = Object.freeze([
   { name: "start", path: "/start", page: "src/pages/Start2029Page.jsx" },
   { name: "stats", path: "/stats", page: "src/pages/Stats2029Page.jsx" },
   { name: "map", path: "/map", page: "src/pages/PublicServices2029Page.jsx" },
+  { name: "posts", path: "/post", page: "src/pages/Posts2029Page.jsx" },
+  { name: "gallery", path: "/gallery", lock: "lock_world", page: "src/pages/Gallery2029Page.jsx" },
+  { name: "gematria", path: "/gematria", page: "src/pages/CalculatorPro2029Page.jsx" },
+  { name: "number", path: "/number", page: "src/pages/PublicServices2029Page.jsx" },
+  { name: "community", path: "/community", page: "src/pages/Community2029Page.jsx" },
+  { name: "calculator", path: "/community/calculator", page: "src/pages/CommunityCalculator2029Page.jsx" },
+  { name: "researchers", path: "/community/researchers", page: "src/pages/PublicContinuity2029Page.jsx" },
+  { name: "or-geula", path: "/or-geula", page: "src/pages/PublicContinuity2029Page.jsx" },
+  { name: "contact", path: "/contact", page: "src/pages/PublicContinuity2029Page.jsx" },
+  { name: "broadcasts", path: "/broadcasts", page: "src/pages/PublicHistory2029Page.jsx" },
+  { name: "timeline", path: "/timeline", page: "src/pages/PublicHistory2029Page.jsx" },
+  { name: "archive", path: "/archive", page: "src/pages/PublicArchive2029Page.jsx" },
+  { name: "reality", path: "/reality", lock: "lock_reality", page: "src/pages/RealityPublicReading2029Page.jsx" },
+  { name: "findings", path: "/findings", page: "src/pages/PublishedFindings2029Page.jsx" },
 ].map(Object.freeze));
 
 // Runs once, while the document is parsed, before #root exists on screen. Kept as a real function so it is tested as it is written.
 export function roomOpeningScript2029(d, w) {
-  var t = d.getElementById("sod29-room-source"), h = d.documentElement, body = d.body, room = d.createElement("div"), pressed = null, typed = null;
-  if (!t || !t.content || !w.MutationObserver) return;
+  var t = d.getElementById("sod29-room-source"), h = d.documentElement, body = d.body, host = d.createElement("div"), pressed = null, typed = null, tries = 0;
+  if (!t || !t.content || !w.MutationObserver || !host.attachShadow) return;
   var theme = h.getAttribute("data-theme-2029") || "dark", at = w.innerWidth > 980 ? "wide" : "narrow";
-  room.id = "sod29-room"; room.appendChild(t.content.cloneNode(true)); t.remove();
+  // The room stands apart from the page: nothing that arrives around it computes it again or changes it. Its rules speak of the page's two elements by these.
+  function like(name, of, inner) { var e = d.createElement(name); [].forEach.call(of.attributes, function (a) { if (a.name !== "style") e.setAttribute(a.name, a.value); }); e.appendChild(inner); return e; }
+  [["data-experience-2029", "royal"], ["data-study", "ink"], ["data-home337", "short"], ["data-palace337", "1"], ["data-room-opening", ""]].forEach(function (a) { h.setAttribute(a[0], a[1]); });
+  var room = d.createElement("div"), shadow = host.attachShadow({ mode: "open" });
+  host.id = "sod29-room"; room.id = "root"; room.appendChild(t.content.cloneNode(true)); t.remove();
   room.querySelectorAll("[data-ro-at]").forEach(function (e) { if (e.getAttribute("data-ro-at") !== at) e.remove(); else e.removeAttribute("data-ro-at"); });
   room.querySelectorAll("[data-ro-by]").forEach(function (e) {
     JSON.parse(e.getAttribute("data-ro-by")).forEach(function (r) { if (r[0] === at || r[0] === theme) { if (r[2] === null) e.removeAttribute(r[1]); else e.setAttribute(r[1], r[2]); } });
     e.removeAttribute("data-ro-by");
   });
-  [["data-experience-2029", "royal"], ["data-study", "ink"], ["data-home337", "short"], ["data-palace337", "1"], ["data-room-opening", ""]].forEach(function (a) { h.setAttribute(a[0], a[1]); });
   var ground = room.querySelector("[data-ro-ground]"); if (ground) h.style.setProperty("--royal-ground", ground.style.getPropertyValue("--royal-ground"));
-  body.appendChild(room);
+  shadow.appendChild(like("ro-html", h, like("ro-body", body, room))).classList.add("ro-root");
+  body.appendChild(host);
   // Pictures begin when the code of the room has arrived; a room whose code is already here does not wait.
   function pictures() {
     room.querySelectorAll("[data-ro-srcset]").forEach(function (e) { e.setAttribute("srcset", e.getAttribute("data-ro-srcset")); });
@@ -48,7 +66,8 @@ export function roomOpeningScript2029(d, w) {
   }
   function code() {
     var links = [].slice.call(d.querySelectorAll("link[rel=modulepreload]")), left = links.length;
-    if (!left) return w.setTimeout(code, 50);
+    if (!host.isConnected) return;
+    if (!left) return tries++ < 100 ? w.setTimeout(code, 50) : pictures();
     function one() { if (--left === 0) pictures(); }
     links.forEach(function (l) { if (w.performance.getEntriesByName(l.href).some(function (e) { return e.responseEnd > 0; })) one(); else { l.addEventListener("load", one, { once: true }); l.addEventListener("error", one, { once: true }); } });
   }
@@ -70,15 +89,15 @@ export function roomOpeningScript2029(d, w) {
     if (!live || root.querySelector("[data-first-words-slot]")) return;
     if (room.querySelector("h1") && !live.querySelector("h1")) return;
     o.disconnect();
-    var focus = d.activeElement, field = typed || (room.contains(focus) && focus.matches("input,textarea") ? focus : null), a = field && twin(field, live), p = pressed && twin(pressed, live);
-    room.remove(); h.removeAttribute("data-room-opening");
+    var focus = shadow.activeElement, field = typed || (focus && focus.matches("input,textarea") ? focus : null), a = field && twin(field, live), p = pressed && twin(pressed, live);
+    host.remove(); h.removeAttribute("data-room-opening");
     if (a) { a.focus({ preventScroll: true }); if (field.value) { Object.getOwnPropertyDescriptor(Object.getPrototypeOf(a), "value").set.call(a, field.value); a.dispatchEvent(new w.Event("input", { bubbles: true })); } }
     if (p) w.setTimeout(function () { p.click(); }, 0);
   });
   o.observe(body, { childList: true, subtree: true });
 }
 // While the room stands: it comes first, the document's words continue below it, and the drawn first frame gives its place to the real one.
-const PLACE = "#sod29-room img:not([src]){visibility:hidden}html[data-room-opening] body{display:flex;flex-direction:column}html[data-room-opening] body>*{flex:none;width:100%}html[data-room-opening] body>#sod29-room{order:-1;position:relative;min-height:100vh}"
+const PLACE = "html[data-room-opening] body{display:flex;flex-direction:column}html[data-room-opening] body>*{flex:none;width:100%}html[data-room-opening] body>#sod29-room{order:-1;position:relative;min-height:100vh}"
   + "html[data-room-opening] body>.sod29-first-frame,html[data-room-opening] #root>.sod29-opening>.sod29-opening-bar{display:none}"
   // On a phone the document's own menu goes on working from the first frame: it lies, without a mark of its own, on the room's mark.
   + "html[data-room-opening] body .sod29-opening-actions{z-index:3000}html[data-room-opening] body .sod29-opening-actions details:not([open]) summary{background:none!important;box-shadow:none!important}"
@@ -94,12 +113,12 @@ export function waitingPictures(html) {
     .replace(/(mask-image:url\([^)]*canonical-lockup-)384(\.webp)/g, "$1128$2")
     .replace(/<source\b[^>]*>/g, tag => tag.replace(/\ssrcset="/g, ' data-ro-srcset="').replace(/&quot;srcset&quot;/g, "&quot;data-ro-srcset&quot;"));
 }
-export function roomOpeningFragment({ css, html, hints = [], pictures = [] }) {
-  if (/<\/style/i.test(css) || /<script|<template|<\/template/i.test(html)) throw new Error("room_opening_markup");
+export function roomOpeningFragment({ css, html, pageCss = "", hints = [], pictures = [] }) {
+  if (/<\/style/i.test(css + pageCss) || /<script|<template|<\/template/i.test(html)) throw new Error("room_opening_markup");
   // The room's own code and styles are fetched with its document, through the same hint loader as the Home's (route-preload.js).
   const ahead = hints.length ? `<script>window.__sodHints&&__sodHints(${hintList(hints)})</script>` : "";
-  const later = pictures.length ? `<style media="not all" data-ro-pictures>#sod29-room{${pictures.map((address, at) => `--ro-p${at}:url(${address})`).join(";")}}</style>` : "";
-  return `${ahead}<template id="sod29-room-source"><style>${css}</style>${later}${waitingPictures(html)}</template><style>${PLACE}</style><script>(${roomOpeningScript2029.toString().replace(/\s*\/\/[^\n]*\n/g, "\n").replace(/\n\s+/g, "\n")})(document,window)</script>`;
+  const later = pictures.length ? `<style media="not all" data-ro-pictures>:host{${pictures.map((address, at) => `--ro-p${at}:url(${address})`).join(";")}}</style>` : "";
+  return `${ahead}<template id="sod29-room-source"><style>${css}img:not([src]){visibility:hidden}</style>${later}${waitingPictures(html)}</template><style>${pageCss}${PLACE}</style><script>(${roomOpeningScript2029.toString().replace(/\s*\/\/[^\n]*\n/g, "\n").replace(/\n\s+/g, "\n")})(document,window)</script>`;
 }
 
 const kept = new Map();

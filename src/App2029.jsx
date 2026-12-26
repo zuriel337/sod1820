@@ -26,6 +26,9 @@ import { isHeichalWorkspacePath, PUBLIC_READING_RELEASE, publicReadingPath, publ
 const loadPublicPostAddress = () => import("./pages/PublicPostAddress2029Page.jsx");
 const loadHome = () => import("./pages/Home2029Page.jsx");
 const Home2029Page = lazy(loadHome);
+let homeCode;
+// The Home with its opening, for a reader who comes from another room: both arrive before the room is left.
+const loadWholeHome = () => Promise.all([loadHome(), import("./components/experience2029/HomeLiving2029.jsx")]).then(([module]) => module, () => null);
 // The opening is already visible during a direct entry. Keep it mounted
 // while the route resolves instead of scheduling another Suspense retry.
 // Only the module is reused, never props, identity or the Home reader.
@@ -105,25 +108,29 @@ function HomeEntry2029() {
   const location = useLocation();
   const { user, loading } = useAuth();
   const identity = user?.id || "guest";
+  const [direct] = useState(() => location.key === "default");
   const [source, setSource] = useState(null);
   useEffect(() => { if (PUBLIC_READING_RELEASE && !preparedHome) void loadHome().catch(() => {}); }, []);
-  useEffect(() => {
+  React.useLayoutEffect(() => {
     if (!PUBLIC_READING_RELEASE || loading) return undefined;
     const request = beginHomeReadingSource({ readCards: options => import("./lib/research/homeLaunchPosts2029.js").then(module => module.getHomeLaunchPostCards(options)) });
     setSource({ key: location.key, identity, read: request.read });
     return () => request.cancel();
   }, [location.key, identity, loading]);
+  // Moving here from another room: that room stays until the Home's code has arrived (foundation 27). A direct entry has the document's own opening.
+  const Home = (PUBLIC_READING_RELEASE && !direct && React.use(homeCode ||= loadWholeHome())?.default) || Home2029Page;
   if (!PUBLIC_READING_RELEASE) return new URLSearchParams(location.search).get("preview") === "community"
     ? <Community2029Page /> : <PreparedHome />;
   // The frame needs neither the Home body nor its principal-owned read.
   // The latter is still cancelled and replaced when the address/identity changes.
   const waiting = <div data-first-words-slot />;
-  return <Suspense fallback={<Loading2029 />}><HomeFrame2029>
+  const home = <HomeFrame2029>
     <Suspense fallback={waiting}>
       {loading || source?.key !== location.key || source?.identity !== identity
-        ? waiting : <Home2029Page primaryReader={source.read} insideFrame />}
+        ? waiting : <Home primaryReader={source.read} insideFrame />}
     </Suspense>
-  </HomeFrame2029></Suspense>;
+  </HomeFrame2029>;
+  return direct ? <Suspense fallback={<Loading2029 />}>{home}</Suspense> : home;
 }
 // Only a real WordPress ?p= address needs its document identity adapter.
 function PublicHomeEntry2029() {

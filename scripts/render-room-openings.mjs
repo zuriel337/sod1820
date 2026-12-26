@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Build step of the public document: renders the real rooms from the application's own source and writes one inert first-frame file per room.
-//   node scripts/render-room-openings.mjs <built output with .vite/manifest.json> <directory for the files> [vite define values as JSON]
+//   node scripts/render-room-openings.mjs <built output with .vite/manifest.json> <directory for the files, beside the finished 2029.html> [vite define values as JSON]
 // It runs in its own process (it needs a window). No network: every read stays open, as it is in the first moment of the real page, and only the public
 // area switches answer "open". Nothing is drawn here by hand: change a room and its first frame changes with it on the next build.
 import { readFile, writeFile, mkdir, rm } from "node:fs/promises";
@@ -16,7 +16,7 @@ process.env.NODE_ENV = "production";
 const root = resolve(import.meta.dirname, ".."), [output, target, defines = "{}"] = process.argv.slice(2);
 if (!output || !target) throw new Error("usage: render-room-openings.mjs <output> <target> [defines]");
 const require = createRequire(resolve(root, "package.json")), { JSDOM } = require("jsdom");
-const manifest = JSON.parse(await readFile(resolve(output, ".vite/manifest.json"), "utf8"));
+const manifest = JSON.parse(await readFile(resolve(output, ".vite/manifest.json"), "utf8")), template = await readFile(resolve(target, "../2029.html"), "utf8");
 
 const page = new JSDOM('<!doctype html><html lang="he" dir="rtl"><body><div id="root"></div></body></html>', { url: "https://sod1820.co.il/", pretendToBeVisual: true }), view = page.window;
 const reader = { width: 390, theme: "dark", moment: 0 };
@@ -78,22 +78,30 @@ function builtAddress(value) {
   });
 }
 
+// The room is written in the letters the document already brings (Rubik's Hebrew file, with its digits and marks). Rubik's Latin file (35 KB) would come before the
+// application's code for a word or two, so in the room those stand in the measured local fallback, and the live room brings the file.
+const hebrewFace = (template.match(/@font-face\{[^}]*\}/g) || []).find(face => /font-family:"?Rubik"?;/.test(face) && face.includes("/fonts/Rubik-Hebrew-Common.woff2"));
+if (!hebrewFace) throw new Error("room_opening_letters");
+const roomLetters = text => text.replace(/(?<!Sod )\bRubik\b(?! Fallback)/g, "Rubik Room");
+const roomFace = hebrewFace.replace(/font-family:"?Rubik"?;/, 'font-family:"Rubik Room";');
+
 await rm(target, { recursive: true, force: true }); await mkdir(target, { recursive: true });
 const report = [];
 for (const room of ROOM_OPENINGS.filter(({ name }) => !process.env.ROOM_ONLY || process.env.ROOM_ONLY.split(",").includes(name))) {
   await render(room.path);   // the first render loads the room's code; module start-up must not take part in the comparison below
   const [first, again, wide, wideAgain, light, parchment] = [await render(room.path), await render(room.path, { moment: 1 }), await render(room.path, { width: 1440 }), await render(room.path, { width: 1440, moment: 1 }),
     await render(room.path, { preset: "light" }), await render(room.path, { preset: "parchment" })];
+  const wideLight = await render(room.path, { width: 1440, preset: "light" }), wideParchment = await render(room.path, { width: 1440, preset: "parchment" });
   if (!first.tree.querySelector(".sod29-root")) throw new Error(`room_opening_without_frame:${room.path}:${first.errors[0] || ""}`);
-  const views = [[first.tree, "dark"], [wide.tree, "dark"], [light.tree, "light"], [parchment.tree, "parchment"]].map(([tree, preset]) => [tree.cloneNode(true), preset]);
+  const views = [[first.tree, "dark"], [wide.tree, "dark"], [light.tree, "light"], [parchment.tree, "parchment"], [wideLight.tree, "light"], [wideParchment.tree, "parchment"]].map(([tree, preset]) => [tree.cloneNode(true), preset]);
   const late = hideUnsettled(first.tree, again.tree); hideUnsettled(wide.tree, wideAgain.tree);
   const broken = joinTheme(first.tree, light.tree, "light") + joinTheme(first.tree, parchment.tree, "parchment");
   if (broken) throw new Error(`room_opening_theme_structure:${room.path}:${broken}`);
   if (room.ground) for (const tree of [first.tree, wide.tree]) tree.querySelector(room.ground).setAttribute("data-ro-ground", "");
   if (room.placed) for (const tree of [first.tree, wide.tree]) for (const node of tree.querySelectorAll(room.placed)) node.setAttribute(LATE, "");
   joinWidths(first.tree, wide.tree);
-  const { css, hints, pictures } = roomCriticalCss({ manifest, output, page: room.page, views, loaded, JSDOM });
-  const html = roomOpeningFragment({ css, hints, pictures, html: builtAddress(first.tree.innerHTML) });
+  const { css, pageCss, hints, pictures } = roomCriticalCss({ manifest, output, page: room.page, views, loaded, JSDOM, template });
+  const html = roomOpeningFragment({ css: roomLetters(css), pageCss: roomFace + pageCss, hints, pictures, html: roomLetters(builtAddress(first.tree.innerHTML)) });
   await writeFile(resolve(target, `${room.name}.html`), html);
   report.push({ path: room.path, bytes: Buffer.byteLength(html), gzip: gzipSync(html).length, css: css.length, late, heading: first.tree.querySelector("h1")?.textContent.trim().slice(0, 40) || null, lateNames: [...first.tree.querySelectorAll(`[${LATE}]`)].slice(0, 6).map(node => (node.getAttribute("class") || node.tagName).slice(0, 50)) });
 }
