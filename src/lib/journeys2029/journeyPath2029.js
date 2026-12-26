@@ -3,7 +3,7 @@
 // (context.journey.pendingSteps) and saves it through fn_research_path_* (researchPathRemote.js). A journey of package 14 is the
 // same path, read as stations. This file only translates between the two; it keeps no store, no room state and no copy.
 // The life journey is never read here: its steps are left out, and a list never shows it.
-import { normalizeResearchPathStep } from "../research/researchContext.js";
+import { normalizeResearchContext, normalizeResearchPathStep } from "../research/researchContext.js";
 import { contextFromResearchPathStep } from "../research/researchPathRuntime.js";
 import { PICK_SOURCES, cleanPickedFrom, hasLifeTrace } from "./journeyModel2029.js";
 
@@ -86,4 +86,21 @@ export function reopenAtStation(station, current, { position = 0 } = {}) {
   if (isLifeStep(station)) return null;
   const context = contextFromResearchPathStep(station, current, { position });
   return context ? { context, href: context.subject?.href || station.href || null } : null;
+}
+
+/**
+ * Pick a saved journey up again, at its last station or at the one the reader chose: the room's exact Context, with the journey
+ * active in the provider's own resumed shape (journey.id, lastSavedStep, nothing pending). A reader keeps several journeys and
+ * moves between them; the next station is added to the one that is active, and saving it makes its next revision.
+ */
+export async function resumeJourney(store, pathId, current = null, { index = null } = {}) {
+  const latest = await store.latest(pathId);
+  if (!latest?.ok || !latest.steps?.length || latest.steps.some(isLifeStep)) return null;
+  const at = index == null ? latest.steps.length - 1 : Math.max(0, Math.min(latest.steps.length - 1, index));
+  const back = reopenAtStation(latest.steps[at], current, { position: at });
+  if (!back) return null;
+  const context = normalizeResearchContext({ ...back.context, journey: { kind: "research_path", id: pathId,
+    root: latest.steps[0].context?.subject || null, position: at, revisionNo: latest.revision_no ?? null,
+    pendingSteps: [], lastSavedStep: latest.steps.at(-1) } });
+  return { context, href: back.href, stations: latest.steps.map(stationFromPathStep).filter(Boolean), revisionNo: latest.revision_no };
 }

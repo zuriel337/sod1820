@@ -7,7 +7,7 @@ import { createLocalJourneyStore } from "../src/lib/journeys2029/journeyStore202
 import { publishCheck } from "../src/lib/journeys2029/journeyModel2029.js";
 import { GEM } from "../src/lib/gematria.js";
 import {
-  stationsFromResearchContext, stationFromPathStep, stationTrace, saveJourneyFromContext, myJourneys, reopenAtStation, pickSourceOfSurface,
+  stationsFromResearchContext, stationFromPathStep, stationTrace, saveJourneyFromContext, myJourneys, reopenAtStation, pickSourceOfSurface, resumeJourney,
 } from "../src/lib/journeys2029/journeyPath2029.js";
 
 const memory = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)) }; };
@@ -103,4 +103,24 @@ test("a station says its partner, its method version and whether its result is v
     selection: { expression: "רמז פלא", method: "ragil", methodVersion: "v1", crossingPartner: "השם אחד", resultValue: 358 }, representation: { verification: "experimental" } });
   const t = stationTrace(s);
   assert.deepEqual([t.room, t.partner, t.methodVersion, t.verification], ["ההיכל", "השם אחד", "v1", "experimental"]);
+});
+
+test("two journeys at once: each one continues where it stopped, and a new station goes to the active one", async () => {
+  const store = createLocalJourneyStore({ storage: memory() });
+  const a = await saveJourneyFromContext(store, walk(), { title: "1820" });
+  const at358 = { subject: { id: "358", type: "number", label: "358", href: "/number/358" }, selection: { expression: "משיח", method: "ragil", resultValue: 358 }, lens: "number" };
+  const b = await saveJourneyFromContext(store, continueResearchPathContext({ ...createResearchContext({}), ...at358 }, { href: "/number/358", surface: "number" }).context, { title: "358" });
+  assert.equal((await myJourneys(store)).total, 2);
+  const back = await resumeJourney(store, a.path_id, {});
+  assert.equal(back.href, "/codes/משיח-טבת-עשירי-1820", "it opens where the research stopped");
+  assert.equal(back.context.journey.id, a.path_id);
+  assert.equal(back.stations.length, 3);
+  const hall = continueResearchPathContext({ ...back.context, subject: { id: "1820", type: "number", label: "1820", href: "/heichal?lab=methods&q=1820" },
+    selection: { expression: "אין סוף אין קץ אין תכלית אין מספר", method: "ragil", resultValue: 1820 }, lens: "heichal" }, { href: "/heichal?lab=methods&q=1820", surface: "heichal" });
+  const saved = await saveJourneyFromContext(store, hall.context, { pathId: hall.context.journey.id });
+  assert.equal(saved.steps.length, 4);
+  assert.equal(saved.steps.at(-1).picked_from.source, "hall");
+  assert.equal((await store.latest(b.path_id)).steps.length, 1, "the other journey is untouched");
+  const early = await resumeJourney(store, a.path_id, {}, { index: 0 });
+  assert.equal(early.href, "/book/ahavat-torah/migdal-oz#p6");
 });

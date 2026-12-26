@@ -22,6 +22,7 @@ on:
       - 'src/components/journeys2029/**'
       - 'test/journeys-studio-2029.test.mjs'
       - 'test/journeys-pick-2029.test.mjs'
+      - 'test/journeys-path-2029.test.mjs'
       - 'test/helpers/journeysSnapshotSources2029.mjs'
       - '.github/workflows/research-sync-gate.yml'
   workflow_dispatch:
@@ -65,7 +66,7 @@ jobs:
       - name: Journeys database proposal (package 14a; applied, attacked and rolled back on its own disposable PostgreSQL)
         run: node --test test/journeys-14a-db-337.test.mjs
       - name: Journeys foundation (package 14 stage 1) - one station model, the studio, the source gate, the life journey kept apart
-        run: node --test test/journeys-studio-2029.test.mjs test/journeys-pick-2029.test.mjs
+        run: node --test test/journeys-studio-2029.test.mjs test/journeys-pick-2029.test.mjs test/journeys-path-2029.test.mjs
       - name: Install isolated mounted-provider test helper (no package/lockfile change)
         run: npm install --no-save --package-lock=false esbuild@0.28.2 react-test-renderer@19.3.0
       - name: Mounted React provider / principal boundary
