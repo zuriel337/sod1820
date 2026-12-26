@@ -93,6 +93,14 @@ test("what a room places inside a medallion stays itself: a sign on its own disc
   assert.equal(threads.length, 1); assert.match(threads[0], /:where\(:not\(:has\(\.r29-medal,img\)\)\)$/);
 });
 
+test("a chosen button gets the whole sapphire finish, also when its room marks it as the main action", () => {
+  // The shared rule for a chosen main action weighs three classes: with less, the finish would take its line away and give nothing instead.
+  const chosen = []; postcss.parse(layer).walkRules(rule => rule.walkDecls("background", at => { if (/enamel-azure/.test(at.value) && /aria-pressed=true/.test(rule.selector)) chosen.push(rule.selector); }));
+  assert.equal(chosen.length, 1); const each = postcss.list.comma(chosen[0]).map(one => one.replace(/^:where\(.*?\.r29-art\) /, ""));
+  // and it weighs three only there: inside one :is() it would lift every chosen chip over the drawing of its room
+  assert.deepEqual(each.map(one => one.replace(/:is\(\[aria.*$/, "")), [":is(.r29-btn,.sod29-action,.r29-chip)", ".r29-btn.is-primary"]);
+});
+
 test("nothing loads until a room is connected: one lazy import, behind the list", () => {
   const motion = read(`${X}RoyalMotion2029.jsx`); assert.match(motion, /if\(!parts\)return\n[^\n]*import\("\.\/royalArt2029\.js"\)/);
   const users = source.filter(file => /from "[^"]*royalArt(Kit)?2029(\.js|\.css)"|import "[^"]*royalArt2029\.css"/.test(read(file)));
