@@ -26,6 +26,7 @@ after(async () => { await browser?.close(); server?.close(); rmSync(out, { recur
 
 async function open(kind, theme, width) {
   const context = await browser.newContext({ viewport: { width, height: 900 }, locale: "he-IL" }), page = await context.newPage();
+  await context.route(url => url.hostname !== "127.0.0.1", route => route.abort());   // nothing leaves the machine: no live content in the comparison, no visit in the live counters
   await page.addInitScript(name => { localStorage.setItem("sod2029:theme-preset", name); localStorage.setItem("sod2029:theme-preset-seeded", "1"); }, theme);
   await page.goto(`${origin}/${kind}/`, { waitUntil: "load" }); await page.waitForSelector(".trial-sky", { timeout: 12000 }); await page.waitForTimeout(700);
   return { context, page };

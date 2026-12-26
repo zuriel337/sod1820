@@ -10,7 +10,7 @@ const NEUTRAL = /^(?:#(?:000|fff|000000|ffffff)(?:[0-9a-f]{1,2})?|rgba?\(\s*(?:0
 const STOCK = /#(?:3b82f6|2563eb|1d4ed8|60a5fa|93c5fd|0ea5e9|38bdf8|6366f1|4f46e5|818cf8|8b5cf6|7c3aed|a78bfa|0d6efd|007bff|0070f3|1976d2|2196f3|1e90ff|4285f4|5865f2|f3f4f6|e5e7eb|d1d5db|9ca3af|6b7280|374151|1f2937|111827|f8fafc|e2e8f0|64748b|334155|1e293b|0f172a)\b|\b(?:dodgerblue|cornflowerblue|royalblue|lightgray|lightgrey|whitesmoke)\b/i;
 const CONTROL = /(?:^|[\s>+~,(])(?:button|input|select|textarea|summary|label|a|option|dialog)(?=[\s.:#[,)>+~]|$)|\[role=|\[data-box|\[type=|\.r29-(?:btn|input|check|chip|sheet|field)|::(?:-webkit-|-moz-)/;
 const ART = /\.r29-scenery|\[data-art\b/;
-const OWNERS = /(?:^|\/)(?:royal2029|sod2029|systemFrame2029|experienceObservatory2029)\.css$/;   // the shared look itself
+const OWNERS = /(?:^|\/)(?:royal2029|royalArt2029|sod2029|systemFrame2029|experienceObservatory2029)\.css$/;   // the shared look itself
 const SHARED = /\.(?:r29-(?:btn|hall|card|chip|input|field|sheet|status|check|badge|medal)|sod29-(?:section|card|row|state|action|frame-state))(?![\w-])/;
 
 export function cssRules(css) {   // flat list of { selector, body }, nested blocks included, comments and strings set aside
