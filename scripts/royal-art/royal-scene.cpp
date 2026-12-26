@@ -1,4 +1,4 @@
-// Royal scenery: the open palace seen from its gate, ray marched once and kept as a picture. Same gold and same light as royal-art.cpp.
+// Royal scenery: the Temple seen from the gates of the palace, ray marched once and kept as a picture. Same gold and same light as royal-art.cpp.
 // g++ -O3 -march=native -ffast-math -pthread royal-scene.cpp -o royal-scene
 // royal-scene <gate|lake|court> <night|day> <width> <height> <aa> <out.raw>      Output: w,h int32, then w*h*4 float32 linear RGB (alpha 1).
 #include <cmath>
@@ -60,17 +60,28 @@ static F field(V p,int&m){F d=1e9;m=STONE;int k;
 static F fd(V p){int m;return field(p,m);}
 static V nrm(V p,F e){V a(e,-e,-e),b(-e,-e,e),c(-e,e,-e),d(e,e,e);return norm(a*fd(p+a)+b*fd(p+b)+c*fd(p+c)+d*fd(p+d));}
 
-// ── the far palace: drums, domes and lit windows, on its hill ──
+// ── the Temple, at the end of the palace: the white and gold front of the Heichal above its courts (Middot 3-4: a front as wide as it is high, the tall opening of the Ulam under five beams, steps before it) ──
 static F PZ=150,PY=0,PS=1; // distance, foot and scale
-struct Dome{F x,z,w,h,r,o;}; // body half width, body height, dome radius, onion
-static const Dome DM[]={{0,0,6.8f,21.f,6.0f,1.12f},{-10.8f,1.5f,3.7f,14.6f,3.2f,1.08f},{10.8f,1.5f,3.7f,14.6f,3.2f,1.08f},{-17.6f,1,2.9f,16.4f,3.3f,2.f},{17.6f,1,2.9f,16.4f,3.3f,2.f},{-24.f,4,2.6f,9.8f,2.9f,2.f},{24.f,4,2.6f,9.8f,2.9f,2.f},{-7.4f,-4.6f,1.7f,12.6f,2.0f,2.f},{7.4f,-4.6f,1.7f,12.6f,2.0f,2.f},{-30.6f,5.6f,2.2f,11.4f,2.5f,2.f},{30.6f,5.6f,2.2f,11.4f,2.5f,2.f}}; // o = 2: a tower with a pointed roof
-static F far(V p,int&m){F d=1e9;m=0;auto add=[&](F e,int k){if(e<d){d=e;m=k;}};
-  // long wings and the front stair hall
-  add(max(max(fabsf(p.x)-31.f,fabsf(p.z-6.f)-3.f),p.y-7.f),0);add(max(max(fabsf(p.x)-17.f,fabsf(p.z-2.f)-4.f),p.y-11.4f),0);add(max(max(fabsf(p.x)-7.6f,fabsf(p.z+5.f)-2.6f),p.y-9.2f),0);
-  add(max(fabsf(p.y-7.2f)-.26f,max(fabsf(p.x)-31.4f,fabsf(p.z-6.f)-3.4f)),1);add(max(fabsf(p.y-11.6f)-.28f,max(fabsf(p.x)-17.4f,fabsf(p.z-2.f)-4.4f)),1);add(max(fabsf(p.y-9.4f)-.26f,max(fabsf(p.x)-8.f,fabsf(p.z+5.f)-3.f)),1);
-  add(max(max(fabsf(p.x)*.62f+p.y-14.6f,9.4f-p.y),fabsf(p.z+5.f)-2.6f)*.8f,0); // the gable over the gate
-  for(auto&k:DM){F x=p.x-k.x,z=p.z-k.z;F r=sqrtf(x*x+z*z);add(max(r-k.w*.94f,p.y-k.h),0);add(max(r-k.w*1.05f,fabsf(p.y-k.h)-.30f),1);F Y=(p.y-k.h-.3f)/k.o;if(k.o>1.9f){Y=p.y-k.h-.3f;F ch=k.r*2.15f,cr=k.r*(1-Y/ch);add(max((r-cr*(1+.05f*sinf(PI*clamp(Y/ch,0,1))))*.88f,max(-Y,Y-ch)),2);F tp=k.h+ch;add(max(r-.07f*sqrtf(k.r),fabsf(p.y-tp-.5f)-.9f),1);add(len(V(x,p.y-tp-.5f,z))-.21f*sqrtf(k.r),1);continue;}F dm=max((sqrtf(r*r/1.04f+Y*Y)-k.r)*.8f,-Y);add(dm,2);
-    F tip=k.h+k.r*k.o;add(max(r-.16f*sqrtf(k.r)*(1-clamp((p.y-tip)/(1.6f*sqrtf(k.r)),0,1))-.03f,fabsf(p.y-tip-.8f*sqrtf(k.r))-.95f*sqrtf(k.r)),1);add(len(V(x,p.y-tip-.35f*sqrtf(k.r),z))-.26f*sqrtf(k.r),1);}
+static const F HY=10.4f,HT=35.4f,HW=12.5f,OW=2.9f,OH=22.0f; // foot, top, half width; half width and top of the opening
+static F far(V p,int&m){F d=1e9;m=0;F ax=fabsf(p.x),y=p.y,z=p.z;auto add=[&](F e,int k){if(e<d){d=e;m=k;}};auto box=[&](F X,F hx,F zc,F hz,F y0,F y1){return max(max(fabsf(ax-X)-hx,fabsf(z-zc)-hz),max(y0-y,y-y1));};
+  // the mount and the court wall, with its corner chambers and its gate
+  add((y-.9f+.62f*max(0.f,ax-31)+.55f*max(0.f,-18.5f-z)+.9f*(noise(p.x*.33f,p.z*.33f,2)-.5f)*sst(29.f,33.f,max(ax,-z+11.f)))*.62f,4);F wall=box(0,29,-15,1.0f,0,7.6f);F gate=box(0,5.0f,-15.4f,1.9f,0,9.3f);F hole=max(ax-1.8f,y-7.0f);add(max(min(wall,gate),-hole),0);add(box(0,1.9f,-14.2f,.2f,0,7.1f),3);
+  add(box(29,1.0f,4,19,0,7.6f),0);add(box(29.6f,3.3f,-14.6f,3.3f,0,10.6f),0);add(box(29.6f,3.6f,-14.6f,3.6f,10.0f,10.9f),1);add(box(0,29,-15,1.25f,7.2f,7.75f),1);add(box(29,1.25f,4,19,7.2f,7.75f),1);add(box(0,5.3f,-15.4f,2.2f,8.9f,9.6f),1);
+  add(max(max(fabsf(z+17.4f)-.16f,max(ax-2.25f,y-7.5f)),-hole),1);add(max(fabsf(ax-3.7f)-.38f,max(fabsf(z+17.4f)-.34f,y-8.9f)),0);
+  // battlements along the wall
+  {F u=ax/1.5f,f=fabsf(u-floorf(u)-.5f)*1.5f;add(max(max(f-.40f,fabsf(z+15.f)-.8f),max(ax-26,max(7.7f-y,y-8.7f)))*.8f,0);}
+  // the steps up to the Ulam
+  for(int k=0;k<6;k++)add(box(0,15.5f-k*.45f,-3.4f+k*.95f,1.2f+k*.05f,0,3.4f+k*1.40f),0);add(box(0,17.5f,14,14.6f,0,HY-.25f),0);
+  // the Heichal: a wide front, a narrower house behind it
+  F hall=box(0,HW,3,3,0,HT);F open=max(ax-OW,y-OH);hall=max(hall,-max(open,HY-y));add(hall,0);add(box(0,HW*.72f,18,13,0,HT),0);add(box(0,OW+.1f,2.4f,.2f,HY,OH+.1f),2);
+  // four columns with gilded feet and capitals
+  for(int k=0;k<2;k++){F x=ax-(k?10.6f:5.6f),r=sqrtf(x*x+(z+.25f)*(z+.25f));F fl=.045f*powf(fabsf(cosf(atan2f(x,z+.25f)*7)),2);add(max(r-1.0f+fl,max(HY-y,y-26.8f)),0);add(max(r-1.32f,fabsf(y-HY-.45f)-.45f),1);add(max(r-(1.0f+.42f*sst(25.4f,27.2f,y)),max(25.4f-y,y-27.3f))*.8f,1);}
+  // bands of gold, the five beams over the opening and its frame
+  add(box(0,HW+.45f,2.8f,3.6f,27.3f,28.2f),1);add(box(0,HW+.7f,2.8f,3.9f,HT-1.3f,HT-.1f),1);add(box(0,HW+.25f,2.9f,3.2f,30.9f,31.2f),1);
+  for(int k=0;k<5;k++)add(box(0,OW+.55f+k*.36f,-.1f,.42f,OH+.35f+k*.92f,OH+.80f+k*.92f),1);
+  add(max(max(fabsf(z+.12f)-.22f,max(ax-OW-.42f,max(HY-y,y-OH-.3f))),-open),1);
+  // the crown of the roof: a stepped parapet with gilded points
+  {F u=ax/2.12f,f=(fabsf(u-floorf(u)-.5f))*2.12f;F h=y-HT;add(max(max(f-.72f+.46f*sst(.5f,.75f,h),fabsf(z-.2f)-.55f),max(ax-HW,max(-h,h-1.15f)))*.75f,0);add(max(max(f+(h-1.1f)*.16f-.15f,fabsf(z-.2f)-.16f),max(ax-HW,max(1.1f-h,h-2.1f)))*.8f,1);}
   return d;}
 static F far1(V p){int m;return far(p,m);}
 static V SKYT,SKYH,GLOWC,MOON; static F MX,MY;
@@ -86,26 +97,27 @@ static V sky(V d,bool stars){F e=max(0.f,d.y);F az=atan2f(d.x,d.z);V c=mix(SKYH,
 static F pines(F az,F base,F amp,F scale,F seed){ // a ridge of pines: elevation of its edge
   F h=base+amp*(fbm(az*3.1f+seed,seed,0)-.35f)*1.6f;F best=0;for(int l=0;l<3;l++){F s=scale*(1+l*.63f);F a=az*s+seed*7+l*3.3f;F i=floorf(a);for(int k=-1;k<=1;k++){F r=grain((i+k)*31.7f+seed+l*11);F c=i+k+.5f+.5f*(r-.5f);F w=.46f+.30f*r;F H=amp*(.40f+.95f*r)/(1+l*.42f);F u=fabsf(a-c)/w;F t=1-u*(1+.30f*sinf(min(1.f,u)*34.f));if(t>0)best=max(best,H*t);}}return h+best;}
 static V haze(V c,F f){return mix(c,DAY?V(.86f,.84f,.80f):V(.012f,.040f,.100f)+GLOWC*.13f,f);}
-static V farShade(V p,V n,int m,V d){ // p in the far palace's own space
+static V farShade(V p,V n,int m,V d){ // p in the Temple's own space
+  F ax=fabsf(p.x),h=p.y;if(m==2||m==3){F u=ax/(m==2?OW:1.8f),v=(m==2?(h-HY)/(OH-HY):h/7.f);V c=mix(V(1.f,.80f,.46f),V(1.f,.52f,.16f),clamp(u*u*.7f+v*.35f,0,1));F fold=.88f+.12f*cosf(p.x*7.f);return c*((DAY?.85f:2.35f)*(m==2?fold:.62f)*(1.10f-.45f*v));}
+  if(m==4)return (DAY?V(.46f,.50f,.42f):V(.016f,.034f,.066f))*(.55f+.75f*max(0.f,n.y)+.3f*noise(p.x*1.1f,p.y*2.f,p.z*1.1f))+(DAY?V(0):V(1.f,.62f,.28f)*(.030f*expf(-max(0.f,ax-26)*.22f)*sst(-3.f,1.f,h)));
   V key=norm(DAY?V(-.45f,.62f,-.65f):V(-.55f,.58f,-.60f));F k=max(0.f,dot(n,key)),up=.5f+.5f*n.y,rim=powf(1-fabsf(dot(n,d)),3);
-  V alb=m==0?(DAY?V(.80f,.74f,.64f):V(.20f,.28f,.42f)):m==1?V(.86f,.58f,.20f):(DAY?V(.16f,.34f,.60f):V(.07f,.18f,.40f));
-  V kc=DAY?V(1.25f,1.10f,.86f):V(.40f,.62f,1.00f),am=DAY?V(.46f,.52f,.60f):V(.055f,.105f,.21f);V c=alb*(kc*k+am*up)+GLOWC*(rim*.55f);
-  if(m==2){F a=atan2f(n.x,-n.z);F ribs=powf(fabsf(cosf(a*8)),24);c=c+V(.90f,.60f,.22f)*(ribs*(DAY?.30f:.16f)*(.4f+k));}
-  if(m==0&&fabsf(n.y)<.5f){ // arched windows, lit from within
-    F h=p.y;F u;bool round=false;for(auto&q:DM){F r=sqrtf((p.x-q.x)*(p.x-q.x)+(p.z-q.z)*(p.z-q.z));if(r<q.w*.97f&&r>q.w*.90f){u=atan2f(p.x-q.x,-(p.z-q.z))*q.w*.94f;round=true;break;}}if(!round)u=fabsf(n.x)>.7f?p.z:p.x;
-    F W=2.35f,U=u/W-floorf(u/W)-.5f;F fl=4.05f;F v=h/fl;F i=floorf(v),w=(v-i)*fl;F id=grain(floorf(u/W)*17.3f+i*41.1f+p.z*0);F x=fabsf(U)*W;F win=w<2.15f?max(x-.56f,.70f-w):sqrtf(x*x+(w-2.15f)*(w-2.15f))-.56f;
-    F in=sst(.05f,-.05f,win);F near=expf(-max(0.f,win)*2.6f);F on=id>.34f?1:.10f;if(fabsf(p.x)<2.6f&&p.z<-6.f&&h<7.6f){F gx=fabsf(p.x),gw=h<4.6f?max(gx-1.7f,-h):sqrtf(gx*gx+(h-4.6f)*(h-4.6f))-1.7f;in=sst(.05f,-.05f,gw);near=expf(-max(0.f,gw)*1.4f);on=1.25f;}V li=V(1.f,.66f,.27f);if(h<19.f){if(DAY)c=mix(c,V(.10f,.16f,.26f),in*.8f);else c=mix(c,li*(1.75f*on*(.75f+.5f*grain(id*9))),in)+li*(near*.20f*on);}
-    if(!DAY)c=c+li*(.20f*expf(-h*.42f)); // lamps at the foot
-  }
+  V alb=m==0?(DAY?V(.90f,.86f,.78f):V(.44f,.47f,.52f)):V(.90f,.60f,.20f);if(m==0){F jy=h/.95f,q=fabsf(jy-floorf(jy)-.5f);alb=alb*(1-.10f*sst(.40f,.50f,q));}
+  V kc=DAY?V(1.25f,1.12f,.90f):V(.25f,.37f,.60f),am=DAY?V(.50f,.54f,.60f):V(.040f,.075f,.150f);V c=alb*(kc*k+am*up)+GLOWC*(rim*.30f);
+  if(!DAY){ // lamps at the feet of the walls and of the columns, and the light that comes out of the opening
+    V li(1.f,.70f,.36f);F front=clamp(-n.z*.8f+.35f,0,1);F foot=p.z>-4?expf(-max(0.f,h-HY)*.115f)*.66f+.050f:expf(-max(0.f,h-1.f)*.30f)*.46f+.030f;c=c+alb*li*(foot*front);
+    F gx=max(0.f,ax-OW),gy=max(0.f,h-OH);if(p.z>-6)c=c+alb*li*(.80f*expf(-sqrtf(gx*gx+gy*gy)*.40f)*front);else{gx=max(0.f,ax-1.8f);gy=max(0.f,h-7.f);c=c+alb*li*(.55f*expf(-sqrtf(gx*gx+gy*gy)*.6f)*front);}
+    if(m==1)c=c+V(1.f,.62f,.20f)*(.24f+.30f*powf(max(0.f,dot(d-n*(2*dot(d,n)),key)),8));}
+  else if(m==1)c=c+V(.55f,.36f,.10f)*.5f;
   return c;}
 static V backdrop(V d,bool hi){ // everything behind the gate
   V c=sky(d,hi);F az=atan2f(d.x,d.z),e=d.y/sqrtf(d.x*d.x+d.z*d.z);
   // the hill under the palace
   F mount=.020f+.030f*fbm(az*2.3f+4,1,2);if(e<mount)c=mix(c,haze(DAY?V(.40f,.52f,.62f):V(.020f,.050f,.115f),.45f),sst(mount,mount-.004f,e));
-  // the palace itself
+  // a quiet light stands above the Temple
+  if(!DAY){F w=az/(.040f+.035f*e);c=c+V(.34f,.27f,.15f)*(expf(-w*w)*expf(-max(0.f,e-.10f)*3.1f)*.24f);}
   V o=V(0,1.7f,0)-V(0,PY,PZ);o=o*(1/PS);V dd=d;F t=(PZ/PS-52)/max(.2f,dd.z);bool hit=false;V p;int m=0;
-  if(dd.z>.2f&&fabsf(az)<.42f)for(int i=0;i<150;i++){p=o+dd*t;F h=far(p,m);if(h<.012f+.00012f*t){hit=p.y>-3.5f;break;}t+=h*.86f;if(p.z>18)break;}
-  if(hit){F ee=.03f;V n=norm(V(far1(p+V(ee,0,0))-far1(p-V(ee,0,0)),far1(p+V(0,ee,0))-far1(p-V(0,ee,0)),far1(p+V(0,0,ee))-far1(p-V(0,0,ee))));V s=farShade(p,n,m,dd);c=haze(s,(DAY?.30f:.16f)+.40f*sst(3.f,-3.f,p.y));}
+  if(dd.z>.2f&&fabsf(az)<.42f)for(int i=0;i<190;i++){p=o+dd*t;F h=far(p,m);if(h<.012f+.00012f*t){hit=p.y>-9.f;break;}t+=h*.92f;if(p.z>34)break;}
+  if(hit){F ee=.03f;V n=norm(V(far1(p+V(ee,0,0))-far1(p-V(ee,0,0)),far1(p+V(0,ee,0))-far1(p-V(0,ee,0)),far1(p+V(0,0,ee))-far1(p-V(0,0,ee))));V s=farShade(p,n,m,dd);c=haze(s,(DAY?.20f:.07f)+.55f*sst(1.f,-8.f,p.y));}
   // ridges of pines, nearer = darker; the valley in front of the palace stays open
   for(int l=0;l<3;l++){F open=expf(-az*az*(l==0?26.f:l==1?9.f:4.2f));F base=(MODE==1?-.016f:-.004f)-.016f*l-open*(.012f+.022f*l);F r=pines(az,base,.020f+.021f*l,58.f/(1+l*.55f),l*4.7f+1.3f);
     if(e<r){V t=DAY?mix(V(.42f,.52f,.50f),V(.16f,.27f,.26f),l*.5f):mix(V(.030f,.075f,.150f),V(.006f,.018f,.042f),l*.5f);F a=sst(r,r-.0016f,e);c=mix(c,t,a);F mist=expf(-max(0.f,r-e)*(26.f-5*l));(void)mist;}
@@ -128,6 +140,7 @@ static V shade(V o,V d,int depth){F t;int m;F zmax=26;bool hit=march(o,d,zmax,t,
     F fo=.5f+.5f*n.x;alb=alb*(.6f+.8f*fo);}
   if(m==FLOORM){F gx=p.x/3.2f+.5f,gz=p.z/3.2f;F a=fabsf(gx-floorf(gx)-.5f),b=fabsf(gz-floorf(gz)-.5f);F vein=powf(1-fabsf(fbm(p.x*.9f,p.z*.9f,2)-.5f)*2,16);alb=(DAY?V(.62f,.60f,.58f):V(.026f,.050f,.105f))*(.8f+.4f*var)+(DAY?V(.1f,.1f,.1f):V(.05f,.08f,.14f))*vein;F in=max(sst(.4938f,.4965f,a),sst(.4938f,.4965f,b));if(in>.5f)alb=mix(alb,V(.62f,.40f,.15f),(DAY?.55f:.62f)*expf(-max(0.f,t-3)*.13f));}
   V c(0);F ks=shadow(p+n*.01f,key,9);c=c+alb*kc*(max(0.f,dot(n,key))*ks*(DAY?1.f:1.f));c=c+alb*bc*(powf(max(0.f,dot(n,back)*.6f+.4f),2)*ao);c=c+alb*amb*ao;
+  if(m==CLOTH&&!DAY)c=c+alb*V(.20f,.30f,.52f); // the cloth keeps its blue in the shade
   V r=d-n*(2*dot(d,n));
   if(!DAY||m==GOLD)for(auto&l:LP){V q=l.p-p;F D=len(q);if(D>6)continue;V L=q*(1/D);F nl=dot(n,L);F wrap=max(0.f,nl);if(wrap<=0&&m!=GOLD)continue;F at=1/(.10f+D*D);F sh=shadow(p+n*.012f,L,D-.10f);V lc=l.c*(at*sh*(DAY?.15f:1.f));c=c+alb*lc*wrap;if(m==GOLD)c=c+V(1.f,.70f,.30f)*lc*(powf(max(0.f,dot(r,L)),14)*1.5f);}
   if(m==GOLD){V g(1.f,.66f,.25f);F f5=powf(1-max(0.f,-dot(d,n)),5);V e=DAY?mix(V(.62f,.56f,.46f),V(1.3f,1.2f,1.0f),sst(-.2f,.9f,r.y)):mix(V(.020f,.022f,.030f),V(.16f,.24f,.40f),sst(-.3f,.8f,r.y))+GLOWC*(.55f*powf(max(0.f,r.z),3));F hs=powf(max(0.f,dot(r,key)),24);V hc=kc*(hs*3.4f*ks);c=c*.40f+g*(e+hc+V(1.f,.78f,.46f)*(DAY?.12f:.050f))*mix(.35f,1.f,ao)*(1+f5);}
@@ -143,7 +156,7 @@ int main(int n,char**v){string sc=v[1];MODE=sc=="lake"?1:sc=="court"?2:0;DAY=str
   if(MODE==2){SC.push_back({z0,half*1.05f,TALL?4.35f:3.15f,TALL?1.4f:2.3f,.42f*k});}
   for(size_t i=0;i<SC.size();i++){auto&s=SC[i];F cx=s.inner+s.colr,q=s.colr/.42f;for(int sg=-1;sg<=1;sg+=2){for(int a=0;a<3;a++){F th=a*2*PI/3+(sg>0?.5f:PI-.5f)-PI/2;LP.push_back({V(sg*cx+cosf(th)*s.colr*1.5f,s.spring-.95f*q,s.z+sinf(th)*s.colr*1.5f),V(1.f,.60f,.24f)*(.62f*q*q*(i?1.1f:1.f))});}
       LP.push_back({V(sg*(cx),s.spring+.42f*q,s.z-.62f*q),V(1.f,.62f,.27f)*(.55f*q*q)});LP.push_back({V(sg*(cx+s.colr*1.15f),s.spring+.42f*q,s.z),V(1.f,.62f,.27f)*(.42f*q*q)});LP.push_back({V(sg*(cx-s.colr*1.15f),s.spring+.42f*q,s.z),V(1.f,.62f,.27f)*(.42f*q*q)});}}
-  PZ=MODE==1?170:150;PS=MODE==1?(TALL?.62f:1.06f):(TALL?.52f:.80f);PY=MODE==1?1.0f:5.2f;
+  PZ=MODE==1?170:150;PS=MODE==1?(TALL?.62f:1.06f):(TALL?.68f:1.10f);PY=MODE==1?1.9f:7.6f;
   F pitch=(TALL?.17f:.135f);F fv=TALL?tanf(.565f):tanf(.455f);V o(0,1.7f,0);
   vector<F> px((size_t)W*H*4);atomic<int> row(0);auto work=[&](){for(;;){int y=row++;if(y>=H)return;for(int x=0;x<W;x++){V s(0);for(int a=0;a<AA;a++)for(int b=0;b<AA;b++){F u=((x+(a+.5f)/AA)/W*2-1)*fv*ASPECT,w=(1-(y+(b+.5f)/AA)/H*2)*fv;V d=norm(V(u,w*cosf(pitch)+sinf(pitch),cosf(pitch)-w*sinf(pitch)));V c=shade(o,d,0);if(!(c.x+c.y+c.z<1e6f))c=V(0);F m=max(c.x,max(c.y,c.z));if(m>6)c=c*(6/m);s=s+c;}F*P=&px[((size_t)y*W+x)*4];F q=1.f/(AA*AA);P[0]=s.x*q;P[1]=s.y*q;P[2]=s.z*q;P[3]=1;}}};
   vector<thread> th;int c=max(1u,thread::hardware_concurrency());for(int i=0;i<c;i++)th.emplace_back(work);for(auto&t:th)t.join();

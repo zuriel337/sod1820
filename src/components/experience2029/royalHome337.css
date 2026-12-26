@@ -9,7 +9,7 @@ html[data-palace337][data-study=ink] #root#root .sod29-root.royal-shell.surface-
   width:min(100%,1060px);height:clamp(308px,40vh,410px);top:45px;left:50%;translate:-50% 0;
   opacity:var(--pc-haze);
   background:linear-gradient(180deg,transparent 24%,color-mix(in srgb,var(--pc-dark) 20%,transparent) 48%,var(--pc-dark) 86%),
-  radial-gradient(ellipse 37% 72% at 50% 44%,color-mix(in srgb,var(--pc-dark) 77%,transparent) 35%,transparent 95%), var(--pc-art) center top/100% 100% no-repeat;
+  radial-gradient(ellipse 37% 72% at 50% 44%,color-mix(in srgb,var(--pc-dark) 77%,transparent) 35%,transparent 95%), var(--art-scene-gate,var(--pc-art)) center top/100% 100% no-repeat;
  }
  & .sod29-main .sod29-discovery-slot{background:transparent!important;border-color:transparent!important}
  & .sod29-main .r16-fold{color:var(--q-fg)!important;min-height:44px;font-size:14px}
@@ -468,14 +468,14 @@ html[data-palace337] .royal-shell .gates-loading337 {
 /* ZURIEL 23.12.2026: the golden horizon, one thin arc of light over violet that is almost black, so the messages stay easy to read (before it: space-community*.webp and palace-community*.webp, kept). The conversation keeps a quiet ground. */
 html[data-study=ink] #root#root .sod29-root.royal-shell[data-room=community]:not([data-light=light],[data-light=parchment]):has(#community-new-chat){--q-base:#07040e;--pc-base:#07040e}
 html[data-study=ink] #root .sod29-root.royal-shell[data-room=community]:has(#community-new-chat) .wings.wings{
- --city:url(/royal337/horizon-community.webp);--city-ground:var(--q-base);
+ --city:var(--art-scene-chat,none);--city-ground:var(--q-base);
  background:radial-gradient(ellipse 34% 210px at 50% 350px,color-mix(in srgb,var(--city-ground) var(--city-halo,55%),transparent),transparent),
   linear-gradient(color-mix(in srgb,var(--city-ground) var(--city-veil,0%),transparent) 0 250px,var(--city-ground) 560px),
   var(--city) 50% 0/max(100%,var(--city-min,1440px)) auto no-repeat,var(--city-ground)!important}
 html[data-study=ink] #root .sod29-root.royal-shell[data-room=community]:is([data-light=light],[data-light=parchment]):has(#community-new-chat) .wings.wings{--city-halo:80%;--city-veil:94%;opacity:1;mix-blend-mode:normal}
 html[data-palace337][data-study=ink]:has(.royal-shell[data-room=community]:not([data-light=light],[data-light=parchment]) #community-new-chat),html[data-palace337][data-study=ink]:has(.royal-shell[data-room=community]:not([data-light=light],[data-light=parchment]) #community-new-chat) body{background:#07040e!important}
 html[data-study=ink] #root .sod29-root.royal-shell[data-room=community]:is([data-light=light],[data-light=parchment]) .og29-rail :is(header span,time){color:var(--q-mid)!important}
-@media(max-width:600px){html[data-study=ink] #root .sod29-root.royal-shell[data-room=community]:has(#community-new-chat) .wings.wings{--city:url(/royal337/horizon-community-tall.webp);--city-min:0px}}
+@media(max-width:600px){html[data-study=ink] #root .sod29-root.royal-shell[data-room=community]:has(#community-new-chat) .wings.wings{--city:var(--art-scene-chat-tall,var(--art-scene-chat,none));--city-min:0px}}
 
 /* The login control keeps the palace's own ink and ground in every room and light. */
 html[data-palace337][data-study=ink] #root .sod29-root.royal-shell .sod29-header-actions .sod29-header-workspace {
