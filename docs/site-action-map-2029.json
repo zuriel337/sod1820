@@ -3315,18 +3315,45 @@
     "link_visitor_identity",
     "notification_prefs_guest_get_v1",
     "record_referral",
+    "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
    ],
    "writes": [
+    "channel_updates.insert",
+    "channel_updates.update",
+    "chat_messages.insert",
+    "contact_messages.insert",
+    "contact_messages.update",
+    "gallery_images.delete",
+    "gallery_images.update",
+    "hint_set_members.delete",
+    "hint_set_members.insert",
+    "hint_set_members.update",
+    "hint_sets.insert",
+    "hint_sets.update",
+    "inbound_emails.update",
+    "notification_prefs.upsert",
+    "number_sets.delete",
+    "number_sets.insert",
+    "number_sets.update",
+    "owner_note_requests.insert",
     "page_views.insert",
+    "posts.update",
+    "research_leads.insert",
     "subscribers.insert",
+    "topic_cards.insert",
+    "topic_cards.update",
+    "trail_members.delete",
+    "trail_members.insert",
+    "trails.insert",
+    "trails.update",
     "user_activity.insert",
     "user_notes.upsert",
     "users.update"
    ],
    "buttons": [
-    "פתיחה"
+    "ניקוי"
    ],
    "tests": [
     "test/edge-big-number-eligibility.test.mjs",
@@ -3370,6 +3397,7 @@
     "claim_my_founding_grants",
     "claim_research_lead",
     "claim_wa_activity_credits",
+    "community_verified_user_ids_v1",
     "fn_method_profile",
     "fn_number_lookup",
     "fn_research_path_append_v1",
@@ -3427,15 +3455,18 @@
    ],
    "buttons": [
     "×",
+    "ביטול ההצמדה",
     "גלילה ימינה",
     "גלילה שמאלה",
     "המשך עם החתך בהיכל",
     "הצגת ממצאים למספר",
+    "חלונית",
     "חלונית המספר",
     "חפש",
     "חפש ✦",
     "טעינה חוזרת של השיטות",
     "טען ביטויים נוספים",
+    "לכל הצפנים בספרייה",
     "מעבדת הגימטריה בהיכל",
     "ניתוח בינה מלאכותית של הנתונים המוצגים כעת",
     "נסה שוב",
@@ -3447,12 +3478,11 @@
     "פינוי ושמירה",
     "פסוקים נוספים",
     "פתח דף מלא ↗",
+    "פתיחה",
     "שמירה וחידוש",
     "תלת־ממד",
-    "↩ חזרה להתכנסות",
     "▱ שמירת נקודת חזרה",
     "◉ כניסה לעולם ←",
-    "◎ לעולם ולמחקר",
     "🗺 עולם"
    ],
    "tests": [
@@ -3618,6 +3648,7 @@
     "claim_my_founding_grants",
     "claim_research_lead",
     "claim_wa_activity_credits",
+    "community_rhythm_v1",
     "fn_method_profile",
     "fn_number_lookup",
     "fn_relation_candidate",
@@ -3631,6 +3662,8 @@
     "log_search_2029",
     "notification_prefs_guest_get_v1",
     "record_referral",
+    "research_findings_list_v1",
+    "research_findings_v1",
     "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
@@ -3684,8 +3717,10 @@
     "חלונית",
     "כל ההודעות בקהילה ←",
     "כלים",
+    "לכל הצפנים בספרייה",
     "לכתוב בקהילה",
     "מה מסתתר בשם שלך?",
+    "מחשבון מלא",
     "ניסיון נוסף",
     "ניקוי",
     "ניקוי השדה",
@@ -4861,18 +4896,45 @@
     "link_visitor_identity",
     "notification_prefs_guest_get_v1",
     "record_referral",
+    "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
    ],
    "writes": [
+    "channel_updates.insert",
+    "channel_updates.update",
+    "chat_messages.insert",
+    "contact_messages.insert",
+    "contact_messages.update",
+    "gallery_images.delete",
+    "gallery_images.update",
+    "hint_set_members.delete",
+    "hint_set_members.insert",
+    "hint_set_members.update",
+    "hint_sets.insert",
+    "hint_sets.update",
+    "inbound_emails.update",
+    "notification_prefs.upsert",
+    "number_sets.delete",
+    "number_sets.insert",
+    "number_sets.update",
+    "owner_note_requests.insert",
     "page_views.insert",
+    "posts.update",
+    "research_leads.insert",
     "subscribers.insert",
+    "topic_cards.insert",
+    "topic_cards.update",
+    "trail_members.delete",
+    "trail_members.insert",
+    "trails.insert",
+    "trails.update",
     "user_activity.insert",
     "user_notes.upsert",
     "users.update"
    ],
    "buttons": [
-    "פתיחה"
+    "ניקוי"
    ],
    "tests": [
     "test/content-first-2029.browser.mjs",
@@ -4912,18 +4974,45 @@
     "link_visitor_identity",
     "notification_prefs_guest_get_v1",
     "record_referral",
+    "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
    ],
    "writes": [
+    "channel_updates.insert",
+    "channel_updates.update",
+    "chat_messages.insert",
+    "contact_messages.insert",
+    "contact_messages.update",
+    "gallery_images.delete",
+    "gallery_images.update",
+    "hint_set_members.delete",
+    "hint_set_members.insert",
+    "hint_set_members.update",
+    "hint_sets.insert",
+    "hint_sets.update",
+    "inbound_emails.update",
+    "notification_prefs.upsert",
+    "number_sets.delete",
+    "number_sets.insert",
+    "number_sets.update",
+    "owner_note_requests.insert",
     "page_views.insert",
+    "posts.update",
+    "research_leads.insert",
     "subscribers.insert",
+    "topic_cards.insert",
+    "topic_cards.update",
+    "trail_members.delete",
+    "trail_members.insert",
+    "trails.insert",
+    "trails.update",
     "user_activity.insert",
     "user_notes.upsert",
     "users.update"
    ],
    "buttons": [
-    "פתיחה"
+    "ניקוי"
    ],
    "tests": [
     "test/final-preparation-newsletter-invite.browser.mjs",
@@ -4963,18 +5052,45 @@
     "link_visitor_identity",
     "notification_prefs_guest_get_v1",
     "record_referral",
+    "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
    ],
    "writes": [
+    "channel_updates.insert",
+    "channel_updates.update",
+    "chat_messages.insert",
+    "contact_messages.insert",
+    "contact_messages.update",
+    "gallery_images.delete",
+    "gallery_images.update",
+    "hint_set_members.delete",
+    "hint_set_members.insert",
+    "hint_set_members.update",
+    "hint_sets.insert",
+    "hint_sets.update",
+    "inbound_emails.update",
+    "notification_prefs.upsert",
+    "number_sets.delete",
+    "number_sets.insert",
+    "number_sets.update",
+    "owner_note_requests.insert",
     "page_views.insert",
+    "posts.update",
+    "research_leads.insert",
     "subscribers.insert",
+    "topic_cards.insert",
+    "topic_cards.update",
+    "trail_members.delete",
+    "trail_members.insert",
+    "trails.insert",
+    "trails.update",
     "user_activity.insert",
     "user_notes.upsert",
     "users.update"
    ],
    "buttons": [
-    "פתיחה"
+    "ניקוי"
    ],
    "tests": [
     "test/final-preparation-newsletter-invite.browser.mjs",
@@ -5014,18 +5130,45 @@
     "link_visitor_identity",
     "notification_prefs_guest_get_v1",
     "record_referral",
+    "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
    ],
    "writes": [
+    "channel_updates.insert",
+    "channel_updates.update",
+    "chat_messages.insert",
+    "contact_messages.insert",
+    "contact_messages.update",
+    "gallery_images.delete",
+    "gallery_images.update",
+    "hint_set_members.delete",
+    "hint_set_members.insert",
+    "hint_set_members.update",
+    "hint_sets.insert",
+    "hint_sets.update",
+    "inbound_emails.update",
+    "notification_prefs.upsert",
+    "number_sets.delete",
+    "number_sets.insert",
+    "number_sets.update",
+    "owner_note_requests.insert",
     "page_views.insert",
+    "posts.update",
+    "research_leads.insert",
     "subscribers.insert",
+    "topic_cards.insert",
+    "topic_cards.update",
+    "trail_members.delete",
+    "trail_members.insert",
+    "trails.insert",
+    "trails.update",
     "user_activity.insert",
     "user_notes.upsert",
     "users.update"
    ],
    "buttons": [
-    "פתיחה"
+    "ניקוי"
    ],
    "tests": [
     "test/footer-2029.test.mjs",
@@ -5430,6 +5573,7 @@
     "claim_my_founding_grants",
     "claim_research_lead",
     "claim_wa_activity_credits",
+    "community_rhythm_v1",
     "fn_method_profile",
     "fn_number_lookup",
     "fn_relation_candidate",
@@ -5443,6 +5587,8 @@
     "log_search_2029",
     "notification_prefs_guest_get_v1",
     "record_referral",
+    "research_findings_list_v1",
+    "research_findings_v1",
     "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
@@ -5496,8 +5642,10 @@
     "חלונית",
     "כל ההודעות בקהילה ←",
     "כלים",
+    "לכל הצפנים בספרייה",
     "לכתוב בקהילה",
     "מה מסתתר בשם שלך?",
+    "מחשבון מלא",
     "ניסיון נוסף",
     "ניקוי",
     "ניקוי השדה",
@@ -5556,6 +5704,7 @@
     "claim_my_founding_grants",
     "claim_research_lead",
     "claim_wa_activity_credits",
+    "community_rhythm_v1",
     "fn_method_profile",
     "fn_number_lookup",
     "fn_relation_candidate",
@@ -5569,6 +5718,8 @@
     "log_search_2029",
     "notification_prefs_guest_get_v1",
     "record_referral",
+    "research_findings_list_v1",
+    "research_findings_v1",
     "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
@@ -5610,6 +5761,7 @@
     "×",
     "הגדלת תמונת השיתוף",
     "העתק קישור",
+    "לכל הצפנים בספרייה",
     "מה מסתתר בשם שלך?",
     "סגור השוואה",
     "סגירה",
@@ -5651,6 +5803,7 @@
     "claim_my_founding_grants",
     "claim_research_lead",
     "claim_wa_activity_credits",
+    "community_rhythm_v1",
     "fn_method_profile",
     "fn_number_lookup",
     "fn_relation_candidate",
@@ -5664,6 +5817,8 @@
     "log_search_2029",
     "notification_prefs_guest_get_v1",
     "record_referral",
+    "research_findings_list_v1",
+    "research_findings_v1",
     "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
@@ -5717,7 +5872,9 @@
     "חלונית",
     "כל ההודעות בקהילה ←",
     "כלים",
+    "לכל הצפנים בספרייה",
     "לכתוב בקהילה",
+    "מחשבון מלא",
     "ניסיון נוסף",
     "ניקוי",
     "ניקוי השדה",
@@ -6506,6 +6663,7 @@
     "claim_my_founding_grants",
     "claim_research_lead",
     "claim_wa_activity_credits",
+    "community_rhythm_v1",
     "fn_method_profile",
     "fn_number_lookup",
     "fn_relation_candidate",
@@ -6519,6 +6677,8 @@
     "log_search_2029",
     "notification_prefs_guest_get_v1",
     "record_referral",
+    "research_findings_list_v1",
+    "research_findings_v1",
     "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
@@ -6572,8 +6732,10 @@
     "חלונית",
     "כל ההודעות בקהילה ←",
     "כלים",
+    "לכל הצפנים בספרייה",
     "לכתוב בקהילה",
     "מה מסתתר בשם שלך?",
+    "מחשבון מלא",
     "ניסיון נוסף",
     "ניקוי",
     "ניקוי השדה",
@@ -8843,6 +9005,8 @@
     "claim_my_founding_grants",
     "claim_research_lead",
     "claim_wa_activity_credits",
+    "community_rhythm_v1",
+    "community_verified_user_ids_v1",
     "fn_method_profile",
     "fn_name_in_tanach",
     "fn_name_in_verse",
@@ -8868,6 +9032,8 @@
     "notification_prefs_guest_get_v1",
     "posts_by_number_strict",
     "record_referral",
+    "research_findings_list_v1",
+    "research_findings_v1",
     "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
@@ -8907,6 +9073,7 @@
    ],
    "buttons": [
     "×",
+    "ביטול ההצמדה",
     "גלילה ימינה",
     "גלילה שמאלה",
     "הבא",
@@ -8919,11 +9086,14 @@
     "הפתיעו אותי",
     "הצגת ממצאים למספר",
     "הקודם",
+    "חלונית",
     "חלונית המספר",
     "חפש",
     "חפש ✦",
     "טעינה חוזרת של השיטות",
     "טען ביטויים נוספים",
+    "כניסה לעולם",
+    "לכל הצפנים בספרייה",
     "לכתוב בקהילה",
     "מעבדת הגימטריה בהיכל",
     "ניקוי השדה",
@@ -8934,21 +9104,21 @@
     "סגור פירוט שיטה",
     "סגור תמונה",
     "סגירה",
+    "סגירת החלון",
     "סנכרון מחדש ושמירה",
     "עוד ביטויים",
     "פינוי ושמירה",
     "פסוקים נוספים",
     "פתח דף מלא ↗",
+    "פתיחה",
     "שמירה",
     "שמירה וחידוש",
     "שתף",
     "שתף כתמונה",
     "תלת־ממד",
     "תצוגה ונגישות",
-    "↩ חזרה להתכנסות",
     "▱ שמירת נקודת חזרה",
     "◉ כניסה לעולם ←",
-    "◎ לעולם ולמחקר",
     "✕",
     "✕ סגירה",
     "✦ שאל את רזיאל",
@@ -9294,18 +9464,45 @@
     "link_visitor_identity",
     "notification_prefs_guest_get_v1",
     "record_referral",
+    "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
    ],
    "writes": [
+    "channel_updates.insert",
+    "channel_updates.update",
+    "chat_messages.insert",
+    "contact_messages.insert",
+    "contact_messages.update",
+    "gallery_images.delete",
+    "gallery_images.update",
+    "hint_set_members.delete",
+    "hint_set_members.insert",
+    "hint_set_members.update",
+    "hint_sets.insert",
+    "hint_sets.update",
+    "inbound_emails.update",
+    "notification_prefs.upsert",
+    "number_sets.delete",
+    "number_sets.insert",
+    "number_sets.update",
+    "owner_note_requests.insert",
     "page_views.insert",
+    "posts.update",
+    "research_leads.insert",
     "subscribers.insert",
+    "topic_cards.insert",
+    "topic_cards.update",
+    "trail_members.delete",
+    "trail_members.insert",
+    "trails.insert",
+    "trails.update",
     "user_activity.insert",
     "user_notes.upsert",
     "users.update"
    ],
    "buttons": [
-    "פתיחה"
+    "ניקוי"
    ],
    "tests": [
     "test/admin-decision-centre-337.browser.mjs",
@@ -10210,6 +10407,7 @@
    "routes": [
     "/2029",
     "/",
+    "/number/:value",
     "/community",
     "/codes",
     "/codes/:slug",
@@ -10220,6 +10418,7 @@
     "/book/:slug",
     "/book/:slug/*",
     "/community/researcher/:slug",
+    "/2029/number/:value",
     "/admin"
    ],
    "tests": [
@@ -11003,10 +11202,15 @@
    "routes": [
     "/2029",
     "/",
+    "/number",
     "/gematria",
     "/community/calculator",
     "/codes",
     "/codes/:slug",
+    "/privacy",
+    "/unsubscribe",
+    "/updates",
+    "/map",
     "/2029/gematria",
     "/2029/gematria/viral",
     "/2029/calculator",
@@ -11021,7 +11225,8 @@
     "/heichal",
     "/היכל",
     "/2029/number/:value",
-    "/admin"
+    "/admin",
+    "*"
    ],
    "tests": [
     "test/admin-command-room-337.browser.mjs",
@@ -11413,6 +11618,22 @@
    ],
    "tests": []
   },
+  "community_rhythm_v1": {
+   "routes": [
+    "/gematria",
+    "/2029/gematria",
+    "/2029/gematria/viral",
+    "/2029/calculator",
+    "/stats",
+    "/research",
+    "/code",
+    "/2029/number/:value"
+   ],
+   "tests": [
+    "test/admin-command-room-337.browser.mjs",
+    "test/research-metrics-2029.test.mjs"
+   ]
+  },
   "fn_relation_candidate": {
    "routes": [
     "/gematria",
@@ -11429,6 +11650,37 @@
    ],
    "tests": [
     "test/research-run-personal-pair.test.mjs"
+   ]
+  },
+  "research_findings_list_v1": {
+   "routes": [
+    "/gematria",
+    "/2029/gematria",
+    "/2029/gematria/viral",
+    "/2029/calculator",
+    "/stats",
+    "/research",
+    "/code",
+    "/2029/number/:value"
+   ],
+   "tests": [
+    "test/research-metrics-2029.test.mjs"
+   ]
+  },
+  "research_findings_v1": {
+   "routes": [
+    "/gematria",
+    "/2029/gematria",
+    "/2029/gematria/viral",
+    "/2029/calculator",
+    "/stats",
+    "/research",
+    "/code",
+    "/2029/number/:value"
+   ],
+   "tests": [
+    "test/admin-command-room-337.browser.mjs",
+    "test/research-metrics-2029.test.mjs"
    ]
   },
   "fn_log_name_research": {
@@ -11583,35 +11835,6 @@
     "test/els-native-ui-browser.test.mjs",
     "test/els-verify-batch.test.mjs",
     "test/public-reading-full-account-transport.test.mjs"
-   ]
-  },
-  "community_rhythm_v1": {
-   "routes": [
-    "/stats",
-    "/code"
-   ],
-   "tests": [
-    "test/admin-command-room-337.browser.mjs",
-    "test/research-metrics-2029.test.mjs"
-   ]
-  },
-  "research_findings_list_v1": {
-   "routes": [
-    "/stats",
-    "/code"
-   ],
-   "tests": [
-    "test/research-metrics-2029.test.mjs"
-   ]
-  },
-  "research_findings_v1": {
-   "routes": [
-    "/stats",
-    "/code"
-   ],
-   "tests": [
-    "test/admin-command-room-337.browser.mjs",
-    "test/research-metrics-2029.test.mjs"
    ]
   },
   "research_open_activity_2029": {
@@ -12206,9 +12429,9 @@
   "gematria-numbers": {
    "routes": 9,
    "routesWithAnyTest": 9,
-   "rpcs": 34,
+   "rpcs": 38,
    "tableWrites": 31,
-   "buttonLabels": 247
+   "buttonLabels": 262
   },
   "world-library": {
    "routes": 13,
@@ -12235,7 +12458,7 @@
    "routes": 9,
    "routesWithAnyTest": 9,
    "rpcs": 30,
-   "tableWrites": 5,
+   "tableWrites": 31,
    "buttonLabels": 17
   },
   "ciphers": {
