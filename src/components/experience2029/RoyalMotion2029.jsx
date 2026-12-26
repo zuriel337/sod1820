@@ -260,7 +260,8 @@ export function useRoyalMotion({enabled,location,surface,narrow,navOpen,transien
 export function RazielSeal(){return <svg viewBox="0 0 72 72" width="60" height="60" aria-hidden="true"><g stroke="currentColor" fill="none" strokeWidth=".85"><circle cx="36" cy="36" r="27"/><circle cx="36" cy="36" r="32" strokeDasharray="1 4"/>{[0,45,90,135].map(x=><ellipse key={x} cx="36" cy="36" rx="12" ry="33" transform={'rotate('+x+' 36 36)'}/>)}</g><path fill="currentColor" d="M36 13Q38 34 59 36Q38 38 36 59Q34 38 13 36Q34 34 36 13"/></svg>}
 
 import { Link, useLocation } from "react-router-dom";
-import { OWNER_HALL } from "../../lib/publicLaunch2029.js";
+import { OWNER_HALL, OWNER_REVIEW } from "../../lib/publicLaunch2029.js";
+import { royalArtFor2029 } from "../../lib/royalArtRooms2029.js";
 import {useRoyalShell2029} from "./royalShellPreview2029.js";
 import NavigationIcon from "./NavigationIcon2029.jsx";
 import { shownGematria } from "../../lib/research/shownGematria2029.js";
@@ -455,5 +456,15 @@ export default function RoyalSkin({children,closeGate,openNumber,...props}){
   closeGate.current=closeSheet
   return ()=>{closeGate.current=null}
  },[closeGate])
+ // The new art, only where src/lib/royalArtRooms2029.js connects it. No room is connected today, so nothing loads and nothing changes.
+ const {pathname,search}=props.location,room=motion.attributes?.["data-room"]
+ const {parts,kit}=royalArtFor2029(pathname,room,OWNER_REVIEW&&search)
+ useLayoutEffect(()=>{
+  if(!parts)return
+  const root=document.querySelector(".sod29-root"),art=import("./royalArt2029.js")
+  let on=true
+  art.then(layer=>{if(on)layer.wearRoyalArt2029(root,room,{parts,kit})})
+  return ()=>{on=false;art.then(layer=>layer.wearRoyalArt2029(root,room,{parts:""}))}
+ },[parts,kit,room])
  return children(motion,extras)
 }

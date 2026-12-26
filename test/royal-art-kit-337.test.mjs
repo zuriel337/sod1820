@@ -1,0 +1,113 @@
+// THE ART KIT AND ITS CONNECTION POINTS (ZURIEL 26.12.2026, journal e0926fe2). Run: node --test test/royal-art-kit-337.test.mjs
+// Two promises: the art can be replaced in one place, and until a room is approved the site looks exactly as it did.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { createRequire } from "node:module";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { ROYAL_ART_KITS_2029, dressRoyalFrame2029, royalArtVars2029, withArt } from "../src/lib/royalArtKit2029.js";
+import { ROYAL_ART_CONNECTED_2029, royalArtFor2029 } from "../src/lib/royalArtRooms2029.js";
+const root = fileURLToPath(new URL("..", import.meta.url)), read = file => readFileSync(join(root, file), "utf8"), slots = JSON.parse(read("scripts/royal-art/slots.json"));
+const files = (dir, out = []) => { for (const name of readdirSync(join(root, dir))) { const at = `${dir}/${name}`; if (statSync(join(root, at)).isDirectory()) files(at, out); else if (/\.(css|jsx?|mjs)$/.test(name)) out.push(at); } return out; };
+const source = files("src"), [royal, plain] = ROYAL_ART_KITS_2029, X = "src/components/experience2029/", LAYER = `${X}royalArt2029.css`, layer = read(LAYER);
+const postcss = createRequire(import.meta.url)("postcss");
+
+// Size and transparency from the header of a WebP file.
+function webp(file) {
+  const b = readFileSync(join(root, "public/royal337", file)), kind = b.toString("latin1", 12, 16), kb = b.length / 1024;
+  if (kind === "VP8X") return { kb, alpha: Boolean(b[20] & 16), w: 1 + b.readUIntLE(24, 3), h: 1 + b.readUIntLE(27, 3) };
+  if (kind === "VP8L") { const n = b.readUInt32LE(21); return { kb, alpha: true, w: 1 + (n & 0x3fff), h: 1 + ((n >> 14) & 0x3fff) }; }
+  return { kb, alpha: false, w: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff };
+}
+
+// ---- where the art is worn ----
+test("no approved room wears the art, and every connection names the approval that allowed it", () => {
+  const { rooms, pages } = ROYAL_ART_CONNECTED_2029;
+  for (const at of rooms) { assert.match(at.approved || "", /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/, `${at.room}: the id of the approval in the journal`); assert.ok(at.parts.length && at.parts.every(part => ["material", "loading", "scene"].includes(part)), at.room); }
+  assert.deepEqual([rooms, pages], [[], []], "a first connection changes this line together with the approval of ZURIEL");
+  for (const [path, room] of [["/", "home"], ["/heichal", "heichal"], ["/world", "world"], ["/number/358", "number"], ["/calculator", "calculator"], ["/stats", "open"]]) assert.deepEqual(royalArtFor2029(path, room, false), { parts: "", kit: null }, path);
+  assert.deepEqual(royalArtFor2029("/world", "world", "?art=plain"), { parts: "material loading scene", kit: "plain" }, "a private review build can look at a kit in any room");
+  const some = { rooms: [{ room: "world", parts: ["material"] }], pages: ["trial"] };
+  assert.equal(royalArtFor2029("/world", "world", false, some).parts, "material"); assert.equal(royalArtFor2029("/trial/x", "open", false, some).parts, "material loading page"); assert.equal(royalArtFor2029("/", "home", false, some).parts, "");
+});
+
+// The first part of every address the palace had on 26.12.2026. They keep their own look; a page that is not here is new.
+const TODAY = "2029 post verified number gallery gematria tag category community members forum or-geula contact codes privacy unsubscribe updates map melech-hamisparim early-access stats start beit-midrash world topic posts research timeline broadcasts archive reality cross languages login auth video books book code els findings heichal היכל researcher entity-hub-preview admin journey library lecture".split(" ");
+const newAddresses = (app, pages) => [...new Set([...app.matchAll(/<Route[^>]*\spath="([^"]+)"/g)].map(at => at[1].replace(/^\//, "").split("/")[0]))].filter(first => first && first !== "*" && !first.startsWith(":") && !TODAY.includes(first) && !pages.includes(first));
+test("a new address is royal from its first day: it has to be written in the list, and the trial page proves the guard", () => {
+  assert.deepEqual(newAddresses(read("src/App2029.jsx"), ROYAL_ART_CONNECTED_2029.pages), [], "add the first part of the new address to ROYAL_ART_CONNECTED_2029.pages (src/lib/royalArtRooms2029.js)");
+  const more = '<Route path="/trial/:id" element={<Trial />} />'; assert.deepEqual(newAddresses(more, []), ["trial"]); assert.deepEqual(newAddresses(more, ["trial"]), []);
+});
+
+test("the layer can reach nothing but the content of a connected room", () => {
+  const stray = [], check = rule => { if (rule.parent?.type === "atrule" && /keyframes/.test(rule.parent.name)) return; if (rule.parent?.type === "rule") return;
+    for (const one of postcss.list.comma(rule.selector)) if (!/data-royal-art|data-art-(scene|day)|\.r29-art/.test(one)) stray.push(one); };
+  postcss.parse(layer).walkRules(check); assert.deepEqual(stray, []);
+  for (const line of layer.split("\n").filter(at => /data-royal-art/.test(at) && !/data-art-/.test(at))) assert.match(line, /\.sod29-content|\.r29-sheet-backdrop/, line.slice(0, 120));
+  assert.doesNotMatch(layer, /\.(sod29-(topbar|rail|dock|frame-head|drawer)|rs-|palace-|ticker|crown)/, "the frame, its bars, the crown, the ticker and the windows are not in the layer");
+});
+
+test("nothing loads until a room is connected: one lazy import, behind the list", () => {
+  const motion = read(`${X}RoyalMotion2029.jsx`); assert.match(motion, /if\(!parts\)return\n[^\n]*import\("\.\/royalArt2029\.js"\)/);
+  const users = source.filter(file => /from "[^"]*royalArt(Kit)?2029(\.js|\.css)"|import "[^"]*royalArt2029\.css"/.test(read(file)));
+  assert.deepEqual(users.filter(file => !file.includes("foundation2029/")), [`${X}royalArt2029.js`], "the kit and the layer are reached only through the one on-demand module");
+  assert.match(read(`${X}royalArt2029.js`), /import "\.\/royalArt2029\.css"/);
+});
+
+// ---- the kit ----
+test("a part of the layer names a slot and never a file", () => {
+  assert.doesNotMatch(layer, /url\((?!#)/); assert.doesNotMatch(read(`${X}royalArt2029.js`), /webp|url\(/);
+});
+
+test("every slot the layer reads is given by the kit or falls back to a drawn material, and nothing the kit gives is left unread", () => {
+  const css = layer + source.filter(file => file.includes("foundation2029/")).map(read).join("\n"), given = new Set(Object.keys(ROYAL_ART_KITS_2029.reduce((all, kit) => ({ ...all, ...royalArtVars2029(kit, "community"), ...royalArtVars2029(kit) }), {}))), missing = new Set();
+  for (const [, name, fallback] of css.matchAll(/var\((--art-[\w-]+)([),])/g)) if (!given.has(name) && fallback !== "," && !/^--art-(scene-|star)/.test(name)) missing.add(name);
+  assert.deepEqual([...missing], []);
+  assert.deepEqual([...given].filter(name => name.startsWith("--art-") && !css.includes(`var(${name}`)), []);
+});
+
+test("every picture of a kit has the size and the transparency of its slot and keeps its weight", () => {
+  const own = slots.grandfathered;
+  for (const kit of ROYAL_ART_KITS_2029) {
+    for (const [id, stone] of Object.entries(kit.stones)) {
+      for (const slot of ["ring", "ringGrand"]) if (stone[slot]) { const it = webp(stone[slot]), spec = slots.medal.ring; assert.deepEqual([it.w, it.h, it.alpha], [spec.sizes[slot], spec.sizes[slot], true], `${id} ${slot}`); assert.ok(it.kb <= spec.kb[slot], `${stone[slot]} weighs ${it.kb}`); }
+      if (stone.rule) { const it = webp(stone.rule); assert.ok(it.alpha && Math.abs(it.w / it.h / slots.rule.ratio - 1) < .15, `${stone.rule} is ${it.w}x${it.h}`); assert.ok(it.kb <= slots.rule.kb.rule); }
+    }
+    if (kit.medal.active) { const it = webp(kit.medal.active), spec = slots.medal.active; assert.deepEqual([it.w, it.h, it.alpha], [spec.sizes.active, spec.sizes.active, true]); assert.ok(it.kb <= spec.kb.active); }
+    for (const [id, file] of Object.entries(kit.faces)) if (file) assert.ok(webp(file).kb <= slots.face.kb.face, id);
+    for (const [id, scene] of [...Object.entries(kit.scenes), ["entrance", { wide: kit.entrance }]]) for (const [key, file] of Object.entries(scene)) if (file) assert.ok(webp(file).kb <= (own[file] || slots.scene[key.startsWith("tall") ? "tall" : "wide"].kb), `${id} ${key} weighs ${webp(file).kb}`);
+  }
+});
+
+test("the scenes and the light in the first kit are the ones the rooms have today, so connecting a scene moves nothing until a kit brings another picture", () => {
+  const lines = read(`${X}royalShell2029.css`).split("@media(max-width:980px)")[0], block = selector => lines.match(new RegExp(`\\.royal-shell${selector}\\{([^}]*)\\}`))?.[1] || "";
+  const pick = (name, ...from) => from.map(selector => block(selector).match(new RegExp(`${name}:([^;}]+)`))?.[1]).find(Boolean);
+  for (const [room, at] of Object.entries(royal.rooms)) {
+    const scene = { home: "", heichal: '\\[data-illumination="1"\\]', community: '\\[data-illumination="2"\\]', books: '\\[data-illumination="2"\\]', study: '\\[data-illumination="2"\\]' }[room] ?? '\\[data-illumination="3"\\]', own = `\\[data-room=${room}\\]`;
+    for (const [key, name] of [["deep", "--ink-deep"], ["light", "--ink-light"], ["air", "--air"]]) assert.equal(at[key], room === "books" && key !== "air" ? royal.rooms.study[key] : pick(name, own, scene, ""), `${room} ${name}`);
+    assert.equal(`url(/royal337/${royal.scenes[at.scene].wide})`, pick("--sky", scene, ""), `${room}: the picture`); assert.equal((at.tint || 0) + (at.dim || 0), 0, room);
+  }
+});
+
+test("what already stands in its own place and is loved stays there: the entrance of the Hall is an approved exception with its original kept", () => {
+  for (const at of slots.owned) for (const [file, hash] of Object.entries(at.originals)) assert.equal(createHash("sha256").update(readFileSync(join(root, file))).digest("hex").slice(0, 16), hash, `${file}: the original of "${at.name}" is replaced only after ZURIEL chose a new picture (then change slots.json with the approval)`);
+  assert.equal(royal.entrance, null, "the drawing at the entrance of Home is the one of today");
+});
+
+test("a kit without pictures still gives a whole palace, and a kit names only what it changes", () => {
+  const vars = royalArtVars2029(plain, "els"), full = royalArtVars2029(royal, "els");
+  assert.equal(vars["--art-ring-ruby"], "none"); assert.equal(vars["--art-rule-ruby"], undefined, "the thread of gold drawn in CSS speaks"); assert.equal(vars["--s29-enamel-ruby"], full["--s29-enamel-ruby"]); assert.equal(vars["--art-sky"], full["--art-sky"]);
+  const other = withArt(royal, { name: "x", stones: { ruby: { ring: "art/x/ring-ruby-144.webp" } } });
+  assert.equal(royalArtVars2029(other)["--art-ring-ruby"], 'url("/royal337/art/x/ring-ruby-144.webp")'); assert.equal(royalArtVars2029(other)["--art-ring-teal"], full["--art-ring-teal"]); assert.equal(royal.stones.ruby.ring, "art/ring-ruby-144.webp", "the first kit is not changed");
+});
+
+test("undressing leaves exactly what was there before", () => {
+  const props = new Map([["--mine", "1"], ["--s29-page", "#000"]]), style = { setProperty: (k, v) => props.set(k, v), removeProperty: k => props.delete(k), [Symbol.iterator]: () => [...props.keys()][Symbol.iterator]() }, frame = { style, dataset: { room: "study" } };
+  const own = withArt(royal, { name: "own", scenes: { waves: { wideDay: "x.webp" } } });
+  dressRoyalFrame2029(frame, "study", own); assert.equal(frame.dataset.artDay, "own"); assert.equal(props.get("--art-sky-day"), 'url("/royal337/x.webp")'); assert.equal(frame.dataset.royalArt, "material loading scene");
+  dressRoyalFrame2029(frame, "els", royal, "material"); assert.equal(props.has("--art-sky"), false, "a room that did not take the scene keeps its own"); assert.equal(frame.dataset.artScene, undefined);
+  dressRoyalFrame2029(frame, "els", royal, ""); assert.deepEqual([...props], [["--mine", "1"], ["--s29-page", "#000"]]); assert.deepEqual(frame.dataset, { room: "study" });
+  dressRoyalFrame2029(null, "els");
+});

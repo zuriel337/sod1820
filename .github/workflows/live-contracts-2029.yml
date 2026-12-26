@@ -111,13 +111,20 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           node --input-type=module <<'JS'
-          import { speedImpact } from './scripts/closure-gate-2029.mjs';
-          import { readFileSync } from 'node:fs';
+          import { speedImpact, designImpact } from './scripts/closure-gate-2029.mjs';
+          import { approvedDesigns } from './scripts/lib/royalSurfaceRules2029.mjs';
+          import { existsSync, readFileSync } from 'node:fs';
           import { execFileSync } from 'node:child_process';
           const pr = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH)).pull_request;
           const files = execFileSync('git', ['diff','--name-only','--no-renames','-z',pr.base.sha,'HEAD'], {encoding:'utf8'}).split('\0').filter(Boolean);
           speedImpact(files, pr.body);
+          const added = execFileSync('git', ['diff','--name-only','--diff-filter=A','-M','-z',pr.base.sha,'HEAD'], {encoding:'utf8'}).split('\0').filter(Boolean);
+          const read = files.filter(f => /^src\/.*\.(css|jsx)$/.test(f) && existsSync(f)).map(path => ({ path, after: readFileSync(path, 'utf8') }));
+          designImpact(files, pr.body, { added, approved: approvedDesigns(read) });
           JS
+      - name: Royal surface - a new screen is royal and an existing one never becomes more generic (Design V2 14.19, same scan as the design families)
+        if: github.event_name == 'pull_request'
+        run: node scripts/report-design-families-2029.mjs --check --base=${{ github.event.pull_request.base.sha }}
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
       - name: Production build
@@ -206,6 +213,8 @@ jobs:
         run: node --test test/beit-midrash-rail-no-page-scroll-2029.test.mjs
       - name: Design language, one Royal family (the button family is a ratchet; the other families are a warning scan that reports candidates and never fails on counts) and the Post follow panel
         run: node --test test/button-family-guard-2029.test.mjs test/design-family-warn-2029.test.mjs test/post-follow-panel-2029.test.mjs test/royal-sheet-2029.test.mjs test/post-connections-page-help-2029.test.mjs test/post-graph-connections-2029.test.mjs test/design-contract-v2-typography.test.mjs test/research-save-storage-faults-2029.test.mjs test/personal-attention-badge-2029.test.mjs
+      - name: Royal Foundation - approved rooms keep their look, the art is replaced in one place and worn only where it was approved, and a new address starts royal
+        run: node --test test/royal-art-kit-337.test.mjs test/royal-legibility-337.test.mjs test/royal-surface-gate-337.test.mjs test/royal-foundation-registry-337.test.mjs test/plan-foundations-337.test.mjs
       - name: Production service worker contract (native public images and renditions; private reads and writes stay wrapped) and personal continuity with the installed-app metadata of the same artifact
         run: |
           node scripts/build-public-reading-production.mjs
@@ -726,6 +735,9 @@ jobs:
         if: steps.select.outputs.heavy == 'true'
       - name: Gematria method structure fits the card at 320-430px (no clipped equation, scrollable past the bar)
         run: node --test test/method-structure-fit-2029.browser.mjs
+        if: steps.select.outputs.heavy == 'true'
+      - name: A new page of plain elements is royal at two widths and in three themes, and an address that is not connected is not touched
+        run: node --test test/royal-trial-page-337.browser.mjs
         if: steps.select.outputs.heavy == 'true'
       - name: Meta Pixel and AdSense (real CSP header + real worker), bots excluded
         run: node --test test/marketing-browser-2029.browser.mjs

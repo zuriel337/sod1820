@@ -26,6 +26,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, normalize, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { PLAN_FILE, planNotice } from "./lib/planFoundations2029.mjs";
 
 export const REPO = "zuriel337/sod1820";
 export const ABSORBED_HINT_PCT = 95;   // an indication that asks for review; never proof of replacement
@@ -924,8 +925,14 @@ function loadState(argv) {
   if (file) { const s = JSON.parse(readFileSync(file, "utf8")); const wl = arg(argv, "--worklog"); if (wl) { const r = readWorklog(wl); s.rows = r.rows; s.worklogAt = r.at || null; s.exportMeta = r.meta || null; s.exportProblem = r.integrity === "mismatch" ? "ייצוא היומן פגום" : null; } else if (!("rows" in s)) s.rows = null; return s; }
   return readLiveState({ worklogFile: arg(argv, "--worklog") });
 }
+// The open foundations of the canonical plan, as they are on main (ZURIEL 26.12.2026). Report only.
+function planReminder() {
+  for (const ref of [`origin/main:${PLAN_FILE}`, `HEAD:${PLAN_FILE}`]) { try { const lines = planNotice(run("git", ["show", ref])); if (lines.length) return lines; } catch { /* not here: nothing to remind */ } }
+  return [];
+}
 function printBoard(e) {
   console.log(`שער סגירה · main ${e.main} · ייצור ${e.production?.sha?.slice(0, 9) || "לא נקרא"}${e.production ? (e.production.verified ? " (קנרית עברה)" : " (קנרית לא אומתה)") : ""} · ${e.items.length} פריטי עבודה · יומן: ${e.worklogOk ? "נקרא" : "לא נקרא (COORDINATION_UNVERIFIED)"}`);
+  for (const line of planReminder()) console.log(line);
   if (e.freeze.active) console.log(`הקפאה פעילה מ־${e.freeze.since}: אין פתיחת עבודה חדשה שאינה חיונית.`);
   for (const k of Object.keys(CLASSES)) {
     const list = e.items.filter(i => i.cls === k); if (!list.length) continue;
@@ -982,6 +989,23 @@ export function speedImpact(files, text) {
     throw Error("SPEED_2029 missing affected page");
   }
   return impact;
+}
+
+// What was designed, with which tools and what was really looked at (ZURIEL, 26.12.2026; Design V2 §14.19). One line in the pull request, checked beside SPEED_2029.
+export function designImpact(files, text, { added = [], approved = [] } = {}) {
+  if (!files?.some(f => /^src\/(?!.*\.test\.).*\.(?:css|jsx)$/.test(f))) return "no-design";
+  const line = String(text || "").split("\n").find(row => row.startsWith("DESIGN_2029 "));
+  let design; try { design = JSON.parse(line?.slice("DESIGN_2029 ".length) || "{}"); } catch { throw Error("DESIGN_2029 is not valid JSON"); }
+  for (const key of ["library", "tools", "states", "checked", "decision"]) {
+    if (typeof design[key] !== "string" || design[key].trim().length < 3 || /^[….\s]*$/.test(design[key]) || design[key].trim() === "…") throw Error("DESIGN_2029 missing " + key);
+  }
+  if (!/390/.test(design.checked) && !/לא נבדק|not checked/i.test(design.checked)) throw Error("DESIGN_2029 checked: name the widths that were looked at, or say what was not checked");
+  if (added.some(f => /^src\/pages\/[^/]+\.jsx$/.test(f))) {
+    if (!/product.?design|frontend.?design|no design tool|אין כלי עיצוב/i.test(design.tools)) throw Error("DESIGN_2029 tools: a new page names the design tool that was used");
+    for (const [name, re] of [["loading", /loading|טעינה/i], ["empty", /empty|ריק/i], ["error", /error|שגיאה/i]]) if (!re.test(design.states)) throw Error("DESIGN_2029 states: a new page has a " + name + " state");
+  }
+  for (const id of approved) if (!design.decision.toLowerCase().includes(id)) throw Error("DESIGN_2029 decision: the file relies on approved design " + id);
+  return design;
 }
 
 function main(argv) {

@@ -1,0 +1,7 @@
+/* WRONG ON PURPOSE. */
+.gt-page{background:#f8fafc;font-family:Inter,system-ui,sans-serif;color:#1f2937}
+.gt-card{background:#fff;border:1px solid #d7dbe0;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.1);padding:24px}
+.gt-button{background:#3b82f6;color:#fff;border-radius:8px;padding:10px 18px}
+.gt-page .r29-btn{border-radius:4px;background:#0a7cc0}
+.gt-spinner{animation:gt-spin 1s linear infinite}
+@keyframes gt-spin{to{transform:rotate(360deg)}}
