@@ -425,7 +425,7 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
  <section className="calc666" data-mode={quick?'drawer':'full'} data-sky="royal" data-style={style} data-wide={state.wide?'yes':'no'} dir="rtl">
  <div className="calcInner">
  {quick&&<CalculatorQuickRow337 expression={t} methodKey={m} label={caption} value={v} point={snapshot}
-   onFull={()=>changeMode(snapshot())} onNumber={ready?()=>open():null} onShare={onShare&&ready?onShare:null}/>}
+   onFull={()=>changeMode(snapshot())} onShare={onShare&&ready?onShare:null}/>}
  {!quick&&<CalculatorRoyalFront2029 onDrawer={()=>changeMode(snapshot())} numberLabel="דף המספר" onNumber={ready?()=>open():undefined}/>}
  {state.prior&&<button className="r29-btn" onClick={()=>undo(state.prior)}><NavigationIcon2029 name="back" size={15}/> חזרה לחתך · {state.prior.t}</button>}
  {state.fromMethod&&!state.wide&&<button className="backMethod337" onClick={()=>undo(state.fromMethod)}><NavigationIcon2029 name="back" size={15}/> חזרה לפירוט · {m}</button>}
@@ -448,12 +448,13 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
  {!draft&&<div className="classicNames">{names}</div>}
  {en&&englishBlock}
  <small role="status" className="note666">{row.profile.error?'לא ניתן לאמת את השיטות כעת':canonicalSettled?'לפי מרשם השיטות':t?'חישוב מיידי':''}</small>
- {!quick&&!room&&<CalculatorStructuresArea337 expression={t} methodKey={m} label={caption} value={v} point={snapshot} hebrew={info.hebrewApplicable}
-  open={state.structure} onOpen={structure=>patch({structure})} onVerse={verse=>{edit(verse);patch({structure:true})}} canonical={regularValue} locked={locked}/>}
  </div>
  {!classic&&details}
  </div></div></section>
  {/* the word of the day and the research meter stay in view, under the board, in today's colours */}
  {words&&React.cloneElement(words,{leadSlot:quick&&classic&&!room?leadSlot:undefined})}
+ {/* ZURIEL 26.12.2026: under the calculator, the gate to the research hall (the board above stays as approved). */}
+ {!quick&&!room&&<CalculatorStructuresArea337 expression={t} methodKey={m} label={caption} value={v} point={snapshot} hebrew={info.hebrewApplicable} onNumber={ready?()=>open():null}
+  open={state.structure} onOpen={structure=>patch({structure})} onVerse={verse=>{edit(verse);patch({structure:true})}} canonical={regularValue} locked={locked}/>}
  </div>
 }

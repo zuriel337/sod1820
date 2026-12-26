@@ -2,6 +2,7 @@ import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
+import { use2029Shell } from "../experience2029/Sod2029Shell.jsx";
 import CalculatorHall337 from "./CalculatorHall337.jsx";
 import CalculatorCommunity337 from "./CalculatorCommunity337.jsx";
 import RichNumbers337 from "./RichNumbers337.jsx";
@@ -33,13 +34,18 @@ const note337 = note => note && <p role="status">{note} <Link to="/community/cha
 
 // ZURIEL 25.12.2026: in the quick calculator, one low row instead of a button on a line of its own. Each button is the
 // existing mechanism: the full calculator, the community draft, the number page, the hall and the royal share sheet.
-export function CalculatorQuickRow337({ expression, methodKey, label, value, point, onFull, onNumber, onShare }) {
+export function CalculatorQuickRow337({ expression, methodKey, label, value, point, onFull, onShare }) {
   const [write, note] = useWrite337(expression, label, value);
+  const shell = use2029Shell();
+  // ZURIEL 26.12.2026: the Number window again, for a quick look with the calculator's word and method; the window itself
+  // opens the full number page ("דף המספר" at its head). Before anything was typed it opens on the page's own subject.
+  const has = value > 0 && !!expression;
+  const peek = () => shell.openCapability?.("number", has ? { type: "number", id: String(value), label: String(value), resultValue: value, expression, method: methodKey } : null, { window: true });
   return <nav className="tools337bar is-quick" aria-label="פעולות המחשבון">
     <div className="quick337row">
       <button type="button" onClick={onFull} aria-label="מחשבון מלא"><NavigationIcon2029 name="expand" size={20}/><span>מלא</span></button>
       <button type="button" onClick={write}><NavigationIcon2029 name="edit" size={20}/><span>חידוש</span></button>
-      <button type="button" onClick={onNumber || undefined} disabled={!onNumber}><NavigationIcon2029 name="number" size={20}/><span>דף המספר</span></button>
+      <button type="button" aria-haspopup="dialog" aria-label={"חלונית המספר" + (has ? " " + value : "")} onClick={peek}><NavigationIcon2029 name="number" size={20}/><span>חלונית</span></button>
       <CalculatorHall337 quick room="gematria" tool="היכל" icon="heichal" expression={expression} methodKey={methodKey} label={label} value={value} point={point}/>
       <button type="button" aria-haspopup="dialog" onClick={onShare || undefined} disabled={!onShare}><NavigationIcon2029 name="share" size={20}/><span>שיתוף</span></button>
     </div>
