@@ -276,6 +276,42 @@
       "token": "button:בעץ האחד",
       "to": "button:מה קשור ל־",
       "where": "everywhere"
+    },
+    {
+      "kind": "renamed",
+      "token": "button:גלה הכל על ←",
+      "to": "button:גלה הכל על",
+      "where": "everywhere"
+    },
+    {
+      "kind": "renamed",
+      "token": "button:חלונית המספר",
+      "to": "button:חלונית",
+      "where": "everywhere"
+    },
+    {
+      "kind": "renamed",
+      "token": "button:מחקר בהיכל · בעתיד חקור בהיכל",
+      "to": "button:מחקר בהיכל · בעתיד מחקר בהיכל",
+      "where": "everywhere"
+    },
+    {
+      "kind": "renamed",
+      "token": "button:מחקר פרטי פעיל מחקר פרטי החיפוש לא נשמר ולא נכנס למגמות מילה שכבר באתר יכולה להופיע במגמות",
+      "to": "button:מחקר פרטי פעיל מחקר פרטי מה שתחפשו נשאר רק אצלכם, ולא מוצג באתר לחיצה אחת, ומה שתחפשו יישאר רק אצלכם",
+      "where": "everywhere"
+    },
+    {
+      "kind": "renamed",
+      "token": "button:מחשבון מלא",
+      "to": "button:מלא",
+      "where": "everywhere"
+    },
+    {
+      "kind": "renamed",
+      "token": "button:שיתוף ·",
+      "to": "button:שיתוף",
+      "where": "everywhere"
     }
   ]
 }
