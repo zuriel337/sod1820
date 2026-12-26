@@ -22,10 +22,13 @@ test("page links, new tabs, owned dialogs, other origins and the number page its
   assert.equal(shownGematria(null, "/", origin), null);
 });
 
-test("the frame opens the new calculator by default and keeps the Number window behind its own button", () => {
+test("the frame opens the new calculator by default; the calculator's own row leads on to the Number window", () => {
   const read = name => readFileSync(new URL("../src/components/experience2029/" + name, import.meta.url), "utf8");
   assert.match(read("SystemFrame2029.jsx"), /capability === "number" && QuickCalculator && !transient\.payload\?\.window/);
   assert.match(read("SystemFrame2029.jsx"), /target=\{inspectTarget\} open=\{openCapability\}/);
   assert.match(read("RoyalMotion2029.jsx"), /open\("number", target, \{ window: true \}\)/);
-  assert.match(read("RoyalMotion2029.jsx"), /חלונית המספר/);
+  // ZURIEL 25.12.2026: the quick calculator's five actions replaced the separate "Number window" button.
+  assert.doesNotMatch(read("RoyalMotion2029.jsx"), /חלונית המספר/, "one button for the window, in the row");
+  const row = readFileSync(new URL("../src/components/gematria2029/CalculatorTools337.jsx", import.meta.url), "utf8");
+  for (const label of ["מלא", "חידוש", "חלונית", 'tool="היכל"', "שיתוף"]) assert.ok(row.includes(label), label);
 });

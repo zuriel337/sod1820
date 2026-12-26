@@ -413,12 +413,12 @@ const CalculatorExperience = React.lazy(() =>
 // a bare number opens on its leading exact expression (the same order the Number window uses), else on the Number window.
 const numberOf = target => Number.isSafeInteger(target?.resultValue) ? target.resultValue : /^\d+$/.test(target?.id || "") ? Number(target.id) : null;
 function QuickCalculator({ payload, target, open }) {
-  const onNumber = () => open("number", target, { window: true });
   const seed = payload.quick ? payload.seed || "" : target?.expression || (target?.type === "phrase" ? target.label : "") || "";
   const number = payload.quick || seed ? null : numberOf(target);
   const [lead, setLead] = useState(null);
-  const fallback = useRef(onNumber);
-  fallback.current = onNumber;
+  // A bare number with no exact expression opens the Number window. From inside the calculator, its own row has the window ("חלונית").
+  const fallback = useRef(null);
+  fallback.current = () => open("number", target, { window: true });
   useEffect(() => {
     if (!number) return undefined;
     const controller = new AbortController(), { signal } = controller;
@@ -433,7 +433,6 @@ function QuickCalculator({ payload, target, open }) {
         {text == null ? <div role="status">פותח מחשבון…</div> : <React.Suspense fallback={<div role="status">פותח מחשבון…</div>}>
           <CalculatorExperience key={text + "|" + method} quick initialPoint={payload.point} initialExpression={text} initialMethod={method} />
         </React.Suspense>}
-        <button type="button" className="r29-btn is-quiet" onClick={onNumber}>חלונית המספר{number ? " " + number : ""}</button>
   </>;
 }
 const extras = {QuickCalculator,Compass,RoyalShellBar2029,Wings,HomeCrownLight,GateMark,RazielSeal,Tree,FocusLine,Resize,PanelTitle};

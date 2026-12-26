@@ -18,6 +18,12 @@ const from = (owner, common = {}) => (id, shown, name = shown, more = {}) => act
 const many = { many: true };
 const closed = { closed: true };
 
+const G337 = 'src/components/gematria2029/';
+const calculator = from(`${G337}CalculatorDiamond2029.jsx`, { page: '/gematria' });
+const calculatorRow = from(`${G337}CalculatorTools337.jsx`, { page: '/gematria' });
+const calculatorHall = from(`${G337}CalculatorHall337.jsx`, { page: '/gematria' });
+const crown = from(`${G337}CalculatorCrown337.jsx`, { page: '/gematria' });
+const structure = from('src/components/number2029/NumberStructures2029.jsx', { page: '/gematria' });
 const library = from('src/pages/PublicLibraryContinuity2029Page.jsx', { page: '/codes' });
 const cipher = from('src/pages/PublicLibraryContinuity2029Page.jsx', { page: '/codes/:slug' });
 const reading = from('src/pages/PublicContinuity2029Page.jsx', { page: '/or-geula' });
@@ -51,6 +57,33 @@ const here = from(`${EXPERIENCE}SurfaceContextRail2029.jsx`, { inside: 'here.ope
 const hereCommunity = from(`${EXPERIENCE}HereCommunity2029.jsx`, { inside: 'here.open', closed: true });
 
 export const PAGE_ACTIONS = Object.freeze([
+  // the calculator: the row of tools above the board, the board itself, and the opened method
+  calculatorRow('calculator.write', 'לכתוב חידוש', 'לכתוב חידוש', { ...many, opens: 'page' }),
+  calculatorRow('calculator.full', 'מלא', 'מחשבון מלא', { inside: 'gematria.open' }),
+  calculatorRow('calculator.window', 'חלונית', 'חלונית המספר {number}', { inside: 'gematria.open', opens: 'panel' }),
+  calculatorRow('calculator.send', 'שיתוף', 'שיתוף', { inside: 'gematria.open', opens: 'panel' }),
+  calculatorHall('calculator.tool', '{title}', '{title}', { ...many, opens: 'page' }),
+  calculatorHall('calculator.hall', 'להמשיך בהיכל', 'להמשיך בהיכל', { opens: 'page' }),
+  calculatorHall('calculator.research', 'מחקר בהיכל', 'מחקר בהיכל', { opens: 'page' }),
+  calculator('calculator.size', '{title} ⇄', 'גודל התצוגה: {title}'),
+  calculator('calculator.share', 'שיתוף', 'שיתוף', { opens: 'panel' }),
+  calculator('calculator.methods', 'עוד {number} שיטות'),
+  calculator('calculator.classic', '▦ קלאסי'),
+  calculator('calculator.number', 'דף המספר {number}', 'דף המספר {number}', { opens: 'page' }),
+  calculator('calculator.drawer', 'מחשבון בחלונית', 'מחשבון בחלונית', { opens: 'panel' }),
+  calculator('calculator.page', 'דף המספר', 'דף המספר', { opens: 'page' }),
+  calculator('calculator.equals', 'שוות'),
+  calculator('calculator.space', 'פתח במרחב'),
+  calculator('calculator.raziel', 'בינה מלכותית', 'בינה מלכותית', { opens: 'panel' }),
+  crown('calculator.close', '×', 'סגירת הפירוט'),
+  structure('structure.shape', '{title}', '{title}', many),
+  structure('structure.cell', '{title}', '{title}', many),
+  structure('structure.row', '{number}', 'שורה {number}', many),
+  structure('structure.cut', '{title}', '{title}', many),
+  structure('structure.number', 'דף המספר {number}', 'דף המספר {number}', { opens: 'page' }),
+  structure('structure.transfer', 'העברה לשורת הקלט · {title}'),
+  structure('structure.whole', 'כל הביטוי'),
+
   // the ciphers library, and books that open through the same reader
   library('library.collection', 'פרסומי מחקר בצפנים'),
   library('library.search', 'חיפוש'),
