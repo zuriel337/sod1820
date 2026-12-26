@@ -106,7 +106,22 @@ test("findings come through the existing public reader, a slow one never holds t
   assert.deepEqual((await readRevelation2029(none, 1032, { findings: async () => { throw new Error("down"); } })).missing, ["ממצאי החוקרים"]);
   const reader = read("src/lib/research/revelationRead2029.js");
   assert.match(reader, /fetchWorldPublicFindingsPage/); assert.match(reader, /getPublicResearchClient/);
-  assert.doesNotMatch(reader, /^import .*(?:worldPublicFindingReader|researchViewMode)/m, "loaded only when the axis opens");
+  assert.doesNotMatch(reader, /^import .*(?:worldPublicFindingReader|researchViewMode|worldZviApprovedFindings2029)/m, "loaded only when the axis opens");
+  // ZURIEL 25.12.2026: the findings of Tzvi do not stand on the axis. Their homes, the number page and the writer's page, read them as before.
+  assert.match(reader, /numberMaterial: true, exceptContributorId: ZVI_SOURCE_CONTRIBUTOR_ID \}\)/);
+  for (const home of ["src/components/number2029/NumberZviPublicResearch2029.jsx", "src/components/number2029/NumberLivingWorld2029.jsx", "src/lib/research/contributorFindingsProjection.js"]) assert.doesNotMatch(read(home), /exceptContributorId/);
+});
+
+test("a topic opened only from Tzvi's findings and an internal work note stay off the axis; a shared topic and a plain message stay on it", async () => {
+  const card = (slug, more) => ({ id: slug, slug, title: `1032 · ${slug}`, subtitle: "", numbers: [1032], findings: [{ type: "gematria", text: "נתתי בענן = 1032" }], status: "approved", approved_at: "2026-10-01T00:00:00Z", ...more });
+  const note = (id, text) => ({ id, text, channel: "gilui-yomi", status: "live", page_only: false, created_at: "2026-09-11T10:00:00Z" });
+  const rows = async (path) => path.startsWith("topic_cards_public") ? [card("alone", { created_by: "צבי (OPOC)" }), card("shared", { created_by: "צבי (OPOC) · יניב לוי" }), card("other", { created_by: "ai" })]
+    : path.startsWith("channel_updates") ? [note("00000000-0000-4000-8000-000000000001", "1032 כבר קיים ב־channel_updates"), note("00000000-0000-4000-8000-000000000002", "נתתי בענן = 1032")] : [];
+  const { items } = await readRevelation2029(rows, 1032);
+  assert.deepEqual(items.map((one) => one.id).sort(), ["00000000-0000-4000-8000-000000000002", "topic-other", "topic-shared"]);
+  const empty = await readRevelation2029(async (path) => path.startsWith("topic_cards_public") ? [card("alone", { created_by: "צבי (OPOC)", findings: { writer: "צבי (OPOC)", items: [] } })] : [], 1032);
+  assert.equal(empty.items.length, 0);
+  assert.match(read("src/components/research/Revelation2029.jsx"), /לציר של \{number\}\. מה שנרשם על המספר נמצא בדף שלו\.<\/p><p className="rv29-doors"><Link to=\{`\/number\/\$\{number\}`\}>/, "an empty axis leads on");
 });
 
 test("the page keeps kinds of evidence, ground, stored rating and public activity apart, and opens nothing by force", () => {
