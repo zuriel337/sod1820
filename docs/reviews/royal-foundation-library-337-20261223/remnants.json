@@ -1,0 +1,789 @@
+[
+ {
+  "id": "REM-01",
+  "title": "הכפתור הכחול ״הבא״ בסטורי אור הגאולה מצביע ימינה",
+  "verdict": "DIRECTION_BUG",
+  "severity": "high",
+  "where": [
+   "/",
+   "/community/chat"
+  ],
+  "files": [
+   "src/components/experience2029/StoryViewerOnDemand2029.jsx:194",
+   "src/components/experience2029/StoryViewerOnDemand2029.jsx:196"
+  ],
+  "does": "מעבר לעדכון הבא ולקודם בתוך חלון הסטורי",
+  "keepCapability": true,
+  "action": "החץ מתוקן, והחלון כולו מקבל עיצוב חדש. ראו \"חלון הסטורי\" בספרייה",
+  "royalReplacement": "RoyalStory2029.jsx (הצעה), ובתוכו הכחול מוחלף במדליון זהב",
+  "note": "בדף הבית אותו רכיב נטען מאותו פס סטורי. הצילומים מצ׳אט הקהילה.",
+  "verified": "rendered",
+  "story": true
+ },
+ {
+  "id": "REM-02",
+  "title": "אריחי ״אותיות אחרי״ ו״אותיות לפני״: החץ בכיוון לועזי",
+  "verdict": "DIRECTION_BUG",
+  "severity": "low",
+  "where": [
+   "/number/:value",
+   "סרגל הגימטריה",
+   "/gematria"
+  ],
+  "files": [
+   "src/components/gematria2029/RoyalMethods2029.jsx:13",
+   "src/components/gematria2029/RoyalMethods2029.jsx:14"
+  ],
+  "does": "בחירת שיטת חישוב",
+  "keepCapability": true,
+  "action": "לשמור את האריח ואת הכחול של דף המספר (§6.1). להחליף בין שני הציורים",
+  "royalReplacement": "הטבלה paths באותו קובץ. אין צורך ברכיב חדש",
+  "note": "החלטה של ZURIEL: ייתכן שהכיוון נבחר בכוונה.",
+  "verified": "rendered",
+  "owner": true
+ },
+ {
+  "id": "REM-03",
+  "title": "חיצי ״העת הזאת״ הפוכים בכל האתר",
+  "verdict": "DIRECTION_BUG",
+  "severity": "high",
+  "where": [
+   "כל הכתובות שנסרקו"
+  ],
+  "files": [
+   "src/components/experience2029/DiscoveryTicker2029.jsx:75",
+   "src/components/experience2029/DiscoveryTicker2029.jsx:78",
+   "src/components/experience2029/DiscoveryTicker2029.jsx:82",
+   "src/components/experience2029/DiscoveryTicker2029.jsx:92"
+  ],
+  "does": "גילוי קודם וגילוי הבא בטיקר",
+  "keepCapability": true,
+  "action": "לשמור את הטיקר ואת הפעולות, לתקן את החיצים",
+  "royalReplacement": "אותה תבנית <bdi dir=\"ltr\"> מ־ElsNativeClassic2029.jsx:459",
+  "note": "שורות 82 ו־92 (התצוגה הרחבה) הוסקו מהקוד. בין החיצים יש ◀ של המשך החלפה, שנראה כמו חץ שלישי.",
+  "verified": "rendered"
+ },
+ {
+  "id": "REM-04",
+  "title": "שורות החדרים בהיכל: החץ מצביע ימינה",
+  "verdict": "DIRECTION_BUG",
+  "severity": "medium",
+  "where": [
+   "/heichal?wing=labs",
+   "/heichal?wing=sources"
+  ],
+  "files": [
+   "src/components/heichal/royal20/Hall.jsx:76",
+   "src/components/heichal/royal20/Hall.jsx:78"
+  ],
+  "does": "פתיחת חדר באגף",
+  "keepCapability": true,
+  "action": "לתקן את החץ בלבד. עיצוב ההיכל מאושר ונשאר",
+  "royalReplacement": "<bdi dir=\"ltr\">",
+  "note": "מפריד הפירורים בשורה 78 הוסק מהקוד.",
+  "verified": "rendered"
+ },
+ {
+  "id": "REM-05",
+  "title": "סמל ״חזרה״ מצביע שמאלה",
+  "verdict": "DIRECTION_BUG",
+  "severity": "medium",
+  "where": [
+   "/heichal?wing=*",
+   "תפריט ״שערי הממלכה״",
+   "/number/:value כשיש דרך חזרה"
+  ],
+  "files": [
+   "src/components/experience2029/NavigationIcon2029.jsx:53"
+  ],
+  "does": "סמל משותף לחזרה",
+  "keepCapability": true,
+  "action": "לשקף את הציור פעם אחת אצל הבעלים",
+  "royalReplacement": "NavigationIcon2029, בעל הסמלים היחיד (Design V2, שורה 464)",
+  "note": "לבדוק קודם את CommunityGroupStream2029.jsx:104: שם אותו סמל משמש ל״למקור המדויק״, שהוא מעבר קדימה, ויתהפך יחד איתו.",
+  "verified": "rendered"
+ },
+ {
+  "id": "REM-06",
+  "title": "קישורי חזרה עם חץ שמאלה",
+  "verdict": "DIRECTION_BUG",
+  "severity": "medium",
+  "where": [
+   "/gallery",
+   "/login",
+   "/tag/:name",
+   "/category/:name"
+  ],
+  "files": [
+   "src/pages/Gallery2029Page.jsx:134",
+   "src/pages/Auth2029Page.jsx:17",
+   "src/pages/Posts2029Page.jsx:241",
+   "src/pages/Posts2029Page.jsx:516"
+  ],
+  "does": "חזרה לעולם, לגלישה, לכל הפוסטים",
+  "keepCapability": true,
+  "action": "לשמור את הקישור. חץ → לפני הטקסט",
+  "royalReplacement": "התבנית הקיימת ״→ חזרה לספרים ומקורות״ ב־nav.public-library29-breadcrumb",
+  "note": "",
+  "verified": "rendered"
+ },
+ {
+  "id": "REM-07",
+  "title": "דף הסרה מדיוור: קופסה, אימוג׳י וחץ הפוך",
+  "verdict": "REPLACE_DESIGN",
+  "severity": "medium",
+  "where": [
+   "/unsubscribe"
+  ],
+  "files": [
+   "src/pages/UnsubscribePage.jsx:64",
+   "src/pages/UnsubscribePage.jsx:72"
+  ],
+  "does": "הסרה מרשימת הדיוור וחזרה לאתר",
+  "keepCapability": true,
+  "action": "לשמור את ההסרה, להחליף את המעטפת",
+  "royalReplacement": ".r29-medal, .r29-btn is-primary, מרחב פתוח לפי §14.17",
+  "note": "",
+  "verified": "rendered"
+ },
+ {
+  "id": "REM-08",
+  "title": "כפתור אפור של הדפדפן בשגיאת פוסט",
+  "verdict": "DEFAULT_STYLE",
+  "severity": "high",
+  "where": [
+   "/post/<כתובת שאינה קיימת>",
+   "/lectures",
+   "/set-password"
+  ],
+  "files": [
+   "src/pages/Post2029Page.jsx:1108"
+  ],
+  "does": "ניסיון קריאה נוסף אחרי כשל",
+  "keepCapability": true,
+  "action": "להוסיף מחלקה קיימת",
+  "royalReplacement": ".r29-btn is-quiet",
+  "note": "",
+  "verified": "rendered"
+ },
+ {
+  "id": "REM-09",
+  "title": "בוררים עם חץ דפדפן צמוד לדופן",
+  "verdict": "DEFAULT_STYLE",
+  "severity": "medium",
+  "where": [
+   "/codes",
+   "/number/:value",
+   "/gallery",
+   "/community/chat",
+   "/community/researcher/:id",
+   "/code"
+  ],
+  "files": [
+   "src/pages/publicLibraryContinuity2029.css:73",
+   "src/pages/Gallery2029Page.jsx",
+   "src/components/experience2029/ElsNativeClassic2029.jsx"
+  ],
+  "does": "מיון וסינון",
+  "keepCapability": true,
+  "action": "לשמור select טבעי ונגיש, להלביש אותו",
+  "royalReplacement": "הרחבה קטנה ב־royal2029.css ליד .r29-input. היום אין שם בורר",
+  "note": "",
+  "verified": "rendered"
+ },
+ {
+  "id": "REM-10",
+  "title": "משולש פתיחה של הדפדפן",
+  "verdict": "DEFAULT_STYLE",
+  "severity": "medium",
+  "where": [
+   "/number/:value",
+   "/gallery",
+   "/community/chat",
+   "/codes/:id",
+   "/code",
+   "/start",
+   "/world",
+   "/findings"
+  ],
+  "files": [
+   "src/components/number2029/FusionNumberStage2029.jsx:794",
+   "src/pages/Gallery2029Page.jsx:93"
+  ],
+  "does": "פתיחה וסגירה של פירוט",
+  "keepCapability": true,
+  "action": "לשמור details ו־summary, להחליף את הסימן",
+  "royalReplacement": "הרחבה קטנה ב־royal2029.css. הדוגמה הקיימת: ״פרטי הפוסט ⌄״ (.sod29-post-details)",
+  "note": "",
+  "verified": "rendered"
+ },
+ {
+  "id": "REM-11",
+  "title": "טבעת מיקוד של הדפדפן במקום הטבעת המלכותית",
+  "verdict": "FOCUS_OR_PRESS_STATE",
+  "severity": "medium",
+  "where": [
+   "/post/:slug",
+   "/number/:value",
+   "/gallery",
+   "/community/chat",
+   "/codes",
+   "/code",
+   "/world",
+   "/topic/:slug",
+   "/findings",
+   "/early-access"
+  ],
+  "files": [
+   "src/components/experience2029/systemFrame2029.css:43"
+  ],
+  "does": "סימון המיקוד במקלדת",
+  "keepCapability": true,
+  "action": "להוסיף ארבעה תגים לכלל הקיים",
+  "royalReplacement": "--s29-focus-ring באותו כלל, שורה אחת",
+  "note": "הטבעת נראית לעין, בהירה בלילה ושחורה ביום. היא פשוט לא של הארמון. אין רכיב בלי טבעת כלל.",
+  "verified": "rendered"
+ },
+ {
+  "id": "REM-12",
+  "title": "אין תגובה ללחיצה ברוב הכפתורים",
+  "verdict": "FOCUS_OR_PRESS_STATE",
+  "severity": "medium",
+  "where": [
+   "16 כתובות שנמדדו"
+  ],
+  "files": [
+   "src/components/experience2029/sod2029.css:37",
+   "src/components/number2029/numberLivingWorld2029.css:167"
+  ],
+  "does": "משוב לחיצה ומעבר עכבר",
+  "keepCapability": true,
+  "action": "להעביר ל־.r29-btn, שכבר כולל את שני המצבים",
+  "royalReplacement": ".r29-btn:active ב־royal2029.css:169",
+  "note": "קישורי טקסט רגילים לא נספרו.",
+  "verified": "rendered"
+ },
+ {
+  "id": "REM-13",
+  "title": "נקודות רשימה של הדפדפן ליד קופסאות",
+  "verdict": "DEFAULT_STYLE",
+  "severity": "low",
+  "where": [
+   "/timeline"
+  ],
+  "files": [
+   "src/pages/PublicHistory2029Page.jsx:50"
+  ],
+  "does": "רשימת נושאים מתוארכים",
+  "keepCapability": true,
+  "action": "להסיר את הסימן, לשמור את הרשימה",
+  "royalReplacement": ".r29-rule בין שורות, מרחב פתוח לפי §14.17",
+  "note": "",
+  "verified": "rendered"
+ },
+ {
+  "id": "REM-14",
+  "title": "סרגל גרירה של הדפדפן ביקום המתמטי",
+  "verdict": "DEFAULT_STYLE",
+  "severity": "low",
+  "where": [
+   "/number/:value"
+  ],
+  "files": [
+   "src/components/number2029/NumberLivingWorld2029.jsx:620",
+   "src/components/number2029/numberLivingWorld2029.css:403"
+  ],
+  "does": "מעבר בין מספרים קשורים",
+  "keepCapability": true,
+  "action": "לשמור את הסרגל, להלביש אותו",
+  "royalReplacement": "הרחבה ב־royal2029.css עם --s29-accent ו־--r29-gold",
+  "note": "",
+  "verified": "rendered"
+ },
+ {
+  "id": "REM-15",
+  "title": "הסמל ״123״ בגופן Arial",
+  "verdict": "FONT",
+  "severity": "low",
+  "where": [
+   "/number",
+   "/community/calculator",
+   "/start"
+  ],
+  "files": [
+   "src/components/experience2029/NavigationIcon2029.jsx:37"
+  ],
+  "does": "סמל למספר",
+  "keepCapability": true,
+  "action": "להחליף גופן",
+  "royalReplacement": "var(--s29-font-ui), כלומר Rubik",
+  "note": "",
+  "verified": "rendered"
+ },
+ {
+  "id": "REM-16",
+  "title": "סימן ▶ כתו טקסט בגופן כללי",
+  "verdict": "FONT",
+  "severity": "low",
+  "where": [
+   "פס מימד חמש בתחתית כל דף פנימי",
+   "/post/:slug"
+  ],
+  "files": [
+   "src/components/experience2029/DimensionFiveRow2029.jsx:122"
+  ],
+  "does": "סימון שהפריט הוא סרטון",
+  "keepCapability": true,
+  "action": "להחליף בציור",
+  "royalReplacement": "NavigationIcon2029, בעל הסמלים",
+  "note": "",
+  "verified": "rendered"
+ },
+ {
+  "id": "REM-17",
+  "title": "משפחת הכפתורים הישנה .sod29-action",
+  "verdict": "REPLACE_DESIGN",
+  "severity": "high",
+  "where": [
+   "/world",
+   "/topic/:slug",
+   "/code",
+   "/codes",
+   "/books",
+   "/number/:value",
+   "ועוד חדרים"
+  ],
+  "files": [
+   "src/components/experience2029/sod2029.css:37",
+   "src/pages/World2029Page.jsx:110",
+   "src/pages/Topic2029Page.jsx:781",
+   "src/pages/Topic2029Page.jsx:827"
+  ],
+  "does": "ניווט ופעולות ראשיות ומשניות",
+  "keepCapability": true,
+  "action": "להחליף מחלקה, לשמור פעולה, שם ויעד",
+  "royalReplacement": ".r29-btn is-primary / is-quiet",
+  "note": "ממצאים 19, 20, 24 ו־27 הם מופעים של אותה משפחה או של אחותה.",
+  "verified": "rendered"
+ },
+ {
+  "id": "REM-18",
+  "title": "סימני הרשתות בתחתית הם אימוג׳י ותווים",
+  "verdict": "REPLACE_DESIGN",
+  "severity": "medium",
+  "where": [
+   "תחתית האתר"
+  ],
+  "files": [
+   "supabase/functions/_shared/siteLinkRegistry.js:101",
+   "supabase/functions/_shared/siteLinkRegistry.js:103",
+   "supabase/functions/_shared/siteLinkRegistry.js:104",
+   "supabase/functions/_shared/siteLinkRegistry.js:105",
+   "src/components/experience2029/footer2029.css:14"
+  ],
+  "does": "קישורים לוואטסאפ, אינסטגרם, פייסבוק וטיקטוק",
+  "keepCapability": true,
+  "action": "לשמור קישורים וסדר, להחליף סימן",
+  "royalReplacement": ".r29-mark: סימני וואטסאפ ופייסבוק כבר מצוירים בחלון השיתוף. לאינסטגרם ולטיקטוק אין עדיין סימן כזה",
+  "note": "הקובץ משותף עם Edge Functions. עדיף למפות ציור בתחתית ולא לשנות את הרישום. בצילום אחרי הציורים הם הדגמה.",
+  "verified": "rendered"
+ },
+ {
+  "id": "REM-19",
+  "title": "״עדכונים במייל״ כקופסה זרה ליד גלולת הוואטסאפ",
+  "verdict": "REPLACE_DESIGN",
+  "severity": "high",
+  "where": [
+   "תחתית האתר, 63 מתוך 66 כתובות"
+  ],
+  "files": [
+   "src/components/experience2029/Footer2029.jsx:148",
+   "src/components/experience2029/sod2029.css:37"
+  ],
+  "does": "הרשמה לעדכונים",
+  "keepCapability": true,
+  "action": "להחליף מחלקה",
+  "royalReplacement": ".r29-btn is-quiet",
+  "note": "",
+  "verified": "rendered"
+ },
+ {
+  "id": "REM-20",
+  "title": "החצי התחתון של דף המספר בכרטיסים הישנים",
+  "verdict": "REPLACE_DESIGN",
+  "severity": "high",
+  "where": [
+   "/number/:value"
+  ],
+  "files": [
+   "src/components/number2029/NumberLivingWorld2029.jsx:467",
+   "src/components/number2029/numberLivingWorld2029.css:15",
+   "src/components/number2029/numberLivingWorld2029.css:167"
+  ],
+  "does": "עולמות, חיבורים, מתמטיקה, ביטויים, מקורות, ציר זמן, מסע",
+  "keepCapability": true,
+  "action": "לשמור את כל היכולות והתוכן, לפתוח את הקופסאות",
+  "royalReplacement": ".r29-rule, .r29-btn, .r29-card רק כשיש תפקיד",
+  "note": "באותו אזור: התג ״8 נטענו״ גולש מהריבוע שלו, והכותרת ABOUT באנגלית.",
+  "verified": "rendered"
+ },
+ {
+  "id": "REM-21",
+  "title": "ספריית הפוסטים: קופסת פתיחה, טופס וכרטיסים",
+  "verdict": "REPLACE_DESIGN",
+  "severity": "medium",
+  "where": [
+   "/post"
+  ],
+  "files": [
+   "src/pages/Posts2029Page.jsx:515",
+   "src/pages/Posts2029Page.jsx:169"
+  ],
+  "does": "חיפוש, סינון וקריאה",
+  "keepCapability": true,
+  "action": "לשמור חיפוש, סינון ודפדוף. לפתוח את הקופסה",
+  "royalReplacement": ".r29-btn, .r29-input, .r29-rule",
+  "note": "",
+  "verified": "rendered"
+ },
+ {
+  "id": "REM-23",
+  "title": "״הצפנים האחרונים״: כותרת חתוכה בתוך מסגרת",
+  "verdict": "REPLACE_DESIGN",
+  "severity": "medium",
+  "where": [
+   "/codes"
+  ],
+  "files": [
+   "src/components/experience2029/LatestCipherRowSlot2029.jsx:13"
+  ],
+  "does": "שורת צפנים חדשים",
+  "keepCapability": true,
+  "action": "לשמור את השורה, להסיר את המסגרת",
+  "royalReplacement": ".r29-rule, §14.17",
+  "note": "",
+  "verified": "rendered"
+ },
+ {
+  "id": "REM-24",
+  "title": "כרטיסי ספרים: תו ▤ ככריכה וכפתור כבוי",
+  "verdict": "REPLACE_DESIGN",
+  "severity": "medium",
+  "where": [
+   "/books"
+  ],
+  "files": [
+   "src/components/books2029/BooksLibraryCards2029.jsx:54",
+   "src/components/books2029/BooksLibraryCards2029.jsx:63"
+  ],
+  "does": "פתיחת ספר ומצב ההכנה",
+  "keepCapability": true,
+  "action": "לשמור ספר, פירוט ומצב. להחליף תו וכפתור כבוי",
+  "royalReplacement": ".r29-medal עם NavigationIcon2029, .r29-badge למצב",
+  "note": "",
+  "verified": "rendered"
+ },
+ {
+  "id": "REM-25",
+  "title": "כפתורי תגובות מרובעים בצ׳אט",
+  "verdict": "REPLACE_DESIGN",
+  "severity": "medium",
+  "where": [
+   "/community/chat",
+   "/community"
+  ],
+  "files": [
+   "src/components/community2029/CommunityLive2029.jsx:252",
+   "src/components/community2029/CommunityLive2029.jsx:380",
+   "src/components/community2029/CommunityLive2029.jsx:421"
+  ],
+  "does": "פתיחת תגובות וטעינת עוד",
+  "keepCapability": true,
+  "action": "להחליף מראה בלבד",
+  "royalReplacement": ".r29-btn is-quiet",
+  "note": "צבעי העיגולים של הכותבים הם יכולת זיהוי (src/lib/avatar.js) ולא נספרו.",
+  "verified": "rendered"
+ },
+ {
+  "id": "REM-26",
+  "title": "קופסת ״הצ׳אט הישן״",
+  "verdict": "REPLACE_DESIGN",
+  "severity": "low",
+  "where": [
+   "/community/chat"
+  ],
+  "files": [
+   "src/components/community2029/LegacyOpenWebChat2029.jsx:56",
+   "src/components/community2029/legacyOpenWebChat2029.css:7"
+  ],
+  "does": "גישה לשיחה הישנה",
+  "keepCapability": true,
+  "action": "יכולת לשימור. להחליף רק את הקופסה והכפתור",
+  "royalReplacement": ".r29-btn is-quiet, .r29-rule",
+  "note": "",
+  "verified": "rendered"
+ },
+ {
+  "id": "REM-27",
+  "title": "כפתור רזיאל נעול ככחול דהוי",
+  "verdict": "REPLACE_DESIGN",
+  "severity": "medium",
+  "where": [
+   "/topic/:slug"
+  ],
+  "files": [
+   "src/pages/Topic2029Page.jsx:781"
+  ],
+  "does": "כניסה לרזיאל מהנושא, נעולה כרגע",
+  "keepCapability": true,
+  "action": "לשמור את הכניסה, להציג נעילה בשקט",
+  "royalReplacement": ".r29-btn is-quiet עם סמל נעילה",
+  "note": "",
+  "verified": "rendered"
+ },
+ {
+  "id": "REM-28",
+  "title": "טופס הצופן: מסגרות בתוך מסגרות וכפתור מרובע",
+  "verdict": "REPLACE_DESIGN",
+  "severity": "medium",
+  "where": [
+   "/code"
+  ],
+  "files": [
+   "src/components/experience2029/ElsNativeClassic2029.jsx:2629",
+   "src/components/experience2029/ElsNativeClassic2029.jsx:2603"
+  ],
+  "does": "חיפוש דילוגים",
+  "keepCapability": true,
+  "action": "לשמור את כל החיפוש. צבעי המטריצה לא נכללים",
+  "royalReplacement": ".r29-btn is-primary, .r29-rule",
+  "note": "בצילום אחרי הוחלפו המסגרת וכפתור החיפוש. האימוג׳י נשאר שם.",
+  "verified": "rendered"
+ },
+ {
+  "id": "REM-29",
+  "title": "דף 718: כפתור כחול־סגול וטורקיז",
+  "verdict": "REPLACE_DESIGN",
+  "severity": "low",
+  "where": [
+   "/melech-hamisparim/718"
+  ],
+  "files": [
+   "src/pages/campaign718-2029.css:172",
+   "src/pages/campaign718-2029.css:268"
+  ],
+  "does": "מעבר לדף 718 ולשיתוף",
+  "keepCapability": true,
+  "action": "לשמור את הדף. להחליט אם הוא עדיין פעיל",
+  "royalReplacement": ".r29-btn is-primary",
+  "note": "החלטה של ZURIEL: דף מבצע, אולי נשאר בכוונה.",
+  "verified": "rendered",
+  "owner": true
+ },
+ {
+  "id": "REM-30",
+  "title": "דף ההתחברות: קופסה וכפתורים ישנים",
+  "verdict": "REPLACE_DESIGN",
+  "severity": "medium",
+  "where": [
+   "/login"
+  ],
+  "files": [
+   "src/components/auth2029/AccountEntry2029.jsx:152",
+   "src/components/auth2029/AccountEntry2029.jsx:161",
+   "src/pages/auth2029.css"
+  ],
+  "does": "התחברות בקוד, בסיסמה, ב־Google וב־Facebook",
+  "keepCapability": true,
+  "action": "לשמור את כל דרכי הכניסה, להחליף מראה",
+  "royalReplacement": "הלבוש המלכותי של אותו טופס כבר קיים בחלונית האישית: src/components/experience2029/personalArea2029.css:46,129",
+  "note": "",
+  "verified": "rendered"
+ },
+ {
+  "id": "REM-31",
+  "title": "דפי הכתבים והמקורות: כרטיסים חומים",
+  "verdict": "REPLACE_DESIGN",
+  "severity": "medium",
+  "where": [
+   "/community/researchers",
+   "/members",
+   "/or-geula",
+   "/community/comments"
+  ],
+  "files": [
+   "src/pages/publicContinuity2029.css:53",
+   "src/pages/publicContinuity2029.css:55",
+   "src/pages/PublicContinuity2029Page.jsx:204"
+  ],
+  "does": "חיפוש כתבים וכניסה לדף ציבורי",
+  "keepCapability": true,
+  "action": "לשמור חיפוש ורשימה, לפתוח את הכרטיסים",
+  "royalReplacement": ".r29-btn, .r29-input, .r29-rule, .r29-medal",
+  "note": "",
+  "verified": "rendered"
+ },
+ {
+  "id": "REM-32",
+  "title": "דף תגית וקטגוריה: קופסה ענקית כמעט ריקה",
+  "verdict": "REPLACE_DESIGN",
+  "severity": "medium",
+  "where": [
+   "/tag/:name",
+   "/category/:name",
+   "/number"
+  ],
+  "files": [
+   "src/pages/Posts2029Page.jsx:240",
+   "src/pages/Posts2029Page.jsx:515"
+  ],
+  "does": "כותרת התגית",
+  "keepCapability": true,
+  "action": "לשמור כותרת ותיאור, להסיר את הקופסה",
+  "royalReplacement": "מרחב פתוח לפי §14.17, .r29-rule",
+  "note": "",
+  "verified": "rendered"
+ },
+ {
+  "id": "REM-34",
+  "title": "מציג התמונות הישן: חיצים פנימה ומעטפת זרה",
+  "verdict": "DIRECTION_BUG",
+  "severity": "high",
+  "where": [
+   "/community/chat",
+   "/post/:slug"
+  ],
+  "files": [
+   "src/components/Lightbox.jsx:140",
+   "src/components/Lightbox.jsx:199",
+   "src/components/Lightbox.jsx:225"
+  ],
+  "does": "הגדלת תמונה, מעבר בין תמונות, שיתוף, מספרים בתמונה",
+  "keepCapability": true,
+  "action": "לשמור את כל היכולות, לתקן חיצים וסמלים",
+  "royalReplacement": "NavigationIcon2029, עיגולי זהב כמו בזרם המציאות",
+  "note": "נבדק עם שלוש תמונות מצ׳אט. החצים → בשורות המספרים ובכפתור ״כל הרמזים״ וכיוון ההחלקה הוסקו מהקוד.",
+  "verified": "rendered"
+ },
+ {
+  "id": "REM-35",
+  "title": "כפתורים כחולים ישנים של הצופן, מאחורי הקלעים",
+  "verdict": "CAPABILITY_ONLY_NO_SCREEN",
+  "severity": "low",
+  "where": [
+   "אין מסך"
+  ],
+  "files": [
+   "src/components/TzofenEmbed.jsx:818",
+   "src/components/TzofenEmbed.jsx:845",
+   "public/tzofen.html"
+  ],
+  "does": "הודעות אחרי שמירת צופן בכלי הקודם. המנוע עצמו משרת את /code",
+  "keepCapability": true,
+  "action": "לא למחוק: המנוע נחוץ. לא להחליף עיצוב לפני שיש מסך",
+  "royalReplacement": "אין",
+  "note": "הצילום נעשה על ידי הוצאת החלון מההסתרה בסביבת הבדיקה. מבקר באתר לא רואה אותו.",
+  "verified": "rendered-forced"
+ },
+ {
+  "id": "REM-36",
+  "title": "26 קבצים שאף דף אינו מגיע אליהם",
+  "verdict": "CAPABILITY_ONLY_NO_SCREEN",
+  "severity": "low",
+  "where": [
+   "אין מסך"
+  ],
+  "files": [
+   "src/components/contributor2029/ContributorRankSeal2029.jsx",
+   "src/components/contributor2029/contributorRankSeal2029.css",
+   "src/components/experience2029/ActivityPulse2029.jsx",
+   "src/components/experience2029/HomeUpdatesPreview2029.jsx",
+   "src/components/experience2029/LetterAnatomyGolden2029.jsx",
+   "src/components/experience2029/LifeJourneyEls2029.jsx",
+   "src/components/experience2029/MistaterTensionGolden2029.jsx",
+   "src/components/experience2029/PostReadingActions2029.jsx",
+   "src/components/experience2029/PostSemanticLegend2029.jsx",
+   "src/components/experience2029/ReadingContextRail2029.jsx",
+   "src/components/experience2029/RegularVerseGolden2029.jsx",
+   "src/components/experience2029/TriangleMethodGolden2029.jsx",
+   "src/components/experience2029/activityPulse2029.css",
+   "src/components/experience2029/letterAnatomyGolden2029.css",
+   "src/components/experience2029/mistaterTensionGolden2029.css",
+   "src/components/experience2029/royalBackdrop2029.css",
+   "src/components/experience2029/triangleMethodGolden2029.css",
+   "src/components/gematria2029/CalculatorPulseLine2029.jsx",
+   "src/components/gematria2029/CalculatorPulseLineSlot2029.jsx",
+   "src/components/gematria2029/GematriaReveal2029.jsx",
+   "src/components/gematria2029/gematriaReveal2029.css",
+   "src/components/research/WorldAnchorMap.jsx",
+   "src/components/research/WorldConvergenceLens.jsx",
+   "src/components/research/WorldSourceDepth.jsx",
+   "src/pages/EntityHubContextualRichness.css",
+   "src/components/research/world-convergence-lens.css"
+  ],
+  "does": "רכיבים שנבנו ואינם מחוברים",
+  "keepCapability": true,
+  "action": "לא למחוק. להעביר לשומר השימור של חבילה 3",
+  "royalReplacement": "אין",
+  "note": "",
+  "verified": "code"
+ },
+ {
+  "id": "REM-37",
+  "title": "עץ העולם החדש: גופן סריף וחיצים, בתצוגת בעלים בלבד",
+  "verdict": "CAPABILITY_ONLY_NO_SCREEN",
+  "severity": "low",
+  "where": [
+   "/world?tree בבנייה לבעלים בלבד"
+  ],
+  "files": [
+   "src/components/experience2029/royalTree337.css:8",
+   "src/components/experience2029/RoyalTree337.jsx:84",
+   "src/components/experience2029/royalHere2029.css:25"
+  ],
+  "does": "עץ ידע ולשונית ״כאן״ בפיתוח",
+  "keepCapability": true,
+  "action": "לתקן לפני שנפתח לציבור",
+  "royalReplacement": "Rubik ו־Noto Sans Hebrew, <bdi dir=\"ltr\">",
+  "note": "",
+  "verified": "code"
+ },
+ {
+  "id": "REM-38",
+  "title": "משטחים חומים־שחורים בערכת לילה",
+  "verdict": "REPLACE_DESIGN",
+  "severity": "medium",
+  "where": [
+   "רוב הדפים"
+  ],
+  "files": [
+   "src/components/experience2029/SystemFrame2029.jsx"
+  ],
+  "does": "רקע חלונות וכרטיסים",
+  "keepCapability": true,
+  "action": "ממתין להצעת הספיר שכבר בספרייה",
+  "royalReplacement": "nightProposal2029.js בספרייה",
+  "note": "אין צילום נפרד. רואים זאת ברוב צילומי הלילה כאן.",
+  "verified": "rendered"
+ },
+ {
+  "id": "REM-39",
+  "title": "מחשבוני היום: קופסאות ותו 123",
+  "verdict": "REPLACE_DESIGN",
+  "severity": "low",
+  "where": [
+   "/2029/gematria/viral",
+   "/community/calculator"
+  ],
+  "files": [
+   "src/pages/CommunityCalculatorPage.jsx",
+   "src/components/gematria2029"
+  ],
+  "does": "חישוב שם, ביטוי, תאריך",
+  "keepCapability": true,
+  "action": "לא לטפל: יוחלף בקרוב במחשבון של ZURIEL",
+  "royalReplacement": "אין",
+  "note": "",
+  "verified": "rendered"
+ }
+]
