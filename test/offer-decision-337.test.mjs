@@ -45,6 +45,8 @@ test('a place that already took the invitation is not asked again; another place
   assert.equal(decideOffer('participate', { place: '207' }, env({ took: ['207'] })), 'taken');
   assert.equal(decideOffer('participate', { place: '208' }, env({ took: ['207'] })), 'ok');
   assert.equal(decideOffer('save', { place: '207' }, env({ took: ['207'] })), 'ok');
+  assert.equal(decideOffer('participate', { place: 207 }, env({ took: ['207'] })), 'taken', 'a number and its text are the same place');
+  assert.equal(decideOffer('participate', { place: 0 }, env({ took: ['207'] })), 'ok');
 });
 
 test('"not now" counts for every kind and doubles the kind\'s own rest, up to eight times the base', () => {
