@@ -560,7 +560,6 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
     description={unifiedWorkspace ? undefined : ELS_DESCRIPTION}
   >
     <RoyalGaugeSlot2029 screen="els" />
-    <RoyalGaugeSlot2029 screen="els" drawing={WallLine337} kinds={["cipher", "verse"]} />
     <div style={{display:"contents"}} onClickCapture={event=>captureElsUi(event,{mode:workspaceMode,isAdmin})} onChangeCapture={event=>captureElsUi(event,{mode:workspaceMode,isAdmin})}>
     {library ? <ElsSavedLibrary2029 view={library === "mine" ? "mine" : "public"}
       onView={showLibrary} onClose={closeLibrary} onOpen={openCipher} workspaceMode={workspaceMode} /> : null}
@@ -717,6 +716,7 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
     </div> : null}
     </div> : null}
     </div>
+    <RoyalGaugeSlot2029 screen="els" drawing={WallLine337} kinds={["cipher", "verse"]} />
     <RoyalGaugeSlot2029 screen="ciphers" />
   </Sod2029Shell>;
 }

@@ -739,7 +739,6 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
           fillExample(word);
         }}
       />
-      {quick ? null : <RoyalGaugeSlot2029 screen="calculator" drawing={WallLine337} kinds={["calc", "phrase"]} />}
       <PublicResearchNote337 /></>
   );
   function navigateNumber(expression,methodKey,resultValue){
@@ -832,6 +831,7 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
               compositeRows={compositeRows}
             />
           )} englishBlock={englishBlock} locked={actionsLocked} onRaziel={openRaziel} look={experienceLook} onShare={shareUrl?shareCalculation:null}/>
+        {quick ? null : <RoyalGaugeSlot2029 screen="calculator" drawing={WallLine337} kinds={["calc", "phrase"]} />}
       </React.Suspense> : <>
       {quick ? null : <>
       <CalculatorRoyalFront2029

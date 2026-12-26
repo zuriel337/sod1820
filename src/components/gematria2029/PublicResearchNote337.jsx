@@ -9,8 +9,8 @@ export default function PublicResearchNote337() {
   return <div className="pr337" data-on={on || undefined}>
     <button type="button" className="pr337-switch" role="switch" aria-checked={on} aria-label="מחקר פרטי" onClick={() => setAnon(!on)}>
       <NavigationIcon2029 name={on ? "privacy" : "community"} size={18} />
-      <span><b>{on ? "מחקר פרטי" : "מחקר ציבורי"}</b><small>{on ? "החיפוש לא יופיע בקיר ולא ייכנס לשום מדד לפי תוכנו" : "החיפוש יופיע בקיר החיפושים, בלי שם. אפשר לעבור לפרטי"}</small></span><i aria-hidden="true" />
+      <span><b>{on ? "מחקר פרטי" : "מחקר ציבורי"}</b><small>{on ? "לא יופיע בקיר החיפושים" : "יופיע בקיר החיפושים, בלי שם"}</small></span><i aria-hidden="true" />
     </button>
-    <details><summary>מה בדיוק רואים בקיר?</summary><p>את סוג החיפוש, את הערך, ואת המילים רק כשהביטוי כבר מוכר באתר או כתוב בתנ״ך. שם, טלפון, כתובת ומשפט אישי אינם מוצגים. מסע החיים לעולם אינו עולה לקיר.</p></details>
+    <details><summary>מה רואים?</summary><p>את סוג החיפוש, את הערך, ואת המילים רק כשהביטוי כבר מוכר באתר או כתוב בתנ״ך. שם, טלפון, כתובת ומשפט אישי אינם מוצגים. מסע החיים לעולם אינו עולה לקיר. במחקר פרטי נספרת רק הפעולה, בלי המילה ובלי המספר.</p></details>
   </div>;
 }

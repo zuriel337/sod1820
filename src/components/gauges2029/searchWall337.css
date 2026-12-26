@@ -27,7 +27,8 @@
 
 /* the public-research line beside a search field: it is seen before the first search */
 .pr337{display:grid;justify-items:center;inline-size:100%;direction:rtl;color:var(--s29-ink);font:400 15px/1.45 var(--s29-font-ui)}
-.pr337 .pr337-switch{display:inline-flex;align-items:center;gap:11px;min-block-size:48px;max-inline-size:100%;margin:0;padding:0 4px;border:0!important;background:none!important;box-shadow:none!important;cursor:pointer;color:inherit;font:inherit;text-align:start}
+.pr337{grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:18px}.pr337 details[open]{grid-column:1/-1}
+:is(#rg29 #rg29-seat,.pr337 .pr337-switch){display:inline-flex;align-items:center;gap:11px;min-block-size:48px;max-inline-size:100%;margin:0;padding:0 4px;border:0!important;background:none!important;box-shadow:none!important;cursor:pointer;color:inherit;font:inherit;text-align:start}
 .pr337-switch>svg{flex:none;color:var(--s29-accent-text)}
 .pr337-switch b{display:block;font-weight:650}.pr337-switch small{display:block;font-size:14px;color:var(--s29-muted)}
 .pr337-switch i{position:relative;flex:none;inline-size:40px;block-size:22px;border:1px solid var(--s29-line-strong);border-radius:99px}
@@ -35,5 +36,6 @@
 .pr337[data-on] i{border-color:var(--s29-brand-gold)}.pr337[data-on] i::after{inset-inline-start:21px;background:var(--s29-brand-gold)}
 .pr337-switch:focus-visible,.pr337 summary:focus-visible{outline:2px solid var(--s29-focus-ring);outline-offset:-1px}
 .pr337 details{max-inline-size:62ch;text-align:center}.pr337 summary{display:inline-flex;align-items:center;min-block-size:44px;cursor:pointer;color:var(--s29-accent-text);text-decoration:underline;text-underline-offset:5px;list-style:none}.pr337 summary::-webkit-details-marker{display:none}
+.pr337 details:not([open]) summary{white-space:nowrap}@media (max-width:480px){.pr337{column-gap:10px;font-size:14px}.pr337-switch small{font-size:13px}}
 .pr337 details p{margin:0 0 8px;color:var(--s29-muted)}
 @media (forced-colors:active){.pr337 i::after{background:ButtonText}}
