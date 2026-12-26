@@ -50,7 +50,11 @@ export function useSiteFlag(flag, { pendingScope = null, enabled = true } = {}) 
       .catch(() => { if (alive) setSt({ loading: false, lock: null, readKey, enabled: true }); });
     return () => { alive = false; };
   }, [flag, pendingScope, enabled]);
-  return st.enabled !== enabled || (readKey !== null && st.readKey !== readKey) ? { loading: true, lock: null } : st;
+  const pending = st.enabled !== enabled || (readKey !== null && st.readKey !== readKey) ? { loading: true, lock: null } : st;
+  // Foundation 27: an area whose switch this visit already read stays on that answer while it is read again; the new answer replaces it. Moving to an open
+  // room no longer empties the frame. Nothing is assumed open: a switch that was never read still waits.
+  const known = pending.loading && enabled && liveLocks.flags?.[flag];
+  return known ? { loading: false, lock: known } : pending;
 }
 
 // pure resolver — מקור יחיד לכל נוסחת availability/access.

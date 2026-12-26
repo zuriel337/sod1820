@@ -24,7 +24,7 @@ import { HOME_FIRST_WORDS } from "../src/lib/homePublicWords2029.js";
 
 // The public project address and the public anonymous key, as in the other server readers (api/og.js, api/sitemap.js, api/card.js). The browser
 // module src/lib/supabase.js is not imported here: it creates a client, which a server function must not load.
-const SUPABASE_URL = "https://linswmnnkjxvweumprav.supabase.co";
+export const SUPABASE_URL = "https://linswmnnkjxvweumprav.supabase.co";
 const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxpbnN3bW5ua2p4dndldW1wcmF2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA2Mjg3NjIsImV4cCI6MjA5NjIwNDc2Mn0.R6Zz1PCdGdCDnZ0Ltza4OMFOc146zCIOQrBtTWpujiM";
 export const FIRST_WORDS_DEADLINE_MS = 1500;
 // How long a document waits for words that are not kept yet, counted from the moment its metadata is ready. Past it the document goes out as
@@ -47,7 +47,7 @@ export function firstWordsGraceMs2029(path) {
   return kind === "number" || kind === "phrase" ? FIRST_WORDS_DATA_PAGE_GRACE_MS : FIRST_WORDS_GRACE_MS;
 }
 export const FIRST_WORDS_MAX_BYTES = 24000;
-const HEADERS = { apikey: SUPABASE_ANON, Authorization: "Bearer " + SUPABASE_ANON };
+export const HEADERS = { apikey: SUPABASE_ANON, Authorization: "Bearer " + SUPABASE_ANON };
 const VERIFIED = "is_verified=eq.true&is_published=eq.true";
 
 const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
