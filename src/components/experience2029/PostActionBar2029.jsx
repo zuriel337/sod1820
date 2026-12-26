@@ -53,15 +53,15 @@ export default function PostActionBar2029({ projection }) {
   const researchLabel = inResearch ? "במחקר" : "הוסף למחקר";
   return <div className="r29 post-reading-actions post-action-bar" data-post-action-target={target.ref} role="group" aria-label="פעולות לפוסט">
     <div className="post-reading-action-row">
-      {hasPrayerText && <button type="button" className="r29-btn is-quiet" onClick={copyPrayer}>העתקת נוסח התפילה</button>}
+      {hasPrayerText && <button type="button" data-action-id="post.prayer" className="r29-btn is-quiet" onClick={copyPrayer}>העתקת נוסח התפילה</button>}
       <PersonalSaveButton2029 entity={target.entity} royal />
-      <button type="button" data-share-current="true" className="r29-btn is-quiet post-reading-share" aria-haspopup="dialog" aria-label="שיתוף" title="שיתוף" onClick={share}>
+      <button type="button" data-action-id="post.share" data-share-current="true" className="r29-btn is-quiet post-reading-share" aria-haspopup="dialog" aria-label="שיתוף" title="שיתוף" onClick={share}>
         <NavigationIcon2029 name="share" size={18} /> <span>שיתוף</span>
       </button>
-      <button type="button" className="r29-btn is-quiet" aria-haspopup="dialog" aria-pressed={following === true} aria-label={following ? "עוקב — ניהול המעקב" : "מעקב"} title={following ? "עוקב" : "מעקב"} onPointerEnter={prepareFollow} onFocus={prepareFollow} onClick={() => { prepareFollow(); openPostFollow(); }}>
+      <button type="button" data-action-id="post.follow" className="r29-btn is-quiet" aria-haspopup="dialog" aria-pressed={following === true} aria-label={following ? "עוקב — ניהול המעקב" : "מעקב"} title={following ? "עוקב" : "מעקב"} onPointerEnter={prepareFollow} onFocus={prepareFollow} onClick={() => { prepareFollow(); openPostFollow(); }}>
         <BellGlyph size={18} filled={following === true} /> <span>{following ? "עוקב" : "מעקב"}</span>
       </button>
-      {research.researchWorkspaceActive ? <button type="button" className="r29-btn is-quiet" onClick={add} aria-label={researchLabel} title={researchLabel} aria-pressed={inResearch} disabled={inResearch}>
+      {research.researchWorkspaceActive ? <button type="button" data-action-id="post.research" className="r29-btn is-quiet" onClick={add} aria-label={researchLabel} title={researchLabel} aria-pressed={inResearch} disabled={inResearch}>
         <NavigationIcon2029 name="research" size={18} /> <span>{researchLabel}</span>
       </button> : null}
     </div>

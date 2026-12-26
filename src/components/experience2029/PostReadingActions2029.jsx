@@ -96,13 +96,13 @@ function PostTargetActions({ target, image }) {
     aria-label={target.unitId ? `פעולות ליחידה · ${target.title}` : "פעולות לפוסט"}>
     <div className="post-reading-action-row">
       <PersonalSaveButton2029 entity={target.entity} royal />
-      <button type="button" className="r29-btn is-quiet post-reading-share" aria-haspopup="dialog" aria-label="שיתוף" title="שיתוף" onClick={share}>
+      <button type="button" data-action-id="unit.share" className="r29-btn is-quiet post-reading-share" aria-haspopup="dialog" aria-label="שיתוף" title="שיתוף" onClick={share}>
         <NavigationIcon2029 name="share" size={18} /> <span>שיתוף</span>
       </button>
-      {research.researchWorkspaceActive && <button type="button" className="r29-btn is-quiet" onClick={add} aria-label={researchLabel} title={researchLabel} aria-pressed={inResearch} disabled={inResearch}>
+      {research.researchWorkspaceActive && <button type="button" data-action-id="unit.research" className="r29-btn is-quiet" onClick={add} aria-label={researchLabel} title={researchLabel} aria-pressed={inResearch} disabled={inResearch}>
         <NavigationIcon2029 name="research" size={18} /> <span>{researchLabel}</span>
       </button>}
-      <button type="button" className="r29-btn is-quiet" onClick={reply} aria-label={replyLabel} title={replyLabel} disabled={opening}>
+      <button type="button" data-action-id="unit.reply" className="r29-btn is-quiet" onClick={reply} aria-label={replyLabel} title={replyLabel} disabled={opening}>
         <NavigationIcon2029 name="conversation" size={18} /> <span>תגובה</span>
       </button>
     </div>
