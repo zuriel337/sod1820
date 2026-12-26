@@ -478,7 +478,6 @@
  & [data-rs-symbol] .sod29-frame-panel-body{padding:14px 18px 28px;align-content:start;gap:12px;min-inline-size:0}
  & .sod29-more [data-royal-tile] .pa29-medal{--r29-medal:42px}
  & .sod29-more .pa29-h.is-centered{font:530 15px/1.45 Rubik,sans-serif;gap:10px;color:var(--gold);margin-block:0 7px}
- & .sod29-more .pa29-h.is-centered .r29-rule{opacity:.7;font-size:9px}
  & .sod29-more .pa29-cards{gap:0}
  & .sod29-more .pa29-card[data-royal-tile]{
   min-height:66px;padding:9px 4px;gap:14px;position:relative;isolation:isolate;text-align:start;

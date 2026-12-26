@@ -14,6 +14,7 @@ import React, {
 } from "react";
 import { Link, NavLink, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { Palette2029Provider, use2029Palette } from "../../lib/palette2029.js";
+import { ROYAL_MATERIAL_2029 } from "../../lib/paletteTokens2029.js";
 import { setThemePreset, useThemePreset } from "../../lib/themePreset2029.js";
 import { BRAND_LOCKUP_2029, BRAND_LOCKUP_NAV_2029 } from "../../lib/brandAssets2029.js";
 import { LAYOUT, RADIUS, RAZIEL_PRESENCE, TYPEFACE, TYPE_SCALE_V2 } from "../../lib/designTokens.js";
@@ -1373,6 +1374,7 @@ function SystemFrame2029Body({
   }), [hallAdmitted, hallPublic, royalShell, openPalace, registerSelectedItemActions, experience, openCommand, openAction, openCapability, openInspect, openNumber, openAttention, openTools, openRaziel, razielLocked, closeRaziel, openWorkspace, openIssueReport, closeWorkspace, closeTransient, go, returnExact, rememberDeparture]);
 
   const shellStyle = useMemo(() => ({
+    ...ROYAL_MATERIAL_2029,
     "--s29-page": palette.pageBg,
     "--s29-panel": palette.card,
     "--s29-panel-soft": palette.cardSoft,

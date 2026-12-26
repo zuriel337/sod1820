@@ -57,8 +57,7 @@
 /* ── Groups and compact cards ─────────────────────────────────────────────────────────────────────────────────────────────── */
 .pa29-group{display:grid;gap:8px}
 .pa29-h{display:flex;align-items:center;gap:8px;margin:0 2px;font:750 15px/1.2 var(--s29-font-ui,inherit);color:var(--r29-gold-ink);letter-spacing:.01em}
-.pa29-h .r29-rule{display:inline-flex;flex:none;inline-size:auto;color:var(--r29-gold);font-size:9px}
-.pa29-h .r29-rule::before,.pa29-h .r29-rule::after{display:none}
+.pa29-h .r29-rule{display:inline-block;flex:none;margin:0;inline-size:20px;block-size:26px;background-size:186px auto}
 .pa29-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,232px),1fr));gap:8px}
 .pa29-card,.pa29-more-head{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:10px;inline-size:100%;min-block-size:58px;padding:8px 12px 8px 10px;margin:0;
   font:inherit;text-align:start;color:var(--s29-ink);-webkit-tap-highlight-color:transparent}

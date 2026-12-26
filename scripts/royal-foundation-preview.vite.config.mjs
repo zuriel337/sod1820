@@ -8,9 +8,9 @@ import base from "../vite.config.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // LIBRARY_ROOM=states builds the short page of the open choices instead of the whole library.
-const LIBRARY = resolve(root, `src/components/foundation2029/${process.env.LIBRARY_ROOM === "states" ? "RoyalStates2029" : "RoyalFoundationLibrary2029"}.jsx`);
+const LIBRARY = resolve(root, `src/components/foundation2029/${{ states: "RoyalStates2029", material: "RoyalMaterial2029" }[process.env.LIBRARY_ROOM] || "RoyalFoundationLibrary2029"}.jsx`);
 // Named files only. The private lab documents in public/royal337 (*.html) are never part of it.
-const ASSETS = ["royal337", "brand/2029", "fonts"].flatMap(dir => readdirSync(resolve(root, "public", dir)).filter(name => /\.(webp|svg|png|woff2|ttf)$/.test(name)).map(name => `${dir}/${name}`));
+const ASSETS = ["royal337", "royal337/art", "brand/2029", "fonts"].flatMap(dir => readdirSync(resolve(root, "public", dir)).filter(name => /\.(webp|svg|png|woff2|ttf)$/.test(name)).map(name => `${dir}/${name}`));
 
 // The owner's private copy adds pictures and links of the sessions' private design pages. They live outside the repository: LIBRARY_PRIVATE=<folder with media.json and pics/*.webp>.
 const PRIVATE = process.env.LIBRARY_PRIVATE ? resolve(process.env.LIBRARY_PRIVATE) : null;

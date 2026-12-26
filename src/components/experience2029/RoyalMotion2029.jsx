@@ -130,7 +130,9 @@ export function Wings({scene,motion,quality}){
   document.addEventListener('visibilitychange',play);q.addEventListener('change',play);play()
   return()=>{cancelAnimationFrame(frame);link?.removeEventListener?.('change',play);g.clearRect(0,0,w,h);document.removeEventListener('visibilitychange',play);q.removeEventListener('change',play)}
  },[motion,scene,quality])
- return <div className="wings" aria-hidden="true"><div className="vista"/><div className="beam"/><canvas ref={ref}/><div className="shade5"/></div>
+ // One gold for every sign that stands in a medallion (royal2029.css strokes it with url(#r29-metal)). The units are the 24×24 grid of the signs, so a straight line is painted too.
+ return <div className="wings" aria-hidden="true"><svg width="0" height="0"><linearGradient id="r29-metal" gradientUnits="userSpaceOnUse" x1="4" y1="1" x2="9" y2="23">{[["hi",0],["lit",.42],["metal",.8],["lit",1]].map(([role,at]) => <stop key={at} offset={at} style={{stopColor:`var(--s29-metal${role==="metal"?"":`-${role}`})`}}/>)}</linearGradient></svg>
+  <div className="vista"/><div className="beam"/><canvas ref={ref}/><div className="shade5"/></div>
 }
 
 export function GateMark(){
