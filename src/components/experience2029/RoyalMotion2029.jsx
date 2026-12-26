@@ -431,7 +431,7 @@ function QuickCalculator({ payload, target, open }) {
   const method = payload.quick ? payload.method : number ? "רגיל" : target?.method || "";
   return <>
         {text == null ? <div role="status">פותח מחשבון…</div> : <React.Suspense fallback={<div role="status">פותח מחשבון…</div>}>
-          <CalculatorExperience key={text + "|" + method} quick initialPoint={payload.point} initialExpression={text} initialMethod={method} />
+          <CalculatorExperience key={text + "|" + method} quick initialPoint={payload.point} initialExpression={text} initialMethod={method} arrival={number ? { expression: text, target } : null} />
         </React.Suspense>}
   </>;
 }

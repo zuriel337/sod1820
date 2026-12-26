@@ -232,7 +232,7 @@ function useIsDesktop(minWidth = 1100) {
   return matches;
 }
 
-export function ProExperience({quick = false, initialExpression = "", initialMethod = "", initialPoint = null}) {
+export function ProExperience({quick = false, initialExpression = "", initialMethod = "", initialPoint = null, arrival = null}) {
   // The site-wide experience mode (experiencePreset2029.js), the same preference the number page reads: presentation only.
   const experienceLook = useExperienceMode() === "observatory" ? "observatory" : "sapphire";
   const actionsLocked = publicLaunchActionsLocked(useAuth().isAdmin);
@@ -804,7 +804,7 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
           <button autoFocus type="button" className="r29-btn" onClick={closeQuickShare}><NavigationIcon2029 name="back" size={18} /> חזרה לחישוב</button>
           <SharePanel royal shareOnly share={quickShare}/>
         </section>}
-        <DiamondCalculator sharing={!!quickShare} row={row} methods={displayHebrewRows} families={familyGroups} quick={quick}
+        <DiamondCalculator sharing={!!quickShare} row={row} methods={displayHebrewRows} families={familyGroups} quick={quick} arrival={arrival}
           selection={canonicalSelection} initial={restore || {
             style:view==="tiles"?"balance":view==="ledger"?"classic":view,
             ledger:view==="ledger",tools:view==="ledger",strip:!!panelAt(location.hash),tab:panelAt(location.hash)
