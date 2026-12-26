@@ -92,8 +92,8 @@ for (const room of ROOM_OPENINGS.filter(({ name }) => !process.env.ROOM_ONLY || 
   if (room.ground) for (const tree of [first.tree, wide.tree]) tree.querySelector(room.ground).setAttribute("data-ro-ground", "");
   if (room.placed) for (const tree of [first.tree, wide.tree]) for (const node of tree.querySelectorAll(room.placed)) node.setAttribute(LATE, "");
   joinWidths(first.tree, wide.tree);
-  const css = roomCriticalCss({ manifest, output, page: room.page, views, loaded, JSDOM });
-  const html = roomOpeningFragment({ room, css, html: builtAddress(first.tree.innerHTML) });
+  const { css, hints, pictures } = roomCriticalCss({ manifest, output, page: room.page, views, loaded, JSDOM });
+  const html = roomOpeningFragment({ css, hints, pictures, html: builtAddress(first.tree.innerHTML) });
   await writeFile(resolve(target, `${room.name}.html`), html);
   report.push({ path: room.path, bytes: Buffer.byteLength(html), gzip: gzipSync(html).length, css: css.length, late, heading: first.tree.querySelector("h1")?.textContent.trim().slice(0, 40) || null, lateNames: [...first.tree.querySelectorAll(`[${LATE}]`)].slice(0, 6).map(node => (node.getAttribute("class") || node.tagName).slice(0, 50)) });
 }

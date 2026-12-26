@@ -8,6 +8,7 @@
 //   - No waiting screen and no invented progress. What is not known at build time keeps its place and is not shown.
 //   - Links work at once. A press on a button, or words typed into a field, before the application is ready are handed to the same control of the live room.
 import { readFile } from "node:fs/promises";
+import { hintList } from "./route-preload.js";
 import { FIRST_WORDS_DEADLINE_MS, HEADERS, SUPABASE_URL } from "./first-words.js";
 
 // `lock`: the live switch of the room (src/lib/closedAreas2029.js). A room is drawn only when its switch was read and says open.
@@ -39,6 +40,19 @@ export function roomOpeningScript2029(d, w) {
   [["data-experience-2029", "royal"], ["data-study", "ink"], ["data-home337", "short"], ["data-palace337", "1"], ["data-room-opening", ""]].forEach(function (a) { h.setAttribute(a[0], a[1]); });
   var ground = room.querySelector("[data-ro-ground]"); if (ground) h.style.setProperty("--royal-ground", ground.style.getPropertyValue("--royal-ground"));
   body.appendChild(room);
+  // Pictures begin when the code of the room has arrived; a room whose code is already here does not wait.
+  function pictures() {
+    room.querySelectorAll("[data-ro-srcset]").forEach(function (e) { e.setAttribute("srcset", e.getAttribute("data-ro-srcset")); });
+    room.querySelectorAll("[data-ro-src]").forEach(function (e) { e.setAttribute("src", e.getAttribute("data-ro-src")); });
+    var s = room.querySelector("[data-ro-pictures]"); if (s) s.removeAttribute("media");
+  }
+  function code() {
+    var links = [].slice.call(d.querySelectorAll("link[rel=modulepreload]")), left = links.length;
+    if (!left) return w.setTimeout(code, 50);
+    function one() { if (--left === 0) pictures(); }
+    links.forEach(function (l) { if (w.performance.getEntriesByName(l.href).some(function (e) { return e.responseEnd > 0; })) one(); else { l.addEventListener("load", one, { once: true }); l.addEventListener("error", one, { once: true }); } });
+  }
+  code();
   // The same control in the live room: by its own name, never by its place alone.
   function twin(e, live) {
     var names = ["data-action-id", "aria-label", "name", "placeholder", "href"], tag = e.tagName.toLowerCase();
@@ -64,15 +78,28 @@ export function roomOpeningScript2029(d, w) {
   o.observe(body, { childList: true, subtree: true });
 }
 // While the room stands: it comes first, the document's words continue below it, and the drawn first frame gives its place to the real one.
-const PLACE = "html[data-room-opening] body{display:flex;flex-direction:column}html[data-room-opening] body>*{flex:none;width:100%}html[data-room-opening] body>#sod29-room{order:-1;position:relative;min-height:100vh}"
+const PLACE = "#sod29-room img:not([src]){visibility:hidden}html[data-room-opening] body{display:flex;flex-direction:column}html[data-room-opening] body>*{flex:none;width:100%}html[data-room-opening] body>#sod29-room{order:-1;position:relative;min-height:100vh}"
   + "html[data-room-opening] body>.sod29-first-frame,html[data-room-opening] #root>.sod29-opening>.sod29-opening-bar{display:none}"
   // On a phone the document's own menu goes on working from the first frame: it lies, without a mark of its own, on the room's mark.
   + "html[data-room-opening] body .sod29-opening-actions{z-index:3000}html[data-room-opening] body .sod29-opening-actions details:not([open]) summary{background:none!important;box-shadow:none!important}"
   + "html[data-room-opening] body .sod29-opening-actions summary svg{opacity:0}@media(min-width:981px){html[data-room-opening] body>.sod29-opening-actions{display:none!important}}";
 
-export function roomOpeningFragment({ css, html }) {
+// The application's code comes before pictures. The crown of the frame is there at once, in the small size that the drawn first frame already uses.
+const CROWN = /(\/brand\/2029\/canonical-lockup-)384(\.webp)/;
+export function waitingPictures(html) {
+  return html.replace(/<img\b[^>]*>/g, tag => /\ssrc="(?:data:|[^"]*canonical-lockup-128)/.test(tag) ? tag
+    : tag.replace(/\ssrcset="/g, ' data-ro-srcset="').replace(/\ssrc="([^"]*)"/, (_, address) => ` data-ro-src="${address}"${CROWN.test(address) ? ` src="${address.replace(CROWN, "$1128$2")}"` : ""}`)
+      .replace(/&quot;src(set)?&quot;/g, "&quot;data-ro-src$1&quot;"))
+    // The light that passes over the crown takes its shape from the same small picture.
+    .replace(/(mask-image:url\([^)]*canonical-lockup-)384(\.webp)/g, "$1128$2")
+    .replace(/<source\b[^>]*>/g, tag => tag.replace(/\ssrcset="/g, ' data-ro-srcset="').replace(/&quot;srcset&quot;/g, "&quot;data-ro-srcset&quot;"));
+}
+export function roomOpeningFragment({ css, html, hints = [], pictures = [] }) {
   if (/<\/style/i.test(css) || /<script|<template|<\/template/i.test(html)) throw new Error("room_opening_markup");
-  return `<template id="sod29-room-source"><style>${css}</style>${html}</template><style>${PLACE}</style><script>(${roomOpeningScript2029.toString().replace(/\s*\/\/[^\n]*\n/g, "\n").replace(/\n\s+/g, "\n")})(document,window)</script>`;
+  // The room's own code and styles are fetched with its document, through the same hint loader as the Home's (route-preload.js).
+  const ahead = hints.length ? `<script>window.__sodHints&&__sodHints(${hintList(hints)})</script>` : "";
+  const later = pictures.length ? `<style media="not all" data-ro-pictures>#sod29-room{${pictures.map((address, at) => `--ro-p${at}:url(${address})`).join(";")}}</style>` : "";
+  return `${ahead}<template id="sod29-room-source"><style>${css}</style>${later}${waitingPictures(html)}</template><style>${PLACE}</style><script>(${roomOpeningScript2029.toString().replace(/\s*\/\/[^\n]*\n/g, "\n").replace(/\n\s+/g, "\n")})(document,window)</script>`;
 }
 
 const kept = new Map();

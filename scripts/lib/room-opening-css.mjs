@@ -29,7 +29,8 @@ export function stylesheetsOf(manifest, page, loaded, read) {
   };
   if (!manifest[page] || !loaded.has(page.split("/").pop().replace(/\.jsx$/, ""))) throw new Error(`room_opening_page:${page}`);
   lazy(add(page).filter(key => !entry.includes(key)));
-  return { linked, files: files.filter(file => !linked.includes(file)) };
+  // `chunks`: every script of the room beyond the entry, as the application will ask for them one wave after another.
+  return { linked, files: files.filter(file => !linked.includes(file)), chunks: [...seen].filter(key => !entry.includes(key)).map(key => manifest[key].file).filter(file => file.endsWith(".js")) };
 }
 const RUNTIME = /:(?:focus-visible|focus-within|focus|visited|checked|disabled|placeholder-shown|open|target)(?![\w-])/g;
 export function roomCriticalCss({ manifest, output, page, views, loaded, JSDOM }) {
@@ -49,7 +50,7 @@ export function roomCriticalCss({ manifest, output, page, views, loaded, JSDOM }
   };
   let css = "";
   const animations = new Set(), frames = [];
-  const { linked, files } = stylesheetsOf(manifest, page, loaded, file => readFileSync(resolve(output, file), "utf8"));
+  const { linked, files, chunks } = stylesheetsOf(manifest, page, loaded, file => readFileSync(resolve(output, file), "utf8"));
   for (const file of [...linked, ...files]) {
     const tree = sheet(resolve(output, file)).clone();
     // The document links the entry's stylesheet itself; only what it says about #root must be said again under the room's name.
@@ -65,5 +66,8 @@ export function roomCriticalCss({ manifest, output, page, views, loaded, JSDOM }
   css += [...kept.values()].join("");
   // The room stands in an element of its own beside #root; the same strength, the other name.
   if (process.env.ROOM_DEBUG) console.log("undecided", undecided.size, [...undecided].slice(0, 40).join("\n  "));
-  return css.replace(/#root(?![\w-])/g, `#${ROOM_ID}`) + `#${ROOM_ID} [${LATE}]{visibility:hidden!important}`;
+  // A picture in a rule keeps its place in the cascade and is named by a value of its own, so that all of them can begin together, after the application's code.
+  const pictures = [];
+  css = css.replace(/url\((["']?)(\/[^"')]+\.(?:webp|png|jpe?g|avif))\1\)/g, (_, quote, address) => { let at = pictures.indexOf(address); if (at < 0) at = pictures.push(address) - 1; return `var(--ro-p${at},none)`; });
+  return { css: css.replace(/#root(?![\w-])/g, `#${ROOM_ID}`) + `#${ROOM_ID} [${LATE}]{visibility:hidden!important}`, pictures, hints: [...files, ...chunks].map(file => `/${file}`) };
 }
