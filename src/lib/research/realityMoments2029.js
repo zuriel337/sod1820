@@ -4,7 +4,8 @@
 import { decodePublicEntities, publicMediaTitle } from "../presentation/contentTitle.js";
 import { formatFullContentCardDate } from "./contentCardDate2029.js";
 import { carries2029 } from "./realityTreasury2029.js";
-import { recordCenter2029 } from "./recordNumbers2029.js";
+import { recordCenter2029, skipNumbers2029 } from "./recordNumbers2029.js";
+import { treasuryNumbers2029 } from "./treasuryNumbers2029.js";
 import { hebrewDay2029, writtenSums2029 } from "./revelation2029.js";
 import { descriptionLines2029 } from "./treasuryRecord2029.js";
 
@@ -116,17 +117,20 @@ export function momentCarriers2029(docs) {
   return (n) => { if (!counts.has(n)) counts.set(n, docs.filter((doc) => carries2029(doc, n)).length); return counts.get(n); };
 }
 
-const MONTHS = 6, LEAST = 3;
-/** מה מתאסף עכשיו: מספר או משפחה שרשומים בשלושה ימים שונים לפחות בחצי השנה האחרונה. ספירה בלבד, בלי ציון. */
-export function momentGatherings2029(docs, { families = {}, now = Date.now(), months = MONTHS, least = LEAST, limit = 5 } = {}) {
-  const from = new Date(now); from.setUTCMonth(from.getUTCMonth() - months);
-  const since = from.toISOString().slice(0, 10), until = new Date(now + 864e5).toISOString().slice(0, 10), found = new Map();
-  const base = new Map(Object.entries(families).flatMap(([key, list]) => list.map((n) => [n, Number(key)])));
+/** מתי מספר מתעורר (ZURIEL, 26.12.2026): שלושה ימי אירוע שונים ב־90 הימים האחרונים, או שניים ב־30, ולפחות באחד מהם הוא במרכז התיעוד. */
+export const AWAKE_2029 = Object.freeze([{ within: 90, least: 3 }, { within: 30, least: 2 }]);
+/** המספרים שמתעוררים. נספרים ימים ולא תיעודים, ורק יום אירוע שנרשם: לא יום עדכון, פרסום או הוספה. מספר נספר כשהוא ראשי או קשור;
+    מה שרק מוזכר בתמונה, יום מתוך תאריך ודילוג של צופן אינם נספרים. זה הכלל היחיד; מי שמציג "מתעורר" קורא אותו ואינו סופר מחדש. */
+export function momentGatherings2029(docs, { now = Date.now(), limit = 5 } = {}) {
+  const back = (days) => new Date(now - days * 864e5).toISOString().slice(0, 10), today = back(-1), found = new Map();
   for (const doc of docs) {
-    const day = doc.date.iso || doc.arrived?.slice(0, 10) || "";
-    if (day < since || day > until) continue;
-    for (const n of uniq(momentNumbers2029(doc).map((one) => base.get(one) ?? one))) found.set(n, [...(found.get(n) || []), { doc, day }]);
+    const day = doc.date.iso;
+    if (!day || day < back(AWAKE_2029[0].within) || day > today || momentWhen2029(doc).say !== DAY_NAMES_2029.event) continue;
+    const { primary, related } = treasuryNumbers2029(doc), center = momentCenter2029(doc), skips = skipNumbers2029(`${doc.name || ""}\n${doc.description || ""}`);
+    for (const n of uniq([primary, ...related].filter(Boolean).map((one) => one.value)).filter((one) => telling(one) && !skips.includes(one)))
+      found.set(n, [...(found.get(n) || []), { doc, day, central: center.includes(n) }]);
   }
-  return [...found].map(([value, list]) => ({ value, family: value in families, docs: list.map((one) => one.doc), days: uniq(list.map((one) => one.day)).sort(), central: list.filter((one) => momentCenter2029(one.doc).some((n) => (base.get(n) ?? n) === value)).length }))
-    .filter((one) => one.days.length >= least && one.central > 0).sort((a, b) => b.days.length - a.days.length || b.central - a.central || a.value - b.value).slice(0, limit);
+  const met = (list) => AWAKE_2029.some(({ within, least }) => { const near = list.filter((one) => one.day >= back(within)); return near.some((one) => one.central) && new Set(near.map((one) => one.day)).size >= least; });
+  return [...found].filter(([, list]) => met(list)).map(([value, list]) => ({ value, docs: list.map((one) => one.doc), days: uniq(list.map((one) => one.day)).sort(), central: list.filter((one) => one.central).length }))
+    .sort((a, b) => b.days.length - a.days.length || b.central - a.central || a.value - b.value).slice(0, limit);
 }

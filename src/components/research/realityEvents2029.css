@@ -63,7 +63,6 @@
 .tr29 .re29-now li>a{display:grid;justify-items:center;gap:3px;min-width:104px;max-width:150px;color:var(--s29-ink)}
 .tr29 .re29-now .r29-medal{--r29-medal:78px;margin-bottom:8px;font-size:28px;box-shadow:0 0 34px color-mix(in oklab,var(--r29-sapphire) 58%,transparent)}
 .tr29 .re29-now .r29-medal[data-long]{font-size:19px}
-.re29-now b{font:700 17px/1.4 var(--s29-font-ui)}
 .re29-now small{font-size:14px;line-height:1.45;color:var(--s29-muted)}
 
 /* השנים */

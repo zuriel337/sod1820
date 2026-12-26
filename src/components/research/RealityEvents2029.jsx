@@ -105,9 +105,9 @@ function Event({ moment, asked, family, sets, state, lens, stage, hrefFor, porti
 /** המספרים שחוזרים עכשיו: בכמה ימים שונים, ומאז מתי. ספירה בלבד. */
 const Gathering = ({ list, hrefFor }) => <section className="re29-now" aria-labelledby="re29-now">
   <h3 id="re29-now">מה מתאסף עכשיו</h3>
-  <ul>{list.map((one) => <li key={one.value}><Link to={hrefFor(one.family ? { family: one.value } : { nums: one.value }, true)} state={TO_TOP}>
+  <ul>{list.map((one) => <li key={one.value}><Link to={hrefFor({ nums: one.value }, true)} state={TO_TOP}>
     <span className="r29-medal" data-long={long(one.value)}><span dir="ltr">{one.value}</span></span>
-    <b>{one.family ? `משפחת ${one.value}` : one.value}</b><small>{one.days.length} ימים שונים מאז {formatFullContentCardDate(one.days[0]).hebrew}</small></Link></li>)}</ul>
+    <small>{one.days.length} ימי אירוע מאז {formatFullContentCardDate(one.days[0]).hebrew}</small></Link></li>)}</ul>
 </section>;
 
 /** השנים כשמיים: כוכב לכל שנה, וגודלו לפי מספר התיעודים שלה */
@@ -128,7 +128,7 @@ export default function RealityEvents2029({ items, family, sets, state, filters,
   const shown = useMemo(() => moments.slice(from, from + take), [moments, from, take]);
   useRecords2029(useMemo(() => shown.map((one) => one.docs.find((doc) => stage.keeps(doc)) || one.docs[0]), [shown]));
   const carriers = useMemo(() => momentCarriers2029(state.docs), [state.docs]);
-  const gathering = useMemo(() => (picked ? [] : momentGatherings2029(state.docs, { families: state.families })), [picked, state]);
+  const gathering = useMemo(() => (picked ? [] : momentGatherings2029(state.docs)), [picked, state]);
   useEffect(() => { let alive = true; import("../../lib/research/realityParasha2029.js").then((m) => { if (alive) setPortion(() => m.parasha2029); }, () => {}); return () => { alive = false; }; }, []);
   const shared = { asked, family, sets, state, lens, stage, hrefFor, portion, carriers };
   const [heart, ...stream] = shown;

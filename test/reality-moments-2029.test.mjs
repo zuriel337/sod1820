@@ -71,10 +71,21 @@ test("רק גימטריה שהמנוע אימת מוצגת כמאומתת", () =
 test("שנים ומספרים חד־ספרתיים אינם חיבור; מה מתאסף נספר לפי ימים שונים", () => {
   assert.deepEqual(momentNumbers2029(doc("a", { primaries: [5, 14, 2026, 5787] })), [14]);
   const at = (id, day, n) => doc(id, { primaries: [n], date: on(day) });
-  const docs = [at("a", "2026-12-01", 14), at("b", "2026-11-01", 140), at("c", "2026-10-01", 14), at("d", "2026-10-01", 45), at("e", "2026-10-01", 45), at("f", "2026-10-01", 45), at("g", "2019-01-01", 45)];
-  const list = momentGatherings2029(docs, { families: { 14: [14, 140] }, now: Date.parse("2026-12-26") });
-  assert.deepEqual(list.map((one) => [one.value, one.family, one.days.length]), [[14, true, 3]]);
-  assert.equal(momentCarriers2029(docs)(45), 4);
+  assert.equal(momentCarriers2029([at("a", "2026-12-01", 45), at("b", "2019-01-01", 45), at("c", "2019-01-01", 14)])(45), 2);
+});
+
+test("מספר מתעורר: שלושה ימי אירוע ב־90 יום או שניים ב־30, ולפחות פעם אחת במרכז", () => {
+  const now = Date.parse("2026-12-26"), at = (id, day, n, more = {}) => doc(id, { primaries: [n], date: on(day), ...more });
+  const awake = (docs) => momentGatherings2029(docs, { now }).map((one) => [one.value, one.days.length, one.central]);
+  assert.deepEqual(awake([at("a", "2026-12-01", 14), at("b", "2026-11-01", 14), at("c", "2026-10-01", 14)]), [[14, 3, 3]]);
+  assert.deepEqual(awake([at("a", "2026-12-20", 45), at("b", "2026-12-01", 45)]), [[45, 2, 2]]);
+  assert.deepEqual(awake([at("a", "2026-12-01", 45), at("b", "2026-11-01", 45), at("c", "2026-09-01", 45)]), [], "יום מלפני יותר מ־90 יום אינו נספר");
+  assert.deepEqual(awake(["d", "e", "f"].map((id) => at(id, "2026-12-01", 45))), [], "שלושה תיעודים ביום אחד הם יום אחד");
+  assert.deepEqual(awake([at("a", "2026-12-20", 14, { tags: ["75"] }), at("b", "2026-12-01", 45, { tags: ["75"] })]), [], "קשור בלבד, בלי מרכז, אינו מתעורר");
+  assert.deepEqual(awake([at("a", "2026-12-20", 75), at("b", "2026-12-01", 45, { tags: ["75"] })]), [[75, 2, 1]]);
+  assert.deepEqual(awake([at("a", "2026-12-20", 75), at("b", "2026-12-01", 45, { values: [45, 75] })]), [], "מספר שרק מוזכר בתמונה אינו נספר");
+  assert.deepEqual(awake([at("a", "2026-12-20", 45), at("b", "2026-12-01", 45, { name: "עדכון 1/12/2026 נוספה תמונה", date: on("2026-12-01", "התאריך שנרשם בכותרת") }), doc("c", { primaries: [45], arrived: "2026-12-10" })]), [], "יום עדכון ויום הוספה אינם יום אירוע");
+  assert.deepEqual(awake([at("a", "2026-12-20", 14, { description: "דילוג 4287" }), at("b", "2026-12-01", 4287)]), [], "דילוג של צופן אינו נספר");
 });
 
 test("פרשת השבוע לפי ארץ ישראל; בשבת של חג אין פרשה", () => {
