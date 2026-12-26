@@ -12,7 +12,7 @@ import { TREASURY_ROLE_TEXT_2029, treasuryCircles2029 } from "../../lib/research
 import { briefLines2029, readTreasuryRecords2029, treasuryRecord2029, treasuryRecordRow2029 } from "../../lib/research/treasuryRecord2029.js";
 import { researchTextParts2029 } from "../../lib/research/researchTextNumbers2029.js";
 import { momentWhen2029 } from "../../lib/research/realityMoments2029.js";
-import { cipherClue2029 } from "../../lib/research/recordCipher2029.js";
+import { cipherClue2029, skipNumbers2029 } from "../../lib/research/recordCipher2029.js";
 import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 import { NumberLink2029, NumberOrigin2029, NumberPlace2029, ResearchText2029, useOpenNumber2029 } from "./ResearchNumbers2029.jsx";
 import { ordinaryClick } from "./RealityHallParts2029.jsx";
@@ -121,12 +121,13 @@ function Text({ doc, family, sets, chosen = false, thread = null, linked = true,
   const record = useMemo(() => treasuryRecord2029(doc, row), [doc, row]);
   const [all, setAll] = useState(false);
   const circles = useMemo(() => circlesOf2029(doc, { family, sets }), [doc, record, family, sets]);
-  const { more: numbers, seen: others } = circles, dates = record.numbers.dates;
+  // דילוג של צופן הוא פרט של הצופן, שעומד לידו, ולא מספר נוסף של התיעוד
+  const told = `${doc.name || ""}\n${doc.description || ""}`, skips = useMemo(() => skipNumbers2029(told), [told]), numbers = circles.more.filter((entry) => !skips.includes(entry.value)), others = circles.seen, dates = record.numbers.dates;
   const shown = all || numbers.length <= NUMBERS_SHOWN + 2 ? numbers : numbers.slice(0, NUMBERS_SHOWN);
   const known = useMemo(() => new Set([record.numbers.primary, ...record.numbers.related, ...record.numbers.mentions].filter(Boolean).map((entry) => entry.value)), [record]);
   const written = useMemo(() => writtenFor(record), [record]);
   // כתובת של צופן שנרשמה בתוך המילים אינה שורת כתובת: הצופן עצמו עומד מתחת למילים, עם הדלת למופע המדויק
-  const told = `${doc.name || ""}\n${doc.description || ""}`, coded = useMemo(() => Boolean(cipherClue2029(told)), [told]);
+  const coded = useMemo(() => Boolean(cipherClue2029(told)), [told]);
   const words = (text, sum) => <ResearchText2029 text={text.replace(CODE, "")} numbers={known} sum={sum} live={linked} />;
   const list = (entries) => entries.map((value, i) => <React.Fragment key={value}>{i > 0 && ", "}<NumberLink2029 value={value} live={linked} className="rn29"><bdi>{value}</bdi></NumberLink2029></React.Fragment>);
   // אין תמונה בלי טקסט: כשלא נכתב תיאור, מוצג מה שכתוב בתמונה עצמה, ונאמר שזה מקורו. החלק שאחרי "תיאור:" הוא תיאור אוטומטי ואינו מוצג.

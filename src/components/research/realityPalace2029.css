@@ -39,7 +39,7 @@
 .tr29 .tp29-more a:hover{text-decoration:none}
 .tp29-more b{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:1px solid color-mix(in srgb,var(--r29-gold) 62%,transparent);font:700 16px/1 var(--s29-font-numeric);color:var(--r29-gold-ink)}
 .tp29-more b[data-long]{font-size:13px}
-.tp29-more b[data-huge]{font-size:10px}
+.tp29-more b[data-huge]{width:auto;min-width:46px;padding:0 10px;border-radius:999px}
 .tp29-more a:is(:hover,:focus-visible) b{background:color-mix(in srgb,var(--r29-gold) 16%,transparent)}
 .tp29-more small{max-width:64px;font-size:12px;text-align:center}
 .tp29-more button{align-content:center}
