@@ -1,0 +1,61 @@
+/* Royal Journeys · the Grove (337). Loaded with its lazy module only; the journeys surface's own tokens (journeys2029.css). */
+.jg{display:grid;gap:12px;padding:0}
+.jg-head{display:flex;align-items:center;gap:8px}
+.jg-head h2{margin:0;font-family:var(--j29-display);font-size:clamp(20px,5vw,26px);font-weight:700}
+
+.jg-num{display:inline-flex;gap:6px;align-items:center}
+.jg-num input{width:7.5em;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--j29-line);background:transparent;color:inherit;font:inherit}
+
+/* Seeds: the World's topics, strongest first, as a field of seeds; the picked ones take root below. */
+.jg-seedlist{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.jg-seed{display:inline-flex;align-items:baseline;gap:8px;max-width:100%;min-height:44px;padding:8px 14px;border-radius:22px 22px 22px 6px;
+  border:1px solid var(--j29-line);background:color-mix(in oklab,var(--j29-surface) 92%,var(--j29-accent));color:inherit;font:inherit;text-align:start;cursor:pointer;
+  animation:jg-sprout .5s calc(var(--i,0)*35ms) both}
+.jg-seed b{font-family:var(--j29-display);color:var(--j29-accent);font-variant-numeric:tabular-nums}
+.jg-seed span{overflow-wrap:anywhere}
+.jg-seed small{color:var(--j29-soft);font-size:12px}
+.jg-seed[aria-pressed="true"]{border-color:var(--j29-accent);box-shadow:inset 0 0 0 1px var(--j29-accent)}
+.jg-ground{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:52px;padding:8px 10px;border-radius:14px;
+  border-top:2px solid color-mix(in oklab,var(--j29-accent) 45%,transparent);background:linear-gradient(color-mix(in oklab,#4a2a0c 34%,transparent),transparent)}
+.jg-root{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid var(--j29-accent);
+  background:transparent;color:inherit;font:inherit;cursor:pointer;max-width:100%}
+.jg-root b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:28ch}
+.jg-root i{font-style:normal;color:var(--j29-soft)}
+
+/* The tree: the trunk is the seed, each kind of material a branch as thick as what it holds, new leaves green. */
+.jg-trees{display:flex;flex-wrap:wrap;gap:6px}
+.jg-tree{width:100%;max-width:520px;margin-inline:auto;display:block;overflow:visible}
+.jg-trunk{fill:none;stroke:#8a5a22;stroke-width:16;stroke-linecap:round}
+.jg-branch path{fill:none;stroke:color-mix(in oklab,#a86f28 70%,var(--j29-accent));stroke-linecap:round;animation:jg-grow .7s calc(var(--i)*60ms) both}
+.jg-branch[data-status="waiting"] path{stroke:var(--j29-line);stroke-dasharray:4 6;animation:none}
+.jg-branch[data-status="empty"] path{opacity:.5}
+.jg-leaf{fill:color-mix(in oklab,var(--j29-accent) 80%,#fff 0%);opacity:.85}
+.jg-leaf[data-new]{fill:#5fbf7f}
+.jg-leaf[data-on]{fill:var(--j29-accent);stroke:var(--j29-ink);stroke-width:1.5;opacity:1}
+.jg-tag{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;height:34px;padding:0 10px;border-radius:999px;
+  border:1px solid var(--j29-line);background:var(--j29-surface);color:inherit;font:600 12.5px/1 var(--j29-body);cursor:pointer}
+.jg-tag b{color:var(--j29-accent);font-variant-numeric:tabular-nums}
+.jg-branch[data-status="waiting"] .jg-tag{color:var(--j29-soft)}
+.jg-plate{fill:var(--j29-surface);stroke:var(--j29-accent)}
+.jg-plate-t{fill:var(--j29-accent);font:700 15px var(--j29-display);text-anchor:middle}
+
+.jg-leaves{display:grid;gap:10px}
+.jg-leaves header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.jg-leaves h3{margin:0;font-family:var(--j29-display);font-size:19px}
+.jg-leaves ul,.jg-buds{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.jg-leafrow{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:14px;border:1px solid var(--j29-line);cursor:pointer}
+.jg-leafrow[data-on]{border-color:var(--j29-accent);background:color-mix(in oklab,var(--j29-accent) 9%,transparent)}
+.jg-leafrow input{margin-top:5px;accent-color:var(--j29-accent);inline-size:18px;block-size:18px;flex:none}
+.jg-buds li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px;border-radius:14px;border:1px solid var(--j29-line)}
+.jg-meta{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:3px;color:var(--j29-soft);font-size:12.5px}
+.jg-time{padding:0 8px;border-radius:999px;border:1px solid var(--j29-line)}
+.jg-time[data-time="now"]{color:var(--j29-accent);border-color:color-mix(in oklab,var(--j29-accent) 55%,transparent)}
+.jg-where{color:#5aa6c8}
+.j29-chip[data-coverage="waiting"]{color:var(--j29-soft)}
+.j29-chip[data-coverage="live"]{color:#3fae7a;border-color:#3fae7a66}
+
+.jg-dock{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:8px;padding:10px 0 4px;background:linear-gradient(transparent,var(--j29-surface) 40%)}
+
+@keyframes jg-sprout{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes jg-grow{from{stroke-dasharray:0 400}to{stroke-dasharray:400 0}}
+@media (prefers-reduced-motion:reduce){.jg-seed,.jg-branch path{animation:none}}
