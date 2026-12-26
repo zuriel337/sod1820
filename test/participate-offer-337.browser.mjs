@@ -18,7 +18,7 @@ const EXPRESSION = "אור", NUMBER = `/2029/number/207?focus=${encodeURICompone
 const offer = (page, kind) => page.locator(`[data-soft-offer="${kind}"]`);
 const act = (page, id) => page.locator(`[data-action-id="${id}"]`);
 
-async function member({ width, palette, publicPage = true, kept = false }) {
+async function member({ width, palette, publicPage = true, kept = false, memory = null }) {
   const s = { state: emptyResearchState(), revision: 0, receipts: new Map(), events: [], writes: [], indexable: [] }, errors = [];
   const snap = () => ({ ...s.state, revision: s.revision });
   if (kept) { s.state = applyResearchOps(s.state, [{ kind: "item_upsert", bucket: "library", entity: { id: "phrase:" + EXPRESSION, type: "phrase", ref: EXPRESSION, title: EXPRESSION, link: "/gematria?q=x", metadata: { value: 207, method: "רגיל", methodLabel: "רגיל", expression: EXPRESSION } } }]); s.revision = 1; }
@@ -45,7 +45,7 @@ async function member({ width, palette, publicPage = true, kept = false }) {
     const session = await (await fx.auth.handle(new Request(`${SUPABASE}/auth/v1/token?grant_type=password`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: user.email, password: "fixture-password" }) }))).json();
     const context = await browser.newContext({ ignoreHTTPSErrors: true, locale: "he-IL", viewport: { width, height: width < 700 ? 844 : 900 }, isMobile: width < 700, hasTouch: width < 700, serviceWorkers: "allow" });
     await context.addCookies([{ name: "vb", value: "browser", domain: "sod1820.co.il", path: "/", secure: true }]);
-    await context.addInitScript(([sess, v]) => { if (window !== top) return; localStorage.setItem("sb-linswmnnkjxvweumprav-auth-token", JSON.stringify(sess)); localStorage.setItem("sod2029:theme-preset", v); localStorage.setItem("sod2029:theme-preset-seeded", "1"); }, [session, palette]);
+    await context.addInitScript(([sess, v, seed]) => { if (window !== top) return; if (seed && !localStorage.getItem("sod2029:soft-offer")) localStorage.setItem("sod2029:soft-offer", JSON.stringify(seed)); localStorage.setItem("sb-linswmnnkjxvweumprav-auth-token", JSON.stringify(sess)); localStorage.setItem("sod2029:theme-preset", v); localStorage.setItem("sod2029:theme-preset-seeded", "1"); }, [session, palette, memory]);
     const page = await context.newPage(); page.on("pageerror", e => errors.push(e.message));
     await page.goto(fx.origin + NUMBER, { waitUntil: "domcontentloaded" });
     await page.locator(".research337 [data-save-finding]").waitFor({ timeout: 40000 });
@@ -104,4 +104,24 @@ test("a number whose page is not public today is not offered", { timeout: 120000
 test("a finding that was already kept when the page opened asks nothing", { timeout: 120000 }, async () => {
   const { page, s, close } = await member({ width: 390, palette: "dark", kept: true });
   try { await page.waitForTimeout(9000); assert.equal(await page.locator("[data-soft-offer]").count(), 0); assert.equal(await offer(page, "participate").count(), 0); } finally { await close(); }
+});
+
+// The one decision (offerDecision2029.js) reads the visitor's own earlier answers in this browser: another offer within the day, a "not now" within the day, or an invitation already taken on this number rest the card;
+// a day later the same member is asked.
+const HOUR = 3600000;
+for (const [why, memory] of [["another offer was shown an hour ago", { last: ["save", Date.now() - HOUR] }], ['"not now" was answered an hour ago', { later: [Date.now() - HOUR] }], ["the invitation was already taken on this number", { took: ["207"] }]]) {
+  test(`a member who saved a finding is not invited when ${why}`, { timeout: 120000 }, async () => {
+    const { page, s, close } = await member({ width: 390, palette: "dark", memory });
+    try {
+      const asked = s.indexable.length;
+      await save(page).click(); await page.waitForTimeout(11000);
+      assert.equal(await page.locator("[data-soft-offer]").count(), 0, "nothing opens");
+      assert.equal(s.indexable.length, asked, "and nothing was even checked for it");
+      assert.deepEqual(s.writes, []);
+    } finally { await close(); }
+  });
+}
+test("a member whose last offer was shown more than a day ago is invited", { timeout: 120000 }, async () => {
+  const { page, close } = await member({ width: 390, palette: "dark", memory: { last: ["save", Date.now() - 25 * HOUR], later: [Date.now() - 25 * HOUR] } });
+  try { await save(page).click(); await offer(page, "participate").waitFor({ timeout: 30000 }); } finally { await close(); }
 });

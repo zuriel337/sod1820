@@ -17,7 +17,7 @@ export const SPACES = [
   { id: "cross", at: 3, room: "cross", title: "הצלבות", hint: "ביטויים עם אותו ערך", say: "ביטויים ששווים לנושא ביותר משיטה אחת, מתוך 1,265 ביטויים.", frame: "cross" },
   { id: "chapters", at: 4, room: "tanakh", title: "התנ״ך", hint: "929 פרקים וחלונות", say: "הפרקים שבהם זה כתוב, והפסוקים עצמם.", frame: "tanakh", stop: 6, enter: "לפרקים ולפסוקים" },
   { id: "cipher", at: 6, room: "cipher", title: HALL_ROOMS.cipher.title, badge: HALL_ROOMS.cipher.badge, hint: "דילוגי אותיות", say: "מחפשים את הנושא בדילוגי אותיות בתנ״ך." },
-  { id: "methods", at: 5, room: "methods", title: "16 שיטות", badge: HALL_ROOMS.trials.badge, hint: "מספר אהבת תורה", say: "שואלים על הנושא, משלבים שיטות, ורואים מה עמד בבדיקה ומה לא.", stop: 7, enter: "לשיטות ולתוצאות" },
+  { id: "methods", at: 5, room: "methods", title: "16 שיטות", badge: HALL_ROOMS.trials.badge, hint: "מספר אהבת תורה", say: "שואלים על הנושא, משלבים שיטות, ורואים מה עמד בבדיקה ומה לא.", stop: 7, enter: "לכל התוצאות" },
 ];
 export const PLACES = ["ההיכל", "השער", "חדר המחקר", "הערך", "הצורה", "המספר", "הפרקים", "האימות"], LAST_STOP = PLACES.length - 1;
 export const openSpaces = locks => SPACES.filter(s => roomOpen(s.room, locks));
