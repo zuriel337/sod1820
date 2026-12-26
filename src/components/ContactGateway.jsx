@@ -98,14 +98,16 @@ function ContactForm({ kind, initialText, pathname, contactContext, user, onDone
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
+  const [failed, setFailed] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const submit = async (event) => {
     event.preventDefault();
+    if (busy) return;
     /* Explicit contact insertion approved independently of account/newsletter. */
     const body = normalize(message);
-    if (!body) { setError("כתבו לנו כמה מילים כדי שנדע במה לעזור."); return; }
-    if (!idea && email.trim().length < 3) { setError("כדי שנוכל לחזור אליכם, הוסיפו אימייל."); return; }
+    if (!body) { setFailed(false); setError("כתבו לנו כמה מילים כדי שנדע במה לעזור."); return; }
+    if (!idea && email.trim().length < 3) { setFailed(false); setError("כדי שנוכל לחזור אליכם, הוסיפו אימייל."); return; }
     setBusy(true);
     setError("");
     try {
@@ -127,7 +129,8 @@ function ContactForm({ kind, initialText, pathname, contactContext, user, onDone
       });
       setSent(true);
     } catch {
-      setError("לא הצלחנו לשלוח כרגע. נסו שוב בעוד רגע.");
+      /* The outcome may be unknown (a lost reply), so it is stated as unconfirmed and never resent on its own. */
+      setFailed(true);
     } finally {
       setBusy(false);
     }
@@ -160,6 +163,11 @@ function ContactForm({ kind, initialText, pathname, contactContext, user, onDone
     {contactContext?.source_href ? <p className="sod29-contact-privacy" style={{ overflowWrap: "anywhere" }}>מקור הפנייה: <bdi dir="ltr">{contactContext.source_href}</bdi></p> : null}
     {PUBLIC_READING_RELEASE ? <div role="status"><p>אפשר להעתיק את הטיוטה ולשמור אותה אצלכם.</p><button type="button" className="sod29-action" onClick={async () => setCopied(await copyLink(message + (contactContext?.source_href ? `\n\n${contactContext.source_href}` : "")))}>{copied ? "הטיוטה הועתקה" : "העתקת הטיוטה"}</button></div> : null}
     {error ? <div className="sod29-contact-error" role="alert">{error}</div> : null}
+    {failed ? <section className="sod29-frame-state state-error r29">
+      <span className="sod29-frame-state-icon" aria-hidden="true">!</span>
+      <div role="alert"><strong>{busy ? "שולחים שוב…" : idea ? "לא הצלחנו לשלוח את הרעיון" : "לא הצלחנו לשלוח את הפנייה"}</strong><div>לא התקבל אישור שההודעה הגיעה. מה שכתבתם נשאר בטופס. בדקו את החיבור לאינטרנט ונסו שוב.</div></div>
+      <button className="r29-btn" type="button" data-contact-retry="true" aria-disabled={busy} onClick={submit}>{busy ? "שולח…" : "ניסיון נוסף"}</button>
+    </section> : null}
     <button className="sod29-action primary" type="submit" disabled={busy}>{busy ? "שולח…" : "שליחה"}</button>
   </form>;
 }
