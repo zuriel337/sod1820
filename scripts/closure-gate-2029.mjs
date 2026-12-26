@@ -26,6 +26,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, normalize, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { PLAN_FILE, planNotice } from "./lib/planFoundations2029.mjs";
 
 export const REPO = "zuriel337/sod1820";
 export const ABSORBED_HINT_PCT = 95;   // an indication that asks for review; never proof of replacement
@@ -924,8 +925,14 @@ function loadState(argv) {
   if (file) { const s = JSON.parse(readFileSync(file, "utf8")); const wl = arg(argv, "--worklog"); if (wl) { const r = readWorklog(wl); s.rows = r.rows; s.worklogAt = r.at || null; s.exportMeta = r.meta || null; s.exportProblem = r.integrity === "mismatch" ? "ייצוא היומן פגום" : null; } else if (!("rows" in s)) s.rows = null; return s; }
   return readLiveState({ worklogFile: arg(argv, "--worklog") });
 }
+// The open foundations of the canonical plan, as they are on main (ZURIEL 26.12.2026). Report only.
+function planReminder() {
+  for (const ref of [`origin/main:${PLAN_FILE}`, `HEAD:${PLAN_FILE}`]) { try { const lines = planNotice(run("git", ["show", ref])); if (lines.length) return lines; } catch { /* not here: nothing to remind */ } }
+  return [];
+}
 function printBoard(e) {
   console.log(`שער סגירה · main ${e.main} · ייצור ${e.production?.sha?.slice(0, 9) || "לא נקרא"}${e.production ? (e.production.verified ? " (קנרית עברה)" : " (קנרית לא אומתה)") : ""} · ${e.items.length} פריטי עבודה · יומן: ${e.worklogOk ? "נקרא" : "לא נקרא (COORDINATION_UNVERIFIED)"}`);
+  for (const line of planReminder()) console.log(line);
   if (e.freeze.active) console.log(`הקפאה פעילה מ־${e.freeze.since}: אין פתיחת עבודה חדשה שאינה חיונית.`);
   for (const k of Object.keys(CLASSES)) {
     const list = e.items.filter(i => i.cls === k); if (!list.length) continue;
