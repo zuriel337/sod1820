@@ -14,7 +14,7 @@ process.chdir(fileURLToPath(new URL("../", import.meta.url)));
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trimEnd();
 const sha = git("rev-parse", "HEAD");
 const env = process.env;
-const branch = "claude/royal-community-337-clean-1798160000";
+const branch = "claude/remez-preview-337-1798336000";
 if (env.VERCEL || env.VERCEL_ENV || env.VERCEL_TARGET_ENV) {
   const status = git("status", "--porcelain", "--untracked-files=no");
   const materialized = status === " M vercel.json" && isDeepStrictEqual(
@@ -25,7 +25,7 @@ if (env.VERCEL || env.VERCEL_ENV || env.VERCEL_TARGET_ENV) {
     || !/^sod1820-[a-z0-9]+-sod1820-s-projects\.vercel\.app$/.test(env.VERCEL_URL)
     || (status && !materialized)) throw Error("unrecognized preview source or environment");
 } else if (git("branch","--show-current") !== branch || process.argv[2] !== "--local") throw Error("local review only");
-console.log("Royal Community gateway · private mobile review", sha);
+console.log("Kehilat HaRemez · private review", sha);
 for (const script of ["test-legacy-retired", "test-one-tree-content-contract"]) {
   execFileSync(process.execPath, ["scripts/" + script + ".mjs"], { stdio: "inherit" });
 }
@@ -45,6 +45,8 @@ await build({ define: {
   "import.meta.env.VITE_ROYAL_HERE_REVIEW": '"owner-only"',
   "import.meta.env.VITE_ROYAL_REVIEW_HOST": JSON.stringify(env.VERCEL_URL || ""),
   "import.meta.env.VITE_GA_ID": '""',
+  // קהילת הרמז (337, 26.12.2026): the preview-only scope of the chat component (?scope=remez) and the switch between the two communities. Only this isolated review build has it.
+  "import.meta.env.VITE_REMEZ_PREVIEW": '"true"',
 }, build: { outDir:"dist", emptyOutDir:true, manifest:true } });
 execFileSync(process.execPath, ["scripts/test-2029-shell-budget.mjs","--profile","public-reading","--dist","dist"], {stdio:"inherit"});
 const out = "preview-community-gateway-337/dist/";

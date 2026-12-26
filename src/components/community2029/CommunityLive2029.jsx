@@ -15,6 +15,7 @@ import { useCommunityTyping2029 } from "./useCommunityTyping2029.js";
 import { PUBLIC_READING_PRODUCTION_ARTIFACT, PUBLIC_READING_RELEASE } from "../../lib/publicReadingRelease2029.js";
 import { communityActionsLocked, publicLaunchActionsLocked } from "../../lib/publicLaunch2029.js";
 import { appendCommunityAttachments, COMMUNITY_ATTACHMENT_ACCEPT, COMMUNITY_ATTACHMENT_MAX_FILES, uploadCommunityAttachment, validateCommunityAttachment } from "../../lib/community/communityAttachments.js";
+import { remezScopeOf, withRemezScope } from "../../lib/community/communityRemezScope2029.js";
 import { applySeo } from "../../lib/seo.js";
 import { COMMUNITY_CHAT_SEO_TITLE } from "../../lib/research/communityChatSeo2029.js";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
@@ -208,7 +209,7 @@ function LiveMessage({ row: sourceRow, onReply, accountProfiles, showSource = fa
       <button type="button" className="sod29-community-text-action" onClick={() => guestReview.review(sourceRow.id, "approve")}>אישור</button>
       <button type="button" className="sod29-community-text-action" onClick={() => guestReview.review(sourceRow.id, "hide")}>הסתרה</button></div> : null}
     <div className="sod29-community-author"><LiveAuthor row={row} accountProfiles={accountProfiles} formatDate={formatDate} linkAuthor={linkAuthor} portrait={portrait} /></div>
-    {row.postLink ? <p className="sod29-community-from-post"><Link to={row.postLink.href}>מתוך הפוסט: {row.postLink.title} ←</Link></p> : null}
+    {row.postLink?.label ? <p className="sod29-community-from-post"><Link to={row.postLink.href}>מתוך {row.postLink.label}: {row.postLink.title} ←</Link></p> : row.postLink ? <p className="sod29-community-from-post"><Link to={row.postLink.href}>מתוך הפוסט: {row.postLink.title} ←</Link></p> : null}
     {row.editedAt ? <p className="sod29-community-edited">נערך · {bilingualDateLabel(row.editedAt) || "תאריך לא זמין"}</p> : null}
     {showSource ? <div className="sod29-community-activity-source">{sourceLabels[row.origin] || "תרומה"}{row.parentId ? " · תגובה" : ""}</div> : null}
     {showSource && row.title && row.title !== row.body ? <h4 className="sod29-community-activity-title" dir="auto">{row.title}</h4> : null}
@@ -470,6 +471,10 @@ export default function CommunityLive2029({ statistics, leadingContent = null, t
   const actionsLocked = communityActionsLocked(isAdmin);
   const location = useLocation(), navigate = useNavigate();
   const [params] = useSearchParams();
+  // קהילת הרמז (preview build only): the same chat over the same threads, the feed read from the places of the site. Dead code in every other build.
+  const remez = import.meta.env.VITE_REMEZ_PREVIEW === "true" && remezScopeOf(params);
+  const readFeed = useCallback(args => import.meta.env.VITE_REMEZ_PREVIEW === "true" && remez
+    ? import("../../lib/community/communityRemezFeed2029.js").then(module => module.fetchRemezArchivePage(args)) : fetchCommunityArchivePage(args), [remez]);
   const readingLocation = useRef({ params, hash: location.hash });
   readingLocation.current = { params, hash: location.hash };
   const setParams = useCallback((next, options) => {
@@ -513,7 +518,7 @@ export default function CommunityLive2029({ statistics, leadingContent = null, t
   const fullThreadHref = communityChatHref(fullThreadParams, threadFocus ? `#message-${threadFocus.threadId}` : "");
   const [rows, setRows] = useState([]);
   const [nextOffset, setNextOffset] = useState(0);
-  const [total, setTotal] = useState(COMMUNITY_ARCHIVE_TOTAL);
+  const [total, setTotal] = useState(remez ? 0 : COMMUNITY_ARCHIVE_TOTAL);
   const [loading, setLoading] = useState(true);
   const [feedSettled, setFeedSettled] = useState(false);
   const [error, setError] = useState("");
@@ -688,7 +693,7 @@ export default function CommunityLive2029({ statistics, leadingContent = null, t
     const read = (async () => {
       if (previousRead) await previousRead.catch(() => {});
       if (request !== streamRequestRef.current) return null;
-      return fetchCommunityArchivePage({ deferPostLinks: true, offset, limit: COMMUNITY_FEED_PAGE_SIZE, sort: fetchSort });
+      return readFeed({ deferPostLinks: true, offset, limit: COMMUNITY_FEED_PAGE_SIZE, sort: fetchSort });
     })();
     feedReadRef.current = read;
     try {
@@ -708,7 +713,7 @@ export default function CommunityLive2029({ statistics, leadingContent = null, t
       setNextOffset(page.nextOffset);
       if (page.count != null) setTotal(page.count);
       void loadThreadTotals(page.rows, () => request === streamRequestRef.current);
-      loadedFeedSort.current = fetchSort;
+      loadedFeedSort.current = fetchSort + (remez ? "|remez" : "");
     } catch {
       if (request !== streamRequestRef.current) return;
       setError("לא הצלחנו לטעון את השיחות כרגע.");
@@ -716,7 +721,7 @@ export default function CommunityLive2029({ statistics, leadingContent = null, t
       if (feedReadRef.current === read) feedReadRef.current = null;
       if (request === streamRequestRef.current) { setLoading(false); setFeedSettled(true); }
     }
-  }, [fetchSort, loadThreadTotals]);
+  }, [fetchSort, loadThreadTotals, readFeed]);
 
   useEffect(() => {
     if (!feedSettled || !(window.location.hash === "#legacy-chat" || /spot_?im|openweb/i.test(window.location.search))) return undefined;
@@ -729,11 +734,11 @@ export default function CommunityLive2029({ statistics, leadingContent = null, t
   useEffect(() => {
     // ResearchProvider replaces its pending subtree when the principal resolves.
     // Keep the loading shell, but never mount actionable rows in that disposable tree.
-    if (authLoading || memberId || claimId || hasThreadRequest || loadedFeedSort.current === fetchSort && loadedPublishedFeedRefresh.current === publishedFeedRefresh) return;
+    if (authLoading || memberId || claimId || hasThreadRequest || loadedFeedSort.current === fetchSort + (remez ? "|remez" : "") && loadedPublishedFeedRefresh.current === publishedFeedRefresh) return;
     loadedPublishedFeedRefresh.current = publishedFeedRefresh;
     loadPage(0, true);
     return () => { streamRequestRef.current++; };
-  }, [authLoading, loadPage, memberId, claimId, fetchSort, hasThreadRequest, publishedFeedRefresh]);
+  }, [authLoading, loadPage, memberId, claimId, fetchSort, hasThreadRequest, publishedFeedRefresh, remez]);
   useEffect(() => {
     setFocusedThread(null);
     if (authLoading) return undefined;
@@ -770,7 +775,7 @@ export default function CommunityLive2029({ statistics, leadingContent = null, t
       const current = feedStateRef.current;
       if (current.loading || current.sending || !current.rows.length || feedReadRef.current) return;
       const request = streamRequestRef.current;
-      const read = fetchCommunityArchivePage({ limit: COMMUNITY_FEED_PAGE_SIZE, sort: fetchSort });
+      const read = readFeed({ limit: COMMUNITY_FEED_PAGE_SIZE, sort: fetchSort });
       feedReadRef.current = read;
       try {
         const page = await read;
@@ -801,7 +806,7 @@ export default function CommunityLive2029({ statistics, leadingContent = null, t
       } finally { if (feedReadRef.current === read) feedReadRef.current = null; }
     }});
     return () => { active = false; stop(); };
-  }, [fetchSort, memberId, claimId, cardId, hasThreadRequest, loadThreadTotals]);
+  }, [fetchSort, memberId, claimId, cardId, hasThreadRequest, loadThreadTotals, readFeed]);
   // Same title and description the server sends, so the tab and what a crawler renders match. The bare page was indexed and
   // brings search traffic, so it stays indexable; any query string (thread, member, search...) is a variant and stays out.
   useEffect(() => { applySeo({ fullTitle: COMMUNITY_CHAT_SEO_TITLE, title: "צ'אט הקהילה", description: "שיחות, שאלות וגילויים בקהילת SOD1820.", path: canonicalPath, noindex: location.search !== "" }); }, [canonicalPath, location.search]);
@@ -1090,15 +1095,19 @@ export default function CommunityLive2029({ statistics, leadingContent = null, t
   onlinePresenceHolder.current = onlineIds;
   staffIdsHolder.current = staffIds;
   verifiedIdsHolder.current = verifiedIds;
-  const summary = statistics ?? <div className="sod29-community-intro-meta sod29-community-intro-count"><span>הודעות בקהילה ובארכיון</span><ConversationCount /></div>;
+  const summary = remez ? <div className="sod29-community-intro-meta sod29-community-intro-count"><span>שיחות מהאתר בקהילת הרמז</span><b>{total}</b></div> : statistics ?? <div className="sod29-community-intro-meta sod29-community-intro-count"><span>הודעות בקהילה ובארכיון</span><ConversationCount /></div>;
   return <Sod2029Shell surface="community" title="הקהילה" introVariant="none" pageOwnsEmblem status="קהילה" symbol="◎">
     {!memberId ? leadingContent : null}
     <main id="community-new-chat" className={`sod29-community sod29-community--artwork${!memberId && !claimId ? " sod29-community--full" : ""}`} data-community-mode="connected-preview" dir="rtl" style={{ "--community-input": `color-mix(in srgb, ${palette.cardRaised} 94%, ${palette.accentText})`, "--community-discovery": palette.accentDiscovery, "--community-depth": palette.accentSecondary, "--community-warm": palette.warmAccent, "--community-success": palette.successText, "--community-action-fill": palette.accentBtn, "--community-danger": palette.dangerText }}>
       {claimId ? actionsLocked ? <FrameState kind="empty" title="קישור החשבון הישן עדיין אינו זמין"><p>ההודעות הציבוריות נשמרו לקריאה. קישור חשבונות דורש את פעולות החשבון הקיימות ואינו פעיל בגרסה זו.</p><Link to={threadReturnHref}>חזרה לשיחות</Link></FrameState> : <LegacyAccountClaim key={claimId} contributorId={claimId} palette={palette} /> : null}
       {!memberId && !claimId ? <header className="sod29-community-intro sod29-page-intro" data-intro-variant="compact">
         <span className="sod29-community-intro-emblem" aria-hidden="true"><NavigationIcon2029 name="community" size={36} /></span>
-        <h1>צ'אט הקהילה</h1>
-        <p>שיחות, שאלות וגילויים, פתוח לכולם.</p>
+        <h1>{remez ? "קהילת הרמז" : "צ'אט הקהילה"}</h1>
+        <p>{remez ? "החידושים והדיונים מכל רחבי האתר: כל תגובה לצופן, לספר, למספר, לפוסט או למסע, באותו שרשור ובאותה זהות, עם קישור למקום שבו נכתבה." : "שיחות, שאלות וגילויים, פתוח לכולם."}</p>
+        {import.meta.env.VITE_REMEZ_PREVIEW === "true" ? <nav className="sod29-community-doors" aria-label="שתי הקהילות">
+          <Link to={communityChatHref(withRemezScope(params, false))} aria-current={remez ? undefined : "page"}>צ׳אט הקהילה</Link>
+          <Link to={communityChatHref(new URLSearchParams({ scope: "remez" }))} aria-current={remez ? "page" : undefined}>קהילת הרמז</Link>
+        </nav> : null}
         <span className="sod29-community-intro-rule" aria-hidden="true" />
         {!hasThreadRequest ? summary : null}
         <details className="sod29-community-head-menu">
@@ -1123,7 +1132,7 @@ export default function CommunityLive2029({ statistics, leadingContent = null, t
         <CommunityTreeHints2029 hints={treeHints} />
         {canModerateGuests && user ? <Suspense fallback={null}><CommunityNetBlocksPanel2029 version={moderationVersion} onChanged={onModerationChanged} /></Suspense> : null}
         {messageActions.principalKey && messageActions.state === "unavailable" ? <p role="status">אפשרויות העריכה אינן זמינות כרגע. <button type="button" className="sod29-community-secondary" onClick={messageActions.retry}>ניסיון נוסף</button></p> : null}
-        {!actionsLocked ? placeComposer(<section className="sod29-community-composer" data-compact={compactComposer} data-expanded={composerOpen} aria-label="כתיבת הודעה">
+        {remez ? <p className="sod29-community-doors-note">כותבים תגובה במקום עצמו (מספר, פוסט, ספר, נושא או מסע). כאן משיבים בשרשור, מסמנים לייק ומשתפים.</p> : !actionsLocked ? placeComposer(<section className="sod29-community-composer" data-compact={compactComposer} data-expanded={composerOpen} aria-label="כתיבת הודעה">
           <label className={compactComposer ? "sod29-community-sr-only" : undefined} htmlFor="community-live-draft">מה תרצו לשתף?</label>
           {replyTo ? <div className="sod29-community-reply-target"><span>תשובה ל{replyTo.authorName}</span><button type="button" onClick={() => setReplyTo(null)}>ביטול תשובה</button></div> : null}
           <div className={compactComposer ? "sod29-community-compose-row" : undefined}>
@@ -1166,7 +1175,7 @@ export default function CommunityLive2029({ statistics, leadingContent = null, t
           {focusedThreadState === "not_found" ? <FrameState kind="empty" title="השיחה אינה זמינה"><p>ייתכן שהשיחה אינה ציבורית או שהוסרה.</p></FrameState> : null}
           {focusedThread && threadFocus && focusedThread.id === threadFocus.threadId ? <LiveThread key={`${focusedThread.id}:${threadFocus.path.join(",")}`} row={focusedThread} accountProfiles={visibleAccountProfiles} onReply={actionsLocked ? undefined : startReply} replyCounts={replyCounts} onRepliesLoaded={onRepliesLoaded} refreshToken={threadRefresh} focusPath={threadFocus.path} messageActions={messageActions} newReplies={reading.updates[focusedThread.id]} threadTotal={threadTotals[focusedThread.id]} onReplyCountKnown={onReplyCountKnown} /> : null}
         </section> : <>
-          <div className="sod29-community-stream-tools"><label className="sod29-community-search"><span className="sod29-community-sr-only">חיפוש בכל השיחות והתגובות</span><input type="search" value={query} maxLength={COMMUNITY_SEARCH_MAX_LENGTH} onChange={(event) => setQuery(event.target.value)} placeholder="חיפוש בכל השיחות והתגובות" /></label>
+          <div className="sod29-community-stream-tools">{remez ? null : <label className="sod29-community-search"><span className="sod29-community-sr-only">חיפוש בכל השיחות והתגובות</span><input type="search" value={query} maxLength={COMMUNITY_SEARCH_MAX_LENGTH} onChange={(event) => setQuery(event.target.value)} placeholder="חיפוש בכל השיחות והתגובות" /></label>}
           <section className="sod29-community-feed-controls" aria-label="סידור וסינון השיחות" aria-describedby="community-search-scope">
             <div className="sod29-community-feed-controls-top">
               <label className="sod29-community-sort sod29-community-stream-sort"><span className="sod29-community-sr-only">סדר לפי</span><select value={sort} aria-describedby="community-search-scope" onChange={event => {
