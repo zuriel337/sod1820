@@ -1,5 +1,6 @@
 // Real Chromium, loopback only. A page that records itself in every way the site does (page fetch, keepalive, beacon on leaving, a request made by the
 // service worker, an outside meter) is opened twice: the ordinary context proves that the records do arrive, the site-check context that none does.
+// As on the live site, the worker carries the page's records and answers "denied" itself when its request fails.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -21,9 +22,11 @@ const page = `<!doctype html><title>x</title><h1>content</h1><script type="modul
   document.title = (await (await fetch('${RPC}number_reader', { method: 'POST', body: '{}' })).text()) + ' ready';
 </script>`;
 const worker = `addEventListener('install', () => skipWaiting()); addEventListener('activate', event => event.waitUntil(clients.claim()));
-addEventListener('fetch', event => { if (event.request.url.endsWith('/from-worker')) event.respondWith(fetch('${RPC}ingest_event?from=worker', { method: 'POST', body: '{}' }).then(() => new Response('ok'), () => new Response('ok'))); });`;
+addEventListener('fetch', event => { if (/rpc\\/(?:ingest_event|track_visit)(?:\\?|$)/.test(event.request.url)) event.respondWith(fetch(event.request).catch(() => new Response('denied', { status: 403 })));
+  if (event.request.url.endsWith('/from-worker')) event.respondWith(fetch('${RPC}ingest_event?from=worker', { method: 'POST', body: '{}' }).then(() => new Response('ok'), () => new Response('ok'))); });`;
 
-async function visit(open) {
+// `until`: the browser may drop or delay a beacon sent on leaving, so the control leaves pages until every expected record has arrived.
+async function visit(open, until = () => true) {
   const received = [];
   const server = http.createServer((request, response) => {
     if (request.url.startsWith(RPC)) received.push(request.url.slice(RPC.length));
@@ -36,7 +39,8 @@ async function visit(open) {
   try {
     const { context, measurement } = await open(browser);
     const tab = await context.newPage();
-    for (const path of ['/', '/next']) {
+    for (let i = 0; i < 2 || (i < 12 && !until(received)); i++) {
+      const path = i % 2 ? '/next' : '/';
       await tab.goto(`http://127.0.0.1:${server.address().port}${path}`);
       await tab.waitForFunction(() => document.title.endsWith('ready'));
       assert.equal(await tab.title(), 'answer ready', 'a read the page needs is answered');
@@ -53,8 +57,9 @@ async function visit(open) {
 const records = received => received.filter(name => !name.startsWith('number_reader'));
 
 test('control: in an ordinary context the same page is recorded, by the page, on leaving and by the service worker', async () => {
-  const { received } = await visit(async browser => ({ context: await browser.newContext() }));
-  for (const name of ['track_visit', 'ingest_event', 'link_identity', 'log_search_2029', 'ingest_event?from=beacon', 'ingest_event?from=leaving', 'ingest_event?from=worker']) assert.ok(received.includes(name), name);
+  const expected = ['track_visit', 'ingest_event', 'link_identity', 'log_search_2029', 'ingest_event?from=beacon', 'ingest_event?from=leaving', 'ingest_event?from=worker'];
+  const { received } = await visit(async browser => ({ context: await browser.newContext() }), got => expected.every(name => got.includes(name)));
+  for (const name of expected) assert.ok(received.includes(name), name);
 });
 
 test('a site-check visit is recorded nowhere, and the reads of the page still work', async () => {
@@ -62,6 +67,16 @@ test('a site-check visit is recorded nowhere, and the reads of the page still wo
   assert.deepEqual(records(received), []);
   assert.equal(received.filter(name => name === 'number_reader').length, 2);
   assert.ok(measurement.blocked >= 10, `stopped ${measurement.blocked}`); // five recording requests on each of the two pages
-  assert.equal(measurement.delivered, 0);
+  assert.equal(measurement.delivered, 0, "the worker's own answer to a stopped record is not a record");
   assert.equal(reportMeasurement('visit', measurement), false);
+});
+
+test('a record that does get through is counted and fails the check, the page\'s and the worker\'s alike', async () => {
+  const open = passing => async browser => { const opened = await openSiteCheckContext(browser); await opened.context.route(url => passing.test(url.href), route => route.continue()); return opened; };
+  for (const passing of [/link_identity/, /ingest_event\?from=worker/, /track_visit/]) {
+    const { received, measurement } = await visit(open(passing));
+    assert.ok(records(received).length > 0 && records(received).every(name => passing.test(name)), records(received).join());
+    assert.equal(measurement.delivered, records(received).length, String(passing));
+    assert.equal(reportMeasurement(`leak ${passing.source}`, measurement), true);
+  }
 });
