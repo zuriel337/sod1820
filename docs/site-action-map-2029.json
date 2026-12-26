@@ -3743,7 +3743,6 @@
     "שתף כתמונה",
     "תלת־ממד",
     "תצוגה ונגישות",
-    "→",
     "✦ רזיאל · תסביר לי",
     "✦ שאל את רזיאל"
    ],
@@ -5669,7 +5668,6 @@
     "שתף כתמונה",
     "תלת־ממד",
     "תצוגה ונגישות",
-    "→",
     "✦ רזיאל · תסביר לי",
     "✦ שאל את רזיאל"
    ],
@@ -5898,7 +5896,6 @@
     "שתף כתמונה",
     "תלת־ממד",
     "תצוגה ונגישות",
-    "→",
     "✦ שאל את רזיאל"
    ],
    "tests": [
@@ -6761,7 +6758,6 @@
     "שתף כתמונה",
     "תלת־ממד",
     "תצוגה ונגישות",
-    "→",
     "✦ רזיאל · תסביר לי",
     "✦ שאל את רזיאל"
    ],
@@ -11113,8 +11109,8 @@
     "test/community-message-actions-2029.browser.py",
     "test/community1187-loading.browser.cjs",
     "test/follow-center-data-2029.browser.py",
-    "test/notification-prefs-guest-member-split.test.mjs",
-    "test/personal-replies-community-2029.browser.py"
+    "test/m0d-world-candidate-visible.browser.mjs",
+    "test/notification-prefs-guest-member-split.test.mjs"
    ]
   },
   "posts_by_number_strict": {
@@ -11564,7 +11560,9 @@
    ],
    "tests": [
     "test/public-reading-analytics-worker.test.mjs",
-    "test/search-log-2029.test.mjs"
+    "test/search-log-2029.test.mjs",
+    "test/site-check-measurement-isolation-337.browser.mjs",
+    "test/site-check-paths-2029.test.mjs"
    ]
   },
   "fn_name_in_tanach": {
@@ -12435,7 +12433,7 @@
    "routesWithAnyTest": 9,
    "rpcs": 38,
    "tableWrites": 31,
-   "buttonLabels": 266
+   "buttonLabels": 262
   },
   "world-library": {
    "routes": 13,

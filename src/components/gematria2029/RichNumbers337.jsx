@@ -1,10 +1,12 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useKeptList337, useLeave337 } from "./calculatorLeave337.js";
 import "./richNumbers337.css";
 
 // One thin button beside the calculator's statistics. Nothing is read, and no code of the reader is loaded, until it is pressed.
-export default function RichNumbers337() {
-  const [open, setOpen] = useState(false);
+export default function RichNumbers337({ point }) {
+  const leave = useLeave337(point);
+  const [open, setOpen] = useKeptList337("rich");
   const [state, setState] = useState({ status: "idle", list: [] });
 
   const load = () => {
@@ -13,6 +15,8 @@ export default function RichNumbers337() {
       .then(([rich, db]) => rich.readRichNumbers2029(db.supabase))
       .then(list => setState({ status: "ready", list }), () => setState({ status: "error", list: [] }));
   };
+  // An open list stays open when the reader comes back to this address.
+  useEffect(() => { if (open && state.status === "idle") { load(); } }, []);
   const toggle = () => {
     if (!open && (state.status === "idle" || state.status === "error")) load();
     setOpen(!open);
@@ -28,7 +32,7 @@ export default function RichNumbers337() {
           {state.status === "ready" ? (
             <ol aria-label="הערכים עם הכי הרבה מילים במאגר">
               {state.list.map(item => (
-                <li key={item.n}><Link to={"/number/" + item.n}><b>{item.n.toLocaleString("he-IL")}</b><small>{item.words.toLocaleString("he-IL")} מילים</small></Link></li>
+                <li key={item.n}><Link to={"/number/" + item.n} onClick={event => leave(event, "/number/" + item.n)}><b>{item.n.toLocaleString("he-IL")}</b><small>{item.words.toLocaleString("he-IL")} מילים</small></Link></li>
               ))}
             </ol>
           ) : null}

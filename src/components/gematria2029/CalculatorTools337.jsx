@@ -29,7 +29,7 @@ function useWrite337(expression, label, value) {
   return [write, note];
 }
 
-const note337 = note => note && <p role="status">{note} <Link to="/community/chat">לקהילה ←</Link></p>;
+const note337 = note => note && <p role="status">{note} <Link to="/community/chat">לקהילה</Link></p>;
 
 // ZURIEL 25.12.2026: in the quick calculator, one low row instead of a button on a line of its own. Each button is the
 // existing mechanism: the full calculator, the community draft, the number page, the hall and the royal share sheet.
@@ -64,6 +64,6 @@ export default function CalculatorTools337({ expression, methodKey, label, value
     </div>
     {note337(note)}
     {/* ZURIEL 26.12.2026: every figure of the calculator on one line. */}
-    <div className="stats337row"><RoyalGaugeSlot2029 inline screen="calculator"/><RichNumbers337/><CalculatorCommunity337/></div>
+    <div className="stats337row"><RoyalGaugeSlot2029 inline screen="calculator"/><RichNumbers337 point={point}/><CalculatorCommunity337 point={point}/></div>
   </nav>;
 }

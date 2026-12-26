@@ -4,6 +4,7 @@ import { EquationLine } from "./MethodStructure2029.jsx";
 import HebrewGlyph2029 from "./HebrewGlyph2029.jsx";
 import { StageOperandContext, GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
+import StepArrow2029 from "../experience2029/StepArrow2029.jsx";
 import React, { lazy, Suspense, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { buildWordLetterAnatomySpecs, HEBREW_LETTER_NAMES_ENGINE_DEFAULT } from "../../lib/spatial/hebrewLetterAnatomy.js";
 import { compileMistaterSceneV1, resolveSceneSocketWorld, resolveSceneWorldPosition, resolveSceneTraceValue } from "../../lib/spatial/semanticSceneCompiler.js";
@@ -206,7 +207,7 @@ function MiluiStage({
     <div className="sod29-spatial-method-stage__head">
       <div>
         <span>{methodKey} · עומק שכבות</span>
-        <strong>אות → שם האות → ערך → סכום</strong>
+        <strong>אות ← שם האות ← ערך ← סכום</strong>
         <small>בחרו אות כדי לראות את שמה המלא ואת תרומתה לסכום.</small>
       </div>
       <div className="sod29-spatial-method-stage__result">
@@ -249,12 +250,12 @@ function MiluiStage({
       <div className="sod29-spatial-method-stage__orb" aria-hidden="true"><i /></div>
       <div>
         <span>אות {focus.position}</span>
-        <strong>{focus.token} <em>→</em> {focus.spelling} <em>→</em> {focus.value}</strong>
+        <strong>{focus.token} <em>←</em> {focus.spelling} <em>←</em> {focus.value}</strong>
         {focus.secondSpelling ? <p>שכבה שנייה: {focus.secondSpelling}</p> : null}
         <p>סכום עד כאן: {focus.subtotal}</p>
       </div>
       <div className="sod29-spatial-method-stage__actions">
-        <button type="button" onClick={() => setFocusIndex((index) => (index + 1) % rows.length)}>האות הבאה ←</button>
+        <button type="button" onClick={() => setFocusIndex((index) => (index + 1) % rows.length)}>האות הבאה <StepArrow2029 to="next"/></button>
         {onRazielAction ? <button type="button" onClick={() => onRazielAction("explain_miluy_step", {
           kind: "miluy_step",
           methodKey,

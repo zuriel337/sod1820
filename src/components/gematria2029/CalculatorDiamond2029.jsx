@@ -21,6 +21,7 @@ import {Link} from 'react-router-dom'
 // ZURIEL 24.12.2026: the illuminated page (the approved picture). The method artwork and the engines are the product's own.
 import './calculatorIlluminated337.css'
 import './calculatorScroll337.css'
+import {useLeave337} from './calculatorLeave337.js'
 
 
 // The product's own colour families (calculatorDiamond2029.css). קדמי is labelled משולש, so it takes the triangle hue here.
@@ -205,6 +206,7 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
  const snapshot=()=>({...state,t:draft,m,style,quick,selection:pair?.selection||state.selection,
    scroll:(state.wide?root.current.firstElementChild:locationOf(root.current)).scrollTop,offset:panel.current?.getBoundingClientRect().top})
  useLayoutEffect(()=>{register.current=snapshot;return ()=>{register.current=null}})
+ const leave=useLeave337(snapshot,quick)
  const restore=useRef(initial)
  const [cols,setCols]=useState(3)
  const [size,setSize]=useState(readSize)
@@ -371,7 +373,7 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
      <div className="ways337">
       <button type="button" onClick={()=>open()}>דף המספר</button>
       <CalculatorHall337 expression={t} methodKey={m} label={caption} value={v} point={snapshot} quick={quick}/>
-      <Link to={numberWorldHref({value:v,kind:'findings'})}>עץ האחד</Link>
+      <Link to={numberWorldHref({value:v,kind:'findings'})} onClick={event=>leave(event,numberWorldHref({value:v,kind:'findings'}))}>עץ האחד</Link>
      </div>
      <div className="tools337">
       <button type="button" onClick={()=>patch({tab:'worlds'})}>שוות</button>
