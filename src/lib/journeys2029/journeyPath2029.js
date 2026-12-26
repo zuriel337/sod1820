@@ -62,7 +62,17 @@ const sameStation = (a, b) => a.entity_type === b.entity_type && a.entity_ref ==
  * Save the journey the reader is walking: a new one, or the next revision of one of theirs (pathId).
  * The store is the journeys store (local in a preview, remote through 14a on the site); stations already in it are not doubled.
  */
-export async function saveJourneyFromContext(store, context, { pathId = null, title = null } = {}) {
+export async function saveJourneyFromContext(store, context, { pathId = null, title = null, saveKey = null } = {}) {
+  // In the cloud the save is the provider's append of the steps still pending. A life-journey trace refuses the whole save:
+  // dropping it silently would hide from the reader that something private was about to be stored (the 14a rule).
+  if (store.appendFromContext) {
+    const pending = normalizeResearchContext(context)?.journey?.pendingSteps || [];
+    if (pending.some(isLifeStep)) return { ok: false, error: "life_journey_private" };
+    if (!pending.length) return pathId ? { ...(await store.latest(pathId)), unchanged: true } : { ok: false, error: "save_required" };
+    const latest = pathId ? await store.latest(pathId) : null;
+    if (pathId && !latest?.ok) return latest || { ok: false, error: "not_found" };
+    return store.appendFromContext(context, { pathId, expectedRevisionNo: latest?.revision_no ?? null, saveKey });
+  }
   const walked = stationsFromResearchContext(context);
   if (!walked.length) return { ok: false, error: "save_required" };
   if (!pathId) return store.create({ title: title || walked[0].label_key || "מסע", stations: walked });
@@ -76,6 +86,13 @@ export async function saveJourneyFromContext(store, context, { pathId = null, ti
 /** "המסעות שלי": every journey of the reader, never the life journey. */
 export async function myJourneys(store) {
   const r = await store.list();
+  // Until 14a's list_v1 is applied the cloud has no list; the latest journey still opens (resume_v1 with no id), honestly as one.
+  if (r?.error === "not_applied" && store.latest) {
+    const last = await store.latest(null);
+    if (!last?.ok || !last.steps?.length || last.steps.some(isLifeStep)) return { ok: true, partial: "list_not_applied", total: 0, items: [] };
+    return { ok: true, partial: "list_not_applied", total: 1, items: [{ path_id: last.path_id, revision_no: last.revision_no, station_count: last.steps.length,
+      title: last.representation?.label || last.steps[0]?.label_key || "המסע האחרון", life_journey: false }] };
+  }
   if (!r?.ok) return r;
   const items = r.items.filter((j) => !j.life_journey);
   return { ...r, total: items.length, items };
