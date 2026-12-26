@@ -1,0 +1,54 @@
+/* "עכשיו", the short head (ZURIEL 337, 25.12.2026): the living pulse, one line for the pinned message and one line for the order. The colours are the roles of the Royal layer. */
+.sod29-root.native-frame .sod29-frame-panel[data-panel-kind="now"] .sod29-frame-panel-title small{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
+.sod29-nowpub.is-royal.is-pulse337{gap:4px;grid-template-columns:minmax(0,1fr)}
+.is-pulse337 :is(.now337-pin,.now337-order)>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-block-size:44px;color:var(--s29-ink)}
+.is-pulse337 :is(.now337-pin,.now337-order)>summary::-webkit-details-marker{display:none}
+.is-pulse337 :is(.now337-pin,.now337-order)>summary:focus-visible,.now337-clear:focus-visible,.now337-stats:focus-visible{outline:2px solid var(--s29-focus-ring);outline-offset:1px;border-radius:8px}
+.is-pulse337 summary svg{flex:none;fill:none;stroke:var(--r29-gold);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.now337-pin>summary strong{min-inline-size:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 16px/1.3 var(--s29-font-ui,inherit)}
+.now337-pin>summary small{flex:none;margin-inline-start:auto;font-size:14px;color:var(--r29-gold-ink)}
+.now337-pin-mark{display:grid}
+.now337-bar{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px}
+.now337-order>summary{font:600 15px/1.3 var(--s29-font-ui,inherit)}
+.now337-order[open]{flex:1 0 100%}.now337-order[open]~.now337-state:not([data-busy]){display:none}.now337-order[open]>summary{color:var(--r29-gold-ink)}
+.now337-fold{display:grid;gap:8px;padding-block:0 12px;min-inline-size:0}
+.now337-clear{min-block-size:44px;padding:0;border:0;background:none;color:var(--s29-accent-text);font:600 15px/1.3 var(--s29-font-ui,inherit);cursor:pointer}
+.now337-stats{display:inline-flex;align-items:center;min-block-size:44px;font:600 15px/1.3 var(--s29-font-ui,inherit);color:var(--s29-accent-text);text-decoration:none}.now337-stats:hover{text-decoration:underline}
+.now337-state{margin-inline-start:auto;font-size:14px;color:var(--s29-muted)}
+.is-pulse337 .sod29-nowpub-status:empty{display:none}
+/* The three channels stand in the head of the sheet, in the place of a title that only repeated the lit button of the bar. Phone and tablet; the name of the dialog stays "עכשיו".
+   When something else opens the sheet (the story strip, the tree), the channels keep their own line. */
+@media (max-width:760px){
+  .sod29-root.native-frame .sod29-frame-panel[data-panel-kind="now"]:has(.is-pulse337):has(.sod29-frame-panel-body>.sod29-now:first-child){
+    & .sod29-frame-panel-title strong{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
+    & .sod29-frame-panel-title .sod29-frame-panel-icon{visibility:hidden}
+    & .sod29-frame-panel-body{padding-block-start:0;row-gap:8px}
+    & .sod29-now{position:sticky;z-index:4;inset-block-start:7px;margin-block-start:-52px;margin-inline:0 80px;inline-size:auto;block-size:44px;gap:0;border:0;display:flex;justify-content:space-evenly}
+    & .sod29-now-tab{padding:0 4px;gap:0}& .sod29-now-dot{display:none}
+    & .sod29-now-label{font-size:15px!important;white-space:nowrap}
+  }
+}
+@media (max-width:350px){.sod29-root.native-frame .sod29-frame-panel[data-panel-kind="now"]:has(.is-pulse337) .sod29-now-label{font-size:14px!important}}
+/* A publication on the first screen: who and when on one line, the title, two lines of its words. The whole message opens in place, as before. */
+.sod29-nowpub.is-pulse337 :is(.sod29-nowpub-row,.sod29-nowpub-run,.sod29-nowpub-box).r29-card{padding-inline-start:0}
+.sod29-nowpub.is-pulse337 :is(.sod29-nowpub-row.is-link,.sod29-nowpub-row>summary){gap:12px;padding-block:8px;padding-inline:28px 22px;min-block-size:56px}
+.sod29-nowpub.is-pulse337 .sod29-nowpub-row.r29-card::before{inset-block-start:18px}.sod29-nowpub.is-pulse337 .sod29-nowpub-row.r29-card.is-new::before{inset-block-start:16px}
+.sod29-nowpub.is-pulse337 .sod29-nowpub-text{gap:2px}
+.sod29-nowpub.is-pulse337 .sod29-nowpub-meta{flex-wrap:nowrap;overflow:hidden;white-space:nowrap;gap:7px}
+.sod29-nowpub.is-pulse337 .sod29-nowpub-meta>span:first-child{overflow:hidden;text-overflow:ellipsis}.sod29-nowpub.is-pulse337 .sod29-nowpub-meta>:is(time,.r29-badge){flex:none}
+.sod29-nowpub.is-pulse337 .sod29-nowpub-meta .r29-badge{min-block-size:0;padding:0;border:0;background:none;box-shadow:none;color:var(--r29-gold-ink)}
+.sod29-nowpub.is-pulse337 .sod29-nowpub-title{font-size:17px;line-height:1.3;-webkit-line-clamp:2}
+.sod29-nowpub.is-pulse337 .sod29-nowpub-row:not([open]) .sod29-nowpub-excerpt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;font-size:15px;line-height:1.45}
+.sod29-nowpub.is-pulse337 .sod29-nowpub-row:not([open]) .sod29-nowpub-excerpt.is-lead{-webkit-line-clamp:2}
+.sod29-nowpub.is-pulse337 .sod29-nowpub-chev{inset-inline-end:4px}
+.sod29-nowpub.is-pulse337 .sod29-nowpub-threads{gap:0}
+.sod29-nowpub.is-pulse337 .sod29-nowpub-older{padding-inline:28px 0}
+.sod29-nowpub.is-pulse337 .sod29-nowpub-older>summary{margin-block:-6px -2px;font-size:14px}
+@media (max-width:350px){.sod29-nowpub.is-pulse337 :is(.sod29-nowpub-row.is-link,.sod29-nowpub-row>summary){gap:9px;padding-inline:26px 18px}.sod29-nowpub.is-pulse337 .sod29-nowpub-meta>span:nth-of-type(2):not(.r29-badge){display:none}}
+/* The opened message: its words once, in one flow (no scroll inside the scroll). A number is gold; the expression of a gematria carries the same thread. */
+.sod29-nowpub.is-pulse337 .sod29-nowpub-title.is-opened{display:block;overflow:visible;font-size:18px;line-height:1.45}
+.sod29-nowpub.is-pulse337 .sod29-nowpub-row .sod29-nowpub-body{max-height:none;overflow:visible;font-size:17px;line-height:1.75}
+.sod29-nowpub-body strong{font-weight:800;color:var(--s29-ink)}
+.sod29-nowpub-body .sod29-group-number{color:var(--r29-gold-ink);text-decoration-color:color-mix(in srgb,var(--r29-gold) 70%,transparent);text-underline-offset:5px;cursor:pointer;padding-block:6px}
+.sod29-nowpub-body .sod29-group-number strong{color:inherit}
+.sod29-nowpub-body .sod29-group-number:focus-visible{outline:2px solid var(--s29-focus-ring);outline-offset:2px;border-radius:4px}

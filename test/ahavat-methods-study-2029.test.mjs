@@ -5,7 +5,7 @@ import test from "node:test";
 import { openTorah } from "../src/components/books2029/royal/torahRoom2029.js";
 import { VALID_STAGES } from "../src/lib/research/universalFinding.js";
 import * as M from "../scripts/royal-books/methods/model.js";
-import { ELSEWHERE, GROUPS, METHODS, STATES } from "../scripts/royal-books/methods/study.js";
+import { ELSEWHERE, GROUPS, METHODS, SIDES, STATES } from "../scripts/royal-books/methods/study.js";
 import { NAKH, encode, nakhText } from "../scripts/royal-books/methods/build-texts.mjs";
 import { experiments } from "../scripts/royal-books/methods/experiments.mjs";
 import { secondReading } from "../src/lib/research/textMethods2029/tanakh.js";
@@ -62,6 +62,8 @@ test("every experiment on the page is what the code gives now, and the negative 
 test("each method says what it is, where it comes from and where it would be written; none is called a rule or a gematria method", () => {
   assert.equal(METHODS.length, 16);
   assert.deepEqual(GROUPS.flatMap(g => g[1]).sort(), METHODS.map(m => m.id).sort());
+  // one laboratory, two sides: what searches the Torah itself, and what calculates on the numbers that came out of it
+  assert.deepEqual(SIDES.map(s => [s.id, s.groups.flatMap(g => g[1]).length]), [["text", 12], ["number", 4]]); assert.deepEqual(SIDES[1].groups.flatMap(g => g[1]), ["census", "span", "layers", "building"]);
   for (const m of METHODS) {
     for (const k of ["title", "ask", "page", "kind", "did", "needs", "does", "gives", "limit", "parallel", "home"]) assert.ok(m[k], `${m.id}.${k}`);
     assert.ok(STATES[m.state] && m.sheet >= 1 && m.sheet <= 100 && m.book.length && m.fresh.length, m.id);

@@ -32,15 +32,20 @@ export const HALL_REGISTRATIONS = Object.freeze([
   tool("return", "חיבורים למרחבי המערכת", "מעבר מכל כלי בהיכל אל אותו נושא בשאר האתר, וחזרה.", "world", "BUILDING"),
 ]);
 
-/** Rooms that already have a place of their own in the menu of the site (the cipher, the books, the personal area). They stand in the Hall, and the Hall's
+/** Rooms that already have a place of their own in the menu of the site (the calculator, the cipher, the books, the personal area). They stand in the Hall, and the Hall's
  * branch in the menu does not repeat them (ZURIEL 25.12.2026). */
-export const OWN_MENU_PLACE = Object.freeze(["cipher", "families", "ahavat", "me"]);
+export const OWN_MENU_PLACE = Object.freeze(["calculator", "cipher", "families", "ahavat", "me"]);
 
 const other = (id, title, line) => { const { availability } = PRODUCT_REGISTRATIONS.find(item => item.surfaceId === id); return { follows: id, title, line, availability }; };
 const book = (slug, title, line) => ({ follows: `product:book:${slug}`, title, line, availability: { state: BOOK_ACCEPTANCE[slug]?.open ? "OPEN" : "BUILDING", flag: `lock_book_${slug.replace(/-/g, "_")}` } });
 /** Every room of the Hall by its id: its name, its one sentence and the availability that decides about it. */
 export const HALL_ROOMS = Object.freeze({
   ...Object.fromEntries(HALL_REGISTRATIONS.map(item => [item.surfaceId.slice(hallProductId("").length), { follows: null, title: item.product.title, line: item.product.line, availability: item.availability }])),
+  // The calculator of the site stands in the Hall beside the spatial one, in one family (ZURIEL 25.12.2026).
+  calculator: other("product:gematria", "מחשבון הגימטריה", "כותבים מילה או משפט, ורואים את הערך בכל שיטות הגימטריה."),
+  // The sixteen methods that were taken out of Ahavat Torah live inside the laboratory of discovery and are open with it. They are candidates that are still
+  // being tested, so the Hall keeps them in a family of their own, under the royal tools, and says so beside their name.
+  trials: { follows: hallProductId("methods"), title: "16 השיטות של אהבת תורה", line: "שיטות מחקר שהוצאו מתוך הספר. מנסים אותן על כל נושא, ורואים מה עמד בבדיקה ומה לא.", availability: HALL_REGISTRATIONS[0].availability, badge: "ניסיוני" },
   // Open to use and still being built: the Hall says so beside its name (ZURIEL 25.12.2026). The availability itself stays that of the cipher.
   cipher: { ...other("product:els", "מעבדות הצופן", "כותבים מילה, מחפשים אותה בדילוגי אותיות בתנ״ך, ורואים אותה בתוך המטריצה."), badge: "בבנייה" },
   ahavat: book("ahavat-torah", "אהבת תורה", "קוראים את הספר, נכנסים למוזיאון שלו ורואים איך המחבר סופר את התורה."),

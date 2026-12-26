@@ -86,7 +86,7 @@ const axes = [
 const publicChannels = Object.values({ ...GROUP_SOURCE_CHANNELS, ...NOW_PUBLIC_CHANNELS_2029 });
 const worldLinks = [
   ["אור הגאולה", "/or-geula", "ערוץ"],
-  ["מפת המציאות", "/world?view=reality-map", "מפת ידע"],
+  ["מפת המציאות", "/world?view=reality-map", "תצוגה בתוך העולם"],
   ...WORLD_SOURCE_CORPORA.map((source) => [source.label, `/world?view=sources&source=${encodeURIComponent(source.key)}`, "ספריית מקור"]),
 ];
 const readingSections = [

@@ -14,7 +14,7 @@ const rhythm = { version: 1, after: "2026-10-31", through: "2026-12-24", total: 
 test("six alternatives or more, each with one name, and every screen names only forms that exist", () => {
   assert.ok(GAUGE_FORMS.length >= 6);
   assert.equal(new Set(GAUGE_FORMS.map(f => f.name)).size, GAUGE_FORMS.length);
-  assert.deepEqual(Object.keys(GAUGE_SCREENS), ["calculator", "number", "els", "home", "now", "world", "heichal", "community", "researcher"]);
+  assert.deepEqual(Object.keys(GAUGE_SCREENS), ["calculator", "number", "els", "home", "now", "world", "heichal", "community", "researcher", "ciphers", "stats"]);
   for (const s of Object.values(GAUGE_SCREENS)) for (const id of [s.top, ...(s.stage || []), ...s.deep]) assert.ok(GAUGE_FORMS.some(f => f.id === id), id);
 });
 test("no answer is no gauge: nothing is invented for a reader that failed", () => {
@@ -89,7 +89,7 @@ test("night has no brown: gold is a line, a digit or a light, and is never mixed
 
 test("the site speaks first about what people search: the trends and the searches lead on the Home and in Now, and the community leads only in the community", () => {
   for (const id of ["home", "now"]) {
-    assert.equal(GAUGE_SCREENS[id].top, "trends"); assert.deepEqual(GAUGE_SCREENS[id].reads, ["pulse", "trends", "words"], "the stage costs three public reads");
+    assert.equal(GAUGE_SCREENS[id].top, "trends"); assert.deepEqual(GAUGE_SCREENS[id].reads, id === "home" ? ["pulse", "trends", "words"] : ["pulse", "trends"], "three public reads on the Home, two in Now; the expressions of Now are read when its depth opens");
     assert.ok(GAUGE_SCREENS[id].stage.every(f => ["trends", "searches", "people", "total"].includes(f)), "findings and messages are not in the draw");
   }
   for (const id of ["calculator", "els"]) assert.ok(GAUGE_SCREENS[id].deep.includes("searches"));
@@ -166,8 +166,8 @@ test("one infrastructure for the whole site: a room chooses its drawing, and nev
   for (const file of walk(src)) {
     const rel = file.slice(src.length), s = readFileSync(file, "utf8");
     if (rel.startsWith("components/gauges2029/")) { if (!rel.endsWith("useGaugeFacts2029.js")) assert.doesNotMatch(s, /readers\[|readers\??\.\w+\(/, `${rel}: facts come from useGaugeFacts`); continue; }
-    // The seat, a room's own light, and the one shared answer of the latest expressions. Everything else of the family stays behind the seat.
-    for (const [, name] of s.matchAll(/gauges2029\/(\w+)\.jsx?["']/g)) assert.ok(["RoyalGaugeSlot2029", "HallPulse2029"].includes(name) || name === "gaugeReaders2029" && /gaugeReaders2029\.js"\)\)\.latestWords/.test(s), `${rel} imports ${name}`);
+    // The seat, a room's own seat or light (the Hall, the command room), and the one shared answer of the latest expressions. Everything else of the family stays behind the seat.
+    for (const [, name] of s.matchAll(/gauges2029\/(\w+)\.jsx?["']/g)) assert.ok(["RoyalGaugeSlot2029", "HallPulse2029", "PalacePulse2029"].includes(name) || name === "gaugeReaders2029" && /gaugeReaders2029\.js"\)\)\.latestWords/.test(s), `${rel} imports ${name}`);
   }
   assert.match(read("RoyalGaugeSlot2029.jsx"), /export const gaugeDrawing = load => lazy\(/);
   for (const f of ["RoyalGaugeTop2029.jsx", "RoyalGaugeStage2029.jsx"]) assert.match(read(f), /useGaugeFacts\(screen, \{/, f);

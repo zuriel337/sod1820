@@ -3,7 +3,7 @@ import { OWNER_HALL } from "../lib/publicLaunch2029.js";
 import { methodLabel } from "../lib/gematria.js";
 import { useAuth } from "../lib/AuthContext.jsx";
 import React, { useEffect, useMemo, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigationType } from "react-router-dom";
 import Sod2029Shell, { FrameState, use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
 import { fetchEntityHubProjection } from "../lib/research/entityHubProjection.js";
@@ -450,7 +450,13 @@ export default function Heichal2029Page() {
 import { useThemePreset } from "../lib/themePreset2029.js";
 import { useExperienceMode } from "../lib/experiencePreset2029.js";
 import { ROOM, hallVars, roomColours } from "../components/heichal/roomColours.js";
-import HallKeep2029, { HallTreeLine } from "../components/heichal/HallKeep2029.jsx";
+import HallKeep2029 from "../components/heichal/HallKeep2029.jsx";
+import HallRow2029 from "../components/heichal/HallRow2029.jsx";
+import useRoomSize from "../components/heichal/useRoomSize.js";
+import HallFamily2029 from "../components/heichal/HallFamily2029.jsx";
+import { CROSS_EXAMPLE } from "../lib/research/birkatKohanim2029.js";
+// The living example of the room of the crossings: the stones of the priestly blessing. It stands until the reader writes a word.
+const BirkatCrossing = React.lazy(() => import("../components/heichal/birkat/BirkatCrossing2029.jsx"));
 import { useHallArrival } from "../components/heichal/useHallFocus.js";
 import { focusPatch } from "../lib/research/hallFocus2029.js";
 import "../components/heichal/lab.css";
@@ -473,6 +479,12 @@ export function RoyalHeichalPreview({canonical=false}) {
   const v20=OWNER_HALL || canonical;
   const frame = React.useRef(null);
   const light = useThemePreset();
+  // The page stands on the ground of the Hall, so there is one background and not two (lab.css paints it; nothing above the Hall knows this colour).
+  React.useLayoutEffect(()=>{
+    const page=document.documentElement;
+    page.style.setProperty("--royal-ground",hallVars(light)["--royal-ground"]);
+    return ()=>page.style.removeProperty("--royal-ground");
+  },[light]);
   const mode = useExperienceMode();
   const location = useLocation();
   const id20 = new URLSearchParams(location.search).get("lab");
@@ -501,13 +513,20 @@ export function RoyalHeichalPreview({canonical=false}) {
   const [selection,select] = useState(null);
   const [notice,setNotice] = useState("");
   const [held,setHeld] = useState(null), place = React.useRef(null); // the verse that stands open in the laboratory of the Tanakh
-  const [arrived,setArrived] = useState(false);
+  // The calculator stands open on an example until the reader writes a word (heichal-v20.html). It is shown and can be kept, and it is never told as the reader's research.
+  const [example,setExample] = useState(null);
+  const {height,stands} = useRoomSize(frame,"lab:"+id20), [late,setLate] = useState(false), arrived = stands || late;
   // Ignore v14's initial example and all intermediate recalculations.
   const transfer = React.useRef(sourceEntry && cached?.point ? "restore" : source ? "pending" : "open");
   const [ready,setReady] = useState(transfer.current==="open");
   React.useLayoutEffect(()=>{
     if(lab && sourceEntry)window.scrollTo({top:0,behavior:"instant"});
   },[lab,sourceEntry]);
+  // A room that is entered from the façade opens at its head; the way back keeps the place that was left.
+  const moved = useNavigationType();
+  React.useLayoutEffect(()=>{
+    if(id20 && moved==="PUSH" && !location.state?.returned)window.scrollTo({top:0,behavior:"instant"});
+  },[id20]); // eslint-disable-line react-hooks/exhaustive-deps
   const openResult = (selected, drawer) => {
     if (!selected) return;
     const id = String(selected.resultValue);
@@ -578,6 +597,7 @@ export function RoyalHeichalPreview({canonical=false}) {
       if(typeof expression!=="string" || expression.length>500 || typeof method!=="string" ||
          method.length>100 || typeof locator!=="string" || locator.length>2048 ||
          !Number.isSafeInteger(resultValue) || resultValue<0 || resultValue>999999999) return;
+      if(msg.example===true && (transfer.current!=="open" || arrival.held?.word))return;
       if(transfer.current!=="open"){
         const d=c.dimensions;
         const from=anchor.current;
@@ -600,6 +620,7 @@ export function RoyalHeichalPreview({canonical=false}) {
       }
       const value=String(resultValue);
       const id=JSON.stringify([expression,method,resultValue,locator]);
+      if(msg.example===true)return setExample({expression,method,resultValue,locator});
       // v14 supplies a local focus only. No identity, rights, URLs, findings,
       // Journey writes or decisions are accepted from the isolated document.
       const next={entityId:value,entityType:"number",expression,method,resultValue,locator,
@@ -616,29 +637,32 @@ export function RoyalHeichalPreview({canonical=false}) {
     window.addEventListener("message",onTotal);
     return ()=>{clearTimeout(timeout);window.removeEventListener("message",onTotal)};
   },[lab,entryKey,view,sourceEntry]);
-  const total=ready ? selection?.resultValue : null;
+  // The place of the head is kept from the first frame: a room of a word always holds a number, and the room of the Tanakh holds a verse.
+  const counts=["letters","space","cross","math"].includes(activity), holds=activity==="tanakh";
+  const shown=ready ? selection || example : null, total=shown?.resultValue ?? null;
+  const blessing=v20 && activity==="cross" && !selection && !sourceEntry && !cached?.point && !arrival.held?.word, blessed=React.useRef(blessing);
+  // The first word that is written takes the example away, and its own number stands at the head of the room.
+  React.useLayoutEffect(()=>{if(blessed.current && !blessing && selection)window.scrollTo({top:0,behavior:"instant"});blessed.current=blessing},[blessing]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (v20 && id20 === "methods" && labOpen(id20)) return <React.Suspense fallback={<CanonicalProgress compact title="פותחים את מעבדת הגילוי" />}><MethodsLab /></React.Suspense>;
-  if (lab) return <section className="r29 hall-lab" aria-label={labTitle} style={{...hallVars(light),"--lab-ink":ROOM[light].ink}}>
-    {v20 && <Steps2029 label="בין חדרי האגף" {...around(labsBeside(id20,locks),id20,id=>shell.go(labHref(id,gate),{state:hallState}))} first="החדר הראשון" last="החדר האחרון">
-      <Link className="r29-btn is-quiet" state={hallState} to={wingHref(wing20,gate)}>חזרה אל {wing20.title}</Link></Steps2029>}
-    <div className="r29-btn-group">
-      {!origin && !v20 && <Link className="r29-btn is-quiet" state={{labFrom:location.state?.labFrom,sodResearchIntent:"continue"}} to={gate}>חזרה להיכל</Link>}
-
-      {total!=null && <button className="r29-btn" type="button" data-lab-drawer
-        onClick={()=>openResult(selection,true)}>חלונית {total}</button>}
-      {total!=null && <button className="r29-btn" type="button" onClick={()=>openResult(selection,false)}>דף {total}</button>}
-      {total!=null && <HallTreeLine number={total}/>}
-    </div>
-    {total!=null && <ResearchActions2029 key={selection.locator} expression={selection.expression}
-      method={selection.method} label={methodLabel(selection.method)} result={total}
-      root={source?.root ?? (origin?.subject?.type==="number" ? Number(origin.subject.id) : undefined)} partial={Boolean(view?.read("heichal",entryKey)?.point?.context?.dimensions?.ids8?.length)} />}
-    {v20 && total==null && <HallKeep2029 thing={held?.lab===id20?held.thing:null} at={held?.lab===id20?held.at:""} title={labTitle+" · היכל המחקר"}/>}
+  if (lab) return <section className="r29 hall-lab" data-family={wing20.royal||undefined} aria-labelledby="hall-lab-title" style={{...hallVars(light),"--lab-ink":ROOM[light].ink}}>
+    {/* The room writes its own name inside its document; the page still needs one heading of its own. */}
+    <h1 id="hall-lab-title" className="hall-lab-title">{labTitle}</h1>
+    {v20 && <Steps2029 label="בין חדרי האגף" {...around(labsBeside(id20,locks).map(r=>({id:r.id,title:r.title.split(" · ")[0]})),id20,id=>shell.go(labHref(id,gate),{state:hallState}))} first="החדר הראשון" last="החדר האחרון">
+      <div className="hall-beside"><Link className="r29-btn is-quiet" state={hallState} aria-label={"חזרה אל "+wing20.title} to={wingHref(wing20,gate)}>{wing20.title}</Link>{!counts && !holds && <HallRow2029 title={labTitle+" · היכל המחקר"}/>}</div></Steps2029>}
+    {v20 && <HallFamily2029 at={id20} counted={total!=null && selection ? {method:selection.method,expression:view?.read("heichal",entryKey)?.point?.context?.dimensions?.word8 || selection.expression} : null} gate={gate} state={hallState} locks={locks}/>}
+    {!origin && !v20 && <Link className="r29-btn is-quiet" state={{labFrom:location.state?.labFrom,sodResearchIntent:"continue"}} to={gate}>חזרה להיכל</Link>}
+    {/* One head for every room: the five actions of the number page, the dial of the number and its doors. A room without a number keeps what stands open in it. */}
+    {blessing ? <HallKeep2029 key="blessing" still value={CROSS_EXAMPLE} title={labTitle+" · היכל המחקר"} stage={<div className="hall-example"><React.Suspense fallback={<CanonicalProgress compact title="פותחים את הדוגמה" />}><BirkatCrossing /></React.Suspense></div>}/>
+      : total!=null ? <HallKeep2029 key={shown.locator} still value={shown} root={source?.root ?? (origin?.subject?.type==="number" ? Number(origin.subject.id) : undefined)}
+      partial={Boolean(selection && view?.read("heichal",entryKey)?.point?.context?.dimensions?.ids8?.length) && !shown.locator.endsWith("/all")} enter={openResult} title={labTitle+" · היכל המחקר"}/>
+      : v20 && held?.lab===id20 && held.thing ? <HallKeep2029 thing={held.thing} at={held.at} title={labTitle+" · היכל המחקר"}/>
+      : v20 && (counts || holds) && <div className="hall-wait" data-counts={counts||undefined}>{ready && arrived && !counts && <HallRow2029 title={labTitle+" · היכל המחקר"}/>}</div>}
     {/* What the room is doing stands over the empty document and takes no line of its own, so nothing moves when the document arrives. */}
     <div className="hall-opening">{!arrived ? <CanonicalProgress compact title={"פותחים את "+labTitle} /> : (notice || !ready) && <p role="status">{notice || "מאמת את הבחירה בהיכל…"}</p>}</div>
-    <iframe key={activity} ref={frame} aria-hidden={!ready} tabIndex={ready ? undefined : -1} style={ready ? undefined : {opacity:0,pointerEvents:"none"}} title={labTitle} sandbox="allow-scripts allow-forms"
+    <iframe key={activity} ref={frame} aria-hidden={!ready} tabIndex={ready ? undefined : -1} style={{...(height && {height}),...(!(ready && arrived) && {opacity:0,pointerEvents:"none"})}} title={labTitle} sandbox="allow-scripts allow-forms"
       src={v20 ? "/royal337/heichal-"+(OWNER_HALL ? "v20" : "lab")+".html?activity="+activity : "/royal337/heichal-v14.html"} onLoad={()=>{
-        setArrived(true);
+        setTimeout(()=>setLate(true),4000);
         const point=view?.read("heichal",entryKey)?.point;
         sync();
         if(["letters","space"].includes(activity)){const paper=frame.current.contentWindow;import("../components/heichal/methodSeals.js").then(m=>paper.postMessage({kind:"hall-seals",seals:m.methodSeals()},"*")).catch(()=>{})}
