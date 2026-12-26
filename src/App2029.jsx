@@ -45,6 +45,7 @@ function PreparedHome(props) {
 }
 const HomeFrame2029 = lazy(() => import("./components/experience2029/HomeFrame2029.jsx"));
 const World2029Page = lazy(() => import("./pages/World2029Page.jsx"));
+const CommunitiesPreview337 = lazy(() => import("./pages/CommunitiesPreview337.jsx")); // PREVIEW ONLY 337
 // /stats (ZURIEL 21.11.2026): public statistics page, loaded on demand only (Speed Law).
 const Stats2029Page = lazy(() => import("./pages/Stats2029Page.jsx"));
 const BeitMidrash2029Page = lazy(
@@ -506,6 +507,7 @@ export default function App2029() {
               <Route path="/2029/gematria/viral" element={<Calculator2029Page />} />
               <Route path="/2029/calculator" element={<CalculatorPro2029Page />} />
               <Route path="/stats" element={<Stats2029Page />} />
+              <Route path="/community-preview" element={<CommunitiesPreview337 />} />
               <Route path="/start" element={<Start2029Page />} />
               <Route
                 path="/beit-midrash"
