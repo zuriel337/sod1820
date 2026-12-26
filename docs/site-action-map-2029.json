@@ -5818,9 +5818,9 @@
     "test/public-menu-sections-2029.test.mjs",
     "test/pulse-shape-contract-2029.test.mjs",
     "test/reliability-measurement-20261127.test.mjs",
+    "test/royal-art-kit-337.test.mjs",
     "test/spatial-scene-v1-m1.test.mjs",
-    "test/stats-no-jump-2029.test.mjs",
-    "test/stats-recent-meter-2029.test.mjs"
+    "test/stats-no-jump-2029.test.mjs"
    ]
   },
   {
@@ -5867,6 +5867,48 @@
     "test/site-link-registry.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs",
     "test/unified-performance-2029.browser.mjs"
+   ]
+  },
+  {
+   "path": "/2029/glossary",
+   "section": "other",
+   "role": "guest+member+admin-actions",
+   "guards": [],
+   "components": [
+    "Glossary2029Page"
+   ],
+   "files": [
+    "src/pages/Glossary2029Page.jsx"
+   ],
+   "rpcs": [
+    "ai_signal",
+    "award_share_credit",
+    "claim_daily_credit",
+    "claim_my_founding_grants",
+    "claim_research_lead",
+    "claim_wa_activity_credits",
+    "ingest_event",
+    "link_identity",
+    "link_visitor_identity",
+    "notification_prefs_guest_get_v1",
+    "record_referral",
+    "research_state_apply_ops_v1",
+    "research_state_snapshot_v1"
+   ],
+   "writes": [
+    "page_views.insert",
+    "subscribers.insert",
+    "user_activity.insert",
+    "user_notes.upsert",
+    "users.update"
+   ],
+   "buttons": [
+    "לכל המונחים",
+    "לנסות שוב"
+   ],
+   "tests": [
+    "test/glossary-2029.test.mjs",
+    "test/palace-navigation-2029.test.mjs"
    ]
   },
   {
@@ -5917,11 +5959,11 @@
     "test/central-els-hint-media-world-2029.browser.test.mjs",
     "test/footer-2029.test.mjs",
     "test/home-live-updates-2029.test.mjs",
+    "test/palace-navigation-2029.test.mjs",
     "test/post-one-tree-measures-2029.browser.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-admin-admission.test.mjs",
-    "test/site-action-routes-2029.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs"
+    "test/site-action-routes-2029.test.mjs"
    ]
   },
   {
@@ -9479,6 +9521,7 @@
     "/2029/calculator",
     "/stats",
     "/start",
+    "/2029/glossary",
     "/beit-midrash",
     "/beit-midrash/:method",
     "/world",
@@ -9557,6 +9600,7 @@
     "/2029/calculator",
     "/stats",
     "/start",
+    "/2029/glossary",
     "/world",
     "/topic/:slug",
     "/2029/posts",
@@ -9642,6 +9686,7 @@
     "/2029/calculator",
     "/stats",
     "/start",
+    "/2029/glossary",
     "/beit-midrash",
     "/beit-midrash/:method",
     "/world",
@@ -9707,6 +9752,7 @@
     "/2029/calculator",
     "/stats",
     "/start",
+    "/2029/glossary",
     "/beit-midrash",
     "/beit-midrash/:method",
     "/world",
@@ -9767,6 +9813,7 @@
     "/2029/calculator",
     "/stats",
     "/start",
+    "/2029/glossary",
     "/beit-midrash",
     "/beit-midrash/:method",
     "/world",
@@ -9833,6 +9880,7 @@
     "/2029/calculator",
     "/stats",
     "/start",
+    "/2029/glossary",
     "/beit-midrash",
     "/beit-midrash/:method",
     "/world",
@@ -10654,6 +10702,7 @@
     "/2029/calculator",
     "/stats",
     "/start",
+    "/2029/glossary",
     "/beit-midrash",
     "/beit-midrash/:method",
     "/world",
@@ -10726,6 +10775,7 @@
     "/2029/calculator",
     "/stats",
     "/start",
+    "/2029/glossary",
     "/world",
     "/topic/:slug",
     "/2029/posts",
@@ -10790,6 +10840,7 @@
     "/2029/calculator",
     "/stats",
     "/start",
+    "/2029/glossary",
     "/beit-midrash",
     "/beit-midrash/:method",
     "/world",
@@ -10867,6 +10918,7 @@
     "/2029/calculator",
     "/stats",
     "/start",
+    "/2029/glossary",
     "/beit-midrash",
     "/beit-midrash/:method",
     "/world",
@@ -10910,8 +10962,8 @@
     "test/community-message-actions-2029.browser.py",
     "test/community1187-loading.browser.cjs",
     "test/follow-center-data-2029.browser.py",
-    "test/notification-prefs-guest-member-split.test.mjs",
-    "test/personal-replies-community-2029.browser.py"
+    "test/m0d-world-candidate-visible.browser.mjs",
+    "test/notification-prefs-guest-member-split.test.mjs"
    ]
   },
   "posts_by_number_strict": {
@@ -10966,6 +11018,7 @@
     "/2029/calculator",
     "/stats",
     "/start",
+    "/2029/glossary",
     "/beit-midrash",
     "/beit-midrash/:method",
     "/world",
@@ -11059,6 +11112,7 @@
     "/2029/calculator",
     "/stats",
     "/start",
+    "/2029/glossary",
     "/beit-midrash",
     "/beit-midrash/:method",
     "/world",
@@ -11122,6 +11176,7 @@
     "/2029/calculator",
     "/stats",
     "/start",
+    "/2029/glossary",
     "/beit-midrash",
     "/beit-midrash/:method",
     "/world",
@@ -11355,7 +11410,9 @@
    ],
    "tests": [
     "test/public-reading-analytics-worker.test.mjs",
-    "test/search-log-2029.test.mjs"
+    "test/search-log-2029.test.mjs",
+    "test/site-check-measurement-isolation-337.browser.mjs",
+    "test/site-check-paths-2029.test.mjs"
    ]
   },
   "fn_name_in_tanach": {
@@ -12225,11 +12282,11 @@
    "buttonLabels": 168
   },
   "other": {
-   "routes": 12,
-   "routesWithAnyTest": 11,
+   "routes": 13,
+   "routesWithAnyTest": 12,
    "rpcs": 92,
    "tableWrites": 37,
-   "buttonLabels": 113
+   "buttonLabels": 115
   },
   "services": {
    "routes": 9,
