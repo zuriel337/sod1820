@@ -144,6 +144,7 @@ export function makeStation({ type, ref, label, href = null, selection = null, l
 // decided with the 14a activation (stage 2), so publicStation does not carry it.
 export const PICK_SOURCES = Object.freeze({
   number: "דף מספר", cipher: "צופן", book: "ספר", topic: "טופיק", researcher: "חוקר", world: "העולם", stream: "זרם המציאות", journey: "מסע",
+  hall: "ההיכל", calculator: "המחשבון",
 });
 const PICK_REF = /^[^\u0000-\u001f]{1,160}$/;
 const pickHref = (h) => (typeof h === "string" && h.length <= 300 && /^\/(?!\/)[^\s\\]*$/.test(h) ? h : null);

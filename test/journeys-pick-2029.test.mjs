@@ -21,7 +21,7 @@ const AUTO = [
 const memory = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)) }; };
 
 test("the model belongs to no single page: every place the owner named is a source", () => {
-  assert.deepEqual(Object.keys(PICK_SOURCES).sort(), ["book", "cipher", "journey", "number", "researcher", "stream", "topic", "world"]);
+  assert.deepEqual(Object.keys(PICK_SOURCES).sort(), ["book", "calculator", "cipher", "hall", "journey", "number", "researcher", "stream", "topic", "world"]);
 });
 
 test("a station picked from an automatic journey keeps what it is, gets its own key, and points to where it came from", () => {
