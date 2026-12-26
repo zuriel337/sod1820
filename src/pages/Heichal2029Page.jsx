@@ -454,7 +454,7 @@ import HallKeep2029 from "../components/heichal/HallKeep2029.jsx";
 import HallRow2029 from "../components/heichal/HallRow2029.jsx";
 import useRoomSize from "../components/heichal/useRoomSize.js";
 import HallFamily2029 from "../components/heichal/HallFamily2029.jsx";
-import { CROSS_EXAMPLE } from "../lib/research/birkatKohanim2029.js";
+import { crossExample } from "../components/heichal/royal20/live.js";
 // The living example of the room of the crossings: the stones of the priestly blessing. It stands until the reader writes a word.
 const BirkatCrossing = React.lazy(() => import("../components/heichal/birkat/BirkatCrossing2029.jsx"));
 import { useHallArrival } from "../components/heichal/useHallFocus.js";
@@ -653,7 +653,7 @@ export function RoyalHeichalPreview({canonical=false}) {
     {v20 && <HallFamily2029 at={id20} counted={total!=null && selection ? {method:selection.method,expression:view?.read("heichal",entryKey)?.point?.context?.dimensions?.word8 || selection.expression} : null} gate={gate} state={hallState} locks={locks}/>}
     {!origin && !v20 && <Link className="r29-btn is-quiet" state={{labFrom:location.state?.labFrom,sodResearchIntent:"continue"}} to={gate}>חזרה להיכל</Link>}
     {/* One head for every room: the five actions of the number page, the dial of the number and its doors. A room without a number keeps what stands open in it. */}
-    {blessing ? <HallKeep2029 key="blessing" still value={CROSS_EXAMPLE} title={labTitle+" · היכל המחקר"} stage={<div className="hall-example"><React.Suspense fallback={<CanonicalProgress compact title="פותחים את הדוגמה" />}><BirkatCrossing /></React.Suspense></div>}/>
+    {blessing ? <HallKeep2029 key="blessing" still value={crossExample} title={labTitle+" · היכל המחקר"} stage={<div className="hall-example"><React.Suspense fallback={<CanonicalProgress compact title="פותחים את הדוגמה" />}><BirkatCrossing /></React.Suspense></div>}/>
       : total!=null ? <HallKeep2029 key={shown.locator} still value={shown} root={source?.root ?? (origin?.subject?.type==="number" ? Number(origin.subject.id) : undefined)}
       partial={Boolean(selection && view?.read("heichal",entryKey)?.point?.context?.dimensions?.ids8?.length) && !shown.locator.endsWith("/all")} enter={openResult} title={labTitle+" · היכל המחקר"}/>
       : v20 && held?.lab===id20 && held.thing ? <HallKeep2029 thing={held.thing} at={held.at} title={labTitle+" · היכל המחקר"}/>

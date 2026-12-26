@@ -12,6 +12,5 @@ export const FRAME = BIRKAT_STONES.filter(stone => !stone.heart), HEART = BIRKAT
 
 /** What the heart meets: an expression of the site with the same number, in the same method. */
 export const MEETS = Object.freeze({ words: ["פנים", "חדשות"], phrase: "פנים חדשות", method: "רגיל", value: calcGem("פנים חדשות") });
-export const CROSS_EXAMPLE = Object.freeze({ expression: MEETS.phrase, method: MEETS.method, resultValue: MEETS.value });
 /** The author of the book of the site prints the Name as ידו״ד, and so does the whole Hall. */
 export const printed = word => word.replace(/יהוה/g, "ידו״ד");
