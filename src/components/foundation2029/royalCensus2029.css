@@ -18,7 +18,7 @@
 .rfl-surfaces :is(span,code){grid-column:1/-1}
 
 .rfl-census{--v-upgrade:var(--rfl-gold);--v-choice:#6ea8ff;--v-keep:#4fc3a1;--v-retire:#c98a9b}
-.sod29-root:not([data-theme-preset=dark]) .rfl-census{--v-choice:#1f56b8;--v-keep:#13745a;--v-retire:#8a3450}
+.sod29-root:is([data-frame-theme-preset=light],[data-frame-theme-preset=parchment]) .rfl-census{--v-choice:#1f56b8;--v-keep:#13745a;--v-retire:#8a3450}
 .rfl-census :is([data-verdict]) i{display:inline-block;inline-size:10px;block-size:10px;margin-inline-end:8px;border-radius:2px;transform:rotate(45deg);background:var(--mark)}
 .rfl-census [data-verdict=upgrade]{--mark:var(--v-upgrade)}.rfl-census [data-verdict=owner-choice]{--mark:var(--v-choice)}
 .rfl-census [data-verdict=keep]{--mark:var(--v-keep)}.rfl-census [data-verdict=retire-candidate]{--mark:var(--v-retire)}
