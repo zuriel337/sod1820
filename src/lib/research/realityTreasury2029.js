@@ -4,6 +4,7 @@
 // חיבור לעץ אינו תנאי להצגה — תיעוד ציבורי מוצג גם בלי צומת.
 import { isPublicSourceImage } from "./topicSourceContext.js";
 import { gallerySourceHref2029 } from "./gallerySourceHref2029.js";
+import { recordCenter2029 } from "./recordNumbers2029.js";
 import { insightHref2029, isTextInsight2029 } from "./insight2029.js";
 
 export const TREASURY_FAMILY_BASES_2029 = Object.freeze([14, 16, 45]);
@@ -185,11 +186,19 @@ export function buildTreasuryDocs2029({ gals = [], imgs = [], extras = [], galle
     seen.description = seen.description || next.description;
   }
   const docs = [...byUrl.values()];
+  // מספר ראשי שהוא רק היום מתוך תאריך כתוב יורד כאן, במקום אחד, ולכן אינו חוזר בעיגול, בקישור, בנהר או בציר. הוא נשמר כ־calendar, והרשומה עצמה אינה משתנה.
+  for (const doc of docs) {
+    const center = recordCenter2029(doc), days = doc.primaries.filter((n) => !center.includes(n));
+    if (days.length) Object.assign(doc, { primaries: center, values: doc.values.filter((n) => !days.includes(n)), calendar: days });
+  }
   const chosen = new Map();
   for (const { slug, title, numbers, image_ids } of cards) for (const id of image_ids || []) chosen.set(id, [...(chosen.get(id) || []), { slug, title: topicShortName2029(title), value: numbers?.[0] ?? null }]);
   for (const doc of docs) doc.chosenFor = [...new Map(doc.ids.flatMap((id) => chosen.get(id) || []).map((card) => [card.slug, card])).values()];
   return docs;
 }
+
+/** הכתובת של תיעוד בתוך גלריה אחת, במקום המדויק שלו בה. אותו קובץ יכול לעמוד בכמה גלריות, ולכל הופעה מזהה משלה. */
+export const recordSourceHref2029 = (doc, wp) => gallerySourceHref2029(wp, doc.seats?.find((seat) => seat.wp === wp)?.id ?? (doc.ids.length === 1 ? doc.id : null));
 
 // ממצא נבחר: דורג ביד, או צורף ביד לנושא. חדש אינו נבחר, ונבחר אינו קודם לחדש: אלה שתי קריאות נפרדות.
 export const treasuryChosen2029 = (doc) => doc.rated || doc.chosenFor.length > 0;

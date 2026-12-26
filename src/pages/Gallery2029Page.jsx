@@ -18,6 +18,7 @@ import { fetchGallerySourceContext } from "../lib/research/entityHubProjection.j
 import { fetchNumberMethodProfile } from "../lib/research/numberCoreProjection.js";
 import { resolveTopicExpressionFocus2029 } from "../lib/research/topicExpressionFocus2029.js";
 import { numberExpressionFocusHref } from "../lib/research/numberExpressionFocus.js";
+import { ownNumbers2029 } from "../lib/research/recordNumbers2029.js";
 import { gatePublicMethodRows, gateSourcePresentation, gateSourceSelectionIsCurrent } from "../lib/research/revelation1237Gate2029.js";
 import { buildPublicGalleryCatalog2029, galleryImageDatePresentation, galleryEditorialUpdate2029, galleryReadingFilters2029, projectGalleryReading2029, loadPublicGalleryReading2029, galleryReadingHref2029, gallerySourceHref2029, relocatedGalleryHref2029, galleryOccurrenceItem, loadPublicGallerySourceWindow, resolvePublicGallerySelection, loadPublicRealityStream2029 } from "../lib/research/topicSourceContext.js";
 import { bilingualDateLabel } from "../lib/relativeTime2029.js";
@@ -181,6 +182,7 @@ function GalleryImageCard({ item, index, selected, opening, error, onRemember, o
   const [depthVisited, setDepthVisited] = useState(false);
   const p = item.legacyPlacement;
   const source = gateSourcePresentation(item);
+  const numbers = ownNumbers2029({ name: p.originalName, description: p.originalCaption, primary: item.storedNumbers?.primary, numbers: source.numbers });
   const slotKey = `gallery-source-${item.galleryImageId}`;
   const title = publicMediaTitle(p.originalName);
   const caption = publicMediaCaption(p.originalCaption);
@@ -213,9 +215,9 @@ function GalleryImageCard({ item, index, selected, opening, error, onRemember, o
       {caption ? <><p className={`g29-caption${captionExpanded ? " is-expanded" : ""}`}>{caption}</p>
         {caption.length > 170 ? <button className="g29-text-button" type="button" aria-expanded={captionExpanded}
           onClick={() => setCaptionExpanded((value) => !value)}>{captionExpanded ? "פחות טקסט" : "להמשך הקריאה"}</button> : null}</> : null}
-      {source.numbers.length ? <div className="g29-number-row" aria-label="המספרים שסומנו לתמונה">
-        <span className="g29-number-label">המספרים שסומנו</span><div className="g29-tags">{source.numbers.slice(0, 3).map(numberLink)}</div>
-        {source.numbers.length > 3 ? <details className="g29-more-numbers"><summary>עוד {source.numbers.length - 3} מספרים</summary><div className="g29-tags">{source.numbers.slice(3).map(numberLink)}</div></details> : null}
+      {numbers.length ? <div className="g29-number-row" aria-label="המספרים שסומנו לתמונה">
+        <span className="g29-number-label">המספרים שסומנו</span><div className="g29-tags">{numbers.slice(0, 3).map(numberLink)}</div>
+        {numbers.length > 3 ? <details className="g29-more-numbers"><summary>עוד {numbers.length - 3} מספרים</summary><div className="g29-tags">{numbers.slice(3).map(numberLink)}</div></details> : null}
       </div> : null}
       {PUBLIC_READING_RELEASE ? <Link className="g29-text-link" to={`/reality#doc=${encodeURIComponent(item.galleryImageId)}`}
         onClick={(event) => { if (ordinaryClick(event)) onRemember(item); }}>התיעוד בזרם המציאות</Link> : null}
@@ -228,7 +230,7 @@ function GalleryImageCard({ item, index, selected, opening, error, onRemember, o
             <WorldZviSourceFindings2029 key={item.sourceRef} scope="all" sourceRef={item.sourceRef}
               returnTo={readingHref} onFindingOpen={()=>onRemember(item)} exactSourceReturn={() => readingHref} />
           </React.Suspense> : null}
-          {source.numbers.length ? <p className="g29-note">המספרים הם תיוגים שמורים של התמונה. אפשר לעיין בהם; הם אינם אישור לחישוב או לחיבור.</p> : null}
+          {numbers.length ? <p className="g29-note">המספרים הם תיוגים שמורים של התמונה. אפשר לעיין בהם; הם אינם אישור לחישוב או לחיבור.</p> : null}
           <div className="rv"><SourceMethodResearch item={item} slotKey={slotKey} sectionId={slotKey} publicCopy
             readProfile={fetchNumberMethodProfile} onOpenExpression={(row, origin) => onOpenExpression(item, row, origin)}
             openingKey={opening} focusError={error?.key === slotKey ? error.message : null} focusErrorKey={slotKey} /></div>

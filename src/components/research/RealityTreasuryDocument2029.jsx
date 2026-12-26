@@ -13,15 +13,15 @@ import { formatFullContentCardDate } from "../../lib/research/contentCardDate202
 import { publicMediaCaption, publicMediaTitle } from "../../lib/presentation/contentTitle.js";
 import { thumb } from "../../lib/img.js";
 import { holdPlace } from "../../lib/historyEntryMemory2029.js";
-import { TREASURY_RIVERS_2029, TREASURY_TOPICS_2029, topicMatch2029, treasuryRiverAccepted2029, treasuryRiverOffered2029 } from "../../lib/research/realityTreasury2029.js";
-import { gallerySourceHref2029 } from "../../lib/research/gallerySourceHref2029.js";
+import { TREASURY_RIVERS_2029, TREASURY_TOPICS_2029, recordSourceHref2029, topicMatch2029, treasuryRiverAccepted2029, treasuryRiverOffered2029 } from "../../lib/research/realityTreasury2029.js";
 import { worldMediaPublicShare } from "../../lib/research/worldFindingShare.js";
 import { treasuryFocus2029, treasuryNumbers2029, treasuryResearchContext2029, treasuryRole2029, treasuryRoutes2029 } from "../../lib/research/treasuryNumbers2029.js";
 import InsightLeaf2029 from "./InsightLeaf2029.jsx";
 import RecordContext2029 from "./RecordContext2029.jsx";
 import RecordUnit2029 from "./RecordUnit2029.jsx";
 import { InsightFacts2029, RecordWhen2029 } from "./RealityRecord2029.jsx";
-import { cipherClue2029, skipNumbers2029 } from "../../lib/research/recordCipher2029.js";
+import { cipherClue2029 } from "../../lib/research/recordCipher2029.js";
+import { skipNumbers2029 } from "../../lib/research/recordNumbers2029.js";
 
 const RecordCipher = React.lazy(() => import("./RecordCipher2029.jsx"));
 const RELATED_STEP = 8;
@@ -164,7 +164,7 @@ export default function RealityTreasuryDocument2029({ doc, face, focus, state, s
 
         <div className="tr29-source">
           {share && <ShareActions type="image" {...share} title={share.title} variant="icon" sourceSurface="reality_treasury_2029" force />}
-          <p>{!doc.seats?.length && doc.galleries.map((g) => <Link key={g.wp} to={gallerySourceHref2029(g.wp, doc.ids.length === 1 ? doc.id : null)}>{g.name}</Link>)}{doc.from && (doc.from.href ? <Link to={doc.from.href}>{doc.from.label}</Link> : doc.from.label)}</p>
+          <p>{!doc.seats?.length && doc.galleries.map((g) => <Link key={g.wp} to={recordSourceHref2029(doc, g.wp)}>{g.name}</Link>)}{doc.from && (doc.from.href ? <Link to={doc.from.href}>{doc.from.label}</Link> : doc.from.label)}</p>
         </div>
       </div>
       <RecordUnit2029 doc={doc} value={entry?.value ?? null} routes={routes} layered onLeave={remember}>

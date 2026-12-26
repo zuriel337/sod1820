@@ -37,7 +37,8 @@ export function readUnitPosts2029(client, doc) {
 
 /** השורות של היחידה. posts / map: null = עוד נקרא. draft = היחידה מאושרת ועוד לא פורסמה. */
 export function recordUnit2029(doc, { value = null, routes = null, posts = null, map = null, draft = false, layered = false } = {}) {
-  const center = value ?? momentCenter2029(doc)[0] ?? doc.primaries[0] ?? doc.values[0] ?? null, when = momentWhen2029(doc), rows = [];
+  // בתמונה, מספר שרק מוזכר בה אינו מחבר אותה לעץ ולציר מעצמו: או שהוא המרכז שלה, או שהקורא בחר בו
+  const center = value ?? momentCenter2029(doc)[0] ?? (doc.url ? null : doc.values[0]) ?? null, when = momentWhen2029(doc), rows = [];
   // תובנה שהיא מילים: המספרים שנכתבו בה הם הדלת הראשונה שלה. בתמונה הם כבר עומדים מעליה.
   const numbers = doc.url ? [] : [...new Set([...momentCenter2029(doc), ...doc.values])].filter((n) => n > 9).slice(0, 5);
   if (numbers.length) rows.push({ key: "numbers", name: numbers.length > 1 ? "המספרים" : "המספר", numbers, links: [] });

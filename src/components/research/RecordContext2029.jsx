@@ -29,19 +29,21 @@ export default function RecordContext2029({ doc, docs, stage, near = false, live
   // בקבוצה גדולה מוצגות קודם זו שקוראים והקרובות לה
   const place = Math.max(0, listed.indexOf(doc)), from = all ? 0 : Math.max(0, Math.min(place - 2, listed.length - SHOWN)), shown = all ? listed : listed.slice(from, from + SHOWN);
   // "בגלרית דוד 24" ולא "בגלריה גלרית דוד 24"
-  const own = /^גלרי/u.test(at.name), gallery = <Link to={gallerySourceHref2029(at.wp, doc.ids.length === 1 ? doc.id : null)} tabIndex={live ? undefined : -1}>{at.name}</Link>;
+  const own = /^גלרי/u.test(at.name), gallery = <Link to={gallerySourceHref2029(at.wp, at.id)} tabIndex={live ? undefined : -1}>{at.name}</Link>;
+  // רק כשנכתבה כמות נאמר "נוספו יחד". אותו יום עדכון בלי כמות נאמר כמו שהוא, ומסר נקרא מסר
+  const what = note?.what || "תמונות", heading = at.how === "day" ? `${group.length} ${what} עם אותו יום עדכון` : at.how === "part" ? `${group.length} מתוך ${note.count} ${what} שנוספו יחד` : `${group.length} ${what} שנוספו יחד`;
   const step = (one, say) => one && <span>{say} <Link to={gallerySourceHref2029(one.wp)} tabIndex={live ? undefined : -1}>{one.name}</Link></span>;
   return (
     <section className="rc29" aria-label="ההקשר של התמונה בגלריה">
-      {together && <h4>{group.length} תמונות שנוספו יחד{note.iso && <>, <Day iso={note.iso} /></>}</h4>}
+      {together && <h4>{heading}{note.iso && <>, <Day iso={note.iso} /></>}</h4>}
       {!together && near && listed.length > 1 && <h4>התמונות הסמוכות בגלריה</h4>}
       {shown.length > 1 && <ul className="rc29-strip" data-many={shown.length > 3 || undefined} data-near={together ? undefined : ""}>{shown.map((one) => <Beside key={one.id} doc={one} here={one === doc} stage={stage} live={live}
         tag={together || one === doc ? "" : listed.indexOf(one) < place ? "נוספה לפניה" : "נוספה אחריה"} />)}</ul>}
-      {shown.length < listed.length && <button type="button" className="rc29-door" onClick={() => setAll(true)}>כל {listed.length} התמונות של הקבוצה</button>}
+      {shown.length < listed.length && <button type="button" className="rc29-door" onClick={() => setAll(true)}>{at.how === "day" ? `כל ${listed.length} ה${what} מאותו יום` : `כל ${listed.length} ה${what} של הקבוצה`}</button>}
       <p>{at.number ? <>תמונה <bdi>{at.number}</bdi> מתוך <bdi>{at.total}</bdi> {own ? <>ב{gallery}</> : <>בגלריה {gallery}</>}</> : own ? <>מ{gallery}</> : <>מהגלריה {gallery}</>}
-        {at.also.length > 0 && <>, וגם ב{at.also.map((one, i) => <React.Fragment key={one.wp}>{i > 0 && " וב"}<Link to={gallerySourceHref2029(one.wp)} tabIndex={live ? undefined : -1}>{one.name}</Link></React.Fragment>)}</>}</p>
+        {at.also.length > 0 && <>, וגם ב{at.also.map((one, i) => <React.Fragment key={one.wp}>{i > 0 && " וב"}<Link to={gallerySourceHref2029(one.wp, one.id)} tabIndex={live ? undefined : -1}>{one.name}</Link></React.Fragment>)}</>}</p>
       {series && (series.before || series.after) && <p className="rc29-series">{step(series.before, series.index - series.before?.index > 1 ? "הקודמת שפתוחה באתר:" : "לפניה")}{step(series.after, series.after?.index - series.index > 1 ? "הבאה שפתוחה באתר:" : "אחריה")}</p>}
-      {(near || together) && <p className="rc29-said">{note ? <>כפי שנרשם בגלריה: <q>{note.text}</q>{at.missing > 0 && <> מתוכן מוצגות כאן <bdi>{group.length}</bdi>.</>}{!note.count && !together && " לא נרשם כמה תמונות נוספו איתה."}</> : at.number ? "לא נרשם עם אילו תמונות נוספה. הסדר הוא סדר הגלריה." : "הסדר בגלריה הזאת לא נשמר."}</p>}
+      {(near || together) && <p className="rc29-said">{note ? <>כפי שנרשם בגלריה: <q>{note.text}</q>{!note.count && (together ? " לא נרשם כמה נוספו באותו יום." : " לא נרשם כמה תמונות נוספו איתה.")}</> : at.number ? "לא נרשם עם אילו תמונות נוספה. הסדר הוא סדר הגלריה." : "הסדר בגלריה הזאת לא נשמר."}</p>}
     </section>
   );
 }

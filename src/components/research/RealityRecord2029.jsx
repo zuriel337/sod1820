@@ -4,15 +4,15 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
 import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
-import { gallerySourceHref2029 } from "../../lib/research/gallerySourceHref2029.js";
 import { publicMediaTitle } from "../../lib/presentation/contentTitle.js";
 import { thumb } from "../../lib/img.js";
-import { treasuryFace2029 } from "../../lib/research/realityTreasury2029.js";
+import { recordSourceHref2029, treasuryFace2029 } from "../../lib/research/realityTreasury2029.js";
 import { TREASURY_ROLE_TEXT_2029, treasuryCircles2029 } from "../../lib/research/treasuryNumbers2029.js";
 import { briefLines2029, readTreasuryRecords2029, treasuryRecord2029, treasuryRecordRow2029 } from "../../lib/research/treasuryRecord2029.js";
 import { researchTextParts2029 } from "../../lib/research/researchTextNumbers2029.js";
 import { momentWhen2029 } from "../../lib/research/realityMoments2029.js";
-import { cipherClue2029, skipNumbers2029 } from "../../lib/research/recordCipher2029.js";
+import { cipherClue2029 } from "../../lib/research/recordCipher2029.js";
+import { skipNumbers2029 } from "../../lib/research/recordNumbers2029.js";
 import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 import { NumberLink2029, NumberOrigin2029, NumberPlace2029, ResearchText2029, useOpenNumber2029 } from "./ResearchNumbers2029.jsx";
 import { ordinaryClick } from "./RealityHallParts2029.jsx";
@@ -166,7 +166,7 @@ function Text({ doc, family, sets, chosen = false, thread = null, linked = true,
             {more.length > 0 && <div><dt>תאריכים נוספים</dt><dd>{more.map(({ iso }) => { const day = formatFullContentCardDate(iso); return <time key={iso} dateTime={iso}>{day ? <>{day.hebrew} <bdi>{day.gregorian}</bdi></> : iso}</time>; })}</dd></div>}
             {(!context || record.source || doc.from) && <div><dt>מקור</dt><dd>
               {record.source && (record.sourceUrl ? <a href={record.sourceUrl} target="_blank" rel="noreferrer" tabIndex={linked ? undefined : -1}>{record.source}</a> : <span>{record.source}</span>)}
-              {!context && doc.galleries.map((g) => <Link key={g.wp} to={gallerySourceHref2029(g.wp, doc.ids.length === 1 ? doc.id : null)} tabIndex={linked ? undefined : -1}>{g.name}</Link>)}
+              {!context && doc.galleries.map((g) => <Link key={g.wp} to={recordSourceHref2029(doc, g.wp)} tabIndex={linked ? undefined : -1}>{g.name}</Link>)}
               {doc.from && (doc.from.href ? <Link to={doc.from.href} tabIndex={linked ? undefined : -1}>{doc.from.label}</Link> : <span>{doc.from.label}</span>)}
             </dd></div>}
             <div><dt>קרדיט</dt><dd>{record.credit ? <span>{record.credit.name.split(":")[0].trim()}<small>{record.credit.basis}</small></span> : <span className="tp29-none">לא נרשם קרדיט</span>}</dd></div>

@@ -1,8 +1,8 @@
 // 337 · הצופן שאליו תיעוד קשור. הקשר נקרא רק ממה שכתוב בתיעוד עצמו: הכתובת של הצופן, או אותו ביטוי ואותו דילוג במילים.
 // הצופן נשאר הרשומה היחידה שלו בספריית הצפנים. כאן רק מוצאים אותו ומפנים למופע המדויק.
 import { MATRIX_IMAGE_FIELDS } from "../elsMatrixImage.js";
+import { CIPHER_ADDRESS_2029 as ADDRESS, CIPHER_SKIP_2029 as SKIP } from "./recordNumbers2029.js";
 
-const ADDRESS = /\/codes\/([^\s)"'<>?#,]+)/gu, SKIP = /דילוג(?:\s*(?:של|אותיות))?[^\p{L}\d]{0,4}(\d{1,3}(?:,\d{3})+|\d{2,6})(?!\d)/gu;
 const FINAL = Object.freeze({ ך: "כ", ם: "מ", ן: "נ", ף: "פ", ץ: "צ" });
 const words = (value) => String(value || "").normalize("NFKD").replace(/[\u0591-\u05c7"״׳'\\]/gu, "").replace(/[ךםןףץ]/gu, (c) => FINAL[c]).split(/[^א-ת0-9]+/u).filter(Boolean);
 const uniq = (list) => [...new Set(list)];
@@ -13,12 +13,6 @@ export function cipherClue2029(text) {
   const raw = String(text || ""), slugs = uniq([...raw.matchAll(ADDRESS)].map((one) => slugOf(one[1])));
   const skips = slugs.length ? [] : uniq([...raw.matchAll(SKIP)].map((one) => Number(one[1].replaceAll(",", ""))));
   return slugs.length || skips.length ? { slugs, skips, text: raw } : null;
-}
-
-/** מספרים שנכתבו בתיעוד רק כדילוג של צופן. הם פרט של הצופן, ולא מספר שהתיעוד קשור אליו. */
-export function skipNumbers2029(text) {
-  const raw = String(text || ""), rest = raw.replace(SKIP, " ").replace(ADDRESS, " ").replace(/(?<=\d),(?=\d{3})/gu, "");
-  return uniq([...raw.matchAll(SKIP)].map((one) => Number(one[1].replaceAll(",", "")))).filter((n) => !new RegExp(`(?<!\\d)${n}(?!\\d)`, "u").test(rest));
 }
 
 /** האם מילות החיפוש של הצופן כתובות בתיעוד, לפי הסדר ובסמיכות. אות שימוש אחת לפני מילה אינה משנה אותה. */

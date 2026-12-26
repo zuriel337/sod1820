@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cipherClue2029, cipherHref2029, matchCiphers2029, readRecordCiphers2029, saysTerm2029, skipNumbers2029 } from "../src/lib/research/recordCipher2029.js";
+import { cipherClue2029, cipherHref2029, matchCiphers2029, readRecordCiphers2029, saysTerm2029 } from "../src/lib/research/recordCipher2029.js";
+import { ownNumbers2029, recordCenter2029, skipNumbers2029 } from "../src/lib/research/recordNumbers2029.js";
 
 const row = (id, slug, search_term, skip_distance) => ({ id, slug, search_term, skip_distance });
 const LIBRARY = [row(1, "עלה-בידי-4287", "עלה בידי", 4287), row(2, "עלה-בידי-4287-3", "עלה בידי", 4287), row(3, "משיח-טבת-עשירי-1820", "משיח טבת עשירי", 1820), row(4, "אחר-1820", "ביטוי אחר לגמרי", 1820)];
@@ -40,4 +41,14 @@ test("a skip is a detail of its cipher: it is not offered as a number the docume
   assert.deepEqual(skipNumbers2029('יד = 14\nהצופן: "עלה בידי" (דילוג 4,287)'), [4287]);
   assert.deepEqual(skipNumbers2029("דילוג 1820, וגם משיח טבת עשירי = 1820"), [], "a number that also stands on its own stays linked");
   assert.deepEqual(skipNumbers2029("משיח = 358"), []);
+});
+
+test("יום מתוך תאריך ודילוג של צופן אינם מספרים של התיעוד, גם בדף הגלריה", () => {
+  const center = (description, primaries, more = {}) => recordCenter2029({ name: "", description, primaries, ...more });
+  assert.deepEqual(center("16/12/2019 01:02 מסר מספר 404", [16]), []);
+  assert.deepEqual(center("עדכון 25.4.2018", [25]), [], "גם כשהתאריך נכתב בנקודות");
+  assert.deepEqual(center("14/7/2026 14 = דוד", [14]), [14]);
+  assert.deepEqual(center("עדכון 14/7/2018", [14], { anchors: [14] }), [14], "המספר של הגלריה עצמה נשאר");
+  assert.deepEqual(ownNumbers2029({ description: "עלה בידי בדילוג 4,287. דוד = 14", primary: 14, numbers: [14, 4287, 131] }), [14, 131]);
+  assert.deepEqual(ownNumbers2029({ description: "דילוג 1820", primary: 1820, numbers: [1820] }), [1820], "המספר הראשי נשאר גם כשהוא הדילוג");
 });

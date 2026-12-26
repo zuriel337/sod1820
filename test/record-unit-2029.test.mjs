@@ -38,3 +38,10 @@ test("פוסטים שאינם ציבוריים או שהם טיוטת מערכת
   await assert.rejects(readUnitPosts2029({ from: () => chain }, DOC)); fail = false;
   assert.deepEqual(await readUnitPosts2029({ from: () => chain }, DOC), []);
 });
+
+test("תמונה שהמספר היחיד שלה הוא יום מתוך תאריך אינה מתחברת לעץ, לציר או לקהילה", () => {
+  const [doc] = buildTreasuryDocs2029({ gals: GALS, imgs: [{ published: 1, min_tier: 0, curator_hidden: false, wp_gallery_id: 70, id: "00000000-0000-4000-8000-000000000002", gallery_id: "g1", ordering: 0, name: "", description: "16/12/2019 מסר חדש", primary_value: 16, all_values: [12, 16, 2019], image_url: "https://x.example/wp-content/uploads/2019/12/december-message.jpg", created_at: "2026-06-01T00:00:00Z" }] });
+  assert.deepEqual([doc.primaries, doc.calendar], [[], [16]]);
+  const keys = recordUnit2029(doc, { posts: [], map: [] }).map((one) => one.key);
+  assert.deepEqual(keys.filter((key) => ["tree", "axis", "map", "talk"].includes(key)), []);
+});

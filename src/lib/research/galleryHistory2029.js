@@ -7,6 +7,7 @@ import { writtenDates2029 } from "./realityTreasury2029.js";
 const uniq = (list) => [...new Set(list)];
 const clean = (value) => decodePublicEntities(String(value || "")).replace(/\s+/gu, " ").trim();
 const THINGS = "(?:תמונות|מסרים|רמזים|צילומים|סרטונים)";
+const KIND = /מסר|רמז|צילו|סרטו/u, KINDS = Object.freeze({ מסר: "מסרים", רמז: "רמזים", צילו: "צילומים", סרטו: "סרטונים" });
 const COUNT = new RegExp(`(?<![\\d./\\\\-])(\\d{1,2})\\s*(?:-\\s*)?${THINGS}`, "u"), SPOKEN = new RegExp(`(שתי|שני|שלוש(?:ה)?|ארבע(?:ה)?|חמש(?:ה)?)\\s+${THINGS}`, "u");
 const NAMED = Object.freeze({ שת: 2, שנ: 2, של: 3, אר: 4, חמ: 5 });
 const ONE = /(?:נוספה|התקבלה|תמונה חדשה|נוסף מסר|נוסף רמז)/u;
@@ -17,7 +18,9 @@ export function galleryNote2029(name) {
   const text = clean(name);
   if (!text || !NOTE.test(text)) return null;
   const day = writtenDates2029(text)[0], digits = text.match(COUNT), spoken = !digits && text.match(SPOKEN);
-  return { text, iso: day?.iso || null, count: digits ? Number(digits[1]) : spoken ? NAMED[spoken[1].slice(0, 2)] : ONE.test(text) ? 1 : null };
+  // מה נוסף, כפי שנכתב: "נוספו 5 מסרים" אינו חמש תמונות
+  const what = KINDS[(digits?.[0] || spoken?.[0] || (ONE.test(text) ? text.match(ONE)[0] : "")).match(KIND)?.[0]] || "תמונות";
+  return { text, what, iso: day?.iso || null, count: digits ? Number(digits[1]) : spoken ? NAMED[spoken[1].slice(0, 2)] : ONE.test(text) ? 1 : null };
 }
 
 const LETTER = "אבגדהוזחט", TENS = Object.freeze({ ע: 70, פ: 80 });
@@ -108,7 +111,9 @@ export function recordContext2029(doc, docs) {
   const book = galleryBook2029(docs), places = (doc.seats || []).map((seat) => {
     const gallery = book.get(seat.wp), at = gallery.rows.findIndex((row) => row.id === seat.id), row = gallery.rows[at], batch = gallery.batches.find((one) => one.rows.some((two) => two.id === seat.id));
     const group = batch?.known ? uniq(batch.rows.map((one) => one.doc)) : [], near = (list) => uniq(list.map((one) => one.doc)).filter((one) => one !== doc);
-    return { wp: gallery.wp, name: gallery.name, total: gallery.rows.length, note: batch?.note || null, group,
+    return { wp: gallery.wp, id: seat.id, name: gallery.name, total: gallery.rows.length, note: batch?.note || null, group,
+      // איך ידוע שהן יחד: all = כמות שנכתבה וכולן כאן, part = נכתבה כמות ורק חלקן מוצגות, day = רק אותו יום עדכון, בלי כמות
+      how: group.length < 2 ? null : !batch.note.count ? "day" : batch.note.count > batch.rows.length ? "part" : "all",
       missing: batch?.known && batch.note.count ? Math.max(0, batch.note.count - batch.rows.length) : 0,
       // התמונה הראשונה שנוספה היא מספר 1, כדי שהמספור יגדל עם הזמן
       number: row.sure ? gallery.rows.length - at : null, series: gallery.series || null,
@@ -117,5 +122,5 @@ export function recordContext2029(doc, docs) {
   if (!places.length) return null;
   // אותו קובץ בכמה גלריות: קודם המקום שבו ידוע עם מי נוסף
   const main = places.find((one) => one.group.length > 1) || places.find((one) => one.note) || places[0];
-  return { ...main, also: places.filter((one, i) => one.wp !== main.wp && places.findIndex((two) => two.wp === one.wp) === i).map(({ wp, name }) => ({ wp, name })) };
+  return { ...main, also: places.filter((one, i) => one.wp !== main.wp && places.findIndex((two) => two.wp === one.wp) === i).map(({ wp, id, name }) => ({ wp, id, name })) };
 }

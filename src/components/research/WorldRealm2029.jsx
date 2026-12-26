@@ -165,7 +165,7 @@ function Realm({ onSearch }) {
         <small>שנת {yearLabel2029({ calendar: "hebrew", year: currentYears2029().hebrew })}{now.method === "רגיל" ? "" : `, ${now.method}`}</small></>)}</div>}
     </Room>
 
-    <Room id="series" title="סדרות ומשפחות" wide doors={<><Link to="/world?view=explore">לכל המספרים והמילים</Link><Link to="/world?view=reality-map">מפת המציאות</Link><Link to="/world?view=access">כל הידע בעולם</Link></>}>
+    <Room id="series" title="סדרות ומשפחות" wide doors={<><Link to="/world?view=explore">לכל המספרים והמילים</Link>{import.meta.env.VITE_MAP_READING_RELEASE === "true" && <Link to="/world?view=reality-map">מפת המציאות</Link>}<Link to="/world?view=access">כל הידע בעולם</Link></>}>
       <ul className="wr29-series">{part("series", (series) => series.map((row) => <li key={row.id} id={`world-series-${row.id}`}><span>{row.name}</span>
         <span dir="ltr">{row.numbers.map((n, i) => <GemValue2029 key={n} value={n} style={{ "--g": (i / (row.numbers.length - 1)).toFixed(2) }} />)}</span></li>), "li")}</ul>
     </Room>

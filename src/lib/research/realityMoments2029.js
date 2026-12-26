@@ -4,6 +4,7 @@
 import { decodePublicEntities, publicMediaTitle } from "../presentation/contentTitle.js";
 import { formatFullContentCardDate } from "./contentCardDate2029.js";
 import { carries2029 } from "./realityTreasury2029.js";
+import { recordCenter2029 } from "./recordNumbers2029.js";
 import { hebrewDay2029, writtenSums2029 } from "./revelation2029.js";
 import { descriptionLines2029 } from "./treasuryRecord2029.js";
 
@@ -49,16 +50,8 @@ export function momentWhen2029(doc) {
 
 // מספר שיכול לחבר שני אירועים: שנה לועזית או עברית ומספר חד־ספרתי אינם חיבור
 const telling = (n) => Number.isSafeInteger(n) && n > 9 && !(n >= 1990 && n <= 2040) && !(n >= 5770 && n <= 5800);
-const WRITTEN_DAY = /(?<!\d)\d{1,2}[./\\-]\d{1,2}[./\\-]\d{2,4}(?!\d)/gu, centers = new WeakMap();
-/** המספרים שבמרכז האירוע. ברשומות ישנות יום מתוך תאריך כתוב ("31/12/2019") נשמר כמספר ראשי; תאריך אינו גימטריה, ולכן בתצוגה הוא יורד.
-    רק תאריך מלא נחשב: "14/45" ו"3:58 = משיח" הם רמזים. מספר שנכתב גם מחוץ לתאריך, או שנקבע לתיעוד בלי שנכתב בו, נשאר. הרשומה עצמה אינה משתנה. */
-export function momentCenter2029(doc) {
-  if (centers.has(doc)) return centers.get(doc);
-  const text = `${doc.name || ""}\n${doc.description || ""}`, rest = text.replace(WRITTEN_DAY, " "), has = (where, n) => new RegExp(`(?<![\\d,.])0?${n}(?![\\d]|[,.]\\d)`, "u").test(where);
-  const center = doc.primaries.filter((n) => has(rest, n) || !has(text, n));
-  centers.set(doc, center);
-  return center;
-}
+/** המספרים שבמרכז האירוע: אותו כלל אחד של האוצר (recordCenter2029), שבו יום מתוך תאריך אינו מספר של התיעוד. */
+export const momentCenter2029 = recordCenter2029;
 export const momentNumbers2029 = (doc) => { const center = momentCenter2029(doc); return uniq([...center, ...doc.values.filter((n) => !doc.primaries.includes(n) || center.includes(n))]).filter(telling); };
 
 /** האירועים לפי הסדר שבו הגיעו מהאוצר: קודם מה שנוסף לזרם, כל אחד לבדו, ואחריו הארכיון, יום אחר יום. */
