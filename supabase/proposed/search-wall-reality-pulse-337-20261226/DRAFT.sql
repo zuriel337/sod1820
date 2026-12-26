@@ -28,7 +28,9 @@ returns jsonb language sql stable security definer set search_path = '' as $$
   )
   select jsonb_build_object('version', 1, 'rows', coalesce(jsonb_agg(jsonb_build_object(
     'kind', r.source, 'value', r.value,
-    'term', case when exists (select 1 from public.words w where w.phrase = r.term) then r.term end,   -- to verify: the published expressions only, and the verse source
+    'term', case when exists (select 1 from public.gematria_words g where g.phrase = r.term and g.is_published and not coalesce(g.is_encrypted, false) and coalesce(g.visibility_tier, 0) = 0)
+        or (r.term like '% %' and exists (select 1 from public.tanach_verses t where position(r.term in t.text) > 0)) then r.term end,
+        -- To settle before a run: the cost of the verse test (it may need its own index), and expressions of the bank that are names of people.
     'when', case when r.created_at > now() - interval '15 minutes' then 'now' when r.created_at > now() - interval '1 hour' then 'hour' else 'day' end
   ) order by r.created_at desc), '[]'::jsonb)) from recent r;
 $$;
