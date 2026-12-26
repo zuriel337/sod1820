@@ -12,7 +12,7 @@
    Surfaces, ink, lines, focus, type and motion are the canonical --s29-* tokens. Intensity is the only thing tuned per preset
    (deep glow at Night, a lighter wash in Day and Parchment) so the same component reads richly and legibly in all three.
 
-   Components:  .r29-hall (a royal surface with layered light and a double hairline frame) · .r29-medal (medallion) · .r29-coin (a number)
+   Components:  .r29-hall (an open royal room: light and a line of gold; a framed surface only with a role) · .r29-scene / .r29-scenery / [data-veil] (a room's own scenery, and text that stays readable over it) · .r29-medal (medallion) · .r29-coin (a number)
                 .r29-badge (new / updated / pinned / kind) · .r29-chip (a choice with a medallion) · .r29-btn (primary / gold / quiet)
                 .r29-card (a row in a hue, open = deeper) · .r29-rule (an ornamental divider)
    Hue per kind: [data-r29-kind] or the existing [data-tone] → --r29-hue. */
@@ -51,10 +51,18 @@
 /* the older Now tones resolve to the same canonical roles inside a Royal surface */
 .r29 [data-tone]{--tone:var(--r29-hue)}
 
-/* Hall: layered royal light (gold crown light from above, violet depth, sapphire floor), a double hairline frame and a top sheen.
+/* Hall: OPEN by default (ZURIEL 26.12.2026; Design V2 §14.17): crown light from above, a line of gold, and space. No frame and no panel.
+   The framed royal surface (layered light, a double hairline frame) is painted for a role only: data-box="field|choice|sheet|scroll|data|contrast", the front glass,
+   and the two instruments whose frame is the instrument (the cipher board and the 3D lab stage). */
+.r29-hall{position:relative;isolation:isolate;color:var(--s29-ink);
+  background:radial-gradient(closest-side at 50% 0,color-mix(in srgb,var(--r29-gold) calc(var(--r29-glow) * .42),transparent),transparent) top/min(100%,56rem) min(60%,11rem) no-repeat,var(--s29-veil);
+  box-shadow:0 0 36px 18px var(--s29-veil)}
+.r29-hall::before{content:"";position:absolute;z-index:-1;inset-inline:18%;inset-block-start:-1px;block-size:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--r29-gold) 90%,var(--r29-shine)),transparent)}
+/* The framed surface, by role.
    Night surfaces (ZURIEL 24.12.2026; Design V2 §14.18): gold is light, line and ink, never a fill. A gold fill over the dark panel paints brown, so every wash carries
    only --r29-own of its hue over sapphire, and the crown light keeps its height on a long hall. Day and Parchment keep the full hue. */
-.r29-hall{position:relative;isolation:isolate;border-radius:var(--r29-radius);color:var(--s29-ink);
+.r29-hall:where([data-box],[data-r29-surface="front"],[data-r29-surface="front"] *,[class*="els29-"],.sod29-spatial-lab-hall){border-radius:var(--r29-radius);
   border:1px solid color-mix(in srgb,var(--r29-hue) var(--r29-frame),var(--s29-line));
   background:
     radial-gradient(90% 125% at 50% -25%,color-mix(in srgb,var(--r29-gold) var(--r29-glow),transparent),transparent 70%) top/100% min(48%,9rem) no-repeat,
@@ -63,8 +71,53 @@
     linear-gradient(180deg,color-mix(in srgb,color-mix(in srgb,var(--r29-hue) var(--r29-own),var(--r29-sapphire)) var(--r29-wash),var(--s29-panel)),var(--s29-panel));
   box-shadow:var(--r29-shadow),inset 0 0 0 3px color-mix(in srgb,var(--s29-panel) 70%,transparent),inset 0 0 0 4px color-mix(in srgb,var(--r29-hue) var(--r29-hair),transparent)}
 .r29-hall.is-feature{--r29-wash:calc(var(--r29-wash-open) * 1.6)}  /* a featured hall (the pinned Post): the deep hue carries the surface */
-.r29-hall::before{content:"";position:absolute;z-index:-1;inset-inline:18%;inset-block-start:-1px;block-size:1px;pointer-events:none;
-  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--r29-gold) 90%,var(--r29-shine)),transparent)}
+
+/* SCENERY AND LEGIBILITY (ZURIEL 26.12.2026). Every room paints its own scenery, with any colour, light, depth, glass, motion or 3D. This layer only keeps the words readable over it.
+     <section class="r29-scene"><div class="r29-scenery" aria-hidden="true">…art, video, canvas…</div> <div data-veil>…words…</div></section>
+   data-veil   (empty) or "soft": a feathered shade behind the words; its edge dissolves outside the text, so no box is seen
+               "foot" / "side": the shade rises from the floor, or enters from the reading side, and dissolves into the picture (for a hero)
+               "glass": the scenery stays alive behind frosted glass; same strength, feathered edge
+   data-veil-ink   only headings and body ink stand here (no muted, gold or link text): a lighter shade is enough
+   --veil      the strength. The defaults below are the measured minimum that keeps EVERY text role at 4.5:1 over ANY pixel, white or black, in that light
+               (test/royal-legibility-337.test.mjs computes them from the palette). A room may go lower only with a measurement of its own scenery
+               along its whole motion: scripts/lib/legibility2029.mjs. */
+.r29{--veil-all:.77;--veil-ink:.62;--veil-reach:36px}
+.sod29-root[data-frame-theme-preset="light"] .r29{--veil-all:.94;--veil-ink:.62}
+.sod29-root[data-frame-theme-preset="parchment"] .r29{--veil-all:.97;--veil-ink:.65}
+.r29-scene{position:relative;isolation:isolate}
+.r29-scenery{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;content-visibility:auto}  /* off screen the art and its motion rest */
+.r29-scenery>:is(img,video,canvas,svg,picture){inline-size:100%;block-size:100%;object-fit:cover}
+.r29 [data-veil]{--shade:color-mix(in srgb,var(--s29-page) calc(var(--veil,var(--veil-all)) * 100%),transparent);border-radius:18px;background-color:var(--shade);box-shadow:0 0 var(--veil-reach) calc(var(--veil-reach) / 2) var(--shade)}
+.r29 [data-veil-ink]{--veil:var(--veil-ink)}
+.r29 [data-veil="foot"]{padding-block-start:calc(var(--veil-reach) * 3);border-radius:0;box-shadow:none;background:linear-gradient(transparent,var(--shade) calc(var(--veil-reach) * 3))}
+.r29 [data-veil="side"]{padding-inline-end:calc(var(--veil-reach) * 3);border-radius:0;box-shadow:none;background:linear-gradient(to right,transparent,var(--shade) calc(var(--veil-reach) * 3))}
+.r29 [data-veil="glass"]{position:relative;isolation:isolate;background:none;box-shadow:none}
+.r29 [data-veil="glass"]::before{content:"";position:absolute;z-index:-1;inset:calc(var(--veil-reach) * -1);pointer-events:none;background:var(--shade);backdrop-filter:blur(14px) saturate(1.2);
+  mask:linear-gradient(90deg,transparent,#000 var(--veil-reach) calc(100% - var(--veil-reach)),transparent),linear-gradient(transparent,#000 var(--veil-reach) calc(100% - var(--veil-reach)),transparent);mask-composite:intersect}
+html:is([data-s29-contrast],[data-s29-opaque]) .r29 [data-veil]{--shade:var(--s29-page)}
+@media (prefers-contrast:more),(prefers-reduced-transparency:reduce){.r29 [data-veil]{--shade:var(--s29-page)}}
+@media (forced-colors:active){.r29 [data-veil]{background:Canvas;color:CanvasText}}
+
+/* A PLAIN ELEMENT IS ALREADY ROYAL (ZURIEL 26.12.2026). On a page that has no room language of its own yet, an element written with no class takes the family look, so
+   a new page starts from the palace and never from the browser's defaults. Every rule is :where() = specificity 0: any class, family part or room rule wins without a fight.
+   The button, the field, the status line and the sheet are the family's own rules (their selectors name the plain element); here is only what the family did not have. */
+:where(.r29-plain){accent-color:var(--r29-gold);font:400 var(--s29-type-body,18px)/1.7 var(--s29-font-body)}
+:where(.r29-plain) :where(section,form,fieldset):not([class]){display:grid;gap:14px;margin:0 0 clamp(26px,5vh,48px);padding:0;border:0;min-inline-size:0}
+:where(.r29-plain) :where(section:not([class])){padding-block-start:18px;background:var(--s29-thread) top/100% 1px no-repeat,var(--s29-veil);box-shadow:0 0 36px 18px var(--s29-veil)}
+:where(.r29-plain) :where(h2,h3,legend):not([class]){margin:0;padding:0;font-family:var(--s29-font-display);font-weight:600;font-size:var(--s29-type-lead,21px);line-height:1.35;color:var(--s29-ink);text-wrap:balance}
+:where(.r29-plain :is(section,form,fieldset):not([class])>:is(p,ul,ol,dl):not([class])){margin:0;max-inline-size:68ch}
+:where(.r29-plain) :where(p,li) :where(a:not([class])){color:var(--r29-azure);text-decoration:underline;text-underline-offset:4px}
+:where(.r29-plain) :where(label:not([class])){display:grid;gap:4px;font:600 14px/1.4 var(--s29-font-ui);color:var(--s29-ink)}
+:where(.r29-plain) :where(label:not([class]):has(>:is([type=checkbox],[type=radio]))){display:flex;align-items:center;gap:10px;min-block-size:44px;cursor:pointer}
+:where(.r29-plain) :where(input:is([type=checkbox],[type=radio]):not([class])){inline-size:22px;block-size:22px;margin:0;flex:none}
+:where(.r29-plain) :where(summary:not([class])){min-block-size:44px;display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:600;border-block-end:1px solid color-mix(in srgb,var(--r29-gold) 34%,transparent)}
+:where(.r29-plain) :where(summary:not([class]))::before{content:"";inline-size:7px;block-size:7px;rotate:45deg;background:var(--r29-gold);transition:rotate var(--s29-motion) ease}
+:where(.r29-plain) :where(details[open]>summary:not([class]))::before{rotate:0deg}
+:where(.r29-plain) :where(table:not([class])){inline-size:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+:where(.r29-plain) :where(table:not([class]) :is(th,td)){padding:10px 8px;text-align:start;border-block-end:1px solid color-mix(in srgb,var(--r29-gold) 22%,transparent)}
+:where(.r29-plain) :where(hr:not([class])){inline-size:100%;block-size:1px;border:0;background:var(--s29-thread)}
+:where(.r29-plain) :where(img,video):not([class]){max-inline-size:100%;block-size:auto;border-radius:12px}
+:where(.r29-plain) :where(button,input,select,textarea,summary,a):not([class],.kg-seat *):focus-visible{outline:2px solid var(--s29-focus-ring,var(--s29-accent));outline-offset:3px}
 
 /* FRONT SURFACE: royal-blue glass (ZURIEL 2.12.2026; Design V2 §14.12 amended). ONE additive role: an ancestor (or the hall itself) carrying data-r29-surface="front" re-weights the
    hall's three corner lights and wash from the SAME tokens: sapphire and azure for the crown light and the body, gold as the ember at the floor and the ornament (sheen, medallion
@@ -116,7 +169,7 @@
   box-shadow:0 0 0 1px color-mix(in srgb,var(--r29-hue) 40%,transparent),0 6px 18px -8px color-mix(in srgb,var(--r29-hue) 80%,transparent)}
 
 /* Buttons. */
-.r29-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-block-size:44px;padding:0 16px;border-radius:var(--r29-control-round);cursor:pointer;text-decoration:none;
+.r29-btn,:where(.r29-plain button:not([class],[role],.kg-seat *)){display:inline-flex;align-items:center;justify-content:center;gap:6px;min-block-size:44px;padding:0 16px;border-radius:var(--r29-control-round);cursor:pointer;text-decoration:none;
   font:700 15px/1 var(--s29-font-ui,inherit);color:var(--s29-ink);border:1px solid color-mix(in srgb,var(--r29-hue) 50%,var(--s29-line));background:color-mix(in srgb,color-mix(in srgb,var(--r29-hue) var(--r29-own),var(--r29-sapphire)) 12%,var(--s29-panel))}
 /* Primary = gold (ZURIEL 24.12.2026; formerly royal blue): the palette's action fill with its own dark ink. A chosen state stays royal blue. */
 .r29-btn.is-primary{--r29-hue:var(--s29-accent);color:var(--s29-on-accent-btn);border-color:color-mix(in srgb,var(--r29-gold) 38%,transparent);
@@ -144,19 +197,19 @@
 /* Forms, dialogs and action feedback (§14.13, ZURIEL 25.11.2026): one field look, one sheet, one status line. Surfaces use these classes and write no look of their own. */
 .r29-field{display:grid;gap:4px;inline-size:100%;text-align:start}
 .r29-field>label,.r29-field-label{font:600 14px/1.4 var(--s29-font-ui,inherit);color:var(--s29-ink)}
-.r29-input{box-sizing:border-box;inline-size:100%;min-block-size:44px;padding:8px 12px;border-radius:12px;font:400 16px/1.6 var(--s29-font-ui,inherit);color:var(--s29-ink);
+.r29-input,:where(.r29-plain :is(textarea,select,input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color])):not([class])){box-sizing:border-box;inline-size:100%;min-block-size:44px;padding:8px 12px;border-radius:12px;font:400 16px/1.6 var(--s29-font-ui,inherit);color:var(--s29-ink);
   background:var(--s29-panel-soft,var(--s29-panel));border:1px solid color-mix(in srgb,var(--r29-gold) 34%,var(--s29-line))}
 .r29 .r29-input{font:400 16px/1.6 var(--s29-font-ui,inherit)}   /* wins over a global input type size: one field size everywhere */
 textarea.r29-input{min-block-size:110px;resize:vertical}
-.r29-input::placeholder{color:var(--s29-muted)}
-.r29-input[aria-invalid="true"]{border-color:var(--s29-danger,currentColor)}
+.r29-input::placeholder,:where(.r29-plain :is(input,textarea):not([class]))::placeholder{color:var(--s29-muted)}
+.r29-input[aria-invalid="true"],:where(.r29-plain :not([class])[aria-invalid="true"]){border-color:var(--s29-danger,currentColor)}
 .r29 .r29-input:focus-visible{outline:2px solid var(--s29-focus-ring,var(--s29-accent));outline-offset:2px}
 .r29-hint{margin:0;font-size:13px;line-height:1.5;color:var(--s29-muted)}
-.r29-status{margin:0;font-size:14px;line-height:1.6;color:var(--s29-muted);text-align:center}
+.r29-status,:where(.r29-plain :is([role=status],[role=alert],output):not([class])){margin:0;font-size:14px;line-height:1.6;color:var(--s29-muted);text-align:center}
 .r29-status[data-state="success"]{color:var(--s29-success,var(--s29-ink))}
-.r29-status[data-state="error"]{color:var(--s29-danger,var(--s29-ink))}
+.r29-status[data-state="error"],:where(.r29-plain [role=alert]:not([class])){color:var(--s29-danger,var(--s29-ink))}
 .r29-sheet-backdrop{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--s29-panel) 72%,transparent)}
-.r29-sheet{box-sizing:border-box;inline-size:min(400px,100%);max-block-size:80vh;overflow:auto;padding:16px;border-radius:16px;display:grid;gap:12px;text-align:center;outline:0;
+.r29-sheet,:where(.r29-plain dialog:not([class])){box-sizing:border-box;inline-size:min(400px,100%);max-block-size:80vh;overflow:auto;padding:16px;border-radius:16px;display:grid;gap:12px;text-align:center;outline:0;
   color:var(--s29-ink);background:var(--s29-panel);border:1px solid color-mix(in srgb,var(--r29-gold) 55%,var(--s29-line))}
 .r29-sheet>h2{margin:0;font:700 17px/1.4 var(--s29-font-ui,inherit);color:var(--r29-azure)}
 .r29-sheet p{margin:0;font-size:14px;line-height:1.6;color:var(--s29-muted)}
@@ -175,13 +228,15 @@ textarea.r29-input{min-block-size:110px;resize:vertical}
 .r29-btn.is-gold{--r29-hue:var(--r29-gold)}
 .r29-btn.is-quiet{background:transparent;border-color:color-mix(in srgb,var(--r29-gold) 34%,var(--s29-line))}
 
-/* Card: a thin row in its hue — a lit edge, a soft wash; open = a deeper wash and a full hue frame. */
-.r29-card{position:relative;border-radius:var(--r29-radius-sm);color:var(--s29-ink);
+/* Card: an open row in its hue with a lit edge. The frame and the wash belong to a card that is itself an action or a choice (a, button, label, details), or has a data-box role;
+   open or selected = a deeper wash and a full hue frame. */
+.r29-card{position:relative;color:var(--s29-ink)}
+.r29-card:where(a,button,label,details,[data-box],[class*="els29-"]){border-radius:var(--r29-radius-sm);
   border:1px solid color-mix(in srgb,var(--r29-hue) var(--r29-hair),var(--s29-line));
   background:linear-gradient(90deg,color-mix(in srgb,color-mix(in srgb,var(--r29-hue) var(--r29-own),var(--r29-sapphire)) var(--r29-wash),var(--s29-panel)),color-mix(in srgb,var(--s29-panel) 92%,transparent))}
 .r29-card::before{content:"";position:absolute;inset-block:10px;inset-inline-start:-1px;inline-size:3px;border-radius:3px;background:var(--r29-hue);
   box-shadow:0 0 10px color-mix(in srgb,var(--r29-hue) 70%,transparent)}
-.r29-card:is([open],.is-open,.is-selected){border-color:color-mix(in srgb,var(--r29-hue) var(--r29-frame),var(--s29-line));
+.r29-card:is([open],.is-open,.is-selected){border-radius:var(--r29-radius-sm);border-color:color-mix(in srgb,var(--r29-hue) var(--r29-frame),var(--s29-line));
   background:radial-gradient(120% 70% at 100% 0%,color-mix(in srgb,var(--r29-hue) var(--r29-wash-open),transparent),transparent 70%),
     linear-gradient(180deg,color-mix(in srgb,color-mix(in srgb,var(--r29-hue) var(--r29-own),var(--r29-sapphire)) var(--r29-wash),var(--s29-panel)),var(--s29-panel));
   box-shadow:var(--r29-shadow)}

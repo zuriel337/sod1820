@@ -175,14 +175,6 @@
 .sod29-root.surface-heichal .sod29-header,
 .sod29-root.surface-heichal .sod29-main,
 .sod29-root.surface-heichal .sod29-command-island{position:relative;z-index:1}
-.sod29-root.surface-heichal .sod29-section,
-.sod29-root.surface-heichal .sod29-command-shell,
-.sod29-root.surface-heichal .sod29-card,
-.sod29-root.surface-heichal .sod29-inspector{
-  border-radius:14px;
-  border-color:var(--s29-line-strong);
-  box-shadow:0 12px 44px color-mix(in srgb,var(--s29-page) 34%,transparent);
-}
 .sod29-root.surface-heichal .sod29-spine{
   border-radius:8px;
   background:color-mix(in srgb,var(--s29-accent) 7%,var(--s29-panel));

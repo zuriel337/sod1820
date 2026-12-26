@@ -9,8 +9,9 @@ html[data-experience-2029="observatory"] :is(.sod29-root,.r29,.pa29){
   --r29-radius:12px;--r29-radius-sm:9px;
   --r29-shadow:0 0 0 1px color-mix(in srgb,var(--s29-line) 70%,transparent);
 }
-/* Surfaces: the Royal glow gradients fall back to a flat panel with a hairline. */
-html[data-experience-2029="observatory"] :is(.r29-hall,.pa29-card,.pa29-more,.sod29-royal-tile,.sod29-royal-row){
+/* Surfaces: a framed part keeps a flat panel with a hairline. An open hall stays open here too: only its crown light goes out, and the words keep their shade. */
+html[data-experience-2029="observatory"] .r29-hall{background:var(--s29-veil)}
+html[data-experience-2029="observatory"] :is(.r29-hall:is([data-box],[data-r29-surface="front"],[class*="els29-"],.sod29-spatial-lab-hall),.pa29-card,.pa29-more,.sod29-royal-tile,.sod29-royal-row){
   background-image:none;box-shadow:var(--r29-shadow);
 }
 html[data-experience-2029="observatory"] :is(.r29-hall,.sod29-royal-tile,.sod29-royal-row)::before{display:none}

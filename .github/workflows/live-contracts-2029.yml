@@ -111,13 +111,20 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           node --input-type=module <<'JS'
-          import { speedImpact } from './scripts/closure-gate-2029.mjs';
-          import { readFileSync } from 'node:fs';
+          import { speedImpact, designImpact } from './scripts/closure-gate-2029.mjs';
+          import { approvedDesigns } from './scripts/lib/royalSurfaceRules2029.mjs';
+          import { existsSync, readFileSync } from 'node:fs';
           import { execFileSync } from 'node:child_process';
           const pr = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH)).pull_request;
           const files = execFileSync('git', ['diff','--name-only','--no-renames','-z',pr.base.sha,'HEAD'], {encoding:'utf8'}).split('\0').filter(Boolean);
           speedImpact(files, pr.body);
+          const added = execFileSync('git', ['diff','--name-only','--diff-filter=A','-M','-z',pr.base.sha,'HEAD'], {encoding:'utf8'}).split('\0').filter(Boolean);
+          const read = files.filter(f => /^src\/.*\.(css|jsx)$/.test(f) && existsSync(f)).map(path => ({ path, after: readFileSync(path, 'utf8') }));
+          designImpact(files, pr.body, { added, approved: approvedDesigns(read) });
           JS
+      - name: Royal surface - a new screen is royal and an existing one never becomes more generic (Design V2 14.19, same scan as the design families)
+        if: github.event_name == 'pull_request'
+        run: node scripts/report-design-families-2029.mjs --check --base=${{ github.event.pull_request.base.sha }}
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
       - name: Production build

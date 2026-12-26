@@ -984,6 +984,23 @@ export function speedImpact(files, text) {
   return impact;
 }
 
+// What was designed, with which tools and what was really looked at (ZURIEL, 26.12.2026; Design V2 §14.19). One line in the pull request, checked beside SPEED_2029.
+export function designImpact(files, text, { added = [], approved = [] } = {}) {
+  if (!files?.some(f => /^src\/(?!.*\.test\.).*\.(?:css|jsx)$/.test(f))) return "no-design";
+  const line = String(text || "").split("\n").find(row => row.startsWith("DESIGN_2029 "));
+  let design; try { design = JSON.parse(line?.slice("DESIGN_2029 ".length) || "{}"); } catch { throw Error("DESIGN_2029 is not valid JSON"); }
+  for (const key of ["library", "tools", "states", "checked", "decision"]) {
+    if (typeof design[key] !== "string" || design[key].trim().length < 3 || /^[….\s]*$/.test(design[key]) || design[key].trim() === "…") throw Error("DESIGN_2029 missing " + key);
+  }
+  if (!/390/.test(design.checked) && !/לא נבדק|not checked/i.test(design.checked)) throw Error("DESIGN_2029 checked: name the widths that were looked at, or say what was not checked");
+  if (added.some(f => /^src\/pages\/[^/]+\.jsx$/.test(f))) {
+    if (!/product.?design|frontend.?design|no design tool|אין כלי עיצוב/i.test(design.tools)) throw Error("DESIGN_2029 tools: a new page names the design tool that was used");
+    for (const [name, re] of [["loading", /loading|טעינה/i], ["empty", /empty|ריק/i], ["error", /error|שגיאה/i]]) if (!re.test(design.states)) throw Error("DESIGN_2029 states: a new page has a " + name + " state");
+  }
+  for (const id of approved) if (!design.decision.toLowerCase().includes(id)) throw Error("DESIGN_2029 decision: the file relies on approved design " + id);
+  return design;
+}
+
 function main(argv) {
   const mode = argv[0];
   if (mode === "--worklog-query") {
