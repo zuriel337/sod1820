@@ -29,10 +29,10 @@ function Stage({ value, enter }) {
 }
 
 /** `thing` is an entity, `value` a calculated line; with neither the place is only shared. `own` shares the open place itself instead of the line. `still`: the
- *  page around tells "כאן" by itself. `partial` and `root` belong to a cut of a number (ResearchActions2029). */
-export default function HallKeep2029({ thing, value, link, own, at, still, enter, partial, root, ...place }) {
+ *  page around tells "כאן" by itself. `stage` stands instead of the dial. `partial` and `root` belong to a cut of a number (ResearchActions2029). */
+export default function HallKeep2029({ thing, value, link, own, at, still, enter, partial, root, stage, ...place }) {
   useHallFocus({ value, thing, at, room: place.title, still });
   const light = useThemePreset(), kept = thing || value, share = <HallRow2029 {...place} inRow={!!kept} />; if (!thing && !value) return share;
   return <div className="hall-keep" style={{ "--lab-ink": ROOM[light]?.ink }}>{thing ? <ResearchActions2029 key={thing.id} finding={thing} share={share} />
-    : <ResearchActions2029 key={`${value.expression}|${value.method}|${value.resultValue}`} expression={value.expression} method={value.method} label={value.method ? methodLabel(value.method) : undefined} result={value.resultValue} link={link} partial={partial} root={root} share={own ? share : null} />}{value && <Stage value={value} enter={enter} />}</div>;
+    : <ResearchActions2029 key={`${value.expression}|${value.method}|${value.resultValue}`} expression={value.expression} method={value.method} label={value.method ? methodLabel(value.method) : undefined} result={value.resultValue} link={link} partial={partial} root={root} share={own ? share : null} />}{value && (stage || <Stage value={value} enter={enter} />)}</div>;
 }

@@ -715,5 +715,6 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
     </div> : null}
     </div> : null}
     </div>
+    <RoyalGaugeSlot2029 screen="ciphers" />
   </Sod2029Shell>;
 }

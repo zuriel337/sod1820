@@ -2,15 +2,14 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import {
   ENTRY_ARRIVAL,
-  LEARN_FRAGMENTS,
   buildEntryLearnTelemetry,
-  buildLearnHelpSeed,
   classifyEntryArrival,
   getEntryOrientationManifest,
   isEntryLearnSurfaceActive,
   projectAvailability,
   resolveEntryOrientation,
 } from "../src/lib/entryLearn2029.js";
+import { LEARN_FRAGMENTS, buildLearnHelpSeed } from "../src/lib/entryLearnFragments2029.js";
 import { EXPERIENCE_SURFACE, resolveExperienceContext } from "../src/lib/experienceContext.js";
 
 assert.equal(classifyEntryArrival({ locationState: { sodEntryArrival: "exact_return" }, historyIndex: 3 }), ENTRY_ARRIVAL.EXACT_RETURN);

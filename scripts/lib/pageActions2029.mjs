@@ -201,6 +201,7 @@ export const PAGE_ACTIONS = Object.freeze([
 
   // the one offer to save, the account card after the second item, and the strip of what this browser keeps
   offer('offer.save', 'שמירה'),
+  offer('offer.participate', 'לכתוב בקהילה', 'לכתוב בקהילה', { opens: 'page' }),
   offer('offer.later', 'לא עכשיו'),
   offer('offer.off', 'בלי הצעות כאלה'),
   offer('offer.google', 'המשך עם Google', 'המשך עם Google', { opens: 'page' }),
