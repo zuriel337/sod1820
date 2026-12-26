@@ -335,9 +335,7 @@ export function FrameState({ kind = "empty", title, children, action = null, pro
   }
   return (
     <section className={`sod29-frame-state state-${kind}`} role={kind === "error" ? "alert" : "status"}>
-      <span className="sod29-frame-state-icon" aria-hidden="true">
-        {kind === "error" ? "!" : kind === "gated" ? "◇" : kind === "unavailable" ? "—" : "○"}
-      </span>
+      <span className="sod29-frame-state-icon" />
       <div>
         {title ? <strong>{title}</strong> : null}
         {children ? <div>{children}</div> : null}

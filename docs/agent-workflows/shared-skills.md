@@ -1,8 +1,10 @@
 OWNER-ROUTING: EXTEND_EXISTING inter_agent_coordination_law
 
-# מיומנויות משותפות לסשני Claude Code של SOD1820
+# מיומנויות משותפות לסוכני SOD1820
 
-עזר עבודה בלבד. אינו חוזה, הרשאה או שער. `.claude/skills/` במאגר הוא הבית היחיד של מיומנות משותפת, והמסמך הזה הוא המרשם היחיד שלה: מקור, גרסה, רישיון, ביקורת והתאמה. כל סשן שנפתח על המאגר טוען אותן מתוך השכפול של הענף שלו.
+עזר עבודה בלבד. אינו חוזה, הרשאה או שער. `.claude/skills/` במאגר הוא הבית היחיד של מיומנות משותפת, והמסמך הזה הוא המרשם היחיד שלה: מקור, גרסה, רישיון, ביקורת והתאמה. כל סשן שנפתח על המאגר טוען אותן מתוך השכפול של הענף שלו. מתי מפעילים כל אחת קובעת [מיומנות הפתיחה Royal Design](royal-design.md).
+
+**Codex** טוען מיומנויות מ־`.agents/skills`. שם נמצאים `royal-design` ו־`sod1820-prompt-master`, וקישורים ל־`exploded-view` ול־`threejs-scene`, כך שיש עותק אחד בלבד. את היתר Codex פותח לפי הנתיב שבטבלה של Royal Design.
 
 ## מרשם
 
@@ -11,6 +13,10 @@ OWNER-ROUTING: EXTEND_EXISTING inter_agent_coordination_law
 | `sod1820-prompt-master` | הכנת משימה ומסירה | שלנו, [prompt-master.md](prompt-master.md) | פנימי |
 | `exploded-view` | פירוק גוף לחלקים, שקיפות, חתך, תוויות צמודות | [Moh4696/open-3d-skills](https://github.com/Moh4696/open-3d-skills), גרסה 1.1.0, קומיט `abb53d2322de84e18c644c4fb43bbddd2cb6ca7e` | MIT, `LICENSE` בתיקייה |
 | `threejs-scene` | בניית סצנה תלת־ממדית: פרופורציות, תאורה, חומרים, נקודות מבט, ביצועים | אותו מקור ואותו קומיט | MIT, `LICENSE` בתיקייה |
+| `royal-design` | פתיחה לכל עבודת עיצוב, לכל הסוכנים | שלנו, [royal-design.md](royal-design.md) | פנימי |
+| `design-critique`, `accessibility-review` | ביקורת מסך וביקורת נגישות | [anthropics/knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins), ‏Design 1.2.0, קומיט `cda82fc853026cda5cfac488ea6d931cf5c89859` | Apache-2.0, `LICENSE` בתיקייה |
+| `systematic-debugging`, `verification-before-completion`, `writing-plans`, `test-driven-development` | חקירת תקלה, ראיה לפני "הושלם", תוכנית, בדיקה תחילה | [obra/superpowers](https://github.com/obra/superpowers) 7.1.0, קומיט `522986dabe61efd8bee711a6ffe30df679cf6195` | MIT, `LICENSE` בתיקייה |
+| `taste-critique` | ביקורת גימור: אור, חומר, קנה מידה, חדות | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) 2.6.0, קומיט `033b4aa63209158a6a8dd90c8a20bc2e782efbca` | MIT, `LICENSE` בתיקייה |
 
 הגרסה קבועה: הקבצים שמורים ב־Git, ואין עדכון אוטומטי. כל הקבצים זהים למקור, פרט ל־`SKILL.md`, שבו הוחלפה הכותרת (תיאור קצר, רישיון ומקור) ונוספה הפניה לכאן. גוף הטקסט לא שונה. טביעות האצבע ב־[shared-skills.sha256](shared-skills.sha256), ובודקים משורש המאגר: `sha256sum -c docs/agent-workflows/shared-skills.sha256`.
 
@@ -22,6 +28,31 @@ OWNER-ROUTING: EXTEND_EXISTING inter_agent_coordination_law
 - אין בקוד קריאות רשת, אחסון בדפדפן, עוגיות, `eval` או איסוף נתונים.
 - הכתובת החיצונית היחידה שנטענת היא `cdn.jsdelivr.net`, ורק בשני דפי ההדגמה. אצלנו אין להשתמש בה.
 - שתי ההדגמות הורצו בדפדפן מבודד מול three ‏0.186 שלנו, בלי רשת: עלו בלי שגיאה. אזהרה אחת: `PCFSoftShadowMap` הוסר מ־three, ולכן אין להעתיק את ההגדרה הזאת.
+
+## ביקורת · 26.12.2026 · Design, ‏Superpowers ו־Taste Skill
+
+ZURIEL אישר מראש את שבעת הכלים, ממקורות שנבדקו (יומן `d0783eb7`). נבדקו המקורות הרשמיים, הרישיונות, הקבצים שהותקנו וההרצות האוטומטיות. מהמקור הותקן רק מה שמתאים לארמון:
+
+| מקור | הותקן | לא הותקן, ולמה |
+|---|---|---|
+| Design | שתי מיומנויות הביקורת | תשעת החיבורים לשירותים חיצוניים (הרחבת הרשאות). ‏`design-system`, ‏`ux-copy`, ‏`design-handoff` והמחקר מכוסים בחוזים שלנו |
+| Superpowers | ארבע שיטות עבודה | ההרצה בפתיחת הסשן, שמחייבת מיומנות פתיחה מתחרה. ניהול ענפים, סוכני משנה וסיום ענף סותרים את שער §95 |
+| Taste Skill | מדריך הגימור ושאלות הביקורת | מחולל הדפים, הסקריפטים, ‏122MB של תמונות ובדיקת ה־`Stop` האוטומטית. הם בונים דפי שיווק באנגלית עם רכיבים משלהם |
+
+- אין בקבצים שהותקנו `hooks`, שרת MCP, ‏`allowed-tools` או קריאת רשת. ב־`systematic-debugging` יש סקריפט אחד, `find-polluter.sh`, שרץ רק אם מפעילים אותו.
+- `Frontend Design` ו־`Playwright` מגיעים מהחשבון או מהסביבה ואינם מועתקים לכאן.
+- הטקסט של המקורות לא שונה. הוחלפה הכותרת בלבד, ונוספה הפניה לכללי הארמון, שגוברים.
+
+### Codex ו־Work: מה נבדק בפועל
+
+נבדק ב־26.12.2026 עם הכלי הרשמי `@openai/codex` 0.180.0, בפרופיל ריק ובלי חשבון, דרך `codex debug prompt-input`, שמציג את מה שסשן חדש מקבל:
+
+- `AGENTS.md` נטען במלואו, ו־`.agents/skills` מופיעות ברשימה, גם כשהן קישור לתיקייה.
+- הרשימה הציגה **שם בלבד, בלי תיאור**. לכן ההפעלה כתובה ב־`AGENTS.md` ולא נסמכת על התיאור.
+- `Product Design` (0.1.52) ו־`Creative Production` (0.1.25) הם תוספים רשמיים של OpenAI, ברישיון קנייני, ולכן אינם מועתקים לכאן. אחרי התקנה בפרופיל, המיומנויות של Product Design הופיעו בסשן חדש.
+- **המאגר אינו יכול להדליק תוסף.** נוסו הגדרה ב־`.codex/config.toml` וקטלוג ב־`.agents/plugins` עם התקנה כברירת מחדל. בשני המקרים התוסף לא הופיע. ההתקנה נעשית פעם אחת בחשבון.
+- `Product Design` עצמו כותב שאינו נתמך בצ׳אט הרגיל, אלא ב־Work וב־Codex.
+- לא נבדק: סשן אמיתי של Codex או Work בחשבון, כי אין אליו גישה מכאן.
 
 ## התאמה ל־SOD1820 — גוברת על טקסט המקור
 
@@ -50,7 +81,7 @@ OWNER-ROUTING: EXTEND_EXISTING inter_agent_coordination_law
 אחרי שהמיומנויות ב־main, מריצים בסשן שהענף שלו עוד לא מכיל אותן, משורש המאגר:
 
 ```bash
-P='.claude/skills/exploded-view .claude/skills/threejs-scene docs/agent-workflows/shared-skills.md'
+P='.claude/skills .agents/skills docs/agent-workflows/shared-skills.md docs/agent-workflows/royal-design.md'
 git fetch origin +main:refs/remotes/origin/main &&
 printf '/%s\n' $P >> "$(git rev-parse --git-path info/exclude)" &&
 git archive origin/main $P | tar -x
@@ -74,7 +105,7 @@ git archive origin/main $P | tar -x
 2. **ביקורת:** קריאת כל הקבצים בקומיט מדויק, ורישיון שמתיר הפצה. לא מוסיפים מיומנות עם הרצה אוטומטית, שרת, איסוף נתונים או `allowed-tools` בלי החלטה מפורשת.
 3. **קבצים:** `.claude/skills/<שם>/` עם `LICENSE`. ב־`SKILL.md`: תיאור קצר של מתי להשתמש ומתי לא, רישיון, מקור, קומיט והפניה לכאן. התיאור נטען בכל סשן, ולכן עד כ־350 תווים.
 4. **מרשם:** שורה בטבלה, תוצאת ביקורת, הערות התאמה, ועדכון טביעות האצבע:
-   `find .claude/skills -mindepth 2 -type f -not -path '*/sod1820-prompt-master/*' | sort | xargs sha256sum > docs/agent-workflows/shared-skills.sha256`
+   `find .claude/skills -mindepth 2 -type f -not -path '*/sod1820-prompt-master/*' -not -path '*/royal-design/*' | sort | xargs sha256sum > docs/agent-workflows/shared-skills.sha256`
 5. **הפצה:** PR קטן ונפרד למנהל השחרורים. הוא אינו פריסה ואינו משנה הגדרות.
 
 - קובץ שהשתנה בלי עדכון טביעת האצבע אינו גרסה מאושרת.

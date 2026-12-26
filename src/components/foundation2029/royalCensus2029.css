@@ -55,7 +55,7 @@
 /* remnants of the older design, and the story room */
 .rfl-remnants .rfl-names{max-block-size:236px;overflow-y:auto;scrollbar-width:thin}
 .rfl .rfl-remnants .rfl-names button{font-size:15px;text-align:start}
-.rfl-remnants .rfl-names button::before{content:"";display:inline-block;inline-size:8px;block-size:8px;margin-inline-end:8px;border-radius:50%;border:1.5px solid var(--rfl-gold);box-sizing:border-box}
+.rfl-remnants .rfl-names [data-weight]::before{content:"";display:inline-block;inline-size:8px;block-size:8px;margin-inline-end:8px;border-radius:50%;border:1.5px solid var(--rfl-gold);box-sizing:border-box}
 .rfl-remnants .rfl-names button[data-weight=high]::before{background:var(--rfl-gold)}
 .rfl-remnants .rfl-names button[data-picked=true]{color:var(--s29-muted)}
 .rfl-remnants .rfl-tabs bdi{color:var(--s29-muted);font-weight:500}

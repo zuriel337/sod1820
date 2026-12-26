@@ -12,7 +12,7 @@ test("RoyalSheet2029 (Design V2 §14.13): one dialog behaviour, not only one loo
   assert.match(sheet, /event\.key !== "Tab"[\s\S]*lastItem\.focus\(\)[\s\S]*firstItem\.focus\(\)/, "focus stays inside (Tab wraps)");
   assert.match(sheet, /opener\?\.focus\?\.\(\)/, "focus returns to the opener");
   assert.match(sheet, /html\.style\.overflow = "hidden"[\s\S]*html\.style\.overflow = previousOverflow/, "the page does not scroll behind it, and is restored");
-  assert.match(sheet, /className="r29 r29-sheet-backdrop"[\s\S]*className="r29-sheet"/, "the look is royal2029.css only");
+  assert.match(sheet, /className=\{`r29 r29-sheet-backdrop[\s\S]*className="r29-sheet"/, "the look is royal2029.css only");
 });
 
 test("the Post follow panel is a RoyalSheet2029 and the sheet look exists once, in royal2029.css", () => {

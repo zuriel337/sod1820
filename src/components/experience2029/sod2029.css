@@ -45,7 +45,7 @@
 .sod29-content.wide{width:min(1450px,100%)}
 /* OPEN PALACE BY DEFAULT (ZURIEL 26.12.2026; Design V2 §14.17). Space, light and a thread of gold separate content; the base layer draws no frame and no panel.
    A box is painted for a ROLE only: the element is itself an action or a choice (a, button, label, details), or it says so with
-   data-box="field|choice|sheet|scroll|data|contrast". Parts and roles: royalFoundationRegistry2029.js. */
+   data-box="field|choice|sheet|scroll|data|contrast". Parts and roles: the Royal library registry (docs/agent-workflows/royal-design.md). */
 :is(.sod29-section,.sod29-focus-stage,.sod29-card,.sod29-canvas,.sod29-inspector,.sod29-book-overview-card){background:var(--s29-thread) top/100% 1px no-repeat}
 /* Words over living scenery: a section stands on a feathered shade of the page ground (no edge is seen). A room with its own scenery uses [data-veil] in royal2029.css. */
 .sod29-section{background-color:var(--s29-veil);box-shadow:0 0 36px 18px var(--s29-veil)}

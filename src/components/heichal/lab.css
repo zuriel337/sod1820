@@ -16,9 +16,30 @@ html #root#root .hall-family>a{position:relative;display:grid;justify-items:cent
    head of the frame and the line of doors at the foot cover the page; the scroll margins say by how much. */
 html #root#root#root .royal-shell .hall-lab{display:block;block-size:auto;min-block-size:calc(100dvh - var(--rs-h) - 62px)}
 html #root#root#root .royal-shell :is(.hall-lab,.on-lab) iframe{display:block;inline-size:100%;min-block-size:calc(100dvh - var(--rs-h) - 200px);border:0;mask-image:none;scroll-margin:calc(var(--rs-h) + 8px) 0 calc(82px + env(safe-area-inset-bottom,0px))}
-/* One background in the whole Hall: the ground of its rooms fills the page. The picture of the frame does not stand behind it as a second one; the
-   architecture of the Hall is its own picture, at the gate and in the walk, and it dissolves into this same ground. */
-html #root#root .sod29-root.surface-heichal{background:var(--royal-ground)!important}html:has(.surface-heichal .hall-lab,.surface-heichal .hm,.surface-heichal #hall21){background:var(--royal-ground)!important}
-html #root#root .surface-heichal :is(.vista,.beam,.shade5),html #root#root .surface-heichal :has(>.vista)>canvas{display:none!important}
+/* ONE picture stands behind the whole Hall: the approved arches (ZURIEL 26.12.2026, journal f94765cc). On 24.12.2026 the picture of the frame was hidden here to end a
+   second background, and a flat colour took its place. Now the picture of the frame IS the picture of the gate, so there is still one and not two. It stands at
+   full light at the gate; the shade belongs to the words, so it arrives with them as the page moves, and a room stands under it from its first line. No box. */
+html #root#root .sod29-root.surface-heichal{background:var(--royal-ground)!important}html #root#root .surface-heichal{--hall-veil:color-mix(in srgb,var(--royal-ground) 80%,transparent)}
+html:has(.surface-heichal .hall-lab,.surface-heichal .hm,.surface-heichal #hall21){background:var(--royal-ground)!important}
+html #root#root .surface-heichal .wings .shade5{background:linear-gradient(color-mix(in srgb,var(--royal-ground) 62%,transparent),transparent 190px)}
+html #root#root .surface-heichal:not(:has(.ask21)) .wings .shade5{background:linear-gradient(color-mix(in srgb,var(--royal-ground) 58%,transparent),var(--hall-veil) 46vh)}
+html #root#root .surface-heichal .wings .vista{mask-image:linear-gradient(#000 84%,#000a)}
 html #root#root .surface-heichal :is(.hm.mt,#hall21,.court21){background:transparent}
+#hall21 .home21{--open:clamp(330px,56svh,520px)}
+html #root#root #hall21 .court21.home21::before{inset:0 calc(50% - 50vw) -80px;mask-image:none;background:linear-gradient(transparent var(--open),var(--hall-veil) calc(var(--open) + 26vh))}
+/* By day the arches are the daylight study of the same axis, lit like the gate has been since 25.12.2026. */
+#root#root .sod29-root.royal-shell.surface-heichal:is([data-light=light],[data-light=parchment]){--sky:url(../books2029/royal/walk/art/hall-day-wide.webp)}
+html #root#root .surface-heichal:is([data-light=light],[data-light=parchment])[data-royal-mode=royal] .wings{opacity:1;mix-blend-mode:normal}
+html #root#root .surface-heichal:is([data-light=light],[data-light=parchment]) .wings .vista{background-size:cover;background-position:50% 58%}
+html #root#root .surface-heichal:is([data-light=light],[data-light=parchment]) .wings :is(canvas,.beam){display:none}
+html #root#root .surface-heichal[data-light=parchment] .wings .vista{filter:sepia(.72) saturate(2.3) contrast(1.2) brightness(.86) hue-rotate(-8deg)}
+html #root#root .surface-heichal[data-light=light] .wings .vista{filter:sepia(.4) saturate(1.9) contrast(1.18) brightness(.93) hue-rotate(178deg)}
+@media(max-width:980px){#root#root .sod29-root.royal-shell.surface-heichal:is([data-light=light],[data-light=parchment]){--sky:url(../books2029/royal/walk/art/hall-day-tall.webp)}}
+@media(max-width:760px){#hall21 .home21{--open:min(52svh,430px)}}
+/* the shade of the words ends before the rail of the doors, so the doors keep their light */
+@media(min-width:981px){html #root#root #hall21 .court21.home21::before{mask-image:linear-gradient(to left,transparent 84px,#000 210px)}}
+/* The laboratories are a document of their own in this room: it is glass, so the same arches pass behind it (writing.css opens its ground). */
+.surface-heichal[data-light=dark] iframe{color-scheme:dark}.surface-heichal:not([data-light=dark]) iframe{color-scheme:light}
+/* the golden thread crosses the picture: a round shade under its words, without an edge */
+.surface-heichal .kg-thread::after{content:"";position:absolute;z-index:-1;inset:-22px 0 -26px;background:radial-gradient(min(50%,460px) 50%,color-mix(in srgb,var(--royal-ground) 88%,transparent) 42%,transparent);pointer-events:none}
 .hall-opening{position:relative;z-index:1;height:0}.hall-opening>*{width:min(100%,560px);margin-inline:auto!important}.hall-opening>p{padding:10px 18px;text-align:center;color:var(--lab-ink);background:var(--royal-ground)}

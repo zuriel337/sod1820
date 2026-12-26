@@ -14,7 +14,7 @@
 .rfb-names svg{box-sizing:content-box;padding:14px;border-radius:50%;background:var(--bg,var(--s29-page));color:var(--g);transition:box-shadow var(--s29-motion) ease}
 .rfb-names button[aria-checked=true]{color:var(--s29-ink);font-weight:700}
 .rfb-names button[aria-checked=true] svg{box-shadow:0 0 0 1.5px var(--g),0 0 34px -4px var(--g)}
-.rfb-names button[data-done]::after{content:"";position:absolute;inset-block-start:4px;inset-inline-start:calc(50% + 18px);inline-size:9px;block-size:9px;border-radius:50%;background:var(--yes)}
+.rfb-names [data-done]::after{content:"";position:absolute;inset-block-start:4px;inset-inline-start:calc(50% + 18px);inline-size:9px;block-size:9px;border-radius:50%;background:var(--yes)}
 
 .rfb-one{display:grid;gap:22px;justify-items:center;inline-size:100%}
 .rfb-one header h3{font-size:clamp(26px,3.4vw,36px);font-weight:700;color:var(--s29-ink)}
@@ -82,7 +82,7 @@
 .rfb-thread::before,.rfb-path::before{content:"";position:absolute;inset-inline:calc(50% / var(--n));inset-block-start:21px;block-size:1px;background:var(--thread)}
 .rfb-thread button{position:relative;display:grid;justify-items:center;gap:4px;min-block-size:96px;padding:0;border:0;background:none;color:var(--s29-muted);font-size:17px}
 .rfb :is(.rfb-thread,.rfb-path) button>i{display:grid;place-items:center;block-size:43px}
-.rfb :is(.rfb-thread,.rfb-path) button>i::before{content:"";inline-size:11px;block-size:11px;border-radius:50%;background:var(--bg,var(--s29-page));box-shadow:0 0 0 1.5px var(--g);transition:transform var(--s29-motion) ease,background-color var(--s29-motion) ease}
+.rfb :is(.rfb-thread,.rfb-path) i::before{content:"";inline-size:11px;block-size:11px;border-radius:50%;background:var(--bg,var(--s29-page));box-shadow:0 0 0 1.5px var(--g);transition:transform var(--s29-motion) ease,background-color var(--s29-motion) ease}
 .rfb :is(.rfb-thread button[aria-checked=true],.rfb-path button[aria-current])>i::before{background:var(--g);transform:scale(1.7);box-shadow:0 0 22px 1px var(--g)}
 .rfb :is(.rfb-thread button[aria-checked=true],.rfb-path button[aria-current]){color:var(--s29-ink);font-weight:700}
 .rfb-thread bdi{color:var(--g);font-weight:500}
@@ -150,9 +150,8 @@
 .rfb-message{font-size:24px;padding-inline-start:18px;border-inline-start:2px solid var(--g)}
 .rfb-message bdi{font-family:var(--s29-font-ui)}
 .rfb-fan{position:relative;display:grid;place-items:end center;inline-size:min(100%,360px);block-size:164px}
-.rfb-fan>button:not(.rfb-seal){position:absolute;inset-block-start:calc(8px + 34px * var(--i) * var(--i));inset-inline-start:calc(50% - 56px + 118px * var(--i));inline-size:112px;min-block-size:44px;border-radius:999px;border:1px solid var(--thread);background:var(--bg,var(--s29-page));color:var(--s29-ink);font-size:17px;animation:rfb-in 240ms ease both}
+.rfb-fan>.r29-btn{position:absolute;inset-block-start:calc(8px + 34px * var(--i) * var(--i));inset-inline-start:calc(50% - 56px + 118px * var(--i));inline-size:112px;padding-inline:0;animation:rfb-in 240ms ease both}
 .rfb-fan>button[hidden]{display:none}
-.rfb-fan>button[aria-pressed=true]{border-color:var(--g);color:var(--g);font-weight:700}
 .rfb-seal{display:grid;place-items:center;align-content:center;gap:2px;inline-size:84px;block-size:84px;border-radius:50%;border:1.5px solid var(--g);background:radial-gradient(circle,var(--soft),transparent 72%);color:var(--g);font-size:15px}
 .rfb-seal svg{inline-size:28px;block-size:28px;transition:transform 260ms ease}
 .rfb-seal[aria-expanded=true]:not(:has(span)) svg{transform:rotate(45deg)}
@@ -204,8 +203,8 @@
 .rfb-orbit .is-words b{font-size:17px}.rfb-orbit .is-words bdi{font-size:22px}
 .rfb-orbit .rfb-number[data-size=xl]{font-size:76px}
 .rfb-orbit>span{position:absolute;inset:0;margin:auto;inline-size:88px;block-size:44px;transform:rotate(calc(var(--at) + var(--turn))) translateY(-136px) rotate(calc(-1 * (var(--at) + var(--turn))));transition:transform 560ms cubic-bezier(.2,.8,.2,1)}
-.rfb-orbit>span button{inline-size:100%;block-size:44px;padding:0;border:0;border-radius:999px;background:var(--bg,var(--s29-page));color:var(--s29-muted);font-size:17px}
-.rfb-orbit>span button[aria-checked=true]{color:var(--g);font-weight:700;box-shadow:0 0 0 1.5px var(--g)}
+.rfb-orbit>span .r29-btn{inline-size:100%;padding-inline:0}
+.rfb-orbit>span [aria-checked=true]{color:var(--g);font-weight:700;box-shadow:0 0 0 1.5px var(--g)}
 
 /* what is fixed, where it stands, and the pick */
 .rfb-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 56px;inline-size:min(100%,860px);padding-block-start:22px}
