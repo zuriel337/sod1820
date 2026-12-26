@@ -1,0 +1,17 @@
+{
+"read":"2026-12-26",
+"source":"lang_links_list, public, approved",
+"rows":[
+{"hebrew": "כס", "foreign": "throne", "lang": "en", "kind": "תרגום וערך שווה", "method": "סדר האותיות", "value": 80},
+{"hebrew": "עבד", "foreign": "slave", "lang": "en", "kind": "תרגום וערך שווה", "method": "סדר הפוך", "value": 76},
+{"hebrew": "כהן", "foreign": "priest", "lang": "en", "kind": "תרגום וערך שווה", "method": "סדר הפוך", "value": 75},
+{"hebrew": "כבוד", "foreign": "glory", "lang": "en", "kind": "תרגום וערך שווה", "method": "ספרה אחת לאות", "value": 32},
+{"hebrew": "סוד", "foreign": "secret", "lang": "en", "kind": "תרגום וערך שווה", "method": "סדר האותיות", "value": 70},
+{"hebrew": "נצחון", "foreign": "victory", "lang": "en", "kind": "תרגום ופרשנות", "method": "סדר האותיות", "value": 112},
+{"hebrew": "משיח", "foreign": "Messiah", "lang": "en", "kind": "תעתיק"},
+{"hebrew": "משיח", "foreign": "мессия", "lang": "ru", "kind": "תעתיק"},
+{"hebrew": "שיחה", "foreign": "conversation", "lang": "en", "kind": "תרגום"},
+{"hebrew": "טיפול", "foreign": "treatment", "lang": "en", "kind": "תרגום"},
+{"hebrew": "פילוט", "foreign": "pilot", "lang": "en", "kind": "תעתיק"}],
+"chance":{"pairs": 4622, "method": "סדר האותיות", "equal": 15, "byChance": 12.2, "asMany": 0.24, "trials": 1000, "seed": 20261226}
+}
