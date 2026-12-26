@@ -39,6 +39,10 @@ const TODAY = "2029 post verified number gallery gematria tag category community
 const newAddresses = (app, pages) => [...new Set([...app.matchAll(/<Route[^>]*\spath="([^"]+)"/g)].map(at => at[1].replace(/^\//, "").split("/")[0]))].filter(first => first && first !== "*" && !first.startsWith(":") && !TODAY.includes(first) && !pages.includes(first));
 test("a new address is royal from its first day: it has to be written in the list, and the trial page proves the guard", () => {
   assert.deepEqual(newAddresses(read("src/App2029.jsx"), ROYAL_ART_CONNECTED_2029.pages), [], "add the first part of the new address to ROYAL_ART_CONNECTED_2029.pages (src/lib/royalArtRooms2029.js)");
+  // A new page has its own name, without 2029, in the address too (ZURIEL 26.12.2026, journal 558baaec). The rooms that already stand under /2029/ stay where they are.
+  const under2029 = app => [...new Set([...app.matchAll(/<Route[^>]*\spath="\/?2029\/([^/"]+)/g)].map(at => at[1]))].filter(name => !"calculator control gematria home-preview journey kingdom me number posts preview".split(" ").includes(name));
+  assert.deepEqual([...under2029(read("src/App2029.jsx")), ...ROYAL_ART_CONNECTED_2029.pages.filter(page => page.includes("2029"))], [], "give the new page an address without 2029");
+  assert.deepEqual(under2029('<Route path="/2029/glossary" element={<Glossary />} />'), ["glossary"]);
   const more = '<Route path="/trial/:id" element={<Trial />} />'; assert.deepEqual(newAddresses(more, []), ["trial"]); assert.deepEqual(newAddresses(more, ["trial"]), []);
 });
 

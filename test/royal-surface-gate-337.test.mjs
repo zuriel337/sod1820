@@ -69,6 +69,9 @@ test("the gate is the existing one: the design scan checks the change, the live 
   assert.equal(read(".claude/skills/royal-design/SKILL.md"), read(".agents/skills/royal-design/SKILL.md"), "Claude and Codex open the same skill");
   for (const file of ["CLAUDE.md", "AGENTS.md", "docs/agent-workflows/prompt-master.md", "docs/agent-workflows/shared-skills.md", "SOD1820_DESIGN_CONTRACT_V2.md"]) assert.match(read(file), /royal-design\.md/, `${file} leads to it`);
   const skill = read("docs/agent-workflows/royal-design.md");
+  // The proof of continuity (ZURIEL 26.12.2026, journal a87f708b): every environment has its line, and one that was not tried says so.
+  const proof = read("docs/agent-workflows/shared-skills.md").split("### הוכחת ההמשכיות")[1] || "";
+  for (const place of ["Claude", "Codex", "Work", "GPT"]) assert.match(proof.split("\n").find(line => line.startsWith(`| **${place}`)) || "", /אומת|טרם אומתה/, `${place} has a line in the proof of continuity`);
   for (const word of ["Product Design", "Creative Production", "frontend-design", "taste-critique", "threejs-scene", "exploded-view", "Playwright", "DESIGN_2029", "UNVERIFIED"]) assert.ok(skill.includes(word), word);
   for (const [, path] of skill.matchAll(/`(\.claude\/skills\/[a-z-]+\/SKILL\.md|scripts\/[\w/.-]+\.mjs|test\/[\w.-]+\.mjs|src\/[\w/.-]+\.js)`/g)) assert.ok(read(path).length, path);
 });
