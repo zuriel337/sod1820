@@ -8,3 +8,5 @@
 .rmt .r29-field{max-inline-size:440px}
 @media(max-width:560px){.rmt-medals{gap:26px 20px}.rmt-medal{--m:1;min-inline-size:29%}}
 .rmt-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.rmt-sizes{display:grid;gap:26px;justify-items:center}.rmt-sizes figure{display:grid;gap:12px;justify-items:center;margin:0}.rmt-sizes figure>div{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 22px}.rmt-sizes figcaption{font-size:15px;color:var(--s29-muted)}
+.rmt [data-set=waiting]{gap:14px}.rmt [data-set=waiting]>.sod-canonical-progress{inline-size:min(100%,560px)}

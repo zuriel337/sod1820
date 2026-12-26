@@ -62,8 +62,21 @@ const hues = { name: "hues", title: "הצעה: גוון לכל חדר", rooms: {
   els: { deep: "#7a1f40", air: "#c08a5a", tint: 0.92, dim: 0.42 }, journey: { light: "#f4b6ae", deep: "#74203f", tint: 0.92, dim: 0.42 }, calculator: { tint: 0.6 },
 } };
 
-// The kits that can be shown. The first is the one a connected room wears; another kit names only what it changes.
-export const ROYAL_ART_KITS_2029 = [royal, plain, hues].map((kit, i) => i ? withArt(royal, kit) : kit);
+// ROYAL ESSENCE (ZURIEL 26.12.2026, journal cff63044): the art of Product Design that was approved, with the sign of the journeys. Its pictures are the approved files themselves (public/royal337/art/essence).
+// It names no scene: the pictures behind the rooms stay as they are. cut / cutSteel = the light on the cut rim that is drawn where the ring is too small for a picture.
+const E = "art/essence/", jewel = (id, enamel, rule) => ({ enamel, ring: `${E}ring-${id}-144.webp`, ringGrand: `${E}ring-${id}-384.webp`, ...(rule && { rule: `${E}rule-${id}-700.webp` }) });
+const essence = {
+  name: "essence", title: "Royal Essence", metal: { hi: "#FFF7DB", lit: "#FFDB88", base: "#CF9133", deep: "#6C3E11" },
+  medal: { sign: "48%", signStroke: "1.68", active: `${E}active-384.webp`,
+    cut: "conic-gradient(from 15deg,#c17923,#ffdf8a 8%,#fff9da 12%,#c6832d 15%,#84501b 19%,#f2be55 25%,#fff2ad 28%,#b16c22 33%,#ffdd9b 45%,#c78a32 50%,#84450f 57%,#ffc355 66%,#fff5be 70%,#b7792c 74%,#f5be53 78%,#fff8d2 84%,#edb151 89%,#c17923)",
+    cutSteel: "conic-gradient(#727986,#eef1f2,#525d71,#bebfcb,#626c7d,#c3d2e1,#727986)" },
+  stones: { azure: jewel("azure", "#194AB0", true), teal: jewel("teal", "#006D81"), ruby: jewel("ruby", "#901638", true), amethyst: jewel("amethyst", "#6939C7", true), steel: jewel("steel", "#3A4456") },
+  faces: { primary: `${E}face-primary-720.webp`, glass: `${E}face-glass-720.webp`, sheet: `${E}face-sheet-720.webp` },
+  control: { weight: "500", ink: "#281507" },
+};
+
+// The kits that can be shown. The first is the one a connected room wears unless its line names another; another kit names only what it changes.
+export const ROYAL_ART_KITS_2029 = [royal, plain, hues, essence].map((kit, i) => i ? withArt(royal, kit) : kit);
 
 export function withArt(base, over) {
   const out = { ...base };
@@ -88,6 +101,7 @@ export function royalArtVars2029(kit = ROYAL_ART_KITS_2029[0], room = "open", pa
     if (stone.rule) vars[`--art-rule-${id}`] = picture(stone.rule);
   }
   for (const [id, file] of Object.entries(kit.faces)) vars[`--art-face-${id}`] = picture(file);
+  for (const [name, value] of [["--art-cut", kit.medal.cut], ["--art-cut-steel", kit.medal.cutSteel], ["--art-control-weight", kit.control?.weight], ["--art-primary-ink", kit.control?.ink]]) if (value) vars[name] = value;
   if (!parts.includes("scene")) return vars;
   Object.assign(vars, { "--art-light": at.light, "--art-deep": at.deep, "--art-air": at.air, "--art-tint": String(at.tint || 0), "--art-dim": String(1 - (at.dim || 0)) });
   for (const [key, tail] of SHAPES) {

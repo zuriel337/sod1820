@@ -28,9 +28,10 @@ test("no approved room wears the art, and every connection names the approval th
   for (const at of rooms) { assert.match(at.approved || "", /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/, `${at.room}: the id of the approval in the journal`); assert.ok(at.parts.length && at.parts.every(part => ["material", "loading", "scene"].includes(part)), at.room); }
   assert.deepEqual([rooms, pages], [[], []], "a first connection changes this line together with the approval of ZURIEL");
   for (const [path, room] of [["/", "home"], ["/heichal", "heichal"], ["/world", "world"], ["/number/358", "number"], ["/calculator", "calculator"], ["/stats", "open"]]) assert.deepEqual(royalArtFor2029(path, room, false), { parts: "", kit: null }, path);
-  assert.deepEqual(royalArtFor2029("/world", "world", "?art=plain"), { parts: "material loading scene", kit: "plain" }, "a private review build can look at a kit in any room");
+  assert.deepEqual(royalArtFor2029("/world", "world", "?art=plain"), { parts: "material loading", kit: "plain" }, "a private review build can look at a kit in any room"); assert.equal(royalArtFor2029("/world", "world", "?art=plain&scene=yes").parts, "material loading scene");
   const some = { rooms: [{ room: "world", parts: ["material"] }], pages: ["trial"] };
   assert.equal(royalArtFor2029("/world", "world", false, some).parts, "material"); assert.equal(royalArtFor2029("/trial/x", "open", false, some).parts, "material loading page"); assert.equal(royalArtFor2029("/", "home", false, some).parts, "");
+  assert.equal(royalArtFor2029("/world", "world", false, { rooms: [{ room: "world", parts: ["material"], kit: "essence" }], pages: [] }).kit, "essence", "a line may name the approved kit");
 });
 
 // The first part of every address the palace had on 26.12.2026. They keep their own look; a page that is not here is new.
@@ -47,6 +48,17 @@ test("the layer can reach nothing but the content of a connected room", () => {
   postcss.parse(layer).walkRules(check); assert.deepEqual(stray, []);
   for (const line of layer.split("\n").filter(at => /data-royal-art/.test(at) && !/data-art-/.test(at))) assert.match(line, /\.sod29-content|\.r29-sheet-backdrop/, line.slice(0, 120));
   assert.doesNotMatch(layer, /\.(sod29-(topbar|rail|dock|frame-head|drawer)|rs-|palace-|ticker|crown)/, "the frame, its bars, the crown, the ticker and the windows are not in the layer");
+});
+
+// A room that stands today takes the finish: metal, enamel, glass, light, colour. What moves a line of a page belongs to a new page or to the library.
+const MEASURE = /^(display|(inline|block|min|max)-?.*size|width|height|min-.*|max-.*|margin.*|padding.*|gap|(row|column)-gap|font(-size|-family|-weight)?|line-height|letter-spacing|flex.*|grid.*|order|justify.*|align.*|text-align|border(-width|-style|-radius)?|overflow.*|float|inset.*|position|transform|translate|scale)$/;
+test("the material of an approved room is a finish: no rule of it changes a size, a gap, a type size or an order", () => {
+  const moves = [];
+  postcss.parse(layer).walkRules(rule => { if (rule.parent?.type === "atrule" && /keyframes/.test(rule.parent.name)) return;
+    for (const one of postcss.list.comma(rule.selector)) { if (!/data-royal-art~=material/.test(one)) continue;
+      if (/::(before|after)|\.r29-medal(>bdi|>? ?img)|:active |\[data-veil|\.r29-scene/.test(one) || /forced-colors/.test(rule.parent.params || "")) continue;   // the drawing inside a medallion or a rule, a press, and the veil and scenery that a new surface asks for
+      rule.each(at => { if (at.type === "decl" && MEASURE.test(at.prop) && !/^(position: relative|overflow: visible|border: 0)$/.test(`${at.prop}: ${at.value}`)) moves.push(`${one.replace(/^:where\(.*?\.r29-art\) /, "")} { ${at.prop}: ${at.value} }`); }); } });
+  assert.deepEqual(moves, []);
 });
 
 test("nothing loads until a room is connected: one lazy import, behind the list", () => {
@@ -110,4 +122,22 @@ test("undressing leaves exactly what was there before", () => {
   dressRoyalFrame2029(frame, "els", royal, "material"); assert.equal(props.has("--art-sky"), false, "a room that did not take the scene keeps its own"); assert.equal(frame.dataset.artScene, undefined);
   dressRoyalFrame2029(frame, "els", royal, ""); assert.deepEqual([...props], [["--mine", "1"], ["--s29-page", "#000"]]); assert.deepEqual(frame.dataset, { room: "study" });
   dressRoyalFrame2029(null, "els");
+});
+
+// ---- a moment of discovery in a long wait (Royal Essence) ----
+test("a long wait may carry one approved item: public, with its source and its credit, beside the status and never as progress", async () => {
+  const { readingOrder, sourceStamp } = await import("../src/components/foundation2029/readingOrder2029.js"), { READING_EXAMPLES_2029: items } = await import("../src/components/foundation2029/readingExamples2029.js");
+  const { canShowResult, knownUnits } = await import("../src/components/foundation2029/essenceMessages2029.js"), one = items[0];
+  assert.equal(new Set(readingOrder(items, "1820").map(at => at.key)).size, items.length, "every item of the sample can be shown"); assert.equal(readingOrder(items, "1820")[0].type, "verse");
+  assert.deepEqual([...new Set(items.map(at => at.credit))].sort(), ["סוד 1820", "תנ״ך"], "a person's name is never copied into a file: it is read live with the item");
+  for (const broken of [{ public: false }, { approved: false }, { private: true }, { draft: true }, { removed: true }, { credit: "" }, { source: "" }, { event: "added", at: "2999-01-01T00:00:00Z" }]) assert.deepEqual(readingOrder([{ ...one, ...broken }]), [], JSON.stringify(broken));
+  assert.equal(sourceStamp(one), "", "a verse has no date of activity");
+  assert.equal(knownUnits({ measured: true, done: 999, total: 1000 }), null, "a job that is not finished is never rounded to 100%"); assert.equal(knownUnits({ done: 1, total: 2 }), null); assert.equal(canShowResult("saved", { confirmed: true, savePending: true }), false);
+  const progress = read("src/components/CanonicalProgress.jsx"); assert.match(progress, /<\/section>\s*\{showEngagement && renderWaiting\?\.\(\{ tier \}\)\}/);
+  assert.deepEqual(source.filter(file => /renderWaiting=/.test(read(file))), ["src/components/foundation2029/RoyalMaterial2029.jsx"], "no room of the site shows it before that room is approved");
+});
+
+test("the sign of the journey stands in the one button that already begins it, in both states", () => {
+  const at = read("src/components/number2029/NumberPathContinuation2029.jsx"); assert.equal(at.split('name="journey"').length - 1, 1);
+  assert.match(at, /onClick=\{onContinue\}><NavigationIcon2029 name="journey" size=\{18\} \/> \{active \? "הוסף את הבחירה למסע" : "התחל מסע מהבחירה"\}/);
 });
