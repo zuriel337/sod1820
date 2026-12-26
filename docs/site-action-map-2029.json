@@ -1064,7 +1064,7 @@
   },
   {
    "id": "topic.anchor",
-   "shown": "{number} חיבור נוסף",
+   "shown": "{number}",
    "name": "{number} חיבור נוסף",
    "textKey": "action.topic.anchor",
    "owner": "src/pages/Topic2029Page.jsx",
@@ -1090,8 +1090,8 @@
   },
   {
    "id": "topic.phrase",
-   "shown": "{expression} פתח את החיבור ←",
-   "name": "{expression} פתח את החיבור ←",
+   "shown": "{expression}",
+   "name": "{expression}",
    "textKey": "action.topic.phrase",
    "owner": "src/pages/Topic2029Page.jsx",
    "on": "both",
@@ -1205,8 +1205,8 @@
   },
   {
    "id": "topic.world",
-   "shown": "פתח בעולם",
-   "name": "פתח בעולם",
+   "shown": "בעולם",
+   "name": "בעולם",
    "textKey": "action.topic.world",
    "owner": "src/pages/Topic2029Page.jsx",
    "on": "both",
@@ -1217,8 +1217,8 @@
   },
   {
    "id": "topic.lead",
-   "shown": "פתח מספר מוביל",
-   "name": "פתח מספר מוביל",
+   "shown": "דף המספר {number}",
+   "name": "דף המספר {number}",
    "textKey": "action.topic.lead",
    "owner": "src/pages/Topic2029Page.jsx",
    "on": "both",
@@ -1228,9 +1228,21 @@
    "hook": "[data-action-id=\"topic.lead\"]"
   },
   {
+   "id": "topic.timeline",
+   "shown": "בציר ההתגלות",
+   "name": "בציר ההתגלות",
+   "textKey": "action.topic.timeline",
+   "owner": "src/pages/Topic2029Page.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/topic/:slug",
+   "hook": "[data-action-id=\"topic.timeline\"]"
+  },
+  {
    "id": "topic.step",
-   "shown": "✦ רזיאל · נעול",
-   "name": "✦ רזיאל · נעול",
+   "shown": "מה כדאי לבדוק עכשיו? · נעול",
+   "name": "מה כדאי לבדוק עכשיו? · נעול",
    "textKey": "action.topic.step",
    "owner": "src/pages/Topic2029Page.jsx",
    "on": "both",
