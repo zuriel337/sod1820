@@ -6,11 +6,13 @@
 export const MEASUREMENT_REQUEST = /\/rpc\/(?:ingest_event|track_visit|link_identity|link_visitor_identity|record_referral|increment_post_share|fn_log_name_research|log_[a-z0-9_]+)(?:\?|$)|\/functions\/v1\/meta-capi(?:\?|$)|https:\/\/(?:[a-z0-9-]+\.)*(?:google-analytics\.com|googletagmanager\.com|connect\.facebook\.net|facebook\.com)\//;
 
 // Context routing also sees the fetches of the service worker, unlike routing a single page, so the site's worker stays active.
-// `delivered` counts recording requests that were answered in spite of the block: any value above zero fails the check.
+// `delivered` counts recording requests that the network answered in spite of the block: any value above zero fails the check.
+// The site's worker answers the page itself ("denied") when its own request was stopped; that answer reached nobody and is not counted.
+// A record the worker does get through is counted by the worker's own request.
 export async function openSiteCheckContext(browser, options = {}) {
   const context = await browser.newContext(options);
   const measurement = { blocked: 0, delivered: 0 };
-  context.on('response', response => { if (MEASUREMENT_REQUEST.test(response.url())) measurement.delivered++; });
+  context.on('response', response => { if (MEASUREMENT_REQUEST.test(response.url()) && !response.fromServiceWorker()) measurement.delivered++; });
   await context.route(MEASUREMENT_REQUEST, route => {
     measurement.blocked++;
     return route.abort();
