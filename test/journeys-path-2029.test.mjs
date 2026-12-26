@@ -86,3 +86,21 @@ test("the stations keep the package 14 publish check", async () => {
   const r = publishCheck({ title: "1820", stations: stations.map((s, i) => ({ ...s, step_index: i, station_key: `st-${i}a` })) });
   assert.notEqual(r.reason, "station_from_invalid");
 });
+
+test("the same number in another phrase or method is a station of its own when a saved journey continues", async () => {
+  const store = createLocalJourneyStore({ storage: memory() });
+  const at = (expression, method) => ({ subject: { id: "358", type: "number", label: "358", href: "/number/358" }, selection: { expression, method, resultValue: 358 }, lens: "number" });
+  let c = continueResearchPathContext({ ...createResearchContext({}), ...at("משיח", "ragil") }, { href: "/number/358", surface: "number" }).context;
+  const first = await saveJourneyFromContext(store, c, { title: "358" });
+  for (const [e, m] of [["מערב", "misratar"], ["רמז פלא", "ragil"]]) c = continueResearchPathContext({ ...c, ...at(e, m) }, { href: "/number/358", surface: "number" }).context;
+  const next = await saveJourneyFromContext(store, c, { pathId: first.path_id });
+  assert.equal(next.unchanged, undefined);
+  assert.deepEqual(next.steps.map((s) => s.selection.expression), ["משיח", "מערב", "רמז פלא"]);
+});
+
+test("a station says its partner, its method version and whether its result is verified", () => {
+  const s = stationFromPathStep({ entity_type: "number", entity_ref: "358", label_key: "358", href: "/number/358", surface: "heichal",
+    selection: { expression: "רמז פלא", method: "ragil", methodVersion: "v1", crossingPartner: "השם אחד", resultValue: 358 }, representation: { verification: "experimental" } });
+  const t = stationTrace(s);
+  assert.deepEqual([t.room, t.partner, t.methodVersion, t.verification], ["ההיכל", "השם אחד", "v1", "experimental"]);
+});

@@ -40,6 +40,10 @@ export function stationTrace(station) {
     room: source ? PICK_SOURCES[source] : null,
     label: station?.label_key || null,
     method: s.method || null,
+    methodVersion: s.methodVersion || null,
+    partner: s.crossingPartner || null,
+    // A result from an experimental method says so; it is never shown as a verified finding.
+    verification: station?.representation?.verification || null,
     expression: s.expression || s.term || null,
     result: s.resultValue ?? null,
     locus: s.skip != null ? { term: s.term || null, skip: s.skip, start: s.start ?? null, corpus: s.corpus || null } : null,
@@ -48,8 +52,11 @@ export function stationTrace(station) {
   };
 }
 
+// One station is one exact focus: the same number in another phrase, method, partner or cipher locus is another station.
+const FOCUS = ["expression", "method", "crossingPartner", "term", "skip", "start"];
+const focusOf = (s) => FOCUS.map((k) => s?.selection?.[k] ?? null).join("\u001f");
 const sameStation = (a, b) => a.entity_type === b.entity_type && a.entity_ref === b.entity_ref && (a.locator || null) === (b.locator || null)
-  && (a.href || null) === (b.href || null);
+  && (a.href || null) === (b.href || null) && focusOf(a) === focusOf(b);
 
 /**
  * Save the journey the reader is walking: a new one, or the next revision of one of theirs (pathId).
