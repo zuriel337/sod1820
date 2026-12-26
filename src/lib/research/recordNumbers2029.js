@@ -25,3 +25,28 @@ export function ownNumbers2029({ name, description, primary = null, numbers }) {
   const skips = skipNumbers2029(`${name || ""}\n${description || ""}`);
   return recordCenter2029({ name, description, primaries: numbers }).filter((n) => n === primary || !skips.includes(n));
 }
+
+/** מספר שיכול לחבר או להתעורר: לא ספרה בודדת, ולא שנה לועזית או עברית. */
+export const tellingNumber2029 = (n) => Number.isSafeInteger(n) && n > 9 && !(n >= 1990 && n <= 2040) && !(n >= 5770 && n <= 5800);
+
+/** מתי מספר מתעורר (ZURIEL, 26.12.2026): שלושה ימים שונים ב־90 הימים האחרונים, או שניים ב־30, ולפחות באחד מהם הוא במרכז. */
+export const AWAKE_2029 = Object.freeze([{ within: 90, least: 3 }, { within: 30, least: 2 }].map(Object.freeze));
+/** הכלל האחד, על סימנים של שכבה אחת: {value, day: "YYYY-MM-DD", source, central}. נספרים ימים ולא סימנים, ומקור שחזר נספר ביום הראשון שלו בלבד.
+    תיעודי מציאות (momentGatherings2029) ומחקר (צפנים שפורסמו וממצאים מאומתים) הם שתי הפעלות נפרדות: הימים של האחת אינם נוספים לימים של השנייה. */
+export function awakeNumbers2029(marks, { now = Date.now() } = {}) {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(now), values = new Map(); // היום לפי שעון ישראל
+  const back = (days) => new Date(Date.parse(today) - days * 864e5).toISOString().slice(0, 10);
+  for (const mark of marks) {
+    if (!tellingNumber2029(mark.value) || !/^\d{4}-\d{2}-\d{2}$/u.test(mark.day || "") || mark.day > today) continue;
+    if (!values.has(mark.value)) values.set(mark.value, new Map());
+    const first = values.get(mark.value), was = first.get(mark.source);
+    if (!was || mark.day < was.day || (mark.day === was.day && mark.central && !was.central)) first.set(mark.source, mark);
+  }
+  const since = (list, days) => list.filter((one) => one.day > back(days)), days = (list) => [...new Set(list.map((one) => one.day))].sort();
+  return [...values].flatMap(([value, first]) => {
+    const list = [...first.values()], met = AWAKE_2029.some(({ within, least }) => { const near = since(list, within); return days(near).length >= least && near.some((one) => one.central); });
+    if (!met) return [];
+    const seen = since(list, AWAKE_2029[0].within);
+    return [{ value, marks: seen, days: days(seen), central: seen.filter((one) => one.central).length }];
+  }).sort((a, b) => b.days.length - a.days.length || b.central - a.central || a.value - b.value);
+}

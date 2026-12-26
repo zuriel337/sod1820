@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { momentCarriers2029, momentCenter2029, momentGatherings2029, momentMeetings2029, momentNumbers2029, momentTitle2029, momentWhen2029, momentWords2029, realityMoments2029 } from "../src/lib/research/realityMoments2029.js";
+import { awakeNumbers2029 } from "../src/lib/research/recordNumbers2029.js";
 import { parasha2029 } from "../src/lib/research/realityParasha2029.js";
 import { briefLines2029 } from "../src/lib/research/treasuryRecord2029.js";
 import { treasuryFilters2029 } from "../src/lib/research/realityTreasury2029.js";
@@ -116,4 +117,19 @@ test("יום מתוך תאריך כתוב אינו המספר של האירוע,
   assert.deepEqual(momentCenter2029(doc("r", { description: "רמזי 14/45 מלבנון בשעה 3:58 = משיח", primaries: [14, 58] })), [14, 58]);
   const now = doc("d", { description: "16 מיליון ביום ה־16", primaries: [16], date: on("2026-12-16") });
   assert.ok(!momentMeetings2029(now, [now, doc("e", { description: "16/12/2019 מסר מספר 404", primaries: [16], date: on("2019-12-16") })]).some((one) => one.key === "civil"));
+});
+
+test("הכלל האחד חל גם על שכבת המחקר, בנפרד ובלי ספירה כפולה", () => {
+  const now = Date.parse("2026-12-26"), mark = (source, day, value, central = true) => ({ source, day, value, central });
+  const awake = (marks) => awakeNumbers2029(marks, { now }).map((one) => [one.value, one.days.length]);
+  assert.deepEqual(awake([mark("cipher:a", "2026-12-20", 1820), mark("finding:b", "2026-12-10", 1820)]), [[1820, 2]]);
+  assert.deepEqual(awake([mark("cipher:a", "2026-12-20", 1820), mark("cipher:a", "2026-12-10", 1820)]), [], "אותו צופן שנשמר פעמיים הוא מקור אחד");
+  assert.deepEqual(awake([mark("finding:b", "2025-01-01", 683), mark("finding:b", "2026-12-20", 683), mark("cipher:a", "2026-12-10", 683)]), [], "ממצא ישן שחזר נספר ביומו הראשון");
+  assert.deepEqual(awake([mark("cipher:a", "2026-12-20", 2026), mark("finding:b", "2026-12-10", 2026)]), [], "שנה אינה מספר מתעורר");
+  const late = [mark("a", "2026-12-26", 45), mark("b", "2026-12-20", 45)];
+  assert.equal(awakeNumbers2029(late, { now: Date.parse("2026-12-25T21:30:00Z") }).length, 0, "23:30 בישראל, היום עוד לא 26.12");
+  assert.equal(awakeNumbers2029(late, { now: Date.parse("2026-12-25T22:30:00Z") }).length, 1, "אחרי חצות בישראל זה כבר 26.12");
+  const docs = [doc("a", { primaries: [1820], date: on("2026-12-20") })];
+  assert.deepEqual(momentGatherings2029(docs, { now }), []);
+  assert.deepEqual(awake([mark("cipher:a", "2026-12-10", 1820)]), [], "יום מציאות אחד ויום מחקר אחד אינם מצטרפים להתעוררות");
 });
