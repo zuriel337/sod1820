@@ -8,6 +8,8 @@
 // No third store, no copy of the tables, no parallel revision logic on the server.
 import { HOUSES, cleanTitle, hasLifeTrace, isStationKey, mintStationKey, publicStations, publishCheck, publicationCheck } from "./journeyModel2029.js";
 import { publicCreditName } from "../publicIdentity.js";
+import { buildResearchPathIdentityMetadata, buildResearchPathRepresentation, researchPathStepsForSave } from "../research/researchPathSave2029.js";
+import { contextFromResearchPathStep } from "../research/researchPathRuntime.js";
 
 const uuid = () => (globalThis.crypto?.randomUUID?.() || `00000000-0000-4000-8000-${Date.now().toString(16).padStart(12, "0").slice(-12)}`);
 const clone = (value) => JSON.parse(JSON.stringify(value));
@@ -32,6 +34,20 @@ export function createRemoteJourneyStore({ client }) {
     mode: "remote",
     list: ({ limit = 24, offset = 0 } = {}) => call("fn_research_path_list_v1", { p_limit: limit, p_offset: offset }),
     latest: (pathId) => call("fn_research_path_resume_v1", { p_path_id: pathId }),
+    // Cloud save of the journey a room is walking: the provider's own live append_v1, built by the provider's own builders
+    // (researchPathSave2029), so the saved revision resumes in every room exactly as ResearchProvider's save does. No 14a needed.
+    appendFromContext: (context, { pathId = null, expectedRevisionNo = null, saveKey = null, surface = null } = {}) => {
+      const steps = researchPathStepsForSave(context, { chosenOnly: true });
+      if (!steps.length) return Promise.resolve({ ok: false, error: "save_required" });
+      const place = contextFromResearchPathStep(steps.at(-1), context, { position: context?.journey?.position });
+      const representation = buildResearchPathRepresentation(place || context, { surface: surface || steps.at(-1)?.surface || null });
+      if (!representation?.context?.subject) return Promise.resolve({ ok: false, error: "no_research_context" });
+      return call("fn_research_path_append_v1", {
+        p_path_id: pathId || null, p_steps: steps, p_identity_metadata: buildResearchPathIdentityMetadata(context),
+        p_provenance: { source: "journeys-2029", surface: representation.surface || null }, p_representation: representation,
+        p_expected_revision_no: Number.isInteger(expectedRevisionNo) ? expectedRevisionNo : null, p_save_key: saveKey || opKey("journey-append"),
+      });
+    },
     // A new journey is a new research path: the existing append_v1 creates it with its first stations.
     create: ({ title, kind = "research", house = "royal", stations }) => call("fn_research_path_append_v1", {
       p_path_id: null,
