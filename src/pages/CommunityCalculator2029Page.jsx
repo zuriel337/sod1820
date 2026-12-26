@@ -7,6 +7,7 @@ import CommunityCalculatorPage from "./CommunityCalculatorPage.jsx";
 import CalculatorWordsBar2029 from "../components/gematria2029/CalculatorWordsBar2029.jsx";
 import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
+import StepArrow2029 from "../components/experience2029/StepArrow2029.jsx";
 import HumanDateInput from "../components/HumanDateInput.jsx";
 import ShareActions from "../components/ShareActions.jsx";
 import { useAuth } from "../lib/AuthContext.jsx";
@@ -72,7 +73,7 @@ function MethodResults({ expression, result, selectedMethod, onSelect, compariso
   return <section className="sod29-community-calc-methods" aria-label={`שיטות החישוב של ${expression}`}>
     <header className="sod29-community-calc-section-heading">
       <h2>ארבע השיטות המרכזיות</h2>
-      <Link className="sod29-community-calc-text-button" to={`/gematria?q=${encodeURIComponent(expression)}`} state={{ calculatorMethod: selected?.key }}>כל השיטות במחשבון המקצועי ←</Link>
+      <Link className="sod29-community-calc-text-button" to={`/gematria?q=${encodeURIComponent(expression)}`} state={{ calculatorMethod: selected?.key }}>כל השיטות במחשבון המקצועי <StepArrow2029 to="next"/></Link>
     </header>
     <div className="sod29-community-calc-method-grid">
       {rows.map(row => {
@@ -85,7 +86,7 @@ function MethodResults({ expression, result, selectedMethod, onSelect, compariso
             {other && <span className="sod29-community-calc-comparison-value">מול <b className="sod29-community-calc-number">{other.value}</b>{other.value === row.value ? " · שווים" : ""}</span>}
             <small>{row.sub}</small>
           </button>
-          <NumberLink value={row.value} expression={expression} method={row.key}>למספר ולביטוי ←</NumberLink>
+          <NumberLink value={row.value} expression={expression} method={row.key}>למספר ולביטוי <StepArrow2029 to="next"/></NumberLink>
         </div>;
       })}
     </div>
@@ -143,7 +144,7 @@ function BabyNames({ model }) {
           {heb?.value === item.value && <p>השם ותאריך הלידה העברי שווים בגימטריה רגילה.</p>}
           {item.geula && <p><NumberLink value={item.geula.num} expression={item.name} method={item.geula.method}>{item.geula.meaning} · <b className="sod29-community-calc-number">{item.geula.num}</b></NumberLink></p>}
           <RelatedPhrases phrases={phrases.filter(phrase => phrase.phrase !== item.name)} value={item.value} />
-          <NumberLink className="sod29-community-calc-button" value={item.value} expression={item.name}>המשך עם השם {item.name} ←</NumberLink>
+          <NumberLink className="sod29-community-calc-button" value={item.value} expression={item.name}>המשך עם השם {item.name} <StepArrow2029 to="next"/></NumberLink>
         </article>;
       })}
     </div>
@@ -271,7 +272,7 @@ function CalculatorExperience({ model, initialState, location }) {
             {model.hebBusy ? <p>מחשב את התאריך העברי…</p> : model.heb && <div className="sod29-community-calc-date-result">
               <time dateTime={state.gDate}>{state.gDate}</time><h3>{model.heb.pretty}</h3>
               <NumberLink className="sod29-community-calc-date-number" value={model.heb.value} expression={model.heb.clean}>
-                <strong className="sod29-community-calc-number">{model.heb.value}</strong><span>למספר ולתאריך ←</span>
+                <strong className="sod29-community-calc-number">{model.heb.value}</strong><span>למספר ולתאריך <StepArrow2029 to="next"/></span>
               </NumberLink>
               <button type="button" className="sod29-community-calc-button" onClick={() => { model.setName1(model.heb.clean); model.setSelectedMethod("רגיל"); chooseMode("name"); }}>חישוב התאריך בכל השיטות</button>
             </div>}
@@ -284,12 +285,12 @@ function CalculatorExperience({ model, initialState, location }) {
           {selected && <section id="result" className="sod29-community-calc-result" aria-label="תוצאת החישוב">
             <div><span className="sod29-community-calc-eyebrow">{canonicalMethodPublicLabel(selected.key)}</span><h2>{state.name1}</h2>
               <NumberLink value={selected.value} expression={state.name1} method={selected.key} className="sod29-community-calc-result-link">
-                <strong className="sod29-community-calc-number">{selected.value}</strong><span>למספר ולביטוי ←</span>
+                <strong className="sod29-community-calc-number">{selected.value}</strong><span>למספר ולביטוי <StepArrow2029 to="next"/></span>
               </NumberLink>
             </div>
             {second && <div><span className="sod29-community-calc-eyebrow">{canonicalMethodPublicLabel(second.key)}</span><h2>{state.name2}</h2>
               <NumberLink value={second.value} expression={state.name2} method={second.key} className="sod29-community-calc-result-link">
-                <strong className="sod29-community-calc-number">{second.value}</strong><span>למספר ולביטוי ←</span>
+                <strong className="sod29-community-calc-number">{second.value}</strong><span>למספר ולביטוי <StepArrow2029 to="next"/></span>
               </NumberLink>
             </div>}
           </section>}
@@ -344,7 +345,7 @@ function CalculatorExperience({ model, initialState, location }) {
             <button type="button" className="sod29-community-calc-button" disabled={model.aiBusy} onClick={() => model.runAi()}>{model.aiBusy ? "מכין ניתוח…" : "ניתוח AI של השם"}</button>
             {model.aiText && <p>{model.aiText}</p>}
           </div> : null}
-        <Link className="sod29-community-calc-text-button" to="/gematria">למחשבון הגימטריה המקצועי ←</Link>
+        <Link className="sod29-community-calc-text-button" to="/gematria">למחשבון הגימטריה המקצועי <StepArrow2029 to="next"/></Link>
       </footer>
     </main>
   </Continuation.Provider>;

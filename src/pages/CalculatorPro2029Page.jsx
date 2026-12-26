@@ -8,6 +8,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState, useLayoutEffe
 import { Link, Navigate, useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import Sod2029Shell, { use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
+import StepArrow2029 from "../components/experience2029/StepArrow2029.jsx";
+import { useLeave337 } from "../components/gematria2029/calculatorLeave337.js";
 import RoyalGaugeSlot2029 from "../components/gauges2029/RoyalGaugeSlot2029.jsx";
 import ShareActions from "../components/ShareActions.jsx";
 import { FINDING_NOT_SENT, findingCardUrl, findingShareMessage } from "../lib/share.js";
@@ -240,6 +242,8 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
   const [params] = useSearchParams();
   const location = useLocation();
   const register = useRef(null);
+  // Every link out of the calculator leaves through the frame and keeps the place to come back to.
+  const leave337 = useLeave337(() => register.current?.(), quick);
   const [restore] = useState(()=>DIAMOND && (quick ? initialPoint :
     research.viewReturn?.read("calculator",location.state?.sodViewEntry || location.key) || research.viewReturn?.read("calculator-full",location.state?.calculatorEntry)));
   const seedExpression = restore?.t ?? (quick ? initialExpression : clean(calculatorEntryParams(params.toString()).get("q")));
@@ -608,12 +612,12 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
           <React.Suspense fallback={<p role="status">פותח הסבר…</p>}>
             <MethodTraceExplanation2029 method={selectedMethod} methods={allMethods}
               expression={canonicalSelection.expression} trace={trace} loading={ledgerState.loading} showStage={false} />
-            <Link to={"/beit-midrash/" + encodeURIComponent(selectedKey)}>בית המדרש ←</Link>
+            <Link to={"/beit-midrash/" + encodeURIComponent(selectedKey)} onClick={event => leave337(event, "/beit-midrash/" + encodeURIComponent(selectedKey))}>בית המדרש <StepArrow2029 to="next"/></Link>
           </React.Suspense> : lens}
       </div>
       <footer>
         <button className="r29-btn" type="button" onClick={() => { setView("space"); setPanel(null); }}>פתח במרחב</button>
-        <button className="r29-btn" type="button" onClick={() => openNumber()}>דף המספר {fmt(activeValue)} ←</button>
+        <button className="r29-btn" type="button" onClick={() => openNumber()}>דף המספר {fmt(activeValue)} <StepArrow2029 to="next"/></button>
       </footer>
     </section>
   ) : null;
@@ -738,7 +742,8 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
 
   const words = (
       <CalculatorWordsBar2029
-        trailing={<RoyalGaugeSlot2029 inline screen="calculator" />}
+        showDaily={quick || !DIAMOND}
+        trailing={quick || !DIAMOND ? <RoyalGaugeSlot2029 inline screen="calculator" /> : null}
         currentExpression={info.expression}
         onPick={(word, kind) => {
           emit("calculator_2029", "words_bar_pick", { props: { surface: "professional", kind } });
@@ -810,7 +815,7 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
           meaning={canonicalSelection && <React.Suspense fallback={<p role="status">פותח הסבר…</p>}>
             <MethodTraceExplanation2029 method={selectedMethod} methods={allMethods}
               expression={canonicalSelection.expression} trace={trace} loading={ledgerState.loading} showStage={false} />
-            <Link to={"/beit-midrash/" + encodeURIComponent(selectedKey)}>בית המדרש ←</Link>
+            <Link to={"/beit-midrash/" + encodeURIComponent(selectedKey)} onClick={event => leave337(event, "/beit-midrash/" + encodeURIComponent(selectedKey))}>בית המדרש <StepArrow2029 to="next"/></Link>
           </React.Suspense>}
           equals={equalsPreview} connections={<>
           {equalsPreview}
@@ -950,7 +955,7 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
               {savedEntity ? <React.Suspense fallback={null}><PersonalSaveButton2029 key={savedEntity.id} entity={savedEntity} /></React.Suspense> : null}
               <h4>הבחירה שלך · {canonicalSelection.expression} · {canonicalSelection.methodLabel}</h4>
               <div className="sod29-calcpro-actions">
-                <button type="button" className="is-primary" onClick={() => openNumber()}>גלה הכל על {fmt(canonicalSelection.resultValue)} ←</button>
+                <button type="button" className="is-primary" onClick={() => openNumber()}>גלה הכל על {fmt(canonicalSelection.resultValue)} <StepArrow2029 to="next"/></button>
                 <button type="button" onClick={() => setShowOpening((value) => !value)} aria-expanded={showOpening}>
                   {showOpening ? "סגור פתיחה" : "ראה פתיחה"}
                 </button>

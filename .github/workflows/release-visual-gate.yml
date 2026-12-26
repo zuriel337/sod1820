@@ -322,7 +322,12 @@ jobs:
               await expect(nowPanel.locator('a[href="/stats"]').first()).toBeVisible();
               await page.keyboard.press('Escape');
               await expect(nowPanel).toHaveCount(0);
+              // Closing the panel returns the reader to the place it was opened from: the picture chosen above is still in front of them.
+              await expect(selectedPicture).toBeInViewport();
+              // The way back to the top is a separate act. The page scrolls smoothly (about 0.8 seconds), so the evidence is taken only on arrival.
               await page.evaluate(() => window.scrollTo(0, 0));
+              await expect.poll(() => page.evaluate(() => Math.round(document.scrollingElement.scrollTop)), { timeout: 10_000 }).toBe(0);
+              await expect(home.getByRole('heading', { level: 1 }).first()).toBeInViewport({ ratio: 1 });
               await expect(page.getByRole('toolbar', { name: 'מסלול המחקר והפעולות הזמינות עכשיו', exact: true })).toHaveCount(1);
               const widthMetrics = await page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, clientWidth: document.documentElement.clientWidth }));
               expect(widthMetrics.clientWidth).toBe(width);
@@ -331,6 +336,8 @@ jobs:
                 file: `home-core-opening-${preset}-${width}.png`, surface: '/2029',
                 action: 'חזרה לראש הבית', fullPage: false,
               });
+              // Nothing pulled the page away from the top while the evidence was taken.
+              expect(await page.evaluate(() => Math.round(document.scrollingElement.scrollTop))).toBe(0);
             }
           });
 

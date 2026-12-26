@@ -2,6 +2,7 @@ import { useAuth } from "../lib/AuthContext.jsx";
 import { GemEquation2029, GemExpression2029, GemValue2029, StageOperandContext, stageOperandFor2029 } from "../components/experience2029/GemOperand2029.jsx";
 import { startSiteActivity, recordSiteActivity } from "../lib/siteActivity2029.js";
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
+import StepArrow2029 from "../components/experience2029/StepArrow2029.jsx";
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Sod2029Shell, { use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
@@ -549,7 +550,7 @@ function CalculatorExperience() {
               className="is-pro"
               to={"/2029/calculator?q=" + encodeURIComponent(selection.expression) + "&m=" + encodeURIComponent(selection.methodKey)}
             >
-              המשך במחשבון המקצועי ←
+              המשך במחשבון המקצועי <StepArrow2029 to="next"/>
             </Link>
             <button type="button" onClick={() => setShowMore((value) => !value)} aria-expanded={showMore}>
               {showMore ? "פחות כלים" : "עוד כלים"}
@@ -575,7 +576,7 @@ function CalculatorExperience() {
             <div className="sod29-calc2029-trace">
               <div>
                 <span>חישוב קנוני · {selection.methodLabel}</span>
-                <strong><GemExpression2029 phrase={selection.expression} value={selection.resultValue} method={selection.methodKey ?? null} /> → <GemValue2029 value={selection.resultValue} phrase={selection.expression} method={selection.methodKey ?? null} /></strong>
+                <strong><GemExpression2029 phrase={selection.expression} value={selection.resultValue} method={selection.methodKey ?? null} /> ← <GemValue2029 value={selection.resultValue} phrase={selection.expression} method={selection.methodKey ?? null} /></strong>
               </div>
               <StageOperandContext.Provider value={stageOperandFor2029(selection.expression)}><Suspense fallback={null}><SpatialMethodStage2029 expression={selection.expression} methodKey={selection.methodKey}
                 trace={trace.finding?.projection?.dimensions?.trace || null} expectedValue={selection.resultValue ?? null} depth="S2" loading={trace.loading === true} /></Suspense></StageOperandContext.Provider>

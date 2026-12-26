@@ -67,3 +67,6 @@ export function signInCompleted({ tab = session(), measure = measureSoftOffer } 
   measure("signin_completed", { action });
   return true;
 }
+
+// What the shared decision (offerDecision2029.js) reads: this file's own memory of the visitor's answers, nothing else.
+export { KEY as SOFT_OFFER_KEY, SHOWN as SOFT_OFFER_SHOWN, REST as SOFT_OFFER_REST, DAY as SOFT_OFFER_DAY, local as softOfferLocal, session as softOfferSession, read as readSoftOffer };

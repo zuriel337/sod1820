@@ -168,6 +168,15 @@
 .hm .en-jump select{width:auto;max-width:100%;min-height:44px;padding:4px 10px;border:0;background:none;color:var(--g-gold);font:700 1.1rem/1.2 inherit;font-family:inherit;text-align:center;text-align-last:center;cursor:pointer}.hm .en-jump option{color:#14235c;background:#fff}
 .en-sample{color:var(--g-soft)}.en-sample b{color:var(--g-gold)}
 @media(max-width:899px){.en[data-live]{display:flex;flex-direction:column}.en[data-live]>.en-say{width:100%}.en[data-live]>.hall-steps{position:sticky;top:62px;bottom:calc(86px + env(safe-area-inset-bottom));width:100%;padding:2px 0;background:var(--g-ground);box-shadow:0 0 12px 8px var(--g-ground)}}
+/* When the header of the site folds away on the way down, the line of the stations goes up with it. It used to stay in the middle of the words, with words over it. */
+.en[data-live]>.hall-steps{transition:top .25s}@media(max-width:899px){.sod29-root[data-fold=away] .en[data-live]>.hall-steps{top:env(safe-area-inset-top)}}
+/* A figure is told with its unit. */
+.en-three small{font-size:.95rem;color:var(--g-soft)}.hm .en-three :is(a,button) :is(span,small),.hm .lab-more small{font-weight:400}.en-acts:empty{display:none}
+/* The other parts of the laboratory, under the research: doors in words, one line each on a phone and one row on a wide screen. */
+.lab-more{display:grid;gap:4px;width:min(100%,560px);margin:26px auto 0;padding-top:16px;border-top:1px solid color-mix(in srgb,var(--g-gold) 45%,transparent)}.hm .lab-more h2{font-size:1.25rem;font-weight:700;text-align:center;color:var(--g-gold)}
+.lab-more ul{display:grid;margin:0;padding:0;list-style:none}.hm .lab-more a{display:grid;justify-items:center;align-content:center;gap:2px;min-height:64px;padding:8px 6px;text-align:center;text-decoration:none;color:var(--g-ink)}.lab-more b{font-size:1.15rem;font-weight:700;text-decoration:underline;text-decoration-color:var(--g-gold);text-underline-offset:6px}.lab-more small{font-size:1rem;line-height:1.4;color:var(--g-soft);text-wrap:balance}
+.hm .lab-more a:focus-visible{outline:2px solid var(--g-gold);outline-offset:-2px;border-radius:8px}@media(hover:hover){.hm .lab-more a:hover b{color:var(--g-gold)}}
+@media(min-width:900px){.lab-more{width:min(100%,1040px)}.lab-more ul{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0 28px}.hm .lab-more a{align-content:start}}
 /* on a phone the question stands on the first screen, under the picture */
 /* On a phone the words begin below the room, so the one great figure of a station stands in the room itself. */
 @media(max-width:899px){.en[data-live]{position:relative}.hm .en[data-live] .en-big{position:absolute;z-index:2;inset:14px 12px auto;text-align:center;pointer-events:none;text-shadow:0 0 10px var(--g-ground),0 0 4px var(--g-ground)}}

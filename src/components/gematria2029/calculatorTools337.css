@@ -42,10 +42,9 @@ html:not([data-x337]):not([data-x337]) #root#root .sod29-root #calculator-sheet3
 
 /* The community's line under the tools: one low row, no box. Its height is held before the figure arrives. */
 html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .tools337bar p.community337 { height: 44px; margin: 0; display: flex; justify-content: center; overflow: hidden; }
-html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .community337 a {
-  display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 44px; margin: 0; color: #f6e7bd; font: 500 13px/1.2 Rubik, sans-serif; text-decoration: none; white-space: nowrap;
-}
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .community337 span { color: #f6e7bd; font: 500 14px/1.2 Rubik, sans-serif; }
 html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .community337 svg { width: 60px; height: 20px; flex: none; fill: #e8b84b; }
 html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .community337 strong { color: #ffd77d; font-weight: 800; }
-html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .community337 a:focus-visible { outline: 3px solid #ffd77d; outline-offset: -3px; }
-@media (max-width: 370px) { html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .community337 svg { display: none; } }
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .community337 i { font-style: normal; }
+/* on a phone the community's part of the line is its figure alone */
+@media (max-width: 700px) { html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .community337 :is(svg, i) { display: none; } }

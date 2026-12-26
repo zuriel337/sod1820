@@ -4,6 +4,8 @@ import { useAuth } from "../../lib/AuthContext.jsx";
 import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 import CalculatorHall337 from "./CalculatorHall337.jsx";
 import CalculatorCommunity337 from "./CalculatorCommunity337.jsx";
+import RichNumbers337 from "./RichNumbers337.jsx";
+import RoyalGaugeSlot2029 from "../gauges2029/RoyalGaugeSlot2029.jsx";
 import "./calculatorTools337.css";
 
 // ZURIEL 25.12.2026: above the calculator, the tools of the hall and a way to write a חידוש.
@@ -27,7 +29,7 @@ function useWrite337(expression, label, value) {
   return [write, note];
 }
 
-const note337 = note => note && <p role="status">{note} <Link to="/community/chat">לקהילה ←</Link></p>;
+const note337 = note => note && <p role="status">{note} <Link to="/community/chat">לקהילה</Link></p>;
 
 // ZURIEL 25.12.2026: in the quick calculator, one low row instead of a button on a line of its own. Each button is the
 // existing mechanism: the full calculator, the community draft, the number page, the hall and the royal share sheet.
@@ -61,6 +63,7 @@ export default function CalculatorTools337({ expression, methodKey, label, value
         expression={expression} methodKey={methodKey} label={label} value={value} point={point}/>)}
     </div>
     {note337(note)}
-    <CalculatorCommunity337/>
+    {/* ZURIEL 26.12.2026: every figure of the calculator on one line. */}
+    <div className="stats337row"><RoyalGaugeSlot2029 inline screen="calculator"/><RichNumbers337 point={point}/><CalculatorCommunity337 point={point}/></div>
   </nav>;
 }

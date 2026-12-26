@@ -329,6 +329,18 @@
       "token": "name:פותח את הציר",
       "to": "name:פותח את הנושא",
       "where": ["/topic/:slug"]
+    },
+    {
+      "kind": "renamed",
+      "token": "button:דף",
+      "to": "button:לדף המלא של",
+      "where": "everywhere"
+    },
+    {
+      "kind": "renamed",
+      "token": "button:בעץ האחד",
+      "to": "button:מה קשור ל־",
+      "where": "everywhere"
     }
   ]
 }

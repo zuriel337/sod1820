@@ -1,5 +1,5 @@
 import React, { Suspense, useEffect, useRef, useState } from "react";
-import { OFFER_DWELL_MS, offeredFinding, pageIsBusy, softOfferAllowed, softOfferShown } from "../../lib/research/softOffer2029.js";
+import { OFFER_DWELL_MS, offeredFinding, pageIsBusy, softOfferAllowed } from "../../lib/research/softOffer2029.js";
 
 const SoftOffer2029 = React.lazy(() => import("../experience2029/SoftOffer2029.jsx"));
 const ParticipateOffer2029 = React.lazy(() => import("../experience2029/ParticipateOffer2029.jsx"));
@@ -17,12 +17,13 @@ export default function SaveOffer2029({ save, entity }) {
     setDue(null);
     if (!open || !softOfferAllowed("save")) return undefined;
     // Only where one finding is the choice of the page: a list of findings asks nothing. The visit's one offer is claimed here, so two controls of the same finding never ask twice.
+    let alive = true;
     const timer = setInterval(() => {
       if (pageIsBusy() || new Set(Array.from(document.querySelectorAll("[data-save-finding]"), el => el.dataset.saveFinding)).size !== 1) return;
       clearInterval(timer);
-      if (softOfferAllowed("save")) { softOfferShown("save"); setDue(id); }
+      import("../../lib/research/offerDecision2029.js").then(d => d.claimOffer("save")).then(ok => { if (ok && alive) setDue(id); }, () => {});   // the one decision for every offer
     }, OFFER_DWELL_MS);
-    return () => clearInterval(timer);
+    return () => { alive = false; clearInterval(timer); };
   }, [open, id]);
   const account = save.accountOffer > 0, ask = open && due === id && id !== null;
   if (id && save.saved && !was.current[1] && !save.guest) return <Suspense fallback={null}><ParticipateOffer2029 entity={entity} /></Suspense>;
