@@ -21,15 +21,15 @@ export default function RoyalTrialPage2029() {
       <label>סוג<select defaultValue="word"><option value="word">מילה</option><option value="verse">פסוק</option></select></label>
       <label>הערה<textarea rows={3} /></label>
       <label><input type="checkbox" /> לשמור גם באזור האישי</label>
-      <div className="r29-btn-group"><button type="submit" className="r29-btn is-primary">שמירה</button><button type="button" onClick={() => setSheet(true)}>פתיחת חלונית</button></div>
+      <div className="r29-btn-group"><button type="submit" data-action-id="trial.save" className="r29-btn is-primary">שמירה</button><button type="button" data-action-id="trial.sheet" onClick={() => setSheet(true)}>פתיחת חלונית</button></div>
       {sent && <p role="status">נשמר.</p>}
     </form>
     <section><h2>מצבים</h2>
       <FrameState kind="loading" title="טוענים את החדר" />
       <FrameState title="עוד אין כאן ממצאים">אפשר להתחיל בחיפוש של מילה.</FrameState>
-      <FrameState kind="error" title="הטעינה לא הצליחה" action={<button type="button">לנסות שוב</button>}>החיבור נקטע.</FrameState>
+      <FrameState kind="error" title="הטעינה לא הצליחה" action={<button type="button" data-action-id="trial.retry">לנסות שוב</button>}>החיבור נקטע.</FrameState>
       <p role="alert">השדה הזה חסר.</p>
     </section>
-    {sheet && <RoyalSheet2029 titleId="trial-sheet" onClose={() => setSheet(false)}><h2 id="trial-sheet">חלונית</h2><p>אותה חלונית כמו בכל הארמון.</p><button type="button" onClick={() => setSheet(false)}>סגירה</button></RoyalSheet2029>}
+    {sheet && <RoyalSheet2029 titleId="trial-sheet" onClose={() => setSheet(false)}><h2 id="trial-sheet">חלונית</h2><p>אותה חלונית כמו בכל הארמון.</p><button type="button" data-action-id="trial.close" onClick={() => setSheet(false)}>סגירה</button></RoyalSheet2029>}
   </Sod2029Shell>;
 }
