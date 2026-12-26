@@ -57,7 +57,7 @@ test("the material of an approved room is a finish: no rule of it changes a size
   postcss.parse(layer).walkRules(rule => { if (rule.parent?.type === "atrule" && /keyframes/.test(rule.parent.name)) return;
     for (const one of postcss.list.comma(rule.selector)) { if (!/data-royal-art~=material/.test(one)) continue;
       if (/::(before|after)|:active |\[data-veil|\.r29-scene/.test(one) || /forced-colors/.test(rule.parent.params || "")) continue;   // the drawing around a medallion or a rule, a press, and the veil and scenery that a new surface asks for. A face or a letter inside a medallion is content: it keeps its size
-      rule.each(at => { if (at.type === "decl" && MEASURE.test(at.prop) && !/^(position: relative|overflow: visible|border: 0)$/.test(`${at.prop}: ${at.value}`)) moves.push(`${one.replace(/^:where\(.*?\.r29-art\) /, "")} { ${at.prop}: ${at.value} }`); }); } });
+      rule.each(at => { if (at.type === "decl" && MEASURE.test(at.prop) && !(/:is\(img,video\)$/.test(one) && at.value === "50%") && !/^(position: relative|overflow: visible|border: 0)$/.test(`${at.prop}: ${at.value}`)) moves.push(`${one.replace(/^:where\(.*?\.r29-art\) /, "")} { ${at.prop}: ${at.value} }`); }); } });
   assert.deepEqual(moves, []);
 });
 
@@ -71,10 +71,10 @@ test("a medallion that a room already draws by itself is left alone: its ring, i
   const own = layer.match(/\.r29-medal:not\(([^)]*)\)::before/)[1].split(",").map(at => at.replace(" *", "")), frame = /sod29-frame-panel-icon|sod29-frame/;   // the frame is not in the layer at all
   assert.deepEqual(drawn.filter(([, one]) => !frame.test(one) && !own.some(name => one.includes(name))), []);
   // and no finish of a medallion forgets one of them
-  postcss.parse(layer).walkRules(rule => { for (const one of postcss.list.comma(rule.selector)) if (/data-royal-art~=material/.test(one) && /\.r29-medal(?![\w-])/.test(one)) assert.ok(one.includes(`:not(${layer.match(/\.r29-medal:not\(([^)]*)\)::before/)[1]}`), one.slice(-120)); });
+  postcss.parse(layer).walkRules(rule => { for (const one of postcss.list.comma(rule.selector)) if (/data-royal-art~=material/.test(one) && /\.r29-medal(?![\w-])/.test(one.replace(/:has\([^)]*\)/g, ""))) assert.ok(one.includes(`:not(${layer.match(/\.r29-medal:not\(([^)]*)\)::before/)[1]}`), one.slice(-120)); });
 });
 
-test("a sign that brings its own disc into a medallion keeps the ink of its room, not the ink of the enamel", () => {
+test("what a room places inside a medallion stays itself: a sign on its own disc keeps its ink, and a face stays round", () => {
   // Every element a room places inside a medallion on a ground of its own: pale gold reads on the enamel and vanishes on a light disc.
   const beside = new Set(["r29-medal"]), discs = new Set();
   for (const file of source.filter(file => file.endsWith(".jsx"))) for (const [, names] of read(file).matchAll(/className=\{?["`']([^"`']*\br29-medal\b[^"`']*)/g)) for (const name of names.split(/\s+/)) if (/^[a-z][\w-]+$/.test(name)) beside.add(name);
@@ -85,6 +85,12 @@ test("a sign that brings its own disc into a medallion keeps the ink of its room
   const base = read("src/components/experience2029/royal2029.css").match(/\.r29-medal\{[^}]*?;\s*color:([^;]+);/)[1];
   for (const tag of discs) { const found = []; postcss.parse(layer).walkRules(rule => { if (postcss.list.comma(rule.selector).some(one => /data-royal-art~=material/.test(one) && new RegExp(`\\.r29-medal[^>]*>${tag}$`).test(one))) rule.walkDecls("color", at => found.push(at.value)); });
     assert.deepEqual(found, [base], `a <${tag}> on its own disc`); }
+  // The ring reaches past the medallion, so the finish stops clipping it: a face has to be cut to the circle by itself.
+  let open = 0; const round = []; postcss.parse(layer).walkRules(rule => { for (const one of postcss.list.comma(rule.selector)) if (/data-royal-art~=material/.test(one)) rule.each(at => { if (at.prop === "overflow" && at.value === "visible" && /\.r29-medal(:where\(.*\))?$/.test(one)) open++; if (at.prop === "border-radius" && at.value === "50%" && /\.r29-medal(:where\(.*\))? :is\(img,video\)$/.test(one)) round.push(one); }); });
+  assert.equal(open, 1); assert.equal(round.length, 1);
+  // A quiet button that holds a picture is a card its room drew (the row of a story): no thread is drawn under it.
+  const threads = []; postcss.parse(layer).walkRules(rule => rule.walkDecls("background", at => { if (/--r29-foot/.test(at.value) && /\.is-quiet/.test(rule.selector)) threads.push(rule.selector); }));
+  assert.equal(threads.length, 1); assert.match(threads[0], /:where\(:not\(:has\(\.r29-medal,img\)\)\)$/);
 });
 
 test("nothing loads until a room is connected: one lazy import, behind the list", () => {
