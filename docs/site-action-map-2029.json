@@ -2817,6 +2817,7 @@
     "כל ההודעות בקהילה ←",
     "לכל המקורות ב״עכשיו״ ←",
     "לכל הפעילות ב״עכשיו״ ←",
+    "לכל הצפנים בספרייה",
     "לכל השיחות",
     "למקור ולהקשר",
     "לנסות שוב",
@@ -3041,6 +3042,7 @@
     "כל ההודעות בקהילה ←",
     "לכל המקורות ב״עכשיו״ ←",
     "לכל הפעילות ב״עכשיו״ ←",
+    "לכל הצפנים בספרייה",
     "לכל השיחות",
     "למקור ולהקשר",
     "לנסות שוב",
@@ -3075,8 +3077,7 @@
     "פתח את העולם ←",
     "פתח את הפוסט ←",
     "פתח בדף המספר",
-    "פתח בעולם ←",
-    "פתיחת הספר המסע לשער החמישים של ציון דוד סיבוני"
+    "פתח בעולם ←"
    ],
    "tests": [
     "test/admin-command-room-337.browser.mjs",
@@ -4626,6 +4627,7 @@
     "כלי מחקר",
     "כן, נקה הקשר",
     "לכל הגילויים",
+    "לכל הצפנים בספרייה",
     "למטריצת המקור",
     "מופעים, צבע ופעולות",
     "מחק טיוטה",
@@ -4660,8 +4662,7 @@
     "רוצים ממצאים מחוברים? עברו להצלבה",
     "שורות הבאות",
     "שורות קודמות",
-    "שחזר טיוטה",
-    "שמור ופרסם את הצופן"
+    "שחזר טיוטה"
    ],
    "tests": [
     "test/community-royal-337.test.mjs",
@@ -4781,6 +4782,7 @@
     "כלי מחקר",
     "כן, נקה הקשר",
     "לכל הגילויים",
+    "לכל הצפנים בספרייה",
     "למטריצת המקור",
     "מופעים, צבע ופעולות",
     "מחק טיוטה",
@@ -4815,8 +4817,7 @@
     "רוצים ממצאים מחוברים? עברו להצלבה",
     "שורות הבאות",
     "שורות קודמות",
-    "שחזר טיוטה",
-    "שמור ופרסם את הצופן"
+    "שחזר טיוטה"
    ],
    "tests": [
     "test/live-locks-337.test.mjs",
@@ -5788,6 +5789,7 @@
     "users.update"
    ],
    "buttons": [
+    "לכל הצפנים בספרייה",
     "לנסות שוב",
     "לסגור את ההיכל",
     "סגירה",
@@ -6094,6 +6096,7 @@
     "חפש",
     "יחידת המקור · נפתחת בלשונית חדשה",
     "לדף המספר ←",
+    "לכל הצפנים בספרייה",
     "לכתוב בקהילה",
     "למטריצת המקור",
     "למקור ולהקשר",
@@ -7390,6 +7393,7 @@
     "חפש",
     "טען שיטות מהמנוע",
     "לכל הפעילות ב״עכשיו״ ←",
+    "לכל הצפנים בספרייה",
     "מה זה? — חדש כאן? מה עושים בפוסט הזה?",
     "מחיקת הטיוטה המקומית",
     "מלח",
@@ -7428,13 +7432,13 @@
     "test/article-first-browser-2029.browser.mjs",
     "test/article-first-document-2029.test.mjs",
     "test/article-first-visual-continuity-2029.browser.mjs",
+    "test/birkat-kohanim-2029.test.mjs",
     "test/community-post-link-2029.test.mjs",
     "test/early-article-click-2029.test.mjs",
     "test/post-clickable-gematria-2029.test.mjs",
     "test/post-comments-2029.test.mjs",
     "test/post-connections-page-help-2029.test.mjs",
-    "test/post-follow-panel-2029.test.mjs",
-    "test/post-left-tree-rail-2029.test.mjs"
+    "test/post-follow-panel-2029.test.mjs"
    ]
   },
   {
@@ -7586,6 +7590,7 @@
     "להראות",
     "לחפש",
     "לכל הגילויים",
+    "לכל הצפנים בספרייה",
     "לכתוב בקהילה",
     "למטריצת המקור",
     "לנסות שוב",
@@ -7616,8 +7621,7 @@
     "סרוק לאורך הציר הנבחר",
     "עבור",
     "עוד אפשרויות תצוגה",
-    "עמודות ימינה",
-    "עמודות שמאלה"
+    "עמודות ימינה"
    ],
    "tests": [
     "test/action-access-337.test.mjs",
@@ -7760,6 +7764,7 @@
     "להראות",
     "לחפש",
     "לכל הגילויים",
+    "לכל הצפנים בספרייה",
     "לכתוב בקהילה",
     "למטריצת המקור",
     "לנסות שוב",
@@ -7790,8 +7795,7 @@
     "סרוק לאורך הציר הנבחר",
     "עבור",
     "עוד אפשרויות תצוגה",
-    "עמודות ימינה",
-    "עמודות שמאלה"
+    "עמודות ימינה"
    ],
    "tests": [
     "test/action-access-337.test.mjs",
@@ -7922,6 +7926,7 @@
     "להראות",
     "לחפש",
     "לכל הגילויים",
+    "לכל הצפנים בספרייה",
     "לכתוב בקהילה",
     "למטריצת המקור",
     "לנסות שוב",
@@ -7952,8 +7957,7 @@
     "סרוק לאורך הציר הנבחר",
     "עבור",
     "עוד אפשרויות תצוגה",
-    "עמודות ימינה",
-    "עמודות שמאלה"
+    "עמודות ימינה"
    ],
    "tests": [
     "test/action-access-337.test.mjs",
@@ -8088,6 +8092,7 @@
     "כלי מחקר",
     "כן, נקה הקשר",
     "לכל הגילויים",
+    "לכל הצפנים בספרייה",
     "למטריצת המקור",
     "מופעים, צבע ופעולות",
     "מחק טיוטה",
@@ -8122,22 +8127,21 @@
     "שחזר טיוטה",
     "שמור ופרסם את הצופן",
     "שתף דרך המכשיר",
-    "שתף מטריצה",
-    "📌 הוסף למחקר"
+    "שתף מטריצה"
    ],
    "tests": [
     "test/action-access-337.test.mjs",
     "test/admin-decision-centre-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/check-site-visual-receipt.test.cjs",
+    "test/cipher-leaps-337.test.mjs",
     "test/cipher-save-reopen-337.browser.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
     "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/edge-security-probe-20261126.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
-    "test/els-2029-matrix-profile-switch.test.mjs",
-    "test/els-2029-raziel-consumer.test.mjs"
+    "test/els-2029-matrix-profile-switch.test.mjs"
    ]
   },
   {
@@ -8322,6 +8326,7 @@
    "tests": [
     "test/action-access-337.test.mjs",
     "test/admin-decision-centre-337.browser.mjs",
+    "test/birkat-kohanim-2029.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
     "test/community-royal-tour6-337.test.mjs",
@@ -8330,8 +8335,7 @@
     "test/els-2029-matrix-profile-switch.test.mjs",
     "test/els-2029-raziel-consumer.test.mjs",
     "test/els-home-card-2029.test.mjs",
-    "test/els-raziel-guided-planning.test.mjs",
-    "test/els-saved-cipher-owner-actions.test.mjs"
+    "test/els-raziel-guided-planning.test.mjs"
    ]
   },
   {
@@ -8450,6 +8454,7 @@
    ],
    "tests": [
     "test/action-access-337.test.mjs",
+    "test/birkat-kohanim-2029.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
     "test/community-royal-tour6-337.test.mjs",
@@ -8459,8 +8464,7 @@
     "test/els-2029-raziel-consumer.test.mjs",
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
-    "test/els-saved-cipher-owner-actions.test.mjs",
-    "test/g3-client-correlation.test.mjs"
+    "test/els-saved-cipher-owner-actions.test.mjs"
    ]
   },
   {
@@ -12178,14 +12182,14 @@
    "routesWithAnyTest": 2,
    "rpcs": 58,
    "tableWrites": 34,
-   "buttonLabels": 150
+   "buttonLabels": 151
   },
   "posts": {
    "routes": 9,
    "routesWithAnyTest": 9,
    "rpcs": 37,
    "tableWrites": 31,
-   "buttonLabels": 125
+   "buttonLabels": 126
   },
   "gematria-numbers": {
    "routes": 9,
@@ -12199,7 +12203,7 @@
    "routesWithAnyTest": 13,
    "rpcs": 52,
    "tableWrites": 33,
-   "buttonLabels": 208
+   "buttonLabels": 209
   },
   "community": {
    "routes": 9,
@@ -12220,7 +12224,7 @@
    "routesWithAnyTest": 9,
    "rpcs": 30,
    "tableWrites": 5,
-   "buttonLabels": 16
+   "buttonLabels": 17
   },
   "ciphers": {
    "routes": 4,

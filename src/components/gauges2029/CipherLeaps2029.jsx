@@ -48,7 +48,7 @@ function Leaps({ leaps, most, at, onPick, onOpen }) {
 export default function CipherLeaps2029({ readers }) {
   const { facts } = useGaugeFacts("ciphers", { readers }), c = facts?.ciphers, go = useNavigate(), [at, setAt] = useState(null);
   if (!facts) return <div className="rg29 cl337"><h2>ספריית הצפנים</h2><CanonicalProgress compact title="קורא את הצפנים שפורסמו" phase="ספריית הצפנים" /></div>;
-  if (!c) return <div className="rg29 cl337"><h2>ספריית הצפנים</h2><p className="cl337-note">הציור לא נטען. הצפנים עצמם זמינים בספרייה.</p><Link to="/codes">לכל הצפנים</Link></div>;
+  if (!c) return <div className="rg29 cl337"><h2>ספריית הצפנים</h2><p className="cl337-note">הציור לא נטען. הצפנים עצמם זמינים בספרייה.</p><Link to="/codes" aria-label="לכל הצפנים בספרייה">לכל הצפנים</Link></div>;
   const first = c.leaps.findIndex(x => x.key === c.latest[0]?.key), i = at ?? Math.max(0, first), leap = c.leaps[i], open = one => go(pageOf(one));
   return <section className="rg29 cl337" aria-labelledby="cl337-name">
     <h2 id="cl337-name">ספריית הצפנים</h2>
@@ -56,6 +56,6 @@ export default function CipherLeaps2029({ readers }) {
     <div className="cl337-one"><b>{leap.name}</b><span>דילוג <bdi>{he(leap.skip)}</bdi>{leap.scope ? ` ${leap.scope}` : ""}</span><Link to={pageOf(leap)} aria-label={`פתיחת הצופן ${say(leap)}`}>פתיחת הצופן</Link></div>
     <Leaps leaps={c.leaps} most={c.most} at={i} onPick={setAt} onOpen={open} />
     <p className="cl337-note">כל קשת היא צופן אחד, מהאות הראשונה ועד האות הבאה שלו. כל שנתה על הקו גדולה פי עשרה מקודמתה. צופן שפורסם פעמיים מופיע פעם אחת.</p>
-    {c.latest.length ? <div className="cl337-new"><h3>נוספו לאחרונה</h3>{c.latest.map(x => <Link key={x.key} to={pageOf(x)}><span><b>{x.name}</b> דילוג <bdi>{he(x.skip)}</bdi></span><small>{recordTimeLabel(x.at, "relative")}</small></Link>)}<Link className="is-all" to="/codes">לכל הצפנים</Link></div> : null}
+    {c.latest.length ? <div className="cl337-new"><h3>נוספו לאחרונה</h3>{c.latest.map(x => <Link key={x.key} to={pageOf(x)}><span><b>{x.name}</b> דילוג <bdi>{he(x.skip)}</bdi></span><small>{recordTimeLabel(x.at, "relative")}</small></Link>)}<Link className="is-all" to="/codes" aria-label="לכל הצפנים בספרייה">לכל הצפנים</Link></div> : null}
   </section>;
 }

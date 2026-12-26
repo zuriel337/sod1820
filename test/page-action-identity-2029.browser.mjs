@@ -81,7 +81,8 @@ const STATES = [
   { state: 'hall, a wing', path: '/heichal?wing=labs', ids: ['hall.search', 'hall.room', 'hall.all'] },
   { state: 'hall, a room', path: '/heichal?wing=labs', reach: enterRoom, ids: ['hall.enter'] },
   { state: 'hall, the research table', path: '/heichal?workspace=research', ids: ['hall.gates'] },
-  { state: 'saved cipher in the code page', path: `/code?record=${CIPHER.id}`, ids: ['els.new', 'els.context', 'els.mode'] },
+  // The cipher board under the work area loads when a reader comes near it. The state brings it, so its names are read in every run and not only when it happens to arrive in time.
+  { state: 'saved cipher in the code page', path: `/code?record=${CIPHER.id}`, reach: async (page) => { await page.locator('[data-gauge-slot=ciphers]').scrollIntoViewIfNeeded(); await page.locator('.cl337 a[href="/codes"]').first().waitFor({ timeout: 20000 }); }, ids: ['els.new', 'els.context', 'els.mode'] },
   { state: 'search window', path: '/contact', reach: searchFor('בדיקה'), area: WINDOW,
     ids: ['search.query', 'search.clear', 'search.submit', 'search.filter', 'search.result', 'search.posts'] },
   { state: 'display window', path: '/contact', reach: async (page) => { await openWindow('display.open')(page); await siteAction(page, 'display.advanced').click(); }, area: WINDOW,
