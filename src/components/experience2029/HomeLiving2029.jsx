@@ -649,9 +649,9 @@ function PalaceReview337() {
  const h=L.jsx, many=L.jsxs, doc=document.documentElement;
  const [variant, select]=React.useState(doc.dataset.palace337);
  const choose=n=>{doc.dataset.palace337=n;select(n)};
- const link=(to,art,label,copy,fresh)=>many(to?Link:'div',{...(to?{to}:{style:{visibility:'hidden'},'aria-hidden':true}),className:'palace-door337',children:[
+ const link=(to,stone,art,label,copy,fresh)=>many(to?Link:'div',{...(to?{to}:{style:{visibility:'hidden'},'aria-hidden':true}),className:'palace-door337',children:[
    fresh&&h('em',{children:fresh}),
-   h('div',{className:'symbol337','aria-hidden':true,children:art}),
+   h('div',{className:'symbol337 r29-medal is-grand','data-stone':stone,'aria-hidden':true,children:art}),
    h('strong',{children:label}),many('span',{children:[copy,h('b',{'aria-hidden':true,children:' ←'})]})
  ]});
  return many('div',{className:'review337',children:[
@@ -661,9 +661,9 @@ function PalaceReview337() {
    </Suspense> : many('section',{className:'announce337','aria-labelledby':'news337',children:[
      h('h2',{id:'news337',children:T.openRooms}),
      many('div',{className:'passages337',children:[
-       link('/number/358?focus=משיח&method=רגיל',h('b',{dir:'ltr',children:'358'}),'דף המספר','לחקירת משיח'),
-       link('/gematria',h(NavigationIcon2029,{name:'calculator',size:44}),'מחשבון גימטריה','לשם או ביטוי'),
-       hallPublic!==false && link(hallPublic?'/heichal?lab=gematria':null,h(NavigationIcon2029,{name:'letters',size:44}),'מעבדת האותיות','מילויים וחתכים',T.fresh)
+       link('/number/358?focus=משיח&method=רגיל','teal',h('b',{dir:'ltr',children:'358'}),'דף המספר','לחקירת משיח'),
+       link('/gematria','teal',h(NavigationIcon2029,{name:'calculator',size:44}),'מחשבון גימטריה','לשם או ביטוי'),
+       hallPublic!==false && link(hallPublic?'/heichal?lab=gematria':null,'azure',h(NavigationIcon2029,{name:'letters',size:44}),'מעבדת האותיות','מילויים וחתכים',T.fresh)
      ]})
    ]}),
    !HallDoors20 && hallPublic!==false && h(Suspense,{fallback:h('div',{className:'gates-loading337'}),children:hallPublic ? h(HallGates337,{}) : h('div',{className:'gates-loading337'})}),

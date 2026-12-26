@@ -50,12 +50,10 @@ html[data-palace337][data-study=ink] #root#root .sod29-root.royal-shell.surface-
  & .palace-door337 span{font-size:14px;color:var(--q-mid)}
  & .palace-door337 span b{font-weight:400;color:var(--q-key)}
  @media(max-width:350px){ & .passages337 .palace-door337 span b{display:none} }
- & .symbol337{height:54px;width:min(112px,86%);position:relative;color:var(--q-key);display:grid;place-items:center;isolation:isolate;transition:transform .32s ease}
- & .symbol337::before,& .symbol337::after{content:"";position:absolute;inset:6px -4px;z-index:-1;transform:rotate(-12deg);border-radius:50%;border:1px solid var(--sand337);mask-image:linear-gradient(90deg,#000,transparent 42%,transparent 65%,#000)}
- & .symbol337::after{transform:rotate(16deg);inset:9px -6px;opacity:.5}
- & .symbol337>b{font-size:39px;letter-spacing:-.06em;font-weight:750;line-height:1.1;color:var(--q-key)}
- &[data-light=dark] .symbol337>b {background:linear-gradient(#fff5d4 15%,#efbb5b 58%,#bd7b37 64%,#ffe897 88%);background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 #855121)}
- & .symbol337>svg{width:80px;height:48px}
+ /* The three open rooms stand in the palace's own medallions (royal2029.css .r29-medal); the number is struck in the same gold as the signs. */
+ & .symbol337{--r29-medal:clamp(76px,20vw,92px);margin-block:10px 14px;transition:transform .32s ease}
+ & .symbol337>b{font-size:calc(var(--r29-medal)*.31);letter-spacing:-.05em;font-weight:750;line-height:1;color:var(--s29-metal-hi);background:linear-gradient(var(--s29-metal-hi) 18%,var(--s29-metal-lit) 58%,var(--s29-metal) 66%,var(--s29-metal-hi) 90%);background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 0 var(--s29-metal-deep))}
+ @media (forced-colors:active){ & .symbol337>b{-webkit-text-fill-color:currentColor;filter:none}}
  & .palace-door337:is(:hover,:focus-visible) .symbol337{transform:translateY(-3px)}
  & .variants337{display:inline-flex;gap:2px;justify-content:center;border-radius:25px;border:1px solid var(--q-line);padding:2px;margin-top:9px;max-width:100%}
  & .variants337 button{min-height:44px;min-width:0;color:var(--q-mid);font:inherit;font-size:clamp(13px,3.6vw,15px);padding:0 clamp(9px,3vw,20px);cursor:pointer}

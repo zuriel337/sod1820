@@ -31,6 +31,10 @@
 #root .sod29-root.royal-shell:is([data-light=light],[data-light=parchment]) .vista{filter:saturate(.78);mask-image:radial-gradient(ellipse 49% 81% at center,#0003 10%,#000 90%)}
 #root .sod29-root.royal-shell[data-royal-mode=observatory] .wings{opacity:.13}
 #root .sod29-root.royal-shell:is([data-layout="1"],[data-layout="3"]) .wings{opacity:.055}
+/* The room's own hue over a shared scene: the picture keeps its light and shade and takes the colour of the room (royalArtKit2029.js, tint). */
+#root .sod29-root.royal-shell .vista{isolation:isolate}
+#root .sod29-root.royal-shell[data-light=dark] .vista{filter:brightness(var(--art-dim,1))}
+#root .sod29-root.royal-shell .vista::after{content:"";position:absolute;inset:0;background:var(--art-deep);mix-blend-mode:color;opacity:var(--art-tint,0)}
 /* The scene of the room (royalArtKit2029.js). Day and Parchment use their own picture when the kit brings one; otherwise the night picture is toned above. */
 #root .sod29-root.royal-shell[data-light=light]{--sky:var(--art-sky-day,var(--art-sky,none))}
 #root .sod29-root.royal-shell[data-light=parchment]{--sky:var(--art-sky-parchment,var(--art-sky-day,var(--art-sky,none)))}

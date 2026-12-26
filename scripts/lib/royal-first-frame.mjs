@@ -8,6 +8,8 @@
 // An entry is a real link where a page answers it, and a plain drawing where only the application can (the two rooms that are being built and
 // the display centre).
 
+import { ROYAL_ART_KITS_2029 } from '../../src/lib/royalArtKit2029.js';
+
 // The palace's own colours, per light. base/tile/fg/key are the ground of royalHome337.css; the rest is what the closed frame paints
 // (royalContinuity2029.css): frame = --bg of the bars, ink = --fg, gold = --gold, tool = the display control's blue, bar = the bottom bar, line, brow = the gold hairline.
 export const ROYAL_FIRST_FRAME_2029 = Object.freeze({
@@ -16,20 +18,19 @@ export const ROYAL_FIRST_FRAME_2029 = Object.freeze({
   parchment: { base: '#f7f1e4', tile: '#fffaf0', fg: '#27273b', key: '#745013', frame: '#f7e9ce', ink: '#122546', gold: '#744411', tool: '#284e9f', line: '#7548123d', brow: '128 87 14', strip: '#dfe2eb,#fff9ee 55%,#f4eada', bar: '#eee3cf,#f4edde', glow: '235 218 188', chat: '#f7f1e4' },
 });
 
-// The grounds of the rooms before their pictures arrive, in the document itself. Order = the frame's own data-illumination.
+// The grounds of the rooms before their pictures arrive, in the document itself. Order = the frame's own data-illumination, from 1 (the entrance of Home draws its own gate).
 // SKIES: the settled ground of a room (picture, veils and light together) in each theme, 12 by 20 points, about 90 bytes each. One small image
 // instead of the frame's five full-screen layers: the first paint is not delayed by drawing them (docs/reviews/royal-first-frame-337-20261223).
 // PICTURES: the same reduction of the picture alone, under the frame's own layers, so the real picture sharpens over its own light.
 const PICTURES = Object.freeze([
-  'UklGRlgAAABXRUJQVlA4IEwAAABQAwCdASoMABQAPu1iqU2ppaQiMAgBMB2JYgCdACB9bdVngAD+5fbzJUzPks07NDYDVN9UNtXRFbPwJKyfY6wj6fLVAQeRG63yCAAA', // palace
   'UklGRnQAAABXRUJQVlA4IGgAAADwAwCdASoMABQAPu1kqU2ppaQiMAgBMB2JYgAAW/EEZOPFjAUra04AAP7yqTshO9uhzqBT+XmYuo5lKYQrgcg7xr9w4Rymn8GW2qRl/mUV9a94BKX/cbEjt0MwmY47yCwpmtFSURAAAA==', // hall
   'UklGRk4AAABXRUJQVlA4IEIAAABwAwCdASoMABQAPu1iqU2ppaQiMAgBMB2JQBOmUI7gBTaPheAA/uxvqgt1ZZ9+opFSuaWch3Pxg7P+OQKKbtwoAAA=', // soul
   'UklGRk4AAABXRUJQVlA4IEIAAAAQAwCdASoMABQAPu1iqU2ppaQiMAgBMB2JYwCdMoAEccAA/u9WU/+pyzY2RnjxSJX3XVvTMhjIwhTSqnYYKyAmQAA=', // atlas
 ]);
 const SKIES = Object.freeze({
-  dark: ['UklGRlIAAABXRUJQVlA4IEYAAACQAwCdASoMABQAPrVInkmnJCKhMAgA4BaJYwCdMoAC/MLVVaFoAP7xGzPqb5nqZxA2cINnQYCay7G1/6T+wpfXhsHp4yAA', 'UklGRkAAAABXRUJQVlA4IDQAAADwAgCdASoMABQAPrVInkmnJCKhMAgA4BaJYwC2yDBsAAD+8ijkPEOjuv7o5/DCjnfpQ8AA', 'UklGRlIAAABXRUJQVlA4IEYAAABwAwCdASoMABQAPrVInkmnJCKhMAgA4BaJZQCdMoAC9A25VAAA/u8mfUip4R++l76hr49nGAgX0Mo2yMyNXV4flyXfAAAA', 'UklGRlIAAABXRUJQVlA4IEYAAABQAwCdASoMABQAPrVInkmnJCKhMAgA4BaJYwC7ABuFx9B+AAD+8RKad7FZTMINX7pvb5BB80eALq0li2OfkdvH/t5M/gAA'],
-  light: ['UklGRk4AAABXRUJQVlA4IEIAAACwAwCdASoMABQAPrVInkmnJCKhMAgA4BaJZwDG9CFrtTcKD9nD6AD+6H+MX+1b4KUOteofx4XHJIJYG07/0CwgQAA=', 'UklGRk4AAABXRUJQVlA4IEIAAACwAwCdASoMABQAPrVKnkonJCKhsAgA4BaJZwDE2Bu0vQhlUa1IAAD+1rGsEZzYHqk59PHJnq+Z6DxsrhF0ZfQAAAA=', 'UklGRkgAAABXRUJQVlA4IDwAAACQAwCdASoMABQAPrVKnkonJCKhsAgA4BaJZwC7ACFsn0bVdT2AAP7oRP0S/CIst/Rj3rkeTO/+XRhsAAA=', 'UklGRkwAAABXRUJQVlA4IEAAAABQAwCdASoMABQAPrVInkmnJCKhMAgA4BaJZwC7ACFeWtsMAAD+4TxNnRlrRF8JTl4oUh1a/9CXcs8sdF59QAAA'],
-  parchment: ['UklGRlIAAABXRUJQVlA4IEYAAADwAwCdASoMABQAPrVInkmnJCKhMAgA4BaJYwCdACFSlnLKkFtiL+QAAP7XFS7XFTMnbjDrBVdiNepkClqaEFAKkvELzoAA', 'UklGRlIAAABXRUJQVlA4IEYAAADQAwCdASoMABQAPrVInkmnJCKhMAgA4BaJYwCdACFsldD6MjLIywAA/rUVAse+qC6YQ3TN0a+GJZcEWr1c6m21bgddAAAA', 'UklGRk4AAABXRUJQVlA4IEIAAADwAwCdASoMABQAPrVKnkonJCKhsAgA4BaJYwCw7CHfz3auKTp+Ot4AAP7XDuK7Y1cQraRqeABrp1JI2AuDFUQAAAA=', 'UklGRk4AAABXRUJQVlA4IEIAAADwAwCdASoMABQAPrVInkmnJCKhMAgA4BaJYwCdMoADTt0KZordmUsAAP7IJ1iOvi/y5I1ixmJFGp9DYsSk+8xAAAA='],
+  dark: ['UklGRkAAAABXRUJQVlA4IDQAAADwAgCdASoMABQAPrVInkmnJCKhMAgA4BaJYwC2yDBsAAD+8ijkPEOjuv7o5/DCjnfpQ8AA', 'UklGRlIAAABXRUJQVlA4IEYAAABwAwCdASoMABQAPrVInkmnJCKhMAgA4BaJZQCdMoAC9A25VAAA/u8mfUip4R++l76hr49nGAgX0Mo2yMyNXV4flyXfAAAA', 'UklGRlIAAABXRUJQVlA4IEYAAABQAwCdASoMABQAPrVInkmnJCKhMAgA4BaJYwC7ABuFx9B+AAD+8RKad7FZTMINX7pvb5BB80eALq0li2OfkdvH/t5M/gAA'],
+  light: ['UklGRk4AAABXRUJQVlA4IEIAAACwAwCdASoMABQAPrVKnkonJCKhsAgA4BaJZwDE2Bu0vQhlUa1IAAD+1rGsEZzYHqk59PHJnq+Z6DxsrhF0ZfQAAAA=', 'UklGRkgAAABXRUJQVlA4IDwAAACQAwCdASoMABQAPrVKnkonJCKhsAgA4BaJZwC7ACFsn0bVdT2AAP7oRP0S/CIst/Rj3rkeTO/+XRhsAAA=', 'UklGRkwAAABXRUJQVlA4IEAAAABQAwCdASoMABQAPrVInkmnJCKhMAgA4BaJZwC7ACFeWtsMAAD+4TxNnRlrRF8JTl4oUh1a/9CXcs8sdF59QAAA'],
+  parchment: ['UklGRlIAAABXRUJQVlA4IEYAAADQAwCdASoMABQAPrVInkmnJCKhMAgA4BaJYwCdACFsldD6MjLIywAA/rUVAse+qC6YQ3TN0a+GJZcEWr1c6m21bgddAAAA', 'UklGRk4AAABXRUJQVlA4IEIAAADwAwCdASoMABQAPrVKnkonJCKhsAgA4BaJYwCw7CHfz3auKTp+Ot4AAP7XDuK7Y1cQraRqeABrp1JI2AuDFUQAAAA=', 'UklGRk4AAABXRUJQVlA4IEIAAADwAwCdASoMABQAPrVInkmnJCKhMAgA4BaJYwCdMoADTt0KZordmUsAAP7IJ1iOvi/y5I1ixmJFGp9DYsSk+8xAAAA='],
 });
 
 // Pages whose bar is not the common one: the entrance pages carry the large crown, and the cipher brings its own tool bar.
@@ -68,9 +69,11 @@ ${w}[data-first-words^=home] h1{padding-top:8px}${w}[data-first-words^=gematria]
 // Two rules worth a word (kept here, so the document does not carry it):
 // ff-crown: the frame's own crown arrives a moment after the frame. The small one stands behind it until then, and leaves so the settled crown is untouched.
 // ff-alive: a waiting page is never frozen (Operation Visibility Law). After a second the strip's lower line breathes, a cue with no invented percentage.
+// The cipher's room takes its own hue from the art kit, already in the first paint.
+const { deep, tint } = ROYAL_ART_KITS_2029[0].rooms.els, CIPHER = `${deep}${Math.round(tint * 255).toString(16)}`;
 export function royalFirstFrameStyle2029() {
   const tokens = Object.entries(ROYAL_FIRST_FRAME_2029).map(([preset, t]) =>
-    `${preset === 'dark' ? 'html' : `html[data-theme-2029="${preset}"]`}{${Object.entries(t).map(([name, value]) => `--rf-${name}:${value}`).join(';')};${SKIES[preset].map((sky, i) => `--rf-sky${i}:url(data:image/webp;base64,${sky})`).join(';')}}`).join('');
+    `${preset === 'dark' ? 'html' : `html[data-theme-2029="${preset}"]`}{${Object.entries(t).map(([name, value]) => `--rf-${name}:${value}`).join(';')};${SKIES[preset].map((sky, i) => `--rf-sky${i + 1}:url(data:image/webp;base64,${sky})`).join(';')}}`).join('');
   const opening = ':is(html,html[data-theme-2029]) body .sod29-opening';
   const f = '.sod29-first-frame', a = 'html body .sod29-opening-actions';
   const common = page => `${page}{--ff-sky:var(--rf-sky3);--ff-h:var(--reading-bar);--ff-top:calc((var(--ff-h) - 44px)/2);--ff-rail:0px}${page}>.r29-site-backdrop{background:var(--ff-sky) center/100% 100% no-repeat}${page}>${f}{display:block}@media(min-width:981px){${page}{--ff-rail:72px}}`;
@@ -81,13 +84,13 @@ ${opening}${TALL}{--o-bar:106px;--o-crown:92px}
 ${opening}-bar{box-shadow:none;background:linear-gradient(var(--rf-frame),color-mix(in srgb,var(--rf-frame) 82%,transparent))}${opening}-bar::after,${opening}-dip{display:none}
 ${opening}-crown img{inset-block-start:calc((var(--o-bar) - var(--o-crown))/2);filter:drop-shadow(0 2px 5px #09042d80)}
 html body .sod29-header-crown>img{background:url(/brand/2029/canonical-lockup-128.webp) center/contain no-repeat;animation:ff-crown 0s 6s forwards}@keyframes ff-crown{to{background-image:none}}
-${PICTURES.map((picture, i) => `html #root .sod29-root.royal-shell[data-illumination="${i}"] .wings .vista{background:var(--sky) center top/100% 100% no-repeat,url(data:image/webp;base64,${picture}) center top/100% 100% no-repeat}`).join('')}
+${PICTURES.map((picture, i) => `html #root .sod29-root.royal-shell[data-illumination="${i + 1}"] .wings .vista{background:var(--sky) center top/100% 100% no-repeat,url(data:image/webp;base64,${picture}) center top/100% 100% no-repeat}`).join('')}
 ${f}{display:none;color:var(--rf-ink);font:500 13px/15px Rubik,'Sod Rubik Fallback',Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 ${common(waiting())}@media(scripting:none){${common('body:has(#root>.sod29-opening)')}}
-${waiting(TALL)}{--ff-h:106px;--ff-sky:var(--rf-sky0)}${waiting(HOME)}{--ff-top:6px}${waiting(HALL)}{--ff-sky:var(--rf-sky1)}${waiting(SOUL)}{--ff-sky:var(--rf-sky2)}
+${waiting(TALL)}{--ff-h:106px}${waiting(HOME)}{--ff-top:6px}${waiting(HALL)}{--ff-sky:var(--rf-sky1)}${waiting(SOUL)}{--ff-sky:var(--rf-sky2)}
 ${waiting(QUIET)}>.r29-site-backdrop{background:radial-gradient(ellipse 74% 460px at 50% 0,rgb(var(--rf-glow)/.55),transparent),var(--rf-base)}
 ${waiting('[data-at="/community/chat"]')}>.r29-site-backdrop{background:var(--rf-chat)}
-${waiting(OWN_BAR)}>${f} .ff-dock{display:none}
+${waiting(OWN_BAR)}>${f} .ff-dock{display:none}${waiting(OWN_BAR)}>.r29-site-backdrop{background:linear-gradient(${CIPHER},${CIPHER}),var(--ff-sky) center/100% 100% no-repeat;background-blend-mode:color,normal}
 ${f} :is(a,span){color:inherit;text-decoration:none}
 ${f} svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 ${f} :is(.ff-strip,.ff-end,.ff-rail,.ff-dock){position:absolute;z-index:50}

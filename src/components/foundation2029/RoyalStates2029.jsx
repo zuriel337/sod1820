@@ -45,7 +45,7 @@ function Nothing({ look }) {
 
 // ─── 2 · closed, being built, locked ───
 const Closed = ({ look, night }) => <div className="rsx-stage">
-  {look === "ג" ? <div className="rsx-room" style={{ backgroundImage: `url(${night ? "/royal337/hall.webp" : DAY})` }} /> : null}
+  {look === "ג" ? <div className="rsx-room" style={{ backgroundImage: night ? "var(--art-scene-hall)" : `url(${DAY})` }} /> : null}
   <div className="rsx-say">{look === "א" ? <Arch closed /> : look === "ב" ? <div className="rsx-seal"><span><Key /></span></div> : null}
     <h3>מעבדת המשפט עוד נבנית</h3><p>החדר ייפתח כשהבדיקות שלו יסתיימו. בינתיים אפשר לחקור במעבדת הגילוי.</p><button type="button" className="r29-btn">למעבדת הגילוי</button></div></div>;
 
@@ -58,7 +58,7 @@ const Account = ({ look }) => { const act = <div className="rsx-row"><button typ
 
 // ─── 4 · no such page ───
 const Lost = ({ look, night }) => <div className="rsx-stage">
-  {look === "א" ? <div className="rsx-hall" style={{ backgroundImage: `url(${night ? "/royal337/hall.webp" : DAY})`, ...(night ? { filter: "none" } : null) }} /> : null}
+  {look === "א" ? <div className="rsx-hall" style={{ backgroundImage: night ? "var(--art-scene-hall)" : `url(${DAY})`, ...(night ? { filter: "none" } : null) }} /> : null}
   <div className="rsx-say">{look === "ג" ? <Gem2 /> : null}<h3>הדרך הזאת לא מובילה לחדר</h3><p>הכתובת הוחלפה או נכתבה אחרת.</p>
     {look === "א" ? <form className="rsx-find" role="search" onSubmit={event => event.preventDefault()}><input aria-label="חיפוש באתר" placeholder="מה חיפשתם?" /><button type="submit" className="r29-btn is-primary">חיפוש</button></form> : null}
     {look === "ג" ? <a className="rsx-quiet" href="#/">לדף הבית</a> : <nav className="rsx-map" aria-label="חדרים קרובים"><a href="#/">הבית</a><a href="#/world">העולם</a><a href="#/heichal">ההיכל</a><a href="#/community">הקהילה</a></nav>}</div></div>;

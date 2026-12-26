@@ -95,18 +95,19 @@
 .sod29-frame-panel .sod29-frame-state{--cp-veil:transparent}
 .sod29-frame-state strong{display:block;color:var(--s29-ink);font-size:18px;line-height:1.4;margin-bottom:2px}
 .sod29-frame-state-icon{box-sizing:border-box;inline-size:11px;block-size:11px;margin:4px;rotate:45deg;border:1px solid var(--s29-brand-gold);color:transparent}
-.sod29-frame-state.state-gated .sod29-frame-state-icon{background:var(--s29-brand-gold)}
+/* A closed room: its seal is a silver medallion, painted by the shared material (royal2029.css). The place is kept here, so nothing moves when the material arrives. */
+.sod29-frame-state.state-gated .sod29-frame-state-icon{inline-size:76px;block-size:76px;margin:12px;rotate:0deg;border:0;border-radius:50%}
 .sod29-frame-state.state-error .sod29-frame-state-icon{border-color:var(--s29-danger);background:var(--s29-danger)}
 
 .sod29-inspect-identity{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;padding:14px 2px;border-bottom:1px solid var(--s29-line)}.sod29-inspect-identity .sod29-kicker{width:100%}.sod29-inspect-identity strong{font-size:clamp(28px,5vw,46px);line-height:1}.sod29-inspect-identity>span{color:var(--s29-muted);font-size:var(--s29-type-micro)}
 .sod29-panel-actions-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sod29-panel-actions-grid .sod29-action{text-align:center;justify-content:center}
-.sod29-panel-context-card,.sod29-selection-summary,.sod29-workspace-resume-native{display:grid;gap:5px;border:1px solid var(--s29-line);border-radius:17px;padding:14px;background:var(--s29-panel-grad)}.sod29-panel-context-card span,.sod29-selection-summary small,.sod29-workspace-resume-native small{color:var(--s29-muted)}.sod29-panel-context-card small{color:var(--s29-muted);margin-top:4px}
-.sod29-frame-feedback{padding:9px 12px;border-radius:11px;background:color-mix(in srgb,var(--s29-accent) 8%,transparent);color:var(--s29-accent-text);font-size:var(--s29-type-micro)}
+.sod29-panel-context-card,.sod29-selection-summary,.sod29-workspace-resume-native{display:grid;gap:5px;padding:12px 2px;background:var(--s29-thread) bottom/100% 1px no-repeat}.sod29-panel-context-card span,.sod29-selection-summary small,.sod29-workspace-resume-native small{color:var(--s29-muted)}.sod29-panel-context-card small{color:var(--s29-muted);margin-top:4px}
+.sod29-frame-feedback{padding:6px 2px;text-align:center;color:var(--s29-accent-text);font-size:var(--s29-type-micro)}
 
 .sod29-attention-projection{display:grid;gap:9px}.sod29-attention-projection .sod29-frame-state{min-height:88px}
 .sod29-attention-lanes.native{grid-template-columns:1fr;gap:8px;margin-top:0}
 
-.sod29-raziel-native-hero{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px;padding:18px;border:1px solid var(--s29-line-strong);border-radius:22px;background:radial-gradient(circle at 18% 20%,color-mix(in srgb,var(--s29-raziel-indigo) 11%,transparent),transparent 36%),var(--s29-panel-grad)}
+.sod29-raziel-native-hero{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px;padding:10px 2px 18px;background:var(--s29-thread) bottom/100% 1px no-repeat}
 .sod29-raziel-native-hero .sod29-raziel-orb{min-width:70px;width:70px;height:70px;padding:0}.sod29-raziel-native-hero .sod29-raziel-orb-core{width:54px;height:54px}.sod29-raziel-native-hero .sod29-raziel-orb-label{display:none}.sod29-raziel-native-hero h3{margin:4px 0 7px;font-size:24px}.sod29-raziel-native-hero p{margin:0;color:var(--s29-muted);line-height:1.6;font-size:var(--s29-type-micro)}
 
 @keyframes sod29-raziel-breathe{0%{background-position:0% 40%;transform:scale(.985)}100%{background-position:100% 60%;transform:scale(1.015)}}

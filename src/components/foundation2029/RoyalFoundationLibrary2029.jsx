@@ -299,9 +299,9 @@ function RoomArt({ id }) {
   if (id === "raziel") return <div className="rfl-seal"><RazielSeal /></div>;
   const picture = art(id);
   if (picture) return <img src={picture} alt="" decoding="async" />;
-  return <div className="rfl-arch" data-view={VIEW[id] || "palace"} aria-hidden="true"><NavigationIcon2029 name={SIGN[id] || "home"} size={64} /></div>;
+  return <div className="rfl-arch" style={{ "--view": `var(--art-scene-${VIEW[id] || "horizon"}-tall)` }} aria-hidden="true"><NavigationIcon2029 name={SIGN[id] || "home"} size={64} /></div>;
 }
-const VIEW = { heichal: "hall", journey: "soul", me: "horizon-community", control: "atlas", community: "space-community", posts: "palace-tall", calculator: "atlas-tall" };
+const VIEW = { heichal: "hall", journey: "waves", me: "chat", community: "chat" }; // scenes of the art kit; every other room stands under the open horizon
 const SIGN = { heichal: "heichal", journey: "journey", me: "personal", control: "depth", community: "community", posts: "posts", calculator: "calculator" };
 const OF_ROOM = { world: ["tree", "reality-river"], heichal: ["heichal-tree"], me: ["palace-me"], control: ["observatory"] };
 function Rooms({ room, setRoom }) {

@@ -79,7 +79,7 @@
 
 /* 1 · home */
 .rl-home{padding-block-start:clamp(56px,6vw,84px)}
-.rl-home .rl-air i{background:center 78%/cover no-repeat url(/royal337/palace.webp)}
+.rl-home .rl-air i{background:center 78%/cover no-repeat var(--art-scene-horizon)}
 .rl-home .rl-air b{background:linear-gradient(#050b1d 0,#050b1d00 32%,#050b1d00 46%,#050b1dcc 82%)}
 .rl-home{--rl-veil:#071436}
 .rl-wide{inline-size:var(--rl-page);margin-inline-start:var(--rl-from)}
@@ -110,7 +110,7 @@
 
 /* 3 · today's calculator: a table of light at the edge of a green sea */
 .rl-calc{--rl-veil:#06202e;--rl-metal:#dcb056}
-.rl-calc .rl-air i{background:center 30%/cover no-repeat url(/royal337/soul.webp)}
+.rl-calc .rl-air i{background:center 30%/cover no-repeat var(--art-scene-waves)}
 @media (min-width:700px){.rl-calc .rl-air i{background-size:190% auto;background-position:47.5% 34%}}
 .rl-calc .rl-air b{background:radial-gradient(60% 34% at 60% 62%,#0a3a4a99,transparent),linear-gradient(#050b1d99,#06212e55 30%,#05182688 70%,#050b1d)}
 .rl[data-light=light] .rl-calc{--rl-veil:#e2f4f3;--rl-metal:#9a6410}

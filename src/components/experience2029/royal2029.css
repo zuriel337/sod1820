@@ -156,6 +156,9 @@ html:is([data-s29-contrast],[data-s29-opaque]) .r29 [data-veil]{--shade:var(--s2
 .r29-medal.is-grand:not(.tr29 *)::after{background-image:var(--r29-ring-grand)}
 .r29-medal.is-active:not(.tr29 *)::after{background:var(--r29-ring-grand) center/var(--art-ring-size,91.2%) no-repeat,var(--art-active,none) center/var(--art-active-size,100%) no-repeat;filter:drop-shadow(0 0 14px color-mix(in oklab,var(--r29-stone) 70%,var(--r29-shine)))}
 .r29-medal[data-stone="steel"]{color:var(--s29-steel)}
+/* The seal of a closed room: the same medallion in silver, with the keyhole cut into its disc. */
+.sod29-frame-state.state-gated .sod29-frame-state-icon{position:relative;background:radial-gradient(circle at 50% 43%,var(--s29-enamel-night) 0 9%,transparent 10%),conic-gradient(from 166deg at 50% 41%,var(--s29-enamel-night) 28deg,transparent 0) center 62%/30% 34% no-repeat,radial-gradient(circle at 50% 24%,var(--s29-steel),var(--s29-steel-deep) 58%,var(--s29-enamel-night)) center/82% 82% no-repeat}
+.sod29-frame-state.state-gated .sod29-frame-state-icon::after{content:"";position:absolute;inset:var(--art-medal-reach,-19%);background:var(--art-ring-steel-grand,none) center/var(--art-ring-size,91.2%) no-repeat}
 .r29-medal img{inline-size:85%;block-size:85%;object-fit:cover;border-radius:50%}
 .r29-medal>svg{inline-size:var(--art-sign,54%)!important;block-size:var(--art-sign,54%)!important;stroke-width:var(--art-sign-stroke,1.55);stroke:url(#r29-metal) currentColor;overflow:visible;filter:drop-shadow(0 .6px 0 var(--s29-metal-deep)) drop-shadow(0 1.6px 1.4px var(--s29-enamel-night))}
 @media (hover:hover){:is(a,button,label):hover>.r29-medal:not(.tr29 *)::after{filter:brightness(1.14) drop-shadow(0 0 10px color-mix(in oklab,var(--r29-stone) 60%,var(--r29-shine)))}}
@@ -237,6 +240,8 @@ textarea.r29-input{min-block-size:110px;resize:vertical}
 .r29-sheet-backdrop{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--s29-panel) 72%,transparent)}
 :where(.r29-plain dialog:not([class])),.r29-sheet{box-sizing:border-box;inline-size:min(400px,100%);max-block-size:80vh;overflow:auto;padding:16px;border-radius:16px;display:grid;gap:12px;text-align:center;outline:0;
   color:var(--s29-ink);border:1.5px solid transparent;border-radius:26px;background:var(--art-face-sheet,none) center/100% 100% padding-box,radial-gradient(90% 40% at 50% 0,color-mix(in oklab,var(--r29-stone) var(--r29-glass-light),transparent),transparent) padding-box,linear-gradient(var(--s29-panel),var(--s29-panel)) padding-box,var(--r29-rim) border-box}
+/* The windows of the frame wear the same sheet: a rim of gold, and the light of the room falling from its head. */
+.sod29-root .sod29-frame-panel{border:1.5px solid transparent!important;background:var(--art-face-sheet,none) center/100% 100% padding-box,radial-gradient(90% 260px at 50% 0,color-mix(in oklab,var(--r29-stone) var(--r29-glass-light),transparent),transparent) padding-box,linear-gradient(var(--s29-panel),var(--s29-panel)) padding-box,var(--r29-rim-soft) border-box!important}
 .r29-sheet>h2{margin:0;font:700 18px/1.4 var(--s29-font-ui,inherit);color:var(--r29-gold-ink)}
 .r29-sheet p{margin:0;font-size:14px;line-height:1.6;color:var(--s29-muted)}
 @media (forced-colors:active){.r29 :is(.r29-input,.r29-sheet){border:1px solid CanvasText;background:Canvas}}
@@ -267,6 +272,7 @@ textarea.r29-input{min-block-size:110px;resize:vertical}
 .r29-card:where(a,button,label,details,[data-box],[class*="els29-"]){border-radius:var(--r29-radius-sm);
   border:1px solid color-mix(in srgb,var(--r29-hue) var(--r29-hair),var(--s29-line));
   background:linear-gradient(90deg,color-mix(in srgb,color-mix(in srgb,var(--r29-hue) var(--r29-own),var(--r29-sapphire)) var(--r29-wash),var(--s29-panel)),color-mix(in srgb,var(--s29-panel) 92%,transparent))}
+.sod29-card:where(a,button,label,details){padding:17px;border:1px solid color-mix(in srgb,var(--s29-brand-gold) 30%,var(--s29-line));border-radius:18px;background:color-mix(in srgb,var(--s29-panel) 80%,transparent)}
 .r29-card::before{content:"";position:absolute;inset-block:10px;inset-inline-start:-1px;inline-size:3px;border-radius:3px;background:var(--r29-hue);
   box-shadow:0 0 10px color-mix(in srgb,var(--r29-hue) 70%,transparent)}
 .r29-card:is([open],.is-open,.is-selected){border-radius:var(--r29-radius-sm);border-color:color-mix(in srgb,var(--r29-hue) var(--r29-frame),var(--s29-line));

@@ -626,14 +626,6 @@
 }
 #root .royal-shell .rf-number .rf-gate:disabled{font-size:14px;color:var(--weak);border-color:var(--line);cursor:default}
 
-#root .royal-shell[data-room="world"] .sod29-frame-state.state-gated {
- margin:16px auto;padding:24px 14px;text-align:center;max-width:36rem;
- background:linear-gradient(150deg,var(--wash7),var(--glass12))!important;
- border:1px solid color-mix(in srgb,var(--metal7),transparent 50%)!important;
- border-radius:22px;color:var(--fg)
-}
-#root .royal-shell[data-room="world"] .sod29-frame-state.state-gated a {color:var(--gold)}
-
 /* Same controls and hit areas in sapphire and in the violet vault. */
 #root .royal-shell .research337 {
  --glint:var(--cyanR,var(--q-fg,currentColor));

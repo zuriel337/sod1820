@@ -43,13 +43,12 @@
 .sod29-content{width:min(1180px,100%);margin:0 auto;padding:clamp(24px,4vw,56px) clamp(15px,3vw,34px) 110px}
 .sod29-content.wide{width:min(1450px,100%)}
 /* OPEN PALACE BY DEFAULT (ZURIEL 26.12.2026; Design V2 §14.17). Space, light and a thread of gold separate content; the base layer draws no frame and no panel.
-   A box is painted for a ROLE only: the element is itself an action or a choice (a, button, label, details), or it says so with
+   A box is painted for a ROLE only: the element is itself an action or a choice (a, button, label, details: royal2029.css, beside .r29-card), or it says so with
    data-box="field|choice|sheet|scroll|data|contrast". Parts and roles: the Royal library registry (docs/agent-workflows/royal-design.md). */
 :is(.sod29-section,.sod29-focus-stage,.sod29-card,.sod29-canvas,.sod29-inspector,.sod29-book-overview-card){background:var(--s29-thread) top/100% 1px no-repeat}
 /* Words over living scenery: a section stands on a feathered shade of the page ground (no edge is seen). A room with its own scenery uses [data-veil] in royal2029.css. */
 .sod29-section{background-color:var(--s29-veil);box-shadow:0 0 36px 18px var(--s29-veil)}
-:is(.sod29-section,.sod29-focus-stage,.sod29-card,.sod29-row,.sod29-state,.sod29-canvas,.sod29-inspector,.sod29-book-overview-card):where([data-box]),
-:where(a,button,label,details).sod29-card{padding:17px;border:1px solid color-mix(in srgb,var(--s29-brand-gold) 30%,var(--s29-line));border-radius:18px;background:color-mix(in srgb,var(--s29-panel) 80%,transparent)}
+:is(.sod29-section,.sod29-focus-stage,.sod29-card,.sod29-row,.sod29-state,.sod29-canvas,.sod29-inspector,.sod29-book-overview-card):where([data-box]){padding:17px;border:1px solid color-mix(in srgb,var(--s29-brand-gold) 30%,var(--s29-line));border-radius:18px;background:color-mix(in srgb,var(--s29-panel) 80%,transparent)}
 .sod29-page-intro{min-height:310px;padding-block:clamp(28px,5vw,58px);position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,32%);align-items:center;gap:24px}
 .sod29-hero-copy{position:relative;z-index:2;max-width:840px;text-align:start}
 .sod29-hero-visual{position:relative;z-index:1;aspect-ratio:1;min-height:190px;display:grid;place-items:center;justify-self:stretch}

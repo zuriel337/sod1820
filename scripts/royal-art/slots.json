@@ -1,0 +1,11 @@
+{
+  "about": "What a picture must be to enter the art kit of the palace (src/lib/royalArtKit2029.js). Read by intake-royal-art.py and by test/royal-art-kit-337.test.mjs. kb = the most a finished file may weigh.",
+  "medal": {
+    "ring": { "source": 1024, "sizes": { "ring": 144, "ringGrand": 384 }, "kb": { "ring": 12, "ringGrand": 48 }, "alpha": true, "clear": 0.60, "note": "Only the ring, seen from the front, light from the upper left. The middle 60% stays empty: the enamel, the glass and the sign are drawn by the site. The stones or points of the ring may reach the edge of the square." },
+    "active": { "source": 1024, "sizes": { "active": 384 }, "kb": { "active": 48 }, "alpha": true, "clear": 0.60, "note": "What tells the active medallion apart (today a laurel). It surrounds the ring and never covers the middle." }
+  },
+  "rule": { "source": 1400, "ratio": 8, "sizes": { "rule": 700 }, "kb": { "rule": 20 }, "alpha": true, "note": "A thin horizontal ornament with a set stone in its middle, eight times as wide as it is high. Both ends fade out." },
+  "face": { "source": 1200, "ratio": 6, "sizes": { "face": 720 }, "kb": { "face": 24 }, "alpha": true, "note": "Optional texture over the face of a control. It carries no words, no sign and no frame, and stays quiet enough to read on." },
+  "scene": { "wide": { "size": [1920, 1200], "kb": 260 }, "tall": { "size": [900, 1600], "kb": 170 }, "alpha": false, "note": "An open space. No words, no people, no buttons. The upper middle (the title) and the lower quarter (the bottom bar) stay calm. Day and Parchment may have pictures of their own: scene-<name>-wide-day, scene-<name>-tall-parchment. gate is the one picture with architecture and is shown only at the entrance of the Home page." },
+  "grandfathered": { "hall.webp": 640, "hall-tall.webp": 310, "soul-tall.webp": 185 }
+}

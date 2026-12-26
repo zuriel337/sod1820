@@ -8,6 +8,7 @@ import { POST_GATE_KINDS_2029, postGate2029, postGateSizes2029, postGateStyle202
 import { LEAD_VIDEO_TEXT_2029, postReadingHtml2029, takeLeadVideo2029 } from "../src/lib/research/postArticleCore2029.js";
 import { adoptGatePlayer2029, playGateVideo2029, postGatePlayerScript2029, showGatePicture2029 } from "../src/lib/research/postGatePlayer2029.js";
 import { POST_ARTICLE_ROYAL_LIGHT_2029 } from "../src/lib/research/postArticleFrame2029.js";
+import { ROYAL_ART_KITS_2029 } from "../src/lib/royalArtKit2029.js";
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const css = read("src/pages/post2029-royal-gate.css"), rules = css.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -122,7 +123,7 @@ test("the page and the first document draw one gate: the same kinds, one picture
 });
 
 test("the first document carries the palace's own light in each theme, so nothing changes colour when the page arrives", () => {
-  const shell = read("src/components/experience2029/royalShell2029.css"), room = shell.match(/\[data-illumination="3"\]\{[^}]*--ink-deep:(#[0-9a-f]{6})/)[1];
+  const shell = read("src/components/experience2029/royalShell2029.css"), room = ROYAL_ART_KITS_2029[0].rooms.open.deep;
   const base = shell.match(/--bg:(color-mix\(in srgb,var\(--ink-deep\) 9%,#030a1b\))/)[1].replace("var(--ink-deep)", room);
   assert.deepEqual(POST_ARTICLE_ROYAL_LIGHT_2029.dark, { "--bg": base, "--fg": shell.match(/--fg:(#[0-9a-f]{6});--weak/)[1], "--gold": shell.match(/--weak:#[0-9a-f]{6};--gold:(#[0-9a-f]{6})/)[1] });
   for (const theme of ["light", "parchment"]) { const rule = shell.match(new RegExp(`\\[data-light=${theme}\\]\\{([^}]*)`))[1];

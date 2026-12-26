@@ -35,7 +35,8 @@ const royal = {
     horizon: { wide: "atlas.webp", tall: "atlas-tall.webp" },
     chat: { wide: "horizon-community.webp", tall: "horizon-community-tall.webp" },
   },
-  // A room chooses a scene and its light: near light, deep light, and the air between them.
+  // A room chooses a scene and its light: near light, deep light, and the air between them. tint = how far the scene takes the room's own hue (0 = the picture as it was made),
+  // so one picture serves the turquoise of knowledge, the burgundy of the cipher and the journeys, and the purple of Raziel. dim = how far it steps back into the night.
   rooms: {
     home: { scene: "gate", light: "#82baff", deep: "#285bc9", air: "#9e83ff" },
     heichal: { scene: "hall", light: "#9cc2ff", deep: "#234c9e", air: "#efab7a" },
@@ -43,10 +44,10 @@ const royal = {
     study: { scene: "waves", light: "#f8d59c", deep: "#554972", air: "#b391f0" },
     books: { scene: "waves", light: "#f8d59c", deep: "#554972", air: "#b391f0" },
     number: { scene: "horizon", light: "#98baff", deep: "#1648a0", air: "#64f2ec" },
-    calculator: { scene: "horizon", light: "#84caff", deep: "#1c4c89", air: "#76b5ff" },
-    els: { scene: "horizon", light: "#f5baad", deep: "#88284f", air: "#76b5ff" },
-    journey: { scene: "horizon", light: "#f4b6ae", deep: "#7c2447", air: "#ea886b" },
-    raziel: { scene: "horizon", light: "#d5a3ff", deep: "#6626a8", air: "#ffbf6e" },
+    calculator: { scene: "horizon", light: "#84caff", deep: "#1c4c89", air: "#76b5ff", tint: 0.6 },
+    els: { scene: "horizon", light: "#f5baad", deep: "#7a1f40", air: "#c08a5a", tint: 0.92, dim: 0.42 },
+    journey: { scene: "horizon", light: "#f4b6ae", deep: "#74203f", air: "#ea886b", tint: 0.92, dim: 0.42 },
+    raziel: { scene: "horizon", light: "#d5a3ff", deep: "#5b2a94", air: "#ffbf6e", tint: 0.86, dim: 0.34 },
     open: { scene: "horizon", light: "#68edf7", deep: "#0b698f", air: "#76b5ff" }, // every other room: the spaces of knowledge
   },
 };
@@ -74,7 +75,7 @@ export function royalArtVars2029(kit = ROYAL_ART_KITS_2029[0], room = "open") {
     "--s29-steel": kit.steel.base, "--s29-steel-deep": kit.steel.deep, "--s29-enamel-night": kit.night,
     "--art-medal-reach": `-${kit.medal.reach}`, "--art-ring-size": kit.medal.ring, "--art-active": picture(kit.medal.active), "--art-active-size": kit.medal.activeSize,
     "--art-sign": kit.medal.sign, "--art-sign-stroke": kit.medal.signStroke, "--art-rule-block": kit.rule.block, "--art-rule-inline": kit.rule.inline,
-    "--art-light": at.light, "--art-deep": at.deep, "--art-air": at.air,
+    "--art-light": at.light, "--art-deep": at.deep, "--art-air": at.air, "--art-tint": String(at.tint || 0), "--art-dim": String(1 - (at.dim || 0)),
     "--art-raziel-light": kit.rooms.raziel.light, "--art-raziel-deep": kit.rooms.raziel.deep, "--art-raziel-air": kit.rooms.raziel.air,
   };
   for (const [id, stone] of Object.entries(kit.stones)) {
