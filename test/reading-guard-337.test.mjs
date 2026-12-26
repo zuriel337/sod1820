@@ -28,9 +28,8 @@ test("an answer that lost its opening and points back at it is not shown", () =>
   assert.ok(cleanNumberReading(`המספר הוא ישראל.\n${rest}`, rules).includes("בעוד שחלקם"));
 });
 
-test("the regular reading is short, without reasoning tokens; the deep reading is unchanged", () => {
-  assert.deepEqual(numberReadingModelOptions({ mode: "regular" }).body.thinking, { type: "disabled" });
-  assert.equal(numberReadingModelOptions({ mode: "deep" }).body.thinking, undefined);
+test("the regular reading is short; both modes run on the same model request", () => {
+  assert.deepEqual(numberReadingModelOptions({ mode: "regular" }), numberReadingModelOptions({ mode: "deep" }));
   assert.ok(numberReadingStyle({ mode: "regular" }).includes("150") && !numberReadingStyle({ mode: "deep" }).includes("150"));
   const body = (mode) => ({ kind: "number", contract: "number-ai-v1", again: false, mode, surface: "number-page:ai-reading", subject: "משיח (358)",
     number_request: { root: 358, expression: "משיח", methods: [{ key: "רגיל", value: 358 }], parallels: ["א א", "ב ב", "ג ג", "ד ד", "ה ה", "ו ו"] } });

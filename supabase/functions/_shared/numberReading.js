@@ -15,18 +15,15 @@ export const NUMBER_READING_FLAG = "lock_number_reading";
 
 // The models of the number page only (ZURIEL 25.12.2026, speed). Every other surface keeps the server's general models. `gemini` keeps GEMINI_MODEL.
 // A model without a row in api_pricing is refused by the site budget (service_budget_unpriced): the two rows come before this code is deployed.
-export const NUMBER_READING_MODELS = Object.freeze({ regular: "claude-haiku-5-5", deep: "claude-sonnet-5-6" });
+// Both modes are written by Sonnet 5.6 (ZURIEL 25.12.2026): the small model got facts wrong in the lab (round 3).
+export const NUMBER_READING_MODELS = Object.freeze({ regular: "claude-sonnet-5-6", deep: "claude-sonnet-5-6" });
 export const NUMBER_READING_EFFORT = "low";
-// The request fields a number reading adds to the model call. A declined deep reading is retried by the provider on its own fallback model;
-// claude-haiku-5-5 has no such fallback.
+// The request fields a number reading adds to the model call. A declined reading is retried by the provider on its own fallback model.
 export function numberReadingModelOptions(request) {
-  // A structure reading is written by the deeper model in both modes: the small one failed it in the lab.
-  const deep = request?.mode === "deep" || !!request?.structure;
   return {
-    model: deep ? NUMBER_READING_MODELS.deep : NUMBER_READING_MODELS.regular,
-    // The regular reading answers straight away: no internal reasoning tokens, so the first words arrive early and the bill stays small.
-    body: { output_config: { effort: NUMBER_READING_EFFORT }, ...(deep ? { fallbacks: "default" } : { thinking: { type: "disabled" } }) },
-    headers: deep ? { "anthropic-beta": "server-side-fallback-2026-07-01" } : {},
+    model: request?.mode === "deep" || request?.structure ? NUMBER_READING_MODELS.deep : NUMBER_READING_MODELS.regular,
+    body: { output_config: { effort: NUMBER_READING_EFFORT }, fallbacks: "default" },
+    headers: { "anthropic-beta": "server-side-fallback-2026-07-01" },
   };
 }
 
@@ -38,7 +35,8 @@ export const NUMBER_READING_MODES = Object.freeze(["regular", "gemini", "deep"])
 export const NUMBER_READING_QUOTA = Object.freeze({ guest: 3, guestIpDaily: 30, user: 20, userDeep: 3 });
 export const NUMBER_READING_LIMITS = Object.freeze({ methods: 8, phrases: 12, crossings: 4, textChars: 60, keyChars: 40, factChars: 1900, maxRoot: 1e12, maxValue: 1e12 });
 // Output caps: `full` is this contract's one cap. `guest`, `short` and `long` belong to the older generic path (admin-only at the public worker) and are not used here.
-export const NUMBER_READING_CAPS = Object.freeze({ regular: 900, full: 3200 });
+// The cap includes the model's reasoning tokens: 1600 is what the regular reading was tested with.
+export const NUMBER_READING_CAPS = Object.freeze({ regular: 1600, full: 3200 });
 // A regular reading is given the first few phrases in the page's own order; the deep reading gets them all.
 export const NUMBER_READING_REGULAR_PHRASES = 4;
 

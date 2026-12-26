@@ -208,8 +208,8 @@ test("quota keys and limits (owner 23.12.2026): guest 3, account 20 and 3 deep; 
   assert.equal(numberReadingBudgetKey(""), "");
   assert.deepEqual([numberReadingDailyLimit("admin"), numberReadingDailyLimit("anon"), numberReadingDailyLimit("user"), numberReadingDailyLimit("user", true)], [null, 3, 20, 3]);
   assert.deepEqual(["regular", "gemini", "deep"].map((mode) => [numberReadingEngine({ mode }), numberReadingIsDeep({ mode })]), [["claude", false], ["gemini", false], ["claude", true]]);
-  assert.equal(numberReadingMaxTokens({ mode: "regular" }), 900);
-  assert.equal(numberReadingMaxTokens({ mode: "gemini" }), 900);
+  assert.equal(numberReadingMaxTokens({ mode: "regular" }), 1600);
+  assert.equal(numberReadingMaxTokens({ mode: "gemini" }), 1600);
   assert.equal(numberReadingMaxTokens({ mode: "deep" }), 3200);
   assert.equal(NUMBER_READING_FLAG, "lock_number_reading");
   assert.notEqual(numberReadingBudgetKey("v:a"), nameReadingBudgetKey("v:a"), "the number family never shares a counter with the name family");
@@ -236,8 +236,8 @@ test("handler: a guest number reading — closed shape, lock flag, visitor + add
   assert.deepEqual([world.gateCalls[0].p_identity, world.gateCalls[0].p_budget_limit_override], ["v:v-n1~num:n", 3]);
   assert.deepEqual([world.gateCalls[1].p_identity, world.gateCalls[1].p_budget_limit_override], ["ip:203.0.113.50~num:n", 30]);
   assert.equal(world.modelBodies.length, 1);
-  assert.equal(world.modelBodies[0].max_tokens, 900);
-  assert.match(world.modelBodies[0].model, /haiku/i);
+  assert.equal(world.modelBodies[0].max_tokens, 1600);
+  assert.match(world.modelBodies[0].model, /sonnet/i);
   assert.match(world.modelBodies[0].messages[0].content, /ערך לפי שיטה \(מאומת\): רגיל=376 · מילוי=600\./);
   assert.match(world.modelBodies[0].messages[0].content, /ביטויים נוספים באותו ערך: כוס יין, מי ימלוך\./);
   assert.doesNotMatch(world.modelBodies[0].messages[0].content, /עד כ־450 מילים/, "a guest gets the same full reading as an account");
@@ -308,7 +308,7 @@ test("handler: a registered account has 20 a day and, separately, 3 deep on the 
   assert.deepEqual(res.reading_quota, { tier: "user", used: 1, limit: 20 });
   assert.equal(world.gateCalls.length, 1, "no address ceiling for a registered account");
   assert.deepEqual([world.gateCalls[0].p_identity, world.gateCalls[0].p_budget_limit_override], [`u:${UID_N}~num:n`, 20]);
-  assert.match(world.modelBodies[0].model, /haiku/i);
+  assert.match(world.modelBodies[0].model, /sonnet/i);
   for (let i = 1; i <= 3; i++) assert.deepEqual((await call(numBody({ visitor_id: undefined, mode: "deep" }), asUserN)).reading_quota, { tier: "user", used: i, limit: 3 });
   assert.match(world.modelBodies[1].model, /sonnet/i);
   assert.equal(world.modelBodies[1].max_tokens, 3200);
@@ -369,7 +369,7 @@ test("handler: every provider call is reserved in the site's daily budget first 
   reset({ sim: true, models: [{ text: FULL, usage: { input_tokens: 700, output_tokens: 900 } }, { status: 503 }] });
   const net = { "cf-connecting-ip": "203.0.113.71" };
   assert.equal((await call(numBody(), net)).error, undefined);
-  assert.deepEqual([world.budgetHolds.length, world.budgetHolds[0].p_max_tokens], [1, 900]);
+  assert.deepEqual([world.budgetHolds.length, world.budgetHolds[0].p_max_tokens], [1, 1600]);
   assert.ok(world.budgetHolds[0].p_input_chars > 500);
   assert.deepEqual([world.budgetSettles[0].p_ticket, world.budgetSettles[0].p_outcome, world.budgetSettles[0].p_in, world.budgetSettles[0].p_out], [world.budgetHolds[0].p_ticket, "ok", 700, 900]);
   world.geminiDown = true;
@@ -495,17 +495,17 @@ const callStream = async (body, ip) => {
   return { shown, done: events.at(-1).data };
 };
 
-test("the models of the number page: Haiku 5.5 at low effort; the deep one on Sonnet 5.6 with the provider's fallback; no other surface changes", async () => {
+test("the models of the number page: Sonnet 5.6 at low effort in both modes, with the provider's fallback; no other surface changes", async () => {
   reset({ sim: true, authUser: UID_N, role: "user", models: [{ text: FULL }, { text: FULL }, { text: FULL }] });
   await call(numBody(), asUserN);
   await call(numBody({ mode: "deep" }), asUserN);
   await call({ kind: "verse", subject: "376", facts: "x", fast: true, visitor_id: "v-other" }, asUserN);
   const [regular, deep, other] = world.modelBodies;
-  assert.deepEqual([regular.model, regular.output_config, regular.fallbacks, regular.thinking, regular.stream], ["claude-haiku-5-5", { effort: "low" }, undefined, { type: "disabled" }, undefined]);
-  assert.equal(world.modelHeaders[0]["anthropic-beta"], undefined);
+  assert.deepEqual([regular.model, regular.output_config, regular.fallbacks, regular.thinking, regular.stream], ["claude-sonnet-5-6", { effort: "low" }, "default", undefined, undefined]);
+  assert.equal(world.modelHeaders[0]["anthropic-beta"], "server-side-fallback-2026-07-01");
   assert.deepEqual([deep.model, deep.output_config, deep.fallbacks, world.modelHeaders[1]["anthropic-beta"]], ["claude-sonnet-5-6", { effort: "low" }, "default", "server-side-fallback-2026-07-01"]);
   assert.deepEqual([other.model, other.output_config], ["claude-haiku-4-5", undefined]);
-  assert.deepEqual(world.budgetHolds.map((h) => h.p_model).slice(0, 2), ["claude-haiku-5-5", "claude-sonnet-5-6"], "the site budget prices the model that is called");
+  assert.deepEqual(world.budgetHolds.map((h) => h.p_model).slice(0, 2), ["claude-sonnet-5-6", "claude-sonnet-5-6"], "the site budget prices the model that is called");
 });
 
 test("stream: the reader sees only finished, checked sentences while it is written; the last event is the ordinary answer", async () => {
@@ -521,7 +521,7 @@ test("stream: the reader sees only finished, checked sentences while it is writt
     assert.ok(done.analysis.startsWith(step), "what was shown stays");
   }
   assert.equal(done.analysis, `${FULL}\n\nוזה סוף הקריאה.`);
-  assert.deepEqual([done.reading_contract, done.reading_kind, done.model], [NUMBER_READING_CONTRACT, "number", "claude-haiku-5-5"]);
+  assert.deepEqual([done.reading_contract, done.reading_kind, done.model], [NUMBER_READING_CONTRACT, "number", "claude-sonnet-5-6"]);
   assert.equal(world.usage.get("v:v-n1~num:n"), 1);
   assert.deepEqual([world.budgetSettles[0].p_outcome, world.budgetSettles[0].p_in, world.budgetSettles[0].p_out], ["ok", 700, 900]);
 });
