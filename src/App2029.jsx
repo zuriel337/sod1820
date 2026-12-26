@@ -47,6 +47,8 @@ const HomeFrame2029 = lazy(() => import("./components/experience2029/HomeFrame20
 const World2029Page = lazy(() => import("./pages/World2029Page.jsx"));
 // /stats (ZURIEL 21.11.2026): public statistics page, loaded on demand only (Speed Law).
 const Stats2029Page = lazy(() => import("./pages/Stats2029Page.jsx"));
+// Preview only (337): the palace pulse from every public source.
+const PalacePulsePreview337 = lazy(() => import("./pages/PalacePulsePreview337.jsx"));
 const BeitMidrash2029Page = lazy(
   () => import("./pages/BeitMidrash2029Page.jsx")
 );
@@ -506,6 +508,7 @@ export default function App2029() {
               <Route path="/2029/gematria/viral" element={<Calculator2029Page />} />
               <Route path="/2029/calculator" element={<CalculatorPro2029Page />} />
               <Route path="/stats" element={<Stats2029Page />} />
+              <Route path="/pulse-preview" element={<PalacePulsePreview337 />} />
               <Route path="/start" element={<Start2029Page />} />
               <Route
                 path="/beit-midrash"
