@@ -16,7 +16,3 @@ export const live=Object.freeze({
  ahavat:{to:'/book/ahavat-torah',cta:'פתיחת הספר'},
  families:{to:'/books',cta:'כניסה לספרייה'},
 })
-
-// The line the room of the crossings opens on, until the reader writes a word: what the heart of the priestly blessing meets. The structure itself, and the count behind this
-// number, stand in birkatKohanim2029.js and load with the stones (test/birkat-kohanim-2029.test.mjs holds the two together).
-export const crossExample=Object.freeze({expression:'פנים חדשות',method:'רגיל',resultValue:898})
