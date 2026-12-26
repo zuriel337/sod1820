@@ -140,18 +140,15 @@ test("early-access landing: copy, attribution, the old circulated WhatsApp link,
   assert.match(brand, /sod1820_primary_lockup_v2_transparent_candidate\.png/);
 });
 
-test("WhatsApp channel edge functions: research-first channels stay private, the public projection is bounded and strips private storage refs, 2029 never consumes it", () => {
+test("WhatsApp channel edge functions: research-first channels stay private, the Legacy public projection is disabled, 2029 never consumes it", () => {
   const ingest = read("supabase/functions/wa-channel-ingest/index.ts");
   const edge = read("supabase/functions/live-whatsapp-feed/index.ts");
   // Research/source state stays unchanged: Torat remains research-first/private at ingest.
   assert.match(ingest, /RESEARCH_FIRST_CHANNELS = new Set\(\["torat-haremez", "gilui-yomi", "sfot-vheker"\]\)/);
   assert.match(ingest, /STORY_LIVE_CHANNELS = new Set\(\["or-geula"\]\)/);
-  // Public projection is fixed to Torat, bounded, and strips private storage refs from media output.
-  assert.match(edge, /\.eq\("channel", "torat-haremez"\)/);
-  assert.match(edge, /Math\.min\([^,]+, 60\)/);
-  assert.match(edge, /safePublicUrl\(row\.image_url\)/);
-  assert.match(edge, /if \(!hasText && !imageUrl\) continue/);
-  assert.match(edge, /credit: row\.status === "live" \? \(row\.credit \|\| "תורת הרמז"\) : "תורת הרמז"/);
+  // The Legacy projection is disabled (ZURIEL, 26.12.2026): it answers 410 and can reach no message at all.
+  assert.match(edge, /status: 410/);
+  assert.doesNotMatch(edge, /createClient|Deno\.env|SERVICE_ROLE|\.from\(|fetch\(/);
   // 2029 remains isolated from the Legacy feed family.
   assert.equal(/live-whatsapp-feed|getToratHaremezLiveFeed/.test(read("src/App2029.jsx")), false);
 });
