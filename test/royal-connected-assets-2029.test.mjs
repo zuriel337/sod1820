@@ -37,12 +37,14 @@ test('connected palace derivatives are document-owned, fingerprinted, responsive
 test('approved cipher and calculator routes each mount their section statistics once',()=>{
  for(const [file,pulse] of [
    ['Calculator2029Page', '<SectionPulseSlot2029 weekly section="calculator" />'],
-   ['CalculatorPro2029Page', 'trailing={<SectionPulseSlot2029 inline weekly section="calculator" />}'],
+   // ZURIEL 24.12.2026: the full Diamond calculator shows the statistics row at its head, so the weekly counter stays only where that row is absent.
+   ['CalculatorPro2029Page', 'trailing={quick || !DIAMOND ? <SectionPulseSlot2029 inline weekly section="calculator" /> : null}'],
  ]) {
   const page=fs.readFileSync('src/pages/'+file+'.jsx','utf8');
   assert.equal(page.split(pulse).length-1,1,file);
   assert.doesNotMatch(page,/NowPulseLineSlot2029|CalculatorPulseLineSlot2029/);
  }
+ assert.equal(fs.readFileSync('src/components/gematria2029/CalculatorDiamond2029.jsx','utf8').split('<SectionPulseSlot2029 section="calculator"/>').length-1,1,'the full calculator head mounts the row once');
  assert.doesNotMatch(fs.readFileSync('src/pages/CommunityCalculator2029Page.jsx','utf8'),/SectionPulseSlot2029|NowPulseLineSlot2029|CalculatorPulseLineSlot2029/);
  const now=fs.readFileSync('src/components/experience2029/NowPublications2029.jsx','utf8');
  assert.doesNotMatch(now,/SectionPulseSlot2029|CalculatorPulseLineSlot2029/);
