@@ -22,7 +22,7 @@ export function gaugeWords(form, f) {
   if (form === "total") return [[he(f.total.value), "חישובי גימטריה"]];
   if (form === "ring" || form === "stages") return [[he(x.total), "ממצאים"], [he(x.approved), "אושרו"]];
   if (form === "states") return [[he(x.approved), "אושרו"], [he(x.states[2].count), "ממתינים"]].filter(([n]) => n !== "0");
-  if (form === "figure") return [["", "חיפושים השבוע"]];   // at the head of its own section; the sheet and the spoken sentence say where
+  if (form === "figure") return [["", a.key === "els_searches" ? "חיפושים בצופן השבוע" : "חיפושים השבוע"]];   // at the head of its own section; the sheet and the spoken sentence say where
   // The figure is always the one the drawing shows: the pulse and the lights are the community's messages, so the figure beside them is too.
   if (form === "pulse" || form === "week") return [[he(f.week.reduce((s, d) => s + d.n, 0)), "הודעות בקהילה השבוע"]];
   if (form === "clock") return [["", `השעה הפעילה ביותר`], [`${f.clock.peak}:00`, ""]];

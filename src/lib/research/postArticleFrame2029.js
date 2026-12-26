@@ -105,6 +105,7 @@ export function postArticleFrameOpen2029(extraAttributes = {}) {
     + '<div class="sod29-hero-visual" aria-hidden="true"><span class="sod29-hero-symbol r29-medal">'
     + `<svg class="sod29-ui-icon sod29-ui-icon--posts" data-icon-shape="posts" data-icon-name="posts" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${POST_ICON_PATH_2029}"></path></svg>`
     + '</span></div></section>';
-  return `${open}${sync}<div class="sod29-main"><div class="sod29-main-stage has-context-rail"><main class="sod29-content">${intro}`;
+  // .kg-seat: the empty place the frame keeps for the golden thread (SystemFrame2029.jsx). Without it the article jumps when the application takes over.
+  return `${open}${sync}<div class="sod29-main"><div class="sod29-main-stage has-context-rail"><main class="sod29-content"><div class="kg-seat"></div>${intro}`;
 }
 export const POST_ARTICLE_FRAME_CLOSE = "</main></div></div></div>";

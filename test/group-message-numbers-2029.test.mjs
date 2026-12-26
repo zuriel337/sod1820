@@ -66,11 +66,11 @@ test("GroupMessageText renders Router links, or self-navigating anchors without 
   assert.equal(prevented, 1);
 });
 
-test("the four group-message surfaces use it, and only for a group message", () => {
+test("the four group-message surfaces use it, and in Now only for a message of a group or a channel", () => {
   assert.match(read("src/components/research/SourceArrivalList2029.jsx"), /<GroupMessageText text=\{item\.fullText\} \/>/);
   assert.match(read("src/components/research/ZviGroupTimeline2029.jsx"), /<GroupMessageText text=\{item\.fullText\} \/>/);
   assert.match(read("src/components/research/WorldPublicUpdates2029.jsx"), /<GroupMessageText text=\{item\.fullText\} \/>/);
   const now = read("src/components/experience2029/NowPublications2029.jsx");
-  assert.match(now, /model\.item\?\.sourceKind === "group_message" \? <GroupMessageText text=\{model\.fullText\} onNumber=\{\(href\) => onOpen\?\.\(href\)\} \/> : model\.fullText/);
+  assert.match(now, /\["group_message", "channel_update"\]\.includes\(model\.item\?\.sourceKind\) \? <GroupMessageText text=\{text\} onNumber=\{onNumber\} ownWindow=\{Boolean\(shell\?\.openCapability\)\} \/> : text/);
   assert.doesNotMatch(read("src/lib/research/groupMessageNumbers2029.js"), /fetch|rpc|supabase|import /, "pure: no network, no store, no import");
 });

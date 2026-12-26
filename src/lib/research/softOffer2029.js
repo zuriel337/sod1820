@@ -1,4 +1,5 @@
-// ONE small offer at a time (packages 8, 10, 12, 20): "save this finding?" after a finding was chosen, and "your own place" after a guest's second kept item.
+// ONE small offer at a time (packages 8, 10, 12, 20): "save this finding?" after a finding was chosen, "your own place" after a guest's second kept item,
+// and (337, 25.12.2026) "take part" for a member who has just saved a finding on a number whose page is public.
 // Presentation rules only. What is saved, and where, stays with usePersonalSave2029 and ResearchProvider; the sign-in stays with AccountEntry2029.
 // The only thing remembered here is the visitor's own answer (not now / no more offers), in this browser.
 import { entityIdentity } from "./researchSyncState.js";
@@ -7,7 +8,9 @@ const KEY = "sod2029:soft-offer", SHOWN = "sod2029:soft-offer-shown";
 const DAY = 86400000;
 export const OFFER_DWELL_MS = 12000;         // the finding stayed chosen this long, on a visible page
 export const ACCOUNT_OFFER_AFTER = 2;        // ZURIEL 204f0209: after the second item, never after the first
-const REST = Object.freeze({ save: 3 * DAY, account: 14 * DAY });
+const REST = Object.freeze({ save: 3 * DAY, account: 14 * DAY, participate: 7 * DAY });
+// One of these per visit, whichever comes first: a finding to keep, or an invitation to take part. The account card has its own rest and is not counted.
+const ONE_PER_VISIT = ["save", "participate"];
 
 const local = () => { try { return globalThis.localStorage || null; } catch { return null; } };
 const session = () => { try { return globalThis.sessionStorage || null; } catch { return null; } };
@@ -17,10 +20,10 @@ export function softOfferAllowed(kind, { now = Date.now(), store = local(), tab 
   if (!Object.hasOwn(REST, kind)) return false;
   const memory = read(store);
   if (memory.off === true || Number(memory[kind] || 0) > now) return false;
-  if (kind !== "save") return true;
+  if (!ONE_PER_VISIT.includes(kind)) return true;
   try { return tab?.getItem(SHOWN) !== "1"; } catch { return false; }        // at most one "save this?" per visit; no memory, no offer
 }
-export function softOfferShown(kind, { tab = session() } = {}) { if (kind === "save") { try { tab?.setItem(SHOWN, "1"); } catch { /* optional hint */ } } }
+export function softOfferShown(kind, { tab = session() } = {}) { if (ONE_PER_VISIT.includes(kind)) { try { tab?.setItem(SHOWN, "1"); } catch { /* optional hint */ } } }
 export function softOfferDismissed(kind, { forever = false, now = Date.now(), store = local() } = {}) {
   if (!Object.hasOwn(REST, kind)) return;
   try { store?.setItem(KEY, JSON.stringify({ ...read(store), [kind]: now + REST[kind], ...(forever ? { off: true } : {}) })); } catch { /* optional hint */ }

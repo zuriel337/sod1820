@@ -70,6 +70,28 @@
    "hook": ".sod29-header .sod29-header-workspace"
   },
   {
+   "id": "place.map",
+   "shown": "{place}",
+   "name": "אתם ב{place}. פתיחת מפת הארמון",
+   "textKey": "action.place.map",
+   "owner": "src/components/palaceNav2029/PalaceThread2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "hook": ".sod29-header-leading .kg-namebar"
+  },
+  {
+   "id": "place.menu",
+   "shown": "{place}",
+   "name": "{place}, אתם כאן. החדרים שליד",
+   "textKey": "action.place.menu",
+   "owner": "src/components/palaceNav2029/PalaceThread2029.jsx",
+   "on": "both",
+   "opens": "menu",
+   "inside": null,
+   "hook": ".kg-thread ol button[aria-controls=\"kg-drop\"]"
+  },
+  {
    "id": "here.open",
    "shown": "כאן",
    "name": "כאן · לחברים רשומים",
@@ -2063,6 +2085,18 @@
    "hook": "[data-action-id=\"offer.save\"]"
   },
   {
+   "id": "offer.participate",
+   "shown": "לכתוב בקהילה",
+   "name": "לכתוב בקהילה",
+   "textKey": "action.offer.participate",
+   "owner": "src/components/experience2029/SoftOffer2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/number/:value",
+   "hook": "[data-action-id=\"offer.participate\"]"
+  },
+  {
    "id": "offer.later",
    "shown": "לא עכשיו",
    "name": "לא עכשיו",
@@ -2795,6 +2829,7 @@
     "כל ההודעות בקהילה ←",
     "לכל המקורות ב״עכשיו״ ←",
     "לכל הפעילות ב״עכשיו״ ←",
+    "לכל הצפנים בספרייה",
     "לכל השיחות",
     "למקור ולהקשר",
     "לנסות שוב",
@@ -3019,6 +3054,7 @@
     "כל ההודעות בקהילה ←",
     "לכל המקורות ב״עכשיו״ ←",
     "לכל הפעילות ב״עכשיו״ ←",
+    "לכל הצפנים בספרייה",
     "לכל השיחות",
     "למקור ולהקשר",
     "לנסות שוב",
@@ -3053,8 +3089,7 @@
     "פתח את העולם ←",
     "פתח את הפוסט ←",
     "פתח בדף המספר",
-    "פתח בעולם ←",
-    "פתיחת הספר המסע לשער החמישים של ציון דוד סיבוני"
+    "פתח בעולם ←"
    ],
    "tests": [
     "test/admin-command-room-337.browser.mjs",
@@ -3650,6 +3685,7 @@
     "חלונית",
     "כל ההודעות בקהילה ←",
     "כלים",
+    "לכתוב בקהילה",
     "מה מסתתר בשם שלך?",
     "ניסיון נוסף",
     "ניקוי",
@@ -3970,6 +4006,7 @@
     "המשך עם המייל שלי",
     "העתק קישור",
     "הפתיעו אותי",
+    "לכתוב בקהילה",
     "ניקוי השדה",
     "נסה שוב",
     "סגור פירוט שיטה",
@@ -4041,6 +4078,7 @@
     "test/or-geula-video-share-2029.test.mjs",
     "test/owner-name-337.test.mjs",
     "test/page-action-identity-2029.browser.mjs",
+    "test/palace-navigation-2029.test.mjs",
     "test/post-reading-style-graph-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs",
@@ -4608,6 +4646,7 @@
     "כלי מחקר",
     "כן, נקה הקשר",
     "לכל הגילויים",
+    "לכל הצפנים בספרייה",
     "למטריצת המקור",
     "מופעים, צבע ופעולות",
     "מחק טיוטה",
@@ -4639,8 +4678,7 @@
     "פעולות לציר הנבחר",
     "פתח",
     "ציטוט מההודעה",
-    "צירוף קובץ או סרטון",
-    "צפה בצופן"
+    "צירוף קובץ או סרטון"
    ],
    "tests": [
     "test/community-royal-337.test.mjs",
@@ -4766,6 +4804,7 @@
     "כלי מחקר",
     "כן, נקה הקשר",
     "לכל הגילויים",
+    "לכל הצפנים בספרייה",
     "למטריצת המקור",
     "מופעים, צבע ופעולות",
     "מחק טיוטה",
@@ -4797,8 +4836,7 @@
     "פעולות לציר הנבחר",
     "פתח",
     "ציטוט מההודעה",
-    "צירוף קובץ או סרטון",
-    "צפה בצופן"
+    "צירוף קובץ או סרטון"
    ],
    "tests": [
     "test/live-locks-337.test.mjs",
@@ -5465,6 +5503,7 @@
     "חלונית",
     "כל ההודעות בקהילה ←",
     "כלים",
+    "לכתוב בקהילה",
     "מה מסתתר בשם שלך?",
     "ניסיון נוסף",
     "ניקוי",
@@ -5685,6 +5724,7 @@
     "חלונית",
     "כל ההודעות בקהילה ←",
     "כלים",
+    "לכתוב בקהילה",
     "ניסיון נוסף",
     "ניקוי",
     "ניקוי השדה",
@@ -5768,6 +5808,7 @@
     "users.update"
    ],
    "buttons": [
+    "לכל הצפנים בספרייה",
     "לנסות שוב",
     "לסגור את ההיכל",
     "סגירה",
@@ -5828,6 +5869,7 @@
     "test/admin-open-destinations-2029.test.mjs",
     "test/footer-2029.test.mjs",
     "test/home-first-words-2029.browser.mjs",
+    "test/palace-navigation-2029.test.mjs",
     "test/raziel-site-links.test.mjs",
     "test/site-link-registry.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs",
@@ -6076,6 +6118,8 @@
     "יחידת המקור · נפתחת בלשונית חדשה",
     "לדף המספר ←",
     "לזרם, על העץ של העולם",
+    "לכל הצפנים בספרייה",
+    "לכתוב בקהילה",
     "למטריצת המקור",
     "למקור ולהקשר",
     "לנסות שוב",
@@ -6539,6 +6583,7 @@
     "חלונית",
     "כל ההודעות בקהילה ←",
     "כלים",
+    "לכתוב בקהילה",
     "מה מסתתר בשם שלך?",
     "ניסיון נוסף",
     "ניקוי",
@@ -7375,6 +7420,7 @@
     "חפש",
     "טען שיטות מהמנוע",
     "לכל הפעילות ב״עכשיו״ ←",
+    "לכל הצפנים בספרייה",
     "מה זה? — חדש כאן? מה עושים בפוסט הזה?",
     "מחיקת הטיוטה המקומית",
     "מלח",
@@ -7413,13 +7459,13 @@
     "test/article-first-browser-2029.browser.mjs",
     "test/article-first-document-2029.test.mjs",
     "test/article-first-visual-continuity-2029.browser.mjs",
+    "test/birkat-kohanim-2029.test.mjs",
     "test/community-post-link-2029.test.mjs",
     "test/early-article-click-2029.test.mjs",
     "test/post-clickable-gematria-2029.test.mjs",
     "test/post-comments-2029.test.mjs",
     "test/post-connections-page-help-2029.test.mjs",
-    "test/post-follow-panel-2029.test.mjs",
-    "test/post-left-tree-rail-2029.test.mjs"
+    "test/post-follow-panel-2029.test.mjs"
    ]
   },
   {
@@ -7499,6 +7545,7 @@
     "fn_research_path_resume_v1",
     "gematria_method_trace",
     "ingest_event",
+    "is_number_indexable",
     "link_identity",
     "link_visitor_identity",
     "log_search_2029",
@@ -7576,6 +7623,8 @@
     "להראות",
     "לחפש",
     "לכל הגילויים",
+    "לכל הצפנים בספרייה",
+    "לכתוב בקהילה",
     "למטריצת המקור",
     "לנסות שוב",
     "לספור",
@@ -7602,9 +7651,7 @@
     "סגירת כרטיס הכותב",
     "סיום המסע",
     "סימון הציר הראשי",
-    "סימון חופשי",
-    "סנכרון מחדש ושמירה",
-    "סרוק לאורך הציר הנבחר"
+    "סימון חופשי"
    ],
    "tests": [
     "test/action-access-337.test.mjs",
@@ -7675,6 +7722,7 @@
     "fn_research_path_resume_v1",
     "gematria_method_trace",
     "ingest_event",
+    "is_number_indexable",
     "link_identity",
     "link_visitor_identity",
     "log_search_2029",
@@ -7752,6 +7800,8 @@
     "להראות",
     "לחפש",
     "לכל הגילויים",
+    "לכל הצפנים בספרייה",
+    "לכתוב בקהילה",
     "למטריצת המקור",
     "לנסות שוב",
     "לספור",
@@ -7778,9 +7828,7 @@
     "סגירת כרטיס הכותב",
     "סיום המסע",
     "סימון הציר הראשי",
-    "סימון חופשי",
-    "סנכרון מחדש ושמירה",
-    "סרוק לאורך הציר הנבחר"
+    "סימון חופשי"
    ],
    "tests": [
     "test/action-access-337.test.mjs",
@@ -7839,6 +7887,7 @@
     "fn_research_path_resume_v1",
     "gematria_method_trace",
     "ingest_event",
+    "is_number_indexable",
     "link_identity",
     "link_visitor_identity",
     "log_search_2029",
@@ -7916,6 +7965,8 @@
     "להראות",
     "לחפש",
     "לכל הגילויים",
+    "לכל הצפנים בספרייה",
+    "לכתוב בקהילה",
     "למטריצת המקור",
     "לנסות שוב",
     "לספור",
@@ -7942,9 +7993,7 @@
     "סגירת כרטיס הכותב",
     "סיום המסע",
     "סימון הציר הראשי",
-    "סימון חופשי",
-    "סנכרון מחדש ושמירה",
-    "סרוק לאורך הציר הנבחר"
+    "סימון חופשי"
    ],
    "tests": [
     "test/action-access-337.test.mjs",
@@ -8079,6 +8128,7 @@
     "כלי מחקר",
     "כן, נקה הקשר",
     "לכל הגילויים",
+    "לכל הצפנים בספרייה",
     "למטריצת המקור",
     "מופעים, צבע ופעולות",
     "מחק טיוטה",
@@ -8113,22 +8163,21 @@
     "שחזר טיוטה",
     "שמור ופרסם את הצופן",
     "שתף דרך המכשיר",
-    "שתף מטריצה",
-    "📌 הוסף למחקר"
+    "שתף מטריצה"
    ],
    "tests": [
     "test/action-access-337.test.mjs",
     "test/admin-decision-centre-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/check-site-visual-receipt.test.cjs",
+    "test/cipher-leaps-337.test.mjs",
     "test/cipher-save-reopen-337.browser.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
     "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/edge-security-probe-20261126.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
-    "test/els-2029-matrix-profile-switch.test.mjs",
-    "test/els-2029-raziel-consumer.test.mjs"
+    "test/els-2029-matrix-profile-switch.test.mjs"
    ]
   },
   {
@@ -8314,6 +8363,7 @@
    "tests": [
     "test/action-access-337.test.mjs",
     "test/admin-decision-centre-337.browser.mjs",
+    "test/birkat-kohanim-2029.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
     "test/community-royal-tour6-337.test.mjs",
@@ -8322,8 +8372,7 @@
     "test/els-2029-matrix-profile-switch.test.mjs",
     "test/els-2029-raziel-consumer.test.mjs",
     "test/els-home-card-2029.test.mjs",
-    "test/els-raziel-guided-planning.test.mjs",
-    "test/els-saved-cipher-owner-actions.test.mjs"
+    "test/els-raziel-guided-planning.test.mjs"
    ]
   },
   {
@@ -8442,6 +8491,7 @@
    ],
    "tests": [
     "test/action-access-337.test.mjs",
+    "test/birkat-kohanim-2029.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
     "test/community-royal-tour6-337.test.mjs",
@@ -8451,8 +8501,7 @@
     "test/els-2029-raziel-consumer.test.mjs",
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
-    "test/els-saved-cipher-owner-actions.test.mjs",
-    "test/g3-client-correlation.test.mjs"
+    "test/els-saved-cipher-owner-actions.test.mjs"
    ]
   },
   {
@@ -8908,6 +8957,7 @@
     "חפש ✦",
     "טעינה חוזרת של השיטות",
     "טען ביטויים נוספים",
+    "לכתוב בקהילה",
     "מעבדת הגימטריה בהיכל",
     "ניקוי השדה",
     "ניתוח בינה מלאכותית של הנתונים המוצגים כעת",
@@ -9042,6 +9092,7 @@
     "fn_research_path_resume_v1",
     "gematria_api",
     "ingest_event",
+    "is_number_indexable",
     "link_identity",
     "link_visitor_identity",
     "notification_prefs_guest_get_v1",
@@ -9098,6 +9149,7 @@
     "הצג מוצר מלא 33/33",
     "התבוננו בפסקת המקור",
     "התרחק מהמבנה",
+    "לכתוב בקהילה",
     "נסה שוב",
     "סגור תלת־ממד",
     "סגור — בהכנה",
@@ -9246,10 +9298,10 @@
     "test/measurement-identity-20261115.test.mjs",
     "test/measurement-page-view-once-2029.test.mjs",
     "test/number-fullpage-provenance-2029.test.mjs",
+    "test/palace-navigation-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-full-account-transport.test.mjs",
-    "test/public-reading-release-2029.test.mjs",
-    "test/raziel-canonical-navigation-actions.test.mjs"
+    "test/public-reading-release-2029.test.mjs"
    ]
   },
   {
@@ -11283,7 +11335,11 @@
   "is_number_indexable": {
    "routes": [
     "/number/:value",
-    "/2029/number/:value"
+    "/books",
+    "/book/:slug",
+    "/book/:slug/*",
+    "/2029/number/:value",
+    "/2029/control"
    ],
    "tests": [
     "test/final-preparation-hosted.browser.mjs",
@@ -12133,7 +12189,8 @@
    ],
    "tests": [
     "test/admin-decision-centre-337.browser.mjs",
-    "test/admin-place-approvals-337.browser.mjs"
+    "test/admin-place-approvals-337.browser.mjs",
+    "test/participate-offer-337.browser.mjs"
    ]
   },
   "community_admin_reports": {
@@ -12188,35 +12245,35 @@
    "routesWithAnyTest": 2,
    "rpcs": 58,
    "tableWrites": 34,
-   "buttonLabels": 150
+   "buttonLabels": 151
   },
   "posts": {
    "routes": 9,
    "routesWithAnyTest": 9,
    "rpcs": 37,
    "tableWrites": 31,
-   "buttonLabels": 125
+   "buttonLabels": 126
   },
   "gematria-numbers": {
    "routes": 9,
    "routesWithAnyTest": 9,
    "rpcs": 34,
    "tableWrites": 31,
-   "buttonLabels": 243
+   "buttonLabels": 248
   },
   "world-library": {
    "routes": 13,
    "routesWithAnyTest": 13,
    "rpcs": 52,
    "tableWrites": 33,
-   "buttonLabels": 213
+   "buttonLabels": 215
   },
   "community": {
    "routes": 9,
    "routesWithAnyTest": 9,
    "rpcs": 55,
    "tableWrites": 31,
-   "buttonLabels": 175
+   "buttonLabels": 176
   },
   "other": {
    "routes": 12,
@@ -12230,7 +12287,7 @@
    "routesWithAnyTest": 9,
    "rpcs": 30,
    "tableWrites": 5,
-   "buttonLabels": 16
+   "buttonLabels": 17
   },
   "ciphers": {
    "routes": 4,
@@ -12242,7 +12299,7 @@
   "books": {
    "routes": 6,
    "routesWithAnyTest": 5,
-   "rpcs": 41,
+   "rpcs": 42,
    "tableWrites": 5,
    "buttonLabels": 244
   },
@@ -12263,9 +12320,9 @@
   "admin": {
    "routes": 1,
    "routesWithAnyTest": 1,
-   "rpcs": 27,
+   "rpcs": 28,
    "tableWrites": 31,
-   "buttonLabels": 21
+   "buttonLabels": 22
   }
  },
  "caveat": "Reachable-by-import is an upper bound of what a route can do (shared components appear on many routes). Button labels are the literal JSX texts and aria-labels. A test listed here only mentions the route, component or RPC; it is not proof the action works end to end."
