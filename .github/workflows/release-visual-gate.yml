@@ -102,6 +102,10 @@ jobs:
         # broken guard could not reach Supabase or any third party from this step. The same script runs in release-visual-egress-proof.yml.
         run: bash scripts/release-visual-egress-proof.sh
 
+      - name: Prove that a visit of the live check is not counted as a person (loopback only)
+        # The same proof runs in site-check-2029.yml before the live site is opened; here a broken proof stops the pull request, not the release after it.
+        run: node --test test/site-check-measurement-isolation-337.browser.mjs
+
       - name: Start built app
         run: |
           # Legacy is retired: vite preview needs an index document for its SPA fallback; serve the 2029 document there.
