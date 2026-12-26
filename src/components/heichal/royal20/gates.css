@@ -217,7 +217,8 @@ html[data-study=ink] .royal-shell[data-light=dark] #hall21:has(.line21){backgrou
 
 /* The question of the Hall: the lit gate, and the line of research standing on its floor. */
 #hall21 .ask21{position:relative;isolation:isolate;min-height:clamp(330px,56svh,520px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:10px;--ground:var(--paper)}
-#hall21 .ask21::after{content:"";pointer-events:none;position:absolute;inset:30% -4% -40%;z-index:-1;background:radial-gradient(ellipse 50% 50% at 50% 50%,color-mix(in srgb,var(--ground) 88%,transparent) 46%,transparent)}
+#hall21 .ask21 img{position:absolute;inset:-14px 0 0;width:100%;height:calc(100% + 14px);object-fit:cover;z-index:-2;mask-image:linear-gradient(transparent,#000 12% 62%,transparent 98%),linear-gradient(90deg,transparent,#000 16% 84%,transparent);mask-composite:intersect}
+#hall21 .ask21::after{content:"";pointer-events:none;position:absolute;inset:34% -4% -8%;z-index:-1;background:radial-gradient(ellipse 58% 60% at 50% 66%,color-mix(in srgb,var(--ground) 90%,transparent) 48%,transparent)}
 /* The shade reaches below the question; the row under it stands in front of the shade. */
 #hall21 .hall-row{position:relative}
 #hall21 .ask21 .inv21{margin:2px 0 12px;font-size:clamp(18px,2.4vw,22px);color:var(--fg)}
@@ -235,6 +236,7 @@ html[data-study=ink] .royal-shell[data-light=dark] #hall21:has(.line21){backgrou
 #hall21 .also21{gap:8px}
 @media(max-width:760px){
  #hall21 .ask21{min-height:min(52svh,430px)}
+ #hall21 .ask21 img{inset-inline:-14px;width:calc(100% + 28px)}
  #hall21 .ask21 .enter21{padding-inline:20px}
  #hall21 .portals21{gap:22px 10px}
  #hall21 .portals21 b{font-size:clamp(15px,4.2vw,19px)}
@@ -255,6 +257,8 @@ html[data-study=ink] .royal-shell[data-light=dark] #hall21:has(.line21){backgrou
 #hall21 .wing21-sources{--wing:#0a5f5a;--wing-lit:#12988c}
 #hall21 .wing21-tools{--wing:#6a1f86;--wing-lit:#a43ccc}
 #hall21 .wing21-personal{--wing:#8a1f33;--wing-lit:#d0453f}
+[data-frame-theme-preset=parchment] #hall21 .ask21 img{filter:sepia(.72) saturate(2.3) contrast(1.2) brightness(.86) hue-rotate(-8deg)}
+[data-frame-theme-preset=light] #hall21 .ask21 img{filter:sepia(.4) saturate(1.9) contrast(1.18) brightness(.93) hue-rotate(178deg)}
 #hall21 .line21{grid-template-columns:44px minmax(0,1fr) 18px!important;gap:14px!important}
 #hall21 .line21>svg:first-child,#hall21 .hh-rooms svg{box-sizing:border-box;width:44px!important;height:44px!important;padding:10px;border-radius:50%;color:#ffdc86;background:radial-gradient(circle at 38% 24%,var(--wing-lit),var(--wing) 68%);box-shadow:inset 0 0 0 1px #ffdc8688,0 0 0 2px #c98a1e,0 5px 12px -4px #0008}
 #hall21 .line21>.hall-arrow{color:var(--gold);stroke-width:2.6}

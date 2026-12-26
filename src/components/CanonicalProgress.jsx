@@ -107,10 +107,18 @@ export default function CanonicalProgress({
   const showEngagement = tier === "engage";
 
   const style = {
-    "--cp-ink": `var(--s29-ink,${palette.ink})`,
-    "--cp-muted": `var(--s29-muted,${palette.inkSoft})`,
-    "--cp-gold": `var(--s29-brand-gold,${palette.brandGold})`,
-    "--cp-progress": `${percent ?? 34}%`,
+    "--cp-panel": palette.card,
+    "--cp-panel-soft": palette.cardSoft,
+    "--cp-line": palette.border,
+    "--cp-line-strong": palette.borderStrong,
+    "--cp-accent": palette.accent,
+    "--cp-accent-text": palette.accentText,
+    "--cp-ink": palette.ink,
+    "--cp-muted": palette.inkSoft,
+    "--cp-glow": palette.glow,
+    "--cp-on-accent": palette.onAccent,
+    "--cp-accent-btn": palette.accentBtn,
+    "--cp-progress": percent == null ? "38%" : `${Math.max(0, Math.min(100, percent))}%`,
     fontFamily: `var(--s29-font-body, ${TYPEFACE.body})`,
   };
 
@@ -123,10 +131,18 @@ export default function CanonicalProgress({
       aria-busy="true"
       data-progress-kind={percent == null ? "indeterminate" : "determinate"}
     >
-      <div className="sod-canonical-progress-copy">
-        <small>{phase || t.systemWorking}{percent == null ? null : <b>{Math.round(percent)}%</b>}<time aria-hidden="true">{elapsedLabel(elapsed)}</time></small>
-        <strong>{title}</strong>
-        {detail ? <p>{detail}</p> : null}
+      <div className="sod-canonical-progress-head">
+        <div className="sod-canonical-progress-presence" aria-hidden="true">
+          <i />
+          <i />
+          <span>◌</span>
+        </div>
+        <div className="sod-canonical-progress-copy">
+          <small>{phase || t.systemWorking}</small>
+          <strong>{title}</strong>
+          {detail ? <p>{detail}</p> : null}
+        </div>
+        <time aria-hidden="true">{elapsedLabel(elapsed)}</time>
       </div>
 
       <div
@@ -140,10 +156,12 @@ export default function CanonicalProgress({
         <i />
       </div>
 
-      {showExplain || normalizedSteps.length ? <div className="sod-canonical-progress-meta">
-        {showExplain ? <span>{percent == null ? t.noRealPercent : t.completedPercent(Math.round(percent))}</span> : null}
+      <div className="sod-canonical-progress-meta">
+        {percent == null
+          ? <span>{t.noRealPercent}</span>
+          : <span>{t.completedPercent(Math.round(percent))}</span>}
         {normalizedSteps.length ? <span>{t.stepsDone(normalizedSteps.filter((step) => step.state === "done").length, normalizedSteps.length)}</span> : null}
-      </div> : null}
+      </div>
 
       {showExplain ? <div className="sod-canonical-progress-explain">
         <div className="sod-canonical-progress-section-title">
@@ -151,7 +169,10 @@ export default function CanonicalProgress({
           <small>{t.operationalStages}</small>
         </div>
         {normalizedSteps.length ? <ol className="sod-canonical-progress-steps">
-          {normalizedSteps.map((step) => <li className={`is-${step.state}`} aria-current={step.state === "active" ? "step" : undefined} key={step.id}>{step.label}</li>)}
+          {normalizedSteps.map((step) => <li className={`is-${step.state}`} key={step.id}>
+            <span aria-hidden="true">{step.state === "done" ? "✓" : step.state === "active" ? "●" : "○"}</span>
+            <b>{step.label}</b>
+          </li>)}
         </ol> : <p className="sod-canonical-progress-safe-copy">
           {t.runningSafe}
         </p>}
@@ -172,9 +193,9 @@ export default function CanonicalProgress({
         </p>}
       </div> : null}
 
-      {(onCancel || onMinimize) ? <div className="sod-canonical-progress-actions r29 r29-btn-group">
-        {onMinimize ? <button className="r29-btn" type="button" onClick={onMinimize}>{t.minimize}</button> : null}
-        {onCancel ? <button className="r29-btn" type="button" onClick={onCancel}>{t.cancel}</button> : null}
+      {(onCancel || onMinimize) ? <div className="sod-canonical-progress-actions">
+        {onMinimize ? <button type="button" onClick={onMinimize}>{t.minimize}</button> : null}
+        {onCancel ? <button type="button" onClick={onCancel}>{t.cancel}</button> : null}
       </div> : null}
     </section>
   );

@@ -8,7 +8,9 @@ import base from "../vite.config.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // LIBRARY_ROOM=states builds the short page of the open choices instead of the whole library.
-const LIBRARY = resolve(root, `src/components/foundation2029/${{ states: "RoyalStates2029", material: "RoyalMaterial2029" }[process.env.LIBRARY_ROOM] || "RoyalFoundationLibrary2029"}.jsx`);
+// LIBRARY_ROOM=trial opens the new page of plain elements (test/fixtures/royal-surface) as if it stood in src/pages; TRIAL_CONNECTED=yes lists its address as a page that is new in the palace.
+const ROOM = process.env.LIBRARY_ROOM, TRIAL = /src\/pages\/(royalTrialPage2029\.(?:jsx|css))$/i;
+const LIBRARY = ROOM === "trial" ? resolve(root, "src/pages/RoyalTrialPage2029.jsx") : resolve(root, `src/components/foundation2029/${{ states: "RoyalStates2029", material: "RoyalMaterial2029" }[ROOM] || "RoyalFoundationLibrary2029"}.jsx`);
 // Named files only. The private lab documents in public/royal337 (*.html) are never part of it.
 const ASSETS = ["royal337", "royal337/art", "brand/2029", "fonts"].flatMap(dir => readdirSync(resolve(root, "public", dir)).filter(name => /\.(webp|svg|png|woff2|ttf)$/.test(name)).map(name => `${dir}/${name}`));
 
@@ -31,6 +33,7 @@ const libraryPreview = {
   transformIndexHtml: { order: "pre", handler: html => html.replace("/src/main2029.jsx", "/src/components/foundation2029/previewEntry.jsx") },
   resolveId(source, importer) {
     if (source === "virtual:library-private") return "\0library-private";
+    if (ROOM === "trial" && source === "./royalTrialPage2029.css") return resolve(root, "src/pages/royalTrialPage2029.css");
     // The app inside the site's own palette provider, so the owner can switch the shared parts between today's Night surfaces and the proposal.
     if (source === "./App2029.jsx" && importer?.endsWith("/src/main2029.jsx")) return "\0library-app";
     if (!importer?.endsWith("/src/App2029.jsx")) return null;
@@ -39,7 +42,11 @@ const libraryPreview = {
     // The other rooms need the server. They stay out of the preview, so it holds the frame, its windows and the library only.
     return /^\.\/pages\/.*\.jsx$/.test(source) ? "\0library-other-room" : null;
   },
+  transform(code, id) {
+    if (ROOM === "trial" && process.env.TRIAL_CONNECTED === "yes" && id.endsWith("/src/lib/royalArtRooms2029.js")) return code.replace("pages: Object.freeze([])", 'pages: Object.freeze(["start"])');
+  },
   load(id) {
+    if (ROOM === "trial" && TRIAL.test(id)) return readFileSync(resolve(root, "test/fixtures/royal-surface", id.match(TRIAL)[1]), "utf8");
     if (id === "\0library-private") return `export const NIGHT_ROOMS = ${JSON.stringify(media.night)}; export const PART_MEDIA = ${JSON.stringify(media.parts)}; export const REMNANT_MEDIA = ${JSON.stringify(media.remnants || {})}; export const PACKS = ${JSON.stringify(packs())};`;
     if (id === "\0library-app") return `import { createElement } from "react";
       import App from ${JSON.stringify(resolve(root, "src/App2029.jsx"))};
@@ -63,7 +70,9 @@ const libraryPreview = {
     const relative = (text, prefix) => text.replace(/(["'(`])\/(royal337|brand|fonts)\//g, `$1${prefix}$2/`);
     for (const name of readdirSync(resolve(dir, "assets"))) {
       if (!/\.(js|css)$/.test(name)) continue;
-      const file = resolve(dir, "assets", name); writeFileSync(file, relative(readFileSync(file, "utf8"), name.endsWith(".css") ? "../" : "./"));
+      const file = resolve(dir, "assets", name);
+      // An address the art kit writes into a custom property is read from a style sheet, so it stays whole.
+      writeFileSync(file, relative(readFileSync(file, "utf8").replaceAll('url("/royal337/${', 'url("${new URL("royal337/",document.baseURI)}${'), name.endsWith(".css") ? "../" : "./"));
     }
     // The page's own head: a preview for the owner, never a page of the site. The fonts are the local ones, so no third party is contacted for them.
     const page = readFileSync(resolve(dir, "2029.html"), "utf8")

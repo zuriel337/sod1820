@@ -25,7 +25,7 @@ html #root#root#root .sod29-header:has(.kg-namebar) .sod29-orientation{order:1}
 .kg-thread ol>li>*::after{content:"";position:absolute;bottom:14.5px;left:50%;width:4px;height:4px;translate:-50% 0;rotate:45deg;background:var(--kg-gold);transition:scale .2s}
 .kg-thread ol>li>a:hover{color:var(--kg-gold)}.kg-thread ol>li>a:hover::after{scale:1.5}
 .kg-thread .kg-sign>a{color:var(--kg-gold)}.kg-sign svg{width:15px;height:15px}
-.kg-thread ol>li>button{color:color-mix(in oklab,var(--kg-gold) 72%,var(--s29-ink));font-weight:700}
+.kg-thread ol>li>button{color:var(--kg-gold);font-weight:700}
 .kg-thread ol>li>button::after{width:6px;height:6px;bottom:13.5px;background:var(--kg-gold-lit);box-shadow:0 0 0 1px var(--kg-gold),0 0 9px 1px var(--kg-gold)}
 .kg-thread .kg-down{width:8px;height:6px}
 .kg-side{flex:none;display:grid;place-items:center;width:40px;height:44px;margin-top:-4px;padding-bottom:18px;box-sizing:border-box;color:var(--kg-gold);opacity:.7}.kg-side:hover{opacity:1}.kg-side svg{width:13px;height:13px}

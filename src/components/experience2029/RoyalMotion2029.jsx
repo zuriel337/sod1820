@@ -1,5 +1,4 @@
 import "./royal2029.css";
-import { ROYAL_ART_KITS_2029, dressRoyalFrame2029 } from "../../lib/royalArtKit2029.js";
 import RoyalShellBar2029 from "./RoyalShellBar2029.jsx";
 export {shellReady} from "./royalShellPreview2029.js";
 // Original Royal Shell 12 · canvas, lockup and gate. The native frame owns navigation.
@@ -131,9 +130,7 @@ export function Wings({scene,motion,quality}){
   document.addEventListener('visibilitychange',play);q.addEventListener('change',play);play()
   return()=>{cancelAnimationFrame(frame);link?.removeEventListener?.('change',play);g.clearRect(0,0,w,h);document.removeEventListener('visibilitychange',play);q.removeEventListener('change',play)}
  },[motion,scene,quality])
- // One gold for every sign that stands in a medallion (royal2029.css strokes it with url(#r29-metal)). The units are the 24×24 grid of the signs, so a straight line is painted too.
- return <div className="wings" aria-hidden="true"><svg width="0" height="0"><linearGradient id="r29-metal" gradientUnits="userSpaceOnUse" x1="4" y1="1" x2="9" y2="23">{[["hi",.12],["lit",.45],["metal",.78],["lit",1]].map(([role,at]) => <stop key={at} offset={at} style={{stopColor:`var(--s29-metal${role==="metal"?"":`-${role}`})`}}/>)}</linearGradient></svg>
-  <div className="vista"/><div className="beam"/><canvas ref={ref}/><div className="shade5"/></div>
+ return <div className="wings" aria-hidden="true"><div className="vista"/><div className="beam"/><canvas ref={ref}/><div className="shade5"/></div>
 }
 
 export function GateMark(){
@@ -161,8 +158,6 @@ export function HomeCrownLight(){
 // V12 CrownTravel FLIP across native route mounts. Keep only numeric bounds
 // between rooms, never a DOM node, a document or a second copy of the logo.
 let departed
-// A private review build may compare kits with ?art=<name>; the site always wears the first.
-const artKit=()=>OWNER_REVIEW&&ROYAL_ART_KITS_2029.find(kit=>kit.name===new URLSearchParams(window.location.search).get('art'))||ROYAL_ART_KITS_2029[0]
 export function useRoyalMotion({enabled,location,surface,narrow,navOpen,transientKind}){
  const seal=useRef(null)
  const place=useCrownPlacement(),mode=useExperienceMode(),preset=useThemePreset()
@@ -171,8 +166,7 @@ export function useRoyalMotion({enabled,location,surface,narrow,navOpen,transien
  const entry=!hall&&(surface==='home'||path==='/start')
  const side=place===2||(place===1&&!entry)?'right':'center'
  const room=entry?'home':path.includes('gematria')?'calculator':path.includes('heichal')?'heichal':surface
- // The entrance scene belongs to the Home page alone; the introduction page stands in the open space, like every other room.
- const scene=entry&&path!=='/start'?0:room==='heichal'?1:/community|study|books/.test(room)?2:3
+ const scene=entry?0:room==='heichal'?1:/community|study|books/.test(room)?2:3
  const {motion:reduce,layout:preferred,reading,contrast,opaque,pinned,quality}=useDisplayPreferences()
  const layout=reading?'read':preferred
  const active=enabled&&!reduce&&mode==='royal'&&room!=='community'
@@ -251,13 +245,11 @@ export function useRoyalMotion({enabled,location,surface,narrow,navOpen,transien
   window.addEventListener('scroll',scroll,{passive:true})
   return ()=>{window.removeEventListener('scroll',scroll);cancelAnimationFrame(frame);delete root.dataset.fold}
  },[shrink,away,narrow,enabled,navOpen,transientKind,pinned])
- // Every picture, material and light of the room comes from the one art kit, before the first paint of the room.
- useLayoutEffect(()=>{if(enabled)dressRoyalFrame2029(document.querySelector('.sod29-root'),path==='/start'?'open':room,artKit())},[enabled,room,path])
  // The marker names a kind of surface only. No identifier, counter,
  // observer or analytics request is attached to it.
  const identity=roomFor(location) || room
  const metricScope=({home:"site",number:"number",world:"branch",heichal:"tool",calculator:"tool",els:"tool",community:"community"})[identity]
- return {hall,scene,entry,active,reduce,quality,backdrop:quality==='full'&&active&&!reading&&!contrast&&!opaque&&layout!=="focus"&&layout!=="research",seal,identity,attributes:enabled?{
+ return {hall,scene,entry,active,reduce,quality,backdrop:active&&!reading&&!contrast&&!opaque&&layout!=="focus"&&layout!=="research",seal,identity,attributes:enabled?{
   'data-rs-metric-scope':metricScope,
   'data-scene':'one','data-illumination':scene,'data-room':room,'data-placement':side,
   'data-royal-mode':mode,'data-gate':navOpen?'open':'rest','data-overlay':transientKind?'yes':'no',
@@ -269,6 +261,7 @@ export function RazielSeal(){return <svg viewBox="0 0 72 72" width="60" height="
 
 import { Link, useLocation } from "react-router-dom";
 import { OWNER_HALL, OWNER_REVIEW } from "../../lib/publicLaunch2029.js";
+import { royalArtFor2029 } from "../../lib/royalArtRooms2029.js";
 import {useRoyalShell2029} from "./royalShellPreview2029.js";
 import NavigationIcon from "./NavigationIcon2029.jsx";
 import { shownGematria } from "../../lib/research/shownGematria2029.js";
@@ -463,5 +456,15 @@ export default function RoyalSkin({children,closeGate,openNumber,...props}){
   closeGate.current=closeSheet
   return ()=>{closeGate.current=null}
  },[closeGate])
+ // The new art, only where src/lib/royalArtRooms2029.js connects it. No room is connected today, so nothing loads and nothing changes.
+ const {pathname,search}=props.location,room=motion.attributes?.["data-room"]
+ const {parts,kit}=royalArtFor2029(pathname,room,OWNER_REVIEW&&search)
+ useLayoutEffect(()=>{
+  if(!parts)return
+  const root=document.querySelector(".sod29-root"),art=import("./royalArt2029.js")
+  let on=true
+  art.then(layer=>{if(on)layer.wearRoyalArt2029(root,room,{parts,kit})})
+  return ()=>{on=false;art.then(layer=>layer.wearRoyalArt2029(root,room,{parts:""}))}
+ },[parts,kit,room])
  return children(motion,extras)
 }

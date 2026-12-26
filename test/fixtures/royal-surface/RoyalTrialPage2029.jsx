@@ -7,9 +7,9 @@ import "./royalTrialPage2029.css";
 
 export default function RoyalTrialPage2029() {
   const [sheet, setSheet] = useState(false), [sent, setSent] = useState(false), [word, setWord] = useState("");
-  return <Sod2029Shell title="חדר ניסיון" surface="trial">
+  return <Sod2029Shell title="חדר ניסיון" surfaceKind="static">
     <div className="trial-sky r29-scene"><div className="r29-scenery" aria-hidden="true" />
-      <header data-veil><h1>חדר ניסיון</h1><p>דף חדש, בלי שורת עיצוב אחת לכפתור, לשדה או להודעה.</p></header>
+      <header data-veil><p>דף חדש, בלי שורת עיצוב אחת לכפתור, לשדה או להודעה.</p></header>
     </div>
     <section><h2>טקסט ורשימה</h2><p>פסקה רגילה עם <a href="/world">קישור לעולם</a> בתוך המשפט.</p>
       <ul><li>שורה ראשונה</li><li>שורה שנייה</li></ul>

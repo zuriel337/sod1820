@@ -6,8 +6,7 @@ import "./royal2029.css";
 //   · role="dialog", aria-modal, labelled by its one title (titleId);
 //   · closes on Escape, on a press on the backdrop, and through the content's own close/primary button (onClose);
 //   · focus moves in on open, stays inside (Tab and Shift+Tab wrap), and returns to the opener on close;
-//   · the page behind does not scroll while it is open;
-//   · a sheet of a new page takes that page's rule: a plain element inside it is already royal (.r29-plain).
+//   · the page behind does not scroll while it is open.
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 export default function RoyalSheet2029({ titleId, onClose, children, "data-sheet": sheet }) {
   const ref = useRef(null);
@@ -29,7 +28,7 @@ export default function RoyalSheet2029({ titleId, onClose, children, "data-sheet
     document.addEventListener("keydown", onKey);
     return () => { document.removeEventListener("keydown", onKey); html.style.overflow = previousOverflow; opener?.focus?.(); };
   }, [onClose]);
-  return createPortal(<div className={`r29 r29-sheet-backdrop${document.querySelector(".sod29-content.r29-plain") ? " r29-plain" : ""}`} onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
+  return createPortal(<div className="r29 r29-sheet-backdrop" onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
     <section ref={ref} tabIndex={-1} className="r29-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} data-sheet={sheet}>{children}</section>
   </div>, document.querySelector(".sod29-root") || document.body);
 }

@@ -25,7 +25,7 @@ function Card({ card, onPress }) {
 
 function Disclosure({ id, open, onToggle, icon, title, hint, children, hue = "research", cardId }) {
   const bodyId = `pa29-${id}-body`;
-  return <section className={`pa29-more r29-card${open ? " is-open" : ""}`} data-box="choice" data-r29-kind={hue} data-workspace-section={id} data-workspace-card={cardId || undefined}>
+  return <section className={`pa29-more r29-card${open ? " is-open" : ""}`} data-r29-kind={hue} data-workspace-section={id} data-workspace-card={cardId || undefined}>
     <button data-action-id="personal.section" type="button" className="pa29-more-head" aria-expanded={open} aria-controls={bodyId} onClick={() => onToggle(id)}>
       <span className="pa29-medal r29-medal" aria-hidden="true"><NavigationIcon2029 name={icon} size={20} /></span>
       <span className="pa29-card-text"><strong>{title}</strong>{hint ? <small>{hint}</small> : null}</span>

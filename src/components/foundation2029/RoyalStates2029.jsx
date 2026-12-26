@@ -8,9 +8,12 @@ import { setThemePreset, useThemePreset } from "../../lib/themePreset2029.js";
 import { choose, copyChoices, useChoices } from "./libraryChoice2029.js";
 import { STATE_CHOICES } from "./stateChoices2029.js";
 import DAY from "../books2029/royal/walk/art/hall-day-wide.webp?url";
+import { royalScenes2029 } from "../../lib/royalArtKit2029.js";
 import "../experience2029/royal2029.css";
 import "./royalFoundationLibrary2029.css";
 import "./royalStates2029.css";
+
+for (const [name, value] of Object.entries(royalScenes2029())) document.documentElement.style.setProperty(name, value); // the scenes of the palace by name
 
 const THEMES = [["dark", "לילה"], ["light", "יום"], ["parchment", "קלף"]];
 const Fade = () => <defs><linearGradient id="rsx-line" gradientUnits="userSpaceOnUse" x1="0" x2="340"><stop stopColor="var(--s29-brand-gold)" stopOpacity="0"/><stop offset=".28" stopColor="var(--s29-brand-gold)"/><stop offset=".72" stopColor="var(--s29-brand-gold)"/><stop offset="1" stopColor="var(--s29-brand-gold)" stopOpacity="0"/></linearGradient></defs>;

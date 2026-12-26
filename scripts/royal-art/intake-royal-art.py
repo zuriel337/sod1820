@@ -1,8 +1,8 @@
 """Bring finished pictures into the art kit of the palace: intake-royal-art.py <folder of pictures> <kit name> [--write]
 
 The folder holds PNG or WebP pictures named by their slot:
-  ring-<stone>.png · active.png · rule-<stone>.png · face-<primary|glass|sheet|bar>.png · scene-<name>-<wide|tall>[-day|-parchment].png
-  stones: azure teal ruby amethyst steel · scenes: gate hall waves horizon chat (or a new name)
+  ring-<stone>.png · active.png · rule-<stone>.png · face-<primary|glass|sheet>.png · scene-<name>-<wide|tall>[-day|-parchment].png
+  stones: azure teal ruby amethyst steel · scenes: palace hall waves horizon chat (or a new name)
 
 Without --write it only checks and reports. With --write it cuts every picture to its size, writes it to public/royal337/art/<kit>/ and prints the lines for
 src/lib/royalArtKit2029.js. It draws nothing and changes no colour. The rules are in slots.json, beside this file."""
@@ -16,7 +16,7 @@ from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 SLOTS = json.loads((HERE / "slots.json").read_text(encoding="utf8"))
-NAME = re.compile(r"^(?:ring-(?P<ring>[a-z]+)|(?P<active>active)|rule-(?P<rule>[a-z]+)|face-(?P<face>primary|glass|sheet|bar)|scene-(?P<scene>[a-z]+)-(?P<shape>wide|tall)(?:-(?P<light>day|parchment))?)$")
+NAME = re.compile(r"^(?:ring-(?P<ring>[a-z]+)|(?P<active>active)|rule-(?P<rule>[a-z]+)|face-(?P<face>primary|glass|sheet)|scene-(?P<scene>[a-z]+)-(?P<shape>wide|tall)(?:-(?P<light>day|parchment))?)$")
 
 
 def save(im, path, limit):

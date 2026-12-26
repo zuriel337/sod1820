@@ -34,10 +34,13 @@ import RoyalNight2029 from "./RoyalNight2029.jsx";
 import RoyalLanguage2029 from "./RoyalLanguage2029.jsx";
 import RoyalRemnants2029 from "./RoyalRemnants2029.jsx";
 import RoyalStoryRoom2029 from "./RoyalStoryRoom2029.jsx";
+import { royalScenes2029 } from "../../lib/royalArtKit2029.js";
 import "../experience2029/royal2029.css";
 import "../experience2029/personalArea2029.css";
 import "./royalFoundationLibrary2029.css";
 import "./royalCensus2029.css";
+
+for (const [name, value] of Object.entries(royalScenes2029())) document.documentElement.style.setProperty(name, value); // the scenes of the palace by name
 
 const PART = Object.fromEntries(FOUNDATION_PARTS.map(item => [item.id, item]));
 const ART = import.meta.glob("../../../docs/reviews/royal-foundation-library-337-20261223/art/*.webp", { eager: true, query: "?url", import: "default" });

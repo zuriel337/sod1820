@@ -100,7 +100,7 @@ export const FOUNDATION_PARTS = Object.freeze([
   // shell
   part("color", "shell", "shared", "צבע לפי תפקיד", "src/lib/paletteTokens2029.js", "כל צבע באתר, בשלוש הערכות", "תפקיד חדש נוסף רק כאן"),
   part("room-light", "shell", "shared", "אור החדר", `${X}royalShell2029.css`, "התמונה והגוון שמבדילים חדר מחדר", "חדר חדש מוסיף ערכים, לא רקע משלו"),
-  part("materials", "shell", "shared", "חומרים: אולם, זכוכית, חוט זהב", `${X}royal2029.css`, "משטח, קו ומסגרת", "גוון נבחר בתפקיד, לא בצבע חופשי"),
+  part("materials", "shell", "shared", "חומרים: אולם, זכוכית, חוט זהב", `${X}royal2029.css`, "משטח, קו ומסגרת", "גוון נבחר בתפקיד, לא בצבע חופשי. אמנות חדשה נכנסת דרך src/lib/royalArtKit2029.js ומחוברת לפי חדר"),
   part("sheet", "shell", "shared", "חלונית", `${X}RoyalSheet2029.jsx`, "כל שאלה או בחירה שנפתחת מעל הדף", "התוכן משתנה. הפתיחה, הסגירה והחזרה קבועות"),
   part("progress", "shell", "shared", "התקדמות", "src/components/CanonicalProgress.jsx", "כל פתיחה, חיפוש ושמירה שנמשכים", "שולחים שלב אמיתי. אין אחוז בלי מדידה"),
   part("reveal", "shell", "shared", "כניסה לתצוגה", `${X}useReveal2029.js`, "הופעה עדינה פעם אחת", "חדר בוחר צורה. המנוע ומצב בלי תנועה משותפים"),

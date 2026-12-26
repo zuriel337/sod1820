@@ -311,10 +311,6 @@ function targetFromSelectedText(raw) {
   };
 }
 
-// Rooms that already speak a language of their own (approved by ZURIEL), by ADDRESS: a new page always has a new address, so it is royal from its first plain element
-// (royal2029.css, "A PLAIN ELEMENT IS ALREADY ROYAL"). A name leaves this list when its room is aligned; a new name needs a design decision (Design V2 §14.19).
-const ROOM_LANGUAGE_2029 = /^\/($|admin|2029|gematria|community(\/(chat|calculator|researcher)\b|\/?$)|(number|world|codes?|els|heichal|היכל|books?|posts?|topic|tag|category|timeline|reality|gallery|video|or-geula\/video|stats|melech-hamisparim|research|cross|verified|map|start|early-access|login|languages)(\/|$))/;
-
 export function FrameState({ kind = "empty", title, children, action = null, progress = null }) {
   if (kind === "loading") {
     return <CanonicalProgress
@@ -335,7 +331,9 @@ export function FrameState({ kind = "empty", title, children, action = null, pro
   }
   return (
     <section className={`sod29-frame-state state-${kind}`} role={kind === "error" ? "alert" : "status"}>
-      <span className="sod29-frame-state-icon" />
+      <span className="sod29-frame-state-icon" aria-hidden="true">
+        {kind === "error" ? "!" : kind === "gated" ? "◇" : kind === "unavailable" ? "—" : "○"}
+      </span>
       <div>
         {title ? <strong>{title}</strong> : null}
         {children ? <div>{children}</div> : null}
@@ -1387,8 +1385,6 @@ function SystemFrame2029Body({
     "--s29-discovery": palette.accentDiscovery,
     "--s29-focus-ring": palette.focusRing,
     "--s29-warm-accent": palette.warmAccent,
-    "--s29-success": palette.successText,
-    "--s29-danger": palette.dangerText,
     "--s29-brand-sapphire": palette.brandSapphire,
     "--s29-brand-gold": palette.brandGold,
     "--s29-brand-glow": palette.brandGlow,
@@ -1696,7 +1692,7 @@ function SystemFrame2029Body({
 
           {user?.id ? <React.Suspense fallback={null}><AccountLinkOffer2029 /></React.Suspense> : null}
           <div className={`sod29-main-stage${showContextRail ? ` has-context-rail${numberPageRoute ? " number-context-only" : ""}` : ""}`}>
-            <main className={`sod29-content${wide ? " wide" : ""}${surface === "post" || ROOM_LANGUAGE_2029.test(decodeURI(location.pathname)) ? "" : " r29 r29-plain"}`}>
+            <main className={`sod29-content${wide ? " wide" : ""}`}>
               {surface !== "home" && surface !== "control" && <div className="kg-seat"><React.Suspense fallback={null}><PalaceNav2029 preserveReturnFor={preserveReturnFor} /></React.Suspense></div>}
               {outsideNowStory && transientKind !== TRANSIENT.ATTENTION ? <React.Suspense fallback={null}><OrGeulaStory2029 feed={feed} entry={outsideNowStory} onOpen={go} /></React.Suspense> : null}
               {(hasRoyalIntro || (PUBLIC_READING_RELEASE && !pageOwnsEmblem)) ? (

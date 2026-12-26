@@ -46,6 +46,3 @@ html .hall-row.hall-row .sod-share-entry svg{width:19px;height:19px;color:inheri
 /* The hall by day is warm on parchment and clear on white, and its carpet stays blue; the photograph itself is grey stone. */
 [data-frame-theme-preset=parchment] .hm .en-stage>img{filter:sepia(.42) saturate(2.1) contrast(1.16) brightness(.95) hue-rotate(-6deg)}
 [data-frame-theme-preset=light] .hm .en-stage>img{filter:saturate(1.75) contrast(1.16) brightness(1.02)}
-/* The document of the laboratories stands inside the Hall as glass: the page's own arches and shade are its ground (lab.css). */
-html[data-room][data-room]{background:none!important}
-html[data-room][data-room] :is(body,.vxRoot,.vxRoot>*,main){background-color:transparent!important}

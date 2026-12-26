@@ -12,7 +12,7 @@
    Surfaces, ink, lines, focus, type and motion are the canonical --s29-* tokens. Intensity is the only thing tuned per preset
    (deep glow at Night, a lighter wash in Day and Parchment) so the same component reads richly and legibly in all three.
 
-   Components:  .r29-hall (an open royal room: light and a line of gold; a framed surface only with a role) · .r29-scene / .r29-scenery / [data-veil] (a room's own scenery, and text that stays readable over it) · .r29-medal (medallion) · .r29-coin (a number)
+   Components:  .r29-hall (a royal surface with layered light and a double hairline frame) · .r29-medal (medallion) · .r29-coin (a number)
                 .r29-badge (new / updated / pinned / kind) · .r29-chip (a choice with a medallion) · .r29-btn (primary / gold / quiet)
                 .r29-card (a row in a hue, open = deeper) · .r29-rule (an ornamental divider)
    Hue per kind: [data-r29-kind] or the existing [data-tone] → --r29-hue. */
@@ -51,18 +51,10 @@
 /* the older Now tones resolve to the same canonical roles inside a Royal surface */
 .r29 [data-tone]{--tone:var(--r29-hue)}
 
-/* Hall: OPEN by default (ZURIEL 26.12.2026; Design V2 §14.17): crown light from above, a line of gold, and space. No frame and no panel.
-   The framed royal surface (layered light, a double hairline frame) is painted for a role only: data-box="field|choice|sheet|scroll|data|contrast", the front glass,
-   and the two instruments whose frame is the instrument (the cipher board and the 3D lab stage). */
-.r29-hall{position:relative;isolation:isolate;color:var(--s29-ink);
-  background:radial-gradient(closest-side at 50% 0,color-mix(in srgb,var(--r29-gold) calc(var(--r29-glow) * .42),transparent),transparent) top/min(100%,56rem) min(60%,11rem) no-repeat,var(--s29-veil);
-  box-shadow:0 0 36px 18px var(--s29-veil)}
-.r29-hall::before{content:"";position:absolute;z-index:-1;inset-inline:18%;inset-block-start:-1px;block-size:1px;pointer-events:none;
-  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--r29-gold) 90%,var(--r29-shine)),transparent)}
-/* The framed surface, by role.
+/* Hall: layered royal light (gold crown light from above, violet depth, sapphire floor), a double hairline frame and a top sheen.
    Night surfaces (ZURIEL 24.12.2026; Design V2 §14.18): gold is light, line and ink, never a fill. A gold fill over the dark panel paints brown, so every wash carries
    only --r29-own of its hue over sapphire, and the crown light keeps its height on a long hall. Day and Parchment keep the full hue. */
-.r29-hall:where([data-box],[data-r29-surface="front"],[data-r29-surface="front"] *,[class*="els29-"],.sod29-spatial-lab-hall){border-radius:var(--r29-radius);
+.r29-hall{position:relative;isolation:isolate;border-radius:var(--r29-radius);color:var(--s29-ink);
   border:1px solid color-mix(in srgb,var(--r29-hue) var(--r29-frame),var(--s29-line));
   background:
     radial-gradient(90% 125% at 50% -25%,color-mix(in srgb,var(--r29-gold) var(--r29-glow),transparent),transparent 70%) top/100% min(48%,9rem) no-repeat,
@@ -71,53 +63,8 @@
     linear-gradient(180deg,color-mix(in srgb,color-mix(in srgb,var(--r29-hue) var(--r29-own),var(--r29-sapphire)) var(--r29-wash),var(--s29-panel)),var(--s29-panel));
   box-shadow:var(--r29-shadow),inset 0 0 0 3px color-mix(in srgb,var(--s29-panel) 70%,transparent),inset 0 0 0 4px color-mix(in srgb,var(--r29-hue) var(--r29-hair),transparent)}
 .r29-hall.is-feature{--r29-wash:calc(var(--r29-wash-open) * 1.6)}  /* a featured hall (the pinned Post): the deep hue carries the surface */
-
-/* SCENERY AND LEGIBILITY (ZURIEL 26.12.2026). Every room paints its own scenery, with any colour, light, depth, glass, motion or 3D. This layer only keeps the words readable over it.
-     <section class="r29-scene"><div class="r29-scenery" aria-hidden="true">…art, video, canvas…</div> <div data-veil>…words…</div></section>
-   data-veil   (empty) or "soft": a feathered shade behind the words; its edge dissolves outside the text, so no box is seen
-               "foot" / "side": the shade rises from the floor, or enters from the reading side, and dissolves into the picture (for a hero)
-               "glass": the scenery stays alive behind frosted glass; same strength, feathered edge
-   data-veil-ink   only headings and body ink stand here (no muted, gold or link text): a lighter shade is enough
-   --veil      the strength. The defaults below are the measured minimum that keeps EVERY text role at 4.5:1 over ANY pixel, white or black, in that light
-               (test/royal-legibility-337.test.mjs computes them from the palette). A room may go lower only with a measurement of its own scenery
-               along its whole motion: scripts/lib/legibility2029.mjs. */
-.r29{--veil-all:.77;--veil-ink:.62;--veil-reach:36px}
-.sod29-root[data-frame-theme-preset="light"] .r29{--veil-all:.94;--veil-ink:.62}
-.sod29-root[data-frame-theme-preset="parchment"] .r29{--veil-all:.97;--veil-ink:.65}
-.r29-scene{position:relative;isolation:isolate}
-.r29-scenery{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;content-visibility:auto}  /* off screen the art and its motion rest */
-.r29-scenery>:is(img,video,canvas,svg,picture){inline-size:100%;block-size:100%;object-fit:cover}
-.r29 [data-veil]{--shade:color-mix(in srgb,var(--s29-page) calc(var(--veil,var(--veil-all)) * 100%),transparent);border-radius:18px;background-color:var(--shade);box-shadow:0 0 var(--veil-reach) calc(var(--veil-reach) / 2) var(--shade)}
-.r29 [data-veil-ink]{--veil:var(--veil-ink)}
-.r29 [data-veil="foot"]{padding-block-start:calc(var(--veil-reach) * 3);border-radius:0;box-shadow:none;background:linear-gradient(transparent,var(--shade) calc(var(--veil-reach) * 3))}
-.r29 [data-veil="side"]{padding-inline-end:calc(var(--veil-reach) * 3);border-radius:0;box-shadow:none;background:linear-gradient(to right,transparent,var(--shade) calc(var(--veil-reach) * 3))}
-.r29 [data-veil="glass"]{position:relative;isolation:isolate;background:none;box-shadow:none}
-.r29 [data-veil="glass"]::before{content:"";position:absolute;z-index:-1;inset:calc(var(--veil-reach) * -1);pointer-events:none;background:var(--shade);backdrop-filter:blur(14px) saturate(1.2);
-  mask:linear-gradient(90deg,transparent,#000 var(--veil-reach) calc(100% - var(--veil-reach)),transparent),linear-gradient(transparent,#000 var(--veil-reach) calc(100% - var(--veil-reach)),transparent);mask-composite:intersect}
-html:is([data-s29-contrast],[data-s29-opaque]) .r29 [data-veil]{--shade:var(--s29-page)}
-@media (prefers-contrast:more),(prefers-reduced-transparency:reduce){.r29 [data-veil]{--shade:var(--s29-page)}}
-@media (forced-colors:active){.r29 [data-veil]{background:Canvas;color:CanvasText}}
-
-/* A PLAIN ELEMENT IS ALREADY ROYAL (ZURIEL 26.12.2026). On a page that has no room language of its own yet, an element written with no class takes the family look, so
-   a new page starts from the palace and never from the browser's defaults. Every rule is :where() = specificity 0: any class, family part or room rule wins without a fight.
-   The button, the field, the status line and the sheet are the family's own rules (their selectors name the plain element); here is only what the family did not have. */
-:where(.r29-plain){accent-color:var(--r29-gold);font:400 var(--s29-type-body,18px)/1.7 var(--s29-font-body)}
-:where(.r29-plain) :where(section,form,fieldset):not([class]){display:grid;gap:14px;margin:0 0 clamp(26px,5vh,48px);padding:0;border:0;min-inline-size:0}
-:where(.r29-plain) :where(section:not([class])){padding-block-start:18px;background:var(--s29-thread) top/100% 1px no-repeat,var(--s29-veil);box-shadow:0 0 36px 18px var(--s29-veil)}
-:where(.r29-plain) :where(h2,h3,legend):not([class]){margin:0;padding:0;font-family:var(--s29-font-display);font-weight:600;font-size:var(--s29-type-lead,21px);line-height:1.35;color:var(--s29-ink);text-wrap:balance}
-:where(.r29-plain :is(section,form,fieldset):not([class])>:is(p,ul,ol,dl):not([class])){margin:0;max-inline-size:68ch}
-:where(.r29-plain) :where(p,li) :where(a:not([class])){color:var(--r29-azure);text-decoration:underline;text-underline-offset:4px}
-:where(.r29-plain) :where(label:not([class])){display:grid;gap:4px;font:600 14px/1.4 var(--s29-font-ui);color:var(--s29-ink)}
-:where(.r29-plain) :where(label:not([class]):has(>:is([type=checkbox],[type=radio]))){display:flex;align-items:center;gap:10px;min-block-size:44px;cursor:pointer}
-:where(.r29-plain) :where(input:is([type=checkbox],[type=radio]):not([class])){inline-size:22px;block-size:22px;margin:0;flex:none}
-:where(.r29-plain) :where(summary:not([class])){min-block-size:44px;display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:600;border-block-end:1px solid color-mix(in srgb,var(--r29-gold) 34%,transparent)}
-:where(.r29-plain) :where(summary:not([class]))::before{content:"";inline-size:7px;block-size:7px;rotate:45deg;background:var(--r29-gold);transition:rotate var(--s29-motion) ease}
-:where(.r29-plain) :where(details[open]>summary:not([class]))::before{rotate:0deg}
-:where(.r29-plain) :where(table:not([class])){inline-size:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-:where(.r29-plain) :where(table:not([class]) :is(th,td)){padding:10px 8px;text-align:start;border-block-end:1px solid color-mix(in srgb,var(--r29-gold) 22%,transparent)}
-:where(.r29-plain) :where(hr:not([class])){inline-size:100%;block-size:1px;border:0;background:var(--s29-thread)}
-:where(.r29-plain) :where(img,video):not([class]){max-inline-size:100%;block-size:auto;border-radius:12px}
-:where(.r29-plain) :where(button,input,select,textarea,summary,a):not([class],.kg-seat *):focus-visible{outline:2px solid var(--s29-focus-ring,var(--s29-accent));outline-offset:3px}
+.r29-hall::before{content:"";position:absolute;z-index:-1;inset-inline:18%;inset-block-start:-1px;block-size:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--r29-gold) 90%,var(--r29-shine)),transparent)}
 
 /* FRONT SURFACE: royal-blue glass (ZURIEL 2.12.2026; Design V2 §14.12 amended). ONE additive role: an ancestor (or the hall itself) carrying data-r29-surface="front" re-weights the
    hall's three corner lights and wash from the SAME tokens: sapphire and azure for the crown light and the body, gold as the ember at the floor and the ornament (sheen, medallion
@@ -134,34 +81,14 @@ html:is([data-s29-contrast],[data-s29-opaque]) .r29 [data-veil]{--shade:var(--s2
 :is([data-r29-surface="front"] .r29-hall,.r29-hall[data-r29-surface="front"]) :is(h1,h2){color:var(--r29-azure)}
 :is([data-r29-surface="front"] .r29-hall,.r29-hall[data-r29-surface="front"]) .r29-medal{--r29-hue:var(--r29-sapphire)}
 
-/* THE ROYAL MATERIAL (ZURIEL 26.12.2026, Design V2 §14.19). Metal, stone, glass and light. Every picture and every value of it comes from the one art kit (src/lib/royalArtKit2029.js: --art-*, --s29-metal*, --s29-enamel-*);
-   a part names a slot and never a file, and keeps its shape when a slot is empty. A room picks its stone and its light; it does not draw its own ring, rim or button.
-   data-stone (or the tone of the part): azure = the palace · teal = identity and community · ruby = the cipher, journeys and special discoveries · amethyst = Raziel and AI · steel = locked. */
-.sod29-root,.r29{--r29-stone:var(--s29-enamel-azure);--r29-ring:var(--art-ring-azure,none);--r29-ring-grand:var(--art-ring-azure-grand,none);--r29-gem-line:var(--art-rule-azure,var(--art-rule-azure,none));
-  --r29-rim:linear-gradient(104deg,var(--s29-metal),var(--s29-metal-hi) 16%,var(--s29-metal) 34%,var(--s29-metal-deep) 56%,var(--s29-metal-lit) 80%,var(--s29-metal));
-  --r29-rim-soft:linear-gradient(104deg,color-mix(in srgb,var(--s29-metal) 60%,transparent),color-mix(in srgb,var(--s29-metal-hi) 74%,transparent) 18%,color-mix(in srgb,var(--s29-metal) 40%,transparent) 52%,color-mix(in srgb,var(--s29-metal-lit) 70%,transparent) 84%,color-mix(in srgb,var(--s29-metal) 50%,transparent))}
-.sod29-root :is([data-stone="teal"],[data-tone="teal"],[data-r29-kind="group"],[data-rs-symbol="search"],[data-royal-tile="search"],[data-rs-symbol="personal"],[data-royal-tile="personal"]),.r29[data-stone="teal"],[data-room]:is([data-room="world"],[data-room="community"],[data-room="number"]) :is(.r29,.r29-medal,.sod29-nav-icon){--r29-stone:var(--s29-enamel-teal);--r29-ring:var(--art-ring-teal,none);--r29-ring-grand:var(--art-ring-teal-grand,none)}
-.sod29-root :is([data-stone="ruby"],[data-tone="rose"]),.r29[data-stone="ruby"],[data-room]:is([data-room="els"],[data-room="journey"],[data-room="timeline"]) :is(.r29,.r29-medal,.sod29-nav-icon){--r29-stone:var(--s29-enamel-ruby);--r29-ring:var(--art-ring-ruby,none);--r29-ring-grand:var(--art-ring-ruby-grand,none);--r29-gem-line:var(--art-rule-ruby,var(--art-rule-azure,none))}
-.sod29-root :is([data-stone="amethyst"],[data-tone="violet"],[data-r29-kind="series"],[data-r29-kind="pinned"],.sod29-raziel-orb),.r29[data-stone="amethyst"],[data-room="raziel"] :is(.r29,.r29-medal,.sod29-nav-icon){--r29-stone:var(--s29-enamel-amethyst);--r29-ring:var(--art-ring-amethyst,none);--r29-ring-grand:var(--art-ring-amethyst-grand,none);--r29-gem-line:var(--art-rule-amethyst,var(--art-rule-azure,none))}
-.sod29-root [data-stone="steel"]{--r29-stone:var(--s29-steel-deep);--r29-ring:var(--art-ring-steel,none);--r29-ring-grand:var(--art-ring-steel-grand,none)}
-
-/* Medallion: enamel under glass in a gold ring with two stones. .is-grand = the large picture (from about 60px); .is-active = the laurel and its light; data-stone="steel" = locked. */
-.r29-medal{position:relative;isolation:isolate;display:grid;place-items:center;flex:none;inline-size:var(--r29-medal,40px);block-size:var(--r29-medal,40px);border-radius:50%;color:var(--s29-metal-hi)}
-.r29-medal:not(.tr29 *)::before{content:"";position:absolute;z-index:-1;inset:3.5%;border-radius:50%;border:calc(var(--r29-medal,40px)*.04) solid transparent;
-  background:radial-gradient(58% 26% at 44% 13%,color-mix(in srgb,var(--r29-shine) 34%,transparent),transparent 76%) padding-box,
-    radial-gradient(60% 34% at 50% 101%,color-mix(in oklab,var(--r29-stone) 84%,var(--r29-shine)),transparent 82%) padding-box,
-    radial-gradient(circle at 50% 46%,color-mix(in oklab,var(--r29-stone) 94%,var(--r29-shine)),color-mix(in oklab,var(--r29-stone) 34%,var(--s29-enamel-night)) 78%) padding-box,var(--r29-rim) border-box;
-  box-shadow:inset 0 0 0 1px var(--s29-enamel-night),inset .05em .28em .5em .06em color-mix(in srgb,var(--s29-enamel-night) 94%,transparent),inset 0 0 1.1em color-mix(in srgb,var(--s29-enamel-night) 60%,transparent)}
-.r29-medal:not(.tr29 *)::after{content:"";position:absolute;inset:var(--art-medal-reach,-19%);pointer-events:none;background:var(--r29-ring) center/var(--art-ring-size,91.2%) no-repeat;transition:filter var(--s29-motion,180ms) ease}
-.r29-medal.is-grand:not(.tr29 *)::after{background-image:var(--r29-ring-grand)}
-.r29-medal.is-active:not(.tr29 *)::after{background:var(--r29-ring-grand) center/var(--art-ring-size,91.2%) no-repeat,var(--art-active,none) center/var(--art-active-size,100%) no-repeat;filter:drop-shadow(0 0 14px color-mix(in oklab,var(--r29-stone) 70%,var(--r29-shine)))}
-.r29-medal[data-stone="steel"]{color:var(--s29-steel)}
-/* The seal of a closed room: the same medallion in silver, with the keyhole cut into its disc. */
-.sod29-frame-state.state-gated .sod29-frame-state-icon{position:relative;background:radial-gradient(circle at 50% 43%,var(--s29-enamel-night) 0 9%,transparent 10%),conic-gradient(from 166deg at 50% 41%,var(--s29-enamel-night) 28deg,transparent 0) center 62%/30% 34% no-repeat,radial-gradient(circle at 50% 24%,var(--s29-steel),var(--s29-steel-deep) 58%,var(--s29-enamel-night)) center/82% 82% no-repeat}
-.sod29-frame-state.state-gated .sod29-frame-state-icon::after{content:"";position:absolute;inset:var(--art-medal-reach,-19%);background:var(--art-ring-steel-grand,none) center/var(--art-ring-size,91.2%) no-repeat}
-.r29-medal img{inline-size:85%;block-size:85%;object-fit:cover;border-radius:50%}
-.r29-medal>svg{inline-size:var(--art-sign,54%)!important;block-size:var(--art-sign,54%)!important;stroke-width:var(--art-sign-stroke,1.55);stroke:url(#r29-metal) currentColor;overflow:visible;filter:drop-shadow(0 .6px 0 var(--s29-metal-deep)) drop-shadow(0 1.6px 1.4px var(--s29-enamel-night))}
-@media (hover:hover){:is(a,button,label):hover>.r29-medal:not(.tr29 *)::after{filter:brightness(1.14) drop-shadow(0 0 10px color-mix(in oklab,var(--r29-stone) 60%,var(--r29-shine)))}}
+/* Medallion: a gold-ringed disc holding an approved icon or logo. */
+.r29-medal{display:grid;place-items:center;flex:none;inline-size:var(--r29-medal,40px);block-size:var(--r29-medal,40px);border-radius:50%;overflow:hidden;
+  color:color-mix(in srgb,var(--r29-hue) 85%,var(--s29-ink));
+  background:radial-gradient(circle at 50% 28%,color-mix(in srgb,color-mix(in srgb,var(--r29-hue) var(--r29-own),var(--r29-sapphire)) 30%,var(--s29-panel)),color-mix(in srgb,var(--s29-page) 35%,var(--s29-panel)) 72%);
+  box-shadow:0 0 0 1.5px color-mix(in srgb,var(--r29-gold) 70%,transparent),0 0 0 3.5px color-mix(in srgb,var(--s29-panel) 80%,transparent),0 0 0 4.5px color-mix(in srgb,var(--r29-hue) 40%,transparent),
+    0 6px 14px -6px color-mix(in srgb,var(--r29-hue) 60%,transparent)}
+.r29-medal :is(img){inline-size:100%;block-size:100%;object-fit:cover}
+.r29-medal svg{inline-size:55%;block-size:55%}
 
 /* Coin: a number, struck in gold. */
 .r29-coin{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-block-size:44px;padding:2px 14px;border-radius:999px;text-decoration:none;color:var(--r29-gold-ink);
@@ -179,37 +106,28 @@ html:is([data-s29-contrast],[data-s29-opaque]) .r29 [data-veil]{--shade:var(--s2
 :where(.sod29-root[data-frame-theme-preset="light"],.sod29-root[data-frame-theme-preset="parchment"]) .r29 .r29-badge.is-new{background:color-mix(in oklab,var(--r29-gold) 78%,var(--s29-ink))}
 @keyframes r29-pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--r29-hue) 60%,transparent)}100%{box-shadow:0 0 0 7px transparent}}
 
-/* Chip: a choice with its medallion. The choices stand open in the space; only the chosen one is set in glass with a gold rim. */
+/* Chip: a choice with its medallion; pressed = lit in its hue. */
 .r29-chip{display:inline-flex;align-items:center;gap:8px;min-block-size:46px;padding:4px 14px 4px 8px;border-radius:999px;cursor:pointer;font:inherit;color:var(--s29-ink);text-align:start;white-space:nowrap;
-  border:1.5px solid transparent;background:transparent;transition:color var(--s29-motion,180ms) ease,filter var(--s29-motion,180ms) ease}
+  border:1px solid color-mix(in srgb,var(--r29-hue) 38%,var(--s29-line));background:color-mix(in srgb,color-mix(in srgb,var(--r29-hue) var(--r29-own),var(--r29-sapphire)) var(--r29-wash),var(--s29-panel));
+  transition:background-color var(--s29-motion,180ms) ease,border-color var(--s29-motion,180ms) ease,box-shadow var(--s29-motion,180ms) ease}
 .r29-chip .r29-medal{--r29-medal:30px}
-@media (hover:hover){.r29-chip:hover{color:var(--r29-gold-ink)}}
-/* Buttons. One material, a clear order: struck gold (the one main action) · glass in a gold rim, lit by its stone (a way into something) · open words on a thread of gold (.is-quiet) ·
-   a chosen state in sapphire · steel when locked. */
-.r29-btn,.sod29-action,:where(.r29-plain button:not([class],[role],.kg-seat *)){position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-block-size:44px;padding:0 18px;border-radius:var(--r29-control-round);cursor:pointer;text-decoration:none;
-  --r29-glass:color-mix(in oklab,var(--r29-stone) var(--r29-glass-own),var(--s29-panel));
-  font:700 15px/1 var(--s29-font-ui,inherit);color:var(--s29-ink);border:1.5px solid transparent;
-  background:var(--art-face-glass,none) center/100% 100% padding-box,radial-gradient(70% 90% at 50% 118%,color-mix(in oklab,var(--r29-stone) var(--r29-glass-light),transparent),transparent 78%) padding-box,linear-gradient(180deg,color-mix(in oklab,var(--r29-glass) 88%,var(--r29-shine)),var(--r29-glass) 46%,color-mix(in oklab,var(--r29-glass) 72%,var(--s29-page))) padding-box,var(--r29-rim-soft) border-box;
-  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--r29-shine) 20%,transparent),0 10px 24px -16px color-mix(in srgb,var(--r29-stone) 90%,transparent)}
-.sod29-root,.r29{--r29-glass-own:30%;--r29-glass-light:62%}
-.sod29-root:is([data-frame-theme-preset="light"],[data-frame-theme-preset="parchment"]),.sod29-root:is([data-frame-theme-preset="light"],[data-frame-theme-preset="parchment"]) .r29{--r29-glass-own:5%;--r29-glass-light:16%}
-/* the light that runs along the lower rim */
-:is(.r29-btn,.sod29-action):not(.is-quiet,[data-action])::after{content:"";position:absolute;inset-inline:26%;inset-block-end:-1.5px;block-size:1.5px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--s29-metal-hi),transparent);opacity:.8;
-  transition:inset-inline var(--s29-motion,180ms) ease,opacity var(--s29-motion,180ms) ease}
-/* Primary = struck gold (ZURIEL 24.12.2026; formerly royal blue), with the palette's own dark ink. A chosen state stays royal blue. */
-:is(.r29-btn.is-primary,.sod29-action.primary){color:var(--s29-on-accent-btn);text-shadow:0 1px 0 color-mix(in srgb,var(--s29-metal-hi) 70%,transparent);
-  background:var(--art-face-primary,none) center/100% 100% padding-box,linear-gradient(180deg,var(--s29-metal-hi),color-mix(in oklab,var(--s29-metal-hi) 34%,var(--s29-metal-lit)) 12%,var(--s29-metal-lit) 46%,color-mix(in oklab,var(--s29-metal) 52%,var(--s29-metal-lit)) 88%,var(--s29-metal-lit)) padding-box,
-    linear-gradient(180deg,var(--s29-metal-hi),var(--s29-metal) 40%,var(--s29-metal-deep)) border-box;
-  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--s29-metal-hi) 60%,transparent),inset 0 -7px 10px -8px var(--s29-metal-deep),0 12px 26px -14px color-mix(in srgb,var(--s29-metal-lit) 80%,transparent),0 2px 5px -2px color-mix(in srgb,var(--s29-enamel-night) 60%,transparent)}
-:is(.r29-btn.is-primary,.sod29-action.primary)::after{opacity:0}
+.r29-chip[aria-pressed="true"]{border-color:color-mix(in srgb,var(--r29-hue) 85%,transparent);
+  background:radial-gradient(120% 120% at 50% 0%,color-mix(in srgb,color-mix(in srgb,var(--r29-hue) var(--r29-own),var(--r29-sapphire)) 34%,var(--s29-panel)),color-mix(in srgb,color-mix(in srgb,var(--r29-hue) var(--r29-own),var(--r29-sapphire)) 16%,var(--s29-panel)));
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--r29-hue) 40%,transparent),0 6px 18px -8px color-mix(in srgb,var(--r29-hue) 80%,transparent)}
+
+/* Buttons. */
+.r29-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-block-size:44px;padding:0 16px;border-radius:var(--r29-control-round);cursor:pointer;text-decoration:none;
+  font:700 15px/1 var(--s29-font-ui,inherit);color:var(--s29-ink);border:1px solid color-mix(in srgb,var(--r29-hue) 50%,var(--s29-line));background:color-mix(in srgb,color-mix(in srgb,var(--r29-hue) var(--r29-own),var(--r29-sapphire)) 12%,var(--s29-panel))}
+/* Primary = gold (ZURIEL 24.12.2026; formerly royal blue): the palette's action fill with its own dark ink. A chosen state stays royal blue. */
+.r29-btn.is-primary{--r29-hue:var(--s29-accent);color:var(--s29-on-accent-btn);border-color:color-mix(in srgb,var(--r29-gold) 38%,transparent);
+  background:var(--s29-accent-btn,var(--s29-accent));
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--r29-shine) 24%,transparent),0 8px 20px -10px color-mix(in srgb,var(--r29-gold) 70%,transparent)}
 /* A filled filter, tab or switch that is chosen now is a state, not an action. */
-:is(.r29-btn,.sod29-action):is([class]):is([aria-pressed="true"],[aria-selected="true"],[aria-current="page"]),.r29-chip[aria-pressed="true"]{color:var(--s29-on-accent);text-shadow:none;border:1.5px solid transparent;
-  background:radial-gradient(80% 100% at 50% 116%,color-mix(in oklab,var(--s29-enamel-azure) 56%,var(--r29-shine)),transparent 76%) padding-box,linear-gradient(180deg,color-mix(in oklab,var(--s29-enamel-azure) 90%,var(--r29-shine)),color-mix(in oklab,var(--s29-enamel-azure) 72%,var(--s29-enamel-night))) padding-box,var(--r29-rim) border-box;
-  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--r29-shine) 30%,transparent),0 0 18px -6px var(--s29-enamel-azure)}
+.r29-btn.is-primary:is([aria-pressed="true"],[aria-selected="true"],[aria-current="page"]){color:var(--s29-on-accent);background:var(--s29-accent);box-shadow:none}
 /* One button family, groups and choice rows (§14.3–§14.4, ZURIEL 25.11.2026): a button group is centered with equal widths in a row; an icon button is one 44px square;
    a multiple choice is a checkbox row (.r29-check), never a large button. All of it lives HERE; a surface never writes its own button look. */
 .r29-btn-group{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:8px;inline-size:100%}
-.r29-btn-group>.r29-btn{flex:1 1 0;min-inline-size:8.5rem;max-inline-size:18.5rem}
+.r29-btn-group>.r29-btn{flex:1 1 0;min-inline-size:8.5rem}
 .r29-btn.is-icon{inline-size:44px;padding:0}
 .r29-btn-group>.r29-btn.is-icon{flex:none;min-inline-size:44px}
 .r29-check-group{display:grid;gap:6px;inline-size:100%}
@@ -226,23 +144,21 @@ html:is([data-s29-contrast],[data-s29-opaque]) .r29 [data-veil]{--shade:var(--s2
 /* Forms, dialogs and action feedback (§14.13, ZURIEL 25.11.2026): one field look, one sheet, one status line. Surfaces use these classes and write no look of their own. */
 .r29-field{display:grid;gap:4px;inline-size:100%;text-align:start}
 .r29-field>label,.r29-field-label{font:600 14px/1.4 var(--s29-font-ui,inherit);color:var(--s29-ink)}
-.r29-input,:where(.r29-plain :is(textarea,select,input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color])):not([class])){box-sizing:border-box;inline-size:100%;min-block-size:44px;padding:8px 12px;border-radius:12px;font:400 16px/1.6 var(--s29-font-ui,inherit);color:var(--s29-ink);
+.r29-input{box-sizing:border-box;inline-size:100%;min-block-size:44px;padding:8px 12px;border-radius:12px;font:400 16px/1.6 var(--s29-font-ui,inherit);color:var(--s29-ink);
   background:var(--s29-panel-soft,var(--s29-panel));border:1px solid color-mix(in srgb,var(--r29-gold) 34%,var(--s29-line))}
 .r29 .r29-input{font:400 16px/1.6 var(--s29-font-ui,inherit)}   /* wins over a global input type size: one field size everywhere */
 textarea.r29-input{min-block-size:110px;resize:vertical}
-.r29-input::placeholder,:where(.r29-plain :is(input,textarea):not([class]))::placeholder{color:var(--s29-muted)}
-.r29-input[aria-invalid="true"],:where(.r29-plain :not([class])[aria-invalid="true"]){border-color:var(--s29-danger,currentColor)}
+.r29-input::placeholder{color:var(--s29-muted)}
+.r29-input[aria-invalid="true"]{border-color:var(--s29-danger,currentColor)}
 .r29 .r29-input:focus-visible{outline:2px solid var(--s29-focus-ring,var(--s29-accent));outline-offset:2px}
 .r29-hint{margin:0;font-size:13px;line-height:1.5;color:var(--s29-muted)}
-.r29-status,:where(.r29-plain :is([role=status],[role=alert],output):not([class])){margin:0;font-size:14px;line-height:1.6;color:var(--s29-muted);text-align:center}
+.r29-status{margin:0;font-size:14px;line-height:1.6;color:var(--s29-muted);text-align:center}
 .r29-status[data-state="success"]{color:var(--s29-success,var(--s29-ink))}
-.r29-status[data-state="error"],:where(.r29-plain [role=alert]:not([class])){color:var(--s29-danger,var(--s29-ink))}
+.r29-status[data-state="error"]{color:var(--s29-danger,var(--s29-ink))}
 .r29-sheet-backdrop{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--s29-panel) 72%,transparent)}
-:where(.r29-plain dialog:not([class])),.r29-sheet{box-sizing:border-box;inline-size:min(400px,100%);max-block-size:80vh;overflow:auto;padding:16px;border-radius:16px;display:grid;gap:12px;text-align:center;outline:0;
-  color:var(--s29-ink);border:1.5px solid transparent;border-radius:26px;background:var(--art-face-sheet,none) center/100% 100% padding-box,radial-gradient(90% 40% at 50% 0,color-mix(in oklab,var(--r29-stone) var(--r29-glass-light),transparent),transparent) padding-box,linear-gradient(var(--s29-panel),var(--s29-panel)) padding-box,var(--r29-rim) border-box}
-/* The windows of the frame wear the same sheet: a rim of gold, and the light of the room falling from its head. */
-.sod29-root .sod29-frame-panel{border:1.5px solid transparent!important;background:var(--art-face-sheet,none) center/100% 100% padding-box,radial-gradient(90% 260px at 50% 0,color-mix(in oklab,var(--r29-stone) var(--r29-glass-light),transparent),transparent) padding-box,linear-gradient(var(--s29-panel),var(--s29-panel)) padding-box,var(--r29-rim-soft) border-box!important}
-.r29-sheet>h2{margin:0;font:700 18px/1.4 var(--s29-font-ui,inherit);color:var(--r29-gold-ink)}
+.r29-sheet{box-sizing:border-box;inline-size:min(400px,100%);max-block-size:80vh;overflow:auto;padding:16px;border-radius:16px;display:grid;gap:12px;text-align:center;outline:0;
+  color:var(--s29-ink);background:var(--s29-panel);border:1px solid color-mix(in srgb,var(--r29-gold) 55%,var(--s29-line))}
+.r29-sheet>h2{margin:0;font:700 17px/1.4 var(--s29-font-ui,inherit);color:var(--r29-azure)}
 .r29-sheet p{margin:0;font-size:14px;line-height:1.6;color:var(--s29-muted)}
 @media (forced-colors:active){.r29 :is(.r29-input,.r29-sheet){border:1px solid CanvasText;background:Canvas}}
 /* One button family (§14.4): one height, a full-width block form, a platform mark, and the same press/disabled/busy states everywhere. */
@@ -252,45 +168,29 @@ textarea.r29-input{min-block-size:110px;resize:vertical}
 .r29-btn .r29-mark{display:inline-grid;place-items:center;flex:none;inline-size:24px;block-size:24px;border-radius:50%;color:var(--r29-shine)}
 .r29-btn .r29-mark svg{inline-size:14px;block-size:14px}
 .r29-btn{transition:transform var(--s29-motion,180ms) ease,filter var(--s29-motion,180ms) ease,background-color var(--s29-motion,180ms) ease}
-@media (hover:hover){:is(.r29-btn,.sod29-action):not(:disabled):hover{filter:brightness(1.08)}:is(.r29-btn,.sod29-action):not(.is-quiet,[data-action],:disabled):hover::after{inset-inline:9%;opacity:1}}
+@media (hover:hover){.r29-btn:not(:disabled):hover{filter:brightness(1.06)}}
 .r29-btn:not(:disabled):active{transform:scale(.97)}
 .r29-btn:disabled,.r29-btn[aria-busy="true"]{cursor:default;opacity:.6;transform:none}
 .r29-btn[data-state="success"]{border-color:color-mix(in srgb,var(--action-success,var(--s29-accent)) 70%,transparent)}
 .r29-btn.is-gold{--r29-hue:var(--r29-gold)}
-/* Quiet = open: the word and its sign on the room itself, over a thread of gold. No frame. */
-.r29-btn.is-quiet{background:transparent;border-color:transparent;box-shadow:none}
-.r29-btn.is-quiet:not(.is-icon,[aria-pressed="true"],[aria-selected="true"],[aria-current="page"])::after{content:"";position:absolute;inset-inline:18%;inset-block-end:7px;block-size:1px;pointer-events:none;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--r29-gold) 80%,transparent),transparent);transition:inset-inline var(--s29-motion,180ms) ease}
-@media (hover:hover){.r29-btn.is-quiet:hover{color:var(--r29-gold-ink)}.r29-btn.is-quiet:not(.is-icon):hover::after{inset-inline:6%}}
-/* Door = a way into a room: the glass capsule with its sign in gold (up to one or two on a screen). */
-.r29-btn.is-door{min-block-size:56px;padding-inline:20px;gap:14px;font-size:17px;background:var(--art-face-glass,none) center/100% 100% padding-box,radial-gradient(70% 90% at 50% 118%,color-mix(in oklab,var(--r29-stone) var(--r29-glass-light),transparent),transparent 78%) padding-box,linear-gradient(180deg,color-mix(in oklab,var(--r29-glass) 88%,var(--r29-shine)),var(--r29-glass) 46%,color-mix(in oklab,var(--r29-glass) 72%,var(--s29-page))) padding-box,var(--r29-rim) border-box}
-.r29-btn.is-door svg{color:var(--r29-gold);inline-size:26px;block-size:26px}
-.r29-btn[data-stone="steel"],.r29-btn[data-capability-state="locked"]{--r29-stone:var(--s29-steel-deep);--r29-rim-soft:linear-gradient(104deg,var(--s29-steel-deep),var(--s29-steel) 24%,var(--s29-steel-deep) 60%,var(--s29-steel));color:var(--s29-muted);opacity:1}
+.r29-btn.is-quiet{background:transparent;border-color:color-mix(in srgb,var(--r29-gold) 34%,var(--s29-line))}
 
-/* Card: an open row in its hue with a lit edge. The frame and the wash belong to a card that is itself an action or a choice (a, button, label, details), or has a data-box role;
-   open or selected = a deeper wash and a full hue frame. */
-.r29-card{position:relative;color:var(--s29-ink)}
-.r29-card:where(a,button,label,details,[data-box],[class*="els29-"]){border-radius:var(--r29-radius-sm);
+/* Card: a thin row in its hue — a lit edge, a soft wash; open = a deeper wash and a full hue frame. */
+.r29-card{position:relative;border-radius:var(--r29-radius-sm);color:var(--s29-ink);
   border:1px solid color-mix(in srgb,var(--r29-hue) var(--r29-hair),var(--s29-line));
   background:linear-gradient(90deg,color-mix(in srgb,color-mix(in srgb,var(--r29-hue) var(--r29-own),var(--r29-sapphire)) var(--r29-wash),var(--s29-panel)),color-mix(in srgb,var(--s29-panel) 92%,transparent))}
-.sod29-card:where(a,button,label,details){padding:17px;border:1px solid color-mix(in srgb,var(--s29-brand-gold) 30%,var(--s29-line));border-radius:18px;background:color-mix(in srgb,var(--s29-panel) 80%,transparent)}
 .r29-card::before{content:"";position:absolute;inset-block:10px;inset-inline-start:-1px;inline-size:3px;border-radius:3px;background:var(--r29-hue);
   box-shadow:0 0 10px color-mix(in srgb,var(--r29-hue) 70%,transparent)}
-.r29-card:is([open],.is-open,.is-selected){border-radius:var(--r29-radius-sm);border-color:color-mix(in srgb,var(--r29-hue) var(--r29-frame),var(--s29-line));
+.r29-card:is([open],.is-open,.is-selected){border-color:color-mix(in srgb,var(--r29-hue) var(--r29-frame),var(--s29-line));
   background:radial-gradient(120% 70% at 100% 0%,color-mix(in srgb,var(--r29-hue) var(--r29-wash-open),transparent),transparent 70%),
     linear-gradient(180deg,color-mix(in srgb,color-mix(in srgb,var(--r29-hue) var(--r29-own),var(--r29-sapphire)) var(--r29-wash),var(--s29-panel)),var(--s29-panel));
   box-shadow:var(--r29-shadow)}
 .r29-card:is([open],.is-open,.is-selected)::before{inset-block:0}
 
-/* Ornamental rule: a thread of gold that carries a set stone. One in a screen, between two worlds of it; a plain thread (--s29-thread) does the rest. */
-.r29-rule[aria-hidden]{display:block;block-size:var(--art-rule-block,44px);margin-inline:auto;inline-size:min(100%,var(--art-rule-inline,350px));font-size:0;color:transparent;
-  background:var(--r29-gem-line) center/100% auto no-repeat,linear-gradient(90deg,transparent,color-mix(in srgb,var(--s29-metal) 80%,transparent) 22% 42%,transparent 47% 53%,color-mix(in srgb,var(--s29-metal) 80%,transparent) 58% 78%,transparent) center/100% 1px no-repeat}
-.r29-rule:not([aria-hidden]){display:flex;align-items:center;gap:10px;color:var(--r29-gold-ink);font-size:14px}
-.r29-rule:not([aria-hidden])::before,.r29-rule:not([aria-hidden])::after{content:"";flex:1;block-size:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--r29-gold) 60%,transparent))}
-.r29-rule:not([aria-hidden])::after{transform:scaleX(-1)}
-/* A title of the palace: ivory that turns to gold at Night, its own dark gold by Day. */
-.r29-title{margin:0;text-align:center;text-wrap:balance;font-weight:800;color:var(--r29-gold-ink)}
-@supports (background-clip:text){:where(.sod29-root[data-frame-theme-preset="dark"]) .r29-title{color:var(--s29-metal-hi);background:linear-gradient(180deg,var(--r29-shine) 18%,var(--s29-metal-hi) 48%,var(--s29-metal-lit) 86%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 6px color-mix(in srgb,var(--s29-enamel-night) 80%,transparent))}}
-@media (forced-colors:active){.r29-title{-webkit-text-fill-color:currentColor;filter:none}}
+/* Ornamental rule: a gold line with a diamond. */
+.r29-rule{display:flex;align-items:center;gap:10px;color:var(--r29-gold);font-size:10px}
+.r29-rule::before,.r29-rule::after{content:"";flex:1;block-size:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--r29-gold) 60%,transparent))}
+.r29-rule::after{transform:scaleX(-1)}
 
 .r29 :is(.r29-btn,.r29-chip,.r29-coin):focus-visible{outline:2px solid var(--s29-focus-ring,var(--s29-accent));outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.r29 .r29-badge.is-new{animation:none}.r29 :is(.r29-chip,.r29-btn){transition:none}.r29 .r29-btn:active{transform:none}}
