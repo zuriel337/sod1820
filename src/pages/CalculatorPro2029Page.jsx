@@ -4,7 +4,7 @@ import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
 import { useExperienceMode } from "../lib/experiencePreset2029.js";
 import { GemExpression2029, GemValue2029 } from "../components/experience2029/GemOperand2029.jsx";
 import { useAuth } from "../lib/AuthContext.jsx";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState, useLayoutEffect } from "react";
 import { Link, Navigate, useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import Sod2029Shell, { use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
@@ -253,6 +253,16 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
     const observer = new IntersectionObserver(([entry]) => setInputOut(!entry.isIntersecting && entry.boundingClientRect.top < 0), { threshold: 0 });
     observer.observe(node);
     return () => observer.disconnect();
+  }, []);
+  // The frame opens its context column when the page has a subject. A page opened with a word names it before the first paint,
+  // so the column is there from the start and the board does not move when the calculation settles (ZURIEL 26.12.2026).
+  useLayoutEffect(() => {
+    if (quick || !DIAMOND || !seedExpression) return;
+    const href = location.pathname + location.search;
+    if (research.context?.dimensions?.surfaceContextHref === href) return;
+    research.updateResearchContext?.({ subject: { type: "phrase", id: seedExpression, label: seedExpression, href: "/2029/gematria" },
+      selection: null, lens: "gematria", dimensions: { surfaceContextHref: href, calculationSelection: false, source: "calculator-2029" } });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const row = useCalculatorRow(seedExpression);
   const { info } = row;
