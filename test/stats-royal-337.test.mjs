@@ -28,6 +28,11 @@ test("the board is one more seat of the one family: searches first, the communit
   assert.match(board, /מחקר פרטי פעיל/);
 });
 
+test("when no gauge answers, one screen of height is kept, so what stands below does not jump into view", () => {
+  assert.match(css, /\.stats29-board\[data-board=none\]\{min-block-size:100vh;min-block-size:100lvh\}/); assert.doesNotMatch(css, /\[data-board=none\]\{min-block-size:0/);
+  assert.match(css, /\.stats29-board>\.stats29-retry\{position:absolute;/, "the words stand where the wait stood");
+});
+
 test("the hall is built from the public answers only: known sections, places and never counts for what is researched", () => {
   const data = hallModel({ pulses: { 24: pulse(24), 168: null, 720: pulse(720) }, trends, open, latest: [{ value: 358, phrase: "משיח" }, { value: 573, phrase: "ביטוי" }], sections: SECTIONS, bots: BOTS });
   assert.deepEqual(data.hours, [24, 720], "a window without an answer is not offered");
