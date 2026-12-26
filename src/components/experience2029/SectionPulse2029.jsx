@@ -39,10 +39,8 @@ function elsItems(d) {
 // most (values only, never typed text, from 30 calculations), and the calculator's activity count.
 function calculatorItems(d) {
   const items = [];
-  // Computations, not every calculator action (ZURIEL 24.12.2026): the number a reader can understand, with its window.
-  const computes = d.totals?.human?.computes;
-  const span = d.hours === 168 ? " השבוע" : d.hours === 720 ? " ב־30 יום" : "";
-  if (pulseCount(computes)) items.push({ key: "a", b: pulseCount(computes), s: "חישובים" + span });
+  const actions = d.totals?.human?.calculator;
+  if (pulseCount(actions)) items.push({ key: "a", b: pulseCount(actions), s: "פעולות במחשבון" });
   for (const x of listOf(d.computed).slice(0, 3)) items.push({ key: "c" + x.n, b: x.n.toLocaleString("he-IL"), s: `${pulseCount(x.events)} חישובים עכשיו`, to: "/number/" + x.n });
   const since = d.history?.combined ? "מאז תחילת המדידה" : "מיוני 2026";
   for (const x of listOf(d.history?.top_values).slice(0, 4)) items.push({ key: "h" + x.n, b: x.n.toLocaleString("he-IL"), s: `${pulseCount(x.count)} חישובים ${since}`, to: "/number/" + x.n });
