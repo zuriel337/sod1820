@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useResearch } from "../../lib/research/ResearchProvider.jsx";
 import { gateTools337 } from "../../lib/research/calculatorGateway337.js";
+import { numberExpressionFocusHref } from "../../lib/research/numberExpressionFocus.js";
 import { use2029Shell } from "../experience2029/Sod2029Shell.jsx";
 import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 import { useHall337 } from "./CalculatorHall337.jsx";
@@ -31,7 +32,7 @@ let openRooms = null;
 const MORE = "sod2029:gate337-more";
 const readMore = () => { try { return sessionStorage.getItem(MORE) === "1"; } catch { return false; } };
 
-export default function CalculatorGateway337({ expression, methodKey, label, value, point, onNumber }) {
+export default function CalculatorGateway337({ expression, methodKey, label, value, point }) {
   const [shape, choose] = useShape();
   const [rooms, setRooms] = useState(() => openRooms);
   const [more, setMore] = useState(readMore);
@@ -58,7 +59,8 @@ export default function CalculatorGateway337({ expression, methodKey, label, val
 
   const go = tool => {
     if (tool.window) return shell.openCapability?.("number", has ? { type: "number", id: String(root), label: String(root), resultValue: root, ...(!number && { expression: word, method: methodKey }) } : null, { window: true });
-    if (tool.page) return number || !onNumber ? shell.go("/number/" + root) : onNumber();
+    // The number page takes the word and method with it, and keeps the same way back as the hall's doors.
+    if (tool.page) return number ? hall.open("gematria", "/number/" + root) : hall.open("gematria", numberExpressionFocusHref(root, { expression: word, method: methodKey }));
     return hall.open(tool.room || "gematria", tool.to);
   };
   // A tool with no address of its own, and the number page, need a subject; the laboratory's rooms open also before one.

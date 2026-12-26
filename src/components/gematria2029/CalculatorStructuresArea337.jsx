@@ -14,12 +14,12 @@ export const VERSES = Object.freeze([
   ["ברכת כהנים", "יברכך יהוה וישמרך יאר יהוה פניו אליך ויחנך ישא יהוה פניו אליך וישם לך שלום"],
 ]);
 
-export default function CalculatorStructuresArea337({ expression, methodKey, label, value, point, onNumber, open, onOpen, onVerse, canonical, locked, hebrew }) {
+export default function CalculatorStructuresArea337({ expression, methodKey, label, value, point, open, onOpen, onVerse, canonical, locked, hebrew }) {
   const words = hebrew ? hebrewWords(expression) : null;
   const triangle = words && wordTriangle(words.length);
   return <section className="structures337 r29" aria-labelledby="structures337-title">
     <React.Suspense fallback={<p className="structures337wait" role="status" id="structures337-title">פותח את שערי ההיכל…</p>}>
-      <CalculatorGateway337 expression={expression} methodKey={methodKey} label={label} value={value} point={point} onNumber={onNumber} />
+      <CalculatorGateway337 expression={expression} methodKey={methodKey} label={label} value={value} point={point} />
     </React.Suspense>
     <div className="verses337" role="group" aria-label="פסוקים שעומדים כמשולש">
       <span>פסוק שעומד כמשולש:</span>

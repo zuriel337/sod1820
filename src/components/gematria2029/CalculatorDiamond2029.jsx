@@ -454,7 +454,7 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
  {/* the word of the day and the research meter stay in view, under the board, in today's colours */}
  {words&&React.cloneElement(words,{leadSlot:quick&&classic&&!room?leadSlot:undefined})}
  {/* ZURIEL 26.12.2026: under the calculator, the gate to the research hall (the board above stays as approved). */}
- {!quick&&!room&&<CalculatorStructuresArea337 expression={t} methodKey={m} label={caption} value={v} point={snapshot} hebrew={info.hebrewApplicable} onNumber={ready?()=>open():null}
+ {!quick&&!room&&<CalculatorStructuresArea337 expression={t} methodKey={m} label={caption} value={v} point={snapshot} hebrew={info.hebrewApplicable}
   open={state.structure} onOpen={structure=>patch({structure})} onVerse={verse=>{edit(verse);patch({structure:true})}} canonical={regularValue} locked={locked}/>}
  </div>
 }
