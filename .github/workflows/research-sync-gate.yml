@@ -19,6 +19,8 @@ on:
       - 'supabase/proposed/journeys-14a-337/**'
       - 'test/journeys-14a-db-337.test.mjs'
       - 'test/journeys-cloud-2029.test.mjs'
+      - 'supabase/proposed/journeys-14a-337-station-gate/**'
+      - 'test/journeys-station-gate-*.test.mjs'
       - 'test/helpers/journeys14aLab2029.mjs'
       - 'src/lib/journeys2029/**'
       - 'src/components/journeys2029/**'
@@ -69,6 +71,8 @@ jobs:
         run: node --test test/journeys-14a-db-337.test.mjs
       - name: Journeys in the cloud (two devices, one account, on the same disposable PostgreSQL; the life journey refused)
         run: node --test test/journeys-cloud-2029.test.mjs
+      - name: Journeys station gate (alone and on top of 14a; what may stand in a public journey)
+        run: node --test test/journeys-station-gate-db-337.test.mjs test/journeys-station-gate-on-14a-337.test.mjs
       - name: Journeys foundation (package 14 stage 1) - one station model, the studio, the source gate, the life journey kept apart
         run: node --test test/journeys-studio-2029.test.mjs test/journeys-pick-2029.test.mjs test/journeys-path-2029.test.mjs
       - name: Install isolated mounted-provider test helper (no package/lockfile change)
