@@ -1,3 +1,4 @@
+import { useEssenceLook } from "../../lib/essencePreview2029.js";
 import "./royal2029.css";
 import RoyalShellBar2029 from "./RoyalShellBar2029.jsx";
 export {shellReady} from "./royalShellPreview2029.js";
@@ -458,7 +459,7 @@ export default function RoyalSkin({children,closeGate,openNumber,...props}){
  },[closeGate])
  // The new art, only where src/lib/royalArtRooms2029.js connects it. No room is connected today, so nothing loads and nothing changes.
  const {pathname,search}=props.location,room=motion.attributes?.["data-room"]
- const {parts,kit}=royalArtFor2029(pathname,room,OWNER_REVIEW&&search)
+ const {parts,kit}=royalArtFor2029(pathname,room,useEssenceLook()==="essence"?"art=essence":OWNER_REVIEW&&search)
  useLayoutEffect(()=>{
   if(!parts)return
   const root=document.querySelector(".sod29-root"),art=import("./royalArt2029.js")

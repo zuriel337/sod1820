@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-light="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow">
+<title>הארמון: היום מול Royal Essence</title>
+<style>
+@font-face{font-family:Rubik;src:url(/fonts/Rubik-Hebrew-Common.woff2) format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:RubikL;src:url(/fonts/Rubik-Latin.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{--ground:#050b1b;--ink:#eef2fb;--soft:#aab6d3;--gold:#e9bd62;--gold-deep:#8d5b1b;--thread:rgba(233,189,98,.42);--on:linear-gradient(180deg,#2f57b4,#1a3787)}
+[data-light=light]{--ground:#eef3fb;--ink:#13254c;--soft:#4b5c80;--gold:#7d5110;--thread:rgba(141,91,27,.42)}
+[data-light=parchment]{--ground:#f3ead7;--ink:#33230f;--soft:#6a553a;--gold:#7a4d10;--thread:rgba(141,91,27,.45)}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--ground);color:var(--ink);font:500 15px/1.4 Rubik,RubikL,"Noto Sans Hebrew",sans-serif;overflow:hidden}
+header{display:grid;gap:2px;justify-items:center;padding:8px 12px 4px;border-bottom:1px solid var(--thread)}
+h1{margin:0;font-size:18px;font-weight:700;color:var(--gold);text-align:center;text-wrap:balance}
+.top{display:flex;align-items:center;justify-content:center;gap:4px 12px;max-width:100%}
+#marks{color:var(--gold)}#marks[aria-pressed=true]{color:#fff}
+nav{display:flex;gap:2px;max-width:100%;overflow-x:auto;scrollbar-width:none;padding-inline:4px}nav::-webkit-scrollbar{display:none}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px;max-width:100%}
+.set{display:flex;align-items:center;gap:2px}
+button,a{font:inherit;color:inherit;background:none;border:0;border-radius:999px;min-height:44px;padding:0 13px;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button:hover,a:hover{color:var(--gold)}
+button[aria-pressed=true]{background:var(--on);color:#fff;box-shadow:inset 0 0 0 1px rgba(233,189,98,.7);min-height:36px;margin-block:4px}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+#note{margin:0;color:var(--soft);font-size:13px;text-align:center}
+main{min-height:0;display:flex;justify-content:center;gap:clamp(10px,3vw,48px);padding:10px clamp(0px,2vw,28px) 0}
+figure{margin:0;min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);justify-items:center;gap:4px}
+figcaption{display:flex;align-items:center;gap:4px;font-weight:600}
+figcaption a{font-weight:400;font-size:13px;color:var(--soft);min-height:36px}
+.glass{position:relative;overflow:hidden;background:var(--ground);border-radius:14px 14px 0 0;box-shadow:0 0 0 1px var(--thread),0 18px 50px rgba(0,0,0,.35)}
+iframe{position:absolute;inset:0 auto auto 0;border:0;transform-origin:0 0;background:var(--ground)}
+body.one main{padding-inline:0;gap:0}body.one figure{width:100%}body.one .glass{border-radius:0}
+[hidden]{display:none!important}
+@media(max-width:760px){h1{font-size:16px}header{padding-block:4px 0}#note{font-size:12px;padding-bottom:3px}#note:not(.told){display:none}.row{gap:0}.row button{padding-inline:8px;font-size:14px}#marks{padding-inline:8px;font-size:14px}button,a{padding-inline:10px}figcaption{display:none}main{padding-top:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>הארמון: היום מול Royal Essence</h1><button type="button" id="marks" aria-pressed="false">מה השתנה כאן?</button></div>
+  <nav aria-label="חדרים" id="rooms"></nav>
+  <div class="row">
+    <div class="set" role="group" aria-label="מראה" id="looks"></div>
+    <div class="set" role="group" aria-label="תאורה" id="lights"></div>
+    <div class="set" role="group" aria-label="מסך" id="sizes"></div>
+  </div>
+  <p id="note" role="status"></p>
+</header>
+<main></main>
+<script>
+const ROOMS=[["בית","/"],["היכל","/heichal"],["דף המספר","/number/1820"],["מחשבון","/gematria"],["צופן","/code"],["העולם","/world"],["נושא","/topic/1237"],["ספרים","/books"],["קהילה","/community"],["סטטיסטיקה","/stats"],["פוסטים","/posts"],["פוסט","/post/flydubai-fz1073-363-14000-remzei-geula"],["אור הגאולה","/or-geula"],["גלריה","/gallery"],["ציר הזמן","/timeline"],["צור קשר","/contact"],["מדליונים, מסע והמתנה","parts"]];
+const PARTS="/essence-parts/index.html#/start",$=id=>document.getElementById(id),wide=()=>innerWidth>=1000;
+const at={room:"/",look:wide()?"both":"essence",light:localStorage.getItem("sod2029:theme-preset")||"dark",size:wide()?"desktop":"phone"};
+const SIZE={phone:[390,844],desktop:[1440,900]},NAME={today:"היום",essence:"Royal Essence"};
+const choices=(id,list,key,pick)=>{const box=$(id);box.replaceChildren(...list().map(([value,label])=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.setAttribute("aria-pressed",String(at[key]===value));b.onclick=()=>pick(value);return b}))};
+function controls(){
+  choices("rooms",()=>ROOMS.map(([label,path])=>[path,label]),"room",path=>{at.room=path;controls();build()});
+  choices("looks",()=>[...(wide()?[["both","זה מול זה"]]:[]),["today",NAME.today],["essence",wide()?NAME.essence:"Essence"]],"look",look=>{const one=at.look!=="both"&&look!=="both";at.look=look;controls();one&&at.room!=="parts"?wear(look):build()});
+  choices("lights",()=>[["dark","לילה"],["parchment","קלף"],["light","יום"]],"light",light=>{at.light=light;lamp();controls();build(true)});
+  choices("sizes",()=>[["phone","טלפון"],["desktop","מחשב"]],"size",size=>{at.size=size;controls();build(true)});
+  $("marks").hidden=$("looks").hidden=$("sizes").hidden=at.room==="parts";
+  $("rooms").querySelector("[aria-pressed=true]")?.scrollIntoView({block:"nearest",inline:"center"});
+}
+function lamp(){document.documentElement.dataset.light=at.light;localStorage.setItem("sod2029:theme-preset",at.light);localStorage.setItem("sod2029:theme-preset-seeded","1")}
+const frames=()=>[...document.querySelectorAll("iframe")],inside=frame=>{try{return frame.contentWindow.location.href==="about:blank"?null:frame.contentWindow}catch{return null}};
+function wear(look){const [frame]=frames(),win=frame&&inside(frame);if(!win)return build(true);win.dispatchEvent(new win.CustomEvent("royal-look",{detail:look}));frame.title=NAME[look];figureName(frame,look)}
+function figureName(frame,look){const figure=frame.closest("figure");figure.querySelector("b").textContent=NAME[look];figure.querySelector("a").onclick=event=>{event.preventDefault();const win=inside(frame);window.open(win?win.location.pathname+win.location.search:at.room,"royal-look:"+look+Date.now())}}
+let here="/",leader=null;
+function build(keep){
+  $("marks").setAttribute("aria-pressed","false");say(SAY);
+  const main=document.querySelector("main"),parts=at.room==="parts",path=parts?PARTS:keep===true&&here!=="parts"?here:at.room,looks=parts?["essence"]:at.look==="both"?["today","essence"]:[at.look];
+  here=parts?"parts":path;document.body.classList.toggle("one",looks.length===1&&(parts||!wide()));
+  main.replaceChildren(...looks.map(look=>{
+    const figure=document.createElement("figure"),caption=document.createElement("figcaption"),name=document.createElement("b"),open=document.createElement("a"),glass=document.createElement("div"),frame=document.createElement("iframe");
+    open.href=path;open.textContent="לפתוח במסך מלא";caption.append(name,open);caption.hidden=parts;glass.className="glass";frame.name="royal-look:"+look;frame.title=parts?"מדליונים, מסע והמתנה":NAME[look];frame.src=path;
+    glass.append(frame);figure.append(caption,glass);figureNameLater(frame,look);return figure}));
+  fit();
+}
+const figureNameLater=(frame,look)=>queueMicrotask(()=>figureName(frame,look));
+function fit(){
+  const parts=at.room==="parts",main=document.querySelector("main"),list=frames(),style=getComputedStyle(main),room=main.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)-(parseFloat(style.columnGap)||0)*(list.length-1);
+  for(const frame of list){const glass=frame.parentElement,high=main.getBoundingClientRect().height-parseFloat(style.paddingTop)-(glass.previousElementSibling.offsetHeight?glass.previousElementSibling.offsetHeight+4:0),share=room/list.length;
+    const [w]=parts||at.size==="phone"&&!wide()?[share]:SIZE[at.size],scale=Math.min(1,share/w);
+    glass.style.width=w*scale+"px";glass.style.height=high+"px";frame.style.width=w+"px";frame.style.height=high/scale+"px";frame.style.transform=scale===1?"none":`scale(${scale})`}
+}
+// What changed on this page: the same window is read once in each look, and every part whose paint differs is outlined. Nothing is guessed.
+const PAINT=["color","backgroundImage","backgroundColor","borderTopColor","boxShadow","filter","textShadow","maskImage"],SAY="אותם דפים ואותו תוכן בשני הצדדים. קריאה בלבד: אין כאן התחברות, שמירה או פרסום.";
+const say=(text,told)=>{$("note").textContent=text;$("note").classList.toggle("told",Boolean(told))},wait=ms=>new Promise(done=>setTimeout(done,ms));
+const read=win=>new Map([...win.document.querySelectorAll(".sod29-root *")].map(el=>{const line=[null,"::before","::after"].map(part=>{const css=win.getComputedStyle(el,part);return part&&css.content==="none"?"":PAINT.map(key=>css[key]).join("|")}).join("¦"),box=el.getBoundingClientRect();return[el,[line,Math.round(box.width)+"x"+Math.round(box.height)]]}));
+async function changes(frame){const win=inside(frame);if(!win)return null;const show=async look=>{win.dispatchEvent(new win.CustomEvent("royal-look",{detail:look}));await wait(700)};
+  const now=win.name.includes("today")?"today":"essence";await show("today");const before=read(win);await show("essence");const after=read(win);
+  const parts=[...after].filter(([el,[line,box]])=>before.has(el)&&before.get(el)[0]!==line&&el.getClientRects().length&&(el.checkVisibility?.({opacityProperty:true,visibilityProperty:true})??true)),own=parts.filter(([el])=>!parts.some(([up])=>up!==el&&up.contains(el))).map(([el])=>el),moved=[...after].filter(([el,[,box]])=>before.has(el)&&before.get(el)[1]!==box).map(([el])=>el);
+  if(now==="today")await show("today");return{own,moved}}
+function clear(){for(const frame of frames())inside(frame)?.document.querySelectorAll(".essence-mark").forEach(el=>el.remove());$("marks").setAttribute("aria-pressed","false");say(SAY)}
+$("marks").onclick=async()=>{if($("marks").getAttribute("aria-pressed")==="true")return clear();
+  $("marks").setAttribute("aria-pressed","true");say("משווה את הדף בשני המראות",true);const list=frames(),found=await changes(list.at(-1));if(!found)return clear();const win=inside(list.at(-1)),doc=win.document;
+  for(const el of found.own){const box=el.getBoundingClientRect(),mark=doc.createElement("div");mark.className="essence-mark";mark.style.cssText=`position:absolute;z-index:2147483000;pointer-events:none;border:2px solid #ff5fa2;border-radius:10px;left:${box.left+win.scrollX-4}px;top:${box.top+win.scrollY-4}px;width:${box.width+8}px;height:${box.height+8}px`;doc.body.append(mark);const off=mark.getBoundingClientRect();mark.style.marginInlineStart="0";mark.style.translate=`${box.left-4-off.left}px ${box.top-4-off.top}px`}
+  say(found.own.length?`${found.own.length===1?"חלק אחד מקבל גימור חדש בדף הזה, והוא מסומן.":found.own.length+" חלקים מקבלים גימור חדש בדף הזה, והם מסומנים."} כל השאר נשאר כמו היום.`:"בדף הזה אין עדיין רכיבים משותפים, ולכן הוא זהה להיום.",true)};
+// The two sides move together: the same place on the page, and the same page after a click.
+setInterval(()=>{const list=frames();if(at.room==="parts"||!list.length)return;const wins=list.map(inside);
+  wins.forEach((win,i)=>{if(!win||win.__tied)return;win.__tied=true;for(const kind of["pointerdown","wheel","touchstart","keydown"])win.addEventListener(kind,()=>{leader=list[i]},{passive:true,capture:true});
+    win.addEventListener("scroll",()=>{if(leader!==list[i])return;for(const other of frames())if(other!==list[i]){const to=inside(other);to&&to.scrollTo({top:win.scrollY,behavior:"instant"})}},{passive:true})});
+  const lead=list.indexOf(leader),win=wins[lead<0?0:lead];if(!win)return;const now=win.location.pathname+win.location.search;if(now===here||now==="blank")return;here=now;$("marks").setAttribute("aria-pressed","false");say(SAY);
+  wins.forEach((other,i)=>{if(other&&other!==win&&other.location.pathname+other.location.search!==now)list[i].contentWindow.location.assign(now)})},400);
+let last=wide();addEventListener("resize",()=>{if(wide()!==last){last=wide();at.look=last?"both":"essence";at.size=last?"desktop":"phone";controls();build(true)}else fit()});
+lamp();controls();build();
+</script>
+</body>
+</html>

@@ -1,3 +1,4 @@
+import { useEssenceLook } from "../../lib/essencePreview2029.js";
 import React from "react";
 import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 import { researchPathHref } from "../../lib/research/researchPathRuntime.js";
@@ -10,7 +11,7 @@ export default function NumberPathContinuation2029({ active, selectionLabel, ste
     <p>{selectionLabel}</p>
     <p>{active ? "בחרו ביטוי, שיטה או חיבור נוסף, והוסיפו אותו לאותו מסע." : "אפשר להתחיל כאן מסע, לחזור למקור ולהמשיך לגלות."}</p>
     <div className="sod29-actions">
-      <button type="button" className="sod29-action primary" onClick={onContinue}><NavigationIcon2029 name="journey" size={18} /> {active ? "הוסף את הבחירה למסע" : "התחל מסע מהבחירה"}</button>
+      <button type="button" className="sod29-action primary" onClick={onContinue}>{useEssenceLook() === "essence" ? <NavigationIcon2029 name="journey" size={18} /> : null} {active ? "הוסף את הבחירה למסע" : "התחל מסע מהבחירה"}</button>
       <button type="button" className="sod29-action" onClick={onWorkspace}>שמירה וחידוש</button>
       {onSourceReturn ? <button type="button" className="sod29-action" onClick={onSourceReturn}><NavigationIcon2029 name="back" size={18} /> חזרה למקור שנבחר בטופיק</button> : null}
     </div>

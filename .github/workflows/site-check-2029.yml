@@ -57,33 +57,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-      - name: Install Chromium (1.64.1, the version the ELS browser gates use)
+      # PREVIEW BRANCH ONLY, never merged: the built preview on this runner, every room as a guest in both looks. The live site is not opened.
+      - run: npm ci --no-audit --no-fund
+      - name: Install Chromium (1.64.1)
         run: |
           npm install --no-save --no-audit --no-fund playwright@1.64.1
           npx playwright install --with-deps chromium
-      - name: Prove that a check is not counted as a visit (loopback only, before the live site is opened)
-        run: node --test test/site-check-measurement-isolation-337.browser.mjs
-      - name: Check the site as a guest
+      - name: Build the preview
         env:
-          SITE_CHECK_PATHS: ${{ inputs.paths }}   # read by the script and validated there; never expanded into the shell
-          SITE_CHECK_MOBILE_ONLY: ${{ inputs.mobile_only }}
-          SITE_CHECK_POST_SOURCES: ${{ inputs.post_sources }}
-        run: |
-          set +e
-          sudo apt-get install -y --no-install-recommends xvfb >/dev/null
-          SITE_CHECK_HEADED=1 xvfb-run -a node scripts/check-site-2029.mjs 2>&1 | tee site-check.log
-          code=${PIPESTATUS[0]}
-          {
-            echo '### בדיקת האתר כאורח'
-            echo '```'
-            grep -E '^(PASS|FAIL|EDGE|BLOCKED_AT_EDGE|MOBILE|SOURCES)' site-check.log
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-          exit $code
+          VITE_ROYAL_FOUNDATION_PREVIEW: "true"
+          VITE_ELS_UNIFIED_WORKSPACE: "true"
+        run: node scripts/build-public-reading-production.mjs
+      - name: Photograph every room in both looks
+        run: node scripts/essence-preview-look.mjs
       - uses: actions/upload-artifact@v4
-        if: ${{ always() && inputs.paths != '' && !inputs.mobile_only }}
+        if: ${{ always() }}
         with:
-          name: published-post-acceptance-${{ github.sha }}
-          path: published-post-acceptance/
-          if-no-files-found: ignore
-          retention-days: 14
+          name: essence-look
+          path: essence-look/
+          retention-days: 1

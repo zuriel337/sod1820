@@ -281,10 +281,16 @@ function installPublicReadingWorker(policy) {
   self.addEventListener("fetch", event => {
     const req = event.request, url = new URL(req.url);
     const rpc = /^\/rest\/v1\/rpc\/([a-z_][a-z0-9_]*)$/.exec(url.pathname)?.[1];
+    // PREVIEW BRANCH ONLY, never merged: the comparison is read as a guest and changes nothing. No sign-in, no message, like, save, upload, sign-up or count leaves this window.
+    if (url.origin === authOrigin && !safeMethods.has(req.method) && (/^\/(?:auth|storage)\//.test(url.pathname) || url.pathname.startsWith("/rest/v1/") && !rpc
+      || /^\/functions\/v1\/(?:newsletter|contact|openweb|push|opening)/.test(url.pathname)
+      || /^(?:account_link|add_|admin_|ai_signal|approve_|award_|claim_|contributors_claim|delete_|discovery_event_mark|dm_send|edit_|feature_|follow_subject_toggle|increment_|ingest_|journey_classic_seed|lang_link_(?:add|review)|link_|log_|mark_|merge_|moderate_|notification_prefs_guest_save|pin_|promote_|propose_|push_|rd_(?:add|update)|record_|reject_|remove_|rename_|request_|research_state_apply|save_|self_publish|set_|studio_(?:delete|upsert)|toggle_|track_|unlink_|update_|watch_toggle|community_(?:edit|delete|guest|net|anchor_merge|presence_ping|tree_hint_set|resolve)|fn_(?:create|get_or_create|log|redeem|remove|research_path|reverse_family|revoke|upsert))/.test(rpc || ""))) {
+      event.respondWith(Promise.resolve(denied())); return;
+    }
     // Google Analytics 4 measurement is NOT restricted (ZURIEL, 10.11.2026: no blocking on the 2029 public site; nothing here is secret).
     // Every GA4 transport host and collection path passes straight through to the network: no event, parameter, page-title or referrer
     // validation, and no method denial. Only the GA4 collection hosts below are exempt from the read-only POST rule; nothing else is.
-    if (isGoogleAnalyticsRequest(url)) return;
+    if (isGoogleAnalyticsRequest(url) || isMarketingRequest(url)) { event.respondWith(Promise.resolve(denied())); return; } // PREVIEW BRANCH ONLY: a comparison is not a visit
     if (isMarketingRequest(url)) return;
     if (url.origin === self.location.origin && ["/api/ga-insights", "/api/vercel-insights", "/api/search-console"].includes(url.pathname)) {
       event.respondWith((async () => {
