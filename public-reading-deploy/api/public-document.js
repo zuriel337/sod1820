@@ -283,7 +283,7 @@ export function publicReadingDocumentHandler({ authorized = deploymentAuthorized
       const words = status === 200 && !closed && !admittedPost ? withFirstWords2029(firstDocument.html, firstWordsHtml2029(admittedWords || await Promise.race([wordsRead, new Promise(resolve => setTimeout(resolve, firstWordsGraceMs2029(metadataPath), null))]) || numberWordsInFlight2029(metadataPath, search) || firstWordsStaticFacts2029(metadataPath))) : { html: firstDocument.html, state: "not-eligible" };
       res.setHeader("X-Sod-First-Words", words.state);
       // The Home's own code is fetched with its document (route-preload.js); every other document drops the hint list.
-      const html = mergeProductionDocumentMetadata(withRoutePreloads2029(words.html, { path, status }), metadata, { noindex });
+      const html = mergeProductionDocumentMetadata(withRoutePreloads2029(words.html, { path, status, search }), metadata, { noindex });
       if (temporarilyClosed) { status = 503; res.setHeader("Retry-After", String(PUBLIC_TEMPORARILY_CLOSED_RETRY_AFTER)); }
       const robots = html.match(/<meta\b[^>]*name=["']robots["'][^>]*content=["']([^"']+)/i)?.[1];
       if (!robots) throw new Error("public_robots_unavailable");
