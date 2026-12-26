@@ -35,6 +35,8 @@ export function publishedCiphers(read = null, now = Date.now()) {
 export const gaugeReaders2029 = Object.freeze({
   pulse: () => readResearchPulse(168),
   today: () => readResearchPulse(24),
+  reality: () => import("./structurePreview337.js").then(m => m.REALITY_ANSWER),   // PREVIEW ONLY: the place of the reader that waits for approval
+  wall: () => import("./structurePreview337.js").then(m => m.WALL_ANSWER),         // PREVIEW ONLY: examples, not searches
   trends: () => readResearchPulse(TREND_HOURS),
   words: () => latestWords(),
   ciphers: () => publishedCiphers(),

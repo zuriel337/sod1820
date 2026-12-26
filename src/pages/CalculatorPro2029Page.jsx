@@ -8,7 +8,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState, useLayoutEffe
 import { Link, Navigate, useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import Sod2029Shell, { use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
-import SectionPulseSlot2029 from "../components/experience2029/SectionPulseSlot2029.jsx";
+import RoyalGaugeSlot2029, { gaugeDrawing } from "../components/gauges2029/RoyalGaugeSlot2029.jsx";
+import PublicResearchNote337 from "../components/gematria2029/PublicResearchNote337.jsx";
 import ShareActions from "../components/ShareActions.jsx";
 import { FINDING_NOT_SENT, findingCardUrl, findingShareMessage } from "../lib/share.js";
 import MethodLens2029 from "../components/gematria2029/MethodLens2029.jsx";
@@ -57,6 +58,7 @@ const EXAMPLES = Object.freeze(["אהבה", "משיח", "David"]);
 const CORE_FAMILY_KEY = "base";
 // Methods this calculator does not show (ZURIEL 21.11.2026: "סידורי"). The engine and the registry keep them; a link that names one opens on
 // the default method instead (the existing fallback when a method is not among the rows).
+const WallLine337 = gaugeDrawing(() => import("../components/gauges2029/SearchWall337.jsx"));
 const DIAMOND = import.meta.env.VITE_ROYAL_FOUNDATION_PREVIEW === "true";
 const SharePanel = React.lazy(()=>import("../components/experience2029/MorePanel2029.jsx"));
 const DiamondCalculator = DIAMOND ? React.lazy(()=>import("../components/gematria2029/CalculatorDiamond2029.jsx")) : null;
@@ -728,15 +730,17 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
     </section>
   ) : null;
 
-  const words = (
+  const words = (<>
       <CalculatorWordsBar2029
-        trailing={<SectionPulseSlot2029 inline weekly section="calculator" />}
+        trailing={<RoyalGaugeSlot2029 inline screen="calculator" />}
         currentExpression={info.expression}
         onPick={(word, kind) => {
           emit("calculator_2029", "words_bar_pick", { props: { surface: "professional", kind } });
           fillExample(word);
         }}
       />
+      {quick ? null : <RoyalGaugeSlot2029 screen="calculator" drawing={WallLine337} kinds={["calc", "phrase"]} />}
+      <PublicResearchNote337 /></>
   );
   function navigateNumber(expression,methodKey,resultValue){
     const method=methodByKey.get(methodKey);

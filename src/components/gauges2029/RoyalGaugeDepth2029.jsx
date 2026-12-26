@@ -9,6 +9,7 @@ import { israelHour } from "./RoyalGaugeTop2029.jsx";
 import { gaugeNote, gaugeSentence, he } from "./gaugeModels2029.js";
 import { isAnon, onAnonChange } from "../../lib/privacy.js";
 import { numberExpressionFocusHref } from "../../lib/research/numberExpressionFocus.js";
+import { AwakeRows } from "./Awake2029.jsx";
 import "./royalGauges2029.css";
 
 const Hall = lazy(() => import("./StagesHall3D2029.jsx"));
@@ -24,14 +25,14 @@ export default function RoyalGaugeDepth2029({ screen, facts: given, forms, first
   return <RoyalSheet2029 titleId="rg29-title" onClose={onClose} data-sheet="gauge">
     <h2 id="rg29-title">{title}</h2>
     {forms.length > 1 ? <div className="rg29 rg29-tabs" role="group" aria-label="איך להציג">{forms.map(g => <button key={g.id} type="button" className="rg29-tab" aria-pressed={g.id === form} onClick={() => { setForm(g.id); setHall(false); }}>{g.name}</button>)}</div> : null}
-    <figure className="rg29 rg29-panel">
+    {form === "awake" ? <AwakeRows awake={facts.awake} onGo={onClose} /> : <figure className="rg29 rg29-panel">
       {hall && can3D ? <Suspense fallback={<RoyalGauge2029 form="stages" facts={facts} />}><Hall facts={facts} fallback={<RoyalGauge2029 form="stages" facts={facts} />} /></Suspense> : <RoyalGauge2029 key={form} form={form} facts={facts} hour={form === "clock" ? israelHour() : null} />}
       <figcaption>{form === "states" || hall ? <span className="sr-only">{gaugeSentence(form, facts)}</span> : <b>{gaugeSentence(form, facts)}</b>}<span>{gaugeNote(form, facts)}</span></figcaption>
-    </figure>
+    </figure>}
     {asked(form).map(([name, list]) => <div key={name} className="rg29 rg29-pick" role="group" aria-label={`${name} שנחקרים עכשיו`}>{list.slice(0, 15).map(x => <Link key={x.phrase || x.n} to={x.phrase ? numberExpressionFocusHref(x.value, { expression: x.phrase }) : `/number/${x.n}`} onClick={onClose}>{x.phrase ? <span>{x.phrase}</span> : null} <bdi>{he(x.phrase ? x.value : x.n)}</bdi>{x.turn ? <i data-turn={x.turn} role="img" aria-label={x.turn > 0 ? "בעלייה" : "בירידה"} /> : null}</Link>)}</div>)}
     {["trends", "searches", "people"].includes(form) && hidden ? <p className="rg29 rg29-aside" role="status">מחקר פרטי פעיל. מה שמחפשים עכשיו אינו נכלל כאן.</p> : null}
     {form === "word" ? <div className="rg29 rg29-pick" role="group" aria-label="גימטריות אחרונות">{facts.words.map(w => <button key={w.phrase} type="button" aria-pressed={w.phrase === facts.word.phrase} onClick={() => setWord(w)}><span>{w.phrase}</span> <bdi>{he(w.value)}</bdi></button>)}</div> : null}
-    {facts.aside && form !== "word" ? <p className="rg29 rg29-aside">{facts.aside.els ? <span><bdi>{he(facts.aside.els.value)}</bdi> {facts.aside.els.label} השבוע</span> : null}
+    {facts.aside && form !== "word" && form !== "awake" ? <p className="rg29 rg29-aside">{facts.aside.els ? <span><bdi>{he(facts.aside.els.value)}</bdi> {facts.aside.els.label} השבוע</span> : null}
       {facts.aside.numbers.length ? <span>נפתחו לאחרונה {facts.aside.numbers.map(n => <Link key={n} to={`/number/${n}`} onClick={onClose}>{he(n)}</Link>)}</span> : null}
       {facts.activity?.latestAt ? <span>פעילות אחרונה {recordTimeLabel(facts.activity.latestAt, "relative")}</span> : null}</p> : null}
     <div className="rg29-doors">

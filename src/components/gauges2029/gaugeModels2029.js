@@ -3,6 +3,7 @@
 // A part without data is null and its gauge is not offered: never a zero that nobody measured, never a trend that nobody compared.
 import { pulseUsable, recentNumbers2029 } from "../../lib/researchPulse2029.js";
 import { BEHAVIOUR_FLOOR, halfWeekTrends } from "../../lib/weeklyTrend2029.js";
+import { AWAKE_NOTE, awakeFacts, awakeOf, awakeSentence, awakeWhy, wallFacts } from "./awake2029.js";
 import { GEM } from "../../lib/gematriaCore.js";
 import { isRegularMethodIdentity } from "../../lib/research/methodIdentity.js";
 
@@ -146,7 +147,10 @@ export function nowMeasures(f, stream = {}) {
   const T = f?.trends, asked = T ? (T.numbers.length ? T.numbers : T.phrases) : [], top = asked[0], up = T ? [...T.numbers, ...T.phrases].filter(x => x.turn > 0 && x !== top) : [];
   const alone = top && asked.filter(x => x.place === 1).length === 1, h = f?.activity?.halves, a = f?.added, turn = x => (x.turn > 0 ? "בעלייה מהשבוע שעבר" : x.turn < 0 ? "בירידה מהשבוע שעבר" : "בשבועיים האחרונים");
   const figure = x => (x.phrase ? x.value : x.n), one = (id, name, form, value, label, under, more = {}) => ({ id, name, form, value, label, under, press: { depth: id }, ...more });
+  const W = f?.awake?.list || [], shown = f?.wall ? f.wall.rows.filter(r => r.term).slice(0, 3).map(r => r.term) : [], awake = (x, id, name) => x && one(id, name, "awake", x.n, "מתעורר במציאות", awakeWhy(x), { leadAwake: x, press: { depth: "awake" } });
   const research = [
+    awake(W[0], "awake", "מתעוררים במציאות"), awake(W[1], "awake2", "עוד מספר מתעורר"),
+    shown.length && { id: "wall", name: "קיר החיפושים", form: "searches", value: null, label: "קיר החיפושים", under: `${f.wall.sample ? "לדוגמה: " : ""}${shown.join(", ")}`, press: { href: "/stats#wall" } },
     top && one("trends", "נחקרים", "trends", figure(top), alone ? "הנחקר ביותר" : "נחקר עכשיו", top.phrase ? `${top.phrase}, ${turn(top)}` : turn(top), { lead: top }),
     f?.searches && one("searches", "חיפושים", "searches", f.searches.total, "חיפושים השבוע", `${he(f.searches.calc.value)} במחשבונים ו־${he(f.searches.els.value)} בצופן`),
     up[0] && one("rising", "עולים", "trends", figure(up[0]), "בעלייה", up.length > 1 ? `ואחריו ${up.slice(1, 4).map(trendName).join(", ")}` : up[0].phrase || "מול השבוע שלפניו", { lead: up[0], press: { depth: "trends" } }),
@@ -166,7 +170,8 @@ export function nowMeasures(f, stream = {}) {
 export const PEOPLE_LIGHTS = 150;
 /** Which gauges have something true to show, in the order the screen asks for them (its own gauge first). */
 export const GAUGE_FORMS = Object.freeze([
-  { id: "trends", name: "מה חוקרים", needs: f => f.trends },
+  { id: "awake", name: "מתעוררים במציאות", needs: f => f.awake },
+  { id: "trends", name: "הנחקרים ביותר", needs: f => f.trends },
   { id: "searches", name: "חיפושים", needs: f => f.searches },
   { id: "word", name: "גימטריות אחרונות", needs: f => f.words },
   { id: "people", name: "חוקרים", needs: f => f.people },
@@ -186,17 +191,17 @@ export const formsFor = (facts, allowed = GAUGE_FORMS.map(g => g.id)) => [...new
 /** The canonical seat of every gauge: what stands at the top of a screen, and what opens behind it. `reads` answer the top line; `more` is read only when it is opened.
  *  The site as a whole speaks first about its searches. The rhythm of the community leads only in the community. */
 export const GAUGE_SCREENS = Object.freeze({
-  calculator: { top: "trends", deep: ["figure", "trend", "searches"], activity: "computes", reads: ["pulse", "trends"], more: ["today"] },
-  number: { top: "ring", deep: ["stages", "states", "trend", "trends"], reads: ["findings", "list", "trends"], scope: "number" },
-  els: { top: "figure", deep: ["trends", "searches"], activity: "els_searches", reads: ["pulse", "trends"], more: ["today"] },
-  home: { top: "trends", stage: ["trends", "searches", "people", "total"], deep: ["searches", "people", "total", "trend", "word", "stages"], activity: "computes", reads: ["pulse", "trends", "words"], more: ["today", "findings"], scope: "all" },
-  now: { top: "trends", stage: ["searches", "people", "total"], deep: ["searches", "people", "total", "trend", "word"], activity: "computes", reads: ["pulse", "trends"], more: ["today", "words"] },
-  world: { top: "stages", deep: ["states", "ring", "trends"], reads: ["findings", "trends"], scope: "all" },
+  calculator: { top: "awake", deep: ["trends", "figure", "trend", "searches"], activity: "computes", reads: ["reality", "wall", "pulse", "trends"], more: ["today"] },
+  number: { top: "ring", deep: ["stages", "states", "trend", "trends"], reads: ["reality", "findings", "list", "trends"], scope: "number" },
+  els: { top: "awake", deep: ["figure", "trends", "searches"], activity: "els_searches", reads: ["reality", "wall", "pulse", "trends"], more: ["today"] },
+  home: { top: "awake", stage: ["awake"], deep: ["trends", "searches", "people", "total", "trend", "word", "stages"], activity: "computes", reads: ["reality", "wall", "pulse", "trends", "words"], more: ["today", "findings"], scope: "all" },
+  now: { top: "awake", stage: ["searches", "people", "total"], deep: ["trends", "searches", "people", "total", "trend", "word"], activity: "computes", reads: ["reality", "wall", "pulse", "trends"], more: ["today", "words"] },
+  world: { top: "stages", deep: ["awake", "states", "ring", "trends"], reads: ["reality", "findings", "trends"], scope: "all" },
   heichal: { top: "trends", deep: ["searches", "people"], reads: ["trends"], more: ["pulse", "today"] },
   community: { top: "clock", deep: ["week", "pulse"], reads: ["rhythm"] },
   researcher: { top: "stages", deep: ["states", "ring"], reads: ["findings"], scope: "researcher" },
   ciphers: { top: "leaps", deep: [], reads: ["ciphers"] },   // the board under the work of /code
-  stats: { top: "searches", deep: ["people", "total", "trends", "stages", "states", "clock", "week", "pulse"], activity: "computes", reads: ["pulse", "trends"], later: ["findings", "rhythm"], more: ["today"], scope: "all" },
+  stats: { top: "awake", deep: ["searches", "people", "total", "trends", "stages", "states", "clock", "week", "pulse"], activity: "computes", reads: ["reality", "wall", "pulse", "trends"], later: ["findings", "rhythm"], more: ["today"], scope: "all" },
 });
 
 /** What a stage needs beyond the reads of its screen: read only when that scene is the one that was drawn by lot. */
@@ -223,10 +228,11 @@ export function pulseAside(pulse) {
   const numbers = recentNumbers2029(Array.isArray(pulse.numbers) ? pulse.numbers : []).map(x => x?.n).filter(n => Number.isSafeInteger(n) && n > 0).slice(0, 6), els = activityFacts(pulse, "els_searches");
   return numbers.length || els ? { numbers, els: searchFacts(pulse) ? null : els } : null;
 }
-export function gaugeFacts({ screen, pulse = null, findings = null, list = null, rhythm = null, today = null, words = null, trends = null, ciphers = null, value = null, now = null }) {
+export function gaugeFacts({ screen, pulse = null, findings = null, list = null, rhythm = null, today = null, words = null, trends = null, ciphers = null, reality = null, wall = null, value = null, now = null }) {
   const spec = GAUGE_SCREENS[screen], days = dayFacts(rhythm);
   const latest = wordFacts(words), asked = trendFacts(trends);
-  return { ciphers, trends: asked, own: screen === "number" ? trendPlace(asked, value) : null, searches: searchFacts(pulse, today), people: peopleFacts(pulse), total: totalFacts(pulse), words: latest, word: latest?.[0] || null, activity: spec?.activity ? activityFacts(pulse, spec.activity) : null, added: addedFacts(pulse), findings: findingFacts(findings), days, week: weekFacts(days), clock: clockFacts(rhythm), months: monthFacts(list, now),
+  const awake = awakeFacts(reality);
+  return { awake, ownAwake: screen === "number" ? awakeOf(awake, value) : null, wall: wallFacts(wall), ciphers, trends: asked, own: screen === "number" ? trendPlace(asked, value) : null, searches: searchFacts(pulse, today), people: peopleFacts(pulse), total: totalFacts(pulse), words: latest, word: latest?.[0] || null, activity: spec?.activity ? activityFacts(pulse, spec.activity) : null, added: addedFacts(pulse), findings: findingFacts(findings), days, week: weekFacts(days), clock: clockFacts(rhythm), months: monthFacts(list, now),
     aside: spec?.reads.includes("pulse") && spec.activity === "computes" ? pulseAside(pulse) : null };
 }
 
@@ -235,6 +241,7 @@ const pct = (a, b) => Math.round(a / b * 100);
 /** One plain sentence per gauge: what a screen reader hears, and what stands under the drawing. */
 export function gaugeSentence(form, f) {
   const x = f.findings, a = f.activity;
+  if (form === "awake") return awakeSentence(f);
   if (form === "trends") {
     if (f.lead) return `${trendName(f.lead)}, בין המספרים והביטויים הנחקרים ביותר ב־14 הימים האחרונים${turnWords(f.lead)}`;
     if (f.own) return `${he(f.own.n)} בין המספרים הנחקרים ביותר ב־14 הימים האחרונים${turnWords(f.own)}`;
@@ -257,6 +264,7 @@ export function gaugeSentence(form, f) {
 }
 /** What is counted, in the reader's words. It stands in the open panel, beside the drawing it explains. */
 export function gaugeNote(form, f) {
+  if (form === "awake") return AWAKE_NOTE;
   if (form === "trends") return `מוצג רק מה שחקרו לפחות ${TREND_FLOOR} מבקרים שונים. הגובה הוא המקום ברשימה, לא כמות. בלי שמות, ובלי מי שבחר במחקר פרטי.${f.trends.phrases.length ? "" : " עוד אין ביטוי שעבר את הסף."}`;
   if (form === "searches") return "כל חישוב במחשבונים וכל חיפוש בצופן נספרים פעם אחת. נספרות פעולות, לא אנשים.";
   if (form === "word") return "כל קרן היא אות, וגובהה לפי ערכה. מוצגים ביטויים מאומתים שפורסמו באתר, מהחדש לישן.";

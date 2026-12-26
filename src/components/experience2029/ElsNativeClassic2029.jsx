@@ -37,7 +37,7 @@ import {
   projectElsGuidedOccurrenceCoverage,
   projectElsGuidedSourceContext,
 } from "../../lib/research/elsAutomaticResearchPlan.js";
-import CalculatorPrivate337 from "../gematria2029/CalculatorPrivate337.jsx";
+import PublicResearchNote337 from "../gematria2029/PublicResearchNote337.jsx";
 import "./royal2029.css";
 import "./elsNativeClassic2029.css";
 // Private search wall (ZURIEL 21.11.2026): loaded on demand; admin-only, never public. Settles in the module.
@@ -2699,7 +2699,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       </div>
       </div>
       </form>
-      <CalculatorPrivate337 />
+      <div className="private337"><PublicResearchNote337 /></div>
       {unifiedWorkspace ? <details className="els29-royal-query-options">
         <summary aria-label="אפשרויות חיפוש"><NavigationIcon2029 name="filter" size={18} /><span>אפשרויות חיפוש</span></summary>
         {!advancedSearchOpen ? scopeControls : null}

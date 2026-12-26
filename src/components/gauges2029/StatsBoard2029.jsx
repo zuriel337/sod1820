@@ -6,6 +6,8 @@ import RoyalGauge2029 from "./RoyalGauges2029.jsx";
 import { useGaugeFacts } from "./useGaugeFacts2029.js";
 import { israelHour } from "./RoyalGaugeTop2029.jsx";
 import CanonicalProgress from "../CanonicalProgress.jsx";
+import { AwakeRows } from "./Awake2029.jsx";
+import { SearchWall337 } from "./SearchWall337.jsx";
 import { gaugeNote, gaugeSentence, he } from "./gaugeModels2029.js";
 import { evaluateS4Capability } from "../../lib/spatial/gpuCapability.js";
 import { isAnon, onAnonChange } from "../../lib/privacy.js";
@@ -44,13 +46,23 @@ function Asked({ trends }) {
 export default function StatsBoard2029({ readers, onState = null }) {
   const { facts, waiting } = useGaugeFacts("stats", { readers, open: true }), [hidden, setHidden] = useState(isAnon), [hall, setHall] = useState(false);
   useEffect(() => onAnonChange(setHidden), []);
-  const f = facts, any = Boolean(f && (f.searches || f.trends || f.findings || f.clock || waiting.length));
+  const f = facts, any = Boolean(f && (f.awake || f.searches || f.trends || f.findings || f.clock || waiting.length));
   useEffect(() => { if (f) onState?.(any ? "ready" : "none"); }, [f, any, onState]);
   if (!any) return null;
   const three = Boolean(f.findings) && evaluateS4Capability().ok, stages = <RoyalGauge2029 form="stages" facts={f} />;
   return <div className="rg29 sb337">
-    {f.searches ? <section className="sb337-band is-lead" aria-labelledby="sb337-search">
-      <h2 id="sb337-search">מה מחפשים בארמון</h2>
+    {f.awake ? <section className="sb337-band is-lead" aria-labelledby="sb337-awake">
+      <h2 id="sb337-awake">דופק המציאות<small>המספרים שמתעוררים עכשיו באירועים, בצפנים ובמחקר</small></h2>
+      <AwakeRows awake={f.awake} />
+      <Doors><Link to="/reality">לזרם המציאות</Link><Link to="/world">לעולם ולעץ</Link></Doors>
+    </section> : null}
+    {f.wall ? <section className="sb337-band" id="wall" aria-labelledby="sb337-wall">
+      <h2 id="sb337-wall">קיר החיפושים החיים<small>מה מחפשים עכשיו בארמון</small></h2>
+      <SearchWall337 wall={f.wall} />
+      {hidden ? <p className="sb337-private" role="status">מחקר פרטי פעיל. מה שמחפשים עכשיו אינו עולה לקיר.</p> : null}
+    </section> : null}
+    {f.searches ? <section className="sb337-band" aria-labelledby="sb337-search">
+      <h2 id="sb337-search">כמה מחפשים בארמון<small>כמות בלבד, בלי תוכן החיפוש</small></h2>
       <Gauge form="searches" facts={f} high={330} />
       <div className="sb337-side">
         {f.people ? <Gauge form="people" facts={f} high={250} /> : null}
@@ -60,7 +72,7 @@ export default function StatsBoard2029({ readers, onState = null }) {
       {hidden ? <p className="sb337-private" role="status">מחקר פרטי פעיל. מה שמחפשים עכשיו אינו נכלל כאן.</p> : null}
     </section> : null}
     {f.trends ? <section className="sb337-band" aria-labelledby="sb337-asked">
-      <h2 id="sb337-asked">מה חוקרים עכשיו</h2>
+      <h2 id="sb337-asked">הנחקרים ביותר<small>פופולריות: מה חיפשו הרבה, לא מה שהתעורר במציאות</small></h2>
       <Gauge form="trends" facts={f} high={250} />
       <Asked trends={f.trends} />
     </section> : null}

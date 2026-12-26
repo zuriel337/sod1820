@@ -1,4 +1,4 @@
-import RoyalGaugeSlot2029 from "../gauges2029/RoyalGaugeSlot2029.jsx";
+import RoyalGaugeSlot2029, { gaugeDrawing } from "../gauges2029/RoyalGaugeSlot2029.jsx";
 import { OWNER_HALL } from "../../lib/publicLaunch2029.js";
 import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 // "הבית החי" (ZURIEL 4.12.2026, round 5): the living Home, built on the existing Home data and components. It is rendered by HomeComposition2029 in place of the
@@ -28,6 +28,7 @@ import {
 } from "../../lib/research/homeLiving2029Model.js";
 import "./homeLiving2029.css";
 
+const WallLine337 = gaugeDrawing(() => import("../gauges2029/SearchWall337.jsx"));
 const RoyalSheet2029 = lazy(() => import("./RoyalSheet2029.jsx"));
 const HomeFeaturedPost2029 = lazy(() => import("./HomeFeaturedPost2029.jsx"));
 const LatestCipherRowSlot2029 = lazy(() => import("./LatestCipherRowSlot2029.jsx"));
@@ -633,6 +634,7 @@ function shortFront337(series, feed, updates, resume, navigate, ready, worldOpen
    h('div',{className:'seek337',children:h(HomeSearch2029,{onNavigate:navigate})}),
    // ZURIEL 25.12.2026: the gauge is not at the head of the Home. It stands under the search: what was searched, and the latest gematrias.
    h(RoyalGaugeSlot2029,{screen:'home'}),
+   h(RoyalGaugeSlot2029,{screen:'home',drawing:WallLine337,height:44}),
    updates,
    h(Near337,{id:'home-dimension-five',children:h(Five337,{surface:'home',category337:category})}),
    orGeulaOpen&&h(Near337,{id:'home-or-geula',children:h(HomeStories337,{entry:'home'})}),

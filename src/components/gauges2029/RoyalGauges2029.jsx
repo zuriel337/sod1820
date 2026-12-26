@@ -27,6 +27,14 @@ export function TrendsGauge({ facts, size, wide }) {
   </Svg>;
 }
 
+/** A number that is awake: ninety days on one hairline, today on the left as the page is read. The rows of the panel say the rest in words. */
+export function AwakeGauge({ facts, size, wide }) {
+  const line = size === "line", x = facts.leadAwake || facts.ownAwake || facts.awake.list[0], W = line ? 62 : Math.min(wide, 560), H = line ? 36 : 120, pad = line ? 5 : 22, y = line ? 25 : 84, foot = i => pad + (i / facts.awake.span) * (W - pad * 2);
+  const top = m => y - (m.ago < 30 ? (line ? 15 : 46) : line ? 8 : 24);
+  return <Svg w={W} h={H}><path d={`M${pad - 3},${y}H${W - pad + 3}`} className="rg29-branch" />
+    {x.marks.map(m => <g key={m.ago + m.kind}><line x1={foot(m.ago)} x2={foot(m.ago)} y1={y} y2={top(m)} className={m.ago < 30 ? "rg29-crown" : "rg29-pole"} strokeWidth={line ? 1.6 : 3} /><Bead x={foot(m.ago)} y={top(m)} r={line ? 1.5 : 4} beat={!line && m.ago < 30} /></g>)}</Svg>;
+}
+
 /** 0 · The arc of the searches: gold for the calculators, sapphire for the cipher, one half circle for the week. It is read from the right, like the page. */
 export function SearchesGauge({ facts, size, wide }) {
   const id = useId(), line = size === "line", { calc, els, total } = facts.searches, W = line ? 62 : Math.min(wide, 460), w = line ? 5.5 : 20, r = line ? 27 : W / 2 - 34, c = W / 2, base = line ? 33 : r + 26, H = line ? 36 : base + 112;
@@ -187,7 +195,7 @@ export function RaysGauge({ facts, size, wide }) {
   </Svg>;
 }
 
-const FORMS = { rays: RaysGauge, trends: TrendsGauge, searches: SearchesGauge, word: WordGauge, people: PeopleGauge, total: TotalGauge, ring: RingGauge, pulse: PulseGauge, trend: TrendGauge, clock: ClockGauge, stages: StagesGauge, figure: FigureGauge, week: WeekGauge, states: StatesGauge };
+const FORMS = { rays: RaysGauge, awake: AwakeGauge, trends: TrendsGauge, searches: SearchesGauge, word: WordGauge, people: PeopleGauge, total: TotalGauge, ring: RingGauge, pulse: PulseGauge, trend: TrendGauge, clock: ClockGauge, stages: StagesGauge, figure: FigureGauge, week: WeekGauge, states: StatesGauge };
 export default function RoyalGauge2029({ form, facts, size = "panel", hour = null }) {
   const Form = FORMS[form], ref = useRef(null), [wide, setWide] = useState(0), panel = size === "panel";
   useLayoutEffect(() => {

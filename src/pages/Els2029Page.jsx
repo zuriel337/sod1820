@@ -1,4 +1,4 @@
-import RoyalGaugeSlot2029 from "../components/gauges2029/RoyalGaugeSlot2029.jsx";
+import RoyalGaugeSlot2029, { gaugeDrawing } from "../components/gauges2029/RoyalGaugeSlot2029.jsx";
 import { captureElsUi } from "../lib/research/elsTelemetryRuntime2029.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
@@ -39,6 +39,7 @@ import { reviewedCipherMatrix } from "../lib/research/cipherPresentationReview.j
 import { inlineMatrixImage } from "../lib/elsMatrixImage.js";
 import { cipherMediaPreview } from "../components/experience2029/elsCipherMedia2029.js";
 import { publicNowMediaHref } from "../lib/research/systemFeedPublicSources2029.js";
+const WallLine337 = gaugeDrawing(() => import("../components/gauges2029/SearchWall337.jsx"));
 
 const clean = (value) => String(value ?? "").trim();
 const ELS_DESCRIPTION = "חפשו דילוגי אותיות, קראו את המקור ושמרו ממצאים להמשך מחקר.";
@@ -559,6 +560,7 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
     description={unifiedWorkspace ? undefined : ELS_DESCRIPTION}
   >
     <RoyalGaugeSlot2029 screen="els" />
+    <RoyalGaugeSlot2029 screen="els" drawing={WallLine337} kinds={["cipher", "verse"]} />
     <div style={{display:"contents"}} onClickCapture={event=>captureElsUi(event,{mode:workspaceMode,isAdmin})} onChangeCapture={event=>captureElsUi(event,{mode:workspaceMode,isAdmin})}>
     {library ? <ElsSavedLibrary2029 view={library === "mine" ? "mine" : "public"}
       onView={showLibrary} onClose={closeLibrary} onOpen={openCipher} workspaceMode={workspaceMode} /> : null}

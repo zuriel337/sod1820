@@ -17,7 +17,7 @@ const kept = () => { try { return sessionStorage.getItem(KEY); } catch { return 
 /** The round starts one measure after the last one that was seen, so another opening of the window is another beginning. */
 export const firstMeasure = (list, last) => { const i = list.findIndex(m => m.id === last); return i < 0 ? 0 : (i + 1) % list.length; };
 
-const Mark = ({ m, facts }) => m.image ? <img className="np337-image" src={m.image} alt="" width="52" height="52" decoding="async" /> : <RoyalGauge2029 form={m.form} facts={{ ...facts, lead: m.lead || null, rays: m.rays }} size="line" />;
+const Mark = ({ m, facts }) => m.image ? <img className="np337-image" src={m.image} alt="" width="52" height="52" decoding="async" /> : <RoyalGauge2029 form={m.form} facts={{ ...facts, lead: m.lead || null, leadAwake: m.leadAwake || null, rays: m.rays }} size="line" />;
 const words = m => [m.value === null ? "" : he(m.value), m.label, m.at ? `${m.under}, ${relativeTimeLabel(m.at)}` : m.under].filter(Boolean).join(" ");
 
 export default function NowPalacePulse2029({ readers, stream = null, onSource = null, onGo = null }) {

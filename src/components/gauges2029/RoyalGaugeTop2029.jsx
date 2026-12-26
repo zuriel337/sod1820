@@ -12,6 +12,7 @@ export const israelHour = (now = new Date()) => Number(new Intl.DateTimeFormat("
 /** The few words beside the drawing: [figure, words, and a word before or after them that a narrow phone leaves out]. Two at most, so the line keeps its height on a phone. */
 export function gaugeWords(form, f) {
   const x = f.findings, a = f.activity;
+  if (form === "awake") { const x = f.ownAwake || f.awake.list[0], more = f.awake.list.slice(1, 4); return [[he(x.n), "מתעורר במציאות", "", more.length ? `, ואחריו ${more.map(y => he(y.n)).join(", ")}` : ""]]; }
   if (form === "trends") {   // on the page of a number its own name already stands above
     const list = f.trends.numbers.length ? f.trends.numbers : f.trends.phrases, first = list.filter(x => x.place === list[0].place);
     return f.own ? [["", "נחקר עכשיו"]] : [[trendName(list[0]), first.length > 1 ? "נחקר עכשיו" : "הנחקר ביותר"]];

@@ -9,7 +9,7 @@ import "./worldRoots2029.css";
 export default function WorldRoots2029() {
   const lit = useHallLights(), tools = Object.keys(lit).map((id) => ({ id })); // the Hall names its own tools; the World takes whichever are lit
   return <div className="wt337" data-live={tools.length ? "" : undefined}>
-    <div className="wt337-lines"><RoyalGaugeSlot2029 screen="world" form="trends" only /><RoyalGaugeSlot2029 screen="world" /></div>
+    <div className="wt337-lines"><RoyalGaugeSlot2029 screen="world" form="awake" only /><RoyalGaugeSlot2029 screen="world" /></div>
     <HallWords lit={lit} rooms={tools} />
   </div>;
 }

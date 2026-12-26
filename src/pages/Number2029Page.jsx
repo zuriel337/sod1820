@@ -11,6 +11,8 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 // Finding share (ZURIEL 18.11.2026): a small button inside this (already lazy) page; the share actions load when the sheet opens.
 import FindingShare2029 from "../components/experience2029/FindingShare2029.jsx";
 import SectionPulseSlot2029 from "../components/experience2029/SectionPulseSlot2029.jsx";
+import RoyalGaugeSlot2029, { gaugeDrawing } from "../components/gauges2029/RoyalGaugeSlot2029.jsx";
+const AwakeLine337 = gaugeDrawing(() => import("../components/gauges2029/AwakeLine337.jsx"));
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import Sod2029Shell, { FrameState, use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
@@ -1406,6 +1408,7 @@ function NumberPageBody({ resolvedAddress = null }) {
         method={focused ? focusMethodKey : null} label={activeMethodLabel}
         result={focused ? focusResult : root} link={readingHref}
         partial={Boolean(labCut || (research.context?.dimensions?.cutCells?.length && !cutHref))} partner={focusedCrossingPartner}/>}
+      <RoyalGaugeSlot2029 key={"awake" + root} screen="number" value={root} drawing={AwakeLine337} height={96} />
       <NumberCore2029 key={ROYAL_SHELL_PREVIEW ? returnKey : undefined}
         fusion={ROYAL_SHELL_PREVIEW ? {
           expression: activeExpression, timeline, stageFamilies, families, methodKeyOf: methodKey, phraseOf,
