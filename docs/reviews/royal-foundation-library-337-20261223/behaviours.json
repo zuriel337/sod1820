@@ -1,0 +1,119 @@
+{
+ "asOf": "2026-12-24",
+ "note": "Read from the code of f3fb9b4bd0 and of the sessions' branches, not from a browser. one = uses the shared owner; own = a copy of its own; none = the behaviour is missing where a reader would expect it. A room that does not need the behaviour is not listed.",
+ "focus": {
+  "rooms": {
+   "number": "one",
+   "calculator": "one",
+   "world": "one",
+   "posts": "one",
+   "heichal": "one",
+   "community": "own",
+   "els": "none",
+   "books": "none"
+  },
+  "fix": "הכתובת לא מתעדכנת כשמחליפים ביטוי, ולכן שיתוף של מיקוד מאבד אותו"
+ },
+ "select": {
+  "rooms": {
+   "calculator": "one",
+   "number": "one",
+   "community": "own",
+   "world": "own",
+   "els": "own",
+   "books": "own",
+   "home": "own"
+  },
+  "fix": "חלק מהלשוניות לא אומרות לקורא מסך מה נבחר"
+ },
+ "step": {
+  "rooms": {
+   "els": "own",
+   "books": "own",
+   "world": "own",
+   "number": "own",
+   "posts": "own",
+   "journey": "none"
+  },
+  "fix": "אין רכיב משותף. בכמה מקומות החצים הפוכים"
+ },
+ "return": {
+  "rooms": {
+   "world": "one",
+   "number": "one",
+   "heichal": "one",
+   "calculator": "own",
+   "community": "own",
+   "els": "own",
+   "books": "own",
+   "home": "own"
+  },
+  "fix": "חמישה מנגנונים שונים. בכמה מסכים החץ של חזרה פונה שמאלה"
+ },
+ "learn": {
+  "rooms": {
+   "number": "own",
+   "calculator": "none",
+   "els": "own",
+   "books": "none",
+   "world": "none"
+  },
+  "fix": "הכפתור קיים במסגרת, אבל מונחים בתוך הדף נשארים בלי הסבר"
+ },
+ "guide": {
+  "rooms": {
+   "calculator": "own",
+   "els": "own",
+   "books": "own",
+   "number": "none",
+   "world": "none"
+  },
+  "fix": "כל חדר מדריך בדרך אחרת, ואין זיכרון של התחנה"
+ },
+ "share": {
+  "rooms": {
+   "number": "one",
+   "calculator": "one",
+   "world": "one",
+   "posts": "one",
+   "community": "one",
+   "els": "own",
+   "books": "none"
+  },
+  "fix": "הצופן משתף בקוד משלו"
+ },
+ "save": {
+  "rooms": {
+   "number": "one",
+   "calculator": "one",
+   "posts": "one",
+   "books": "one",
+   "community": "one",
+   "world": "own",
+   "els": "own"
+  },
+  "fix": "בעולם ובצופן השמירה לא עוברת דרך החיווי המשותף"
+ },
+ "research": {
+  "rooms": {
+   "number": "one",
+   "posts": "one",
+   "heichal": "one",
+   "world": "own",
+   "books": "none",
+   "els": "none",
+   "calculator": "none"
+  },
+  "fix": "הצמדה קיימת רק ברכיב המשותף, ולכן חסרה בחדרים שלא משתמשים בו"
+ },
+ "dimension": {
+  "rooms": {
+   "world": "one",
+   "number": "one",
+   "calculator": "own",
+   "books": "own",
+   "els": "own"
+  },
+  "fix": "מתג דו־ממד ותלת־ממד כתוב פעמיים במחשבון"
+ }
+}
