@@ -125,12 +125,12 @@ export function momentGatherings2029(docs, { now = Date.now(), limit = 5 } = {})
   const back = (days) => new Date(now - days * 864e5).toISOString().slice(0, 10), today = back(-1), found = new Map();
   for (const doc of docs) {
     const day = doc.date.iso;
-    if (!day || day < back(AWAKE_2029[0].within) || day > today || momentWhen2029(doc).say !== DAY_NAMES_2029.event) continue;
+    if (!day || day <= back(AWAKE_2029[0].within) || day > today || momentWhen2029(doc).say !== DAY_NAMES_2029.event) continue;
     const { primary, related } = treasuryNumbers2029(doc), center = momentCenter2029(doc), skips = skipNumbers2029(`${doc.name || ""}\n${doc.description || ""}`);
     for (const n of uniq([primary, ...related].filter(Boolean).map((one) => one.value)).filter((one) => telling(one) && !skips.includes(one)))
       found.set(n, [...(found.get(n) || []), { doc, day, central: center.includes(n) }]);
   }
-  const met = (list) => AWAKE_2029.some(({ within, least }) => { const near = list.filter((one) => one.day >= back(within)); return near.some((one) => one.central) && new Set(near.map((one) => one.day)).size >= least; });
+  const met = (list) => AWAKE_2029.some(({ within, least }) => { const near = list.filter((one) => one.day > back(within)); return near.some((one) => one.central) && new Set(near.map((one) => one.day)).size >= least; });
   return [...found].filter(([, list]) => met(list)).map(([value, list]) => ({ value, docs: list.map((one) => one.doc), days: uniq(list.map((one) => one.day)).sort(), central: list.filter((one) => one.central).length }))
     .sort((a, b) => b.days.length - a.days.length || b.central - a.central || a.value - b.value).slice(0, limit);
 }
