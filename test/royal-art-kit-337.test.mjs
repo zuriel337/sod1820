@@ -56,7 +56,7 @@ test("the material of an approved room is a finish: no rule of it changes a size
   const moves = [];
   postcss.parse(layer).walkRules(rule => { if (rule.parent?.type === "atrule" && /keyframes/.test(rule.parent.name)) return;
     for (const one of postcss.list.comma(rule.selector)) { if (!/data-royal-art~=material/.test(one)) continue;
-      if (/::(before|after)|\.r29-medal(>bdi|>? ?img)|:active |\[data-veil|\.r29-scene/.test(one) || /forced-colors/.test(rule.parent.params || "")) continue;   // the drawing inside a medallion or a rule, a press, and the veil and scenery that a new surface asks for
+      if (/::(before|after)|:active |\[data-veil|\.r29-scene/.test(one) || /forced-colors/.test(rule.parent.params || "")) continue;   // the drawing around a medallion or a rule, a press, and the veil and scenery that a new surface asks for. A face or a letter inside a medallion is content: it keeps its size
       rule.each(at => { if (at.type === "decl" && MEASURE.test(at.prop) && !/^(position: relative|overflow: visible|border: 0)$/.test(`${at.prop}: ${at.value}`)) moves.push(`${one.replace(/^:where\(.*?\.r29-art\) /, "")} { ${at.prop}: ${at.value} }`); }); } });
   assert.deepEqual(moves, []);
 });
