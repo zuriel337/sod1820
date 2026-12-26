@@ -1,5 +1,5 @@
 // "Verified number news" (ZURIEL, 26.12.2026): a gematria that was written in a public message and that the engine confirmed, and that is not yet a finding. Beside it, apart, numbers that were only mentioned.
-// Neither wakes a number in the pulse of reality. The one reader and extractor are src/lib/palacePulse337; here is only the drawing. Read on request, because every line is asked of the engine.
+// The first takes part in the pulse of research with its own sign, and never in the pulse of reality; a mention wakes nothing. The one reader and extractor are src/lib/palacePulse337; here is only the drawing. Read on request, because every line is asked of the engine.
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { he } from "../gauges2029/gaugeModels2029.js";
@@ -31,7 +31,7 @@ export default function NumberNews337({ reader = read }) {
       <span><b><GemExpression2029 phrase={c.phrase} value={c.value} /></b><small>{c.stated ? `שיטה: ${c.method}` : "המקור לא ציין שיטה. החישוב מתאים לשיטה הרגילה"}</small>
         <small>{from.href ? <Link to={from.href}>{from.label}</Link> : from.label} · {day(from.at)}{c.occurrences.length > 1 ? ` · ${he(c.occurrences.length)} הופעות` : ""}</small></span></li>; })}</ul> : <p className="aw337-note">אין כרגע חידוש שעוד אינו ממצא.</p>}
     {got.news.length > shown ? <button type="button" className="aw337-more" onClick={() => setShown(s => s + 8)}>עוד {he(Math.min(8, got.news.length - shown))}</button> : null}
-    <p className="aw337-note">המנוע אימת את החישוב בלבד. זה אינו אישור מחקרי, ואינו מעיר מספר בדופק המציאות.</p>
+    <p className="aw337-note">המנוע אימת את החישוב בלבד. זה אינו אישור מחקרי. גימטריה כזאת נספרת בדופק המחקר בסימן משלה, ואינה נספרת בדופק המציאות.</p>
     {got.said.length ? <div className="nn337-said"><h3>מספרים שהוזכרו</h3><p>{got.said.map(m => <Link key={m.number} to={`/number/${m.number}`}><bdi>{he(m.number)}</bdi><small>{m.messages === 1 ? "הודעה אחת" : `${he(m.messages)} הודעות`}</small></Link>)}</p>
       <p className="aw337-note">אזכור בלבד: לא ממצא, לא התכנסות ולא אירוע במציאות.</p></div> : null}
   </div>;

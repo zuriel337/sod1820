@@ -57,9 +57,13 @@ export default function StatsBoard2029({ readers, onState = null }) {
       <AwakeRows awake={f.awake} />
       <Doors><Link to="/reality">לזרם המציאות</Link><Link to="/world">לעולם ולעץ</Link></Doors>
     </section> : null}
-    {f.awake?.rising.length ? <section className="sb337-band" aria-labelledby="sb337-rising">
-      <h2 id="sb337-rising">מתעוררים במחקר<small>המספרים שחוזרים במחקרים ובצפנים, בנפרד מאירועי המציאות</small></h2>
-      <AwakeRows awake={f.awake} rising first={4} />
+    {f.awake?.research.length ? <section className="sb337-band" aria-labelledby="sb337-research">
+      <h2 id="sb337-research">דופק המחקר<small>המספרים שחוזרים בממצאים, בצפנים ובגימטריות מאומתות</small></h2>
+      <AwakeRows awake={f.awake} layer="research" first={4} />
+    </section> : null}
+    {f.awake?.joined.length ? <section className="sb337-band" aria-labelledby="sb337-joined">
+      <h2 id="sb337-joined">מציאות ומחקר יחד<small>מספרים שאירוע ומחקר נפגשים בהם</small></h2>
+      <AwakeRows awake={f.awake} layer="joined" first={4} />
     </section> : null}
     <section className="sb337-band" aria-labelledby="sb337-news">
       <h2 id="sb337-news">חידוש מספרי מאומת<small>גימטריות מההודעות הציבוריות שהמנוע אימת, ועוד אינן ממצא</small></h2>

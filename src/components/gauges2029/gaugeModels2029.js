@@ -3,7 +3,7 @@
 // A part without data is null and its gauge is not offered: never a zero that nobody measured, never a trend that nobody compared.
 import { pulseUsable, recentNumbers2029 } from "../../lib/researchPulse2029.js";
 import { BEHAVIOUR_FLOOR, halfWeekTrends } from "../../lib/weeklyTrend2029.js";
-import { AWAKE_NOTE, awakeFacts, awakeOf, awakeSentence, awakeWhy, wallFacts } from "./awake2029.js";
+import { NOTES, awakeFacts, awakeOf, awakeSentence, awakeWhy, wallFacts } from "./awake2029.js";
 import { GEM } from "../../lib/gematriaCore.js";
 import { isRegularMethodIdentity } from "../../lib/research/methodIdentity.js";
 
@@ -264,7 +264,7 @@ export function gaugeSentence(form, f) {
 }
 /** What is counted, in the reader's words. It stands in the open panel, beside the drawing it explains. */
 export function gaugeNote(form, f) {
-  if (form === "awake") return AWAKE_NOTE;
+  if (form === "awake") return NOTES.reality;
   if (form === "trends") return `מוצג רק מה שחקרו לפחות ${TREND_FLOOR} מבקרים שונים. הגובה הוא המקום ברשימה, לא כמות. בלי שמות, ובלי מי שבחר במחקר פרטי.${f.trends.phrases.length ? "" : " עוד אין ביטוי שעבר את הסף."}`;
   if (form === "searches") return "כל חישוב במחשבונים וכל חיפוש בצופן נספרים פעם אחת. נספרות פעולות, לא אנשים.";
   if (form === "word") return "כל קרן היא אות, וגובהה לפי ערכה. מוצגים ביטויים מאומתים שפורסמו באתר, מהחדש לישן.";

@@ -25,7 +25,9 @@ from kept group by v
 having (count(distinct d) >= 3 or count(distinct d) filter (where d > $1::date - 30) >= 2) and bool_or(central)
 order by days_30 desc, days_90 desc;
 
--- 2. RISING IN RESEARCH: the same measure of days in findings and ciphers alone. This is awakening in research, not in reality, and is shown apart.
+-- 2. AWAKE IN RESEARCH: the same measure of days in findings, published ciphers and gematrias that the engine confirmed. It is shown apart from reality; a third layer joins the days of both, and one day is one day.
+-- This query gives findings and ciphers. The confirmed gematrias of public messages are read by src/lib/palacePulse337 (text) and fn_method_value (engine), on their first day, without what is already a finding.
+-- Nothing of a closed community is read, and a cipher whose number is only its skip gives no day.
 -- A finding is counted on its first day, whoever repeats it (key of fn_research_finding_records_v1); several findings of one message about one number are one source;
 -- a cipher is its corpus, term, skip and place, also when it was saved twice. Undated roots (rivers, topics, the tree) give depth and never a day.
 with f as (
@@ -35,14 +37,14 @@ with f as (
   left join public.research_objects r on x.source = 'research' and x.rid = 'research:' || r.id
   left join public.research_contributions c on x.source = 'contributions' and x.rid = 'contributions:' || c.id
   left join public.channel_updates cu on x.source = 'research' and split_part(r.source_ref, '#', 1) = 'channel_updates:' || cu.id::text
-  where x.here and x.calc and x.source in ('research', 'contributions')
+  where x.here and x.calc and x.source in ('research', 'contributions') and coalesce(cu.channel, '') not in ('blaze-888', 'ki-la-hamelucha-gematria', 'sfot-vheker')
 ), first_time as (
   select distinct on (v, k) v, k, src, d, bool_or(research) over (partition by v, k) research from f where v is not null order by v, k, d, src
 ), u as (
   select v, src unit, min(d) d, 'f' kind, bool_or(research) approved from first_time group by v, src
   union all
   select e.primary_number, concat_ws(':', 'cipher', e.corpus_id, e.term_norm, e.skip_distance::text, e.start_index::text), min(coalesce(e.library_published_at, e.created_at))::date, 'c', false
-  from public.els_records e where e.status = 'published' and e.visibility = 'public' and e.primary_number is not null group by e.primary_number, e.corpus_id, e.term_norm, e.skip_distance, e.start_index
+  from public.els_records e where e.status = 'published' and e.visibility = 'public' and e.primary_number is not null and e.primary_number <> abs(e.skip_distance) group by e.primary_number, e.corpus_id, e.term_norm, e.skip_distance, e.start_index
 )
 select v, count(distinct d) filter (where d > $1::date - 90) days_90, count(distinct d) filter (where d > $1::date - 30) days_30, count(distinct d) all_days, min(d) first_day
 from u where d <= $1::date and v > 9 and v not between 1990 and 2040 and v not between 5770 and 5800
