@@ -1,13 +1,19 @@
-/* The button and its list are laid out by the row itself, so the open list takes a full line under it. */
-.more337row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 12px; min-width: 0; }
-.more337row > p { min-width: 0; max-width: 100%; }
-.more337row > .rich337 { display: contents; }
-.rich337-toggle {
-  min-height: 44px; margin: 0; padding: 0 14px; box-sizing: border-box; white-space: nowrap;
-  border: 1px solid var(--s29-line, #574327); border-radius: 10px; cursor: pointer; font: inherit; font-size: 14px;
-  background: var(--s29-panel, #201b16); color: var(--s29-accent-text, #d5b477);
+/* One line for the calculator's figures: the meter, the rich numbers and the community. The open list takes the line under it. */
+.stats337row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 14px; min-width: 0; min-height: 44px; }
+.stats337row > .rich337 { display: contents; }
+.stats337row .rich337-panel { order: 1; }
+@media (max-width: 700px) {
+  .stats337row { column-gap: 4px; }
+  .stats337row .rg29-top .rg29-svg { inline-size: 22px !important; block-size: 22px !important; }
+  .stats337row .rg29-top { column-gap: 4px !important; gap: 4px !important; padding-inline: 0 !important; }
+  .stats337row .rg29-words, .stats337row .rg29-words > span { column-gap: 4px !important; gap: 4px !important; }
 }
-.rich337-toggle[aria-expanded="true"] { border-color: currentColor; }
+.rich337-toggle {
+  min-height: 44px; margin: 0; padding: 0 4px; box-sizing: border-box; white-space: nowrap;
+  border: 0; border-radius: 8px; cursor: pointer; font-family: inherit; font-size: 14px !important; font-weight: 700;
+  background: none !important; box-shadow: none !important; color: var(--s29-accent-text, #d5b477);
+}
+.rich337-toggle[aria-expanded="true"] { text-decoration: underline; text-underline-offset: 4px; }
 .rich337-toggle:focus-visible, .rich337-panel a:focus-visible { outline: 2px solid var(--s29-accent-text, #d5b477); outline-offset: 2px; }
 .rich337-panel { flex: 1 0 100%; min-width: 0; }
 .rich337-panel p { margin: 4px 0 8px; text-align: center; font-size: 14px; color: var(--s29-muted, #b6a995); }

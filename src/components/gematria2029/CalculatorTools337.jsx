@@ -5,6 +5,7 @@ import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 import CalculatorHall337 from "./CalculatorHall337.jsx";
 import CalculatorCommunity337 from "./CalculatorCommunity337.jsx";
 import RichNumbers337 from "./RichNumbers337.jsx";
+import RoyalGaugeSlot2029 from "../gauges2029/RoyalGaugeSlot2029.jsx";
 import "./calculatorTools337.css";
 
 // ZURIEL 25.12.2026: above the calculator, the tools of the hall and a way to write a חידוש.
@@ -62,7 +63,7 @@ export default function CalculatorTools337({ expression, methodKey, label, value
         expression={expression} methodKey={methodKey} label={label} value={value} point={point}/>)}
     </div>
     {note337(note)}
-    {/* The rich numbers share the community's line, so neither stands on a row of its own on a wide screen. */}
-    <div className="more337row"><CalculatorCommunity337/><RichNumbers337/></div>
+    {/* ZURIEL 26.12.2026: every figure of the calculator on one line. */}
+    <div className="stats337row"><RoyalGaugeSlot2029 inline screen="calculator"/><RichNumbers337/><CalculatorCommunity337/></div>
   </nav>;
 }

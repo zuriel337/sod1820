@@ -26,11 +26,11 @@ export default function CalculatorCommunity337() {
     return () => { alive = false; (window.cancelIdleCallback || window.clearTimeout)(idle); };
   }, []);
   // The line keeps its height from the first frame, so nothing under it moves when the figure arrives.
+  const count = facts && (facts.week === 1 ? "שיתוף אחד" : facts.week.toLocaleString("he-IL") + " שיתופים");
   return <p className="community337">
-    {facts && <Link to="/community">
+    {facts && <Link to="/community" aria-label={`קהילת תורת הרמז: ${count} בשבוע האחרון`}>
       <svg viewBox={`0 0 ${DAYS * 3} 20`} aria-hidden="true">{facts.bars.map((n, i) => <rect key={i} x={(DAYS - 1 - i) * 3} y={20 - Math.max(1.5, 20 * n / facts.top)} width="2" height={Math.max(1.5, 20 * n / facts.top)} rx="1" opacity={i >= DAYS - 7 ? 1 : .45}/>)}</svg>
-      <strong>קהילת תורת הרמז</strong>
-      <span>{facts.week === 1 ? "שיתוף אחד" : facts.week.toLocaleString("he-IL") + " שיתופים"} בשבוע האחרון ←</span>
+      <span><strong>{facts.week.toLocaleString("he-IL")}</strong><i> {facts.week === 1 ? "שיתוף" : "שיתופים"}</i> בקהילה<i> השבוע</i> ←</span>
     </Link>}
   </p>;
 }

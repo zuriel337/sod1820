@@ -48,4 +48,6 @@ html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calcu
 html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .community337 svg { width: 60px; height: 20px; flex: none; fill: #e8b84b; }
 html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .community337 strong { color: #ffd77d; font-weight: 800; }
 html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .community337 a:focus-visible { outline: 3px solid #ffd77d; outline-offset: -3px; }
-@media (max-width: 370px) { html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .community337 svg { display: none; } }
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .community337 i { font-style: normal; }
+/* on a phone the community's part of the line is its figure alone */
+@media (max-width: 700px) { html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .community337 :is(svg, i) { display: none; } }

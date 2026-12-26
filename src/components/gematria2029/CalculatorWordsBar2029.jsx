@@ -14,7 +14,7 @@ const MAX_VISITOR_WORDS = 8;
 
 const fmt = (value) => Number.isFinite(Number(value)) ? Number(value).toLocaleString("en-US") : "";
 
-export default function CalculatorWordsBar2029({ onPick, currentExpression = "", trailing = null, leadSlot }) {
+export default function CalculatorWordsBar2029({ onPick, currentExpression = "", trailing = null, leadSlot, showDaily = true }) {
   const [rows, setRows] = useState([]);
 
   useEffect(() => {
@@ -54,7 +54,8 @@ export default function CalculatorWordsBar2029({ onPick, currentExpression = "",
     </button>
   );
 
-  const lead = trailing ? <div className="sod29-calcpro-words-lead">{dailyButton}{trailing}</div> : dailyButton;
+  // ZURIEL 26.12.2026: the full calculator carries no word of the day; its figures stand on one line at its head.
+  const lead = !showDaily ? null : trailing ? <div className="sod29-calcpro-words-lead">{dailyButton}{trailing}</div> : dailyButton;
 
   return (
     <section className="sod29-calcpro-words" aria-label="מילים להתחלה" data-words-bar>

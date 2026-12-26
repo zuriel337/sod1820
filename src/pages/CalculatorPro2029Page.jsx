@@ -738,7 +738,8 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
 
   const words = (
       <CalculatorWordsBar2029
-        trailing={<RoyalGaugeSlot2029 inline screen="calculator" />}
+        showDaily={quick || !DIAMOND}
+        trailing={quick || !DIAMOND ? <RoyalGaugeSlot2029 inline screen="calculator" /> : null}
         currentExpression={info.expression}
         onPick={(word, kind) => {
           emit("calculator_2029", "words_bar_pick", { props: { surface: "professional", kind } });
