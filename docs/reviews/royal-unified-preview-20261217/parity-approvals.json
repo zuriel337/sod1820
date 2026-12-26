@@ -222,6 +222,60 @@
       "token": "name:עלות AI",
       "to": "name:עלות בינה",
       "where": ["/admin"]
+    },
+    {
+      "kind": "renamed",
+      "token": "button:התקציר השמור של הטופיק",
+      "to": "button:התקציר השמור של הנושא",
+      "where": ["/topic/:slug"]
+    },
+    {
+      "kind": "renamed",
+      "token": "button:פותח… פתח את החיבור ←",
+      "to": "button:פותח…",
+      "where": ["/topic/:slug"]
+    },
+    {
+      "kind": "renamed",
+      "token": "button:רזיאל · נעול ✦ מה כדאי לבדוק עכשיו?",
+      "to": "button:מה כדאי לבדוק עכשיו? · נעול מה כדאי לבדוק עכשיו?",
+      "where": ["/topic/:slug"]
+    },
+    {
+      "kind": "renamed",
+      "token": "button:רזיאל · נעול ✦ שאל את רזיאל על הציר",
+      "to": "button:רזיאל · נעול שאלו את רזיאל",
+      "where": ["/topic/:slug"]
+    },
+    {
+      "kind": "renamed",
+      "token": "name:ביטויים בציר",
+      "to": "name:ביטויים",
+      "where": ["/topic/:slug"]
+    },
+    {
+      "kind": "renamed",
+      "token": "name:המשך הציר השמור",
+      "to": "name:הרמזים המרכזיים",
+      "where": ["/topic/:slug"]
+    },
+    {
+      "kind": "renamed",
+      "token": "name:פותח את הציר",
+      "to": "name:פותח את הנושא",
+      "where": ["/topic/:slug"]
+    },
+    {
+      "kind": "renamed",
+      "token": "button:דף",
+      "to": "button:לדף המלא של",
+      "where": "everywhere"
+    },
+    {
+      "kind": "renamed",
+      "token": "button:בעץ האחד",
+      "to": "button:מה קשור ל־",
+      "where": "everywhere"
     }
   ]
 }

@@ -148,7 +148,6 @@ test("a public file that reads a stored name passes it through the resolver", ()
     "src/lib/research/peopleIdentityProjection.js": "not reachable from the site",
     "src/components/Lightbox.jsx": "already named by galleryMediaEnvelope.js",
     "src/pages/Gallery2029Page.jsx": "already named by galleryMediaEnvelope.js",
-    "src/pages/Topic2029Page.jsx": "already named by topicSourceContext.js and galleryMediaEnvelope.js",
     "src/pages/World2029Page.jsx": "already named by topicSourceContext.js and galleryMediaEnvelope.js",
     "src/components/research/WorldSourceStory.jsx": "already named by topicSourceContext.js",
     "src/components/research/WorldSourceConnections.jsx": "already named by worldSourceConnections.js",

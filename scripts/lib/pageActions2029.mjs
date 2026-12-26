@@ -107,9 +107,9 @@ export const PAGE_ACTIONS = Object.freeze([
   // a topic
   topic('topic.number', '{number}', '{number}', { opens: 'page' }),
   topic('topic.raziel', '✦ רזיאל · נעול', '✦ רזיאל · נעול', closed),
-  topic('topic.anchor', '{number} חיבור נוסף', '{number} חיבור נוסף', { ...many, opens: 'page' }),
+  topic('topic.anchor', '{number}', '{number} חיבור נוסף', { ...many, opens: 'page' }),
   topic('topic.section', '{section}', '{section}', many),
-  topic('topic.phrase', '{expression} פתח את החיבור ←', '{expression} פתח את החיבור ←', { ...many, opens: 'panel' }),
+  topic('topic.phrase', '{expression}', '{expression}', { ...many, opens: 'panel' }),
   topic('topic.equation', '{expression}', '{expression}', { ...many, opens: 'panel' }),
   topic('topic.value', '{number}', '{number}', { ...many, opens: 'panel' }),
   topic('topic.axis', '{number}', '{number}', { ...many, opens: 'page' }),
@@ -118,9 +118,10 @@ export const PAGE_ACTIONS = Object.freeze([
   topic('topic.next', 'המקור הבא בציר'),
   topic('topic.post', '{title}', '{title}', { ...many, opens: 'page' }),
   topic('topic.related', '{title}', '{title}', { ...many, opens: 'page' }),
-  topic('topic.world', 'פתח בעולם', 'פתח בעולם', { opens: 'page' }),
-  topic('topic.lead', 'פתח מספר מוביל', 'פתח מספר מוביל', { opens: 'page' }),
-  topic('topic.step', '✦ רזיאל · נעול', '✦ רזיאל · נעול', closed),
+  topic('topic.world', 'בעולם', 'בעולם', { opens: 'page' }),
+  topic('topic.lead', 'דף המספר {number}', 'דף המספר {number}', { opens: 'page' }),
+  topic('topic.timeline', 'בציר ההתגלות', 'בציר ההתגלות', { opens: 'page' }),
+  topic('topic.step', 'מה כדאי לבדוק עכשיו? · נעול', 'מה כדאי לבדוק עכשיו? · נעול', closed),
 
   // the entrance of the hall and its rooms
   hall('hall.search', '', 'חיפוש בהיכל'),
@@ -200,6 +201,7 @@ export const PAGE_ACTIONS = Object.freeze([
 
   // the one offer to save, the account card after the second item, and the strip of what this browser keeps
   offer('offer.save', 'שמירה'),
+  offer('offer.participate', 'לכתוב בקהילה', 'לכתוב בקהילה', { opens: 'page' }),
   offer('offer.later', 'לא עכשיו'),
   offer('offer.off', 'בלי הצעות כאלה'),
   offer('offer.google', 'המשך עם Google', 'המשך עם Google', { opens: 'page' }),

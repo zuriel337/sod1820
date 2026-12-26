@@ -75,10 +75,12 @@ test('moving between the rooms of the Hall keeps the page in place', async () =>
     window.hallPage = element; window.hallLeft = 0;
     new MutationObserver(() => { if (!element.isConnected) window.hallLeft++; }).observe(document, { subtree: true, childList: true });
   });
-  for (const [press, shown] of [['hall.room', 'hall.return'], ['hall.return', 'hall.room'], ['hall.room', 'hall.return']]) {
+  // The way back from a room is the wing on the golden thread of the frame.
+  const control = { room: siteAction(area, 'hall.room').first(), back: area.locator('.kg-thread a[href="/heichal?wing=labs"]').filter({ visible: true }).first() };
+  for (const [press, shown] of [['room', 'back'], ['back', 'room'], ['room', 'back']]) {
     const before = reads;
-    await siteAction(area, press).first().click();
-    await siteAction(area, shown).first().waitFor({ timeout: 15000 });
+    await control[press].click();
+    await control[shown].waitFor({ timeout: 15000 });
     assert.equal(await until(async () => reads > before, true), true, 'the frame read the table again');
     await page.waitForTimeout(400);
     assert.deepEqual(await page.evaluate(() => [window.hallPage.isConnected, window.hallLeft]), [true, 0], `${press}: the page stayed in place`);

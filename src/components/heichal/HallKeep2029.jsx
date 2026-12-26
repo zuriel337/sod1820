@@ -17,22 +17,22 @@ import "./lab.css";
 const HallTree = lazy(() => import("./HallTree2029.jsx"));
 export function HallTreeLine({ number }) {
   const [open, setOpen] = useState(false), n = Number(number); if (!Number.isSafeInteger(n) || n < 1) return null;
-  return <details className="hall-tree" onToggle={event => setOpen(event.currentTarget.open)}><summary>{n} בעץ האחד</summary>{open && <Suspense fallback={<p role="status">פותחים את העץ…</p>}><HallTree key={n} number={n} /></Suspense>}</details>;
+  return <details className="hall-tree" onToggle={event => setOpen(event.currentTarget.open)}><summary>מה קשור ל־{n}</summary>{open && <Suspense fallback={<p role="status">פותחים את העץ…</p>}><HallTree key={n} number={n} /></Suspense>}</details>;
 }
 
-/** The number that stands in the room: its dial, what is counted, and the two doors of the number. `enter(value, drawer)` is for a room that holds more than the line itself. */
+/** The number that stands in the room: its dial, what is counted, its page and what is linked to it. The window of the calculator is the action גימטריה of the frame, with the same word. `enter(value)` opens its page from a room that holds more than the line itself. */
 function Stage({ value, enter }) {
   const shell = use2029Shell(), n = Number(value.resultValue); if (!Number.isSafeInteger(n) || n < 1) return null;
-  const named = value.expression && !/^\d+$/.test(value.expression), go = enter || ((v, drawer) => (drawer ? shell.openNumber({ entityId: String(n), entityType: "number", sourceRef: "heichal-v14", focusKind: "calculation", ...v, id: String(n), type: "number", label: v.expression || String(n) }) : shell.go(numberExpressionFocusHref(n, named && v.method ? v : undefined))));
-  return <div className="hall-stage"><HallDial2029 number={n} /><div className="hall-doors">{named ? <p>{value.expression} <small>{value.method ? methodLabel(value.method) : ""}</small></p> : <p>המספר {n}</p>}
-    <div><button type="button" data-lab-drawer onClick={() => go(value, true)}>חלונית {n}</button><button type="button" onClick={() => go(value, false)}>דף {n}</button></div></div><HallTreeLine number={value.resultValue} /></div>;
+  const named = value.expression && !/^\d+$/.test(value.expression), page = () => (enter ? enter(value, false) : shell.go(numberExpressionFocusHref(n, named && value.method ? value : undefined)));
+  return <div className="hall-stage"><HallDial2029 number={n} /><div className="hall-doors">{named ? <p>{value.expression} <small>{!value.method ? "" : value.method === "רגיל" ? "בגימטריה רגילה" : `בשיטת ${methodLabel(value.method)}`}</small></p> : <p>המספר {n}</p>}
+    <div><button type="button" onClick={page}>לדף המלא של {n}</button></div></div><HallTreeLine number={value.resultValue} /></div>;
 }
 
 /** `thing` is an entity, `value` a calculated line; with neither the place is only shared. `own` shares the open place itself instead of the line. `still`: the
- *  page around tells "כאן" by itself. `partial` and `root` belong to a cut of a number (ResearchActions2029). */
-export default function HallKeep2029({ thing, value, link, own, at, still, enter, partial, root, ...place }) {
+ *  page around tells "כאן" by itself. `stage` stands instead of the dial. `partial` and `root` belong to a cut of a number (ResearchActions2029). */
+export default function HallKeep2029({ thing, value, link, own, at, still, enter, partial, root, stage, ...place }) {
   useHallFocus({ value, thing, at, room: place.title, still });
   const light = useThemePreset(), kept = thing || value, share = <HallRow2029 {...place} inRow={!!kept} />; if (!thing && !value) return share;
   return <div className="hall-keep" style={{ "--lab-ink": ROOM[light]?.ink }}>{thing ? <ResearchActions2029 key={thing.id} finding={thing} share={share} />
-    : <ResearchActions2029 key={`${value.expression}|${value.method}|${value.resultValue}`} expression={value.expression} method={value.method} label={value.method ? methodLabel(value.method) : undefined} result={value.resultValue} link={link} partial={partial} root={root} share={own ? share : null} />}{value && <Stage value={value} enter={enter} />}</div>;
+    : <ResearchActions2029 key={`${value.expression}|${value.method}|${value.resultValue}`} expression={value.expression} method={value.method} label={value.method ? methodLabel(value.method) : undefined} result={value.resultValue} link={link} partial={partial} root={root} share={own ? share : null} />}{value && (stage || <Stage value={value} enter={enter} />)}</div>;
 }
