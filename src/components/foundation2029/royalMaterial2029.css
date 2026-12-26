@@ -2,9 +2,9 @@
 .rmt header{display:grid;gap:12px;justify-items:center}.rmt header p{margin:0;font-size:17px;line-height:1.6}
 .rmt h1{font-size:clamp(2.4rem,7vw,3.6rem);line-height:1.15}.rmt h2{font-size:1.7rem}
 .rmt-set{display:grid;gap:20px;justify-items:center;inline-size:100%}
-.rmt-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .rmt-medals{display:flex;flex-wrap:wrap;justify-content:center;gap:30px 34px;padding-block:12px}
 .rmt-medal{display:grid;gap:16px;justify-items:center;min-inline-size:84px;border:0;background:none;color:var(--s29-ink);font:650 17px/1.2 var(--s29-font-ui);cursor:pointer}
 .rmt-medal[aria-pressed="true"]{color:var(--r29-gold-ink)}.rmt-medal:disabled{color:var(--s29-muted);cursor:default}
 .rmt .r29-field{max-inline-size:440px}
 @media(max-width:560px){.rmt-medals{gap:26px 20px}.rmt-medal{--m:1;min-inline-size:29%}}
+.rmt-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}

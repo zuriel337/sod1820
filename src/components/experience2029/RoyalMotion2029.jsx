@@ -1,4 +1,5 @@
 import "./royal2029.css";
+import { ROYAL_MATERIAL_2029 } from "../../lib/royalMaterial2029.js";
 import RoyalShellBar2029 from "./RoyalShellBar2029.jsx";
 export {shellReady} from "./royalShellPreview2029.js";
 // Original Royal Shell 12 · canvas, lockup and gate. The native frame owns navigation.
@@ -131,7 +132,7 @@ export function Wings({scene,motion,quality}){
   return()=>{cancelAnimationFrame(frame);link?.removeEventListener?.('change',play);g.clearRect(0,0,w,h);document.removeEventListener('visibilitychange',play);q.removeEventListener('change',play)}
  },[motion,scene,quality])
  // One gold for every sign that stands in a medallion (royal2029.css strokes it with url(#r29-metal)). The units are the 24×24 grid of the signs, so a straight line is painted too.
- return <div className="wings" aria-hidden="true"><svg width="0" height="0"><linearGradient id="r29-metal" gradientUnits="userSpaceOnUse" x1="4" y1="1" x2="9" y2="23">{[["hi",0],["lit",.42],["metal",.8],["lit",1]].map(([role,at]) => <stop key={at} offset={at} style={{stopColor:`var(--s29-metal${role==="metal"?"":`-${role}`})`}}/>)}</linearGradient></svg>
+ return <div className="wings" aria-hidden="true"><svg width="0" height="0"><linearGradient id="r29-metal" gradientUnits="userSpaceOnUse" x1="4" y1="1" x2="9" y2="23">{[["hi",.12],["lit",.45],["metal",.78],["lit",1]].map(([role,at]) => <stop key={at} offset={at} style={{stopColor:`var(--s29-metal${role==="metal"?"":`-${role}`})`}}/>)}</linearGradient></svg>
   <div className="vista"/><div className="beam"/><canvas ref={ref}/><div className="shade5"/></div>
 }
 
@@ -453,6 +454,11 @@ export default function RoyalSkin({children,closeGate,openNumber,...props}){
  },[])
  const enabled=useRoyalShell2029()
  const motion=useRoyalMotion({...props,enabled})
+ // The metal, the steel and the enamel are given to the frame's root before the first paint; every part takes them from there.
+ useLayoutEffect(()=>{
+  const root=document.querySelector('.sod29-root')
+  for(const [role,value] of Object.entries(ROYAL_MATERIAL_2029))root?.style.setProperty(role,value)
+ })
  useLayoutEffect(()=>{
   closeGate.current=closeSheet
   return ()=>{closeGate.current=null}

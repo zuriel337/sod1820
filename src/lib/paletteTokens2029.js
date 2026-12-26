@@ -26,14 +26,6 @@ const MATRIX_HIGHLIGHTS = Object.freeze({
 // A chosen tab, switch or checkbox stays on `accent`, so an action and a state never look the same. Text on this fill uses onAccentBtn, never onAccent.
 const PRIMARY_FILL = "linear-gradient(180deg, #FFE3A0, #F2C868 46%, #D9A441)", PRIMARY_INK = "#1A1440";
 
-// THE ROYAL MATERIAL (ZURIEL 26.12.2026): gold, steel and enamel are matter, not a theme, so they are the same in Day, Parchment and Night.
-// Text never uses them on the page ground: text keeps brandGold and heroNum, which each preset sets for its own contrast.
-export const ROYAL_MATERIAL_2029 = Object.freeze({
-  "--s29-metal-hi": "#FFF1C9", "--s29-metal-lit": "#F2C868", "--s29-metal": "#C28A2B", "--s29-metal-deep": "#6A420F",
-  "--s29-steel": "#A9B4C6", "--s29-steel-deep": "#3A4456",
-  "--s29-enamel-azure": "#1B55C4", "--s29-enamel-teal": "#0B7C88", "--s29-enamel-ruby": "#8F1B40", "--s29-enamel-amethyst": "#6233B8", "--s29-enamel-night": "#030817",
-});
-
 // Royal projection: same semantic roles in Day, Parchment and Night.
 // royalGround / royalGold / onRoyalGold (ZURIEL 23.12.2026): the night blue and the lamp gold of the royal books, shared by any royal room.
 // The ground is a room's own sky, not the page surface (pageBg); the gold is the light on it, not the Crown (brandGold); text on that gold uses onRoyalGold.

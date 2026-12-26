@@ -70,19 +70,21 @@
   position:fixed!important;inset:auto auto 0 50%!important;translate:none!important;transform:translateX(-50%)!important;
   padding:3px 6px env(safe-area-inset-bottom)!important;display:grid!important;grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
   width:min(100%,554px)!important;height:calc(68px + env(safe-area-inset-bottom))!important;max-width:none!important;min-height:0!important;
-  border:0!important;box-shadow:0 -10px 35px #03042633,inset 0 1px var(--line)!important;background:linear-gradient(var(--s29-panel-soft),var(--s29-page))!important;
+  border:0 solid transparent!important;border-block-start-width:1.5px!important;box-shadow:0 -10px 35px #03042633!important;background:linear-gradient(var(--s29-panel-soft),var(--s29-page)) padding-box,linear-gradient(90deg,transparent 2%,var(--s29-metal) 13%,var(--s29-metal-lit) 34%,var(--s29-metal-hi) 50%,var(--s29-metal-lit) 66%,var(--s29-metal) 87%,transparent 98%) border-box!important;
   direction:ltr!important;border-radius:26px 26px 0 0!important;overflow:visible!important;gap:0!important
  }
  & .is-unified-bar .sod29-bar-zone{display:contents!important}
  & .is-unified-bar :is(.is-unified-bar>button,.sod29-bar-zone>button){position:relative!important;grid-column:auto!important;grid-row:1!important;order:0!important;inset:auto!important;transform:none!important;display:flex!important;align-items:center;justify-content:center;flex-direction:column;height:61px!important;width:100%!important;min-width:0!important;padding:0!important;gap:4px;background:none!important;color:var(--fg)!important;box-shadow:none!important;border:0!important;overflow:visible!important;direction:rtl}
  & .is-unified-bar button small{position:static!important;display:block!important;clip-path:none!important;inline-size:auto!important;block-size:auto!important;font:500 14px/1.2 Rubik,sans-serif!important;color:inherit}
  & .is-unified-bar button:not(.sod29-raziel-orb) svg{color:var(--gold)}
+ &[data-light=dark] .is-unified-bar button:not(.sod29-raziel-orb) svg{stroke:url(#r29-metal) currentColor}
  & .is-unified-bar button:not(.sod29-raziel-orb):is([aria-expanded=true],[aria-pressed=true]){background:radial-gradient(60% 58% at 50% 34%,var(--wash7),transparent)!important;box-shadow:inset 0 2px var(--gold)!important}
  & .sod29-dock-unread{top:3px;inset-inline:calc(50% + 5px) auto;min-inline-size:19px;padding:0 5px;border-radius:99px;font:700 12px/19px Rubik;text-align:center;font-variant-numeric:tabular-nums;color:#07152f;background:linear-gradient(#ffe9b8,#e2b45c);box-shadow:0 0 0 2px var(--bg)}
  & .is-unified-bar .sod29-raziel-orb{opacity:1!important;filter:none!important}
- & .is-unified-bar .sod29-raziel-orb-core{position:absolute!important;inset:auto!important;top:-19px!important;width:53px!important;height:53px!important;display:grid!important;place-items:center;color:#efd4ff!important;background:radial-gradient(circle,#fffaff,#ac56d9 15%,#532873 48%,#231137 70%)!important;box-shadow:0 0 0 4px var(--bg),0 0 0 5px var(--metal7),0 0 26px #ac5ff083!important;border-radius:50%;border:1px solid #e5adff!important}
+ & .is-unified-bar .sod29-raziel-orb-core{position:absolute!important;inset:auto!important;top:-19px!important;width:53px!important;height:53px!important;display:grid!important;place-items:center;color:#efd4ff!important;background:radial-gradient(circle,#fffaff,#ac56d9 15%,#532873 48%,#231137 70%)!important;box-shadow:0 0 0 4px var(--bg),0 0 26px #ac5ff083!important;border-radius:50%;border:0!important}
  & .sod29-raziel-orb-core :is(.rf-heading,svg){display:block!important;width:51px!important;height:51px!important;margin:0!important;color:#ffe5ff!important}
- & .sod29-raziel-orb-core::before,& .sod29-raziel-orb-core::after,& .rf-heading b:empty{display:none!important}
+ & .sod29-raziel-orb-core::before,& .rf-heading b:empty{display:none!important}
+ & .is-unified-bar .sod29-raziel-orb-core::after{content:""!important;display:block!important;position:absolute!important;inset:-17px!important;border:0!important;border-radius:0!important;pointer-events:none;opacity:1!important;animation:none!important;transform:none!important;box-shadow:none!important;background:var(--r29-ring) center/91.2% no-repeat!important}
  & .is-unified-bar .sod29-construction-badge{position:static!important;display:block!important;transform:none!important;min-width:max-content;margin:35px 0 0!important;font:500 13px Rubik!important;background:none!important;color:var(--fg)!important;border:0!important}
  & .hl29-open{order:-100!important;display:grid!important;grid-template-columns:1fr!important;background:none!important;min-height:0!important;padding:14px 0 22px!important;border:0!important;box-shadow:none!important}
  & .hl29-open-mid{justify-items:center!important;align-content:start;min-width:0;width:min(100%,680px);text-align:center;margin-inline:auto;gap:10px!important}
@@ -243,7 +245,11 @@
  &:not([data-light=dark]) :is(.rs-node .sod29-nav-icon,.rs-paths svg){color:color-mix(in srgb,var(--gem) 43%,#101940)!important}
  & .rs-node[data-current]::before{content:"";position:absolute;inset:1px 0 auto;height:46px;border-inline-start:2px solid var(--gold);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--gem) 13%, transparent));z-index:-1}
  & .rs-node[data-current] .sod29-nav-link{background:none!important;color:var(--gold)!important;font-weight:650!important}
- & .rs-node:is([data-current],:hover,:focus-within) .sod29-nav-icon::before{content:"";position:absolute;inset:-2px;border:1px solid color-mix(in srgb,currentColor 48%,transparent);border-radius:50%;background:radial-gradient(color-mix(in srgb,currentColor 18%,transparent),transparent);box-shadow:0 0 17px color-mix(in srgb,currentColor 21%,transparent)}
+ & .rs-node[data-current] .sod29-nav-icon{color:var(--s29-metal-hi)!important}
+ & .rs-node[data-current] .sod29-nav-icon svg{width:19px;height:19px;stroke:url(#r29-metal) currentColor}
+ & .rs-node[data-current] .sod29-nav-icon::before{content:"";position:absolute;z-index:-1;inset:0;margin:auto;width:33px;height:33px;border-radius:50%;background:radial-gradient(circle at 50% 100%,color-mix(in oklab,var(--r29-stone) 70%,white),transparent 64%),radial-gradient(circle,var(--r29-stone),var(--s29-enamel-night))}
+ & .rs-node[data-current] .sod29-nav-icon::after{content:"";position:absolute;inset:0;margin:auto;width:52px;height:52px;left:-9px;right:-9px;top:-8px;bottom:-8px;pointer-events:none;background:var(--r29-ring) center/91.2% no-repeat}
+ & .rs-node:not([data-current]):is(:hover,:focus-within) .sod29-nav-icon::before{content:"";position:absolute;inset:-2px;border:1px solid color-mix(in srgb,currentColor 48%,transparent);border-radius:50%;background:radial-gradient(color-mix(in srgb,currentColor 18%,transparent),transparent);box-shadow:0 0 17px color-mix(in srgb,currentColor 21%,transparent)}
  & :is(.rs-branch,.rs-children>button,.rs-focus button){display:flex;align-items:center;justify-content:center;color:var(--gold);border:none;background:transparent;box-shadow:none;min-height:44px;cursor:pointer}
  & .rs-branch{grid-column:2;width:44px;border-radius:50%}
  & .rs-branch[aria-expanded=true] svg{transform:rotate(-90deg)}
@@ -438,27 +444,16 @@
  & .sod29-page-intro .sod29-hero-copy{min-inline-size:0;text-align:center}
  & .sod29-page-intro .sod29-hero-copy h1{font-size:clamp(1.5rem,3.2vw,2.35rem)!important;color:var(--fg);margin-block:6px 10px}
  & .sod29-page-intro .sod29-eyebrow{font-weight:480;letter-spacing:0;color:var(--weak);text-wrap:balance}
- & .sod29-hero-visual .sod29-hero-symbol.r29-medal{--r29-medal:54px}
- & .sod29-hero-visual{position:relative}
+ & .sod29-hero-visual .sod29-hero-symbol.r29-medal{--r29-medal:74px;inline-size:74px;block-size:74px}
+ & .sod29-hero-visual .sod29-hero-symbol.r29-medal::after{background-image:var(--r29-ring-grand)}
+ & .sod29-page-intro .sod29-hero-visual{position:relative;width:74px;height:74px;margin-block:12px 6px}
  & .sod29-hero-visual:has(.sod29-hero-symbol svg)::before{
-  content:"";position:absolute;inset-block-start:50%;left:50%;transform:translateX(-50%);block-size:1px;inline-size:min(65vw,280px);
-  background:linear-gradient(90deg,transparent,var(--metal7) 30%,transparent 38% 62%,var(--metal7) 70%,transparent);pointer-events:none
+  content:"";position:absolute;inset-block-start:50%;left:50%;transform:translateX(-50%);block-size:1px;inline-size:min(78vw,420px);
+  background:linear-gradient(90deg,transparent,var(--metal7) 34%,transparent 37% 63%,var(--metal7) 66%,transparent);pointer-events:none
  }
- & :is(.sod29-hero-symbol.r29-medal:has(>svg),[data-rs-symbol] .sod29-frame-panel-icon.r29-medal,.sod29-more [data-royal-tile] .pa29-medal){
-  --rs-enamel:color-mix(in srgb,var(--rs-jewel) 16%,var(--bg));
-  display:grid!important;place-items:center;position:relative;isolation:isolate;border-radius:50%!important;
-  inline-size:var(--r29-medal,42px);block-size:var(--r29-medal,42px);aspect-ratio:1;box-sizing:border-box;
-  border:1px solid transparent!important;
-  background:radial-gradient(ellipse at 48% 0%,#ffffff20,transparent 60%),radial-gradient(ellipse at 50% 80%,var(--rs-enamel),var(--bg) 94%) padding-box,
-   conic-gradient(from 20deg,var(--metal7),var(--gold) 13%,var(--metal7) 28%,var(--rs-jewel) 45%,var(--metal7) 65%,var(--gold) 84%,var(--metal7)) border-box!important;
-  box-shadow:inset 0 0 0 3px var(--bg),0 0 16px color-mix(in srgb,var(--rs-jewel) 12%,transparent)!important;
-  color:var(--rs-jewel)!important;overflow:visible!important
- }
- &:not([data-light=dark]) :is(.sod29-hero-symbol.r29-medal:has(>svg),[data-rs-symbol] .sod29-frame-panel-icon.r29-medal,.sod29-more [data-royal-tile] .pa29-medal){
-  color:color-mix(in srgb,var(--rs-jewel) 32%,#101e47)!important
- }
- & :is(.sod29-hero-symbol.r29-medal,[data-rs-symbol] .sod29-frame-panel-icon,.sod29-more [data-royal-tile] .pa29-medal)>svg{color:inherit!important;stroke-width:1.6}
- & .sod29-hero-symbol.r29-medal>svg{width:28px;height:28px}
+ /* The medallions of the frame are the shared one (royal2029.css): its ring, its enamel and its gold sign. Here only their size. */
+ & :is(.sod29-hero-symbol,.sod29-frame-panel-icon).r29-medal{border:0!important;background:none!important;box-shadow:none!important;overflow:visible!important;color:var(--s29-metal-hi)!important}
+ & :is(.sod29-hero-symbol,.sod29-frame-panel-icon).r29-medal>svg{inline-size:54%!important;block-size:54%!important;color:inherit!important}
  & [data-rs-symbol] .sod29-frame-panel-icon.r29-medal{--r29-medal:44px;grid-area:1/1;justify-self:center}
  & [data-rs-symbol] .sod29-frame-panel-head{
   display:grid!important;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:4px;isolation:isolate;
@@ -569,24 +564,11 @@
  & [data-rs-symbol] .sod29-contact-field textarea{min-height:110px;line-height:1.5;resize:vertical}
  & [data-rs-symbol] .sod29-contact-suggest{background:var(--wash7);border:1px solid var(--metal7);color:var(--gold);overflow-wrap:anywhere}
  & .sod29-orientation[data-rs-identity] b{unicode-bidi:isolate}
- & .sod29-hero-symbol.r29-medal:has(>svg)::before,
- & .sod29-frame-panel[data-rs-symbol] .sod29-frame-panel-icon::before,
- & .rs-node[data-current] .sod29-nav-icon::after{
-  content:"";position:absolute;inset:-5px;pointer-events:none;border-radius:50%;
-  background:conic-gradient(from -32deg,var(--gold),transparent 14%,transparent 52%,var(--rs-jewel) 56%,transparent 72%,transparent 94%,var(--gold));
-  mask:radial-gradient(closest-side,transparent 93%,black 96%,transparent);opacity:.8
- }
- & .sod29-frame-panel[data-rs-symbol] .sod29-frame-panel-icon::after,
- & .sod29-hero-symbol.r29-medal:has(>svg)::after{
-  content:"";position:absolute;top:-5px;left:50%;width:5px;height:5px;transform:translateX(-50%) rotate(45deg);
-  pointer-events:none;background:var(--gold);box-shadow:0 0 8px var(--gold)
- }
  & .rs-node .sod29-nav-link .sod29-nav-copy{min-width:0;text-wrap:pretty;white-space:normal;overflow-wrap:anywhere}
  & .rs-node .sod29-nav-icon svg{stroke-width:1.6}
  & .rs-node:not([data-current]) .sod29-nav-icon::after{
   content:"";position:absolute;inset:0;pointer-events:none;border-radius:50%;background:radial-gradient(circle at 50% 60%,color-mix(in srgb,currentColor 13%,transparent),transparent 70%)
  }
- & .rs-node[data-current] .sod29-nav-icon::after{--rs-jewel:var(--gem);inset:-5px}
  & .rs-node .sod29-nav-link.is-gated .sod29-nav-icon::after{content:none}
  & .rs-node .rs-children{margin-inline-start:23px}
  & .rs-children :is(a,button,span){overflow-wrap:anywhere}

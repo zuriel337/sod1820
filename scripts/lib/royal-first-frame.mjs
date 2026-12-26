@@ -101,7 +101,7 @@ ${f} :is(.ff-strip,.ff-end,.ff-rail,.ff-dock){position:absolute;z-index:50}
 .ff-face{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#0a142c;border:1px solid #f4b93ed3;color:#a8c7ff!important}
 .ff-rail{display:none;position:fixed!important;right:8px;top:78px;bottom:10px;width:62px;border-radius:22px;border:1px solid var(--rf-line);background:linear-gradient(155deg,#68edf71c,transparent 36%),var(--rf-frame);box-shadow:0 0 24px #01052129}
 .ff-dock{position:fixed!important;bottom:0;left:50%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));direction:ltr;width:min(100%,554px);height:calc(68px + env(safe-area-inset-bottom));padding:5px 6px env(safe-area-inset-bottom);border-radius:26px 26px 0 0;background:linear-gradient(var(--rf-bar));box-shadow:0 -10px 35px #03042633,inset 0 1px var(--rf-line)}
-.ff-dock::before{content:"";position:absolute;inset:-1px 24% auto;height:1px;background:linear-gradient(90deg,transparent,rgb(var(--rf-brow)/.85),transparent)}
+.ff-dock::before{content:"";position:absolute;inset:0 0 auto;height:1.5px;background:linear-gradient(90deg,transparent 4%,rgb(var(--rf-brow)/.8) 26%,rgb(var(--rf-brow)) 50%,rgb(var(--rf-brow)/.8) 74%,transparent 96%)}
 .ff-dock>*{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:61px}
 .ff-dock>:not(.ff-orb) svg{color:var(--rf-gold)}
 .ff-here svg{stroke-width:2.5}
