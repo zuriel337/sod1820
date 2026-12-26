@@ -1,4 +1,5 @@
 import { clearElsDraft, readElsDraft, writeElsDraft } from "../../lib/research/elsLocalRecovery.js";
+import StepArrow2029 from "./StepArrow2029.jsx";
 import { startElsTelemetry, captureElsUi } from "../../lib/research/elsTelemetryRuntime2029.js";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useMatrixDrag } from "./useMatrixDrag.js";
@@ -36,6 +37,7 @@ import {
   projectElsGuidedOccurrenceCoverage,
   projectElsGuidedSourceContext,
 } from "../../lib/research/elsAutomaticResearchPlan.js";
+import CalculatorPrivate337 from "../gematria2029/CalculatorPrivate337.jsx";
 import "./royal2029.css";
 import "./elsNativeClassic2029.css";
 // Private search wall (ZURIEL 21.11.2026): loaded on demand; admin-only, never public. Settles in the module.
@@ -456,9 +458,9 @@ function MatrixControls({ state, onControl, busy, separateViewControls }) {
 
   return <div className="els29-native-controls r29" role="group" aria-label="שליטה במטריצת ELS">
     <div className="els29-native-occ-controls" role="group" aria-label={cross ? "מעבר בין מפגשים" : "מעבר בין מופעים"}>
-      <button type="button" className="r29-btn is-icon is-quiet" disabled={!active || count < 2} onClick={() => move(-1)} aria-label={cross ? "מפגש קודם" : "מופע קודם"}><bdi dir="ltr" aria-hidden="true">›</bdi></button>
+      <button type="button" className="r29-btn is-icon is-quiet" disabled={!active || count < 2} onClick={() => move(-1)} aria-label={cross ? "מפגש קודם" : "מופע קודם"}><StepArrow2029 to="previous" /></button>
       <span>{count ? <>{cross ? "מפגש " : ""}<bdi>{current}/{count}</bdi></> : "—"}</span>
-      <button type="button" className="r29-btn is-icon is-quiet" disabled={!active || count < 2} onClick={() => move(1)} aria-label={cross ? "מפגש הבא" : "מופע הבא"}><bdi dir="ltr" aria-hidden="true">‹</bdi></button>
+      <button type="button" className="r29-btn is-icon is-quiet" disabled={!active || count < 2} onClick={() => move(1)} aria-label={cross ? "מפגש הבא" : "מופע הבא"}><StepArrow2029 to="next" /></button>
     </div>
     {!separateViewControls ? <><MatrixZoomControls state={state} onControl={onControl} active={active} />
     <div className="els29-native-view-options">
@@ -781,9 +783,9 @@ function RegularResultsRail({ state, pending, operation, visible, crossSuggestio
         <small>המשך בדיקת הטווח שטרם הושלם; אין הבטחה שיימצאו מופעים נוספים.</small>
       </> : !guided && !results.discoveryComplete && results.ordered?.completeThrough >= 500 ? <small>הסריקה המסודרת הושלמה עד דילוג 500. מעבר לכך מוצגים ממצאי הסריקה המוגבלת.</small> : null}
       <div className="els29-native-results-pages" role="group" aria-label="עמודי תוצאות">
-        <button type="button" disabled={results.page === 0} onClick={() => onSelect("occurrence-page", { setId: results.id, page: results.page - 1 })}>עמוד קודם</button>
+        <button type="button" disabled={results.page === 0} onClick={() => onSelect("occurrence-page", { setId: results.id, page: results.page - 1 })}><StepArrow2029 to="previous" /> עמוד קודם</button>
         <span>עמוד <bdi>{results.page + 1} / {Math.ceil(results.total / results.pageSize)}</bdi></span>
-        <button type="button" disabled={(results.page + 1) * results.pageSize >= results.total} onClick={() => onSelect("occurrence-page", { setId: results.id, page: results.page + 1 })}>עמוד הבא</button>
+        <button type="button" disabled={(results.page + 1) * results.pageSize >= results.total} onClick={() => onSelect("occurrence-page", { setId: results.id, page: results.page + 1 })}>עמוד הבא <StepArrow2029 to="next" /></button>
       </div>
       {research && !guided ? <details className="els29-planner-entry" onToggle={event => setInspectionOpen(event.currentTarget.open)}>
         <summary>בחירת מופעים להעמקה · עד שלושה</summary>
@@ -2697,6 +2699,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       </div>
       </div>
       </form>
+      <CalculatorPrivate337 />
       {unifiedWorkspace ? <details className="els29-royal-query-options">
         <summary aria-label="אפשרויות חיפוש"><NavigationIcon2029 name="filter" size={18} /><span>אפשרויות חיפוש</span></summary>
         {!advancedSearchOpen ? scopeControls : null}
@@ -2756,9 +2759,9 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   const playerOptions = <><button type="button" className="r29-btn is-quiet" onClick={toggleCameraFullscreen}>{cameraFullscreen ? "צא ממסך מלא" : "מסך מלא"}</button>{endPresentation}</>;
   const compactPlayer = compactPlayback ? <>
     {reducedCameraMotion || fullscreen ? <>
-      <button type="button" className="r29-btn is-quiet" disabled={activePresentation.index <= 0} onClick={() => setPresentation(current => ({ ...current, index: current.index - 1, auto: false }))}>הקודם</button>
+      <button type="button" className="r29-btn is-quiet" disabled={activePresentation.index <= 0} onClick={() => setPresentation(current => ({ ...current, index: current.index - 1, auto: false }))}><StepArrow2029 to="previous" /> הקודם</button>
       <button type="button" className="r29-btn is-quiet" disabled={activePresentation.index >= presentationPlan.steps.length - 1}
-        onClick={() => setPresentation(current => ({ ...current, index: current.index + 1, auto: false }))}>הבא</button>
+        onClick={() => setPresentation(current => ({ ...current, index: current.index + 1, auto: false }))}>הבא <StepArrow2029 to="next" /></button>
     </> : null}
     {!reducedCameraMotion ? <button type="button" className="r29-btn is-quiet" onClick={() => activePresentation.auto ? pauseCamera()
       : setPresentation(current => ({ ...current, auto: true, entryPlayback: false, index: current.index >= presentationPlan.steps.length - 1 ? 0 : current.index }))}>
@@ -3067,8 +3070,8 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
         }}>
           <p role="status" aria-live={filmMode && activePresentation.auto ? "off" : "polite"}><bdi>{activePresentation.index + 1} / {presentationPlan.steps.length}</bdi> · {presentationPlan.steps[activePresentation.index]?.label || "מוכן — לחצו הבא להצגת הציר הראשי"}</p>
           <div>
-            <button type="button" disabled={activePresentation.index < 0} onClick={() => { pauseCamera(); setPresentation(current => ({ ...current, index: current.index - 1 })); }}>הקודם</button>
-            <button type="button" disabled={activePresentation.index >= presentationPlan.steps.length - 1} onClick={() => { pauseCamera(); setPresentation(current => ({ ...current, index: current.index + 1 })); }}>הבא</button>
+            <button type="button" disabled={activePresentation.index < 0} onClick={() => { pauseCamera(); setPresentation(current => ({ ...current, index: current.index - 1 })); }}><StepArrow2029 to="previous" /> הקודם</button>
+            <button type="button" disabled={activePresentation.index >= presentationPlan.steps.length - 1} onClick={() => { pauseCamera(); setPresentation(current => ({ ...current, index: current.index + 1 })); }}>הבא <StepArrow2029 to="next" /></button>
             <button type="button" aria-pressed={activePresentation.auto} disabled={reducedCameraMotion} onClick={() => {
               if (activePresentation.auto) { pauseCamera(); return; }
               setPresentation(current => ({ ...current, auto: true, index: current.index >= presentationPlan.steps.length - 1 ? -1 : current.index }));

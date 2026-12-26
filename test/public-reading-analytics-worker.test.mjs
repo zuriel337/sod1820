@@ -4,7 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import vm from "node:vm";
 import { buildPublicReadingWorker } from "../public-reading-deploy/transport.js";
-import { readingVisitBody, readingEngagementBody } from "../src/lib/publicReadingTelemetry2029.js";
+import { readingVisitBody, readingSearchBody, readingEngagementBody } from "../src/lib/publicReadingTelemetry2029.js";
 
 const SITE = "https://sod1820.co.il";
 const API = "https://linswmnnkjxvweumprav.supabase.co";
@@ -127,4 +127,39 @@ test("the anon-key address never opens other ingest_event surfaces", async () =>
   // The existing explicit report path is unchanged (no address key, no anon rewrite).
   assert.equal((await h.post("/rest/v1/rpc/ingest_event", report)).status, 200);
   assert.equal(h.calls.length, 1);
+});
+
+// The private search wall (log_search_2029, ZURIEL 21.11.2026) was written for every visitor, but the worker refused the call,
+// so searches in the calculator and the cipher were hardly ever recorded (found 25.12.2026).
+const search = { p_term: "משיח", p_value: 358, p_source: "gematria" };
+test("a settled search is forwarded once, with the public key only, also when somebody is signed in", async () => {
+  for (const body of [search, { ...search, p_source: "els" }, { ...search, p_source: "site", p_value: null }]) {
+    const h = harness();
+    assert.equal((await h.post("/rest/v1/rpc/log_search_2029", body, { headers: { apikey: ANON, Authorization: "Bearer member-session-token" } })).status, 200);
+    assert.equal(h.calls.length, 1);
+    const forwarded = h.calls[0][0];
+    assert.equal(new URL(forwarded.url).pathname, "/rest/v1/rpc/log_search_2029");
+    assert.equal(forwarded.headers.get("authorization"), "Bearer " + ANON);
+    assert.equal(forwarded.credentials, "omit");
+    assert.deepEqual(JSON.parse(await forwarded.text()), body);
+  }
+});
+test("a search with anything more than its words, value and place is refused, and nothing is sent", async () => {
+  const h = harness();
+  const invalid = [{ ...search, p_visitor: "x" }, { p_term: "משיח" }, { ...search, p_source: "admin" }, { ...search, p_term: "" }, { ...search, p_term: "!!" },
+    { ...search, p_term: "א".repeat(121) }, { ...search, p_value: -1 }, { ...search, p_value: 1.5 }, { ...search, p_value: 2147483648 }, { ...search, p_value: "358" }];
+  for (const body of invalid) {
+    assert.equal(readingSearchBody(body), false, JSON.stringify(body));
+    assert.equal((await h.post("/rest/v1/rpc/log_search_2029", body)).status, 403, JSON.stringify(body));
+  }
+  assert.equal((await h.post("/rest/v1/rpc/log_search_2029?select=term", search)).status, 403);
+  assert.equal((await harness({ clientUrl: "https://other-site.invalid/" }).post("/rest/v1/rpc/log_search_2029", search)).status, 403);
+  assert.equal(h.calls.length, 0);
+});
+test("one window records at most 60 searches in ten minutes, and the page never waits for it", async () => {
+  const h = harness();
+  let accepted = 0;
+  for (let i = 0; i < 70; i++) if ((await h.post("/rest/v1/rpc/log_search_2029", { ...search, p_term: `חיפוש ${i}` })).status === 200) accepted++;
+  assert.equal(accepted, 60);
+  assert.equal((await h.post("/rest/v1/rpc/log_search_2029", search, { clientId: "window-2" })).status, 200);
 });

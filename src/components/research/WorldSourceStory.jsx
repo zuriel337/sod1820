@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import StepArrow2029 from "../experience2029/StepArrow2029.jsx";
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import CanonicalMediaFigure2029 from '../experience2029/CanonicalMediaFigure2029.jsx';
 import { WORLD_DISCOVERY_READINGS, REVIEWED_SOURCE_WITNESSES, DISCOVERY_TOPIC_SLUGS,
@@ -200,11 +201,11 @@ export default function WorldSourceStory({ research, shell, topicSlug = null }) 
       </article>}
     {nextSpec ? <div className="sod29-discovery-bridge" data-transition-to={nextSpec.id}>
       <div><span className="sod29-discovery-eyebrow">מה מחבר למקור הבא?</span><p>{reading.bridges[index]}</p></div>
-      <button className="sod29-action primary" onClick={() => choose(nextSpec.id)}>המשך: {nextSpec.shortTitle || nextSpec.title} ←</button>
+      <button className="sod29-action primary" onClick={() => choose(nextSpec.id)}>המשך: {nextSpec.shortTitle || nextSpec.title} <StepArrow2029 to="next" /></button>
     </div> : <div className="sod29-discovery-bridge"><p>הקריאה הזו נפתחה. אפשר להמשיך בכיוון נוסף, עם אותם מקורות והסבר חדש.</p>
-      <button className="sod29-action primary" onClick={() => { const r = WORLD_DISCOVERY_READINGS[(WORLD_DISCOVERY_READINGS.indexOf(reading) + 1) % WORLD_DISCOVERY_READINGS.length]; choose(r.steps[0], r.id); }}>לכיוון הבא ←</button>
+      <button className="sod29-action primary" onClick={() => { const r = WORLD_DISCOVERY_READINGS[(WORLD_DISCOVERY_READINGS.indexOf(reading) + 1) % WORLD_DISCOVERY_READINGS.length]; choose(r.steps[0], r.id); }}>לכיוון הבא <StepArrow2029 to="next" /></button>
     </div>}
-    {index > 0 ? <button className="sod29-action" onClick={() => choose(reading.steps[index - 1])}>→ למקור הקודם</button> : null}
+    {index > 0 ? <button className="sod29-action" onClick={() => choose(reading.steps[index - 1])}><StepArrow2029 to="previous" /> למקור הקודם</button> : null}
     {pack ? <details className="sod29-discovery-timeline"><summary>התיעוד לאורך הזמן</summary>
       <p>תצוגה נפרדת לפי תאריכים מתועדים. סדר הגלריות נשאר כפי שנשמר; תאריך כתבה או עדכון גלריה אינו תאריך אירוע ודאי.</p>
       <ol>{timeline.dated.map((row) => <li key={row.id}><time dateTime={row.date.value}>{row.date.value}</time>

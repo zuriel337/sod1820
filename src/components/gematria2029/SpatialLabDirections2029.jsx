@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import StepArrow2029 from "../experience2029/StepArrow2029.jsx";
 import { Link } from "react-router-dom";
 import { STRUCTURE_PART_LABEL } from "../../lib/spatialRenderModel.js";
 import { buildRevealSteps } from "../../lib/spatial/labRows.js";
@@ -136,7 +137,7 @@ export function DiscoveryPanel({ rows, index, discover, onDiscover, onPick, valu
       </ol>
       {done ? <p className="sod29-discovery__final">{EQUATION(row)} <span>{row.verified ? "· אומת ונספר" : "· לא אומת, לא נספר"}</span></p> : null}
       <div className="sod29-discovery__actions">
-        {!done ? <button type="button" className="r29-btn is-primary" data-discover-action="next" onClick={() => onDiscover(discover + 1)}>{`הבא: ${steps[discover + 1]?.title}`}</button> : null}
+        {!done ? <button type="button" className="r29-btn is-primary" data-discover-action="next" onClick={() => onDiscover(discover + 1)}>{`הבא: ${steps[discover + 1]?.title}`} <StepArrow2029 to="next" /></button> : null}
         {!done ? <button type="button" className="r29-btn is-quiet" data-discover-action="all" onClick={() => onDiscover(steps.length - 1)}>הצג הכול</button> : null}
         <button type="button" className="r29-btn is-quiet" data-discover-action="restart" onClick={() => onDiscover(-1)}>חזרה להתחלה</button>
       </div>

@@ -1,4 +1,4 @@
-import SectionPulseSlot2029 from "../components/experience2029/SectionPulseSlot2029.jsx";
+import RoyalGaugeSlot2029 from "../components/gauges2029/RoyalGaugeSlot2029.jsx";
 import { captureElsUi } from "../lib/research/elsTelemetryRuntime2029.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
@@ -558,7 +558,7 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
     title={unifiedWorkspace ? "הצופן התנ״כי" : "ELS"}
     description={unifiedWorkspace ? undefined : ELS_DESCRIPTION}
   >
-    <SectionPulseSlot2029 weekly section="els" />
+    <RoyalGaugeSlot2029 screen="els" />
     <div style={{display:"contents"}} onClickCapture={event=>captureElsUi(event,{mode:workspaceMode,isAdmin})} onChangeCapture={event=>captureElsUi(event,{mode:workspaceMode,isAdmin})}>
     {library ? <ElsSavedLibrary2029 view={library === "mine" ? "mine" : "public"}
       onView={showLibrary} onClose={closeLibrary} onOpen={openCipher} workspaceMode={workspaceMode} /> : null}
@@ -715,5 +715,6 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
     </div> : null}
     </div> : null}
     </div>
+    <RoyalGaugeSlot2029 screen="ciphers" />
   </Sod2029Shell>;
 }

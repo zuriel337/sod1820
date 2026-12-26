@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import StepArrow2029 from "../experience2029/StepArrow2029.jsx";
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { fetchStoryTreeSequence2029 } from '../../lib/research/worldSourceConnections.js';
 
@@ -10,7 +11,7 @@ export function storyTreeReturnSelection2029(hash) {
 }
 
 export default function StoryTreeSequence2029({ anchorNodeId, anchorLabel, research,
-  readSequence = fetchStoryTreeSequence2029 }) {
+  readSequence = fetchStoryTreeSequence2029, plainTitle = false }) {
   const location = useLocation();
   const navigate = useNavigate();
   const request = useRef(0);
@@ -89,11 +90,11 @@ export default function StoryTreeSequence2029({ anchorNodeId, anchorLabel, resea
   }
   return <section className="sod29-section" id={sectionId} aria-label="סיפורים מחוברים לעץ" data-story-tree-sequence>
     <div className="sod29-section-head"><div><div className="sod29-kicker">סיפורים בעץ המחקר</div>
-      <h2>{label ? `סיפורים מחוברים · ${label}` : 'סיפורים מחוברים'}</h2></div>
+      <h2>{label && !plainTitle ? `סיפורים מחוברים · ${label}` : 'סיפורים מחוברים'}</h2></div>
       <button type="button" className="sod29-action" disabled={payload.status === 'loading'} onClick={() => void load()}>
         {payload.status === 'idle' ? 'פתח סיפורים מחוברים' : payload.status === 'loading' ? 'טוען סיפורים…' : 'רענן סיפורים'}
       </button></div>
-    <p>פוסטים ציבוריים בעלי קשר מתועד לאותו הקשר. הסדר הוא סדר התצוגה השמור, לא ציר זמן או דירוג.</p>
+    {plainTitle && payload.status === 'idle' ? null : <p>פוסטים ציבוריים בעלי קשר מתועד לאותו הקשר. הסדר הוא סדר התצוגה השמור, לא ציר זמן או דירוג.</p>}
     <div role="status" aria-live="polite">
       {payload.status === 'error' ? <p>לא ניתן לטעון כרגע. אפשר לנסות שוב.</p> : null}
       {payload.status === 'unavailable' ? <p>ההקשר אינו זמין כעת.</p> : null}
@@ -109,9 +110,9 @@ export default function StoryTreeSequence2029({ anchorNodeId, anchorLabel, resea
       <p>החיבור הוא להקשר המשותף בעץ; הוא אינו קובע קשר ישיר בין הסיפורים או מאמת את פרשנותם.</p>
       <details><summary>פרטי הקשר המתועד</summary><p>סוג הקשר כפי שנשמר: {story.relation.type}</p>
         <p dir="ltr">{story.relation.edgeRef}</p><p dir="ltr">{story.relation.fromNodeRef} → {story.relation.toNodeRef}</p></details>
-      <div className="sod29-actions"><button className="sod29-action" type="button" disabled={index <= 0} onClick={() => choose(index - 1)}>הסיפור הקודם</button>
+      <div className="sod29-actions"><button className="sod29-action" type="button" disabled={index <= 0} onClick={() => choose(index - 1)}><StepArrow2029 to="previous" /> הסיפור הקודם</button>
         <Link className="sod29-action" to={story.href} onClick={remember}>לקריאת הפוסט</Link>
-        <button className="sod29-action" type="button" disabled={index >= stories.length - 1} onClick={() => choose(index + 1)}>הסיפור הבא</button></div>
+        <button className="sod29-action" type="button" disabled={index >= stories.length - 1} onClick={() => choose(index + 1)}>הסיפור הבא <StepArrow2029 to="next" /></button></div>
     </article> : null}
   </section>;
 }

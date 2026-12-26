@@ -12,6 +12,7 @@ import { PROVEN_POST_SOURCE_UPDATES } from "./research/postSourceUpdates2029.js"
 import { publicPostUnitHref } from "./publicPostUrls.js";
 import { publicStorageMedia } from "./mediaEgressGuard.js";
 import { GROUP_SOURCE_CHANNELS, groupWriterPinListed } from "./research/worldGroupSource.js";
+import { plainWhatsappText } from "./community/whatsappFormatting2029.js";
 
 // Public name of the shared series is "מסרים"; the historical source titles and the series key stay untouched.
 export const NOW_SERIES_PUBLIC_LABEL = Object.freeze({ "messages-from-righteous": "מסרים" });
@@ -104,16 +105,30 @@ const clean = value => value == null ? "" : String(value).trim();
 const hasAny = (values, wanted) => list(values).some(value => wanted.includes(value));
 
 /**
- * The words of the message itself (not only a headline). Unverified source rows (Zvi) stay two lines: no excerpt.
+ * The words of the message itself (not only a headline). Since ZURIEL 25.12.2026 the community's own messages are shown whole too, including unverified group
+ * arrivals (their text is already redacted when the row is built); each is still labelled unverified. The excerpt is the message up to 1,200 characters.
  * When the short title is just the beginning of the text, the text replaces it (`excerptIsLead`) instead of repeating it.
  */
-export function nowExcerpt({ unverified, title, fullText, summary }) {
-  if (unverified) return { excerpt: "", excerptIsLead: false };
+export function nowExcerpt({ title, fullText, summary }) {
   const body = (fullText || summary || "").replace(/\s+/g, " ").trim();
   if (!body || body === title) return { excerpt: "", excerptIsLead: false };
   const stem = title.replace(/[…\s]+$/g, "");
   const lead = body.startsWith(stem) && body.length > stem.length;
-  return { excerpt: body.slice(0, 420), excerptIsLead: lead };
+  return { excerpt: body.slice(0, 1200), excerptIsLead: lead };
+}
+
+/**
+ * The opened row (ZURIEL 25.12.2026: the message was shown twice). Its words stand ONCE: a headline that is a line of its own, and the rest under it. When the message
+ * has no such line (it opens with a sentence, a number or a gematria), there is no headline and the whole message is the body, where its numbers can be pressed.
+ */
+export function nowOpenedText(model) {
+  const full = model?.fullText || "", title = model?.title || "";
+  if (!full) return { headline: title, body: "" };
+  const plain = plainWhatsappText(full).replace(/\s+/g, " ").trim(), stem = title.replace(/[…\s]+$/g, "");
+  if (stem && !plain.startsWith(stem)) return { headline: title, body: full };
+  const cut = full.indexOf("\n"), first = plainWhatsappText(cut < 0 ? full : full.slice(0, cut)).trim();
+  if (first.length <= 90 && /[א-ת]/.test(first) && !/\d|https?:/.test(first)) return { headline: first, body: cut < 0 ? "" : full.slice(cut + 1) };
+  return { headline: "", body: full };
 }
 
 /** Compact, filterable model for one feed row (see feedRows). */
@@ -177,7 +192,7 @@ export function nowRowModel(row) {
   const fullText = cleanNowText(mainMessage || item.fullText);
   const summary = cleanNowText(mainMessage || item.summary);
   const publication = isChannel ? item.publication : null;
-  const title = publication?.seo?.title || shortNowTitle((postEdited ? item.sourcePostTitle || item.label : row?.title) || item.label) || (video ? "סרטון" : image ? "תמונה" : "עדכון");
+  const title = publication?.seo?.title || shortNowTitle(plainWhatsappText((postEdited ? item.sourcePostTitle || item.label : row?.title) || item.label)) || (video ? "סרטון" : image ? "תמונה" : "עדכון");
   const byline = [seriesLabel, sourceName, isGroup ? item.creator : ""].filter((part, index, all) => part && all.indexOf(part) === index);
   // Two pin kinds, one order (ZURIEL 11.11.2026): the owner's own pin (the Home featured item) leads; a writer pin follows it; then everything
   // else by time. A writer pin exists ONLY on a public group arrival (already proved by the server: group proof, verified number, approved
@@ -212,7 +227,7 @@ export function nowRowModel(row) {
     inlineSeriesPostId: isPost && seriesKey === DIMENSION_FIVE_KEY && postId != null ? String(postId) : null,
     fullText, summary: summary && summary !== title ? summary : "",
     // A caption or a URL cannot displace the source title. The complete message is still in the opened row.
-    ...nowExcerpt({ unverified, title, fullText: publication?.seo?.title && (fullText.startsWith(title) || /^https?:\/\/\S+$/i.test(fullText)) ? "" : fullText, summary }),
+    ...nowExcerpt({ unverified, title, fullText: publication?.seo?.title && (fullText.startsWith(title) || /^https?:\/\/\S+$/i.test(fullText)) ? "" : plainWhatsappText(fullText), summary: plainWhatsappText(summary) }),
     // Unverified source rows stay two lines without a text excerpt; a group source WITH media still shows its preview.
     previewKind: textOnly || (unverified && !(isGroup && (video || image))) ? null : video ? "video" : audio ? null : (image || media) ? "image" : null,
     // Almost every row opens in place (ZURIEL 11.11.2026): its full text when the item carries it, otherwise the approved summary (a Post's excerpt),
@@ -276,7 +291,7 @@ export function mapItemsByActivity(items, extra = []) {
   return [lead, ...own.filter(item => key(item) !== key(member))].slice(0, Math.max(own.length, 1));
 }
 
-export const nowModels = (rows, now = Date.now(), seen = {}) => {
+const nowModelsCore = (rows, now = Date.now(), seen = {}) => {
   const models = sortedNowModels(rows, now);
   const latest = models.filter(model => model.seriesKey === REALITY_MAP_LATEST_KEY && !model.pinned)
     .sort((a, b) => seriesUpdateTime(b) - seriesUpdateTime(a) || String(a.id).localeCompare(String(b.id)))[0];
@@ -294,6 +309,26 @@ export const nowModels = (rows, now = Date.now(), seen = {}) => {
   return models.map(model => model === latest ? { ...latest, ...asUpdate, seriesLatest: true, seriesLatestBlinking: blinking } : model)
     .sort((a, b) => (Date.parse(b.at || 0) - Date.parse(a.at || 0)) || String(a.id).localeCompare(String(b.id)));
 };
+
+/**
+ * A channel announcement ("פוסט חדש") is a destination only when the post it names is a PUBLISHED post the same window already holds
+ * (ZURIEL 25.12.2026, rule 3: a draft is not a destination). The link of an announcement is URL syntax, not publication proof; the loaded
+ * post rows are published by construction (status filter at the reader). No match → the row stays a readable message without a link.
+ * Fails closed: an announcement of a post older than the loaded posts also loses its link, and keeps its text.
+ */
+const POST_PATH = /^\/post\/([^/?#]+)\/?(?:[?#].*)?$/;
+const postSlug = href => { const m = POST_PATH.exec(href || ""); if (!m) return null; try { return decodeURIComponent(m[1]); } catch { return m[1]; } };
+export function withPublishedPostLinks(models) {
+  // A published post is addressed as /post/<slug> (new) or /<slug> (an older post at its own root path): both name the same slug.
+  const lastSegment = href => { const path = String(href || "").split(/[?#]/)[0].replace(/\/+$/, ""); const part = path.slice(path.lastIndexOf("/") + 1); try { return decodeURIComponent(part); } catch { return part; } };
+  const published = new Set(models.filter(model => model.item?.sourceKind === "post").map(model => lastSegment(model.href)).filter(Boolean));
+  return models.map(model => {
+    if (model.item?.sourceKind !== "channel_update" || model.item.publication) return model;
+    const slug = postSlug(model.href);
+    return slug && !published.has(slug) ? { ...model, href: null, postUnproven: true } : model;
+  });
+}
+export const nowModels = (rows, now = Date.now(), seen = {}) => withPublishedPostLinks(nowModelsCore(rows, now, seen));
 
 /** Primary lenses with at least one row; "all" is always available. */
 export function availableNowLenses(models) {
@@ -409,7 +444,17 @@ export function buildNowEntries(models, { rabbiBox = true, sourceRuns = true } =
     } else segment.push(model);
   }
   flush();
-  return entries;
+  return ownFirst(entries);
+}
+
+/**
+ * What the site itself publishes (a Post, the reality stream, a finding, a series, a channel, the Or HaGeula box) stands above the community's raw group rows (ZURIEL 25.12.2026).
+ * Presentation only: a STABLE partition of the same entries, so no row is hidden, merged or re-dated, and each part keeps its own newest-first order.
+ */
+export function ownFirst(entries) {
+  const raw = entry => entry.kind === "run" || (entry.kind === "row" && entry.model?.unverified);
+  const list_ = list(entries);
+  return [...list_.filter(entry => !raw(entry)), ...list_.filter(raw)];
 }
 
 /**
@@ -435,7 +480,7 @@ export function nowTodayBand(models, now = Date.now(), timeZone = "Asia/Jerusale
 // update stands first, i.e. rightmost in the RTL row; this replaces the fixed kind order of 11.11). A known public group with nothing in the
 // window is still listed (an honest empty state, never hidden), after the sources that have rows. Every choice says what KIND of source it
 // is. Built from the loaded rows only; a row without a valid time never moves its source forward.
-export const NOW_SOURCE_KIND_LABEL = Object.freeze({ group: "קבוצה", channel: "ערוץ", series: "סדרה", site: "פרסומי האתר" });
+export const NOW_SOURCE_KIND_LABEL = Object.freeze({ group: "קהילה", channel: "ערוץ", series: "סדרה", site: "פרסומי האתר" });
 const SITE_SOURCE_LABEL = Object.freeze({ "site:posts": "פרסומי האתר", "site:reality": "זרם המציאות", "site:els": "הצופן התנ״כי", "site:other": "עוד מהאתר" });
 const KNOWN_GROUPS = Object.freeze(["torat-haremez"]); // «כי לה׳ המלוכה — גימטריות» hidden from "עכשיו" (ZURIEL 19.11.2026, NOW_HIDDEN_GROUPS)
 const KIND_ORDER = Object.freeze(["group", "channel", "series", "site"]);
@@ -501,8 +546,10 @@ export function homeUpdateColumns(models, { siteLimit = HOME_SITE_LIMIT, sourceL
 export function nowSourceThreads(models) {
   const byTime = (a, b) => (Date.parse(b.at || 0) - Date.parse(a.at || 0)) || String(a.id).localeCompare(String(b.id));
   const all = list(models).filter(model => model?.id && model.sourceKey);
-  return nowSourceChoices(all).filter(choice => choice.count > 0)
+  const threads = nowSourceChoices(all).filter(choice => choice.count > 0)
     .map(choice => ({ ...choice, models: all.filter(model => model.sourceKey === choice.id).sort(byTime) }));
+  // The site's own sources first, the community's group sources after them; each part keeps the picker's newest-first order (ZURIEL 25.12.2026).
+  return [...threads.filter(thread => thread.kind !== "group"), ...threads.filter(thread => thread.kind === "group")];
 }
 
 /**

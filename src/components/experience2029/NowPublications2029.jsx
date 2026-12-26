@@ -3,20 +3,23 @@ import { GemValue2029, useGemOpen2029 } from "./GemOperand2029.jsx";
 import { registerNavSpec2029 } from "../../lib/publicReadingNavSpec2029.js";
 import LatestUpdates from "./PostLatestUpdates2029.jsx";
 import { useSiteActivityView2029 } from "../../lib/useSiteActivityView2029.js";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import ExternalVideoFacade2029 from "./ExternalVideoFacade2029.jsx";
 import { GroupMessageText } from "../research/GroupSourceMeta2029.jsx";
 import { externalVideoLinksFromText } from "../../lib/community/messageLinks.js";
 import { relativeTimeLabel, timelineDateLabel } from "../../lib/relativeTime2029.js";
-import { availableNowLenses, buildNowEntries, defaultNowLens, latestRunAt, NOW_LENS_TONE, filterNowBySource, filterNowModels, nowLensCounts, nowModels, nowPinnedMessage, nowTodayBand, nowSecondaryChoices, nowSeriesHref, nowSourceChoices, nowSourceThreads } from "../../lib/nowPublications2029.js";
+import { availableNowLenses, buildNowEntries, defaultNowLens, latestRunAt, NOW_LENS_TONE, filterNowBySource, filterNowModels, nowLensCounts, nowModels, nowOpenedText, nowPinnedMessage, nowTodayBand, nowSecondaryChoices, nowSeriesHref, nowSourceChoices, nowSourceThreads } from "../../lib/nowPublications2029.js";
+import { use2029Shell } from "./Sod2029Shell.jsx";
 import { NowPinnedMessage2029, NowSourceEmpty2029, NowSourcePicker2029 } from "./NowRoyalCenter2029.jsx";
 import BuildingSignupNote2029 from "./BuildingSignupNote2029.jsx";
-import NowPulseLineSlot2029 from "./NowPulseLineSlot2029.jsx";
+import RoyalGaugeSlot2029 from "../gauges2029/RoyalGaugeSlot2029.jsx";
 import { numberExpressionFocusHref } from "../../lib/research/numberExpressionFocus.js";
 import ShareActions from "../ShareActions.jsx";
 import { SHARE_SITE } from "../../lib/share.js";
 import { messageLinkPreviews, splitMessageLinks } from "../../lib/community/messageLinks.js";
+import { nowDiscussionSubjectKey } from "../../lib/nowDiscussionLink2029.js";
 import "./nowPublications2029.css";
+import "./nowPalaceSheet2029.css";
 import SeriesLatestMark2029 from "./SeriesLatestMark2029.jsx";
 import NowThumb2029 from "./NowThumb2029.jsx";
 import NowDimensionFive2029 from "./NowDimensionFive2029.jsx";
@@ -82,14 +85,15 @@ function RowPreview({ model }) {
 // The dot sits INSIDE the title/lead text (first thing the eye reads), never at the end of the row.
 const LiveDot = ({ label }) => label ? <i className="sod29-nowpub-dot" role="img" aria-label={label} title={label} /> : null;
 
-function RowHead({ model, timeMode }) {
+function RowHead({ model, timeMode, headline = null }) {
   const when = relativeTimeLabel(model.at, "זמן לא צוין");
   const rich = Boolean(model.previewKind);
   return <>
     {rich ? <RowPreview model={model} /> : <NowThumb2029 model={model} />}
     <span className="sod29-nowpub-text">
-      {model.excerptIsLead ? null : <strong className="sod29-nowpub-title"><LiveDot label={model.dot} />{model.title}</strong>}
-      {model.excerpt ? <span className={`sod29-nowpub-excerpt${model.excerptIsLead ? " is-lead" : ""}`}>{model.excerptIsLead ? <LiveDot label={model.dot} /> : null}{model.excerpt}</span> : null}
+      {headline != null ? headline ? <strong className="sod29-nowpub-title is-opened"><LiveDot label={model.dot} />{headline}</strong> : null
+        : <>{model.excerptIsLead ? null : <strong className="sod29-nowpub-title"><LiveDot label={model.dot} />{model.title}</strong>}
+      {model.excerpt ? <span className={`sod29-nowpub-excerpt${model.excerptIsLead ? " is-lead" : ""}`}>{model.excerptIsLead ? <LiveDot label={model.dot} /> : null}{model.excerpt}</span> : null}</>}
       <small className="sod29-nowpub-meta">
         {model.byline.length ? <span>{model.byline.join(" · ")}</span> : null}
         <span className={model.unverified ? "is-unverified" : undefined}>{model.typeLabel}</span>
@@ -164,7 +168,13 @@ function useNowPlayback(ref, entry) {
   }, [entry, ref]);
 }
 
-function RowDetail({ model, onOpen, feed, autoPlay = false, onSource = null, playbackEntry = null, story = false }) {
+const NowDiscussionLink2029 = React.lazy(() => import("./NowDiscussionLink2029.jsx"));
+
+function RowDetail({ model, onOpen, feed, autoPlay = false, onSource = null, playbackEntry = null, story = false, text = model.fullText }) {
+  const shell = use2029Shell();
+  // A number, or the expression of a written gematria, opens the Number window itself over the sheet
+  // (asked for this sheet, ZURIEL 25.12.2026; elsewhere a gematria opens the calculator, 22.12); without the shell the address is opened as before.
+  const onNumber = (href, found) => shell?.openCapability && found ? shell.openCapability("number", { type: "number", id: String(found.value), label: String(found.value), resultValue: found.value, ...(found.phrase ? { expression: found.phrase } : null) }, { window: true }) : onOpen?.(href);
   const audioRef = useRef(null);
   useNowPlayback(audioRef, playbackEntry);
   const seriesHref = nowSeriesHref(model);
@@ -185,8 +195,8 @@ function RowDetail({ model, onOpen, feed, autoPlay = false, onSource = null, pla
       : model.audio && model.mediaHref ? <audio ref={audioRef} className="sod29-nowpub-audio" src={model.mediaHref} controls preload="none" aria-label={`הקלטה · ${model.title}`} />
       : model.image && model.mediaHref
       ? <img className="sod29-nowpub-image" src={model.mediaHref} alt={`תמונה · ${model.title}`} loading="lazy" decoding="async" /> : null}
-    {story && /^https?:\/\/\S+$/i.test(model.fullText) && externalVideoLinksFromText(model.fullText).length ? null : model.fullText && model.fullText !== model.title ? <p className="sod29-nowpub-body">{model.item?.sourceKind === "group_message" ? <GroupMessageText text={model.fullText} onNumber={(href) => onOpen?.(href)} /> : model.fullText}</p>
-      : model.summary ? <p className="sod29-nowpub-body is-summary" data-now-detail="summary">{model.summary}</p> : null}
+    {story && /^https?:\/\/\S+$/i.test(model.fullText) && externalVideoLinksFromText(model.fullText).length ? null : text && text !== model.title ? <p className="sod29-nowpub-body">{["group_message", "channel_update"].includes(model.item?.sourceKind) ? <GroupMessageText text={text} onNumber={onNumber} ownWindow={Boolean(shell?.openCapability)} /> : text}</p>
+      : !model.fullText && model.summary ? <p className="sod29-nowpub-body is-summary" data-now-detail="summary">{model.summary}</p> : null}
     {!model.fullText && model.summary && model.href ? <small data-now-detail="excerpt-note">זהו התקציר שפורסם; המשך הפרסום בעמוד המלא.</small> : null}
     {/* YouTube / Vimeo links: the shared click-to-load card. A public group source shows it too (ZURIEL 11.11.2026): the group reader only lets a
         canonical YouTube address through (world_group_source_arrivals_v2) and the row keeps its "מקור · טרם נבדק" label below. */}
@@ -208,6 +218,7 @@ function RowDetail({ model, onOpen, feed, autoPlay = false, onSource = null, pla
       {seriesHref ? <button type="button" className="sod29-action" onClick={open(seriesHref)}>לסדרה{model.seriesLabel ? ` · ${model.seriesLabel}` : ""}</button> : null}
       {model.creatorHref ? <button type="button" className="sod29-action" data-now-action="creator-profile" onClick={open(model.creatorHref)}>לפרופיל · {model.item.creator}</button> : null}
       {onSource && model.sourceKey ? <button type="button" className="sod29-action" data-now-action="source-all" onClick={() => onSource(model.sourceKey)}>כל העדכונים מ{model.sourceName || "המקור"}</button> : null}
+      {nowDiscussionSubjectKey(model) ? <Suspense fallback={null}><NowDiscussionLink2029 model={model} onOpen={onOpen} /></Suspense> : null}
     </div>
     {postShareUrl(model) ? <div className="sod29-nowpub-share" data-share-target={postShareUrl(model)} aria-label="שיתוף הפרסום">
       <ShareActions force compact type="post" url={postShareUrl(model)} title={model.title} entityId={model.item.id} sourceSurface="now-post"
@@ -274,11 +285,12 @@ function BoxGroup({ entry, children }) {
 function Row({ model, onOpen, feed, timeMode, onSource }) {
   // Tapping the ▶ on the picture opens the row AND starts that video (one tap), instead of only expanding it.
   const [playIntent, setPlayIntent] = useState(false);
-  const [opened, setOpened] = useState(false);
+  const [opened, setOpened] = useState(false), [open, setOpen] = useState(false);
+  const reading = useMemo(() => opened ? nowOpenedText(model) : null, [opened, model]);
   const className = `sod29-nowpub-row r29-card is-${model.media}${model.previewKind ? " has-preview" : ""}${model.unverified ? " is-source" : ""}${model.row.isNew ? " is-new" : ""}`;
-  if (model.canExpand) return <li><details className={className} data-tone={model.tone} onToggle={event => { if (event.currentTarget.open) { setOpened(true); feed?.see?.(model.row); } }}>
-    <summary onClick={event => { if (model.video && event.target.closest?.(".sod29-nowpub-preview")) setPlayIntent(true); }}><RowHead model={model} timeMode={timeMode} /></summary>
-    {opened ? <RowDetail model={model} onOpen={onOpen} feed={feed} autoPlay={playIntent} onSource={onSource} /> : null}
+  if (model.canExpand) return <li><details className={className} data-tone={model.tone} onToggle={event => { setOpen(event.currentTarget.open); if (event.currentTarget.open) { setOpened(true); feed?.see?.(model.row); } }}>
+    <summary onClick={event => { if (model.video && event.target.closest?.(".sod29-nowpub-preview")) setPlayIntent(true); }}><RowHead model={model} timeMode={timeMode} headline={open && reading ? reading.headline : null} /></summary>
+    {opened ? <RowDetail model={model} text={reading.body} onOpen={onOpen} feed={feed} autoPlay={playIntent} onSource={onSource} /> : null}
   </details></li>;
   return <li><button type="button" className={`${className} is-link`} data-tone={model.tone} disabled={!model.href}
     onClick={() => { feed?.see?.(model.row); if (model.href) onOpen?.(model.href); }}>
@@ -308,15 +320,15 @@ function WideRow({ model, selected, onSelect, timeMode }) {
 
 function WideDetail({ model, onOpen, feed, timeMode, autoPlay, onSource }) {
   if (!model) return <p className="sod29-nowpub-empty" role="status">בחרו פרסום מהרשימה.</p>;
-  const when = relativeTimeLabel(model.at, "זמן לא צוין");
+  const when = relativeTimeLabel(model.at, "זמן לא צוין"), reading = nowOpenedText(model);
   return <article className="sod29-nowpub-pane" data-tone={model.tone} aria-label={model.title}>
-    <h3 className="sod29-nowpub-pane-title"><LiveDot label={model.dot} />{model.title}</h3>
+    {reading.headline ? <h3 className="sod29-nowpub-pane-title"><LiveDot label={model.dot} />{reading.headline}</h3> : null}
     <small className="sod29-nowpub-meta">
       {model.byline.length ? <span>{model.byline.join(" · ")}</span> : null}
       <span className={model.unverified ? "is-unverified" : undefined}>{model.typeLabel}</span>
       <time dateTime={model.at || undefined}>{when}</time>
     </small>
-    <RowDetail key={model.id} model={model} onOpen={onOpen} feed={feed} autoPlay={autoPlay} onSource={onSource} />
+    <RowDetail key={model.id} model={model} text={reading.body} onOpen={onOpen} feed={feed} autoPlay={autoPlay} onSource={onSource} />
   </article>;
 }
 
@@ -339,6 +351,12 @@ function SourceThread({ thread, onOpen, feed, timeMode, onSource }) {
       {remaining > 0 && onSource ? <button type="button" className="sod29-action" data-now-action="source-all" onClick={() => onSource(thread.id, thread.count)}>{remaining === 1 ? "עוד עדכון אחד" : `עוד ${remaining} עדכונים`} · לכל {thread.count} העדכונים</button> : null}
     </details> : null}
   </li>;
+}
+
+// ZURIEL 337, 25.12.2026 "הדופק החי": what stands above the publications folds into one line each, so the new publications are on the first screen. Nothing was taken out:
+// the pinned message opens whole, and the sources, the order, the lenses, the series and the media stand together behind one control.
+function PinnedFold({ title, note, children }) {
+  return <details className="now337-pin"><summary><span className="now337-pin-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 18h16M4.5 15L3 7l5.5 4L12 5l3.5 6L21 7l-1.5 8z" /></svg></span><strong>{title}</strong>{note ? <small>{note}</small> : null}</summary>{children}</details>;
 }
 
 export default function NowPublications2029({ feed, onOpen, timeMode, compact = false }) {
@@ -397,18 +415,27 @@ export default function NowPublications2029({ feed, onOpen, timeMode, compact = 
   const threadsView = view === "sources" && !sourceKey && !secondaryActive && !media;
   const threads = useMemo(() => threadsView ? nowSourceThreads(shown) : [], [threadsView, shown]);
 
-  return <section className="sod29-nowpub is-royal r29" aria-label="פרסומים" aria-busy={initialLoading || additionalLoading}>
-    {/* ZURIEL 25.11.2026: «דופק האתר» (one fixed 168h read of the one public reader), above everything else in the window. */}
-    <NowPulseLineSlot2029 onOpen={onOpen} />
-    {/* ZURIEL 2.12.2026: "עכשיו" is for new information, not for a list of ciphers; a cipher that is published arrives here as an update row like any other. */}
-    {pinned ? <NowPinnedMessage2029 pinned={pinned} onOpen={href => { feed?.see?.(pinned.model.row); onOpen?.(href); }} /> : todayBand ? <TodayBand band={todayBand} /> : null}
-    <NowSourcePicker2029 choices={sourceChoices} value={sourceKey} onChange={pick(setSourceKey)} total={models.length} />
-    {!sourceKey ? <div className="sod29-nowpub-view r29" role="group" aria-label="תצוגת העדכונים" data-now-view={view}>
-      <button type="button" className="r29-chip" aria-pressed={view === "sources"} onClick={() => setView("sources")}>לפי מקורות</button>
-      <button type="button" className="r29-chip" aria-pressed={view === "all"} onClick={() => setView("all")}>הכול · כרונולוגי</button>
-    </div> : null}
-    {sourceKey === "channel:site-news" && <SiteNewsHistory />}
-    {lenses.length > 1 || choices.series.length > 0 || choices.media.length > 1 ? <details className="sod29-nowpub-more" open={secondaryActive || undefined}>
+  const stream = useMemo(() => {
+    const item = allModels.filter(model => model.sourceKey === "site:reality").sort((a, b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0))[0];
+    return { reality: item ? { source: "site:reality", title: item.title, at: item.at, thumb: item.thumb || (item.image ? item.mediaHref : null) } : null, posts: allModels.some(model => model.sourceKey === "site:posts") ? "site:posts" : null };
+  }, [allModels]);
+  const toSource = id => { setSourceKey(id); setCount(PAGE); };
+  const order = chosenSource ? chosenSource.label : secondaryActive ? "מסונן" : view === "sources" ? "לפי מקורות" : "לפי זמן", fresh = chosenSource || secondaryActive ? 0 : feed?.newCount || 0;
+
+  return <section className="sod29-nowpub is-royal is-pulse337 r29" aria-label="פרסומים" aria-busy={initialLoading || additionalLoading}>
+    <RoyalGaugeSlot2029 screen="now" stream={stream} onSource={toSource} onGo={onOpen} />
+    {pinned ? <PinnedFold title={pinned.central.postTitle || pinned.central.title || "הפוסט הנעוץ"} note="נעוץ"><NowPinnedMessage2029 pinned={pinned} onOpen={href => { feed?.see?.(pinned.model.row); onOpen?.(href); }} /></PinnedFold>
+      : todayBand ? <PinnedFold title={todayBand.title} note={todayBand.groups.map(group => group.value).join(", ")}><TodayBand band={todayBand} /></PinnedFold> : null}
+    <div className="now337-bar">
+      <details className="now337-order">
+        <summary aria-label={`סדר וסינון: ${order}`}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4" /></svg><span>{order}</span></summary>
+        <div className="now337-fold">
+          <NowSourcePicker2029 choices={sourceChoices} value={sourceKey} onChange={pick(setSourceKey)} total={models.length} onOpen={onOpen} />
+          {!sourceKey ? <div className="sod29-nowpub-view r29" role="group" aria-label="תצוגת העדכונים" data-now-view={view}>
+            <button type="button" className="r29-chip" aria-pressed={view === "sources"} onClick={() => setView("sources")}>לפי מקורות</button>
+            <button type="button" className="r29-chip" aria-pressed={view === "all"} onClick={() => setView("all")}>הכול · כרונולוגי</button>
+          </div> : null}
+          {lenses.length > 1 || choices.series.length > 0 || choices.media.length > 1 ? <details className="sod29-nowpub-more" open={secondaryActive || undefined}>
       <summary>מסננים נוספים{secondaryActive ? " · פעיל" : ""}</summary>
       <div className="sod29-nowpub-filters" role="group" aria-label="סינון פרסומים">
         {lenses.map(item => <button key={item.id} type="button" className="sod29-nowpub-chip" data-tone={NOW_LENS_TONE[item.id]} aria-pressed={activeLens === item.id}
@@ -419,11 +446,17 @@ export default function NowPublications2029({ feed, onOpen, timeMode, compact = 
         {choices.series.length > 0 ? <label>סדרה<select value={series} onChange={event => pick(setSeries)(event.target.value)}><option value="">כל הסדרות</option>{choices.series.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label> : null}
         {choices.media.length > 1 ? <label>מדיה<select value={media} onChange={event => pick(setMedia)(event.target.value)}><option value="">כל סוגי המדיה</option>{choices.media.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label> : null}
       </div>
-    </details> : null}
+          </details> : null}
+        </div>
+      </details>
+      {chosenSource || secondaryActive ? <button type="button" className="now337-clear" onClick={clear}>הצג הכול</button> : null}
+      {/* Always here, whether the pulse answered or not. */}
+      <a className="now337-stats" href="/stats" onClick={e => { if (onOpen && !e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) { e.preventDefault(); onOpen("/stats"); } }}>סטטיסטיקה</a>
+      <span className="now337-state" role="status" data-busy={initialLoading || additionalLoading ? "" : undefined}>{initialLoading ? "טוען פרסומים…" : additionalLoading ? "קורא עוד פרסומים…" : fresh ? `${fresh} חדשים` : ""}</span>
+    </div>
+    {sourceKey === "channel:site-news" && <SiteNewsHistory />}
 
     <div className="sod29-nowpub-status" aria-live="polite">
-      {initialLoading ? <p role="status">טוען פרסומים…</p> : null}
-      {additionalLoading && !initialLoading ? <p role="status">קורא פרסומים נוספים…</p> : null}
       {hardError ? <p role="alert">הפרסומים אינם זמינים כרגע. <button type="button" className="sod29-nowpub-link" onClick={feed?.refreshNowDetails}>ניסיון נוסף</button></p> : null}
       {!hardError && models.length > 0 && (additionalUnavailable || partial) ? <p role="status">חלק מהמקורות לא נקראו. <button type="button" className="sod29-nowpub-link" onClick={feed?.refreshNowDetails}>ניסיון נוסף</button></p> : null}
       {feed?.groupArrivals && feed.groupArrivals.state !== "connected" ? <p role="status">{feed.groupArrivals.message}</p> : null}
@@ -453,8 +486,9 @@ export default function NowPublications2029({ feed, onOpen, timeMode, compact = 
         })}
       </ul>}
     {!(threadsView && threads.length) && count < entries.length ? <button type="button" className="sod29-action sod29-nowpub-more-btn" onClick={() => setCount(n => n + PAGE)}>עוד · {visibleCount} מתוך {shown.length}</button> : null}
-    <button type="button" className="sod29-action sod29-nowpub-world" onClick={() => onOpen?.("/world")}>לחידושים בעולם ←</button>
-    <BuildingSignupNote2029 scope="now" />
+    {/* The foot of the list comes with the list, so an arriving publication does not push it. */}
+    {initialLoading || additionalLoading ? null : <><button type="button" className="sod29-action sod29-nowpub-world" onClick={() => onOpen?.("/community")}>לקהילה ←</button>
+    <BuildingSignupNote2029 scope="now" /></>}
   </section>;
 }
 

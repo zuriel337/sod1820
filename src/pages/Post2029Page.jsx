@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
 import { createPortal } from "react-dom";
 import { Link, useLocation, useParams } from "react-router-dom";
 import Sod2029Shell, { FrameState, use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
@@ -137,6 +138,7 @@ const MapUnitContext = import.meta.env.VITE_MAP_READING_RELEASE === "true"
 const PostComments2029 = toolOnApproach2029(() => import("../components/experience2029/PostComments2029.jsx"), "טוען את התגובות");
 const PostEndShare2029 = toolOnApproach2029(() => import("../components/experience2029/PostEndShare2029.jsx"), "טוען שיתוף");
 const ReadingCounter2029 = toolOnApproach2029(() => import("../components/experience2029/ReadingCounter2029.jsx"), "טוען את המונה");
+const BirkatCrossing2029 = toolOnApproach2029(() => import("../components/heichal/birkat/BirkatCrossing2029.jsx"), "טוענים את המבנה");
 const PostActionBar2029 = React.lazy(() => import("../components/experience2029/PostActionBar2029.jsx"));
 const PostFollowDialog2029 = React.lazy(() => import("../components/experience2029/PostFollowDialog2029.jsx"));
 const PostConnections2029 = toolOnOpen2029(() => import("../components/experience2029/PostConnections2029.jsx"));
@@ -230,6 +232,9 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
     const root = sourceRef.current;
     setCounterHosts(root && passiveSourceHtml.includes("data-sod-reading-counter") ? [...root.querySelectorAll("[data-sod-reading-counter]")] : []);
   }, [passiveSourceHtml]);
+  // The Post of the priestly blessing keeps an empty place for its structure ([data-spatial-reveal]); the living stones of the Hall stand in it.
+  const [birkatHost, setBirkatHost] = useState(null);
+  useLayoutEffect(() => { setBirkatHost(passiveSourceHtml.includes("sg_birkat_kohanim_outer_inner_v1") ? sourceRef.current?.querySelector('[data-spatial-reveal="sg_birkat_kohanim_outer_inner_v1"]') || null : null); }, [passiveSourceHtml]);
   const bennettTimeline = mapReadingLayout && passiveSourceHtml.includes("data-bennett-unit-research");
   const bennettResearchHost = bennettUnitHosts?.research;
   const bennettMediaHost = bennettUnitHosts?.media;
@@ -1724,7 +1729,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
         {/* The numbers box is gone from the opening (ZURIEL 25.11.2026); the numbers stay in the text and open the same check. */}
       </div>
       {worldReturn ? <div className="sod29-actions" aria-label="חזרה למפת המציאות">
-        <Link className="sod29-action" to={worldReturn}>חזרה לאותה בחירה בעולם</Link>
+        <Link className="sod29-action" to={worldReturn}><NavigationIcon2029 name="back" size={18} /> חזרה לאותה בחירה בעולם</Link>
       </div> : null}
     </header>
 
@@ -1774,6 +1779,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
       {protoOn && realityMap.active ? <PreviewUnitExtras2029 rootRef={sourceRef} post={post} htmlKey={passiveSourceHtml.length} /> : null}
       <PublishedUnitTraces2029 rootRef={sourceRef} htmlKey={passiveSourceHtml.length} />
       {counterHosts.map((host, index) => createPortal(<ReadingCounter2029 postId={readingPostId} total={Math.min(Math.max(Number(host.getAttribute("data-sod-reading-counter")) || 7, 1), 12)} label={host.getAttribute("data-sod-counter-label") || undefined} />, host, `reading-counter-${index}`))}
+      {birkatHost ? createPortal(<BirkatCrossing2029 place="post" />, birkatHost) : null}
       {bennettTimeline && bennettMediaHost && bennettVideoOpened ? createPortal(<PostEvidenceMedia2029 media={BENNETT_SOURCE_MEDIA_2029} />, bennettMediaHost) : null}
       {bennettTimeline && bennettResearchHost ? createPortal(<>
         {isAdmin === true ? researchDisclosure : null}

@@ -1,0 +1,48 @@
+/* The line one writes on, in every room of the Hall (ZURIEL 25.12.2026): brighter than its ground, in a double line of gold, with a pen beside it. One rule for the
+   rooms of the page and for the document of the laboratories, which receives this same sheet. */
+.write337.write337{--w-ground:var(--room-ground,var(--royal-ground));--w-gold:var(--room-gold,var(--royal-gold));--w-ink:#14235c;--w-soft:#3f4a74;--w-lit:color-mix(in srgb,#fff 82%,var(--w-ground));
+  box-sizing:border-box;position:relative;display:flex;align-items:center;gap:10px;width:100%;min-width:0;min-height:58px;margin:0;padding:0 18px;color:var(--w-gold);background:var(--w-lit);
+  border:2px solid var(--w-gold);border-radius:30px;box-shadow:inset 0 0 0 3px var(--w-lit),inset 0 0 0 4px color-mix(in srgb,var(--w-gold) 38%,transparent),0 6px 22px color-mix(in srgb,var(--w-gold) 24%,transparent)}
+[data-frame-theme-preset=parchment] .write337.write337{--w-ink:#38210f;--w-soft:#5d4023}
+[data-frame-theme-preset=dark] .write337.write337{--w-ink:#fff1d0;--w-soft:#d9dcf6;--w-lit:color-mix(in srgb,#c3ccff 30%,var(--w-ground))}
+.write337.write337::before{content:"";flex:none;width:24px;height:24px;background:currentColor;
+  -webkit-mask:var(--w-pen) center/contain no-repeat;mask:var(--w-pen) center/contain no-repeat;
+  --w-pen:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20C6 12 11 5 20 3.5c.6 6.5-3.5 12-11 12.500M4 20l9-10M12.500 14.500 9 14'/%3E%3C/svg%3E")}
+.write337.write337>:is(input,textarea){flex:1;box-sizing:border-box;width:100%;min-width:0;min-height:52px;margin:0;padding:0!important;font:500 1.3rem/1.4 Rubik,Arial,sans-serif!important;text-align:start;color:var(--w-ink)!important;caret-color:var(--w-gold);
+  background:none!important;border:0!important;border-radius:0;outline:0!important;box-shadow:none!important;-webkit-appearance:none;appearance:none;cursor:text}
+.write337.write337>:is(input,textarea)::placeholder{color:var(--w-soft);opacity:1;font-weight:400;font-size:1.1rem}
+.write337.write337:focus-within{outline:3px solid color-mix(in srgb,var(--w-gold) 46%,transparent);outline-offset:2px}
+.write337.write337:has(textarea){align-items:start;border-radius:18px;padding-block:12px}.write337.write337>textarea{min-height:120px;font-size:1.1rem!important;resize:vertical}
+/* the small fields of a method keep their size and take the same light */
+.write337.write337[data-small]{min-height:48px;padding:0 12px;border-width:1.5px;border-radius:14px;box-shadow:none}.write337.write337[data-small]::before{width:17px;height:17px}
+.write337.write337[data-small]>input{min-height:44px;font-size:1.05rem!important}.write337.write337[data-small]>input::placeholder{font-size:1rem}
+.write337.write337:has([aria-invalid=true]){border-style:dashed}
+@media(forced-colors:active){.write337.write337{border-color:CanvasText;background:Canvas}.write337.write337::before{background:CanvasText}}
+/* The one main action of every room (ZURIEL 25.12.2026: "the colours are anaemic"): a plate of real gold with dark letters, in every light. */
+:root{--hall-gilt:linear-gradient(#ffe9a8,#f6c95f 38%,#e2a233 82%,#c98420);--hall-gilt-ink:#2b1603;--hall-gilt-edge:#a8690f}
+html :is(#hall21,.hm,.arb29,#root) :is(.enter21,.hm .r29-btn.is-primary,.arb29 .r29-btn.is-primary):not(:disabled){background:var(--hall-gilt)!important;color:var(--hall-gilt-ink)!important;border:1px solid #a8690f!important;box-shadow:inset 0 1px #fff8,0 7px 18px -6px #a8690fb0!important;text-shadow:none}
+html :is(#hall21,.hm,.arb29,#root) :is(.enter21,.hm .r29-btn.is-primary,.arb29 .r29-btn.is-primary):not(:disabled):hover{filter:brightness(1.07) saturate(1.1)}
+/* An action is gold and a choice is royal blue, so the two never look the same (Design V2 §14.18, 6). The blue and its ink are the site's own, read at the
+   root of the page before a room gives its own meaning to the same names. Whatever stands inside a filled button takes the ink of that button: a gold
+   figure on a gold plate cannot be read. */
+.sod29-root{--hall-pick:var(--s29-accent);--hall-pick-ink:var(--s29-on-accent)}
+html :is(.hm.hm,.arb29.arb29) :is(.r29-btn,.pa-list button,.tp-methods button,.arh29-topics button)[aria-pressed=true]{background:var(--hall-pick)!important;color:var(--hall-pick-ink)!important;border-color:var(--hall-gilt-edge)!important}
+html :is(.hm.hm,.arb29.arb29,#hall21) :is(.r29-btn.is-primary,.enter21,.r29-btn[aria-pressed=true],.arh29-topics button[aria-pressed=true]):not(:disabled) :is(b,small,span,i,em){color:inherit!important}
+/* The five actions of a result stand in one row, in one look, in every room (ResearchActions2029). A place that has nothing to keep only shares: a sign and a word
+   beside its main action or beside its way back, with no line of its own. Its place is kept from the first paint. */
+.hall-row{display:inline-flex;align-items:center;justify-content:center;min-width:88px;min-height:44px;color:var(--lab-ink,inherit)}
+html .hall-row.hall-row .sod-share-actions.is-entry .sod-share-entry.sod-share-entry{gap:7px;align-items:center;justify-content:center;min-width:44px;min-height:44px;height:44px;padding:0 8px!important;font:600 16px/1.25 Rubik,"Noto Sans Hebrew",sans-serif;
+  color:inherit!important;background:none!important;border:0!important;box-shadow:none}
+/* until the site's own share sign stands, the place is kept and empty, so the line does not move */
+.hall-row:not([data-in-row]){width:92px;height:44px;overflow:clip;overflow-clip-margin:4px}.hall-row .sod-share-actions:not(.is-entry){visibility:hidden}
+html .hall-row:not([data-in-row]) .sod-share-entry svg{color:var(--room-gold,var(--royal-gold))}
+.hall-beside{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px}
+/* Sharing is the middle one of the five, so it stands on the same line of the screen with a result and without one. */
+:is(.hall-lab,.hall-keep) .research337>button:nth-of-type(2){order:1}:is(.hall-lab,.hall-keep) .research337>[data-research-calculator]{order:2}:is(.hall-lab,.hall-keep) .research337>small{order:3}
+/* Inside the row of a thing that is kept, sharing is one of its actions and takes the place of one. A thing without a number has no calculator: four, not five. */
+.research337 .hall-row{display:flex;width:100%;min-width:0;min-height:0}html .research337 .hall-row.hall-row :is(.sod-share-actions,.sod-share-actions>*){width:100%;margin:0}html .hall-keep .research337 .hall-row.hall-row .sod-share-actions.is-entry .sod-share-entry.sod-share-entry{flex-direction:column;gap:4px;width:100%;min-height:56px;height:auto;padding:6px 0!important;font-weight:500;font-size:clamp(13px,3.5vw,15px)}
+html #root#root#root .royal-shell .hall-keep .research337[data-keeps=thing]{grid-template-columns:repeat(4,minmax(44px,1fr));max-width:368px}
+html .hall-row.hall-row .sod-share-entry svg{width:19px;height:19px;color:inherit}
+/* The hall by day is warm on parchment and clear on white, and its carpet stays blue; the photograph itself is grey stone. */
+[data-frame-theme-preset=parchment] .hm .en-stage>img{filter:sepia(.42) saturate(2.1) contrast(1.16) brightness(.95) hue-rotate(-6deg)}
+[data-frame-theme-preset=light] .hm .en-stage>img{filter:saturate(1.75) contrast(1.16) brightness(1.02)}

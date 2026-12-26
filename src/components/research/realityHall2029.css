@@ -1,0 +1,68 @@
+/* 337 · אולם התיעודים, החלופה לקיר. חומרי האוצר הקיימים (.tr29, .r29): אותה מסגרת זהב, אותם מדליונים ואותו ספיר. */
+/* סמל הפתיחה של הדף יורד רק באולם, כדי שהתמונה תעמוד במסך הראשון */
+.sod29-root:has(.tr29[data-look="hall"]) .sod29-page-intro{display:none}
+/* קודם התמונה: הלשוניות למעלה, האולם, ורק אחריו שערי המחקר */
+.tr29[data-look="hall"]{display:flex;flex-direction:column;margin-top:0}
+.tr29[data-look="hall"]>*{order:3}
+.tr29[data-look="hall"]>.tr29-head{order:0}
+.tr29[data-look="hall"]>.tr29-bar{order:1}
+.tr29[data-look="hall"]>:is(.tr29-set,.tr29-paths){order:2}
+.tr29[data-look="hall"]>.tr29-gates{order:5;width:100%}
+.tr29[data-look="hall"]>.tr29-more-paths{order:6}
+.tr29[data-look="hall"][data-plain]>.tr29-head{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.th29{--th29-hall:min(48svh,520px);--th29-slide:min(84vw,430px);--th29-pull:22%;position:relative;min-width:0}
+.th29-hall{position:relative;isolation:isolate;margin-inline:calc(50% - 50vw)}
+/* האור יורד מלמעלה על התמונה שבמרכז, והרצפה מחזיקה קו זהב אחד */
+.th29-hall::before{content:"";position:absolute;z-index:-1;inset:-60px 0 -90px;pointer-events:none;background:
+  linear-gradient(90deg,transparent 6%,color-mix(in srgb,var(--r29-gold) 70%,transparent) 50%,transparent 94%) 50% calc(100% - 98px)/100% 1px no-repeat,
+  radial-gradient(38% 16% at 50% calc(100% - 98px),color-mix(in srgb,var(--r29-gold) 34%,transparent),transparent),
+  radial-gradient(48% 50% at 50% 50%,color-mix(in srgb,var(--r29-sapphire) 70%,transparent),transparent)}
+:where(.sod29-root[data-frame-theme-preset="light"],.sod29-root[data-frame-theme-preset="parchment"]) .th29-hall::before{opacity:.42}
+.th29-track{display:flex;gap:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;padding:10px calc(50vw - var(--th29-slide)/2) 26px;outline-offset:-4px}
+.th29-track::-webkit-scrollbar{display:none}
+.th29-slide{flex:none;width:var(--th29-slide);margin:0;scroll-snap-align:center;perspective:1100px}
+.th29 .th29-slide .tr29-doc-open{aspect-ratio:auto;height:var(--th29-hall)}
+.th29 .th29-slide .tr29-doc-open img{max-width:calc(100% - 14px);--tr29-frame:10px}
+/* --p הוא המרחק מהמרכז (עד תמונה אחת), --far עד שתיים. השכנות נסוגות לעומק ופונות אל המרכז; בתנועה מופחתת הן פשוט עומדות בשורה */
+.th29-slide .tr29-doc-open{transform-origin:50% 100%;opacity:calc(1 - .5*var(--d,0));transform:translateX(calc(var(--far,0)*var(--th29-pull))) rotateY(calc(var(--p,0)*32deg)) scale(calc(1 - .24*var(--d,0)))}
+.th29-slide[aria-current]{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){.th29-slide .tr29-doc-open{transform:none}}
+.th29[data-open] :is(.th29-hall,.th29-face,.th29-doors,.th29-strip,.th29-count){display:none}
+
+.th29-face{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px;max-width:640px;margin:0 auto;padding:0 8px;text-align:center}
+.th29-face .r29-btn{font-size:26px;color:var(--r29-gold-ink)}
+.th29-words{min-height:118px;display:grid;align-content:start;justify-items:center}
+.th29-number{line-height:1.2;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 12px;margin:0;min-height:54px;font-size:14px;color:var(--s29-muted)}
+.th29-number b{font:800 48px/1.12 var(--s29-font-numeric);color:var(--r29-gold-ink)}
+:where(.sod29-root:not([data-frame-theme-preset="light"],[data-frame-theme-preset="parchment"])) .th29-number b{
+  background:linear-gradient(180deg,color-mix(in oklab,var(--r29-gold) 22%,var(--r29-shine)) 12%,var(--r29-gold) 52%,color-mix(in oklab,var(--r29-gold) 78%,black) 66%,color-mix(in oklab,var(--r29-gold) 48%,var(--r29-shine)) 94%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.th29-words h3{margin:0;font:600 17px/1.35 var(--s29-font-ui);color:var(--s29-ink);text-wrap:balance}
+.th29-when{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px;margin:2px 0 0;font-size:14px;color:var(--s29-muted)}
+
+.th29-doors{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:0 6px;min-height:104px;margin:8px 0 6px}
+.th29-doors p{align-self:center;max-width:22ch;margin:0;font-size:14px;color:var(--s29-muted)}
+.tr29 .th29-door{display:grid;justify-items:center;gap:8px;width:84px;padding:6px 0;color:var(--s29-ink)}
+.tr29 .th29-door:hover{text-decoration:none}
+.th29-door:hover .r29-medal::before{filter:brightness(1.18) saturate(1.1)}
+
+.th29-strip{display:flex;align-items:flex-end;gap:3px;overflow-x:auto;scrollbar-width:none;padding:6px 50% 4px;-webkit-mask:linear-gradient(90deg,transparent,#000 30px calc(100% - 30px),transparent);mask:linear-gradient(90deg,transparent,#000 30px calc(100% - 30px),transparent)}
+.th29-strip button{flex:none;display:grid;place-items:end center;min-width:44px;height:62px;padding:0 3px 5px;background:none;border:0;border-bottom:2px solid transparent;opacity:.62;cursor:pointer;transition:opacity .2s}
+.th29-strip button:is(:hover,[aria-current]){opacity:1}
+.th29-strip [aria-current]{border-bottom-color:var(--r29-gold)}
+.th29-strip img{display:block;max-width:74px;max-height:52px;width:auto;height:auto}
+.th29-mark{flex:none;align-self:center;padding:0 8px;font:700 14px/1 var(--s29-font-numeric);color:var(--r29-gold-ink)}
+.th29-count{margin:0 0 10px;text-align:center;font-size:13px;color:var(--s29-muted)}
+.th29-years{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:0 12px}
+.th29-years button{flex:none;min-width:44px;min-height:44px;padding:0 8px;background:none;border:0;border-bottom:2px solid transparent;color:var(--s29-muted);font:500 15px/1 var(--s29-font-numeric);cursor:pointer}
+.th29-years button:first-child{margin-inline-start:auto}.th29-years button:last-child{margin-inline-end:auto}
+.th29-years [aria-pressed="true"]{color:var(--r29-gold-ink);border-color:var(--r29-gold);font-weight:700}
+
+@media (min-width:900px){
+  .th29{--th29-hall:min(58svh,620px);--th29-slide:560px;--th29-pull:32%}
+  .th29-hall{margin-inline:0}
+  .th29-track{padding-inline:calc(50% - var(--th29-slide)/2);-webkit-mask:linear-gradient(90deg,transparent,#000 7% 93%,transparent);mask:linear-gradient(90deg,transparent,#000 7% 93%,transparent)}
+  .th29-number b{font-size:60px}
+  .th29-words h3{font-size:20px}
+}
+html[data-experience-2029="observatory"] .th29-hall::before{background:linear-gradient(90deg,transparent 6%,var(--r29-gold) 50%,transparent 94%) 50% calc(100% - 98px)/100% 1px no-repeat}

@@ -10,7 +10,7 @@ import { readResearchPulse, pulseUsable, PULSE_WINDOWS } from "../../lib/researc
 import { trafficKindRows } from "../../lib/admin2029/trafficKinds2029.js";
 import { presenceExtraRows } from "../../lib/admin2029/presenceExtras2029.js";
 import { RANGES, daysToCover, israelDay, rangeBounds, sumRange } from "../../lib/admin2029/adminFront2029.js";
-import { Bars, KeyRows, ReadState, Reading, Stat, fmt, pct, useAdminRead } from "./adminShared2029.jsx";
+import { Bars, Fold, KeyRows, ReadState, Reading, Stat, fmt, pct, useAdminRead } from "./adminShared2029.jsx";
 
 const OperationalMetrics2029 = lazy(() => import("../experience2029/OperationalMetrics2029.jsx"));
 
@@ -59,7 +59,7 @@ export default function AdminGateAnalytics2029({ principal }) {
           <Stat label="חיפושים" value={fmt(summary.totals.searches)} />
         </div>
         <Bars rows={chart} valueKey="entrances" highlight={today} />
-        <p className="adm29-note">{bounds.from === bounds.to ? bounds.from : `${bounds.from} עד ${bounds.to}`} · {summary.days} ימים עם נתונים · מקור: traffic_daily (כניסות אנושיות נטו). היום חלקי עד הרענון הבא.</p>
+        <p className="adm29-note">{bounds.from === bounds.to ? bounds.from : `${bounds.from} עד ${bounds.to}`} · {summary.days === 1 ? "יום אחד" : `${summary.days} ימים`} עם נתונים. רק כניסות של אנשים. היום חלקי עד הרענון הבא.</p>
       </> : null}</ReadState>
     </section>
 
@@ -70,15 +70,16 @@ export default function AdminGateAnalytics2029({ principal }) {
           pulse: d, pulseLabel: PULSE_WINDOWS.find(w => w[0] === 168)[1], botVisitors: traffic.data?.bot_visitors, botDays: sourceDays }).map(row =>
           <li key={row.id} data-traffic-kind={row.id}>
             <b>{row.label}</b>{" "}
-            {row.value != null ? <><span dir="ltr">{fmt(row.value)}</span> <span className="adm29-note">{row.unit}{row.window ? ` · ${row.window}` : ""} · {row.source}</span></> : <span className="adm29-note">נמדדת {row.source}</span>}
+            {row.value != null ? <><span dir="ltr">{fmt(row.value)}</span> <span className="adm29-note">{row.unit}{row.window ? ` · ${row.window}` : ""}</span></> : <span className="adm29-note">נמדדת אצל {row.source}</span>}
             <span className="adm29-note"> {row.means}{row.extra ? ` ${row.extra}.` : ""}</span>
           </li>)}
       </ul>}</ReadState>
+      <Fold id="traffic-sources" title="פרטים מתקדמים: מאיפה נקרא כל מספר"><p className="adm29-note is-centred"><bdi dir="ltr">traffic_daily · admin_real_traffic · crawl_daily · Traffic Intelligence</bdi></p></Fold>
     </section>
 
     <div className="adm29-grid2">
       <section className="adm29-panel" aria-label="מקורות תנועה">
-        <div className="adm29-panel-head"><h3>מקורות תנועה</h3><span className="adm29-note">{sourceDays} ימים · מסונן בוטים</span></div>
+        <div className="adm29-panel-head"><h3>מקורות תנועה</h3><span className="adm29-note">{sourceDays === 1 ? "יום אחד" : `${sourceDays} ימים`} · מסונן בוטים</span></div>
         <ReadState state={traffic} label="מקורות תנועה">{d => <>
           <div className="adm29-stats"><Stat label="מבקרים אמיתיים" value={fmt(d.total_real_visitors)} /><Stat label="ביקורים" value={fmt(d.total_real_visits)} /><Stat label="בוטים שסוננו" value={fmt(d.bot_visitors)} /></div>
           <KeyRows rows={d.sources} limit={8} />
@@ -99,10 +100,10 @@ export default function AdminGateAnalytics2029({ principal }) {
 
     <section className="adm29-panel" aria-label="פעולות באתר ומקורות חיצוניים">
       <div className="adm29-panel-head">
-        <h3>פעולות באתר, Google ו־Vercel</h3>
+        <h3>פעולות באתר, גוגל ו־Vercel</h3>
         <button type="button" className="r29-btn is-quiet" aria-expanded={providers} onClick={() => setProviders(v => !v)} data-admin-providers="true">{providers ? "סגירה" : "פתח"}</button>
       </div>
-      <p className="adm29-note">מחשבון, צפנים, שמירות, מעקבים, זמן שהייה והקלקות מהמדידה הפנימית; GA4, Search Console ו־Vercel כל אחד בחלון שלו. Microsoft Clarity אינו מחובר לפרויקט.</p>
+      <p className="adm29-note is-centred">מחשבון, צפנים, שמירות, מעקבים, זמן שהייה והקלקות מהמדידה הפנימית; GA4, Search Console ו־Vercel כל אחד בחלון שלו. Microsoft Clarity אינו מחובר לפרויקט.</p>
       {providers ? <Suspense fallback={<Reading label="פותח את המדידה" />}><OperationalMetrics2029 principal={principal} providersOpen /></Suspense> : null}
     </section>
 
@@ -111,7 +112,7 @@ export default function AdminGateAnalytics2029({ principal }) {
         <h3>חיפושי גולשים</h3>
         <a className="r29-btn is-quiet" href="/2029/control" data-admin-search-wall="true">קיר החיפושים במסוף הבקרה</a>
       </div>
-      <p className="adm29-note">מה שגולשים הקלידו הוא פרטי ונשאר במסוף הבקרה בלבד.</p>
+      <p className="adm29-note is-centred">מה שגולשים הקלידו הוא פרטי ונשאר במסוף הבקרה בלבד.</p>
     </section>
   </div>;
 }

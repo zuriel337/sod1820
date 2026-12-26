@@ -1,5 +1,7 @@
-import React, { lazy, Suspense, useEffect, useState } from "react";
+import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
+import { use2029Shell } from "../experience2029/Sod2029Shell.jsx";
+import { useResearch } from "../../lib/research/ResearchProvider.jsx";
 
 const Actions = lazy(() => import("./WorldReaderActions2029.jsx"));
 
@@ -27,6 +29,15 @@ const elementOf = (node) => node?.nodeType === 1 ? node : node?.parentElement;
 
 export default function WorldReadingSelection2029() {
   const location = useLocation();
+  const shell = use2029Shell(), research = useResearch();
+  const openNumber = useRef(null);
+  // מספר או ביטוי עם ערך פותחים ישר את חלונית המספר הקנונית, עם המקור והמקום. שאר פעולות הקריאה נשארות תחת "בחרת", מיד אחריה.
+  openNumber.current = shell?.openNumber && ((target) => {
+    const href = `${location.pathname}${location.search}${target.locator ? `#${target.locator}` : location.hash}`;
+    research.updateResearchContext?.((current) => ({ returnTo: { href, label: "חזרה למקום הקריאה בעולם", subject: current?.subject, selection: current?.selection, lens: current?.lens, dimensions: current?.dimensions, journey: current?.journey } }));
+    const value = String(target.resultValue);
+    shell.openNumber({ type: "number", id: value, label: value, resultValue: target.resultValue, expression: target.expression, method: target.method, locator: target.locator && `#${target.locator}`, source: target.sourceRef || "world", href: target.sourceHref });
+  });
   const [selection, setSelection] = useState(null);
   const [opened, setOpened] = useState(null);
   useEffect(() => {
@@ -48,6 +59,12 @@ export default function WorldReadingSelection2029() {
       const target = textTarget(term.dataset.worldReaderTerm, term);
       if (!target) return;
       event.preventDefault();
+      if (target.resultValue != null && openNumber.current) {
+        event.stopPropagation();
+        openNumber.current(target);
+        setSelection({ target, route: location.key });
+        return;
+      }
       setOpened({ target, trigger: term, route: location.key });
     }
     document.addEventListener("selectionchange", readSelection);

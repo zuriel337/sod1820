@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import StepArrow2029 from "./StepArrow2029.jsx";
 import { joinElsDiscovery, filterElsJointRows, sortElsJointRows, countElsJointRows, prepareElsReadingAddition } from "../../lib/research/elsJointDiscovery.js";
 import { elsLexiconWindowKey, prepareElsLexiconAdditions } from "../../lib/research/elsLexiconResearch.js";
 import "./elsJointDiscovery2029.css";
@@ -138,8 +139,8 @@ export function ElsJointDiscoveryList({ assessment = null, rows = [], current = 
         </div>
       </li>;
     })}</ul> : null}
-    {shown.length > PAGE ? <nav aria-label="עמודי הרשימה המשותפת"><button type="button" disabled={at === 0} onClick={() => setPage(at - 1)}>הקודם</button>
-      <span>עמוד {at + 1} מתוך {pages}</span><button type="button" disabled={at + 1 >= pages} onClick={() => setPage(at + 1)}>הבא</button></nav> : null}
+    {shown.length > PAGE ? <nav aria-label="עמודי הרשימה המשותפת"><button type="button" disabled={at === 0} onClick={() => setPage(at - 1)}><StepArrow2029 to="previous" /> הקודם</button>
+      <span>עמוד {at + 1} מתוך {pages}</span><button type="button" disabled={at + 1 >= pages} onClick={() => setPage(at + 1)}>הבא <StepArrow2029 to="next" /></button></nav> : null}
     {rows.length ? <p className="els29-joint-legend">מאומת: האותיות נמצאות במקום שנטען והמנוע הקנוני אישר. מועמד מהגילוי נבדק במנוע כשמוסיפים אותו. E הוא מספר המופעים הצפוי במקרה באותו דילוג בכל התורה; E קטן מ־1 אינו משמעות.</p> : null}
   </section>;
 }

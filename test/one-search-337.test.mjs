@@ -49,11 +49,12 @@ test("the Hall offers only rooms a visitor can enter, and only by what is there 
   const offered = new Set();
   for (const room of hall.allRooms) for (const word of [room.title, ...room.parts, ...room.extra]) for (const item of hall.suggestions(word)) offered.add(item.id.slice("heichal-".length));
   assert.ok(offered.size >= 8);
-  for (const id of offered) assert.ok(hall.labOpen(id) || hall.roomLive({ id }), id);
-  for (const id of ["ahavat", "builder", "automatic", "intelligence", "raziel"]) assert.ok(!offered.has(id), `${id} is closed`);
+  for (const id of offered) assert.ok(hall.roomOpen(id) && (hall.labOpen(id) || hall.roomLive({ id }) || id === "me"), id);
+  for (const id of ["journeys", "mirrors", "builder", "automatic", "intelligence", "raziel", "atlas", "treasury", "library", "life", "return"]) assert.ok(!offered.has(id), `${id} is closed`);
   assert.deepEqual(hall.suggestions("גן האותיות"), [], "a plan for later is not a result");
   const mixed = siteSearchPlaces("היכל", { production: true, rooms: hall.suggestions("היכל") });
-  assert.equal(mixed[0].href, "/heichal"); assert.ok(mixed.some(item => item.kind === "hall" && item.href.startsWith("/heichal?room=")));
+  assert.equal(mixed[0].href, "/heichal");
+  assert.ok(siteSearchPlaces("אותיות", { production: true, rooms: hall.suggestions("אותיות") }).some(item => item.kind === "hall" && item.href.startsWith("/heichal?room=")));
 });
 
 test("one source: the three fields draw the results of one hook, and no page keeps a list of its own", () => {

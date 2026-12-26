@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 
 const store = new Map();
 globalThis.sessionStorage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) };
-const { logSearch2029, normalizeSearchTerm, regularValueOf } = await import("../src/lib/searchLog2029.js");
+const { logSearch2029, recordResearchTrend, normalizeSearchTerm, regularValueOf } = await import("../src/lib/searchLog2029.js");
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 test("typing settles into one row per source with the last term; a repeat is not sent twice", async () => {
@@ -57,4 +57,19 @@ test("the admin wall (admin_search_wall_2029) explains a missing reader (PGRST20
   const { execSync } = await import("node:child_process");
   const users = execSync("grep -rl SearchWall2029 src", { encoding: "utf8" }).trim().split("\n").sort();
   assert.deepEqual(users, ["src/components/experience2029/SearchWall2029.jsx", "src/pages/ControlPlane2029Page.jsx"], "no public surface imports the wall");
+});
+
+test("a settled public search reaches the trends once, as a value and a public id only; a site search and private research never do", async () => {
+  const trends = [], rpc = () => Promise.resolve({}), trend = async (...a) => { trends.push(a); };
+  logSearch2029("אהבה רבה", 220, "gematria", { rpc, trend, settleMs: 5 }); logSearch2029("בית", null, "site", { rpc, trend, settleMs: 5 });
+  await wait(25);
+  assert.deepEqual(trends, [["אהבה רבה", 220]]);
+  const sent = [], send = (...a) => { sent.push(a); return true; };
+  await recordResearchTrend("אהבה רבה", 220, { find: async () => null, send }); await recordResearchTrend("משיח", null, { find: async () => ({ id: "w", ragil: 358 }), send }); await recordResearchTrend("358", null, { find: async () => { throw new Error("not asked"); }, send });
+  assert.deepEqual(sent, [["select", { wordId: undefined, number: 220 }], ["select", { wordId: "w", number: 358 }], ["select", { wordId: undefined, number: 358 }]]);
+  assert.equal(await recordResearchTrend("תורה", null, { find: async () => null, send }), true); assert.deepEqual(sent.pop(), ["select", { wordId: undefined, number: 611 }]);
+  assert.equal(await recordResearchTrend("hello", null, { find: async () => null, send }), false);
+  store.set("anon-search", "1");
+  assert.equal(await recordResearchTrend("משיח", 358, { find: async () => null, send }), false); store.delete("anon-search");
+  assert.equal(sent.length, 3);
 });

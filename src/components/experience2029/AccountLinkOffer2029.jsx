@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { supabase } from "../../lib/supabase.js";
 import {
@@ -18,6 +19,7 @@ const hasGuestRecord = () => { try { return localStorage.getItem(`${principalSta
 export default function AccountLinkOffer2029(props) {
   const { user } = useAuth();
   const [guestRecord] = useState(hasGuestRecord);
+  useEffect(() => { if (user?.id) import("../../lib/research/softOffer2029.js").then(offer => offer.signInCompleted(), () => {}); }, [user?.id]);   // measured once, only when this tab started the sign-in
   return <>
     {user?.id && guestRecord ? <GuestKeepOffer2029 key={user.id} /> : null}
     <AccountLink2029 {...props} />
@@ -85,6 +87,6 @@ function AccountLink2029({ enabled = ACCOUNT_LINK_ENABLED, client = supabase }) 
       <div className="sod29-action-row"><button type="button" className="sod29-action primary" onClick={confirm} disabled={!consent || busy}>אישור סופי</button><button type="button" className="sod29-action" onClick={dismiss} disabled={busy}>ביטול</button></div>
     </> : null}
     {step === "done" ? <p role="status"><span className="a29-stamp">היסטוריה אוחדה</span> ההיסטוריה של שני החשבונות אוחדה. חשבונות ההתחברות נשארו נפרדים.</p> : null}
-    {step === "failed" ? <p role="alert">לא הצלחנו לאמת. אפשר לנסות שוב מאוחר יותר. לא בוצע שינוי. <button type="button" className="sod29-nowpub-link" onClick={() => { setStep("offer"); setConsent(false); setCode(""); }}>חזרה</button></p> : null}
+    {step === "failed" ? <p role="alert">לא הצלחנו לאמת. אפשר לנסות שוב מאוחר יותר. לא בוצע שינוי. <button type="button" className="sod29-nowpub-link" onClick={() => { setStep("offer"); setConsent(false); setCode(""); }}><NavigationIcon2029 name="back" size={18} /> חזרה</button></p> : null}
   </section>;
 }

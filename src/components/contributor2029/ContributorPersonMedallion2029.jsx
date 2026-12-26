@@ -30,8 +30,8 @@ export default function ContributorPersonMedallion2029({ person, name, avatar, b
   const label = `הדרך של ${name || "הכותב"}`;
   return <div className="pc-person" data-open={open} data-mode={person.mode} data-standing={person.standing ? "ready" : "unmeasured"}
     style={{ "--pm-sapphire": P.brandSapphire, "--pm-gold": P.brandGold, "--pm-violet": P.accentSecondary,
-      "--pm-card": P.card, "--pm-soft": P.cardSoft, "--pm-ink": P.ink, "--pm-muted": P.inkSoft,
-      "--pm-border": P.border, "--pm-accent": P.accentText, "--pm-focus": P.focusRing || P.accent }}>
+      "--pm-card": "var(--pc-card)", "--pm-soft": "var(--pc-soft)", "--pm-ink": P.ink, "--pm-muted": P.inkSoft,
+      "--pm-border": "var(--pc-border)", "--pm-accent": P.accentText, "--pm-focus": P.focusRing || P.accent }}>
     <div className="pc-person-seal" role="presentation" onPointerMove={tilt} onPointerLeave={reset} onClick={details ? () => setOpen(value => !value) : undefined}>
       <div className="pc-person-scene" ref={scene} aria-hidden="true">
         <i className="pc-person-shadow" />

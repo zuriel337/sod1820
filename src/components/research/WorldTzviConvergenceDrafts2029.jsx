@@ -95,7 +95,7 @@ function ResearchArticle({ draft: { value, title, focus, scope, dependency, next
   const lead = evidence[0];
 
   return <article id={id} tabIndex={-1} className="r29 r29-hall sod29-world-reading-target sod29-world-research-article" aria-labelledby={`${id}-title`}>
-    <div className="sod29-world-draft-nav"><Link className="r29-btn is-quiet" to={researchHref(rootAnchor)}>חזרה לשלושת המחקרים</Link></div>
+    <div className="sod29-world-draft-nav"><Link className="r29-btn is-quiet" to={researchHref(rootAnchor)}><NavigationIcon2029 name="back" size={18} /> חזרה לשלושת המחקרים</Link></div>
     <header>
       <span className="r29-badge" data-tone="sky">צבי (OPOC) · טיוטה להתכנסות</span>
       <h4 id={`${id}-title`}>{title}</h4>

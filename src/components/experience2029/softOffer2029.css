@@ -1,0 +1,12 @@
+/* The small offer reuses the surface and the place of the question after a sign-in (guestKeepOffer2029.css). Only its own lines are here. */
+.soft-offer29{animation:soft-offer29-in .28s ease-out}
+.soft-offer29-head{display:flex;align-items:center;justify-content:center;gap:8px;font-size:18px}
+.soft-offer29-head svg{color:var(--r29-gold);flex:none}
+.soft-offer29-item{font-size:17px;overflow-wrap:anywhere}
+.soft-offer29-item small,.soft-offer29-note{color:var(--s29-muted);font-size:14px}
+.soft-offer29-item.is-line{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.soft-offer29-free{white-space:nowrap;color:var(--s29-muted)}
+.soft-offer29-off{justify-self:center;min-height:44px;padding:0 6px;border:0;background:none;color:var(--s29-muted);font:500 14px/1.3 var(--s29-font-ui,inherit);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.soft-offer29-off:hover{color:var(--s29-ink)}
+@keyframes soft-offer29-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.soft-offer29{animation:none}}

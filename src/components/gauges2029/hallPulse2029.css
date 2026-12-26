@@ -1,0 +1,62 @@
+/* The pulse of the Hall. No box and no border: a thread, lamps, and light that comes from inside a gate. The light is pale gold that is ADDED to the picture under it (screen), because gold that
+   lies half clear over sapphire turns brown (Design V2 §14.18). Only opacity and transform move. */
+#hall21{--hp-lamp:var(--s29-brand-gold);--hp-white:color-mix(in oklab,var(--hp-lamp) 40%,white)}
+/* one lamp in the three lightings: on a light ground the text gold is a brown, and a light is not a text */
+@supports (color:oklch(from red l c h)){#hall21{--hp-lamp:oklch(from var(--s29-brand-gold) .87 .13 86);--hp-white:oklch(from var(--s29-brand-gold) .965 .05 92)}}
+.hp337-seat{block-size:64px;margin:10px auto 2px;inline-size:min(100%,1080px)}
+.hp337{display:flex;align-items:stretch;justify-content:center;gap:18px;block-size:100%;min-inline-size:0;direction:rtl}
+#hall21 .hp337-name.hp337-name{flex:none;display:flex;align-items:center;justify-content:flex-start;gap:11px;min-block-size:44px;margin:0;padding:0 2px;border:0;background:none;color:var(--rg-ink);cursor:pointer;text-align:start}
+.hp337-name>span{display:grid;font:650 17px/1.25 var(--s29-font-ui)}
+#hall21 .hp337-name small{font:400 13px/1.35 var(--s29-font-ui);color:var(--rg-soft)}
+#hall21 .hp337 .hp337-thread{position:relative;display:flex;grid-template-columns:none;max-inline-size:none;align-items:stretch;gap:0;min-inline-size:0;margin:0;padding:0 2px;list-style:none;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;text-align:center}
+.hp337-thread::-webkit-scrollbar{display:none}
+#hall21 .hp337 .hp337-thread>li{position:relative;flex:none;display:block;margin:0;padding:0;border:0}
+#hall21 .hp337 .hp337-thread>li::before{content:"";position:absolute;inset:auto 0 13px;margin:0;block-size:2px;background:var(--rg-gold);opacity:calc(.42 + var(--k)*.58)}
+#hall21 .hp337 .hp337-thread>li:last-child::before{background:linear-gradient(to left,var(--rg-gold) 40%,transparent)}
+/* the lamp: its size and its strength follow the place in the list */
+#hall21 .hp337 .hp337-thread>li::after{content:"";position:absolute;inset-block-end:14px;inset-inline-start:50%;inline-size:calc(5px + var(--k)*5px);aspect-ratio:1;margin:0;translate:50% 50%;border-radius:50%;background:var(--rg-flare);box-shadow:0 0 calc(4px + var(--k)*10px) calc(var(--k)*3px) var(--rg-gold)}
+.hp337-thread a{display:flex;align-items:center;justify-content:center;gap:4px;min-inline-size:48px;block-size:100%;padding:0 9px 21px;color:var(--rg-ink);text-decoration:none;font:600 17px/1 var(--s29-font-ui)}
+.hp337-thread bdi{font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
+.hp337-thread [data-first] a{font-size:25px;font-weight:720}
+.hp337-thread a:hover bdi{text-decoration:underline;text-decoration-color:var(--rg-gold);text-underline-offset:5px}
+.hp337-thread i{color:var(--rg-soft)}
+.hp337-thread a:focus-visible{outline:2px solid var(--s29-focus-ring);outline-offset:-3px}
+
+/* the light of a room */
+.hp337-light{position:absolute;pointer-events:none;mix-blend-mode:screen}
+/* a gate: somebody lit the room behind it. The light stands on the threshold, climbs the walls and leaves the picture its colours. */
+.hp337-light[data-at=gate]{inset:5px;border-radius:inherit;background:radial-gradient(ellipse 34% 62% at 50% 100%,var(--hp-white),color-mix(in srgb,var(--hp-white) 62%,transparent) 42%,transparent 78%),radial-gradient(ellipse 88% 72% at 50% 104%,var(--hp-lamp),color-mix(in srgb,var(--hp-lamp) 40%,transparent) 52%,transparent 84%)}
+.arch21:has(.hp337-light){box-shadow:0 0 0 3px color-mix(in oklab,var(--s29-brand-sapphire) 40%,black),0 0 0 4px var(--hp-lamp),0 0 46px -8px var(--hp-lamp)!important}
+.arch21:has(.hp337-light)::after{height:3px!important;background:linear-gradient(90deg,transparent,var(--hp-lamp) 18%,var(--hp-white) 50%,var(--hp-lamp) 82%,transparent)!important;box-shadow:0 5px 22px 2px var(--hp-lamp)!important}
+/* a sign: a ring of light around it */
+#hall21 .line21:has(.hp337-light){position:relative}
+.hp337-light[data-at=sign]{inset-block:0;inset-inline-start:-8px;inline-size:80px;mix-blend-mode:normal;background:radial-gradient(circle at 50% 50%,var(--hp-lamp) 27px,color-mix(in srgb,var(--hp-lamp) 55%,transparent) 31px,color-mix(in srgb,var(--hp-lamp) 17%,transparent) 36px,transparent 40px);z-index:-1}
+#hall21 .line21:has(.hp337-light)>svg:first-child{box-shadow:inset 0 0 0 1px var(--hp-white),0 0 0 2px var(--hp-lamp)!important}
+.hp337-light[data-at=art]{inset:0;background:radial-gradient(ellipse 46% 96% at 50% 104%,var(--hp-white),color-mix(in srgb,var(--hp-lamp) 56%,transparent) 46%,transparent 80%)}
+/* a room that is shown by its picture in an alcove: the light stands behind the arch and leaves the picture its colours */
+#hall21 .line21:has(.alcove21):has(.hp337-light)>.alcove21,#hall21 .line21:has(.alcove21)>.hp337-light{grid-area:1/1}
+:is(.line21,.art21):has(.alcove21)>.hp337-light.hp337-light{border-radius:50% 50% 6px 6px/42% 42% 6px 6px;background:none;mix-blend-mode:normal;box-shadow:0 0 0 2.5px var(--hp-lamp),0 0 20px 4px color-mix(in srgb,var(--hp-lamp) 72%,transparent)}
+.line21:has(.alcove21)>.hp337-light.hp337-light{position:static;align-self:center;inline-size:72px;aspect-ratio:5/6;z-index:auto}
+.art21:has(.alcove21)>.hp337-light.hp337-light{inset:0;margin:auto;inline-size:180px;block-size:216px}
+#hall21 .hp337-words{display:block;min-block-size:1.45em;font:550 14px/1.45 var(--s29-font-ui);color:var(--fg);text-wrap:balance}
+#hall21 .portals21 .hp337-words{min-block-size:2.9em;margin-block-start:3px}
+.hp337-words:not(:empty)::before{content:"";display:inline-block;inline-size:8px;block-size:8px;margin-inline-end:7px;border-radius:50%;background:var(--hp-lamp);box-shadow:0 0 7px 1px var(--hp-lamp);vertical-align:1px}
+@media (max-width:760px){
+  #hall21 .portals21 .hp337-words{min-block-size:4.35em}
+  .hp337{gap:10px}.hp337-seat{margin-block:8px 0}
+  #hall21 .hp337 .hp337-thread{justify-content:flex-start;mask-image:linear-gradient(to left,black calc(100% - 34px),transparent)}
+  .hp337-thread>li:last-child{margin-inline-end:26px!important}
+  #hall21 .hp337-name.hp337-name{gap:0}.hp337-name .rg29-form.rg29-form{display:none}
+  .hp337-name>span{font-size:15px}#hall21 .hp337-name small{font-size:12px}
+}
+@media (max-width:350px){#hall21 .portals21 .hp337-words{min-block-size:5.8em}}
+/* the breath: slow, never dark, and only where a light really stands */
+@media (prefers-reduced-motion:no-preference){
+  .sod29-root:not([data-frame-reduced-motion="true"]) .hp337-light{animation:hp337-breath 5.6s ease-in-out infinite}
+  .sod29-root:not([data-frame-reduced-motion="true"]) .hp337-thread>li[data-first]::after{animation:hp337-lamp 5.6s ease-in-out infinite}
+  .sod29-root:not([data-frame-reduced-motion="true"]) .hp337-thread>li{animation:hp337-come 420ms ease-out calc(var(--i)*45ms) backwards}
+}
+@keyframes hp337-breath{0%,100%{opacity:.58}50%{opacity:1}}
+@keyframes hp337-lamp{0%,100%{transform:scale(.82)}50%{transform:scale(1.18)}}
+@keyframes hp337-come{from{opacity:0}}
+@media (forced-colors:active){.hp337-light{display:none}.hp337-thread>li::after,.hp337-words:not(:empty)::before{background:Highlight;forced-color-adjust:none}#hall21 .hp337 .hp337-thread>li::before{background:CanvasText}}

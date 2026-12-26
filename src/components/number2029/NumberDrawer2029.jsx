@@ -22,7 +22,11 @@ import { numberExpressionFocusHref, numberReadingReturnHref, parseNumberExpressi
 import { defaultNumberReadingExpression } from "../../lib/research/numberReadingOrder.js";
 import "./numberDrawer2029.css";
 import { NUMBER_PAGE_BASE, isNumberPagePath } from "../../lib/research/numberPageAddress.js";
+import { shownByTime2029 } from "../../lib/research/gematriaTime2029.js";
 
+const ResearchActions2029 = React.lazy(() => import("../experience2029/ResearchActions2029.jsx"));
+const NumberWays2029 = React.lazy(() => import("../topic2029/NumberWays2029.jsx"));
+const GematriaYears2029 = React.lazy(() => import("../topic2029/GematriaYears2029.jsx"));
 const EMPTY_METHOD_PROFILE = Object.freeze([]);
 const clean = (value) => value == null ? "" : String(value).trim();
 const normalizedMethodName = (value) => clean(value).replace(/[\s"'״׳’‘\-_/]/g, "");
@@ -369,6 +373,11 @@ function ReaderDrawer({
     ) rows.unshift({ phrase: clean(expression), value: root, source: "active_unstored", leadRank: null, verified: null });
     return rows;
   }, [expression, regularProfile, regularGroup, regularPhraseState, root]);
+  // נצחי והעת הזאת תחילה, ושנים אחרות לפי בחירה (gematriaTime2029, מנגנון אחד לכל האתר). הביטוי שפתחו בו את החלונית נשאר תמיד, גם אם הוא של שנה אחרת.
+  const [openYear, setOpenYear] = useState(null);
+  const regularByTime = useMemo(() => shownByTime2029(regularExpressions), [regularExpressions]);
+  const yearRows = regularByTime.years.find((one) => one.key === openYear)?.items;
+  const shownExpressions = useMemo(() => yearRows || regularExpressions.filter((row) => row.phrase === clean(expression) || regularByTime.main.some((one) => one.phrase === row.phrase)), [yearRows, regularExpressions, regularByTime, expression]);
   const topics = Array.isArray(data?.topics?.rows) ? data.topics.rows : [];
   const sources = Array.isArray(data?.sources) ? data.sources : [];
   const relations = Array.isArray(data?.graph?.relations) ? data.graph.relations : [];
@@ -412,6 +421,7 @@ function ReaderDrawer({
   const rawTrace = traceState.finding?.projection?.dimensions?.trace || null;
   const trace = isVerifiedMethodTrace(rawTrace, { expression: expression, methodKey: selectedProfile?.methodKey || selectedMethodKey }) ? rawTrace : null;
   const activeResult = traceNumber(trace?.result ?? selectedProfile?.computedValue);
+  const named = surfaceMode === "focus" && Boolean(clean(expression));
 
   useEffect(() => {
     const next = traceNumber(activeResult);
@@ -600,15 +610,27 @@ function ReaderDrawer({
     openRaziel?.({ razielMicroIntent: intent, numberCoreFocus });
   };
 
+  // The calculator this window opened from comes back with Back (the frame reopens it for its own history entry), so closing it returns to the exact place.
+  const rememberCalculator = (entry) => {
+    if (entry && named) research?.viewReturn?.remember("calculator-drawer", entry, { quick: true, t: clean(expression), m: selectedProfile?.methodKey || clean(selectedMethodKey) });
+    return entry;
+  };
   const openPage = () => {
     if (!Number.isSafeInteger(root)) return;
     updateContext();
+    rememberCalculator(rememberDeparture?.());
     const href = numberExpressionFocusHref(root, surfaceMode === "focus"
       ? {expression,method:selectedProfile?.methodKey || selectedMethodKey} : {});
     if (go) onStep("full_page_intent");
     go?.(href);
   };
 
+  // The same departure as the full page: the way back returns to this window's record.
+  const openWay = (href) => {
+    updateContext();
+    rememberCalculator(rememberDeparture?.());
+    go?.(href);
+  };
   const openWorld = () => {
     const focused = surfaceMode === "focus" && Boolean(clean(expression));
     const value = (focused ? traceNumber(selectedProfile?.computedValue) : null) ?? traceNumber(root);
@@ -628,7 +650,7 @@ function ReaderDrawer({
     }
     const subjectHref = numberExpressionFocusHref(value, selection);
     const parentHref = numberReadingReturnHref(location) || current.subject?.href || subjectHref;
-    const viewEntry = rememberDeparture?.(parentHref);
+    const viewEntry = rememberCalculator(rememberDeparture?.(parentHref));
     research?.setResearchContext?.({
       subject: { id: String(value), type: "number", label: String(value), href: subjectHref },
       selection,
@@ -646,6 +668,8 @@ function ReaderDrawer({
       },
     });
     go?.("/world?focus=context", { preserve: false, state: { sodResearchIntent: "continue" } });
+    // Opened inside the World: the address path stays, so the frame keeps the old scroll. Back still restores that place.
+    if (location.pathname === "/world") window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   };
 
   // A plain page has no selected subject. Its deliberate local calculation is
@@ -683,6 +707,7 @@ function ReaderDrawer({
       <input value={input} onChange={(event) => setInput(event.target.value)} placeholder="שם · ביטוי · מספר" aria-label="שם ביטוי או מספר" dir="auto" />
       <button type="submit">פתח</button>
     </form>
+    {root ? <React.Suspense fallback={null}><NumberWays2029 value={(named ? traceNumber(activeResult) : null) ?? root} go={openWay} page={openPage}/>{regularByTime.years.length ? <GematriaYears2029 years={regularByTime.years} year={yearRows ? openYear : null} onYear={setOpenYear} name="ביטויים משנים אחרות"/> : null}</React.Suspense> : null}
 
     {dataState.loading || profileState.loading ? <div className="sod29-number-drawer-status">מחבר את ליבת המספר…</div> : null}
     {dataState.error ? <div className="sod29-number-drawer-status error">ה־Root לא נטען כרגע. לא נעשה fallback ל־Legacy.</div> : null}
@@ -698,7 +723,7 @@ function ReaderDrawer({
       stageLoading={methodResultState.loading}
       methodsLoading={profileState.loading}
       languageBridges={languageBridgeState.rows}
-      regularExpressions={regularExpressions}
+      regularExpressions={shownExpressions}
       hiddenCrossings={hiddenCrossState.rows}
       hiddenCrossingsLoading={hiddenCrossState.loading}
       mode="drawer"
@@ -717,6 +742,9 @@ function ReaderDrawer({
       onOpenResult={openExplicitRoot}
       onOpenPage={openPage}
       onOpenWorld={openWorld}
+      personalActions={<React.Suspense fallback={<div style={{ minHeight: 44 }}/>}>{named
+        ? (activeResult != null ? <ResearchActions2029 key={`${expression}|${selectedMethodKey}`} personalOnly root={root} expression={clean(expression)} method={selectedProfile?.methodKey || clean(selectedMethodKey)} label={selectedProfile?.displayLabel} result={activeResult}/> : null)
+        : root ? <ResearchActions2029 key={root} personalOnly root={root} result={root}/> : null}</React.Suspense>}
       onRazielAction={razielIntent}
       onExpandRaziel={() => razielIntent("expand_panel")}
     /> : !dataState.loading ? <div className="sod29-number-drawer-status">הקלד ביטוי כדי לקבל שיטות, או מספר כדי לפתוח את ה־Root.</div> : null}

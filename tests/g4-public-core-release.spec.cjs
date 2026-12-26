@@ -63,7 +63,10 @@ test('2029 Preview Home keeps the adopted page without claiming a public opening
   await expect(home.locator('[data-experience-capability="home-living"]')).toBeVisible();
   await expect(home.locator('a[href="/community/chat"]')).toHaveCount(0);
   await expect(home.locator('a[href="/gematria"]').first()).toBeVisible();
-  await expect(home.locator('a[href="/reality"]').first()).toBeVisible();
+  // The stream stands after the year window and the river entry (ZURIEL, 23.12.2026) and loads as the reader reaches it; its full version is the open book (24.12.2026).
+  await home.locator('#arrivals').evaluate((node) => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect(home.locator('a[href="/reality#look=book"]').first()).toBeVisible();
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   const footer = page.getByRole('contentinfo', { name: 'תחתית האתר' });
   for (const [label, path] of [
     ['העולם', '/world'],

@@ -85,7 +85,7 @@ export default defineConfig({
         codeSplitting: {
           groups: [{
             name: 'publicReadingRelease2029',
-            test: /(?:node_modules\/tslib\/tslib\.es6\.\w+|\/src\/lib\/(publicReadingRelease2029|publicLaunch2029|themePreset2029|paletteTokens2029|format|publicPostUrls|elsJourney|research\/elsResearchReturnSnapshot)\.js)$/,
+            test: /(?:node_modules\/tslib\/tslib\.es6\.\w+|\/src\/lib\/(publicReadingRelease2029|publicLaunch2029|themePreset2029|paletteTokens2029|format|publicPostUrls|elsJourney|privacy|research\/elsResearchReturnSnapshot)\.js)$/,
             includeDependenciesRecursively: false,
           }, {
             // The Home's words, its search field and the field's rule stay one file, also now that the site search reads the rule.

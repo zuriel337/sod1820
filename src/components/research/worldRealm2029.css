@@ -1,0 +1,141 @@
+/* 337 · חדרי העולם. גזע זהב אחד, העץ האחד, יורד לאורך המרחב; כל חדר נתלה עליו במדליון שלו וחי בצורה משלו.
+   בלי קופסאות: המרווח, האור והגזע מפרידים. הצבעים הם תפקידי הספרייה המשותפת בלבד, ומדליוני הספיר מגיעים מ־realityTreasury2029.css. */
+.wr29{min-height:0;margin-top:4px;padding:0 12px}
+.wr29-rooms{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);gap:44px}
+.wr29-room[hidden]{display:none}
+.wr29::before{inset:-40px 0 auto;height:1100px;-webkit-mask:linear-gradient(transparent,#000 220px);mask:linear-gradient(transparent,#000 220px)}
+.wr29-room{position:relative;display:grid;justify-items:center;align-content:start;gap:12px;min-width:0;text-align:center;scroll-margin-top:calc(var(--s29-header-height,64px) + 8px)}
+/* הגזע נראה רק במרווח שבין חדר לחדר, ולכן אינו חוצה מילים ותמונות */
+.wr29-room+.wr29-room::after{content:"";position:absolute;z-index:-1;inset:-44px auto auto 50%;width:1px;height:38px;background:linear-gradient(180deg,transparent,var(--r29-gold));opacity:.6}
+.wr29 .wr29-node{--r29-medal:52px}
+.wr29-room h3{margin:0;font:700 clamp(22px,2.6vw,30px)/1.25 var(--s29-font-ui);color:var(--r29-gold-ink)}
+.wr29-live{width:100%;min-width:0}
+.wr29-doors{display:flex;flex-wrap:wrap;justify-content:center;gap:0 20px;margin:0;font-size:15px}
+.wr29 :is(.wr29-doors,.wr29-names) a{display:inline-flex;align-items:center;min-height:44px;border-bottom:0}
+.wr29-doors a:first-child{font-weight:700}
+.wr29-quiet{color:var(--s29-muted);font-size:15px}
+.wr29 [data-gem-operand="value"]:not(.r29-medal){display:inline-grid;place-items:center;min-width:44px;min-height:44px;font-variant-numeric:tabular-nums}
+
+/* זרם המציאות: התיעודים שלמים, על קו קרקע אחד */
+.wr29-pictures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;min-height:608px}
+.wr29-pictures .tr29-doc figcaption{min-height:118px;padding-top:4px;align-content:start}
+.wr29-pictures .wr29-words{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15px;overflow-wrap:anywhere}
+
+.wr29-hold{min-height:78svh}
+/* מבט פנימי בתוך חדר: שתי מילים, והזהב מתחת לזו שפתוחה */
+.wr29-inner{display:flex;justify-content:center;gap:0 28px;margin:0 0 8px}
+.wr29 .wr29-inner a{display:inline-flex;align-items:center;min-height:48px;border-bottom:2px solid transparent;color:var(--s29-muted);font:600 17px/1.3 var(--s29-font-ui)}
+.wr29 .wr29-inner a[aria-current]{color:var(--r29-gold-ink);border-color:var(--r29-gold)}
+
+.wr29-near{display:flex;flex-wrap:wrap;justify-content:center;gap:0 20px;margin:0}
+.wr29-near b{flex-basis:100%;color:var(--s29-muted);font:600 15px/1.6 var(--s29-font-ui);text-align:center}
+.wr29-near a{display:inline-flex;align-items:center;min-height:44px;color:var(--r29-gold-ink);font:700 18px/1 var(--s29-font-ui)}
+.wr29-days>summary{display:flex;align-items:center;justify-content:center;min-height:48px;color:var(--s29-accent-text);font:600 16px/1.3 var(--s29-font-ui);cursor:pointer;list-style:none}
+.wr29-days>summary::-webkit-details-marker{display:none}
+
+/* נהר הרמזים: המשפחה גדלה פי עשרה, והזרם מתרחב איתה */
+.wr29-river{position:relative;display:flex;justify-content:center;align-items:center;gap:clamp(22px,7vw,44px);min-height:128px}
+.wr29-river svg{position:absolute;z-index:-1;inset:0 -4%;width:108%;height:100%;overflow:visible;fill:none;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 22% 78%,transparent);mask:linear-gradient(90deg,transparent,#000 22% 78%,transparent)}
+.wr29-river path{vector-effect:non-scaling-stroke;stroke:color-mix(in oklab,var(--r29-sapphire) 70%,black);stroke-width:46px}
+.wr29-river .is-glow{stroke:var(--r29-sapphire);stroke-width:84px;opacity:.2}
+.wr29-river .is-bank{stroke:var(--r29-gold);stroke-width:52px}
+.wr29-river .is-light{stroke:color-mix(in oklab,var(--r29-azure) 60%,var(--r29-shine));stroke-width:3px;stroke-dasharray:26 60;opacity:.5;animation:wr29-flow 9s linear infinite}
+.wr29-river .is-light+.is-light{stroke-width:1.5px;stroke-dasharray:60 40;opacity:.35;animation-duration:14s;transform:translateY(9px)}
+@keyframes wr29-flow{to{stroke-dashoffset:-344}}
+html[data-experience-2029="observatory"] .wr29-river .is-light{animation:none}
+.wr29 .wr29-river .r29-medal{--r29-medal:calc(58px + var(--i)*12px);font-size:calc(21px + var(--i)*1px)}
+
+/* העת הזאת: מספר השנה הוא האולם */
+.wr29-time{display:grid;justify-items:center;gap:2px;margin:0;min-height:128px;align-content:center}
+.wr29-time b{font:700 clamp(68px,9vw,92px)/.95 var(--s29-font-numeric);letter-spacing:.01em;color:var(--r29-gold-ink);text-shadow:0 0 44px color-mix(in srgb,var(--r29-gold) 34%,transparent)}
+.wr29-time>span{display:inline-grid;align-items:center;min-height:44px;font:700 20px/1.3 var(--s29-font-ui);color:var(--s29-ink)}
+.wr29-time small{font-size:14px;color:var(--s29-muted)}
+
+/* סדרות: כל סדרה היא מיתר, והאור מתחזק לאורך הסדר הרשום שלה */
+.wr29-series{display:grid;gap:14px;margin:0;padding:0;list-style:none;min-height:560px;align-content:start}
+.wr29-series li{display:grid;justify-items:center;min-width:0}
+.wr29-series li>span:first-child{font:600 15px/1.4 var(--s29-font-ui);color:var(--s29-muted)}
+.wr29-series li>span:last-child{display:flex;flex-wrap:wrap;justify-content:center;gap:0 2px;border-bottom:1px solid color-mix(in srgb,var(--r29-gold) 42%,transparent)}
+.wr29-series [data-gem-operand]{padding-inline:4px;font:700 19px/1 var(--s29-font-numeric);color:color-mix(in oklab,var(--r29-gold-ink) calc(var(--g)*100%),var(--s29-ink))}
+
+/* שערי הנושאים */
+.wr29-gates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 6px;min-height:240px;align-content:start}
+.wr29 .wr29-gates a{display:grid;justify-items:center;align-content:start;gap:11px;padding-top:6px;color:var(--s29-ink);font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.wr29 .wr29-gates a:hover{color:var(--r29-gold-ink);text-decoration:none}
+.wr29 .wr29-gates a:is(:hover,:focus-visible) .r29-medal::before{filter:brightness(1.18) saturate(1.1)}
+
+/* מספרים וצפנים */
+.wr29-ask{display:flex;gap:8px;width:min(100%,440px);margin:0 auto}
+.wr29-ask .r29-input{flex:1;min-width:0;background:var(--tr29-glass)}
+.wr29-names{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px;margin:8px 0 0;min-height:44px}
+
+/* הקהילה: קולות, לא כרטיסים */
+.wr29-researched{display:grid;justify-items:center;align-content:center;margin:0 0 22px;min-height:112px}
+.wr29-researched ul{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 12px;margin:0;padding:0;list-style:none}
+.wr29-researched li{display:grid;justify-items:center;gap:8px;min-width:58px}
+.wr29-researched small{font-size:14px;color:var(--s29-muted)}
+.wr29-voices{display:grid;gap:16px;margin:0;padding:0;list-style:none;min-height:284px;align-content:start}
+.wr29 .wr29-voices a{display:grid;gap:4px;color:var(--s29-ink);min-height:44px}
+.wr29 .wr29-voices a:hover{text-decoration:none}
+.wr29-voices a>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;max-width:46ch;margin:0 auto;font:400 17px/1.6 var(--s29-font-body);overflow-wrap:anywhere}
+.wr29-voices small{font-size:14px;color:var(--s29-muted)}
+.wr29-voices small b{display:block;color:var(--r29-gold-ink);font-weight:700}
+
+/* מסעות */
+.wr29-path{margin:0;min-height:64px}
+.wr29 .wr29-path a{display:inline-flex;align-items:baseline;gap:12px;min-height:44px;color:var(--s29-ink);font-size:18px}
+.wr29-path b{font:700 clamp(46px,6vw,64px)/1.1 var(--s29-font-numeric);color:var(--r29-gold-ink)}
+
+@media (min-width:860px){
+  .wr29-rooms{grid-template-columns:repeat(2,minmax(0,1fr));gap:56px 72px}
+  .wr29-room[data-wide]{grid-column:1/-1}
+  .wr29-room{gap:14px}
+  .wr29 .wr29-node{--r29-medal:60px}
+  .wr29-room[data-wide]+.wr29-room[data-wide]::after,.wr29-room[data-branch]+.wr29-room[data-wide]::after{top:-56px;height:48px}
+  /* שני חדרים זה לצד זה: הגזע עובר ביניהם, וענף ישר ממנו אל כל מדליון */
+  .wr29-room[data-branch="start"]::after{inset:-50px auto auto -36px;height:calc(100% + 50px);background:linear-gradient(180deg,transparent,var(--r29-gold) 60px calc(100% - 60px),transparent);opacity:.5}
+  .wr29-room[data-branch="end"]::after{content:none}
+  .wr29-room:not([data-wide])::before{content:"";position:absolute;z-index:-1;top:30px;height:1px;width:calc(50% + 36px);background:var(--r29-gold);opacity:.5}
+  .wr29-room[data-branch="start"]::before{inset-inline-end:-36px}
+  .wr29-room[data-branch="end"]::before{inset-inline-start:-36px}
+  .wr29-pictures{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;min-height:444px}
+  .wr29-series [data-gem-operand]{padding-inline:8px}
+  .wr29-series{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 72px;min-height:300px}
+  .wr29-series li:last-child:nth-child(odd){grid-column:1/-1}
+  .wr29-gates{grid-template-columns:repeat(8,minmax(0,1fr));min-height:130px}
+  .wr29-voices{min-height:230px}
+}
+@media (prefers-reduced-motion:reduce){.wr29 .r29-medal::before{transition:none}.wr29-river .is-light{animation:none}}
+
+/* על העץ האחד (25.12.2026): הענף הנבחר לבדו על כל הרוחב, והגזע הרציף של העץ מחליף את הקווים הקצרים שבין החדרים. */
+.wr29[data-tree]{--royal-gold:var(--r29-gold-ink);max-width:1240px;margin-top:-6px}
+/* האוויר שסביב המילים לובש את הכחול של העולם, כדי שלא ייראו כתמים כהים. בערכות הבהירות הוא נשאר צבע העמוד. */
+.sod29-root:not([data-frame-theme-preset="light"],[data-frame-theme-preset="parchment"]) .wr29[data-tree]{--tree-ground:color-mix(in oklab,var(--s29-page) 84%,var(--s29-brand-sapphire))}
+.wr29 .tree-fruits bdi{color:var(--royal-gold)}
+.wr29-tree{margin:0 -12px}
+/* The line that stays under the header is lower than the line on the page. The page keeps the height it had, so nothing below moves. */
+.wr29[data-tree] .tree-walk{box-sizing:border-box;display:grid;align-content:center;height:112px}
+.wr29[data-tree] .tree-walk[data-stuck]{height:76px;margin-bottom:36px}
+@media(min-width:760px){.wr29[data-tree] .tree-walk{height:114px}.wr29[data-tree] .tree-walk[data-stuck]{height:90px;margin-bottom:24px}}
+/* The middle of the World is deep, so the sapphire medallions, the gold and the names stand out of it. */
+.wr29 .tree-stage::before{content:"";position:absolute;z-index:-2;pointer-events:none;inset:-40px calc(50% - 50vw) -90px;background:radial-gradient(62% 56% at 50% 54%,color-mix(in oklab,var(--tree-ground) 86%,transparent) 34%,transparent)}
+/* Eight medallions with their names need this height on any phone; a short screen scrolls to the trunk instead of laying one name on another. */
+@media(max-width:759px){.wr29 .tree-stage{height:clamp(470px,56svh,520px)}}
+.wr29 .tree-stage :is(a,[role=button]):hover{text-decoration:none}
+.wr29[data-tree] .wr29-rooms{padding-block:34px 20px}
+.wr29[data-tree] [data-one] .wr29-room{grid-column:1/-1}
+.wr29[data-tree] [data-one] .wr29-room::after,.wr29[data-tree] [data-one] .wr29-room::before{content:none}
+.wr29[data-tree] [data-one] :is(.wr29-node,h3){display:none}
+.wr29[data-tree] .r29-input{border:0;border-radius:0;background:linear-gradient(90deg,transparent,var(--r29-gold) 20% 80%,transparent) bottom/100% 1px no-repeat;text-align:center;font-size:19px}
+@media (min-width:900px){
+  .wr29[data-tree] .wr29-room::after{content:none}
+  .wr29[data-tree] .wr29-rooms{gap:84px 96px}
+  .wr29[data-tree] .wr29-room:not([data-wide])::before{width:calc(50% + 48px)}
+  .wr29[data-tree] .wr29-room[data-branch="start"]::before{inset-inline-end:-48px}
+  .wr29[data-tree] .wr29-room[data-branch="end"]::before{inset-inline-start:-48px}
+  /* מה שעומד על הגזע עצמו מקבל רקע מהעמוד, כדי שהקו לא יחצה מילים */
+  .wr29[data-tree] :is(.wr29-room[data-wide]>:is(h3,.wr29-doors),.wr29-series li:last-child:nth-child(odd),[data-one] .wr29-room>*){background:linear-gradient(90deg,transparent,var(--s29-page) 42% 58%,transparent) center/84px 100% no-repeat}
+}
+
+.wr29-time>span [data-gem-operand]{display:inline-grid;align-items:center;min-height:44px}

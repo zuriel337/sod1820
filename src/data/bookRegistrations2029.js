@@ -3,6 +3,7 @@
 import { getAllBookReaderManifests } from "./bookReader2029.js";
 import { BOOK_ACCEPTANCE } from "./bookAcceptance2029.js";
 import { LIBRARY_CHARACTER } from "./royalLibrary2029.js";
+import { HALL_REGISTRATIONS } from "./hallRegistrations2029.js";
 import { DECISION, OWNER, PRODUCT_REGISTRATIONS, surface } from "./productRegistrations2029.js";
 
 export const bookFlag = slug => `lock_book_${slug.replace(/-/g, "_")}`;
@@ -14,4 +15,4 @@ export const bookProduct = manifest => {
       ...(record.acceptance ? { acceptance: record.acceptance } : {}), ...(record.approval ? { approval: record.approval } : {}), ...(record.opened ? { opened: record.opened } : {}), ...(record.promo && record.approval ? { promo: true } : {}) } });
 };
 export const BOOK_REGISTRATIONS = Object.freeze(getAllBookReaderManifests().map(bookProduct));
-export const ALL_PRODUCT_REGISTRATIONS = Object.freeze([...PRODUCT_REGISTRATIONS, ...BOOK_REGISTRATIONS]);
+export const ALL_PRODUCT_REGISTRATIONS = Object.freeze([...PRODUCT_REGISTRATIONS, ...HALL_REGISTRATIONS, ...BOOK_REGISTRATIONS]);

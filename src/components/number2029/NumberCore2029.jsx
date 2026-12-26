@@ -213,6 +213,7 @@ export default function NumberCore2029({
   onOpenZero,
   onOpenPage,
   onOpenWorld,
+  personalActions = null,
   onOpenJourney,
   onOpenLife,
   onOpenHeichal,
@@ -419,7 +420,7 @@ export default function NumberCore2029({
 
 </>;
   const renderAnalysis = (visible, onUsable) => visible ? <React.Suspense fallback={<p role="status">פותח את אפשרויות הניתוח…</p>}>
-          <NumberAiAnalysis2029 projection={projection} onUsable={onUsable} />
+          <NumberAiAnalysis2029 projection={projection} onUsable={onUsable} factsLoading={materialStatus === "loading"} />
         </React.Suspense> : null;
   if (!compact && fusion && ROYAL_SHELL_PREVIEW) {
     return <FusionNumberStage
@@ -791,6 +792,7 @@ export default function NumberCore2029({
 
     </section>}
 
+    {compact ? personalActions : null}
     {compact ? <footer className="sod29-number-core2029-foot sod29-number-dashboard-actions">
       {onOpenJourney ? <button type="button" onClick={onOpenJourney}>🗺 {journeyLabel || "צא למסע"}</button>
         : onOpenWorld ? <button type="button" onClick={onOpenWorld}>🗺 עולם</button> : null}

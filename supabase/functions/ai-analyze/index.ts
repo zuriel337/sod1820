@@ -13,7 +13,8 @@ import { readElsRazielReadingContext, elsRazielReadingText } from "../_shared/el
 import { verifyFunctionalPreviewIdentity } from "../_shared/functionalPreviewIdentity.js";
 import { NAME_DOMAINS, NAME_READING_CONTRACT, NAME_READING_FLAG, NAME_READING_MAX_MODEL_CALLS, parseNameReadingRequest, loadNameReadingEvidence, formatNameReadingFacts, nameReadingAllowances, publicNameReadingEvidence, nameReadingViolations, nameReadingLabels, nameContentRetryInstruction, NAME_READING_QUOTA, NAME_READING_QUOTA_MESSAGES, nameReadingBudgetKey, nameReadingDailyLimit } from "../_shared/nameReading.js";
 import { readPersonalMemoryPolicy, gatePersonalContext, PERSONAL_MEMORY_CLOSED } from "../_shared/personalMemoryPolicy.js";
-import { NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit, numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences, cleanNumberReading, numberContextFacts, NUMBER_READING_STYLE, NUMBER_READING_RETRY } from "../_shared/numberReading.js";
+import { NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit, numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences, numberReadingModelOptions, cleanNumberReading, numberContextFacts, NUMBER_READING_STYLE } from "../_shared/numberReading.js";
+import { numberPreview, readModelStream, streamNumberAnswer, wantsNumberStream } from "../_shared/numberStream.js";
 // ai-analyze — ניתוח AI גנרי. fast=true → Haiku (מהיר, לכלים אינטראקטיביים); אחרת Sonnet (עומק).
 // יושר: מפרש רק עובדות שסופקו, לא מחשב גימטריה, מפריד עובדה מפרשנות, בלי נבואות.
 //
@@ -958,19 +959,25 @@ async function meteredCall(model: string, inputChars: number, maxTokens: number,
     throw e;
   }
 }
-const runClaude = (model: string, user: string, maxTokens: number, system: string = SYSTEM, nameReading = false) =>
-  meteredCall(model, String(user ?? "").length + String(system ?? "").length, maxTokens, "anthropic_", () => runClaudeUnmetered(model, user, maxTokens, system, nameReading));
+// `number`: the number page's own request fields, and `onDelta` when its answer is shown while it is written.
+type ClaudeExtra = { body?: Record<string, unknown>; headers?: Record<string, string>; onDelta?: (text: string) => void };
+const runClaude = (model: string, user: string, maxTokens: number, system: string = SYSTEM, nameReading = false, extra: ClaudeExtra = {}) =>
+  meteredCall(model, String(user ?? "").length + String(system ?? "").length, maxTokens, "anthropic_", () => runClaudeUnmetered(model, user, maxTokens, system, nameReading, extra));
 const runGemini = (user: string, maxTokens: number, system: string = SYSTEM) =>
   meteredCall(GEMINI_MODEL, String(user ?? "").length + String(system ?? "").length, maxTokens, "gemini_", () => runGeminiUnmetered(user, maxTokens, system));
 
 // ===== מנוע Claude (Anthropic) — ברירת-המחדל =====
-async function runClaudeUnmetered(model: string, user: string, maxTokens: number, system: string = SYSTEM, nameReading = false) {
+async function runClaudeUnmetered(model: string, user: string, maxTokens: number, system: string = SYSTEM, nameReading = false, extra: ClaudeExtra = {}) {
   const resp = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
-    headers: { "Content-Type": "application/json", "x-api-key": ANTHROPIC_KEY, "anthropic-version": "2023-06-01" },
-    body: JSON.stringify({ model, max_tokens: maxTokens, system, messages: [{ role: "user", content: user }] }),
+    headers: { "Content-Type": "application/json", "x-api-key": ANTHROPIC_KEY, "anthropic-version": "2023-06-01", ...(extra.headers || {}) },
+    body: JSON.stringify({ model, max_tokens: maxTokens, system, messages: [{ role: "user", content: user }], ...(extra.body || {}), ...(extra.onDelta ? { stream: true } : {}) }),
   });
   if (!resp.ok) return { error: `anthropic_${resp.status}`, detail: (await resp.text()).slice(0, 200) };
+  if (extra.onDelta) {
+    const out: any = await readModelStream(resp, extra.onDelta);
+    return out.stop_reason === "refusal" ? { error: "refusal" } : out;
+  }
   const data = await resp.json();
   if (data?.stop_reason === "refusal") return { error: "refusal", ...(nameReading ? { usage: data.usage } : {}) };
   const text = (data?.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("\n").trim();
@@ -2699,7 +2706,13 @@ async function runRazielCurrentContent(desc: { kind: "post" | "topic"; slug: str
   return { ok, kind: desc.kind, outcome, ...(proj ? { pack: proj.pack, bodyChars: proj.bodyChars, truncated: proj.truncated } : {}) };
 }
 
-Deno.serve(async (req: Request) => {
+// A number reading asked for as a stream runs through the same handler; its JSON answer is the stream's last event.
+Deno.serve(async (req: Request) => wantsNumberStream(req)
+  ? streamNumberAnswer((show: (data: unknown) => void) => handleRequest(req, show), CORS,
+    (work: Promise<unknown>) => (globalThis as any).EdgeRuntime?.waitUntil?.(work))
+  : handleRequest(req, null));
+
+async function handleRequest(req: Request, show: ((data: unknown) => void) | null): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   let activeTrace: OperationalTraceHandle | null = null;
   // Scoped to this request, never read from the client. A dropped handler leaves only an expiring hold.
@@ -4605,7 +4618,8 @@ Deno.serve(async (req: Request) => {
     const maxTokens = numReq ? numberReadingMaxTokens()
       : wantLong ? (tier === "anon" ? 1200 : 3200)
       : (isCollection ? 650 : (kind === "name_destiny" ? 800 : kind === "name_domain" ? 700 : kind === "number" ? 1200 : 400));
-    const model = effEngine === "gemini" ? GEMINI_MODEL : ((holdReq ? !numDeep : body?.fast) ? FAST_MODEL : MODEL);
+    const numOptions = numReq && effEngine !== "gemini" ? numberReadingModelOptions(numReq) : null;
+    const model = effEngine === "gemini" ? GEMINI_MODEL : numOptions ? numOptions.model : ((holdReq ? !numDeep : body?.fast) ? FAST_MODEL : MODEL);
     // Input-bound provenance guard only: subject/facts may originate at the caller boundary.
     // This guard prevents NEW numeric literals in model output; it does not certify caller facts as true.
     const permittedNumericTexts = nameReq ? [facts] : [subject, facts, mtxFacts];
@@ -4657,10 +4671,15 @@ Deno.serve(async (req: Request) => {
     };
     // A number reading passes one cleaning step after every model call: plain paragraphs only, and a sentence with an unsupplied number, a foreign letter or a
     // statement about the reader is dropped whole. null → too little is left; the existing single retry runs, and a second null fails without spending a unit.
+    // Shown while it is written: the reader sees only finished sentences that already passed the same rules as the final text.
     const callNumberClean = async (prompt: string) => {
-      const res = await callModelRaw(prompt) as any;
+      const rules = { supplied: permittedNumericTexts.join("\n"), blocked: (s: string) => !validateNumericOutput(s, permittedNumericTexts).ok };
+      const preview = show && numOptions ? numberPreview(rules) : null;
+      const res = (numOptions
+        ? await runClaude(model, prompt, maxTokens, sys, false, { ...numOptions, onDelta: preview ? (delta: string) => { const event = preview.push(delta); if (event) show!(event); } : undefined })
+        : await callModelRaw(prompt)) as any;
       if (res.error) return res;
-      const text = cleanNumberReading(res.text, { supplied: permittedNumericTexts.join("\n"), blocked: (s: string) => !validateNumericOutput(s, permittedNumericTexts).ok });
+      const text = cleanNumberReading(res.text, rules);
       return { ...res, text: text ?? "", unclean: text === null };
     };
     const callSelectedModel = nameReq ? callNameGuarded : numReq ? callNumberClean : callModelRaw;
@@ -4739,14 +4758,19 @@ Deno.serve(async (req: Request) => {
     let finalModelSpanId = modelSpanId;
     let fallbackUsed = false;
 
+    // A number reading is written once (ZURIEL 25.12.2026). Too little clean text is not a reading: no stock sentence replaces it and it costs the visitor nothing.
+    if (numReq && !firstGuard.ok) {
+      await finishOperationalTrace(activeTrace, "failed_with_reason", "number_reading_rules");
+      return json({ analysis: null, engine: outEngine, model, error: "truncated", reading_contract: NUMBER_READING_CONTRACT, trace_id: activeTrace?.traceId || null });
+    }
+
     if (!firstGuard.ok) {
       const retrySpanId = crypto.randomUUID();
       const retryStartedAt = new Date().toISOString();
-      const retryOut = await callSelectedModel(user + (numReq ? NUMBER_READING_RETRY : numericTruthRetryInstruction()));
+      const retryOut = await callSelectedModel(user + numericTruthRetryInstruction());
       const retryEndedAt = new Date().toISOString();
       const retryGuard = retryOut.error
         ? { ok: false, invented: [] }
-        : numReq ? { ok: !(retryOut as any).unclean, invented: [] }
         : validateNumericOutput(retryOut.text || "", permittedNumericTexts);
       const retryOutcome = retryOut.error
         ? (retryOut.error === "refusal" ? "failed_with_reason" : "provider_error")
@@ -4801,10 +4825,6 @@ Deno.serve(async (req: Request) => {
       finalModelSpanId = retrySpanId;
       if (!retryOut.error && retryGuard.ok) {
         finalOut = retryOut;
-      } else if (numReq) {
-        // A stock sentence is not a reading: it is not shown as one and costs the visitor nothing.
-        await finishOperationalTrace(activeTrace, "failed_with_reason", "number_reading_rules");
-        return json({ analysis: null, engine: outEngine, model, error: "truncated", reading_contract: NUMBER_READING_CONTRACT, trace_id: activeTrace?.traceId || null });
       } else {
         finalOut = { text: numericTruthFallback() };
         fallbackUsed = true;
@@ -4910,4 +4930,4 @@ Deno.serve(async (req: Request) => {
   } finally {
     if (nameHold) await traceRpc("name_reading_finish_v1", { ...nameHold, p_valid: false });
   }
-});
+}

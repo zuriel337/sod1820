@@ -63,6 +63,8 @@ for (const profile of Object.keys(PROFILES)) {
       release();
       await panel.locator('[data-personal-area="2029"]').waitFor({ timeout: 20000 });
       assert.equal(await panel.locator('[data-personal-area="2029"]').getAttribute("data-signed-in"), "false");
+      // The form is drawn a moment after the area itself; wait for it as a person would, then assert it.
+      await panel.locator('input[type="email"]').first().waitFor({ timeout: 20000 }).catch(() => {});
       assert.ok(await panel.locator('input[type="email"]').count() > 0, "the guest panel carries its sign-in form");
       // close and open again: the code is already here
       await page.keyboard.press("Escape"); await panel.waitFor({ state: "detached", timeout: 10000 });

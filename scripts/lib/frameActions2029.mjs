@@ -17,6 +17,7 @@
 const FRAME = 'src/components/experience2029/SystemFrame2029.jsx';
 const TOPBAR = 'src/components/experience2029/RoyalShellBar2029.jsx';
 const RESEARCH = 'src/components/experience2029/ResearchActions2029.jsx';
+const PLACE = 'src/components/palaceNav2029/PalaceThread2029.jsx';
 const MORE = 'src/components/experience2029/MorePanel2029.jsx';
 const bar = '.sod29-command-island';
 const nav = '.sod29-sidebar .sod29-nav';
@@ -31,8 +32,11 @@ export const FRAME_ACTIONS = Object.freeze([
   action('display.open', 'תצוגה ונגישות', 'תצוגה ונגישות', FRAME, '.sod29-header .rs-display', { opens: 'panel' }),
   action('surprise.open', '', 'הפתיעו אותי', TOPBAR, '.sod29-header .rs-die', { opens: 'page' }),
   action('personal.open', 'התחברות', 'התחברות לאזור האישי', FRAME, '.sod29-header .sod29-header-workspace', { opens: 'panel' }),
+  // where I am in the palace: the name opens the map, the lit word of the golden thread opens the small menu of the branch
+  action('place.map', '{place}', 'אתם ב{place}. פתיחת מפת הארמון', PLACE, '.sod29-header-leading .kg-namebar', { opens: 'panel' }),
+  action('place.menu', '{place}', '{place}, אתם כאן. החדרים שליד', PLACE, '.kg-thread ol button[aria-controls="kg-drop"]', { opens: 'menu' }),
   // the bottom bar
-  action('here.open', 'כאן', 'כאן · בבנייה · למנהל בלבד', FRAME, `${bar} .sod29-dock-here`, { opens: 'panel', closed: true }),
+  action('here.open', 'כאן', 'כאן · לחברים רשומים', FRAME, `${bar} .sod29-dock-here`, { opens: 'panel' }),
   action('gematria.open', 'גימטריה', 'גימטריה · מספר, ביטוי ושיטות חישוב', FRAME, `${bar} .sod29-dock-gimatria`, { opens: 'panel' }),
   action('raziel.open', 'רזיאל', 'רזיאל · בבנייה', FRAME, `${bar} .sod29-raziel-orb`, { opens: 'panel', closed: true }),
   action('now.open', 'עכשיו', 'עכשיו', FRAME, icon(bar, 'now'), { opens: 'panel' }),
@@ -44,7 +48,7 @@ export const FRAME_ACTIONS = Object.freeze([
   action('nav.posts', 'פוסטים', 'פוסטים', FRAME, icon(nav, 'posts', 'a'), { on: 'desktop', opens: 'page' }),
   action('nav.community', 'קהילה', 'קהילה', FRAME, icon(nav, 'community', 'a'), { on: 'desktop', opens: 'page' }),
   action('nav.calculator', 'מחשבון גימטריה', 'מחשבון גימטריה', FRAME, icon(nav, 'calculator', 'a'), { on: 'desktop', opens: 'page' }),
-  action('nav.books', 'ספרים ומקורות', 'ספרים ומקורות · בבנייה', FRAME, icon(nav, 'books', 'a'), { on: 'desktop', opens: 'page' }),
+  action('nav.books', 'ספרים ומקורות', 'ספרים ומקורות', FRAME, icon(nav, 'books', 'a'), { on: 'desktop', opens: 'page' }),
   action('nav.study', 'בית המדרש', 'בית המדרש', FRAME, icon(nav, 'study', 'a'), { on: 'desktop', opens: 'page' }),
   action('nav.els', 'ELS · הצופן התנ״כי', 'ELS · הצופן התנ״כי', FRAME, icon(nav, 'els', 'a'), { on: 'desktop', opens: 'page' }),
   action('nav.issue', '', 'דווח על בעיה', FRAME, icon('.sod29-sidebar .sod29-rail-utilities', 'issue'), { on: 'desktop', opens: 'panel' }),

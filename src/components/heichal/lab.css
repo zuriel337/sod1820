@@ -1,0 +1,24 @@
+/* The page of one laboratory, around its document: the same ground, gold and lines as the document itself (roomColours.js). */
+.hall-lab-title{position:absolute;inline-size:1px;block-size:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* The actions of the research stand in the open, one row in one place: a sign, a name under it, and no box around them (ZURIEL 25.12.2026). */
+html #root#root#root .royal-shell :is(.hall-lab,.hall-keep) .research337 button:is(button){border:0!important;border-radius:14px!important;background:none!important;box-shadow:none!important}
+html #root#root#root .royal-shell :is(.hall-lab,.hall-keep) .research337{--glint:currentColor;max-width:420px}html #root#root#root .royal-shell :is(.hall-lab,.hall-keep) .research337 :is(p,small){color:var(--lab-ink)}
+html #root#root#root .royal-shell :is(.hall-lab,.hall-keep) .research337 button svg{color:var(--royal-gold)}
+html #root#root#root .royal-shell :is(.hall-lab,.hall-keep) .research337 button{color:var(--lab-ink)!important}
+/* The family of the calculators: one line of doors, the open one lit. */
+.hall-family{display:flex;justify-content:center;gap:0 clamp(4px,2vw,26px);margin:0 auto 6px;direction:rtl}
+html #root#root .hall-family>a{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;min-width:74px;min-height:62px;padding:4px 6px;color:var(--lab-ink);text-align:center;text-decoration:none;font:600 15px/1.2 var(--s29-font-ui,Rubik),sans-serif}
+.hall-family svg{color:var(--royal-gold)}html #root#root .hall-family>a[aria-current]{font-weight:750;color:var(--royal-gold)}
+.hall-family>a::after{content:"";position:absolute;inset-inline:22%;bottom:0;height:3px;border-radius:3px;background:transparent}.hall-family>a[aria-current]::after{background:var(--royal-gold)}
+@media(hover:hover){.hall-family>a:hover::after{background:color-mix(in srgb,var(--royal-gold) 55%,transparent)}}.hall-family>a:focus-visible{outline:2px solid var(--royal-gold);outline-offset:-2px;border-radius:8px}
+@media(min-width:700px){html #root#root .hall-family>a{grid-auto-flow:column;gap:9px;min-height:50px;font-size:17px;padding-inline:14px}}
+/* One scroll (ZURIEL 25.12.2026: "it is cut in the middle of the page"): the room is as tall as what stands in it, and the page is what moves (useRoomSize.js). The
+   head of the frame and the line of doors at the foot cover the page; the scroll margins say by how much. */
+html #root#root#root .royal-shell .hall-lab{display:block;block-size:auto;min-block-size:calc(100dvh - var(--rs-h) - 62px)}
+html #root#root#root .royal-shell :is(.hall-lab,.on-lab) iframe{display:block;inline-size:100%;min-block-size:calc(100dvh - var(--rs-h) - 200px);border:0;mask-image:none;scroll-margin:calc(var(--rs-h) + 8px) 0 calc(82px + env(safe-area-inset-bottom,0px))}
+/* One background in the whole Hall: the ground of its rooms fills the page. The picture of the frame does not stand behind it as a second one; the
+   architecture of the Hall is its own picture, at the gate and in the walk, and it dissolves into this same ground. */
+html #root#root .sod29-root.surface-heichal{background:var(--royal-ground)!important}html:has(.surface-heichal .hall-lab,.surface-heichal .hm,.surface-heichal #hall21){background:var(--royal-ground)!important}
+html #root#root .surface-heichal :is(.vista,.beam,.shade5),html #root#root .surface-heichal :has(>.vista)>canvas{display:none!important}
+html #root#root .surface-heichal :is(.hm.mt,#hall21,.court21){background:transparent}
+.hall-opening{position:relative;z-index:1;height:0}.hall-opening>*{width:min(100%,560px);margin-inline:auto!important}.hall-opening>p{padding:10px 18px;text-align:center;color:var(--lab-ink);background:var(--royal-ground)}
