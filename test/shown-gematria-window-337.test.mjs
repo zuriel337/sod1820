@@ -45,3 +45,10 @@ test("the row's window opens on what the reader has: the tapped number, the word
   assert.equal(subject({ expression: "", methodKey: "רגיל", value: undefined, arrival }), null, "nothing typed: the page's own subject");
   assert.match(row, /openCapability\?\.\("number", windowSubject337\(\{ expression, methodKey, value, arrival \}\), \{ window: true \}\)/);
 });
+
+test("private research promises only what it does: no search log and no showing, and never that nothing leaves the reader", () => {
+  const words = readFileSync(new URL("../src/components/gematria2029/CalculatorPrivate337.jsx", import.meta.url), "utf8").match(/<small>[^<]*<\/small>/)[0];
+  assert.match(words, /לא נכנס ליומן החיפושים ולא מוצג באתר/); assert.match(words, /לא יירשם ביומן ולא יוצג/);
+  assert.doesNotMatch(words, /אצלכם|אצלך|לא נשלח|אף אחד/, "the server computes the expression, so it does leave the reader");
+  assert.match(readFileSync(new URL("../src/lib/searchLog2029.js", import.meta.url), "utf8"), /if \(isBot\(\) \|\| isAnon\(\)\) return false;/);
+});
