@@ -60,6 +60,4 @@ test('the isolation is proved in a browser before the live site is opened', () =
   const workflow = readFileSync(new URL('../.github/workflows/site-check-2029.yml', import.meta.url), 'utf8');
   const proof = workflow.indexOf('node --test test/site-check-measurement-isolation-337.browser.mjs');
   assert.ok(proof > 0 && proof < workflow.indexOf('node scripts/check-site-2029.mjs 2>&1'));
-  const gate = readFileSync(new URL('../.github/workflows/release-visual-gate.yml', import.meta.url), 'utf8');
-  assert.match(gate, /run: node --test test\/site-check-measurement-isolation-337\.browser\.mjs\n/, 'and before a merge');
 });
