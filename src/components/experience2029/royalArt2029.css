@@ -31,6 +31,8 @@
 
 /* Medallion: enamel under glass in a gold ring with two stones. .is-grand = the large picture (from about 60px); .is-active = the laurel and its light; data-stone="steel" = locked. */
 :where(.sod29-root[data-royal-art~=material] .sod29-content,.sod29-root[data-royal-art~=material] .r29-sheet-backdrop,.r29-art) .r29-medal:where(:not(.tr29 *,.hng29 *,.gl29-medal,.sod29-hero-symbol,[data-royal-tile] *)){position:relative;isolation:isolate;overflow:visible;border:0;background:none;box-shadow:none;color:var(--s29-metal-hi)}
+/* A small sign that brings its own disc (the play sign of a story) stands on that disc and not on the enamel, so it keeps the ink of its room. */
+:where(.sod29-root[data-royal-art~=material] .sod29-content,.sod29-root[data-royal-art~=material] .r29-sheet-backdrop,.r29-art) .r29-medal:where(:not(.tr29 *,.hng29 *,.gl29-medal,.sod29-hero-symbol,[data-royal-tile] *))>i{color:color-mix(in srgb,var(--r29-hue) 85%,var(--s29-ink))}
 :where(.sod29-root[data-royal-art~=material] .sod29-content,.sod29-root[data-royal-art~=material] .r29-sheet-backdrop,.r29-art) .r29-medal:not(.tr29 *,.hng29 *,.gl29-medal,.sod29-hero-symbol,[data-royal-tile] *)::before{content:"";position:absolute;z-index:-1;inset:3.5%;border-radius:50%;border:calc(var(--r29-medal,40px)*.04) solid transparent;
   background:radial-gradient(58% 26% at 44% 13%,color-mix(in srgb,var(--lay-shine) 34%,transparent),transparent 76%) padding-box,radial-gradient(60% 34% at 50% 101%,color-mix(in oklab,var(--r29-stone) 84%,var(--lay-shine)),transparent 82%) padding-box,
     radial-gradient(circle at 50% 46%,color-mix(in oklab,var(--r29-stone) 94%,var(--lay-shine)),color-mix(in oklab,var(--r29-stone) 34%,var(--s29-enamel-night)) 78%) padding-box,var(--r29-rim) border-box;

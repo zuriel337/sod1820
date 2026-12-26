@@ -74,6 +74,19 @@ test("a medallion that a room already draws by itself is left alone: its ring, i
   postcss.parse(layer).walkRules(rule => { for (const one of postcss.list.comma(rule.selector)) if (/data-royal-art~=material/.test(one) && /\.r29-medal(?![\w-])/.test(one)) assert.ok(one.includes(`:not(${layer.match(/\.r29-medal:not\(([^)]*)\)::before/)[1]}`), one.slice(-120)); });
 });
 
+test("a sign that brings its own disc into a medallion keeps the ink of its room, not the ink of the enamel", () => {
+  // Every element a room places inside a medallion on a ground of its own: pale gold reads on the enamel and vanishes on a light disc.
+  const beside = new Set(["r29-medal"]), discs = new Set();
+  for (const file of source.filter(file => file.endsWith(".jsx"))) for (const [, names] of read(file).matchAll(/className=\{?["`']([^"`']*\br29-medal\b[^"`']*)/g)) for (const name of names.split(/\s+/)) if (/^[a-z][\w-]+$/.test(name)) beside.add(name);
+  const own = layer.match(/\.r29-medal:not\(([^)]*)\)::before/)[1].split(",").map(at => at.replace(" *", ""));
+  for (const file of source.filter(file => file.endsWith(".css") && file !== LAYER)) postcss.parse(read(file)).walkRules(rule => { if (!rule.nodes.some(at => /^background(-color)?$/.test(at.prop) && !/^(none|transparent|0)$/.test(at.value))) return;
+    for (const one of postcss.list.comma(rule.selector)) { const parts = one.trim().split(/[\s>+~]+(?![^(]*\))/), last = parts.at(-1), up = parts.at(-2) || ""; if (/^[a-z]+$/.test(last) && !own.some(name => one.includes(name)) && [...beside].some(name => new RegExp(`\\.${name}(?![\\w-])`).test(up))) discs.add(last); } });
+  assert.ok(discs.has("i"), "the search still finds the play sign of a story");
+  const base = read("src/components/experience2029/royal2029.css").match(/\.r29-medal\{[^}]*?;\s*color:([^;]+);/)[1];
+  for (const tag of discs) { const found = []; postcss.parse(layer).walkRules(rule => { if (postcss.list.comma(rule.selector).some(one => /data-royal-art~=material/.test(one) && new RegExp(`\\.r29-medal[^>]*>${tag}$`).test(one))) rule.walkDecls("color", at => found.push(at.value)); });
+    assert.deepEqual(found, [base], `a <${tag}> on its own disc`); }
+});
+
 test("nothing loads until a room is connected: one lazy import, behind the list", () => {
   const motion = read(`${X}RoyalMotion2029.jsx`); assert.match(motion, /if\(!parts\)return\n[^\n]*import\("\.\/royalArt2029\.js"\)/);
   const users = source.filter(file => /from "[^"]*royalArt(Kit)?2029(\.js|\.css)"|import "[^"]*royalArt2029\.css"/.test(read(file)));
