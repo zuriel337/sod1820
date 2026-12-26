@@ -13,6 +13,7 @@ import CalculatorEqualsPreview2029 from './CalculatorEqualsPreview2029.jsx'
 import CalculatorStructuresArea337 from './CalculatorStructuresArea337.jsx'
 import CalculatorPrivate337 from './CalculatorPrivate337.jsx'
 import CalculatorHall337 from './CalculatorHall337.jsx'
+import CalculatorRoyalFront2029 from './CalculatorRoyalFront2029.jsx'
 import CalculatorTools337,{CalculatorQuickRow337} from './CalculatorTools337.jsx'
 import CalculatorCrown337 from './CalculatorCrown337.jsx'
 import {numberWorldHref} from '../../lib/research/numberWorldMaterial2029.js'
@@ -423,6 +424,7 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
  <div className="calcInner">
  {quick&&<CalculatorQuickRow337 expression={t} methodKey={m} label={caption} value={v} point={snapshot}
    onFull={()=>changeMode(snapshot())} onNumber={ready?()=>open():null} onShare={onShare&&ready?onShare:null}/>}
+ {!quick&&<CalculatorRoyalFront2029 onDrawer={()=>changeMode(snapshot())} numberLabel="דף המספר" onNumber={ready?()=>open():undefined}/>}
  {state.prior&&<button className="r29-btn" onClick={()=>undo(state.prior)}><NavigationIcon2029 name="back" size={15}/> חזרה לחתך · {state.prior.t}</button>}
  {state.fromMethod&&!state.wide&&<button className="backMethod337" onClick={()=>undo(state.fromMethod)}><NavigationIcon2029 name="back" size={15}/> חזרה לפירוט · {m}</button>}
  <div className="board666"><div className="input666">
