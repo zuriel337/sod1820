@@ -109,3 +109,6 @@ export function briefLines2029(lines) {
   while (out.length && !out.at(-1).text) out.pop();
   return { lines: out, more: lines.slice(out.length).some((line) => line.text) };
 }
+
+/** שרשרת מספרים עם חצים ("16→160→216") נקראת משמאל לימין גם בתוך עברית, אחרת החץ מצביע אל המספר שלפניו. המילים אינן משתנות: נוסף רק סימון כיוון שאינו נראה. */
+export const arrowsInOrder2029 = (text) => String(text || "").replace(/\d[\d,.]*(?:\s*→\s*\d[\d,.]*)+/gu, "\u2066$&\u2069");

@@ -35,14 +35,16 @@ export function momentWords2029(doc) {
   return { title: lead.text, note, lines: next < 0 ? [] : rest.slice(next), lifted: true };
 }
 
+/** השמות של הימים, אחד לכל סוג, בזרם, בנהר, בציר ובתיעוד הפתוח. */
+export const DAY_NAMES_2029 = Object.freeze({ event: "יום האירוע", update: "יום העדכון באתר", published: "יום הפרסום", written: "התאריך שנרשם", added: "נוסף לזרם", unknown: "יום האירוע לא נרשם" });
 /** היום של האירוע, ומה בדיוק הוא. יום הוספה, יום עדכון ויום פרסום נקראים בשמם. */
 export function momentWhen2029(doc) {
   const full = (value) => { const at = formatFullContentCardDate(value); return at && { hebrew: at.hebrew, civil: at.gregorian, dateTime: at.dateTime }; };
   const own = full(doc.date.iso), basis = doc.date.basis || "";
-  const say = !own ? "" : basis === "תאריך האירוע" ? "יום האירוע" : momentTitle2029(doc).note || basis.includes("העדכון") ? "יום העדכון באתר" : basis.includes("פורסם") ? "יום הפרסום" : basis.includes("בתוך התמונה") ? "התאריך שבתמונה" : "התאריך שנרשם";
+  const say = !own ? "" : basis === "תאריך האירוע" ? DAY_NAMES_2029.event : momentTitle2029(doc).note || basis.includes("העדכון") ? DAY_NAMES_2029.update : basis.includes("פורסם") ? DAY_NAMES_2029.published : basis.includes("בתוך התמונה") ? "התאריך שבתמונה" : DAY_NAMES_2029.written;
   const added = doc.arrived ? full(doc.arrived) : null;
   if (own) return { ...own, say, added: added && added.civil !== own.civil ? added : null, dated: true };
-  return { ...(added || { hebrew: "", civil: "", dateTime: "" }), say: added ? "נוסף לזרם" : "", added: null, dated: false, partial: doc.date.label || "" };
+  return { ...(added || { hebrew: "", civil: "", dateTime: "" }), say: added ? DAY_NAMES_2029.added : "", added: null, dated: false, partial: doc.date.label || "" };
 }
 
 // מספר שיכול לחבר שני אירועים: שנה לועזית או עברית ומספר חד־ספרתי אינם חיבור

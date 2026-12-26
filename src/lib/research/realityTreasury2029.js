@@ -165,6 +165,8 @@ export function buildTreasuryDocs2029({ gals = [], imgs = [], extras = [], galle
       tags: Array.isArray(extra.tags) ? extra.tags.filter((t) => typeof t === "string") : [],
       rated: ratedByHand(extra.importance), chosenFor: [], arrived: treasuryArrival2029(row),
       galleries: [{ wp: gallery.wp_gallery_id, name: gallery.name, type: meta.gallery_type || null }],
+      // המקום בגלריה והכותרת כפי שנכתבה בה: מהם נקראת הקבוצה שאיתה התמונה נוספה (galleryHistory2029)
+      seats: [{ wp: gallery.wp_gallery_id, id: row.id, order: Number.isFinite(row.ordering) ? row.ordering : null, name }],
       anchors: uniq([...ints(meta.anchor_number), ...ints(meta.anchor_numbers)]),
       date: treasuryDate2029(row, { ocrText: ocrText.get(row.id), heading: headings.get(row.id) }),
     };
@@ -174,6 +176,7 @@ export function buildTreasuryDocs2029({ gals = [], imgs = [], extras = [], galle
     // אותו קובץ בכמה גלריות = תיעוד אחד, עם כל ההופעות שלו.
     for (const key of ["ids", "primaries", "values", "tags", "anchors"]) seen[key] = uniq([...seen[key], ...next[key]]);
     if (!seen.galleries.some((g) => g.wp === gallery.wp_gallery_id)) seen.galleries.push(next.galleries[0]);
+    seen.seats.push(next.seats[0]);
     seen.rated = seen.rated || next.rated;
     if ((next.arrived || "") > (seen.arrived || "")) seen.arrived = next.arrived;
     // המקור החזק יותר קובע; בין שני רישומים שווים נשמר המוקדם, כי הוא המקורי.

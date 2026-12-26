@@ -6,6 +6,7 @@ import { TICKER_DEFAULT_HOURS_2029, headlineChoices2029, insightBranches2029, in
 import { INSIGHT_DEMO_ID_2029, insightCase2029, insightDemoDoc2029, insightDemoTicker2029, setInsightCase2029, withInsightDemo2029 } from "../src/lib/research/insightDemo2029.js";
 import { loadWorldRealm2029 } from "../src/lib/research/worldRealm2029.js";
 import { buildTreasuryDocs2029 } from "../src/lib/research/realityTreasury2029.js";
+import { DAY_NAMES_2029 } from "../src/lib/research/realityMoments2029.js";
 
 const ORIGINAL = `אחרי הלימוד של השבוע חיפשנו מילה אחת לזכור, וצריך לדעת שהיא קרובה — ״לב״ אותיות ״בל״.
 
@@ -139,7 +140,9 @@ test("the axis stands on the day it happened, or says plainly that the day was n
   assert.deepEqual([unknown.date, unknown.temporalRole], [null, null]);
   const said = insightDemoDoc2029(draft({ headline: null }));
   assert.equal(revelationAxis2029([said])[0].label, ORIGINAL.split("\n")[0], "words of an insight are not cut");
-  assert.match(read("src/components/research/RevelationAxis2029.jsx"), /תאריך האירוע לא נרשם/);
+  // one vocabulary for the days in the stream, the axis and the open document; a day that was not recorded is said so
+  assert.equal(DAY_NAMES_2029.unknown, "יום האירוע לא נרשם");
+  for (const file of ["RevelationDays2029"]) assert.match(read(`src/components/research/${file}.jsx`), /temporalRole === "admitted" \? `\$\{DAY_NAMES_2029\.added\}\. \$\{DAY_NAMES_2029\.unknown\}`/, file);
 });
 
 test("continuing a message keeps its identity: no copy, and no second record in the stream", () => {

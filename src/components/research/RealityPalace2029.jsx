@@ -5,6 +5,7 @@ import React, { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { TREASURY_KINDS_2029, TREASURY_SETS_2029, TREASURY_SHOWS_CANDIDATES_2029, TREASURY_TOPICS_2029, admittedView2029, parseCombination2029, topicShortName2029, treasuryCompanions2029, treasuryHasFilter2029, treasuryRiverAccepted2029, treasuryYears2029 } from "../../lib/research/realityTreasury2029.js";
 import { numberWorldHref } from "../../lib/research/numberWorldMaterial2029.js";
+import RecordContext2029 from "./RecordContext2029.jsx";
 import { RecordPicture, RecordText, useRecords2029 } from "./RealityRecord2029.jsx";
 import "./realityHall2029.css";
 import "./realityPalace2029.css";
@@ -27,7 +28,7 @@ function Rows({ items, family, sets, stage }) {
     <>
       <div className="tp29-rows">
         {shown.map((doc, index) => (stage.openId === doc.id ? stage.render(doc, null) : (
-          <article key={doc.id} className="tp29-row"><RecordPicture doc={doc} family={family} stage={stage} eager={index === 0} /><RecordText doc={doc} family={family} sets={sets} origin={stage.origin} /></article>
+          <article key={doc.id} className="tp29-row"><RecordPicture doc={doc} family={family} stage={stage} eager={index === 0} /><RecordText doc={doc} family={family} sets={sets} origin={stage.origin} context={<RecordContext2029 doc={doc} docs={stage.docs} stage={stage} />} /></article>
         )))}
       </div>
       {shown.length < items.length && <p className="tp29-end"><button type="button" className="r29-btn" onClick={() => setTake(shown.length + ROWS * 2)}>עוד {items.length - shown.length} תיעודים</button></p>}

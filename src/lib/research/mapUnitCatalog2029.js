@@ -86,6 +86,9 @@ const treasuryChoices = [
   { value: 898, lead: "birkat-outer-inner", count: 1 },
 ];
 
+/** The numbers a reviewed map unit explains. A record asks here first, so it reads the map only when its number is there. */
+export const MAP_NUMBERS_2029 = Object.freeze(treasuryChoices.map(({ value }) => value));
+
 // Use the same exact-source and public calculation readers as the series.
 // A related publication contributes an occurrence, not a second calculation or a series membership.
 export async function readTreasuryPostCalculations(signal) {

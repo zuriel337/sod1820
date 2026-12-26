@@ -110,14 +110,5 @@ export function insightTickerRow2029({ id, text, headline, publishedAt }) {
   return { id: `insight:${id}`, headline, value: sum?.value ?? null, numbers: insightNumbers2029(text), href: insightHref2029(id), at: publishedAt, words: sum ? [{ text: sum.phrase, value: sum.value, method: sum.method }] : [] };
 }
 
-// תובנה שהיא מילים נקראת בשורה שנבחרה לה מתוך המילים, ובלי בחירה בפסקה הראשונה כולה; מילים של תובנה אינן מקוצרות. תיעוד רגיל נקרא בשמו.
-const firstWords = (doc) => { const line = `${doc.name || ""}\n${doc.description || ""}`.replace(/<[^>]*>/g, " ").split("\n").map((one) => one.trim()).find(Boolean) || ""; return doc.headline || (doc.url && line.length > 90 ? `${line.slice(0, line.lastIndexOf(" ", 88))}…` : line); };
-/** ציר ההתגלות: כל תיעוד של הזרם עומד פעם אחת. ביום שקרה, כשהוא רשום; אחרת ביום שבו נוסף, וזה נאמר. שום תאריך אינו מושלם. */
-export function revelationAxis2029(docs) {
-  return docs.map((doc) => {
-    const happened = doc.date?.iso && doc.date.basis === "תאריך האירוע" ? doc.date.iso : null, written = !happened && doc.date?.iso ? doc.date.iso : null;
-    const added = doc.arrived ? doc.arrived.slice(0, 10) : null, date = happened || written || added;
-    return { id: doc.id, label: firstWords(doc) || (doc.primaries?.[0] != null ? `תיעוד ${doc.primaries[0]}` : "תיעוד"), date, numbers: doc.primaries?.slice(0, 1) || [],
-      temporalRole: happened ? "occurred" : written ? "recorded" : added ? "admitted" : null, added: added && added !== date ? added : null, discovered: doc.discovered && doc.discovered !== date ? doc.discovered : null, href: doc.ref?.startsWith("research_contributions:") ? null : `/reality#doc=${doc.id}`, credit: doc.credit || null };
-  });
-}
+/** ציר ההתגלות: אותה רשימת ימים אחת של הזרם (revelationDays2029), גם לתובנות. */
+export { revelationDays2029 as revelationAxis2029 } from "./revelationDays2029.js";

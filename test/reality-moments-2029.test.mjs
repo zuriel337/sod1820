@@ -89,7 +89,9 @@ test("כתובות קיימות נשארות כפי שהיו; הספר הוא ת
   assert.equal(treasuryFilters2029("look=book&layout=book").layout, "book");
   assert.equal(treasuryFilters2029("look=book&layout=other").layout, "reading");
   const page = readFileSync(new URL("../src/components/research/RealityTreasury2029.jsx", import.meta.url), "utf8"), view = readFileSync(new URL("../src/components/research/RealityEvents2029.jsx", import.meta.url), "utf8");
-  assert.match(page, /\(page \? "look=book" : ""\)/, "רק כניסה נקייה לדף נפתחת בזרם");
+  const plain = new RegExp(page.match(/\/(\^\(\?:\(\?:doc\|at\|focus\)[^/]*)\/u\.test\(given\)/)[1], "u"), one = "44360880-9aa4-44a8-9030-b7f9582a08db";
+  for (const place of [`doc=${one}`, `at=${one}`, `doc=${one}&focus=14`]) assert.ok(plain.test(place), `${place}: קישור לתיעוד אחד נפתח בזרם`);
+  for (const chosen of ["treasury", "family=16&view=river", `number=14&doc=${one}`, `look=hall&at=${one}`]) assert.ok(!plain.test(chosen), `${chosen}: כתובת עם בחירה נשארת כפי שהיא`);
   assert.match(view, /import\("\.\.\/\.\.\/lib\/research\/realityParasha2029\.js"\)/, "לוח הפרשות נטען אחרי הזרם");
   assert.doesNotMatch(view, /fetch\(|supabase|\.rpc\(/, "אין כאן קריאה נוספת");
 });

@@ -64,6 +64,9 @@ test('Claude river source/styles and canonical Follow controller/styles are not 
   //    POST_FOLLOW_PUBLIC_2029 is false: no behaviour change, the public lock is untouched). Re-pinned here on purpose; flagged for ZURIEL's confirmation on the PR.
   //  - RealityRiver2029.jsx again (ZURIEL 24.12.2026 "תפנה את הזרם המלא לספר"): only the address of "לזרם המלא", /reality to /reality#look=book;
   //  - RealityRiver2029.jsx again (ZURIEL 24.12.2026 "זה אמור להיות בזרם המציאות"): the Home reader also passes the site's own public posts with a picture and gematria; no presentation change;
+  //  - RealityRiver2029.jsx again (ZURIEL 26.12.2026 "אותו קשר צריך להופיע גם בזרם המציאות שבדף הבית, ללא שכפול", "הבחן בין תאריך האירוע, תאריך הפרסום ותאריך ההוספה לזרם"): only INSIDE the
+  //    details a reader opens ("לכל הפירוט"): the document's own cipher (lazy, the one shared component) and the event day beside the other two days. Position, card, sequence and closed state unchanged.
+  //    Re-pinned on purpose; flagged for ZURIEL's confirmation before any merge.
   //  - WatchControl2029.jsx 42276956 (palette2029); watchControl2029.css unchanged since fba5cf57;
   //  - WatchControl2029.jsx + watchControl2029.css e46e08be (S-59, ZURIEL 25.11.2026 "טפל בקפיצות התצוגה ... באמצעות תיקון ממוקד"): the live check line
   //    and the explainer share one slot so the box does not grow 24 px; no colour, type, wording or control change.
@@ -86,7 +89,7 @@ test('Claude river source/styles and canonical Follow controller/styles are not 
   // - realityRiver2029.css, no-crop law (ZURIEL 23.12.2026, "בלי לחתוך אף תמונה", preview branch): corner radius 0 on the river pictures and
   //   their frames, nothing else. Re-pinned on purpose; flagged for ZURIEL's confirmation before any merge.
   const pins={
-    'src/components/research/RealityRiver2029.jsx':'6d403c5972e6f4a0562236ad5bece9c1b29a279182a63c38a99375165b287150',
+    'src/components/research/RealityRiver2029.jsx':'ba7866624fd36be97a2746fc21da4aa4023322ee7064f3e5f08ff8cc71a7e3e8',
     'src/components/research/realityRiver2029.css':'80d32baa552ac2325042ab25eeea585e99878ab2cb8c77279b4d04ec04936f3b',
     'src/components/WatchButton.jsx':'00fd9fdb262b30a844814700c2cc4fe13f97f12274d980ba1c1cf18f59c4ea09',
     'src/components/followCenter2029/WatchControl2029.jsx':'087604fa8cbbd0332465e55d088055d717a0b11ed9521e5f662fc775e4029620',

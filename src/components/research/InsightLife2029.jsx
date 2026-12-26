@@ -6,10 +6,13 @@ import { SystemFeedContext2029 } from "../experience2029/systemFeedContext2029.j
 import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
 import { loadWorldRealm2029 } from "../../lib/research/worldRealm2029.js";
+import { momentCenter2029 } from "../../lib/research/realityMoments2029.js";
 import { TICKER_WINDOWS_2029 } from "../../lib/research/insight2029.js";
+import { numberWorldHref } from "../../lib/research/numberWorldMaterial2029.js";
 import { insightCase2029, insightDemoDoc2029, insightDemoTicker2029 } from "../../lib/research/insightDemo2029.js";
 import { InsightSaid2029 } from "./InsightLeaf2029.jsx";
 import InsightTree2029 from "./InsightTree2029.jsx";
+import RecordUnit2029 from "./RecordUnit2029.jsx";
 import RevelationAxis2029 from "./RevelationAxis2029.jsx";
 
 const HOUR = 36e5;
@@ -26,6 +29,7 @@ export function useAxisDocs2029(options) {
 export default function InsightLife2029({ draft, go, reset, leave, own }) {
   const [off, setOff] = useState(false), doc = useMemo(() => insightDemoDoc2029(draft), [draft]), axis = useAxisDocs2029();
   if (!doc) return <><p className="in29-say">התובנה עוד לא פורסמה בהדגמה. קודם מאשרים את הנוסח.</p><p><button type="button" className="r29-btn is-gold" onClick={() => go("words")}>לנוסח</button></p></>;
+  const center = momentCenter2029(doc)[0] ?? doc.primaries[0] ?? doc.values[0], routes = center ? { tree: numberWorldHref({ value: center, kind: "findings" }) } : null;
   const at = Date.parse(draft.publishedAt), rows = insightDemoTicker2029(draft, off ? at + (draft.hours + 1) * HOUR : at + 1), before = own && insightCase2029().before;
   const windowName = TICKER_WINDOWS_2029.find((one) => one.hours === draft.hours)?.label, near = axis && [...axis].filter((one) => one.id !== doc.id).sort((a, b) => Math.abs(when(a) - when(doc)) - Math.abs(when(b) - when(doc))).slice(0, 3);
   return <>
@@ -41,6 +45,7 @@ export default function InsightLife2029({ draft, go, reset, leave, own }) {
       <p className="in29-doors"><Link to="/world?room=time&axis=1">לציר כולו</Link></p></section>
     <section className="in29-place in29-place-tree" aria-labelledby="in29-at-tree"><h3 id="in29-at-tree">בעץ האחד</h3>
       <InsightTree2029 doc={doc} more={() => go("layer")} /></section>
+    <div className="in29-place"><RecordUnit2029 doc={doc} routes={routes} draft /></div>
     <section className="in29-place" aria-labelledby="in29-after"><h3 id="in29-after">ומכאן והלאה</h3>
       <p className="in29-say">תובנה חדשה יכולה להמשיך את זאת, ופוסט מורחב יכול להיכתב עליה. המילים, התאריכים והכתובת שלה נשארים במקומם.</p>
       {before && <p className="in29-quiet">לפניה: <Link to={before.href}>{before.text}</Link></p>}
