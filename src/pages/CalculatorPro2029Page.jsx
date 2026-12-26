@@ -406,7 +406,9 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
   }, [canonicalSelection?.expression, canonicalSelection?.methodKey, canonicalSelection?.resultValue]);
 
   // Binding a settled address must not emit a second result_selected event.
-  useEffect(() => {
+  // Before paint: when the address is rewritten (m= is added), a painted frame with the old bound
+  // address drops the context column and the board jumps out and back.
+  useLayoutEffect(() => {
     if (quick || !DIAMOND) return;
     const href = location.pathname + location.search;
     if (canonicalSelection && research.context?.dimensions?.surfaceContextHref !== href) {
