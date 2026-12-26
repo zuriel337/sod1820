@@ -69,7 +69,7 @@ export default function CalculatorGateway337({ expression, methodKey, label, val
   const entry = (tool, extra = "") => <button type="button" className={"r29-btn is-entry " + extra} data-gate337-tool={tool.id} disabled={off(tool)} onClick={() => go(tool)}>
     {icon(tool, 20)}<span><strong>{tool.name} {tag(tool)}</strong><small>{tool.ask}</small></span></button>;
   const all = [...gate.main, ...gate.more];
-  const subject = has ? <p className="gate337subject"><bdi>{word}</bdi>{!number && <><i aria-hidden="true">✦</i><b>{fmt(root)}</b></>}</p>
+  const subject = has ? <p className="gate337subject">{number ? <b>{fmt(root)}</b> : <><bdi>{word}</bdi><i aria-hidden="true">✦</i><b>{fmt(root)}</b></>}</p>
     : <p className="gate337subject is-empty">כתבו מילה, פסוק או מספר, והשערים יתאימו את עצמם.</p>;
 
   return <div className="gate337" data-gate337={shape} data-kind337={gate.kind}>
