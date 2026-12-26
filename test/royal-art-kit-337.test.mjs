@@ -61,6 +61,19 @@ test("the material of an approved room is a finish: no rule of it changes a size
   assert.deepEqual(moves, []);
 });
 
+test("a medallion that a room already draws by itself is left alone: its ring, its gem and its sign stay where they are", () => {
+  // The names that stand on one element together with r29-medal, and the rooms' own rules that draw a ring or a gem on them.
+  const beside = new Set(["r29-medal"]), drawn = [];
+  for (const file of source.filter(file => file.endsWith(".jsx"))) for (const [, names] of read(file).matchAll(/className=\{?["`']([^"`']*\br29-medal\b[^"`']*)/g)) for (const name of names.split(/\s+/)) if (/^[a-z][\w-]+$/.test(name)) beside.add(name);
+  for (const file of source.filter(file => file.endsWith(".css") && file !== LAYER)) postcss.parse(read(file)).walkRules(rule => { if (!rule.nodes.some(at => at.prop === "content" && at.value !== "none")) return;
+    for (const one of postcss.list.comma(rule.selector)) { const last = one.trim().split(/[\s>+~]+(?![^(]*\))/).at(-1); if (/::(before|after)$/.test(last) && [...beside].some(name => new RegExp(`\\.${name}(?![\\w-])`).test(last))) drawn.push([file.split("/").at(-1), one.trim()]); } });
+  assert.ok(drawn.length >= 4, "the search still finds the rooms' own drawings");
+  const own = layer.match(/\.r29-medal:not\(([^)]*)\)::before/)[1].split(",").map(at => at.replace(" *", "")), frame = /sod29-frame-panel-icon|sod29-frame/;   // the frame is not in the layer at all
+  assert.deepEqual(drawn.filter(([, one]) => !frame.test(one) && !own.some(name => one.includes(name))), []);
+  // and no finish of a medallion forgets one of them
+  postcss.parse(layer).walkRules(rule => { for (const one of postcss.list.comma(rule.selector)) if (/data-royal-art~=material/.test(one) && /\.r29-medal(?![\w-])/.test(one)) assert.ok(one.includes(`:not(${layer.match(/\.r29-medal:not\(([^)]*)\)::before/)[1]}`), one.slice(-120)); });
+});
+
 test("nothing loads until a room is connected: one lazy import, behind the list", () => {
   const motion = read(`${X}RoyalMotion2029.jsx`); assert.match(motion, /if\(!parts\)return\n[^\n]*import\("\.\/royalArt2029\.js"\)/);
   const users = source.filter(file => /from "[^"]*royalArt(Kit)?2029(\.js|\.css)"|import "[^"]*royalArt2029\.css"/.test(read(file)));
