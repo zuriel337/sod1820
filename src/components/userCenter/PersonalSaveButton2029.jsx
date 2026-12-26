@@ -13,12 +13,12 @@ export default function PersonalSaveButton2029({ entity, royal = false, compact 
   const cls = royal ? "r29-btn is-quiet" : "sod29-action";
   return <span className={royal ? "post-reading-save" : "sod29-actions personal-save-plain"} data-personal-save="true" data-save-phase={phase} data-save-finding={offeredFinding(entity) ? entity.id : undefined}
     style={royal ? undefined : { display: "inline-flex", flexDirection: "column", alignItems: "flex-start", maxWidth: "100%", minWidth: 0 }}>
-    <button type="button" className={cls} disabled={save.busy} data-save-action="save"
+    <button type="button" className={cls} disabled={save.busy} data-action-id="save.keep" data-save-action="save"
       aria-label={royal ? label : undefined} title={royal ? label : undefined} aria-pressed={save.saved || save.guestKept} data-guest-kept={save.guestKept || undefined} onClick={save.save}>
       {royal ? <><NavigationIcon2029 name={labelState === "confirmed" ? "check" : "save"} size={18} /><span>{save.guestKept ? "במכשיר" : compact && save.busy ? "בהמתנה" : compact && labelState==="local" ? "במכשיר" : labelState === "confirmed" ? "נשמר" : labelState === "local" ? "סנכרון" : "שמירה"}</span></> : label}
     </button>
-    {save.reclaim > 0 ? <button type="button" className={cls} data-save-action="reclaim" onClick={save.reclaimAndRetry}>פינוי ושמירה</button> : null}
-    {save.fix ? <button type="button" className={cls} data-save-action="resolve" onClick={save.resolveAndRetry}>סנכרון מחדש ושמירה</button> : null}
+    {save.reclaim > 0 ? <button type="button" className={cls} data-action-id="save.reclaim" data-save-action="reclaim" onClick={save.reclaimAndRetry}>פינוי ושמירה</button> : null}
+    {save.fix ? <button type="button" className={cls} data-action-id="save.resolve" data-save-action="resolve" onClick={save.resolveAndRetry}>סנכרון מחדש ושמירה</button> : null}
     {notice ? <small role="status" data-save-notice={phase} style={royal ? undefined : { whiteSpace: "normal", overflowWrap: "anywhere", maxWidth: "100%" }}>{notice}</small> : null}
     <SaveOffer2029 save={save} entity={entity} />
   </span>;

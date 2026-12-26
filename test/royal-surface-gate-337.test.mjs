@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { approvedDesigns, judgeChange, judgeCss, judgeJsx } from "../scripts/lib/royalSurfaceRules2029.mjs";
+import { approvedDesigns, judgeActions, judgeChange, judgeCss, judgeJsx } from "../scripts/lib/royalSurfaceRules2029.mjs";
 import { designImpact } from "../scripts/closure-gate-2029.mjs";
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), "utf8"), fixture = name => read(`test/fixtures/royal-surface/${name}`);
@@ -15,7 +15,7 @@ test("a new page of plain elements, shared components and its own art passes wit
 
 test("the same page written like any kit is refused, and each fault is named", () => {
   const { refused } = judgeChange(asNew(["GenericTrialPage2029.jsx", "genericTrialPage2029.css"]));
-  assert.deepEqual(rules(refused), ["box without a role", "browser dialog", "colour outside the palette", "font", "own button", "own dialog", "own error", "own field", "own loading", "private copy of a shared part", "stock colour"]);
+  assert.deepEqual(rules(refused), ["action without an identity", "box without a role", "browser dialog", "colour outside the palette", "font", "own button", "own dialog", "own error", "own field", "own loading", "private copy of a shared part", "stock colour"]);
   assert.ok(refused.every(item => item.items[0].what), "every refusal says what to do instead");
 });
 
@@ -35,6 +35,15 @@ test("a box is welcome once it says its role", () => {
   const box = "{background:var(--s29-panel);border:1px solid var(--s29-line);border-radius:14px}";
   assert.deepEqual(rules(judgeCss(`.result-card${box}`)), ["box without a role"]);
   for (const role of ['.answers [data-box="data"]', ".answers button", ".answers a.row", ".answers label"]) assert.deepEqual(judgeCss(role + box), [], role);
+});
+
+test("a new control brings its identity, wherever its handler stands in the tag, and an old one is left alone", () => {
+  const path = "src/pages/Old2029Page.jsx", old = '<button onClick={() => a > b && open("x>y")}>ישן</button>', named = '<button onClick={() => { if (a > b) open(`>`); }} data-action-id="room.open">חדש</button>';
+  const change = after => rules(judgeChange([{ path, before: old, after }]).refused);
+  assert.equal(judgeActions(old).length, 1); assert.deepEqual(judgeActions(named), []); assert.deepEqual(judgeActions('<button data-action-id={id} type="button">x</button>'), []);
+  assert.deepEqual(change(old.replace("ישן", "ניסוח אחר")), [], "a new wording asks for nothing"); assert.deepEqual(change(old + named), []); assert.deepEqual(change(named), []);
+  assert.deepEqual(change(`${old}<button data-retry="true">שוב</button>`), ["action without an identity"]);
+  assert.deepEqual(judgeActions("{/* <button> */}"), []);
 });
 
 test("an existing file may keep what it has, may not add to it, and may always lose it", () => {

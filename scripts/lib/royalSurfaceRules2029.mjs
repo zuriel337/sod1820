@@ -75,9 +75,27 @@ export function judgeJsx(source) {
   }
   return found;
 }
+// Foundation 8 of the plan: a control is known by a fixed identity and not by its wording. It carries data-action-id="<room.action>", listed in scripts/lib/pageActions2029.mjs
+// (test/page-action-identity-2029.test.mjs holds the list and the components equal). The buttons of today stay as they are; a new one, or a rebuilt page, brings its identity along.
+export function judgeActions(source) {
+  const text = source.replace(/\/\*[\s\S]*?\*\//g, blank => blank.replace(/[^\n]/g, " ")), found = [];
+  for (const { index } of text.matchAll(/<button\b/g)) {
+    let end = index + 7, depth = 0, quote = "";
+    for (; end < text.length; end += 1) {
+      const c = text[end];
+      if (quote) { if (c === "\\") end += 1; else if (c === quote) quote = ""; }
+      else if (c === "\"" || c === "'" || c === "`") quote = c;
+      else if (c === "{") depth += 1; else if (c === "}") depth -= 1;
+      else if (c === ">" && !depth) break;
+    }
+    const tag = text.slice(index, end + 1);
+    if (!/\bdata-action-id\s*=/.test(tag)) found.push({ rule: "action without an identity", where: tag.replace(/\s+/g, " ").slice(0, 90), what: "data-action-id, listed in scripts/lib/pageActions2029.mjs" });
+  }
+  return found;
+}
 // The library wall (foundation2029) is a private preview that shows old looks beside new ones; test/royal-foundation-registry-337.test.mjs keeps it out of the product.
 export const DESIGN_FILE = /^src\/(?!.*\.test\.)(?!components\/foundation2029\/).*\.(?:css|jsx)$/;
-export const judgeSurface = (rel, text) => rel.endsWith(".css") ? judgeCss(text, rel) : /\.jsx$/.test(rel) ? judgeJsx(text) : [];
+export const judgeSurface = (rel, text) => rel.endsWith(".css") ? judgeCss(text, rel) : /\.jsx$/.test(rel) ? [...judgeJsx(text), ...judgeActions(text)] : [];
 
 // A room whose look ZURIEL has already approved says so at the head of its file:  /* approved-design: <journal id> */ .  Its own colours and containers are then reported and not refused.
 // The same id must stand in the "decision" of the DESIGN_2029 line, so it is seen in review. Stock colours, private fonts, dialogs, buttons and loading stay refused.
