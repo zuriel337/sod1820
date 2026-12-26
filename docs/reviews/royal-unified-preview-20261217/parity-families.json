@@ -421,7 +421,8 @@
    "routes": [
     "/start",
     "/beit-midrash",
-    "/beit-midrash/:method"
+    "/beit-midrash/:method",
+    "/glossary"
    ],
    "probes": [
     {
