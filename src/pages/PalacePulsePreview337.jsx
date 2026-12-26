@@ -15,7 +15,7 @@ function Finding({ claim }) {
   const from = claim.occurrences[0];
   return <li className="pp337-row">
     <NumberLink n={claim.value} />
-    <span className="pp337-text"><b>{claim.phrase}</b><small>{claim.method}{claim.occurrences.length > 1 ? " · " + claim.occurrences.length + " הופעות" : ""}{from.verses?.[0] ? " · " + from.verses[0] : ""}</small><Source from={from} /></span>
+    <span className="pp337-text"><b>{claim.phrase}</b><small>{claim.stated ? claim.method : "שיטה לא נכתבה · מתאים ברגיל"}{claim.occurrences.length > 1 ? " · " + claim.occurrences.length + " הופעות" : ""}{from.verses?.[0] ? " · " + from.verses[0] : ""}</small><Source from={from} /></span>
     <Door from={from} />
   </li>;
 }
