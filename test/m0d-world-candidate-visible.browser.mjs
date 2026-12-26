@@ -34,7 +34,8 @@ const SUPABASE_HOST = 'linswmnnkjxvweumprav.supabase.co';
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-expose-headers': '*' };
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp' };
 // Explicit readers only; the activity projection's content-free arguments are checked below.
-const KNOWN_RPC = new Set(['link_identity', 'track_visit', 'ingest_event', 'world_group_source_arrivals_v2', 'research_pulse_2029']);
+const KNOWN_RPC = new Set(['link_identity', 'track_visit', 'ingest_event', 'world_group_source_arrivals_v2', 'research_pulse_2029',
+  'notification_prefs_guest_get_v1']); // the last one: the footer's series bell reads the guest's saved follows when it is near the screen, which depends on how fast the finding opens (read only)
 const SOURCE_ID = '44444444-4444-4444-8444-444444444444';
 const uuid = (n) => `55555555-5555-4555-8555-${String(n).padStart(12, '0')}`;
 const row = (n, changes = {}) => ({
