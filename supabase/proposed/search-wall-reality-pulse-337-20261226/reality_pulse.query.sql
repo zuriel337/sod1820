@@ -9,12 +9,14 @@ with pic as (
     coalesce(g.name, '') || E'\n' || coalesce(g.description, '') txt
   from public.gallery_images g left join public.galleries x on x.id = g.gallery_id
   cross join lateral (select distinct v::bigint v from unnest(coalesce(g.all_values, '{}') || g.primary_value) v where v is not null) n
-  where g.published = 1 and g.min_tier = 0 and not coalesce(g.curator_hidden, false) and g.occurred_at > $1::date - 90 and g.occurred_at <= $1::date
+  where g.published = 1 and g.min_tier = 0 and not coalesce(g.curator_hidden, false) and g.source = 'update' and coalesce(g.ocr_meta->>'date_derived', '') <> 'path'   -- a day taken from the upload folder is not the day of an event (reality_stream_law)
+    and g.occurred_at > $1::date - 90 and g.occurred_at <= $1::date
 ), own as (
   select *, regexp_replace(txt, '(^|[^0-9])[0-9]{1,2}[./\\-][0-9]{1,2}[./\\-][0-9]{2,4}(?![0-9])', '\1 ', 'g') no_date,
     regexp_replace(txt, 'דילוג[^0-9]{0,10}[0-9]{1,3}(,[0-9]{3})+|דילוג[^0-9]{0,10}[0-9]{2,6}|/codes/\S+', ' ', 'g') no_skip from pic
 ), kept as (
   select * from own where v > 9 and v not between 1990 and 2040 and v not between 5770 and 5800
+    and (central or replace(txt, ',', '') ~ ('(^|[^0-9])' || v || '([^0-9]|$)'))   -- the centre, or written in the record; a number that is only kept on the picture is a mention
     and (anchor or not (no_date <> txt and txt ~ ('(^|[^0-9])0?' || v || '[./\\-][0-9]{1,2}|[./\\-]0?' || v || '[./\\-]') and no_date !~ ('(^|[^0-9.,])0?' || v || '([^0-9]|$)')))
     and (central or not (no_skip <> txt and replace(txt, ',', '') ~ ('(^|[^0-9])' || v || '([^0-9]|$)') and replace(no_skip, ',', '') !~ ('(^|[^0-9])' || v || '([^0-9]|$)')))
 )
@@ -23,7 +25,7 @@ from kept group by v
 having (count(distinct d) >= 3 or count(distinct d) filter (where d > $1::date - 30) >= 2) and bool_or(central)
 order by days_30 desc, days_90 desc;
 
--- 2. RISING IN RESEARCH: the same measure of days in findings and ciphers alone. It wakes no number and is shown apart.
+-- 2. RISING IN RESEARCH: the same measure of days in findings and ciphers alone. This is awakening in research, not in reality, and is shown apart.
 -- A finding is counted on its first day, whoever repeats it (key of fn_research_finding_records_v1); several findings of one message about one number are one source;
 -- a cipher is its corpus, term, skip and place, also when it was saved twice. Undated roots (rivers, topics, the tree) give depth and never a day.
 with f as (

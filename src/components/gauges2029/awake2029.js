@@ -40,8 +40,8 @@ export const awakeWhy = x => (x.back ? `חזר אחרי ${span(x.back)} של ש�
 /** Where it is rooted. It has no date, so it never moves a number up the list. */
 export const awakeRoots = x => [x.river && "יש לו נהר", x.topics && many(x.topics, ["נושא", "נושאים"]), x.tree && "מחובר לעץ"].filter(Boolean).join(" · ");
 export const awakeSentence = f => { const x = f.ownAwake || f.awake.list[0]; return `${he(x.n)}: ${awakeWhy(x)}. ${x.days === x.month ? `${he(x.days)} ימים שונים בחודש האחרון` : `${he(x.days)} ימים שונים ב־${he(f.awake.span)} הימים האחרונים`}`; };
-export const AWAKE_NOTE = "מספר מתעורר כשתועד בשלושה ימי אירוע שונים ב־90 יום, או בשניים ב־30 יום, ולפחות באחד מהם הוא במרכז. אירוע נספר פעם אחת. חיפושים, אזכורים, מחקרים וצפנים אינם מעירים מספר, וההתעוררות אינה הוכחה.";
-export const RISING_NOTE = "ימים שבהם נרשם מחקר שחישובו אומת או פורסם צופן. זו פעילות מחקר, ולא אירוע במציאות.";
+export const AWAKE_NOTE = "מספר מתעורר במציאות כשתועד בשלושה ימי אירוע שונים ב־90 יום, או בשניים ב־30 יום, ולפחות באחד מהם הוא במרכז. אירוע נספר פעם אחת. חיפושים ואזכורים אינם נספרים, וההתעוררות אינה הוכחה.";
+export const RISING_NOTE = "אותה ספירת ימים, במחקרים שחישובם אומת ובצפנים שפורסמו. זו התעוררות במחקר, ולא אירוע במציאות. מספר שמתעורר גם במציאות מופיע רק למעלה, עם מחקריו.";
 
 // The wall. `source` is where it was searched and `kind` is what it is; a row that is not a verse, a public expression or a number has only a value.
 export const WALL_ICONS = Object.freeze({ verse: "books", phrase: "letters", number: "number", new: "calculator" });

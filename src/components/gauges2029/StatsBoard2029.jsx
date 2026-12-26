@@ -58,7 +58,7 @@ export default function StatsBoard2029({ readers, onState = null }) {
       <Doors><Link to="/reality">לזרם המציאות</Link><Link to="/world">לעולם ולעץ</Link></Doors>
     </section> : null}
     {f.awake?.rising.length ? <section className="sb337-band" aria-labelledby="sb337-rising">
-      <h2 id="sb337-rising">עולים במחקר<small>מחקרים וצפנים, בנפרד מדופק המציאות</small></h2>
+      <h2 id="sb337-rising">מתעוררים במחקר<small>המספרים שחוזרים במחקרים ובצפנים, בנפרד מאירועי המציאות</small></h2>
       <AwakeRows awake={f.awake} rising first={4} />
     </section> : null}
     <section className="sb337-band" aria-labelledby="sb337-news">

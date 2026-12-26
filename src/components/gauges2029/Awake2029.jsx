@@ -18,4 +18,4 @@ export function AwakeRows({ awake: facts, rising = false, first = 7, onGo = null
     <p className="aw337-note">{rising ? RISING_NOTE : AWAKE_NOTE}</p></div>;
 }
 /** One number on its own page: its thread, with what stands on it. */
-export const AwakeOwn = ({ x, span }) => <div className="rg29 aw337 is-own"><p className="aw337-own"><b>{x.awake ? "מתעורר במציאות" : "עולה במחקר"} · {awakeWhy(x)}</b><span>{awakeSources(x)}</span></p><AwakeThread x={x} span={span} /><AwakeKeys span={span} /></div>;
+export const AwakeOwn = ({ x, span }) => <div className="rg29 aw337 is-own"><p className="aw337-own"><b>{x.awake ? "מתעורר במציאות" : "מתעורר במחקר"} · {awakeWhy(x)}</b><span>{awakeSources(x)}</span></p><AwakeThread x={x} span={span} /><AwakeKeys span={span} /></div>;
