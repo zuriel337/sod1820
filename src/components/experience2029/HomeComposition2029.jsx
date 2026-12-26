@@ -609,7 +609,8 @@ export default function HomeComposition2029({
   const lead = data.posts[0] || null;
   const [seen, setSeen] = useState(readSeen);
   const see = (key) => setSeen((current) => (current[key] ? current : markSeen(key, current)));
-  const reserve = <div className="h29-living-reserve" style={{ minBlockSize: "100svh" }} aria-hidden="true" />;
+  // The document's first words wait here too, and with them its drawn opening: neither leaves before the real opening takes its place (package 5, 26.12.2026).
+  const reserve = <div className="h29-living-reserve" style={{ minBlockSize: "100svh" }} data-first-words-slot="" />;
   return <div className="h29 h29-launch" data-experience-capability="home-composition" onClickCapture={event => {
     const link = event.target.closest?.("a[href]");
     const href = link?.getAttribute("href");
