@@ -90,7 +90,7 @@ export function usePersonalSave2029(entity, { locked } = {}) {
       setGuestKept(result?.ok === true);
       patch({ attempt: "idle", notice: guestKeepNotice(result) });
       if (!result?.ok) shell.openWorkspace?.();
-      else if (result.count >= ACCOUNT_OFFER_AFTER && softOfferAllowed("account")) setAccountOffer(result.count);
+      else if (result.count >= ACCOUNT_OFFER_AFTER && softOfferAllowed("account")) import("./offerDecision2029.js").then(d => d.claimOffer("account", { immediate: true })).then(ok => { if (ok) setAccountOffer(result.count); }, () => {});
     }, () => { inFlight.current = false; patch({ attempt: "idle", notice: guestKeepNotice() }); shell.openWorkspace?.(); });
   };
   const save = () => {

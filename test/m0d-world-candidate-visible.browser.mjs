@@ -34,7 +34,10 @@ const SUPABASE_HOST = 'linswmnnkjxvweumprav.supabase.co';
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-expose-headers': '*' };
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp' };
 // Explicit readers only; the activity projection's content-free arguments are checked below.
-const KNOWN_RPC = new Set(['link_identity', 'track_visit', 'ingest_event', 'world_group_source_arrivals_v2', 'research_pulse_2029']);
+// GUEST_READER belongs to the "מימד חמש" row of the footer, which loads when it is near the screen: on a short page it may ask before the finding has
+// arrived, and then this test failed by timing alone (about one run in five, on main as well). Its definition is checked below to only read.
+const GUEST_READER = 'notification_prefs_guest_get_v1';
+const KNOWN_RPC = new Set(['link_identity', 'track_visit', 'ingest_event', 'world_group_source_arrivals_v2', 'research_pulse_2029', GUEST_READER]);
 const SOURCE_ID = '44444444-4444-4444-8444-444444444444';
 const uuid = (n) => `55555555-5555-4555-8555-${String(n).padStart(12, '0')}`;
 const row = (n, changes = {}) => ({
@@ -113,6 +116,10 @@ async function open(browser, base, n, options) {
 
 test('World finding: the new site shows a public candidate labelled «טרם אומת»; the pre-change site does not; private rows never show', { skip: SKIP }, async () => {
   assertProofCanRun(MISSING);
+  const migration = readFileSync(join(root, 'supabase/migrations/20260925000500_g3_notification_prefs_guest_rls_hardening_v1.sql'), 'utf8');
+  const reader = migration.slice(migration.indexOf(`function public.${GUEST_READER}(`), migration.indexOf('$function$;'));
+  assert.match(reader, /select jsonb_build_object/);
+  assert.doesNotMatch(reader, /\b(?:insert|update|delete|perform|execute)\b/i, 'a known reader only reads');
   const [oldServer, newServer] = await Promise.all([serve(OLD_DIST), serve(NEW_DIST)]);
   const oldBase = `http://127.0.0.1:${oldServer.address().port}`, newBase = `http://127.0.0.1:${newServer.address().port}`;
   const browser = await pw.chromium.launch({ executablePath, headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });

@@ -91,3 +91,12 @@ test("the cipher stands in the Hall as the cipher laboratories, marked as being 
   assert.deepEqual([title, badge], ["מעבדות הצופן", "בבנייה"]); assert.deepEqual([space.title, space.badge], [title, badge]);
   assert.equal(roomOpen("cipher", {}), true); for (const q of ["הצופן התנ״כי", "הצופן", "מעבדות הצופן"]) assert.ok(findRooms(q, {}).some(r => r.id === "cipher"), q);
 });
+
+test("under the walk every line says what it opens, and the line of the stations follows the header that folds away", async () => {
+  const { readFileSync } = await import("node:fs"), read = name => readFileSync(new URL(`../src/components/heichal/${name}`, import.meta.url), "utf8");
+  const keep = read("HallKeep2029.jsx"), lab = read("methods/MethodsLab2029.jsx"), css = read("methods/methods.css"), walk = read("methods/Entrance.jsx");
+  assert.match(keep, /לדף המלא של \{n\}/); assert.match(keep, /מה קשור ל־\{n\}/); assert.doesNotMatch(keep, />חלונית|בעץ האחד/);
+  assert.match(lab, /\["walk", "one"\]\.includes\(view\) \? <More /, "doors in words under the research, tabs only over a view of their own");
+  assert.match(walk, /s\.badge \|\| f\.lacks \|\| f\.unit/, "a figure is told with its unit");
+  assert.match(css, /\[data-fold=away\] \.en\[data-live\]>\.hall-steps\{top:env\(safe-area-inset-top\)\}/);
+});
