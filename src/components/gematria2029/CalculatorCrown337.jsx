@@ -4,6 +4,7 @@ import React, {useEffect, useRef, useState} from 'react'
 import Steps2029 from '../heichal/Steps2029.jsx'
 import {MethodSymbol} from './RoyalMethods2029.jsx'
 import HallDial2029 from '../heichal/HallDial2029.jsx'
+import "../experience2029/royal2029.css";
 import './calculatorCrown337.css'
 
 // From the middle of the pressed tile, across to the middle of the panel, and down into the seal.

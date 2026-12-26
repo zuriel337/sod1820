@@ -2,6 +2,7 @@ import React from "react";
 import { setExperienceMode, useExperienceMode } from "../../../lib/experiencePreset2029.js";
 import NavigationIcon2029 from "../../experience2029/NavigationIcon2029.jsx";
 import { revealNumberSection } from "../numberSections2029.js";
+import "../../experience2029/royal2029.css";
 import "./numberModes2029.css";
 
 // מלכות · מצפה · מסע, inside the number page (ZURIEL 24.12.2026). מלכות and מצפה are the two approved experience modes and

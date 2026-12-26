@@ -453,15 +453,15 @@
  & .rf-parts .rf-fold[open]>summary::after{content:"⌃"}
 
  /* folding the squares into one window with the list */
- & button.rf-fold-toggle{--panel:color-mix(in srgb,#4a87e0 14%,var(--bg));--line:var(--rf-g);--fg:var(--rf-g);display:block;margin:4px auto 10px;min-height:44px;padding:0 18px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--rf-g);font-size:14px}
+ & button.rf-fold-toggle{--panel:color-mix(in srgb,#4a87e0 14%,var(--bg));--line:var(--rf-g);--fg:var(--rf-g);display:block;margin:4px auto 10px;min-height:44px;padding:0 18px;color:var(--rf-g);font-size:14px}
  & .rf-window-body{display:contents}
  & .rf-around.rf-window{border:0;margin:0;padding:6px 0 19px}
  & .rf-around.rf-window .rf-window-body{display:flex;flex-direction:column;flex:1 1 auto;gap:6px;min-width:0;padding:10px 8px;border:2px solid var(--rf-m,#448ddf);border-radius:16px;background:var(--sq)}
  & .rf-window .rf-results button{--panel:color-mix(in srgb,var(--rf-m,#448ddf) 8%,var(--bg));--line:var(--sq-line)}
  & .rf-window-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:6px}
- & .rf-window-acts button{--panel:color-mix(in srgb,var(--rf-m,#448ddf) 8%,var(--bg));--line:color-mix(in srgb,var(--rf-m,#448ddf) 80%,var(--fg));min-height:44px;min-width:0;padding:0 2px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:12.5px;white-space:nowrap}
+ & .rf-window-acts button{--panel:color-mix(in srgb,var(--rf-m,#448ddf) 8%,var(--bg));--line:color-mix(in srgb,var(--rf-m,#448ddf) 80%,var(--fg));min-height:44px;min-width:0;padding:0 2px;font-size:12.5px;white-space:nowrap}
  & .rf-window>.rf-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;align-items:end;min-height:72px;margin:0}
- & .rf-tabs button.rf-tab{--panel:color-mix(in srgb,var(--family) 10%,var(--bg));--line:color-mix(in srgb,var(--family) 45%,var(--bg));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:66px;margin:0 0 6px;padding:4px 1px;border-radius:13px;background:var(--panel);border:1px solid var(--line);line-height:1.15;box-shadow:none}
+ & .rf-tabs button.rf-tab{--panel:color-mix(in srgb,var(--family) 10%,var(--bg));--line:color-mix(in srgb,var(--family) 45%,var(--bg));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:66px;margin:0 0 6px;padding:4px 1px;line-height:1.15}
  & .rf-tabs button.rf-tab svg{width:20px;height:20px;color:color-mix(in srgb,var(--family) 55%,var(--fg))}
  & .rf-tabs button.rf-tab span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px}
  & .rf-tabs button.rf-tab strong{font-size:14px;color:var(--rf-g)}
@@ -502,7 +502,7 @@
     & .rf-search { grid-column: 1 / -1; grid-row: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 6px; }
     & .rf-search form { display: flex; gap: 10px; width: min(660px, 100%); }
     & .rf-search input { --panel: var(--rf-pane); --line: var(--rf-g); --fg: var(--cream, #fff6dc); flex: 1 1 auto; min-width: 0; min-height: 56px; padding: 0 20px; border: 2px solid var(--rf-g); border-radius: 999px; background: var(--panel); text-align: center; font-size: 18px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--rf-g) 16%, transparent); }
-    & .rf-search form button { --line: var(--rf-g); --fg: var(--rf-g); flex: none; min-width: 112px; min-height: 56px; border: 1px solid var(--rf-g); border-radius: 999px; font-size: 17px; }
+    & .rf-search form button { --line: var(--rf-g); --fg: var(--rf-g); flex: none; min-width: 112px; min-height: 56px; font-size: 17px; }
 
     /* one work column: the methods come right after the number */
     & .rf-cols { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; gap: 10px; min-width: 0; }

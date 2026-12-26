@@ -5,6 +5,7 @@ import React, {useEffect, useRef, useState} from 'react'
 import {MethodSymbol} from '../../gematria2029/RoyalMethods2029.jsx'
 import {famOf} from './kingdomData2029.js'
 import {ActiveLine, FACETS, FacetPanel, facetCounts, useDiscovery} from './KingdomWindow2029.jsx'
+import "../../experience2029/royal2029.css";
 import './numberKingdom2029.css'
 
 function useWide() {

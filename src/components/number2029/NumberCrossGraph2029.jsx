@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { MethodSymbol } from '../gematria2029/RoyalMethods2029.jsx';
+import "../experience2029/royal2029.css";
 import './numberCrossGraph2029.css';
 
 // Hidden crossings as the approved dot table with a thread (ZURIEL 24.12.2026): the same rows, methods and values the list

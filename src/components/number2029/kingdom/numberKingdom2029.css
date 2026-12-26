@@ -170,7 +170,7 @@
   & .nk-limbs .nk-view { height: 100%; box-sizing: border-box; }
   & .nk-facets.vertical { flex-direction: column; gap: 0; overflow: visible; border: 0; border-inline-end: 3px solid #6b4a2266; border-radius: 2px; }
   & .nk-facets.vertical button { flex: 1; justify-content: space-between; min-height: 0; padding: 0 0 0 4px; border: 0; font-size: 13px; white-space: normal; text-align: right; position: relative; }
-  & .nk-facets.vertical button::after { content: ''; position: absolute; inset-inline-end: -3px; top: 50%; width: 9px; height: 9px; border-radius: 100% 0 100% 0; background: #6d8f6c; translate: -50% -50%; opacity: .5; }
+  & .nk-facets.vertical button::after { --ink337-15:#6d8f6c; content: ''; position: absolute; inset-inline-end: -3px; top: 50%; width: 9px; height: 9px; translate: -50% -50%; opacity: .5; }
   & .nk-facets.vertical button[aria-pressed=true] { background: linear-gradient(270deg, transparent, #c08a1e22); border-radius: 12px 0 0 12px; }
   & .nk-facets.vertical button[aria-pressed=true]::after { background: #c08a1e; width: 15px; height: 15px; opacity: 1; }
   & .nk-tree .nk-rows li::before { content: ''; flex: 0 0 auto; width: 8px; height: 8px; border-radius: 100% 0 100% 0; background: #4f8a55; }

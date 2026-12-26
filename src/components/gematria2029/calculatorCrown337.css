@@ -42,12 +42,10 @@ html:not([data-x337]):not([data-x337]):not([data-x337]):not([data-x337]) #root#r
   & .crown337 .sod29-ms-tile { border: 0; border-radius: 50%; background: none; box-shadow: none; }
   & .crown337 .sod29-ms-tile.is-new { background: radial-gradient(closest-side, #ffe39a, #ffe39a73 70%, transparent) !important; }
   & .crown337 :is(.sod29-ms-card, .sod29-ms-ledger-tile) { border: 0; border-radius: 0; background: none; box-shadow: none; }
-  & .crown337 :is(.sod29-method-step-focus, .sod29-spatial-method-stage__depth-controls) button { padding: 0 4px; border: 0 !important; border-block-end: 1px solid var(--c-leaf) !important;
-    border-radius: 0; background: none !important; color: var(--c-ink) !important; }
+  & .crown337 :is(.sod29-method-step-focus, .sod29-spatial-method-stage__depth-controls) button { padding: 0 4px; color: var(--c-ink) !important; }
   & .crown337 .sod29-method-lens { margin: 14px auto 4px; padding: 12px 0 0; max-width: 640px; border: 0; border-radius: 0; box-shadow: none; text-align: center;
     background: linear-gradient(90deg, transparent, var(--c-leaf), transparent) top / 100% 1px no-repeat; }
-  & .crown337 .sod29-method-lens > button, & .crown337 .rf-cut > button.r29-btn { min-height: 44px; width: auto; padding: 0 4px !important; margin-inline: auto; background: none !important; border: 0 !important;
-    border-block-end: 1px solid var(--c-leaf) !important; border-radius: 0 !important; box-shadow: none !important; color: var(--c-ink) !important; font: 600 15px/1.3 Rubik, sans-serif !important; }
+  & .crown337 .sod29-method-lens > button, & .crown337 .rf-cut > button.r29-btn { min-height: 44px; width: auto; padding: 0 4px !important; margin-inline: auto; color: var(--c-ink) !important; font: 600 15px/1.3 Rubik, sans-serif !important; }
   & .crown337 .rf-cut { display: grid; justify-items: center; }
   & .crown337 details.sod29-method-provenance { border: 0; border-radius: 0; border-block: 1px solid var(--c-hair); }
   /* taking the calculation apart, on the same ivory: no card, the pieces stand in the open */
@@ -58,16 +56,14 @@ html:not([data-x337]):not([data-x337]):not([data-x337]):not([data-x337]) #root#r
   & .crown337 .sod29-take-apart :is(small, .sod29-take-apart__count, .sod29-take-apart__note, .sod29-take-apart__boundary) { color: var(--c-soft) !important; }
   & .crown337 .sod29-take-apart__tag { background: var(--c-lift); color: var(--c-ink); }
   & .crown337 .sod29-take-apart-entry { justify-content: center; }
-  & .crown337 .sod29-take-apart-entry__button { padding: 0 6px !important; background: none !important; border: 0 !important; border-block-end: 1px solid var(--c-leaf) !important;
-    border-radius: 0 !important; box-shadow: none !important; color: var(--c-ink) !important; font: 700 16px/1.3 Rubik, sans-serif !important; }
+  & .crown337 .sod29-take-apart-entry__button { padding: 0 6px !important; color: var(--c-ink) !important; font: 700 16px/1.3 Rubik, sans-serif !important; }
   & .crown337 .sod29-take-apart :is(.r29-btn) { background: none !important; border: 0 !important; border-block-end: 1px solid var(--c-hair) !important; border-radius: 0 !important; box-shadow: none !important; color: var(--c-ink) !important; }
   & .crown337 .sod29-take-apart__phases button[aria-pressed="true"] { border-block-end: 3px solid var(--c-pick) !important; }
   /* the opening's choices: open lines, no card */
   & .crown337 .rf-product { margin: 10px auto; padding: 0; max-width: 640px; border-radius: 0; background: none; text-align: center; }
   & .crown337 .rf-product select { min-height: 44px; background: transparent !important; border: 0 !important; border-block-end: 1px solid var(--c-leaf) !important; border-radius: 0; color: var(--c-ink); }
   & .crown337 .rf-product footer { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 22px; }
-  & .crown337 .rf-product :is(button, a).r29-btn { min-height: 44px; padding: 0 4px !important; background: none !important; border: 0 !important; border-block-end: 1px solid var(--c-leaf) !important;
-    border-radius: 0 !important; box-shadow: none !important; color: var(--c-ink) !important; font: 600 14px/1.3 Rubik, sans-serif !important; }
+  & .crown337 .rf-product :is(button, a).r29-btn { min-height: 44px; padding: 0 4px !important; color: var(--c-ink) !important; font: 600 14px/1.3 Rubik, sans-serif !important; }
   & .crown337 .fold337 > summary { display: flex; justify-content: center; align-items: center; gap: 6px; min-height: 48px; cursor: pointer; list-style: none; color: var(--c-ink); font: 700 16px/1.3 Rubik, sans-serif; }
   & .crown337 .fold337 > summary::after { content: "⌄"; color: var(--c-gold); }
   & .crown337 .fold337[open] > summary::after { content: "⌃"; }
@@ -124,7 +120,6 @@ html:not([data-x337]):not([data-x337]):not([data-x337]):not([data-x337]) #root#r
   & .crown337 .sod29-calcpro-equals h4 strong { color: var(--c-soft) !important; font: 500 13px/1.4 Rubik, sans-serif !important; }
   & .crown337 .sod29-calcpro-equals-list { display: flex !important; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: 22px !important; row-gap: 0 !important; }
   & .crown337 .sod29-calcpro-equals-list > button { flex: 0 0 auto; width: auto !important; min-height: 44px !important; padding: 0 2px !important; cursor: pointer;
-    background: none !important; border: 0 !important; border-block-end: 2px solid transparent !important; border-radius: 0 !important; box-shadow: none !important;
     color: var(--c-ink) !important; font: 600 18px/1.3 Rubik, sans-serif !important; }
   & .crown337 .sod29-calcpro-equals-list > button:first-child { flex-basis: 100%; min-height: 48px !important; font-size: 24px !important; font-weight: 700 !important; }
   & .crown337 .sod29-calcpro-equals-list > button:is(:nth-child(2), :nth-child(3)) { font-size: 20px !important; }

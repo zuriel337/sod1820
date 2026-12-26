@@ -31,8 +31,7 @@
 #root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .nxg .nxg-name[aria-expanded="true"] { color: var(--rf-g); font-weight: 700; }
 #root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .nxg .nxg-dot { display: grid; place-items: center; padding: 0; }
 #root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .nxg .nxg-head button {
-  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1px; min-width: 0; width: auto; min-height: 56px; margin: 0; padding: 4px 0;
-  border: 0 !important; border-bottom: 3px solid var(--family) !important; border-radius: 8px 8px 0 0; background: transparent !important; box-shadow: none !important; cursor: pointer; color: var(--fg);
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1px; min-width: 0; width: auto; min-height: 56px; margin: 0; padding: 4px 0; cursor: pointer; color: var(--fg);
 }
 #root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .nxg .nxg-head button[aria-pressed="true"] { background: color-mix(in srgb, var(--family) 32%, transparent) !important; }
 #root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .nxg .nxg-head :is(svg) { width: 17px; height: 17px; color: color-mix(in srgb, var(--family) 65%, var(--fg)); }

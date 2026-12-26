@@ -37,11 +37,9 @@ html:not([data-x337]):not([data-x337]):not([data-x337]):not([data-x337]) #root .
   }
   & .calc666[data-style=classic] .calcMethods.cp .sc .cpm .chips .tile666 button.chip[data-m] > .mname { color: #6b3a12 !important; font: 600 13px/1.2 Rubik, sans-serif !important; }
   & .calc666[data-style=classic] .calcMethods.cp .sc .cpm .chips .tile666 button.chip[data-m] > b { color: #1b1440 !important; font: 700 24px/1.15 Rubik, sans-serif !important; }
-  & .calc666[data-style=classic] .calcMethods.cp .sc .cpm .chips .tile666 button.strip666 {
+  & .calc666[data-style=classic] .calcMethods.cp .sc .cpm .chips .tile666 button.strip666 { --ink337-10:#fff; --ink337-11:#000; --ink337-12:#000; --ink337-13:#0000001f; --ink337-14:#3c1e0073;
     order: -1; position: relative !important; flex: 0 0 44px; width: 44px !important; height: 44px !important; min-height: 44px !important; margin: 0 !important; padding: 0 !important;
-    justify-content: center; border: 0 !important; border-radius: 50% !important;
-    background: radial-gradient(circle at 36% 30%, color-mix(in srgb, var(--jewel) 65%, #fff), var(--jewel) 55%, color-mix(in srgb, var(--jewel) 55%, #000)) !important;
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--jewel) 85%, #000), 0 0 0 4px #0000001f, 0 3px 6px #3c1e0073 !important;
+    justify-content: center;
   }
   & .calc666[data-style=classic] .calcMethods.cp .sc .cpm .chips .tile666 button.strip666::before,
   & .calc666[data-style=classic] .calcMethods.cp .sc .cpm .chips .tile666 button.strip666::after,

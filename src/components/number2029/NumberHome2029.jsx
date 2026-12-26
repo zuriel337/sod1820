@@ -5,6 +5,7 @@ import { getWallRecent } from "../../lib/supabaseApi2029.js";
 import { isReadable } from "../../lib/nameMask.js";
 import { dailyWordFor } from "../../lib/dailyWord.js";
 import { calculateGematriaEnvelope } from "../../lib/research/gematriaCalculationContract.js";
+import "../experience2029/royal2029.css";
 import "./numberHome2029.css";
 
 // The number page's front door, "הגוגל של המספרים" (ZURIEL 25.12.2026: in the spirit of the old /number page).

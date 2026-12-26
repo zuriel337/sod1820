@@ -19,6 +19,7 @@ import CalculatorCrown337 from './CalculatorCrown337.jsx'
 import {numberWorldHref} from '../../lib/research/numberWorldMaterial2029.js'
 import {Link} from 'react-router-dom'
 // ZURIEL 24.12.2026: the illuminated page (the approved picture). The method artwork and the engines are the product's own.
+import "../experience2029/royal2029.css";
 import './calculatorIlluminated337.css'
 import './calculatorScroll337.css'
 import {useLeave337} from './calculatorLeave337.js'

@@ -5,7 +5,6 @@ html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calcu
 }
 html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .tools337row > button {
   flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px !important; margin: 0;
-  background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
   color: #f6e7bd !important; font: 600 15px/1.2 Rubik, sans-serif !important; white-space: nowrap;
 }
 html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .tools337row > button svg { color: #e8b84b; }
@@ -31,7 +30,6 @@ html:not([data-x337]):not([data-x337]) #root#root .sod29-root #calculator-sheet3
 }
 html:not([data-x337]):not([data-x337]) #root#root .sod29-root #calculator-sheet337 .quick337row > button {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 48px; margin: 0; padding: 2px 0 !important;
-  background: none !important; border: 0 !important; border-radius: 10px !important; box-shadow: none !important;
   color: #ffdc99 !important; font: 700 13px/1.2 Rubik, sans-serif !important; white-space: nowrap; cursor: pointer;
 }
 html:not([data-x337]):not([data-x337]) #root#root .sod29-root #calculator-sheet337 .quick337row > button svg { color: #e8b84b; }

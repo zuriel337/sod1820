@@ -7,6 +7,7 @@ import CalculatorHall337 from "./CalculatorHall337.jsx";
 import CalculatorCommunity337 from "./CalculatorCommunity337.jsx";
 import RichNumbers337 from "./RichNumbers337.jsx";
 import RoyalGaugeSlot2029 from "../gauges2029/RoyalGaugeSlot2029.jsx";
+import "../experience2029/royal2029.css";
 import "./calculatorTools337.css";
 
 // ZURIEL 25.12.2026: above the calculator, the tools of the hall and a way to write a חידוש.

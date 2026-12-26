@@ -1,4 +1,5 @@
 import React, { useRef } from "react";
+import "../experience2029/royal2029.css";
 import "./numberSectionTabs2029.css";
 
 // One row, one tab open. Arrow keys move in reading order (right to left).

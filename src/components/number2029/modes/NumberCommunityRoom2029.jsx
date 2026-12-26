@@ -4,6 +4,7 @@ import { useAuth } from "../../../lib/AuthContext.jsx";
 import { supabase } from "../../../lib/supabase.js";
 import { publicSpeakerName } from "../../../lib/publicIdentity.js";
 import { postCommentAuthorHref, readNumberCommunityComments } from "../../experience2029/postComments2029.js";
+import "../../experience2029/royal2029.css";
 import "./numberModes2029.css";
 
 // The room at the bottom of the number page, tied to the Torat HaRemez community (ZURIEL 24.12.2026): it reads the one

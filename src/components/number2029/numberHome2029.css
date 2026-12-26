@@ -19,7 +19,7 @@
 .nh29-value { display: block; min-height: 40px; padding-top: 6px; font-size: 15px; }
 .nh29-value b { margin-inline-start: 6px; font: 800 26px/1.2 Rubik, sans-serif; color: #d9a32b; }
 .nh29-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
-.nh29 .nh29-actions button { min-width: 132px; min-height: 46px; padding: 0 22px; border-radius: 999px; border: 1px solid #d9a84899; background: transparent; color: inherit; font: 700 15px Rubik, sans-serif; cursor: pointer; }
+.nh29 .nh29-actions button { --ink337-16:#d9a84899; min-width: 132px; min-height: 46px; padding: 0 22px; color: inherit; font: 700 15px Rubik, sans-serif; cursor: pointer; }
 .nh29 .nh29-actions .nh29-go { border: 0; background: linear-gradient(180deg, #ffe2a2, #dca43c); color: #161c48; }
 .nh29-try { display: flex; justify-content: center; flex-wrap: wrap; align-items: center; column-gap: 4px; margin: 12px 0 0; font-size: 14px; }
 .nh29-try a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; color: inherit; font-weight: 700; }

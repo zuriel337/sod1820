@@ -34,10 +34,10 @@ html:not([data-x337]):not([data-x337]):not([data-x337]) #root .sod29-root.royal-
 
   /* ---------- tile anatomy  ---------- */
   & .calc666 .sc .cpm .chips .tile666 { position: relative; display: flex; flex-direction: column; min-width: 0; border: 0 !important; box-shadow: none !important; }
-  & .calc666 .sc .cpm .chips .tile666 button.chip[data-m][data-calc-cp] { display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 2px !important; min-height: 60px !important; padding: 10px 4px 2px !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
+  & .calc666 .sc .cpm .chips .tile666 button.chip[data-m][data-calc-cp] { display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 2px !important; min-height: 60px !important; padding: 10px 4px 2px !important; }
   & .calc666 .sc .cpm .chips .tile666 .chip .mname { width: 100%; margin: 0 !important; padding: 0 !important; transform: none !important; text-align: center !important; color: var(--k-soft) !important; font: 500 13px/1.25 Rubik, sans-serif !important; }
   & .calc666 .sc .cpm .chips .tile666 .chip b { transform: none !important; color: var(--k-ink) !important; font: 650 25px/1.2 Rubik, sans-serif !important; font-variant-numeric: tabular-nums; text-shadow: none !important; }
-  & .calc666 .sc .cpm .chips .tile666 button.strip666 { position: relative !important; display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 100%; height: auto !important; min-height: 78px !important; padding: 2px 0 4px !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; cursor: pointer; }
+  & .calc666 .sc .cpm .chips .tile666 button.strip666 { position: relative !important; display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 100%; height: auto !important; min-height: 78px !important; padding: 2px 0 4px !important; cursor: pointer; }
   & .calc666 .sc .cpm .chips .tile666 button.strip666 svg.rf-method-symbol { position: relative !important; z-index: 2; inset: auto !important; bottom: auto !important; translate: none !important; transform: none !important; margin: 0 !important; padding: 0 !important; width: 30px !important; height: 30px !important; color: var(--fam) !important; opacity: 1 !important; overflow: visible; }
   & .calc666 .sc .cpm .chips .tile666 button.strip666 svg.chevron337 { position: static !important; width: 14px !important; height: 8px !important; color: var(--k-soft) !important; opacity: .75 !important; }
   & .calc666 .sc .cpm .chips .tile666 button.strip666[aria-expanded=true] svg.chevron337 { rotate: 180deg; color: var(--k-gold) !important; }
@@ -79,7 +79,7 @@ html:not([data-x337]):not([data-x337]):not([data-x337]) #root .sod29-root.royal-
   & .calc666 .sc .cpm .chips .tile666 button.chip[data-m][data-calc-cp] { flex: 1; min-width: 0; align-items: flex-start !important; min-height: 68px !important; padding: 4px !important; }
   & .calc666 .sc .cpm .chips .tile666 .chip .mname { text-align: start !important; color: #8a1f3f !important; font-weight: 600 !important; }
   & .calc666 .sc .cpm .chips .tile666 .chip b { color: #161c48 !important; }
-  & .calc666 .sc .cpm .chips .tile666 button.strip666 { flex: none; width: 62px !important; min-height: 68px !important; border-radius: 6px !important; background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--jewel) 75%, white), var(--jewel) 55%, color-mix(in srgb, var(--jewel) 65%, black)) !important; box-shadow: inset 0 0 0 2px #e9bd62, inset 0 0 0 4px color-mix(in srgb, var(--jewel) 60%, black), inset 0 0 0 5px #e9bd6280 !important; }
+  & .calc666 .sc .cpm .chips .tile666 button.strip666 { --ink337-1:#e9bd62; --ink337-2:#e9bd6280; flex: none; width: 62px !important; min-height: 68px !important; }
   & .calc666 .sc .cpm .chips .tile666 button.strip666 svg.rf-method-symbol { stroke: url(#leaf337) !important; stroke-width: 1.5; width: 40px !important; height: 40px !important; filter: drop-shadow(0 1px 1px #000b); }
   & .calc666 .sc .cpm .chips .tile666 button.strip666 svg.chevron337 { color: #ffe9b4 !important; }
   & .calc666 .sc .cpm .chips .tile666 .same337 { inset-inline-start: 4px; color: #4a4f72 !important; }
@@ -101,7 +101,7 @@ html:not([data-x337]):not([data-x337]):not([data-x337])[data-experience-2029=obs
   & .calc666 .sc .cpm .chips .tile666 button.chip[data-m][data-calc-cp] { flex: 1; min-width: 0; min-height: 54px !important; align-items: flex-start !important; gap: 0 !important; padding: 4px 8px !important; }
   & .calc666 .sc .cpm .chips .tile666 .chip .mname { text-align: start !important; font: 400 12px/1.2 Rubik, sans-serif !important; color: var(--k-soft) !important; text-shadow: none; }
   & .calc666 .sc .cpm .chips .tile666 .chip b { font: 600 19px/1.25 Rubik, sans-serif !important; color: var(--k-ink) !important; text-shadow: none !important; }
-  & .calc666 .sc .cpm .chips .tile666 button.strip666 { flex: none; position: relative !important; width: 46px !important; min-height: 54px !important; justify-content: center; gap: 3px; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
+  & .calc666 .sc .cpm .chips .tile666 button.strip666 { flex: none; position: relative !important; width: 46px !important; min-height: 54px !important; justify-content: center; gap: 3px; padding: 0 !important; }
   & .calc666 .sc .cpm .chips .tile666 button.strip666::before, & .calc666 .sc .cpm .chips .tile666 button.strip666::after { display: none !important; }
   & .calc666 .sc .cpm .chips .tile666 button.strip666 svg.rf-method-symbol { position: static !important; width: 24px !important; height: 24px !important; color: var(--fam) !important; stroke: currentColor !important; stroke-width: 1.45; opacity: 1 !important; filter: none !important; }
   & .calc666 .sc .cpm .chips .tile666 button.strip666 svg.chevron337 { width: 10px !important; height: 6px !important; color: var(--k-soft) !important; }
@@ -129,7 +129,7 @@ html:not([data-x337]):not([data-x337]):not([data-x337]) #root .sod29-root.royal-
   & .calc666 .kit666 .classicLegend { display: flex !important; justify-content: space-between; align-items: center; }
   & .calc666 .kit666 .classicLegend .size337, & .calc666 .kit666 .classicLegend .toClassic337 { flex: 0 0 auto !important; width: auto !important; min-width: 76px; padding: 0 8px !important; white-space: nowrap; font: 600 14px/1 Rubik, sans-serif !important; }
   & .calc666 .kit666 .kitBody .styles666 { display: flex; gap: 6px; margin: 0 0 8px; max-width: none !important; }
-  & .calc666 .kit666 .kitBody .styles666 button { flex: 1; min-height: 44px; border: 1px solid var(--k-rule) !important; border-radius: 999px !important; background: none !important; }
+  & .calc666 .kit666 .kitBody .styles666 button { flex: 1; min-height: 44px; }
   & .calc666 .kit666 .kitBody .styles666 button[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--k-gold) !important; }
 
   &[data-size337=dense] .calc666 .sc .cpm .chips { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
@@ -212,14 +212,14 @@ html:not([data-x337]):not([data-x337]):not([data-x337]) #root .sod29-root.royal-
 /* The private research box (ZURIEL 24.12.2026): one tidy box as wide as the writing field, the whole of it is the switch. */
 html:not([data-x337]):not([data-x337]):not([data-x337]) #root .sod29-root.royal-shell :is(#calculator-page337, #calculator-sheet337) .calc666 .private337 {
   direction: rtl; margin: 7px 0 0;
-  & button { display: flex; align-items: center; gap: 9px; width: 100% !important; height: 36px !important; min-height: 0 !important; margin: 0 !important; padding: 0 8px !important; border: 1px solid #d9a84899 !important; border-radius: 12px !important; background: #fffdf6 !important; color: #161c48 !important; box-shadow: 0 1px 4px #8a6a1f1f !important; text-align: right; cursor: pointer; position: relative; }
+  & button { --ink337-3:#d9a84899; --ink337-4:#fffdf6; --ink337-5:#8a6a1f1f; display: flex; align-items: center; gap: 9px; width: 100% !important; height: 36px !important; min-height: 0 !important; margin: 0 !important; padding: 0 8px !important; color: #161c48 !important; text-align: right; cursor: pointer; position: relative; }
   & button::after { content: ''; position: absolute; inset: -4px 0; }
   & .private337-mark { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 8px; background: #f6e7bf; color: #7a5410; }
   & .private337-text { display: flex; flex-direction: column; justify-content: center; gap: 0; flex: 1; min-width: 0; }
   & .private337-text b { font: 700 12.5px/1.15 Rubik, sans-serif !important; margin: 0 !important; color: #161c48 !important; }
   & .private337-text small { font: 500 11px/1.15 Rubik, sans-serif !important; margin: 0 !important; color: #5a5f80 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  & button > i { flex: none; position: relative; width: 36px; height: 20px; border-radius: 999px; background: #cfc6ad; transition: background .2s; }
-  & button > i::after { content: ''; position: absolute; top: 2px; right: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px #0004; transition: right .2s; }
+  & button > i { --ink337-6:#cfc6ad; flex: none; position: relative; width: 36px; height: 20px; transition: background .2s; }
+  & button > i::after { --ink337-7:#fff; --ink337-8:#0004; content: ''; position: absolute; top: 2px; right: 2px; width: 16px; height: 16px; transition: right .2s; }
   &[data-on] button { background: #161c48 !important; border-color: #e8b95c !important; }
   &[data-on] .private337-mark { background: #e8b95c; color: #161c48; }
   &[data-on] .private337-text b { color: #ffe2a2 !important; }
@@ -234,7 +234,7 @@ html:not([data-x337]):not([data-x337]):not([data-x337]) #root .sod29-root.royal-
 /* Back and forward inside an opened method: back stands on the right, forward on the left, each says where it leads. */
 html:not([data-x337]):not([data-x337]):not([data-x337]) #root .sod29-root.royal-shell :is(#calculator-page337, #calculator-sheet337) .calc666 .focus666 .steps337 {
   display: flex; justify-content: space-between; gap: 8px; direction: rtl; margin: 6px 0;
-  & button { display: inline-flex; align-items: center; gap: 6px; width: auto !important; min-height: 44px !important; margin: 0 !important; padding: 0 14px !important; border: 1px solid var(--fam) !important; border-radius: 999px !important; background: #fffaf0 !important; color: var(--fam) !important; box-shadow: none !important; font: 600 14px/1 Rubik, sans-serif !important; cursor: pointer; }
+  & button { --ink337-9:#fffaf0; display: inline-flex; align-items: center; gap: 6px; width: auto !important; min-height: 44px !important; margin: 0 !important; padding: 0 14px !important; color: var(--fam) !important; font: 600 14px/1 Rubik, sans-serif !important; cursor: pointer; }
   & button:disabled { opacity: .45; cursor: default; }
 }
 
