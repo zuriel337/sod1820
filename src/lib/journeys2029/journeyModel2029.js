@@ -103,7 +103,7 @@ export function mintStationKey(random = Math.random, now = Date.now) {
 }
 
 // Only neutral tokens, at most eight pairs. Unknown values are dropped, never guessed.
-export function stationRepresentation({ art, house, tone, size, mark, motion } = {}) {
+export function stationRepresentation({ art, house, tone, size, mark, motion, verification, method_version: version } = {}) {
   const out = {};
   if (ART_IDS.has(art)) out.art = art;
   if (HOUSE_IDS.has(house)) out.house = house;
@@ -111,6 +111,9 @@ export function stationRepresentation({ art, house, tone, size, mark, motion } =
   if (size === "wide" || size === "normal") out.size = size;
   if (MARKS[mark]) out.mark = mark;
   if (motion === "calm") out.motion = "calm";
+  // Not a look: an experimental result stays marked, and the version of its method stays known, when the station is dressed anew.
+  if (isToken(verification)) out.verification = verification;
+  if (/^[1-9]\d{0,3}$/.test(version)) out.method_version = version;
   return Object.fromEntries(Object.entries(out).slice(0, MAX_REPRESENTATION_PAIRS));
 }
 

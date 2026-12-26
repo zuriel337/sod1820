@@ -5,6 +5,7 @@
 // The life journey is never read here: its steps are left out, and a list never shows it.
 import { normalizeResearchContext, normalizeResearchPathStep } from "../research/researchContext.js";
 import { contextFromResearchPathStep } from "../research/researchPathRuntime.js";
+import { stationFindingId, stationMethodVersion, withMethodVersion } from "../research/stationFinding.js";
 import { PICK_SOURCES, cleanPickedFrom, hasLifeTrace } from "./journeyModel2029.js";
 
 // The room a step was taken in, by the surface name the room already passes to continueResearchPath.
@@ -40,7 +41,9 @@ export function stationTrace(station) {
     room: source ? PICK_SOURCES[source] : null,
     label: station?.label_key || null,
     method: s.method || null,
-    methodVersion: s.methodVersion || null,
+    methodVersion: station ? stationMethodVersion(station) : null,
+    // The same id a reader gets for this finding in the calculator, on the number page and in the Hall.
+    findingId: station ? stationFindingId(station) : null,
     partner: s.crossingPartner || null,
     // A result from an experimental method says so; it is never shown as a verified finding.
     verification: station?.representation?.verification || null,
@@ -73,7 +76,7 @@ export async function saveJourneyFromContext(store, context, { pathId = null, ti
     if (pathId && !latest?.ok) return latest || { ok: false, error: "not_found" };
     return store.appendFromContext(context, { pathId, expectedRevisionNo: latest?.revision_no ?? null, saveKey });
   }
-  const walked = stationsFromResearchContext(context);
+  const walked = stationsFromResearchContext(context).map(withMethodVersion);
   if (!walked.length) return { ok: false, error: "save_required" };
   if (!pathId) return store.create({ title: title || walked[0].label_key || "מסע", stations: walked });
   const latest = await store.latest(pathId);

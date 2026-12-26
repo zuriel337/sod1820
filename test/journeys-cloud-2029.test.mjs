@@ -10,6 +10,7 @@ import { continueResearchPathContext } from "../src/lib/research/researchPathRun
 import { createRemoteJourneyStore } from "../src/lib/journeys2029/journeyStore2029.js";
 import { saveJourneyFromContext, myJourneys, resumeJourney, stationTrace, stationFromPathStep } from "../src/lib/journeys2029/journeyPath2029.js";
 import { METHODS } from "../src/lib/gematria.js";
+import { gematriaFindingIdentity } from "../src/lib/research/gematriaFindingIdentity.js";
 import { ANNA, BEN, bin, lab, lit } from "./helpers/journeys14aLab2029.mjs";
 
 const value = (method, word) => METHODS.find((m) => m.key === method).fn(word);
@@ -80,6 +81,9 @@ it("start in the calculator, through the hall, the book and the cipher; save in 
   assert.deepEqual(traces.map((t) => t.room), ["המחשבון", "ההיכל", "ספר", "צופן"]);
   assert.deepEqual([traces[0].expression, traces[0].method, traces[0].result], ["בראשית", "רגיל", 913]);
   assert.deepEqual([traces[1].method, traces[1].result, traces[1].verification], ["מילוי", 1829, "experimental"], "the hall result stays experimental");
+  // The finding itself has the site's one name, the same as in the calculator, on the number page and in a saved item.
+  const named = (methodKey) => gematriaFindingIdentity({ expression: "בראשית", methodKey, methodVersion: 1 }).id;
+  assert.deepEqual(traces.map((t) => t.findingId), [named("רגיל"), named("מילוי"), null, null], "a book page and a cipher are not gematria findings");
   assert.equal(traces[2].locator, "p6"); assert.equal(back.stations[2].href, "/book/ahavat-torah/migdal-oz#p6");
 
   // Back to an exact earlier station: the hall, on the exact method.
