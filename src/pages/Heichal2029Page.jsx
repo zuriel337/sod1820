@@ -1,5 +1,6 @@
 import ResearchActions2029 from "../components/experience2029/ResearchActions2029.jsx";
 import { OWNER_HALL } from "../lib/publicLaunch2029.js";
+import { actionAccess2029 } from "../lib/actionAccess2029.js";
 import { methodLabel } from "../lib/gematria.js";
 import { useAuth } from "../lib/AuthContext.jsx";
 import React, { useEffect, useMemo, useState } from "react";
@@ -120,7 +121,7 @@ function ScriptureDiscoveryPanel({ researchProjection, ordinalProjection, subjec
 }
 
 function NoContextEntry() {
-  const actionsLocked = publicReadingActionsLocked(useAuth().isAdmin);
+  const actionsLocked = !actionAccess2029("heichal.workspace", useAuth()).allowed;
   const research = useResearch();
   const shell = use2029Shell();
   const [query, setQuery] = useState("");
@@ -206,7 +207,7 @@ function NoContextEntry() {
 }
 
 function ActiveResearchEnvironment() {
-  const { isAdmin } = useAuth();
+  const auth = useAuth(), { isAdmin } = auth;
   const location = useLocation();
   const research = useResearch();
   const shell = use2029Shell();
@@ -215,7 +216,7 @@ function ActiveResearchEnvironment() {
   const worldHandoff = isAdmin
     && location.search === "?from=world" && Boolean(context?.selection?.locator?.startsWith("world-heichal-"));
   const worldSource = worldHandoff && subject?.type === "source" && context?.selection?.sourceRef;
-  const actionsLocked = publicReadingActionsLocked(isAdmin);
+  const actionsLocked = !actionAccess2029("heichal.workspace", auth).allowed;
   const [state, setState] = useState({ readKey: null, data: null, error: null });
   const [ordinalState, setOrdinalState] = useState({ loading: false, data: null, error: null });
   const key = subject ? `${subject.type}:${subject.id}` : null;

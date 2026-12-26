@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useAuth } from "../../lib/AuthContext.jsx";
-import { publicLaunchActionsLocked } from "../../lib/publicLaunch2029.js";
+import { actionAccess2029 } from "../../lib/actionAccess2029.js";
 import { supabase } from "../../lib/supabase.js";
 import { use2029Palette } from "../../lib/palette2029.js";
 import { writerSelfRequest } from "../../lib/userCenter/writerPersonal2029.js";
@@ -10,8 +10,8 @@ import "./quickProfileAvatar2029.css";
 const ProfileSettings = React.lazy(() => import("../ProfileSettings.jsx"));
 
 export default function QuickProfileAvatar2029({ view, onSaved }) {
-  const { user, loading, isAdmin } = useAuth(), P = use2029Palette(), location = useLocation();
-  const actionsLocked = publicLaunchActionsLocked(isAdmin);
+  const auth = useAuth(), { user, loading } = auth, P = use2029Palette(), location = useLocation();
+  const actionsLocked = !actionAccess2029("profile.avatar", auth).allowed;
   const visitor = new URLSearchParams(location.search).get("view") === "public";
   const scope = `${user?.id || "guest"}:${view.communityAuthorKey || view.canonicalHref}:${visitor}:${actionsLocked}`;
   const active = useRef(scope); active.current = scope;

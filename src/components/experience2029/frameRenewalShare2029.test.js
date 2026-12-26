@@ -24,7 +24,7 @@ async function componentFixture(file, names, overrides = {}) {
       return [slots[index], value => { slots[index] = typeof value === "function" ? value(slots[index]) : value; }]; },
     useRef(initial) { const index = cursor++; return slots[index] ||= { current: initial }; },
     useAuth: () => ({ user: { id: "signed-in" }, isAdmin: false }),
-    PUBLIC_READING_RELEASE: true, publicLaunchActionsLocked: () => true,
+    PUBLIC_READING_RELEASE: true, publicLaunchActionsLocked: () => true, actionAccess2029: () => ({ allowed: false }),
     contactSourceHref: value => contactSourceHref(value, "https://preview.example"),
     newInteractionId: () => "unit-correlation", copyLink: async () => false,
     track() { transportCalls.push("track"); throw new Error("blocked preview must not emit"); },
