@@ -49,6 +49,7 @@ const World2029Page = lazy(() => import("./pages/World2029Page.jsx"));
 const Stats2029Page = lazy(() => import("./pages/Stats2029Page.jsx"));
 // Preview only (337): the palace pulse from every public source.
 const PalacePulsePreview337 = lazy(() => import("./pages/PalacePulsePreview337.jsx"));
+const CommunitiesPreview337 = lazy(() => import("./pages/CommunitiesPreview337.jsx"));
 const BeitMidrash2029Page = lazy(
   () => import("./pages/BeitMidrash2029Page.jsx")
 );
@@ -509,6 +510,7 @@ export default function App2029() {
               <Route path="/2029/calculator" element={<CalculatorPro2029Page />} />
               <Route path="/stats" element={<Stats2029Page />} />
               <Route path="/pulse-preview" element={<PalacePulsePreview337 />} />
+              <Route path="/community-preview" element={<CommunitiesPreview337 />} />
               <Route path="/start" element={<Start2029Page />} />
               <Route
                 path="/beit-midrash"
