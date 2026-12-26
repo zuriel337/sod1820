@@ -10,7 +10,7 @@
 //             approved  the id of the journal row that holds the approval
 //   pages   the first part of the address of a page that is NEW in the palace ("/trial" → "trial"). It wears material and loading from its first day.
 //           test/royal-art-kit-337.test.mjs stops a new address that is in neither list.
-export const ROYAL_ART_CONNECTED_2029 = Object.freeze({ rooms: Object.freeze([]), pages: Object.freeze([]) });
+export const ROYAL_ART_CONNECTED_2029 = Object.freeze({ rooms: Object.freeze([]), pages: Object.freeze(["glossary"]) });
 
 /** Which parts of the art this address wears: "" for every room that is not connected. `review` = the search of a private review build: ?art=<kit> shows a kit in any room, &scene=yes adds its pictures behind the rooms. */
 export function royalArtFor2029(path, room, review, connected = ROYAL_ART_CONNECTED_2029) {

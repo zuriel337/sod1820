@@ -1,13 +1,13 @@
-// The glossary page (/2029/glossary). Run: node --test test/glossary-2029.test.mjs
+// The glossary page (/glossary). Run: node --test test/glossary.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { findTerms, glossaryKey, readGlossary } from "../src/lib/glossary2029.js";
+import { findTerms, glossaryKey, readGlossary } from "../src/lib/glossary.js";
 import { METHODS, miluiTextV } from "../src/lib/gematria.js";
 import { calcGem, GEM } from "../src/lib/gematriaCore.js";
 import { publicReadingPath } from "../src/lib/publicReadingRelease2029.js";
 
-const { terms } = JSON.parse(readFileSync(new URL("../src/data/glossary2029.json", import.meta.url), "utf8"));
+const { terms } = JSON.parse(readFileSync(new URL("../src/data/glossary.json", import.meta.url), "utf8"));
 const names = query => findTerms(terms, query).map(term => term.id);
 
 test("ten complete terms, each with its own address, and no owner's voice", () => {
@@ -52,6 +52,6 @@ test("a failed, empty or slow answer is a failure and never an empty glossary", 
 });
 
 test("the page and every way out of it are public addresses", () => {
-  assert.equal(publicReadingPath("/2029/glossary"), "public");
+  assert.equal(publicReadingPath("/glossary"), "public");
   for (const { link } of terms) assert.equal(publicReadingPath(link.href.split("?")[0]), "public", link.href);
 });

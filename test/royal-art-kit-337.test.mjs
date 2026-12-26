@@ -26,7 +26,7 @@ function webp(file) {
 test("no approved room wears the art, and every connection names the approval that allowed it", () => {
   const { rooms, pages } = ROYAL_ART_CONNECTED_2029;
   for (const at of rooms) { assert.match(at.approved || "", /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/, `${at.room}: the id of the approval in the journal`); assert.ok(at.parts.length && at.parts.every(part => ["material", "loading", "scene"].includes(part)), at.room); }
-  assert.deepEqual([rooms, pages], [[], []], "a first connection changes this line together with the approval of ZURIEL");
+  assert.deepEqual([rooms, pages], [[], ["glossary"]], "a first connection changes this line together with the approval of ZURIEL");
   for (const [path, room] of [["/", "home"], ["/heichal", "heichal"], ["/world", "world"], ["/number/358", "number"], ["/calculator", "calculator"], ["/stats", "open"]]) assert.deepEqual(royalArtFor2029(path, room, false), { parts: "", kit: null }, path);
   assert.deepEqual(royalArtFor2029("/world", "world", "?art=plain"), { parts: "material loading", kit: "plain" }, "a private review build can look at a kit in any room"); assert.equal(royalArtFor2029("/world", "world", "?art=plain&scene=yes").parts, "material loading scene");
   const some = { rooms: [{ room: "world", parts: ["material"] }], pages: ["trial"] };

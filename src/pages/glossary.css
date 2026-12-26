@@ -1,4 +1,4 @@
-/* /2029/glossary. An open room: the terms are an index on one side, and the chosen one is told in large letters beside it. No boxes but the search field.
+/* /glossary. An open room: the terms are an index on one side, and the chosen one is told in large letters beside it. No boxes but the search field.
    Shared parts (field, button, status, waiting, error) keep the look of royal2029.css; only the letters are drawn here. */
 .gls29{position:relative;isolation:isolate;max-inline-size:1120px;min-block-size:70vh;margin-inline:auto;padding:20px clamp(16px,3vw,40px) 72px;color:var(--s29-ink);
   --gls29-letter:color-mix(in oklab,var(--s29-brand-gold) 78%,var(--s29-ink));--gls29-quiet:color-mix(in oklab,var(--s29-muted) 35%,var(--s29-ink));--gls29-hair:color-mix(in srgb,var(--s29-brand-gold) 34%,var(--s29-line))}
@@ -14,7 +14,8 @@
 
 .gls29-terms{display:grid}
 .gls29-term{margin:0;font:inherit}
-.gls29-term>button{position:relative;display:grid;gap:2px;inline-size:100%;min-block-size:44px;padding:9px 16px;border:0;border-radius:var(--r29-control-soft,12px);background:none;color:inherit;text-align:start;cursor:pointer}
+/* A row of an index, not a button face: the finish that a new page gives to a plain button is put aside here. */
+.gls29 .gls29-term>button{position:relative;display:grid;justify-content:stretch;justify-items:start;gap:2px;box-shadow:none;filter:none;font-weight:inherit;inline-size:100%;min-block-size:44px;padding:9px 16px;border:0;border-radius:var(--r29-control-soft,12px);background:none;color:inherit;text-align:start;cursor:pointer}
 .gls29-term>button::before{content:"";position:absolute;inset-block:12px;inset-inline-start:0;inline-size:3px;border-radius:3px;background:var(--gls29-hair);transition:inset-block var(--s29-motion,180ms) ease,background-color var(--s29-motion,180ms) ease}
 .gls29-term span{font:640 21px/1.25 var(--s29-font-display,var(--s29-font-ui))}
 .gls29-term small{font:400 15px/1.45 var(--s29-font-ui);color:var(--gls29-quiet)}

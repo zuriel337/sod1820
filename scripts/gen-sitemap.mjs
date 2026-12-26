@@ -25,7 +25,7 @@ const supabase = createClient(
 const STATIC = [
   { loc: '/',             priority: '1.0', changefreq: 'daily'   },
   { loc: '/start',        priority: '0.8', changefreq: 'monthly' },
-  { loc: '/2029/glossary', priority: '0.6', changefreq: 'monthly' },
+  { loc: '/glossary', priority: '0.6', changefreq: 'monthly' },
   { loc: '/map',          priority: '0.6', changefreq: 'monthly' },
   { loc: '/broadcasts',   priority: '0.6', changefreq: 'daily'   },
   { loc: '/forum',        priority: '0.7', changefreq: 'daily'   },

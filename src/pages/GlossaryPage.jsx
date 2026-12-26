@@ -4,13 +4,13 @@ import Sod2029Shell, { FrameState } from "../components/experience2029/Sod2029Sh
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
 import { GemExpression2029, GemValue2029 } from "../components/experience2029/GemOperand2029.jsx";
 import { useFeatureState } from "../lib/featureState.js";
-import { findTerms, readGlossary } from "../lib/glossary2029.js";
+import { findTerms, readGlossary } from "../lib/glossary.js";
 import { applySeo } from "../lib/seo.js";
-import GLOSSARY_URL from "../data/glossary2029.json?url";
+import GLOSSARY_URL from "../data/glossary.json?url";
 import "../components/experience2029/royal2029.css";
-import "./glossary2029.css";
+import "./glossary.css";
 
-// /2029/glossary: ten terms for someone who is here for the first time. Every explanation is shown with letters, not only told.
+// /glossary: ten terms for someone who is here for the first time. Every explanation is shown with letters, not only told.
 // The open term is in the address (#milui), so it can be sent and survives a refresh. The searched words stay in this history entry only.
 
 // The expression and the number open the Number window, as everywhere on the site, when that window is open to the public.
@@ -68,14 +68,14 @@ function Term({ term, open, onToggle, live }) {
   </>;
 }
 
-export default function Glossary2029Page() {
+export default function GlossaryPage() {
   const location = useLocation(), navigate = useNavigate(), field = useRef(null);
   const number = useFeatureState("lock_number", { requireFlag: true }), live = !number.loading && number.publicState === "open";
   const [state, setState] = useState({ kind: "loading" }), [attempt, setAttempt] = useState(0);
   const [query, setQuery] = useState(() => String(location.state?.glossaryQuery || ""));
 
   useEffect(() => {
-    applySeo({ title: "מילון מונחים", path: "/2029/glossary", description: "עשרה מונחים למי שמגיע לאתר בפעם הראשונה: גימטריה, מילוי, אתב״ש, דילוג, צופן, הצלבה, ממצא ועוד. הסבר קצר ודוגמה באותיות לכל מונח." });
+    applySeo({ title: "מילון מונחים", path: "/glossary", description: "עשרה מונחים למי שמגיע לאתר בפעם הראשונה: גימטריה, מילוי, אתב״ש, דילוג, צופן, הצלבה, ממצא ועוד. הסבר קצר ודוגמה באותיות לכל מונח." });
   }, []);
   useEffect(() => {
     const leaving = new AbortController();

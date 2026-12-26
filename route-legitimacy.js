@@ -115,6 +115,7 @@ export const KNOWN_SINGLE_SEGMENT_ROUTES = new Set([
   "/early-access",
   "/els",
   "/flydubai-fz1073-363-14000-remzei-geula",
+  "/glossary",
   "/heichal",
   "/login",
   "/posts",

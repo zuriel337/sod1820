@@ -1,4 +1,4 @@
-// The glossary of /2029/glossary: reading its one file and finding a term. No React here, so test/glossary-2029.test.mjs runs it as it is.
+// The glossary of /glossary: reading its one file and finding a term. No React here, so test/glossary.test.mjs runs it as it is.
 export const GLOSSARY_TIMEOUT_MS = 10000;
 
 // Marks, quotes and final letters do not matter to someone who is looking for a word: אתבש, אתב״ש and "אתב''ש" are one search.
