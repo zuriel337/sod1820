@@ -12,6 +12,7 @@ import { BRAND_APP_ICON_2029, BRAND_LOCKUP_NAV_2029, BRAND_SITE_ICONS_2029 } fro
 import canonicalMiddleware, { config as canonicalMiddlewareConfig } from "../middleware.js";
 import { articleFirstFingerprint } from "./lib/article-first-fingerprint.mjs";
 import { homePreloadComment, calculatorPreloadComment, hintLoaderScript2029 } from "../public-reading-deploy/route-preload.js";
+import { withHomeOpening2029 } from "./lib/royal-home-opening.mjs";
 import { earlyArticleClickScript2029 } from "../public-reading-deploy/early-click.js";
 import publicMiddleware, { config as publicMiddlewareConfig } from "../public-reading-deploy/middleware.js";
 
@@ -126,6 +127,8 @@ if (!homePreload) throw new Error("missing_home_preload_graph");
 // The calculator (/gematria), same mechanism and the same hint loader: its chunks are fetched with the document instead of one wave after the entry runs.
 const calculatorPreload = calculatorPreloadComment(viteManifest);
 if (!calculatorPreload) throw new Error("missing_calculator_preload_graph");
+// The Home's own opening is in its document from the first paint (scripts/lib/royal-home-opening.mjs).
+document = withHomeOpening2029(document);
 // After the bootstrap script, so the entry's own hint keeps its place directly before the bootstrap.
 document = document.replace("</head>", `${homePreload}${calculatorPreload}</head>`);
 console.log(`home preload: ${(homePreload.match(/"\/assets\//g) || []).length} files; entry graph: ${entryGraph.length + 1} files (applied by the hint loader)`);

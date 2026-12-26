@@ -40,6 +40,11 @@ const offer = from(`${EXPERIENCE}SoftOffer2029.jsx`, { page: '/number/:value' })
 const saved = from(`${EXPERIENCE}SavedStrip2029.jsx`, { page: '/number/:value' });
 const mine = from('src/components/contributor2029/WriterPersonalViews2029.jsx', { page: '/2029/me/:module' });
 const display = from(`${EXPERIENCE}MyPalace2029.jsx`, { inside: 'display.open' });
+const save = from('src/components/userCenter/PersonalSaveButton2029.jsx', { page: '/number/:value' });
+const post = from(`${EXPERIENCE}PostActionBar2029.jsx`, { page: '/post/:id' });
+const unit = from(`${EXPERIENCE}PostReadingActions2029.jsx`, { page: '/post/:id', many: true });
+const book = from('src/pages/Books2029Page.jsx', { page: '/book/:slug' });
+const talk = from('src/components/community2029/CommunityLive2029.jsx', { page: '/community' });
 const share = from('src/components/ShareActions.jsx', { inside: 'share.open' });
 const shareMore = from(`${EXPERIENCE}ShareMore2029.jsx`, { inside: 'share.open' });
 const here = from(`${EXPERIENCE}SurfaceContextRail2029.jsx`, { inside: 'here.open', closed: true });
@@ -103,6 +108,35 @@ export const PAGE_ACTIONS = Object.freeze([
   // the published findings
   findings('findings.books', 'ספרים ומקורות', 'ספרים ומקורות', { opens: 'page' }),
   findings('findings.codes', 'צפני מחקר שפורסמו', 'צפני מחקר שפורסמו', { opens: 'page' }),
+
+  // the one save button of every room, a post and its units, a book, and the conversation of the community
+  save('save.keep', 'שמירה לאזור האישי', 'שמירה לאזור האישי', many),
+  save('save.reclaim', 'פינוי ושמירה', 'פינוי ושמירה', closed),
+  save('save.resolve', 'סנכרון מחדש ושמירה', 'סנכרון מחדש ושמירה', closed),
+  post('post.prayer', 'העתקת נוסח התפילה', 'העתקת נוסח התפילה', closed),
+  post('post.share', 'שיתוף', 'שיתוף', { opens: 'panel' }),
+  post('post.follow', 'מעקב', 'מעקב', { opens: 'panel' }),
+  post('post.research', 'הוסף למחקר', 'הוסף למחקר', closed),
+  unit('unit.share', 'שיתוף', 'שיתוף', { opens: 'panel' }),
+  unit('unit.research', 'הוסף למחקר', 'הוסף למחקר', closed),
+  unit('unit.reply', 'תגובה', 'להגיב ליחידה בקהילה', { opens: 'page' }),
+  book('book.save', 'שמור'),
+  book('book.reclaim', 'פינוי ושמירה', 'פינוי ושמירה', closed),
+  book('book.resolve', 'סנכרון מחדש ושמירה', 'סנכרון מחדש ושמירה', closed),
+  book('book.research', 'הוסף למחקר'),
+  book('book.raziel', '✦ רזיאל · נעול', '✦ רזיאל · נעול', closed),
+  talk('talk.send', 'פרסום'),
+  talk('talk.attach', 'צירוף קובץ או סרטון'),
+  talk('talk.discard', 'מחיקת טיוטה', 'מחיקת טיוטה', closed),
+  talk('talk.reply', 'השב', 'השב', many),
+  talk('talk.quote', '', 'ציטוט מההודעה', many),
+  talk('talk.expand', 'קריאת ההודעה כולה', 'קריאת ההודעה כולה', many),
+  talk('talk.replies', 'תגובות', 'תגובות', many),
+  talk('talk.edit', 'עריכה', 'עריכה', { ...many, ...closed }),
+  talk('talk.delete', 'מחיקה', 'מחיקה', { ...many, ...closed }),
+  talk('talk.tree', 'הכנסה לעץ', 'הכנסה לעץ', { ...many, ...closed }),
+  talk('talk.approve', 'אישור', 'אישור', { ...many, ...closed }),
+  talk('talk.hide', 'הסתרה', 'הסתרה', { ...many, ...closed }),
 
   // a topic
   topic('topic.number', '{number}', '{number}', { opens: 'page' }),
