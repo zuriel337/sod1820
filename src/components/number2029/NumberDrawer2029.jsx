@@ -1,4 +1,5 @@
 import { traceNumber, isVerifiedMethodTrace } from "../../lib/research/gematriaTracePresentation.js";
+import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { numberResearchStep } from "../../lib/measurementNav2029.js";
@@ -695,12 +696,17 @@ function ReaderDrawer({
           ? `${selectedProfile?.displayLabel || selectedProfile?.methodKey || clean(selectedMethodKey) || "בחר שיטה"} · אותה חלונית, אותו הקשר`
           : "תצוגת המספר באותה חלונית · בלי לפתוח Drawer נוסף"}</small>
       </div>
+      <button type="button" className="sod29-number-drawer-back" data-experience-action="contextual-number-calculator"
+        onClick={() => window.dispatchEvent(new CustomEvent("sod29:calculator", { detail: surfaceMode === "focus" && clean(expression)
+          ? { type: "phrase", id: clean(expression), label: clean(expression), expression: clean(expression), method: clean(selectedMethodKey) || null }
+          : { type: "number", id: String(root ?? ""), label: String(root ?? ""), resultValue: Number.isSafeInteger(root) ? root : null } }))}
+      ><NavigationIcon2029 name="calculator" size={16}/> למחשבון</button>
       {surfaceMode === "number" && originFocus?.expression ? <button
         type="button"
         className="sod29-number-drawer-back"
         data-experience-action="contextual-number-back"
         onClick={restoreOriginFocus}
-      >↩ חזרה ל־{originFocus.expression}</button> : null}
+      ><NavigationIcon2029 name="back" size={16}/> חזרה ל־{originFocus.expression}</button> : null}
     </div>
 
     <form className="sod29-number-drawer-search" onSubmit={commitInput}>

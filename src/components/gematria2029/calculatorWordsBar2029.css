@@ -60,3 +60,31 @@
   .sod29-calcpro-word-live { display: flex; gap: 8px; align-items: center; }
 }
 
+
+/* The daily word and the figure beside it are one system (25.12.2026): one frame, two equal cells, the small label above and the
+   value below at the same sizes. The ids inside :is() only raise the rank over the gauge's own seat rules; nothing carries them. */
+:is(.sod29-calcpro-words-lead, #cwl#cwl#cwl) {
+  display: flex; flex-wrap: nowrap; align-items: stretch; gap: 0; column-gap: 0; box-sizing: border-box;
+  inline-size: min(100%, 440px); margin-inline: auto; border: 1px solid var(--s29-line); border-radius: 14px;
+}
+:is(.sod29-calcpro-words-lead, #cwl#cwl#cwl) > * { flex: 1 1 0; min-inline-size: 0; block-size: 48px; margin: 0; }
+:is(.sod29-calcpro-words-lead, #cwl#cwl#cwl) > span:empty { display: none; }
+:is(.sod29-calcpro-words-lead, #cwl#cwl#cwl) > .sod29-calcpro-word-daily {
+  display: grid; grid-template-columns: auto auto; justify-content: center; align-content: center; align-items: baseline; column-gap: 6px; row-gap: 0;
+  min-block-size: 0; padding: 0 6px; border: 0 !important; border-radius: 14px; background: none !important;
+}
+:is(.sod29-calcpro-words-lead, #cwl#cwl#cwl) > .sod29-calcpro-word-daily > span { display: block; grid-column: 1 / -1; text-align: center; }
+:is(.sod29-calcpro-words-lead, #cwl#cwl#cwl) > .sod29-calcpro-word-daily em { padding: 0; background: none; }
+:is(.sod29-calcpro-words-lead, #cwl#cwl#cwl) > [data-gauge-slot] { block-size: 48px !important; border-inline-start: 1px solid var(--s29-line); }
+:is(.sod29-calcpro-words-lead, #cwl#cwl#cwl) .rg29-top { block-size: 48px; gap: 8px; inline-size: 100%; justify-content: center; }
+:is(.sod29-calcpro-words-lead, #cwl#cwl#cwl) .rg29-top .rg29-svg { inline-size: 32px; block-size: 32px; }
+:is(.sod29-calcpro-words-lead, #cwl#cwl#cwl) .rg29-words { display: flex; flex-direction: row; align-items: center; gap: 8px; block-size: auto; max-block-size: none; overflow: visible; }
+:is(.sod29-calcpro-words-lead, #cwl#cwl#cwl) .rg29-words > span { display: flex; flex-direction: column-reverse; align-items: center; gap: 0; margin: 0; padding: 0; }
+:is(.sod29-calcpro-words-lead, #cwl#cwl#cwl) .sod29-calcpro-word-daily em,
+:is(.sod29-calcpro-words-lead, #cwl#cwl#cwl) .rg29-words bdi { color: var(--gold, var(--s29-accent)); }
+:is(.sod29-calcpro-words-lead, #cwl#cwl#cwl) :is(.sod29-calcpro-word-daily > span, .rg29-words small) {
+  font-size: 11.5px; font-weight: 400; line-height: 1.35; color: var(--s29-muted); white-space: nowrap;
+}
+:is(.sod29-calcpro-words-lead, #cwl#cwl#cwl) :is(.sod29-calcpro-word-daily strong, .sod29-calcpro-word-daily em, .rg29-words bdi) {
+  font-size: 16px; font-weight: 700; line-height: 1.35; white-space: nowrap;
+}

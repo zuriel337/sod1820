@@ -2,10 +2,11 @@ import { useAuth } from "../lib/AuthContext.jsx";
 import { GemEquation2029, GemExpression2029, GemValue2029, StageOperandContext, stageOperandFor2029 } from "../components/experience2029/GemOperand2029.jsx";
 import { startSiteActivity, recordSiteActivity } from "../lib/siteActivity2029.js";
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
+import StepArrow2029 from "../components/experience2029/StepArrow2029.jsx";
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Sod2029Shell, { use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
-import SectionPulseSlot2029 from "../components/experience2029/SectionPulseSlot2029.jsx";
+import RoyalGaugeSlot2029 from "../components/gauges2029/RoyalGaugeSlot2029.jsx";
 import ShareActions from "../components/ShareActions.jsx";
 import { FINDING_NOT_SENT, findingCardUrl, findingShareMessage } from "../lib/share.js";
 // the calculation of the chosen method is drawn by the one canonical stage (the plain list of steps was retired); loaded when a calculation is opened
@@ -40,6 +41,7 @@ import {
   pickVerifiedShareDiscovery,
 } from "../lib/research/calculator2029Viral.js";
 import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
+import CalculatorHall337 from "../components/gematria2029/CalculatorHall337.jsx";
 import { publicLaunchActionsLocked } from "../lib/publicLaunch2029.js";
 import { applySeo } from "../lib/seo.js";
 import { CALCULATOR_PRO_SEO } from "../lib/research/calculatorProSeo2029.js";
@@ -445,14 +447,6 @@ function CalculatorExperience() {
     navigate(destination.href, { state: { sodResearchIntent: "continue" } });
   };
 
-  const openHeichal = () => {
-    if (PUBLIC_READING_RELEASE) return;
-    if (!selection) return;
-    updateSelectionContext(selection, { focusOrigin: "calculator-2029" });
-    research.updateResearchContext?.({ lens: "heichal" });
-    navigate("/heichal");
-  };
-
   const openRaziel = () => {
     if (!selection || selection.resultValue == null) return;
     const numberCoreFocus = {
@@ -556,7 +550,7 @@ function CalculatorExperience() {
               className="is-pro"
               to={"/2029/calculator?q=" + encodeURIComponent(selection.expression) + "&m=" + encodeURIComponent(selection.methodKey)}
             >
-              המשך במחשבון המקצועי ←
+              המשך במחשבון המקצועי <StepArrow2029 to="next"/>
             </Link>
             <button type="button" onClick={() => setShowMore((value) => !value)} aria-expanded={showMore}>
               {showMore ? "פחות כלים" : "עוד כלים"}
@@ -566,7 +560,8 @@ function CalculatorExperience() {
           {showMore ? (
             <div className="sod29-calc2029-actions is-more">
               <Link to={"/beit-midrash/" + encodeURIComponent(selection.methodKey)}>למד את השיטה</Link>
-              <button type="button" disabled={actionsLocked || PUBLIC_READING_RELEASE} onClick={openHeichal}>{PUBLIC_READING_RELEASE ? "מחקר בהיכל · בעתיד" : "חקור בהיכל"}</button>
+              <CalculatorHall337 row expression={selection?.expression} methodKey={selection?.methodKey} label={selection?.methodLabel} value={selection?.resultValue}
+                returnHref={location.search ? undefined : "/gematria?" + new URLSearchParams({ q: selection?.expression || "", m: selection?.methodKey || "" })} />
               <button type="button" onClick={() => setShowCompare((value) => !value)} aria-expanded={showCompare}>
                 {showCompare ? "סגור השוואה" : "השווה"}
               </button>
@@ -581,7 +576,7 @@ function CalculatorExperience() {
             <div className="sod29-calc2029-trace">
               <div>
                 <span>חישוב קנוני · {selection.methodLabel}</span>
-                <strong><GemExpression2029 phrase={selection.expression} value={selection.resultValue} method={selection.methodKey ?? null} /> → <GemValue2029 value={selection.resultValue} phrase={selection.expression} method={selection.methodKey ?? null} /></strong>
+                <strong><GemExpression2029 phrase={selection.expression} value={selection.resultValue} method={selection.methodKey ?? null} /> ← <GemValue2029 value={selection.resultValue} phrase={selection.expression} method={selection.methodKey ?? null} /></strong>
               </div>
               <StageOperandContext.Provider value={stageOperandFor2029(selection.expression)}><Suspense fallback={null}><SpatialMethodStage2029 expression={selection.expression} methodKey={selection.methodKey}
                 trace={trace.finding?.projection?.dimensions?.trace || null} expectedValue={selection.resultValue ?? null} depth="S2" loading={trace.loading === true} /></Suspense></StageOperandContext.Provider>
@@ -644,7 +639,7 @@ function CalculatorBody() {
       title="מה מסתתר בשם שלך?"
       description="הקלידו שם בעברית וגלו מה מסתתר בו. אפשר לשתף בקישור, ולהמשיך לעומק במחשבון המקצועי."
     >
-      <SectionPulseSlot2029 weekly section="calculator" />
+      <RoyalGaugeSlot2029 screen="calculator" />
       <CalculatorExperience />
     </Sod2029Shell>
   );

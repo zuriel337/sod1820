@@ -1,0 +1,76 @@
+import React from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../../lib/AuthContext.jsx";
+import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
+import { use2029Shell } from "../experience2029/Sod2029Shell.jsx";
+import CalculatorHall337 from "./CalculatorHall337.jsx";
+import CalculatorCommunity337 from "./CalculatorCommunity337.jsx";
+import RichNumbers337 from "./RichNumbers337.jsx";
+import RoyalGaugeSlot2029 from "../gauges2029/RoyalGaugeSlot2029.jsx";
+import "../experience2029/royal2029.css";
+import "./calculatorTools337.css";
+
+// ZURIEL 25.12.2026: above the calculator, the tools of the hall and a way to write a חידוש.
+// "אותיות וחתכים" takes the calculator's one hand-off (same word, method and value). The other calculations open in the hall's
+// laboratory of methods, which takes the word in its own address and stands it in every space of calculation. Only laboratories the hall itself opens are listed; the list arrives after the calculator has drawn, into a row whose height is already held.
+// [room, name, icon, the space inside the laboratory of methods; none = the calculator's hand-off]
+const TOOLS = [["cross", "מעבדת ההצלבות", "combinations", "cross"], ["gematria", "אותיות וחתכים", "letters"], ["gatam", "גת״ם", "shapes", "space"],
+  ["math", "מתמטיקה", "hash", "math"], ["tanakh", "התנ״ך", "books", "chapters"], ["methods", "16 שיטות", "spark", "all"]];
+const methodsHref = (expression, space) => "/heichal?" + new URLSearchParams({ lab: "methods", q: expression, ...(space !== "all" && { in: space }) });
+
+// The one way to write a חידוש from the calculator: the community's own draft hand-off, with the word, value and method.
+function useWrite337(expression, label, value) {
+  const auth = useAuth();
+  const navigate = useNavigate();
+  const [note, setNote] = React.useState("");
+  const write = () => import("../../lib/community/communityShareHandoff.js").then(({ communityStartDraft }) => {
+    const line = expression && value > 0 ? `${expression} = ${value} (${label}) ` : "";
+    const result = communityStartDraft({ auth, line });
+    if (result.ok) navigate("/community/chat"); else setNote(result.message);
+  }, () => setNote("לא הצלחנו לפתוח את הכתיבה. אפשר לנסות שוב."));
+  return [write, note];
+}
+
+const note337 = note => note && <p role="status">{note} <Link to="/community/chat">לקהילה</Link></p>;
+
+// ZURIEL 25.12.2026: in the quick calculator, one low row instead of a button on a line of its own. Each button is the
+// existing mechanism: the full calculator, the community draft, the number page, the hall and the royal share sheet.
+export function CalculatorQuickRow337({ expression, methodKey, label, value, point, onFull, onShare }) {
+  const [write, note] = useWrite337(expression, label, value);
+  const shell = use2029Shell();
+  // ZURIEL 26.12.2026: the Number window again, for a quick look with the calculator's word and method; the window itself
+  // opens the full number page ("דף המספר" at its head). Before anything was typed it opens on the page's own subject.
+  const has = value > 0 && !!expression;
+  const peek = () => shell.openCapability?.("number", has ? { type: "number", id: String(value), label: String(value), resultValue: value, expression, method: methodKey } : null, { window: true });
+  return <nav className="tools337bar is-quick" aria-label="פעולות המחשבון">
+    <div className="quick337row">
+      <button type="button" onClick={onFull} aria-label="מחשבון מלא"><NavigationIcon2029 name="expand" size={20}/><span>מלא</span></button>
+      <button type="button" onClick={write}><NavigationIcon2029 name="edit" size={20}/><span>חידוש</span></button>
+      <button type="button" aria-haspopup="dialog" aria-label={"חלונית המספר" + (has ? " " + value : "")} onClick={peek}><NavigationIcon2029 name="number" size={20}/><span>חלונית</span></button>
+      <CalculatorHall337 quick room="gematria" tool="היכל" icon="heichal" expression={expression} methodKey={methodKey} label={label} value={value} point={point}/>
+      <button type="button" aria-haspopup="dialog" onClick={onShare || undefined} disabled={!onShare}><NavigationIcon2029 name="share" size={20}/><span>שיתוף</span></button>
+    </div>
+    {note337(note)}
+  </nav>;
+}
+
+export default function CalculatorTools337({ expression, methodKey, label, value, point }) {
+  const [write, note] = useWrite337(expression, label, value);
+  const [rooms, setRooms] = React.useState([]);
+  React.useEffect(() => {
+    let alive = true;
+    const load = () => import("../heichal/royal20/destinations.js").then(({ labOpen }) => alive && setRooms(TOOLS.filter(([id]) => labOpen(id)).map(tool => tool[3] && !labOpen("methods") ? tool.slice(0, 3) : tool)), () => {});
+    const idle = window.requestIdleCallback ? window.requestIdleCallback(load, { timeout: 2000 }) : window.setTimeout(load, 600);
+    return () => { alive = false; (window.cancelIdleCallback || window.clearTimeout)(idle); };
+  }, []);
+  return <nav className="tools337bar" aria-label="כלי ההיכל וכתיבת חידוש">
+    <div className="tools337row">
+      <button type="button" className="write337" onClick={write}><NavigationIcon2029 name="edit" size={18}/><span>לכתוב חידוש</span></button>
+      {rooms.map(([room, name, icon, space]) => <CalculatorHall337 key={room} room={room} tool={name} icon={icon} href={space && expression ? methodsHref(expression, space) : ""}
+        expression={expression} methodKey={methodKey} label={label} value={value} point={point}/>)}
+    </div>
+    {note337(note)}
+    {/* ZURIEL 26.12.2026: every figure of the calculator on one line. */}
+    <div className="stats337row"><RoyalGaugeSlot2029 inline screen="calculator"/><RichNumbers337 point={point}/><CalculatorCommunity337 point={point}/></div>
+  </nav>;
+}

@@ -9,10 +9,31 @@ import {MethodSymbol,MethodTabs,RoyalHeading} from './RoyalMethods2029.jsx'
 import Orbit from './CalculatorOrbit2029.jsx'
 import './calculatorDiamond2029.css'
 import {SectionCrossings} from './RoyalProduct2029.jsx'
-import CalculatorRoyalFront2029 from './CalculatorRoyalFront2029.jsx'
 import CalculatorEqualsPreview2029 from './CalculatorEqualsPreview2029.jsx'
+import CalculatorStructuresArea337 from './CalculatorStructuresArea337.jsx'
+import CalculatorPrivate337 from './CalculatorPrivate337.jsx'
+import CalculatorHall337 from './CalculatorHall337.jsx'
+import CalculatorRoyalFront2029 from './CalculatorRoyalFront2029.jsx'
+import CalculatorTools337,{CalculatorQuickRow337} from './CalculatorTools337.jsx'
+import CalculatorCrown337 from './CalculatorCrown337.jsx'
+import {numberWorldHref} from '../../lib/research/numberWorldMaterial2029.js'
+import {Link} from 'react-router-dom'
+// ZURIEL 24.12.2026: the illuminated page (the approved picture). The method artwork and the engines are the product's own.
+import "../experience2029/royal2029.css";
+import './calculatorIlluminated337.css'
+import './calculatorScroll337.css'
+import {useLeave337} from './calculatorLeave337.js'
 
 
+// The product's own colour families (calculatorDiamond2029.css). קדמי is labelled משולש, so it takes the triangle hue here.
+const famOf=k=>k.startsWith('גדול')?'great':k.includes('משולש')||k==='קדמי'?'tri':k.includes('מסתתר')?'hidden':k.includes('ריבוע')?'square':k.includes('מילוי')?'fill':'base'
+// Two board sizes, chosen by the viewer and kept on the device. A phone starts dense, a wide screen starts roomy.
+const SIZE_KEY='sod2029:calculator-size'
+const SIZE_NAME={dense:'צפוף',wide:'מרווח'}
+const readSize=()=>{
+ try{const saved=localStorage.getItem(SIZE_KEY);if(SIZE_NAME[saved])return saved}catch{}
+ return window.matchMedia('(min-width:720px)').matches?'wide':'dense'
+}
 const fmt=n=>Number(n).toLocaleString('en-US')
 const title=(m,en)=>en?(m==='משולש מילה'?'Word triangle':'Reverse triangle'):m
 function Mask({half,mask}){
@@ -152,6 +173,8 @@ function pendingRows(rows,text){
  }))
 }
 const regular=CLIENT_GEMATRIA_METHODS.find(item=>item.key==='רגיל')
+// The number page's arrays and cuts, read when a method is opened.
+const NumberStructures2029=React.lazy(()=>import('../number2029/NumberStructures2029.jsx'))
 const labelOf=item=>item?.publicLabel||item?.label||item?.displayLabel||item?.methodKey
 const modelOf=item=>({m:item.methodKey,v:item.computedValue})
 const locationOf=node=>{
@@ -161,7 +184,7 @@ const locationOf=node=>{
  return document.scrollingElement
 }
 export default function CalculatorDiamond2029({row,methods,families,quick,selection,initial,inputRef,choose,changeDraft,
-  navigateNumber,changeMode,stage,meaning,connections,onShare,sharing,words,register,ledger,compare,englishBlock,locked,onRaziel,look}){
+  navigateNumber,changeMode,stage,meaning,connections,equals,onShare,sharing,words,register,ledger,compare,englishBlock,locked,onRaziel,look}){
  const [state,setState]=useState(()=>initial||{})
  const patch=next=>setState(old=>({...old,...next}))
  const style=state.style||'classic',classic=style==='classic',room=style==='space'
@@ -184,8 +207,11 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
  const snapshot=()=>({...state,t:draft,m,style,quick,selection:pair?.selection||state.selection,
    scroll:(state.wide?root.current.firstElementChild:locationOf(root.current)).scrollTop,offset:panel.current?.getBoundingClientRect().top})
  useLayoutEffect(()=>{register.current=snapshot;return ()=>{register.current=null}})
+ const leave=useLeave337(snapshot,quick)
  const restore=useRef(initial)
  const [cols,setCols]=useState(3)
+ const [size,setSize]=useState(readSize)
+ const resize=()=>{const next=size==='dense'?'wide':'dense';setSize(next);try{localStorage.setItem(SIZE_KEY,next)}catch{}}
  useLayoutEffect(()=>{
   if(!grid.current)return
   const node=grid.current
@@ -194,7 +220,7 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
   const watcher=new ResizeObserver(measure)
   watcher.observe(node)
   return ()=>watcher.disconnect()
- },[room,info.kind])
+ },[room,info.kind,size])
  useLayoutEffect(()=>{
   if(!restore.current||(!ready&&t)||!root.current)return
   const prior=restore.current
@@ -202,7 +228,12 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
     if(!root.current)return
     const rail=prior.wide?root.current.firstElementChild:locationOf(root.current)
     if(prior.offset!=null&&panel.current)rail.scrollTop+=panel.current.getBoundingClientRect().top-prior.offset
-    else rail.scrollTop=prior.scroll||0
+    else {
+      // The browser's own scroll anchoring moved an exact return by some 50px while the page settled; it is off for that moment only.
+      rail.style.overflowAnchor='none'
+      rail.scrollTop=prior.scroll||0
+      setTimeout(()=>{rail.style.overflowAnchor=''},1500)
+    }
     restore.current=null
   })
   return ()=>cancelAnimationFrame(frame)
@@ -222,7 +253,7 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
  },[state.wide])
  function moveStyle(next){
   if(next==='classic'&&state.fromMethod){undo(state.fromMethod);return}
-  patch({style:next,strip:false,tab:'calc',wide:false,fromMethod:null,pick:false})
+  patch({style:next,strip:false,tab:'calc',wide:false,fromMethod:null,pick:false,tools:false})
  }
  function undo(point){
   restore.current=point
@@ -260,14 +291,27 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
   patch({strip:show,m:key,tab:'calc',selection:null,projection:null,fromMethod:null,fetchCut:false})
  }
  const open=(key=m,value=v,expression=t)=>navigateNumber(expression,key,value,snapshot())
+ const [all,setAll]=useState(false)
+ const [leadSlot,setLeadSlot]=useState(null) // the daily word sits above the search box
+ const shown=current&&visible.indexOf(current)>=12
+ const list=all||shown||family||state.pick?visible:visible.slice(0,12)
  const switcher=<nav className="styles666" aria-label="תצוגת המחשבון">
- {styles.map((key,i)=><button key={key} type="button" aria-pressed={style===key} data-style666={key} onClick={()=>moveStyle(key)}>
- <span aria-hidden="true">{['▦','✧','◇','✧'][i]}</span> {['קלאסי','מרחב','איזון','גילוי'][i]}</button>)}</nav>
+ {styles.filter(key=>key!=='classic').map(key=>{const i=styles.indexOf(key);return <button key={key} type="button" aria-pressed={style===key} data-style666={key} onClick={()=>moveStyle(key)}>
+ <span aria-hidden="true">{['▦','✧','◇','✧'][i]}</span> {['קלאסי','מרחב','איזון','גילוי'][i]}</button>})}</nav>
  const toolkit=<section className="kit666">
- <div className="classicLegend">{switcher}
+ <div className="classicLegend">
+ {!classic&&<button type="button" className="toClassic337" data-style666="classic" onClick={()=>moveStyle('classic')}>▦ קלאסי</button>}
+ <button type="button" className="size337" onClick={resize} aria-label={'גודל התצוגה: '+SIZE_NAME[size]+'. לעבור ל'+SIZE_NAME[size==='dense'?'wide':'dense']}>{SIZE_NAME[size]} ⇄</button>
+ {classic&&<button type="button" className="share337" data-pending={(!!t&&!canonicalSettled&&!row.profile.error)||undefined} data-share-current="true" aria-haspopup="dialog" disabled={!(onShare&&ready)} onClick={onShare||undefined}><NavigationIcon2029 name="share" size={18}/> שיתוף</button>}
+ {classic&&!room&&!family&&!state.pick&&visible.length>12&&<button type="button" className="allMethods337" aria-expanded={all||!!shown} onClick={()=>{if(all||shown){setAll(false);if(shown){patch({strip:false,m:'רגיל'});choose('רגיל')}}else setAll(true)}}>{all||shown?'לצמצם ל־12 שיטות':'עוד '+(visible.length-12)+' שיטות'}</button>}
  <button type="button" className="kitHead" aria-label="פנקס, השוואה ולימוד" onClick={()=>patch({tools:!state.tools})} aria-expanded={!!state.tools}>פנקס {state.tools?'⌃':'⌄'}</button></div>
  {state.pick&&<button className="spacePick337" onClick={()=>patch({pick:false})}>בחרו שיטה לפתיחה במרחב · ביטול</button>}
- {state.tools&&<div className="kitBody">
+ {state.tools&&<div className="kitBody" ref={node=>node&&!node.dataset.shown&&(node.dataset.shown='1',node.scrollIntoView({block:'nearest',behavior:'auto'}))}>
+ {switcher}
+ {!quick&&<div className="kitButtons">
+ <button type="button" disabled={!ready} onClick={()=>open()}>דף המספר{ready?' '+fmt(v):''}</button>
+ <button type="button" onClick={()=>changeMode(snapshot())}>מחשבון בחלונית</button>
+ </div>}
  <label className="filter337"><span>משפחת שיטות</span>
  <select value={family?.key||''} onChange={e=>{
    const group=families.find(g=>g.key===e.target.value)
@@ -291,10 +335,10 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
 
  <button onClick={()=>{enter.current=true;patch({strip:true,tab:'learn',tools:false})}}>בית המדרש · {caption}</button>
  </div>
- {quick&&words}
  {state.ledger&&ledger}{state.duo&&compare}
  </>}
  {state.book?.map(point=><button className="r29-btn" key={point.t+point.m} onClick={()=>undo({...point,book:state.book})}>{point.t} · {point.m}</button>)}
+ {classic&&<p className="hint337">לחיצה על הסמל פותחת את השיטה. לחיצה על המספר פותחת את דף המספר</p>}
  <small>הפנקס זמני עד לרענון. אין שמירה בחשבון.</small>
  </div>}</section>
  const itemOf=item=>({id:item.methodKey,name:labelOf(item),value:item.computedValue,glyph:<MethodSymbol methodKey={item.methodKey}/>})
@@ -303,20 +347,16 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
   enter.current=true
   patch({fromMethod:snapshot(),style:'space',wide:false,tools:false})
  }
+ // back and forward between the methods on the board (fa3f7676): back on the right, forward on the left, and the arrow keys
+ const ring=list.filter(x=>x.computedValue>0), at=ring.findIndex(x=>x.methodKey===m), before=at>0?ring[at-1]:null, after=at<0?null:ring[at+1]||null
+ const step=item=>item?{title:labelOf(item),go:()=>method(item.methodKey)}:undefined
  const details=expanded&&<div key={m} className="slot666">
-  <section className="focus666 inside666" aria-label={caption} ref={panel} tabIndex={-1}
+  <section className="focus666 inside666 crown337" data-fam={famOf(m)} aria-label={caption} ref={panel} tabIndex={-1}
    onKeyDown={event=>{if(event.key==='Escape'){event.stopPropagation();close()}}}>
-    <div className="stripTitle">
-    <button type="button" className="spaceLaunch337" onClick={room?()=>patch({wide:!state.wide}):toSpace}>
-     <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.65" aria-hidden="true"><path d="M2 7V2H7M13 2H18V7M18 13V18H13M7 18H2V13"/></svg>
-     {room?(state.wide?'יציאה ממסך מלא':'מסך מלא'):'פתח במרחב'}
-    </button>
-    <strong><bdi>{t}</bdi> · {caption} <b dir="ltr">{fmt(v)}</b></strong>
-    <button type="button" className="fold666" aria-label="סגירת הפירוט" onClick={close}>×</button>
-   </div>
+    <CalculatorCrown337 methodKey={m} caption={caption} value={v} text={t} before={step(before)} after={step(after)} onClose={close}/>
    <MethodTabs id={id} tab={pane} setTab={tab=>patch({tab})}/>
    <div className="pane666" role="tabpanel" id={id+'-panel'} aria-labelledby={id+'-'+pane}>
-    {pane==='calc'?art:pane==='learn'?meaning:<>{connections}
+    {pane==='calc'?<>{equals}{art}{!pair&&<React.Suspense fallback={null}><NumberStructures2029 key={t+'|'+m} expression={t} methodKey={m} value={v} isWord={(word,sum)=>regular.fn(word)===sum} onWordPage={(word,sum)=>open('רגיל',sum,word)} onTransfer={word=>transfer(word)}/></React.Suspense>}</>:pane==='learn'?meaning:<>{connections}
       {t&&v&&<SectionCrossings key={t+m} choice={{text:t,sourceValue:v}} basis={m} onFollow={transfer}/>}
     </>}
     {cut>0&&<><div className="cutRoutes666">
@@ -330,29 +370,40 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
      <SectionCrossings auto choice={{text:cutWord,sourceValue:cut}} basis="רגיל" onFollow={transfer}/>
      <CalculatorEqualsPreview2029 selection={{...selection,expression:cutWord,methodKey:'רגיל',methodLabel:'רגיל',resultValue:cut}} onOpenExpression={item=>transfer(item.phrase)} onOpenAll={()=>open('רגיל',cut,cutWord)}/>
     </div>}</>}
-    <div className="stripActions">
-     <button onClick={()=>patch({tab:'worlds'})}>שוות</button>
-     <button onClick={()=>navigator.clipboard?.writeText([t,caption,v,cutWord,cut].filter(Boolean).join(' · ')).then(()=>patch({copied:true})).catch(()=>patch({copied:false}))}>{state.copied?'הועתק':'העתק'}</button>
-     <button onClick={()=>open()}>דף המספר</button>
+    <div className="bar337" role="group" aria-label={'פעולות · '+caption}>
+     <div className="ways337">
+      <button type="button" onClick={()=>open()}>דף המספר</button>
+      <CalculatorHall337 expression={t} methodKey={m} label={caption} value={v} point={snapshot} quick={quick}/>
+      <Link to={numberWorldHref({value:v,kind:'findings'})} onClick={event=>leave(event,numberWorldHref({value:v,kind:'findings'}))}>עץ האחד</Link>
+     </div>
+     <div className="tools337">
+      <button type="button" onClick={()=>patch({tab:'worlds'})}>שוות</button>
+      <button type="button" onClick={()=>navigator.clipboard?.writeText([t,caption,v,cutWord,cut].filter(Boolean).join(' · ')).then(()=>patch({copied:true})).catch(()=>patch({copied:false}))}>{state.copied?'הועתק':'העתק'}</button>
+      <button type="button" className="spaceLaunch337" onClick={room?()=>patch({wide:!state.wide}):toSpace}>
+       <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.65" aria-hidden="true"><path d="M2 7V2H7M13 2H18V7M18 13V18H13M7 18H2V13"/></svg>
+       {room?(state.wide?'יציאה ממסך מלא':'מסך מלא'):'פתח במרחב'}
+      </button>
+      <button type="button" className="ai337" disabled={locked} onClick={onRaziel}><RoyalHeading label="בינה מלכותית"/></button>
+     </div>
     </div>
-    <button className="r29-btn ai337" disabled={locked} onClick={onRaziel}><RoyalHeading label="בינה מלכותית"/><small>{cut?cutWord+' · '+cut:caption+' · '+fmt(v)}</small></button>
    </div>
   </section></div>
- const slot=Math.min(visible.length,Math.ceil((visible.findIndex(x=>x.methodKey===m)+1)/cols)*cols)
+ const slot=Math.min(list.length,Math.ceil((list.findIndex(x=>x.methodKey===m)+1)/cols)*cols)
  const gridView=!room&&(!t||info.hebrewApplicable)&&<div className="cp calcMethods">
- {classic&&ready&&!family&&<div className="methodHint337"><span>לחיצה על המספר פותחת את דף המספר</span><span>⌄ פירוט השיטה</span></div>}
+ 
  <div className="sc"><div className="cpm"><div className="chips" ref={grid}>
- {visible.map((item,index)=>{
+ {list.map((item,index)=>{
   const {m:key,v:value}=modelOf(item),label=labelOf(item)
   const available=canonicalSettled&&!item.previewOnly&&value>0
   const on=!!expanded&&key===m
   const base=GADOL_BASE[key]
   const same=base&&!hasSofiot(t)&&value===methods.find(x=>x.methodKey===base)?.computedValue
   return <React.Fragment key={key}>
-   <div className="tile666" data-mark={key===m?'active':'idle'} data-length={label.length>9?'long':'short'}>
+   <div className="tile666" data-pending={(!!t&&!canonicalSettled&&!row.profile.error)||undefined} data-fam={famOf(key)} data-mark={key===m?'active':'idle'} data-length={label.length>9?'long':'short'}>
+    {/* two doors (ZURIEL 25.12.2026): the number opens its page, the seal opens the method itself */}
     <button className="chip" type="button" data-calc-cp="meth" data-m={key} aria-current={key===m} disabled={!available}
-     aria-label={label+(value?' '+fmt(value):'')+' · '+(classic&&!state.pick?'פתיחת דף המספר':'בחירת שיטה')+(same?' · זהה ל'+base:'')}
-     onClick={()=>classic&&!state.pick?open(key,value):method(key)}>
+     aria-label={label+(value?' '+fmt(value):'')+' · '+(state.pick?'בחירת שיטה':'פתיחת דף המספר')+(same?' · זהה ל'+base:'')}
+     onClick={()=>state.pick?method(key):open(key,value)}>
      <span className="mname">{label}</span><b className="mono" dir="ltr">{value?fmt(value):t&&canonicalSettled?'הקשר':'—'}</b>
     </button>
     {same&&available&&<span className="same337" title={'זהה ל'+base}>≡</span>}
@@ -364,37 +415,47 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
    {classic&&index+1===slot&&details}
   </React.Fragment>
  })}
- </div></div></div></div>
+ </div></div></div>
+ </div>
  const names=<div className="samples666">{['אהבה','משיח','David'].map(name=><button type="button" key={name} onClick={()=>edit(name)}>{name}</button>)}</div>
  const en=info.englishApplicable
- return <div className="diamond337" hidden={sharing} style={sharing?{display:"none"}:undefined} id={quick?"calculator-sheet337":"calculator-page337"} ref={root} data-look={look}>
+ const regularValue=canonicalSettled?methods.find(item=>item.methodKey==='רגיל')?.computedValue??null:null
+ return <div data-size337={size} data-word337={t||undefined} data-method337={m} data-value337={v??undefined} className="diamond337" hidden={sharing} style={sharing?{display:"none"}:undefined} id={quick?"calculator-sheet337":"calculator-page337"} ref={root} data-look={look}>
+ {<svg width="0" height="0" aria-hidden="true" style={{position:'absolute'}}><defs><linearGradient id="leaf337" gradientUnits="userSpaceOnUse" x1="4" y1="2" x2="18" y2="22"><stop offset="0" stopColor="#fff6d2"/><stop offset=".45" stopColor="#ffd77d"/><stop offset=".7" stopColor="#d99a35"/><stop offset="1" stopColor="#ffe7a8"/></linearGradient></defs></svg>}
+ {!quick&&<CalculatorTools337 expression={t} methodKey={m} label={caption} value={v} point={snapshot}/>}
  <section className="calc666" data-mode={quick?'drawer':'full'} data-sky="royal" data-style={style} data-wide={state.wide?'yes':'no'} dir="rtl">
  <div className="calcInner">
- {quick?<button className="r29-btn goFull337" onClick={()=>changeMode(snapshot())}>מחשבון מלא</button>:<>
- <CalculatorRoyalFront2029 onDrawer={()=>changeMode(snapshot())} numberLabel="דף המספר" onNumber={ready?()=>open():undefined}/>
- {words}</>}
- {state.prior&&<button className="r29-btn" onClick={()=>undo(state.prior)}>↶ חזרה לחתך · {state.prior.t}</button>}
- {state.fromMethod&&!state.wide&&<button className="backMethod337" onClick={()=>undo(state.fromMethod)}>↶ חזרה לפירוט · {m}</button>}
+ {quick&&<CalculatorQuickRow337 expression={t} methodKey={m} label={caption} value={v} point={snapshot}
+   onFull={()=>changeMode(snapshot())} onShare={onShare&&ready?onShare:null}/>}
+ {!quick&&<CalculatorRoyalFront2029 onDrawer={()=>changeMode(snapshot())} numberLabel="דף המספר" onNumber={ready?()=>open():undefined}/>}
+ {state.prior&&<button className="r29-btn" onClick={()=>undo(state.prior)}><NavigationIcon2029 name="back" size={15}/> חזרה לחתך · {state.prior.t}</button>}
+ {state.fromMethod&&!state.wide&&<button className="backMethod337" onClick={()=>undo(state.fromMethod)}><NavigationIcon2029 name="back" size={15}/> חזרה לפירוט · {m}</button>}
  <div className="board666"><div className="input666">
+ {quick&&classic&&!room&&words&&<div className="lead337" ref={setLeadSlot}/>}
  <section className="jewel666">
  {!classic&&!room&&(style==='revelation'&&ready?<Orbit items={methods.filter(item=>item.computedValue>0).slice(0,6).map(itemOf)} current={m} active={itemOf(current)} open={()=>open()} select={method} animate={look!=='observatory'}/>:<Halo value={v} method={caption} onClick={()=>open()} en={false}/>)}
  <form key="live-input" role="search" onSubmit={e=>{e.preventDefault();if(ready){patch({strip:true,tab:'worlds'});enter.current=true}}}>
- <input ref={input} id={quick?'quick-calculator-pro-input':'calculator-pro-input'} dir="auto" autoComplete="off" spellCheck="false" type="text" maxLength="180" value={draft} onChange={e=>edit(e.target.value)} placeholder="מילה, ביטוי או מספר · English" aria-label="שם, מילה או ביטוי, או מספר"/>
+ <input ref={input} id={quick?'quick-calculator-pro-input':'calculator-pro-input'} dir="auto" placeholder="כתוב מילה, שם או פסוק" autoComplete="off" spellCheck="false" type="text" maxLength="180" value={draft} onChange={e=>edit(e.target.value)} placeholder="מילה, ביטוי או מספר · English" aria-label="שם, מילה או ביטוי, או מספר"/>
  {draft&&<button className="erase666" type="button" aria-label="ניקוי" onClick={()=>{edit('');input.current.focus()}}>×</button>}
  {!classic&&<button className="go666" type="submit" disabled={!ready}>שוות</button>}</form>
  </section>
- {!draft&&<div className="classicNames">{names}</div>}
- {onShare&&ready&&<button type="button" className="calc-share337" data-share-current="true" aria-haspopup="dialog" onClick={onShare}>
- <NavigationIcon2029 name="share" size={18}/> שיתוף · {caption} <bdi>{fmt(v)}</bdi></button>}
- {toolkit}
+ <CalculatorPrivate337/>
+ {!classic&&toolkit}
  {family&&<button className="reset337" onClick={()=>patch({family:''})}>{family.label} · הצג הכול ×</button>}
  {room&&<div className="spaceRail666"><select aria-label="בחירת שיטה במרחב" value={m} onChange={e=>method(e.target.value)}>
  {visible.map(item=><option key={item.methodKey} value={item.methodKey} disabled={!item.computedValue}>{labelOf(item)} · {fmt(item.computedValue)}</option>)}</select></div>}
  {gridView}
+ {classic&&toolkit}
+ {!draft&&<div className="classicNames">{names}</div>}
  {en&&englishBlock}
  <small role="status" className="note666">{row.profile.error?'לא ניתן לאמת את השיטות כעת':canonicalSettled?'לפי מרשם השיטות':t?'חישוב מיידי':''}</small>
  </div>
  {!classic&&details}
  </div></div></section>
+ {/* the word of the day and the research meter stay in view, under the board, in today's colours */}
+ {words&&React.cloneElement(words,{leadSlot:quick&&classic&&!room?leadSlot:undefined})}
+ {/* ZURIEL 26.12.2026: under the calculator, the gate to the research hall (the board above stays as approved). */}
+ {!quick&&!room&&<CalculatorStructuresArea337 expression={t} methodKey={m} label={caption} value={v} point={snapshot} hebrew={info.hebrewApplicable}
+  open={state.structure} onOpen={structure=>patch({structure})} onVerse={verse=>{edit(verse);patch({structure:true})}} canonical={regularValue} locked={locked}/>}
  </div>
 }

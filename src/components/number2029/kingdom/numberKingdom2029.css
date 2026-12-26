@@ -1,0 +1,197 @@
+/* Three מלכות alternatives (ZURIEL 25.12.2026). Each room has its own material and light (design contract §14.17);
+   the actions and their names are the same in all of them. Preview comparison only. */
+
+/* The room keeps its own palette inside itself; the stage below it stays in the site's theme. */
+#root .royal-shell [data-fusion-page] .rf-number[data-nk] {
+  overflow-x: clip;
+
+  /* the stage board lays its old parts in three columns; a room takes the whole board and sets its own */
+  & .rf-board { container: nk-board / inline-size; }
+  & .rf-board > .nk { grid-column: 1 / -1; }
+
+  & .nk {
+    --k-leaf: linear-gradient(180deg, #a96d12 6%, #d9a53c 40%, #7c4600 70%, #c89332 96%);
+    --rf-g: var(--gold); --rf-edge: var(--k-hair); --rf-muted: var(--k-soft); --rf-glass: var(--bg);
+    --rf-pane: var(--k-lift); --rf-mist: var(--k-soft); --rf-purple: #7a46b8;
+    /* the site theme paints every button on this page with --panel/--line/--fg; inside the room those are the room's own */
+    --panel: transparent; --line: var(--k-hair);
+    margin-inline: -10px; padding: 12px 10px 16px; border-radius: 18px; background: var(--bg); color: var(--fg);
+  }
+  & .nk-scroll { --fg: #161c48; --bg: #fbf6e9; --gold: #8d4f00; --k-soft: #55536c; --k-lift: #fffdf7; --k-hair: #8d4f0033; }
+  & .nk-crown { --fg: #fff8e8; --bg: #0a132b; --gold: #f0c468; --k-soft: #c2cbe4; --k-lift: #122046; --k-hair: #e8b95c40; --rf-purple: #c8a4ff;
+    --k-leaf: linear-gradient(180deg, #fff7dc 8%, #ffdf95 45%, #d39638 68%, #ffe7ab 92%); }
+  & .nk.nk-crown { background: radial-gradient(90% 420px at 50% 200px, #2a3f8f 0%, transparent 72%), radial-gradient(70% 300px at 100% 0, #4a2a78 0%, transparent 70%), var(--bg); }
+  & .nk-tree { --fg: #173226; --bg: #eef4ea; --gold: #855400; --k-soft: #4c6253; --k-lift: #fbfdf8; --k-hair: #3f6b4a36; }
+  & .nk.nk-tree { background: radial-gradient(80% 380px at 50% 0, #fdf3cf 0%, transparent 75%), linear-gradient(180deg, #e3efe6, #f4f6ea 520px, var(--bg)); }
+
+  & .nk [data-fam=base] { --fam: #81e5f5; --jewel: #1c4f9e; --ink-fam: #0d4677; }
+  & .nk [data-fam=fill] { --fam: #65d6c2; --jewel: #0d7360; --ink-fam: #0b5a4b; }
+  & .nk [data-fam=square] { --fam: #eea9bc; --jewel: #9c2856; --ink-fam: #8a1f49; }
+  & .nk [data-fam=hidden] { --fam: #c3a9ef; --jewel: #5c3aa0; --ink-fam: #4c2d8a; }
+  & .nk [data-fam=tri] { --fam: #9fbafa; --jewel: #35509f; --ink-fam: #273f86; }
+  & .nk [data-fam=great] { --fam: #f3c47e; --jewel: #9a6010; --ink-fam: #744709; }
+  & .nk.nk-crown [data-fam] { --ink-fam: var(--fam); }
+
+  & .nk { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+  & .nk > * { min-width: 0; }
+  & .nk :is(button, a, input) { background: transparent; border: 0; box-shadow: none; }
+  & :where(.nk) :is(button, a, input) { border-radius: 0; padding: 0; text-decoration: none; }
+  & .nk button { cursor: pointer; min-height: 44px; }
+  & .nk :is(.nk-link, .nk-active-acts button, .nk-search button, .nk-tools :is(button, select), .nk-ident button:last-child) { --fg: var(--gold); }
+  & .nk :is(.nk-facets button, .nk-sub button) { --fg: var(--k-soft); --line: transparent; }
+  & .nk input { --panel: var(--k-lift); }
+  & .nk-head { text-align: center; }
+  & .nk-note { color: var(--k-soft); padding: 14px 0; text-align: center; }
+  & .nk h4 { margin: 14px 0 2px; font-size: 14px; font-weight: 700; color: var(--gold); }
+  & .nk-link { display: block; width: 100%; min-height: 44px; padding: 11px 2px; text-align: right; color: var(--gold); font-weight: 600; }
+  & .nk-ident { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; padding: 0; }
+  & .nk-ident button { padding: 4px 2px; border-bottom: 1px solid var(--k-hair); color: var(--fg); }
+  & .nk-ident b { font-size: 19px; color: var(--fg); }
+  & .nk-ident small { display: inline; color: var(--gold); }
+  & .nk-pulse { text-align: center; }
+  & .nk :is(.rf-signals b, .rg29-words bdi) { color: var(--fg); }
+  & .nk-search form { display: flex; gap: 8px; border-bottom: 1px solid var(--k-hair); }
+  & .nk-search input { flex: 1; min-height: 44px; font-size: 16px; color: var(--fg); }
+  & .nk-search form button { color: var(--gold); font-weight: 700; padding: 0 10px; }
+  & .nk-search .rf-back { color: var(--gold); min-height: 44px; font-size: 14px; }
+  & .rf-intelligence { margin: 0; }
+  & :is(.nk-scroll, .nk-tree) .rf-intelligence { background: var(--k-lift); border: 1px solid var(--k-hair); }
+  & :is(.nk-scroll, .nk-tree) .rf-intelligence::before, & :is(.nk-scroll, .nk-tree) .rf-intelligence::after { display: none; }
+  & :is(.nk-scroll, .nk-tree) .rf-intelligence :is(.rf-ai-header, .rf-ai-header small, .rf-ai-header span) { color: var(--fg); }
+
+  /* ——— the shared window ——— */
+  & .nk-window { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  & .nk-window > * { min-width: 0; }
+  & .nk-method { display: grid; justify-items: center; align-content: start; gap: 1px; min-height: 66px; text-align: center; color: var(--fg); font-size: 13px; line-height: 1.15; }
+  & .nk-gem { display: grid; place-items: center; color: var(--ink-fam); }
+  & .nk-gem svg { width: 100%; height: 100%; color: inherit; margin: 0; }
+  & .nk-method-name { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  & .nk-method b { color: var(--ink-fam); font-size: 15px; font-variant-numeric: tabular-nums; }
+
+  & .nk-active { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px 12px; padding: 8px 0 4px; border-top: 1px solid var(--k-hair); }
+  & .nk-active small { display: inline; color: var(--k-soft); font-size: 13px; }
+  & .nk-active-text b { color: var(--fg); font-size: 17px; }
+  & .nk-active strong { font-size: 32px; line-height: 1; color: var(--ink-fam); font-variant-numeric: tabular-nums; }
+  & .nk-active-acts { display: inline-flex; gap: 14px; }
+  & .nk-active-acts button { color: var(--gold); font-weight: 700; font-size: 14px; }
+  & .nk-anchor { flex-basis: 100%; text-align: center; }
+
+  & .nk-facets { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--k-hair); }
+  & .nk-facets button { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px; padding: 0 10px; white-space: nowrap; color: var(--k-soft); border-bottom: 3px solid transparent; font-size: 15px; }
+  & .nk-facets button[aria-pressed=true] { color: var(--fg); font-weight: 700; border-bottom-color: var(--gold); }
+  & .nk-facets b { font-size: 11px; color: var(--gold); font-variant-numeric: tabular-nums; }
+
+  /* a fixed height: a category changes inside the window and the page does not grow */
+  & .nk-view { height: clamp(360px, 54vh, 470px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 2px 2px 26px;
+    mask-image: linear-gradient(180deg, #000 calc(100% - 26px), transparent); }
+  & .nk-sub { display: flex; flex-wrap: wrap; gap: 0 16px; }
+  & .nk-sub button { min-height: 40px; color: var(--k-soft); font-size: 14px; }
+  & .nk-sub button[aria-pressed=true] { color: var(--fg); font-weight: 700; text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 7px; }
+  & .nk-sub button:disabled { opacity: .45; }
+  & .nk-sub b { font-size: 11px; }
+  & .nk-filter { width: 100%; min-height: 40px; border-bottom: 1px solid var(--k-hair); color: var(--fg); font-size: 16px; }
+  & .nk-rows { list-style: none; margin: 0; padding: 0; }
+  & .nk-rows li { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--k-hair); }
+  & .nk-rows li > :is(button, a, span:first-child) { flex: 1; display: block; min-width: 0; min-height: 46px; padding: 9px 2px; text-align: right; color: var(--fg); }
+  & .nk-rows li b { display: block; color: var(--fg); font-weight: 600; font-size: 17px; line-height: 1.35; overflow-wrap: anywhere; }
+  & .nk-rows li small { font-size: 13px; }
+  & .nk-rows .nk-val { flex: 0 1 auto; max-width: 42%; font-size: 12px; color: var(--gold); text-align: left; }
+  & .nk-phrases li > button:first-child { font-size: 18px; font-weight: 600; }
+  & .nk-phrases button[aria-pressed=true] { color: var(--gold); }
+  & .nk-thumbs li > a { display: flex; align-items: center; gap: 10px; }
+  & .nk-thumbs img { width: 56px; height: 42px; object-fit: cover; }
+  & .nk-strip { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0; scrollbar-width: none; }
+  & .nk-strip a { flex: 0 0 auto; }
+  & .nk-strip img { width: 96px; height: 96px; object-fit: cover; border-radius: 10px; display: block; }
+  & .nk-raziel p { text-align: center; color: var(--fg); }
+  & .nk-raziel .nk-primary { --fg: #fff; display: block; width: 100%; min-height: 48px; margin-block: 8px; border-radius: 999px; background: linear-gradient(135deg, #6d3bb5, #4a2a86); color: #fff; font-weight: 700; }
+  & .nk-raziel .nk-link { text-align: center; }
+  & .nk-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 14px; border-top: 1px solid var(--k-hair); }
+  & .nk-tools :is(.rf-lenses, .rf-ops) { display: contents; }
+  & .nk-tools :is(button, select) { min-height: 44px; width: auto; color: var(--gold); font-size: 14px; font-weight: 600; background: transparent; border: 0; padding: 0; }
+
+  /* ——— 1 · מגילת המספר ——— */
+  & .nk-scroll .nk-head { position: relative; padding: 4px 0 8px; }
+  & .nk-scroll .nk-head::after { content: ''; display: block; height: 9px; margin: 4px auto 0; max-width: 300px; border-block: 1px solid var(--gold); opacity: .5; }
+  & .nk-illum { margin: 0; font-size: clamp(76px, calc(86vw / max(var(--digits), 3)), 136px); line-height: 1.02; font-weight: 800; letter-spacing: -.01em; direction: ltr;
+    background: var(--k-leaf); background-clip: text; -webkit-background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 #fff) drop-shadow(0 3px 6px #8d4f0033); }
+  & .nk-scroll .nk-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 2px solid var(--gold); }
+  & .nk-scroll .nk-method { padding: 7px 2px; border-bottom: 1px solid var(--k-hair); }
+  & .nk-scroll .nk-method:not(:nth-child(3n)) { border-inline-end: 1px solid var(--k-hair); }
+  & .nk-scroll .nk-method[aria-pressed=true] { background: var(--jewel); color: #fff8e8; }
+  & .nk-scroll .nk-method[aria-pressed=true] :is(.nk-gem, b) { color: #ffe2a2; }
+  & .nk .nk-more { text-align: center; }
+  & .nk-rest { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 0; padding-block: 8px; }
+  & .nk-rest .nk-method[aria-pressed=true] { background: var(--jewel); color: #fff8e8; border-radius: 12px; }
+  & .nk-rest .nk-method[aria-pressed=true] :is(.nk-gem, b) { color: #ffe2a2; }
+  & .nk-scroll .nk-facets button { font-size: 16px; }
+  & .nk-scroll .nk-view { background: linear-gradient(90deg, #8d4f000d, transparent 9% 91%, #8d4f000d); padding-inline: 10px; }
+
+  /* ——— 2 · כתר המספר ——— */
+  & .nk-dial { perspective: 900px; max-width: 440px; margin: 0 auto; }
+  & .nk-disc { container-type: inline-size; position: relative; width: 100%; aspect-ratio: 1; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style: preserve-3d; transition: transform .3s ease-out; }
+  & .nk-orbits { position: absolute; inset: 0; width: 100%; height: 100%; stroke: #e8b95c66; stroke-width: 1; }
+  & .nk-orbits .nk-spin { transform-origin: 200px 200px; animation: nk-turn 90s linear infinite; stroke: #e8b95c80; }
+  & .nk-orbits .nk-spin.back { animation-direction: reverse; animation-duration: 140s; }
+  & .nk-orbits .nk-crownmark { fill: #f0c46822; stroke: #f0c468; }
+  & .nk .nk-jewel { --r: 41cqw; position: absolute; left: 50%; top: 50%; width: 58px; min-height: 0; margin: -28px 0 0 -29px; font-size: 10.5px; z-index: 1;
+    transform: rotate(var(--a)) translateY(calc(var(--r) * -1)) rotate(calc(var(--a) * -1)); transition: transform .65s cubic-bezier(.3, .8, .2, 1); }
+  & .nk .nk-jewel.inner { --r: 26.5cqw; }
+  & .nk-jewel .nk-gem { border-radius: 50%; padding: 4px; box-sizing: border-box; color: var(--fam); background: radial-gradient(circle at 35% 28%, color-mix(in srgb, var(--jewel) 70%, #fff), var(--jewel) 55%, #060b1c);
+    box-shadow: 0 0 0 1px #e8b95c99, 0 6px 14px #0008; }
+  & .nk-jewel .nk-method-name { max-width: 66px; color: var(--k-soft); }
+  & .nk-jewel b { font-size: 11px; color: var(--fam); }
+  & .nk .nk-jewel[aria-pressed=true] { z-index: 2; }
+  & .nk-jewel[aria-pressed=true] .nk-gem { transform: scale(1.34); box-shadow: 0 0 0 2px #ffe2a2, 0 0 22px 4px color-mix(in srgb, var(--fam) 70%, transparent); }
+  & .nk-jewel[aria-pressed=true] :is(.nk-method-name, b) { color: #fff8e8; margin-top: 4px; font-weight: 700; }
+  & .nk-center { position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%); width: 34cqw; display: grid; justify-items: center; gap: 2px; text-align: center; pointer-events: none; }
+  & .nk-center small { font-size: 11px; color: var(--k-soft); }
+  & .nk-center h1 { margin: 0; font-size: min(17cqw, calc(52cqw / max(var(--digits), 3))); line-height: 1; font-weight: 800; direction: ltr;
+    background: var(--k-leaf); background-clip: text; -webkit-background-clip: text; color: transparent; filter: drop-shadow(0 4px 10px #0009); }
+  & .nk-center span { font-size: 11px; color: var(--fam); line-height: 1.2; }
+  & .nk-center span b { color: var(--fam); font-size: 13px; }
+  & .nk-crown .nk-facets button[aria-pressed=true] { border-radius: 14px 14px 0 0; background: linear-gradient(180deg, transparent, #f0c46826); }
+
+  /* ——— 3 · עץ המספר החי ——— */
+  & .nk-canopy { position: relative; }
+  & .nk-canopy > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  & .nk-canopy > svg path { stroke: #6d8f6c; stroke-opacity: .28; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+  & .nk-canopy > svg path.live { stroke: #c08a1e; stroke-opacity: 1; stroke-width: 3; stroke-dasharray: 100; animation: nk-sap .8s ease-out both; }
+  & .nk .nk-fruit { position: absolute; transform: translateX(-50%); min-height: 0; padding-inline: 2px; }
+  & .nk-fruit .nk-gem { border-radius: 50% 50% 50% 8px; padding: 5px; box-sizing: border-box; background: var(--k-lift); box-shadow: 0 0 0 1px var(--k-hair), 0 4px 10px #17322622; }
+  & .nk-fruit :is(.nk-method-name, b) { padding-inline: 3px; background: #eef4eacc; }
+  & .nk-fruit[aria-pressed=true] .nk-gem { background: var(--jewel); color: #ffe2a2; transform: scale(1.2); box-shadow: 0 0 0 2px #c08a1e, 0 0 18px 3px #e8b95c99; }
+  & .nk-fruit[aria-pressed=true] :is(.nk-method-name, b) { margin-top: 3px; font-weight: 800; }
+  & .nk-root { text-align: center; margin-top: -4px; }
+  & .nk-root h1 { display: inline-block; margin: 0; padding: 2px 28px 0; font-size: clamp(56px, calc(64vw / max(var(--digits), 3)), 104px); line-height: 1.04; font-weight: 800; direction: ltr;
+    background: var(--k-leaf); background-clip: text; -webkit-background-clip: text; color: transparent; }
+  & .nk-root svg { display: block; width: min(100%, 320px); margin: -2px auto 2px; stroke: #6b4a22; stroke-width: 1.6; stroke-linecap: round; opacity: .65; }
+  & .nk-limbs { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 8px; height: clamp(404px, 56vh, 480px); }
+  & .nk-limbs .nk-view { height: 100%; box-sizing: border-box; }
+  & .nk-facets.vertical { flex-direction: column; gap: 0; overflow: visible; border: 0; border-inline-end: 3px solid #6b4a2266; border-radius: 2px; }
+  & .nk-facets.vertical button { flex: 1; justify-content: space-between; min-height: 0; padding: 0 0 0 4px; border: 0; font-size: 13px; white-space: normal; text-align: right; position: relative; }
+  & .nk-facets.vertical button::after { --ink337-15:#6d8f6c; content: ''; position: absolute; inset-inline-end: -3px; top: 50%; width: 9px; height: 9px; translate: -50% -50%; opacity: .5; }
+  & .nk-facets.vertical button[aria-pressed=true] { background: linear-gradient(270deg, transparent, #c08a1e22); border-radius: 12px 0 0 12px; }
+  & .nk-facets.vertical button[aria-pressed=true]::after { background: #c08a1e; width: 15px; height: 15px; opacity: 1; }
+  & .nk-tree .nk-rows li::before { content: ''; flex: 0 0 auto; width: 8px; height: 8px; border-radius: 100% 0 100% 0; background: #4f8a55; }
+
+  @container nk-board (min-width: 800px) {
+    & .nk-scroll, & .nk-crown { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); column-gap: 28px; grid-template-rows: auto auto auto 1fr; }
+    & .nk-scroll > :is(.nk-head, .nk-pulse, .rf-intelligence, .nk-search), & .nk-crown > :is(.nk-head, .nk-pulse, .rf-intelligence, .nk-search) { grid-column: 1; }
+    & .nk-scroll > .nk-window, & .nk-crown > .nk-window { grid-column: 2; grid-row: 1 / span 4; }
+    & .nk-scroll .nk-grid:not(.nk-rest) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    & .nk-scroll .nk-method:not(:nth-child(3n)) { border-inline-end: 0; }
+    & .nk-scroll .nk-method:not(:nth-child(4n)) { border-inline-end: 1px solid var(--k-hair); }
+    & .nk-scroll .nk-view, & .nk-crown .nk-view { height: 470px; }
+    & .nk-tree { width: 100%; max-width: 940px; justify-self: center; margin-inline: 0; }
+    & .nk-limbs { grid-template-columns: 170px minmax(0, 1fr); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & .nk *, & .nk *::before { animation: none !important; transition: none !important; }
+    & .nk-disc { transform: none; }
+  }
+}
+
+@keyframes nk-turn { to { transform: rotate(360deg); } }
+@keyframes nk-sap { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }

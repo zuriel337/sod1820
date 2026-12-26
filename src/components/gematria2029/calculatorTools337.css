@@ -1,0 +1,48 @@
+/* One open gold row above the calculator: no box, one line, it slides sideways on a phone. The height is held before the hall's list arrives. */
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .tools337bar { margin: 0 0 8px; min-width: 0; }
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .tools337row {
+  display: flex; gap: 4px; height: 48px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; align-items: stretch; border-block-end: 1px solid #d9a63a80;
+}
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .tools337row > button {
+  flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px !important; margin: 0;
+  color: #f6e7bd !important; font: 600 15px/1.2 Rubik, sans-serif !important; white-space: nowrap;
+}
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .tools337row > button svg { color: #e8b84b; }
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .tools337row > button.write337 { color: #ffd77d !important; border-inline-end: 1px solid #d9a63a80 !important; font-weight: 800 !important; }
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .tools337row > button:focus-visible { outline: 3px solid #ffd77d !important; outline-offset: -3px; }
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .tools337bar p { margin: 6px 0 0; font-size: 14px; color: #f6e7bd; }
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .tools337bar p a { color: #ffd77d; min-height: 44px; display: inline-flex; align-items: center; }
+html[data-theme="light"]:not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .tools337row > button { color: #4a3208 !important; }
+/* on a phone the row slides; its far edge fades to say there is more */
+@media (max-width: 700px) {
+  html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .tools337row { -webkit-mask-image: linear-gradient(to left, #000 88%, transparent); mask-image: linear-gradient(to left, #000 88%, transparent); }
+}
+/* on a computer all seven stand in one line */
+@media (min-width: 701px) {
+  html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .tools337row { gap: 0; justify-content: space-between; }
+  html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .tools337row > button { padding: 0 5px !important; gap: 4px; font-size: 14px !important; }
+}
+
+/* The quick calculator's row: five equal places, icon above word, one thin gold line. No boxes. */
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root #calculator-sheet337 .tools337bar.is-quick { margin: 0 0 8px; min-width: 0; }
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root #calculator-sheet337 .quick337row {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; border-block-end: 1px solid #d9a63a80; padding-block-end: 4px;
+}
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root #calculator-sheet337 .quick337row > button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 48px; margin: 0; padding: 2px 0 !important;
+  color: #ffdc99 !important; font: 700 13px/1.2 Rubik, sans-serif !important; white-space: nowrap; cursor: pointer;
+}
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root #calculator-sheet337 .quick337row > button svg { color: #e8b84b; }
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root #calculator-sheet337 .quick337row > button:disabled { opacity: .45; cursor: default; }
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root #calculator-sheet337 .quick337row > button:not(:disabled):hover { background: #e8b84b1f !important; }
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root #calculator-sheet337 .quick337row > button:focus-visible { outline: 3px solid #ffd77d !important; outline-offset: -3px; }
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root #calculator-sheet337 .tools337bar.is-quick p { margin: 6px 0 0; font-size: 14px; color: #f6e7bd; }
+
+/* The community's line under the tools: one low row, no box. Its height is held before the figure arrives. */
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .tools337bar p.community337 { height: 44px; margin: 0; display: flex; justify-content: center; overflow: hidden; }
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .community337 span { color: #f6e7bd; font: 500 14px/1.2 Rubik, sans-serif; }
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .community337 svg { width: 60px; height: 20px; flex: none; fill: #e8b84b; }
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .community337 strong { color: #ffd77d; font-weight: 800; }
+html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .community337 i { font-style: normal; }
+/* on a phone the community's part of the line is its figure alone */
+@media (max-width: 700px) { html:not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell #calculator-page337 .community337 :is(svg, i) { display: none; } }

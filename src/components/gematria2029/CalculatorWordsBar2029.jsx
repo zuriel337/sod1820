@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { getWallRecent } from "../../lib/supabaseApi2029.js";
 import { isReadable } from "../../lib/nameMask.js";
 import { dailyWordFor } from "../../lib/dailyWord.js";
@@ -13,7 +14,7 @@ const MAX_VISITOR_WORDS = 8;
 
 const fmt = (value) => Number.isFinite(Number(value)) ? Number(value).toLocaleString("en-US") : "";
 
-export default function CalculatorWordsBar2029({ onPick, currentExpression = "", trailing = null }) {
+export default function CalculatorWordsBar2029({ onPick, currentExpression = "", trailing = null, leadSlot, showDaily = true }) {
   const [rows, setRows] = useState([]);
 
   useEffect(() => {
@@ -53,9 +54,12 @@ export default function CalculatorWordsBar2029({ onPick, currentExpression = "",
     </button>
   );
 
+  // ZURIEL 26.12.2026: the full calculator carries no word of the day; its figures stand on one line at its head.
+  const lead = !showDaily ? null : trailing ? <div className="sod29-calcpro-words-lead">{dailyButton}{trailing}</div> : dailyButton;
+
   return (
     <section className="sod29-calcpro-words" aria-label="מילים להתחלה" data-words-bar>
-      {trailing ? <div className="sod29-calcpro-words-lead">{dailyButton}{trailing}</div> : dailyButton}
+      {leadSlot === undefined ? lead : leadSlot ? createPortal(<div className="sod29-calcpro-words">{lead}</div>, leadSlot) : null}
       {visitor.length ? (
         <div className="sod29-calcpro-word-live" role="list" aria-label="מילים שגולשים חישבו לאחרונה">
           <span className="sod29-calcpro-word-live-label">חישבו לאחרונה</span>

@@ -1,0 +1,8 @@
+/* Under the calculator (ZURIEL 26.12.2026): the gate to the hall, then the verses; open ground, the palette's roles, no box.
+   Its place is reserved so nothing below moves when the gate arrives. */
+.structures337 { --s-ink: var(--s29-ink); --s-soft: var(--s29-muted); --s-gold: var(--s29-brand-gold); --s-leaf: var(--s29-brand-gold); --s-hair: color-mix(in srgb, var(--s29-brand-gold) 30%, transparent);
+  display: grid; gap: 14px; justify-items: center; inline-size: min(100%, 800px); margin: 14px auto 10px; padding: 16px 8px 6px; min-block-size: 420px; align-content: start;
+  text-align: center; color: var(--s29-ink); font-family: var(--s29-font-ui, Rubik), sans-serif; border-block-start: 1px solid var(--s-hair); }
+.structures337 > .verses337 { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; font-size: 14px; color: var(--s29-muted); }
+.structures337 > .verses337 > span { flex-basis: 100%; }
+.structures337wait { margin: 0; color: var(--s29-muted); }
