@@ -4,8 +4,8 @@
 // WALL: examples. They are expressions that the site itself published, never something a person typed. The site has no search that was made under a public notice, so there is nothing real to show.
 const N = (n, marks, all, first, prev, topics, tree, ciphers) => ({ n, marks, all, first, prev, topics, tree, ciphers });
 export const REALITY_ANSWER = Object.freeze({ version: 1, through: "2026-12-26", days: 90, rivers: [14, 16, 45], numbers: [
-  N(14, "1224d1 1216d1 1102d1 1001d1 1001f1", 222, "2019-03-01", "2026-09-08", 3, 0, 1),
-  N(16, "1216d1 1214d1", 25, "2018-04-01", "2025-03-01", 1, 0, 0),
+  N(14, "1216d1a1 1102d1a1 1001d1a1 1001f1", 276, "2015-12-01", "2026-08-27", 3, 0, 1),
+  N(16, "1216d1a1 1214d1a1 1102d1", 106, "2015-11-01", "2025-09-01", 1, 0, 0),
   N(787, "1026f1a1 1019f2a1 1018f2a1 1016f4a4 1015f2a1 1010f1 1008f1 1004f1a1 1002f1a1 0930f6a5", 19, "2026-09-10", "2026-09-26", 0, 1, 0),
   N(620, "1020f1a1 1018f1 1017f2a1 1015f1a1 1013f1a1", 20, "2026-07-10", "2026-09-24", 1, 2, 0),
   N(1073, "1015f1 1013f1a1 1004f2a2 1003f1a1 1002f3a3", 5, "2026-10-02", null, 0, 1, 0),

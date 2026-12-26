@@ -7,6 +7,7 @@ import { useGaugeFacts } from "./useGaugeFacts2029.js";
 import { israelHour } from "./RoyalGaugeTop2029.jsx";
 import CanonicalProgress from "../CanonicalProgress.jsx";
 import { AwakeRows } from "./Awake2029.jsx";
+import NumberNews337 from "../palacePulse337/NumberNews337.jsx";
 import { SearchWall337 } from "./SearchWall337.jsx";
 import { gaugeNote, gaugeSentence, he } from "./gaugeModels2029.js";
 import { evaluateS4Capability } from "../../lib/spatial/gpuCapability.js";
@@ -52,10 +53,18 @@ export default function StatsBoard2029({ readers, onState = null }) {
   const three = Boolean(f.findings) && evaluateS4Capability().ok, stages = <RoyalGauge2029 form="stages" facts={f} />;
   return <div className="rg29 sb337">
     {f.awake ? <section className="sb337-band is-lead" aria-labelledby="sb337-awake">
-      <h2 id="sb337-awake">דופק המציאות<small>המספרים שמתעוררים עכשיו באירועים, בצפנים ובמחקר</small></h2>
+      <h2 id="sb337-awake">דופק המציאות<small>המספרים שחוזרים עכשיו באירועים ובתיעודים</small></h2>
       <AwakeRows awake={f.awake} />
       <Doors><Link to="/reality">לזרם המציאות</Link><Link to="/world">לעולם ולעץ</Link></Doors>
     </section> : null}
+    {f.awake?.rising.length ? <section className="sb337-band" aria-labelledby="sb337-rising">
+      <h2 id="sb337-rising">עולים במחקר<small>מחקרים וצפנים, בנפרד מדופק המציאות</small></h2>
+      <AwakeRows awake={f.awake} rising first={4} />
+    </section> : null}
+    <section className="sb337-band" aria-labelledby="sb337-news">
+      <h2 id="sb337-news">חידוש מספרי מאומת<small>גימטריות מההודעות הציבוריות שהמנוע אימת, ועוד אינן ממצא</small></h2>
+      <NumberNews337 />
+    </section>
     {f.wall ? <section className="sb337-band" id="wall" aria-labelledby="sb337-wall">
       <h2 id="sb337-wall">קיר החיפושים החיים<small>מה מחפשים עכשיו בארמון</small></h2>
       <SearchWall337 wall={f.wall} />
