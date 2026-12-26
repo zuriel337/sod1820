@@ -12,6 +12,7 @@ const server = createServer((req, res) => { const path = decodeURIComponent(new 
   res.writeHead(200, { "content-type": TYPE[".html"], "cache-control": "no-store" }); res.end(page0); });
 await new Promise(done => server.listen(4180, "127.0.0.1", done));
 const ROOMS = { home: "/", hall: "/heichal", number: "/number/1820", calculator: "/gematria", code: "/code", world: "/world", topic: "/topic/1237", books: "/books", community: "/community", stats: "/stats", posts: "/posts", post: "/post/flydubai-fz1073-363-14000-remzei-geula", geula: "/or-geula", gallery: "/gallery", timeline: "/timeline", contact: "/contact" };
+const OVERRULED = readFileSync(new URL("./essence-preview-overruled.js", import.meta.url), "utf8").replace(/^\/\/.*\n/, "");
 const VIEWS = [["dark", 390, 844], ["dark", 1440, 900], ["parchment", 390, 844], ["light", 390, 844], ["parchment", 1440, 900], ["light", 1440, 900]];
 // The words of every part whose paint changed, measured on the real pixels behind them, in both looks: the darkest and the brightest tenth of the ground against the colour of the words.
 const lin = v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4, lum = ([r, g, b]) => .2126 * lin(r) + .7152 * lin(g) + .0722 * lin(b), ratio = (a, b) => (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
@@ -52,6 +53,7 @@ async function one({ view: [light, width, height], name, path }) {
       const displaced = [...stands].flatMap(([el, now]) => { const was = stood.get(el); return was && zero.get(el)?.[1] === before.get(el)[1] ? was.map((at, i) => at && at !== now[i] ? `${name(el)}${i ? "::after" : "::before"} ${at} > ${now[i] || "gone"}` : "").filter(Boolean) : []; });
       return { displaced: [...new Set(displaced)].slice(0, 8), room: document.querySelector(".sod29-root").dataset.room, art: document.querySelector(".sod29-root").dataset.royalArt, painted: Object.fromEntries(count), frame: painted.filter(([el]) => frame(el)).map(([el]) => name(el)).slice(0, 5), moved: moved.filter(([el]) => !moved.some(([up]) => up !== el && el.contains(up))).map(([el]) => `${name(el)} ${before.get(el)[1]}>${after.get(el)[1]}`).slice(0, 6), high: document.documentElement.scrollHeight }; });
     const reader = await context.newPage(), was = await words(page, reader, "today"), is = await words(page, reader, "essence"); await reader.close(); await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    got.overruled = await page.evaluate(`(${OVERRULED})()`);
     got.words = Object.keys(is).length; got.weak = Object.entries(is).filter(([, [now, need]]) => now < need).map(([key, [now, need]]) => `${key} ${was[key]?.[0] ?? "?"}>${now} (${need})`);
     const high = Math.min(got.high, width < 800 ? 5200 : 3600);
     await page.setViewportSize({ width, height: high }); await page.waitForTimeout(900);
