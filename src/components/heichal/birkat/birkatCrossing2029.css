@@ -1,0 +1,40 @@
+/* The priestly blessing: sapphire stones for the frame, gold for the heart, in the shared colours of the palace. No box around it. */
+.bk{--bk-ink:var(--lab-ink,var(--s29-ink));--bk-gold:var(--royal-gold,var(--s29-brand-gold));--bk-blue:var(--s29-brand-sapphire,#1957d9);
+  display:grid;justify-items:center;gap:10px;inline-size:min(100%,620px);margin:0 auto;padding:6px 0 10px;color:var(--bk-ink);text-align:center;direction:rtl}
+.bk header{display:grid;gap:2px}.bk h2{margin:0!important;font:700 1.45rem/1.3 var(--s29-font-ui,Rubik),sans-serif;color:var(--bk-gold)}.bk p{margin:0}
+.bk header p,.bk-say{max-inline-size:34em;font:400 1rem/1.55 var(--s29-font-ui,Rubik),sans-serif;color:var(--bk-ink)}
+.bk-stage{container-type:inline-size;position:relative;inline-size:100%;aspect-ratio:100/76;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.bk-stage[data-turning]{cursor:grabbing}
+.bk-stage::before{content:"";position:absolute;inset:auto 4% 1%;block-size:16%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--bk-gold) 34%,transparent),transparent)}
+.bk-solid{--w:16.6cqw;--h:12.4cqw;--d:9cqw;--gap:.7cqw;position:absolute;inset:0;transform-style:preserve-3d;transform:perspective(170cqw) rotateX(var(--bk-x,-9deg)) rotateY(var(--bk-y,11deg));transition:transform .5s ease}
+[data-turning]>.bk-solid{transition:none}
+html #root#root#root .bk-stone{all:unset;--face:linear-gradient(165deg,color-mix(in srgb,var(--bk-blue) 72%,white),var(--bk-blue) 46%,color-mix(in srgb,var(--bk-blue) 74%,black));--side:color-mix(in srgb,var(--bk-blue) 52%,black);--lid:color-mix(in srgb,var(--bk-blue) 62%,white);--edge:color-mix(in srgb,var(--bk-blue) 30%,white);--out:0px;--drop:0px;
+  box-sizing:border-box;position:absolute;inset-block-start:calc(5cqw + var(--row)*(var(--h) + var(--gap)));left:calc(50cqw - var(--w)/2 - var(--at)*(var(--w) + var(--gap)));inline-size:var(--w);block-size:var(--h);
+  display:grid;place-content:center;gap:.4cqw;text-align:center;cursor:pointer;color:#fff!important;background:var(--face);border-radius:2px;box-shadow:inset 0 0 0 1px var(--edge),inset 0 1.2cqw 1.6cqw -1.2cqw #fff;
+  transform-style:preserve-3d;transform:translate3d(0,var(--drop),var(--out));transition:transform .9s cubic-bezier(.2,.75,.2,1),opacity .6s ease}
+html #root#root#root .bk-stone[data-heart]{--face:linear-gradient(180deg,#ffe3a0,#f2c868 46%,#d9a441);--side:#8a5d17;--lid:#fff0c4;--edge:#fff3cf;color:#1a1440!important}
+.bk-stone::before,.bk-stone::after,.bk-stone>i{content:"";position:absolute}
+.bk-stone::before{inset:0 0 auto;block-size:var(--d);background:var(--lid);transform-origin:50% 0;transform:rotateX(-90deg)}
+.bk-stone::after,.bk-stone>i{inset-block:0;inline-size:var(--d);background:var(--side)}
+.bk-stone::after{left:0;transform-origin:0 50%;transform:rotateY(90deg)}
+.bk-stone>i{right:0;transform-origin:100% 50%;transform:rotateY(-90deg)}
+.bk-stone>b{font:700 4.5cqw/1 var(--s29-font-ui,Rubik),sans-serif;pointer-events:none;color:inherit}.bk-stone>small{color:inherit;font:500 max(12px,2.5cqw)/1 var(--s29-font-ui,Rubik),sans-serif;pointer-events:none}
+html #root#root#root .bk-stone:focus-visible{outline:3px solid var(--bk-ink);outline-offset:2px}
+.bk-stage .bk-stone:not([data-lit]){opacity:.34}
+html #root#root#root .bk-stage[data-view=heart] .bk-stone[data-heart]{--out:12cqw;--drop:1.5cqw}
+html #root#root#root .bk-stage[data-view=own] .bk-stone[data-lit]{--out:6cqw}
+html #root#root .bk .bk-views{inline-size:min(100%,360px)}html #root#root .bk .bk-views>.r29-btn{min-inline-size:0}
+.bk-meet{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 16px;inline-size:100%;min-block-size:150px;align-content:center}
+.bk-sum{display:grid;justify-items:center}.bk-sum>span{font:600 1rem/1.35 var(--s29-font-ui,Rubik),sans-serif}.bk-sum small{font:400 .95rem/1.35 var(--s29-font-ui,Rubik),sans-serif;margin-inline-start:.45em}.bk-sum[data-tone=meet] small{margin:0}
+html #root#root#root .bk-number{display:inline-flex;align-items:center;min-block-size:44px;font:800 1.9rem/1 var(--s29-font-ui,Rubik),sans-serif;color:var(--bk-ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+html #root#root#root .bk-sum[data-tone=frame] .bk-number{color:var(--s29-accent-text,var(--bk-ink))}html #root#root#root .bk-sum:is([data-tone=heart],[data-tone=meet]) .bk-number{color:var(--bk-gold)}
+.bk-eq{font:400 1.7rem/1 var(--s29-font-ui,Rubik),sans-serif;color:var(--bk-gold)}.bk-say{flex-basis:100%}
+.bk-wait{display:grid;place-items:center;min-block-size:640px}
+@media(prefers-reduced-motion:reduce){.bk-solid,html #root#root#root .bk-stone{transition:none}}
+@media(forced-colors:active){.bk-stone{border:1px solid ButtonText}}
+/* Inside an article the reading rules of the article do not reach the structure: its lines stay centred and its controls keep a full touch height. */
+html #root#root .bk :is(header,h2,p,span,small){text-align:center!important;text-indent:0}
+html #root#root#root .bk-stone>:is(b,small){color:inherit!important}
+html #root#root#root .bk .r29-btn{min-block-size:44px;min-height:44px;padding-block:0;line-height:1.25;box-sizing:border-box;text-decoration:none}
+.bk-ways{padding-block-end:2px}
+@media(max-width:560px){.bk[data-place=post] .bk-meet{min-block-size:164px;column-gap:8px}html #root#root#root .bk[data-place=post] .bk-number{font-size:1.7rem}.bk[data-place=post] header{min-block-size:107px;align-content:start}}
