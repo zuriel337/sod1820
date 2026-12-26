@@ -25,16 +25,26 @@ function useShape() {
   return [shape, preview ? id => { try { sessionStorage.setItem(KEY, id); } catch {} set(id); } : null];
 }
 
+// Kept between visits to the calculator, so the way back finds the same height: the hall's open rooms (once read) and
+// whether "more tools" stood open.
+let openRooms = null;
+const MORE = "sod2029:gate337-more";
+const readMore = () => { try { return sessionStorage.getItem(MORE) === "1"; } catch { return false; } };
+
 export default function CalculatorGateway337({ expression, methodKey, label, value, point, onNumber }) {
   const [shape, choose] = useShape();
-  const [rooms, setRooms] = useState(null);
+  const [rooms, setRooms] = useState(() => openRooms);
+  const [more, setMore] = useState(readMore);
   const [path, setPath] = useState("");
   const research = useResearch();
   const shell = use2029Shell();
   const location = useLocation();
   useEffect(() => {
     let alive = true;
-    import("../heichal/royal20/destinations.js").then(({ labOpen }) => alive && setRooms(() => room => labOpen(room) && (room === "gematria" || labOpen("methods") || !["gatam", "cross", "math", "tanakh", "methods"].includes(room))), () => alive && setRooms(() => () => false));
+    import("../heichal/royal20/destinations.js").then(({ labOpen }) => {
+      openRooms = room => labOpen(room) && (room === "gematria" || labOpen("methods") || !["gatam", "cross", "math", "tanakh", "methods"].includes(room));
+      if (alive) setRooms(() => openRooms);
+    }, () => alive && setRooms(() => () => false));
     return () => { alive = false; };
   }, []);
   const gate = gateTools337(expression, rooms || (() => false));
@@ -82,7 +92,7 @@ export default function CalculatorGateway337({ expression, methodKey, label, val
       {subject}
       <div className="gate337doors">{gate.main.map(tool => <button type="button" key={tool.id} className="r29-btn is-door" data-gate337-tool={tool.id} disabled={off(tool)} onClick={() => go(tool)}>
         {icon(tool, 26)}<strong>{tool.name}</strong><small>{tool.ask}</small>{tag(tool)}</button>)}</div>
-      {gate.more.length > 0 && <details className="gate337more"><summary className="r29-btn is-quiet">עוד {gate.more.length} כלים בהיכל</summary>
+      {gate.more.length > 0 && <details className="gate337more" open={more} onToggle={event => { const is = event.currentTarget.open; setMore(is); try { sessionStorage.setItem(MORE, is ? "1" : "0"); } catch {} }}><summary className="r29-btn is-quiet">עוד {gate.more.length} כלים בהיכל</summary>
         <ul>{gate.more.map(tool => <li key={tool.id}>{entry(tool)}</li>)}</ul></details>}
     </>}
 
