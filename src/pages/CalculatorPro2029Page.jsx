@@ -831,7 +831,7 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
               compositeRows={compositeRows}
             />
           )} englishBlock={englishBlock} locked={actionsLocked} onRaziel={openRaziel} look={experienceLook} onShare={shareUrl?shareCalculation:null}/>
-        {quick ? null : <RoyalGaugeSlot2029 screen="calculator" drawing={WallLine337} kinds={["calc", "phrase"]} />}
+        {quick ? null : <RoyalGaugeSlot2029 screen="calculator" drawing={WallLine337} source="calc" />}
       </React.Suspense> : <>
       {quick ? null : <>
       <CalculatorRoyalFront2029

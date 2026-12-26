@@ -1,10 +1,12 @@
 // The two answers that ZURIEL parted on 26.12.2026 (337). Pure functions, no network.
 // "Awake": a number that came up in reality, on different days and in public material: an event that was documented, a cipher that was published, a finding that was calculated and checked.
 // It never knows how many people searched for the number. "The wall": what people search now, also when only one person did. It says nothing about meaning.
+// One event or source is counted once: a gallery on one day is one documentation, whatever number of pictures; a finding is counted on its first day, whoever repeats it; several findings of
+// one message about one number are one source; a cipher is its text, skip and place, also when it was saved twice. The reader does it; here a repeated mark of the same day is one day.
 const DAY = /^\d{4}-\d\d-\d\d$/, MARK = /^(\d\d)(\d\d)([dcf])(\d+)(?:a(\d+))?$/, MS = 864e5;
 const whole = n => (Number.isSafeInteger(n) && n >= 0 ? n : null), he = n => Number(n).toLocaleString("he-IL"), day = iso => Date.parse(iso + "T00:00:00Z");
 export const AWAKE_DAYS = 90, AWAKE_FLOOR = 3, AWAKE_MONTH = 30, AWAKE_MONTH_FLOOR = 2, QUIET_MONTHS = 6;
-export const KINDS = Object.freeze({ d: ["תיעוד", "תיעודים"], c: ["צופן", "צפנים"], f: ["ממצא", "ממצאים"] });
+export const KINDS = Object.freeze({ d: ["תיעוד", "תיעודים"], c: ["צופן", "צפנים"], f: ["מחקר", "מחקרים"] });
 
 /** Three different days in ninety, or two in the last thirty. First what came up this month, and then by the number of different days. No score: only days that can be counted. */
 export function awakeFacts(answer) {
@@ -33,13 +35,18 @@ export const awakeWhy = x => (x.back ? `חזר אחרי ${span(x.back)} של ש�
 /** Where it is rooted. It has no date, so it never moves a number up the list. */
 export const awakeRoots = x => [x.river && "יש לו נהר", x.topics && many(x.topics, ["נושא", "נושאים"]), x.tree && "מחובר לעץ"].filter(Boolean).join(" · ");
 export const awakeSentence = f => { const x = f.ownAwake || f.awake.list[0]; return `${he(x.n)}: ${awakeWhy(x)}. ${x.days === x.month ? `${he(x.days)} ימים שונים בחודש האחרון` : `${he(x.days)} ימים שונים ב־${he(f.awake.span)} הימים האחרונים`}`; };
-export const AWAKE_NOTE = "כל אור הוא יום שבו המספר עלה: תיעוד, צופן שפורסם או ממצא שחישובו אומת. חיפושים אינם נספרים כאן, וההופעה אינה הוכחה.";
+export const AWAKE_NOTE = "כל אור הוא יום שבו המספר עלה: תיעוד, צופן שפורסם או ממצא שחישובו אומת. אירוע או מקור נספר פעם אחת. חיפושים אינם נספרים כאן, וההופעה אינה הוכחה.";
 
-export const WALL_KINDS = Object.freeze({ calc: ["מחשבון", "calculator"], cipher: ["צופן", "cipher"], verse: ["פסוקים", "books"], phrase: ["ביטויים", "letters"], number: ["דפי מספר", "number"] });
+// The wall. `source` is where it was searched and `kind` is what it is; a row that is not a verse, a public expression or a number has only a value.
+export const WALL_ICONS = Object.freeze({ verse: "books", phrase: "letters", number: "number", new: "calculator" });
+export const WALL_NEW = "חישוב חדש";
+export const WALL_FILTERS = Object.freeze([["all", "הכול", () => true], ["calc", "מחשבון", r => r.source === "calc"], ["cipher", "צופן", r => r.source === "cipher"], ["verse", "פסוקים", r => r.kind === "verse"], ["phrase", "ביטויים", r => r.kind === "phrase"], ["number", "מספרים", r => r.kind === "number"]]);
 export const WALL_WHEN = Object.freeze({ now: "עכשיו", hour: "בשעה האחרונה", day: "היום" });
-/** A row without a term is a search whose words are not shown; its value may stand there. A row that has neither says only that a search was made. */
 export function wallFacts(answer) {
   if (answer?.version !== 1 || !Array.isArray(answer.rows)) return null;
-  const rows = answer.rows.filter(r => WALL_KINDS[r?.kind] && WALL_WHEN[r.when]).map(r => ({ kind: r.kind, when: r.when, term: String(r.term || "").trim() || null, value: whole(r.value) }));
-  return rows.length ? { sample: Boolean(answer.sample), rows } : null;
+  const rows = answer.rows.filter(r => WALL_ICONS[r?.kind] && WALL_WHEN[r.when] && ["calc", "cipher"].includes(r.source)).map(r => {
+    const known = r.kind === "verse" || r.kind === "phrase"; // words of any other kind are dropped here too, whatever the answer says
+    return { kind: r.kind, source: r.source, when: r.when, term: (known && String(r.term || "").trim()) || null, value: whole(r.value) };
+  }).filter(r => r.term || r.value !== null);
+  return { sample: Boolean(answer.sample), rows };
 }

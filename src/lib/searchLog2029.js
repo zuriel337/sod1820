@@ -5,6 +5,7 @@ import { supabase } from "./supabase.js";
 import { isBot } from "./botVerdict.js";
 import { calcGem } from "./gematriaCore.js";
 import { isAnon } from "./privacy.js";
+import { PUBLIC_WALL, noticeVersion } from "./publicNotice337.js";
 
 export const SEARCH_SOURCES = Object.freeze(["gematria", "els", "site"]);
 export const SEARCH_SETTLE_MS = 1500;
@@ -20,10 +21,12 @@ export function regularValueOf(rows) {
   return Number.isSafeInteger(value) && value >= 0 ? value : null;
 }
 
-export function logSearch2029(term, value = null, source = "gematria", { rpc = (_name, args) => supabase.rpc("log_search_2029", args), trend = recordResearchTrend, settleMs = SEARCH_SETTLE_MS } = {}) {
+export function logSearch2029(term, value = null, source = "gematria", { rpc = (_name, args) => supabase.rpc("log_search_2029", args), trend = recordResearchTrend, settleMs = SEARCH_SETTLE_MS, wall = PUBLIC_WALL } = {}) {
   const t = normalizeSearchTerm(term);
   if (!SEARCH_SOURCES.includes(source) || !t || !/[א-תA-Za-z0-9]/.test(t)) return false;
   if (isBot() || isAnon()) return false;
+  // The public wall: only a search made while the notice was on the screen. An unknown expression is shown there by its value alone, so the cipher sends its regular value too.
+  const notice = (wall && source !== "site" && noticeVersion()) || null, sum = Number.isSafeInteger(value) ? value : notice ? calcGem(t) || null : null;
   clearTimeout(timers.get(source));
   timers.set(source, setTimeout(() => {
     timers.delete(source);
@@ -31,7 +34,7 @@ export function logSearch2029(term, value = null, source = "gematria", { rpc = (
     lastSent.set(source, t);
     if (source !== "site") void Promise.resolve(trend(t, value)).catch(() => {});
     if (unavailable) return;
-    Promise.resolve(rpc("log_search_2029", { p_term: t, p_value: Number.isSafeInteger(value) ? value : null, p_source: source }))
+    Promise.resolve(rpc("log_search_2029", { p_term: t, p_value: sum, p_source: source, ...(notice && { p_notice: notice }) }))
       .then(result => { if (result?.error?.code === "PGRST202" || result?.status === 404) unavailable = true; }) // writer not applied yet: stop for this page life
       .catch(() => {}); // never breaks the page
   }, settleMs));

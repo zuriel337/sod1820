@@ -716,7 +716,7 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
     </div> : null}
     </div> : null}
     </div>
-    <RoyalGaugeSlot2029 screen="els" drawing={WallLine337} kinds={["cipher", "verse"]} />
+    <RoyalGaugeSlot2029 screen="els" drawing={WallLine337} source="cipher" />
     <RoyalGaugeSlot2029 screen="ciphers" />
   </Sod2029Shell>;
 }

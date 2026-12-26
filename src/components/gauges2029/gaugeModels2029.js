@@ -147,7 +147,7 @@ export function nowMeasures(f, stream = {}) {
   const T = f?.trends, asked = T ? (T.numbers.length ? T.numbers : T.phrases) : [], top = asked[0], up = T ? [...T.numbers, ...T.phrases].filter(x => x.turn > 0 && x !== top) : [];
   const alone = top && asked.filter(x => x.place === 1).length === 1, h = f?.activity?.halves, a = f?.added, turn = x => (x.turn > 0 ? "בעלייה מהשבוע שעבר" : x.turn < 0 ? "בירידה מהשבוע שעבר" : "בשבועיים האחרונים");
   const figure = x => (x.phrase ? x.value : x.n), one = (id, name, form, value, label, under, more = {}) => ({ id, name, form, value, label, under, press: { depth: id }, ...more });
-  const W = f?.awake?.list || [], shown = f?.wall ? f.wall.rows.filter(r => r.term).slice(0, 3).map(r => r.term) : [], awake = (x, id, name) => x && one(id, name, "awake", x.n, "מתעורר במציאות", awakeWhy(x), { leadAwake: x, press: { depth: "awake" } });
+  const W = f?.awake?.list || [], shown = f?.wall?.rows.length ? f.wall.rows.filter(r => r.term).slice(0, 3).map(r => r.term) : [], awake = (x, id, name) => x && one(id, name, "awake", x.n, "מתעורר במציאות", awakeWhy(x), { leadAwake: x, press: { depth: "awake" } });
   const research = [
     awake(W[0], "awake", "מתעוררים במציאות"), awake(W[1], "awake2", "עוד מספר מתעורר"),
     shown.length && { id: "wall", name: "קיר החיפושים", form: "searches", value: null, label: "קיר החיפושים", under: `${f.wall.sample ? "לדוגמה: " : ""}${shown.join(", ")}`, press: { href: "/stats#wall" } },

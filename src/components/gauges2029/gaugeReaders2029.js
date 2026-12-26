@@ -1,6 +1,7 @@
 // The canonical reads of the gauges: the one public pulse, and the three readers of #1808 through their one client. Nothing here is a new reader or a new cache.
 import { readResearchPulse } from "../../lib/researchPulse2029.js";
 import { fetchLatestGematriaWords2029 } from "../../lib/research/homeLiving2029Readers.js";
+import { readSearchWall } from "../../lib/research/searchWallReader337.js";
 import { TREND_HOURS } from "./gaugeModels2029.js";
 import { findingsListModel, findingsModel, readCommunityRhythm, readFindings, readFindingsList } from "../../lib/research/researchMetrics2029.js";
 
@@ -36,7 +37,7 @@ export const gaugeReaders2029 = Object.freeze({
   pulse: () => readResearchPulse(168),
   today: () => readResearchPulse(24),
   reality: () => import("./structurePreview337.js").then(m => m.REALITY_ANSWER),   // PREVIEW ONLY: the place of the reader that waits for approval
-  wall: () => import("./structurePreview337.js").then(m => m.WALL_ANSWER),         // PREVIEW ONLY: examples, not searches
+  wall: () => readSearchWall(),
   trends: () => readResearchPulse(TREND_HOURS),
   words: () => latestWords(),
   ciphers: () => publishedCiphers(),

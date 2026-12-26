@@ -39,3 +39,4 @@
 .pr337 details:not([open]) summary{white-space:nowrap}@media (max-width:480px){.pr337{column-gap:10px;font-size:14px}.pr337-switch small{font-size:13px}}
 .pr337 details p{margin:0 0 8px;color:var(--s29-muted)}
 @media (forced-colors:active){.pr337 i::after{background:ButtonText}}
+@media(max-width:520px){.sw337 .sw337-kinds{gap:0;justify-content:space-between;flex-wrap:nowrap}.sw337 .sw337-kinds button{padding-inline:6px;min-width:0;font-size:14px}}
