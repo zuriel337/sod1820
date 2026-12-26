@@ -108,14 +108,14 @@ function SaveBookItemAction({ item }) {
   const save = usePersonalSave2029(item, { locked: !access.allowed });
   const state = save.phase === "confirmed" ? "success" : save.phase === "failed" ? "error" : "idle";
   return <>
-    <button type="button" className="sod29-action" data-action="save" data-save-phase={save.phase}
+    <button type="button" className="sod29-action" data-action-id="book.save" data-action="save" data-save-phase={save.phase}
       style={{ "--action-success": palette.successText, "--action-danger": palette.dangerText }}
       data-state={state} aria-pressed={save.phase === "confirmed"} disabled={access.state === "loading" || !item || save.busy}
       onClick={save.save}>
       <NavigationIcon2029 name={save.phase === "failed" ? "issue" : save.phase === "confirmed" ? "check" : "save"} />{save.phase === "failed" ? "נסה לשמור שוב" : save.phase === "confirmed" ? "נשמר" : save.busy ? "שומר…" : "שמור"}
     </button>
-    {save.reclaim > 0 ? <button type="button" className="sod29-action" data-save-action="reclaim" onClick={save.reclaimAndRetry}>פינוי ושמירה</button> : null}
-    {save.fix ? <button type="button" className="sod29-action" data-save-action="resolve" onClick={save.resolveAndRetry}>סנכרון מחדש ושמירה</button> : null}
+    {save.reclaim > 0 ? <button type="button" className="sod29-action" data-action-id="book.reclaim" data-save-action="reclaim" onClick={save.reclaimAndRetry}>פינוי ושמירה</button> : null}
+    {save.fix ? <button type="button" className="sod29-action" data-action-id="book.resolve" data-save-action="resolve" onClick={save.resolveAndRetry}>סנכרון מחדש ושמירה</button> : null}
     <span className="sod-action-announcement" role="status">{save.notice || (save.phase === "confirmed" ? "הפריט שמור בספרייה" : "")}</span>
     <SaveOffer2029 save={save} entity={item} />
   </>;
@@ -246,7 +246,7 @@ function BookDetail({ slug, previewOnly = false }) {
           <div className="sod29-kicker">ספר · מקור · מחקר</div>
           <h2>{book.label}</h2>
           <p className="sod29-muted">מתחילים מהעיקר: מה כבר מופה, מה נמצא במחקר, מאיזה מקור זה מגיע ומה עדיין דורש המשך בדיקה. שכבות העדות נשמרות בנפרד מאחורי התצוגה האנושית.</p>
-          <div className="sod29-actions">{readerManifest ? <a className="sod29-action" href="#book-reader29-source"><span aria-hidden="true">▤</span> קרא את ה־PDF</a> : null}<SaveBookItemAction key={book.id} item={bookToWorkspaceItem(book)} /><button type="button" className="sod29-action" data-action="research" disabled={addAccess.state === "loading"} onClick={addBook}><NavigationIcon2029 name="add" /> הוסף למחקר</button><button className="sod29-action" onClick={() => shell.openRaziel()} disabled={shell.razielLocked}>{shell.razielLocked ? "✦ רזיאל · נעול" : "✦ שאל את רזיאל"}</button>{addNote ? <span role="status" className="sod29-muted">{addNote}</span> : null}</div>
+          <div className="sod29-actions">{readerManifest ? <a className="sod29-action" href="#book-reader29-source"><span aria-hidden="true">▤</span> קרא את ה־PDF</a> : null}<SaveBookItemAction key={book.id} item={bookToWorkspaceItem(book)} /><button type="button" className="sod29-action" data-action-id="book.research" data-action="research" disabled={addAccess.state === "loading"} onClick={addBook}><NavigationIcon2029 name="add" /> הוסף למחקר</button><button data-action-id="book.raziel" className="sod29-action" onClick={() => shell.openRaziel()} disabled={shell.razielLocked}>{shell.razielLocked ? "✦ רזיאל · נעול" : "✦ שאל את רזיאל"}</button>{addNote ? <span role="status" className="sod29-muted">{addNote}</span> : null}</div>
         </div>
       </div>
     </section>
