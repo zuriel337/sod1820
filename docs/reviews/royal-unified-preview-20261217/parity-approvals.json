@@ -3,6 +3,18 @@
   "approvals": [
     {
       "kind": "renamed",
+      "token": "button:גלה הכל על ←",
+      "to": "button:גלה הכל על",
+      "where": "everywhere"
+    },
+    {
+      "kind": "renamed",
+      "token": "button:האות הבאה ←",
+      "to": "button:האות הבאה",
+      "where": "everywhere"
+    },
+    {
+      "kind": "renamed",
       "token": "button:מנתח… ניתוח מהיר",
       "to": "button:מנתח… ניתוח",
       "where": "everywhere"
