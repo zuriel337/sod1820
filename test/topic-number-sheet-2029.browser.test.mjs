@@ -154,6 +154,7 @@ function fixturePlugin() {
       const Context=createContext(null);
       export const use2029Shell=()=>useContext(Context);
       export function FrameState({title,children}){return <section><h2>{title}</h2>{children}</section>;}
+      export const RoomTitle=({children})=>children;
       export default function Shell({children}){
         const [target,setTarget]=useState(null);const research=useResearch();const navigate=useNavigate();
         const go=href=>{setTarget(null);navigate(href);};
