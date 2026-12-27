@@ -350,7 +350,9 @@ assert.match(frame, /closeMobileNav\(true\)/);
 // Generic native surface exists independently of World-specific data/rendering.
 assert.match(app, /path="\/2029"/);
 assert.match(home, /return insideFrame \? body : <HomeFrame2029/);
-assert.match(app, /<HomeFrame2029>\s*<Suspense[^>]*>[\s\S]*?<Home2029Page[^>]*insideFrame/);
+// `Home` is the same Home page, taken already loaded when the reader comes from another room (foundation 27).
+assert.match(app, /<HomeFrame2029>\s*<Suspense[^>]*>[\s\S]*?<Home [^>]*insideFrame/);
+assert.match(app, /const Home = \([^;]*loadWholeHome\(\)\)\?\.default\) \|\| Home2029Page;/);
 assert.match(homeFrame, /<Sod2029Shell surface="home"/);
 assert.equal((homeFrame.match(/<Sod2029Shell\b/g) || []).length, 1, "both Home entry paths use the same System Frame");
 assert.equal(frame.includes("fetchEntityHubProjection"), false);
