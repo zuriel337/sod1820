@@ -53,8 +53,13 @@ const settledGuest = { name: "room-opening-settled-guest", enforce: "pre", trans
 const server = await createServer({ root, plugins: [settledGuest], mode: "production", logLevel: "error", appType: "custom", server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true },
   define: { ...definitions, "import.meta.env.PROD": "true", "import.meta.env.DEV": "false" } });
 const load = path => server.ssrLoadModule(path);
-const [{ default: App }, theme, features] = [await load("/src/App2029.jsx"), await load("/src/lib/themePreset2029.js"), await load("/src/lib/featureState.js")];
-features.learnSiteFlags(Object.fromEntries(FLAGS.map(row => [row.key, row])));
+// Every room starts from an application that has opened no other room: `loaded` then names this room's own code, and a room does not ask for what an earlier one used.
+let App, theme;
+async function freshApplication() {
+  server.moduleGraph.invalidateAll(); loaded.clear();
+  App = (await load("/src/App2029.jsx")).default; theme = await load("/src/lib/themePreset2029.js");
+  (await load("/src/lib/featureState.js")).learnSiteFlags(Object.fromEntries(FLAGS.map(row => [row.key, row])));
+}
 
 async function render(path, { width = 390, preset = "dark", moment = 0 } = {}) {
   Object.assign(reader, { width, moment }); seed = 7 + moment * 90001;
@@ -88,6 +93,7 @@ const roomFace = hebrewFace.replace(/font-family:"?Rubik"?;/, 'font-family:"Rubi
 await rm(target, { recursive: true, force: true }); await mkdir(target, { recursive: true });
 const report = [];
 for (const room of ROOM_OPENINGS.filter(({ name }) => !process.env.ROOM_ONLY || process.env.ROOM_ONLY.split(",").includes(name))) {
+  await freshApplication();
   await render(room.path);   // the first render loads the room's code; module start-up must not take part in the comparison below
   const [first, again, wide, wideAgain, light, parchment] = [await render(room.path), await render(room.path, { moment: 1 }), await render(room.path, { width: 1440 }), await render(room.path, { width: 1440, moment: 1 }),
     await render(room.path, { preset: "light" }), await render(room.path, { preset: "parchment" })];

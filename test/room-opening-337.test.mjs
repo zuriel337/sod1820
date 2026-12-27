@@ -7,6 +7,7 @@ import { JSDOM } from 'jsdom';
 import { ROOM_OPENINGS, ROOM_LOCKS_FRESH_MS, roomIsOpen2029, roomLocksReader, roomOpeningFragment, roomOpeningScript2029, withRoomOpening2029 } from '../public-reading-deploy/room-opening.js';
 import postcss from 'postcss';
 import { dropOverruled, dropUnasked, settleHas, strengthOf } from '../scripts/lib/room-opening-css.mjs';
+import { publicReadingBootstrap, startPublicReading } from '../public-reading-deploy/transport.js';
 import { AREA_ADDRESSES } from '../src/lib/closedAreas2029.js';
 
 const read = path => readFile(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -118,4 +119,27 @@ test('only what never wins and what nobody asks for is left out of the room', ()
   assert.equal(tree.toString(), '.a{--two:var(--three);--three:3;width:var(--two)}');
   assert.equal(settleHas('html:has(.x) p', (_, next) => next.includes(':where([data-theme-2029=dark])')), 'html:where([data-theme-2029=dark]):is(*,.x) p', 'an answer of one light only');
   assert.equal(settleHas('html:has(.x) p', () => true), 'html:is(*,.x) p'); assert.equal(settleHas('html:has(.x) p', () => false), 'html:has(.x) p');
+});
+
+test('a drawn room starts the application while it is being read; every other document starts it as before, and the application opens only in a whole document', async () => {
+  const start = publicReadingBootstrap('/assets/2029-x.js', 'a'.repeat(40)), whole = document.replace('</head>', () => start + '</head>');
+  const { html } = await withRoomOpening2029(whole, { path: '/world', status: 200, open: true, ...rooms });
+  assert.equal(html.split('<script type="module" async>(async function startPublicReading').length, 2); assert.equal(html.split('startPublicReading(').length, whole.split('startPublicReading(').length);
+  assert.equal((await withRoomOpening2029(whole, { path: '/topic/x', status: 200, open: true })).html, whole); assert.ok(!whole.includes('type="module" async'));
+  // The same start in a document that is still arriving: the worker is admitted at once, the application waits; a failure waits too, and then speaks.
+  const page = () => { const hears = []; return { readyState: 'loading', body: { textContent: '' }, getElementById: () => null, querySelector: () => null, addEventListener: (name, done) => { assert.equal(name, 'DOMContentLoaded'); hears.push(done); },
+    arrive() { this.readyState = 'interactive'; hears.splice(0).forEach(done => done()); } }; };
+  const config = { entry: '/assets/2029-x.js', sourceSha: 'a'.repeat(40), policy: 'p', timeoutMs: 1000 }, opened = [], settled = () => new Promise(done => setTimeout(done, 20));
+  const answer = { postMessage: (message, [port]) => port.postMessage({ policy: 'p', sourceSha: 'a'.repeat(40) }) };
+  const worker = { register: async () => ({ installing: null, active: {}, update: async () => {} }), ready: Promise.resolve(), controller: answer };
+  const runtime = (view, navigator) => ({ navigator, document: view, MessageChannel, setTimeout, clearTimeout, loadEntry: async entry => { opened.push([entry, view.readyState]); } });
+  const good = page(), running = startPublicReading(config, runtime(good, { serviceWorker: worker })); await settled(); assert.deepEqual(opened, []);
+  good.arrive(); assert.equal(await running, true); assert.deepEqual(opened, [['/assets/2029-x.js', 'interactive']]);
+  const bad = page(), failing = startPublicReading(config, runtime(bad, {})); await settled(); assert.equal(bad.body.textContent, '');
+  bad.arrive(); assert.equal(await failing, false); assert.match(bad.body.textContent, /לא נפתח/);
+});
+
+test('every room is drawn by an application that has opened no other room, so it asks only for its own code', async () => {
+  const source = await read('scripts/render-room-openings.mjs'), loop = source.slice(source.indexOf('for (const room of ROOM_OPENINGS'));
+  assert.match(source, /server\.moduleGraph\.invalidateAll\(\); loaded\.clear\(\);/); assert.ok(loop.indexOf('await freshApplication()') > 0 && loop.indexOf('await freshApplication()') < loop.indexOf('await render('));
 });

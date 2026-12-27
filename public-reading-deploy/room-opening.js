@@ -147,10 +147,13 @@ export function roomIsOpen2029({ path, search = "", locks = liveLocks }) {
   const room = roomAt({ path, search });
   return !room ? Promise.resolve(false) : !room.lock ? Promise.resolve(true) : locks().then(flags => flags?.[room.lock] === false, () => false);
 }
+// The application's start (transport.js) waits for the end of the document, and the room makes the document longer. Here the same start begins as soon as it is
+// read: it asks for its worker while the room is being read, and the application itself still opens only in a document that is whole.
+const START = '<script type="module">(async function startPublicReading';
 /** Request side. Only the room's own bare address: a query or another status opens something else, and gets the document as it is. */
 export async function withRoomOpening2029(document, { path, status, search = "", open = false, read = readRoom } = {}) {
   const room = roomAt({ path, status, search }), place = '<div id="root">';
   if (!room || !document.includes(place)) return { html: document, state: "none" };
   const fragment = open ? await read(room.name) : null;
-  return fragment ? { html: document.replace(place, () => fragment + place), state: "served" } : { html: document, state: open ? "missing" : "closed" };
+  return fragment ? { html: document.replace(START, START.replace(">", " async>")).replace(place, () => fragment + place), state: "served" } : { html: document, state: open ? "missing" : "closed" };
 }
