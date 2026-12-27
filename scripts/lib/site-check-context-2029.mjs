@@ -27,8 +27,8 @@ export async function openSiteCheckContext(browser, options = {}) {
 }
 
 // Printed once per context, before it closes. Returns true when a recording request got through.
-export function reportMeasurement(name, measurement) {
+export function reportMeasurement(name, measurement, print = console.log) {
   const leaked = measurement.delivered > 0;
-  console.log(`${leaked ? 'FAIL' : 'PASS'} ${name} not counted as a visit (${measurement.blocked} recording requests stopped, ${measurement.delivered} delivered)`);
+  print(`${leaked ? 'FAIL' : 'PASS'} ${name} not counted as a visit (${measurement.blocked} recording requests stopped, ${measurement.delivered} delivered)`);
   return leaked;
 }

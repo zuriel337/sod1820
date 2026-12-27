@@ -24,6 +24,11 @@ on:
       - 'src/pages/Books2029Page.jsx'
       - 'test/personal-save-indicator-2029.test.mjs'
       - 'test/research-add-receipt-337*'
+      - 'test/live-account-acceptance-337.browser.mjs'
+      - 'test/helpers/elsLetterBridge.mjs'
+      - 'scripts/check-account-2029.mjs'
+      - 'scripts/lib/account-acceptance-context-2029.mjs'
+      - 'scripts/lib/site-check-context-2029.mjs'
       - 'supabase/proposed/journeys-14a-337/**'
       - 'test/journeys-14a-db-337.test.mjs'
       - 'test/journeys-cloud-2029.test.mjs'
@@ -114,6 +119,13 @@ jobs:
       - name: A finding enters the research on the server's word, in a real browser on the built site
         env:
           VITE_ROYAL_FOUNDATION_PREVIEW: 'true'
+          VITE_ELS_UNIFIED_WORKSPACE: 'true'   # both as in the build that production serves
         run: |
           node scripts/build-public-reading-production.mjs
           node --test --test-concurrency=1 test/research-add-receipt-337.browser.mjs
+      - name: The account check of the live site, proven on the built site first - it passes, and each fault turns it red
+        # The version the live check runs with (site-check-2029.yml): an older one does not show the requests of the site's worker to the door.
+        run: |
+          npm install --no-save --no-package-lock playwright@1.64.1
+          npx playwright install chromium
+          node --test test/live-account-acceptance-337.browser.mjs
