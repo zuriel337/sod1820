@@ -24,9 +24,10 @@ function serverBotVerdict() {
 }
 
 export function isBot() {
-  const v = serverBotVerdict();
-  if (v !== null) return v;              // פסק-הקצה גובר
-  try { return BOT_UA.test(navigator.userAgent || "") || navigator.webdriver === true; } catch { return false; }
+  // דפדפן שמצהיר על עצמו כאוטומטי אינו אדם גם כשה־UA שלו רגיל: הקצה רואה רק את ה־UA. אצל אדם הדגל תמיד כבוי.
+  const nav = globalThis.navigator;
+  // פסק-הקצה גובר על ה-UA
+  return nav?.webdriver === true || (serverBotVerdict() ?? BOT_UA.test(nav?.userAgent || ""));
 }
 
 // ── מונה-השתקות (אבחון בלבד) ───────────────────────────────────────────────

@@ -151,7 +151,8 @@ self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.pathname.s
   const port = server.address().port;
   return {
     auth, state, port, origin: 'https://sod1820.co.il',
-    chromiumArgs: ['--no-sandbox', '--disable-dev-shm-usage', '--ignore-certificate-errors', '--no-proxy-server',
+    // On this local site the browser stands for a person, whose browser never declares itself automatic (src/lib/botVerdict.js). A check of the live site never uses this fixture.
+    chromiumArgs: ['--disable-blink-features=AutomationControlled', '--no-sandbox', '--disable-dev-shm-usage', '--ignore-certificate-errors', '--no-proxy-server',
       `--host-resolver-rules=MAP sod1820.co.il 127.0.0.1${port === 443 ? '' : ':' + port},MAP www.sod1820.co.il 127.0.0.1${port === 443 ? '' : ':' + port},MAP ${SUPABASE_HOST} 127.0.0.1${port === 443 ? '' : ':' + port},MAP * ~NOTFOUND,EXCLUDE 127.0.0.1`],
     // The sandbox's egress proxy variables would send even mapped hosts through a tunnel; the browser must go direct to the fixture.
     browserEnv: Object.fromEntries(Object.entries(process.env).filter(([key]) => !/proxy/i.test(key))),
