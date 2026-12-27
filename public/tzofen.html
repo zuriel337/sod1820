@@ -5885,15 +5885,22 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
 
   function clearVerseWords(){if(lastGrid)lastGrid.querySelectorAll(".mc.vw-a,.mc.vw-b").forEach(c=>c.classList.remove("vw-a","vw-b"));}
 
-
   function verseWordParity(vi){
-    const tx=(VTEXT&&VTEXT[vi]);if(tx==null)return null;
-    const a=VCUM[vi],b=VCUM[vi+1];
-    if(norm(tx)!==T.slice(a,b))return null;
-    const counts=tx.split(/[\s־ֽ–\-]+/).map(w=>(w.match(/[א-ת]/g)||[]).length).filter(n=>n>0);
-    const map=new Map();let li=a,wi=0;
-    for(const cnt of counts){for(let k=0;k<cnt&&li<b;k++){map.set(li,wi%2);li++;}wi++;}
-    return li===b?map:null;
+    const tx=VTEXT&&VTEXT[vi];if(tx==null)return null;
+    const end=VCUM[vi+1],map=new Map();
+    let pos=VCUM[vi],parity=0,inWord=false;
+    for(let i=0;i<tx.length;i++){
+      const ch=tx[i];
+      if(ch>="א"&&ch<="ת"){
+        if(pos>=end||(ch!==T[pos]&&FIN[ch]!==T[pos]))return null;
+        map.set(pos++,parity);
+        inWord=true;
+      }else if(inWord&&(ch===" "||/[\s־ֽ–-]/.test(ch))){
+        parity^=1;
+        inWord=false;
+      }
+    }
+    return pos===end?map:null;
   }
   function highlightVerseWords(vi){
     if(!lastGrid||vi<0)return;

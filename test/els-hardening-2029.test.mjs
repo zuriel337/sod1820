@@ -55,6 +55,8 @@ test("canonical edition and whole-token alignment, all verses and endpoints", ()
   assert.equal(verseAt(letters.length), -1);
   assert.equal(make(["ש" + v[0].slice(1)]).verseWordParity(0), null);
   assert.equal(make([v[0].slice(1)]).verseWordParity(0), null);
+  assert.equal(make([v[0] + "א"]).verseWordParity(0), null);
+  assert.deepEqual(make([v[0].replaceAll(" ", "  ־–- ")]).verseWordParity(0), verseWordParity(0));
 });
 
 test("all canonical reference numbers and offsets including nonconsecutive chapters", () => {
