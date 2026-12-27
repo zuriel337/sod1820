@@ -1449,8 +1449,8 @@ function NumberPageBody({ resolvedAddress = null }) {
             }, () => { if (request === navigationRequest.current) setNavigationError("המעבדה לא נפתחה. הבחירה נשמרה; אפשר לנסות שוב."); });
           } : undefined,
           loadMore: loadMoreRegularPhrases, total: regularPhraseState.count,
-          anchorVerses: verseGematriaRows, anchorLoading: expandedVerseState.loading,
-          anchorError: expandedVerseState.error, verseCount: verseGematriaCount, loadVerses: loadMoreVerseGematria,
+          anchorVerses: verseGematriaRows, anchorLoading: expandedVerseState.loading || materialStatus === "loading" && !verseGematriaRows.length,
+          anchorError: expandedVerseState.error || materialStatus === "failed" && !verseGematriaRows.length, verseCount: verseGematriaCount, loadVerses: loadMoreVerseGematria,
           focusRibbon, focusSource, cutLabel, labFocus, focusExplicit,
           onSelect: (text, method, explicit = true) => {
             navigationRequest.current++;

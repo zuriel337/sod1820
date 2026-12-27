@@ -227,7 +227,7 @@ export default function PostLatestUpdates2029({ postId, home = false, postsOnly:
       {loading ? skeleton : rows.map(model => <HomeUpdateItem key={model.id} model={lead && !model.thumb && model.item.sourceKind === "public_cipher"
         ? { ...model, logo: NOW_SOURCE_LOGOS.els } : model.thumb || !model.logo ? model : { ...model, logo: null }} updates={feed} timeMode="relative" media={media} />)}
     </ul>
-    {!loading && !models.length ? <p className="sod29-muted" role="status">אין כרגע עדכונים זמינים.</p> : null}
+    {!loading && !models.length ? <p className="sod29-muted" role="status">{feed.error || feed.siteUpdateSources?.error ? "העדכונים לא נטענו כרגע." : "אין כרגע עדכונים זמינים."}</p> : null}
     {/* the two short actions sit on ONE row (Dense Row Law: short items share a row), not one under the other */}
     <div className="rc29-actions">
       {!loading && !expanded && models.length > shown.length
