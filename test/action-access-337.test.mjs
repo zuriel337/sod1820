@@ -25,8 +25,8 @@ const ids = Object.keys(live.ACTION_ACCESS_2029);
 
 test("today, on the live build: who may use each action", () => {
   const may = viewer => ids.filter(id => live.actionAccess2029(id, viewer).allowed);
-  assert.deepEqual(may(guest), ["community.write"]);
-  assert.deepEqual(may(member), ["personal.save", "personal.pin", "personal.notes", "personal.profile", "books.save", "research.add", "research.collection", "research.path", "community.write"]);
+  assert.deepEqual(may(guest), ["community.write", "community.react"]);
+  assert.deepEqual(may(member), ["personal.save", "personal.pin", "personal.notes", "personal.profile", "books.save", "research.add", "research.collection", "research.path", "community.write", "community.react"]);
   assert.deepEqual(may(owner), ids);
 });
 
@@ -98,9 +98,9 @@ test("what ZURIEL decided on 23.12 and is still closed stays on record", () => {
 // Screens that still write the rule themselves. The list may only shrink; a new screen asks actionAccess2029().
 const OWN_RULE = [
   "src/components/WatchButton.jsx",   // pinned byte for byte to its last approved version (world-gallery-entry-follow-chain-2029)
-  "src/components/community2029/CommunityLive2029.jsx", "src/components/contributor2029/ContributorActionsController2029.jsx",
+  "src/components/contributor2029/ContributorActionsController2029.jsx",   // waits for the researcher page
   "src/lib/research/ResearchProvider.jsx", "src/lib/research/postFollowOpenStore2029.js",
-  "src/pages/Calculator2029Page.jsx", "src/pages/CalculatorPro2029Page.jsx", "src/pages/CommunityCalculator2029Page.jsx", "src/pages/World2029Page.jsx",
+  "src/pages/World2029Page.jsx",
 ];
 test("no new screen decides for itself who may act", () => {
   const found = execFileSync("git", ["grep", "--untracked", "-lE", "public(Reading|Launch)ActionsLocked\\(", "--", "src"], { encoding: "utf8" }).trim().split("\n")

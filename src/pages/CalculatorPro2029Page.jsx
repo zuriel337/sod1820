@@ -35,7 +35,7 @@ import {
   calculationAvailabilityLabel,
 } from "../lib/research/calculator2029Model.js";
 import { buildCalculatorShareUrl, makeCalculatorShareId, calculatorEntryParams } from "../lib/research/calculator2029Viral.js";
-import { publicLaunchActionsLocked } from "../lib/publicLaunch2029.js";
+import { actionAccess2029 } from "../lib/actionAccess2029.js";
 import { GADOL_BASE, hasSofiot } from "../lib/research/gematriaCalculationContract.js";
 import { buildCalculator2029FastPreview } from "../lib/research/calculator2029FastPreview.js";
 import { applySeo } from "../lib/seo.js";
@@ -235,7 +235,7 @@ function useIsDesktop(minWidth = 1100) {
 export function ProExperience({quick = false, initialExpression = "", initialMethod = "", initialPoint = null, arrival = null}) {
   // The site-wide experience mode (experiencePreset2029.js), the same preference the number page reads: presentation only.
   const experienceLook = useExperienceMode() === "observatory" ? "observatory" : "sapphire";
-  const actionsLocked = publicLaunchActionsLocked(useAuth().isAdmin);
+  const auth = useAuth(), actionsLocked = !actionAccess2029("calculator.save", auth).allowed, assistLocked = !actionAccess2029("calculator.assist", auth).allowed;
   const navigate = useNavigate();
   const research = useResearch();
   const shell = use2029Shell();
@@ -826,7 +826,7 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
               ledgerA={ledgerState}
               compositeRows={compositeRows}
             />
-          )} englishBlock={englishBlock} locked={actionsLocked} onRaziel={openRaziel} look={experienceLook} onShare={shareUrl?shareCalculation:null}/>
+          )} englishBlock={englishBlock} locked={assistLocked} onRaziel={openRaziel} look={experienceLook} onShare={shareUrl?shareCalculation:null}/>
       </React.Suspense> : <>
       {quick ? null : <>
       <CalculatorRoyalFront2029
@@ -961,7 +961,7 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
                 <Link to={"/beit-midrash/" + encodeURIComponent(canonicalSelection.methodKey)}>למד את השיטה</Link>
                 <CalculatorHall337 row quick={quick && DIAMOND} point={() => register.current?.()}
                   expression={canonicalSelection.expression} methodKey={canonicalSelection.methodKey} label={canonicalSelection.methodLabel} value={canonicalSelection.resultValue} />
-                <button type="button" className="is-raziel" onClick={openRaziel} disabled={actionsLocked}>✦ שאל את רזיאל</button>
+                <button type="button" className="is-raziel" onClick={openRaziel} disabled={assistLocked}>✦ שאל את רזיאל</button>
               </div>
               <CalculatorOpening2029 selection={canonicalSelection} open={showOpening} onClose={() => setShowOpening(false)} />
             </section>
