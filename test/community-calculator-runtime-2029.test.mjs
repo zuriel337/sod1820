@@ -43,7 +43,7 @@ const fixtures = {
   "router": "import React from 'react';export const useLocation=()=>globalThis.__communityCalc.location;export const Link=({to,children,...props})=>React.createElement('a',{...props,href:to},children);",
 };
 await build({ entryPoints: ["src/pages/CommunityCalculator2029Page.jsx"], bundle: true, platform: "node", format: "esm", outfile,
-  external: ["react"], define: { __SOD_2029_BUILD__: "true", "import.meta.env": JSON.stringify({ VITE_PUBLIC_READING_RELEASE: "public-reading-20261101" }) },
+  external: ["react", "react-dom"], define: { __SOD_2029_BUILD__: "true", "import.meta.env": JSON.stringify({ VITE_PUBLIC_READING_RELEASE: "public-reading-20261101" }) },
   plugins: [{ name: "community-calculator-boundaries", setup(builder) {
     builder.onResolve({ filter: /^react-router-dom$/ }, () => ({ path: "router", namespace: "fixture" }));
     builder.onResolve({ filter: /\/(PersonalSaveButton2029\.jsx|RoyalMotion2029\.jsx|palette\.js|themeMode\.js|engine\.js|siteActivity2029\.js|supabase\.js|supabaseApi2029\.js|gematriaMethodRegistry\.js|tracking\.js|numberMessage\.js|seo\.js|AuthContext\.jsx|ResearchProvider\.jsx|Sod2029Shell\.jsx|NavigationIcon2029\.jsx|ShareActions\.jsx|CommunityEqualsCard2029\.jsx|CalculatorNameAnalysis2029\.jsx|VisitorSearchesBox\.jsx|NameMultiSearch\.jsx)$/ }, // the database boundary is one fixture whether the page reads the shared core or the API file (shell weight 1/8)

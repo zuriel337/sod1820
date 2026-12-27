@@ -3,6 +3,18 @@
   "approvals": [
     {
       "kind": "renamed",
+      "token": "button:גלה הכל על ←",
+      "to": "button:גלה הכל על",
+      "where": "everywhere"
+    },
+    {
+      "kind": "renamed",
+      "token": "button:האות הבאה ←",
+      "to": "button:האות הבאה",
+      "where": "everywhere"
+    },
+    {
+      "kind": "renamed",
       "token": "button:מנתח… ניתוח מהיר",
       "to": "button:מנתח… ניתוח",
       "where": "everywhere"
@@ -108,6 +120,58 @@
       "token": "button:לחידושים בעולם ←",
       "to": "button:לקהילה ←",
       "where": "everywhere"
+    },
+    {
+      "kind": "removed",
+      "token": "button:ההתחלה",
+      "where": "everywhere",
+      "decisionId": "71966ee6-7868-47b8-9f95-13551800cc16",
+      "approvedBy": "ZURIEL"
+    },
+    {
+      "kind": "removed",
+      "token": "button:הסוף",
+      "where": "everywhere",
+      "decisionId": "71966ee6-7868-47b8-9f95-13551800cc16",
+      "approvedBy": "ZURIEL"
+    },
+    {
+      "kind": "removed",
+      "token": "button:חזקה במיוחד חזקה בינונית ·",
+      "where": "everywhere",
+      "decisionId": "87796bcd-7a6f-4305-a58c-100662595e9a",
+      "approvedBy": "ZURIEL"
+    },
+    {
+      "kind": "removed",
+      "token": "button:מחקר בהיכל · בעתיד חקור בהיכל",
+      "where": "everywhere",
+      "decisionId": "87796bcd-7a6f-4305-a58c-100662595e9a",
+      "approvedBy": "ZURIEL"
+    },
+    {
+      "kind": "removed",
+      "token": "button:שיתוף ·",
+      "where": "everywhere",
+      "decisionId": "87796bcd-7a6f-4305-a58c-100662595e9a",
+      "approvedBy": "ZURIEL"
+    },
+    {
+      "kind": "removed",
+      "token": "button:לעולם ולמחקר",
+      "where": "everywhere",
+      "decisionId": "87796bcd-7a6f-4305-a58c-100662595e9a",
+      "approvedBy": "ZURIEL"
+    },
+    {
+      "kind": "removed",
+      "token": "button:מסע כללי צא למסע בעולם של עולמות · מספרים · מקורות · תחנות",
+      "where": [
+        "/number/:value",
+        "/2029/number/:value"
+      ],
+      "decisionId": "87796bcd-7a6f-4305-a58c-100662595e9a",
+      "approvedBy": "ZURIEL"
     },
     {
       "kind": "removed",
@@ -222,6 +286,19 @@
       "token": "name:עלות AI",
       "to": "name:עלות בינה",
       "where": ["/admin"]
+    },
+    {
+      "kind": "renamed",
+      "token": "button:מחשבון מלא",
+      "to": "button:מלא",
+      "where": "everywhere"
+    },
+    {
+      "kind": "removed",
+      "token": "button:חלונית המספר",
+      "where": "everywhere",
+      "decisionId": "5530e3b9-9c6a-4741-8731-2761d9dc4230",
+      "approvedBy": "ZURIEL"
     },
     {
       "kind": "renamed",

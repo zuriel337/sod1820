@@ -1,7 +1,7 @@
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
 import { publicMapLinks2029 } from "../lib/publicMap2029.js";
 import React, { lazy, Suspense, useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
 import PrivacyPage from "./PrivacyPage.jsx";
 import UnsubscribePage from "./UnsubscribePage.jsx";
@@ -25,13 +25,10 @@ function NewsAfterTitle() {
 }
 const icons = { map: "map", "number-search": "number", privacy: "privacy", unsubscribe: "mail", updates: "mail" };
 const LABELS = { "launch-closed": "האזור ייפתח בהמשך", privacy: "פרטיות", unsubscribe: "הסרה מהדיוור", updates: "עדכונים במייל", map: "מפת האתר", "number-search": "מספר או ביטוי", "not-found": "העמוד לא נמצא" };
+// The number page's front door (ZURIEL 25.12.2026): loaded only on /number, with its place kept while it arrives.
+const NumberHome2029 = lazy(() => import("../components/number2029/NumberHome2029.jsx"));
 function NumberEntry() {
-  const [term, setTerm] = useState(""); const navigate = useNavigate();
-  return <section className="sod29-section sod29-auth-card"><h1>מספר או ביטוי</h1><p>המספרים, הביטויים והמקורות במנוע הקיים. חיפוש אינו פרסום ציבורי.</p>
-    <form className="sod29-actions" onSubmit={e => { e.preventDefault(); if (term.trim()) navigate(`/number/${encodeURIComponent(term.trim())}`); }}>
-      <label>מה מחפשים? <input required maxLength={500} value={term} onChange={e => setTerm(e.target.value)} placeholder="למשל 1820 או בראשית" /></label>
-      <button type="submit" className="sod29-action">פתיחה</button>
-    </form></section>;
+  return <Suspense fallback={<div role="status" style={{ minHeight: "100vh" }}>פותח את הגוגל של המספרים…</div>}><NumberHome2029 /></Suspense>;
 }
 export default function PublicServices2029Page({ kind }) {
   useEffect(() => {
@@ -43,7 +40,7 @@ export default function PublicServices2029Page({ kind }) {
   if (SpatialPreview && kind === "not-found" && pathname === "/spatial-gematria") {
     return <Locked flag="lock_world" homeHref="/2029"><SpatialPreview /></Locked>;
   }
-  return <Sod2029Shell surface="community" symbol={<NavigationIcon2029 name={icons[kind] || "help"} />} title={LABELS[kind]} introVariant="none" pageOwnsEmblem={kind === "unsubscribe"}>
+  return <Sod2029Shell surface="community" symbol={<NavigationIcon2029 name={icons[kind] || "help"} />} title={LABELS[kind]} introVariant="none" pageOwnsEmblem={kind === "unsubscribe" || kind === "number-search"}>
     {PUBLIC_LAUNCH_READ_ONLY_PREVIEW && !PUBLIC_READING_PRODUCTION_ARTIFACT && (kind === "updates" || kind === "unsubscribe") ? <section className="sod29-section"><h1>{LABELS[kind]}</h1><p>פעולות הדיוור אינן פעילות בגרסה זו. קישורי ההסרה הקיימים באתר הוותיק נשארים ללא שינוי.</p><Link to="/privacy">פרטיות ויצירת קשר</Link></section> : <>
     {kind === "launch-closed" ? <section className="sod29-section"><h1>האזור ייפתח בהמשך</h1><p>גרסת הקריאה הציבורית כוללת בית, עולם, פוסטים, מספרים, ביטויים, מחשבון וגלריות. פעולות חשבון, כתיבה ומודלים עדיין אינן פעילות.</p><Link to="/">חזרה לבית</Link></section> : kind === "privacy" ? <PrivacyPage /> : kind === "unsubscribe" ? <UnsubscribePage /> : kind === "number-search" ? <NumberEntry />
       : kind === "not-found" ? <NotFoundPage /> : kind === "updates" ? <>

@@ -1,4 +1,5 @@
 import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
+import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 // Fusion A / renew, polish88, cross484 and calc666. Render the existing
 // NumberCore projections. No preview corpus, method list or parallel evaluator.
 import React, {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react'
@@ -14,10 +15,11 @@ import {numberCutCode,numberCutIds} from '../../lib/research/numberCutAddress202
 import {getValuePhrasesPage} from '../../lib/supabaseApi2029.js'
 import {useLiveLocks} from '../../lib/featureState.js'
 import {buildNumberAiFactPack} from '../../lib/research/numberAiFactPack2029.js'
-import {isVerifiedMethodTrace,projectGematriaTrace} from '../../lib/research/gematriaTracePresentation.js'
+import {totalOf,scene,cutName,MaskIcon} from './numberStructureScene2029.jsx'
 import {useGemOpen2029} from '../experience2029/GemOperand2029.jsx'
-import {METHODS,DEPTH_METHODS,methodLetters, miluiLettersV, MILUI_VAR_DEFAULT} from '../../lib/gematria.js'
-import {buildMethodProduct} from '../../lib/research/methodProductExpansion2029.js'
+import TakeApartEntry2029 from '../gematria2029/TakeApartEntry2029.jsx'
+import {useExperienceMode} from '../../lib/experiencePreset2029.js'
+import {METHODS,DEPTH_METHODS,methodLetters} from '../../lib/gematria.js'
 import {fetchVersesByGematria} from '../../lib/research/verseGematriaSources.js'
 import CanonicalVerseCards2029 from '../experience2029/CanonicalVerseCards2029.jsx'
 import {verseIdentity} from '../../lib/research/tanakhVerseIdentity.js'
@@ -25,131 +27,21 @@ import {worldVerseLocation} from '../../lib/research/worldLandingNavigation.js'
 import {Link} from 'react-router-dom'
 import '../experience2029/royal2029.css'
 import './royalFusionNumber2029.css'
+import NumberCrossGraph2029 from './NumberCrossGraph2029.jsx'
+import {revealNumberSection} from './numberSections2029.js'
+import NumberPeek2029 from './modes/NumberPeek2029.jsx'
+import {useNumberAnalysis} from './modes/numberAnalysisBridge2029.js'
+import {afterReadableContent2029} from '../../lib/publicReadingRelease2029.js'
+
+// Preview comparison of the מלכות alternatives (ZURIEL 25.12.2026). Loaded only when one of them is chosen.
+const NumberKingdom=React.lazy(()=>import('./kingdom/NumberKingdom2029.jsx'))
 
 const fmt=n=>n==null?'—':Number(n).toLocaleString('en-US')
-const totalOf=cells=>cells.reduce((v,c)=>v+c.v,0)
 const ink=['#448ddf','#16c2aa','#ab40c5','#4a74ff','#ea3162','#d98232']
 const tones={'רגיל':0,'מילוי':1,'מסתתר':2,'קדמי':3,'ריבוע':4,'גדול':5}
 function tone(key){return ink[tones[key]??(key.includes('מילוי')?1:key.includes('משולש')?3:key.includes('ריבוע')?4:0)]}
 const jump=(node)=>node?.scrollIntoView({block:'center',behavior:'instant'})
-// Port of v14 Eo, operating only on verified cells.
-function masks(e, t) {
-    let r = [], o = (i, l) => {
-      let c = e.every.filter((u) => l(u, e.line[u.r])).map((u) => u.id);
-      c.length && r.push({ name: i, ids: c });
-    }, a = (i, l) => !i.c || i.c === l.cells.length - 1, n = (i) => e.line[i.r + 1]?.block !== e.line[i.r].block, s = (i) => e.line[i.r - 1]?.block !== e.line[i.r].block;
-    if (e.triangle) {
-      let i = t.k8 === 22 ? s : n;
-      o("שוקיים", a), o("פנים ללא שוקיים", (l, c) => !a(l, c)), o("בסיס", i), o("היקף כולל בסיס", (l, c) => i(l) || a(l, c)), o("פנים ללא בסיס", (l, c) => !i(l) && !a(l, c));
-    } else {
-      let i = (l, c) => a(l, c) || s(l) || n(l) || !e.line[l.r + 1]?.cells[l.c] || !e.line[l.r - 1]?.cells[l.c];
-      e.line.length > 1 && e.width > 1 && ["spatial", "fill", "alphabet"].includes(e.kind) && o("מעטפת", i), e.kind === "spatial" && e.width >= 3 && e.line.length >= 2 && e.line[1].cells.length === e.width && o("שלוש צלעות · ח׳", (l) => s(l) || l.c === 0 || l.c === e.width - 1), ["spatial", "fill", "alphabet"].includes(e.kind) && o("פנים", (l, c) => !i(l, c)), e.kind !== "pairs" && e.width > 1 && t.style8 < 3 && (o("אותיות ראשונות", (l) => !l.c), o("אותיות אחרונות", (l, c) => l.c === c.cells.length - 1)), o("פנים השורות", (l, c) => !a(l, c));
-    }
-    return r;
-}
-function scene(text,key,value,trace,shape=''){
 
- if(!key||!text||text.length>80||value==null)return null
- const product=buildMethodProduct({expression:text,methodKey:key,value,trace})
- const basis=key.includes('גדול')?'גדול':'רגיל'
- const letters=str=>(methodLetters(basis,str)?.segs||[]).map(c=>({text:c.ch,v:c.val}))
- const detail=methodLetters(key,text)
- const fill=product.transferable&&['fill','demiluy','fill_only'].includes(product.family)
- const tri=product.transferable&&product.rows?.length
- let line,kind
- if(fill){
-   const ledger=product.ledger||miluiLettersV(text,MILUI_VAR_DEFAULT)?.segs||[]
-   line=ledger.map(seg=>{
-     const name=product.family==='fill_only'?seg.name.slice(1):seg.name
-     const cells=letters(name)
-     let limbs
-     if(product.family==='demiluy'){
-       const mid=miluiLettersV(seg.from,MILUI_VAR_DEFAULT).segs[0].name
-       let offset=0
-       limbs=miluiLettersV(mid,MILUI_VAR_DEFAULT).segs.map(row=>{
-         const part=cells.slice(offset,offset+row.name.length)
-         offset+=part.length
-         return {letter:row.from,cells:part,v:totalOf(part)}
-       })
-     }
-     return {letter:seg.from,v:totalOf(cells),cells,limbs}
-   })
-   kind='fill'
- }else if(['קדמי','משולש גדול'].includes(key)&&detail?.segs){
-   // The alphabet is a visual expansion only. Reconcile every row with the canonical contribution.
-   const alphabet=letters('אבגדהוזחטיכלמנסעפצקרשת'+(basis==='גדול'?'ךםןףץ':''))
-   const base=letters(text)
-   line=detail.segs.map((seg,i)=>({letter:seg.ch,block:0,v:seg.val,
-     cells:alphabet.slice(0,alphabet.findIndex(c=>c.v===base[i]?.v)+1).map(c=>({...c}))}))
-   kind='alphabet'
- }else if(tri){
-   let block=0
-   line=product.rows.map((row,r)=>{
-     if(r&&key==='ריבוע'&&row.letters===1)block++
-     return {block,v:row.value,cells:letters(row.phrase)}
-   })
-   kind='triangle'
- }else if(['ריבוע','ריבוע גדול','משולש מדרגות'].includes(key)){
-   line=text.split(/\s+/).filter(Boolean).flatMap((word,block)=>{
-     const row=letters(word)
-     return (methodLetters(key,word)?.segs||[]).map((seg,i)=>({block,v:seg.val,
-       cells:(key==='משולש מדרגות'?Array(i+1).fill(row[i]):row.slice(0,i+1)).map(c=>({...c}))}))
-   })
-   kind='triangle'
- }else if(detail?.type==='diff'){
-   line=text.split(/\s+/).filter(Boolean).flatMap((word,block)=>{
-     const cells=(methodLetters(key,word)?.segs||[]).map(c=>({text:c.label,v:c.val}))
-     return cells.length?[{block,v:totalOf(cells),cells}]:[]
-   })
-   kind='pairs'
- }else{
-   kind=detail?.type==='cipher'?'cipher':detail?.type==='diff'?'pairs':'plain'
-   let cells=(detail?.segs||[]).map(c=>({text:c.to||c.ch||c.label||c.from,from:c.to?c.from:null,v:c.val}))
-   if(product.family==='cipher'&&product.transferable&&product.ledger){
-     cells=product.ledger.map(c=>({from:c.from,text:c.name,v:c.val}))
-   }else if(key==='אטבח'){
-     // Do not expose a historic substitution before the verified trace is available.
-     return null
-   }
-   if(!cells.length&&isVerifiedMethodTrace(trace,{expression:text,methodKey:key,expectedValue:value})){
-     const verified=projectGematriaTrace(trace,{expression:text,methodKey:key,expectedValue:value})
-     if(verified.state==='ready'&&verified.kind==='COMPOSITE'&&verified.operator==='sum'){
-       kind='composite'
-       cells=verified.components.map(c=>({text:c.label,v:c.value}))
-     }else if(verified.state==='ready'&&Array.isArray(trace.steps)){
-       const steps=trace.steps.flatMap(step=>Array.isArray(step.steps)?step.steps:[step])
-       cells=steps.filter(s=>s.token&&Number.isSafeInteger(s.contribution)).map(s=>({text:s.transformed_token||s.token,v:s.contribution}))
-     }
-   }
-   if(shape&&cells.length&&kind==='plain'){
-     kind=shape==='triangle'?'triangle':'spatial'
-     line=[]
-     const width=Math.ceil(Math.sqrt(cells.length))
-     for(let i=0;i<cells.length;){
-       const part=cells.slice(i,i+(shape==='triangle'?line.length+1:width))
-       line.push({block:0,cells:part,v:totalOf(part)})
-       i+=part.length
-     }
-   }else line=[{v:value,cells}]
- }
- if(!line.length||line.some(l=>!l.cells.length||totalOf(l.cells)!==Number(l.v))||totalOf(line)!==Number(value))return null
- const every=line.flatMap((l,r)=>l.cells.map((cell,c)=>Object.assign(cell,{r,c,id:r+'-'+c})))
- const width=Math.max(...line.map(l=>l.cells.length))
- const cuts=masks({triangle:kind==='triangle',kind,line,every,width},{style8:0,k8:key==='משולש הפוך'?22:0})
- return {line,every,cuts,kind,width,basis}
-}
-
-// The name of letters that came from an address: the same name the page gives to the same choice.
-function cutName(model,ids){
- return model.cuts.find(m=>m.ids.length===ids.length&&m.ids.every(id=>ids.includes(id)))?.name
-  ||(ids.length===1?model.every.find(c=>c.id===ids[0]).text:'בחירה אישית')
-}
-
-function MaskIcon({model,ids}){
- const h=model.line.length,w=model.width
- return <svg aria-hidden="true" className="rf-mask" viewBox={`0 0 ${w*6} ${h*6}`}>{model.every.map(c=>
- <rect key={c.id} x={((model.kind==='triangle'?(w+model.line[c.r].cells.length)/2:w)-1-c.c)*6+.5} y={c.r*6+.5} width="5" height="5" rx="1" fill="currentColor" opacity={!ids||ids.includes(c.id)?1:.2}/>)}</svg>
-}
 
 function EqualPhrases({amount,open}){
  const [response,update]=useState(null)
@@ -191,7 +83,7 @@ function comparisonRows(model,choice,selected,amount,expression,keyName,expressi
 }
 
 // Only the owner pack supplies the preserved aggregates. Public bundles have no embedded counts.
-function NumberPulse({root,total,projection,pulse,onLife,status,statistics,anchorRows,history}){
+function NumberPulse({root,total,projection,pulse,onLife,status,statistics,gauge,anchorRows,history}){
  const [open,toggle]=useState(false)
  const record=history?.ledger?.[root]
  const stamp=history?.ts?new Date(history.ts):null
@@ -199,6 +91,13 @@ function NumberPulse({root,total,projection,pulse,onLife,status,statistics,ancho
  const known=!!dated&&Number.isSafeInteger(record?.searched)&&Number.isSafeInteger(record?.opened)
  const connections=new Set(anchorRows.filter(c=>c.methodKey&&c.methodKey!=='רגיל'&&c.label).map(c=>c.label)).size
  const amount=known?record.searched:total||projection.coverage?.present
+ // The living count of the first approved design, from the site's own public reader, after the page is readable.
+ // Counts under 3 are not shown (the privacy floor proposed for this reader).
+ const [people,setPeople]=useState({root:null,count:0})
+ useEffect(()=>{let live=true
+  const stop=afterReadableContent2029(window.location.pathname,()=>import('../../lib/supabaseApi2029.js').then(api=>api.getCollectiveCount('number',String(root))).then(count=>{if(live)setPeople({root,count})},()=>{}))
+  return()=>{live=false;stop?.()}},[root])
+ const researchers=people.root===root&&people.count>=3?people.count:0
  const caption=known?'חיפושים':total?(total===1?'ביטוי':'ביטויים'):(amount===1?'שכבה':'שכבות')
  return <>
    <button className="rf-pulse" aria-expanded={open} aria-controls="rf-pulse-info" aria-label={'דופק '+root+' · '+fmt(amount)+' '+caption+(known?' עד '+dated:'')} onClick={()=>toggle(!open)}>
@@ -211,8 +110,9 @@ function NumberPulse({root,total,projection,pulse,onLife,status,statistics,ancho
     {known&&<span><b>{fmt(record.opened)}</b> פתיחות</span>}
     {connections>0&&<span><b>{fmt(connections)}</b> חיבורים</span>}
     {status==='ready'&&pulse.sourceCount>0&&<span><b>{fmt(pulse.sourceCount)}</b> {pulse.sourceCount===1?'מקור':'מקורות'}</span>}
-    <Link to={'/world?view=number-material&kind=people&number='+root}>חוקרים ←</Link>
+    <Link data-number-researchers={researchers||undefined} title={researchers?'שמרו, תרמו או פרסמו צופן סביב המספר, גם על ביטוי שווה':undefined} to={'/world?view=number-material&kind=people&number='+root}>{researchers?<><b>{fmt(researchers)}</b> </>:null}חוקרים ←</Link>
    </div>
+   {gauge}
    <div id="rf-pulse-info" hidden={!open}>
     <strong>דופק המספר {fmt(root)}</strong>
     {known&&<small>תמונת מצב היסטורית · עד {dated}</small>}
@@ -268,7 +168,11 @@ function CutValues({phrase,method,parts}){
  </div>
 }
 
-function Parts({model,choice,choose,openLab,note,caption,keyName,expressions,expression,analyze,inspect,save,onResult,methods,label,changeMethod,open}){
+// Under a method square the letters stay in view and the cuts and actions fold into one line.
+function Fold({on,children}){return on?<details className="rf-fold"><summary>חתכים ופעולות</summary>{children}</details>:children}
+
+function Parts({inline,model,choice,choose,openLab,note,caption,keyName,expressions,expression,analyze,inspect,save,onResult,methods,label,changeMethod,open}){
+ const royal=useExperienceMode()==='royal'
  const panel=choice.panel||""
  const set=panel=>choose({...choice,panel,other:""})
  const other=choice.other||''
@@ -284,13 +188,14 @@ function Parts({model,choice,choose,openLab,note,caption,keyName,expressions,exp
  const peers=useMemo(()=>comparisonRows(model,choice,selected,amount,expression,keyName,expressions,methods,label,panel),[panel,choice,model,expression,keyName,expressions,methods,label])
  const picked=peers.find(p=>p.phrase+'|'+p.key===other)||peers[0]
  function select(next){choose({shape:choice.shape,...next})}
- return <section className="rf-section rf-parts" id="rf-parts">
+ return <section className="rf-section rf-parts" id="rf-parts" style={{'--family':tone(keyName)}}>
   <div className="rf-line rf-structure-title">
    <h3><MethodSymbol methodKey={keyName}/>{model?.kind==='fill'?'פתיחת מילוי':model?.kind==='triangle'?'מבנה השיטה':model?.kind==='composite'?'רכיבי השיטה':model?.kind==='pairs'?'הפרשים בין אותיות':model?.kind==='cipher'?'החלפת אותיות':'פתיחת אותיות'} · {caption}</h3>
    {keyName==='רגיל'&&methods.some(m=>m.methodKey==='מילוי')&&<button onClick={()=>changeMethod('מילוי')}>פתיחת מילוי ←</button>}
    {keyName!=='ריבוע'&&methods.some(m=>m.methodKey==='ריבוע')&&<button onClick={()=>changeMethod('ריבוע')}>משולש הריבוע ←</button>}
   </div>
   {note&&!choice.ids?.length&&<small role="status">{note}</small>}
+  {royal&&model&&<TakeApartEntry2029 expression={expression} methodKey={keyName}/>}
   {model&&<>
   {(model.kind==='plain'||choice.shape)&&<div className="rf-ops rf-shapes">{[['','אותיות'],['square','מערך ריבועי'],['triangle','מערך משולש']].map(([shape,title])=><button key={title} aria-pressed={(choice.shape||'')===shape} onClick={()=>choose({shape})}><MethodSymbol methodKey={shape==='square'?'ריבוע':shape?'קדמי':'רגיל'}/>{title}</button>)}</div>}
   <div className={'rf-tree rf-'+model.kind}>
@@ -307,6 +212,7 @@ function Parts({model,choice,choose,openLab,note,caption,keyName,expressions,exp
   </>}
   </div>
   {selected.length>0&&<div className="rf-line" aria-live="polite"><div>{choice.name}<small>{selected.map(c=>c.text).join(' · ')}</small></div><div>סכום החתך <b>{fmt(amount)}</b></div></div>}
+  <Fold on={inline}>
   <div className="rf-ops">
    <button aria-pressed={!selected.length} onClick={()=>select({})}>◇ כל הביטוי</button>
    {model.cuts.filter(c=>model.kind!=='triangle'||choice.moreCuts||['בסיס','היקף כולל בסיס','פנים ללא בסיס'].includes(c.name)).map(c=><button key={c.name} aria-pressed={choice.name===c.name} onClick={()=>select({name:c.name,ids:c.ids,showAll:true,moreCuts:choice.moreCuts})}><MaskIcon model={model} ids={c.ids}/> {c.name}</button>)}
@@ -340,8 +246,10 @@ function Parts({model,choice,choose,openLab,note,caption,keyName,expressions,exp
    <small>{picked.via} · הפרש {fmt(Math.abs(amount-picked.sum))} · השוואת חתך בלבד</small></>:<p>לא נמצאה התאמה בביטויים שנטענו.</p>}
    </div>}
   </>}
+  {inline&&inspect}
+  </Fold>
   </>}
-  {inspect}
+  {(!inline||!model)&&inspect}
  </section>
 }
 
@@ -361,6 +269,7 @@ const investigations=[
  ['בדיקת נדירות','נדרש מאגר השוואה מוגדר ומספר ניסיונות ידוע.']
 ]
 function goSection(id){
+ revealNumberSection(id)
  const node=document.getElementById(id)
  if(!node){document.querySelector('.rf-deep')?.scrollIntoView({block:'start'});return}
  for(let p=node;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true
@@ -368,19 +277,6 @@ function goSection(id){
  node.focus({preventScroll:true})
  node.scrollIntoView({block:'start',behavior:'instant'})
 }
-function MeetingBeam({text,partner,method,label,adopt}){
- return <div className="rf-beam" aria-live="polite">
-  <div className="rf-line"><strong>{text}</strong><strong>{partner}</strong></div>
-  <div className="rf-figure"><svg viewBox="0 0 340 203" fill="none" aria-hidden="true">
-   <defs><linearGradient id="rf-beam841"><stop stopColor="#75dcff"/><stop offset="1" stopColor="#d4af37"/></linearGradient></defs>
-   {[-25,0,25].map(a=><ellipse key={a} cx="170" cy="105" rx="150" ry="50" transform={'rotate('+a+' 170 105)'} stroke="currentColor" opacity=".35"/>)}
-   <path className="rf-flow" d="M60 5 Q74 75 170 103 Q266 75 280 5" stroke="url(#rf-beam841)" strokeWidth="2.5"/>
-   <path d="M170 48 218 102 170 156 122 102Z" fill="var(--rf-pane)" stroke="var(--rf-g)"/>
-  </svg><strong><small>{label(method)}</small>{fmt(method.value)}<small>ערך משותף</small></strong></div>
-  {adopt&&<button onClick={adopt}>הצג את {label(method)} בהמחשה ←</button>}
- </div>
-}
-
 // A · renderSpec. The bars keep the reference logarithmic scale and the current profile.
 function Prism({text,methods,value,label,change}){
  const rows=methods.filter(m=>Number.isSafeInteger(m.computedValue)&&m.computedValue>0)
@@ -570,6 +466,47 @@ export default function FusionNumberStage(props){
    return ()=>wide.removeEventListener('change',apply)
  },[])
  const rail=useRef(),ai=useRef(),from=useRef(),restore=useRef(null),active=useRef()
+ // The received analysis (published by the analysis component) and the view pin that keeps it at the top of the stage.
+ const answer=useNumberAnalysis(root)
+ const [pinned,setPinned]=useState(false)
+ const [peek,setPeek]=useState(null),hold=useRef(null)
+ // מלכות only (ZURIEL 25.12.2026): the structure opens under the tapped square, and the squares fold into one window with the
+ // list. מצפה and the comparison rooms keep their own behaviour.
+ const royalMode=useExperienceMode()==='royal'
+ // Wide screens in מלכות: its own composition, with the search in the middle and the analysis pinned on the left.
+ const [wide,setWide]=useState(()=>typeof window!=='undefined'&&window.matchMedia('(min-width:1100px)').matches)
+ useEffect(()=>{
+   const query=window.matchMedia('(min-width:1100px)'),apply=e=>setWide(e.matches)
+   query.addEventListener('change',apply)
+   return ()=>query.removeEventListener('change',apply)
+ },[])
+ const [compact,setCompact]=useState(()=>{try{return window.localStorage.getItem('sod29.number.compact')==='1'}catch{return false}})
+ // Opening or closing the window never moves the tapped square: hold it for a moment while the page settles, and let go
+ // the instant the reader scrolls or touches anything.
+ useLayoutEffect(()=>{
+   const held=hold.current
+   if(!held)return
+   hold.current=null
+   const done=new AbortController()
+   const align=()=>{
+     if(done.signal.aborted||!held.node.isConnected)return
+     const moved=held.node.getBoundingClientRect().top-held.top
+     if(Math.abs(moved)>1)window.scrollBy({top:moved,behavior:'instant'})
+   }
+   const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(align):null
+   const timer=setTimeout(()=>done.abort(),1500)
+   done.signal.addEventListener('abort',()=>{observer?.disconnect();clearTimeout(timer);document.documentElement.style.overflowAnchor=''})
+   for(const type of ['pointerdown','touchstart','wheel','keydown'])window.addEventListener(type,()=>done.abort(),{once:true,passive:true,signal:done.signal})
+   align()
+   observer?.observe(held.node.closest('.sod29-number-page')||document.body)
+   return ()=>done.abort()
+ },[peek])
+ useEffect(()=>{
+   if(!props.aiRequest)return
+   openAi(true)
+   const frame=requestAnimationFrame(()=>{jump(ai.current);props.onAiRequestDone?.()})
+   return ()=>cancelAnimationFrame(frame)
+ },[props.aiRequest])
  const model=useMemo(()=>scene(text,key,value,trace,choice.shape),[text,key,value,trace,choice.shape])
  useEffect(()=>{
    if(!choice.pending||!model||methodsLoading)return
@@ -630,7 +567,7 @@ export default function FusionNumberStage(props){
  },[stage,text,props.stageFamilies])
  const saveLocation=()=>({root,text,key,explicit:props.focusExplicit,lens,choice,partner,ray,more,all,expand,scope,focus,menuOpen,followOpen,meetingWindow,scroll:window.scrollY,filter,q,left:rail.current?.scrollLeft,top:document.querySelector('.rf-results')?.scrollTop})
  const snapshot=useRef(), departure=useRef(null)
- snapshot.current=()=>({...saveLocation(),entries,station,aiOpen,departure:departure.current})
+ snapshot.current=()=>({...saveLocation(),entries,station,aiOpen,pinned,departure:departure.current})
  // A locator, not an independent result. The receiving lab must compute its own total.
  const cutValue=cut.length?totalOf(cut):null
  const cutLabel=cut.length?choice.name:null
@@ -648,7 +585,7 @@ export default function FusionNumberStage(props){
    props.onLab(snapshot.current(),dimensions)
  } : null
  useLayoutEffect(()=>{
-   if(props.entry&&props.entry.root===root){recover(props.entry);setStation(props.entry.station||null);if(typeof props.entry.aiOpen==="boolean")openAi(props.entry.aiOpen)}
+   if(props.entry&&props.entry.root===root){recover(props.entry);setStation(props.entry.station||null);if(typeof props.entry.aiOpen==="boolean")openAi(props.entry.aiOpen);setPinned(!!props.entry.pinned)}
    return ()=>{props.remember(snapshot.current())}
  },[root])
  useEffect(()=>{props.syncPair(partner||"")},[partner])
@@ -672,7 +609,7 @@ export default function FusionNumberStage(props){
    setEntries(rows=>[...new Map([...rows,...incoming].map(row=>[row.id,row])).values()])
    requestAnimationFrame(()=>goSection('rf-thread'))
  }
- const reset=()=>{startCut.current=null;setCutNote('');setMeetingWindow(null);choose({});setPartner(null);setRay(null);setFocus('תוצאה');setScope('');setExpand(false);from.current=null}
+ const reset=()=>{startCut.current=null;setCutNote('');setMeetingWindow(null);choose({});setPartner(null);setRay(null);setFocus('תוצאה');setScope('');setExpand(false);setPeek(null);from.current=null}
  function select(t,k=choice.lock?key:'רגיל'){
    if(!t||t===text&&k===key){setAll(false);return}
    setHistory(h=>[...h.slice(-15),saveLocation()])
@@ -736,22 +673,48 @@ export default function FusionNumberStage(props){
  const analysisLabel=unfocused ? 'המספר '+fmt(root)+' · ללא מיקוד'
    : focus==='ביטוי' ? text : [labResult ? props.cutLabel.split(' · ')[0] : null,text,focused].filter(Boolean).join(' · ')
  const turn=(d)=>rail.current.scrollBy({left:d*rail.current.clientWidth*.74,behavior:'auto'})
- const methodButton=m=><button key={m.methodKey} type="button" className="r29-chip rf-tile" style={{'--family':tone(m.methodKey)}} aria-pressed={m.methodKey===key}
-  disabled={methodsLoading} title={m.computedValue==null?'נדרשת בחירה בהקשר':undefined} onClick={()=>{if(key!==m.methodKey){changeMethod(m.methodKey)}}}>
+ const tapMethod=(m,node)=>{
+   hold.current={node,top:node.getBoundingClientRect().top}
+   document.documentElement.style.overflowAnchor='none' // the browser's own anchoring would move the tapped square
+   if(key!==m.methodKey){changeMethod(m.methodKey);setPeek(m.computedValue==null?null:m.methodKey)}
+   else setPeek(open=>open===m.methodKey||m.computedValue==null?null:m.methodKey)
+ }
+ const methodButton=m=><button key={m.methodKey} type="button" className="r29-chip rf-tile" style={{'--family':tone(m.methodKey)}} aria-pressed={m.methodKey===key} aria-expanded={peek===m.methodKey}
+  disabled={methodsLoading} title={m.computedValue==null?'נדרשת בחירה בהקשר':undefined} onClick={e=>tapMethod(m,e.currentTarget)}>
   <MethodSymbol methodKey={m.methodKey}/><span>{label(m)}</span><strong>{m.computedValue==null?'הקשר':fmt(m.computedValue)}</strong></button>
  const selectedScope=matches.flatMap(x=>x.items).find(x=>x.methodKey===scope)
  const connections=selectedScope?matches.filter(x=>x.items.some(i=>i.methodKey===scope)):matches
  const available=[...new Map(matches.flatMap(x=>x.items).map(i=>[i.methodKey,i])).values()]
- return <div className="rf-number" data-number-core-root={root} data-fusion-method={key} data-fusion-value={value}>
-  <div className="rf-top">
-  <div className="rf-identity">
-   <div className="rf-emblem"><FusionDial number={root}/><h1 style={{'--digits':String(root).length}}>{root}</h1></div>
-   <div className="rf-line"><button className="rf-bio-link" aria-label={'מהות וחתימות · '+(text||fmt(root))} onClick={()=>goSection('rf-biography')}><strong>{text||fmt(root)}</strong> <small>✧ מהות</small></button><button className="rf-gate" onClick={onWorld}>◉ כניסה לעולם ←</button></div>
-   {props.focusRibbon}
-   <NumberPulse {...{root,projection,status,anchorRows}} statistics={props.statistics} history={historyData} total={props.total||expressions.length} pulse={props.pulse} onLife={props.onLife}/>
-  </div>
-  <aside ref={ai} className={'rf-intelligence'+(aiOpen?' opened':'')}>
-   <button className="rf-ai-header" data-ai-ready={analysisReady||undefined} aria-expanded={aiOpen} onClick={()=>openAi(!aiOpen)}><RazielSeal/><span>ניתוח בינה מלאכותית<small>{analysisReady?<><em>פתוח לשימוש</em> · {unfocused?'המספר '+fmt(root):analysisLabel}</>:analysisLabel}</small></span><b aria-hidden="true">{aiOpen?'−':'＋'}</b></button>
+ const smart=royalMode&&!props.kingdom
+ const inWindow=smart&&compact&&(value!=null||methodsLoading||status==='loading')
+ const firstMethods=more?methods:methods.slice(0,6)
+ const tabMethods=firstMethods.some(m=>m.methodKey===key)?firstMethods:[...firstMethods,...methods.filter(m=>m.methodKey===key)]
+ const structureAt=smart&&value!=null&&peek===key&&(inWindow||firstMethods.some(m=>m.methodKey===key))
+ const fold=on=>{
+   setCompact(on);setPeek(null)
+   try{window.localStorage.setItem('sod29.number.compact',on?'1':'0')}catch{/* the choice stays for this visit */}
+   requestAnimationFrame(()=>document.querySelector(on?'[data-rf-unfold]':'[data-rf-fold]')?.focus({preventScroll:true}))
+ }
+ const tapTab=m=>{
+   if(key!==m.methodKey){changeMethod(m.methodKey);if(peek)setPeek(m.computedValue==null?null:m.methodKey)}
+   else setPeek(open=>open||m.computedValue==null?null:m.methodKey)
+ }
+ // The window sits right after the tapped square; dense grid flow lets the rest of its row fill in above it.
+ const tiles=list=>list.flatMap(m=>{
+   if(!(m.methodKey===peek&&m.methodKey===key&&value!=null))return [methodButton(m)]
+   return [methodButton(m),smart?<React.Fragment key="structure">{structure(true)}</React.Fragment>:
+     <NumberPeek2029 key="peek" {...{value,label,fmt,loading}} rows={matches}
+       onSelect={row=>select(row.phrase,row.items[0].methodKey)} onPage={value!==root?()=>onResult(value):null}
+       onAll={()=>goSection('rf-around')} onClose={()=>setPeek(null)}/>]
+ })
+ const openAnalysis=()=>{openAi(true);requestAnimationFrame(()=>jump(ai.current))}
+ const aiAside=(
+  <aside ref={ai} id="rf-ai" className={'rf-intelligence'+(aiOpen?' opened':'')}>
+   <button className="rf-ai-header" data-ai-ready={analysisReady||undefined} aria-expanded={aiOpen} onClick={()=>openAi(!aiOpen)}><RazielSeal/><span>ניתוח בינה מלאכותית · רזיאל<small>{analysisReady?<><em>פתוח לשימוש</em> · {unfocused?'המספר '+fmt(root):analysisLabel}</>:analysisLabel}</small></span><b aria-hidden="true">{aiOpen?'−':'＋'}</b></button>
+   <div className="rf-ai-entry">
+    <button type="button" className="rf-continue" onClick={()=>props.onContinueRaziel?.(answer)}>המשך עם רזיאל{props.razielLocked?' · בבנייה':''}</button>
+    {answer&&<button type="button" className="rf-pinbtn" aria-pressed={pinned} onClick={()=>setPinned(!pinned)}>{pinned?'✓ הניתוח מוצמד':'הצמדת הניתוח'}</button>}
+   </div>
    <div className="rf-ai-body">
     {props.focusSource && <small>{props.focusSource}</small>}
     <small>המיקוד משנה את התצוגה בלבד. הניתוח מבוסס על נתוני הדף המאומתים.</small>
@@ -766,28 +729,13 @@ export default function FusionNumberStage(props){
     {from.current&&<button onClick={()=>{openAi(from.current.dataset.wasOpen==="true");requestAnimationFrame(()=>{window.scrollTo({top:Number(from.current?.dataset.scroll||0),behavior:'instant'});from.current?.focus({preventScroll:true})})}}>חזרה לבחירה ←</button>}
    </div>
   </aside>
-  <div className="rf-work" id="rf-expressions">
+ )
+ const searchBox=<>
    <form onSubmit={e=>{e.preventDefault();if(q.trim())onSearch(q.trim())}}><input value={q} onChange={e=>setQ(e.target.value)} placeholder="מספר או ביטוי אחר" aria-label="חיפוש מספר או ביטוי"/><button>חפש</button></form>
-   {history.length>0&&<button className="rf-back" onClick={()=>{recover(history.at(-1));setHistory(h=>h.slice(0,-1))}}>→ חזרה אל {history.at(-1).text} · {history.at(-1).key}</button>}
-   <div className="rf-line"><h3>גימטריות שוות</h3><button onClick={()=>setAll(!all)} aria-expanded={all}>חיפוש ברשימה · {props.total||expressions.length} {all?'⌃':'⌄'}</button></div>
-   {all&&<div className="rf-find"><input type="search" placeholder="חיפוש בביטויים שנטענו" aria-label="חיפוש בביטויים" value={filter} onChange={e=>setFilter(e.target.value)}/>
-    <div>{expressions.filter(r=>r.phrase.includes(filter)).map(r=><Link key={r.phrase} to={numberExpressionFocusHref(root,{expression:r.phrase,method:'רגיל'})} onClick={e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&e.button===0){e.preventDefault();select(r.phrase)}}}>{r.phrase}</Link>)}</div>
-    {props.total>expressions.length&&<button disabled={props.expressionsLoading} onClick={props.loadMore}>טען ביטויים נוספים</button>}</div>}
-   <div className="rf-reel"><button aria-label="גלילה ימינה" onClick={()=>turn(1)}>→</button><div ref={rail}>{expressions.map(r=><button key={r.phrase} ref={text===r.phrase?active:null} aria-pressed={text===r.phrase} onClick={()=>select(r.phrase)}>{r.phrase}<small>רגיל · {fmt(root)}</small></button>)}{props.total>expressions.length&&<button onClick={props.loadMore}>עוד ביטויים</button>}</div><button aria-label="גלילה שמאלה" onClick={()=>turn(-1)}>←</button></div>
-   <div className="rf-line"><h3>שיטות הגימטריה</h3>{methods.length>6&&<button className="rf-count" aria-expanded={more} onClick={()=>setMore(!more)}>{more?'שש שיטות ראשיות':'כל '+methods.length+' השיטות'}</button>}</div>
-   {props.methodsError?<button onClick={props.retry}>טעינה חוזרת של השיטות</button>:!methods.length?<p role="status" className={methodsLoading||status==='loading'||(!method&&expressions.length===0)?'rf-glance-loading':undefined}>{methodsLoading||status==='loading'?'טוען שיטות…':'בחרו ביטוי לחישוב'}</p>:null}
-   <div className="rf-tiles" data-experience-capability="number-method-glance">{methods.slice(0,6).map(methodButton)}</div>
-   {methods.length>6&&<button className="rf-more" aria-expanded={more} onClick={()=>setMore(!more)}>{more?'סגירת השיטות הנוספות':'עוד '+(methods.length-6)+' שיטות ⌄'}</button>}
-   {more&&<div className="rf-tiles rf-extended">{methods.slice(6).map(methodButton)}</div>}
-   <div className="rf-result" aria-live="polite"><div><small>התוצאה הפעילה · {caption}</small><strong>{text}</strong></div><button onClick={()=>onResult(value)} disabled={value==null||value===root} aria-label={'פתח דף מספר '+value}>{fmt(value)}</button><button type="button" className="rf-quick" onClick={quick} disabled={value==null} aria-label="חלונית המספר">חלונית<small>עוגן {root}</small></button></div>
-  </div>
-  </div>
-  {value==null&&key&&<section className="rf-section"><h3>{caption}</h3>{method?.executionKind==="context_activated"&&<p>השיטה דורשת סימון מפורש של אות רבתי במקור.</p>}{props.inspector}</section>}
-  {value!=null&&<div className="rf-main">
-   <section className="rf-around">
-   <div className="rf-line"><h3>מה חי סביב {fmt(value)} <small>{connections.length}</small></h3><select aria-label="שיטת החיבור" value={selectedScope?scope:''} onChange={e=>setScope(e.target.value)}><option value="">כל השיטות</option>{available.map(i=><option key={i.methodKey} value={i.methodKey}>{label(i)}</option>)}</select></div>
-   {loading?<p role="status">טוען חיבורים…</p>:!connections.length?<p>אין חיבורים להצגה כעת.</p>:<div className={'rf-results'+(expand?' expanded':'')}>{connections.map(row=><button key={row.phrase} onClick={()=>select(row.phrase,selectedScope?.methodKey||row.items[0].methodKey)}><strong>{row.phrase}</strong><small>{row.items.map(label).join(' · ')}</small></button>)}</div>}
-   <div className="rf-line">{connections.length>5&&<button onClick={()=>setExpand(!expand)}>{expand?'צמצום':'כל הביטויים'}</button>}{value!==root&&<button onClick={()=>onResult(value)}>לדף {fmt(value)} ←</button>}</div>
+   {history.length>0&&<button className="rf-back" onClick={()=>{recover(history.at(-1));setHistory(h=>h.slice(0,-1))}}><NavigationIcon2029 name="back" size={16}/> חזרה אל {history.at(-1).text} · {history.at(-1).key}</button>}
+ </>
+ const pulseBlock=<NumberPulse {...{root,projection,status,anchorRows}} statistics={props.statistics} gauge={props.gauge} history={historyData} total={props.total||expressions.length} pulse={props.pulse} onLife={props.onLife}/>
+ const tools=<>
    <nav className="rf-lenses" aria-label="עדשות המחקר">
     <select aria-label="עדשות המחקר" value={lens} onChange={e=>{const id=e.target.value;if(id){setLens(id);goSection(id)}}}>
      <option value="">עדשות המחקר</option>{lenses.map(([t,id])=><option key={id} value={id}>{t}</option>)}
@@ -795,18 +743,75 @@ export default function FusionNumberStage(props){
     <button onClick={()=>goSection('rf-parts')}>מבנים וחתכים ↓</button>
     <button onClick={()=>goSection('rf-cross')}>הצלבות ↓</button>
    </nav>
-   <div className="rf-ops"><button onClick={onWorld}>◎ לעולם ולמחקר</button>{openLab&&<button type="button" data-lab-open onClick={openLab}>מעבדת הגימטריה בהיכל</button>}<button className="rf-violet" onClick={()=>analyze('תוצאה')}>✧ ניתוח בינה מלאכותית</button></div>
+   <div className="rf-ops">{openLab&&<button type="button" data-lab-open onClick={openLab}>מעבדת הגימטריה בהיכל</button>}<button className="rf-violet" onClick={()=>analyze('תוצאה')}>✧ ניתוח בינה מלאכותית</button></div>
+ </>
+ const kingdom=props.kingdom
+ const desk=smart&&wide
+ const structure=inline=><Parts inline={inline} openLab={openLab} note={cutNote} key={text+'|'+key} {...{model,choice,caption,expressions,analyze,methods,label,changeMethod}} onResult={props.onCutNumber} choose={next=>{startCut.current=null;setCutNote('');choose(next);setFocus(next.ids?.length?'חתך':'תוצאה')}} expression={text} keyName={key} open={select} inspect={props.inspector} save={()=>setStation(saveLocation())}/>
+ const showMain=value!=null||inWindow
+ const identityBlock=(
+  <div className="rf-identity">
+   <div className="rf-emblem"><FusionDial number={root}/><h1 style={{'--digits':String(root).length}}>{root}</h1></div>
+   <div className="rf-line"><button className="rf-bio-link" aria-label={'מהות וחתימות · '+(text||fmt(root))} onClick={()=>goSection('rf-biography')}><strong>{text||fmt(root)}</strong> <small>✧ מהות</small></button><button className="rf-gate" onClick={onWorld}>◉ כניסה לעולם ←</button></div>
+   {props.focusRibbon}
+   {pulseBlock}
+  </div>
+ )
+ const textZone=(
+   <div className="rf-textzone" id="rf-expressions">
+   {!desk&&searchBox}
+   <div className="rf-line"><h3>גימטריות שוות</h3><button onClick={()=>setAll(!all)} aria-expanded={all}>חיפוש ברשימה · {props.total||expressions.length} {all?'⌃':'⌄'}</button></div>
+   {all&&<div className="rf-find"><input type="search" placeholder="חיפוש בביטויים שנטענו" aria-label="חיפוש בביטויים" value={filter} onChange={e=>setFilter(e.target.value)}/>
+    <div>{expressions.filter(r=>r.phrase.includes(filter)).map(r=><Link key={r.phrase} to={numberExpressionFocusHref(root,{expression:r.phrase,method:'רגיל'})} onClick={e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&e.button===0){e.preventDefault();select(r.phrase)}}}>{r.phrase}</Link>)}</div>
+    {props.total>expressions.length&&<button disabled={props.expressionsLoading} onClick={props.loadMore}>טען ביטויים נוספים</button>}</div>}
+   <div className="rf-reel"><button aria-label="גלילה ימינה" onClick={()=>turn(1)}>→</button><div ref={rail}>{expressions.map(r=><button key={r.phrase} ref={text===r.phrase?active:null} aria-pressed={text===r.phrase} onClick={()=>select(r.phrase)}>{r.phrase}<small>רגיל · {fmt(root)}</small></button>)}{props.total>expressions.length&&<button onClick={props.loadMore}>עוד ביטויים</button>}</div><button aria-label="גלילה שמאלה" onClick={()=>turn(-1)}>←</button></div>
+   </div>
+ )
+ const methodZone=!inWindow&&(
+   <div className="rf-calczone" id="rf-calc">
+   <div className="rf-line"><h3>שיטות הגימטריה</h3>{methods.length>6&&<button className="rf-count" aria-expanded={more} onClick={()=>setMore(!more)}>{more?'שש שיטות ראשיות':'כל '+methods.length+' השיטות'}</button>}</div>
+   {props.methodsError?<button onClick={props.retry}>טעינה חוזרת של השיטות</button>:!methods.length?<p role="status" className={methodsLoading||status==='loading'||(!method&&expressions.length===0)?'rf-glance-loading':undefined}>{methodsLoading||status==='loading'?'טוען שיטות…':'בחרו ביטוי לחישוב'}</p>:null}
+   {smart&&value!=null&&methods.length>0&&<button type="button" className="rf-fold-toggle" data-rf-fold onClick={()=>fold(true)}>לכווץ את השיטות ולחבר לרשימה ⌃</button>}
+   <div className={'rf-tiles'+(peek?' peeking':'')} data-experience-capability="number-method-glance">{tiles(methods.slice(0,6))}</div>
+   {methods.length>6&&<button className="rf-more" aria-expanded={more} onClick={()=>setMore(!more)}>{more?'סגירת השיטות הנוספות':'עוד '+(methods.length-6)+' שיטות ⌄'}</button>}
+   {more&&<div className={'rf-tiles rf-extended'+(peek?' peeking':'')}>{tiles(methods.slice(6))}</div>}
+   <div className="rf-result" aria-live="polite"><div><small>התוצאה הפעילה · {caption}</small><strong>{text}</strong></div><button onClick={()=>onResult(value)} disabled={value==null||value===root} aria-label={'פתח דף מספר '+value}>{fmt(value)}</button><button type="button" className="rf-quick" onClick={quick} disabled={value==null} aria-label="חלונית המספר">חלונית<small>עוגן {root}</small></button></div>
+   </div>
+ )
+ const aroundBlock=!kingdom&&(
+   <section className={'rf-around'+(inWindow?' rf-window':'')} id="rf-around">
+   {inWindow&&<div className="rf-tabs" role="group" aria-label="שיטות הגימטריה" data-experience-capability="number-method-glance" data-one-row={tabMethods.length<=6?'':undefined}>
+     {tabMethods.map(m=><button key={m.methodKey} type="button" className="r29-chip rf-tab" style={{'--family':tone(m.methodKey)}} aria-pressed={m.methodKey===key} disabled={methodsLoading} onClick={()=>tapTab(m)}>
+       <MethodSymbol methodKey={m.methodKey}/><span>{label(m)}</span><strong>{m.computedValue==null?'הקשר':fmt(m.computedValue)}</strong></button>)}
+   </div>}
+   <div className="rf-window-body">
+   {inWindow&&<div className="rf-window-acts">
+     <button type="button" aria-expanded={structureAt} disabled={value==null} onClick={()=>setPeek(open=>open?null:key)}>המבנה {structureAt?'⌃':'⌄'}</button>
+     {methods.length>6&&<button type="button" aria-expanded={more} onClick={()=>setMore(!more)}>{more?'שש שיטות':'עוד '+(methods.length-6)+' שיטות'}</button>}
+     <button type="button" onClick={quick} disabled={value==null} aria-label="חלונית המספר">חלונית</button>
+     <button type="button" data-rf-unfold onClick={()=>fold(false)}>ריבועים ⌄</button>
+   </div>}
+   {inWindow&&structureAt&&structure(true)}
+   <div className="rf-line"><h3>מה חי סביב {fmt(value)} <small>{connections.length}</small></h3><select aria-label="שיטת החיבור" value={selectedScope?scope:''} onChange={e=>setScope(e.target.value)}><option value="">כל השיטות</option>{available.map(i=><option key={i.methodKey} value={i.methodKey}>{label(i)}</option>)}</select></div>
+   {loading?<p role="status">טוען חיבורים…</p>:!connections.length?<p>אין חיבורים להצגה כעת.</p>:<div className={'rf-results'+(expand?' expanded':'')}>{connections.map(row=><button key={row.phrase} onClick={()=>select(row.phrase,selectedScope?.methodKey||row.items[0].methodKey)}><strong>{row.phrase}</strong><small>{row.items.map(label).join(' · ')}</small></button>)}</div>}
+   <div className="rf-line">{connections.length>5&&<button onClick={()=>setExpand(!expand)}>{expand?'צמצום':'כל הביטויים'}</button>}{value!==root&&value!=null&&<button onClick={()=>onResult(value)}>לדף {fmt(value)} ←</button>}</div>
+   </div>
+   {tools}
    </section>
-   <Parts openLab={openLab} note={cutNote} key={text+'|'+key} {...{model,choice,caption,expressions,analyze,methods,label,changeMethod}} onResult={props.onCutNumber} choose={next=>{startCut.current=null;setCutNote('');choose(next);setFocus(next.ids?.length?'חתך':'תוצאה')}} expression={text} keyName={key} open={select} inspect={props.inspector} save={()=>setStation(saveLocation())}/>
-   {station&&<button className="rf-back" onClick={()=>recover(station)}>↩ חזרה אל {station.text} · {station.choice.name}</button>}
+ )
+ const partsBlock=<>
+   {value!=null&&!structureAt&&structure(false)}
+   {station&&<button className="rf-back" onClick={()=>recover(station)}><NavigationIcon2029 name="back" size={16}/> חזרה אל {station.text} · {station.choice.name}</button>}
+ </>
+ const crossBlock=(
    <section className="rf-section" id="rf-cross"><h3>✧ הצלבות נסתרות</h3>
     <div className="rf-line"><strong>{text}</strong><span>{props.crossingsLoading?'טוען…':props.crossingsError?'לא ניתן לטעון כרגע':crossings.length+' הצלבות'}</span></div>
-    {crossings.map(c=><div key={c.partner} className="rf-peer" data-rank={Math.min(4,c.methods.length)}>
-     <button aria-pressed={pair===c} onClick={()=>{setPartner(c.partner);setFocus("הצלבה");setRay(ray?.peer===c.partner?null:{peer:c.partner,m:c.methods[0]})}}>{c.partner}<small>{c.methods.length>3?'חזקה במיוחד':c.methods.length===3?'חזקה':'בינונית'} · {c.methods.length}</small></button>
-     <div>{c.methods.map(m=><button key={m.methodKey} aria-pressed={ray?.peer===c.partner&&ray.m.methodKey===m.methodKey} onClick={()=>{setPartner(c.partner);setFocus("הצלבה");setRay({peer:c.partner,m})}}><small><MethodSymbol methodKey={m.methodKey}/> {label(m)}</small><b>{fmt(m.value)}</b></button>)}</div>
-     {ray?.peer===c.partner&&<div className="rf-beam-holder"><MeetingBeam text={text} partner={c.partner} method={ray.m} label={label}
-       adopt={methods.some(m=>m.methodKey===ray.m.methodKey)?()=>{setHistory(h=>[...h.slice(-15),saveLocation()]);changeMethod(ray.m.methodKey);setPartner(c.partner);requestAnimationFrame(()=>goSection('rf-parts'))}:null}/></div>}
-    </div>)}
+    <NumberCrossGraph2029 {...{text,crossings,label,tone,fmt}} open={ray&&crossings.some(c=>c.partner===ray.peer)?ray:null}
+     onName={c=>{setPartner(c.partner);setFocus("הצלבה");setRay(ray?.peer===c.partner?null:{peer:c.partner,m:c.methods[0]})}}
+     onDot={(c,m)=>{setPartner(c.partner);setFocus("הצלבה");setRay(ray?.peer===c.partner&&ray.m.methodKey===m.methodKey?null:{peer:c.partner,m})}}
+     onThread={(c,m)=>{setPartner(c.partner);setFocus("הצלבה");setRay({peer:c.partner,m})}}
+     actions={(c,m)=>methods.some(x=>x.methodKey===m.methodKey)&&<div className="rf-ops">
+      <button onClick={()=>{setHistory(h=>[...h.slice(-15),saveLocation()]);changeMethod(m.methodKey);setPartner(c.partner);requestAnimationFrame(()=>goSection('rf-parts'))}}>הצג את {label(m)} בהמחשה ←</button></div>}/>
     {pair&&<div className="rf-ops"><button onClick={()=>select(pair.partner,ray?.m.methodKey||pair.methods[0]?.methodKey)}>חקירת {pair.partner} ←</button><button className="rf-violet" onClick={()=>analyze('הצלבה')}>ניתוח בינה מלאכותית</button></div>}
     {meetings.length>0&&<div id="rf-meetings">
      <button className="rf-follow" aria-controls="rf-meeting-list" aria-expanded={!!visibleLimit} onClick={()=>setMeetingWindow(visibleLimit?null:{id:meetingId,limit:8})}>
@@ -828,7 +833,53 @@ export default function FusionNumberStage(props){
       {id&&(id!=='rf-meetings'||meetings.length>0)&&<button onClick={()=>goSection(id)}>{id==='number-content-live'?'למקורות':id==='rf-parts'?'לבחירת חתך':id==='rf-cross'?'להצלבות':'למפגשים'} ←</button>}</div>)}
     </details>
    </section>
+ )
+ const noValue=value==null&&key&&<section className="rf-section"><h3>{caption}</h3>{method?.executionKind==="context_activated"&&<p>השיטה דורשת סימון מפורש של אות רבתי במקור.</p>}{props.inspector}</section>
+ return <div className="rf-number" data-nk={kingdom||undefined} data-number-core-root={root} data-fusion-method={key} data-fusion-value={value}
+   data-rf-smart={smart?'':undefined} data-rf-warm={smart&&key&&tone(key)===ink[5]?'':undefined} style={smart&&key?{'--rf-m':tone(key)}:undefined}>
+  {pinned&&answer&&<div className="rf-aipin" role="region" aria-label="הניתוח המוצמד"><RazielSeal/><span><b>{answer.label}</b> · {answer.text.split(/\n+/)[0]}</span>
+   <button type="button" onClick={openAnalysis}>פתיחה</button><button type="button" aria-label="ביטול ההצמדה" onClick={()=>setPinned(false)}>✕</button></div>}
+  <div className={(desk?'rf-desk':'rf-board')+(inWindow?' is-compact':'')}>
+  {desk?<div className="rf-deskgrid">
+   <div className="rf-search">{searchBox}</div>
+   <div className="rf-cols">
+   <div className="rf-col rf-col-a">
+    {identityBlock}
+    <div className="rf-work">{textZone}</div>
+    {showMain&&!inWindow&&<div className="rf-main">{aroundBlock}</div>}
+   </div>
+   <div className="rf-col rf-col-b">
+    <div className="rf-work">{methodZone}</div>
+    {noValue}
+    {showMain&&<div className="rf-main">{inWindow&&aroundBlock}{partsBlock}{crossBlock}</div>}
+   </div>
+   </div>
+   <div className="rf-col rf-col-ai">{aiAside}</div>
+  </div>:<>
+  {kingdom?<React.Suspense fallback={<p role="status" className="rf-glance-loading">פותח את חלון הגילוי…</p>}>
+   <NumberKingdom variant={kingdom} {...{root,value,text,caption,label,methods,methodsLoading,changeMethod,select,matches,loading,expressions,crossings,meetings,quick,analyze,goSection,fmt,aiAside,searchBox,tools}}
+    methodKey={key} methodsError={props.methodsError} retry={props.retry} total={props.total} expressionsLoading={props.expressionsLoading} loadMore={props.loadMore}
+    crossingsLoading={props.crossingsLoading} onResult={onResult} onWorld={onWorld} onContinue={()=>props.onContinueRaziel?.(answer)}
+    askRaziel={props.discovery.askRaziel} razielLocked={props.razielLocked} onJourneyView={props.discovery.onJourneyView}
+    discovery={props.discovery} ribbon={props.focusRibbon} pulse={<div className="nk-pulse">{pulseBlock}</div>}
+    showCrossing={c=>{setPartner(c.partner);setFocus('הצלבה');setRay({peer:c.partner,m:c.methods[0]});requestAnimationFrame(()=>goSection('rf-cross'))}}/>
+  </React.Suspense>:
+  <div className="rf-top">
+  {identityBlock}
+  {aiAside}
+  <div className="rf-work">
+   {textZone}
+   {methodZone}
+  </div>
   </div>}
+  {noValue}
+  {showMain&&<div className="rf-main">
+   {aroundBlock}
+   {partsBlock}
+   {crossBlock}
+  </div>}
+  </>}
+  </div>
   <Verses {...props} anchor={root} value={value??root}/>
   <section className="rf-section rf-deep"><h3>המשך המחקר · {fmt(root)}</h3>
    <Biography {...{root,text,months,milestones,menuOpen,setMenuOpen,followOpen,setFollowOpen}} profile={props.profile} following={props.following} toggleFollow={props.toggleFollow}/>

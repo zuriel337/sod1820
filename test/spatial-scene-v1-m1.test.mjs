@@ -162,6 +162,8 @@ const lab = "components/heichal/methods/", royalScenes = new Map([
   [royal + "walk/walkScene.js", { opens: [royal + "walk/RoyalGate2029.jsx"], inside: [], lab: [lab + "labBodies.js"] }],
   [royal + "walk/models.js", { opens: [], inside: [royal + "walk/walkScene.js"] }],
   [royal + "walk/matter.js", { opens: [], inside: [royal + "walk/models.js", royal + "walk/walkScene.js"], lab: [lab + "chamberScene.js", lab + "labBodies.js", lab + "palaceScene.js"] }],
+  // the gematria take-apart: three alone, drawn only inside TakeApart2029, which its door opens with React.lazy
+  ["components/gematria2029/takeApartScene.js", { opens: [], inside: ["components/gematria2029/TakeApart2029.jsx"] }],
 ]);
 const researchScenes = ["ConvergenceScene3D2029", "CubeScene3D2029", "IcosaScene3D2029", "StructureScene3D2029"];
 const s4SharedEdge = new Map([
@@ -196,7 +198,8 @@ test("lazy boundary: three/@react-three stays inside the closed S4 graph and def
   assert.match(source("PalaceMap2029.jsx"), /\bimport\("\.\/PalaceScene2029\.jsx"\)/);
   assert.match(source("PalaceThread2029.jsx"), /\bimport\("\.\/PalaceOver2029\.jsx"\)/);
   for (const [file, part] of [["PalaceMap2029.jsx", "PalaceScene2029"], ["PalaceThread2029.jsx", "PalaceOver2029"]]) assert.doesNotMatch(source(file), new RegExp(`\\bfrom\\s*"[^"]*${part}`));
-  const home = (mod) => mod.startsWith(lab) ? lab : royal;
+  // the take-apart scene lives with the calculator: its importers are looked for in all of the source, not in one folder
+  const home = (mod) => mod.startsWith(lab) ? lab : mod.startsWith("components/gematria2029/") ? "" : royal;
   for (const [mod, { opens, inside, lab: rooms }] of royalScenes) {
     const spec = `["'][^"']*\\/${mod.split("/").pop().replace(/\./g, "\\.")}["']`, refs = (edge) => sources.filter(({ rel, text }) => rel !== mod && rel.startsWith(home(mod)) && edge.test(text)).map(({ rel }) => rel).sort();
     assert.deepEqual(refs(new RegExp(`\\bfrom\\s*${spec}|(?:^|\\n)\\s*import\\s*${spec}`)), inside, `${mod}: static edges stay inside the walk`);

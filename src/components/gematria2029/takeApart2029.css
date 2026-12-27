@@ -1,0 +1,41 @@
+/* The take-apart stage. Colours are the palette in effect; no colour of its own beyond fallbacks. */
+.sod29-take-apart{min-width:0;padding:14px;border:1px solid var(--s29-line-strong,rgba(127,127,127,.4));border-radius:16px;background:var(--s29-panel,transparent);color:var(--s29-ink,inherit)}
+.sod29-take-apart p{margin:0}
+.sod29-take-apart__head{display:flex;align-items:center;gap:12px}
+.sod29-take-apart__head p{flex:1;min-width:0;display:flex;flex-direction:column}
+.sod29-take-apart__head strong{font-size:22px;line-height:1.3;overflow-wrap:anywhere}
+.sod29-take-apart__head small{font-size:14px;color:var(--s29-ink-soft,inherit)}
+.sod29-take-apart__symbol{display:grid;place-items:center;width:44px;height:44px;flex:none;border:1px solid var(--s29-brand-gold,currentColor);border-radius:12px;color:var(--s29-brand-gold,inherit)}
+.sod29-take-apart__symbol svg{width:26px;height:26px}
+/* fixed height, so a new value or caption never moves the model */
+.sod29-take-apart__readout{display:grid;grid-template-columns:minmax(120px,auto) 1fr;align-items:center;gap:12px;height:86px;margin:8px 0}
+.sod29-take-apart__value{display:flex;flex-direction:column;overflow:hidden}
+.sod29-take-apart__value b{font:800 40px/1.15 var(--s29-font-numeric,inherit);color:var(--s29-hero,inherit);min-height:46px;white-space:nowrap}
+.sod29-take-apart__value small{font-size:14px;line-height:1.3;color:var(--s29-ink-soft,inherit);height:36px;overflow:hidden}
+.sod29-take-apart__caption{font-size:16px;line-height:1.45;max-height:100%;overflow:auto}
+.sod29-take-apart__stage{position:relative;height:460px;contain:layout;touch-action:pan-y}
+.sod29-take-apart__stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.sod29-take-apart__tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.sod29-take-apart__tag{position:absolute;top:0;left:0;padding:1px 8px;border:1px solid var(--s29-line-strong,rgba(127,127,127,.4));border-radius:8px;background:var(--s29-page,#fff);color:var(--s29-ink,#172B46);font:700 14px/1.5 var(--s29-font-numeric,inherit);white-space:nowrap}
+.sod29-take-apart__tag[hidden]{display:none}
+.sod29-take-apart__tag.up{border:2px solid var(--s29-brand-gold,#B8872A)}
+.sod29-take-apart__tag.down{border:2px solid var(--s29-discovery-text,#086C70)}
+.sod29-take-apart__tag.total{font-size:18px;border:2px solid var(--s29-brand-gold,#B8872A)}
+.sod29-take-apart__tag.slab{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:104px;min-height:48px;pointer-events:auto;font-family:inherit}
+.sod29-take-apart__tag.slab small{font-size:14px;font-weight:600}
+.sod29-take-apart__tag.slab b{font-size:20px;line-height:1.2}
+button.sod29-take-apart__tag{cursor:pointer}
+.sod29-take-apart__controls,.sod29-take-apart__phases{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:10px}
+.sod29-take-apart button.r29-btn{min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.sod29-take-apart button.r29-btn svg{width:18px;height:18px}
+.sod29-take-apart__phases button[aria-pressed="true"]{border-color:var(--s29-accent,currentColor);box-shadow:inset 0 0 0 1px var(--s29-accent,currentColor)}
+.sod29-take-apart__count{min-width:56px;text-align:center;font-size:14px;color:var(--s29-ink-soft,inherit)}
+.sod29-take-apart__slider{display:flex;align-items:center;gap:10px;margin-top:8px;min-height:44px;font-size:14px}
+.sod29-take-apart__slider input{flex:1;min-width:0;min-height:44px;accent-color:var(--s29-accent,#315DD5)}
+.sod29-take-apart__boundary,.sod29-take-apart__note{margin-top:8px;font-size:14px;color:var(--s29-ink-soft,inherit)}
+.sod29-take-apart>.sod29-take-apart{margin-top:12px}
+@media(max-width:520px){
+  .sod29-take-apart{padding:10px}
+  .sod29-take-apart__readout{grid-template-columns:1fr;height:136px;gap:2px}
+  .sod29-take-apart__value{flex-direction:row;align-items:baseline;gap:10px}
+}

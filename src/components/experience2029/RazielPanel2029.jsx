@@ -48,6 +48,8 @@ function RazielNativeChat({ context, label, numberFocus, readingFocus, elsFocus 
   const buildFacts = () => [
     numberFocus?.root != null ? `שורש עמוד: ${numberFocus.root}` : "",
     numberFocus ? `מוקד מספר: ${numberFocus.expression || numberFocus.root}${numberFocus.method ? ` · ${numberFocus.method}` : ""}${numberFocus.resultValue != null ? ` → ${numberFocus.resultValue}` : ""}` : "",
+    // «המשך עם רזיאל» from the number page: the analysis already received travels with the question; no new analysis call.
+    numberFocus?.analysis?.text ? `ניתוח שהתקבל בדף המספר: ${String(numberFocus.analysis.text).replace(/\s+/g, " ").slice(0, 600)}` : "",
     readingFocus ? `קוראים עכשיו: ${readingFocus.label || ""} ${readingFocus.primary || ""}`.trim() : "",
     label && label !== subjectLabel ? `מוקד נבחר: ${label}` : "",
   ].filter(Boolean).join("\n").slice(0, 1200);
@@ -213,6 +215,7 @@ function RazielProjection({ target, context, numberCoreFocus = null, microIntent
     expand_panel: "המשך מה־Micro",
     explain_reading_focus: "הסבר את החלק שאני קורא",
     explain_els_occurrence: "הסבר את מופע ה־ELS",
+    continue_analysis: "המשך מהניתוח שהתקבל",
   }[microIntent] || null;
   const quickInsight = (() => {
     if (!numberFocus) return null;
@@ -289,6 +292,9 @@ function RazielProjection({ target, context, numberCoreFocus = null, microIntent
         <span>{numberFocus.expression || numberFocus.root}{numberFocus.method ? ` · ${numberFocus.method}` : ""}{numberFocus.resultValue != null ? ` → ${numberFocus.resultValue}` : ""}</span>
         {numberFocus.crossingPartner ? <small>הצלבה · {numberFocus.crossingPartner}</small> : null}
         {numberFocus.zeroScaleNext != null ? <small>סולם האפס · <bdi>{numberFocus.root} → {numberFocus.zeroScaleNext}</bdi></small> : null}
+        {numberFocus.analysis?.text ? <details open><summary>{numberFocus.analysis.label}</summary>
+          {String(numberFocus.analysis.text).split(/\n+/).filter(Boolean).map((line, index) => <span key={index}>{line}</span>)}
+          <small>הניתוח שכבר התקבל בדף המספר · בלי ניתוח נוסף</small></details> : null}
       </section> : !readingFocus && !elsFocus && !routeActionValid ? <FrameState title="אפשר להתחיל בשאלה">אין כרגע מוקד מחקר נבחר. אפשר לבחור מספר, ביטוי או קטע, או לשאול שאלה חופשית.</FrameState> : null}
       {quickInsight ? <section className="sod29-panel-context-card sod29-raziel-quick-insight">
         <b>{quickInsight.title}</b>

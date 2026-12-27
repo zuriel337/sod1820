@@ -4,10 +4,12 @@ import { EquationLine } from "./MethodStructure2029.jsx";
 import HebrewGlyph2029 from "./HebrewGlyph2029.jsx";
 import { StageOperandContext, GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
+import StepArrow2029 from "../experience2029/StepArrow2029.jsx";
 import React, { lazy, Suspense, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { buildWordLetterAnatomySpecs, HEBREW_LETTER_NAMES_ENGINE_DEFAULT } from "../../lib/spatial/hebrewLetterAnatomy.js";
 import { compileMistaterSceneV1, resolveSceneSocketWorld, resolveSceneWorldPosition, resolveSceneTraceValue } from "../../lib/spatial/semanticSceneCompiler.js";
 import { evaluateS4Capability } from "../../lib/spatial/gpuCapability.js";
+import TakeApartEntry2029, { canTakeApart } from "./TakeApartEntry2029.jsx";
 import "./spatialMethodStage2029.css";
 
 // S4 (GPU) is route-scoped: three / @react-three/fiber live only in this lazily-loaded chunk, requested after the
@@ -205,7 +207,7 @@ function MiluiStage({
     <div className="sod29-spatial-method-stage__head">
       <div>
         <span>{methodKey} · עומק שכבות</span>
-        <strong>אות → שם האות → ערך → סכום</strong>
+        <strong>אות ← שם האות ← ערך ← סכום</strong>
         <small>בחרו אות כדי לראות את שמה המלא ואת תרומתה לסכום.</small>
       </div>
       <div className="sod29-spatial-method-stage__result">
@@ -248,12 +250,12 @@ function MiluiStage({
       <div className="sod29-spatial-method-stage__orb" aria-hidden="true"><i /></div>
       <div>
         <span>אות {focus.position}</span>
-        <strong>{focus.token} <em>→</em> {focus.spelling} <em>→</em> {focus.value}</strong>
+        <strong>{focus.token} <em>←</em> {focus.spelling} <em>←</em> {focus.value}</strong>
         {focus.secondSpelling ? <p>שכבה שנייה: {focus.secondSpelling}</p> : null}
         <p>סכום עד כאן: {focus.subtotal}</p>
       </div>
       <div className="sod29-spatial-method-stage__actions">
-        <button type="button" onClick={() => setFocusIndex((index) => (index + 1) % rows.length)}>האות הבאה ←</button>
+        <button type="button" onClick={() => setFocusIndex((index) => (index + 1) % rows.length)}>האות הבאה <StepArrow2029 to="next"/></button>
         {onRazielAction ? <button type="button" onClick={() => onRazielAction("explain_miluy_step", {
           kind: "miluy_step",
           methodKey,
@@ -427,7 +429,7 @@ function CompositeStage({ expression, trace, model, depth, onRazielAction, onOpe
     {model.components.map((component, index) => <section className="sod29-ms-component" key={component.id} aria-label={`${component.label}: ${component.value}`}>
       <h4>{component.label} <b dir="ltr"><StageOperand kind="value" value={component.value} methodKey={component.methodKey} phrase={expression}>{component.value}</StageOperand></b></h4>
       <SpatialMethodStage2029 expression={expression} methodKey={component.methodKey} trace={parts[index]?.component_trace}
-        expectedValue={component.value} depth={depth} onRazielAction={onRazielAction} onOpenHeichal={onOpenHeichal} />
+        takeApart={false} expectedValue={component.value} depth={depth} onRazielAction={onRazielAction} onOpenHeichal={onOpenHeichal} />
     </section>)}
     <EquationLine values={model.components.map((c) => c.value)} operator={model.operator} total={model.result} phrase={expression} methodKey={trace.method_key} partKeys={model.components.map((c) => c.methodKey)} />
   </section>;
@@ -444,6 +446,7 @@ export default function SpatialMethodStage2029({
   contextRequired = false,
   onRazielAction,
   onOpenHeichal,
+  takeApart = true,
 }) {
   const normalized = useMemo(
     () => normalizedTrace(trace),
@@ -469,14 +472,18 @@ export default function SpatialMethodStage2029({
     </section>;
   }
 
-  if (["מילוי", "מילוי גדול", "מילוי דמילוי", "מילוי דמילוי גדול"].includes(methodKey)) return <MiluiStage expression={expression} trace={normalized} mode={mode} depth={depth} onRazielAction={onRazielAction} onOpenHeichal={onOpenHeichal} />;
-  if (methodKey === "רגיל") return <RegularStage expression={expression} trace={normalized} depth={depth} onRazielAction={onRazielAction} onOpenHeichal={onOpenHeichal} />;
-  if (methodKey === "מסתתר") return <MistaterStage expression={expression} trace={normalized} depth={depth} onRazielAction={onRazielAction} onOpenHeichal={onOpenHeichal} />;
-  if (methodKey === "קדמי" || methodKey === "משולש גדול") return <KadmiStage expression={expression} trace={normalized} depth={depth} onRazielAction={onRazielAction} onOpenHeichal={onOpenHeichal} />;
+  const withDoor = view => (takeApart && canTakeApart(normalized)
+    ? <><TakeApartEntry2029 expression={expression} methodKey={methodKey} trace={normalized} />{view}</>
+    : view);
+
+  if (["מילוי", "מילוי גדול", "מילוי דמילוי", "מילוי דמילוי גדול"].includes(methodKey)) return withDoor(<MiluiStage expression={expression} trace={normalized} mode={mode} depth={depth} onRazielAction={onRazielAction} onOpenHeichal={onOpenHeichal} />);
+  if (methodKey === "רגיל") return withDoor(<RegularStage expression={expression} trace={normalized} depth={depth} onRazielAction={onRazielAction} onOpenHeichal={onOpenHeichal} />);
+  if (methodKey === "מסתתר") return withDoor(<MistaterStage expression={expression} trace={normalized} depth={depth} onRazielAction={onRazielAction} onOpenHeichal={onOpenHeichal} />);
+  if (methodKey === "קדמי" || methodKey === "משולש גדול") return withDoor(<KadmiStage expression={expression} trace={normalized} depth={depth} onRazielAction={onRazielAction} onOpenHeichal={onOpenHeichal} />);
 
   const model = projectGematriaTrace(normalized, { expression, methodKey, expectedValue });
-  if (model.state === "ready" && model.components?.length) return <CompositeStage expression={expression} trace={normalized} model={model} depth={depth} onRazielAction={onRazielAction} onOpenHeichal={onOpenHeichal} />;
-  return <TraceFamilyStage2029 key={`${expression}:${methodKey}`} model={model} depth={depth} />;
+  if (model.state === "ready" && model.components?.length) return withDoor(<CompositeStage expression={expression} trace={normalized} model={model} depth={depth} onRazielAction={onRazielAction} onOpenHeichal={onOpenHeichal} />);
+  return withDoor(<TraceFamilyStage2029 key={`${expression}:${methodKey}`} model={model} depth={depth} />);
 }
 
 export const spatialMethodStageInternals = {

@@ -82,6 +82,12 @@ export async function readPostCommunityComments(postId, client, ownUserId = null
   return readCommunityComments("post", postId, client, ownUserId);
 }
 
+// The number page's comment room (ZURIEL 24.12.2026) reads the same community record, keyed to the number. Read only here.
+export async function readNumberCommunityComments(number, client, ownUserId = null) {
+  if (!Number.isSafeInteger(Number(number)) || Number(number) < 1 || !client) return [];
+  return readCommunityComments("number", Number(number), client, ownUserId);
+}
+
 export async function readCipherCommunityComments(cipherId, client) {
   if (!/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(cipherId || "") || !client) return [];
   return readCommunityComments("els", cipherId, client);

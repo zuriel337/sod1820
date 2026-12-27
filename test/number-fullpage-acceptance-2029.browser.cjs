@@ -36,7 +36,7 @@ test('direct phrase with exact method survives reload; legacy and new Post addre
 test('synthetic public-source outage stays an error, never empty success, and retry reads public data',async({page})=>{
  test.setTimeout(120000);await page.setViewportSize({width:390,height:900});let fail=true;
  await page.route('**/rest/v1/world_contributor_research_v1*',route=>fail?route.fulfill({status:503,contentType:'application/json',body:'{"message":"synthetic public-source outage"}'}):route.fallback());
- await page.goto(origin+'/number/1820');const list=page.locator('.sod29-lw-source-list');await list.scrollIntoViewIfNeeded({timeout:60000});
+ await page.goto(origin+'/number/1820');await page.getByRole('tab',{name:'מקורות',exact:true}).click({timeout:60000});const list=page.locator('.sod29-lw-source-list');await list.scrollIntoViewIfNeeded({timeout:60000});
  await expect(list.getByRole('alert')).toBeVisible({timeout:30000});await expect(list.getByText('אין כרגע פרטי מקור ציבוריים מספיקים להצגה.',{exact:true})).toHaveCount(0);
  fail=false;await list.getByRole('button',{name:'ניסיון נוסף',exact:true}).click();await expect(list.locator(':scope>article').first()).toBeVisible({timeout:60000});await expect(list.getByRole('alert')).toHaveCount(0);
 });

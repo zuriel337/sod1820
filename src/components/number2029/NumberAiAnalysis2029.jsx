@@ -3,6 +3,7 @@ import { analyze } from "../../lib/aiAnalysis.js";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { buildNumberAiFactPack } from "../../lib/research/numberAiFactPack2029.js";
 import { NUMBER_GUEST_INVITATION } from "../../lib/supabaseApi2029.js";
+import { publishNumberAnalysis } from "./modes/numberAnalysisBridge2029.js";
 import NumberAiWaiting2029 from "./NumberAiWaiting2029.jsx";
 
 // AI analysis capability on the Number stage (sibling of Raziel) — NOT a second persona.
@@ -80,7 +81,8 @@ export default function NumberAiAnalysis2029({ projection, onUsable = null, fact
   const run = async (mode, again = false) => {
     if (readOnly || busy !== null || !pack.request) return;
     const memoKey = `${mode}|${subject}`;
-    if (!again && sessionMemo.has(memoKey)) { setResults((r) => ({ ...r, [mode]: sessionMemo.get(memoKey) })); return; }
+    const share = (text) => publishNumberAnalysis(projection?.root, user?.id, { label: MODES[mode].label, text });
+    if (!again && sessionMemo.has(memoKey)) { share(sessionMemo.get(memoKey)); setResults((r) => ({ ...r, [mode]: sessionMemo.get(memoKey) })); return; }
     asked.current = subject;
     setBusy(mode); setMiss(null); setLive(null);
     // A press while the page is still reading its facts waits for them, so that the analysis gets the expressions and not only the method values.
@@ -98,6 +100,7 @@ export default function NumberAiAnalysis2029({ projection, onUsable = null, fact
     const raw = await analyze({ kind: "number", again, numberReading: { subject, request, mode, onText } });
     const out = raw?.ok && typeof raw.analysis === "string" ? raw.analysis : null;
     if (out) { sessionMemo.set(memoKey, out); if (written) readWhileWritten.current.add(memoKey); }
+    if (out) share(out); // the three modes show the same finished reading
     if (!alive.current) return;
     setBusy(null);
     // A finished reading takes the place of the text written so far. An unfinished one stays readable beside the message,

@@ -1,0 +1,21 @@
+diff --git a/src/components/number2029/FusionNumberStage2029.jsx b/src/components/number2029/FusionNumberStage2029.jsx
+index 5fcbea6005..ddfb3103f4 100644
+--- a/src/components/number2029/FusionNumberStage2029.jsx
++++ b/src/components/number2029/FusionNumberStage2029.jsx
+@@ -519,6 +519,16 @@ export default function FusionNumberStage(props){
+  const {projection,expression:text,stage,method,methods,selectMethod,expressions,onSelect,label,
+   onSearch,onWorld,onResult,trace,loading,crossings,meetings,methodsLoading,status}=props
+  const root=projection.root, key=method?.methodKey, value=method?.computedValue, caption=method?label(method):""
++ useEffect(()=>{
++  const plain=v=>JSON.parse(JSON.stringify(v??null,(k,x)=>typeof x==='function'?undefined:x&&typeof x==='object'&&x.$$typeof?undefined:x))
++  const rows=groups=>(groups||[]).map(g=>({k:props.methodKeyOf(g),phrases:(g.phrases||[]).map(i=>props.phraseOf(i))}))
++  window.__fusion={root,expression:text,key,value,caption,loading,methodsLoading,crossingsLoading:props.crossingsLoading,status,
++   methods:methods.map(m=>({...plain(m),label:label(m)})),expressions:plain(expressions),total:props.total,
++   crossings:plain(crossings),meetings:plain(meetings),families:rows(props.families),stageFamilies:rows(props.stageFamilies),
++   connections:plain(stage.connections),trace:plain(trace),pulse:plain(props.pulse),coverage:projection.coverage?.present,
++   profile:plain({anchor:props.profile?.anchor,signatures:props.profile?.signatures,rank:props.profile?.catalog?.byValue?.[root]?.kind,core:props.profile?.catalog?.byLabel?.[text]?.kind}),
++   anchorVerses:plain(props.anchorVerses),verseCount:props.verseCount,verseLoading:props.anchorLoading,timeline:plain(props.timeline)}
++ })
+  const shownDetail=useRef(false)
+  useEffect(()=>{
+    if(shownDetail.current||!key||loading||value==null||location.hash!=='#rf-parts')return

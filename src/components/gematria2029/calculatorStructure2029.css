@@ -1,0 +1,21 @@
+/* The words as a triangle, in the colours of the area of structures (ZURIEL 26.12.2026): no box, ivory and ink, gold on the two sides. */
+html:not([data-x337]):not([data-x337]):not([data-x337]):not([data-x337]) #root#root .sod29-root.royal-shell :is(#calculator-page337, #calculator-sheet337) {
+  & .structures337 .wordTriangle337 { display: grid; gap: 12px; justify-items: center; width: 100%; color: var(--s-ink); font-family: Rubik, sans-serif; }
+  & .structures337 .wordTriangle337 p { margin: 0; max-width: none; color: var(--s-ink) !important; }
+  & .structures337 .wordTriangle337-shape { display: grid; gap: 6px; width: 100%; justify-items: center; }
+  & .structures337 .wordTriangle337-shape > div { display: flex; gap: clamp(3px, 1cqw, 10px); justify-content: center; max-width: 100%; }
+  & .structures337 .wordTriangle337-shape span { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 4px clamp(3px, 1cqw, 10px); border-bottom: 2px solid var(--s-hair); font-size: clamp(12px, 2.4cqw, 17px); font-weight: 600; }
+  & .structures337 .wordTriangle337-shape b { font-size: .86em; font-variant-numeric: tabular-nums; color: var(--s-soft); }
+  & .structures337 .wordTriangle337-shape span[data-side] { border-bottom-color: var(--s-leaf); }
+  & .structures337 .wordTriangle337-shape span[data-side] b { color: var(--s-gold); }
+  & .structures337 .wordTriangle337-sums { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; font-size: 15px; }
+  & .structures337 .wordTriangle337-sums [data-side] b { color: var(--s-gold); }
+  & .structures337 .wordTriangle337-sums small { color: var(--s-soft); }
+  & .structures337 .wordTriangle337-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 22px; }
+  & .structures337 .wordTriangle337-actions button, & .structures337 .wordTriangle337-reading button { display: inline-flex; align-items: center; gap: 8px; }
+  /* the site's AI heading is drawn for a dark ground: here its words and seal take the board's gold */
+  & .structures337 .wordTriangle337-actions button .rf-heading { display: inline-flex; align-items: center; gap: 8px; background: none !important; }
+  & .structures337 .wordTriangle337-actions button .rf-heading :is(b, svg) { color: var(--s-gold) !important; -webkit-text-fill-color: currentColor !important; background: none !important; text-shadow: none !important; filter: none !important; }
+  & .structures337 .wordTriangle337-reading { display: grid; gap: 10px; max-width: 68ch; justify-self: center; line-height: 1.7; text-align: start; }
+  & .structures337 .wordTriangle337-reading small { color: var(--s-soft); }
+}

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Link } from "react-router-dom";
 import Timeline2029 from "../experience2029/Timeline2029.jsx";
 import { numberTimelineToRows, timelineVisibleCount, TIMELINE_PAGE_SIZE } from "../../lib/research/timeline2029.js";
@@ -13,7 +14,8 @@ import {
 import { buildWorldCards } from "../../lib/presentation/numberWorldCards.js";
 import { fibonacciRailModel } from "../../lib/research/fibonacciSequence.js";
 import { humanContentTitle } from "../../lib/presentation/contentTitle.js";
-import SurfaceMapBar2029 from "../experience2029/SurfaceMapBar2029.jsx";
+import NumberSectionTabs2029 from "./NumberSectionTabs2029.jsx";
+import { NUMBER_SECTION_EVENT, NUMBER_SECTION_TABS, numberSectionTab, revealNumberSection } from "./numberSections2029.js";
 import CanonicalMediaFigure2029 from "../experience2029/CanonicalMediaFigure2029.jsx";
 import CanonicalVerseCards2029 from "../experience2029/CanonicalVerseCards2029.jsx";
 import { publicNumberSourceCards } from "../../lib/research/numberSourceCards.js";
@@ -202,6 +204,8 @@ function focusPayload(item, label) {
   };
 }
 
+const openTabs = new Map();
+
 export default function NumberLivingWorld2029({
   root,
   data,
@@ -239,7 +243,6 @@ export default function NumberLivingWorld2029({
   onOpenNumber,
   onOpenPublicSource,
   onFocusContext,
-  onJourney,
   onPersonalJourney,
 } = {}) {
   const [activeWorld, setActiveWorld] = useState(0);
@@ -253,7 +256,18 @@ export default function NumberLivingWorld2029({
   const [mediaLimit, setMediaLimit] = useState(4);
   const [timelineSteps, setTimelineSteps] = useState(0);
   const [showAllVerses, setShowAllVerses] = useState(false);
-  const [currentSection, setCurrentSection] = useState("עיקר");
+  // The open tab survives leaving the page and coming back; an address that names a section opens its tab.
+  const [tab, setTab] = useState(() => (typeof window !== "undefined" && numberSectionTab(window.location.hash.slice(1))) || openTabs.get(root) || "core");
+  openTabs.set(root, tab);
+  useEffect(() => {
+    const open = (id) => { const next = numberSectionTab(id); if (next) flushSync(() => setTab(next)); };
+    const asked = (event) => open(event.detail);
+    const hashed = () => open(window.location.hash.slice(1));
+    window.addEventListener(NUMBER_SECTION_EVENT, asked);
+    window.addEventListener("hashchange", hashed);
+    return () => { window.removeEventListener(NUMBER_SECTION_EVENT, asked); window.removeEventListener("hashchange", hashed); };
+  }, []);
+  const off = (id) => (numberSectionTab(id) === tab ? {} : { "data-lw-off": "" });
   const sourceSectionRef = useRef(null);
   const sourceRequest = useRef(0);
   const [publicSources, setPublicSources] = useState({ root, status: "idle", rows: [], nextCursor: null, hasMore: false });
@@ -387,39 +401,14 @@ export default function NumberLivingWorld2029({
     const go = () => {
       if (touched) return;
       const target = document.getElementById("number-worlds-live") || document.getElementById("number-connections-live");
+      if (target) revealNumberSection(target.id);
       if (target) target.scrollIntoView({ behavior: "auto", block: "start" });
     };
     const timers = [0, 400, 1200, 2600, 4500].map(delay => window.setTimeout(go, delay));
     focusedSectionDone.current = marker;
     return () => { timers.forEach(window.clearTimeout); events.forEach(name => window.removeEventListener(name, stop)); };
   }, [focusSection, root]);
-  const navItems = [
-    ...(verseRows.length || versesLoading ? [["פסוקים", "number-verses"]] : []),
-    ["עיקר", "number-essential"],
-    ...(worldCards.length ? [["עולמות", "number-worlds-live"]] : []),
-    ["קשרים", "number-connections-live"],
-    ["מתמטיקה", "number-math"],
-    ["ביטויים", "number-expressions"],
-    ["מקורות", "number-content-live"],
-    ["ציר הזמן", "number-timeline-live"],
-    ["מסע", "number-journey-gate"],
-    ["מחקר", "number-deep-view"],
-  ];
-
-  useEffect(() => {
-    if (typeof IntersectionObserver === "undefined") return undefined;
-    const nodes = navItems.map(([, id]) => document.getElementById(id)).filter(Boolean);
-    const observer = new IntersectionObserver((entries) => {
-      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-      if (!visible) return;
-      const item = navItems.find(([, id]) => id === visible.target.id);
-      if (item) setCurrentSection(item[0]);
-    }, { rootMargin: "-22% 0px -62% 0px", threshold: [0, .2, .5] });
-    nodes.forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
-  }, [root]);
-
-  const jump = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const jump = (id) => { revealNumberSection(id); document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   const expressionsShown = showAllExpressions ? expressionRows.slice(0, expressionLimit) : expressionRows.slice(0, 5);
   const sourcesShown = showAllSources ? sourceCards.slice(0, sourceLimit) : sourceCards.slice(0, 5);
   const timelineRows = numberTimelineToRows(timeline.filter(publicDiscovery), (item) => {
@@ -438,15 +427,9 @@ export default function NumberLivingWorld2029({
   const timelineShown = timelineRows.slice(0, timelineVisibleCount(timelineRows.length, timelineSteps));
 
   return <div className="sod29-lw" data-experience-capability="number-living-world">
-    <SurfaceMapBar2029
-      items={navItems.map(([label, id]) => ({ id, label, targetId: id }))}
-      activeId={navItems.find(([, id]) => id === (navItems.find(([label]) => label === currentSection)?.[1]))?.[1] || "number-essential"}
-      onSelect={(item) => setCurrentSection(item.label)}
-      onActiveChange={(item) => setCurrentSection(item.label)}
-      ariaLabel="מפת דף המספר"
-    />
+    <NumberSectionTabs2029 tabs={NUMBER_SECTION_TABS.filter(([id]) => id !== "worlds" || worldCards.length)} active={tab} onSelect={setTab} />
 
-    {(versesLoading || verseRows.length) ? <section className="sod29-lw-section sod29-lw-verses" id="number-verses" data-experience-capability="number-verses" data-source="fn_verses_by_gematria">
+    {(versesLoading || verseRows.length) ? <section className="sod29-lw-section sod29-lw-verses" id="number-verses" {...off("number-verses")} data-experience-capability="number-verses" data-source="fn_verses_by_gematria">
       <SectionHead
         kicker="תנ״ך · גימטריה"
         title={`פסוקים בגימטריה של ${root}`}
@@ -465,7 +448,7 @@ export default function NumberLivingWorld2029({
 
     <div className="sod29-lw-context" data-experience-capability="number-research-context">
       <div className="sod29-lw-context-snapshot" data-experience-capability="number-world-snapshot">
-    <section className="sod29-lw-essential" id="number-essential" data-experience-capability="number-essential">
+    <section className="sod29-lw-essential" id="number-essential" {...off("number-essential")} data-experience-capability="number-essential">
       <div className="sod29-lw-crown">
         <div className="sod29-lw-crown-copy">
           <span className="sod29-lw-kicker">העיקר סביב {root}</span>
@@ -482,9 +465,7 @@ export default function NumberLivingWorld2029({
             {sparseMode ? <span className="is-sparse">מצב מספר דל · המשפחה מרחיבה את התמונה</span> : null}
           </div>
           <div className="sod29-lw-actions">
-            <DepthButton primary onClick={() => onOpenWorld?.()}>פתח את העולם סביב {root}</DepthButton>
             <DepthButton onClick={() => onRazielAction?.("number_context", { root })}>שאל את רזיאל</DepthButton>
-            <DepthButton onClick={() => jump("number-journey-gate")}>קח אותי למסע</DepthButton>
           </div>
         </div>
         <div className="sod29-lw-crown-orbit" aria-hidden="true">
@@ -511,7 +492,7 @@ export default function NumberLivingWorld2029({
 
     </section>
 
-    {worldCards.length ? <section className="sod29-lw-section sod29-lw-worlds" id="number-worlds-live" data-experience-capability="number-living-worlds">
+    {worldCards.length ? <section className="sod29-lw-section sod29-lw-worlds" id="number-worlds-live" {...off("number-worlds-live")} data-experience-capability="number-living-worlds">
       <SectionHead
         kicker="עולמות"
         title={`העולמות החיים של ${root}`}
@@ -537,7 +518,7 @@ export default function NumberLivingWorld2029({
       </div>
     </div>
 
-    <section className="sod29-lw-section" id="number-connections-live" data-experience-capability="number-connections">
+    <section className="sod29-lw-section" id="number-connections-live" {...off("number-connections-live")} data-experience-capability="number-connections">
       <SectionHead
         kicker="חיבורים"
         title="חיבורים ומספרים קשורים"
@@ -556,7 +537,7 @@ export default function NumberLivingWorld2029({
       </div>
     </section>
 
-    <section className="sod29-lw-section sod29-lw-math" id="number-math" data-experience-capability="number-math-universe">
+    <section className="sod29-lw-section sod29-lw-math" id="number-math" {...off("number-math")} data-experience-capability="number-math-universe">
       <SectionHead
         kicker="מתמטיקה"
         title={`היקום המתמטי של ${root}`}
@@ -634,7 +615,7 @@ export default function NumberLivingWorld2029({
       </div>
     </section>
 
-    <section className="sod29-lw-section" id="number-expressions" data-experience-capability="number-expression-family">
+    <section className="sod29-lw-section" id="number-expressions" {...off("number-expressions")} data-experience-capability="number-expression-family">
       <SectionHead
         kicker="ביטויים ושפות"
         title="משפחת הביטויים"
@@ -652,7 +633,7 @@ export default function NumberLivingWorld2029({
       {showAllExpressions ? <DepthButton onClick={() => setShowAllExpressions(false)}>צמצם ביטויים</DepthButton> : null}
     </section>
 
-    <section ref={sourceSectionRef} className="sod29-lw-section" id="number-content-live" data-experience-capability="number-sources-content">
+    <section ref={sourceSectionRef} className="sod29-lw-section" id="number-content-live" {...off("number-content-live")} data-experience-capability="number-sources-content">
       <SectionHead
         kicker="מקורות ותוכן"
         title="מקורות ותוכן"
@@ -727,12 +708,12 @@ export default function NumberLivingWorld2029({
       {showAllSources ? <DepthButton onClick={() => setShowAllSources(false)}>צמצם מקורות</DepthButton> : null}
     </section>
 
-    {people.length ? <section className="sod29-lw-section" id="number-people" data-experience-capability="number-people">
+    {people.length ? <section className="sod29-lw-section" id="number-people" {...off("number-people")} data-experience-capability="number-people">
       <SectionHead kicker="אנשים וחוקרים" title="אנשים וחוקרים" text="מופיעים רק כשיש תרומה ממשית לחומר סביב המספר. זהות וייחוס נשארים בבעלי הבית הקיימים." />
       <div className="sod29-lw-people">{people.map((person) => <article key={person.name}><span>אדם / חוקר</span><strong>{person.name}</strong><small>{person.reason}</small></article>)}</div>
     </section> : null}
 
-    {timelineRows.length ? <section className="sod29-lw-section" id="number-timeline-live" data-experience-capability="number-timeline">
+    {timelineRows.length ? <section className="sod29-lw-section" id="number-timeline-live" {...off("number-timeline-live")} data-experience-capability="number-timeline">
       <Timeline2029
         rows={timelineShown}
         surface="number"
@@ -756,7 +737,7 @@ export default function NumberLivingWorld2029({
       </Timeline2029>
     </section> : null}
 
-    <section className="sod29-lw-section sod29-lw-about" id="number-about" data-experience-capability="number-about">
+    <section className="sod29-lw-section sod29-lw-about" id="number-about" {...off("number-about")} data-experience-capability="number-about">
       <SectionHead kicker="ABOUT" title={`על המספר ${root}`} text="תמונה מרוכזת של הביטויים, הקשרים, המקורות והעולמות שכבר קיימים סביב המספר." />
       <p>
         {root} מחבר כרגע {expressionRows.length} ביטויים שניתנים להצגה, {relations.length} קשרים, {sources.length} מקורות
@@ -764,16 +745,15 @@ export default function NumberLivingWorld2029({
       </p>
     </section>
 
-    <section className="sod29-lw-section sod29-lw-journey" id="number-journey-gate" data-experience-capability="number-journey-gate">
+    <section className="sod29-lw-section sod29-lw-journey" id="number-journey-gate" {...off("number-journey-gate")} data-experience-capability="number-journey-gate">
       <SectionHead kicker="מסע" title={`לאן ${root} לוקח אותך?`} text="המסע מחבר את מה שכבר חקרת למסלול אחד רציף. תיק אישי שומר את המחקר; המסע מוביל אותך בתוכו." />
       <div className="sod29-lw-journey-grid">
-        <button type="button" onClick={() => onJourney?.()}><span>מסע כללי</span><strong>צא למסע בעולם של {root}</strong><small>עולמות · מספרים · מקורות · תחנות</small></button>
         <button type="button" onClick={() => onPersonalJourney?.()}><span>מסע אישי</span><strong>קח אדם דרך {root}</strong><small>פרטי כברירת מחדל · בלי ליצור תיק אוטומטית</small></button>
         <button type="button" onClick={() => onRazielAction?.("resume_or_start_journey", { root })}><span>המשך</span><strong>המשך מאיפה שהפסקת</strong><small>רזיאל מציע את הצעד הבא</small></button>
       </div>
     </section>
 
-    <section className="sod29-lw-section sod29-lw-deep-gate" data-experience-capability="number-deep-research-gate">
+    <section className="sod29-lw-section sod29-lw-deep-gate" id="number-research-gate" {...off("number-research-gate")} data-experience-capability="number-deep-research-gate">
       <SectionHead kicker="מחקר עמוק" title="רזיאל והמחקר העמוק" text="דף המספר נשאר נקי ומהיר. חישוב מלא, הרצות חדשות, ELS, תלת־ממד והתאמות רבות נפתחים רק כשמבקשים." />
       <div className="sod29-lw-actions">
         <DepthButton primary onClick={() => onRazielAction?.("number_next_step", { root })}>מה כדאי לבדוק עכשיו?</DepthButton>

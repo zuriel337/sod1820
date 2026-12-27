@@ -1,0 +1,227 @@
+/* The number page modes (ZURIEL 24.12.2026). Colours come from the site's own day / parchment / night tokens; nothing here
+   chooses a light. מלכות is the stage as it stands. מצפה lays the SAME elements out as a study page (daf): nothing is
+   removed, hidden content is never hidden, only placed. מסע and the community room are views of their own. */
+#root .sod29-number-page[data-fusion-page] {
+  --nm-gold: var(--gold); --nm-edge: color-mix(in srgb, var(--fg) 17%, transparent); --nm-muted: color-mix(in srgb, var(--fg) 74%, var(--bg));
+  --nm-purple: color-mix(in srgb, #ab64f4 62%, var(--fg));
+  --nm-sticky-top: 63px; /* the site header */
+  & :is(#rf-expressions, #rf-calc, #rf-cross, #number-verses, #number-content-live, #rf-ai) { scroll-margin-top: 126px; }
+
+  & .nm-bar { display: contents; }
+  /* מסע shows its own view; the number view stays mounted underneath, so nothing is lost on the way back. */
+  /* מסע keeps the page's own action row (save · research · pin · share · calculator), which lives inside the hero. */
+  &[data-number-view="journey"] > :not(.nm-bar, .sod29-number-hero, .nm-journey, .nm-room, [role="alert"]) { display: none !important; }
+  &[data-number-view="journey"] > .sod29-number-hero > :not(.research337) { display: none !important; }
+  &[data-number-view="journey"] > .sod29-number-hero { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; min-height: 0; }
+  & .nm-switch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; max-width: 560px; margin: 0 auto 8px; align-self: center; box-sizing: border-box; border-bottom: 1px solid var(--nm-edge); direction: rtl; }
+  & .nm-jumps { position: sticky; top: var(--nm-sticky-top, 0px); z-index: 20; display: flex; justify-content: center; gap: 0 2px; margin: 0 0 6px; padding: 0 4px; background: var(--bg); border-bottom: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); direction: rtl; overflow-x: auto; }
+
+  & .rf-aipin { position: sticky; top: var(--nm-sticky-top, 0px); z-index: 19; display: flex; align-items: center; gap: 8px; min-height: 52px; margin: 0 calc(-1 * clamp(10px, 2vw, 24px)) 6px; padding: 2px clamp(10px, 2vw, 24px); background: color-mix(in srgb, #7b3ff2 14%, var(--bg)); border-bottom: 1px solid color-mix(in srgb, var(--nm-purple) 55%, transparent); }
+  & .nm-bar[data-number-modes="observatory"] ~ * .rf-aipin { top: calc(var(--nm-sticky-top, 0px) + 46px); }
+  & .rf-aipin svg { width: 30px; height: 30px; flex: none; color: var(--nm-purple); }
+  & .rf-aipin span { flex: 1; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 14px; line-height: 1.3; }
+  & .rf-aipin span b { color: var(--nm-gold); }
+
+  & .rf-ai-head { display: flex; align-items: stretch; gap: 2px; }
+  & .rf-ai-head > .rf-ai-header { flex: 1; min-width: 0; }
+
+  & .rf-tiles.peeking { grid-auto-flow: row dense; }
+  & .rf-tiles > .rf-peek { grid-column: 1 / -1; }
+  & .rf-ai-entry { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 0 6px 8px; }
+  & .rf-peek { margin: 0 0 4px; padding: 4px 10px 10px; border-block: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); background: color-mix(in srgb, var(--gold) 8%, transparent); }
+  & .rf-peek header { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-height: 44px; }
+  & .rf-peek header h4 { margin: 0; font-size: 15px; }
+  & .rf-peek header small { display: inline; margin-inline-end: auto; }
+  & .rf-peek-list { display: flex; flex-wrap: wrap; gap: 6px; max-height: 154px; overflow: hidden auto; scrollbar-width: thin; }
+  & .rf-peek p { padding: 0; }
+}
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .nm-bar .nm-switch button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 56px; margin: 0; padding: 4px 2px; color: var(--fg); cursor: pointer;
+}
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .nm-bar .nm-switch button strong { font-size: 19px; font-weight: 600; line-height: 1.2; }
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .nm-bar .nm-switch button small { font-size: 12px; line-height: 1.2; color: var(--nm-muted); }
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .nm-bar .nm-switch button[aria-pressed="true"] { border-bottom-color: var(--nm-gold) !important; }
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .nm-bar .nm-switch button[aria-pressed="true"] strong { color: var(--nm-gold); }
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .nm-bar .nm-switch button:focus-visible,
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .nm-bar .nm-jumps button:focus-visible { outline: 2px solid var(--nm-gold); outline-offset: -2px; }
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .nm-bar .nm-jumps button { flex: none; min-height: 44px; margin: 0; padding: 0 12px; border: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--nm-muted); font-size: 15px; cursor: pointer; }
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .rf-aipin button,
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .rf-pinbtn { flex: none; min-height: 44px; min-width: 44px; margin: 0; padding: 0 10px; color: var(--nm-purple); font-size: 14px; cursor: pointer; }
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .rf-pinbtn[aria-pressed="true"] { color: var(--nm-gold); }
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .rf-ai-entry .rf-continue {
+  min-height: 44px; margin: 0; padding: 0 18px; border: 1.5px solid var(--nm-purple) !important; border-radius: 24px; background: color-mix(in srgb, #7b3ff2 18%, transparent) !important; box-shadow: none !important; color: var(--fg); font-size: 16px; font-weight: 600; cursor: pointer;
+}
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .rf-peek button { min-height: 44px; min-width: 44px; margin: 0; padding: 2px 12px; font-size: 15px; cursor: pointer; }
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .rf-peek header button { border-color: transparent !important; background: transparent !important; color: var(--nm-gold); font-size: 13.5px; }
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .rf-peek-list small { display: inline; margin-inline-start: 4px; font-size: 11.5px; }
+
+@media (min-width: 780px) { #root .sod29-number-page[data-fusion-page] { --nm-sticky-top: 78px; } }
+
+/* ---------- מצפה: the study page ---------- */
+html[data-experience-2029="observatory"] #root .sod29-number-page[data-fusion-page] :is(#rf-expressions, #rf-calc, #rf-cross, #number-verses, #number-content-live, #rf-ai) { scroll-margin-top: 172px; }
+html[data-experience-2029="observatory"] #root .sod29-number-page[data-fusion-page] .rf-number {
+  background: radial-gradient(ellipse 55% 320px at 50% 60px, color-mix(in srgb, var(--gold) 9%, transparent), transparent), var(--rf-glass);
+  & .rf-identity { background: none; border-bottom: 3px double color-mix(in srgb, var(--gold) 62%, transparent); border-radius: 0; }
+  & .rf-emblem .fusion-sky { opacity: .35; }
+  & .rf-textzone, & .rf-calczone, & .rf-main > *, & .rf-deep > * { min-width: 0; }
+  & .rf-textzone h3, & .rf-calczone h3, & .rf-main h3, & #number-verses h3, & .rf-deep h3 { color: var(--gold); font-size: 16px; }
+  & .rf-textzone > .rf-line, & .rf-calczone > .rf-line { border-bottom: 1px solid var(--rf-edge); margin-bottom: 4px; }
+  /* the equal gematrias read as the text of the page: every phrase in the flow, none behind an arrow */
+  & .rf-reel { display: block; }
+  & .rf-reel > button { display: none; }
+  & .rf-reel > div { display: flex; flex-flow: row wrap; gap: 0 2px; max-height: 360px; overflow: hidden auto; scrollbar-width: thin; scroll-snap-type: none; }
+  & .rf-section, & .rf-around { box-shadow: none; border-radius: 0; background: none; border: 0; border-top: 1px solid var(--rf-edge); }
+  & .rf-results { gap: 0; }
+  & #number-verses, & .rf-deep { border-top: 3px double color-mix(in srgb, var(--gold) 62%, transparent); }
+}
+html[data-experience-2029="observatory"] #root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .rf-reel > div > button {
+  flex: 0 0 auto; flex-direction: row; align-items: center; min-width: 0; width: auto; min-height: 44px; margin: 0; padding: 2px 6px; scroll-snap-align: none;
+}
+html[data-experience-2029="observatory"] #root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .rf-reel > div > button small { display: none; }
+html[data-experience-2029="observatory"] #root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .rf-reel > div > button::after { content: "·"; margin-inline-start: 8px; color: var(--gold); }
+html[data-experience-2029="observatory"] #root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .rf-reel > div > button[aria-pressed="true"] { color: var(--gold); font-weight: 700; text-decoration: underline 2px; text-underline-offset: 6px; }
+html[data-experience-2029="observatory"] #root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .rf-results > button {
+  border: 0 !important; border-bottom: 1px dotted var(--rf-edge) !important; border-radius: 0; background: transparent !important; box-shadow: none !important;
+}
+
+@media (min-width: 1200px) {
+  html[data-experience-2029="observatory"] #root .sod29-number-page[data-fusion-page] { max-width: 1340px; }
+  html[data-experience-2029="observatory"] #root .sod29-number-page[data-fusion-page] .rf-number {
+    /* commentary · text · commentary */
+    & .rf-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr) minmax(0, 1fr); grid-template-areas: "calc head ai" "calc text ai"; grid-template-rows: auto 1fr; column-gap: 0; row-gap: 0; }
+    & .rf-work { display: contents; }
+    & .rf-identity { grid-area: head; margin-inline: 0; padding-inline: 14px; }
+    & .rf-textzone { grid-area: text; align-self: start; padding-inline: 18px; border-inline: 1px solid var(--rf-edge); height: 100%; }
+    & .rf-calczone { grid-area: calc; align-self: start; padding-inline-end: 14px; }
+    & .rf-intelligence { grid-area: ai; align-self: start; position: static; padding-inline-start: 14px; }
+    & .rf-calczone .rf-tiles { grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 6px; }
+    & .rf-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr) minmax(0, 1fr); align-items: start; column-gap: 0; border-top: 3px double color-mix(in srgb, var(--gold) 62%, transparent); margin-top: 8px; }
+    & .rf-main > .rf-parts { grid-column: 1; grid-row: 1; padding-inline-end: 14px; border-top: 0; }
+    & .rf-main > .rf-around { grid-column: 2; grid-row: 1; padding-inline: 18px; border-inline: 1px solid var(--rf-edge); border-top: 0; }
+    & .rf-main > #rf-cross { grid-column: 3; grid-row: 1; padding-inline-start: 14px; border-top: 0; }
+    & .rf-main > .rf-back { grid-column: 1 / -1; grid-row: 2; }
+    & .rf-results, & .rf-results.expanded { grid-template-columns: minmax(0, 1fr); }
+  }
+}
+
+/* ---------- מסע ---------- */
+#root .sod29-number-page[data-fusion-page] .nm-journey {
+  max-width: 760px; margin: 0 auto; padding: 4px 2px 24px; direction: rtl; text-align: right; color: var(--fg);
+  & > header { text-align: center; }
+  & > header h2 { margin: 6px 0 2px; color: var(--nm-gold); font-size: 30px; }
+  & > header p { margin: 0 0 10px; color: var(--nm-muted); }
+  & .nm-path { list-style: none; margin: 0; padding: 0; }
+  & .nm-path > li { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px; padding-bottom: 18px; }
+  & .nm-path > li::before { content: ""; position: absolute; top: 30px; bottom: 0; right: 16px; width: 2px; background: linear-gradient(var(--nm-gold), color-mix(in srgb, var(--nm-gold) 20%, transparent)); }
+  & .nm-path > li:last-child::before { display: none; }
+  & .nm-node { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--nm-gold); color: var(--nm-gold); font-size: 14px; font-weight: 700; background: var(--bg); }
+  & h3 { margin: 3px 0 6px; font-size: 19px; color: var(--nm-gold); }
+  & .nm-big { margin: 0; font-size: 22px; }
+  & .nm-big span { color: var(--nm-muted); font-size: 18px; }
+  & ul { list-style: none; margin: 0; padding: 0; }
+  & li li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; padding: 6px 0; border-bottom: 1px dotted var(--nm-edge); }
+  & li li span { color: var(--nm-muted); font-size: 14px; }
+  & .sod29-canonical-verse-grid { grid-template-columns: 1fr; }
+  & .nm-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  & .nm-chips svg { width: 17px; height: 17px; }
+  & .nm-answer { margin: 4px 0 14px; padding: 10px 12px; border-inline-start: 3px solid var(--nm-purple); background: color-mix(in srgb, #7b3ff2 10%, transparent); }
+  & .nm-answer h3 { color: var(--nm-purple); font-size: 16px; }
+  & .nm-answer button { margin-inline-end: 8px; }
+  & .nm-next { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+}
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .nm-journey :is(.nm-chips button, .nm-next button, .nm-answer button) {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; min-width: 44px; margin: 0; padding: 0 14px; color: var(--fg); cursor: pointer;
+}
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .nm-journey .nm-chips button[aria-pressed="true"] { border-color: var(--nm-gold) !important; background: color-mix(in srgb, var(--gold) 16%, transparent) !important; }
+html:is([data-theme-2029="light"], [data-theme-2029="parchment"]) #root .sod29-number-page[data-fusion-page] { --nm-on-gold: #fff; }
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .nm-journey :is(.nm-next .nm-primary) { border-color: var(--nm-gold) !important; background: var(--nm-gold) !important; color: var(--nm-on-gold, #17122b) !important; font-weight: 700; }
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .nm-journey .nm-answer button { border-color: var(--nm-purple) !important; color: var(--nm-purple); }
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .nm-journey .nm-go { min-height: 44px; margin: 4px 0 0; padding: 0; border: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--nm-gold); font-size: 15px; cursor: pointer; }
+
+/* ---------- the community room ---------- */
+#root .sod29-number-page[data-fusion-page] .nm-room {
+  margin: 18px auto 0; max-width: 1140px; padding: 6px clamp(10px, 2vw, 24px) 14px; direction: rtl; text-align: right; color: var(--fg); border-top: 3px double color-mix(in srgb, var(--gold) 62%, transparent); background: var(--rf-glass);
+  & > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+  & > header h2 { margin: 8px 0; font-size: 20px; color: var(--nm-gold); }
+  & > header small, & .nm-room-actions small { color: var(--nm-muted); font-size: 13.5px; }
+  & ol { list-style: none; margin: 0; padding: 0; }
+  & li { padding: 8px 0; border-bottom: 1px solid var(--nm-edge); }
+  & li.is-reply { padding-inline-start: 18px; }
+  & li header { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
+  & li time { color: var(--nm-muted); }
+  & li p { margin: 4px 0 0; white-space: pre-line; }
+  & p { margin: 6px 0; }
+  & .nm-room-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; min-height: 48px; }
+  & .nm-go { display: inline-flex; align-items: center; min-height: 44px; color: var(--nm-gold); font-weight: 600; }
+}
+
+/* ---------- the board ---------- */
+.sod29-number-page[data-fusion-page] .rf-board { display: contents; }
+
+/* In the narrow columns a long number is sized by its own box, so the pulse circle never covers a digit. */
+@media (min-width: 1100px) {
+  #root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .rf-emblem { container-type: inline-size; }
+  #root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .rf-emblem h1 { font-size: min(100px, calc(170cqi / var(--digits))) !important; }
+  #root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .rf-identity > .rf-line { flex-wrap: wrap; justify-content: center; }
+  #root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .rf-identity .rf-bio-link { flex: 1 0 9em; }
+}
+
+/* Between 961px and 1099px the site frame leaves only about 400px for the page, and two columns squeeze the
+   number to under 100px. One column there, in every mode. */
+@media (min-width: 961px) and (max-width: 1099px) {
+  #root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number {
+    & .rf-top { grid-template-columns: minmax(0, 1fr); }
+    & .rf-top > :is(.rf-identity, .rf-work, .rf-intelligence) { grid-column: 1; grid-row: auto; position: static; }
+  }
+}
+
+/* ---------- מלכות on a wide screen: the first approved design, three dense columns on the same parts ----------
+   number + analysis | method squares + letters | equal gematrias + what lives around the value; crossings across. */
+@media (min-width: 1400px) {
+  html:not([data-experience-2029="observatory"]) #root#root .sod29-root .sod29-number-page[data-fusion-page][data-number-view="number"] .rf-number {
+    & .rf-board { display: grid !important; grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr) minmax(0, .96fr); grid-template-rows: auto auto minmax(220px, 1fr) auto; gap: 10px 12px; align-items: stretch; }
+    & :is(.rf-top, .rf-work, .rf-main) { display: contents !important; }
+    & .rf-identity { grid-column: 1; grid-row: 1; margin: 0; min-width: 0; }
+    & .rf-emblem { max-width: 100%; }
+    & aside.rf-intelligence { grid-column: 1; grid-row: 2 / span 2; position: static; align-self: start; margin: 0; min-width: 0; }
+    & .rf-calczone { grid-column: 2; grid-row: 1 / span 2; min-width: 0; align-self: start; }
+    & .rf-calczone .rf-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    & #rf-parts { grid-column: 2; grid-row: 3; min-width: 0; margin: 0; padding: 0; border: 0; }
+    & .rf-textzone { grid-column: 3; grid-row: 1 / span 2; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+    & .rf-around { grid-column: 3; grid-row: 3; display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 0; }
+    & .rf-around .rf-results:not(.expanded) { flex: 1 1 0; min-height: 260px; max-height: none; contain: size; overflow: hidden auto; grid-template-columns: minmax(0, 1fr); align-content: start; scrollbar-width: thin; }
+    & #rf-cross { grid-column: 1 / -1; grid-row: 4; min-width: 0; margin-block-start: 0; }
+  }
+}
+
+/* The same design between a tablet and a wide screen: two columns. The site frame takes about 460px, so these
+   widths are the screen widths that leave the content enough room. */
+@media (min-width: 1100px) and (max-width: 1399px) {
+  html:not([data-experience-2029="observatory"]) #root#root .sod29-root .sod29-number-page[data-fusion-page][data-number-view="number"] .rf-number {
+    & .rf-board { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 12px; align-items: stretch; }
+    & :is(.rf-top, .rf-work, .rf-main) { display: contents !important; }
+    & .rf-identity { grid-column: 1; grid-row: 1; margin: 0; min-width: 0; }
+    & aside.rf-intelligence { grid-column: 1; grid-row: 2; position: static; margin: 0; min-width: 0; }
+    & .rf-around { grid-column: 1; grid-row: 3; display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 0; }
+    & .rf-around .rf-results:not(.expanded) { flex: 1 1 0; min-height: 260px; max-height: none; contain: size; overflow: hidden auto; grid-template-columns: minmax(0, 1fr); align-content: start; scrollbar-width: thin; }
+    & .rf-calczone { grid-column: 2; grid-row: 1; min-width: 0; }
+    & #rf-parts { grid-column: 2; grid-row: 2; min-width: 0; margin: 0; padding: 0; border: 0; }
+    & .rf-textzone { grid-column: 2; grid-row: 3; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+    & #rf-cross { grid-column: 1 / -1; grid-row: 4; min-width: 0; margin-block-start: 0; }
+  }
+}
+
+/* equal gematrias: every loaded phrase at once, as a dense field (the first design) instead of one scrolling row */
+@media (min-width: 1100px) {
+  html:not([data-experience-2029="observatory"]) #root#root .sod29-root .sod29-number-page[data-fusion-page][data-number-view="number"] .rf-number .rf-textzone {
+    & .rf-reel { display: block; flex: 1 1 0; min-height: 252px; contain: size; }
+    & .rf-reel > button { display: none; }
+    & .rf-reel > div { display: flex; flex-flow: row wrap; align-content: flex-start; gap: 5px; height: 100%; overflow: hidden auto; scrollbar-width: thin; scroll-snap-type: none; }
+    & .rf-reel > div > button { flex: 1 0 auto; min-width: 72px; min-height: 48px; padding: 4px 8px; }
+  }
+}
+
+/* Back and forward between journey stations. */
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .nm-path .nm-steps { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; }
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .nm-path .nm-steps button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; color: var(--nm-muted); font-size: 13.5px; cursor: pointer; }
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .nm-path .nm-steps button:disabled { opacity: .4; cursor: default; }
