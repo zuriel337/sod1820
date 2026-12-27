@@ -44,7 +44,7 @@ export function useSiteFlag(flag, { pendingScope = null, enabled = true } = {}) 
   useEffect(() => {
     if (!enabled) { setSt({ loading: true, lock: null, readKey, enabled: false }); return; }
     let alive = true;
-    setSt({ loading: true, lock: null, readKey, enabled: true, strict: st.strict || !st.enabled });
+    setSt({ loading: true, lock: null, readKey, enabled: true, strict: PUBLIC_READING_RELEASE && (st.strict || !st.enabled) });
     getSiteFlags({ pendingScope })
       .then(f => { learnSiteFlags(f); if (alive) setSt({ loading: false, lock: f[flag] || null, readKey, enabled: true }); })
       .catch(() => { if (alive) setSt({ loading: false, lock: null, readKey, enabled: true }); });
@@ -53,8 +53,8 @@ export function useSiteFlag(flag, { pendingScope = null, enabled = true } = {}) 
   const pending = st.enabled !== enabled || (readKey !== null && st.readKey !== readKey) ? { loading: true, lock: null } : st;
   // Foundation 27: an area whose switch this visit already read stays on that answer while it is read again; the new answer replaces it. Moving to an open
   // room no longer empties the frame. Nothing is assumed open: a switch that was never read still waits, and so does every switch after the reader was turned
-  // off and on again (a role that was removed and given back), until its own new answer.
-  const known = pending.loading && enabled && st.enabled && !st.strict && liveLocks.flags?.[flag];
+  // off and on again (a role that was removed and given back), until its own new answer. Only the public release keeps the answers of the visit (learnSiteFlags above).
+  const known = PUBLIC_READING_RELEASE && pending.loading && enabled && st.enabled && !st.strict && liveLocks.flags?.[flag];
   return known ? { loading: false, lock: known } : pending;
 }
 

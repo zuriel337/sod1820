@@ -28,7 +28,8 @@ const loadHome = () => import("./pages/Home2029Page.jsx");
 const Home2029Page = lazy(loadHome);
 let homeCode;
 // The Home with its opening, for a reader who comes from another room: both arrive before the room is left.
-const loadWholeHome = () => Promise.all([loadHome(), import("./components/experience2029/HomeLiving2029.jsx")]).then(([module]) => module, () => null);
+const loadWholeHome = () => Promise.all([loadHome(), PUBLIC_READING_RELEASE || import.meta.env.VITE_HOME_2029_ENABLED === "true"
+  ? import("./components/experience2029/HomeLiving2029.jsx").catch(() => null) : null]).then(([module]) => module, () => null);
 // The opening is already visible during a direct entry. Keep it mounted
 // while the route resolves instead of scheduling another Suspense retry.
 // Only the module is reused, never props, identity or the Home reader.
@@ -46,7 +47,8 @@ function PreparedHome(props) {
   if (Page === false) return <Home2029Page {...props} />;
   return Page ? <Page {...props} /> : <Loading2029 />;
 }
-const HomeFrame2029 = lazy(() => import("./components/experience2029/HomeFrame2029.jsx"));
+// Used by the public release only; the other build has no frame of its own here.
+const HomeFrame2029 = PUBLIC_READING_RELEASE ? lazy(() => import("./components/experience2029/HomeFrame2029.jsx")) : null;
 const World2029Page = lazy(() => import("./pages/World2029Page.jsx"));
 // /stats (ZURIEL 21.11.2026): public statistics page, loaded on demand only (Speed Law).
 const Stats2029Page = lazy(() => import("./pages/Stats2029Page.jsx"));
@@ -190,16 +192,12 @@ const followCenterPreviewEnabled = import.meta.env.VITE_FOLLOW_CENTER_PREVIEW ==
 if (typeof window !== "undefined" && !window.location.search && !window.location.hash &&
     ((publicFoundationPreview && !followCenterPreviewEnabled && window.location.pathname === "/")
       || window.location.pathname === "/2029")) {
-  const route = loadHome();
   // Resolve both chunks together before mounting the composed route.
   // Do not suspend an already-mounted frame a second time for its opening.
-  const opening = PUBLIC_READING_RELEASE || import.meta.env.VITE_HOME_2029_ENABLED === "true"
-    ? import("./components/experience2029/HomeLiving2029.jsx").catch(() => null)
-    : null;
-  preparedHome = Promise.all([route, opening]).then(([module]) => {
-    readyHome = module.default;
+  preparedHome = loadWholeHome().then(module => {
+    readyHome = module?.default;
     return module;
-  }, () => null);
+  });
 }
 const FollowCenterPreview2029Page = followCenterPreviewEnabled
   ? lazy(() => import("./pages/FollowCenterPreview2029Page.jsx")) : null;
