@@ -1556,9 +1556,9 @@
   }
   // חיפוש בדילוגים נתונים בטווח-אותיות
   function findAtSkips(raw,skips,from,to,cap){
-    const t=norm(raw),L=t.length,out=[];if(L<1)return out;
+    const t=norm(raw),L=t.length,out=[];if(L<1||!Number.isSafeInteger(cap)||cap<1)return out;
     from=Math.max(0,from);to=Math.min(scopeN(),to);
-    if(L===1){for(let i=from;i<to;i++)if(T[i]===t)out.push({skip:1,dir:1,start:i,positions:[i]});return out;}
+    if(L===1){for(let i=from;i<to&&out.length<cap;i++)if(T[i]===t)out.push({skip:1,dir:1,start:i,positions:[i]});return out;}
     for(let s0=from;s0<to;s0++){if(T[s0]!==t[0])continue;
       for(const S of skips)for(const d of[1,-1]){const end=s0+d*S*(L-1);if(end<from||end>=to)continue;
         let ok=1;for(let k=0;k<L;k++)if(T[s0+d*S*k]!==t[k]){ok=0;break;}

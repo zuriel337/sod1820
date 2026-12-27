@@ -19,10 +19,10 @@ const offsets = [0];
 for (const n of lengths) offsets.push(offsets.at(-1) + n);
 const terms = [html.match(/const FIN=.+/)[0], html.match(/const norm=s=>.+/)[0],
   cut("verseAt", "function locateLetter"), cut("verseWordParity", "function highlightVerseWords"),
-  "return {verseAt, verseWordParity}"];
+  cut("findAtSkips", "const PALETTE="), "return {verseAt, verseWordParity, findAtSkips}"];
 const make = rows => Function("T","N","VLENS","VCUM","VTEXT","scopeN",terms.join("\n"))(
   letters, letters.length, lengths, offsets, rows, () => letters.length);
-const {verseAt, verseWordParity} = make(v);
+const {verseAt, verseWordParity, findAtSkips} = make(v);
 const digest = value => createHash("sha256").update(value).digest("hex");
 
 test("canonical edition and whole-token alignment, all verses and endpoints", () => {
@@ -77,4 +77,14 @@ test("all canonical reference numbers and offsets including nonconsecutive chapt
     assert.equal(last.offset,lengths[i]-1);
   }
   assert.equal(locate(338080).verse,38);
+});
+
+test("findAtSkips enforces positive integer budgets even for a single letter", () => {
+  for (const cap of [undefined, null, "5", 0, -1, NaN, Infinity, 0.5, 1, 5, 64]) {
+    for (const t of [letters[0], letters.slice(0,2)]) {
+      const rows = findAtSkips(t,[1],0,304805,cap);
+      assert.equal(rows.length, Number.isSafeInteger(cap) && cap > 0 ? cap : 0);
+      for (const hit of rows) assert.equal(hit.positions.map(p => letters[p]).join(""), t);
+    }
+  }
 });
