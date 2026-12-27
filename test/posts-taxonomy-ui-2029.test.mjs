@@ -39,6 +39,7 @@ await build({ stdin: { contents: `
   const PostFollowBox=()=>React.createElement('aside',{'data-follow-fixture':true}),AdSlot=()=>null;
   const Sod2029Shell=({children})=>React.createElement(React.Fragment,null,children);
   const FrameState=({kind,title,children})=>React.createElement('section',{'data-frame-kind':kind},React.createElement('h2',null,title),children);
+  const RoomTitle=({children})=>children;
   ${page}
   ${wrapper}
   function LocationProbe(){const location=useLocation();useEffect(()=>{globalThis.__taxonomyUi.location=location},[location]);return null}

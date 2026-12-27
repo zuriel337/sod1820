@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import StepArrow2029 from "../components/experience2029/StepArrow2029.jsx";
 import { Link, useLocation, useNavigationType, useSearchParams } from "react-router-dom";
-import Sod2029Shell, { FrameState } from "../components/experience2029/Sod2029Shell.jsx";
+import Sod2029Shell, { FrameState, RoomTitle } from "../components/experience2029/Sod2029Shell.jsx";
 import { fetchPostsCatalog2029, completeMixedSeriesPostsPage2029, postClassification2029, postsCatalogScope2029, postContentEntry2029 } from "../lib/research/postsCatalog2029Projection.js";
 import { track } from "../lib/tracking.js";
 import { applySeo } from "../lib/seo.js";
@@ -519,7 +519,7 @@ function PostsCatalogPage2029({ taxonomyScope = null, onSearchParams = null, ver
         <div className="sod29-posts-library-hero-grid">
           <div>
             {isTaxonomy && scope.kind !== "invalid" ? <p className="sod29-posts-taxonomy-label"><NavigationIcon2029 name="layers" size={20} />{taxonomyLabel}</p> : null}
-            <h1>{title}</h1>
+            <RoomTitle help="posts"><h1>{title}</h1></RoomTitle>
             {scope.kind === "all" ? <p className="sod29-posts-library-intro">סיפורים, רמזים וחיבורים שמעוררים התבוננות</p> : null}
             {isTaxonomy && scope.kind !== "invalid" ? <p className="sod29-posts-library-intro">{lectureCatalog ? "קטלוג ההרצאות מתוך הפוסטים שבקטגוריה: תכנים, סרטונים ומקורות כפי שפורסמו, עם חיפוש ועיון לפי עדכון." : scope.kind === "tag" ? "לקרוא ולגלות דרך הפוסטים עם התגית הזו" : "הפוסטים שנאספו תחת הקטגוריה הזו"}</p> : null}
             {researchCategory && <p>{researchCategory.toolNotice}</p>}

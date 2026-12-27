@@ -147,7 +147,7 @@ export default function Start2029Page() {
     return () => { live = false; };
   }, []);
 
-  return <Sod2029Shell surface="world" introVariant="compact" symbol={<NavigationIcon2029 name="door" />}
+  return <Sod2029Shell surface="world" help="start" introVariant="compact" symbol={<NavigationIcon2029 name="door" />}
     title="כאן מתחילים" description={INTRO}>
     <div className="start29" dir="rtl" data-experience-surface="start">
       <div className="start29-opening">
