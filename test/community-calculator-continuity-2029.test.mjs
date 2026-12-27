@@ -156,7 +156,7 @@ test("presentation is opt-in; public mount guards existing wall, telemetry and A
   assert.match(controller, /if \(passive \|\| actionsLocked\) return undefined/);
   assert.doesNotMatch(controller, /\baddWallWord\b/, "typing must never publish a person's input to the public wall, including non-passive mounts");
   assert.doesNotMatch(controller, /\b(?:addWallWord|logSearch|saveSearch)\s*\(/, "neither the primary nor comparison input may publish raw search text");
-  assert.match(adapter, /publicLaunchActionsLocked\(useAuth\(\)\.isAdmin\)/);
+  assert.match(adapter, /\["calculator\.assist", "calculator\.save"\]\.some\(id => !actionAccess2029\(id, auth\)\.allowed\)/);
   assert.match(adapter, /initialState=\{initialState\} passive actionsLocked=\{actionsLocked\}/);
   assert.match(adapter, /<Sod2029Shell surface="community"/);
   assert.match(adapter, /key=\{location\.key\}/);
