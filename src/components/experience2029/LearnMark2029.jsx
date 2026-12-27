@@ -96,7 +96,7 @@ export default function LearnMark2029({
       <span className="sod29-learn-mark-symbol" aria-hidden="true">?</span>
       {showLabel ? <span className="sod29-learn-mark-label">{visibleLabel}</span> : null}
     </button>
-    {open ? <div id={panelId} ref={panel} className="sod29-learn-mark-disclosure" popover={ring ? "manual" : undefined}>
+    {open ? <div id={panelId} ref={panel} className="sod29-learn-mark-disclosure" popover={ring && HTMLElement.prototype.showPopover ? "manual" : undefined}>
       <div className="sod29-learn-mark-copy">{children}</div>
       {actions || (scope === LEARN_SCOPE.SURFACE && !ring) ? <div className="sod29-learn-mark-actions">
         {actions}

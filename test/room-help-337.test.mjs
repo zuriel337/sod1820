@@ -46,7 +46,7 @@ test("the seat takes no room, stays 44px to press, and looks the same in every r
   assert.match(css, /\.room-help-seat\{position:absolute;inset-block-start:50%;inset-inline-start:calc\(100% \+ 4px\);translate:0 -50%\}/);
   assert.match(css, /\.is-ring \.sod29-learn-mark-trigger\{inline-size:44px/);
   assert.match(css, /\.sod29-learn-mark-symbol\{inline-size:28px;block-size:28px;[^}]*border-radius:50%;color:var\(--s29-brand-gold\)/);
-  assert.match(mark, /popover=\{ring \? "manual" : undefined\}/, "drawn above the page, so no opening cuts it");
+  assert.match(mark, /popover=\{ring && HTMLElement\.prototype\.showPopover \? "manual" : undefined\}/, "drawn above the page, so no opening cuts it");
   assert.match(mark, /const accessibleLabel = \(ring \|\| showLabel\) && visibleLabel/, "the spoken name still opens with the words");
 });
 
