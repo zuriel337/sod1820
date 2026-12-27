@@ -28,6 +28,10 @@ on:
         description: "Check with the acceptance account instead of a guest (main only)"
         type: boolean
         default: false
+      review:
+        description: "Independent review instead of the check: pictures, measurements and accessibility of every public room (or of `paths`)"
+        type: boolean
+        default: false
   # After a release: the canary answered for a Production deployment. A Preview leaves the canary skipped, and nothing runs here.
   workflow_run:
     workflows: ["Post-Deploy Canary"]
@@ -59,7 +63,7 @@ jobs:
       group: site-check-guest
       cancel-in-progress: false
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: ${{ inputs.review && 35 || 20 }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -73,7 +77,33 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Prove that a check is not counted as a visit (loopback only, before the live site is opened)
         run: node --test test/site-check-measurement-isolation-337.browser.mjs
+      - name: Review the site as a guest (ZURIEL 27.12.2026, docs/site-check-2029.md; it is proven on local pages first)
+        if: ${{ inputs.review }}
+        env:
+          SITE_CHECK_PATHS: ${{ inputs.paths }}
+        run: |
+          set +e
+          node --test test/site-review-337.browser.mjs || exit 1
+          npm install --no-save --no-audit --no-fund playwright@1.64.1 axe-core@4.10.3
+          sudo apt-get install -y --no-install-recommends xvfb >/dev/null
+          SITE_CHECK_HEADED=1 xvfb-run -a node scripts/review-site-2029.mjs 2>&1 | tee site-review.log
+          code=${PIPESTATUS[0]}
+          {
+            echo '### ביקורת האתר'
+            echo '```'
+            grep -E '^(PASS|FAIL|BLOCKED_AT_EDGE)' site-review.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $code
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && inputs.review }}
+        with:
+          name: site-review-${{ github.run_id }}
+          path: site-review/
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Check the site as a guest
+        if: ${{ !inputs.review }}
         env:
           SITE_CHECK_PATHS: ${{ inputs.paths }}   # read by the script and validated there; never expanded into the shell
           SITE_CHECK_MOBILE_ONLY: ${{ inputs.mobile_only }}
@@ -91,7 +121,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           exit $code
       - uses: actions/upload-artifact@v4
-        if: ${{ always() && inputs.paths != '' && !inputs.mobile_only }}
+        if: ${{ always() && inputs.paths != '' && !inputs.mobile_only && !inputs.review }}
         with:
           name: published-post-acceptance-${{ github.sha }}
           path: published-post-acceptance/
