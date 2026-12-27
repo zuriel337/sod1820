@@ -41,9 +41,11 @@ function measure() {
     ttfb: Math.round(performance.getEntriesByType('navigation')[0]?.responseStart ?? 0), fcp: Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? 0),
     lcp: window.__review.lcp, cls: +cls.toFixed(3), shifts: window.__review.shifts.filter(row => row.by >= .01).slice(0, 6), blockedMs: window.__review.long,
     requests: resources.length, kb: Math.round(resources.reduce((sum, row) => sum + row.transferSize, 0) / 1024),
+    heavy: resources.filter(row => row.transferSize > 200 * 1024).map(row => `${Math.round(row.transferSize / 1024)}KB ${new URL(row.name).pathname.slice(-60)}`).slice(0, 6),
     sideways: document.documentElement.scrollWidth - innerWidth, wide: document.documentElement.scrollWidth > innerWidth + 1 ? wide.slice(0, 4).map(label) : [],
+    late: [...document.images].filter(image => shown(image) && image.getBoundingClientRect().top < innerHeight && !image.getAttribute('height') && getComputedStyle(image).aspectRatio === 'auto').slice(0, 4).map(image => `${image.className || image.alt || ''} ${image.currentSrc.slice(-70)}`),
     actions: actions.length, small: small.slice(0, 8).map(label),
-    unnamed: actions.filter(node => !node.getAttribute('aria-label') && !node.getAttribute('aria-labelledby') && !node.innerText?.trim() && !node.title && !node.labels?.length && !node.placeholder && !node.querySelector('img[alt]:not([alt=""]),svg title')).slice(0, 5).map(node => node.outerHTML.slice(0, 120)),
+    unnamed: actions.filter(node => !node.getAttribute('aria-label') && !node.getAttribute('aria-labelledby') && !node.textContent?.trim() && !node.title && !node.labels?.length && !node.placeholder && !node.querySelector('img[alt]:not([alt=""]),svg title')).slice(0, 5).map(node => node.outerHTML.slice(0, 120)),
     brokenImages: [...document.images].filter(image => image.complete && !image.naturalWidth && image.currentSrc).slice(0, 5).map(image => image.currentSrc.slice(0, 120)),
     height: document.documentElement.scrollHeight,
   };
@@ -88,23 +90,25 @@ export async function reviewSite({ browser, devices, origin = 'https://sod1820.c
         await shoot('2-settled');
         if (profile === 'desktop') row.focus = await keyboard(page);
         await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });
-        const own = await page.evaluate(() => document.documentElement.getAttribute('data-theme-2029'));
-        for (const theme of THEMES) {
-          await page.evaluate(value => { document.documentElement.setAttribute('data-theme-2029', value); }, theme);
-          await page.waitForTimeout(250);
-          if (axe) {
-            await page.evaluate(axe);
-            const found = await page.evaluate(() => window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'], resultTypes: ['violations'] }));
-            (row.axe ??= {})[theme] = found.violations.map(item => ({ rule: item.id, impact: item.impact, count: item.nodes.length, first: item.nodes.slice(0, 3).map(node => `${node.target.join(' ')} · ${(node.any[0]?.message ?? '').slice(0, 130)}`) }));
-          }
-          if (theme !== own) await shoot(`3-${theme}`);
-        }
-        await page.evaluate(value => document.documentElement.setAttribute('data-theme-2029', value), own);
         // The whole page, after walking down it as a reader does, so that what loads on approach is in the picture.
         for (let y = 0; y < Math.min(row.height, 9000); y += 700) { await page.evaluate(top => window.scrollTo(0, top), y); await page.waitForTimeout(180); }
         await page.evaluate(() => window.scrollTo(0, 0));
         await shoot('4-whole', { fullPage: row.height <= 9000 });
         row.afterWalk = await page.evaluate(() => ({ height: document.documentElement.scrollHeight, shifts: window.__review.shifts.filter(shift => shift.by >= .02).length }));
+        // The room a new visitor gets first, then the same room opened by a reader who chose another theme (a real load: many rooms choose colours in code).
+        for (const theme of [row.theme, ...THEMES.filter(name => name !== row.theme)]) {
+          if (theme !== row.theme) {
+            await page.evaluate(value => localStorage.setItem('sod2029:theme-preset', value), theme);
+            await page.reload({ waitUntil: 'load', timeout: 20_000 });
+            await page.waitForTimeout(Math.min(settle, 2000));
+          }
+          if (axe) {
+            await page.evaluate(axe);
+            const found = await page.evaluate(() => window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'], resultTypes: ['violations'] }));
+            (row.axe ??= {})[theme] = found.violations.map(item => ({ rule: item.id, impact: item.impact, count: item.nodes.length, first: item.nodes.slice(0, 3).map(node => `${node.target.join(' ')} · ${(node.any[0]?.message ?? '').slice(0, 130)}`) }));
+          }
+          if (theme !== row.theme) await shoot(`3-${theme}`);
+        }
         print(`PASS review ${profile} ${path}`);
       } catch (error) {
         failed = true; row.failure = String(error.message).split('\n')[0].slice(0, 200);
