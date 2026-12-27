@@ -130,8 +130,10 @@ function sendCAPI(eventName, eventId, params = {}) {
 // ── אירוע המרה אחיד — משדר ל-GA4 + מטא (פיקסל+CAPI) + Google Ads בקריאה אחת ──
 export function trackConversion(name, params = {}) {
   if (typeof window === "undefined") return;
-  // GA4 (תמיד — אם פעיל)
-  if (window.gtag) window.gtag("event", name, params);
+  // GA4 (תמיד — אם פעיל). מחקר פרטי: הפעולה נספרת בלי תוכן ובלי כתובת הדף, ואינה נשלחת למטא (כמו צפיית העמוד)
+  const hidden = isAnon();
+  window.gtag?.("event", name, hidden ? { page_location: location.origin, page_path: "/", page_title: "SOD1820" } : params);
+  if (hidden) return;
   // Meta — פיקסל בדפדפן + CAPI בצד-שרת, עם event_id זהה לדדופ.
   if (META_ENABLED) {
     const metaName = META_STD[name] || name;
