@@ -14,3 +14,13 @@ test("the production sitemap lists /start exactly once", async () => {
   assert.equal(res.code, 200);
   assert.equal((String(res.body).match(/<loc>https:\/\/sod1820\.co\.il\/start<\/loc>/g) || []).length, 1);
 });
+
+// Found by the live review of 27.12.2026: the latest ciphers on /start were refused by the public request worker, so every visitor read
+// "the ciphers are not available right now". What the page asks for has to be on the worker's list of public reads.
+test("the public request worker admits every read of /start", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { PUBLIC_READING_READ_RPCS } = await import("../public-reading-deploy/transport.js");
+  const asked = [...readFileSync(new URL("../src/pages/Start2029Page.jsx", import.meta.url), "utf8").matchAll(/\.rpc\(\s*["']([a-z0-9_]+)["']/g)].map(match => match[1]);
+  assert.ok(asked.length > 0);
+  assert.deepEqual(asked.filter(name => !PUBLIC_READING_READ_RPCS.includes(name)), []);
+});
