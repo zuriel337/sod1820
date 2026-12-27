@@ -2217,6 +2217,18 @@
    "hook": "[data-action-id=\"els.mine\"]"
   },
   {
+   "id": "els.sign-in",
+   "shown": "התחברו או הירשמו, חינם",
+   "name": "התחברו או הירשמו, חינם",
+   "textKey": "action.els.sign-in",
+   "owner": "src/components/experience2029/ElsNativeClassic2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/code",
+   "hook": "[data-action-id=\"els.sign-in\"]"
+  },
+  {
    "id": "els.publication",
    "shown": "חזרה לפרטי הצופן",
    "name": "חזרה לפרטי הצופן",
@@ -3987,17 +3999,17 @@
    ],
    "tests": [
     "test/edge-big-number-eligibility.test.mjs",
+    "test/finding-identity-rooms-337.test.mjs",
     "test/first-words-2029.test.mjs",
     "test/footer-2029.test.mjs",
     "test/home-context-code-admission-2029.test.mjs",
     "test/index-review-20261118.test.mjs",
-    "test/journeys-14a-db-337.test.mjs",
+    "test/journeys-cloud-2029.test.mjs",
     "test/journeys-station-gate-on-14a-337.test.mjs",
     "test/live-locks-337.test.mjs",
     "test/number-address-canonical-2029.test.mjs",
     "test/number-phrase-document-reads-2029.test.mjs",
-    "test/old-journey-410-2029.test.mjs",
-    "test/one-search-337.test.mjs"
+    "test/old-journey-410-2029.test.mjs"
    ]
   },
   {
@@ -4120,11 +4132,11 @@
     "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
-    "test/els-2029-matrix-profile-switch.test.mjs",
     "test/els-2029-raziel-consumer.test.mjs",
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
-    "test/els-saved-cipher-owner-actions.test.mjs"
+    "test/els-saved-cipher-owner-actions.test.mjs",
+    "test/finding-identity-rooms-337.test.mjs"
    ]
   },
   {
@@ -4245,11 +4257,11 @@
     "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
-    "test/els-2029-matrix-profile-switch.test.mjs",
     "test/els-2029-raziel-consumer.test.mjs",
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
+    "test/finding-identity-rooms-337.test.mjs",
     "test/gallery-history-quiet-share-2029.test.mjs"
    ]
   },
@@ -4369,7 +4381,6 @@
     "✦ שאל את רזיאל"
    ],
    "tests": [
-    "test/action-access-337.test.mjs",
     "test/beit-midrash-learning-projection-2029.test.mjs",
     "test/calculator-idle-tiles-2029.browser.cjs",
     "test/calculator-name-analysis-2029.test.mjs",
@@ -4380,7 +4391,8 @@
     "test/community-calculator-runtime-2029.test.mjs",
     "test/community-single-emblem-2029.browser.mjs",
     "test/content-first-2029.test.mjs",
-    "test/edge-security-probe-20261126.test.mjs"
+    "test/edge-security-probe-20261126.test.mjs",
+    "test/finding-share-preview-2029.test.mjs"
    ]
   },
   {
@@ -4679,7 +4691,6 @@
     "🔮 קבל סיכום מחקר — בכמה שורות ←"
    ],
    "tests": [
-    "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/calculator-search-wording-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
@@ -4690,7 +4701,8 @@
     "test/first-words-2029.test.mjs",
     "test/navigation-symbols-distinct-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
-    "test/public-reading-full-account-transport.test.mjs"
+    "test/public-reading-full-account-transport.test.mjs",
+    "test/public-reading-middleware-entry.test.mjs"
    ]
   },
   {
@@ -4737,6 +4749,7 @@
     "test/palace-navigation-2029.test.mjs",
     "test/post-reading-style-graph-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
+    "test/room-help-337.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs",
     "test/world-realm-2029.test.mjs",
     "test/writer-public-documents-20261122.test.mjs",
@@ -4783,6 +4796,8 @@
     "test/or-geula-video-share-2029.test.mjs",
     "test/owner-name-337.test.mjs",
     "test/post-reading-style-graph-2029.test.mjs",
+    "test/room-help-337.test.mjs",
+    "test/room-opening-337.test.mjs",
     "test/writer-public-documents-20261122.test.mjs"
    ]
   },
@@ -4827,6 +4842,8 @@
     "test/owner-name-337.test.mjs",
     "test/post-reading-style-graph-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
+    "test/room-help-337.test.mjs",
+    "test/room-opening-337.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs"
    ]
   },
@@ -4873,7 +4890,9 @@
     "test/post-document-status-edge-2029.test.mjs",
     "test/post-reading-style-graph-2029.test.mjs",
     "test/public-continuity-closure-2029.test.mjs",
-    "test/public-launch-seo-gates.test.mjs"
+    "test/public-launch-seo-gates.test.mjs",
+    "test/room-help-337.test.mjs",
+    "test/room-opening-337.test.mjs"
    ]
   },
   {
@@ -4915,7 +4934,8 @@
    "tests": [
     "test/or-geula-video-share-2029.test.mjs",
     "test/owner-name-337.test.mjs",
-    "test/post-reading-style-graph-2029.test.mjs"
+    "test/post-reading-style-graph-2029.test.mjs",
+    "test/room-help-337.test.mjs"
    ]
   },
   {
@@ -4960,7 +4980,8 @@
     "test/post-reading-style-graph-2029.test.mjs",
     "test/public-continuity-closure-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
-    "test/public-reading-production-artifact.test.mjs"
+    "test/public-reading-production-artifact.test.mjs",
+    "test/room-help-337.test.mjs"
    ]
   },
   {
@@ -5004,7 +5025,8 @@
     "test/or-geula-video-share-2029.test.mjs",
     "test/owner-name-337.test.mjs",
     "test/post-reading-style-graph-2029.test.mjs",
-    "test/public-menu-sections-2029.test.mjs"
+    "test/public-menu-sections-2029.test.mjs",
+    "test/room-help-337.test.mjs"
    ]
   },
   {
@@ -5047,7 +5069,8 @@
     "test/or-geula-video-share-2029.test.mjs",
     "test/owner-name-337.test.mjs",
     "test/post-reading-style-graph-2029.test.mjs",
-    "test/public-menu-sections-2029.test.mjs"
+    "test/public-menu-sections-2029.test.mjs",
+    "test/room-help-337.test.mjs"
    ]
   },
   {
@@ -5098,7 +5121,7 @@
     "test/public-url-continuity-2029.test.mjs",
     "test/raziel-site-links.test.mjs",
     "test/river16-public-2029.test.mjs",
-    "test/site-link-registry.test.mjs"
+    "test/room-help-337.test.mjs"
    ]
   },
   {
@@ -5140,7 +5163,8 @@
    "tests": [
     "test/or-geula-video-share-2029.test.mjs",
     "test/owner-name-337.test.mjs",
-    "test/post-reading-style-graph-2029.test.mjs"
+    "test/post-reading-style-graph-2029.test.mjs",
+    "test/room-help-337.test.mjs"
    ]
   },
   {
@@ -5188,6 +5212,7 @@
     "test/public-reading-middleware-entry.test.mjs",
     "test/public-url-continuity-2029.test.mjs",
     "test/raziel-site-links.test.mjs",
+    "test/room-help-337.test.mjs",
     "test/site-link-registry.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs",
     "test/story-2029-measurement.test.mjs"
@@ -5492,7 +5517,8 @@
     "test/live-locks-337.test.mjs",
     "test/owner-name-337.test.mjs",
     "test/royal-connected-assets-2029.test.mjs",
-    "test/royal-library-2029.test.mjs"
+    "test/royal-library-2029.test.mjs",
+    "test/waiting-line-337.test.mjs"
    ]
   },
   {
@@ -5593,8 +5619,8 @@
     "test/public-reading-production-artifact.test.mjs",
     "test/public-reading-service-capabilities.test.mjs",
     "test/river16-public-2029.test.mjs",
-    "test/security-probe-log-20261126.test.mjs",
-    "test/site-action-routes-2029.test.mjs"
+    "test/room-help-337.test.mjs",
+    "test/security-probe-log-20261126.test.mjs"
    ]
   },
   {
@@ -5641,11 +5667,11 @@
     "test/public-reading-production-artifact.test.mjs",
     "test/public-reading-service-capabilities.test.mjs",
     "test/raziel-site-links.test.mjs",
+    "test/room-help-337.test.mjs",
     "test/route-legitimacy-service-pages-2029.test.mjs",
     "test/site-action-routes-2029.test.mjs",
     "test/site-link-registry.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs",
-    "test/world-one-tree-unified-search-2029.browser.test.mjs"
+    "test/site-navigation-destinations-2029.browser.mjs"
    ]
   },
   {
@@ -5695,8 +5721,8 @@
     "test/public-reading-release-2029.test.mjs",
     "test/public-reading-service-capabilities.test.mjs",
     "test/raziel-site-links.test.mjs",
-    "test/site-action-routes-2029.test.mjs",
-    "test/site-link-registry.test.mjs"
+    "test/room-help-337.test.mjs",
+    "test/room-opening-337.test.mjs"
    ]
   },
   {
@@ -5833,7 +5859,9 @@
    "tests": [
     "test/home-opening-continuity-337.test.mjs",
     "test/post-root-address-entry-20261115.test.mjs",
-    "test/public-launch-candidate-2029.test.mjs"
+    "test/public-launch-candidate-2029.test.mjs",
+    "test/room-opening-337.browser.mjs",
+    "test/room-opening-337.test.mjs"
    ]
   },
   {
@@ -6008,6 +6036,7 @@
    "buttons": [],
    "tests": [
     "test/public-url-continuity-2029.test.mjs",
+    "test/room-opening-337.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs"
    ]
   },
@@ -6038,7 +6067,8 @@
    "tests": [
     "test/g4-kpi-funnel-contract.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
-    "test/public-url-continuity-2029.test.mjs"
+    "test/public-url-continuity-2029.test.mjs",
+    "test/room-opening-337.test.mjs"
    ]
   },
   {
@@ -6182,7 +6212,6 @@
     "✦ שאל את רזיאל"
    ],
    "tests": [
-    "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/calculator-search-wording-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
@@ -6193,7 +6222,8 @@
     "test/home-route-preload-2029.test.mjs",
     "test/method-lens-no-refetch-loop-2029.browser.test.mjs",
     "test/method-structure-2029.test.mjs",
-    "test/number-calculator-return-2029.test.mjs"
+    "test/number-calculator-return-2029.test.mjs",
+    "test/palace-navigation-2029.test.mjs"
    ]
   },
   {
@@ -6277,7 +6307,6 @@
     "✦ רזיאל · תסביר לי"
    ],
    "tests": [
-    "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/calculator-search-wording-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
@@ -6288,7 +6317,8 @@
     "test/method-structure-2029.test.mjs",
     "test/post-one-tree-measures-2029.browser.test.mjs",
     "test/public-calculator-canonical-compatibility.test.mjs",
-    "test/public-reading-production-artifact.test.mjs"
+    "test/public-reading-production-artifact.test.mjs",
+    "test/research-reading-admission-2029.test.mjs"
    ]
   },
   {
@@ -6400,7 +6430,6 @@
     "✦ שאל את רזיאל"
    ],
    "tests": [
-    "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/calculator-search-wording-2029.test.mjs",
     "test/gematria-clickable-everywhere-2029.test.mjs",
@@ -6411,7 +6440,8 @@
     "test/public-reading-production-artifact.test.mjs",
     "test/research-numbers-2029.test.mjs",
     "test/research-reading-admission-2029.test.mjs",
-    "test/royal-connected-assets-2029.test.mjs"
+    "test/royal-connected-assets-2029.test.mjs",
+    "test/site-action-routes-2029.test.mjs"
    ]
   },
   {
@@ -6473,12 +6503,12 @@
     "test/keep-reading-place-2029.browser.mjs",
     "test/now-pulse-line-2029.test.mjs",
     "test/open-activity-2029.test.mjs",
+    "test/palace-one-system-337.browser.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/pulse-shape-contract-2029.test.mjs",
     "test/reliability-measurement-20261127.test.mjs",
-    "test/royal-art-kit-337.test.mjs",
-    "test/spatial-scene-v1-m1.test.mjs",
-    "test/stats-no-jump-2029.test.mjs"
+    "test/room-help-337.test.mjs",
+    "test/royal-art-kit-337.test.mjs"
    ]
   },
   {
@@ -6524,6 +6554,7 @@
     "test/home-opening-continuity-337.test.mjs",
     "test/palace-navigation-2029.test.mjs",
     "test/raziel-site-links.test.mjs",
+    "test/room-opening-337.test.mjs",
     "test/site-link-registry.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs",
     "test/unified-performance-2029.browser.mjs"
@@ -6580,8 +6611,8 @@
     "test/post-one-tree-measures-2029.browser.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-admin-admission.test.mjs",
-    "test/site-action-routes-2029.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs"
+    "test/room-opening-337.test.mjs",
+    "test/site-action-routes-2029.test.mjs"
    ]
   },
   {
@@ -6950,11 +6981,11 @@
     "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
-    "test/els-2029-matrix-profile-switch.test.mjs",
     "test/els-2029-raziel-consumer.test.mjs",
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
+    "test/finding-identity-rooms-337.test.mjs",
     "test/hall-open-337.test.mjs"
    ]
   },
@@ -7260,7 +7291,6 @@
     "✦ שאל את רזיאל"
    ],
    "tests": [
-    "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/calculator-search-wording-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
@@ -7271,7 +7301,8 @@
     "test/edge-big-number-eligibility.test.mjs",
     "test/els-lexicon-structure-preview.browser.mjs",
     "test/els-my-research-reopen.browser.test.mjs",
-    "test/els-occurrence-identity.test.mjs"
+    "test/els-occurrence-identity.test.mjs",
+    "test/footer-2029.test.mjs"
    ]
   },
   {
@@ -7392,8 +7423,8 @@
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
     "test/raziel-site-links.test.mjs",
-    "test/site-link-registry.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs"
+    "test/room-help-337.test.mjs",
+    "test/site-link-registry.test.mjs"
    ]
   },
   {
@@ -7530,6 +7561,7 @@
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-admin-admission.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
+    "test/room-opening-337.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs"
    ]
   },
@@ -7577,6 +7609,7 @@
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-admin-admission.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
+    "test/room-opening-337.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs"
    ]
   },
@@ -7945,12 +7978,12 @@
     "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
-    "test/els-2029-matrix-profile-switch.test.mjs",
     "test/els-2029-raziel-consumer.test.mjs",
     "test/els-2029-semantic-surface.test.mjs",
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
-    "test/els-saved-cipher-owner-actions.test.mjs"
+    "test/els-saved-cipher-owner-actions.test.mjs",
+    "test/finding-identity-rooms-337.test.mjs"
    ]
   },
   {
@@ -8307,7 +8340,7 @@
     "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
-    "test/els-2029-matrix-profile-switch.test.mjs"
+    "test/els-2029-raziel-consumer.test.mjs"
    ]
   },
   {
@@ -8481,7 +8514,7 @@
     "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
-    "test/els-2029-matrix-profile-switch.test.mjs"
+    "test/els-2029-raziel-consumer.test.mjs"
    ]
   },
   {
@@ -8643,7 +8676,7 @@
     "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
-    "test/els-2029-matrix-profile-switch.test.mjs"
+    "test/els-2029-raziel-consumer.test.mjs"
    ]
   },
   {
@@ -9004,10 +9037,10 @@
     "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
-    "test/els-2029-matrix-profile-switch.test.mjs",
     "test/els-2029-raziel-consumer.test.mjs",
     "test/els-home-card-2029.test.mjs",
-    "test/els-raziel-guided-planning.test.mjs"
+    "test/els-raziel-guided-planning.test.mjs",
+    "test/els-saved-cipher-owner-actions.test.mjs"
    ]
   },
   {
@@ -9132,11 +9165,11 @@
     "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
-    "test/els-2029-matrix-profile-switch.test.mjs",
     "test/els-2029-raziel-consumer.test.mjs",
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
-    "test/els-saved-cipher-owner-actions.test.mjs"
+    "test/els-saved-cipher-owner-actions.test.mjs",
+    "test/finding-identity-rooms-337.test.mjs"
    ]
   },
   {
@@ -9221,7 +9254,8 @@
     "test/personal-area-2029.test.mjs",
     "test/public-reading-observability.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
-    "test/public-url-continuity-2029.test.mjs"
+    "test/public-url-continuity-2029.test.mjs",
+    "test/room-opening-337.test.mjs"
    ]
   },
   {
@@ -9467,11 +9501,11 @@
     "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
-    "test/els-2029-matrix-profile-switch.test.mjs",
     "test/els-2029-raziel-consumer.test.mjs",
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
+    "test/finding-identity-rooms-337.test.mjs",
     "test/hall-open-337.test.mjs"
    ]
   },
@@ -9622,11 +9656,11 @@
     "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
-    "test/els-2029-matrix-profile-switch.test.mjs",
     "test/els-2029-raziel-consumer.test.mjs",
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
+    "test/finding-identity-rooms-337.test.mjs",
     "test/hall-open-337.test.mjs"
    ]
   },
@@ -11350,14 +11384,14 @@
     "*"
    ],
    "tests": [
+    "test/allowlist-measurement-20261127.test.mjs",
     "test/auth-contract-2029.test.mjs",
     "test/central-topbar-menu-completion-2029.browser.py",
     "test/community-compact-signed-in-20261101.browser.py",
     "test/community-message-actions-2029.browser.py",
     "test/community-message-share-2029.browser.py",
     "test/community-person-unification-2029.browser.py",
-    "test/community-visible-counts-2029.browser.py",
-    "test/community1187-loading.browser.cjs"
+    "test/community-visible-counts-2029.browser.py"
    ]
   },
   "link_identity": {

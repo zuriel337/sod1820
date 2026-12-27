@@ -26,7 +26,7 @@ const ids = Object.keys(live.ACTION_ACCESS_2029);
 test("today, on the live build: who may use each action", () => {
   const may = viewer => ids.filter(id => live.actionAccess2029(id, viewer).allowed);
   assert.deepEqual(may(guest), ["community.write", "community.react"]);
-  assert.deepEqual(may(member), ["personal.save", "personal.pin", "personal.notes", "personal.profile", "books.save", "research.add", "research.collection", "research.path", "community.write", "community.react"]);
+  assert.deepEqual(may(member), ["personal.save", "personal.pin", "personal.notes", "personal.profile", "books.save", "research.add", "research.collection", "research.path", "els.search", "community.write", "community.react"]);
   assert.deepEqual(may(owner), ids);
 });
 
