@@ -219,7 +219,7 @@ export const PAGE_ACTIONS = Object.freeze([
   els('els.confirm', 'כן, נקה הקשר'),
   els('els.new', 'חיפוש חדש'),
   els('els.mine', 'הצפנים שלי'),
-  elsEngine('els.sign-in', 'התחברו או הירשמו, חינם', 'התחברו או הירשמו, חינם', { opens: 'page' }),
+  elsEngine('els.signin', 'התחברו או הירשמו, חינם', 'התחברו או הירשמו, חינם', { opens: 'page' }),
   els('els.publication', 'חזרה לפרטי הצופן', 'חזרה לפרטי הצופן', { opens: 'page' }),
   els('els.layout', 'השוואה לתצוגה הרגילה'),
   els('els.raziel', '✦ רזיאל · נעול', '✦ רזיאל · נעול', closed),

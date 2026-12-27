@@ -2217,16 +2217,16 @@
    "hook": "[data-action-id=\"els.mine\"]"
   },
   {
-   "id": "els.sign-in",
+   "id": "els.signin",
    "shown": "התחברו או הירשמו, חינם",
    "name": "התחברו או הירשמו, חינם",
-   "textKey": "action.els.sign-in",
+   "textKey": "action.els.signin",
    "owner": "src/components/experience2029/ElsNativeClassic2029.jsx",
    "on": "both",
    "opens": "page",
    "inside": null,
    "page": "/code",
-   "hook": "[data-action-id=\"els.sign-in\"]"
+   "hook": "[data-action-id=\"els.signin\"]"
   },
   {
    "id": "els.publication",

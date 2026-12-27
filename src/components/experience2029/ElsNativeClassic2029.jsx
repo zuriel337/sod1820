@@ -2724,7 +2724,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       </form>
       {searchAccess.next === "sign_in" ? <p className="els29-sign-in">
         <span>החיפוש בצופן פתוח לרשומים. </span>
-        <a ref={signInLine} data-action-id="els.sign-in" href={signInHref}>התחברו או הירשמו, חינם</a>
+        <a ref={signInLine} data-action-id="els.signin" href={signInHref}>התחברו או הירשמו, חינם</a>
       </p> : searchAccess.state === "loading" ? <p className="els29-sign-in"><span role="status">{searchAccess.message}</span></p> : null}
       <CalculatorPrivate337 />
       {unifiedWorkspace ? <details className="els29-royal-query-options">

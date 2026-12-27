@@ -328,13 +328,13 @@ for (const width of [390, 1440]) {
     await t.test('a guest is asked to sign in, and the word that was typed is searched after that', async () => {
       server.asked.length = 0;
       const guest = await world.open(width);
-      const link = guest.locator('[data-action-id="els.sign-in"]');
+      const link = guest.locator('[data-action-id="els.signin"]');
       const back = () => link.getAttribute('href').then(href => new URL(href, ORIGIN).searchParams.get('returnTo'));
       await go(guest, `/code?q=${encodeURIComponent('תורהקדשה')}`);
       await link.waitFor();
       await guest.waitForFunction(() => window.__engine);
       await search(guest, 'אליהו');
-      await guest.waitForFunction(() => document.activeElement?.dataset.actionId === 'els.sign-in');
+      await guest.waitForFunction(() => document.activeElement?.dataset.actionId === 'els.signin');
       await shot(guest, `guest-${width}`);
       const target = await back();
       assert.equal(new URL(target, ORIGIN).searchParams.get('q'), 'אליהו');
@@ -346,7 +346,7 @@ for (const width of [390, 1440]) {
       const member = await world.open(width, owner);
       await go(member, target);
       await engineIs(member, 'ok', 'אליהו');
-      assert.equal(await member.locator('[data-action-id="els.sign-in"]').count(), 0);
+      assert.equal(await member.locator('[data-action-id="els.signin"]').count(), 0);
       await member.context().close();
     });
 
