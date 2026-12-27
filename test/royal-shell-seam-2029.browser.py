@@ -3,7 +3,7 @@ exec((Path(__file__).parent/'royal-palace-intro-2029.browser.py').read_text().sp
 OUT=ROOT/'docs/reviews/royal-quiet-intro-20261121'
 rows=[]
 with sync_playwright() as p:
- b=p.chromium.launch(proxy={'server':'http://127.0.0.1:9','bypass':'localhost,127.0.0.1'},executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ b=p.chromium.launch(proxy={'server':'http://127.0.0.1:9','bypass':'<-loopback>,localhost,127.0.0.1'},executable_path='/usr/bin/chromium',args=['--no-sandbox'])
  for width in [390,1440]:
   c=b.new_context(viewport={'width':width,'height':844},service_workers='block');pg=c.new_page();guard(pg);pg.goto('http://localhost:4202/world')
   for key in ['node','edge','unit']:

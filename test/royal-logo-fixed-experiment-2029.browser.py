@@ -5,7 +5,7 @@ OUT=ROOT/'docs/reviews/royal-persistent-20261121'
 CSS='''html .sod29-root.closed-shell.native-frame{--s29-gap:var(--s29-dip-w)!important}html .sod29-root.closed-shell.native-frame .sod29-header-crown img,html .sod29-root.closed-shell.native-frame .sod29-crown-dip,html .sod29-root.closed-shell.native-frame .sod29-header-crown::after{transform:translateX(-50%)!important;opacity:1!important;transition:none!important;animation:none!important}.sod29-header::after,.sod29-crown-dip .dip-line{transition:none!important}'''
 rows=[]
 with sync_playwright() as p:
- b=p.chromium.launch(proxy={'server':'http://127.0.0.1:9','bypass':'localhost,127.0.0.1'},executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ b=p.chromium.launch(proxy={'server':'http://127.0.0.1:9','bypass':'<-loopback>,localhost,127.0.0.1'},executable_path='/usr/bin/chromium',args=['--no-sandbox'])
  for width in [390,1440]:
   c=b.new_context(viewport={'width':width,'height':844 if width==390 else 900},service_workers='block');c.add_init_script(INIT.replace('THEME','dark'));pg=c.new_page();guard(pg);pg.goto('http://localhost:4203/world');pg.locator('.sod29-flight-copy h2').wait_for();pg.wait_for_timeout(1000);pg.reload();pg.locator('.sod29-flight-copy h2').wait_for();pg.wait_for_timeout(1000)
   cdp=c.new_cdp_session(pg);cdp.send('Performance.enable');style=None

@@ -9,7 +9,7 @@ SELECTORS={'world':'.sod29-flight-copy h2','heichal':'input[aria-label="נושא
 OBS='''window.__royal={lcp:0,cls:0,events:[],usefulDom:null,usefulPaint:null};new PerformanceObserver(l=>{for(const e of l.getEntries()){__royal.lcp=e.startTime;__royal.events.push({kind:'lcp',at:e.startTime,url:e.url,size:e.size,tag:e.element?.tagName})}}).observe({type:'largest-contentful-paint',buffered:true});new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput)__royal.cls+=e.value}).observe({type:'layout-shift',buffered:true});let seen=new Set;function sample(){let e=document.querySelector(SELECTOR);if(e){let r=e.getBoundingClientRect(),s=getComputedStyle(e);if(r.height&&r.width&&s.visibility==='visible'&&s.opacity!=='0'){if(!__royal.usefulDom)__royal.usefulDom=performance.now();if(r.top<innerHeight&&r.bottom>0&&!__royal.usefulPaint)requestAnimationFrame(()=>{__royal.usefulPaint=performance.now()})}}for(let q of ['.sod29-page-intro','.r29-palace-art img'])if(!seen.has(q)&&document.querySelector(q)){seen.add(q);__royal.events.push({kind:q,at:performance.now()})}if(performance.now()<7000)requestAnimationFrame(sample)}requestAnimationFrame(sample);'''
 rows=[]
 with sync_playwright() as p:
- b=p.chromium.launch(proxy={'server':'http://127.0.0.1:9','bypass':'localhost,127.0.0.1'},executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage'])
+ b=p.chromium.launch(proxy={'server':'http://127.0.0.1:9','bypass':'<-loopback>,localhost,127.0.0.1'},executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage'])
  # Prime identical public response fixtures before timing any arm.
  ctx=b.new_context(service_workers='block');pg=ctx.new_page();guard(pg)
  for route in SELECTORS:

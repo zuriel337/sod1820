@@ -3,7 +3,7 @@ from pathlib import Path
 exec((Path(__file__).parent/'royal-palace-intro-2029.browser.py').read_text().split('import sys')[0])
 OUT=ROOT/'docs/reviews/royal-persistent-20261121';rows=[]
 with sync_playwright() as p:
- b=p.chromium.launch(proxy={'server':'http://127.0.0.1:9','bypass':'localhost,127.0.0.1'},executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ b=p.chromium.launch(proxy={'server':'http://127.0.0.1:9','bypass':'<-loopback>,localhost,127.0.0.1'},executable_path='/usr/bin/chromium',args=['--no-sandbox'])
  c=b.new_context(viewport={'width':390,'height':844},service_workers='block');c.add_init_script(INIT.replace('THEME','dark'));pg=c.new_page();guard(pg)
  for route in ['world','books','heichal','code']:
   pg.goto('http://localhost:4203/'+route);pg.locator('.r29-connected-art img').wait_for(state='attached');pg.wait_for_function("document.querySelector('.r29-connected-art img').complete && document.querySelector('.r29-connected-art img').naturalWidth>0")

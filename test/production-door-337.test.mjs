@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { LOCAL_ONLY } from './helpers/localNetworkOnly.mjs';
 import { exportDigest } from '../scripts/closure-gate-2029.mjs';
 import { checkProductionRun, requireProductionRun } from '../scripts/lib/productionApproval.mjs';
 
@@ -106,6 +107,10 @@ test('no new browser test opens a page without closing the network', () => {
   const open = ['test', 'tests'].flatMap(files).filter(path => { const text = readFileSync(join(root, path), 'utf8'); return /chromium|playwright/.test(text) && /\.launch\(|newContext|new_context|newPage|new_page|\btest\b[^}]*\}\s*=\s*require\(['"]@playwright\/test|import \{[^}]*\btest\b[^}]*\} from ['"]@playwright\/test/.test(text) && !CLOSED.test(text); });
   assert.deepEqual(open.filter(path => !known.has(path)), [], 'a new browser test closes the network');
   assert.deepEqual([...known].filter(path => !open.includes(path)), [], 'a file that was closed leaves the list');
+});
+test('a closed browser still opens the pages of this computer, in the older Playwright that CI installs too', () => {
+  assert.equal(LOCAL_ONLY.proxy.server, 'http://127.0.0.1:9');
+  assert.deepEqual(LOCAL_ONLY.proxy.bypass.split(','), ['<-loopback>', 'localhost', '127.0.0.1'], 'without "<-loopback>" first, Playwright 1.55 sends local pages to the dead door');
 });
 
 test("the site's own client is behind the door in every local run", () => {

@@ -2,7 +2,7 @@ from pathlib import Path
 exec((Path(__file__).parent/'royal-palace-intro-2029.browser.py').read_text().split('import sys')[0])
 OUT=ROOT/'docs/reviews/royal-connected-20261121';rows=[]
 with sync_playwright() as p:
- b=p.chromium.launch(proxy={'server':'http://127.0.0.1:9','bypass':'localhost,127.0.0.1'},executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ b=p.chromium.launch(proxy={'server':'http://127.0.0.1:9','bypass':'<-loopback>,localhost,127.0.0.1'},executable_path='/usr/bin/chromium',args=['--no-sandbox'])
  for theme in ['dark','light','parchment']:
   for width in [390,1440]:
    c=b.new_context(viewport={'width':width,'height':900},device_scale_factor=2,service_workers='block',reduced_motion='reduce');c.add_init_script(INIT.replace('THEME',theme));pg=c.new_page();guard(pg);pg.goto('http://localhost:4203/code');pg.locator('.r29-connected-art img').wait_for(state='attached');pg.wait_for_timeout(500)

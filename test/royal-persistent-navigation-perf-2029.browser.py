@@ -3,7 +3,7 @@ from pathlib import Path
 exec((Path(__file__).parent/'royal-palace-intro-2029.browser.py').read_text().split('import sys')[0])
 OUT=ROOT/'docs/reviews/royal-persistent-20261121';rows=[]
 with sync_playwright() as p:
- b=p.chromium.launch(proxy={'server':'http://127.0.0.1:9','bypass':'localhost,127.0.0.1'},executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ b=p.chromium.launch(proxy={'server':'http://127.0.0.1:9','bypass':'<-loopback>,localhost,127.0.0.1'},executable_path='/usr/bin/chromium',args=['--no-sandbox'])
  for run in range(3):
   arms=[('before',4204),('persistent',4203)];arms=arms[run%2:]+arms[:run%2]
   for width in [390,1440]:
