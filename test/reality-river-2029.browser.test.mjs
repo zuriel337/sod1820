@@ -1,3 +1,4 @@
+import { LOCAL_ONLY } from "./helpers/localNetworkOnly.mjs";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -27,7 +28,7 @@ test('golden river: larger dated images, stable page, no same-source scroll comm
     load(id) { if(id==='\0river-fixture.jsx') return fixture; }
   }] });
   await server.listen();
-  const browser = await chromium.launch({ executablePath: existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined, args:['--no-sandbox','--disable-dev-shm-usage'] });
+  const browser = await chromium.launch({ ...LOCAL_ONLY, executablePath: existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined, args:['--no-sandbox','--disable-dev-shm-usage'] });
   try {
     await mkdir('/tmp/reality-river-2029',{recursive:true});
     for(const width of [320,390,1440]) {

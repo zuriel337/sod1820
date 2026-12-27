@@ -6,7 +6,7 @@ SELECTORS={'world':'.sod29-flight-copy h2','heichal':'input[aria-label="נושא
 OBS=(Path(__file__).parent/'royal-connected-repeat-2029.browser.py').read_text().split("OBS='''",1)[1].split("'''",1)[0]
 rows=[]
 with sync_playwright() as p:
- b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage'])
+ b=p.chromium.launch(proxy={'server':'http://127.0.0.1:9','bypass':'localhost,127.0.0.1'},executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage'])
  c=b.new_context(service_workers='block');pg=c.new_page();guard(pg)
  for route,selector in SELECTORS.items():pg.goto('http://localhost:4203/'+route);pg.locator(selector).wait_for();pg.wait_for_timeout(300)
  pg.goto('http://localhost:4203/world');pg.get_by_role('button',name='לקריאת פוסט המטוס',exact=False).click();pg.wait_for_url('**/post/**');pg.locator('.sod29-reading-post').wait_for();post=urllib.parse.urlparse(pg.url).path.lstrip('/');SELECTORS[post]='.sod29-reading-source';c.close()
