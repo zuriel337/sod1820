@@ -8,6 +8,12 @@ import { DEPTH_METHODS, METHODS } from "../src/lib/gematria.js";
 import { buildCalculatorSavedEntity as calculator, matchingSavedCalculatorPhrase as match } from "../src/lib/research/calculatorSavedEntity2029.js";
 import { composedFindingId, gematriaFindingIdentity, localMethodVersion, readGematriaFindingId } from "../src/lib/research/gematriaFindingIdentity.js";
 import { numberCutCode, numberCutOrdinals } from "../src/lib/research/numberCutAddress2029.js";
+import { createResearchContext } from "../src/lib/research/researchContext.js";
+import { continueResearchPathContext, sameResearchPathStep } from "../src/lib/research/researchPathRuntime.js";
+import { researchPathStepsForSave } from "../src/lib/research/researchPathSave2029.js";
+import { stationFindingId, withMethodVersion } from "../src/lib/research/stationFinding.js";
+import { setHouse, setStationStyle } from "../src/lib/journeys2029/journeyModel2029.js";
+import { stationTrace } from "../src/lib/journeys2029/journeyPath2029.js";
 
 const live = JSON.parse(readFileSync(new URL("./fixtures/method-versions-20261226.json", import.meta.url), "utf8"));
 const bundle = async contents => import(`data:text/javascript;base64,${Buffer.from((await build({ stdin: { contents, resolveDir: new URL("..", import.meta.url).pathname, loader: "jsx" }, bundle: true, write: false, format: "esm", platform: "node", jsx: "automatic",
@@ -74,4 +80,30 @@ test("a method with several inputs has a place: method, version and inputs in an
   for (const bad of [{}, { methodKey: "x", methodVersion: 1 }, { methodKey: "x", inputs: { a: 1 } }, { methodKey: "x", methodVersion: 1, inputs: { a: "" } }]) assert.equal(composedFindingId(bad), null);
   assert.equal(readGematriaFindingId(composedFindingId({ methodKey: "x", methodVersion: 1, inputs: { a: 1 } })), null, "it is never read as a gematria finding");
   assert.ok(gematriaFindingIdentity({ expression: "מים", methodKey: "רגיל", methodVersion: 1 }));
+});
+
+test("a journey station names the finding exactly as the saved item does, from the moment it is saved", () => {
+  const walk = (selection, href) => continueResearchPathContext(createResearchContext({ subject: { id: "358", type: "number", label: "358", href }, selection }), { href, surface: "number" }).context;
+  const saved = (selection, href = "/number/358") => researchPathStepsForSave(walk(selection, href), { chosenOnly: true })[0];
+  const whole = { expression: "משיח", method: "רגיל", resultValue: 358, focusKind: "expression" };
+  const mine = saved(whole), id = calculator(pick("רגיל", 358)).metadata.findingId;
+  assert.equal(stationFindingId(mine), id); assert.equal(stationTrace(mine).findingId, id); assert.equal(stationTrace(mine).methodVersion, "1");
+  // the second definition of a method is another finding, and it is written as such
+  const pair = METHODS.find(m => m.key === "אטבח_רבנו_חנאל").fn("משיח");
+  assert.equal(readGematriaFindingId(stationFindingId(saved({ expression: "משיח", method: "אטבח_רבנו_חנאל", resultValue: pair }))).methodVersion, 2);
+  // the chosen cut is in the address, so a part of the letters is never named as the whole
+  assert.deepEqual(readGematriaFindingId(stationFindingId(saved(whole, "/number/358?cut=4.0-1"))).cut, [0, 1]);
+  assert.equal(stationFindingId(saved(whole, "/number/358?cut=4.7-9")), null, "a cut that does not fit is not approximated");
+  // never guessed: another number, an unknown method, or a station that was saved without its version
+  assert.equal(stationFindingId(saved({ ...whole, resultValue: 359 })), null);
+  assert.equal(stationFindingId(saved({ ...whole, method: "ragil" })), null);
+  const old = walk(whole, "/number/358").journey.pendingSteps[0];
+  assert.equal(stationFindingId(old), null);
+  // the version stands beside the choice: the same place walked again is still the same station
+  assert.equal(sameResearchPathStep(mine, old), true); assert.equal(withMethodVersion(mine), mine);
+  assert.deepEqual(withMethodVersion({ ...old, representation: { verification: "experimental" } }).representation, { verification: "experimental", method_version: "1" });
+  // a reader who changes the look of a station changes only its look
+  const lab = { ...mine, representation: { ...mine.representation, verification: "experimental" } };
+  const dressed = setStationStyle(setHouse([lab], "royal"), 0, { tone: "gold" })[0];
+  assert.deepEqual([stationFindingId(dressed), dressed.representation.verification], [id, "experimental"]);
 });
