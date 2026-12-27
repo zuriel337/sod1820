@@ -231,7 +231,7 @@ test("the topic owns one descriptive h1, with a spoken numeral and no raster dep
   const topic = readFileSync(new URL("../src/pages/Topic2029Page.jsx", import.meta.url), "utf8");
   const frame = readFileSync(new URL("../src/components/experience2029/SystemFrame2029.jsx", import.meta.url), "utf8");
   assert.match(topic, /<Sod2029Shell[^>]*contentHeading/);
-  assert.match(frame, /title && !contentHeading \? <h1/);
+  assert.match(frame, /title && !contentHeading \? <div className=\{helpAtName \? "room-title" : undefined\}><h1/);
   assert.equal((jsx.match(/<h1[ >]/g) || []).length, 1, "a topic has its own title");
   assert.match(jsx, /<h1 className="rv-h">/);
   assert.match(jsx, /aria-label="אלף מאתיים שלושים ושבע"/);

@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useNavigationType } from "react-router-dom";
-import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
+import Sod2029Shell, { RoomTitle } from "../components/experience2029/Sod2029Shell.jsx";
 import { AHAVAT_BOOK_PATH, AHAVAT_MUSEUM_PATH } from "../data/ahavatParts2029.js";
 import { getAllBookReaderManifests } from "../data/bookReader2029.js";
 import { ALL_PRODUCT_REGISTRATIONS, bookProductId } from "../data/bookRegistrations2029.js";
@@ -73,7 +73,7 @@ export default function RoyalLibrary2029Page() {
   const tanakh = state["product:books:tanakh"], inside = readable("ahavat-torah"), Stone = inside ? Link : "a";
   return <Sod2029Shell wide surface="books" introVariant="none" title="היכל הספרים"><div className="arb29 arh29" dir="rtl" style={royalRoomVars(use2029Palette())}>
     <RoyalGate2029 beside={<HallRow2029 title={LIBRARY_METADATA.title} surface="library" />} picture="shelf" at={3} bookOpen={inside} alt="שמונה ספרים על מדפי אבן, ואהבת תורה עומד לפניהם על כן מואר" onBook={name => { if (BOOK[name]) { wanted.current = true; pick({ shelf: name, walk: null }); } }}>
-      <h1 className="arb29-title">היכל הספרים</h1>
+      <RoomTitle help="books"><h1 className="arb29-title">היכל הספרים</h1></RoomTitle>
       <p>{COUNT}, {number(PAGES)} עמודים. ליד כל ספר כתוב כמה מההכנה שלו כבר הושלם, ולחיצה מראה מה מוכן.</p>
       {inside && <div className="arb29-actions"><Link className="r29-btn is-primary arg29-main" to={AHAVAT_BOOK_PATH}>לפתוח את אהבת תורה</Link></div>}
     </RoyalGate2029>

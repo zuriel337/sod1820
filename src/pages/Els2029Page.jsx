@@ -462,14 +462,14 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
 
   if (elsState.loading) {
     if (publication) return loadingSavedMatrix;
-    return <Sod2029Shell introVariant={library ? "none" : "compact"} wide surface="els" symbol="✦" eyebrow="הצופן התנ״כי · חיפוש ומחקר" title="ELS" description={ELS_DESCRIPTION}>
+    return <Sod2029Shell introVariant={library ? "none" : "compact"} wide help="els" surface="els" symbol="✦" eyebrow="הצופן התנ״כי · חיפוש ומחקר" title="ELS" description={ELS_DESCRIPTION}>
       <FrameState kind="loading" title="טוען את מצב ELS" progress={{ phase: "בודק את מצב היכולת הקנוני", compact: true }}>המערכת מוודאת שהיכולת זמינה לפני פתיחת סביבת המחקר.</FrameState>
     </Sod2029Shell>;
   }
 
   if (elsState.blocked) {
     if (publication) return <FeatureClosedNotice state={elsState} title="הצופן התנ״כי" to="/codes" />;
-    return <Sod2029Shell introVariant={library ? "none" : "compact"} wide surface="els" symbol="✦" eyebrow="הצופן התנ״כי · חיפוש ומחקר" title="ELS" description={ELS_DESCRIPTION}>
+    return <Sod2029Shell introVariant={library ? "none" : "compact"} wide help="els" surface="els" symbol="✦" eyebrow="הצופן התנ״כי · חיפוש ומחקר" title="ELS" description={ELS_DESCRIPTION}>
       <FeatureClosedNotice state={elsState} title="ELS" to="/world" />
     </Sod2029Shell>;
   }
@@ -552,6 +552,7 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
   return <Sod2029Shell
     introVariant={library || (matrixFirst && !unifiedWorkspace) ? "none" : "compact"}
     wide
+    help="els"
     surface="els"
     symbol="✦"
     eyebrow={unifiedWorkspace ? undefined : "הצופן התנ״כי · חיפוש ומחקר"}

@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 import StepArrow2029 from "../experience2029/StepArrow2029.jsx";
+import { RoomTitle } from "../experience2029/Sod2029Shell.jsx";
 
 // The royal front of the calculator (337, 17.12.2026): crown, the shared name, and the way back to the number page.
 // It sits in the page that already exists and adds no request: the link is built from the result the page already holds.
@@ -19,7 +20,7 @@ export default function CalculatorRoyalFront2029({ numberHref, numberLabel, onNu
   if (!ROYAL_NAME_PREVIEW) return null;
   if (onDrawer) return <header className="calcBar">
     <button className="cBack" aria-label={numberLabel} disabled={!onNumber} onClick={onNumber}><NavigationIcon2029 name="back" size={18}/></button>
-    <h1><Crown />מחשבון גימטריה מקצועי</h1>
+    <RoomTitle help="calculator"><h1><Crown />מחשבון גימטריה מקצועי</h1></RoomTitle>
     <button className="cMode" onClick={onDrawer}>חלונית</button>
   </header>;
   return (

@@ -25,6 +25,10 @@
  & .rf-head{display:flex;align-items:center;justify-content:space-around;gap:16px}
  & .rf-emblem{position:relative;display:grid;place-items:center;isolation:isolate;min-width:0;flex:1;height:clamp(120px,25vw,186px)}
  & .rf-emblem .fusion-sky{inset:0 -6%}
+ /* The number with its "?" (RoomTitle, SystemFrame2029). From five digits on the number fills the row up to the pulse, so the mark hangs under its left end; the 44px stay inside the emblem. */
+ & .rf-emblem .room-title{max-inline-size:none}
+ & .rf-emblem h1[data-long]+.room-help-seat{inset:calc(85% - 12px) auto auto 0;translate:none}
+ & .rf-emblem h1[data-long]+.room-help-seat .sod29-learn-mark-trigger{align-items:end}
  & .rf-emblem .fusion-sky svg{overflow:visible;height:100%;width:100%}
  & .rf-emblem h1{display:block;font:900 min(calc(95vw / var(--digits)),clamp(57px,16vw,100px))/1.15 Rubik,sans-serif!important;letter-spacing:-.045em;direction:ltr;filter:drop-shadow(0 4px 2px #070e23);color:#ffe399;background:linear-gradient(#fff9dc 12%,#ffdd90 27%,#c47c28 46%,#fff4bf 52%,#ffca6b 65%,#b46a1b 80%,#ffe7aa);background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:1px #ffdd92}
  & .rf-pulse{width:clamp(78px,24vw,110px);aspect-ratio:1;position:relative;flex-direction:column;gap:0!important;padding:14px 0 0!important;border-radius:50%!important;background:radial-gradient(circle,#53239230,#3693dc21)!important}
