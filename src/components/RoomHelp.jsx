@@ -43,10 +43,12 @@ function underTheName(words) {
 
 // A page without words of its own says those of its surface.
 const SURFACES = { els: "codes", books: "book", heichal: "hall" };
+// A room whose heading is a question its own button asks too: the "?" is named after the room, so each of the two is asked for by its own name.
+const NAMES = { calculator: "המחשבון" };
 
 export default function RoomHelp({ room, surface, title, onOpen }) {
   const [here, act, learn] = ROOM_HELP[room] || ROOM_HELP[SURFACES[surface]] || [];
-  return <LearnMark2029 className="is-ring" actions={false} scope={LEARN_SCOPE.SURFACE} label={title} onOpen={onOpen}>
+  return <LearnMark2029 className="is-ring" actions={false} scope={LEARN_SCOPE.SURFACE} label={NAMES[room] || title} onOpen={onOpen}>
     <strong ref={underTheName}>{title}</strong>
     {here ? <p>{here}</p> : null}
     <p>{act || "אפשר להמשיך דרך הקישורים שבדף, ולחזור אחורה בחץ שבראש הדף."}</p>

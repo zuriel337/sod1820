@@ -104,8 +104,14 @@ function builtAddress(value) {
 // application's code for a word or two, so in the room those stand in the measured local fallback, and the live room brings the file.
 const hebrewFace = (template.match(/@font-face\{[^}]*\}/g) || []).find(face => /font-family:"?Rubik"?;/.test(face) && face.includes("/fonts/Rubik-Hebrew-Common.woff2"));
 if (!hebrewFace) throw new Error("room_opening_letters");
-const roomLetters = text => text.replace(/(?<!Sod )\bRubik\b(?! Fallback)/g, "Rubik Room");
+// A rule that names Rubik and then the device's own letters skips that fallback (every heading of the frame does); in the room it stands between the two.
+const roomLetters = text => text.replace(/(?<!Sod )\bRubik\b(["']?)(?! Fallback)(?=\1\s*,\s*(?:sans-serif|Arial))/g, "Rubik Room$1,$1Sod Rubik Fallback").replace(/(?<!Sod )\bRubik\b(?! (?:Fallback|Room))/g, "Rubik Room");
 const roomFace = hebrewFace.replace(/font-family:"?Rubik"?;/, 'font-family:"Rubik Room";');
+// The fallback is sized for a line of text. The capitals of a name (ELS, SOD) came out up to 8% wider in it than in Rubik, so the name narrowed when the file arrived and what
+// stands beside it moved. Each capital a room's name holds stands at its own width: the percentage Rubik takes of Arial Bold at the headings' weight, 620, measured 27.12.2026.
+const CAPITALS = { A: 97.8, B: 96.4, C: 96.2, D: 98.5, E: 94.8, F: 100, G: 91.5, H: 102.3, I: 113, J: 119.2, K: 90, L: 96.6, M: 98.6, N: 98.9, O: 90.6, P: 100.3, Q: 90.6, R: 94.7, S: 98.1, T: 101.5, U: 99.7, V: 102.7, W: 87.3, X: 101.8, Y: 101.1, Z: 104.8 };
+const capitalFaces = name => [...new Set(name.match(/[A-Z]/g) || [])].map(letter => { const size = CAPITALS[letter];
+  return `@font-face{font-family:"Sod Rubik Fallback";src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("LiberationSans-Bold"),local("Arimo Bold"),local("Arimo-Bold");font-weight:550 649;unicode-range:U+${letter.charCodeAt(0).toString(16)};size-adjust:${size}%;ascent-override:${(9350 / size).toFixed(1)}%;descent-override:${(2500 / size).toFixed(1)}%;line-gap-override:0%}`; }).join("");
 
 // The height the frame itself keeps under a room that has its own row of tools, read from the frame's rule.
 const dockClearance = /\.has-tool-dock \{ --s29-island-clearance: (\d+px); \}/.exec(readFileSync(resolve(root, "src/components/experience2029/systemFrame2029-unified-bar.css"), "utf8"))?.[1];
@@ -132,7 +138,7 @@ for (const room of ROOM_OPENINGS.filter(({ name }) => process.env.ROOM_ONLY.spli
   joinWidths(first.tree, wide.tree);
   await quiet();
   const { css, pageCss, hints, pictures } = roomCriticalCss({ manifest, output, page: room.page, views, loaded, JSDOM, template });
-  const html = roomOpeningFragment({ css: roomLetters(css), pageCss: roomFace + pageCss, hints, pictures, html: roomLetters(builtAddress(first.tree.innerHTML)) });
+  const html = roomOpeningFragment({ css: roomLetters(css), pageCss: roomFace + capitalFaces(first.tree.querySelector("h1")?.textContent || "") + pageCss, hints, pictures, html: roomLetters(builtAddress(first.tree.innerHTML)) });
   await writeFile(resolve(target, `${room.name}.html`), html);
   report.push({ path: room.path, bytes: Buffer.byteLength(html), gzip: gzipSync(html).length, css: css.length, late, heading: first.tree.querySelector("h1")?.textContent.trim().slice(0, 40) || null, lateNames: [...first.tree.querySelectorAll(`[${LATE}]`)].slice(0, 6).map(node => (node.getAttribute("class") || node.tagName).slice(0, 50)) });
 }
