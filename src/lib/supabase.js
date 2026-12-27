@@ -23,16 +23,19 @@ export const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzd
 // 🚪 A test or a script may read the live project and never write to it, or start research there, without approval (ZURIEL, 27.12.2026).
 // It is on only where the running program is recognised as one: a file under test/, scripts/, docs/ or a temporary folder, a *.test.* file, or code typed
 // after "node -e". The site's own server functions load this client too and are never one of these, and the browser build has none of it (import.meta.env).
-// A write, a stored procedure or a server action is refused before it leaves the machine, unless the run names the journal record of its approval:
-// SOD_PRODUCTION_RUN_APPROVED=<uuid>. Only the machine's own fetch is guarded: a test that already put its own answer in its place reaches no network.
+// A write, a stored procedure or a server action is refused before it leaves the machine, unless the owner's approval of this very run is found in the journal
+// (scripts/lib/productionApproval.mjs: which program, which calls, until when). Only the machine's own fetch is guarded: a test that already put its own answer
+// in its place reaches no network.
 if (!import.meta.env && globalThis.process?.versions?.node && globalThis.fetch?.name === "fetch") {
-  const { argv, env, execArgv } = globalThis.process, send = globalThis.fetch;
+  const { argv, env, execArgv } = globalThis.process, send = globalThis.fetch, journal = "../../scripts/lib/productionApproval.mjs";
   const local = env.NODE_TEST_CONTEXT || /[\\/](tests?|scripts|docs|tmp|scratchpad)[\\/]|\.(test|spec|browser)\./.test(argv[1] || "") || execArgv.some(flag => /^(-e|-p|-pe|--eval|--print|--input-type)/.test(flag));
-  const approved = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(env.SOD_PRODUCTION_RUN_APPROVED || "");
-  if (local && !approved) globalThis.fetch = Object.assign(async (input, init) => {
-    const address = String(input?.url || input), verb = String(init?.method || input?.method || "GET").toUpperCase(), path = address.slice(SUPABASE_URL.length);
-    if (address.startsWith(`${SUPABASE_URL}/`) && (!/^(GET|HEAD|OPTIONS)$/.test(verb) || /^\/(functions|rest\/v1\/rpc)\//.test(path)))
-      throw new Error(`production_door_closed: ${verb} ${path.split("?")[0]} goes to the live project. A local run may only read it. With the owner's approval, name its journal record in SOD_PRODUCTION_RUN_APPROVED.`);
+  if (local) globalThis.fetch = Object.assign(async (input, init) => {
+    const address = String(input?.url || input), verb = String(init?.method || input?.method || "GET").toUpperCase(), path = address.slice(SUPABASE_URL.length).split("?")[0];
+    if (address.startsWith(`${SUPABASE_URL}/`) && (!/^(GET|HEAD|OPTIONS)$/.test(verb) || /^\/(functions|rest\/v1\/rpc)\//.test(path))) {
+      let problems = ["the journal was not read"];
+      try { const { checkProductionRun, programOf } = await import(/* @vite-ignore */ journal); problems = checkProductionRun({ id: env.SOD_PRODUCTION_RUN_APPROVED, journal: env.SOD_PRODUCTION_RUN_JOURNAL, program: programOf(argv[1]), calls: [`${verb} ${path}`] }); } catch { /* No journal, no approval. */ }
+      if (problems.length) throw new Error(`production_door_closed: ${verb} ${path} goes to the live project and a local run may only read it (${problems.join("; ")}).`);
+    }
     return send(input, init);
   }, { productionDoor: true });
 }
