@@ -1,3 +1,4 @@
+import { LOCAL_ONLY } from './helpers/localNetworkOnly.mjs';
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
@@ -115,7 +116,7 @@ test("one World search covers words, public source text, writers, safe grouping 
     server: { host: "127.0.0.1", port: 0 }, logLevel: "silent" });
   await server.listen();
   const origin = `http://127.0.0.1:${server.httpServer.address().port}`;
-  const browser = await playwright.chromium.launch({ executablePath, headless: true, args: ["--no-sandbox"] });
+  const browser = await playwright.chromium.launch({ ...LOCAL_ONLY, executablePath, headless: true, args: ["--no-sandbox"] });
   try {
     for (const width of [320, 390, 1440]) {
       const context = await browser.newContext({ viewport: { width, height: 900 } });
@@ -189,7 +190,7 @@ test("public source messages open in place and an exact shared anchor opens even
     server: { host: "127.0.0.1", port: 0 }, logLevel: "silent" });
   await server.listen();
   const origin = `http://127.0.0.1:${server.httpServer.address().port}`;
-  const browser = await playwright.chromium.launch({ executablePath, headless: true, args: ["--no-sandbox"] });
+  const browser = await playwright.chromium.launch({ ...LOCAL_ONLY, executablePath, headless: true, args: ["--no-sandbox"] });
   try {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     const errors = [];
@@ -215,7 +216,7 @@ test("World reader failures and pending search never claim measured emptiness; e
     server: { host: "127.0.0.1", port: 0 }, logLevel: "silent" });
   await server.listen();
   const origin = `http://127.0.0.1:${server.httpServer.address().port}`;
-  const browser = await playwright.chromium.launch({ executablePath, headless: true, args: ["--no-sandbox"] });
+  const browser = await playwright.chromium.launch({ ...LOCAL_ONLY, executablePath, headless: true, args: ["--no-sandbox"] });
   try {
     const context = await browser.newContext({ viewport: { width: 390, height: 900 } });
     await routeData(context, []);

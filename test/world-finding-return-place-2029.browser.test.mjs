@@ -2,6 +2,7 @@
 // (RouteScrollReset2029) and the production hooks the finding view uses (returnPlace2029). The finding card arrives late and is tall, like the real one.
 // `legacy` reproduces the previous behaviour (first-arrival jump to the card top on every mount, a details block that remounts closed): the same
 // steps drift and close the detail there, and hold the row here.
+import { LOCAL_ONLY } from './helpers/localNetworkOnly.mjs';
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
@@ -143,7 +144,7 @@ test("Back from the number page returns to the same finding row, detail as left,
   });
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   const base = `http://127.0.0.1:${server.address().port}`;
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || process.env.CHROMIUM_PATH || undefined, headless: true });
+  const browser = await chromium.launch({ ...LOCAL_ONLY, executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || process.env.CHROMIUM_PATH || undefined, headless: true });
   t.after(async () => { await browser.close(); await new Promise(resolve => server.close(resolve)); });
   for (const width of [390, 1440]) for (const late of [300, 1800]) {
     await t.test(`${width}px, card arrives after ${late}ms`, async () => {
@@ -214,7 +215,7 @@ test("#world-plane-india: Back from /number/4307 and from the post button return
   });
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   const base = `http://127.0.0.1:${server.address().port}`;
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || process.env.CHROMIUM_PATH || undefined, headless: true });
+  const browser = await chromium.launch({ ...LOCAL_ONLY, executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || process.env.CHROMIUM_PATH || undefined, headless: true });
   t.after(async () => { await browser.close(); await new Promise(resolve => server.close(resolve)); });
   const cases = [
     { route: "number", width: 390 }, { route: "post", width: 390 }, { route: "post0", width: 390 }, { route: "post", width: 390, slow: true },
@@ -243,7 +244,7 @@ test("Shimon: Back restores the real source findings panel and its second page a
     res.end(script ? compiled.outputFiles[0].contents : html);
   });
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || process.env.CHROMIUM_PATH || undefined });
+  const browser = await chromium.launch({ ...LOCAL_ONLY, executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || process.env.CHROMIUM_PATH || undefined });
   t.after(async () => { await browser.close(); await new Promise(resolve => server.close(resolve)); });
   for (const width of [390, 1440]) await t.test(`${width}px`, async () => {
     const page = await browser.newPage({ viewport: { width, height: 844 }, isMobile: width < 600, hasTouch: width < 600 });
