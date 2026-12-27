@@ -63,7 +63,9 @@ jobs:
       group: site-check-guest
       cancel-in-progress: false
     runs-on: ubuntu-24.04
-    timeout-minutes: ${{ inputs.review && 35 || 20 }}
+    timeout-minutes: 35   # the review; the check itself keeps its 20 minutes below
+    env:
+      SITE_CHECK_PATHS: ${{ inputs.paths }}   # read by the scripts and validated there; never expanded into the shell
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -78,9 +80,7 @@ jobs:
       - name: Prove that a check is not counted as a visit (loopback only, before the live site is opened)
         run: node --test test/site-check-measurement-isolation-337.browser.mjs
       - name: Review the site as a guest (ZURIEL 27.12.2026, docs/site-check-2029.md; it is proven on local pages first)
-        if: ${{ inputs.review }}
-        env:
-          SITE_CHECK_PATHS: ${{ inputs.paths }}
+        if: inputs.review
         run: |
           set +e
           node --test test/site-review-337.browser.mjs || exit 1
@@ -104,8 +104,8 @@ jobs:
           retention-days: 14
       - name: Check the site as a guest
         if: ${{ !inputs.review }}
+        timeout-minutes: 20
         env:
-          SITE_CHECK_PATHS: ${{ inputs.paths }}   # read by the script and validated there; never expanded into the shell
           SITE_CHECK_MOBILE_ONLY: ${{ inputs.mobile_only }}
           SITE_CHECK_POST_SOURCES: ${{ inputs.post_sources }}
         run: |
