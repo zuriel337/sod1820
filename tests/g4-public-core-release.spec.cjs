@@ -261,7 +261,8 @@ test('posts, ELS, calculator and Number are reachable on mobile', async ({ page 
   expect(Object.fromEntries(['q', 'm', 'v'].map((key) => [key, new URL(sent).searchParams.get(key)]))).toEqual({ q: 'שלום', m: 'רגיל', v: '376' });
   await sharing.getByRole('button', { name: 'סגור', exact: true }).click();
   await expect(sharing).toHaveCount(0);
-  await page.getByRole('button', { name: /גלה הכל על 376/ }).click();
+  // ZURIEL asked for no "גלה הכל" button; the number page opens from the calculator's own head.
+  await page.locator('[data-experience-surface="calculator-pro-2029"]').getByRole('button', { name: 'דף המספר', exact: true }).click();
   await expect(page).toHaveURL(/\/2029\/number\/376(?:\?|$)/);
   await expect(page.locator('[data-number-core-root="376"]')).toBeVisible({ timeout: 30_000 });
   await page.reload({ waitUntil: 'domcontentloaded' });

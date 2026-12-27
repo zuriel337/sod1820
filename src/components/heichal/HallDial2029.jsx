@@ -7,7 +7,7 @@ import { fmt } from "../../lib/research/textMethods2029/model.js";
 import "./hallDial2029.css";
 
 export default function HallDial2029({ number }) {
-  return <div className="hall-dial" data-long={String(number).length > 4 || undefined}>
+  return <div className="hall-dial" data-long={String(number).length > 4 || undefined} data-digits={String(number).length}>
     <svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="53" /><circle className="hall-dial-ticks" cx="56" cy="56" r="47" /></svg>
     <b dir="ltr">{fmt(number)}</b>
     <HallRing number={number} />
