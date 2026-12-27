@@ -75,6 +75,7 @@ test("a member saves, resumes and forks a private path; the body can name neithe
   const calls = {
     fn_research_path_append_v1: { ...parts, p_path_id: null, p_steps: [step], p_expected_revision_no: null, p_save_key: "k" },
     fn_research_path_resume_v1: { p_path_id: null },
+    fn_research_path_list_v1: { p_limit: 24, p_offset: 0 },
     fn_research_path_fork_v1: { ...parts, p_parent_path_id: ID, p_parent_revision_id: ID, p_branch_point_step_index: 0, p_branch_steps: [step], p_fork_key: "k" },
   };
   for (const [rpc, body] of Object.entries(calls)) {
@@ -86,6 +87,9 @@ test("a member saves, resumes and forks a private path; the body can name neithe
   assert.equal(await append({ p_steps: Array(100).fill({ ...step, reason: "x".repeat(2000) }) }), 200, "a long path");
   for (const bad of [{ p_steps: [] }, { p_steps: Array(101).fill(step) }, { p_steps: [1] }, { p_path_id: "x" }, { p_save_key: "" }, { p_expected_revision_no: 0 }, { p_steps: [{ reason: "x".repeat(500000) }] }])
     assert.equal(await append(bad), 403, JSON.stringify(bad).slice(0, 60));
+  for (const bad of [{ p_limit: "24" }, { p_limit: -1 }, { p_offset: 10001 }, { p_limit: 1.5 }]) assert.equal(await ask("fn_research_path_list_v1", bad, ID), 403, JSON.stringify(bad));
+  // 14a brings eight more functions. Only the reader's own list passes here; publishing, the library and the administrator's decision stay outside until they are approved.
+  for (const rpc of ["save_revision", "restore", "revisions", "publish", "hide", "moderate", "fork_public"]) assert.notEqual(await ask(`fn_research_path_${rpc}_v1`, {}, ID), 200, rpc);
   assert.equal(await ask("research_state_apply_ops_v1", { ...ops({ kind: "collection_add" }), p_ops: [{ kind: "collection_add", op_id: ID, note: "x".repeat(70000) }] }, ID), 403, "the other limits stay");
 });
 
