@@ -2,6 +2,7 @@ import React, { useCallback, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { HOME_SEARCH_SCOPES, homeSearchHref } from "../../lib/homeSearch2029.js";
+import PrivateSearch from "../PrivateSearch.jsx";
 
 // The results of the site search (package 17) load with the first typed letter; the form itself is drawn, and works, without them.
 const Suggestions = React.lazy(() => import("./SiteSearch2029.jsx").then(module => ({ default: module.SiteSearchInline2029 })));
@@ -31,6 +32,7 @@ export default function HomeSearch2029({ onNavigate }) {
     <div className="h29-royal-search-scopes r29" role="group" aria-label="היכן לחפש">
       {HOME_SEARCH_SCOPES.map(item => <button key={item.key} type="button" className="r29-chip" aria-pressed={item.key === scopeKey} onClick={() => setScopeKey(item.key)}>{item.chip}</button>)}
     </div>
+    <PrivateSearch />
     {open && term.trim() ? <React.Suspense fallback={null}><Suggestions at="home" query={term} go={go} field={form} onClose={close} /></React.Suspense> : null}
   </form>;
 }

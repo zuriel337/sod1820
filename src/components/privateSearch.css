@@ -1,0 +1,23 @@
+/* Private research in one line beside a search field: PrivateSearch.jsx. The same drawing as in the cipher. */
+.private-search{display:flex;justify-content:center;max-inline-size:100%}
+.private-search .private337 button{display:inline-flex;align-items:center;gap:10px;min-block-size:44px;max-inline-size:100%;margin:0;padding:0 4px;border:0;background:none;color:var(--s29-ink);text-align:start;cursor:pointer}
+.private-search .private337-mark{display:inline-flex;flex:none;color:var(--s29-accent-text)}
+.private-search .private337-text{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;min-inline-size:0}
+.private-search .private337-text b{font:600 15px/1.35 var(--s29-font-ui,inherit)}
+.private-search .private337-text small{color:var(--s29-muted);font:400 13px/1.35 var(--s29-font-ui,inherit)}
+.private-search .private337 i{position:relative;flex:none;inline-size:36px;block-size:20px;border:1px solid var(--s29-line-strong);border-radius:999px}
+.private-search .private337 i::after{content:"";position:absolute;inset-block-start:3px;inset-inline-start:3px;inline-size:12px;block-size:12px;border-radius:50%;background:var(--s29-muted);transition:inset-inline-start .18s}
+.private-search .private337[data-on] i{border-color:var(--s29-brand-gold)}
+.private-search .private337[data-on] i::after{inset-inline-start:19px;background:var(--s29-brand-gold)}
+.private-search .private337 button:focus-visible{outline:2px solid var(--s29-focus-ring);outline-offset:-1px}
+@media (prefers-reduced-motion:reduce){.private-search .private337 i::after{transition:none}}
+@media (forced-colors:active){.private-search .private337 i::after{background:ButtonText}}
+/* On the Hall's picture the line stands clear of the writing field, in the size of every other room and in full ink. */
+.private-search small{text-align:start;text-wrap:pretty}
+#hall21 .private-search{margin-block:10px 2px}
+#hall21 .private-search small{font-size:13px;color:var(--fg)}
+/* The number page gives every button a face; a switch has none. */
+.rf-work .private-search{margin-block:8px}
+#root#root .rf-work .private-search button{border:0;padding:0 4px;background:none!important;box-shadow:none!important;color:var(--s29-ink)}
+#root#root .rf-work .private-search b{color:inherit}
+#root#root .rf-work .private-search small{font-size:13px;text-align:start}
