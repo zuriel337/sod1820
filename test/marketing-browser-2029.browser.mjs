@@ -38,8 +38,6 @@ test('Meta Pixel starts on an admitted public route; CAPI relay and every Pixel/
     });
     // The edge's verdict cookie for a human visitor (vb=browser); without it the headless browser is classified as a bot (see the second test).
     await context.addCookies([{ name: 'vb', value: 'browser', domain: 'sod1820.co.il', path: '/', secure: true }]);
-    // Here the browser stands for a person, whose browser never declares itself automatic (botVerdict.js; its own test: private-research-senders-337).
-    await context.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
     await context.addInitScript(() => { window.__csp = []; document.addEventListener('securitypolicyviolation', e => window.__csp.push(e.blockedURI.split('?')[0])); });
     const page = await context.newPage();
     const capi = [];
@@ -132,8 +130,6 @@ test('Ads are paused (ZURIEL 16.11.2026): a Post and the Posts list, read in Isr
       return route.fulfill({ status: 200, contentType: 'application/javascript', body: ADSBYGOOGLE });
     });
     await context.addCookies([{ name: 'vb', value: 'browser', domain: 'sod1820.co.il', path: '/', secure: true }]);
-    // Here the browser stands for a person, whose browser never declares itself automatic (botVerdict.js; its own test: private-research-senders-337).
-    await context.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
     const page = await context.newPage();
     await page.goto(fixture.origin + '/post/' + row.slug, { waitUntil: 'domcontentloaded' });
     await page.locator('article', { hasText: 'קריאה בלי מודעות.' }).waitFor({ timeout: 40000 });

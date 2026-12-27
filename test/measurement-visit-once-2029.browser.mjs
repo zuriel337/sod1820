@@ -51,8 +51,6 @@ for (const [profile, options] of Object.entries(PROFILES)) for (const identity o
       const context = await browser.newContext({ ...options, ignoreHTTPSErrors: true, locale: 'he-IL', timezoneId: 'Asia/Jerusalem' });
       // The edge's verdict for a person (vb=browser). Without it a headless browser is classified as a bot by the client heuristic.
       await context.addCookies([{ name: 'vb', value: 'browser', domain: 'sod1820.co.il', path: '/', secure: true }]);
-      // Here the browser stands for a person, whose browser never declares itself automatic (botVerdict.js; its own test: private-research-senders-337).
-      await context.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
       const page = await context.newPage();
       const asked = [];     // what the page asked for (before the worker's admission)
       context.on('request', request => { const u = new URL(request.url()); if (request.method() === 'POST' && u.pathname === '/rest/v1/rpc/track_visit' && !request.serviceWorker()) asked.push(request.postDataJSON()?.p_path ?? null); });
@@ -167,8 +165,6 @@ for (const [profile, options] of Object.entries(PROFILES)) for (const identity o
     try {
       const context = await browser.newContext({ ...options, ignoreHTTPSErrors: true });
       await context.addCookies([{ name: 'vb', value: 'browser', domain: 'sod1820.co.il', path: '/', secure: true }]);
-      // Here the browser stands for a person, whose browser never declares itself automatic (botVerdict.js; its own test: private-research-senders-337).
-      await context.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
       // Observe the GA command before transport. The mapped fixture cannot send traffic to Google.
       await context.exposeFunction('observeNumberView', (view) => ga.push(view));
       await context.addInitScript(() => {
