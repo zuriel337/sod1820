@@ -38,13 +38,16 @@ export function stylesheetsOf(manifest, page, loaded, read) {
 // A rule about the page itself stays with the page, where the room's content cannot be asked about: a `:has()` whose answer is the same in every view is
 // answered here. `:is(*, …)` keeps the strength of the rule.
 const closing = (text, from) => { let depth = 0; for (let at = from; at < text.length; at++) if (text[at] === "(") depth++; else if (text[at] === ")" && !--depth) return at; return -1; };
+const LIGHTS = ["dark", "light", "parchment"].flatMap((one, at, all) => [`[data-theme-2029=${one}]`, all.filter(other => other !== one).map(other => `[data-theme-2029=${other}]`).join()]);
 export function settleHas(selector, same) {
   for (let from = selector.indexOf(":has("); from >= 0; from = selector.indexOf(":has(", from + 1)) {
     const end = closing(selector, from + 4); if (end < 0) return selector;
     const asked = selector.slice(from + 5, end); if (/:(?:focus|hover|active|checked|disabled|open|target|placeholder|visited)|\[open/.test(asked)) continue;
     const no = selector.slice(0, from).endsWith(":not(") && selector[end + 1] === ")";
     const next = `${selector.slice(0, no ? from - 5 : from)}:is(*,${asked.replace(/(^|,)\s*[>+~]\s*/g, "$1")})${selector.slice(no ? end + 2 : end + 1)}`;
-    if (same(selector, next)) selector = next;
+    // An answer that changes only with the reader's light is asked of the light. `:where()` adds no strength.
+    const lights = ["", ...LIGHTS].map(light => light && `:where(${light})`).map(light => `${next.slice(0, no ? from - 5 : from)}${light}${next.slice(no ? from - 5 : from)}`);
+    const found = lights.find(one => same(selector, one)); if (found) selector = found;
   }
   return selector;
 }

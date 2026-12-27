@@ -78,7 +78,7 @@ export function roomOpeningScript2029(d, w) {
     for (var i = 0; i < names.length; i++) { var v = e.getAttribute(names[i]); if (v) { var q = tag + "[" + names[i] + "=" + JSON.stringify(v) + "]", n = [].indexOf.call(room.querySelectorAll(q), e), f = live.querySelectorAll(q); if (f[n]) return f[n]; } }
     var s = (e.textContent || "").trim(); return s ? [].find.call(live.querySelectorAll(tag), function (x) { return x.textContent.trim() === s; }) : null;
   }
-  room.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button,summary,[role=button]"); if (e.isTrusted && b) { pressed = b; b.setAttribute("aria-busy", "true"); } });
+  room.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button,summary,[role=button]"); if (e.isTrusted && b) { if (pressed) pressed.removeAttribute("aria-busy"); pressed = b; b.setAttribute("aria-busy", "true"); } });
   room.addEventListener("submit", function (e) { e.preventDefault(); });
   room.addEventListener("input", function (e) { typed = e.target; });
   // The drawn first frame colours the page by this mark; the room brings the page's own colours.
@@ -92,7 +92,8 @@ export function roomOpeningScript2029(d, w) {
     var focus = shadow.activeElement, field = typed || (focus && focus.matches("input,textarea") ? focus : null), a = field && twin(field, live), p = pressed && twin(pressed, live);
     host.remove(); h.removeAttribute("data-room-opening");
     if (a) { a.focus({ preventScroll: true }); if (field.value) { Object.getOwnPropertyDescriptor(Object.getPrototypeOf(a), "value").set.call(a, field.value); a.dispatchEvent(new w.Event("input", { bubbles: true })); } }
-    if (p) w.setTimeout(function () { p.click(); }, 0);
+    // The frame closes what is open once, when it settles on its address: a press is handed over after that, or its answer would be closed at once.
+    if (p) w.requestAnimationFrame(function () { w.requestAnimationFrame(function () { w.setTimeout(function () { if (!p.isConnected) p = twin(pressed, d.getElementById("root") || d); if (p) p.click(); }, 0); }); });
   });
   o.observe(body, { childList: true, subtree: true });
 }
@@ -113,12 +114,14 @@ export function waitingPictures(html) {
     .replace(/(mask-image:url\([^)]*canonical-lockup-)384(\.webp)/g, "$1128$2")
     .replace(/<source\b[^>]*>/g, tag => tag.replace(/\ssrcset="/g, ' data-ro-srcset="').replace(/&quot;srcset&quot;/g, "&quot;data-ro-srcset&quot;"));
 }
+// A press that waits for the application is seen: a quiet ring in the control's own colour, until its answer comes.
+const WAITS = "[aria-busy=true]:is(button,summary,[role=button]){outline:2px solid;outline-offset:2px;animation:ro-waits 1.2s ease-in-out infinite alternate}@keyframes ro-waits{to{outline-color:transparent}}@media(prefers-reduced-motion:reduce){[aria-busy=true]{animation:none!important}}";
 export function roomOpeningFragment({ css, html, pageCss = "", hints = [], pictures = [] }) {
   if (/<\/style/i.test(css + pageCss) || /<script|<template|<\/template/i.test(html)) throw new Error("room_opening_markup");
   // The room's own code and styles are fetched with its document, through the same hint loader as the Home's (route-preload.js).
   const ahead = hints.length ? `<script>window.__sodHints&&__sodHints(${hintList(hints)})</script>` : "";
   const later = pictures.length ? `<style media="not all" data-ro-pictures>:host{${pictures.map((address, at) => `--ro-p${at}:url(${address})`).join(";")}}</style>` : "";
-  return `${ahead}<template id="sod29-room-source"><style>${css}img:not([src]){visibility:hidden}</style>${later}${waitingPictures(html)}</template><style>${pageCss}${PLACE}</style><script>(${roomOpeningScript2029.toString().replace(/\s*\/\/[^\n]*\n/g, "\n").replace(/\n\s+/g, "\n")})(document,window)</script>`;
+  return `${ahead}<template id="sod29-room-source"><style>${css}img:not([src]){visibility:hidden}${WAITS}</style>${later}${waitingPictures(html)}</template><style>${pageCss}${PLACE}</style><script>(${roomOpeningScript2029.toString().replace(/\s*\/\/[^\n]*\n/g, "\n").replace(/\n\s+/g, "\n")})(document,window)</script>`;
 }
 
 const kept = new Map();

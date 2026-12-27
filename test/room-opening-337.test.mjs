@@ -116,5 +116,6 @@ test('only what never wins and what nobody asks for is left out of the room', ()
   assert.equal(slim('.b{color:red}p.b::before{color:blue}'), '.b{color:red}p.b::before{color:blue}', 'another part is another place');
   const tree = postcss.parse('.a{--one:1;--two:var(--three);--three:3;width:var(--two)}.b{--one:2}'); dropUnasked([tree], '<p></p>');
   assert.equal(tree.toString(), '.a{--two:var(--three);--three:3;width:var(--two)}');
+  assert.equal(settleHas('html:has(.x) p', (_, next) => next.includes(':where([data-theme-2029=dark])')), 'html:where([data-theme-2029=dark]):is(*,.x) p', 'an answer of one light only');
   assert.equal(settleHas('html:has(.x) p', () => true), 'html:is(*,.x) p'); assert.equal(settleHas('html:has(.x) p', () => false), 'html:has(.x) p');
 });
