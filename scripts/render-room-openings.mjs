@@ -13,6 +13,7 @@ import { createRequire } from "node:module";
 import { ROOM_OPENINGS, roomOpeningFragment } from "../public-reading-deploy/room-opening.js";
 import { cleanTree, hideUnsettled, joinTheme, joinWidths, LATE } from "./lib/room-opening-tree.mjs";
 import { roomCriticalCss } from "./lib/room-opening-css.mjs";
+import { roomStandards } from "./lib/room-standards.mjs";
 
 process.env.NODE_ENV = "production";
 const root = resolve(import.meta.dirname, ".."), [output, target, defines = "{}"] = process.argv.slice(2);
@@ -128,6 +129,7 @@ for (const room of ROOM_OPENINGS.filter(({ name }) => process.env.ROOM_ONLY.spli
     await render(room.path, { preset: "light" }), await render(room.path, { preset: "parchment" })];
   const wideLight = await render(room.path, { width: 1440, preset: "light" }), wideParchment = await render(room.path, { width: 1440, preset: "parchment" });
   if (!first.tree.querySelector(".sod29-root")) throw new Error(`room_opening_without_frame:${room.path}:${first.errors[0] || ""}`);
+  const missing = roomStandards(room.name, first.tree); if (missing.length) throw new Error(missing.join("\n"));
   if (room.dock) for (const { tree } of [first, again, wide, wideAgain, light, parchment, wideLight, wideParchment]) { const frame = tree.querySelector(".sod29-root"); frame.setAttribute("style", `${frame.getAttribute("style") || ""};--s29-island-clearance:${dockClearance}!important`.replace(/^;/, "")); }
   const views = [[first.tree, "dark"], [wide.tree, "dark"], [light.tree, "light"], [parchment.tree, "parchment"], [wideLight.tree, "light"], [wideParchment.tree, "parchment"]].map(([tree, preset]) => [tree.cloneNode(true), preset]);
   const late = hideUnsettled(first.tree, again.tree); hideUnsettled(wide.tree, wideAgain.tree);

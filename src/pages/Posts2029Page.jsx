@@ -28,7 +28,7 @@ import WaitingLine from "../components/WaitingLine.jsx";
 // is exposed/focusable; no fixed height, clipped copy or withheld Post content.
 function SeriesReadingNotice2029({ pending, failed, pendingText, failureText, readyText, retryLabel, onRetry }) {
   return <div className="sod29-series-reading-notice" role="status" aria-live="polite">
-    <p className={pending && !failed ? "is-current" : undefined} aria-hidden={!pending || failed}>{pendingText}</p>
+    <p className={pending && !failed ? "is-current" : undefined} aria-hidden={!pending || failed}>{pending && !failed ? <WaitingLine as="span" role={undefined}>{pendingText}</WaitingLine> : pendingText}</p>
     <div className={failed ? "is-current" : undefined} aria-hidden={!failed}>
       <p>{failureText}</p>
       <button type="button" disabled={!failed} onClick={onRetry}>{retryLabel}</button>
