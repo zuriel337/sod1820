@@ -17,6 +17,7 @@ import { MethodSymbol } from "../gematria2029/RoyalMethods2029.jsx";
 import NumberSky from "../number2029/RoyalHeroArt2029.jsx";
 import ResearchOrbit2029 from "../research/ResearchOrbit2029.jsx";
 import CanonicalProgress from "../CanonicalProgress.jsx";
+import WaitingLine from "../WaitingLine.jsx";
 import ShareActions from "../ShareActions.jsx";
 import { use2029Palette } from "../../lib/palette2029.js";
 import { setThemePreset, useThemePreset } from "../../lib/themePreset2029.js";
@@ -236,6 +237,7 @@ function Parts() {
       <Piece id="closed"><FeatureClosedNotice2029 compact state={{ blocked: true, message: "" }} title="מעבדה לדוגמה" /></Piece>
       <Piece id="timeline" wide><Timeline2029 rows={TIMES} surface="number" /></Piece>
       <Piece id="progress" wide><CanonicalProgress title="מחפש בתנ״ך" detail="סורק את ספר שמות" phase="סריקה" current={2} total={5} compact /></Piece>
+      <Piece id="waitingLine" wide><WaitingLine>טוען את הפרקים האחרונים…</WaitingLine></Piece>
     </div>
     <h3 className="rfl-sub">משותפים שמופיעים רק עם חומר אמיתי</h3>
     <ul className="rfl-list">{["reaction", "person", "issue"].map(id => <li key={id} data-part={id}><strong>{PART[id].name}</strong><span>{PART[id].use}</span><Owner part={PART[id]} /></li>)}</ul>

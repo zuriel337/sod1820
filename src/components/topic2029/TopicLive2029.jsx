@@ -10,6 +10,7 @@ import { TOPIC_PROPOSALS_2029, applyTopicDraft2029, readTopicDraft2029, writeTop
 import { useRecords2029 } from "../research/RealityRecord2029.jsx";
 import { TopicClock2029, TopicDawn2029, TopicVeil2029 } from "./TopicLooks2029.jsx";
 import "./topicLive2029.css";
+import WaitingLine from "../WaitingLine.jsx";
 
 const Manage = lazy(() => import("./TopicManage2029.jsx"));
 const LOOKS = [["dawn", "עלות השחר", TopicDawn2029], ["clock", "השעון", TopicClock2029], ["veil", "הפרגוד", TopicVeil2029]];
@@ -42,7 +43,7 @@ export default function TopicLive2029({ slug, filters, at, hrefFor, change, stag
       thisTime: newest.filter(({ kind, date }) => kind !== "phrase" && dateIsNow2029(date, now)) /* ביטוי שייך לעת הזאת לפי השנה שלו, ולא לפי יום הרישום */, places: topicPlaces2029(chosen, card.findings.chapters, (iso) => dateIsNow2029(iso, now)),
       people: topicResearchers2029({ phrases: live.phrases, profiles: live.profiles, records }) };
   }, [live, card, records, rows, proposal]);
-  if (!live) return <p className="r29-status tr29-status" role="status" data-world-return-pending>קורא את הטופיק ואת כל מה שקשור אליו…</p>;
+  if (!live) return <WaitingLine className="r29-status tr29-status" data-world-return-pending>קורא את הטופיק ואת כל מה שקשור אליו…</WaitingLine>;
   if (live.failed || live.missing) return <p className="r29-status tr29-status" role="alert">{live.missing ? "הטופיק הזה אינו ציבורי." : "הטופיק לא נטען."} <button type="button" className="r29-btn" onClick={() => setAgain((n) => n + 1)}>נסו שוב</button></p>;
   const [, , Look] = LOOKS.find(([key]) => key === filters.page) || LOOKS[0];
   const save = (next) => { setDraft(next); writeTopicDraft2029(slug, next); };
@@ -56,7 +57,7 @@ export default function TopicLive2029({ slug, filters, at, hrefFor, change, stag
           <button type="button" aria-expanded={filters.manage} onClick={() => change({ manage: filters.manage ? null : true, asis: null })}>ניהול</button>
         </div>
       </div>
-      {filters.manage && <Suspense fallback={<p className="r29-status tr29-status" role="status">פותח את מסך הניהול…</p>}><Manage live={live} view={view} draft={draft} proposal={proposal} save={save} close={() => change({ manage: null })} /></Suspense>}
+      {filters.manage && <Suspense fallback={<WaitingLine className="r29-status tr29-status">פותח את מסך הניהול…</WaitingLine>}><Manage live={live} view={view} draft={draft} proposal={proposal} save={save} close={() => change({ manage: null })} /></Suspense>}
       {live.unread.length > 0 && <p className="tl29-note" role="status">חלק מהמקורות לא נטענו כרגע. <button type="button" className="r29-btn is-quiet" onClick={() => { kept.delete(slug); setAgain((n) => n + 1); }}>לקרוא שוב</button></p>}
       <Look view={view} stage={stage} hrefFor={hrefFor} change={change} part={filters.part} at={at} year={filters.gem} />
     </div>

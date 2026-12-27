@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { AHAVAT_DS01_BOOKS } from "../../data/ahavatTorahDs01Source2029.js";
+import WaitingLine from "../WaitingLine.jsx";
 
 const STATUS_COLORS = Object.freeze({
   closed: "#d9b65d",
@@ -193,7 +194,7 @@ export default function AhavatTorahSpatialScene2029({ datasets = [], bars = [], 
   const unavailable = <p role="status">לא ניתן לפתוח את המבנה במכשיר הזה. הטבלה ועמוד המקור זמינים בהמשך.</p>;
   const label = mode === "source-count" ? `ייצוג של מבנה הספר: גובה כל עמודה הוא מניין ${letterLabel} בשורת המקור; הנתונים מופיעים גם בטבלה ובכפתורים` : mode === "letter" || mode === "parasha-count" ? `ייצוג של מבנה הספר: גובה כל עמודה הוא מניין ${mode === "letter" ? "האות " : ""}${letterLabel} בחומש או בפרשה; הנתונים מופיעים גם בטבלה ובכפתורים` : mode === "ds01" ? "חמשת חומשי התורה לפי מניין המופעים המודפס בעמוד 6" : "מצפה תלת־ממדי של שלושה עשר מאגרי אהבת תורה; גובה כל מגדל מייצג את מספר עמודי המקור שלו";
   return <><div ref={root} data-reduced-motion={reducedMotion} className="ahavat29-spatial-canvas">
-    <SpatialErrorBoundary onFailure={() => setLost(true)}>{lost ? unavailable : mode === "letter" && !letterTheme ? <p role="status">טוען את תצוגת האות…</p> : <Canvas role="img" aria-label={label} fallback={unavailable} onCreated={mode === "letter" ? () => setReady(true) : undefined} camera={mode === "letter" ? letterCameraOptions : { position: [7.4, 6.2, 9.6], fov: 44 }} dpr={[1, 1.5]} gl={{ antialias: true, powerPreference: "high-performance" }}>
+    <SpatialErrorBoundary onFailure={() => setLost(true)}>{lost ? unavailable : mode === "letter" && !letterTheme ? <WaitingLine>טוען את תצוגת האות…</WaitingLine> : <Canvas role="img" aria-label={label} fallback={unavailable} onCreated={mode === "letter" ? () => setReady(true) : undefined} camera={mode === "letter" ? letterCameraOptions : { position: [7.4, 6.2, 9.6], fov: 44 }} dpr={[1, 1.5]} gl={{ antialias: true, powerPreference: "high-performance" }}>
       <color attach="background" args={[mode === "letter" ? letterTheme.background : "#0d0b09"]} />
       <fog attach="fog" args={[mode === "letter" ? letterTheme.background : "#0d0b09", 10, 19]} />
       <ambientLight intensity={1.2} />

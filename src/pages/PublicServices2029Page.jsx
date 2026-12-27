@@ -6,6 +6,7 @@ import Sod2029Shell, { RoomTitle } from "../components/experience2029/Sod2029She
 import PrivacyPage from "./PrivacyPage.jsx";
 import UnsubscribePage from "./UnsubscribePage.jsx";
 import NotFoundPage from "./NotFound2029Page.jsx";
+import WaitingLine from "../components/WaitingLine.jsx";
 import { NewsletterSignup2029 } from "../components/StayUpdatedCTA.jsx";
 import { applySeo } from "../lib/seo.js";
 import "./auth2029.css";
@@ -19,7 +20,7 @@ import PalaceNewsRoom2029 from "../components/products2029/PalaceNewsRoom2029.js
 const PalaceNews2029 = lazy(() => import("../components/products2029/PalaceNews2029.jsx"));
 // The title of the page is painted first, at the speed of a page without news; the news takes the place that is kept for it right after.
 function NewsAfterTitle() {
-  const [now, setNow] = useState(false), wait = <div role="status" style={{ minHeight: "100vh" }}>טוען את חדשות הארמון…</div>;
+  const [now, setNow] = useState(false), wait = <WaitingLine as="div" style={{ minHeight: "100vh" }}>טוען את חדשות הארמון…</WaitingLine>;
   useEffect(() => { let later; const frame = requestAnimationFrame(() => { later = setTimeout(() => setNow(true)); }); return () => { cancelAnimationFrame(frame); clearTimeout(later); }; }, []);
   return now ? <Suspense fallback={wait}><PalaceNews2029 /></Suspense> : wait;
 }

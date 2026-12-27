@@ -20,7 +20,6 @@
 .public-continuity-2029 .continuity-state p{color:var(--s29-muted)}
 .public-continuity-2029 .continuity-state-symbol{width:44px;height:44px;flex:none;display:grid;place-items:center;color:var(--s29-accent-text);background:var(--s29-panel-soft);border:1px solid var(--s29-line);border-radius:14px}
 .public-continuity-2029 .continuity-loading{min-height:220px;display:flex;align-items:center;justify-content:center;gap:12px;color:var(--s29-muted)}
-.public-continuity-2029 .continuity-loading>span{width:20px;height:20px;border:2px solid var(--s29-line-strong);border-block-start-color:var(--s29-accent);border-radius:50%;animation:continuity-loading-turn .8s linear infinite}
 .public-continuity-2029 .continuity-source-grid,.public-continuity-2029 .continuity-people-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:0;margin:0;list-style:none}
 .public-continuity-2029 .continuity-source-grid>li{display:flex;position:relative}
 .public-continuity-2029 .continuity-share{display:grid;gap:10px;margin-top:4px}.public-continuity-2029 .continuity-share>h2{margin:0;font-size:var(--s29-type-ui,16px)}
@@ -66,7 +65,6 @@
 .public-continuity-2029 .continuity-contact>.continuity-note{padding-block-start:14px}
 .public-continuity-2029 .continuity-contact .continuity-back{justify-self:center}
 .public-continuity-2029 .continuity-email{display:inline-flex;align-items:center;min-height:44px;font-size:var(--s29-type-body,18px)}
-@keyframes continuity-loading-turn{to{transform:rotate(360deg)}}
 @media(max-width:900px){.public-continuity-2029 .continuity-source-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.public-continuity-2029{padding:16px 12px}.public-continuity-2029 .continuity-source-grid,.public-continuity-2029 .continuity-people-grid{grid-template-columns:minmax(0,1fr)}.public-continuity-2029 .continuity-state{gap:12px;padding:20px 0}.public-continuity-2029 .continuity-state-symbol{width:36px;height:36px}.public-continuity-2029 .continuity-person-card{padding:18px 2px}.public-continuity-2029 .continuity-pager{gap:8px}.public-continuity-2029 .continuity-pager .continuity-action{padding:8px 10px}.public-continuity-2029 .continuity-source-cover{aspect-ratio:16/9}}
-@media(prefers-reduced-motion:reduce){.public-continuity-2029 .continuity-loading>span{animation:none}.public-continuity-2029 :is(a,button){transition:none}}
+@media(prefers-reduced-motion:reduce){.public-continuity-2029 :is(a,button){transition:none}}

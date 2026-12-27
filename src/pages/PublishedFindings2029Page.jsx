@@ -6,6 +6,7 @@ import { PUBLISHED_FINDINGS_READING } from "../lib/publishedFindingsReading2029.
 import { applySeo } from "../lib/seo.js";
 
 import { requestedPublicInsight2029 } from "../lib/publicInsightReading2029.js";
+import WaitingLine from "../components/WaitingLine.jsx";
 
 const PublicInsight2029 = lazy(() => import("./PublicInsight2029.jsx"));
 const WorldZviApprovedFindings2029 = lazy(() => import("../components/research/WorldZviApprovedFindings2029.jsx"));
@@ -34,7 +35,7 @@ function FindingsIndex({ search }) {
         <Link data-action-id="findings.codes" to="/codes/מחקר">צפני מחקר שפורסמו</Link>
       </nav>
     </section>
-    <React.Suspense fallback={<p role="status">פותח את הממצאים…</p>}>
+    <React.Suspense fallback={<WaitingLine>פותח את הממצאים…</WaitingLine>}>
       <WorldZviApprovedFindings2029 scope="all" autoOpen />
     </React.Suspense>
   </Sod2029Shell>;

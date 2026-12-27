@@ -90,6 +90,9 @@ export default defineConfig({
           }, {
             // The Home's words, its search field and the field's rule stay one file, also now that the site search reads the rule.
             name: 'homePublicWords2029', test: /\/src\/(?:lib\/home(?:PublicWords|Search)2029\.js|components\/experience2029\/HomeSearch2029\.jsx)$/, includeDependenciesRecursively: false,
+          }, {
+            // Four rules of a few lines each, read by about twenty rooms: one small file instead of four requests.
+            name: 'publicPostRules2029', test: /\/(?:barShare2029|publicPostBoundary|postCategoryIdentity|gallerySourceHref2029)\.js$/, includeDependenciesRecursively: false,
           }],
         },
       },

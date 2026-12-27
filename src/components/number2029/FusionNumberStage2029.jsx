@@ -1,4 +1,5 @@
 import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
+import WaitingLine from "../WaitingLine.jsx";
 // Fusion A / renew, polish88, cross484 and calc666. Render the existing
 // NumberCore projections. No preview corpus, method list or parallel evaluator.
 import React, {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react'
@@ -160,7 +161,7 @@ function EqualPhrases({amount,open}){
   return ()=>{live=false}
  },[amount])
  return <div className="rf-equal"><strong>רגיל · {fmt(amount)}</strong>
- {!response?'טוען ביטויים…':response.error?'החיפוש אינו זמין כרגע':!response.count?'אין התאמות שפורסמו':<>
+ {!response?<WaitingLine as="span" role={undefined}>טוען ביטויים…</WaitingLine>:response.error?'החיפוש אינו זמין כרגע':!response.count?'אין התאמות שפורסמו':<>
  <small>{response.rows.length} מתוך {response.count}</small>
  {response.rows.map(row=><button key={row.id} onClick={()=>open(row.phrase,'רגיל')}>{row.phrase}</button>)}</>}</div>
 }
@@ -246,7 +247,7 @@ function Verses({anchor,value,anchorVerses,anchorLoading,anchorError,verseCount,
  },[value,different])
  const group=(name,v,rows,busy,failed)=><div className="rf-verses">
    <h4>{name}　<b>{fmt(v)}</b></h4>
-   {busy?<p role="status">טוען פסוקים…</p>:failed?<p>הפסוקים לא נטענו כרגע.</p>:!rows?.length?<p>אין פסוק שלם בערך זה בגימטריה רגילה.</p>:<>
+   {busy?<WaitingLine>טוען פסוקים…</WaitingLine>:failed?<p>הפסוקים לא נטענו כרגע.</p>:!rows?.length?<p>אין פסוק שלם בערך זה בגימטריה רגילה.</p>:<>
    {rows.map(row=>{
      const href=verseLink(row.ref)
      return <div key={row.ref}><CanonicalVerseCards2029 rows={[row]} compact/>{href&&<Link className="rf-ref" to={href}>למקור הפסוק בעולם ←</Link>}</div>
@@ -776,7 +777,7 @@ export default function FusionNumberStage(props){
     {props.total>expressions.length&&<button disabled={props.expressionsLoading} onClick={props.loadMore}>טען ביטויים נוספים</button>}</div>}
    <div className="rf-reel"><button aria-label="גלילה ימינה" onClick={()=>turn(1)}>→</button><div ref={rail}>{expressions.map(r=><button key={r.phrase} ref={text===r.phrase?active:null} aria-pressed={text===r.phrase} onClick={()=>select(r.phrase)}>{r.phrase}<small>רגיל · {fmt(root)}</small></button>)}{props.total>expressions.length&&<button onClick={props.loadMore}>עוד ביטויים</button>}</div><button aria-label="גלילה שמאלה" onClick={()=>turn(-1)}>←</button></div>
    <div className="rf-line"><h3>שיטות הגימטריה</h3>{methods.length>6&&<button className="rf-count" aria-expanded={more} onClick={()=>setMore(!more)}>{more?'שש שיטות ראשיות':'כל '+methods.length+' השיטות'}</button>}</div>
-   {props.methodsError?<button onClick={props.retry}>טעינה חוזרת של השיטות</button>:!methods.length?<p role="status" className={methodsLoading||status==='loading'||(!method&&expressions.length===0)?'rf-glance-loading':undefined}>{methodsLoading||status==='loading'?'טוען שיטות…':'בחרו ביטוי לחישוב'}</p>:null}
+   {props.methodsError?<button onClick={props.retry}>טעינה חוזרת של השיטות</button>:!methods.length?<p role="status" className={methodsLoading||status==='loading'||(!method&&expressions.length===0)?'rf-glance-loading':undefined}>{methodsLoading||status==='loading'?<WaitingLine as="span" role={undefined}>טוען שיטות…</WaitingLine>:'בחרו ביטוי לחישוב'}</p>:null}
    <div className="rf-tiles" data-experience-capability="number-method-glance">{methods.slice(0,6).map(methodButton)}</div>
    {methods.length>6&&<button className="rf-more" aria-expanded={more} onClick={()=>setMore(!more)}>{more?'סגירת השיטות הנוספות':'עוד '+(methods.length-6)+' שיטות ⌄'}</button>}
    {more&&<div className="rf-tiles rf-extended">{methods.slice(6).map(methodButton)}</div>}
@@ -787,7 +788,7 @@ export default function FusionNumberStage(props){
   {value!=null&&<div className="rf-main">
    <section className="rf-around">
    <div className="rf-line"><h3>מה חי סביב {fmt(value)} <small>{connections.length}</small></h3><select aria-label="שיטת החיבור" value={selectedScope?scope:''} onChange={e=>setScope(e.target.value)}><option value="">כל השיטות</option>{available.map(i=><option key={i.methodKey} value={i.methodKey}>{label(i)}</option>)}</select></div>
-   {loading?<p role="status">טוען חיבורים…</p>:!connections.length?<p>אין חיבורים להצגה כעת.</p>:<div className={'rf-results'+(expand?' expanded':'')}>{connections.map(row=><button key={row.phrase} onClick={()=>select(row.phrase,selectedScope?.methodKey||row.items[0].methodKey)}><strong>{row.phrase}</strong><small>{row.items.map(label).join(' · ')}</small></button>)}</div>}
+   {loading?<WaitingLine>טוען חיבורים…</WaitingLine>:!connections.length?<p>אין חיבורים להצגה כעת.</p>:<div className={'rf-results'+(expand?' expanded':'')}>{connections.map(row=><button key={row.phrase} onClick={()=>select(row.phrase,selectedScope?.methodKey||row.items[0].methodKey)}><strong>{row.phrase}</strong><small>{row.items.map(label).join(' · ')}</small></button>)}</div>}
    <div className="rf-line">{connections.length>5&&<button onClick={()=>setExpand(!expand)}>{expand?'צמצום':'כל הביטויים'}</button>}{value!==root&&<button onClick={()=>onResult(value)}>לדף {fmt(value)} ←</button>}</div>
    <nav className="rf-lenses" aria-label="עדשות המחקר">
     <select aria-label="עדשות המחקר" value={lens} onChange={e=>{const id=e.target.value;if(id){setLens(id);goSection(id)}}}>

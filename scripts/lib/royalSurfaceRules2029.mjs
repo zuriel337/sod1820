@@ -65,7 +65,7 @@ export function judgeJsx(source) {
   if (!has("RoyalSheet2029")) for (const [hit] of text.matchAll(/<dialog\b[^>]*|<\w+\b[^>]*(?:role=["']dialog["']|aria-modal)[^>]*/g)) if (!/^<RoyalSheet2029/.test(hit)) say("own dialog", hit, "use RoyalSheet2029");
   for (const [hit, tag] of text.matchAll(/<(input|textarea|select)\b(?:[^>{]|\{[^}]*\})*>/g)) if (/className=/.test(hit) && !/r29-/.test(hit) && !/type=["'](?:hidden|range|checkbox|radio|file|color)["']/.test(hit)) say("own field", hit, `<${tag}> with r29-input, or with no class`);
   for (const [hit] of text.matchAll(/<button\b(?:[^>{]|\{(?:[^{}]|\{[^}]*\})*\})*>/g)) if (/className=(?:["'][^"']+["']|\{[^}]*["'`])/.test(hit) && !/r29-|data-art/.test(hit)) say("own button", hit, "r29-btn, r29-chip, or no class");
-  if (!has("CanonicalProgress") && !has("FrameState")) for (const [hit] of text.matchAll(/<(\w+)\b[^>]*>\s*(?:טוען|טוענים|נטען|Loading)[^<]*/g)) if (!/r29-status/.test(hit)) say("own loading", hit, "CanonicalProgress, FrameState or r29-status");
+  if (!has("CanonicalProgress") && !has("FrameState")) for (const [hit] of text.matchAll(/<(\w+)\b[^>]*>\s*(?:טוען|טוענים|נטען|Loading)[^<]*/g)) if (!/r29-status|^<WaitingLine\b/.test(hit)) say("own loading", hit, "CanonicalProgress, WaitingLine, FrameState or r29-status");
   for (const [hit] of text.matchAll(/<\w+\b(?:[^>{]|\{[^}]*\})*role=["']alert["'](?:[^>{]|\{[^}]*\})*>/g)) if (/className=/.test(hit) && !/r29-status/.test(hit)) say("own error", hit, "FrameState or r29-status");
   for (const [hit] of text.matchAll(/\bwindow\.(?:confirm|alert|prompt)\(/g)) say("browser dialog", hit, "use RoyalSheet2029");
   for (const [, style] of text.matchAll(/style=\{\{([\s\S]{0,400}?)\}\}/g)) {

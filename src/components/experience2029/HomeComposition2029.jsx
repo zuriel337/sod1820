@@ -14,6 +14,7 @@ import { CONTENT_SERIES_2029, fetchContentSeriesCatalog2029, fetchContentSeriesF
 import { stripHtml } from "../../lib/format.js";
 import { levelNumbers } from "../../lib/ratings2029.js";
 import { recordTimeLabel } from "../../lib/relativeTime2029.js";
+import WaitingLine from "../WaitingLine.jsx";
 // The notable convergences sit far below the opening screen: their rating marks load with them (ZURIEL 17.11.2026, Speed Law).
 const LatestCipherRowSlot2029 = lazy(() => import("./LatestCipherRowSlot2029.jsx"));
 const HomeStreamVideo2029 = lazy(() => import("./HomeStreamVideo2029.jsx"));
@@ -695,7 +696,7 @@ export default function HomeComposition2029({
     {!corePublic && worldOpen && !living ? <Section admissionRef={notableRef} className="h29-notable-section" title="התכנסויות בולטות" link={<Link to="/world#world-all-convergences">כל ההתכנסויות ←</Link>}>
       <p className="h29-note">מסודרות לפי מד ההתכנסות הקיים. המדדים נפרדים: איכות, חוזק וסימוני זהב ויהלום.</p>
       <div className="h29-notable" aria-busy={data.notableLoading}>
-        {data.notableLoading ? <p className="h29-note" role="status">טוען את ההתכנסויות הבולטות…</p>
+        {data.notableLoading ? <WaitingLine className="h29-note">טוען את ההתכנסויות הבולטות…</WaitingLine>
           : !data.notable.length ? <p className="h29-note" role="status">{data.notableError || "אין כרגע התכנסויות בולטות להצגה."}</p> : null}
         {data.notable.map((card, index) => {
           const fresh = recentConvergence(card.approvedAt);

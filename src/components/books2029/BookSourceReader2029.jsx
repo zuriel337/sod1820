@@ -8,6 +8,7 @@ import {
   clampBookPage,
 } from "../../data/bookReader2029.js";
 import "./bookSourceReader2029.css";
+import WaitingLine from "../WaitingLine.jsx";
 
 const BookInternalMap2029 = lazy(
   () => import("./MaamarEstherInternalMap2029.jsx"),
@@ -240,7 +241,7 @@ export default function BookSourceReader2029({ manifest, researchRows = [], publ
               placeholder="למשל: קולות, רוח, אברהם"
             />
           </label>
-          {deepReading.loading ? <small role="status">מכין חיפוש בתוך הספר…</small> : null}
+          {deepReading.loading ? <WaitingLine as="small">מכין חיפוש בתוך הספר…</WaitingLine> : null}
           {deepReading.failed ? deepReading.sourceMismatch
             ? <p role="status">שכבת החיפוש אינה תואמת לזהות המקור הנוכחית. אפשר להמשיך לקרוא את עמודי המקור.</p>
             : <p role="alert">שכבת החיפוש לא נטענה. אפשר לקרוא את עמודי המקור או <button type="button" onClick={() => setTextRetry(value => value + 1)}>לנסות שוב</button>.</p> : null}

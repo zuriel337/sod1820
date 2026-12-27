@@ -25,6 +25,7 @@ import QuickProfileAvatar2029 from "../components/contributor2029/QuickProfileAv
 import WriterDiscoveryFocus2029 from "../components/contributor2029/WriterDiscoveryFocus2029.jsx";
 import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
 import { researchPublicStatusPresentation } from "../lib/research/researchObjectPresentation.js";
+import WaitingLine from "../components/WaitingLine.jsx";
 
 const TYPE_LABELS = { sources: "מקור", findings: "ממצא", writings: "כתב", topics: "נושא" };
 const ContributorFindingsLens = React.lazy(() => import("../components/research/ContributorFindingsLens.jsx"));
@@ -105,7 +106,7 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
       <ContributorRoyalStats2029 stats={stats} />
       <WriterDiscoveryFocus2029 discoveries={view.discoveries} name={view.profile.name} />
       <ContributorConnections2029 view={view} slug={decodeURIComponent(String(view.canonicalHref || "").split("/").pop() || "")} />
-      {view.opening ? <p className="pc-notice" role="status">שאר חומרי הכותב נטענים…</p> : null}
+      {view.opening ? <WaitingLine className="pc-notice">שאר חומרי הכותב נטענים…</WaitingLine> : null}
       {view.partial && !view.opening ? <p className="pc-notice" role="status">חלק מהמידע אינו זמין כרגע. מוצגים רק החומרים שנקראו ושויכו בוודאות.</p> : null}
       {view.unattributed ? <p className="pc-notice" role="status">יש תוכן שלא שויך במדויק לכותב, ולכן אינו מופיע כאן.</p> : null}
       <nav className="pc-filters" aria-label="סוג התוכן של הכותב">
@@ -154,7 +155,7 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
             <button className="pc-disclose" type="button" aria-expanded={expanded} aria-controls={`pc-detail-${encodeURIComponent(item.id)}`} onClick={() => change("item", expanded ? null : item.id)}>{expanded ? "סגירת הפרטים" : "לקריאה והקשר"} <span aria-hidden="true">{expanded ? "−" : "+"}</span></button>
             <div className="pc-item-actions">{reading.actions(item)}</div>
             {expanded ? <div className="pc-detail" id={`pc-detail-${encodeURIComponent(item.id)}`}>
-              {item.group ? <React.Suspense fallback={<p role="status">פותח את ראיות המקור…</p>}><ContributorFindingsLens timeMode="bilingual" projection={{ mode: "public_view", contributor: { displayName: view.profile.name },
+              {item.group ? <React.Suspense fallback={<WaitingLine>פותח את ראיות המקור…</WaitingLine>}><ContributorFindingsLens timeMode="bilingual" projection={{ mode: "public_view", contributor: { displayName: view.profile.name },
                 sourceGroups: [item.group], topics: [], worldCounts: {}, counts: { sourceGroups: 1, engineVerified: 0,
                   topics: view.availability.topics === "ok" ? 0 : "לא זמין" }, availability: view.availability }} /></React.Suspense>
                 : item.summary ? <p className="pc-body">{item.summary}</p> : null}

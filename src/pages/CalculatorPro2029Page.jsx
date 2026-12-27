@@ -43,6 +43,7 @@ import { CALCULATOR_PRO_SEO } from "../lib/research/calculatorProSeo2029.js";
 import "../components/experience2029/royal2029.css";
 import "./calculatorPro2029.css";
 import { MethodProduct, MethodStrip, MethodSymbol, MethodTabs } from "../components/gematria2029/RoyalMethods2029.jsx";
+import WaitingLine from "../components/WaitingLine.jsx";
 // Static on purpose (337, 17.12.2026): the module already travels in the shell graph; a dynamic edge splits it into its own request on every number page.
 import MethodTraceExplanation2029 from "../components/gematria2029/MethodTraceExplanation2029.jsx";
 import { matchingPanel, panelAt, panelLocation, royalView } from "../lib/research/royalSelection2029.js";
@@ -594,7 +595,7 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
       setView("classic");
       fillExample(text);
     })} />
-    <React.Suspense fallback={<p role="status">פותח המחשה…</p>}>
+    <React.Suspense fallback={<WaitingLine>פותח המחשה…</WaitingLine>}>
     <SpatialMethodStage2029 key={ledgerState.key} expression={canonicalSelection.expression} methodKey={selectedKey}
       expectedValue={activeValue} trace={trace} loading={ledgerState.loading} depth="S2"
       contextRequired={selectedMethod.executionKind === "context_activated"} />
@@ -609,7 +610,7 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
       <MethodTabs id={panelId} tab={panelTab} setTab={tab => setPanel({ ...canonicalSelection, tab })} />
       <div role="tabpanel" id={`${panelId}-panel`} aria-labelledby={`${panelId}-${panelTab}`}>
         {panelTab === "calc" ? stage : panelTab === "learn" ?
-          <React.Suspense fallback={<p role="status">פותח הסבר…</p>}>
+          <React.Suspense fallback={<WaitingLine>פותח הסבר…</WaitingLine>}>
             <MethodTraceExplanation2029 method={selectedMethod} methods={allMethods}
               expression={canonicalSelection.expression} trace={trace} loading={ledgerState.loading} showStage={false} />
             <Link to={"/beit-midrash/" + encodeURIComponent(selectedKey)} onClick={event => leave337(event, "/beit-midrash/" + encodeURIComponent(selectedKey))}>בית המדרש <StepArrow2029 to="next"/></Link>
@@ -811,7 +812,7 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
           }} inputRef={inputRef} register={register} changeDraft={row.setDraft} choose={setSelectedKey}
           navigateNumber={navigateNumber} changeMode={changeMode}
           stage={(projection,update,transfer)=>stageFor(projection,update,transfer,navigateNumber)}
-          meaning={canonicalSelection && <React.Suspense fallback={<p role="status">פותח הסבר…</p>}>
+          meaning={canonicalSelection && <React.Suspense fallback={<WaitingLine>פותח הסבר…</WaitingLine>}>
             <MethodTraceExplanation2029 method={selectedMethod} methods={allMethods}
               expression={canonicalSelection.expression} trace={trace} loading={ledgerState.loading} showStage={false} />
             <Link to={"/beit-midrash/" + encodeURIComponent(selectedKey)} onClick={event => leave337(event, "/beit-midrash/" + encodeURIComponent(selectedKey))}>בית המדרש <StepArrow2029 to="next"/></Link>
@@ -976,7 +977,7 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
           ) : null}
 
           {canonicalSelection && !actionsLocked && info.hebrewApplicable && !isNumeric ? (
-            <React.Suspense fallback={<p role="status" className="sod29-calcpro-ai-note">טוען ניתוח שם…</p>}>
+            <React.Suspense fallback={<WaitingLine className="sod29-calcpro-ai-note">טוען ניתוח שם…</WaitingLine>}>
               <CalculatorNameAnalysis2029 expression={canonicalSelection.expression} selection={canonicalSelection} methods={displayHebrewRows} />
             </React.Suspense>
           ) : null}
