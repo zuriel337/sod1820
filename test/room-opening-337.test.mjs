@@ -3,6 +3,7 @@
 import test, { afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { ROOM_OPENINGS, ROOM_LOCKS_FRESH_MS, roomIsOpen2029, roomLocksReader, roomOpeningFragment, roomOpeningScript2029, withRoomOpening2029 } from '../public-reading-deploy/room-opening.js';
 import postcss from 'postcss';
@@ -172,4 +173,11 @@ test('rooms drawn side by side share no working file', async () => {
   const source = await read('scripts/render-room-openings.mjs');
   assert.match(source, /createServer\(\{ root, cacheDir,/); assert.match(source, /mkdtemp\(resolve\(tmpdir\(\), "room-openings-"\)\)/);
   assert.ok(source.indexOf('await createServer(') < source.indexOf('Math.random = '), 'a fixed random number gives every process the same temporary names');
+});
+
+test("a room that brings its own row of tools keeps the row's height from its first frame", () => {
+  const drawer = readFileSync(new URL("../scripts/render-room-openings.mjs", import.meta.url), "utf8"), frame = readFileSync(new URL("../src/components/experience2029/systemFrame2029-unified-bar.css", import.meta.url), "utf8");
+  assert.match(frame, /\.has-tool-dock \{ --s29-island-clearance: \d+px; \}/, "the height is the frame's own rule, not a second number");
+  assert.match(drawer, /if \(room\.dock\)/); assert.match(drawer, /room_opening_dock_height/);
+  assert.deepEqual(ROOM_OPENINGS.filter(room => room.dock).map(room => room.path), ["/code"]);
 });

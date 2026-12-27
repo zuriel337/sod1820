@@ -60,6 +60,8 @@ for (const [width, theme] of [[390, 'dark'], [1440, 'parchment']]) test(`the fir
       held.resolve();
       for (const { page, room, first, errors } of pages) {
         await page.waitForFunction(() => document.querySelector('#root .sod29-root h1'), null, { timeout: 60000 }); await page.locator('#sod29-room').waitFor({ state: 'detached', timeout: 30000 });
+        // A movement is reported a moment after it happened; asked at once, the same page was seen moving in one run and still in the next (27.12.2026).
+        await page.waitForTimeout(400);
         const settled = await look(page, '#root'), shift = await page.evaluate(() => window.__shift);
         for (const key of Object.keys(settled)) if (JSON.stringify(first[key]) !== JSON.stringify(settled[key])) wrong.push(`${room.path} ${key}: ${JSON.stringify(first[key])} -> ${JSON.stringify(settled[key])}`);
         if (shift > 0.01) moved.push([room.path, shift]);
@@ -70,15 +72,15 @@ for (const [width, theme] of [[390, 'dark'], [1440, 'parchment']]) test(`the fir
   // A page may move by itself (the chat's footer takes its place late). The opening never adds a movement to it.
   today = true;
   try {
-    // How much a page moves by itself depends on when its content arrives (the gallery's catalogue: 0.04 to 0.10), so up to three visits are asked before the opening is blamed.
+    // How much a page moves by itself depends on when its content arrives (the gallery's catalogue: 0.04 to 0.10; the statistics' first band: 0 or 0.49), so it is asked
+    // under the same load, six pages side by side, up to three times before the opening is blamed. Three quiet visits alone never met that moment (27.12.2026).
     for (const [path, shift] of moved) {
       let own = 0;
       for (let n = 0; n < 3 && shift > own + 0.01; n += 1) {
-        const { page, close } = await visit(path, { width, theme });
+        const pages = await Promise.all(Array.from({ length: 6 }, () => visit(path, { width, theme })));
         try {
-          await page.waitForFunction(() => document.querySelector('#root .sod29-root h1'), null, { timeout: 60000 }); await page.waitForTimeout(1500);
-          own = Math.max(own, await page.evaluate(() => window.__shift));
-        } finally { await close(); }
+          own = Math.max(own, ...await Promise.all(pages.map(async ({ page }) => { await page.waitForFunction(() => document.querySelector('#root .sod29-root h1'), null, { timeout: 60000 }); await page.waitForTimeout(1500); return page.evaluate(() => window.__shift); })));
+        } finally { await Promise.all(pages.map(one => one.close())); }
       }
       if (shift > own + 0.01) wrong.push(`${path} moved by ${shift.toFixed(4)}, today ${own.toFixed(4)}`);
     }

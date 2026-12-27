@@ -107,6 +107,10 @@ if (!hebrewFace) throw new Error("room_opening_letters");
 const roomLetters = text => text.replace(/(?<!Sod )\bRubik\b(?! Fallback)/g, "Rubik Room");
 const roomFace = hebrewFace.replace(/font-family:"?Rubik"?;/, 'font-family:"Rubik Room";');
 
+// The height the frame itself keeps under a room that has its own row of tools, read from the frame's rule.
+const dockClearance = /\.has-tool-dock \{ --s29-island-clearance: (\d+px); \}/.exec(readFileSync(resolve(root, "src/components/experience2029/systemFrame2029-unified-bar.css"), "utf8"))?.[1];
+if (!dockClearance) throw new Error("room_opening_dock_height");
+
 await mkdir(target, { recursive: true });
 const report = [];
 // The first draw of a process also starts work that belongs to no room (a first visit's feed); it is thrown away, so every room is drawn in the same state.
@@ -118,6 +122,7 @@ for (const room of ROOM_OPENINGS.filter(({ name }) => process.env.ROOM_ONLY.spli
     await render(room.path, { preset: "light" }), await render(room.path, { preset: "parchment" })];
   const wideLight = await render(room.path, { width: 1440, preset: "light" }), wideParchment = await render(room.path, { width: 1440, preset: "parchment" });
   if (!first.tree.querySelector(".sod29-root")) throw new Error(`room_opening_without_frame:${room.path}:${first.errors[0] || ""}`);
+  if (room.dock) for (const { tree } of [first, again, wide, wideAgain, light, parchment, wideLight, wideParchment]) { const frame = tree.querySelector(".sod29-root"); frame.setAttribute("style", `${frame.getAttribute("style") || ""};--s29-island-clearance:${dockClearance}!important`.replace(/^;/, "")); }
   const views = [[first.tree, "dark"], [wide.tree, "dark"], [light.tree, "light"], [parchment.tree, "parchment"], [wideLight.tree, "light"], [wideParchment.tree, "parchment"]].map(([tree, preset]) => [tree.cloneNode(true), preset]);
   const late = hideUnsettled(first.tree, again.tree); hideUnsettled(wide.tree, wideAgain.tree);
   const broken = joinTheme(first.tree, light.tree, "light") + joinTheme(first.tree, parchment.tree, "parchment");

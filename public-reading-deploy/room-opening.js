@@ -13,13 +13,14 @@ import { FIRST_WORDS_DEADLINE_MS, HEADERS, SUPABASE_URL } from "./first-words.js
 
 // `lock`: the live switch of the room (src/lib/closedAreas2029.js). A room is drawn only when its switch was read and says open.
 // `placed`: what a room puts in its place only once it has measured the screen. It keeps its element and is not shown before.
+// `dock`: the room brings its own row of tools above the bottom bar as soon as it is live; its height is kept from the first frame.
 // `ground`: the element whose --royal-ground the room lays under the whole page.
 export const ROOM_OPENINGS = Object.freeze([
   { name: "world", path: "/world", lock: "lock_world", page: "src/pages/World2029Page.jsx", placed: ".tree-heart" },
   { name: "heichal", path: "/heichal", lock: "lock_heichal", page: "src/pages/Heichal2029Page.jsx", ground: "#hall21" },
   { name: "books", path: "/books", lock: "lock_books", page: "src/pages/RoyalBooks2029Page.jsx" },
   { name: "codes", path: "/codes", page: "src/pages/PublicLibraryContinuity2029Page.jsx" },
-  { name: "code", path: "/code", lock: "lock_els", page: "src/pages/Els2029Page.jsx" },
+  { name: "code", path: "/code", lock: "lock_els", page: "src/pages/Els2029Page.jsx", dock: true },
   { name: "chat", path: "/community/chat", page: "src/pages/CommunityChatTransition2029Page.jsx" },
   { name: "start", path: "/start", page: "src/pages/Start2029Page.jsx" },
   { name: "stats", path: "/stats", page: "src/pages/Stats2029Page.jsx" },
