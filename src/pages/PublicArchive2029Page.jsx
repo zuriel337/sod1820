@@ -3,7 +3,7 @@ import StepArrow2029 from "../components/experience2029/StepArrow2029.jsx";
 import React, { useEffect, useState } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { legacyArchiveContinuation2029 } from "../lib/legacyArchiveContinuation2029.js";
-import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
+import Sod2029Shell, { RoomTitle } from "../components/experience2029/Sod2029Shell.jsx";
 import { PUBLIC_ARCHIVE_2029, publicArchiveHref2029, readPublicArchive2029 } from "../lib/research/publicArchive2029.js";
 import { readAnonymousSourceRows2029 } from "../lib/readAnonymousSourceRows2029.js";
 import { applySeo } from "../lib/seo.js";
@@ -44,7 +44,7 @@ function ArchiveReader({ search }) {
   return <Sod2029Shell surface="world" symbol={<NavigationIcon2029 name="journal" />} title={title} introVariant="none">
     <article data-public-archive dir="rtl">
       <header className="sod29-section">
-        <h1>{title}</h1>
+        <RoomTitle help="archive"><h1>{title}</h1></RoomTitle>
         <p>{description}</p>
         <form key={search} className="sod29-input-row" action="/archive" method="get">
           {imageTab && <input type="hidden" name="tab" value={imageTab} />}

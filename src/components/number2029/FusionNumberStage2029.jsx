@@ -10,6 +10,7 @@ import {canonicalGraphRelationTitle,canonicalMediaPublicLabel} from '../../lib/p
 import FusionDial from './RoyalHeroArt2029.jsx'
 import {MethodSymbol} from '../gematria2029/RoyalMethods2029.jsx'
 import {RazielSeal} from '../experience2029/RoyalMotion2029.jsx'
+import {RoomTitle} from '../experience2029/Sod2029Shell.jsx'
 import {numberExpressionFocusHref,isRegularMethodIdentity} from '../../lib/research/numberExpressionFocus.js'
 import {numberCutCode,numberCutIds} from '../../lib/research/numberCutAddress2029.js'
 import {getValuePhrasesPage} from '../../lib/supabaseApi2029.js'
@@ -746,7 +747,7 @@ export default function FusionNumberStage(props){
  return <div className="rf-number" data-number-core-root={root} data-fusion-method={key} data-fusion-value={value}>
   <div className="rf-top">
   <div className="rf-identity">
-   <div className="rf-emblem"><FusionDial number={root}/><h1 style={{'--digits':String(root).length}}>{root}</h1></div>
+   <div className="rf-emblem"><FusionDial number={root}/><RoomTitle help="number"><h1 data-long={String(root).length>4||undefined} style={{'--digits':String(root).length}}>{root}</h1></RoomTitle></div>
    <div className="rf-line"><button className="rf-bio-link" aria-label={'מהות וחתימות · '+(text||fmt(root))} onClick={()=>goSection('rf-biography')}><strong>{text||fmt(root)}</strong> <small>✧ מהות</small></button><button className="rf-gate" onClick={onWorld}>◉ כניסה לעולם ←</button></div>
    {props.focusRibbon}
    <NumberPulse {...{root,projection,status,anchorRows}} statistics={props.statistics} history={historyData} total={props.total||expressions.length} pulse={props.pulse} onLife={props.onLife}/>

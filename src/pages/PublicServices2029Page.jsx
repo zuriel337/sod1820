@@ -2,7 +2,7 @@ import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.
 import { publicMapLinks2029 } from "../lib/publicMap2029.js";
 import React, { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
+import Sod2029Shell, { RoomTitle } from "../components/experience2029/Sod2029Shell.jsx";
 import PrivacyPage from "./PrivacyPage.jsx";
 import UnsubscribePage from "./UnsubscribePage.jsx";
 import NotFoundPage from "./NotFound2029Page.jsx";
@@ -48,7 +48,7 @@ export default function PublicServices2029Page({ kind }) {
     {kind === "launch-closed" ? <section className="sod29-section"><h1>האזור ייפתח בהמשך</h1><p>גרסת הקריאה הציבורית כוללת בית, עולם, פוסטים, מספרים, ביטויים, מחשבון וגלריות. פעולות חשבון, כתיבה ומודלים עדיין אינן פעילות.</p><Link to="/">חזרה לבית</Link></section> : kind === "privacy" ? <PrivacyPage /> : kind === "unsubscribe" ? <UnsubscribePage /> : kind === "number-search" ? <NumberEntry />
       : kind === "not-found" ? <NotFoundPage /> : kind === "updates" ? <>
         <h1>עדכונים במייל</h1><NewsletterSignup2029 /><p>להסרה: השתמשו בקישור האישי שבתחתית המייל שקיבלתם. <Link to="/unsubscribe">עזרה בהסרה</Link> · <Link to="/privacy">פרטיות ויצירת קשר</Link></p>
-      </> : <section className="sod29-section"><h1>מפת האתר</h1>
+      </> : <section className="sod29-section"><RoomTitle help="map"><h1>מפת האתר</h1></RoomTitle>
         <PalaceNewsRoom2029><NewsAfterTitle /></PalaceNewsRoom2029>
         <h2>כל דפי האתר</h2><nav aria-label="דפי האתר" className="sod29-actions">
         {publicMapLinks2029(PUBLIC_READING_PRODUCTION_ARTIFACT).map(([href, label]) => <Link key={href} className="sod29-action" to={href}>{label}</Link>)}
