@@ -1,5 +1,6 @@
 // Built artifact and real worker; first words use the production server helper.
 // No external traffic. Missing worker is an explicit browser capability fixture.
+import { LOCAL_ONLY } from './helpers/localNetworkOnly.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
@@ -222,7 +223,7 @@ test('a paint before the page knows its address moves nothing, and without scrip
   await new Promise(done => server.listen(0, '127.0.0.1', done));
   let browser;
   try {
-    browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
+    browser = await chromium.launch({ ...LOCAL_ONLY, executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
     const address = `http://127.0.0.1:${server.address().port}/`;
     await Promise.all([320, 390, 1440].flatMap(width => [true, false].map(async javaScriptEnabled => {
       const context = await browser.newContext({viewport:{width,height:844}, reducedMotion:'reduce', javaScriptEnabled});
@@ -280,7 +281,7 @@ test('public words that arrive in two parts are drawn once, whole', {timeout:600
   await new Promise(done => server.listen(0, '127.0.0.1', done));
   let browser;
   try {
-    browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
+    browser = await chromium.launch({ ...LOCAL_ONLY, executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
     await Promise.all(cuts.map(async cut => {
       const context = await browser.newContext({viewport:{width:1440,height:844}, reducedMotion:'reduce'});
       // Only the document is under test: no other file comes, so the page reports by itself right after its last byte, before the opening gives up on them.

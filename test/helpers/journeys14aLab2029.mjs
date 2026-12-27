@@ -71,7 +71,12 @@ export async function lab(run, { apply = APPLY, open = true } = {}) {
   const pg = startLocalPg(bin);
   try {
     const db = await pg.connect();
-    if (LIVE) await loadLive(sql => db.query(sql), JSON.parse(readFileSync(`${LIVE}/live-definitions.json`, "utf8"))).then(() => db.query(PEOPLE));
+    if (LIVE) {
+      const live = JSON.parse(readFileSync(`${LIVE}/live-definitions.json`, "utf8"));
+      await loadLive(sql => db.query(sql), live).then(() => db.query(PEOPLE));
+      // Applied to the live database on 27.12.2026: a later reading already holds the packet. Its own rollback takes it off first, so every scenario starts where it always did.
+      if (live.functions?.some(f => f.n === "fn_research_path_write_v1")) await db.query(ROLLBACK);
+    }
     else { await db.query(FIXTURE); await db.query(MIGRATIONS); }
     if (apply) await db.query(apply);
     if (apply && open) await db.query("update public.site_flags set enabled=false where key='lock_journeys'");
