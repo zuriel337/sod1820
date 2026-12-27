@@ -295,6 +295,8 @@ Minimum Golden set should cover:
 - exact-return Journey;
 - system outage/fail-closed path.
 
+הבדיקות שמוכיחות כל תרחיש רשומות במקום אחד, [golden-set.json](../test/g4/golden-set.json), ורצות בפקודה אחת אחרי בנייה ציבורית: `node scripts/g4-acceptance.mjs local,isolated,browser`. עם `LIVE_SCHEMA_DIR` התרחישים המבודדים רצים על כל ההגדרות החיות של המסד. בדיקה שלא רצה אינה מוצגת כעברה. קבלה חיה (בחשבון אמיתי ובמכשיר אמיתי) נפרדת ואינה נכללת כאן.
+
 G3/G4 acceptance should produce reusable fixtures for future English/Voice/3D tests.
 
 עקרונות הזהות, צירי האמת, הזכאות, העקבות, המדיה, המדידה וההיטלים חלים ביחד לפי בעל התחום. [מפרט 9–76](https://github.com/zuriel337/sod1820/blob/19625bed2a2cac1b8c578d088d163730d2af272c/docs/2029-implementation-dependency-plan-v1.md#L9-L76)
