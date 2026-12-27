@@ -101,9 +101,13 @@ test("actual built 2029 source admits only its worker; synthetic signed service 
     assert.ok(!calls.some(call => /ai-analyze|research-run|credit_|newsletter-signup/.test(call.path)));
     await page.reload(); await page.getByRole("heading", { name: "הוסרת מרשימת התפוצה" }).waitFor();
     assert.ok(await page.evaluate(() => !!navigator.serviceWorker.controller));
+    // Taken before the switch: the browser's own check can replace the worker between the switch and the next line, and a "previous" read after that
+    // is already the new one, so no further change ever comes.
+    await page.evaluate(() => { window.__workerBeforeSwitch = navigator.serviceWorker.controller; });
     workerMode = "legacy";
     await page.evaluate(async () => {
-      const previous = navigator.serviceWorker.controller;
+      const previous = window.__workerBeforeSwitch;
+      if (navigator.serviceWorker.controller !== previous) return;
       const changed = new Promise((resolve, reject) => {
         const timer = setTimeout(() => reject(Error("rollback worker did not take control")), 10000);
         navigator.serviceWorker.addEventListener("controllerchange", () => {
