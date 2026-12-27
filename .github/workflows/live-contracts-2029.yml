@@ -771,6 +771,9 @@ jobs:
       - name: Every room is itself from the first frame, at two widths and in two lights; an early press and typed words are kept (foundation 27)
         run: node --test test/room-opening-337.browser.mjs
         if: steps.select.outputs.heavy == 'true'
+      - name: The palace as one system - a general outage claims nothing false, the reader recovers in place, and one walk through the rooms returns the same way (gate G4)
+        run: node --test test/palace-one-system-337.browser.mjs
+        if: steps.select.outputs.heavy == 'true'
 
   auth-browser-acceptance-2029:
     name: auth-browser-acceptance-2029
