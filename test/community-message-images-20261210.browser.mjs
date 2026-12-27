@@ -45,6 +45,8 @@ for(const width of [390,1280])
    const src=await single.getAttribute('src');
    assert.match(src,/\/storage\/v1\/render\/image\/public\/gallery\/community\/.*width=720.*resize=contain/,'a small, whole-image rendition is requested');
    assert.equal(await single.getAttribute('loading'),'lazy');
+   // The place kept for Or HaGeula beside the messages closes when it has nothing to show (as here). Measured while it closed, the message stood 102px aside (27.12.2026).
+   await page.waitForFunction(()=>{const slot=document.querySelector('.og29-slot');return !slot||slot.classList.contains('og29-rest')||!slot.matches('.waiting-line,[aria-busy="true"]');});
    // centered, not cropped/distorted (object-fit contain, natural ratio), inside the viewport
    const box=await first.locator('.sod29-community-media-item').boundingBox();
    const imageBox=await single.boundingBox();

@@ -20,6 +20,7 @@ await build({ stdin: { contents: `
   const fetchContentSeriesCatalog2029 = options => globalThis.__seriesLayout.read(options);
   const AUTHORS = {}, POST_BACKGROUND_ASSETS_2029 = {};
   const NavigationIcon2029 = () => React.createElement('span', {'aria-hidden':true});
+  import WaitingLine from './src/components/WaitingLine.jsx';
   const Link = ({to,...props}) => React.createElement('a', {...props,href:to});
   ${components}
   export {SeriesEntrances2029,SeriesReadingNotice2029};
@@ -34,6 +35,8 @@ function fixture() {
   return f;
 }
 const packet = () => ({ series: CONTENT_SERIES_2029.map(spec => ({ ...spec, items: [{ imageUrl: `https://fixture.invalid/${spec.key}.jpg` }] })) });
+// The words of a message, without the seconds that the one waiting line keeps beside them.
+const words = node => typeof node === "string" ? node : node.type === "i" ? "" : node.children.map(words).join("").trim();
 const links = root => root.root.findAllByType("a").map(link => ({ href: link.props.href,
   current: link.props["aria-current"], title: link.findByType("h3").children.join("") }));
 
@@ -95,7 +98,7 @@ test("pending, failure and completion retain intrinsic geometry and expose only 
     });
     const notice = root.root.findByProps({ role: "status" });
     assert.equal(notice.children.length, 3, "sizing content is retained in every state");
-    assert.deepEqual(notice.findAllByType("p").map(p => p.children.join("")), [props.pendingText, props.failureText, props.readyText]);
+    assert.deepEqual(notice.findAllByType("p").map(words), [props.pendingText, props.failureText, props.readyText]);
     assert.equal(notice.children[0].props["aria-hidden"], !pending || failed);
     assert.equal(notice.children[1].props["aria-hidden"], !failed);
     assert.equal(notice.children[2].props["aria-hidden"], pending || failed);
