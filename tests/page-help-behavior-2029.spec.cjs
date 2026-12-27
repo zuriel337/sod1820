@@ -118,7 +118,7 @@ for (const width of [320, 390, 1440]) test(`the page help stands beside the name
     await expect(trigger(page)).toBeVisible({ timeout: 30_000 });
     await expect(page.getByRole('button', { name: /מה זה\?/ })).toHaveCount(1);
     await expect.poll(() => page.evaluate(() => {
-      const mark = document.querySelector('.room-help-seat .sod29-learn-mark-symbol').getBoundingClientRect(), text = document.createRange();
+      const mark = document.querySelector('[data-room-help] .sod29-learn-mark-symbol').getBoundingClientRect(), text = document.createRange();
       text.selectNodeContents(document.querySelector('.room-title h1')); const name = text.getBoundingClientRect();
       const gap = name.left - mark.right, middle = Math.abs((mark.top + mark.bottom - name.top - name.bottom) / 2);
       return gap >= 8 && gap <= 16 && middle <= 3 && mark.left >= 0 && document.documentElement.scrollWidth <= document.documentElement.clientWidth ? 'beside' : `gap ${gap} middle ${middle} left ${mark.left}`;

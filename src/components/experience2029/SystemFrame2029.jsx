@@ -54,7 +54,6 @@ export const PUBLIC_EXPANDED_MENU = false;
 const PublicMenuSections2029 = PUBLIC_EXPANDED_MENU && PUBLIC_READING_RELEASE ? React.lazy(() => import("./PublicMenuSections2029.jsx")) : null;
 const PalaceNav2029 = React.lazy(() => import("../palaceNav2029/PalaceNav2029.jsx"));
 const RoyalIntro2029 = React.lazy(() => import("./RoyalIntro2029.jsx"));
-const RoomHelp = React.lazy(() => import("../RoomHelp.jsx"));
 const PersonalAttentionBadge2029 = React.lazy(() => import("./PersonalAttentionBadge2029.jsx"));
 const FooterLinks = React.lazy(() => import("./Footer2029.jsx"));
 function Footer2029() {
@@ -313,10 +312,10 @@ function targetFromSelectedText(raw) {
 }
 
 // The name of a room together with the seat of its one help mark (ZURIEL 27.12.2026): the "?" always stands beside the name, on its left. The seat takes no room of its
-// own, so the name stays where it was. The frame draws the mark into the seat; `help` names the room's words in RoomHelp.jsx.
+// own, so the name stays where it was. RoomHelp.jsx draws the mark into the seat, with the golden thread; `help` names the room's words there.
 export function RoomTitle({ help, children }) {
   const { registerOrientationHost } = use2029Shell();
-  return help ? <div className="room-title">{children}<span className="room-help-seat" data-room-help={help} ref={registerOrientationHost} /></div> : children;
+  return help ? <div className="room-title">{children}<span data-room-help={help} ref={registerOrientationHost} /></div> : children;
 }
 
 export function FrameState({ kind = "empty", title, children, action = null, progress = null }) {
@@ -692,12 +691,11 @@ function SystemFrame2029Body({
   children,
   wide = false,
   surface = "home",
-  orientationCopy = null,
   calmBottomChrome = false,
   symbol = "✦",
   introVariant = "hero",
-  // Which words the room's "?" says (RoomHelp.jsx); without a key it says the page's own description.
-  help = "",
+  // Which words the room's "?" says (RoomHelp.jsx); without a key, those of its surface.
+  help,
 }) {
   useKeyboardClearance2029();   // the bottom bar steps aside while the on-screen keyboard is open
   const location = useLocation();
@@ -1583,11 +1581,9 @@ function SystemFrame2029Body({
   const resolvedIntroVariant = introVariant === "none" ? "none" : introVariant === "full" ? "full" : "compact";
   const hasRoyalIntro = resolvedIntroVariant !== "none" && Boolean(eyebrow || title || description);
   const introHelpTrigger = <button type="button" className="sod29-action" style={{ position: "absolute", top: 14, insetInlineEnd: 16, zIndex: 5, background: "none", border: 0, boxShadow: "none", padding: "0 6px", fontSize: "var(--s29-type-micro,14px)", minHeight: 44 }} disabled={introHelpOpened} aria-expanded="false" onClick={() => setIntroHelpRoute(location.key)}>{introHelpOpened ? "טוען הסבר…" : "? מה זה?"}</button>;
-  // The World keeps its own opening, help included (paused by the owner, 26.12.2026); a page that writes its own name gives the seat there.
-  const helpAtName = contentHeading ? Boolean(orientationHost) : !/^\/(2029\/)?world(\/|$)/.test(location.pathname);
-  const roomHelp = room => <LearnMark2029 ring scope={LEARN_SCOPE.SURFACE} label={title || currentLabel} onOpen={expandOrientation}>
-    <React.Suspense fallback={<p role="status">טוען הסבר…</p>}><RoomHelp {...{ room, surface, title: title || currentLabel, description, orientationCopy }} /></React.Suspense>
-  </LearnMark2029>;
+  // The World keeps its own opening, help included (paused by the owner, 26.12.2026), and so do the life journey, a topic and the control room; another page of these
+  // surfaces asks for the mark with `help`. A page that writes its own name puts RoomTitle around it.
+  const helpAtName = help || !/world|control|journey|topic/.test(surface);
   const introIcon = { post: "posts", topic: "graph", control: "tools", "beit-midrash": "study" }[surface] || surface;
   const renderFrame = (motion={}, {QuickCalculator,RoyalShellBar2029, Wings, GateMark, HomeCrownLight, FocusLine}={}) => (
     <ShellContext.Provider value={shellApi}>
@@ -1688,30 +1684,30 @@ function SystemFrame2029Body({
           </div>
 
           {FocusLine && <FocusLine {...{surface,location,context,pageContext,returnExact,returns,hall}} />}
-          {orientationHost ? createPortal(orientationHost.dataset.roomHelp ? roomHelp(orientationHost.dataset.roomHelp) : orientation.mode !== "hidden" && orientation.manifest ? <span className="sod29-entry-orientation-slot is-in-header"><LearnMark2029
+          {orientationHost && !orientationHost.dataset.roomHelp && orientation.mode !== "hidden" ? createPortal(<span className="sod29-entry-orientation-slot is-in-header"><LearnMark2029
               scope={LEARN_SCOPE.SURFACE}
-              label={orientationCopy?.label || orientation.manifest.label}
+              label={orientation.manifest.label}
               compact={orientation.mode === "compact"}
               prominent={orientation.mode === "prominent"}
               onOpen={expandOrientation}
               onDismiss={orientation.mode === "prominent" ? dismissOrientation : null}
             >
-              <p>{orientationCopy?.body || orientation.manifest.body}</p>
+              <p>{orientation.manifest.body}</p>
               <p><strong>{experience.experience.question}</strong></p>
-            </LearnMark2029></span> : null, orientationHost) : null}
+            </LearnMark2029></span>, orientationHost) : null}
 
           {user?.id ? <React.Suspense fallback={null}><AccountLinkOffer2029 /></React.Suspense> : null}
           <div className={`sod29-main-stage${showContextRail ? ` has-context-rail${numberPageRoute ? " number-context-only" : ""}` : ""}`}>
             <main className={`sod29-content${wide ? " wide" : ""}`}>
-              {surface !== "home" && surface !== "control" && <div className="kg-seat"><React.Suspense fallback={null}><PalaceNav2029 preserveReturnFor={preserveReturnFor} /></React.Suspense></div>}
+              {surface !== "home" && surface !== "control" && <div className="kg-seat"><React.Suspense fallback={null}><PalaceNav2029 {...{ preserveReturnFor, seat: orientationHost, surface, title, onOpen: expandOrientation }} /></React.Suspense></div>}
               {outsideNowStory && transientKind !== TRANSIENT.ATTENTION ? <React.Suspense fallback={null}><OrGeulaStory2029 feed={feed} entry={outsideNowStory} onOpen={go} /></React.Suspense> : null}
               {(hasRoyalIntro || (PUBLIC_READING_RELEASE && !pageOwnsEmblem)) ? (
                 <section className="sod29-page-intro r29 r29-hall" data-intro-variant={hasRoyalIntro ? resolvedIntroVariant : "compact"} data-intro-symbol-only={!hasRoyalIntro || undefined} aria-hidden={!hasRoyalIntro || undefined}>
-                  {hasRoyalIntro && !helpAtName && (!introHelpOpened ? introHelpTrigger : <React.Suspense fallback={introHelpTrigger}><RoyalIntro2029 key={currentHref} initialOpen surface={surface} title={title} description={description} orientationCopy={orientationCopy} /></React.Suspense>)}
+                  {hasRoyalIntro && !helpAtName && (!introHelpOpened ? introHelpTrigger : <React.Suspense fallback={introHelpTrigger}><RoyalIntro2029 key={currentHref} initialOpen surface={surface} title={title} description={description} /></React.Suspense>)}
                   <div className="sod29-hero-visual" aria-hidden="true"><span className="sod29-hero-symbol r29-medal">{React.isValidElement(symbol) ? symbol : <NavigationIcon2029 name={introIcon || "home"} />}</span></div>
                   {hasRoyalIntro && <div className="sod29-hero-copy" data-rs-identity={motion.identity}>
                     {eyebrow && eyebrow !== title ? <div className="sod29-eyebrow">{eyebrow}</div> : null}
-                    {title && !contentHeading ? <div className={helpAtName ? "room-title" : undefined}><h1 dir={royalShell ? "auto" : undefined} style={{ fontFamily: TYPEFACE.display }}>{title}</h1>{helpAtName ? <span className="room-help-seat">{roomHelp(help)}</span> : null}</div> : null}
+                    {title && !contentHeading ? <RoomTitle help={helpAtName}><h1 dir={royalShell ? "auto" : undefined} style={{ fontFamily: TYPEFACE.display }}>{title}</h1></RoomTitle> : null}
                     {description ? <p>{description}</p> : null}
                     <IntroResearchContext2029 context={pageContext || {}} currentHref={currentHref} pageTitle={currentLabel} onReturnExact={returnExact} />
                   </div>}

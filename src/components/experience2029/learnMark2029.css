@@ -154,15 +154,5 @@
 .sod29-learn-mark.scope-surface .sod29-learn-mark-symbol{width:auto;flex:none;font-size:inherit;color:inherit}
 .sod29-learn-mark.scope-surface .sod29-learn-mark-disclosure{position:absolute;inset-block-start:calc(100% + 4px);inset-inline:auto 0;z-index:6;margin:0;width:min(520px,calc(100vw - 32px));padding:16px;border-color:var(--r29-gold,var(--s29-line-strong));background:var(--s29-panel)}
 
-/* The name of a room and its "?" (ZURIEL 27.12.2026): one place in every room, 12px to the left of the name. The seat takes no space, so the name never moves; a long name breaks its line before it pushes the mark off a phone. */
+/* The name of a room keeps one place from the first drawing; the "?" beside it arrives with its own file (roomHelp.css). */
 .room-title{position:relative;inline-size:fit-content;max-inline-size:min(100%,100vw - 96px);margin-inline:auto}
-.room-help-seat{position:absolute;inset-block-start:50%;inset-inline-start:calc(100% + 4px);translate:0 -50%}
-/* The mark and its box look the same in every room: rooms repaint their own buttons and lines, so the seat states its look once, over them (:not(#_) only adds weight). */
-#root .room-help-seat:not(#_) .is-ring .sod29-learn-mark-trigger{inline-size:44px;padding:0;justify-content:center;border-radius:50%}
-#root .room-help-seat:not(#_) .is-ring :is(.sod29-learn-mark-trigger,.sod29-learn-mark-close){border-width:0!important;background:none!important;box-shadow:none!important}
-.is-ring.scope-surface .sod29-learn-mark-symbol{inline-size:28px;block-size:28px;box-sizing:border-box;border:1.5px solid;border-radius:50%;color:var(--s29-brand-gold);background:color-mix(in srgb,var(--s29-panel) 78%,transparent);font:600 16px/1 var(--s29-font-ui,inherit)}
-.is-ring .sod29-learn-mark-trigger:is(:hover,[aria-expanded=true]) .sod29-learn-mark-symbol{background:var(--s29-panel);box-shadow:0 0 0 3px color-mix(in srgb,var(--s29-brand-gold) 26%,transparent)}
-.is-ring.scope-surface .sod29-learn-mark-disclosure{inset:auto;width:min(340px,calc(100vw - 24px));padding:16px 18px 6px;border:0;border-block-start:2px solid var(--s29-brand-gold);border-radius:4px 4px 14px 14px;font:400 16px/1.6 var(--s29-font-ui);letter-spacing:0;text-align:start;box-shadow:0 18px 40px #0007}
-#root .room-help-seat:not(#_) .sod29-learn-mark-copy :is(strong,p){margin:0;max-inline-size:none;color:var(--s29-ink);font:inherit;text-align:start}
-#root .room-help-seat:not(#_) .sod29-learn-mark-copy strong{color:var(--s29-brand-gold);font-weight:600}
-#root .room-help-seat:not(#_) .is-ring .sod29-learn-mark-close{padding-inline:0;color:var(--s29-ink)!important;font-size:var(--s29-type-micro,14px)}
