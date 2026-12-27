@@ -424,3 +424,7 @@ export async function loadTreasury2029({ client, readOverview, bases = TREASURY_
     partial: overview.coverage?.partial === true || !published,
   };
 }
+
+// תמונה מוצגת רק כשגודלה ידוע (או כשנכשלה), ולכן היא מופיעה במקומה ואינה קופצת אליו. הכלל עצמו ב־realityTreasury2029.css.
+const seen2029 = (event) => event.currentTarget.removeAttribute("data-wait");
+export const treasuryPicture2029 = Object.freeze({ "data-wait": "", onLoad: seen2029, onError: seen2029, ref: (img) => { if (img?.complete && img.naturalWidth) img.removeAttribute("data-wait"); } });

@@ -4,7 +4,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "re
 import { Link } from "react-router-dom";
 import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
 import { publicMediaTitle } from "../../lib/presentation/contentTitle.js";
-import { treasuryFace2029 } from "../../lib/research/realityTreasury2029.js";
+import { treasuryFace2029, treasuryPicture2029 } from "../../lib/research/realityTreasury2029.js";
 import { NumberOrigin2029, ResearchText2029 } from "./ResearchNumbers2029.jsx";
 import { RecordCircles, circlesOf2029 } from "./RealityRecord2029.jsx";
 import { Doors, Strip, centre, ordinaryClick, picture } from "./RealityHallParts2029.jsx";
@@ -78,7 +78,7 @@ export default function RealityHall2029({ items, family, sets, state, at, lens, 
             <figure key={item.id} className="th29-slide" data-index={n} aria-current={n === index || undefined}>
               <Link id={`treasury-open-${item.id}`} className="tr29-doc-open" to={item.href} tabIndex={n === index ? 0 : -1} aria-label={["פתיחת התיעוד", treasuryFace2029(item, family), publicMediaTitle(item.name)].filter((part) => part != null && part !== "").join(", ")}
                 onClick={(event) => { if (!ordinaryClick(event)) return; event.preventDefault(); if (n === index) stage.open(item.id); else go(n); }}>
-                <img src={picture(item, 900)} alt="" loading={Math.abs(n - start) < 2 ? "eager" : "lazy"} fetchPriority={n === start ? "high" : undefined} decoding="async" />
+                <img src={picture(item, 900)} alt="" loading={Math.abs(n - start) < 2 ? "eager" : "lazy"} fetchPriority={n === start ? "high" : undefined} decoding="async" {...treasuryPicture2029} />
               </Link>
             </figure>
           ))}

@@ -19,7 +19,7 @@ import { formatFullContentCardDate } from "../../lib/research/contentCardDate202
 import { galThumb } from "../../lib/img.js";
 import {
   TREASURY_KINDS_2029, TREASURY_RIVERS_2029, TREASURY_SETS_2029, TREASURY_SHOWS_CANDIDATES_2029, TREASURY_TOPICS_2029, admittedView2029, filterTreasury2029, loadTreasury2029, parseCombination2029, treasuryAdvancedCount2029, treasuryDay2029, treasuryFace2029, treasuryFaces2029,
-  treasuryFilters2029, treasuryGate2029, treasuryHasFilter2029, treasuryRiverAccepted2029, treasuryRiverOffered2029, treasuryTopicGates2029, treasuryYears2029,
+  treasuryFilters2029, treasuryGate2029, treasuryPicture2029, treasuryHasFilter2029, treasuryRiverAccepted2029, treasuryRiverOffered2029, treasuryTopicGates2029, treasuryYears2029,
 } from "../../lib/research/realityTreasury2029.js";
 import "./realityTreasury2029.css";
 
@@ -56,7 +56,7 @@ function Document({ doc, family, sets, side, stage, latest = false, chosen = fal
     <figure className="tr29-doc" data-side={side} data-river-stop={side}>
       <Link to={doc.href} id={`treasury-open-${doc.id}`} className="tr29-doc-open" onClick={(event) => { if (ordinaryClick(event)) { event.preventDefault(); stage.open(doc.id); } }}
         aria-label={["תיעוד", face, when, "לפתיחה"].filter((part) => part != null && part !== "").join(", ")}>
-        <img src={galThumb({ thumb_url: doc.thumbUrl, image_url: doc.url }, 640)} alt="" loading="lazy" decoding="async" />
+        <img src={galThumb({ thumb_url: doc.thumbUrl, image_url: doc.url }, 640)} alt="" loading="lazy" decoding="async" {...treasuryPicture2029} />
       </Link>
       <figcaption>
         <NumberOrigin2029.Provider value={stage.origin(doc)}>

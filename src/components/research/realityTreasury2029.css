@@ -101,6 +101,8 @@ button.tr29-doc-open{width:100%;padding:0;border:0;background:none;cursor:pointe
 :is(.tr29-doc-open,.tr29-picture) img{box-sizing:border-box;border:var(--tr29-frame) solid transparent;border-image:url("./media/treasury/frame.webp") 40/var(--tr29-frame) round;border-radius:0}
 .tr29-doc-open img{position:absolute;inset:auto auto 0 50%;transform:translateX(-50%);display:block;width:auto;height:auto;max-width:100%;max-height:100%;
   filter:drop-shadow(0 12px 14px color-mix(in srgb,black 62%,transparent));transition:filter .3s}
+/* A picture is shown once its size is known. Until then its 14px frame stood at the foot of the space and the picture then jumped up from it. */
+.tr29-doc-open img[data-wait]{visibility:hidden}
 .tr29-doc-open:is(:hover,:focus-visible) img{filter:drop-shadow(0 0 16px color-mix(in srgb,var(--r29-gold) 62%,transparent)) brightness(1.04)}
 .tr29-doc figcaption{display:grid;justify-items:center;padding-top:10px;min-height:70px}
 .tr29-doc b{font:800 clamp(27px,7.4vw,36px)/1.15 var(--s29-font-numeric);color:var(--r29-gold-ink)}
