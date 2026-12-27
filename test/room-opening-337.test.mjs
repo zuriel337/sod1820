@@ -26,6 +26,20 @@ test('every room of the table is a real address with its own page, and an area w
   assert.equal(ROOM_OPENINGS.find(room => room.path === '/heichal').lock, 'lock_heichal');
 });
 
+// A fixed public address either opens as its own room from the first frame, or stands here with the reason. A new address without a decision stops here.
+const WITHOUT_OPENING = {
+  '/': 'has its own opening (home-opening)', '/beit-midrash': 'a new study area, not measured yet', '/community/comments': 'a quiet page, not measured yet', '/community/researcher/me': 'sends the member on',
+  '/cross': 'a list of the posts room', '/early-access': 'a sign-up page', '/els': 'another name of /code', '/forum': 'a quiet page, not measured yet', '/languages': 'a list of the posts room', '/login': 'an account page',
+  '/melech-hamisparim/718': 'a campaign page with its own document', '/members': 'a quiet page, not measured yet', '/posts': 'another name of /post', '/research': 'another name of /gematria',
+  '/verified': 'a list of the posts room', '/admin': 'not public', '/auth/callback': 'an account address', '/היכל': 'another name of /heichal',
+};
+test('every fixed public address has a decision: its own room from the first frame, or a written reason', async () => {
+  const app = await read('src/App2029.jsx'), rooms = new Set(ROOM_OPENINGS.map(room => room.path));
+  const fixed = [...new Set([...app.matchAll(/path="(\/[^":*]*)"/g)].map(match => match[1]))].filter(path => !path.startsWith('/2029'));
+  assert.deepEqual(fixed.filter(path => !rooms.has(path) && !WITHOUT_OPENING[path]), [], 'add the address to ROOM_OPENINGS, or give the reason here');
+  assert.deepEqual(Object.keys(WITHOUT_OPENING).filter(path => rooms.has(path) || !fixed.includes(path)), [], 'a reason that is no longer true');
+});
+
 test('a room is drawn only when its switch was read and says open', async () => {
   const locks = answer => async () => answer;
   for (const answer of [null, {}, { lock_world: true }, { lock_world: null }, { lock_world: undefined }, { lock_world: 'false' }]) assert.equal(await roomIsOpen2029({ path: '/world', locks: locks(answer) }), false, JSON.stringify(answer));
