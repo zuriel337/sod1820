@@ -835,31 +835,44 @@ jobs:
       - name: Accepted Community behavior survives release (real artifact, worker and reader; guest/member/admin on mobile/desktop)
         run: node --test test/community-behavior-continuity-2029.browser.mjs
         if: steps.select.outputs.heavy == 'true'
+      - name: Combined pending release (theme glyph, responsive Home media, late Community updates; real worker and CSP, isolated)
+        run: node --test test/pending-release-20261119.browser.mjs
+        if: steps.select.outputs.heavy == 'true'
       - name: Every action of the palace frame and of the pages is found by its fixed identity, and every control has a name of its own
         run: node --test --test-concurrency=1 test/frame-action-identity-2029.browser.mjs test/page-action-identity-2029.browser.mjs
         if: steps.select.outputs.heavy == 'true'
       - name: One search - the header, the Home and the Hall give the same results, and a closed area is offered in none (package 17)
         run: node --test test/one-search-337.browser.mjs test/owner-name-337.browser.mjs
         if: steps.select.outputs.heavy == 'true'
-      # Seven steps that ran one after another; they share nothing (each file has its own fixture, port and browser), so they run beside each other.
-      # The job had reached its own 15 minutes on runs where every test passed. The same files and the same tests; the time limit is unchanged.
-      #  · Community chat keeps one emblem under the shared frame intro (real artifact, mobile/desktop)
-      #  · Public Post at its original address reads its source while the page code downloads (real worker, request order)
-      #  · Community dislikes beside likes (guest and member, mobile and desktop; real artifact and worker)
-      #  · Community action row — one open action language in a message and in a reply (no boxes, one line, likers beside the thumb or on their own thin line; three palettes; real artifact and worker)
-      #  · Community pictures shown by default (centered, whole, enlarge, real files in three palettes with likes and layout shift; real artifact and worker)
-      #  · Community calculator page for Google (Royal layer, every method open as the classic grid, explanation and questions visible, one H1; phone and desktop; real artifact and worker)
-      #  · Guest updates invitation on public pages and original Post addresses (real artifact; no subscriptions)
-      - name: Community, public Post address and guest invitation, side by side (real artifact and worker)
-        run: node --test --test-concurrency=3 test/community-single-emblem-2029.browser.mjs test/post-root-address-early-read-20261115.browser.mjs test/community-dislike-20261115.browser.mjs test/community-action-row-20261210.browser.mjs test/community-message-images-20261210.browser.mjs test/community-images-acceptance-20261210.browser.mjs test/community-calculator-google-royal-20261116.browser.mjs test/guest-newsletter-restoration-20261115.browser.mjs
+      - name: Community chat keeps one emblem under the shared frame intro (real artifact, mobile/desktop)
+        run: node --test test/community-single-emblem-2029.browser.mjs
         if: steps.select.outputs.heavy == 'true'
-      # The same for these three. The personal panel and the Storage client load on demand (shell budget 16.11.2026): both prove the first opening or
-      # upload, a failed download (one automatic reload of the same address, nothing sent during the failure) and a second failure in the same build.
-      #  · Combined pending release (theme glyph, responsive Home media, late Community updates; real worker and CSP, isolated)
-      #  · Personal panel loads when it opens (live loading state; a failed download recovers; never a blank page; real artifact and worker)
-      #  · First upload loads the Storage client (Community attachment with the member's own session; a failed download sends nothing and recovers with the draft; real artifact and worker)
-      - name: Pending release, personal panel and first upload, side by side (real artifact and worker)
-        run: node --test --test-concurrency=3 test/pending-release-20261119.browser.mjs test/personal-panel-lazy-recovery-2029.browser.mjs test/community-first-upload-lazy-storage-2029.browser.mjs
+      - name: Public Post at its original address reads its source while the page code downloads (real worker, request order)
+        run: node --test test/post-root-address-early-read-20261115.browser.mjs
+        if: steps.select.outputs.heavy == 'true'
+      - name: Community dislikes beside likes (guest and member, mobile and desktop; real artifact and worker)
+        run: node --test test/community-dislike-20261115.browser.mjs
+        if: steps.select.outputs.heavy == 'true'
+      - name: Community action row — one open action language in a message and in a reply (no boxes, one line, likers beside the thumb or on their own thin line; three palettes; real artifact and worker)
+        run: node --test test/community-action-row-20261210.browser.mjs
+        if: steps.select.outputs.heavy == 'true'
+      - name: Community pictures shown by default (centered, whole, enlarge, real files in three palettes with likes and layout shift; real artifact and worker)
+        run: node --test test/community-message-images-20261210.browser.mjs test/community-images-acceptance-20261210.browser.mjs
+        if: steps.select.outputs.heavy == 'true'
+      - name: Community calculator page for Google (Royal layer, every method open as the classic grid, explanation and questions visible, one H1; phone and desktop; real artifact and worker)
+        run: node --test test/community-calculator-google-royal-20261116.browser.mjs
+        if: steps.select.outputs.heavy == 'true'
+      - name: Guest updates invitation on public pages and original Post addresses (real artifact; no subscriptions)
+        run: node --test test/guest-newsletter-restoration-20261115.browser.mjs
+        if: steps.select.outputs.heavy == 'true'
+      # Shell budget 16.11.2026: the personal panel and the Storage client load on demand. Both prove the first opening / first upload, a failed
+      # download (one automatic reload of the same address by the existing chunk recovery, nothing sent during the failure) and a second failure
+      # in the same build (no reload loop, a visible state, the person's reload recovers).
+      - name: Personal panel loads when it opens (live loading state; a failed download recovers; never a blank page; real artifact and worker)
+        run: node --test --test-concurrency=1 test/personal-panel-lazy-recovery-2029.browser.mjs
+        if: steps.select.outputs.heavy == 'true'
+      - name: First upload loads the Storage client (Community attachment with the member's own session; a failed download sends nothing and recovers with the draft; real artifact and worker)
+        run: node --test --test-concurrency=1 test/community-first-upload-lazy-storage-2029.browser.mjs
         if: steps.select.outputs.heavy == 'true'
       # OLD_POST_ARTICLE_FIRST (ZURIEL 16.11.2026): an imported Post on the proven list carries its article in the first document (the real server
       # function and jsdom); the page adopts the same nodes; the reader's paragraph and a named anchor stay; a changed article is replaced once;
