@@ -88,3 +88,41 @@ test("findAtSkips enforces positive integer budgets even for a single letter", (
     }
   }
 });
+
+test("matrix calendar rejects a null clock but preserves epoch, default and Jerusalem civil days", async () => {
+  const { openElsMatrixResearch } = await import("../src/lib/research/elsMatrixResearch.js");
+  // A complete empty scan isolates calendar acceptance from candidate selection.
+  const box = { S: 4, r0: 0, r1: 1, c0: 0, c1: 3 };
+  const axis = { skip: 2, start: 0, dir: 1 };
+  const origin = { ...axis, term: "בא", corpus: "torah", corpusId: "fixture" };
+  const scanId = "calendar-fixture", contract = "els-matrix-research-v1";
+  const packet = {
+    source: { box, returnSnapshot: { normalizedTerm: origin.term, scope: origin.corpus, corpusId: origin.corpusId, axis } },
+    scanId,
+    data: {
+      ok: true, origin, box, plan: { mode: "language", maxDistance: 4 },
+      target: { scanId, research: contract, scope: origin.corpus, hitId: "2_1_0" },
+      research: { contract, corpusLetters: 8, incomplete: 0, lines: [] },
+      coverage: { complete: true, completedRays: 0, totalRays: 0 },
+    },
+  };
+  for (const now of [null, new Date(NaN)]) {
+    await assert.rejects(openElsMatrixResearch(packet, { now }), /invalid-matrix-research/);
+  }
+  for (const [now, day] of [
+    [0, "1970-01-01"],
+    [new Date("2026-12-26T21:59:59Z"), "2026-12-26"],
+    [new Date("2026-12-26T22:00:00Z"), "2026-12-27"],
+    [new Date("2026-07-01T20:59:59Z"), "2026-07-01"],
+    [new Date("2026-07-01T21:00:00Z"), "2026-07-02"],
+  ]) {
+    const result = await openElsMatrixResearch(packet, { now });
+    assert.equal(result.day, day);
+    assert.equal(result.lastYear - result.firstYear, 2);
+    assert.equal(result.coverage.complete, true);
+  }
+  const today = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jerusalem" }).format(new Date());
+  const before = today();
+  const result = await openElsMatrixResearch(packet);
+  assert.ok([before, today()].includes(result.day));
+});
