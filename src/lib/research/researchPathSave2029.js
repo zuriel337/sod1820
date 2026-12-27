@@ -2,19 +2,20 @@
 import { normalizeResearchContext } from "./researchContext.js";
 import { buildResearchPathStep, cleanPathText, enrichStep, isNumberTraceEnrichment, researchContextForPath, researchPathHref,
   sameResearchPathStep, withoutLanguage } from "./researchPathRuntime.js";
+import { withMethodVersion } from "./stationFinding.js";
 
 // chosenOnly (autosave) keeps to the steps the reader chose; an explicit save also adds the place it was pressed in.
 export function researchPathStepsForSave(context, options = {}) {
   const safe = normalizeResearchContext(context);
   const pending = [...(safe?.journey?.pendingSteps || [])];
-  if (options.chosenOnly) return pending;
+  if (options.chosenOnly) return pending.map(withMethodVersion);
   const step = buildResearchPathStep(safe, options);
   if (!step) return [];
   const previous = pending.at(-1) || safe.journey?.lastSavedStep;
   if (isNumberTraceEnrichment(previous, step)) {
     if (pending.length) pending[pending.length - 1] = enrichStep(previous, step);
   } else if (!sameResearchPathStep(previous, step)) pending.push(step);
-  return pending;
+  return pending.map(withMethodVersion);
 }
 
 export function buildResearchPathRepresentation(context, { href = null, label = null, surface = null } = {}) {

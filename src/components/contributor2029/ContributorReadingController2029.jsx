@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../lib/AuthContext.jsx";
-import { publicLaunchActionsLocked } from "../../lib/publicLaunch2029.js";
+import { actionAccess2029 } from "../../lib/actionAccess2029.js";
 import { useResearch } from "../../lib/research/ResearchProvider.jsx";
 import { use2029Shell } from "../experience2029/Sod2029Shell.jsx";
 import { fetchContributorOverview } from "./contributorOverview2029Model.js";
@@ -11,8 +11,8 @@ import { WriterReadingActions2029, WriterReadingSummary2029, WriterFeatured2029,
 
 export function useContributorReading2029(view, onRefresh) {
   const research = useResearch();
-  const { user, isAdmin } = useAuth();
-  const actionsLocked = publicLaunchActionsLocked(isAdmin);
+  const auth = useAuth(), { user } = auth;
+  const actionsLocked = !actionAccess2029("contributor.save", auth).allowed;
   const shell = use2029Shell();
   const location = useLocation();
   const visitorPreview = actionsLocked || new URLSearchParams(location.search).get("view") === "public";

@@ -1,6 +1,6 @@
 import { useAuth } from "../lib/AuthContext.jsx";
 import React, { useEffect, useState } from "react";
-import { publicReadingActionsLocked } from "../lib/publicReadingRelease2029.js";
+import { actionAccess2029 } from "../lib/actionAccess2029.js";
 import WatchButton from "./WatchButton.jsx";
 import { TYPEFACE } from "../lib/designTokens.js";
 import { use2029Palette, DESIGN_V2_PALETTES } from "../lib/palette2029.js";
@@ -12,7 +12,7 @@ import "./postFollow2029.css";
 // An opt-in composition of the same WatchButton, without its own preferences,
 // toggle, identity or channel logic. Legacy defaults below are preserved.
 function PostFollow2029(props) {
-  const actionsLocked = publicReadingActionsLocked(useAuth().isAdmin);
+  const actionsLocked = !actionAccess2029("follow.other", useAuth()).allowed;
   if (actionsLocked) {
     const candidates = postFollowCandidates2029(props);
     if (!candidates.length) return null;

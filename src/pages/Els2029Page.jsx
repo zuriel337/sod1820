@@ -24,7 +24,7 @@ import { projectEls2029Result } from "../lib/research/els2029Projection.js";
 import { projectEls2029Layers } from "../lib/research/els2029Layers.js";
 import { buildElsRazielSurfaceContext } from "../lib/research/elsRazielContext.js";
 import { ELS_MATRIX_PROFILE, projectElsMatrixProfile } from "../lib/research/els2029MatrixMode.js";
-import { publicReadingActionsLocked } from "../lib/publicReadingRelease2029.js";
+import { actionAccess2029 } from "../lib/actionAccess2029.js";
 import { applySeo } from "../lib/seo.js";
 import FeatureClosedNotice from "../components/experience2029/FeatureClosedNotice2029.jsx";
 import { useFeatureState } from "../components/MaintenanceLock.jsx";
@@ -149,13 +149,13 @@ function ElsNativeWithRaziel({ razielSession, researchContext, projection, layer
 // ZURIEL 5.11: in the public release the Bible code is open in its Classic mode only, with the public cipher library (read).
 // Guided discovery, Research, advanced search, the AI scan and Raziel stay for the administrator.
 export default function Els2029Page(props) {
-  const { isAdmin, user, profile } = useAuth();
+  const auth = useAuth(), { user, profile } = auth;
   // Every auth event (a token refresh, the tab coming back into view) re-verifies the same account and empties its profile for a moment.
   // The page below is keyed on the access level, so reading isAdmin as it flickered remounted the whole Bible code for the administrator:
   // a new engine, the entry seed searched again, the current search gone. The level decided for an account holds until its profile is back.
   const decided = useRef({ userId: null, publicClassic: null });
   const revalidating = Boolean(user?.id) && !profile && decided.current.userId === user.id && decided.current.publicClassic !== null;
-  const publicClassic = revalidating ? decided.current.publicClassic : publicReadingActionsLocked(isAdmin);
+  const publicClassic = revalidating ? decided.current.publicClassic : !actionAccess2029("els.workspace", auth).allowed;
   if (!revalidating) decided.current = { userId: user?.id || null, publicClassic };
   return <OperationalEls2029Page key={publicClassic ? "public-classic" : "full"} {...props} publicClassic={publicClassic} />;
 }

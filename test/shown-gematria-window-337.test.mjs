@@ -22,10 +22,33 @@ test("page links, new tabs, owned dialogs, other origins and the number page its
   assert.equal(shownGematria(null, "/", origin), null);
 });
 
-test("the frame opens the new calculator by default and keeps the Number window behind its own button", () => {
+test("the frame opens the new calculator by default; the calculator's own row leads on to the Number window", () => {
   const read = name => readFileSync(new URL("../src/components/experience2029/" + name, import.meta.url), "utf8");
   assert.match(read("SystemFrame2029.jsx"), /capability === "number" && QuickCalculator && !transient\.payload\?\.window/);
   assert.match(read("SystemFrame2029.jsx"), /target=\{inspectTarget\} open=\{openCapability\}/);
   assert.match(read("RoyalMotion2029.jsx"), /open\("number", target, \{ window: true \}\)/);
-  assert.match(read("RoyalMotion2029.jsx"), /חלונית המספר/);
+  // ZURIEL 25.12.2026: the quick calculator's five actions replaced the separate "Number window" button.
+  assert.doesNotMatch(read("RoyalMotion2029.jsx"), /חלונית המספר/, "one button for the window, in the row");
+  const row = readFileSync(new URL("../src/components/gematria2029/CalculatorTools337.jsx", import.meta.url), "utf8");
+  for (const label of ["מלא", "חידוש", "חלונית", 'tool="היכל"', "שיתוף"]) assert.ok(row.includes(label), label);
+});
+
+test("the row's window opens on what the reader has: the tapped number, the word with its value, and the word alone before the engine answers", () => {
+  const row = readFileSync(new URL("../src/components/gematria2029/CalculatorTools337.jsx", import.meta.url), "utf8");
+  const source = row.match(/export (function windowSubject337[\s\S]*?\n\})/)[1];
+  const subject = new Function(source + "\nreturn windowSubject337;")();
+  const target = { type: "number", id: "888", label: "888", resultValue: 888 }, arrival = { expression: "ביטוי מוביל", target };
+  assert.equal(subject({ expression: "ביטוי מוביל", methodKey: "רגיל", value: undefined, arrival }), target, "a tapped number stays the number, settled or not");
+  assert.equal(subject({ expression: "ביטוי מוביל", methodKey: "רגיל", value: 888, arrival }), target);
+  assert.deepEqual(subject({ expression: "משיח", methodKey: "רגיל", value: 358, arrival }), { type: "number", id: "358", label: "358", resultValue: 358, expression: "משיח", method: "רגיל" });
+  assert.deepEqual(subject({ expression: "משיח", methodKey: "רגיל", value: undefined }), { type: "phrase", id: "משיח", label: "משיח", expression: "משיח", method: "רגיל" }, "a quick press never opens an empty window");
+  assert.equal(subject({ expression: "", methodKey: "רגיל", value: undefined, arrival }), null, "nothing typed: the page's own subject");
+  assert.match(row, /openCapability\?\.\("number", windowSubject337\(\{ expression, methodKey, value, arrival \}\), \{ window: true \}\)/);
+});
+
+test("private research promises only what it does: no search log and no showing, and never that nothing leaves the reader", () => {
+  const words = readFileSync(new URL("../src/components/gematria2029/CalculatorPrivate337.jsx", import.meta.url), "utf8").match(/<small>[^<]*<\/small>/)[0];
+  assert.match(words, /לא נכנס ליומן החיפושים ולא מוצג באתר/); assert.match(words, /לא יירשם ביומן ולא יוצג/);
+  assert.doesNotMatch(words, /אצלכם|אצלך|לא נשלח|אף אחד/, "the server computes the expression, so it does leave the reader");
+  assert.match(readFileSync(new URL("../src/lib/searchLog2029.js", import.meta.url), "utf8"), /if \(isBot\(\) \|\| isAnon\(\)\) return false;/);
 });
