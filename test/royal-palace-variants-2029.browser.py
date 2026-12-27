@@ -2,7 +2,7 @@ from pathlib import Path
 exec((Path(__file__).parent/'royal-palace-intro-2029.browser.py').read_text().split('import sys')[0])
 OUT=ROOT/'docs/reviews/royal-palace-compact-full-20261121';OUT.mkdir(exist_ok=True)
 with sync_playwright() as p:
- b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);checks=[]
+ b=p.chromium.launch(proxy={'server':'http://127.0.0.1:9','bypass':'localhost,127.0.0.1'},executable_path='/usr/bin/chromium',args=['--no-sandbox']);checks=[]
  for width in [320,390,768,1440]:
   c=b.new_context(viewport={'width':width,'height':900},service_workers='block');c.add_init_script(INIT.replace('THEME','dark'));pg=c.new_page();guard(pg)
   for route in ['world','heichal','books']:

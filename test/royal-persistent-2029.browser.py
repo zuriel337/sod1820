@@ -5,7 +5,7 @@ OUT=ROOT/'docs/reviews/royal-persistent-20261121';OUT.mkdir(exist_ok=True)
 rows=[]
 OLD=r'legacy-dark-bg-post|dimension-five-night|sod-hashmal-night|mah-kore-habora-night|home-cosmos'
 with sync_playwright() as p:
- b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ b=p.chromium.launch(proxy={'server':'http://127.0.0.1:9','bypass':'localhost,127.0.0.1'},executable_path='/usr/bin/chromium',args=['--no-sandbox'])
  for theme in ['dark','light','parchment']:
   for width in [320,390,768,1440]:
    c=b.new_context(viewport={'width':width,'height':844 if width<768 else 900},service_workers='block');c.add_init_script(INIT.replace('THEME',theme));pg=c.new_page();guard(pg)
