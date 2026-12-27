@@ -26,6 +26,7 @@ import { getBookReaderManifest } from "../data/bookReader2029.js";
 import { BookCard } from "../components/books2029/BooksLibraryCards2029.jsx";
 import { AHAVAT_BOOK_SLUG } from "../data/ahavatBookNavigation2029.js";
 import "../components/books2029/booksLibraryCard2029.css";
+import WaitingLine from "../components/WaitingLine.jsx";
 
 const COVERAGE_LABELS = {
   structural: "מיפוי מבני",
@@ -164,7 +165,7 @@ function LibraryView() {
     return () => { alive = false; };
   }, []);
 
-  if (state.loading) return <section className="sod29-section"><div className="sod29-state">טוען את הספרייה הפעילה…</div></section>;
+  if (state.loading) return <section className="sod29-section"><WaitingLine as="div" className="sod29-state">טוען את הספרייה הפעילה…</WaitingLine></section>;
   if (state.error) return <section className="sod29-section"><div className="sod29-state error">לא ניתן לטעון את הספרייה: {String(state.error?.message || state.error)}</div></section>;
 
   return <>
@@ -231,7 +232,7 @@ function BookDetail({ slug, previewOnly = false }) {
   const residuals = Array.isArray(coverage.residuals) ? coverage.residuals : [];
   const unresolvedTotal = Number(coverage.unresolved_total || 0) || 0;
 
-  if (state.loading) return <section className="sod29-section"><div className="sod29-state">טוען את הספר ואת המחקר המקושר אליו…</div></section>;
+  if (state.loading) return <section className="sod29-section"><WaitingLine as="div" className="sod29-state">טוען את הספר ואת המחקר המקושר אליו…</WaitingLine></section>;
   if (state.error) return <section className="sod29-section"><div className="sod29-state error">לא ניתן לפתוח את הספר: {String(state.error?.message || state.error)}</div></section>;
   if (!book) return <section className="sod29-section"><div className="sod29-state warn">הספר אינו פעיל/נגיש כרגע. לא מציגים snapshot קשיח במקום זהות חיה.</div><div className="sod29-actions"><Link className="sod29-action" to="/books"><NavigationIcon2029 name="back" size={18} /> חזרה לספרייה</Link></div></section>;
 

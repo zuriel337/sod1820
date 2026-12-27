@@ -23,6 +23,7 @@ import "./nowPalaceSheet2029.css";
 import SeriesLatestMark2029 from "./SeriesLatestMark2029.jsx";
 import NowThumb2029 from "./NowThumb2029.jsx";
 import NowDimensionFive2029 from "./NowDimensionFive2029.jsx";
+import WaitingLine from "../WaitingLine.jsx";
 
 
 // An Or HaGeula video shown in Now is shared to its own canonical item address (the same one its full page uses), through the ONE
@@ -51,7 +52,7 @@ function SiteNewsHistory() {
   return <section aria-label="בתוך עדכוני האתר">
     {launch && <p>{launch.text}</p>}
     <details><summary>עדכונים היסטוריים · האתר הישן</summary>
-      {failed ? <p role="status">טעינת הארכיון נכשלה.</p> : rows === null ? <p role="status">טוען עדכונים…</p> :
+      {failed ? <p role="status">טעינת הארכיון נכשלה.</p> : rows === null ? <WaitingLine>טוען עדכונים…</WaitingLine> :
         <ul>{history.map(row => <li key={row.id}><time dateTime={row.created_at}>{timelineDateLabel(row.created_at, "זמן לא צוין")}</time><p>{row.text}</p></li>)}</ul>}
     </details>
   </section>;
@@ -143,7 +144,7 @@ function ThreadReplies({ model }) {
   }, [root]);
   if (!root) return null;
   return <div className="sod29-nowpub-replies" data-now-replies={state.status} aria-live="polite">
-    {state.status === "loading" ? <small role="status">טוען תגובות מאושרות…</small> : null}
+    {state.status === "loading" ? <WaitingLine as="small">טוען תגובות מאושרות…</WaitingLine> : null}
     {state.status === "failed" ? <small role="status">התגובות לא נטענו. אפשר לפתוח את הדיון המלא.</small> : null}
     {state.status === "ready" && !state.rows.length ? <small>אין עדיין תגובות מאושרות בשרשור.</small> : null}
     {state.rows.map(row => <p className="sod29-nowpub-reply" key={row.id}><b>{row.authorName}</b>{" · "}{row.body.length > 220 ? `${row.body.slice(0, 220)}…` : row.body}</p>)}

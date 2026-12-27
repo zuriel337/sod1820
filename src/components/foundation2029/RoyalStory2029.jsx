@@ -7,6 +7,7 @@ import { useDisplayPreferences } from "../../lib/experiencePreset2029.js";
 import { recordTimeLabel } from "../../lib/relativeTime2029.js";
 import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 import "./royalStory2029.css";
+import WaitingLine from "../WaitingLine.jsx";
 
 const SharedNowDetail = React.lazy(() => import("../experience2029/NowPublications2029.jsx").then(module => ({ default: module.NowRowDetail2029 })));
 export const PHOTO_MS = 6000;
@@ -124,7 +125,7 @@ export default function RoyalStory2029({ opening, report, entry = null, rail = t
     {panel ? <section className="rst-panel" aria-label="שיתוף הפריט">
       {model.thumb ? <img src={model.thumb} alt="" referrerPolicy="no-referrer" /> : null}
       <strong dir="auto">{model.title}</strong>
-      <Suspense fallback={<p role="status">טוען…</p>}>{share?.(model)}</Suspense>
+      <Suspense fallback={<WaitingLine>טוען…</WaitingLine>}>{share?.(model)}</Suspense>
       <button type="button" className="r29-btn" onClick={() => setPanel(null)}>חזרה לסטורי</button>
     </section> : null}
     <article hidden={!!panel} key="story" data-kind={photo ? "photo" : "player"}
@@ -132,7 +133,7 @@ export default function RoyalStory2029({ opening, report, entry = null, rail = t
       onEndedCapture={event => { if (!panel && rail && event.target.matches("video,audio")) move(1, true); }}>
       <h2 aria-live="polite" dir="auto">{model.title}</h2>
       {rail ? <p className="rst-credit">{[model.credit, recordTimeLabel(model.at, "relative")].filter(Boolean).join(" · ")}</p> : null}
-      <Suspense fallback={<p role="status" className="rst-wait">טוען את הסטורי…</p>}>
+      <Suspense fallback={<WaitingLine className="rst-wait">טוען את הסטורי…</WaitingLine>}>
         {/* A cross-origin player must not continue playing behind a panel. Return to its click-to-play cover without requesting a new iframe. */}
         {panel && model.external ? null : detail}
       </Suspense>

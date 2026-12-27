@@ -19,6 +19,7 @@ import { pathAriaLabel, pathEquationText, pathPresentation, semanticSummary } fr
 import { ROYAL_LAB_DIRECTIONS, pickLabQuality, resolveRoyalLabDirection } from "../../lib/spatial/royalLabDirections.js";
 import "../experience2029/royal2029.css";
 import "./spatialResearchStage2029.css";
+import WaitingLine from "../WaitingLine.jsx";
 
 // Multi-path convergence (Spatial v2 contract): N independently reproducible paths  inputs + quantities + operation -> V.
 // This stage owns NO model, NO calculator and NO data: the paths come from the existing spatial model card, every operand phrase value must be
@@ -272,7 +273,7 @@ export default function SpatialConvergenceStage2029({ card, traceClient, traces:
       <div>
         <span>{total === 1 ? "המחשת מבנה" : "מסלולי חישוב"} · {card.form}</span>
         <strong>{card.title}</strong>
-        <small>{pending ? "בודק כל ביטוי מול המנוע הקנוני…" : total === 1 ? (verifiedCount === 1 ? "ערך הביטוי אומת במנוע והחשבון תואם." : "ערך הביטוי טרם אומת בתצוגה.") : `${verifiedCount} מתוך ${total} מסלולים עם ערכי ביטויים מאומתים וגיבוי מתועד.`}</small>
+        <small>{pending ? <WaitingLine as="span" role={undefined}>בודק כל ביטוי מול המנוע הקנוני…</WaitingLine> : total === 1 ? (verifiedCount === 1 ? "ערך הביטוי אומת במנוע והחשבון תואם." : "ערך הביטוי טרם אומת בתצוגה.") : `${verifiedCount} מתוך ${total} מסלולים עם ערכי ביטויים מאומתים וגיבוי מתועד.`}</small>
       </div>
       <div className="sod29-spatial-method-stage__result"><small>ערך המחקר</small><b>{value}</b></div>
     </div>
@@ -301,7 +302,7 @@ export default function SpatialConvergenceStage2029({ card, traceClient, traces:
               layers={lab.layers} onLayer={(part) => setLab((p) => ({ ...p, layers: { ...p.layers, [part]: p.layers[part] === false } }))} parts={[...new Set(scenePaths.map((p) => p.part))]} onReset={resetLab} />
           </LabPrimaryBar>}
       <S4ErrorBoundary onFallback={fallbackToS2}>
-        <Suspense fallback={<p className="sod29-spatial-method-stage__s4-loading" role="status">טוען תצוגה תלת־ממדית…</p>}>
+        <Suspense fallback={<WaitingLine className="sod29-spatial-method-stage__s4-loading">טוען תצוגה תלת־ממדית…</WaitingLine>}>
           {sceneView === "structure" && spec?.family === "icosahedron"
             ? <IcosaScene3D spec={spec} value={value} paths={scenePaths} verifiedCount={verifiedCount} total={total} focusIndex={index} onSelect={pick}
                 view={lab.view} explode={lab.explode} spin={lab.spin} resetToken={lab.resetToken} onFallback={fallbackToS2} look={dir.look} quality={quality} glyphs3D={glyphs3D} />
@@ -349,7 +350,7 @@ export default function SpatialConvergenceStage2029({ card, traceClient, traces:
         <button type="button" className="r29-btn" disabled={index >= last} onClick={() => goTo(index + 1)}>המסלול הבא <StepArrow2029 to="next" /></button>
         {reduced ? null : <button type="button" className="r29-btn" onClick={toggle}>{playing ? "עצירה" : "הצגת המסלולים ברצף"}</button>}
       </div>
-      {focus.status === "verified" ? <LedgerFor path={focus} /> : focus.status === "pending" ? <div className="sod29-spatial-convergence__ledger is-reserved" role="status">בודק את הביטוי מול המנוע…</div> : null}
+      {focus.status === "verified" ? <LedgerFor path={focus} /> : focus.status === "pending" ? <WaitingLine as="div" className="sod29-spatial-convergence__ledger is-reserved">בודק את הביטוי מול המנוע…</WaitingLine> : null}
     </div>}
     <p className="sod29-spatial-method-stage__boundary">ערכי הביטויים מגיעים מהמנוע הקנוני (gematria_method_trace). הכמויות מקורן בחומר המקור ומסומנות כך. פרשנות אינה חלק מהתצוגה.</p>
   </section>;

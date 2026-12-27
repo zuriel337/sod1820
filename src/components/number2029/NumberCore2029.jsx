@@ -12,6 +12,7 @@ import { GemExpression2029, GemValue2029, CoverText2029 } from "../experience202
 import SpatialMethodStage2029 from "../gematria2029/SpatialMethodStage2029.jsx";
 import { numberConnectionLocator } from "../../lib/research/numberReadingOrder.js";
 import "./numberCore2029.css";
+import WaitingLine from "../WaitingLine.jsx";
 
 const NumberAiAnalysis2029 = React.lazy(() => import("./NumberAiAnalysis2029.jsx"));
 
@@ -350,7 +351,7 @@ export default function NumberCore2029({
                 <div className="sod29-number-v10-title-count"><strong>נגזרות סביב {stageRoot}</strong><small>{systemMethods.length}</small></div>
               </div>
             </div>
-            {systemMethodsLoading ? <div className="sod29-number-core2029-note">בודק אילו שיטות מערכת חלות על המספר…</div> : <div className="sod29-number-v10-system-grid">
+            {systemMethodsLoading ? <WaitingLine as="div" className="sod29-number-core2029-note">בודק אילו שיטות מערכת חלות על המספר…</WaitingLine> : <div className="sod29-number-v10-system-grid">
               {systemMethods.map((item) => <button
                 type="button"
                 key={item.key}
@@ -419,7 +420,7 @@ export default function NumberCore2029({
         /> : null}
 
 </>;
-  const renderAnalysis = (visible, onUsable) => visible ? <React.Suspense fallback={<p role="status">פותח את אפשרויות הניתוח…</p>}>
+  const renderAnalysis = (visible, onUsable) => visible ? <React.Suspense fallback={<WaitingLine>פותח את אפשרויות הניתוח…</WaitingLine>}>
           <NumberAiAnalysis2029 projection={projection} onUsable={onUsable} factsLoading={materialStatus === "loading"} />
         </React.Suspense> : null;
   if (!compact && fusion && ROYAL_SHELL_PREVIEW) {
@@ -560,7 +561,7 @@ export default function NumberCore2029({
           <span>רגיל = {root}</span>
           <strong>ביטויים רגילים על אותו מספר</strong>
         </div>
-        <small>טוען ביטויים…</small>
+        <WaitingLine as="small">טוען ביטויים…</WaitingLine>
       </div>
       <div className="sod29-number-v11-regular-track">
         <div className="sod29-number-v11-regular-placeholder" />
@@ -619,7 +620,7 @@ export default function NumberCore2029({
     </section>
 
     {materialStatus !== "ready" ? <section className="sod29-number-v10-stage sod29-number-material-pending" aria-busy={materialStatus === "loading"}>
-      <p role={materialStatus === "failed" ? "alert" : "status"}>{materialStatus === "failed" ? "לא הצלחנו לקרוא את החיבורים. החישוב והביטוי נשמרו; אפשר לנסות שוב בהמשך הדף." : "החישוב זמין. המקורות והחיבורים עדיין נטענים…"}</p>
+      <p role={materialStatus === "failed" ? "alert" : "status"}>{materialStatus === "failed" ? "לא הצלחנו לקרוא את החיבורים. החישוב והביטוי נשמרו; אפשר לנסות שוב בהמשך הדף." : <WaitingLine as="span" role={undefined}>החישוב זמין. המקורות והחיבורים עדיין נטענים…</WaitingLine>}</p>
     </section> : <section className="sod29-number-v10-stage" data-stage-root={stageRoot} aria-live="polite">
       {needsMethodContext ? <div className="sod29-number-core2029-note" role="status">
         <strong>{publicMethodLabel(active)}</strong>

@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { COUNT_RULES } from "../../books2029/royal/torahRoom2029.js";
 import * as M from "../../../lib/research/textMethods2029/model.js";
+import WaitingLine from "../../WaitingLine.jsx";
 
 const fmt = M.fmt, RULES = COUNT_RULES.map(r => [r.id, r.label]), hide = s => s.replace(/יהוה/g, "ידו״ד"), pct = x => (x < .001 ? "פחות מ־0.1%" : `${+(x * 100).toFixed(x < .1 ? 1 : 0)}%`);
 const inPct = x => (x < .001 ? "בפחות מ־0.1%" : `ב־${pct(x)}`);
@@ -100,7 +101,7 @@ export const RUNS = {
   compare({ text, other, q, put, Text }) {
     const a = scopeFrom(text, q.s || "p0"), b = other && scopeFrom(other, q.s2 || "p1"), long = b && M.wordsIn(text, a) * M.wordsIn(other, b) > 4e6, found = useMemo(() => (b && !long ? M.compare(text, a, other, b) : null), [text, a.id, other, b?.id, long]), base = useMemo(() => (found ? M.compareControl(text, Math.min(160, Math.max(30, found.a))) : null), [text, found?.a]);
     const inputs = <><Scope label="קטע ראשון" text={text} value={q.s || "p0"} set={s => put({ s })} /><Text label="מול" value={q.t2 || q.t} set={t2 => put({ t2, s2: "" })} />{other && <Scope label="קטע שני" text={other} value={q.s2 || "p1"} set={s2 => put({ s2 })} />}</>;
-    if (!found) return { inputs, body: <p role="status">{long ? "הקטעים ארוכים מדי. בחרו פרק או פסוקים." : "פותח את הטקסט השני…"}</p> };
+    if (!found) return { inputs, body: <p role="status">{long ? "הקטעים ארוכים מדי. בחרו פרק או פסוקים." : <WaitingLine as="span" role={undefined}>פותח את הטקסט השני…</WaitingLine>}</p> };
     const n = found.spelling + found.differ; if (text.id === other.id && a.from === b.from && a.to === b.to) return { inputs, body: <p>זה אותו קטע פעמיים. בחרו קטע שני אחר.</p> };
     return { inputs, run: { n, what: `הבדלים. ${pct(found.share)} מהמילים משותפות`, say: `בין ${a.title} לבין ${b.title} יש ${fmt(n)} הבדלים: ${fmt(found.spelling)} בכתיב או באות, ו־${fmt(found.differ)} במילים.`, check: base.usual < found.share ? `שני קטעים מקריים באורך הזה חולקים בדרך כלל ${pct(base.usual)}.` : "הקטעים אינם קרובים יותר משני קטעים מקריים.", not: "ההבדל הוא עובדה. הסיבה לו היא פירוש.", strength: found.share > base.top ? "beyond" : "usual", places: [a.from], number: null, note: `${a.title} מול ${b.title}` },
       body: <p className="mt-diff">{found.parts.map((p, i) => p.kind === "same" ? <span key={i}> {hide(p.a.join(" "))} </span> : <span key={i} className="mt-change" data-kind={p.kind}><del>{hide(p.a.join(" ")) || "∅"}</del> <ins>{hide(p.b.join(" ")) || "∅"}</ins></span>)}</p> };

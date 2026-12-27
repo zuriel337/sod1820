@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
+import WaitingLine from "../WaitingLine.jsx";
 // The share actions are the existing component, loaded when the sheet opens (the same chunk the frame already loads on demand).
 const actions = () => import("../ShareActions.jsx");
 const ShareActions = React.lazy(actions);
@@ -50,7 +51,7 @@ export default function FindingShareSheet2029({ kind, url, expression, value, me
           {rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd dir="auto">{v}</dd></div>)}
         </dl>
         <React.Suspense fallback={null}><SquareSharePreview key={numberPageImage} image={numberPageImage}/></React.Suspense>
-        <React.Suspense fallback={<p role="status">טוען את אפשרויות השיתוף…</p>}>
+        <React.Suspense fallback={<WaitingLine>טוען את אפשרויות השיתוף…</WaitingLine>}>
           <ShareActions type={kind === "number" ? "number" : "gematria_result"} url={url} title={message} image={numberPageImage}
             channels={["native", "whatsapp", "copy"]} sourceSurface={sourceSurface} force style={{ flexWrap: "wrap", overflowX: "visible" }} />
         </React.Suspense>
