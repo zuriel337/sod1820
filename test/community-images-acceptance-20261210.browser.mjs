@@ -119,3 +119,36 @@ for(const [width,preset] of [[390,'dark'],[390,'light'],[390,'parchment'],[1280,
    assert.deepEqual(errors,[]);await context.close();
   }finally{await browser.close();await fixture.close();}
  });
+
+// A slow server (27.12.2026), and a feed that does not say how many replies each message has: the preview asks for every message that comes near,
+// also for one that turns out to have none. A waiting row opened and closed again there, 62px each time, under the reader (measured 0.24 at 1280 and
+// 0.36 at 390 with an answer after 1.5s). The worker proves the message is public (community_message_context) before it reads its replies.
+for(const width of [390,1280])
+ test(`${width}px: a slow answer about replies does not move the messages the reader is on`,{timeout:60000},async()=>{
+  const rows=Array.from({length:12},(_,i)=>({id:id(200+i),parent_id:null,origin:'community_2029',author_name:'בודק רצף',title:null,created_at:'2026-11-12T12:00:00Z',is_deleted:false,total_count:12,
+   body:Array.from({length:4},(_,j)=>`שורה ${j+1} בהודעה ${i+1}`).join('\n'),reactions:{likes:0,community_likes:0}}));
+  let asked=0;
+  const fixture=await startFixture({supabase:async({url,body})=>{
+   if(url.pathname==='/rest/v1/rpc/community_feed_page'||url.pathname==='/rest/v1/rpc/community_feed_page_v2')return {body:rows};
+   if(url.pathname==='/rest/v1/rpc/community_thread_updates')return {body:JSON.parse(body).p_cursors.map(c=>({root_id:c.root_id,new_count:0,first_reply_id:null,first_path:null}))};
+   if(url.pathname==='/rest/v1/rpc/community_message_context'){asked++;await new Promise(done=>setTimeout(done,1500));return {body:rows.filter(r=>r.id===JSON.parse(body).p_id)};}
+   if(url.pathname==='/rest/v1/rpc/community_replies_page')return {body:[]};
+   return null;
+  }});
+  const browser=await pw.chromium.launch({executablePath,headless:true,args:fixture.chromiumArgs,env:fixture.browserEnv});
+  try{
+   const context=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width,height:900},locale:'he-IL',serviceWorkers:'allow'});
+   await context.addInitScript(()=>{localStorage.setItem('sod_legacy_newsletter_invite_until',String(Date.now()+86400000));
+    window.__waited=0;new MutationObserver(()=>{for(const x of document.querySelectorAll('.sod29-community-feed .sod29-community-replies .waiting-line'))if(x.getClientRects().length)window.__waited++;}).observe(document,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});});
+   const page=await context.newPage();
+   await page.goto(fixture.origin+'/community/chat',{waitUntil:'domcontentloaded'});
+   const messages=page.locator('.sod29-community-feed article.sod29-community-thread');await messages.nth(11).waitFor({state:'attached'});
+   const top=()=>messages.evaluateAll(all=>all.map(x=>Math.round(x.getBoundingClientRect().top+scrollY)));
+   await page.waitForFunction(()=>document.fonts.status==='loaded');const before=await top();
+   await page.waitForTimeout(2200);const after=await top();
+   assert.ok(asked>0,'the preview asked about replies');
+   assert.equal(await page.evaluate(()=>window.__waited),0,'no waiting row opens for replies nobody knows of');
+   assert.deepEqual(after.map((y,i)=>y-after[0]-(before[i]-before[0])),after.map(()=>0),'the messages keep their places');
+   await context.close();
+  }finally{await browser.close();await fixture.close();}
+ });
