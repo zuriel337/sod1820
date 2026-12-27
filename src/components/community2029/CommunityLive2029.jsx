@@ -13,7 +13,7 @@ import { fetchGuestUnreviewed, reviewGuestMessage } from "../../lib/community/co
 import { typingLabel } from "../../lib/community/communityTyping.js";
 import { useCommunityTyping2029 } from "./useCommunityTyping2029.js";
 import { PUBLIC_READING_PRODUCTION_ARTIFACT, PUBLIC_READING_RELEASE } from "../../lib/publicReadingRelease2029.js";
-import { communityActionsLocked, publicLaunchActionsLocked } from "../../lib/publicLaunch2029.js";
+import { actionAccess2029 } from "../../lib/actionAccess2029.js";
 import { appendCommunityAttachments, COMMUNITY_ATTACHMENT_ACCEPT, COMMUNITY_ATTACHMENT_MAX_FILES, uploadCommunityAttachment, validateCommunityAttachment } from "../../lib/community/communityAttachments.js";
 import { applySeo } from "../../lib/seo.js";
 import { COMMUNITY_CHAT_SEO_TITLE } from "../../lib/research/communityChatSeo2029.js";
@@ -114,10 +114,10 @@ function LiveAuthor({ row, accountProfiles, formatDate, linkAuthor = true, portr
 }
 
 export function LiveLike({ row, readOnly = false }) {
-  const { isAdmin } = useAuth();
+  const auth = useAuth();
   const chatMessage = row.origin === "openweb" || row.origin === "community_2029";
   const repeatable = PUBLIC_READING_PRODUCTION_ARTIFACT && chatMessage;
-  const actionsLocked = readOnly || (chatMessage ? communityActionsLocked(isAdmin) : publicLaunchActionsLocked(isAdmin));
+  const actionsLocked = readOnly || !actionAccess2029(chatMessage ? "community.react" : "content.react", auth).allowed;
   const reactions = row.reactions || {};
   const dislikes = Math.max(0, Number(reactions.dislikes) || 0)
     + Math.max(0, Number(reactions.community_dislikes) || 0)
@@ -163,7 +163,7 @@ function compactMessageText(body) {
 }
 
 function LiveMessage({ row: sourceRow, onReply, accountProfiles, showSource = false, formatDate, linkAuthor = true, portrait, historyAction = null, focused = false, messageActions, sharePath, instance = "", replyInPreview = false }) {
-  const actionsLocked = communityActionsLocked(useAuth().isAdmin);
+  const actionsLocked = !actionAccess2029("community.write", useAuth()).allowed;
   const guestReview = instance ? NO_GUEST_REVIEW : guestReviewHolder.current;
   const row = { ...sourceRow, ...messageActions?.patches[sourceRow.id] };
   const guestUnreviewed = guestReview.ids.has(sourceRow.id);
@@ -467,7 +467,7 @@ function rememberTreePins(seen) { try { if (seen) globalThis.localStorage?.setIt
 export default function CommunityLive2029({ statistics, leadingContent = null, trailingContent = null, canonicalPath = "/community/chat" }) {
   const palette = use2029Palette();
   const { user, profile, isAdmin, canModerateGuests, loading: authLoading, verified: authVerified } = useAuth();
-  const actionsLocked = communityActionsLocked(isAdmin);
+  const actionsLocked = !actionAccess2029("community.write", { user, isAdmin, loading: authLoading, verified: authVerified }).allowed;
   const location = useLocation(), navigate = useNavigate();
   const [params] = useSearchParams();
   const readingLocation = useRef({ params, hash: location.hash });

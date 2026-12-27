@@ -785,6 +785,8 @@ export async function startPublicReading(config, runtime) {
   let cancelled = false, timer, phase = "registration";
   const cleanup = [];
   const check = () => { if (cancelled) throw new Error("worker_bootstrap_expired"); };
+  // A document that carries its room starts this while it is still being read (room-opening.js): what follows needs the whole of it.
+  const whole = () => document.readyState === "loading" ? new Promise(done => document.addEventListener("DOMContentLoaded", done, { once: true })) : null;
   try {
     const admission = (async () => {
       if (!("serviceWorker" in navigator)) throw new Error("worker_required");
@@ -823,13 +825,14 @@ export async function startPublicReading(config, runtime) {
     await Promise.race([admission, new Promise((_, reject) => {
       timer = setTimeout(() => { cancelled = true; reject(new Error("worker_bootstrap_timeout:" + phase)); }, config.timeoutMs);
     })]);
-    check(); clearTimeout(timer);
+    check(); clearTimeout(timer); await whole();
     await loadEntry(config.entry);
     runtime.healed?.();
     return true;
   } catch (error) {
     cancelled = true;
     runtime.onFailure?.(error);
+    await whole();
     // One safe self-heal per tab session when a stale worker/cache keeps the page from opening: drop service workers and
     // CacheStorage, then reload. Never touches the signed-in session (the SDK keeps it in its own storage).
     if (error?.message !== "worker_required" && await runtime.recover?.(error)) return false;

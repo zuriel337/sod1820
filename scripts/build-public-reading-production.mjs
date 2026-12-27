@@ -92,7 +92,7 @@ const followChainPreview = previewReviewMode && reviewTarget === "preview" && Bo
 const elsReleaseReview = previewReviewMode && [ELS_337_RELEASE_REVIEW_BRANCH, ELS_337_FINDING_PAGE_REVIEW_BRANCH].includes(protectedReview?.branch);
 const elsUnifiedWorkspace = publicCandidateMode || elsReleaseReview
   || (!process.env.VERCEL && !reviewMode && process.env.VITE_ELS_UNIFIED_WORKSPACE === "true");
-await build({ root, define: {
+const defines = {
   "import.meta.env.VITE_ELS_UNIFIED_WORKSPACE": JSON.stringify(elsUnifiedWorkspace ? "true" : "false"),
   "import.meta.env.VITE_FOLLOW_CENTER_PREVIEW": JSON.stringify(followChainPreview ? "true" : "false"),
   "import.meta.env.VITE_REALITY_MAP_PREVIEW": JSON.stringify(realityMapPreview ? "true" : "false"),
@@ -104,7 +104,8 @@ await build({ root, define: {
   "import.meta.env.VITE_GA_ID": JSON.stringify(gaId),
   ...Object.fromEntries(marketingKeys.map(key => ["import.meta.env." + key, JSON.stringify(marketingEnv[key])])),
   __SOD_PUBLIC_READING_PRODUCTION_ARTIFACT__: "true",
-}, build: { outDir: output, emptyOutDir: true, manifest: true } });
+};
+await build({ root, define: defines, build: { outDir: output, emptyOutDir: true, manifest: true } });
 let document = await readFile(resolve(output, "2029.html"), "utf8");
 const entry = document.match(/<script\b[^>]*type="module"[^>]*src="([^"]+)"[^>]*><\/script>/);
 if (!entry) throw new Error("missing_2029_entry");
@@ -187,6 +188,8 @@ if (articleFirstProof.fingerprint !== articleFirstIdentity.fingerprint || articl
 // adapter; / and /?p=... cannot be shadowed by an index.html filesystem match.
 await mkdir(templates, { recursive: true });
 await writeFile(resolve(templates, "2029.html"), document);
+// The first frame of every room, drawn from the same source with the same values, and named by the files of this output (public-reading-deploy/room-opening.js).
+execFileSync(process.execPath, [resolve(root, "scripts/render-room-openings.mjs"), output, resolve(templates, "rooms"), JSON.stringify(defines)], { cwd: root, stdio: "inherit" });
 // Only with the template: a build without a fresh proof has no guard, and the handler then gives no new Post its article.
 if (articleFirstGuard) await writeFile(resolve(templates, "article-first-guard.json"), JSON.stringify(articleFirstGuard));
 else await rm(resolve(templates, "article-first-guard.json"), { force: true });

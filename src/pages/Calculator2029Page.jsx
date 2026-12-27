@@ -40,7 +40,7 @@ import {
   pickVerifiedShareDiscovery,
 } from "../lib/research/calculator2029Viral.js";
 import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
-import { publicLaunchActionsLocked } from "../lib/publicLaunch2029.js";
+import { actionAccess2029 } from "../lib/actionAccess2029.js";
 import { applySeo } from "../lib/seo.js";
 import { CALCULATOR_PRO_SEO } from "../lib/research/calculatorProSeo2029.js";
 import "./calculator2029.css";
@@ -247,7 +247,7 @@ const CalculatorFastCore2029 = React.memo(function CalculatorFastCore2029({
 });
 
 function CalculatorExperience() {
-  const actionsLocked = publicLaunchActionsLocked(useAuth().isAdmin);
+  const actionsLocked = !actionAccess2029("calculator.assist", useAuth()).allowed;
   const location = useLocation();
   const navigate = useNavigate();
   const research = useResearch();

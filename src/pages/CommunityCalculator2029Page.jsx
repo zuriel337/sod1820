@@ -11,7 +11,7 @@ import ShareActions from "../components/ShareActions.jsx";
 import { useAuth } from "../lib/AuthContext.jsx";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
 import { numberReadingReturnHref } from "../lib/research/numberExpressionFocus.js";
-import { publicLaunchActionsLocked } from "../lib/publicLaunch2029.js";
+import { actionAccess2029 } from "../lib/actionAccess2029.js";
 import { canonicalMethodPublicLabel } from "../lib/presentation/canonicalPresentation.js";
 import { applySeo } from "../lib/seo.js";
 import {
@@ -351,7 +351,8 @@ function CalculatorExperience({ model, initialState, location }) {
 export default function CommunityCalculator2029Page() {
   const location = useLocation();
   const initialState = useMemo(() => parseCommunityCalculatorState(location.search), [location.search]);
-  const actionsLocked = publicLaunchActionsLocked(useAuth().isAdmin);
+  // One switch for the page: the short analysis and saving open together.
+  const auth = useAuth(), actionsLocked = ["calculator.assist", "calculator.save"].some(id => !actionAccess2029(id, auth).allowed);
   return <Sod2029Shell surface="community" symbol={<NavigationIcon2029 name="letters" />} title="מחשבון הקהילה" introVariant="none">
     <CommunityCalculatorPage key={location.key} initialState={initialState} passive actionsLocked={actionsLocked} initialShowAll
       renderCalculator={model => <CalculatorExperience model={model} initialState={initialState} location={location} />}

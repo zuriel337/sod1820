@@ -34,8 +34,12 @@ export const ACTION_ACCESS_2029 = Object.freeze({
   "profile.avatar": action("launch", "/api/contributor-self"),
   "contributor.save": action("launch", "research_state_apply_ops_v1"),
   "contributor.message": action("launch", "/api/contributor-interactions"),
+  "calculator.assist": action("launch", "ai-analyze"),
+  "calculator.save": action("launch", "research_state_apply_ops_v1"),
+  "content.react": action("launch", "toggle_contribution_reaction"),
   "community.archive": action("launch", "add_contribution"),
   "community.write": action("community", "add_contribution"),
+  "community.react": action("community", "toggle_contribution_reaction"),
 });
 
 const NEXT = Object.freeze({
