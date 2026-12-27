@@ -16,6 +16,14 @@ on:
       - 'test/research-saved-integration-2029.test.mjs'
       - 'test/guest-keep-337.test.mjs'
       - 'test/soft-offer-337.test.mjs'
+      - 'src/lib/research/personalSave*'
+      - 'src/lib/research/usePersonalSave2029.js'
+      - 'src/components/experience2029/ResearchActions2029.jsx'
+      - 'src/components/experience2029/Post*Action*2029.jsx'
+      - 'src/components/books2029/AhavatBookEntry2029.jsx'
+      - 'src/pages/Books2029Page.jsx'
+      - 'test/personal-save-indicator-2029.test.mjs'
+      - 'test/research-add-receipt-337*'
       - 'supabase/proposed/journeys-14a-337/**'
       - 'test/journeys-14a-db-337.test.mjs'
       - 'test/journeys-cloud-2029.test.mjs'
@@ -79,6 +87,8 @@ jobs:
         run: npm install --no-save --package-lock=false esbuild@0.28.2 react-test-renderer@19.3.0
       - name: Mounted React provider / principal boundary
         run: node --test scripts/test-research-sync-provider.mjs
+      - name: Saved, and added to the research, are said only on the server's receipt
+        run: node --test test/personal-save-indicator-2029.test.mjs test/research-add-receipt-337.test.mjs
 
   # Real Chromium, real timers / pagehide / crash / duplicated tabs against the real runtime and an idempotent compare-and-set fixture server.
   journal-browser:
@@ -99,3 +109,9 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Journal lifecycle in a real browser
         run: node --test test/research-journal-browser-2029.browser.mjs
+      - name: A finding enters the research on the server's word, in a real browser on the built site
+        env:
+          VITE_ROYAL_FOUNDATION_PREVIEW: 'true'
+        run: |
+          node scripts/build-public-reading-production.mjs
+          node --test --test-concurrency=1 test/research-add-receipt-337.browser.mjs
