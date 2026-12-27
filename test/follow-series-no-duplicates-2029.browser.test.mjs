@@ -35,7 +35,7 @@ const fixture={name:'follow-series-no-duplicates',enforce:'pre',resolveId(source
 
 test('one visible series target: explicit dual cancellation, partial failure and account switch',{skip:!playwright||!existsSync(executablePath),timeout:60000},async()=>{
   const output=mkdtempSync(join(tmpdir(),'follow-dedup-'));let server,browser;
-  const artifacts=process.env.FOLLOW_BROWSER_ARTIFACT_DIR || '/workspace/shared/downloads/follow-series-release-20261031';mkdirSync(artifacts,{recursive:true});
+  const artifacts=process.env.FOLLOW_BROWSER_ARTIFACT_DIR || join(output,'pictures');mkdirSync(artifacts,{recursive:true});
   try{
     const result=await build({root,configFile:false,publicDir:false,logLevel:'error',plugins:[fixture,react()],build:{outDir:output,rollupOptions:{input:'virtual:follow-dedup.jsx'}}});
     const entry=result.output.find(item=>item.isEntry),css=result.output.filter(item=>item.fileName.endsWith('.css'));

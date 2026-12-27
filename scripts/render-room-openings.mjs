@@ -3,11 +3,11 @@
 //   node scripts/render-room-openings.mjs <built output with .vite/manifest.json> <directory for the files, beside the finished 2029.html> [vite define values as JSON]
 // It runs in its own process (it needs a window). No network: every read stays open, as it is in the first moment of the real page, and only the public
 // area switches answer "open". Nothing is drawn here by hand: change a room and its first frame changes with it on the next build.
-import { readFile, writeFile, mkdir, rm } from "node:fs/promises";
-import { existsSync, readFileSync } from "node:fs";
+import { readFile, writeFile, mkdir, mkdtemp, rm } from "node:fs/promises";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import { basename, resolve, extname } from "node:path";
 import { gzipSync } from "node:zlib";
-import { availableParallelism } from "node:os";
+import { availableParallelism, tmpdir } from "node:os";
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { ROOM_OPENINGS, roomOpeningFragment } from "../public-reading-deploy/room-opening.js";
@@ -45,7 +45,6 @@ globalThis.fetch = view.fetch = async url => String(url).includes("site_flags") 
 // Another moment is another day and another draw: whatever follows them is not the same in two renders.
 const RealDate = Date, day = 86400000 * 41 + 7300000;
 globalThis.Date = view.Date = class extends RealDate { constructor(...args) { if (args.length) super(...args); else super(RealDate.now() + reader.moment * day); } static now() { return RealDate.now() + reader.moment * day; } };
-let seed = 1; Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
 // A server render reads a store's server value; the first frame needs what the reader's browser would read (the theme, the width).
 const React = require("react"); React.useSyncExternalStore = (subscribe, read) => read();
@@ -61,8 +60,12 @@ const settledGuest = { name: "room-opening-settled-guest", enforce: "pre", trans
   const line = "const [loading, setLoading] = useState(true);"; if (!code.includes(line)) throw new Error("room_opening_account_state");
   return code.replace(line, line.replace("true", "false"));
 } };
-const server = await createServer({ root, plugins: [settledGuest], mode: "production", logLevel: "error", appType: "custom", server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true },
+// Each process keeps its own working files: side by side, two that prepared node_modules/.vite at the same moment stopped a build (27.12.2026).
+const cacheDir = await mkdtemp(resolve(tmpdir(), "room-openings-")); process.on("exit", () => rmSync(cacheDir, { recursive: true, force: true }));
+const server = await createServer({ root, cacheDir, plugins: [settledGuest], mode: "production", logLevel: "error", appType: "custom", server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true },
   define: { ...definitions, "import.meta.env.PROD": "true", "import.meta.env.DEV": "false" } });
+// The draw is fixed only from here on: Vite names its temporary files by a random number, and processes that all drew the same one took each other's files.
+let seed = 1; Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 const load = path => server.ssrLoadModule(path);
 // Every room starts from an application that has opened no other room: `loaded` then names this room's own code, and a room does not ask for what an earlier one used.
 let App, theme;
@@ -104,6 +107,10 @@ if (!hebrewFace) throw new Error("room_opening_letters");
 const roomLetters = text => text.replace(/(?<!Sod )\bRubik\b(?! Fallback)/g, "Rubik Room");
 const roomFace = hebrewFace.replace(/font-family:"?Rubik"?;/, 'font-family:"Rubik Room";');
 
+// The height the frame itself keeps under a room that has its own row of tools, read from the frame's rule.
+const dockClearance = /\.has-tool-dock \{ --s29-island-clearance: (\d+px); \}/.exec(readFileSync(resolve(root, "src/components/experience2029/systemFrame2029-unified-bar.css"), "utf8"))?.[1];
+if (!dockClearance) throw new Error("room_opening_dock_height");
+
 await mkdir(target, { recursive: true });
 const report = [];
 // The first draw of a process also starts work that belongs to no room (a first visit's feed); it is thrown away, so every room is drawn in the same state.
@@ -115,6 +122,7 @@ for (const room of ROOM_OPENINGS.filter(({ name }) => process.env.ROOM_ONLY.spli
     await render(room.path, { preset: "light" }), await render(room.path, { preset: "parchment" })];
   const wideLight = await render(room.path, { width: 1440, preset: "light" }), wideParchment = await render(room.path, { width: 1440, preset: "parchment" });
   if (!first.tree.querySelector(".sod29-root")) throw new Error(`room_opening_without_frame:${room.path}:${first.errors[0] || ""}`);
+  if (room.dock) for (const { tree } of [first, again, wide, wideAgain, light, parchment, wideLight, wideParchment]) { const frame = tree.querySelector(".sod29-root"); frame.setAttribute("style", `${frame.getAttribute("style") || ""};--s29-island-clearance:${dockClearance}!important`.replace(/^;/, "")); }
   const views = [[first.tree, "dark"], [wide.tree, "dark"], [light.tree, "light"], [parchment.tree, "parchment"], [wideLight.tree, "light"], [wideParchment.tree, "parchment"]].map(([tree, preset]) => [tree.cloneNode(true), preset]);
   const late = hideUnsettled(first.tree, again.tree); hideUnsettled(wide.tree, wideAgain.tree);
   const broken = joinTheme(first.tree, light.tree, "light") + joinTheme(first.tree, parchment.tree, "parchment");
