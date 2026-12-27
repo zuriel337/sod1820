@@ -3,11 +3,11 @@
 //   node scripts/render-room-openings.mjs <built output with .vite/manifest.json> <directory for the files, beside the finished 2029.html> [vite define values as JSON]
 // It runs in its own process (it needs a window). No network: every read stays open, as it is in the first moment of the real page, and only the public
 // area switches answer "open". Nothing is drawn here by hand: change a room and its first frame changes with it on the next build.
-import { readFile, writeFile, mkdir, rm } from "node:fs/promises";
-import { existsSync, readFileSync } from "node:fs";
+import { readFile, writeFile, mkdir, mkdtemp, rm } from "node:fs/promises";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import { basename, resolve, extname } from "node:path";
 import { gzipSync } from "node:zlib";
-import { availableParallelism } from "node:os";
+import { availableParallelism, tmpdir } from "node:os";
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { ROOM_OPENINGS, roomOpeningFragment } from "../public-reading-deploy/room-opening.js";
@@ -45,7 +45,6 @@ globalThis.fetch = view.fetch = async url => String(url).includes("site_flags") 
 // Another moment is another day and another draw: whatever follows them is not the same in two renders.
 const RealDate = Date, day = 86400000 * 41 + 7300000;
 globalThis.Date = view.Date = class extends RealDate { constructor(...args) { if (args.length) super(...args); else super(RealDate.now() + reader.moment * day); } static now() { return RealDate.now() + reader.moment * day; } };
-let seed = 1; Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
 // A server render reads a store's server value; the first frame needs what the reader's browser would read (the theme, the width).
 const React = require("react"); React.useSyncExternalStore = (subscribe, read) => read();
@@ -61,8 +60,12 @@ const settledGuest = { name: "room-opening-settled-guest", enforce: "pre", trans
   const line = "const [loading, setLoading] = useState(true);"; if (!code.includes(line)) throw new Error("room_opening_account_state");
   return code.replace(line, line.replace("true", "false"));
 } };
-const server = await createServer({ root, plugins: [settledGuest], mode: "production", logLevel: "error", appType: "custom", server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true },
+// Each process keeps its own working files: side by side, two that prepared node_modules/.vite at the same moment stopped a build (27.12.2026).
+const cacheDir = await mkdtemp(resolve(tmpdir(), "room-openings-")); process.on("exit", () => rmSync(cacheDir, { recursive: true, force: true }));
+const server = await createServer({ root, cacheDir, plugins: [settledGuest], mode: "production", logLevel: "error", appType: "custom", server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true },
   define: { ...definitions, "import.meta.env.PROD": "true", "import.meta.env.DEV": "false" } });
+// The draw is fixed only from here on: Vite names its temporary files by a random number, and processes that all drew the same one took each other's files.
+let seed = 1; Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 const load = path => server.ssrLoadModule(path);
 // Every room starts from an application that has opened no other room: `loaded` then names this room's own code, and a room does not ask for what an earlier one used.
 let App, theme;

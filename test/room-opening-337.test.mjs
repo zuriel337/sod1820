@@ -167,3 +167,9 @@ test('a rule is skipped without asking only when something it plainly needs is m
   const source = await read('scripts/render-room-openings.mjs');
   assert.match(source, /room_openings_failed/); assert.match(source, /room_opening_missing/);
 });
+
+test('rooms drawn side by side share no working file', async () => {
+  const source = await read('scripts/render-room-openings.mjs');
+  assert.match(source, /createServer\(\{ root, cacheDir,/); assert.match(source, /mkdtemp\(resolve\(tmpdir\(\), "room-openings-"\)\)/);
+  assert.ok(source.indexOf('await createServer(') < source.indexOf('Math.random = '), 'a fixed random number gives every process the same temporary names');
+});
