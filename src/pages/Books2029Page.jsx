@@ -6,6 +6,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import Sod2029Shell, { use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
+import { useResearchAdd2029 } from "../lib/research/personalSaveIndicator.js";
 import SaveOffer2029 from "../components/userCenter/SaveOffer2029.jsx";
 import { usePersonalSave2029 } from "../lib/research/usePersonalSave2029.js";
 import {
@@ -180,12 +181,14 @@ function LibraryView() {
 }
 
 function BookDetail({ slug, previewOnly = false }) {
-  const addAccess = actionAccess2029("research.add", useAuth());
+  const auth = useAuth(), addAccess = actionAccess2029("research.add", auth);
   const [addNote, setAddNote] = useState("");
   const research = useResearch();
   const shell = use2029Shell();
   const readerManifest = useMemo(() => getBookReaderManifest(slug), [slug]);
   const [state, setState] = useState({ loading: true, book: null, research: null, error: null });
+  const bookItem = useMemo(() => bookToWorkspaceItem(state.book), [state.book]);
+  const adding = useResearchAdd2029({ research, entity: bookItem, owner: auth.user?.id });
   const currentContext = research.context || null;
 
   useEffect(() => {
@@ -234,8 +237,8 @@ function BookDetail({ slug, previewOnly = false }) {
 
   const addBook = () => {
     if (!addAccess.allowed) { setAddNote(addAccess.message); if (addAccess.next === "sign_in") shell.openWorkspace?.(); return; }
-    const item = bookToWorkspaceItem(book);
-    setAddNote(item && research.addToResearch?.(item) ? "הספר נוסף למחקר שלך." : "ההוספה לא בוצעה. נסו שוב.");
+    setAddNote("");
+    adding.add();
   };
 
   return <>
@@ -246,7 +249,7 @@ function BookDetail({ slug, previewOnly = false }) {
           <div className="sod29-kicker">ספר · מקור · מחקר</div>
           <h2>{book.label}</h2>
           <p className="sod29-muted">מתחילים מהעיקר: מה כבר מופה, מה נמצא במחקר, מאיזה מקור זה מגיע ומה עדיין דורש המשך בדיקה. שכבות העדות נשמרות בנפרד מאחורי התצוגה האנושית.</p>
-          <div className="sod29-actions">{readerManifest ? <a className="sod29-action" href="#book-reader29-source"><span aria-hidden="true">▤</span> קרא את ה־PDF</a> : null}<SaveBookItemAction key={book.id} item={bookToWorkspaceItem(book)} /><button type="button" className="sod29-action" data-action-id="book.research" data-action="research" disabled={addAccess.state === "loading"} onClick={addBook}><NavigationIcon2029 name="add" /> הוסף למחקר</button><button data-action-id="book.raziel" className="sod29-action" onClick={() => shell.openRaziel()} disabled={shell.razielLocked}>{shell.razielLocked ? "✦ רזיאל · נעול" : "✦ שאל את רזיאל"}</button>{addNote ? <span role="status" className="sod29-muted">{addNote}</span> : null}</div>
+          <div className="sod29-actions">{readerManifest ? <a className="sod29-action" href="#book-reader29-source"><span aria-hidden="true">▤</span> קרא את ה־PDF</a> : null}<SaveBookItemAction key={book.id} item={bookToWorkspaceItem(book)} /><button type="button" className="sod29-action" data-action-id="book.research" data-action="research" disabled={addAccess.state === "loading"} onClick={addBook}><NavigationIcon2029 name="add" /> הוסף למחקר</button><button data-action-id="book.raziel" className="sod29-action" onClick={() => shell.openRaziel()} disabled={shell.razielLocked}>{shell.razielLocked ? "✦ רזיאל · נעול" : "✦ שאל את רזיאל"}</button>{addNote || adding.notice ? <span role="status" className="sod29-muted" data-research-add={adding.phase}>{addNote || adding.notice}</span> : null}</div>
         </div>
       </div>
     </section>

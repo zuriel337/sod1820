@@ -9,7 +9,7 @@ import { useAuth } from "../../lib/AuthContext.jsx";
 import { personalActionsLocked } from "../../lib/publicLaunch2029.js";
 import { postActionTarget2029 } from "../../lib/research/postActionTarget2029.js";
 import { useResearch } from "../../lib/research/ResearchProvider.jsx";
-import { entityIdentity } from "../../lib/research/researchSyncState.js";
+import { useResearchAdd2029 } from "../../lib/research/personalSaveIndicator.js";
 import { openPostFollow } from "../../lib/research/postFollowOpenStore2029.js";
 import { usePostFollowTargets, usePostFollowing } from "./postFollowShared2029.js";
 import "./royal2029.css";
@@ -31,11 +31,13 @@ export default function PostActionBar2029({ projection }) {
   const target = postActionTarget2029(projection);
   const source = projection.sourcePost?.content;
   const hasPrayerText = useMemo(() => typeof source === "string" && /<(?:p|blockquote)\b[^>]*\sdata-prayer-text(?=[\s=/>])/i.test(source), [source]);
+  const adding = useResearchAdd2029({ research, entity: target?.entity, owner: auth.user?.id });
   if (!target) return null;
-  const inResearch = (research.cart || []).some(item => entityIdentity(item) === entityIdentity(target.entity));
+  const { inResearch } = adding;
   const add = () => {
     if (personalActionsLocked(auth) || !auth.user?.id) { shell.openWorkspace?.(); return; }
-    setNote(research.addToResearch?.(target.entity) ? "" : "לא ניתן להוסיף למחקר כרגע.");
+    setNote("");
+    adding.add();
   };
   const share = () => setNote(openBarShare({ type: "post", url: target.url, entityId: target.ref, title: target.title, image: projection.post.image_url, description: String(projection.post.excerpt||"").replace(/<[^>]*>/g," ").trim().slice(0,135), sourceSurface: "post_2029", label: "הפוסט" }) ? "" : "חלונית השיתוף אינה זמינה כרגע.");
   // Only text explicitly selected by the post editor is available to copy.
@@ -50,7 +52,7 @@ export default function PostActionBar2029({ projection }) {
     }).join("\n\n");
     setNote(await copyLink(text) ? "נוסח התפילה הועתק." : "ההעתקה אינה זמינה בדפדפן הזה.");
   };
-  const researchLabel = inResearch ? "במחקר" : "הוסף למחקר";
+  const researchLabel = inResearch && !adding.failed ? "במחקר" : "הוסף למחקר";
   return <div className="r29 post-reading-actions post-action-bar" data-post-action-target={target.ref} role="group" aria-label="פעולות לפוסט">
     <div className="post-reading-action-row">
       {hasPrayerText && <button type="button" data-action-id="post.prayer" className="r29-btn is-quiet" onClick={copyPrayer}>העתקת נוסח התפילה</button>}
@@ -61,10 +63,10 @@ export default function PostActionBar2029({ projection }) {
       <button type="button" data-action-id="post.follow" className="r29-btn is-quiet" aria-haspopup="dialog" aria-pressed={following === true} aria-label={following ? "עוקב — ניהול המעקב" : "מעקב"} title={following ? "עוקב" : "מעקב"} onPointerEnter={prepareFollow} onFocus={prepareFollow} onClick={() => { prepareFollow(); openPostFollow(); }}>
         <BellGlyph size={18} filled={following === true} /> <span>{following ? "עוקב" : "מעקב"}</span>
       </button>
-      {research.researchWorkspaceActive ? <button type="button" data-action-id="post.research" className="r29-btn is-quiet" onClick={add} aria-label={researchLabel} title={researchLabel} aria-pressed={inResearch} disabled={inResearch}>
+      {research.researchWorkspaceActive ? <button type="button" data-action-id="post.research" className="r29-btn is-quiet" onClick={add} aria-label={researchLabel} title={researchLabel} aria-pressed={inResearch} disabled={inResearch && !adding.failed}>
         <NavigationIcon2029 name="research" size={18} /> <span>{researchLabel}</span>
       </button> : null}
     </div>
-    {note ? <small role="status">{note}</small> : null}
+    {note || adding.notice ? <small role="status" data-research-add={adding.phase}>{note || adding.notice}</small> : null}
   </div>;
 }

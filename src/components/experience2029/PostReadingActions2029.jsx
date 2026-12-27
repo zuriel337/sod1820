@@ -9,7 +9,7 @@ import { useAuth } from "../../lib/AuthContext.jsx";
 import { personalActionsLocked } from "../../lib/publicLaunch2029.js";
 import { postActionTarget2029, postActionUnits2029 } from "../../lib/research/postActionTarget2029.js";
 import { useResearch } from "../../lib/research/ResearchProvider.jsx";
-import { entityIdentity } from "../../lib/research/researchSyncState.js";
+import { useResearchAdd2029 } from "../../lib/research/personalSaveIndicator.js";
 import "./royal2029.css";
 import "./postReadingActions2029.css";
 
@@ -57,15 +57,15 @@ function PostTargetActions({ target, image }) {
   const navigate = useNavigate();
   const [note, setNote] = useState("");
   const [opening, setOpening] = useState(false);
-  const inResearch = (research.cart || []).some(item => entityIdentity(item) === entityIdentity(target.entity));
+  const adding = useResearchAdd2029({ research, entity: target.entity, owner: auth.user?.id }), { inResearch } = adding;
 
   const add = () => {
     if (personalActionsLocked(auth) || !auth.user?.id) {
       shell.openWorkspace?.();
       return;
     }
-    if (!research.addToResearch?.(target.entity)) setNote("לא ניתן להוסיף למחקר כרגע.");
-    else setNote("");
+    setNote("");
+    adding.add();
   };
 
   const share = () => {
@@ -91,7 +91,7 @@ function PostTargetActions({ target, image }) {
   };
 
   const replyLabel = `להגיב ל${target.unitId ? "יחידה" : "פוסט"} בקהילה`;
-  const researchLabel = inResearch ? "במחקר" : "הוסף למחקר";
+  const researchLabel = inResearch && !adding.failed ? "במחקר" : "הוסף למחקר";
   return <div className="r29 post-reading-actions" data-post-action-target={target.ref} role="group"
     aria-label={target.unitId ? `פעולות ליחידה · ${target.title}` : "פעולות לפוסט"}>
     <div className="post-reading-action-row">
@@ -99,13 +99,13 @@ function PostTargetActions({ target, image }) {
       <button type="button" data-action-id="unit.share" className="r29-btn is-quiet post-reading-share" aria-haspopup="dialog" aria-label="שיתוף" title="שיתוף" onClick={share}>
         <NavigationIcon2029 name="share" size={18} /> <span>שיתוף</span>
       </button>
-      {research.researchWorkspaceActive && <button type="button" data-action-id="unit.research" className="r29-btn is-quiet" onClick={add} aria-label={researchLabel} title={researchLabel} aria-pressed={inResearch} disabled={inResearch}>
+      {research.researchWorkspaceActive && <button type="button" data-action-id="unit.research" className="r29-btn is-quiet" onClick={add} aria-label={researchLabel} title={researchLabel} aria-pressed={inResearch} disabled={inResearch && !adding.failed}>
         <NavigationIcon2029 name="research" size={18} /> <span>{researchLabel}</span>
       </button>}
       <button type="button" data-action-id="unit.reply" className="r29-btn is-quiet" onClick={reply} aria-label={replyLabel} title={replyLabel} disabled={opening}>
         <NavigationIcon2029 name="conversation" size={18} /> <span>תגובה</span>
       </button>
     </div>
-    {note ? <small role="status">{note}</small> : null}
+    {note || adding.notice ? <small role="status" data-research-add={adding.phase}>{note || adding.notice}</small> : null}
   </div>;
 }
