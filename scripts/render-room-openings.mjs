@@ -68,14 +68,17 @@ const server = await createServer({ root, cacheDir, plugins: [settledGuest], mod
 let seed = 1; Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 const load = path => server.ssrLoadModule(path);
 // Every room starts from an application that has opened no other room: `loaded` then names this room's own code, and a room does not ask for what an earlier one used.
-let App, theme;
+let App, theme, placeName;
 // Code that an earlier draw asked for can still be arriving; it must not be counted as the next room's.
 async function quiet() { for (let size = -1; size !== loaded.size;) { size = loaded.size; await new Promise(next => setTimeout(next, 120)); } }
 async function freshApplication() {
   await quiet();
   server.moduleGraph.invalidateAll(); loaded.clear();
   App = (await load("/src/App2029.jsx")).default; theme = await load("/src/lib/themePreset2029.js");
-  (await load("/src/lib/featureState.js")).learnSiteFlags(Object.fromEntries(FLAGS.map(row => [row.key, row])));
+  const flags = Object.fromEntries(FLAGS.map(row => [row.key, row]));
+  (await load("/src/lib/featureState.js")).learnSiteFlags(flags);
+  const { buildKingdom, placeOf } = await load("/src/lib/palaceNav2029/palaceMap.js"), kingdom = buildKingdom({ flags });
+  placeName = path => { const { node, path: way } = placeOf(kingdom, path); return !node || node.kind === "gate" ? "" : node.kind === "service" ? kingdom.gate.title : way[0].title; };
 }
 
 async function render(path, { width = 390, preset = "dark", moment = 0 } = {}) {
@@ -123,6 +126,7 @@ const report = [];
 await freshApplication(); await render("/contact");
 for (const room of ROOM_OPENINGS.filter(({ name }) => process.env.ROOM_ONLY.split(",").includes(name))) {
   await freshApplication();
+  const place = placeName(room.path); view.__sodPlace = { [room.path]: place };
   await render(room.path);   // the first render loads the room's code; module start-up must not take part in the comparison below
   const [first, again, wide, wideAgain, light, parchment] = [await render(room.path), await render(room.path, { moment: 1 }), await render(room.path, { width: 1440 }), await render(room.path, { width: 1440, moment: 1 }),
     await render(room.path, { preset: "light" }), await render(room.path, { preset: "parchment" })];
@@ -138,7 +142,7 @@ for (const room of ROOM_OPENINGS.filter(({ name }) => process.env.ROOM_ONLY.spli
   joinWidths(first.tree, wide.tree);
   await quiet();
   const { css, pageCss, hints, pictures } = roomCriticalCss({ manifest, output, page: room.page, views, loaded, JSDOM, template });
-  const html = roomOpeningFragment({ css: roomLetters(css), pageCss: roomFace + capitalFaces(first.tree.querySelector("h1")?.textContent || "") + pageCss, hints, pictures, html: roomLetters(builtAddress(first.tree.innerHTML)) });
+  const html = roomOpeningFragment({ place, css: roomLetters(css), pageCss: roomFace + capitalFaces(first.tree.querySelector("h1")?.textContent || "") + pageCss, hints, pictures, html: roomLetters(builtAddress(first.tree.innerHTML)) });
   await writeFile(resolve(target, `${room.name}.html`), html);
   report.push({ path: room.path, bytes: Buffer.byteLength(html), gzip: gzipSync(html).length, css: css.length, late, heading: first.tree.querySelector("h1")?.textContent.trim().slice(0, 40) || null, lateNames: [...first.tree.querySelectorAll(`[${LATE}]`)].slice(0, 6).map(node => (node.getAttribute("class") || node.tagName).slice(0, 50)) });
 }

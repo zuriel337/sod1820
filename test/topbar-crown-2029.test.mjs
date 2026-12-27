@@ -109,3 +109,13 @@ test("accessibility and fallbacks", () => {
   assert.doesNotMatch(css, /theme-trigger b \{ display: none; \}/, "the theme word is shown at every width");
   assert.match(css, /@media \(max-width: 340px\)[\s\S]*?\.sod29-header-leading \.sod29-orientation \{ display: none; \}/, "at 320px the where-am-I line gives its room to the crown");
 });
+
+test("one line for the palace bar: every room inherits it", () => {
+  const read = name => readFileSync(new URL(name, dir), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const home = read("royalHome337.css"), frame = read("royalContinuity2029.css"), number = read("../number2029/royalFusionNumber2029.css");
+  assert.match(frame, /--rs-thread-gap:16px/, "the distance is one token of the frame");
+  assert.match(home, /#root \.sod29-root\.royal-shell:not\(\.surface-home\) \.sod29-content\{padding-block-start:var\(--rs-thread-gap\)\}/, "the rule names no room, so a new room has it");
+  // Only Home, which has no golden thread, sets its own top space.
+  for (const [name, sheet, own] of [["home", home, 1], ["number", number, 0]]) assert.equal((sheet.match(/\.sod29-content\{[^}]*padding-(?:top|block-start):0!important/g) || []).length, own, `${name}: no room takes the line back`);
+  assert.match(code, /inset-block-start:\s*calc\(var\(--sod-review-offset, 0px\) \+ \(var\(--rs-h, var\(--s29-bar-h\)\) - 56px\) \/ 2\)/, "the menu stands on the middle of the bar, whatever its height");
+});

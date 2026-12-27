@@ -1639,7 +1639,7 @@ function SystemFrame2029Body({
                 {narrow && (royalShell ? <GateMark/> : <DiscoveryGateMark2029 open={navOpen} />)}
               </button>
               <div className="sod29-orientation" data-rs-identity={motion.identity} aria-label="איפה אני" title={title || BRAND_LOCKUP_2029.alt}>
-                <span>SOD1820</span><i>/</i><b dir={royalShell ? "auto" : undefined}>{motion.hall ? "היכל המחקר" : royalShell && location.pathname.includes("gematria") ? "מחשבון" : royalShell && surface==="number" ? "דף המספר" : title || BRAND_LOCKUP_2029.alt}</b>
+                <span>SOD1820</span><i>/</i><b dir={royalShell ? "auto" : undefined}>{window.__sodPlace?.[location.pathname] || { number: "דף המספר", post: "הפוסטים" }[surface] || title || BRAND_LOCKUP_2029.alt}</b>
                 {pageContext?.subject ? <span className="sod29-orientation-context"><i>/</i><span className="sod29-context-name">{contextDisplayTitle(pageContext) || "ההקשר הנוכחי"}</span></span> : null}
                 {activeUnitScope ? <span className="sod29-orientation-unit" data-active-unit={activeUnitScope.id}><i>/</i><span className="sod29-orientation-unit-name">{activeUnitScope.label}</span>
                   <button type="button" className="sod29-orientation-back" onClick={backToPostScope} aria-label="חזרה להיקף הפוסט כולו"><NavigationIcon2029 name="back" size={18} /> כל הפוסט</button></span> : null}
@@ -1664,7 +1664,7 @@ function SystemFrame2029Body({
             <div className="sod29-header-end">
             <i className="sod29-header-rail" aria-hidden="true" />
             <button className="sod29-header-search" type="button" onClick={openSiteSearch} aria-label="חיפוש באתר" aria-haspopup="dialog" aria-expanded={transientKind === TRANSIENT.SEARCH}>
-              <span className="sod29-search-mobile-icon" aria-hidden="true">⌕</span>
+              <span className="sod29-search-mobile-icon" aria-hidden="true"><NavigationIcon2029 name="search" size={30} /></span>
               <span className="sod29-search-pill-icon" aria-hidden="true">⌕</span>
               <span className="label">חיפוש</span>
               <kbd>⌘K</kbd>
