@@ -129,6 +129,8 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Production build
         run: npm run build
+      - name: The door to production (a local test or script may read the live project and never write to it or start research there without an approval; the site's own servers are not touched)
+        run: node --test test/production-door-337.test.mjs
       - name: Realtime entry split (the deferred Realtime/Phoenix chunk is not in the 2029 entry; browser use of the SDK stays inside the checked subset)
         run: node --test test/realtime-entry-split-2029.test.mjs
       - name: Storage boundary (the real Storage client is not in the 2029 entry and loads on the first upload; getPublicUrl gives the real client's address; the app stays inside the checked subset)

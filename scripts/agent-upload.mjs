@@ -15,6 +15,7 @@
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { basename } from "node:path";
+import { requireProductionRun } from "./lib/productionApproval.mjs";
 
 const PROJECT = "linswmnnkjxvweumprav"; // canonical project — do not point this elsewhere
 const SB_URL = process.env.SUPABASE_URL || `https://${PROJECT}.supabase.co`;
@@ -155,6 +156,8 @@ async function main() {
       console.error(`\nNo --ticket and no SUPABASE_SERVICE_ROLE_KEY. Issue one with this SQL, then re-run with --ticket <token>:\n\n${ticketSql(spec)}\n`);
       return 2;
     }
+    // A ticket is the approval of one file: the server checks its path, size, digest and minutes, once. Writing one from here with the service key needs the owner's approval.
+    requireProductionRun(["POST /rest/v1/rpc/agent_upload_ticket_issue", "POST /functions/v1/agent-upload"]);
     const t = await issueTicket(spec);
     token = t.token;
     log(`ticket    issued, expires ${t.expires_at}`);

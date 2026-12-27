@@ -1,8 +1,9 @@
 import { pathToFileURL } from "node:url";
 import { newInteractionId, safeInteractionId } from "../src/lib/research/interactionCorrelation.js";
 
-// Preserve the live default. Select isolated dependencies BEFORE importing the
-// canonical client: SUPABASE_URL alone cannot redirect that hardcoded client.
+// There is no default: this script starts a real research, and on 27.12.2026 a run of "all the tests" started one in production.
+// Isolated is what CI runs. Live needs SOD_A3_MODE=live and, at the door of the client (src/lib/supabase.js), the journal record of its approval.
+// Select isolated dependencies BEFORE importing the canonical client: SUPABASE_URL alone cannot redirect that hardcoded client.
 export async function resolveA3Client(env = process.env) {
   if (env.SOD_A3_MODE === "isolated") {
     const { createIsolatedA3Client } = await import("./isolation-a3/client.mjs");
@@ -12,6 +13,7 @@ export async function resolveA3Client(env = process.env) {
       || env.SOD_A3_ISOLATED_CONFIG || env.SOD_CI_ISOLATION === "1") {
     throw new Error("A3 isolated execution requires SOD_A3_MODE=isolated and a guarded local config");
   }
+  if (env.SOD_A3_MODE !== "live") throw new Error("a3_needs_a_mode: SOD_A3_MODE=isolated, or SOD_A3_MODE=live with an approval");
   return (await import("../src/lib/supabase.js")).supabase;
 }
 
@@ -46,7 +48,7 @@ export async function runA3ClientCorrelation({ client, log = console.log } = {})
 
   const traceId = String(data?.trace_id || "").trim();
   if (error && !traceId) {
-    throw new Error(`research_run_transport_failed:${error?.message || error}`);
+    throw new Error(`research_run_transport_failed:${error?.context?.message || error?.message || error}`);
   }
   if (!UUID_RE.test(traceId)) {
     throw new Error(
