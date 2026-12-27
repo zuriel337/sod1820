@@ -624,6 +624,9 @@ jobs:
           else
             node scripts/select-checks-2029.mjs
           fi
+      - name: Live database definitions against the source files (the index matches the files and holds nothing private; an empty local PostgreSQL takes the definitions, and a way back returns to the same state)
+        run: node --test test/live-schema.test.mjs
+        if: steps.select.outputs.sql == 'true'
       - name: DEF-001, DEF-001b, DEF-004 and DEF-005 SQL regression (anon and authenticated cannot read e-mail addresses or visitor ids; proposed Storage policies and RPC grants behave as specified)
         run: bash scripts/run-def001-sql-test.sh
         if: steps.select.outputs.sql == 'true'
