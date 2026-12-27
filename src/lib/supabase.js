@@ -20,6 +20,23 @@ import { POST_READER_SELECT } from './postReaderColumns.js';
 export const SUPABASE_URL = 'https://linswmnnkjxvweumprav.supabase.co';
 export const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxpbnN3bW5ua2p4dndldW1wcmF2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA2Mjg3NjIsImV4cCI6MjA5NjIwNDc2Mn0.R6Zz1PCdGdCDnZ0Ltza4OMFOc146zCIOQrBtTWpujiM';
 
+// 🚪 A test or a script may read the live project and never write to it, or start research there, without approval (ZURIEL, 27.12.2026).
+// It is on only where the running program is recognised as one: a file under test/, scripts/, docs/ or a temporary folder, a *.test.* file, or code typed
+// after "node -e". The site's own server functions load this client too and are never one of these, and the browser build has none of it (import.meta.env).
+// A write, a stored procedure or a server action is refused before it leaves the machine, unless the run names the journal record of its approval:
+// SOD_PRODUCTION_RUN_APPROVED=<uuid>. Only the machine's own fetch is guarded: a test that already put its own answer in its place reaches no network.
+if (!import.meta.env && globalThis.process?.versions?.node && globalThis.fetch?.name === "fetch") {
+  const { argv, env, execArgv } = globalThis.process, send = globalThis.fetch;
+  const local = env.NODE_TEST_CONTEXT || /[\\/](tests?|scripts|docs|tmp|scratchpad)[\\/]|\.(test|spec|browser)\./.test(argv[1] || "") || execArgv.some(flag => /^(-e|-p|-pe|--eval|--print|--input-type)/.test(flag));
+  const approved = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(env.SOD_PRODUCTION_RUN_APPROVED || "");
+  if (local && !approved) globalThis.fetch = Object.assign(async (input, init) => {
+    const address = String(input?.url || input), verb = String(init?.method || input?.method || "GET").toUpperCase(), path = address.slice(SUPABASE_URL.length);
+    if (address.startsWith(`${SUPABASE_URL}/`) && (!/^(GET|HEAD|OPTIONS)$/.test(verb) || /^\/(functions|rest\/v1\/rpc)\//.test(path)))
+      throw new Error(`production_door_closed: ${verb} ${path.split("?")[0]} goes to the live project. A local run may only read it. With the owner's approval, name its journal record in SOD_PRODUCTION_RUN_APPROVED.`);
+    return send(input, init);
+  }, { productionDoor: true });
+}
+
 let readingStorage;
 if (PUBLIC_READING_RELEASE) { try { readingStorage = globalThis.sessionStorage; } catch { /* Private mode: memory-only session. */ } }
 // In-flight sharing + short anonymous-only TTL memo for an explicit list of read-only RPCs/relations (src/lib/readDedupe.js).
