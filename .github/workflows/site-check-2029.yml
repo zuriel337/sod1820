@@ -2,7 +2,10 @@ name: Site check (guest)
 
 # "בדוק את האתר" on a GitHub runner (ZURIEL 26.11.2026): the public site as a guest, no login, no writes, no secrets.
 # Agent containers cannot reach the site (the edge answers them 403), so the same script that docs/site-check-2029.md describes runs here.
-# One script (scripts/check-site-2029.mjs); this file only provides the network. The account check stays in site-account-check-2029.yml.
+# One script (scripts/check-site-2029.mjs); this file only provides the network.
+# Job `account` (ZURIEL 27.12.2026, foundation 7): the same site with the ONE acceptance account, scripts/check-account-2029.mjs. It runs by itself after
+# every release and by hand with `account`. Its two secrets live only in the GitHub environment "live-acceptance", which must be limited to main.
+# Until the owner fills them in, nothing is opened and the run says so. What the account may send: scripts/lib/account-acceptance-context-2029.mjs.
 # No protection is changed or bypassed: an edge refusal is reported as open coverage. Dispatch it with the GitHub MCP tool actions_run_trigger (cloud sessions) or `gh api -X POST .../site-check-2029.yml/dispatches -f ref=main` (the /check-site command); optional input `paths`.
 
 on:
@@ -21,6 +24,14 @@ on:
         description: "Post source acceptance JSON with reviewed public source hashes and player anchors"
         type: string
         default: ""
+      account:
+        description: "Check with the acceptance account instead of a guest (main only)"
+        type: boolean
+        default: false
+  # After a release: the canary answered for a Production deployment. A Preview leaves the canary skipped, and nothing runs here.
+  workflow_run:
+    workflows: ["Post-Deploy Canary"]
+    types: [completed]
   # Also called by post-deploy-canary.yml after a Production deploy (ZURIEL 1.12.2026), so one run holds the canary and the
   # guest check of the exact deployed SHA. Same inputs, defaults and job; manual dispatch is unchanged.
   workflow_call:
@@ -41,13 +52,12 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: site-check-guest
-  cancel-in-progress: false
-
 jobs:
   guest:
-    if: github.repository == 'zuriel337/sod1820'
+    if: github.repository == 'zuriel337/sod1820' && github.event_name != 'workflow_run' && !inputs.account
+    concurrency:
+      group: site-check-guest
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -87,3 +97,62 @@ jobs:
           path: published-post-acceptance/
           if-no-files-found: ignore
           retention-days: 14
+  account:
+    if: >-
+      github.repository == 'zuriel337/sod1820' && github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'workflow_dispatch' && inputs.account) ||
+       (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'deployment_status' &&
+        (github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: live-acceptance
+    # One account, one run at a time.
+    concurrency:
+      group: site-check-account
+      cancel-in-progress: false
+    steps:
+      - name: Is the acceptance account activated?
+        id: account
+        env:
+          READY: ${{ secrets.LIVE_ACCEPTANCE_EMAIL != '' && secrets.LIVE_ACCEPTANCE_PASSWORD != '' }}
+        run: |
+          echo "ready=$READY" >> "$GITHUB_OUTPUT"
+          if [ "$READY" != "true" ]; then
+            echo '### בדיקת החשבון לא רצה: חשבון הקבלה עדיין לא הופעל' >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::NOT RUN: the acceptance account is not activated (docs/site-check-2029.md)"
+            [ "$GITHUB_EVENT_NAME" = "workflow_run" ]   # asked for by hand, a check that did not run is red
+          fi
+      - if: steps.account.outputs.ready == 'true'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - if: steps.account.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Install Chromium
+        if: steps.account.outputs.ready == 'true'
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.64.1
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y --no-install-recommends xvfb >/dev/null
+      - name: Prove that this browser lets nothing pass the door, the site's worker included (loopback only, before the live site is opened)
+        if: steps.account.outputs.ready == 'true'
+        run: node --test test/site-check-measurement-isolation-337.browser.mjs
+      - name: Check the site with the acceptance account
+        if: steps.account.outputs.ready == 'true'
+        env:
+          LIVE_ACCEPTANCE_EMAIL: ${{ secrets.LIVE_ACCEPTANCE_EMAIL }}
+          LIVE_ACCEPTANCE_PASSWORD: ${{ secrets.LIVE_ACCEPTANCE_PASSWORD }}
+          LIVE_ACCEPTANCE_SOURCE: ${{ github.event.workflow_run.head_sha }}   # the released commit; empty by hand
+        run: |
+          set +e
+          SITE_CHECK_HEADED=1 xvfb-run -a node scripts/check-account-2029.mjs 2>&1 | tee account-check.log
+          code=${PIPESTATUS[0]}
+          {
+            echo '### בדיקת האתר עם חשבון הקבלה'
+            echo '```'
+            grep -E '^(PASS|FAIL|SENT|STOPPED)' account-check.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $code
