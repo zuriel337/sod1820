@@ -1,5 +1,6 @@
 import CommunityHistorySeal2029 from "./CommunityHistorySeal2029.jsx";
 import { communityShareOwnWords } from "../../lib/community/communityShareHandoff.js";
+import WaitingLine from "../WaitingLine.jsx";
 // «שתפו בקהילה» in the share window loads this through the composer file (ShareMore2029), so the draft code adds no file of its own.
 export { communityShareDraft } from "../../lib/community/communityShareHandoff.js";
 import { canonicalCommunityAuthorKey } from "../../lib/community/communityCanonicalIdentity2029.js";
@@ -383,7 +384,7 @@ export function LiveThread({ row, instance = "", onReply, accountProfiles, reply
     </div> : null}
     <div id={childrenId} className="sod29-community-replies" role="group" aria-label={`תגובות להודעה של ${row.authorName}`} hidden={!expanded || !replies.length && !replyError && !loadingReplies}>
       {replyError ? <p role="alert">{replyError} <button type="button" onClick={() => focusChildId ? setFocusAttempt(value => value + 1) : loadReplies(nextReplyOffset)}>ניסיון נוסף</button></p> : null}
-      {loadingReplies && !replies.length ? <p role="status">טוען תגובות…</p> : null}
+      {loadingReplies && !replies.length ? <WaitingLine>טוען תגובות…</WaitingLine> : null}
       {expanded && replies.map((reply) => <LiveThread instance={instance} key={reply.id} row={reply} onReply={onReply} accountProfiles={accountProfiles} replyCounts={replyCounts} onRepliesLoaded={onRepliesLoaded} refreshToken={refreshToken} ancestors={[...ancestors, row.id]} focusPath={focusPath} messageActions={messageActions} onReplyCountKnown={onReplyCountKnown} />)}
       {expanded && !focusChildId && replyTotal != null && nextReplyOffset < replyTotal ? <button type="button" className="sod29-community-more-replies" disabled={loadingReplies} onClick={() => loadReplies(nextReplyOffset)}>{loadingReplies ? "טוען…" : replyTotal - nextReplyOffset === 1 ? "תגובה נוספת אחת" : `עוד ${replyTotal - nextReplyOffset} תגובות`}</button> : null}
     </div>
@@ -450,7 +451,7 @@ export function PublicCommunityActivity2029({ portrait, renderHistoryAction, row
       {fullHref ? <Link className="sod29-community-secondary" to={fullHref}>לעמוד הכותב המלא בקהילה ←</Link> : null}
     </div> : null}
     {error ? <p role="alert">{error}{onRetry ? <> <button type="button" onClick={onRetry}>ניסיון נוסף</button></> : null}</p> : null}
-    {loading && !rows.length ? <p className="sod29-community-end" role="status">טוען הודעות…</p> : null}
+    {loading && !rows.length ? <WaitingLine className="sod29-community-end">טוען הודעות…</WaitingLine> : null}
     {messageActions.principalKey && messageActions.state === "unavailable" ? <p role="status">אפשרויות העריכה אינן זמינות כרגע. <button type="button" className="sod29-community-secondary" onClick={messageActions.retry}>ניסיון נוסף</button></p> : null}
     <div className="sod29-community-feed">{rows.map((row) => <LiveMessage key={row.id} row={row} historyAction={renderHistoryAction?.(row)} accountProfiles={NO_ACCOUNT_PROFILES} showSource onReply={onReply} formatDate={formatActivityDate} linkAuthor={false} portrait={row.matchesProfile ? portrait : null} messageActions={messageActions} />)}</div>
     {!loading && !error && !rows.length ? <p className="sod29-community-end">אין הודעות ציבוריות משויכות.</p> : null}
@@ -1151,7 +1152,7 @@ export default function CommunityLive2029({ statistics, leadingContent = null, t
             <span>{draftCache.status === "unavailable" ? "לא ניתן לשמור את הטיוטה במכשיר הזה כרגע." : draftCache.reattach ? "טיוטת הטקסט שוחזרה. יש לצרף קבצים מחדש." : draftCache.status === "restored" ? "הטיוטה שוחזרה מהמכשיר הזה" : "טיוטה נשמרה במכשיר הזה"}</span>
             <button type="button" data-action-id="talk.discard" className="sod29-community-text-action" disabled={sending} onClick={() => { draftCache.clear(); setAttachments([]); setComposerExpanded(false); }}>מחיקת טיוטה</button>
           </div> : null}
-          {replyTo?.draftRestoring ? <p className="sod29-community-status" role="status">בודק את ההודעה שאליה עונים…</p> : null}
+          {replyTo?.draftRestoring ? <WaitingLine className="sod29-community-status">בודק את ההודעה שאליה עונים…</WaitingLine> : null}
           {replyTo?.draftUnavailable ? <p className="sod29-community-status" role="alert">לא ניתן לפתוח את ההודעה שאליה עונים. אפשר לנסות שוב או לבטל את התשובה. <button type="button" className="sod29-community-text-action" onClick={draftCache.retryReply}>ניסיון נוסף</button></p> : null}
           {notice ? <p className="sod29-community-status" role="status">{notice}</p> : null}
           {guestMustJoin && joinOpen ? <div className="sod29-community-guest-join" id="community-guest-join"><p role="status">ההודעה שלכם שמורה. נרשמים בשנייה והיא מתפרסמת מיד.</p><AccountEntry2029 inline returnHref={communityAccountReturnHref(window.location)} /></div> : null}
@@ -1161,7 +1162,7 @@ export default function CommunityLive2029({ statistics, leadingContent = null, t
             <Link className="sod29-community-secondary" to={threadReturnHref}>{personalThreadReturn ? "חזרה להודעות שלי" : "חזרה לקהילה"}</Link>
             {threadFocus?.replyId ? <Link className="sod29-community-secondary" to={fullThreadHref}>לשרשור המלא</Link> : null}
           </div></header>
-          {focusedThreadState === "loading" ? <p role="status">טוען את השיחה…</p> : null}
+          {focusedThreadState === "loading" ? <WaitingLine>טוען את השיחה…</WaitingLine> : null}
           {focusedThreadState === "error" ? <FrameState kind="error" title="טעינת השיחה נכשלה"><p>לא הצלחנו לפתוח את השיחה כרגע.</p></FrameState> : null}
           {focusedThreadState === "not_found" ? <FrameState kind="empty" title="השיחה אינה זמינה"><p>ייתכן שהשיחה אינה ציבורית או שהוסרה.</p></FrameState> : null}
           {focusedThread && threadFocus && focusedThread.id === threadFocus.threadId ? <LiveThread key={`${focusedThread.id}:${threadFocus.path.join(",")}`} row={focusedThread} accountProfiles={visibleAccountProfiles} onReply={actionsLocked ? undefined : startReply} replyCounts={replyCounts} onRepliesLoaded={onRepliesLoaded} refreshToken={threadRefresh} focusPath={threadFocus.path} messageActions={messageActions} newReplies={reading.updates[focusedThread.id]} threadTotal={threadTotals[focusedThread.id]} onReplyCountKnown={onReplyCountKnown} /> : null}
@@ -1189,7 +1190,7 @@ export default function CommunityLive2029({ statistics, leadingContent = null, t
           {error ? <FrameState kind="error" title="טעינת השיחות נכשלה"><p>{error}</p><button type="button" className="sod29-community-secondary" onClick={() => loadPage(0, true)}>ניסיון נוסף</button></FrameState> : null}
           {serverSearchActive ? <>
             {search.status === "error" ? <FrameState kind="error" title="החיפוש נכשל"><p>לא הצלחנו לחפש כרגע.</p><button type="button" className="sod29-community-secondary" onClick={() => setSearchRetry(count => count + 1)}>ניסיון נוסף</button></FrameState> : null}
-            {search.status === "loading" ? <p className="sod29-community-end" role="status">מחפש…</p> : null}
+            {search.status === "loading" ? <WaitingLine className="sod29-community-end">מחפש…</WaitingLine> : null}
             {search.status === "ready" && !search.rows.length ? <FrameState kind="empty" title="לא נמצאו התאמות לחיפוש"><p>חיפשנו בכל השיחות והתגובות בארכיון.</p><button type="button" className="sod29-community-secondary" onClick={() => setQuery("")}>ניקוי החיפוש</button></FrameState> : null}
             <div className="sod29-community-feed sod29-community-search-results">{search.rows.map(row => <SearchHit key={row.id} row={row} accountProfiles={visibleAccountProfiles} onReply={actionsLocked ? undefined : startReply} messageActions={messageActions} replyCounts={replyCounts} onRepliesLoaded={onRepliesLoaded} refreshToken={threadRefresh} onReplyCountKnown={onReplyCountKnown} />)}</div>
             {searchMoreAvailable ? <button className="sod29-community-load" type="button" disabled={search.loadingMore} onClick={loadMoreSearch}>{search.loadingMore ? "טוען…" : "עוד תוצאות"} <span aria-hidden="true">↓</span></button> : null}
@@ -1213,7 +1214,7 @@ export default function CommunityLive2029({ statistics, leadingContent = null, t
           {publicWriterCard?.firstPublicationAt ? <p className="sod29-community-card-note">פרסום מתועד באתר מאז <time dateTime={publicWriterCard.firstPublicationAt}>{sinceFormat.format(new Date(publicWriterCard.firstPublicationAt))}</time></p> : null}
           {baseline?.isPrivate ? <p className="sod29-community-card-note">פרטי הפרופיל פרטיים; ההודעות שכבר פורסמו ציבוריות.</p> : null}
           <div className="sod29-community-card-section"><h3>ההודעות של {memberName}</h3>{!profileLoading && !profileError && Number.isSafeInteger(profileCount) ? <span>{profileCount.toLocaleString("he-IL")} הודעות</span> : null}</div>
-          {profileLoading ? <p className="sod29-community-card-note" role="status">טוען הודעות…</p> : null}
+          {profileLoading ? <WaitingLine className="sod29-community-card-note">טוען הודעות…</WaitingLine> : null}
           {profileError ? <p className="sod29-community-card-note" role="alert">{profileError}</p> : null}
           <div className="sod29-community-card-messages">{profileRows.slice(0, 4).map((row) => <article key={row.id}><div className="sod29-community-card-meta"><span>{row.origin === "openweb" ? `הצ׳אט הוותיק · ${row.authorName}` : "הקהילה"}</span><CommunityMessageTime2029 value={row.createdAt} /></div><p dir="auto">{plainMessageText(row.body)}</p><div>{legacyLikeCount(row.reactions) > 0 ? <span>👍 {legacyLikeCount(row.reactions)}</span> : null}{row.parentId ? <span>תגובה בצ׳אט</span> : null}</div></article>)}</div>
           {!profileLoading && !profileRows.length && !profileError ? <p className="sod29-community-card-note">אין הודעות ציבוריות לכותב זה.</p> : null}

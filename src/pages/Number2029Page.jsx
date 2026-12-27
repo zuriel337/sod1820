@@ -8,6 +8,7 @@ import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.
 import ContextReturnAction2029 from "../components/experience2029/ContextReturnAction2029.jsx";
 import { traceNumber, isVerifiedMethodTrace } from "../lib/research/gematriaTracePresentation.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import WaitingLine from "../components/WaitingLine.jsx";
 // Finding share (ZURIEL 18.11.2026): a small button inside this (already lazy) page; the share actions load when the sheet opens.
 import FindingShare2029 from "../components/experience2029/FindingShare2029.jsx";
 import SectionPulseSlot2029 from "../components/experience2029/SectionPulseSlot2029.jsx";
@@ -1551,7 +1552,7 @@ function NumberPageBody({ resolvedAddress = null }) {
         החישוב זמין למעלה. המקורות, המדיה והקשרים יופיעו כאן כשקריאתם תושלם.
         {materialStatus === "failed" ? <button type="button" className="sod29-action" onClick={() => { NUMBER_PAGE_PROJECTION_CACHE.delete(`${readerIdentity}:${root}`); setProjectionAttempt(n => n + 1); }}>ניסיון נוסף</button> : null}
       </FrameState>
-    </section> : <React.Suspense fallback={<section className="sod29-section"><p role="status">פותח את המקורות והחיבורים…</p></section>}><NumberLivingWorld2029
+    </section> : <React.Suspense fallback={<section className="sod29-section"><WaitingLine>פותח את המקורות והחיבורים…</WaitingLine></section>}><NumberLivingWorld2029
       root={root}
       focusSection={urlFocus.legacySection || null}
       data={data}
@@ -1613,7 +1614,7 @@ function NumberPageBody({ resolvedAddress = null }) {
     /></React.Suspense>}
 
     <div ref={deepSentinelRef} id="number-deep-view" style={{ scrollMarginTop: 100 }}>
-      {deepRequested ? <React.Suspense fallback={<p role="status">פותח את מפת המחקר…</p>}>
+      {deepRequested ? <React.Suspense fallback={<WaitingLine>פותח את מפת המחקר…</WaitingLine>}>
         <NumberDeepView2029 key={root} value={root} enabled model={deepViewModel} relations={relations}
           nodeId={data?.identity?.nodeId} isAdmin={isAdmin} onRazielAction={askRaziel} />
       </React.Suspense> : null}

@@ -20,6 +20,7 @@ import { findUnitConnections, CONNECTION_MODES } from "../../lib/research/unitCo
 import { checkSourceHint, HINT_STATES } from "../../lib/research/postSourceHintCheck2029.js";
 import { nowRowModel } from "../../lib/nowPublications2029.js";
 import { SEMANTIC_LEGEND } from "../../lib/research/postSemanticDesign2029.js";
+import WaitingLine from "../WaitingLine.jsx";
 
 // the whole-unit editor (and its Raziel review) is loaded only when its tab is opened: nothing of it ships in the Post chunk
 const UnitDocumentEditor2029 = lazy(() => import("./UnitDocumentEditor2029.jsx"));
@@ -153,7 +154,7 @@ function ConnectionsTab({ draft, set, postId, postHref, initialQuery, unitNumber
       <button type="button" className="is-primary" onClick={search} disabled={!query.trim() || state.status === "loading"}>חפש</button>
     </div>
     {unitNumbers.length ? <p className="sod29-unit-editor-note">מספרים ביחידה: {unitNumbers.map((n) => <button key={n} type="button" className="sod29-unit-chip" onClick={() => { setQuery(n); }}>{n}</button>)}</p> : null}
-    {state.status === "loading" ? <p role="status">מחפש במערכת…</p> : null}
+    {state.status === "loading" ? <WaitingLine>מחפש במערכת…</WaitingLine> : null}
     {state.data ? <>
       {state.data.errors.length ? <p className="sod29-unit-editor-note">חלק מהמקורות לא נקראו: {state.data.errors.join(", ")}.</p> : null}
       {state.data.results.length === 0 ? <p>לא נמצאו תוצאות.</p> : null}
@@ -199,7 +200,7 @@ function UnitEditorDialog({ unit, postId, postHref, onClose, shell }) {
       </div>
       <div role="tabpanel" className="sod29-unit-editor-body">
         {tab === "message" ? <MessageTab draft={draft} set={set} unitTitle={unitTitle} postId={postId} shell={shell} goConnections={goConnections} /> : null}
-        {tab === "body" && unitDef ? <Suspense fallback={<p role="status">טוען את עורך היחידה…</p>}><UnitDocumentEditor2029 unit={unit} unitDef={unitDef} postId={postId} onPickMessage={(text) => { set({ message: text.slice(0, 400) }); setTab("message"); }} /></Suspense> : null}
+        {tab === "body" && unitDef ? <Suspense fallback={<WaitingLine>טוען את עורך היחידה…</WaitingLine>}><UnitDocumentEditor2029 unit={unit} unitDef={unitDef} postId={postId} onPickMessage={(text) => { set({ message: text.slice(0, 400) }); setTab("message"); }} /></Suspense> : null}
         {tab === "connections" ? <ConnectionsTab draft={draft} set={set} postId={postId} postHref={postHref} initialQuery={pendingQuery} unitNumbers={unitNumbers} /> : null}
         {tab === "design" ? <DesignTab draft={draft} set={set} /> : null}
       </div>

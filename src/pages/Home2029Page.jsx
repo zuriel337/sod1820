@@ -11,6 +11,7 @@ import { useAuth } from "../lib/AuthContext.jsx";
 import { useHomeSurfaceMap2029 } from "../components/experience2029/useHomeSurfaceMap2029.js";
 import { applySeo, PUBLIC_HOME_SEO } from "../lib/seo.js";
 import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
+import WaitingLine from "../components/WaitingLine.jsx";
 const WorldFlightStory2029 = lazy(() => import("../components/research/WorldFlightStory2029.jsx"));
 import "./home-world-story2029.css";
 // Below the opening screen (ZURIEL 17.11.2026, Speed Law): the reality stream, its arrivals list, the mini calculator's methods and the free
@@ -130,7 +131,7 @@ function HomeSystemPulse({ pulse, loading }) {
       <div className="sod29-home-system-pulse-head">
         <div>
           <div className="sod29-kicker">דופק המערכת</div>
-          <strong>בודק מה באמת זז עכשיו…</strong>
+          <WaitingLine as="strong">בודק מה באמת זז עכשיו…</WaitingLine>
         </div>
       </div>
     </section>;
@@ -530,10 +531,10 @@ function HomeBody({ primaryReader = null } = {}) {
     onOpenWorkspace={shell.openWorkspace}
     worldOpen={worldOpen}
     nowHero={!homeState.loading && temporalNow ? <TemporalNowCard item={temporalNow} onOpen={openTemporalNow} /> : null}
-    story={CORE_PUBLIC_LAUNCH_2029 ? null : <Suspense fallback={<section id="home-plane" className="sod29-flight-story is-home is-loading" aria-label="סיפור המטוס נטען"><p role="status">פותח את סיפור המטוס…</p></section>}><WorldFlightStory2029 surface="home" research={research} shell={shell} /></Suspense>}
+    story={CORE_PUBLIC_LAUNCH_2029 ? null : <Suspense fallback={<section id="home-plane" className="sod29-flight-story is-home is-loading" aria-label="סיפור המטוס נטען"><WaitingLine>פותח את סיפור המטוס…</WaitingLine></section>}><WorldFlightStory2029 surface="home" research={research} shell={shell} /></Suspense>}
     elsEntry={<ElsRotatingMatrixCard2029 />}
     arrivals={!worldOpen ? null : <div className="h29-stream">
-      <Suspense fallback={<p className="h29-note h29-stream-pending" role="status">טוען את זרם המציאות…</p>}>
+      <Suspense fallback={<WaitingLine className="h29-note h29-stream-pending">טוען את זרם המציאות…</WaitingLine>}>
         {worldRequested ? <HomeRealityRiver2029 targetImageId={targetImageId} navigationKey={location.key} />
           : <RealityRiver2029 loading follow={<RealityStreamFollow2029 source="home_reality_stream_2029" />} />}
         {!CORE_PUBLIC_LAUNCH_2029 ? <SourceArrivalList2029 surface="home" loading={homeWorldState.loading} limit={4} showNew
@@ -570,7 +571,7 @@ function HomeBody({ primaryReader = null } = {}) {
         <span className="sod29-chip">{homeState.loading ? "בודק…" : temporalNow ? "חיבור חי" : "שקט עכשיו"}</span>
       </div>
 
-      {homeState.loading ? <div className="sod29-home-now-empty">בודק מה באמת התחבר לעת הזאת…</div> : null}
+      {homeState.loading ? <WaitingLine as="div" className="sod29-home-now-empty">בודק מה באמת התחבר לעת הזאת…</WaitingLine> : null}
       {!homeState.loading && temporalNow ? <TemporalNowCard item={temporalNow} onOpen={openTemporalNow} /> : null}
       <ConnectedGoldenStory
         razielLocked={razielLocked}

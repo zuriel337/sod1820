@@ -14,6 +14,7 @@ import { ZVI_SPATIAL_WORLD } from "../lib/research/zviSpatialWorldProjection.js"
 import { worldReturnLinkState } from "../lib/historyEntryMemory2029.js";
 import "../components/experience2029/royal2029.css";
 import "./spatialGematria2029.css";
+import WaitingLine from "../components/WaitingLine.jsx";
 
 const sample = "ישר גדי איזנקוט";
 const methods = ["מסתתר", "רגיל"];
@@ -59,7 +60,7 @@ function Comparison({ expression, method, select }) {
       </button>)}
     </div>
     <div className="sd-stage" aria-live="polite">
-      {!results ? <p role="status">טוען את חישובי הביטוי…</p> : current ?
+      {!results ? <WaitingLine>טוען את חישובי הביטוי…</WaitingLine> : current ?
         <StageOperandContext.Provider value={stageOperandFor2029(expression)}>
           {words.length > 1 && words.every(word => word.subtotal != null) &&
             <div className="sd-sum"><bdi dir="ltr">{words.map(word => word.subtotal).join(" + ")} = {current.trace.result}</bdi></div>}

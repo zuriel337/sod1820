@@ -9,6 +9,7 @@ import { RoyalResearchCalculation, RoyalResearchMark } from "./RoyalResearchText
 import "../experience2029/royal2029.css";
 import "./mapUnitTimeline2029.css";
 import ManagerNote2029 from "./ManagerNote2029.jsx";
+import WaitingLine from "../WaitingLine.jsx";
 
 const timelineHref = mapWorldHref();
 
@@ -120,7 +121,7 @@ export default function MapUnitTimeline2029({ children }) {
       <Link className="r29-btn is-quiet" to="/world"><NavigationIcon2029 name="back" size={18} /> חזרה לעולם</Link></header>
     <p className="sod29-muted">תצוגה בתוך העולם: אותם פוסטים וממצאים, מסודרים לפי יחידות.</p>
     {error ? <p role="status">טעינת היחידות נכשלה. <button className="r29-btn is-quiet" type="button" onClick={() => setAttempt(n => n + 1)}>ניסיון נוסף</button></p>
-      : !entries ? <p role="status">טוען את היחידות…</p>
+      : !entries ? <WaitingLine>טוען את היחידות…</WaitingLine>
       : entries.length === 0 ? <p>אין כרגע יחידות זמינות להצגה.</p>
       : <ol className="map29-series-posts" aria-label="פוסטים בסדרת מפת המציאות">{posts.map(id => {
         const rows = entries.filter(row => row.postId === id);

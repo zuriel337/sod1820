@@ -1,4 +1,5 @@
 import { fullContentCardDateLabel } from "../../lib/research/contentCardDate2029.js";
+import WaitingLine from "../WaitingLine.jsx";
 // Home shares the exact admitted objects and the frame's only rotating ticker.
 import React, { useContext, useState } from "react";
 import { Link } from "react-router-dom";
@@ -83,7 +84,7 @@ export default function DiscoverySection2029() {
             onClick={() => { select(row.id); document.getElementById("discovery-focus")?.scrollIntoView({block:"start"}); }}>←</button>
         </li>)}</ol>
       </section>
-    </div> : feed.loading || feed.siteUpdateSources?.loading ? <p role="status">טוען את הגילויים…</p> : null}
+    </div> : feed.loading || feed.siteUpdateSources?.loading ? <WaitingLine>טוען את הגילויים…</WaitingLine> : null}
     <div className="dt29-history">
       <DiscoveryAxis2029 />
       <details><summary>גילויי הגימטריה של יניב לוי · <GemValue2029 value={776} /> ו־<GemValue2029 value={1335} /></summary>

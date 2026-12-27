@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { readResearchPulse, readAdaptivePulse, recentNumbers2029, pulseLevels2029 } from '../../lib/researchPulse2029.js';
 import './activityPulse2029.css';
+import WaitingLine from '../WaitingLine.jsx';
 
 const count = n => Number.isSafeInteger(n) && n >= 0 ? n.toLocaleString('he-IL') : '—';
 const names = { compute: 'חישובים', search: 'חיפושים יזומים', cross_search: 'חיפושי צופן', save: 'שמירות', start: 'מסעות שהתחילו' };
@@ -23,7 +24,7 @@ export default function ActivityPulse2029({ reader = readResearchPulse, adaptive
     <div className="activity29-head"><strong>במוקד המחקר</strong><div role="group" aria-label="טווח הפעילות">
       {[[24,'יממה'],[168,'שבוע'],[720,'חודש']].map(([h,label]) => <button key={h} type="button" aria-pressed={h===hours} onClick={()=>setSelected(h)}>{label}</button>)}
     </div></div>
-    {state.loading ? <p role="status">בודק את פעילות המחקר…</p>
+    {state.loading ? <WaitingLine>בודק את פעילות המחקר…</WaitingLine>
       : state.failed || !d || d.version!==1 || d.state==='refreshing' ? <p role="status">נתוני הפעילות אינם זמינים כרגע.</p>
       : <>
         {hasCards ? <div className="activity29-cards">

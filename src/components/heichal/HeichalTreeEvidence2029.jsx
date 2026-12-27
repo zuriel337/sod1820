@@ -5,6 +5,7 @@ import { Link, useLocation } from "react-router-dom";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import { NUMBER_PAGE_BASE } from "../../lib/research/numberPageAddress.js";
 import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
+import WaitingLine from "../WaitingLine.jsx";
 
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const SpatialMethodStage2029 = React.lazy(() => import("../gematria2029/SpatialMethodStage2029.jsx"));
@@ -83,7 +84,7 @@ function FindingTreeRelations({ nodeId, retainZviRepeats }) {
   const allowedRelations = state?.data?.graph?.relations?.length;
   return <div>
     {!state?.data ? <button type="button" className="sod29-action" disabled={state?.loading} onClick={open}>קשרים מצומת המספר המתועד</button> : null}
-    {state?.loading ? <p role="status">טוען קשרים מתועדים…</p> : null}
+    {state?.loading ? <WaitingLine>טוען קשרים מתועדים…</WaitingLine> : null}
     {state?.failed ? <p role="status">קריאת הקשרים נכשלה.</p> : null}
     {state && "data" in state && !allowedRelations ? <p role="status">הקורא הציבורי לא החזיר קשרים לצומת בחלון זה.</p> : null}
     {allowedRelations ? <HeichalGraphRelations2029 data={state.data} /> : null}
@@ -107,7 +108,7 @@ function FindingSpatialEvidence({ calculation }) {
     <p><GemExpression2029 phrase={expression} value={value} method={method}>{expression}</GemExpression2029> · {method} · <GemValue2029 value={value} phrase={expression} method={method}>{value}</GemValue2029></p>
     {!state || state.failed ? <button type="button" className="sod29-action" onClick={open}>{state?.failed ? "נסה שוב" : "פתח את המחשת החישוב"}</button> : null}
     {state?.failed ? <p role="status">פירוט החישוב לא נטען.</p> : null}
-    {state && !state.failed ? <React.Suspense fallback={<p role="status">פותח את ההמחשה…</p>}>
+    {state && !state.failed ? <React.Suspense fallback={<WaitingLine>פותח את ההמחשה…</WaitingLine>}>
       <SpatialMethodStage2029 expression={expression} methodKey={method} expectedValue={value} trace={state.trace} loading={state.loading} depth="S2" />
     </React.Suspense> : null}
   </section>;
@@ -122,7 +123,7 @@ export function HeichalSelectedFinding2029({ findingId, onOpen }) {
   const selected = context?.selection;
   if (location.search === "?from=world" && selected?.locator === "world-heichal-" + findingId + "-study") {
     if (loading || !isAdmin || selected.findingId !== findingId || heichalFindingId(context) !== findingId) return null;
-    return <React.Suspense fallback={<p role="status">קורא את הממצא…</p>}>
+    return <React.Suspense fallback={<WaitingLine>קורא את הממצא…</WaitingLine>}>
       <WorldStudy findingId={findingId} selection={selected} />
     </React.Suspense>;
   }
@@ -143,7 +144,7 @@ function PublicSelectedFinding({ findingId, onOpen }) {
   const treeNodeId = finding?.treeMatches?.find(match => match.type === "number" && match.match === "governed_attachment" && uuid.test(match.key))?.key;
   return <section className="sod29-section" aria-label="הממצא שנבחר" data-heichal-finding={findingId}>
     <h3>הממצא שנבחר</h3>
-    {result?.findingId !== findingId ? <p role="status">פותח את הממצא לפי המזהה שלו…</p> : null}
+    {result?.findingId !== findingId ? <WaitingLine>פותח את הממצא לפי המזהה שלו…</WaitingLine> : null}
     {result?.findingId === findingId && !finding ? <p role="status">{result.unavailable ? "הקריאה בקורא הציבורי נכשלה." : "הממצא לא הוחזר מהקורא הציבורי."}</p> : null}
     {finding ? <>
       <p><strong>{finding.statement}</strong></p>

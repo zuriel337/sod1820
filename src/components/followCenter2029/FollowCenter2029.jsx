@@ -4,6 +4,7 @@ import IconTile2029 from "../experience2029/IconTile2029.jsx";
 import { use2029Palette, treatmentVars } from "../../lib/palette2029.js";
 import "../experience2029/royal2029.css";
 import "./followCenter2029.css";
+import WaitingLine from "../WaitingLine.jsx";
 
 // Presentational 2029 personal update center. Everything arrives through the view model and callbacks:
 // there is no store, sender, preference writer or second follow implementation in this file.
@@ -42,7 +43,7 @@ export default function FollowCenter2029({ model, channelPanel = null, returnHre
       </ol>
     </header>
 
-    {principal === "loading" ? <p className="fc-note" role="status">בודק את החשבון…</p> : null}
+    {principal === "loading" ? <WaitingLine className="fc-note">בודק את החשבון…</WaitingLine> : null}
     {guest ? <div className="fc-guest" role="note">
       <div><strong>אתם עוקבים כאורחים</strong>
         <p>המעקב נשמר בזהות האורח במכשיר הזה. הצעד הבא הוא אימות זהות בלבד. ערוץ עדכון נבחר בנפרד, אחרי שמתחברים.</p></div>

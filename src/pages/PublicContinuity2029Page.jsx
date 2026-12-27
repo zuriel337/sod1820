@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import ExternalVideoFacade2029 from "../components/experience2029/ExternalVideoFacade2029.jsx";
+import WaitingLine from "../components/WaitingLine.jsx";
 import { externalVideoLinksFromText } from "../lib/community/messageLinks.js";
 import { Link, Navigate, useLocation, useParams, useSearchParams } from "react-router-dom";
 import Sod2029Shell, { use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
@@ -66,7 +67,7 @@ function StatePanel({ title, children, icon = "help", alert = false }) {
 }
 
 function ReadBoundary({ state, retry, missing, empty, children }) {
-  if (state.status === "loading") return <div className="continuity-loading" role="status" aria-live="polite"><span aria-hidden="true" />טוען את התוכן…</div>;
+  if (state.status === "loading") return <WaitingLine as="div" className="continuity-loading">טוען את התוכן…</WaitingLine>;
   if (state.status === "failed") return <StatePanel title="התוכן לא נטען" alert>
     <p>לא הצלחנו להשלים את הקריאה. אפשר לנסות שוב.</p><button data-action-id="continuity.retry" type="button" className="continuity-action" onClick={retry}>ניסיון נוסף</button>
   </StatePanel>;

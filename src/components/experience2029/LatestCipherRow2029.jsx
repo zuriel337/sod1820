@@ -6,6 +6,7 @@ import { savedMatrixWorkspaceHref } from "../../lib/elsSavedMatrix.js";
 import { CIPHER_ACTIVITY_LABELS, cipherSourceLabel, fetchPublicLibrary2029 } from "../../lib/research/publicLibraryContinuity2029.js";
 import { CipherCardDate2029, CipherCardImage2029, CipherCardTitle2029 } from "./CipherCardDetails2029.jsx";
 import "./latestCipherRow2029.css";
+import WaitingLine from "../WaitingLine.jsx";
 
 const activityPreview = import.meta.env.VITE_ELS_MATRIX_FIRST_REVIEW === "true";
 const unifiedWorkspace = activityPreview || import.meta.env.VITE_ELS_UNIFIED_WORKSPACE === "true";
@@ -42,7 +43,7 @@ export default function LatestCipherRow2029({ compact = false, revision = 0, wor
     if (failed) return <p role="status">הצפנים האחרונים לא נטענו.{" "}
       <button type="button" className="sod29-action" onClick={() => setAttempt(value => value + 1)}>נסו שוב</button>
     </p>;
-    return <p role="status">{items ? "אין צפנים חדשים להצגה." : "טוען את הצפנים האחרונים…"}</p>;
+    return <p role="status">{items ? "אין צפנים חדשים להצגה." : <WaitingLine as="span" role={undefined}>טוען את הצפנים האחרונים…</WaitingLine>}</p>;
   }
   return <ul className={`cipher-latest-list${compact ? " is-compact" : ""}`}>
     {items.map(item => {

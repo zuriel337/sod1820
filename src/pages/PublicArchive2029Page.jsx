@@ -7,6 +7,7 @@ import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
 import { PUBLIC_ARCHIVE_2029, publicArchiveHref2029, readPublicArchive2029 } from "../lib/research/publicArchive2029.js";
 import { readAnonymousSourceRows2029 } from "../lib/readAnonymousSourceRows2029.js";
 import { applySeo } from "../lib/seo.js";
+import WaitingLine from "../components/WaitingLine.jsx";
 
 export default function PublicArchive2029Page() {
   const { pathname, search, hash } = useLocation();
@@ -64,7 +65,7 @@ function ArchiveReader({ search }) {
       </header>
       {failed ? <div className="sod29-section" role="alert"><p>לא ניתן לטעון את האוספים כרגע.</p>
         <button data-action-id="archive.retry" className="sod29-action" onClick={() => { setResult(null); setAttempt(n => n + 1); }}>ניסיון נוסף</button></div>
-        : !data ? <p role="status">טוען אוספים…</p> : <>
+        : !data ? <WaitingLine>טוען אוספים…</WaitingLine> : <>
           {data.selectionNotice && <p className="sod29-section" role="status">{data.selectionNotice}</p>}
           {!data.collections.length && !data.selectionNotice && <p className="sod29-section" role="status">לא נמצא תיעוד בבחירה זו.</p>}
           {data.collections.map(collection => <section key={collection.key} id={`archive-${collection.key}`} className="sod29-section" data-archive-collection={collection.key}>
