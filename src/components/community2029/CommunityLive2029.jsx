@@ -21,7 +21,7 @@ import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import { use2029Palette } from "../../lib/palette2029.js";
 import { attachCommunityPostLinks, COMMUNITY_ARCHIVE_TOTAL, COMMUNITY_PAGE_SIZE, COMMUNITY_SEARCH_MAX_LENGTH, COMMUNITY_SEARCH_MIN_LENGTH, VERIFIED_ARCHIVE_PROFILES, compareCommunityLikedRows, fetchCommunityArchivePage, fetchCommunityAuthorPage, fetchCommunityAuthorSummary, fetchCommunityReply, fetchCommunityReplies, fetchCommunityReplyCounts, fetchCommunityThread, fetchCommunityThreadTotals, fetchLinkedAccountProfiles, legacyLikeCount, normalizeCommunityThreadFocus, publishCommunityMessage, searchCommunityMessages } from "../../lib/community/communityArchive.js";
 import { captureCommunityScrollAnchor, focusCommunityReplyToggle, mergeCommunityRefreshRows, restoreCommunityScrollAnchor, startCommunityRefresh } from "../../lib/community/communityRefresh.js";
-import Sod2029Shell, { FrameState } from "../experience2029/Sod2029Shell.jsx";
+import Sod2029Shell, { FrameState, RoomTitle } from "../experience2029/Sod2029Shell.jsx";
 import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 import CommunityMessageContent, { MessageNumbersText } from "./CommunityMessageContent.jsx";
 import CommunityMessageImages2029 from "./CommunityMessageImages2029.jsx";
@@ -1097,7 +1097,7 @@ export default function CommunityLive2029({ statistics, leadingContent = null, t
       {claimId ? actionsLocked ? <FrameState kind="empty" title="קישור החשבון הישן עדיין אינו זמין"><p>ההודעות הציבוריות נשמרו לקריאה. קישור חשבונות דורש את פעולות החשבון הקיימות ואינו פעיל בגרסה זו.</p><Link to={threadReturnHref}>חזרה לשיחות</Link></FrameState> : <LegacyAccountClaim key={claimId} contributorId={claimId} palette={palette} /> : null}
       {!memberId && !claimId ? <header className="sod29-community-intro sod29-page-intro" data-intro-variant="compact">
         <span className="sod29-community-intro-emblem" aria-hidden="true"><NavigationIcon2029 name="community" size={36} /></span>
-        <h1>צ'אט הקהילה</h1>
+        <RoomTitle help="community"><h1>צ'אט הקהילה</h1></RoomTitle>
         <p>שיחות, שאלות וגילויים, פתוח לכולם.</p>
         <span className="sod29-community-intro-rule" aria-hidden="true" />
         {!hasThreadRequest ? summary : null}

@@ -4,6 +4,7 @@ const { installPublicReadOnlyEgress, disposePublicReadOnlyEgress } = require('./
 
 // ONE page-help action (ZURIEL 26.11.2026): the same label, the same 44px quiet 14px button in the same corner of the page's opening, and the same BEHAVIOUR on every surface:
 // it opens one disclosure over the page, Escape closes it with focus back on the button, and "סגירת ההסבר" does the same. It explains the page, never a finding.
+// Its place since 27.12.2026: beside the name of the room (a single Post and the World keep the corner of their opening).
 const BASE = 'http://127.0.0.1:4173';
 
 const THEMES = ['light', 'parchment', 'dark'];   // the three display themes (themePreset2029.js)
@@ -106,3 +107,21 @@ for (const theme of THEMES) for (const width of [320, 390, 1440]) {
     await assertPageHelp(page, { width });
   });
 }
+
+// One place (ZURIEL 27.12.2026): in every room the "?" stands beside the name of the room, on its left, at its middle, whole on screen.
+for (const width of [320, 390, 1440]) test(`the page help stands beside the name of every room at ${width}px`, async ({ page }) => {
+  // The rooms open, with no data in them: the test is about the place of the mark, and reads nothing live.
+  await page.route('**/rest/v1/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(route.request().url().includes('/site_flags') ? ['lock_els', 'lock_books', 'lock_heichal'].map(key => ({ key, enabled: false })) : []) }));
+  await page.setViewportSize({ width, height: 900 });
+  for (const room of ['/2029/posts', '/2029/gematria', '/code', '/stats', '/books']) {
+    await page.goto(BASE + room, { waitUntil: 'domcontentloaded' });
+    await expect(trigger(page)).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole('button', { name: /מה זה\?/ })).toHaveCount(1);
+    await expect.poll(() => page.evaluate(() => {
+      const mark = document.querySelector('[data-room-help] .sod29-learn-mark-symbol').getBoundingClientRect(), text = document.createRange();
+      text.selectNodeContents(document.querySelector('.room-title h1')); const name = text.getBoundingClientRect();
+      const gap = name.left - mark.right, middle = Math.abs((mark.top + mark.bottom - name.top - name.bottom) / 2);
+      return gap >= 8 && gap <= 16 && middle <= 3 && mark.left >= 0 && document.documentElement.scrollWidth <= document.documentElement.clientWidth ? 'beside' : `gap ${gap} middle ${middle} left ${mark.left}`;
+    }), { message: room }).toBe('beside');
+  }
+});

@@ -37,6 +37,7 @@ export default function Video2029Page() {
   }
   return <Sod2029Shell
     surface="world"
+    help="video"
     symbol={<NavigationIcon2029 name="video" />}
     eyebrow="VIDEO · SOURCE · CONTEXT"
     title={asset?.title || "וידאו · SOD1820"}
