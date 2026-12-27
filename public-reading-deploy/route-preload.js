@@ -26,7 +26,7 @@ export function sodHintLoader2029(w, d, n) {
   wait();
 }
 
-const hintList = hrefs => JSON.stringify(hrefs.map(href => href.endsWith(".css") ? [href, 1] : [href]));
+export const hintList = hrefs => JSON.stringify(hrefs.map(href => href.endsWith(".css") ? [href, 1] : [href]));
 /** Build side: the loader and the given hints (the entry first), in place of their markup links. */
 export function hintLoaderScript2029(hrefs) {
   return `<script>(${sodHintLoader2029.toString()})(window,document,navigator);__sodHints(${hintList(hrefs)})</script>`;

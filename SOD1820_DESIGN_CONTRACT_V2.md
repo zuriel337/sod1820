@@ -996,7 +996,7 @@ ZURIEL, 23.12.2026: «מאשר עקרונית את כיוון הספיר הכה�
 
 ### 14.19 Royal Foundation כברירת מחדל בקוד, מיומנות אחת ושער אחד · Human Gate ZURIEL · 26.12.2026
 
-**סטטוס: PROPOSED.** נכנס לתוקף במיזוג באישור מפורש של ZURIEL. הסעיף מרחיב את §14.17 ואת §14.18 (EXTEND_EXISTING), ואינו חוזה, ספרייה או שער נוסף. החלטות: יומן `75a66f15`, `d0783eb7`.
+**סטטוס: בתוקף** מהמיזוג שאישר ZURIEL ב־26.12.2026 (#1857, יומן `0e0fc977`). המיזוג אינו חיבור של האמנות החדשה לחדר קיים. הסעיף מרחיב את §14.17 ואת §14.18 (EXTEND_EXISTING), ואינו חוזה, ספרייה או שער נוסף. החלטות: יומן `75a66f15`, `d0783eb7`.
 
 ZURIEL: «אני רוצה שהעיצוב המלכותי הפתוח שאישרתי יהיה ברירת המחדל בפועל בקוד, ולא רק בחוזים.» «כל דף חדש חייב לרשת אוטומטית את השפה המלכותית
 המאושרת, כולל טעינה, שגיאות, טפסים, חלוניות וכפתורים.» «אל תגביל את חופש היצירה המלכותי או תחזיר את הקופסאות הישנות.»
@@ -1016,6 +1016,9 @@ ZURIEL: «אני רוצה שהעיצוב המלכותי הפתוח שאישרת�
    תצוגה נרשמת שורת `DESIGN_2029`: רכיבים, כלים, מצבים, מה נבדק ומה לא, ומקור ההחלטה.
 7. **אמנות מתחלפת בלי לגעת בקוד.** תוצר של Product Design נכנס דרך הערכה בלבד, אחרי בדיקת גודל, שקיפות ומשקל (`scripts/royal-art/`). רכיב מבקש
    משבצת ולא קובץ. הסרת הערכה מחזירה את מה שהיה. הכניסה להיכל היא חריג אמנותי מאושר: המקור נשמר, והחלפה נעשית רק אחרי בחירה של ZURIEL.
+8. **רציפות תצוגה בכל הארמון** (ZURIEL, 26.12.2026, יומן `0e0fc977`; נכנס לתוקף במיזוג). בכניסה ישירה מגוגל ובמעבר בין חדרים, הפריים הראשון הוא החדר עצמו:
+   אותו מקום, גודל, צבע ומילים כמו בדף המוכן. אין כיתוב שמתחלף, רקע שמצטרף מאוחר או מסך טעינה מלאכותי, ואין הסתרת תוכן ממנועי חיפוש. המנגנון אחד,
+   ‏`public-reading-deploy/room-opening.js`, והוא מצייר את החדרים האמיתיים בזמן הבנייה. כתובת ציבורית חדשה נרשמת בו או מקבלת סיבה כתובה, והשער הקיים בודק זאת.
 
 ## Naming / product language law — carried from V1 · 11.11.2026
 
@@ -1047,3 +1050,5 @@ Carried from `SOD1820_DESIGN_CONTRACT_V1.md` (§ Naming / product language law) 
 > CHANGE-RECORD: 16.12.2026 · Human Gate ZURIEL · #1746 · Speed Law · הפרדה בין קבלה טכנית לחזותית ושימור כל התוכן וההתנהגויות. נוסח מאושר ברשומה 87a82b07-0978-459e-bd2d-631ec985d6fc.
 
 > CHANGE-RECORD: 21.12.2026 · #337 · Human Gate ZURIEL (כיוון הארמון המלכותי הפתוח, 21.12.2026) · records §14.16 items 1–11 on `main` as approved on 17.12.2026 (from `claude/royal-integration-337-20261217` @19629bbe2, with its §11.8, §14.5, §14.12 and §14.13 markers) to resolve references from the active rules; replaces the unapplied §14.16 items 12–13 with §14.17; adds §14.17 and the [§14.17] markers in §8.1, §14.1, §14.12 item 2 and table D. Takes force with the merge and the DB application of `canonical_ui_components_law` v15 as one package on ZURIEL's exact approval. No other rule changes.
+
+> CHANGE-RECORD: 27.12.2026 · #337 · Human Gate ZURIEL (26.12.2026, journal `0e0fc977`) · adds §14.19 item 8, the first frame of every room is the room itself, and records that §14.19 took effect with the merge of #1857. No other rule of this contract changes. In effect from the merge. Branch `claude/palace-first-frame-all-rooms-337-179831645923198`.

@@ -86,7 +86,9 @@ test("the real zero and an expression with digits keep their own address", async
 
 test("Gallery collection metadata is public without querying a Post or exposing a selected image", async () => {
   const { res, calls } = await run("/gallery");
-  assert.equal(res.code, 200); assert.equal(calls.length, 0);
+  assert.equal(res.code, 200);
+  // The one read is the room's own switch (room-opening.js, foundation 27): a closed room is never drawn. Nothing of the content is read.
+  assert.deepEqual(calls.map(call => `${call.method} ${call.path}`), ["GET /rest/v1/site_flags"]);
   assert.ok(res.body.includes(`rel="canonical" href="${SITE}/gallery"`));
   assert.match(res.body, /<title>.*גלרי/); assert.ok(!res.body.includes("הפוסט לא נמצא"));
   assert.match(res.headers.get("x-robots-tag"), /^index/);
