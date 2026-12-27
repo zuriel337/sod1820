@@ -109,6 +109,20 @@ export function dropUnasked(trees, html) {
     if (!gone) return;
   }
 }
+// Most rules belong to other rooms: a selector that needs a class, an id or an attribute (or its exact value) that no element of the document has matches nothing, and is answered without
+// asking the document (six seconds of eight for every room, 27.12.2026). What stands inside :not(), :is(), :where() and :has() is not needed, so it is not read.
+export function needsOf(selector) {
+  let plain = selector.replace(/\\./g, "?");
+  for (let from; (from = plain.search(/:[\w-]+\(/)) >= 0;) { const open = plain.indexOf("(", from), end = closing(plain, open); if (end < 0) return []; plain = plain.slice(0, from) + plain.slice(end + 1); }
+  if (/[?,]/.test(plain)) return [];
+  const names = [...plain.matchAll(/\[\s*([\w-]+)\s*(?:=\s*(?:"([^"]*)"|'([^']*)'|([\w-]+))\s*(?:i\s*)?\])?/g)].map(([, name, ...said]) => { const value = said.find(one => one !== undefined); return `[${name}${value === undefined ? "" : `=${value}`}`.toLowerCase(); });
+  return [...names, ...[...plain.replace(/\[[^\]]*\]/g, "").matchAll(/([.#])((?:[\w-]|[^\x00-\x7f])+)/g)].map(([, sign, name]) => sign + name)];
+}
+function askable(document) {
+  const has = new Set(), answers = new Map();
+  for (const node of document.querySelectorAll("*")) { for (const name of node.classList) has.add(`.${name}`); if (node.id) has.add(`#${node.id}`); for (const { name, value } of node.attributes) has.add(`[${name.toLowerCase()}`).add(`[${name}=${value}`.toLowerCase()); }
+  return selector => { if (!answers.has(selector)) answers.set(selector, needsOf(selector).every(name => has.has(name)) ? [...document.querySelectorAll(selector)] : []); return answers.get(selector); };
+}
 const RUNTIME = /:(?:focus-visible|focus-within|focus|visited|checked|disabled|placeholder-shown|open|target)(?![\w-])/g;
 const small = text => text.replace(/\s*\n\s*/g, "");
 export function roomCriticalCss({ manifest, output, page, views, loaded, JSDOM, template = "" }) {
@@ -116,9 +130,10 @@ export function roomCriticalCss({ manifest, output, page, views, loaded, JSDOM, 
     const { document } = new JSDOM(`<!doctype html><html lang="he" dir="rtl" data-theme-2029="${preset}" data-experience-2029="royal" data-study="ink" data-home337="short" data-palace337="1"><body><div class="r29-site-backdrop" id="sod29-royal-backdrop"></div><div id="root"></div></body></html>`).window;
     document.getElementById("root").append(...[...tree.childNodes].map(node => document.importNode(node, true))); return document;
   });
+  const asks = documents.map(askable);
   const plainOf = selector => selector.replace(/::[\w-]+(?:\([^)]*\))?/g, "").replace(/:(?:before|after)(?![\w-])/g, "").replace(RUNTIME, "").replace(/:(?:not|is|where)\(\s*(?:,\s*)*\)/g, "").replace(/\(\s*,\s*/g, "(").replace(/,\s*(?=[,)])/g, "").trim().replace(/([>+~\s])$/, "$1*") || "*";
   const found = new Map(), matched = selector => {
-    if (!found.has(selector)) { let answer = null; try { answer = documents.map(document => [...document.querySelectorAll(plainOf(selector))].filter(node => node.closest("#root"))); } catch { /* undecided: kept, and overrules nothing */ } found.set(selector, answer); }
+    if (!found.has(selector)) { let answer = null; try { answer = asks.map(ask => ask(plainOf(selector)).filter(node => node.closest("#root"))); } catch { /* undecided: kept, and overrules nothing */ } found.set(selector, answer); }
     return found.get(selector);
   };
   const seen = new Map(), undecided = new Set();   // what cannot be decided is kept: a few bytes, never a missing rule
@@ -126,12 +141,12 @@ export function roomCriticalCss({ manifest, output, page, views, loaded, JSDOM, 
     if (seen.has(selector)) return seen.get(selector);
     const answer = { room: false, page: false };
     if (!/:(?:hover|active)(?![\w-])/.test(selector)) {
-      try { for (const document of documents) for (const node of document.querySelectorAll(plainOf(selector))) { answer[node.closest("#root") ? "room" : "page"] = true; if (answer.room && answer.page) break; } }
+      try { for (const ask of asks) for (const node of ask(plainOf(selector))) { answer[node.closest("#root") ? "room" : "page"] = true; if (answer.room && answer.page) break; } }
       catch { answer.room = answer.page = true; undecided.add(selector); }
     }
     seen.set(selector, answer); return answer;
   };
-  const same = (before, after) => { try { return documents.every(document => { const a = document.querySelectorAll(plainOf(before)), b = document.querySelectorAll(plainOf(after)); return a.length === b.length && [...a].every((node, at) => node === b[at]); }); } catch { return false; } };
+  const same = (before, after) => { try { return asks.every(ask => { const a = ask(plainOf(before)), b = ask(plainOf(after)); return a.length === b.length && a.every((node, at) => node === b[at]); }); } catch { return false; } };
   let css = "";
   const animations = new Set(), frames = [], unasked = new Set();
   const { linked, files, chunks } = stylesheetsOf(manifest, page, loaded, file => readFileSync(resolve(output, file), "utf8"));

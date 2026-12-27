@@ -157,3 +157,13 @@ test('every room is drawn by an application that has opened no other room, so it
   const source = await read('scripts/render-room-openings.mjs'), loop = source.slice(source.indexOf('for (const room of ROOM_OPENINGS'));
   assert.match(source, /server\.moduleGraph\.invalidateAll\(\); loaded\.clear\(\);/); assert.ok(loop.indexOf('await freshApplication()') > 0 && loop.indexOf('await freshApplication()') < loop.indexOf('await render('));
 });
+
+test('a rule is skipped without asking only when something it plainly needs is missing', async () => {
+  const { needsOf } = await import('../scripts/lib/room-opening-css.mjs');
+  assert.deepEqual(needsOf('#root .a.b>[data-x="y z"] button'), ['[data-x=y z', '#root', '.a', '.b']);
+  assert.deepEqual(needsOf('.a:not(.gone):is(.one,.two):has(>.three)'), ['.a'], 'what stands inside a function may be missing');
+  for (const open of ['.a,.b', '.a\\:b', '*', ':is(.a,.b)']) assert.deepEqual(needsOf(open), [], open);
+  assert.deepEqual(needsOf('[data-at^="/books"] .a'), ['[data-at', '.a'], 'only an exact value is needed as it is written');
+  const source = await read('scripts/render-room-openings.mjs');
+  assert.match(source, /room_openings_failed/); assert.match(source, /room_opening_missing/);
+});

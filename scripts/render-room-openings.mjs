@@ -7,6 +7,8 @@ import { readFile, writeFile, mkdir, rm } from "node:fs/promises";
 import { existsSync, readFileSync } from "node:fs";
 import { basename, resolve, extname } from "node:path";
 import { gzipSync } from "node:zlib";
+import { availableParallelism } from "node:os";
+import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { ROOM_OPENINGS, roomOpeningFragment } from "../public-reading-deploy/room-opening.js";
 import { cleanTree, hideUnsettled, joinTheme, joinWidths, LATE } from "./lib/room-opening-tree.mjs";
@@ -15,6 +17,15 @@ import { roomCriticalCss } from "./lib/room-opening-css.mjs";
 process.env.NODE_ENV = "production";
 const root = resolve(import.meta.dirname, ".."), [output, target, defines = "{}"] = process.argv.slice(2);
 if (!output || !target) throw new Error("usage: render-room-openings.mjs <output> <target> [defines]");
+// The rooms are drawn side by side, one share for each processor: one after another they made every build two and a half minutes longer (27.12.2026).
+if (!process.env.ROOM_ONLY) {
+  await rm(target, { recursive: true, force: true }); await mkdir(target, { recursive: true });
+  const shares = Array.from({ length: Math.min(4, availableParallelism()) }, () => []); ROOM_OPENINGS.forEach(({ name }, at) => shares[at % shares.length].push(name));
+  const ended = await Promise.all(shares.map(names => new Promise((done, fail) => spawn(process.execPath, [import.meta.filename, output, target, defines], { cwd: root, stdio: "inherit", env: { ...process.env, ROOM_ONLY: names.join() } }).on("error", fail).on("exit", done))));
+  if (ended.some(code => code !== 0)) throw new Error(`room_openings_failed:${ended}`);
+  for (const { name } of ROOM_OPENINGS) if (!existsSync(resolve(target, `${name}.html`))) throw new Error(`room_opening_missing:${name}`);
+  process.exit(0);
+}
 const require = createRequire(resolve(root, "package.json")), { JSDOM } = require("jsdom");
 const manifest = JSON.parse(await readFile(resolve(output, ".vite/manifest.json"), "utf8")), template = await readFile(resolve(target, "../2029.html"), "utf8");
 
@@ -55,7 +66,10 @@ const server = await createServer({ root, plugins: [settledGuest], mode: "produc
 const load = path => server.ssrLoadModule(path);
 // Every room starts from an application that has opened no other room: `loaded` then names this room's own code, and a room does not ask for what an earlier one used.
 let App, theme;
+// Code that an earlier draw asked for can still be arriving; it must not be counted as the next room's.
+async function quiet() { for (let size = -1; size !== loaded.size;) { size = loaded.size; await new Promise(next => setTimeout(next, 120)); } }
 async function freshApplication() {
+  await quiet();
   server.moduleGraph.invalidateAll(); loaded.clear();
   App = (await load("/src/App2029.jsx")).default; theme = await load("/src/lib/themePreset2029.js");
   (await load("/src/lib/featureState.js")).learnSiteFlags(Object.fromEntries(FLAGS.map(row => [row.key, row])));
@@ -90,9 +104,11 @@ if (!hebrewFace) throw new Error("room_opening_letters");
 const roomLetters = text => text.replace(/(?<!Sod )\bRubik\b(?! Fallback)/g, "Rubik Room");
 const roomFace = hebrewFace.replace(/font-family:"?Rubik"?;/, 'font-family:"Rubik Room";');
 
-await rm(target, { recursive: true, force: true }); await mkdir(target, { recursive: true });
+await mkdir(target, { recursive: true });
 const report = [];
-for (const room of ROOM_OPENINGS.filter(({ name }) => !process.env.ROOM_ONLY || process.env.ROOM_ONLY.split(",").includes(name))) {
+// The first draw of a process also starts work that belongs to no room (a first visit's feed); it is thrown away, so every room is drawn in the same state.
+await freshApplication(); await render("/contact");
+for (const room of ROOM_OPENINGS.filter(({ name }) => process.env.ROOM_ONLY.split(",").includes(name))) {
   await freshApplication();
   await render(room.path);   // the first render loads the room's code; module start-up must not take part in the comparison below
   const [first, again, wide, wideAgain, light, parchment] = [await render(room.path), await render(room.path, { moment: 1 }), await render(room.path, { width: 1440 }), await render(room.path, { width: 1440, moment: 1 }),
@@ -106,6 +122,7 @@ for (const room of ROOM_OPENINGS.filter(({ name }) => !process.env.ROOM_ONLY || 
   if (room.ground) for (const tree of [first.tree, wide.tree]) tree.querySelector(room.ground).setAttribute("data-ro-ground", "");
   if (room.placed) for (const tree of [first.tree, wide.tree]) for (const node of tree.querySelectorAll(room.placed)) node.setAttribute(LATE, "");
   joinWidths(first.tree, wide.tree);
+  await quiet();
   const { css, pageCss, hints, pictures } = roomCriticalCss({ manifest, output, page: room.page, views, loaded, JSDOM, template });
   const html = roomOpeningFragment({ css: roomLetters(css), pageCss: roomFace + pageCss, hints, pictures, html: roomLetters(builtAddress(first.tree.innerHTML)) });
   await writeFile(resolve(target, `${room.name}.html`), html);
