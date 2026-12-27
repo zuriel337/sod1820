@@ -1,3 +1,4 @@
+import { LOCAL_ONLY } from "./helpers/localNetworkOnly.mjs";
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -52,7 +53,7 @@ function wav() {
 
 test('published source gate compares visible source time and exact transcript, then plays the actual control', async () => {
   const { chromium } = createRequire(import.meta.url)('playwright');
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  const browser = await chromium.launch({ ...LOCAL_ONLY, executablePath: process.env.CHROMIUM_PATH });
   try {
     for (const broken of [false, true]) {
       const page = await browser.newPage();

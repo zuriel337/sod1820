@@ -1,6 +1,7 @@
 // The throwaway PostgreSQL of package 14a, shared by the 14a SQL test and the cloud-journey test (337). Nothing here touches the project database.
 import { readFileSync } from "node:fs";
 import { localPgBin, startLocalPg } from "./els-matrix-reading-durable-jobs-local-pg.mjs";
+import { loadLive } from "../../scripts/live-schema/load.mjs";
 
 export const file = p => readFileSync(new URL("../../" + p, import.meta.url), "utf8");
 // The order of the packet: the station gate first (it depends on the source tables only), then the journeys that call it; back in the opposite order.
@@ -54,6 +55,11 @@ begin
   returning id into v_id;
   return v_id;
 end; $function$;`;
+// The same scenarios against every definition of the live database: LIVE_SCHEMA_DIR names the private folder that scripts/live-schema/index.mjs collected. Three invented people, no live row.
+const LIVE = process.env.LIVE_SCHEMA_DIR;
+const PEOPLE = [[ANNA, "user", "חוקרת אחת", "anna"], [BEN, "user", "חוקר שני", "ben"], [BOSS, "admin", "מנהל", "boss"]].map(([id, role, name, mail]) =>
+  `insert into auth.users(id,email) values('${id}','${mail}@example.invalid'); insert into public.users(id,role,display_name,email) values('${id}','${role}','${name}','${mail}@example.invalid') on conflict(id) do update set role=excluded.role,display_name=excluded.display_name;`).join("\n")
+  + "\ninsert into public.gematria_methods(sort_order,method_key,display_label,category,active,deterministic,version) values(1,'רגיל','רגיל','בסיס',true,true,1);";
 export const MIGRATIONS = ["20260907142000_research_path_foundation_v1", "20260913160507_g2_bedrock_research_path_outcome_envelope_v1", "20260922205800_g3_research_path_resumability_runtime_v1"]
   .map(n => file(`supabase/migrations/${n}.sql`)).join("\n");
 // The research-path part of the live erasure_my_account_prepare_v2, as it stands in the repository.
@@ -65,7 +71,8 @@ export async function lab(run, { apply = APPLY, open = true } = {}) {
   const pg = startLocalPg(bin);
   try {
     const db = await pg.connect();
-    await db.query(FIXTURE); await db.query(MIGRATIONS);
+    if (LIVE) await loadLive(sql => db.query(sql), JSON.parse(readFileSync(`${LIVE}/live-definitions.json`, "utf8"))).then(() => db.query(PEOPLE));
+    else { await db.query(FIXTURE); await db.query(MIGRATIONS); }
     if (apply) await db.query(apply);
     if (apply && open) await db.query("update public.site_flags set enabled=false where key='lock_journeys'");
     // One call as one person, with the real role switch: a missing grant fails here exactly as it would through the API.

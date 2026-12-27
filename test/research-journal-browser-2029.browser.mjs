@@ -2,6 +2,7 @@
 // (a duplicated tab), against the REAL researchSyncRuntime (bundled), talking to a fixture server that is idempotent by batch id and
 // compare-and-set on the revision like production. The browser-level counterpart of src/lib/research/researchJournalRuntime.test.js.
 //   node --test test/research-journal-browser-2029.browser.mjs
+import { LOCAL_ONLY } from "./helpers/localNetworkOnly.mjs";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -44,7 +45,7 @@ async function fixture() {
 }
 async function withBrowser(body) {
   const fx = await fixture();
-  const browser = await pw.chromium.launch({ ...(executablePath ? { executablePath } : {}), headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage', '--no-proxy-server'], env: browserEnv });
+  const browser = await pw.chromium.launch({ ...LOCAL_ONLY, ...(executablePath ? { executablePath } : {}), headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'], env: browserEnv });
   try { const context = await browser.newContext(); await body({ fx, browser, context }); } finally { await browser.close(); await fx.close(); }
 }
 const open = async (context, fx, options) => { const page = await context.newPage(); await page.goto(fx.origin + '/'); await page.evaluate(o => window.H.mount(o), options); await page.waitForTimeout(150); return page; };

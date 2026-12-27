@@ -1,3 +1,4 @@
+import { LOCAL_ONLY } from "./helpers/localNetworkOnly.mjs";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -52,7 +53,7 @@ test('opening the method lens reads once; parent re-renders and the lens\'s own 
     load(id) { if (id === '\0lens-fixture.jsx') return fixture; },
   }] });
   await server.listen();
-  const browser = await chromium.launch({ executablePath, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+  const browser = await chromium.launch({ ...LOCAL_ONLY, executablePath, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
   const origin = `http://127.0.0.1:${server.httpServer.address().port}`;
   const run = async (query, drive) => {
     const page = await browser.newPage({ viewport: { width: 390, height: 800 } });
