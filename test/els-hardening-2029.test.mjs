@@ -1,0 +1,80 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { gunzipSync } from "node:zlib";
+
+const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8");
+const html = read("public/tzofen.html");
+const data = name => html.split('id="' + name + '" type="text/plain">')[1].split("</script>")[0];
+const unpack = name => gunzipSync(Buffer.from(data(name), "base64")).toString();
+const letters = unpack("torah-data"), lengths = data("verse-lens").split(",").map(Number);
+const v = unpack("verse-text").split("\n");
+const cut = (a, b) => {
+  const i = html.indexOf("function " + a + "("), j = html.indexOf(b, i);
+  assert(i > 0 && j > i);
+  return html.slice(i, j);
+};
+const offsets = [0];
+for (const n of lengths) offsets.push(offsets.at(-1) + n);
+const terms = [html.match(/const FIN=.+/)[0], html.match(/const norm=s=>.+/)[0],
+  cut("verseAt", "function locateLetter"), cut("verseWordParity", "function highlightVerseWords"),
+  "return {verseAt, verseWordParity}"];
+const make = rows => Function("T","N","VLENS","VCUM","VTEXT","scopeN",terms.join("\n"))(
+  letters, letters.length, lengths, offsets, rows, () => letters.length);
+const {verseAt, verseWordParity} = make(v);
+const digest = value => createHash("sha256").update(value).digest("hex");
+
+test("canonical edition and whole-token alignment, all verses and endpoints", () => {
+  assert.equal(digest(letters), "0b022e8eef6f9c16a20c3836c11e652e5cac45469016766f7f4fc670c9f84e1b");
+  assert.equal(digest(data("verse-lens")), "19a707b8dad15a11aeffc1f0c41efff0879d0dddc60c507f412d6daa60b9e0df");
+  assert.equal(data("verse-lens"), read("tools/els/data/tk-vlens.txt").trim());
+  // Letter equality alone would miss a shifted word boundary (e.g. Gen 35:22).
+  assert.equal(digest(v.join("\n")), "179cab00fbc5df38cdaf6c2215886f62319659d5199a5ee5bf2850c276cc2e82");
+  assert.match(v[1033], /וישמע ישראל ויהיו/);
+  assert.equal(v.length, 23204);
+  assert.equal(lengths.length, v.length);
+  assert.equal(offsets[5846], 304805);
+  assert.equal(offsets.at(-1), letters.length);
+  for (const [i, row] of v.entries()) {
+    const s = row.replace(/[^א-ת]/gu, "").replace(/[ךםןףץ]/gu, x => "כמנפצ"["ךםןףץ".indexOf(x)]);
+    assert.equal(letters.slice(offsets[i], offsets[i+1]), s, String(i));
+    assert.equal(verseAt(offsets[i]), i);
+    assert.equal(verseAt(offsets[i+1]-1), i);
+    const parity = verseWordParity(i);
+    assert.equal(parity.size, s.length);
+    let pos = offsets[i];
+    for (const [word, text] of row.split(/\s+/u).entries()) {
+      for (const letter of text) {
+        if (/[א-ת]/u.test(letter)) assert.equal(parity.get(pos++), word % 2);
+      }
+    }
+    assert.equal(pos, offsets[i+1]);
+  }
+  assert.equal(verseAt(-1), -1);
+  assert.equal(verseAt(letters.length), -1);
+  assert.equal(make(["ש" + v[0].slice(1)]).verseWordParity(0), null);
+  assert.equal(make([v[0].slice(1)]).verseWordParity(0), null);
+});
+
+test("all canonical reference numbers and offsets including nonconsecutive chapters", () => {
+  const document = {getElementById: name => ({textContent: data(name)})};
+  const native = html.slice(html.indexOf("  const BOOKNM="), html.indexOf("  function verseSpan("));
+  const {index,locate} = Function("document","T","N",native + "\nreturn {index:VREF, locate:locateLetter}")(document,letters,letters.length);
+  const source = JSON.parse(read("public/tanakh-verses.json"));
+  assert.equal(index.length, source.verses.length);
+  for (let i = 0; i < index.length; i++) {
+    const [b,c,n] = source.verses[i];
+    assert.deepEqual(index[i],[b,c,n]);
+    const first = locate(offsets[i]), last = locate(offsets[i+1]-1);
+    assert.equal(first.book, source.books[b]);
+    assert.equal(last.book, source.books[b]);
+    assert.equal(first.chapter,c);
+    assert.equal(last.verse,n);
+    assert.equal(last.chapter,c);
+    assert.equal(first.verse,n);
+    assert.equal(first.offset,0);
+    assert.equal(last.offset,lengths[i]-1);
+  }
+  assert.equal(locate(338080).verse,38);
+});
