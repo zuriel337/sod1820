@@ -69,12 +69,16 @@ const callerOf = headers => {
 
 async function openWorld() {
   // server: what the double was asked; rows: the saved ciphers; budget / down: how the search server behaves right now.
-  const server = { rows: [], saves: [], uploads: [], users: [], budget: Infinity, down: false };
+  const server = { asked: [], rows: [], saves: [], uploads: [], users: [], budget: Infinity, down: false };
   const tool = file('public-reading-deploy/dist/tzofen.html');
   const supabase = ({ url, method, headers, body }) => {
     const uid = callerOf(headers), query = url.searchParams, at = url.pathname;
     if (at === '/functions/v1/els-search-bridge') {
       if (server.down) return { status: 503, body: { error: 'backend_error' } };
+      // As the real server: a page of results is a search and needs a registered account; opening an occurrence does not.
+      const { op } = JSON.parse(body);
+      server.asked.push(`${uid ? 'member' : 'guest'}:${op}`);
+      if (op === 'page' && !uid) return { status: 403, body: { error: 'registered_account_required' } };
       return { body: { result: bridge(JSON.parse(body), server.budget), trace_id: 'local' } };
     }
     if (at.startsWith('/storage/v1/object/') && method !== 'GET') { server.uploads.push(at); return { body: { Key: 'fixture' } }; }
@@ -321,6 +325,31 @@ for (const width of [390, 1440]) {
       await page.context().close();
     });
 
+    await t.test('a guest is asked to sign in, and the word that was typed is searched after that', async () => {
+      server.asked.length = 0;
+      const guest = await world.open(width);
+      const link = guest.locator('[data-action-id="els.signin"]');
+      const back = () => link.getAttribute('href').then(href => new URL(href, ORIGIN).searchParams.get('returnTo'));
+      await go(guest, `/code?q=${encodeURIComponent('תורהקדשה')}`);
+      await link.waitFor();
+      await guest.waitForFunction(() => window.__engine);
+      await search(guest, 'אליהו');
+      await guest.waitForFunction(() => document.activeElement?.dataset.actionId === 'els.signin');
+      await shot(guest, `guest-${width}`);
+      const target = await back();
+      assert.equal(new URL(target, ORIGIN).searchParams.get('q'), 'אליהו');
+      assert.equal(await button(guest, 'חיפוש מתקדם').count(), 0);
+      await noMatrix(guest);
+      assert.deepEqual(server.asked, [], 'no search of a guest leaves the page, not even the word in the address');
+      await guest.context().close();
+
+      const member = await world.open(width, owner);
+      await go(member, target);
+      await engineIs(member, 'ok', 'אליהו');
+      assert.equal(await member.locator('[data-action-id="els.signin"]').count(), 0);
+      await member.context().close();
+    });
+
     let kept, link, shared;
     await t.test('a member saves privately, refreshes and reopens the same matrix', async () => {
       const page = await world.open(width, owner);
@@ -417,6 +446,7 @@ for (const width of [390, 1440]) {
       const opened = await reopened(guest, listed);
       assert.equal(opened.identity.axis.hitId, item.hitId);
       assert.deepEqual(opened, listed);
+      assert.equal(server.asked.includes('guest:page'), false, 'a published cipher opens for a guest without a search');
       await guest.context().close();
     });
 

@@ -499,8 +499,8 @@ function installPublicReadingWorker(policy) {
             || body.term.length > 80)) return denied();
           const key = policy.anonKey || req.headers.get("apikey") || "";
           const token = /^Bearer ([A-Za-z0-9_.-]+)$/i.exec(req.headers.get("Authorization") || "")?.[1];
-          const uid = token && token !== key ? await verifyReadingPrincipal({ token, apiKey: key, signal: req.signal, registeredOnly: registeredRange }) : null;
-          if (registeredRange && !uid) return denied();
+          const uid = token && token !== key ? await verifyReadingPrincipal({ token, apiKey: key, signal: req.signal, registeredOnly: body.op === "page" }) : null;
+          if (body.op === "page" && !uid) return denied(); // a search needs a registered account; verifying a published cipher does not
           if (req.signal.aborted) return denied();
           return readFetch(new Request(url.href, { method: "POST", signal: req.signal,
             headers: { apikey: key, Authorization: "Bearer " + (uid ? token : key), "Content-Type": "application/json" }, body: raw }));

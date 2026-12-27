@@ -37,6 +37,7 @@ const sources = from('src/components/heichal/royal20/Sources.jsx', { page: '/hei
 const question = from('src/components/heichal/royal20/Discovery.jsx', { page: '/heichal' });
 const research = from('src/pages/Heichal2029Page.jsx', { page: '/heichal?workspace=research' });
 const els = from('src/pages/Els2029Page.jsx', { page: '/code' });
+const elsEngine = from('src/components/experience2029/ElsNativeClassic2029.jsx', { page: '/code' });
 const search = from(`${EXPERIENCE}SiteSearch2029.jsx`, { inside: 'search.open' });
 const signin = from('src/components/auth2029/AccountEntry2029.jsx', { page: '/login' });
 const callback = from('src/pages/OAuthCallback2029.jsx', { page: '/auth/callback' });
@@ -218,6 +219,7 @@ export const PAGE_ACTIONS = Object.freeze([
   els('els.confirm', 'כן, נקה הקשר'),
   els('els.new', 'חיפוש חדש'),
   els('els.mine', 'הצפנים שלי'),
+  elsEngine('els.signin', 'התחברו או הירשמו, חינם', 'התחברו או הירשמו, חינם', { opens: 'page' }),
   els('els.publication', 'חזרה לפרטי הצופן', 'חזרה לפרטי הצופן', { opens: 'page' }),
   els('els.layout', 'השוואה לתצוגה הרגילה'),
   els('els.raziel', '✦ רזיאל · נעול', '✦ רזיאל · נעול', closed),
