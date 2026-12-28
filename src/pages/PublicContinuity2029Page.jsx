@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useState } from "react";
 import ExternalVideoFacade2029 from "../components/experience2029/ExternalVideoFacade2029.jsx";
+import WaitingLine from "../components/WaitingLine.jsx";
 import { externalVideoLinksFromText } from "../lib/community/messageLinks.js";
 import { Link, Navigate, useLocation, useParams, useSearchParams } from "react-router-dom";
-import Sod2029Shell, { use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
+import Sod2029Shell, { use2029Shell, RoomTitle } from "../components/experience2029/Sod2029Shell.jsx";
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
 import { applySeo } from "../lib/seo.js";
 import { bilingualDateLabel } from "../lib/relativeTime2029.js";
@@ -51,7 +52,7 @@ function ContentPlane({ kind, title, description, path, state = "ready", noindex
   return <section className="public-continuity-2029" dir="rtl" data-continuity-kind={kind} data-read-state={state} data-state={state}>
     <header className="continuity-heading">
       <span className="continuity-eyebrow">סוד 1820</span>
-      <h1>{title}</h1>
+      <RoomTitle help={{ "/or-geula": "or-geula", "/name": "name" }[location.pathname]}><h1>{title}</h1></RoomTitle>
       {description ? <p>{description}</p> : null}
     </header>
     {children}
@@ -66,7 +67,7 @@ function StatePanel({ title, children, icon = "help", alert = false }) {
 }
 
 function ReadBoundary({ state, retry, missing, empty, children }) {
-  if (state.status === "loading") return <div className="continuity-loading" role="status" aria-live="polite"><span aria-hidden="true" />טוען את התוכן…</div>;
+  if (state.status === "loading") return <WaitingLine as="div" className="continuity-loading">טוען את התוכן…</WaitingLine>;
   if (state.status === "failed") return <StatePanel title="התוכן לא נטען" alert>
     <p>לא הצלחנו להשלים את הקריאה. אפשר לנסות שוב.</p><button data-action-id="continuity.retry" type="button" className="continuity-action" onClick={retry}>ניסיון נוסף</button>
   </StatePanel>;

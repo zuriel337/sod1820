@@ -7,6 +7,7 @@ import { PUBLIC_HISTORY_READING, readPublicHistory2029 } from "../lib/publicHist
 import { applySeo } from "../lib/seo.js";
 import { ResearchText2029 } from "../components/research/ResearchNumbers2029.jsx";
 import CanonicalProgress from "../components/CanonicalProgress.jsx";
+import WaitingLine from "../components/WaitingLine.jsx";
 
 // ציר ההתגלות עומד בראש הדף, ורשימת האירועים הקיימת נשארת שלמה מתחתיו.
 const RevelationPage2029 = React.lazy(() => import("../components/research/RevelationPage2029.jsx"));
@@ -50,7 +51,7 @@ export default function PublicHistory2029Page({ path }) {
   const list = failed ? <div className="sod29-section" role="alert">
     <p>טעינת המקורות נכשלה.</p>
     <button data-action-id="history.retry" className="sod29-action" onClick={() => { setResult(null); setAttempt(n => n + 1); }}>ניסיון נוסף</button>
-  </div> : !data ? <p role="status">טוען מקורות…</p> : <>
+  </div> : !data ? <WaitingLine>טוען מקורות…</WaitingLine> : <>
     {data.notice && <p className="sod29-section" role="status">{data.notice}</p>}
     {empty && !data.notice && <p className="sod29-section" role="status">אין פריטים בבחירה הזו.</p>}
     {data.sections.map(section => <section className="sod29-section" key={section.title}>

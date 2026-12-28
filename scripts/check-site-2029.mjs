@@ -337,6 +337,21 @@ async function hallGuest(browser, devices) {
         assert.ok(words > 80, `the laboratory is almost empty (${words} characters${written ? ' after a word was written' : ''})`);
         console.log(`LAB ${profile} ${lab} ${words} characters${written ? ' after a word was written' : ''}, ${Date.now() - from}ms after the frame was ready`);
       });
+      // A place that was kept while the retired אטב״ח was active (foundation 4). The Hall hands its frame the same words when a kept finding is opened;
+      // the answer must be the site's one active method and its value (352), never the retired one (202). Nothing is saved.
+      await check('kept place', async page => {
+        await page.addInitScript(() => { if (window === top) { window.__siteCheckKept = []; addEventListener('message', event => window.__siteCheckKept.push(event.data)); } });
+        await goto(page, production, '/heichal?lab=gematria');
+        await page.waitForFunction(() => window.__siteCheckKept.some(one => one?.kind === 'v14-return'), null, { timeout });   // the laboratory answered once, so it listens
+        const opened = await page.evaluate(async ([word, locator, limit]) => {
+          const place = () => window.__siteCheckKept.map(one => one?.kind === 'v14-return' && one.point?.context?.selection).find(one => one?.locator === locator);
+          document.querySelector('section.hall-lab iframe').contentWindow.postMessage({ kind: 'royal-subject', alone: true, space: 'letters', word, locator }, '*');
+          for (const until = Date.now() + limit; !place() && Date.now() < until;) await new Promise(done => setTimeout(done, 100));
+          const found = place();
+          return found && { word: found.expression, method: found.method, value: found.resultValue };
+        }, ['משיח', 'heichal/משיח/12/0/all', timeout]);
+        assert.deepEqual(opened, { word: 'משיח', method: 'אטבח_רבנו_חנאל', value: 352 });
+      });
       await check('closed book', async page => {
         await goto(page, production, '/heichal?lab=ahavat');
         await page.getByRole('main').getByRole('heading', { level: 1 }).first().waitFor({ timeout });

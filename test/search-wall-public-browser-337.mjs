@@ -52,7 +52,7 @@ try {
   const holding = (term, value) => sent.filter(([u, b]) => { const all = (() => { try { return decodeURIComponent(u); } catch { return u; } })() + b; return all.includes(term) || new RegExp(`(?<![0-9a-f-])${value}(?![0-9a-f-])`).test(all.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, "")); })
     .map(([u]) => new URL(u).pathname.replace(/^.*\/v1\//, ""));
   const CALC = "#calculator-pro-input", ELS = "input[type=search], .els29-native input[type=text], form input";
-  const SWITCH = ".pr337-switch";
+  const SWITCH = ".private337 [role=switch]";
 
   await page.goto(`${site}/gematria`); await page.locator(CALC).waitFor(); await page.locator(SWITCH).first().waitFor(); await page.waitForTimeout(1500);
   await type1(CALC, "משיח"); await page.waitForTimeout(3500);

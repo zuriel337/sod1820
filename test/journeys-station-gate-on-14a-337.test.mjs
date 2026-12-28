@@ -1,16 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { localPgBin, startLocalPg } from "./helpers/els-matrix-reading-durable-jobs-local-pg.mjs";
+import { startLocalPg } from "./helpers/els-matrix-reading-durable-jobs-local-pg.mjs";
+import { ANNA, FIXTURE, MIGRATIONS, bin } from "./helpers/journeys14aLab2029.mjs";
 
 // The station gate under the journeys packet, end to end, in a REAL throwaway PostgreSQL. Nothing touches the project database.
 // The packet's own fixture and migrations are used. Skipped when a local PostgreSQL is missing. As root initdb refuses, so:
 //   unshare -U --map-user=1000 --map-group=1000 node --test test/journeys-station-gate-on-14a-337.test.mjs
 const at = (p) => new URL("../" + p, import.meta.url);
-const BASE = "supabase/proposed/journeys-14a-337/01-journeys.sql", BASE_TEST = "test/journeys-14a-db-337.test.mjs";
-const bin = localPgBin();
+const BASE = "supabase/proposed/journeys-14a-337/01-journeys.sql";
 const GATE = readFileSync(at("supabase/proposed/journeys-14a-337-station-gate/01-station-gate.sql"), "utf8");
-const ANNA = "11111111-1111-4111-8111-111111111111";
 
 // Source tables the gate reads, with their live column names, only where the packet's fixture has none.
 const SOURCES = `
@@ -25,27 +24,15 @@ insert into public.contributors values ('dana', 'דנה', true, false, false, nu
 insert into public.gematria_methods values ('רגיל', 1, true, true);
 `;
 
-function packet() {
-  const sql = readFileSync(at(BASE), "utf8");
-  const t = readFileSync(at(BASE_TEST), "utf8");
-  // The fixture is a template over the packet's own three users; anything else in it would be a change to look at.
-  const users = JSON.parse(/const \[ANNA, BEN, BOSS\] = (\[[^\]]*\]);/.exec(t)[1]);
-  const fixture = /const FIXTURE = `([\s\S]*?)`;\n/.exec(t)[1].replace(/\$\{(ANNA|BEN|BOSS)\}/g, (_, k) => users[["ANNA", "BEN", "BOSS"].indexOf(k)]);
-  assert.ok(!fixture.includes("${"), "no other placeholder in the fixture");
-  const names = JSON.parse(/const MIGRATIONS = (\[[^\]]*\])/.exec(t)[1]);
-  const migrations = names.map((n) => readFileSync(at(`supabase/migrations/${n}.sql`), "utf8")).join("\n");
-  return { sql, fixture, migrations };
-}
-
 const lit = (v) => v == null ? "null" : typeof v === "object" ? `'${JSON.stringify(v).replaceAll("'", "''")}'::jsonb` : typeof v === "string" ? `'${v.replaceAll("'", "''")}'` : String(v);
 const num = (n) => ({ entity_type: "number", entity_ref: String(n), label_key: `מספר ${n}`, href: `/number/${n}`, station_key: `n-${n}` });
 
 test("station gate on top of 14a: publish waits for the gate, then needs a public source; the public page re-reads it", { skip: bin ? false : "no local PostgreSQL" }, async () => {
-  const { sql, fixture, migrations } = packet();
+  const sql = readFileSync(at(BASE), "utf8");
   const pg = startLocalPg(bin);
   try {
     const db = await pg.connect();
-    await db.query(fixture); await db.query(migrations); await db.query(SOURCES);
+    await db.query(FIXTURE); await db.query(MIGRATIONS); await db.query(SOURCES);
     await db.query(GATE);          // first: it depends only on the source tables
     await db.query(sql);           // then the packet, which calls it
     await db.query("update public.site_flags set enabled=false where key='lock_journeys'");

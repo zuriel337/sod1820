@@ -19,6 +19,7 @@ import { measureSoftOffer, signInStarted } from "../../lib/research/softOffer202
 import "../../pages/auth2029.css";
 import { PUBLIC_LAUNCH_READ_ONLY_PREVIEW } from "../../lib/publicLaunch2029.js";
 import { PUBLIC_READING_RELEASE } from "../../lib/publicReadingRelease2029.js";
+import WaitingLine from "../WaitingLine.jsx";
 
 // Canonical shared entry. Variants change presentation, never enabled providers.
 export default function AccountEntry2029({ returnHref = "/2029", inline = false, variant = "default", initialStep = "email" }) {
@@ -124,7 +125,7 @@ export default function AccountEntry2029({ returnHref = "/2029", inline = false,
   }
   if (PUBLIC_LAUNCH_READ_ONLY_PREVIEW && !PUBLIC_READING_RELEASE) return <section className="sod29-auth-card sod29-account-entry" data-auth-state="acceptance-pending"><h2>החשבון ייפתח בהמשך</h2><p>כרגע אפשר לקרוא ולגלות את התוכן הציבורי. כניסה ופעולות אישיות עדיין אינן זמינות בגרסה זו.</p><Link to={target}><NavigationIcon2029 name="back" size={18} /> חזרה לגלישה</Link></section>;
   return <section className="sod29-auth-card sod29-account-entry" data-auth-state={loading ? "loading" : user ? "signed-in" : "guest"} style={{ "--auth29-danger": palette.dangerText }} aria-labelledby={`${fieldId}-title`}>
-        {loading ? <p role="status">בודקים את החיבור לחשבון…</p> : user ? <>
+        {loading ? <WaitingLine>בודקים את החיבור לחשבון…</WaitingLine> : user ? <>
           {!inline ? <span className="sod29-auth-eyebrow">החשבון מחובר</span> : null}
           <h2 id={`${fieldId}-title`}>שלום, {profile?.display_name || profile?.username || "חבר הקהילה"}</h2>
           {variant === "account" ? <small dir="ltr">{user.email || ""}</small> : null}
@@ -140,7 +141,7 @@ export default function AccountEntry2029({ returnHref = "/2029", inline = false,
           <h2 id={`${fieldId}-title`}>{step === "code" ? "הקוד בדרך אליכם" : step === "password" ? "כניסה עם סיסמה" : step === "reset" ? "שחזור סיסמה" : step === "reset-sent" ? "בדקו את המייל" : "כניסה והרשמה"}</h2>
           <p>{step === "reset-sent" ? <>אם קיים חשבון עם הכתובת <b dir="ltr">{email}</b>, שלחנו אליה קישור לבחירת סיסמה. הקישור חד־פעמי, ורק האחרון שנשלח תקף. פתחו אותו באותו דפדפן ובאותו מכשיר שבהם ביקשתם אותו. לא הגיע? בדקו בספאם, והמתינו כחצי דקה לפני בקשה חוזרת.</> : step === "reset" ? "הזינו את כתובת המייל של החשבון ונשלח אליה קישור לבחירת סיסמה. זה מתאים גם למי שנרשם עם Google ועדיין אין לו סיסמה: זה אותו חשבון, עם אותו אזור אישי ואותה היסטוריה." : step === "code" ? <>שלחנו מייל אל <b dir="ltr">{email}</b>. אם יש בו קוד — הזינו אותו כאן. אם יש בו קישור — לחצו עליו, ותחזרו לאתר מחוברים.</> : step === "password" ? "השתמשו במייל ובסיסמה של החשבון שלכם." : "בחרו כיצד להיכנס לחשבון שלכם."}</p>
           {PUBLIC_READING_RELEASE ? <aside className="sod29-auth-method-note" data-signup-updates-policy="existing-site-default"><strong>הרשמה ועדכוני האתר</strong><p>בהרשמה לחשבון חדש תקבלו גם עדכוני אתר במייל. אפשר להסיר בכל מייל. הסרה קודמת נשמרת. כניסה לחשבון קיים אינה משנה את ההרשמה לעדכונים.</p></aside> : null}
-          {methods.state === "loading" ? <p role="status">טוענים אפשרויות כניסה…</p> : methods.state === "unavailable" ? <div role="alert"><p>לא הצלחנו לטעון את אפשרויות הכניסה.</p><button data-action-id="signin.retry" type="button" className="sod29-auth-secondary" onClick={methods.retry}>נסו שוב</button></div> : null}
+          {methods.state === "loading" ? <WaitingLine>טוענים אפשרויות כניסה…</WaitingLine> : methods.state === "unavailable" ? <div role="alert"><p>לא הצלחנו לטעון את אפשרויות הכניסה.</p><button data-action-id="signin.retry" type="button" className="sod29-auth-secondary" onClick={methods.retry}>נסו שוב</button></div> : null}
           {methods.state === "ready" && methods.email && step !== "reset-sent" ? <form onSubmit={submit} aria-busy={busy}>
             {step !== "code" ? <><label htmlFor={`${fieldId}-email`}>כתובת מייל</label><input data-action-id="signin.email" id={`${fieldId}-email`} name="email" type="email" autoComplete="username" dir="ltr" placeholder="you@example.com" value={email} disabled={busy} required onChange={e => { setEmail(e.target.value); setError(""); }} /></> : null}
             {step === "password" ? <><label htmlFor={`${fieldId}-password`}>סיסמה</label><input data-action-id="signin.password" id={`${fieldId}-password`} name="password" type={showPassword ? "text" : "password"} autoComplete="current-password" dir="ltr" value={password} disabled={busy} required onChange={e => { setPassword(e.target.value); setError(""); }} /><button data-action-id="signin.reveal" type="button" className="sod29-auth-link" aria-pressed={showPassword} disabled={busy} onClick={() => setShowPassword(value => !value)}>{showPassword ? "הסתרת סיסמה" : "הצגת סיסמה"}</button></> : null}

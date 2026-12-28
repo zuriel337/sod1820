@@ -86,6 +86,8 @@ test("the card leads to the number's page and sends nothing", { timeout: 120000 
     await save(page).click(); await offer(page, "participate").waitFor({ timeout: 30000 });
     await act(page, "offer.participate").click(); await offer(page, "participate").waitFor({ state: "detached", timeout: 5000 });
     await page.waitForURL(u => u.pathname.endsWith("/number/207"), { timeout: 15000 });
+    // The event travels on its own request, a moment after the address changed.
+    for (let i = 0; i < 100 && !s.events.some(e => e.includes("soft_offer_accepted")); i++) await page.waitForTimeout(100);
     assert.ok(s.events.some(e => e.includes("soft_offer_accepted") && e.includes("participate")));
     assert.deepEqual(s.writes, []); assert.deepEqual(errors, []);
   } finally { await close(); }

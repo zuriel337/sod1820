@@ -11,7 +11,7 @@ import ShareActions from "../components/ShareActions.jsx";
 import { useAuth } from "../lib/AuthContext.jsx";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
 import { numberReadingReturnHref } from "../lib/research/numberExpressionFocus.js";
-import { publicLaunchActionsLocked } from "../lib/publicLaunch2029.js";
+import { actionAccess2029 } from "../lib/actionAccess2029.js";
 import { canonicalMethodPublicLabel } from "../lib/presentation/canonicalPresentation.js";
 import { applySeo } from "../lib/seo.js";
 import {
@@ -25,6 +25,7 @@ import { COMMUNITY_CALCULATOR_METHODS, communityPairExpression, communityPairMee
 import "../components/experience2029/royal2029.css";
 import "./communityCalculator2029.css";
 import { GemExpression2029, GemValue2029 } from "../components/experience2029/GemOperand2029.jsx";
+import { PrivateSearch } from "../components/gematria2029/CalculatorPrivate337.jsx";
 
 // Speed Law: the save control is a secondary tool; it loads only when a saved entity exists (337, 17.12.2026).
 const PersonalSaveButton2029 = lazy(() => import("../components/userCenter/PersonalSaveButton2029.jsx"));
@@ -243,6 +244,7 @@ function CalculatorExperience({ model, initialState, location }) {
           <div className="sod29-community-calc-input-note"><span>החישוב מתעדכן בזמן ההקלדה</span>
             <button type="button" className="sod29-community-calc-text-button" onClick={() => model.setName1(model.daily.word)}>נסו את המילה ״{model.daily.word}״</button>
           </div>
+          <PrivateSearch />
           {state.name1.trim() && !r1 && <p role="status">הזינו אותיות בעברית כדי לחשב גימטריה.</p>}
         </div>}
         <p className="sod29-community-calc-hook">{COMMUNITY_CALCULATOR_SEO.hook}</p>
@@ -351,7 +353,8 @@ function CalculatorExperience({ model, initialState, location }) {
 export default function CommunityCalculator2029Page() {
   const location = useLocation();
   const initialState = useMemo(() => parseCommunityCalculatorState(location.search), [location.search]);
-  const actionsLocked = publicLaunchActionsLocked(useAuth().isAdmin);
+  // One switch for the page: the short analysis and saving open together.
+  const auth = useAuth(), actionsLocked = ["calculator.assist", "calculator.save"].some(id => !actionAccess2029(id, auth).allowed);
   return <Sod2029Shell surface="community" symbol={<NavigationIcon2029 name="letters" />} title="מחשבון הקהילה" introVariant="none">
     <CommunityCalculatorPage key={location.key} initialState={initialState} passive actionsLocked={actionsLocked} initialShowAll
       renderCalculator={model => <CalculatorExperience model={model} initialState={initialState} location={location} />}

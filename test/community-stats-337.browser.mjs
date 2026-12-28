@@ -1,11 +1,12 @@
 // Run against the locally served, read-only review artifact. No user session.
+import { LOCAL_ONLY } from "./helpers/localNetworkOnly.mjs";
 import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
 import { execFileSync } from "node:child_process";
 import { communityMetrics, communityLifetime } from "../src/lib/community/communityStats2029.js";
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : "playwright");
-const browser = await chromium.launch({ executablePath:process.env.CHROMIUM_PATH, args:["--no-sandbox"] });
+const browser = await chromium.launch({ ...LOCAL_ONLY, executablePath:process.env.CHROMIUM_PATH, args:["--no-sandbox"] });
 try {
   const page = await browser.newPage({ locale:"he-IL", viewport:{width:390,height:844}, hasTouch:true, isMobile:true });
   page.setDefaultTimeout(30000);

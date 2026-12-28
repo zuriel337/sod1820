@@ -28,13 +28,13 @@ test("2 client projection: the Post page hands a decoded title to the SEO owner,
   assert.match(page, /import \{ humanContentTitle, decodePublicEntities \} from "\.\.\/lib\/presentation\/contentTitle\.js"/);
   assert.match(page, /applySeo\(\{\s*\/\/[^\n]*\n\s*title: decodePublicEntities\(projection\.post\.title\),/, "the admitted post title is decoded where the SEO owner is called");
   const { applySeo, composeSeoTitle } = await import("../src/lib/seo.js");
-  assert.equal(composeSeoTitle("העולם · SOD1820"), "העולם · SOD1820", "the site name is still added only once");
+  assert.equal(composeSeoTitle("העולם · סוד 1820"), "העולם · סוד 1820", "the site name is still added only once");
   for (const raw of ["&quot;ציטוט&quot; &#8211; כותרת", "ציטוט &amp;quot;כפול&amp;quot; &#x2013; כותרת"]) {
     pageWith((doc) => {
       const text = decodePublicEntities(raw);
       applySeo({ title: text, description: "תיאור", path: "/post/x", type: "article", publishedTime: "2026-01-01T00:00:00Z" });
       const meta = (k, v) => doc.head.querySelector(`meta[${k}="${v}"]`)?.getAttribute("content");
-      const want = `${text} · SOD1820`;
+      const want = `${text} · סוד 1820`;
       assert.equal(doc.title, want); assert.equal(meta("property", "og:title"), want); assert.equal(meta("name", "twitter:title"), want);
       assert.doesNotMatch(`${doc.title}${meta("property", "og:image:alt")}`, /&(?:quot|amp|#\d+|#x[0-9a-f]+);/i);
       const ld = JSON.parse(doc.getElementById("sod-article-ld").textContent);
@@ -56,7 +56,7 @@ test("3 the shared SEO owner is unchanged (the eager shell budget): no decoder i
   const seo = readFileSync(new URL("../src/lib/seo.js", import.meta.url), "utf8");
   assert.doesNotMatch(seo, /decodePublicEntities|contentTitle/, "seo.js is in the eager graph; importing the decoder there adds an eager file");
   const { applySeo } = await import("../src/lib/seo.js");
-  pageWith((doc) => { applySeo({ title: "AT&T מול 5 > 3", path: "/post/y" }); assert.equal(doc.title, "AT&T מול 5 > 3 · SOD1820"); });
+  pageWith((doc) => { applySeo({ title: "AT&T מול 5 > 3", path: "/post/y" }); assert.equal(doc.title, "AT&T מול 5 > 3 · סוד 1820"); });
 });
 
 test("4 server document: api/og.js decodes known entities in titles before escaping (no hole, no literal entity), and still escapes for the markup", async () => {
@@ -71,7 +71,7 @@ test("4 server document: api/og.js decodes known entities in titles before escap
 });
 
 test("5 community chat: no 'קוד המציאות בזמן אמת' in the SEO title; the interface name stays; one title for browser and server; the brand is not doubled", () => {
-  assert.equal(COMMUNITY_CHAT_SEO_TITLE, "צ׳אט הקהילה — סוד 1820 | כי לה׳ המלוכה");
+  assert.equal(COMMUNITY_CHAT_SEO_TITLE, "צ׳אט הקהילה | סוד 1820 כי לה׳ המלוכה");
   assert.doesNotMatch(COMMUNITY_CHAT_SEO_TITLE, /קוד המציאות|SOD1820/);
   const og = readFileSync(new URL("../api/og.js", import.meta.url), "utf8");
   const page = readFileSync(new URL("../src/components/community2029/CommunityLive2029.jsx", import.meta.url), "utf8");

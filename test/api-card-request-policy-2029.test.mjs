@@ -68,8 +68,9 @@ test("the public wrapper refuses only oversized requests, before the renderer, a
 
 test("phases: the response object arrives long before the body; both are measured", async () => {
   const progress = {};
-  const body = new ReadableStream({ async start(c) { await new Promise((r) => setTimeout(r, 120)); c.enqueue(new Uint8Array(1000)); c.close(); } });
-  const result = await renderWithinDeadline(async () => new Response(body, { status: 200 }), 5000, progress);
+  // The body starts its 120 ms inside the render, as the real renderer does: started before it, a slow first call ate part of them (43 ms on 27.12.2026).
+  const body = () => new ReadableStream({ async start(c) { await new Promise((r) => setTimeout(r, 120)); c.enqueue(new Uint8Array(1000)); c.close(); } });
+  const result = await renderWithinDeadline(async () => new Response(body(), { status: 200 }), 5000, progress);
   assert.equal(result.status, 200);
   assert.ok(progress.bodyMs >= 100, `body complete at ${progress.bodyMs} ms`);
   assert.ok(progress.bodyMs - progress.responseMs >= 80, `response object at ${progress.responseMs} ms, body at ${progress.bodyMs} ms: a 200 object exists before its body`);

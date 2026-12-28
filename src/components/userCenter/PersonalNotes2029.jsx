@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { getCloudNotes, saveCloudNotes } from "../../lib/auth.js";
+import WaitingLine from "../WaitingLine.jsx";
 
 // Existing user_notes capability in the adopted personal-area card/form kit.
 // No global Legacy draft is silently assigned to an account, and no new store.
@@ -38,7 +39,7 @@ export default function PersonalNotes2029({ userId, disabled = false }) {
   return <section className="wp-card" aria-labelledby="personal-notes-title" data-personal-notes="true" aria-busy={state.kind === "loading" || state.kind === "saving"}>
     <h2 id="personal-notes-title" className="wp-h">הפנקס הפרטי שלי</h2>
     <p className="wp-muted">אותו פנקס מהחשבון הקיים. התוכן פרטי ונשמר רק בלחיצה על שמירה.</p>
-    {state.kind === "loading" ? <p role="status">קורא את הפנקס מהחשבון…</p> : state.kind === "failed" ? <div role="alert"><p>לא ניתן לקרוא כרגע את הפנקס. תוכן קיים לא הוחלף בפנקס ריק.</p><button className="wp-btn r29-btn is-quiet" type="button" onClick={()=>setAttempt(x=>x+1)}>ניסיון קריאה נוסף</button></div> : <form onSubmit={save}>
+    {state.kind === "loading" ? <WaitingLine>קורא את הפנקס מהחשבון…</WaitingLine> : state.kind === "failed" ? <div role="alert"><p>לא ניתן לקרוא כרגע את הפנקס. תוכן קיים לא הוחלף בפנקס ריק.</p><button className="wp-btn r29-btn is-quiet" type="button" onClick={()=>setAttempt(x=>x+1)}>ניסיון קריאה נוסף</button></div> : <form onSubmit={save}>
       <label className="wp-muted" htmlFor="personal-notes-content">ההערות שלי</label>
       <textarea id="personal-notes-content" className="wp-input" rows={12} dir="auto" maxLength={30000} disabled={disabled||state.kind === "saving"} value={state.text} onChange={e=>setState(s=>({...s,text:e.target.value,kind:"ready"}))}/>
       <div className="wp-actions r29-btn-group"><button className="wp-btn wp-primary r29-btn is-primary" type="submit" disabled={disabled||pending.current||!dirty}>שמירת הפנקס</button></div>

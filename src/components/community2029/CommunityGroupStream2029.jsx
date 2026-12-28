@@ -12,6 +12,7 @@ import { LAYOUT, SPACE, TYPEFACE } from "../../lib/designTokens.js";
 import "../experience2029/royal2029.css";
 import CommunityStats2029 from "./CommunityStats2029.jsx";
 import "./communityGroupStream2029.css";
+import WaitingLine from "../WaitingLine.jsx";
 
 const clock = new Intl.DateTimeFormat("he-IL", {timeZone:"Asia/Jerusalem", hourCycle:"h23", hour:"2-digit", minute:"2-digit"});
 const symbols = {research:"graph",[REALITY]:"community","torat-haremez":"books", "gilui-yomi":"discovery", "ki-la-hamelucha-gematria":"kingdom"};
@@ -257,7 +258,7 @@ function Stream({hash,pathname,chatHref,statistics}) {
       {!loading && !windowed.failed && !rows.length && !focus && <p>אין הודעות מתאימות בעמודים שנטענו.</p>}
       {windowed.failed && <p role="alert">טעינת אחד המקורות נכשלה. ייתכן שחסרות הודעות.</p>}
       {windowed.blocked && <p>הטעינה נעצרה כדי לשמור על סדר ההודעות.</p>}
-      {loading ? <p role="status">טוען הודעות…</p> : windowed.more.length > 0 &&
+      {loading ? <WaitingLine>טוען הודעות…</WaitingLine> : windowed.more.length > 0 &&
         <button className="r29-btn" onClick={load}>{windowed.failed?"ניסיון נוסף":"טעינת הודעות קודמות"}</button>}
       <small>תצוגה פרטית לקריאה · הודעת מקור אינה ממצא מאומת</small>
     </footer>

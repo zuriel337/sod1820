@@ -18,6 +18,7 @@ import PageEditor from "../features/personalPanels/PageEditor.jsx";
 import MessagesHub from "../features/personalPanels/MessagesHub.jsx";
 import FollowCenterController2029 from "../components/followCenter2029/FollowCenterController2029.jsx";
 import { WriterPersonalLayout2029, WriterPersonalHome2029, WriterPublicPortrait2029, WriterPrivateProgress2029 } from "../components/contributor2029/WriterPersonalViews2029.jsx";
+import WaitingLine from "../components/WaitingLine.jsx";
 
 function useSelf(userId) {
   const [attempt, setAttempt] = useState({ version: 0, background: false });
@@ -143,7 +144,7 @@ function WriterPersonalController2029({ module, user, authLoading }) {
       {selected === "messages" ? <>
         {communityHref ? <a className="wp-link" href={communityHref}>הפעילות הציבורית שלי בקהילה</a> : null}
         {conversation?.state === "not_found" || conversation?.state === "unavailable" ? <p role="status">לא נמצאה שיחה זמינה בכתובת הזאת. מוצגת התיבה האישית.</p> : null}
-        {(sourceWriter || dm) && !conversation ? <p role="status">בודק את השיחה בתיבה שלך…</p> : <MessagesHub key={`${user.id}:${conversation?.counterpart || "inbox"}`} T={T} goto={goto} initialDm={conversation?.counterpart || null} resolveWriterHref={resolveWriterHref}
+        {(sourceWriter || dm) && !conversation ? <WaitingLine>בודק את השיחה בתיבה שלך…</WaitingLine> : <MessagesHub key={`${user.id}:${conversation?.counterpart || "inbox"}`} T={T} goto={goto} initialDm={conversation?.counterpart || null} resolveWriterHref={resolveWriterHref}
           messageNavigation={{ ...personalMessagesState(location.search), returnTo: returnHref,
             onChange: next => navigate(writerPersonalHref("messages", { returnTo: returnHref, ...next }), { replace: true }) }} />}
       </> : null}

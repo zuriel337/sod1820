@@ -2,7 +2,11 @@ import React, {useState} from "react";
 import {useAuth} from "../../lib/AuthContext.jsx";
 import {useResearch} from "../../lib/research/ResearchProvider.jsx";
 import {entityFromPhrase,entityFromNumber} from "../../lib/research/entity.js";
+import {buildCalculatorSavedEntity,matchingSavedCalculatorPhrase} from "../../lib/research/calculatorSavedEntity2029.js";
+import {localMethodVersion} from "../../lib/research/gematriaFindingIdentity.js";
+import {numberCutOrdinals,readNumberCut} from "../../lib/research/numberCutAddress2029.js";
 import {entityIdentity} from "../../lib/research/researchSyncState.js";
+import {useResearchAdd2029} from "../../lib/research/personalSaveIndicator.js";
 import {numberExpressionFocusHref} from "../../lib/research/numberExpressionFocus.js";
 import {personalActionsLocked} from "../../lib/publicLaunch2029.js";
 import {use2029Shell} from "./Sod2029Shell.jsx";
@@ -22,13 +26,17 @@ export default function ResearchActions2029({expression,method,label,result,root
   const valid=result!=null && Number.isSafeInteger(value) && value>0;
   const bare=valid && numberExpressionFocusHref(value);
   const focused=valid && named && numberExpressionFocusHref(value,{expression,method});
+  // The same finding is the same item here, in the calculator, in the Hall and in the books (12.1): expression, method, version and cut.
+  const choice=!given && focused && {expression,methodKey:method,methodLabel:label,resultValue:value,methodVersion:localMethodVersion(method),
+    ...numberCutOrdinals(readNumberCut(/\?[^#]*/.exec(link||"")?.[0]))};
+  const kept=choice && buildCalculatorSavedEntity(choice,matchingSavedCalculatorPhrase(choice,research.saved));
   const finding=given || {
-    ...(named ? entityFromPhrase(expression,value) : entityFromNumber(value)),
+    ...(kept || (named ? entityFromPhrase(expression,value) : entityFromNumber(value))),
     link:link || focused || bare,
-    metadata:{method:named?method:null,value,root:root??value,...(partner?{crossingPartner:partner}:{})}
+    metadata:{...kept?.metadata,method:named?method:null,value,root:root??value,...(partner?{crossingPartner:partner}:{})}
   };
-  const same=row=>entityIdentity(row)===entityIdentity(finding);
-  const inResearch=(research.cart||[]).some(same);
+  const same=row=>entityIdentity(row)===entityIdentity(finding) || Boolean(finding.metadata?.findingId && row?.metadata?.findingId===finding.metadata.findingId);
+  const adding=useResearchAdd2029({research,entity:finding,owner:auth.user?.id,same}), {inResearch}=adding;
   const saved=(research.saved||[]).find(same);
   const pinned=research.isPinned?.(finding.id);
   function act(pin){
@@ -38,8 +46,8 @@ export default function ResearchActions2029({expression,method,label,result,root
       return;
     }
     // Research and pin belong to every signed-in member, on every page (53c696ac, decision 2); the provider admits the action.
-    const ok=pin?research.togglePin?.(finding):research.addToResearch?.(finding);
-    inform(ok?(pin?(pinned?"ההצמדה הוסרה":"הוצמד"):"נוסף למחקר"):"הפעולה לא בוצעה. נסו שוב.");
+    if(!pin){inform("");adding.add();return;}
+    inform(research.togglePin?.(finding)?(pinned?"ההצמדה הוסרה":"הוצמד"):"הפעולה לא בוצעה. נסו שוב.");
   }
   const simple={option:"המספר בלבד",url:"https://sod1820.co.il"+bare,title:String(value)};
   const detail={option:"השם והתוצאה",url:"https://sod1820.co.il"+focused,
@@ -49,8 +57,8 @@ export default function ResearchActions2029({expression,method,label,result,root
   if(!valid && !given)return <div className="research337" role="status"><small>ממתינים לתוצאת החישוב…</small></div>;
   return <div className="research337" data-keeps={given?"thing":undefined} role="group" aria-label="פעולות מחקר" dir="rtl">
     <PersonalSaveButton2029 royal compact entity={finding}/>
-    <button type="button" aria-pressed={inResearch} disabled={inResearch} onClick={()=>act(false)}>
-      <NavigationIcon2029 name="research" size={19}/>{inResearch?"במחקר":"למחקר"}
+    <button type="button" aria-pressed={inResearch} disabled={inResearch&&!adding.failed} onClick={()=>act(false)}>
+      <NavigationIcon2029 name="research" size={19}/>{inResearch&&!adding.failed?"במחקר":"למחקר"}
     </button>
     <button type="button" aria-pressed={!!pinned} onClick={()=>act(true)}>
       <svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" strokeWidth="1.6" fill="none" aria-hidden="true"><path d="M8 3h8l-1 7 4 5H5l4-5zM12 15v7"/></svg>{pinned?"מוצמד":"הצמדה"}
@@ -62,6 +70,6 @@ export default function ResearchActions2029({expression,method,label,result,root
     </>}
     {partial && <small>השמירה משחזרת את הביטוי והשיטה בלבד. החתך נשמר בחזרה באותו מסע.</small>}
     {saved && named && !given && saved.metadata?.method!==method && <small>הביטוי כבר בשמורים. השיטה הנוכחית לא אומתה בשמירה.</small>}
-    {feedback && <small role="status">{feedback}</small>}
+    {(feedback||adding.notice) && <small role="status" data-research-add={adding.phase}>{feedback||adding.notice}</small>}
   </div>;
 }

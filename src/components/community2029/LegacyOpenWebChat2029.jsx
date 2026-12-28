@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { PUBLIC_READING_PRODUCTION_ARTIFACT } from "../../lib/publicReadingRelease2029.js";
+import { actionAccess2029 } from "../../lib/actionAccess2029.js";
 import { publicLaunchActionsLocked } from "../../lib/publicLaunch2029.js";
 import { useOpenWeb } from "../../lib/openweb.js";
 import "./legacyOpenWebChat2029.css";
@@ -20,7 +21,7 @@ function wantsHistoryNow() {
 }
 
 export default function LegacyOpenWebChat2029() {
-  const actionsLocked = publicLaunchActionsLocked(useAuth().isAdmin);
+  const actionsLocked = !actionAccess2029("community.archive", useAuth()).allowed;
   const location = useLocation();
   const sectionRef = useRef(null);
   const hostRef = useRef(null);

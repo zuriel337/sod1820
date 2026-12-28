@@ -22,6 +22,7 @@ import { registerStorySpec2029 } from "../../lib/publicReadingStorySpec2029.js";
 import SeriesBell2029 from "./SeriesBell2029.jsx";
 import "./royal2029.css";
 import "./dimensionFive2029.css";
+import WaitingLine from "../WaitingLine.jsx";
 
 export const D5_SERIES_KEY = "dimension-five";
 export const D5_ROW_LIMIT = 12;   // the old rail: the newest 16, drafts and forum Posts dropped, 12 shown
@@ -114,7 +115,7 @@ export default function DimensionFiveRow2029({ surface = "footer", exclude = nul
     <ul className="d5r29-row">
       {state.loading
         ? Array.from({ length: 6 }, (_, i) => <li key={i} className="d5r29-card is-skel" aria-hidden={i ? "true" : undefined}>
-          <span className="d5r29-media" />{i === 0 ? <span className="d5r29-status" role="status">טוען את סרטוני מימד חמש…</span> : null}</li>)
+          <span className="d5r29-media" />{i === 0 ? <WaitingLine as="span" className="d5r29-status">טוען את סרטוני מימד חמש…</WaitingLine> : null}</li>)
         : state.items.map((item, index) => <li key={item.id} className="d5r29-card" data-story-index={index}>
           <a href={item.href} onClick={event => openAt(event, index)} data-dimension-five-card={item.id}>
             <span className="d5r29-media">
@@ -151,8 +152,8 @@ function shelf337({n,h,y,stars337,tab337,reload337,open,viewer,close,spec}){
  return many('section',{ref:h,className:'space337','aria-label':spec.label,'data-dimension-five-row':n.loading?'loading':'ready',children:[
   many('header',{className:'head337',children:[make('h2',{children:spec.label}),make(Link,{to:y,children:'לסדרה המלאה ←'})]}),
   many('div',{className:'tabs337',children:[tab(false,'האחרונים'),star&&tab(true,star.label),make(SeriesBell2029,{seriesKey:D5_SERIES_KEY,label:spec.label,source:'home_dimension_five_2029'})]}),
-  n.loading?make('p',{role:'status',children:'הפרקים בטעינה…'}):episodes.length?make('ul',{className:'episodes337',tabIndex:0,'aria-label':stars337?star.label:spec.label,children:episodes}):!n.failed&&make('p',{role:'status',children:'אין כרגע פרקים להצגה'}),
+  n.loading?make(WaitingLine,{children:'הפרקים בטעינה…'}):episodes.length?make('ul',{className:'episodes337',tabIndex:0,'aria-label':stars337?star.label:spec.label,children:episodes}):!n.failed&&make('p',{role:'status',children:'אין כרגע פרקים להצגה'}),
   n.failed&&make('button',{type:'button',onClick:()=>reload337(x=>x+1),children:'טעינת הפרקים מחדש'}),
-  viewer&&make(React.Suspense,{fallback:make('p',{role:'status',children:'הנגן בטעינה…'}),children:make(FeedLazy,{items:n.items,startIndex:viewer.index,onClose:()=>close(null),surface:'home'})})
+  viewer&&make(React.Suspense,{fallback:make(WaitingLine,{children:'הנגן בטעינה…'}),children:make(FeedLazy,{items:n.items,startIndex:viewer.index,onClose:()=>close(null),surface:'home'})})
  ]});
 }

@@ -111,17 +111,26 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           node --input-type=module <<'JS'
-          import { speedImpact } from './scripts/closure-gate-2029.mjs';
-          import { readFileSync } from 'node:fs';
+          import { speedImpact, designImpact } from './scripts/closure-gate-2029.mjs';
+          import { approvedDesigns } from './scripts/lib/royalSurfaceRules2029.mjs';
+          import { existsSync, readFileSync } from 'node:fs';
           import { execFileSync } from 'node:child_process';
           const pr = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH)).pull_request;
           const files = execFileSync('git', ['diff','--name-only','--no-renames','-z',pr.base.sha,'HEAD'], {encoding:'utf8'}).split('\0').filter(Boolean);
           speedImpact(files, pr.body);
+          const added = execFileSync('git', ['diff','--name-only','--diff-filter=A','-M','-z',pr.base.sha,'HEAD'], {encoding:'utf8'}).split('\0').filter(Boolean);
+          const read = files.filter(f => /^src\/.*\.(css|jsx)$/.test(f) && existsSync(f)).map(path => ({ path, after: readFileSync(path, 'utf8') }));
+          designImpact(files, pr.body, { added, approved: approvedDesigns(read) });
           JS
+      - name: Royal surface - a new screen is royal and an existing one never becomes more generic (Design V2 14.19, same scan as the design families)
+        if: github.event_name == 'pull_request'
+        run: node scripts/report-design-families-2029.mjs --check --base=${{ github.event.pull_request.base.sha }}
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
       - name: Production build
         run: npm run build
+      - name: The door to production (a local test or script may read the live project and never write to it or start research there without an approval; the site's own servers are not touched)
+        run: node --test test/production-door-337.test.mjs
       - name: Realtime entry split (the deferred Realtime/Phoenix chunk is not in the 2029 entry; browser use of the SDK stays inside the checked subset)
         run: node --test test/realtime-entry-split-2029.test.mjs
       - name: Storage boundary (the real Storage client is not in the 2029 entry and loads on the first upload; getPublicUrl gives the real client's address; the app stays inside the checked subset)
@@ -200,12 +209,18 @@ jobs:
       - name: G1 capability sources, generated actions and existing surface regressions
         run: |
           node --test test/frame-action-identity-2029.test.mjs test/page-action-identity-2029.test.mjs test/one-search-337.test.mjs test/owner-name-337.test.mjs test/royal-palace-default-2029.test.mjs test/site-action-routes-2029.test.mjs test/site-e2e-map.test.mjs test/els-capability-register.test.mjs test/system-self-model-2029.test.mjs test/site-link-registry.test.mjs test/raziel-site-links.test.mjs test/world-group-source-link-privacy.test.mjs test/community-calculator-continuity-2029.test.mjs test/discovery-center-2029.test.mjs test/writer-discovery-continuity-2029.test.mjs
+      - name: Live server source (every live function has a recorded source; a function pinned to a commit is compared with the exact bytes of that commit)
+        run: |
+          git fetch --no-tags --depth=1 origin $(node -p "Object.values(JSON.parse(require('fs').readFileSync('docs/reviews/live-server-source-337-20261223/live-functions.json')).pinned_sources).flatMap(s => [s.commit, s.rollback.commit]).join(' ')")
+          node --test test/live-server-source-2029.test.mjs
       - name: Server document metadata parity (crawler, AI and social documents for public routes, including the Beit Midrash learning area)
         run: node scripts/test-2029-server-seo-ai-parity.mjs
       - name: Beit Midrash strips move only themselves, never the page
         run: node --test test/beit-midrash-rail-no-page-scroll-2029.test.mjs
       - name: Design language, one Royal family (the button family is a ratchet; the other families are a warning scan that reports candidates and never fails on counts) and the Post follow panel
         run: node --test test/button-family-guard-2029.test.mjs test/design-family-warn-2029.test.mjs test/post-follow-panel-2029.test.mjs test/royal-sheet-2029.test.mjs test/post-connections-page-help-2029.test.mjs test/post-graph-connections-2029.test.mjs test/design-contract-v2-typography.test.mjs test/research-save-storage-faults-2029.test.mjs test/personal-attention-badge-2029.test.mjs
+      - name: Royal Foundation - approved rooms keep their look, the art is replaced in one place and worn only where it was approved, a new address starts royal, and a room is itself from the first frame
+        run: node --test test/royal-art-kit-337.test.mjs test/royal-legibility-337.test.mjs test/royal-surface-gate-337.test.mjs test/royal-foundation-registry-337.test.mjs test/plan-foundations-337.test.mjs test/room-opening-337.test.mjs test/room-help-337.test.mjs test/room-standards.test.mjs test/waiting-line-337.test.mjs
       - name: Production service worker contract (native public images and renditions; private reads and writes stay wrapped) and personal continuity with the installed-app metadata of the same artifact
         run: |
           node scripts/build-public-reading-production.mjs
@@ -272,6 +287,8 @@ jobs:
       # Analytics measurement contracts. All three ran in no workflow. They read only repository files and evaluate the emitted worker and the route effects in a VM
       # (no network, no browser). public-reading-observability had silently stopped running: its end marker had been deleted from src/App2029.jsx, the slice
       # then included `export default` and the route-effects proof failed with "module is not defined". Repaired in the same change.
+      - name: The joints of the 13 G4 scenarios, and that the index names real tests (337)
+        run: node --test test/g4-joints-337.test.mjs
       - name: Analytics measurement contracts (public GA4 transport and labels, anonymous RUM family, the route effects that start them, one-tree analytics contract)
         run: >
           node --test
@@ -500,6 +517,7 @@ jobs:
           test/reading-flow-restore-2029.test.mjs
           test/home-route-preload-2029.test.mjs
           test/stats-no-jump-2029.test.mjs
+          test/stats-royal-337.test.mjs
           test/stats-recent-meter-2029.test.mjs
           test/home-pinned-lead-early-2029.test.mjs
           src/lib/research/publicLibraryContinuity2029.test.js
@@ -612,6 +630,9 @@ jobs:
           else
             node scripts/select-checks-2029.mjs
           fi
+      - name: Live database definitions against the source files (the index matches the files and holds nothing private; an empty local PostgreSQL takes the definitions, and a way back returns to the same state)
+        run: node --test test/live-schema.test.mjs
+        if: steps.select.outputs.sql == 'true'
       - name: DEF-001, DEF-001b, DEF-004 and DEF-005 SQL regression (anon and authenticated cannot read e-mail addresses or visitor ids; proposed Storage policies and RPC grants behave as specified)
         run: bash scripts/run-def001-sql-test.sh
         if: steps.select.outputs.sql == 'true'
@@ -718,7 +739,7 @@ jobs:
         # Without --no-package-lock: the lockfile keeps every installed dependency at its locked version. With it, npm re-resolved ~40
         # packages (vite 8.3.0 -> 8.3.8) and the rebuild below was no longer the artifact that ships (the release shell budget caught it).
         run: |
-          npm install --no-save --no-audit --no-fund @playwright/test@1.55.0
+          npm install --no-save --no-audit --no-fund @playwright/test@1.55.0 axe-core@4.10.3
           # Refresh the apt index first: a stale runner image index 404s on superseded security packages (libasound2t64) during --with-deps.
           # Same browser version, same tests; only the package list is refreshed.
           sudo apt-get update
@@ -726,6 +747,9 @@ jobs:
         if: steps.select.outputs.heavy == 'true'
       - name: Gematria method structure fits the card at 320-430px (no clipped equation, scrollable past the bar)
         run: node --test test/method-structure-fit-2029.browser.mjs
+        if: steps.select.outputs.heavy == 'true'
+      - name: A new page of plain elements is royal at two widths and in three themes, and an address that is not connected is not touched
+        run: node --test test/royal-trial-page-337.browser.mjs
         if: steps.select.outputs.heavy == 'true'
       - name: Meta Pixel and AdSense (real CSP header + real worker), bots excluded
         run: node --test test/marketing-browser-2029.browser.mjs
@@ -747,6 +771,18 @@ jobs:
       # Every displayed gematria is two controls (ZURIEL 7.12.2026): in a Post the expression and the number open the Number window with the stated method, and closing returns to the reading place (real Chromium, no network).
       - name: Gematria expression and number open the Number window, keep the stated method and return to the reading place
         run: node --test test/gematria-clickable-browser-2029.browser.mjs
+        if: steps.select.outputs.heavy == 'true'
+      - name: Every room is itself from the first frame, at two widths and in two lights; an early press and typed words are kept (foundation 27)
+        run: node --test test/room-opening-337.browser.mjs
+        if: steps.select.outputs.heavy == 'true'
+      - name: No room gains an accessibility fault that axe can measure, at two widths and in the three lights (foundation 15)
+        run: node --test test/rooms-accessibility-337.browser.mjs
+        if: steps.select.outputs.heavy == 'true'
+      - name: Every dialog behaves the same way - focus moves in, stays and returns, Escape closes the newest one, the page behind is held (foundation 15)
+        run: node --test test/one-dialog-337.browser.mjs
+        if: steps.select.outputs.heavy == 'true'
+      - name: The palace as one system - a general outage claims nothing false, the reader recovers in place, and one walk through the rooms returns the same way (gate G4)
+        run: node --test test/palace-one-system-337.browser.mjs
         if: steps.select.outputs.heavy == 'true'
 
   auth-browser-acceptance-2029:
@@ -822,44 +858,32 @@ jobs:
       - name: Accepted Community behavior survives release (real artifact, worker and reader; guest/member/admin on mobile/desktop)
         run: node --test test/community-behavior-continuity-2029.browser.mjs
         if: steps.select.outputs.heavy == 'true'
-      - name: Combined pending release (theme glyph, responsive Home media, late Community updates; real worker and CSP, isolated)
-        run: node --test test/pending-release-20261119.browser.mjs
+      # Two steps that ran one after another, side by side for the same reason as the steps below: on 28.12.2026 a run of main reached the job's own
+      # 15 minutes with every finished test passing. The same files and the same tests; the time limit is unchanged.
+      #  · Every action of the palace frame and of the pages is found by its fixed identity, and every control has a name of its own
+      #  · One search - the header, the Home and the Hall give the same results, and a closed area is offered in none (package 17)
+      - name: Fixed action identities and one search, side by side (real artifact and worker)
+        run: node --test --test-concurrency=2 test/page-action-identity-2029.browser.mjs test/frame-action-identity-2029.browser.mjs test/one-search-337.browser.mjs test/owner-name-337.browser.mjs
         if: steps.select.outputs.heavy == 'true'
-      - name: Every action of the palace frame and of the pages is found by its fixed identity, and every control has a name of its own
-        run: node --test --test-concurrency=1 test/frame-action-identity-2029.browser.mjs test/page-action-identity-2029.browser.mjs
+      # Seven steps that ran one after another; they share nothing (each file has its own fixture, port and browser), so they run beside each other.
+      # The job had reached its own 15 minutes on runs where every test passed. The same files and the same tests; the time limit is unchanged.
+      #  · Community chat keeps one emblem under the shared frame intro (real artifact, mobile/desktop)
+      #  · Public Post at its original address reads its source while the page code downloads (real worker, request order)
+      #  · Community dislikes beside likes (guest and member, mobile and desktop; real artifact and worker)
+      #  · Community action row — one open action language in a message and in a reply (no boxes, one line, likers beside the thumb or on their own thin line; three palettes; real artifact and worker)
+      #  · Community pictures shown by default (centered, whole, enlarge, real files in three palettes with likes and layout shift; real artifact and worker)
+      #  · Community calculator page for Google (Royal layer, every method open as the classic grid, explanation and questions visible, one H1; phone and desktop; real artifact and worker)
+      #  · Guest updates invitation on public pages and original Post addresses (real artifact; no subscriptions)
+      - name: Community, public Post address and guest invitation, side by side (real artifact and worker)
+        run: node --test --test-concurrency=3 test/community-single-emblem-2029.browser.mjs test/post-root-address-early-read-20261115.browser.mjs test/community-dislike-20261115.browser.mjs test/community-action-row-20261210.browser.mjs test/community-message-images-20261210.browser.mjs test/community-images-acceptance-20261210.browser.mjs test/community-calculator-google-royal-20261116.browser.mjs test/guest-newsletter-restoration-20261115.browser.mjs
         if: steps.select.outputs.heavy == 'true'
-      - name: One search - the header, the Home and the Hall give the same results, and a closed area is offered in none (package 17)
-        run: node --test test/one-search-337.browser.mjs test/owner-name-337.browser.mjs
-        if: steps.select.outputs.heavy == 'true'
-      - name: Community chat keeps one emblem under the shared frame intro (real artifact, mobile/desktop)
-        run: node --test test/community-single-emblem-2029.browser.mjs
-        if: steps.select.outputs.heavy == 'true'
-      - name: Public Post at its original address reads its source while the page code downloads (real worker, request order)
-        run: node --test test/post-root-address-early-read-20261115.browser.mjs
-        if: steps.select.outputs.heavy == 'true'
-      - name: Community dislikes beside likes (guest and member, mobile and desktop; real artifact and worker)
-        run: node --test test/community-dislike-20261115.browser.mjs
-        if: steps.select.outputs.heavy == 'true'
-      - name: Community action row — one open action language in a message and in a reply (no boxes, one line, likers beside the thumb or on their own thin line; three palettes; real artifact and worker)
-        run: node --test test/community-action-row-20261210.browser.mjs
-        if: steps.select.outputs.heavy == 'true'
-      - name: Community pictures shown by default (centered, whole, enlarge, real files in three palettes with likes and layout shift; real artifact and worker)
-        run: node --test test/community-message-images-20261210.browser.mjs test/community-images-acceptance-20261210.browser.mjs
-        if: steps.select.outputs.heavy == 'true'
-      - name: Community calculator page for Google (Royal layer, every method open as the classic grid, explanation and questions visible, one H1; phone and desktop; real artifact and worker)
-        run: node --test test/community-calculator-google-royal-20261116.browser.mjs
-        if: steps.select.outputs.heavy == 'true'
-      - name: Guest updates invitation on public pages and original Post addresses (real artifact; no subscriptions)
-        run: node --test test/guest-newsletter-restoration-20261115.browser.mjs
-        if: steps.select.outputs.heavy == 'true'
-      # Shell budget 16.11.2026: the personal panel and the Storage client load on demand. Both prove the first opening / first upload, a failed
-      # download (one automatic reload of the same address by the existing chunk recovery, nothing sent during the failure) and a second failure
-      # in the same build (no reload loop, a visible state, the person's reload recovers).
-      - name: Personal panel loads when it opens (live loading state; a failed download recovers; never a blank page; real artifact and worker)
-        run: node --test --test-concurrency=1 test/personal-panel-lazy-recovery-2029.browser.mjs
-        if: steps.select.outputs.heavy == 'true'
-      - name: First upload loads the Storage client (Community attachment with the member's own session; a failed download sends nothing and recovers with the draft; real artifact and worker)
-        run: node --test --test-concurrency=1 test/community-first-upload-lazy-storage-2029.browser.mjs
+      # The same for these three. The personal panel and the Storage client load on demand (shell budget 16.11.2026): both prove the first opening or
+      # upload, a failed download (one automatic reload of the same address, nothing sent during the failure) and a second failure in the same build.
+      #  · Combined pending release (theme glyph, responsive Home media, late Community updates; real worker and CSP, isolated)
+      #  · Personal panel loads when it opens (live loading state; a failed download recovers; never a blank page; real artifact and worker)
+      #  · First upload loads the Storage client (Community attachment with the member's own session; a failed download sends nothing and recovers with the draft; real artifact and worker)
+      - name: Pending release, personal panel and first upload, side by side (real artifact and worker)
+        run: node --test --test-concurrency=3 test/pending-release-20261119.browser.mjs test/personal-panel-lazy-recovery-2029.browser.mjs test/community-first-upload-lazy-storage-2029.browser.mjs
         if: steps.select.outputs.heavy == 'true'
       # OLD_POST_ARTICLE_FIRST (ZURIEL 16.11.2026): an imported Post on the proven list carries its article in the first document (the real server
       # function and jsdom); the page adopts the same nodes; the reader's paragraph and a named anchor stay; a changed article is replaced once;

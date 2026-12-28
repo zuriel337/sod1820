@@ -2,6 +2,7 @@ import React, { useEffect, useId, useRef, useState } from "react";
 import { use2029Palette } from "../../lib/palette2029.js";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import "./contributorPublicExtras2029.css";
+import WaitingLine from "../WaitingLine.jsx";
 
 const MESSAGE_MAX = 4000;
 const safeUrl = (url) => typeof url === "string" && (/^\/(?!\/)/.test(url) || /^https:\/\//i.test(url)) ? url : "";
@@ -34,7 +35,7 @@ export function ContributorOverview2029({ overview }) {
   const rows = [["נרשם לאתר", joined, joined ? tenure : ""], ["הדף פעיל מאז", since && since !== joined ? since : "", ""], ["חיבור אחרון", lastSeenText, ""]].filter(([, value]) => value);
   return <section className="cx-overview" style={tokens(P)} aria-labelledby="cx-overview-title" data-state={ready ? "ready" : loading ? "loading" : "unavailable"}>
     <h2 id="cx-overview-title" className="cx-title cx-sr">סקירה</h2>
-    {!ready ? <p className="cx-muted" role="status">{loading ? "טוען את פרטי הסקירה…" : "פרטי הסקירה אינם זמינים כרגע."}</p> : <>
+    {!ready ? <p className="cx-muted" role="status">{loading ? <WaitingLine as="span" role={undefined}>טוען את פרטי הסקירה…</WaitingLine> : "פרטי הסקירה אינם זמינים כרגע."}</p> : <>
       {rows.length ? <dl className="cx-facts">{rows.map(([label, value, note]) => <div key={label}><dt>{label}</dt>
         <dd><bdi>{value}</bdi>{note ? <span className="cx-muted"> · {note}</span> : null}</dd></div>)}</dl>
         : <p className="cx-muted">תאריכי חברות אינם זמינים.</p>}

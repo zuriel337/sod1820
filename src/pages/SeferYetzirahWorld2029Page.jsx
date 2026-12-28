@@ -21,6 +21,7 @@ import { applySeo } from "../lib/seo.js";
 import "./seferYetzirahWorld2029.css";
 import { DEPTHS_SOURCE_LOCUS } from "../components/books2029/depthsLearningGuide2029.js";
 import {gateSelection,gateSelectionUrl} from "../components/books2029/letterGateExploration2029.js";
+import WaitingLine from "../components/WaitingLine.jsx";
 
 const SeferYetzirahScene2029 = lazy(() => import("../components/books2029/SeferYetzirahScene2029.jsx"));
 const DepthsLearningWorkspace2029 = lazy(() => import("../components/books2029/DepthsLearningWorkspace2029.jsx"));
@@ -229,7 +230,7 @@ function LetterLaboratory({ onPage, onSpatial, selectedPair }) {
     </div>
     <footer><p>{firstMeta?.role}{secondMeta && secondMeta.groupId !== firstMeta?.groupId ? ` · החיבור פוגש גם את שכבת ${secondMeta.group}.` : ""}</p><button type="button" onClick={() => onPage(203)}>פתח את לוח רל״א השערים במקור</button></footer>
     <footer><button type="button" aria-expanded={expanded} onClick={()=>{setExpanded(v=>!v);window.history.replaceState({},'',gateSelectionUrl(window.location.href,first,second,!expanded));}}>{expanded?'סגור את חקירת הזוגות':'פתח את חקירת רל״א השערים'}</button></footer>
-    {expanded&&<Suspense fallback={<p role="status">פותחים את זוגות האותיות…</p>}><LetterGateExploration2029 first={first} second={second} onPair={selectPair} onPage={onPage}/></Suspense>}
+    {expanded&&<Suspense fallback={<WaitingLine>פותחים את זוגות האותיות…</WaitingLine>}><LetterGateExploration2029 first={first} second={second} onPair={selectPair} onPage={onPage}/></Suspense>}
   </section>;
 }
 
@@ -329,7 +330,7 @@ export default function SeferYetzirahWorld2029Page() {
     else if (mode === "osn") openPage(190);
   };
 
-  if (liveDepths) return <Sod2029Shell wide introVariant="none" surface="books" symbol="✦" eyebrow="ספר יצירה · עשרת העומקים" title="ספר יצירה" description="מרחב לימוד, הסבר ומקור באותה בחירה."><Suspense fallback={<p role="status">פותחים את מרחב הלימוד…</p>}><DepthsLearningWorkspace2029 selectedId={componentId} onSelect={chooseComponent} onRelation={chooseRelation} onSource={(payload, reanchor) => { openPage(payload.source.pdf_page); if (reanchor) setSourceRevision(value => value + 1); }} page={page} renderSource={(onReturn, compact, onExpand, mobile) => <SourcePanel page={page} onPage={openPage} hasStructure onReturn={onReturn} compact={compact} onExpand={onExpand} mobileSource={mobile} sourceRevision={sourceRevision} learningSource />} /></Suspense></Sod2029Shell>;
+  if (liveDepths) return <Sod2029Shell wide introVariant="none" surface="books" symbol="✦" eyebrow="ספר יצירה · עשרת העומקים" title="ספר יצירה" description="מרחב לימוד, הסבר ומקור באותה בחירה."><Suspense fallback={<WaitingLine>פותחים את מרחב הלימוד…</WaitingLine>}><DepthsLearningWorkspace2029 selectedId={componentId} onSelect={chooseComponent} onRelation={chooseRelation} onSource={(payload, reanchor) => { openPage(payload.source.pdf_page); if (reanchor) setSourceRevision(value => value + 1); }} page={page} renderSource={(onReturn, compact, onExpand, mobile) => <SourcePanel page={page} onPage={openPage} hasStructure onReturn={onReturn} compact={compact} onExpand={onExpand} mobileSource={mobile} sourceRevision={sourceRevision} learningSource />} /></Suspense></Sod2029Shell>;
 
   return <Sod2029Shell wide surface="books" symbol="✦" eyebrow="ספר יצירה · עולם קריאה" title="ספר יצירה" description="המקור, הפירושים והמבנים המרחביים בתוך קורא אחד.">
     <main className="yetzirah29" dir="rtl">

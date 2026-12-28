@@ -5,6 +5,7 @@ import { qualityStars, strengthValue } from "../../lib/ratings2029.js";
 import { projectCoverageChecks, sourceGroups } from "../../lib/research/contextDepthProjection2029.js";
 import { readPostConvergencePage2029, checkPostCalculation2029 } from "../../lib/research/post2029ReadingProjection.js";
 import "./postConvergenceMeasures2029.css";
+import WaitingLine from "../WaitingLine.jsx";
 
 const RESULTS = { matched: "תוצאת המנוע תואמת לטענה הזאת", mismatch: "התוצאה אינה תואמת או שהשיטה אינה זמינה", failed: "קריאת המנוע נכשלה", not_tested: "טרם נבדק" };
 const STEPS = { matched: "צעדי החישוב נבדקו ותואמים", not_tested: "צעדי החישוב טרם נבדקו", unavailable: "צעדי חישוב לא התקבלו", unavailable_or_mismatch: "הצעדים חסרים או אינם תואמים", version_mismatch: "גרסת צעדי החישוב אינה תואמת", failed: "קריאת הצעדים נכשלה" };
@@ -77,7 +78,7 @@ export default function PostConvergenceMeasures2029({ sourcePost, sourceProjecti
   return <section className="k29-pcm k29-pcm-compact" aria-label="מדדי הפוסט" data-post-measures="one-tree">
     <header className="k29-pcm-head"><h2>המחקר סביב הפוסט</h2><button type="button" onClick={onRefresh}>רענון מהמקור</button></header>
     <p className="k29-pcm-fine">ארבע קריאות נפרדות. הכרטיס, טענת החישוב והמקור שומרים כל אחד את זהותו.</p>
-    {page.status === "loading" ? <p role="status">בודק מקור והרשאת תצוגה…</p> : <>
+    {page.status === "loading" ? <WaitingLine>בודק מקור והרשאת תצוגה…</WaitingLine> : <>
       {page.status === "failed" ? <p role="alert">קריאת ההתכנסויות נכשלה. לא מוצגים מדדים קודמים.</p> : null}
       {page.status === "not_tested" && page.scope ? <p>{page.scope}</p> : null}
       <div className="k29-pcm-rows">
@@ -104,7 +105,7 @@ export default function PostConvergenceMeasures2029({ sourcePost, sourceProjecti
               {claim.locator ? <a href={claim.locator}>למיקום בפוסט</a> : null}
               <div className="k29-pcm-actions"><button type="button" disabled={busyClaim != null || !claim.method || claim.value == null || !claim.locator} onClick={() => void inspectClaim(claim, false)}>בדיקת תוצאה וצעדים</button>
                 <button type="button" disabled={busyClaim != null || !claim.method || claim.value == null || !claim.locator} onClick={() => void inspectClaim(claim, true)}>פתיחה בחלונית המספר</button></div>
-              {busyClaim === claim.id ? <p role="status">בודק את הטענה והמקור…</p> : null}
+              {busyClaim === claim.id ? <WaitingLine>בודק את הטענה והמקור…</WaitingLine> : null}
               {checks[claim.id] ? <div role="status"><p>{RESULTS[checks[claim.id].resultMatch] || "הטענה לא נבדקה"}</p><p>{STEPS[checks[claim.id].steps] || "הצעדים לא נבדקו"}</p>{checks[claim.id].methodVersion ? <p>גרסת המנוע שנקראה: {checks[claim.id].methodVersion}</p> : null}</div> : null}
             </li>)}</ul>}
           </details>

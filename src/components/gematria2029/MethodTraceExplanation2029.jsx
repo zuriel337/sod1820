@@ -6,6 +6,7 @@ import { projectGematriaTrace } from "../../lib/research/gematriaTracePresentati
 import HebrewGlyph2029 from "./HebrewGlyph2029.jsx";
 import MethodStructure2029, { drawsStructure } from "./MethodStructure2029.jsx";
 import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
+import WaitingLine from "../WaitingLine.jsx";
 // The one canonical stage draws the calculation here too (loaded on demand: SpatialMethodStage2029 itself imports TraceFamilyStage2029 from this file).
 const SpatialMethodStage2029 = lazy(() => import("./SpatialMethodStage2029.jsx"));
 
@@ -56,7 +57,7 @@ export default function MethodTraceExplanation2029({ method, methods = [], expre
       <ol className="sod29-method-lesson">
         <li>הביטוי נשאר <strong>{expression}</strong>. בחירת שיטה משנה את דרך החישוב.</li>
         <li>{model.instruction || "פתחו את פירוט החישוב כדי לראות את תרומת האותיות לפי כללי השיטה."}</li>
-        <li>{model.state === "ready" ? <>התוצאה בביטוי הזה: <strong>{model.result}</strong>. אפשר לחזור ללשונית חישוב ולבחור צעד בהמחשה.</> : loading ? "צעדי החישוב נטענים…" : "פירוט מאומת אינו זמין כרגע. אפשר לבחור שוב את השיטה ולנסות מחדש."}</li>
+        <li>{model.state === "ready" ? <>התוצאה בביטוי הזה: <strong>{model.result}</strong>. אפשר לחזור ללשונית חישוב ולבחור צעד בהמחשה.</> : loading ? <WaitingLine as="span" role={undefined}>צעדי החישוב נטענים…</WaitingLine> : "פירוט מאומת אינו זמין כרגע. אפשר לבחור שוב את השיטה ולנסות מחדש."}</li>
       </ol>
       {showStage ? <Suspense fallback={null}><SpatialMethodStage2029 expression={expression} methodKey={method.methodKey} trace={trace} expectedValue={method.computedValue ?? null} depth="S2" loading={loading} /></Suspense> : null}
     </section>}

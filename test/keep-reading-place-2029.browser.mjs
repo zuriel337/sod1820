@@ -1,3 +1,4 @@
+import { LOCAL_ONLY } from "./helpers/localNetworkOnly.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -29,7 +30,7 @@ const run = async (browser, enabled, newHeight) => {
 };
 
 test("a block that shrinks above the reader (one item, empty, failed) leaves the row they are looking at in place", { timeout: 60000, skip: !chromePath && "needs Chromium" }, async () => {
-  const browser = await chromium.launch({ executablePath: chromePath, args: ["--no-sandbox"] });
+  const browser = await chromium.launch({ ...LOCAL_ONLY, executablePath: chromePath, args: ["--no-sandbox"] });
   try {
     for (const h of [1123, 0, 1700]) {
       const kept = await run(browser, true, h);
@@ -40,7 +41,7 @@ test("a block that shrinks above the reader (one item, empty, failed) leaves the
 });
 
 test("a block that changes while it is on screen, or below the reader, is left alone", { timeout: 60000, skip: !chromePath && "needs Chromium" }, async () => {
-  const browser = await chromium.launch({ executablePath: chromePath, args: ["--no-sandbox"] });
+  const browser = await chromium.launch({ ...LOCAL_ONLY, executablePath: chromePath, args: ["--no-sandbox"] });
   try {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 780 } }); const p = await ctx.newPage();
     await p.setContent(page(true)); await p.waitForTimeout(100);
@@ -59,7 +60,7 @@ test("the statistics page mounts the slot with the keeper", () => {
 });
 
 test("a reader whose screen shows only the bottom of the block and the row under it keeps that row (the real /stats case)", { timeout: 60000, skip: !chromePath && "needs Chromium" }, async () => {
-  const browser = await chromium.launch({ executablePath: chromePath, args: ["--no-sandbox"] });
+  const browser = await chromium.launch({ ...LOCAL_ONLY, executablePath: chromePath, args: ["--no-sandbox"] });
   try {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 780 } }); const p = await ctx.newPage();
     await p.setContent(page(true));

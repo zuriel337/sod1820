@@ -24,7 +24,7 @@ import { projectEls2029Result } from "../lib/research/els2029Projection.js";
 import { projectEls2029Layers } from "../lib/research/els2029Layers.js";
 import { buildElsRazielSurfaceContext } from "../lib/research/elsRazielContext.js";
 import { ELS_MATRIX_PROFILE, projectElsMatrixProfile } from "../lib/research/els2029MatrixMode.js";
-import { publicReadingActionsLocked } from "../lib/publicReadingRelease2029.js";
+import { actionAccess2029 } from "../lib/actionAccess2029.js";
 import { applySeo } from "../lib/seo.js";
 import FeatureClosedNotice from "../components/experience2029/FeatureClosedNotice2029.jsx";
 import { useFeatureState } from "../components/MaintenanceLock.jsx";
@@ -150,17 +150,17 @@ function ElsNativeWithRaziel({ razielSession, researchContext, projection, layer
 // ZURIEL 5.11: in the public release the Bible code is open in its Classic mode only, with the public cipher library (read).
 // Guided discovery, Research, advanced search, the AI scan and Raziel stay for the administrator.
 export default function Els2029Page(props) {
-  const { isAdmin, user, profile } = useAuth();
+  const auth = useAuth(), { user, profile } = auth;
   // Every auth event (a token refresh, the tab coming back into view) re-verifies the same account and empties its profile for a moment.
   // The page below is keyed on the access level, so reading isAdmin as it flickered remounted the whole Bible code for the administrator:
   // a new engine, the entry seed searched again, the current search gone. The level decided for an account holds until its profile is back.
   const decided = useRef({ userId: null, publicClassic: null });
   const revalidating = Boolean(user?.id) && !profile && decided.current.userId === user.id && decided.current.publicClassic !== null;
-  const publicClassic = revalidating ? decided.current.publicClassic : publicReadingActionsLocked(isAdmin);
+  const publicClassic = revalidating ? decided.current.publicClassic : !actionAccess2029("els.workspace", auth).allowed;
   if (!revalidating) decided.current = { userId: user?.id || null, publicClassic };
   return <OperationalEls2029Page key={publicClassic ? "public-classic" : "full"} {...props} publicClassic={publicClassic} />;
 }
-// ZURIEL 6.11: Classic and Research are open to every visitor; Guided discovery, AI and Raziel stay with the administrator.
+// ZURIEL 6.11: Classic and Research are open to every visitor, and since 27.12.2026 a search in them needs an account; Guided discovery, AI and Raziel stay with the administrator.
 function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false, publication = null }) {
   const guidedVisible = !publicClassic && import.meta.env?.VITE_ELS_GUIDED_DISCOVERY === "visible";
   const research = useResearch();
@@ -463,14 +463,14 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
 
   if (elsState.loading) {
     if (publication) return loadingSavedMatrix;
-    return <Sod2029Shell introVariant={library ? "none" : "compact"} wide surface="els" symbol="✦" eyebrow="הצופן התנ״כי · חיפוש ומחקר" title="ELS" description={ELS_DESCRIPTION}>
+    return <Sod2029Shell introVariant={library ? "none" : "compact"} wide help="els" surface="els" symbol="✦" eyebrow="הצופן התנ״כי · חיפוש ומחקר" title="ELS" description={ELS_DESCRIPTION}>
       <FrameState kind="loading" title="טוען את מצב ELS" progress={{ phase: "בודק את מצב היכולת הקנוני", compact: true }}>המערכת מוודאת שהיכולת זמינה לפני פתיחת סביבת המחקר.</FrameState>
     </Sod2029Shell>;
   }
 
   if (elsState.blocked) {
     if (publication) return <FeatureClosedNotice state={elsState} title="הצופן התנ״כי" to="/codes" />;
-    return <Sod2029Shell introVariant={library ? "none" : "compact"} wide surface="els" symbol="✦" eyebrow="הצופן התנ״כי · חיפוש ומחקר" title="ELS" description={ELS_DESCRIPTION}>
+    return <Sod2029Shell introVariant={library ? "none" : "compact"} wide help="els" surface="els" symbol="✦" eyebrow="הצופן התנ״כי · חיפוש ומחקר" title="ELS" description={ELS_DESCRIPTION}>
       <FeatureClosedNotice state={elsState} title="ELS" to="/world" />
     </Sod2029Shell>;
   }
@@ -532,7 +532,7 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
         <CipherAnchors2029 row={presentationMatrix} unifiedReview captureReturn={captureReturn} />
       </React.Suspense> : null}
       unifiedReturn={unifiedWorkspace && location.state?.sodEntryArrival === "exact_return" ? research.context?.dimensions : null}
-      advancedSearch={!isAdmin && (registeredAdvanced || unifiedWorkspace) ? <ElsRegisteredAdvanced2029 key={user?.id || "guest"} publicSearch={!registeredAdvanced}
+      advancedSearch={!isAdmin && registeredAdvanced ? <ElsRegisteredAdvanced2029 key={user.id}
         onLoad={item => { pendingProbeRef.current = null; setResearchProbe(null); setExactStatus("idle"); setResearchLoad(item); }} /> : !isAdmin ? null : <ElsAdvancedSearch2029
         researchOrigin={replayMatched && layeredReady ? { ...context?.selection, corpusId: replayProjection?.corpusId } : null}
         exactStatus={exactStatus} onExactSkip={requestExactSkip} deriveCanonicalForms={deriveCanonicalForms} onPlanSummary={setAutomaticSummary}
@@ -553,6 +553,7 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
   return <Sod2029Shell
     introVariant={library || (matrixFirst && !unifiedWorkspace) ? "none" : "compact"}
     wide
+    help="els"
     surface="els"
     symbol="✦"
     eyebrow={unifiedWorkspace ? undefined : "הצופן התנ״כי · חיפוש ומחקר"}

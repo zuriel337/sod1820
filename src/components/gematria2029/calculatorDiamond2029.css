@@ -858,13 +858,12 @@ html .diamond337 .calc666 .jewelPair[data-split=false] .jTable{width:min(100%,ca
 .diamond337 .calc666 .inside666{scroll-margin-block-start:155px;box-sizing:border-box}
 .diamond337 .calc666[data-mode=drawer] .inside666{scroll-margin-block-start:12px}
 .diamond337 .calc666 .slot666{grid-column:1/-1;width:100%;min-width:0;margin:auto}
-.diamond337 .calc666 .goFull337{display:block;margin:4px auto}
 .diamond337 .calc666 .ai337{background:linear-gradient(100deg,#9457e129,#4836b012);display:flex;gap:1ch;justify-content:center;align-items:center;flex-wrap:wrap;width:100%;margin-block:9px}
 .diamond337 .ai337 .rf-heading{display:inline-flex;align-items:center;gap:7px}
 .diamond337 .calc666[data-wide=yes]{position:fixed!important;inset:0;z-index:2000;overflow:auto;overscroll-behavior:contain;background:var(--bg);max-width:none;padding:10px 14px 110px;max-height:100dvh}
 .diamond337 .calc666[data-wide=yes] .calcInner{max-width:1220px;margin:auto}
 .diamond337 .calc666[data-wide=yes] .inside666{scroll-margin-top:44px}
-.diamond337 .calc666[data-wide=yes] :is(.calcBar,.goFull337,.jewel666,.sod29-calcpro-words,.backMethod337){display:none!important}
+.diamond337 .calc666[data-wide=yes] :is(.calcBar,.tools337bar.is-quick,.jewel666,.sod29-calcpro-words,.backMethod337){display:none!important}
 .diamond337 .calc666 .rf-tabs{display:flex;margin:6px auto}
 .diamond337 .calc666 .rf-tabs button{flex:1;min-width:0}
 .diamond337 .calc666 .rf-tabs [aria-selected=true]{color:var(--gold);border-color:currentColor}

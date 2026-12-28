@@ -3,9 +3,11 @@ import { Link } from "react-router-dom";
 import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 import { useDisplayPreferences, setDisplayPreference, resetDisplayPreferences, useCrownPlacement, setCrownPlacement, useExperienceMode, setExperienceMode, EXPERIENCE_MODES } from "../../lib/experiencePreset2029.js";
 import { useThemePreset, setThemePreset } from "../../lib/themePreset2029.js";
+import { DisplayKept } from "./DisplayKept.jsx";
 import "./myPalace2029.css";
 
-// "הארמון שלי" (ZURIEL 337, 17.12.2026): the personal display centre, open to everyone, no sign-in, saved in this browser.
+// "הארמון שלי" (ZURIEL 337, 17.12.2026): the personal display centre, open to everyone, no sign-in, saved in this browser;
+// a signed-in person's choices also follow the account to their other devices (displayAccount.js).
 const EXPERIENCES = Object.freeze({
   royal: { label: "מלכות", hint: "אור זהוב, עומק וצבע לכל חדר", icon: "kingdom" },
   observatory: { label: "מצפה", hint: "כלי מחקר ונתונים במרכז, פחות תנועה", icon: "research" },
@@ -98,6 +100,6 @@ export default function MyPalace2029({ railPinned, onPinRail }) {
       <button data-action-id="display.reset" type="button" onClick={restore}>איפוס התצוגה והנגישות</button>
       <Link data-action-id="display.contact" to="/contact">פנייה בנושא נגישות</Link>
     </div>
-    <p role="status" className="sod29-palace-note">{reset ? "ברירות המחדל שוחזרו" : "הבחירות נשמרות במכשיר הזה"}</p>
+    <p role="status" className="sod29-palace-note">{reset ? "ברירות המחדל שוחזרו" : <DisplayKept />}</p>
   </section>;
 }

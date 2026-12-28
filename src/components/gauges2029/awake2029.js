@@ -3,6 +3,7 @@
 // It never knows how many people searched for the number. "The wall": what people search now, also when only one person did. It says nothing about meaning.
 // One event or source is counted once: a gallery on one day is one documentation, whatever number of pictures; a finding is counted on its first day, whoever repeats it; several findings of
 // one message about one number are one source; a cipher is its text, skip and place, also when it was saved twice. The reader does it; here a repeated mark of the same day is one day.
+import { awakeLayers2029 } from "../../lib/research/recordNumbers2029.js";
 const DAY = /^\d{4}-\d\d-\d\d$/, MARK = /^(\d\d)(\d\d)([dcfg])(\d+)(?:a(\d+))?$/, MS = 864e5;
 const whole = n => (Number.isSafeInteger(n) && n >= 0 ? n : null), he = n => Number(n).toLocaleString("he-IL"), day = iso => Date.parse(iso + "T00:00:00Z");
 export const AWAKE_DAYS = 90, AWAKE_FLOOR = 3, AWAKE_MONTH = 30, AWAKE_MONTH_FLOOR = 2, QUIET_MONTHS = 6;
@@ -10,33 +11,31 @@ export const KINDS = Object.freeze({ d: ["תיעוד", "תיעודים"], c: ["�
 /** Three layers, one rule: reality, research, and the two together. */
 export const LAYERS = Object.freeze({ reality: ["d"], research: ["f", "c", "g"], joined: ["d", "f", "c", "g"] });
 
-/** The rule of ZURIEL, 26.12.2026: three different days in ninety, or two in the last thirty, and in one of them at least the number is the centre. Reality is days of documentation; research is findings,
-    published ciphers and gematrias that the engine confirmed, of which each is the centre by its nature. Joined: the days of both together, where one day is one day. A number stands in every layer in which
-    it wakes, and `both` says that it wakes in reality alone and in research alone. No search, no mention, no day of an update and no skip of a cipher.
-    The World holds the same rule in awakeLayers2029 (recordNumbers2029.js); when that is on main this reads it. */
+/** The rule of ZURIEL, 26.12.2026, is written once: awakeLayers2029 of the World (recordNumbers2029.js). This only hands it the marks of the answer and adds what the board tells of a number. A finding, a
+    published cipher and a gematria that the engine confirmed are the centre by their nature; a documentation is when `a` says so. */
 export function awakeFacts(answer) {
   if (answer?.version !== 1 || !DAY.test(answer.through || "") || !(answer.days > 0) || !Array.isArray(answer.numbers)) return null;
-  const end = day(answer.through), year = Number(answer.through.slice(0, 4)), rivers = new Set(answer.rivers || []), out = { reality: [], research: [], joined: [] };
+  const end = day(answer.through), year = Number(answer.through.slice(0, 4)), rivers = new Set(answer.rivers || []), rows = new Map(), given = { reality: [], research: [] };
   for (const row of answer.numbers) {
     if (!(whole(row?.n) > 0)) continue;
-    const every = String(row.marks || "").split(" ").map(text => { const m = MARK.exec(text); if (!m) return null;
+    rows.set(row.n, row);
+    for (const text of String(row.marks || "").split(" ")) {
+      const m = MARK.exec(text); if (!m) continue;
       let at = day(`${year}-${m[1]}-${m[2]}`); if (at > end) at = day(`${year - 1}-${m[1]}-${m[2]}`);
-      const ago = Math.round((end - at) / MS); return ago < answer.days ? { ago, kind: m[3], n: Number(m[4]), approved: Number(m[5] || 0) } : null; }).filter(Boolean);
-    const gap = start => (DAY.test(row.prev || "") ? Math.floor((end - start * MS - day(row.prev)) / (30.44 * MS)) : null);
-    const layer = kinds => {
-      const marks = every.filter(m => kinds.includes(m.kind)), days = new Set(marks.map(m => m.ago)).size, near = marks.filter(m => m.ago < AWAKE_MONTH), month = new Set(near.map(m => m.ago)).size;
-      const centre = list => list.some(m => m.kind !== "d" || m.approved);   // on a documentation `a` says in how many the number is the centre
-      if (!(days >= AWAKE_FLOOR && centre(marks)) && !(month >= AWAKE_MONTH_FLOOR && centre(near))) return null;
-      const sum = kind => marks.filter(m => m.kind === kind).reduce((s, m) => s + m.n, 0), back = gap(Math.max(...marks.map(m => m.ago)));
-      return { n: row.n, marks, days, month, last: Math.min(...marks.map(m => m.ago)), d: sum("d"), c: sum("c"), f: sum("f"), g: sum("g"), approved: marks.filter(m => m.kind === "f").reduce((s, m) => s + m.approved, 0),
-        isNew: !row.prev, back: back >= QUIET_MONTHS ? back : null, river: rivers.has(row.n), topics: whole(row.topics) || 0, tree: whole(row.tree) || 0 };
-    };
-    const reality = layer(LAYERS.reality), research = layer(LAYERS.research), joined = layer(LAYERS.joined), is = { awake: Boolean(reality), studied: Boolean(research), both: Boolean(reality && research) };
-    if (reality) out.reality.push({ ...reality, ...is });
-    if (research) out.research.push({ ...research, ...is });
-    if (joined?.d && joined.c + joined.f + joined.g) out.joined.push({ ...joined, ...is });   // together only when each side gave a day
+      const ago = Math.round((end - at) / MS), approved = Number(m[5] || 0);
+      if (ago < answer.days) given[m[3] === "d" ? "reality" : "research"].push({ value: row.n, day: new Date(at).toISOString().slice(0, 10), source: text, central: m[3] !== "d" || approved > 0, ago, kind: m[3], n: Number(m[4]), approved });
+    }
   }
-  for (const list of Object.values(out)) list.sort((a, b) => (b.month > 0) - (a.month > 0) || (a.month && b.month ? a.last - b.last : 0) || b.days - a.days || a.last - b.last);
+  const awake = awakeLayers2029(given, { now: end + MS / 2 }), has = (list, n) => list.some(x => x.value === n);
+  const tell = ({ value, marks, both }) => {
+    const row = rows.get(value), sum = kind => marks.filter(m => m.kind === kind).reduce((s, m) => s + m.n, 0);
+    const back = DAY.test(row.prev || "") ? Math.floor((end - Math.max(...marks.map(m => m.ago)) * MS - day(row.prev)) / (30.44 * MS)) : null;
+    return { n: value, marks, days: new Set(marks.map(m => m.ago)).size, month: new Set(marks.filter(m => m.ago < AWAKE_MONTH).map(m => m.ago)).size, last: Math.min(...marks.map(m => m.ago)), d: sum("d"), c: sum("c"), f: sum("f"), g: sum("g"),
+      approved: marks.filter(m => m.kind === "f").reduce((s, m) => s + m.approved, 0), isNew: !row.prev, back: back >= QUIET_MONTHS ? back : null, river: rivers.has(value), topics: whole(row.topics) || 0, tree: whole(row.tree) || 0,
+      awake: has(awake.reality, value), studied: has(awake.research, value), both };
+  };
+  const order = list => list.map(tell).sort((a, b) => (b.month > 0) - (a.month > 0) || (a.month && b.month ? a.last - b.last : 0) || b.days - a.days || a.last - b.last);
+  const out = { reality: order(awake.reality), research: order(awake.research), joined: order(awake.joined) };
   return out.reality.length ? { through: answer.through, span: answer.days, list: out.reality, ...out } : null;
 }
 /** One number, in the widest layer in which it wakes. */

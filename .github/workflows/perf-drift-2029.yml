@@ -50,6 +50,7 @@ jobs:
           BASE_SHA: ${{ steps.base.outputs.sha }}
           VITE_HOME_2029_ENABLED: 'true'
           VITE_PUBLIC_FOUNDATION_PREVIEW: 'true'
+          VITE_ROYAL_FOUNDATION_PREVIEW: 'true'
         run: |
           export BEFORE_DIST="$RUNNER_TEMP/speed-before" AFTER_DIST="$RUNNER_TEMP/speed-after" OUT="$RUNNER_TEMP/speed-results"
           (cd .speed-base && npx --no-install vite build --outDir "$BEFORE_DIST")
@@ -63,3 +64,30 @@ jobs:
           name: performance-drift
           path: ${{ runner.temp }}/speed-results/results.json
           if-no-files-found: warn
+
+  # Browser tests that no pull request runs (test/browser-runs-337.json). They need no network: the backend is synthetic.
+  browser-weekly:
+    name: browser-weekly-2029
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Install the pinned browser
+        run: |
+          npm install --no-save --no-package-lock @playwright/test@1.55.0 esbuild@0.28.2 react-test-renderer@19.3.0
+          npx playwright install --with-deps chromium
+      - name: Build both sites
+        env:
+          VITE_ROYAL_FOUNDATION_PREVIEW: 'true'
+        run: |
+          npm run build
+          node scripts/build-public-reading-production.mjs
+      - name: Every browser test of the weekly list
+        run: node test/helpers/browserRuns337.mjs

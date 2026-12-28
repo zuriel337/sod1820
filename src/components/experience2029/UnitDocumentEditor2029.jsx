@@ -17,6 +17,7 @@ import { useOptionalRazielSession2029 } from "../../lib/research/RazielSessionPr
 import { renderDoc, readDoc, paragraphAt, rangeTouchesChip, insertPlainText, gxNode } from "./unitDocumentDom2029.js";
 import UnitGematria2029 from "./UnitGematria2029.jsx";
 import { loadMethodChoices } from "../../lib/research/unitGematriaTrace2029.js";
+import WaitingLine from "../WaitingLine.jsx";
 
 const KIND_BUTTONS = ["p", "heading", "subtitle", "kicker", "closing"];
 const EMPTY_GX = Object.freeze({ phrase: "", methodKey: "", display: "letters", stated: "", by: "", sourceRef: "", note: "", where: "after", editNode: null });
@@ -349,7 +350,7 @@ export default function UnitDocumentEditor2029({ unit, unitDef, postId, onPickMe
       <p className="sod29-ude-hint">כל גימטריה היא הפניה בלבד: ביטוי + שיטה + סוג תצוגה. הערך, הפירוק והעיצוב נקראים מהמנוע הקנוני ומהרכיב המשותף בכל הצגה — לא נשמרים ביחידה. אפשר להוסיף כמה ממצאים של אותו מספר, ממקורות ושיטות שונים; הם לא מתאחדים.</p>
       <label>ביטוי או פסוק<input type="text" dir="rtl" value={gx.phrase} maxLength={200} data-ude-gx-phrase onChange={(e) => setGx({ ...gx, phrase: e.target.value, sourceRef: "", methodKey: "" })} onBlur={loadChoices} placeholder="הקלידו ביטוי…" /></label>
       {candidates.length ? <label>או בחרו מתוך המסמך<select value="" onChange={(e) => { const hit = candidates.find((c) => c.ref === e.target.value); if (hit) setGx({ ...gx, phrase: hit.text, sourceRef: hit.ref, methodKey: "" }); }}><option value="">מתוך מקור קיים…</option>{candidates.map((c) => <option key={c.ref} value={c.ref}>{c.text.slice(0, 60)}</option>)}</select></label> : null}
-      <div className="sod29-ude-actions"><button type="button" data-ude-gx-load disabled={!gx.phrase.trim() || choices.loading} onClick={loadChoices}>טען שיטות מהמנוע</button>{choices.loading ? <span role="status">קורא מהמנוע…</span> : null}</div>
+      <div className="sod29-ude-actions"><button type="button" data-ude-gx-load disabled={!gx.phrase.trim() || choices.loading} onClick={loadChoices}>טען שיטות מהמנוע</button>{choices.loading ? <WaitingLine as="span">קורא מהמנוע…</WaitingLine> : null}</div>
       <label>שיטת גימטריה<select value={gx.methodKey} data-ude-gx-method onChange={(e) => setGx({ ...gx, methodKey: e.target.value })} disabled={!choices.rows.length && !gx.methodKey}>
         <option value="">{choices.rows.length ? "בחרו שיטה…" : choices.asked ? "המנוע לא החזיר שיטות לביטוי" : "טענו שיטות…"}</option>
         {gx.methodKey && !choices.rows.some((r) => r.key === gx.methodKey) ? <option value={gx.methodKey}>{gx.methodKey}</option> : null}

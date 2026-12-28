@@ -1,0 +1,383 @@
+[
+ {
+  "id": 1,
+  "name": "עוגן בעולם: עשיר, בינוני ודל",
+  "proofs": [
+   {
+    "where": "live",
+    "file": "tests/world2029-release.spec.cjs",
+    "title": "RICH live World 1820 is truthful and overflow-free at ${width}px"
+   },
+   {
+    "where": "live",
+    "file": "tests/world2029-release.spec.cjs",
+    "title": "MEDIUM live World 314 remains medium instead of being visually inflated"
+   },
+   {
+    "where": "live",
+    "file": "tests/world2029-release.spec.cjs",
+    "title": "SPARSE live World 122 stays honestly sparse with no fabricated research"
+   },
+   {
+    "where": "local",
+    "file": "test/world-map-shell-2029.test.mjs",
+    "title": "unavailable source coverage yields no total, never a fabricated zero"
+   },
+   {
+    "where": "local",
+    "file": "test/one-tree-connection-regressions-2029.test.mjs",
+    "title": "missing or unavailable anchor is not an invented empty graph"
+   }
+  ]
+ },
+ {
+  "id": 2,
+  "name": "חישוב מדויק של מספר וביטוי, והעמקה למקור ולמחקר",
+  "proofs": [
+   {
+    "where": "local",
+    "file": "test/one-engine-parity-337.test.mjs",
+    "title": "${method.key}: the browser equals the server on every expression"
+   },
+   {
+    "where": "local",
+    "file": "test/number-fullpage-provenance-2029.test.mjs",
+    "title": "a phrase address passes the single canonical execution into its page; exact method/value cannot silently fall back"
+   },
+   {
+    "where": "local",
+    "file": "test/raziel-conversation-resolution-runtime.test.mjs",
+    "title": "the same explicit pair is grounded before an explicitly requested deep synthesis"
+   },
+   {
+    "where": "browser",
+    "file": "test/gematria-clickable-browser-2029.browser.mjs",
+    "title": "[${width}px] the expression and the number of a historical gematria in a stated method open the Number window with that method and return to the reading place"
+   }
+  ]
+ },
+ {
+  "id": 3,
+  "name": "ספר ומקור: עד, חילוץ וגרסה",
+  "proofs": [
+   {
+    "where": "local",
+    "file": "test/sefer-yetzirah-unified-completion-2029.test.mjs",
+    "title": "Gra correction is additive, pinned to the original reading and source hash, without rewriting the frozen units"
+   },
+   {
+    "where": "local",
+    "file": "test/sefer-yetzirah-unified-completion-2029.test.mjs",
+    "title": "wrong family list, count, missing unit, moved page/anchor/hash and changed correction base fail closed"
+   },
+   {
+    "where": "local",
+    "file": "test/ahavat-torah-source-gaps-2029.test.mjs",
+    "title": "new occurrence readings fail closed for a foreign identity, hash, page, anchor or malformed row"
+   },
+   {
+    "where": "local",
+    "file": "test/sefer-yetzirah-structure-acceptance-2029.test.mjs",
+    "title": "wrong edition, page, unit or missing anchor cannot pass the content acceptance check"
+   },
+   {
+    "where": "local",
+    "file": "test/books-preparation-2029.test.mjs",
+    "title": "preparation projection is reproducible from the current assets, including their exact hashes"
+   }
+  ]
+ },
+ {
+  "id": 4,
+  "name": "צופן: נמצא, לא נמצא, נקטע, ומיקום שאינו תואם",
+  "proofs": [
+   {
+    "where": "isolated",
+    "file": "test/els-verify-batch.test.mjs",
+    "title": "executable: batch verifier parity with single verifier + tk-letters oracle (Torah + Tanakh)"
+   },
+   {
+    "where": "local",
+    "file": "test/els-g3-runtime-scanner-controls.test.mjs",
+    "title": "scanner: every page call carries explicit bounded skip/stage/page limits; negatives + truncation preserved"
+   },
+   {
+    "where": "local",
+    "file": "test/els-callable-core.test.mjs",
+    "title": "bounded empty ELS search is negative only for its explicit searched scope"
+   },
+   {
+    "where": "browser",
+    "file": "test/els-browser-cutover.test.mjs",
+    "title": "browser: canonical MISMATCH is never promoted (rejected candidate absent from st.res / state)"
+   }
+  ]
+ },
+ {
+  "id": 5,
+  "name": "מחקר: שמירה, סנכרון, יציאה, כניסה, התאוששות והתנגשות",
+  "proofs": [
+   {
+    "where": "isolated",
+    "file": "test/journeys-14a-db-337.test.mjs",
+    "title": "edit: reorder, change and remove make a new revision; keys stay; conflict, replay and key rules"
+   },
+   {
+    "where": "local",
+    "file": "src/lib/research/researchSyncRuntime.test.js",
+    "title": "A logout B has no A state and stale A callbacks cannot mutate B"
+   },
+   {
+    "where": "local",
+    "file": "src/lib/research/researchSyncRuntime.test.js",
+    "title": "guest remains local, survives account login, never auto-adopted"
+   },
+   {
+    "where": "local",
+    "file": "test/research-saved-integration-2029.test.mjs",
+    "title": "save -> refresh -> still saved and confirmed by the server"
+   },
+   {
+    "where": "local",
+    "file": "test/guest-keep-337.test.mjs",
+    "title": "sign-in alone moves nothing; \"yes\" adds once, a second sign-in and a second device agree"
+   },
+   {
+    "where": "browser",
+    "file": "test/research-journal-browser-2029.browser.mjs",
+    "title": "REAL BROWSER, crash + restore + resumed sync: nothing unsynced is lost, journals do not multiply, the server ends complete"
+   },
+   {
+    "where": "isolated",
+    "file": "test/g4-joints-337.test.mjs",
+    "title": "5 and 6: research sync with its conflicts, and a guest's follow that moves to the account without any channel consent, on the full live definitions"
+   }
+  ]
+ },
+ {
+  "id": 6,
+  "name": "מעקב: מאורח לחשבון, והסכמה מפורשת לכל ערוץ",
+  "proofs": [
+   {
+    "where": "local",
+    "file": "test/public-reading-full-account-transport.test.mjs",
+    "title": "post and writer follows reach the existing RPC for guests and verified accounts, within their exact scope"
+   },
+   {
+    "where": "local",
+    "file": "test/personal-channels-2029.test.mjs",
+    "title": "panel, server ready: consent is two steps (start, then an explicit confirmation with the consent text), cancel is always offered, revoke is one tap"
+   },
+   {
+    "where": "local",
+    "file": "test/personal-channels-2029.test.mjs",
+    "title": "setChannelConsent: only the server's acknowledgement of exactly this change counts; every other answer is 'not confirmed'"
+   },
+   {
+    "where": "isolated",
+    "file": "test/g4-joints-337.test.mjs",
+    "title": "5 and 6: research sync with its conflicts, and a guest's follow that moves to the account without any channel consent, on the full live definitions"
+   }
+  ]
+ },
+ {
+  "id": 7,
+  "name": "שלושה מנועים במקביל, ותוצר אחד שנדחה",
+  "proofs": [
+   {
+    "where": "local",
+    "file": "scripts/test-operational-trace-contract.mjs"
+   },
+   {
+    "where": "local",
+    "file": "scripts/test-replayable-golden-no-black-box.mjs"
+   },
+   {
+    "where": "local",
+    "file": "test/raziel-quota-trace.test.mjs",
+    "title": "partial tools + quota denial: preserve each tool outcome; failure is not replaced with quota"
+   },
+   {
+    "where": "local",
+    "file": "test/raziel-numeric-truth-guard.test.mjs",
+    "title": "Raziel number experience: a twice-rejected synthesis falls back to the grounded number projections"
+   }
+  ]
+ },
+ {
+  "id": 8,
+  "name": "תוצאה מהמטמון, ופסילתה כשהגרסה משתנה",
+  "proofs": [
+   {
+    "where": "local",
+    "file": "test/els-matrix-reading-durable.test.mjs",
+    "title": "reload + key rotation + expired old token lifetime: durable ID recovers same result, then cache works without provider"
+   },
+   {
+    "where": "local",
+    "file": "test/number-method-profile-reuse-2029.test.mjs",
+    "title": "Back reuses the exact canonical rows only inside the fixed freshness window; reads do not extend it"
+   },
+   {
+    "where": "local",
+    "file": "test/number-method-profile-reuse-2029.test.mjs",
+    "title": "retry invalidates a previous success; failed/non-array reads cannot become measured empty or cached success"
+   },
+   {
+    "where": "local",
+    "file": "test/post-one-tree-measures-2029.test.mjs",
+    "title": "unknown/different methods and changed versions never fall back to regular"
+   },
+   {
+    "where": "local",
+    "file": "test/els-matrix-reading-durable.test.mjs",
+    "title": "owner, occurrence and corpus isolation on status, cancel and recovery before ANY provider access"
+   }
+  ]
+ },
+ {
+  "id": 9,
+  "name": "כשל של ספק הבינה, וחלופה",
+  "proofs": [
+   {
+    "where": "local",
+    "file": "test/number-reading-server-337.test.mjs",
+    "title": "handler: a provider failure or a refusal spends no unit and returns no reading"
+   },
+   {
+    "where": "local",
+    "file": "test/raziel-numeric-truth-guard.test.mjs",
+    "title": "Raziel numeric truth: a provider failure during the rewrite never exposes the rejected draft"
+   },
+   {
+    "where": "local",
+    "file": "test/raziel-view-mode.test.mjs",
+    "title": "4c) an exploratory provider failure never exposes the raw canonical dump as a deep answer"
+   },
+   {
+    "where": "local",
+    "file": "test/ai-provider-router-contract.test.mjs",
+    "title": "unavailable or insufficient provider is skipped"
+   },
+   {
+    "where": "local",
+    "file": "test/g4-joints-337.test.mjs",
+    "title": "9: a provider that fails and comes back gives its own answer; one that stays down gives the calculated facts, never silence"
+   }
+  ]
+ },
+ {
+  "id": 10,
+  "name": "קלט פרטי: מוסתר, ונגיש רק לבעליו",
+  "proofs": [
+   {
+    "where": "local",
+    "file": "test/raziel-ordinary-route-contract.test.mjs",
+    "title": "ordinary semantic pack preserves bounded public context, strips tags and drops raw private fields"
+   },
+   {
+    "where": "local",
+    "file": "test/raziel-ordinary-route-contract.test.mjs",
+    "title": "ordinary admin owner denial uses caller JWT, redacts error body, and synthesizes without private data"
+   },
+   {
+    "where": "local",
+    "file": "test/raziel-quota-trace.test.mjs",
+    "title": "authorized personal read keeps verified caller JWT and uid despite forged body identity; no model"
+   },
+   {
+    "where": "isolated",
+    "file": "test/journeys-cloud-2029.test.mjs",
+    "title": "another reader cannot open my journey"
+   },
+   {
+    "where": "isolated",
+    "file": "test/journeys-14a-db-337.test.mjs",
+    "title": "the life journey is never published: refused at the door, in history, by the table and by the reader"
+   }
+  ]
+ },
+ {
+  "id": 11,
+  "name": "משיתוף ועד הגעה",
+  "proofs": [
+   {
+    "where": "local",
+    "file": "test/share-link-privacy-2029.test.mjs",
+    "title": "a shared link carries only src=<channel>: no rid, no tracking keys"
+   },
+   {
+    "where": "local",
+    "file": "test/measurement-identity-20261115.test.mjs",
+    "title": "one arrival per canonical session; actions and page view share IDs; no raw campaign/query"
+   },
+   {
+    "where": "local",
+    "file": "test/public-reading-action-measurement.test.mjs",
+    "title": "the projection keeps only bounded fields and drops everything the visitor typed"
+   },
+   {
+    "where": "local",
+    "file": "test/g4-joints-337.test.mjs",
+    "title": "11: a link made by the share button is recorded on arrival as the same channel, once, and nothing of the sharer travels"
+   }
+  ]
+ },
+ {
+  "id": 12,
+  "name": "מסע שחוזר בדיוק לאותה נקודה",
+  "proofs": [
+   {
+    "where": "isolated",
+    "file": "test/journeys-cloud-2029.test.mjs",
+    "title": "start in the calculator, through the hall, the book and the cipher; save in the cloud; continue on another device exactly there"
+   },
+   {
+    "where": "local",
+    "file": "test/journeys-path-2029.test.mjs",
+    "title": "saved in the personal area, reopened at every station with its exact address"
+   },
+   {
+    "where": "local",
+    "file": "test/world-access-337.test.mjs",
+    "title": "ResearchContext round trip retains the exact return, subject, calculation and locator"
+   },
+   {
+    "where": "browser",
+    "file": "test/world-finding-return-place-2029.browser.test.mjs",
+    "title": "Back from the number page returns to the same finding row, detail as left, stable after a late card"
+   }
+  ]
+ },
+ {
+  "id": 13,
+  "name": "תקלה כללית: נעצרים בבטחה, בלי להמציא",
+  "proofs": [
+   {
+    "where": "local",
+    "file": "test/raziel-quota-trace.test.mjs",
+    "title": "unavailable site gate fails closed on HTTP and transport failure with zero downstream execution"
+   },
+   {
+    "where": "local",
+    "file": "test/number-reading-server-337.test.mjs",
+    "title": "handler: the lock flag stops everything (closed by default): no model call, no unit"
+   },
+   {
+    "where": "local",
+    "file": "test/public-canonical-parity-repair.test.mjs",
+    "title": "Number address ${address}: source outage fails closed instead of advertising an indexed result"
+   },
+   {
+    "where": "local",
+    "file": "test/sitemap-partitions-2029.test.mjs",
+    "title": "missing totals and failed source pages fail closed and never cache an incomplete map"
+   },
+   {
+    "where": "local",
+    "file": "src/lib/research/researchSyncRuntime.test.js",
+    "title": "read error is not empty authoritative cloud; write remains disabled"
+   }
+  ]
+ }
+]

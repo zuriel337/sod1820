@@ -23,7 +23,7 @@ These are three projections of the same semantic roles, not three design systems
 
 ## 3. 2029 color identity
 Primary identity colors:
-- **Royal blue** — structure, primary action, active state (ZURIEL-approved refinement · 10.10.2026), and **share** (ZURIEL 19.11.2026, §14).
+- **Royal blue** — structure, primary action, active state (ZURIEL-approved refinement · 10.10.2026), and **share** (ZURIEL 19.11.2026, §14). *[מוחלף חלקית ב־§14.18 סעיף 6, ‏24.12.2026: מילוי הפעולה הראשית הוא זהב; הכחול נשאר לבחירה, לטקסט פעיל ולקישור.]*
 - **Violet** — depth, secondary focus, spatial glow.
 - **Cyan** — discovery, focus, live research affordance. *(Share left cyan on 19.11.2026; see §14.)*
 
@@ -35,6 +35,8 @@ canvas/page, surface, surfaceSoft, surfaceRaised, textPrimary, textSecondary, ac
 No new 2029 component hard-codes a local hex/RGBA for a canonical control/status role.
 
 ## 4. Preset reference
+*[‏24.12.2026] הערך Primary בטבלאות שלמטה הוא כחול הבחירה, הטקסט הפעיל והקישור. מילוי הפעולה הראשית הוא זהב, `accentBtn` (§14.18 סעיף 6), ומשטחי הלילה הם אלה שב־§14.18 סעיף 1.*
+
 ### Modern Day
 Background #F4F7FC · Surface #FFFFFF · Primary #315DD5 · Action text #2454B8 · Secondary #7249A5 · Discovery #086C70 · Text #172B46.
 
@@ -128,7 +130,7 @@ An environment must never force a fourth theme or silently override the user pre
 - **Contextual Number:** Opening the existing Number window/inspector from a Post, Calculator, World or another host projects the same *scoped Number research-blue* **inside the Number content area only**. The host page and Global Chrome keep their selected preset and ambient identity. Reuse the existing contextual Number owner; preserve expression, method, Research Context and exact return. Never add a competing drawer, palette provider or navigation system.
 - **Shared Research Lab guard:** `RESEARCH_LAB` is also used by Books, Heichal and ELS. Do **not** turn every `research_lab` environment blue. Resolve the Night Number-focused variant using a semantic **Number surface/Number-inspector scope** through the existing 2029 palette (`src/lib/paletteTokens2029.js` / `palette2029.js`), the theme preset store (`src/lib/themePreset2029.js`) and System Frame consumers (`palette.js` and `themeMode.js` were removed on 5.11.2026). Pages consume shared palette roles / frame CSS variables rather than redefining hex values locally; coordinate the palette-token owner once across concurrent work.
 - **Day and Parchment:** Retain the approved Modern Day and Parchment identities and the user's selected three-mode control `יום | קלף | לילה`. Number remains a research experience in both modes, but the Night blue override must not replace their backgrounds or user preference.
-- **Semantic and accessibility safeguards:** Royal-blue actions, violet/Raziel depth, cyan discovery, Crown sapphire/gold identity and true status/research-strength indicators keep their existing separate meanings. A blue Number backdrop, light/glow and gold decoration are **not** proof, verification or quality rankings. Preserve sufficient contrast, touch targets ≥44×44px, text minima from §5, keyboard focus, RTL and reduced-motion behavior.
+- **Semantic and accessibility safeguards:** Royal-blue actions *[מילוי הפעולה הראשית: זהב, §14.18 סעיף 6]*, violet/Raziel depth, cyan discovery, Crown sapphire/gold identity and true status/research-strength indicators keep their existing separate meanings. A blue Number backdrop, light/glow and gold decoration are **not** proof, verification or quality rankings. Preserve sufficient contrast, touch targets ≥44×44px, text minima from §5, keyboard focus, RTL and reduced-motion behavior.
 
 ### 6.2 Cross-session rollout of the same decision
 
@@ -381,7 +383,7 @@ Global rail expansion preference may persist locally as a presentation preferenc
 - **Right side (RTL):** one existing global navigation rail. **Left side (desktop):** the existing CompanionPanel2029 is one capsule with **עדכונים | הקשר** (Updates | Context), compact/peek/pinned **[מוחלף חלקית ב־§14.16 סעיף 2 מרגע האישור: עדכונים יוצאים מההקרנה השמאלית ונשארים ב"עכשיו"]**; Home favors Updates and a focused source favors Context, without forcing away a manually chosen tab.
 - The **Golden Projector** is contextual depth **inside** the existing SurfaceContextRail2029/Contextual Inspector, not another rail, map, store or independently owned source reader. Public viewers see only authorized public projections. The current experimental "מנהל / ציבור" compare layer is admin-only and scoped to its governed pilot (Posts 5112/92); approving this composition does **not** authorize expanding its reader or public access.
 - The existing authorized World/source-arrival projection is shared across the desktop Updates tab and the mobile Now/Attention sheet; one frame-level reader and one seen/arrival identity, not two differently sorted "what's new" feeds. New authorized source events are not proof/quality/strength; editorial Gold/Diamond and research candidates remain distinguishable and private/candidate material never enters public feed or persistent shared Research Context.
-- **Bottom:** keep exactly one SystemFrame2029 Command Island for Path, context/actions, Now and Raziel (center). *(19.11.2026: the island is one bar that expands upward with entries כאן · שיתוף · רזיאל · עכשיו · עוד — §14.5 and System Frame addendum §10.12.)* Where actual Post/Topic sections and the active section are available, an optional slender progress cue belongs **within its existing context trail**, opening the existing Page Map/Context sheet; never add a competing fixed floating bar. With no real sections, omit semantic progress/markers rather than guess. Do not replace global navigation with the bottom trail.
+- **Bottom:** keep exactly one SystemFrame2029 Command Island for Path, context/actions, Now and Raziel (center). *(19.11.2026: the island is one bar that expands upward with entries כאן · שיתוף · רזיאל · עכשיו · עוד — §14.5 and System Frame addendum §10.12.)* Where actual Post/Topic sections and the active section are available, an optional slender progress cue belongs **within its existing context trail**, opening the existing Page Map/Context sheet; never add a competing fixed floating bar. With no real sections, omit semantic progress/markers rather than guess. Do not replace global navigation with the bottom trail. *[עדכון 28.12.2026: סדר הסרגל התחתון הוא כאן · גימטריה · רזיאל · עכשיו · עוד (§14.16). הסדר מ־19.11.2026 שבסעיף הזה הוא היסטוריה. עדכונים מוצגים ב״עכשיו״ בלבד, והלוח השמאלי מציג הקשר. שאר הסעיף נשאר.]*
 - Mobile already has Now/Attention and Context sheets; avoid feed-chip / context-cue / two-row dock overlap at 320/390px, respect safe-area and keyboard. Desktop pinned rail must not squeeze content; slim/peek recovery remains. All controls ≥44×44px, 3 presets **יום | קלף | לילה**, RTL/LTR, accessible names/focus, reduced-motion, source RLS and exact return must pass real browser acceptance.
 
 **Current delivery boundary (not a release assertion):** shared-rail implementation lives in PR #1044; compact Post work in PR #1039; source-native fragment update fanout is an outstanding G4 owner-adapter. Human approval here selects the design **only**. The Roadmap/Owner Index point to these existing owners, not to a new Component/Rule engine.
@@ -536,7 +538,7 @@ no new palette, icon registry, theme store or domain owner.
    foreground, surface, border and focus roles. Reuse or extend the existing tone seams where
    appropriate. Pages consume that result rather than establishing their own glyph-to-color map.
 3. **Keep the approved role meanings.** Ordinary icons use theme text; primary actions and
-   selection use their accent roles, including the separate accessible action-text role;
+   selection use their accent roles **[primary fill superseded by §14.18 item 6, 24.12.2026: gold; selection stays royal blue]**, including the separate accessible action-text role;
    discovery/share use cyan/teal **[share superseded by §14, 19.11.2026: share uses royal blue; discovery keeps
    cyan/teal]**; secondary/spatial depth uses violet. Existing numeric identity
    retains its approved treatment. Crown gold/sapphire remain bounded identity ornament and
@@ -994,6 +996,40 @@ ZURIEL, 23.12.2026: «מאשר עקרונית את כיוון הספיר הכה�
    `onAccentBtn`. שניהם יושבים ב־`src/lib/paletteTokens2029.js`. לשונית, מתג או תיבה שנבחרו נשארים בכחול מלכותי עם `onAccent`, כדי שפעולה
    ומצב לא ייראו אותו הדבר. הזהב כאן הוא זהב אטום ובהיר, ולכן אינו נראה חום. זהב אינו סימן לאימות, לאיכות או להצלחה.
 
+### 14.19 Royal Foundation כברירת מחדל בקוד, מיומנות אחת ושער אחד · Human Gate ZURIEL · 26.12.2026
+
+**סטטוס: בתוקף** מהמיזוג שאישר ZURIEL ב־26.12.2026 (#1857, יומן `0e0fc977`). המיזוג אינו חיבור של האמנות החדשה לחדר קיים. הסעיף מרחיב את §14.17 ואת §14.18 (EXTEND_EXISTING), ואינו חוזה, ספרייה או שער נוסף. החלטות: יומן `75a66f15`, `d0783eb7`.
+
+ZURIEL: «אני רוצה שהעיצוב המלכותי הפתוח שאישרתי יהיה ברירת המחדל בפועל בקוד, ולא רק בחוזים.» «כל דף חדש חייב לרשת אוטומטית את השפה המלכותית
+המאושרת, כולל טעינה, שגיאות, טפסים, חלוניות וכפתורים.» «אל תגביל את חופש היצירה המלכותי או תחזיר את הקופסאות הישנות.»
+
+1. **מה שאושר אינו משתנה** (יומן `e0926fe2`, 26.12.2026). המעטפת כולה, הרקעים בבית ובכניסה להיכל, המבנה של כל חדר שאושר, הסטטיסטיקה, המדים והמחוונים
+   נשארים כפי שהם. שינוי בתשתית משותפת אינו דורס עיצוב מקומי, גם לא בעקיפין.
+2. **שכבת אמנות אחת, נפרדת וכבויה.** החומר החדש יושב ב־`royalArt2029.css` ובערכה אחת, `src/lib/royalArtKit2029.js`. חדר לובש אותו רק כשהוא רשום
+   ב־`src/lib/royalArtRooms2029.js` עם מזהה האישור. **דף חדש** נרשם שם מהיום הראשון, ואז אלמנט בלי מחלקה מקבל את מראה המשפחה: כותרת, טקסט, רשימה, קישור,
+   כפתור, שדה, תיבת סימון, טבלה, טופס, הודעה וחלונית. קופסה מופיעה רק עם תפקיד: פקד, או `data-box="field|choice|sheet|scroll|data|contrast"`.
+3. **רקע חופשי, טקסט קריא.** `.r29-scene`, ‏`.r29-scenery` ו־`data-veil` (רך, `foot`, ‏`side`, ‏`glass`) נותנים הצללה בלי קופסה. הניגודיות נמדדת
+   לאורך התנועה, בשלוש הערכות, עם `scripts/lib/legibility2029.mjs`.
+4. **צבעי חדר** מוכרזים פעם אחת בשם `--room-…` או `--art-…`. יצירה חופשית תחת `.r29-scenery` או `data-art`.
+5. **שער אחד, הקיים.** סריקת משפחות העיצוב מקבלת בדיקה חוסמת, `scripts/report-design-families-2029.mjs --check`: קובץ חדש נקי, וקובץ קיים אינו
+   מוסיף. הבסיס של השינוי הוא המידה, ולכן אין סף שאפשר להעלות. חדר שאושר שומר על צבעיו בציון ההחלטה בראש הקובץ:
+   ‏`/* approved-design: <מזהה יומן> */`.
+6. **מיומנות אחת לכל הסוכנים:** [Royal Design](docs/agent-workflows/royal-design.md). הכלים משתנים לפי הסביבה, התקן אינו משתנה. בכל PR שמשנה
+   תצוגה נרשמת שורת `DESIGN_2029`: רכיבים, כלים, מצבים, מה נבדק ומה לא, ומקור ההחלטה.
+7. **אמנות מתחלפת בלי לגעת בקוד.** תוצר של Product Design נכנס דרך הערכה בלבד, אחרי בדיקת גודל, שקיפות ומשקל (`scripts/royal-art/`). רכיב מבקש
+   משבצת ולא קובץ. הסרת הערכה מחזירה את מה שהיה. הכניסה להיכל היא חריג אמנותי מאושר: המקור נשמר, והחלפה נעשית רק אחרי בחירה של ZURIEL.
+8. **רציפות תצוגה בכל הארמון** (ZURIEL, 26.12.2026, יומן `0e0fc977`; נכנס לתוקף במיזוג). בכניסה ישירה מגוגל ובמעבר בין חדרים, הפריים הראשון הוא החדר עצמו:
+   אותו מקום, גודל, צבע ומילים כמו בדף המוכן. אין כיתוב שמתחלף, רקע שמצטרף מאוחר או מסך טעינה מלאכותי, ואין הסתרת תוכן ממנועי חיפוש. המנגנון אחד,
+   ‏`public-reading-deploy/room-opening.js`, והוא מצייר את החדרים האמיתיים בזמן הבנייה. כתובת ציבורית חדשה נרשמת בו או מקבלת סיבה כתובה, והשער הקיים בודק זאת.
+9. **מה שכל חדר יורש** (ZURIEL, 27.12.2026, יומן `d594a324`, `11fd2ef3`, `d1138a4b`). סימן "מה זה?" אחד צמוד לשם החדר (`RoomTitle`, ושתי שורות ב־`RoomHelp.jsx`),
+   ופס המתנה אחד לכל חלק שעוד מגיע (`WaitingLine`, הצורה הקצרה של `CanonicalProgress`). הבנייה מציירת כל חדר אמיתי ונעצרת אם אחד מהם חסר
+   (`scripts/lib/room-standards.mjs`). חדר שעדיין מוחרג רשום שם עם סיבה, והרשימה רק מתקצרת. הצורה האמנותית של החדר חופשית כמו קודם.
+10. **הוכחת אימוץ וקבלה חזותית** (ZURIEL, 28.12.2026, יומן `6fa2df43`, ‏`3d99741b`; נכנס לתוקף במיזוג באישורו המדויק). רכיב יסוד גמור רק כשהחדרים משתמשים בו.
+   ‏`report-design-families-2029.mjs --adoption` קורא מהקוד, לכל רכיב ולכל חדר, מי משתמש בו, מי עדיין מצייר גרסה משלו, ומה מצבו: מתוכנן, בפריוויו, ממתין, מוזג, נפרס,
+   או נראה באתר החי. רכיב בלי אף חדר נושא סיבה כתובה, וחדר אינו מאבד רכיב בלי סיבה והחלטה. מה שכבר קיים נרשם כפער ואינו חוסם שחרור.
+   איכות נשפטת על תמונות ולא על בדיקה ירוקה: צבע, תאורה, ניגודיות, קריאות, חומריות והרמוניה מלכותית, בשלוש הערכות, בנייד ובמחשב, בשדה `look` של `DESIGN_2029`.
+   מי שלא פתח את התמונות כותב "לא נשפט". אין חזרה לקופסאות כדי לפתור קריאות.
+
 ## Naming / product language law — carried from V1 · 11.11.2026
 
 Carried from `SOD1820_DESIGN_CONTRACT_V1.md` (§ Naming / product language law) so that public naming is owned by the active 2029 contract (Owner Index: «visual language / typography / public naming» → V2). V1 keeps its copy as history; where they differ, this section governs. The bullets are V1's wording; one factual correction is marked inline.
@@ -1024,3 +1060,11 @@ Carried from `SOD1820_DESIGN_CONTRACT_V1.md` (§ Naming / product language law) 
 > CHANGE-RECORD: 16.12.2026 · Human Gate ZURIEL · #1746 · Speed Law · הפרדה בין קבלה טכנית לחזותית ושימור כל התוכן וההתנהגויות. נוסח מאושר ברשומה 87a82b07-0978-459e-bd2d-631ec985d6fc.
 
 > CHANGE-RECORD: 21.12.2026 · #337 · Human Gate ZURIEL (כיוון הארמון המלכותי הפתוח, 21.12.2026) · records §14.16 items 1–11 on `main` as approved on 17.12.2026 (from `claude/royal-integration-337-20261217` @19629bbe2, with its §11.8, §14.5, §14.12 and §14.13 markers) to resolve references from the active rules; replaces the unapplied §14.16 items 12–13 with §14.17; adds §14.17 and the [§14.17] markers in §8.1, §14.1, §14.12 item 2 and table D. Takes force with the merge and the DB application of `canonical_ui_components_law` v15 as one package on ZURIEL's exact approval. No other rule changes.
+
+> CHANGE-RECORD: 27.12.2026 · #337 · Human Gate ZURIEL (26.12.2026, journal `0e0fc977`) · adds §14.19 item 8, the first frame of every room is the room itself, and records that §14.19 took effect with the merge of #1857. No other rule of this contract changes. In effect from the merge. Branch `claude/palace-first-frame-all-rooms-337-179831645923198`.
+
+> CHANGE-RECORD: 28.12.2026 · #337 · Human Gate ZURIEL (28.12.2026, journal `6fa2df43`, `3d99741b`) · adds §14.19 item 10, proof of adoption and visual acceptance; it takes force only when merged on ZURIEL's exact approval. No other rule of this contract changes.
+
+> CHANGE-RECORD: 28.12.2026 · #337 · records decisions ZURIEL already made (§14.18 item 6 of 24.12.2026; §14.16 of 17.12.2026; journal `be58f8ad`, 23.12.2026) at the older lines that contradicted them: §3, §4, §6.1, §11.8 and the shared icon item 3. Markers only, no new rule; in force only when merged on ZURIEL's exact approval.
+
+> CHANGE-RECORD: 27.12.2026 · #337 · Human Gate ZURIEL (27.12.2026, journal `d1138a4b`, `61d6d0df`) · adds §14.19 item 9, what every room inherits: the one help mark beside its name and the one waiting line, checked on the real rooms at build time. No other rule of this contract changes. In effect from the merge. Branch `claude/rooms-inherit-337-179836882931795`.

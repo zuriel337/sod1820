@@ -1,4 +1,5 @@
 // The native library fixture uses the real route and query adapter, with no external requests.
+import { LOCAL_ONLY } from "./helpers/localNetworkOnly.mjs";
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -17,7 +18,7 @@ test('ELS library retains credit and exposes confirmed hide to administrators on
   const server = await createServer({ configFile: false, plugins: [libraryFixturePlugin(), react()], server: { host: '127.0.0.1', port: 0 } });
   await server.listen();
   t.after(() => server.close());
-  const browser = await chromium.launch({ headless: true, executablePath });
+  const browser = await chromium.launch({ ...LOCAL_ONLY, headless: true, executablePath });
   t.after(() => browser.close());
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   page.setDefaultTimeout(12000);
