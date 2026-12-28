@@ -1,5 +1,7 @@
+import WaitingLine from "../WaitingLine.jsx";
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { recallNumberForEntry, rememberNumberForEntry } from "../../lib/historyEntryMemory2029.js";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import { worldChannelOccurrenceHref } from "../../lib/research/worldContributorSourceLocator.js";
 import { zviMediaCards } from "../../lib/research/zviMediaDuplicateProjection2029.js";
@@ -12,9 +14,12 @@ export default function ZviMedia2029({ items }) {
       .catch(() => { if (active) setResult({ items, error: true }); });
     return () => { active = false; };
   }, [items]);
-  const [limit, setLimit] = useState(12);
-  if (result?.items !== items) return <p role="status">פותח את המדיה…</p>;
-  if (result.error) return <p role="status">קריאת המדיה נכשלה.</p>;
+  const [limit, setLimit] = useState(() => recallNumberForEntry("world:zvi-media:limit") || 12);
+  useEffect(() => {
+    rememberNumberForEntry("world:zvi-media:limit", limit);
+  }, [limit]);
+  if (result?.items !== items) return <WaitingLine data-world-return-pending>פותח את המדיה…</WaitingLine>;
+  if (result.error) return <p role="status">קריאת המדיה נכשלה. אפשר לסגור את המדיה ולפתוח אותה שוב.</p>;
   const { groups } = result;
   return <div aria-label="מדיה מקורפוס צבי">
     <p>{groups.length} פריטי מדיה בתצוגה · {groups.reduce((total, group) => total + group.items.length, 0)} הופעות מקור</p>
@@ -23,14 +28,14 @@ export default function ZviMedia2029({ items }) {
         const item = occurrences[0];
         return <article key={key}>
           <h3>{item.title}</h3>
-          {mediaKind === "image" ? <img loading="lazy" decoding="async" src={item.mediaUrl} alt="" /> : null}
+          {mediaKind === "image" ? <img loading="lazy" decoding="async" src={item.mediaUrl} alt={item.title || "תמונה בהודעת המקור"} /> : null}
           {occurrences.length > 1 ? <details>
             <summary>{occurrences.length} הודעות עם אותו קובץ</summary>
             <ul>{occurrences.map(occurrence => <li key={occurrence.sourceRef}>
               <Link to={worldChannelOccurrenceHref(occurrence.sourceRef, { via: "zvi" })}>{occurrence.title}</Link>
               {occurrence.date ? <> · {bilingualDateLabel(occurrence.date)}</> : null}
             </li>)}</ul>
-          </details> : <Link to={worldChannelOccurrenceHref(item.sourceRef, { via: "zvi" })}>למקור המדויק</Link>}
+          </details> : <Link to={worldChannelOccurrenceHref(item.sourceRef, { via: "zvi" })} aria-label={`למקור המדויק של ${item.title || "התמונה"}`}>למקור המדויק</Link>}
         </article>;
       })}
     </div>

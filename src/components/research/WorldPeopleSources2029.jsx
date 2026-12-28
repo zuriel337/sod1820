@@ -1,3 +1,4 @@
+import WaitingLine from "../WaitingLine.jsx";
 import WorldFilterGroup2029 from "./WorldFilterGroup2029.jsx";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -19,6 +20,7 @@ import { createCanonicalRelationOpener } from "../../lib/research/worldGraphRela
 import WorldZviApprovedFindings2029 from "./WorldZviApprovedFindings2029.jsx";
 import WorldZviSourceFindings2029 from "./WorldZviSourceFindings2029.jsx";
 import WorldHeichalHandoff2029 from "./WorldHeichalHandoff2029.jsx";
+import { useEntryOpen } from "../../lib/returnPlace2029.js";
 import { wasReturnedEntry, worldReturnLinkState } from "../../lib/historyEntryMemory2029.js";
 import { channelUpdateOccurrenceId, sourceOccurrenceElementId, worldChannelOccurrenceHref } from "../../lib/research/worldContributorSourceLocator.js";
 import { mergeZviFindingsIntoWorldProjection } from "../../lib/research/worldZviContentProjection2029.js";
@@ -35,11 +37,11 @@ const ZviMedia2029 = React.lazy(() => import("./ZviMedia2029.jsx"));
 const ZviCorpusReview2029 = import.meta.env.VITE_HEICHAL_REVIEW === "true"
   ? React.lazy(() => import("./ZviCorpusReview2029.jsx")) : null;
 
-function MaterialLink({ href, children }) {
+function MaterialLink({ href, children, label }) {
   if (!href) return <span>{children}</span>;
   return href.startsWith("/")
-    ? <Link to={href}>{children}</Link>
-    : <a href={href} target="_blank" rel="noreferrer">{children}</a>;
+    ? <Link to={href} aria-label={label ? `${children} ${label}` : undefined}>{children}</Link>
+    : <a href={href} aria-label={label ? `${children} ${label} (חלון חדש)` : undefined} target="_blank" rel="noreferrer">{children}</a>;
 }
 function materialLabel(type) {
   return Object.fromEntries(WORLD_SOURCE_FILTERS)[type] || "חומר ציבורי";
@@ -51,8 +53,14 @@ const materialDateLabels = {
 
 function DocumentedTreeRelations({ target }) {
   const [state, setState] = useState({ loading: false, rows: null, error: false });
+  const [expanded, setExpanded] = useState(false);
   const load = () => {
-    if (state.loading || state.rows) return;
+    if (state.loading) return;
+    if (state.rows) {
+      setExpanded(value => !value);
+      return;
+    }
+    setExpanded(true);
     setState({ loading: true, rows: null, error: false });
     const request = TREE_RELATION_CACHE.get(target.nodeId) || fetchCanonicalGraphEntityFindings(target.nodeId);
     TREE_RELATION_CACHE.set(target.nodeId, request);
@@ -70,14 +78,15 @@ function DocumentedTreeRelations({ target }) {
       setState({ loading: false, rows, error: false });
     }).catch(() => {
       TREE_RELATION_CACHE.delete(target.nodeId);
+      setExpanded(false);
       setState({ loading: false, rows: null, error: true });
     });
   };
   return <div className="sod29-world-tree-links">
-    <button type="button" onClick={load}>חיבורים מתועדים לעץ</button>
-    {state.loading ? <small role="status">פותח קשרים מתועדים…</small> : null}
-    {state.error ? <small role="status">קשרי העץ אינם זמינים כרגע.</small> : null}
-    {state.rows ? (state.rows.length ? <ul>{state.rows.map((relation) => <li key={relation.edgeRef}>
+    <button type="button" onClick={load} aria-expanded={expanded} aria-disabled={state.loading}>חיבורים מתועדים לעץ</button>
+    {state.loading ? <WaitingLine as="small">פותח קשרים מתועדים…</WaitingLine> : null}
+    {state.error ? <small role="status">קשרי העץ אינם זמינים כרגע. אפשר לנסות שוב באותו כפתור.</small> : null}
+    {expanded && state.rows ? (state.rows.length ? <ul>{state.rows.map((relation) => <li key={relation.edgeRef}>
       {relation.from} · {relation.relationType} · {relation.to} <code dir="ltr">{relation.edgeRef}</code>
     </li>)}</ul> : <small>לא נמצאו קשרים בחלון הקשרים שנבדק; אין להסיק מכך שאין קשרים נוספים בעץ.</small>) : null}
   </div>;
@@ -87,13 +96,13 @@ export default function WorldPeopleSources2029(props) {
   const { search, hash } = useLocation();
   const params = new URLSearchParams(search);
   if (params.get("read") === "message") {
-    return <React.Suspense fallback={<p role="status" data-world-return-pending>פותח את הודעת המקור…</p>}>
+    return <React.Suspense fallback={<WaitingLine data-world-return-pending>פותח את הודעת המקור…</WaitingLine>}>
       <WorldChannelOccurrence2029 sourceRef={props.focusedSourceRef} at={params.get("at")}
         focusedFinding={params.get("focusedFinding")} via={params.get("via")} />
     </React.Suspense>;
   }
   if (params.get("source") === "tzvi-opoc" && params.has("at") && hash === "#world-zvi-source-timeline") {
-    return <React.Suspense fallback={<p role="status">פותח את הכרטיס בספריית צבי…</p>}>
+    return <React.Suspense fallback={<WaitingLine data-world-return-pending>פותח את הכרטיס בספריית צבי…</WaitingLine>}>
       <ZviGroupTimeline2029 />
       <Link className="sod29-action" to="/world?view=sources&source=tzvi-opoc#world-contributor-material">לכל ספריית צבי</Link>
     </React.Suspense>;
@@ -113,7 +122,7 @@ function WorldPeopleSourcesIndex({ index, loading = false, error = null, recentC
   const selected = index?.bySlug?.[source] || null;
   const [query, setQuery] = useState(() => params.get("q") || "");
   const [filter, setFilter] = useState("all");
-  const [showZviMedia, setShowZviMedia] = useState(() => params.get("media") === "1");
+  const [showZviMedia, setShowZviMedia] = useEntryOpen("world:zvi-media", params.get("media") === "1");
   const [peopleLimit, setPeopleLimit] = useState(INITIAL_PEOPLE_LIMIT);
   const [itemLimit, setItemLimit] = useState(WORLD_SOURCE_ITEMS_PAGE_SIZE);
   const [material, setMaterial] = useState({ slug: null, loading: false, data: null, error: null });
@@ -141,15 +150,15 @@ function WorldPeopleSourcesIndex({ index, loading = false, error = null, recentC
       setMaterial({ slug: null, loading: false, data: null, error: null });
       return () => { alive = false; };
     }
-    setMaterial({ slug: selected.slug, loading: true, data: null, error: null });
+    setMaterial({ slug: selected.slug, sourceRef: focusedSourceRef, loading: true, data: null, error: null });
     fetchWorldContributorPublicMaterial(selected, { sourceRef: focusedSourceRef, onSourcesReady: (data) => {
-      if (alive) setMaterial({ slug: selected.slug, loading: false, data, error: null });
+      if (alive) setMaterial({ slug: selected.slug, sourceRef: focusedSourceRef, loading: false, data, error: null });
     } })
       .then((data) => {
-        if (alive) setMaterial({ slug: selected.slug, loading: false, data, error: null });
+        if (alive) setMaterial({ slug: selected.slug, sourceRef: focusedSourceRef, loading: false, data, error: null });
       })
       .catch((readError) => {
-        if (alive) setMaterial((previous) => ({ slug: selected.slug, loading: false,
+        if (alive) setMaterial((previous) => ({ slug: selected.slug, sourceRef: focusedSourceRef, loading: false,
           data: previous.slug === selected.slug && previous.data
             ? { ...previous.data, researchLoading: false, publicationsLoading: false, partial: true }
             : null, error: readError }));
@@ -166,9 +175,9 @@ function WorldPeopleSourcesIndex({ index, loading = false, error = null, recentC
     setMapOpen(false);
     setZviMapFocus(null);
     setZviMapError(false);
-  }, [source]);
+  }, [source, focusedSourceRef]);
 
-  const selectedMaterial = material.slug === selected?.slug
+  const selectedMaterial = material.slug === selected?.slug && material.sourceRef === focusedSourceRef
     ? material
     : { slug: selected?.slug || null, loading: Boolean(selected), data: null, error: null };
   const publicContent = selectedMaterial.data?.contentProjection || null;
@@ -302,7 +311,7 @@ function WorldPeopleSourcesIndex({ index, loading = false, error = null, recentC
           {WORLD_SOURCE_FILTERS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select></label>
       </WorldFilterGroup2029>
-      {loading ? <p role="status">פותח את האינדקס הציבורי…</p> : null}
+      {loading ? <WaitingLine>פותח את האינדקס הציבורי…</WaitingLine> : null}
       {error ? <p role="status">האינדקס הציבורי אינו זמין כרגע.</p> : null}
       {!loading && !error && (filter === "all" || filter === "people") ? <>
         <p className="sod29-world-source-count">מוצגים {shownPeople.length} מתוך {filtered.people.length} אנשים ציבוריים</p>
@@ -312,7 +321,7 @@ function WorldPeopleSourcesIndex({ index, loading = false, error = null, recentC
             <strong>{person.displayName}</strong>
             <ContentCardDate2029 label="עודכן" value={person.updatedAt} />
             <div className="sod29-actions">
-              <button type="button" aria-pressed={selected?.slug === person.slug} onClick={() => chooseSource(person.slug)}>החומר בעולם</button>
+              <button type="button" aria-pressed={selected?.slug === person.slug} onClick={() => chooseSource(person.slug)} aria-label={`החומר בעולם של ${person.displayName}`}>החומר בעולם</button>
               <Link to={person.href}>{CANONICAL_PUBLIC_UI_COPY.action.writer}</Link>
             </div>
             {person.code ? <details><summary>פרטי הכותב</summary>
@@ -331,7 +340,9 @@ function WorldPeopleSourcesIndex({ index, loading = false, error = null, recentC
   </>;
 
   return <div className="sod29-world-people-sources" id="world-source-selection">
-    {passageId ? <SignedChannelPassage2029 id={passageId} /> : null}
+    {passageId ? <React.Suspense fallback={<WaitingLine data-world-return-pending>פותח את העדכון המקורי…</WaitingLine>}>
+      <SignedChannelPassage2029 id={passageId} />
+    </React.Suspense> : null}
     {corpus ? <WorldSourceCorpus spec={corpus} recentCount={recentCounts?.[corpus.authorLabel] ?? null} /> : null}
 
     {source && focusedSourceRef && !selected && !corpus && !loading && !error
@@ -342,19 +353,20 @@ function WorldPeopleSourcesIndex({ index, loading = false, error = null, recentC
         <Link className="sod29-action" to={writerHref}>{CANONICAL_PUBLIC_UI_COPY.action.writer}</Link></header>
       {focusedSourceRef ? <button className="sod29-action" type="button" onClick={() => chooseSource(selected.slug)}>לכל מקורות החוקר</button> : null}
       {selected.slug === "tzvi-opoc" && !focusedSourceRef ? <>
-        <React.Suspense fallback={null}><ZviGroupTimeline2029 /></React.Suspense>
+        <React.Suspense fallback={<WaitingLine>פותח את רצף ההודעות…</WaitingLine>}><ZviGroupTimeline2029 /></React.Suspense>
         <WorldZviApprovedFindings2029 />
-        <details className="sod29-section" id="zvi-corpus-media" open={showZviMedia} onToggle={event => setShowZviMedia(event.currentTarget.open)}>
+        <details className="sod29-section" id="zvi-corpus-media" open={showZviMedia} onToggle={event => { if (showZviMedia !== event.currentTarget.open) setShowZviMedia(event.currentTarget.open); }}>
           <summary>מדיה והופעות מקור</summary>
-          {showZviMedia && selectedMaterial.data ? <React.Suspense fallback={<p role="status">פותח את המדיה…</p>}>
+          {showZviMedia && selectedMaterial.data ? <React.Suspense fallback={<WaitingLine>פותח את המדיה…</WaitingLine>}>
             <ZviMedia2029 items={selectedMaterial.data.items} />
           </React.Suspense> : null}
         </details>
-        {ZviCorpusReview2029 ? <React.Suspense fallback={null}><ZviCorpusReview2029 /></React.Suspense> : null}
+        {ZviCorpusReview2029 ? <React.Suspense fallback={<WaitingLine>פותח את סקירת המקורות…</WaitingLine>}><ZviCorpusReview2029 /></React.Suspense> : null}
       </> : null}
-      {selectedMaterial.loading ? <p role="status">פותח כתבים, מקורות, צפנים ונושאים…</p> : null}
-      {selectedMaterial.data?.researchLoading ? <p role="status">המקורות מוכנים; שאר החומר והקשרים לעץ עדיין נטענים…</p> : null}
-      {selectedMaterial.error ? <div role="status"><strong>חלק מהחומר אינו זמין כרגע.</strong><p>לא מוצג 0 במקום נתון שלא התקבל.</p></div> : null}
+      {selectedMaterial.loading ? <WaitingLine>פותח כתבים, מקורות, צפנים ונושאים…</WaitingLine> : null}
+      {selectedMaterial.data?.researchLoading || selectedMaterial.data?.publicationsLoading
+        ? <WaitingLine>המקורות זמינים. קורא את יתר החומר ואת הקשרים לעץ…</WaitingLine> : null}
+      {selectedMaterial.error ? <p role="status">חלק מהחומר אינו זמין כרגע. אפשר לרענן את העמוד כדי לקרוא שוב את המקור שבקישור.</p> : null}
       {zviMapError && !publicContent ? <p role="status">לא ניתן להציג את המקור בחלון המפה הנוכחי. החומר נשאר במקור.</p> : null}
       {selectedMaterial.data?.partial && !selectedMaterial.data?.researchLoading ? <p role="status">חלק מן הקוראים לא השלימו טעינה; נתון חסר מוצג כ״אין נתון״.</p> : null}
       {selectedMaterial.data ? <>
@@ -378,12 +390,12 @@ function WorldPeopleSourcesIndex({ index, loading = false, error = null, recentC
             {row.mediaUrl ? row.mediaKind === "video"
               ? <video controls playsInline preload="none" src={row.mediaUrl} poster={row.posterUrl || undefined}
                   aria-label={row.title} style={{ width: "100%", aspectRatio: "4 / 3", objectFit: "contain", display: "block" }} />
-              : <img loading="lazy" src={row.mediaUrl} alt="" style={selected.slug === "tzvi-opoc"
+              : <img loading="lazy" src={row.mediaUrl} alt={row.title || "תמונת המקור"} style={selected.slug === "tzvi-opoc"
                   ? { width: "100%", aspectRatio: "4 / 3", objectFit: "contain", display: "block" } : undefined} /> : null}
             <h3>{row.title}</h3>
             {row.summary ? <p>{row.summary}</p> : null}
             {row.number != null ? <strong className="sod29-world-material-number">{row.number}</strong> : null}
-            <MaterialLink href={sourceByRef.get(row.sourceRef)?.sourceHref || row.href}>{(sourceByRef.get(row.sourceRef)?.sourceHref || row.href) ? `${CANONICAL_PUBLIC_UI_COPY.action.source} ←` : "אין קישור ציבורי מאומת"}</MaterialLink>
+            <MaterialLink href={sourceByRef.get(row.sourceRef)?.sourceHref || row.href} label={row.title}>{(sourceByRef.get(row.sourceRef)?.sourceHref || row.href) ? `${CANONICAL_PUBLIC_UI_COPY.action.source} ←` : "אין קישור ציבורי מאומת"}</MaterialLink>
             {focusedSourceRef === row.sourceRef ? <WorldHeichalHandoff2029 id={row.sourceRef}
               type="source" label={row.title} sourceRef={row.sourceRef} /> : null}
             <details open={import.meta.env.VITE_WORLD_DRAFTS_REVIEW === "true" || undefined}><summary>פרטי המקור</summary>
@@ -398,11 +410,11 @@ function WorldPeopleSourcesIndex({ index, loading = false, error = null, recentC
               sourceRef={row.sourceRef} returnTo={`${location.pathname}${location.search}${location.hash}`}
               scope={selected.slug === "tzvi-opoc" && channelUpdateOccurrenceId(row.sourceRef) ? "zvi" : "all"}
               onShowMap={channelUpdateOccurrenceId(row.sourceRef) ? showZviSourceOnMap : undefined} />
-            {(treeTargetsBySourceRef.get(row.sourceRef) || []).map((target) => <DocumentedTreeRelations key={target.findingRef} target={target} />)}
+            {(treeTargetsBySourceRef.get(row.sourceRef) || []).map((target) => <DocumentedTreeRelations key={target.findingRef + ":" + target.nodeId} target={target} />)}
           </article>)}
         </div>
         {materialWindow.hasMore ? <button className="sod29-action" type="button"
-          onClick={() => setItemLimit((value) => value + WORLD_SOURCE_ITEMS_PAGE_SIZE)}>עוד</button> : null}
+          onClick={() => setItemLimit((value) => value + WORLD_SOURCE_ITEMS_PAGE_SIZE)}>עוד פריטים מהמקור</button> : null}
         {!selectedMaterial.data.researchLoading ? <details><summary>כיסוי המקורות</summary>
           {publicContent?.coverage?.sources?.available ? <p className="sod29-muted">
             {publicContent.metrics.corpusSources} מקורות נפרדים · {publicContent.metrics.occurrences} הופעות מדויקות. כל מקור נספר פעם אחת.

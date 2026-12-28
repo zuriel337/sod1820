@@ -1,3 +1,4 @@
+import WaitingLine from "../WaitingLine.jsx";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
@@ -45,7 +46,7 @@ function useFindingPages(fetchPage, autoOpen = false) {
 function FindingList({ state, load, returnTo, initialLabel, moreLabel, loadingLabel, groupExactWording = false, emptyLabel = "לא נמצאו ממצאים ציבוריים מאושרים במקורות אלו." }) {
   return <>
     {!state.opened ? <button className="sod29-action zvi-research__button" type="button" onClick={load}>{initialLabel}</button> : null}
-    {state.loading ? <p className="zvi-research__status" role="status">{loadingLabel}</p> : null}
+    {state.loading ? <WaitingLine className="zvi-research__status">{loadingLabel}</WaitingLine> : null}
     {state.error ? <p className="zvi-research__status" role="status">הממצאים אינם זמינים כרגע. אפשר לנסות שוב.</p> : null}
     {state.omittedUnavailable ? <p className="zvi-research__status">חלק מהחומר או מקורותיו אינם זמינים בתצוגה הציבורית.</p> : null}
     {state.omittedForReview ? <p className="zvi-research__status">חלק מהחומר ממתין לעיון.</p> : null}

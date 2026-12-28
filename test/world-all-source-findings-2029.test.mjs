@@ -205,3 +205,31 @@ test("public gallery and post findings reuse exact source owners, never another 
   posts[0].home_hidden = true;
   await assert.rejects(fetchWorldPublicFindingById(id(2), { publicClient: () => client, cache: false }), /public_finding_source_unavailable/);
 });
+
+test("an exact group source cannot fall through to another occurrence, a nearby date, or the channel reader", async () => {
+  const { readWorldChannelOccurrence } = await import("../src/lib/research/worldChannelOccurrence2029.js");
+  const first = "00000000-0000-4000-8000-000000000001";
+  const second = "00000000-0000-4000-8000-000000000002";
+  const at = "2026-09-04T13:00:00.000Z";
+  const start = "2026-09-04T14:00:00.000Z";
+  const calls = [];
+  const row = { id: first, created_at: start, body: "בדיקה", group_proof: true,
+    proof_basis: "verified_phone_unique", contributor_slug: "tzvi-opoc",
+    occurrences: [{ id: first, created_at: start }, { id: second, created_at: at }] };
+  const client = {
+    from() { assert.fail("no fallback to a raw channel read"); },
+    async rpc(name, args) {
+      assert.equal(name, "world_group_source_arrivals_v2");
+      calls.push(args.p_before);
+      return { data: [row] };
+    },
+  };
+  const ref = `channel_updates:${second}`;
+  const found = await readWorldChannelOccurrence(ref, { client, at });
+  assert.equal(found.at, at);
+  assert.ok(found.occurrences.some(event => event.sourceRef === ref && event.at === at));
+  assert.equal(await readWorldChannelOccurrence(ref, { client, at: start }), null);
+  row.group_proof = false;
+  assert.equal(await readWorldChannelOccurrence(ref, { client, at }), null);
+  assert.deepEqual(calls, [at, start, at].map(time => new Date(Date.parse(time) + 1).toISOString()));
+});

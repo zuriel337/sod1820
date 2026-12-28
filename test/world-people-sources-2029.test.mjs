@@ -278,3 +278,25 @@ test("a source can offer exact documented tree edges only through its promoted n
   assert.match(worldPeopleSurface, /identity\?\.relationRef\?\.startsWith\("edge:"\)/);
   assert.match(worldPeopleSurface, /חלון הקשרים שנבדק/);
 });
+
+test("source index, proofs, group arrivals and admitted findings use the shared busy line", () => {
+  for (const reader of ["WorldPeopleSources", "WorldZviSourceFindings", "WorldZviApprovedFindings",
+    "ZviGroupTimeline", "ZviMedia", "SignedChannelPassage"]) {
+    const code = readFileSync(new URL(`../src/components/research/${reader}2029.jsx`, import.meta.url), "utf8");
+    assert.match(code, /import WaitingLine from "\.\.\/WaitingLine\.jsx"/, reader);
+    assert.match(code, /<WaitingLine[ >]/, reader);
+    assert.doesNotMatch(code, /role="status">(?:טוען|פותח|בודק|\{loadingLabel)/, reader);
+  }
+  assert.doesNotMatch(worldPeopleSurface, /<React\.Suspense fallback=\{null\}/);
+  assert.match(worldPeopleSurface, /material\.sourceRef === focusedSourceRef/);
+});
+
+test("a repeated source renders the shared date, local clock and exact occurrence selection", () => {
+  const code = readFileSync(new URL("../src/components/research/ZviGroupTimeline2029.jsx", import.meta.url), "utf8");
+  assert.match(code, /import \{ bilingualDateLabel \} from "\.\.\/\.\.\/lib\/relativeTime2029\.js"/);
+  assert.match(code, /bilingualDateLabel\(event\.at\)/);
+  assert.match(code, /event\.sourceRef === focusedRef && Date\.parse\(event\.at\) === Date\.parse\(focusedAt\)/);
+  assert.match(code, /timeZone: "Asia\/Jerusalem"/);
+  assert.match(code, /time dateTime=\{event\.at\}/);
+  assert.match(code, /aria-current=\{event === occurrence/);
+});

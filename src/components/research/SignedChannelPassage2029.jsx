@@ -1,3 +1,4 @@
+import WaitingLine from "../WaitingLine.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
 import { fetchSignedSourcePassage } from "../../lib/research/contributorSourcePassages.js";
@@ -10,7 +11,7 @@ export default function SignedChannelPassage2029({ id }) {
     let active = true;
     fetchSignedSourcePassage(getPublicResearchClient(), id, "channel_updates")
       .then((passage) => { if (active) setResult({ id, passage }); })
-      .catch(() => { if (active) setResult({ id, passage: null }); });
+      .catch(() => { if (active) setResult({ id, failed: true }); });
     return () => { active = false; };
   }, [id]);
   const ready = result?.id === id;
@@ -20,7 +21,8 @@ export default function SignedChannelPassage2029({ id }) {
     target.current.focus({ preventScroll: true });
     target.current.scrollIntoView({ block: "center", behavior: "instant" });
   }, [passage]);
-  if (!ready) return <p role="status">פותח את העדכון המקורי…</p>;
+  if (!ready) return <WaitingLine data-world-return-pending>פותח את העדכון המקורי…</WaitingLine>;
+  if (result.failed) return <p role="status">קריאת העדכון נכשלה. אפשר לרענן את העמוד כדי לנסות שוב.</p>;
   if (!passage) return <p role="status">הקטע שבקישור אינו זמין כרגע.</p>;
   return <section className="sod29-section" aria-labelledby="signed-channel-update-title">
     <header className="sod29-section-head">

@@ -5,7 +5,7 @@
 .sod29-zvi-timeline-head { display: flex; justify-content: space-between;
   align-items: flex-start; gap: 14px; flex-wrap: wrap; }
 .sod29-zvi-timeline-head h2 { margin: 3px 0; font: 700 18px/1.4 var(--s29-font-ui); }
-.sod29-zvi-timeline-head p { margin: 4px 0 0; color: var(--s29-muted);
+.sod29-zvi-timeline-head p { margin: 4px 0 0; color: var(--s29-ink);
   font: 400 13px/1.5 var(--s29-font-ui); }
 .sod29-zvi-timeline-body { display: grid; gap: 12px; margin-block-start: 14px; }
 .sod29-zvi-timeline-body label { display: grid; gap: 6px; font: 500 12px/1.4 var(--s29-font-ui); }
@@ -27,6 +27,14 @@
   padding: 4px 12px 12px; margin: 0; font: 400 14px/1.65 var(--s29-font-ui); }
 .sod29-zvi-timeline-list details > small { display: block; padding: 0 12px 12px;
   color: var(--s29-muted); font: 400 11px var(--s29-font-ui); }
-.sod29-zvi-timeline :is(summary, button, input):focus-visible {
+.sod29-zvi-timeline :is(a, summary, button, input):focus-visible {
   outline: 2px solid var(--s29-accent); outline-offset: 2px; }
 @media (max-width: 600px) { .sod29-zvi-timeline { padding: 10px; } }
+
+.sod29-zvi-timeline-body input::placeholder { color: var(--s29-ink); opacity: 1; }
+.sod29-zvi-timeline-list li { scroll-margin-block: var(--s29-header-height, 88px); }
+.sod29-zvi-timeline-list ul a.sod29-action {
+  display: flex; align-items: center; min-block-size: 44px; max-inline-size: 100%;
+  text-align: start; white-space: normal; overflow-wrap: anywhere;
+}
+.sod29-zvi-timeline-list a[aria-current="true"] { color: var(--s29-ink); font-weight: 700; }

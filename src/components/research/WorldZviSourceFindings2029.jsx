@@ -1,3 +1,4 @@
+import WaitingLine from "../WaitingLine.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useEntryOpen } from "../../lib/returnPlace2029.js";
@@ -41,7 +42,7 @@ export default function WorldZviSourceFindings2029({ sourceRef, returnTo, onShow
       void loadRef.current?.({ restart: true, restorePages: Math.max(1, pages || 1) });
     }
     return () => { generation.current += 1; };
-  }, [scoped, allSources, autoOpen, location.key]);
+  }, [scoped, allSources, autoOpen, location.key, panelKey]);
 
   async function load(options = {}) {
     if (!scoped || pending.current) return;
@@ -108,10 +109,10 @@ export default function WorldZviSourceFindings2029({ sourceRef, returnTo, onShow
       const link=event.target.closest?.('a.zvi-research__excerpt');
       if(link && event.button===0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) onFindingOpen();
     } : undefined}>
-    {allSources && !omitFinding ? <p>ממצאים המשויכים למקור הזה. שיוך למקור אינו כשלעצמו קשר מאומת לנושא; את מצב החישוב והקשרים רואים בפרטי הממצא.</p> : null}
+    {allSources && !omitFinding ? <p>הממצאים משויכים למקור הזה. בפרטי כל ממצא אפשר לבדוק את החישוב ואת מצב אימות הקשרים לנושא.</p> : null}
     {!state.opened && !restoring ? <button className="sod29-action" type="button" onClick={load}
       style={{ minHeight: 44 }}>ממצאים במקור</button> : null}
-    {state.loading || restoring ? <span role="status">טוען ממצאים מתוך {groupLabel}…</span> : null}
+    {state.loading || restoring ? <WaitingLine as="span">טוען ממצאים מתוך {groupLabel}…</WaitingLine> : null}
     {state.error ? <span role="status">לא הצלחנו לטעון את הממצאים. אפשר לנסות שוב.</span> : null}
     {state.omittedUnavailable ? <span role="status">חלק מהחומר או מקורותיו אינם זמינים בתצוגה הציבורית.</span> : null}
     {state.omittedForReview ? <span role="status">חלק מהחומר ממתין לעיון.</span> : null}
@@ -129,7 +130,7 @@ export default function WorldZviSourceFindings2029({ sourceRef, returnTo, onShow
       ? <button className="sod29-action" type="button" onClick={load} style={{ minHeight: 44 }}>
         {state.error ? "נסה שוב" : "עוד ממצאים מתוך " + groupLabel}
       </button> : null}
-    {allSources && state.opened && !state.loading ? <button className="sod29-action" type="button" onClick={() => load({restart:true})}
+    {allSources && state.opened && !state.loading && !state.error ? <button className="sod29-action" type="button" onClick={() => load({restart:true})}
       style={{ minHeight: 44 }}>בדיקה מחדש של הממצאים</button> : null}
   </section>;
 }
