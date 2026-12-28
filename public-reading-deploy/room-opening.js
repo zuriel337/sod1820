@@ -103,8 +103,8 @@ export function roomOpeningScript2029(d, w) {
 // While the room stands: it comes first, the document's words continue below it, and the drawn first frame gives its place to the real one.
 const PLACE = "html[data-room-opening] body{display:flex;flex-direction:column}html[data-room-opening] body>*{flex:none;width:100%}html[data-room-opening] body>#sod29-room{order:-1;position:relative;min-height:100vh}"
   + "html[data-room-opening] body>.sod29-first-frame,html[data-room-opening] #root>.sod29-opening>.sod29-opening-bar{display:none}"
-  // The document's menu (opening-menu.js) works from the first frame. On a phone its button lies, without a mark of its own, on the room's mark; on a desktop the room's own button opens it.
-  + "html[data-room-opening] body .sod29-opening-actions{z-index:3000}html[data-room-opening] body .sod29-opening-actions details:not([open]) summary{background:none!important;box-shadow:none!important}"
+  // The document's menu (opening-menu.js) works from the first frame, and as long as the room stands: also while the frame behind it waits for its page. On a phone its button lies, without a mark of its own, on the room's mark; on a desktop the room's own button opens it.
+  + "html[data-room-opening] body .sod29-opening-actions{display:flex;z-index:3000}html[data-room-opening] body .sod29-opening-actions details:not([open]) summary{background:none!important;box-shadow:none!important}"
   + "html[data-room-opening] body .sod29-opening-actions summary svg{opacity:0}@media(min-width:981px){html[data-room-opening] body .sod29-opening-actions summary{display:none!important}}";
 
 // The application's code comes before pictures. The crown of the frame is there at once, in the small size that the drawn first frame already uses.
