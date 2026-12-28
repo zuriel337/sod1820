@@ -24,6 +24,7 @@ import { publicReadingFeatureLock } from "../../lib/publicReadingRelease2029.js"
 import "./royal2029.css";
 import "./nowRoyalCenter2029.css";
 import "./postLatestUpdates2029.css";
+import HomeSince from "./HomeSince.jsx";
 import WaitingLine from "../WaitingLine.jsx";
 
 export const POST_LATEST_FIRST = 10, POST_LATEST_FIRST_NARROW = POST_LATEST_FIRST, POST_LATEST_ALL = 20;
@@ -48,7 +49,7 @@ function siteUpdateDate(row) {
   return null;
 }
 
-export function postLatestModels2029(feed, postId, { postsOnly = false, galleryInHome = false, living = false } = {}) {
+export function postLatestModels2029(feed, postId, { postsOnly = false, galleryInHome = false, living = false, ciphers = 2 } = {}) {
   const base = feed?.siteUpdateItems ?? feed?.items;
   const items = living && feed?.postArrivals?.length
     ? [...feed.postArrivals, ...(base || [])] : base;
@@ -112,7 +113,7 @@ export function postLatestModels2029(feed, postId, { postsOnly = false, galleryI
   });
   if (!living) return unique.slice(0, POST_LATEST_ALL);
   // Pick the two library arrivals before truncating. A busy Post week cannot push them out.
-  const arrivals = unique.filter(model => model.item.sourceKind === "public_cipher").slice(0, 2);
+  const arrivals = unique.filter(model => model.item.sourceKind === "public_cipher").slice(0, ciphers);
   let posts = 0;
   return unique.filter(model => model.item.sourceKind !== "public_cipher" ? ++posts <= POST_LATEST_ALL - arrivals.length : arrivals.includes(model));
 }
@@ -180,8 +181,7 @@ export default function PostLatestUpdates2029({ postId, home = false, postsOnly:
   const loading = !feed || Boolean(feed.loading || waitingForDetails);
   const models = useMemo(() => lead && feed?.homeFront ? feed.homeFront : postLatestModels2029(feed, postId, { postsOnly, galleryInHome: home, living: lead }), [feed, postId, postsOnly, home, lead]);
   const first = firstCount;
-  const short = home && lead && !expanded && import.meta.env.VITE_ROYAL_FOUNDATION_PREVIEW === 'true' && document.documentElement.dataset.home337==='short';
-  const shown = short ? homeFrontRows(models, false).slice(0, 3) : lead ? homeFrontRows(models, expanded) : expanded ? models : models.slice(0, first);
+  const shown = lead ? homeFrontRows(models, expanded) : expanded ? models : models.slice(0, first);
   const leadModel = home && lead && !loading && shown[0]?.item.sourceKind !== "public_cipher" ? shown[0] : null;
   const rows = leadModel ? shown.slice(1) : shown;
 
@@ -239,11 +239,23 @@ export default function PostLatestUpdates2029({ postId, home = false, postsOnly:
   </section>;
 }
 
+/** The front of the palace: what is new since the last visit (HomeSince.jsx), over the same rows. */
+function HomeNews337({ postsOnly, leadMedia }) {
+  const feed = useContext(SystemFeedContext2029);
+  const waiting = !postsOnly && feed?.requestSiteUpdateDetails && (!feed.siteUpdateSources.requested || feed.siteUpdateSources.loading);
+  // Every library arrival the feed holds, so the count is a true one; the list itself keeps its two (homeFront).
+  const models = useMemo(() => {
+    const every = postLatestModels2029(feed, null, { postsOnly, galleryInHome: true, living: true, ciphers: 6 }), front = feed?.homeFront;
+    return front ? every.filter(model => model.item.sourceKind === "public_cipher" || front.some(row => row.id === model.id)) : every;
+  }, [feed, postsOnly]);
+  return <HomeSince models={models} loading={!feed || Boolean(feed.loading || waiting)} leadMedia={leadMedia} />;
+}
+
 /** Seven distinct Posts including the lead, plus the latest approved library arrivals. */
 export function HomeLatestFront2029({ media, leadMedia = null, postsOnly = false }) {
   const props = { postsOnly, media, leadMedia };
   if (import.meta.env.VITE_ROYAL_FOUNDATION_PREVIEW === 'true' && document.documentElement.dataset.home337 === 'short') {
-    return <PostLatestUpdates2029 home lead firstCount={3} {...props} />;
+    return <HomeNews337 {...props} />;
   }
   return <PostLatestUpdates2029 home lead firstCount={HOME_LATEST_LIVING} {...props} />;
 }
