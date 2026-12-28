@@ -3433,6 +3433,7 @@
     "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
+    "set_my_display_v1",
     "toggle_contribution_reaction",
     "watch_toggle"
    ],
@@ -3639,6 +3640,7 @@
     "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
+    "set_my_display_v1",
     "toggle_contribution_reaction",
     "watch_toggle"
    ],
@@ -4059,7 +4061,8 @@
     "posts_by_number_strict",
     "record_referral",
     "research_state_apply_ops_v1",
-    "research_state_snapshot_v1"
+    "research_state_snapshot_v1",
+    "set_my_display_v1"
    ],
    "writes": [
     "channel_updates.insert",
@@ -4188,6 +4191,7 @@
     "record_referral",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
+    "set_my_display_v1",
     "watch_toggle"
    ],
    "writes": [
@@ -4302,7 +4306,8 @@
     "record_referral",
     "research_pulse_2029",
     "research_state_apply_ops_v1",
-    "research_state_snapshot_v1"
+    "research_state_snapshot_v1",
+    "set_my_display_v1"
    ],
    "writes": [
     "channel_updates.insert",
@@ -4381,6 +4386,7 @@
     "✦ שאל את רזיאל"
    ],
    "tests": [
+    "test/action-access-337.test.mjs",
     "test/beit-midrash-learning-projection-2029.test.mjs",
     "test/calculator-idle-tiles-2029.browser.cjs",
     "test/calculator-name-analysis-2029.test.mjs",
@@ -4391,8 +4397,7 @@
     "test/community-calculator-runtime-2029.test.mjs",
     "test/community-single-emblem-2029.browser.mjs",
     "test/content-first-2029.test.mjs",
-    "test/edge-security-probe-20261126.test.mjs",
-    "test/finding-share-preview-2029.test.mjs"
+    "test/edge-security-probe-20261126.test.mjs"
    ]
   },
   {
@@ -4631,7 +4636,8 @@
     "record_referral",
     "research_pulse_2029",
     "research_state_apply_ops_v1",
-    "research_state_snapshot_v1"
+    "research_state_snapshot_v1",
+    "set_my_display_v1"
    ],
    "writes": [
     "channel_updates.insert",
@@ -4700,9 +4706,9 @@
     "test/community-calculator-runtime-2029.test.mjs",
     "test/first-words-2029.test.mjs",
     "test/navigation-symbols-distinct-2029.test.mjs",
+    "test/private-switch-337.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
-    "test/public-reading-full-account-transport.test.mjs",
-    "test/public-reading-middleware-entry.test.mjs"
+    "test/public-reading-full-account-transport.test.mjs"
    ]
   },
   {
@@ -5204,6 +5210,7 @@
     "שתף כתמונה"
    ],
    "tests": [
+    "test/display-account-337.browser.mjs",
     "test/footer-2029.test.mjs",
     "test/or-geula-video-share-2029.test.mjs",
     "test/owner-name-337.test.mjs",
@@ -5214,8 +5221,7 @@
     "test/raziel-site-links.test.mjs",
     "test/room-help-337.test.mjs",
     "test/site-link-registry.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs",
-    "test/story-2029-measurement.test.mjs"
+    "test/site-navigation-destinations-2029.browser.mjs"
    ]
   },
   {
@@ -6133,7 +6139,8 @@
     "record_referral",
     "research_pulse_2029",
     "research_state_apply_ops_v1",
-    "research_state_snapshot_v1"
+    "research_state_snapshot_v1",
+    "set_my_display_v1"
    ],
    "writes": [
     "channel_updates.insert",
@@ -6212,6 +6219,7 @@
     "✦ שאל את רזיאל"
    ],
    "tests": [
+    "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/calculator-search-wording-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
@@ -6222,8 +6230,7 @@
     "test/home-route-preload-2029.test.mjs",
     "test/method-lens-no-refetch-loop-2029.browser.test.mjs",
     "test/method-structure-2029.test.mjs",
-    "test/number-calculator-return-2029.test.mjs",
-    "test/palace-navigation-2029.test.mjs"
+    "test/number-calculator-return-2029.test.mjs"
    ]
   },
   {
@@ -6259,7 +6266,8 @@
     "record_referral",
     "research_pulse_2029",
     "research_state_apply_ops_v1",
-    "research_state_snapshot_v1"
+    "research_state_snapshot_v1",
+    "set_my_display_v1"
    ],
    "writes": [
     "channel_updates.insert",
@@ -6316,9 +6324,9 @@
     "test/gematria-clickable-everywhere-2029.test.mjs",
     "test/method-structure-2029.test.mjs",
     "test/post-one-tree-measures-2029.browser.test.mjs",
+    "test/private-switch-337.test.mjs",
     "test/public-calculator-canonical-compatibility.test.mjs",
-    "test/public-reading-production-artifact.test.mjs",
-    "test/research-reading-admission-2029.test.mjs"
+    "test/public-reading-production-artifact.test.mjs"
    ]
   },
   {
@@ -6354,7 +6362,8 @@
     "record_referral",
     "research_pulse_2029",
     "research_state_apply_ops_v1",
-    "research_state_snapshot_v1"
+    "research_state_snapshot_v1",
+    "set_my_display_v1"
    ],
    "writes": [
     "channel_updates.insert",
@@ -6430,6 +6439,7 @@
     "✦ שאל את רזיאל"
    ],
    "tests": [
+    "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/calculator-search-wording-2029.test.mjs",
     "test/gematria-clickable-everywhere-2029.test.mjs",
@@ -6440,8 +6450,7 @@
     "test/public-reading-production-artifact.test.mjs",
     "test/research-numbers-2029.test.mjs",
     "test/research-reading-admission-2029.test.mjs",
-    "test/royal-connected-assets-2029.test.mjs",
-    "test/site-action-routes-2029.test.mjs"
+    "test/royal-connected-assets-2029.test.mjs"
    ]
   },
   {
@@ -6479,7 +6488,8 @@
     "research_open_activity_2029",
     "research_pulse_2029",
     "research_state_apply_ops_v1",
-    "research_state_snapshot_v1"
+    "research_state_snapshot_v1",
+    "set_my_display_v1"
    ],
    "writes": [
     "page_views.insert",
@@ -6557,6 +6567,7 @@
     "test/room-opening-337.test.mjs",
     "test/site-link-registry.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs",
+    "test/start-sitemap-2029.test.mjs",
     "test/unified-performance-2029.browser.mjs"
    ]
   },
@@ -6729,6 +6740,7 @@
     "record_referral",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
+    "set_my_display_v1",
     "watch_toggle",
     "world_gematria_lexical_lookup_v1",
     "writer_public_contributions_page_v1",
@@ -6913,6 +6925,7 @@
     "record_referral",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
+    "set_my_display_v1",
     "world_gematria_lexical_lookup_v1"
    ],
    "writes": [
@@ -7212,7 +7225,8 @@
     "record_referral",
     "research_pulse_2029",
     "research_state_apply_ops_v1",
-    "research_state_snapshot_v1"
+    "research_state_snapshot_v1",
+    "set_my_display_v1"
    ],
    "writes": [
     "channel_updates.insert",
@@ -7291,6 +7305,7 @@
     "✦ שאל את רזיאל"
    ],
    "tests": [
+    "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/calculator-search-wording-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
@@ -7301,8 +7316,7 @@
     "test/edge-big-number-eligibility.test.mjs",
     "test/els-lexicon-structure-preview.browser.mjs",
     "test/els-my-research-reopen.browser.test.mjs",
-    "test/els-occurrence-identity.test.mjs",
-    "test/footer-2029.test.mjs"
+    "test/els-occurrence-identity.test.mjs"
    ]
   },
   {
@@ -7637,7 +7651,8 @@
     "notification_prefs_guest_get_v1",
     "record_referral",
     "research_state_apply_ops_v1",
-    "research_state_snapshot_v1"
+    "research_state_snapshot_v1",
+    "set_my_display_v1"
    ],
    "writes": [
     "page_views.insert",
@@ -7689,7 +7704,8 @@
     "notification_prefs_guest_get_v1",
     "record_referral",
     "research_state_apply_ops_v1",
-    "research_state_snapshot_v1"
+    "research_state_snapshot_v1",
+    "set_my_display_v1"
    ],
    "writes": [
     "page_views.insert",
@@ -8035,6 +8051,7 @@
     "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
+    "set_my_display_v1",
     "toggle_contribution_reaction",
     "watch_toggle"
    ],
@@ -8237,6 +8254,7 @@
     "save_els_matrix_anon",
     "self_publish_matrix",
     "set_els_quality",
+    "set_my_display_v1",
     "update_els_matrix"
    ],
    "writes": [
@@ -8411,6 +8429,7 @@
     "save_els_matrix_anon",
     "self_publish_matrix",
     "set_els_quality",
+    "set_my_display_v1",
     "update_els_matrix"
    ],
    "writes": [
@@ -8573,6 +8592,7 @@
     "save_els_matrix_anon",
     "self_publish_matrix",
     "set_els_quality",
+    "set_my_display_v1",
     "update_els_matrix"
    ],
    "writes": [
@@ -8743,6 +8763,7 @@
     "save_els_matrix_anon",
     "self_publish_matrix",
     "set_els_quality",
+    "set_my_display_v1",
     "update_els_matrix"
    ],
    "writes": [
@@ -8964,6 +8985,7 @@
     "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
+    "set_my_display_v1",
     "watch_toggle"
    ],
    "writes": [
@@ -9093,6 +9115,7 @@
     "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
+    "set_my_display_v1",
     "watch_toggle"
    ],
    "writes": [
@@ -9210,6 +9233,7 @@
     "replies_to_me",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
+    "set_my_display_v1",
     "update_my_page_config",
     "watch_toggle"
    ],
@@ -9296,6 +9320,7 @@
     "replies_to_me",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
+    "set_my_display_v1",
     "update_my_page_config",
     "watch_toggle"
    ],
@@ -9484,7 +9509,8 @@
     "notification_prefs_guest_get_v1",
     "record_referral",
     "research_state_apply_ops_v1",
-    "research_state_snapshot_v1"
+    "research_state_snapshot_v1",
+    "set_my_display_v1"
    ],
    "writes": [
     "page_views.insert",
@@ -9565,7 +9591,8 @@
     "record_referral",
     "research_pulse_2029",
     "research_state_apply_ops_v1",
-    "research_state_snapshot_v1"
+    "research_state_snapshot_v1",
+    "set_my_display_v1"
    ],
    "writes": [
     "channel_updates.insert",
@@ -9692,7 +9719,8 @@
     "notification_prefs_guest_get_v1",
     "record_referral",
     "research_state_apply_ops_v1",
-    "research_state_snapshot_v1"
+    "research_state_snapshot_v1",
+    "set_my_display_v1"
    ],
    "writes": [
     "page_views.insert",
@@ -9762,7 +9790,8 @@
     "record_referral",
     "research_domain_actions_2029",
     "research_state_apply_ops_v1",
-    "research_state_snapshot_v1"
+    "research_state_snapshot_v1",
+    "set_my_display_v1"
    ],
    "writes": [
     "channel_updates.insert",
@@ -9906,6 +9935,7 @@
     "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
+    "set_my_display_v1",
     "toggle_contribution_reaction"
    ],
    "writes": [
@@ -10370,6 +10400,7 @@
    ],
    "tests": [
     "test/doc37-admin-preview-transport.test.mjs",
+    "test/live-account-acceptance-337.browser.mjs",
     "test/public-reading-full-account-transport.test.mjs",
     "test/public-reading-observability.test.mjs",
     "test/raziel-guest-value-journey-2029.browser.py"
@@ -11088,8 +11119,8 @@
     "test/home-loading-admission-2029.browser.mjs",
     "test/home-preview-binding-hosted-2029.browser.mjs",
     "test/home-source-intent-2029.browser.mjs",
-    "test/name-reading-server-2029.test.mjs",
-    "test/number-ai-answer-kept-2029.browser.mjs"
+    "test/live-account-acceptance-337.browser.mjs",
+    "test/name-reading-server-2029.test.mjs"
    ]
   },
   "fn_research_path_append_v1": {
@@ -11131,6 +11162,7 @@
    "tests": [
     "test/action-access-337.test.mjs",
     "test/doc37-research-reading-access.test.mjs",
+    "test/live-account-acceptance-337.browser.mjs",
     "test/raziel-interview-pilot.test.mjs"
    ]
   },
@@ -11786,6 +11818,7 @@
    "tests": [
     "test/action-access-337.test.mjs",
     "test/doc37-admin-preview-transport.test.mjs",
+    "test/live-account-acceptance-337.browser.mjs",
     "test/personal-continuity-2029.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
     "test/raziel-workspace-completion-2029.browser.py",
@@ -11855,6 +11888,44 @@
     "test/community-person-unification-2029.browser.py",
     "test/community-publish-media-reactions-2029.browser.py",
     "test/community-reading-continuity.browser.py"
+   ]
+  },
+  "set_my_display_v1": {
+   "routes": [
+    "/2029",
+    "/",
+    "/number/:value",
+    "/gallery",
+    "/gematria",
+    "/community/calculator",
+    "/2029/gematria",
+    "/2029/gematria/viral",
+    "/2029/calculator",
+    "/stats",
+    "/world",
+    "/topic/:slug",
+    "/research",
+    "/login",
+    "/auth/callback",
+    "/post/:slug",
+    "/books",
+    "/book/:slug",
+    "/book/:slug/*",
+    "/code",
+    "/heichal",
+    "/היכל",
+    "/community/researcher/me",
+    "/2029/me/:module",
+    "/researcher/:slug",
+    "/2029/number/:value",
+    "/entity-hub-preview/:type/:key",
+    "/2029/control",
+    "/admin"
+   ],
+   "tests": [
+    "test/display-account-337.browser.mjs",
+    "test/display-account-337.test.mjs",
+    "test/display-account-db-337.test.mjs"
    ]
   },
   "toggle_contribution_reaction": {
@@ -12228,6 +12299,7 @@
    "tests": [
     "test/cipher-save-reopen-337.browser.mjs",
     "test/els-verify-batch.test.mjs",
+    "test/live-account-acceptance-337.browser.mjs",
     "test/public-reading-full-account-transport.test.mjs"
    ]
   },
@@ -12560,6 +12632,7 @@
     "/2029/me/:module"
    ],
    "tests": [
+    "test/live-account-acceptance-337.browser.mjs",
     "test/personal-continuity-2029.test.mjs",
     "test/personal-replies-community-2029.browser.py",
     "test/public-reading-contributor-interactions-writable.test.mjs",
@@ -12844,7 +12917,8 @@
     "/admin"
    ],
    "tests": [
-    "test/admin-decision-centre-337.browser.mjs"
+    "test/admin-decision-centre-337.browser.mjs",
+    "test/live-account-acceptance-337.browser.mjs"
    ]
   },
   "community_resolve_report": {
@@ -12889,84 +12963,84 @@
   "home": {
    "routes": 2,
    "routesWithAnyTest": 2,
-   "rpcs": 58,
+   "rpcs": 59,
    "tableWrites": 34,
    "buttonLabels": 151
   },
   "posts": {
    "routes": 9,
    "routesWithAnyTest": 9,
-   "rpcs": 37,
+   "rpcs": 38,
    "tableWrites": 31,
    "buttonLabels": 126
   },
   "gematria-numbers": {
    "routes": 9,
    "routesWithAnyTest": 9,
-   "rpcs": 34,
+   "rpcs": 35,
    "tableWrites": 31,
    "buttonLabels": 247
   },
   "world-library": {
    "routes": 13,
    "routesWithAnyTest": 13,
-   "rpcs": 52,
+   "rpcs": 53,
    "tableWrites": 33,
    "buttonLabels": 209
   },
   "community": {
    "routes": 9,
    "routesWithAnyTest": 9,
-   "rpcs": 55,
+   "rpcs": 56,
    "tableWrites": 31,
    "buttonLabels": 168
   },
   "other": {
    "routes": 12,
    "routesWithAnyTest": 11,
-   "rpcs": 92,
+   "rpcs": 93,
    "tableWrites": 37,
    "buttonLabels": 113
   },
   "services": {
    "routes": 9,
    "routesWithAnyTest": 9,
-   "rpcs": 30,
+   "rpcs": 31,
    "tableWrites": 5,
    "buttonLabels": 17
   },
   "ciphers": {
    "routes": 4,
    "routesWithAnyTest": 4,
-   "rpcs": 42,
+   "rpcs": 43,
    "tableWrites": 5,
    "buttonLabels": 240
   },
   "books": {
    "routes": 6,
    "routesWithAnyTest": 5,
-   "rpcs": 39,
+   "rpcs": 40,
    "tableWrites": 5,
    "buttonLabels": 244
   },
   "auth": {
    "routes": 2,
    "routesWithAnyTest": 2,
-   "rpcs": 13,
+   "rpcs": 14,
    "tableWrites": 5,
    "buttonLabels": 3
   },
   "personal": {
    "routes": 2,
    "routesWithAnyTest": 2,
-   "rpcs": 26,
+   "rpcs": 27,
    "tableWrites": 6,
    "buttonLabels": 50
   },
   "admin": {
    "routes": 1,
    "routesWithAnyTest": 1,
-   "rpcs": 28,
+   "rpcs": 29,
    "tableWrites": 31,
    "buttonLabels": 22
   }

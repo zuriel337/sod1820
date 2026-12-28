@@ -4,6 +4,12 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'src/lib/auth.js'
+      - 'src/lib/displayAccount.js'
+      - 'src/lib/themePreset2029.js'
+      - 'src/lib/experiencePreset2029.js'
+      - 'src/components/experience2029/MyPalace2029.jsx'
+      - 'supabase/proposed/display-account-337/**'
+      - 'test/display-account-*'
       - 'src/lib/research/ResearchProvider.jsx'
       - 'src/lib/research/researchSync*'
       - 'src/lib/research/researchJournal*'
@@ -85,6 +91,8 @@ jobs:
         run: node --test test/guest-keep-337.test.mjs
       - name: Soft registration rules (they read the personal area, which needs the installed packages)
         run: node --test test/soft-offer-337.test.mjs
+      - name: The display choices follow the account (separate devices, the worker's rule, and the database proposal applied, attacked and rolled back)
+        run: node --test test/display-account-337.test.mjs test/display-account-db-337.test.mjs
       - name: Journeys database proposal (package 14a; applied, attacked and rolled back on its own disposable PostgreSQL)
         run: node --test test/journeys-14a-db-337.test.mjs
       - name: Journeys in the cloud (two devices, one account, on the same disposable PostgreSQL; the life journey refused)
@@ -126,6 +134,8 @@ jobs:
         run: |
           node scripts/build-public-reading-production.mjs
           node --test --test-concurrency=1 test/research-add-receipt-337.browser.mjs
+      - name: A display choice made on the phone is there on the computer (the same built site)
+        run: node --test test/display-account-337.browser.mjs
       - name: The account check of the live site, proven on the built site first - it passes, and each fault turns it red
         # The version the live check runs with (site-check-2029.yml): an older one does not show the requests of the site's worker to the door.
         run: |
