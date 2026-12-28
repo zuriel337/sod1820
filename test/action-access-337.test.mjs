@@ -26,7 +26,7 @@ const ids = Object.keys(live.ACTION_ACCESS_2029);
 test("today, on the live build: who may use each action", () => {
   const may = viewer => ids.filter(id => live.actionAccess2029(id, viewer).allowed);
   assert.deepEqual(may(guest), ["community.write", "community.react"]);
-  assert.deepEqual(may(member), ["personal.save", "personal.pin", "personal.notes", "personal.profile", "books.save", "research.add", "research.collection", "research.path", "els.search", "community.write", "community.react"]);
+  assert.deepEqual(may(member), ["personal.save", "personal.pin", "personal.notes", "personal.profile", "books.save", "research.add", "research.collection", "research.path", "els.search", "calculator.save", "community.write", "community.react"]);
   assert.deepEqual(may(owner), ids);
 });
 
@@ -48,6 +48,15 @@ test("a closed action always says something, and sign-in is offered only when an
     assert.equal(state.next, live.ACTION_ACCESS_2029[id].level === "account" ? "sign_in" : null, id);
   }
   assert.equal(live.actionAccess2029("personal.save", { ...member, loading: true }).state, "loading");
+});
+
+test("a member who may save from the calculator is not given the AI analysis with it", () => {
+  assert.equal(live.actionAccess2029("calculator.assist", member).allowed, false);
+  const page = readFileSync(new URL("../src/pages/CalculatorPro2029Page.jsx", import.meta.url), "utf8");
+  for (const part of ["CalculatorAiAnalysis2029", "CalculatorNameAnalysis2029"]) {
+    const at = page.lastIndexOf(`<${part}`);
+    assert.match(page.slice(page.lastIndexOf("{canonicalSelection", at), at), /!assistLocked/, part);
+  }
 });
 
 test("an action that is not in the table is closed, to the administrator too", () => {

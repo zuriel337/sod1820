@@ -105,6 +105,8 @@ run('REAL BROWSER, crash + restore + resumed sync: nothing unsynced is lost, jou
   await restoredEarly.evaluate(o => window.H.mount(o), LEASE); await restoredEarly.waitForTimeout(150);
   assert.deepEqual((await restoredEarly.evaluate(() => window.H.queue())).sort(), ['seen', 'w1', 'w2']);
   await restoredEarly.evaluate(() => window.H.write('w3'));
+  // The witness is another tab in another process: the browser hands it the change a moment later (seen on a busy computer, 28.12.2026).
+  await witness.waitForFunction(() => window.H.journals().some(j => j.ids.includes('w3')), null, { timeout: 4000 }).catch(() => {});
   const mid = await witness.evaluate(() => window.H.journals());
   assert.ok(mid.some(j => j.ids.includes('w3')) && mid.some(j => j.ids.join() === 'w1,w2,seen'), `crashed journal kept intact, restored tab owns a distinct one: ${JSON.stringify(mid.map(j => j.ids))}`);
   // after the TTL passes the crashed journal is a free, redundant copy: a new load collapses it

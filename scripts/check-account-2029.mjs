@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { requireProductionRun } from './lib/productionApproval.mjs';
 import { reportMeasurement } from './lib/site-check-context-2029.mjs';
-import { SAVED_POST, accountDoor, openAccountContext } from './lib/account-acceptance-context-2029.mjs';
+import { SAVED_FINDING, SAVED_POST, accountDoor, openAccountContext } from './lib/account-acceptance-context-2029.mjs';
 
 const DATA = 'https://linswmnnkjxvweumprav.supabase.co';
 const SESSION = 'sb-linswmnnkjxvweumprav-auth-token';
@@ -131,6 +131,30 @@ export async function runAccountAcceptance({ browser, devices, account, source =
       await desk.page.waitForFunction(() => document.querySelector('.post-action-bar [data-personal-save]')?.getAttribute('data-save-phase') === 'confirmed', null, { timeout });
       assert.equal(savedCopies(await read(who)), 1, 'the account must hold one copy');
     });
+    const calculator = `/gematria?${new URLSearchParams({ q: SAVED_FINDING.expression, m: SAVED_FINDING.method })}`;
+    const findingButton = visit => visit.page.locator('.sod29-calcpro-side [data-personal-save]');
+    const savedFindings = state => (state.saved ?? []).filter(item => item.type === 'phrase' && item.ref === SAVED_FINDING.expression);
+    const factsOf = row => ({ ...row, ...row?.metadata });
+    let finding;   // its identity, the same in every room (lib/research/gematriaFindingIdentity.js)
+    await step('a finding of the calculator is confirmed by the server, once, with its method', async () => {
+      const kept = savedFindings(await read(who)).length > 0;   // an earlier release saved it: it is shown as saved and not sent again
+      await go(desk, calculator);
+      const button = findingButton(desk);
+      await button.waitFor();
+      if (!kept) {
+        const receipt = desk.page.waitForResponse(reply => reply.url().endsWith('/rpc/research_state_apply_ops_v1') && (reply.request().postData() || '').includes('item_upsert'), { timeout });
+        await button.locator('[data-save-action=save]').click();
+        assert.equal((await receipt).status(), 200);
+      }
+      await desk.page.waitForFunction(() => document.querySelector('.sod29-calcpro-side [data-personal-save]')?.getAttribute('data-save-phase') === 'confirmed', null, { timeout });
+      const rows = savedFindings(await read(who));
+      assert.equal(rows.length, 1, 'the account must hold one copy');
+      const facts = factsOf(rows[0]);
+      assert.equal(facts.method, SAVED_FINDING.method, 'the method was not kept');
+      assert.match(facts.findingId ?? '', /^uf1:gematria:/, 'the finding has no identity');
+      finding = { id: facts.findingId };
+      return kept ? 'kept from an earlier release' : 'saved now';
+    });
     const phone = await device('phone', devices['Pixel 7']);
     let onPhone;
     const phoneIn = await step('signs in on a second device as the same account', async () => { onPhone = await signIn(phone); assert.equal(onPhone?.id, who.id); });
@@ -140,6 +164,17 @@ export async function runAccountAcceptance({ browser, devices, account, source =
       await saveButton(phone).waitFor();
       await personalPanel(phone);
       await phone.page.waitForFunction(() => document.querySelector('.post-action-bar [data-save-action=save]')?.getAttribute('aria-pressed') === 'true', null, { timeout });
+    });
+
+    if (phoneIn && finding) await step('the second device opens the saved finding in the same method', async () => {
+      await go(phone, `/post/${SAVED_POST}`);
+      await personalPanel(phone);
+      await phone.page.locator('[data-workspace-section="research"] .sod29-workspace-follow-open').filter({ hasText: SAVED_FINDING.expression }).filter({ visible: true }).first().click();
+      await phone.page.waitForURL(address => new URL(address, origin).pathname + new URL(address, origin).search === calculator, { timeout });
+      await phone.page.locator(`[data-calculation-selection="${SAVED_FINDING.method}"]`).first().waitFor();
+      await phone.page.waitForFunction(() => document.querySelector('.sod29-calcpro-side [data-save-action=save]')?.getAttribute('aria-pressed') === 'true', null, { timeout });
+      const again = savedFindings(await read(who))[0];
+      assert.equal(factsOf(again).findingId, finding.id, 'another finding was opened');
     });
 
     // ── a journey: kept once, continued from the other device ──
