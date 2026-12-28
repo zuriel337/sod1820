@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 // EXTEND_EXISTING: the same pattern as themePreset2029.js (own storage key, own document attribute, a tiny external store). It is
 // independent of the lighting preset (Day / Parchment / Night) and of the layout mode, and it only changes presentation: it never
 // triggers a calculation, a navigation or a model request, and it never changes a route, a title, a canonical or a result.
-// Stored locally only (anonymous by default). A signed-in cloud copy needs an owner decision and an approved SQL step; none exists here.
+// Stored on the device. For a signed-in account displayAccount.js carries the choices to the account and to its other devices.
 
 export const EXPERIENCE_MODES = Object.freeze(["royal", "observatory"]);
 export const EXPERIENCE_STORAGE_KEY_2029 = "sod2029:experience-mode";
@@ -100,6 +100,8 @@ function persistDisplay() {
   applyDisplay();
   subs.forEach(fn => fn());
 }
+export { subscribe as onDisplayChange };
+export const storedDisplay = () => ({ ...display, experience: mode, crown: crownPosition });
 export function useDisplayPreferences() {
   return useSyncExternalStore(subscribe, () => display, () => defaults);
 }

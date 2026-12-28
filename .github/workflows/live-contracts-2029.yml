@@ -209,6 +209,10 @@ jobs:
       - name: G1 capability sources, generated actions and existing surface regressions
         run: |
           node --test test/frame-action-identity-2029.test.mjs test/page-action-identity-2029.test.mjs test/one-search-337.test.mjs test/owner-name-337.test.mjs test/royal-palace-default-2029.test.mjs test/site-action-routes-2029.test.mjs test/site-e2e-map.test.mjs test/els-capability-register.test.mjs test/system-self-model-2029.test.mjs test/site-link-registry.test.mjs test/raziel-site-links.test.mjs test/world-group-source-link-privacy.test.mjs test/community-calculator-continuity-2029.test.mjs test/discovery-center-2029.test.mjs test/writer-discovery-continuity-2029.test.mjs
+      - name: Live server source (every live function has a recorded source; a function pinned to a commit is compared with the exact bytes of that commit)
+        run: |
+          git fetch --no-tags --depth=1 origin $(node -p "Object.values(JSON.parse(require('fs').readFileSync('docs/reviews/live-server-source-337-20261223/live-functions.json')).pinned_sources).flatMap(s => [s.commit, s.rollback.commit]).join(' ')")
+          node --test test/live-server-source-2029.test.mjs
       - name: Server document metadata parity (crawler, AI and social documents for public routes, including the Beit Midrash learning area)
         run: node scripts/test-2029-server-seo-ai-parity.mjs
       - name: Beit Midrash strips move only themselves, never the page
@@ -735,7 +739,7 @@ jobs:
         # Without --no-package-lock: the lockfile keeps every installed dependency at its locked version. With it, npm re-resolved ~40
         # packages (vite 8.3.0 -> 8.3.8) and the rebuild below was no longer the artifact that ships (the release shell budget caught it).
         run: |
-          npm install --no-save --no-audit --no-fund @playwright/test@1.55.0
+          npm install --no-save --no-audit --no-fund @playwright/test@1.55.0 axe-core@4.10.3
           # Refresh the apt index first: a stale runner image index 404s on superseded security packages (libasound2t64) during --with-deps.
           # Same browser version, same tests; only the package list is refreshed.
           sudo apt-get update
@@ -770,6 +774,9 @@ jobs:
         if: steps.select.outputs.heavy == 'true'
       - name: Every room is itself from the first frame, at two widths and in two lights; an early press and typed words are kept (foundation 27)
         run: node --test test/room-opening-337.browser.mjs
+        if: steps.select.outputs.heavy == 'true'
+      - name: No room gains an accessibility fault that axe can measure, at two widths and in the three lights (foundation 15)
+        run: node --test test/rooms-accessibility-337.browser.mjs
         if: steps.select.outputs.heavy == 'true'
       - name: Every dialog behaves the same way - focus moves in, stays and returns, Escape closes the newest one, the page behind is held (foundation 15)
         run: node --test test/one-dialog-337.browser.mjs

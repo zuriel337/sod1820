@@ -313,6 +313,17 @@
       "introduced_by": "337 · like before the first comment (ZURIEL 19.12.2026, option א)",
       "deployed_before_sql": "degrades_gracefully",
       "degradation_test": "test/community-discussion-337.test.mjs"
+    },
+    {
+      "rpc": "set_my_display_v1",
+      "sql": "supabase/proposed/display-account-337/01-apply.sql",
+      "rollback_sql": "supabase/proposed/display-account-337/02-rollback.sql",
+      "callers": [
+        "src/lib/displayAccount.js"
+      ],
+      "introduced_by": "337 · foundation 21: the display choices follow the account",
+      "deployed_before_sql": "degrades_gracefully",
+      "degradation_test": "test/display-account-337.test.mjs"
     }
   ],
   "known_missing_dormant": [

@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import React from "react";
 import TestRenderer, { act } from "react-test-renderer";
-import { researchAddNotice, useResearchAdd2029 } from "../src/lib/research/personalSaveIndicator.js";
+import { listSaveNotice, researchAddNotice, saveIndicatorPhase, useResearchAdd2029 } from "../src/lib/research/personalSaveIndicator.js";
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const item = { id: "book:1", type: "book", ref: "1" };
@@ -47,6 +47,16 @@ test("a refused click fails, a device-only research says so, and another item or
 
 test("an item that was already in the research says nothing by itself", () => {
   assert.equal(screen({ research: runtime({ cart: [item], syncStatus: "error", syncPending: 2 }), entity: item, owner: "a" }).get().notice, "");
+});
+
+test("the writer's page follows the server after a save: waiting, silent once confirmed, and the real reason when it failed", () => {
+  const words = (saved, syncStatus, syncPending, attempt = "saving") => listSaveNotice({ phase: saveIndicatorPhase({ saved, syncStatus, syncPending, attempt }), syncStatus, syncPending });
+  assert.equal(words(true, "pending", 1), "ממתין לאישור מהשרת…");
+  assert.equal(words(true, "synced", 0), "", "the button itself says saved");
+  assert.match(words(true, "error", 1), /השרת לא אישר/);
+  assert.notEqual(words(false, "synced", 0, "failed"), "", "a refused click is said");
+  const page = readFileSync("src/components/contributor2029/ContributorReadingController2029.jsx", "utf8");
+  assert.match(page, /listSaveNotice\(\{ phase: saveIndicatorPhase\(/); assert.doesNotMatch(page, /נשמר במכשיר · מסתנכרן/);
 });
 
 // Who still turns the provider's boolean into a sentence of its own. The list only shrinks.

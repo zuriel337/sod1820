@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createClient } from "@supabase/supabase-js";
 import { fetchPostsCatalog2029, postsCatalogScope2029, postContentEntry2029, postFollowCandidates2029 } from "../src/lib/research/postsCatalog2029Projection.js";
-import { postsTaxonomyRoute2029, postsTaxonomyScope2029, postsTaxonomySelection2029, postMatchesTaxonomy2029, postsTaxonomyEvidence2029, postsTaxonomyLocation2029, postsTaxonomyPage2029 } from "../src/lib/research/postsTaxonomy2029Route.js";
+import { postsTagContinuation2029, postsTaxonomyRoute2029, postsTaxonomyScope2029, postsTaxonomySelection2029, postMatchesTaxonomy2029, postsTaxonomyEvidence2029, postsTaxonomyLocation2029, postsTaxonomyPage2029 } from "../src/lib/research/postsTaxonomy2029Route.js";
+import { postTagItems2029 } from "../src/lib/research/postClassification2029.js";
 import { rememberPostsCatalogViewport2029, readPostsCatalogViewport2029, startPostsCatalogViewportRestore2029 } from "../src/lib/research/postsCatalogViewport2029.js";
 
 const tag = "סוד החשמל";
@@ -41,6 +42,27 @@ test("encoded taxonomy addresses select one exact namespace and only the admitte
     assert.equal(postsCatalogScope2029(query, scope).kind, "invalid");
   }
   assert.deepEqual(postsCatalogScope2029("q=foo&page=2", scope), scope);
+});
+
+test("one tag name reads every approved spelling and leaves the stored tag as written", () => {
+  for (const [stored, name] of [["אירן", "איראן"], ["dna", "DNA"], ['תשפ"ז', "תשפ״ז"]]) {
+    const scope = postsTaxonomyScope2029("tag", name);
+    assert.deepEqual(postsTaxonomyScope2029("tag", stored), scope);
+    assert.equal(scope.label, name);
+    const selection = postsTaxonomySelection2029(scope);
+    assert.equal(selection.operator, "overlaps"); assert.deepEqual(selection.values, [name, stored]);
+    const old = row({ tags: [stored] });
+    assert.equal(postMatchesTaxonomy2029(old, scope), true); assert.deepEqual(old.tags, [stored]);
+    assert.equal(postMatchesTaxonomy2029(row({ tags: [name] }), scope), true);
+    assert.deepEqual(postTagItems2029(row({ tags: [stored, name] })).map(item => item.name), [name], "shown once");
+  }
+  assert.equal(postsTagContinuation2029("/tag/אירן/", "?page=2"), "/tag/" + encodeURIComponent("איראן") + "?page=2");
+  assert.equal(postsTagContinuation2029("/tag/dna"), "/tag/DNA");
+  assert.equal(postsTagContinuation2029("/tag/" + encodeURIComponent('תשפ"ז')), "/tag/" + encodeURIComponent("תשפ״ז"));
+  for (const path of ["/tag/DNA", "/tag/איראן", "/tag/constructor", "/category/dna", "/dna", "/tag/%E0%A4%A"]) assert.equal(postsTagContinuation2029(path), null, path);
+  assert.equal(postsTaxonomyScope2029("tag", "constructor").key, "constructor");
+  assert.equal(postMatchesTaxonomy2029(row({ tags: ["מקדש"] }), postsTaxonomyScope2029("tag", "בית המקדש")), false, "two different tags stay apart");
+  assert.equal(postsTaxonomyScope2029("category", "dna").key, "dna", "a tag name never renames a category");
 });
 
 test("exact stored membership preserves public Post provenance without admitting research or Follow", () => {
