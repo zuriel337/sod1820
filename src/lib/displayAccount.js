@@ -1,4 +1,3 @@
-import { useSyncExternalStore } from "react";
 import { onThemeChange, setThemePreset, storedTheme } from "./themePreset2029.js";
 import { onDisplayChange, setCrownPlacement, setDisplayPreference, setExperienceMode, storedDisplay } from "./experiencePreset2029.js";
 
@@ -32,9 +31,9 @@ export function applyChoices(saved, skip = []) {
 let status = "device";
 const watchers = new Set();
 const say = next => { if (status !== next) { status = next; watchers.forEach(fn => fn()); } };
-const watch = fn => { watchers.add(fn); return () => watchers.delete(fn); };
 // "device" (a guest, or the account cannot keep choices yet) · "saving" · "saved" (the server confirmed) · "failed"
-export const useDisplayAccount = () => useSyncExternalStore(watch, () => status, () => "device");
+export const watchDisplayAccount = fn => { watchers.add(fn); return () => watchers.delete(fn); };
+export const displayAccountStatus = () => status;
 
 // read() -> the account's saved choices; write(changed) -> all of them after the save. Both throw when the server did not answer well.
 export function followAccount(userId, { read, write, wait = 900 }) {
@@ -58,7 +57,11 @@ export function followAccount(userId, { read, write, wait = 900 }) {
       take(saved || {}); keep(); busy = false;
       if (pending.length) { void send(); return; }
       say("saved");
-    } catch { busy = false; if (live) say("failed"); }
+    } catch (error) {
+      busy = false;
+      if (error?.code === "PGRST202") able = false;   // the database step is not applied: the device keeps the choices, as it always did
+      if (live) say(able ? "failed" : "device");
+    }
   }
   function changed() {
     if (applying) return;

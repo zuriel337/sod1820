@@ -8,6 +8,7 @@ on:
       - 'src/lib/themePreset2029.js'
       - 'src/lib/experiencePreset2029.js'
       - 'src/components/experience2029/MyPalace2029.jsx'
+      - 'src/components/experience2029/DisplayKept.jsx'
       - 'supabase/proposed/display-account-337/**'
       - 'test/display-account-*'
       - 'src/lib/research/ResearchProvider.jsx'

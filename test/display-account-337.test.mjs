@@ -33,7 +33,8 @@ test("a choice made on the phone is there on the computer, and only what was cha
   const db = server(), phone = await device();
   phone.account.followAccount("anna", db.for("anna")); await rest();
   assert.deepEqual(db.calls, [["read", "anna"]], "a person who chose nothing sends nothing");
-  phone.theme.setThemePreset("parchment"); phone.display.setDisplayPreference("text", "large"); await rest(20);
+  phone.theme.setThemePreset("parchment"); phone.display.setDisplayPreference("text", "large");
+  assert.equal(phone.account.displayAccountStatus(), "saving"); await rest(20); assert.equal(phone.account.displayAccountStatus(), "saved");
   assert.deepEqual(db.rows.anna, { theme: "parchment", text: "large" });
   const computer = await device();
   computer.account.followAccount("anna", db.for("anna")); await rest();
@@ -92,6 +93,10 @@ test("an account that cannot keep choices yet changes nothing for the person, an
   one.account.followAccount("anna", db.for("anna")); await rest();
   one.theme.setThemePreset("light"); await rest(20);
   assert.equal(one.now().theme, "light"); assert.equal(db.calls.filter(c => c[0] === "write").length, 0);
+  const early = await device(), missing = server().for("anna"), calls = [];   // the page is newer than the database: set_my_display_v1 is not there
+  early.account.followAccount("anna", { ...missing, write: async c => { calls.push(c); throw Object.assign(new Error("no function"), { code: "PGRST202" }); } }); await rest();
+  early.theme.setThemePreset("light"); await rest(20); early.theme.setThemePreset("parchment"); await rest(20);
+  assert.deepEqual([early.now().theme, early.account.displayAccountStatus(), calls.length], ["parchment", "device", 1], "asked once, and never called saved");
   const two = await device(), bad = server({ anna: { theme: "<b>", experience: 7, crown: 9, text: "huge", contrast: "yes", other: true } });
   const before = two.now(); two.account.followAccount("anna", bad.for("anna")); await rest(20);
   assert.deepEqual(two.now(), before);

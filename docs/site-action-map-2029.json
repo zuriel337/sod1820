@@ -3433,7 +3433,6 @@
     "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
-    "set_my_display_v1",
     "toggle_contribution_reaction",
     "watch_toggle"
    ],
@@ -3640,7 +3639,6 @@
     "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
-    "set_my_display_v1",
     "toggle_contribution_reaction",
     "watch_toggle"
    ],
@@ -4061,8 +4059,7 @@
     "posts_by_number_strict",
     "record_referral",
     "research_state_apply_ops_v1",
-    "research_state_snapshot_v1",
-    "set_my_display_v1"
+    "research_state_snapshot_v1"
    ],
    "writes": [
     "channel_updates.insert",
@@ -4191,7 +4188,6 @@
     "record_referral",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
-    "set_my_display_v1",
     "watch_toggle"
    ],
    "writes": [
@@ -4306,8 +4302,7 @@
     "record_referral",
     "research_pulse_2029",
     "research_state_apply_ops_v1",
-    "research_state_snapshot_v1",
-    "set_my_display_v1"
+    "research_state_snapshot_v1"
    ],
    "writes": [
     "channel_updates.insert",
@@ -4636,8 +4631,7 @@
     "record_referral",
     "research_pulse_2029",
     "research_state_apply_ops_v1",
-    "research_state_snapshot_v1",
-    "set_my_display_v1"
+    "research_state_snapshot_v1"
    ],
    "writes": [
     "channel_updates.insert",
@@ -6139,8 +6133,7 @@
     "record_referral",
     "research_pulse_2029",
     "research_state_apply_ops_v1",
-    "research_state_snapshot_v1",
-    "set_my_display_v1"
+    "research_state_snapshot_v1"
    ],
    "writes": [
     "channel_updates.insert",
@@ -6266,8 +6259,7 @@
     "record_referral",
     "research_pulse_2029",
     "research_state_apply_ops_v1",
-    "research_state_snapshot_v1",
-    "set_my_display_v1"
+    "research_state_snapshot_v1"
    ],
    "writes": [
     "channel_updates.insert",
@@ -6362,8 +6354,7 @@
     "record_referral",
     "research_pulse_2029",
     "research_state_apply_ops_v1",
-    "research_state_snapshot_v1",
-    "set_my_display_v1"
+    "research_state_snapshot_v1"
    ],
    "writes": [
     "channel_updates.insert",
@@ -6488,8 +6479,7 @@
     "research_open_activity_2029",
     "research_pulse_2029",
     "research_state_apply_ops_v1",
-    "research_state_snapshot_v1",
-    "set_my_display_v1"
+    "research_state_snapshot_v1"
    ],
    "writes": [
     "page_views.insert",
@@ -6740,7 +6730,6 @@
     "record_referral",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
-    "set_my_display_v1",
     "watch_toggle",
     "world_gematria_lexical_lookup_v1",
     "writer_public_contributions_page_v1",
@@ -6925,7 +6914,6 @@
     "record_referral",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
-    "set_my_display_v1",
     "world_gematria_lexical_lookup_v1"
    ],
    "writes": [
@@ -7225,8 +7213,7 @@
     "record_referral",
     "research_pulse_2029",
     "research_state_apply_ops_v1",
-    "research_state_snapshot_v1",
-    "set_my_display_v1"
+    "research_state_snapshot_v1"
    ],
    "writes": [
     "channel_updates.insert",
@@ -7651,8 +7638,7 @@
     "notification_prefs_guest_get_v1",
     "record_referral",
     "research_state_apply_ops_v1",
-    "research_state_snapshot_v1",
-    "set_my_display_v1"
+    "research_state_snapshot_v1"
    ],
    "writes": [
     "page_views.insert",
@@ -7704,8 +7690,7 @@
     "notification_prefs_guest_get_v1",
     "record_referral",
     "research_state_apply_ops_v1",
-    "research_state_snapshot_v1",
-    "set_my_display_v1"
+    "research_state_snapshot_v1"
    ],
    "writes": [
     "page_views.insert",
@@ -8051,7 +8036,6 @@
     "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
-    "set_my_display_v1",
     "toggle_contribution_reaction",
     "watch_toggle"
    ],
@@ -8254,7 +8238,6 @@
     "save_els_matrix_anon",
     "self_publish_matrix",
     "set_els_quality",
-    "set_my_display_v1",
     "update_els_matrix"
    ],
    "writes": [
@@ -8429,7 +8412,6 @@
     "save_els_matrix_anon",
     "self_publish_matrix",
     "set_els_quality",
-    "set_my_display_v1",
     "update_els_matrix"
    ],
    "writes": [
@@ -8592,7 +8574,6 @@
     "save_els_matrix_anon",
     "self_publish_matrix",
     "set_els_quality",
-    "set_my_display_v1",
     "update_els_matrix"
    ],
    "writes": [
@@ -8763,7 +8744,6 @@
     "save_els_matrix_anon",
     "self_publish_matrix",
     "set_els_quality",
-    "set_my_display_v1",
     "update_els_matrix"
    ],
    "writes": [
@@ -8985,7 +8965,6 @@
     "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
-    "set_my_display_v1",
     "watch_toggle"
    ],
    "writes": [
@@ -9115,7 +9094,6 @@
     "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
-    "set_my_display_v1",
     "watch_toggle"
    ],
    "writes": [
@@ -9233,7 +9211,6 @@
     "replies_to_me",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
-    "set_my_display_v1",
     "update_my_page_config",
     "watch_toggle"
    ],
@@ -9320,7 +9297,6 @@
     "replies_to_me",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
-    "set_my_display_v1",
     "update_my_page_config",
     "watch_toggle"
    ],
@@ -9509,8 +9485,7 @@
     "notification_prefs_guest_get_v1",
     "record_referral",
     "research_state_apply_ops_v1",
-    "research_state_snapshot_v1",
-    "set_my_display_v1"
+    "research_state_snapshot_v1"
    ],
    "writes": [
     "page_views.insert",
@@ -9591,8 +9566,7 @@
     "record_referral",
     "research_pulse_2029",
     "research_state_apply_ops_v1",
-    "research_state_snapshot_v1",
-    "set_my_display_v1"
+    "research_state_snapshot_v1"
    ],
    "writes": [
     "channel_updates.insert",
@@ -9719,8 +9693,7 @@
     "notification_prefs_guest_get_v1",
     "record_referral",
     "research_state_apply_ops_v1",
-    "research_state_snapshot_v1",
-    "set_my_display_v1"
+    "research_state_snapshot_v1"
    ],
    "writes": [
     "page_views.insert",
@@ -9790,8 +9763,7 @@
     "record_referral",
     "research_domain_actions_2029",
     "research_state_apply_ops_v1",
-    "research_state_snapshot_v1",
-    "set_my_display_v1"
+    "research_state_snapshot_v1"
    ],
    "writes": [
     "channel_updates.insert",
@@ -9935,7 +9907,6 @@
     "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
-    "set_my_display_v1",
     "toggle_contribution_reaction"
    ],
    "writes": [
@@ -11890,44 +11861,6 @@
     "test/community-reading-continuity.browser.py"
    ]
   },
-  "set_my_display_v1": {
-   "routes": [
-    "/2029",
-    "/",
-    "/number/:value",
-    "/gallery",
-    "/gematria",
-    "/community/calculator",
-    "/2029/gematria",
-    "/2029/gematria/viral",
-    "/2029/calculator",
-    "/stats",
-    "/world",
-    "/topic/:slug",
-    "/research",
-    "/login",
-    "/auth/callback",
-    "/post/:slug",
-    "/books",
-    "/book/:slug",
-    "/book/:slug/*",
-    "/code",
-    "/heichal",
-    "/היכל",
-    "/community/researcher/me",
-    "/2029/me/:module",
-    "/researcher/:slug",
-    "/2029/number/:value",
-    "/entity-hub-preview/:type/:key",
-    "/2029/control",
-    "/admin"
-   ],
-   "tests": [
-    "test/display-account-337.browser.mjs",
-    "test/display-account-337.test.mjs",
-    "test/display-account-db-337.test.mjs"
-   ]
-  },
   "toggle_contribution_reaction": {
    "routes": [
     "/2029",
@@ -12963,84 +12896,84 @@
   "home": {
    "routes": 2,
    "routesWithAnyTest": 2,
-   "rpcs": 59,
+   "rpcs": 58,
    "tableWrites": 34,
    "buttonLabels": 151
   },
   "posts": {
    "routes": 9,
    "routesWithAnyTest": 9,
-   "rpcs": 38,
+   "rpcs": 37,
    "tableWrites": 31,
    "buttonLabels": 126
   },
   "gematria-numbers": {
    "routes": 9,
    "routesWithAnyTest": 9,
-   "rpcs": 35,
+   "rpcs": 34,
    "tableWrites": 31,
    "buttonLabels": 247
   },
   "world-library": {
    "routes": 13,
    "routesWithAnyTest": 13,
-   "rpcs": 53,
+   "rpcs": 52,
    "tableWrites": 33,
    "buttonLabels": 209
   },
   "community": {
    "routes": 9,
    "routesWithAnyTest": 9,
-   "rpcs": 56,
+   "rpcs": 55,
    "tableWrites": 31,
    "buttonLabels": 168
   },
   "other": {
    "routes": 12,
    "routesWithAnyTest": 11,
-   "rpcs": 93,
+   "rpcs": 92,
    "tableWrites": 37,
    "buttonLabels": 113
   },
   "services": {
    "routes": 9,
    "routesWithAnyTest": 9,
-   "rpcs": 31,
+   "rpcs": 30,
    "tableWrites": 5,
    "buttonLabels": 17
   },
   "ciphers": {
    "routes": 4,
    "routesWithAnyTest": 4,
-   "rpcs": 43,
+   "rpcs": 42,
    "tableWrites": 5,
    "buttonLabels": 240
   },
   "books": {
    "routes": 6,
    "routesWithAnyTest": 5,
-   "rpcs": 40,
+   "rpcs": 39,
    "tableWrites": 5,
    "buttonLabels": 244
   },
   "auth": {
    "routes": 2,
    "routesWithAnyTest": 2,
-   "rpcs": 14,
+   "rpcs": 13,
    "tableWrites": 5,
    "buttonLabels": 3
   },
   "personal": {
    "routes": 2,
    "routesWithAnyTest": 2,
-   "rpcs": 27,
+   "rpcs": 26,
    "tableWrites": 6,
    "buttonLabels": 50
   },
   "admin": {
    "routes": 1,
    "routesWithAnyTest": 1,
-   "rpcs": 29,
+   "rpcs": 28,
    "tableWrites": 31,
    "buttonLabels": 22
   }

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 import { useDisplayPreferences, setDisplayPreference, resetDisplayPreferences, useCrownPlacement, setCrownPlacement, useExperienceMode, setExperienceMode, EXPERIENCE_MODES } from "../../lib/experiencePreset2029.js";
 import { useThemePreset, setThemePreset } from "../../lib/themePreset2029.js";
-import { useDisplayAccount } from "../../lib/displayAccount.js";
+import { DisplayKept } from "./DisplayKept.jsx";
 import "./myPalace2029.css";
 
 // "הארמון שלי" (ZURIEL 337, 17.12.2026): the personal display centre, open to everyone, no sign-in, saved in this browser;
@@ -24,9 +24,6 @@ const ACCESS = [
 ];
 const LAYOUTS = [["auto","אוטומטית"],["browse","גלישה"],["research","מחקר"],["focus","מיקוד"]];
 const SIZES = [["normal","רגיל"],["large","גדול"],["larger","גדול מאוד"]];
-
-const KEPT = Object.freeze({ device: "הבחירות נשמרות במכשיר הזה", saving: "שומר בחשבון…", saved: "הבחירות נשמרו בחשבון ויופיעו גם במכשירים האחרים",
-  failed: "הבחירה פעילה כאן. היא עוד לא נשמרה בחשבון, וננסה שוב בביקור הבא" });
 
 function Choices({ label, field, value, items }) {
   return <div className="sod29-palace-group" role="group" aria-label={label}>
@@ -50,7 +47,6 @@ export default function MyPalace2029({ railPinned, onPinRail }) {
   const experience = useExperienceMode();
   const light = useThemePreset();
   const placement = useCrownPlacement();
-  const kept = useDisplayAccount();
   return <section onClickCapture={() => setReset(false)} className="pa29-group sod29-palace" data-more-section="palace" aria-labelledby="sod29-more-palace">
     <h3 id="sod29-more-palace" className="pa29-h is-centered"><span className="r29-rule" aria-hidden="true">◆</span>הארמון שלי<span className="r29-rule" aria-hidden="true">◆</span></h3>
     <div className="sod29-palace-group" role="group" aria-label="תאורה">
@@ -104,6 +100,6 @@ export default function MyPalace2029({ railPinned, onPinRail }) {
       <button data-action-id="display.reset" type="button" onClick={restore}>איפוס התצוגה והנגישות</button>
       <Link data-action-id="display.contact" to="/contact">פנייה בנושא נגישות</Link>
     </div>
-    <p role="status" className="sod29-palace-note">{reset ? "ברירות המחדל שוחזרו" : KEPT[kept]}</p>
+    <p role="status" className="sod29-palace-note">{reset ? "ברירות המחדל שוחזרו" : <DisplayKept />}</p>
   </section>;
 }
