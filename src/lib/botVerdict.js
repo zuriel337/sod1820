@@ -19,7 +19,7 @@ const BOT_UA = /bot|crawl|spider|slurp|googlebot|bingpreview|jetmon|uptime|monit
 
 function serverBotVerdict() {
   // null = אין פסק-קצה עדיין; true/false = פסק סמכותי (kind!=='browser' → בוט)
-  try { const m = document.cookie.match(/(?:^|;\s*)vb=([a-z]+)/i); return m ? (m[1].toLowerCase() !== "browser") : null; }
+  try { const kind = document.cookie.match(/(?:^|;\s*)vb=([a-z]+)/i)?.[1]; return kind ? !/^browser$/i.test(kind) : null; }
   catch { return null; }
 }
 

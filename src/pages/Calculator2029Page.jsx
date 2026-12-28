@@ -44,6 +44,7 @@ import { actionAccess2029 } from "../lib/actionAccess2029.js";
 import { applySeo } from "../lib/seo.js";
 import { CALCULATOR_PRO_SEO } from "../lib/research/calculatorProSeo2029.js";
 import "./calculator2029.css";
+import { PrivateSearch } from "../components/gematria2029/CalculatorPrivate337.jsx";
 // Private search wall (ZURIEL 21.11.2026): loaded on demand; admin-only, never public. Settles in the module.
 const logSearch = (...args) => void import("../lib/searchLog2029.js").then(m => m.logSearch2029(...args)).catch(() => {});
 const regularValueOfRows = rows => { const r = rows.find(x => x?.methodKey === "רגיל"); const v = Number(r?.computedValue); return Number.isSafeInteger(v) ? v : null; };
@@ -148,6 +149,7 @@ const CalculatorFastCore2029 = React.memo(function CalculatorFastCore2029({
           <span>AI ורזיאל רק בפעולה מפורשת</span>
         </div>
       </form>
+      <PrivateSearch />
 
       <div
         className={`sod29-calc2029-engine-status${profile.error ? " is-error" : ""}`}

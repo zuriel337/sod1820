@@ -1,6 +1,7 @@
 import React,{useEffect,useState} from 'react'
 import NavigationIcon2029 from '../experience2029/NavigationIcon2029.jsx'
 import {isAnon,setAnon,onAnonChange} from '../../lib/privacy.js'
+import '../privateSearch.css'
 
 // Private research next to the writing field (ZURIEL 24.12.2026). It turns on the site's existing "search without saving"
 // switch (privacy.js, this browser tab only). traffic_intelligence_law v17 (25.12.2026): with it on, the action is
@@ -17,3 +18,7 @@ export default function CalculatorPrivate337(){
   </button>
  </div>
 }
+
+// The same switch beside any other field that searches (ZURIEL 27.12.2026: "מחקר פרטי בכל מקום רלוונטי"), in one line without a frame, as approved in the cipher.
+// It lives in this file so that every room loads one small part and the frame of the site does not grow.
+export const PrivateSearch=()=><div className="private-search"><CalculatorPrivate337/></div>
