@@ -34,7 +34,7 @@ async function world(fault = '', latency = 0) {
       const asked = input();
       return asked.op === 'page' && !uid ? { status: 403, body: { error: 'registered_account_required' } } : { body: { result: bridge(asked), trace_id: 'local' } };
     }
-    if (at === '/rest/v1/site_flags') return { body: [{ key: 'lock_journeys', enabled: true }, { key: 'lock_life_journey', enabled: true }] };
+    if (at === '/rest/v1/site_flags') return { body: [{ key: 'lock_journeys', enabled: true }, { key: 'lock_life_journey', enabled: true }, { key: 'lock_heichal', enabled: fault === 'hall-closed' }] };
     if (at === '/rest/v1/posts') return { body: /slug|id=/.test(url.search) && !/order=/.test(url.search) ? [POST] : [] };
     if (at === '/rest/v1/users') return { body: mine ? [{ id: account.id, role: server.role, username: 'check', display_name: 'חשבון בדיקה', tier: 'free', is_researcher: false, community_moderator: false }] : [] };
     // The calculator offers "save" only for a value the server has confirmed.
@@ -119,6 +119,7 @@ const FAULTS = [
   ['lost-save', /saved post is confirmed/],
   ['lost-finding', /finding of the calculator/],
   ['no-version', /finding of the calculator/],
+  ['hall-closed', /know the saved finding.*the Hall/],
   ['public-journey', /one private journey/],
   ['lost-place', /same place/],
   ['open-management', /management centre/],
