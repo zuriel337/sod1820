@@ -78,6 +78,9 @@ export function setForcedThemePreset(value) { forced = validPreset(value); emit(
 export function setForcedMode(value) { forced = value === "light" || value === "dark" ? value : null; emit(); }
 
 function subscribe(fn) { subs.add(fn); return () => subs.delete(fn); }
+// The person's own choice (never a page's forced one), for displayAccount.js.
+export { subscribe as onThemeChange };
+export const storedTheme = () => preset;
 export function useThemePreset() { return useSyncExternalStore(subscribe, effectivePreset, () => "dark"); }
 export function useThemeMode() { return useSyncExternalStore(subscribe, () => binaryMode(), () => "dark"); }
 
