@@ -30,6 +30,8 @@ async function loadFooter(adminFlag = false) {
       stub(/lib[\\/]tracking\.js$/, "export const trackWhatsappJoin = () => {};"),
       // the "מימד חמש" row loads on approach with its own reader (ZURIEL 29.11.2026); its own test covers it
       stub(/experience2029[\\/]DimensionFiveRow2029\.jsx$/, "export default function DimensionFiveRow2029() { return null; }"),
+      // the menu's own hues; the module itself brings the whole skin with its pictures
+      stub(/experience2029[\\/]RoyalMotion2029\.jsx$/, "export const hues = new Proxy({}, { get: (_, room) => `hue-${String(room)}` });"),
       stub(/components[\\/]StayUpdatedCTA\.jsx$/, "export function NewsletterSignup2029({ variant, children }) { return <div data-newsletter-signup=\"existing\" data-variant={variant}>{children}</div>; }"),
     ],
   });
@@ -64,7 +66,7 @@ test("closed routes are shown as under construction, never as active links (publ
   const footer = await loadFooter(false);
   const html = render(footer, "/2029/posts");
   for (const label of ["היכל", "פעולות מחקר"]) {
-    assert.match(html, new RegExp(`<li class="f29-closed"><span>${label}</span><small>בבנייה</small></li>`), label);
+    assert.match(html, new RegExp(`<li class="f29-closed"><span>${label}</span><small>בבנייה</small><i class="f29-mark"[^>]*>.*?</i></li>`), label);
   }
   for (const closedHref of ["/heichal", "/research"]) assert.ok(!hrefs(html).includes(closedHref), closedHref);
   assert.ok(hrefs(html).includes("/start"), "\"כאן מתחילים\" is public again (ZURIEL 25.11.2026): a working link");
