@@ -82,6 +82,14 @@ test("the river keeps every item once, newest first, and undated material is not
   assert.ok(Array.isArray(monthsOf(rows, 6, true)));
 });
 
+test("returning from a branch also closes its links to pointer and keyboard input", () => {
+  const stage = read("src/components/tree2029/TreeStage2029.jsx");
+  const css = read("src/components/research/worldRealm2029.css");
+  assert.match(stage, /list\.style\.visibility = show < \.04 \? "hidden" : "visible"/);
+  assert.match(css, /\.wr29 \.tree-fruits > ul > li\s*\{visibility:inherit!important\}/,
+    "a previously visible leaf inherits the hidden list even when its last inline style is visible");
+});
+
 test("the World's room is in its address, a legacy comparison cannot replace the tree, and no room is dropped", () => {
   const view = read("src/components/research/WorldRealm2029.jsx");
   for (const id of ["stream", "river", "time", "series", "topics", "numbers", "community", "journeys"]) assert.match(view, new RegExp(`<Room(?: ref=\\{\\w+\\})? id="${id}"`), id);

@@ -117,6 +117,9 @@ html[data-experience-2029="observatory"] .wr29-river .is-light{animation:none}
 .wr29[data-tree]{--royal-gold:var(--r29-gold-ink);max-width:1240px;margin-top:-6px}
 /* האוויר שסביב המילים לובש את הכחול של העולם, כדי שלא ייראו כתמים כהים. בערכות הבהירות הוא נשאר צבע העמוד. */
 .sod29-root:not([data-frame-theme-preset="light"],[data-frame-theme-preset="parchment"]) .wr29[data-tree]{--tree-ground:color-mix(in oklab,var(--s29-page) 84%,var(--s29-brand-sapphire))}
+/* TreeStage stops updating individual leaves as soon as their list closes.
+   Its last inline visibility must never keep a link focusable above another branch. */
+.wr29 .tree-fruits > ul > li{visibility:inherit!important}
 .wr29 .tree-fruits bdi{color:var(--royal-gold)}
 .wr29-tree{margin:0 -12px}
 /* The line that stays under the header is lower than the line on the page. The page keeps the height it had, so nothing below moves. */
