@@ -30,6 +30,10 @@ const savedPost = op => op.kind === 'item_upsert' && op.bucket === 'library' && 
 const savedFinding = op => op.kind === 'item_upsert' && op.bucket === 'library' && op.entity?.type === 'phrase' && op.entity.ref === SAVED_FINDING.expression
   && op.entity.link === `/gematria?${new URLSearchParams({ q: SAVED_FINDING.expression, m: SAVED_FINDING.method })}`;
 
+// One display choice, the light of the palace, in the account's own row. "dark" is what a new device shows anyway, so it would prove nothing.
+export const DISPLAY_LIGHTS = ['parchment', 'light'];
+const ownDisplay = body => { const wanted = json(body)?.p_display; return Boolean(wanted) && Object.keys(wanted).join() === 'theme' && DISPLAY_LIGHTS.includes(wanted.theme); };
+
 // '' = a read, a name = one of the account's few writes, null = stopped.
 export function accountDoor(url, method, body, { newJourney = false } = {}) {
   const at = new URL(url);
@@ -44,6 +48,7 @@ export function accountDoor(url, method, body, { newJourney = false } = {}) {
     const ops = json(body)?.p_ops;
     return Array.isArray(ops) && ops.length && ops.every(op => ['history_add', 'context_set'].includes(op?.kind) || savedPost(op ?? {}) || savedFinding(op ?? {})) ? 'own research' : null;
   }
+  if (rpc === 'set_my_display_v1') return ownDisplay(body) ? 'own display' : null;
   // One private journey, created once in the life of the account. It is never extended, published or deleted.
   if (rpc === 'fn_research_path_append_v1') {
     const wanted = json(body);

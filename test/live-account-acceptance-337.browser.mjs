@@ -23,7 +23,7 @@ const callerOf = headers => { try { return JSON.parse(Buffer.from(headers.author
 
 // One life of the server. `fault` breaks one promise of the site.
 async function world(fault = '', latency = 0) {
-  const server = { research: emptyResearchState(), revision: 0, paths: [], appends: 0, unexpected: [], role: fault === 'admin' ? 'admin' : 'user' };
+  const server = { display: {}, displays: [], research: emptyResearchState(), revision: 0, paths: [], appends: 0, unexpected: [], role: fault === 'admin' ? 'admin' : 'user' };
   let account;
   const snapshot = () => ({ ...server.research, revision: server.revision });
   const refused = { status: 401, body: { code: '42501', message: 'authentication required' } };
@@ -37,6 +37,14 @@ async function world(fault = '', latency = 0) {
     if (at === '/rest/v1/site_flags') return { body: [{ key: 'lock_journeys', enabled: true }, { key: 'lock_life_journey', enabled: true }, { key: 'lock_heichal', enabled: fault === 'hall-closed' }] };
     if (at === '/rest/v1/posts') return { body: /slug|id=/.test(url.search) && !/order=/.test(url.search) ? [POST] : [] };
     if (at === '/rest/v1/users') return { body: mine ? [{ id: account.id, role: server.role, username: 'check', display_name: 'חשבון בדיקה', tier: 'free', is_researcher: false, community_moderator: false }] : [] };
+    if (at === '/rest/v1/profiles') { const row = { display: server.display }; return { body: headers.accept?.includes('vnd.pgrst.object') ? (mine ? row : null) : mine ? [row] : [] }; }
+    if (rpc === 'set_my_display_v1') {
+      if (!mine) return refused;
+      const next = { ...server.display, ...input().p_display };
+      server.displays.push(input().p_display);
+      if (fault !== 'lost-display') server.display = next;
+      return { body: next };
+    }
     // The calculator offers "save" only for a value the server has confirmed.
     if (rpc === 'fn_method_profile') return { body: METHODS.map(method => ({ method_key: method.key, display_label: method.label || method.key, category: 'base', lifecycle_active: true, required_entitlement: 'public',
       atomic_or_composite: 'atomic', computed_value: method.fn(input().p_phrase), ...(fault === 'no-version' ? {} : { definition_version: 1 }) })) };
@@ -102,6 +110,7 @@ test('the healthy site passes, a second release leaves the same single save and 
   assert.match(second.failed[0], /released version/, 'another version than the released one is said, and nothing else is red');
   assert.equal(server.appends, 1, 'a later run never adds a journey');
   assert.equal(server.research.saved.length, 2, 'one post and one finding');
+  assert.deepEqual(server.displays, [{ theme: 'parchment' }, { theme: 'light' }], 'one display choice in a release, and not the same one twice');
   assert.deepEqual(server.unexpected, [], 'only the named writes reached the server');
   const printed = [...first.lines, ...second.lines].join('\n');
   for (const secret of [account.email, PASSWORD, account.id]) assert.ok(!printed.includes(secret), 'the report names no account');
@@ -118,6 +127,7 @@ const FAULTS = [
   ['admin', /ordinary member/],
   ['lost-save', /saved post is confirmed/],
   ['lost-finding', /finding of the calculator/],
+  ['lost-display', /display choice is confirmed/],
   ['no-version', /finding of the calculator/],
   ['hall-closed', /know the saved finding.*the Hall/],
   ['public-journey', /one private journey/],
@@ -149,11 +159,13 @@ test('the door: named calls only', () => {
   const finding = { kind: 'item_upsert', bucket: 'library', entity: { type: 'phrase', ref: SAVED_FINDING.expression, link: `/gematria?${new URLSearchParams({ q: SAVED_FINDING.expression, m: SAVED_FINDING.method })}` } };
   assert.equal(rpc('research_state_apply_ops_v1', { p_ops: [finding] }), 'own research');
   assert.equal(rpc('fn_research_path_append_v1', { p_path_id: null, p_steps: [{}] }, { newJourney: true }), 'first journey');
+  assert.equal(rpc('set_my_display_v1', { p_display: { theme: 'light' } }), 'own display');
   assert.equal(rpc('fn_number_lookup'), '');
   assert.equal(accountDoor(`${data}/rest/v1/posts`, 'GET'), '');
   const stopped = [
     rpc('research_state_apply_ops_v1', { p_ops: [{ ...save, entity: { type: 'post', id: 'another' } }] }), rpc('research_state_apply_ops_v1', { p_ops: [save, { kind: 'item_remove' }] }),
     rpc('research_state_apply_ops_v1', { p_ops: [{ ...finding, entity: { ...finding.entity, ref: 'מילה אחרת' } }] }), rpc('research_state_apply_ops_v1', { p_ops: [{ ...finding, bucket: 'pinned' }] }),
+    rpc('set_my_display_v1', { p_display: { theme: 'light', crown: 1 } }), rpc('set_my_display_v1', { p_display: { theme: 'other' } }), rpc('set_my_display_v1', { p_display: {} }),
     rpc('research_state_apply_ops_v1', { p_ops: [] }), rpc('fn_research_path_append_v1', { p_path_id: null, p_steps: [{}] }), rpc('fn_research_path_append_v1', { p_path_id: PATH_ID, p_steps: [{}] }, { newJourney: true }),
     rpc('fn_research_path_publish_v1'), rpc('add_contribution'), rpc('dm_send'), rpc('save_els_matrix'), rpc('claim_daily_credit'), rpc('a_new_function'),
     accountDoor(`${data}/rest/v1/community_messages`, 'POST'), accountDoor(`${data}/rest/v1/users`, 'PATCH'), accountDoor(`${data}/functions/v1/ai-analyze`, 'POST'),
