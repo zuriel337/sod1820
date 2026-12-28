@@ -2618,6 +2618,42 @@
    "hook": "[data-action-id=\"world.openfamily\"]"
   },
   {
+   "id": "world.exactsource",
+   "shown": "מקור מדויק",
+   "name": "מקור מדויק",
+   "textKey": "action.world.exactsource",
+   "owner": "src/components/research/WorldReaderActions2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/world",
+   "hook": "[data-action-id=\"world.exactsource\"]"
+  },
+  {
+   "id": "world.externalsource",
+   "shown": "פתיחת המקור באתר חיצוני",
+   "name": "פתיחת המקור באתר חיצוני",
+   "textKey": "action.world.externalsource",
+   "owner": "src/components/research/WorldReaderActions2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/world",
+   "hook": "[data-action-id=\"world.externalsource\"]"
+  },
+  {
+   "id": "world.languagesearch",
+   "shown": "חיפוש בגשרי שפה",
+   "name": "חיפוש בגשרי שפה",
+   "textKey": "action.world.languagesearch",
+   "owner": "src/components/research/WorldReaderActions2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/world",
+   "hook": "[data-action-id=\"world.languagesearch\"]"
+  },
+  {
    "id": "world.openreader",
    "shown": "{reader}",
    "name": "{reader}",
@@ -7810,6 +7846,7 @@
     "מעקב",
     "מעקב ייפתח בהמשך",
     "מעקבים והתראות אינם פעילים בגרסת הקריאה",
+    "מקור מדויק",
     "ניסיון חוזר לקריאת המקורות שלא נטענו",
     "ניסיון נוסף",
     "נסה שוב",
@@ -7824,6 +7861,7 @@
     "סגירת חלונית הפרטים",
     "סנכרון מחדש ושמירה",
     "פינוי ושמירה",
+    "פתיחת המקור באתר חיצוני",
     "פתיחת כלי האותיות למילה",
     "פתיחת קשרי העץ של הציר",
     "פתיחת קשרים מתועדים",
@@ -13931,7 +13969,7 @@
    "routesWithAnyTest": 13,
    "rpcs": 52,
    "tableWrites": 33,
-   "buttonLabels": 215
+   "buttonLabels": 217
   },
   "community": {
    "routes": 9,

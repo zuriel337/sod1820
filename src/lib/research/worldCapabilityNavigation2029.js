@@ -63,7 +63,7 @@ export function worldReadingLinks(target, { publicReading = false } = {}) {
   }
   const language = new URLSearchParams({ view: V.EXPLORE, kind: K.LANGUAGES });
   if (query && target?.type === "phrase") language.set("languageQuery", query);
-  links.push({ label: language.has("languageQuery") ? "חיפוש בגשרי שפה" : "גשרי שפה", href: "/world?" + language });
+  links.push({ languageSearch: language.has("languageQuery"), label: language.has("languageQuery") ? "חיפוש בגשרי שפה" : "גשרי שפה", href: "/world?" + language });
   if (publicReading) links.push({ label: "מאמרי שבילי שפה", href: "/languages" });
   return links;
 }

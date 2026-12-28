@@ -20,6 +20,7 @@ test("spelling, Hebrew marks, Russian and query separators survive exact reader 
   for (const label of ["נצחון","мессия","כָּבוֹד","A & #?","42&admin=1"]) {
     const links = worldReadingLinks({ label, type:"phrase",findingId:id }, {publicReading:true});
     const bridge = links.find(x=>x.href.includes("languageQuery"));
+    assert.deepEqual(links.filter(x=>x.languageSearch), [bridge]);
     assert.equal(resolveWorldLandingView(address(bridge.href)), "explore");
     assert.equal(resolveWorldKnowledgeKind(address(bridge.href).search), "languages");
     assert.equal(address(bridge.href).searchParams.get("languageQuery"),label);

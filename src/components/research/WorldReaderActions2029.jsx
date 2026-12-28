@@ -152,10 +152,14 @@ export default function WorldReaderActions2029({ target, trigger, onClose }) {
         <button type="button" className="r29-btn is-quiet" onClick={() => go(search("connections", { topicQuery: label }), "world")}>נושאים והתכנסויות</button>
         {tools.els && input.hebrewApplicable && !input.englishApplicable && allowed(els) ? <button type="button" className="r29-btn is-quiet"
           onClick={() => go(address("/code", { term: expression }), "els", { ...selection, term: expression })}>צופן תנ״כי</button> : null}
-        {source ? <button type="button" className="r29-btn is-quiet" onClick={openSource}>{source.external ? "פתיחת המקור באתר חיצוני" : "פתיחת המקור המדויק"}</button>
+        {source?.external ? <button type="button" data-action-id="world.externalsource" className="r29-btn is-quiet" onClick={openSource}>פתיחת המקור באתר חיצוני</button>
+          : source ? <button type="button" data-action-id="world.exactsource" className="r29-btn is-quiet" onClick={openSource}>מקור מדויק</button>
           : tools.books && allowed(books) ? <button type="button" className="r29-btn is-quiet" onClick={() => go(tools.books.href, "sources")}>ספרים ומקורות</button> : null}
-        {links.filter(link => link.href !== origin && link.href.split("#")[0] !== location.pathname + location.search).map(link => <button data-action-id="world.openreader" key={link.href} type="button"
-          className="r29-btn is-quiet" onClick={() => go(link.href, "world")}>{link.label}</button>)}
+        {links.filter(link => link.href !== origin && link.href.split("#")[0] !== location.pathname + location.search).map(link => link.languageSearch
+          ? <button data-action-id="world.languagesearch" key={link.href} type="button" className="r29-btn is-quiet"
+            onClick={() => go(link.href, "world")}>חיפוש בגשרי שפה</button>
+          : <button data-action-id="world.openreader" key={link.href} type="button"
+            className="r29-btn is-quiet" onClick={() => go(link.href, "world")}>{link.label}</button>)}
         {phraseSupported && method && numberHref && allowed(calculator) ? <button type="button" className="r29-btn is-quiet" onClick={() => setCompare(true)}>השוואה</button> : null}
         {shell.razielLocked === false ? <button type="button" className="r29-btn is-quiet" onClick={() => {
           onClose(); shell.openRaziel({ readingFocus: { ...selection, title: label, href: origin } });
