@@ -63,14 +63,22 @@ test("the writer's page follows the server after a save: waiting, silent once co
 const DIRECT = {
   "src/components/NameMultiSearch.jsx": "says nothing after the click",
   "src/components/experience2029/SystemFrame2029.jsx": "the frame, loaded by every page: its budget and its look are the owner's",
-  "src/components/research/WorldReaderActions2029.jsx": "World: paused by the owner",
   "src/lib/research/ResearchProvider.jsx": "the action itself",
   "src/lib/research/useUniversalWorkspace.js": "World: paused by the owner",
   "src/pages/Heichal2029Page.jsx": "says nothing after the click; a new line in the Hall needs the owner's look",
-  "src/pages/World2029Page.jsx": "World: paused by the owner",
 };
 test("no other surface adds to the research by its own words", () => {
   const files = execFileSync("git", ["ls-files", "src"], { encoding: "utf8" }).split("\n").filter(f => /\.jsx?$/.test(f) && !/\.test\./.test(f));
   const direct = files.filter(f => /addToResearch\s*(\?\.)?\(/.test(readFileSync(f, "utf8").replace(/\/\/.*$/gm, ""))).filter(f => f !== "src/lib/research/personalSaveIndicator.js");
   assert.deepEqual(direct.sort(), Object.keys(DIRECT).sort());
+});
+
+test("World selection and finding use the same owner-scoped receipt and personal save control", () => {
+  for (const file of ["src/components/research/WorldReaderActions2029.jsx", "src/pages/World2029Page.jsx"]) {
+    const source = readFileSync(file, "utf8");
+    assert.match(source, /useResearchAdd2029\(\{ research, entity, owner: (auth\.)?user\?\.id \}\)/);
+    assert.match(source, /data-research-add=\{adding.phase\}>\{adding.notice\}/);
+    assert.match(source, /<PersonalSaveButton2029 entity=\{entity\} royal/);
+    assert.doesNotMatch(source, /research\.saveItem\(|הפריט נוסף/);
+  }
 });

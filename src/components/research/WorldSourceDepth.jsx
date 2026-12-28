@@ -1,3 +1,4 @@
+import WaitingLine from "../WaitingLine.jsx";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { fetchWorldSourceDepth, fetchCategorySources } from "../../lib/research/worldSourceDepth.js";
@@ -21,10 +22,10 @@ function SourceWorks({ category }) {
       <Link to={`/post/${encodeURIComponent(r.slug)}`}>{r.title || r.slug}</Link>
       {yearOf(r.date) ? <small>{yearOf(r.date)}</small> : null}
     </li>)}</ul> : null}
-    {st.loading ? <p className="sod29-muted" role="status">טוען מקורות…</p> : null}
-    {st.error ? <p className="sod29-muted">טעינת המקורות נכשלה. <button type="button" className="sod29-world-subject-more" onClick={() => load(st.page)}>נסו שוב</button></p> : null}
+    {st.loading ? <WaitingLine className="sod29-muted">טוען מקורות…</WaitingLine> : null}
+    {st.error ? <p className="sod29-muted">טעינת המקורות נכשלה. <button data-action-id="world.depthretry" type="button" className="sod29-world-subject-more" onClick={() => load(st.page)}>נסו שוב</button></p> : null}
     {!st.loading && !st.error && !st.rows.length ? <p className="sod29-muted">אין כרגע מקורות ציבוריים בנושא הזה.</p> : null}
-    {st.hasMore && !st.loading ? <button type="button" className="sod29-world-subject-more" onClick={() => load(st.page + 1)}>עוד מקורות</button> : null}
+    {st.hasMore && !st.loading ? <button data-action-id="world.depthmore" type="button" className="sod29-world-subject-more" onClick={() => load(st.page + 1)}>עוד מקורות</button> : null}
   </div>;
 }
 
@@ -64,13 +65,13 @@ export default function WorldSourceDepth() {
         </div> : null}
       </div>
     </div>
-    {state.loading ? <p className="sod29-muted" role="status">{armed ? "טוען נושאים…" : ""}</p> : null}
+    {armed && state.loading ? <WaitingLine className="sod29-muted">טוען נושאים…</WaitingLine> : null}
     {state.error || (!state.loading && !depth) ? <p className="sod29-muted">הנושאים והמקורות אינם זמינים כרגע.</p> : null}
     {depth ? <>
       <div className="sod29-world-subject-stage">
-        <div className="sod29-world-subject-rail" role="list" aria-label="קטגוריות עריכה">
+        <div className="sod29-world-subject-rail" role="group" aria-label="קטגוריות עריכה">
           {depth.categories.map((c) => (
-            <button key={c.category} type="button" role="listitem" className="sod29-world-subject-card"
+            <button data-action-id="world.category" key={c.category} type="button" className="sod29-world-subject-card"
               aria-pressed={selected === c.category}
               onClick={() => setSelected(selected === c.category ? null : c.category)}>
               <b>{c.category}</b>

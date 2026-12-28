@@ -27,3 +27,23 @@
 @media (max-width: 740px) {
   .sod29-world-reader-sheet { margin-block: auto calc(12px + env(safe-area-inset-bottom, 0px)); }
 }
+
+.sod29-world-reader-sheet .r29-sheet {
+  max-block-size: min(80dvh, calc(100dvh - 24px - env(safe-area-inset-bottom, 0px)));
+  overscroll-behavior: contain;
+  scroll-padding-block: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+
+.sod29-world-reader-sheet :is(summary, button, [data-gem-operand]) {
+  box-sizing: border-box;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+}
+.sod29-world-reader-sheet summary { cursor: pointer; padding-block: 11px; }
+.sod29-world-reader-sheet [data-gem-operand] { display: inline-grid; align-items: center; }
+.sod29-world-reader-sheet :is(button, summary, a, [role=button]):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

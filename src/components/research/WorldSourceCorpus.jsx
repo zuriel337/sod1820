@@ -1,3 +1,4 @@
+import WaitingLine from "../WaitingLine.jsx";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { fetchCorpusPage, fetchCorpusSource } from "../../lib/research/worldSourceCorpus.js";
@@ -59,13 +60,13 @@ export default function WorldSourceCorpus({ spec, recentCount = null }) {
       <h3>{selected.title}</h3>
       <ContentCardDate2029 label="פורסם" value={selected.date} />
       <p style={{ fontSize: 14 }}>מקור: סוד החשמל{selected.homeHidden ? " · לא מוצג בדף הבית" : ""}</p>
-      {source.loading || source.id !== selected.id ? <p role="status">טוען את המקור המלא…</p> : source.error ? <p role="status">המקור המלא לא נטען. אפשר לנסות לפתוח את עמוד המקור.</p> : <div data-experience-capability="corpus-full-source" style={{ whiteSpace: "pre-wrap", fontFamily: "'Noto Sans Hebrew',sans-serif", fontSize: 18, lineHeight: 1.8 }}>{source.text}</div>}
+      {source.loading || source.id !== selected.id ? <WaitingLine>טוען את המקור המלא…</WaitingLine> : source.error ? <p role="status">המקור המלא לא נטען. אפשר לנסות לפתוח את עמוד המקור.</p> : <div data-experience-capability="corpus-full-source" style={{ whiteSpace: "pre-wrap", fontFamily: "'Noto Sans Hebrew',sans-serif", fontSize: 18, lineHeight: 1.8 }}>{source.text}</div>}
       <p style={{ fontSize: 14 }}><Link to={selected.href}>לעמוד המקור עם העיצוב והמדיה המקוריים</Link></p>
       <p style={{ fontSize: 14 }}>פרסום מקור אינו אימות מחקרי. אין כאן טענה לקיומו או להיעדרו של מחקר קשור.</p>
     </article> : null}
-    {st.loading ? <p className="sod29-muted" role="status">טוען מקורות…</p> : null}
-    {st.error ? <p className="sod29-muted">טעינת הספרייה נכשלה — זו אינה ספרייה ריקה. <button type="button" className="sod29-world-subject-more" onClick={() => load(st.page)}>נסו שוב</button></p> : null}
+    {st.loading && st.total != null ? <WaitingLine className="sod29-muted">טוען מקורות…</WaitingLine> : null}
+    {st.error ? <p className="sod29-muted">טעינת הספרייה נכשלה — זו אינה ספרייה ריקה. <button data-action-id="world.corpusretry" type="button" className="sod29-world-subject-more" onClick={() => load(st.page)}>נסו שוב</button></p> : null}
     {!st.loading && !st.error && !st.items.length ? <p className="sod29-muted">לא נמצאו מקורות ציבוריים בספרייה זו.</p> : null}
-    {st.hasMore && !st.loading ? <button type="button" className="sod29-world-subject-more" onClick={() => load(st.page + 1)}>עוד מקורות</button> : null}
+    {st.hasMore && !st.loading ? <button data-action-id="world.corpusmore" type="button" className="sod29-world-subject-more" onClick={() => load(st.page + 1)}>עוד מקורות</button> : null}
   </section>;
 }
