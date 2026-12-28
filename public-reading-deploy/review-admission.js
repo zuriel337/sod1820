@@ -27,7 +27,7 @@ export const POST_COLOUR_PREVIEW_BRANCH = "ccr-b086914f-f5wwfd";
 // Approved by ZURIEL on 28.12.2026 (the running-bar plan, "preview for testing on the phone"): protected Preview of the one running bar, exact
 // branch below. Same rules: exact name, Preview target only, never Production, no flag of its own.
 export const RUNNING_TICKER_PREVIEW_BRANCH = "claude/trusting-hawking-t8g2kt";
-export const ADDITIONAL_REVIEW_BRANCHES = Object.freeze(["claude/number-typography-v2-20261111", REALITY_MAP_PREVIEW_BRANCH, CDN_EXPERIMENT_PREVIEW_BRANCH, ELS_FIXES_PREVIEW_BRANCH, POST_COLOUR_PREVIEW_BRANCH, RUNNING_TICKER_PREVIEW_BRANCH]);
+export const ADDITIONAL_REVIEW_BRANCHES = Object.freeze(["claude/number-typography-v2-20261111", REALITY_MAP_PREVIEW_BRANCH, CDN_EXPERIMENT_PREVIEW_BRANCH, ELS_FIXES_PREVIEW_BRANCH, POST_COLOUR_PREVIEW_BRANCH, RUNNING_TICKER_PREVIEW_BRANCH, "codex/337-books-reading-20261229"]);
 // ZURIEL's Tzvi corpus execution authorization (20.11.2026): protected guest
 // acceptance of this exact source-lineage branch. Preview only; no auth alias,
 // Production admission, or relaxation of the pinned platform identity.
@@ -87,7 +87,7 @@ export const REVIEW_BRANCHES = Object.freeze([REVIEW_BRANCH, ...ADDITIONAL_REVIE
 // ZURIEL 17.12.2026 (337): the shell-budget gate runs in REPORT-ONLY mode for an isolated design Preview that can never be merged.
 // This list is EMPTY on main and in every release candidate (test/preview-budget-report-only-337.test.mjs and royal-parity-337 enforce it);
 // an entry exists only on a separate, never-merged Preview branch that is also an exact REVIEW_BRANCHES entry. It does not touch the baseline.
-export const PREVIEW_BUDGET_REPORT_ONLY_BRANCHES = Object.freeze([]);
+export const PREVIEW_BUDGET_REPORT_ONLY_BRANCHES = Object.freeze(["codex/337-books-reading-20261229"]);
 export function previewBudgetReportOnly({ identity, env = {}, listed = PREVIEW_BUDGET_REPORT_ONLY_BRANCHES } = {}) {
   return Boolean(identity) && identity.mode === "protected-preview-review" && identity.target === "preview" && identity.productionAuthorized === false
     && env.VERCEL_ENV !== "production" && identity.branch !== PRODUCTION_REVIEW_BRANCH && REVIEW_BRANCHES.includes(identity.branch) && listed.includes(identity.branch);

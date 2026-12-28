@@ -17,6 +17,8 @@ import RoyalGate2029 from "../components/books2029/royal/walk/RoyalGate2029.jsx"
 import "../components/books2029/royal/royalMuseum2029.css";
 import "../components/books2029/royal/library/royalLibrary2029.css";
 
+// Private review build only. No change to the registry, product eligibility or the library lock.
+const Reading337 = lazy(() => import("../components/books2029/reading337/Reading.jsx"));
 const RoyalSource2029 = lazy(() => import("../components/books2029/royal/RoyalSource2029.jsx"));
 // Every book that has a manifest stands here; a new one finds its shelf by itself (shelvesFor).
 const MANIFESTS = getAllBookReaderManifests(), SLUGS = MANIFESTS.map(book => book.slug), BOOK = Object.fromEntries(MANIFESTS.map(book => [book.slug, book])), SHELVES = shelvesFor(SLUGS);
@@ -71,11 +73,17 @@ export default function RoyalLibrary2029Page() {
 
   // The flagship is offered from the head of the page, from the walk and from the floor, each only while it is open.
   const tanakh = state["product:books:tanakh"], inside = readable("ahavat-torah"), Stone = inside ? Link : "a";
-  return <Sod2029Shell wide surface="books" introVariant="none" title="היכל הספרים"><div className="arb29 arh29" dir="rtl" style={royalRoomVars(use2029Palette())}>
+  const roomStyle = royalRoomVars(use2029Palette());
+  const review = typeof window !== "undefined" && /^sod1820-[a-z0-9]+-sod1820-s-projects\.vercel\.app$/.test(window.location.hostname);
+  if (review && asked.has("reading")) return <Sod2029Shell wide surface="books" introVariant="none" title="היכל הספרים"><div className="arb29" dir="rtl" style={roomStyle}>
+    <Suspense fallback={<p role="status">פותח את הספר…</p>}><Reading337 /></Suspense>
+  </div></Sod2029Shell>;
+  return <Sod2029Shell wide surface="books" introVariant="none" title="היכל הספרים"><div className="arb29 arh29" dir="rtl" style={roomStyle}>
     <RoyalGate2029 beside={<HallRow2029 title={LIBRARY_METADATA.title} surface="library" />} picture="shelf" at={3} bookOpen={inside} alt="שמונה ספרים על מדפי אבן, ואהבת תורה עומד לפניהם על כן מואר" onBook={name => { if (BOOK[name]) { wanted.current = true; pick({ shelf: name, walk: null }); } }}>
       <RoomTitle help="books"><h1 className="arb29-title">היכל הספרים</h1></RoomTitle>
       <p>{COUNT}, {number(PAGES)} עמודים. ליד כל ספר כתוב כמה מההכנה שלו כבר הושלם, ולחיצה מראה מה מוכן.</p>
       {inside && <div className="arb29-actions"><Link className="r29-btn is-primary arg29-main" to={AHAVAT_BOOK_PATH}>לפתוח את אהבת תורה</Link></div>}
+      {review && <div className="arb29-actions"><Link className="r29-btn" to={{pathname:"/books",search:"?"+new URLSearchParams({...Object.fromEntries(asked),reading:"book"})}}>המסע לשער החמשים · ציון דוד סיבוני</Link></div>}
     </RoyalGate2029>
     {failed && <div className="arb29-actions arh29-fault" role="status"><p>מפת העמודים לא נטענה.</p><button type="button" className="r29-btn" onClick={open}>לנסות שוב</button></div>}
     <div className="arh29-topics" role="group" aria-label="נושא שמאיר את הספרים" aria-busy={!hall || undefined}>{hall?.subjects.map(item => { const count = SLUGS.filter(name => found[item.id][name].seen.length + found[item.id][name].maybe.length).length;
