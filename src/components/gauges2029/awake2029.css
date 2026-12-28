@@ -23,7 +23,7 @@
 .aw337.is-own{max-inline-size:560px;gap:0;margin-inline:auto}.aw337-own{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 14px;margin:0;font:400 15px/1.5 var(--s29-font-ui);color:var(--rg-soft)}.aw337-own b{font-weight:650;font-size:17px;color:var(--rg-ink)}
 @media (max-width:760px){
   .aw337 li>a{grid-template-columns:70px minmax(0,1fr);gap:0 8px;padding-block:7px}.aw337 li bdi{grid-row:1/3;font-size:21px}.aw337 li[data-fresh] bdi{font-size:28px}
-  .aw337-thread{block-size:24px}.aw337:not(.is-own)>.aw337-keys{padding-inline:78px 0}.aw337-key{gap:14px;order:-1;inline-size:100%}.is-own>.aw337-keys{font-size:13px;gap:2px 8px}.is-own .aw337-key{order:0;inline-size:auto;gap:9px}
+  .aw337-thread{block-size:24px}.aw337:not(.is-own)>.aw337-keys{padding-inline:78px 0}.aw337-key{gap:14px;order:-1;inline-size:100%}.is-own>.aw337-keys{font-size:13px;gap:2px 8px}.is-own .aw337-own{display:grid;justify-items:center;font-size:13px;line-height:22px}.is-own .aw337-own b{font-size:14.5px}.is-own .aw337-own>*{max-inline-size:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.is-own .aw337-key{order:0;inline-size:auto;gap:9px}
 }
 /* the wide sheet of the depth is narrower than a page */
 .r29-sheet .aw337 li>a{grid-template-columns:70px minmax(0,1fr)}.r29-sheet .aw337 li bdi{grid-row:1/3}.r29-sheet .aw337:not(.is-own)>.aw337-keys{padding-inline:78px 0}

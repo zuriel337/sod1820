@@ -14,7 +14,7 @@ export function AwakeRows({ awake: facts, layer = "reality", first = 7, onGo = n
   return <div className="rg29 aw337"><AwakeKeys span={awake.span} kinds={LAYERS[layer]} />
     <ol>{list.map(x => <li key={x.n} data-fresh={x.month ? "" : undefined}><Link to={`/number/${x.n}`} onClick={onGo || undefined}><bdi>{he(x.n)}</bdi><AwakeThread x={x} span={awake.span} />
       <span className="aw337-say"><b>{awakeWhy(x)}</b>{x.both && layer !== "joined" ? <em>{layer === "reality" ? "מתעורר גם במחקר" : "מתעורר גם במציאות"}</em> : layer === "joined" ? <em>{awakeWhere(x)}</em> : null}<small>{[awakeSources(x), awakeRoots(x)].filter(Boolean).join(" · ")}</small></span></Link></li>)}</ol>
-    {rest > 0 ? <button type="button" className="aw337-more" aria-expanded={all} onClick={() => setAll(v => !v)}>{all ? "פחות" : `עוד ${he(rest)} מספרים`}</button> : null}
+    {rest > 0 ? <button type="button" className="aw337-more" aria-expanded={all} onClick={() => setAll(v => !v)}>{all ? "פחות" : rest === 1 ? "עוד מספר אחד" : `עוד ${he(rest)} מספרים`}</button> : null}
     <p className="aw337-note">{NOTES[layer]}</p></div>;
 }
 /** One number on its own page: its thread, with what stands on it. */
