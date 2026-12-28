@@ -4,7 +4,9 @@
   scroll-margin-top:calc(var(--s29-header-height,64px) + 22px)}
 /* בספר האולם עצמו פותח את העמוד. כאן, ולא עם הספר שנטען אחר כך, כדי שדבר לא יקפוץ */
 .sod29-root:has(.tr29[data-look="book"]) .sod29-page-intro{display:none}
-.tr29[data-look="book"]{margin-top:0}
+/* The opening status and the book have different first margins. Keep both inside the treasury
+   so changing the first child cannot move the page and its backdrop. */
+.tr29[data-look="book"]{margin-top:0;display:flow-root}
 .tr29::before{content:"";position:absolute;z-index:-1;inset:-90px -12% auto;height:820px;pointer-events:none;
   background:
     radial-gradient(40% 34% at 50% 6%,color-mix(in srgb,var(--r29-gold) 20%,transparent),transparent 74%),
@@ -118,6 +120,9 @@ button.tr29-doc-open{width:100%;padding:0;border:0;background:none;cursor:pointe
 .tr29 .tr29-more{display:flex;margin:14px auto 0}
 .tr29-suggested{margin:18px 12px 0}
 .tr29-suggested summary{display:flex;align-items:center;justify-content:center;min-height:44px;cursor:pointer;font-size:14px;color:var(--r29-gold-ink)}
+/* The footer belongs to the resolved book. Its data can arrive before the lazy chapter.
+   Mount its layout with the chapter, never underneath a transient full-height loading line. */
+.tr29[data-look="book"] > .tr29-status[role="status"] + .tr29-more-paths{display:none}
 .tr29-more-paths{margin:26px 12px 0;font-size:14px}
 .tr29-more-paths p{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 16px;margin:0}
 .tr29-more-paths b{font-weight:400;color:var(--s29-muted)}
