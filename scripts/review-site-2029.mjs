@@ -1,17 +1,23 @@
 #!/usr/bin/env node
 // The independent review of the LIVE site (ZURIEL 27.12.2026, journal f7330a7e): what check-site-2029.mjs cannot say. That check answers "does it open";
 // this one brings the evidence a reviewer judges by: a picture of every public room at the first moment and when it is settled, on a phone and on a
-// computer, in the three themes, with the measurements beside it. It judges nothing itself: only a room that did not open is a failure.
+// computer, in the three themes, with the measurements beside it: speed, order, axe, and how every word stands on the picture behind it (measureLook, lib/legibility2029.mjs).
+// It judges nothing itself: only a room that did not open is a failure. A green run is therefore no opinion about beauty; the pictures are opened and judged (docs/site-check-2029.md).
 // Guest, reading only, one page at a time, not counted as a visit. docs/site-check-2029.md is the procedure.
 import { createRequire } from 'node:module';
 import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { openSiteCheckContext, reportMeasurement } from './lib/site-check-context-2029.mjs';
 import { parseSiteCheckPaths } from './site-check-paths-2029.mjs';
+import { apart, contactSheet, hexToRgb, measureLook } from './lib/legibility2029.mjs';
+import { SEEN } from './lib/foundationAdoption2029.mjs';
+import { DESIGN_V2_PALETTES, resolve2029Palette } from '../src/lib/paletteTokens2029.js';
 
 export const ROOMS = ['/', '/world', '/heichal', '/gematria', '/number/631', '/code', '/codes', '/books', '/book/ahavat-torah', '/post', '/post/bennett-melach-631-78',
   '/findings', '/timeline', '/reality', '/gallery', '/or-geula', '/community/chat', '/community/researchers', '/stats', '/start', '/map', '/login'];
 const THEMES = ['light', 'parchment', 'dark'];
+// Every colour the palace owns in a theme, for the search after foreign ones. A room adds its own by name (--room-…, --art-…); the page is asked for those.
+const CANONICAL = Object.fromEntries(Object.keys(DESIGN_V2_PALETTES).map(theme => [theme, [null, 'research_lab'].flatMap(place => JSON.stringify(resolve2029Palette(theme, place)).match(/#[\da-f]{6}\b/gi)).map(hexToRgb)]));
 
 // Runs in the page, before its own code.
 function watch() {
@@ -64,7 +70,7 @@ async function keyboard(page) {
   return stops.filter(stop => stop && (!stop.marked || !stop.onScreen));
 }
 
-export async function reviewSite({ browser, devices, origin = 'https://sod1820.co.il', paths = ROOMS, output = 'site-review', axe = null, settle = 3500, print = console.log }) {
+export async function reviewSite({ browser, devices, origin = 'https://sod1820.co.il', paths = ROOMS, output = 'site-review', axe = null, look = true, settle = 3500, print = console.log }) {
   await mkdir(output, { recursive: true });
   const rows = []; let failed = false;
   const file = (path, name) => `${output}/${(path.replace(/^\/|\/$/g, '') || 'home').replace(/[^a-z0-9]+/gi, '-')}--${name}.jpg`;
@@ -92,6 +98,8 @@ export async function reviewSite({ browser, devices, origin = 'https://sod1820.c
         await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });
         // The whole page, after walking down it as a reader does, so that what loads on approach is in the picture.
         for (let y = 0; y < Math.min(row.height, 9000); y += 700) { await page.evaluate(top => window.scrollTo(0, top), y); await page.waitForTimeout(180); }
+        // Which shared parts really stand in this room (lib/foundationAdoption2029.mjs): only a visible one counts.
+        row.parts = await page.evaluate(seen => Object.fromEntries(Object.entries(seen).map(([id, css]) => [id, [...document.querySelectorAll(css)].filter(node => node.getClientRects().length).length]).filter(([, n]) => n)), SEEN);
         await page.evaluate(() => window.scrollTo(0, 0));
         await shoot('4-whole', { fullPage: row.height <= 9000 });
         row.afterWalk = await page.evaluate(() => ({ height: document.documentElement.scrollHeight, shifts: window.__review.shifts.filter(shift => shift.by >= .02).length }));
@@ -105,9 +113,15 @@ export async function reviewSite({ browser, devices, origin = 'https://sod1820.c
           if (axe) {
             await page.evaluate(axe);
             const found = await page.evaluate(() => window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'], resultTypes: ['violations'] }));
+            // On a picture or a gradient axe says "cannot tell". The look below answers there, on the pixels.
             (row.axe ??= {})[theme] = found.violations.map(item => ({ rule: item.id, impact: item.impact, count: item.nodes.length, first: item.nodes.slice(0, 3).map(node => `${node.target.join(' ')} · ${(node.any[0]?.message ?? '').slice(0, 130)}`) }));
           }
           if (theme !== row.theme) await shoot(`3-${theme}`);
+          if (look) {   // people's own words in the community are not copied into a public log
+            const seen = await measureLook(page, { canonical: CANONICAL[theme] ?? [], words: !path.startsWith('/community') });
+            (row.look ??= {})[theme] = seen.look;
+            if (seen.sheet) await writeFile(file(path, `${profile}-5-weak-${theme}`), seen.sheet);
+          }
         }
         print(`PASS review ${profile} ${path}`);
       } catch (error) {
@@ -120,6 +134,14 @@ export async function reviewSite({ browser, devices, origin = 'https://sod1820.c
       if ([401, 403, 429].includes(row.status)) { print(`BLOCKED_AT_EDGE ${profile}: the review stopped here; no protection was changed or bypassed`); break; }
     }
   }
+  if (look) for (const profile of ['phone', 'desktop']) for (const theme of THEMES) {
+    const rooms = rows.filter(row => row.profile === profile && row.look?.[theme]);
+    if (!rooms.length) continue;
+    const size = profile === 'phone' ? { columns: 8, width: 230, height: 470 } : { columns: 4, width: 460, height: 288 };
+    await writeFile(`${output}/0-all-${profile}-${theme}.jpg`, await contactSheet(rooms.map(row => ({ label: row.path, file: file(row.path, `${profile}-${theme === row.theme ? '2-settled' : `3-${theme}`}`) })), size));
+    print(`LOOK ${profile} ${theme} ` + JSON.stringify({ rooms: rooms.length, weakWords: rooms.reduce((sum, row) => sum + row.look[theme].weak, 0), worst: rooms.map(row => [row.path, row.look[theme].weakest[0]?.ratio ?? null, row.look[theme].weak]).filter(([, ratio]) => ratio).sort((a, b) => a[1] - b[1]).slice(0, 6), foreign: rooms.filter(row => row.look[theme].foreign.length).map(row => row.path), apart: rooms.length > 4 ? apart(rooms.map(row => ({ path: row.path, light: row.look[theme].light }))) : [] }));
+  }
+  if (look) print(`NOT JUDGED: ${rows.filter(row => row.look).length} rooms were measured. The pictures in this folder are to be opened and judged; until then the design is "not checked".`);
   await writeFile(`${output}/review.json`, JSON.stringify(rows, null, 1));
   return { rows, failed };
 }

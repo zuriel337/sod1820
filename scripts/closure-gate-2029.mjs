@@ -996,10 +996,12 @@ export function designImpact(files, text, { added = [], approved = [] } = {}) {
   if (!files?.some(f => /^src\/(?!.*\.test\.).*\.(?:css|jsx)$/.test(f))) return "no-design";
   const line = String(text || "").split("\n").find(row => row.startsWith("DESIGN_2029 "));
   let design; try { design = JSON.parse(line?.slice("DESIGN_2029 ".length) || "{}"); } catch { throw Error("DESIGN_2029 is not valid JSON"); }
-  for (const key of ["library", "tools", "states", "checked", "decision"]) {
+  for (const key of ["library", "tools", "states", "checked", "look", "decision"]) {
     if (typeof design[key] !== "string" || design[key].trim().length < 3 || /^[….\s]*$/.test(design[key]) || design[key].trim() === "…") throw Error("DESIGN_2029 missing " + key);
   }
   if (!/390/.test(design.checked) && !/לא נבדק|not checked/i.test(design.checked)) throw Error("DESIGN_2029 checked: name the widths that were looked at, or say what was not checked");
+  // A green test is no opinion about beauty (ZURIEL 28.12.2026): the pictures were opened in the three themes and judged, or the line says they were not.
+  if (!/not looked|לא נשפט/i.test(design.look) && ![/light|\bday\b|יום/i, /parchment|קלף/i, /dark|night|לילה/i].every(re => re.test(design.look))) throw Error("DESIGN_2029 look: what the pictures showed in light, parchment and dark (colour, light, words on the picture, material, harmony), or \"not looked\" with the reason");
   if (added.some(f => /^src\/pages\/[^/]+\.jsx$/.test(f))) {
     if (!/product.?design|frontend.?design|no design tool|אין כלי עיצוב/i.test(design.tools)) throw Error("DESIGN_2029 tools: a new page names the design tool that was used");
     for (const [name, re] of [["loading", /loading|טעינה/i], ["empty", /empty|ריק/i], ["error", /error|שגיאה/i]]) if (!re.test(design.states)) throw Error("DESIGN_2029 states: a new page has a " + name + " state");

@@ -21,7 +21,7 @@
 - **תוסף שאינו זמין:** לא כותבים שהופעל ולא מתקינים תוסף לא תואם. מבצעים את אותה בדיקה בחלופה שבטבלת המיומנות, ורושמים זאת.
 - בונים בקוד המאגר עם Royal Foundation, גם כשהתוסף מציע תבנית, אתר או רכיבים משלו.
 - הפריים הראשון של כל חדר הוא החדר עצמו, בכניסה ישירה ובמעבר (Design V2 §14.19 סעיף 8).
-- לפני מסירה: `node scripts/report-design-families-2029.mjs --check`, ושורת `DESIGN_2029 {"library":"…","tools":"…","states":"…","checked":"…","decision":"…"}` בתיאור ה־PR.
+- לפני מסירה: `node scripts/report-design-families-2029.mjs --check`, ושורת `DESIGN_2029 {"library":"…","tools":"…","states":"…","checked":"…","look":"…","decision":"…"}` בתיאור ה־PR.
 
 ## ביקורת עצמאית באתר החי
 
