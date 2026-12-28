@@ -717,6 +717,9 @@ function SystemFrame2029Body({
   const actionsFeature = useFeatureState("lock_context_actions", { requireFlag: true });
   const toolsFeature = useFeatureState("lock_context_tools", { requireFlag: true });
   const heichalLocked = heichalFeature.loading || heichalFeature.blocked;
+  // What the menu and the footer say about the Hall. A switch that is still being read is not a closed room: the name stays a door and the room's
+  // own gate decides, unless this visit already read it closed.
+  const hallAdmitted = heichalFeature.loading ? hallSeen !== false : heichalFeature.allowed;
   const contextLocked = authLoading || isAdmin !== true;
   const razielLocked = contextLocked || razielFeature.loading || razielFeature.blocked;
   const journeyLocked = journeyFeature.loading || journeyFeature.blocked;
@@ -725,7 +728,7 @@ function SystemFrame2029Body({
   const worldLocked = worldFeature.loading || worldFeature.blocked;
   const homeNav = (corePublicViewer ? CORE_HOME_NAV : HOME_NAV).filter(item=>!ROYAL_SHELL_PREVIEW || item.to!=="/2029/journey").map((item) => OWNER_HALL && item.to === "/heichal"
     ? {...item, to:"/?royal-room=heichal"}
-    : ROYAL_SHELL_PREVIEW && item.to==="/heichal" ? {...item,locked:heichalLocked && !heichalFeature.adminViewAllowed}
+    : ROYAL_SHELL_PREVIEW && item.to==="/heichal" ? {...item,locked:!hallAdmitted}
     : item.to === "/heichal" && (contextLocked || !HEICHAL_ADMIN_WORKSPACE_2029) ? (PUBLIC_READING_RELEASE ? { ...item, to: "/findings", label: "ממצאים שפורסמו" } : { ...item, locked: heichalLocked && !heichalFeature.adminViewAllowed }) : item.to === "/2029/journey" ? { ...item, locked: journeyLocked && !journeyFeature.adminViewAllowed } : item.label === "העולם" ? { ...item, locked: worldLocked || WORLD_MAINTENANCE, maintenance: WORLD_MAINTENANCE, building: !PUBLIC_READING_RELEASE } : item);
   // "דף המספר" waits outside the menu until the page is finished (ZURIEL 23.12.2026). Its row stays in the lists above, ready to return.
   const directNav = (corePublicViewer ? CORE_DIRECT_NAV : DIRECT_NAV).filter((item) => !ROYAL_SHELL_PREVIEW || item.action !== "number-search").map((item) => (item.to === "/els" || item.to === "/code") ? { ...item, locked: elsFeature.loading || (elsFeature.blocked && !elsFeature.adminViewAllowed), building: !PUBLIC_READING_RELEASE } : item.to === "/books" ? { ...item, locked: booksLocked && !booksFeature.adminViewAllowed } : item.to === "/beit-midrash" ? beitMidrashNavItem(item, isAdmin) : item.action === "number-search" || isNumberPagePath(item.to) ? { ...item, locked: numberLocked } : item);
@@ -1349,7 +1352,6 @@ function SystemFrame2029Body({
     openCapability("number", target, { source: "command" });
   }, [commandQuery, openCapability]);
 
-  const hallAdmitted = !heichalLocked && heichalFeature.allowed;
   // The Home front shows what a visitor can open: an administrator's bypass never adds a door there. null = the switch is still being read.
   if (ROYAL_SHELL_PREVIEW && !heichalFeature.loading) hallSeen = heichalFeature.publicState === "open";
   const hallPublic = hallSeen; // the last reading of this visit, so a page change never holds and then drops the place of the gates

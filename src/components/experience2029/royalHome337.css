@@ -294,12 +294,6 @@ html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=
  & .sod29-home-continuity article+article{display:none!important}
  & #home-newsletter{margin-block:22px!important;background:none!important;border:0!important;box-shadow:none!important}
  & .f29{margin-top:0!important}
- & .f29 .f29-wrap{max-width:760px}
- & .f29 .f29-nav{display:flex!important;flex-wrap:wrap!important;gap:6px 16px!important;justify-content:center!important}
- & .f29 .f29-col,& .f29 .f29-col ul{display:contents!important}
- & .f29 .f29-col h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
- & .f29 .f29-col li{font-size:14px!important;display:flex!important;align-items:center!important;gap:3px;flex-wrap:wrap}
- & .f29 .f29-col a{font-size:14px!important}
 }
 html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=yes]) {
  & main.sod29-content,& main .h29-launch{padding-block-end:0!important}
