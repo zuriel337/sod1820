@@ -858,11 +858,12 @@ jobs:
       - name: Accepted Community behavior survives release (real artifact, worker and reader; guest/member/admin on mobile/desktop)
         run: node --test test/community-behavior-continuity-2029.browser.mjs
         if: steps.select.outputs.heavy == 'true'
-      - name: Every action of the palace frame and of the pages is found by its fixed identity, and every control has a name of its own
-        run: node --test --test-concurrency=1 test/frame-action-identity-2029.browser.mjs test/page-action-identity-2029.browser.mjs
-        if: steps.select.outputs.heavy == 'true'
-      - name: One search - the header, the Home and the Hall give the same results, and a closed area is offered in none (package 17)
-        run: node --test test/one-search-337.browser.mjs test/owner-name-337.browser.mjs
+      # Two steps that ran one after another, side by side for the same reason as the steps below: on 28.12.2026 a run of main reached the job's own
+      # 15 minutes with every finished test passing. The same files and the same tests; the time limit is unchanged.
+      #  · Every action of the palace frame and of the pages is found by its fixed identity, and every control has a name of its own
+      #  · One search - the header, the Home and the Hall give the same results, and a closed area is offered in none (package 17)
+      - name: Fixed action identities and one search, side by side (real artifact and worker)
+        run: node --test --test-concurrency=2 test/page-action-identity-2029.browser.mjs test/frame-action-identity-2029.browser.mjs test/one-search-337.browser.mjs test/owner-name-337.browser.mjs
         if: steps.select.outputs.heavy == 'true'
       # Seven steps that ran one after another; they share nothing (each file has its own fixture, port and browser), so they run beside each other.
       # The job had reached its own 15 minutes on runs where every test passed. The same files and the same tests; the time limit is unchanged.

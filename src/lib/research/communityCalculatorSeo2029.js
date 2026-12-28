@@ -12,7 +12,7 @@
 
 export const COMMUNITY_CALCULATOR_PATH = "/community/calculator";
 export const COMMUNITY_CALCULATOR_SITE = "https://sod1820.co.il";
-export const COMMUNITY_CALCULATOR_SITE_NAME = "SOD1820";
+export const COMMUNITY_CALCULATOR_SITE_NAME = "סוד 1820";
 
 // The day the public content of this page (title, wording, visible explanation) last changed. The sitemap publishes it as <lastmod>: Google's last
 // visit (4.11.2026) saw the page as noindex, and an honest, later date is the only signal the sitemap can give that the page is worth a new visit.
@@ -23,7 +23,7 @@ export const COMMUNITY_CALCULATOR_LASTMOD = "2026-11-22";
 // 11,361 impressions at position 8.0 and 0.4% clicks; "מחשבון גימטריה שמות" 484 at 5.0 and 5%; "מחשבון גימטריה מצחיק" 125 at 2.8 and 28%;
 // "מחשבון אהבה מצחיק" new in November at 2.0. The wording leads with names and keeps "מחשבון גימטריה" at the very front: when that phrase
 // left the title on 1.11 the page left the results within five days.
-// `title` is the page title WITHOUT the site name (applySeo and api/og.js both append " · SOD1820").
+// `title` is the page title WITHOUT the site name (applySeo and api/og.js both append " · סוד 1820").
 export const COMMUNITY_CALCULATOR_SEO = Object.freeze({
   title: "מחשבון גימטריה לשמות — מה השם שלך שווה?",
   description: "מחשבון גימטריה לשמות של הקהילה. מה השם שלך שווה ולמי הוא שווה? חשבו שם בארבע שיטות, מצאו ביטויים מאומתים באותו ערך והשוו בין שני שמות.",

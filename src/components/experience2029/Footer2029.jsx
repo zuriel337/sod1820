@@ -164,7 +164,7 @@ export default function Footer2029({ hallAdmitted = false } = {}) {
         )}
 
         <div className="f29-meta">
-          <span>© {new Date().getFullYear()} סוד 1820 · כל הזכויות שמורות</span>
+          <span>© {new Date().getFullYear()} סוד 1820 כי לה׳ המלוכה · כל הזכויות שמורות</span>
         </div>
       </div>
     </footer>
