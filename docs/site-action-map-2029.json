@@ -455,6 +455,31 @@
  ],
  "page_actions": [
   {
+   "id": "updates.together",
+   "shown": "{פריטים מאותו סוג}",
+   "name": "{פריטים מאותו סוג}",
+   "textKey": "action.updates.together",
+   "owner": "src/components/experience2029/HomeSince.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/",
+   "many": true,
+   "hook": "[data-action-id=\"updates.together\"]"
+  },
+  {
+   "id": "updates.all",
+   "shown": "פתח עוד",
+   "name": "פתח עוד",
+   "textKey": "action.updates.all",
+   "owner": "src/components/experience2029/HomeSince.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/",
+   "hook": "[data-action-id=\"updates.all\"]"
+  },
+  {
    "id": "calculator.write",
    "shown": "לכתוב חידוש",
    "name": "לכתוב חידוש",
