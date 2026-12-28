@@ -106,7 +106,7 @@ test('a row is one whole target, the way back finds the footer as it was left, a
 });
 
 test('one component in every room, in three lights, on a phone and a desktop: same groups, no overflow, readable, clear of the bottom bar', async () => {
-  const rooms = ['/', '/number/533', '/world', '/heichal', '/code', '/community/chat', '/books', '/post', '/privacy'];
+  const rooms = ['/', '/number/533', '/world', '/heichal', '/code', '/community/chat', '/books', '/post', '/privacy', '/2029/me/research'];
   const looks = [['dark', 390], ['light', 390], ['parchment', 390], ['dark', 1440], ['light', 320]];
   const jobs = rooms.map((path, n) => [path, ...looks[n % looks.length]]);
   await Promise.all([0, 1, 2].map(async () => {
@@ -116,11 +116,15 @@ test('one component in every room, in three lights, on a phone and a desktop: sa
       const seen = await page.evaluate(() => {
         const footer = document.querySelector('.f29'), box = node => node.getBoundingClientRect();
         const bar = document.querySelector('.sod29-command-island');
-        const small = [...footer.querySelectorAll('.f29-tabs button,.f29-panel>button,.f29-social a,.f29-quick a,.f29-join')].filter(node => node.getClientRects().length && Math.min(box(node).height, box(node).width) < 43.5).map(node => node.textContent || node.getAttribute('aria-label'));
-        return { footers: document.querySelectorAll('[data-footer-2029]').length, over: document.documentElement.scrollWidth - document.documentElement.clientWidth, tabs: footer.querySelectorAll('[role=tab]').length,
+        const small = [...footer.querySelectorAll('.f29-tabs button,.f29-panel>button,.f29-social a,.f29-quick a,.f29-updates .sod29-action-row>:is(a,button)')].filter(node => node.getClientRects().length && Math.min(box(node).height, box(node).width) < 43.5).map(node => node.textContent || node.getAttribute('aria-label'));
+        const twins = [...footer.querySelectorAll('.f29-updates .sod29-action-row>:is(a,button)')].filter(node => node.getClientRects().length).map(node => { const s = getComputedStyle(node); return [node.textContent.split(' — ')[0].trim(), Math.round(box(node).top), Math.round(box(node).height), s.fontSize, s.borderTopWidth, s.backgroundColor, node.querySelectorAll('svg').length].join('|'); });
+        return { twins, footers: document.querySelectorAll('[data-footer-2029]').length, over: document.documentElement.scrollWidth - document.documentElement.clientWidth, tabs: footer.querySelectorAll('[role=tab]').length,
           line: footer.querySelector('.f29-line').textContent, crown: footer.querySelector('.f29-name img').getBoundingClientRect().width, small, gap: bar ? box(bar).top - box(footer.querySelector('.f29-meta')).bottom : 1, wide: box(footer.querySelector('.f29-nav')).width };
       });
       const where = `${path} ${theme} ${width}`;
+      // One small line everywhere: WhatsApp and beside it mail, of one shape.
+      assert.deepEqual(seen.twins.map(twin => twin.split('|')[0]), ['עדכונים בוואטסאפ', 'עדכונים במייל'], where);
+      assert.equal(seen.twins[0].split('|').slice(1).join('|'), seen.twins[1].split('|').slice(1).join('|'), where); assert.match(seen.twins[0], /\|14px\|0px\|/, where);
       assert.equal(seen.footers, 1, where); assert.equal(seen.tabs, 4, where); assert.ok(seen.over <= 0, `${where} overflows by ${seen.over}`);
       assert.equal(seen.line, 'כי לה׳ המלוכה - אתר רמזי הגאולה הגדול בעולם'); assert.ok(seen.crown >= 60, where);
       assert.deepEqual(seen.small, [], where); assert.ok(seen.gap > 0, `${where}: under the bottom bar (${seen.gap})`); assert.ok(seen.wide <= 651, where);
