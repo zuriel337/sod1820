@@ -56,6 +56,7 @@ async function harness(file, names, overrides = {}) {
     publicLaunchActionsLocked: isAdmin => isAdmin !== true, actionAccess2029: (id, auth) => ({ allowed: Boolean(id) && auth.isAdmin === true }),
     communityActionsLocked: isAdmin => isAdmin !== true,
     PUBLIC_READING_PRODUCTION_ARTIFACT: false,
+    useRoyalDialog2029() {}, // the keyboard and focus of the member card, proven in a browser: test/one-dialog-337.browser.mjs
     use2029Palette: () => ({}), useLocation: () => location,
     useSearchParams: () => [new URLSearchParams(location.search)], useNavigate: () => () => {},
     publicStats: { messages: 1 }, normalizeCommunityThreadFocus, legacyLikeCount,

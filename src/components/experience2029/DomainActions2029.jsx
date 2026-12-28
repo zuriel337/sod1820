@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { DOMAIN_WINDOWS, readDomainActions, domainActionsModel } from "../../lib/domainActions2029.js";
+import WaitingLine from "../WaitingLine.jsx";
 
 // Administration centre (S3, 27.11.2026): what people DID in the product (the truth is in the domain tables) and how the load is spread.
 // Four things stay apart: session, visitor, identified person, activity. A heavy visitor is information, never a bot and never a block.
@@ -20,7 +21,7 @@ export default function DomainActions2029() {
     <h2 id="domain-actions29">פעולות מהותיות · מהטבלאות</h2>
     <p>כל פעולה נספרת מהטבלה שמחזיקה את האמת שלה, כסיכום בלבד: בלי זהות ובלי טקסט. ימים שהושלמו.</p>
     <div role="group" aria-label="טווח">{DOMAIN_WINDOWS.map(([key, label]) => <button key={key} type="button" aria-pressed={win === key} onClick={() => setWin(key)}>{label}</button>)}</div>
-    {state.loading ? <p role="status">טוען…</p> : <>
+    {state.loading ? <WaitingLine>טוען…</WaitingLine> : <>
       {m.rows.map(r => <p key={r.key}>{r.label}: <b>{nf(r.value)}</b></p>)}
       <h3>איך העומס מתפזר (ארבעה דברים נפרדים)</h3>
       <p>מבקרים (דפדפנים): <b>{nf(m.load.visitors)}</b> · סשנים: <b>{nf(m.load.sessions)}</b> · אנשים מזוהים: <b>{nf(m.load.identified)}</b> · צפיות: <b>{nf(m.load.views)}</b></p>

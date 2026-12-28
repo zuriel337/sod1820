@@ -12,12 +12,13 @@ import HallRow2029 from "./HallRow2029.jsx";
 import useHallFocus from "./useHallFocus.js";
 import "./steps2029.css";
 import "./lab.css";
+import WaitingLine from "../WaitingLine.jsx";
 
 // The links of the open number in the one tree, for every room that shows a calculated line. They are read only when the line is opened.
 const HallTree = lazy(() => import("./HallTree2029.jsx"));
 export function HallTreeLine({ number }) {
   const [open, setOpen] = useState(false), n = Number(number); if (!Number.isSafeInteger(n) || n < 1) return null;
-  return <details className="hall-tree" onToggle={event => setOpen(event.currentTarget.open)}><summary>מה קשור ל־{n}</summary>{open && <Suspense fallback={<p role="status">פותחים את העץ…</p>}><HallTree key={n} number={n} /></Suspense>}</details>;
+  return <details className="hall-tree" onToggle={event => setOpen(event.currentTarget.open)}><summary>מה קשור ל־{n}</summary>{open && <Suspense fallback={<WaitingLine>פותחים את העץ…</WaitingLine>}><HallTree key={n} number={n} /></Suspense>}</details>;
 }
 
 /** The number that stands in the room: its dial, what is counted, its page and what is linked to it. The window of the calculator is the action גימטריה of the frame, with the same word. `enter(value)` opens its page from a room that holds more than the line itself. */

@@ -55,7 +55,9 @@ test("the emitters are lazy, capped and carry no expression or identity", async 
 });
 
 test("nav helpers: tokens only, capped, a cipher id becomes a 12-character token once per session", async () => {
-  const sent = [];
+  const sent = [], realFetch = globalThis.fetch;
+  // the event is answered here: without a stand-in every run sent it to the live project
+  globalThis.fetch = async (url, init) => { sent.push([new URL(String(url?.url || url)).pathname, JSON.parse(init?.body || "{}")]); return new Response("null", { headers: { "content-type": "application/json" } }); };
   globalThis.sessionStorage = { _m: new Map(), getItem(k) { return this._m.get(k) ?? null; }, setItem(k, v) { this._m.set(k, v); } };
   const mod = await import("../src/lib/measurementNav2029.js");
   mod.resetNavMeasureForTest();
@@ -70,6 +72,10 @@ test("nav helpers: tokens only, capped, a cipher id becomes a 12-character token
   assert.equal(mod.panelKind("search"), false, "the same open panel is not counted twice");
   assert.equal(mod.panelKind("Bad Token!"), false);
   assert.equal(mod.panelKind(null), false);
+  for (let i = 0; i < 100 && sent.length < 2; i += 1) await new Promise(resolve => setTimeout(resolve, 20));
+  assert.deepEqual(sent.map(([path, body]) => [path, body.p_surface, body.p_event_type, body.p_props?.panel]),
+    [["/rest/v1/rpc/ingest_event", "nav_2029", "panel_open", "search"], ["/rest/v1/rpc/ingest_event", "nav_2029", "panel_close", "search"]], "one opening and one closing, and nothing else");
+  globalThis.fetch = realFetch;
   delete globalThis.sessionStorage;
 });
 

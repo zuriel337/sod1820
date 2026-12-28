@@ -4,7 +4,7 @@ exec((Path(__file__).parent/'royal-palace-intro-2029.browser.py').read_text().sp
 OUT=ROOT/'docs/reviews/royal-palace-three-options-20261121'
 rows=[]
 with sync_playwright() as p:
- b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ b=p.chromium.launch(proxy={'server':'http://127.0.0.1:9','bypass':'<-loopback>,localhost,127.0.0.1'},executable_path='/usr/bin/chromium',args=['--no-sandbox'])
  for arm,port in [('compact',4191),('strip',4192),('crown',4193)]:
   for width in [320,390,768,1440]:
    c=b.new_context(viewport={'width':width,'height':900},locale='he-IL',reduced_motion='reduce',service_workers='block');c.add_init_script(INIT.replace('THEME','dark'));pg=c.new_page();guard(pg)

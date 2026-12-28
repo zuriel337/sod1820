@@ -27,6 +27,7 @@ import { applySeo } from "../lib/seo.js";
 import { galleryImageFragment2029 } from "../lib/legacyArchiveContinuation2029.js";
 import { canonicalMediaPublicLabel } from "../lib/presentation/canonicalPresentation.js";
 import "./gallery2029.css";
+import WaitingLine from "../components/WaitingLine.jsx";
 
 const WorldZviSourceFindings2029 = React.lazy(() => import("../components/research/WorldZviSourceFindings2029.jsx"));
 const readWindow = (options) => loadPublicGallerySourceWindow({ ...options,
@@ -224,7 +225,7 @@ function GalleryImageCard({ item, index, selected, opening, error, onRemember, o
       }}>
         <summary><span>לגלות עוד</span><svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true"><path d="m9 3-6 6M3 3v6h6" /></svg></summary>
         <div className="g29-depth-body">
-          {depthVisited ? <React.Suspense fallback={<p role="status">פותח את כלי העיון…</p>}>
+          {depthVisited ? <React.Suspense fallback={<WaitingLine>פותח את כלי העיון…</WaitingLine>}>
             <WorldZviSourceFindings2029 key={item.sourceRef} scope="all" sourceRef={item.sourceRef}
               returnTo={readingHref} onFindingOpen={()=>onRemember(item)} exactSourceReturn={() => readingHref} />
           </React.Suspense> : null}

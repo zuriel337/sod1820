@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import CommunityLive2029 from "../components/community2029/CommunityLive2029.jsx";
 import LegacyOpenWebChat2029 from "../components/community2029/LegacyOpenWebChat2029.jsx";
+import WaitingLine from "../components/WaitingLine.jsx";
 
 function HistoricalForumDiscussions() {
   const [open, setOpen] = useState(false);
@@ -20,7 +21,7 @@ function HistoricalForumDiscussions() {
   }, [open, page, attempt]);
   return <details className="sod29-section" onToggle={event => setOpen(event.currentTarget.open)}>
     <summary>דיונים מארכיון הפורום</summary>
-    {open && (!result ? <p role="status">טוען דיונים…</p> : result.error
+    {open && (!result ? <WaitingLine>טוען דיונים…</WaitingLine> : result.error
       ? <button type="button" onClick={() => setAttempt(value => value + 1)}>ניסיון נוסף</button>
       : <>
         {result.items.length ? <ul>{result.items.map(item => <li key={item.id}><Link to={item.href}>{item.title}</Link></li>)}</ul> : <p>אין דיונים זמינים בעמוד זה.</p>}
@@ -41,7 +42,7 @@ const GroupReview = import.meta.env?.ROYAL_GROUP_REVIEW === true
   ? React.lazy(() => import("../components/community2029/CommunityGroupStream2029.jsx")) : null;
 
 export default function CommunityChatTransition2029Page() {
-  if (GroupReview) return <React.Suspense fallback={<p role="status">טוען את הקהילה…</p>}>
+  if (GroupReview) return <React.Suspense fallback={<WaitingLine>טוען את הקהילה…</WaitingLine>}>
     <GroupReview Chat={Chat} />
   </React.Suspense>;
   return <Chat />;

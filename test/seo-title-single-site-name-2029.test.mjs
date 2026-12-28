@@ -1,19 +1,19 @@
-// ZURIEL 27.11.2026: "העולם · SOD1820 · SOD1820" (read live). One place adds the site name; a title that already carries it is not suffixed again.
+// ZURIEL 27.11.2026: "העולם · סוד 1820 · סוד 1820" (read live). One place adds the site name; a title that already carries it is not suffixed again.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { composeSeoTitle } from "../src/lib/seo.js";
 
 test("the site name appears once in every page title", () => {
-  assert.equal(composeSeoTitle("העולם"), "העולם · SOD1820");
-  assert.equal(composeSeoTitle("העולם · SOD1820"), "העולם · SOD1820", "the /world title that doubled");
-  assert.equal(composeSeoTitle("ספר · SOD1820"), "ספר · SOD1820");
-  assert.equal(composeSeoTitle("מחשבון גימטריה מקצועי"), "מחשבון גימטריה מקצועי · SOD1820");
-  assert.equal(composeSeoTitle(""), "SOD1820");
-  assert.equal(composeSeoTitle(undefined), "SOD1820");
-  assert.equal(composeSeoTitle("SOD1820"), "SOD1820");
-  assert.equal(composeSeoTitle("SOD1820 מחקר"), "SOD1820 מחקר · SOD1820", "only a trailing site name counts");
-  assert.ok(!/SOD1820 · SOD1820/.test(composeSeoTitle("x · SOD1820")));
+  assert.equal(composeSeoTitle("העולם"), "העולם · סוד 1820");
+  assert.equal(composeSeoTitle("העולם · סוד 1820"), "העולם · סוד 1820", "the /world title that doubled");
+  assert.equal(composeSeoTitle("ספר · סוד 1820"), "ספר · סוד 1820");
+  assert.equal(composeSeoTitle("מחשבון גימטריה מקצועי"), "מחשבון גימטריה מקצועי · סוד 1820");
+  assert.equal(composeSeoTitle(""), "סוד 1820");
+  assert.equal(composeSeoTitle(undefined), "סוד 1820");
+  assert.equal(composeSeoTitle("סוד 1820"), "סוד 1820");
+  assert.equal(composeSeoTitle("סוד 1820 מחקר"), "סוד 1820 מחקר · סוד 1820", "only a trailing site name counts");
+  assert.ok(!/סוד 1820 · סוד 1820/.test(composeSeoTitle("x · סוד 1820")));
 });
 
 test("applySeo composes the title through that one function and the world page relies on it", () => {

@@ -18,6 +18,7 @@
  *   LIMIT=50 node scripts/ocr-gallery.mjs   # רק 50 (לבדיקה)
  */
 import fs from "fs";
+import { requireProductionRun } from "./lib/productionApproval.mjs";
 
 const SUPABASE_URL = process.env.SUPABASE_URL || "https://linswmnnkjxvweumprav.supabase.co";
 const MODEL = process.env.OCR_MODEL || "claude-sonnet-4-6";
@@ -146,6 +147,7 @@ async function handle(row) {
 }
 
 async function main() {
+  requireProductionRun(["PATCH /rest/v1/gallery_images"]); // also before the paid readings
   console.log(`OCR עשיר מתחיל (model=${MODEL}, conc=${CONCURRENCY})...`);
   while (processed < MAX_TOTAL) {
     const rows = await nextPage();

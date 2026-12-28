@@ -240,7 +240,7 @@ it("library: only approved journeys, sorted, paged, searched, and by entity; the
   await boss("moderate", { slug: b.slug, action: "release" });
   assert.equal((await guest("public", { slug: b.slug })).error, "not_found", "released is not republished");
   assert.equal((await ben("publish", { path_id: b.path_id, revision_no: 1, title: "בית" })).ok, true);
-  await db.query(`insert into public.community_account_standing_v1 values ('${BEN}','suspended',now()+interval '1 day')`);
+  await db.query(`insert into public.community_account_standing_v1(user_id,state,suspended_until) values ('${BEN}','suspended',now()+interval '1 day')`);
   assert.equal((await ben("publish", { path_id: b.path_id, revision_no: 1, title: "אחר" })).error, "account_suspended");
   assert.equal((await ben("hide", { path_id: b.path_id })).ok, true, "hiding is always possible");
 });

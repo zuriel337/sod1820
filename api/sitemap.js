@@ -4,7 +4,7 @@ import { PUBLIC_READING_PROFILE_ID, publicReadingContinuation, PUBLIC_HISTORICAL
 import { projectPublicBook2029, fetchPublicLibraryItem2029, publicBookSourceAvailable2029 } from "../src/lib/research/publicLibraryContinuity2029.js";
 import { bookIsOpen2029 } from "../src/lib/bookOpen2029.js";
 import { AHAVAT_MUSEUM_PATH, AHAVAT_PARTS, ahavatPartHref } from "../src/data/ahavatParts2029.js";
-import { postsTaxonomyRoute2029, postMatchesTaxonomy2029 } from "../src/lib/research/postsTaxonomy2029Route.js";
+import { postsTagContinuation2029, postsTaxonomyRoute2029, postMatchesTaxonomy2029 } from "../src/lib/research/postsTaxonomy2029Route.js";
 import { publicPostHref, publicPostUrl, postAddressSlug } from "../src/lib/publicPostUrls.js";
 import { publicPostOnlyFilter } from "../src/lib/research/publicPostBoundary.js";
 import { publicVideoSitemapAssets2029 } from "../src/lib/research/publicVideo2029Reading.js";
@@ -379,7 +379,7 @@ export default async function handler(req, res) {
         if (typeof label !== 'string') continue;
         const path = `/${kind}/${encodeURIComponent(label.replace(/ /g, '-'))}`;
         const scope = postsTaxonomyRoute2029(path);
-        if (!scope || !postMatchesTaxonomy2029(post, scope) || seen.has(path) || publicReadingContinuation(path)) continue;
+        if (!scope || !postMatchesTaxonomy2029(post, scope) || seen.has(path) || publicReadingContinuation(path) || postsTagContinuation2029(path)) continue;
         seen.add(path); urls.push({ loc: path, changefreq: 'weekly', priority: '0.4' });
       }
     }

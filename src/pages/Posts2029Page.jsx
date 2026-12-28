@@ -23,11 +23,12 @@ import "./posts2029.css";
 
 import AdSlot from "../components/AdSlot.jsx";
 import { publicCreditName } from "../lib/publicIdentity.js";
+import WaitingLine from "../components/WaitingLine.jsx";
 // The actual messages participate in intrinsic sizing. Only the active message
 // is exposed/focusable; no fixed height, clipped copy or withheld Post content.
 function SeriesReadingNotice2029({ pending, failed, pendingText, failureText, readyText, retryLabel, onRetry }) {
   return <div className="sod29-series-reading-notice" role="status" aria-live="polite">
-    <p className={pending && !failed ? "is-current" : undefined} aria-hidden={!pending || failed}>{pendingText}</p>
+    <p className={pending && !failed ? "is-current" : undefined} aria-hidden={!pending || failed}>{pending && !failed ? <WaitingLine as="span" role={undefined}>{pendingText}</WaitingLine> : pendingText}</p>
     <div className={failed ? "is-current" : undefined} aria-hidden={!failed}>
       <p>{failureText}</p>
       <button type="button" disabled={!failed} onClick={onRetry}>{retryLabel}</button>
@@ -144,7 +145,7 @@ function LectureFacetedCatalogue2029({ scope, onFilterChange }) {
       <div><h2>לגלות הרצאות לפי נושא או מרצה</h2><p>סינון לפי שיוכים קיימים בפוסטים — בלי שינוי במקורות.</p></div>
       {!opened ? <button type="button" onClick={() => setOpened(true)}>פתח את הקטלוג</button> : null}
     </div>
-    {opened && result.loading ? <p role="status">קורא את רשימת ההרצאות הציבוריות…</p> : null}
+    {opened && result.loading ? <WaitingLine>קורא את רשימת ההרצאות הציבוריות…</WaitingLine> : null}
     {opened && result.error ? <p role="alert">{result.error}</p> : null}
     {opened && !result.loading && !result.error ? <>
       <div className="sod29-lecture-facet-controls">

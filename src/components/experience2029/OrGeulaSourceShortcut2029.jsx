@@ -8,6 +8,7 @@ import { externalVideoLinksFromText } from "../../lib/community/messageLinks.js"
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import "./royal2029.css";
 import "./orGeulaStory2029.css";
+import WaitingLine from "../WaitingLine.jsx";
 
 const StoryViewerOnDemand2029 = lazy(() => import("./StoryViewerOnDemand2029.jsx"));
 registerStorySpec2029();
@@ -72,7 +73,7 @@ function storyModels(items) {
 
 export function ChatStoryRail2029({ items, entry = "chat", settled = false }) {
   const models = useMemo(() => storyModels(items), [items]);
-  if (!items.length && !settled) return <div className="og29-slot" role="status" data-loading="yes">טוען את אור הגאולה…</div>;
+  if (!items.length && !settled) return <WaitingLine as="div" className="og29-slot" data-loading="yes">טוען את אור הגאולה…</WaitingLine>;
   if (models.length) return <Stories models={models} entry={entry} rail />;
   // In the chat the strip keeps the place it reserved: taking it back would move the conversation under the reader's finger.
   return entry === "chat" ? <div className="og29-slot og29-rest"><span>אין כרגע סטורי להצגה.</span> <a href="/or-geula">לדף אור הגאולה</a></div> : null;
@@ -116,6 +117,6 @@ function Stories({ models, entry, rail = false, feed, onOpen }) {
         </button>
       </li>)}</ul>
     </section> : <button className="r29-btn" data-story-index="0" type="button" onClick={() => start(0)}>סטורי אור הגאולה</button>}
-    {opening && <React.Suspense fallback={<p role="status">פותחים את הסטורי…</p>}><StoryViewerOnDemand2029 opening={opening} report={report} entry={entry} rail={rail} feed={feed} onOpen={onOpen} /></React.Suspense>}
+    {opening && <React.Suspense fallback={<WaitingLine>פותחים את הסטורי…</WaitingLine>}><StoryViewerOnDemand2029 opening={opening} report={report} entry={entry} rail={rail} feed={feed} onOpen={onOpen} /></React.Suspense>}
   </div>;
 }

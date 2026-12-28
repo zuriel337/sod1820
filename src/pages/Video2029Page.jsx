@@ -40,7 +40,7 @@ export default function Video2029Page() {
     help="video"
     symbol={<NavigationIcon2029 name="video" />}
     eyebrow="VIDEO · SOURCE · CONTEXT"
-    title={asset?.title || "וידאו · SOD1820"}
+    title={asset?.title || "וידאו"}
     description="נכס וידאו אחד, הקשרים רבים — מקור, סדרה, צופן ופוסטים על אותה זהות מדיה."
   >
     <main data-experience-capability="public-video-source" style={{ maxWidth: 980, margin: "0 auto", padding: "24px 16px 100px", minHeight: "70vh", direction: "rtl" }}>

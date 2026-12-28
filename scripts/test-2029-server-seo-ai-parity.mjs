@@ -60,8 +60,8 @@ assert.doesNotMatch(homeSearchCrawler.body, /http-equiv="refresh"/);
 const SITE_ORIGIN = "https://sod1820.co.il";
 const GOOGLE_SITE_VERIFICATION = "kgWILoBLnsZrbYQ6ApBbxmc0VWFZatRVFttxsMGYKrY";
 const FACEBOOK_DOMAIN_VERIFICATION = "uvblasa08zc9m3xf1145ncc6zx4bz5";
-const HOME_WEBSITE_LD = '{"@context":"https://schema.org","@type":"WebSite","name":"SOD1820","url":"https://sod1820.co.il","inLanguage":"he-IL","potentialAction":{"@type":"SearchAction","target":"https://sod1820.co.il/post?q={search_term_string}","query-input":"required name=search_term_string"}}';
-const HOME_ORGANIZATION_LD = '{"@context":"https://schema.org","@type":"Organization","name":"SOD1820","alternateName":"כי לה\' המלוכה — סוד 1820","url":"https://sod1820.co.il","logo":"https://sod1820.co.il/logo.png"}';
+const HOME_WEBSITE_LD = '{"@context":"https://schema.org","@type":"WebSite","name":"סוד 1820 כי לה׳ המלוכה","alternateName":["סוד 1820","SOD1820"],"url":"https://sod1820.co.il","inLanguage":"he-IL","potentialAction":{"@type":"SearchAction","target":"https://sod1820.co.il/post?q={search_term_string}","query-input":"required name=search_term_string"}}';
+const HOME_ORGANIZATION_LD = '{"@context":"https://schema.org","@type":"Organization","name":"סוד 1820 כי לה׳ המלוכה","alternateName":["סוד 1820","SOD1820"],"url":"https://sod1820.co.il","logo":"https://sod1820.co.il/logo.png"}';
 const verificationMetas = html => [...html.matchAll(/<meta\b[^>]*name=["'](?:google-site-verification|facebook-domain-verification)["'][^>]*>/gi)].map(m => m[0]);
 const ldSources = html => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => m[1]);
 // Top-level schema.org types of every JSON-LD block (an @graph contributes its members). Nested types are not counted.
@@ -158,7 +158,7 @@ assertNoHomeIdentity(await render("/", async () => ({ ok: true, json: async () =
 
 const number = await render("/2029/number/123", withOpenLaunchFlag("lock_number"));
 assert.match(number, /<meta name="robots" content="noindex, nofollow"\/>/);
-assert.match(number, /123 · דף המספר · SOD1820/);
+assert.match(number, /123 · דף המספר · סוד 1820/);
 assert.doesNotMatch(number, /דף המספר 2029/, "no internal year in public wording");
 assert.match(number, /og:type" content="website"/);
 assert.equal(number.includes('"@type":"Article"'), false);
@@ -474,7 +474,7 @@ try {
     await handler({ publicFoundationPreview: true, publicReadingRelease: PUBLIC_READING_PROFILE_ID,
       publicReadingProductionArtifact: true, query: { path, crawler: "search" } }, bm);
     assert.equal(bm.statusCode, 200, `${path} must be a public document, not a missing Post`);
-    assert.match(bm.body, /<title>בית המדרש · לומדים לגלות · SOD1820<\/title>/, path);
+    assert.match(bm.body, /<title>בית המדרש · לומדים לגלות · סוד 1820<\/title>/, path);
     assert.match(bm.body, /canonical" href="https:\/\/sod1820.co.il\/beit-midrash"/, path);
     // Open to search since 20.11.2026 (ZURIEL: the whole site is open to Google); every address consolidates on the one canonical above.
     assert.equal(bm.headers.get("x-robots-tag"), "index, follow, max-image-preview:large", path);

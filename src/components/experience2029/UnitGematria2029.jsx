@@ -14,6 +14,7 @@ import { GX_DISPLAYS } from "../../lib/research/postUnitBody2029.js";
 import SpatialMethodStage2029 from "../gematria2029/SpatialMethodStage2029.jsx";
 import { GemExpression2029, GemValue2029, StageOperandContext, stageOperandFor2029, useGemOpen2029 } from "./GemOperand2029.jsx";
 import "./royal2029.css";
+import WaitingLine from "../WaitingLine.jsx";
 
 const byLabel = (by) => (by === "editorial" || !by ? "בנוסח העריכה" : `בדברי ${(ATTRIBUTION_GROUPS.find((g) => g.identity === by) || {}).label?.replace(/^דברי\s+/, "") || by}`);
 
@@ -63,7 +64,7 @@ export default function UnitGematria2029({ item, align = null, eager = false, on
   }, [key, eager]);
   return <section className="sod29-ugx" ref={hostRef} dir="rtl" data-ugx={item.display} data-align={align || "center"} data-ugx-state={state.phase} aria-label={`גימטריה: ${item.phrase}`}>
     {item.by ? <small className="sod29-ugx-by">{byLabel(item.by)}</small> : null}
-    {state.phase === "loading" || state.phase === "idle" ? <p role="status" className="sod29-pu-sources-note">פותח את חישוב המנוע…</p> : null}
+    {state.phase === "loading" || state.phase === "idle" ? <WaitingLine className="sod29-pu-sources-note">פותח את חישוב המנוע…</WaitingLine> : null}
     {state.phase === "unavailable" ? <p role="status" className="sod29-pu-sources-note" data-ugx-unavailable>חישוב המנוע אינו זמין כרגע ל״<GemExpression2029 phrase={item.phrase} value={item.stated ?? null} />״ בשיטה {item.methodKey}. לא הומצאו צעדים.</p> : null}
     {state.phase === "ready" ? <GematriaView2029 state={state} phrase={item.phrase} display={item.display} stated={item.stated ?? null} /> : null}
     {item.note ? <small className="sod29-ugx-note">{item.note}</small> : null}

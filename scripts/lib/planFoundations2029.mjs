@@ -40,3 +40,12 @@ export function planNotice(text, now = Date.now()) {
   if (age === null || age > 14) out.push(`  הרשימה לא נבדקה ${age === null ? "במועד ידוע" : `${age} ימים`}: לעדכן אותה לפני פתיחת הרחבה.`);
   return out;
 }
+
+// A session that resumes on an older branch loads that branch's instructions, not today's (ZURIEL, 28.12.2026: new and existing sessions read the
+// current contracts). `changed` is what main changed since the branch left it. The same line is shown to every agent at the start.
+export const GUIDANCE = ["CLAUDE.md", "AGENTS.md", "SOD1820_DESIGN_CONTRACT_V2.md", "docs/agent-workflows"];
+export function guidanceNotice(changed) {
+  const old = (changed || []).filter(file => GUIDANCE.some(g => file === g || file.startsWith(`${g}/`)));
+  if (!old.length) return [];
+  return [`הוראות העבודה בענף הזה ישנות (${old.slice(0, 5).join(", ")}${old.length > 5 ? ` ועוד ${old.length - 5}` : ""}). לפני כתיבה או עיצוב: git merge origin/main. עד אז קוראים אותן כך: git show origin/main:<קובץ>.`];
+}

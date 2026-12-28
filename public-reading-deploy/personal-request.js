@@ -8,7 +8,7 @@ export async function readingPersonalResponse(req, { apiKey, clientOrigin, fetch
   const DM_NOTIFICATION_LINK = /^eq\.\/me\?tab=messages&dm=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const u = new URL(req.url), db = "https://linswmnnkjxvweumprav.supabase.co";
   const table = u.origin === db ? /^\/rest\/v1\/(users|profiles|user_notes|research_items|user_research|notification_prefs|user_notifications|wa_account_links)$/.exec(u.pathname)?.[1] : null;
-  const rpc = u.origin === db ? /^\/rest\/v1\/rpc\/(research_state_snapshot_v1|research_state_apply_ops_v1|update_my_page_config|dm_inbox|dm_thread|dm_send|watch_toggle|replies_to_me|notification_channel_state_v1|notification_channel_set_v1|notification_channel_sending_v1|fn_research_path_append_v1|fn_research_path_resume_v1|fn_research_path_fork_v1)$/.exec(u.pathname)?.[1] : null;
+  const rpc = u.origin === db ? /^\/rest\/v1\/rpc\/(research_state_snapshot_v1|research_state_apply_ops_v1|update_my_page_config|dm_inbox|dm_thread|dm_send|watch_toggle|replies_to_me|notification_channel_state_v1|notification_channel_set_v1|notification_channel_sending_v1|set_my_display_v1|fn_research_path_append_v1|fn_research_path_resume_v1|fn_research_path_fork_v1|fn_research_path_list_v1)$/.exec(u.pathname)?.[1] : null;
   const selfApi = u.origin === clientOrigin && u.pathname === "/api/contributor-self";
   const avatar = u.origin === db && /^\/storage\/v1\/object\/gallery\/avatars\//.test(u.pathname);
   if (!table && !rpc && !selfApi && !avatar || table === "users" && ["GET","HEAD"].includes(req.method)) return null;
@@ -96,6 +96,8 @@ export async function readingPersonalResponse(req, { apiKey, clientOrigin, fetch
       const steps = value => Array.isArray(value) && value.length > 0 && value.length <= 100 && value.every(record);
       const text = value => typeof value === "string" && value.length > 0 && value.length <= 160;
       const parts = ["p_identity_metadata","p_provenance","p_representation"];
+      // 14a: "my journeys" (only the reader's own; the database answers for auth.uid() alone).
+      if (rpc === "fn_research_path_list_v1") return keys(body,["p_limit","p_offset"]) && [body.p_limit, body.p_offset].every(n => n === undefined || Number.isSafeInteger(n) && n >= 0 && n <= 10000) ? forward() : denied();
       if (rpc === "fn_research_path_resume_v1") return keys(body,["p_path_id"]) && (body.p_path_id === null || uuid(body.p_path_id)) ? forward() : denied();
       if (!parts.every(name => record(body[name]))) return denied();
       if (rpc === "fn_research_path_append_v1") return keys(body,["p_path_id","p_steps","p_expected_revision_no","p_save_key",...parts])
@@ -116,6 +118,9 @@ export async function readingPersonalResponse(req, { apiKey, clientOrigin, fetch
     if (rpc === "notification_channel_sending_v1") return keys(body,[]) ? forward() : denied();   // C2 v2: what the server would send now, per channel, for the JWT user only
     if (rpc === "notification_channel_set_v1") return keys(body,["p_channel","p_on","p_source"]) && ["email","push","whatsapp"].includes(body.p_channel)
       && typeof body.p_on === "boolean" && body.p_source === "personal-area" ? forward() : denied();
+    // Foundation 21: the display choices of the JWT's own account. Short names and short plain values only; the database checks them again.
+    if (rpc === "set_my_display_v1") return keys(body,["p_display"]) && keys(body.p_display,["theme","experience","crown","text","contrast","motion","opaque","reading"])
+      && Object.keys(body.p_display).length > 0 && Object.values(body.p_display).every(value => typeof value === "boolean" || Number.isSafeInteger(value) || typeof value === "string" && /^[a-z]{1,20}$/.test(value)) ? forward() : denied();
     if (rpc === "research_state_snapshot_v1") return keys(body,["p_expected_user_id"]) && body.p_expected_user_id === uid ? forward() : denied();
     if (rpc === "update_my_page_config") return keys(body,["p_config"]) && keys(body.p_config,["version","display_name","bio","sections","highlights","links","accent","emblem"]) ? forward() : denied();
     const kinds = ["item_upsert","item_delete","item_clear_bucket","history_add","history_clear","context_set","collection_add","collection_update","collection_remove","collection_assign","journey_add","journey_remove","journey_clear"];

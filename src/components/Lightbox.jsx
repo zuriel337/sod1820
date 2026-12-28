@@ -7,6 +7,7 @@ import { cleanName } from "../lib/galleryName.js";
 import { shortDate, domNum, hintNums } from "../lib/reality.js";
 import { trackShare } from "../lib/tracking.js";
 import { shareOrCopy } from "../lib/share.js";
+import useRoyalDialog2029 from "../lib/useRoyalDialog2029.js";
 import NavigationIcon2029 from "./experience2029/NavigationIcon2029.jsx";
 
 // onEdit(image) — אם מסופק, מציג כפתור ✏️ (למנהלים בלבד).
@@ -56,13 +57,15 @@ export default function Lightbox({ images = [], initialIndex = 0, onClose, onEdi
 
   useEffect(() => {
     const fn = e => {
-      if (e.key === "Escape") onClose();
-      else if (e.key === "ArrowLeft") next();   // Hebrew: "הבא" is on the left, as its button shows
+      if (e.key === "ArrowLeft") next();   // Hebrew: "הבא" is on the left, as its button shows
       else if (e.key === "ArrowRight") prev();
     };
     window.addEventListener("keydown", fn);
     return () => window.removeEventListener("keydown", fn);
   });
+
+  const dialog = useRef(null);
+  useRoyalDialog2029(dialog, { open: images.length > 0, onClose });
 
   if (!images.length) return null;
   const h = images[idx];
@@ -77,8 +80,11 @@ export default function Lightbox({ images = [], initialIndex = 0, onClose, onEdi
 
   return createPortal((
     <div
+      ref={dialog}
       role="dialog"
-      aria-modal
+      aria-modal="true"
+      aria-label={title || "תמונה בהגדלה"}
+      tabIndex={-1}
       onClick={onClose}
       style={{
         position: "fixed", inset: 0, zIndex: 2147483600,

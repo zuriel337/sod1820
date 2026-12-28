@@ -91,7 +91,7 @@ test("publication or proven edit controls ranking. A pin, ordinary modification,
 test("load and accessibility reserve ten rows. A closed World keeps only admitted posts", async () => {
   const loading = await render([], { home: true, postsOnly: true }, { loading: true });
   assert.equal(loading.root.findAllByType("li").length, 10);
-  assert.match(loading.root.findByProps({ role: "status" }).children.join(""), /טוען/);
+  assert.match(loading.root.findByProps({ className: "waiting-line-words" }).children[0], /טוען/);
   await act(async () => loading.unmount());
   const closed = await render([post(1, 4), gallery(1)], { home: true, postsOnly: true });
   assert.deepEqual(ids(closed), ["post:1"]);

@@ -26,7 +26,7 @@ const ids = Object.keys(live.ACTION_ACCESS_2029);
 test("today, on the live build: who may use each action", () => {
   const may = viewer => ids.filter(id => live.actionAccess2029(id, viewer).allowed);
   assert.deepEqual(may(guest), ["community.write", "community.react"]);
-  assert.deepEqual(may(member), ["personal.save", "personal.pin", "personal.notes", "personal.profile", "books.save", "research.add", "research.collection", "research.path", "community.write", "community.react"]);
+  assert.deepEqual(may(member), ["personal.save", "personal.pin", "personal.notes", "personal.profile", "books.save", "research.add", "research.collection", "research.path", "els.search", "calculator.save", "community.write", "community.react"]);
   assert.deepEqual(may(owner), ids);
 });
 
@@ -48,6 +48,15 @@ test("a closed action always says something, and sign-in is offered only when an
     assert.equal(state.next, live.ACTION_ACCESS_2029[id].level === "account" ? "sign_in" : null, id);
   }
   assert.equal(live.actionAccess2029("personal.save", { ...member, loading: true }).state, "loading");
+});
+
+test("a member who may save from the calculator is not given the AI analysis with it", () => {
+  assert.equal(live.actionAccess2029("calculator.assist", member).allowed, false);
+  const page = readFileSync(new URL("../src/pages/CalculatorPro2029Page.jsx", import.meta.url), "utf8");
+  for (const part of ["CalculatorAiAnalysis2029", "CalculatorNameAnalysis2029"]) {
+    const at = page.lastIndexOf(`<${part}`);
+    assert.match(page.slice(page.lastIndexOf("{canonicalSelection", at), at), /!assistLocked/, part);
+  }
 });
 
 test("an action that is not in the table is closed, to the administrator too", () => {
@@ -75,6 +84,7 @@ test("a member saves, resumes and forks a private path; the body can name neithe
   const calls = {
     fn_research_path_append_v1: { ...parts, p_path_id: null, p_steps: [step], p_expected_revision_no: null, p_save_key: "k" },
     fn_research_path_resume_v1: { p_path_id: null },
+    fn_research_path_list_v1: { p_limit: 24, p_offset: 0 },
     fn_research_path_fork_v1: { ...parts, p_parent_path_id: ID, p_parent_revision_id: ID, p_branch_point_step_index: 0, p_branch_steps: [step], p_fork_key: "k" },
   };
   for (const [rpc, body] of Object.entries(calls)) {
@@ -86,6 +96,9 @@ test("a member saves, resumes and forks a private path; the body can name neithe
   assert.equal(await append({ p_steps: Array(100).fill({ ...step, reason: "x".repeat(2000) }) }), 200, "a long path");
   for (const bad of [{ p_steps: [] }, { p_steps: Array(101).fill(step) }, { p_steps: [1] }, { p_path_id: "x" }, { p_save_key: "" }, { p_expected_revision_no: 0 }, { p_steps: [{ reason: "x".repeat(500000) }] }])
     assert.equal(await append(bad), 403, JSON.stringify(bad).slice(0, 60));
+  for (const bad of [{ p_limit: "24" }, { p_limit: -1 }, { p_offset: 10001 }, { p_limit: 1.5 }]) assert.equal(await ask("fn_research_path_list_v1", bad, ID), 403, JSON.stringify(bad));
+  // 14a brings eight more functions. Only the reader's own list passes here; publishing, the library and the administrator's decision stay outside until they are approved.
+  for (const rpc of ["save_revision", "restore", "revisions", "publish", "hide", "moderate", "fork_public"]) assert.notEqual(await ask(`fn_research_path_${rpc}_v1`, {}, ID), 200, rpc);
   assert.equal(await ask("research_state_apply_ops_v1", { ...ops({ kind: "collection_add" }), p_ops: [{ kind: "collection_add", op_id: ID, note: "x".repeat(70000) }] }, ID), 403, "the other limits stay");
 });
 

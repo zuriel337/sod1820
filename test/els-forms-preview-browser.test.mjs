@@ -1,3 +1,4 @@
+import { LOCAL_ONLY } from "./helpers/localNetworkOnly.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
@@ -36,7 +37,7 @@ test("mounted canonical FORMS previews eight split/join shapes without starting 
   let browser;
   try {
     await server.listen();
-    browser = await pw.chromium.launch({ headless: true, executablePath });
+    browser = await pw.chromium.launch({ ...LOCAL_ONLY, headless: true, executablePath });
     const page = await browser.newPage();
     await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/forms-fixture`);
     await page.waitForFunction(() => window.__formsResult?.requestId === 7, null, { timeout: 20000 });

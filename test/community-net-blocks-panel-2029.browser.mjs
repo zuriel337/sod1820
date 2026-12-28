@@ -2,6 +2,7 @@
 // community and Royal stylesheets are bundled with esbuild; only the Supabase client (createClient) and the auth hook are replaced by recorders, so no network is used.
 // Checks: moderation sits ON the message, two separate actions with exact payloads, 44px targets, no overflow (desktop and phone), search replies open IN PLACE
 // without navigation and without losing the scroll position, the active-blocks panel lifts a block, and nothing appears when the RPCs do not exist.
+import { LOCAL_ONLY } from "./helpers/localNetworkOnly.mjs";
 import { createRequire } from "node:module";
 import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -61,7 +62,7 @@ const items = [
 ].map(i => ({ id: i.id, status: i.status, canBlock: i.can_block, networkBlocked: i.network_blocked }));
 const blocks = [{ id: "b1", state: "active", duration_kind: "d3", duration: "d3", created_at: "2026-11-26T09:00:00Z", expires_at: "2026-11-29T09:00:00Z", reason: "הטרדה חוזרת של אורח", created_by_name: "אמילי", by: "אמילי", linked_messages: 2 }];
 const reply = (id, parent) => ({ id, parent_id: parent, author_name: "חבר", body: "תגובה " + id, reactions: {}, origin: "community_2029", created_at: "2026-11-26T12:00:00Z", total_count: 2 });
-const browser = await chromium.launch();
+const browser = await chromium.launch(LOCAL_ONLY);
 let failures = 0; const ok = (cond, msg) => { if (cond) console.log("PASS", msg); else { failures++; console.log("FAIL", msg); } };
 async function open(viewport, responses, shownItems = items) {
   const ctx = await browser.newContext({ viewport, locale: "he-IL" }); const page = await ctx.newPage();

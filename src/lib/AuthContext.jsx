@@ -91,6 +91,21 @@ export function AuthProvider({ children }) {
     return () => { alive = false; sessionRequest++; profileRequest.current++; sub.subscription.unsubscribe(); };
   }, [loadProfile]);
 
+  // The page is rebuilt when the first account of this load becomes known; the words typed before that return to their field (keepTyping2029.js).
+  const typed = useRef(null);
+  useEffect(() => {
+    if (typed.current === false) return;
+    if (!loading) {
+      const field = typed.current;
+      typed.current = false;
+      if (field) import('./keepTyping2029.js').then(m => m.restoreTyping(field)).catch(() => {});
+      return;
+    }
+    const keep = event => { typed.current = event.target; };
+    addEventListener('input', keep, true);
+    return () => removeEventListener('input', keep, true);
+  }, [loading]);
+
   // תיעוד "ביקור" יומי למשתמש מחובר (פעם ביום לכל דפדפן) — לזיהוי מבקר חוזר
   useEffect(() => {
     if (!user || passiveAccount) return;

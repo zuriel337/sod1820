@@ -8,6 +8,7 @@ import {
 } from '../lib/kingdom/kingdomPreview.js';
 import KingdomMap2029 from '../components/kingdom/KingdomMap2029.jsx';
 import './kingdom2029.css';
+import WaitingLine from '../components/WaitingLine.jsx';
 
 const SpatialGlyphScene2029 = lazy(() => import("../components/experience2029/SpatialGlyphScene2029.jsx"));
 
@@ -136,7 +137,7 @@ function KingdomGame() {
             </> : <div className="kingdom-empty"><h2 id="kingdom-challenge-title">כל הגילויים כאן הושלמו</h2><p>אפשר לשדרג את הממלכה או לבחור מבנה נוסף במפה.</p><button onClick={() => chooseBuilding(selected === 'garden' ? 'mine' : selected === 'mine' ? 'factory' : 'garden')}>אל המבנה הבא</button></div>}
           {unlocked && <div className="kingdom-inspect">
             <button type="button" aria-expanded={inspect} aria-controls="kingdom-letter-inspect" onClick={() => setInspect(value => !value)}><NavigationIcon2029 name="letters" size={20}/> {inspect ? 'סגירת מרחב האותיות' : 'מבט מקרוב באותיות'}</button>
-            {inspect && <div id="kingdom-letter-inspect"><Suspense fallback={<p>מרחב האותיות נטען…</p>}><SpatialGlyphScene2029 expression={challenge?.expression || 'אור'} label="אותיות הגילוי" /></Suspense></div>}
+            {inspect && <div id="kingdom-letter-inspect"><Suspense fallback={<WaitingLine>מרחב האותיות נטען…</WaitingLine>}><SpatialGlyphScene2029 expression={challenge?.expression || 'אור'} label="אותיות הגילוי" /></Suspense></div>}
           </div>}
         </section>
         <section className="kingdom-panel kingdom-upgrades" aria-labelledby="kingdom-upgrades-title"><h2 id="kingdom-upgrades-title"><NavigationIcon2029 name="upgrade" /> מגדלים את הממלכה</h2>

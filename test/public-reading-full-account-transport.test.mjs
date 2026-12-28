@@ -602,6 +602,11 @@ test('Bible code bridge: visitors reach the rate-limited verifier with the publi
  const member=worker({role:'user',anonKey:'anon-key'});
  assert.equal((await member.request(path,{body:{op:'page',term:'משיח',scope:'tanakh',skip_min:2,skip_max:50}})).status,200);
  assert.match(member.calls.find(c=>c.url.includes(path)).headers.get('Authorization'),/^Bearer eyJ/);
+ // a page of results is a search: a guest or a forged token never reaches the function with one
+ for(const [w,jwt] of [[worker({anonKey:'anon-key'}),'anon-key'],[worker({anonKey:'anon-key',authError:true})],[worker({anonKey:'anon-key',isAnonymous:true})]]) {
+  assert.equal((await w.request(path,{jwt,body:{op:'page',term:'משיח',scope:'tanakh',skip_min:2,skip_max:50}})).status,403);
+  assert.ok(!w.calls.some(c=>c.url.includes(path)));
+ }
  const forged=worker({anonKey:'anon-key',authError:true});
  assert.equal((await forged.request(path,{body})).status,200);
  assert.equal(forged.calls.find(c=>c.url.includes(path)).headers.get('Authorization'),'Bearer anon-key');

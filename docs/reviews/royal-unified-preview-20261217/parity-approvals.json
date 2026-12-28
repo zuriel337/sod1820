@@ -312,6 +312,14 @@
       "token": "button:שיתוף ·",
       "to": "button:שיתוף",
       "where": "everywhere"
+    },
+    {
+      "kind": "renamed",
+      "token": "name:וידאו · SOD1820",
+      "to": "name:וידאו",
+      "where": [
+        "/video/:assetId"
+      ]
     }
   ]
 }

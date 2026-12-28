@@ -67,7 +67,7 @@ test("end of a Post: the newest updates from the frame's feed, compact, the Post
 test("end of a Post: while the feed answers, ten fixed rows hold the place and say what is loading; an empty feed shows nothing", async () => {
   const loading = await mount({ loading: true }, 1);
   assert.equal(loading.root.findAll(node => node.type === "li").length, M.POST_LATEST_FIRST_NARROW);
-  assert.equal(loading.root.findAll(node => node.props.role === "status")[0].children.join(""), "טוען את העדכונים האחרונים…");
+  assert.equal(loading.root.findAll(node => node.props.role === "status")[0].findByProps({ className: "waiting-line-words" }).children[0], "טוען את העדכונים האחרונים…");
   await act(async () => { loading.unmount(); });
   const empty = await mount({ loading: false, expandedRows: [] }, 1);
   assert.equal(empty.toJSON(), null);

@@ -53,3 +53,21 @@ html:has(.sod29-auth){scroll-padding-block-end:calc(132px + env(safe-area-inset-
   .sod29-auth-card[data-auth-state="password-recovery"] input{min-height:46px}
   .sod29-auth-card[data-auth-state="password-recovery"] .sod29-auth-link{min-height:40px}
 }
+
+/* The sign-in page on a phone: the form comes first. The way back shares the first line with the small heading, the long texts follow the form,
+   and the note about site updates stands right under the button that signs up. Nothing is removed. */
+@media (max-width:700px){
+  .sod29-auth:has(>.sod29-auth-card){grid-template-columns:minmax(0,1fr) auto;gap:0 12px;padding-top:12px}
+  .sod29-auth>.sod29-auth-intro{display:contents}
+  .sod29-auth>.sod29-auth-intro>.sod29-auth-eyebrow{order:-3;align-self:center}
+  .sod29-auth>.sod29-auth-intro>.sod29-auth-return{order:-2;margin:0}
+  .sod29-auth>.sod29-auth-intro>h1{order:-1;grid-column:1/-1;font-size:26px;margin:0 0 12px}
+  .sod29-auth>.sod29-auth-card{grid-column:1/-1;display:flex;flex-direction:column}
+  .sod29-auth>.sod29-auth-card>:is(.sod29-auth-method-note,.sod29-auth-alternatives){order:1}
+  .sod29-auth>.sod29-auth-card>p{margin:0 0 12px}
+  .sod29-auth>.sod29-auth-card:has(>.waiting-line)>.sod29-auth-method-note{visibility:hidden}
+  .sod29-auth>.sod29-auth-intro>p{order:1;grid-column:1/-1;margin:18px 0 0}
+  .sod29-auth>.sod29-auth-footer{order:2;margin-top:12px}
+}
+/* The ways to sign in arrive a moment after the page. Their place is kept, so nothing under or beside them moves. */
+.sod29-auth>.sod29-account-entry:is([data-auth-state="loading"],[data-auth-state="guest"]){min-block-size:700px}

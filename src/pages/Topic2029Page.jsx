@@ -34,6 +34,7 @@ import { NumbersInPlace2029, ResearchText2029 } from "../components/research/Res
 import RoyalSheet2029, { RoyalAround2029, RoyalHeart2029, RoyalNumber2029, RoyalRoom2029 } from "../components/royalRoom2029/RoyalRoom2029.jsx";
 import { gateTitle2029 } from "../components/royalRoom2029/gateTitle2029.js";
 import { SYSTEM_BYLINE, publicAuthorName } from "../lib/publicIdentity.js";
+import WaitingLine from "../components/WaitingLine.jsx";
 
 const clean = (value) => value == null ? "" : String(value).trim();
 // השם שמור כפי שהוא. לציבור מוצג אדם בשמו, וזהות פנימית או מנוע אינם מוצגים כתורמים.
@@ -80,7 +81,7 @@ function TopicPhrases({ rows = [], onOpenExpression, openingKey = null }) {
   if (!list.length) return null;
   // חזרה לביטוי מסוים פותחת את כולם, כדי שהמקום המדויק יהיה בעמוד.
   const open = all || list.slice(AROUND).some((item) => hash === "#" + item.id || hash === "#" + encodeURIComponent(item.id));
-  const draw = ({ row, text, id }) => <button data-action-id="topic.phrase" key={row.sourcePath || id} id={id} className="sod29-topic-phrase" type="button" disabled={openingKey === id} aria-busy={openingKey === id || undefined} onClick={() => onOpenExpression?.({ ...row, text: row.text || text }, { key: id, locator: "#" + encodeURIComponent(id), sectionId: "topic-phrases" })}>{text}{openingKey === id ? <small role="status">פותח…</small> : null}</button>;
+  const draw = ({ row, text, id }) => <button data-action-id="topic.phrase" key={row.sourcePath || id} id={id} className="sod29-topic-phrase" type="button" disabled={openingKey === id} aria-busy={openingKey === id || undefined} onClick={() => onOpenExpression?.({ ...row, text: row.text || text }, { key: id, locator: "#" + encodeURIComponent(id), sectionId: "topic-phrases" })}>{text}{openingKey === id ? <WaitingLine as="small">פותח…</WaitingLine> : null}</button>;
   return <RoyalAround2029 id="topic-phrases" title="הביטויים" rows={list.slice(0, AROUND).map(draw)}
     more={list.length > AROUND ? (open ? <ul>{list.slice(AROUND).map((item) => <li key={item.id}>{draw(item)}</li>)}</ul>
       : <button type="button" className="rr29-door" onClick={() => setAll(true)}>עוד {list.length - AROUND} ביטויים</button>) : null} />;

@@ -21,6 +21,7 @@ import { numberReadingReturnHref } from "../../lib/research/numberExpressionFocu
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import "./numberLivingWorld2029.css";
 import { publicCreditName, publicLabelText } from "../../lib/publicIdentity.js";
+import WaitingLine from "../WaitingLine.jsx";
 
 const NumberZviPublicResearch2029 = React.lazy(() => import("./NumberZviPublicResearch2029.jsx"));
 const ZviFindingCards2029 = React.lazy(() => import("../research/ZviFindingCards2029.jsx"));
@@ -453,7 +454,7 @@ export default function NumberLivingWorld2029({
         text="פסוק שלם שנמצא דרך מנוע פסוקי-הערך הקנוני. מראה המקום מוצג באותיות עבריות; הערך מופיע רק אחרי הפסוק."
         aside={<span className="sod29-lw-count">{verseRows.length} מתוך {Math.max(verseCount, verseRows.length)}</span>}
       />
-      {versesLoading ? <div className="sod29-lw-empty">טוען פסוקי־ערך…</div> : <CanonicalVerseCards2029
+      {versesLoading ? <WaitingLine as="div" className="sod29-lw-empty">טוען פסוקי־ערך…</WaitingLine> : <CanonicalVerseCards2029
         rows={showAllVerses ? verseRows : verseRows.slice(0, 3)}
         variant="gematria"
         fallbackValue={root}
@@ -704,13 +705,13 @@ export default function NumberLivingWorld2029({
             if (event.currentTarget.open) setOpenedSourceFindings(current => ({ ...current, [row.sourceRef]: true }));
           }}>
             <summary>כל הממצאים באותו מקור ({row.findings.length})</summary>
-            {openedSourceFindings?.[row.sourceRef] ? <React.Suspense fallback={<p role="status">פותח את הממצאים…</p>}>
+            {openedSourceFindings?.[row.sourceRef] ? <React.Suspense fallback={<WaitingLine>פותח את הממצאים…</WaitingLine>}>
               <ZviFindingCards2029 rows={row.findings} singleColumn
                 returnTo={typeof window === "undefined" ? null : numberReadingReturnHref(window.location)} />
             </React.Suspense> : null}
           </details> : null}
         </article>)}
-        {sourceStatus === "idle" || sourceStatus === "loading" ? <p role="status">טוען פרטי מקורות ציבוריים…</p> : null}
+        {sourceStatus === "idle" || sourceStatus === "loading" ? <WaitingLine>טוען פרטי מקורות ציבוריים…</WaitingLine> : null}
         {sourceStatus === "error" ? <p role="alert">לא הצלחנו לבדוק את המקורות הציבוריים. <button type="button" onClick={() => readPublicSources()}>ניסיון נוסף</button></p> : null}
         {sourceStatus === "ready" && !sourceCards.length ? <div className="sod29-lw-empty">אין כרגע פרטי מקור ציבוריים מספיקים להצגה.</div> : null}
       </div>

@@ -8,6 +8,7 @@ import { resolveAuthor } from "../lib/authors.js";
 import NavigationIcon2029 from "./experience2029/NavigationIcon2029.jsx";
 import { fetchPostFollowTargets2029, postFollowCandidates2029 } from "../lib/research/postsCatalog2029Projection.js";
 import "./postFollow2029.css";
+import WaitingLine from "./WaitingLine.jsx";
 
 // An opt-in composition of the same WatchButton, without its own preferences,
 // toggle, identity or channel logic. Legacy defaults below are preserved.
@@ -46,7 +47,7 @@ function PostFollowOpen2029({ post, scope, source }) {
     <h2><NavigationIcon2029 name="add" size={22} /> להישאר בקשר</h2>
     <p>בוחרים אחרי מה לעקוב. מעקב אינו מפעיל מייל או התראות דפדפן.</p>
     {import.meta.env?.VITE_INTEGRATED_PREVIEW === 'true' && import.meta.env?.VITE_FUNCTIONAL_UNIFIED_PREVIEW !== 'true' ? <p role="note" data-follow-preview="read-only">זהו פריוויו לקריאה בלבד. שמירת מעקב ואימות חשבון אינם פעילים כאן; כשל בקריאת המצב אינו אומר שאין מעקבים.</p> : null}
-    {!current ? <p role="status">בודק אילו יעדי מעקב זמינים…</p> : null}
+    {!current ? <WaitingLine>בודק אילו יעדי מעקב זמינים…</WaitingLine> : null}
     {items.map(item => <div key={item.topic} className="sod29-post-follow-target" data-follow-target={item.topic} data-follow-readiness={item.state}>
       <h3><NavigationIcon2029 name={item.icon} size={20} /><span>{item.kind}: {item.label}</span></h3>
       {item.state === "ready" ? <WatchButton variant="2029" topic={item.topic} source={source} noPush

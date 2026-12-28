@@ -1,3 +1,4 @@
+import { LOCAL_ONLY } from "./helpers/localNetworkOnly.mjs";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -27,7 +28,7 @@ test('golden river: larger dated images, stable page, no same-source scroll comm
     load(id) { if(id==='\0river-fixture.jsx') return fixture; }
   }] });
   await server.listen();
-  const browser = await chromium.launch({ executablePath: existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined, args:['--no-sandbox','--disable-dev-shm-usage'] });
+  const browser = await chromium.launch({ ...LOCAL_ONLY, executablePath: existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined, args:['--no-sandbox','--disable-dev-shm-usage'] });
   try {
     await mkdir('/tmp/reality-river-2029',{recursive:true});
     for(const width of [320,390,1440]) {
@@ -61,6 +62,8 @@ test('golden river: larger dated images, stable page, no same-source scroll comm
       const handle=page.getByRole('slider',{name:'ידית הגלילה של זרם המציאות'});
       await handle.focus();await handle.press('End');
       await page.waitForFunction(()=>document.querySelector('.r29-window').scrollTop>300);
+      // The river draws the new source one frame after the scroll. The checks below are about that drawing, so they wait for it (a busy runner read the old one).
+      await page.waitForFunction(()=>document.querySelectorAll('.r29-memory button').length>1);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight),pageHeight,'changing source/caption must not change page height');
       assert.equal((await page.locator('[data-reality-river]').boundingBox()).width,initialWidth,'memory thumbnails cannot widen a flex-hosted river');
       assert.equal(await page.locator('.r29-detail').evaluate(el=>el.getBoundingClientRect().height),detailHeight,'story panel keeps a fixed height across short/long captions');

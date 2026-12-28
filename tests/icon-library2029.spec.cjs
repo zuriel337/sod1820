@@ -1,6 +1,6 @@
 const {test,expect}=require('@playwright/test');
 const BASE='http://127.0.0.1:4173';
-test.use({launchOptions:{executablePath:process.env.KINGDOM_CHROMIUM||'/usr/bin/chromium'}});
+test.use({launchOptions:{proxy:{server:'http://127.0.0.1:9',bypass:'<-loopback>,localhost,127.0.0.1'},executablePath:process.env.KINGDOM_CHROMIUM||'/usr/bin/chromium'}});
 for(const [width,preset] of [[1440,'light'],[1440,'dark'],[390,'parchment'],[320,'dark']])test(`${width} / ${preset}: complete family, optical bounds, search and keyboard`,async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.setViewportSize({width,height:900});

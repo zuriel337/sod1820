@@ -103,6 +103,7 @@ export const FOUNDATION_PARTS = Object.freeze([
   part("materials", "shell", "shared", "חומרים: אולם, זכוכית, חוט זהב", `${X}royal2029.css`, "משטח, קו ומסגרת", "גוון נבחר בתפקיד, לא בצבע חופשי. אמנות חדשה נכנסת דרך src/lib/royalArtKit2029.js ומחוברת לפי חדר"),
   part("sheet", "shell", "shared", "חלונית", `${X}RoyalSheet2029.jsx`, "כל שאלה או בחירה שנפתחת מעל הדף", "התוכן משתנה. הפתיחה, הסגירה והחזרה קבועות"),
   part("progress", "shell", "shared", "התקדמות", "src/components/CanonicalProgress.jsx", "כל פתיחה, חיפוש ושמירה שנמשכים", "שולחים שלב אמיתי. אין אחוז בלי מדידה"),
+  part("waitingLine", "shell", "shared", "פס המתנה", "src/components/WaitingLine.jsx", "חלק של חדר שעדיין מגיע, בשורה אחת", "כותבים מה נטען. הפס והשניות נוספים לבד ואינם מוסיפים גובה"),
   part("reveal", "shell", "shared", "כניסה לתצוגה", `${X}useReveal2029.js`, "הופעה עדינה פעם אחת", "חדר בוחר צורה. המנוע ומצב בלי תנועה משותפים"),
   part("motion", "shell", "shared", "מנוע התנועה של הארמון", `${X}RoyalMotion2029.jsx`, "אור, כנפיים ומעבר בין חדרים", "מנוע אחד לכל האתר"),
   part("symbols", "shell", "shared", "סמלים", `${X}NavigationIcon2029.jsx`, "סמל אחד לכל משמעות", "סמל חדש נכנס לקטלוג עם שם והסבר"),

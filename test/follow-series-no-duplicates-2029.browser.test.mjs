@@ -1,3 +1,4 @@
+import { LOCAL_ONLY } from "./helpers/localNetworkOnly.mjs";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
@@ -42,7 +43,7 @@ test('one visible series target: explicit dual cancellation, partial failure and
     const html=`<!doctype html><html lang='he' dir='rtl'><head><meta name='viewport' content='width=device-width,initial-scale=1'>${css.map(item=>`<link rel='stylesheet' href='/${item.fileName}'>`).join('')}</head><body><div id='root'></div><script type='module' src='/${entry.fileName}'></script></body></html>`;
     server=createServer((req,res)=>{const file=result.output.find(item=>'/'+item.fileName===new URL(req.url,'http://test').pathname);res.setHeader('Content-Type',file?(extname(file.fileName)==='.css'?'text/css':'text/javascript'):'text/html; charset=utf-8');res.end(file?readFileSync(join(output,file.fileName)):html);});
     await new Promise(done=>server.listen(0,'127.0.0.1',done));const origin='http://127.0.0.1:'+server.address().port;
-    browser=await playwright.chromium.launch({executablePath,args:['--no-sandbox','--disable-dev-shm-usage']});
+    browser=await playwright.chromium.launch({ ...LOCAL_ONLY, executablePath,args:['--no-sandbox','--disable-dev-shm-usage']});
     for(const width of [390,1440]){
       const page=await browser.newPage({viewport:{width,height:1000}});await page.goto(origin);
       await page.getByRole('button',{name:'ביטול כל המעקבים: מימד חמש',exact:true}).waitFor();
