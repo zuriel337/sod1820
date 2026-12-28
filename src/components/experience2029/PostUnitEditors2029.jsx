@@ -20,6 +20,7 @@ import { findUnitConnections, CONNECTION_MODES } from "../../lib/research/unitCo
 import { checkSourceHint, HINT_STATES } from "../../lib/research/postSourceHintCheck2029.js";
 import { nowRowModel } from "../../lib/nowPublications2029.js";
 import { SEMANTIC_LEGEND } from "../../lib/research/postSemanticDesign2029.js";
+import useRoyalDialog2029 from "../../lib/useRoyalDialog2029.js";
 import WaitingLine from "../WaitingLine.jsx";
 
 // the whole-unit editor (and its Raziel review) is loaded only when its tab is opened: nothing of it ships in the Post chunk
@@ -186,14 +187,13 @@ function UnitEditorDialog({ unit, postId, postHref, onClose, shell }) {
   const ref = useRef(null);
   const set = (patch) => { setNote(""); setDraft((d) => ({ ...d, ...patch })); };
   useEffect(() => { applyUnitChoice(unit, draft); }, [unit, draft]);
-  useEffect(() => { ref.current?.querySelector("button,textarea,input")?.focus(); }, []);
   const revert = () => { applyUnitChoice(unit, saved); onClose(); };
+  useRoyalDialog2029(ref, { onClose: revert });
   const goConnections = (q) => { setPendingQuery(q); setTab("connections"); };
   const unitDef = unit.hasAttribute("data-preview-unit") ? previewUnitDefinition(postId, unitId) : null;
   const tabs = [["message", "מסר"], ...(unitDef ? [["body", "גוף היחידה"]] : []), ["connections", "חיבורים"], ["design", "עיצוב"]];
   return createPortal(<div className="sod29-unit-editor-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) revert(); }}>
-    <div ref={ref} className="sod29-unit-editor" role="dialog" aria-modal="true" aria-label={`עריכת יחידה: ${unitTitle}`} data-unit-editor={unitId} data-tab={tab}
-      onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); revert(); } }}>
+    <div ref={ref} className="sod29-unit-editor" role="dialog" aria-modal="true" aria-label={`עריכת יחידה: ${unitTitle}`} data-unit-editor={unitId} data-tab={tab} tabIndex={-1}>
       <header><strong>{unitTitle}</strong><small>{unitId}</small></header>
       <div role="tablist" aria-label="חלקי העורך" className="sod29-unit-editor-tabs">
         {tabs.map(([key, label]) => <button key={key} role="tab" type="button" aria-selected={tab === key} className={tab === key ? "is-on" : ""} onClick={() => setTab(key)}>{label}</button>)}
@@ -220,7 +220,7 @@ function UnitTools({ unit, postId, postHref, shell, editable }) {
   if (!editable) return null;
   return <>
     <button ref={buttonRef} type="button" className="sod29-unit-tools-btn" aria-label="עריכת יחידה" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}><span aria-hidden="true">✎</span></button>
-    {open ? <UnitEditorDialog unit={unit} postId={postId} postHref={postHref} shell={shell} onClose={() => { setOpen(false); setTimeout(() => buttonRef.current?.focus(), 0); }} /> : null}
+    {open ? <UnitEditorDialog unit={unit} postId={postId} postHref={postHref} shell={shell} onClose={() => setOpen(false)} /> : null}
   </>;
 }
 
