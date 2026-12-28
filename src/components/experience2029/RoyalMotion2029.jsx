@@ -282,7 +282,7 @@ const gateMarks={
   community:["conversation","community","cipher","edit"],
   heichal:["calculator"],els:["scan","books"]
 };
-function roomFor(route){
+export function roomFor(route){
   if(OWNER_HALL && route.pathname==="/" && new URLSearchParams(route.search).get("royal-room")==="heichal")return "heichal";
   if(route.search.includes("series=reality-map") || route.hash==="#hl29-now")return "world";
   const part=route.pathname.split("/")[1];

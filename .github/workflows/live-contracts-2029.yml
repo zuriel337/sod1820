@@ -853,7 +853,7 @@ jobs:
         run: node --test test/post-speed-page-analytics.browser.mjs
         if: steps.select.outputs.heavy == 'true'
       - name: Readable content first — the Google tag, the visit and the frame's stream start after the article and the load (bounded; ads paused)
-        run: node --test test/content-first-2029.browser.mjs test/home-first-words-2029.browser.mjs
+        run: node --test test/content-first-2029.browser.mjs test/home-first-words-2029.browser.mjs test/opening-menu-337.browser.mjs
         if: steps.select.outputs.heavy == 'true'
       - name: Accepted Community behavior survives release (real artifact, worker and reader; guest/member/admin on mobile/desktop)
         run: node --test test/community-behavior-continuity-2029.browser.mjs

@@ -74,12 +74,12 @@ const partsOf = list => { const parts = [""]; let depth = 0; for (const sign of 
 // Much of what the application's stylesheets say is overruled by a later or stronger rule on every element of the room. A declaration that never wins, in any
 // width or light, is not carried to the reader. Only a rule without a condition or a state may overrule, and only with a value every browser of the site reads.
 const NEWER = /\d[dsl]v[a-z]+|light-dark\(|anchor|round\(|oklch|oklab|color\(|fill-available|stretch|image-set/;
-export function dropOverruled(tree, matched) {
+export function dropOverruled(tree, matched, states = RUNTIME) {
   const views = [], rules = []; let order = 0;
   tree.walkRules(rule => {
     if (/keyframes$/.test(rule.parent.name || "")) return;
     const steady = rule.parent.type === "root", at = order++;
-    rules.push({ rule, at, reach: rule.selectors.map(selector => ({ strength: strengthOf(selector), steady: steady && !new RegExp(RUNTIME.source).test(selector), part: /::?(before|after|marker|placeholder|backdrop|selection|[\w-]*-[\w-]+)(?:\([^)]*\))?$/.exec(selector)?.[1] || "", found: matched(selector) })) });
+    rules.push({ rule, at, reach: rule.selectors.map(selector => ({ strength: strengthOf(selector), steady: steady && !new RegExp(states.source).test(selector), part: /::?(before|after|marker|placeholder|backdrop|selection|[\w-]*-[\w-]+)(?:\([^)]*\))?$/.exec(selector)?.[1] || "", found: matched(selector) })) });
   });
   const over = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] > b[i]; return false; };
   const rank = (node, strength, at) => [node.important ? 1 : 0, ...strength, at];
@@ -124,14 +124,17 @@ function askable(document) {
   return selector => { if (!answers.has(selector)) answers.set(selector, needsOf(selector).every(name => has.has(name)) ? [...document.querySelectorAll(selector)] : []); return answers.get(selector); };
 }
 const RUNTIME = /:(?:focus-visible|focus-within|focus|visited|checked|disabled|placeholder-shown|open|target)(?![\w-])/g;
+// The menu is used while it waits, so it also answers a hand that passes over it or presses it.
+const TOUCHED = /:(?:focus-visible|focus-within|focus|visited|checked|disabled|placeholder-shown|open|target|hover|active)(?![\w-])/g;
 const small = text => text.replace(/\s*\n\s*/g, "");
-export function roomCriticalCss({ manifest, output, page, views, loaded, JSDOM, template = "" }) {
+export function roomCriticalCss({ manifest, output, page, views, loaded, JSDOM, template = "", touched = false }) {
+  const states = touched ? TOUCHED : RUNTIME;
   const documents = views.map(([tree, preset]) => {
     const { document } = new JSDOM(`<!doctype html><html lang="he" dir="rtl" data-theme-2029="${preset}" data-experience-2029="royal" data-study="ink" data-home337="short" data-palace337="1"><body><div class="r29-site-backdrop" id="sod29-royal-backdrop"></div><div id="root"></div></body></html>`).window;
     document.getElementById("root").append(...[...tree.childNodes].map(node => document.importNode(node, true))); return document;
   });
   const asks = documents.map(askable);
-  const plainOf = selector => selector.replace(/::[\w-]+(?:\([^)]*\))?/g, "").replace(/:(?:before|after)(?![\w-])/g, "").replace(RUNTIME, "").replace(/:(?:not|is|where)\(\s*(?:,\s*)*\)/g, "").replace(/\(\s*,\s*/g, "(").replace(/,\s*(?=[,)])/g, "").trim().replace(/([>+~\s])$/, "$1*") || "*";
+  const plainOf = selector => selector.replace(/::[\w-]+(?:\([^)]*\))?/g, "").replace(/:(?:before|after)(?![\w-])/g, "").replace(states, "").replace(/:(?:not|is|where)\(\s*(?:,\s*)*\)/g, "").replace(/\(\s*,\s*/g, "(").replace(/,\s*(?=[,)])/g, "").trim().replace(/([>+~\s])$/, "$1*") || "*";
   const found = new Map(), matched = selector => {
     if (!found.has(selector)) { let answer = null; try { answer = asks.map(ask => ask(plainOf(selector)).filter(node => node.closest("#root"))); } catch { /* undecided: kept, and overrules nothing */ } found.set(selector, answer); }
     return found.get(selector);
@@ -140,7 +143,7 @@ export function roomCriticalCss({ manifest, output, page, views, loaded, JSDOM, 
   const used = selector => {
     if (seen.has(selector)) return seen.get(selector);
     const answer = { room: false, page: false };
-    if (!/:(?:hover|active)(?![\w-])/.test(selector)) {
+    if (touched || !/:(?:hover|active)(?![\w-])/.test(selector)) {
       try { for (const ask of asks) for (const node of ask(plainOf(selector))) { answer[node.closest("#root") ? "room" : "page"] = true; if (answer.room && answer.page) break; } }
       catch { answer.room = answer.page = true; undecided.add(selector); }
     }
@@ -166,7 +169,7 @@ export function roomCriticalCss({ manifest, output, page, views, loaded, JSDOM, 
   const said = postcss.root(), around = postcss.root(), asItIs = selector => selector;
   for (const tree of own) said.append(keep(tree, "room", asItIs).nodes);
   for (const file of files) { const tree = sheet(resolve(output, file)); said.append(keep(tree, "room", asItIs).nodes); around.append(keep(tree, "page", settled).nodes); }
-  const gone = dropOverruled(said, matched);
+  const gone = dropOverruled(said, matched, states);
   dropUnasked([said, around], documents.map(document => document.getElementById("root").innerHTML).join(""));
   for (const tree of [said, around]) for (let turn = 0; turn < 4; turn++) tree.walkAtRules(node => { if (node.nodes && !node.nodes.length) node.remove(); });
   said.walkRules(rule => { rule.selectors = rule.selectors.map(inside); });

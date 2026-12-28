@@ -81,7 +81,7 @@ export function roomOpeningScript2029(d, w) {
     for (var i = 0; i < names.length; i++) { var v = e.getAttribute(names[i]); if (v) { var q = tag + "[" + names[i] + "=" + JSON.stringify(v) + "]", n = [].indexOf.call(room.querySelectorAll(q), e), f = live.querySelectorAll(q); if (f[n]) return f[n]; } }
     var s = (e.textContent || "").trim(); return s ? [].find.call(live.querySelectorAll(tag), function (x) { return x.textContent.trim() === s; }) : null;
   }
-  room.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button,summary,[role=button]"); if (e.isTrusted && b) { if (pressed) pressed.removeAttribute("aria-busy"); pressed = b; b.setAttribute("aria-busy", "true"); } });
+  room.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button,summary,[role=button]"); if (e.isTrusted && b && w.__sodMenu && b.matches(".sod29-logo-toggle,.sod29-mobile-menu-trigger")) return w.__sodMenu(); if (e.isTrusted && b) { if (pressed) pressed.removeAttribute("aria-busy"); pressed = b; b.setAttribute("aria-busy", "true"); } });
   room.addEventListener("submit", function (e) { e.preventDefault(); });
   room.addEventListener("input", function (e) { typed = e.target; });
   // The drawn first frame colours the page by this mark; the room brings the page's own colours.
@@ -103,9 +103,9 @@ export function roomOpeningScript2029(d, w) {
 // While the room stands: it comes first, the document's words continue below it, and the drawn first frame gives its place to the real one.
 const PLACE = "html[data-room-opening] body{display:flex;flex-direction:column}html[data-room-opening] body>*{flex:none;width:100%}html[data-room-opening] body>#sod29-room{order:-1;position:relative;min-height:100vh}"
   + "html[data-room-opening] body>.sod29-first-frame,html[data-room-opening] #root>.sod29-opening>.sod29-opening-bar{display:none}"
-  // On a phone the document's own menu goes on working from the first frame: it lies, without a mark of its own, on the room's mark.
+  // The document's menu (opening-menu.js) works from the first frame. On a phone its button lies, without a mark of its own, on the room's mark; on a desktop the room's own button opens it.
   + "html[data-room-opening] body .sod29-opening-actions{z-index:3000}html[data-room-opening] body .sod29-opening-actions details:not([open]) summary{background:none!important;box-shadow:none!important}"
-  + "html[data-room-opening] body .sod29-opening-actions summary svg{opacity:0}@media(min-width:981px){html[data-room-opening] body>.sod29-opening-actions{display:none!important}}";
+  + "html[data-room-opening] body .sod29-opening-actions summary svg{opacity:0}@media(min-width:981px){html[data-room-opening] body .sod29-opening-actions summary{display:none!important}}";
 
 // The application's code comes before pictures. The crown of the frame is there at once, in the small size that the drawn first frame already uses.
 const CROWN = /(\/brand\/2029\/canonical-lockup-)384(\.webp)/;

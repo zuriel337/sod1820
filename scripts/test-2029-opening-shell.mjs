@@ -65,12 +65,12 @@ test("no skeleton or spinner; the only motion is the delayed breathing line", ()
   assert.match(code, /prefers-reduced-motion:reduce\)\{\.sod29-opening-bar::after,\.sod29-opening-dip \.line\{animation:none\}/);
 });
 
-test("document actions use existing public navigation and catalogue search, with a focus-preserving handoff", () => {
+test("the document has a menu button and no menu of its own: the build puts the application's menu there, and an open one is held", () => {
   assert.doesNotMatch(staticTwin(), /opening-actions|opening-post-search/);
-  assert.match(html, /<nav aria-label="ניווט בזמן פתיחת העמוד"><a href="\/2029">בית<\/a><a href="\/world">העולם<\/a><a href="\/2029\/posts">פוסטים<\/a>/);
-  assert.match(html, /<form action="\/2029\/posts" role="search"[^>]*>[\s\S]*?type="search" name="q"/);
+  assert.match(html, /<details>\s*<summary aria-label="פתח ניווט">[\s\S]*?<\/summary>\s*<!--sod29-opening-menu-->\s*<\/details>\s*<\/div>/);
+  assert.doesNotMatch(html, /ff-panel|<nav|<form/);
   assert.match(css, /\.sod29-opening-actions\{display:none;position:absolute/);
-  assert.match(css, /body:has\(#root>\.sod29-opening\)>\.sod29-opening-actions,\.sod29-opening-actions:focus-within\{display:flex\}/);
+  assert.match(css, /body:has\(#root>\.sod29-opening\)>\.sod29-opening-actions,\.sod29-opening-actions\[data-held\]\{display:flex\}/);
 });
 
 test("React fallback keeps no theme hook or inline style: one stylesheet decides, so HTML and React cannot drift", () => {
