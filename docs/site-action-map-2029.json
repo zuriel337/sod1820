@@ -4381,7 +4381,6 @@
     "✦ שאל את רזיאל"
    ],
    "tests": [
-    "test/action-access-337.test.mjs",
     "test/beit-midrash-learning-projection-2029.test.mjs",
     "test/calculator-idle-tiles-2029.browser.cjs",
     "test/calculator-name-analysis-2029.test.mjs",
@@ -4392,7 +4391,8 @@
     "test/community-calculator-runtime-2029.test.mjs",
     "test/community-single-emblem-2029.browser.mjs",
     "test/content-first-2029.test.mjs",
-    "test/edge-security-probe-20261126.test.mjs"
+    "test/edge-security-probe-20261126.test.mjs",
+    "test/finding-share-preview-2029.test.mjs"
    ]
   },
   {
@@ -4700,9 +4700,9 @@
     "test/community-calculator-runtime-2029.test.mjs",
     "test/first-words-2029.test.mjs",
     "test/navigation-symbols-distinct-2029.test.mjs",
-    "test/private-switch-337.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
-    "test/public-reading-full-account-transport.test.mjs"
+    "test/public-reading-full-account-transport.test.mjs",
+    "test/public-reading-middleware-entry.test.mjs"
    ]
   },
   {
@@ -5204,7 +5204,6 @@
     "שתף כתמונה"
    ],
    "tests": [
-    "test/display-account-337.browser.mjs",
     "test/footer-2029.test.mjs",
     "test/or-geula-video-share-2029.test.mjs",
     "test/owner-name-337.test.mjs",
@@ -5215,7 +5214,8 @@
     "test/raziel-site-links.test.mjs",
     "test/room-help-337.test.mjs",
     "test/site-link-registry.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs"
+    "test/site-navigation-destinations-2029.browser.mjs",
+    "test/story-2029-measurement.test.mjs"
    ]
   },
   {
@@ -6212,7 +6212,6 @@
     "✦ שאל את רזיאל"
    ],
    "tests": [
-    "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/calculator-search-wording-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
@@ -6223,7 +6222,8 @@
     "test/home-route-preload-2029.test.mjs",
     "test/method-lens-no-refetch-loop-2029.browser.test.mjs",
     "test/method-structure-2029.test.mjs",
-    "test/number-calculator-return-2029.test.mjs"
+    "test/number-calculator-return-2029.test.mjs",
+    "test/palace-navigation-2029.test.mjs"
    ]
   },
   {
@@ -6316,9 +6316,9 @@
     "test/gematria-clickable-everywhere-2029.test.mjs",
     "test/method-structure-2029.test.mjs",
     "test/post-one-tree-measures-2029.browser.test.mjs",
-    "test/private-switch-337.test.mjs",
     "test/public-calculator-canonical-compatibility.test.mjs",
-    "test/public-reading-production-artifact.test.mjs"
+    "test/public-reading-production-artifact.test.mjs",
+    "test/research-reading-admission-2029.test.mjs"
    ]
   },
   {
@@ -6430,7 +6430,6 @@
     "✦ שאל את רזיאל"
    ],
    "tests": [
-    "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/calculator-search-wording-2029.test.mjs",
     "test/gematria-clickable-everywhere-2029.test.mjs",
@@ -6441,7 +6440,8 @@
     "test/public-reading-production-artifact.test.mjs",
     "test/research-numbers-2029.test.mjs",
     "test/research-reading-admission-2029.test.mjs",
-    "test/royal-connected-assets-2029.test.mjs"
+    "test/royal-connected-assets-2029.test.mjs",
+    "test/site-action-routes-2029.test.mjs"
    ]
   },
   {
@@ -6557,7 +6557,6 @@
     "test/room-opening-337.test.mjs",
     "test/site-link-registry.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs",
-    "test/start-sitemap-2029.test.mjs",
     "test/unified-performance-2029.browser.mjs"
    ]
   },
@@ -7292,7 +7291,6 @@
     "✦ שאל את רזיאל"
    ],
    "tests": [
-    "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/calculator-search-wording-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
@@ -7303,7 +7301,8 @@
     "test/edge-big-number-eligibility.test.mjs",
     "test/els-lexicon-structure-preview.browser.mjs",
     "test/els-my-research-reopen.browser.test.mjs",
-    "test/els-occurrence-identity.test.mjs"
+    "test/els-occurrence-identity.test.mjs",
+    "test/footer-2029.test.mjs"
    ]
   },
   {
@@ -10371,7 +10370,6 @@
    ],
    "tests": [
     "test/doc37-admin-preview-transport.test.mjs",
-    "test/live-account-acceptance-337.browser.mjs",
     "test/public-reading-full-account-transport.test.mjs",
     "test/public-reading-observability.test.mjs",
     "test/raziel-guest-value-journey-2029.browser.py"
@@ -11090,8 +11088,8 @@
     "test/home-loading-admission-2029.browser.mjs",
     "test/home-preview-binding-hosted-2029.browser.mjs",
     "test/home-source-intent-2029.browser.mjs",
-    "test/live-account-acceptance-337.browser.mjs",
-    "test/name-reading-server-2029.test.mjs"
+    "test/name-reading-server-2029.test.mjs",
+    "test/number-ai-answer-kept-2029.browser.mjs"
    ]
   },
   "fn_research_path_append_v1": {
@@ -11133,7 +11131,6 @@
    "tests": [
     "test/action-access-337.test.mjs",
     "test/doc37-research-reading-access.test.mjs",
-    "test/live-account-acceptance-337.browser.mjs",
     "test/raziel-interview-pilot.test.mjs"
    ]
   },
@@ -11789,7 +11786,6 @@
    "tests": [
     "test/action-access-337.test.mjs",
     "test/doc37-admin-preview-transport.test.mjs",
-    "test/live-account-acceptance-337.browser.mjs",
     "test/personal-continuity-2029.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
     "test/raziel-workspace-completion-2029.browser.py",
@@ -12232,7 +12228,6 @@
    "tests": [
     "test/cipher-save-reopen-337.browser.mjs",
     "test/els-verify-batch.test.mjs",
-    "test/live-account-acceptance-337.browser.mjs",
     "test/public-reading-full-account-transport.test.mjs"
    ]
   },
@@ -12565,7 +12560,6 @@
     "/2029/me/:module"
    ],
    "tests": [
-    "test/live-account-acceptance-337.browser.mjs",
     "test/personal-continuity-2029.test.mjs",
     "test/personal-replies-community-2029.browser.py",
     "test/public-reading-contributor-interactions-writable.test.mjs",
@@ -12850,8 +12844,7 @@
     "/admin"
    ],
    "tests": [
-    "test/admin-decision-centre-337.browser.mjs",
-    "test/live-account-acceptance-337.browser.mjs"
+    "test/admin-decision-centre-337.browser.mjs"
    ]
   },
   "community_resolve_report": {
