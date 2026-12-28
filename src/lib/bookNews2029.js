@@ -18,6 +18,12 @@ export function bookSubjects(slug) {
   return [[`book:${slug}`, book.title], ...(writer ? [[`author:${writer}`, writer]] : [])];
 }
 
+/** The name of a followed book, for the personal follow center. Only a book that is open is named: a saved follow never tells about a book in preparation. */
+export function bookTopicLabel(topic) {
+  const slug = /^book:(.+)$/.exec(topic || "")?.[1]; if (!slug) return null;
+  return books.has(slug) && BOOK_ACCEPTANCE[slug]?.open ? { label: books.get(slug).title, link: `/book/${slug}`, kind: "ספר" } : { label: "ספר מהספרייה", link: "/books", kind: "ספר" };
+}
+
 // An opening is recorded by its day alone. It stands at the end of that day, so a reader who came in the morning does not miss it.
 const dayEnd = (on, now) => new Date(Math.min(Date.parse(`${on}T20:59:00Z`), now)).toISOString();
 const model = ({ id, kind, title, at, href, line = null, subjects }) => ({ id, title, at, href, thumb: null, line, subjects, item: { sourceKind: kind }, row: {}, shelf: false });

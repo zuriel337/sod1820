@@ -19,5 +19,7 @@ export const postFollowLocked = (isAdmin) => publicReadingActionsLocked(isAdmin)
 export function postPanelFollowAllowed(source, topic) {
   if (!POST_FOLLOW_PUBLIC_2029 || typeof topic !== "string" || topic !== topic.trim() || /[\x00-\x1f\x7f]/.test(topic)) return false;
   if (source === "writer-2029") return /^author:\S.{0,119}$/.test(topic);
+  // One book, by its address name (ZURIEL 29.12.2026), from the one follow of a book (BookFollow2029.jsx).
+  if (source === "book_follow_2029") return /^book:(?=.{1,80}$)[a-z0-9]+(?:-[a-z0-9]+)*$/.test(topic);
   return source === "post_follow_panel_2029" && /^(?:(?:cat|author):\S.{0,119}|series:(?=.{1,120}$)[a-z0-9]+(?:-[a-z0-9]+)*)$/.test(topic);
 }

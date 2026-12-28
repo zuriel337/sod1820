@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { BOOK_REGISTRATIONS } from "../src/data/bookRegistrations2029.js";
 import { getAllBookReaderManifests } from "../src/data/bookReader2029.js";
-import { bookNews, bookSubjects, journeyNews, razielOffers } from "../src/lib/bookNews2029.js";
+import { bookNews, bookSubjects, bookTopicLabel, journeyNews, razielOffers } from "../src/lib/bookNews2029.js";
+import { postPanelFollowAllowed } from "../src/lib/research/postFollowOpenStore2029.js";
 import { followedAs, homeNews } from "../src/lib/homeSince.js";
 const NOW = Date.parse("2026-12-28T20:00:00Z"), DAY = 86400000, news = (flags, more) => bookNews(flags, { now: NOW, ...more });
 const reg = id => BOOK_REGISTRATIONS.find(item => item.surfaceId === `product:book:${id}`);
@@ -45,4 +46,11 @@ test("journeys: no request while their lock is closed or unknown; once open, onl
 test("Raziel's offers wait silently: a true reason, no tokens, and none without a follow", () => {
   const [book] = news(null); assert.deepEqual(razielOffers([book]), []);
   assert.deepEqual(razielOffers([{ ...book, follow: "אהבת תורה" }])[0], { subject: "book:ahavat-torah", href: "/book/ahavat-torah", title: "אהבת תורה", because: "כי בחרת לעקוב אחרי אהבת תורה", tokens: 0, active: false });
+});
+
+test("the one follow of a book opens a book and nothing else, and a closed book is not named in the personal area", () => {
+  assert.equal(postPanelFollowAllowed("book_follow_2029", "book:ahavat-torah"), true);
+  for (const topic of ["book:", "book:Bad Slug", "number:345", "cat:x", "author:x", "books:new"]) assert.equal(postPanelFollowAllowed("book_follow_2029", topic), false, topic);
+  assert.deepEqual(bookTopicLabel("book:ahavat-torah"), { label: "אהבת תורה", link: "/book/ahavat-torah", kind: "ספר" });
+  assert.equal(bookTopicLabel("book:sefer-hapliah").label, "ספר מהספרייה"); assert.equal(bookTopicLabel("cat:x"), null);
 });
