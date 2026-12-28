@@ -968,7 +968,7 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
             </section>
           ) : null}
 
-          {canonicalSelection && !actionsLocked ? (
+          {canonicalSelection && !assistLocked ? (
             <CalculatorAiAnalysis2029
               selection={canonicalSelection}
               ledger={ledgerState?.ledger || null}
@@ -976,7 +976,7 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
             />
           ) : null}
 
-          {canonicalSelection && !actionsLocked && info.hebrewApplicable && !isNumeric ? (
+          {canonicalSelection && !assistLocked && info.hebrewApplicable && !isNumeric ? (
             <React.Suspense fallback={<WaitingLine className="sod29-calcpro-ai-note">טוען ניתוח שם…</WaitingLine>}>
               <CalculatorNameAnalysis2029 expression={canonicalSelection.expression} selection={canonicalSelection} methods={displayHebrewRows} />
             </React.Suspense>

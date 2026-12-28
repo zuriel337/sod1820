@@ -6,6 +6,8 @@ import { MEASUREMENT_REQUEST, openSiteCheckContext } from './site-check-context-
 
 const DATA = 'https://linswmnnkjxvweumprav.supabase.co';
 export const SAVED_POST = 'bennett-melach-631-78';   // the one saved item; saving it again changes nothing
+// The one saved finding: one expression in one method, kept from the calculator. The value is not written here: the calculator's own answer is.
+export const SAVED_FINDING = { expression: 'אליהו', method: 'רגיל' };
 
 // Functions that only read (STABLE or IMMUTABLE in the database, read 27.12.2026) and that the visited pages call. A new reader is added here by name.
 const READS = new Set(['account_link_offer_v1', 'community_feed_page_v2', 'community_like_accounts_v1', 'community_like_summaries_v1', 'community_presence_online',
@@ -25,6 +27,9 @@ const READS = new Set(['account_link_offer_v1', 'community_feed_page_v2', 'commu
 const json = body => { try { return JSON.parse(body || '{}'); } catch { return null; } };
 const savedPost = op => op.kind === 'item_upsert' && op.bucket === 'library' && op.entity?.type === 'post' && JSON.stringify(op.entity).includes(SAVED_POST);
 
+const savedFinding = op => op.kind === 'item_upsert' && op.bucket === 'library' && op.entity?.type === 'phrase' && op.entity.ref === SAVED_FINDING.expression
+  && op.entity.link === `/gematria?${new URLSearchParams({ q: SAVED_FINDING.expression, m: SAVED_FINDING.method })}`;
+
 // '' = a read, a name = one of the account's few writes, null = stopped.
 export function accountDoor(url, method, body, { newJourney = false } = {}) {
   const at = new URL(url);
@@ -37,7 +42,7 @@ export function accountDoor(url, method, body, { newJourney = false } = {}) {
   if (READS.has(rpc)) return '';
   if (rpc === 'research_state_apply_ops_v1') {
     const ops = json(body)?.p_ops;
-    return Array.isArray(ops) && ops.length && ops.every(op => ['history_add', 'context_set'].includes(op?.kind) || savedPost(op ?? {})) ? 'own research' : null;
+    return Array.isArray(ops) && ops.length && ops.every(op => ['history_add', 'context_set'].includes(op?.kind) || savedPost(op ?? {}) || savedFinding(op ?? {})) ? 'own research' : null;
   }
   // One private journey, created once in the life of the account. It is never extended, published or deleted.
   if (rpc === 'fn_research_path_append_v1') {

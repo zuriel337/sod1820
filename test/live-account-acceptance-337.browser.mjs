@@ -8,7 +8,8 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import test, { describe } from 'node:test';
 import { runAccountAcceptance } from '../scripts/check-account-2029.mjs';
-import { accountDoor, SAVED_POST } from '../scripts/lib/account-acceptance-context-2029.mjs';
+import { accountDoor, SAVED_FINDING, SAVED_POST } from '../scripts/lib/account-acceptance-context-2029.mjs';
+import { METHODS } from '../src/lib/gematria.js';
 import { applyResearchOps, emptyResearchState } from '../src/lib/research/researchSyncState.js';
 import { startFixture } from './helpers/authBrowserFixture.mjs';
 import { bridge } from './helpers/elsLetterBridge.mjs';
@@ -36,6 +37,9 @@ async function world(fault = '') {
     if (at === '/rest/v1/site_flags') return { body: [{ key: 'lock_journeys', enabled: true }, { key: 'lock_life_journey', enabled: true }] };
     if (at === '/rest/v1/posts') return { body: /slug|id=/.test(url.search) && !/order=/.test(url.search) ? [POST] : [] };
     if (at === '/rest/v1/users') return { body: mine ? [{ id: account.id, role: server.role, username: 'check', display_name: 'חשבון בדיקה', tier: 'free', is_researcher: false, community_moderator: false }] : [] };
+    // The calculator offers "save" only for a value the server has confirmed.
+    if (rpc === 'fn_method_profile') return { body: METHODS.map(method => ({ method_key: method.key, display_label: method.label || method.key, category: 'base', lifecycle_active: true, required_entitlement: 'public',
+      atomic_or_composite: 'atomic', computed_value: method.fn(input().p_phrase), ...(fault === 'no-version' ? {} : { definition_version: 1 }) })) };
     if (rpc === 'rd_is_admin') return { body: mine && server.role === 'admin' };
     if (rpc === 'community_admin_reports') return fault === 'open-management' ? { body: [] } : { status: 400, body: { code: 'P0001', message: 'not authorized' } };
     if (rpc === 'research_state_snapshot_v1') return mine || fault === 'open-research' ? { body: snapshot() } : refused;
@@ -43,7 +47,7 @@ async function world(fault = '') {
       if (!mine) return refused;
       const { p_ops, p_batch_id } = input();
       // The fault: the site is told "saved" and the server kept nothing.
-      if (fault !== 'lost-save') server.research = applyResearchOps(server.research, p_ops);
+      if (fault !== 'lost-save' && !(fault === 'lost-finding' && body.includes(SAVED_FINDING.expression))) server.research = applyResearchOps(server.research, p_ops);
       server.revision++;
       return { body: { ok: true, batch_id: p_batch_id, applied_revision: server.revision, snapshot: snapshot() } };
     }
@@ -95,7 +99,7 @@ test('the healthy site passes, a second release leaves the same single save and 
   assert.equal(second.failed.length, 1, second.failed.join('\n'));
   assert.match(second.failed[0], /released version/, 'another version than the released one is said, and nothing else is red');
   assert.equal(server.appends, 1, 'a later run never adds a journey');
-  assert.equal(server.research.saved.length, 1);
+  assert.equal(server.research.saved.length, 2, 'one post and one finding');
   assert.deepEqual(server.unexpected, [], 'only the named writes reached the server');
   const printed = [...first.lines, ...second.lines].join('\n');
   for (const secret of [account.email, PASSWORD, account.id]) assert.ok(!printed.includes(secret), 'the report names no account');
@@ -105,6 +109,8 @@ test('the healthy site passes, a second release leaves the same single save and 
 const FAULTS = [
   ['admin', /ordinary member/],
   ['lost-save', /saved post is confirmed/],
+  ['lost-finding', /finding of the calculator/],
+  ['no-version', /finding of the calculator/],
   ['public-journey', /one private journey/],
   ['lost-place', /same place/],
   ['open-management', /management centre/],
@@ -131,11 +137,14 @@ test('the door: named calls only', () => {
   const rpc = (name, body, state) => accountDoor(`${data}/rest/v1/rpc/${name}`, 'POST', JSON.stringify(body ?? {}), state);
   const save = { kind: 'item_upsert', bucket: 'library', entity: { type: 'post', id: SAVED_POST } };
   assert.equal(rpc('research_state_apply_ops_v1', { p_ops: [save, { kind: 'history_add' }] }), 'own research');
+  const finding = { kind: 'item_upsert', bucket: 'library', entity: { type: 'phrase', ref: SAVED_FINDING.expression, link: `/gematria?${new URLSearchParams({ q: SAVED_FINDING.expression, m: SAVED_FINDING.method })}` } };
+  assert.equal(rpc('research_state_apply_ops_v1', { p_ops: [finding] }), 'own research');
   assert.equal(rpc('fn_research_path_append_v1', { p_path_id: null, p_steps: [{}] }, { newJourney: true }), 'first journey');
   assert.equal(rpc('fn_number_lookup'), '');
   assert.equal(accountDoor(`${data}/rest/v1/posts`, 'GET'), '');
   const stopped = [
     rpc('research_state_apply_ops_v1', { p_ops: [{ ...save, entity: { type: 'post', id: 'another' } }] }), rpc('research_state_apply_ops_v1', { p_ops: [save, { kind: 'item_remove' }] }),
+    rpc('research_state_apply_ops_v1', { p_ops: [{ ...finding, entity: { ...finding.entity, ref: 'מילה אחרת' } }] }), rpc('research_state_apply_ops_v1', { p_ops: [{ ...finding, bucket: 'pinned' }] }),
     rpc('research_state_apply_ops_v1', { p_ops: [] }), rpc('fn_research_path_append_v1', { p_path_id: null, p_steps: [{}] }), rpc('fn_research_path_append_v1', { p_path_id: PATH_ID, p_steps: [{}] }, { newJourney: true }),
     rpc('fn_research_path_publish_v1'), rpc('add_contribution'), rpc('dm_send'), rpc('save_els_matrix'), rpc('claim_daily_credit'), rpc('a_new_function'),
     accountDoor(`${data}/rest/v1/community_messages`, 'POST'), accountDoor(`${data}/rest/v1/users`, 'PATCH'), accountDoor(`${data}/functions/v1/ai-analyze`, 'POST'),

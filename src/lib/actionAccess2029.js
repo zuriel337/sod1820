@@ -37,7 +37,8 @@ export const ACTION_ACCESS_2029 = Object.freeze({
   "contributor.save": action("launch", "research_state_apply_ops_v1"),
   "contributor.message": action("launch", "/api/contributor-interactions"),
   "calculator.assist": action("launch", "ai-analyze"),
-  "calculator.save": action("launch", "research_state_apply_ops_v1"),
+  // Saving a finding and the AI analysis beside it are two questions: a member saves (53c696ac, decision 2), the analysis stays closed.
+  "calculator.save": action("account", "research_state_apply_ops_v1"),
   "content.react": action("launch", "toggle_contribution_reaction"),
   "community.archive": action("launch", "add_contribution"),
   "community.write": action("community", "add_contribution"),
