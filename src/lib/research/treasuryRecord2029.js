@@ -14,6 +14,8 @@ const named = (value) => { const name = text(value); return name && !/^[a-z0-9_.
 const link = (value) => { try { const url = new URL(text(value)); return url.protocol === "https:" ? url.href : ""; } catch { return ""; } };
 
 export const treasuryRecordRow2029 = (doc) => known.get(doc.id) || null;
+/** רישום שהגיע יחד עם התיעוד עצמו (הודעה, הדגמה בפריוויו) ואינו נקרא שוב. */
+export const keepTreasuryRecord2029 = (id, row) => { known.set(id, row); };
 
 /** קורא יחד את כל הרישומים שחסרים על המסך. תיעוד שכבר נקרא, או שנמצא בקריאה, אינו נקרא שוב. */
 export async function readTreasuryRecords2029(client, docs) {
@@ -93,3 +95,20 @@ export function sharedExpressions2029(docs, nums, limit = 12) {
   }
   return [...found.values()].map((entry) => ({ ...entry, docs: [...entry.docs] })).sort((a, b) => b.docs.length - a.docs.length || a.expression.length - b.expression.length).slice(0, limit);
 }
+
+const BRIEF = 300;
+/** פתיחה קצרה: שורות שלמות עד בערך 300 אותיות. שורה אינה נחתכת באמצע. */
+export function briefLines2029(lines) {
+  const out = [];
+  let length = 0;
+  for (const line of lines) {
+    if (out.some((one) => one.text) && length + line.text.length > BRIEF) break;
+    out.push(line);
+    length += line.text.length;
+  }
+  while (out.length && !out.at(-1).text) out.pop();
+  return { lines: out, more: lines.slice(out.length).some((line) => line.text) };
+}
+
+/** שרשרת מספרים עם חצים ("16→160→216") נקראת משמאל לימין גם בתוך עברית, אחרת החץ מצביע אל המספר שלפניו. המילים אינן משתנות: נוסף רק סימון כיוון שאינו נראה. */
+export const arrowsInOrder2029 = (text) => String(text || "").replace(/\d[\d,.]*(?:\s*→\s*\d[\d,.]*)+/gu, "\u2066$&\u2069");

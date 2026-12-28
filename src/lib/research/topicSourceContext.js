@@ -334,7 +334,10 @@ export async function loadPublicRealityStream2029({ listHints, fetchSourceContex
     items.push({ ...admitted, streamHref: href,
       // Arrival time is explicitly separate from authored update/event dates.
       streamAddedAt: typeof candidate.stream_at === 'string' && Number.isFinite(Date.parse(candidate.stream_at))
-        ? candidate.stream_at : null });
+        ? candidate.stream_at : null,
+      // The event's own day, by the same rule as the full stream (treasuryDate2029): never a day derived from an upload folder.
+      occurredOn: /^\d{4}-\d{2}-\d{2}(?:T|$)/.test(candidate.occurred_at || '') && candidate.ocr_meta?.date_derived !== 'path'
+        ? candidate.occurred_at.slice(0, 10) : null });
   }
   const urls = new Set(items.map(item => item.imageUrl)), words = text => text.replace(/<[^>]*>|[^\p{L}\p{N}]/gu, '').slice(0, 60);
   const named = item => words(`${item.legacyPlacement?.originalName || ''}${item.legacyPlacement?.originalCaption || ''}`);

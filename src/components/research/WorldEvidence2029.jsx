@@ -1,3 +1,4 @@
+import { admittedOccurrence } from "../../lib/research/worldReaderActions2029.js";
 import { fullContentCardDateLabel } from "../../lib/research/contentCardDate2029.js";
 import { use2029Shell } from "../experience2029/Sod2029Shell.jsx";
 import { useRememberedOpen } from "../../lib/returnPlace2029.js";
@@ -5,7 +6,7 @@ import { useAuth } from "../../lib/AuthContext.jsx";
 import { holdPlace, wasReturnedEntry, worldReturnLinkState } from "../../lib/historyEntryMemory2029.js";
 
 import React from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { calcGem } from "../../lib/gematriaCore.js";
 import CanonicalVerseCards2029 from "../experience2029/CanonicalVerseCards2029.jsx";
 import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
@@ -397,6 +398,7 @@ export function WorldStudy({ findingId, selection = null, Handoff = null }) {
       attachment={selected.projection.documentedTreeAttachment?.targetNodeId}/>}
     {source ? <article className="sod29-card" id="study-source" data-study-source="" tabIndex={-1} style={{scrollMarginTop:115}}>
       <h3>הודעת המקור</h3>
+      {!selection && <StudyPublicSource key={key} row={row} source={source} />}
       <div>{publicCreditName(source.credit || source.speaker) || "ללא קרדיט רשום"} · {sourceTimestamp(source.created_at)} · שעון ישראל</div>
       <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{source.text || "ללא טקסט במקור"}</p>
       <small>{source.status === "private" ? "מקור פרטי" : "מעמד המקור · " + source.status}</small>
@@ -417,4 +419,35 @@ export function WorldStudy({ findingId, selection = null, Handoff = null }) {
     <div className="sod29-list">{members.filter(m => m !== selected).map(m =>
       <StudyMember key={m.item.id} member={m} study={study} selected={false}/>)}</div>
   </section>;
+}
+
+function StudyPublicSource({ row, source }) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [status, setStatus] = React.useState("");
+  const request = React.useRef(0);
+  React.useEffect(() => {
+    setStatus("");
+    return () => { request.current++; };
+  }, [location.key]);
+  if (!["live", "intake"].includes(source.status) ||
+      (source.expires_at && !(Date.parse(source.expires_at) > Date.now()))) return null;
+  async function open() {
+    const token = ++request.current;
+    setStatus("pending");
+    try {
+      const { readWorldChannelOccurrence } = await import("../../lib/research/worldChannelOccurrence2029.js");
+      const href = await admittedOccurrence(row.source_ref, source, readWorldChannelOccurrence);
+      if (token !== request.current) return;
+      if (!href) return setStatus("אין גרסה זמינה בקריאה הציבורית");
+      navigate(href, { state: worldReturnLinkState(location.pathname + location.search + location.hash) });
+    } catch {
+      if (token === request.current) setStatus("בדיקת המקור נכשלה. אפשר לנסות שוב");
+    }
+  }
+  return <div className="sod29-actions">
+    <button type="button" className="r29-btn is-quiet" data-action-id="world.admittedsource" onClick={open} disabled={status === "pending"}>
+      {status === "pending" ? "בודק גישה…" : "בדיקה ופתיחה של נוסח המקור הציבורי"}</button>
+    {status && status !== "pending" ? <span role="status">{status}</span> : null}
+  </div>;
 }

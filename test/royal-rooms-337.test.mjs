@@ -1,4 +1,4 @@
-// The shared royal room (337, 25.12.2026): one template for the page of a subject and the inner rooms of the World.
+// The shared royal room (337, 25.12.2026): one template for the page of a subject, the inner rooms of the World and the wings of a researcher.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -7,7 +7,7 @@ import { gateTitle2029 } from "../src/components/royalRoom2029/gateTitle2029.js"
 
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
 const ROOM = "src/components/royalRoom2029/RoyalRoom2029.jsx", CSS = "src/components/royalRoom2029/royalRoom2029.css";
-const topic = read("src/pages/Topic2029Page.jsx"), world = read("src/pages/World2029Page.jsx");
+const topic = read("src/pages/Topic2029Page.jsx"), world = read("src/pages/World2029Page.jsx"), researcher = read("src/components/contributor2029/tree/ContributorTree2029.jsx");
 
 test("the template is a shape only: it reads nothing, scores nothing and stays light", () => {
   const room = read(ROOM);
@@ -18,18 +18,16 @@ test("the template is a shape only: it reads nothing, scores nothing and stays l
   assert.ok(size < 8000, `the room is ${size} bytes`);
 });
 
-test("the subject and the World stand on the same room", () => {
-  for (const [name, source] of Object.entries({ topic, world })) assert.match(source, /royalRoom2029\/RoyalRoom2029\.jsx/, name);
+test("the subject, the World and the researcher stand on the same room", () => {
+  for (const [name, source] of Object.entries({ topic, world, researcher })) assert.match(source, /royalRoom2029\/RoyalRoom2029\.jsx/, name);
   assert.match(world, /rr29-gates/);
+  assert.match(researcher, /rr29-gates/);
+  assert.doesNotMatch(topic + world + read("src/components/research/WorldRealm2029.jsx"), /\bshow\.get\(|get\("(tree|scroll)"\)/);
 });
 
 test("a subject keeps its capabilities: findings, sources, connections, the calculator and the way on", () => {
   for (const part of ["TopicSurroundings", "StoryTreeSequence2029", "TopicNumberResearch2029", "ConvergenceRatings2029"]) assert.ok(topic.includes(part), part);
   assert.match(topic, /\/timeline\?number=/, "the revelation axis opens on the number of the subject");
-});
-
-test("nothing of the preview switches is left in the pages", () => {
-  assert.doesNotMatch(topic + world, /\bshow\.get\(|get\("(tree|scroll)"\)/);
 });
 
 test("a subject shows people and not working notes", () => {

@@ -14,13 +14,16 @@ import { useResearch } from "../../lib/research/ResearchProvider.jsx";
 import { treasuryResearchContext2029 } from "../../lib/research/treasuryNumbers2029.js";
 import { getGalleriesOverview } from "../../lib/supabaseApi2029.js";
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
+import { arrowsInOrder2029 } from "../../lib/research/treasuryRecord2029.js";
 import { gallerySourceHref2029 } from "../../lib/research/gallerySourceHref2029.js";
 import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
 import { galThumb } from "../../lib/img.js";
 import {
   TREASURY_KINDS_2029, TREASURY_RIVERS_2029, TREASURY_SETS_2029, TREASURY_SHOWS_CANDIDATES_2029, TREASURY_TOPICS_2029, admittedView2029, filterTreasury2029, loadTreasury2029, parseCombination2029, treasuryAdvancedCount2029, treasuryDay2029, treasuryFace2029, treasuryFaces2029,
-  treasuryFilters2029, treasuryGate2029, treasuryHasFilter2029, treasuryRiverAccepted2029, treasuryRiverOffered2029, treasuryTopicGates2029, treasuryYears2029,
+  treasuryFilters2029, treasuryGate2029, treasuryPicture2029, treasuryHasFilter2029, treasuryRiverAccepted2029, treasuryRiverOffered2029, treasuryTopicGates2029, treasuryYears2029,
 } from "../../lib/research/realityTreasury2029.js";
+import { RESEARCHER_HALLS_REVIEW } from "../contributor2029/hall/hallSwitch2029.js";
+import InsightLeaf2029 from "./InsightLeaf2029.jsx";
 import "./realityTreasury2029.css";
 
 const Stage = lazy(() => import("./RealityTreasuryDocument2029.jsx"));
@@ -56,7 +59,7 @@ function Document({ doc, family, sets, side, stage, latest = false, chosen = fal
     <figure className="tr29-doc" data-side={side} data-river-stop={side}>
       <Link to={doc.href} id={`treasury-open-${doc.id}`} className="tr29-doc-open" onClick={(event) => { if (ordinaryClick(event)) { event.preventDefault(); stage.open(doc.id); } }}
         aria-label={["תיעוד", face, when, "לפתיחה"].filter((part) => part != null && part !== "").join(", ")}>
-        <img src={galThumb({ thumb_url: doc.thumbUrl, image_url: doc.url }, 640)} alt="" loading="lazy" decoding="async" />
+        {doc.url ? <img src={galThumb({ thumb_url: doc.thumbUrl, image_url: doc.url }, 640)} alt="" loading="lazy" decoding="async" {...treasuryPicture2029} /> : <InsightLeaf2029 as="span" live={false} text={doc.description} />}
       </Link>
       <figcaption>
         <NumberOrigin2029.Provider value={stage.origin(doc)}>
@@ -191,7 +194,8 @@ export default function RealityTreasury2029({ page = false }) {
   const { pathname, search, hash, key: entryKey, state: arrival } = useLocation();
   const navigate = useNavigate();
   const research = useResearch();
-  const query = hash.replace(/^#/, "");
+  // כניסה נקייה לדף, וגם קישור לתיעוד אחד בלבד, נפתחים בזרם האירועים. כל כתובת עם בחירה, וגם #treasury, נפתחת כמו תמיד.
+  const given = hash.replace(/^#/, ""), query = page && (!given || /^(?:(?:doc|at|focus)=[^&]*&?)+$/u.test(given)) ? `look=book${given && `&${given}`}` : given;
   const place = useMemo(() => treasuryFilters2029(query), [query]);
   // המקום (תיעוד פתוח ומוקד) נפרד מהסינון: מעבר בין מספרים אינו מחשב מחדש את הזרם ואינו סוגר את מה שכבר נפתח בו.
   const picked = JSON.stringify({ ...place, ...CLOSED, at: null });
@@ -202,7 +206,9 @@ export default function RealityTreasury2029({ page = false }) {
   const back = useRef(null);
   back.current ??= returnDecision().returning;
   const arrived = useRef(!back.current && treasuryHasFilter2029(asked));
-  const landed = useRef(place.at);
+  const landed = useRef(place.at || place.doc), opener = useRef(null), chosenBy = useRef(picked);
+  // בחירה חדשה היא זרם חדש: ההגעה הראשונה כבר אינה קובעת מאיפה הוא מתחיל
+  if (chosenBy.current !== picked) { chosenBy.current = picked; landed.current = null; }
   const [state, setState] = useState({ status: "idle" });
   const [near, setNear] = useState(page);
   const [retry, setRetry] = useState(0);
@@ -224,6 +230,8 @@ export default function RealityTreasury2029({ page = false }) {
     let alive = true;
     setState((s) => (s.status === "ready" ? s : { status: "loading" }));
     loadTreasury2029({ client: getPublicResearchClient(), readOverview: getGalleriesOverview })
+      // תובנת ההדגמה של הפריוויו עומדת בין התיעודים רק אצל מי שפרסם אותה בדפדפן שלו; בחבילת שחרור הקוד הזה אינו קיים
+      .then(async (data) => (RESEARCHER_HALLS_REVIEW ? { ...data, docs: await import("../../lib/research/insightDemo2029.js").then((m) => m.openInsightCase2029().then(() => m.withInsightDemo2029(data.docs))) } : data))
       .then((data) => { if (alive) setState({ status: "ready", ...data }); })
       .catch(() => { if (alive) setState({ status: "failed" }); });
     return () => { alive = false; };
@@ -262,10 +270,15 @@ export default function RealityTreasury2029({ page = false }) {
   useEffect(() => {
     const was = lastOpen.current;
     lastOpen.current = place.doc;
-    if (!was || place.doc) return;
-    const link = document.getElementById(`treasury-open-${was}`);
-    link?.focus({ preventScroll: true });
-    (link || host.current)?.scrollIntoView({ block: link ? "center" : "start", behavior: "instant" });
+    if (!was || place.doc) return undefined;
+    // תיעוד שנפתח מתוך אירוע אחר ואינו עומד בזרם שעל המסך: חוזרים אל האירוע שממנו יצאו
+    const find = () => document.getElementById(`treasury-open-${was}`) || (opener.current && document.getElementById(`treasury-open-${opener.current}`));
+    const land = (link) => { link?.focus({ preventScroll: true }); (link || host.current)?.scrollIntoView({ block: link ? "center" : "start", behavior: "instant" }); };
+    if (find()) { land(find()); return undefined; }
+    // תיעוד שנפתח ישירות מכתובת: הזרם עולה רק אחרי הסגירה, ולכן ממתינים לתמונה שלו
+    land(null);
+    let left = 60, frame = requestAnimationFrame(function seek() { const link = find(); if (link) land(link); else if (left--) frame = requestAnimationFrame(seek); });
+    return () => cancelAnimationFrame(frame);
   }, [place.doc]);
   const inSet = useMemo(() => (ready && filters.set ? [["יחד", { family: null, meet: null }], ...TREASURY_SETS_2029.find((t) => t.key === filters.set).bases.map((base) => [String(base), { family: base, meet: null }]), ["נפגשים", { family: null, meet: true }]]
     .map(([name, patch]) => ({ name, patch, count: filterTreasury2029(state.docs, { ...filters, ...patch }, state).items.length, on: filters.family === patch.family && filters.meet === Boolean(patch.meet) })) : []), [ready, state, filters]);
@@ -278,21 +291,25 @@ export default function RealityTreasury2029({ page = false }) {
 
   const openDoc = ready && place.doc ? state.docs.find((doc) => doc.ids.includes(place.doc)) || null : null;
   // מספר שנפתח מתוך תיעוד: המקור נכנס להקשר המחקר הקיים, והכתובת זוכרת את התיעוד. כך סגירה, חזרה וקישור מגיעים בדיוק אליו.
+  const occurrenceId = openDoc ? place.doc : place.at || landed.current;
   const origin = (doc) => ({ value }) => {
-    const href = hrefFor({ at: doc.id }), context = treasuryResearchContext2029(doc, { value }, { href });
+    const at = doc.ids.includes(occurrenceId) ? occurrenceId : doc.id;
+    const href = hrefFor({ at }), context = treasuryResearchContext2029(doc, { value }, { href, occurrenceId: at });
     research.updateResearchContext?.((current) => ({ ...context,
       returnTo: { href, label: "חזרה לתיעוד", subject: current?.subject, selection: current?.selection, lens: current?.lens, dimensions: current?.dimensions, journey: current?.journey } }));
-    if (!doc.ids.includes(place.at)) change({ at: doc.id });
+    if (place.at !== at) change({ at });
     return { locator: context.selection.locator, source: context.selection.sourceRef, sourceLabel: context.subject.label };
   };
   const stage = {
-    openId: openDoc?.id || null,
+    openId: openDoc?.id || null, occurrenceId,
+    landed: landed.current,
+    docs: state?.docs, // כל התיעודים, גם מה שמחוץ לבחירה: הקבוצה והגלריה של תמונה אינן משתנות עם הסינון
     origin,
     keeps: (doc) => doc.id === openDoc?.id || doc.ids.includes(landed.current), // תיעוד שהגיעו אליו בכתובת מוצג גם כשהוא מעבר לקבוצה הראשונה
-    open: (id) => change({ doc: id, focus: null }, { push: true }),
+    open: (id) => { if (!place.doc) opener.current = document.activeElement?.closest?.("[data-event]")?.dataset.event || null; change({ doc: id, focus: null }, { push: true }); },
     render: (doc, face) => (
       <Suspense key={doc.id} fallback={<div className="tr29-stage" aria-busy="true"><p className="r29-status" role="status">פותח את התיעוד…</p></div>}>
-        <Stage doc={doc} face={face} focus={place.focus} state={state} hrefFor={hrefFor}
+        <Stage doc={doc} face={face} focus={place.focus} state={state} stage={stage} hrefFor={hrefFor}
           onFocus={(focus) => change({ focus })} onClose={() => change(CLOSED)} />
       </Suspense>
     ),
@@ -347,7 +364,7 @@ export default function RealityTreasury2029({ page = false }) {
   const paths = ready && (
     <footer className="tr29-more-paths">
       {page && <RealityStreamFollow2029 source="reality_treasury_2029" />}
-      {gate.topics.length > 0 && <p><b>טופיקים</b>{gate.topics.map((t) => <Link key={t.slug} to={`/topic/${t.slug}`}>{t.title}</Link>)}</p>}
+      {gate.topics.length > 0 && <p><b>טופיקים</b>{gate.topics.map((t) => <Link key={t.slug} to={`/topic/${t.slug}`}>{arrowsInOrder2029(t.title)}</Link>)}</p>}
       <p><b>גלריות</b>{gate.galleries.slice(0, 8).map((g) => <Link key={g.wp} to={gallerySourceHref2029(g.wp)}>{g.name}</Link>)}<Link to="/gallery">כל הגלריות</Link></p>
     </footer>
   );
@@ -363,7 +380,7 @@ export default function RealityTreasury2029({ page = false }) {
     <section ref={host} className="r29 tr29" id="treasury" data-world-return-pending={state.status === "loading" ? "treasury" : undefined} data-look="book" data-view={inRiver ? "river" : "years"} aria-label="ספר המציאות">
       {status || <Suspense fallback={<p className="r29-status tr29-status" role="status">פותח את האולם…</p>}>
         <Palace state={state} filters={filters} chosenFilters={asked} place={place} result={result} count={(patch) => read({ ...patch, mode: patch.mode || "or" }).items.length} topics={topics} title={title} change={change} hrefFor={hrefFor}
-          stage={stage} openDoc={openDoc} openFilters={() => setFiltering(true)} advanced={advanced} medal={medal} gates={gates} river={river} records={records} within={within} wall={filters.view === "years" ? years() : null} />
+          stage={stage} openDoc={openDoc} openFilters={() => setFiltering(true)} advanced={advanced} medal={medal} gates={gates} river={river} records={records} within={within} wall={filters.view === "years" ? years() : null} years={() => treasuryYears2029(read({ year: null }).items)} />
       </Suspense>}
       {paths}
       {sheet}

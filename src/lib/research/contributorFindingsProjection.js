@@ -679,7 +679,7 @@ export async function uniqueContributorAliases(client, contributor, aliases) {
 }
 
 async function fetchResearchObjects(client, contributorId, aliases, sourceRef = null, { promotedOnly = false } = {}) {
-  const fields = "id,created_at,kind,statement,terms,value,relates,source,source_ref,contributor,confidence,engine_verified,engine_detail,evidence,status,promoted_node_id,parent_id,meta,privacy_scope";
+  const fields = "id,created_at,kind,statement,terms,value,relates,source,source_ref,contributor,confidence,engine_verified,engine_detail,evidence,status,promoted_node_id,parent_id,meta,privacy_scope,source_contributor_id";
   const contributorFilter = [
     `source_contributor_id.eq.${clean(contributorId)}`,
     aliases.length ? `contributor.in.(${aliases.map(postgrestQuoted).join(",")})` : null,
@@ -704,6 +704,24 @@ async function fetchResearchObjects(client, contributorId, aliases, sourceRef = 
     concurrency: exactSourceRef ? 1 : 4,
   }));
   return { rows: result.rows, total: result.total, truncated: result.truncated };
+}
+
+// One page of a contributor's public findings, newest first, by the same identity rule as the projection above. The page opens with the findings
+// already placed in the tree; a reader who asks for the findings gets them all, a page at a time.
+export const CONTRIBUTOR_FINDINGS_PAGE = 60;
+export async function fetchContributorFindingsPage(contributor, { client = getPublicResearchClient(), offset = 0 } = {}) {
+  if (!contributor?.id || !Number.isSafeInteger(offset) || offset < 0) throw new Error("contributor_findings_page_identity_required");
+  const aliases = contributor.id === ZVI_SOURCE_CONTRIBUTOR_ID ? [] : await uniqueContributorAliases(client, contributor,
+    [contributor.display_name, ...(Array.isArray(contributor.wa_names) ? contributor.wa_names : [])]);
+  const filter = [`source_contributor_id.eq.${clean(contributor.id)}`,
+    aliases.length ? `contributor.in.(${aliases.map(postgrestQuoted).join(",")})` : null].filter(Boolean).join(",");
+  const result = await readContributorResearchView((view) => client.from(view)
+    .select("id,created_at,kind,statement,value,status,source_ref,contributor,source_contributor_id,engine_detail,meta,privacy_scope", offset ? undefined : { count: "exact" })
+    .or(filter).order("created_at", { ascending: false }).order("id", { ascending: false })
+    .range(offset, offset + CONTRIBUTOR_FINDINGS_PAGE - 1));
+  if (result.error) throw result.error;
+  const rows = Array.isArray(result.data) ? result.data : [];
+  return { rows, total: Number.isSafeInteger(result.count) ? result.count : null, next: offset + rows.length, complete: rows.length < CONTRIBUTOR_FINDINGS_PAGE };
 }
 
 // limit: the first screen reads only the newest rows; the rest is read on demand by the same reader without a limit.

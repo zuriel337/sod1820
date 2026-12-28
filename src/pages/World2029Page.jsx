@@ -1,3 +1,6 @@
+import WorldResearchActions2029 from "../components/research/WorldResearchActions2029.jsx";
+import { findingTarget } from "../lib/research/worldReaderActions2029.js";
+import { useFeatureState, useLiveLocks } from "../lib/featureState.js";
 import { OWNER_REVIEW } from "../lib/publicLaunch2029.js";
 import { verseIdentity } from "../lib/research/tanakhVerseIdentity.js";
 import { numberWorldHref } from "../lib/research/numberWorldMaterial2029.js";
@@ -100,6 +103,26 @@ const WorldAllResearchTable = React.lazy(() => import("../components/research/Wo
 const WorldTzviConvergenceDrafts2029 = import.meta.env.VITE_WORLD_DRAFTS_REVIEW === "true"
   ? React.lazy(() => import("../components/research/WorldTzviConvergenceDrafts2029.jsx")) : null;
 const WorldStructuredFinding2029 = React.lazy(() => import("../components/research/WorldStructuredFinding2029.jsx"));
+// Use the Hall's live registry. A wing with no admitted room has no link.
+const WorldRoomLinks = React.lazy(async () => {
+  const { openWings, portalHref } = await import("../components/heichal/royal20/destinations.js");
+  return { default: props => <AdmittedRoomLinks {...props} openWings={openWings} portalHref={portalHref} /> };
+});
+
+function AdmittedRoomLinks({ kind, openWings, portalHref }) {
+  const flags = useLiveLocks();
+  const hall = useFeatureState("lock_heichal", { requireFlag: true, readPublic: true });
+  const { isAdmin, loading } = useAuth();
+  const wings = isAdmin && !loading && !hall.loading && !hall.blocked ? openWings(flags) : [];
+  const languages = kind === WORLD_KNOWLEDGE_KIND.LANGUAGES;
+  if (!languages && !wings.length) return null;
+  return <nav className="r29-btn-group" aria-label="המשך קריאה ומחקר">
+    {languages ? <Link className="r29-btn is-quiet" to="/languages">מאמרי שבילי שפה</Link> : null}
+    {wings.map(wing => <Link key={wing.id} className="r29-btn is-quiet" to={portalHref(wing, "/heichal", flags)}>
+      {wing.title}</Link>)}
+  </nav>;
+}
+
 const WorldKnowledgeTypes2029 = React.lazy(() => import("../components/research/WorldKnowledgeTypes2029.jsx"));
 const WorldNavigationInventory2029 = React.lazy(() => import("../components/research/WorldNavigationInventory2029.jsx"));
 const WorldPublicFindingList = React.lazy(() => import("../components/research/WorldZviApprovedFindings2029.jsx"));
@@ -804,6 +827,7 @@ export function PublicWorldFindingFocus({ finding, context, shell }) {
             aria-expanded={followOpen} aria-controls={`${findingAnchor}-follow`} onClick={() => setFollowOpen(!followOpen)}>
             <BellGlyph size={18} /><span>מעקב</span>
           </button> : null}
+          <WorldResearchActions2029 stationOnly className="r29-btn is-quiet" target={findingTarget(finding)} />
           {canResearch ? <button type="button" className="r29-btn is-quiet" aria-label={inResearch ? "במחקר" : "הוסף למחקר"}
             title={inResearch ? "במחקר" : "הוסף למחקר"} aria-pressed={Boolean(inResearch)} disabled={inResearch} onClick={add}>
             <NavigationIcon2029 name="research" size={18} /><span>{inResearch ? "במחקר" : "הוסף למחקר"}</span>
@@ -1555,6 +1579,7 @@ function LiveWorldLanding({ research, shell, context }) {
     </> : null}
 
     {activeView === WORLD_LANDING_VIEW.EXPLORE ? <React.Suspense fallback={<NativeStateSection><FrameState kind="loading" title="פותח את סוגי הידע">סוג הידע נטען.</FrameState></NativeStateSection>}>
+      {PUBLIC_READING_RELEASE ? <WorldRoomLinks kind={knowledgeKind} /> : null}
       <WorldKnowledgeTypes2029 kind={knowledgeKind} />
     </React.Suspense> : null}
 

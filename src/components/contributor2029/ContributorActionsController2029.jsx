@@ -13,7 +13,8 @@ import { ContributorOverview2029, ContributorStudio2029, ContributorActionRow202
 
 // This controller only wires the existing public reader, subscription, inbox and private workspace.
 // Presentation belongs to the controlled Claude components above; no new account/content store.
-export default function ContributorActionsController2029({ view, onPublicData, excludedStudioIds }) {
+// `children`, when it is a function, receives the same pieces one by one and places them itself (the one tree); nothing about what they do or when they appear changes.
+export default function ContributorActionsController2029({ view, onPublicData, excludedStudioIds, children = null }) {
   const { user, loading, isAdmin } = useAuth();
   const actionsLocked = publicLaunchActionsLocked(isAdmin);
   const shell = use2029Shell();
@@ -81,28 +82,39 @@ export default function ContributorActionsController2029({ view, onPublicData, e
     } } } : current);
     setMore("idle");
   }
+  const shareUrl = `${typeof window === "undefined" ? "https://sod1820.co.il" : window.location.origin}${view.canonicalHref}`;
+  const canFollow = Boolean(caps.followTopic && !caps.owner), openMessage = () => setDialog({ scope, open: true, state: "idle" });
+  const loginHref = `/login?returnTo=${encodeURIComponent(view.canonicalHref)}`, needsLogin = caps.message === "login_required" || caps.state === "login_required";
+  const notes = <>
+    {actionsLocked ? <p className="pc-reason" role="note">הפרסומים הציבוריים פתוחים לקריאה. הודעות ועריכת החשבון עדיין אינם זמינים בגרסה זו.</p> : null}
+    {caps.state === "unavailable" ? <p className="pc-reason" role="status">פעולות הכותב אינן זמינות כרגע.</p> : null}
+  </>;
+  const sent = modal.state === "sent" ? <a className="pc-open" href={writerPersonalHref("messages", { writer: key, returnTo: view.canonicalHref })}>להמשך השיחה בתיבה שלי</a> : null;
+  const studio = data.state === "ready" ? <>
+    <ContributorStudio2029 items={data.studio.items.filter((item) => !excludedStudioIds?.has(item.id))} available={data.studio.available} />
+    {data.studio.hasMore ? <button className="pc-more" type="button" disabled={more === "loading"} onClick={loadMore}>{more === "loading" ? "טוען חומרים…" : "עוד מהסטודיו של הכותב"}</button> : null}
+    {more === "error" ? <p className="pc-notice" role="status">לא ניתן לטעון חומרים נוספים כרגע. אפשר לנסות שוב.</p> : null}
+  </> : null;
+  const messageDialog = <ContributorMessageDialog2029 key={scope} open={modal.open} state={modal.state} writerName={view.profile.name} onSubmit={send}
+    onClose={() => { if (modal.state !== "sending") setDialog({ scope, open: false, state: "idle" }); }} />;
+  const follow = canFollow ? <WatchButton key={caps.followTopic} topic={caps.followTopic} source="writer-2029" variant="2029" label={`מעקב אחרי ${view.profile.name}`}
+    explainer="עדכונים על פרסומים חדשים של הכותב. ערוצי ההתראה נבחרים בנפרד." noPush /> : null;
+  if (typeof children === "function") return children({ overview: <ContributorOverview2029 overview={data} />, follow, notes, sent, studio, dialog: messageDialog, shareUrl, message: caps.message === "ready" ? { open: openMessage } : needsLogin ? { href: loginHref } : null,
+    noMailbox: caps.message === "unavailable", owner: caps.owner ? { edit: personalHref("page-editor"), messages: personalHref("messages") } : null });
   return <>
     <ContributorOverview2029 overview={data} />
     <ContributorActionRow2029>
-      {caps.followTopic && !caps.owner ? <WatchButton key={caps.followTopic} topic={caps.followTopic} source="writer-2029" variant="2029" label={`מעקב אחרי ${view.profile.name}`}
-        explainer="עדכונים על פרסומים חדשים של הכותב. ערוצי ההתראה נבחרים בנפרד." noPush /> : null}
-      {caps.message === "ready" ? <button type="button" className="pc-open" onClick={() => setDialog({ scope, open: true, state: "idle" })}>שליחת הודעה לכותב</button>
-        : caps.message === "login_required" || caps.state === "login_required" ? <a className="pc-open" href={`/login?returnTo=${encodeURIComponent(view.canonicalHref)}`}>התחברות לשליחת הודעה</a>
+      {follow}
+      {caps.message === "ready" ? <button type="button" className="pc-open" onClick={openMessage}>שליחת הודעה לכותב</button>
+        : needsLogin ? <a className="pc-open" href={loginHref}>התחברות לשליחת הודעה</a>
           : caps.message === "unavailable" ? <span className="pc-reason">לכותב אין תיבת הודעות מקושרת.</span> : null}
       {caps.owner ? <><a className="pc-open" href={personalHref("page-editor")}>עריכת הדף הציבורי שלי</a><a className="pc-open" href={personalHref("messages")}>תיבת ההודעות שלי</a></> : null}
       <button type="button" className="pc-open" onClick={shell.openWorkspace}>{actor ? "האזור האישי שלי" : "התחברות לאזור האישי"}</button>
-      <ShareActions type="researcher" url={`${typeof window === "undefined" ? "https://sod1820.co.il" : window.location.origin}${view.canonicalHref}`}
+      <ShareActions type="researcher" url={shareUrl}
         title={view.profile.name} image={view.profile.avatar} sourceSurface="public-contributor-2029" force />
     </ContributorActionRow2029>
-    {actionsLocked ? <p className="pc-reason" role="note">הפרסומים הציבוריים פתוחים לקריאה. הודעות ועריכת החשבון עדיין אינם זמינים בגרסה זו.</p> : null}
-    {caps.state === "unavailable" ? <p className="pc-reason" role="status">פעולות הכותב אינן זמינות כרגע.</p> : null}
-    {modal.state === "sent" ? <a className="pc-open" href={writerPersonalHref("messages", { writer: key, returnTo: view.canonicalHref })}>להמשך השיחה בתיבה שלי</a> : null}
-    {data.state === "ready" ? <>
-      <ContributorStudio2029 items={data.studio.items.filter((item) => !excludedStudioIds?.has(item.id))} available={data.studio.available} />
-      {data.studio.hasMore ? <button className="pc-more" type="button" disabled={more === "loading"} onClick={loadMore}>{more === "loading" ? "טוען חומרים…" : "עוד מהסטודיו של הכותב"}</button> : null}
-      {more === "error" ? <p className="pc-notice" role="status">לא ניתן לטעון חומרים נוספים כרגע. אפשר לנסות שוב.</p> : null}
-    </> : null}
-    <ContributorMessageDialog2029 key={scope} open={modal.open} state={modal.state} writerName={view.profile.name} onSubmit={send}
-      onClose={() => { if (modal.state !== "sending") setDialog({ scope, open: false, state: "idle" }); }} />
+    {notes}{sent}
+    {studio}
+    {messageDialog}
   </>;
 }

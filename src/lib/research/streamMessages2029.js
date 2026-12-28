@@ -2,6 +2,7 @@
 // קריאה בלבד של אותו פרסום קיים: בלי העתקה, בלי רישום חדש, בלי חישוב ובלי אימות. פרסום שהוסר, הוסתר או פג תוקפו יוצא מהזרם מעצמו.
 // תמונה בלי טקסט ופרסום בלי גימטריה כתובה אינם נכנסים. הודעות של משתתפים בקבוצות אינן נקראות כאן: להן יש שער אישור משלהן.
 import { stripHtml } from "../format.js";
+import { publicCreditName } from "../publicIdentity.js";
 import { publicStorageMedia } from "../mediaEgressGuard.js";
 import { publicChannelToSystemItem } from "./systemFeedPublicSources2029.js";
 import { redactGroupText } from "./worldGroupSource.js";
@@ -12,8 +13,7 @@ export const STREAM_MESSAGE_CHANNELS_2029 = Object.freeze({ "or-geula": "אור 
 const FIELDS = "id,text,image_url,thumb_url,channel,status,page_only,expires_at,created_at,link_url,credit,seo_title,topics,group_source_intake_public";
 const ISRAEL_DAY = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem", year: "numeric", month: "2-digit", day: "2-digit" });
 
-/** שורה ציבורית -> רמז לזרם, או null. המספרים הם רק אלה שנכתבו בטקסט ליד ביטוי ("גמר = 243"), לפי הסדר שבו נכתבו.
-    words: הודעה שהיא מילים בלבד, לציר ההתגלות. channels: הערוצים הציבוריים שהוא קורא. לזרם עצמו ההתנהגות אינה משתנה. */
+/** שורה ציבורית -> רמז לזרם, או null. המספרים הם רק אלה שנכתבו בטקסט ליד ביטוי ("גמר = 243"), לפי הסדר שבו נכתבו. */
 export function streamMessage2029(row, { now = Date.now(), words = false, channels = STREAM_MESSAGE_CHANNELS_2029 } = {}) {
   const label = channels[row?.channel];
   if (!label || row.group_source_intake_public === true) return null;
@@ -25,7 +25,7 @@ export function streamMessage2029(row, { now = Date.now(), words = false, channe
   const values = [...new Set(descriptionLines2029(text).flatMap((line) => researchTextParts2029(line.text, { sum: line.value != null }))
     .filter((part) => (part.expression || part.phrase) && Number.isSafeInteger(part.value) && part.value > 9).map((part) => part.value))];
   if (!values.length) return null;
-  return { id: row.id, ref: item.sourceRef, url: words ? null : item.mediaHref, thumbUrl: item.thumbUrl || null, text, values, tags: Array.isArray(row.topics) ? row.topics : [], arrived: item.at, day: ISRAEL_DAY.format(new Date(item.at)),
+  return { id: row.id, ref: item.sourceRef, url: words ? null : item.mediaHref, ...(words ? { credit: publicCreditName(row.credit) || null } : {}), thumbUrl: item.thumbUrl || null, text, values, tags: Array.isArray(row.topics) ? row.topics : [], arrived: item.at, day: ISRAEL_DAY.format(new Date(item.at)),
     source: { label, href: item.publication?.href || null } };
 }
 
@@ -36,6 +36,16 @@ export async function readStreamMessages2029(client, { limit = 60, now = Date.no
     .order("created_at", { ascending: false }).order("id").limit(limit);
   if (error || !Array.isArray(data)) throw error || new Error("invalid_response");
   return data.map((row) => streamMessage2029(row, { now })).filter(Boolean);
+}
+
+/** אותן הודעות ציבוריות, בלי תמונה: מקור להמשך תובנה. הן אינן נכנסות לזרם מעצמן, כי זו החלטה שעוד לא התקבלה. */
+export async function readTextMessages2029(client, { limit = 30, now = Date.now() } = {}) {
+  const { data, error } = await client.from("channel_updates").select(FIELDS).in("channel", Object.keys(STREAM_MESSAGE_CHANNELS_2029))
+    .eq("status", "live").eq("page_only", false).eq("group_source_intake_public", false).is("image_url", null).like("text", "%=%")
+    .or(`expires_at.is.null,expires_at.gt.${new Date(now).toISOString()}`)
+    .order("created_at", { ascending: false }).order("id").limit(limit);
+  if (error || !Array.isArray(data)) throw error || new Error("invalid_response");
+  return data.map((row) => streamMessage2029(row, { now, words: true })).filter(Boolean);
 }
 
 // אותו רמז שכבר נשמר בזרם (אותו קובץ, או אותו טקסט) נשאר תיעוד אחד

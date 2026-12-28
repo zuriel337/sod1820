@@ -1,3 +1,5 @@
+import { messageTarget } from "../../lib/research/worldReaderActions2029.js";
+import WorldResearchActions2029 from "./WorldResearchActions2029.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../../lib/AuthContext.jsx";
@@ -89,6 +91,7 @@ function WorldExactSourcePage2029() {
     <header className="sod29-section-head"><h2>הודעת המקור</h2></header>
     <div className="sod29-actions">
       <WorldExactReturn2029 href={returnTo} />
+      {source?.ref === ref && result?.state === "ready" ? <WorldResearchActions2029 target={messageTarget(ref, result)} /> : null}
       <Link className="sod29-action" to="/world?view=sources">מקורות בעולם</Link>
     </div>
     {!href ? <p role="status">מזהה המקור אינו תקין.</p> : !records ? <p role="status">פותח את ההודעה לפי המזהה שלה…</p> : null}

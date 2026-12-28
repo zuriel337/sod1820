@@ -46,14 +46,14 @@ export default function TopicManage2029({ live, view, draft, proposal, save, clo
       <fieldset><legend>נבחרים, סדר ותמונת שער</legend>
         <p className="tl29-note">הראשון ברשימה הוא תמונת השער. הסרה מוציאה את התמונה מהנבחרים בלבד, והיא נשארת בגלריה ובתיעודים.</p>
         <ol className="tl29-order">{view.chosen.map((doc, i) => (
-          <li key={doc.id}><img src={picture(doc, 160)} alt="" loading="lazy" decoding="async" /><span>{topicRecordTitle2029(doc)}</span>
+          <li key={doc.id}>{doc.url && <img src={picture(doc, 160)} alt="" loading="lazy" decoding="async" />}<span>{topicRecordTitle2029(doc)}</span>
             <div>{i === 0 ? <b>תמונת השער</b> : <button type="button" className="r29-btn is-quiet" onClick={() => move(i, 0)}>לשער</button>}
               <button type="button" className="r29-btn is-quiet" disabled={i === 0} aria-label={`להעלות את נבחר ${i + 1}`} onClick={() => move(i, i - 1)}>↑</button>
               <button type="button" className="r29-btn is-quiet" disabled={i === view.chosen.length - 1} aria-label={`להוריד את נבחר ${i + 1}`} onClick={() => move(i, i + 1)}>↓</button>
               <button type="button" className="r29-btn is-quiet" onClick={() => set({ image_ids: ids.filter((_, n) => n !== i) })}>הסרה</button></div></li>
         ))}</ol>
         <button type="button" className="r29-btn" aria-expanded={adding} onClick={() => setAdding(!adding)}>הוספת נבחר</button>
-        {adding && <div className="tl29-add">{others.slice(0, MORE * 3).map((doc) => <button key={doc.id} type="button" className="r29-btn is-quiet" aria-label={`הוספה לנבחרים: ${topicRecordTitle2029(doc)}`} onClick={() => set({ image_ids: [...ids, doc.id] })}><img src={picture(doc, 200)} alt="" loading="lazy" decoding="async" /></button>)}</div>}
+        {adding && <div className="tl29-add">{others.slice(0, MORE * 3).map((doc) => <button key={doc.id} type="button" className="r29-btn is-quiet" aria-label={`הוספה לנבחרים: ${topicRecordTitle2029(doc)}`} onClick={() => set({ image_ids: [...ids, doc.id] })}>{doc.url && <img src={picture(doc, 200)} alt="" loading="lazy" decoding="async" />}</button>)}</div>}
       </fieldset>
 
       <Years view={view} choices={choices} findings={findings} />

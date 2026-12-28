@@ -55,11 +55,10 @@ test("the catalogue reads gematria from the canonical writer reader with keyset 
 test("the public site lets the canonical writer reader through (GET only), and no reader or store was added", () => {
   assert.ok(PUBLIC_READING_GET_RPCS.includes("writer_public_material_v1"));
   const loader = readFileSync(new URL("../src/components/contributor2029/loadPublicContributor2029.js", import.meta.url), "utf8");
-  // The general writer page no longer uses the always-failing Topic reader (it marked every page partial); the source-catalogue
-  // page (tzvi-opoc) does not read Topic availability, so its guard stays as it was.
-  assert.equal(loader.match(/anonymous_topic_reader_unavailable/g)?.length, 1);
+  // One loading path for every writer: no Topic reader that always fails, and no branch on a person's address.
+  assert.doesNotMatch(loader, /anonymous_topic_reader_unavailable|tzvi-opoc/);
   assert.match(loader, /topicsReader: async \(\) => \[\]/);
-  assert.match(loader, /"gematria"\]/);
+  assert.match(loader, /"gematria", "attestedGematria", "reality"\]/);
 });
 
 test("center groups keep the server order: anchors first, then the rest, newest first, nothing dropped", () => {

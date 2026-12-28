@@ -30,6 +30,29 @@ const reading = from('src/pages/PublicContinuity2029Page.jsx', { page: '/or-geul
 const history = from('src/pages/PublicHistory2029Page.jsx', { page: '/timeline' });
 const archive = from('src/pages/PublicArchive2029Page.jsx', { page: '/archive' });
 const findings = from('src/pages/PublishedFindings2029Page.jsx', { page: '/findings' });
+const atHallClock = from('src/components/contributor2029/hall/HallClock2029.jsx', { page: '/contributor/:slug' });
+const atHallFirmamentRiver = from('src/components/contributor2029/hall/HallFirmamentRiver2029.jsx', { page: '/contributor/:slug' });
+const atHallGates = from('src/components/contributor2029/hall/HallGates2029.jsx', { page: '/contributor/:slug' });
+const atHallParts = from('src/components/contributor2029/hall/HallParts2029.jsx', { page: '/contributor/:slug' });
+const atHallRiver = from('src/components/contributor2029/hall/HallRiver2029.jsx', { page: '/contributor/:slug' });
+const atHallScroll = from('src/components/contributor2029/hall/HallScroll2029.jsx', { page: '/contributor/:slug' });
+const atHallSky = from('src/components/contributor2029/hall/HallSky2029.jsx', { page: '/contributor/:slug' });
+const atHallStone = from('src/components/contributor2029/hall/HallStone2029.jsx', { page: '/contributor/:slug' });
+const atWorldSky = from('src/components/contributor2029/hall/WorldSky2029.jsx', { page: '/contributor/:slug' });
+const atContributorTree = from('src/components/contributor2029/tree/ContributorTree2029.jsx', { page: '/contributor/:slug' });
+const atInsightCompare = from('src/components/research/InsightCompare2029.jsx', { page: '/world' });
+const atInsightDesk = from('src/components/research/InsightDesk2029.jsx', { page: '/world' });
+const atInsightLife = from('src/components/research/InsightLife2029.jsx', { page: '/world' });
+const atInsightTracks = from('src/components/research/InsightTracks2029.jsx', { page: '/world' });
+const atInsightTree = from('src/components/research/InsightTree2029.jsx', { page: '/world' });
+const atRealityEvents = from('src/components/research/RealityEvents2029.jsx', { page: '/reality' });
+const atRealityPalace = from('src/components/research/RealityPalace2029.jsx', { page: '/reality' });
+const atRecordContext = from('src/components/research/RecordContext2029.jsx', { page: '/reality' });
+const atRevelation = from('src/components/research/Revelation2029.jsx', { page: '/world' });
+const atPublicContributorPage = from('src/pages/PublicContributor2029Page.jsx', { page: '/contributor/:slug' });
+const worldReader = from('src/components/research/WorldReaderActions2029.jsx', { page: '/world' });
+const worldResearch = from('src/components/research/WorldResearchActions2029.jsx', { page: '/world' });
+const topicWords = from('src/components/research/TopicNumberResearch2029.jsx', { page: '/topic/:slug' });
 const topic = from('src/pages/Topic2029Page.jsx', { page: '/topic/:slug' });
 const hall = from('src/components/heichal/royal20/Hall.jsx', { page: '/heichal' });
 const palace = from('src/components/heichal/royal20/Palace.jsx', { page: '/heichal' });
@@ -173,6 +196,80 @@ export const PAGE_ACTIONS = Object.freeze([
   talk('talk.hide', 'הסתרה', 'הסתרה', { ...many, ...closed }),
 
   // a topic
+  from('src/components/research/WorldEvidence2029.jsx', { page: '/world' })('world.admittedsource', 'בדיקה ופתיחה של נוסח המקור הציבורי', 'בדיקה ופתיחה של נוסח המקור הציבורי', { ...closed, ...many, opens: 'page' }),
+  atHallClock('clock.newer', 'לחדש יותר', 'לחדש יותר', { ...many, ...closed }),
+  atHallClock('clock.older', 'לישן יותר', 'לישן יותר', { ...many, ...closed }),
+  atHallFirmamentRiver('sky.choose', 'בחירת מספר', 'בחירת מספר', { ...many, ...closed }),
+  atHallFirmamentRiver('sky.days', 'לכל הימים', 'לכל הימים', { ...many, ...closed }),
+  atHallFirmamentRiver('sky.more', 'להמשיך במורד הנהר', 'להמשיך במורד הנהר', { ...many, ...closed }),
+  atHallFirmamentRiver('sky.page', 'מעבר בין עמודים', 'מעבר בין עמודים', { ...many, ...closed }),
+  atHallFirmamentRiver('sky.river', 'לנהר המספר', 'לנהר המספר', { ...many, ...closed }),
+  atHallFirmamentRiver('sky.world', 'לצאת אל שמי העולם', 'לצאת אל שמי העולם', { ...many, ...closed }),
+  atHallGates('gates.previous', 'שער אחורה', 'שער אחורה', { ...many, ...closed }),
+  atHallGates('gates.enter', 'כניסה לשער', 'כניסה לשער', { ...many, ...closed }),
+  atHallParts('hall.expand', 'הרחבת הפריט', 'הרחבת הפריט', { ...many, ...closed }),
+  atHallRiver('river.more', 'להמשיך במורד הנהר', 'להמשיך במורד הנהר', { ...many, ...closed }),
+  atHallScroll('scroll.start', 'לתחילת המגילה', 'לתחילת המגילה', { ...many, ...closed }),
+  atHallScroll('scroll.more', 'לפתוח עוד', 'לפתוח עוד', { ...many, ...closed }),
+  atHallSky('sky.leave', 'לצאת אל שמי העולם', 'לצאת אל שמי העולם', { ...many, ...closed }),
+  atHallSky('sky.point', 'בחירת כוכב', 'בחירת כוכב', { ...many, ...closed }),
+  atHallStone('hall.stone', 'בחירת פריט', 'בחירת פריט', { ...many, ...closed }),
+  atWorldSky('sky.back', 'חזרה לחוקר', 'חזרה לחוקר', { ...many, ...closed }),
+  atWorldSky('sky.number', 'בחירת מספר בעולם', 'בחירת מספר בעולם', { ...many, ...closed }),
+  atWorldSky('sky.return', 'חזרה לשמי החוקר', 'חזרה לשמי החוקר', { ...many, ...closed }),
+  atContributorTree('writer.expand', 'פירוט המקור', 'פירוט המקור', many),
+  atContributorTree('writer.about', 'על החוקר', 'על החוקר', many),
+  atContributorTree('writer.message', 'שליחת הודעה', 'שליחת הודעה', { ...many, ...closed }),
+  atContributorTree('writer.search', 'חיפוש בחומרים', 'חיפוש בחומרים', many),
+  atContributorTree('writer.details', 'פרטי החוקר', 'פרטי החוקר', many),
+  atContributorTree('writer.branch', 'לכל הענף', 'לכל הענף', many),
+  atContributorTree('writer.numbers', 'עוד מספרים', 'עוד מספרים', many),
+  atContributorTree('writer.history', 'כל היסטוריית המחקר', 'כל היסטוריית המחקר', many),
+  atContributorTree('writer.all', 'לכל הכתבים', 'לכל הכתבים', many),
+  atContributorTree('writer.latest', 'לחומרים החדשים', 'לחומרים החדשים', many),
+  atInsightCompare('insight.compare', 'בחירת תובנה להשוואה', 'בחירת תובנה להשוואה', { ...many, ...closed }),
+  atInsightDesk('insight.pick', 'בחירת אפשרות', 'בחירת אפשרות', { ...many, ...closed }),
+  atInsightDesk('insight.next', 'המשך', 'המשך', { ...many, ...closed }),
+  atInsightDesk('insight.write', 'כתיבת תובנה', 'כתיבת תובנה', { ...many, ...closed }),
+  atInsightDesk('insight.return', 'חזרה לתובנה', 'חזרה לתובנה', { ...many, ...closed }),
+  atInsightDesk('insight.messages', 'המשך מהודעה שכבר הגיעה', 'המשך מהודעה שכבר הגיעה', { ...many, ...closed }),
+  atInsightDesk('insight.message', 'בחירת הודעה', 'בחירת הודעה', { ...many, ...closed }),
+  atInsightDesk('insight.step', 'בחירת שלב', 'בחירת שלב', { ...many, ...closed }),
+  atInsightLife('insight.words', 'לנוסח', 'לנוסח', { ...many, ...closed }),
+  atInsightLife('insight.hide', 'הסתרת ההדגמה', 'הסתרת ההדגמה', { ...many, ...closed }),
+  atInsightLife('insight.leave', 'לזרם', 'לזרם', { ...many, ...closed }),
+  atInsightLife('insight.edit', 'חזרה לעריכה', 'חזרה לעריכה', { ...many, ...closed }),
+  atInsightLife('insight.paths', 'שני המסלולים', 'שני המסלולים', { ...many, ...closed }),
+  atInsightLife('insight.reset', 'מחיקת ההדגמה', 'מחיקת ההדגמה', { ...many, ...closed }),
+  atInsightTracks('insight.own', 'לתובנה', 'לתובנה', { ...many, ...closed }),
+  atInsightTracks('insight.stream', 'המשך לזרם', 'המשך לזרם', { ...many, ...closed }),
+  atInsightTree('insight.mark', 'לסימון חיבורים', 'לסימון חיבורים', { ...many, ...closed }),
+  atRealityEvents('event.expand', 'הרחבת האירוע', 'הרחבת האירוע', many),
+  atRealityEvents('event.day', 'כל התיעודים מאותו יום', 'כל התיעודים מאותו יום', many),
+  atRealityEvents('event.latest', 'לזרם מהאירוע האחרון', 'לזרם מהאירוע האחרון', many),
+  atRealityEvents('event.more', 'עוד אירועים', 'עוד אירועים', many),
+  atRealityPalace('stream.book', 'תצוגת ספר', 'תצוגת ספר', many),
+  atRecordContext('record.batch', 'כל התמונות בקבוצה', 'כל התמונות בקבוצה', many),
+  atRevelation('axis.suggested', 'החיבורים שהמערכת מציעה', 'החיבורים שהמערכת מציעה', many),
+  atRevelation('axis.related', 'בחירת מפגש נוסף', 'בחירת מפגש נוסף', many),
+  atRevelation('axis.center', 'כאן עומדת התובנה שבלב הציר', 'כאן עומדת התובנה שבלב הציר', many),
+  atRevelation('axis.layout', 'חלופות להשוואה', 'חלופות להשוואה', { ...many, ...closed }),
+  atPublicContributorPage('author.retry', 'ניסיון נוסף לממצאים', 'ניסיון נוסף לממצאים', many),
+  atPublicContributorPage('author.more', 'חומרים נוספים', 'חומרים נוספים', many),
+  atPublicContributorPage('author.reload', 'ניסיון נוסף', 'ניסיון נוסף', many),
+  atPublicContributorPage('author.section', 'בחירת מדור', 'בחירת מדור', many),
+  atPublicContributorPage('author.filter', 'בחירת תחום', 'בחירת תחום', many),
+  atPublicContributorPage('author.all', 'לכל הכתבים', 'לכל הכתבים', many),
+  atPublicContributorPage('author.latest', 'לחומרים החדשים יותר', 'לחומרים החדשים יותר', many),
+  atPublicContributorPage('author.details', 'פירוט החומר', 'פירוט החומר', many),
+  worldReader('world.readerretry', 'טעינה חוזרת של המדורים'),
+  worldReader('world.openfamily', '{family}', '{family}', { ...many, opens: 'page' }),
+  worldReader('world.openreader', '{reader}', '{reader}', { ...many, opens: 'page' }),
+  worldReader('world.openseries', '{series}', '{series}', { ...many, opens: 'page' }),
+  worldResearch('world.addstation', 'הוספת תחנה למסע', 'הוספת תחנה למסע', { ...many, ...closed }),
+
+  topicWords('topic.word', '{expression}', '{expression}', { ...many, opens: 'panel' }),
+  topicWords('topic.wordvalue', '{number}', '{number}', { ...many, opens: 'panel' }),
   topic('topic.number', '{number}', '{number}', { opens: 'page' }),
   topic('topic.raziel', '✦ רזיאל · נעול', '✦ רזיאל · נעול', closed),
   topic('topic.anchor', '{number}', '{number} חיבור נוסף', { ...many, opens: 'page' }),

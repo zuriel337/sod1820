@@ -1,7 +1,7 @@
 // 337 · מה נקרא לציר ההתגלות: ארבעה מקורות ציבוריים יחד, ואחריהם הפוסטים והצפנים שהנושאים המאושרים קראו להם בשם. קריאה בלבד, כאורח, בלי פונקציית מסד חדשה.
 // מקור שלא ענה נאמר בשמו, והציר נפתח עם השאר.
 import { stripHtml } from "../format.js";
-import { REVELATION_CIPHER_COLUMNS_2029 as CIPHER, buildRevelation2029, revelationFocus2029 } from "./revelation2029.js";
+import { REVELATION_CIPHER_COLUMNS_2029 as CIPHER, buildRevelation2029, insightFocus2029, revelationFocus2029 } from "./revelation2029.js";
 import { publicPostOnlyFilter, hasSuppressedPublicPostTag } from "./publicPostBoundary.js";
 
 const PICTURE = "id,gallery_id,wp_gallery_id,image_url,thumb_url,published,min_tier,curator_hidden,occurred_at,stream_at,date_derived:ocr_meta->>date_derived,name,description,ordering,primary_value,all_values,related_values,source,image_type,tags,importance,ocr_text,gallery:galleries(id,name,wp_gallery_id)";
@@ -70,3 +70,19 @@ export function revelationPassages2029(content, focus, limit = 4) {
   return [...new Set(rows)].filter((row) => row.length > 12 && row.length <= 420 && says.some((one) => row.includes(one))).slice(0, limit);
 }
 export const readRevelationPost2029 = async (readRows, id, focus) => { const [row] = await readRows(query("posts", { select: "content", id: `eq.${id}`, or: `(${publicPostOnlyFilter()})`, limit: "1" })); return revelationPassages2029(row?.content, focus); };
+
+/** תובנה אחת במרכז: מה כבר קיים באתר סביב המספרים, הביטויים והיום שלה. הכול נקרא מהרשומות עצמן, ורק קשרים שהוצעו במפורש מצטרפים בשמם. */
+export async function readRevelationInsight2029(readRows, kase, { stage = () => {} } = {}) {
+  const focus = insightFocus2029(kase), { numbers, codes } = focus, missing = [], safe = (name, path) => readRows(path).catch((error) => { if (error?.name === "AbortError") throw error; missing.push(name); return []; });
+  const near = (kase.near || []).map((one) => one.id), ids = (kind) => near.filter((id) => id.startsWith(`${kind}-`)).map((id) => id.slice(kind.length + 1)), quoted = (list) => list.map((one) => `"${one}"`).join(",");
+  const week = (days) => new Date(Date.parse(`${kase.event.iso}T12:00:00Z`) + days * 864e5).toISOString(), any = (parts) => `(${parts.filter(Boolean).join(",")})`;
+  stage("מחפש מה כבר קיים סביב המספרים, הביטויים והיום של התובנה");
+  const [cards, pictures, ciphers, messages, posts] = await Promise.all([
+    safe("הנושאים", query("topic_cards_public", { select: "id,slug,title,subtitle,numbers,findings,image_ids,status,created_by,approved_at", status: "eq.approved", or: any([`numbers.cs.{${numbers.join(",")}}`, ids("topic").length && `slug.in.(${quoted(ids("topic"))})`]) })),
+    safe("התיעודים", query("gallery_images", { select: PICTURE, published: "eq.1", min_tier: "eq.0", curator_hidden: "not.is.true", and: `(or${any([`primary_value.in.(${numbers.join(",")})`, ...numbers.map((n) => `all_values.cs.{${n}}`), ...codes.map((code) => like("name", code))])},${SHOWN})`, limit: "80" })),
+    codes.length ? safe("הצפנים", ciphersOf({ search_term: `in.(${quoted(codes)})` })) : [],
+    safe("ההודעות", query("channel_updates", { select: MESSAGE, status: "eq.live", page_only: "eq.false", group_source_intake_public: "eq.false", limit: "30", or: any([...numbers.map((n) => like("text", n)), ...codes.map((code) => like("text", code)), kase.event && `and(${like("text", focus.day.text)},created_at.gte.${week(-7)},created_at.lte.${week(7)})`]) })),
+    safe("הפוסטים", query("posts", { select: POST, limit: "30", and: `(or(${[...numbers.map((n) => like("title", n)), ...codes.map((code) => like("title", code)), ids("post").length && `id.in.(${ids("post").join(",")})`].filter(Boolean).join(",")}),or(${publicPostOnlyFilter()}))` })),
+  ]);
+  return { ...buildRevelation2029({ insight: kase, cards, pictures, posts: cleanPosts(posts), ciphers, messages }), missing };
+}

@@ -18,7 +18,7 @@ import { verseIdentity } from "./tanakhVerseIdentity.js";
 import { MATRIX_IMAGE_FIELDS } from "../elsMatrixImage.js";
 import { fetchPublicWorldMediaPage } from "./entityHubProjection.js";
 import { fetchContentSeriesMembers2029 } from "./contentSeries2029Projection.js";
-import { fetchPublicVideo2029, publicVideoSourceQuery2029 } from "./publicVideo2029Reading.js";
+import { fetchPublicVideo2029, readPublicVideoRows2029, publicVideoSourceQuery2029 } from "./publicVideo2029Reading.js";
 import { publicNowMediaHref } from "./systemFeedPublicSources2029.js";
 import { describeMessageLink } from "../community/messageLinks.js";
 import { worldPreviewMaterialExclusion } from "./worldPreviewMaterialScope.js";
@@ -46,7 +46,7 @@ export const actions = {
 
 // Reuse the public video reader's identity and source checks. Read just the
 // current page's origin rows, once per source family, as in the sitemap reader.
-async function videoCards(client, assets, signal) {
+export async function videoCards(client, assets, signal, readAlias = readPublicVideoRows2029) {
   const now = Date.now(), sources = new Map(), failed = new Set();
   await Promise.all([...new Set(assets.map(r => r.primary_source_type))].map(async kind => {
     const ids = assets.filter(r => r.primary_source_type === kind).map(r => r.primary_source_id)
@@ -72,13 +72,29 @@ async function videoCards(client, assets, signal) {
   }));
   return async row => {
     const id = row.public_id;
-    if (failed.has(row.primary_source_type)) return { id, retry:true, gap:"קריאת מקור הסרטון נכשלה זמנית" };
-    const result = await fetchPublicVideo2029(id,{ signal, now, readRows: async (table,params) => {
-      if (table === "video_media_assets_v1") return [row];
-      return [sources.get(table)?.get(params.id.slice(3))].filter(Boolean);
-    }});
+    const retry = { id, retry:true, gap:"קריאת מקור הסרטון נכשלה זמנית" };
     const unavailable = { id, gap: "מקור הסרטון אינו זמין בעולם" };
+    // Only the public reader resolves aliases. If it asks for a different
+    // asset, re-admit the destination and its source, never the alias media.
+    let redirected = false, result;
+    try {
+      result = await fetchPublicVideo2029(id, { signal, now, readRows: async (table, params, options) => {
+        if (table === "video_media_assets_v1" && params.public_id !== "eq." + id) redirected = true;
+        if (redirected) return readAlias(table, params, options);
+        if (table === "video_media_assets_v1") return [row];
+        return [sources.get(table)?.get(params.id.slice(3))].filter(Boolean);
+      }});
+    } catch (error) {
+      if (!redirected || signal?.aborted || error?.name === "AbortError") throw error;
+      return retry;
+    }
+    if (!redirected && failed.has(row.primary_source_type)) return retry;
     if (!result) return unavailable;
+    if (redirected) {
+      if (!result.redirectHref) return unavailable;
+      return { id, title: cleanTitle(result.title), href: result.redirectHref,
+        action: "לפוסט עם הסרטון", note: "הפניה מהכתובת המקורית" };
+    }
     if (row.primary_source_type === "channel_update" && !result.worldSourceRef) {
       // The channel owns this video. Reuse its exact reader on the already admitted
       // source row. Only the exit link belongs here, never a World copy or player.

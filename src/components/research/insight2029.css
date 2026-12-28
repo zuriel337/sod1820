@@ -1,0 +1,136 @@
+/* 337 · תובנה: המילים הן היצירה. צבעים, גופנים ותנועה מהתפקידים הקיימים בלבד; בלי קופסאות, הזהב הוא קו, דיו ופעולה (עיצוב V2 §14.17–14.18). */
+.in29-leaf{display:block;box-sizing:border-box;width:100%;padding:22px 14px;text-align:center;color:var(--s29-ink);font:400 16px/1.75 var(--s29-font-body);
+  background:linear-gradient(90deg,transparent,var(--r29-gold) 22% 78%,transparent) top/100% 1px no-repeat,linear-gradient(90deg,transparent,var(--r29-gold) 22% 78%,transparent) bottom/100% 1px no-repeat,
+    radial-gradient(70% 60% at 50% 40%,color-mix(in oklab,var(--r29-sapphire) 16%,transparent),transparent)}
+.in29-leaf>*{display:block;margin:0 auto;max-width:44ch;text-wrap:pretty}
+.in29-leaf>p+p{margin-top:.9em}
+.in29-leaf[data-size="open"]{padding:30px 6px;font-size:clamp(19px,2.1vw,24px);line-height:1.85}
+.in29-leaf[data-size="open"] p:has(.rn29){line-height:2}
+.in29-leaf .rn29.gem-value-hit{padding-inline:0}
+.in29-leaf ins{text-decoration:none;color:var(--r29-gold-ink);border-bottom:1px solid var(--r29-gold)}
+.in29-thumb{display:grid;place-items:center;width:100%;height:100%;min-height:48px;font:700 20px/1 var(--s29-font-numeric);color:var(--r29-gold-ink);background:radial-gradient(circle,color-mix(in oklab,var(--r29-sapphire) 46%,transparent),transparent 72%)}
+
+.in29{--in29-line:color-mix(in srgb,var(--r29-gold) 46%,transparent);display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;gap:26px;box-sizing:border-box;width:min(100%,760px);min-height:78svh;margin:0 auto;padding:18px 0 30px;text-align:center}
+.in29 h2{margin:0;font:700 clamp(28px,4vw,40px)/1.2 var(--s29-font-ui);color:var(--r29-gold-ink);scroll-margin-top:calc(var(--s29-header-height,64px) + 12px)}
+.in29.in29 h2:is(:focus,:focus-visible){outline:0}
+.in29 h4{margin:0 0 6px;font:700 19px/1.4 var(--s29-font-ui);color:var(--r29-gold-ink)}
+.in29 p:where(:not(.in29-leaf>p)){margin-block:0}
+.in29 nav{width:100%}
+.in29-quiet{max-width:46ch;margin:0 auto;font-size:15px;line-height:1.6;color:var(--s29-muted)}
+.in29-say{max-width:44ch;font-size:17px;line-height:1.7}
+.in29 a{color:var(--s29-accent-text)}
+
+/* חמישה צעדים על חוט זהב אחד */
+.in29-steps{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0;padding:0;list-style:none}
+.in29-steps::before{content:"";position:absolute;inset:12px 10% auto;height:1px;background:var(--in29-line)}
+.in29-steps button{position:relative;display:grid;justify-items:center;gap:8px;width:100%;min-height:56px;padding:4px 0 0;border:0;background:none;color:var(--s29-muted);font:600 15px/1.2 var(--s29-font-ui);cursor:pointer}
+.in29-steps i{box-sizing:border-box;width:17px;height:17px;border-radius:50%;border:1px solid var(--r29-gold);background:var(--s29-page)}
+.in29-steps button[aria-current]{color:var(--r29-gold-ink)}
+.in29-steps button[aria-current] i{background:radial-gradient(circle at 50% 32%,color-mix(in oklab,var(--r29-gold) 70%,var(--r29-shine)),var(--r29-gold));box-shadow:0 0 18px color-mix(in srgb,var(--r29-gold) 60%,transparent)}
+
+.in29-part{display:grid;justify-items:center;gap:4px;width:100%}
+.in29-pick{display:inline-grid;grid-template-columns:22px minmax(0,auto);align-items:center;gap:4px 12px;min-height:48px;max-width:min(100%,54ch);padding:8px 6px;border:0;background:none;color:var(--s29-ink);font:500 17px/1.5 var(--s29-font-ui);text-align:center;cursor:pointer}
+.in29-pick i{position:relative;box-sizing:border-box;width:22px;height:22px;border:1.5px solid var(--r29-gold);border-radius:6px}
+.in29-pick[role=radio] i{border-radius:50%}
+.in29-pick[aria-checked=true] i::after{content:"";position:absolute;inset:4px;border-radius:inherit;background:var(--r29-gold)}
+.in29-pick[aria-checked=true]>span{color:var(--r29-gold-ink)}
+.in29-pick small{display:block;font-size:15px;font-weight:400;color:var(--s29-muted)}
+.in29-eq{display:block;font:700 17px/1.5 var(--s29-font-numeric);color:var(--r29-gold-ink)}
+.in29-row{display:flex;flex-wrap:wrap;justify-content:center;gap:0 14px}
+.in29-offer{display:grid;justify-items:center}
+.in29-offer>a{display:inline-flex;align-items:center;min-height:44px;font-size:15px}
+.in29-date{width:min(100%,340px)}
+.in29-write{display:grid;gap:8px;width:100%}
+.in29-write span{color:var(--s29-muted);font-size:15px}
+.in29-write textarea{box-sizing:border-box;width:100%;padding:16px;border:0;border-block:1px solid var(--in29-line);background:color-mix(in oklab,var(--r29-sapphire) 10%,transparent);color:var(--s29-ink);font:400 19px/1.75 var(--s29-font-body);text-align:center;resize:vertical}
+
+.in29-doors{display:flex;flex-wrap:wrap;justify-content:center;gap:0 22px}
+.in29-doors>*{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0;border:0;background:none;color:var(--s29-accent-text);font:600 16px/1.3 var(--s29-font-ui);text-decoration:none;cursor:pointer}
+.in29-doors>*:hover{text-decoration:underline}
+.in29-from{display:grid;width:100%}
+.in29-from button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;gap:12px;min-height:52px;padding:8px 4px;border:0;border-bottom:1px solid color-mix(in srgb,var(--r29-gold) 22%,transparent);background:none;color:var(--s29-ink);font:500 16px/1.5 var(--s29-font-ui);text-align:start;cursor:pointer}
+.in29-from b{font:700 20px/1 var(--s29-font-numeric);color:var(--r29-gold-ink)}
+.in29-from span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.in29-from small{color:var(--s29-muted);font-size:14px}
+.in29 ul,.in29 ol,.in29 dl{margin:0;padding:0;list-style:none}
+.in29-sums{display:grid;gap:4px;font-size:18px}
+.in29-sums li{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 10px;min-height:44px}
+.in29-sums [data-gem-operand="value"]{font:700 22px/1 var(--s29-font-numeric);color:var(--r29-gold-ink)}
+.in29-places{display:grid;gap:4px;font-size:17px;line-height:1.7}
+
+/* הפעולה הראשית נשארת ליד האגודל בטלפון */
+.in29 .in29-next{position:sticky;z-index:4;bottom:calc(var(--s29-island-clearance,104px) + env(safe-area-inset-bottom,0px));display:grid;justify-items:center;gap:6px;width:100%;padding-top:20px;pointer-events:none}
+.in29-next::before{content:"";position:absolute;z-index:-1;inset:-14px -8px calc(-1*(var(--s29-island-clearance,104px)));background:var(--ws-sheet,var(--s29-page));-webkit-mask-image:linear-gradient(transparent,#000 46%);mask-image:linear-gradient(transparent,#000 46%)}
+.in29-next>*{pointer-events:auto}
+.in29-next .r29-btn{min-width:min(100%,260px);min-height:52px;font-size:18px}
+.in29-next small{padding:2px 12px;font-size:14px;color:var(--s29-ink);background:color-mix(in oklab,var(--s29-page) 82%,transparent);border-radius:999px}
+
+.in29-ticker{display:grid;gap:8px;width:100%}
+.in29-ticker>.dt29-strip{width:100%;box-sizing:border-box}
+@media (max-width:599px){.in29-ticker>.dt29-strip{width:auto;margin-inline:calc(50% - 50vw + 15px)}}
+.in29-layer{display:grid;justify-items:center;gap:6px;width:100%;text-align:center}
+.in29-layer h4,.in29-layer p,.in29-layer ul{margin:0}
+.in29-layer h4{font:700 18px/1.4 var(--s29-font-ui);color:var(--r29-gold-ink)}
+.in29-layer ul{display:grid;gap:14px;padding:6px 0 0;list-style:none}
+.in29-layer li{font-size:17px;line-height:1.6}
+.in29-layer li>a{display:inline-flex;align-items:center;min-height:44px}
+.in29-layer li small{display:block;color:var(--s29-muted);font-size:15px}
+.in29-lay{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:center;gap:0 8px}
+.in29-when{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 34px}
+.in29-when dt{font-size:15px;color:var(--s29-muted)}
+.in29-when dd{margin:0;font-size:17px}
+.in29-need{width:100%;font-size:16px;line-height:1.7}
+.in29-need summary{display:inline-flex;align-items:center;min-height:44px;color:var(--s29-accent-text);font-weight:600;cursor:pointer}
+.in29-need li{max-width:52ch;margin:0 auto 10px}
+.in29 :is(button,summary,a):focus-visible{outline:2px solid var(--s29-focus-ring,var(--s29-accent));outline-offset:3px}
+
+/* ציר ההתגלות: הגזע באמצע, וכל תיעוד עומד עליו במקומו בזמן */
+/* תיקון מול מקור: שני צדדים של אותו משפט, וקו זהב ביניהם. בכל רוחב הם נשארים זה לצד זה. */
+.in29-compare{gap:10px}
+.in29-pair{display:grid;justify-items:center;gap:6px;width:100%;padding:18px 0 4px}
+.in29 h5{margin:0;font:600 16px/1.4 var(--s29-font-ui);color:var(--s29-muted)}
+.in29-sides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;background:linear-gradient(transparent,var(--r29-gold) 16% 84%,transparent) 50%/1px 100% no-repeat}
+.in29-sides button{display:grid;align-content:start;justify-items:center;gap:12px;min-height:120px;padding:8px 14px 16px;border:0;background:none;color:var(--s29-ink);font:400 18px/1.7 var(--s29-font-body);text-align:center;cursor:pointer}
+.in29-sides b{display:inline-flex;align-items:center;gap:9px;min-height:36px;font:700 17px/1.3 var(--s29-font-ui);color:var(--s29-muted)}
+.in29-sides i{position:relative;box-sizing:border-box;width:22px;height:22px;border:1.5px solid var(--r29-gold);border-radius:50%}
+.in29-sides [aria-checked=true]{background:radial-gradient(72% 74% at 50% 46%,color-mix(in oklab,var(--r29-sapphire) 30%,transparent),transparent)}
+.in29-sides [aria-checked=true] b{color:var(--r29-gold-ink)}
+.in29-sides [aria-checked=true] i::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--r29-gold)}
+.in29-sides span{text-wrap:balance}
+.in29-sides mark{background:none;color:var(--r29-gold-ink);border-bottom:1px solid var(--r29-gold)}
+
+/* ארבעת המקומות באתר, זה אחרי זה */
+.in29-place{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:10px;width:100%;padding-top:10px}
+.in29 h3{margin:0;font:700 clamp(21px,2.6vw,27px)/1.3 var(--s29-font-ui);color:var(--r29-gold-ink)}
+.in29-place .wr29-said{width:100%;margin:0}
+.in29-by{color:var(--r29-gold-ink);font:600 16px/1.4 var(--s29-font-ui)}
+.in29-near{display:grid;align-content:start;width:100%;min-height:520px}
+.in29-near .rv29-days{min-height:0}
+.in29-near .rv29-days a{color:var(--s29-ink)}
+.in29-near .rv29-days li[data-here]>a{color:var(--r29-gold-ink);font-weight:700}
+.in29-tree{width:100%}
+.in29-hung{scroll-margin-top:172px;display:grid;justify-items:center;gap:12px;width:100%;min-height:128px;padding-top:16px;text-align:center}
+
+/* שני מסלולים כשורשים של אותו עץ */
+.in29-join{width:100%;margin-top:-22px}
+.in29-roots{display:block;width:100%;height:90px;overflow:visible;fill:none;stroke:var(--r29-gold);stroke-linecap:round}
+.in29-roots path{vector-effect:non-scaling-stroke}
+.in29-roots .is-glow{stroke-width:9px;opacity:.16}
+.in29-roots .is-line{stroke-width:1.5px;opacity:.9}
+.in29-tracks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;width:100%}
+.in29-tracks section{display:grid;justify-items:center;align-content:start;gap:10px}
+.in29-tracks ol{display:grid;gap:2px;font-size:17px;line-height:1.6}
+.in29-tracks li+li::before{content:"";display:block;width:1px;height:12px;margin:2px auto;background:var(--r29-gold);opacity:.7}
+.in29-tracks .r29-btn{min-height:48px;margin-top:6px;white-space:normal;text-wrap:balance}
+.in29-kinds{width:100%;border-collapse:collapse;font:400 16px/1.45 var(--s29-font-ui);table-layout:fixed}
+.in29-kinds caption{padding-bottom:10px;font:700 19px/1.4 var(--s29-font-ui);color:var(--r29-gold-ink)}
+.in29-kinds :is(th,td){padding:11px 4px;text-align:center;font-weight:400;text-wrap:balance}
+.in29-kinds thead th{font-weight:700;color:var(--r29-gold-ink)}
+.in29-kinds tbody th{color:var(--s29-muted)}
+.in29-kinds tbody tr{background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--r29-gold) 42%,transparent) 18% 82%,transparent) top/100% 1px no-repeat}
+@media (max-width:599px){.in29-kinds{font-size:15px}.in29-sides button{padding-inline:9px;font-size:17px}}
+@media (min-width:860px){.in29{gap:34px;padding-top:26px}.in29[data-wide]{width:min(100%,1000px)}}
+@media (max-width:359px){.in29-steps button{font-size:13px}}
+/* בערכות הבהירות הזהב כהה, וכפתור מלא בו נראה חום: הפעולה הראשית ספיר, והזהב נשאר השוליים */
+
+@media (forced-colors:active){.in29-pick[aria-checked=true] i::after,.in29-sides [aria-checked=true] i::after{background:Highlight}}

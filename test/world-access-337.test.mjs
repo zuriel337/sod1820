@@ -252,3 +252,34 @@ test("only canonical references request evidence and a new view clears the previ
   for (const ref of [null, "posts:0", "gallery_images:123", "channel_updates:any"]) assert.equal(worldReadableSource(ref),false);
   assert.equal(switchView("start","?finding="+id(1)+"&study=1&studyTop=200"),"/world");
 });
+
+test("the World follows the public video reader's choice of post without borrowing the former media", async () => {
+  const { videoCards } = await import("../src/lib/research/worldAccessReader2029.js");
+  const id = "ffaf0dfdb83b187c8e401d93306b0f07", canonical = "5286aaad1304bff3a6f1241b55673cf8";
+  const row = { public_id:id, primary_source_type:"post", primary_source_id:"5107", title:"old title",
+    media_url:"https://example.org/old", poster_url:"https://example.org/poster" };
+  const identity = { public_id:canonical, primary_source_type:"post", primary_source_id:"5162" };
+  const source = { id:5162, slug:"government-38-sworn-in-hints-20261210", tags:[], title:"GOV38", source:"ai", wp_id:37082 };
+  const batch = { from(){return this}, select(){return this}, in(){return this}, or(){return this}, data:[] };
+  const project = async read => (await videoCards(batch, [row], undefined, read))(row);
+  const card = await project(async (table, params) => {
+    if (table === "video_media_assets_v1") {
+      assert.equal(params.public_id, "eq." + canonical);
+      return [identity];
+    }
+    assert.equal(table, "posts");
+    assert.equal(params.id, "eq.5162");
+    assert.ok(params.or);
+    return [source];
+  });
+  assert.equal(card.id, id);
+  assert.equal(card.href, "/post/" + source.slug);
+  assert.equal(card.title, source.title);
+  assert.doesNotMatch(JSON.stringify(card), /old title|example\.org|5107/);
+  for (const rows of [[], [{...source, id:5107}]]) {
+    const held = await project(async table => table === "video_media_assets_v1" ? [identity] : rows);
+    assert.ok(held.gap && !held.href && !held.poster && !held.video);
+  }
+  assert.ok((await project(async () => {throw Error("offline")})).retry);
+  await assert.rejects(project(async () => {throw new DOMException("stop","AbortError")}), { name:"AbortError" });
+});

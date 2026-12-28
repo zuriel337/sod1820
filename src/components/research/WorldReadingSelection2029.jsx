@@ -47,7 +47,10 @@ export default function WorldReadingSelection2029() {
       const end = elementOf(active?.focusNode);
       const main = start?.closest(".sod29-main");
       const excluded = "input,textarea,select,[contenteditable]:not([contenteditable=false]),[role=dialog],#world-all-research,[data-world-reader-private]";
-      const label = !active?.isCollapsed && main?.contains(end) && !start.closest(excluded) && !end.closest(excluded)
+      const crossesRestricted = main && active?.rangeCount && !active.isCollapsed &&
+        Array.from(main.querySelectorAll("#world-all-research,[data-world-reader-private]"))
+          .some(node => active.getRangeAt(0).intersectsNode(node));
+      const label = !crossesRestricted && !active?.isCollapsed && main?.contains(end) && !start.closest(excluded) && !end.closest(excluded)
         ? active.toString().trim() : "";
       const target = label ? textTarget(label, start, end) : null;
       setSelection(target ? { target, route: location.key } : null);
@@ -55,7 +58,7 @@ export default function WorldReadingSelection2029() {
     function openTerm(event) {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const term = event.target.closest?.("[data-world-reader-term]");
-      if (!term?.closest(".sod29-main")) return;
+      if (!term?.closest(".sod29-main") || term.closest("#world-all-research,[data-world-reader-private]")) return;
       const target = textTarget(term.dataset.worldReaderTerm, term);
       if (!target) return;
       event.preventDefault();

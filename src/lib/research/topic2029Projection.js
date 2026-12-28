@@ -6,6 +6,31 @@ import { publicSurfaceFindingsFromConnections } from "./post2029ExperienceProjec
 const clean = (value) => value == null ? "" : String(value).trim();
 const CONVERGENCE = canonicalResearchPublicLabel("convergence");
 
+// These importers recorded their origin as source and creator, before the
+// explicit auto flag existed. A title, a score or a shared value cannot identify them.
+const NUMERIC_IMPORTERS = new Set(["מנוע · זהב אחר", "מנוע · זהב לא-מחובר"]);
+
+function numberCollectionOf(source, content, anchors, withheld) {
+  const flags = content?.flags;
+  if (withheld || source?.editorial_status !== "approved" || !flags || flags.researchDraft
+    || flags.curated || flags.writerConvergence || flags.auto === false
+    || anchors.length !== 1 || !Number.isSafeInteger(anchors[0]) || anchors[0] < 1) return null;
+
+  // A later editorial layer needs its own review. Never reclassify a mixed
+  // card or assume the size of a dictionary from a historical text.
+  if (content.unsupported.length || content.order.some(key =>
+    !["hint", "caveat", "phrases"].includes(key))) return null;
+  const imported = NUMERIC_IMPORTERS.has(source.created_by)
+    && content.attribution.some(row => row.field === "source" && row.text === source.created_by);
+  if (flags.auto ? source.created_by !== "מנוע · gap-fill" : !imported) return null;
+  const value = anchors[0];
+  return {
+    value,
+    basis: flags.auto ? "explicit-auto" : "import-attribution",
+    quotedPhraseCount: content.sections.phrases.length,
+  };
+}
+
 function topicSourceFact(finding) {
   return (finding?.evidence?.facts || []).find((fact) => fact?.type === "topic-card-source") || null;
 }
@@ -68,7 +93,8 @@ export function buildTopic2029Projection(finding, { sourceContext = null } = {})
     : [];
 
   const heroNumber = highlightNumbers[0] ?? anchors[0] ?? null;
-  const displayTitle = heroNumber != null
+  const collection = heroNumber === anchors[0] ? numberCollectionOf(source, content, anchors, withheld) : null;
+  const sourceTitle = heroNumber != null
     ? title.replace(new RegExp(`^\\s*${heroNumber}\\s*[—–-]\\s*`), "").trim() || title
     : title;
 
@@ -76,9 +102,15 @@ export function buildTopic2029Projection(finding, { sourceContext = null } = {})
     id: clean(finding.id) || null,
     slug,
     title,
-    displayTitle,
+    displayTitle: collection && !collection.quotedPhraseCount
+      ? "ביטויים לפי הערך " + collection.value : sourceTitle,
     heroNumber,
-    description,
+    description: collection
+      ? (collection.quotedPhraseCount
+        ? "המקור קיבץ ביטויים לפי ערך מספרי. יש לבדוק כל חישוב ואת הקשר בין הביטויים בנפרד."
+        : "מקבץ אוטומטי לפי מספר. בדף המספר אפשר לבדוק אילו ביטויים זמינים כעת. שוויון בערך לבדו אינו מעיד על קשר מחקרי.")
+      : description,
+    ...(collection ? { numberCollection: collection } : {}),
     canonicalPath: slug ? `/topic/${encodeURIComponent(slug)}` : null,
     sourceRef: clean(finding?.source?.sourceRef) || null,
     entityRef: clean(finding?.identity?.entityRef) || null,
@@ -114,7 +146,7 @@ export function buildTopic2029Projection(finding, { sourceContext = null } = {})
     verificationState: finding?.verification?.verification_state || null,
     stage: finding?.stage || null,
     governanceStatus: finding?.status || null,
-    publicLabel: CONVERGENCE,
+    publicLabel: collection ? "מקבץ מספרי" : CONVERGENCE,
   };
 }
 

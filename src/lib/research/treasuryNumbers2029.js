@@ -4,6 +4,7 @@ import { numberExpressionFocusHref } from "./numberExpressionFocus.js";
 import { numberWorldHref } from "./numberWorldMaterial2029.js";
 import { TEXT_QUANTITY_2029, TEXT_SHORT_DATE_2029 } from "./researchTextNumbers2029.js";
 import { TREASURY_FAMILY_BASES_2029, imageDate2029, writtenDates2029 } from "./realityTreasury2029.js";
+import { recordCenter2029 } from "./recordNumbers2029.js";
 
 const plain = (value) => (typeof value === "string" ? value.replace(/\\n|\r/g, "\n").replace(/\\t|\t/g, " ").replace(/\\+(?=")/g, "") : "");
 const CLOCK = /(?<!\d)\d{1,2}:\d{2}(?::\d{2})?(?!\d)/gu;
@@ -56,7 +57,7 @@ export function treasuryNumbers2029(doc, { ocrText = "" } = {}) {
     seen.add(value);
     list.push({ value, basis, method: methods.get(value) || null });
   };
-  const primaries = doc.primaries.filter((value) => !yearOnly(value));
+  const primaries = recordCenter2029(doc).filter((value) => !yearOnly(value));
   if (primaries.length) { const first = []; take(first, primaries[0], "stored"); out.primary = first[0] || null; }
   for (const value of primaries.slice(1)) take(out.related, value, "stored");
   for (const tag of doc.tags) if (/^\d{1,9}$/.test(tag)) take(out.related, Number(tag), "tag");
@@ -85,7 +86,7 @@ export function treasuryCircles2029(doc, numbers, { watched = [] } = {}) {
     .sort((a, b) => Number(look.has(b.value)) - Number(look.has(a.value))).slice(0, CHOSEN_MOST);
   const shown = new Set([...middle, ...chosen.map((entry) => entry.value)]), rest = (entry) => !shown.has(entry.value);
   const absent = [...look].filter((value) => !all.some((entry) => entry.value === value));
-  const dated = absent.filter((value) => doc.values.includes(value)), through = absent.filter((value) => doc.anchors.includes(value) && !dated.includes(value));
+  const dated = absent.filter((value) => doc.values.includes(value) || doc.calendar?.includes(value)), through = absent.filter((value) => doc.anchors.includes(value) && !dated.includes(value));
   return { central, chosen, more: kept.filter(rest), seen: numbers.mentions.filter(rest), through, dated };
 }
 
@@ -113,11 +114,13 @@ export function treasuryRoutes2029(doc, value, { cards = [], families = {}, docs
 // נקודת החיבור למסעות: אותו Research Context של כל האתר. buildResearchPathStep הקיים הופך אותו לתחנה, בלי מאגר ובלי סוג חדש.
 // תמונה נרשמת בזהות הקיימת של הגלריה ושל הטופיק, image, כדי שאותה תמונה תישאר תחנה אחת בכל האתר.
 // הנושא הוא התמונה עצמה, הבחירה היא המספר שבמוקד, והכתובת מחזירה בדיוק לאותה תמונה ולאותו מוקד.
-export function treasuryResearchContext2029(doc, entry, { href, role = null } = {}) {
+export function treasuryResearchContext2029(doc, entry, { href, role = null, occurrenceId = null } = {}) {
+  const seat = !doc.ref && doc.seats?.find((one) => one.id === occurrenceId);
   return {
     subject: { id: doc.id, type: "image", label: doc.name.trim() || doc.galleries[0]?.name || doc.from?.label || "תיעוד מהגלריה", href },
     selection: {
-      entityId: doc.id, entityType: "image", sourceRef: doc.ref || `gallery_images:${doc.id}`, locator: href.slice(href.indexOf("#")),
+      entityId: doc.id, entityType: "image", sourceRef: doc.ref || `gallery_images:${seat?.id || doc.id}`,
+      ...(seat && { occurrenceId: seat.id }), locator: href.slice(href.indexOf("#")),
       resultValue: entry?.value ?? null, focusKind: role,
     },
     lens: "sources",

@@ -20,6 +20,7 @@
 .rv29-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:0 clamp(14px,3.4vw,30px)}
 .rv29-tabs button{min-height:48px;padding:0 2px;border-bottom:2px solid transparent;color:var(--s29-muted);font:600 17px/1.3 var(--s29-font-ui)}
 .rv29-tabs button[aria-pressed="true"]{color:var(--r29-gold-ink);border-color:var(--r29-gold)}
+.rv29-ways button{font-size:19px}
 .rv29-told{display:grid;justify-items:center;align-content:start;gap:4px;min-height:78px}
 .rv29-picked{display:flex;flex-wrap:wrap;justify-content:center;gap:0 20px}
 .rv29-picked button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;color:var(--r29-gold-ink);font:600 16px/1.3 var(--s29-font-ui)}
@@ -66,6 +67,7 @@
 .rv29.rv29 .rv29-row{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:baseline;gap:10px;width:100%;min-height:46px;padding:10px 4px;border:0;border-bottom:1px solid color-mix(in srgb,var(--r29-gold) 20%,transparent);color:var(--s29-ink);font:500 16px/1.5 var(--s29-font-ui);text-align:start;text-decoration:none}
 .rv29-row bdi{font:700 15px/1 var(--s29-font-numeric);color:var(--r29-gold-ink)}
 .rv29-row span{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.rv29-own{width:100%;padding:10px 4px;border-bottom:1px solid color-mix(in srgb,var(--r29-gold) 20%,transparent);text-align:start}
 .rv29-row small{color:var(--s29-muted);font-size:14px}
 .rv29-again{padding:6px 0;font:600 14px/1.5 var(--s29-font-ui);color:var(--r29-gold-ink)}
 .rv29-next{min-height:44px;color:var(--s29-accent-text);font-weight:600}
@@ -100,11 +102,33 @@
 }
 @keyframes rv29-fall{from{top:0;opacity:0}10%{opacity:.9}88%{opacity:.9}to{top:calc(100% - 120px);opacity:0}}
 
+/* חלופה 1: הזרם. כל פגישה היא מערבולת אור: החדש במרכז, והקודמים נמשכים אחריו */
+.rv29-stream{display:grid;gap:64px;width:min(100%,940px)}
+.rv29-meet{display:grid;justify-items:center;gap:18px;min-width:0}
+.rv29-meet>header{display:grid;justify-items:center;gap:4px}
+.rv29-meet>header>.rv29-mark{width:30px;height:30px}
+.rv29-meet>header p{font-size:15px;color:var(--s29-muted)}
+.rv29-dots{display:flex;justify-content:center;gap:0 4px}
+.rv29-dots span{display:grid;justify-items:center;gap:5px;width:36px;font:500 11.5px/1 var(--s29-font-numeric);opacity:.42}
+.rv29-dots span::before{content:"";width:9px;height:9px;border:1px solid var(--r29-gold);border-radius:50%}
+.rv29-dots [data-on]{opacity:1;color:var(--r29-gold-ink)}
+.rv29-dots [data-on]::before{background:var(--r29-gold);box-shadow:0 0 12px var(--r29-gold)}
+.rv29-meet>.rv29-one{width:min(100%,620px);padding:8px 0}
+.rv29-one[data-lead]:not([data-open]) .rv29-picture{height:clamp(240px,34vw,360px)}
+.rv29-one[data-lead] h4{font-size:clamp(20px,2.2vw,26px)}
+.rv29-before{display:flex;gap:14px;box-sizing:border-box;width:100%;padding:8px 4px 14px!important;overflow-x:auto;scroll-snap-type:x proximity;justify-content:safe center;scrollbar-width:thin;scrollbar-color:var(--rv-line) transparent;background:linear-gradient(90deg,transparent,var(--rv-line) 14% 86%,transparent) top/100% 1px no-repeat}
+.rv29-before li{flex:0 0 152px;scroll-snap-align:center}
+.rv29-before button{display:grid;justify-items:center;align-content:start;gap:7px;width:100%;min-height:120px;padding:12px 0;font:500 14.5px/1.45 var(--s29-font-ui)}
+.rv29-before bdi{font:700 15px/1 var(--s29-font-numeric);color:var(--r29-gold-ink)}
+.rv29-before img{width:100%;height:104px;object-fit:contain}
+.rv29-before span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+
 /* חלופה 3: ההתכנסות. המוקד זוהר, וחמישה חוטים יורדים ממנו כקני מנורה, כל אחד בקו של הסימן שלו */
 .rv29-meeting{position:relative;display:grid;gap:40px;justify-items:center;width:min(100%,1240px)}
 .rv29-core{position:relative;display:grid;justify-items:center;gap:8px;padding:10px 10px 20px}
 .rv29-core::before{content:"";position:absolute;z-index:-1;inset:-40px -120px;background:radial-gradient(closest-side,color-mix(in srgb,var(--r29-sapphire) 78%,transparent),transparent)}
 .rv29.rv29 .rv29-core .rv29-stone{--r29-medal:168px;font-size:46px}
+.rv29-core .in29-leaf{max-width:720px}
 .rv29-risen{grid-column:1/-1;width:min(100%,720px);margin-top:-90px}
 .rv29-meeting>section{display:grid;justify-items:center;align-content:start;gap:12px;width:100%;min-width:0}
 .rv29-meeting>section>header{display:grid;justify-items:center;gap:3px}
@@ -126,7 +150,9 @@
   .rv29-meeting .rv29-calendar{font-size:15.5px}
   .rv29.rv29 .rv29-meeting .rv29-row{grid-template-columns:minmax(0,1fr);justify-items:center;gap:4px;text-align:center}
   .rv29-meeting .rv29-row span{-webkit-line-clamp:3}
+  .rv29-meeting .rv29-own{text-align:center}
   .rv29-meeting .rv29-why{display:grid;justify-items:center;gap:4px;text-align:center}
+  .rv29-meeting .rv29-own .rv29-mark{display:none}
 }
 /* בלב הציר: חמשת הקנים בשורה אחת גם בטלפון, והחוטים יורדים אליהם מן המוקד */
 .rv29-branches{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,164px);justify-content:center;gap:0 2px;width:min(100%,820px);padding-top:34px}
@@ -166,9 +192,16 @@
 @media (max-width:599px){
   .rv29-tabs{gap:0 13px}
   .rv29-tabs button{font-size:16px}
+  .rv29-ways button{font-size:18px}
+  .rv29-dots span{width:31px;font-size:11px}
   .rv29-key dl>div{grid-template-columns:148px minmax(0,1fr)}
 }
 @media (prefers-reduced-motion:reduce){.rv29-stations::after{animation:none;display:none}}
+.rv29-one[data-type="insight"]{width:min(100%,720px);justify-self:center}
+.rv29-center{display:grid;width:100%;padding-top:20px;background:radial-gradient(closest-side,color-mix(in srgb,var(--r29-sapphire) 60%,transparent),transparent)}
+.rv29-cases{display:flex;flex-wrap:wrap;justify-content:center;gap:0 28px}
+.rv29-cases a{display:inline-flex;align-items:center;min-height:48px;border-bottom:2px solid transparent;color:var(--s29-muted);font:600 17px/1.3 var(--s29-font-ui);text-decoration:none}
+.rv29-cases a[aria-current]{color:var(--r29-gold-ink);border-color:var(--r29-gold)}
 .rv29-head{display:grid;justify-items:center;gap:8px;padding:18px 12px 10px;text-align:center}
 .rv29-head h1{margin:0;font:700 clamp(34px,5.4vw,58px)/1.15 var(--s29-font-ui);color:var(--s29-ink)}
 .rv29-head p{margin:0;max-width:46ch;text-wrap:balance;font-size:17px;line-height:1.6;color:var(--s29-muted)}

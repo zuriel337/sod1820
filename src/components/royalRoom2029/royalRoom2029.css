@@ -1,4 +1,4 @@
-/* 337 · חדר אחד לנושא ולחדרי העולם. בלי קופסאות: המגילה, המרווח והזהב מפרידים. צבעים מתפקידי הערכה בלבד. */
+/* 337 · חדר אחד לנושא, לחוקר ולחדרי העולם. בלי קופסאות: המגילה, המרווח והזהב מפרידים. צבעים מתפקידי הערכה בלבד. */
 .rr29{--gold:var(--r29-gold-ink);--line:color-mix(in srgb,var(--r29-gold) 34%,transparent);min-height:0;max-width:1080px;margin:0 auto;padding-bottom:56px;text-align:center}
 .rr29::before{content:none}
 .rr29 :is(h1,h2,h3,p,ul){margin:0;padding:0}
@@ -192,6 +192,10 @@ html .sod29-content:has(>.ws29) .rr29 .sod29-topic-equation{display:grid;justify
 #world-all-convergences>.sod29-section-head{flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 14px;text-align:center}
 #world-all-convergences>.sod29-section-head h2{color:var(--s29-brand-gold);font:700 clamp(23px,2.6vw,30px)/1.25 var(--s29-font-ui)}
 #world-all-convergences>.sod29-section-head span{color:var(--s29-muted);font-size:16px}
+/* נושאים של חוקר: השערים עומדים על הגזע, ושער שנפתח מקבל את כל הרוחב */
+.td-gates{position:relative;width:min(100%,860px)}
+.td-gates .rr29-gate{position:relative;scroll-margin-top:110px}
+.td-gates .rr29-gate[data-open]{width:100%}
 /* מקום של מסך שלם לשער שעדיין נטען, כדי שהחדרים שאחריו לא יקפצו */
 .rr29-hold{min-height:120vh}
 .rr29 .sod29-topic-phrase small{display:block;color:var(--gold);font-size:14px}

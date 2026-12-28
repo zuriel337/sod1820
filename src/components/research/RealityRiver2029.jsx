@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, memo, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { splitMessageNumbers } from '../../lib/community/messageNumbers.js';
 import { OWNER_REVIEW } from '../../lib/publicLaunch2029.js';
@@ -15,25 +15,31 @@ import { treatmentVars, use2029Palette } from '../../lib/palette2029.js';
 import { recordTimeLabel } from '../../lib/relativeTime2029.js';
 import './realityRiver2029.css';
 
+const RecordCipher = lazy(() => import('./RecordCipher2029.jsx'));
+
 // Reuse the admitted occurrence and the existing Number action. A mention in a
 // caption is a link, never a verified calculation or an additional stored tag.
 function StreamDescription({ item, title, caption, date, tag, onNumber }) {
   const [open, setOpen] = useState(false);
   const id = useId();
   const more = [...new Set(item.storedNumbers?.all || [])].filter(n => n !== tag && Number.isSafeInteger(n) && n > 0);
-  const text = caption !== title ? caption : '';
+  const text = (caption !== title ? caption : '')?.replace(/[\s—–-]*\/codes\/[^\s)]+/gu, '');
+  // תיעוד שכתוב בו צופן: בפירוט הפתוח עומד הצופן עצמו, מאותו רכיב ומאותה רשומה כמו בזרם המלא
+  const told = `${title}\n${caption || ''}`, coded = /צופן|\/codes\//u.test(told);
   const number = (n, label, key) => <Link key={key} to={numberExpressionFocusHref(n)}
     onClick={event => onNumber(event,n)} aria-label={`פתיחת חלונית המספר ${label}`}><bdi>{label}</bdi></Link>;
   const gallery = publicMediaCaption(item.legacyPlacement?.galleryName);
-  if (!text && !more.length && !gallery && !date && !item.streamAddedAt) return null;
+  if (!text && !coded && !more.length && !gallery && !date && !item.streamAddedAt) return null;
   return <div className="stream-caption337" data-open={open}>
     <div id={id} className="stream-body337" aria-hidden={!open} role="region" aria-label="פירוט התמונה" tabIndex={open ? 0 : undefined}>
       {text && <p className="r29-picture-detail" dir="auto">{open ? splitMessageNumbers(text).map((part,i) =>
         part.number == null ? part.text : number(part.number,part.text,i)) : text}</p>}
       {open && <>
+        {coded && <Suspense fallback={null}><RecordCipher text={told}/></Suspense>}
         {!!more.length && <p className="stream-tags337">מספרים נוספים במקור {more.map(n => number(n,n.toLocaleString('en-US'),n))}</p>}
         {gallery && <p>מתוך {gallery}</p>}
-        {date && <p>{date.kind} · <time dateTime={date.dateTime}>{date.label}</time></p>}
+        {item.occurredOn && <p>יום האירוע · <time dateTime={item.occurredOn}>{item.occurredOn.split('-').reverse().join('.')}</time></p>}
+        {date && <p>{date.kind === 'עדכון' ? 'יום העדכון באתר' : date.kind} · <time dateTime={date.dateTime}>{date.label}</time></p>}
         {item.streamAddedAt && date?.dateTime !== item.streamAddedAt && <p>נוסף לזרם · <time dateTime={item.streamAddedAt}>{recordTimeLabel(item.streamAddedAt, 'relative')}</time></p>}
       </>}
     </div>

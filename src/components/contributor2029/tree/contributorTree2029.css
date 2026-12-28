@@ -1,0 +1,160 @@
+/* A writer's page on the one tree (337, 25.12.2026). No box and no frame anywhere: what belongs together stands together, and the trunk of light joins it. */
+.public-contributor-2029[data-tree]{max-width:none;gap:0}
+.public-contributor-2029[data-tree]>.ct{order:1;width:100%}
+.public-contributor-2029[data-tree]>.pc-return{align-self:center;min-height:44px;color:var(--pc-muted);font-size:15px;text-decoration:none}
+.public-contributor-2029 .ct{--ct-gap:clamp(30px,5vw,56px);display:grid;justify-items:center;grid-template-columns:minmax(0,1fr);text-align:center;font-size:var(--s29-type-body,18px);line-height:1.6}
+.public-contributor-2029 .ct :is(p,h1,h2,h3,dl,dd){margin:0}
+.public-contributor-2029 .ct a{color:inherit;text-decoration:none}
+.public-contributor-2029 .ct :is(a,button,select,input,article):focus-visible{outline:2px solid var(--pc-focus);outline-offset:3px;border-radius:8px}
+.public-contributor-2029 .ct .tl:is(:focus,:focus-visible){outline:0}
+.public-contributor-2029 .ct .tree-stage{width:100%;max-width:1240px;margin-block-start:-6px}
+.ct-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* The name, and one line about what this person studies. */
+.ct-head{position:relative;z-index:1;display:grid;justify-items:center;gap:6px;padding:0 16px}
+.public-contributor-2029 .ct-head h1{font:600 clamp(2.5rem,1.5rem + 4.2vw,4.9rem)/1.06 var(--s29-font-ui);letter-spacing:-.02em;text-wrap:balance;color:var(--pc-ink)}
+.ct-head p{max-width:36ch;color:var(--pc-muted);font-size:clamp(1.05rem,.98rem + .4vw,1.35rem);text-wrap:balance}
+
+/* The heart of the tree: the person. */
+.public-contributor-2029 .ct .ct-heart{all:unset;cursor:pointer;display:grid;place-items:center;border-radius:50%;-webkit-tap-highlight-color:transparent}
+.ct .ct-heart .r29-medal{--r29-medal:72px;font-size:28px}
+.ct .ct-heart img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+
+/* One row of actions: the same order, the same shape, gold because they act. */
+.ct-acts{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:0 clamp(2px,2.4vw,26px);width:min(100%,720px);padding-block:4px;
+  background:linear-gradient(90deg,transparent,var(--tree-hair) 22% 78%,transparent) top/100% 1px no-repeat,linear-gradient(90deg,transparent,var(--tree-hair) 22% 78%,transparent) bottom/100% 1px no-repeat}
+html #root#root#root#root .ct-acts :is(button,a){all:unset;box-sizing:border-box;cursor:pointer;display:inline-grid;justify-items:center;align-content:center;gap:4px;min-width:62px;min-height:58px;padding:4px 6px;color:var(--royal-gold);font:500 15px/1.15 var(--s29-font-ui);text-align:center;-webkit-tap-highlight-color:transparent}
+html #root#root#root#root .ct-acts :is(button,a){color:var(--royal-gold)!important}
+html #root#root#root#root .ct-acts :is(button,a) :is(span,b,strong){color:inherit!important;font:inherit}
+html #root#root#root .ct-acts [aria-expanded=true]{box-shadow:inset 0 -2px var(--royal-gold)}
+html #root#root#root .ct-acts :is(button,a):hover{color:var(--pc-ink)}
+html #root#root#root .ct-acts :is(button,a):focus-visible{outline:2px solid var(--pc-focus);outline-offset:-2px;border-radius:8px}
+.ct-acts svg{width:21px;height:21px}
+.ct-acts .sod-share-actions{display:contents}
+
+.ct-about{width:min(100% - 32px,720px);display:grid;justify-items:center;gap:14px;padding-block:22px 10px;text-wrap:pretty}
+.ct-about[hidden]{display:none}
+.ct-about dl{display:grid;gap:0;width:min(100%,430px)}
+.ct-about dl>div{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);align-items:baseline;min-height:38px}
+.ct-about dl>div::before{content:"";grid-area:1/2;justify-self:center;align-self:center;width:5px;height:5px;border-radius:50%;background:var(--royal-gold)}
+.ct-about dt{grid-area:1/1;text-align:end;color:var(--pc-ink)}.ct-about dd{grid-area:1/3;text-align:start;font-size:21px;color:var(--royal-gold)}
+.ct-how{width:100%}.ct-how summary{cursor:pointer;display:inline-flex;align-items:center;min-height:44px;color:var(--royal-gold);font-size:16px;list-style:none}
+.ct-how ul{display:grid;gap:8px;margin:0;padding:0;list-style:none;font-size:15px;color:var(--pc-muted)}.ct-how b{color:var(--pc-ink);font-weight:500}
+.ct-roles{color:var(--royal-gold)}
+.ct-soft{color:var(--pc-muted);font-size:15px;max-width:58ch}
+.ct-links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 24px}
+.public-contributor-2029 .ct .ct-links a,.public-contributor-2029 .ct .ct-order :is(a,button),.public-contributor-2029 .ct .ct-number :is(a,button){all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;color:var(--royal-gold);font-size:16px}
+.public-contributor-2029 .ct .cx-overview{border:0;background:none;padding:0;order:0}
+
+/* The river of the material: the trunk goes on down, a date stands on it like a knot, and the things hang on both its sides. */
+.ct-river{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;width:min(100%,1120px);padding:0 18px 40px}
+.ct-order{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 22px}
+.public-contributor-2029 .ct .ct-order select{min-height:44px;border:0;background:transparent;color:var(--pc-muted);font:400 16px/1 var(--s29-font-ui);text-align:center;text-align-last:center}
+.ct-seek{display:grid;gap:4px;width:min(100%,460px);margin-block:8px 4px}
+.ct-seek span{color:var(--pc-muted);font-size:15px}
+.public-contributor-2029 .ct .ct-seek input{min-height:48px;border:0;border-radius:0;background:linear-gradient(90deg,transparent,var(--royal-gold) 20% 80%,transparent) bottom/100% 1px no-repeat;color:var(--pc-ink);font:400 19px/1.2 var(--s29-font-ui);text-align:center}
+.ct-whole{width:min(100% - 24px,1120px)}
+#pc-discoveries-title{scroll-margin-block-start:150px}
+.ct-whole .pc-discovery-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:2px 34px;margin:0;padding:0}
+.ct-whole .pc-discovery-group,.ct-whole .pc-discovery-group details{display:block;padding:0;border:0;border-radius:0;background:none}
+.ct-whole .pc-discovery-group details[open]{padding-block-end:18px}
+.public-contributor-2029 .ct .ct-whole summary{display:grid;grid-template-columns:minmax(4.2ch,1fr) minmax(0,2.4fr);align-items:center;gap:0 14px;min-height:52px;cursor:pointer;list-style:none}
+.ct-whole summary::-webkit-details-marker{display:none}
+.public-contributor-2029 .ct .ct-whole summary a{grid-row:1/3;justify-self:end;display:inline-flex;align-items:center;min-height:44px;font-size:26px;font-weight:500;color:var(--royal-gold);text-decoration:none}
+.ct-whole summary .pc-discovery-count{grid-column:2;align-self:end;font-size:16px;font-weight:400;text-align:start}
+.ct-whole summary time{grid-column:2;align-self:start;font-size:13px;color:var(--pc-muted);text-align:start}
+.ct-whole .pc-discovery-members{display:grid;gap:12px;margin:6px 0 0;padding:0;list-style:none}
+.ct-number{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 22px}
+.ct-number .tl-num{flex-basis:100%;font-size:clamp(3.6rem,2.6rem + 5vw,6.4rem);line-height:1.05}
+.td{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:clamp(20px,3vw,34px);width:100%;padding-block-start:calc(var(--ct-gap) + 34px);position:relative}
+.td::before{content:"";position:absolute;top:8px;left:50%;width:3px;height:calc(var(--ct-gap) + 8px);margin-left:-1.5px;border-radius:3px;background:linear-gradient(transparent,color-mix(in oklab,var(--tree-tone) 70%,transparent) 30%,var(--royal-gold));box-shadow:0 0 14px color-mix(in oklab,var(--tree-tone) 60%,transparent)}
+.public-contributor-2029 .ct .td-when{position:relative;font:500 clamp(1.15rem,1.05rem + .5vw,1.5rem)/1.25 var(--s29-font-ui);color:var(--royal-gold)}
+.td-when::before{content:"";position:absolute;left:50%;top:-16px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--royal-gold);box-shadow:0 0 16px 3px color-mix(in oklab,var(--royal-gold) 55%,transparent)}
+.td-when :is(time,span){display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 .6em}
+.td-when small{color:var(--pc-muted);font-size:.8em;font-weight:400}
+.td-sides,.td-sides>div{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(28px,4vw,44px);width:100%;align-content:start}
+.td-axis{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;width:min(100%,860px)}
+.td-wall{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:100%;align-items:center}
+.td-wall[data-count="1"]{grid-template-columns:minmax(0,1fr)}
+
+/* One thing of the material. */
+.tl{position:relative;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:12px;min-width:0;width:100%;scroll-margin-top:calc(var(--s29-header-height,64px) + 112px)}
+.tl-words{white-space:pre-line;overflow-wrap:anywhere;max-width:46ch;text-wrap:pretty;font-size:clamp(1.12rem,1.05rem + .3vw,1.32rem);line-height:1.6;color:var(--pc-ink)}
+.tl:not([data-open]) .tl-words{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:8;overflow:hidden}
+.tl-words[data-long]{text-align:start}
+.tl-words a{display:block}
+.tl-picture{display:grid;place-items:center;max-width:100%}
+.tl-picture img,.tl-media{display:block;max-width:100%;width:auto;height:auto;max-height:min(64svh,520px);min-height:140px;object-fit:contain;border-radius:3px;filter:drop-shadow(0 22px 34px color-mix(in oklab,var(--tree-ground) 55%,black))}
+.td-wall .tl-picture img{max-height:300px;min-height:110px}
+.tl-reality{color:var(--royal-gold)}
+.tl-num{font-family:var(--s29-font-numeric,inherit);font-variant-numeric:lining-nums tabular-nums;color:var(--royal-gold);direction:ltr;unicode-bidi:isolate;cursor:pointer;white-space:nowrap}
+.tl-axis{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);align-items:center;width:100%;min-height:52px;font-size:clamp(1.16rem,1.05rem + .5vw,1.5rem);line-height:1.35}
+.tl-axis :is(.tl-say,.tl-num){display:inline-grid;align-items:center;min-height:44px}
+.tl-axis .tl-say{justify-self:end;text-align:end;cursor:pointer;overflow-wrap:anywhere;text-wrap:balance;padding-block:6px}
+.tl-axis .tl-num{justify-self:start;font-size:1.32em;padding-block:4px;min-width:44px;text-align:start}
+.tl-val{justify-self:start;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .5em;font-size:1em}.tl-val small{color:var(--pc-muted);font-size:15px}
+.tl-kind{color:var(--pc-muted);font-size:15px;margin-block-start:-8px}
+.tl-axis>i{justify-self:center;font-style:normal;color:var(--pc-muted)}
+.tl-axis>i.is-dot{width:6px;height:6px;border-radius:50%;background:var(--royal-gold);box-shadow:0 0 10px color-mix(in oklab,var(--royal-gold) 70%,transparent)}
+.tl :is(.tl-say,.tl-num,.tl-words a,.tl-go):hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em}
+.public-contributor-2029 .ct .tl-go{display:inline-flex;align-items:center;min-height:44px;color:var(--royal-gold);font-size:16px}
+/* The one way into the details of a thing: a thin cross at its edge. */
+.public-contributor-2029 .ct .tl-more{all:unset;box-sizing:border-box;cursor:pointer;position:relative;width:48px;height:44px;opacity:.72;-webkit-tap-highlight-color:transparent}
+.tl-more i::before,.tl-more i::after{content:"";position:absolute;left:50%;top:50%;width:15px;height:1.6px;margin:-.8px 0 0 -7.5px;background:var(--royal-gold);transition:transform .3s var(--tree-ease)}
+.tl-more i::after{transform:rotate(90deg)}
+.tl-more[aria-expanded=true] i::after{transform:rotate(0)}
+.tl-more>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.public-contributor-2029 .ct .tl:not([data-form=axis]) .tl-more[aria-expanded=true]{display:inline-grid;grid-template-columns:32px auto;align-items:center;width:auto;padding-inline-end:12px;color:var(--royal-gold);font:400 16px/1 var(--s29-font-ui)}
+.tl:not([data-form=axis]) .tl-more[aria-expanded=true]>span{grid-area:1/2;position:static;width:auto;height:auto;overflow:visible;clip-path:none}
+.tl:not([data-form=axis]) .tl-more[aria-expanded=true] i{grid-area:1/1;position:relative;width:32px;height:44px}
+.public-contributor-2029 .ct .tl-more:hover{opacity:1}
+.tl[data-form=axis] .tl-more{position:absolute;top:4px;inset-inline-end:-10px}
+.tl[data-form=axis] .tl-axis{padding-inline-end:0}
+.tl:not([data-form=axis]) .tl-more{margin-block-start:-8px}
+.tl-detail{display:grid;justify-items:center;gap:10px;width:min(100%,640px);padding-block:4px 18px;font-size:16px;text-wrap:pretty}
+.tl-detail .pc-detail{border:0;background:none;padding:0;display:grid;justify-items:center;gap:8px}
+.tl-detail :is(.pc-metrics,.pc-item-actions){display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px}
+.public-contributor-2029 .ct .tl-detail :is(.pc-open,.pc-item-actions button,.pc-metrics a){all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;color:var(--royal-gold)}
+/* The evidence of one source is read in the open, like everything here: its library's own frame, filters and heading belong to a whole library, and this is one source of it. */
+html #root .ct .tl-detail .pc-detail *{border-color:transparent!important;background:none!important;box-shadow:none!important;border-radius:0!important}
+.tl-detail [data-experience-surface="contributor-findings-lens"]>:is(header,footer,div:has([data-experience-capability="contributor-structured-sort"])),.tl-detail [data-experience-surface="contributor-findings-lens"] :is(label:has(>select),[data-experience-capability="contributor-source-fidelity"],article:has([data-experience-capability="contributor-source-only"])>header){display:none!important}
+.tl-detail [data-experience-surface="contributor-findings-lens"] article{padding:0!important}
+.tl-detail [data-experience-surface="contributor-findings-lens"] article>header{justify-content:center!important;text-align:center}
+.tl-detail [data-experience-surface="contributor-findings-lens"] article>header *{text-align:center!important;justify-content:center!important}
+.public-contributor-2029 .ct .ct-on{all:unset;box-sizing:border-box;cursor:pointer;display:grid;justify-items:center;gap:10px;min-height:56px;margin-block-start:var(--ct-gap);padding:8px 20px;color:var(--royal-gold);font:500 18px/1.2 var(--s29-font-ui)}
+.ct-on::after{content:"";width:2px;height:34px;border-radius:2px;background:linear-gradient(var(--royal-gold),transparent)}
+.public-contributor-2029 .ct .pc-notice{border:0;background:none;padding:10px 0;color:var(--pc-muted)}
+.ct .pc-opening{width:min(100%,520px);margin-inline:auto}
+
+@media(min-width:900px){
+  .public-contributor-2029 .ct .ct-heart .r29-medal{--r29-medal:104px;font-size:40px}
+  html #root#root#root .ct-acts :is(button,a){grid-auto-flow:column;align-items:center;gap:9px;min-height:52px;font-size:16px}
+  /* Wide screens: the river never stops. A date is a knot on it, one thing leans to one side of it, many stand on both sides, and the light on the river stays where the reader is. */
+  .td::before{display:none}
+  .td{padding-block-start:clamp(54px,6vw,84px)}
+  .td-when{padding:6px 22px;background:radial-gradient(closest-side,var(--tree-ground) 62%,transparent)}
+  .td-when::before{top:-14px}
+  .td-sides{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 120px}
+  .td-sides>div{gap:52px}
+  .td-sides .tl::before{content:"";position:absolute;top:22px;width:52px;height:1.6px;background:linear-gradient(90deg,transparent,var(--royal-gold))}
+  .td-sides>div:first-child .tl::before{left:-58px;transform:scaleX(-1)}
+  .td-sides>div:last-child .tl::before{right:-58px}
+  /* Days of one thing: in turn on the right and on the left, each date with its own knot on the river. */
+  .td-run{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 120px;width:100%;padding-block-start:clamp(40px,4vw,60px)}
+  .td-run>div{display:grid;align-content:start;gap:64px}
+  .td-run>div:not(:empty)+div{padding-block-start:150px}
+  .td-run .td{padding:0;gap:22px}
+  .td-run .td-when{width:100%;padding:0;background:none}
+  .td-run>div:first-child .td-when{text-align:end}.td-run>div:last-child .td-when{text-align:start}
+  .td-run .td-when::before{top:12px}
+  .td-run .td-when::after{content:"";position:absolute;top:16px;width:42px;height:1.6px;background:linear-gradient(90deg,transparent,var(--royal-gold))}
+  .td-run>div:first-child .td-when::before{left:-60px}.td-run>div:first-child .td-when::after{left:-52px;transform:scaleX(-1)}
+  .td-run>div:last-child .td-when::before{left:auto;right:-64.5px}.td-run>div:last-child .td-when::after{right:-52px}
+  .td>.tl[data-solo]{width:auto;max-width:620px;padding:6px 40px;background:radial-gradient(closest-side,var(--tree-ground) 72%,transparent)}
+  .td-run .td>.tl[data-solo]{width:100%;padding:0;background:none}
+  .td-axis{width:min(100%,780px)}
+  .tl-axis>i:not(.is-dot){padding-block:4px;background:radial-gradient(closest-side,var(--tree-ground) 55%,transparent)}
+  .td-wall{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:28px}
+  .td-wall[data-count="1"]{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){.tl-more i::after{transition:none}}

@@ -78,6 +78,26 @@ export function writerGematriaDiscovery(row) {
   return { id: String(row.ref_id), phrase, value: Number(match[1]), method: match[2]?.trim() || "רגיל", createdAt: row.created_at || null };
 }
 
+// A word that entered from a researcher's own WhatsApp message keeps the credit in vip_source, not in source, so the canonical writer reader
+// does not return it. The credit is proven only when both hold: the row came through that intake (source "wa-…"), and its own source note names
+// the researcher ("מאת …", "הביא …", or the name opening the note). A vip_source on any other row is a dictionary word that also appeared in the
+// researcher's message; it is not their finding and is never shown as one. The same rule for every researcher (337, 25.12.2026).
+const escaped = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+export function intakeNoteCredits(notes, names) {
+  const note = typeof notes === "string" ? notes.trim() : "";
+  return Boolean(note) && (names || []).some((name) => new RegExp(`(?:^|(?:^|[\\s·])(?:מאת|הביא)\\s+)${escaped(name)}(?![\\p{L}\\p{N}])`, "u").test(note));
+}
+
+// One gematria list per writer: the canonical reader's rows and the attested intake rows, each word once.
+export function withAttestedGematria(catalogue) {
+  const { attestedGematria: attested, ...rest } = catalogue || {};
+  if (!attested || !rest.gematria) return rest;
+  const seen = new Set(rest.gematria.rows.flatMap((row) => [`id:${row.ref_id}`, `phrase:${row.title}`]));
+  const added = attested.rows.filter((row) => !seen.has(`id:${row.ref_id}`) && !seen.has(`phrase:${row.title}`));
+  return { ...rest, gematria: { ...rest.gematria, rows: [...rest.gematria.rows, ...added],
+    complete: rest.gematria.complete === true && attested.complete === true } };
+}
+
 // A display name shared by several people (or no name at all) attributes nothing by name. That is a complete, empty answer for the
 // name-credited families, not a failed read: the page shows the identity's own material and no "missing information" notice.
 const NO_NAME_ATTRIBUTION = Object.freeze({ rows: [], complete: true, attribution: "no_unique_name" });
@@ -165,6 +185,28 @@ export async function fetchContributorPublicationCatalog(identity, { client, att
     // verified + published + publicly eligible words whose credit resolves to exactly this writer, each phrase counted once,
     // identity "phrase = value (method)" from the engine. Keyset pages (time, key), so a new public word appears on the next read.
     gematria: () => publicMaterialPages(client, identity.id, "gematria", previewLimit, signal),
+    attestedGematria: async () => {
+      const { names } = await attribution();
+      if (!names.length) return NO_NAME_ATTRIBUTION;
+      const result = await pages((offset, size) => client.from("gematria_words")
+        .select("id,phrase,ragil,other_method,source,vip_source,notes,created_at")
+        .in("vip_source", names).like("source", "wa-%")
+        .order("created_at", { ascending: false }).order("id", { ascending: false })
+        .range(offset, offset + size - 1), previewLimit, signal);
+      // A row that declares another method is left to the canonical reader, which computes it; here only the stored regular value is used.
+      return { ...result, rows: result.rows.filter((row) => row.source?.startsWith("wa-") && names.includes(row.vip_source)
+        && !row.other_method?.trim() && Number.isSafeInteger(Number(row.ragil)) && Number(row.ragil) > 0 && row.phrase?.trim()
+        && intakeNoteCredits(row.notes, names))
+        .map((row) => ({ kind: "gematria", ref_id: row.id, created_at: row.created_at, dedupe_key: `gw:${row.id}`,
+          title: row.phrase.trim(), excerpt: `${row.phrase.trim()} = ${row.ragil}` })) };
+    },
+    // Published reality pictures that came from a channel message. Read once, without a name: the page joins them to the writer's own messages.
+    reality: () => pages((offset, size) => client.from("gallery_images")
+      .select("id,name,image_url,source,occurred_at,created_at,published,min_tier,curator_hidden")
+      .eq("published", 1).eq("min_tier", 0).or("curator_hidden.is.null,curator_hidden.eq.false")
+      .or("source.eq.update,source.like.*channel_updates:*")
+      .order("created_at", { ascending: false }).order("id", { ascending: false })
+      .range(offset, offset + size - 1), previewLimit, signal),
   };
   const entries = await Promise.all(Object.entries(requests).filter(([key]) => families.includes(key)).map(async ([key, read]) => {
     try { return [key, { ...await read(), availability: "ok" }]; }

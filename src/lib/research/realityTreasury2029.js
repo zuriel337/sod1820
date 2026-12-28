@@ -4,6 +4,8 @@
 // חיבור לעץ אינו תנאי להצגה — תיעוד ציבורי מוצג גם בלי צומת.
 import { isPublicSourceImage } from "./topicSourceContext.js";
 import { gallerySourceHref2029 } from "./gallerySourceHref2029.js";
+import { recordCenter2029 } from "./recordNumbers2029.js";
+import { insightHref2029, isTextInsight2029 } from "./insight2029.js";
 
 export const TREASURY_FAMILY_BASES_2029 = Object.freeze([14, 16, 45]);
 
@@ -47,6 +49,7 @@ export const TREASURY_KINDS_2029 = Object.freeze([
 // רק תמונות שאין תאריך בכותרת שלהן ויש תבנית תאריך בטקסט הקיים שלהן. קריאה בלבד, בלי הפעלת OCR.
 const DATE_LIKE = "[0-9] *[./-] *[0-9]{1,2} *[./-] *[0-9]{2}";
 const PUBLIC_EXTRA_FIELDS = "id,tags,importance";
+const WORDS_FIELDS = "id,gallery_id,wp_gallery_id,image_url,thumb_url,ordering,published,min_tier,curator_hidden,occurred_at,created_at,date_derived:ocr_meta->>date_derived,stream_at,name,description,primary_value,all_values,related_values,image_type,source,tags,importance";
 // "נבחר" = דירוג שאדם נתן (4 ומעלה). 20 הוא ברירת המחדל של המסד לכל תמונה חדשה, ולכן אינו בחירה של איש.
 const CHOSEN_FROM = 4, AUTOMATIC_RATING = 20;
 const ratedByHand = (value) => Number.isFinite(value) && value >= CHOSEN_FROM && value !== AUTOMATIC_RATING;
@@ -146,30 +149,35 @@ export function buildTreasuryDocs2029({ gals = [], imgs = [], extras = [], galle
   const galleries = new Map(gals.filter((g) => g?.id && gallerySourceHref2029(g.wp_gallery_id)).map((g) => [g.wp_gallery_id, g]));
   const byUrl = new Map();
   for (const row of imgs) {
-    if (!isPublicSourceImage(row)) continue;
+    const said = isTextInsight2029(row); // תובנה של הזרם שהיא טקסט בלבד: אותו תיעוד, בלי תמונה
+    if (!said && !isPublicSourceImage(row)) continue;
     const gallery = galleries.get(row.wp_gallery_id);
     if (!gallery || row.gallery_id !== gallery.id) continue;
-    const href = gallerySourceHref2029(gallery.wp_gallery_id, row.id);
+    const href = said ? insightHref2029(row.id) : gallerySourceHref2029(gallery.wp_gallery_id, row.id);
     if (!href) continue;
     const extra = moreImage.get(row.id) || {};
     const meta = moreGallery.get(gallery.id) || {};
     const name = typeof row.name === "string" ? row.name : "";
     const description = typeof row.description === "string" ? row.description : "";
     const next = {
-      id: row.id, ids: [row.id], url: row.image_url, thumbUrl: row.thumb_url || null, href,
+      id: row.id, ids: [row.id], url: row.image_url || null, thumbUrl: row.thumb_url || null, href,
       name, description, source: row.source || null, kind: row.image_type || null,
       primaries: ints(row.primary_value), values: uniq([...ints(row.all_values), ...ints(row.related_values)]),
       tags: Array.isArray(extra.tags) ? extra.tags.filter((t) => typeof t === "string") : [],
       rated: ratedByHand(extra.importance), chosenFor: [], arrived: treasuryArrival2029(row),
       galleries: [{ wp: gallery.wp_gallery_id, name: gallery.name, type: meta.gallery_type || null }],
+      // המקום בגלריה והכותרת כפי שנכתבה בה: מהם נקראת הקבוצה שאיתה התמונה נוספה (galleryHistory2029)
+      seats: [{ wp: gallery.wp_gallery_id, id: row.id, order: Number.isFinite(row.ordering) ? row.ordering : null, name }],
       anchors: uniq([...ints(meta.anchor_number), ...ints(meta.anchor_numbers)]),
       date: treasuryDate2029(row, { ocrText: ocrText.get(row.id), heading: headings.get(row.id) }),
     };
-    const seen = byUrl.get(next.url);
-    if (!seen) { byUrl.set(next.url, next); continue; }
+    if (row.discovered_at) next.discovered = String(row.discovered_at).slice(0, 10); // מתי נמצא: רק כשנמסר, ובנפרד מהאירוע ומההוספה
+    const seen = byUrl.get(next.url || next.id);
+    if (!seen) { byUrl.set(next.url || next.id, next); continue; }
     // אותו קובץ בכמה גלריות = תיעוד אחד, עם כל ההופעות שלו.
     for (const key of ["ids", "primaries", "values", "tags", "anchors"]) seen[key] = uniq([...seen[key], ...next[key]]);
     if (!seen.galleries.some((g) => g.wp === gallery.wp_gallery_id)) seen.galleries.push(next.galleries[0]);
+    seen.seats.push(next.seats[0]);
     seen.rated = seen.rated || next.rated;
     if ((next.arrived || "") > (seen.arrived || "")) seen.arrived = next.arrived;
     // המקור החזק יותר קובע; בין שני רישומים שווים נשמר המוקדם, כי הוא המקורי.
@@ -178,11 +186,19 @@ export function buildTreasuryDocs2029({ gals = [], imgs = [], extras = [], galle
     seen.description = seen.description || next.description;
   }
   const docs = [...byUrl.values()];
+  // מספר ראשי שהוא רק היום מתוך תאריך כתוב יורד כאן, במקום אחד, ולכן אינו חוזר בעיגול, בקישור, בנהר או בציר. הוא נשמר כ־calendar, והרשומה עצמה אינה משתנה.
+  for (const doc of docs) {
+    const center = recordCenter2029(doc), days = doc.primaries.filter((n) => !center.includes(n));
+    if (days.length) Object.assign(doc, { primaries: center, values: doc.values.filter((n) => !days.includes(n)), calendar: days });
+  }
   const chosen = new Map();
   for (const { slug, title, numbers, image_ids } of cards) for (const id of image_ids || []) chosen.set(id, [...(chosen.get(id) || []), { slug, title: topicShortName2029(title), value: numbers?.[0] ?? null }]);
   for (const doc of docs) doc.chosenFor = [...new Map(doc.ids.flatMap((id) => chosen.get(id) || []).map((card) => [card.slug, card])).values()];
   return docs;
 }
+
+/** הכתובת של תיעוד בתוך גלריה אחת, במקום המדויק שלו בה. אותו קובץ יכול לעמוד בכמה גלריות, ולכל הופעה מזהה משלה. */
+export const recordSourceHref2029 = (doc, wp) => gallerySourceHref2029(wp, doc.seats?.find((seat) => seat.wp === wp)?.id ?? (doc.ids.length === 1 ? doc.id : null));
 
 // ממצא נבחר: דורג ביד, או צורף ביד לנושא. חדש אינו נבחר, ונבחר אינו קודם לחדש: אלה שתי קריאות נפרדות.
 export const treasuryChosen2029 = (doc) => doc.rated || doc.chosenFor.length > 0;
@@ -248,7 +264,7 @@ export function treasuryFilters2029(search = "") {
     nums: uniq((p.get("nums") || "").split(/[,\s]+/).filter((v) => /^\d{1,9}$/.test(v)).map(Number)).slice(0, 12),
     mode: p.get("mode") === "and" ? "and" : "or",
     primary: p.get("primary") === "1",
-    layout: p.get("layout") === "compact" ? "compact" : "reading",
+    layout: ["compact", "book"].includes(p.get("layout")) ? p.get("layout") : "reading",
     year: /^(\d{4}|none)$/.test(p.get("year") || "") ? p.get("year") : null,
     gallery: int("gallery"),
     kind: TREASURY_KINDS_2029.some((k) => k.key === p.get("kind")) ? p.get("kind") : null,
@@ -401,7 +417,7 @@ export async function loadFamilies2029(client, bases) {
 }
 
 export async function loadTreasury2029({ client, readOverview, bases = TREASURY_FAMILY_BASES_2029 }) {
-  const [overview, extras, galleryExtras, families, cards, ocr, published] = await Promise.all([
+  const [overview, extras, galleryExtras, families, cards, ocr, published, words] = await Promise.all([
     readOverview({ publicSourceOnly: true, client }),
     client.from("gallery_images").select(PUBLIC_EXTRA_FIELDS).eq("published", 1).eq("min_tier", 0)
       .not("curator_hidden", "is", true).or("importance.gte.4,tags.neq.{}").limit(1000),
@@ -412,15 +428,23 @@ export async function loadTreasury2029({ client, readOverview, bases = TREASURY_
       .filter("ocr_text", "match", DATE_LIKE).or(`name.is.null,name.not.match."${DATE_LIKE}"`).limit(1000),
     // פרסומים ציבוריים עם תמונה וגימטריה הם חלק מהזרם. קריאה שלא ענתה אינה מפילה את האוצר, והוא מסומן כחלקי.
     import("./streamMessages2029.js").then(async (m) => ({ join: m.withMessageDocs2029, rows: await m.readStreamMessages2029(client) })).catch(() => null),
+    // תובנה של הזרם שהיא מילים בלבד. קריאת התמונות דורשת תמונה, ולכן היא נקראת לידה, ונפתחת באותה כתובת קבועה.
+    client.from("gallery_images").select(WORDS_FIELDS).eq("published", 1).eq("min_tier", 0).not("curator_hidden", "is", true)
+      .eq("source", "update").is("image_url", null).limit(200),
   ]);
   if (extras.error) throw extras.error;
   if (galleryExtras.error) throw galleryExtras.error;
-  const docs = buildTreasuryDocs2029({ gals: overview.gals, imgs: overview.imgs, extras: extras.data || [], galleryExtras: galleryExtras.data || [], cards: cards.error ? [] : cards.data || [],
+  const docs = buildTreasuryDocs2029({ gals: overview.gals, imgs: [...overview.imgs, ...(words.data || [])], extras: [...(extras.data || []), ...(words.data || [])], galleryExtras: galleryExtras.data || [], cards: cards.error ? [] : cards.data || [],
       ocr: ocr.error ? [] : ocr.data || [] });
   return {
     docs: published ? published.join(docs, published.rows) : docs,
     families,
     cards: cards.error ? [] : cards.data || [],
-    partial: overview.coverage?.partial === true || !published,
+    partial: overview.coverage?.partial === true || !published || Boolean(words.error),
   };
 }
+
+
+// תמונה מוצגת רק כשגודלה ידוע (או כשנכשלה), ולכן היא מופיעה במקומה ואינה קופצת אליו. הכלל עצמו ב־realityTreasury2029.css.
+const seen2029 = (event) => event.currentTarget.removeAttribute("data-wait");
+export const treasuryPicture2029 = Object.freeze({ "data-wait": "", onLoad: seen2029, onError: seen2029, ref: (img) => { if (img?.complete && img.naturalWidth) img.removeAttribute("data-wait"); } });

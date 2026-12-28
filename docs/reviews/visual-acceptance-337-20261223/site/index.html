@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>סיור קבלה, זרם המציאות</title>
+<style>
+@font-face{font-family:Rubik337;src:url(/fonts/Rubik-Hebrew-Common.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{--night:#070b1f;--sapphire:#12308f;--gold:#e9bd5a;--pale:#fbeac0;--ink:#eef2ff;--soft:#aab6dc}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;height:100dvh;color:var(--ink);font:400 15px/1.4 Rubik337,"Noto Sans Hebrew",Arial,sans-serif;
+  background:radial-gradient(70% 34% at 50% 0,color-mix(in srgb,var(--sapphire) 82%,transparent),transparent),var(--night)}
+button,a{font:inherit;color:inherit;background:none;border:0;padding:0 10px;min-height:44px;cursor:pointer;text-decoration:none;white-space:nowrap}
+:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+.stops{display:flex;overflow-x:auto;scrollbar-width:none;padding:0 6px;-webkit-mask:linear-gradient(90deg,transparent,#000 22px calc(100% - 22px),transparent);mask:linear-gradient(90deg,transparent,#000 22px calc(100% - 22px),transparent)}
+.stops::-webkit-scrollbar{display:none}
+.stops button{color:var(--soft);font-weight:500;font-size:16px;border-bottom:2px solid transparent}
+.stops button[hidden]{display:none}
+.stops button:first-child{margin-inline-start:auto}.stops button:last-child{margin-inline-end:auto}
+.stops [aria-current]{color:var(--pale);border-color:var(--gold)}
+.tools{display:flex;flex-wrap:wrap;justify-content:center;gap:0 16px;padding:0 6px;border-bottom:1px solid color-mix(in srgb,var(--gold) 40%,transparent)}
+.tools [role=group]{display:flex}
+.tools button{padding:0 7px;color:var(--soft)}
+.tools [aria-pressed=true]{color:var(--gold);font-weight:700}
+.tools button:disabled{opacity:.4;cursor:default}
+.hint a{display:inline-flex;align-items:center;padding:0 6px;margin-block:-11px;color:var(--pale);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.hint{margin:0;padding:7px 14px;text-align:center;color:var(--ink);text-wrap:balance}
+main{flex:1;min-height:0;display:flex;justify-content:center;gap:18px}
+section{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center}
+h2{margin:0;padding:2px 0 5px;font-size:15px;font-weight:700;color:var(--gold)}
+iframe,.still{flex:1;width:100%;min-height:0;border:0;background:var(--night)}
+.picks{display:flex;flex-wrap:wrap;justify-content:center;gap:0 22px;padding:0 6px}.picks:empty{display:none}
+.picks div{display:flex}.picks button{padding:0 9px;color:var(--soft)}.picks bdi{font-weight:700}
+.picks [aria-pressed=true]{color:var(--pale);font-weight:700;box-shadow:inset 0 -2px var(--gold)}
+.why{margin:0 auto;padding:0 14px;max-width:1080px;text-align:center}.why[hidden]{display:none}
+.why summary{display:inline-flex;align-items:center;gap:7px;min-height:44px;cursor:pointer;color:var(--gold);font-weight:700;list-style:none}
+.why summary::-webkit-details-marker{display:none}.why summary::after{content:"";width:7px;height:7px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.why[open] summary::after{transform:rotate(-135deg) translate(-3px,-3px)}
+.why ul{margin:0 auto 10px;padding:0 18px 0 0;max-width:72ch;text-align:start;font-size:16px;line-height:1.55;max-height:38dvh;overflow:auto}.why li::marker{color:var(--gold)}
+.still{overflow:auto;text-align:center}.still img{max-width:100%;height:auto}
+body[data-device=phone] main{padding-bottom:14px}
+body[data-device=phone] section{flex:0 0 auto;width:392px}
+body[data-device=phone] :is(iframe,.still){flex:0 1 844px;border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);box-shadow:0 24px 70px -18px #000}
+body:not([data-view=both]) h2{display:none}
+@media (max-width:899px){.wide{display:none!important}.tools{flex-wrap:nowrap;justify-content:space-between;font-size:14px}.tools button{padding:0 5px}.hint{font-size:14px;padding:5px 12px 0}.picks{gap:0 10px;font-size:14px}.picks button{padding:0 6px}.why summary{min-height:36px}.picks button{min-height:38px}}
+</style>
+</head>
+<body>
+<nav class="stops" aria-label="תחנות הסיור"></nav>
+<div class="tools">
+  <div role="group" aria-label="גרסה" data-key="view"><button data-value="now">עכשיו</button><button data-value="other">קודם</button><button class="wide" data-value="both">זה מול זה</button></div>
+  <div role="group" aria-label="אופי" data-key="mode"><button data-value="royal">מלכות</button><button data-value="observatory">מצפה</button></div>
+  <div role="group" aria-label="ערכת צבע" data-key="theme"><button data-value="dark">לילה</button><button data-value="light">בהיר</button><button data-value="parchment">קלף</button></div>
+  <div role="group" aria-label="מסך" data-key="device" class="wide"><button data-value="desktop">מחשב</button><button data-value="phone">נייד</button></div>
+</div>
+<p class="hint"><span aria-live="polite"></span> <a id="full" target="_blank" href="/reality">מסך מלא</a></p>
+<details class="why"><summary></summary><ul></ul></details>
+<div class="picks"></div>
+<main></main>
+<script>
+// סיור קבלה בפריוויו המוגן בלבד. "עכשיו" הוא האתר עצמו עם נתוני אמת. מולו עומד דבר אחד: בתחנות הזרם, הספר והנהר זו חלופה שגם היא
+// האתר עצמו; בשאר התחנות אלה הדוגמאות המלכותיות של הסשן היוצא, כפי שנבנו. דפי ההסבר (page) אינם תלויים במתגים.
+const NIGHT = "הדוגמה הקודמת נבנתה לערכת הלילה בלבד.";
+const STOPS = {
+  live: ["1. טופיק 1237", "", null, "עלות השחר, החלופה שבחרת, עם מחקר ההתגלות. הקריאות והמסע הם הצעה לאישורך."],
+  circles: ["עיגולי המספרים", "", null, "ליד כל תמונה המספרים הרשומים בה: מרכזי במדליון גדול, נבחר במדליון קטן, נוסף בטבעת. לחיצה פותחת את חלונית המספר."],
+  years: ["2. שנים אחרות", "/reality#look=book&view=topic&card=1237&page=dawn&gem=5786", null, "בתצוגה הרגילה: גימטריות נצחיות והעת הזאת. שנים אחרות בחלק נפרד, לפי שנה, וגם בחלונית המספר. השנה נקבעת מהביטוי, ולא מתאריך התמונה."],
+  manage: ["3. ניהול הטופיק", "/reality#look=book&view=topic&card=1237&page=dawn&manage=1", null, "הדגמה: נבחרים, סדר, שער, קשרים, ושנים אחרות: להפריד, להציג יחד או להסתיר. השינוי נראה מיד בדף, נשמר רק בלשונית הזאת, ולא נכתב באתר."],
+  errors: ["4. לפני ואחרי", "errors.html", null, "מה פורסם ותוקן באישורך, עם סיבה ומקור לכל שורה. הנוסח הקודם נשמר."],
+  book: ["הזרם", "", null, "הזרם: ספר או אולם?"],
+  river: ["הנהרות", "", null, "נהר עם מפל, או הנהר הקיים?"],
+  axis: ["שער הטופיק", "", null, "האם השער הוא הכיוון לטופיקים?"],
+  world: ["העולם", "/world", null, "האם סדר החדרים מתאים?"],
+  map: ["מפת העולם", "map.html", null, "ההיררכיה והמעברים. לחצו על מרחב, ואז על הקישור אליו. ״חזרה״ בדפדפן מביאה אתכם שוב למפה, לאותו מרחב."],
+  links: ["כל מספר נפתח", "/reality#look=book&view=river&nums=36,360&mode=and", null, "לחצו על כל מספר או ביטוי מסומן בקו: נפתחת חלונית המספר הקיימת, ובתחתיתה הכפתור ״חלונית המספר״ עם כל ההמשכים. סגירה או חזרה מחזירות לאותה שורה."],
+  combo: ["36 עם 360", "/reality#look=book&view=years&nums=36,360&mode=and", null, "הקלידו כמה מספרים בשדה, בחרו ״לפחות אחד״ או ״כולם באותה תמונה״, והסירו מספר בלחיצה על המדליון שלו."],
+  falls: ["נהר ומפל", "/reality#look=book&view=river&nums=36,360&mode=and", null, "אותן שבע תמונות מהאוצר, כסיפור מתמשך. בתחילת כל שנה הנהר נופל במפל, והטקסט עובר מצד לצד."],
+  gate: ["מצירוף לטופיק", "/reality#look=book&view=topic&nums=36,360&mode=and", null, "הצירוף כטיוטה של טופיק: מה נכתב בתיאורים, התמונות מאותו מקור, ומה עוד מופיע איתן. שום דבר לא נשמר."],
+  newest: ["החדש ביותר", "/reality", null, "מה שנוסף אחרון מופיע ראשון, גם מספר חדש בלי נהר ובלי נושא. השוו לחלופה, האולם."],
+  chosen: ["הנבחרים", "/reality#important=1", null, "רק תיעודים שקיבלו דירוג מיוחד או צורפו לנושא. הדירוג האוטומטי של תמונה חדשה אינו נחשב בחירה."],
+  compare: ["השוואה", "compare.html", null, "הקיר, האולם והספר לפי חמשת הדברים שביקשת להשוות, עם מדידות והמלצה."],
+  set: ["14 ו־45, מועמד", "/reality#set=14-45&important=1&view=river", null, "הנבחרים של שני המספרים בנהר אחד. בשורה שמעל הנהר: יחד, 14, 45, או רק תמונות שבהן שניהם."],
+  river16: ["נהר 16", "/reality#family=16&view=river", "prev/river.html", "המאושר. גדה אחת לאיורים, מולה תמונות המקור. לחיצה על תמונה פותחת את התיעוד המאושר."],
+  home: ["הזרם בדף הבית", "/", null, "החליקו בין התמונות. המספר פותח את חלונית המספר, הקישור למעלה עובר לזרם המלא.", "#arrivals"],
+  river14: ["נהר 14, מועמד", "/reality#family=14&view=river", "prev/river.html", "מועמד לאישור שלך. התיעודים מהיום אחורה, לפי התאריך הרשום בתמונה או בכותרת."],
+  lotto: ["לוטו, מועמד", "/reality#topic=lotto&view=river", "prev/river.html", "מועמד לאישור שלך. שמונה־עשר תיעודים."],
+  treasury: ["אוצר הגלריות", "/reality#view=years", "prev/treasury.html", "כל השנים. שערי המשפחות והנושאים למעלה, הסינון המלא בכפתור אחד."],
+  numbers: ["כמה מספרים", "/reality#family=14&view=river&doc=a8bf9421-43c5-45e9-ba7c-7ed19c2ac4f7&focus=14", "prev/treasury.html", "לחצו על 140 או 1400. התמונה נשארת במקומה, והקישורים מתחלפים לפי המספר."],
+  topics: ["המלצה לטופיקים", "topics.html", null, "מה מצאתי בטופיקים הקיימים ומה אני ממליץ. הטופיקים עצמם לא שונו."],
+  topic: ["טופיק", "/topic/tzir-bavua", null, "ציר הבבואה, 16. מגיעים לכאן גם ממדליוני האוצר ומתוך תמונה פתוחה."],
+  sample: ["הדוגמה הקודמת של העולם", "/world", "prev/map.html", "העולם המוצע, מול הדוגמה שנבנתה בסשן הקודם."],
+  number: ["דף המספר", "/number/16", null, "דף המספר נבנה בסשן נפרד. כאן בודקים את המעבר אליו ובחזרה."],
+};
+// בתחנות האלה עומדות זו מול זו שתי דרכים חיות על אותם תיעודים: [כתובת החלופה, שם הראשונה, שם החלופה, רמז]
+const HALL_HINT = "האולם: מחליקים בין התמונות, והמדליונים מתחת מובילים לדף המספר, לנהר ולטופיק.";
+const ALT = {
+  newest: ["/reality#look=hall", "עכשיו: הקיר", "חלופה: האולם", HALL_HINT], chosen: ["/reality#look=hall&important=1", "עכשיו: הקיר", "חלופה: האולם", HALL_HINT],
+  combo: ["/reality#view=years&nums=36,360&mode=and", "האוצר החדש", "הקיר", "אותו צירוף ואותן תמונות בקיר, בלי הטקסט לצדן."],
+  falls: ["/reality#view=river&nums=36,360&mode=and", "הנהר עם המפל", "הנהר הקודם", "אותן תמונות בנהר הקודם, בלי מפל ובלי התיאורים."],
+};
+// ארבע ההחלטות: מה בוחרים בתוך התחנה, הדרך המומלצת והחלופה על אותה בחירה בדיוק, וההמלצה עם הנימוקים.
+// הבחירה והמעבר בין החלופות משנים כתובת בלבד; כל המסכים הם האתר עצמו, חוץ מתמונת העולם של היום.
+const LENS = { new: ["החדשים ביותר", ""], chosen: ["הנבחרים", "important=1"] };
+const SOURCE = { "14-45": ["14 עם 45", "set=14-45"], 14: ["14", "family=14"], 45: ["45", "family=45"], lotto: ["לוטו", "topic=lotto"], 16: ["16", "family=16"] };
+const TOPIC = { "tzir-bavua": ["ציר הבבואה, 16"], meron: ["אסון מירון, 14"], 1237: ["1237"] };
+const at = (path, ...parts) => path + (parts.filter(Boolean).length ? "#" + parts.filter(Boolean).join("&") : "");
+const PAGE = { dawn: ["עלות השחר", "dawn"], clock: ["השעון", "clock"], veil: ["הפרגוד", "veil"] };
+const ROOM = { duo: ["14 עם 16", "look=book&view=river&nums=14,16&mode=and"], feed: ["הזרם", "look=book"], both: ["נהר 14 עם 45", "look=book&set=14-45&important=1&view=river"], wall: ["נהר 16", "look=book&family=16&view=river"] };
+const DECIDE = {
+  live: { picks: { page: PAGE }, names: ["ההצעה", "הדף שבאתר היום"], paths: ({ page }) => ["/reality#look=book&view=topic&card=1237&page=" + PAGE[page][1], "/topic/1237"],
+    advice: ["מה חדש בעלות השחר", ["ארבע השיטות של התגלות ומשמעותן, כקריאה המחקרית שלך, ליד החישובים מהמנוע.", "שלוש דוגמאות לקשר בין שורש, משמעות ושיטה: וראית את אחרי, התגלות, יהוה הנה מקום.", "ארבעה פרקים נצחיים ובהם כל אחד־עשר הביטויים של האסנס. בכל פרק החישוב, הקריאה והתיעוד נפרדים.", "אחריהם העת הזאת, אוצר התיעודים, וגימטריות של שנים אחרות.", "הנה מקום יהוה מוצג כקריאה רעיונית ליד המקור שלו, יהוה הנה מקום, ואינו נספר כראיה נוספת.", "תיקון כל התיקונים, מתוקן בעץ הדעת ויהוה הנה מקום ציבוריים, באישורך.", "סביב אירועים: הביטוי, מועד האירוע ותאריך התיעוד רשומים בנפרד. ביטוי בלי שנה אינו תלוי שנה.", "450 ו־2137 נשמרו כקשרים מוסברים ליד עץ האחד.", "השעון נוח יותר למי שיודע מה לחפש: שמונה שערים במסך אחד. המחיר: קשה יותר לקרוא אותו כסיפור.", "הפרגוד הקצר מכולם ומגיע מהר לתמונה. המחיר: רואים נבחר אחד בכל פעם."]] },
+  circles: { picks: { room: ROOM }, names: ["עם כל המספרים", "הגרסה הקודמת של הנהר"], paths: ({ room }) => ["/reality#" + ROOM[room][1], "/reality#" + ROOM[room][1].replace("look=book&", "").replace("look=book", "")],
+    advice: ["מה השתנה", ["קודם הופיע רק מספר הנהר. עכשיו מופיעים המספרים שרשומים על התיעוד עצמו.", "כשנבחרו כמה מספרים, כמו 14 ו־16, שניהם עומדים זה לצד זה, באותו צבע ובאותה צורה.", "תיעוד שהגיע לנהר רק דרך הגלריה שלו, בלי שהמספר רשום עליו, מסומן כך במפורש."]] },
+  book: { picks: { lens: LENS }, names: ["מומלץ: הספר", "חלופה: האולם"],
+    paths: ({ lens }) => [at("/reality", "look=book", LENS[lens][1]), at("/reality", "look=hall", LENS[lens][1])],
+    advice: ["ההמלצה שלי: הספר", ["התמונה השלמה ולידה כל מה שכתבת: התיאור, הגימטריות, התאריך, המקור והקרדיט. באולם צריך לפתוח את התמונה כדי לקרוא.", "שלוש לשוניות מפרידות בין זרם, אוצר ונהר, ומכל אחת ממשיכים לטופיקים ולעץ האחד.", "המחיר: בנייד התמונה מתחילה נמוך יותר מאשר באולם, ובמחשב היא מעט קטנה יותר.", "הקיר נשאר בתוך האוצר, לסריקה מהירה."]] },
+  river: { picks: { source: SOURCE, lens: { all: ["הנהר המלא", ""], ...LENS } }, names: ["מומלץ: עם מפל ורישום מלא", "חלופה: הנהר הקיים"],
+    paths: ({ source, lens }) => ["look=book", ""].map((look) => at("/reality", look, SOURCE[source][1], lens === "chosen" && "important=1", lens !== "new" && "view=river")),
+    advice: ["ההמלצה שלי: הנהר עם המפל, ולהתחיל ב־14 עם 45", ["המפל מסמן מעבר בין שנים, והטקסט לצד התמונה הופך את הנהר לסיפור שקוראים ברצף.", "לאשר את 14 עם 45, ולפתוח אותו בנבחרים: 40 תחנות, מול 617 בנהר המלא. 14 לבד ו־45 לבד נשארים כבחירה בתוכו.", "לוטו: לאשר. קצר וברור, 18 תחנות.", "לא להציג 14 ו־45 כשני נהרות נפרדים בכניסה: ב־239 תמונות מופיעים שניהם, והמבקר היה רואה אותן פעמיים."]] },
+  axis: { picks: { topic: TOPIC }, names: ["מומלץ: כשער", "חלופה: הדף שבאתר"],
+    paths: ({ topic }) => [at("/reality", "look=book", "view=topic", "card=" + topic), "/topic/" + topic],
+    advice: ["ההמלצה שלי: השער, ככניסה לדף הקיים", ["השער מראה בבת אחת את המספר, הממצאים, התמונות, הנהר והמקום בעץ האחד.", "הדף הקיים ארוך ומלא. לא מוחקים ממנו דבר: השער הוא הכניסה, והוא מקשר לדף המלא.", "להתחיל בציר הבבואה ובאסון מירון. 1237 אחרי תיקון הכרטיס שלו.", "אישור כאן הוא אישור לכיוון. שיפוץ הטופיקים עצמם נשאר החלטה נפרדת."]] },
+  world: { still: "today", names: ["מומלץ: עולם החדרים", "חלופה: העולם שבאתר היום"], paths: () => ["/world", null],
+    advice: ["ההמלצה שלי: סדר החדרים המוצע, בשינוי אחד", ["פותחים בתמונות, ואחריהן הנהר והעת הזאת. היום נפתח קודם ריבוע של ממצא אחד, ואחריו רשימות.", "כל הממצאים, החיפוש והאינדקס נשמרו, מתחת לחדרים.", "השינוי שאני מציע: להעלות את שערי הנושאים אל לפני הסדרות. נושא מובן למבקר חדש מהר יותר מרשימת מספרים.", "הספרים והמסעות המלאים יקבלו חדר כשהחבילות שלהם ישולבו."]] },
+};
+const ORDER = ["dawn", "clock", "veil", "duo", "feed", "both", "wall", "14-45", "14", "45", "lotto", "16", "all", "new", "chosen", "tzir-bavua", "meron", "1237"];
+const chosen = (stop) => Object.fromEntries(Object.entries(DECIDE[stop]?.picks || {}).map(([key, options]) => [key, options[state[key]] ? state[key] : ORDER.find((one) => options[one])]));
+const MAIN = ["live", "years", "manage", "errors"]; // הסבב הנוכחי. ארבע ההחלטות הקודמות, ומפת העולם וכל שאר התחנות נשמרות מאחורי "עוד"
+const PAGES = ["compare", "topics", "map", "errors"];
+const KEYS = { mode: "sod2029:experience-mode", theme: "sod2029:theme-preset" };
+const state = { stop: "live", view: "now", mode: "royal", theme: "dark", device: "desktop", ...Object.fromEntries(new URLSearchParams(location.hash.slice(1))) };
+const $ = (query) => document.querySelector(query), main = $("main"), stops = $(".stops");
+let live = null, opened = false;
+for (const [key, [name]] of Object.entries(STOPS)) {
+  const button = document.createElement("button"); button.textContent = name; button.dataset.stop = key;
+  button.onclick = () => { state.stop = key; draw(); }; stops.append(button);
+}
+const more = document.createElement("button"); more.textContent = "עוד"; more.onclick = () => { opened = !opened; reveal(); }; stops.children[MAIN.length - 1].after(more);
+for (const group of document.querySelectorAll("[data-key]")) group.onclick = ({ target }) => {
+  if (!target.dataset.value) return;
+  const key = group.dataset.key, here = live?.contentWindow?.location;
+  // מתג תצוגה משאיר אותך באותו מקום באתר, גם אם כבר עברת לעמוד אחר
+  const place = key !== "view" && !PAGES.includes(state.stop) && here && here.href !== "about:blank" ? here.pathname + here.search + here.hash : null;
+  state[key] = target.dataset.value; draw(place);
+};
+function reveal() {
+  const all = opened || !MAIN.includes(state.stop);
+  for (const button of stops.children) if (button.dataset.stop) button.hidden = !all && !MAIN.includes(button.dataset.stop);
+  more.setAttribute("aria-expanded", all); more.textContent = all && MAIN.includes(state.stop) ? "פחות" : "עוד";
+}
+function panel(title, node) {
+  const section = document.createElement("section"), name = document.createElement("h2");
+  name.textContent = title; section.append(name, node); main.append(section);
+}
+function frame(src, title) { const node = document.createElement("iframe"); node.src = src; node.title = title; return node; }
+function draw(place) {
+  if (!STOPS[state.stop]) state.stop = "live";
+  const page = PAGES.includes(state.stop), decide = DECIDE[state.stop];
+  if (page || !["now", "other", "both"].includes(state.view)) state.view = "now";
+  if (state.view === "both" && innerWidth < 900) state.view = "now";
+  let [name, path, before, hint, seek] = STOPS[state.stop], alt = ALT[state.stop];
+  if (decide) { const [first, second] = decide.paths(chosen(state.stop)); path = first; alt = [second, ...decide.names, hint]; }
+  $(".why").hidden = !decide; if (decide) { $(".why summary").textContent = decide.advice[0]; $(".why ul").replaceChildren(...decide.advice[1].map((text) => Object.assign(document.createElement("li"), { textContent: text }))); }
+  $(".picks").replaceChildren(...Object.entries(decide?.picks || {}).map(([key, options]) => {
+    const group = document.createElement("div"); group.setAttribute("role", "group"); group.setAttribute("aria-label", { lens: "מה מציגים", source: "איזה נהר", topic: "איזה נושא", page: "איזו חלופה", room: "איפה" }[key]);
+    for (const [value, [text]] of Object.entries(options).sort(([a], [b]) => ORDER.indexOf(a) - ORDER.indexOf(b))) {
+      const button = document.createElement("button"); button.textContent = text; button.setAttribute("aria-pressed", chosen(state.stop)[key] === value);
+      button.onclick = () => { state[key] = value; draw(); }; group.append(button);
+    }
+    return group;
+  }));
+  for (const [key, store] of Object.entries(KEYS)) localStorage.setItem(store, state[key]);
+  history.replaceState(null, "", "#" + new URLSearchParams(state));
+  document.body.dataset.view = state.view; document.body.dataset.device = innerWidth < 900 || page ? "desktop" : state.device;
+  $('[data-value="other"]').textContent = alt ? "חלופה" : "קודם";
+  $('[data-value="now"]').textContent = alt && DECIDE[state.stop] ? "מומלץ" : ["links", "combo", "falls", "gate"].includes(state.stop) ? "החדש" : "עכשיו";
+  reveal();
+  for (const button of document.querySelectorAll("[data-key] button")) button.disabled = page;
+  for (const button of stops.children) { if (button.dataset.stop === state.stop) { button.setAttribute("aria-current", "true"); button.scrollIntoView({ inline: "center", block: "nearest" }); } else button.removeAttribute("aria-current"); }
+  for (const button of document.querySelectorAll("[data-key] button")) button.setAttribute("aria-pressed", state[button.parentNode.dataset.key] === button.dataset.value);
+  main.replaceChildren(); live = null;
+  const earlier = () => {
+    if (decide?.still) { const still = document.createElement("div"), picture = new Image(); still.className = "still"; still.tabIndex = 0;
+      picture.src = `prev/world-today-${innerWidth < 900 || state.device === "phone" ? 390 : 1440}.webp`; picture.alt = "העולם כפי שהוא באתר היום, תמונה מלאה"; still.append(picture); return still; }
+    if (alt) return frame(alt[0], alt[2] + ", " + name);
+    if (before) return frame(before, "העיצוב הקודם, " + name);
+    const still = document.createElement("div"); still.className = "still";
+    if (state.stop === "home") {
+      const picture = new Image(); picture.src = `prev/home-${innerWidth < 900 || state.device === "phone" ? 390 : 1440}.webp`; picture.alt = "הזרם בדף הבית לפני השינוי"; still.append(picture);
+    } else still.textContent = "למסך הזה לא נבנתה דוגמה קודמת.";
+    return still;
+  };
+  if (state.view !== "now") { const node = earlier(); panel(alt ? alt[2] : "קודם", node); if (alt && state.view === "both") node.parentNode.style.order = 1; if (alt && !decide?.still && state.view === "other") live = node; }
+  if (state.view !== "other") {
+    live = frame(place || path, name); panel(alt ? alt[1] : "עכשיו", live);
+    if (seek && !place) live.onload = () => { let tries = 0; const view = live; const find = setInterval(() => {
+      const node = view.contentDocument?.querySelector(seek);
+      if (node) node.scrollIntoView({ block: "start", behavior: "instant" });
+      if (++tries > 14 || !view.isConnected) clearInterval(find);
+    }, 350); view.contentWindow.addEventListener("wheel", () => { tries = 99; }, { once: true }); view.contentWindow.addEventListener("touchstart", () => { tries = 99; }, { once: true }); };
+  }
+  $(".hint span").textContent = state.view === "now" || page ? hint : decide?.still && state.view === "other" ? "תמונה של העולם שבאתר היום. אפשר לגלול." : alt ? (state.view === "both" && !decide ? "אותם תיעודים בשתי הדרכים. אפשר לגלול וללחוץ בשתיהן." : alt[3]) : before && (state.theme !== "dark" || state.mode !== "royal") ? NIGHT : state.stop === "home" ? "קודם: צילום של הזרם לפני השינוי." : (state.stop === "river14" || state.stop === "lotto") ? "הדוגמה הקודמת נבנתה על משפחת 16." : hint;
+}
+$("#full").onclick = (event) => { const here = live?.contentWindow?.location; event.currentTarget.href = here ? here.pathname + here.search + here.hash : STOPS[state.stop][2] || STOPS[state.stop][1]; };
+addEventListener("resize", () => { document.body.dataset.device = innerWidth < 900 || PAGES.includes(state.stop) ? "desktop" : state.device; });
+draw();
+</script>
+</body>
+</html>

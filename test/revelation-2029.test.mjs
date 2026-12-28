@@ -3,9 +3,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { pictureSums2029 } from "../src/lib/research/pictureSums2029.js";
-import { REVELATION_KINDS_2029, REVELATION_LENSES_2029, buildRevelation2029, hebrewDay2029, revelationCalendar2029, revelationFocus2029, revelationGrowth2029, revelationLens2029, revelationRays2029, revelationWhen2029 } from "../src/lib/research/revelation2029.js";
-import { revelationDays2029 } from "../src/lib/research/revelationDays2029.js";
-import { readRevelation2029, revelationPassages2029 } from "../src/lib/research/revelationRead2029.js";
+import { REVELATION_KINDS_2029, REVELATION_LENSES_2029, buildRevelation2029, hebrewDay2029, insightFocus2029, revelationCalendar2029, revelationFocus2029, revelationGrowth2029, revelationLens2029, revelationMeetings2029, revelationRays2029, revelationWhen2029 } from "../src/lib/research/revelation2029.js";
+import { loadTreasury2029 } from "../src/lib/research/realityTreasury2029.js";
+import { readRevelation2029, readRevelationInsight2029, revelationPassages2029 } from "../src/lib/research/revelationRead2029.js";
 
 const read = (path) => fs.readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const NOW = Date.parse("2026-12-25T12:00:00Z"), uuid = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -79,12 +79,16 @@ test("every item says why it is here, once, in its strongest rank", () => {
   for (const one of made.items) for (const why of one.why) assert.ok(REVELATION_KINDS_2029.some((kind) => kind.key === why.kind) && why.text);
 });
 
-test("the lenses look at the same material, and a convergence never carries a score", () => {
+test("the lenses look at the same material, and a convergence is told by years, sources and writers without a score", () => {
   const made = axis({ posts: [post(7, "המשך לצופן משיח טבת עשירי", "2020-12-20"), post(9, "עשרה בטבת מאת: חיים שדה", "2015-12-22")], ciphers: [cipher("mine")], messages: [message(10, { text: "היום 22.12\nזמן גאולתנו = 2212 (משולש)\nמאת: יעקב בן" })] });
   assert.deepEqual(REVELATION_LENSES_2029.map(([key]) => key), ["time", "number", "topic", "cipher", "source", "author", "verse"]); // פסוק נוסף רק כשהוא כתוב בחומר
   assert.deepEqual(revelationLens2029(made, "time").map((row) => row.key), ["2015", "2020", "2026"]);
   assert.ok(revelationLens2029(made, "author").some((row) => row.key === "יעקב בן"));
-  for (const ray of revelationRays2029(made)) for (const row of [ray, ...ray.rows]) assert.equal(row.score, undefined);
+  const { meetings } = revelationMeetings2029(made);
+  assert.ok(meetings.length);
+  const ids = meetings.flatMap((one) => one.items.map((two) => two.id));
+  assert.equal(new Set(ids).size, ids.length, "an item is counted in one convergence");
+  for (const one of meetings) assert.equal(one.score, undefined);
   assert.deepEqual(revelationGrowth2029(made).map((year) => year.year), ["2015", "2020", "2026"]);
 });
 
@@ -100,18 +104,37 @@ test("the daily revelation joins the axis from its own broadcast address, and hi
   for (const n of [13, 14, 15, 16]) assert.equal(item(made, uuid(n)), undefined);
 });
 
-test("a stream row that has words and no picture stays out of the axis: that record is not part of this release", () => {
-  const row = picture(17, { image_url: null, source: "update", description: "זמן גאולתנו = 2212 (משולש)", all_values: [2212], occurred_at: "2026-12-22" });
-  assert.equal(item(axis({ pictures: [row] }), uuid(17)), undefined);
+// תובנה שנכתבה לבדיקה
+const KASE = { original: "ראינו כבר את ״לב אחד״ בימים האלה.\n\nשיר שלום בגימטריה 886, שזה בהיפוך 688 — חיים כתר.", name: "לבדיקה", status: "לבדיקה בלבד", event: { iso: "2026-12-22", say: "אירוע לבדיקה", sources: [] },
+  whys: [{ kind: "sum", sum: ["אשר", 501] }, { kind: "sum", sum: ["אשר", 502] }, { kind: "read", text: "קריאה מוצעת" }], near: [{ id: "post-7", why: [{ kind: "link", text: "הוצע במפורש" }] }] };
+
+test("an insight stands in the centre word for word, and what the system adds stands outside its words", () => {
+  const made = buildRevelation2029({ insight: KASE, posts: [post(7, "פוסט קרוב", "2026-12-24")], now: NOW }), own = item(made, "insight");
+  assert.equal(own.words, KASE.original);
+  assert.deepEqual(insightFocus2029(KASE).numbers, [886, 688]);
+  assert.deepEqual(insightFocus2029(KASE).codes, ["לב אחד"]);
+  assert.ok(own.why.some((why) => why.text === "אשר = 501"));
+  assert.ok(!own.why.some((why) => why.text === "אשר = 502"), "a sum the engine rejects is not added, whoever proposed it");
+  assert.ok(item(made, "post-7").why.some((why) => why.text === "הוצע במפורש"));
+  assert.ok(!revelationMeetings2029(made).meetings.some((one) => one.items.some((two) => two.id === "insight")));
 });
 
-test("the latest records by day: the day it happened, or the day it was added and that is said", () => {
-  const doc = (n, date, more = {}) => ({ id: uuid(n), name: `תיעוד ${n}`, description: "", primaries: [n], arrived: "2026-12-23T08:00:00Z", date, ...more });
-  const [happened, written, added, none] = revelationDays2029([doc(11, { iso: "2026-12-22", basis: "תאריך האירוע" }), doc(12, { iso: "2026-12-21", basis: "תאריך שנכתב בתמונה" }), doc(13, {}), doc(14, {}, { arrived: null, name: "" })]);
-  assert.deepEqual([happened.temporalRole, happened.date, happened.added], ["occurred", "2026-12-22", "2026-12-23"]);
-  assert.equal(written.temporalRole, "recorded");
-  assert.deepEqual([added.temporalRole, added.date, added.added], ["admitted", "2026-12-23", null]);
-  assert.deepEqual([none.temporalRole, none.date, none.label], [null, null, "תיעוד 14"]);
+test("a published insight without a picture is an item of the axis, whole and with its permanent address", () => {
+  const row = picture(17, { image_url: null, source: "update", description: "זמן גאולתנו = 2212 (משולש)", all_values: [2212], occurred_at: "2026-12-22" }), one = item(axis({ pictures: [row] }), uuid(17));
+  assert.deepEqual([one.type, one.picture, one.words, one.href], ["insight", null, row.description, `/reality#look=book&doc=${uuid(17)}`]);
+  assert.equal(item(axis({ pictures: [{ ...row, source: "import" }] }), uuid(17)), undefined, "a picture row that lost its picture is not an insight");
+  assert.equal(item(axis({ pictures: [{ ...row, published: 0 }] }), uuid(17)), undefined);
+});
+
+test("the permanent address of a words-only insight opens in the reality book, which asks for it beside the pictures", async () => {
+  const words = picture(22, { image_url: null, source: "update", description: "זמן גאולתנו = 2212 (משולש)", all_values: [2212], occurred_at: "2026-12-22" }), asked = [];
+  const client = { from: (table) => { const said = [table], chain = new Proxy({}, { get: (_, key) => (key === "then" ? (done) => done({ data: table === "gallery_images" && said.includes("is image_url null") ? [words] : [], error: null }) : (...args) => { said.push([key, ...args.map(String)].join(" ")); if (key === "select") asked.push(said); return chain; }) }); return chain; } };
+  const book = await loadTreasury2029({ client, readOverview: async () => ({ gals: [gallery], imgs: [picture(23, { name: "תמונה" })] }) });
+  const one = book.docs.find((doc) => doc.id === uuid(22));
+  assert.deepEqual([one.url, one.description, one.href, one.date.iso], [null, words.description, `/reality#look=book&doc=${uuid(22)}`, "2026-12-22"]);
+  assert.equal(book.docs.length, 2);
+  const own = asked.find((said) => said.includes("is image_url null"));
+  for (const rule of ["eq published 1", "eq min_tier 0", "not curator_hidden is true", "eq source update"]) assert.ok(own.includes(rule), rule);
 });
 
 test("the reader asks only for public rows, names a source that failed, and opens with the rest", async () => {
@@ -120,6 +143,7 @@ test("the reader asks only for public rows, names a source that failed, and open
   assert.deepEqual(made.missing, ["ההודעות"]);
   assert.ok(item(made, "post-7"));
   assert.equal(item(made, "post-18"), undefined);
+  await readRevelationInsight2029(rows, KASE);
   for (const path of paths) {
     if (path.startsWith("gallery_images")) assert.match(path, /published=eq\.1&min_tier=eq\.0&curator_hidden=not\.is\.true/);
     if (path.startsWith("channel_updates")) assert.match(path, /status=eq\.live&page_only=eq\.false&group_source_intake_public=eq\.false/);
@@ -157,18 +181,22 @@ test("the axis stands at the head of its existing address, and every existing li
   for (const file of ["src/lib/research/revelation2029.js", "src/lib/research/revelationRead2029.js", "src/components/research/Revelation2029.jsx", "src/components/research/RevelationPage2029.jsx"]) assert.doesNotMatch(read(file), /\.(?:insert|upsert|rpc|invoke)\(|getSession|dangerouslySetInnerHTML/, file);
 });
 
-test("nothing of the previews is in the release: no comparison, no insight desk, no candidate rivers, no closed readers opened", () => {
-  const files = ["components/research/WorldRealm2029.jsx", "components/research/Revelation2029.jsx", "components/research/RevelationPage2029.jsx", "lib/research/revelation2029.js", "lib/research/revelationRead2029.js", "pages/PublicHistory2029Page.jsx"];
-  for (const file of files) assert.doesNotMatch(read(`src/${file}`), /REVIEW\b|בפריוויו|InsightDesk|insightDemo|DesignCompare/, file);
+test("real data only, no sample insight, comparison, candidate river or extra reader admitted", () => {
+  assert.match(read("src/components/contributor2029/hall/hallSwitch2029.js"), /RESEARCHER_HALLS_REVIEW = false/);
+  assert.doesNotMatch(read("src/components/research/RevelationPage2029.jsx"), /insightDemo|InsightCase/);
+  assert.match(read("src/components/research/Revelation2029.jsx"), /const way = RESEARCHER_HALLS_REVIEW \? pickOf.* : "whole"/);
   const realm = read("src/lib/research/worldRealm2029.js");
   assert.match(realm, /COMMUNITY_STREAM_ADMITTED_2029 = false/);
   assert.match(realm, /COLLECTIVE_READ_ADMITTED_2029 = false/);
+  assert.match(realm, /CONTRIBUTIONS_STREAM_ADMITTED_2029 = false/);
   assert.match(read("src/lib/research/realityTreasury2029.js"), /TREASURY_SHOWS_CANDIDATES_2029 = false/);
 });
 
-test("one page: the convergence is its heart and the years follow", () => {
+test("one page: the convergence is its heart and the years follow, and the earlier designs are only a comparison", () => {
   const view = read("src/components/research/Revelation2029.jsx");
-  assert.ok(view.indexOf("<Meeting axis={axis}") < view.indexOf("<Axis {...props} />"), "the heart stands before the years");
+  assert.match(view, /pickOf\("as", REVELATION_WAYS_2029, "whole"\)/, "the plain address opens the axis with the convergence inside it");
+  assert.ok(view.indexOf("<Meeting axis={axis}") < view.indexOf("<Axis {...props} whole={whole} />"), "the heart stands before the years");
+  assert.match(view, /const ways = RESEARCHER_HALLS_REVIEW \? <nav/, "a release shows one design and no switch");
   // אותו רישום יכול לעמוד גם בלב וגם על הציר: לכל מקום מזהה משלו, והכתובת זוכרת איפה הוא נפתח
   assert.match(view, /id=\{`rv-\$\{place\}\$\{one\.id\}`\}/);
   assert.match(view, /id=\{`row-\$\{place\}\$\{one\.id\}`\}/);

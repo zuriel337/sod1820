@@ -4,16 +4,22 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
 import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
-import { gallerySourceHref2029 } from "../../lib/research/gallerySourceHref2029.js";
 import { publicMediaTitle } from "../../lib/presentation/contentTitle.js";
 import { thumb } from "../../lib/img.js";
-import { treasuryFace2029 } from "../../lib/research/realityTreasury2029.js";
+import { recordSourceHref2029, treasuryFace2029 } from "../../lib/research/realityTreasury2029.js";
 import { TREASURY_ROLE_TEXT_2029, treasuryCircles2029 } from "../../lib/research/treasuryNumbers2029.js";
-import { readTreasuryRecords2029, treasuryRecord2029, treasuryRecordRow2029 } from "../../lib/research/treasuryRecord2029.js";
+import { briefLines2029, readTreasuryRecords2029, treasuryRecord2029, treasuryRecordRow2029 } from "../../lib/research/treasuryRecord2029.js";
 import { researchTextParts2029 } from "../../lib/research/researchTextNumbers2029.js";
+import { momentWhen2029 } from "../../lib/research/realityMoments2029.js";
+import { cipherClue2029 } from "../../lib/research/recordCipher2029.js";
+import { skipNumbers2029 } from "../../lib/research/recordNumbers2029.js";
 import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 import { NumberLink2029, NumberOrigin2029, NumberPlace2029, ResearchText2029, useOpenNumber2029 } from "./ResearchNumbers2029.jsx";
 import { ordinaryClick } from "./RealityHallParts2029.jsx";
+import InsightLeaf2029 from "./InsightLeaf2029.jsx";
+
+const InsightLayer = React.lazy(() => import("./InsightLayer2029.jsx"));
+const RecordCipher = React.lazy(() => import("./RecordCipher2029.jsx"));
 
 const NUMBERS_SHOWN = 14;
 
@@ -36,7 +42,9 @@ export function useRecords2029(docs) {
   return read;
 }
 
-export function RecordPicture({ doc, family, stage, eager = false, width = 1000, linked = true }) {
+export function RecordPicture({ doc, family, stage, eager = false, width = 1000, linked = true, place = null }) {
+  // תובנה שהיא מילים בלבד: המילים עומדות במקום התמונה, שלמות, והמספרים שבהן נפתחים
+  if (!doc.url) return <NumberOrigin2029.Provider value={linked && stage.origin ? stage.origin(doc) : null}><NumberPlace2029.Provider value={place || doc.id}><InsightLeaf2029 text={doc.description} numbers={doc.values} live={linked} data-size="open" /></NumberPlace2029.Provider></NumberOrigin2029.Provider>;
   const image = <img src={thumb(doc.url, width, 78)} alt="" loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} decoding="async" />;
   if (!linked) return <span className="tr29-doc-open tp29-picture">{image}</span>;
   return (
@@ -45,18 +53,27 @@ export function RecordPicture({ doc, family, stage, eager = false, width = 1000,
   );
 }
 
-const When = ({ doc, why }) => {
-  const full = formatFullContentCardDate(doc.date.iso), added = doc.arrived ? formatFullContentCardDate(doc.arrived) : null;
+// יום האירוע, יום הפרסום או העדכון ויום ההוספה לזרם הם שלושה ימים שונים. כל אחד נקרא בשמו, באותן מילים כמו בזרם ובציר (momentWhen2029).
+export const RecordWhen2029 = ({ doc, why = "" }) => {
+  const when = momentWhen2029(doc), found = doc.discovered ? formatFullContentCardDate(doc.discovered) : null, day = (one) => <time dateTime={one.dateTime}>{one.hebrew} <bdi>{one.civil}</bdi></time>;
   return (
     <p className="tp29-when">
-      {full ? <time dateTime={doc.date.iso} title={doc.date.basis || undefined}>{full.hebrew} <bdi>{full.gregorian}</bdi>{doc.date.inImage && ", מתוך התמונה"}</time> : <span>{doc.date.label ? <bdi>{doc.date.label}</bdi> : "לא נרשם תאריך"}</span>}
-      {added && added.gregorian !== full?.gregorian && <span>נוסף לזרם {added.hebrew} <bdi>{added.gregorian}</bdi></span>}
+      {when.dated ? <span>{when.say} {day(when)}</span> : <span>{when.partial ? <>נרשם רק <bdi>{when.partial}</bdi></> : "יום האירוע לא נרשם"}</span>}
+      {found && <span>נמצא {found.hebrew} <bdi>{found.gregorian}</bdi></span>}
+      {when.added ? <span>נוסף לזרם {day(when.added)}</span> : !when.dated && when.hebrew && <span>נוסף לזרם {day(when)}</span>}
       {why && <span>{why}</span>}
     </p>
   );
 };
 
 // הביטוי שנכתב על כל מספר של התיעוד. רק כשנכתב ביטוי אחד: כשיש כמה, המספר נפתח לבדו והביטויים נלחצים בתיאור.
+/** תובנה שהיא מילים, כשהיא פתוחה: התאריכים, הקרדיט, והשכבה הנפרדת שמתחת למילים. */
+export function InsightFacts2029({ doc }) {
+  const { credit } = treasuryRecord2029(doc, treasuryRecordRow2029(doc));
+  return <><div className="tp29-record in29-facts"><RecordWhen2029 doc={doc} />{credit && <p className="tp29-when"><span>{credit.name}</span></p>}</div>
+    {doc.layer?.length > 0 && <React.Suspense fallback={null}><InsightLayer layer={doc.layer} /></React.Suspense>}</>;
+}
+
 function writtenFor(record) {
   const found = new Map();
   const add = (value, phrase, method) => { const was = found.get(value); found.set(value, was && was.phrase !== phrase ? { phrase: null } : { phrase, method: method || was?.method || null }); };
@@ -96,38 +113,48 @@ export function RecordText({ origin, ...rest }) {
   return <NumberOrigin2029.Provider value={origin ? origin(rest.doc) : null}><NumberPlace2029.Provider value={rest.doc.id}><Text {...rest} /></NumberPlace2029.Provider></NumberOrigin2029.Provider>;
 }
 
-function Text({ doc, family, sets, chosen = false, thread = null, linked = true }) {
+const CODE = /[\s—–-]*\/codes\/[^\s)]+/gu;
+// head/facts/lines/brief: זרם האירועים מציג את השם והיום בעצמו, ופותח בשורות הראשונות של אותן מילים
+// context = ההקשר של התמונה בגלריה (RecordContext2029). הוא עומד מיד אחרי המילים, ואז שם הגלריה אינו חוזר בשורת המקור.
+function Text({ doc, family, sets, chosen = false, thread = null, linked = true, head = true, facts = true, lines = null, brief = false, context = null }) {
   const row = treasuryRecordRow2029(doc);
   const record = useMemo(() => treasuryRecord2029(doc, row), [doc, row]);
   const [all, setAll] = useState(false);
   const circles = useMemo(() => circlesOf2029(doc, { family, sets }), [doc, record, family, sets]);
-  const { more: numbers, seen: others } = circles, dates = record.numbers.dates;
+  // דילוג של צופן הוא פרט של הצופן, שעומד לידו, ולא מספר נוסף של התיעוד
+  const told = `${doc.name || ""}\n${doc.description || ""}`, skips = useMemo(() => skipNumbers2029(told), [told]), numbers = circles.more.filter((entry) => !skips.includes(entry.value)), others = circles.seen, dates = record.numbers.dates;
   const shown = all || numbers.length <= NUMBERS_SHOWN + 2 ? numbers : numbers.slice(0, NUMBERS_SHOWN);
   const known = useMemo(() => new Set([record.numbers.primary, ...record.numbers.related, ...record.numbers.mentions].filter(Boolean).map((entry) => entry.value)), [record]);
   const written = useMemo(() => writtenFor(record), [record]);
-  const words = (text, sum) => <ResearchText2029 text={text} numbers={known} sum={sum} live={linked} />;
+  // כתובת של צופן שנרשמה בתוך המילים אינה שורת כתובת: הצופן עצמו עומד מתחת למילים, עם הדלת למופע המדויק
+  const coded = useMemo(() => Boolean(cipherClue2029(told)), [told]);
+  const words = (text, sum) => <ResearchText2029 text={text.replace(CODE, "")} numbers={known} sum={sum} live={linked} />;
   const list = (entries) => entries.map((value, i) => <React.Fragment key={value}>{i > 0 && ", "}<NumberLink2029 value={value} live={linked} className="rn29"><bdi>{value}</bdi></NumberLink2029></React.Fragment>);
   // אין תמונה בלי טקסט: כשלא נכתב תיאור, מוצג מה שכתוב בתמונה עצמה, ונאמר שזה מקורו. החלק שאחרי "תיאור:" הוא תיאור אוטומטי ואינו מוצג.
   const inPicture = record.lines.length ? "" : String(row?.ocr_text || "").replace(/\\n/g, "\n").split(/\n\s*(?:תיאור|נושאים):/u)[0].trim();
   const more = dates.filter(({ iso }) => iso !== doc.date.iso).slice(0, 3);
+  const cut = (list) => (brief ? briefLines2029(list).lines : list), said = lines || record.lines;
   return (
     <div className="tp29-record">
-      <header>
+      {head && <header>
         <RecordCircles circles={circles} written={written} live={linked} />
         <div>
           {record.title && <h3>{words(record.title)}</h3>}
-          <When doc={doc} why={chosen ? (doc.chosenFor[0] ? `נבחר לנושא ${doc.chosenFor[0].title}` : "נבחר בדירוג") : ""} />
+          <RecordWhen2029 doc={doc} why={chosen ? (doc.chosenFor[0] ? `נבחר לנושא ${doc.chosenFor[0].title}` : "נבחר בדירוג") : ""} />
         </div>
-      </header>
+      </header>}
       {thread?.length > 0 && <p className="tp29-thread">ממשיך מהתחנה הקודמת עם {list(thread)}</p>}
-      {record.lines.length ? (
-        <div className="tp29-words">{record.lines.map((line, i) => (!line.text ? <br key={i} /> : <p key={i} className={line.value != null ? "is-sum" : besideSum(record.lines, i) ? "is-beside" : undefined}>{words(line.text, line.value != null)}</p>))}</div>
+      {!doc.url ? null : record.lines.length ? said.length > 0 && (
+        <div className="tp29-words">{cut(said).map((line, i, all) => (!line.text ? <br key={i} /> : <p key={i} className={line.value != null ? "is-sum" : besideSum(all, i) ? "is-beside" : undefined}>{words(line.text, line.value != null)}</p>))}</div>
       ) : row && (inPicture ? (
-        <div className="tp29-words"><p className="tp29-none">הטקסט כפי שנקרא מהתמונה</p>{inPicture.split("\n").map((line, i) => (line.trim() ? <p key={i}>{words(line)}</p> : <br key={i} />))}</div>
+        <div className="tp29-words"><p className="tp29-none">הטקסט כפי שנקרא מהתמונה</p>{cut(inPicture.split("\n").map((text) => ({ text: text.trim() }))).map(({ text }, i) => (text ? <p key={i}>{words(text)}</p> : <br key={i} />))}</div>
       ) : <p className="tp29-none">לא נכתב תיאור לתמונה הזאת.</p>)}
-      {record.rows.length > 0 && <div className="tp29-words">{record.rows.map((entry) => <Row key={entry.expression + entry.value} entry={entry} />)}</div>}
-      {!row ? <p className="tp29-none" role="status" data-world-return-pending>קורא את הגימטריות והמקור…</p> : (
+      {coded && linked && <React.Suspense fallback={<p className="rc29-cipher is-waiting" role="status" data-world-return-pending>מביא את הצופן…</p>}><RecordCipher text={told} /></React.Suspense>}
+      {context}
+      {facts && record.rows.length > 0 && <div className="tp29-words">{record.rows.map((entry) => <Row key={entry.expression + entry.value} entry={entry} />)}</div>}
+      {!row ? (facts || !record.lines.length) && <p className="tp29-none" role="status" data-world-return-pending>קורא את הגימטריות והמקור…</p> : facts && (
         <>
+          {doc.layer?.length > 0 && <React.Suspense fallback={null}><InsightLayer layer={doc.layer} /></React.Suspense>}
           {numbers.length > 0 && (
             <ul className="tp29-more" aria-label="מספרים נוספים של התיעוד">
               {shown.map((entry) => <li key={entry.value}><NumberLink2029 value={entry.value} {...written.get(entry.value)} live={linked}><b dir="ltr" data-long={entry.value > 999 || undefined} data-huge={entry.value > 99999 || undefined}>{entry.value}</b>{entry.method && <small>{entry.method}</small>}</NumberLink2029></li>)}
@@ -137,11 +164,11 @@ function Text({ doc, family, sets, chosen = false, thread = null, linked = true 
           {others.length > 0 && <p className="tp29-seen">מוזכרים בתמונה ולא נבדקו: {list(others.slice(0, 12).map((entry) => entry.value))}{others.length > 12 && ` ועוד ${others.length - 12}`}</p>}
           <dl className="tp29-origin">
             {more.length > 0 && <div><dt>תאריכים נוספים</dt><dd>{more.map(({ iso }) => { const day = formatFullContentCardDate(iso); return <time key={iso} dateTime={iso}>{day ? <>{day.hebrew} <bdi>{day.gregorian}</bdi></> : iso}</time>; })}</dd></div>}
-            <div><dt>מקור</dt><dd>
+            {(!context || record.source || doc.from) && <div><dt>מקור</dt><dd>
               {record.source && (record.sourceUrl ? <a href={record.sourceUrl} target="_blank" rel="noreferrer" tabIndex={linked ? undefined : -1}>{record.source}</a> : <span>{record.source}</span>)}
-              {doc.galleries.map((g) => <Link key={g.wp} to={gallerySourceHref2029(g.wp, doc.ids.length === 1 ? doc.id : null)} tabIndex={linked ? undefined : -1}>{g.name}</Link>)}
+              {!context && doc.galleries.map((g) => <Link key={g.wp} to={recordSourceHref2029(doc, g.wp)} tabIndex={linked ? undefined : -1}>{g.name}</Link>)}
               {doc.from && (doc.from.href ? <Link to={doc.from.href} tabIndex={linked ? undefined : -1}>{doc.from.label}</Link> : <span>{doc.from.label}</span>)}
-            </dd></div>
+            </dd></div>}
             <div><dt>קרדיט</dt><dd>{record.credit ? <span>{record.credit.name.split(":")[0].trim()}<small>{record.credit.basis}</small></span> : <span className="tp29-none">לא נרשם קרדיט</span>}</dd></div>
           </dl>
         </>

@@ -2,6 +2,7 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { treasuryDay2029 } from "../../lib/research/realityTreasury2029.js";
 import { Source, SourcePair } from "./RiverSource2029.jsx";
+import RecordContext2029 from "./RecordContext2029.jsx";
 import { RecordPicture, RecordText, useRecords2029 } from "./RealityRecord2029.jsx";
 
 const Water = lazy(() => import("./RiverWater2029.jsx"));
@@ -40,7 +41,7 @@ export default function RealityJourney2029({ items, family, sets, label, chosen,
                 <article className="tj29-station" data-side={index % 2 ? "b" : "a"}>
                   <RecordPicture doc={doc} family={family} stage={stage} eager={index === 0} />
                   <i className="tj29-gap" data-river-stop="gap" aria-hidden="true" />
-                  <RecordText doc={doc} family={family} sets={sets} chosen={chosen} origin={stage.origin} thread={threadOf(doc, shown[index - 1], carried)} />
+                  <RecordText doc={doc} family={family} sets={sets} chosen={chosen} origin={stage.origin} thread={threadOf(doc, shown[index - 1], carried)} context={<RecordContext2029 doc={doc} docs={stage.docs} stage={stage} near />} />
                 </article>
               )}
             </React.Fragment>

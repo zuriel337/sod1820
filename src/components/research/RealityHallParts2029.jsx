@@ -5,6 +5,7 @@ import { publicMediaTitle } from "../../lib/presentation/contentTitle.js";
 import { galThumb } from "../../lib/img.js";
 import { TREASURY_RIVERS_2029, TREASURY_TOPICS_2029, topicMatch2029, topicShortName2029, treasuryDay2029, treasuryFace2029, treasuryRiverOffered2029, topicHref2029 } from "../../lib/research/realityTreasury2029.js";
 import { treasuryRoutes2029 } from "../../lib/research/treasuryNumbers2029.js";
+import { InsightThumb2029 } from "./InsightLeaf2029.jsx";
 
 export const ordinaryClick = (event) => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey;
 export const picture = (doc, width) => galThumb({ thumb_url: doc.thumbUrl, image_url: doc.url }, width);
@@ -56,7 +57,7 @@ export function Strip({ box, items, index, family, go }) {
       {items.map((item, n) => {
         const mark = treasuryDay2029(item).slice(0, 4) || "—", turn = mark !== last; last = mark;
         return <React.Fragment key={item.id}>{turn && <span className="th29-mark" dir="ltr">{mark}</span>}
-          <button type="button" data-index={n} aria-current={n === index || undefined} aria-label={`תיעוד ${n + 1}, ${treasuryFace2029(item, family) ?? publicMediaTitle(item.name)}`} onClick={() => go(n)}><img src={picture(item, 160)} alt="" loading="lazy" decoding="async" /></button></React.Fragment>;
+          <button type="button" data-index={n} aria-current={n === index || undefined} aria-label={`תיעוד ${n + 1}, ${treasuryFace2029(item, family) ?? publicMediaTitle(item.name)}`} onClick={() => go(n)}>{item.url ? <img src={picture(item, 160)} alt="" loading="lazy" decoding="async" /> : <InsightThumb2029 value={treasuryFace2029(item, family)} />}</button></React.Fragment>;
       })}
     </div>
   );

@@ -1,0 +1,1412 @@
+diff --git a/.github/workflows/g4-public-core-gate.yml b/.github/workflows/g4-public-core-gate.yml
+index be42918034..5b2eaa675e 100644
+--- a/.github/workflows/g4-public-core-gate.yml
++++ b/.github/workflows/g4-public-core-gate.yml
+@@ -66,6 +66,8 @@ jobs:
+       - name: Public capability metadata and Community reader acceptance
+         run: node --test test/public-launch-seo-gates.test.mjs test/post-comments-2029.test.mjs src/lib/community/communityArchive.test.js src/lib/community/communityRefresh.test.js src/lib/reactionMutation.test.js
+       - run: node --test src/lib/research/worldGroupSource.test.js
++      - name: Reality treasury contract (337)
++        run: node --test test/reality-treasury-2029.test.mjs
+       - name: Group source v3 real HTTP role acceptance on disposable fixtures
+         run: bash scripts/test-world-group-source-http.sh
+       - run: node scripts/test-2029-system-frame.mjs
+diff --git a/src/components/research/RealityTreasury2029.jsx b/src/components/research/RealityTreasury2029.jsx
+new file mode 100644
+index 0000000000..7d3860f894
+--- /dev/null
++++ b/src/components/research/RealityTreasury2029.jsx
+@@ -0,0 +1,318 @@
++// 337 · אוצר התיעודים: הטופיקים הם שערי המחקר, הגלריות הן האוצר, והנהר הוא המחשה של אותם תיעודים.
++// הפנים של תיעוד = התמונה השלמה, ערך ותאריך בלבד. פרשנות ופרטים בתוך מקור הגלריה הקיים.
++// הבחירות נשמרות ב־# ולא ב־?: כל שאילתה על /reality נחשבת בקשה לכלי סגור בשער השחרור, ואין לשנות אותו.
++import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
++import { Link, useLocation, useNavigate } from "react-router-dom";
++import HumanDateInput from "../HumanDateInput.jsx";
++import RoyalSheet2029 from "../experience2029/RoyalSheet2029.jsx";
++import { getGalleriesOverview } from "../../lib/supabaseApi2029.js";
++import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
++import { gallerySourceHref2029 } from "../../lib/research/gallerySourceHref2029.js";
++import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
++import { galThumb } from "../../lib/img.js";
++import {
++  TREASURY_KINDS_2029, TREASURY_RIVERS_2029, TREASURY_SHOWS_CANDIDATES_2029, TREASURY_TOPICS_2029, filterTreasury2029, loadTreasury2029, treasuryAdvancedCount2029, treasuryFace2029,
++  treasuryFilters2029, treasuryGate2029, treasuryHasFilter2029, treasuryRiverOffered2029, treasuryTopicGates2029, treasuryYears2029,
++} from "../../lib/research/realityTreasury2029.js";
++import "./realityTreasury2029.css";
++
++const Stage = lazy(() => import("./RealityTreasuryDocument2029.jsx"));
++const GATES = Object.freeze([
++  { key: "f14", label: "14", title: "משפחת 14", field: "family", value: 14 },
++  { key: "f16", label: "16", title: "משפחת 16", field: "family", value: 16 },
++  { key: "lotto", label: "לוטו", title: "לוטו", field: "topic", value: "lotto" },
++  { key: "aviation", label: "תעופה", title: "תעופה, הצעה", field: "topic", value: "aviation" },
++].filter((gate) => treasuryRiverOffered2029(`${gate.field}:${gate.value}`)));
++const YEAR_STEP = 8;
++const RIVER_STEP = 24;
++
++const ordinaryClick = (event) => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey;
++
++// לחיצה פותחת את התיעוד במקומו; הקישור עצמו מוביל אל מקור הגלריה (לשונית חדשה, שיתוף, קורא בלי סקריפט).
++function Document({ doc, family, side, stage }) {
++  const face = treasuryFace2029(doc, family);
++  if (stage.openId === doc.id) return stage.render(doc, face);
++  const full = formatFullContentCardDate(doc.date.iso);
++  const when = full ? `${full.hebrew} · ${full.gregorian}` : doc.date.label;
++  return (
++    <figure className="tr29-doc" data-side={side}>
++      <Link to={doc.href} id={`treasury-open-${doc.id}`} className="tr29-doc-open" onClick={(event) => { if (ordinaryClick(event)) { event.preventDefault(); stage.open(doc.id); } }}
++        aria-label={["תיעוד", face, when, "לפתיחה"].filter((part) => part != null && part !== "").join(", ")}>
++        <img src={galThumb({ thumb_url: doc.thumbUrl, image_url: doc.url }, 640)} alt="" loading="lazy" decoding="async" />
++      </Link>
++      <figcaption>
++        {face != null && <b dir="ltr">{face}</b>}
++        {when && (
++          <time dateTime={doc.date.iso || undefined} title={doc.date.basis || undefined}>
++            {full ? <><span>{full.hebrew}</span> <span dir="ltr">{full.gregorian}</span></> : <span dir="ltr">{when}</span>}
++            {doc.date.inImage && <small>מתוך התמונה</small>}
++          </time>
++        )}
++      </figcaption>
++    </figure>
++  );
++}
++
++function Years({ items, family, stage }) {
++  const [open, setOpen] = useState({});
++  useEffect(() => setOpen({}), [items]);
++  return treasuryYears2029(items).map(({ year, docs }) => {
++    const key = year || "none";
++    const shown = docs.slice(0, Math.max(open[key] || YEAR_STEP, docs.findIndex((doc) => doc.id === stage.openId) + 1));
++    return (
++      <section key={key} className="tr29-year" aria-label={year || "בלי תאריך מאומת"}>
++        <h3><span dir={year ? "ltr" : undefined}>{year || "בלי תאריך מאומת"}</span><small>{docs.length}</small></h3>
++        <div className="tr29-wall">{shown.map((doc) => <Document key={doc.id} doc={doc} family={family} stage={stage} />)}</div>
++        {shown.length < docs.length && (
++          <button type="button" className="r29-btn tr29-more" onClick={() => setOpen((s) => ({ ...s, [key]: shown.length + YEAR_STEP * 3 }))}>
++            עוד {docs.length - shown.length} {year ? `מ־${year}` : ""}
++          </button>
++        )}
++      </section>
++    );
++  });
++}
++
++function River({ items, family, stage }) {
++  // מהמוקדם למאוחר; תיעודים בלי תאריך מאומת בסוף המסע ולא בתחילתו.
++  const journey = useMemo(() => [...items.filter((d) => d.date.iso).reverse(), ...items.filter((d) => !d.date.iso)], [items]);
++  const [take, setTake] = useState(RIVER_STEP);
++  useEffect(() => setTake(RIVER_STEP), [items]);
++  const shown = journey.slice(0, Math.max(take, journey.findIndex((doc) => doc.id === stage.openId) + 1));
++  let last = null;
++  return (
++    <>
++      <div className="tr29-river">
++        {shown.map((doc, index) => {
++          const year = doc.date.year || "בלי תאריך מאומת";
++          const mark = year !== last ? year : null;
++          last = year;
++          return (
++            <React.Fragment key={doc.id}>
++              {mark && <div className="tr29-river-year"><span className="r29-medal" data-long={mark.length > 4 || undefined}>{mark}</span></div>}
++              <Document doc={doc} family={family} side={index % 2 ? "b" : "a"} stage={stage} />
++            </React.Fragment>
++          );
++        })}
++      </div>
++      {shown.length < journey.length && (
++        <button type="button" className="r29-btn tr29-more" onClick={() => setTake(shown.length + RIVER_STEP)}>המשך הנהר, עוד {journey.length - shown.length}</button>
++      )}
++    </>
++  );
++}
++
++// כל אפשרויות הסינון, בחלונית אחת. כל בחירה חלה מיד על התיעודים שמאחור.
++function Filters({ filters, change, years, galleries, topics, count, advanced, onClose, onClear }) {
++  const saveText = (value) => {
++    const text = value.trim();
++    if (text === String(filters.number ?? filters.q)) return;
++    change(/^\d{1,9}$/.test(text) ? { number: Number(text), q: null } : { q: text, number: null });
++  };
++  const pick = (label, value, onPick, options) => (
++    <label className="r29-field"><span className="r29-field-label">{label}</span>
++      <select className="r29-input" value={value || ""} onChange={(e) => onPick(e.target.value)}>
++        {options.map(([key, text]) => <option key={key} value={key}>{text}</option>)}
++      </select>
++    </label>
++  );
++  const check = (label, on, patch) => (
++    <button type="button" className="r29-check" role="checkbox" aria-checked={!!on} onClick={() => change(patch)}>
++      <span className="r29-check-box" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="currentColor" strokeWidth="2.4" /></svg></span>{label}
++    </button>
++  );
++  return (
++    <RoyalSheet2029 titleId="tr29-filter-title" onClose={onClose} data-sheet="treasury-filter">
++      <h2 id="tr29-filter-title">סינון האוצר</h2>
++      {check("רק התיעודים החשובים", filters.important, { important: !filters.important })}
++      <label className="r29-field"><span className="r29-field-label">מספר או מילה</span>
++        <input key={`${filters.number ?? ""}${filters.q}`} className="r29-input" type="search" defaultValue={filters.q || filters.number || ""}
++          onBlur={(e) => saveText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") saveText(e.currentTarget.value); }} />
++      </label>
++      {pick("טופיק", filters.card, (card) => change({ card }), [["", "כל הטופיקים"], ...topics.map((t) => [t.slug, `${t.title} (${t.count})`])])}
++      <div className="tr29-pair">
++        {pick("שנה", filters.year, (year) => change({ year }), [["", "כל השנים"], ...years.map((y) => [y.year || "none", `${y.year || "בלי תאריך מאומת"} (${y.docs.length})`])])}
++        {pick("סוג", filters.kind, (kind) => change({ kind }), [["", "הכול"], ...TREASURY_KINDS_2029.map((k) => [k.key, k.title])])}
++      </div>
++      {pick("גלריה", filters.gallery, (gallery) => change({ gallery }), [["", "כל הגלריות"], ...galleries.map((g) => [g.wp, `${g.name} (${g.count})`])])}
++      {[["from", "מתאריך"], ["to", "עד תאריך"]].map(([key, label]) => (
++        <div key={key} className="r29-field tr29-date" role="group" aria-label={label}><span className="r29-field-label">{label}</span>
++          <HumanDateInput value={filters[key]} onChange={(iso) => change({ [key]: iso })} minYear={2010} />
++        </div>
++      ))}
++      {filters.family && check("גם כשהמספר רק מוזכר בתיעוד", filters.wide, { wide: !filters.wide })}
++      <div className="r29-btn-group">
++        <button type="button" className="r29-btn is-gold tr29-apply" onClick={onClose}>{count ? `הצגת ${count} תיעודים` : "אין תיעוד מתאים"}</button>
++        {advanced > 0 && <button type="button" className="r29-btn" onClick={onClear}>ניקוי</button>}
++      </div>
++    </RoyalSheet2029>
++  );
++}
++
++const CLOSED = Object.freeze({ doc: null, focus: null });
++const CLEAR = Object.freeze({ number: null, q: null, important: null, year: null, kind: null, gallery: null, from: null, to: null, wide: null });
++
++export default function RealityTreasury2029() {
++  const { pathname, search, hash, state: arrival } = useLocation();
++  const navigate = useNavigate();
++  const query = hash.replace(/^#/, "");
++  const place = useMemo(() => treasuryFilters2029(query), [query]);
++  // המקום (תיעוד פתוח ומוקד) נפרד מהסינון: מעבר בין מספרים אינו מחשב מחדש את הזרם ואינו סוגר את מה שכבר נפתח בו.
++  const picked = JSON.stringify({ ...place, doc: null, focus: null });
++  const filters = useMemo(() => JSON.parse(picked), [picked]);
++  const arrived = useRef(treasuryHasFilter2029(filters));
++  const [state, setState] = useState({ status: "idle" });
++  const [near, setNear] = useState(false);
++  const [retry, setRetry] = useState(0);
++  const [filtering, setFiltering] = useState(false);
++  const closeFilters = useCallback(() => setFiltering(false), []);
++  const host = useRef(null);
++  const wanted = near || treasuryHasFilter2029(filters) || !!place.doc;
++
++  useEffect(() => {
++    const node = host.current;
++    if (!node || typeof IntersectionObserver !== "function") { setNear(true); return undefined; }
++    const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) setNear(true); }, { rootMargin: "400px" });
++    observer.observe(node);
++    return () => observer.disconnect();
++  }, []);
++
++  useEffect(() => {
++    if (!wanted) return undefined;
++    let alive = true;
++    setState((s) => (s.status === "ready" ? s : { status: "loading" }));
++    loadTreasury2029({ client: getPublicResearchClient(), readOverview: getGalleriesOverview })
++      .then((data) => { if (alive) setState({ status: "ready", ...data }); })
++      .catch(() => { if (alive) setState({ status: "failed" }); });
++    return () => { alive = false; };
++  }, [wanted, retry]);
++
++  const hashFor = (patch, fresh = false) => {
++    const p = new URLSearchParams(fresh ? "" : query);
++    p.delete("treasury");
++    for (const [key, value] of Object.entries(patch)) {
++      if (value == null || value === false || value === "") p.delete(key);
++      else p.set(key, value === true ? "1" : String(value));
++    }
++    return p.toString() ? `#${p}` : "#treasury";
++  };
++  const hrefFor = (patch, fresh) => `${pathname}${search}${hashFor(patch, fresh)}`;
++  // סינון חדש סוגר תיעוד פתוח; פתיחת תיעוד נרשמת בהיסטוריה, ולכן "חזרה" בטלפון סוגרת אותו.
++  const change = (patch, { push = false } = {}) => navigate({ search, hash: hashFor("doc" in patch || "focus" in patch ? patch : { ...patch, ...CLOSED }) },
++    { replace: !push, preventScrollReset: true });
++
++  const ready = state.status === "ready";
++  // קישור ישיר לבחירה מגיע אל האוצר עצמו, פעם אחת.
++  useEffect(() => { if (ready && arrived.current) { arrived.current = false; if (!place.doc) host.current?.scrollIntoView?.(); } }, [ready]);
++  useEffect(() => { if (arrival?.treasury === "top") host.current?.scrollIntoView?.({ behavior: "instant" }); }, [arrival, hash]);
++  // סגירה מחזירה את המוקד ואת המקום אל אותה תמונה בזרם.
++  const lastOpen = useRef(place.doc);
++  useEffect(() => {
++    const was = lastOpen.current;
++    lastOpen.current = place.doc;
++    if (!was || place.doc) return;
++    const link = document.getElementById(`treasury-open-${was}`);
++    link?.focus({ preventScroll: true });
++    (link || host.current)?.scrollIntoView({ block: link ? "center" : "start", behavior: "instant" });
++  }, [place.doc]);
++  const read = (patch) => filterTreasury2029(state.docs, { ...filters, ...patch }, state);
++  const result = useMemo(() => (ready ? read({}) : null), [ready, state, filters]);
++  const gate = useMemo(() => result && treasuryGate2029(result.items, state.cards, result.family || []), [result, state.cards]);
++  const topics = useMemo(() => (ready ? treasuryTopicGates2029(state.docs, state.cards) : []), [ready, state.docs, state.cards]);
++  const yearOptions = useMemo(() => (ready && filtering ? treasuryYears2029(read({ year: null }).items) : []), [ready, filtering, state, filters]);
++  const galleryOptions = useMemo(() => (ready && filtering ? treasuryGate2029(read({ gallery: null }).items).galleries : []), [ready, filtering, state, filters]);
++
++  const openDoc = ready && place.doc ? state.docs.find((doc) => doc.ids.includes(place.doc)) || null : null;
++  const stage = {
++    openId: openDoc?.id || null,
++    open: (id) => change({ doc: id, focus: null }, { push: true }),
++    render: (doc, face) => (
++      <Suspense key={doc.id} fallback={<div className="tr29-stage" aria-busy="true"><p className="r29-status" role="status">פותח את התיעוד…</p></div>}>
++        <Stage doc={doc} face={face} focus={place.focus} state={state} hrefFor={hrefFor}
++          onFocus={(focus) => change({ focus })} onClose={() => change(CLOSED)} />
++      </Suspense>
++    ),
++  };
++
++  const topic = TREASURY_TOPICS_2029.find((t) => t.key === filters.topic);
++  const card = topics.find((t) => t.slug === filters.card);
++  const familyName = filters.family ? `משפחת ${filters.family}` : "";
++  const title = [
++    topic && familyName ? `${topic.title} ב${familyName}` : topic?.title || familyName, card?.short,
++    filters.number != null ? `המספר ${filters.number}` : "", filters.q ? `"${filters.q}"` : "",
++    filters.year === "none" ? "בלי תאריך מאומת" : filters.year, TREASURY_KINDS_2029.find((k) => k.key === filters.kind)?.title,
++    filters.gallery ? state.docs?.flatMap((d) => d.galleries).find((g) => g.wp === filters.gallery)?.name : "",
++    filters.important ? "החשובים" : "", filters.from || filters.to ? "לפי תאריך" : "",
++  ].filter(Boolean).join(", ") || "אוצר התיעודים";
++  const chosen = [filters.family && `family:${filters.family}`, filters.topic && `topic:${filters.topic}`, filters.card && `card:${filters.card}`].filter(Boolean);
++  const river = chosen.length === 1 ? TREASURY_RIVERS_2029[chosen[0]] || {} : null;
++  const riverView = TREASURY_SHOWS_CANDIDATES_2029 || Boolean(river?.approved);
++  const inRiver = riverView && filters.view === "river";
++  const advanced = treasuryAdvancedCount2029(filters);
++  const toggle = (field, value) => change({ [field]: filters[field] === value ? null : value });
++  const medal = (key, label, name, field, value) => (
++    <button key={key} type="button" className="tr29-gate" aria-pressed={filters[field] === value} onClick={() => toggle(field, value)}>
++      <span className="r29-medal" data-long={String(label).length > 3 || undefined}><span dir={/^\d/.test(label) ? "ltr" : undefined}>{label}</span></span>
++      <span className="tr29-gate-name">{name}</span>
++    </button>
++  );
++
++  return (
++    <section ref={host} className="r29 tr29" id="treasury" aria-labelledby="tr29-title">
++      <header className="tr29-head">
++        <h2 id="tr29-title">{title}</h2>
++        <p className="tr29-facts">{ready && <>
++          <span><b dir="ltr">{gate.documents}</b> תיעודים</span>
++          {gate.from && <b dir="ltr">{gate.from === gate.to ? gate.from : `${gate.from}–${gate.to}`}</b>}
++        </>}</p>
++      </header>
++
++      <nav className="tr29-gates" aria-label="שערי המחקר">
++        {GATES.map((g) => medal(g.key, g.label, g.title, g.field, g.value))}
++        {topics.map((t) => medal(t.slug, t.value ?? t.short.slice(0, 2), t.short, "card", t.slug))}
++      </nav>
++
++      <div className="tr29-bar">
++        <button type="button" className="r29-btn" aria-haspopup="dialog" disabled={!ready} onClick={() => setFiltering(true)}>סינון{advanced > 0 && <b>{advanced}</b>}</button>
++        <div className="tr29-views" role="group" aria-label="תצוגה">
++          <button type="button" aria-pressed={!inRiver} onClick={() => change({ view: null })}>לפי שנים</button>
++          {riverView && <button type="button" aria-pressed={inRiver} onClick={() => change({ view: "river" })}>נהר הרמזים</button>}
++        </div>
++      </div>
++
++      {ready && (result.family || card || (inRiver && river)) && (
++        <p className="tr29-paths">
++          {result.family?.map((n) => <Link key={n} to={`/number/${n}`} dir="ltr">{n}</Link>)}
++          {card && <Link to={`/topic/${card.slug}`}>למחקר המלא של הטופיק</Link>}
++          {inRiver && river && (river.approved ? <a href={river.approved}>נהר {filters.family} המאושר, עם ההמחשות</a>
++            : <span>{river.candidate ? "נהר מועמד לאישור" : "נהר מוצע"}</span>)}
++        </p>
++      )}
++
++      {!wanted || state.status === "idle" ? <p className="r29-status tr29-status">האוצר ייפתח כשתגיעו אליו</p>
++        : state.status === "loading" ? <p className="r29-status tr29-status" role="status">פותח את אוצר הגלריות…</p>
++          : state.status === "failed" ? <p className="r29-status tr29-status" role="alert">האוצר לא נטען. <button type="button" className="r29-btn" onClick={() => setRetry((n) => n + 1)}>נסו שוב</button></p>
++            : (
++              <>
++                {openDoc && ![...result.items, ...result.suggested].includes(openDoc) && stage.render(openDoc, treasuryFace2029(openDoc, result.family))}
++                {result.items.length === 0 ? <p className="r29-status tr29-status">אין תיעוד שמתאים לכל הבחירות יחד. אפשר להסיר אחת מהן.</p>
++                  : inRiver ? <River items={result.items} family={result.family} stage={stage} /> : <Years items={result.items} family={result.family} stage={stage} />}
++
++                {result.suggested.length > 0 && (
++                  <details className="tr29-suggested" open={result.suggested.includes(openDoc) || undefined}>
++                    <summary>עוד {result.suggested.length} תיעודים שאולי שייכים, ממתינים לאישור</summary>
++                    <div className="tr29-wall">{result.suggested.map((doc) => <Document key={doc.id} doc={doc} family={result.family} stage={stage} />)}</div>
++                  </details>
++                )}
++                <footer className="tr29-more-paths">
++                  {gate.topics.length > 0 && <p><b>טופיקים</b>{gate.topics.map((t) => <Link key={t.slug} to={`/topic/${t.slug}`}>{t.title}</Link>)}</p>}
++                  <p><b>גלריות</b>{gate.galleries.slice(0, 8).map((g) => <Link key={g.wp} to={gallerySourceHref2029(g.wp)}>{g.name}</Link>)}<Link to="/gallery">כל הגלריות</Link></p>
++                </footer>
++              </>
++            )}
++
++      {filtering && ready && <Filters filters={filters} change={change} years={yearOptions} galleries={galleryOptions} topics={topics}
++        count={result.items.length} advanced={advanced} onClose={closeFilters} onClear={() => change(CLEAR)} />}
++    </section>
++  );
++}
+diff --git a/src/components/research/RealityTreasuryDocument2029.jsx b/src/components/research/RealityTreasuryDocument2029.jsx
+new file mode 100644
+index 0000000000..9a3f41bc86
+--- /dev/null
++++ b/src/components/research/RealityTreasuryDocument2029.jsx
+@@ -0,0 +1,153 @@
++// 337 · תיעוד פתוח במקומו. התמונה, המקור והמקום בזרם נשארים; רק המספר שבמוקד מתחלף.
++// הפעולות הן הקיימות של האתר: חלונית המספר, דף המספר, העץ, הטופיקים והנהרות. אין כאן חישוב, אימות או שמירה.
++import React, { useEffect, useMemo, useRef, useState } from "react";
++import { Link } from "react-router-dom";
++import { use2029Shell } from "../experience2029/Sod2029Shell.jsx";
++import { useResearch } from "../../lib/research/ResearchProvider.jsx";
++import { useFeatureState } from "../MaintenanceLock.jsx";
++import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
++import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
++import { publicMediaCaption, publicMediaTitle } from "../../lib/presentation/contentTitle.js";
++import { thumb } from "../../lib/img.js";
++import { holdPlace } from "../../lib/historyEntryMemory2029.js";
++import { TREASURY_RIVERS_2029, TREASURY_TOPICS_2029, topicMatch2029, treasuryRiverOffered2029 } from "../../lib/research/realityTreasury2029.js";
++import { gallerySourceHref2029 } from "../../lib/research/gallerySourceHref2029.js";
++import { treasuryFocus2029, treasuryNumbers2029, treasuryResearchContext2029, treasuryRole2029, treasuryRoutes2029 } from "../../lib/research/treasuryNumbers2029.js";
++
++const RELATED_STEP = 8;
++const TO_TOP = Object.freeze({ treasury: "top" });
++const read = new Map(); // הטקסט הציבורי של תמונה שכבר נקרא בביקור הזה
++const allowed = (feature) => !feature.loading && (!feature.blocked || feature.adminViewAllowed);
++
++async function readPictureText(doc) {
++  if (read.has(doc.id)) return read.get(doc.id);
++  const { data, error } = await getPublicResearchClient().from("gallery_images").select("id,ocr_text").in("id", doc.ids)
++    .eq("published", 1).eq("min_tier", 0).not("curator_hidden", "is", true);
++  if (error) throw error;
++  const text = (data || []).map((row) => row.ocr_text).find((value) => typeof value === "string" && value.trim()) || "";
++  read.set(doc.id, text);
++  return text;
++}
++
++export default function RealityTreasuryDocument2029({ doc, face, focus, state, hrefFor, onFocus, onClose }) {
++  const host = useRef(null);
++  const shell = use2029Shell();
++  const research = useResearch();
++  const numberOpen = allowed(useFeatureState("lock_number", { requireFlag: true }));
++  const [text, setText] = useState(() => (read.has(doc.id) ? read.get(doc.id) : null));
++  const [allRelated, setAllRelated] = useState(false);
++
++  useEffect(() => {
++    let alive = true;
++    readPictureText(doc).then((value) => { if (alive) setText(value); }, () => { if (alive) setText(""); });
++    return () => { alive = false; };
++  }, [doc]);
++  // קישור ישיר וחזרה מדף המספר נוחתים על התיעוד עצמו גם כשתמונות שמעליו נטענות אחריו; נגיעה או גלילה משחררות מיד.
++  useEffect(() => {
++    const node = host.current;
++    node.focus({ preventScroll: true });
++    node.scrollIntoView({ block: "start", behavior: "instant" });
++    return holdPlace(NaN, { ms: 8000, anchor: { id: node.id, path: [], base: node.getBoundingClientRect().top } });
++  }, [doc.id]);
++
++  const numbers = useMemo(() => treasuryNumbers2029(doc, { ocrText: text || "" }), [doc, text]);
++  const entry = treasuryFocus2029(numbers, focus ?? face);
++  const role = treasuryRole2029(numbers, entry);
++  const routes = useMemo(() => (entry ? treasuryRoutes2029(doc, entry.value, state) : null), [doc, entry?.value, state]);
++  const lotto = TREASURY_TOPICS_2029.find((t) => t.key === "lotto");
++  const rivers = [
++    ...(routes?.families || []).map((base) => ({ key: `family:${base}`, name: `נהר ${base}`, patch: { family: base } })),
++    ...(topicMatch2029(doc, lotto) === "core" ? [{ key: "topic:lotto", name: "נהר הלוטו", patch: { topic: "lotto" } }] : []),
++  ].filter(({ key }) => treasuryRiverOffered2029(key));
++  const title = publicMediaTitle(doc.name), caption = publicMediaCaption(doc.description);
++  const related = allRelated ? numbers.related : numbers.related.filter((item, index) => index < RELATED_STEP || item === entry);
++
++  // נקודת החיבור: ההקשר המשותף של האתר. ממנו קוראים החלונית, דף המספר, העולם והמסעות הקיימים.
++  const remember = () => {
++    const href = hrefFor({ focus: entry.value });
++    research.updateResearchContext?.((current) => ({
++      ...treasuryResearchContext2029(doc, entry, { href, role: entry === numbers.primary ? "primary" : entry.basis }),
++      returnTo: { href, label: "חזרה לתיעוד", subject: current?.subject, selection: current?.selection, lens: current?.lens, dimensions: current?.dimensions, journey: current?.journey },
++    }));
++    // הכתובת שאליה חוזרים כוללת את התמונה ואת המוקד
++    if (focus !== entry.value) onFocus(entry.value);
++  };
++  const openNumber = () => {
++    remember();
++    shell.openNumber({ type: "number", id: String(entry.value), label: String(entry.value), resultValue: entry.value, href: routes.number });
++  };
++  const choice = (item, kind) => (
++    <button key={item.value} type="button" className="tr29-num" data-kind={kind} aria-pressed={item === entry} onClick={() => onFocus(item.value)}
++      aria-label={[item.value, treasuryRole2029(numbers, item), item.method].filter(Boolean).join(", ")}>
++      <b dir="ltr">{item.value}</b>{item.method && <small>{item.method}</small>}
++    </button>
++  );
++
++  return (
++    <article ref={host} tabIndex={-1} className="tr29-stage" id={`treasury-doc-${doc.id}`} aria-label={title || "תיעוד מהגלריה"}
++      onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); onClose(); } }}>
++      <a className="tr29-picture" href={doc.url} target="_blank" rel="noreferrer" aria-label="פתיחת התמונה בגודל המקורי">
++        <img src={thumb(doc.url, 1200, 78)} alt={title || ""} decoding="async" />
++      </a>
++
++      <div className="tr29-study">
++        <button type="button" className="r29-btn is-quiet is-icon tr29-close" onClick={onClose} aria-label="סגירת התיעוד">×</button>
++        {entry && (
++          <div className="tr29-seat" aria-live="polite">
++            <span className="r29-medal" data-digits={String(entry.value).length}><span dir="ltr">{entry.value}</span></span>
++            <p>{role}{entry.method && entry.basis !== "seen" && <small>{entry.method}, כפי שנקרא מהתמונה</small>}</p>
++          </div>
++        )}
++        {entry && numberOpen && (
++          <div className="tr29-act">
++            <button type="button" className="r29-btn is-gold" onClick={openNumber}>חלונית המספר</button>
++            <Link className="r29-btn is-quiet" to={routes.number} onClick={remember}>דף המספר</Link>
++          </div>
++        )}
++
++        {text === null ? <p className="r29-status tr29-reading" role="status">קורא את המספרים שבתמונה…</p> : (
++          <div className="tr29-numbers">
++            {numbers.primary && numbers.related.length + numbers.mentions.length > 0 && <div role="group" aria-label="המספר הראשי"><h4>ראשי</h4>{choice(numbers.primary, "primary")}</div>}
++            {related.length > 0 && (
++              <div role="group" aria-label="מספרים קשורים"><h4>קשורים</h4>{related.map((item) => choice(item, "related"))}
++                {related.length < numbers.related.length && <button type="button" className="tr29-num" onClick={() => setAllRelated(true)}>עוד {numbers.related.length - related.length}</button>}
++              </div>
++            )}
++            {numbers.mentions.length > 0 && (
++              <details open={numbers.mentions.includes(entry) || undefined}>
++                <summary>{numbers.mentions.length === 1 ? "מספר אחד שמוזכר בתמונה" : `${numbers.mentions.length} מספרים שמוזכרים בתמונה`}</summary>
++                <div role="group" aria-label="אזכורים, לא נבדקו">{numbers.mentions.map((item) => choice(item, "mention"))}</div>
++              </details>
++            )}
++            {numbers.dates.length > 0 && (
++              <div className="tr29-dates"><h4>{numbers.dates.length > 1 ? "תאריכים" : "תאריך"}</h4>
++                {numbers.dates.slice(0, 4).map(({ iso, basis }) => {
++                  const full = formatFullContentCardDate(iso);
++                  return <time key={iso} dateTime={iso} title={basis}>{full ? <>{full.hebrew} <span dir="ltr">{full.gregorian}</span></> : iso}</time>;
++                })}
++              </div>
++            )}
++          </div>
++        )}
++
++        {entry && (
++          <nav className="tr29-routes" aria-label={`המשך המחקר של ${entry.value}`}>
++            <Link to={routes.tree} onClick={remember}>מה מחובר ל־<span dir="ltr">{entry.value}</span> בעץ</Link>
++            {routes.more > 0 && <Link to={hrefFor({ number: entry.value }, true)} state={TO_TOP}>עוד {routes.more} תיעודים עם <span dir="ltr">{entry.value}</span></Link>}
++            {rivers.map(({ key, name, patch }) => {
++              const river = TREASURY_RIVERS_2029[key] || {};
++              return <Link key={key} to={river.approved || hrefFor({ ...patch, view: "river" }, true)} state={river.approved ? undefined : TO_TOP}>{name}{!river.approved && ", מועמד"}</Link>;
++            })}
++            {routes.topics.map((topic) => <Link key={topic.slug} to={`/topic/${topic.slug}`} onClick={remember}>{topic.title}</Link>)}
++          </nav>
++        )}
++
++        <div className="tr29-source">
++          {title && <strong>{title}</strong>}
++          {caption && <p>{caption}</p>}
++          <p>{doc.galleries.map((g) => <Link key={g.wp} to={gallerySourceHref2029(g.wp, doc.ids.length === 1 ? doc.id : null)}>{g.name}</Link>)}</p>
++        </div>
++      </div>
++    </article>
++  );
++}
+diff --git a/src/components/research/realityTreasury2029.css b/src/components/research/realityTreasury2029.css
+new file mode 100644
+index 0000000000..fb885fe8d8
+--- /dev/null
++++ b/src/components/research/realityTreasury2029.css
+@@ -0,0 +1,185 @@
++/* 337 · היכל האוצר. חלל פתוח בלי קופסה: אור ספיר מלמעלה, זהב למדליונים ולמספרים, והתיעודים עצמם שלמים ובלי חיתוך.
++   כל הצבעים הם תפקידי הספרייה המלכותית (.r29, royal2029.css), ולכן ההיכל קריא בלילה, ביום ובקלף. */
++.tr29{position:relative;isolation:isolate;margin:20px auto 48px;max-width:1180px;min-height:100vh;color:var(--s29-ink);font-family:var(--s29-font-body);
++  scroll-margin-top:calc(var(--s29-header-height,64px) + 8px)}
++.tr29::before{content:"";position:absolute;z-index:-1;inset:-40px -12% auto;height:760px;pointer-events:none;
++  background:
++    radial-gradient(44% 40% at 50% 12%,color-mix(in srgb,var(--r29-gold) 15%,transparent),transparent 72%),
++    radial-gradient(62% 62% at 50% 24%,color-mix(in srgb,var(--r29-sapphire) 48%,transparent),transparent 76%)}
++:where(.sod29-root[data-frame-theme-preset="light"],.sod29-root[data-frame-theme-preset="parchment"]) .tr29{--tr29-leaf:22%}
++:where(.sod29-root[data-frame-theme-preset="light"],.sod29-root[data-frame-theme-preset="parchment"]) .tr29::before{opacity:.34}
++/* שלושה ערכי פריוויו בלבד, במשתנה אחד לכל תפקיד: זכוכית ספיר במקום המשטח החום, עלה זהב לפעולה הראשית, והדיו שעליו */
++.tr29,.r29-sheet[data-sheet="treasury-filter"]{--tr29-glass:color-mix(in oklab,var(--r29-sapphire) 26%,var(--s29-page));--tr29-on-leaf:var(--s29-page)}
++:where(.sod29-root[data-frame-theme-preset="light"],.sod29-root[data-frame-theme-preset="parchment"]) :is(.tr29,.r29-sheet[data-sheet="treasury-filter"]){--tr29-glass:color-mix(in oklab,var(--r29-sapphire) 7%,var(--s29-panel));--tr29-on-leaf:var(--s29-on-accent)}
++:is(.tr29,.r29-sheet[data-sheet="treasury-filter"]) .r29-btn{background:color-mix(in oklab,var(--r29-gold) 7%,var(--tr29-glass));border-color:color-mix(in srgb,var(--r29-gold) 46%,transparent)}
++:is(.tr29,.r29-sheet[data-sheet="treasury-filter"]) .r29-btn.is-quiet{background:transparent}
++:is(.tr29,.r29-sheet[data-sheet="treasury-filter"]) .r29-btn.is-gold{background:var(--r29-gold);border-color:var(--r29-gold);color:var(--tr29-on-leaf);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--r29-shine) 42%,transparent),0 8px 22px -12px var(--r29-gold)}
++.tr29 *{box-sizing:border-box}
++.tr29 a{color:var(--r29-gold-ink);text-decoration:none}
++.tr29 a:hover{text-decoration:underline}
++.tr29 :focus-visible{outline:2px solid var(--s29-focus-ring,var(--s29-accent));outline-offset:3px}
++
++/* כתר בשורה אחת: שם ושתי עובדות */
++.tr29-head{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 16px;padding:0 12px}
++.tr29-head h2{margin:0;font:700 clamp(21px,3vw,34px)/1.3 var(--s29-font-ui);color:var(--r29-gold-ink);text-align:center;overflow-wrap:anywhere}
++.tr29-facts{display:inline-flex;gap:14px;margin:0;min-height:22px;font-size:14px;color:var(--s29-muted)}
++.tr29-facts b{font:700 15px/1.4 var(--s29-font-numeric);color:var(--s29-ink)}
++
++/* שערי המחקר: מדליונים בלבד, בשורה אחת שנגללת */
++.tr29-gates{display:flex;gap:4px;margin:8px 0 6px;padding:8px 12px 6px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;
++  -webkit-mask:linear-gradient(90deg,transparent,#000 20px calc(100% - 20px),transparent);mask:linear-gradient(90deg,transparent,#000 20px calc(100% - 20px),transparent)}
++.tr29-gate{flex:none;display:grid;justify-items:center;align-content:start;gap:8px;width:80px;padding:4px 0;scroll-snap-align:center;background:none;border:0;color:var(--s29-muted);font:inherit;cursor:pointer}
++.tr29-gate:first-child{margin-inline-start:auto}
++.tr29-gate:last-child{margin-inline-end:auto}
++.tr29 .r29-medal{--r29-medal:58px;--r29-hue:var(--r29-sapphire);--tr29-deep:color-mix(in oklab,var(--r29-sapphire) 48%,black);position:relative;overflow:visible;font:700 23px/1 var(--s29-font-numeric);
++  /* ספיר עמוק וזהב בהיר בכל שלוש הערכות: המדליון הוא חפץ, לא משטח של הדף */
++  color:color-mix(in oklab,var(--r29-gold) var(--tr29-leaf,62%),var(--r29-shine));
++  background:radial-gradient(circle at 36% 20%,color-mix(in oklab,var(--r29-sapphire) 92%,black),color-mix(in oklab,var(--r29-sapphire) 76%,black) 46%,var(--tr29-deep) 100%)}
++/* שפת זהב חרוטה: האור נע לאורך הטבעת */
++.tr29 .r29-medal::before{content:"";position:absolute;inset:-5px;border-radius:50%;padding:3px;
++  background:conic-gradient(from 210deg,color-mix(in srgb,var(--r29-gold) 35%,transparent),var(--r29-gold) 60deg,color-mix(in srgb,var(--r29-gold) 40%,var(--r29-shine)) 100deg,var(--r29-gold) 140deg,color-mix(in srgb,var(--r29-gold) 28%,transparent) 230deg,var(--r29-gold) 320deg,color-mix(in srgb,var(--r29-gold) 35%,transparent));
++  -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);transition:transform .7s cubic-bezier(.2,.7,.2,1)}
++.tr29 .r29-medal[data-long]{font-size:15px}
++.tr29-gate-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:33px;font-size:12.5px;line-height:1.3;text-align:center}
++.tr29-gate:is(:hover,[aria-pressed="true"]) .r29-medal::before{transform:rotate(130deg)}
++.tr29-gate[aria-pressed="true"] .r29-medal{box-shadow:0 0 30px color-mix(in srgb,var(--r29-gold) 62%,transparent),inset 0 0 14px color-mix(in srgb,var(--r29-gold) 34%,transparent)}
++.tr29-gate[aria-pressed="true"] .tr29-gate-name{color:var(--r29-gold-ink);font-weight:700}
++
++/* שורת פעולה אחת */
++.tr29-bar{display:flex;justify-content:center;align-items:center;gap:10px;padding:0 12px 6px}
++.tr29-bar .r29-btn b{font-family:var(--s29-font-numeric);color:var(--r29-gold-ink)}
++.tr29-views{display:flex}
++.tr29-views button{min-height:44px;padding:0 12px;background:none;border:0;border-bottom:1px solid color-mix(in srgb,var(--r29-gold) 34%,transparent);color:var(--s29-muted);font:500 15px/1 var(--s29-font-ui);cursor:pointer}
++.tr29-views button[aria-pressed="true"]{color:var(--r29-gold-ink);border-bottom:2px solid var(--r29-gold);font-weight:700}
++.tr29-paths{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 18px;margin:0;padding:0 12px;font-size:14px;color:var(--s29-muted)}
++.tr29-paths a{display:inline-flex;align-items:center;min-height:44px}
++.tr29-paths a[dir="ltr"]{font:700 18px/1 var(--s29-font-numeric);min-width:32px;justify-content:center}
++.tr29-status{min-height:44px;margin:20px 0}
++
++/* שנים */
++.tr29-year{margin:0 0 26px;padding:0 12px}
++.tr29-year h3{display:flex;align-items:center;gap:12px;margin:2px 0 8px;font:700 21px/1.3 var(--s29-font-numeric);color:var(--r29-gold-ink)}
++.tr29-year h3::after{content:"";flex:1;height:1px;background:linear-gradient(to left,color-mix(in srgb,var(--r29-gold) 60%,transparent),transparent)}
++.tr29-year h3 small{order:2;font-size:13px;font-weight:400;color:var(--s29-muted)}
++.tr29-wall{--tr29-in-row:2;--tr29-gap:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:16px var(--tr29-gap)}
++.tr29-wall .tr29-doc{flex:none;width:calc((100% - (var(--tr29-in-row) - 1)*var(--tr29-gap))/var(--tr29-in-row))}
++
++/* תיעוד: התמונה השלמה ביחס המקורי שלה, קו זהב דק על שוליה האמיתיים, ואור רך מתחתיה */
++.tr29-doc{margin:0;min-width:0;text-align:center}
++.tr29-doc-open{display:block;position:relative;aspect-ratio:4/5}
++.tr29-doc-open::after{content:"";position:absolute;z-index:-1;inset:auto 4% -14px;height:44px;background:radial-gradient(50% 50% at 50% 50%,color-mix(in srgb,var(--r29-gold) 26%,transparent),transparent)}
++.tr29-doc-open img{position:absolute;inset:auto auto 0 50%;transform:translateX(-50%);display:block;width:auto;height:auto;max-width:100%;max-height:100%;border-radius:0;
++  box-shadow:0 0 0 1px color-mix(in srgb,var(--r29-gold) 38%,transparent),0 14px 26px -10px color-mix(in srgb,var(--s29-page) 90%,black);transition:box-shadow .25s}
++.tr29-doc-open:is(:hover,:focus-visible) img{box-shadow:0 0 0 1px var(--r29-gold),0 0 34px color-mix(in srgb,var(--r29-gold) 38%,transparent)}
++.tr29-doc figcaption{display:grid;justify-items:center;padding-top:8px;min-height:58px}
++.tr29-doc b{font:700 21px/1.25 var(--s29-font-numeric);color:var(--r29-gold-ink)}
++.tr29-doc time{font-size:13px;line-height:1.45;color:var(--s29-muted)}
++.tr29-doc time span{white-space:nowrap}
++.tr29-doc time small{display:block;font-size:12px}
++.tr29 .tr29-more{display:flex;margin:14px auto 0}
++.tr29-suggested{margin:18px 12px 0}
++.tr29-suggested summary{display:flex;align-items:center;justify-content:center;min-height:44px;cursor:pointer;font-size:14px;color:var(--r29-gold-ink)}
++.tr29-more-paths{margin:26px 12px 0;font-size:14px}
++.tr29-more-paths p{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 16px;margin:0}
++.tr29-more-paths b{font-weight:400;color:var(--s29-muted)}
++.tr29-more-paths a{display:inline-flex;align-items:center;min-height:44px}
++
++/* תיעוד פתוח במקומו: התמונה השלמה היא האולם, ולצידה כיסא אחד של זהב למספר שבמוקד. רק הוא מתחלף. */
++.tr29-stage{position:relative;isolation:isolate;flex:0 0 100%;width:100%;display:grid;gap:16px;margin:6px 0 14px;padding:14px 0 26px;outline:0;scroll-margin-top:calc(var(--s29-header-height,64px) + 8px)}
++.tr29 .tr29-stage:focus-visible{outline:0}
++.tr29-stage::before{content:"";position:absolute;z-index:-1;inset:0 -12px;pointer-events:none;background:
++    linear-gradient(90deg,transparent,var(--r29-gold),transparent) 50% 0/86% 1px no-repeat,linear-gradient(90deg,transparent,var(--r29-gold),transparent) 50% 100%/86% 1px no-repeat,
++    radial-gradient(50% 50% at 50% 46%,color-mix(in srgb,var(--r29-sapphire) 40%,transparent),transparent)}
++:where(.sod29-root[data-frame-theme-preset="light"],.sod29-root[data-frame-theme-preset="parchment"]) .tr29-stage::before{background:
++    linear-gradient(90deg,transparent,var(--r29-gold),transparent) 50% 0/86% 1px no-repeat,linear-gradient(90deg,transparent,var(--r29-gold),transparent) 50% 100%/86% 1px no-repeat,
++    radial-gradient(50% 50% at 50% 46%,color-mix(in srgb,var(--r29-sapphire) 11%,transparent),transparent)}
++.tr29 .tr29-close{position:absolute;z-index:2;inset-block-start:0;inset-inline-end:0;font-size:22px;background:var(--tr29-glass)}
++.tr29-picture{display:block;min-height:180px;text-align:center}
++.tr29-picture img{display:block;margin:0 auto;width:auto;height:auto;max-width:100%;max-height:min(74vh,820px);box-shadow:0 0 0 1px color-mix(in srgb,var(--r29-gold) 60%,transparent),0 26px 60px -24px black}
++.tr29-study{position:relative;display:grid;align-content:center;gap:12px;min-width:0;text-align:center}
++.tr29-seat{display:grid;justify-items:center;gap:10px}
++.tr29 .tr29-seat .r29-medal{--r29-medal:104px;font-size:34px;box-shadow:0 0 40px color-mix(in srgb,var(--r29-gold) 40%,transparent)}
++.tr29 .tr29-seat .r29-medal:is([data-digits="5"],[data-digits="6"]){font-size:26px}
++.tr29 .tr29-seat .r29-medal:is([data-digits="7"],[data-digits="8"],[data-digits="9"]){font-size:18px}
++.tr29-seat p{margin:0;font:600 16px/1.4 var(--s29-font-ui);color:var(--s29-ink)}
++.tr29-seat small{display:block;font-weight:400;font-size:14px;color:var(--s29-muted)}
++.tr29-act .r29-btn{font-weight:700}
++.tr29-act{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
++.tr29-reading{min-height:120px}
++.tr29-numbers{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 22px}
++.tr29-numbers>:is(details,.tr29-dates){flex:0 0 100%}
++.tr29-numbers>div,.tr29-numbers details>div{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 6px}
++.tr29-numbers h4{flex:none;margin:0;padding-inline-end:4px;font:400 14px/1.4 var(--s29-font-ui);color:var(--s29-muted)}
++.tr29-num{display:inline-grid;align-content:center;justify-items:center;min-width:44px;min-height:44px;padding:2px 8px;background:none;border:0;border-bottom:1px solid transparent;color:var(--s29-ink);font:500 14px/1.2 var(--s29-font-ui);cursor:pointer}
++.tr29-num b{font:600 19px/1.2 var(--s29-font-numeric)}
++.tr29-num small{font-size:12px;color:var(--s29-muted)}
++.tr29-num[data-kind="primary"] b{font-size:25px;font-weight:700;color:var(--r29-gold-ink)}
++.tr29-num[data-kind="mention"] b{font-size:16px;font-weight:400;color:var(--s29-muted)}
++.tr29-num:hover{border-bottom-color:color-mix(in srgb,var(--r29-gold) 50%,transparent)}
++.tr29-num[aria-pressed="true"]{border-bottom:2px solid var(--r29-gold);background:radial-gradient(60% 70% at 50% 100%,color-mix(in srgb,var(--r29-gold) 30%,transparent),transparent)}
++.tr29-num[aria-pressed="true"] b{color:var(--r29-gold-ink)}
++.tr29-numbers summary{display:flex;align-items:center;justify-content:center;min-height:44px;cursor:pointer;font-size:14px;color:var(--s29-muted);text-decoration:underline dotted color-mix(in srgb,var(--r29-gold) 60%,transparent);text-underline-offset:5px}
++.tr29-numbers .tr29-dates{gap:0 14px;min-height:30px;font-size:14px;color:var(--s29-muted)}
++.tr29-dates time{white-space:nowrap}
++.tr29-routes{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px;font-size:15px}
++.tr29-routes a{display:inline-flex;align-items:center;justify-content:center;gap:.3em;min-width:44px;min-height:44px}
++.tr29-source{max-width:62ch;margin:0 auto;font-size:15px;line-height:1.6;color:var(--s29-muted)}
++.tr29-source strong{color:var(--s29-ink)}
++.tr29-source p{margin:4px 0 0;white-space:pre-line;overflow-wrap:anywhere}
++.tr29-source p:last-child{display:flex;flex-wrap:wrap;justify-content:center;gap:0 16px}
++.tr29-source a{display:inline-flex;align-items:center;min-height:44px}
++.tr29-river .tr29-stage{background:radial-gradient(closest-side,color-mix(in srgb,var(--s29-page) 92%,transparent) 55%,transparent)}
++
++/* נהר: גוף ספיר מואר וחוט זהב בזרימה אחת רציפה, בלי תפר. השנים הן מדליונים על המים. */
++.tr29-river{position:relative;isolation:isolate;display:flex;flex-direction:column;gap:10px;padding:10px 12px 40px}
++.tr29-river::before,.tr29-river::after{content:"";position:absolute;z-index:-1;inset:-30px 0 0;pointer-events:none}
++.tr29-river::before{background:linear-gradient(90deg,transparent 34%,var(--r29-azure) 44% 56%,transparent 66%),color-mix(in srgb,var(--r29-sapphire) 60%,var(--r29-azure));
++  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 560' preserveAspectRatio='none'%3E%3Cpath d='M150-280C60-187 60-93 150 0S240 187 150 280 60 467 150 560 240 747 150 840' fill='none' stroke='%23000' stroke-opacity='0.05' stroke-width='128'/%3E%3Cpath d='M150-280C60-187 60-93 150 0S240 187 150 280 60 467 150 560 240 747 150 840' fill='none' stroke='%23000' stroke-opacity='0.06' stroke-width='108'/%3E%3Cpath d='M150-280C60-187 60-93 150 0S240 187 150 280 60 467 150 560 240 747 150 840' fill='none' stroke='%23000' stroke-opacity='0.08' stroke-width='88'/%3E%3Cpath d='M150-280C60-187 60-93 150 0S240 187 150 280 60 467 150 560 240 747 150 840' fill='none' stroke='%23000' stroke-opacity='0.1' stroke-width='68'/%3E%3Cpath d='M150-280C60-187 60-93 150 0S240 187 150 280 60 467 150 560 240 747 150 840' fill='none' stroke='%23000' stroke-opacity='0.13' stroke-width='48'/%3E%3Cpath d='M150-280C60-187 60-93 150 0S240 187 150 280 60 467 150 560 240 747 150 840' fill='none' stroke='%23000' stroke-opacity='0.16' stroke-width='28'/%3E%3C/svg%3E") 50% 0/300px 560px repeat-y,linear-gradient(180deg,transparent,#000 120px calc(100% - 160px),transparent);-webkit-mask-composite:source-in;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 560' preserveAspectRatio='none'%3E%3Cpath d='M150-280C60-187 60-93 150 0S240 187 150 280 60 467 150 560 240 747 150 840' fill='none' stroke='%23000' stroke-opacity='0.05' stroke-width='128'/%3E%3Cpath d='M150-280C60-187 60-93 150 0S240 187 150 280 60 467 150 560 240 747 150 840' fill='none' stroke='%23000' stroke-opacity='0.06' stroke-width='108'/%3E%3Cpath d='M150-280C60-187 60-93 150 0S240 187 150 280 60 467 150 560 240 747 150 840' fill='none' stroke='%23000' stroke-opacity='0.08' stroke-width='88'/%3E%3Cpath d='M150-280C60-187 60-93 150 0S240 187 150 280 60 467 150 560 240 747 150 840' fill='none' stroke='%23000' stroke-opacity='0.1' stroke-width='68'/%3E%3Cpath d='M150-280C60-187 60-93 150 0S240 187 150 280 60 467 150 560 240 747 150 840' fill='none' stroke='%23000' stroke-opacity='0.13' stroke-width='48'/%3E%3Cpath d='M150-280C60-187 60-93 150 0S240 187 150 280 60 467 150 560 240 747 150 840' fill='none' stroke='%23000' stroke-opacity='0.16' stroke-width='28'/%3E%3C/svg%3E") 50% 0/300px 560px repeat-y,linear-gradient(180deg,transparent,#000 120px calc(100% - 160px),transparent);mask-composite:intersect}
++.tr29-river::after{background:repeating-linear-gradient(180deg,var(--r29-gold) 0 120px,color-mix(in srgb,var(--r29-gold) 45%,var(--r29-shine)) 210px,var(--r29-gold) 300px 420px);
++  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 560' preserveAspectRatio='none'%3E%3Cpath d='M150-280C60-187 60-93 150 0S240 187 150 280 60 467 150 560 240 747 150 840' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3Cpath d='M137-280C47-187 47-93 137 0S227 187 137 280 47 467 137 560 227 747 137 840' fill='none' stroke='%23000' stroke-opacity='.45' stroke-width='1.2'/%3E%3Cpath d='M167-280C77-187 77-93 167 0S257 187 167 280 77 467 167 560 257 747 167 840' fill='none' stroke='%23000' stroke-opacity='.3' stroke-width='1'/%3E%3C/svg%3E") 50% 0/300px 560px repeat-y,linear-gradient(180deg,transparent,#000 120px calc(100% - 160px),transparent);-webkit-mask-composite:source-in;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 560' preserveAspectRatio='none'%3E%3Cpath d='M150-280C60-187 60-93 150 0S240 187 150 280 60 467 150 560 240 747 150 840' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3Cpath d='M137-280C47-187 47-93 137 0S227 187 137 280 47 467 137 560 227 747 137 840' fill='none' stroke='%23000' stroke-opacity='.45' stroke-width='1.2'/%3E%3Cpath d='M167-280C77-187 77-93 167 0S257 187 167 280 77 467 167 560 257 747 167 840' fill='none' stroke='%23000' stroke-opacity='.3' stroke-width='1'/%3E%3C/svg%3E") 50% 0/300px 560px repeat-y,linear-gradient(180deg,transparent,#000 120px calc(100% - 160px),transparent);mask-composite:intersect}
++.tr29-river .tr29-doc{width:60%}
++.tr29-river .tr29-doc[data-side="a"]{align-self:flex-start}
++.tr29-river .tr29-doc[data-side="b"]{align-self:flex-end}
++.tr29-river .tr29-doc-open{aspect-ratio:auto}
++.tr29-river .tr29-doc-open img{position:static;transform:none;margin:0 auto;max-height:min(70vh,560px);min-height:80px}
++.tr29-river .tr29-doc figcaption{width:fit-content;margin:0 auto;padding:6px 14px 0;background:radial-gradient(60% 70% at 50% 50%,color-mix(in srgb,var(--s29-page) 78%,transparent),transparent)}
++.tr29-river-year{display:grid;justify-items:center;padding:14px 0 10px}
++.tr29 .tr29-river-year .r29-medal{--r29-medal:72px;font-size:21px;box-shadow:0 0 34px color-mix(in srgb,var(--r29-azure) 60%,transparent)}
++.tr29 .tr29-river-year .r29-medal[data-long]{--r29-medal:92px;padding:10px;font-size:14px;line-height:1.3;text-align:center}
++
++/* חלונית הסינון: הדו־שיח המלכותי המשותף. כאן רק סידור. */
++.tr29-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
++.r29-sheet[data-sheet="treasury-filter"]>.r29-btn-group{position:sticky;bottom:-16px;padding:10px 0 12px;background:var(--tr29-glass)}
++.r29-sheet[data-sheet="treasury-filter"]{background:var(--tr29-glass)}
++.r29-sheet[data-sheet="treasury-filter"]>h2{color:var(--r29-gold-ink)}
++.r29-sheet[data-sheet="treasury-filter"] :is(.r29-input,.r29-check){background:color-mix(in oklab,var(--s29-page) 45%,var(--tr29-glass))}
++.r29-sheet[data-sheet="treasury-filter"] .r29-check[aria-checked="true"] .r29-check-box{background:var(--r29-gold);border-color:var(--r29-gold);color:var(--tr29-on-leaf)}
++.r29-btn-group>.tr29-apply{flex:2 1 auto;white-space:nowrap}
++.r29-field.tr29-date{--line:color-mix(in srgb,var(--r29-gold) 34%,var(--s29-line));--card:color-mix(in oklab,var(--s29-page) 45%,var(--tr29-glass));--ink:var(--s29-ink)}
++.tr29-date :is(select,input){min-height:44px;font-size:16px!important}
++
++@media (min-width:900px){
++  .tr29-stage{grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);align-items:center;gap:36px;padding:26px 0 34px}
++  .tr29-picture{grid-row:1;grid-column:1}
++}
++@media (min-width:720px){
++  .tr29-gates{gap:10px;margin:12px 0 8px}
++  .tr29-gate{width:104px}
++  .tr29 .r29-medal{--r29-medal:72px;font-size:28px}
++  .tr29 .r29-medal[data-long]{font-size:18px}
++  .tr29-gate-name{font-size:14px;min-height:36px}
++  .tr29-wall{--tr29-in-row:5;--tr29-gap:20px;row-gap:22px}
++  .tr29-river .tr29-doc{width:34%}
++  .tr29-river .tr29-doc[data-side="a"]{margin-inline-start:8%}
++  .tr29-river .tr29-doc[data-side="b"]{margin-inline-end:8%}
++  .tr29-river .tr29-doc + .tr29-doc{margin-top:-9%}
++}
++@media (hover:hover) and (min-width:720px){.tr29-gates{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--r29-gold) 50%,transparent) transparent}}
++@media (prefers-reduced-motion:reduce){.tr29 *,.tr29 *::before{transition:none!important}}
++
++/* מצפה: אותם חומרים, בלי הזוהר. המספר והתמונה מובילים לבדם */
++html[data-experience-2029="observatory"] .tr29-stage::before{background:linear-gradient(90deg,transparent,var(--r29-gold),transparent) 50% 0/86% 1px no-repeat}
++html[data-experience-2029="observatory"] .tr29 .tr29-seat .r29-medal{box-shadow:none}
++html[data-experience-2029="observatory"] .tr29-num[aria-pressed="true"]{background:none}
++html[data-experience-2029="observatory"] :is(.tr29,.r29-sheet[data-sheet="treasury-filter"]) .r29-btn.is-gold{box-shadow:none}
++@media (forced-colors:active){.tr29-num[aria-pressed="true"]{outline:2px solid Highlight}}
+diff --git a/src/lib/research/realityTreasury2029.js b/src/lib/research/realityTreasury2029.js
+new file mode 100644
+index 0000000000..825ab5c441
+--- /dev/null
++++ b/src/lib/research/realityTreasury2029.js
+@@ -0,0 +1,315 @@
++// 337 · אוצר התיעודים לפי זמן — עדשת קריאה על אותם מקורות ציבוריים של הגלריות.
++// אין מאגר, אין שכפול מדיה ואין כתיבה: קוראים את gallery_images/galleries שכבר מוצגים לציבור,
++// משפחת מספרים נגזרת מקשתות ×10 הקיימות בעץ האחד, ונושאים מהתגיות הקיימות.
++// חיבור לעץ אינו תנאי להצגה — תיעוד ציבורי מוצג גם בלי צומת.
++import { isPublicSourceImage } from "./topicSourceContext.js";
++import { gallerySourceHref2029 } from "./gallerySourceHref2029.js";
++
++export const TREASURY_FAMILY_BASES_2029 = Object.freeze([14, 16]);
++
++// נושאים שנשענים על תגיות קיימות. "core" = תגית או מילה מפורשת; "maybe" = הצעה לאישור בלבד.
++export const TREASURY_TOPICS_2029 = Object.freeze([
++  Object.freeze({ key: "lotto", title: "לוטו", tags: ["לוטו", "מספרי לוטו"],
++    core: /לוטו|מפעל הפיס/u, maybe: /הגרלה|הגרלת|חיש.?גד|בפיס/u }),
++  Object.freeze({ key: "aviation", title: "תעופה", tags: ["מטוס", "FZ1073", "Flydubai"],
++    core: /מטוס|תעופה|טיסה|FZ1073/u, maybe: /נתב.ג|אל.על/u }),
++]);
++
++// נהר 16 מאושר. 14 ולוטו מועמדים לקבלה עד צפייה בפריוויו המשולב. כל נהר אחר הוא הצעה בלבד, עד אישור צוריאל.
++export const TREASURY_RIVERS_2029 = Object.freeze({
++  "family:16": Object.freeze({ approved: "/#river16" }), "family:14": Object.freeze({ candidate: true }), "topic:lotto": Object.freeze({ candidate: true }),
++});
++// לציבור מוצע רק נהר שצוריאל אישר. 14, לוטו ותעופה נשארים מועמדים בפריוויו העולם עד קבלה.
++export const TREASURY_SHOWS_CANDIDATES_2029 = false;
++export const treasuryRiverOffered2029 = (key, candidates = TREASURY_SHOWS_CANDIDATES_2029) => candidates || Boolean(TREASURY_RIVERS_2029[key]?.approved);
++
++// קטגוריה = סוג התיעוד שכבר שמור בגלריות. לא מומצאות קטגוריות חדשות.
++export const TREASURY_KINDS_2029 = Object.freeze([
++  Object.freeze({ key: "gematria", title: "גימטריות" }),
++  Object.freeze({ key: "hint", title: "רמזים" }),
++]);
++// רק תמונות שאין תאריך בכותרת שלהן ויש תבנית תאריך בטקסט הקיים שלהן. קריאה בלבד, בלי הפעלת OCR.
++const DATE_LIKE = "[0-9] *[./-] *[0-9]{1,2} *[./-] *[0-9]{2}";
++const PUBLIC_EXTRA_FIELDS = "id,tags,importance";
++const ints = (value) => (Array.isArray(value) ? value : [value]).filter(Number.isSafeInteger);
++const uniq = (list) => [...new Set(list)];
++
++export function familyFromEdges2029(base, edges = []) {
++  const family = new Set([base]);
++  for (let grew = true; grew;) {
++    grew = false;
++    for (const { a, b } of edges) if (family.has(a) && !family.has(b) && b > a) { family.add(b); grew = true; }
++  }
++  return [...family].sort((x, y) => x - y);
++}
++
++const dayLabel = (iso) => iso.split("-").reverse().join(".");
++const NO_DATE = Object.freeze({ iso: "", year: null, label: "", basis: null, rank: 9 });
++const dated = (iso, basis, rank) => ({ iso, year: iso.slice(0, 4), label: dayLabel(iso), basis, rank });
++const DAY = String.raw`(\d{1,2})\s*[./\\-]\s*(\d{1,2})`;
++const FULL_DATE = new RegExp(String.raw`(?<![\d.,:/\\-])${DAY}\s*[./\\-]\s*(\d{4}|\d{2})(?!\d|[.:/-]\d)`, "gu");
++const HEADING = /^\s*(?:עדכון|עודכן)/u;
++
++// כל התאריכים המלאים והתקינים בטקסט (יום/חודש/שנה), לפי סדר הופעתם. תאריך שאינו קיים בלוח נפסל.
++export function writtenDates2029(text) {
++  if (typeof text !== "string") return [];
++  return [...text.matchAll(FULL_DATE)].flatMap((m) => {
++    const iso = `${m[3].length === 2 ? `20${m[3]}` : m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
++    const day = new Date(`${iso}T00:00:00Z`);
++    const real = Number.isFinite(+day) && day.toISOString().slice(0, 10) === iso && iso >= "2010" && iso < "2100";
++    return real ? [{ iso, start: m.index, end: m.index + m[0].length }] : [];
++  });
++}
++
++// תאריך שמופיע בתוך התמונה, רק כשהוא יחיד. "חבר מתאריך" הוא תאריך ההצטרפות של גולש בפורום, לא של התיעוד.
++export function imageDate2029(ocrText) {
++  if (typeof ocrText !== "string") return null;
++  const text = ocrText.replace(/\\n/g, "\n");
++  const days = new Set(writtenDates2029(text).filter((d) => !/חבר/u.test(text.slice(Math.max(0, d.start - 18), d.end + 18))
++    && !/הודעות|מדרגים|נקודות/u.test(text.slice(d.end, d.end + 45))).map((d) => d.iso));
++  return days.size === 1 ? [...days][0] : null;
++}
++
++// "עדכון 25/3/2020 התקבלו 4 מסרים": הכותרת נכתבה על התמונה הראשונה וחלה על N התמונות שלה.
++// רק כשהכמות כתובה, רק באותה גלריה, ורק על תמונות בלי כותרת משלהן. תיקיית ההעלאה משמשת כאן רק לפסילה:
++// תמונה שהועלתה בתקופה אחרת היא חומר ישן שצורף לעדכון, והכותרת אינה התאריך המקורי שלה.
++const SAME_PERIOD = 62 * 864e5;
++export function headingDates2029(imgs = []) {
++  const found = new Map(), byGallery = new Map();
++  for (const row of imgs) if (Number.isFinite(row?.ordering)) byGallery.set(row.gallery_id, [...(byGallery.get(row.gallery_id) || []), row]);
++  for (const rows of byGallery.values()) {
++    let iso = null, last = -1;
++    for (const row of rows.sort((a, b) => a.ordering - b.ordering)) {
++      const name = typeof row.name === "string" ? row.name.trim() : "";
++      if (!name) { if (iso && row.ordering <= last && Math.abs(Date.parse(iso) - Date.parse(row.occurred_at)) <= SAME_PERIOD) found.set(row.id, iso); continue; }
++      const own = writtenDates2029(name)[0];
++      const count = Number(name.match(/(\d{1,2})\s*(?:תמונות|מסרים|רמזים)/u)?.[1] || 0);
++      if (own) { iso = own.iso; last = row.ordering + count - 1; } else if (HEADING.test(name)) iso = null;
++    }
++  }
++  return found;
++}
++
++// התאריך שצוריאל רשם קודם לכול: בכותרת, בראש התיאור או בראש התמונה. תאריך תיקיית ההעלאה, מועד הקליטה ומועד
++// ההוספה לזרם אינם תאריך של תיעוד ולעולם לא מוצגים. לכל תאריך נשמר המקור שלו.
++export function treasuryDate2029(row, { ocrText = null, heading = null } = {}) {
++  const title = writtenDates2029(row?.name)[0];
++  if (title) return dated(title.iso, "התאריך שנרשם בכותרת", 1);
++  const described = writtenDates2029(typeof row?.description === "string" ? row.description.slice(0, 48) : "")[0];
++  if (described) return dated(described.iso, "התאריך שנרשם בראש התיאור", 2);
++  // source=update: occurred_at הוא תאריך האירוע לפי חוק זרם המציאות, אלא אם נגזר מתיקיית ההעלאה.
++  const day = typeof row?.occurred_at === "string" ? row.occurred_at.slice(0, 10) : "";
++  if (row?.source === "update" && row.date_derived !== "path" && /^\d{4}-\d{2}-\d{2}$/.test(day)) return dated(day, "תאריך האירוע", 3);
++  const inside = imageDate2029(ocrText);
++  if (inside) return { ...dated(inside, "תאריך שמופיע בתוך התמונה", 4), inImage: true };
++  if (heading) return dated(heading, "התאריך שנרשם בכותרת העדכון של קבוצת התמונות", 5);
++  // "עדכון 19.6": היום והחודש נרשמו, השנה לא. מציגים בדיוק מה שנרשם ולא משלימים שנה.
++  const partial = HEADING.test(row?.name || "") && new RegExp(`${DAY}(?![\\d./-])`, "u").exec(row.name);
++  if (partial && Number(partial[1]) <= 31 && Number(partial[2]) <= 12)
++    return { ...NO_DATE, label: `${partial[1].padStart(2, "0")}.${partial[2].padStart(2, "0")}`, basis: "היום והחודש נרשמו בכותרת, השנה לא נרשמה", rank: 6 };
++  return NO_DATE;
++}
++
++export function buildTreasuryDocs2029({ gals = [], imgs = [], extras = [], galleryExtras = [], ocr = [] } = {}) {
++  const ocrText = new Map(ocr.map((row) => [row.id, row.ocr_text]));
++  const headings = headingDates2029(imgs);
++  const moreImage = new Map(extras.map((row) => [row.id, row]));
++  const moreGallery = new Map(galleryExtras.map((row) => [row.id, row]));
++  const galleries = new Map(gals.filter((g) => g?.id && gallerySourceHref2029(g.wp_gallery_id)).map((g) => [g.wp_gallery_id, g]));
++  const byUrl = new Map();
++  for (const row of imgs) {
++    if (!isPublicSourceImage(row)) continue;
++    const gallery = galleries.get(row.wp_gallery_id);
++    if (!gallery || row.gallery_id !== gallery.id) continue;
++    const href = gallerySourceHref2029(gallery.wp_gallery_id, row.id);
++    if (!href) continue;
++    const extra = moreImage.get(row.id) || {};
++    const meta = moreGallery.get(gallery.id) || {};
++    const name = typeof row.name === "string" ? row.name : "";
++    const description = typeof row.description === "string" ? row.description : "";
++    const next = {
++      id: row.id, ids: [row.id], url: row.image_url, thumbUrl: row.thumb_url || null, href,
++      name, description, source: row.source || null, kind: row.image_type || null,
++      primaries: ints(row.primary_value), values: uniq([...ints(row.all_values), ...ints(row.related_values)]),
++      tags: Array.isArray(extra.tags) ? extra.tags.filter((t) => typeof t === "string") : [],
++      importance: Number.isFinite(extra.importance) ? extra.importance : 0,
++      galleries: [{ wp: gallery.wp_gallery_id, name: gallery.name, type: meta.gallery_type || null }],
++      anchors: uniq([...ints(meta.anchor_number), ...ints(meta.anchor_numbers)]),
++      date: treasuryDate2029(row, { ocrText: ocrText.get(row.id), heading: headings.get(row.id) }),
++    };
++    const seen = byUrl.get(next.url);
++    if (!seen) { byUrl.set(next.url, next); continue; }
++    // אותו קובץ בכמה גלריות = תיעוד אחד, עם כל ההופעות שלו.
++    for (const key of ["ids", "primaries", "values", "tags", "anchors"]) seen[key] = uniq([...seen[key], ...next[key]]);
++    if (!seen.galleries.some((g) => g.wp === gallery.wp_gallery_id)) seen.galleries.push(next.galleries[0]);
++    seen.importance = Math.max(seen.importance, next.importance);
++    // המקור החזק יותר קובע; בין שני רישומים שווים נשמר המוקדם, כי הוא המקורי.
++    if (next.date.rank < seen.date.rank || (next.date.rank === seen.date.rank && next.date.iso < seen.date.iso)) seen.date = next.date;
++    seen.name = seen.name || next.name;
++    seen.description = seen.description || next.description;
++  }
++  return [...byUrl.values()];
++}
++
++export function familyMatch2029(doc, family) {
++  if (!family?.length) return "core";
++  const set = new Set(family);
++  const tagged = doc.tags.some((tag) => set.has(Number(tag)) || family.some((n) => tag === `משפחת ${n}`));
++  if (tagged || doc.primaries.some((n) => set.has(n)) || doc.anchors.some((n) => set.has(n))) return "core";
++  return doc.values.some((n) => set.has(n)) ? "mentioned" : null;
++}
++
++export function topicMatch2029(doc, topic) {
++  if (!topic) return "core";
++  const text = `${doc.name} ${doc.description}`;
++  if (doc.tags.some((tag) => topic.tags.includes(tag)) || topic.core.test(text)) return "core";
++  return topic.maybe.test(text) ? "suggested" : null;
++}
++
++export function treasuryFilters2029(search = "") {
++  const p = new URLSearchParams(search);
++  const int = (key) => (/^\d{1,9}$/.test(p.get(key) || "") ? Number(p.get(key)) : null);
++  const day = (key) => (/^\d{4}-\d{2}-\d{2}$/.test(p.get(key) || "") ? p.get(key) : null);
++  return {
++    family: int("family"),
++    topic: TREASURY_TOPICS_2029.some((t) => t.key === p.get("topic")) ? p.get("topic") : null,
++    card: /^[\p{L}\p{N}_-]{1,120}$/u.test(p.get("card") || "") ? p.get("card") : null,
++    number: int("number"),
++    year: /^(\d{4}|none)$/.test(p.get("year") || "") ? p.get("year") : null,
++    gallery: int("gallery"),
++    kind: TREASURY_KINDS_2029.some((k) => k.key === p.get("kind")) ? p.get("kind") : null,
++    from: day("from"),
++    to: day("to"),
++    important: p.get("important") === "1",
++    wide: p.get("wide") === "1",
++    q: (p.get("q") || "").slice(0, 120).trim(),
++    view: p.get("view") === "river" ? "river" : "years",
++    // התיעוד הפתוח והמספר שבמוקד: מקום בתוך האוצר, לא סינון.
++    doc: /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(p.get("doc") || "") ? p.get("doc") : null,
++    focus: int("focus"),
++  };
++}
++
++// הבחירות שבחלונית המתקדמת. השערים והתצוגה אינם נספרים: הם גלויים תמיד.
++export const treasuryAdvancedCount2029 = (f) => [f.number, f.q, f.important, f.year, f.kind, f.gallery, f.from || f.to, f.family && f.wide].filter(Boolean).length;
++export const treasuryHasFilter2029 = (f) => !!(f.family || f.topic || f.card || f.number || f.year || f.gallery || f.kind || f.from || f.to || f.important || f.q);
++
++// תאריך חדש קודם; תיעוד בלי תאריך בסוף.
++const newestFirst = (a, b) => (a.date.iso && b.date.iso ? b.date.iso.localeCompare(a.date.iso) : a.date.iso ? -1 : b.date.iso ? 1 : 0)
++  || a.id.localeCompare(b.id);
++
++export function filterTreasury2029(docs, filters, { families = {}, cards = [] } = {}) {
++  const family = filters.family ? families[filters.family] || [filters.family] : null;
++  const topic = TREASURY_TOPICS_2029.find((t) => t.key === filters.topic) || null;
++  const card = filters.card ? new Set(cards.find((c) => c.slug === filters.card)?.image_ids || []) : null;
++  const needle = filters.q.normalize("NFC").toLocaleLowerCase("he");
++  const items = [], suggested = [];
++  for (const doc of docs) {
++    const byFamily = familyMatch2029(doc, family);
++    if (!byFamily || (byFamily === "mentioned" && !filters.wide)) continue;
++    if (card && !doc.ids.some((id) => card.has(id))) continue;
++    if (filters.number != null && !familyMatch2029(doc, [filters.number])) continue;
++    if (filters.year && (doc.date.year || "none") !== filters.year) continue;
++    if (filters.gallery && !doc.galleries.some((g) => g.wp === filters.gallery)) continue;
++    if (filters.important && doc.importance < 4) continue;
++    if (filters.kind && doc.kind !== filters.kind) continue;
++    // טווח תאריכים מחזיר רק תיעודים שיש להם תאריך מאומת.
++    if ((filters.from || filters.to) && (!doc.date.iso || (filters.from && doc.date.iso < filters.from) || (filters.to && doc.date.iso > filters.to))) continue;
++    if (needle && !`${doc.name} ${doc.description} ${doc.tags.join(" ")} ${doc.galleries.map((g) => g.name).join(" ")}`
++      .normalize("NFC").toLocaleLowerCase("he").includes(needle)) continue;
++    const byTopic = topicMatch2029(doc, topic);
++    if (!byTopic) continue;
++    (byTopic === "suggested" ? suggested : items).push(doc);
++  }
++  return { items: items.sort(newestFirst), suggested: suggested.sort(newestFirst), family };
++}
++
++export function treasuryYears2029(items) {
++  const years = new Map();
++  for (const doc of items) {
++    const key = doc.date.year || "";
++    if (!years.has(key)) years.set(key, []);
++    years.get(key).push(doc);
++  }
++  return [...years].map(([year, docs]) => ({ year: year || null, docs }))
++    .sort((a, b) => (a.year && b.year ? b.year.localeCompare(a.year) : a.year ? -1 : 1));
++}
++
++// הפנים של תיעוד: ערך אחד בלבד. בתוך משפחה — ערך מהמשפחה; אחרת הערך הראשי השמור.
++export function treasuryFace2029(doc, family) {
++  if (family?.length) {
++    const hit = family.find((n) => doc.primaries.includes(n)) ?? family.find((n) => doc.values.includes(n)) ?? family.find((n) => doc.anchors.includes(n));
++    if (hit != null) return hit;
++  }
++  return doc.primaries[0] ?? null;
++}
++
++// השם של טופיק בלי המספר שלו: המספר מוצג לבד, על המדליון.
++export const topicShortName2029 = (title) => title.replace(/^\d+\s*[—–]\s*/u, "").replace(/\s*[—–·]\s*\d[\d\s·→]*$/u, "");
++
++// הטופיקים הקיימים שיש להם תיעודים באוצר, לפי הקשרים השמורים בטופיק עצמו. הפנים: המספר של הטופיק והשם בלי המספר.
++export function treasuryTopicGates2029(docs, cards = []) {
++  const owner = new Map(docs.flatMap((doc) => doc.ids.map((id) => [id, doc.id])));
++  return cards.map((card) => ({
++    slug: card.slug, title: card.title, value: card.numbers?.[0] ?? null,
++    short: topicShortName2029(card.title),
++    count: new Set((card.image_ids || []).map((id) => owner.get(id)).filter(Boolean)).size,
++  })).filter((gate) => gate.count > 0).sort((a, b) => b.count - a.count || a.short.localeCompare(b.short, "he"));
++}
++
++// שער: ספירות אמיתיות בלבד מהתיעודים שעברו את הסינון.
++export function treasuryGate2029(items, cards = [], numbers = []) {
++  const galleries = new Map();
++  for (const doc of items) for (const g of doc.galleries) galleries.set(g.wp, { ...g, count: (galleries.get(g.wp)?.count || 0) + 1 });
++  const years = items.map((d) => d.date.year).filter(Boolean).sort();
++  const ids = new Set(items.flatMap((d) => d.ids));
++  const topics = cards.map((card) => ({ slug: card.slug, title: card.title,
++    shared: (card.image_ids || []).filter((id) => ids.has(id)).length,
++    byNumber: numbers.length > 0 && (card.numbers || []).some((n) => numbers.includes(n)) }))
++    .filter((card) => card.shared > 0 || card.byNumber)
++    .sort((a, b) => b.shared - a.shared || a.title.localeCompare(b.title, "he")).slice(0, 6);
++  return {
++    documents: items.length,
++    galleries: [...galleries.values()].sort((a, b) => b.count - a.count),
++    from: years[0] || null, to: years.at(-1) || null,
++    topics,
++  };
++}
++
++export async function loadFamilies2029(client, bases) {
++  const families = {};
++  const numberIds = new Map();
++  const { data: nodes, error } = await client.from("nodes").select("id,label").eq("type", "number")
++    .in("label", bases.flatMap((b) => [b, b * 10, b * 100, b * 1000]).map(String));
++  if (error) throw error;
++  for (const node of nodes || []) numberIds.set(node.id, Number(node.label));
++  const ids = [...numberIds.keys()];
++  const { data: edges, error: edgeError } = ids.length ? await client.from("edges").select("from_node,to_node")
++    .in("relation_type", ["scale_x10", "zero_scale"]).in("from_node", ids).in("to_node", ids) : { data: [] };
++  if (edgeError) throw edgeError;
++  const pairs = (edges || []).map((e) => ({ a: numberIds.get(e.from_node), b: numberIds.get(e.to_node) }));
++  for (const base of bases) families[base] = familyFromEdges2029(base, pairs);
++  return families;
++}
++
++export async function loadTreasury2029({ client, readOverview, bases = TREASURY_FAMILY_BASES_2029 }) {
++  const [overview, extras, galleryExtras, families, cards, ocr] = await Promise.all([
++    readOverview({ publicSourceOnly: true, client }),
++    client.from("gallery_images").select(PUBLIC_EXTRA_FIELDS).eq("published", 1).eq("min_tier", 0)
++      .not("curator_hidden", "is", true).or("importance.gte.4,tags.neq.{}").limit(1000),
++    client.from("galleries").select("id,anchor_number,anchor_numbers,gallery_type").limit(1000),
++    loadFamilies2029(client, bases),
++    client.from("topic_cards_public").select("slug,title,numbers,image_ids").limit(500),
++    client.from("gallery_images").select("id,ocr_text").eq("published", 1).eq("min_tier", 0).not("curator_hidden", "is", true)
++      .filter("ocr_text", "match", DATE_LIKE).or(`name.is.null,name.not.match."${DATE_LIKE}"`).limit(1000),
++  ]);
++  if (extras.error) throw extras.error;
++  if (galleryExtras.error) throw galleryExtras.error;
++  return {
++    docs: buildTreasuryDocs2029({ gals: overview.gals, imgs: overview.imgs, extras: extras.data || [], galleryExtras: galleryExtras.data || [],
++      ocr: ocr.error ? [] : ocr.data || [] }),
++    families,
++    cards: cards.error ? [] : cards.data || [],
++    partial: overview.coverage?.partial === true,
++  };
++}
+diff --git a/src/lib/research/treasuryNumbers2029.js b/src/lib/research/treasuryNumbers2029.js
+new file mode 100644
+index 0000000000..3211b0e499
+--- /dev/null
++++ b/src/lib/research/treasuryNumbers2029.js
+@@ -0,0 +1,106 @@
++// 337 · התפקיד של כל מספר בתיעוד אחד: ראשי, קשור, מוזכר או תאריך. נגזר רק ממה שכבר שמור על התמונה (שדות, כותרת, תיאור וטקסט התמונה).
++// אין כאן חישוב, אימות או כתיבה: מספר שמופיע בתמונה הוא הזמנה לבדיקה ואינו ממצא. הבדיקה נעשית בחלונית המספר, במנועים הקנוניים.
++import { numberExpressionFocusHref } from "./numberExpressionFocus.js";
++import { numberWorldHref } from "./numberWorldMaterial2029.js";
++import { imageDate2029, writtenDates2029 } from "./realityTreasury2029.js";
++
++const plain = (value) => (typeof value === "string" ? value.replace(/\\n|\r/g, "\n").replace(/\\t|\t/g, " ").replace(/\\+(?=")/g, "") : "");
++const CLOCK = /(?<!\d)\d{1,2}:\d{2}(?::\d{2})?(?!\d)/gu;
++const SHORT_DATE = /(?:עדכון|עודכן|תאריך)[^\d\n]{0,14}\d{1,2}\s*[./-]\s*\d{1,2}(?![\d./-])/gu;
++// "4 תמונות", "מס' 6468", "אשכול 846359": כמות או מזהה, לא מספר שהכותב הדגיש.
++const COUNT = /(?<!\d)\d[\d,]*\s*(?:תמונות|תמונה|מסרים|מסר|רמזים|סרטונים|הודעות|תגובות|דקות|שעות|ימים)|(?:אשכול(?: מספר)?|עמוד|טלפון)\s*:?\s*\d[\d,]*/gu;
++const WHOLE = /(?<![\d.,/:-])(\d{1,3}(?:,\d{3})+|\d{1,9})(?![\d/:-]|[.,]\d)/gu;
++// שורות הפלט של תוכנת הגימטריה כפי שנקראו מהתמונה: "רגיל 1127", "מסתתר גדול 5780".
++const METHOD_LINE = /^\s*((?:רגיל|גדול|קטן|משולש|ריבוע|מילוי|מסתתר|הכפלה|לפני|אחרי|מיקום האות|ראשי תיבות|סופי תיבות|ר["״]ת|א["״][תל]|אי["״]ק|אח["״]ס)[^\d\n:=]{0,26}?)[\s:=]+(\d[\d,]*)\s*$/u;
++const number = (text) => Number(text.replace(/,/g, ""));
++
++// "ב 10.10" הוא תאריך רק כשהיום והחודש שייכים לתאריך מלא שנכתב באותו תיעוד; אחרת הנקודה נשארת חלק מהמספר.
++function withoutDates(text, days) {
++  let rest = text;
++  for (const { start, end } of writtenDates2029(text).reverse()) rest = `${rest.slice(0, start)} · ${rest.slice(end)}`;
++  return rest.replace(SHORT_DATE, " · ").replace(CLOCK, " · ")
++    .replace(/(?<![\d./-])(\d{1,2})[./-](\d{1,2})(?![\d./-]\d)/gu, (all, day, month) => (days.has(`${+day}.${+month}`) ? " · " : all));
++}
++const written = (text, days) => [...withoutDates(text, days).replace(COUNT, " · ").matchAll(WHOLE)].map((m) => number(m[1]));
++
++export function treasuryNumbers2029(doc, { ocrText = "" } = {}) {
++  const inside = plain(ocrText).split(/\n\s*תיאור:/u)[0], name = plain(doc.name), description = plain(doc.description);
++  // תאריכים: מה שנכתב בכותרת, בתיאור ובתמונה. חלקי התאריך (יום, חודש, שנה) אינם מספרים של התיעוד.
++  const dates = new Map(), parts = new Set(), days = new Set();
++  const addDate = (iso, basis) => { if (!dates.has(iso)) dates.set(iso, { iso, basis }); };
++  for (const [text, basis] of [[name, "בכותרת"], [description, "בתיאור"], [inside, "בתמונה"]]) {
++    const single = basis === "בתמונה" ? imageDate2029(text) : null;
++    for (const { iso } of writtenDates2029(text)) {
++      const [year, month, day] = iso.split("-").map(Number);
++      for (const part of [year, year % 100, month, day]) parts.add(part);
++      days.add(`${day}.${month}`);
++      if (basis !== "בתמונה" || iso === single) addDate(iso, basis);
++    }
++  }
++  if (doc.date?.iso) { addDate(doc.date.iso, doc.date.basis); parts.add(Number(doc.date.iso.slice(0, 4))); }
++
++  const authored = new Set([...written(name, days), ...written(description, days)]);
++  const free = new Set([...authored, ...written(inside, days)]);
++  // שנה שנשמרה כערך רק משום שהיא חלק מתאריך: היא תאריך, גם אם נרשמה כערך הראשי.
++  const isDate = (value) => parts.has(value) && !free.has(value);
++  const yearOnly = (value) => value >= 1990 && isDate(value);
++
++  const methods = new Map();
++  for (const line of inside.split("\n")) {
++    const hit = METHOD_LINE.exec(line);
++    if (hit && !methods.has(number(hit[2]))) methods.set(number(hit[2]), hit[1].replace(/\s+/g, " ").trim());
++  }
++  const seen = new Set(), out = { primary: null, related: [], mentions: [], dates: [...dates.values()].sort((a, b) => b.iso.localeCompare(a.iso)) };
++  const take = (list, value, basis) => {
++    if (!Number.isSafeInteger(value) || value < 1 || seen.has(value)) return;
++    seen.add(value);
++    list.push({ value, basis, method: methods.get(value) || null });
++  };
++  const primaries = doc.primaries.filter((value) => !yearOnly(value));
++  if (primaries.length) { const first = []; take(first, primaries[0], "stored"); out.primary = first[0] || null; }
++  for (const value of primaries.slice(1)) take(out.related, value, "stored");
++  for (const tag of doc.tags) if (/^\d{1,9}$/.test(tag)) take(out.related, Number(tag), "tag");
++  for (const value of authored) if (value > 9 && !yearOnly(value)) take(out.related, value, "authored");
++  for (const value of doc.values) if (methods.has(value) && !isDate(value)) take(out.related, value, "calculated");
++  for (const value of doc.values) if (!isDate(value)) take(out.mentions, value, "seen");
++  return out;
++}
++
++export const TREASURY_ROLE_TEXT_2029 = Object.freeze({
++  primary: "המספר הראשי של התיעוד", tag: "קשור לתיעוד", stored: "קשור לתיעוד", authored: "נכתב עם התיעוד",
++  calculated: "חישוב שמופיע בתמונה", seen: "מוזכר בתמונה, לא נבדק",
++});
++
++export function treasuryFocus2029(numbers, wanted) {
++  const all = [numbers.primary, ...numbers.related, ...numbers.mentions].filter(Boolean);
++  return all.find((entry) => entry.value === wanted) || all[0] || null;
++}
++export const treasuryRole2029 = (numbers, entry) => (!entry ? "" : entry === numbers.primary ? TREASURY_ROLE_TEXT_2029.primary : TREASURY_ROLE_TEXT_2029[entry.basis]);
++
++// לאן ממשיכים מהמוקד. רק יעדים קיימים: דף המספר, החומר המחובר בעץ, הטופיקים, הנהרות ותיעודים נוספים.
++export function treasuryRoutes2029(doc, value, { cards = [], families = {}, docs = [] } = {}) {
++  const owned = new Set(doc.ids);
++  const topics = cards.filter((card) => (card.numbers || []).includes(value) || (card.image_ids || []).some((id) => owned.has(id)))
++    .map((card) => ({ slug: card.slug, title: card.title, byNumber: (card.numbers || []).includes(value) }))
++    .sort((a, b) => Number(b.byNumber) - Number(a.byNumber) || a.title.localeCompare(b.title, "he"));
++  return {
++    number: numberExpressionFocusHref(value),
++    tree: numberWorldHref({ value, kind: "findings" }),
++    topics: topics.slice(0, 4),
++    families: Object.keys(families).map(Number).filter((base) => families[base].includes(value)),
++    more: docs.filter((other) => other.id !== doc.id && (other.primaries.includes(value) || other.values.includes(value))).length,
++  };
++}
++
++// נקודת החיבור למסעות: אותו Research Context של כל האתר. buildResearchPathStep הקיים הופך אותו לתחנה, בלי מאגר ובלי סוג חדש.
++// הנושא הוא התמונה עצמה, הבחירה היא המספר שבמוקד, והכתובת מחזירה בדיוק לאותה תמונה ולאותו מוקד.
++export function treasuryResearchContext2029(doc, entry, { href, role = null } = {}) {
++  return {
++    subject: { id: doc.id, type: "gallery_image", label: doc.name.trim() || doc.galleries[0]?.name || "תיעוד מהגלריה", href },
++    selection: {
++      entityId: doc.id, entityType: "gallery_image", sourceRef: `gallery_images:${doc.id}`, locator: href.slice(href.indexOf("#")),
++      resultValue: entry?.value ?? null, focusKind: role,
++    },
++    lens: "sources",
++  };
++}
+diff --git a/src/pages/Gallery2029Page.jsx b/src/pages/Gallery2029Page.jsx
+index 054307356c..a00aa2d66d 100644
+--- a/src/pages/Gallery2029Page.jsx
++++ b/src/pages/Gallery2029Page.jsx
+@@ -11,6 +11,7 @@ import { worldMediaPublicShare } from "../lib/research/worldFindingShare.js";
+ import { SourceMethodResearch } from "../components/research/Revelation1237Gate2029.jsx";
+ import { useResearch } from "../lib/research/ResearchProvider.jsx";
+ import { getImagesByGallery, getGalleriesOverview, getRealityHints, searchArchiveOcrIds } from "../lib/supabaseApi2029.js";
++import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
+ import { fetchGallerySourceContext } from "../lib/research/entityHubProjection.js";
+ import { fetchNumberMethodProfile } from "../lib/research/numberCoreProjection.js";
+ import { resolveTopicExpressionFocus2029 } from "../lib/research/topicExpressionFocus2029.js";
+@@ -214,6 +215,8 @@ function GalleryImageCard({ item, index, selected, opening, error, onRemember, o
+         <span className="g29-number-label">המספרים שסומנו</span><div className="g29-tags">{source.numbers.slice(0, 3).map(numberLink)}</div>
+         {source.numbers.length > 3 ? <details className="g29-more-numbers"><summary>עוד {source.numbers.length - 3} מספרים</summary><div className="g29-tags">{source.numbers.slice(3).map(numberLink)}</div></details> : null}
+       </div> : null}
++      {PUBLIC_READING_RELEASE ? <Link className="g29-text-link" to={`/reality#doc=${encodeURIComponent(item.galleryImageId)}`}
++        onClick={(event) => { if (ordinaryClick(event)) onRemember(item); }}>התיעוד בזרם המציאות</Link> : null}
+       <details className="g29-depth" onToggle={(event) => {
+         if (event.currentTarget.open) { setDepthVisited(true); onSelect(item); }
+       }}>
+diff --git a/src/pages/RealityPublicReading2029Page.jsx b/src/pages/RealityPublicReading2029Page.jsx
+index b675e17909..6b57a9abfe 100644
+--- a/src/pages/RealityPublicReading2029Page.jsx
++++ b/src/pages/RealityPublicReading2029Page.jsx
+@@ -5,6 +5,12 @@ import PublicRealityRiver from "../components/research/RealityRiver2029.jsx";
+ import { PUBLIC_REALITY_STREAM_2029 } from "../lib/publicReadingRelease2029.js";
+ import { applySeo } from "../lib/seo.js";
+ 
++// התמונות כבר במסך הראשון: הזרם נושא את הכותרת הגלויה שלו, ולכן כותרת הדף נשארת לקוראי מסך ולמנועי חיפוש בלבד.
++const HIDDEN = { position: "absolute", inlineSize: 1, blockSize: 1, margin: 0, overflow: "hidden", clipPath: "inset(50%)", whiteSpace: "nowrap" };
++const DOORS = { display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "0 24px", lineHeight: "44px" };
++
++const RealityTreasury = React.lazy(() => import("../components/research/RealityTreasury2029.jsx"));
++
+ export default function RealityPublicReading2029Page() {
+   const { search } = useLocation();
+   const { title, description } = PUBLIC_REALITY_STREAM_2029;
+@@ -12,11 +18,12 @@ export default function RealityPublicReading2029Page() {
+     applySeo({ title, description, path: "/reality", noindex: Boolean(search), follow: true });
+   }, [search, title, description]);
+   return <Sod2029Shell surface="world" title={title} introVariant="none">
+-    <section className="sod29-section">
+-      <h1>{title}</h1>
+-      <p>{description}</p>
++    <h1 style={HIDDEN}>{title}</h1>
++    <nav aria-label="בעמוד הזה" style={DOORS}>
++      <a href="#treasury">אוצר התיעודים מכל השנים</a>
+       <Link to="/gallery">גלריות ומקורות</Link>
+-    </section>
++    </nav>
+     <PublicRealityRiver />
++    <React.Suspense fallback={null}><RealityTreasury /></React.Suspense>
+   </Sod2029Shell>;
+ }
+diff --git a/src/pages/Topic2029Page.jsx b/src/pages/Topic2029Page.jsx
+index 375906fa7f..21b03576fb 100644
+--- a/src/pages/Topic2029Page.jsx
++++ b/src/pages/Topic2029Page.jsx
+@@ -21,6 +21,7 @@ import { DISCOVERY_TOPIC_SLUGS } from '../lib/research/worldSourceConnections.js
+ import { resolveTopicExpressionFocus2029 } from "../lib/research/topicExpressionFocus2029.js";
+ import { gatePublicMethodRows, gateSourceSelectionIsCurrent } from "../lib/research/revelation1237Gate2029.js";
+ import { applySeo, clearConvergenceJsonLd, setConvergenceJsonLd } from "../lib/seo.js";
++import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
+ import "./topic2029.css";
+ import ConvergenceRatings2029 from "../components/experience2029/ConvergenceRatings2029.jsx";
+ import TopicNumberResearch2029 from "../components/research/TopicNumberResearch2029.jsx";
+@@ -823,6 +824,7 @@ function TopicBody() {
+       <p>אפשר לפתוח את המספר המוביל, לראות את הציר בעולם או לשאול את רזיאל על חיבור מסוים.</p>
+       <div className="sod29-actions">
+         <Link className="sod29-action primary" to="/world">פתח בעולם</Link>
++        {PUBLIC_READING_RELEASE && projection.imageIds.length ? <Link className="sod29-action" to={`/reality#card=${encodeURIComponent(projection.slug)}`}>התיעודים לפי שנים</Link> : null}
+         {primaryNumbers[0] != null ? <Link className="sod29-action" to={NUMBER_PAGE_BASE + "/" + primaryNumbers[0]}>פתח מספר מוביל</Link> : null}
+         <button className="sod29-action" type="button" disabled={shell.razielLocked} onClick={() => shell.openRaziel({ topicSlug: projection.slug, topicTitle: projection.title, intent: "topic_next_step" })}>{shell.razielLocked ? "✦ רזיאל · נעול" : "✦ מה כדאי לבדוק עכשיו?"}</button>
+       </div>
+diff --git a/test/reality-treasury-2029.test.mjs b/test/reality-treasury-2029.test.mjs
+new file mode 100644
+index 0000000000..7fed530ffb
+--- /dev/null
++++ b/test/reality-treasury-2029.test.mjs
+@@ -0,0 +1,211 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import {
++  treasuryRiverOffered2029,
++  TREASURY_TOPICS_2029, buildTreasuryDocs2029, familyFromEdges2029, familyMatch2029, filterTreasury2029,
++  headingDates2029, imageDate2029, topicMatch2029, treasuryAdvancedCount2029, treasuryDate2029, treasuryFace2029, treasuryFilters2029,
++  treasuryGate2029, treasuryTopicGates2029, treasuryYears2029,
++} from "../src/lib/research/realityTreasury2029.js";
++
++const lotto = TREASURY_TOPICS_2029.find((t) => t.key === "lotto");
++const gallery = { id: "g1", wp_gallery_id: 7, name: "גלרית 14" };
++const second = { id: "g2", wp_gallery_id: 8, name: "רמזים תשפא" };
++// מזהי מקור אמיתיים הם UUID; הקישור למקור נבנה רק להם.
++const names = new Map();
++const uid = (id) => names.get(id) ?? names.set(id, `00000000-0000-4000-8000-${String(names.size + 1).padStart(12, "0")}`).get(id);
++const short = (uuid) => [...names].find(([, value]) => value === uuid)?.[0] ?? uuid;
++const row = (id, extra = {}) => ({ id: uid(id), gallery_id: "g1", wp_gallery_id: 7, image_url: `https://x.test/${id}.jpg`,
++  published: 1, min_tier: 0, curator_hidden: false, name: "", description: "", all_values: [], source: "hugeit_migration", ...extra });
++
++test("family comes only from the tree's ×10 edges", () => {
++  const edges = [{ a: 14, b: 140 }, { a: 140, b: 1400 }, { a: 16, b: 160 }, { a: 140, b: 14 }];
++  assert.deepEqual(familyFromEdges2029(14, edges), [14, 140, 1400]);
++  assert.deepEqual(familyFromEdges2029(16, edges), [16, 160]);
++  assert.deepEqual(familyFromEdges2029(41, edges), [41]);
++});
++
++test("hidden, unpublished and paid rows never enter; one file in two galleries is one document", () => {
++  const docs = buildTreasuryDocs2029({
++    gals: [gallery, second],
++    imgs: [row("a"), row("hidden", { curator_hidden: true }), row("draft", { published: 0 }), row("paid", { min_tier: 1 }),
++      row("copy", { gallery_id: "g2", wp_gallery_id: 8, image_url: "https://x.test/a.jpg", primary_value: 45 }),
++      row("orphan", { gallery_id: "zz" })],
++  });
++  assert.equal(docs.length, 1);
++  assert.deepEqual(docs[0].galleries.map((g) => g.wp), [7, 8]);
++  assert.deepEqual(docs[0].primaries, [45]);
++});
++
++test("the authored date wins; upload folder, arrival and stream times are never a date", () => {
++  const on = (extra, more) => { const d = treasuryDate2029(row("a", extra), more); return [d.label, d.year, d.basis]; };
++  assert.deepEqual(on({ name: "עדכון 4.10.2017", occurred_at: "2017-07-01" }), ["04.10.2017", "2017", "התאריך שנרשם בכותרת"]);
++  // כותרת גוברת גם על תאריך האירוע השמור, גם כשהנוסח חופשי וגם כשהיא חוזרת על מועד ההקפצה.
++  assert.equal(on({ name: "עדכון 18-7-24 נוספו 2 תמונות", source: "update", occurred_at: "2024-07-01" })[0], "18.07.2024");
++  assert.equal(on({ name: "תמונה שצולמה ב 28/8/2019" })[0], "28.08.2019");
++  assert.equal(on({ name: "עדכון 8/6/2021 נוספה תמונה #הקפצה ב26.1.22" })[0], "08.06.2021");
++  assert.equal(on({ description: "11/08/2019 03:45 מסר מספר 279" }, { ocrText: "פורסם: 01.02.19" })[2], "התאריך שנרשם בראש התיאור");
++  assert.equal(on({ source: "update", occurred_at: "2026-12-16" })[2], "תאריך האירוע");
++  for (const archive of [{ occurred_at: "2017-07-01" }, { occurred_at: "2017-07-01", date_derived: "path" }, { occurred_at: "2021-03-04", date_derived: "name" },
++    { source: "update", occurred_at: "2024-07-01", date_derived: "path" }, { created_at: "2026-06-12T10:00:00Z", stream_at: "2026-06-23T10:00:00Z" }])
++    assert.deepEqual(on(archive), ["", null, null]);
++  // תאריך שלא קיים בלוח אינו מתוקן, ושנה שלא נרשמה אינה מומצאת.
++  assert.deepEqual(on({ name: "עדכון 20.30.2017" }), ["", null, null]);
++  assert.deepEqual(on({ name: "עדכון 19.6", occurred_at: "2016-06-01" }).slice(0, 2), ["19.06", null]);
++});
++
++test("a date inside the picture counts only when it is single, and never a forum join date", () => {
++  assert.equal(imageDate2029("תוצאות הגרלה מס' 3058\nמתאריך 22/09/2018 | 23:14"), "2018-09-22");
++  assert.equal(imageDate2029("Mr W\nחבר מתאריך 31.1.17\n31879 הודעות, 296 מדרגים"), null);
++  assert.equal(imageDate2029("29.6.13 · 222 נקודות\n25610 הודעות\nפורסם: 30.11.21 , 08:10"), "2021-11-30");
++  assert.equal(imageDate2029("פורסם 20.10.22, עודכן 21.10.22"), null);
++  assert.equal(imageDate2029("זום 14:12 ותוצאה 3-2, מחיר 1.4.5"), null);
++  const date = treasuryDate2029(row("a"), { ocrText: "פורסם: 05.10.20 11:25" });
++  assert.deepEqual([date.label, date.inImage], ["05.10.2020", true]);
++});
++
++test("an update heading dates exactly the pictures it counted, from the same period only", () => {
++  const at = (id, ordering, extra) => row(id, { ordering, occurred_at: "2020-03-01", ...extra });
++  const found = headingDates2029([
++    at("h1", 0, { name: "עדכון 25/3/2020 התקבלו 3 מסרים חדשים" }), at("h2", 1), at("old", 2, { occurred_at: "2015-12-01" }), at("beyond", 3),
++    at("open", 4, { name: "עדכון 20/3/2020" }), at("open2", 5),
++    at("undated", 6, { name: "עדכון ערב פסח נוספו 2 תמונות" }), at("undated2", 7),
++    at("elsewhere", 1, { gallery_id: "g2" }),
++  ]);
++  assert.deepEqual([...found].map(([id, iso]) => [short(id), iso]), [["h2", "2020-03-25"]]);
++});
++
++test("a topic is a gate over its own stored pictures, counted once per document", () => {
++  const docs = buildTreasuryDocs2029({ gals: [gallery, second], imgs: [row("t1"), row("t2"),
++    row("t1copy", { gallery_id: "g2", wp_gallery_id: 8, image_url: "https://x.test/t1.jpg", name: "עדכון 1.2.2020" })] });
++  const cards = [{ slug: "eliyahu", title: "אליהו הנביא — 120", numbers: [120], image_ids: [uid("t1copy"), uid("t1")] },
++    { slug: "empty", title: "424 — משיח בן דוד", numbers: [424], image_ids: [] }];
++  assert.deepEqual(treasuryTopicGates2029(docs, cards), [{ slug: "eliyahu", title: "אליהו הנביא — 120", value: 120, short: "אליהו הנביא", count: 1 }]);
++  const result = filterTreasury2029(docs, treasuryFilters2029("card=eliyahu"), { cards });
++  assert.deepEqual(result.items.map((d) => [short(d.id), d.date.label]), [["t1", "01.02.2020"]]);
++  assert.equal(filterTreasury2029(docs, treasuryFilters2029("card=missing"), { cards }).items.length, 0);
++});
++
++test("the filter button counts only what the panel holds", () => {
++  assert.equal(treasuryAdvancedCount2029(treasuryFilters2029("family=14&topic=lotto&view=river")), 0);
++  assert.equal(treasuryAdvancedCount2029(treasuryFilters2029("family=14&wide=1&year=2024&from=2024-01-01&to=2024-02-01")), 3);
++});
++
++test("core family match is stored value, family gallery or tag; a mere mention needs the wide switch", () => {
++  const docs = buildTreasuryDocs2029({ gals: [gallery, second], galleryExtras: [{ id: "g1", anchor_number: 14 }], imgs: [
++    row("anchor"),
++    row("primary", { gallery_id: "g2", wp_gallery_id: 8, primary_value: 140 }),
++    row("mention", { gallery_id: "g2", wp_gallery_id: 8, all_values: [14] }),
++  ] });
++  const by = Object.fromEntries(docs.map((d) => [short(d.id), familyMatch2029(d, [14, 140])]));
++  assert.deepEqual(by, { anchor: "core", primary: "core", mention: "mentioned" });
++  const families = { 14: [14, 140] };
++  assert.equal(filterTreasury2029(docs, treasuryFilters2029("?family=14"), { families }).items.length, 2);
++  assert.equal(filterTreasury2029(docs, treasuryFilters2029("?family=14&wide=1"), { families }).items.length, 3);
++});
++
++test("topic: tag or explicit word is included, a weak word is only a suggestion", () => {
++  assert.equal(topicMatch2029({ tags: ["מספרי לוטו"], name: "", description: "" }, lotto), "core");
++  assert.equal(topicMatch2029({ tags: [], name: "", description: "זכה בלוטו" }, lotto), "core");
++  assert.equal(topicMatch2029({ tags: [], name: "", description: "בהגרלה של אתמול" }, lotto), "suggested");
++  assert.equal(topicMatch2029({ tags: [], name: "רכבת", description: "" }, lotto), null);
++});
++
++test("filters combine, order newest first, group by year and show one face value", () => {
++  const docs = buildTreasuryDocs2029({ gals: [gallery], extras: [{ id: uid("new"), tags: ["לוטו"], importance: 20 }], imgs: [
++    row("old", { name: "עדכון 1.1.2018", description: "לוטו", primary_value: 14 }),
++    row("new", { name: "עדכון 1.1.2022", primary_value: 54, all_values: [14, 54] }),
++    row("other", { name: "עדכון 1.1.2022", primary_value: 14 }),
++  ] });
++  const result = filterTreasury2029(docs, treasuryFilters2029("?topic=lotto&family=14&wide=1"), { families: { 14: [14] } });
++  assert.deepEqual(result.items.map((d) => short(d.id)), ["new", "old"]);
++  assert.deepEqual(treasuryYears2029(result.items).map((y) => y.year), ["2022", "2018"]);
++  assert.equal(treasuryFace2029(result.items[0], [14]), 14);
++  assert.equal(treasuryFace2029(result.items[0], null), 54);
++  assert.equal(filterTreasury2029(docs, treasuryFilters2029("?important=1")).items.length, 1);
++  const gate = treasuryGate2029(result.items, [{ slug: "t", title: "ציר", numbers: [14], image_ids: [uid("new")] }, { slug: "u", title: "אחר", numbers: [9] }], [14]);
++  assert.deepEqual([gate.documents, gate.from, gate.to, gate.topics.map((t) => t.slug)], [2, "2018", "2022", ["t"]]);
++});
++
++test("category is the stored image type, and a date range keeps only verified dates", () => {
++  const docs = buildTreasuryDocs2029({ gals: [gallery], imgs: [
++    row("g", { name: "עדכון 5.5.2022", image_type: "gematria" }),
++    row("h", { name: "עדכון 5.5.2020", image_type: "hint" }),
++    row("n", { image_type: "hint", occurred_at: "2022-05-01" }),
++  ] });
++  const ids = (q) => filterTreasury2029(docs, treasuryFilters2029(q)).items.map((d) => short(d.id));
++  assert.deepEqual(ids("?kind=hint"), ["h", "n"]);
++  assert.deepEqual(ids("?from=2022-01-01&to=2022-12-31"), ["g"]);
++  assert.deepEqual(ids("?year=none"), ["n"]);
++  assert.equal(treasuryFilters2029("?kind=other&from=yesterday").kind, null);
++});
++
++test("unknown query values are ignored", () => {
++  const f = treasuryFilters2029("?topic=secret&family=abc&year=99&view=x");
++  assert.deepEqual([f.topic, f.family, f.year, f.view], [null, null, null, "years"]);
++});
++
++// ── מוקדי המחקר בתוך תיעוד אחד ─────────────────────────────────────────────
++const { treasuryNumbers2029, treasuryFocus2029, treasuryRole2029, treasuryRoutes2029, treasuryResearchContext2029 } = await import("../src/lib/research/treasuryNumbers2029.js");
++const { buildResearchPathStep, contextFromResearchPathStep, continueResearchPathContext } = await import("../src/lib/research/researchPathRuntime.js");
++const oneDoc = (extra, more = {}) => buildTreasuryDocs2029({ gals: [gallery], imgs: [row(more.id || "n1", extra)] })[0];
++const roles = (doc, ocrText) => { const n = treasuryNumbers2029(doc, { ocrText }); return { n, primary: n.primary?.value ?? null, related: n.related.map((x) => x.value), mentions: n.mentions.map((x) => x.value), dates: n.dates.map((x) => x.iso) }; };
++
++test("primary, related, mentioned and date stay four different things", () => {
++  const doc = oneDoc({ name: "עדכון 8/8/2019 נוספו 5 תמונות", description: "09/08/2019 00:33 מסר מספר 275", primary_value: 2701, all_values: [2701, 6581, 913, 2019, 8] });
++  const { n, ...got } = roles(doc, "רגיל 2701\nגדול 6581\nבראשית 913\n14:55");
++  assert.deepEqual(got, { primary: 2701, related: [275, 6581], mentions: [913], dates: ["2019-08-09", "2019-08-08"] });
++  assert.equal(n.related.find((x) => x.value === 6581).method, "גדול");
++  // מספר שרק נראה בתמונה נושא את המילים "לא נבדק", ואינו מקבל מעמד אחר.
++  assert.match(treasuryRole2029(n, treasuryFocus2029(n, 913)), /לא נבדק/);
++  assert.match(treasuryRole2029(n, treasuryFocus2029(n, 6581)), /שמופיע בתמונה/);
++});
++
++test("a year saved as the value of a dated picture is a date, but a year the writer wrote as a number stays", () => {
++  assert.deepEqual(roles(oneDoc({ name: "עדכון 5/6/2024", primary_value: 2024, all_values: [2024, 358] })).primary, null);
++  assert.deepEqual(roles(oneDoc({ name: "עדכון 5/6/2024 · 2024 זה הרמז", primary_value: 2024, all_values: [2024] })).primary, 2024);
++  assert.deepEqual(roles(oneDoc({ name: "רמז ב 10.10", description: "10/10/2023", all_values: [10, 45] })).mentions, [45]);
++});
++
++test("switching the focus keeps the document; an unknown focus falls back to the primary", () => {
++  const n = treasuryNumbers2029(oneDoc({ primary_value: 14, all_values: [14, 45] }));
++  assert.equal(treasuryFocus2029(n, 45).value, 45);
++  assert.equal(treasuryFocus2029(n, 999).value, 14);
++  const place = treasuryFilters2029("family=14&doc=" + uid("n1") + "&focus=45");
++  assert.equal(place.doc, uid("n1")); assert.equal(place.focus, 45); assert.equal(place.family, 14);
++  assert.equal(treasuryFilters2029("doc=<script>&focus=-3").doc, null);
++});
++
++test("routes point only at places that exist: number, tree, topics, rivers", () => {
++  const doc = oneDoc({ primary_value: 160, all_values: [160] });
++  const cards = [{ slug: "tzir-bavua", title: "ציר הבבואה", numbers: [16, 160] }, { slug: "x", title: "אחר", numbers: [7], image_ids: [doc.id] }];
++  const routes = treasuryRoutes2029(doc, 160, { cards, families: { 16: [16, 160, 1600], 14: [14, 140] }, docs: [doc] });
++  assert.match(routes.number, /\/number\/160$/);
++  assert.match(routes.tree, /^\/world\?view=number-material&number=160/);
++  assert.deepEqual(routes.topics.map((t) => t.slug), ["tzir-bavua", "x"]);
++  assert.deepEqual(routes.families, [16]); assert.equal(routes.more, 0);
++});
++
++test("a picture with its focus becomes one station of the existing journeys, and comes back to the same place", () => {
++  const doc = oneDoc({ name: "רמז", primary_value: 14, all_values: [14, 45] });
++  const entry = treasuryFocus2029(treasuryNumbers2029(doc), 45), href = `/reality#doc=${doc.id}&focus=45`;
++  const context = treasuryResearchContext2029(doc, entry, { href, role: "seen" });
++  const step = buildResearchPathStep(context);
++  assert.equal(step.entity_type, "gallery_image"); assert.equal(step.entity_ref, doc.id); assert.equal(step.href, href);
++  assert.equal(step.selection.resultValue, 45); assert.equal(step.selection.sourceRef, `gallery_images:${doc.id}`);
++  // התחנה מפנה לתמונה ואינה מעתיקה אותה: לא כתובת קובץ, לא טקסט התמונה.
++  assert.doesNotMatch(JSON.stringify(step), /x\.test|ocr/);
++  const back = contextFromResearchPathStep(step, null);
++  assert.equal(back.subject.href, href); assert.equal(back.selection.resultValue, 45);
++  // שני מוקדים באותה תמונה הם שתי תחנות; אותו מוקד פעמיים הוא אחת.
++  const first = continueResearchPathContext(context), again = continueResearchPathContext(first.context);
++  const other = continueResearchPathContext({ ...first.context, ...treasuryResearchContext2029(doc, treasuryFocus2029(treasuryNumbers2029(doc), 14), { href: `/reality#doc=${doc.id}&focus=14` }) });
++  assert.equal(first.context.journey.pendingSteps.length, 1); assert.equal(again.context.journey.pendingSteps.length, 1); assert.equal(other.context.journey.pendingSteps.length, 2);
++});
++
++test("a river that was not accepted is offered only where candidates are shown for acceptance", () => {
++  for (const key of ["family:14", "topic:lotto", "topic:aviation"]) {
++    assert.equal(treasuryRiverOffered2029(key, false), false);
++    assert.equal(treasuryRiverOffered2029(key, true), true);
++  }
++  assert.equal(treasuryRiverOffered2029("family:16", false), true);
++});

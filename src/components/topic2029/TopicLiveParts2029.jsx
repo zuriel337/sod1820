@@ -136,7 +136,7 @@ export function Newest({ view, stage, limit = 7, anchor = () => false, items = v
   return (
     <ol className="tl29-new">{items.slice(0, limit).map(({ kind, key, date, item }) => (
       <li key={`${kind}${key}`} data-kind={kind}>
-        {kind === "record" ? <Link id={anchor(item) ? `treasury-open-${item.id}` : undefined} data-world-return-control={`new-${item.id}`} to={item.href} onClick={(event) => { if (ordinaryClick(event)) { event.preventDefault(); stage.open(item.id); } }}><img src={picture(item, 200)} alt="" loading="lazy" decoding="async" /><span>{topicRecordTitle2029(item)}</span></Link>
+        {kind === "record" ? <Link id={anchor(item) ? `treasury-open-${item.id}` : undefined} data-world-return-control={`new-${item.id}`} to={item.href} onClick={(event) => { if (ordinaryClick(event)) { event.preventDefault(); stage.open(item.id); } }}>{item.url && <img src={picture(item, 200)} alt="" loading="lazy" decoding="async" />}<span>{topicRecordTitle2029(item)}</span></Link>
           : kind === "phrase" ? <p><GemExpression2029 phrase={item.phrase} value={item.value} method={item.method} /> = <NumberLink2029 className="tl29-value" value={item.value} phrase={item.phrase} method={item.method} />{item.credit && <small>{item.credit}</small>}</p>
             : kind === "finding" ? <Link data-world-return-control={`new-${item.id}`} to={item.href}><span>{item.title}</span></Link>
             : kind === "cipher" ? <Link data-world-return-control={`new-${item.id}`} to={cipherHref(item)}><span>צופן {item.title}</span></Link>

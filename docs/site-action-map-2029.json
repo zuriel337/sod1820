@@ -1695,6 +1695,995 @@
    "hook": "[data-action-id=\"talk.hide\"]"
   },
   {
+   "id": "world.admittedsource",
+   "shown": "בדיקה ופתיחה של נוסח המקור הציבורי",
+   "name": "בדיקה ופתיחה של נוסח המקור הציבורי",
+   "textKey": "action.world.admittedsource",
+   "owner": "src/components/research/WorldEvidence2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/world",
+   "closed": true,
+   "many": true,
+   "hook": "[data-action-id=\"world.admittedsource\"]"
+  },
+  {
+   "id": "clock.newer",
+   "shown": "לחדש יותר",
+   "name": "לחדש יותר",
+   "textKey": "action.clock.newer",
+   "owner": "src/components/contributor2029/hall/HallClock2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"clock.newer\"]"
+  },
+  {
+   "id": "clock.older",
+   "shown": "לישן יותר",
+   "name": "לישן יותר",
+   "textKey": "action.clock.older",
+   "owner": "src/components/contributor2029/hall/HallClock2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"clock.older\"]"
+  },
+  {
+   "id": "sky.choose",
+   "shown": "בחירת מספר",
+   "name": "בחירת מספר",
+   "textKey": "action.sky.choose",
+   "owner": "src/components/contributor2029/hall/HallFirmamentRiver2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"sky.choose\"]"
+  },
+  {
+   "id": "sky.days",
+   "shown": "לכל הימים",
+   "name": "לכל הימים",
+   "textKey": "action.sky.days",
+   "owner": "src/components/contributor2029/hall/HallFirmamentRiver2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"sky.days\"]"
+  },
+  {
+   "id": "sky.more",
+   "shown": "להמשיך במורד הנהר",
+   "name": "להמשיך במורד הנהר",
+   "textKey": "action.sky.more",
+   "owner": "src/components/contributor2029/hall/HallFirmamentRiver2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"sky.more\"]"
+  },
+  {
+   "id": "sky.page",
+   "shown": "מעבר בין עמודים",
+   "name": "מעבר בין עמודים",
+   "textKey": "action.sky.page",
+   "owner": "src/components/contributor2029/hall/HallFirmamentRiver2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"sky.page\"]"
+  },
+  {
+   "id": "sky.river",
+   "shown": "לנהר המספר",
+   "name": "לנהר המספר",
+   "textKey": "action.sky.river",
+   "owner": "src/components/contributor2029/hall/HallFirmamentRiver2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"sky.river\"]"
+  },
+  {
+   "id": "sky.world",
+   "shown": "לצאת אל שמי העולם",
+   "name": "לצאת אל שמי העולם",
+   "textKey": "action.sky.world",
+   "owner": "src/components/contributor2029/hall/HallFirmamentRiver2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"sky.world\"]"
+  },
+  {
+   "id": "gates.previous",
+   "shown": "שער אחורה",
+   "name": "שער אחורה",
+   "textKey": "action.gates.previous",
+   "owner": "src/components/contributor2029/hall/HallGates2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"gates.previous\"]"
+  },
+  {
+   "id": "gates.enter",
+   "shown": "כניסה לשער",
+   "name": "כניסה לשער",
+   "textKey": "action.gates.enter",
+   "owner": "src/components/contributor2029/hall/HallGates2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"gates.enter\"]"
+  },
+  {
+   "id": "hall.expand",
+   "shown": "הרחבת הפריט",
+   "name": "הרחבת הפריט",
+   "textKey": "action.hall.expand",
+   "owner": "src/components/contributor2029/hall/HallParts2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"hall.expand\"]"
+  },
+  {
+   "id": "river.more",
+   "shown": "להמשיך במורד הנהר",
+   "name": "להמשיך במורד הנהר",
+   "textKey": "action.river.more",
+   "owner": "src/components/contributor2029/hall/HallRiver2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"river.more\"]"
+  },
+  {
+   "id": "scroll.start",
+   "shown": "לתחילת המגילה",
+   "name": "לתחילת המגילה",
+   "textKey": "action.scroll.start",
+   "owner": "src/components/contributor2029/hall/HallScroll2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"scroll.start\"]"
+  },
+  {
+   "id": "scroll.more",
+   "shown": "לפתוח עוד",
+   "name": "לפתוח עוד",
+   "textKey": "action.scroll.more",
+   "owner": "src/components/contributor2029/hall/HallScroll2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"scroll.more\"]"
+  },
+  {
+   "id": "sky.leave",
+   "shown": "לצאת אל שמי העולם",
+   "name": "לצאת אל שמי העולם",
+   "textKey": "action.sky.leave",
+   "owner": "src/components/contributor2029/hall/HallSky2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"sky.leave\"]"
+  },
+  {
+   "id": "sky.point",
+   "shown": "בחירת כוכב",
+   "name": "בחירת כוכב",
+   "textKey": "action.sky.point",
+   "owner": "src/components/contributor2029/hall/HallSky2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"sky.point\"]"
+  },
+  {
+   "id": "hall.stone",
+   "shown": "בחירת פריט",
+   "name": "בחירת פריט",
+   "textKey": "action.hall.stone",
+   "owner": "src/components/contributor2029/hall/HallStone2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"hall.stone\"]"
+  },
+  {
+   "id": "sky.back",
+   "shown": "חזרה לחוקר",
+   "name": "חזרה לחוקר",
+   "textKey": "action.sky.back",
+   "owner": "src/components/contributor2029/hall/WorldSky2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"sky.back\"]"
+  },
+  {
+   "id": "sky.number",
+   "shown": "בחירת מספר בעולם",
+   "name": "בחירת מספר בעולם",
+   "textKey": "action.sky.number",
+   "owner": "src/components/contributor2029/hall/WorldSky2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"sky.number\"]"
+  },
+  {
+   "id": "sky.return",
+   "shown": "חזרה לשמי החוקר",
+   "name": "חזרה לשמי החוקר",
+   "textKey": "action.sky.return",
+   "owner": "src/components/contributor2029/hall/WorldSky2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"sky.return\"]"
+  },
+  {
+   "id": "writer.expand",
+   "shown": "פירוט המקור",
+   "name": "פירוט המקור",
+   "textKey": "action.writer.expand",
+   "owner": "src/components/contributor2029/tree/ContributorTree2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "hook": "[data-action-id=\"writer.expand\"]"
+  },
+  {
+   "id": "writer.about",
+   "shown": "על החוקר",
+   "name": "על החוקר",
+   "textKey": "action.writer.about",
+   "owner": "src/components/contributor2029/tree/ContributorTree2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "hook": "[data-action-id=\"writer.about\"]"
+  },
+  {
+   "id": "writer.message",
+   "shown": "שליחת הודעה",
+   "name": "שליחת הודעה",
+   "textKey": "action.writer.message",
+   "owner": "src/components/contributor2029/tree/ContributorTree2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"writer.message\"]"
+  },
+  {
+   "id": "writer.search",
+   "shown": "חיפוש בחומרים",
+   "name": "חיפוש בחומרים",
+   "textKey": "action.writer.search",
+   "owner": "src/components/contributor2029/tree/ContributorTree2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "hook": "[data-action-id=\"writer.search\"]"
+  },
+  {
+   "id": "writer.details",
+   "shown": "פרטי החוקר",
+   "name": "פרטי החוקר",
+   "textKey": "action.writer.details",
+   "owner": "src/components/contributor2029/tree/ContributorTree2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "hook": "[data-action-id=\"writer.details\"]"
+  },
+  {
+   "id": "writer.branch",
+   "shown": "לכל הענף",
+   "name": "לכל הענף",
+   "textKey": "action.writer.branch",
+   "owner": "src/components/contributor2029/tree/ContributorTree2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "hook": "[data-action-id=\"writer.branch\"]"
+  },
+  {
+   "id": "writer.numbers",
+   "shown": "עוד מספרים",
+   "name": "עוד מספרים",
+   "textKey": "action.writer.numbers",
+   "owner": "src/components/contributor2029/tree/ContributorTree2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "hook": "[data-action-id=\"writer.numbers\"]"
+  },
+  {
+   "id": "writer.history",
+   "shown": "כל היסטוריית המחקר",
+   "name": "כל היסטוריית המחקר",
+   "textKey": "action.writer.history",
+   "owner": "src/components/contributor2029/tree/ContributorTree2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "hook": "[data-action-id=\"writer.history\"]"
+  },
+  {
+   "id": "writer.all",
+   "shown": "לכל הכתבים",
+   "name": "לכל הכתבים",
+   "textKey": "action.writer.all",
+   "owner": "src/components/contributor2029/tree/ContributorTree2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "hook": "[data-action-id=\"writer.all\"]"
+  },
+  {
+   "id": "writer.latest",
+   "shown": "לחומרים החדשים",
+   "name": "לחומרים החדשים",
+   "textKey": "action.writer.latest",
+   "owner": "src/components/contributor2029/tree/ContributorTree2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "hook": "[data-action-id=\"writer.latest\"]"
+  },
+  {
+   "id": "insight.compare",
+   "shown": "בחירת תובנה להשוואה",
+   "name": "בחירת תובנה להשוואה",
+   "textKey": "action.insight.compare",
+   "owner": "src/components/research/InsightCompare2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/world",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"insight.compare\"]"
+  },
+  {
+   "id": "insight.pick",
+   "shown": "בחירת אפשרות",
+   "name": "בחירת אפשרות",
+   "textKey": "action.insight.pick",
+   "owner": "src/components/research/InsightDesk2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/world",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"insight.pick\"]"
+  },
+  {
+   "id": "insight.next",
+   "shown": "המשך",
+   "name": "המשך",
+   "textKey": "action.insight.next",
+   "owner": "src/components/research/InsightDesk2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/world",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"insight.next\"]"
+  },
+  {
+   "id": "insight.write",
+   "shown": "כתיבת תובנה",
+   "name": "כתיבת תובנה",
+   "textKey": "action.insight.write",
+   "owner": "src/components/research/InsightDesk2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/world",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"insight.write\"]"
+  },
+  {
+   "id": "insight.return",
+   "shown": "חזרה לתובנה",
+   "name": "חזרה לתובנה",
+   "textKey": "action.insight.return",
+   "owner": "src/components/research/InsightDesk2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/world",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"insight.return\"]"
+  },
+  {
+   "id": "insight.messages",
+   "shown": "המשך מהודעה שכבר הגיעה",
+   "name": "המשך מהודעה שכבר הגיעה",
+   "textKey": "action.insight.messages",
+   "owner": "src/components/research/InsightDesk2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/world",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"insight.messages\"]"
+  },
+  {
+   "id": "insight.message",
+   "shown": "בחירת הודעה",
+   "name": "בחירת הודעה",
+   "textKey": "action.insight.message",
+   "owner": "src/components/research/InsightDesk2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/world",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"insight.message\"]"
+  },
+  {
+   "id": "insight.step",
+   "shown": "בחירת שלב",
+   "name": "בחירת שלב",
+   "textKey": "action.insight.step",
+   "owner": "src/components/research/InsightDesk2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/world",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"insight.step\"]"
+  },
+  {
+   "id": "insight.words",
+   "shown": "לנוסח",
+   "name": "לנוסח",
+   "textKey": "action.insight.words",
+   "owner": "src/components/research/InsightLife2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/world",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"insight.words\"]"
+  },
+  {
+   "id": "insight.hide",
+   "shown": "הסתרת ההדגמה",
+   "name": "הסתרת ההדגמה",
+   "textKey": "action.insight.hide",
+   "owner": "src/components/research/InsightLife2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/world",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"insight.hide\"]"
+  },
+  {
+   "id": "insight.leave",
+   "shown": "לזרם",
+   "name": "לזרם",
+   "textKey": "action.insight.leave",
+   "owner": "src/components/research/InsightLife2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/world",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"insight.leave\"]"
+  },
+  {
+   "id": "insight.edit",
+   "shown": "חזרה לעריכה",
+   "name": "חזרה לעריכה",
+   "textKey": "action.insight.edit",
+   "owner": "src/components/research/InsightLife2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/world",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"insight.edit\"]"
+  },
+  {
+   "id": "insight.paths",
+   "shown": "שני המסלולים",
+   "name": "שני המסלולים",
+   "textKey": "action.insight.paths",
+   "owner": "src/components/research/InsightLife2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/world",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"insight.paths\"]"
+  },
+  {
+   "id": "insight.reset",
+   "shown": "מחיקת ההדגמה",
+   "name": "מחיקת ההדגמה",
+   "textKey": "action.insight.reset",
+   "owner": "src/components/research/InsightLife2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/world",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"insight.reset\"]"
+  },
+  {
+   "id": "insight.own",
+   "shown": "לתובנה",
+   "name": "לתובנה",
+   "textKey": "action.insight.own",
+   "owner": "src/components/research/InsightTracks2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/world",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"insight.own\"]"
+  },
+  {
+   "id": "insight.stream",
+   "shown": "המשך לזרם",
+   "name": "המשך לזרם",
+   "textKey": "action.insight.stream",
+   "owner": "src/components/research/InsightTracks2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/world",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"insight.stream\"]"
+  },
+  {
+   "id": "insight.mark",
+   "shown": "לסימון חיבורים",
+   "name": "לסימון חיבורים",
+   "textKey": "action.insight.mark",
+   "owner": "src/components/research/InsightTree2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/world",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"insight.mark\"]"
+  },
+  {
+   "id": "event.expand",
+   "shown": "הרחבת האירוע",
+   "name": "הרחבת האירוע",
+   "textKey": "action.event.expand",
+   "owner": "src/components/research/RealityEvents2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/reality",
+   "many": true,
+   "hook": "[data-action-id=\"event.expand\"]"
+  },
+  {
+   "id": "event.day",
+   "shown": "כל התיעודים מאותו יום",
+   "name": "כל התיעודים מאותו יום",
+   "textKey": "action.event.day",
+   "owner": "src/components/research/RealityEvents2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/reality",
+   "many": true,
+   "hook": "[data-action-id=\"event.day\"]"
+  },
+  {
+   "id": "event.latest",
+   "shown": "לזרם מהאירוע האחרון",
+   "name": "לזרם מהאירוע האחרון",
+   "textKey": "action.event.latest",
+   "owner": "src/components/research/RealityEvents2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/reality",
+   "many": true,
+   "hook": "[data-action-id=\"event.latest\"]"
+  },
+  {
+   "id": "event.more",
+   "shown": "עוד אירועים",
+   "name": "עוד אירועים",
+   "textKey": "action.event.more",
+   "owner": "src/components/research/RealityEvents2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/reality",
+   "many": true,
+   "hook": "[data-action-id=\"event.more\"]"
+  },
+  {
+   "id": "stream.book",
+   "shown": "תצוגת ספר",
+   "name": "תצוגת ספר",
+   "textKey": "action.stream.book",
+   "owner": "src/components/research/RealityPalace2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/reality",
+   "many": true,
+   "hook": "[data-action-id=\"stream.book\"]"
+  },
+  {
+   "id": "record.batch",
+   "shown": "כל התמונות בקבוצה",
+   "name": "כל התמונות בקבוצה",
+   "textKey": "action.record.batch",
+   "owner": "src/components/research/RecordContext2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/reality",
+   "many": true,
+   "hook": "[data-action-id=\"record.batch\"]"
+  },
+  {
+   "id": "axis.suggested",
+   "shown": "החיבורים שהמערכת מציעה",
+   "name": "החיבורים שהמערכת מציעה",
+   "textKey": "action.axis.suggested",
+   "owner": "src/components/research/Revelation2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/world",
+   "many": true,
+   "hook": "[data-action-id=\"axis.suggested\"]"
+  },
+  {
+   "id": "axis.related",
+   "shown": "בחירת מפגש נוסף",
+   "name": "בחירת מפגש נוסף",
+   "textKey": "action.axis.related",
+   "owner": "src/components/research/Revelation2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/world",
+   "many": true,
+   "hook": "[data-action-id=\"axis.related\"]"
+  },
+  {
+   "id": "axis.center",
+   "shown": "כאן עומדת התובנה שבלב הציר",
+   "name": "כאן עומדת התובנה שבלב הציר",
+   "textKey": "action.axis.center",
+   "owner": "src/components/research/Revelation2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/world",
+   "many": true,
+   "hook": "[data-action-id=\"axis.center\"]"
+  },
+  {
+   "id": "axis.layout",
+   "shown": "חלופות להשוואה",
+   "name": "חלופות להשוואה",
+   "textKey": "action.axis.layout",
+   "owner": "src/components/research/Revelation2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/world",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"axis.layout\"]"
+  },
+  {
+   "id": "author.retry",
+   "shown": "ניסיון נוסף לממצאים",
+   "name": "ניסיון נוסף לממצאים",
+   "textKey": "action.author.retry",
+   "owner": "src/pages/PublicContributor2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "hook": "[data-action-id=\"author.retry\"]"
+  },
+  {
+   "id": "author.more",
+   "shown": "חומרים נוספים",
+   "name": "חומרים נוספים",
+   "textKey": "action.author.more",
+   "owner": "src/pages/PublicContributor2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "hook": "[data-action-id=\"author.more\"]"
+  },
+  {
+   "id": "author.reload",
+   "shown": "ניסיון נוסף",
+   "name": "ניסיון נוסף",
+   "textKey": "action.author.reload",
+   "owner": "src/pages/PublicContributor2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "hook": "[data-action-id=\"author.reload\"]"
+  },
+  {
+   "id": "author.section",
+   "shown": "בחירת מדור",
+   "name": "בחירת מדור",
+   "textKey": "action.author.section",
+   "owner": "src/pages/PublicContributor2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "hook": "[data-action-id=\"author.section\"]"
+  },
+  {
+   "id": "author.filter",
+   "shown": "בחירת תחום",
+   "name": "בחירת תחום",
+   "textKey": "action.author.filter",
+   "owner": "src/pages/PublicContributor2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "hook": "[data-action-id=\"author.filter\"]"
+  },
+  {
+   "id": "author.all",
+   "shown": "לכל הכתבים",
+   "name": "לכל הכתבים",
+   "textKey": "action.author.all",
+   "owner": "src/pages/PublicContributor2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "hook": "[data-action-id=\"author.all\"]"
+  },
+  {
+   "id": "author.latest",
+   "shown": "לחומרים החדשים יותר",
+   "name": "לחומרים החדשים יותר",
+   "textKey": "action.author.latest",
+   "owner": "src/pages/PublicContributor2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "hook": "[data-action-id=\"author.latest\"]"
+  },
+  {
+   "id": "author.details",
+   "shown": "פירוט החומר",
+   "name": "פירוט החומר",
+   "textKey": "action.author.details",
+   "owner": "src/pages/PublicContributor2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contributor/:slug",
+   "many": true,
+   "hook": "[data-action-id=\"author.details\"]"
+  },
+  {
+   "id": "world.readerretry",
+   "shown": "טעינה חוזרת של המדורים",
+   "name": "טעינה חוזרת של המדורים",
+   "textKey": "action.world.readerretry",
+   "owner": "src/components/research/WorldReaderActions2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/world",
+   "hook": "[data-action-id=\"world.readerretry\"]"
+  },
+  {
+   "id": "world.openfamily",
+   "shown": "{family}",
+   "name": "{family}",
+   "textKey": "action.world.openfamily",
+   "owner": "src/components/research/WorldReaderActions2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/world",
+   "many": true,
+   "hook": "[data-action-id=\"world.openfamily\"]"
+  },
+  {
+   "id": "world.openreader",
+   "shown": "{reader}",
+   "name": "{reader}",
+   "textKey": "action.world.openreader",
+   "owner": "src/components/research/WorldReaderActions2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/world",
+   "many": true,
+   "hook": "[data-action-id=\"world.openreader\"]"
+  },
+  {
+   "id": "world.openseries",
+   "shown": "{series}",
+   "name": "{series}",
+   "textKey": "action.world.openseries",
+   "owner": "src/components/research/WorldReaderActions2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/world",
+   "many": true,
+   "hook": "[data-action-id=\"world.openseries\"]"
+  },
+  {
+   "id": "world.addstation",
+   "shown": "הוספת תחנה למסע",
+   "name": "הוספת תחנה למסע",
+   "textKey": "action.world.addstation",
+   "owner": "src/components/research/WorldResearchActions2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/world",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"world.addstation\"]"
+  },
+  {
+   "id": "topic.word",
+   "shown": "{expression}",
+   "name": "{expression}",
+   "textKey": "action.topic.word",
+   "owner": "src/components/research/TopicNumberResearch2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "page": "/topic/:slug",
+   "many": true,
+   "hook": "[data-action-id=\"topic.word\"]"
+  },
+  {
+   "id": "topic.wordvalue",
+   "shown": "{number}",
+   "name": "{number}",
+   "textKey": "action.topic.wordvalue",
+   "owner": "src/components/research/TopicNumberResearch2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "page": "/topic/:slug",
+   "many": true,
+   "hook": "[data-action-id=\"topic.wordvalue\"]"
+  },
+  {
    "id": "topic.number",
    "shown": "{number}",
    "name": "{number}",
@@ -4224,6 +5213,7 @@
     "users.update"
    ],
    "buttons": [
+    "אהבתי",
     "אימות חשבון",
     "ביטול מעקב",
     "הבא",
@@ -4381,6 +5371,7 @@
     "✦ שאל את רזיאל"
    ],
    "tests": [
+    "test/action-access-337.test.mjs",
     "test/beit-midrash-learning-projection-2029.test.mjs",
     "test/calculator-idle-tiles-2029.browser.cjs",
     "test/calculator-name-analysis-2029.test.mjs",
@@ -4391,8 +5382,7 @@
     "test/community-calculator-runtime-2029.test.mjs",
     "test/community-single-emblem-2029.browser.mjs",
     "test/content-first-2029.test.mjs",
-    "test/edge-security-probe-20261126.test.mjs",
-    "test/finding-share-preview-2029.test.mjs"
+    "test/edge-security-probe-20261126.test.mjs"
    ]
   },
   {
@@ -4700,9 +5690,9 @@
     "test/community-calculator-runtime-2029.test.mjs",
     "test/first-words-2029.test.mjs",
     "test/navigation-symbols-distinct-2029.test.mjs",
+    "test/private-switch-337.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
-    "test/public-reading-full-account-transport.test.mjs",
-    "test/public-reading-middleware-entry.test.mjs"
+    "test/public-reading-full-account-transport.test.mjs"
    ]
   },
   {
@@ -6212,6 +7202,7 @@
     "✦ שאל את רזיאל"
    ],
    "tests": [
+    "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/calculator-search-wording-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
@@ -6222,8 +7213,7 @@
     "test/home-route-preload-2029.test.mjs",
     "test/method-lens-no-refetch-loop-2029.browser.test.mjs",
     "test/method-structure-2029.test.mjs",
-    "test/number-calculator-return-2029.test.mjs",
-    "test/palace-navigation-2029.test.mjs"
+    "test/number-calculator-return-2029.test.mjs"
    ]
   },
   {
@@ -6316,9 +7306,9 @@
     "test/gematria-clickable-everywhere-2029.test.mjs",
     "test/method-structure-2029.test.mjs",
     "test/post-one-tree-measures-2029.browser.test.mjs",
+    "test/private-switch-337.test.mjs",
     "test/public-calculator-canonical-compatibility.test.mjs",
-    "test/public-reading-production-artifact.test.mjs",
-    "test/research-reading-admission-2029.test.mjs"
+    "test/public-reading-production-artifact.test.mjs"
    ]
   },
   {
@@ -6430,6 +7420,7 @@
     "✦ שאל את רזיאל"
    ],
    "tests": [
+    "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/calculator-search-wording-2029.test.mjs",
     "test/gematria-clickable-everywhere-2029.test.mjs",
@@ -6440,8 +7431,7 @@
     "test/public-reading-production-artifact.test.mjs",
     "test/research-numbers-2029.test.mjs",
     "test/research-reading-admission-2029.test.mjs",
-    "test/royal-connected-assets-2029.test.mjs",
-    "test/site-action-routes-2029.test.mjs"
+    "test/royal-connected-assets-2029.test.mjs"
    ]
   },
   {
@@ -6557,6 +7547,7 @@
     "test/room-opening-337.test.mjs",
     "test/site-link-registry.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs",
+    "test/start-sitemap-2029.test.mjs",
     "test/unified-performance-2029.browser.mjs"
    ]
   },
@@ -6773,6 +7764,7 @@
     "631",
     "78",
     "×",
+    "אהבתי",
     "אימות חשבון",
     "אפס מסננים",
     "אפס סינון",
@@ -6781,8 +7773,10 @@
     "הבא",
     "הבחירות",
     "הגדלת תמונת השיתוף",
+    "הוספת תחנה למסע",
     "היכנס לתוך הקובייה",
     "המשך בהיכל",
+    "המשך מהודעה שכבר הגיעה",
     "המשך עם Google",
     "המשך עם המייל שלי",
     "העתק קישור",
@@ -6799,6 +7793,7 @@
     "חפש",
     "יחידת המקור · נפתחת בלשונית חדשה",
     "לדף המספר ←",
+    "לזרם, על העץ של העולם",
     "לכל הצפנים בספרייה",
     "לכתוב בקהילה",
     "למטריצת המקור",
@@ -6807,6 +7802,7 @@
     "לעיגול העולם",
     "מה המדדים האלה אומרים?",
     "מה הקהילה חוקרת",
+    "מחיקת ההדגמה",
     "מלח",
     "מלך ישראל",
     "ממצאים במקור",
@@ -6814,7 +7810,6 @@
     "מעקב",
     "מעקב ייפתח בהמשך",
     "מעקבים והתראות אינם פעילים בגרסת הקריאה",
-    "מקור מדויק",
     "ניסיון חוזר לקריאת המקורות שלא נטענו",
     "ניסיון נוסף",
     "נסה שוב",
@@ -7291,6 +8286,7 @@
     "✦ שאל את רזיאל"
    ],
    "tests": [
+    "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/calculator-search-wording-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
@@ -7301,8 +8297,7 @@
     "test/edge-big-number-eligibility.test.mjs",
     "test/els-lexicon-structure-preview.browser.mjs",
     "test/els-my-research-reopen.browser.test.mjs",
-    "test/els-occurrence-identity.test.mjs",
-    "test/footer-2029.test.mjs"
+    "test/els-occurrence-identity.test.mjs"
    ]
   },
   {
@@ -7505,6 +8500,7 @@
     "שתף כתמונה"
    ],
    "tests": [
+    "test/gallery-history-2029.test.mjs",
     "test/gallery-shared-reading-position-2029.test.mjs",
     "test/one-search-337.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
@@ -7512,6 +8508,7 @@
     "test/public-reading-production-artifact.test.mjs",
     "test/reality-treasury-2029.test.mjs",
     "test/research-numbers-2029.test.mjs",
+    "test/revelation-2029.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs",
     "test/world-realm-2029.test.mjs"
    ]
@@ -7610,7 +8607,8 @@
     "test/public-reading-admin-admission.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
     "test/room-opening-337.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs"
+    "test/site-navigation-destinations-2029.browser.mjs",
+    "test/world-royal-knowledge-rooms-337.test.mjs"
    ]
   },
   {
@@ -7805,6 +8803,7 @@
    ],
    "buttons": [
     "×",
+    "אהבתי",
     "אימוג׳ים",
     "איפוס",
     "ביטול",
@@ -7816,6 +8815,7 @@
     "העתק קישור",
     "הפעל התראות",
     "הקודם",
+    "התחברות לשליחת הודעה",
     "חזרה לשיחה",
     "כל ההודעות בקהילה ←",
     "מי סימנו לייק",
@@ -7840,6 +8840,7 @@
     "צירוף קובץ או סרטון",
     "קו תחתון",
     "שלחו לי קישור למייל",
+    "שליחת הודעה לכותב",
     "שתף",
     "שתף כתמונה",
     "✕",
@@ -8898,6 +9899,7 @@
     "user_activity.insert"
    ],
    "buttons": [
+    "אהבתי",
     "המשך בהיכל"
    ],
    "tests": [
@@ -9419,8 +10421,12 @@
     "החלפת תמונת הפרופיל שלי",
     "העתק קישור",
     "הפעל התראות",
+    "התחברות לשליחת הודעה",
+    "חזרה לחוקר",
     "חזרה לשיחה",
+    "חזרה לשמי החוקר",
     "כל ההודעות בקהילה ←",
+    "לכל הימים",
     "מי סימנו לייק",
     "מעקב ייפתח בהמשך",
     "מעקבים והתראות אינם פעילים בגרסת הקריאה",
@@ -9439,13 +10445,16 @@
     "צירוף קובץ או סרטון",
     "קו תחתון",
     "רישום המכשיר הזה",
+    "שליחת הודעה לכותב",
     "שמירת הקדמה ציבורית",
     "שתף",
     "שתף כתמונה"
    ],
    "tests": [
     "test/community-researcher-royal-337.test.mjs",
-    "test/m0d-contributor-view-v2.test.mjs"
+    "test/m0d-contributor-view-v2.test.mjs",
+    "test/researcher-hall-337.test.mjs",
+    "test/researcher-one-page-337.test.mjs"
    ]
   },
   {
@@ -9602,6 +10611,7 @@
    ],
    "buttons": [
     "×",
+    "אהבתי",
     "גלילה ימינה",
     "גלילה שמאלה",
     "הבא",
@@ -10370,6 +11380,7 @@
    ],
    "tests": [
     "test/doc37-admin-preview-transport.test.mjs",
+    "test/live-account-acceptance-337.browser.mjs",
     "test/public-reading-full-account-transport.test.mjs",
     "test/public-reading-observability.test.mjs",
     "test/raziel-guest-value-journey-2029.browser.py"
@@ -10973,7 +11984,8 @@
    ],
    "tests": [
     "test/community-stats-337.browser.mjs",
-    "test/discovery-center-2029.test.mjs"
+    "test/discovery-center-2029.test.mjs",
+    "test/gematria-intake-surfaces-337.test.mjs"
    ]
   },
   "discovery_center_stats_v1": {
@@ -11088,8 +12100,8 @@
     "test/home-loading-admission-2029.browser.mjs",
     "test/home-preview-binding-hosted-2029.browser.mjs",
     "test/home-source-intent-2029.browser.mjs",
-    "test/name-reading-server-2029.test.mjs",
-    "test/number-ai-answer-kept-2029.browser.mjs"
+    "test/live-account-acceptance-337.browser.mjs",
+    "test/name-reading-server-2029.test.mjs"
    ]
   },
   "fn_research_path_append_v1": {
@@ -11131,6 +12143,7 @@
    "tests": [
     "test/action-access-337.test.mjs",
     "test/doc37-research-reading-access.test.mjs",
+    "test/live-account-acceptance-337.browser.mjs",
     "test/raziel-interview-pilot.test.mjs"
    ]
   },
@@ -11786,6 +12799,7 @@
    "tests": [
     "test/action-access-337.test.mjs",
     "test/doc37-admin-preview-transport.test.mjs",
+    "test/live-account-acceptance-337.browser.mjs",
     "test/personal-continuity-2029.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
     "test/raziel-workspace-completion-2029.browser.py",
@@ -12228,6 +13242,7 @@
    "tests": [
     "test/cipher-save-reopen-337.browser.mjs",
     "test/els-verify-batch.test.mjs",
+    "test/live-account-acceptance-337.browser.mjs",
     "test/public-reading-full-account-transport.test.mjs"
    ]
   },
@@ -12308,6 +13323,7 @@
    ],
    "tests": [
     "test/admin-command-room-337.browser.mjs",
+    "test/gematria-intake-surfaces-337.test.mjs",
     "test/research-metrics-2029.test.mjs"
    ]
   },
@@ -12377,6 +13393,7 @@
     "/community/researcher/:slug"
    ],
    "tests": [
+    "test/gematria-intake-surfaces-337.test.mjs",
     "test/writer-discovery-continuity-2029.test.mjs"
    ]
   },
@@ -12560,6 +13577,7 @@
     "/2029/me/:module"
    ],
    "tests": [
+    "test/live-account-acceptance-337.browser.mjs",
     "test/personal-continuity-2029.test.mjs",
     "test/personal-replies-community-2029.browser.py",
     "test/public-reading-contributor-interactions-writable.test.mjs",
@@ -12844,7 +13862,8 @@
     "/admin"
    ],
    "tests": [
-    "test/admin-decision-centre-337.browser.mjs"
+    "test/admin-decision-centre-337.browser.mjs",
+    "test/live-account-acceptance-337.browser.mjs"
    ]
   },
   "community_resolve_report": {
@@ -12905,21 +13924,21 @@
    "routesWithAnyTest": 9,
    "rpcs": 34,
    "tableWrites": 31,
-   "buttonLabels": 247
+   "buttonLabels": 248
   },
   "world-library": {
    "routes": 13,
    "routesWithAnyTest": 13,
    "rpcs": 52,
    "tableWrites": 33,
-   "buttonLabels": 209
+   "buttonLabels": 215
   },
   "community": {
    "routes": 9,
    "routesWithAnyTest": 9,
    "rpcs": 55,
    "tableWrites": 31,
-   "buttonLabels": 168
+   "buttonLabels": 176
   },
   "other": {
    "routes": 12,

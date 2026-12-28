@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {worldMapLinks,letterHref,treeHref} from "../src/lib/research/worldCapabilityNavigation2029.js";
+import {worldMapLinks,letterHref,treeHref,returningFromFinding} from "../src/lib/research/worldCapabilityNavigation2029.js";
 import {WORLD_KNOWLEDGE_KIND,resolveWorldKnowledgeKind,worldNodeLocation} from "../src/lib/research/worldLandingNavigation.js";
 import {readStationIndex} from "../src/lib/research/worldSemanticLenses2029.js";
 import {readPublicLetterTool} from "../src/lib/research/structuredFindingReaders.js";
@@ -73,4 +73,14 @@ test("key decomposition uses the canonical lab response, interpretation stays se
 test("no implicit spelling conversions or arbitrary tool names",async()=>{
   for (const q of ["א ב","א-ב","ab","123",""]) assert.equal(await readPublicLetterTool("maftech",q,{}),null);
   assert.equal(await readPublicLetterTool("other","אב",{}),null);
+});
+
+test("only the exact public finding return opens the parent message before its footer", () => {
+  const id = "11111111-2222-4333-8444-555555555555";
+  const origin = "https://example.org";
+  const href = "/world?finding=" + id;
+  assert.ok(returningFromFinding(href+"#finding-"+id,id));
+  for (const other of [null,"/world?finding=76",href+"&admin=1",href+"&study=1",href+"&finding=2",origin+href,href+"#finding-22222222-3333-4444-8555-666666666666"]) {
+    assert.equal(returningFromFinding(other,id),false);
+  }
 });
