@@ -786,6 +786,18 @@
    "hook": "[data-action-id=\"structure.whole\"]"
   },
   {
+   "id": "ticker.hold",
+   "shown": "",
+   "name": "עצירת הפס הרץ",
+   "textKey": "action.ticker.hold",
+   "owner": "src/components/experience2029/RunningTicker2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/",
+   "hook": "[data-action-id=\"ticker.hold\"]"
+  },
+  {
    "id": "library.collection",
    "shown": "פרסומי מחקר בצפנים",
    "name": "פרסומי מחקר בצפנים",
