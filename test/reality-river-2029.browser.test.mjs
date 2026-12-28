@@ -62,6 +62,8 @@ test('golden river: larger dated images, stable page, no same-source scroll comm
       const handle=page.getByRole('slider',{name:'ידית הגלילה של זרם המציאות'});
       await handle.focus();await handle.press('End');
       await page.waitForFunction(()=>document.querySelector('.r29-window').scrollTop>300);
+      // The river draws the new source one frame after the scroll. The checks below are about that drawing, so they wait for it (a busy runner read the old one).
+      await page.waitForFunction(()=>document.querySelectorAll('.r29-memory button').length>1);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight),pageHeight,'changing source/caption must not change page height');
       assert.equal((await page.locator('[data-reality-river]').boundingBox()).width,initialWidth,'memory thumbnails cannot widen a flex-hosted river');
       assert.equal(await page.locator('.r29-detail').evaluate(el=>el.getBoundingClientRect().height),detailHeight,'story panel keeps a fixed height across short/long captions');
