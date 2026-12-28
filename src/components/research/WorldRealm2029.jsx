@@ -231,6 +231,7 @@ function ZviReading({ lens, go }) {
   }, [lens, attempt]);
   const place = location.pathname + location.search + location.hash;
   const focus = (id) => { if (id !== lens.id) go(id); };
+  const nextReading = ZVI_READINGS.find(item => item.id === lens.continuation);
   const state = worldReturnLinkState(place);
   return <div ref={entry} className="r29 tr29 wr29 wr29-reading" dir="rtl" data-tree="yes" data-world-return-pending={!data ? "reading" : undefined}>
     <nav className="wr29-doors" aria-label="מקום הקריאה">
@@ -247,6 +248,7 @@ function ZviReading({ lens, go }) {
         <p role="alert">הקריאה נקטעה. <button type="button" data-action-id="world.readerretry" className="r29-btn is-quiet" onClick={() => { setData(null); retry(n => n + 1); }}>טעינה חוזרת של המדורים</button></p> :
         <>
           {data.complete ? <>
+            {lens.station ? <p className="wr29-quiet">מכפרה לנחמה · חלק {lens.station} מתוך 5</p> : null}
             <h3>{lens.question}</h3>
             <p className="wr29-quiet">{lens.citation}</p>
             <div className="wr29-verse">
@@ -258,6 +260,9 @@ function ZviReading({ lens, go }) {
             </div>
             {data.values ? <p className="wr29-quiet">{lens.methods ? "השוואת שיטות" : "גימטריה רגילה"} · חושב במנוע האתר</p> : null}
             <p className="wr29-reading-note">{lens.note}</p>
+            {nextReading ? <div className="wr29-doors">
+              <Link to={"/world?room=topics&zvi=" + nextReading.id}>בהמשך הדרשה · {nextReading.question}</Link>
+            </div> : null}
           </> : <p>ההשוואה אינה זמינה כרגע. אפשר להמשיך אל המקורות הזמינים בספרייה.</p>}
           {data.rows.length ? <section className="wr29-witness" aria-label="הממצאים ומקורותיהם">
             <h4>{data.sources.length === 1 ? "הודעת מקור אחת" : "שתי הודעות מקור"}</h4>

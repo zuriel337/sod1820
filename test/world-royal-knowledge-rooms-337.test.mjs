@@ -86,7 +86,7 @@ test("Zvi reading lenses preserve distinct spellings and are references to two e
   const regular = METHODS.find(m => m.key === "רגיל");
   const calculate = text => regular.fn(normalizeForCalc(text));
   const measured = Object.fromEntries(ZVI_READINGS.filter(l => l.values).map(l => [l.id, l.lines.map((text, i) => METHODS.find(m => m.key === (l.methods?.[i] ?? "רגיל")).fn(normalizeForCalc(text)))]));
-  assert.deepEqual(measured, { mercy:[1032,1032], light:[232,232], palm:[878,884], rachel:[305,305], moon:[610,610], order:[98,98], horn:[580,586], names:[200,300,322] });
+  assert.deepEqual(measured, { mercy:[1032,1032], light:[232,232], creation:[913,913], crown:[786,786,786], dawn:[232,238,238], palm:[878,884], rachel:[305,305], moon:[610,610], order:[98,98], horn:[580,586], names:[200,300,322] });
   assert.equal(calculate("לשון זהורית וחי"), 1038);
 });
 
@@ -107,4 +107,13 @@ test("a repeated source counts once, a missing or changed companion cannot suppl
     assert.equal(partial.complete, false);
     assert.deepEqual(partial.rows.map(x => x.row.sourceId), ["a"]);
   }
+});
+
+
+test("one public message, five steps with bounded continuation and distinct methods", () => {
+  const steps = ZVI_READINGS.filter(l => l.station);
+  assert.deepEqual(steps.map(l => l.station), [1,2,3,4,5]);
+  assert.deepEqual(steps.map(l => l.id), ["mercy","light","creation","crown","dawn"]);
+  for (const [i, lens] of steps.entries()) assert.equal(lens.continuation, steps[i + 1]?.id);
+  assert.equal(new Set(steps.flatMap(l => l.proofs.map(p => p.id))).size,10);
 });
