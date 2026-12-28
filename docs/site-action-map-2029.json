@@ -3823,6 +3823,19 @@
    "hook": "[data-action-id=\"world.structureretry\"]"
   },
   {
+   "id": "world.occurrenceretry",
+   "shown": "נסה שוב",
+   "name": "קריאה חוזרת של הודעת המקור",
+   "textKey": "action.world.occurrenceretry",
+   "owner": "src/components/research/WorldChannelOccurrence2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/world",
+   "many": true,
+   "hook": "[data-action-id=\"world.occurrenceretry\"]"
+  },
+  {
    "id": "world.readerretry",
    "shown": "טעינה חוזרת של המדורים",
    "name": "טעינה חוזרת של המדורים",

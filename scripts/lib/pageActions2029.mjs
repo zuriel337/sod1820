@@ -357,6 +357,7 @@ export const PAGE_ACTIONS = Object.freeze([
   from('src/components/research/WorldSourceCorpus.jsx', { page: '/world' })('world.corpusretry', 'טעינה חוזרת של הספרייה', 'טעינה חוזרת של הספרייה', many),
   from('src/components/research/WorldSourceCorpus.jsx', { page: '/world' })('world.corpusmore', 'עוד מקורות', 'עוד מקורות', many),
   from('src/components/research/WorldStructuredFinding2029.jsx', { page: '/world' })('world.structureretry', 'נסו שוב', 'טעינה חוזרת של פרטי הממצא', many),
+  from('src/components/research/WorldChannelOccurrence2029.jsx', { page: '/world' })('world.occurrenceretry', 'נסה שוב', 'קריאה חוזרת של הודעת המקור', many),
   worldReader('world.readerretry', 'טעינה חוזרת של המדורים'),
   worldReader('world.openfamily', '{family}', '{family}', { ...many, opens: 'page' }),
   worldReader('world.exactsource', 'מקור מדויק', 'מקור מדויק', { opens: 'page' }),

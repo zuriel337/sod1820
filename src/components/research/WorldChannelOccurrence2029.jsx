@@ -1,3 +1,4 @@
+import WaitingLine from "../WaitingLine.jsx";
 import { returningFromFinding } from "../../lib/research/worldCapabilityNavigation2029.js";
 import { messageTarget, findingTarget } from "../../lib/research/worldReaderActions2029.js";
 import WorldResearchActions2029 from "./WorldResearchActions2029.jsx";
@@ -50,7 +51,8 @@ function FocusedFinding({ findingId, sourceRef, returnHref, focusOnLoad }) {
         {HeichalFindingAction ? <React.Suspense fallback={null}><HeichalFindingAction findingId={findingId}
           title={finding.statement} findingHref={finding.canonicalFindingHref} sourceRef={sourceRef} returnHref={returnHref} /></React.Suspense> : null}
       </div>
-    </> : <p role="status">{state?.failed ? "קריאת הממצא נכשלה." : state ? "הממצא אינו זמין עם מקור זה בקורא הציבורי." : "פותח את הממצא המשויך…"}</p>}
+    </> : !state ? <WaitingLine>פותח את הממצא המשויך…</WaitingLine>
+      : <p role="status">{state.failed ? "קריאת הממצא נכשלה." : "הממצא אינו זמין עם מקור זה בקורא הציבורי."}</p>}
   </section>;
 }
 
@@ -105,9 +107,9 @@ export default function WorldChannelOccurrence2029({ sourceRef, at, focusedFindi
         {videoReturn ? <Link className="sod29-action" to={videoReturn}><NavigationIcon2029 name="back" size={18} /> חזרה לסרטון</Link> : null}
       </div>
     </div>
-    {!resolved ? <p role="status">טוען את הודעת המקור…</p> : null}
+    {!resolved ? <WaitingLine>טוען את הודעת המקור…</WaitingLine> : null}
     {resolved && !item ? <p role="status">{state.failed ? "קריאת המקור נכשלה." : "הודעה זו אינה זמינה במסלול הקריאה הציבורי."}
-      {state.failed ? <button type="button" className="sod29-action" onClick={() => setAttempt(current => current + 1)}>נסה שוב</button> : null}</p> : null}
+      {state.failed ? <button data-action-id="world.occurrenceretry" type="button" className="sod29-action" onClick={() => setAttempt(current => current + 1)}>נסה שוב</button> : null}</p> : null}
     {item ? <>
       <p>{item.at ? <time dateTime={item.at}>נקלט · {bilingualDateLabel(item.at)}</time> : "מועד קליטה לא צוין"}</p>
       {group ? <p><GroupSourceCreator item={item} prefix="מאת: " /> · נוסח ציבורי מושחר · טרם נבדק</p>
