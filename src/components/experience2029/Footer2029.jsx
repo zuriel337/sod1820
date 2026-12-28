@@ -110,7 +110,7 @@ function FooterDoors({ options }) {
     <nav className="f29-nav" aria-label="ניווט תחתון" ref={root}>
       <div className="f29-tabs" role="tablist" aria-label="קבוצות הקישורים" onKeyDown={onKeyDown} style={{ "--f29-at": NAV_GROUPS.indexOf(view.tab) }}>
         {NAV_GROUPS.map((group) => (
-          <button key={group} type="button" role="tab" id={`f29-t-${group}`} aria-selected={view.tab === group} aria-controls={`f29-p-${group}`}
+          <button key={group} type="button" role="tab" data-action-id="footer.group" id={`f29-t-${group}`} aria-selected={view.tab === group} aria-controls={`f29-p-${group}`}
             tabIndex={view.tab === group ? 0 : -1} onClick={(event) => choose(group, event.currentTarget)}>{TAB_LABELS[group] || SITE_LINK_GROUPS[group]}</button>
         ))}
         <i className="f29-gem" aria-hidden="true" />
@@ -127,7 +127,7 @@ function FooterDoors({ options }) {
               <ul>{lead.map(row)}</ul>
               {rest.length ? <>
                 <ul id={`f29-m-${group}`} hidden={!open}>{rest.map(row)}</ul>
-                <button type="button" className="f29-more" aria-expanded={open} aria-controls={`f29-m-${group}`}
+                <button type="button" data-action-id="footer.more" aria-expanded={open} aria-controls={`f29-m-${group}`}
                   onClick={(event) => change(event.currentTarget, { ...view, open: { ...view.open, [group]: !open } })}>{open ? "הצג פחות" : MORE_LABELS[group]}</button>
               </> : null}
             </div>

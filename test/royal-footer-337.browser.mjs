@@ -43,7 +43,7 @@ test('tools first, four groups from the right, a full list in place, and the pag
   const x = await page.locator('.f29-tabs button').evaluateAll(all => all.map(node => node.getBoundingClientRect().left));
   assert.ok(x[0] > x[1] && x[1] > x[2] && x[2] > x[3], 'the first group stands on the right');
 
-  const more = page.locator('.f29-panel:not([hidden]) .f29-more');
+  const more = page.locator('.f29-panel:not([hidden]) button');
   await steady(page, more);
   await more.click();
   assert.equal(await more.getAttribute('aria-expanded'), 'true'); assert.equal(await more.textContent(), 'הצג פחות');
@@ -52,7 +52,7 @@ test('tools first, four groups from the right, a full list in place, and the pag
   await more.click(); await page.waitForTimeout(80);
   assert.ok(Math.abs(await top(more) - at) < 2, 'the pressed control stays under the finger when the list closes');
 
-  await tab(page, 'לגלות').click(); await page.locator('.f29-panel:not([hidden]) .f29-more').click();
+  await tab(page, 'לגלות').click(); await page.locator('.f29-panel:not([hidden]) button').click();
   assert.equal((await shown(page)).length, 7);
   await steady(page, tab(page, 'לגלות')); await page.evaluate(() => { const box = document.querySelector('.f29-tabs').getBoundingClientRect(); window.scrollBy({ top: box.top - 200, behavior: 'instant' }); }); await page.waitForTimeout(80);
   for (const name of ['שלי', 'מידע', 'כלים', 'לגלות']) {
@@ -116,7 +116,7 @@ test('one component in every room, in three lights, on a phone and a desktop: sa
       const seen = await page.evaluate(() => {
         const footer = document.querySelector('.f29'), box = node => node.getBoundingClientRect();
         const bar = document.querySelector('.sod29-command-island');
-        const small = [...footer.querySelectorAll('.f29-tabs button,.f29-more,.f29-social a,.f29-quick a,.f29-join')].filter(node => node.getClientRects().length && Math.min(box(node).height, box(node).width) < 43.5).map(node => node.textContent || node.getAttribute('aria-label'));
+        const small = [...footer.querySelectorAll('.f29-tabs button,.f29-panel>button,.f29-social a,.f29-quick a,.f29-join')].filter(node => node.getClientRects().length && Math.min(box(node).height, box(node).width) < 43.5).map(node => node.textContent || node.getAttribute('aria-label'));
         return { footers: document.querySelectorAll('[data-footer-2029]').length, over: document.documentElement.scrollWidth - document.documentElement.clientWidth, tabs: footer.querySelectorAll('[role=tab]').length,
           line: footer.querySelector('.f29-line').textContent, crown: footer.querySelector('.f29-name img').getBoundingClientRect().width, small, gap: bar ? box(bar).top - box(footer.querySelector('.f29-meta')).bottom : 1, wide: box(footer.querySelector('.f29-nav')).width };
       });

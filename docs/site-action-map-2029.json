@@ -773,6 +773,32 @@
    "hook": "[data-action-id=\"ticker.hold\"]"
   },
   {
+   "id": "footer.group",
+   "shown": "{group}",
+   "name": "{group}",
+   "textKey": "action.footer.group",
+   "owner": "src/components/experience2029/Footer2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/",
+   "many": true,
+   "hook": "[data-action-id=\"footer.group\"]"
+  },
+  {
+   "id": "footer.more",
+   "shown": "{list}",
+   "name": "{list}",
+   "textKey": "action.footer.more",
+   "owner": "src/components/experience2029/Footer2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/",
+   "many": true,
+   "hook": "[data-action-id=\"footer.more\"]"
+  },
+  {
    "id": "library.collection",
    "shown": "פרסומי מחקר בצפנים",
    "name": "פרסומי מחקר בצפנים",
