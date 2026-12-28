@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { METHODS } from '../src/lib/gematria.js';
 import { requireProductionRun } from './lib/productionApproval.mjs';
 import { reportMeasurement } from './lib/site-check-context-2029.mjs';
-import { SAVED_FINDING, SAVED_POST, accountDoor, openAccountContext } from './lib/account-acceptance-context-2029.mjs';
+import { DISPLAY_LIGHTS, SAVED_FINDING, SAVED_POST, accountDoor, openAccountContext } from './lib/account-acceptance-context-2029.mjs';
 
 const DATA = 'https://linswmnnkjxvweumprav.supabase.co';
 const SESSION = 'sb-linswmnnkjxvweumprav-auth-token';
@@ -166,9 +166,34 @@ export async function runAccountAcceptance({ browser, devices, account, source =
       finding = { id: facts.findingId };
       return kept ? 'kept from an earlier release' : 'saved now';
     });
+
+    // ── the display follows the account (foundation 21) ──
+    // Chosen on the computer before the second device signs in. The two lights take turns, so every release carries a new choice across.
+    const light = visit => visit.page.evaluate(() => document.documentElement.getAttribute('data-theme-2029'));
+    let chosen;
+    await step('a display choice is confirmed by the account', async () => {
+      await go(desk, '/contact');
+      await desk.page.getByRole('button', { name: /^עוד · פעולות/ }).first().click();
+      await desk.page.locator('.sod29-more').getByRole('button', { name: /תצוגה ונגישות/ }).click();
+      const palace = desk.page.locator('[data-more-section=palace]'), kept = palace.getByRole('status').filter({ hasText: 'נשמרו בחשבון' });
+      await kept.waitFor();   // the account's own choice was read and is on the screen
+      const now = await light(desk), next = DISPLAY_LIGHTS.find(one => one !== now);
+      await Promise.all([
+        desk.page.waitForResponse(answer => new URL(answer.url()).pathname.endsWith('/rpc/set_my_display_v1') && answer.request().method() === 'POST', { timeout }),
+        palace.locator(`[data-palace-light=${next}]`).click(),
+      ]);
+      await kept.waitFor();
+      const row = await ask('GET', `profiles?user_id=eq.${who.id}&select=display`, { token: who.token });
+      assert.equal(row.body?.[0]?.display?.theme, next, 'the account does not hold the choice');
+      chosen = next;
+    });
     const phone = await device('phone', devices['Pixel 7']);
     let onPhone;
     const phoneIn = await step('signs in on a second device as the same account', async () => { onPhone = await signIn(phone); assert.equal(onPhone?.id, who.id); });
+    if (phoneIn && chosen) await step('the second device opens in the display the account chose', async () => {
+      await phone.page.waitForFunction(wanted => document.documentElement.getAttribute('data-theme-2029') === wanted, chosen, { timeout });
+      return chosen;
+    });
     // The site reads a member's saved items when the personal area is opened, not on every page.
     if (phoneIn) await step('the second device shows the saved post', async () => {
       await go(phone, `/post/${SAVED_POST}`);
