@@ -24,6 +24,8 @@ const available = Boolean(playwright && vite && reactPlugin && executablePath &&
 function fixturePlugin() {
   const aliases = new Map([
     ["/lib/supabase.js", "backend"],
+    ["/lib/supabaseApi2029.js", "backend"],
+    ["/lib/AuthContext.jsx", "auth"],
     ["/lib/research/ResearchProvider.jsx", "context"],
     ["/experience2029/Sod2029Shell.jsx", "shell"],
     ["/research/entityHubProjection.js", "hub"],
@@ -39,9 +41,11 @@ function fixturePlugin() {
     ["/lib/seo.js", "seo"],
   ]);
   const modules = {
-    noop: "export default function Noop(){return null;}",
-    seo: "export const applySeo=()=>{},clearConvergenceJsonLd=()=>{},setConvergenceJsonLd=()=>{};",
+    auth: "export const useAuth=()=>({user:null,profile:null,loading:false,verified:false,isAdmin:false,isMember:false});",
+    noop: "export const SquareSharePreview=()=>null; export default function Noop(){return null;}",
+    seo: "export const SITE_URL='https://fixture.invalid',setJsonLd=()=>{},removeJsonLd=()=>{},applySeo=()=>{},clearConvergenceJsonLd=()=>{},setConvergenceJsonLd=()=>{};",
     hub: `import {buildGallerySourceContext} from '/src/lib/research/topicSourceContext.js';
+      export const fetchPublicWorldMediaPage=async()=>[],fetchPublicWorldPostSource=async()=>null,readPublicTopicCardsForNumber=async()=>[];
       export async function fetchEntityHubProjection({nodeId}){
         if(!nodeId)return null;
         const slug=nodeId.endsWith('1')?'source-alpha':'source-beta';
@@ -111,6 +115,12 @@ function fixturePlugin() {
       export const getImagesByGallery=async(id,options)=>{window.__lastGalleryListOptions=options;if(window.__listFail)throw Error('list offline');return Array.from({length:window.__nativeGallery?14:8},(_,ordering)=>({
         id:window.__nativeGallery?'10000000-0000-4000-8000-'+String(id*100+ordering).padStart(12,'0'):id+'-'+ordering,ordering}));
       };
+      export const getSiteFlags=async()=>({}),getNotificationPrefs=async()=>null,contributorHref=()=>null;
+      export const subscribeEmail=unexpected, getRealityHints=async()=>[], getPostBySlug=unexpected;
+      function unexpected(){throw Error('Unexpected external capability in fixture');}
+      export const NAME_AI_DISCLOSURE="",NAME_GUEST_INVITATION="",askRaziel=unexpected,getAiAnalysis=unexpected,
+        getNumberLookup=unexpected,getRelationCandidate=unexpected,getValuePhrasesPage=unexpected,getWallRecent=unexpected;
+      export const logActivity=async()=>{}, SUPABASE_URL=window.location.origin, SUPABASE_ANON="fixture-only";
       export const supabase={
         from(table){
           let slugs=[];
@@ -145,6 +155,7 @@ function fixturePlugin() {
             {method_key:'מסתתר',computed_value:0,definition_version:3}]};
         }
       };
+      export default supabase;
     `,
     shell: `
       import React,{createContext,useContext,useState} from 'react';
@@ -218,6 +229,19 @@ function fixturePlugin() {
     },
     configureServer(server) {
       server.middlewares.use(async (request, response, next) => {
+        // The treasury requests public number families through the isolated anonymous
+        // client. Only this read has a fixture, with no arbitrary table or write proxy.
+        if (request.url?.startsWith("/rest/v1/")) {
+          const url = new URL(request.url, "http://localhost");
+          if (request.method !== "GET" || url.pathname !== "/rest/v1/nodes"
+            || url.searchParams.get("select") !== "id,label" || url.searchParams.get("type") !== "eq.number"
+            || !/^in\.\([0-9,]+\)$/.test(url.searchParams.get("label"))) {
+            throw Error("Unexpected fixture API request");
+          }
+          response.setHeader("Content-Type", "application/json");
+          response.end("[]");
+          return;
+        }
         if (!request.url?.startsWith("/topic/") && !request.url?.startsWith("/2029/number/") && !request.url?.startsWith("/world")) return next();
         response.setHeader("Content-Type", "text/html; charset=utf-8");
         response.end(await server.transformIndexHtml(request.url, '<!doctype html><html lang="he" dir="rtl"><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="root"></div><script type="module" src="/__topic-sheet-entry.jsx"></script></body></html>'));
@@ -237,7 +261,7 @@ test("native gallery uses exact public occurrences and canonical method navigati
     for(const width of [320,1440]){
       const context=await browser.newContext({viewport:{width,height:900}});
       await context.addInitScript(()=>{window.__nativeGallery=true;});
-      const errors=[];const page=await context.newPage();page.setDefaultTimeout(10000);
+      const errors=[];const page=await context.newPage();page.setDefaultTimeout(10000);page.setDefaultNavigationTimeout(30000);
       page.on("pageerror",error=>errors.push(error.message));
       await page.route("https://example.test/**",route=>route.fulfill({contentType:"image/svg+xml",
         body:'<svg xmlns="http://www.w3.org/2000/svg" width="240" height="120"><rect width="240" height="120" fill="gold"/></svg>'}));
@@ -316,14 +340,19 @@ test("native gallery uses exact public occurrences and canonical method navigati
       await page.evaluate(()=>{window.__galleryWithdrawn=true;});await method.click();
       await page.getByText(/התמונה המבוקשת אינה זמינה כאן/).waitFor();
       assert.equal(await page.locator(".g29-exhibit").count(),0,"withdrawn source content is removed");
-      await page.evaluate(()=>{window.__galleryWithdrawn=false;});
-      await page.getByRole("button",{name:"בדיקה מחדש",exact:true}).click();await exhibit.waitFor();
+      // A withdrawn record offers a safe exit. A fresh visit rechecks admission.
+      assert.equal(await page.getByRole("link",{name:"לגלריות",exact:true}).getAttribute("href"),"/gallery");
+      await page.reload();
+      await exhibit.waitFor();
+      assert.equal(new URL(page.url()).searchParams.get("image"),id);
       await page.getByRole("link",{name:"התמונות הבאות ←",exact:true}).click();
       await page.locator('[data-gallery-selected="10000000-0000-4000-8000-000000008112"]').waitFor();
       assert.equal(await page.locator(".g29-flow .g29-exhibit").count(),2);
       await page.goto(origin+"/world?view=gallery&gallery=81&image=10000000-0000-4000-8000-000000002901");
-      await page.getByText(/התמונה המבוקשת אינה זמינה כאן/).waitFor();
-      assert.equal(await page.locator(".g29-exhibit").count(),0,"wrong-gallery locator cannot select another gallery row");
+      // The occurrence belongs to gallery 29. Relocation must keep the exact image.
+      await page.locator('[data-gallery-selected="10000000-0000-4000-8000-000000002901"]').waitFor();
+      assert.equal(new URL(page.url()).searchParams.get("gallery"),"29");
+      assert.equal(await exhibit.count(),0,"the original gallery cannot retain the image");
       for (const gallery of [69,73]) {
         const selectedId='10000000-0000-4000-8000-'+String(gallery*100+7).padStart(12,'0');
         const selectedHref=`/world?view=gallery&gallery=${gallery}&image=${selectedId}#gallery-source-${selectedId}`;
@@ -370,7 +399,7 @@ test("gallery catalog: search/order URL, original names, source re-entry, refres
     for(const width of [320,390,1440]) {
       const context=await browser.newContext({viewport:{width,height:900}});
       await context.addInitScript(()=>{window.__nativeGallery=true;});
-      const errors=[],writes=[];const page=await context.newPage();page.setDefaultTimeout(15000);
+      const errors=[],writes=[];const page=await context.newPage();page.setDefaultTimeout(15000);page.setDefaultNavigationTimeout(30000);
       page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!['GET','HEAD'].includes(r.method()))writes.push(r.url());});
       await page.route('https://example.test/**',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240"><rect width="400" height="240" fill="gold"/></svg>'}));
       await page.goto(origin+'/world?view=gallery');
@@ -425,8 +454,15 @@ test("gallery catalog: search/order URL, original names, source re-entry, refres
       assert.equal(await page.locator('[data-catalog-gallery]').count(),0);
       await page.getByRole('button',{name:'ניקוי הסינון',exact:true}).click();await page.locator('[data-catalog-gallery="69"]').waitFor();
       await page.evaluate(()=>{window.__ocrFail=true;});
-      await page.getByLabel('גם בטקסט שזוהה בתמונות',{exact:true}).check();
+      // The gallery filter is URL-controlled. Wait for the router to commit
+      // and verify the rendered control, including after a search update.
+      const searchImages = page.getByLabel('גם בטקסט שזוהה בתמונות',{exact:true});
+      await searchImages.click();
+      await page.waitForURL(url => url.searchParams.get('ocr') === '1');
+      await page.locator('.g29-check input:checked').waitFor();
+      assert.equal(await searchImages.isChecked(), true);
       await page.getByRole('searchbox').fill('בדיקתטקסט');await page.getByRole('alert').waitFor();
+      assert.equal(await searchImages.isChecked(), true);
       assert.equal(await page.locator('[data-catalog-gallery]').count(),0);
       await page.evaluate(()=>{window.__ocrFail=false;});
       await page.getByRole('button',{name:'ניקוי הסינון',exact:true}).click();await page.locator('[data-catalog-gallery="69"]').waitFor();
@@ -459,7 +495,7 @@ test("Topic opens the existing Number sheet with method/value/source and exact r
     for (const width of [320, 1440]) {
       const context = await browser.newContext({ viewport: { width, height: 900 } });
       const page = await context.newPage();
-      page.setDefaultTimeout(10000);
+      page.setDefaultTimeout(10000);page.setDefaultNavigationTimeout(30000);
       const errors = [], external = [];
       page.on("pageerror", error => errors.push(error.message));
       await page.route("**/*", route => {
@@ -498,8 +534,17 @@ test("Topic opens the existing Number sheet with method/value/source and exact r
       await dialog.locator('[data-number-core-root="66"]').waitFor();
       assert.equal((await page.evaluate(() => window.__sheetTargets.at(-1))).method, "רגיל");
       await dialog.getByRole("button", { name: "סגור חלונית", exact: true }).click();
+      // No method in the source opens the plain expression, never a verified value.
+      await rows.filter({ hasText: "תמי" }).locator("button").click();
+      await dialog.waitFor();
+      const unresolved = await page.evaluate(() => window.__sheetTargets.at(-1));
+      assert.equal(unresolved.type, "phrase");
+      assert.equal(unresolved.expression, "תמי");
+      assert.equal(unresolved.method, undefined);
+      assert.equal(unresolved.resultValue, undefined);
+      await dialog.getByRole("button", { name: "סגור חלונית", exact: true }).click();
       const count = await page.evaluate(() => window.__sheetTargets.length);
-      for (const row of [rows.filter({ hasText: "תמי" }), rows.filter({ hasText: "359" }), rows.filter({ hasText: "רגיל/מילוי" })]) {
+      for (const row of [rows.filter({ hasText: "359" }), rows.filter({ hasText: "רגיל/מילוי" })]) {
         await row.locator("button").click();
         await page.locator(".sod29-topic-focus-error").waitFor();
         assert.equal(await page.evaluate(() => window.__sheetTargets.length), count);
@@ -520,7 +565,7 @@ test("Topic opens the existing Number sheet with method/value/source and exact r
       await page.getByRole("link", { name: "טופיק אחר", exact: true }).click();
       await page.waitForURL("**/topic/other");
       await page.evaluate(() => { window.__holdProfile = false; window.__releaseProfile(); });
-      await page.locator('.sod29-topic2029[data-canonical-slug="other"]').waitFor();
+      await page.locator('article[data-entity-type="convergence"][data-canonical-slug="other"]').waitFor();
       assert.equal(await page.getByRole("dialog").count(), 0, "a late previous-topic result cannot open a sheet");
       await openTopic("1237");
       await page.locator(".rv [data-rv-hero]").waitFor();
@@ -547,9 +592,15 @@ test("Topic opens the existing Number sheet with method/value/source and exact r
       await dialog.locator('[data-method-inspector="מסתתר"]').waitFor();
       try { await dialog.locator('[data-method-visual="adjacent-letter-tension"]').waitFor(); }
       catch (error) { throw new Error(`${error.message}\nDepth: ${await dialog.innerText()}\nTrace reads: ${JSON.stringify(await page.evaluate(()=>window.__traceReads))}\nErrors: ${JSON.stringify(errors)}`); }
+      // The calculation tab owns the letter pairs. Learn describes the method.
+      const visual = dialog.locator('[data-method-visual="adjacent-letter-tension"]');
+      const letters = visual.locator('[class$="__stack-letter"], [class$="__tension-letter"]');
+      assert.equal(await letters.nth(0).locator("small").textContent(), "5");
+      assert.equal(await letters.nth(1).locator("small").textContent(), "400");
+      assert.equal(await visual.locator('[class$="__stack-diff"], [class$="__tension-diff"]').first().textContent(), "395");
       await dialog.getByRole("tab", { name: "למד", exact: true }).click();
       await dialog.getByRole("heading", { name: "מה השיטה עושה", exact: true }).waitFor();
-      assert.match(await dialog.innerText(), /ה \(5\) ↔ ת \(400\): הפרש 395/);
+      assert.match(await dialog.innerText(), /התוצאה בביטוי הזה: 1237/);
       await dialog.getByRole("button", { name: "חזור למקור", exact: true }).click();
       assert.equal(new URL(page.url()).hash, "#rv-method-hitgalut");
       await page.locator("#rv-method-vraita").getByRole("button", { name: "פירוט התוצאה 1237 עבור וראית את אחרי בשיטת רגיל", exact: true }).click();

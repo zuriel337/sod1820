@@ -194,3 +194,68 @@ export function mergeNumberPhrasePresentationOrder({ findings = [], rows = [], n
     row_count: ordered.length,
   });
 }
+
+// A room counts occurrences, not the 24 distinct phrases selected for prominence.
+// Accept only existing admitted topic projections. Keep the source's quotes and
+// the current public dictionary as separate measures, even for the same value.
+// Caller supplies the existing public reader, never an elevated fallback.
+export async function readTopicNumberOccurrences2029(projections, publicClient, { signal } = {}) {
+  const rooms = new Map();
+  const byValue = new Map();
+  for (const topic of projections) {
+    const pool = topic?.numberCollection;
+    if (!pool || topic.withheld !== false || !topic.sourceRef?.startsWith("topic_cards:")
+      || !Number.isSafeInteger(pool.value) || pool.value < 1 || pool.value !== topic.heroNumber
+      || !["explicit-auto", "import-attribution"].includes(pool.basis)
+      || pool.quotedPhraseCount !== topic.phrases?.length) continue;
+    if (!byValue.has(pool.value)) byValue.set(pool.value, new Map());
+    rooms.set(topic.sourceRef, {
+      sourceRef: topic.sourceRef, value: pool.value, quotedPhraseCount: pool.quotedPhraseCount,
+      state: "unavailable", count: null, occurrences: [],
+    });
+  }
+  const values = [...byValue.keys()];
+  const size = 400;
+  for (let i = 0; i < values.length; i += 24) {
+    const batch = values.slice(i, i + 24);
+    let total = null;
+    const seen = new Set();
+    try {
+      do {
+        signal?.throwIfAborted();
+        let request = publicClient.from("gematria_words")
+          .select("id,phrase,ragil,is_verified,is_published,is_encrypted", { count: "exact" })
+          .eq("is_verified", true).eq("is_published", true)
+          .or("is_encrypted.is.null,is_encrypted.eq.false").in("ragil", batch)
+          .order("id").range(seen.size, seen.size + size - 1);
+        if (signal) request = request.abortSignal(signal);
+        const { data, error, count } = await request;
+        signal?.throwIfAborted();
+        if (error || !Number.isSafeInteger(count) || count < 0 || (total !== null && count !== total)
+          || !Array.isArray(data) || data.length > size || (!data.length && seen.size < count)) {
+          throw new Error("incomplete_dictionary");
+        }
+        total = count;
+        for (const row of data) {
+          const finding = (row.is_encrypted === false || row.is_encrypted === null)
+            && batch.includes(row.ragil) && numberLeadOrderRowToUniversalFinding(row);
+          if (!finding || seen.has(finding.source.sourceRef)) throw new Error("invalid_occurrence");
+          seen.add(finding.source.sourceRef);
+          byValue.get(row.ragil).set(finding.source.sourceRef, finding);
+        }
+      } while (seen.size < total);
+      if (seen.size !== total) throw new Error("dictionary_drift");
+      for (const room of rooms.values()) {
+        if (!batch.includes(room.value)) continue;
+        room.occurrences = Array.from(byValue.get(room.value).values());
+        room.count = room.occurrences.length;
+        room.state = "ready";
+      }
+    } catch (error) {
+      signal?.throwIfAborted();
+      if (error?.name === "AbortError") throw error;
+      // A partial page is neither a zero nor an exact count. Other batches can still open.
+    }
+  }
+  return rooms;
+}

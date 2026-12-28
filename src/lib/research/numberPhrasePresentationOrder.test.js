@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { makeUniversalFinding } from "./universalFinding.js";
 import {
   NUMBER_PHRASE_PRESENTATION_AUTHORITY,
+  readTopicNumberOccurrences2029,
   mergeNumberPhrasePresentationOrder,
 } from "./numberPhrasePresentationOrder.js";
 
@@ -105,4 +106,76 @@ test("future hierarchy edits reuse the same authority and deterministically chan
   assert.deepEqual(first.ranking.map((entry) => first.findings.find((finding) => finding.id === entry.finding_id).subject.label), ["ב", "א"]);
   assert.deepEqual(edited.ranking.map((entry) => edited.findings.find((finding) => finding.id === entry.finding_id).subject.label), ["א", "ב"]);
   assert.equal(first.findings.every((finding) => finding.evidence.facts[0].authority === NUMBER_PHRASE_PRESENTATION_AUTHORITY.ref), true);
+});
+
+function pool(value = 776, extra = {}) {
+  return { sourceRef: "topic_cards:" + value, withheld: false, heroNumber: value,
+    numberCollection: { value, basis: "explicit-auto", quotedPhraseCount: 0 }, phrases: [], ...extra };
+}
+
+function pageClient(pages) {
+  return {
+    calls: [],
+    from(table) {
+      const params = { table, filters: [] };
+      this.calls.push(params);
+      return {
+        select(fields, options) { Object.assign(params, { fields, options }); return this; },
+        eq(...args) { params.filters.push(args); return this; },
+        or(filter) { params.or = filter; return this; },
+        in(key, values) { params[key] = values; return this; },
+        order(key) { params.order = key; return this; },
+        range(start, end) { params.start = start; params.end = end; return pages.shift(); },
+      };
+    },
+  };
+}
+
+test("number rooms keep separate occurrences, quote counts and source identities across pages", async () => {
+  const rows = Array.from({length: 26}, (_, i) => row(String(i), "אותו נוסח", i));
+  const client = pageClient([{data: rows.slice(0, 20), count: 26}, {data: rows.slice(20), count: 26}]);
+  const rooms = await readTopicNumberOccurrences2029([pool(), pool(777), pool(776, {
+    sourceRef:"topic_cards:other", phrases:[{}], numberCollection:{basis:"import-attribution",value:776,quotedPhraseCount:1},
+  })], client);
+  const result = rooms.get("topic_cards:776");
+  assert.equal(result.count, 26);
+  assert.equal(result.state, "ready");
+  assert.equal(rooms.get("topic_cards:777").count, 0);
+  assert.equal(rooms.get("topic_cards:other").quotedPhraseCount, 1);
+  assert.equal(result.occurrences[25].source.sourceRef, "gematria_words:25");
+  assert.equal(result.occurrences[25], rooms.get("topic_cards:other").occurrences[25]);
+  assert.equal(result.occurrences[0].verification.engine_result, null);
+  assert.deepEqual(client.calls.map(q => q.start), [0,20]);
+  assert.deepEqual(client.calls[0].ragil, [776,777]);
+  assert.equal(client.calls[0].or, "is_encrypted.is.null,is_encrypted.eq.false");
+  assert.deepEqual(client.calls[0].filters, [["is_verified",true],["is_published",true]]);
+});
+
+test("withheld, wrong-anchor and non-collection topics never start a dictionary request", async () => {
+  const client = pageClient([]);
+  const result = await readTopicNumberOccurrences2029([null, {}, pool(776,{withheld:true}),
+    pool(776,{heroNumber:777}), pool(776,{sourceRef:"other:776"}), pool(776,{phrases:[{}]})], client);
+  assert.equal(result.size, 0);
+  assert.equal(client.calls.length, 0);
+});
+
+test("partial, changed, duplicate, encrypted or wrong-number replies never become exact counts", async () => {
+  const item = row("1","ביטוי",1);
+  for (const reply of [{error:true}, {data:[],count:2}, {data:[item],count:2}, {data:[],count:1},
+    ...[{ragil:999},{is_verified:false},{is_published:false},{is_encrypted:true},{is_encrypted:undefined},{is_encrypted:"false"}].map(patch=>({data:[{...item,id:"2",...patch}],count:2}))]) {
+    const rooms = await readTopicNumberOccurrences2029([pool()],pageClient([{data:[item],count:2},reply]));
+    const result = rooms.get("topic_cards:776");
+    assert.equal(result.state,"unavailable");
+    assert.equal(result.count,null);
+    assert.deepEqual(result.occurrences,[]);
+  }
+});
+
+test("an unavailable batch does not hide another batch and cancellation propagates", async () => {
+  const client = pageClient([{error:true},{data:[],count:0}]);
+  const rooms = await readTopicNumberOccurrences2029(Array.from({length:25},(_,i)=>pool(i+1)),client);
+  assert.equal(rooms.get("topic_cards:1").count,null);
+  assert.equal(rooms.get("topic_cards:25").count,0);
+  await assert.rejects(readTopicNumberOccurrences2029([pool()],client,{signal:AbortSignal.abort()}),{name:"AbortError"});
+  assert.equal(client.calls.length,2);
 });

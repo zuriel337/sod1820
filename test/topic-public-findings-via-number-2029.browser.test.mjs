@@ -20,7 +20,16 @@ const available = Boolean(playwright && vite && reactPlugin && executablePath &&
 
 function fixturePlugin() {
   const modules = {
+    // Keep the real search, routing, lazy reader, filters and source checks.
+    // Only unrelated network reads are empty in this fixture.
+    corpus: `export const WORLD_SOURCE_CORPORA=[{key:"sod-hashmal"}], searchCorpusContentPage=async()=>({items:[]});`,
+    election: `export const fetchElectionWorldContentProjection=async()=>({});`,
+    subjects: `export const fetchPublicSourceSubjectIndex=async()=>({cards:[],totals:{},available:{zvi:true}}),
+      searchPublicGroupSourcePage=async()=>({rows:[]}), groupPublicSourceMessages=()=>[],
+      canonicalSourceSubjectCards=()=>[],filterPublicSourceSubjects=rows=>rows,interleavePublicSubjectCards=rows=>rows;`,
+    shell: `export const use2029Shell=()=>({openNumber:s=>{window.__opened=s;}});`,
     context: `export const useResearch=()=>({context:{journey:{id:'fixture-path'}},
+      setResearchContext:patch=>{window.__selection=patch;},
       updateResearchContext:patch=>{window.__returnContext=patch;}});`,
     client: `
       export const isPersonOnly=()=>false;
@@ -49,9 +58,15 @@ function fixturePlugin() {
         const filters=[];let limit=0;
         const query={select(){return this;},eq(k,v){filters.push([k,v]);return this;},
           in(k,v){filters.push([k,v]);return this;},ilike(k,v){filters.push(['ilike',v]);return this;},order(){return this;},or(v){filters.push(['or',v]);return this;},
-          limit(v){limit=v;return this;},
+          limit(v){limit=v;return this;},range(){return this;},abortSignal(){return this;},
           async then(resolve,reject){
             window.__reads.push({role:'anon',table,filters,limit});
+            if(table==='gematria_words'){
+              if(window.__missing)return resolve({error:{message:'offline'},data:null});
+              const data=window.__zero?[]:['שמע ישראל','ביטוי נוסף'].map((phrase,i)=>({
+                id:'word'+i,phrase,ragil:1118,is_verified:true,is_published:true,is_encrypted:false}));
+              return resolve({count:data.length,error:null,data});
+            }
             if(window.__fail&&table==='world_contributor_research_v1')return resolve({error:{message:'offline'},data:null});
             const value=filters.find(([key])=>key==='value')?.[1];
             const cursor=filters.some(([key,value])=>key==='or'&&value.startsWith('created_at.lt.'));
@@ -71,15 +86,17 @@ function fixturePlugin() {
       import React from 'react';import {createRoot} from 'react-dom/client';
       import {BrowserRouter,Routes,Route,Link,useParams,useLocation} from 'react-router-dom';
       import TopicResearch from '/src/components/research/TopicNumberResearch2029.jsx';
-      import WorldPeople from '/src/components/research/WorldPeopleSources2029.jsx';
+      import Subjects from '/src/components/research/WorldPublicSourceSubjects2029.jsx';
+      import Findings from '/src/components/research/WorldZviApprovedFindings2029.jsx';
       import '/src/components/experience2029/sod2029.css';import '/src/pages/topic2029.css';
       window.__reads=[];window.__returnContext=null;
       function Topic(){const {slug}=useParams();return <main className="sod29-root surface-topic" style={{padding:12,maxWidth:1100,margin:'auto'}}>
         <h1>טופיק בדיקה</h1><TopicResearch key={slug} projection={{slug,title:'טופיק בדיקה',canonicalPath:'/topic/'+slug,
-          sourceRef:'topic_cards:fixture',numbers:slug==='empty'?[]:[1118,0,1,2,3,4,5,6],highlightNumbers:slug==='empty'?[]:[1118],withheld:slug==='hidden'}}/>
+          sourceRef:'topic_cards:fixture',numbers:slug==='empty'?[]:[1118,0,1,2,3,4,5,6],highlightNumbers:slug==='empty'?[]:[1118],withheld:slug==='hidden',
+          ...(['pool','hidden'].includes(slug)?{heroNumber:1118,phrases:[{}],numberCollection:{value:1118,basis:'explicit-auto',quotedPhraseCount:1}}:{})}}/>
         <Link to="/topic/second">טופיק אחר</Link></main>;}
       function World(){const location=useLocation();return new URLSearchParams(location.search).has('finding')?<h1>מקור או ממצא</h1>:
-        <main className="sod29-root" style={{padding:12,maxWidth:1100,margin:'auto'}}><WorldPeople index={{people:[],bySlug:{}}}/></main>;}
+        <main className="sod29-root" style={{padding:12,maxWidth:1100,margin:'auto'}}>{location.search.includes("manual=1") ? <Findings scope="all" query="ממצא בדיקה 8" /> : <Subjects/>}</main>;}
       createRoot(document.getElementById('root')).render(<BrowserRouter><Routes>
         <Route path="/topic/:slug" element={<Topic/>}/><Route path="/world" element={<World/>}/>
       </Routes></BrowserRouter>);
@@ -89,7 +106,11 @@ function fixturePlugin() {
     name: "topic-public-findings-fixture", enforce: "pre",
     resolveId(source) {
       if (source === "/__topic-findings-entry.jsx") return "\0topic-findings:entry.jsx";
+      if (source.endsWith("/worldPublicSourceSubjects2029.js")) return "\0topic-findings:subjects.jsx";
+      if (source.endsWith("/worldSourceCorpus.js")) return "\0topic-findings:corpus.jsx";
+      if (source.endsWith("/worldElectionContentProjection.js")) return "\0topic-findings:election.jsx";
       if (source.endsWith("/ResearchProvider.jsx")) return "\0topic-findings:context.jsx";
+      if (source.endsWith("/Sod2029Shell.jsx")) return "\0topic-findings:shell.jsx";
       if (source.endsWith("/researchViewMode.js")) return "\0topic-findings:client.jsx";
       return null;
     },
@@ -211,6 +232,47 @@ test("Topic number lens preserves public gates, pagination, new findings and exa
       await page.getByRole("heading", { name: "טופיק בדיקה", exact: true }).waitFor();
       assert.equal(await page.getByRole("region", { name: "ממצאים דרך המספר", exact: true }).count(), 0);
       assert.equal(await page.evaluate(() => window.__reads.length), 0);
+      await page.goto(origin + "/topic/pool?lens=source");
+      await panel.locator("summary").waitFor();
+      const dictionaryReads = () => page.evaluate(() => window.__reads.filter(r=>r.table==="gematria_words").length);
+      assert.equal(await dictionaryReads(),0);
+      await panel.locator("summary").click();
+      const word = panel.getByRole("button", {name:"בדוק את הביטוי ביטוי נוסף",exact:true});
+      await word.waitFor();
+      assert.equal(await dictionaryReads(),1);
+      assert.match(await panel.innerText(), /2 הופעות/);
+      assert.match(await panel.innerText(), /ציטוט אחד/);
+      await word.press("Enter");
+      const address = "/topic/pool?lens=source#topic-number-research-1118-word-word1";
+      await page.waitForURL(origin+address);
+      const [opened,selection]=await page.evaluate(()=>[window.__opened,window.__selection]);
+      assert.equal(opened.expression,"ביטוי נוסף");
+      assert.equal(opened.method,"רגיל");
+      assert.equal(opened.resultValue,1118);
+      assert.equal(selection.returnTo.href,address);
+      assert.equal(selection.selection.sourceRef,"gematria_words:word1");
+      assert.equal(selection.returnTo.selection.sourceRef,"topic_cards:fixture");
+      assert.equal(selection.journey.id,"fixture-path");
+      assert.equal(selection.returnTo.journey.id,"fixture-path");
+      await page.reload();
+      await word.waitFor();
+      await page.waitForFunction(()=>document.activeElement?.id.endsWith("-word-word1"));
+      assert.equal(page.url(),origin+address);
+      await panel.locator('[id$="word1-result"]').click();
+      await page.waitForURL(origin+address+"-result");
+      assert.equal(await page.evaluate(()=>window.__selection.selection.sourceRef),"gematria_words:word1");
+      await panel.locator("summary").click();
+      await page.waitForURL(origin + "/topic/pool?lens=source");
+      await page.evaluate(()=>{window.__missing=true;});
+      await panel.locator("summary").click();
+      await panel.getByText(/לא התקבלה ספירה מלאה/).waitFor();
+      assert.doesNotMatch(await panel.innerText(), /אין הופעות/);
+      await page.evaluate(()=>{window.__missing=false;window.__zero=true;});
+      await panel.locator("summary").click();
+      await page.waitForURL(origin + "/topic/pool?lens=source");
+      await panel.locator("summary").click();
+      await panel.getByText(/אין הופעות/).waitFor();
+      assert.equal(await word.count(),0);
       assert.deepEqual(external, []); assert.deepEqual(errors, []);
       await context.close();
     }
@@ -277,16 +339,24 @@ test("World all-source text discovery is explicit, public and preserves query on
         if (route.request().url().startsWith(origin + "/")) return route.continue();
         external.push(route.request().url()); return route.abort();
       });
-      await page.goto(origin + "/world?view=sources");
+      await page.goto(origin + "/world?view=sources&manual=1");
       const section = page.getByRole("region", { name: "ממצאים בכל המקורות", exact: true });
       await section.waitFor();
       assert.equal(await page.evaluate(() => window.__reads.length), 0);
-      const search = page.getByPlaceholder("שם, כותרת או מספר…", { exact: true });
+      const load = section.getByRole("button", { name: "פתיחת קטעים", exact: true });
+      await load.click();
+      const finding = section.getByRole("link", { name: "ממצא בדיקה 8", exact: true });
+      await finding.waitFor();
+      await page.goto(origin + "/world?view=sources");
+      const search = page.getByPlaceholder("חיפוש לפי נושא, מקור או מספר", { exact: true });
+      await search.waitFor();
+      await search.fill("מ");
+      await page.waitForTimeout(450);
+      assert.equal(await page.evaluate(() => window.__reads.length), 0, "one letter never scans the corpus");
       await search.fill("ממצא בדיקה 8");
       await page.waitForFunction(() => new URLSearchParams(location.search).get('q') === 'ממצא בדיקה 8');
-      assert.equal(await page.evaluate(() => window.__reads.length), 0, "typing never scans the corpus");
-      await section.getByRole("button", { name: "הצגת הממצאים המאושרים", exact: true }).click();
-      const finding = section.getByRole("link", { name: "ממצא בדיקה 8", exact: true });
+
+      // The canonical shared search opens the filtered reader after debounce.
       await finding.waitFor();
       assert.match(await section.innerText(), /כותב נוסף/);
       assert.equal(await section.getByRole("link", { name: "ממצא בדיקה 9", exact: true }).count(), 0);
@@ -295,7 +365,6 @@ test("World all-source text discovery is explicit, public and preserves query on
       assert.equal(await page.evaluate(() => history.state.usr.returnTo), returnTo);
       await page.goBack(); await search.waitFor();
       assert.equal(await search.inputValue(), "ממצא בדיקה 8");
-      await section.getByRole("button", { name: "הצגת הממצאים המאושרים", exact: true }).click();
       await finding.waitFor();
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
       assert.deepEqual(errors, []); assert.deepEqual(external, []);
