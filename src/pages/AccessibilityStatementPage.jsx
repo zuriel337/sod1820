@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
 import { applySeo, SITE_BRAND } from "../lib/seo.js";
+import "../components/experience2029/royal2029.css";
 import "./accessibilityStatement.css";
 
 // The accessibility statement (ZURIEL 28.12.2026, journal 4af9eb65). It says only what is known: what a visitor can turn on, what is checked, and what is
@@ -33,7 +34,7 @@ export default function AccessibilityStatementPage() {
         <li>ביטול שקיפות</li>
         <li>מצב קריאה</li>
       </ul>
-      {openPalace ? <button data-action-id="access.display" className="access-statement-act is-primary" type="button" onClick={openPalace}>פתיחת התאמות התצוגה</button> : null}
+      {openPalace ? <button data-action-id="access.display" className="r29-btn is-primary" type="button" onClick={openPalace}>פתיחת התאמות התצוגה</button> : null}
       <p>מי שהמכשיר שלו מוגדר להפחתת תנועה מקבל זאת גם כאן.</p>
     </section>
 
@@ -51,7 +52,7 @@ export default function AccessibilityStatementPage() {
     <section aria-labelledby="access-write">
       <h2 id="access-write">נתקלתם בקושי?</h2>
       <p>כתבו לנו באיזה דף הייתם, מה ניסיתם לעשות ובאיזה מכשיר או קורא מסך השתמשתם.</p>
-      <button data-action-id="access.write" className="access-statement-act" type="button" onClick={() => openIssueReport()}>פנייה בנושא נגישות</button>
+      <button data-action-id="access.write" className="r29-btn is-quiet" type="button" onClick={() => openIssueReport()}>פנייה בנושא נגישות</button>
     </section>
 
     <footer>עודכן ב־{UPDATED}</footer>
