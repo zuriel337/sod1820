@@ -37,7 +37,7 @@ for (const [name, foundation, release] of [["public", "false", "public-reading-2
     const CONTENT_SERIES_2029=[],AUTHORS={},POST_BACKGROUND_ASSETS_2029={};
     const startPostsCatalogViewportRestore2029=()=>({isRestoring:false,setReady(){},stop(){}});
     const trackPostsCatalogViewport2029=()=>()=>{},capturePostsCatalogDeparture2029=()=>{},rememberPostsCatalogViewport2029=()=>{},readPostsCatalogViewport2029=()=>null;
-    const applySeo=value=>globalThis.__postsSeo.seo.push(value),track=()=>{},postContentEntry2029=()=>null;
+    const SITE_NAME="סוד 1820",applySeo=value=>globalThis.__postsSeo.seo.push(value),track=()=>{},postContentEntry2029=()=>null;
     const humanContentTitle=value=>value,stripHtml=value=>value,bilingualDateLabel=value=>value;
     const NavigationIcon2029=()=>null,PostCategories2029=()=>null,PostFollowBox=()=>null,AdSlot=()=>null;
     const Sod2029Shell=({children})=>React.createElement(React.Fragment,null,children);

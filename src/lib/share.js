@@ -1,6 +1,8 @@
 // 🔗 לוגיקת-השיתוף הקנונית היחידה (canonical_ui_components_law).
 // רכיב ShareActions (ה-UI) וגם טריגרים חד-אייקוניים (Lightbox/QuickActions) משתמשים בזה —
 // כך יש מקום *אחד* לקישורי-הערוצים, ל-native ולהעתקה. שינוי כאן = בכל האתר.
+import { SITE_NAME } from "./seo.js";
+
 export const SHARE_SITE = "https://sod1820.co.il";
 
 const enc = encodeURIComponent;
@@ -11,7 +13,7 @@ export const waHref = (url, text = "") => {
 export const tgHref = (url, text = "") => `https://t.me/share/url?url=${enc(url)}&text=${enc(text)}`;
 export const fbHref = (url) => `https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`;
 export const xHref = (url, text = "") => `https://twitter.com/intent/tweet?url=${enc(url)}&text=${enc(text)}`;
-export const emailHref = (url, text = "") => `mailto:?subject=${enc(text || "SOD1820")}&body=${enc((text ? text + "\n" : "") + url)}`;
+export const emailHref = (url, text = "") => `mailto:?subject=${enc(text || SITE_NAME)}&body=${enc((text ? text + "\n" : "") + url)}`;
 
 // אייקוני-מותג (simple-icons) — מרונדרים בצבע לבן על רקע-המותג. מקור-אמת יחיד לשני הרכיבים.
 const SVG = {
@@ -92,7 +94,7 @@ export const shareImageFile = (file, { title = "", text = "", url = "" } = {}) =
 // 📲 שיתוף שמביא תנועה *לאתר* — משתף **קישור בלבד** (לעולם לא את קובץ-הווידאו!).
 // עיקרון (בקשת צוריאל 8.8.2026): השיתוף מכניס אנשים פנימה לצפות באתר, לא מפיץ את החומר החוצה.
 // הצופה רואה את הקישור (עם תמונת-תצוגה מ-/api/og) → לוחץ → מגיע לאתר. מחזיר 'link'/'copy'/null.
-export async function shareVideoToStory({ url, text = "", title = "אור הגאולה · סוד 1820" } = {}) {
+export async function shareVideoToStory({ url, text = "", title = `אור הגאולה · ${SITE_NAME}` } = {}) {
   try {
     if (typeof navigator !== "undefined" && navigator.share) {
       await navigator.share({ title, text: (text ? text + "\n\n" : "") + "לצפייה המלאה באתר 👇", url });
@@ -106,7 +108,7 @@ export async function shareVideoToStory({ url, text = "", title = "אור הגא
 // canonical points at this route). A previous page's title never labels this page's link (ZURIEL 18.11.2026).
 export function pageOwnShareTitle(location, doc = typeof document !== "undefined" ? document : null) {
   const own = String(doc?.title || "").trim();
-  if (!own || !location) return "SOD1820";
+  if (!own || !location) return SITE_NAME;
   try {
     const canonical = new URL(doc.querySelector('link[rel="canonical"]')?.href);
     const decode = (p) => { try { return decodeURIComponent(p).replace(/\/+$/, "") || "/"; } catch { return p; } };
@@ -114,7 +116,7 @@ export function pageOwnShareTitle(location, doc = typeof document !== "undefined
     const here = decode(location.pathname || "/"), there = decode(canonical.pathname);
     if (here === there || (slug(here) && slug(here) === slug(there))) return own;
   } catch { /* no canonical yet */ }
-  return "SOD1820";
+  return SITE_NAME;
 }
 
 // ── Finding share (ZURIEL 18.11.2026) ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -152,7 +154,7 @@ export function findingShareMessage({ kind = "calc", expression = "", value = nu
   const expr = clean(expression);
   const m = clean(method);
   const eq = expr && isValue(value) ? `${expr} = ${Number(value)}` : expr;
-  if (kind === "number" && !expr) return `${number} · דף המספר בסוד 1820. ${FINDING_HOOK.number}`;
+  if (kind === "number" && !expr) return `${number} · דף המספר באתר ${SITE_NAME}. ${FINDING_HOOK.number}`;
   if (kind === "number") return `${eq}${m ? ` ב${m}` : ""} · דף המספר ${number}. ${FINDING_HOOK.number}`;
   return `${eq}${m ? ` ב${m}` : ""}. ${FINDING_HOOK[kind] || FINDING_HOOK.calc}`;
 }

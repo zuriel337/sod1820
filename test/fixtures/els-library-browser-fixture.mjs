@@ -104,7 +104,7 @@ export function libraryFixturePlugin() {
         React.createElement('button',{onClick:()=>onSearchStart?.('regular',{term:query},'user')},'חיפוש לדוגמה'),
         React.createElement('button',{onClick:onSaved},'שמירה לדוגמה'));}`,
     'MaintenanceLock.jsx': `export const useFeatureState=()=>({loading:false,blocked:false});`,
-    'seo.js': `export const applySeo=()=>{};`,
+    'seo.js': `export const applySeo=()=>{},SITE_NAME='סוד 1820',SITE_BRAND='סוד 1820 כי לה׳ המלוכה';`,
   };
   return {
     name: 'els-library-browser-fixture', enforce: 'pre',

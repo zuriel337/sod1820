@@ -870,7 +870,7 @@ function SystemFrame2029Body({
     navigate(activeUnitScope.href, { state: { puWhole: true } });
     requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "instant" }));
   };
-  const currentLabel = title || context?.subject?.label || "SOD1820";
+  const currentLabel = title || context?.subject?.label || "סוד 1820";
   const locale = context?.locale || "he";
   const direction = directionForLocale(locale);
   const experience = useMemo(() => resolveExperienceContext({
@@ -1613,7 +1613,7 @@ function SystemFrame2029Body({
           {!narrow && <DiscoveryGateMark2029 open={!sidebarCollapsed} />}
         </button>
 
-        <aside id="sod29-desktop-navigation" className="sod29-sidebar" aria-label="ניווט SOD1820" data-rail-state={railPeek ? "peek" : sidebarCollapsed ? "slim" : "open"}
+        <aside id="sod29-desktop-navigation" className="sod29-sidebar" aria-label="ניווט באתר סוד 1820" data-rail-state={railPeek ? "peek" : sidebarCollapsed ? "slim" : "open"}
           onMouseEnter={() => peekRail(true, 180)} onMouseLeave={() => peekRail(false, 260)} onFocus={() => peekRail(true, 0)}
           onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) peekRail(false, 0); }} onKeyDown={(event) => { if (event.key === "Escape") peekRail(false, 0); }}>
           {(surface !== "home" || (!narrow && railReady)) && <>
@@ -1641,14 +1641,14 @@ function SystemFrame2029Body({
                 {narrow && (royalShell ? <GateMark/> : <DiscoveryGateMark2029 open={navOpen} />)}
               </button>
               <div className="sod29-orientation" data-rs-identity={motion.identity} aria-label="איפה אני" title={title || BRAND_LOCKUP_2029.alt}>
-                <span>SOD1820</span><i>/</i><b dir={royalShell ? "auto" : undefined}>{window.__sodPlace?.[location.pathname] || { number: "דף המספר", post: "הפוסטים" }[surface] || title || BRAND_LOCKUP_2029.alt}</b>
+                <span>{experience.brand.identity}</span><i>/</i><b dir={royalShell ? "auto" : undefined}>{window.__sodPlace?.[location.pathname] || { number: "דף המספר", post: "הפוסטים" }[surface] || title || BRAND_LOCKUP_2029.alt}</b>
                 {pageContext?.subject ? <span className="sod29-orientation-context"><i>/</i><span className="sod29-context-name">{contextDisplayTitle(pageContext) || "ההקשר הנוכחי"}</span></span> : null}
                 {activeUnitScope ? <span className="sod29-orientation-unit" data-active-unit={activeUnitScope.id}><i>/</i><span className="sod29-orientation-unit-name">{activeUnitScope.label}</span>
                   <button type="button" className="sod29-orientation-back" onClick={backToPostScope} aria-label="חזרה להיקף הפוסט כולו"><NavigationIcon2029 name="back" size={18} /> כל הפוסט</button></span> : null}
               </div>
               <i className="sod29-header-rail" aria-hidden="true" />
             </div>
-            <Link to="/2029" state={{ sodEntryArrival: "internal" }} ref={motion.seal} className="sod29-header-crown" onClick={() => preserveReturnFor("/2029")} aria-label="SOD1820 · בית">
+            <Link to="/2029" state={{ sodEntryArrival: "internal" }} ref={motion.seal} className="sod29-header-crown" onClick={() => preserveReturnFor("/2029")} aria-label="סוד 1820 כי לה׳ המלוכה · בית">
               <svg className="sod29-crown-dip" viewBox="0 0 320 64" preserveAspectRatio="none" aria-hidden="true" focusable="false">
                 <path className="dip-line" d="M0 0C44 0 70 62 160 62S276 0 320 0" />
               </svg>
@@ -1742,11 +1742,11 @@ function SystemFrame2029Body({
             ref={navRef}
             role="dialog"
             aria-modal="true"
-            aria-label="ניווט SOD1820"
+            aria-label="ניווט באתר סוד 1820"
             tabIndex={-1}
           >
             <div className="sod29-mobile-drawer-head">
-              <div className="sod29-mobile-drawer-identity"><small>{royalShell ? '✧' : 'SOD1820'}</small><strong>{royalShell ? 'שערי הממלכה' : title || BRAND_LOCKUP_2029.alt}</strong></div>
+              <div className="sod29-mobile-drawer-identity"><small>{royalShell ? '✧' : experience.brand.identity}</small><strong>{royalShell ? 'שערי הממלכה' : title || BRAND_LOCKUP_2029.alt}</strong></div>
               <button className="sod29-mobile-close" data-autofocus type="button" onClick={() => closeMobileNav(true)} aria-label="סגור ניווט">
                 <span aria-hidden="true">{royalShell ? <NavigationIcon2029 name="back"/> : "×"}</span>
               </button>
