@@ -1,6 +1,7 @@
 // 337 · התובנה אחרי האישור, בפריוויו: הטיקר, הזרם, הציר והעץ, כל אחד ברכיב האמיתי שלו, זה אחרי זה. אותה רשומה בכולם.
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import WaitingLine from "../WaitingLine.jsx";
 import DiscoveryTicker2029 from "../experience2029/DiscoveryTicker2029.jsx";
 import { SystemFeedContext2029 } from "../experience2029/systemFeedContext2029.js";
 import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
@@ -41,7 +42,7 @@ export default function InsightLife2029({ draft, go, reset, leave, own }) {
       <InsightSaid2029 doc={doc} by={draft.from?.credit || "דבר המערכת"} />
       <p className="in29-doors"><button type="button" onClick={leave}>לזרם, על העץ של העולם</button></p></section>
     <section className="in29-place" aria-labelledby="in29-at-axis"><h3 id="in29-at-axis">בציר ההתגלות</h3>
-      <div className="in29-near">{near ? <RevelationAxis2029 docs={[doc, ...near]} here={doc.id} /> : <p className="in29-quiet" role="status">קורא את התיעודים שלידה…</p>}</div>
+      <div className="in29-near">{near ? <RevelationAxis2029 docs={[doc, ...near]} here={doc.id} /> : <WaitingLine className="in29-quiet">קורא את התיעודים שלידה…</WaitingLine>}</div>
       <p className="in29-doors"><Link to="/world?room=time&axis=1">לציר כולו</Link></p></section>
     <section className="in29-place in29-place-tree" aria-labelledby="in29-at-tree"><h3 id="in29-at-tree">בעץ האחד</h3>
       <InsightTree2029 doc={doc} more={() => go("layer")} /></section>

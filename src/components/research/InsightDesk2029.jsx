@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import HumanDateInput from "../HumanDateInput.jsx";
+import WaitingLine from "../WaitingLine.jsx";
 import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
 import { TICKER_WINDOWS_2029, headlineChoices2029, insightNumbers2029, insightSums2029, insightWording2029 } from "../../lib/research/insight2029.js";
@@ -42,7 +43,7 @@ function Words({ draft, keep, word, go }) {
     <p className="in29-doors"><button type="button" onClick={() => setWriting(!writing)}>{writing ? "סיום הכתיבה" : "כתיבת תובנה אחרת"}</button>
       {!own && given.original && <button type="button" onClick={() => { setWriting(false); keep({ ...START, original: given.original, from: null }); }}>חזרה לתובנה שנמסרה</button>}
       {messages === undefined && <button type="button" onClick={ask}>המשך מהודעה שכבר הגיעה</button>}</p>
-    {messages === null && <p className="in29-quiet" role="status">קורא את ההודעות שכבר התפרסמו…</p>}
+    {messages === null && <WaitingLine className="in29-quiet">קורא את ההודעות שכבר התפרסמו…</WaitingLine>}
     {messages && (messages.length ? <div className="in29-from"><h4>הודעות בלי תמונה, עם גימטריה כתובה</h4>
       {messages.map((one) => <button key={one.id} type="button" onClick={() => { keep({ ...START, original: one.text, from: { id: one.id, source: one.source.label, credit: one.credit, at: one.arrived } }); setMessages(undefined); setWriting(false); }}>
         <b dir="ltr">{one.values[0]}</b><span>{one.text.split("\n").find((line) => line.trim())}</span><small>{one.source.label}</small></button>)}
@@ -106,7 +107,7 @@ function Where({ draft, keep, word, go }) {
 export default function InsightDesk2029(props) {
   const [ready, setReady] = useState(false);
   useEffect(() => { let alive = true; openInsightCase2029().then(() => { if (alive) setReady(true); }); return () => { alive = false; }; }, []);
-  return ready ? <Desk {...props} /> : <section className="in29" aria-busy="true"><p className="in29-quiet" role="status">פותח את התובנה…</p></section>;
+  return ready ? <Desk {...props} /> : <section className="in29" aria-busy="true"><WaitingLine className="in29-quiet">פותח את התובנה…</WaitingLine></section>;
 }
 
 function Desk({ step, go, leave }) {

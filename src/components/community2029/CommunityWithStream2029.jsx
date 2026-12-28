@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Sod2029Shell from "../experience2029/Sod2029Shell.jsx";
 import Icon from "../experience2029/NavigationIcon2029.jsx";
+import WaitingLine from "../WaitingLine.jsx";
 import { GROUP_REVIEW_ENTRY, groupReviewLocation } from "../../lib/community/communityStreamLocation2029.js";
 import { communityStreamStyle as style } from "./communityStreamStyle2029.js";
 import "../experience2029/royal2029.css";
@@ -47,7 +48,7 @@ export default function CommunityWithStream({Chat}) {
     </React.Activity>}
     {(seen || groups) && <React.Activity mode={groups ? "visible" : "hidden"}>
       <Sod2029Shell surface="community" title="קהילה" introVariant="none" pageOwnsEmblem>
-        <React.Suspense fallback={<p role="status">טוען את קהילת הרמז…</p>}>
+        <React.Suspense fallback={<WaitingLine>טוען את קהילת הרמז…</WaitingLine>}>
           <Stream hash={streamHash} pathname={pathname} chatHref={lastChat.current}/>
         </React.Suspense>
       </Sod2029Shell>
