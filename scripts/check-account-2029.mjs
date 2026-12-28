@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
+import { METHODS } from '../src/lib/gematria.js';
 import { requireProductionRun } from './lib/productionApproval.mjs';
 import { reportMeasurement } from './lib/site-check-context-2029.mjs';
 import { SAVED_FINDING, SAVED_POST, accountDoor, openAccountContext } from './lib/account-acceptance-context-2029.mjs';
@@ -15,6 +16,7 @@ const SESSION = 'sb-linswmnnkjxvweumprav-auth-token';
 export const ACCOUNT_ADDRESS = /^[a-z0-9.-]+@acceptance\.sod1820\.invalid$/;
 const JOURNEY = { path: '/number/631', label: /631/ };
 const CIPHER_WORD = 'אליהו';
+const OTHER_METHOD = 'מסתתר';
 
 // `source`: the exact commit that was released, when it is known. `send`: how a question reaches the server without the site in between.
 export async function runAccountAcceptance({ browser, devices, account, source = '', origin = 'https://sod1820.co.il', contextOptions = {}, print = console.log, send = fetch, timeout = 30_000 }) {
@@ -184,6 +186,28 @@ export async function runAccountAcceptance({ browser, devices, account, source =
       await phone.page.waitForFunction(() => document.querySelector('.sod29-calcpro-side [data-save-action=save]')?.getAttribute('aria-pressed') === 'true', null, { timeout });
       const again = savedFindings(await read(who))[0];
       assert.equal(factsOf(again).findingId, finding.id, 'another finding was opened');
+    });
+
+    // One finding in the whole palace (foundation 3): what was kept in the calculator is known as kept in the other rooms. Reading only: nothing is
+    // saved. The same word in another method is another finding, so it must not be marked.
+    if (phoneIn && finding) await step('the number page and the Hall know the saved finding, and not another method of the word', async () => {
+      const { expression, method } = SAVED_FINDING;
+      const number = key => `/number/${METHODS.find(one => one.key === key).fn(expression)}?${new URLSearchParams({ focus: expression, method: key })}`;
+      for (const [room, path, row, kept] of [
+        ['the number page', number(method), '.research337', true],
+        ['the Hall', `/heichal?${new URLSearchParams({ lab: 'methods', v: 'one', q: expression })}`, '.hall-keep', true],
+        ['another method', number(OTHER_METHOD), '.research337', false],
+      ]) {
+        const button = `${row} [data-save-action=save]`;
+        await go(phone, path);
+        await phone.page.locator(button).first().waitFor().catch(() => { throw new Error(`${room} offers no saving`); });
+        await personalPanel(phone);
+        // The saved list is on the screen, so the row had the account's answer.
+        await phone.page.locator('[data-workspace-section="research"] .sod29-workspace-follow-open').filter({ hasText: expression }).filter({ visible: true }).first().waitFor();
+        const marked = await phone.page.waitForFunction(at => document.querySelector(at)?.getAttribute('aria-pressed') === 'true', button, { timeout: kept ? timeout : 2000 }).then(() => true, () => false);
+        assert.equal(marked, kept, kept ? `${room} does not know the saved finding` : `${room} was marked as saved`);
+      }
+      assert.deepEqual(savedFindings(await read(who)).map(row => factsOf(row).findingId), [finding.id], 'looking changed what is saved');
     });
 
     // ── a journey: kept once, continued from the other device ──
