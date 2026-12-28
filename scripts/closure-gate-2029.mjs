@@ -26,7 +26,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, normalize, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { PLAN_FILE, planNotice } from "./lib/planFoundations2029.mjs";
+import { GUIDANCE, PLAN_FILE, guidanceNotice, planNotice } from "./lib/planFoundations2029.mjs";
 
 export const REPO = "zuriel337/sod1820";
 export const ABSORBED_HINT_PCT = 95;   // an indication that asks for review; never proof of replacement
@@ -930,9 +930,13 @@ function planReminder() {
   for (const ref of [`origin/main:${PLAN_FILE}`, `HEAD:${PLAN_FILE}`]) { try { const lines = planNotice(run("git", ["show", ref])); if (lines.length) return lines; } catch { /* not here: nothing to remind */ } }
   return [];
 }
+// What main changed in the instructions since this branch left it: `HEAD...origin/main` starts at their common point, so the branch's own edits do not count.
+function guidanceReminder() {
+  try { return guidanceNotice(run("git", ["diff", "--name-only", "HEAD...origin/main", "--", ...GUIDANCE]).split("\n").filter(Boolean)); } catch { return []; }
+}
 function printBoard(e) {
   console.log(`שער סגירה · main ${e.main} · ייצור ${e.production?.sha?.slice(0, 9) || "לא נקרא"}${e.production ? (e.production.verified ? " (קנרית עברה)" : " (קנרית לא אומתה)") : ""} · ${e.items.length} פריטי עבודה · יומן: ${e.worklogOk ? "נקרא" : "לא נקרא (COORDINATION_UNVERIFIED)"}`);
-  for (const line of planReminder()) console.log(line);
+  for (const line of [...guidanceReminder(), ...planReminder()]) console.log(line);
   if (e.freeze.active) console.log(`הקפאה פעילה מ־${e.freeze.since}: אין פתיחת עבודה חדשה שאינה חיונית.`);
   for (const k of Object.keys(CLASSES)) {
     const list = e.items.filter(i => i.cls === k); if (!list.length) continue;
