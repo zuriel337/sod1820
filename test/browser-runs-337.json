@@ -29,6 +29,7 @@
   "test/personal-save-indicator-2029.browser.mjs",
   "test/post-comment-transport-2029.browser.mjs",
   "test/post-contrast-gradient-letters-337.browser.test.mjs",
+  "test/post-open-scroll-337.browser.mjs",
   "test/public-cipher-reader-classic-2029.browser.mjs",
   "test/release-visual-egress-guard.browser.mjs",
   "test/sefer-yetzirah-boundaries-learning-2029.browser.test.mjs",
