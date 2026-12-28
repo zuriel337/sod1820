@@ -1,5 +1,5 @@
 /* The latest updates of the Home: open on the ground of the room, hung on one golden thread that runs from now back to the last visit. No boxes. */
-.hs337{--hs-high:612px;--hs-gold:var(--q-key,var(--s29-brand-gold));--hs-ink:var(--q-fg,var(--s29-text));--hs-soft:var(--q-soft,var(--s29-text-muted));
+.hs337{--hs-high:716px;--hs-gold:var(--q-key,var(--s29-brand-gold));--hs-ink:var(--q-fg,var(--s29-text));--hs-soft:var(--q-soft,var(--s29-text-muted));
  display:flex;flex-direction:column;box-sizing:border-box;min-block-size:var(--hs-high);padding:16px 6px 8px;color:var(--hs-ink)}
 .hs337:not([aria-busy=true]):not(:has(.hs337-lead)){min-block-size:0}
 .hs337[aria-busy=true]{block-size:var(--hs-high);overflow:hidden}
@@ -20,12 +20,21 @@
 .hs337-path strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;font-size:16px;line-height:1.4;font-weight:500;color:var(--hs-ink)}
 .hs337-path strong b{font-size:19px;font-weight:650;color:var(--hs-gold)}
 .hs337-path small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;line-height:1.45;color:var(--hs-soft)}
-.hs337-path .hs337-lead{min-block-size:146px;margin-block-end:8px}
+.hs337-path .hs337-lead{min-block-size:138px;margin-block-end:6px}
 .hs337-path .hs337-lead a{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:18px;padding:0 0 10px;min-block-size:138px}
 .hs337-path .hs337-lead a>span:last-child{grid-column:-2/-1}
 .hs337-path .hs337-lead a>span:only-child{grid-column:1/-1}
 .hs337-path .hs337-lead small{white-space:normal;color:var(--hs-gold)}
 .hs337-path .hs337-lead strong{-webkit-line-clamp:5;margin-block-start:4px;font-size:clamp(18px,2.9vw,27px);line-height:1.32;font-weight:600;text-wrap:pretty}
+/* The discovery beyond the follows: a smaller light of its own, so it is met and does not compete with what leads. */
+.hs337-path h3{margin:0 0 6px;font-size:14px;line-height:1.4;font-weight:600;color:var(--hs-gold)}
+.hs337-path .hs337-beyond{min-block-size:96px;margin-block-end:4px}
+.hs337-path .hs337-beyond::before{inset-inline-start:-29px;inline-size:12px;block-size:12px;background:var(--q-base,var(--s29-surface));box-shadow:0 0 0 2px var(--hs-gold),0 0 14px 2px color-mix(in srgb,var(--hs-gold) 40%,transparent)}
+.hs337-path .hs337-beyond a{min-block-size:88px;padding:0 0 6px;gap:14px}
+.hs337-path .hs337-beyond strong{-webkit-line-clamp:2;margin-block-start:2px;font-size:17px}
+.hs337-beyond .hs337-pic{inline-size:clamp(84px,24vw,132px);block-size:84px}
+.hs337-why{display:block;margin-block-start:5px;font-size:14px;line-height:1.45;color:var(--hs-ink)}
+.hs337-why b{font-size:1.25em;font-weight:650;color:var(--hs-gold)}
 /* The picture whole, with light behind it instead of a frame. */
 .hs337-pic{position:relative;display:grid;place-items:center;inline-size:clamp(116px,34vw,236px);block-size:clamp(116px,18vw,132px);isolation:isolate}
 .hs337-pic::before{content:"";position:absolute;z-index:-1;inset:-14px;background:radial-gradient(closest-side,color-mix(in srgb,var(--q-glow,var(--s29-brand-gold)) 70%,transparent),transparent)}
@@ -35,7 +44,8 @@
 .hs337-all{margin-block-start:10px!important}
 .hs337>button{align-self:center;min-block-size:44px;margin:4px 0 0;padding:0 18px;border:0;background:none;font:600 15px/1 inherit;font-family:inherit;color:var(--hs-gold);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px;cursor:pointer}
 .hs337 :is(a,button):focus-visible{outline:2px solid var(--hs-gold);outline-offset:3px;border-radius:4px}
-@media (min-width:700px){.hs337{--hs-high:566px}}
+@media (min-width:700px){.hs337{--hs-high:636px}}
+@media (max-width:359px){.hs337{--hs-high:838px}}
 @media (hover:hover){.hs337-path :is(a,button):hover strong{color:var(--hs-gold)}}
 @media (prefers-reduced-motion:no-preference){
  .hs337[data-news] .hs337-path::before{animation:hs337-draw .9s cubic-bezier(.2,.7,.2,1)}

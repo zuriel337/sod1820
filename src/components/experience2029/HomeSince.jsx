@@ -3,20 +3,50 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { SystemFeedContext2029 } from "./systemFeedContext2029.js";
-import { groupNews, homeNews, keepVisit, kindName, kindWords, readVisit } from "../../lib/homeSince.js";
+import { awakeOf, followedAs, groupNews, homeNews, keepVisit, kindName, kindWords, plain, readVisit } from "../../lib/homeSince.js";
+import { useAuth } from "../../lib/AuthContext.jsx";
+import { isAnon, onAnonChange } from "../../lib/privacy.js";
+import { getVisitorId } from "../../lib/visitorId.js";
 import { recordTimeLabel } from "../../lib/relativeTime2029.js";
 import WaitingLine from "../WaitingLine.jsx";
 import "./homeSince.css";
 
 const ago = at => recordTimeLabel(new Date(at).toISOString(), "relative");
 const he = n => Number(n).toLocaleString("he-IL");
+const FOLLOWS_WAIT = 1500;
 
-function Go({ model, updates, children, ...rest }) {
-  const see = () => updates?.see?.(model.row), to = model.href;
+/** The follows of whoever is here, from the one shared read of the follow engine. null = not known yet. A first visit and private research ask nothing,
+    and an answer that is late or failed leaves the general news: the list never changes its order under a reader. */
+function useFollows(userId, ask, ready) {
+  const [topics, setTopics] = useState(ask ? null : []);
+  useEffect(() => {
+    if (!ask) return undefined;
+    let live = true;
+    const settle = list => { if (live) setTopics(was => was ?? (Array.isArray(list) ? list : [])); };
+    import("./postFollowShared2029.js").then(m => m.sharedFollowIO.read(userId ? { userId } : { visitorId: getVisitorId() })).then(prefs => settle(prefs?.topics), () => settle([]));
+    return () => { live = false; };
+  }, [ask, userId]);
+  useEffect(() => {
+    if (!ready || topics) return undefined;
+    const id = setTimeout(() => setTopics(was => was ?? []), FOLLOWS_WAIT);
+    return () => clearTimeout(id);
+  }, [ready, topics]);
+  return topics;
+}
+
+function Go({ x, updates, children, ...rest }) {
+  const see = () => updates?.see?.(x.model.row), to = x.href || x.model.href;
   return /^[/#]/.test(to || "") ? <Link to={to} onClick={see} {...rest}>{children}</Link> : <a href={to} onClick={see} {...rest}>{children}</a>;
 }
-const Row = ({ x, updates }) => <li data-home-update-item={x.model.id}>
-  <Go model={x.model} updates={updates}><strong>{x.model.title}</strong><small>{kindName(x.kind)} · <time dateTime={x.at}>{ago(x.at)}</time></small></Go></li>;
+const Row = ({ x, updates }) => <li data-home-update-item={x.model.id} data-mine={x.follow ? "" : undefined}>
+  <Go x={x} updates={updates}><strong>{x.model.title}</strong><small>{kindName(x.kind)}{x.follow ? ` · במעקב: ${x.follow}` : ""} · <time dateTime={x.at}>{ago(x.at)}</time></small></Go></li>;
+
+/** Why this one is here: a follow of the reader, what was added, or a number that woke up in reality. No reason, no words. */
+function Why({ x }) {
+  const said = x.follow ? `כי בחרת לעקוב אחרי ${x.follow}` : null, added = x.added ? `מה נוסף: ${x.added}` : null;
+  const woke = x.proof ? <>המספר <b>{x.proof.n}</b> תועד ב־{he(x.proof.days)} ימים שונים ב־{x.proof.span} הימים האחרונים</> : null;
+  return said || added || woke ? <span className="hs337-why">{said}{said && (added || woke) ? <br /> : null}{added || woke}</span> : null;
+}
 
 /** Several of one kind are one line. It opens in its place, and nothing is dropped. */
 function Together({ line, updates }) {
@@ -35,15 +65,25 @@ function Said({ news }) {
   return news.mode === "seen" ? "אין חידוש באתר מאז הביקור האחרון" : "האחרונים שעלו לאתר";
 }
 
-export default function HomeSince({ models, loading, leadMedia }) {
-  const updates = useContext(SystemFeedContext2029);
-  const [visit] = useState(readVisit), [groups, setGroups] = useState(null), [all, setAll] = useState(false);
+/** One reader at a time: another account, a sign-out or private research begins from nothing, so nothing of the one before is ever drawn. */
+export default function HomeSince(props) {
+  const { user, loading } = useAuth(), [hidden, setHidden] = useState(isAnon);
+  useEffect(() => onAnonChange(setHidden), []);
+  return <News key={loading ? "" : hidden ? "private" : user?.id || "guest"} {...props} loading={props.loading || loading} userId={user?.id || null} hidden={hidden} known={!loading} />;
+}
+
+function News({ models: every, pictures, loading: reading, leadMedia, userId, hidden, known }) {
+  const updates = useContext(SystemFeedContext2029), keeps = known && !hidden;
+  const [visit] = useState(() => keeps ? readVisit(userId) : { since: null }), [groups, setGroups] = useState(null), [all, setAll] = useState(false);
+  const topics = useFollows(userId, keeps && Boolean(userId || visit.known), !reading), loading = reading || !topics;
   useEffect(() => {
-    const keep = () => { if (document.visibilityState !== "visible") keepVisit(visit); };
-    keepVisit(visit); document.addEventListener("visibilitychange", keep);
-    return () => { document.removeEventListener("visibilitychange", keep); keepVisit(visit); };
-  }, [visit]);
-  const news = useMemo(() => (loading ? null : homeNews(models, visit.since)), [loading, models, visit]);
+    if (!keeps) return undefined;
+    const keep = () => { if (document.visibilityState !== "visible") keepVisit(visit, userId); };
+    keepVisit(visit, userId); document.addEventListener("visibilitychange", keep);
+    return () => { document.removeEventListener("visibilitychange", keep); keepVisit(visit, userId); };
+  }, [visit, keeps, userId]);
+  const models = useMemo(() => topics ? every.map(model => ({ ...model, follow: followedAs(topics, model.subjects) })).filter(model => !model.shelf || model.follow) : [], [every, topics]);
+  const news = useMemo(() => (loading ? null : homeNews(models, { since: visit.since, awake: awakeOf(pictures) })), [loading, models, pictures, visit]);
   // The groups come after the site's own news are on the screen, from the reader «עכשיו» already uses. Their line has its place, so nothing moves.
   const ready = Boolean(news?.lead);
   useEffect(() => {
@@ -53,23 +93,27 @@ export default function HomeSince({ models, loading, leadMedia }) {
     const idle = typeof requestIdleCallback === "function", id = idle ? requestIdleCallback(read, { timeout: 3000 }) : setTimeout(read, 1200);
     return () => { live = false; if (idle) cancelIdleCallback(id); else clearTimeout(id); };
   }, [ready]);
-  const talk = news ? groupNews(groups, news.mode === "seen" ? news.since : news.from) : null, lead = news?.lead;
+  const talk = news ? groupNews(groups, news.mode === "seen" ? news.since : news.from) : null, lead = news?.lead, beyond = news?.beyond;
   // What the thread already tells is not told again in the open list.
-  const told = new Set(news ? [lead, ...news.lines.flatMap(line => line.items)].filter(Boolean).map(x => x.model.id) : []), rest = news ? models.filter(model => !told.has(model.id)) : [];
+  const told = new Set(news ? [lead, beyond, ...[...news.lines, ...news.earlier].flatMap(line => line.items)].filter(Boolean).map(x => x.model.id) : []), rest = news ? models.filter(model => !told.has(model.id)).map(plain).sort((a, b) => Date.parse(b.at) - Date.parse(a.at)) : [];
+  const Big = ({ x, name }) => <div className={name} data-home-update-lead={x === lead ? x.model.id : undefined} data-home-update-item={x.model.id} data-mine={x.follow ? "" : undefined}>
+    <Go x={x} updates={updates}>
+      {x.model.thumb && leadMedia ? <span className="hs337-pic">{leadMedia(x.model)}</span> : null}
+      <span><small>{kindWords(x.kind)} · <time dateTime={x.at}>{ago(x.at)}</time></small><strong>{x.model.title}</strong><Why x={x} /></span></Go>
+  </div>;
+  const lines = list => list.map(line => line.items.length === 1 ? <Row key={line.kind} x={line.items[0]} updates={updates} /> : <Together key={line.kind} line={line} updates={updates} />);
   return <section className="hs337" aria-labelledby="hs337-title" aria-busy={loading} data-home-top-updates="live" data-news={news?.mode}>
     <h2 id="hs337-title">עדכונים אחרונים</h2>
     {loading ? <WaitingLine className="hs337-said">בודק מה התחדש מאז הביקור האחרון…</WaitingLine>
       : <p className="hs337-said" role="status">{lead ? <Said news={news} /> : updates?.error || updates?.siteUpdateSources?.error ? "העדכונים לא נטענו כרגע." : "אין כרגע עדכונים זמינים."}</p>}
     {loading ? <div className="hs337-path" aria-hidden="true" /> : lead ? <div className="hs337-path">
-      <div className="hs337-lead" data-home-update-lead={lead.model.id} data-home-update-item={lead.model.id}>
-        <Go model={lead.model} updates={updates}>
-          {lead.model.thumb && leadMedia ? <span className="hs337-pic">{leadMedia(lead.model)}</span> : null}
-          <span><small>{kindWords(lead.kind)} · <time dateTime={lead.at}>{ago(lead.at)}</time></small><strong>{lead.model.title}</strong></span></Go>
-      </div>
-      <ul>{news.lines.map(line => line.items.length === 1 ? <Row key={line.kind} x={line.items[0]} updates={updates} /> : <Together key={line.kind} line={line} updates={updates} />)}
+      {Big({ x: lead, name: "hs337-lead" })}
+      {beyond ? <>{lead.follow ? <h3>גילוי מחוץ למעקב שלך</h3> : <h3>גילוי מהמציאות</h3>}{Big({ x: beyond, name: "hs337-lead hs337-beyond" })}</> : null}
+      <ul>{lines(news.lines)}
         {talk ? <li data-together="groups"><Link to="/community"><strong><b>{he(talk.count)}{talk.more ? "+" : ""}</b> {talk.count === 1 ? "הודעה" : "הודעות"} בקבוצות המחקר</strong><small>{talk.names.join(" · ")}</small></Link></li> : null}</ul>
-      {all ? <ul className="hs337-all" aria-label="עדכונים קודמים">{rest.map(model => <Row key={model.id} x={{ model, at: model.at, kind: model.row?.edited || model.updated ? "edited" : model.item.sourceKind }} updates={updates} />)}</ul> : null}
-      {news.since && news.mode === "since" ? <p className="hs337-end">הביקור הקודם · {ago(news.since)}</p> : null}
+      {news.earlier.length ? <><h3>עוד מהשבוע</h3><ul>{lines(news.earlier)}</ul></> : null}
+      {all ? <ul className="hs337-all" aria-label="עדכונים קודמים">{rest.map(x => <Row key={x.model.id} x={{ ...x, follow: x.model.follow }} updates={updates} />)}</ul> : null}
+      {hidden ? <p className="hs337-end">מחקר פרטי · בלי מעקבים ובלי זיכרון ביקור</p> : news.since && news.mode === "since" ? <p className="hs337-end">הביקור הקודם · {recordTimeLabel(new Date(news.since).toISOString())}</p> : null}
     </div> : null}
     {rest.length ? <button type="button" data-action-id="updates.all" data-post-latest-more="true" aria-expanded={all} onClick={() => setAll(v => !v)}>{all ? "סגור" : "פתח עוד"}</button> : null}
   </section>;

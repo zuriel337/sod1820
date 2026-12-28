@@ -25,6 +25,9 @@ import "./royal2029.css";
 import "./nowRoyalCenter2029.css";
 import "./postLatestUpdates2029.css";
 import HomeSince from "./HomeSince.jsx";
+import { subjectsOf } from "../../lib/homeSince.js";
+import { publicCreditName } from "../../lib/publicIdentity.js";
+import { contentSeriesByKey, contentSeriesKeysForPost } from "../../lib/research/contentSeries2029Identity.js";
 import WaitingLine from "../WaitingLine.jsx";
 
 export const POST_LATEST_FIRST = 10, POST_LATEST_FIRST_NARROW = POST_LATEST_FIRST, POST_LATEST_ALL = 20;
@@ -49,7 +52,7 @@ function siteUpdateDate(row) {
   return null;
 }
 
-export function postLatestModels2029(feed, postId, { postsOnly = false, galleryInHome = false, living = false, ciphers = 2 } = {}) {
+export function postLatestModels2029(feed, postId, { postsOnly = false, galleryInHome = false, living = false, ciphers = 2, series = false } = {}) {
   const base = feed?.siteUpdateItems ?? feed?.items;
   const items = living && feed?.postArrivals?.length
     ? [...feed.postArrivals, ...(base || [])] : base;
@@ -78,7 +81,7 @@ export function postLatestModels2029(feed, postId, { postsOnly = false, galleryI
     if (!target) continue;
     const galleryKey = isGallery ? /^gallery:([a-f0-9-]{36})$/i.exec(row.id)?.[1] : null;
     if (edited) {
-      eligible.push({ ...row, at: item.sourceUpdatedAt, href: item.postHref || row.href, edited,
+      eligible.push({ ...row, at: item.sourceUpdatedAt, href: item.postHref || row.href, edited, proven: proof,
         title: item.label, sourceUpdate: null, sourceTitle: null, isNew: false,
         item: { ...item, sourceUpdate: null, sourceUpdatedAt: null, pinned: false, pinKind: null } });
       continue;
@@ -87,7 +90,8 @@ export function postLatestModels2029(feed, postId, { postsOnly = false, galleryI
       item: { ...item, sourceUpdate: proof, sourceUpdatedAt: null, pinned: false, pinKind: null } });
   }
   // Only an edited public Post can also appear outside the Dimension Five shelf.
-  const candidates = nowModels(eligible).filter(model => model.seriesKey !== "dimension-five" || model.row.edited).map(model => {
+  const every = nowModels(eligible);
+  const candidates = (series ? every : every.filter(model => model.seriesKey !== "dimension-five" || model.row.edited)).map(model => {
     const { item, row } = model;
     const at = formatFullContentCardDate(row.at)?.dateTime;
     if (!at) return null;
@@ -239,16 +243,22 @@ export default function PostLatestUpdates2029({ postId, home = false, postsOnly:
   </section>;
 }
 
-/** The front of the palace: what is new since the last visit (HomeSince.jsx), over the same rows. */
+/** The front of the palace: what is new since the last visit (HomeSince.jsx), over the same rows. A series with a shelf of its own on the Home
+    (Dimension Five) comes here only for a reader who follows it. */
 function HomeNews337({ postsOnly, leadMedia }) {
   const feed = useContext(SystemFeedContext2029);
   const waiting = !postsOnly && feed?.requestSiteUpdateDetails && (!feed.siteUpdateSources.requested || feed.siteUpdateSources.loading);
-  // Every library arrival the feed holds, so the count is a true one; the list itself keeps its two (homeFront).
-  const models = useMemo(() => {
-    const every = postLatestModels2029(feed, null, { postsOnly, galleryInHome: true, living: true, ciphers: 6 }), front = feed?.homeFront;
-    return front ? every.filter(model => model.item.sourceKind === "public_cipher" || front.some(row => row.id === model.id)) : every;
+  const { models, pictures } = useMemo(() => {
+    const front = feed?.homeFront && new Set(feed.homeFront.map(row => row.id));
+    return { pictures: feed?.siteUpdateSources?.discoveryItems || [], models: postLatestModels2029(feed, null, { postsOnly, galleryInHome: true, living: true, ciphers: 6, series: true }).map(model => {
+      const keys = model.item.sourceKind === "post" ? contentSeriesKeysForPost({ ...model.item, id: String(model.id).replace(/^post:/, "") }) : [];
+      // The shelf of Dimension Five also holds the guests of its category (separate337), so for its followers they belong to it here too.
+      const shelf = model.item.sourceKind === "post" && Boolean(front) && !front.has(model.id);
+      const series = [...new Set([...keys, model.seriesKey, shelf && "dimension-five"].filter(Boolean))].map(contentSeriesByKey).filter(Boolean);
+      return { ...model, shelf, subjects: subjectsOf(model.item, series, publicCreditName) };
+    }) };
   }, [feed, postsOnly]);
-  return <HomeSince models={models} loading={!feed || Boolean(feed.loading || waiting)} leadMedia={leadMedia} />;
+  return <HomeSince models={models} pictures={pictures} loading={!feed || Boolean(feed.loading || waiting)} leadMedia={leadMedia} />;
 }
 
 /** Seven distinct Posts including the lead, plus the latest approved library arrivals. */
