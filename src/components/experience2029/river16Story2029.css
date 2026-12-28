@@ -83,6 +83,14 @@ font-family:var(--s29-font-body,Arial),sans-serif;
   mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);
 }
 #root .sod29-root.royal-shell .river16-story .r16-verses span {max-width:none;overflow:visible}
+/* The running bar (ZURIEL 28.12.2026): it does not open, so its button carries the pause mark in the place of the arrow. */
+#root .sod29-root.royal-shell .river16-story .r16-fold.is-running {position:relative;height:44px;padding:0}
+.river16-story .r16-fold.is-running > button {display:flex;align-items:center;flex:1;min-width:0;height:44px;padding-inline:34px}
+.river16-story .r16-fold.is-running em {position:absolute;inset-inline-end:10px;inset-block-start:50%;translate:0 -50%}
+/* The owner's own line reads first and clearly; the greeting in the gold of the palace. */
+.river16-story .r16-word {color:var(--fg);font-weight:700;font-size:16px}
+.river16-story .r16-greet {color:var(--gold);font-weight:600}
+.river16-story .r16-go {font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 .river16-story .r16-run {display:inline-flex;white-space:nowrap;animation:r16run linear 2s infinite;will-change:transform}
 .river16-story .r16-run > span {flex:none}
 @keyframes r16run {from{transform:none}to{transform:translateX(50%)}}
@@ -94,3 +102,6 @@ font-family:var(--s29-font-body,Arial),sans-serif;
 .river16-story .r16-verse cite {font-style:normal;font-size:12px;opacity:.86}
 #root .sod29-root.royal-shell .river16-story .r16-verses.still .r16-verse {display:inline-block;white-space:normal;line-height:1.32;text-wrap:balance}
 .river16-story .still .r16-verse::after {content:none}
+/* Reduced motion: nothing runs, and the whole line can be scrolled by hand in the same 44px. */
+#root .sod29-root.royal-shell .river16-story .r16-fold.is-running .r16-verses.still {display:flex;gap:28px;overflow-x:auto;white-space:nowrap;text-align:start}
+#root .sod29-root.royal-shell .river16-story .r16-fold.is-running .r16-verses.still .r16-verse {flex:none;white-space:nowrap}

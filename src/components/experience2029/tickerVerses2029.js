@@ -30,3 +30,24 @@ export function versesForHour(hour) {
 
 // One line about the book "Ahavat Torah" among the verses (ZURIEL 23.12.2026). A press on it leads to the taste of the book on Home, or to the book itself.
 export const TICKER_PROMO = Object.freeze({ text: "אהבת תורה · הספר שסופר את התורה, אות אחר אות", ref: "לגלות", after: 3, anchor: "ahavat-torah", to: "/book/ahavat-torah" });
+
+// ZURIEL 28.12.2026: the greeting by the visitor's own clock, in the wording of the earlier ticker.
+export function tickerGreeting(hour) {
+  if (hour >= 5 && hour < 12) return "🌅 בוקר טוב — יום חדש בדרך לגאולה";
+  if (hour >= 12 && hour < 17) return "☀️ צהריים טובים — האור מאיר את המספרים";
+  if (hour >= 17 && hour < 21) return "🌇 ערב טוב — שעה טובה";
+  return "🌙 לילה טוב — האור עולה מתוך החושך";
+}
+
+// ZURIEL 28.12.2026: not every verse all the time. A small group runs, and it is replaced every few days (by the visitor's own calendar).
+export const VERSE_SET_DAYS = 3;
+export const VERSE_SETS = 3;
+export function verseSetForDate(date) {
+  const day = Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
+  return Math.floor(day / VERSE_SET_DAYS) % VERSE_SETS;
+}
+export function versesForPeriod(date) {
+  const set = verseSetForDate(date), all = versesForHour(date.getHours());
+  const timed = all.filter(v => v.part), general = all.filter(v => !v.part);
+  return [...timed.filter((_, i) => i % VERSE_SETS === set), ...general.filter((_, i) => i % VERSE_SETS === set)];
+}
