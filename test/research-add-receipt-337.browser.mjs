@@ -75,7 +75,7 @@ const VERSE = { id: "verse:בראשית א א", type: "verse", ref: "בראשי�
 for (const [name, viewport] of SIZES) test(`[${name}] the frame's item window waits for the server too, for the research and for a save`, { timeout: 120000 }, () => member(name, viewport, async ({ page, fx, server }) => {
   await page.goto(fx.origin + "/2029/me/research");
   await page.locator('[data-research-bucket="history"] .sod29-workspace-follow-open', { hasText: VERSE.title }).click({ timeout: 40000 });
-  const add = page.locator('[data-inspect-action="research"]'), keep = page.locator('[data-inspect-action="save"]'), says = page.locator("[data-inspect-commit]"), failed = page.getByText("הפעולה לא נשמרה בחשבון");
+  const add = page.locator('[data-inspect-action="research"]'), keep = page.locator('[data-inspect-action="save"]'), says = page.locator("[data-inspect-commit]"), failed = page.getByText("הפעולה לא נשמרה", { exact: true });
   await add.waitFor({ timeout: 20000 }); assert.equal(await says.count() + await failed.count(), 0, "nothing is said before a press");
   const step = async s => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}-window-${s}.png` }); };
 
