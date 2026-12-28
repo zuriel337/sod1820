@@ -73,3 +73,38 @@ test("only the exact public finding return opens the parent message before its f
     assert.equal(returningFromFinding(other,id),false);
   }
 });
+
+import { ZVI_READINGS, readZviLens2029 } from "../src/lib/research/worldRealm2029.js";
+import { METHODS, normalizeForCalc } from "../src/lib/gematria.js";
+
+test("Zvi reading lenses preserve distinct spellings and are references to two existing findings each", () => {
+  assert.equal(new Set(ZVI_READINGS.map(l => l.id)).size, ZVI_READINGS.length);
+  for (const lens of ZVI_READINGS) {
+    assert.equal(new Set(lens.proofs.map(p => p.id)).size, 2);
+    assert.ok(lens.proofs.every(p => /^[a-f0-9]{64}$/.test(p.digest)));
+  }
+  const regular = METHODS.find(m => m.key === "רגיל");
+  const calculate = text => regular.fn(normalizeForCalc(text));
+  const measured = Object.fromEntries(ZVI_READINGS.filter(l => l.values).map(l => [l.id, l.lines.map(calculate)]));
+  assert.deepEqual(measured, { mercy:[1032,1032], light:[232,232], palm:[878,884], rachel:[305,305], moon:[610,610], order:[98,98] });
+  assert.equal(calculate("לשון זהורית וחי"), 1038);
+});
+
+test("a repeated source counts once, a missing or changed companion cannot supply its interpretation", async () => {
+  const lens = { proofs: [{ id:"a", digest:"ref\na" }, { id:"b", digest:"ref\nb" }] };
+  const fingerprint = s => s;
+  const read = (id, options) => {
+    assert.equal(options.cache, false);
+    return { sourceId:id, sourceContributor:{}, exactSourceHref:"/world?view=sources", canonicalFindingHref:"/world?finding="+id,
+      sourceRef:"ref", originalStatement:id };
+  };
+  const both = await readZviLens2029(lens, read, fingerprint);
+  assert.equal(both.complete, true);
+  assert.equal(both.sources.length, 1);
+  assert.equal(both.rows.length, 2);
+  for (const patch of [null, { sourceContributor:null }, { sourceRef:"other" }, { originalStatement:"changed" }, { exactSourceHref:null }, {sourceLocatorMissing:true}]) {
+    const partial = await readZviLens2029(lens, (id, opts) => id === "a" ? read(id,opts) : patch && {...read(id,opts),...patch}, fingerprint);
+    assert.equal(partial.complete, false);
+    assert.deepEqual(partial.rows.map(x => x.row.sourceId), ["a"]);
+  }
+});

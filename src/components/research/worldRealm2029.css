@@ -147,3 +147,22 @@ html[data-experience-2029="observatory"] .wr29-river .is-light{animation:none}
 }
 
 .wr29-time>span [data-gem-operand]{display:inline-grid;align-items:center;min-height:44px}
+
+/* הקריאה בענף צבי משתמשת בבמת הנהרות ובמדליוני העולם. */
+.wr29.wr29-reading{scroll-margin-top:calc(var(--s29-header-height,64px) + 12px);max-width:48rem;margin-inline:auto;text-align:center;display:grid;justify-items:center;grid-template-columns:minmax(0,1fr);padding-bottom:2rem}
+.wr29-reading :is(h2,h3,h4,p){margin:0}
+.wr29-reading h2{font:650 clamp(32px,5vw,46px)/1.2 var(--s29-font-display,var(--s29-font-ui))}
+.wr29-reading .wr29-inner{flex-wrap:wrap;gap:0 clamp(12px,2vw,22px);margin:6px auto 18px;max-width:100%}
+.wr29-reading .wr29-inner a{min-width:44px;justify-content:center}
+.wr29-reading article{width:100%;min-height:360px;display:grid;justify-items:center;align-content:start;gap:8px;overflow-wrap:anywhere}
+.wr29-reading h3{color:var(--r29-gold-ink);font:700 clamp(21px,3.7vw,31px)/1.32 var(--s29-font-ui);text-wrap:balance}
+.wr29-verse{font:600 clamp(22px,4.1vw,32px)/1.4 var(--s29-font-display,var(--s29-font-ui));display:grid;gap:10px;margin:14px auto;max-width:100%}
+.wr29-verse>div{display:flex;align-items:center;justify-content:center;gap:14px;text-wrap:balance}
+.wr29-verse [data-gem-operand="expression"]{flex:1;min-height:44px;display:grid;align-items:center}
+.wr29-reading .wr29-verse .r29-medal{--r29-medal:66px;flex:none;font-size:21px;font-variant-numeric:tabular-nums}
+.wr29-reading .wr29-reading-note{font:400 clamp(17px,2.5vw,20px)/1.65 var(--s29-font-ui);max-width:32em;margin:10px auto;text-wrap:pretty}
+.wr29-witness{margin:12px 0 20px;max-width:100%}
+.wr29-witness h4{font:700 18px/1.45 var(--s29-font-ui)}
+.wr29-reading .tree-walk{width:100%}
+.wr29-reading :is(a,button):focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media(max-width:540px){.wr29-reading .wr29-inner{display:grid;grid-template-columns:repeat(4,1fr);gap:0 12px}.wr29-reading .wr29-inner a{font-size:16px}.wr29-reading .wr29-verse .r29-medal{--r29-medal:56px;font-size:18px}}

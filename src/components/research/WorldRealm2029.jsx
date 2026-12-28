@@ -2,19 +2,20 @@
 // הענף הפתוח נשמר בכתובת (?room=), ולכן חזרה אחורה, רענון ושיתוף מגיעים לאותו מקום.
 // אין כאן מנוע, מאגר או ניווט חדש: כל קישור מוביל לכתובת שכבר קיימת, וחזרה אחורה מחזירה לאותו מקום.
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import CanonicalProgress from "../CanonicalProgress.jsx";
 import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
-import { COLLECTIVE_READ_ADMITTED_2029, COMMUNITY_STREAM_ADMITTED_2029, loadWorldRealm2029 } from "../../lib/research/worldRealm2029.js";
+import { COLLECTIVE_READ_ADMITTED_2029, COMMUNITY_STREAM_ADMITTED_2029, loadWorldRealm2029, readZviLens2029, ZVI_READINGS } from "../../lib/research/worldRealm2029.js";
 import { currentYears2029, yearLabel2029 } from "../../lib/research/gematriaTime2029.js";
 import TreeStage2029 from "../tree2029/TreeStage2029.jsx";
 import TreeWalk2029, { TreeTrunk2029 } from "../tree2029/TreeWalk2029.jsx";
 import { NumberLink2029 } from "./ResearchNumbers2029.jsx";
 import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
 import { communityStreamHref } from "../../lib/community/communityStreamLocation2029.js";
-import { worldChannelOccurrenceHref } from "../../lib/research/worldContributorSourceLocator.js";
+import { returnDecision, worldReturnLinkState } from "../../lib/historyEntryMemory2029.js";
+import { contributorSourceLibraryHref, worldChannelOccurrenceHref } from "../../lib/research/worldContributorSourceLocator.js";
 import { treasuryRiverOffered2029 } from "../../lib/research/realityTreasury2029.js";
 import { recordTimeLabel } from "../../lib/relativeTime2029.js";
 import { galThumb } from "../../lib/img.js";
@@ -89,6 +90,8 @@ function Picture({ doc }) {
 /** העולם, או כתיבת תובנה במקומו: כל אחד מהם מסך שלם, והחזרה מהכתיבה היא לזרם. */
 export default function WorldRealm2029(props) {
   const [params, setParams] = useSearchParams(), step = InsightDesk2029 && params.get("room") === "stream" ? params.get("insight") : null;
+  const lens = params.get("room") === "topics" && ZVI_READINGS.find(item => item.id === params.get("zvi"));
+  if (lens) return <ZviReading key={lens.id} lens={lens} go={zvi => setParams({ room: "topics", zvi })} />;
   if (!step) return <Realm {...props} />;
   const to = (more) => setParams([...[...params].filter(([key]) => key !== "insight"), ...more], { preventScrollReset: true, state: { worldRoom: true } });
   return <div className="r29 tr29 wr29" dir="rtl" data-tree="yes" data-writing="yes">
@@ -170,7 +173,7 @@ function Realm({ onSearch }) {
         <span dir="ltr">{row.numbers.map((n, i) => <GemValue2029 key={n} value={n} style={{ "--g": (i / (row.numbers.length - 1)).toFixed(2) }} />)}</span></li>), "li")}</ul>
     </Room>
 
-    <Room id="topics" title="שערי הנושאים" wide doors={<Link to="/world?view=connections">לכל הנושאים</Link>}>
+    <Room id="topics" title="שערי הנושאים" wide doors={<><Link to={within("topics", { zvi: ZVI_READINGS[0].id })}>אוצר צבי</Link><Link to="/world?view=connections">לכל הנושאים</Link></>}>
       <nav className="wr29-gates" aria-label="שערי הנושאים">{part("topics", (topics) => topics.map((topic) => <Link key={topic.slug} to={`/topic/${encodeURIComponent(topic.slug)}`}>
         <span className="r29-medal" data-long={topic.value > 999 || undefined} aria-hidden="true">{topic.value ?? <NavigationIcon2029 name="graph" size={24} />}</span><span>{topic.name}</span></Link>))}</nav>
     </Room>
@@ -195,5 +198,77 @@ function Realm({ onSearch }) {
     </Room>
     </div></At.Provider>
     <DesignCompare2029 world />
+  </div>;
+}
+
+function ZviReading({ lens, go }) {
+  const entry = useRef(null), location = useLocation();
+  useEffect(() => {
+    if (returnDecision().returning) return undefined;
+    const frame = requestAnimationFrame(() => {
+      entry.current?.scrollIntoView({ block: "start", behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  const [data, setData] = useState(null), [attempt, retry] = useState(0);
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      const [{ fetchWorldPublicFindingById }, { sourcePassageDigest }, { METHODS, normalizeForCalc }] = await Promise.all([
+        import("../../lib/research/worldPublicFindingReader.js"), import("../../lib/research/contributorSourcePassages.js"),
+        import("../../lib/gematria.js"),
+      ]);
+      const proof = await readZviLens2029(lens, fetchWorldPublicFindingById, sourcePassageDigest);
+      if (!active) return;
+      const method = METHODS.find(item => item.key === "רגיל");
+      const values = proof.complete && lens.values ? lens.lines.map(line => method.fn(normalizeForCalc(line))) : null;
+      setData({ ...proof, values });
+    };
+    load().catch(() => active && setData({ error: true }));
+    return () => { active = false; };
+  }, [lens, attempt]);
+  const place = location.pathname + location.search + location.hash;
+  const focus = (id) => { if (id !== lens.id) go(id); };
+  const state = worldReturnLinkState(place);
+  return <div ref={entry} className="r29 tr29 wr29 wr29-reading" dir="rtl" data-tree="yes" data-world-return-pending={!data ? "reading" : undefined}>
+    <nav className="wr29-doors" aria-label="מקום הקריאה">
+      <Link to="/world?room=topics">שערי הנושאים</Link>
+      <Link to={contributorSourceLibraryHref("tzvi-opoc")} state={state}>ספריית צבי</Link>
+    </nav>
+    <h2>אוצר צבי</h2>
+    <nav className="wr29-inner" aria-label="ענפי המחקר של צבי">
+      {ZVI_READINGS.map(item => <Link key={item.id} to={"/world?room=topics&zvi=" + item.id}
+        aria-current={lens === item ? "page" : undefined}>{item.title}</Link>)}
+    </nav>
+    <article id={"world-zvi-" + lens.id} data-world-return-anchor aria-live="polite" aria-busy={!data}>
+      {!data ? <CanonicalProgress compact title="פותח את הממצאים והמקורות" /> : data.error ?
+        <p role="alert">הקריאה נקטעה. <button type="button" data-action-id="world.readerretry" className="r29-btn is-quiet" onClick={() => { setData(null); retry(n => n + 1); }}>טעינה חוזרת של המדורים</button></p> :
+        <>
+          {data.complete ? <>
+            <h3>{lens.question}</h3>
+            <p className="wr29-quiet">{lens.citation}</p>
+            <div className="wr29-verse">
+              {lens.lines.map((line, n) => <div key={line}>
+                {data.values ? <><GemExpression2029 phrase={line} method="רגיל" value={data.values[n]} />
+                  <GemValue2029 className="r29-medal" value={data.values[n]} phrase={line} method="רגיל" /></>
+                  : <bdi>{line}</bdi>}
+              </div>)}
+            </div>
+            {data.values ? <p className="wr29-quiet">גימטריה רגילה · חושב במנוע האתר</p> : null}
+            <p className="wr29-reading-note">{lens.note}</p>
+          </> : <p>ההשוואה אינה זמינה כרגע. אפשר להמשיך אל המקורות הזמינים בספרייה.</p>}
+          {data.rows.length ? <section className="wr29-witness" aria-label="הממצאים ומקורותיהם">
+            <h4>{data.sources.length === 1 ? "הודעת מקור אחת" : "שתי הודעות מקור"}</h4>
+            <div className="wr29-doors">
+              {data.sources.map(({ row, label }) => <Link key={row.sourceRef} state={state} to={row.exactSourceHref}>
+                {data.sources.length === 1 ? "פתיחת מקור בספריית צבי" : "למקור · " + label}</Link>)}
+            </div>
+            <p className="wr29-quiet">ממצאים שחולצו מההודעות · לעיון במחקר ובאימות</p>
+            <div className="wr29-doors">{data.rows.map(({ row, label }) =>
+              <Link key={row.sourceId} state={state} to={row.canonicalFindingHref}>ממצא · {label}</Link>)}</div>
+          </section> : null}
+        </>}
+    </article>
+    <TreeWalk2029 label="מעבר בין קריאות באוצר צבי" walk={ZVI_READINGS} here={lens.id} go={focus} />
   </div>;
 }
