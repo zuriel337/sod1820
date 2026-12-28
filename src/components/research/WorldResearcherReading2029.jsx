@@ -4,7 +4,7 @@ import CanonicalProgress from "../CanonicalProgress.jsx";
 import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 import { messageTarget } from "../../lib/research/worldReaderActions2029.js";
 import { spatialSurfaceHref } from "../../lib/research/worldSpatialAddress2029.js";
-import { ZVI_READINGS, readZviLens2029, contributorReadingMap, readingHref, readingPosition, readEditorialFindings, researcherGuideHref } from "../../lib/research/worldResearcherReading2029.js";
+import { ZVI_READINGS, readZviLens2029, readResearchStory, readingEchoes, readingSourceHref, contributorReadingMap, readingHref, readingPosition, readEditorialFindings, researcherGuideHref } from "../../lib/research/worldResearcherReading2029.js";
 import TreeWalk2029 from "../tree2029/TreeWalk2029.jsx";
 import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
 import { departEntry, holdPlace, readAnchor, returnDecision, worldReturnLinkState } from "../../lib/historyEntryMemory2029.js";
@@ -119,6 +119,54 @@ function LinkedFindings({ page, state }) {
   </section>;
 }
 
+function ResearchStory({ page, items, base, state, restoreId }) {
+  const [result, setResult] = useState(null);
+  useEffect(() => {
+    let active = true;
+    async function resolve() {
+      const [{ sourcePassageDigest }, engine] = await Promise.all([
+        import("../../lib/research/contributorSourcePassages.js"),
+        page.story.lines?.length ? import("../../lib/gematria.js") : null,
+      ]);
+      return readResearchStory(page, sourcePassageDigest, engine);
+    }
+    resolve().then(data => { if (active) setResult({ page, data }); })
+      .catch(() => { if (active) setResult({ page, data: null }); });
+    return () => { active = false; };
+  }, [page]);
+  const matches = useMemo(() => result?.page === page && result.data ? readingEchoes(items, page) : [], [result, page, items]);
+  if (result?.page !== page) return <p className="wr29-quiet" aria-busy="true">בודק את נוסח המקורות…</p>;
+  if (!result.data) return <p role="status">לא ניתן לאמת כעת את נוסח הקריאה. אפשר לעיין במקורות הזמינים בהמשך.</p>;
+  const { text, lines } = result.data;
+  return <section className="wr29-story" aria-label="מהלך המחקר">
+    <h3>מהלך המחקר</h3>
+    <p className="wr29-quiet">קריאה מערכתית · דברי החוקר במקור בהמשך</p>
+    <p className="wr29-reading-note">{text}</p>
+    {lines.length ? <>
+      <h4>בדיקת הנוסח · גימטריה רגילה</h4>
+      <div className="wr29-verse">{lines.map(({ phrase, method, value, claim, citation }) =>
+        <React.Fragment key={phrase}>
+          <div>
+            <GemExpression2029 phrase={phrase} method={method} value={value} />
+            <GemValue2029 className="r29-medal" value={value} phrase={phrase} method={method} />
+          </div>
+          {citation ? <p className="wr29-quiet">{citation} · בהודעה נכתב {claim}{claim !== value ? " · הפער בבירור" : ""}</p> : null}
+        </React.Fragment>)}</div>
+    </> : null}
+    {page.connections.length ? <nav className="wr29-doors" aria-label="המשך לפי תוכן המחקר">
+      {page.connections.map(peer => <Link key={peer.id} to={readingHref(base, null, peer.id)}>{peer.name}</Link>)}
+    </nav> : null}
+    {matches.length ? <details className="wr29-map" open={matches.some(x => "echo-" + x.item.id === restoreId)}>
+      <summary>אותה לשון במקורות נוספים · {matches.length}</summary>
+      <p className="wr29-quiet">המילים חוזרות גם כאן. כל מופע נקרא בהקשר שלו.</p>
+      <nav className="wr29-titles" aria-label="מופעים לשוניים נוספים">{matches.map(({ item, cue }) =>
+        <Link key={item.id} state={state} to={readingSourceHref(item)} data-world-return-anchor id={"echo-" + item.id}>
+          ״{cue}״ · {item.title} · {formatFullContentCardDate(item.date)?.gregorian}
+        </Link>)}</nav>
+    </details> : null}
+  </section>;
+}
+
 function ReadingSources({ page, state }) {
   const witness = page.post || page.sources[0];
   return <section className="wr29-witness" aria-label="מקורות והמשך מחקר">
@@ -135,8 +183,11 @@ function ReadingSources({ page, state }) {
     {page.sources.map(item => <div className="wr29-original" key={item.id}>
       {item.summary ? <blockquote dir="auto">{item.summary}</blockquote> : null}
       {item.media && item.mediaUrl && !/\.(mov|mp4|webm|m4v)([?#]|$)/i.test(item.mediaUrl) && item.mediaType !== "video"
-        ? <Link to={item.href} state={state}><img src={item.mediaThumb || item.mediaUrl} alt={item.title} loading="lazy" /></Link> : null}
-      <div className="wr29-doors"><Link to={item.href} state={state}>למקור המלא · {item.title} · {formatFullContentCardDate(item.date)?.gregorian}</Link></div>
+        ? <Link to={readingSourceHref(item)} state={state}><img src={item.mediaThumb || item.mediaUrl} alt={item.title} loading="lazy" /></Link> : null}
+      <div className="wr29-doors">
+        <Link to={readingSourceHref(item)} state={state}>למקור המלא · {item.title} · {formatFullContentCardDate(item.date)?.gregorian}</Link>
+        {item.href !== readingSourceHref(item) ? <Link to={item.href} state={state}>למיקום בספרייה</Link> : null}
+      </div>
       <React.Suspense fallback={null}><SourceActions target={messageTarget(item.sourceRef, { readingKind: "published", at: item.date })} /></React.Suspense>
     </div>)}
   </section>;
@@ -209,7 +260,9 @@ export function ResearcherReading2029({ view, sections, archive, children }) {
           {page?.readings.length > 1 && !opening ? <nav className="wr29-doors" aria-label="מהלכי הקריאה">
             {page.readings.map(item => <Link to={link(page.id, item.id)} key={item.id} aria-current={active === item ? "page" : undefined}>{item.title}</Link>)}
           </nav> : null}
-          {page?.claims?.length ? <LinkedFindings key={page.id} page={page} state={state} /> : null}
+          {page?.story && !opening ? <ResearchStory key={"story-" + page.id} page={page} items={view.items} base={base} state={state}
+            restoreId={returnDecision().anchor?.id || returnDecision(returnSlot(state.worldReturnIndex)).anchor?.id} /> : null}
+          {page?.claims?.length ? <LinkedFindings key={"findings-" + page.id} page={page} state={state} /> : null}
           {page && !opening ? <ReadingSources page={page} state={state} /> : null}
         </> : map.initial ? <>
           <h2>{map.initial.title}</h2>

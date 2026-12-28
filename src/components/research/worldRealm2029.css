@@ -199,3 +199,8 @@ html[data-experience-2029="observatory"] .wr29-river .is-light{animation:none}
 .wr29-guide .wr29-skip+article{gap:5px}
 .wr29-guide .wr29-verse{margin-block:4px}
 .wr29-guide .wr29-titles a{scroll-margin-top:calc(var(--s29-header-height,64px) + 18px)}
+.wr29-guide .wr29-story{width:min(100%,41rem);text-align:center;min-width:0}
+.wr29-guide .wr29-story h3,.wr29-guide .wr29-story h4{margin:18px auto 5px;text-wrap:balance}
+.wr29-guide .wr29-story .wr29-quiet{margin:0 auto 10px;line-height:1.6;text-wrap:balance}
+.wr29-guide .wr29-story .wr29-verse{max-width:min(100%,30rem);font-size:clamp(20px,3.4vw,26px)}
+.wr29-guide .wr29-story .wr29-doors{margin-top:12px}

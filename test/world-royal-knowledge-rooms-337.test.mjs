@@ -163,3 +163,54 @@ test("opening a finding requires its exact source, identity, credit and reader t
   });
   assert.deepEqual(found.map(row => row.sourceId),["correct"]);
 });
+
+import { readingEchoes, readResearchStory, readingSourceHref } from "../src/lib/research/worldResearcherReading2029.js";
+import { sourcePassageDigest } from "../src/lib/research/contributorSourcePassages.js";
+
+test("another author uses the same reading template, with exact dated witnesses and no borrowed links", async () => {
+  const source = (id, text) => ({ type: "sources", id: "channel_updates:"+id, sourceRef: "channel_updates:"+id,
+    group: { source: { text } }, href: "/world?source="+id });
+  const a = source("one", "בוקר"), b = source("two", "לילה");
+  const entry = { id:"chapter", name:"זמן", paths:["time"], refs:["one","two"] };
+  const proof = await sourcePassageDigest(a.id+"\nבוקר\n"+b.id+"\nלילה");
+  const catalogue = new Map([["other", { slug:"other", paths:{time:"זמן"}, readings:[], leaves:[entry],
+    stories:{ chapter:{proof,story:"מתי",lines:["טוב"],next:["withdrawn"]} } }]]);
+  const resolve = items => contributorReadingMap({items,identity:{slug:"other"}}, catalogue);
+  const map = resolve([b,a]);
+  assert.deepEqual(map.first.connections, []);
+  const open = page => readResearchStory(page, sourcePassageDigest, {METHODS,normalizeForCalc});
+  assert.equal((await open(map.first)).lines[0].value, 17);
+  assert.equal(resolve([a]).leaves.length, 0);
+  assert.equal(resolve([{...a,sourceRef:b.id},b]).leaves.length, 0);
+  assert.equal(await open(resolve([source("one","בקר"), b]).first), null);
+  assert.equal(await open(resolve([{...a,mediaUrl:"changed"}, b]).first), null);
+  assert.equal(readingPosition(map, "?path=missing&folio=chapter").page, undefined);
+  assert.equal(contributorReadingMap({items:[a,b],identity:{slug:"different"}}, catalogue).leaves.length, 0);
+});
+
+test("a textual echo requires whole words in an admitted message, never a bare value", () => {
+  const item = (id,text) => ({id:"channel_updates:"+id,sourceRef:"channel_updates:"+id,href:"/world",type:"sources",group:{source:{text}}});
+  const a=item("one","זית"), b=item("two","עלה זַיִת, היום");
+  const echoes = readingEchoes([a,b,b,item("c","זיתים"),item("d","417"),{...item("e","זית"),href:null}],
+    {sources:[a],story:{cues:["זית","417"]}});
+  assert.deepEqual(echoes,[{item:b,cue:"זית"}]);
+});
+
+test("the four unresolved phrases stay distinct from the verified anchor and the alternate spelling", () => {
+  for (const [phrase,target,regular] of [["האר פניך ונושעה",417,803],["לא בחיל ולא בכח כי אם ברוחי",417,445],
+    ["כי אני יהוה אלהיך מחזיק ימינך",448,478],["ביום ההוא יהיה יהוה אחד ושמו אחד",173,509]]) {
+    assert.equal(METHODS.find(x=>x.key==="רגיל").fn(normalizeForCalc(phrase)),regular);
+    assert.equal(METHODS.some(m=>m.fn(normalizeForCalc(phrase))===target),false);
+  }
+});
+
+test("a public letter has its own exact reader and never borrows the timestamp of a group arrival", () => {
+  const sourceRef = "channel_updates:" + id;
+  const source = {id:sourceRef,sourceRef,type:"sources",href:"/world?view=sources",date:"2026-01-13T08:30:00Z"};
+  const url = new URL(readingSourceHref(source), "https://test.invalid");
+  assert.equal(url.searchParams.get("sourceRef"),sourceRef);
+  assert.equal(url.searchParams.get("read"),"message");
+  assert.equal(url.searchParams.has("at"), false);
+  assert.equal(readingSourceHref({...source,readingKind:"group"}),source.href);
+  assert.equal(readingSourceHref({...source,href:null}),null);
+});
