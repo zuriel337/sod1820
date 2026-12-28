@@ -1,3 +1,4 @@
+import { returningFromFinding } from "../../lib/research/worldCapabilityNavigation2029.js";
 import React, { useEffect, useRef, useState } from "react";
 import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -20,7 +21,7 @@ function focusReading(node) {
   return () => cancelAnimationFrame(frame);
 }
 
-function FocusedFinding({ findingId, sourceRef, returnHref }) {
+function FocusedFinding({ findingId, sourceRef, returnHref, focusOnLoad }) {
   const [state, setState] = useState(null);
   const anchor = useRef(null);
   useEffect(() => {
@@ -34,11 +35,11 @@ function FocusedFinding({ findingId, sourceRef, returnHref }) {
       .catch(() => { if (active) setState({ failed: true }); });
     return () => { active = false; };
   }, [findingId, sourceRef]);
-  useEffect(() => { if (state) return focusReading(anchor.current); }, [state]);
+  useEffect(() => { if (state && focusOnLoad) return focusReading(anchor.current); }, [state, focusOnLoad]);
 
   const finding = state?.finding;
   return <section id={`source-finding-${findingId}`} data-world-return-pending={!state || undefined}
-    data-world-return-anchor ref={anchor} tabIndex={-1} className="sod29-section">
+    data-world-return-anchor ref={anchor} tabIndex={-1} style={{ scrollMarginTop: 96 }} className="sod29-section">
     {finding ? <>
       <h3>{finding.statement}</h3><p>{finding.statusLabel} · {finding.attributionLabel || "ייחוס לא צוין"}</p>
       <div className="sod29-actions">
@@ -69,15 +70,22 @@ export default function WorldChannelOccurrence2029({ sourceRef, at, focusedFindi
   const item = resolved ? state.item : null;
   const returnHref = worldChannelOccurrenceHref(sourceRef, { at, via, focusedFinding });
   const validFinding = returnHref?.endsWith(`#source-finding-${focusedFinding}`) ? focusedFinding : null;
-  useEffect(() => { if (resolved && !validFinding) return focusReading(anchor.current); }, [resolved, validFinding]);
 
   const group = item?.readingKind === "group";
   const zvi = via === "zvi" || item?.creatorSlug === "tzvi-opoc";
   const libraryHref = contributorSourceLocator(sourceRef, { slug: "tzvi-opoc" }).href;
   const readingReturn = approvedReturnHref(location.state?.returnTo,
     typeof window === "undefined" ? "https://sod1820.co.il" : window.location.origin);
+  // A direct finding deep link opens its evidence. When coming *from*
+  // that same finding the destination is the message above the evidence.
+  const focusFooter = Boolean(validFinding && location.hash !== "#" + sourceOccurrenceElementId(sourceRef)
+    && !returningFromFinding(readingReturn, validFinding));
+  useEffect(() => {
+    if (resolved && !focusFooter) return focusReading(anchor.current);
+  }, [resolved, focusFooter, key]);
+
   const videoReturn = /^\/video\/[0-9a-f]{32}$/i.test(location.state?.videoReturn || "") ? location.state.videoReturn : null;
-  return <article className="sod29-section" id={sourceOccurrenceElementId(sourceRef) || undefined} ref={anchor} tabIndex={-1}
+  return <article className="sod29-section" id={sourceOccurrenceElementId(sourceRef) || undefined} style={{ scrollMarginTop: 96 }} ref={anchor} tabIndex={-1}
     data-world-return-pending={!resolved || undefined} data-world-return-anchor data-exact-source={sourceRef}>
     <div className="sod29-section-head"><div><h2>הודעת המקור</h2>{item ? <GroupSourceBadge item={item} /> : null}</div>
       <div className="sod29-actions">
@@ -105,7 +113,7 @@ export default function WorldChannelOccurrence2029({ sourceRef, at, focusedFindi
       <div className="sod29-actions">
         {item.relatedHref ? <Link className="sod29-action" to={item.relatedHref}>הפרסום המקושר להודעה</Link> : null}
       </div>
-      {validFinding ? <FocusedFinding key={validFinding} findingId={validFinding} sourceRef={sourceRef} returnHref={returnHref} /> : null}
+      {validFinding ? <FocusedFinding key={validFinding} focusOnLoad={focusFooter} findingId={validFinding} sourceRef={sourceRef} returnHref={returnHref} /> : null}
       <WorldZviSourceFindings2029 sourceRef={sourceRef} returnTo={returnHref} scope="all"
         exactSourceReturn={id => worldChannelOccurrenceHref(sourceRef, { at, via, focusedFinding: id })} />
     </> : null}

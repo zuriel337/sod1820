@@ -45,3 +45,14 @@ export function worldMapLinks({admin}) {
     ["היכל המחקר","/heichal","כלי","כניסת מנהל בכפוף לבדיקת ההרשאה בהיכל"],
   ].map(([label,href,type,note])=>({label,href,type,note}));
 }
+
+const exactId = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+
+export function returningFromFinding(returnHref, findingId) {
+  if (!exactId.test(findingId) || typeof returnHref !== "string" || !returnHref.startsWith("/world?")) return false;
+  const [path, hash] = returnHref.split("#", 2);
+  if (hash?.startsWith("finding-") && hash !== "finding-" + findingId) return false;
+  const params = new URLSearchParams(path.slice(7));
+  return params.getAll("finding").length === 1 && params.get("finding") === findingId
+    && !params.has("admin") && !params.has("study");
+}
