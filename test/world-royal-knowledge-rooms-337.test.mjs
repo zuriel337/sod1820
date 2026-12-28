@@ -214,3 +214,48 @@ test("a public letter has its own exact reader and never borrows the timestamp o
   assert.equal(readingSourceHref({...source,readingKind:"group"}),source.href);
   assert.equal(readingSourceHref({...source,href:null}),null);
 });
+
+test("method readings only reference their own admitted pages and photos, and honor spelling and calculation method", async () => {
+  const a = {id:"channel_updates:one",sourceRef:"channel_updates:one",type:"sources",href:"/world",mediaType:"image",
+    group:{source:{text:"איור"}},mediaUrl:"https://example.invalid/one.jpg"};
+  const proof = await sourcePassageDigest(a.id+"\nאיור\n"+a.mediaUrl);
+  const entry = {id:"proof",methodGroup:"שמות",name:"דגל",refs:["one"],paths:["names"]};
+  const story = {story:"שמות האותיות",proof,next:["missing"],plate:"צילום מתוך המקור",
+    lines:["דגל",["דגל",590,"במכתב","מילוי"],["משה",102,"חילוף","אתבש"]]};
+  const catalogue = new Map([["other",{slug:"other",first:"proof",paths:{names:"שמות"},leaves:[entry],stories:{proof:story}}]]);
+  const get = (items,slug="other")=>contributorReadingMap({items,identity:{slug}},catalogue);
+  const map=get([a]);
+  assert.equal(map.methods[0].pages[0],map.first);
+  assert.equal(map.methods[0].pages[0].connections.length,0);
+  for (const result of [get([]),get([a],"elsewhere"),get([{...a,href:null}]),get([{...a,sourceRef:"changed"}])])
+    assert.deepEqual(result.methods,[]);
+  const resolve = page=>readResearchStory(page,sourcePassageDigest,{METHODS,normalizeForCalc});
+  const result = await resolve(map.first);
+  assert.equal(result.plate.item,a);
+  assert.deepEqual(result.lines.map(x=>[x.method,x.value]),[["רגיל",37],["מילוי",591],["אתבש",102]]);
+  assert.equal(result.lines[1].claim,590);
+  assert.equal(await resolve(get([{...a,mediaUrl:a.mediaUrl+"?v=2"}]).first),null);
+  assert.equal(await resolve({...map.first,story:{...story,lines:[["דגל",590,"מקור","unknown"]]}}),null);
+});
+
+test("the same author can use a succession of prefixes or a spelled-out name, with different results", () => {
+  const value = phrase=>METHODS.find(x=>x.key==="רגיל").fn(normalizeForCalc(phrase));
+  assert.equal(value("א אל אלה אלהי אלהים"),200);
+  assert.equal(value("אלף למד הי יוד מם"),300);
+  assert.equal(value("אלהים"),86);
+  assert.equal(value("יוד הי ויו הי")+value("אלף דלת נון יוד"),value("הנערה הזאת"));
+  assert.equal(value("לב")*4,value("בינוני"));
+  assert.equal(value("בינוני")*8,value("בעזרת השם"));
+  assert.equal(value("אב הרחמן"),306);
+  assert.equal(value("תפוח בדבש"),802);
+  assert.equal(value("כי אמרו"),277);
+});
+
+test("the verse spelling is evidence independent of the reported incident", () => {
+  const regular = word=>METHODS.find(x=>x.key==="רגיל").fn(normalizeForCalc(word));
+  assert.equal(regular("גדול יהוה ומהלל מאד ולגדלתו אין חקר"),1073);
+  assert.equal(regular("גדול יהוה ומהלל מאד ולגדולתו אין חקר"),1079);
+  assert.equal(regular("לא אירא רע כי אתה עמדי"),1073);
+  assert.equal(regular("ומוראכם וחתכם"),787);
+  assert.equal(regular("בטח אל יהוה")*10,regular("עצרת"));
+});

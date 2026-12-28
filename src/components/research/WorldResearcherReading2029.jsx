@@ -136,21 +136,31 @@ function ResearchStory({ page, items, base, state, restoreId }) {
   }, [page]);
   const matches = useMemo(() => result?.page === page && result.data ? readingEchoes(items, page) : [], [result, page, items]);
   if (result?.page !== page) return <p className="wr29-quiet" aria-busy="true">בודק את נוסח המקורות…</p>;
-  if (!result.data) return <p role="status">לא ניתן לאמת כעת את נוסח הקריאה. אפשר לעיין במקורות הזמינים בהמשך.</p>;
-  const { text, lines } = result.data;
-  return <section className="wr29-story" aria-label="מהלך המחקר">
-    <h3>מהלך המחקר</h3>
+  if (!result.data) return <><p role="status">לא ניתן לאמת כעת את נוסח הקריאה. אפשר לעיין במקורות הזמינים בהמשך.</p>
+    {page.methodGroup ? <ReadingSources page={page} state={state} /> : null}</>;
+  const { text, lines, plate } = result.data;
+  const ordinary = lines.every(line => line.method === "רגיל");
+  return <><section className="wr29-story" aria-label="מהלך המחקר">
+    {plate ? <figure className="wr29-plate">
+      <Link to={readingSourceHref(plate.item)} id={"plate-" + plate.item.id} state={state} data-world-return-anchor>
+        <img src={plate.item.mediaUrl} alt={plate.caption} decoding="async" />
+        <span>לתמונה בהודעת המקור</span>
+      </Link>
+    </figure> : null}
+    <h3>{page.methodGroup || "מהלך המחקר"}</h3>
     <p className="wr29-quiet">קריאה מערכתית · דברי החוקר במקור בהמשך</p>
+    {plate ? <p className="wr29-quiet">{plate.caption}</p> : null}
     <p className="wr29-reading-note">{text}</p>
     {lines.length ? <>
-      <h4>בדיקת הנוסח · גימטריה רגילה</h4>
+      <h4>{ordinary ? "בדיקת הנוסח · גימטריה רגילה" : "בדיקת הנוסח לפי השיטה"}</h4>
       <div className="wr29-verse">{lines.map(({ phrase, method, value, claim, citation }) =>
-        <React.Fragment key={phrase}>
+        <React.Fragment key={method + ":" + phrase}>
+          {!ordinary ? <p className="wr29-quiet">{method}</p> : null}
           <div>
             <GemExpression2029 phrase={phrase} method={method} value={value} />
             <GemValue2029 className="r29-medal" value={value} phrase={phrase} method={method} />
           </div>
-          {citation ? <p className="wr29-quiet">{citation} · בהודעה נכתב {claim}{claim !== value ? " · הפער בבירור" : ""}</p> : null}
+          {citation ? <p className="wr29-quiet">{citation} · במקור {claim}{claim !== value ? " · הפער בבירור" : ""}</p> : null}
         </React.Fragment>)}</div>
     </> : null}
     {page.connections.length ? <nav className="wr29-doors" aria-label="המשך לפי תוכן המחקר">
@@ -164,10 +174,11 @@ function ResearchStory({ page, items, base, state, restoreId }) {
           ״{cue}״ · {item.title} · {formatFullContentCardDate(item.date)?.gregorian}
         </Link>)}</nav>
     </details> : null}
-  </section>;
+  </section>
+  {page.methodGroup ? <ReadingSources page={page} state={state} illustrated={plate?.item} /> : null}</>;
 }
 
-function ReadingSources({ page, state }) {
+function ReadingSources({ page, state, illustrated }) {
   const witness = page.post || page.sources[0];
   return <section className="wr29-witness" aria-label="מקורות והמשך מחקר">
     {page.topics.length || page.post || page.model ? <nav className="wr29-doors" aria-label="בהקשר הרחב">
@@ -182,7 +193,7 @@ function ReadingSources({ page, state }) {
     {page.sources.length ? <h4>במילים של הכותב</h4> : null}
     {page.sources.map(item => <div className="wr29-original" key={item.id}>
       {item.summary ? <blockquote dir="auto">{item.summary}</blockquote> : null}
-      {item.media && item.mediaUrl && !/\.(mov|mp4|webm|m4v)([?#]|$)/i.test(item.mediaUrl) && item.mediaType !== "video"
+      {item !== illustrated && item.media && item.mediaUrl && !/\.(mov|mp4|webm|m4v)([?#]|$)/i.test(item.mediaUrl) && item.mediaType !== "video"
         ? <Link id={"image-" + item.id} data-world-return-anchor to={readingSourceHref(item)} state={state}><img src={item.mediaThumb || item.mediaUrl} alt={item.title} loading="lazy" /></Link> : null}
       <div className="wr29-doors">
         <Link id={"message-" + item.id} data-world-return-anchor to={readingSourceHref(item)} state={state}>למקור המלא · {item.title} · {formatFullContentCardDate(item.date)?.gregorian}</Link>
@@ -219,6 +230,7 @@ export function ResearcherReading2029({ view, sections, archive, children }) {
   const firstRead = opening || active === ZVI_READINGS[0];
   const place = location.pathname + location.search;
   const jump = <nav className="wr29-doors wr29-skip" aria-label="קיצורי דרך באוצר">
+    {map.methods.length ? <Link to={place + "#guide-methods"}>מפת הסודות והשיטות</Link> : null}
     <Link to={place + "#guide-paths"}>ענפי המחקר</Link>
     <Link to={place + "#guide-material"}>כל החומר</Link>
   </nav>;
@@ -229,9 +241,18 @@ export function ResearcherReading2029({ view, sections, archive, children }) {
     if (saved.returning && saved.anchor) {
       return holdPlace(saved.top ?? NaN, { anchor: saved.anchor, settled: () => !heading.current?.querySelector("[aria-busy=true]") });
     }
-    if (location.hash === "#guide-paths" || location.hash === "#guide-material") {
-      document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "start" });
-      return;
+    if (location.hash === "#guide-methods" || location.hash === "#guide-paths" || location.hash === "#guide-material") {
+      // The chapter above the index revalidates its sources after navigation.
+      // Anchor the requested section, even if its initial offset is still provisional.
+      const target = document.getElementById(location.hash.slice(1));
+      if (!target) return;
+      target.focus({ preventScroll: true });
+      const base = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+      target.scrollIntoView({ block: "start", behavior: "instant" });
+      return holdPlace(NaN, {
+        anchor: { id: target.id, base },
+        settled: () => !heading.current?.querySelector("[aria-busy=true]"),
+      });
     }
     if (!params.has("folio") && !params.has("path") && location.hash !== "#" + heading.current?.id) return;
     heading.current?.focus({ preventScroll: true });
@@ -263,7 +284,7 @@ export function ResearcherReading2029({ view, sections, archive, children }) {
           {page?.story && !opening ? <ResearchStory key={"story-" + page.id} page={page} items={view.items} base={base} state={state}
             restoreId={returnDecision().anchor?.id || returnDecision(returnSlot(state.worldReturnIndex)).anchor?.id} /> : null}
           {page?.claims?.length ? <LinkedFindings key={"findings-" + page.id} page={page} state={state} /> : null}
-          {page && !opening ? <ReadingSources page={page} state={state} /> : null}
+          {page && !opening && !page.methodGroup ? <ReadingSources page={page} state={state} /> : null}
         </> : map.initial ? <>
           <h2>{map.initial.title}</h2>
           <p className="wr29-reading-note">{map.initial.summary || map.initial.reason}</p>
@@ -275,6 +296,20 @@ export function ResearcherReading2029({ view, sections, archive, children }) {
         {current > 0 ? <Link to={link(walk[current - 1].id)}>הקודם · {walk[current - 1].name}</Link> : null}
         {current < walk.length - 1 ? <Link to={link(walk[current + 1].id)}>הבא · {walk[current + 1].name}</Link> : null}
       </nav> : null}
+      {map.methods.length ? <section id="guide-methods" className="wr29-index" tabIndex={-1}>
+        <h3>מפת הסודות והשיטות</h3>
+        <p className="wr29-quiet">כל דרך מתחילה בשאלה. פתחו את שם הדרך לקריאות נוספות.</p>
+        {map.methods.map(({ name, pages: [first, ...others] }) => <div className="wr29-method" key={name}>
+          <Link to={readingHref(base, null, first.id)} aria-current={first === page ? "page" : undefined}>{first.name}</Link>
+          <details key={page?.id} open={others.includes(page)}>
+            <summary>{name} · עוד {others.length}</summary>
+            <nav className="wr29-titles" aria-label={name}>
+              {others.map(item => <Link key={item.id} aria-current={page === item ? "page" : undefined}
+                to={readingHref(base, null, item.id)}>{item.name}</Link>)}
+            </nav>
+          </details>
+        </div>)}
+      </section> : null}
       {map.paths.length ? <section id="guide-paths" tabIndex={-1} className="wr29-index">
         <h3>ענפי המחקר</h3>
         <nav className="wr29-doors" aria-label="ענפי המחקר">
