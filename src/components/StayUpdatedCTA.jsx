@@ -5,7 +5,7 @@ import { submitNewsletterSignup, probeSiteUpdatesSignup } from "../lib/newslette
 
 // Native presentation of the same newsletter owner. Consent is separate from
 // login and following. Tests substitute the transport; never send a test email.
-export function NewsletterSignup2029({ submitLabel = "הרשמה לעדכוני האתר", onSubscribed = null, variant = "card", children = null } = {}) {
+export function NewsletterSignup2029({ submitLabel = "הרשמה לעדכוני האתר", onSubscribed = null, variant = "card", mark = null, children = null } = {}) {
   const compact = variant === "compact";
   const { user } = useAuth();
   const [availability, setAvailability] = useState("idle");
@@ -51,7 +51,7 @@ export function NewsletterSignup2029({ submitLabel = "הרשמה לעדכוני 
   }
   const label = submitLabel;
   const saved = state === "new" || state === "exists";
-  const askButton = <button type="button" className={compact ? "r29-btn is-quiet" : "sod29-action"} onClick={prepareForm} disabled={availability === "checking"} aria-busy={availability === "checking"}>{availability === "checking" ? "בודקים זמינות…" : availability === "unavailable" ? "בדיקת זמינות מחדש" : label}</button>;
+  const askButton = <button type="button" className={compact ? undefined : "sod29-action"} onClick={prepareForm} disabled={availability === "checking"} aria-busy={availability === "checking"}>{mark}{availability === "checking" ? "בודקים זמינות…" : availability === "unavailable" ? "בדיקת זמינות מחדש" : label}</button>;
   // Contract: a control and the text/link next to it always sit in one `sod29-action-row` (gap owned by the primitive),
   // never as bare siblings that rely on whitespace.
   const privacyLink = <a href="/privacy">פרטיות</a>;
@@ -66,13 +66,12 @@ export function NewsletterSignup2029({ submitLabel = "הרשמה לעדכוני 
     {state === "error" ? <p role="alert">ההרשמה לא הושלמה. אפשר לבדוק את הכתובת ולנסות שוב.</p> : null}
   </>;
   if (compact) {
-    // Footer strip: one line on desktop, two short lines on a phone. No heading block, no card.
+    // Footer strip: one small line on every width. No heading, no card.
     return <section className="r29 sod29-site-updates sod29-site-updates--compact" aria-label="עדכוני האתר">
-      <strong className="sod29-updates-title">עדכונים</strong>
       {availability === "ready" && !saved ? form : null}
       <div className="sod29-action-row">
-        {saved ? <span role="status">ההרשמה לעדכוני האתר נשמרה.</span> : availability === "ready" ? null : askButton}
         {children}
+        {saved ? <span role="status">ההרשמה לעדכוני האתר נשמרה.</span> : availability === "ready" ? null : askButton}
         {privacyLink}
       </div>
       {notices}

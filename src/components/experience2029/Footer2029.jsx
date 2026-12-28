@@ -229,10 +229,6 @@ export default function Footer2029({ hallAdmitted = false } = {}) {
   useLockRefreshOnReturn();
   const locks = useLiveLocks();
   const options = { isAdmin: isAdmin === true, hallAdmitted, areaClosed: (href) => closedAreaFlag(href, locks) !== null };
-  const isHome = pathname === "/" || pathname === "/2029";
-  // ZURIEL 2.12.2026: the mailing-list and WhatsApp-group sign-up strip is hidden inside the personal area. A member's own channels are set
-  // there (the channel row, explicit consent, cancel); a strip of sign-up buttons looked like that setting and is not.
-  const inPersonalArea = /^\/2029\/me(?:\/|$)/.test(pathname);
   const social = siteLinksForFooterGroup("social");
   const whatsapp = siteLinkById("whatsapp");
 
@@ -253,25 +249,16 @@ export default function Footer2029({ hallAdmitted = false } = {}) {
         <FooterDoors options={options} />
 
         <div className="f29-rule" aria-hidden="true" />
-        {inPersonalArea ? null : (
+        {/* One small line, the same on every page (ZURIEL 28.12.2026): WhatsApp and beside it mail, two entries of one shape. It replaces the row that
+            differed on the Home and was hidden in the personal area. The mail form opens here only when it is asked for. */}
         <section className="f29-updates" aria-label="עדכונים">
-          {/* Compact strip (ZURIEL 5.11.2026): email updates + joining the WhatsApp group, one line, no card.
-              On Home the page already carries its own updates section, so only the WhatsApp entry is shown there. */}
-          {!isHome ? (
-            <NewsletterSignup2029 variant="compact" submitLabel="עדכונים במייל">
-              {whatsapp ? <WhatsappJoin item={whatsapp} /> : null}
-            </NewsletterSignup2029>
-          ) : (
-            <div className="sod29-action-row">
-              <strong className="sod29-updates-title">עדכונים</strong>
-              {whatsapp ? <WhatsappJoin item={whatsapp} /> : null}
-            </div>
-          )}
+          <NewsletterSignup2029 variant="compact" submitLabel="עדכונים במייל" mark={<NavigationIcon name="mail" size={20} />}>
+            {whatsapp ? <WhatsappJoin item={whatsapp} /> : null}
+          </NewsletterSignup2029>
         </section>
-        )}
 
         <ul className="f29-social" aria-label="רשתות חברתיות וקהילה">
-          {social.filter((item) => !(inPersonalArea && item.tracking === "whatsapp-join")).map((item) => (
+          {social.map((item) => (
             <li key={item.id}>
               <a href={item.href} target="_blank" rel="noopener noreferrer" aria-label={`${item.label} (נפתח בלשונית חדשה)`} title={item.label}
                 onClick={item.tracking === "whatsapp-join" ? () => trackWhatsappJoin("footer") : undefined}>
