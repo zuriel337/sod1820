@@ -10,6 +10,8 @@
 .arg29-signs{position:absolute;inset:0;pointer-events:none;opacity:0;visibility:hidden}.arb29 .arg29-signs button{position:absolute;transform:translate(-50%,-6px);pointer-events:auto;min-height:44px;padding:0 10px;border:0;background:none;font-weight:700;white-space:nowrap;text-shadow:0 0 10px var(--arb-ground),0 0 4px var(--arb-ground),0 0 2px var(--arb-ground)}
 .arg29-say{grid-area:1/1;display:grid;gap:14px;align-content:center;z-index:1}
 .arg29-say>p{max-width:44ch;margin-inline:auto;text-wrap:balance}.arg29-say{justify-items:center;text-align:center}.arg29-say>*{max-width:100%}.arg29-say .arb29-title{white-space:normal;text-wrap:balance}
+/* The name with its "?" (RoomTitle): where the name is wider than its column it keeps its right edge; on a phone narrower than 366px it steps right just enough for the mark. */
+.arg29-say .room-title{max-width:none;justify-self:safe center;left:max(0px,183px - 50vw)}
 /* The share turns from a row of channels into one button right after the first frame: one line of a fixed height, so nothing moves. */
 .arg29-open{display:flex;justify-content:center;gap:6px 26px;align-items:center;height:48px}.arg29-open>button{flex:none}.arb29 .arg29-open>button{min-height:48px;padding:4px 0;border:0;background:none;display:inline-flex;align-items:center;gap:12px;font-weight:600;text-decoration:underline;text-decoration-color:var(--arb-fleck);text-decoration-thickness:2px;text-underline-offset:7px}
 .arg29-open svg{width:26px;height:26px;fill:none;stroke:var(--arb-fleck);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}

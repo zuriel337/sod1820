@@ -70,7 +70,9 @@ a.stats29-tile:hover span{text-decoration:underline;text-underline-offset:4px}
 @media (max-width:480px){.stats29-board{min-block-size:3470px}}
 @media (max-width:399px){.stats29-board{min-block-size:3560px}}
 @media (max-width:350px){.stats29-board{min-block-size:3820px}}
-.stats29-board[data-board=none]{min-block-size:0}
+/* No answer: one screen is kept, not the whole height, so nothing jumps into view and no long empty stretch stays; the words stand where the wait stood. */
+.stats29-board[data-board=none]{min-block-size:100vh;min-block-size:100lvh}
+.stats29-board>.stats29-retry{position:absolute;inset-inline:0;inset-block-start:60px;justify-content:center;margin:0}
 .stats29-board-wait{position:absolute;inset-inline:0;inset-block-start:60px}
 .stats29-retry{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:16px}
 /* The gate of the activity hall: a row of pillars from the same figures */

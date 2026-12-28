@@ -4,6 +4,7 @@ import { useAuth } from "../../lib/AuthContext.jsx";
 import { addContribution } from "../../lib/contributions.js";
 import "./royal2029.css";
 import { POST_COMMENT_MAX, POST_COMMENT_ORIGIN } from "./postComments2029.js";
+import WaitingLine from "../WaitingLine.jsx";
 
 // The writing tool of a Post (ZURIEL 25.11.2026): loaded only when «רשום תגובה» is pressed. It writes ONE contribution through the existing add_contribution
 // The same record appears in the Community, so both writing surfaces require a registered account.
@@ -16,7 +17,7 @@ export default function PostCommentComposer2029({ postId, onDone, onCancel, publ
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
   const sending = useRef(false);   // one send at a time: a second press while the first is in flight is ignored
   if (loading || (user?.id && user.is_anonymous !== true && !verified)) {
-    return <p className="r29-status" role="status">בודק את פרטי ההתחברות…</p>;
+    return <WaitingLine className="r29-status">בודק את פרטי ההתחברות…</WaitingLine>;
   }
   if (!user?.id || user.is_anonymous === true) {
     const returnTo = location.pathname + location.search + (publish ? location.hash : "#post-comments");

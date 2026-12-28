@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import "./findingShare2029.css";
 import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 import { openBarShare } from "../../lib/share/barShare2029.js";
+import WaitingLine from "../WaitingLine.jsx";
 // The sheet (with the share helpers and the card) loads when the button is pressed: the button alone joins the page (speed law, 18.11.2026).
 const FindingShareSheet2029 = React.lazy(() => import("./FindingShareSheet2029.jsx"));
 
@@ -31,7 +32,7 @@ export default function FindingShare2029({ kind = "calc", label = "שתף", url,
     {/* While the sheet loads, the same layer shows a live status (operation visibility law); a failed download goes to the app's chunk
         recovery (ErrorBoundary2029), like every other part loaded on demand. */}
     {open ? <React.Suspense fallback={createPortal(<div className="sod29-finding-share-layer"><section className="sod29-finding-share-sheet" role="dialog"
-      aria-modal="true" aria-busy="true" aria-label={label} dir="rtl"><p role="status">פותח את השיתוף…</p></section></div>, buttonRef.current?.closest(".sod29-root") || document.body)}>
+      aria-modal="true" aria-busy="true" aria-label={label} dir="rtl"><WaitingLine>פותח את השיתוף…</WaitingLine></section></div>, buttonRef.current?.closest(".sod29-root") || document.body)}>
       <FindingShareSheet2029 kind={kind} url={url} expression={expression} value={value} method={method} number={number} context={context}
         sourceSurface={sourceSurface} buttonRef={buttonRef} onClose={() => setOpen(false)} />
     </React.Suspense> : null}

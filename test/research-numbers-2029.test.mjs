@@ -62,7 +62,7 @@ test("878 opens the Number window from both World entries, and the ways on sit i
   assert.match(drawer, /<\/form>\s*\{root \? <React\.Suspense fallback=\{null\}><NumberWays2029 /);
   assert.match(read("src/components/research/ResearchNumbers2029.jsx"), /openCapability\("number", subject, \{ window: true \}\)/);
   assert.match(actions, /\{!personalOnly && <>\s*(?:\{share \|\| )?<FindingShare2029/);
-  assert.match(actions, /research\.addToResearch/);
+  assert.match(actions, /useResearchAdd2029\(\{research,entity:finding/);
   const topic = read("src/pages/Topic2029Page.jsx");
   assert.match(topic, /resolved\.status === "needs_method" && !fromSource && shell\.openNumber\) \{\s*shell\.openNumber/); // no method in the source: open the expression, attribute none
   assert.match(read("src/components/research/WorldAccess2029.jsx"), /family === "number" && item\.title \? <GemValue2029/);

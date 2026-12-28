@@ -42,6 +42,8 @@ for (const [name, foundation, release] of [["public", "false", "public-reading-2
     const NavigationIcon2029=()=>null,PostCategories2029=()=>null,PostFollowBox=()=>null,AdSlot=()=>null;
     const Sod2029Shell=({children})=>React.createElement(React.Fragment,null,children);
     const FrameState=({children})=>React.createElement('section',null,children);
+    const RoomTitle=({children})=>children;
+    import WaitingLine from './src/components/WaitingLine.jsx';
     ${page}
     ${taxonomy}
     export function SeoTestApp({entry}){return <MemoryRouter initialEntries={[entry]}><Routes>

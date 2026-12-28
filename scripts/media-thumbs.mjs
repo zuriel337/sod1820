@@ -4,6 +4,7 @@
 import { spawnSync } from "node:child_process";
 import { writeFileSync, readFileSync, unlinkSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { requireProductionRun } from "./lib/productionApproval.mjs";
 
 const SB = process.env.SUPABASE_URL || "https://linswmnnkjxvweumprav.supabase.co";
 const KEY = process.env.FB_ADMIN_KEY;
@@ -86,6 +87,7 @@ async function posterLane() {
 }
 
 async function main() {
+  requireProductionRun(["POST /functions/v1/media-thumb-queue", "POST /functions/v1/sign-upload"]);
   const list = await post("media-thumb-queue", { op: "list", limit: 100 });
   if (!list.ok) { console.error("list failed:", JSON.stringify(list)); process.exit(1); }
   const rows = list.rows || [];

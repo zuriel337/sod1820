@@ -1,4 +1,5 @@
 // Actual Advanced component and page; IO/auth/corpus fixtures, never a live search or model.
+import { LOCAL_ONLY } from "./helpers/localNetworkOnly.mjs";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -16,7 +17,7 @@ async function withPage(run) {
   let browser;
   try {
     await server.listen();
-    browser = await chromium.launch({headless:true,executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
+    browser = await chromium.launch({ ...LOCAL_ONLY, headless:true,executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
     const page = await browser.newPage({viewport:{width:390,height:900}});
     const errors=[];page.on('pageerror',error=>errors.push(error.message));
     await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/fixture?testAdvanced`);

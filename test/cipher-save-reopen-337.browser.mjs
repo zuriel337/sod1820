@@ -11,57 +11,15 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { ELS_GOLDEN_CORPUS_ID } from './fixtures/els-runtime-goldens.mjs';
 import { startFixture } from './helpers/authBrowserFixture.mjs';
+import { bridge, isReal, plain, positionsOf } from './helpers/elsLetterBridge.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const file = name => readFileSync(fileURLToPath(new URL(`../${name}`, import.meta.url)), 'utf8');
 const ORIGIN = 'https://sod1820.co.il';
 const AUTH_URL = 'https://linswmnnkjxvweumprav.supabase.co/auth/v1/token?grant_type=password';
-const LETTERS = file('tools/els/data/tk-letters.txt').trim();
-const TORAH = 304805;
 const PASSWORD = 'fixture-password';
 const EVIDENCE = process.env.CIPHER_EVIDENCE_DIR;
 if (EVIDENCE) mkdirSync(EVIDENCE, { recursive: true });
-
-const FINAL = { ך: 'כ', ם: 'מ', ן: 'נ', ף: 'פ', ץ: 'צ' };
-const plain = text => text.replace(/[^א-ת]/g, '').replace(/[ךםןףץ]/g, letter => FINAL[letter]);
-const positionsOf = ({ skip, dir, start }, length) => Array.from({ length }, (_, k) => start + dir * skip * k);
-const isReal = (term, hit) => positionsOf(hit, term.length).every((p, k) => p >= 0 && p < TORAH && LETTERS[p] === term[k]);
-
-// The answers of els-search-bridge, computed from the letters. `budget` = skips one call may scan (the server's work budget).
-function bridge(body, budget = Infinity) {
-  const term = plain(body.term), corpus_id = ELS_GOLDEN_CORPUS_ID;
-  if (body.scope !== 'torah') throw new Error(`fixture covers the Torah only, got ${body.scope}`);
-  if (body.op === 'verify') {
-    const ok = isReal(term, body);
-    return { contract: 'els_occurrence_replay_v1', status: ok ? 'OK' : 'REPLAY_MISMATCH', verification_state: ok ? 'MATCH' : 'MISMATCH', corpus_id,
-      occurrence: ok ? { skip: body.skip, dir: body.dir, start: body.start, positions: positionsOf(body, term.length), coordinate_convention: 'zero_based_character_index' } : null };
-  }
-  if (body.op === 'verify_batch') return body.corpus_id === corpus_id
-    ? { status: 'OK', corpus_id, verified: body.candidates.filter(hit => isReal(term, hit)) } : { status: 'CORPUS_MISMATCH' };
-  if (body.op !== 'page') throw new Error(`unexpected bridge call ${body.op}`);
-  const hits = [];
-  let stop = null, through = body.skip_min - 1, scanned = 0;
-  for (let skip = body.after_skip ?? body.skip_min; skip <= body.skip_max && !stop; skip++) {
-    if (skip === body.after_skip && body.after_start >= TORAH - 1) continue;
-    if (scanned++ >= budget) { stop = 'work_budget'; break; }
-    for (let start = LETTERS.indexOf(term[0]); start >= 0 && start < TORAH && !stop; start = LETTERS.indexOf(term[0], start + 1)) {
-      for (const dir of [1, -1]) {
-        if (skip === body.after_skip && (start < body.after_start || (start === body.after_start && dir >= body.after_dir))) continue;
-        if (LETTERS[start + dir * skip] !== term[1] || !isReal(term, { skip, dir, start })) continue;
-        if (hits.length === body.page_size) { stop = 'page_full'; break; }
-        const positions = positionsOf({ skip, dir, start }, term.length);
-        hits.push({ occurrence_id: `els:${corpus_id}:${term}:${skip}:${dir}:${start}`, skip, dir, start, end: positions.at(-1), positions });
-      }
-    }
-    if (!stop) through = skip;
-  }
-  const last = hits.at(-1);
-  const after = stop === 'page_full' ? { skip: last.skip, start: last.start, dir: last.dir } : { skip: through, start: TORAH - 1, dir: -1 };
-  return { contract: 'els_search_page_v1', status: !hits.length && body.after_skip == null && !stop ? 'EXECUTED_EMPTY' : 'OK', scope: 'torah', corpus_id,
-    input: { raw: body.term, normalized: term, length: term.length }, hits,
-    completion: { executed: true, returned_hits: hits.length, has_more: !!stop, truncated: !!stop, stop_reason: stop || 'range_complete',
-      continuation: stop ? { kind: 'els_keyset_v1', after } : null } };
-}
 
 const callerOf = headers => {
   try { return JSON.parse(Buffer.from(headers.authorization.split('.')[1], 'base64url')).sub || null; } catch { return null; }
@@ -69,12 +27,16 @@ const callerOf = headers => {
 
 async function openWorld() {
   // server: what the double was asked; rows: the saved ciphers; budget / down: how the search server behaves right now.
-  const server = { rows: [], saves: [], uploads: [], users: [], budget: Infinity, down: false };
+  const server = { asked: [], rows: [], saves: [], uploads: [], users: [], budget: Infinity, down: false };
   const tool = file('public-reading-deploy/dist/tzofen.html');
   const supabase = ({ url, method, headers, body }) => {
     const uid = callerOf(headers), query = url.searchParams, at = url.pathname;
     if (at === '/functions/v1/els-search-bridge') {
       if (server.down) return { status: 503, body: { error: 'backend_error' } };
+      // As the real server: a page of results is a search and needs a registered account; opening an occurrence does not.
+      const { op } = JSON.parse(body);
+      server.asked.push(`${uid ? 'member' : 'guest'}:${op}`);
+      if (op === 'page' && !uid) return { status: 403, body: { error: 'registered_account_required' } };
       return { body: { result: bridge(JSON.parse(body), server.budget), trace_id: 'local' } };
     }
     if (at.startsWith('/storage/v1/object/') && method !== 'GET') { server.uploads.push(at); return { body: { Key: 'fixture' } }; }
@@ -321,6 +283,31 @@ for (const width of [390, 1440]) {
       await page.context().close();
     });
 
+    await t.test('a guest is asked to sign in, and the word that was typed is searched after that', async () => {
+      server.asked.length = 0;
+      const guest = await world.open(width);
+      const link = guest.locator('[data-action-id="els.signin"]');
+      const back = () => link.getAttribute('href').then(href => new URL(href, ORIGIN).searchParams.get('returnTo'));
+      await go(guest, `/code?q=${encodeURIComponent('תורהקדשה')}`);
+      await link.waitFor();
+      await guest.waitForFunction(() => window.__engine);
+      await search(guest, 'אליהו');
+      await guest.waitForFunction(() => document.activeElement?.dataset.actionId === 'els.signin');
+      await shot(guest, `guest-${width}`);
+      const target = await back();
+      assert.equal(new URL(target, ORIGIN).searchParams.get('q'), 'אליהו');
+      assert.equal(await button(guest, 'חיפוש מתקדם').count(), 0);
+      await noMatrix(guest);
+      assert.deepEqual(server.asked, [], 'no search of a guest leaves the page, not even the word in the address');
+      await guest.context().close();
+
+      const member = await world.open(width, owner);
+      await go(member, target);
+      await engineIs(member, 'ok', 'אליהו');
+      assert.equal(await member.locator('[data-action-id="els.signin"]').count(), 0);
+      await member.context().close();
+    });
+
     let kept, link, shared;
     await t.test('a member saves privately, refreshes and reopens the same matrix', async () => {
       const page = await world.open(width, owner);
@@ -417,6 +404,7 @@ for (const width of [390, 1440]) {
       const opened = await reopened(guest, listed);
       assert.equal(opened.identity.axis.hitId, item.hitId);
       assert.deepEqual(opened, listed);
+      assert.equal(server.asked.includes('guest:page'), false, 'a published cipher opens for a guest without a search');
       await guest.context().close();
     });
 

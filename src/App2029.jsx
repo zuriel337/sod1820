@@ -26,6 +26,10 @@ import { isHeichalWorkspacePath, PUBLIC_READING_RELEASE, publicReadingPath, publ
 const loadPublicPostAddress = () => import("./pages/PublicPostAddress2029Page.jsx");
 const loadHome = () => import("./pages/Home2029Page.jsx");
 const Home2029Page = lazy(loadHome);
+let homeCode;
+// The Home with its opening, for a reader who comes from another room: both arrive before the room is left.
+const loadWholeHome = () => Promise.all([loadHome(), PUBLIC_READING_RELEASE || import.meta.env.VITE_HOME_2029_ENABLED === "true"
+  ? import("./components/experience2029/HomeLiving2029.jsx").catch(() => null) : null]).then(([module]) => module, () => null);
 // The opening is already visible during a direct entry. Keep it mounted
 // while the route resolves instead of scheduling another Suspense retry.
 // Only the module is reused, never props, identity or the Home reader.
@@ -43,7 +47,8 @@ function PreparedHome(props) {
   if (Page === false) return <Home2029Page {...props} />;
   return Page ? <Page {...props} /> : <Loading2029 />;
 }
-const HomeFrame2029 = lazy(() => import("./components/experience2029/HomeFrame2029.jsx"));
+// Used by the public release only; the other build has no frame of its own here.
+const HomeFrame2029 = PUBLIC_READING_RELEASE ? lazy(() => import("./components/experience2029/HomeFrame2029.jsx")) : null;
 const World2029Page = lazy(() => import("./pages/World2029Page.jsx"));
 // /stats (ZURIEL 21.11.2026): public statistics page, loaded on demand only (Speed Law).
 const Stats2029Page = lazy(() => import("./pages/Stats2029Page.jsx"));
@@ -105,25 +110,29 @@ function HomeEntry2029() {
   const location = useLocation();
   const { user, loading } = useAuth();
   const identity = user?.id || "guest";
+  const [direct] = useState(() => location.key === "default");
   const [source, setSource] = useState(null);
   useEffect(() => { if (PUBLIC_READING_RELEASE && !preparedHome) void loadHome().catch(() => {}); }, []);
-  useEffect(() => {
+  React.useLayoutEffect(() => {
     if (!PUBLIC_READING_RELEASE || loading) return undefined;
     const request = beginHomeReadingSource({ readCards: options => import("./lib/research/homeLaunchPosts2029.js").then(module => module.getHomeLaunchPostCards(options)) });
     setSource({ key: location.key, identity, read: request.read });
     return () => request.cancel();
   }, [location.key, identity, loading]);
+  // Moving here from another room: that room stays until the Home's code has arrived (foundation 27). A direct entry has the document's own opening.
+  const Home = (PUBLIC_READING_RELEASE && !direct && React.use(homeCode ||= loadWholeHome())?.default) || Home2029Page;
   if (!PUBLIC_READING_RELEASE) return new URLSearchParams(location.search).get("preview") === "community"
     ? <Community2029Page /> : <PreparedHome />;
   // The frame needs neither the Home body nor its principal-owned read.
   // The latter is still cancelled and replaced when the address/identity changes.
   const waiting = <div data-first-words-slot />;
-  return <Suspense fallback={<Loading2029 />}><HomeFrame2029>
+  const home = <HomeFrame2029>
     <Suspense fallback={waiting}>
       {loading || source?.key !== location.key || source?.identity !== identity
-        ? waiting : <Home2029Page primaryReader={source.read} insideFrame />}
+        ? waiting : <Home primaryReader={source.read} insideFrame />}
     </Suspense>
-  </HomeFrame2029></Suspense>;
+  </HomeFrame2029>;
+  return direct ? <Suspense fallback={<Loading2029 />}>{home}</Suspense> : home;
 }
 // Only a real WordPress ?p= address needs its document identity adapter.
 function PublicHomeEntry2029() {
@@ -183,16 +192,12 @@ const followCenterPreviewEnabled = import.meta.env.VITE_FOLLOW_CENTER_PREVIEW ==
 if (typeof window !== "undefined" && !window.location.search && !window.location.hash &&
     ((publicFoundationPreview && !followCenterPreviewEnabled && window.location.pathname === "/")
       || window.location.pathname === "/2029")) {
-  const route = loadHome();
   // Resolve both chunks together before mounting the composed route.
   // Do not suspend an already-mounted frame a second time for its opening.
-  const opening = PUBLIC_READING_RELEASE || import.meta.env.VITE_HOME_2029_ENABLED === "true"
-    ? import("./components/experience2029/HomeLiving2029.jsx").catch(() => null)
-    : null;
-  preparedHome = Promise.all([route, opening]).then(([module]) => {
-    readyHome = module.default;
+  preparedHome = loadWholeHome().then(module => {
+    readyHome = module?.default;
     return module;
-  }, () => null);
+  });
 }
 const FollowCenterPreview2029Page = followCenterPreviewEnabled
   ? lazy(() => import("./pages/FollowCenterPreview2029Page.jsx")) : null;

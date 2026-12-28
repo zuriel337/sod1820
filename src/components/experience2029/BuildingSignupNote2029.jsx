@@ -1,5 +1,6 @@
 import React, { lazy, Suspense, useId, useState } from "react";
 import "./buildingSignupNote2029.css";
+import WaitingLine from "../WaitingLine.jsx";
 
 // ZURIEL 25.11.2026 (D5/D9, approved on a branch): ONE construction note and ONE sign-up entry, shown at the foot of the Home's "עדכונים אחרונים"
 // and of the "עכשיו" panel. The button opens the EXISTING sign-up component (NewsletterSignup2029: the site-updates purpose, EmailVerify/OTP,
@@ -21,6 +22,6 @@ export default function BuildingSignupNote2029({ onSignup = null, scope = "home"
       <button type="button" className="r29-btn is-primary bn29-btn" onClick={press} aria-expanded={onSignup ? undefined : open} aria-controls={onSignup ? undefined : panel}
         data-building-signup={scope}>{BUILDING_NOTE_ACTION}</button>
     </div>
-    {!onSignup && open ? <div id={panel} className="bn29-form"><Suspense fallback={<p className="bn29-text" role="status">טוען את טופס ההרשמה…</p>}><Signup /></Suspense></div> : null}
+    {!onSignup && open ? <div id={panel} className="bn29-form"><Suspense fallback={<WaitingLine className="bn29-text">טוען את טופס ההרשמה…</WaitingLine>}><Signup /></Suspense></div> : null}
   </div>;
 }

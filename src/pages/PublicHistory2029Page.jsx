@@ -8,6 +8,7 @@ import { applySeo } from "../lib/seo.js";
 import { ResearchText2029 } from "../components/research/ResearchNumbers2029.jsx";
 import CanonicalProgress from "../components/CanonicalProgress.jsx";
 import { RESEARCHER_HALLS_REVIEW } from "../components/contributor2029/hall/hallSwitch2029.js";
+import WaitingLine from "../components/WaitingLine.jsx";
 
 // ציר ההתגלות, לסקירה בפריוויו בלבד. בחבילת שחרור הדגל כבוי, והדף נשאר רשימת האירועים כפי שהיא היום.
 const RevelationPage2029 = RESEARCHER_HALLS_REVIEW ? React.lazy(() => import("../components/research/RevelationPage2029.jsx")) : null;
@@ -51,7 +52,7 @@ export default function PublicHistory2029Page({ path }) {
   const list = failed ? <div className="sod29-section" role="alert">
     <p>טעינת המקורות נכשלה.</p>
     <button data-action-id="history.retry" className="sod29-action" onClick={() => { setResult(null); setAttempt(n => n + 1); }}>ניסיון נוסף</button>
-  </div> : !data ? <p role="status">טוען מקורות…</p> : <>
+  </div> : !data ? <WaitingLine>טוען מקורות…</WaitingLine> : <>
     {data.notice && <p className="sod29-section" role="status">{data.notice}</p>}
     {empty && !data.notice && <p className="sod29-section" role="status">אין פריטים בבחירה הזו.</p>}
     {data.sections.map(section => <section className="sod29-section" key={section.title}>

@@ -2,6 +2,7 @@
 // its card at 320, 360, 390 and 430px, for a short, a long and a multi-word expression, on the engine traces committed in the fixture (live engine answers,
 // read-only). A display that wraps is fine; a display that is cut, scrolls sideways inside the card or hides rows below its own frame fails.
 //   node --test test/method-structure-fit-2029.browser.mjs        (needs Playwright and Chromium: skips, never passes, without them)
+import { LOCAL_ONLY } from "./helpers/localNetworkOnly.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -44,7 +45,7 @@ test("no method display is clipped, scrolls inside its card or hides rows on a p
   assert.ok(sections.length >= 45, `the fixture covers the structure-drawn methods for every expression (${sections.length})`);
   // the page chrome around a stage on a phone measured on the real Number page: 56px on each side leaves the real inner width of a word card
   const html = `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>:root{--s29-ink:#eee;--s29-muted:#bbb;--s29-line:#555}body{margin:0;background:#111;color:#eee;font:16px/1.5 system-ui}.stage-host{padding-inline:56px;margin-block:10px}${CSS}</style></head><body>${sections.join("")}</body></html>`;
-  const browser = await pw.chromium.launch({ executablePath, headless: true, args: ["--no-sandbox"] });
+  const browser = await pw.chromium.launch({ ...LOCAL_ONLY, executablePath, headless: true, args: ["--no-sandbox"] });
   try {
     for (const width of WIDTHS) {
       const page = await browser.newPage({ viewport: { width, height: 800 }, isMobile: true, deviceScaleFactor: 1 });

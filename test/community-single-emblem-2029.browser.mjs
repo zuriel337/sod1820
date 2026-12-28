@@ -47,7 +47,7 @@ test('home has no shared medallion; the professional calculator names itself onc
     const heading = page.getByRole('heading', { level: 1, name: 'מחשבון גימטריה מקצועי', exact: true });
     await heading.waitFor();
     // The palace calculator (22.12.2026) opens on its name and its field; the medallion does not take the first screen.
-    await page.locator('#calculator-page337').waitFor();
+    await page.locator('#calculator-page337 :is(input,textarea)').first().waitFor();
     assert.equal(await page.locator('.sod29-content .r29-medal:visible').count(), 0, 'no medallion above the calculator');
     assert.equal(await page.getByRole('heading', { level: 1 }).count(), 1, 'one calculator page heading');
     const m = await page.evaluate(() => {

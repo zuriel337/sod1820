@@ -20,6 +20,26 @@ import { POST_READER_SELECT } from './postReaderColumns.js';
 export const SUPABASE_URL = 'https://linswmnnkjxvweumprav.supabase.co';
 export const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxpbnN3bW5ua2p4dndldW1wcmF2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA2Mjg3NjIsImV4cCI6MjA5NjIwNDc2Mn0.R6Zz1PCdGdCDnZ0Ltza4OMFOc146zCIOQrBtTWpujiM';
 
+// 🚪 A test or a script may read the live project and never write to it, or start research there, without approval (ZURIEL, 27.12.2026).
+// It is on only where the running program is recognised as one: a file under test/, scripts/, docs/ or a temporary folder, a *.test.* file, or code typed
+// after "node -e". The site's own server functions load this client too and are never one of these, and the browser build has none of it (import.meta.env).
+// A write, a stored procedure or a server action is refused before it leaves the machine, unless the owner's approval of this very run is found in the journal
+// (scripts/lib/productionApproval.mjs: which program, which calls, until when). Only the machine's own fetch is guarded: a test that already put its own answer
+// in its place reaches no network.
+if (!import.meta.env && globalThis.process?.versions?.node && globalThis.fetch?.name === "fetch") {
+  const { argv, env, execArgv } = globalThis.process, send = globalThis.fetch, journal = "../../scripts/lib/productionApproval.mjs";
+  const local = env.NODE_TEST_CONTEXT || /[\\/](tests?|scripts|docs|tmp|scratchpad)[\\/]|\.(test|spec|browser)\./.test(argv[1] || "") || execArgv.some(flag => /^(-e|-p|-pe|--eval|--print|--input-type)/.test(flag));
+  if (local) globalThis.fetch = Object.assign(async (input, init) => {
+    const address = String(input?.url || input), verb = String(init?.method || input?.method || "GET").toUpperCase(), path = address.slice(SUPABASE_URL.length).split("?")[0];
+    if (address.startsWith(`${SUPABASE_URL}/`) && (!/^(GET|HEAD|OPTIONS)$/.test(verb) || /^\/(functions|rest\/v1\/rpc)\//.test(path))) {
+      let problems = ["the journal was not read"];
+      try { const { checkProductionRun, programOf } = await import(/* @vite-ignore */ journal); problems = checkProductionRun({ id: env.SOD_PRODUCTION_RUN_APPROVED, journal: env.SOD_PRODUCTION_RUN_JOURNAL, program: programOf(argv[1]), calls: [`${verb} ${path}`] }); } catch { /* No journal, no approval. */ }
+      if (problems.length) throw new Error(`production_door_closed: ${verb} ${path} goes to the live project and a local run may only read it (${problems.join("; ")}).`);
+    }
+    return send(input, init);
+  }, { productionDoor: true });
+}
+
 let readingStorage;
 if (PUBLIC_READING_RELEASE) { try { readingStorage = globalThis.sessionStorage; } catch { /* Private mode: memory-only session. */ } }
 // In-flight sharing + short anonymous-only TTL memo for an explicit list of read-only RPCs/relations (src/lib/readDedupe.js).

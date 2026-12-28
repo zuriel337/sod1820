@@ -53,9 +53,10 @@ async function harness(file, names, overrides = {}) {
     useAuth: () => ({ user: { id: "account" }, isAdmin: false, loading: false }),
     useCommunityReadingPosition2029: () => ({ resume: null, updates: {}, error: false }),
     useCommunityDraft2029: () => { const [draft, setDraft] = useState(""); const [replyTo, setReplyTo] = useState(null); return { draft, setDraft, replyTo, setReplyTo, status: "idle", clear() { setDraft(""); setReplyTo(null); }, setHasFiles() {} }; },
-    publicLaunchActionsLocked: isAdmin => isAdmin !== true,
+    publicLaunchActionsLocked: isAdmin => isAdmin !== true, actionAccess2029: (id, auth) => ({ allowed: Boolean(id) && auth.isAdmin === true }),
     communityActionsLocked: isAdmin => isAdmin !== true,
     PUBLIC_READING_PRODUCTION_ARTIFACT: false,
+    useRoyalDialog2029() {}, // the keyboard and focus of the member card, proven in a browser: test/one-dialog-337.browser.mjs
     use2029Palette: () => ({}), useLocation: () => location,
     useSearchParams: () => [new URLSearchParams(location.search)], useNavigate: () => () => {},
     publicStats: { messages: 1 }, normalizeCommunityThreadFocus, legacyLikeCount,
@@ -375,7 +376,7 @@ test("a direct #legacy-chat link still opens the old chat immediately", async ()
 
 test("restored production artifact reuses the existing ordinary-member composer", async () => {
   const h = await harness("./CommunityLive2029.jsx", ["CommunityLive2029"], { communityShareOwnWords,
-    PUBLIC_READING_PRODUCTION_ARTIFACT: true, communityActionsLocked: () => false,
+    PUBLIC_READING_PRODUCTION_ARTIFACT: true, actionAccess2029: id => ({ allowed: id.startsWith("community.") }),
   });
   const tree = elements(h.render(h.CommunityLive2029, {}));
   assert.ok(tree.some(node => node.props?.id === "community-live-draft"));
@@ -440,7 +441,7 @@ test("only registered members can submit a Community reply, guests get sign-in a
   const reply = { id: "11111111-1111-4111-8111-111111111111" };
   for (const [user, guest] of [[null, true], [{ id: "anonymous", is_anonymous: true }, true], [{ id: "account" }, false]]) {
     const h = await harness("./CommunityLive2029.jsx", ["CommunityLive2029"], { communityShareOwnWords,
-      PUBLIC_READING_PRODUCTION_ARTIFACT: true, communityActionsLocked: () => false, plainMessageText: value => value,
+      PUBLIC_READING_PRODUCTION_ARTIFACT: true, actionAccess2029: id => ({ allowed: id.startsWith("community.") }), plainMessageText: value => value,
       useAuth: () => ({ user, profile: {}, isAdmin: false, loading: false, verified: Boolean(user) }),
       useCommunityDraft2029: () => ({ draft: "שלום", setDraft() {}, replyTo: reply, setReplyTo() {}, status: "idle", clear() {}, setHasFiles() {}, reattach: false }),
     });

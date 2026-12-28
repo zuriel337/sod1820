@@ -26,7 +26,7 @@ export function sodHintLoader2029(w, d, n) {
   wait();
 }
 
-const hintList = hrefs => JSON.stringify(hrefs.map(href => href.endsWith(".css") ? [href, 1] : [href]));
+export const hintList = hrefs => JSON.stringify(hrefs.map(href => href.endsWith(".css") ? [href, 1] : [href]));
 /** Build side: the loader and the given hints (the entry first), in place of their markup links. */
 export function hintLoaderScript2029(hrefs) {
   return `<script>(${sodHintLoader2029.toString()})(window,document,navigator);__sodHints(${hintList(hrefs)})</script>`;
@@ -37,8 +37,11 @@ const ASSET = /^\/assets\/[A-Za-z0-9._-]+\.(?:js|css)$/;
 // on Slow 4G the document and its text appear at about 1.2 s, the entry runs at about 2.5 s, and only then are the calculator's chunks and styles discovered,
 // one wave after another (the typing field at about 4.3 s on the live site). The same kind of hint the Home has fetches them in parallel with the entry.
 export const CALCULATOR_PRELOAD_MARK = "sod-calculator-preload";
+// The Home's own opening, drawn by its document (26.12.2026, scripts/lib/royal-home-opening.mjs). An old Post address (/?p=…) opens a Post there, never the Home.
+export const HOME_OPENING_MARK = "sod-home-opening";
 const ROUTES = [
   { mark: HOME_PRELOAD_MARK, page: "src/pages/Home2029Page.jsx", paths: new Set(["/"]) },
+  { mark: HOME_OPENING_MARK, paths: new Set(["/"]), unless: search => new URLSearchParams(search).has("p") },
   { mark: CALCULATOR_PRELOAD_MARK, page: "src/pages/CalculatorPro2029Page.jsx", paths: new Set(["/gematria"]) },
 ];
 const blockPattern = mark => new RegExp(`<!--${mark} ([\\s\\S]*?) -->`);
@@ -66,12 +69,13 @@ export function homePreloadComment(manifest, { page = "src/pages/Home2029Page.js
 export function calculatorPreloadComment(manifest) { return routePreloadComment(manifest, { page: "src/pages/CalculatorPro2029Page.jsx", mark: CALCULATOR_PRELOAD_MARK }); }
 
 /** Request side: a route's address gets its hints; every other document loses every comment. */
-export function withRoutePreloads2029(html, { path, status } = {}) {
+export function withRoutePreloads2029(html, { path, status, search = "" } = {}) {
   let document = String(html || "");
-  for (const { mark, paths } of ROUTES) {
+  for (const { mark, paths, unless } of ROUTES) {
     const match = blockPattern(mark).exec(document);
     if (!match) continue;
-    document = document.replace(match[0], paths.has(path) && status === 200 ? match[1] : "");
+    const own = paths.has(path) && status === 200 && !unless?.(search);
+    document = document.replace(match[0], () => own ? match[1] : "");
   }
   return document;
 }

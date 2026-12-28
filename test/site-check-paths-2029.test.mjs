@@ -43,6 +43,8 @@ test('every visit of the live check opens the one isolated context, and reports 
   const opened = script.match(/openSiteCheckContext\(/g).length;
   assert.ok(opened >= 6, `${opened} contexts`);
   assert.equal(script.match(/reportMeasurement\(/g).length, opened, 'each context prints and enforces its own result');
+  const review = readFileSync(new URL('../scripts/review-site-2029.mjs', import.meta.url), 'utf8');   // the independent review visits the same way
+  assert.doesNotMatch(review, /newContext\(|browser\.newPage\(/); assert.match(review, /if \(reportMeasurement\([^\n]*failed = true;/);
 });
 
 test('the isolation covers every recorder the site calls, and no read', () => {

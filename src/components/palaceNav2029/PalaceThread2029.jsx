@@ -8,6 +8,7 @@ import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 import { prefersReducedMotion } from "../../lib/spatial/gpuCapability.js";
 import { beside, carry, threadOf } from "../../lib/palaceNav2029/palaceMap.js";
 import { loadInside, set, usePalaceNav } from "../../lib/palaceNav2029/usePalaceNav.js";
+import RoomHelp from "../RoomHelp.jsx";
 import { Down } from "./Down2029.jsx";
 import "./palaceThread2029.css";
 // A file that did not arrive closes its own door and leaves the page as it is; the next touch asks for it again.
@@ -49,11 +50,11 @@ function Thread({ preserveReturnFor }) {
       <li><button ref={lit} type="button" aria-current="location" aria-expanded={over} aria-controls="kg-drop" aria-label={`${end?.title || space.title}, אתם כאן. החדרים שליד`} onClick={toggle}>{end ? said(end) : "השער"}<Down /></button></li></ol>
     {side(next, "next")}{over && <Branch key={id} {...{ kingdom, place, go, shut }} close={toggle} />}</nav>;
 }
-/** What the frame holds. */
-export default function PalaceThread2029({ preserveReturnFor }) {
+/** What the frame holds: the name in the bar, the thread, and the "?" beside the name of the room, in the seat the page gives it (RoomTitle). */
+export default function PalaceThread2029({ preserveReturnFor, seat, ...help }) {
   const { store } = usePalaceNav(), [, settle] = useState(false);
   // The first drawing: the readers of the shared state listen only after it, so what the thread has just measured is read once more here, before the eye sees it.
   useLayoutEffect(() => settle(true), []);
   useEffect(() => () => set({ over: false, menu: false }), []);
-  return <><PlaceName /><Thread preserveReturnFor={preserveReturnFor} />{store.over && <Over waiting={<p className="kg-wait" role="status">הארמון נפתח…</p>} />}</>;
+  return <><PlaceName /><Thread preserveReturnFor={preserveReturnFor} />{seat?.dataset.roomHelp && createPortal(<RoomHelp room={seat.dataset.roomHelp} {...help} />, seat)}{store.over && <Over waiting={<p className="kg-wait" role="status">הארמון נפתח…</p>} />}</>;
 }

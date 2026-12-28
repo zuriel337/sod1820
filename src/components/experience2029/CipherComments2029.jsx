@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
 import { postCommentAuthorHref, readCipherCommunityComments } from "./postComments2029.js";
 import "./postComments2029.css";
+import WaitingLine from "../WaitingLine.jsx";
 
 const Discussion = import.meta.env?.ROYAL_GROUP_REVIEW === true
   ? React.lazy(() => import("../community2029/CommunityDiscussion2029.jsx")) : null;
@@ -25,7 +26,7 @@ export default function CipherComments2029({ cipherId, cipher, inCommunity = fal
     return () => { active = false; };
   }, [cipherId,slug]);
 
-  if (result.loading) return <p className="r29-status" role="status">טוען תגובות…</p>;
+  if (result.loading) return <WaitingLine className="r29-status">טוען תגובות…</WaitingLine>;
   if (result.error) return <p className="r29-status" role="alert">לא הצלחנו לטעון את התגובות.</p>;
   return <div className="sod29-post-comments r29">
     {slug && !inCommunity && <Link className="r29-btn is-quiet" to="/community/chat?review=groups#groups"

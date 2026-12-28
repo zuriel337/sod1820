@@ -1,0 +1,9 @@
+{
+ "about": "Browser tests that open a page and do not close the network completely, each with its reason. test/production-door-337.test.mjs keeps this list from growing.",
+ "files": [
+  "test/final-preparation-hosted.browser.mjs"
+ ],
+ "reasons": {
+  "test/final-preparation-hosted.browser.mjs": "Run by hand against a hosted preview. Reads real public data; its own guard in the page refuses every other call."
+ }
+}

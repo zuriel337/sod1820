@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { use2029Palette } from "../lib/palette2029.js";
 import { TYPEFACE } from "../lib/designTokens.js";
@@ -6,6 +6,7 @@ import { supabase } from "../lib/supabase.js";
 import { useAuth } from "../lib/AuthContext.jsx";
 import { getVisitorId, track } from "../lib/tracking.js";
 import { submitCommunityHint } from "../lib/community.js";
+import useRoyalDialog2029 from "../lib/useRoyalDialog2029.js";
 
 // ➕ «דווח רמז» — הפיצ'ר הראשון של שכבת-הזהות (identity_architecture_law).
 // כל אחד (אנונימי או רשום) מדווח רמז → נכנס ל-community_hints כ-pending → אדמין מאשר → gallery_images.
@@ -36,6 +37,8 @@ export default function ReportHint({ value = null, variant = "button", label, in
 
   const reset = () => { setImg(null); setPreview(null); setNumber(value || ""); setDesc(initialDescription); setSrc(""); setWhen(""); setName(""); setErr(""); setDone(false); };
   const close = () => { setOpen(false); setTimeout(reset, 250); };
+  const sheet = useRef(null);
+  useRoyalDialog2029(sheet, { open, onClose: close });
 
   const pick = (e) => {
     const f = e.target.files?.[0]; if (!f) return;
@@ -77,9 +80,9 @@ export default function ReportHint({ value = null, variant = "button", label, in
   );
 
   const modal = open ? createPortal(
-    <div role="dialog" aria-modal="true" onClick={close}
+    <div onClick={close}
       style={{ position: "fixed", inset: 0, zIndex: 10000, background: "rgba(3,2,8,.78)", backdropFilter: "blur(5px)", display: "flex", alignItems: "flex-start", justifyContent: "center", overflowY: "auto", padding: "5vh 14px 40px" }}>
-      <div onClick={e => e.stopPropagation()} dir="rtl"
+      <div ref={sheet} role="dialog" aria-modal="true" aria-label="דיווח רמז" tabIndex={-1} onClick={e => e.stopPropagation()} dir="rtl"
         style={{ width: "100%", maxWidth: 460, background: P.pageBg || P.card, border: `1px solid ${P.border}`, borderRadius: 18, boxShadow: `0 18px 60px rgba(0,0,0,.5)`, padding: "20px 20px 22px", position: "relative" }}>
         <button onClick={close} aria-label="סגור" style={{ position: "absolute", insetInlineEnd: 14, top: 12, background: "none", border: "none", color: P.accentDim, fontSize: 24, cursor: "pointer", lineHeight: 1 }}>×</button>
 

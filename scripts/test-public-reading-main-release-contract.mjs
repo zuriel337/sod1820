@@ -15,7 +15,7 @@ export function assertPublicationConfig({fallback,publication,launch,builder}) {
   assert.equal(publication.outputDirectory,"dist");
   for (const [source,destination] of [["/sitemap.xml","/api/public-sitemap"],["/robots.txt","/api/public-robots"],["/2029.html","/api/public-document?path=/2029"],["/((?!api(?:/|$)).*)","/api/public-document"]])
     assert.ok(publication.rewrites?.some(r=>r.source===source&&r.destination===destination),source+" must reach the public document owner");
-  assert.equal(publication.functions?.["api/public-document.js"]?.includeFiles,".generated/{2029.html,article-first-guard.json,article-first/*.html.gz}",
+  assert.equal(publication.functions?.["api/public-document.js"]?.includeFiles,".generated/{2029.html,article-first-guard.json,article-first/*.html.gz,rooms/*.html}",
     "the document function packages only its generated template, guard and compressed articles");
   assert.ok(!publication.redirects?.some(r=>r.source==="/"&&/^\/2029(?:\/|$)/.test(r.destination)),"home cannot bounce to a prefixed URL");
   assert.ok(publication.headers?.some(r=>r.source.includes("sw.js")&&r.headers.some(h=>h.key==="Cache-Control"&&h.value==="no-store")&&r.headers.some(h=>h.key==="Service-Worker-Allowed"&&h.value==="/")),"real worker remains uncached and root scoped");

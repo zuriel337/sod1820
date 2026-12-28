@@ -24,6 +24,7 @@ import { publicReadingFeatureLock } from "../../lib/publicReadingRelease2029.js"
 import "./royal2029.css";
 import "./nowRoyalCenter2029.css";
 import "./postLatestUpdates2029.css";
+import WaitingLine from "../WaitingLine.jsx";
 
 export const POST_LATEST_FIRST = 10, POST_LATEST_FIRST_NARROW = POST_LATEST_FIRST, POST_LATEST_ALL = 20;
 // The Home shows the five newest (ZURIEL 2.12.2026: "עדכונים אחרונים" no longer fills the desktop screen); "פתח עוד" opens the rest, up to POST_LATEST_ALL.
@@ -212,7 +213,7 @@ export default function PostLatestUpdates2029({ postId, home = false, postsOnly:
     measure(target === "post" ? "post_latest_next_post" : "post_latest_click", { target_surface: target, step_index: index + 1 });
   };
   const skeleton = Array.from({ length: lead && home ? first - 1 : first }, (_, i) => i === 0
-    ? <li className="h29-live-item h29-skel" key={i}><span className="h29-live-status" role="status">טוען את העדכונים האחרונים…</span></li>
+    ? <li className="h29-live-item h29-skel" key={i}><WaitingLine as="span" className="h29-live-status">טוען את העדכונים האחרונים…</WaitingLine></li>
     : <li className="h29-live-item h29-skel" key={i} aria-hidden="true" />);
   return <section ref={rootRef} onClickCapture={onClickCapture}
     className={`rc29 r29 r29-hall is-compact h29-live ${home ? "sod29-home-latest" : "sod29-post-latest"}`}
@@ -226,7 +227,7 @@ export default function PostLatestUpdates2029({ postId, home = false, postsOnly:
       {loading ? skeleton : rows.map(model => <HomeUpdateItem key={model.id} model={lead && !model.thumb && model.item.sourceKind === "public_cipher"
         ? { ...model, logo: NOW_SOURCE_LOGOS.els } : model.thumb || !model.logo ? model : { ...model, logo: null }} updates={feed} timeMode="relative" media={media} />)}
     </ul>
-    {!loading && !models.length ? <p className="sod29-muted" role="status">אין כרגע עדכונים זמינים.</p> : null}
+    {!loading && !models.length ? <p className="sod29-muted" role="status">{feed.error || feed.siteUpdateSources?.error ? "העדכונים לא נטענו כרגע." : "אין כרגע עדכונים זמינים."}</p> : null}
     {/* the two short actions sit on ONE row (Dense Row Law: short items share a row), not one under the other */}
     <div className="rc29-actions">
       {!loading && !expanded && models.length > shown.length

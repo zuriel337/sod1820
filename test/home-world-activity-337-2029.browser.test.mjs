@@ -1,3 +1,4 @@
+import { LOCAL_ONLY } from "./helpers/localNetworkOnly.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
@@ -66,7 +67,7 @@ test("the world section tells new from historical, credits the researcher and li
       res.setHeader("Content-Type", file ? (extname(pathname) === ".css" ? "text/css" : "text/javascript") : "text/html; charset=utf-8"); res.end(file ? readFileSync(join(output, file.fileName)) : html); });
     await new Promise(done => server.listen(0, "127.0.0.1", done));
     const origin = "http://127.0.0.1:" + server.address().port;
-    browser = await playwright.chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+    browser = await playwright.chromium.launch({ ...LOCAL_ONLY, headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
     for (const width of [320, 390, 1440]) for (const theme of ["light", "parchment", "dark"]) {
       const label = `${theme}@${width}`;
       const context = await browser.newContext({ viewport: { width, height: 900 } }), page = await context.newPage(), errors = [];

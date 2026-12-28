@@ -3,6 +3,7 @@ import { fetchSiteSearch2029, SITE_SEARCH_GROUPS, siteSearchMoreHref, siteSearch
 import { siteSearchGematriaHref } from "../../lib/research/siteSearchPlaces2029.js";
 import { plainClick, siteSearchKind, useSiteSearch2029 } from "./useSiteSearch2029.js";
 import "./siteSearch2029.css";
+import { PrivateSearch } from "../gematria2029/CalculatorPrivate337.jsx";
 
 function Highlight({ title, query }) {
   const at = title.toLocaleLowerCase("he").indexOf(query.toLocaleLowerCase("he"));
@@ -69,6 +70,7 @@ export default function SiteSearch2029({ locale = "he", royal = false, query, se
         <button data-action-id="search.submit" type="submit" className={royal ? "sod29-action r29-btn is-primary" : "sod29-action"}>חפש</button>
       </div>
     </form>
+    <PrivateSearch />
     <div className="sod29-site-search-filters" role="group" aria-label="סוג התוצאות">
       {[{ key: "all", label: "הכול" }, { key: "places", label: "מקומות באתר" }, ...SITE_SEARCH_GROUPS].map(group => <button data-action-id="search.filter" key={group.key} className={royal ? "r29-chip" : undefined} type="button"
         aria-pressed={filter === group.key} onClick={() => setFilter(group.key)}>{group.label}</button>)}

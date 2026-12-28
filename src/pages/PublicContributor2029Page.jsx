@@ -29,6 +29,7 @@ import { hallOf } from "../components/contributor2029/hall/hallSwitch2029.js";
 import DesignCompare2029 from "../components/contributor2029/hall/DesignCompare2029.jsx";
 import ContributorTree2029 from "../components/contributor2029/tree/ContributorTree2029.jsx";
 import { researchPublicStatusPresentation } from "../lib/research/researchObjectPresentation.js";
+import WaitingLine from "../components/WaitingLine.jsx";
 
 const Discussion = import.meta.env?.ROYAL_GROUP_REVIEW === true
   ? React.lazy(() => import("../components/community2029/CommunityDiscussion2029.jsx")) : null;
@@ -111,7 +112,7 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
     const video = item.mediaType === "video" || VIDEO.test(item.mediaUrl || "");
     return <div className="pc-detail" id={`pc-detail-${encodeURIComponent(item.id)}`}>
           {item.kind === "message" ? <p className="pc-reason">{item.reason}{item.sourceOnly ? " מקור ללא ממצאים משויכים." : ""}</p> : null}
-          {item.group ? <React.Suspense fallback={<p role="status">פותח את ראיות המקור…</p>}><ContributorFindingsLens timeMode="bilingual" projection={{ mode: "public_view", contributor: { displayName: view.profile.name },
+          {item.group ? <React.Suspense fallback={<WaitingLine>פותח את ראיות המקור…</WaitingLine>}><ContributorFindingsLens timeMode="bilingual" projection={{ mode: "public_view", contributor: { displayName: view.profile.name },
             sourceGroups: [item.group], topics: [], worldCounts: {}, counts: { sourceGroups: 1, engineVerified: 0,
               topics: view.availability.topics === "ok" ? 0 : "לא זמין" }, availability: view.availability }} /></React.Suspense>
             : item.summary ? <p className="pc-body">{item.summary}</p> : null}

@@ -141,6 +141,9 @@
   color:var(--s29-muted);
   font-size:var(--s29-type-small);
 }
+.els29-sign-in{grid-column:1/-1;order:2;margin:0;text-align:center;color:var(--s29-muted);font-size:var(--s29-type-small)}
+.els29-sign-in a{display:inline-flex;align-items:center;min-height:44px;color:var(--s29-brand-gold);font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.els29-sign-in a:focus{outline:2px solid var(--s29-focus-ring);outline-offset:2px;border-radius:6px}
 .els29-native-layout{
   position:relative;
   display:grid;

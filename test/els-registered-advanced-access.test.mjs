@@ -29,23 +29,23 @@ test("ordinary public principal verification keeps old behavior", async () => {
   });
   assert.equal(result, uid);
 });
-test("one bounded advanced marker, enforced in worker and Edge, without lifting existing public bridge", () => {
+test("one bounded advanced marker, enforced in worker and Edge, and every search needs a registered account", () => {
   const worker = readFileSync(new URL("../public-reading-deploy/transport.js", import.meta.url), "utf8");
   const edge = readFileSync(new URL("../supabase/functions/els-search-bridge/index.ts", import.meta.url), "utf8");
   const page = readFileSync(new URL("../src/pages/Els2029Page.jsx", import.meta.url), "utf8");
   const advanced = readFileSync(new URL("../src/components/experience2029/ElsRegisteredAdvanced2029.jsx", import.meta.url), "utf8");
-  assert.match(worker, /registeredOnly: registeredRange/);
-  assert.match(worker, /registeredRange && !uid/);
+  assert.ok(worker.includes('registeredOnly: body.op === "page"'));
+  assert.ok(worker.includes('if (body.op === "page" && !uid) return denied()'));
   assert.match(worker, /body\.skip_max > 500/);
   assert.match(worker, /body\.page_size > 20/);
-  assert.ok(edge.includes("await resolveUser(req, registeredRange)"));
+  assert.ok(edge.includes("await resolveUser(req, search)"));
   assert.ok(edge.includes("if (registeredOnly && data?.is_anonymous !== false) return null"));
-  assert.ok(edge.includes("if (!userId) return json({ error: \"registered_account_required\" }"));
+  assert.ok(edge.includes("if (search && !userId) return json({ error: \"registered_account_required\" }"));
   assert.match(edge, /registeredSkipMax > 500/);
   assert.match(edge, /registeredPageSize > 20/);
   assert.match(page, /const registeredAdvanced = Boolean\(verified && user\?\.id && user\?\.is_anonymous !== true\)/);
-  assert.match(page, /!isAdmin && \(registeredAdvanced \|\| unifiedWorkspace\) \? <ElsRegisteredAdvanced2029[^>]*publicSearch=\{!registeredAdvanced\}/);
-  assert.match(advanced, /body: publicSearch \? built.request : \{ \.\.\.built.request, access_mode: "registered_range_v1" \}/);
+  assert.match(page, /!isAdmin && registeredAdvanced \? <ElsRegisteredAdvanced2029/);
+  assert.match(advanced, /body: \{ \.\.\.built.request, access_mode: "registered_range_v1" \}/);
   assert.match(advanced, /maxNum > 500/);
   assert.match(worker, /\["verify", "page", "verify_batch"\]/);
 });

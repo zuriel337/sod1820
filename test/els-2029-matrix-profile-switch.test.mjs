@@ -54,7 +54,7 @@ test("ELS 2029 opens in Research and mode changes do not own replay or search", 
 test("ELS 2029 public release: Classic and Research are open, Guided, AI scan and Raziel stay with the administrator; the cipher library stays readable", async () => {
   const page = await readFile(PAGE, "utf8");
   // The level comes from the one public-release policy; it only holds its last value while the same account is being re-verified.
-  assert.match(page, /const publicClassic = revalidating \? decided\.current\.publicClassic : publicReadingActionsLocked\(isAdmin\)/);
+  assert.match(page, /const publicClassic = revalidating \? decided\.current\.publicClassic : !actionAccess2029\("els\.workspace", auth\)\.allowed/);
   assert.match(page, /const revalidating = Boolean\(user\?\.id\) && !profile && decided\.current\.userId === user\.id && decided\.current\.publicClassic !== null/);
   // Classic and Research are open to the public; Guided discovery stays with the administrator.
   assert.match(page, /if \(requested === "research"\) return ELS_MATRIX_PROFILE\.RESEARCH;\s+if \(requested === "classic" \|\| directSavedOpen \|\| sharedMatrix\.present\) return ELS_MATRIX_PROFILE\.CLASSIC/);
@@ -66,9 +66,8 @@ test("ELS 2029 public release: Classic and Research are open, Guided, AI scan an
   assert.match(page, /<ElsRecentCiphers2029 onOpen=\{openCipher\}/);
   assert.match(page, /const library = publication \? null : params\.get\("library"\)/);
   assert.match(page, /const recordId = publication \? \(!loadsDismissed \? publication\.recordId : null\) : params\.get\("record"\)/);
-  // The unified preview also offers the bounded public search; admins retain the full tool.
-  assert.ok(page.includes("advancedSearch={!isAdmin && (registeredAdvanced || unifiedWorkspace) ? <ElsRegisteredAdvanced2029"));
-  assert.ok(page.includes("publicSearch={!registeredAdvanced}"));
+  // Search needs an account (ZURIEL, 27.12.2026); admins retain the full tool.
+  assert.ok(page.includes("advancedSearch={!isAdmin && registeredAdvanced ? <ElsRegisteredAdvanced2029"));
   assert.ok(page.includes(": !isAdmin ? null : <ElsAdvancedSearch2029"));
   assert.ok(page.includes("const registeredAdvanced = Boolean(verified && user?.id && user?.is_anonymous !== true)"));
   const replayEffect = page.slice(page.indexOf("if (elsState.loading || elsState.blocked || !replayKey)"), page.indexOf("const replayProjection"));

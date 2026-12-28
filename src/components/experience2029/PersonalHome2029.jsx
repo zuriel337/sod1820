@@ -6,6 +6,7 @@ import { PERSONAL_GROUPS } from "../../lib/userCenter/personalArea2029.js";
 import "./royal2029.css";
 import "./personalLook2029.css";
 import "./personalArea2029.css";
+import WaitingLine from "../WaitingLine.jsx";
 
 // "האזור האישי שלי" in the language of "עכשיו" and "עוד" (Royal 2029): the account first, then compact cards under clear headings, with the
 // long lists (research and saved items, follows, Raziel) opening on demand. Presentation only: the frame hands in the model
@@ -32,7 +33,7 @@ function Disclosure({ id, open, onToggle, icon, title, hint, children, hue = "re
       <span className="pa29-chev" aria-hidden="true" />
     </button>
     {/* A lazy part inside a list must suspend only this list: the frame-level boundary would hide the whole panel and reset its scroll. */}
-    {open ? <div className="pa29-more-body" id={bodyId}><Suspense fallback={<p role="status" className="pa29-loading">טוען…</p>}>{children}</Suspense></div> : null}
+    {open ? <div className="pa29-more-body" id={bodyId}><Suspense fallback={<WaitingLine className="pa29-loading">טוען…</WaitingLine>}>{children}</Suspense></div> : null}
   </section>;
 }
 

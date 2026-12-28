@@ -7,6 +7,8 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 export const FAMILY_FILE = "src/components/experience2029/royal2029.css";
+// The same family in the art of the palace: worn only where src/lib/royalArtRooms2029.js connects a room (test/royal-art-kit-337.test.mjs keeps it so).
+export const FAMILY_ART_FILE = "src/components/experience2029/royalArt2029.css";
 const SKIP_DIR = new Set(["node_modules", ".git", "dist"]);
 
 function walk(dir, out = []) {
@@ -44,7 +46,7 @@ export function scanButtonFamily(root = process.cwd()) {
   const result = {};
   for (const file of walk(join(root, "src"))) {
     const rel = relative(root, file).replaceAll("\\", "/");
-    if (rel === FAMILY_FILE || /\.test\.|\/__tests__\//.test(rel)) continue;
+    if (rel === FAMILY_FILE || rel === FAMILY_ART_FILE || /\.test\.|\/__tests__\//.test(rel)) continue;
     let items = [];
     if (rel.endsWith(".css")) items = cssDeviations(readFileSync(file, "utf8"));
     else if (/\.(jsx|js)$/.test(rel)) items = jsxDeviations(readFileSync(file, "utf8"));

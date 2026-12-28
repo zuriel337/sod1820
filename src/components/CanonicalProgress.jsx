@@ -65,6 +65,7 @@ function normalizeEngagement(items) {
  * - Unknown duration stays indeterminate. Never derive a fake percent from elapsed time.
  * - "What is happening" is caller-supplied operational stage copy, not model chain-of-thought.
  * - Long-wait engagement is contextual waiting content, never presented as the pending result.
+ * - renderWaiting({ tier }) (optional) gives one approved item to read in a long wait; it stands beside the status, outside its announcements, and replaces the general copy.
  */
 export default function CanonicalProgress({
   title = "עובדים על זה",
@@ -81,6 +82,7 @@ export default function CanonicalProgress({
   onMinimize = null,
   className = "",
   copy = null,
+  renderWaiting,
 }) {
   const palette = use2029Palette();
   const t = useMemo(() => ({ ...DEFAULT_CANONICAL_PROGRESS_COPY, ...(copy || {}) }), [copy]);
@@ -123,6 +125,7 @@ export default function CanonicalProgress({
   };
 
   return (
+    <>
     <section
       className={`sod-canonical-progress tier-${tier}${className ? ` ${className}` : ""}`}
       style={style}
@@ -163,7 +166,7 @@ export default function CanonicalProgress({
         {normalizedSteps.length ? <span>{t.stepsDone(normalizedSteps.filter((step) => step.state === "done").length, normalizedSteps.length)}</span> : null}
       </div>
 
-      {showExplain ? <div className="sod-canonical-progress-explain">
+      {showExplain && (!renderWaiting || normalizedSteps.length) ? <div className="sod-canonical-progress-explain">
         <div className="sod-canonical-progress-section-title">
           <span>{t.whatHappens}</span>
           <small>{t.operationalStages}</small>
@@ -178,7 +181,7 @@ export default function CanonicalProgress({
         </p>}
       </div> : null}
 
-      {showEngagement ? <div className="sod-canonical-progress-engagement">
+      {showEngagement && !renderWaiting ? <div className="sod-canonical-progress-engagement">
         <div className="sod-canonical-progress-section-title">
           <span>{t.meantime}</span>
           <small>{t.longWaitLead}</small>
@@ -198,5 +201,7 @@ export default function CanonicalProgress({
         {onCancel ? <button type="button" onClick={onCancel}>{t.cancel}</button> : null}
       </div> : null}
     </section>
+    {showEngagement && renderWaiting?.({ tier })}
+    </>
   );
 }

@@ -22,7 +22,8 @@ test("structured lane preserves the legacy analysis response for every other ope
 });
 
 test("private normalized reflection can suppress the style-learning copy", () => {
-  assert.match(client, /persistAnalysis\s*=\s*true/);
+  // Kept by default in public research only; private research never leaves a copy (behaviour: private-research-senders-337.test.mjs).
+  assert.match(client, /persistAnalysis\s*=\s*!isAnon\(\)/);
   assert.match(client, /analysisText && persistAnalysis !== false/);
   assert.match(client, /logAiAnalysis\(\{ kind, subject/);
 });

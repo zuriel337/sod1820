@@ -1,17 +1,18 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useAuth } from "../../lib/AuthContext.jsx";
-import { publicLaunchActionsLocked } from "../../lib/publicLaunch2029.js";
+import { actionAccess2029 } from "../../lib/actionAccess2029.js";
 import { supabase } from "../../lib/supabase.js";
 import { use2029Palette } from "../../lib/palette2029.js";
 import { writerSelfRequest } from "../../lib/userCenter/writerPersonal2029.js";
 import "./quickProfileAvatar2029.css";
+import WaitingLine from "../WaitingLine.jsx";
 
 const ProfileSettings = React.lazy(() => import("../ProfileSettings.jsx"));
 
 export default function QuickProfileAvatar2029({ view, onSaved }) {
-  const { user, loading, isAdmin } = useAuth(), P = use2029Palette(), location = useLocation();
-  const actionsLocked = publicLaunchActionsLocked(isAdmin);
+  const auth = useAuth(), { user, loading } = auth, P = use2029Palette(), location = useLocation();
+  const actionsLocked = !actionAccess2029("profile.avatar", auth).allowed;
   const visitor = new URLSearchParams(location.search).get("view") === "public";
   const scope = `${user?.id || "guest"}:${view.communityAuthorKey || view.canonicalHref}:${visitor}:${actionsLocked}`;
   const active = useRef(scope); active.current = scope;
@@ -49,7 +50,7 @@ export default function QuickProfileAvatar2029({ view, onSaved }) {
     <button ref={trigger} className="qa29-trigger" type="button" aria-haspopup="dialog" aria-label="החלפת תמונת הפרופיל שלי" onClick={() => setOpenedScope(scope)}><span>📷 החלפת תמונה</span></button>
     <dialog ref={modal} className="qa29-dialog" aria-labelledby={titleId} onCancel={e => { e.preventDefault(); e.stopPropagation(); close(); }} onKeyDown={e => { if (e.key === "Escape") e.stopPropagation(); }} onPointerMove={e => e.stopPropagation()}>
       {open ? <div className="qa29-content"><header><h2 id={titleId}>החלפת תמונת הפרופיל</h2><button className="qa29-close" type="button" onClick={close} aria-label="סגירת החלפת התמונה">×</button></header>
-        <React.Suspense fallback={<p role="status">טוען את עורך התמונה…</p>}><ProfileSettings key={scope} avatarOnly onAvatarSave={save} onDone={() => { if (active.current === scope) { close(); onSaved?.(); } }} t={{ fieldBg: P.cardSoft, ink: P.ink, line: P.border, sub: P.inkSoft, acc: P.accentText, danger: P.dangerText, btnBg: P.accentBtn, btnText: P.onAccentBtn }} /></React.Suspense>
+        <React.Suspense fallback={<WaitingLine>טוען את עורך התמונה…</WaitingLine>}><ProfileSettings key={scope} avatarOnly onAvatarSave={save} onDone={() => { if (active.current === scope) { close(); onSaved?.(); } }} t={{ fieldBg: P.cardSoft, ink: P.ink, line: P.border, sub: P.inkSoft, acc: P.accentText, danger: P.dangerText, btnBg: P.accentBtn, btnText: P.onAccentBtn }} /></React.Suspense>
       </div> : null}
     </dialog>
   </span>;
