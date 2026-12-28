@@ -36,7 +36,7 @@
   overflow-wrap: anywhere;
 }
 
-.sod29-world-reader-sheet :is(summary, button, [data-gem-operand]) {
+.sod29-world-reader-sheet :is(summary, [data-gem-operand]) {
   box-sizing: border-box;
   min-inline-size: 44px;
   min-block-size: 44px;
@@ -46,4 +46,12 @@
 .sod29-world-reader-sheet :is(button, summary, a, [role=button]):focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
+}
+
+/* Keep the Foundation button group's 8.5rem minimum on narrow phones.
+   It must wrap the row before it breaks Hebrew words into letters. */
+.sod29-world-reader-sheet .r29-btn-group > .r29-btn:not(.is-icon) {
+  min-inline-size: min(100%, 8.5rem);
+  max-inline-size: 100%;
+  overflow-wrap: normal;
 }
