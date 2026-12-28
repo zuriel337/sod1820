@@ -4,6 +4,9 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'src/lib/auth.js'
+      - 'src/lib/AuthContext.jsx'
+      - 'src/lib/keepTyping2029.js'
+      - 'test/typing-kept-*'
       - 'src/lib/displayAccount.js'
       - 'src/lib/themePreset2029.js'
       - 'src/lib/experiencePreset2029.js'
@@ -137,6 +140,8 @@ jobs:
           node --test --test-concurrency=1 test/research-add-receipt-337.browser.mjs
       - name: A display choice made on the phone is there on the computer (the same built site)
         run: node --test test/display-account-337.browser.mjs
+      - name: Words typed while the account is being recognized stay, and never reach another account (the same built site)
+        run: node --test --test-concurrency=1 test/typing-kept-337.browser.mjs
       - name: The account check of the live site, proven on the built site first - it passes, and each fault turns it red
         # The version the live check runs with (site-check-2029.yml): an older one does not show the requests of the site's worker to the door.
         run: |
