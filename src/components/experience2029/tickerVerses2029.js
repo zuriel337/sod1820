@@ -35,7 +35,7 @@ export const TICKER_PROMO = Object.freeze({ text: "אהבת תורה · הספר
 export function tickerGreeting(hour) {
   if (hour >= 5 && hour < 12) return "🌅 בוקר טוב — יום חדש בדרך לגאולה";
   if (hour >= 12 && hour < 17) return "☀️ צהריים טובים — האור מאיר את המספרים";
-  if (hour >= 17 && hour < 21) return "🌇 ערב טוב — שעה טובה";
+  if (hour >= 17 && hour < 21) return "🌇 ערב טוב — שעה טובה להבין רמז";
   return "🌙 לילה טוב — האור עולה מתוך החושך";
 }
 
