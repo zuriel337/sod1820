@@ -2,6 +2,7 @@
 // זרם המציאות = החדש והנבחרים, בספר פתוח. אוצר הגלריות = חיפוש, סינון וצירופי מספרים. נהר הרמזים = סיפור מחקרי מתמשך.
 // הבחירה כולה נשארת בכתובת, ולכן צירוף שנמצא באוצר נפתח כנהר או כטופיק בלי לשמור ובלי לשכפל דבר.
 import React, { Suspense, lazy, useEffect, useMemo, useState } from "react";
+import WaitingLine from "../WaitingLine.jsx";
 import { Link } from "react-router-dom";
 import { TREASURY_KINDS_2029, TREASURY_SETS_2029, TREASURY_SHOWS_CANDIDATES_2029, TREASURY_TOPICS_2029, admittedView2029, parseCombination2029, topicShortName2029, treasuryCompanions2029, treasuryHasFilter2029, treasuryRiverAccepted2029, treasuryYears2029 } from "../../lib/research/realityTreasury2029.js";
 import { numberWorldHref } from "../../lib/research/numberWorldMaterial2029.js";
@@ -106,7 +107,7 @@ export default function RealityPalace2029({ state, filters, chosenFilters, place
   // דף טופיק חי: עומד לבדו, כמו שיעמוד בכתובת של הטופיק. החדרים נשארים בסופו.
   if (view === "topic" && card && filters.page) return (
     <div className="tp29" data-room="topic-page">
-      {openDoc ? stage.render(openDoc, null) : <Suspense fallback={<p className="r29-status tr29-status" role="status" data-world-return-pending>פותח את הטופיק…</p>}>
+      {openDoc ? stage.render(openDoc, null) : <Suspense fallback={<WaitingLine className="r29-status tr29-status" data-world-return-pending="treasury">פותח את הטופיק</WaitingLine>}>
         <TopicLive key={filters.card} slug={filters.card} filters={filters} at={place.at} hrefFor={hrefFor} change={change} stage={stage} /></Suspense>}
       <nav className="tp29-rooms" aria-label="שלוש התצוגות של התיעודים">{rooms.map((room) => <Link key={room.key} to={room.to}><b>{room.name}</b><small>{room.what}</small></Link>)}</nav>
       {onward}
@@ -133,8 +134,8 @@ export default function RealityPalace2029({ state, filters, chosenFilters, place
           </div>
           {picked && filters.layout !== "book" && !openDoc && <div className="tp29-facts"><h3>{title}</h3><p><b dir="ltr">{items.length}</b> תיעודים</p>{roots[0] && <Link to={`/timeline?number=${roots[0]}`}>ציר ההתגלות של <bdi>{roots[0]}</bdi></Link>}</div>}
           {(combined || chips.length > 0) && chosen}
-          {openDoc ? stage.render(openDoc, null) : items.length ? filters.layout !== "book" ? <Suspense fallback={<p className="r29-status tr29-status" role="status">פותח את הזרם…</p>}>
-            <Events items={items} family={result.family} sets={result.sets} state={state} filters={filters} picked={picked} lens={filters.important ? "chosen" : "new"} stage={stage} years={years()} asked={roots} hrefFor={hrefFor} /></Suspense> : <Suspense fallback={<p className="r29-status tr29-status" role="status">פותח את הספר…</p>}>
+          {openDoc ? stage.render(openDoc, null) : items.length ? filters.layout !== "book" ? <Suspense fallback={<WaitingLine className="r29-status tr29-status" data-world-return-pending="treasury">פותח את הזרם</WaitingLine>}>
+            <Events items={items} family={result.family} sets={result.sets} state={state} filters={filters} picked={picked} lens={filters.important ? "chosen" : "new"} stage={stage} years={years()} asked={roots} hrefFor={hrefFor} /></Suspense> : <Suspense fallback={<WaitingLine className="r29-status tr29-status" data-world-return-pending="treasury">פותח את הספר</WaitingLine>}>
             <Book key={JSON.stringify(filters)} items={items} family={result.family} sets={result.sets} state={state} at={place.at} lens={filters.important ? "chosen" : "new"} stage={stage} hrefFor={hrefFor} change={change} /></Suspense> : empty}
           {picked && next}
           {onward}
@@ -177,13 +178,13 @@ export default function RealityPalace2029({ state, filters, chosenFilters, place
           {within}
           {combined && chosen}
           {openDoc && !items.includes(openDoc) && stage.render(openDoc, null)}
-          {!items.length ? empty : <Suspense fallback={<p className="r29-status tr29-status" role="status">פותח את הנהר…</p>}>
+          {!items.length ? empty : <Suspense fallback={<WaitingLine className="r29-status tr29-status" data-world-return-pending="treasury">פותח את הנהר</WaitingLine>}>
             <Journey items={items} family={result.family} sets={result.sets} chosen={filters.important} stage={stage} records={records} end={next}
               label={String(filters.family || nums[0] || TREASURY_TOPICS_2029.find((t) => t.key === filters.topic)?.title || card?.value || card?.short || filters.number || treasuryYears2029(items)[0].year || "")} /></Suspense>}
         </>
       )}
 
-      {view === "topic" && (picked ? openDoc ? stage.render(openDoc, null) : items.length ? <Suspense fallback={<p className="r29-status tr29-status" role="status">פותח את השער…</p>}>
+      {view === "topic" && (picked ? openDoc ? stage.render(openDoc, null) : items.length ? <Suspense fallback={<WaitingLine className="r29-status tr29-status" data-world-return-pending="treasury">פותח את השער</WaitingLine>}>
         <TopicGate items={items} nums={combined ? nums : roots} sets={result.sets} state={state} slug={filters.card} title={title} hrefFor={hrefFor} stage={stage} /></Suspense> : empty
         : <nav className="tr29-gates" aria-label="לבחור נושא">{medal && gates}</nav>)}
     </div>
