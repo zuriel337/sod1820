@@ -46,7 +46,7 @@ export function publicMapGroups2029(production) {
       registered("map"), ...(production ? [["/stats", "נתוני האתר"]] : []),
       registered("contact", "דיווח או הצעה"), ["/login", "כניסה לחשבון"],
       registered("updates", production ? "עדכונים במייל" : "עדכונים במייל · בהכנה"),
-      registered("privacy", "פרטיות ומחיקת נתונים"),
+      registered("privacy", "פרטיות ומחיקת נתונים"), registered("accessibility"),
     ] },
   ];
 }

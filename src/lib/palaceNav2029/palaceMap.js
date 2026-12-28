@@ -19,7 +19,7 @@ const POSTS = [["read", "קריאה", "posts", ["/post", "/post#posts-series-tit
 const STUDY = ["/beit-midrash", "/category/הרצאות"], PEOPLE = ["/community/chat", "/community/researchers", "/community/comments", "/community/calculator"], CODES = ["/codes", "/codes/מחקר"];
 // Registered as halls, and stand in the kingdom as a room of another space (the calculator, the cipher), or are not a place one enters by an address.
 const NOT_A_SPACE = new Set(["product:gematria", "product:els", "product:raziel"]);
-export const SERVICE = ["/map", "/stats", "/contact", "/updates", "/privacy"];
+export const SERVICE = ["/map", "/stats", "/contact", "/updates", "/privacy", "/accessibility"];
 
 // The fourth step: what stands inside a room. The parts of the page of a number are here; the rooms with long lists (inside.js) are read only when they are needed.
 const NUMBER_PARTS = [["rf-expressions", "גימטריות שוות"], ["number-verses", "פסוקים"], ["rf-biography", "ביוגרפיה מחקרית"], ["number-connections-live", "קשרים"], ["number-math", "מתמטיקה"]];

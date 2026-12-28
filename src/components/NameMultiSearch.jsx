@@ -449,7 +449,7 @@ export default function NameMultiSearch({ name, onResolve, hideInput = false }) 
       const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0b0a07"); g.addColorStop(1, "#1a1305");
       x.fillStyle = g; x.fillRect(0, 0, W, H);
       x.strokeStyle = "rgba(212,175,55,.55)"; x.lineWidth = 5; x.strokeRect(34, 34, W - 68, H - 68);
-      x.fillStyle = "#d4af37"; x.font = `700 34px ${FF}`; x.fillText("סוד 1820 · כי לה׳ המלוכה", W / 2, 128);
+      x.fillStyle = "#d4af37"; x.font = `700 34px ${FF}`; x.fillText("סוד 1820 כי לה׳ המלוכה", W / 2, 128);
       x.fillStyle = "#ffffff"; x.font = `800 ${full.length > 12 ? 78 : 100}px ${FF}`; x.fillText(full, W / 2, 290);
       x.fillStyle = "#e7c869"; x.font = `700 50px ${FF}`; x.fillText(`ערך הגימטריה · ${vals?.full ?? ""}`, W / 2, 372);
       let y = 470;

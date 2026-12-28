@@ -13,6 +13,7 @@ async function render(readonly, artifact, kind) {
     const fixtures = {
       'Sod2029Shell.jsx': 'import React from "react";export default function Frame({children}){return React.createElement("main",null,children)}',
       'PrivacyPage.jsx': 'import React from "react";export default function Privacy(){return React.createElement("section",{"data-fixture":"privacy"},"Existing privacy")}',
+      'AccessibilityStatementPage.jsx': 'import React from "react";export default function Accessibility(){return React.createElement("section",{"data-fixture":"accessibility"},"Accessibility statement")}',
       'UnsubscribePage.jsx': 'import React from "react";export default function Unsubscribe(){return React.createElement("section",{"data-fixture":"unsubscribe"},"Existing signed removal")}',
       'NotFound2029Page.jsx': 'import React from "react";export default function Missing(){return React.createElement("section",{"data-fixture":"not-found"},"Missing")}',
       'StayUpdatedCTA.jsx': 'import React from "react";export function NewsletterSignup2029(){return React.createElement("section",{"data-fixture":"existing-newsletter"},"Existing consent form")}',

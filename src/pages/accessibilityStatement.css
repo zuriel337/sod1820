@@ -1,0 +1,13 @@
+/* The accessibility statement: words on the open space of the palace, one narrow column, no boxes (Design V2 §14.17). Existing roles only. */
+.access-statement{width:min(100%,660px);margin-inline:auto;padding:clamp(20px,5vw,48px) 20px 72px;display:grid;gap:clamp(34px,6vw,52px);text-align:center;color:var(--s29-ink)}
+.access-statement :is(header,section){display:grid;gap:14px;justify-items:center}
+.access-statement h1{margin:0;font:700 clamp(30px,5vw,42px)/1.3 var(--s29-font-ui);color:var(--s29-accent-text)}
+.access-statement h2{margin:0;font:700 clamp(21px,3vw,25px)/1.4 var(--s29-font-ui);color:var(--s29-accent-text)}
+.access-statement p{margin:0;font-size:17px;line-height:1.9;text-wrap:pretty}
+.access-statement-words{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 26px;font-size:17px;line-height:1.9}
+.access-statement-words li::before{content:"";display:inline-block;inline-size:5px;block-size:5px;margin-inline-end:10px;vertical-align:middle;rotate:45deg;background:var(--s29-brand-gold)}
+.access-statement-act{min-height:48px;padding:10px 26px;border-radius:999px;border:1px solid color-mix(in srgb,var(--s29-brand-gold) 60%,transparent);background:transparent;color:var(--s29-ink);font:600 17px/1.5 var(--s29-font-ui);cursor:pointer}
+.access-statement-act.is-primary{background:var(--s29-accent-btn,var(--s29-accent));color:var(--s29-on-accent-btn);border-color:transparent}
+.access-statement-act:hover{border-color:var(--s29-brand-gold)}
+.access-statement-act:focus-visible{outline:3px solid var(--s29-focus-ring);outline-offset:3px}
+.access-statement footer{font-size:15px;color:var(--s29-muted)}

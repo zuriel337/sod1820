@@ -77,14 +77,14 @@ async function documentOf(path, { search = "", rows = [BOOK_ROW], flags = [], br
 test("the server document of every royal address says what the page says, and is open to search", async () => {
   for (const [path, meta] of [["/books", LIBRARY_METADATA], [AHAVAT_BOOK_PATH, AHAVAT_BOOK_METADATA], [AHAVAT_MUSEUM_PATH, AHAVAT_MUSEUM_METADATA], ...AHAVAT_PARTS.map(part => [ahavatPartHref(part.id), { ...ahavatPartMetadata(part, AHAVAT_PART_WORDS[part.id].map(([, name]) => name)), image: AHAVAT_BOOK_METADATA.image }])]) {
     const page = await documentOf(path); assert.equal(page.status, 200, path); assert.match(page.robots, /^index, follow/, path);
-    assert.deepEqual([page.title, page.description, page.canonical, page.image], [`${meta.title} · SOD1820`, meta.description, `https://sod1820.co.il${meta.path}`, `https://sod1820.co.il${meta.image}`], path);
+    assert.deepEqual([page.title, page.description, page.canonical, page.image], [`${meta.title} · סוד 1820`, meta.description, `https://sod1820.co.il${meta.path}`, `https://sod1820.co.il${meta.image}`], path);
     assert.match(page.words, /<h1>/, path); assert.ok(Buffer.byteLength(page.words) <= 24000, path); assert.match(page.words, /href="\/book/, path);
   }
   const chapter = await documentOf(ahavatPartHref("bereshit")); assert.equal(chapter.ld["@graph"][0]["@type"], "Chapter"); assert.equal(chapter.ld["@graph"][0].isPartOf["@type"], "Book"); assert.match(chapter.words, /<h2 id="p46-R2">/);
 });
 
 test("a link that was shared before leads where it led, an unknown part is not found, and a source that is down hides nothing", async () => {
-  assert.match((await documentOf("/books", { search: "q=זוהר" })).title, /^ספרים ומקורות/); assert.match((await documentOf(AHAVAT_BOOK_PATH, { search: "page=5" })).title, /^אהבת תורה · SOD1820/);
+  assert.match((await documentOf("/books", { search: "q=זוהר" })).title, /^ספרים ומקורות/); assert.match((await documentOf(AHAVAT_BOOK_PATH, { search: "page=5" })).title, /^אהבת תורה · סוד 1820/);
   const shared = await documentOf(AHAVAT_BOOK_PATH, { search: "utm_source=whatsapp" }); assert.equal(shared.canonical, `https://sod1820.co.il${AHAVAT_BOOK_PATH}`); assert.match(shared.robots, /^index/);
   const unknown = await documentOf(`${AHAVAT_BOOK_PATH}/nope`); assert.deepEqual([unknown.status, /^noindex/.test(unknown.robots), unknown.words], [404, true, ""]);
   assert.equal((await documentOf(AHAVAT_BOOK_PATH, { rows: [] })).status, 404); const down = await documentOf(AHAVAT_BOOK_PATH, { broken: true }); assert.deepEqual([down.status, /^index/.test(down.robots)], [200, true]);
