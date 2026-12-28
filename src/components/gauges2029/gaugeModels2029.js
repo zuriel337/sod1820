@@ -121,6 +121,14 @@ export function clockFacts(rhythm) {
   return total < 100 || total !== rhythm.total ? null : { hours, grid, total, peak: hours.indexOf(Math.max(...hours)), after: rhythm.after, through: rhythm.through };
 }
 
+/** The open research groups. The same drawings as the talk of the site, over their own messages; the days are whole, so no day is called today. */
+export function groupFacts(answer) {
+  const days = dayFacts(answer), list = (answer?.groups || []).filter(g => g?.id && whole(g.now) !== null && whole(g.before) !== null);
+  if (!days || !list.length) return null;
+  const sum = key => list.reduce((s, g) => s + g[key], 0);
+  return { who: "בקבוצות המחקר", until: answer.through, list, now: sum("now"), before: sum("before"), days, week: weekFacts(days)?.map(d => ({ ...d, today: false })) || null, clock: clockFacts(answer) };
+}
+
 const months = (from, to) => { const out = []; let [y, m] = from.split("-").map(Number); const end = to.slice(0, 7);
   for (;;) { const key = `${y}-${String(m).padStart(2, "0")}`; out.push(key); if (key >= end || out.length > 120) return out; if (++m > 12) { m = 1; y += 1; } } };
 /** The months in which the findings of one number were recorded. Only from a complete list: a first page is not a history. */
@@ -201,7 +209,7 @@ export const GAUGE_SCREENS = Object.freeze({
   community: { top: "clock", deep: ["week", "pulse"], reads: ["rhythm"] },
   researcher: { top: "stages", deep: ["states", "ring"], reads: ["findings"], scope: "researcher" },
   ciphers: { top: "leaps", deep: [], reads: ["ciphers"] },   // the board under the work of /code
-  stats: { top: "awake", deep: ["searches", "people", "total", "trends", "stages", "states", "clock", "week", "pulse"], activity: "computes", reads: ["reality", "wall", "pulse", "trends"], later: ["findings", "rhythm"], more: ["today"], scope: "all" },
+  stats: { top: "awake", deep: ["searches", "people", "total", "trends", "stages", "states", "clock", "week", "pulse"], activity: "computes", reads: ["reality", "groups", "wall", "pulse", "trends"], later: ["findings", "rhythm"], more: ["today"], scope: "all" },
 });
 
 /** What a stage needs beyond the reads of its screen: read only when that scene is the one that was drawn by lot. */
@@ -228,16 +236,17 @@ export function pulseAside(pulse) {
   const numbers = recentNumbers2029(Array.isArray(pulse.numbers) ? pulse.numbers : []).map(x => x?.n).filter(n => Number.isSafeInteger(n) && n > 0).slice(0, 6), els = activityFacts(pulse, "els_searches");
   return numbers.length || els ? { numbers, els: searchFacts(pulse) ? null : els } : null;
 }
-export function gaugeFacts({ screen, pulse = null, findings = null, list = null, rhythm = null, today = null, words = null, trends = null, ciphers = null, reality = null, wall = null, value = null, now = null }) {
+export function gaugeFacts({ screen, pulse = null, findings = null, list = null, rhythm = null, today = null, words = null, trends = null, ciphers = null, reality = null, groups = null, wall = null, value = null, now = null }) {
   const spec = GAUGE_SCREENS[screen], days = dayFacts(rhythm);
   const latest = wordFacts(words), asked = trendFacts(trends);
   const awake = awakeFacts(reality);
-  return { awake, ownAwake: screen === "number" ? awakeOf(awake, value) : null, wall: wallFacts(wall), ciphers, trends: asked, own: screen === "number" ? trendPlace(asked, value) : null, searches: searchFacts(pulse, today), people: peopleFacts(pulse), total: totalFacts(pulse), words: latest, word: latest?.[0] || null, activity: spec?.activity ? activityFacts(pulse, spec.activity) : null, added: addedFacts(pulse), findings: findingFacts(findings), days, week: weekFacts(days), clock: clockFacts(rhythm), months: monthFacts(list, now),
+  return { awake, ownAwake: screen === "number" ? awakeOf(awake, value) : null, groups: groupFacts(groups), wall: wallFacts(wall), ciphers, trends: asked, own: screen === "number" ? trendPlace(asked, value) : null, searches: searchFacts(pulse, today), people: peopleFacts(pulse), total: totalFacts(pulse), words: latest, word: latest?.[0] || null, activity: spec?.activity ? activityFacts(pulse, spec.activity) : null, added: addedFacts(pulse), findings: findingFacts(findings), days, week: weekFacts(days), clock: clockFacts(rhythm), months: monthFacts(list, now),
     aside: spec?.reads.includes("pulse") && spec.activity === "computes" ? pulseAside(pulse) : null };
 }
 
 const turnWords = x => (x.turn ? `, ${x.turn > 0 ? "בעלייה" : "בירידה"} מול השבוע שלפניו` : "");
 const pct = (a, b) => Math.round(a / b * 100);
+const dayText = d => `${Number(d.slice(8))}.${Number(d.slice(5, 7))}`;
 /** One plain sentence per gauge: what a screen reader hears, and what stands under the drawing. */
 export function gaugeSentence(form, f) {
   const x = f.findings, a = f.activity;
@@ -256,9 +265,9 @@ export function gaugeSentence(form, f) {
   if (form === "stages") { const [all, calc, research, tree, promo] = x.stages.map(s => he(s.count)); return `נקלטו ${all} ממצאים. החישוב אומת ב־${calc}, אושרו מחקרית ${research}, שולבו בעץ ${tree} ופורסמו ${promo}`; }
   if (form === "states") return x.states.filter(s => s.count).map(s => `${he(s.count)} ${s.label}`).join(", ");
   if (form === "figure") return `${he(a.value)} ${a.label} ב־7 הימים האחרונים`;
-  if (form === "pulse") { const t = f.days.at(-1), sum = f.days.slice(-7).reduce((s, d) => s + d.n, 0); return `${he(sum)} הודעות בקהילה ב־7 הימים האחרונים, מהן ${he(t.n)} היום`; }
-  if (form === "week") { const max = Math.max(...f.week.map(d => d.n)), top = f.week.filter(d => d.n === max).map(d => (d.today ? "היום" : `יום ${DAY_NAMES[d.day]}`)); return `${he(f.week.reduce((s, d) => s + d.n, 0))} הודעות בקהילה השבוע. ${top.length > 1 ? "הימים הפעילים ביותר" : "היום הפעיל ביותר"}: ${top.join(" ו")}`; }
-  if (form === "clock") return `השעה הפעילה ביותר בקהילה: ${f.clock.peak}:00`;
+  if (form === "pulse") { const t = f.days.at(-1), sum = f.days.slice(-7).reduce((s, d) => s + d.n, 0); return f.until ? `${he(sum)} הודעות ${f.who} ב־7 ימים, עד ${dayText(f.until)}` : `${he(sum)} הודעות בקהילה ב־7 הימים האחרונים, מהן ${he(t.n)} היום`; }
+  if (form === "week") { const max = Math.max(...f.week.map(d => d.n)), top = f.week.filter(d => d.n === max).map(d => (d.today ? "היום" : `יום ${DAY_NAMES[d.day]}`)); return `${he(f.week.reduce((s, d) => s + d.n, 0))} הודעות ${f.who || "בקהילה"} השבוע. ${top.length > 1 ? "הימים הפעילים ביותר" : "היום הפעיל ביותר"}: ${top.join(" ו")}`; }
+  if (form === "clock") return `השעה הפעילה ביותר ${f.who || "בקהילה"}: ${f.clock.peak}:00`;
   if (f.months) { const top = [...f.months].sort((p, q) => q.n - p.n)[0]; return `${he(top.n)} ממצאים נרשמו ב${monthLabel(top.m)}, החודש העמוס ביותר`; }
   const h = a.halves; return `${he(h.recent)} ${a.label} בחצי השבוע האחרון, מול ${he(h.earlier)} בחצי השבוע שלפניו`;
 }
@@ -274,8 +283,8 @@ export function gaugeNote(form, f) {
   if (form === "stages") return "כל עמוד נמדד לבדו מול כל מה שנקלט, ולכן אין לחבר ביניהם.";
   if (form === "states") return "כל ממצא נספר פעם אחת, במצב אחד.";
   if (form === "figure") return "נספרות פעולות, לא אנשים.";
-  if (form === "pulse") return `כל פעימה היא יום אחד. ${he(f.days.length)} הימים האחרונים, עד היום.`;
-  if (form === "week") return "נר כבוי הוא יום בלי הודעות. היום הנוכחי נמדד עד עכשיו.";
+  if (form === "pulse") return `כל פעימה היא יום אחד. ${he(f.days.length)} הימים האחרונים, עד ${f.until ? dayText(f.until) : "היום"}.`;
+  if (form === "week") return `נר כבוי הוא יום בלי הודעות.${f.until ? "" : " היום הנוכחי נמדד עד עכשיו."}`;
   if (form === "clock") return `${he(f.clock.total)} הודעות, לפי שעון ישראל.`;
   return f.months ? "לפי התאריך שבו כל ממצא נרשם. החודש הנוכחי עוד לא הסתיים." : "שני חצאים של אותו שבוע, בני שלושה ימים וחצי כל אחד.";
 }

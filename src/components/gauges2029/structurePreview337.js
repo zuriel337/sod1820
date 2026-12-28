@@ -27,3 +27,18 @@ export const WALL_ANSWER = Object.freeze({ version: 1, sample: true, rows: [
   W("calc", "verse", "בראשית ברא אלהים", 1202, "hour"), W("calc", "phrase", "בית המקדש", 861, "hour"), W("calc", "number", null, 14, "hour"), W("cipher", "phrase", "ירושלים", 596, "hour"), W("calc", "new", null, 611, "hour"),
   W("calc", "phrase", "שמע ישראל", 951, "day"), W("calc", "phrase", "תורה", 611, "day"), W("cipher", "new", null, 743, "day"), W("calc", "number", null, 1237, "day"), W("calc", "phrase", "אמת", 441, "day"), W("calc", "new", null, 1073, "day"),
 ] });
+// GROUPS: real figures, computed once on 28.12.2026: the public messages of the two open research groups, whole days, Israel time, every message once.
+//   Only messages that were taken in for the public and are not private. Nothing is taken from a closed group, and there is no name and no text here.
+const MONTHS = { "2026-11": [11, 9, 12, 15, 16, 5, 7, 8, 18, 14, 11, 29, 22, 4, 25, 13, 7, 5, 8, 6, 1, 11, 15, 32, 9, 14, 6, 8, 20, 18], "2026-12": [13, 17, 27, 51, 14, 10, 11, 26, 26, 19, 21, 11, 16, 23, 6, 14, 15, 5, 7, 20, 9, 13, 2, 10, 7, 11, 12] };
+export const GROUPS_ANSWER = Object.freeze({ version: 1, after: "2026-10-31", through: "2026-12-27", total: 795,
+  groups: [{ id: "torat-haremez", now: 54, before: 87 }, { id: "gilui-yomi", now: 10, before: 3 }],
+  cal: Object.fromEntries(Object.entries(MONTHS).flatMap(([m, list]) => list.map((n, i) => [`${m}-${String(i + 1).padStart(2, "0")}`, n]))),
+  hours: [
+    [6, 5, 9, 1, 3, 6, 2, 7, 3, 0, 1, 6, 16, 7, 5, 7, 4, 3, 5, 10, 10, 7, 6, 4],
+    [2, 0, 0, 0, 1, 6, 3, 8, 6, 0, 0, 4, 0, 6, 11, 19, 7, 2, 9, 14, 10, 1, 2, 5],
+    [4, 0, 3, 1, 2, 0, 6, 3, 8, 6, 0, 0, 5, 7, 10, 11, 6, 1, 3, 25, 2, 12, 2, 6],
+    [3, 0, 0, 0, 0, 1, 1, 1, 10, 6, 5, 3, 1, 4, 3, 12, 5, 0, 20, 5, 4, 12, 2, 1],
+    [1, 4, 1, 0, 0, 0, 4, 6, 9, 1, 8, 2, 2, 2, 13, 11, 7, 1, 11, 10, 16, 16, 11, 2],
+    [2, 4, 4, 3, 2, 1, 3, 10, 3, 10, 16, 8, 18, 23, 10, 4, 2, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 9, 17, 3, 14, 11, 8]
+  ] });

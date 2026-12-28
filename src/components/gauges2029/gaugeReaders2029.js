@@ -37,6 +37,7 @@ export const gaugeReaders2029 = Object.freeze({
   pulse: () => readResearchPulse(168),
   today: () => readResearchPulse(24),
   reality: () => import("./structurePreview337.js").then(m => m.REALITY_ANSWER),   // PREVIEW ONLY: the place of the reader that waits for approval
+  groups: () => import("./structurePreview337.js").then(m => m.GROUPS_ANSWER),   // PREVIEW ONLY, the same
   wall: () => readSearchWall(),
   trends: () => readResearchPulse(TREND_HOURS),
   words: () => latestWords(),

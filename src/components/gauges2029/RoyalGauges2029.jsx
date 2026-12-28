@@ -111,7 +111,7 @@ export function PulseGauge({ facts, size, wide }) {
     <path d={`M${W - pad / 2},${base}${d}L${X(end)},${base}`} pathLength="1" className="rg29-pulse" stroke={`url(#${id})`} strokeWidth={line ? 1.6 : 2.4} />
     <Bead x={X(end) - step * .34} y={base} r={line ? 2.2 : 4.5} beat />
     {line ? null : <>{[top, end].filter((v, i, l) => l.indexOf(v) === i).map(i => <text key={i} x={Math.min(W - 34, Math.max(34, X(i)))} y={i === top ? base - up - 6 : base - days[i].n / max * up - 10} className="rg29-num is-small" fontSize="19">{he(days[i].n)}</text>)}
-      <text x={W - pad} y={H - 14} className="rg29-word" textAnchor="start" fontSize="16">{dayLabel(days[0].d)}</text><text x={pad} y={H - 14} className="rg29-word" textAnchor="end" fontSize="16">היום</text></>}
+      <text x={W - pad} y={H - 14} className="rg29-word" textAnchor="start" fontSize="16">{dayLabel(days[0].d)}</text><text x={pad} y={H - 14} className="rg29-word" textAnchor="end" fontSize="16">{facts.until ? dayLabel(facts.until) : "היום"}</text></>}
   </Svg>;
 }
 const dayLabel = d => `${Number(d.slice(8))}.${Number(d.slice(5, 7))}`;

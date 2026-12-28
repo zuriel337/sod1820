@@ -626,7 +626,9 @@ function shortFront337(series, feed, updates, resume, navigate, ready, worldOpen
    const newest=h('div',{className:'newgem337',id:'home-new-gematria',children:h(Suspense,{fallback:null,children:h(HomeNewGematria2029,{})})});
    // ZURIEL 24.12.2026: the royal entrance to the waterfall of hints, under the river entry. Its place is held before it loads.
    const fallGate=h('div',{className:'fallgate337',id:'home-fall-gate',children:h(Suspense,{fallback:null,children:h(HomeFallGate2029,{})})});
-   return many(L.Fragment,{children:[opening, document.documentElement.dataset.palace337 ? h(PalaceReview337,{}) : null, thisTime, riverEntry, fallGate, resume, newest,
+   return many(L.Fragment,{children:[opening,
+   // ZURIEL 28.12.2026: the latest updates are back at the top, right under the opening, as on the earlier site.
+   updates, document.documentElement.dataset.palace337 ? h(PalaceReview337,{}) : null, thisTime, riverEntry, fallGate, resume, newest,
    worldOpen&&h(Near337,{id:'arrivals',force:!!target,children:h(River337,{compact337:true,targetImageId:target})}),
    // ZURIEL 24.12.2026: the book stands on the Home, after the reality stream, only while the Books are open; its scene loads when the row comes near.
    booksOpen&&h(Near337,{id:'ahavat-torah',force:location.hash==='#ahavat-torah',children:h(BookPromo337,{})}),
@@ -635,7 +637,6 @@ function shortFront337(series, feed, updates, resume, navigate, ready, worldOpen
    // ZURIEL 25.12.2026: the gauge is not at the head of the Home. It stands under the search: what was searched, and the latest gematrias.
    h(RoyalGaugeSlot2029,{screen:'home'}),
    h(RoyalGaugeSlot2029,{screen:'home',drawing:WallLine337,height:44}),
-   updates,
    h(Near337,{id:'home-dimension-five',children:h(Five337,{surface:'home',category337:category})}),
    orGeulaOpen&&h(Near337,{id:'home-or-geula',children:h(HomeStories337,{entry:'home'})}),
    ready?chosen:null]});
