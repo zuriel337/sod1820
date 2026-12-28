@@ -739,7 +739,7 @@ jobs:
         # Without --no-package-lock: the lockfile keeps every installed dependency at its locked version. With it, npm re-resolved ~40
         # packages (vite 8.3.0 -> 8.3.8) and the rebuild below was no longer the artifact that ships (the release shell budget caught it).
         run: |
-          npm install --no-save --no-audit --no-fund @playwright/test@1.55.0
+          npm install --no-save --no-audit --no-fund @playwright/test@1.55.0 axe-core@4.10.3
           # Refresh the apt index first: a stale runner image index 404s on superseded security packages (libasound2t64) during --with-deps.
           # Same browser version, same tests; only the package list is refreshed.
           sudo apt-get update
@@ -774,6 +774,9 @@ jobs:
         if: steps.select.outputs.heavy == 'true'
       - name: Every room is itself from the first frame, at two widths and in two lights; an early press and typed words are kept (foundation 27)
         run: node --test test/room-opening-337.browser.mjs
+        if: steps.select.outputs.heavy == 'true'
+      - name: No room gains an accessibility fault that axe can measure, at two widths and in the three lights (foundation 15)
+        run: node --test test/rooms-accessibility-337.browser.mjs
         if: steps.select.outputs.heavy == 'true'
       - name: Every dialog behaves the same way - focus moves in, stays and returns, Escape closes the newest one, the page behind is held (foundation 15)
         run: node --test test/one-dialog-337.browser.mjs
