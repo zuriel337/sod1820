@@ -16,6 +16,7 @@ A workflow aid, not a new contract, authority, queue, or permission. Updated 5.1
 9. **Session continuity.** בסיום יחידת עבודה משמעותית, הערך אם עדיף להמשיך בסשן Claude הקיים או להמליץ על חדש. אותות: דחיסת הקשר חוזרת/שכחת החלטות, חזרתיות וטעינה מחדש, מעבר משמעותי לשלב חדש או סגירת חבילה, עלות/זמן חריגים או חסם סביבתי. אותות v21 הקיימים (compaction, שתי אצוות AFTER, שש שעות, תחום חדש) הם אינדיקציות ניסוי בלבד; אין סף אוטומטי ואין החלפה לפי שעון בלבד. המלץ רק כשיש תועלת מהותית. לפני ההמלצה שמור נקודת המשך מאומתת: משימה, בעלות, ענף וראש מדויק, תוצאות, חסמים, אישורים פתוחים, עבודה לא דחופה שנשמרה כדין והודעת המשך קצרה. ציין מנוע מדויק ומאמץ רק אם ידועים וזמינים. המשתמש בוחר אם לפתוח סשן ראשי חדש. אין להעביר אישור שחרור בין סשנים ואין להפעיל חכירה/G15 שאינם פעילים.
 
 10. **Design work.** A brief that changes what people see names `docs/agent-workflows/royal-design.md` as its first step for every agent, and carries its tool table, checks and `DESIGN_2029` line instead of repeating design rules.
+11. **The live site.** A brief or handoff that says what the live site shows follows `docs/site-check-2029.md#live-first` and carries its one line of four facts; a branch, a preview and historical code are named as such.
 
 ## Pilot checks
 - "Fix the homepage speed" → bounded owner/scope, evidence and performance gate; no deployment.
