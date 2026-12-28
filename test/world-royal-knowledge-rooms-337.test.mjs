@@ -85,8 +85,8 @@ test("Zvi reading lenses preserve distinct spellings and are references to two e
   }
   const regular = METHODS.find(m => m.key === "רגיל");
   const calculate = text => regular.fn(normalizeForCalc(text));
-  const measured = Object.fromEntries(ZVI_READINGS.filter(l => l.values).map(l => [l.id, l.lines.map(calculate)]));
-  assert.deepEqual(measured, { mercy:[1032,1032], light:[232,232], palm:[878,884], rachel:[305,305], moon:[610,610], order:[98,98] });
+  const measured = Object.fromEntries(ZVI_READINGS.filter(l => l.values).map(l => [l.id, l.lines.map((text, i) => METHODS.find(m => m.key === (l.methods?.[i] ?? "רגיל")).fn(normalizeForCalc(text)))]));
+  assert.deepEqual(measured, { mercy:[1032,1032], light:[232,232], palm:[878,884], rachel:[305,305], moon:[610,610], order:[98,98], horn:[580,586], names:[200,300,322] });
   assert.equal(calculate("לשון זהורית וחי"), 1038);
 });
 

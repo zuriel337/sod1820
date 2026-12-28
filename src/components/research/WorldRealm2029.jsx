@@ -220,8 +220,10 @@ function ZviReading({ lens, go }) {
       ]);
       const proof = await readZviLens2029(lens, fetchWorldPublicFindingById, sourcePassageDigest);
       if (!active) return;
-      const method = METHODS.find(item => item.key === "רגיל");
-      const values = proof.complete && lens.values ? lens.lines.map(line => method.fn(normalizeForCalc(line))) : null;
+      const values = proof.complete && lens.values ? lens.lines.map((line, n) => {
+        const method = METHODS.find(item => item.key === (lens.methods?.[n] ?? "רגיל"));
+        return { value: method.fn(normalizeForCalc(line)), method: method.key };
+      }) : null;
       setData({ ...proof, values });
     };
     load().catch(() => active && setData({ error: true }));
@@ -248,13 +250,13 @@ function ZviReading({ lens, go }) {
             <h3>{lens.question}</h3>
             <p className="wr29-quiet">{lens.citation}</p>
             <div className="wr29-verse">
-              {lens.lines.map((line, n) => <div key={line}>
-                {data.values ? <><GemExpression2029 phrase={line} method="רגיל" value={data.values[n]} />
-                  <GemValue2029 className="r29-medal" value={data.values[n]} phrase={line} method="רגיל" /></>
+              {lens.lines.map((line, n) => <div key={line + n}>
+                {data.values ? <>{lens.methods ? <small>{data.values[n].method}</small> : null}<GemExpression2029 phrase={line} method={data.values[n].method} value={data.values[n].value} />
+                  <GemValue2029 className="r29-medal" value={data.values[n].value} phrase={line} method={data.values[n].method} /></>
                   : <bdi>{line}</bdi>}
               </div>)}
             </div>
-            {data.values ? <p className="wr29-quiet">גימטריה רגילה · חושב במנוע האתר</p> : null}
+            {data.values ? <p className="wr29-quiet">{lens.methods ? "השוואת שיטות" : "גימטריה רגילה"} · חושב במנוע האתר</p> : null}
             <p className="wr29-reading-note">{lens.note}</p>
           </> : <p>ההשוואה אינה זמינה כרגע. אפשר להמשיך אל המקורות הזמינים בספרייה.</p>}
           {data.rows.length ? <section className="wr29-witness" aria-label="הממצאים ומקורותיהם">
