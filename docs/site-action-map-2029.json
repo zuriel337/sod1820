@@ -3810,6 +3810,19 @@
    "hook": "[data-action-id=\"world.corpusmore\"]"
   },
   {
+   "id": "world.structureretry",
+   "shown": "נסו שוב",
+   "name": "טעינה חוזרת של פרטי הממצא",
+   "textKey": "action.world.structureretry",
+   "owner": "src/components/research/WorldStructuredFinding2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/world",
+   "many": true,
+   "hook": "[data-action-id=\"world.structureretry\"]"
+  },
+  {
    "id": "world.readerretry",
    "shown": "טעינה חוזרת של המדורים",
    "name": "טעינה חוזרת של המדורים",

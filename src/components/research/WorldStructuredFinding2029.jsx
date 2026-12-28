@@ -1,3 +1,4 @@
+import WaitingLine from "../WaitingLine.jsx";
 import React, { lazy, Suspense, useEffect, useId, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { returnDecision, worldReturnLinkState } from "../../lib/historyEntryMemory2029.js";
@@ -48,9 +49,9 @@ function LoadEvidence({ read, children }) {
     return () => { active = false; };
   }, [attempt]);
   if (state?.error) return <p role="status">לא ניתן לטעון כרגע.{" "}
-    <button className="sod29-action" type="button" onClick={() => { setState(null); setAttempt((n) => n + 1); }}>נסו שוב</button>
+    <button className="sod29-action" type="button" data-action-id="world.structureretry" onClick={() => { setState(null); setAttempt((n) => n + 1); }}>נסו שוב</button>
   </p>;
-  return state ? children(state.value) : <p role="status" data-world-return-pending>טוען את הפרטים…</p>;
+  return state ? children(state.value) : <WaitingLine data-world-return-pending>טוען את הפרטים…</WaitingLine>;
 }
 
 function readingHref(location, id) {
@@ -95,7 +96,7 @@ function GematriaStep({ finding, step, id, allowTrace }) {
     {step.method ? <small> · {step.method}</small> : null}
   </>}>
     {verified ? <LoadEvidence read={() => readTrace(step)}>{(item) => item?.trace
-      ? <Suspense fallback={<p role="status" data-world-return-pending>טוען את המחשת השיטה…</p>}>
+      ? <Suspense fallback={<WaitingLine data-world-return-pending>טוען את המחשת השיטה…</WaitingLine>}>
         <SpatialMethodStage expression={step.expression} methodKey={item.method} trace={item.trace} expectedValue={step.value} depth="S2" />
       </Suspense>
       : <p role="status">אין פירוט שיטה זמין לביטוי הזה.</p>}</LoadEvidence>
