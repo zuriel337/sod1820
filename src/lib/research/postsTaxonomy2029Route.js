@@ -5,6 +5,12 @@ import { PUBLIC_POST_SUPPRESSED_TAGS, hasSuppressedPublicPostTag, publicPostOnly
 const invalid = label => ({ kind: "invalid", key: "", label });
 const taxonomyKind = kind => kind === "tag" || kind === "category";
 
+// One name for one tag (Doc 37 DEC-ALIAS-003 and DEC-ALIAS-005): the spelling stored on a Post stays as written, and the list, the details row and the
+// address read it under one name. Exact spellings only. מקדש and בית המקדש stay two tags (DEC-ALIAS-004).
+export const POST_TAG_ALIASES_2029 = Object.freeze({ "אירן": "איראן", "dna": "DNA", 'תשפ"ז': "תשפ״ז" });
+const postTagName = name => Object.hasOwn(POST_TAG_ALIASES_2029, name) ? POST_TAG_ALIASES_2029[name] : name;
+const postTagFilterNames = name => [name, ...Object.keys(POST_TAG_ALIASES_2029).filter(alias => POST_TAG_ALIASES_2029[alias] === name)];
+
 // A route label selects existing Post metadata. It does not admit a Topic,
 // person, source, series or Follow subject, even when those names coincide.
 export function postsTaxonomyScope2029(kind, value) {
@@ -13,7 +19,8 @@ export function postsTaxonomyScope2029(kind, value) {
   if (!name || name.length > 160 || /[\u0000-\u001f\u007f]/.test(name)) return invalid(kind === "tag" ? "תגית לא תקינה" : "קטגוריה לא תקינה");
   if (kind === "tag") {
     if (PUBLIC_POST_SUPPRESSED_TAGS.includes(name)) return invalid("התגית אינה זמינה");
-    return { kind, key: name, label: name };
+    const key = postTagName(name);
+    return { kind, key, label: key };
   }
   const key = canonicalPostCategories([name])[0];
   const series = CONTENT_SERIES_2029.find(spec => spec.membership.some(member => member.field === "categories" && member.value === key));
@@ -46,6 +53,14 @@ export function postsTaxonomyRoute2029(pathname, search = "") {
   return postsTaxonomyScope2029(match[1], value);
 }
 
+// The address of another spelling continues to the one name (server redirect and sitemap); null for every other address.
+export function postsTagContinuation2029(pathname, search = "") {
+  let path;
+  try { path = decodeURIComponent(String(pathname)).replace(/\/$/, ""); } catch { return null; }
+  const name = path.startsWith("/tag/") ? path.slice(5) : "";
+  return Object.hasOwn(POST_TAG_ALIASES_2029, name) ? `/tag/${encodeURIComponent(POST_TAG_ALIASES_2029[name])}${search}` : null;
+}
+
 export function postsTaxonomyPage2029(search = "") {
   const params = search instanceof URLSearchParams ? search : new URLSearchParams(search);
   const values = params.getAll("page");
@@ -60,11 +75,11 @@ export function postsTaxonomyPage2029(search = "") {
 export function postsTaxonomySelection2029(scope) {
   const resolved = postsTaxonomyScope2029(scope?.kind, scope?.key);
   if (!taxonomyKind(resolved.kind)) return null;
-  const values = resolved.kind === "tag" ? [resolved.key] : postCategoryFilterNames(resolved.key);
+  const values = resolved.kind === "tag" ? postTagFilterNames(resolved.key) : postCategoryFilterNames(resolved.key);
   return {
     kind: resolved.kind, key: resolved.key,
     field: resolved.kind === "tag" ? "tags" : "categories",
-    operator: resolved.kind === "tag" ? "contains" : "overlaps",
+    operator: resolved.kind === "tag" && values.length === 1 ? "contains" : "overlaps",
     values,
     arrayLiteral: `{${values.map(value => `"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`).join(",")}}`,
     publicFilter: publicPostOnlyFilter(),

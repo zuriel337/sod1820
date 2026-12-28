@@ -209,6 +209,10 @@ jobs:
       - name: G1 capability sources, generated actions and existing surface regressions
         run: |
           node --test test/frame-action-identity-2029.test.mjs test/page-action-identity-2029.test.mjs test/one-search-337.test.mjs test/owner-name-337.test.mjs test/royal-palace-default-2029.test.mjs test/site-action-routes-2029.test.mjs test/site-e2e-map.test.mjs test/els-capability-register.test.mjs test/system-self-model-2029.test.mjs test/site-link-registry.test.mjs test/raziel-site-links.test.mjs test/world-group-source-link-privacy.test.mjs test/community-calculator-continuity-2029.test.mjs test/discovery-center-2029.test.mjs test/writer-discovery-continuity-2029.test.mjs
+      - name: Live server source (every live function has a recorded source; a function pinned to a commit is compared with the exact bytes of that commit)
+        run: |
+          git fetch --no-tags --depth=1 origin $(node -p "Object.values(JSON.parse(require('fs').readFileSync('docs/reviews/live-server-source-337-20261223/live-functions.json')).pinned_sources).flatMap(s => [s.commit, s.rollback.commit]).join(' ')")
+          node --test test/live-server-source-2029.test.mjs
       - name: Server document metadata parity (crawler, AI and social documents for public routes, including the Beit Midrash learning area)
         run: node scripts/test-2029-server-seo-ai-parity.mjs
       - name: Beit Midrash strips move only themselves, never the page
