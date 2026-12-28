@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { LOCAL_ONLY } from './helpers/localNetworkOnly.mjs';
 import { exportDigest } from '../scripts/closure-gate-2029.mjs';
 import { checkProductionRun, requireProductionRun } from '../scripts/lib/productionApproval.mjs';
 
@@ -97,14 +98,28 @@ test('the tools that carry their own key ask the same question; the scheduled ru
   assert.match(ticket.text, /NETWORK POST .*agent-upload/, 'a ticket of the server is an approval of one file');
 });
 
-// A page opened by a test runs in a browser of its own, which this door does not see. Such a test has to answer for the network itself (page.route, the offline fixtures).
-// The files below open a page with no such answer in them. The list may only get shorter.
-test('no new browser test opens a page without answering for the network', () => {
+// A page opened by a test runs in a browser of its own, which this door does not see. Such a test closes the network itself: LOCAL_ONLY, one answer for every
+// address, an offline fixture, or the reviewed read-only guard. An answer for some addresses only leaves the rest open. The files below do that; the list may only get shorter.
+const CLOSED = /\bLOCAL_ONLY\b(?!\s*\})|127\.0\.0\.1:9\b|(?<!if\s*\([^;]{0,120}\)\s*(?:await\s+)?\w{1,20})\.route\(\s*(?:['"`](?:\*\*(?:\/\*)?|https:\/\/\*\*)['"`]|\/\.\*\/|\(?\w*\)?\s*=>|\/\^?https?)|startFixture\(|setOffline|installPublicReadOnlyEgress|\.route\('https:\/\/linswmnnkjxvweumprav\.supabase\.co\/\*\*'|release-visual-egress/g;
+// Every browser the file opens needs its own closing: one that is closed, or closed only in one of the runs, says nothing about the others.
+const closes = text => (text.match(CLOSED) || []).length >= Math.max(1, (text.match(/\.launch\(/g) || []).length);
+test('no new browser test opens a page without closing the network', () => {
   const known = new Set(JSON.parse(readFileSync(join(root, 'test/browser-open-network-337.json'), 'utf8')).files);
   const files = folder => readdirSync(join(root, folder), { withFileTypes: true }).flatMap(entry => entry.isDirectory() ? (entry.name.startsWith('.') ? [] : files(`${folder}/${entry.name}`)) : /\.(mjs|cjs|js|py)$/.test(entry.name) ? [`${folder}/${entry.name}`] : []);
-  const open = ['test', 'tests'].flatMap(files).filter(path => { const text = readFileSync(join(root, path), 'utf8'); return /chromium|playwright/.test(text) && /\.launch\(|newContext|new_context|newPage|new_page|@playwright\/test/.test(text) && !/\.route\(|startFixture|egress|setOffline|host-resolver-rules|serviceWorkers|proxy/.test(text); });
-  assert.deepEqual(open.filter(path => !known.has(path)), [], 'a new browser test answers for the network');
+  const open = ['test', 'tests'].flatMap(files).filter(path => { const text = readFileSync(join(root, path), 'utf8'); return /chromium|playwright/.test(text) && /\.launch\(|newContext|new_context|newPage|new_page|\btest\b[^}]*\}\s*=\s*require\(['"]@playwright\/test|import \{[^}]*\btest\b[^}]*\} from ['"]@playwright\/test/.test(text) && !closes(text); });
+  assert.deepEqual(open.filter(path => !known.has(path)), [], 'a new browser test closes the network');
   assert.deepEqual([...known].filter(path => !open.includes(path)), [], 'a file that was closed leaves the list');
+});
+test('a file is closed only when each browser it opens is', () => {
+  const [open, shut] = ["await pw.chromium.launch({ headless: true });", "await page.route('**/*', route => route.abort());"];
+  assert.equal(closes(open + shut), true); assert.equal(closes(open.replace('{', '{ ...LOCAL_ONLY,')), true);
+  assert.equal(closes(`import { LOCAL_ONLY } from './helpers/localNetworkOnly.mjs'; ${open}`), false, 'the import alone closes nothing');
+  assert.equal(closes(`${open} if (telemetry) ${shut}`), false, 'closed in one of the runs');
+  assert.equal(closes(open + shut + open), false, 'a second browser, open');
+});
+test('a closed browser still opens the pages of this computer, in the older Playwright that CI installs too', () => {
+  assert.equal(LOCAL_ONLY.proxy.server, 'http://127.0.0.1:9');
+  assert.deepEqual(LOCAL_ONLY.proxy.bypass.split(','), ['<-loopback>', 'localhost', '127.0.0.1'], 'without "<-loopback>" first, Playwright 1.55 sends local pages to the dead door');
 });
 
 test("the site's own client is behind the door in every local run", () => {

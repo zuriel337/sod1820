@@ -19,3 +19,4 @@ create table vault.secrets(id uuid primary key, name text, secret text); create 
 create table cron.job(jobid bigserial primary key, schedule text, command text, nodename text, nodeport int, database text, username text, active boolean, jobname text); create table cron.job_run_details(jobid bigint, runid bigint, job_pid int, database text, username text, command text, status text, return_message text, start_time timestamptz, end_time timestamptz);
 create table net._http_response(id bigint, status_code int, content_type text, headers jsonb, content text, timed_out boolean, error_msg text, created timestamptz);
 create table supabase_migrations.schema_migrations(version text primary key, statements text[], name text);
+grant usage on schema auth, storage, extensions to anon, authenticated, service_role; -- as the hosted platform (read 27.12.2026)

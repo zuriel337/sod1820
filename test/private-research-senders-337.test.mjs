@@ -37,6 +37,24 @@ test("a conversion in public research goes everywhere as before; in private rese
   assert.doesNotMatch(JSON.stringify(hidden), /358|משיח/);
 });
 
+test("Meta's own script reads the address by itself: it is not loaded in private research, and is silenced when a visit turns private", async () => {
+  const scripts = [], first = { parentNode: { insertBefore: script => scripts.push(script.src) } }, stub = globalThis.fbq;
+  Object.assign(globalThis.document, { createElement: () => ({}), getElementsByTagName: () => [first] });
+  delete globalThis.fbq;
+  const { initMarketing, setAnon: set } = await load('export { initMarketing } from "./src/lib/marketing.js"; export { setAnon } from "./src/lib/privacy.js";');
+  set(true); initMarketing();
+  assert.deepEqual([scripts, globalThis.fbq], [[], undefined], "private from the start: no script and no queue");
+  set(false); initMarketing(); initMarketing();
+  assert.deepEqual(scripts, ["https://connect.facebook.net/en_US/fbevents.js"], "public again: loaded once");
+  const told = () => globalThis.fbq.queue.map(args => [...args]);
+  assert.deepEqual([told(), globalThis.fbq.disablePushState], [[["init", "1"]], undefined], "public research is measured as before");
+  set(true);
+  assert.deepEqual([told().at(-1), globalThis.fbq.disablePushState], [["consent", "revoke"], true]);
+  set(false);
+  assert.ok(!told().some(([, word]) => word === "grant"), "nothing that was held is released in the same page");
+  globalThis.fbq = stub;
+});
+
 test("the log of answers keeps a public question, and never one asked in private, whenever the switch moved", async () => {
   const { getAiAnalysis, askRaziel, setAnon: set } = await load('export { getAiAnalysis, askRaziel } from "./src/lib/supabaseApi2029.js"; export { setAnon } from "./src/lib/privacy.js";');
   const logged = async (start, during) => {

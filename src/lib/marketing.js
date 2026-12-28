@@ -12,7 +12,7 @@
 // 2029 (החלטת ZURIEL, 11.11.2026): הפיקסל פעיל גם במהדורת הקריאה הציבורית (בעבר היה no-op שם). הוא נקרא רק מהמסלולים
 // שיש להם תווית מדידה (readingTelemetryPath) — לא מדפי חשבון/אימות/ניהול — וצפיות-בוט לא נשלחות (sideEffectAllowed).
 
-import { isAnon } from "./privacy.js";
+import { isAnon, onAnonChange } from "./privacy.js";
 import { sideEffectAllowed } from "./botVerdict.js"; // 🤖 BOT_READ_NO_SIDE_EFFECT_V1
 
 const META_PIXEL_ID = import.meta.env.VITE_META_PIXEL_ID;
@@ -37,7 +37,8 @@ export function initMarketing() {
 }
 
 function initMetaPixel() {
-  if (metaInited || !META_PIXEL_ID || typeof window === "undefined") return;
+  // מחקר פרטי: הסקריפט של מטא קורא בעצמו את כתובת הדף (מעבר כתובת, לחיצה), ולכן אינו נטען. יציאה מפרטי טוענת אותו בצפייה הבאה.
+  if (metaInited || !META_PIXEL_ID || typeof window === "undefined" || isAnon()) return;
   metaInited = true;
   // ה-snippet הרשמי של מטא (fbq) — מזריק את fbevents.js פעם אחת.
   /* eslint-disable */
@@ -48,6 +49,8 @@ function initMetaPixel() {
   })(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
   /* eslint-enable */
   window.fbq("init", META_PIXEL_ID);
+  // מעבר לפרטי אחרי שנטען: מושתק עד טעינת הדף הבאה. אין "grant", כי ייתכן שאירועים שהוחזקו יישלחו איתו.
+  onAnonChange(on => { if (on) { window.fbq.disablePushState = true; window.fbq("consent", "revoke"); } });
   // ה-PageView הראשון (וכל מעבר route) נשלח דרך trackMarketingPageview.
 }
 

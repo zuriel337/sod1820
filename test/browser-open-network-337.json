@@ -1,46 +1,9 @@
 {
- "about": "Browser tests that open a page and have no answer of their own for the network. test/production-door-337.test.mjs keeps this list from growing.",
+ "about": "Browser tests that open a page and do not close the network completely, each with its reason. test/production-door-337.test.mjs keeps this list from growing.",
  "files": [
-  "test/beit-midrash-world-study-browser.test.mjs",
-  "test/community-net-blocks-panel-2029.browser.mjs",
-  "test/community-stats-337.browser.mjs",
-  "test/els-advanced-page-browser.test.mjs",
-  "test/els-advanced-search-clarity.browser.test.mjs",
-  "test/els-browser-cutover.test.mjs",
-  "test/els-forms-preview-browser.test.mjs",
-  "test/els-home-card-2029.perf.mjs",
-  "test/els-public-auto.test.mjs",
-  "test/els-research-controls-browser.test.mjs",
-  "test/follow-actions-unified-337-2029.browser.test.mjs",
-  "test/follow-series-no-duplicates-2029.browser.test.mjs",
-  "test/home-search-front-337-2029.browser.test.mjs",
-  "test/home-world-activity-337-2029.browser.test.mjs",
-  "test/keep-reading-place-2029.browser.mjs",
-  "test/life-journey-design-v2-typography.browser.test.mjs",
-  "test/life-journey-person-context.browser.test.mjs",
-  "test/method-structure-fit-2029.browser.mjs",
-  "test/post-contrast-gradient-letters-337.browser.test.mjs",
-  "test/posts-library-2029.browser.test.mjs",
-  "test/reality-river-2029.browser.test.mjs",
-  "test/royal-connected-2029.browser.py",
-  "test/royal-connected-repeat-2029.browser.py",
-  "test/royal-connected-transitions-2029.browser.py",
-  "test/royal-crown-seam-2029.browser.py",
-  "test/royal-help-demand-2029.browser.py",
-  "test/royal-logo-fixed-experiment-2029.browser.py",
-  "test/royal-palace-intro-2029.browser.py",
-  "test/royal-palace-repeat-2029.browser.py",
-  "test/royal-palace-three-options-2029.browser.py",
-  "test/royal-palace-three-options-checks.browser.py",
-  "test/royal-palace-variants-2029.browser.py",
-  "test/royal-persistent-2029.browser.py",
-  "test/royal-persistent-navigation-perf-2029.browser.py",
-  "test/royal-persistent-perf-2029.browser.py",
-  "test/royal-quiet-intro-checks-2029.browser.py",
-  "test/royal-quiet-intro-repeat-2029.browser.py",
-  "test/royal-shell-seam-2029.browser.py",
-  "test/world-gallery-native-scenarios.cjs",
-  "tests/fixtures/palace-number-window.cjs",
-  "tests/icon-library2029.spec.cjs"
- ]
+  "test/final-preparation-hosted.browser.mjs"
+ ],
+ "reasons": {
+  "test/final-preparation-hosted.browser.mjs": "Run by hand against a hosted preview. Reads real public data; its own guard in the page refuses every other call."
+ }
 }

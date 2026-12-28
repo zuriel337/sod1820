@@ -281,6 +281,9 @@ export function LiveThread({ row, instance = "", onReply, accountProfiles, reply
   const knownCount = replyCounts[row.id];
   const count = replyTotal ?? knownCount;
   const visibleCount = ancestors.length === 0 && threadTotal != null ? Math.max(count ?? 0, threadTotal - 1) : count;
+  // The two-reply preview asks by itself, also for a message that turns out to have no replies: a waiting row there would open and close again,
+  // and move everything the reader has below it. It waits in the open only where replies are known, or where the reader asked.
+  const waitingForReplies = loadingReplies && !replies.length && (!rootPreview || visibleCount > 0);
   const canExpand = visibleCount > 0 || replies.length > 0 || newReplies?.count > 0;
   const childrenId = instance + `community-replies-${row.id}`;
 
@@ -382,9 +385,9 @@ export function LiveThread({ row, instance = "", onReply, accountProfiles, reply
       <ReplyToggle buttonRef={replyToggleRef} count={visibleCount} expanded={expanded} childrenId={childrenId}
         loading={loadingReplies} onClick={toggleReplies} newReplies={newReplies?.count} resurfaced={resurfaced} />
     </div> : null}
-    <div id={childrenId} className="sod29-community-replies" role="group" aria-label={`תגובות להודעה של ${row.authorName}`} hidden={!expanded || !replies.length && !replyError && !loadingReplies}>
+    <div id={childrenId} className="sod29-community-replies" role="group" aria-label={`תגובות להודעה של ${row.authorName}`} hidden={!expanded || !replies.length && !replyError && !waitingForReplies}>
       {replyError ? <p role="alert">{replyError} <button type="button" onClick={() => focusChildId ? setFocusAttempt(value => value + 1) : loadReplies(nextReplyOffset)}>ניסיון נוסף</button></p> : null}
-      {loadingReplies && !replies.length ? <WaitingLine>טוען תגובות…</WaitingLine> : null}
+      {waitingForReplies ? <WaitingLine>טוען תגובות…</WaitingLine> : null}
       {expanded && replies.map((reply) => <LiveThread instance={instance} key={reply.id} row={reply} onReply={onReply} accountProfiles={accountProfiles} replyCounts={replyCounts} onRepliesLoaded={onRepliesLoaded} refreshToken={refreshToken} ancestors={[...ancestors, row.id]} focusPath={focusPath} messageActions={messageActions} onReplyCountKnown={onReplyCountKnown} />)}
       {expanded && !focusChildId && replyTotal != null && nextReplyOffset < replyTotal ? <button type="button" className="sod29-community-more-replies" disabled={loadingReplies} onClick={() => loadReplies(nextReplyOffset)}>{loadingReplies ? "טוען…" : replyTotal - nextReplyOffset === 1 ? "תגובה נוספת אחת" : `עוד ${replyTotal - nextReplyOffset} תגובות`}</button> : null}
     </div>

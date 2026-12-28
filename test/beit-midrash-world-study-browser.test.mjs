@@ -1,3 +1,4 @@
+import { LOCAL_ONLY } from "./helpers/localNetworkOnly.mjs";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -163,7 +164,7 @@ test("Beit Midrash hall fits 320/390/desktop in day, card and night", { skip: !a
     await server.listen();
     const address = server.httpServer.address();
     const origin = `http://127.0.0.1:${address.port}`;
-    browser = await playwright.chromium.launch({ headless: true, executablePath });
+    browser = await playwright.chromium.launch({ ...LOCAL_ONLY, headless: true, executablePath });
     const page = await browser.newPage();
     const browserErrors = [];
     page.on("pageerror", (error) => browserErrors.push(error.message));
@@ -366,7 +367,7 @@ test("lesson pages are centred, enriched and calm in nine theme/width combinatio
   try {
     await server.listen();
     const origin = `http://127.0.0.1:${server.httpServer.address().port}`;
-    browser = await playwright.chromium.launch({ headless: true, executablePath });
+    browser = await playwright.chromium.launch({ ...LOCAL_ONLY, headless: true, executablePath });
     const context = await browser.newContext({ reducedMotion: "no-preference" });
     const page = await context.newPage();
     const browserErrors = [];
@@ -482,7 +483,7 @@ test("loading skeleton keeps the lesson stable even when the registry is slow", 
   try {
     await server.listen();
     const origin = `http://127.0.0.1:${server.httpServer.address().port}`;
-    browser = await playwright.chromium.launch({ headless: true, executablePath });
+    browser = await playwright.chromium.launch({ ...LOCAL_ONLY, headless: true, executablePath });
     const page = await (await browser.newContext({ reducedMotion: "no-preference" })).newPage();
     await page.addInitScript(() => {
       window.__cls = 0;
@@ -532,7 +533,7 @@ test("teaching illustrations are presentational, bounded, quiet and motion-safe"
   try {
     await server.listen();
     const origin = `http://127.0.0.1:${server.httpServer.address().port}`;
-    browser = await playwright.chromium.launch({ headless: true, executablePath });
+    browser = await playwright.chromium.launch({ ...LOCAL_ONLY, headless: true, executablePath });
     const context = await browser.newContext({ reducedMotion: "no-preference" });
     const page = await context.newPage();
     const errors = [];
@@ -614,7 +615,7 @@ test("source-reading lesson: seven-step strip, centred lesson, explained exercis
   try {
     await server.listen();
     const origin = `http://127.0.0.1:${server.httpServer.address().port}`;
-    browser = await playwright.chromium.launch({ headless: true, executablePath });
+    browser = await playwright.chromium.launch({ ...LOCAL_ONLY, headless: true, executablePath });
     const context = await browser.newContext({ reducedMotion: "no-preference" });
     const page = await context.newPage();
     const errors = [];

@@ -1,3 +1,4 @@
+import { LOCAL_ONLY } from './helpers/localNetworkOnly.mjs';
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -232,7 +233,7 @@ test("native gallery uses exact public occurrences and canonical method navigati
   let browser;
   try{
     await server.listen();const origin=`http://127.0.0.1:${server.httpServer.address().port}`;
-    browser=await playwright.chromium.launch({headless:true,executablePath,args:["--no-sandbox","--disable-dev-shm-usage"]});
+    browser=await playwright.chromium.launch({ ...LOCAL_ONLY, headless:true,executablePath,args:["--no-sandbox","--disable-dev-shm-usage"]});
     for(const width of [320,1440]){
       const context=await browser.newContext({viewport:{width,height:900}});
       await context.addInitScript(()=>{window.__nativeGallery=true;});
@@ -365,7 +366,7 @@ test("gallery catalog: search/order URL, original names, source re-entry, refres
   let browser;
   try {
     await server.listen();const origin=`http://127.0.0.1:${server.httpServer.address().port}`;
-    browser=await playwright.chromium.launch({headless:true,executablePath,args:['--no-sandbox','--disable-dev-shm-usage']});
+    browser=await playwright.chromium.launch({ ...LOCAL_ONLY, headless:true,executablePath,args:['--no-sandbox','--disable-dev-shm-usage']});
     for(const width of [320,390,1440]) {
       const context=await browser.newContext({viewport:{width,height:900}});
       await context.addInitScript(()=>{window.__nativeGallery=true;});
@@ -454,7 +455,7 @@ test("Topic opens the existing Number sheet with method/value/source and exact r
   try {
     await server.listen();
     const origin = `http://127.0.0.1:${server.httpServer.address().port}`;
-    browser = await playwright.chromium.launch({ headless: true, executablePath, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+    browser = await playwright.chromium.launch({ ...LOCAL_ONLY, headless: true, executablePath, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
     for (const width of [320, 1440]) {
       const context = await browser.newContext({ viewport: { width, height: 900 } });
       const page = await context.newPage();

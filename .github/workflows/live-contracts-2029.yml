@@ -283,6 +283,8 @@ jobs:
       # Analytics measurement contracts. All three ran in no workflow. They read only repository files and evaluate the emitted worker and the route effects in a VM
       # (no network, no browser). public-reading-observability had silently stopped running: its end marker had been deleted from src/App2029.jsx, the slice
       # then included `export default` and the route-effects proof failed with "module is not defined". Repaired in the same change.
+      - name: The joints of the 13 G4 scenarios, and that the index names real tests (337)
+        run: node --test test/g4-joints-337.test.mjs
       - name: Analytics measurement contracts (public GA4 transport and labels, anonymous RUM family, the route effects that start them, one-tree analytics contract)
         run: >
           node --test
@@ -768,6 +770,9 @@ jobs:
         if: steps.select.outputs.heavy == 'true'
       - name: Every room is itself from the first frame, at two widths and in two lights; an early press and typed words are kept (foundation 27)
         run: node --test test/room-opening-337.browser.mjs
+        if: steps.select.outputs.heavy == 'true'
+      - name: The palace as one system - a general outage claims nothing false, the reader recovers in place, and one walk through the rooms returns the same way (gate G4)
+        run: node --test test/palace-one-system-337.browser.mjs
         if: steps.select.outputs.heavy == 'true'
 
   auth-browser-acceptance-2029:
