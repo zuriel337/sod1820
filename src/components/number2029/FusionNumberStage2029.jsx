@@ -27,7 +27,7 @@ import {worldVerseLocation} from '../../lib/research/worldLandingNavigation.js'
 import {Link} from 'react-router-dom'
 import '../experience2029/royal2029.css'
 import './royalFusionNumber2029.css'
-import PrivateSearch from "../PrivateSearch.jsx";
+import { PrivateSearch } from "../gematria2029/CalculatorPrivate337.jsx";
 
 const fmt=n=>n==null?'—':Number(n).toLocaleString('en-US')
 const totalOf=cells=>cells.reduce((v,c)=>v+c.v,0)

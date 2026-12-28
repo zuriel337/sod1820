@@ -23,9 +23,9 @@ test("every place that searches shows the one switch, once", () => {
   for (const [file, place] of Object.entries(PLACES)) assert.equal(read(file).match(/<(PrivateSearch|CalculatorPrivate337)\b/g)?.length, 1, place);
 });
 test("the shared line is the calculator's own control: no second switch, store or words", () => {
-  const line = read("src/components/PrivateSearch.jsx");
-  assert.match(line, /import CalculatorPrivate337 from "\.\/gematria2029\/CalculatorPrivate337\.jsx"/);
-  assert.doesNotMatch(line, /useState|Storage|setAnon|role="switch"/);
+  const line = read("src/components/gematria2029/CalculatorPrivate337.jsx");
+  assert.match(line, /export const PrivateSearch=\(\)=><div className="private-search"><CalculatorPrivate337\/><\/div>/);
+  for (const once of [/useState\(/g, /setAnon\(/g, /role="switch"/g]) assert.equal(line.match(once)?.length, 1, String(once));
 });
 test("a file that starts writing to the search log says where its switch stands", () => {
   const files = execFileSync("git", ["grep", "-lE", "logSearch2029|\\blogSearch\\(", "--", "src"], { encoding: "utf8" }).trim().split("\n").filter(file => !/^src\/lib\//.test(file));

@@ -3,7 +3,7 @@ import { fetchSiteSearch2029, SITE_SEARCH_GROUPS, siteSearchMoreHref, siteSearch
 import { siteSearchGematriaHref } from "../../lib/research/siteSearchPlaces2029.js";
 import { plainClick, siteSearchKind, useSiteSearch2029 } from "./useSiteSearch2029.js";
 import "./siteSearch2029.css";
-import PrivateSearch from "../PrivateSearch.jsx";
+import { PrivateSearch } from "../gematria2029/CalculatorPrivate337.jsx";
 
 function Highlight({ title, query }) {
   const at = title.toLocaleLowerCase("he").indexOf(query.toLocaleLowerCase("he"));

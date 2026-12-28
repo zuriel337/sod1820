@@ -2,7 +2,7 @@ import React, { useCallback, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { HOME_SEARCH_SCOPES, homeSearchHref } from "../../lib/homeSearch2029.js";
-import PrivateSearch from "../PrivateSearch.jsx";
+import { PrivateSearch } from "../gematria2029/CalculatorPrivate337.jsx";
 
 // The results of the site search (package 17) load with the first typed letter; the form itself is drawn, and works, without them.
 const Suggestions = React.lazy(() => import("./SiteSearch2029.jsx").then(module => ({ default: module.SiteSearchInline2029 })));

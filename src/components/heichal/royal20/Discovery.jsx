@@ -5,7 +5,7 @@ import {hallOf} from "../../books2029/royal/walk/hallArt.js"
 import {useThemePreset} from "../../../lib/themePreset2029.js"
 import {labHref,clean} from "./destinations.js"
 import Icon from "../../experience2029/NavigationIcon2029.jsx"
-import PrivateSearch from "../../PrivateSearch.jsx";
+import { PrivateSearch } from "../../gematria2029/CalculatorPrivate337.jsx";
 const TRY=["אהבה","ענן, אש","תהלים קיט","337"]
 export const askHref=(subject,base)=>labHref("methods",base)+(clean(subject)?"&v=one&q="+encodeURIComponent(subject.trim()):"")
 export const walkHref=(subject,base)=>labHref("methods",base)+"&v=walk&walk="+(clean(subject)?"2&q="+encodeURIComponent(subject.trim()):"1")

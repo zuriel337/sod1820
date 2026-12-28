@@ -25,7 +25,7 @@ import { COMMUNITY_CALCULATOR_METHODS, communityPairExpression, communityPairMee
 import "../components/experience2029/royal2029.css";
 import "./communityCalculator2029.css";
 import { GemExpression2029, GemValue2029 } from "../components/experience2029/GemOperand2029.jsx";
-import PrivateSearch from "../components/PrivateSearch.jsx";
+import { PrivateSearch } from "../components/gematria2029/CalculatorPrivate337.jsx";
 
 // Speed Law: the save control is a secondary tool; it loads only when a saved entity exists (337, 17.12.2026).
 const PersonalSaveButton2029 = lazy(() => import("../components/userCenter/PersonalSaveButton2029.jsx"));

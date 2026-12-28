@@ -16,7 +16,7 @@ import {hallVars} from "../roomColours.js"
 import {useThemePreset} from "../../../lib/themePreset2029.js"
 import {RoyalTools,TrialTools,alcove,badge} from "./Palace.jsx"
 import {HallThread,HallLight,HallWords,useHallLights} from "../../gauges2029/HallPulse2029.jsx"
-import PrivateSearch from "../../PrivateSearch.jsx";
+import { PrivateSearch } from "../../gematria2029/CalculatorPrivate337.jsx";
 // The rest of the site for the same words, from the one site search (package 17); it loads with the first typed letter.
 const SiteResults=React.lazy(()=>import("../../experience2029/SiteSearch2029.jsx").then(m=>({default:m.SiteSearchInline2029})))
 // The line of research at the head of the Hall. It is shown while the laboratory of discovery is open (hallRegistrations2029.js).
