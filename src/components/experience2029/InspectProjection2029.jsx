@@ -148,7 +148,7 @@ export default function InspectProjection({ target, context, surface = "system",
       </div>
 
       {pressWords ? (phase === "failed"
-        ? <FrameState kind="error" title="הפעולה לא נשמרה בחשבון">{pressWords}</FrameState>
+        ? <FrameState kind="error" title="הפעולה לא נשמרה">{pressWords}</FrameState>
         : <small role="status" data-inspect-commit={phase} style={{ display: "block", textAlign: "center" }}>{pressWords}</small>) : null}
 
       {/* The same public page link as "עוד → שיתוף" (framePublicShareHref: account paths, claim/dm and return addresses never travel), with the
