@@ -40,6 +40,14 @@ test("the worked example adds up, and the old sum is nowhere", () => {
   assert.doesNotMatch(shipped, /(trace_value|canonical_value|result):202\b|אטבח:202/);
 });
 
+// A saved place names its method by where it stands in the registry (heichal/<word>/<method>/<style>/<cells>), so the order is what an old finding returns by.
+test("a place that was kept before the change still opens the same method, and only the retired one opens as the active one", () => {
+  const order = text => [...text.matchAll(/\{k:"([^"]+)",l:"[^"]+",a:!0,e:(?:!0|!1),s:(?:!0|!1),v:\d+,/g)].map(row => row[1]);
+  const before = order(plain(owner)), after = order(shipped);
+  assert.ok(before.length >= 31, String(before.length)); assert.equal(before.filter(key => key === "אטבח").length, 1);
+  assert.deepEqual(after, before.map(key => key === "אטבח" ? ATBACH_KEY : key));
+});
+
 test("the owner's document is not changed, and a different document stops the build", () => {
   assert.match(owner, /fn_atbach"/);
   assert.throws(() => oneEngine(owner.replace("atb:9", "atb:9,x:1")), /royal_lab_engine_26_of_27/);
