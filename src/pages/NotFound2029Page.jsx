@@ -13,7 +13,7 @@ export default function NotFound2029Page() {
   useEffect(() => {
     applySeo({
       title: "העמוד לא נמצא",
-      description: `הכתובת שביקשתם אינה קיימת ב${SITE_NAME}.`,
+      description: `הכתובת שביקשתם אינה קיימת באתר ${SITE_NAME}.`,
       path: loc.pathname,
       noindex: true,
     });

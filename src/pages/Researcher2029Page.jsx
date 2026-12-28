@@ -172,7 +172,7 @@ export default function Researcher2029Page() {
   useEffect(() => {
     applySeo({
       title: "קורפוס חוקר",
-      description: `מקורות וממצאים מתוך קורפוס המחקר ב${SITE_NAME}`,
+      description: `מקורות וממצאים מתוך קורפוס המחקר באתר ${SITE_NAME}`,
       path: `/researcher/${encodeURIComponent(slug || "")}`,
       noindex: true,
     });

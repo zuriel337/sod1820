@@ -154,7 +154,7 @@ export function findingShareMessage({ kind = "calc", expression = "", value = nu
   const expr = clean(expression);
   const m = clean(method);
   const eq = expr && isValue(value) ? `${expr} = ${Number(value)}` : expr;
-  if (kind === "number" && !expr) return `${number} · דף המספר ב${SITE_NAME}. ${FINDING_HOOK.number}`;
+  if (kind === "number" && !expr) return `${number} · דף המספר באתר ${SITE_NAME}. ${FINDING_HOOK.number}`;
   if (kind === "number") return `${eq}${m ? ` ב${m}` : ""} · דף המספר ${number}. ${FINDING_HOOK.number}`;
   return `${eq}${m ? ` ב${m}` : ""}. ${FINDING_HOOK[kind] || FINDING_HOOK.calc}`;
 }

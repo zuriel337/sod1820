@@ -436,7 +436,7 @@ export default async function handler(req, res) {
       documentStatus = postLookupFailed ? 503 : 404;
       robots = 'noindex, follow';
       title = 'הפוסט לא נמצא · ' + SITE_NAME;
-      desc = `המקור המבוקש אינו זמין ב${SITE_NAME}.`;
+      desc = `המקור המבוקש אינו זמין באתר ${SITE_NAME}.`;
     }
   }
   const continuitySearch = req.publicReadingSearch ?? queryInPath;
@@ -695,7 +695,7 @@ export default async function handler(req, res) {
     title = 'סטטיסטיקה · מה קורה עכשיו באתר · ' + SITE_NAME;
     desc = 'מה נחקר, נקרא ונסרק באתר: מספרים, פוסטים, מחשבונים, צפנים, קהילה ומנועי חיפוש. נתונים מצרפיים בלבד.';
     canonical = SITE + '/stats'; type = 'website'; robots = 'noindex, nofollow';
-    image = cardUrl({ w: 'סטטיסטיקה', sub: `מה קורה ב${SITE_NAME}` });
+    image = cardUrl({ w: 'סטטיסטיקה', sub: `מה קורה באתר ${SITE_NAME}` });
   } else if (productionReading && ['/community', '/community/researchers', '/members', '/contact', '/early-access', '/melech-hamisparim/718'].includes(decodedKey)) {
     const info = {
       '/community': ['הקהילה', 'שיחות ציבוריות, אנשים ומחשבון הקהילה.'],
@@ -1015,7 +1015,7 @@ export default async function handler(req, res) {
           const nm = stripHtml(v.title || 'וידאו').trim();
           title = composeSeoTitle(nm || 'וידאו');
           const topics = Array.isArray(v.topics) ? v.topics.filter(Boolean).slice(0, 5) : [];
-          desc = cleanDesc(topics.length ? `${nm} — ${topics.join(' · ')}` : `${nm} — וידאו ב${SITE_NAME}`, 180) || DEFAULT_DESC;
+          desc = cleanDesc(topics.length ? `${nm} — ${topics.join(' · ')}` : `${nm} — וידאו באתר ${SITE_NAME}`, 180) || DEFAULT_DESC;
           image = waSafeImage(safeVideoThumb(v.thumb_url, safeVideoThumb(v.poster_url, DEFAULT_IMAGE)));
           type = 'video.other';
           robots = v.google_indexable === true ? 'index, follow' : 'noindex, follow';
@@ -1265,7 +1265,7 @@ export default async function handler(req, res) {
     robots = 'noindex, nofollow';
     type = 'website';
     title = `קורפוס חוקר · ${SITE_NAME}`;
-    desc = `מקורות וממצאים מתוך קורפוס המחקר ב${SITE_NAME}`;
+    desc = `מקורות וממצאים מתוך קורפוס המחקר באתר ${SITE_NAME}`;
     image = cardUrl({ w: 'קורפוס חוקר', sub: SITE_NAME, cap: 'ממשק מחקר פנימי' });
   } else if (key.startsWith('/community/researcher/')) {
     // 👤 דף חוקר קנוני (contributors) — כרטיס-שיתוף ממותג עם שם החוקר ותפקידו.

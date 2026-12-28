@@ -399,7 +399,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
     if (state.loading || state.projection) return;
     applySeo({
       title: "הפוסט לא נמצא",
-      description: `המקור המבוקש אינו זמין ב${SITE_NAME}.`,
+      description: `המקור המבוקש אינו זמין באתר ${SITE_NAME}.`,
       path: location.pathname,
       noindex: true,
     });

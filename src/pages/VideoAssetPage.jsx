@@ -102,7 +102,7 @@ export default function VideoAssetPage() {
     if (state.loading || asset) return;
     applySeo({
       title: "הסרטון לא נמצא",
-      description: `נכס הווידאו המבוקש אינו זמין ב${SITE_NAME}.`,
+      description: `נכס הווידאו המבוקש אינו זמין באתר ${SITE_NAME}.`,
       path: `/video/${assetId || ""}`,
       noindex: true,
     });
@@ -115,7 +115,7 @@ export default function VideoAssetPage() {
     const topics = Array.isArray(asset.topics) ? asset.topics.filter(Boolean) : [];
     applySeo({
       title,
-      description: topics.length ? `${title} — ${topics.slice(0, 5).join(" · ")}` : `${title} — וידאו ב${SITE_NAME}`,
+      description: topics.length ? `${title} — ${topics.slice(0, 5).join(" · ")}` : `${title} — וידאו באתר ${SITE_NAME}`,
       path,
       image: poster,
     });

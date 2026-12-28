@@ -564,7 +564,7 @@ function HomeBody({ primaryReader = null } = {}) {
     <section className="sod29-global-now-stage sod29-home-now-first" id="global-now">
       <div className="sod29-section-head">
         <div>
-          <div className="sod29-kicker">עכשיו ב{SITE_NAME}</div>
+          <div className="sod29-kicker">עכשיו באתר {SITE_NAME}</div>
           <h2>מה מתגלה עכשיו</h2>
           <div className="sod29-muted">לא כל דבר חדש הופך לפוסט. כאן עולים רק חיבורים שהפכו משמעותיים עכשיו.</div>
         </div>
@@ -628,7 +628,7 @@ export default function Home2029Page({ primaryReader = null, insideFrame = false
   useEffect(() => {
     applySeo((import.meta.env.VITE_PUBLIC_FOUNDATION_PREVIEW === "true" || import.meta.env.VITE_PUBLIC_READING_RELEASE === "public-reading-20261101") ? PUBLIC_HOME_SEO : CORE_PUBLIC_LAUNCH_2029
       ? { title: "פוסטים, צפנים, גימטריה וצ׳אט", description: `פוסטים, חיפוש ELS, מחשבון גימטריה ושיחות הקהילה באתר ${SITE_NAME}.`, path: (import.meta.env.VITE_PUBLIC_FOUNDATION_PREVIEW === "true" || import.meta.env.VITE_PUBLIC_READING_RELEASE === "public-reading-20261101") ? "/" : "/2029" }
-      : { title: "בית", description: `מה מתגלה עכשיו ב${SITE_NAME} — שער לעולם אחד של רמזים, מקורות וחיבורים.`, path: (import.meta.env.VITE_PUBLIC_FOUNDATION_PREVIEW === "true" || import.meta.env.VITE_PUBLIC_READING_RELEASE === "public-reading-20261101") ? "/" : "/2029" });
+      : { title: "בית", description: `מה מתגלה עכשיו באתר ${SITE_NAME} — שער לעולם אחד של רמזים, מקורות וחיבורים.`, path: (import.meta.env.VITE_PUBLIC_FOUNDATION_PREVIEW === "true" || import.meta.env.VITE_PUBLIC_READING_RELEASE === "public-reading-20261101") ? "/" : "/2029" });
   }, []);
   const body = <HomeBody primaryReader={primaryReader} />;
   return insideFrame ? body : <HomeFrame2029 composed={HOME_COMPOSED}>{body}</HomeFrame2029>;
