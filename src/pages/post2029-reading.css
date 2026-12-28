@@ -834,9 +834,11 @@
 .sod29-reading-post[data-post-slug="bennett-melach-631-78"] .sod29-reading-source{
   color:var(--s29-ink);
 }
-.sod29-reading-post[data-post-slug="bennett-melach-631-78"] .sod29-reading-source :where(h2,h3,p,blockquote,strong,a,span){
+.sod29-reading-post[data-post-slug="bennett-melach-631-78"] .sod29-reading-source :where(h2,h3,p,blockquote,strong,a,span:not(.r29-badge)){
   color:inherit;
 }
+/* A link inside a sentence is told apart by a line and not by colour alone (WCAG 1.4.1). A number link keeps its own dotted line. */
+.sod29-reading-source p[data-sod-role="prose"]>a:not([class]){text-decoration-line:underline;text-decoration-thickness:1px;text-underline-offset:.28em}
 .sod29-reading-post[data-post-slug="bennett-melach-631-78"] .sod29-reading-source a{
   color:var(--s29-ink);
   text-decoration-color:color-mix(in srgb,var(--s29-accent) 54%,transparent);
