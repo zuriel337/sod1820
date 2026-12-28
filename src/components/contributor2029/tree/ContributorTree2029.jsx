@@ -1,6 +1,4 @@
-// The page of every writer and researcher as one tree of light (337, 25.12.2026): the person is the heart of the tree, every kind of public material is a branch, and what the chosen
-// branch carries hangs along the trunk that comes down from it. One space, one row of actions, one way to go right and left (the Hall's own Steps2029). Presentation only: the
-// readers, the addresses (?section, ?item, ?sort, ?q), the permissions and the honesty of every number stay the page's own.
+// The shared reading is the entrance. The original tree, timeline and every deep address remain available.
 import { RoyalNumber2029 } from "../../royalRoom2029/RoyalRoom2029.jsx";
 import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -12,6 +10,7 @@ import NavigationIcon2029 from "../../experience2029/NavigationIcon2029.jsx";
 import { GemExpression2029, GemValue2029 } from "../../experience2029/GemOperand2029.jsx";
 import TreeStage2029 from "../../tree2029/TreeStage2029.jsx";
 import TreeWalk2029, { TreeTrunk2029 } from "../../tree2029/TreeWalk2029.jsx";
+import { useReturnPlace } from "../../../lib/returnPlace2029.js";
 import { bilingualDateLabel } from "../../../lib/relativeTime2029.js";
 import { NUMBER_PAGE_BASE } from "../../../lib/research/numberPageAddress.js";
 import ContributorActionsController2029 from "../ContributorActionsController2029.jsx";
@@ -21,6 +20,8 @@ import { writerDiscoveryGroups2029 } from "../writerDiscoveries2029.js";
 import { cleanWords, kindLabel } from "./contributorMaterial2029.js";
 import { contributorWings, courseOf, daysOf } from "./contributorWings2029.js";
 import "./contributorTree2029.css";
+
+const ResearcherReading = React.lazy(() => import("../../research/WorldResearcherReading2029.jsx").then(module => ({ default: module.ResearcherReading2029 })));
 
 const VIDEO = /\.(mp4|webm|mov|m4v)([?#]|$)/i, EMPTY_NAME = /^(?:📷 עדכון|🎬 עדכון וידאו|עדכון|תמונה מהמקור|סרטון מהמקור|קישור מהמקור|עדכון מהמקור|תרומת מחקר)$/u, ALL = "all";
 const isVideo = (item) => Boolean(item.mediaUrl) && (item.mediaType === "video" || VIDEO.test(item.mediaUrl)), isPicture = (item) => Boolean(item.mediaUrl) && !isVideo(item);
@@ -84,9 +85,17 @@ export default function ContributorTree2029({ view, person, reading, sections, c
   const place = useLocation(), navigate = useNavigate(), history = view.discoveries?.availability === "ok" ? view.discoveries.history : [], [whole, setWhole] = useState(false), wholeRef = useRef(null), arriving = useRef(false);
   useEffect(() => { if (place.hash !== `#${WHOLE}`) return; const next = new URLSearchParams(place.search); next.set("section", "gematria"); arriving.current = true; setWhole(true); navigate({ search: `?${next}` }, { replace: true }); }, [place.hash, place.search, navigate]);
   useEffect(() => { if (arriving.current && wholeRef.current) { arriving.current = false; requestAnimationFrame(() => wholeRef.current?.scrollIntoView({ block: "start" })); } }, [section, history.length]);
-  const wide = useSyncExternalStore(watchWide, isWide, () => false), course = useMemo(() => courseOf(daysOf(shown, selection.sort), wide), [shown, selection.sort, wide]);
+  const params = new URLSearchParams(place.search);
+  const insights = params.get("section") === ALL && section === ALL && params.get("kind") === "insight";
+  const gateway = place.pathname.startsWith("/community/researcher/") && Boolean(view.canonicalHref);
+  const archive = !gateway || seek || Boolean(rawQuery || context.item || activity) ||
+    ["section", "item", "sort", "q"].some(key => params.has(key)) || place.hash === "#" + WHOLE;
+  useReturnPlace({ active: gateway, ready: !view.opening, entryKey: place.key });
+  const visible = useMemo(() => insights ? selection.rows.filter(item => item.id.startsWith("insight:")) : shown, [insights, selection.rows, shown]);
+  const wide = useSyncExternalStore(watchWide, isWide, () => false), course = useMemo(() => courseOf(daysOf(visible, selection.sort), wide), [visible, selection.sort, wide]);
   const day = (one) => <Day key={`${one.key}${one.items[0].id}`} day={one} dated openId={context.item} onOpen={(id) => change("item", id)} detail={detail} reading={reading} focusRef={selectedRef} methods={methods} />;
   const heart = <button data-action-id="writer.about" type="button" data-art="tree-heart" className="ct-heart" aria-expanded={about} aria-controls="ct-about" aria-label={`על ${name}`} onClick={openAbout}><span className="r29-medal" data-picture={portrait ? "yes" : undefined}>{portrait ? <img src={portrait} alt="" decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(avatar)} /> : <b>{person?.initial || Array.from(name)[0]}</b>}</span></button>;
+  const stage = <TreeStage2029 label={`ענפי המחקר של ${name}`} wings={wings} focus={wing ? section : null} onFocus={(id) => go(id || ALL)} heart={heart} seed={view.canonicalHref || name} ready={!view.opening && wings.length > 0} />;
   return <div className="r29 tree-space ct" data-section={here.id}>
     <header className="ct-head">{title}{role ? <p>{role}</p> : null}</header>
     <ContributorActionsController2029Slot view={view} reading={reading}>{(act) => <>
@@ -100,8 +109,12 @@ export default function ContributorTree2029({ view, person, reading, sections, c
       <section className="ct-about" id="ct-about" ref={panel} hidden={!about} aria-label={person?.aboutLabel || "על הכותב"}>{about ? <About view={view} person={person} bio={bio} act={act} avatarAction={avatarAction} /> : null}</section>
       {act?.sent}{act?.dialog}{reading.header}
     </>}</ContributorActionsController2029Slot>
-    <TreeStage2029 label={`ענפי המחקר של ${name}`} wings={wings} focus={wing ? section : null} onFocus={(id) => go(id || ALL)} heart={heart} seed={view.canonicalHref || name} ready={!view.opening && wings.length > 0} />
-    <TreeWalk2029 label={`מעבר בין הענפים של ${name}`} walk={walk} here={here.id} go={go} />
+    {gateway ? <React.Suspense fallback={<CanonicalProgress compact title="פותח את ענפי המחקר" />}>
+      <ResearcherReading view={view} sections={sections} archive={archive}>{archive ? null : <>{states}{view.deferred ? more : null}</>}</ResearcherReading>
+    </React.Suspense> : null}
+    {archive ? <>
+    {gateway ? <details className="wr29-map"><summary>מפת החומרים של {name}</summary>{stage}</details> : stage}
+    <TreeWalk2029 label={`מעבר בין הענפים של ${name}`} walk={insights ? [{ ...first, title: "תובנות", countText: view.opening ? "" : String(visible.length) }, ...wings] : walk} here={here.id} go={go} />
     <div className="ct-river">
       <TreeTrunk2029 />
       {seek || rawQuery ? <label className="ct-seek" id="ct-seek"><span>חיפוש בחומרי {name}</span><input type="search" value={rawQuery} maxLength={80} placeholder="מילה, מספר או כותרת" autoFocus={seek && !rawQuery} onChange={(event) => change("q", event.target.value.trim() ? event.target.value : null)} /></label> : null}
@@ -120,8 +133,10 @@ export default function ContributorTree2029({ view, person, reading, sections, c
       {activity ? null : <>
         {start ? <button data-action-id="writer.latest" className="r29-btn is-quiet ct-on" type="button" onClick={() => change("item", null)}>לחומרים החדשים יותר</button> : null}
         {course.map((part) => part.run ? <div className="td-run" key={part.key}>{[0, 1].map((side) => <div key={side}>{part.run.filter((_, i) => (i + part.side) % 2 === side).map(day)}</div>)}</div> : day(part.day))}
-        {more}</>}
+        {insights && !visible.length && !view.opening ? <p role="status">לא נמצאו תובנות בחומר שנטען.</p> : null}
+        {insights ? null : more}</>}
     </div>
+    </> : null}
   </div>;
 }
 const ContributorActionsController2029Slot = ({ view, reading, children }) => view.publicActions === false ? children(null) : <ContributorActionsController2029 view={view} onPublicData={reading.receivePublicData} excludedStudioIds={reading.featuredIds}>{children}</ContributorActionsController2029>;

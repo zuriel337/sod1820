@@ -131,3 +131,35 @@ test("the Zvi source opens at the message while keeping the selected finding bel
     assert.equal((await examine(href)).complete,false);
   }
 });
+
+import { contributorReadingMap, readingHref, readingPosition, readEditorialFindings } from "../src/lib/research/worldResearcherReading2029.js";
+
+test("a writer with no curated path borrows only their admitted topics, retaining each public URL", () => {
+  const material = ["topic:a", "topic:b"].map(id => ({ id, type:"topics", title:"זהות", value:76, href:"/topic/" + id.slice(6) }));
+  const map = contributorReadingMap({ identity:{slug:"other"}, items:[...material, {id:"topic:c",type:"topics"}] });
+  assert.equal(map.leaves.length,2);
+  assert.deepEqual(map.leaves.flatMap(item => item.topics), material);
+  assert.equal(map.readings.length,0);
+  assert.equal(readingPosition(map, "?folio=w11-16").missing,true);
+  const url = readingHref("/community/researcher/other","topics","topic:b");
+  assert.equal(readingPosition(map, url.slice(url.indexOf("?"))).page.topics[0],material[1]);
+  assert.equal(readingPosition(map, "?path=other&folio=topic:b").missing,true);
+});
+
+test("a lens and an equal value cannot open a missing case or borrow another author's source", () => {
+  const map = contributorReadingMap({ identity:{slug:"tzvi-opoc"}, items:[{id:"finding:x",type:"findings",title:"בדיקה",href:"/world",value:1032}] });
+  assert.equal(map.leaves.length,0);
+  assert.equal(readingPosition(map,"?folio=w11-16&reading=mercy").missing,true);
+  assert.equal(readingPosition(map,"?path=space").missing,true);
+  assert.equal(map.initial.id,"finding:x");
+});
+
+test("opening a finding requires its exact source, identity, credit and reader to agree", async () => {
+  const page = { sources:[{sourceRef:"a"}], claims:["correct","wrong","no_source","other_id","no_credit","error"] };
+  const found = await readEditorialFindings(page, async id => {
+    if(id === "error") throw new Error("unavailable");
+    return {sourceId:id === "other_id" ? "different" : id, sourceRef:id === "wrong" ? "b" : "a",
+      sourceContributor:id !== "no_credit", canonicalFindingHref:"/world", exactSourceHref:"/world", sourceLocatorMissing:id === "no_source"};
+  });
+  assert.deepEqual(found.map(row => row.sourceId),["correct"]);
+});

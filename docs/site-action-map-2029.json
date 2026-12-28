@@ -6230,6 +6230,7 @@
     "שתף כתמונה"
    ],
    "tests": [
+    "test/display-account-337.browser.mjs",
     "test/footer-2029.test.mjs",
     "test/or-geula-video-share-2029.test.mjs",
     "test/owner-name-337.test.mjs",
@@ -6240,8 +6241,7 @@
     "test/raziel-site-links.test.mjs",
     "test/room-help-337.test.mjs",
     "test/site-link-registry.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs",
-    "test/story-2029-measurement.test.mjs"
+    "test/site-navigation-destinations-2029.browser.mjs"
    ]
   },
   {
@@ -10456,6 +10456,7 @@
     "ביטול מעקב",
     "הגדלת תמונת השיתוף",
     "הדגשה",
+    "הוספת תחנה למסע",
     "החלפת תמונת הפרופיל שלי",
     "העתק קישור",
     "הפעל התראות",
@@ -13976,7 +13977,7 @@
    "routesWithAnyTest": 9,
    "rpcs": 55,
    "tableWrites": 31,
-   "buttonLabels": 176
+   "buttonLabels": 177
   },
   "other": {
    "routes": 12,
