@@ -1,3 +1,4 @@
+import WaitingLine from "../WaitingLine.jsx";
 import { admittedOccurrence } from "../../lib/research/worldReaderActions2029.js";
 import { fullContentCardDateLabel } from "../../lib/research/contentCardDate2029.js";
 import { use2029Shell } from "../experience2029/Sod2029Shell.jsx";
@@ -142,7 +143,7 @@ function StudyTerm({ word }) {
 }
 
 function StudyJump({ id, children }) {
-  return <button className="sod29-action" type="button" onClick={() => {
+  return <button data-action-id="world.studyjump" className="sod29-action" type="button" onClick={() => {
     const target = document.getElementById(id);
     target?.focus({preventScroll:true});
     target?.scrollIntoView({ block:"start" });
@@ -206,7 +207,7 @@ function StudyMember({ member, study, selected, Handoff }) {
       {other.map(({item:r}) => <p key={r.id}><Link to={worldStudyHref(r.id)}>{r.statement}</Link></p>)}</details>}
     <div className="sod29-actions">
       {!selected && <Link className="sod29-action" to={worldStudyHref(item.id)}>לפתיחת {item.kind === "relation" ? "הקשר" : "הממצא"} במחקר</Link>}
-      {selected && Handoff && <button type="button" className="sod29-action" data-study-actions=""
+      {selected && Handoff && <button data-action-id="world.studytools" type="button" className="sod29-action" data-study-actions=""
         onClick={() => shell.openInspect({
           id:item.id, type:"research_object", href:worldStudyHref(item.id), locator:"study-row-" + item.id,
           label:kind + (focus.value == null ? "" : " · " + focus.value),
@@ -229,8 +230,8 @@ function LensResults({ family, item, cursor }) {
       .catch(()=>{ if (!controller.signal.aborted) set({error:true}); });
     return ()=>controller.abort();
   },[attempt,item,family,cursor]);
-  if (!result) return <p role="status" data-world-return-pending="lens">קורא את הממצאים…</p>;
-  if (result.error) return <button className="sod29-action" onClick={()=>{set(null);retry(n=>n+1);}}>הקריאה נכשלה · ניסיון נוסף</button>;
+  if (!result) return <WaitingLine data-world-return-pending="lens">קורא את הממצאים…</WaitingLine>;
+  if (result.error) return <button data-action-id="world.lensretry" className="sod29-action" onClick={()=>{set(null);retry(n=>n+1);}}>הקריאה נכשלה · ניסיון נוסף</button>;
   return <>
     {result.topics?.map(topic=><p key={topic.id}>הפניה מפורשת לפוסט בכרטיס הנושא · <Link to={topic.href}
       state={worldReturnLinkState(location.pathname+location.search)}>{topic.title}</Link></p>)}
@@ -273,8 +274,8 @@ function StudyContexts({row,source}) {
       .catch(()=>{ if (!controller.signal.aborted) set({error:true}); });
     return ()=>controller.abort();
   },[row,source,attempt]);
-  if (!result) return <p role="status" data-world-return-pending="contexts">בודק הקשרים בעץ…</p>;
-  if (result.error) return <button className="sod29-action" onClick={()=>{set(null);retry(n=>n+1);}}>קריאת ההקשרים נכשלה · ניסיון נוסף</button>;
+  if (!result) return <WaitingLine data-world-return-pending="contexts">בודק הקשרים בעץ…</WaitingLine>;
+  if (result.error) return <button data-action-id="world.contextretry" className="sod29-action" onClick={()=>{set(null);retry(n=>n+1);}}>קריאת ההקשרים נכשלה · ניסיון נוסף</button>;
   if (!result.links.length) return <p>לא נמצא ביטוי זהה בעדשות שנבדקו. קשרי המספר מוצגים בנפרד.</p>;
   return <section data-study-contexts="">
     <h3>אותו ממצא בהקשרים נוספים</h3>
@@ -332,8 +333,8 @@ function ClaimOccurrences({ row, attachment, userId }) {
   const view = result?.view;
   return <details open={open} onToggle={toggle} className="sod29-card" data-claim-review="">
     <summary>הממצא ומקורותיו · השוואת הופעות וקשרים</summary>
-    {open && (!result ? <p role="status" data-world-return-pending="claim">בודק את זהות המקורות…</p> :
-      !view ? <button className="sod29-action" onClick={() => {setResult(null);retry(n=>n+1);}}>
+    {open && (!result ? <WaitingLine data-world-return-pending="claim">בודק את זהות המקורות…</WaitingLine> :
+      !view ? <button data-action-id="world.claimretry" className="sod29-action" onClick={() => {setResult(null);retry(n=>n+1);}}>
         לא ניתן לאמת את רשימת המקורות · ניסיון נוסף</button> :
       <div data-claim-group={view.canonicalId}>
         <h3>{view.occurrences.find(v => v.row.id === view.canonicalId).row.statement}</h3>
@@ -379,9 +380,9 @@ export function WorldStudy({ findingId, selection = null, Handoff = null }) {
       settled:() => Boolean(document.getElementById(id)),quiet:2600});
   },[study,location.key,selection]);
   if (!allowed) return null;
-  if (!result) return <p role="status" data-world-return-pending="study">קורא את המחקר ואת הודעת המקור…</p>;
+  if (!result) return <WaitingLine data-world-return-pending="study">קורא את המחקר ואת הודעת המקור…</WaitingLine>;
   if (!study) return <section><p role="alert">המחקר או המקור אינם זמינים בקריאה זו.</p>
-    <button className="sod29-action" onClick={()=>retry(n=>n+1)}>ניסיון קריאה נוסף</button></section>;
+    <button data-action-id="world.studyretry" className="sod29-action" onClick={()=>retry(n=>n+1)}>ניסיון קריאה נוסף</button></section>;
   const { source, members, row } = study;
   const selected = members.find(m => m.item.id === findingId);
   const focus = applicableClaimCheck(row,selected.check) || {value:row.value};
@@ -447,7 +448,7 @@ function StudyPublicSource({ row, source }) {
   }
   return <div className="sod29-actions">
     <button type="button" className="r29-btn is-quiet" data-action-id="world.admittedsource" onClick={open} disabled={status === "pending"}>
-      {status === "pending" ? "בודק גישה…" : "בדיקה ופתיחה של נוסח המקור הציבורי"}</button>
+      {status === "pending" ? <WaitingLine as="span">בודק גישה…</WaitingLine> : "בדיקה ופתיחה של נוסח המקור הציבורי"}</button>
     {status && status !== "pending" ? <span role="status">{status}</span> : null}
   </div>;
 }

@@ -127,7 +127,7 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
         </div>;
   };
   const hall = view ? hallOf(params) : null, tree = Boolean(view) && !hall && params.get("hall") !== "0";
-  const message = loading ? "טוען את דף הכותב…" : error ? "לא ניתן לקרוא את דף הכותב כרגע." : !view ? "הכותב לא נמצא." : null;
+  const message = loading ? "פותח את דף הכותב" : error ? "לא ניתן לקרוא את דף הכותב כרגע." : !view ? "הכותב לא נמצא." : null;
   const activity = activityFilter ? <ContributorCommunityActivity2029 authorKey={view?.communityAuthorKey} portrait={view?.profile.avatar ?? null}
     filter={activityFilter} sort={selection.sort} initial={view?.community || null} onReply={onCommunityReply} enabled /> : null;
   const findingsStates = <>
@@ -139,19 +139,19 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
     {view.partial && !view.opening ? <p className="pc-notice" role="status">חלק מהמידע אינו זמין כרגע. מוצגים רק החומרים שנקראו ושויכו בוודאות.</p> : null}
     {view.unattributed ? <p className="pc-notice" role="status">יש תוכן שלא שויך במדויק לכותב, ולכן אינו מופיע כאן.</p> : null}
   </> : null;
-  const reads = view?.opening ? <div className="pc-opening"><CanonicalProgress compact title="קורא את כל חומרי הכותב" detail="המספרים, הגילויים והחיבורים; החומרים החדשים כבר מוצגים למטה" /></div> : null;
+  const reads = view?.opening ? <div className="pc-opening"><CanonicalProgress compact title="קורא את כל חומרי הכותב" detail="מספרים, גילויים וחיבורים למקורות" /></div> : null;
   const empty = !view || selection.rows.length || view.opening || activityFilter || context.section === "findings" && findingsState === "loading" ? null : <p className="pc-notice" role="status">{!view.items.length
     ? view.partial ? "המידע שנטען אינו כולל תוכן ציבורי זמין. אי אפשר לקבוע שאין תוכן נוסף." : "אין עדיין תוכן ציבורי משויך לכותב."
     : query ? `לא נמצא חומר שמכיל ״${query}״ בתוך מה שנטען${view.partial || view.deferred ? ". עוד חומר נטען לפי הצורך" : ""}.` : "אין תוכן זמין במדור הזה מתוך המידע שנטען."}</p>;
   const moreButton = (className) => view && !activityFilter && (start + shown.length < selection.rows.length || view.deferred || moreFindings) ? <button data-action-id="author.more" className={className} type="button" disabled={loadingAll || findingsState === "loading" && moreFindings} aria-busy={loadingAll}
     onClick={() => { setLimit((value) => value + 12); const near = start + shown.length + 12 >= selection.rows.length;
       if (view.deferred && near) onLoadAll?.(); if (moreFindings && near) onLoadFindings?.(); }}>
-    {loadingAll ? "טוען חומרים נוספים…" : "הצגת חומרים נוספים"}</button> : null;
+    {loadingAll ? <WaitingLine as="span">טוען חומרים נוספים…</WaitingLine> : "הצגת חומרים נוספים"}</button> : null;
   const missing = !activityFilter && context.item && selectedIndex < 0 && view && !view.opening ? <p role="status" className="pc-notice">הפריט שבקישור אינו זמין במדור הזה.</p> : null;
   return <section className="public-contributor-2029" dir="rtl" lang="he" style={style} data-tree={tree || undefined} data-hall={hall || undefined} data-opening={view?.opening ? view.items.some((item) => item.kind === "message") ? "messages" : "yes" : undefined} aria-busy={loading || Boolean(view?.opening)} aria-labelledby="public-contributor-title">
     {context.returnHref ? <Link className="pc-return" to={context.returnHref}>חזרה למקום שממנו הגעת <span aria-hidden="true">↗</span></Link>
       : view?.canonicalHref?.startsWith("/community/researcher/") ? <Link className="pc-return" to="/community/researchers">כל הכתבים והחוקרים</Link> : null}
-    {message ? <div className="pc-notice" role={error ? "alert" : "status"}>
+    {loading ? <div className="pc-opening"><CanonicalProgress compact title={message} /></div> : message ? <div className="pc-notice" role={error ? "alert" : "status"}>
       <h1 id="public-contributor-title">{message}</h1>
       {error && onRetry ? <button data-action-id="author.reload" onClick={onRetry} type="button">ניסיון נוסף</button> : null}
       {!loading && !error ? <p>אין דף ציבורי זמין בכתובת הזאת.</p> : null}

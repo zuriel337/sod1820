@@ -227,3 +227,17 @@ html[data-experience-2029="observatory"] .wr29-river .is-light{animation:none}
   .wr29 :is(summary,button,a,[role="button"]):focus-visible{outline-color:Highlight}
   .wr29-guide a[aria-current]{text-decoration:underline}
 }
+
+/* Preserve the enamel and ring. Keep the numeral inside the central stone,
+   with contrast independent of the photograph and the page material. */
+.wr29-guide .wr29-verse .r29-medal{--r29-medal:72px}
+.wr29-guide .wr29-verse .r29-medal>bdi,.wr29 .rv29-stone>span{position:relative;line-height:1.15;background:var(--tr29-deep);border-radius:40%;color:color-mix(in oklab,var(--r29-gold) 24%,var(--r29-shine))}
+.wr29-guide .wr29-verse .r29-medal>bdi{font-size:clamp(16px,4vw,19px)}
+.wr29-guide .wr29-quiet,.wr29-guide .wr29-verse small,.wr29 .rv29-phrase small{color:var(--s29-ink)}
+.ct:has(.wr29-guide) .ct-acts{--royal-gold:var(--s29-ink)}
+.wr29 .rv29-phrase [data-gem-operand],.wr29 .rv29 [data-gem-operand]:not(.r29-medal){display:inline-grid;align-items:center;min-height:44px;min-width:44px}
+.wr29 .rv29 :is(button,a,[role=button]):focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.sod29-selection-cue[hidden]{display:none!important}
+.wr29 .rv29-short span{white-space:normal;overflow-wrap:anywhere}
+.wr29 .rv29-short a{padding-block:8px}
+.wr29-guide :is(a,summary,[data-gem-operand]),.wr29 .rv29 :is(a,button,[data-gem-operand]){scroll-margin-block:calc(var(--s29-header-h,72px) + 20px) 112px}

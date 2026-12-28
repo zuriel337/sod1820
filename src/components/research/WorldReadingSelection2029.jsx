@@ -1,3 +1,4 @@
+import WaitingLine from "../WaitingLine.jsx";
 import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { use2029Shell } from "../experience2029/Sod2029Shell.jsx";
@@ -40,8 +41,12 @@ export default function WorldReadingSelection2029() {
   });
   const [selection, setSelection] = useState(null);
   const [opened, setOpened] = useState(null);
+  const cue = useRef(null);
   useEffect(() => {
     function readSelection() {
+      // A native modal can collapse the range. Keep its actual opener mounted
+      // until focus has returned, without keeping a selection across entries.
+      if (opened?.route === location.key && opened.trigger === cue.current) return;
       const active = window.getSelection();
       const start = elementOf(active?.anchorNode);
       const end = elementOf(active?.focusNode);
@@ -76,7 +81,7 @@ export default function WorldReadingSelection2029() {
       document.removeEventListener("selectionchange", readSelection);
       document.removeEventListener("click", openTerm, true);
     };
-  }, [location.key]);
+  }, [opened, location.key]);
 
   useEffect(() => {
     const locator = location.state?.sodEntryArrival === "exact_return" ? location.hash.slice(1) : null;
@@ -101,12 +106,12 @@ export default function WorldReadingSelection2029() {
   const current = opened?.route === location.key ? opened : null;
   const picked = selection?.route === location.key ? selection.target : null;
   return <>
-    {picked && !current ? <button className="sod29-selection-cue" type="button" aria-haspopup="dialog"
+    {picked ? <button data-action-id="world.selection" ref={cue} hidden={Boolean(current)} className="sod29-selection-cue" type="button" aria-haspopup="dialog"
       onPointerDown={(event) => event.preventDefault()}
       onClick={(event) => setOpened({ target: picked, trigger: event.currentTarget, route: location.key })}>
       <small>בחרת</small><strong>{picked.label}</strong><span>פעולות</span>
     </button> : null}
-    {current ? <Suspense fallback={<p role="status" className="sod29-selection-cue">פותח פעולות…</p>}>
+    {current ? <Suspense fallback={<WaitingLine className="sod29-selection-cue">פותח פעולות…</WaitingLine>}>
       <Actions {...current} onClose={() => setOpened(null)} />
     </Suspense> : null}
   </>;

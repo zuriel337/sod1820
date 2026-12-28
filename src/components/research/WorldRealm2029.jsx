@@ -183,12 +183,12 @@ function Realm({ onSearch }) {
 
     <Room ref={library} id="numbers" title="מספרים וצפנים" branch="start" doors={<><Link to="/codes">לספריית הצפנים</Link><Link to="/gematria">למחשבון</Link></>}>
       <form className="wr29-ask" onSubmit={onSearch}><input className="r29-input" name="q" type="search" maxLength={160} required placeholder="מספר או ביטוי" aria-label="מספר או ביטוי" />
-        <button className="r29-btn is-gold" type="submit">חיפוש</button></form>
+        <button data-action-id="world.roomsearch" className="r29-btn is-gold" type="submit">חיפוש</button></form>
       <p className="wr29-names">{show(ciphers, (items) => items.map((item) => <Link key={item.id} to={item.href}>{item.title}</Link>), "span", "קורא את הצפנים")}</p>
     </Room>
 
     <Room ref={community} id="community" title="הקהילה" branch="end" doors={<><Link to="/community/chat">לשיחה</Link><Link to="/community/researchers">לחוקרים</Link></>}>
-      {COLLECTIVE_READ_ADMITTED_2029 && <div className="wr29-researched" aria-live="polite">{researched === undefined ? <button type="button" className="r29-btn is-quiet" onClick={askResearched}>מה הקהילה חוקרת</button>
+      {COLLECTIVE_READ_ADMITTED_2029 && <div className="wr29-researched" aria-live="polite">{researched === undefined ? <button data-action-id="world.communityresearch" type="button" className="r29-btn is-quiet" onClick={askResearched}>מה הקהילה חוקרת</button>
         : researched === null ? <CanonicalProgress compact title="קורא את המספרים שהקהילה חוקרת" />
           : <ul aria-label="מספרים שהקהילה חוקרת">{show(researched, (rows) => rows.map((row) => <li key={row.entity_ref}><GemValue2029 value={Number(row.entity_ref)} className="r29-medal"
             data-long={Number(row.entity_ref) > 999 || undefined} /><small>{row.researchers} חוקרים</small></li>), "li")}</ul>}</div>}
