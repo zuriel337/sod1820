@@ -1,5 +1,6 @@
 // 337 · חדרי העולם: מבט אחד על אותם מקורות קיימים. חמש קריאות ציבוריות קטנות, בלי סריקה, בלי AI, בלי מאגר ובלי כתיבה.
 // כל חדר עומד בפני עצמו: קורא שלא ענה אינו מסתיר חדר אחר ואינו מוצג כ"אין חומר".
+import { selectionSource } from "./worldCapabilityNavigation2029.js";
 import { currentYears2029 } from "./gematriaTime2029.js";
 import { TIME_DISCOVERIES } from "./timeDiscoveries2029.js";
 import { readTimeFindings2029 } from "./timeFindings2029.js";
@@ -90,13 +91,15 @@ export const ZVI_READINGS = [
   {"id": "names", "title": "שמות", "question": "כיצד מתקבלים 200 ו־300 מאותו שם?", "citation": "שתי שיטות חישוב · שתי צורות כתיב", "lines": ["אלהים", "אלהים", "אלוהים"], "methods": ["ריבוע", "מילוי", "מילוי"], "note": "בריבוע מחברים א, אל, אלה, אלהי, אלהים. במילוי מחברים את שמות האותיות. בהודעת השופר נכתב גם ״אלוהים״ עם ו׳. בחישוב המילוי האות הנוספת משנה את התוצאה. זו בדיקת נוסח, והמשמעות שצבי מציע היא דרשה.", "values": true, "proofs": [{"id": "eb9f20d9-0130-40b9-9e8b-9e5f84f1a706", "label": "דרשת השופר", "digest": "5e47ab45bf52fd01819f19b7bbf42379a4a7bcf7620c5e09d6029302ce79eb6a"}, {"id": "7f5a7b94-71b9-41a1-84dd-e4ee639e2592", "label": "המילוי בדרשת רחב", "digest": "b470b177034fba79b81ec505b4c01b3c6e15ca0da0ed3aecbdbf8b3e540f7623"}]},
 ];
 
-export async function readZviLens2029(lens, read, fingerprint) {
+export async function readZviLens2029(lens, read, fingerprint, origin = globalThis.location?.origin) {
   const rows = await Promise.all(lens.proofs.map(async ({ id, digest, label }) => {
     const row = await read(id, { cache: false });
     if (row?.sourceId !== id || !row.sourceContributor || !row.exactSourceHref ||
       !row.canonicalFindingHref || !row.originalStatement || row.sourceLocatorMissing ||
       await fingerprint(row.sourceRef + "\n" + row.originalStatement) !== digest) return null;
-    return { row, label };
+    const source = selectionSource({ sourceRef: row.sourceRef, sourceHref: row.exactSourceHref }, origin);
+    if (!source || source.external) return null;
+    return { row, label, sourceHref: source.href };
   }));
   // A partial reading may still link to its admitted finding, never infer its missing companion.
   const admitted = rows.filter(Boolean);

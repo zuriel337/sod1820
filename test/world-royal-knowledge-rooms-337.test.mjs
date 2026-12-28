@@ -98,12 +98,12 @@ test("a repeated source counts once, a missing or changed companion cannot suppl
     return { sourceId:id, sourceContributor:{}, exactSourceHref:"/world?view=sources", canonicalFindingHref:"/world?finding="+id,
       sourceRef:"ref", originalStatement:id };
   };
-  const both = await readZviLens2029(lens, read, fingerprint);
+  const both = await readZviLens2029(lens, read, fingerprint, origin);
   assert.equal(both.complete, true);
   assert.equal(both.sources.length, 1);
   assert.equal(both.rows.length, 2);
   for (const patch of [null, { sourceContributor:null }, { sourceRef:"other" }, { originalStatement:"changed" }, { exactSourceHref:null }, {sourceLocatorMissing:true}]) {
-    const partial = await readZviLens2029(lens, (id, opts) => id === "a" ? read(id,opts) : patch && {...read(id,opts),...patch}, fingerprint);
+    const partial = await readZviLens2029(lens, (id, opts) => id === "a" ? read(id,opts) : patch && {...read(id,opts),...patch}, fingerprint, origin);
     assert.equal(partial.complete, false);
     assert.deepEqual(partial.rows.map(x => x.row.sourceId), ["a"]);
   }
@@ -116,4 +116,18 @@ test("one public message, five steps with bounded continuation and distinct meth
   assert.deepEqual(steps.map(l => l.id), ["mercy","light","creation","crown","dawn"]);
   for (const [i, lens] of steps.entries()) assert.equal(lens.continuation, steps[i + 1]?.id);
   assert.equal(new Set(steps.flatMap(l => l.proofs.map(p => p.id))).size,10);
+});
+
+test("the Zvi source opens at the message while keeping the selected finding below it", async () => {
+  const sourceRef = "channel_updates:" + id;
+  const path = "/world?view=sources&read=message&sourceRef=" + encodeURIComponent(sourceRef) + "&focusedFinding=" + id + "&via=zvi";
+  const row = { sourceRef, sourceId:id, originalStatement:"text", sourceContributor:{}, canonicalFindingHref:"/world?finding="+id };
+  const lens = { proofs:[{id, digest:"digest", label:"source"}] };
+  const examine = href => readZviLens2029(lens, () => ({...row,exactSourceHref:href}), () => "digest", origin);
+  const result = await examine(path + "#source-finding-" + id);
+  assert.equal(result.sources[0].sourceHref, path + "#source-occurrence-" + id);
+  assert.equal(result.rows[0].row.canonicalFindingHref,row.canonicalFindingHref);
+  for (const href of [path+"&sourceRef=other",path+"&admin=1",path+"&study=1","https://outside.example/test"]) {
+    assert.equal((await examine(href)).complete,false);
+  }
 });

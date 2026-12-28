@@ -267,7 +267,7 @@ function ZviReading({ lens, go }) {
           {data.rows.length ? <section className="wr29-witness" aria-label="הממצאים ומקורותיהם">
             <h4>{data.sources.length === 1 ? "הודעת מקור אחת" : "שתי הודעות מקור"}</h4>
             <div className="wr29-doors">
-              {data.sources.map(({ row, label }) => <Link key={row.sourceRef} state={state} to={row.exactSourceHref}>
+              {data.sources.map(({ row, label, sourceHref }) => <Link key={row.sourceRef} state={state} to={sourceHref}>
                 {data.sources.length === 1 ? "פתיחת מקור בספריית צבי" : "למקור · " + label}</Link>)}
             </div>
             <p className="wr29-quiet">ממצאים שחולצו מההודעות · לעיון במחקר ובאימות</p>
