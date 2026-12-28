@@ -7,7 +7,7 @@ import { build } from "esbuild";
 import React from "react";
 import Renderer, { act } from "react-test-renderer";
 import { MemoryRouter } from "react-router-dom";
-import { TICKER_PROMO, TICKER_VERSES, versesForHour } from "../src/components/experience2029/tickerVerses2029.js";
+import { TICKER_PROMO, TICKER_VERSES, VERSE_SETS, tickerGreeting, versesForHour, versesForPeriod } from "../src/components/experience2029/tickerVerses2029.js";
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const PUBLIC = { "import.meta.env": '{"VITE_ROYAL_FOUNDATION_PREVIEW":"true","VITE_PUBLIC_READING_RELEASE":"public-reading-20261101"}', "__SOD_2029_BUILD__": "true" };
@@ -39,13 +39,26 @@ test("morning and evening verses keep to their hours", () => {
   assert.deepEqual([...parts(2)], ["evening"]);
 });
 
+test("the greeting follows the visitor's clock, in the wording of the earlier ticker", () => {
+  const start = h => tickerGreeting(h).split(" — ")[0].replace(/^\S+ /, "");
+  assert.deepEqual([4, 5, 11, 12, 16, 17, 20, 21].map(start), ["לילה טוב", "בוקר טוב", "בוקר טוב", "צהריים טובים", "צהריים טובים", "ערב טוב", "ערב טוב", "לילה טוב"]);
+});
+
+test("the verses change every three days, and every verse of the hour gets its turn", () => {
+  const refs = day => versesForPeriod(new Date(2027, 0, day, 14)).map(v => v.ref);
+  const sets = Array.from({ length: VERSE_SETS * 3 }, (_, i) => refs(i + 1));
+  assert.equal(new Set(sets.map(String)).size, VERSE_SETS);
+  assert.ok(sets.every(set => set.length >= 3 && set.length < versesForHour(14).length));
+  assert.deepEqual([...new Set(sets.flat())].sort(), versesForHour(14).map(v => v.ref).sort());
+});
+
 test("the closed bar runs the verses, holds when asked, stands still under reduced motion, and still opens the whole stream", async () => {
   let root;
   await act(async () => { root = Renderer.create(tree(false), { createNodeMock: () => ({ getContext: () => null }) }); });
   const bar = () => root.root.findByProps({ className: "r16-fold" });
   const track = () => root.root.findByProps({ className: "r16-run" }).props.style;
-  const refs = () => new Set(root.root.findAllByProps({ className: "r16-verse" }).map(node => node.findByType("cite").children[0]));
-  assert.deepEqual([...refs()], versesForHour(new Date().getHours()).map(v => v.ref));
+  const refs = () => new Set(root.root.findAllByProps({ className: "r16-verse" }).flatMap(node => node.findAllByType("cite")).map(node => node.children[0]));
+  assert.deepEqual([...refs()], versesForPeriod(new Date()).map(v => v.ref));
   assert.doesNotMatch(JSON.stringify(root.toJSON().children[0].children), /זרם המציאות/);
   assert.notEqual(track().animationPlayState, "paused");
   await act(async () => bar().props.onPointerEnter({ pointerType: "mouse" }));
@@ -55,8 +68,9 @@ test("the closed bar runs the verses, holds when asked, stands still under reduc
   await act(async () => root.update(tree(true)));
   assert.equal(track().animationPlayState, "paused");
   await act(async () => root.update(tree(true, true)));
+  // Reduced motion (ZURIEL 28.12.2026, the owner's line must stay readable): nothing runs, the whole line stands once and is scrolled by hand.
   assert.equal(root.root.findAllByProps({ className: "r16-run" }).length, 0);
-  assert.equal(refs().size, 1);
+  assert.equal(root.root.findAllByProps({ className: "r16-verse" }).filter(node => node.findAllByType("cite").length).length, versesForPeriod(new Date()).length);
   await act(async () => bar().props.onClick());
   assert.equal(bar().props["aria-expanded"], true);
   assert.equal(root.root.findAllByProps({ className: "r16-verse" }).length, 0);
