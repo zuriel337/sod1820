@@ -93,6 +93,14 @@ test("with one dialog above another, Escape closes the upper one and returns int
   await at.keyboard.press("Escape"); assert.equal(await count(at), 0); assert.ok(!(await held(at))); await close();
 });
 
+test("a window above that has keys of its own is left alone", async () => {
+  const { at, close } = await page(1440);
+  await at.click("#sheet");
+  await at.evaluate(() => { document.body.insertAdjacentHTML("beforeend", '<div role="dialog" aria-modal="true" id="other"><button>א</button><button>ב</button></div>'); document.querySelector("#other button").focus(); });
+  await at.keyboard.press("Tab"); assert.equal(await at.evaluate(() => document.activeElement.textContent), "ב");
+  await at.keyboard.press("Escape"); assert.equal(await at.locator(".r29-sheet").count(), 1); await close();
+});
+
 test("the arrows still turn the pictures", async () => {
   const { at, close } = await page(1440);
   await at.click("#lightbox"); await at.getByText("1 / 2").waitFor(); await at.keyboard.press("ArrowLeft"); await at.getByText("2 / 2").waitFor(); await close();

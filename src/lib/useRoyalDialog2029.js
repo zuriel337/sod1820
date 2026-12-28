@@ -21,6 +21,8 @@ export default function useRoyalDialog2029(ref, { open = true, onClose, first, o
     focus(now.current.first?.current || items()[0] || ref.current);
     const onKey = event => {
       if (dialogs.at(-1) !== me || !ref.current) return;
+      const above = document.activeElement?.closest?.('[aria-modal="true"]');
+      if (above && above !== ref.current) return; // another window, with keys of its own, stands above this one
       if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); now.current.onClose?.(); return; }
       if (event.key !== "Tab") return;
       const all = items(), at = document.activeElement, inside = ref.current.contains(at) && at !== ref.current;
