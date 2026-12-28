@@ -62,10 +62,11 @@ test("a room ZURIEL has approved keeps its own colours by naming the decision; a
 });
 
 test("the pull request says which tools were used and what was really checked", () => {
-  const line = values => `text\nDESIGN_2029 ${JSON.stringify({ library: "r29-btn, FrameState", tools: "Product Design audit; Playwright", states: "loading, empty, error", checked: "390, 1440, day, parchment, night", decision: "Design V2 14.19", ...values })}`;
+  const line = values => `text\nDESIGN_2029 ${JSON.stringify({ library: "r29-btn, FrameState", tools: "Product Design audit; Playwright", states: "loading, empty, error", checked: "390, 1440, day, parchment, night", look: "day, parchment and night: words clear on the picture, gold calm", decision: "Design V2 14.19", ...values })}`;
   const page = ["src/pages/New2029Page.jsx"];
   assert.equal(designImpact(["docs/a.md", "src/lib/x.js"], ""), "no-design");
   assert.throws(() => designImpact(["src/a.css"], ""), /missing library/); assert.throws(() => designImpact(["src/a.css"], line({ tools: "…" })), /missing tools/);
+  assert.throws(() => designImpact(["src/a.css"], line({ look: undefined })), /missing look/); assert.throws(() => designImpact(["src/a.css"], line({ look: "good in the dark" })), /light, parchment and dark/); assert.ok(designImpact(["src/a.css"], line({ look: "not looked: a comment only" })));
   assert.throws(() => designImpact(["src/a.css"], line({ checked: "looks good" })), /widths/); assert.ok(designImpact(["src/a.css"], line({ checked: "לא נבדק בדפדפן: שינוי הערה בלבד" })));
   assert.ok(designImpact(page, line(), { added: page })); assert.throws(() => designImpact(page, line({ tools: "Playwright" }), { added: page }), /design tool/);
   assert.throws(() => designImpact(page, line({ states: "loading" }), { added: page }), /empty state/);

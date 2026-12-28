@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
-import { PLAN_FILE, planFoundations, planNotice, planProblems } from "../scripts/lib/planFoundations2029.mjs";
+import { PLAN_FILE, guidanceNotice, planFoundations, planNotice, planProblems } from "../scripts/lib/planFoundations2029.mjs";
 
 const plan = (rows, date = "2026-12-26") => `text\n<!-- foundations-checked: ${date} · main 0000000000 -->\n\n| סימן | יסוד | חבילות | סיווג | תלוי ב | מה ייבנה פעמיים | נסגר כאשר |\n|---|---|---|---|---|---|---|\n${rows.join("\n")}\n\n#### הסדר\n| י9 | לא מהרשימה | 1 | חוסם | — | x | y |\n`;
 const A = "| י1 | זהות אחת: ביטוי ושיטה | 12 | חוסם | — | מיפוי לאחור | מזהה אחד |", B = "| י2 | מדריך | 8 | אחר כך | י1 | — | צעד לפי מזהה |";
@@ -28,4 +28,10 @@ test("the list of the canonical plan is whole", t => {
   const now = planFoundations(fs.readFileSync(PLAN_FILE, "utf8"));
   if (!now) { t.skip("the list is not in this branch yet"); return; }
   assert.deepEqual(planProblems(now), []);
+});
+
+test("a session on an older branch is told that its instructions are old, and how to read today's", () => {
+  const [line, ...rest] = guidanceNotice(["src/pages/Home.jsx", "docs/agent-workflows/royal-design.md", "AGENTS.md"]);
+  assert.match(line, /royal-design\.md, AGENTS\.md/); assert.match(line, /git merge origin\/main/); assert.doesNotMatch(line, /Home/); assert.deepEqual(rest, []);
+  assert.deepEqual(guidanceNotice(["src/pages/Home.jsx", "docs/agent-workflows-old.md"]), []); assert.deepEqual(guidanceNotice([]), []);
 });

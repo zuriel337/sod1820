@@ -63,7 +63,7 @@ jobs:
       group: site-check-guest
       cancel-in-progress: false
     runs-on: ubuntu-24.04
-    timeout-minutes: 35   # the review; the check itself keeps its 20 minutes below
+    timeout-minutes: 45   # the review; the check itself keeps its 20 minutes below
     env:
       SITE_CHECK_PATHS: ${{ inputs.paths }}   # read by the scripts and validated there; never expanded into the shell
     steps:
@@ -83,15 +83,15 @@ jobs:
         if: inputs.review
         run: |
           set +e
+          npm install --no-save --no-audit --no-fund playwright@1.64.1 axe-core@4.10.3 sharp@0.34.5
           node --test test/site-review-337.browser.mjs || exit 1
-          npm install --no-save --no-audit --no-fund playwright@1.64.1 axe-core@4.10.3
           sudo apt-get install -y --no-install-recommends xvfb >/dev/null
           SITE_CHECK_HEADED=1 xvfb-run -a node scripts/review-site-2029.mjs 2>&1 | tee site-review.log
           code=${PIPESTATUS[0]}
           {
             echo '### ביקורת האתר'
             echo '```'
-            grep -E '^(PASS|FAIL|BLOCKED_AT_EDGE)' site-review.log
+            grep -E '^(PASS|FAIL|BLOCKED_AT_EDGE|LOOK|NOT JUDGED)' site-review.log
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           exit $code

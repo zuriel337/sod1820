@@ -1022,6 +1022,11 @@ ZURIEL: «אני רוצה שהעיצוב המלכותי הפתוח שאישרת�
 9. **מה שכל חדר יורש** (ZURIEL, 27.12.2026, יומן `d594a324`, `11fd2ef3`, `d1138a4b`). סימן "מה זה?" אחד צמוד לשם החדר (`RoomTitle`, ושתי שורות ב־`RoomHelp.jsx`),
    ופס המתנה אחד לכל חלק שעוד מגיע (`WaitingLine`, הצורה הקצרה של `CanonicalProgress`). הבנייה מציירת כל חדר אמיתי ונעצרת אם אחד מהם חסר
    (`scripts/lib/room-standards.mjs`). חדר שעדיין מוחרג רשום שם עם סיבה, והרשימה רק מתקצרת. הצורה האמנותית של החדר חופשית כמו קודם.
+10. **הוכחת אימוץ וקבלה חזותית** (ZURIEL, 28.12.2026, יומן `6fa2df43`, ‏`3d99741b`; נכנס לתוקף במיזוג באישורו המדויק). רכיב יסוד גמור רק כשהחדרים משתמשים בו.
+   ‏`report-design-families-2029.mjs --adoption` קורא מהקוד, לכל רכיב ולכל חדר, מי משתמש בו, מי עדיין מצייר גרסה משלו, ומה מצבו: מתוכנן, בפריוויו, ממתין, מוזג, נפרס,
+   או נראה באתר החי. רכיב בלי אף חדר נושא סיבה כתובה, וחדר אינו מאבד רכיב בלי סיבה והחלטה. מה שכבר קיים נרשם כפער ואינו חוסם שחרור.
+   איכות נשפטת על תמונות ולא על בדיקה ירוקה: צבע, תאורה, ניגודיות, קריאות, חומריות והרמוניה מלכותית, בשלוש הערכות, בנייד ובמחשב, בשדה `look` של `DESIGN_2029`.
+   מי שלא פתח את התמונות כותב "לא נשפט". אין חזרה לקופסאות כדי לפתור קריאות.
 
 ## Naming / product language law — carried from V1 · 11.11.2026
 
@@ -1055,5 +1060,7 @@ Carried from `SOD1820_DESIGN_CONTRACT_V1.md` (§ Naming / product language law) 
 > CHANGE-RECORD: 21.12.2026 · #337 · Human Gate ZURIEL (כיוון הארמון המלכותי הפתוח, 21.12.2026) · records §14.16 items 1–11 on `main` as approved on 17.12.2026 (from `claude/royal-integration-337-20261217` @19629bbe2, with its §11.8, §14.5, §14.12 and §14.13 markers) to resolve references from the active rules; replaces the unapplied §14.16 items 12–13 with §14.17; adds §14.17 and the [§14.17] markers in §8.1, §14.1, §14.12 item 2 and table D. Takes force with the merge and the DB application of `canonical_ui_components_law` v15 as one package on ZURIEL's exact approval. No other rule changes.
 
 > CHANGE-RECORD: 27.12.2026 · #337 · Human Gate ZURIEL (26.12.2026, journal `0e0fc977`) · adds §14.19 item 8, the first frame of every room is the room itself, and records that §14.19 took effect with the merge of #1857. No other rule of this contract changes. In effect from the merge. Branch `claude/palace-first-frame-all-rooms-337-179831645923198`.
+
+> CHANGE-RECORD: 28.12.2026 · #337 · Human Gate ZURIEL (28.12.2026, journal `6fa2df43`, `3d99741b`) · adds §14.19 item 10, proof of adoption and visual acceptance; it takes force only when merged on ZURIEL's exact approval. No other rule of this contract changes.
 
 > CHANGE-RECORD: 27.12.2026 · #337 · Human Gate ZURIEL (27.12.2026, journal `d1138a4b`, `61d6d0df`) · adds §14.19 item 9, what every room inherits: the one help mark beside its name and the one waiting line, checked on the real rooms at build time. No other rule of this contract changes. In effect from the merge. Branch `claude/rooms-inherit-337-179836882931795`.
