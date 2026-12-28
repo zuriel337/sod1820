@@ -793,6 +793,13 @@ test('post and writer follows reach the existing RPC for guests and verified acc
   ['writer-2029', 'author:אלון לוי', 200],
   ['writer-2029', 'cat:רמזים חזקים', 403],
   ['post_follow_panel_2029', 'number:1820', 403],
+  ['book_follow_2029', 'book:ahavat-torah', 200],
+  ['book_follow_2029', 'books:new', 200],
+  ['book_follow_2029', 'subject:names72', 200],
+  ['book_follow_2029', 'author:אלון לוי', 200],
+  ['book_follow_2029', 'number:1820', 403],
+  ['book_follow_2029', 'book:Bad Slug', 403],
+  ['post_follow_panel_2029', 'book:ahavat-torah', 403],
   ['post_follow_panel_2029', 'cat: בחירות', 403],
  ];
  for (const guest of [false, true]) {

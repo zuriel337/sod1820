@@ -1,5 +1,5 @@
 /* The latest updates of the Home: open on the ground of the room, hung on one golden thread that runs from now back to the last visit. No boxes. */
-.hs337{--hs-high:716px;--hs-gold:var(--q-key,var(--s29-brand-gold));--hs-ink:var(--q-fg,var(--s29-text));--hs-soft:var(--q-soft,var(--s29-text-muted));
+.hs337{--hs-high:748px;--hs-gold:var(--q-key,var(--s29-brand-gold));--hs-ink:var(--q-fg,var(--s29-text));--hs-soft:var(--q-soft,var(--s29-text-muted));
  display:flex;flex-direction:column;box-sizing:border-box;min-block-size:var(--hs-high);padding:16px 6px 8px;color:var(--hs-ink)}
 .hs337:not([aria-busy=true]):not(:has(.hs337-lead)){min-block-size:0}
 .hs337[aria-busy=true]{block-size:var(--hs-high);overflow:hidden}
@@ -35,6 +35,16 @@
 .hs337-beyond .hs337-pic{inline-size:clamp(84px,24vw,132px);block-size:84px}
 .hs337-why{display:block;margin-block-start:5px;font-size:14px;line-height:1.45;color:var(--hs-ink)}
 .hs337-why b{font-size:1.25em;font-weight:650;color:var(--hs-gold)}
+/* The follow of a book, where the book is met: quiet words under it, and the choices open in their place. */
+.hs337-path .hs337-follow>button{display:inline-grid;inline-size:auto;min-block-size:44px;padding:0;color:var(--hs-gold);font-size:15px}
+.hs337-path .hs337-follow .r29-check{display:flex;gap:10px;padding:0 8px;font-size:16px;line-height:1.35;text-align:start}
+.hs337-follow .r29-check-group{grid-template-columns:1fr 1fr;gap:0 10px;margin-block:2px 14px}
+.hs337-follow .r29-check-group>:nth-child(-n+3){grid-column:1/-1}
+/* A book is met standing, in its own cover. */
+.hs337-pic.is-book{inline-size:auto;block-size:auto;filter:drop-shadow(0 14px 16px rgb(0 0 0/.42))}
+.hs337-pic.is-book img{inline-size:clamp(108px,30vw,148px);block-size:auto;aspect-ratio:420/567;border-radius:3px}
+.hs337-pic.is-book b{position:absolute;inset:0;display:grid;place-content:center;padding-inline-end:4%;text-align:center;font:800 clamp(18px,5vw,25px)/1.16 Rubik,Arial,sans-serif;color:#f0cd78;text-shadow:0 1px 0 #3b2408,0 2px 5px #05092c}
+.hs337-pic.is-book i{font-style:normal}
 /* The picture whole, with light behind it instead of a frame. */
 .hs337-pic{position:relative;display:grid;place-items:center;inline-size:clamp(116px,34vw,236px);block-size:clamp(116px,18vw,132px);isolation:isolate}
 .hs337-pic::before{content:"";position:absolute;z-index:-1;inset:-14px;background:radial-gradient(closest-side,color-mix(in srgb,var(--q-glow,var(--s29-brand-gold)) 70%,transparent),transparent)}
@@ -44,8 +54,8 @@
 .hs337-all{margin-block-start:10px!important}
 .hs337>button{align-self:center;min-block-size:44px;margin:4px 0 0;padding:0 18px;border:0;background:none;font:600 15px/1 inherit;font-family:inherit;color:var(--hs-gold);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px;cursor:pointer}
 .hs337 :is(a,button):focus-visible{outline:2px solid var(--hs-gold);outline-offset:3px;border-radius:4px}
-@media (min-width:700px){.hs337{--hs-high:636px}}
-@media (max-width:359px){.hs337{--hs-high:838px}}
+@media (min-width:700px){.hs337{--hs-high:708px}}
+@media (max-width:359px){.hs337{--hs-high:864px}}
 @media (hover:hover){.hs337-path :is(a,button):hover strong{color:var(--hs-gold)}}
 @media (prefers-reduced-motion:no-preference){
  .hs337[data-news] .hs337-path::before{animation:hs337-draw .9s cubic-bezier(.2,.7,.2,1)}

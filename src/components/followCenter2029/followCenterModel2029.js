@@ -1,6 +1,7 @@
 import { topicLabel, NOTIFICATION_CHANNELS } from "../../lib/notifications.js";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import { canonicalFollowTopic } from "../../lib/followIdentity.js";
+import { bookTopicLabel } from "../../lib/bookNews2029.js";
 import { CONTENT_SERIES_2029, seriesShadowedCategories } from "../../lib/research/contentSeries2029Identity.js";
 
 // View model for the 2029 personal update center. It only arranges what the existing owners already supply
@@ -9,10 +10,10 @@ import { CONTENT_SERIES_2029, seriesShadowedCategories } from "../../lib/researc
 // unconfirmed follow change is never a success.
 
 export const READ_STATES = Object.freeze(["loading", "ready", "unavailable"]);
-const KIND_ORDER = ["כתב", "מספר", "קטגוריה", "סדרה", "ערוץ", "נושא", ""];
-const KIND_HEADINGS = { "כתב": "כותבים", "מספר": "מספרים", "קטגוריה": "קטגוריות", "סדרה": "סדרות", "ערוץ": "ערוצים", "נושא": "נושאים", "": "אחר" };
+const KIND_ORDER = ["כתב", "מספר", "קטגוריה", "סדרה", "ערוץ", "ספר", "נושא", ""];
+const KIND_HEADINGS = { "כתב": "כותבים", "מספר": "מספרים", "קטגוריה": "קטגוריות", "סדרה": "סדרות", "ערוץ": "ערוצים", "ספר": "ספרים", "נושא": "נושאים", "": "אחר" };
 // 2029 icon names (NavigationIcon2029 catalog) per subject kind and channel. The legacy emoji from topicLabel are not used.
-const KIND_ICON = { "כתב": "personal", "מספר": "number", "קטגוריה": "layers", "סדרה": "layers", "ערוץ": "signal", "נושא": "discovery", "": "help" };
+const KIND_ICON = { "כתב": "personal", "מספר": "number", "קטגוריה": "layers", "סדרה": "layers", "ערוץ": "signal", "ספר": "books", "נושא": "discovery", "": "help" };
 const CHANNEL_ICON = { email: "posts", push: "signal", whatsapp: "conversation" };
 const readState = (value) => READ_STATES.includes(value) ? value : "unavailable";
 const safeInternal = (href) => {
@@ -70,7 +71,7 @@ export function buildFollowCenterModel({ principal = "loading", notifications = 
     // A category-only legacy intent remains a category, never a subscription to a series.
     const container = legacySeries && topics.includes(`series:${legacySeries.key}`) ? `series:${legacySeries.key}` : topic;
     if (entries.has(container)) { entries.get(container).topics.push(topic); continue; }
-    const label = topicLabel(container, { experience: "2029" }); if (!label) continue;
+    const label = bookTopicLabel(container) || topicLabel(container, { experience: "2029" }); if (!label) continue;
     const key = KIND_ORDER.includes(label.kind) ? label.kind : "";
     const href = key === "כתב" ? safeInternal(links[container]) : safeInternal(label.link);
     const entry = { topic: container, topics: [topic], icon: KIND_ICON[key], label: label.label, href,

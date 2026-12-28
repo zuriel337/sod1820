@@ -480,6 +480,18 @@
    "hook": "[data-action-id=\"updates.all\"]"
   },
   {
+   "id": "book.follow",
+   "shown": "לעקוב אחרי הספר",
+   "name": "לעקוב אחרי הספר",
+   "textKey": "action.book.follow",
+   "owner": "src/components/experience2029/HomeSince.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/",
+   "hook": "[data-action-id=\"book.follow\"]"
+  },
+  {
    "id": "calculator.write",
    "shown": "לכתוב חידוש",
    "name": "לכתוב חידוש",

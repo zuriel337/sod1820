@@ -719,7 +719,8 @@ function installPublicReadingWorker(policy) {
             const homeSource = ["home_reality_stream_2029", "gallery_catalog_2029", "gallery_reading_2029", "home_series_2029"];
             const scopedTopic = typeof body.p_topic === "string" && body.p_topic === body.p_topic.trim()
               && !/[\x00-\x1f\x7f]/.test(body.p_topic)
-              && (body.p_source === "post_follow_panel_2029" && /^(?:(?:cat|author):\S.{0,119}|series:(?=.{1,120}$)[a-z0-9]+(?:-[a-z0-9]+)*)$/.test(body.p_topic)
+              && (body.p_source === "book_follow_2029" && /^(?:author:\S.{0,119}|books:new|(?:book|subject):(?=.{1,120}$)[a-z0-9]+(?:-[a-z0-9]+)*)$/.test(body.p_topic)
+                || body.p_source === "post_follow_panel_2029" && /^(?:(?:cat|author):\S.{0,119}|series:(?=.{1,120}$)[a-z0-9]+(?:-[a-z0-9]+)*)$/.test(body.p_topic)
                 || body.p_source === "writer-2029" && /^author:\S.{0,119}$/.test(body.p_topic));
             const shape = Object.keys(body).sort().join(",");
             const ok = rpc === "notification_prefs_guest_get_v1"

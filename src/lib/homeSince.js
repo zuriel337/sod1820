@@ -67,11 +67,11 @@ export function subjectsOf(item, series = [], credit = name => name) {
 }
 export const followedAs = (topics, subjects = []) => topics?.length ? subjects.find(([topic]) => includesFollowSubject(topics, topic))?.[1] || null : null;
 
-const RANK = { post: 0, public_cipher: 0, grown: 0, gallery_update: 1 }, ORDER = ["post", "public_cipher", "gallery_update", "grown"];
+const RANK = { book: -1, post: 0, public_cipher: 0, grown: 0, book_gate: 0, journey: 0, gallery_update: 1 }, ORDER = ["book", "book_gate", "journey", "post", "public_cipher", "gallery_update", "grown"];
 const best = (list, value) => [...list].sort((a, b) => value(a) - value(b) || time(b.at) - time(a.at))[0] || null;
 
 /** mode: since (there is news) · seen (nothing new, so the week is shown) · week (a first visit, or a long time away) · latest (a quiet week).
-    lead: the news, first in what the reader follows. beyond: one discovery outside it, always with room of its own. lines: the rest, one line for a kind. */
+    lead: the news. A book that opened stands in the centre for everyone; otherwise what the reader follows is first. beyond: one discovery outside it, always with room of its own. lines: the rest, one line for a kind. */
 export function homeNews(models = [], { since = null, awake = null, now = Date.now() } = {}) {
   const known = since && now - since <= VISIT_REACH ? since : null, week = now - 7 * DAY;
   const reason = x => ({ ...x, follow: x.model.follow || null, proof: proofOf(x.model.item, awake) });
@@ -81,11 +81,12 @@ export function homeNews(models = [], { since = null, awake = null, now = Date.n
   if (!list.length) { if (mode === "week") mode = "latest"; from = null; list = models.slice(0, LINES + 2).map(plain).map(reason); }
   list.sort((a, b) => time(b.at) - time(a.at));
   const rank = x => RANK[x.kind] ?? 1, mine = list.filter(x => x.follow);
-  const lead = best(mine, rank) || best(list, rank);
+  const lead = best(list.filter(x => x.kind === "book"), rank) || best(mine, rank) || best(list, rank);
   // The discovery: outside the follows and with a research reason first. A follower whose news are all their own still gets one, from the week.
   const outside = pool => pool.filter(x => x.model.id !== lead?.model.id && !x.follow), found = x => (x.proof ? 0 : 4) + (x.kind === lead?.kind ? 1 : 0) + rank(x);
   const all = after(Math.min(from ?? week, week)), room = pool => lead.follow ? outside(pool) : outside(pool).filter(x => x.proof);
-  const beyond = lead ? best(room(list), found) || best(room(all), found) : null;
+  // Under a book that is not of the follows, the second place is the reader's own news.
+  const own = lead && !lead.follow ? best(mine, rank) : null, beyond = own || (lead ? best(room(list), found) || best(room(all), found) : null);
   const grouped = pool => ORDER.map(kind => ({ kind, items: pool.filter(x => x.kind === kind).sort((a, b) => Boolean(b.follow) - Boolean(a.follow) || time(b.at) - time(a.at)) }))
     .filter(line => line.items.length).sort((a, b) => Boolean(b.items[0].follow) - Boolean(a.items[0].follow));
   const seen = new Set([lead?.model.id, beyond?.model.id]), lines = grouped(list.filter(x => !seen.has(x.model.id))).slice(0, LINES), fresh = new Set(list.map(x => x.model.id));
@@ -102,7 +103,7 @@ export function groupNews(arrivals, from, now = Date.now(), page = 40) {
   return { count: list.length, more: arrivals.length >= page && list.length === arrivals.length, names: [...new Set(list.map(x => x.sourceGroup.label))] };
 }
 
-const WORDS = { post: ["פוסט חדש", "פוסטים חדשים"], public_cipher: ["צופן חדש בספרייה", "צפנים חדשים בספרייה"], gallery_update: ["תיעוד חדש בזרם המציאות", "תיעודים חדשים בזרם המציאות"], grown: ["פוסט שנוספה בו תחנה", "פוסטים שנוספו בהם תחנות"] };
+const WORDS = { book: ["ספר חדש בספרייה", "ספרים חדשים בספרייה"], book_gate: ["שער חדש בספר", "שערים חדשים בספרים"], journey: ["מסע גילוי חדש", "מסעות גילוי חדשים"], post: ["פוסט חדש", "פוסטים חדשים"], public_cipher: ["צופן חדש בספרייה", "צפנים חדשים בספרייה"], gallery_update: ["תיעוד חדש בזרם המציאות", "תיעודים חדשים בזרם המציאות"], grown: ["פוסט שנוספה בו תחנה", "פוסטים שנוספו בהם תחנות"] };
 export const kindWords = (kind, n = 1) => (WORDS[kind] || ["עדכון", "עדכונים"])[n === 1 ? 0 : 1];
 /** The short name of one line: on a phone it leaves room for the full date in both calendars. */
-export const kindName = kind => ({ post: "פוסט", public_cipher: "צופן", gallery_update: "תיעוד", grown: "תוספת" })[kind] || "עדכון";
+export const kindName = kind => ({ book: "ספר", book_gate: "שער בספר", journey: "מסע גילוי", post: "פוסט", public_cipher: "צופן", gallery_update: "תיעוד", grown: "תוספת" })[kind] || "עדכון";
