@@ -143,10 +143,11 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
   const empty = !view || selection.rows.length || view.opening || activityFilter || context.section === "findings" && findingsState === "loading" ? null : <p className="pc-notice" role="status">{!view.items.length
     ? view.partial ? "המידע שנטען אינו כולל תוכן ציבורי זמין. אי אפשר לקבוע שאין תוכן נוסף." : "אין עדיין תוכן ציבורי משויך לכותב."
     : query ? `לא נמצא חומר שמכיל ״${query}״ בתוך מה שנטען${view.partial || view.deferred ? ". עוד חומר נטען לפי הצורך" : ""}.` : "אין תוכן זמין במדור הזה מתוך המידע שנטען."}</p>;
+  const MoreLabel = loadingAll ? WaitingLine : "span";
   const moreButton = (className) => view && !activityFilter && (start + shown.length < selection.rows.length || view.deferred || moreFindings) ? <button data-action-id="author.more" className={className} type="button" disabled={loadingAll || findingsState === "loading" && moreFindings} aria-busy={loadingAll}
     onClick={() => { setLimit((value) => value + 12); const near = start + shown.length + 12 >= selection.rows.length;
       if (view.deferred && near) onLoadAll?.(); if (moreFindings && near) onLoadFindings?.(); }}>
-    {loadingAll ? <WaitingLine as="span">טוען חומרים נוספים…</WaitingLine> : "הצגת חומרים נוספים"}</button> : null;
+    <MoreLabel as={loadingAll ? "span" : undefined}>{loadingAll ? "טוען חומרים נוספים…" : "הצגת חומרים נוספים"}</MoreLabel></button> : null;
   const missing = !activityFilter && context.item && selectedIndex < 0 && view && !view.opening ? <p role="status" className="pc-notice">הפריט שבקישור אינו זמין במדור הזה.</p> : null;
   return <section className="public-contributor-2029" dir="rtl" lang="he" style={style} data-tree={tree || undefined} data-hall={hall || undefined} data-opening={view?.opening ? view.items.some((item) => item.kind === "message") ? "messages" : "yes" : undefined} aria-busy={loading || Boolean(view?.opening)} aria-labelledby="public-contributor-title">
     {context.returnHref ? <Link className="pc-return" to={context.returnHref}>חזרה למקום שממנו הגעת <span aria-hidden="true">↗</span></Link>

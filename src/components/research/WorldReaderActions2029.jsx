@@ -131,6 +131,7 @@ export default function WorldReaderActions2029({ target, trigger, onClose }) {
     metadata: { expression, method, value: resultValue, sourceRef, locator } }) : null;
   const adding = useResearchAdd2029({ research, entity, owner: user?.id });
   const attached = adding.inResearch && !adding.failed;
+  const receiptLabel = adding.failed ? "ניסיון נוסף להוספה למחקר" : attached ? "במחקר" : null;
 
   const phraseSupported = input.hebrewApplicable || input.englishApplicable;
   const calculatorParams = { q: label, ...(method ? { m: method } : {}) };
@@ -170,7 +171,7 @@ export default function WorldReaderActions2029({ target, trigger, onClose }) {
         {entity && research.saveItem ? <PersonalSaveButton2029 entity={entity} royal /> : null}
         <WorldResearchActions2029 stationOnly className="r29-btn is-quiet" target={{ ...target, href: origin }} />
         {entity && research.addToResearch ? <button data-action-id="world.readeradd" type="button" className="r29-btn is-quiet" disabled={attached}
-          aria-pressed={adding.inResearch} onClick={adding.add}>{adding.failed ? "ניסיון נוסף להוספה למחקר" : attached ? "במחקר" : "הוספה למחקר"}</button> : null}
+          aria-pressed={adding.inResearch} onClick={adding.add}>{receiptLabel || "הוספה למחקר"}</button> : null}
         {sourceRef || findingId || pinned ? <button data-action-id="world.readershare" type="button" className="r29-btn is-quiet" onClick={() => {
           onClose(); openBarShare({ url: publicPageShareUrl(originAddress), title: label, type: "page", label: "המקור" });
         }}>שיתוף</button> : null}

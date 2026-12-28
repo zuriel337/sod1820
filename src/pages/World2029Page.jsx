@@ -734,7 +734,7 @@ export function PublicWorldFindingFocus({ finding, context, shell }) {
     && (research.researchActionsAvailable && auth.user?.id || shell.openWorkspace);
   const adding = useResearchAdd2029({ research, entity, owner: auth.user?.id });
   const inResearch = adding.inResearch && !adding.failed;
-  const addLabel = adding.failed ? "ניסיון נוסף להוספה למחקר" : inResearch ? "במחקר" : "הוסף למחקר";
+  const retryLabel = adding.failed ? "ניסיון נוסף להוספה למחקר" : null;
   const share = () => setActionNote(openBarShare({ ...publicShare, type: "finding",
     entityId: publicShare.sourceId, sourceSurface: "world", label: "הממצא", channels: ["native", "copy"] }) ? "" : "חלונית השיתוף אינה זמינה כרגע.");
   const add = () => {
@@ -833,9 +833,9 @@ export function PublicWorldFindingFocus({ finding, context, shell }) {
             <BellGlyph size={18} /><span>מעקב</span>
           </button> : null}
           <WorldResearchActions2029 stationOnly className="r29-btn is-quiet" target={findingTarget(finding)} />
-          {canResearch ? <button data-action-id="world.findingadd" type="button" className="r29-btn is-quiet" aria-label={addLabel}
-            title={addLabel} aria-pressed={adding.inResearch} disabled={inResearch} onClick={add}>
-            <NavigationIcon2029 name="research" size={18} /><span>{addLabel}</span>
+          {canResearch ? <button data-action-id="world.findingadd" type="button" className="r29-btn is-quiet" aria-label={retryLabel || (inResearch ? "במחקר" : "הוסף למחקר")}
+            title={retryLabel || (inResearch ? "במחקר" : "הוסף למחקר")} aria-pressed={adding.inResearch} disabled={inResearch} onClick={add}>
+            <NavigationIcon2029 name="research" size={18} /><span>{retryLabel || (inResearch ? "במחקר" : "הוסף למחקר")}</span>
           </button> : null}
         </div>
         {linkedFollow ? <div id={`${findingAnchor}-follow`} hidden={!followOpen} className="sod29-world-public-finding-follow">
@@ -1121,6 +1121,7 @@ function LiveWorldLanding({ research, shell, context }) {
     return () => { alive = false; clearTimeout(timer); };
   }, [activeView, allQuery, allCreator, wantsStartTopics]);
 
+  const CatalogLabel = allConvergences.loadingMore ? WaitingLine : "span";
   const loadMoreConvergences = async () => {
     if (allConvergences.loading || allConvergences.loadingMore || !allConvergences.hasMore) return;
     setAllConvergences((prev) => ({ ...prev, loadingMore: true, error: null }));
@@ -1576,7 +1577,7 @@ function LiveWorldLanding({ research, shell, context }) {
           {allConvergences.cards.length > 8 ? <button data-action-id="world.catalogtoggle" className="sod29-action" aria-expanded={catalogExpanded}
             onClick={() => setCatalogExpanded(!catalogExpanded)}>{catalogExpanded ? "הצג פחות" : "עוד נושאים וחיבורים"}</button> : null}
           {catalogExpanded && allConvergences.hasMore ? <button data-action-id="world.catalogmore" className="sod29-action" disabled={allConvergences.loadingMore}
-            onClick={loadMoreConvergences}>{allConvergences.loadingMore ? <WaitingLine as="span">טוען עוד…</WaitingLine> : "טען עוד"}</button> : null}
+            onClick={loadMoreConvergences}><CatalogLabel as={allConvergences.loadingMore ? "span" : undefined}>{allConvergences.loadingMore ? "טוען עוד…" : "טען עוד"}</CatalogLabel></button> : null}
         </div>
         <details hidden={!allConvergences.cards.length}><summary>על הנושאים והחיבורים</summary>
           <p className="sod29-muted">נושא הוא תחום רחב. התכנסות מציינת כמה מסלולים שנפגשים באותה נקודה. דירוג התצוגה מופיע בפרטי הכרטיס.</p>
@@ -2513,6 +2514,7 @@ function AnchoredWorld({ research, shell, subject, context, nodeId }) {
           const explanation = explainWorldRelation(finding, currentNodeId);
           const rowId = finding.id || relation?.id || String(index);
           const busy = deepening.id === rowId;
+          const RelationLabel = busy ? WaitingLine : "span";
           const label = publicCounterpartLabel(counterpart);
           const exactAdminLabel = adminMode && counterpart?.label && label !== counterpart.label ? counterpart.label : null;
           return <div className="sod29-row" key={rowId} id={"world-edge-" + rowId} style={{ display:"grid",gridTemplateColumns:"minmax(0,1fr)",overflowWrap:"anywhere" }}>
@@ -2529,8 +2531,8 @@ function AnchoredWorld({ research, shell, subject, context, nodeId }) {
             </div>
             <div className="sod29-actions">
               <button data-action-id="world.relationwhy" className="sod29-action" type="button" aria-expanded={whyOpen === rowId} onClick={() => setWhyOpen((value) => value === rowId ? null : rowId)}>פרטי הקשר</button>
-              <button data-action-id="world.edge" className="sod29-action" type="button" data-open-edge={rowId} data-world-return-control={rowId} disabled={busy} onClick={() => inspect(finding)}>{busy ? <WaitingLine as="span">פותח את הקשר</WaitingLine> : worldActionLabel(worldItemTarget(finding, data))}</button>
-              <button data-action-id="world.deepen" className="sod29-action" type="button" disabled={busy} onClick={() => deepenRelation(finding)}>{busy ? <WaitingLine as="span">פותח את ההעמקה</WaitingLine> : "העמק"}</button>
+              <button data-action-id="world.edge" className="sod29-action" type="button" data-open-edge={rowId} data-world-return-control={rowId} disabled={busy} onClick={() => inspect(finding)}><RelationLabel as={busy ? "span" : undefined}>{busy ? "פותח…" : worldActionLabel(worldItemTarget(finding, data))}</RelationLabel></button>
+              <button data-action-id="world.deepen" className="sod29-action" type="button" disabled={busy} onClick={() => deepenRelation(finding)}><RelationLabel as={busy ? "span" : undefined}>{busy ? "פותח…" : "העמק"}</RelationLabel></button>
             </div>
           </div>;
         })}</div>
