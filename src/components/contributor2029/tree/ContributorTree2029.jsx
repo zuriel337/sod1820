@@ -103,13 +103,13 @@ export default function ContributorTree2029({ view, person, reading, sections, c
         {act?.follow}
         {act?.message ? act.message.open ? <button data-action-id="writer.message" type="button" onClick={act.message.open}><NavigationIcon2029 name="mail" size={20} /><span>הודעה</span></button> : <a href={act.message.href} aria-label="התחברות לשליחת הודעה"><NavigationIcon2029 name="mail" size={20} /><span>הודעה</span></a> : null}
         <ShareActions type="researcher" variant="icon" appearance="quiet" url={act?.shareUrl} title={name} image={avatar} sourceSurface="public-contributor-2029" force />
-        {canSeek ? <button data-action-id="writer.search" type="button" aria-expanded={seek || Boolean(rawQuery)} aria-controls="ct-seek" onClick={() => { if (seek || rawQuery) { setSeek(false); if (rawQuery) change("q", null); } else setSeek(true); }}><NavigationIcon2029 name="search" size={20} /><span>חיפוש</span></button> : null}
+        {canSeek ? <button data-action-id="writer.search" type="button" aria-expanded={seek || Boolean(rawQuery)} aria-controls={seek || rawQuery ? "ct-seek" : undefined} onClick={() => { if (seek || rawQuery) { setSeek(false); if (rawQuery) change("q", null); } else setSeek(true); }}><NavigationIcon2029 name="search" size={20} /><span>חיפוש</span></button> : null}
         <button data-action-id="writer.details" type="button" aria-expanded={about} aria-controls="ct-about" onClick={openAbout}><NavigationIcon2029 name="personal" size={20} /><span>{person?.aboutLabel || "על הכותב"}</span></button>
       </div>
       <section className="ct-about" id="ct-about" ref={panel} hidden={!about} aria-label={person?.aboutLabel || "על הכותב"}>{about ? <About view={view} person={person} bio={bio} act={act} avatarAction={avatarAction} /> : null}</section>
       {act?.sent}{act?.dialog}{reading.header}
     </>}</ContributorActionsController2029Slot>
-    {gateway ? <React.Suspense fallback={<CanonicalProgress compact title="פותח את ענפי המחקר" />}>
+    {gateway ? <React.Suspense fallback={<CanonicalProgress compact title="פותח את אוצר המחקר" detail="מכין את מפתח הקריאה של החוקר" />}>
       <ResearcherReading view={view} sections={sections} archive={archive}>{archive ? null : <>{states}{view.deferred ? more : null}</>}</ResearcherReading>
     </React.Suspense> : null}
     {archive ? <>

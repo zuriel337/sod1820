@@ -259,3 +259,19 @@ test("the verse spelling is evidence independent of the reported incident", () =
   assert.equal(regular("ומוראכם וחתכם"),787);
   assert.equal(regular("בטח אל יהוה")*10,regular("עצרת"));
 });
+
+test("method tours use the admitted identities, never a label or an out-of-scope folio", () => {
+  const one={id:"a",readings:[]}, two={id:"b",readings:[]}, other={id:"c",readings:[]};
+  const group={name:"אותיות",pages:[two,one]};
+  const map={leaves:[one,other,two],first:one,methods:[group],paths:[{id:"letters",leaves:[one]}]};
+  const route=new URL(readingHref("/community/researcher/another",null,two.id,null,true),origin);
+  const selected=readingPosition(map,route.search);
+  assert.equal(selected.method,group);
+  assert.equal(selected.page,two);
+  assert.equal(selected.walk[1],one);
+  assert.equal(readingPosition(map,"?folio=b").walk,map.leaves);
+  for(const query of ["?via=method","?via=method&folio=c","?via=method&path=letters&folio=a"])
+    assert.equal(readingPosition(map,query).missing,true);
+  assert.equal(readingPosition({...map,methods:[]},route.search).page,undefined);
+  assert.equal(readingPosition({...map,methods:[]},'?folio=c').page,other);
+});

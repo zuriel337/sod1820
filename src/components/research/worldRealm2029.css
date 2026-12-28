@@ -25,7 +25,7 @@
 .wr29-pictures .wr29-said{grid-column:span 2;display:grid;align-content:start;min-width:0}
 .wr29-said figcaption a{display:inline-flex;align-items:center;min-height:44px}
 /* כתיבת תובנה: מסך שלם על המגילה */
-.wr29-hold{min-height:78svh}
+.wr29-hold{min-block-size:clamp(9rem,28svh,18rem);display:grid;align-items:center;min-width:0}
 .sod29-content:has(>.wr29[data-writing])>:not(.ws29,.wr29,header,h1){display:none}
 /* מבט פנימי בתוך חדר: שתי מילים, והזהב מתחת לזו שפתוחה */
 .wr29-inner{display:flex;justify-content:center;gap:0 28px;margin:0 0 8px}
@@ -213,4 +213,17 @@ html[data-experience-2029="observatory"] .wr29-river .is-light{animation:none}
 .wr29-guide .wr29-method details{margin-block:0}
 .wr29-guide .wr29-method summary{min-height:44px;cursor:pointer}
 .wr29-guide .wr29-method a[aria-current=page]{text-decoration:underline;text-underline-offset:.25em}
-.wr29-guide .wr29-skip{column-gap:18px;row-gap:2px}
+.wr29-guide .wr29-skip{gap:0 clamp(10px,3vw,24px);align-items:center}
+.wr29-guide .wr29-skip a{min-height:44px;font-weight:600}
+.wr29-guide .wr29-skip a:first-child,.wr29-guide .wr29-method>a{color:var(--r29-gold-ink);font-weight:700}
+.wr29-guide .wr29-method{width:100%;min-width:0}
+.wr29-guide .wr29-method>p{font-size:1.05em;line-height:1.55;text-wrap:balance}
+.wr29-guide .wr29-method>details>summary{font-size:.95em;color:inherit;text-decoration:underline;text-underline-offset:.28em}
+.wr29-guide :is(a,summary,[role="button"],#guide-secrets){scroll-margin-block:calc(var(--s29-header-height,64px) + 18px) 7rem}
+.wr29-guide .wr29-verse [data-gem-operand=expression]{display:inline-grid;place-items:center;min-width:44px;min-height:44px;overflow-wrap:anywhere}
+.wr29-guide .wr29-witness .wr29-reading-note>a{display:inline-flex;align-items:center;min-height:44px}
+.wr29 :is(summary,button,a,[role="button"]):focus-visible{outline:2px solid currentColor;outline-offset:3px}
+@media (forced-colors:active){
+  .wr29 :is(summary,button,a,[role="button"]):focus-visible{outline-color:Highlight}
+  .wr29-guide a[aria-current]{text-decoration:underline}
+}

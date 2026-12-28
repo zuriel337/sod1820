@@ -5,6 +5,7 @@ import { ZviReading } from "./WorldResearcherReading2029.jsx";
 import { researcherGuideHref } from "../../lib/research/worldResearcherReading2029.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
+import WaitingLine from "../WaitingLine.jsx";
 import CanonicalProgress from "../CanonicalProgress.jsx";
 import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
@@ -107,12 +108,13 @@ function Realm({ onSearch }) {
   const [library, ciphers] = useNear(readCiphers);
   useEffect(() => {
     let alive = true;
-    loadWorldRealm2029({ client: getPublicResearchClient() }).then((next) => alive && setRealm(next));
+    loadWorldRealm2029({ client: getPublicResearchClient() }).then((next) => alive && setRealm(next), () => alive && setRealm({}));
     return () => { alive = false; };
   }, []);
   // null = עוד נטען. ריק = הקריאה לא ענתה, וזה נאמר במקום להיראות כמו "אין חומר".
-  const show = (value, draw, Tag = "span") => (value === null ? null : value.length ? draw(value) : <Tag className="wr29-quiet">לא נטען כרגע. אפשר להיכנס מהקישור שמתחת.</Tag>);
-  const part = (key, draw, tag) => show(realm ? realm[key] || [] : null, draw, tag);
+  const show = (value, draw, Tag = "span", pendingLabel = "קורא את התיעודים") => (value === null ? <WaitingLine as={Tag}>{pendingLabel}</WaitingLine> : value.length ? draw(value) : <Tag className="wr29-quiet">לא נטען כרגע. אפשר להיכנס מהקישור שמתחת.</Tag>);
+  const pending = { family: "קורא את משפחת המספרים", time: "קורא את גילויי השנה", topics: "קורא את הנושאים", series: "קורא את הסדרות" };
+  const part = (key, draw, tag) => show(realm ? realm[key] || [] : null, draw, tag, pending[key]);
   // ההדגמה של הפריוויו מופיעה רק אצל מי שפרסם אותה בדפדפן שלו, ובאותם מקומות של תיעוד רגיל
   const [demo, setDemo] = useState(null);
   useEffect(() => {
@@ -164,7 +166,7 @@ function Realm({ onSearch }) {
     {/* ציר ההתגלות הוא הענף, והעת הזאת היא החלון שלו להווה. אותו מזהה חדר, כדי שכל קישור קיים ימשיך להיפתח. */}
     <Room id="time" title={ROOMS.time[0]} branch="end" doors={<><Link to="/#hl29-now">לכל גילויי השנה</Link><Link to="/timeline">{Axis2029 ? "לציר המלא" : "ציר האירועים והשנים"}</Link></>}>
       {room === "time" && Axis2029 && <nav className="wr29-inner" aria-label="מה רואים בציר ההתגלות"><Link to={within("time")} state={{ worldRoom: true }} preventScrollReset aria-current={axis ? undefined : "true"}>העת הזאת</Link><Link to={within("time", { axis: 1 })} state={{ worldRoom: true }} preventScrollReset aria-current={axis ? "true" : undefined}>לאורך השנים</Link></nav>}
-      {axis && Axis2029 ? <React.Suspense fallback={<div className="wr29-hold" />}><Axis2029 compact />{near.length > 0 && <p className="wr29-near"><b>צירים של מספרים מהזרם</b>{near.map((n) => <Link key={n} to={`/timeline?number=${n}`}><bdi>{n}</bdi></Link>)}</p>}{line?.length > 0 && <details className="wr29-days"><summary>התיעודים האחרונים לפי יום</summary><RevelationAxis2029 docs={line} /></details>}</React.Suspense> : <div className="wr29-time">{part("time", ([now]) => <><b dir="ltr"><GemValue2029 value={now.value} phrase={now.phrase} method={now.methodKey || now.method} /></b>
+      {axis && Axis2029 ? <React.Suspense fallback={<div className="wr29-hold" data-world-return-pending="axis"><CanonicalProgress compact title="פותח את ציר ההתגלות" detail="מכין את התצוגה לאורך השנים" /></div>}><Axis2029 compact />{near.length > 0 && <p className="wr29-near"><b>צירים של מספרים מהזרם</b>{near.map((n) => <Link key={n} to={`/timeline?number=${n}`}><bdi>{n}</bdi></Link>)}</p>}{line?.length > 0 && <details className="wr29-days"><summary>התיעודים האחרונים לפי יום</summary><RevelationAxis2029 docs={line} /></details>}</React.Suspense> : <div className="wr29-time">{part("time", ([now]) => <><b dir="ltr"><GemValue2029 value={now.value} phrase={now.phrase} method={now.methodKey || now.method} /></b>
         <span><GemExpression2029 phrase={now.phrase} value={now.value} method={now.methodKey || now.method} /></span>
         <small>שנת {yearLabel2029({ calendar: "hebrew", year: currentYears2029().hebrew })}{now.method === "רגיל" ? "" : `, ${now.method}`}</small></>)}</div>}
     </Room>
@@ -174,7 +176,7 @@ function Realm({ onSearch }) {
         <span dir="ltr">{row.numbers.map((n, i) => <GemValue2029 key={n} value={n} style={{ "--g": (i / (row.numbers.length - 1)).toFixed(2) }} />)}</span></li>), "li")}</ul>
     </Room>
 
-    <Room id="topics" title="שערי הנושאים" wide doors={<><Link to={researcherGuideHref}>אוצר צבי</Link><Link to="/world?view=connections">לכל הנושאים</Link></>}>
+    <Room id="topics" title="שערי הנושאים" wide doors={<><Link to={researcherGuideHref}>אוצר צבי</Link><Link to={researcherGuideHref + "#guide-methods"}>שיטות המחקר של צבי</Link><Link to="/world?view=connections">לכל הנושאים</Link></>}>
       <nav className="wr29-gates" aria-label="שערי הנושאים">{part("topics", (topics) => topics.map((topic) => <Link key={topic.slug} to={`/topic/${encodeURIComponent(topic.slug)}`}>
         <span className="r29-medal" data-long={topic.value > 999 || undefined} aria-hidden="true">{topic.value ?? <NavigationIcon2029 name="graph" size={24} />}</span><span>{topic.name}</span></Link>))}</nav>
     </Room>
@@ -182,7 +184,7 @@ function Realm({ onSearch }) {
     <Room ref={library} id="numbers" title="מספרים וצפנים" branch="start" doors={<><Link to="/codes">לספריית הצפנים</Link><Link to="/gematria">למחשבון</Link></>}>
       <form className="wr29-ask" onSubmit={onSearch}><input className="r29-input" name="q" type="search" maxLength={160} required placeholder="מספר או ביטוי" aria-label="מספר או ביטוי" />
         <button className="r29-btn is-gold" type="submit">חיפוש</button></form>
-      <p className="wr29-names">{show(ciphers, (items) => items.map((item) => <Link key={item.id} to={item.href}>{item.title}</Link>))}</p>
+      <p className="wr29-names">{show(ciphers, (items) => items.map((item) => <Link key={item.id} to={item.href}>{item.title}</Link>), "span", "קורא את הצפנים")}</p>
     </Room>
 
     <Room ref={community} id="community" title="הקהילה" branch="end" doors={<><Link to="/community/chat">לשיחה</Link><Link to="/community/researchers">לחוקרים</Link></>}>
@@ -191,7 +193,7 @@ function Realm({ onSearch }) {
           : <ul aria-label="מספרים שהקהילה חוקרת">{show(researched, (rows) => rows.map((row) => <li key={row.entity_ref}><GemValue2029 value={Number(row.entity_ref)} className="r29-medal"
             data-long={Number(row.entity_ref) > 999 || undefined} /><small>{row.researchers} חוקרים</small></li>), "li")}</ul>}</div>}
       <ul className="wr29-voices">{show(arrivals, (items) => items.map((item) => <li key={item.id}><Link to={messageHref(item)}>
-        <span>{item.label}</span><small><b>{item.creator}</b> {recordTimeLabel(item.arrivalAt)}</small></Link></li>), "li")}</ul>
+        <span>{item.label}</span><small><b>{item.creator}</b> {recordTimeLabel(item.arrivalAt)}</small></Link></li>), "li", "קורא את הודעות הקהילה")}</ul>
     </Room>
 
     <Room id="journeys" title="מסעות" wide doors={<Link to="/world?view=explore&kind=spatial">מסע במרחב</Link>}>

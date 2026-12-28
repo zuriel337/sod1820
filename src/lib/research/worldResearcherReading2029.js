@@ -564,17 +564,24 @@ export function contributorReadingMap(view, catalogue = guides) {
 export function readingPosition(map, search) {
   const params = new URLSearchParams(search);
   const path = map.paths.find(item => item.id === params.get("path"));
-  const walk = path?.leaves || map.leaves;
   const key = params.get("folio");
-  const page = params.get("path") && !path ? undefined : key ? walk.find(item => item.id === key) : path ? walk[0] : map.first;
+  // A method is a route through admitted leaves. The URL does not grant
+  // access, supply group membership or depend on the group's display name.
+  const byMethod = params.get("via") === "method";
+  const method = byMethod && !params.has("path")
+    ? map.methods.find(group => group.pages.some(item => item.id === key)) : undefined;
+  const walk = method?.pages || path?.leaves || map.leaves;
+  const invalid = (params.has("path") && !path) || (byMethod && !method);
+  const page = invalid ? undefined : key ? walk.find(item => item.id === key) : path ? walk[0] : map.first;
   const reading = page?.readings.find(lens => lens.id === params.get("reading")) || page?.readings[0];
-  return { path, page, walk, reading, missing: Boolean((key && !page) || (params.get("path") && !path)) };
+  return { path, page, walk, reading, method, missing: invalid || Boolean(key && !page) };
 }
 
-export function readingHref(base, path, folio, reading) {
+export function readingHref(base, path, folio, reading, viaMethod = false) {
   const params = new URLSearchParams();
   if (path) params.set("path", path);
   if (folio) params.set("folio", folio);
+  if (viaMethod && !path && folio) params.set("via", "method");
   if (reading) params.set("reading", reading);
   return base + (params.size ? "?" + params : "");
 }
