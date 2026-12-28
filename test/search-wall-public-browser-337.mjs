@@ -14,6 +14,9 @@ const root = process.getuid() === 0; if (root) execFileSync("chown", ["postgres"
 const pg = cmd => root ? execFileSync("su", ["postgres", "-s", "/bin/bash", "-c", cmd]) : execFileSync("bash", ["-c", cmd]);
 const sql = (...a) => execFileSync(`${BIN}/psql`, ["-h", tmp, "-p", PORT, "-U", "postgres", "-d", "postgres", "-v", "ON_ERROR_STOP=1", "-qtAX", ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 const lit = v => v == null ? "null" : typeof v === "number" ? String(v) : `'${String(v).replaceAll("'", "''")}'`;
+const b64 = o => Buffer.from(JSON.stringify(o)).toString("base64url"), uid = "00000000-0000-4000-8000-000000000337", exp = Math.floor(Date.now() / 1000) + 3600;
+const MEMBER = { access_token: `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: uid, exp, role: "authenticated", aud: "authenticated" })}.x`, refresh_token: "x", token_type: "bearer", expires_in: 3600, expires_at: exp,
+  user: { id: uid, aud: "authenticated", role: "authenticated", email: "member@example.invalid", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" } };
 let n = 0, browser; const ok = (yes, name, more = "") => { if (!yes) throw new Error(`FAIL ${name} ${more}`); n += 1; console.log(`PASS ${name}`); };
 try {
   pg(`${BIN}/initdb -D ${tmp}/d -A trust -U postgres >/dev/null; ${BIN}/pg_ctl -D ${tmp}/d -o '-k ${tmp} -p ${PORT} -c listen_addresses=' -l ${tmp}/log -w start >/dev/null`);
@@ -36,6 +39,8 @@ try {
     const q = route.request(), u = q.url(), body = q.postData() || "";
     if (u.startsWith(site) && !/\/(rest|functions)\/v1/.test(u)) return route.fulfill(await file(new URL(u).pathname));
     if (q.method() === "OPTIONS") return route.fulfill({ status: 200, headers });
+    if (u.includes("/auth/v1/user")) return route.fulfill({ json: MEMBER.user, headers });
+    if (/\/rest\/v1\/users\b/.test(u)) return route.fulfill({ json: /object/.test(q.headers().accept || "") ? { id: MEMBER.user.id, role: "user", display_name: "חבר" } : [{ id: MEMBER.user.id, role: "user", display_name: "חבר" }], headers });
     let a = {}; try { a = JSON.parse(body); } catch { /* not a call */ }
     if (u.includes("/rpc/log_search_2029")) { sql("-c", `set role anon; select public.log_search_2029(${lit(a.p_term)}, ${lit(a.p_value)}, ${lit(a.p_source)}, ${lit(a.p_notice)}::smallint)`); return route.fulfill({ status: 204, headers }); }
     if (u.includes("/rpc/public_search_wall_v1")) return route.fulfill({ json: JSON.parse(sql("-c", "set role anon; select public.public_search_wall_v1()")), headers });
@@ -56,6 +61,11 @@ try {
 
   await page.goto(`${site}/gematria`); await page.locator(CALC).waitFor(); await page.locator(SWITCH).first().waitFor(); await page.waitForTimeout(1500);
   await type1(CALC, "משיח"); await page.waitForTimeout(3500);
+  // The site writes nothing for a browser that declares itself automated (27.12.2026). First the guard itself, then, only in this closed copy, the same browser plays the visitor.
+  ok(rows() === "" && !sent.some(([u]) => /log_search_2029/.test(u)), "calculator: a browser that declares itself automated writes no search", rows());
+  await context.addInitScript(() => Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false }));
+  await page.reload(); await page.locator(CALC).waitFor(); await page.locator(SWITCH).first().waitFor(); await page.waitForTimeout(1500);
+  await type1(CALC, "משיח"); await page.waitForTimeout(3500);
   if (process.env.DEBUG) console.log(rows(), sent.map(x => x[0].replace(/^.*v1/, "").slice(0, 60) + " " + x[1].slice(0, 60)).join("\n"), await page.locator(CALC).inputValue());
   ok(rows() === "משיח|358|gematria|1", "calculator, public: one search is written, with the notice", rows());
   await type1(CALC, "פלוני אלמוני"); await page.waitForTimeout(3500);
@@ -69,7 +79,10 @@ try {
   ok(leaks(holding("סוד פרטי", 369)).length === 0, "calculator, private: no event, visit, trend, community or Raziel request carries the expression or its value", leaks(holding("סוד פרטי", 369)).join());
   if (shots) await page.screenshot({ path: `${shots}/wall-calc-private.png` });
 
+  // The search of the cipher is open to signed-in members only: a made-up member of this closed copy.
+  await page.evaluate(s => { for (const store of [localStorage, sessionStorage]) for (const key of ["sb-linswmnnkjxvweumprav-auth-token", "sod-public-reading-account"]) store.setItem(key, JSON.stringify(s)); }, MEMBER);
   await page.goto(`${site}/code`); await page.locator(SWITCH).first().waitFor({ timeout: 25000 }); await page.waitForTimeout(2500);
+  ok(await page.locator(".els29-sign-in").count() === 0, "cipher: the made-up member may search");
   ok(await page.locator(SWITCH).first().getAttribute("aria-checked") === "true", "cipher: the private choice came along from the calculator");
   const field = page.locator("form:has(input)").filter({ has: page.locator("button[type=submit]") }).locator("input").first();
   sent.length = 0; await field.fill("צופןפרטי"); await field.press("Enter"); await page.waitForTimeout(4000);

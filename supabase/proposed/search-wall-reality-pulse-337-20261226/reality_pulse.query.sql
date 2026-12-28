@@ -29,15 +29,16 @@ order by days_30 desc, days_90 desc;
 -- This query gives findings and ciphers. The confirmed gematrias of public messages are read by src/lib/palacePulse337 (text) and fn_method_value (engine), on their first day, without what is already a finding.
 -- Nothing of a closed community is read, and a cipher whose number is only its skip gives no day.
 -- A finding is counted on its first day, whoever repeats it (key of fn_research_finding_records_v1); several findings of one message about one number are one source;
+-- an expression that was approved into the collection ('words') is a finding on the day it was approved, unless the same expression and value was a finding before;
 -- a cipher is its corpus, term, skip and place, also when it was saved twice. Undated roots (rivers, topics, the tree) give depth and never a day.
 with f as (
-  select x.source, x.k, x.research, case x.source when 'research' then r.value else case when c.gematria_claim->>'value' ~ '^[0-9]{1,7}$' then (c.gematria_claim->>'value')::int end end v,
-    case x.source when 'research' then split_part(coalesce(r.source_ref, 'research:' || r.id), '#', 1) else 'contributions:' || c.id end src, coalesce(cu.created_at, x.at)::date d
+  select x.source, x.k, x.research, case x.source when 'research' then r.value when 'words' then case when split_part(x.k, '=', 2) ~ '^[0-9]{1,7}$' then split_part(x.k, '=', 2)::int end else case when c.gematria_claim->>'value' ~ '^[0-9]{1,7}$' then (c.gematria_claim->>'value')::int end end v,
+    case x.source when 'research' then split_part(coalesce(r.source_ref, 'research:' || r.id), '#', 1) when 'words' then x.rid else 'contributions:' || c.id end src, coalesce(cu.created_at, x.at)::date d
   from public.fn_research_finding_records_v1(null) x
   left join public.research_objects r on x.source = 'research' and x.rid = 'research:' || r.id
   left join public.research_contributions c on x.source = 'contributions' and x.rid = 'contributions:' || c.id
   left join public.channel_updates cu on x.source = 'research' and split_part(r.source_ref, '#', 1) = 'channel_updates:' || cu.id::text
-  where x.here and x.calc and x.source in ('research', 'contributions') and coalesce(cu.channel, '') not in ('blaze-888', 'ki-la-hamelucha-gematria', 'sfot-vheker')
+  where x.here and x.calc and x.source in ('research', 'contributions', 'words') and coalesce(cu.channel, '') not in ('blaze-888', 'ki-la-hamelucha-gematria', 'sfot-vheker')
 ), first_time as (
   select distinct on (v, k) v, k, src, d, bool_or(research) over (partition by v, k) research from f where v is not null order by v, k, d, src
 ), u as (
