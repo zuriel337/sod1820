@@ -4,7 +4,6 @@ import React, { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Sod2029Shell, { RoomTitle } from "../components/experience2029/Sod2029Shell.jsx";
 import PrivacyPage from "./PrivacyPage.jsx";
-import AccessibilityStatementPage from "./AccessibilityStatementPage.jsx";
 import UnsubscribePage from "./UnsubscribePage.jsx";
 import NotFoundPage from "./NotFound2029Page.jsx";
 import WaitingLine from "../components/WaitingLine.jsx";
@@ -25,8 +24,8 @@ function NewsAfterTitle() {
   useEffect(() => { let later; const frame = requestAnimationFrame(() => { later = setTimeout(() => setNow(true)); }); return () => { cancelAnimationFrame(frame); clearTimeout(later); }; }, []);
   return now ? <Suspense fallback={wait}><PalaceNews2029 /></Suspense> : wait;
 }
-const icons = { map: "map", "number-search": "number", privacy: "privacy", accessibility: "settings", unsubscribe: "mail", updates: "mail" };
-const LABELS = { "launch-closed": "האזור ייפתח בהמשך", privacy: "פרטיות", accessibility: "הצהרת נגישות", unsubscribe: "הסרה מהדיוור", updates: "עדכונים במייל", map: "מפת האתר", "number-search": "מספר או ביטוי", "not-found": "העמוד לא נמצא" };
+const icons = { map: "map", "number-search": "number", privacy: "privacy", unsubscribe: "mail", updates: "mail" };
+const LABELS = { "launch-closed": "האזור ייפתח בהמשך", privacy: "פרטיות", unsubscribe: "הסרה מהדיוור", updates: "עדכונים במייל", map: "מפת האתר", "number-search": "מספר או ביטוי", "not-found": "העמוד לא נמצא" };
 function NumberEntry() {
   const [term, setTerm] = useState(""); const navigate = useNavigate();
   return <section className="sod29-section sod29-auth-card"><h1>מספר או ביטוי</h1><p>המספרים, הביטויים והמקורות במנוע הקיים. חיפוש אינו פרסום ציבורי.</p>
@@ -37,7 +36,7 @@ function NumberEntry() {
 }
 export default function PublicServices2029Page({ kind }) {
   useEffect(() => {
-    if (["privacy", "accessibility", "unsubscribe", "not-found"].includes(kind)) return;
+    if (["privacy", "unsubscribe", "not-found"].includes(kind)) return;
     applySeo({ title: LABELS[kind], path: kind === "number-search" ? "/number" : `/${kind}`, noindex: kind === "updates" });
   }, [kind]);
   const { pathname } = useLocation();
@@ -47,7 +46,7 @@ export default function PublicServices2029Page({ kind }) {
   }
   return <Sod2029Shell surface="community" symbol={<NavigationIcon2029 name={icons[kind] || "help"} />} title={LABELS[kind]} introVariant="none" pageOwnsEmblem={kind === "unsubscribe"}>
     {PUBLIC_LAUNCH_READ_ONLY_PREVIEW && !PUBLIC_READING_PRODUCTION_ARTIFACT && (kind === "updates" || kind === "unsubscribe") ? <section className="sod29-section"><h1>{LABELS[kind]}</h1><p>פעולות הדיוור אינן פעילות בגרסה זו. קישורי ההסרה הקיימים באתר הוותיק נשארים ללא שינוי.</p><Link to="/privacy">פרטיות ויצירת קשר</Link></section> : <>
-    {kind === "launch-closed" ? <section className="sod29-section"><h1>האזור ייפתח בהמשך</h1><p>גרסת הקריאה הציבורית כוללת בית, עולם, פוסטים, מספרים, ביטויים, מחשבון וגלריות. פעולות חשבון, כתיבה ומודלים עדיין אינן פעילות.</p><Link to="/">חזרה לבית</Link></section> : kind === "privacy" ? <PrivacyPage /> : kind === "accessibility" ? <AccessibilityStatementPage /> : kind === "unsubscribe" ? <UnsubscribePage /> : kind === "number-search" ? <NumberEntry />
+    {kind === "launch-closed" ? <section className="sod29-section"><h1>האזור ייפתח בהמשך</h1><p>גרסת הקריאה הציבורית כוללת בית, עולם, פוסטים, מספרים, ביטויים, מחשבון וגלריות. פעולות חשבון, כתיבה ומודלים עדיין אינן פעילות.</p><Link to="/">חזרה לבית</Link></section> : kind === "privacy" ? <PrivacyPage /> : kind === "unsubscribe" ? <UnsubscribePage /> : kind === "number-search" ? <NumberEntry />
       : kind === "not-found" ? <NotFoundPage /> : kind === "updates" ? <>
         <h1>עדכונים במייל</h1><NewsletterSignup2029 /><p>להסרה: השתמשו בקישור האישי שבתחתית המייל שקיבלתם. <Link to="/unsubscribe">עזרה בהסרה</Link> · <Link to="/privacy">פרטיות ויצירת קשר</Link></p>
       </> : <section className="sod29-section"><RoomTitle help="map"><h1>מפת האתר</h1></RoomTitle>

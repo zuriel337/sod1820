@@ -90,7 +90,6 @@ export const SITE_LINKS = Object.freeze([
   entry({ id: "community", label: "קהילה", href: "/community", defaultState: "public", aliases: ["קהילה", "הקהילה", "דף הקהילה"], footer: { group: "info", order: 2 } }),
   entry({ id: "contact", label: "אודות וצור קשר", href: "/contact", defaultState: "public", aliases: ["צור קשר", "יצירת קשר", "אודות", "אודות וצור קשר", "דיווח או הצעה"], footer: { group: "info", order: 3 } }),
   entry({ id: "privacy", label: "מדיניות פרטיות", href: "/privacy", defaultState: "public", aliases: ["פרטיות", "מדיניות פרטיות", "מדיניות הפרטיות"], footer: { group: "info", order: 4 } }),
-  entry({ id: "accessibility", label: "הצהרת נגישות", href: "/accessibility", defaultState: "public", aliases: ["הצהרת נגישות", "נגישות"], footer: { group: "info", order: 4.5 } }),
   entry({ id: "map", label: "מפת האתר", href: "/map", defaultState: "public", aliases: ["מפת האתר", "מפת המערכת", "מפה"], footer: { group: "info", order: 5 } }),
   entry({ id: "updates", label: "עדכונים במייל", href: "/updates", defaultState: "service", aliases: ["ניוזלטר", "עדכונים במייל", "עדכוני האתר", "הרשמה לעדכונים", "רשימת תפוצה", "הרשמה לניוזלטר"] }),
   // ── יעדים פתוחים שמשמשים חלופה כשיעד נעול (אינם בכותרת התחתונה) ──

@@ -27,7 +27,6 @@ const structure = from('src/components/number2029/NumberStructures2029.jsx', { p
 const library = from('src/pages/PublicLibraryContinuity2029Page.jsx', { page: '/codes' });
 const cipher = from('src/pages/PublicLibraryContinuity2029Page.jsx', { page: '/codes/:slug' });
 const reading = from('src/pages/PublicContinuity2029Page.jsx', { page: '/or-geula' });
-const access = from('src/pages/AccessibilityStatementPage.jsx', { page: '/accessibility', opens: 'panel' });
 const history = from('src/pages/PublicHistory2029Page.jsx', { page: '/timeline' });
 const archive = from('src/pages/PublicArchive2029Page.jsx', { page: '/archive' });
 const findings = from('src/pages/PublishedFindings2029Page.jsx', { page: '/findings' });
@@ -117,10 +116,6 @@ export const PAGE_ACTIONS = Object.freeze([
   reading('contact.form', 'פתיחת טופס פנייה', 'פתיחת טופס פנייה', { page: '/contact', opens: 'panel' }),
   reading('contact.email', 'zyz997@gmail.com', 'zyz997@gmail.com', { page: '/contact' }),
   reading('contact.privacy', 'מדיניות הפרטיות', 'מדיניות הפרטיות', { page: '/contact', opens: 'page' }),
-
-  // the accessibility statement
-  access('access.display', 'פתיחת התאמות התצוגה'),
-  access('access.write', 'פנייה בנושא נגישות'),
 
   // the timeline and the broadcasts
   history('history.open', '{title}', '{title}', { ...many, opens: 'page' }),

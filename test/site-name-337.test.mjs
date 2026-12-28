@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { SITE_BRAND, SITE_NAME, PUBLIC_HOME_SEO, composeSeoTitle } from "../src/lib/seo.js";
 import { COMMUNITY_CHAT_SEO_TITLE } from "../src/lib/research/communityChatSeo2029.js";
-import { siteLinkById } from "../supabase/functions/_shared/siteLinkRegistry.js";
 
 // ZURIEL 28.12.2026 (journal 4af9eb65): the full official name is "סוד 1820 כי לה׳ המלוכה", the same everywhere the site names itself.
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
@@ -31,15 +30,4 @@ test("the older forms of the name are gone from the places that name the site", 
   for (const path of ["src/lib/seo.js", "api/og.js", "public/site.webmanifest", "src/lib/research/communityChatSeo2029.js", "src/lib/research/communityCalculatorSeo2029.js", "src/components/NameMultiSearch.jsx"]) {
     assert.doesNotMatch(read(path), /כי לה['׳] המלוכה — סוד 1820|· SOD1820/, path);
   }
-});
-
-test("the accessibility statement is a public page, reached from every page end, and claims no conformity", () => {
-  const link = siteLinkById("accessibility");
-  assert.deepEqual([link.href, link.defaultState, link.footer.group], ["/accessibility", "public", "info"]);
-  assert.match(read("api/sitemap.js"), /loc: '\/accessibility'/);
-  const page = read("src/pages/AccessibilityStatementPage.jsx");
-  assert.match(page, /אין כאן הצהרה על עמידה בתקן/);
-  assert.doesNotMatch(page, /5568|WCAG|עומד בתקן|עומד בדרישות|תואם לתקן/, "nothing that was not proven");
-  assert.match(page, /openIssueReport\(\)/, "the site's one contact form");
-  assert.doesNotMatch(page, /@|mailto:|tel:/, "no private address in the page");
 });

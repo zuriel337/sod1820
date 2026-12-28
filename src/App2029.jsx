@@ -498,7 +498,7 @@ export default function App2029() {
                 <Route path="/contact" element={<PublicContinuity2029Page kind="contact" />} />
                 <Route path="/codes" element={<PublicLibraryContinuity2029Page kind="codes" />} />
                 <Route path="/codes/:slug" element={<PublicLibraryContinuity2029Page kind="codes" />} />
-                {["privacy", "accessibility", "unsubscribe", "updates", "map"].map(kind => <Route key={kind} path={`/${kind}`} element={<PublicServices2029Page kind={kind} />} />)}
+                {["privacy", "unsubscribe", "updates", "map"].map(kind => <Route key={kind} path={`/${kind}`} element={<PublicServices2029Page kind={kind} />} />)}
                 <Route path="/:slug" element={<PublicPostAddressEntry2029 />} />
               </>}
               {integratedPreviewEnabled && <Route path="/2029/preview" element={<IntegratedPreview2029Page />} />}
