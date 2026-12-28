@@ -4,7 +4,8 @@ import StepArrow2029 from "./StepArrow2029.jsx";
 // Quiet by default: it pauses on hover/focus and never moves under reduced motion. The reserved block size keeps CLS at 0 (scenes are bounded to one fixed size).
 import React, { useEffect, useState } from "react";
 import River16Story2029 from "./River16Story2029.jsx";
-import { Link } from "react-router-dom";
+import RunningTicker2029 from "./RunningTicker2029.jsx";
+import { Link, useLocation } from "react-router-dom";
 import { publicPostUnitHref } from "../../lib/publicPostUrls.js";
 import { DISCOVERY_SCENES, DISCOVERY_POST } from "./discoveryScenes2029.js";
 import { GemExpression2029, GemValue2029 } from "./GemOperand2029.jsx";
@@ -25,7 +26,9 @@ export default function DiscoveryTicker2029({ scenes = DISCOVERY_SCENES, post = 
   const family = storyRoute && rows?.find(row => row.family);
   const expandedFallback = storyRoute && !family;
   const [browse, setBrowse] = useState(false);
-  const river = family && !browse;
+  // ZURIEL 28.12.2026: the frame shows one running bar on every page. The stream opens only at its own address (/#river16).
+  const deep = /^#river16(?:-|$)/.test(useLocation().hash);
+  const river = deep && family && !browse;
   const visible = React.useMemo(() => compact && rows?.length ? [...rows, ...scenes] : scenes, [compact, rows, scenes]);
   const [stopped, setStopped] = useState(false);
   const [inactive, setHidden] = useState(false);
@@ -44,10 +47,12 @@ export default function DiscoveryTicker2029({ scenes = DISCOVERY_SCENES, post = 
   const [paused, setPaused] = useState(false);
   const count = visible.length;
   useEffect(() => {
-    if (river || paused || stopped || hidden || count < 2 || reducedMotion()) return undefined;
+    if ((compact && !browse) || river || paused || stopped || hidden || count < 2 || reducedMotion()) return undefined;
     const timer = setInterval(() => setCurrent(visible[(index + 1) % count].id), STEP_MS);
     return () => clearInterval(timer);
-  }, [river, paused, stopped, hidden, count, index, visible]);
+  }, [compact, browse, river, paused, stopped, hidden, count, index, visible]);
+  if (river) return <River16Story2029 family={family} hidden={hidden} still={reduce || reducedMotion()} browse={() => setBrowse(true)} />;
+  if (compact && !browse) return <RunningTicker2029 hidden={hidden} still={reduce || reducedMotion()} />;
   if (!count) return null;
   const scene = visible[index % count];
   const href = scene.href || publicPostUnitHref(post, scene.station);
@@ -55,7 +60,6 @@ export default function DiscoveryTicker2029({ scenes = DISCOVERY_SCENES, post = 
     const previous = Math.max(0, visible.findIndex(row => row.id === id));
     return visible[(previous + step + count) % count].id;
   });
-  if (river) return <River16Story2029 family={family} hidden={hidden} still={reduce || reducedMotion()} browse={() => setBrowse(true)} />;
   if (compact) return <div className={expandedFallback ? "dt29-strip r16-wait" : "dt29-strip"} role="group" aria-roledescription="carousel"
     style={expandedFallback ? { minHeight: "inherit" } : undefined}
     aria-label="גילויים אחרונים" data-discovery-ticker={scene.id}
