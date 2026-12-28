@@ -10,7 +10,7 @@ import { mergeContextPackWithConnections } from "../lib/research/goldenPostPackC
 import { goldenPublicSurfaceFindings } from "../lib/research/goldenProjectorModes.js";
 import { publicSurfaceFindingsFromConnections } from "../lib/research/post2029ExperienceProjection.js";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
-import { applySeo } from "../lib/seo.js";
+import { applySeo, SITE_NAME } from "../lib/seo.js";
 import { replayEarlyArticleClick2029 } from "../lib/research/earlyArticleClick2029.js";
 import { watchRenderedLineAlignment } from "../lib/research/postLineAlignment2029.js";
 import { publicPostHref, exactPostReadingHref, publicPostShareUrl } from "../lib/publicPostUrls.js";
@@ -399,7 +399,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
     if (state.loading || state.projection) return;
     applySeo({
       title: "הפוסט לא נמצא",
-      description: "המקור המבוקש אינו זמין ב-SOD1820.",
+      description: `המקור המבוקש אינו זמין ב${SITE_NAME}.`,
       path: location.pathname,
       noindex: true,
     });
@@ -1813,8 +1813,8 @@ export default function Post2029Page({ resolvedSlug = null, sourceReader = null 
 
   useEffect(() => {
     applySeo({
-      title: "SOD1820 · פוסט",
-      description: "פוסט ורמזים בתוך SOD1820.",
+      title: "פוסט",
+      description: `פוסט ורמזים בתוך ${SITE_NAME}.`,
       path: location.pathname,
       type: "article",
       noindex: true,

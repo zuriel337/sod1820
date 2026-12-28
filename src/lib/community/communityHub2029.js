@@ -3,7 +3,7 @@
 // research_contributions message UUID (communityDiscussion2029.js). Nothing here writes.
 import { cipherSubject, findingSubject, sourceSubject, catalogSubject, mailSubject } from "./communityDiscussion2029.js";
 import { GROUP_SOURCE_CHANNELS, redactGroupText } from "../research/worldGroupSource.js";
-import { publicCreditName } from "../publicIdentity.js";
+import { publicCreditName, SYSTEM_BYLINE } from "../publicIdentity.js";
 
 // One community. A category is an INTERNAL source filter (the existing public source groups), never a separate space and never a
 // second copy of the material: "all" is one chronological stream. Zion's mail belongs to "gilui-yomi" (owner, 19.12.2026).
@@ -11,11 +11,11 @@ export const HUB_CATEGORIES = Object.freeze(Object.entries(GROUP_SOURCE_CHANNELS
 export const COMMUNITY_MAIL_READER = "community_mail_arrivals_v1";
 const MAIL_BASES = new Set(["verified_webhook", "owner_curated_source_email", "owner_attested_archive"]);
 const clean = v => v == null ? "" : String(v).trim();
-// The site's own identity (contributor "sod1820" and its merged alias, ledger decision 35dc8055) is always shown as "מערכת SOD1820";
+// The site's own identity (contributor "sod1820" and its merged alias, ledger decision 35dc8055) is always shown as the one public credit (SYSTEM_BYLINE);
 // the owner's personal name is never shown in the community (owner decision 19.12). Content of another writer that merely passed
 // through that mailbox is never attributed to the system: system-slug MAIL is not admitted at all (mailRowToHubRaw).
 export const SYSTEM_SLUGS = Object.freeze(["r-b6ce542a2b0747498aba532c886f6de7", "openweb-u-3kub1womg6wz"]);
-export const SYSTEM_CREDIT = "מערכת SOD1820";
+export const SYSTEM_CREDIT = SYSTEM_BYLINE;
 const PRIVATE_NAME = /yosi\s*viner|יוסי\s*וינר/i;
 export function creditFor(slug, name) {
   if (SYSTEM_SLUGS.includes(clean(slug))) return SYSTEM_CREDIT;

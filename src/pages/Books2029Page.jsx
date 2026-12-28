@@ -21,7 +21,7 @@ import {
 } from "../lib/research/bookResearchProjection.js";
 import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
 import { actionAccess2029 } from "../lib/actionAccess2029.js";
-import { applySeo } from "../lib/seo.js";
+import { applySeo, SITE_NAME } from "../lib/seo.js";
 import { getBookReaderManifest } from "../data/bookReader2029.js";
 import { BookCard } from "../components/books2029/BooksLibraryCards2029.jsx";
 import { AHAVAT_BOOK_SLUG } from "../data/ahavatBookNavigation2029.js";
@@ -302,6 +302,6 @@ function BookDetail({ slug, previewOnly = false }) {
 export default function Books2029Page({ previewSlug = "" }) {
   const { slug: routeSlug } = useParams();
   const slug = routeSlug || previewSlug;
-  useEffect(() => { applySeo({ title: slug ? "ספר" : "ספרים ומקורות", description: "ספרים, מקורות, עדים ומחקר ב־SOD1820", path: slug ? `/book/${slug}` : "/books" }); }, [slug]);
+  useEffect(() => { applySeo({ title: slug ? "ספר" : "ספרים ומקורות", description: `ספרים, מקורות, עדים ומחקר ב${SITE_NAME}`, path: slug ? `/book/${slug}` : "/books" }); }, [slug]);
   return <Sod2029Shell surface="books" symbol="▤" eyebrow="ספרים ומקורות" title={slug ? "ספר ומקור" : "ספרים ומקורות"} description="קוראים בספרים, מבינים את הרעיונות וחוזרים תמיד לעמוד המקור.">{slug ? <BookDetail slug={slug} previewOnly={Boolean(previewSlug)} /> : <LibraryView />}</Sod2029Shell>;
 }

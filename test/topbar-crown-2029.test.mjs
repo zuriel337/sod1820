@@ -29,7 +29,7 @@ test("the bar's structure: start zone, the crown link with its arc, end zone, tw
   assert.equal((frame.match(/className="sod29-header-rail"/g) || []).length, 2, "one rail on each side");
   assert.match(frame, /className="sod29-header-end"/);
   assert.match(frame, /BRAND_LOCKUP_NAV_2029/, "the approved lockup asset, whole");
-  assert.match(frame, /aria-label="SOD1820 · בית"/, "the crown link keeps a real accessible name");
+  assert.match(frame, /aria-label="סוד 1820 כי לה׳ המלוכה · בית"/, "the crown link keeps a real accessible name");
 });
 
 test("reading progress and the settled crown: one passive capture-phase listener, one frame at a time", () => {

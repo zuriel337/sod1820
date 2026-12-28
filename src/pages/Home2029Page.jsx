@@ -9,7 +9,7 @@ import CurationMark2029 from "../components/experience2029/CurationMark2029.jsx"
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
 import { useAuth } from "../lib/AuthContext.jsx";
 import { useHomeSurfaceMap2029 } from "../components/experience2029/useHomeSurfaceMap2029.js";
-import { applySeo, PUBLIC_HOME_SEO } from "../lib/seo.js";
+import { applySeo, PUBLIC_HOME_SEO, SITE_NAME } from "../lib/seo.js";
 import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
 import WaitingLine from "../components/WaitingLine.jsx";
 const WorldFlightStory2029 = lazy(() => import("../components/research/WorldFlightStory2029.jsx"));
@@ -564,7 +564,7 @@ function HomeBody({ primaryReader = null } = {}) {
     <section className="sod29-global-now-stage sod29-home-now-first" id="global-now">
       <div className="sod29-section-head">
         <div>
-          <div className="sod29-kicker">עכשיו ב־SOD1820</div>
+          <div className="sod29-kicker">עכשיו ב{SITE_NAME}</div>
           <h2>מה מתגלה עכשיו</h2>
           <div className="sod29-muted">לא כל דבר חדש הופך לפוסט. כאן עולים רק חיבורים שהפכו משמעותיים עכשיו.</div>
         </div>
@@ -627,8 +627,8 @@ function HomeBody({ primaryReader = null } = {}) {
 export default function Home2029Page({ primaryReader = null, insideFrame = false } = {}) {
   useEffect(() => {
     applySeo((import.meta.env.VITE_PUBLIC_FOUNDATION_PREVIEW === "true" || import.meta.env.VITE_PUBLIC_READING_RELEASE === "public-reading-20261101") ? PUBLIC_HOME_SEO : CORE_PUBLIC_LAUNCH_2029
-      ? { title: "SOD1820 · פוסטים, צפנים, גימטריה וצ׳אט", description: "פוסטים, חיפוש ELS, מחשבון גימטריה ושיחות הקהילה באתר SOD1820.", path: (import.meta.env.VITE_PUBLIC_FOUNDATION_PREVIEW === "true" || import.meta.env.VITE_PUBLIC_READING_RELEASE === "public-reading-20261101") ? "/" : "/2029" }
-      : { title: "בית", description: "מה מתגלה עכשיו ב-SOD1820 — שער לעולם אחד של רמזים, מקורות וחיבורים.", path: (import.meta.env.VITE_PUBLIC_FOUNDATION_PREVIEW === "true" || import.meta.env.VITE_PUBLIC_READING_RELEASE === "public-reading-20261101") ? "/" : "/2029" });
+      ? { title: "פוסטים, צפנים, גימטריה וצ׳אט", description: `פוסטים, חיפוש ELS, מחשבון גימטריה ושיחות הקהילה באתר ${SITE_NAME}.`, path: (import.meta.env.VITE_PUBLIC_FOUNDATION_PREVIEW === "true" || import.meta.env.VITE_PUBLIC_READING_RELEASE === "public-reading-20261101") ? "/" : "/2029" }
+      : { title: "בית", description: `מה מתגלה עכשיו ב${SITE_NAME} — שער לעולם אחד של רמזים, מקורות וחיבורים.`, path: (import.meta.env.VITE_PUBLIC_FOUNDATION_PREVIEW === "true" || import.meta.env.VITE_PUBLIC_READING_RELEASE === "public-reading-20261101") ? "/" : "/2029" });
   }, []);
   const body = <HomeBody primaryReader={primaryReader} />;
   return insideFrame ? body : <HomeFrame2029 composed={HOME_COMPOSED}>{body}</HomeFrame2029>;

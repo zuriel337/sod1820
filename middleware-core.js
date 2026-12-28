@@ -319,7 +319,7 @@ const POST_DOCUMENT_GATE = createPostDocumentGate({
 });
 
 function routeNotFoundResponse() {
-  const html = '<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>העמוד לא נמצא · SOD1820</title></head><body><main style="font-family:system-ui,sans-serif;max-width:680px;margin:12vh auto;padding:24px;text-align:center"><h1>העמוד לא נמצא</h1><p>הכתובת שביקשתם אינה קיימת ב-SOD1820.</p><a href="/">חזרה לדף הראשי</a></main></body></html>';
+  const html = '<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>העמוד לא נמצא · סוד 1820</title></head><body><main style="font-family:system-ui,sans-serif;max-width:680px;margin:12vh auto;padding:24px;text-align:center"><h1>העמוד לא נמצא</h1><p>הכתובת שביקשתם אינה קיימת בסוד 1820.</p><a href="/">חזרה לדף הראשי</a></main></body></html>';
   return new Response(html, {
     status: 404,
     headers: {

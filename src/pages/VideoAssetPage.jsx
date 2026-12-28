@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
 import { Navigate, Link, useParams } from "react-router-dom";
 import { supabase } from "../lib/supabase.js";
-import { applySeo, clearUnifiedVideoJsonLd, setUnifiedVideoJsonLd } from "../lib/seo.js";
+import { applySeo, clearUnifiedVideoJsonLd, setUnifiedVideoJsonLd, SITE_NAME } from "../lib/seo.js";
 import { use2029Palette } from "../lib/palette2029.js";
 import { TYPEFACE } from "../lib/designTokens.js";
 
@@ -102,7 +102,7 @@ export default function VideoAssetPage() {
     if (state.loading || asset) return;
     applySeo({
       title: "הסרטון לא נמצא",
-      description: "נכס הווידאו המבוקש אינו זמין ב-SOD1820.",
+      description: `נכס הווידאו המבוקש אינו זמין ב${SITE_NAME}.`,
       path: `/video/${assetId || ""}`,
       noindex: true,
     });
@@ -115,7 +115,7 @@ export default function VideoAssetPage() {
     const topics = Array.isArray(asset.topics) ? asset.topics.filter(Boolean) : [];
     applySeo({
       title,
-      description: topics.length ? `${title} — ${topics.slice(0, 5).join(" · ")}` : `${title} — וידאו ב-SOD1820`,
+      description: topics.length ? `${title} — ${topics.slice(0, 5).join(" · ")}` : `${title} — וידאו ב${SITE_NAME}`,
       path,
       image: poster,
     });
@@ -147,7 +147,7 @@ export default function VideoAssetPage() {
 
   return <main style={{ direction: "rtl", minHeight: "100vh", background: P.pageBg, color: P.ink }}>
     <div style={{ maxWidth: 980, margin: "0 auto", padding: "42px 16px 90px" }}>
-      <div style={{ color: P.accentDim, fontFamily: TYPEFACE.ui, fontSize: 12, fontWeight: 800, letterSpacing: ".08em" }}>VIDEO · SOD1820</div>
+      <div style={{ color: P.accentDim, fontFamily: TYPEFACE.ui, fontSize: 12, fontWeight: 800, letterSpacing: ".08em" }}>וידאו · {SITE_NAME}</div>
       <h1 style={{ fontFamily: TYPEFACE.display, fontSize: "clamp(28px,5vw,46px)", margin: "8px 0 20px", lineHeight: 1.18 }}>{title}</h1>
 
       <Player asset={{ ...asset, title }} poster={poster} />

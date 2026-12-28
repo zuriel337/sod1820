@@ -2,7 +2,7 @@ import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 
 import { Link } from "react-router-dom";
 import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
-import { applySeo } from "../lib/seo.js";
+import { applySeo, SITE_NAME } from "../lib/seo.js";
 import { keepReadingPlace } from "../lib/keepReadingPlace2029.js";
 import CanonicalProgress from "../components/CanonicalProgress.jsx";
 import { PULSE_WINDOWS, readAdaptivePulse, readResearchPulse, pulseUsable, pulseCount, pulseLevels2029, recentNumbers2029 } from "../lib/researchPulse2029.js";
@@ -155,7 +155,7 @@ export default function Stats2029Page() {
   const added = d?.added || {};
   const sections = (d?.sections || []).filter(x => SECTIONS[x.section]);
   return <Sod2029Shell surface="world" help="stats" introVariant="compact" symbol={<NavigationIcon2029 name="now" />}
-    eyebrow="סטטיסטיקה" title="מה קורה ב־SOD1820" description="מה נחקר, נקרא ונסרק באתר. נתונים מצרפיים בלבד: פעולות, לא אנשים.">
+    eyebrow="סטטיסטיקה" title={`מה קורה ב${SITE_NAME}`} description="מה נחקר, נקרא ונסרק באתר. נתונים מצרפיים בלבד: פעולות, לא אנשים.">
     <main className="stats29" dir="rtl" data-experience-surface="stats" aria-busy={!open && !state.failed ? "true" : undefined}>
       <BoardSeat />
       <div className="stats29-window" role="group" aria-label="טווח הנתונים">
