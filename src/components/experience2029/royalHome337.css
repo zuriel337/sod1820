@@ -268,6 +268,10 @@ html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=
  & .doors337:after{content:"";width:4px;height:4px;transform:rotate(45deg);background:var(--q-dec);opacity:.7}
  & .doors337 a:last-child{order:2}
  & .hl29 .sod29-home-latest {max-width:100%!important;min-height:0!important;contain:none!important;overflow:visible!important;padding:16px 6px!important;display:block!important;margin:0!important;border:0!important;background:none!important}
+ /* Right under the opening again (28.12.2026): the list keeps one height while it loads and after, so nothing under it moves. */
+ & .hl29 .sod29-home-latest:is([aria-busy=true],:has(.h29-live-lead)){min-height:470px!important;box-sizing:border-box}
+ & .hl29 .sod29-home-latest[aria-busy=true]{block-size:470px!important;overflow:hidden!important}
+ @media (min-width:700px){& .hl29 .sod29-home-latest:is([aria-busy=true],:has(.h29-live-lead)){min-height:450px!important}& .hl29 .sod29-home-latest[aria-busy=true]{block-size:450px!important}}
  & .sod29-home-latest .h29-live-head{margin:0 0 14px!important;display:flex!important;align-items:center;gap:12px!important}
  & .h29-live-head:after{content:'';height:1px;flex:1;background:linear-gradient(to left,var(--sand337),transparent)}
  & .sod29-home-latest .h29-live-head h2{font-size:21px!important;font-weight:550!important}
