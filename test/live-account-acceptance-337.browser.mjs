@@ -22,7 +22,7 @@ const POST = { id: 631, wp_id: null, slug: SAVED_POST, source: 'ai', link: null,
 const callerOf = headers => { try { return JSON.parse(Buffer.from(headers.authorization.split('.')[1], 'base64url')).sub || null; } catch { return null; } };
 
 // One life of the server. `fault` breaks one promise of the site.
-async function world(fault = '') {
+async function world(fault = '', latency = 0) {
   const server = { research: emptyResearchState(), revision: 0, paths: [], appends: 0, unexpected: [], role: fault === 'admin' ? 'admin' : 'user' };
   let account;
   const snapshot = () => ({ ...server.research, revision: server.revision });
@@ -67,7 +67,7 @@ async function world(fault = '') {
     if (method !== 'GET' && !at.startsWith('/auth/') && accountDoor(url.href, method, body, { newJourney: true }) === null) server.unexpected.push(`${method} ${at}`);
     return null;
   };
-  const fixture = await startFixture({ documentFor: request => (request.path === '/tzofen.html' ? TOOL : null), supabase });
+  const fixture = await startFixture({ documentFor: request => (request.path === '/tzofen.html' ? TOOL : null), supabase, latency });
   account = fixture.auth.newUser(fault === 'person' ? 'someone@example.com' : EMAIL, true, PASSWORD);
   const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || process.env.CHROMIUM_EXECUTABLE_PATH, args: fixture.chromiumArgs, env: fixture.browserEnv });
   return {
@@ -87,7 +87,7 @@ async function world(fault = '') {
   };
 }
 
-const run = async (t, fault) => { const opened = await world(fault); t.after(() => opened.close()); return opened; };
+const run = async (t, fault, latency) => { const opened = await world(fault, latency); t.after(() => opened.close()); return opened; };
 
 test('the healthy site passes, a second release leaves the same single save and single journey', { timeout: 240_000 }, async t => {
   const { server, check, account } = await run(t);
@@ -103,6 +103,12 @@ test('the healthy site passes, a second release leaves the same single save and 
   assert.deepEqual(server.unexpected, [], 'only the named writes reached the server');
   const printed = [...first.lines, ...second.lines].join('\n');
   for (const secret of [account.email, PASSWORD, account.id]) assert.ok(!printed.includes(secret), 'the report names no account');
+});
+
+// The live run of 28.12.2026 failed twice here: the check typed and opened before the account was read. Instant answers hid it.
+test('a server that answers after half a second passes the same check', { timeout: 240_000 }, async t => {
+  const { check } = await run(t, '', 500);
+  assert.deepEqual((await check()).failed, []);
 });
 
 // Each fault: the line that must be red. A check that cannot fail is not a check.

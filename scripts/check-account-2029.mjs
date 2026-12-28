@@ -37,7 +37,13 @@ export async function runAccountAcceptance({ browser, devices, account, source =
     opened.push(visit);
     return visit;
   };
-  const go = (visit, path) => visit.page.goto(origin + path, { waitUntil: 'domcontentloaded', timeout });
+  // When the site has read the account it draws the page again for that person (the privacy boundary of ResearchProvider.jsx): what was typed
+  // or opened a moment earlier is gone. So a signed-in visit acts only after the account was read, as a person who sees their page does.
+  const go = async (visit, path) => {
+    const account = visit.member ? visit.page.waitForResponse(reply => reply.request().method() === 'GET' && new URL(reply.url()).pathname === '/rest/v1/users', { timeout }) : null;
+    await Promise.all([account, visit.page.goto(origin + path, { waitUntil: 'domcontentloaded', timeout })]);
+    if (account) await visit.page.waitForTimeout(300);
+  };
   const session = visit => visit.page.evaluate(key => { const now = JSON.parse(localStorage.getItem(key) || 'null'); return now && { id: now.user?.id, token: now.access_token }; }, SESSION);
   // Asked of the server itself. Inside the page the site's own worker answers first, and its refusal would prove nothing about the server.
   // Reads only, by the same door as the pages.
@@ -58,6 +64,7 @@ export async function runAccountAcceptance({ browser, devices, account, source =
     await page.getByLabel('סיסמה', { exact: true }).fill(account.password);
     await page.getByRole('button', { name: /כניסה לחשבון/ }).click();
     await page.locator('[data-auth-state="signed-in"]').waitFor();
+    visit.member = true;
     return session(visit);
   };
   const saveButton = visit => visit.page.locator('.post-action-bar [data-personal-save]');
@@ -252,6 +259,7 @@ export async function runAccountAcceptance({ browser, devices, account, source =
       await go(phone, '/2029/me/profile');
       await phone.page.getByRole('button', { name: 'התנתקות' }).first().click();
       await phone.page.waitForFunction(key => !JSON.parse(localStorage.getItem(key) || 'null')?.access_token, SESSION, { timeout });
+      phone.member = false;
       await go(phone, `/post/${SAVED_POST}`);
       await saveButton(phone).waitFor();
       assert.notEqual(await saveButton(phone).locator('[data-save-action=save]').getAttribute('aria-pressed'), 'true', 'the saved mark is still shown');
