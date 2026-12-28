@@ -862,6 +862,10 @@ function LiveWorldLanding({ research, shell, context }) {
   const [activeView, setActiveView] = useState(() => resolveWorldLandingView(location));
   const [knowledgeKind, setKnowledgeKind] = useState(() => resolveWorldKnowledgeKind(location.search));
   const [orbitMenuOpen, setOrbitMenuOpen] = useState(false);
+  // The next treasury selection depends on the visitor's previous read and a new draw.
+  // Keep the search orbit in the shared opening. Show the selection once in this browser.
+  const [orbitReady, setOrbitReady] = useState(false);
+  useEffect(() => { setOrbitReady(true); }, []);
   const orbitMenuRef = useRef(null);
   const onRealityMap = activeView === WORLD_LANDING_VIEW.REALITY_MAP && Boolean(MapTimeline);
   const onStart = activeView === WORLD_LANDING_VIEW.START || (activeView === WORLD_LANDING_VIEW.REALITY_MAP && !MapTimeline);
@@ -1379,7 +1383,7 @@ function LiveWorldLanding({ research, shell, context }) {
   return <>
     {onStart ? <React.Suspense fallback={<div className="sod29-world-realm-hold" role="status">פותח את חדרי העולם…</div>}><WorldRealm2029 onSearch={searchFromOrbit} /></React.Suspense> : onRealityMap ? catalogLink : null}
     <nav className="sod29-section sod29-world-main-nav sod29-world-reading-target" id="world-orbit" tabIndex={-1} aria-label="עיון בעולם" data-inner={(!onStart && !onRealityMap) || undefined}>
-      <WorldOrbitFindings2029 showFindings={onStart || onRealityMap}
+      <WorldOrbitFindings2029 showFindings={orbitReady && (onStart || onRealityMap)}
         searchOpen={orbitMenuOpen} onSearch={() => setOrbitMenuOpen((open) => !open)}>
         <ResearchOrbit2029 home={{ label: "חיפוש ואינדקס בעולם", displayLabel: "חיפוש ואינדקס", expanded: orbitMenuOpen, controls: "world-orbit-menu" }}
           items={orbitChoices}
