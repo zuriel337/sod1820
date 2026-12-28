@@ -241,3 +241,5 @@ html[data-experience-2029="observatory"] .wr29-river .is-light{animation:none}
 .wr29 .rv29-short span{white-space:normal;overflow-wrap:anywhere}
 .wr29 .rv29-short a{padding-block:8px}
 .wr29-guide :is(a,summary,[data-gem-operand]),.wr29 .rv29 :is(a,button,[data-gem-operand]){scroll-margin-block:calc(var(--s29-header-h,72px) + 20px) 112px}
+.wr29-guide .wr29-opening-index{display:grid;min-block-size:44px;align-items:center}
+.sod29-selection-cue[data-action-id="world.selection"]{min-block-size:44px}
