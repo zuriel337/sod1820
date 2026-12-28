@@ -183,10 +183,10 @@ function ReadingSources({ page, state }) {
     {page.sources.map(item => <div className="wr29-original" key={item.id}>
       {item.summary ? <blockquote dir="auto">{item.summary}</blockquote> : null}
       {item.media && item.mediaUrl && !/\.(mov|mp4|webm|m4v)([?#]|$)/i.test(item.mediaUrl) && item.mediaType !== "video"
-        ? <Link to={readingSourceHref(item)} state={state}><img src={item.mediaThumb || item.mediaUrl} alt={item.title} loading="lazy" /></Link> : null}
+        ? <Link id={"image-" + item.id} data-world-return-anchor to={readingSourceHref(item)} state={state}><img src={item.mediaThumb || item.mediaUrl} alt={item.title} loading="lazy" /></Link> : null}
       <div className="wr29-doors">
-        <Link to={readingSourceHref(item)} state={state}>למקור המלא · {item.title} · {formatFullContentCardDate(item.date)?.gregorian}</Link>
-        {item.href !== readingSourceHref(item) ? <Link to={item.href} state={state}>למיקום בספרייה</Link> : null}
+        <Link id={"message-" + item.id} data-world-return-anchor to={readingSourceHref(item)} state={state}>למקור המלא · {item.title} · {formatFullContentCardDate(item.date)?.gregorian}</Link>
+        {item.href !== readingSourceHref(item) ? <Link id={"shelf-" + item.id} data-world-return-anchor to={item.href} state={state}>למיקום בספרייה</Link> : null}
       </div>
       <React.Suspense fallback={null}><SourceActions target={messageTarget(item.sourceRef, { readingKind: "published", at: item.date })} /></React.Suspense>
     </div>)}
