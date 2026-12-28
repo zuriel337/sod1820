@@ -40,8 +40,10 @@ export async function runAccountAcceptance({ browser, devices, account, source =
   // When the site has read the account it draws the page again for that person (the privacy boundary of ResearchProvider.jsx): what was typed
   // or opened a moment earlier is gone. So a signed-in visit acts only after the account was read, as a person who sees their page does.
   const go = async (visit, path) => {
+    // Listening starts when the new page has replaced the old one: an answer still on its way to the page before is not this page's answer.
+    await visit.page.goto(origin + path, { waitUntil: 'commit', timeout });
     const account = visit.member ? visit.page.waitForResponse(reply => reply.request().method() === 'GET' && new URL(reply.url()).pathname === '/rest/v1/users', { timeout }) : null;
-    await Promise.all([account, visit.page.goto(origin + path, { waitUntil: 'domcontentloaded', timeout })]);
+    await Promise.all([account, visit.page.waitForLoadState('domcontentloaded', { timeout })]);
     if (account) await visit.page.waitForTimeout(300);
   };
   const session = visit => visit.page.evaluate(key => { const now = JSON.parse(localStorage.getItem(key) || 'null'); return now && { id: now.user?.id, token: now.access_token }; }, SESSION);

@@ -67,7 +67,9 @@ async function world(fault = '', latency = 0) {
     if (method !== 'GET' && !at.startsWith('/auth/') && accountDoor(url.href, method, body, { newJourney: true }) === null) server.unexpected.push(`${method} ${at}`);
     return null;
   };
-  const fixture = await startFixture({ documentFor: request => (request.path === '/tzofen.html' ? TOOL : null), supabase, latency });
+  // On a slow line the page itself is on its way for longer than an answer to the page before it.
+  const documentFor = async ({ path }) => { if (path === '/tzofen.html') return TOOL; if (latency) await new Promise(done => setTimeout(done, latency * 4)); return null; };
+  const fixture = await startFixture({ documentFor, supabase, latency });
   account = fixture.auth.newUser(fault === 'person' ? 'someone@example.com' : EMAIL, true, PASSWORD);
   const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || process.env.CHROMIUM_EXECUTABLE_PATH, args: fixture.chromiumArgs, env: fixture.browserEnv });
   return {
@@ -106,8 +108,8 @@ test('the healthy site passes, a second release leaves the same single save and 
 });
 
 // The live run of 28.12.2026 failed twice here: the check typed and opened before the account was read. Instant answers hid it.
-test('a server that answers after half a second passes the same check', { timeout: 240_000 }, async t => {
-  const { check } = await run(t, '', 500);
+test('a slow line passes the same check: late answers, and pages later still', { timeout: 240_000 }, async t => {
+  const { check } = await run(t, '', 400);
   assert.deepEqual((await check()).failed, []);
 });
 
