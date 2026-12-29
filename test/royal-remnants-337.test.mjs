@@ -40,10 +40,9 @@ test("the unsubscribe page keeps its four states in the royal language, with one
   assert.doesNotMatch(page, /<main/, "the frame already owns the main landmark");
 });
 
-test("the footer's e-mail entry is the twin of WhatsApp and its form ends in the palace button; the card form is not touched here", () => {
+test("the footer's e-mail button is the palace button; the card form is not touched here", () => {
   const signup = read("src/components/StayUpdatedCTA.jsx");
-  // Since 29.12.2026 the opener is the same small link as the WhatsApp entry beside it (ZURIEL: "תעשה זה אותו סוג כפתור"; pictures and sizes in royal-footer-337.browser).
-  assert.match(signup, /className=\{compact \? undefined : "sod29-action"\} onClick=\{prepareForm\}/); assert.match(signup, /className=\{compact \? "r29-btn is-primary" : "sod29-action"\}/);
+  assert.match(signup, /className=\{compact \? "r29-btn is-quiet" : "sod29-action"\}/); assert.match(signup, /className=\{compact \? "r29-btn is-primary" : "sod29-action"\}/);
   assert.match(signup, /className="r29 sod29-site-updates sod29-site-updates--compact"/, "the palace variables reach the button");
 });
 

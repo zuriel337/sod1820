@@ -51,7 +51,7 @@ export function NewsletterSignup2029({ submitLabel = "הרשמה לעדכוני 
   }
   const label = submitLabel;
   const saved = state === "new" || state === "exists";
-  const askButton = <button type="button" className={compact ? undefined : "sod29-action"} onClick={prepareForm} disabled={availability === "checking"} aria-busy={availability === "checking"}>{mark}{availability === "checking" ? "בודקים זמינות…" : availability === "unavailable" ? "בדיקת זמינות מחדש" : label}</button>;
+  const askButton = <button type="button" className={compact ? "r29-btn is-quiet" : "sod29-action"} onClick={prepareForm} disabled={availability === "checking"} aria-busy={availability === "checking"}>{mark}{availability === "checking" ? "בודקים זמינות…" : availability === "unavailable" ? "בדיקת זמינות מחדש" : label}</button>;
   // Contract: a control and the text/link next to it always sit in one `sod29-action-row` (gap owned by the primitive),
   // never as bare siblings that rely on whitespace.
   const privacyLink = <a href="/privacy">פרטיות</a>;
