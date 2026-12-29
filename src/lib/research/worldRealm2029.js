@@ -30,6 +30,19 @@ export function realmSeries2029(series) {
     .filter((row) => row.name && row.numbers.length > 1);
 }
 
+export function readRealmSeries2029(client) {
+  return client.from("number_series").select("id,name,numbers").eq("is_active", true).order("created_at").limit(24).then(rows).then(realmSeries2029);
+}
+
+// A shared value is a way to visit another series, never a replacement for the selected row.
+export function seriesMember2029(seriesRows, id, value) {
+  const series = seriesRows.find(row => String(row.id) === id);
+  if (!series || !Number.isSafeInteger(value)) return null;
+  const index = series.numbers.indexOf(value);
+  if (index < 0) return null;
+  return { series, index, also: seriesRows.filter(row => row.id !== series.id && row.numbers.includes(value)) };
+}
+
 // "העת הזאת": הממצא החדש ביותר במאגר שהשנה הנוכחית כתובה בו. אם אין, הגילוי שנבחר ביד לשנה הזאת, ובשנה אחרת לא מוצג רמז ישן.
 export async function realmTime2029(client, now = currentYears2029()) {
   const [found] = (await readTimeFindings2029(client, { limit: 1, now })) || [];
@@ -49,7 +62,7 @@ export async function loadWorldRealm2029({ client, contributions = CONTRIBUTIONS
     publicRows(client.from("gallery_images").select(STREAM_FIELDS).eq("source", "update")).order("stream_at", { ascending: false, nullsFirst: false }).order("id").limit(12).then(rows).then((data) => realmDocs2029(data, 12)),
     loadFamilies2029(client, [16]),
     loadTopics(client),
-    client.from("number_series").select("id,name,numbers").eq("is_active", true).order("created_at").limit(24).then(rows).then(realmSeries2029),
+    readRealmSeries2029(client),
     realmTime2029(client),
   ]);
   const [published] = await Promise.allSettled([import("./streamMessages2029.js").then(async (m) => m.withMessageDocs2029(docs.value || [], await m.readStreamMessages2029(client, { limit: 12 })))]);

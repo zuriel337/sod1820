@@ -12,6 +12,7 @@ import NumberMaterialOrbit2029, { restrict, uncertain, useNumberWorldMaterial } 
 import WaitingLine from "../WaitingLine.jsx";
 
 const previewOpen = import.meta.env.VITE_WORLD_DRAFTS_REVIEW === "true";
+const WorldSeries = React.lazy(() => import("./WorldSeries2029.jsx"));
 const PAGE_SIZE = 8;
 const keys = Object.keys(NUMBER_MATERIAL_LABELS);
 const rowAnchor = (row) => `${WORLD_NUMBER_ANCHOR}-${String(row.id).replace(":", "-")}`;
@@ -97,6 +98,13 @@ export default function WorldNumberMaterial2029() {
   const location = useLocation();
   const scope = numberWorldScope(location.search);
   if (!scope) return <p role="status">חתך המספר אינו תקין.</p>;
+  const sequence = new URLSearchParams(location.search).get("sequence");
+  if (sequence !== null) return <React.Suspense fallback={<WaitingLine>פותח את הסדרה בעולם…</WaitingLine>}>
+    <WorldSeries {...scope} sequence={sequence}>
+      {(state, retry, seriesHref) => <NumberWorldItems2029 key={location.search} {...scope}
+        state={state} retry={retry} seriesHref={seriesHref} inline />}
+    </WorldSeries>
+  </React.Suspense>;
   return <Reading key={`${scope.value}/${scope.kind}/${scope.researcher}`} {...scope} />;
 }
 
@@ -125,7 +133,7 @@ function Reading({ value, kind, researcher }) {
   </section>;
 }
 
-export function NumberWorldItems2029({ value, kind, researcher = "", orbit, state, retry, inline = false }) {
+export function NumberWorldItems2029({ value, kind, researcher = "", orbit, state, retry, inline = false, seriesHref }) {
   const location = useLocation();
   const { isAdmin } = useAuth();
   const data = state?.data;
@@ -154,7 +162,7 @@ export function NumberWorldItems2029({ value, kind, researcher = "", orbit, stat
         <Link to={person.href}>דף החוקר</Link>
         <div className="sod29-actions">{keys.filter((key) => key !== "people").map((key) => {
           const count = restrict(data, key, person.slug).length;
-          return count ? <Link key={key} className="sod29-action" to={numberWorldHref({ value, kind: key, researcher: person.slug, orbit,
+          return count ? <Link key={key} className="sod29-action" to={seriesHref ? seriesHref(value, key, person.slug) : numberWorldHref({ value, kind: key, researcher: person.slug, orbit,
             returnTo: `/number/${value}#${numberWorldReturnAnchor(key, person.slug)}` })}>
             {NUMBER_MATERIAL_LABELS[key]} · {uncertain(data, key) ? `לפחות ${count}` : count}</Link> : null;
         })}</div>

@@ -1,7 +1,9 @@
 import WaitingLine from "../WaitingLine.jsx";
 import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { use2029Shell } from "../experience2029/Sod2029Shell.jsx";
+import { numberWorldHref } from "../../lib/research/numberWorldMaterial2029.js";
+import { returnDecision, worldReturnLinkState } from "../../lib/historyEntryMemory2029.js";
 import { useResearch } from "../../lib/research/ResearchProvider.jsx";
 
 const Actions = lazy(() => import("./WorldReaderActions2029.jsx"));
@@ -30,6 +32,7 @@ const elementOf = (node) => node?.nodeType === 1 ? node : node?.parentElement;
 
 export default function WorldReadingSelection2029() {
   const location = useLocation();
+  const navigate = useNavigate();
   const shell = use2029Shell(), research = useResearch();
   const openNumber = useRef(null);
   // מספר או ביטוי עם ערך פותחים ישר את חלונית המספר הקנונית, עם המקור והמקום. שאר פעולות הקריאה נשארות תחת "בחרת", מיד אחריה.
@@ -60,7 +63,25 @@ export default function WorldReadingSelection2029() {
       const target = label ? textTarget(label, start, end) : null;
       setSelection(target ? { target, route: location.key } : null);
     }
+    // Series members are navigation inside the World, including when the
+    // series is shown on the full tree. Leave all other gem controls alone.
+    function openSeriesMember(event) {
+      const key = event.type === "keydown";
+      if (event.defaultPrevented || (key ? !["Enter", " "].includes(event.key) : event.button !== 0)) return false;
+      const operand = event.target.closest?.('[data-gem-operand="value"][data-gem]');
+      const row = operand?.closest('#world-room-series li[id^="world-series-"]');
+      if (!row) return false;
+      const href = new URL(numberWorldHref({ value: operand.dataset.gem, kind: "findings" }), window.location.origin);
+      href.searchParams.set("sequence", row.id.slice("world-series-".length));
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.repeat) navigate(href.pathname + href.search + href.hash, {
+        state: worldReturnLinkState(location.pathname + location.search + "#" + row.id),
+      });
+      return true;
+    }
     function openTerm(event) {
+      if (openSeriesMember(event)) return;
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const term = event.target.closest?.("[data-world-reader-term]");
       if (!term?.closest(".sod29-main") || term.closest("#world-all-research,[data-world-reader-private]")) return;
@@ -77,14 +98,18 @@ export default function WorldReadingSelection2029() {
     }
     document.addEventListener("selectionchange", readSelection);
     document.addEventListener("click", openTerm, true);
+    document.addEventListener("keydown", openSeriesMember, true);
     return () => {
       document.removeEventListener("selectionchange", readSelection);
       document.removeEventListener("click", openTerm, true);
+      document.removeEventListener("keydown", openSeriesMember, true);
     };
-  }, [opened, location.key]);
+  }, [opened, location.key, location.pathname, location.search, navigate]);
 
   useEffect(() => {
-    const locator = location.state?.sodEntryArrival === "exact_return" ? location.hash.slice(1) : null;
+    const saved = returnDecision().anchor;
+    const series = saved?.id?.startsWith("world-series-") ? saved : null;
+    const locator = series?.id || (location.state?.sodEntryArrival === "exact_return" ? location.hash.slice(1) : null);
     if (!locator) return;
     let frame;
     const reveal = () => {
@@ -92,8 +117,9 @@ export default function WorldReadingSelection2029() {
       if (!item?.getClientRects().length) return;
       observer.disconnect();
       frame = requestAnimationFrame(() => {
-        item.scrollIntoView({ block: "center" });
-        item.focus({ preventScroll: true });
+        if (!series) item.scrollIntoView({ block: "center" });
+        const target = series?.path?.reduce((node, index) => node?.children[index], item);
+        if (!series || document.activeElement === document.body) (target || item).focus({ preventScroll: true });
       });
     };
     const observer = new MutationObserver(reveal);

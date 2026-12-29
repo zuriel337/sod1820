@@ -325,3 +325,30 @@ html[data-experience-2029="observatory"] .wr29-river .is-light{animation:none}
 .wr29 [data-one] .wr29-voices { gap: 2.25rem; }
 .wr29 [data-one] .wr29-voices a { gap: .75rem; }
 .wr29 [data-one] .wr29-voices a > span { font-size: 1.16rem; line-height: 1.7; }
+
+/* Selected series inside the World material reader. */
+#world-number-material.wr29-series-reading { scroll-margin-top: calc(var(--s29-header-height, 64px) + 1rem); }
+.wr29-sequence {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-block: 1.25rem;
+  font: 700 clamp(1.2rem, 2.4vw, 1.6rem)/1.4 var(--s29-font-numeric);
+}
+.wr29-sequence a {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: .35rem;
+  color: var(--s29-ink);
+}
+.wr29-sequence a[aria-current],
+.wr29-sequence ~ nav a[aria-current] {
+  color: var(--r29-gold-ink);
+  text-decoration: underline;
+  text-underline-offset: .35em;
+}
+.wr29-related { text-align: center; margin-block: 1rem 1.5rem; }
+.wr29-related a { color: var(--s29-ink); text-decoration: underline; }
