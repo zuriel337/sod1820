@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { awakeOf, followedAs, groupNews, homeNews, nextVisit, subjectsOf, visitKey } from "../src/lib/homeSince.js";
+import { awakeOf, followedAs, groupNews, homeNews, nextVisit, subjectsOf, visitKey, writerOf } from "../src/lib/homeSince.js";
 const NOW = Date.parse("2026-12-28T20:00:00Z"), H = 3600000, iso = h => new Date(NOW - h * H).toISOString();
 const row = (id, sourceKind, h, more = {}) => ({ id, at: iso(h), follow: more.follow, item: { sourceKind, sourcePublishedAt: iso(h), ...more.item }, row: more.row || {} });
 const edit = (id, h) => row(id, "post", h, { item: { sourcePublishedAt: iso(3000) }, row: { edited: true } });
@@ -61,4 +61,10 @@ test("the groups are one line: only messages the public reader placed in a named
   const m = (h, key = "torat-haremez") => ({ sourceKind: "group_message", at: iso(h), sourceGroup: { key, label: key } });
   assert.deepEqual(groupNews([m(1), m(2, "gilui-yomi"), m(3, null), m(99)], NOW - 30 * H, NOW), { count: 2, more: false, names: ["torat-haremez", "gilui-yomi"] });
   assert.equal(groupNews([m(99)], NOW - 30 * H, NOW), null); assert.equal(groupNews(null, 1, NOW), null);
+});
+test("a book in a quiet week does not stand alone: the newest from before follow with their own dates, not counted, and a writer keeps the credit", () => {
+  const x = news([row("b", "book", 90), ...[1, 2, 3, 4].map(n => row(`p${n}`, "post", 200 + n, { item: { author: "דנה לוי" } }))]);
+  assert.equal(x.count, 1); assert.equal(x.lead.model.id, "b"); assert.deepEqual(x.before.map(one => one.model.id), ["p1", "p2", "p3", "p4"]);
+  assert.equal(writerOf(x.before[0].model.item), "דנה לוי"); assert.equal(writerOf({ sourceKind: "post", author: "zuriel337" }), null);
+  assert.deepEqual(news([row("a", "post", 1), row("c", "public_cipher", 2), row("d", "post", 3), row("old", "post", 400)]).before, []);
 });

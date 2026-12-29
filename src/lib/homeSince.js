@@ -35,6 +35,11 @@ function told(model, from) {
   if (time(item.sourcePublishedAt) > from) return { model, kind, at: item.sourcePublishedAt };
   return grown && time(grown.at) > from ? { model, kind: "grown", at: grown.at, href: grown.entryHref || grown.targetHref, added: grown.label || null } : null;
 }
+/** The writer of a Post, by the public credit. The site's own credit is not repeated on every row. */
+export function writerOf(item) {
+  const name = item.sourceKind === "post" ? String(item.author || "").trim() : "";
+  return name && publicCreditName(name) === name ? name : null;
+}
 export const plain = model => ({ model, kind: model.item.sourceKind, at: model.item.sourceKind === "post" ? model.item.sourcePublishedAt || model.at : model.at });
 
 // ── Why: a true reason or none.
@@ -63,8 +68,8 @@ export function subjectsOf(item, series = []) {
   if (item.sourceKind === "public_cipher") return [["codes:new", "צפנים חדשים"]];
   const numbers = numbersOf(item).map(n => [`number:${n}`, `המספר ${n}`]);
   if (item.sourceKind === "gallery_update") return [...numbers, ["stream:reality", "זרם המציאות"]];
-  const author = String(item.author || "").trim(), named = author && publicCreditName(author);
-  return [...series.map(one => [`series:${one.key}`, one.label]), ...(named === author ? [[`author:${author}`, named]] : []), ...numbers, ...(item.categories || []).map(name => [`cat:${name}`, name])];
+  const author = writerOf(item);
+  return [...series.map(one => [`series:${one.key}`, one.label]), ...(author ? [[`author:${author}`, author]] : []), ...numbers, ...(item.categories || []).map(name => [`cat:${name}`, name])];
 }
 export const followedAs = (topics, subjects = []) => topics?.length ? subjects.find(([topic]) => includesFollowSubject(topics, topic))?.[1] || null : null;
 
@@ -93,7 +98,10 @@ export function homeNews(models = [], { since = null, awake = null, now = Date.n
   const seen = new Set([lead?.model.id, beyond?.model.id]), lines = grouped(list.filter(x => !seen.has(x.model.id))).slice(0, LINES), fresh = new Set(list.map(x => x.model.id));
   // A short visit's news leave room: the rest of the week stands under its own name, and is not counted as new.
   const earlier = lines.length < LINES ? grouped(all.filter(x => !seen.has(x.model.id) && !fresh.has(x.model.id))).slice(0, LINES - lines.length) : [];
-  return { mode, from, since: known, count: list.length, mine: mine.length, lead, beyond, lines, earlier };
+  // A quiet week: the newest from before it take the room that is left, each with its own date. They are not new and are not counted.
+  const shown = new Set([...seen, ...[...lines, ...earlier].flatMap(line => line.items.map(x => x.model.id))]);
+  const before = lines.length + earlier.length ? [] : models.filter(model => !shown.has(model.id)).map(plain).filter(x => time(x.at) <= now).sort((a, b) => time(b.at) - time(a.at)).slice(0, beyond ? 2 : 5).map(reason);
+  return { mode, from, since: known, count: list.length, mine: mine.length, lead, beyond, lines, earlier, before };
 }
 
 /** Messages of the open research groups in the same window, exactly the ones their public reader already answered. A full page may have more behind it. */
