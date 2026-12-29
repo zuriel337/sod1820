@@ -7,6 +7,7 @@
   "test/beit-midrash-world-study-browser.test.mjs",
   "test/birkat-kohanim-2029.browser.mjs",
   "test/community-history-navigation-337.browser.mjs",
+  "test/dimension-five-337.browser.mjs",
   "test/doc37-series-layout-stability.browser.mjs",
   "test/els-forms-preview-browser.test.mjs",
   "test/els-matrix-reading-activity-browser.test.mjs",

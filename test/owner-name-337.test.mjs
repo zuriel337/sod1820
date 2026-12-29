@@ -158,6 +158,7 @@ test("a public file that reads a stored name passes it through the resolver", ()
     "src/components/experience2029/CipherComments2029.jsx": "already named by postComments2029.js",
     "src/components/experience2029/PostComments2029.jsx": "already named by postComments2029.js; a new comment shows its own writer",
     "src/components/experience2029/DimensionFiveRow2029.jsx": "already named by contentSeries2029Projection.js",
+    "src/components/experience2029/DimensionFiveEntrance.jsx": "already named by dimensionFiveRooms.js",
     "src/components/experience2029/HomeRollingWindow2029.jsx": "already named by homeLaunchPosts2029.js",
     "src/lib/research/systemFeedPublicSources2029.js": "already named by contentSeries2029Projection.js",
     "src/lib/postVoice2029.js": "chooses a voice, shows no name",
