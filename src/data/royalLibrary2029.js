@@ -1,13 +1,18 @@
 // The Hall of Books: order, character and the relations between the eight books. A projection over the existing manifests
 // (bookReader2029.js), internal maps and page texts. It holds no publication decision and nothing here is canonical.
-export const LIBRARY_METADATA = Object.freeze({ title: "היכל הספרים · ספריית הספרים המלכותית", description: "שמונה ספרי מקור על מדף אחד: אהבת תורה, ספר יצירה, הבהיר, רזיאל המלאך, הפליאה ועוד. ליד כל ספר כתוב כמה מההכנה שלו הושלם.", path: "/books", image: "/book-data/royal-library.share.jpg" });
-// Order: who leans on whom, as far as it was seen in the scans. Dates and authorship are not asserted.
+import { getAllBookReaderManifests } from "./bookReader2029.js";
+import { booksInWords } from "./bookIntake.js";
+
+const PLACED = getAllBookReaderManifests().filter(book => book.intake);
+export const LIBRARY_METADATA = Object.freeze({ title: "היכל הספרים · ספריית הספרים המלכותית", description: `${booksInWords(getAllBookReaderManifests().length)} על מדף אחד: אהבת תורה, ספר יצירה, הבהיר, רזיאל המלאך, הפליאה ועוד. ליד כל ספר כתוב כמה מההכנה שלו הושלם.`, path: "/books", image: "/book-data/royal-library.share.jpg" });
+// Order: who leans on whom, as far as it was seen in the scans. Dates and authorship are not asserted. Which book stands where is written once, in the
+// record of the book itself (`intake.shelf` in bookReader2029.js).
 export const LIBRARY_SHELVES = Object.freeze([
-  { id: "root", title: "השורש", line: "הספר שהאחרים מצטטים", books: ["sefer-yetzirah"] },
-  { id: "early", title: "הקדמונים", line: "אותיות, שמות והיכלות", books: ["sefer-habahir", "sefer-raziel-hamalach", "sefer-hapliah"] },
-  { id: "scholars", title: "החוקרים", line: "ספירה, שיחה ודרשה", books: ["ahavat-torah", "daat-tevunot", "maamar-esther"] },
-  { id: "guest", title: "האורח", line: "מסע באנגלית", books: ["bentov-brief-tour-higher-consciousness"] },
-]);
+  { id: "root", title: "השורש", line: "הספר שהאחרים מצטטים" },
+  { id: "early", title: "הקדמונים", line: "אותיות, שמות והיכלות" },
+  { id: "scholars", title: "החוקרים", line: "ספירה, שיחה ודרשה" },
+  { id: "guest", title: "האורח", line: "מסע באנגלית" },
+].map(shelf => ({ ...shelf, books: PLACED.filter(book => book.intake.shelf[0] === shelf.id).sort((a, b) => a.intake.shelf[1] - b.intake.shelf[1]).map(book => book.slug) })));
 // What a book looks like when it is itself: one drawn sign, made of its own numbers, and the colour of its leather (`coat`), the same in the walk and in the Hall.
 export const LIBRARY_CHARACTER = Object.freeze({
   "ahavat-torah": { coat: [22, 66, 138], sign: "tower", line: "1,820 פעמים השם, 26 בשורה ו־70 שורות.", door: "לעלות במגדל" },

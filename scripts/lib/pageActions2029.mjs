@@ -54,6 +54,7 @@ const save = from('src/components/userCenter/PersonalSaveButton2029.jsx', { page
 const post = from(`${EXPERIENCE}PostActionBar2029.jsx`, { page: '/post/:id' });
 const unit = from(`${EXPERIENCE}PostReadingActions2029.jsx`, { page: '/post/:id', many: true });
 const book = from('src/pages/Books2029Page.jsx', { page: '/book/:slug' });
+const entrance = from('src/pages/BookEntrancePage.jsx', { page: '/book/:slug' });
 const talk = from('src/components/community2029/CommunityLive2029.jsx', { page: '/community' });
 const share = from('src/components/ShareActions.jsx', { inside: 'share.open' });
 const shareMore = from(`${EXPERIENCE}ShareMore2029.jsx`, { inside: 'share.open' });
@@ -171,6 +172,11 @@ export const PAGE_ACTIONS = Object.freeze([
   book('book.resolve', 'סנכרון מחדש ושמירה', 'סנכרון מחדש ושמירה', closed),
   book('book.research', 'הוסף למחקר'),
   book('book.raziel', '✦ רזיאל · נעול', '✦ רזיאל · נעול', closed),
+  entrance('book.read', 'להתחיל לקרוא'),
+  entrance('book.rooms', 'לחדרי המחקר'),
+  entrance('book.scan', 'לראות את הדפוס', 'לראות את הדפוס', { opens: 'panel' }),
+  entrance('book.part', '{שם החלק}', '{שם החלק}', many),
+  entrance('book.back', 'להיכל הספרים'),
   talk('talk.send', 'פרסום'),
   talk('talk.attach', 'צירוף קובץ או סרטון'),
   talk('talk.discard', 'מחיקת טיוטה', 'מחיקת טיוטה', closed),
