@@ -4,6 +4,7 @@ import { BOOK_REGISTRATIONS } from "../src/data/bookRegistrations2029.js";
 import { getAllBookReaderManifests } from "../src/data/bookReader2029.js";
 import { bookNews, bookSubjects, journeyNews, razielOffers } from "../src/lib/bookNews2029.js";
 import { followedAs, homeNews } from "../src/lib/homeSince.js";
+import { postPanelFollowAllowed } from "../src/lib/research/postFollowOpenStore2029.js";
 const NOW = Date.parse("2026-12-28T20:00:00Z"), DAY = 86400000, news = (flags, more) => bookNews(flags, { now: NOW, ...more });
 const reg = id => BOOK_REGISTRATIONS.find(item => item.surfaceId === `product:book:${id}`);
 
@@ -61,4 +62,8 @@ test("journeys: no request while their lock is closed or unknown; once open, onl
 test("Raziel's offers wait silently: a true reason, no tokens, and none without a follow", () => {
   const [book] = news(null); assert.deepEqual(razielOffers([book]), []);
   assert.deepEqual(razielOffers([{ ...book, follow: "המספר 1820" }])[0], { subject: "book:ahavat-torah", href: "/book/ahavat-torah", title: "אהבת תורה", because: "כי בחרת לעקוב אחרי המספר 1820", tokens: 0, active: false });
+});
+test("the quiet check of knowledge opens one number or the new ciphers, and never a page or a book", () => {
+  for (const topic of ["number:16", "number:1820", "codes:new"]) assert.equal(postPanelFollowAllowed("knowledge_follow_2029", topic), true, topic);
+  for (const topic of ["number:0", "number:1234567", "number:x", "codes:all", "book:ahavat-torah", "author:x", "cat:x", "stream:reality", "number:16 "]) assert.equal(postPanelFollowAllowed("knowledge_follow_2029", topic), false, topic);
 });
