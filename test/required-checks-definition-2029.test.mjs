@@ -5,12 +5,14 @@
 //      renames a pull-request job, changes its trigger class (always / paths), its branch filter, its timeout or its other triggers fails here
 //      and the definition has to be updated in the same change - a renamed job would otherwise break a required check silently);
 //   2. the classic trap cannot be proposed: every name proposed as "required-now" is triggered on EVERY pull request to main (no paths filter),
-//      has a unique name, has no job-level condition and is not live-state dependent;
+//      has a unique name, has no job-level condition and is not live-state dependent. One exception: a verdict on the parts of a split check has
+//      exactly `always()`, which can only make it run (without it GitHub would skip it when a part fails), and its one step fails on any part;
 //   3. the markdown lists exactly the required-now names;
 //   4. the parser itself refuses the workflow shapes it does not understand (it must not read a matrix or a dynamic name wrongly).
 // It does NOT change or read the repository ruleset: that stays a decision of ZURIEL.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,6 +25,10 @@ const derived = deriveChecks();
 const key = (r) => r.workflow_file + '#' + r.job_id;
 const pick = (r) => ({ check: r.check, workflow_file: r.workflow_file, job_id: r.job_id, pr_trigger: r.pr_trigger, pr_branches: r.pr_branches,
   also_on: r.also_on, timeout_minutes: r.timeout_minutes, duplicate_name: r.duplicate_name });
+
+// A required check that is split into parts: its job needs them. Returns the parts, or null for an ordinary job.
+const jobText = (r) => { const t = readFileSync(resolve(root, '.github/workflows', r.workflow_file), 'utf8'); const i = t.indexOf(`\n  ${r.job_id}:\n`) + 1; return t.slice(i).split(/\n(?=  [A-Za-z0-9_#-])/)[0]; };
+const verdictParts = (r) => /\n    needs: \[([^\]]+)\]/.exec(jobText(r))?.[1].split(',').map((x) => x.trim()) ?? null;
 
 test('the pull-request check names derived from the workflows are exactly the ones the definition lists', () => {
   const have = new Map(derived.map((r) => [key(r), pick(r)]));
@@ -41,12 +47,27 @@ test('every check name proposed as required is triggered on every pull request t
     assert.equal(d.pr_trigger, 'always', r.check + ' has a paths filter: as a required check it would block every pull request that does not touch its paths ("Expected - Waiting for status")');
     assert.ok(Array.isArray(d.pr_branches) && d.pr_branches.includes('main'), r.check + ' is triggered by pull requests to main');
     assert.equal(names.filter((n) => n === r.check).length, 1, r.check + ' shares its name with another job: a required name must be unique');
-    assert.equal(d.job_if, null, r.check + ' has a job-level condition: a skipped job counts as passed for a required check');
+    if (verdictParts(r)) assert.equal(d.job_if, '${{ always() }}', r.check + ' is a verdict on its parts: it must run also when a part fails');
+    else assert.equal(d.job_if, null, r.check + ' has a job-level condition: a skipped job counts as passed for a required check');
   }
   // live-state dependent checks are never proposed as required
   for (const r of def.checks.filter((x) => /canary/i.test(x.check))) assert.notEqual(r.proposal.tier, 'required-now', r.check + ' reads live production state');
   // path-filtered or duplicated names are never proposed as required-now
   for (const r of def.checks.filter((x) => x.pr_trigger === 'paths' || x.duplicate_name)) assert.notEqual(r.proposal.tier, 'required-now', r.check);
+});
+
+test('auth-browser-acceptance-2029 is the verdict on its three parts: only success in every one of them passes', () => {
+  const job = def.checks.find((r) => r.check === 'auth-browser-acceptance-2029'); const parts = verdictParts(job);
+  assert.deepEqual(parts, ['auth-browser-sign-in-2029', 'auth-browser-reading-2029', 'auth-browser-community-2029']);
+  // A part cannot be missing from the verdict: every browser job of the split is one of its parts, and none hides a failure.
+  assert.deepEqual(derived.filter((r) => /^auth-browser-/.test(r.job_id) && r.job_id !== job.job_id).map((r) => r.job_id), parts);
+  for (const part of parts) { const r = derived.find((x) => x.job_id === part); assert.equal(r.job_if, null, part); assert.equal(r.timeout_minutes, 15, part); assert.doesNotMatch(jobText(r), /continue-on-error/, part); }
+  // The step itself, as the workflow runs it.
+  const script = /\n        run: \|\n([\s\S]+)$/.exec(jobText(job))[1].replace(/^ {10}/gm, '');
+  const verdict = (results) => spawnSync('bash', ['-e', '-c', script], { env: { PATH: process.env.PATH, PARTS: JSON.stringify(Object.fromEntries(results.map((result, n) => [parts[n], { result, outputs: {} }]))) } }).status;
+  assert.equal(verdict(['success', 'success', 'success']), 0);
+  for (const bad of ['failure', 'cancelled', 'skipped', '']) for (let n = 0; n < 3; n++) assert.notEqual(verdict(parts.map((_, k) => (k === n ? bad : 'success'))), 0, `${parts[n]}: ${bad}`);
+  assert.notEqual(verdict(['success', 'success']), 0, 'a missing part is not a pass'); assert.notEqual(verdict([]), 0, 'no parts is not a pass');
 });
 
 test('the markdown lists exactly the required-now names, and every required-now name is in its table', () => {
