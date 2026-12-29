@@ -1345,7 +1345,7 @@ function NumberPageBody({ resolvedAddress = null }) {
   }
   if (authLoading || appliedFocusScope !== focusScope) {
     // A direct visit already reads the number's own words, which the document brought (first-words.js): they stay until the page itself is ready, and no waiting card takes their place.
-    if (arrivedWithWords) return <div data-first-words-slot />;
+    if (arrivedWithWords) return <div data-first-words-slot aria-busy="true" />;
     return <FrameState kind="loading" title={`פותח את ${root}`}>טוען את דף המספר.</FrameState>;
   }
   const materialStatus = state.root !== root || state.readerIdentity !== readerIdentity || state.loading
