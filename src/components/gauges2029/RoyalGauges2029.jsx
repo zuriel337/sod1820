@@ -167,7 +167,7 @@ export function WeekGauge({ facts, size, wide }) {
     {week.map(q => { const x = cx + (3 - q.day) * gap, f = q.n ? fh * (.3 + .7 * q.n / max) : 0, y = rim - (line ? 1.5 : 7); return <g key={q.d}>
       <line x1={x - fw * 1.1} x2={x + fw * 1.1} y1={rim} y2={rim} className="rg29-branch" />
       {f ? <path d={`M${x},${y - f}C${x + fw * 1.5},${y - f * .42} ${x + fw},${y} ${x},${y}C${x - fw},${y} ${x - fw * 1.5},${y - f * .42} ${x},${y - f}Z`} className={q.today ? "rg29-flame is-today" : "rg29-flame"} /> : null}
-      {line ? null : <><text x={x} y={y - f - 10} className="rg29-num is-small" fontSize="19">{he(q.n)}</text><text x={x} y={H - 18} className="rg29-word" fontSize={W < 400 ? 13 : 16}>{q.today ? "היום" : DAY_NAMES[q.day]}</text></>}</g>; })}
+      {line ? null : <><text x={x} y={y - f - 10} className="rg29-num is-small" fontSize="19">{he(q.n)}</text><text x={x} y={H - 18} className="rg29-word" fontSize={W < 400 ? 13 : 16}>{q.word || DAY_NAMES[q.day]}</text></>}</g>; })}
   </Svg>;
 }
 
