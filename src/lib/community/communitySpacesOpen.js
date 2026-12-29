@@ -4,3 +4,6 @@
 import { REMEZ_OPEN } from "./communityHierarchy2029.js";
 
 export const SPACES_ON = REMEZ_OPEN || import.meta.env.VITE_COMMUNITY_ONE_PREVIEW === "true";
+
+// Preview only: three looks for the stream spaces to choose from (?look=a|b|c). Never in a product build.
+export const SPACES_LOOKS = import.meta.env.VITE_COMMUNITY_ONE_PREVIEW === "true";

@@ -1,5 +1,5 @@
 /* The one gate of the community and its open, boxless reading (337, 29.12.2026). Palette tokens only; no new font; nothing here styles an existing room. */
-.cs-bar{--cs-ink:var(--s29-ink);--cs-gold:var(--s29-brand-gold);--cs-gold-text:var(--s29-accent-text,var(--s29-brand-gold));
+.cs-bar{--cs-ink:var(--s29-ink);--cs-gold:var(--s29-brand-gold);--cs-gold-text:var(--r29-gold-ink,var(--s29-brand-gold));
   position:relative;inline-size:100%;max-inline-size:960px;margin-inline:auto;font-family:var(--s29-font-ui,inherit)}
 .cs-bar>summary{list-style:none;display:flex;align-items:center;justify-content:center;gap:.65rem;min-block-size:44px;padding-inline:1rem;cursor:pointer;color:color-mix(in oklab,var(--cs-ink) 82%,transparent);
   background:linear-gradient(90deg,transparent,color-mix(in oklab,var(--cs-gold) 55%,transparent),transparent) bottom/100% 1px no-repeat;-webkit-tap-highlight-color:transparent}
@@ -26,9 +26,9 @@
 /* The stream, opened up: with the gate on, the controls around the stream are plain words (nothing is removed, every control stays and keeps its name). */
 .t6-one .t6-masthead{padding-block-end:0}
 .t6-one .t6-word{display:inline-flex;align-items:center;gap:.35rem;min-block-size:44px;padding:0 .3rem;border:0;border-radius:0;background:transparent;box-shadow:none;color:color-mix(in oklab,var(--s29-ink) 78%,transparent);font:inherit;font-size:.95rem;text-decoration:none;cursor:pointer}
-.t6-one .t6-word:hover{color:var(--s29-accent-text,var(--s29-brand-gold))}
-.t6-one .t6-word:focus-visible{outline:2px solid var(--s29-accent-text,var(--s29-brand-gold));outline-offset:2px}
-.t6-one .t6-word[aria-pressed="true"],.t6-one .t6-word[aria-checked="true"]{color:var(--s29-accent-text,var(--s29-brand-gold));box-shadow:inset 0 -2px 0 var(--s29-brand-gold)}
+.t6-one .t6-word:hover{color:var(--r29-gold-ink,var(--s29-brand-gold))}
+.t6-one .t6-word:focus-visible{outline:2px solid var(--r29-gold-ink,var(--s29-brand-gold));outline-offset:2px}
+.t6-one .t6-word[aria-pressed="true"],.t6-one .t6-word[aria-checked="true"]{color:var(--r29-gold-ink,var(--s29-brand-gold));box-shadow:inset 0 -2px 0 var(--s29-brand-gold)}
 .t6-one .t6-mode{border:0;padding:0;border-radius:0}
 .t6-one .t6-mode i{display:none}
 .t6-one .t6-writerlist{gap:0 .6rem}

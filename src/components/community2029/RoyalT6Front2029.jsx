@@ -16,7 +16,8 @@ import Thread6 from "./RoyalT6Thread2029.jsx";
 import { Reply6Context, ReplyHost6 } from "./RoyalT6Reply2029.jsx";
 import { DEFAULT_SPACE, SPACE_PARAM, isSpace, filterUnits } from "../../lib/community/communitySpaces.js";
 import CommunitySpacesBar from "./CommunitySpacesBar.jsx";
-import { SPACES_ON } from "../../lib/community/communitySpacesOpen.js";
+import { SPACES_ON, SPACES_LOOKS } from "../../lib/community/communitySpacesOpen.js";
+import "./communitySpacesLooks.css";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { communityActionsLocked } from "../../lib/publicLaunch2029.js";
 import { publishCommunityMessage } from "../../lib/community/communityArchive.js";
@@ -160,13 +161,15 @@ export default function Front6({ messages, status = "ready", hasMore = false, on
   const openNumber = n => patch(nx => { nx.set("room", "depth"); nx.set("num", String(n)); }, false);
   const setRoom = r => patch(n => { n.set("room", r); n.delete("thread"); });
 
-  return <Reply6Context.Provider value={replyApi}><section className={`r29 rt t4 t6${SPACES_ON ? " t6-one" : ""}`} dir="rtl" lang="he" data-mode={mode} data-room={room} data-community-mode={live ? "stream-live" : "tour6-preview"}>
+  return <Reply6Context.Provider value={replyApi}><section className={`r29 rt t4 t6${SPACES_ON ? " t6-one" : ""}`} dir="rtl" lang="he" data-mode={mode} data-room={room} data-look={SPACES_LOOKS ? params.get("look") || undefined : undefined} data-community-mode={live ? "stream-live" : "tour6-preview"}>
     <header className="t6-masthead">
       <span className="rt-gleam" aria-hidden="true" />
       <p className="rt-seal"><span aria-hidden="true">◆</span> קהילת הרמז <span aria-hidden="true">◆</span></p>
       <h1>{room === "square" || room === "researcher" ? "כיכר החוקרים" : room === "depth" ? "העמקה במחקר" : SPACES_ON && space !== DEFAULT_SPACE ? SPACE_TITLES[space] : "הגילויים של כולנו"}</h1>
     </header>
     {SPACES_ON && room === "front" && <CommunitySpacesBar current={space} fresh={marks.chat.n + marks.remez.n > 0} onChat={() => { leave(); looked(["chat"]); }} />}
+    {SPACES_LOOKS && room === "front" && <p className="cs-looks" role="group" aria-label="חלופות עיצוב (תצוגה מקדימה)"><span>חלופה</span>
+      {[["", "בסיס"], ["a", "א · מגילה"], ["b", "ב · עמודות"], ["c", "ג · פנקס"]].map(([id, name]) => <button key={id} type="button" className="t6-word" aria-pressed={(params.get("look") || "") === id} onClick={() => patch(n => (id ? n.set("look", id) : n.delete("look")))}>{name}</button>)}</p>}
     <div className="t6-bar">
       {rooms && <nav className="rt-chapters t4-rooms" aria-label="חדרים">
         {ROOMS6.map(([id, label]) => <button key={id} type="button" aria-current={id === room || (id === "square" && room === "researcher") ? "true" : undefined} onClick={() => setRoom(id)}>{label}</button>)}
