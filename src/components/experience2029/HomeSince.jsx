@@ -1,6 +1,6 @@
 // "עדכונים אחרונים" of the Home (ZURIEL 28.12.2026): what is new since the last visit, on one golden thread of time and with no boxes.
 // The rows are the shared ones (postLatestModels2029 over the one feed of the frame); the rules are lib/homeSince.js. "פתח עוד" still opens the whole list.
-import React, { useContext, useEffect, useMemo, useState } from "react";
+import React, { Suspense, lazy, useContext, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { SystemFeedContext2029 } from "./systemFeedContext2029.js";
 import { awakeOf, followedAs, groupNews, homeNews, keepVisit, kindName, kindWords, plain, readVisit, writerOf } from "../../lib/homeSince.js";
@@ -15,6 +15,7 @@ import "./homeSince.css";
 const ago = at => recordTimeLabel(new Date(at).toISOString(), "relative");
 const he = n => Number(n).toLocaleString("he-IL");
 const FOLLOWS_WAIT = 1500;
+const KnowledgeFollow = lazy(() => import("./KnowledgeFollow2029.jsx"));
 // A book stands in the cover its registration carries (product.cover). Until the registration of the first book carries it, its cover is read from the
 // book room here; this line goes when it does. A book without a cover is told in words alone.
 const COVERS = { "book:ahavat-torah": new URL("../books2029/royal/promo/art/cover.webp", import.meta.url).href };
@@ -114,13 +115,16 @@ function News({ models: every, pictures, loading: reading, leadMedia, userId, hi
   const failed = updates?.error || updates?.siteUpdateSources?.error;
   // What the thread already tells is not told again in the open list.
   const told = new Set(news ? [lead, beyond, ...[...news.lines, ...news.earlier].flatMap(line => line.items), ...news.before].filter(Boolean).map(x => x.model.id) : []), rest = news ? models.filter(model => !told.has(model.id)).map(plain).sort((a, b) => Date.parse(b.at) - Date.parse(a.at)) : [];
+  // One offer in the whole section: the number that woke up in reality, where it is told. Whoever follows it already is not asked again.
+  const offer = hidden || !news ? null : [beyond, lead].find(x => x?.proof && !x.follow);
   const Big = ({ x, name, cover = x.model.cover || COVERS[x.model.id] }) => <div className={name} data-home-update-lead={x === lead ? x.model.id : undefined} data-home-update-item={x.model.id} data-mine={x.follow ? "" : undefined}>
     <Go x={x} updates={updates}>
       {cover ? <span className="hs337-pic is-book" aria-hidden="true"><img src={cover} alt="" width="420" height="567" loading="eager" fetchPriority="high" decoding="async" /><b>{x.model.title.split(" ").map(word => <i key={word}>{word}</i>)}</b></span> : x.model.thumb && leadMedia ? <span className="hs337-pic">{leadMedia(x.model)}</span> : null}
       <span><small>{kindWords(x.kind)}{by(x)} · <time dateTime={x.at}>{ago(x.at)}</time></small><strong>{x.model.title}</strong><Why x={x} /></span></Go>
+    {x === offer ? <div className="hs337-follow"><Suspense fallback={null}><KnowledgeFollow topic={`number:${x.proof.n}`} name={`המספר ${x.proof.n}`} /></Suspense></div> : null}
   </div>;
   const lines = list => list.map(line => line.items.length === 1 ? <Row key={line.kind} x={line.items[0]} updates={updates} /> : <Together key={line.kind} line={line} updates={updates} />);
-  return <section className="hs337" aria-labelledby="hs337-title" aria-busy={loading} data-home-top-updates="live" data-news={news?.mode}>
+  return <section className="hs337" aria-labelledby="hs337-title" aria-busy={loading} data-home-top-updates="live" data-living-front="true" data-news={news?.mode}>
     <h2 id="hs337-title">עדכונים אחרונים</h2>
     {loading ? <WaitingLine className="hs337-said">בודק מה התחדש מאז הביקור האחרון…</WaitingLine>
       : <p className="hs337-said" role="status">{failed ? every.length ? "חלק מהעדכונים לא נטענו כרגע." : "העדכונים לא נטענו כרגע." : lead ? <Said news={news} /> : "אין כרגע עדכונים זמינים."}</p>}
