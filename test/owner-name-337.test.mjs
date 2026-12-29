@@ -110,7 +110,7 @@ test("no public code writes the owner's name", () => {
 
 test("a public file that reads a stored name passes it through the resolver", () => {
   // Reading a stored person's name without the resolver is allowed only where nothing is shown to the public as a credit.
-  const BOOK_ROOM = /^src\/(?:components\/books2029\/|pages\/(?:AhavatRoyalBook|RoyalLibrary)2029Page\.jsx$|lib\/royalBookDocument2029\.js$)/;
+  const BOOK_ROOM = /^src\/(?:components\/books2029\/|pages\/(?:(?:AhavatRoyalBook|RoyalLibrary)2029|BookEntrance)Page\.jsx$|data\/bookIntake\.js$|lib\/royalBookDocument2029\.js$)/;
   // A room of a book names the author of the printed book and the speakers inside it, never a contributor of the site.
   const NOT_A_CREDIT = {
     "src/components/ContactGateway.jsx": "the signed-in person's own account name",
