@@ -57,6 +57,7 @@ on:
       - 'test/journeys-studio-2029.test.mjs'
       - 'test/journeys-pick-2029.test.mjs'
       - 'test/journeys-path-2029.test.mjs'
+      - 'test/journeys-studio-fork-337.test.mjs'
       - 'test/helpers/journeysSnapshotSources2029.mjs'
       - '.github/workflows/research-sync-gate.yml'
   workflow_dispatch:
@@ -114,7 +115,7 @@ jobs:
       - name: Mounted React provider / principal boundary
         run: node --test scripts/test-research-sync-provider.mjs
       - name: Branching a research path with the real provider - what waits is saved first, a retry makes no second branch, and nothing crosses accounts
-        run: node --test src/lib/research/researchPathContinuity.test.js test/research-path-branch-337.test.mjs
+        run: node --test src/lib/research/researchPathContinuity.test.js test/research-path-branch-337.test.mjs test/journeys-studio-fork-337.test.mjs
       - name: Saved, and added to the research, are said only on the server's receipt
         run: node --test test/personal-save-indicator-2029.test.mjs test/research-add-receipt-337.test.mjs
 
