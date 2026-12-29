@@ -14,7 +14,7 @@ const LIGHT = Object.freeze({ dark: "night", light: "day", parchment: "parchment
 const themeOf = el => LIGHT[el.closest("[data-frame-theme-preset]")?.dataset.frameThemePreset] || "night";
 const quiet = read => Promise.resolve().then(read).catch(() => null);
 
-export default function ActivityHall2029({ hours, latest, sections, bots, onClose }) {
+export default function ActivityHall2029({ hours, latest, sections, bots, exact = false, onClose }) {
   const stage = useRef(null), canvas = useRef(null), hall = useRef(null), marks = useRef([]), names = useRef(null);
   const [data, setData] = useState(null), [phase, setPhase] = useState("read"), [station, setStation] = useState("site"), [win, setWin] = useState(hours), [card, setCard] = useState(null);
   const given = useRef({ latest, sections, bots });
@@ -69,10 +69,10 @@ export default function ActivityHall2029({ hours, latest, sections, bots, onClos
   const ready = phase === "ready", tell = useRef(() => {});
   tell.current = (kind, i) => {
     if (!kind) { setCard(null); hall.current?.focus(); return; }
-    const [title, line, href] = hallWords(data, win, kind, i, kind === "candle" ? hall.current?.candle(i)?.item : null);
+    const [title, line, href] = hallWords(data, win, kind, i, kind === "candle" ? hall.current?.candle(i)?.item : null, exact);
     setCard({ title, line, href, id: `${kind}:${i}` }); hall.current?.focus(kind, i);
   };
-  const labels = ready ? hallLabels(data, win, station) : [];
+  const labels = ready ? hallLabels(data, win, station, exact) : [];
   useEffect(() => { if (ready) hall.current.setWindow(win); }, [ready, win]);
   useEffect(() => { if (ready) { hall.current.go(station); hall.current.focus(); } }, [ready, station]);
   useEffect(() => {

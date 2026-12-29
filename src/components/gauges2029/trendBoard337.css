@@ -1,0 +1,46 @@
+/* The trend board of /stats (337, 29.12.2026). No box: ten threads of light on the ground of the page. Every colour is a role of the palette; the heights are kept from the first frame. */
+.tb{--tb-thread:color-mix(in oklab,var(--s29-brand-sapphire) 70%,var(--s29-accent-text));margin-block:4px 32px;color:var(--s29-ink)}
+.tb h2{margin:0 0 14px;font-size:clamp(26px,3.6vw,38px);line-height:1.2}
+.stats29 .tb :is(h3,h4){margin:0;color:var(--s29-ink)}
+.tb :is(button,a){font:inherit;color:inherit}
+.tb button{padding:0;border:0;background:none;cursor:pointer}
+.tb-lanes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 28px;block-size:178px}
+.tb-lane h3{font-size:16px;line-height:26px;font-weight:650;padding-block-end:4px;background:linear-gradient(to left,var(--tb-line,var(--tb-thread)),transparent) bottom/100% 2px no-repeat}
+.tb-lane:is(.is-up,.is-odd){--tb-line:var(--st-gold)}
+.tb-lane ul{list-style:none;margin:0;padding:0}
+.tb-lane :is(button,a,li>span){display:flex;align-items:center;min-block-size:44px;font-size:19px;line-height:1.2;font-weight:650;text-align:start;text-decoration:none}
+.tb-lane :is(button,a):hover{text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--st-gold)}
+.tb-lane p{margin:10px 0 0;font-size:15px;line-height:1.5;color:var(--s29-muted)}
+.tb-how{margin:14px 0 8px;min-block-size:24px;font-size:15px;line-height:24px;color:var(--s29-muted)}
+.tb-body{display:grid;grid-template-columns:minmax(0,1fr)}
+.tb-rooms{list-style:none;margin:0;padding:0}
+.tb-room{display:grid;grid-template-columns:minmax(7.4em,26%) 1fr 5.2em;column-gap:14px;align-items:center;inline-size:100%;min-block-size:68px;text-align:start}
+.tb-rooms>li+li>.tb-room{background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--tb-thread) 55%,transparent) 20% 80%,transparent) top/100% 1px no-repeat}
+.tb-room b{font-size:18px;line-height:24px;font-weight:650}
+.tb-room:hover b,.tb-room[aria-expanded=true] b{text-decoration:underline;text-decoration-color:var(--st-gold);text-decoration-thickness:2px;text-underline-offset:6px}
+.tb-room small{grid-column:1/-1;min-block-size:20px;font-size:14px;line-height:20px;color:var(--s29-muted);font-variant-numeric:tabular-nums}
+.tb-room small strong{color:var(--s29-ink);font-weight:650}
+.tb-dir{font-size:15px;line-height:20px;font-weight:600;white-space:nowrap}
+.tb-dir em{font-style:normal;font-size:12px}
+.tb-room.is-up em{color:var(--st-gold)}.tb-room.is-down em{color:var(--s29-accent-text)}
+/* The thread is read from right to left like the page: the average week in the middle, a rise toward the left end. */
+.tb-thread{position:relative;display:block;block-size:20px;background:linear-gradient(var(--tb-thread),var(--tb-thread)) center/100% 1px no-repeat,linear-gradient(var(--s29-ink),var(--s29-ink)) center/1.5px 16px no-repeat}
+.tb-thread s{position:absolute;inset-block-start:8px;block-size:4px;border-radius:2px;inset-inline-start:calc(var(--from)*100%);inline-size:calc(var(--len)*100%);background:var(--tb-lit,var(--tb-thread))}
+.tb-thread u{position:absolute;inset-block-start:4px;inline-size:12px;block-size:12px;border-radius:50%;inset-inline-start:calc(var(--at)*100% - 6px);background:var(--tb-lit,var(--s29-accent-text))}
+.tb-room.is-up{--tb-lit:var(--st-gold)}.tb-room.is-up u{box-shadow:0 0 14px color-mix(in srgb,var(--st-gold) 70%,transparent)}
+.tb-depth{padding:6px 0 22px}
+.stats29 .tb-depth h3{font-size:24px;line-height:32px;font-weight:650}
+.stats29 .tb-depth h4,.stats29 .tb-say h4{margin:14px 0 2px;font-size:16px;line-height:24px;font-weight:650}
+.tb-items{display:flex;flex-wrap:wrap;gap:0 22px;list-style:none;margin:0;padding:0}
+.tb-items li{display:inline-flex;align-items:center;gap:8px;max-inline-size:100%}
+.tb-items a{display:inline-flex;align-items:center;min-block-size:44px;min-inline-size:24px;font-size:17px;line-height:1.35;font-weight:600;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--st-gold) 75%,transparent);text-decoration-thickness:1px;text-underline-offset:6px;overflow-wrap:anywhere}
+.tb-items a:hover{text-decoration-thickness:2px}
+.tb-items.is-titles li{inline-size:100%;justify-content:space-between}.tb-items.is-titles a{padding-block:8px}
+.tb-quiet{margin:12px 0 0;max-inline-size:56ch;font-size:16px;line-height:1.55;color:var(--s29-muted)}
+.tb .tb-more,.tb .tb-go{display:inline-flex;align-items:center;min-block-size:44px;font-size:16px;font-weight:600;color:var(--s29-accent-text);text-decoration:underline;text-underline-offset:6px}
+.tb-say{margin-block-start:10px;padding-block:2px 12px;background:radial-gradient(55% 60% at 62% 50%,color-mix(in srgb,var(--s29-brand-sapphire) 26%,transparent),transparent)}
+.stats29 .tb-say h4{color:var(--s29-accent-text)}
+.tb-say p{margin:0;max-inline-size:56ch;font-size:18px;line-height:1.6}
+.tb-say small{display:block;max-inline-size:60ch;margin-block-start:6px;font-size:14px;line-height:1.55;color:var(--s29-muted)}
+@media (min-width:900px){.tb-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:56px}.tb-side{min-inline-size:0}}
+@media (max-width:760px){.tb-lanes{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;block-size:364px}.tb-how{min-block-size:72px}.tb-room{grid-template-columns:7.2em 1fr 4.6em;column-gap:10px}.tb-lane :is(button,a,li>span){font-size:17px}}

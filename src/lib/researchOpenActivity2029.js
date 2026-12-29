@@ -3,6 +3,7 @@
 // Three layers stay apart: ACTIVITY (every public item opened), POPULARITY (the existing 10 events / 5 sessions floor, tier "popular") and
 // MACHINES (served crawler hits). People are never counted and nothing here carries an identity, a time of one open or a private search.
 import { supabase } from "./supabase.js";
+import { decodePublicEntities } from "./presentation/contentTitle.js";
 
 export const OPEN_ACTIVITY_WINDOWS = Object.freeze([["day", "אתמול", "יממה"], ["week", "7 הימים האחרונים", "שבוע"], ["month", "30 הימים האחרונים", "חודש"]]);
 export const OPEN_ACTIVITY_FAMILIES = Object.freeze([["number", "דפי מספר"], ["post", "פוסטים"], ["cipher", "צפנים"], ["topic", "נושאים ותגיות"], ["video", "סרטונים"]]);
@@ -28,7 +29,7 @@ export function openActivityUsable(d) {
 
 const label = (fam, item) => {
   if (fam === "number") return item.n != null ? String(item.n) : "";
-  if (fam === "post" || fam === "cipher") return String(item.title || "").trim();
+  if (fam === "post" || fam === "cipher") return decodePublicEntities(String(item.title || "")).trim(); // old titles are stored with &quot; and the like
   if (fam === "topic") return String(item.label || "").trim();
   return ""; // a video has no public title in this payload: the model numbers it (never an invented name)
 };

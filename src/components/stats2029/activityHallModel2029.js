@@ -12,7 +12,7 @@ export const HALL_STATIONS = Object.freeze([
   ["open", "מה נפתח", "נר לכל דף שנפתח בשבוע האחרון, גם פעם אחת. נר גבוה נפתח יותר פעמים."],
   ["added", "מה נוסף", "אור לכל הודעה בקהילה, ספר לכל פוסט ומגילה לכל צופן חדש."],
   ["crawlers", "סורקים", "גוגל, בינה מלאכותית ורשתות. אלה מכונות ולא אנשים, ולכן הן עומדות מחוץ לחומה ובקנה מידה משלהן."],
-  ["since", "מאז 2015", "הכתר. כל ניצוץ הוא אלף צפיות בדפים."],
+  ["since", "מאז 2015", "הכתר. ככל שנצפו יותר דפים לאורך השנים, יש בו יותר ניצוצות."],
 ]);
 // A section that has a room of its own opens it; the others are only named.
 const ROOMS = Object.freeze({ community: "/community", posts: "/post", home: "/", calculator: "/gematria", els: "/code", world: "/world", videos: "/videos", cipher: "/codes", books: "/books", now: "/now" });
@@ -42,22 +42,25 @@ export function hallModel({ pulses = {}, trends = null, latest = [], open = null
     since: { views: whole(all.at(-1).history?.views_total) } };
 }
 
-const nf = n => Number(n).toLocaleString("he-IL");
+const nf = n => Number(n).toLocaleString("he-IL"), share = (n, all) => `${Math.max(1, Math.round(100 * n / (all || 1)))}%`;
 /** What an object says when it is touched: [title, line, address]. */
-export function hallWords(data, hours, kind, i, item = null) {
+/** `exact`: the counts of entries and openings, for the administrator only (ZURIEL 29.12.2026); everyone else reads a share or a plain fact. */
+export function hallWords(data, hours, kind, i, item = null, exact = true) {
   const w = data.windows[hours], when = HALL_WORDS[hours];
+  if (kind === "section" && !exact) { const all = w.sections.reduce((n, v) => n + v, 0); return [data.sections[i][0], w.sections[i] ? `${share(w.sections[i], all)} מהצפיות ${when}` : `כמעט לא נצפה ${when}`, data.sections[i][1]]; }
+  if (kind === "candle" && item && !exact) return [item[0] === "number" ? `המספר ${item[1]}` : item[1], "נפתח השבוע", item[3]];
   if (kind === "section") return [data.sections[i][0], w.sections[i] ? `${nf(w.sections[i])} צפיות ${when}` : `פחות מ־10 צפיות ${when}`, data.sections[i][1]];
   if (kind === "globe") { const g = data.globes[i]; return [nf(g.n), [g.place === 1 ? "הנחקר ביותר בשבועיים האחרונים" : g.place ? `מקום ${g.place} בין הנחקרים בשבועיים האחרונים` : "", g.words.length ? `חדש: ${g.words.join(", ")}` : ""].filter(Boolean).join(". "), `/number/${g.n}`]; }
   if (kind === "bot") return [data.bots[i], w.bots[i] ? `${nf(w.bots[i])} דפים הוגשו ${when}` : `לא נרשמה סריקה ${when}`, null];
   if (kind === "candle") return item ? [item[0] === "number" ? `המספר ${item[1]}` : item[1], item[2] === 1 ? "נפתח פעם אחת השבוע" : `נפתח ${nf(item[2])} פעמים השבוע`, item[3]] : ["דף באתר", "נפתח השבוע ואינו ברשימה המפורטת", null];
   if (kind === "added") return [`נוסף לאתר ${when}`, [[w.added.community_messages, "הודעות"], [w.added.posts, "פוסטים"], [w.added.codes, "צפנים"]].filter(x => x[0]).map(([n, t]) => `${nf(n)} ${t}`).join(", ") || "עוד לא נוסף דבר", null];
-  return [`${nf(data.since.views)} צפיות מאז 2015`, "כל ניצוץ בכתר הוא אלף צפיות", null];
+  return exact ? [`${nf(data.since.views)} צפיות מאז 2015`, "כל ניצוץ בכתר הוא אלף צפיות", null] : ["מאז 2015", "ככל שנצפו יותר דפים, יש בכתר יותר ניצוצות", null];
 }
 /** The names that float beside the objects of a station; the first ones win a collision. [kind, index, name, figure, station to go to] */
-export function hallLabels(data, hours, station) {
-  const w = data.windows[hours], top = (list, n) => list.map((v, i) => [v, i]).filter(x => x[0]).sort((a, b) => b[0] - a[0]).slice(0, n);
-  if (station === "site") return [["crown", 0, "מאז 2015", nf(data.since.views), "since"], ["added", 0, "מה נוסף", "", "added"], ...(data.globes.length ? [["globes", 0, "מספרים", "", "numbers"]] : []), ...(data.open.all ? [["open", 0, "מה נפתח", nf(data.open.all), "open"]] : []), ["wall", 0, "סורקים", "", "crawlers"], ...top(w.sections, 3).map(([v, i]) => ["section", i, data.sections[i][0], nf(v)])];
-  if (station === "sections") return top(w.sections, 12).map(([v, i]) => ["section", i, data.sections[i][0], nf(v)]);
+export function hallLabels(data, hours, station, exact = true) {
+  const w = data.windows[hours], all = w.sections.reduce((n, v) => n + v, 0), seen = v => (exact ? nf(v) : share(v, all)), top = (list, n) => list.map((v, i) => [v, i]).filter(x => x[0]).sort((a, b) => b[0] - a[0]).slice(0, n);
+  if (station === "site") return [["crown", 0, "מאז 2015", exact ? nf(data.since.views) : "", "since"], ["added", 0, "מה נוסף", "", "added"], ...(data.globes.length ? [["globes", 0, "מספרים", "", "numbers"]] : []), ...(data.open.all ? [["open", 0, "מה נפתח", nf(data.open.all), "open"]] : []), ["wall", 0, "סורקים", "", "crawlers"], ...top(w.sections, 3).map(([v, i]) => ["section", i, data.sections[i][0], seen(v)])];
+  if (station === "sections") return top(w.sections, 12).map(([v, i]) => ["section", i, data.sections[i][0], seen(v)]);
   if (station === "numbers") return data.globes.map((g, i) => ["globe", i, nf(g.n), "", null, (g.place || 9) - g.words.length]).sort((a, b) => a[5] - b[5]).map(x => x.slice(0, 4));
   if (station === "added") return [["added", 0, HALL_WORDS[hours], `${nf(w.added.community_messages)} הודעות`]];
   if (station === "crawlers") return top(w.bots, 12).map(([v, i]) => ["bot", i, data.bots[i], nf(v)]);

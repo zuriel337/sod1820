@@ -30,15 +30,25 @@ function BoardSeat() {
   </div>;
 }
 
+/** The seat of the trends, the first thing on the page (ZURIEL 29.12.2026). Its height is kept, so the gauges below it do not move when it arrives. */
+function TrendSeat({ admin }) {
+  const [round, setRound] = useState(0), [answer, setAnswer] = useState("loading");
+  return <div className="stats29-trend-seat" data-trend-board={answer}>
+    {answer === "loading" ? <div className="stats29-board-wait"><CanonicalProgress compact title="קורא את המגמות" phase="משווה את השבוע לשבועות שלפניו" /></div> : null}
+    {answer === "none" ? <p className="stats29-retry" role="status">המגמות לא נקראו הפעם. <button type="button" className="r29-btn is-quiet" onClick={() => { setAnswer("loading"); setRound(n => n + 1); }}>לנסות שוב</button></p>
+      : <RoyalGaugeSlot2029 key={round} screen="movement" height="auto" admin={admin} Meter={PulseMeter} onState={setAnswer} />}
+  </div>;
+}
+
 /** The gate of the activity hall: its pillars are the sections of the window above it. */
-function HallGate({ sections, hours, latest, onOpen }) {
+function HallGate({ sections, hours, latest, onOpen, admin }) {
   const [open, setOpen] = useState(false), [able] = useState(() => evaluateS4Capability().ok), top = sections.slice(0, 11), max = top[0]?.views || 1;
   if (!top.length || !able) return null;
   // The tallest stands in the middle.
   const row = top.reduce((list, x, i) => (i % 2 ? [...list, x] : [x, ...list]), []);
   return <section className="stats29-hall" aria-labelledby="stats29-hall">
     <h2 id="stats29-hall">היכל הפעילות</h2>
-    {open ? <ErrorBoundary2029 fallback={<p role="status">ההיכל לא נפתח הפעם. כל הנתונים שלו מופיעים בהמשך.</p>}><Suspense fallback={<CanonicalProgress compact title="פותח את היכל הפעילות" phase="טוען את ההיכל" />}><ActivityHall hours={hours} latest={latest} sections={SECTIONS} bots={BOTS} onClose={() => setOpen(false)} /></Suspense></ErrorBoundary2029>
+    {open ? <ErrorBoundary2029 fallback={<p role="status">ההיכל לא נפתח הפעם. כל הנתונים שלו מופיעים בהמשך.</p>}><Suspense fallback={<CanonicalProgress compact title="פותח את היכל הפעילות" phase="טוען את ההיכל" />}><ActivityHall hours={hours} latest={latest} sections={SECTIONS} bots={BOTS} exact={admin} onClose={() => setOpen(false)} /></Suspense></ErrorBoundary2029>
       : <div className="stats29-gate"><div className="stats29-gate-row" aria-hidden="true">{row.map(x => <i key={x.section} style={{ "--k": Math.max(.06, x.views / max) }} />)}</div>
         <p>כל הפעילות באתר כהיכל אחד בתלת־ממד: עמוד לכל מדור, מנורה לכל מספר נחקר, נר לכל דף שנפתח.</p>
         <button type="button" className="r29-btn is-primary" data-hall-open="true" onClick={() => { onOpen(); setOpen(true); }}>להיכנס להיכל</button></div>}
@@ -120,7 +130,7 @@ export default function Stats2029Page() {
       if (live && pulseUsable(d168) && pulseUsable(d720)) {
         // Week against the average week before it where the measurement is old enough; otherwise the server's own halves of the week (never both for one measure).
         const weeks = behaviourTrends(d168, d720), have = new Set(weeks.map(t => t.key));
-        setWeekly({ behaviour: [...weeks, ...halfWeekTrends(d168).filter(t => !have.has(t.key))], added: addedTrends(d168, d720) });
+        setWeekly({ behaviour: [...weeks, ...halfWeekTrends(d168).filter(t => !have.has(t.key))].filter(t => !(d720.moves && (t.key === "compute" || t.key === "els"))) /* the board at the top already says these two */, added: addedTrends(d168, d720) });
       }
       if (live) settle("weekly");
     }, () => { if (live) settle("weekly"); });
@@ -153,10 +163,12 @@ export default function Stats2029Page() {
   const visitorFloor = d?.threshold?.floor_unit === "distinct_visitor";
   const crawlers = d?.crawlers;
   const added = d?.added || {};
-  const sections = (d?.sections || []).filter(x => SECTIONS[x.section]);
+  const behaviour = weekly?.behaviour || [];
+  const sections = (d?.sections || []).filter(x => SECTIONS[x.section]), viewsAll = sections.reduce((n, x) => n + x.views, 0);
   return <Sod2029Shell surface="world" help="stats" introVariant="compact" symbol={<NavigationIcon2029 name="now" />}
     eyebrow="סטטיסטיקה" title="מה קורה בסוד 1820" description="מה נחקר, נקרא ונסרק באתר. נתונים מצרפיים בלבד: פעולות, לא אנשים.">
     <main className="stats29" dir="rtl" data-experience-surface="stats" aria-busy={!open && !state.failed ? "true" : undefined}>
+      <TrendSeat admin={admin} />
       <BoardSeat />
       <div className="stats29-window" role="group" aria-label="טווח הנתונים">
         <span aria-live="polite">{r && !state.loading ? `מוצג: ${r.label}` : shown && state.loading ? "טוען את הטווח…" : ""}</span>
@@ -165,24 +177,24 @@ export default function Stats2029Page() {
       {!open && !state.failed ? <CanonicalProgress compact title="טוען את נתוני האתר" phase={manual ? "קורא את הטווח שנבחר" : "בוחר את הטווח הקצר ביותר שיש בו נתונים מלאים"} /> : null}
       {state.failed ? <p className="stats29-retry" role="status">הנתונים לא נקראו הפעם. <button type="button" className="r29-btn is-quiet" data-stats-retry="true" onClick={() => setRound(n => n + 1)}>לנסות שוב</button></p> : null}
       {d && open ? <>
-        <HallGate sections={sections} hours={r.hours} latest={center.model?.latest} onOpen={want} />
+        <HallGate sections={sections} hours={r.hours} latest={center.model?.latest} onOpen={want} admin={admin} />
         <section className="stats29-block" aria-labelledby="stats29-site">
           <h2 id="stats29-site">האתר במספרים · {r.label}</h2>
           <div className="stats29-grid">
-            <Tile value={human.page_views} label="צפיות בדפים" note="גולשים שסווגו כאנושיים" />
-            <Tile value={unknown.page_views} label="צפיות שלא סווגו" note="ייתכן אדם, ייתכן אוטומציה" />
+            {/* The exact counts of entries are the administrator's (ZURIEL 29.12.2026); everyone reads their trend, at the top and in the weekly list. */}
+            {admin ? <><Tile value={human.page_views} label="צפיות בדפים" note="גולשים שסווגו כאנושיים" /><Tile value={unknown.page_views} label="צפיות שלא סווגו" note="ייתכן אדם, ייתכן אוטומציה" /></> : null}
             <Tile value={human.calculator} label="פעולות במחשבון" note="חישובים, בחירת תוצאות ופתיחת שיטות" />
             <Tile value={human.els_searches} label="חיפושים בצופן התנ״כי" to="/code" />
             <Tile value={crawlers?.served} label="דפים שהוגשו למנועי חיפוש ובינה מלאכותית" note={crawlers?.days > 1 ? `ב־${crawlers.days} הימים האחרונים` : "ביממה האחרונה"} />
           </div>
         </section>
-        {weekly?.behaviour?.length ? <section className="stats29-block" aria-labelledby="stats29-weekly" data-stats-weekly="true">
+        {behaviour.length ? <section className="stats29-block" aria-labelledby="stats29-weekly" data-stats-weekly="true">
           <h2 id="stats29-weekly">מגמה שבועית</h2>
           <p className="stats29-note">כל שורה אומרת מול מה נמדדה. אירועים, לא אנשים; מוצג רק כשבשני הצדדים יש 10 אירועים לפחות. המדידה צעירה, ולכן חלק מהשורות הן חצי שבוע מול החצי שלפניו.</p>
-          <ul className="stats29-trends">{weekly.behaviour.map(t => <li key={t.key}>
+          <ul className="stats29-trends">{behaviour.map(t => <li key={t.key}>
             {t.href ? <Link to={t.href}>{t.label}</Link> : <span>{t.label}</span>}
             <b className={`stats29-trend is-${t.dir}`}>{trendArrow(t.dir)} {t.pct != null ? `${Math.abs(t.pct).toLocaleString("he-IL")}%` : ""}</b>
-            <small>{pulseCount(t.recent)} {t.basis === "halves" ? "בחצי השבוע האחרון" : "השבוע"} · {pulseCount(t.earlier)} {t.basis === "halves" ? "בחצי השבוע שלפניו" : "בשבוע ממוצע קודם"}</small>
+            <small>{admin ? <>{pulseCount(t.recent)} {t.basis === "halves" ? "בחצי השבוע האחרון" : "השבוע"} · {pulseCount(t.earlier)} {t.basis === "halves" ? "בחצי השבוע שלפניו" : "בשבוע ממוצע קודם"}</> : t.basis === "halves" ? "חצי השבוע האחרון מול החצי שלפניו" : "השבוע מול שבוע ממוצע קודם"}</small>
             <span className="stats29-pair" aria-hidden="true"><i style={{ "--k": t.recent / Math.max(t.recent, t.earlier) }} /><i style={{ "--k": t.earlier / Math.max(t.recent, t.earlier) }} /></span>
           </li>)}</ul>
         </section> : null}
@@ -195,7 +207,7 @@ export default function Stats2029Page() {
         </section> : null}
         {sections.length ? <section className="stats29-block" aria-labelledby="stats29-sections">
           <Fold id="stats29-sections" title="פעילות לפי מדורים" hint={sections.slice(0, 3).map(x => SECTIONS[x.section]).join(", ")}>
-          <ol className="stats29-bars">{sections.map(x => <li key={x.section}><span>{SECTIONS[x.section]}</span><i style={{ "--k": Math.max(.02, x.views / sections[0].views) }} /><small>{pulseCount(x.views)}</small></li>)}</ol>
+          <ol className="stats29-bars">{sections.map(x => <li key={x.section}><span>{SECTIONS[x.section]}</span><i style={{ "--k": Math.max(.02, x.views / sections[0].views) }} /><small>{admin ? pulseCount(x.views) : `${Math.max(1, Math.round(100 * x.views / viewsAll))}%`}</small></li>)}</ol>
           </Fold>
         </section> : null}
         <section className="stats29-block" aria-labelledby="stats29-discoveries" data-stats-discoveries="true">
@@ -233,10 +245,10 @@ export default function Stats2029Page() {
         {d.history?.views_total ? <section className="stats29-block stats29-since" aria-labelledby="stats29-since">
           <h2 id="stats29-since">הנתונים המצטברים מאז 2015</h2>
           <div className="stats29-grid">
-            <Tile value={d.history.views_total} label="צפיות בדפים מאז תחילת המדידה" note="משני מקורות מדידה לאורך השנים, בלי ספירה כפולה" />
+            {admin ? <Tile value={d.history.views_total} label="צפיות בדפים מאז תחילת המדידה" note="משני מקורות מדידה לאורך השנים, בלי ספירה כפולה" /> : null}
             <Tile value={d.history.gematria_total} label="חישובי גימטריה שנרשמו" to="/gematria" />
             {/* One count of number-page opens, whatever address or site generation served them (ZURIEL 29.11.2026). */}
-            <Tile value={d.history.number_views_total} label="פתיחות של דפי מספר" note="כל דפי המספר, בלי ספירה כפולה" />
+            {admin ? <Tile value={d.history.number_views_total} label="פתיחות של דפי מספר" note="כל דפי המספר, בלי ספירה כפולה" /> : null}
           </div>
           {!visitorFloor && d.history.top_values?.length ? <><h3>{d.history.combined ? "הערכים שחושבו הכי הרבה מאז תחילת המדידה" : "הערכים שחושבו הכי הרבה (יוני עד נובמבר 2026)"}</h3>{(() => { const levels = pulseLevels2029(d.history.top_values, x => x.count); return <ol className="stats29-chips">{d.history.top_values.map(x => <li key={x.n}><Link to={"/number/" + x.n}><b>{x.n.toLocaleString("he-IL")}</b><PulseMeter level={levels.get(x)} count={x.count} unit="חישובים" admin={admin} /></Link></li>)}</ol>; })()}</> : null}
         </section> : null}

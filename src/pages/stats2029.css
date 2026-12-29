@@ -108,3 +108,8 @@ a.stats29-tile:hover span{text-decoration:underline;text-underline-offset:4px}
 @media (min-width:900px){.stats29-trends{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 36px}}
 @media (prefers-reduced-motion:reduce){.stats29-fold>summary::after{transition:none}}
 .stats29-writers-wait{block-size:61px} /* the closed line of the writers, while the discoveries are on their way */
+/* The seat of the trends (337, 29.12.2026): the measured height of the board, kept from the first frame and also when it did not answer. */
+.stats29-trend-seat{position:relative;min-block-size:966px;margin-block-end:28px}
+@media (max-width:760px){.stats29-trend-seat{min-block-size:1186px}}
+@media (max-width:350px){.stats29-trend-seat{min-block-size:1230px}}
+.stats29-trend-seat>[data-gauge-slot]>.tb{inline-size:100%}

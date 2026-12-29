@@ -17,6 +17,14 @@ export function weeklyTrend(recent, earlier, { minEarlier = TREND_MIN_EARLIER } 
   return { recent, earlier, dir: diff > 0 ? "up" : diff < 0 ? "down" : "flat", pct: earlier >= minEarlier ? Math.round(diff / earlier * 100) : null };
 }
 
+/** One visitor never makes a trend (ZURIEL 29.12.2026). A server that checked says a direction for each measure (`moves`), and only when it holds without any one visitor.
+ *  Unnamed, or another direction than the figures: no trend. A server that does not check yet answers without `moves`, and the trend stays as it was. */
+export function checkedTrend(trend, moves, key) {
+  if (!trend || !moves || typeof moves !== "object") return trend;
+  const dir = moves[key];
+  return dir === "flat" ? { ...trend, dir } : dir && dir === trend.dir ? trend : null;
+}
+
 export const trendArrow = dir => dir === "up" ? "↑" : dir === "down" ? "↓" : "→";
 
 /** "↑ 25%", "↓ 10%", "ללא שינוי", or, when the earlier week is too small for a percentage, "↑ 3 מול 1". */
@@ -55,7 +63,8 @@ export function behaviourTrends(d168, d720, { requireMatchingTotals = false } = 
       || d720.totals?.human?.[spec.totalKey] !== total)) continue;
     const earlier = Math.round(prior / weeks);
     if (recent < floor || prior < floor || !(earlier >= floor)) continue;
-    out.push({ key: spec.key, label: spec.label, href: spec.href || null, basis: "average", ...weeklyTrend(recent, earlier, { minEarlier: floor }) });
+    const trend = checkedTrend(weeklyTrend(recent, earlier, { minEarlier: floor }), d720.moves, spec.totalKey || spec.key);
+    if (trend) out.push({ key: spec.key, label: spec.label, href: spec.href || null, basis: "average", ...trend });
   }
   return out;
 }
@@ -71,7 +80,8 @@ export function halfWeekTrends(d168) {
   for (const item of Array.isArray(d168.trend) ? d168.trend : []) {
     if (item?.surface !== "activity_2029" || !HALF_LABEL[item.event_type] || !whole(item.recent) || !whole(item.earlier)) continue;
     if (item.recent < floor || item.earlier < floor) continue;
-    out.push({ key: item.event_type, label: HALF_LABEL[item.event_type], href: item.event_type === "compute" ? "/gematria" : null, basis: "halves", ...weeklyTrend(item.recent, item.earlier, { minEarlier: floor }) });
+    const trend = checkedTrend(weeklyTrend(item.recent, item.earlier, { minEarlier: floor }), d168.moves, item.event_type === "compute" ? "computes" : item.event_type);
+    if (trend) out.push({ key: item.event_type, label: HALF_LABEL[item.event_type], href: item.event_type === "compute" ? "/gematria" : null, basis: "halves", ...trend });
   }
   return out;
 }

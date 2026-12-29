@@ -41,6 +41,11 @@ export const gaugeReaders2029 = Object.freeze({
   pulse: () => readResearchPulse(168),
   today: () => readResearchPulse(24),
   trends: () => readResearchPulse(TREND_HOURS),
+  /** The rooms of the palace: the week against the weeks before it. Both answers are shared with the page, and the comparison is loaded only for the board that draws it. */
+  board: async () => {
+    const [{ trendBoard }, week, month] = await Promise.all([import("../../lib/trendBoard337.js"), readResearchPulse(168), readResearchPulse(720)]), board = trendBoard(week, month);
+    return board && { board, week };
+  },
   words: () => latestWords(),
   ciphers: () => publishedCiphers(),
   findings: ({ scope, value }) => readFindings(scope, scope === "all" ? null : value).then(findingsModel),

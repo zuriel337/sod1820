@@ -13,7 +13,7 @@ const listOf = value => Array.isArray(value) ? value : [];
 function numberItems(d, value) {
   const items = [];
   const self = value ? listOf(d.numbers).find(x => x.n === Number(value)) : null;
-  if (self) items.push({ key: "self", b: pulseCount(self.events), s: `פתיחות של ${Number(value).toLocaleString("he-IL")}` });
+  if (self) items.push({ key: "self", b: Number(value).toLocaleString("he-IL"), s: "נפתח לאחרונה" }); // never how many times: the exact count is the administrator's (ZURIEL 29.12.2026)
   const computed = value ? listOf(d.computed).find(x => x.n === Number(value)) : null;
   if (computed) items.push({ key: "computed", b: pulseCount(computed.events), s: "חישובים של הערך" });
   const ever = value ? listOf(d.history?.top_values).find(x => x.n === Number(value)) : null;
@@ -31,8 +31,6 @@ function elsItems(d) {
   if (pulseCount(searches)) items.push({ key: "s", b: pulseCount(searches), s: "חיפושים בצופן" });
   if (pulseCount(d.publications?.public_ciphers)) items.push({ key: "c", b: pulseCount(d.publications.public_ciphers), s: "צפנים שפורסמו", to: "/codes" });
   if (pulseCount(d.added?.codes)) items.push({ key: "a", b: pulseCount(d.added.codes), s: "צפנים חדשים" });
-  const view = listOf(d.sections).find(x => x.section === "els");
-  if (view) items.push({ key: "v", b: pulseCount(view.views), s: "צפיות במדור" });
   return items;
 }
 // Calculators (ZURIEL 21.11.2026: above the calculator row): values calculated now, values the old site calculated
