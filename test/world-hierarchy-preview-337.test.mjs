@@ -111,3 +111,12 @@ test("an older authorized document still opens by id, even outside the four stre
   assert.match(html, /number-material.*number=14/);
   assert.doesNotMatch(html, /number-material.*number=207/);
 });
+
+test("the same document opened via its image and text has distinct return controls", async () => {
+  const html = await render("story&item=d1", { ...realm, docs: [{ ...realm.docs[0], url: "/example.webp" }] });
+  assert.match(html, /data-world-return-anchor/);
+  const sameDocument = html.match(/<a [^>]*href="\/reality#doc=d1"[^>]*>/g);
+  assert.equal(sameDocument.length, 2);
+  const controls = sameDocument.map(a => a.match(/data-world-return-control="([^"]+)"/)?.[1] || "/reality#doc=d1");
+  assert.notEqual(controls[0], controls[1]);
+});

@@ -200,14 +200,17 @@ function Reading({ order, realm, item, record }) {
   const storyLink = here("story", { item: active.id });
   return <div className="wo29-reading">
     <div className="wo29-main">
-      {story && active.url && <Door className="wo29-original" to={docHref(active)} aria-label={"פתיחת התיעוד · " + title}>
+      {/* Both openings have the same destination. History must restore the one actually used. */}
+      {story && active.url && <Door className="wo29-original" to={docHref(active)}
+        data-world-return-control={"record-image:" + active.id} aria-label={"פתיחת התיעוד · " + title}>
         <img src={galThumb({ thumb_url: active.thumbUrl, image_url: active.url }, 640)} alt="" decoding="async" />
       </Door>}
       <div>
         {!story && numeric && <span className="r29-medal wo29-number" data-long={String(value).length > 5 || undefined}><bdi>{value}</bdi></span>}
         <h3>{title}</h3>
         {documents ? <DocumentDate doc={active} /> : <span>{imageCount(active.count)} בנושא</span>}
-        <Door className="wo29-primary" to={documents ? docHref(active) : topicHref(active)}>{documents ? "לתיעוד המקורי" : "לקריאת הנושא"} ←</Door>
+        <Door className="wo29-primary" to={documents ? docHref(active) : topicHref(active)}
+          data-world-return-control={documents ? "record-text:" + active.id : undefined}>{documents ? "לתיעוד המקורי" : "לקריאת הנושא"} ←</Door>
         {story && numeric && <Link className="wo29-next" to={here("lens", { record: active.id })}>להעמקה במספר <bdi>{value}</bdi> ←</Link>}
         {fromRecord && <Link to={storyLink}>חזרה לתיעוד בזרם</Link>}
       </div>
@@ -255,7 +258,7 @@ export function WorldOrder({ realm, index, loading, error }) {
     return () => { cancelAnimationFrame(frame); release?.(); };
   }, [location.key, location.hash, location.state]);
   return <section className="r29 tr29 wo29" data-order={order} id="world-order" ref={node}
-    data-world-return-pending={busy || undefined} dir="rtl" aria-label={title}>
+    data-world-return-anchor="" data-world-return-pending={busy || undefined} dir="rtl" aria-label={title}>
     {!root && <nav className="wo29-trail" aria-label="מיקום בענפי העולם">
       <Link to={here("branches")}>ענפי הידע</Link>
       {!path && <><span aria-hidden="true">←</span>
@@ -269,7 +272,8 @@ export function WorldOrder({ realm, index, loading, error }) {
       {path ? <Branch path={path[0]} loading={loading} error={error} index={index} realm={realm} params={params} order="branches" />
         : <Reading realm={realm} order={order} item={params.get("item")} record={record} />}
       <nav className="wo29-crossing wo29-line" aria-label="מעבר בין ענפי הידע">
-        {paths.map(([key, name]) => <Link key={key} to={here("branches", { path: key })} aria-current={path?.[0] === key ? "page" : undefined}>{name}</Link>)}
+        {paths.map(([key, name]) => <Link key={key} to={here("branches", { path: key })}
+          data-world-return-control={"branch-footer:" + key} aria-current={path?.[0] === key ? "page" : undefined}>{name}</Link>)}
       </nav>
     </>}
     <nav className="wo29-line" aria-label="המשך בעולם">

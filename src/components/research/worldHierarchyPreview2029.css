@@ -225,6 +225,9 @@
   /* Keep the first topic choices clear of the fixed mobile navigation. */
   .wo29[data-order="lens"] .wo29-number.r29-medal { margin-block: 4px 12px; }
   .wo29[data-order="lens"] .wo29-reading { row-gap: 12px; }
+  .wo29 .wo29-list:not(.wo29-pairs) li { padding-block: 14px; }
+  .wo29 .wo29-people li { padding-block: 5px; }
+  .wo29 > .wo29-highlights .wo29-feature img { height: clamp(200px, 34svh, 350px); }
   .wo29 .wo29-interior .wo29-highlights::before {
     width: min(94%, 410px);
     height: 24px;
@@ -235,6 +238,8 @@
   .wo29 .wo29-interior .wo29-highlights { margin-top: 0; }
 }
 @media (min-width: 780px) {
+  .wo29[data-order="lens"] .wo29-crossing { margin-block: 18px 4px; padding-block: 8px; }
+  .wo29 > .wo29-highlights .wo29-feature img { height: clamp(200px, 26svh, 300px); }
   .wo29 .wo29-interior { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 6%; }
   .wo29 .wo29-interior .wo29-highlights {
     border-inline-start: 1px solid var(--wo-hair);
