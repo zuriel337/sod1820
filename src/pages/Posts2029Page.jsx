@@ -25,6 +25,7 @@ import AdSlot from "../components/AdSlot.jsx";
 import { publicCreditName } from "../lib/publicIdentity.js";
 import WaitingLine from "../components/WaitingLine.jsx";
 const DimensionFiveEntrance = React.lazy(() => import("../components/experience2029/DimensionFiveEntrance.jsx"));
+const DimensionFiveDemo = React.lazy(() => import("../components/experience2029/DimensionFiveDemo.jsx")); // private preview only
 // The actual messages participate in intrinsic sizing. Only the active message
 // is exposed/focusable; no fixed height, clipped copy or withheld Post content.
 function SeriesReadingNotice2029({ pending, failed, pendingText, failureText, readyText, retryLabel, onRetry }) {
@@ -542,7 +543,7 @@ function PostsCatalogPage2029({ taxonomyScope = null, onSearchParams = null, ver
       </header>
 
       {scope.kind === "series" && scope.key === "dimension-five" && page === 1 && !search ? <div className="sod29-dimension-five-place">
-        <React.Suspense fallback={null}><DimensionFiveEntrance /></React.Suspense></div> : null}
+        <React.Suspense fallback={null}>{searchParams.get("demo") ? <DimensionFiveDemo /> : <><p style={{ textAlign: "center", margin: "0 0 12px" }}><Link to="/2029/posts?series=dimension-five&demo=1">הדגמת עדכון אוטומטי, צעד אחר צעד</Link></p><DimensionFiveEntrance /></>}</React.Suspense></div> : null}
 
       {lectureCatalog && page === 1 && !search ? <LectureFacetedCatalogue2029 scope={scope} onFilterChange={setLectureFiltering} /> : null}
 
