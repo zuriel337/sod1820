@@ -362,7 +362,7 @@ function BooksEntry2029() {
   const { isAdmin, loading } = useAuth(), { slug } = useParams();
   if (!isAdmin || !slug || slug === "ahavat-torah") return <Locked flag="lock_books" homeHref="/2029"><RoyalBooks2029Page /></Locked>;
   if (PUBLIC_READING_RELEASE && (!isAdmin || loading || slug === "ahavat-torah")) return <Locked flag="lock_books" homeHref="/2029"><PublicLibraryContinuity2029Page kind="books" /></Locked>;
-  return <Locked flag="lock_books" requireFlag allowAdminView homeHref="/2029"><Books2029Page /></Locked>;
+  return <Locked flag="lock_books" requireFlag allowAdminView homeHref="/2029"><RoyalBooks2029Page desk={<Books2029Page />} /></Locked>;
 }
 
 function ElsAddressAlias2029() {
