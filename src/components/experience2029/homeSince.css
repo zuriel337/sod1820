@@ -1,5 +1,5 @@
 /* The latest updates of the Home: open on the ground of the room, hung on one golden thread that runs from now back to the last visit. No boxes. */
-.hs337{--hs-high:748px;--hs-gold:var(--q-key,var(--s29-brand-gold));--hs-ink:var(--q-fg,var(--s29-text));--hs-soft:var(--q-soft,var(--s29-text-muted));
+.hs337{--hs-high:1090px;--hs-gold:var(--q-key,var(--s29-brand-gold));--hs-ink:var(--q-fg,var(--s29-text));--hs-soft:var(--q-soft,var(--s29-text-muted));
  display:flex;flex-direction:column;box-sizing:border-box;min-block-size:var(--hs-high);padding:16px 6px 8px;text-align:start;color:var(--hs-ink)}
 .hs337:not([aria-busy=true]):not(:has(.hs337-lead)){min-block-size:0}
 .hs337[aria-busy=true]{block-size:var(--hs-high);overflow:hidden}
@@ -28,8 +28,19 @@
 .hs337-path [data-home-update-item] small{white-space:normal}
 .hs337-path .hs337-lead small{white-space:normal;color:var(--hs-gold)}
 .hs337-path .hs337-lead strong{-webkit-line-clamp:5;margin-block-start:4px;font-size:clamp(18px,2.9vw,27px);line-height:1.32;font-weight:600;text-wrap:pretty}
-/* The discovery beyond the follows: a smaller light of its own, so it is met and does not compete with what leads. */
-.hs337-path h3{margin:0 0 6px;font-size:14px;line-height:1.4;font-weight:600;color:var(--hs-gold)}
+/* The newest Post is met first: its picture across the thread on a phone, beside its name where there is room. */
+.hs337-lead .hs337-why{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+@media (max-width:699px){
+ .hs337-path .hs337-lead:not(.hs337-beyond) a{grid-template-columns:minmax(0,1fr);gap:10px}
+ .hs337-lead:not(.hs337-beyond) .hs337-pic{inline-size:100%;block-size:178px}
+ .hs337-lead:not(.hs337-beyond) .hs337-pic img{inline-size:100%;block-size:178px;object-fit:cover;object-position:50% 25%}
+ .hs337-path .hs337-lead:not(.hs337-beyond) strong{font-size:21px;-webkit-line-clamp:3}
+}
+.hs337-path ul:not(.hs337-rooms):not(.hs337-all) > [data-home-update-item] strong{-webkit-line-clamp:2}
+.hs337-path .is-held{min-block-size:52px}
+.hs337-path .is-held::before{content:none}
+/* The newest unit: a smaller light of its own, so it is met and does not compete with the Post. */
+.hs337-path h3{margin:12px 0 4px;font-size:14px;line-height:1.4;font-weight:600;color:var(--hs-gold)}
 .hs337-path .hs337-beyond{min-block-size:96px;margin-block-end:4px}
 .hs337-path .hs337-beyond::before{inset-inline-start:-29px;inline-size:12px;block-size:12px;background:var(--q-base,var(--s29-surface));box-shadow:0 0 0 2px var(--hs-gold),0 0 14px 2px color-mix(in srgb,var(--hs-gold) 40%,transparent)}
 .hs337-path .hs337-beyond a{min-block-size:88px;padding:0 0 6px;gap:14px}
@@ -40,12 +51,9 @@
 /* The one follow: a quiet check on the open ground, with its place held before it loads. */
 .hs337-follow{min-block-size:44px;margin-block-end:2px}
 .hs337-path .hs337-follow .r29-check{display:inline-flex;gap:10px;inline-size:auto;min-block-size:44px;padding:0 2px;font-size:15px;line-height:1.35;text-align:start;color:var(--hs-ink)}
-/* A book is met standing, in its own cover. */
-.hs337-pic.is-book{inline-size:auto;block-size:auto;filter:drop-shadow(0 14px 16px rgb(0 0 0/.42))}
-.hs337-pic.is-book .hs337-cover{display:block;overflow:hidden;inline-size:clamp(108px,30vw,148px);aspect-ratio:420/567;border-radius:3px;background:var(--s29-surface) center/100% 100% no-repeat}
-.hs337-pic.is-book img{display:block;inline-size:100%;block-size:100%}
-.hs337-pic.is-book b{position:absolute;inset:0;display:grid;place-content:center;padding-inline-end:4%;text-align:center;font:800 clamp(18px,5vw,25px)/1.16 var(--s29-font-ui);color:color-mix(in srgb,var(--s29-brand-gold) 60%,white);color:oklch(from var(--s29-brand-gold) .86 .12 h);text-shadow:0 1px 0 rgb(0 0 0/.7),0 2px 5px rgb(0 0 0/.6)}
-.hs337-pic.is-book i{font-style:normal}
+/* A book keeps its cover, small, beside its line. */
+.hs337-path a.has-cover{grid-template-columns:auto minmax(0,1fr);column-gap:12px}
+.hs337-path .hs337-cover{grid-row:1/span 2;inline-size:36px;block-size:49px;border-radius:2px;filter:drop-shadow(0 4px 6px rgb(0 0 0/.4))}
 /* The picture whole, with light behind it instead of a frame. */
 .hs337-pic{position:relative;display:grid;place-items:center;inline-size:clamp(116px,34vw,236px);block-size:clamp(116px,18vw,132px);isolation:isolate}
 .hs337-pic::before{content:"";position:absolute;z-index:-1;inset:-14px;background:radial-gradient(closest-side,color-mix(in srgb,var(--q-glow,var(--s29-brand-gold)) 70%,transparent),transparent)}
@@ -55,8 +63,8 @@
 .hs337-all{margin-block-start:10px!important}
 .hs337>button{align-self:center;min-block-size:44px;margin:4px 0 0;padding:0 18px;border:0;background:none;font:600 15px/1 inherit;font-family:inherit;color:var(--hs-gold);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px;cursor:pointer}
 .hs337 :is(a,button):focus-visible{outline:2px solid var(--hs-gold);outline-offset:3px;border-radius:4px}
-@media (min-width:700px){.hs337{--hs-high:708px}}
-@media (max-width:359px){.hs337{--hs-high:864px}}
+@media (min-width:700px){.hs337{--hs-high:900px}}
+@media (max-width:359px){.hs337{--hs-high:1180px}}
 @media (hover:hover){.hs337-path :is(a,button):hover strong{color:var(--hs-gold)}}
 @media (prefers-reduced-motion:no-preference){
  .hs337[data-news] .hs337-path::before{animation:hs337-draw .9s cubic-bezier(.2,.7,.2,1)}

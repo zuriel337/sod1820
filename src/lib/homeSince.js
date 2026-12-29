@@ -1,4 +1,5 @@
-// "עדכונים אחרונים" of the Home answers one question: what is new since I was here (ZURIEL 28.12.2026).
+// "עדכונים אחרונים" of the Home: the newest Post and the newest unit added to a Post are always there, then what this reader has not opened, then the other rooms
+// in one line each (ZURIEL 29.12.2026: nobody comes in and misses a Post; books, groups and the rest are second to the Posts).
 // Pure rules over the rows the Home already has: what counts, what leads, why, and what is told together. No reader, no model and no server state.
 // The follows come from the one follow engine (postFollowShared2029.js) and the awakening from its one rule (recordNumbers2029.js).
 import { includesFollowSubject } from "./followIdentity.js";
@@ -7,7 +8,6 @@ import { awakeNumbers2029, ownNumbers2029, recordCenter2029 } from "./research/r
 
 const HOUR = 3600000, DAY = 24 * HOUR;
 export const VISIT_KEY = "sod2029:home-visit", VISIT_GAP = HOUR / 2, VISIT_REACH = 14 * DAY;
-const LINES = 2;
 
 // ── The last visit. In this browser only: two times, with no name and nothing about what was opened. Every account has its own, so on a shared device
 // one person never reads another's; the key carries a short mark that cannot be turned back into the account. Private research neither reads nor writes it.
@@ -24,6 +24,18 @@ export function readVisit(userId = null, now = Date.now()) {
 }
 export function keepVisit(visit, userId = null, now = Date.now()) {
   try { window.localStorage.setItem(visitKey(userId), JSON.stringify({ since: visit.since, at: now })); } catch { /* no storage: every visit is a first one */ }
+}
+
+// ── What was read: which Posts this reader opened and when, in this browser only and apart for every account, like the visit. Private research has none.
+export const READ_KEY = "sod2029:home-read", READ_KEPT = 80;
+const readKey = userId => userId ? `${READ_KEY}:${mark(userId)}` : READ_KEY;
+export function readPosts(userId = null) {
+  try { const saved = JSON.parse(window.localStorage.getItem(readKey(userId))); return saved && typeof saved === "object" ? saved : {}; } catch { return {}; }
+}
+export function keepRead(id, userId = null, now = Date.now()) {
+  if (!/^post:[1-9]\d*$/.test(id || "")) return;
+  const next = Object.entries({ ...readPosts(userId), [id]: now }).sort((a, b) => b[1] - a[1]).slice(0, READ_KEPT);
+  try { window.localStorage.setItem(readKey(userId), JSON.stringify(Object.fromEntries(next))); } catch { /* no storage: nothing is remembered as read */ }
 }
 
 const time = value => Date.parse(value) || 0;
@@ -73,35 +85,39 @@ export function subjectsOf(item, series = []) {
 }
 export const followedAs = (topics, subjects = []) => topics?.length ? subjects.find(([topic]) => includesFollowSubject(topics, topic))?.[1] || null : null;
 
-const RANK = { book: -1, post: 0, public_cipher: 0, grown: 0, book_gate: 0, journey: 0, gallery_update: 1 }, ORDER = ["book", "book_gate", "journey", "post", "public_cipher", "gallery_update", "grown"];
-const best = (list, value) => [...list].sort((a, b) => value(a) - value(b) || time(b.at) - time(a.at))[0] || null;
+const ORDER = ["book", "book_gate", "journey", "gallery_update", "public_cipher"], UNREAD = 3;
+const newest = (a, b) => time(b.at) - time(a.at), followed = (a, b) => Boolean(b.follow) - Boolean(a.follow) || newest(a, b);
+/** The newest unit of a Post, by the registry's proof, whenever it was added. */
+const unitOf = model => {
+  const grown = model.item.sourceKind === "post" && (model.item.sourceUpdate || model.row?.proven);
+  return grown && time(grown.at) ? { model, kind: "grown", at: grown.at, href: grown.entryHref || grown.targetHref, added: grown.label || null } : null;
+};
 
-/** mode: since (there is news) · seen (nothing new, so the week is shown) · week (a first visit, or a long time away) · latest (a quiet week).
-    lead: the news. A book that opened stands in the centre for everyone; otherwise what the reader follows is first. beyond: one discovery outside it, always with room of its own. lines: the rest, one line for a kind. */
-export function homeNews(models = [], { since = null, awake = null, now = Date.now() } = {}) {
+/** post and unit: the newest of each, always, for everyone and whatever was read. unread: up to three Posts and units of the last two weeks this reader has not
+    opened, the follows first; a unit is unread also when the Post was opened before it was added. before: when all were read, or nothing is remembered.
+    woke: a documentation whose number woke up. others: the other rooms, one line for a kind.
+    mode counts what is new: since (the last visit) · seen (nothing new, so the week is told) · week (a first visit, or a long time away) · latest (a quiet week). */
+export function homeNews(models = [], { since = null, awake = null, now = Date.now(), read = null } = {}) {
   const known = since && now - since <= VISIT_REACH ? since : null, week = now - 7 * DAY;
   const reason = x => ({ ...x, follow: x.model.follow || null, proof: proofOf(x.model.item, awake) });
   const after = from => models.map(model => told(model, from)).filter(x => x && time(x.at) > from && time(x.at) <= now).map(reason);
   let mode = known ? "since" : "week", from = known ?? week, list = after(from);
   if (known && !list.length) { mode = "seen"; from = week; list = after(week); }
-  if (!list.length) { if (mode === "week") mode = "latest"; from = null; list = models.slice(0, LINES + 2).map(plain).map(reason); }
-  list.sort((a, b) => time(b.at) - time(a.at));
-  const rank = x => RANK[x.kind] ?? 1, mine = list.filter(x => x.follow);
-  const lead = best(list.filter(x => x.kind === "book"), rank) || best(mine, rank) || best(list, rank);
-  // The discovery: outside the follows and with a research reason first. A follower whose news are all their own still gets one, from the week.
-  const outside = pool => pool.filter(x => x.model.id !== lead?.model.id && !x.follow), found = x => (x.proof ? 0 : 4) + (x.kind === lead?.kind ? 1 : 0) + rank(x);
-  const all = after(Math.min(from ?? week, week)), room = pool => lead.follow ? outside(pool) : outside(pool).filter(x => x.proof);
-  // Under a book that is not of the follows, the second place is the reader's own news.
-  const own = lead && !lead.follow ? best(mine, rank) : null, beyond = own || (lead ? best(room(list), found) || best(room(all), found) : null);
-  const grouped = pool => ORDER.map(kind => ({ kind, items: pool.filter(x => x.kind === kind).sort((a, b) => Boolean(b.follow) - Boolean(a.follow) || time(b.at) - time(a.at)) }))
-    .filter(line => line.items.length).sort((a, b) => Boolean(b.items[0].follow) - Boolean(a.items[0].follow));
-  const seen = new Set([lead?.model.id, beyond?.model.id]), lines = grouped(list.filter(x => !seen.has(x.model.id))).slice(0, LINES), fresh = new Set(list.map(x => x.model.id));
-  // A short visit's news leave room: the rest of the week stands under its own name, and is not counted as new.
-  const earlier = lines.length < LINES ? grouped(all.filter(x => !seen.has(x.model.id) && !fresh.has(x.model.id))).slice(0, LINES - lines.length) : [];
-  // A quiet week: the newest from before it take the room that is left, each with its own date. They are not new and are not counted.
-  const shown = new Set([...seen, ...[...lines, ...earlier].flatMap(line => line.items.map(x => x.model.id))]);
-  const before = lines.length + earlier.length ? [] : models.filter(model => !shown.has(model.id)).map(plain).filter(x => time(x.at) <= now).sort((a, b) => time(b.at) - time(a.at)).slice(0, beyond ? 2 : 5).map(reason);
-  return { mode, from, since: known, count: list.length, mine: mine.length, lead, beyond, lines, earlier, before };
+  if (!list.length) { if (mode === "week") mode = "latest"; from = null; }
+  const past = x => x && time(x.at) <= now, near = x => time(x.at) > now - VISIT_REACH;
+  const posts = models.filter(model => model.item.sourceKind === "post").map(plain).filter(past).map(reason).sort(newest);
+  const units = models.map(unitOf).filter(past).map(reason).sort(newest);
+  const post = posts[0] || null, unit = units[0] || null, opened = x => Number(read?.[x.model.id]) || 0;
+  // One Post stands once: as itself while it is recent and was never opened, otherwise by its new unit.
+  const taken = new Set([unit?.model.id, post?.model.id]);
+  const left = [...posts.filter(x => !opened(x)), ...units.filter(x => opened(x) < time(x.at))]
+    .filter(x => near(x) && !taken.has(x.model.id) && taken.add(x.model.id));
+  const unread = read ? left.sort(followed).slice(0, UNREAD) : [];
+  const before = unread.length ? [] : posts.slice(1).filter(x => x.model.id !== unit?.model.id).slice(0, UNREAD - 1);
+  const rooms = after(Math.min(from ?? week, week)).filter(x => ORDER.includes(x.kind)), woke = rooms.filter(x => x.kind === "gallery_update" && x.proof).sort(newest)[0] || null;
+  const others = ORDER.map(kind => ({ kind, items: rooms.filter(x => x.kind === kind && x !== woke).sort(followed) })).filter(line => line.items.length)
+    .sort((a, b) => Boolean(b.items[0].follow) - Boolean(a.items[0].follow));
+  return { mode, from, since: known, count: list.length, post, unit, unread, before, woke, others };
 }
 
 /** Messages of the open research groups in the same window, exactly the ones their public reader already answered. A full page may have more behind it. */

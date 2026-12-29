@@ -30,7 +30,7 @@ test("two gates of one book on one day are two news, each with its own id", () =
   const gate = (text, page) => ({ on: "2026-12-27", decision: "x", text, href: `/book/ahavat-torah?page=${page}` });
   const gates = news(null, { records: { "ahavat-torah": { renewed: [gate("שער א", 19), gate("שער ב", 40), { ...gate("שער ג", 40) }] } } }).filter(x => x.item.sourceKind === "book_gate");
   assert.equal(gates.length, 3); assert.equal(new Set(gates.map(x => x.id)).size, 3);
-  const x = homeNews(gates, { now: NOW }); assert.equal(new Set([x.lead, x.beyond, ...x.lines.flatMap(line => line.items)].filter(Boolean).map(one => one.model.id)).size, 3);
+  const x = homeNews(gates, { now: NOW }); assert.equal(new Set(x.others.flatMap(line => line.items).map(one => one.model.id)).size, 3);
 });
 test("nothing is told before its opening: a day that has not come, or a lock that moved without a recorded opening", () => {
   const book = reg("ahavat-torah"), product = more => [{ ...book, product: { ...book.product, ...more } }];
@@ -39,11 +39,11 @@ test("nothing is told before its opening: a day that has not come, or a lock tha
   assert.deepEqual(news({ lock_book_ahavat_torah: { enabled: false, updated_at: "2026-12-27T10:00:00Z" } }, { registrations: product({ opened: undefined }) }), []);
   assert.ok(!news(null, { records: { "ahavat-torah": { renewed: [{ on: "2026-12-30", decision: "x", text: "שער עתידי" }] } } }).some(x => x.item.sourceKind === "book_gate"));
 });
-test("a new book stands in the centre for everyone, and the reader's own news keep the second place", () => {
+test("a new book is told in one line among the other rooms, for everyone, and never in the place of a Post", () => {
   const row = (id, days, follow) => ({ id, at: new Date(NOW - days * DAY).toISOString(), follow, item: { sourceKind: "post", sourcePublishedAt: new Date(NOW - days * DAY).toISOString() }, row: {} });
-  const x = homeNews([...news(null), row("new", .1), row("mine", 1, "מימד חמש")], { now: NOW });
-  assert.equal(x.lead.model.id, "book:ahavat-torah"); assert.equal(x.beyond.model.id, "mine");
-  assert.equal(homeNews([...news(null), row("new", .1)], { since: NOW - DAY, now: NOW }).lead.model.id, "new", "seen already: it does not come back as new");
+  const rows = [...news(null), row("new", 2), row("mine", 6, "מימד חמש")], x = homeNews(rows, { now: NOW, read: {} });
+  assert.equal(x.post.model.id, "new"); assert.deepEqual(x.unread.map(one => one.model.id), ["mine"]); assert.deepEqual(x.others.map(line => [line.kind, line.items[0].model.id]), [["book", "book:ahavat-torah"]]);
+  const again = homeNews(rows, { since: NOW - 3 * DAY, now: NOW, read: {} }); assert.equal(again.count, 1, "seen already: it is not counted as new"); assert.equal(again.others[0].items[0].model.id, "book:ahavat-torah");
 });
 test("a reader follows the knowledge around a book and not its page: the registered subjects and the author", () => {
   const book = reg("ahavat-torah"), subjects = bookSubjects("ahavat-torah", ["number:1820", "cat:סוד 1820", "book:ahavat-torah", "gate:opening", "number:0"]);

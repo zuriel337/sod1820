@@ -25,7 +25,9 @@ import "./royal2029.css";
 import "./nowRoyalCenter2029.css";
 import "./postLatestUpdates2029.css";
 import HomeSince from "./HomeSince.jsx";
-import { subjectsOf } from "../../lib/homeSince.js";
+import { keepRead, subjectsOf } from "../../lib/homeSince.js";
+import { isAnon } from "../../lib/privacy.js";
+import { useAuth } from "../../lib/AuthContext.jsx";
 import { contentSeriesByKey, contentSeriesKeysForPost } from "../../lib/research/contentSeries2029Identity.js";
 import WaitingLine from "../WaitingLine.jsx";
 
@@ -51,7 +53,7 @@ function siteUpdateDate(row) {
   return null;
 }
 
-export function postLatestModels2029(feed, postId, { postsOnly = false, galleryInHome = false, living = false, ciphers = 2, series = false } = {}) {
+export function postLatestModels2029(feed, postId, { postsOnly = false, galleryInHome = false, living = false, ciphers = 2, series = false, whole = false } = {}) {
   const base = feed?.siteUpdateItems ?? feed?.items;
   const items = living && feed?.postArrivals?.length
     ? [...feed.postArrivals, ...(base || [])] : base;
@@ -115,6 +117,8 @@ export function postLatestModels2029(feed, postId, { postsOnly = false, galleryI
     return true;
   });
   if (!living) return unique.slice(0, POST_LATEST_ALL);
+  // The front of the palace chooses by itself (homeSince.js). A cut here would drop the newest unit and Posts that were not read behind newer documentations.
+  if (whole) return unique;
   // Pick the two library arrivals before truncating. A busy Post week cannot push them out.
   const arrivals = unique.filter(model => model.item.sourceKind === "public_cipher").slice(0, ciphers);
   let posts = 0;
@@ -173,6 +177,9 @@ export default function PostLatestUpdates2029({ postId, home = false, postsOnly:
   const feed = useContext(SystemFeedContext2029);
   const [expanded, setExpanded] = useState(false);
   const rootRef = useRef(null);
+  // This list loads when a reader comes near the end of a Post, so whoever came from a search engine or a link has read it too. Private research is not kept.
+  const { user, loading: who } = useAuth();
+  useEffect(() => { if (!home && postId && !who && !isAnon()) keepRead(`post:${postId}`, user?.id || null); }, [home, postId, who, user?.id]);
   const postsOnly = home ? homePostsOnly : CORE_PUBLIC_LAUNCH_2029 && publicReadingFeatureLock("lock_world").enabled;
   const requestDetails = feed?.requestSiteUpdateDetails;
   useEffect(() => {
@@ -248,8 +255,10 @@ function HomeNews337({ postsOnly, leadMedia }) {
   const feed = useContext(SystemFeedContext2029);
   const waiting = !postsOnly && feed?.requestSiteUpdateDetails && (!feed.siteUpdateSources.requested || feed.siteUpdateSources.loading);
   const { models, pictures } = useMemo(() => {
-    const front = feed?.homeFront && new Set(feed.homeFront.map(row => row.id));
-    return { pictures: feed?.siteUpdateSources?.discoveryItems || [], models: postLatestModels2029(feed, null, { postsOnly, galleryInHome: true, living: true, ciphers: 6, series: true }).map(model => {
+    const list = series => postLatestModels2029(feed, null, { postsOnly, galleryInHome: true, living: true, series, whole: true });
+    // Whole on both sides: a Post is of the other shelf by its series, and never because the short list of the Home was full.
+    const front = feed?.homeFront && new Set(list(false).map(row => row.id));
+    return { pictures: feed?.siteUpdateSources?.discoveryItems || [], models: list(true).map(model => {
       const keys = model.item.sourceKind === "post" ? contentSeriesKeysForPost({ ...model.item, id: String(model.id).replace(/^post:/, "") }) : [];
       // The shelf of Dimension Five also holds the guests of its category (separate337), so for its followers they belong to it here too.
       const shelf = model.item.sourceKind === "post" && Boolean(front) && !front.has(model.id);
