@@ -11,7 +11,7 @@
 .hf-told{inline-size:100%;align-content:start;overflow:hidden;max-block-size:var(--hf-told)}
 .hf-told[data-long]{max-block-size:calc(var(--hf-told) - 54px);-webkit-mask-image:linear-gradient(#000 calc(100% - 44px),transparent);mask-image:linear-gradient(#000 calc(100% - 44px),transparent)}
 .hf-told[data-open]{max-block-size:none}
-.hs337 .hf337 .hf-rest{inline-size:auto;min-block-size:44px;margin:0}
+.hs337 .hf337 .hf-rest{inline-size:auto;min-block-size:44px;margin:0;padding:0;font-size:15px;color:var(--hs-gold);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px}
 /* What it is, and under it when: a date never leaves one word alone on a line. */
 .hs337 .hf337 .hf-kind{display:block;font-size:14px;line-height:1.5;font-weight:600;color:var(--hs-gold)}
 .hs337 .hf337 .hf-kind+small{display:block;color:var(--hs-soft);text-wrap:balance}
