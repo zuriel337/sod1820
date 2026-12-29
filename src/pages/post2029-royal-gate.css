@@ -198,3 +198,93 @@
 @media(max-width:760px){.sod29-reading-post[data-post-gate][data-post-character] .sod29-reading-layout>.sod29-reading-source{border-radius:0;box-shadow:0 0 26px 24px var(--rg-floor)}}
 @media(prefers-reduced-motion:reduce){.sod29-reading-post[data-post-gate] .sod29-gate-play::before{transition:none}}
 @media(forced-colors:active){.sod29-reading-post[data-post-gate] .sod29-reading-hero-copy>h1{background:none!important;-webkit-text-fill-color:currentColor!important}}
+
+/* ───────────── The open scroll: one language for the body of every Post (27.12.2026; Design V2 §14.17) ─────────────
+   The body is open space. What a frame used to group is grouped by a centred heading, a gold number, distance and light: an azure ornament stands before a research unit that has
+   a title, and one thin gold line before a quotation or a claim. The layer reads structure and authored traits, never the address of a Post, so an ordinary, an older and a future
+   Post speak it alike. Words, order, links, media, sources, disclosures and actions are the existing ones.
+   A frame stays only where it works: a player, a data table, code, a form, a button, the coloured letters that mark equal letters, and an authored ground that carries its text's contrast. */
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source{
+  --open-light:color-mix(in srgb,var(--s29-brand-sapphire,var(--rg-metal)) 13%,transparent);--open-gold:var(--rg-gold);--open-line:linear-gradient(90deg,transparent,color-mix(in srgb,var(--rg-metal) 70%,transparent),transparent);
+  background:radial-gradient(ellipse 50% 13rem at 50% 13rem,var(--open-light),transparent) no-repeat,var(--rg-floor);
+}
+:is([data-theme-2029="light"],[data-theme-2029="parchment"]) .sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source{--open-gold:color-mix(in srgb,var(--rg-gold) 74%,black)}
+[data-theme-2029="parchment"] .sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source{--open-light:color-mix(in srgb,white 46%,transparent)} /* blue on parchment turns grey */
+
+/* no frame, no shadow, no rounded edge and no ground, wherever the words do not depend on the ground: the structures of the reader, then the boxes authors drew (inline, or by the
+   usual words of a class name; a class of the site itself carries "29" and is not one of them) */
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source :is(
+  .research-post-intro,.research-reading,.research-timeline-stop,.research-front-hint,.research-source,.research-front-number,.reading-calculation-row,.research-transcript li,
+  [data-sod-update-stack],[data-update-unit],[data-sod-unit],[data-map-essence],[data-map-depth],[data-map-equation],[data-reading-unit-content],[id]:has(>[data-map-depth]),[data-elections-former-unit],
+  .gb-rows>div,.sod-calc-unit,.sod29-unit-message,.sod29-source-unit,.sod29-post-part-card,.sod29-pu-head,.sod29-gp,:is(p,div,li)[data-sod-role],figure,figcaption,.wp-caption,details,summary,
+  :is(div,section,article,aside):is([style*="background"],[style*="border"],[style*="shadow"]):not(:has(>:is(video,iframe,audio)):not([data-sod-unit])),:is(h2,h3,p)[style*="background"],span[style*="border"],
+  :is([class*="-card"],[class*="-tile"],[class*="-chip"],[class*="-badge"],[class*="-step"],[class*="-tag"],[class*="-byline"],[class*="-dim"],[class*="note"],[class*="-lbl"],[class*="-res"]):not([class*="29"],[class*="research"]),
+  [class$="-pl"],[class$="-seal"],[class^="sgx"]>i,.sgx-lang div,.sgx2-f,.sgx2-b,.sgx,.mlw,.alp-wrap,.atx-stage,.aw,.q
+):not([data-legacy-panel],[data-legacy-panel] [style*="color:"],[data-sod-role="peak"],blockquote,.sod-verse,.sod-gematria-box){
+  border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;
+}
+/* the frame alone: a block at the top of the article whatever its class, a quotation, a claim, a heading, and an authored ground */
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source :is(h2,h3,li,blockquote,.sod-verse,.sod-gematria-box,[data-sod-role="peak"],[data-legacy-panel]:not(video,iframe,a)),
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source>:is(div,section,article,aside,header,figure,details),
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source>div>:is(div,section,article,aside,figure,details):not([role]){border:0!important;box-shadow:none!important}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source :is(div,section,p)[style*="border"]:not([data-legacy-panel]){padding-inline:0!important}
+/* an authored ground opens in the light it was painted for; in the other light it stays, without its frame, because the words on it need it */
+[data-theme-2029="dark"] .sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source [data-legacy-panel="dark"]:not(video,iframe,img),
+:is([data-theme-2029="light"],[data-theme-2029="parchment"]) .sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source [data-legacy-panel="light"]:not(video,iframe,img,a){background:none!important}
+
+/* a research unit: the ornament, a centred heading, gold numbers, open text */
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source [data-sod-unit]{
+  inline-size:100%;max-inline-size:42rem;box-sizing:border-box;margin:0 auto!important;padding:clamp(1rem,4vw,1.9rem) 0!important;
+}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source .research-timeline-stop{padding:0;margin:0}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source small{line-height:1.5} /* the line it gets when the rest of the page arrives, so the first document already has it */
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source .research-post-intro::before,.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source .research-post-intro::after,.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source .research-reading::before,.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source .research-reading::after,.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source [data-update-unit]>[data-sod-unit]::before{content:none!important}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source :is([data-update-unit],[data-sod-unit]:has(>:is(h2,h3,header)):not([data-sod-unit] *,[data-update-unit] *))::before{
+  content:"";display:block;position:static;inset:auto;z-index:auto;transform:none;border-radius:0;box-shadow:none;inline-size:min(84%,24rem);block-size:clamp(2rem,8vw,3.25rem);margin:0 auto 1.1rem;
+  background:var(--art-rule-azure,url("/royal337/art/divider-azure.webp")) center/contain no-repeat;
+}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source [data-sod-unit] :is(h2,h3)[data-sod-role="title"],.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source [data-sod-unit]>:is(h2,h3){text-align:center!important;margin-inline:auto!important;text-wrap:balance}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source [data-sod-unit]>h2,.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source [data-sod-unit]>header>h2{padding:0!important;margin:.3rem auto .7rem!important;font-size:clamp(1.5rem,5vw,2.25rem)!important;line-height:1.27}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source [data-sod-unit]>h2::before,.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source [data-sod-unit]>header>h2::before{content:none!important}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source .research-front-numbers{gap:.2rem 1.4rem;align-items:baseline}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source .research-front-number{
+  min-inline-size:44px;min-block-size:44px;padding:.1rem 0;font-size:clamp(1.6rem,6vw,2.7rem)!important;font-weight:750;line-height:1.25;color:var(--open-gold)!important;
+  font-variant-numeric:lining-nums tabular-nums;
+}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source .reading-calculation-row{justify-content:safe center;margin:.4rem auto;padding-inline:0}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source [data-sod-unit]>[data-map-essence]{text-wrap:pretty;margin:.5rem auto!important;line-height:1.75}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source [data-sod-unit]>[data-map-essence]:not([data-sod-role="prose"]){text-align:center!important}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source :is([data-reading-unit-date],.research-post-byline,.research-post-byline *){text-align:center!important}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source a.sod29-kw{border:0!important;text-decoration:underline!important;text-decoration-thickness:1px!important;text-underline-offset:.28em}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source details>summary{min-block-size:44px;align-content:center;cursor:pointer}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source :is([data-map-depth],[data-sod-unit]>details)>summary,.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source>details>summary{inline-size:fit-content;max-inline-size:100%;margin-inline:auto;padding-inline:.5rem;text-align:center}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source summary:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.26em}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source :is(summary,.sod29-gp,.research-front-number):focus-visible{outline:2px solid var(--s29-focus-ring,currentColor);outline-offset:3px}
+
+/* a phrase and its number: open words, the number in gold */
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source .sod29-gp{padding-inline:.2rem!important;text-decoration:underline!important;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent)!important;text-decoration-thickness:1px!important;text-underline-offset:.3em}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source .sod-gematria-box{padding:1.6em 0 .4em;background:var(--open-line) 50% 0/min(100%,22rem) 1px no-repeat!important;text-align:center}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source .sod-gematria-box::before{position:static;display:block;margin:0 0 .3em;padding:0;background:none;box-shadow:none;color:var(--open-gold)}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source [class$="-seal"]{color:var(--open-gold)!important}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source [class$="-pl"]{flex-wrap:wrap;white-space:normal!important;max-inline-size:100%;padding-inline:0!important}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source .sod-gematria-box .gb-rows{gap:.35em 1.8em}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source .sod-gematria-box .gb-rows>div{padding:.15em 0;min-block-size:calc(2.85rem + .3em);align-content:center}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source .sod-gematria-box .gb-rows b{font-size:1.3em;color:var(--open-gold)}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source :is([class^="sgx"]>i,[class*="-tile"]:not([class*="29"])){padding-inline:.25em}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source .gb-val{margin-inline-end:.5em;color:var(--open-gold)}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source .sod-gematria-box .gb-note{max-inline-size:38rem;margin-inline:auto;padding:0}
+
+/* a quotation or a verse: light and distance, one gold line before it */
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source :is(blockquote,.sod-verse):not(blockquote *){padding:1.3em 0 .3em!important;margin-block:1.5em!important;background:var(--open-line) 50% 0/min(70%,13rem) 1px no-repeat!important}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source :is(blockquote,.sod-verse)::before{content:none!important}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source [data-sod-role="source"]{padding-inline-start:0!important}
+
+/* a picture stands whole and unframed; a rule is one gold line; a data table keeps its grid as quiet lines */
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source img{box-shadow:none!important;border:0!important;background:none!important}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source video{box-shadow:none!important}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source figure{background:none!important}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source table{inline-size:fit-content;height:auto!important;margin-inline:auto!important;border:0!important}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source hr:not([hidden]){block-size:1px;border:0!important;background:var(--open-line);opacity:1!important}
+.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source table :is(th,td){border:0!important;border-block-end:1px solid color-mix(in srgb,var(--rg-metal) 34%,transparent)!important;padding:.4em .7em!important}
+
+@media(forced-colors:active){.sod29-reading-post[data-post-gate][data-post-character]:not([data-architecture-wireframe]) .sod29-reading-source.sod29-reading-source.sod29-reading-source.sod29-reading-source.sod29-reading-source :is([data-sod-unit]+[data-sod-unit],.research-timeline-stop+.research-timeline-stop,blockquote,.sod-gematria-box){border-block-start:1px solid CanvasText!important}}

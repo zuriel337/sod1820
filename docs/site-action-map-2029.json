@@ -17,7 +17,7 @@
   {
    "id": "home.open",
    "shown": "",
-   "name": "SOD1820 · בית",
+   "name": "סוד 1820 כי לה׳ המלוכה · בית",
    "textKey": "action.home.open",
    "owner": "src/components/experience2029/SystemFrame2029.jsx",
    "on": "both",
@@ -771,6 +771,32 @@
    "inside": null,
    "page": "/",
    "hook": "[data-action-id=\"ticker.hold\"]"
+  },
+  {
+   "id": "footer.group",
+   "shown": "{group}",
+   "name": "{group}",
+   "textKey": "action.footer.group",
+   "owner": "src/components/experience2029/Footer2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/",
+   "many": true,
+   "hook": "[data-action-id=\"footer.group\"]"
+  },
+  {
+   "id": "footer.more",
+   "shown": "{list}",
+   "name": "{list}",
+   "textKey": "action.footer.more",
+   "owner": "src/components/experience2029/Footer2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/",
+   "many": true,
+   "hook": "[data-action-id=\"footer.more\"]"
   },
   {
    "id": "library.collection",
@@ -3484,7 +3510,6 @@
    "buttons": [
     "631",
     "78",
-    "SOD1820 · בית",
     "×",
     "אימוג׳ים",
     "אימות חשבון",
@@ -3533,6 +3558,7 @@
     "סגירת חלון חיבור החשבון הישן",
     "סגירת טופס ההתחברות",
     "סגירת כרטיס הכותב",
+    "סוד 1820 כי לה׳ המלוכה · בית",
     "פתח את החיבור בעולם ←",
     "פתח את העולם ←",
     "פתח את הפוסט ←",
@@ -3693,7 +3719,6 @@
    "buttons": [
     "631",
     "78",
-    "SOD1820 · בית",
     "×",
     "אימוג׳ים",
     "אימות זהות",
@@ -3763,6 +3788,7 @@
     "סגירת חלון חיבור החשבון הישן",
     "סגירת טופס ההתחברות",
     "סגירת כרטיס הכותב",
+    "סוד 1820 כי לה׳ המלוכה · בית",
     "סנכרון מחדש ושמירה",
     "עריכת יחידה",
     "פינוי ושמירה",
@@ -5816,7 +5842,6 @@
    "buttons": [
     "631",
     "78",
-    "SOD1820 · בית",
     "בדוק את החישובים במנוע הקנוני",
     "בדיקה חדשה במנוע",
     "ביטול",
@@ -5852,6 +5877,7 @@
     "סגור",
     "סגור תמונה",
     "סגירה",
+    "סוד 1820 כי לה׳ המלוכה · בית",
     "סנכרון מחדש ושמירה",
     "עריכת יחידה",
     "פינוי ושמירה",
@@ -5873,7 +5899,8 @@
     "test/post-root-address-entry-20261115.test.mjs",
     "test/public-launch-candidate-2029.test.mjs",
     "test/room-opening-337.browser.mjs",
-    "test/room-opening-337.test.mjs"
+    "test/room-opening-337.test.mjs",
+    "test/site-name-337.test.mjs"
    ]
   },
   {
@@ -8087,7 +8114,6 @@
    "buttons": [
     "631",
     "78",
-    "SOD1820 · בית",
     "אימות חשבון",
     "בדוק את החישובים במנוע הקנוני",
     "בדיקה חדשה במנוע",
@@ -8125,6 +8151,7 @@
     "סגור",
     "סגור תמונה",
     "סגירה",
+    "סוד 1820 כי לה׳ המלוכה · בית",
     "סטטיסטיקה",
     "סנכרון מחדש ושמירה",
     "עריכת יחידה",

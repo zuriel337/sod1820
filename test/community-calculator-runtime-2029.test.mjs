@@ -28,7 +28,7 @@ const fixtures = {
   "siteActivity2029.js": "export const recordSiteActivity=(...args)=>globalThis.__communityCalc.activity.push(args);",
   "tracking.js": "export const track=(...args)=>globalThis.__communityCalc.effects.push(['track',...args]);",
   "numberMessage.js": "export const buildMessages=()=>[];",
-  "seo.js": "export const SITE_URL='https://sod1820.co.il';export const applySeo=options=>globalThis.__communityCalc.seo.push(options);",
+  "seo.js": "export const SITE_URL='https://sod1820.co.il',SITE_NAME='סוד 1820',SITE_BRAND='סוד 1820 כי לה׳ המלוכה';export const applySeo=options=>globalThis.__communityCalc.seo.push(options);",
   "AuthContext.jsx": "export const useAuth=()=>({isAdmin:false});",
   "ResearchProvider.jsx": "export const useResearch=()=>({context:{},setResearchContext:context=>globalThis.__communityCalc.contexts.push(context)});",
   "Sod2029Shell.jsx": "import React from 'react';export default ({children})=>React.createElement('section',{},children);export const use2029Shell=()=>({openNumber:()=>{}});",

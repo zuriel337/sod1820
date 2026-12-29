@@ -40,7 +40,7 @@ function fixturePlugin() {
   ]);
   const modules = {
     noop: "export default function Noop(){return null;}",
-    seo: "export const applySeo=()=>{},clearConvergenceJsonLd=()=>{},setConvergenceJsonLd=()=>{};",
+    seo: "export const SITE_NAME='סוד 1820',SITE_BRAND='סוד 1820 כי לה׳ המלוכה',applySeo=()=>{},clearConvergenceJsonLd=()=>{},setConvergenceJsonLd=()=>{};",
     hub: `import {buildGallerySourceContext} from '/src/lib/research/topicSourceContext.js';
       export async function fetchEntityHubProjection({nodeId}){
         if(!nodeId)return null;

@@ -233,7 +233,7 @@ function Parts() {
         <button type="button" role="checkbox" aria-checked={on} className="r29-check" onClick={() => setOn(v => !v)}><span className="r29-check-box" aria-hidden="true">{on ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M5 12l5 5L20 7" /></svg> : null}</span>להודיע לי כשיש חדש</button></div></Piece>
       <Piece id="row" wide><div className="rfl-rows"><RoyalRow2029 icon="journey" title="המסעות שלי" hint="המשך מהתחנה האחרונה" onPress={() => {}} /><RoyalRow2029 icon="books" title="הספרים שלי" hint="הדף האחרון שנפתח" state="building" reason="עוד לא נפתח" /></div></Piece>
       <Piece id="tile"><div className="rfl-tile"><RoyalTile2029 variant="wide" icon="search" title="חיפוש בפסוקים" hint="בכל התנ״ך" action="כניסה" onClick={() => {}} testId="library" /></div></Piece>
-      <Piece id="share"><ShareActions type="page" url="https://www.sod1820.co.il/" title="SOD1820" variant="icon" force /></Piece>
+      <Piece id="share"><ShareActions type="page" url="https://www.sod1820.co.il/" title="סוד 1820" variant="icon" force /></Piece>
       <Piece id="closed"><FeatureClosedNotice2029 compact state={{ blocked: true, message: "" }} title="מעבדה לדוגמה" /></Piece>
       <Piece id="timeline" wide><Timeline2029 rows={TIMES} surface="number" /></Piece>
       <Piece id="progress" wide><CanonicalProgress title="מחפש בתנ״ך" detail="סורק את ספר שמות" phase="סריקה" current={2} total={5} compact /></Piece>
@@ -346,7 +346,7 @@ const LIVE = {
   "discovery-timeline": () => <Timeline2029 rows={TIMES} surface="number" />,
   "relation-graph": () => <Rings />, "relations-graph": () => <Rings />,
   "els-home-entrance": () => <div className="rfl-matrix"><ElsRotatingMatrixCard2029 /></div>,
-  "action-row": () => <ShareActions type="page" url="https://www.sod1820.co.il/" title="SOD1820" variant="icon" force />,
+  "action-row": () => <ShareActions type="page" url="https://www.sod1820.co.il/" title="סוד 1820" variant="icon" force />,
 };
 
 function Library() {

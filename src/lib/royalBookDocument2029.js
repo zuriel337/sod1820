@@ -4,13 +4,14 @@
 import { AHAVAT_BOOK_METADATA, AHAVAT_BOOK_PATH, AHAVAT_MUSEUM_METADATA, AHAVAT_PART_GROUPS, AHAVAT_PARTS, ahavatPart, ahavatPartHref, ahavatPartMetadata, ahavatPartTitle, isAhavatEntrance, isPortion } from "../data/ahavatParts2029.js";
 import { getAllBookReaderManifests } from "../data/bookReader2029.js";
 import { LIBRARY_METADATA } from "../data/royalLibrary2029.js";
+import { SITE_NAME } from "./seo.js";
 
 const AUTHOR = "ר׳ פנחס זלמן הורוויץ";
 const book = site => ({ "@type": "Book", "@id": `${site}${AHAVAT_BOOK_PATH}`, name: "אהבת תורה", url: `${site}${AHAVAT_BOOK_PATH}`, inLanguage: "he", numberOfPages: 99, datePublished: "1905", author: { "@type": "Person", name: AUTHOR } });
 const trail = (site, steps) => ({ "@type": "BreadcrumbList", itemListElement: steps.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: site + path })) });
 
 export async function royalBookDocument2029(path, search = "", site = "") {
-  const shelves = getAllBookReaderManifests(), image = site + AHAVAT_BOOK_METADATA.image, home = [["SOD1820", "/"], ["היכל הספרים", LIBRARY_METADATA.path]];
+  const shelves = getAllBookReaderManifests(), image = site + AHAVAT_BOOK_METADATA.image, home = [[SITE_NAME, "/"], ["היכל הספרים", LIBRARY_METADATA.path]];
   if (path === LIBRARY_METADATA.path) {
     if (new URLSearchParams(search).has("q")) return null;
     return { ...LIBRARY_METADATA, image: site + LIBRARY_METADATA.image, words: { kind: "library", ...LIBRARY_METADATA, sections: [{ title: "הספרים", items: shelves.map(item => ({ title: item.title, detail: item.author, href: `/book/${item.slug}` })) }] },

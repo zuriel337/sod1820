@@ -37,7 +37,7 @@ await build({ stdin: { contents: `
   const capturePostsCatalogDeparture2029=()=>{};
   const rememberPostsCatalogViewport2029=()=>{};
   const readPostsCatalogViewport2029=options=>viewport2029.readPostsCatalogViewport2029({...options,win:globalThis.__mixedPage.win});
-  const applySeo=()=>{},track=()=>{},postContentEntry2029=()=>null;
+  const SITE_NAME="סוד 1820",applySeo=()=>{},track=()=>{},postContentEntry2029=()=>null;
   const humanContentTitle=value=>value,stripHtml=value=>value,bilingualDateLabel=value=>value;
   const postClassification2029=()=>({credit:null});
   const AUTHORS={},POST_BACKGROUND_ASSETS_2029={};

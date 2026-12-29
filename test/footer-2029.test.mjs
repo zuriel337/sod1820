@@ -30,6 +30,8 @@ async function loadFooter(adminFlag = false) {
       stub(/lib[\\/]tracking\.js$/, "export const trackWhatsappJoin = () => {};"),
       // the "מימד חמש" row loads on approach with its own reader (ZURIEL 29.11.2026); its own test covers it
       stub(/experience2029[\\/]DimensionFiveRow2029\.jsx$/, "export default function DimensionFiveRow2029() { return null; }"),
+      // the menu's own hues; the module itself brings the whole skin with its pictures
+      stub(/experience2029[\\/]RoyalMotion2029\.jsx$/, "export const hues = new Proxy({}, { get: (_, room) => `hue-${String(room)}` });"),
       stub(/components[\\/]StayUpdatedCTA\.jsx$/, "export function NewsletterSignup2029({ variant, children }) { return <div data-newsletter-signup=\"existing\" data-variant={variant}>{children}</div>; }"),
     ],
   });
@@ -64,7 +66,7 @@ test("closed routes are shown as under construction, never as active links (publ
   const footer = await loadFooter(false);
   const html = render(footer, "/2029/posts");
   for (const label of ["היכל", "פעולות מחקר"]) {
-    assert.match(html, new RegExp(`<li class="f29-closed"><span>${label}</span><small>בבנייה</small></li>`), label);
+    assert.match(html, new RegExp(`<li class="f29-closed"><span>${label}</span><small>בבנייה</small><i class="f29-mark"[^>]*>.*?</i></li>`), label);
   }
   for (const closedHref of ["/heichal", "/research"]) assert.ok(!hrefs(html).includes(closedHref), closedHref);
   assert.ok(hrefs(html).includes("/start"), "\"כאן מתחילים\" is public again (ZURIEL 25.11.2026): a working link");
@@ -92,11 +94,11 @@ test("no 'להמשיך מכאן' suggestion row in the footer (ZURIEL 19.11.2026
   }
 });
 
-test("the existing signup is reused on inner pages and not duplicated on the Home page", async () => {
+test("the footer carries the existing signup once on every page", async () => {
   const footer = await loadFooter(false);
   assert.equal((render(footer, "/2029/posts").match(/data-newsletter-signup="existing"/g) || []).length, 1);
-  assert.equal((render(footer, "/2029").match(/data-newsletter-signup="existing"/g) || []).length, 0);
-  assert.equal((render(footer, "/").match(/data-newsletter-signup="existing"/g) || []).length, 0);
+  assert.equal((render(footer, "/2029").match(/data-newsletter-signup="existing"/g) || []).length, 1);
+  assert.equal((render(footer, "/").match(/data-newsletter-signup="existing"/g) || []).length, 1);
 });
 
 test("the footer is part of the page end: mounted once in the frame, never fixed, no hardcoded hrefs", () => {
@@ -119,17 +121,18 @@ test("the gematria calculator and Beit Midrash are footer destinations; Beit Mid
   assert.ok(hrefs(adminHtml).includes("/beit-midrash"), "admin sees Beit Midrash as a working link");
 });
 
-test("the footer updates strip is compact: no big card, WhatsApp join is part of it on every page, signup not duplicated", async () => {
+test("the updates row is one small line of the same structure on every page: WhatsApp and beside it mail (ZURIEL 28.12.2026)", async () => {
   const footer = await loadFooter(false);
-  const page = render(footer, "/2029/posts");
-  assert.doesNotMatch(page, /f29-news/);
-  assert.match(page, /data-newsletter-signup="existing" data-variant="compact"/);
-  const home = render(footer, "/");
-  assert.doesNotMatch(home, /data-newsletter-signup/, "Home already has its own updates section");
-  for (const html of [page, home]) {
-    assert.match(html, /<a class="f29-join" href="https:\/\/chat\.whatsapp\.com\/FaI8Nq95NMrCvZheSrW6Ql" target="_blank" rel="noopener noreferrer">/);
-    assert.match(html, /עדכונים בוואטסאפ/);
-  }
+  const row = (path) => /<section class="f29-updates"[\s\S]*?<\/section>/.exec(render(footer, path))?.[0];
+  const first = row("/2029/posts");
+  assert.match(first, /data-newsletter-signup="existing" data-variant="compact"/);
+  assert.match(first, /<a class="r29-btn is-quiet f29-join" href="https:\/\/chat\.whatsapp\.com\/FaI8Nq95NMrCvZheSrW6Ql" target="_blank" rel="noopener noreferrer">/);
+  assert.match(first, /עדכונים בוואטסאפ/);
+  for (const path of ["/", "/2029", "/post/universe-size", "/number/358", "/heichal", "/2029/me/research"]) assert.equal(row(path), first, path);
+  // In the component itself: what the footer adds (WhatsApp) stands before the mail control, in one row, with no heading over it.
+  const signup = read("src/components/StayUpdatedCTA.jsx"), strip = signup.slice(signup.indexOf("if (compact) {"), signup.indexOf('return <section className="sod29-section'));
+  assert.ok(strip.indexOf("{children}") < strip.indexOf(": askButton}"));
+  assert.doesNotMatch(strip, /<strong|<h2/);
 });
 
 // ZURIEL 27.11.2026: "אור הגאולה" and the community chat are two destinations. The footer pairs each LABEL with its own address, not only the address list.

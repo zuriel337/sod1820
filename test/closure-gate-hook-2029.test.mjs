@@ -172,6 +172,7 @@ test("session start with a valid picture makes no GitHub read (a PATH with only 
   const GATE = new URL("../scripts/closure-gate-2029.mjs", import.meta.url).pathname;
   const r = spawnSync(join(bin, "node"), [GATE, "--start", "--cache"], { cwd: dir, encoding: "utf8", env: { ...process.env, PATH: bin, CLOSURE_GATE_ENFORCE: "0" } });
   assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /נמצאה תקפה/); assert.match(r.stdout, /הקפאה פעילה/); assert.match(r.stdout, /#9/); assert.match(r.stdout, /מצב דיווח|דיווח:/);
+  assert.match(r.stdout.split("\n")[1], /האתר החי.*docs\/site-check-2029\.md#live-first/, "every session starts with what is checked before a word about the live site");
   assert.equal(JSON.parse(readFileSync(join(dir, ".git/closure-gate/board.json"), "utf8")).readAt, readAt, "reuse does not re-stamp the picture");
   // a tracked branch moves on the remote: the picture is still shown (no re-read), with the warning
   git("checkout", "-q", "-b", "x/y"); writeFileSync(join(dir, "c.txt"), "c\n"); git("add", "c.txt"); git("commit", "-q", "-m", "branch"); git("push", "-q", "origin", "x/y"); git("checkout", "-q", "main");

@@ -117,7 +117,7 @@ html[data-study=ink] #root .sod29-root.royal-shell {
   & .wings{background:radial-gradient(ellipse 84% 55% at 50% -16%,color-mix(in srgb,var(--q-glow) 46%,transparent),transparent),var(--q-base)!important}
   & .wings>*{display:none!important;background:none!important}
   & .sod29-header.closed-orientation{background:linear-gradient(var(--q-base) 10%,color-mix(in srgb,var(--q-base) 94%,transparent))!important}
-  & .sod29-discovery-slot{background:var(--q-base)!important;border-block:1px solid var(--q-line)!important;box-sizing:content-box!important}
+  & .sod29-discovery-slot{background:var(--q-base)!important;border-block:1px solid var(--q-line)!important;&>*{margin-block:-1px}}
   & .r16-fold{background:none!important;color:var(--q-mid)!important}
   & .r16-fold :is(strong,b,small,em){color:var(--q-mid)!important}
  }
@@ -158,7 +158,6 @@ html[data-study=ink] #root .sod29-root.royal-shell {
   & .sod29-context-strip{margin:0!important;padding:0!important}
   & .sod29-context-strip a.r29-btn{background:none!important;border:0!important;box-shadow:none!important;color:var(--q-soft)!important;font-size:14px!important;padding:0 2px!important}
   & .sod29-context-strip::before,& .sod29-context-strip::after{content:none!important}
-  & .sod29-content:has(#calculator-page337){padding-block-start:0!important}
  }
  & :is(#calculator-sheet337,#calculator-page337) .calc666 {
   background:none!important;box-shadow:none!important;border:0!important;
@@ -295,12 +294,6 @@ html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=
  & .sod29-home-continuity article+article{display:none!important}
  & #home-newsletter{margin-block:22px!important;background:none!important;border:0!important;box-shadow:none!important}
  & .f29{margin-top:0!important}
- & .f29 .f29-wrap{max-width:760px}
- & .f29 .f29-nav{display:flex!important;flex-wrap:wrap!important;gap:6px 16px!important;justify-content:center!important}
- & .f29 .f29-col,& .f29 .f29-col ul{display:contents!important}
- & .f29 .f29-col h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
- & .f29 .f29-col li{font-size:14px!important;display:flex!important;align-items:center!important;gap:3px;flex-wrap:wrap}
- & .f29 .f29-col a{font-size:14px!important}
 }
 html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=yes]) {
  & main.sod29-content,& main .h29-launch{padding-block-end:0!important}
@@ -565,9 +558,9 @@ html[data-home337] #root .sod29-root.royal-shell.surface-home .hl29 #arrivals .s
 }
 
 /* The old crown hung into the page and every room kept 56px clear for it, on top of the room's own padding.
-   The palace crown stays inside its bar. The Post reader keeps the geometry of its server article. */
-#root .sod29-root.royal-shell:not(.surface-home,.surface-post) .sod29-content:not(:has(#calculator-page337)),
-#root .sod29-root.royal-shell .sod29-content:has(>.sod29-posts-library){padding-block-start:16px}
+   The palace crown stays inside its bar.
+   One line for the golden thread in every room: the same distance under the ticker. A new room takes it from here and sets no top space of its own. */
+#root .sod29-root.royal-shell:not(.surface-home) .sod29-content{padding-block-start:var(--rs-thread-gap)}
 #root .sod29-root.royal-shell .sod29-content>.sod29-posts-library{padding-block-start:0}
 #root .sod29-root.royal-shell .sod29-content>.sod29-midrash{padding-block-start:0}
 #root .sod29-root.royal-shell .bm-hero-frame{padding-block-start:clamp(20px,2.4vw,32px)}
