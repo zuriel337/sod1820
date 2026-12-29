@@ -10,15 +10,35 @@ import { isAnon, onAnonChange } from "../../lib/privacy.js";
 import { getVisitorId } from "../../lib/visitorId.js";
 import { recordTimeLabel } from "../../lib/relativeTime2029.js";
 import WaitingLine from "../WaitingLine.jsx";
+import first from "./art/cover-ahavat-torah-first.webp?inline";
+import cover240 from "./art/cover-ahavat-torah-240.webp";
+import cover320 from "./art/cover-ahavat-torah-320.webp";
 import "./homeSince.css";
 
 const ago = at => recordTimeLabel(new Date(at).toISOString(), "relative");
 const he = n => Number(n).toLocaleString("he-IL");
 const FOLLOWS_WAIT = 1500;
 const KnowledgeFollow = lazy(() => import("./KnowledgeFollow2029.jsx"));
-// A book stands in the cover its registration carries (product.cover). Until the registration of the first book carries it, its cover is read from the
-// book room here; this line goes when it does. A book without a cover is told in words alone.
-const COVERS = { "book:ahavat-torah": new URL("../books2029/royal/promo/art/cover.webp", import.meta.url).href };
+// A book stands in the cover its registration carries (product.cover). Until the registration of the first book carries it, its cover is here, in two sizes
+// made from the picture of the book room; these lines go when it does. A book without a cover is told in words alone.
+const COVERS = { "book:ahavat-torah": { first, src: cover240, set: `${cover240} 240w, ${cover320} 320w` } };
+const STIRS = ["scroll", "pointermove", "pointerdown", "touchstart", "keydown"];
+let stirred = false;
+
+/** The cover comes in two steps. The opening asks the network for nothing: a tiny picture of the same cover (under 1KB) is already in this file, in the full
+    size of the place. The sharp one, in the width of the screen, is asked for once the reader moves. Nothing changes its size. */
+function Cover({ cover, title }) {
+  const { first: tiny, src, set } = typeof cover === "string" ? { src: cover } : cover, [sharp, setSharp] = useState(stirred);
+  useEffect(() => {
+    if (sharp) return undefined;
+    const go = () => { stirred = true; setSharp(true); };
+    STIRS.forEach(name => window.addEventListener(name, go, { once: true, passive: true }));
+    return () => STIRS.forEach(name => window.removeEventListener(name, go));
+  }, [sharp]);
+  return <span className="hs337-pic is-book" aria-hidden="true"><span className="hs337-cover" style={tiny ? { backgroundImage: `url("${tiny}")` } : undefined}>
+    {sharp ? <img src={src} srcSet={set} sizes="(min-width: 494px) 148px, max(108px, 30vw)" alt="" width="420" height="567" loading="lazy" decoding="async" /> : null}</span>
+    <b>{title.split(" ").map(word => <i key={word}>{word}</i>)}</b></span>;
+}
 
 /** The follows of whoever is here, from the one shared read of the follow engine. null = not known yet. A first visit and private research ask nothing,
     and an answer that is late or failed leaves the general news: the list never changes its order under a reader. */
@@ -115,11 +135,13 @@ function News({ models: every, pictures, loading: reading, leadMedia, userId, hi
   const failed = updates?.error || updates?.siteUpdateSources?.error;
   // What the thread already tells is not told again in the open list.
   const told = new Set(news ? [lead, beyond, ...[...news.lines, ...news.earlier].flatMap(line => line.items), ...news.before].filter(Boolean).map(x => x.model.id) : []), rest = news ? models.filter(model => !told.has(model.id)).map(plain).sort((a, b) => Date.parse(b.at) - Date.parse(a.at)) : [];
-  // One offer in the whole section: the number that woke up in reality, where it is told. Whoever follows it already is not asked again.
-  const offer = hidden || !news ? null : [beyond, lead].find(x => x?.proof && !x.follow);
+  // One offer in the whole section: the number that woke up in reality, where it is told. It stays there for whoever follows it, so it is also the way out.
+  const offer = hidden || !news ? null : [beyond, lead].find(x => x?.proof && (!x.follow || x.follow === `המספר ${x.proof.n}`));
+  // In the open list: the new ciphers, and every number this reader follows. A guest has no other place to stop.
+  const mine = hidden || !all ? [] : ["codes:new", ...(topics || []).filter(topic => /^number:[1-9]\d{0,5}$/.test(topic) && topic !== (offer && `number:${offer.proof.n}`))];
   const Big = ({ x, name, cover = x.model.cover || COVERS[x.model.id] }) => <div className={name} data-home-update-lead={x === lead ? x.model.id : undefined} data-home-update-item={x.model.id} data-mine={x.follow ? "" : undefined}>
     <Go x={x} updates={updates}>
-      {cover ? <span className="hs337-pic is-book" aria-hidden="true"><img src={cover} alt="" width="420" height="567" loading="eager" fetchPriority="high" decoding="async" /><b>{x.model.title.split(" ").map(word => <i key={word}>{word}</i>)}</b></span> : x.model.thumb && leadMedia ? <span className="hs337-pic">{leadMedia(x.model)}</span> : null}
+      {cover ? <Cover cover={cover} title={x.model.title} /> : x.model.thumb && leadMedia ? <span className="hs337-pic">{leadMedia(x.model)}</span> : null}
       <span><small>{kindWords(x.kind)}{by(x)} · <time dateTime={x.at}>{ago(x.at)}</time></small><strong>{x.model.title}</strong><Why x={x} /></span></Go>
     {x === offer ? <div className="hs337-follow"><Suspense fallback={null}><KnowledgeFollow topic={`number:${x.proof.n}`} name={`המספר ${x.proof.n}`} /></Suspense></div> : null}
   </div>;
@@ -136,6 +158,7 @@ function News({ models: every, pictures, loading: reading, leadMedia, userId, hi
       {news.earlier.length ? <><h3>עוד מהשבוע</h3><ul>{lines(news.earlier)}</ul></> : null}
       {news.before.length ? <><h3>עוד מהאתר</h3><ul>{news.before.map(x => <Row key={x.model.id} x={x} updates={updates} />)}</ul></> : null}
       {all ? <ul className="hs337-all" aria-label="עדכונים קודמים">{rest.map(x => <Row key={x.model.id} x={{ ...x, follow: x.model.follow }} updates={updates} />)}</ul> : null}
+      {mine.length ? <><h3>המעקבים שלך</h3><div className="hs337-follow"><Suspense fallback={null}>{mine.map(topic => <KnowledgeFollow key={topic} topic={topic} name={topic === "codes:new" ? "צפנים חדשים" : `המספר ${topic.slice(7)}`} />)}</Suspense></div></> : null}
       {hidden ? <p className="hs337-end">מחקר פרטי · בלי מעקבים ובלי זיכרון ביקור</p> : news.since && news.mode === "since" ? <p className="hs337-end">הביקור הקודם · {recordTimeLabel(new Date(news.since).toISOString())}</p> : null}
     </div> : null}
     {rest.length ? <button type="button" data-action-id="updates.all" data-post-latest-more="true" aria-expanded={all} onClick={() => setAll(v => !v)}>{all ? "סגור" : "פתח עוד"}</button> : null}

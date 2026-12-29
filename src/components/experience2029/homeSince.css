@@ -42,7 +42,8 @@
 .hs337-path .hs337-follow .r29-check{display:inline-flex;gap:10px;inline-size:auto;min-block-size:44px;padding:0 2px;font-size:15px;line-height:1.35;text-align:start;color:var(--hs-ink)}
 /* A book is met standing, in its own cover. */
 .hs337-pic.is-book{inline-size:auto;block-size:auto;filter:drop-shadow(0 14px 16px rgb(0 0 0/.42))}
-.hs337-pic.is-book img{inline-size:clamp(108px,30vw,148px);block-size:auto;aspect-ratio:420/567;border-radius:3px}
+.hs337-pic.is-book .hs337-cover{display:block;overflow:hidden;inline-size:clamp(108px,30vw,148px);aspect-ratio:420/567;border-radius:3px;background:var(--s29-surface) center/100% 100% no-repeat}
+.hs337-pic.is-book img{display:block;inline-size:100%;block-size:100%}
 .hs337-pic.is-book b{position:absolute;inset:0;display:grid;place-content:center;padding-inline-end:4%;text-align:center;font:800 clamp(18px,5vw,25px)/1.16 var(--s29-font-ui);color:color-mix(in srgb,var(--s29-brand-gold) 60%,white);color:oklch(from var(--s29-brand-gold) .86 .12 h);text-shadow:0 1px 0 rgb(0 0 0/.7),0 2px 5px rgb(0 0 0/.6)}
 .hs337-pic.is-book i{font-style:normal}
 /* The picture whole, with light behind it instead of a frame. */
