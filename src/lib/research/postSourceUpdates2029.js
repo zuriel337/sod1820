@@ -80,6 +80,8 @@ export const PROVEN_POST_SOURCE_UPDATES = Object.freeze({
   5107: Object.freeze([
     // 29.12.2026 — written to posts.content at ZURIEL's explicit request (one atomic statement; the pre-write snapshot is post_revisions row 589, taken by the
     // table's revision trigger at the same instant). posts.modified unchanged. Proven by a WRITE WITNESS until the next edit creates the holding revision.
+    // Same day, approved by ZURIEL: the unit's form only was rewritten (title without the number, plain equality lines, no text-align; the authored words unchanged).
+    // post_revisions row 590 holds the inserted form, so the witness below still proves the addition; the content after the rewrite is sha256 543844c8…e6d1c7.
     Object.freeze({
       id: "yaakov-asher-683-20261229",
       sourceSlug: "sharshar-elections-redemption-hints-draft",
