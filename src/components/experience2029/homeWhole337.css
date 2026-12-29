@@ -53,12 +53,27 @@
  }
 }
 
-/* A room that has nothing to show now says so in one line, and does not keep the place of what is not there. */
+/* A smaller desktop: the two columns are narrower, so the pictures beside the words are too. */
+@media (min-width:1100px) and (max-width:1339px){
+ html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=yes]) .hl29.hl29.r29{
+  column-gap:40px;
+  &>.time337 .tw29-picture{width:132px}
+  &>.time337 .tw29 summary.is-pictured{gap:18px}
+  &>.time337 .tw29 summary.is-pictured .tw29-value{font-size:72px}
+  & .hs337 .hf337 .hf-post .hs337-pic{inline-size:150px;block-size:190px}
+ }
+}
+
+/* A room that has nothing to show now says so in one line. On a wide screen it also gives back the place of what is not there;
+   on a phone that would move the page under the reader, so the place stays and the gate of the rooms stands in its middle. */
 html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=yes]) .hl29.hl29.r29{
- & .hs337:not([aria-busy=true]):has(.hs337-path:not([data-front])){min-block-size:0}
- & #arrivals#arrivals:has(#reality-stream>p:not([role])),& #arrivals #reality-stream#reality-stream:has(>p:not([role])){min-height:0}
- & .newgem337:has(.hng29>h2+.hng29-note:last-child){--hng-place:0px}
- & #home-dimension-five#home-dimension-five:has(.space337>p[role=status]){min-height:0}
- & #home-dimension-five .space337:has(>p[role=status]){display:block;min-height:0;text-align:center;&>.gate337{max-width:560px;margin-inline:auto}}
- & #home-or-geula:has(>[data-none]){display:none;&+[data-home-flagship]{grid-column:1/-1}}
+ & #home-dimension-five .space337:has(>p[role=status]){display:grid;align-content:center;text-align:center;&>.gate337{inline-size:100%;max-width:560px;margin-inline:auto}}
+ @media(min-width:1100px){
+  & .hs337:not([aria-busy=true]):has(.hs337-path:not([data-front])){min-block-size:0}
+  & #arrivals#arrivals:has(#reality-stream>p:not([role])),& #arrivals #reality-stream#reality-stream:has(>p:not([role])){min-height:0}
+  & .newgem337:has(.hng29>h2+.hng29-note:last-child){--hng-place:0px}
+  & #home-dimension-five#home-dimension-five:has(.space337>p[role=status]),& #home-dimension-five .space337:has(>p[role=status]){min-height:0}
+  & #home-dimension-five .space337:has(>p[role=status]){display:block}
+  & #home-or-geula:has(>[data-none]){display:none;&+[data-home-flagship]{grid-column:1/-1}}
+ }
 }
