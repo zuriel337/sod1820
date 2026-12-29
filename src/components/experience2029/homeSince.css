@@ -1,7 +1,12 @@
 /* The latest updates of the Home: open on the ground of the room, hung on one golden thread that runs from now back to the last visit. No boxes. */
 .hs337{--hs-high:1090px;--hs-gold:var(--q-key,var(--s29-brand-gold));--hs-ink:var(--q-fg,var(--s29-text));--hs-soft:var(--q-soft,var(--s29-text-muted));
  display:flex;flex-direction:column;box-sizing:border-box;min-block-size:var(--hs-high);padding:16px 6px 8px;text-align:start;color:var(--hs-ink)}
-.hs337:not([aria-busy=true]):not(:has(.hs337-lead)){min-block-size:0}
+/* Not read: the rooms are offered, and the section still reaches the end of the first screen, so nothing that is seen moves. */
+.hs337:not([aria-busy=true]):not(:has(.hs337-lead)){min-block-size:min(var(--hs-high),calc(100svh - 300px))}
+.hs337:not(:has(.hs337-lead)) .hs337-path{flex:none}
+.hs337-doors{list-style:none;margin:12px 0 0;padding:0 4px;display:grid}
+.hs337-doors a{display:flex;align-items:center;min-block-size:56px;font-size:18px;color:var(--hs-ink);text-decoration:none}
+.hs337-doors a::before{content:"";inline-size:8px;block-size:8px;margin-inline:2px 16px;rotate:45deg;background:var(--hs-gold)}
 .hs337[aria-busy=true]{block-size:var(--hs-high);overflow:hidden}
 .hs337 h2{display:flex;align-items:center;gap:12px;margin:0;font-size:21px;line-height:1.4;font-weight:550;color:var(--hs-ink)}
 .hs337 h2::after{content:"";flex:1;block-size:1px;background:linear-gradient(to left,color-mix(in srgb,var(--hs-gold) 45%,transparent),transparent)}
