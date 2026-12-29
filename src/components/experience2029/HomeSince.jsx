@@ -1,44 +1,24 @@
-// "עדכונים אחרונים" of the Home (ZURIEL 28.12.2026): what is new since the last visit, on one golden thread of time and with no boxes.
+// "עדכונים אחרונים" of the Home (ZURIEL 28–29.12.2026): the newest Post and the newest unit always, what was not read, and the other rooms; one golden thread, no boxes.
 // The rows are the shared ones (postLatestModels2029 over the one feed of the frame); the rules are lib/homeSince.js. "פתח עוד" still opens the whole list.
-import React, { Suspense, lazy, useContext, useEffect, useMemo, useState } from "react";
+import React, { Suspense, createContext, lazy, useContext, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { SystemFeedContext2029 } from "./systemFeedContext2029.js";
-import { awakeOf, followedAs, groupNews, homeNews, keepVisit, kindName, kindWords, plain, readVisit, writerOf } from "../../lib/homeSince.js";
+import { awakeOf, followedAs, groupNews, homeNews, keepRead, keepVisit, kindName, kindWords, plain, readPosts, readVisit, writerOf } from "../../lib/homeSince.js";
 import { useLiveLocks } from "../../lib/featureState.js";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { isAnon, onAnonChange } from "../../lib/privacy.js";
 import { getVisitorId } from "../../lib/visitorId.js";
 import { recordTimeLabel } from "../../lib/relativeTime2029.js";
 import WaitingLine from "../WaitingLine.jsx";
-import first from "./art/cover-ahavat-torah-first.webp?inline";
-import cover240 from "./art/cover-ahavat-torah-240.webp";
-import cover320 from "./art/cover-ahavat-torah-320.webp";
 import "./homeSince.css";
 
 const ago = at => recordTimeLabel(new Date(at).toISOString(), "relative");
 const he = n => Number(n).toLocaleString("he-IL");
 const FOLLOWS_WAIT = 1500;
 const KnowledgeFollow = lazy(() => import("./KnowledgeFollow2029.jsx"));
-// A book stands in the cover its registration carries (product.cover). Until the registration of the first book carries it, its cover is here, in two sizes
-// made from the picture of the book room; these lines go when it does. A book without a cover is told in words alone.
-const COVERS = { "book:ahavat-torah": { first, src: cover240, set: `${cover240} 240w, ${cover320} 320w` } };
-const STIRS = ["scroll", "pointermove", "pointerdown", "touchstart", "keydown"];
-let stirred = false;
-
-/** The cover comes in two steps. The opening asks the network for nothing: a tiny picture of the same cover (under 1KB) is already in this file, in the full
-    size of the place. The sharp one, in the width of the screen, is asked for once the reader moves. Nothing changes its size. */
-function Cover({ cover, title }) {
-  const { first: tiny, src, set } = typeof cover === "string" ? { src: cover } : cover, [sharp, setSharp] = useState(stirred);
-  useEffect(() => {
-    if (sharp) return undefined;
-    const go = () => { stirred = true; setSharp(true); };
-    STIRS.forEach(name => window.addEventListener(name, go, { once: true, passive: true }));
-    return () => STIRS.forEach(name => window.removeEventListener(name, go));
-  }, [sharp]);
-  return <span className="hs337-pic is-book" aria-hidden="true"><span className="hs337-cover" style={tiny ? { backgroundImage: `url("${tiny}")` } : undefined}>
-    {sharp ? <img src={src} srcSet={set} sizes="(min-width: 494px) 148px, max(108px, 30vw)" alt="" width="420" height="567" loading="lazy" decoding="async" /> : null}</span>
-    <b>{title.split(" ").map(word => <i key={word}>{word}</i>)}</b></span>;
-}
+// The small cover of a book beside its line. Until the registration of the first book carries its cover, it is here: under 3KB, so the build puts it inside this
+// file and the opening asks the network for nothing.
+const COVERS = { "book:ahavat-torah": new URL("./art/cover-ahavat-torah-first.webp", import.meta.url).href };
 
 /** The follows of whoever is here, from the one shared read of the follow engine. null = not known yet. A first visit and private research ask nothing,
     and an answer that is late or failed leaves the general news: the list never changes its order under a reader. */
@@ -70,20 +50,27 @@ function useShelf() {
   return shelf;
 }
 
+// Whose memory of reading is written: null while private research is on, or before it is known who is here.
+const Reader = createContext(null);
 function Go({ x, updates, children, ...rest }) {
-  const see = () => { if (x.model.row?.id) updates?.see?.(x.model.row); }, to = x.href || x.model.href;
+  const reader = useContext(Reader);
+  const see = () => { if (reader) keepRead(x.model.id, reader.userId); if (x.model.row?.id) updates?.see?.(x.model.row); }, to = x.href || x.model.href;
   return /^[/#]/.test(to || "") ? <Link to={to} onClick={see} {...rest}>{children}</Link> : <a href={to} onClick={see} {...rest}>{children}</a>;
 }
 const by = x => { const name = writerOf(x.model.item); return name && x.follow !== name ? ` · ${name}` : ""; };
-const Row = ({ x, updates }) => <li data-home-update-item={x.model.id} data-mine={x.follow ? "" : undefined}>
-  <Go x={x} updates={updates}><strong>{x.model.title}</strong><small>{kindName(x.kind)}{by(x)}{x.follow ? ` · במעקב: ${x.follow}` : ""} · <time dateTime={x.at}>{ago(x.at)}</time></small></Go></li>;
+const nameOf = x => x.kind === "grown" ? x.added || x.model.title : x.model.title;
+const Row = ({ x, updates, children, cover = x.model.cover || COVERS[x.model.id] }) => <li data-home-update-item={x.model.id} data-mine={x.follow ? "" : undefined}>
+  <Go x={x} updates={updates} className={cover ? "has-cover" : undefined}>{cover ? <img className="hs337-cover" src={cover} alt="" width="36" height="49" loading="lazy" decoding="async" /> : null}
+    <strong>{nameOf(x)}</strong><small>{kindName(x.kind)}{by(x)}{x.follow ? ` · במעקב: ${x.follow}` : ""} · <time dateTime={x.at}>{ago(x.at)}</time></small>
+    {x.proof ? <span className="hs337-why">המספר <b>{x.proof.n}</b> תועד ב־{he(x.proof.days)} ימים שונים ב־{x.proof.span} הימים האחרונים</span> : null}</Go>{children}</li>;
 
-/** Why this one is here: a follow of the reader, what was added, or a number that woke up in reality. No reason, no words. */
-function Why({ x }) {
-  const said = x.follow ? `כי בחרת לעקוב אחרי ${x.follow}` : null, added = x.added ? `מה נוסף: ${x.added}` : null;
-  const woke = x.proof ? <>המספר <b>{x.proof.n}</b> תועד ב־{he(x.proof.days)} ימים שונים ב־{x.proof.span} הימים האחרונים</> : null;
-  return <>{x.model.line ? <span className="hs337-why">{x.model.line}</span> : null}{said || added || woke ? <span className="hs337-why">{said}{said && (added || woke) ? <br /> : null}{added || woke}</span> : null}</>;
-}
+/** The picture, the name and what it is about. A unit is told by its own name, inside the Post it was added to.
+    A component of its own and not a function inside News: a press re-renders the Home before it is released, and a new kind of element would lose the press. */
+const Big = ({ x, name, eyebrow, line, leadMedia, updates, lead = false, id = x.model.id }) => <div className={name} data-home-update-lead={lead ? id : undefined} data-home-update-item={id} data-mine={x.follow ? "" : undefined}>
+  <Go x={x} updates={updates}>
+    {x.model.thumb && leadMedia ? <span className="hs337-pic">{leadMedia(x.model)}</span> : null}
+    <span><small>{eyebrow}{by(x)} · <time dateTime={x.at}>{ago(x.at)}</time></small><strong>{nameOf(x)}</strong>{line ? <span className="hs337-why">{line}</span> : null}</span></Go>
+</div>;
 
 /** Several of one kind are one line. It opens in its place, and nothing is dropped. */
 function Together({ line, updates }) {
@@ -110,7 +97,7 @@ export default function HomeSince(props) {
 }
 
 function News({ models: every, pictures, loading: reading, leadMedia, userId, hidden, known }) {
-  const updates = useContext(SystemFeedContext2029), keeps = known && !hidden;
+  const updates = useContext(SystemFeedContext2029), keeps = known && !hidden, reader = useMemo(() => keeps ? { userId } : null, [keeps, userId]);
   const [visit] = useState(() => keeps ? readVisit(userId) : { since: null }), [groups, setGroups] = useState(null), [all, setAll] = useState(false);
   const topics = useFollows(userId, keeps && Boolean(userId || visit.known), !reading), shelf = useShelf(), loading = reading || !topics || !shelf;
   useEffect(() => {
@@ -120,47 +107,42 @@ function News({ models: every, pictures, loading: reading, leadMedia, userId, hi
     return () => { document.removeEventListener("visibilitychange", keep); keepVisit(visit, userId); };
   }, [visit, keeps, userId]);
   const models = useMemo(() => topics && shelf ? [...shelf, ...every].map(model => ({ ...model, follow: followedAs(topics, model.subjects) })).filter(model => !model.shelf || model.follow) : [], [every, topics, shelf]);
-  const news = useMemo(() => (loading ? null : homeNews(models, { since: visit.since, awake: awakeOf(pictures) })), [loading, models, pictures, visit]);
+  const news = useMemo(() => (loading ? null : homeNews(models, { since: visit.since, awake: awakeOf(pictures), read: reader && readPosts(userId) })), [loading, models, pictures, visit, reader, userId]);
   // The groups come after the site's own news are on the screen, from the reader «עכשיו» already uses. Their line has its place, so nothing moves.
-  const ready = Boolean(news?.lead);
+  const any = Boolean(news && (news.post || news.unit || news.woke || news.others.length)), ready = any;
   useEffect(() => {
     if (!ready) return undefined;
     let live = true;
-    const read = () => import("../../lib/research/worldGroupSource.js").then(m => m.fetchGroupSourceArrivals({ limit: 40 })).then(list => { if (live) setGroups(list); }, () => {});
+    const read = () => import("../../lib/research/worldGroupSource.js").then(m => m.fetchGroupSourceArrivals({ limit: 40 })).then(list => { if (live) setGroups(list); }, () => { if (live) setGroups([]); });
     const idle = typeof requestIdleCallback === "function", id = idle ? requestIdleCallback(read, { timeout: 3000 }) : setTimeout(read, 1200);
     return () => { live = false; if (idle) cancelIdleCallback(id); else clearTimeout(id); };
   }, [ready]);
-  const talk = news ? groupNews(groups, news.mode === "seen" ? news.since : news.from) : null, lead = news?.lead, beyond = news?.beyond;
+  const talk = news ? groupNews(groups, news.mode === "seen" ? news.since : news.from) : null, post = news?.post, unit = news?.unit, woke = news?.woke;
   // A book is known without the server, so it may stand here also when the rows were not read. Then that is said, and nothing is counted.
   const failed = updates?.error || updates?.siteUpdateSources?.error;
   // What the thread already tells is not told again in the open list.
-  const told = new Set(news ? [lead, beyond, ...[...news.lines, ...news.earlier].flatMap(line => line.items), ...news.before].filter(Boolean).map(x => x.model.id) : []), rest = news ? models.filter(model => !told.has(model.id)).map(plain).sort((a, b) => Date.parse(b.at) - Date.parse(a.at)) : [];
+  const told = new Set(news ? [post, unit, woke, ...news.unread, ...news.before, ...news.others.flatMap(line => line.items)].filter(Boolean).map(x => x.model.id) : []), rest = news ? models.filter(model => !told.has(model.id)).map(plain).sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 20) : [];
   // One offer in the whole section: the number that woke up in reality, where it is told. It stays there for whoever follows it, so it is also the way out.
-  const offer = hidden || !news ? null : [beyond, lead].find(x => x?.proof && (!x.follow || x.follow === `המספר ${x.proof.n}`));
+  const offer = !hidden && woke && (!woke.follow || woke.follow === `המספר ${woke.proof.n}`) ? woke : null;
   // In the open list: the new ciphers, and every number this reader follows. A guest has no other place to stop.
   const mine = hidden || !all ? [] : ["codes:new", ...(topics || []).filter(topic => /^number:[1-9]\d{0,5}$/.test(topic) && topic !== (offer && `number:${offer.proof.n}`))];
-  const Big = ({ x, name, cover = x.model.cover || COVERS[x.model.id] }) => <div className={name} data-home-update-lead={x === lead ? x.model.id : undefined} data-home-update-item={x.model.id} data-mine={x.follow ? "" : undefined}>
-    <Go x={x} updates={updates}>
-      {cover ? <Cover cover={cover} title={x.model.title} /> : x.model.thumb && leadMedia ? <span className="hs337-pic">{leadMedia(x.model)}</span> : null}
-      <span><small>{kindWords(x.kind)}{by(x)} · <time dateTime={x.at}>{ago(x.at)}</time></small><strong>{x.model.title}</strong><Why x={x} /></span></Go>
-    {x === offer ? <div className="hs337-follow"><Suspense fallback={null}><KnowledgeFollow topic={`number:${x.proof.n}`} name={`המספר ${x.proof.n}`} /></Suspense></div> : null}
-  </div>;
   const lines = list => list.map(line => line.items.length === 1 ? <Row key={line.kind} x={line.items[0]} updates={updates} /> : <Together key={line.kind} line={line} updates={updates} />);
   return <section className="hs337" aria-labelledby="hs337-title" aria-busy={loading} data-home-top-updates="live" data-living-front="true" data-news={news?.mode}>
     <h2 id="hs337-title">עדכונים אחרונים</h2>
     {loading ? <WaitingLine className="hs337-said">בודק מה התחדש מאז הביקור האחרון…</WaitingLine>
-      : <p className="hs337-said" role="status">{failed ? every.length ? "חלק מהעדכונים לא נטענו כרגע." : "העדכונים לא נטענו כרגע." : lead ? <Said news={news} /> : "אין כרגע עדכונים זמינים."}</p>}
-    {loading ? <div className="hs337-path" aria-hidden="true" /> : lead ? <div className="hs337-path">
-      {Big({ x: lead, name: "hs337-lead" })}
-      {beyond ? <><h3>{beyond.follow ? "מהמעקב שלך" : lead.follow ? "גילוי מחוץ למעקב שלך" : "גילוי מהמציאות"}</h3>{Big({ x: beyond, name: "hs337-lead hs337-beyond" })}</> : null}
-      <ul>{lines(news.lines)}
-        {talk ? <li data-together="groups"><Link to="/community"><strong><b>{he(talk.count)}{talk.more ? "+" : ""}</b> {talk.count === 1 ? "הודעה" : "הודעות"} בקבוצות המחקר</strong><small>{talk.names.join(" · ")}</small></Link></li> : null}</ul>
-      {news.earlier.length ? <><h3>עוד מהשבוע</h3><ul>{lines(news.earlier)}</ul></> : null}
-      {news.before.length ? <><h3>עוד מהאתר</h3><ul>{news.before.map(x => <Row key={x.model.id} x={x} updates={updates} />)}</ul></> : null}
+      : <p className="hs337-said" role="status">{failed ? every.length ? "חלק מהעדכונים לא נטענו כרגע." : "העדכונים לא נטענו כרגע." : any ? <Said news={news} /> : "אין כרגע עדכונים זמינים."}</p>}
+    {loading ? <div className="hs337-path" aria-hidden="true" /> : any ? <Reader.Provider value={reader}><div className="hs337-path">
+      {post ? <Big x={post} lead leadMedia={leadMedia} updates={updates} name="hs337-lead" eyebrow="הפוסט האחרון" line={post.model.item.summary} /> : null}
+      {unit ? <Big x={unit} id={post?.model.id === unit.model.id ? `${unit.model.id}:unit` : undefined} leadMedia={leadMedia} updates={updates} name="hs337-lead hs337-beyond" eyebrow="היחידה האחרונה שנוספה" line={unit.added ? `בתוך: ${unit.model.item.label}` : null} /> : null}
+      {news.unread.length + news.before.length ? <><h3>{news.unread.length ? "עוד לא קראת" : "פוסטים קודמים"}</h3><ul data-unread={news.unread.length || undefined}>{[...news.unread, ...news.before].map(x => <Row key={x.model.id} x={x} updates={updates} />)}</ul></> : null}
+      {woke || news.others.length || talk || !groups ? <><h3>בשאר חדרי האתר</h3><ul className="hs337-rooms">
+        {woke ? <Row x={woke} updates={updates}>{woke === offer ? <div className="hs337-follow"><Suspense fallback={null}><KnowledgeFollow topic={`number:${woke.proof.n}`} name={`המספר ${woke.proof.n}`} /></Suspense></div> : null}</Row> : null}
+        {lines(news.others)}
+        {talk ? <li data-together="groups"><Link to="/community"><strong><b>{he(talk.count)}{talk.more ? "+" : ""}</b> {talk.count === 1 ? "הודעה" : "הודעות"} בקבוצות המחקר</strong><small>{talk.names.join(" · ")}</small></Link></li> : groups ? null : <li className="is-held" aria-hidden="true" />}</ul></> : null}
       {all ? <ul className="hs337-all" aria-label="עדכונים קודמים">{rest.map(x => <Row key={x.model.id} x={{ ...x, follow: x.model.follow }} updates={updates} />)}</ul> : null}
       {mine.length ? <><h3>המעקבים שלך</h3><div className="hs337-follow"><Suspense fallback={null}>{mine.map(topic => <KnowledgeFollow key={topic} topic={topic} name={topic === "codes:new" ? "צפנים חדשים" : `המספר ${topic.slice(7)}`} />)}</Suspense></div></> : null}
       {hidden ? <p className="hs337-end">מחקר פרטי · בלי מעקבים ובלי זיכרון ביקור</p> : news.since && news.mode === "since" ? <p className="hs337-end">הביקור הקודם · {recordTimeLabel(new Date(news.since).toISOString())}</p> : null}
-    </div> : null}
+    </div></Reader.Provider> : null}
     {rest.length ? <button type="button" data-action-id="updates.all" data-post-latest-more="true" aria-expanded={all} onClick={() => setAll(v => !v)}>{all ? "סגור" : "פתח עוד"}</button> : null}
   </section>;
 }
