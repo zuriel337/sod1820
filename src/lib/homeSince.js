@@ -2,6 +2,7 @@
 // Pure rules over the rows the Home already has: what counts, what leads, why, and what is told together. No reader, no model and no server state.
 // The follows come from the one follow engine (postFollowShared2029.js) and the awakening from its one rule (recordNumbers2029.js).
 import { includesFollowSubject } from "./followIdentity.js";
+import { publicCreditName } from "./publicIdentity.js";
 import { awakeNumbers2029, ownNumbers2029, recordCenter2029 } from "./research/recordNumbers2029.js";
 
 const HOUR = 3600000, DAY = 24 * HOUR;
@@ -58,11 +59,11 @@ const proofOf = (item, awake) => {
   return list.map(n => awake.get(n)).sort((a, b) => b.days - a.days)[0] || null;
 };
 /** The follow subjects of one row, the nearest first: [topic, the name a reader knows]. `series` = [{key,label}] of the series owner. */
-export function subjectsOf(item, series = [], credit = name => name) {
+export function subjectsOf(item, series = []) {
   if (item.sourceKind === "public_cipher") return [["codes:new", "צפנים חדשים"]];
   const numbers = numbersOf(item).map(n => [`number:${n}`, `המספר ${n}`]);
   if (item.sourceKind === "gallery_update") return [...numbers, ["stream:reality", "זרם המציאות"]];
-  const author = String(item.author || "").trim(), named = author && credit(author);
+  const author = String(item.author || "").trim(), named = author && publicCreditName(author);
   return [...series.map(one => [`series:${one.key}`, one.label]), ...(named === author ? [[`author:${author}`, named]] : []), ...numbers, ...(item.categories || []).map(name => [`cat:${name}`, name])];
 }
 export const followedAs = (topics, subjects = []) => topics?.length ? subjects.find(([topic]) => includesFollowSubject(topics, topic))?.[1] || null : null;

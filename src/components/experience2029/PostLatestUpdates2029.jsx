@@ -26,7 +26,6 @@ import "./nowRoyalCenter2029.css";
 import "./postLatestUpdates2029.css";
 import HomeSince from "./HomeSince.jsx";
 import { subjectsOf } from "../../lib/homeSince.js";
-import { publicCreditName } from "../../lib/publicIdentity.js";
 import { contentSeriesByKey, contentSeriesKeysForPost } from "../../lib/research/contentSeries2029Identity.js";
 import WaitingLine from "../WaitingLine.jsx";
 
@@ -255,7 +254,7 @@ function HomeNews337({ postsOnly, leadMedia }) {
       // The shelf of Dimension Five also holds the guests of its category (separate337), so for its followers they belong to it here too.
       const shelf = model.item.sourceKind === "post" && Boolean(front) && !front.has(model.id);
       const series = [...new Set([...keys, model.seriesKey, shelf && "dimension-five"].filter(Boolean))].map(contentSeriesByKey).filter(Boolean);
-      return { ...model, shelf, subjects: subjectsOf(model.item, series, publicCreditName) };
+      return { ...model, shelf, subjects: subjectsOf(model.item, series) };
     }) };
   }, [feed, postsOnly]);
   return <HomeSince models={models} pictures={pictures} loading={!feed || Boolean(feed.loading || waiting)} leadMedia={leadMedia} />;
