@@ -3,7 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { APPROVAL_STATUS, CLASSES, FREEZE_TASK_KEY, activeClaims, afterGate, claimRace, claimedStage, classifyItem, evaluate, ownerRecord, parsePaths,
+import { APPROVAL_STATUS, CLASSES, FREEZE_TASK_KEY, activeClaims, afterGate, claimRace, claimedStage, classifyItem, evaluate, liveGate, ownerRecord, parsePaths,
   prGate, readyGates, relationsOf, scopeGate, stageOf, surfaceIndex, verifyApproval } from "../scripts/closure-gate-2029.mjs";
 
 const NOW = Date.parse("2026-12-01T20:00:00Z");
@@ -65,6 +65,28 @@ test("stages are separate: plan, implementation, merge, deployment, production v
   assert.equal(afterGate(block("MERGED") + "\nהושלם").verdict, "INCOMPLETE", "'done' before production verification");
   assert.equal(afterGate(block("VERIFIED") + "\nהושלם", { stage: "VERIFIED", why: "canary" }).verdict, "OK");
   assert.deepEqual(afterGate("ענף: x").missing, ["pr", "owner", "history", "state", "closing"]);
+});
+
+test("a word about the live site carries one line of four facts; a fact that was not checked says so; an innocent sentence asks for nothing", () => {
+  const block = (...lines) => ["ענף: x@abc1234", "PR: #1", "בעלות: CLAUDE · T", "היסטוריה: המשך של T0", "מצב: IMPLEMENTED · BRANCH-ONLY", "פעולת סגירה: אישור מיזוג", "חוזה: אין חוזה שחל · משימת בדיקה בלבד", ...lines].join("\n");
+  const facts = "אתר חי: גרסה 6fa7502991 · נתיב /post/5174 · רכיב src/pages/Post2029Page.jsx [data-experience-surface=post-reading] · דפדפן ריצה 45860804712, 390 ו־1440";
+  const partial = "אתר חי: גרסה 6fa7502991 · נתיב / · רכיב DiscoveryTicker2029.jsx · דפדפן לא אומת באתר החי";
+  const claims = ["אומת באתר החי", "הפוסט עדיין מוצג באתר החי בקופסאות", "נבדק בענף, ובאתר החי הטיקר לא מוצג", "באתר החי רואים את הטיקר הישן", "checked on the live site"];
+  for (const claim of claims) {
+    const without = afterGate(block(claim)); assert.equal(without.verdict, "INCOMPLETE", claim); assert.equal(without.exit, 3);
+    assert.match(without.problems.join("\n"), /בלי שורת ארבע העובדות.*site-check-2029\.md#live-first/, claim);
+    for (const line of [facts, partial, `- ${facts}`]) assert.equal(afterGate(block(claim, line)).verdict, "OK", `${claim} ¦ ${line}`);
+  }
+  for (const [line, name] of [["אתר חי: גרסה 6fa7502991 · נתיב / · רכיב DiscoveryTicker2029.jsx", "דפדפן"], ["אתר חי: גרסה main · נתיב / · רכיב DiscoveryTicker2029.jsx · דפדפן 390", "גרסה"], ["אתר חי: גרסה 6fa7502991 · נתיב / · רכיב … · דפדפן 390", "רכיב"], ["אתר חי: נבדק", "גרסה, נתיב, רכיב, דפדפן"]])
+    assert.deepEqual(liveGate(`אומת באתר החי\n${line}`).map(one => one.match(/חסרה: ([^.]+)\./)?.[1]), [name], line);
+  for (const sentence of ["האתר החי לא השתנה", "אין לגעת באתר החי", "לא נפרס", "נבדק בענף, האתר החי לא השתנה", "נבדק בפריוויו ולא באתר החי", "לא אומת באתר החי", "טרם נבדק באתר החי", "מה שמוצג באתר החי לא השתנה", "אין שינוי באתר החי",
+    "אחרי הפריסה יש לוודא שהוא מוצג באתר החי", "ממתין לאימות באתר החי", "עובד האתר החי מוגן", "אומת מקומית ב־390 וב־1440", "הבדיקה רצה בפריוויו. האתר החי נשאר כפי שהיה", "the live site is unchanged"])
+    assert.equal(afterGate(block(sentence)).verdict, "OK", sentence);
+  // The stage: VERIFIED that the canary of the commit confirms is a release fact; without that evidence it is a word about the live site.
+  const live = block().replace("IMPLEMENTED · BRANCH-ONLY", "LIVE · VERIFIED");
+  assert.match(afterGate(live).problems.join("\n"), /מצב VERIFIED.*ארבע העובדות/);
+  assert.doesNotMatch(afterGate(`${live}\n${facts}`).problems.join("\n"), /ארבע העובדות/);
+  assert.equal(afterGate(live, { stage: "VERIFIED", why: "canary" }).verdict, "OK");
 });
 
 test("overlap by files, by import dependency and by meaning (same surface in the site-action map); frame files shared by many routes carry no meaning", () => {
