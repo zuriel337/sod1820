@@ -29,9 +29,8 @@ async function repliesOf(parents, fetched, limitPerLevel) {
   return { rows: lists.flat(), requests: targets.length + 1, capped };
 }
 
-async function readChat(offset, fetched) {
-  const page = await fetchCommunityArchivePage({ limit: CHAT_PAGE, offset });
-  const roots = page.rows || [];
+// The roots with their first levels of replies: the same expansion for the chat's roots and for the discussions of the places.
+async function withReplies(roots, fetched) {
   const out = [];
   let level = roots;
   for (let depth = 0; depth < FIRST_DEPTH && level.length; depth++) {
@@ -39,11 +38,17 @@ async function readChat(offset, fetched) {
     out.push(...got.rows);
     level = got.rows;
   }
-  return { rows: [...roots, ...out], nextOffset: page.nextOffset ?? offset + roots.length, done: roots.length < CHAT_PAGE };
+  return [...roots, ...out];
+}
+
+async function readChat(offset, fetched) {
+  const page = await fetchCommunityArchivePage({ limit: CHAT_PAGE, offset });
+  const roots = page.rows || [];
+  return { rows: await withReplies(roots, fetched), nextOffset: page.nextOffset ?? offset + roots.length, done: roots.length < CHAT_PAGE };
 }
 
 // The discussions of the places: the shared reader's approved roots (communityRecent2029.readPlaceRows), turned into the chat's own rows, each with the place it was written in.
-async function readPlaces(offset) {
+async function readPlaces(offset, fetched) {
   const [{ readPlaceRows, placeSource }, { getPublicResearchClient: client }] = await Promise.all([import("../../lib/community/communityRecent2029.js"), import("../../lib/research/researchViewMode.js")]);
   const { rows, slugs, titles } = await readPlaceRows(client(), { limit: PLACE_PAGE, offset });
   const shown = rows.map(raw => {
@@ -51,7 +56,7 @@ async function readPlaces(offset) {
     const row = normalizeCommunityRow(raw);
     return place.href ? { ...row, postLink: { href: place.href, title: raw.target_type === "post" ? titles[String(raw.target_id)] || "" : "", label: raw.target_type === "post" ? "הפוסט" : place.label } } : row;
   });
-  return { rows: shown, offset: offset + rows.length, done: rows.length < PLACE_PAGE };
+  return { rows: await withReplies(shown, fetched), offset: offset + rows.length, done: rows.length < PLACE_PAGE };
 }
 
 export function useLiveStream6(enabled = true) {
@@ -82,7 +87,7 @@ export function useLiveStream6(enabled = true) {
         try { const got = await readChat(chat.current.offset, fetched.current); chat.current = { offset: got.nextOffset, done: got.done, rows: [...chat.current.rows, ...got.rows] }; } catch { chatFailed = true; }
       }
       if (!places.current.done) {
-        try { const got = await readPlaces(places.current.offset); places.current = { offset: got.offset, done: got.done, rows: [...places.current.rows, ...got.rows] }; } catch { chatFailed = true; }
+        try { const got = await readPlaces(places.current.offset, fetched.current); places.current = { offset: got.offset, done: got.done, rows: [...places.current.rows, ...got.rows] }; } catch { chatFailed = true; }
       }
       // Two reads of the one stream reader: the groups with the mail, and the public channel. The findings reader is not asked: a finding is not a message of this front.
       const KEYS = ["groups", REALITY];

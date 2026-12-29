@@ -53,3 +53,18 @@ test("no second thread infrastructure and no second reader: the module is pure",
   const source = read("src/lib/community/communitySpaces.js").replace(/\/\/.*$/gm, "");
   assert.ok(!/\.rpc\(|\.from\(|\.insert\(|fetch\(|localStorage|sessionStorage|createContext|import\.meta/.test(source));
 });
+
+test("wiring: closed by default, open only with REMEZ_OPEN or the isolated review build's own flag; the classic chat and the shared reader are the only readers", () => {
+  const open = read("src/lib/community/communitySpacesOpen.js");
+  assert.match(open, /export const SPACES_ON = REMEZ_OPEN \|\| import\.meta\.env\.VITE_COMMUNITY_ONE_PREVIEW === "true";/);
+  const front = read("src/components/community2029/RoyalT6Front2029.jsx"), live = read("src/components/community2029/RoyalT6Live2029.jsx");
+  assert.match(front, /\{SPACES_ON && room === "front" && <nav className="t6-spaces"/, "the gate is drawn only when open");
+  assert.match(front, /classic && !SPACES_ON && <Menu6/, "closed, the two-door menu is exactly what it was");
+  assert.match(front, /SPACES_ON \? filterUnits\(units, space\) : units/, "closed, the list is every unit");
+  assert.match(live, /places = useRef\(\{ offset: 0, done: !SPACES_ON, rows: \[\] \}\)/, "closed, the places are never read");
+  assert.match(live, /import\("\.\.\/\.\.\/lib\/community\/communityRecent2029\.js"\)/, "the discussions come through the shared reader, lazily");
+  assert.ok(!/\.from\("research_contributions"\)/.test(live), "the stream adds no reader of its own");
+  assert.match(front, /const latest = useRef\(params\); latest\.current = params;/, "the gradual loading never undoes an opened thread");
+  for (const file of ["scripts/build-public-reading-production.mjs", "public-reading-deploy/vercel.json", "vercel.json"]) assert.ok(!/VITE_COMMUNITY_ONE_PREVIEW/.test(read(file)), file + " must not carry the review flag");
+  assert.equal(read("src/lib/community/communityHierarchy2029.js").match(/export const REMEZ_OPEN = (\w+);/)[1], "false", "this change does not open the community");
+});

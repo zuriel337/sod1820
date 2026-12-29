@@ -145,7 +145,9 @@ export default function Front6({ messages, status = "ready", hasMore = false, on
     io.observe(el);
     return () => io.disconnect();
   }, [status, list.length, shown, hasMore]);
-  const patch = useCallback((fn, replace = true) => { const next = new URLSearchParams(params); fn(next); setParams(next, { replace, preventScrollReset: true }); }, [params, setParams]);
+  // The latest address, not the one of the render that made this function: the gradual loading finishes later and must not undo what the reader did meanwhile (an opened thread, a space).
+  const latest = useRef(params); latest.current = params;
+  const patch = useCallback((fn, replace = true) => { const next = new URLSearchParams(latest.current); fn(next); setParams(next, { replace, preventScrollReset: true }); }, [setParams]);
   const openThread = useCallback(id => { openedHere.current = true; const row = document.getElementById(anchorOf(id)); savedY.current = row ? { id: row.id, top: row.getBoundingClientRect().top } : null; patch(n => n.set("thread", id), false); }, [patch]);
   const closeThread = useCallback(() => {
     if (openedHere.current) { openedHere.current = false; history.back(); } else patch(n => n.delete("thread"));
@@ -160,17 +162,17 @@ export default function Front6({ messages, status = "ready", hasMore = false, on
       <p className="rt-seal"><span aria-hidden="true">◆</span> קהילת הרמז <span aria-hidden="true">◆</span></p>
       <h1>{room === "square" || room === "researcher" ? "כיכר החוקרים" : room === "depth" ? "העמקה במחקר" : SPACES_ON && space !== DEFAULT_SPACE ? SPACE_TITLES[space] : "הגילויים של כולנו"}</h1>
     </header>
-    <div className="t6-bar">
-      {rooms && <nav className="rt-chapters t4-rooms" aria-label="חדרים">
-        {ROOMS6.map(([id, label]) => <button key={id} type="button" aria-current={id === room || (id === "square" && room === "researcher") ? "true" : undefined} onClick={() => setRoom(id)}>{label}</button>)}
-      </nav>}
-      {SPACES_ON && room === "front" && <nav className="t6-spaces" aria-label="מרחבי הקהילה">
+    {SPACES_ON && room === "front" && <nav className="t6-spaces" aria-label="מרחבי הקהילה">
         <div className="t6-spaces-row" role="group">
           {SPACES.map(sp => <button key={sp.id} type="button" className="r29-chip" data-action-id="talk.space" data-space={sp.id} aria-pressed={sp.id === space} title={sp.hint}
-            onClick={() => { const next = spaceHref(params.toString(), sp.id); setParams(new URLSearchParams(next), { replace: false, preventScrollReset: true }); }}>{sp.name}<small>{spaceCounts[sp.id]}{hasMore ? "+" : ""}</small></button>)}
+            onClick={() => { const next = spaceHref(params.toString(), sp.id); setParams(new URLSearchParams(next), { replace: false, preventScrollReset: true }); }}>{sp.name}<small><bdi dir="ltr">{spaceCounts[sp.id]}{hasMore ? "+" : ""}</bdi></small></button>)}
           <Link className="r29-chip t6-classic" data-action-id="talk.classic" to="/community" onClick={leave} title="חיפוש, לייקים ועמודי כותבים">לצ׳אט הוותיק</Link>
         </div>
         <p className="t6-spaces-hint" role="status">{SPACES.find(sp => sp.id === space).hint}</p>
+      </nav>}
+    <div className="t6-bar">
+      {rooms && <nav className="rt-chapters t4-rooms" aria-label="חדרים">
+        {ROOMS6.map(([id, label]) => <button key={id} type="button" aria-current={id === room || (id === "square" && room === "researcher") ? "true" : undefined} onClick={() => setRoom(id)}>{label}</button>)}
       </nav>}
       {classic && !SPACES_ON && <Menu6 marks={marks} onChat={() => { leave(); looked(["chat"]); }} onRemez={() => { looked(["remez"]); window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }} />}
       {room === "front" && <div className="t6-mode" role="group" aria-label="צורת תצוגה" data-on={mode}>
