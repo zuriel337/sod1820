@@ -49,10 +49,11 @@ export default function RoyalLibrary2029Page() {
   // The chosen book opens under its own shelf, so the book that was pressed stays under the finger when another one closes above it.
   const pressed = useRef(null), wanted = useRef(chosen && (arrived !== "POP" || location.key === "default")), press = (name, node) => { pressed.current = [node, node.getBoundingClientRect().top]; pick({ shelf: name === chosen ? null : name }); };
   useLayoutEffect(() => { if (!pressed.current) return; const [node, top] = pressed.current; pressed.current = null; window.scrollBy({ top: node.getBoundingClientRect().top - top, behavior: "instant" }); }, [chosen]);
+  // A tab opens at its head; a book that was chosen in the map of the pages opens at its place on the shelf.
+  const tab = useRef(relations); useEffect(() => { if (tab.current === relations) return; tab.current = relations; if (arrived === "POP") return; if (chosen && !relations) wanted.current = true; else window.scrollTo({ top: 0, behavior: "instant" }); }, [relations, arrived, chosen]);
   // A book that was pressed inside the live walk, or that an address names (?shelf=…), is shown on its shelf. A return keeps the place that was left.
   useEffect(() => { if (!wanted.current || asked.has("walk") || relations) return; const stage = document.querySelector(".arh29-stage"); if (!stage) return; wanted.current = false; (stage.closest("section[data-shelf]") || stage).scrollIntoView({ block: "center", behavior: "instant" }); });
   const show = (name, page, subject) => { if (subject) pick({ subject }); if (readable(name)) setLeaf([name, page]); };
-  const tab = useRef(relations); useEffect(() => { if (tab.current === relations) return; tab.current = relations; if (arrived !== "POP") window.scrollTo({ top: 0, behavior: "instant" }); }, [relations, arrived]);
 
   const stage = name => { const book = BOOK[name], nature = characterOf(book), product = of(name), isOpen = opened(name), { edition, rooms } = book.intake, waits = manage ? intakeGaps(book).open : [];
     return <article className="arh29-stage" aria-label={short(name)} key={name}>
@@ -79,9 +80,9 @@ export default function RoyalLibrary2029Page() {
       </RoyalGate2029>}
     {!relations && lead && chosen === lead && stage(lead)}
     <div className="arh29-bar">{tabs}
-      <form className="arh29-search" role="search" onSubmit={event => { event.preventDefault(); navigate(`/books?q=${encodeURIComponent(new FormData(event.currentTarget).get("q").trim())}`); }}><input name="q" type="search" autoComplete="off" aria-label="לחפש ספר או מקור לפי שם" placeholder="שם של ספר או מקור" /><button type="submit" data-action-id="books.search" aria-label="לחפש"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.500 15.500 5 5" /></svg></button></form></div>
+      <form className="arh29-search" role="search" onSubmit={event => { event.preventDefault(); navigate(`/books?q=${encodeURIComponent(new FormData(event.currentTarget).get("q").trim())}`); }}><input name="q" type="search" autoComplete="off" aria-label="לחפש ספר או מקור לפי שם" placeholder="שם של ספר או מקור" /><button type="submit" data-action-id="books.search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.500 15.500 5 5" /></svg><span className="arh29-unseen">לחפש</span></button></form></div>
     {failed && <div className="arb29-actions arh29-fault" role="status"><p>מפת העמודים לא נטענה.</p><button type="button" className="r29-btn" onClick={open}>לנסות שוב</button></div>}
-    {relations ? <Suspense fallback={<div className="arh29-ties" aria-busy="true" />}><LibraryRelations hall={hall} books={ORDERED} asked={asked.get("subject")} start={SUBJECT} readable={readable} opened={opened} onSubject={subject => pick({ subject, view: "relations" })} onPage={show} /></Suspense>
+    {relations ? <Suspense fallback={<div className="arh29-ties" aria-busy="true" />}><LibraryRelations hall={hall} books={ORDERED} asked={asked.get("subject")} start={SUBJECT} readable={readable} opened={opened} onSubject={subject => pick({ subject, view: "relations" })} onPage={show} onBook={name => navigate(address({ view: null, subject: null, shelf: name }))} /></Suspense>
       : <div className="arh29-wall"><h2 className="arh29-unseen">המדפים</h2>
         {tanakh && <section id="tanakh" className="arh29-tanakh" aria-labelledby="arh29-tanakh"><h3 id="arh29-tanakh"><span>המקרא</span><small>{tanakh.title}, {progressWords(tanakh, true, manage)}</small></h3>
           <div>{LIBRARY_TANAKH.map(([part, list]) => <ul key={part} aria-label={part} style={{ "--books": list.length }}>{list.map(([id, name]) => <li key={id}><span>{name}</span></li>)}</ul>)}</div></section>}

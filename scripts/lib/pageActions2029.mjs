@@ -193,6 +193,7 @@ export const PAGE_ACTIONS = Object.freeze([
   shelves('books.search', 'לחפש'),
   shelves('books.book', '{book}', '{book}', { ...many, opens: 'panel' }),
   ties('books.subject', '{subject}', '{subject}', many),
+  ties('books.map', '{book}', '{book}', many),
   ties('books.printed', '{book}', '{subject} בצילום של {book}, עמוד {page}', { ...many, closed: true, opens: 'panel' }),
   ties('books.lines', 'כל {number} השורות', 'כל {number} השורות', closed),
   ties('books.waiting', '{page}', '{book}, עמוד {page}', { ...many, closed: true, opens: 'panel' }),

@@ -15,8 +15,8 @@ function Printed({ lines, subject, label, name, page, row, onOpen }) {
     <span className="arh29-ink" aria-hidden="true" style={{ "--strip": `url("${lines.url(subject)}")`, "--row": row, "--rows": lines.rows[subject].length }} /><b>{name}<i>עמוד {page}</i></b></button></li>;
 }
 
-/** `books` in the order of the shelves, `asked` the subject of the address, `readable` and `opened` the state of a book, `onSubject` and `onPage` the two choices. */
-export default function LibraryRelations({ hall, books: all, asked, start, readable, opened, onSubject, onPage }) {
+/** `books` in the order of the shelves, `asked` the subject of the address, `readable` and `opened` the state of a book, `onSubject` and `onPage` the two choices, `onBook` the way to its place on the shelf. */
+export default function LibraryRelations({ hall, books: all, asked, start, readable, opened, onSubject, onPage, onBook }) {
   const [every, setEvery] = useState(false), slugs = useMemo(() => all.map(book => book.slug), [all]), BOOK = useMemo(() => Object.fromEntries(all.map(book => [book.slug, book])), [all]), longest = Math.max(...all.map(book => book.pdfPages)), short = slug => nameOf(BOOK[slug]);
   const found = useMemo(() => (hall ? Object.fromEntries(hall.subjects.map(item => [item.id, Object.fromEntries(slugs.map(book => [book, pagesOf(hall, book, item.id)]))])) : null), [hall, slugs]);
   const lines = useMemo(() => hall && { ...hall.lines, url: id => new URL(`${import.meta.env.BASE_URL === "./" ? "./" : "/"}book-data/royal-lines.${id}.webp`, document.baseURI).href }, [hall]);
@@ -32,7 +32,7 @@ export default function LibraryRelations({ hall, books: all, asked, start, reada
       <div className="arh29-topics" role="group" aria-label="נושא שמאיר את הספרים" aria-busy={!hall || undefined}>{hall?.subjects.map(item => { const count = slugs.filter(name => found[item.id][name].seen.length + found[item.id][name].maybe.length).length;
         return <button type="button" data-action-id="books.subject" key={item.id} aria-pressed={item.id === topic.id} onClick={() => { onSubject(item.id); setEvery(false); }}>{item.label}<small>{books(count)}</small></button>; })}</div>
       <ul className="arh29-maps">{all.map(book => { const name = book.slug, { seen, maybe } = here?.[name] || NONE, count = seen.length + maybe.length, own = topic?.own.includes(name);
-        return <li key={name}><p><b>{short(name)}</b><small>{own ? "זה הספר עצמו" : count ? pages(count) : `לא נמצא, מתוך ${pages(book.pdfPages)}`}</small></p>
+        return <li key={name}><button type="button" data-action-id="books.map" onClick={() => onBook(name)}><b>{short(name)}</b><small>{own ? "זה הספר עצמו" : count ? pages(count) : `לא נמצא, מתוך ${pages(book.pdfPages)}`}</small></button>
           <RoyalLeaves2029 manifest={book} seen={own ? [] : seen} maybe={own ? [] : maybe} longest={longest} onPage={readable(name) ? page => onPage(name, page) : null} label={topic ? `${short(name)}: ${topic.label} ב־${count} מתוך ${book.pdfPages} עמודים` : `${short(name)}: ${book.pdfPages} עמודים`} /></li>; })}</ul>
       <p className="arh29-key"><span><i className="seen" />נבדק מול הצילום</span><span><i className="maybe" />נמצא בחילוץ מכונה, עוד לא נבדק</span><span><i className="leaf" />עמוד</span></p></section>
     {hall && <>

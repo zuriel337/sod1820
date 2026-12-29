@@ -60,6 +60,7 @@ test("each of the twenty-four books has one place, and none of them is a door", 
 
 test("a book that is not open shows its preparation, and its scan is not offered", () => {
   const page = read("src/pages/RoyalLibrary2029Page.jsx"), ties = read("src/components/books2029/royal/library/LibraryRelations.jsx");
+  assert.match(ties, /data-action-id="books.map" onClick=\{\(\) => onBook\(name\)\}/, "a book in the map of the pages leads to its place on the shelf");
   // An admin meets what a reader meets. The scan of a closed book, what is still missing and the desk are asked for by name (`manage`), and only an admin has it.
   assert.match(page, /opened = name => Boolean\(of\(name\)\?\.open\), readable = name => manage \|\| opened\(name\)/); assert.match(page, /manage = isAdmin && asked\.has\("manage"\)/);
   assert.match(page, /if \(readable\(name\)\) setLeaf/); assert.match(page, /\{leaf && readable\(leaf\[0\]\)/); assert.match(page, /waits = manage \? intakeGaps\(book\)\.open : \[\]/);

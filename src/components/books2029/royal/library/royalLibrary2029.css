@@ -39,7 +39,7 @@
 .arh29-aside b{font:700 1.3rem/1.25 var(--arb-display)}.arh29-aside span{color:var(--arb-soft)}
 /* Connections and findings */
 .arh29-ties{min-height:70vh;margin-top:30px}
-.arh29-maps{display:grid;gap:12px}.arh29-maps li{display:grid;grid-template-columns:15em minmax(0,1fr);gap:2px 20px;align-items:end;border-bottom:2px solid var(--arb-line)}.arh29-maps p{display:grid;padding:6px 0;line-height:1.35}.arh29-maps b{font-weight:600;font-size:1.1rem}.arh29-maps small{font-size:1rem;color:var(--arb-soft)}
+.arh29-maps{display:grid;gap:12px}.arh29-maps li{display:grid;grid-template-columns:15em minmax(0,1fr);gap:2px 20px;align-items:end;border-bottom:2px solid var(--arb-line)}.arb29 .arh29-maps button{display:grid;align-content:center;min-height:48px;padding:6px 0;border:0;background:none;color:var(--arb-ink);font:inherit;line-height:1.35;text-align:start}.arh29-maps button b{justify-self:start;text-decoration:underline;text-decoration-color:var(--arb-fleck);text-underline-offset:5px}.arh29-maps b{font-weight:600;font-size:1.1rem}.arh29-maps small{font-size:1rem;color:var(--arb-soft)}
 .arh29-lit .arh29-key{margin-top:14px}
 .arh29-rooms ul{display:grid;gap:14px;margin-top:14px}.arh29-rooms li{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
 .arh29 .arh29-topics{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 22px;min-height:104px}
@@ -105,7 +105,7 @@
   .arh29-wall [data-alone] .src-book{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;text-align:start}.arh29-wall [data-alone] .arh29-aside{display:grid;gap:4px;padding-bottom:44px}.arh29-aside b{font-weight:600}
   .arh29-stage{grid-template-columns:minmax(0,1fr);gap:8px}.arh29-sign-place{width:min(52vw,210px)}.arh29-tell{justify-items:center;text-align:center}.arh29-tell .arb29-actions{justify-content:center}
   .arh29-tanakh>div{flex-direction:column;align-items:center;gap:14px}.arh29-tanakh li{flex:none;width:min(35px,7.9vw);height:128px}.arh29-tanakh ul{flex:none;gap:2px}
-  .arh29-maps li{grid-template-columns:minmax(0,1fr);gap:0}.arh29-maps p{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  .arh29-maps li{grid-template-columns:minmax(0,1fr);gap:0}.arb29 .arh29-maps button{display:flex;justify-content:space-between;align-items:center;gap:12px}
 }
 @media(max-width:560px){
   .arh29 .arb29-gate{grid-template-columns:minmax(0,1fr)}
