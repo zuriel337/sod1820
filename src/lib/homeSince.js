@@ -85,7 +85,7 @@ export function subjectsOf(item, series = []) {
 }
 export const followedAs = (topics, subjects = []) => topics?.length ? subjects.find(([topic]) => includesFollowSubject(topics, topic))?.[1] || null : null;
 
-const ORDER = ["book", "book_gate", "journey", "gallery_update", "public_cipher"], UNREAD = 3;
+const ORDER = ["series", "book", "book_gate", "journey", "gallery_update", "public_cipher"], UNREAD = 3;
 const newest = (a, b) => time(b.at) - time(a.at), followed = (a, b) => Boolean(b.follow) - Boolean(a.follow) || newest(a, b);
 /** The newest unit of a Post, by the registry's proof, whenever it was added. */
 const unitOf = model => {
@@ -105,17 +105,24 @@ export function homeNews(models = [], { since = null, awake = null, now = Date.n
   if (known && !list.length) { mode = "seen"; from = week; list = after(week); }
   if (!list.length) { if (mode === "week") mode = "latest"; from = null; }
   const past = x => x && time(x.at) <= now, near = x => time(x.at) > now - VISIT_REACH;
-  const posts = models.filter(model => model.item.sourceKind === "post").map(plain).filter(past).map(reason).sort(newest);
-  const units = models.map(unitOf).filter(past).map(reason).sort(newest);
-  const post = posts[0] || null, unit = units[0] || null, opened = x => Number(read?.[x.model.id]) || 0;
+  // A series with its own shelf (Dimension Five): its follower has the newest one among what was not read, and everyone has the rest in one line of the other rooms.
+  const here = models.filter(model => !model.shelf || model.follow);
+  const posts = here.filter(model => model.item.sourceKind === "post").map(plain).filter(past).map(reason).sort(newest);
+  const units = here.map(unitOf).filter(past).map(reason).sort(newest);
+  // A Post of a series with its own shelf is here only for its follower, and waits among what was not read: a follow never moves the newest Post for anyone.
+  const post = posts.find(x => !x.model.shelf) || null, unit = units.find(x => !x.model.shelf) || null, opened = x => Number(read?.[x.model.id]) || 0;
   // One Post stands once: as itself while it is recent and was never opened, otherwise by its new unit.
   const taken = new Set([unit?.model.id, post?.model.id]);
   const left = [...posts.filter(x => !opened(x)), ...units.filter(x => opened(x) < time(x.at))]
     .filter(x => near(x) && !taken.has(x.model.id) && taken.add(x.model.id));
-  const unread = read ? left.sort(followed).slice(0, UNREAD) : [];
-  const before = unread.length ? [] : posts.slice(1).filter(x => x.model.id !== unit?.model.id).slice(0, UNREAD - 1);
+  // One place of the three for a followed series, so several videos of one day never hide the Posts. The others wait in its line.
+  const first = left.sort(followed).find(x => x.model.shelf), unread = read ? left.filter(x => !x.model.shelf || x === first).slice(0, UNREAD) : [];
+  const before = unread.length ? [] : posts.filter(x => !x.model.shelf && x !== post && x.model.id !== unit?.model.id).slice(0, UNREAD - 1);
   const rooms = after(Math.min(from ?? week, week)).filter(x => ORDER.includes(x.kind)), woke = rooms.filter(x => x.kind === "gallery_update" && x.proof).sort(newest)[0] || null;
-  const others = ORDER.map(kind => ({ kind, items: rooms.filter(x => x.kind === kind && x !== woke).sort(followed) })).filter(line => line.items.length)
+  // The line of the series stays two weeks, until it was opened. Where nothing is remembered as read it tells the week.
+  const series = models.filter(model => model.shelf && model.item.sourceKind === "post" && !unread.some(x => x.model.id === model.id)).map(plain)
+    .filter(x => past(x) && (read ? near(x) && !opened(x) : time(x.at) > week)).map(x => reason({ ...x, kind: "series" })).sort(newest);
+  const others = ORDER.map(kind => ({ kind, items: kind === "series" ? series : rooms.filter(x => x.kind === kind && x !== woke).sort(followed) })).filter(line => line.items.length)
     .sort((a, b) => Boolean(b.items[0].follow) - Boolean(a.items[0].follow));
   return { mode, from, since: known, count: list.length, post, unit, unread, before, woke, others };
 }
@@ -128,7 +135,7 @@ export function groupNews(arrivals, from, now = Date.now(), page = 40) {
   return { count: list.length, more: arrivals.length >= page && list.length === arrivals.length, names: [...new Set(list.map(x => x.sourceGroup.label))] };
 }
 
-const WORDS = { book: ["ספר חדש בספרייה", "ספרים חדשים בספרייה"], book_gate: ["שער חדש בספר", "שערים חדשים בספרים"], journey: ["מסע גילוי חדש", "מסעות גילוי חדשים"], post: ["פוסט חדש", "פוסטים חדשים"], public_cipher: ["צופן חדש בספרייה", "צפנים חדשים בספרייה"], gallery_update: ["תיעוד חדש בזרם המציאות", "תיעודים חדשים בזרם המציאות"], grown: ["פוסט שנוספה בו תחנה", "פוסטים שנוספו בהם תחנות"] };
+const WORDS = { series: ["פרסום חדש במימד חמש", "פרסומים חדשים במימד חמש"], book: ["ספר חדש בספרייה", "ספרים חדשים בספרייה"], book_gate: ["שער חדש בספר", "שערים חדשים בספרים"], journey: ["מסע גילוי חדש", "מסעות גילוי חדשים"], post: ["פוסט חדש", "פוסטים חדשים"], public_cipher: ["צופן חדש בספרייה", "צפנים חדשים בספרייה"], gallery_update: ["תיעוד חדש בזרם המציאות", "תיעודים חדשים בזרם המציאות"], grown: ["פוסט שנוספה בו תחנה", "פוסטים שנוספו בהם תחנות"] };
 export const kindWords = (kind, n = 1) => (WORDS[kind] || ["עדכון", "עדכונים"])[n === 1 ? 0 : 1];
 /** The short name of one line: on a phone it leaves room for the full date in both calendars. */
-export const kindName = kind => ({ book: "ספר", book_gate: "שער בספר", journey: "מסע גילוי", post: "פוסט", public_cipher: "צופן", gallery_update: "תיעוד", grown: "תוספת" })[kind] || "עדכון";
+export const kindName = kind => ({ series: "מימד חמש", book: "ספר", book_gate: "שער בספר", journey: "מסע גילוי", post: "פוסט", public_cipher: "צופן", gallery_update: "תיעוד", grown: "תוספת" })[kind] || "עדכון";

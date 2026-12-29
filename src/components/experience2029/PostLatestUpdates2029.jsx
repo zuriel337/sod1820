@@ -250,18 +250,16 @@ export default function PostLatestUpdates2029({ postId, home = false, postsOnly:
 }
 
 /** The front of the palace: what is new since the last visit (HomeSince.jsx), over the same rows. A series with a shelf of its own on the Home
-    (Dimension Five) comes here only for a reader who follows it. */
+    (Dimension Five) stands among the Posts for its follower, and in one line for everyone else. */
 function HomeNews337({ postsOnly, leadMedia }) {
   const feed = useContext(SystemFeedContext2029);
   const waiting = !postsOnly && feed?.requestSiteUpdateDetails && (!feed.siteUpdateSources.requested || feed.siteUpdateSources.loading);
   const { models, pictures } = useMemo(() => {
-    const list = series => postLatestModels2029(feed, null, { postsOnly, galleryInHome: true, living: true, series, whole: true });
-    // Whole on both sides: a Post is of the other shelf by its series, and never because the short list of the Home was full.
-    const front = feed?.homeFront && new Set(list(false).map(row => row.id));
-    return { pictures: feed?.siteUpdateSources?.discoveryItems || [], models: list(true).map(model => {
+    // The shelf holds the series and the guests of its category, by the same rule as separate337 of the Home. By identity, and never because the short list was full.
+    const d5 = feed?.category337 && contentSeriesByKey("dimension-five"), category = d5 && d5.membership.find(rule => rule.field === "categories")?.value;
+    return { pictures: feed?.siteUpdateSources?.discoveryItems || [], models: postLatestModels2029(feed, null, { postsOnly, galleryInHome: true, living: true, series: true, whole: true }).map(model => {
       const keys = model.item.sourceKind === "post" ? contentSeriesKeysForPost({ ...model.item, id: String(model.id).replace(/^post:/, "") }) : [];
-      // The shelf of Dimension Five also holds the guests of its category (separate337), so for its followers they belong to it here too.
-      const shelf = model.item.sourceKind === "post" && Boolean(front) && !front.has(model.id);
+      const shelf = Boolean(d5) && model.item.sourceKind === "post" && (model.seriesKey === "dimension-five" || keys.includes("dimension-five") || Boolean(model.item.categories?.includes(category)));
       const series = [...new Set([...keys, model.seriesKey, shelf && "dimension-five"].filter(Boolean))].map(contentSeriesByKey).filter(Boolean);
       return { ...model, shelf, subjects: subjectsOf(model.item, series) };
     }) };
