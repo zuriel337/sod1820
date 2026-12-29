@@ -243,3 +243,85 @@ html[data-experience-2029="observatory"] .wr29-river .is-light{animation:none}
 .wr29-guide :is(a,summary,[data-gem-operand]),.wr29 .rv29 :is(a,button,[data-gem-operand]){scroll-margin-block:calc(var(--s29-header-h,72px) + 20px) 112px}
 .wr29-guide .wr29-opening-index{display:grid;min-block-size:44px;align-items:center}
 .sod29-selection-cue[data-action-id="world.selection"]{min-block-size:44px}
+
+/* An opened branch of the existing tree. The canopy, home sequence, stream
+   and named readings keep their own composition and their scroll anchors. */
+.wr29[data-tree] .wr29-rooms[data-one] > .wr29-room:not([hidden], [data-room="stream"]) {
+  --wr29-rule: url("/royal337/art/essence/rule-azure-700.webp");
+  --wr29-beam: var(--r29-azure);
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  padding-block: 0 clamp(1.5rem, 4vw, 3rem);
+  background: radial-gradient(ellipse 50% 10rem at 50% 10rem, color-mix(in srgb, var(--wr29-beam) 12%, transparent), transparent);
+}
+.wr29 .wr29-rooms[data-one] > :is([data-room="series"], [data-room="journeys"]) {
+  --wr29-rule: url("/royal337/art/essence/rule-amethyst-700.webp");
+  --wr29-beam: var(--r29-violet);
+}
+.wr29 .wr29-rooms[data-one] > :is([data-room="time"], [data-room="community"]) {
+  --wr29-rule: url("/royal337/art/essence/rule-ruby-700.webp");
+  --wr29-beam: var(--r29-gold);
+}
+.wr29[data-tree] [data-one] .wr29-room:not([data-room="stream"]) > .wr29-live::before {
+  content: "";
+  display: block;
+  height: clamp(1.75rem, 4vw, 2.4rem);
+  margin: 0 auto clamp(1rem, 2vw, 2rem);
+  background: var(--wr29-rule) center / contain no-repeat;
+}
+.wr29[data-tree] [data-one] .wr29-room:not([data-room="stream"]) .wr29-doors {
+  gap: .25rem clamp(1rem, 3vw, 2.5rem);
+  font-size: clamp(1rem, 1.6vw, 1.125rem);
+  text-wrap: balance;
+}
+.wr29 [data-one] .wr29-gates {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.5rem, 4vw, 3.5rem) 1rem;
+  max-width: 54rem;
+  margin-inline: auto;
+}
+.wr29 [data-one] .wr29-gates a {
+  font: 600 clamp(1rem, 1.8vw, 1.25rem)/1.45 var(--s29-font-ui);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  gap: .9rem;
+}
+.wr29 [data-one] .wr29-gates .r29-medal {
+  --r29-medal: clamp(4.5rem, 8vw, 5.5rem);
+  filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--r29-sapphire) 24%, transparent));
+}
+@media (min-width: 640px) {
+  .wr29 [data-one] .wr29-gates { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.wr29 [data-one] .wr29-series { row-gap: 2rem; }
+.wr29 [data-one] .wr29-series li { gap: .5rem; }
+.wr29 [data-one] .wr29-series li > span:first-child {
+  color: var(--s29-ink);
+  font-size: clamp(1.125rem, 2vw, 1.35rem);
+}
+.wr29 [data-one] .wr29-series li > span:last-child {
+  max-width: 100%;
+  padding-bottom: .5rem;
+  border: 0;
+  background: linear-gradient(90deg, transparent, var(--r29-gold), transparent) bottom / 100% 1px no-repeat;
+}
+.wr29 [data-one] .wr29-series [data-gem-operand] { font-size: clamp(1.2rem, 2vw, 1.5rem); }
+.wr29 [data-one] .wr29-path a {
+  flex-direction: column;
+  align-items: center;
+  font-size: clamp(1.25rem, 2.5vw, 1.65rem);
+}
+.wr29 [data-one] .wr29-path b {
+  font-size: clamp(4.25rem, 10vw, 7rem);
+  text-shadow: 0 0 1.3em color-mix(in srgb, var(--r29-gold) 36%, transparent);
+}
+.wr29 [data-one] .wr29-ask { max-width: 100%; align-items: center; }
+.wr29 [data-one] .wr29-ask input { min-height: 48px; font-size: 1.1rem; }
+.wr29 [data-one] .wr29-names {
+  max-width: 44rem;
+  margin: 1.5rem auto 0;
+  gap: .75rem 2rem;
+  font-size: 1.125rem;
+}
+.wr29 [data-one] .wr29-voices { gap: 2.25rem; }
+.wr29 [data-one] .wr29-voices a { gap: .75rem; }
+.wr29 [data-one] .wr29-voices a > span { font-size: 1.16rem; line-height: 1.7; }

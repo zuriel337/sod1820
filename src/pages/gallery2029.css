@@ -134,3 +134,111 @@ div.g29-video-player { cursor: default; }
   object-fit: contain;
   background: #000;
 }
+
+/* Only the catalogue and its original exhibits. The moving river above the
+   catalogue and the shared media viewer retain their layout and gestures. */
+.g29-gallery {
+  --g29-rim: color-mix(in srgb, var(--s29-brand-gold) 60%, transparent);
+  --g29-thread: linear-gradient(90deg, transparent, var(--g29-rim), transparent);
+  --g29-pool: radial-gradient(ellipse closest-side, color-mix(in srgb, var(--s29-accent-text) 13%, transparent), transparent);
+  --g29-rule: url("/royal337/art/essence/rule-azure-700.webp");
+  --g29-gold: color-mix(in oklab, var(--s29-brand-gold) 78%, var(--s29-ink));
+}
+.g29-gallery:not(.g29-catalog) { --g29-rule: url("/royal337/art/essence/rule-ruby-700.webp"); }
+.g29-gallery .g29-heading {
+  border: 0;
+  text-align: center;
+  margin-block: 1rem;
+  background: var(--g29-pool);
+}
+.g29-gallery .g29-heading-line,
+.g29-gallery .g29-heading-bottom,
+.g29-gallery .g29-heading-bottom nav { justify-content: center; flex-wrap: wrap; }
+.g29-gallery .g29-heading :is(h1, h2) {
+  font: 700 clamp(1.8rem, 4vw, 3.25rem)/1.25 var(--s29-font-display, var(--s29-font-ui));
+  letter-spacing: normal;
+  margin-inline: auto;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.g29-gallery .g29-heading::after,
+.g29-gallery .g29-catalog-copy::before {
+  content: "";
+  display: block;
+  height: clamp(1.75rem, 4vw, 2.6rem);
+  margin: 1.25rem auto 0;
+  background: var(--g29-rule) center / contain no-repeat;
+}
+.g29-gallery .g29-filter-panel,
+.g29-gallery .g29-depth-body {
+  background: var(--g29-thread) center bottom / 100% 1px no-repeat;
+  border: 0;
+  border-radius: 0;
+}
+.g29-gallery .g29-filter-panel > summary {
+  min-height: 44px;
+  color: var(--g29-gold);
+  font-weight: 600;
+  align-content: center;
+  cursor: pointer;
+}
+.g29-gallery :is(.g29-filter-grid, .g29-catalog-controls) :is(input:not([type=checkbox]), select) {
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--g29-rim);
+  background-color: transparent;
+  font-size: 1rem;
+  color: var(--s29-ink);
+  padding-inline: .5rem;
+}
+.g29-gallery option { background: var(--s29-panel); color: var(--s29-ink); }
+.g29-gallery .g29-catalog-status { text-align: center; margin-block: 1.5rem; }
+.g29-gallery .g29-catalog-grid {
+  gap: clamp(2.75rem, 5vw, 5rem) clamp(1.5rem, 3vw, 3rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}
+.g29-gallery .g29-catalog-card,
+.g29-gallery .g29-canvas {
+  overflow: visible;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.g29-gallery .g29-catalog-cover,
+.g29-gallery .g29-canvas {
+  background: var(--g29-pool), var(--g29-thread) bottom / 100% 1px no-repeat;
+  padding: .5rem;
+}
+.g29-gallery .g29-catalog-cover { background: var(--g29-pool); }
+.g29-gallery .g29-catalog-cover .sod29-canonical-media-image { background: transparent; }
+.g29-gallery :is(.g29-catalog-cover, .g29-canvas) .sod29-canonical-media-image.is-primary {
+  object-fit: contain;
+  border-radius: 0;
+  filter: drop-shadow(0 .7rem 1.1rem color-mix(in srgb, var(--s29-brand-sapphire) 21%, transparent));
+}
+.g29-gallery .g29-catalog-copy { padding: 0 1rem; text-align: center; }
+.g29-gallery .g29-catalog-copy::before { height: 1.35rem; margin-block: .625rem 1rem; }
+.g29-gallery :is(.g29-catalog-copy, .g29-placard) h3 {
+  font: 650 clamp(1.25rem, 2vw, 1.6rem)/1.45 var(--s29-font-ui);
+  text-wrap: balance;
+}
+.g29-gallery .g29-catalog-card:is(:hover, :focus-visible) h3 {
+  color: var(--g29-gold);
+  text-decoration: underline;
+  text-underline-offset: .3em;
+}
+.g29-gallery .g29-exhibit {
+  padding-block: clamp(1.75rem, 4.5vw, 4rem);
+  background: var(--g29-thread) bottom / 100% 1px no-repeat;
+  border-bottom-color: transparent;
+}
+.g29-gallery .g29-placard { line-height: 1.75; }
+.g29-gallery .g29-exhibit:target {
+  background: var(--g29-pool), var(--g29-thread) bottom / 100% 2px no-repeat;
+  border-bottom-color: var(--g29-rim);
+}
+.g29-gallery :is(.g29-catalog-card, .g29-canvas, summary, input, select):focus-visible {
+  outline: 2px solid var(--s29-focus-ring, var(--s29-accent-text));
+  outline-offset: 4px;
+}

@@ -526,3 +526,60 @@ span.sod29-topic-equation-phrase{cursor:default}
   padding:0 14px 10px;
   border-top:1px solid var(--s29-line);
 }
+
+/* Keep the approved heart, tabs and related-number navigation. Further
+   down the sheet the original evidence and the calculation read separately. */
+.sod29-content .rr29.rr29-topic {
+  & :is(#topic-findings, #topic-sources, #topic-related) {
+    gap: clamp(1.5rem, 3.5vw, 3.25rem);
+  }
+  & #topic-findings > :is(.sod29-topic-headline, .sod29-topic-hint, .sod29-topic-finding-card) {
+    max-width: min(100%, 38em);
+    margin: 0 auto;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+  & #topic-findings .sod29-topic-headline {
+    font: 650 clamp(1.35rem, 2.5vw, 1.9rem)/1.5 var(--s29-font-display, var(--s29-font-ui));
+    text-wrap: balance;
+  }
+  & #topic-findings .sod29-topic-finding-card {
+    display: grid;
+    gap: .75rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  & #topic-findings .sod29-topic-finding-card > strong {
+    color: var(--r29-gold-ink);
+    font-size: clamp(1.25rem, 2.25vw, 1.6rem);
+  }
+  & #topic-findings .sod29-topic-finding-card p,
+  & #topic-findings .sod29-topic-hint,
+  & #topic-sources .sod29-topic-source-card p {
+    font-size: clamp(1.05rem, 1.8vw, 1.2rem);
+    line-height: 1.8;
+    margin: 0;
+  }
+  & #topic-findings .sod29-topic-finding-card + .sod29-topic-finding-card::before {
+    content: "";
+    height: 1.6rem;
+    margin-bottom: 1rem;
+    background: url("/royal337/art/essence/rule-azure-700.webp") center / contain no-repeat;
+  }
+  & #topic-findings .sod29-topic-equation.is-primary {
+    background: radial-gradient(ellipse closest-side, color-mix(in srgb, var(--r29-azure) 10%, transparent), transparent);
+    padding-block: .875rem;
+  }
+  & #topic-findings .sod29-topic-equation-note { font-size: 1rem; line-height: 1.6; }
+  & #topic-sources .sod29-topic-source-card figcaption { gap: .9rem; }
+  & #topic-sources .sod29-topic-source-card h3 { font-size: 1.35rem; text-wrap: balance; }
+  & #topic-related .rr29-gates {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 2.5rem 1.75rem;
+  }
+  & #topic-related .rr29-gates > :is(a, .rr29-gate) { min-width: 0; width: auto; }
+  & #topic-related .rr29-gates strong { font-size: 1.2rem; text-wrap: balance; overflow-wrap: anywhere; }
+}
