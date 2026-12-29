@@ -2,12 +2,13 @@
    The rest of the page already stands without boxes (stats2029.css); this part still had pills, frames and cards inside a frame. Scoped to .stats29, so the Home section
    that shares these parts is untouched. Roles: numbers stand open under one gold hairline, the discoveries run on a golden thread, the periods are text tabs.
    Palette tokens only; nothing here hides a part, it only removes the box around it. */
-.stats29{--st-ink-gold:var(--r29-gold-ink,var(--st-gold))}
 
 /* The counts: the same open numeral as the tiles of the page, in one flowing grid. */
-.stats29 .dc29-totals{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:22px 26px;margin-block:0 22px}
+.stats29 .dc29-totals{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:22px 26px;margin-block:0 22px}
+/* The counts of a period are two or three numbers: they stand side by side at their own width, never stretched across the page. */
+.stats29 .dc29-world .dc29-totals{display:flex;flex-wrap:wrap;gap:16px 34px;margin-block:4px 6px}
 .stats29 .dc29-totals li>*{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:3px;min-block-size:0;padding:0;border:0;border-radius:0;background:none;text-align:start}
-.stats29 .dc29-totals b{font-size:clamp(28px,3.4vw,36px);line-height:1.15;font-weight:680;color:var(--s29-ink);font-variant-numeric:tabular-nums lining-nums}
+.stats29 .dc29-totals b{font-family:inherit;font-size:clamp(28px,3.4vw,36px);line-height:1.15;font-weight:680;color:var(--s29-ink);font-variant-numeric:tabular-nums lining-nums}
 .stats29 .dc29-totals b::after{content:"";display:block;block-size:2px;inline-size:34px;margin-block:5px 3px;background:var(--st-gold)}
 .stats29 .dc29-totals span{font-size:14px;line-height:20px;color:var(--s29-ink)}
 .stats29 .dc29-totals a:hover span{text-decoration:underline;text-underline-offset:4px}
@@ -26,7 +27,7 @@
 /* The featured discovery: a hairline of gold above it, the tag is a word and not a pill. */
 .stats29 .dc29-featuredrow{gap:20px 36px;margin-block:6px 18px}
 .stats29 .dc29-featured,.stats29 .dc29-featured.is-primary{padding:14px 0 0;border:0;border-radius:0;background:linear-gradient(90deg,color-mix(in srgb,var(--st-gold) 60%,transparent),transparent 70%) top/100% 1px no-repeat}
-.stats29 .dc29-featured .dc29-tag{padding:0;border-radius:0;background:none;color:var(--st-ink-gold);font-weight:700}
+.stats29 .dc29-featured .dc29-tag{padding:0;border-radius:0;background:none;font-weight:700}
 .stats29 .dc29-featured .dc29-tag::before{content:"";display:inline-block;inline-size:7px;block-size:7px;margin-inline-end:8px;background:var(--st-gold);rotate:45deg;vertical-align:.08em}
 
 /* The newest discoveries and contributions: a golden thread with a diamond at every unit; no card around them. */
@@ -38,5 +39,12 @@
 .stats29 .dc29-list>li::before{content:"";position:absolute;inset-inline-start:-24px;inset-block-start:19px;inline-size:7px;block-size:7px;background:var(--st-gold);rotate:45deg}
 .stats29 .dc29-cols{padding-inline-start:0;border-inline-start:0}
 .stats29 .dc29-cols>li::before{content:none}
-.stats29 .dc29-n,.stats29 .dc29-card a.dc29-more,.stats29 .dc29-card .dc29-credit a{color:var(--st-ink-gold)}
+/* Readability (Design V2 §14.17 item 11): text takes the theme text colours, gold stays for lines and diamonds. Measured per theme at 4.5:1. */
+.stats29{--st-soft:color-mix(in srgb,var(--s29-ink) 92%,var(--s29-page,var(--s29-ink)))}
+.stats29 :is(.dc29-anchor-mark,.dc29-method,.dc29-credit,.dc29-m,.dc29-list small,.dc29-world-meta,.dc29-world-dates,.dc29-world small,.dc29-featured .dc29-tag){color:var(--st-soft)}
+.stats29 :is(.dc29-list small a,.dc29-credit a,.dc29-world-meta a,a.dc29-more,.dc29-world-groups a){color:var(--s29-ink);text-decoration:underline;text-underline-offset:3px}
+.stats29 h3,.stats29 .stats29-tile small,.stats29-window span,.stats29-window button:not([aria-pressed=true]),.stats29 .dc29-world-periods button[type=button][aria-pressed=false]{color:var(--st-soft)}
 @media (prefers-reduced-motion:reduce){.stats29 .dc29-featured,.stats29 .dc29-list>li{transition:none}}
+
+/* Touch size: the links of the lists are 44px tall, as every action of the palace (Design V2 §14.17 item 10). */
+.stats29 .dc29-list :is(a.dc29-more,a.dc29-n){display:inline-flex;align-items:center;min-block-size:44px}
