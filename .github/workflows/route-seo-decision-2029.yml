@@ -29,7 +29,7 @@ concurrency:
 jobs:
   route-seo-decision-2029:
     name: route-seo-decision-2029
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # like the other browser jobs: the pinned Playwright 1.55.0 has no browser for ubuntu-latest (26.04)
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
