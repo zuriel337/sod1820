@@ -44,10 +44,13 @@ test("a new book stands in the centre for everyone, and the reader's own news ke
   assert.equal(x.lead.model.id, "book:ahavat-torah"); assert.equal(x.beyond.model.id, "mine");
   assert.equal(homeNews([...news(null), row("new", .1)], { since: NOW - DAY, now: NOW }).lead.model.id, "new", "seen already: it does not come back as new");
 });
-test("a reader who follows the book or its author gets it with that reason; an attribution is not a writer", () => {
-  const subjects = bookSubjects("ahavat-torah"); assert.equal(subjects.length, 2);
+test("a reader follows the knowledge around a book and not its page: the registered subjects and the author", () => {
+  const book = reg("ahavat-torah"), subjects = bookSubjects("ahavat-torah", ["number:1820", "cat:סוד 1820", "book:ahavat-torah", "gate:opening", "number:0"]);
+  assert.deepEqual(subjects.slice(0, 2), [["number:1820", "המספר 1820"], ["cat:סוד 1820", "סוד 1820"]]); assert.equal(subjects.length, 3); assert.match(subjects[2][0], /^author:/);
+  const [told] = news(null, { registrations: [{ ...book, product: { ...book.product, subjects: ["number:1820"] } }] });
+  assert.equal(followedAs(["number:1820"], told.subjects), "המספר 1820"); assert.equal(followedAs(["book:ahavat-torah"], told.subjects), null);
   for (const [topic, name] of subjects) assert.equal(followedAs([topic], subjects), name);
-  assert.deepEqual(bookSubjects("sefer-yetzirah").map(([topic]) => topic), ["book:sefer-yetzirah"]); assert.deepEqual(bookSubjects("unknown"), []);
+  assert.deepEqual(bookSubjects("sefer-yetzirah"), [], "an attribution is not a writer"); assert.deepEqual(bookSubjects("unknown"), []);
 });
 test("journeys: no request while their lock is closed or unknown; once open, only the published library", async () => {
   let asked = 0; const read = async () => { asked += 1; return { ok: true, items: [{ slug: "a", title: "מסע", published_at: "2026-12-27T10:00:00Z" }, { slug: null, title: "פרטי" }] }; };
@@ -57,5 +60,5 @@ test("journeys: no request while their lock is closed or unknown; once open, onl
 });
 test("Raziel's offers wait silently: a true reason, no tokens, and none without a follow", () => {
   const [book] = news(null); assert.deepEqual(razielOffers([book]), []);
-  assert.deepEqual(razielOffers([{ ...book, follow: "אהבת תורה" }])[0], { subject: "book:ahavat-torah", href: "/book/ahavat-torah", title: "אהבת תורה", because: "כי בחרת לעקוב אחרי אהבת תורה", tokens: 0, active: false });
+  assert.deepEqual(razielOffers([{ ...book, follow: "המספר 1820" }])[0], { subject: "book:ahavat-torah", href: "/book/ahavat-torah", title: "אהבת תורה", because: "כי בחרת לעקוב אחרי המספר 1820", tokens: 0, active: false });
 });

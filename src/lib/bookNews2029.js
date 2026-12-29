@@ -12,10 +12,14 @@ const books = new Map(getAllBookReaderManifests().map(book => [book.slug, book])
 // A line such as "attributed to…" or "a volume of…" describes the book and is not a person to follow.
 const writerOf = book => book?.author && !/^(מיוחס|כרך|מקור|מחבר)/.test(book.author) ? book.author : null;
 
-/** The follow subjects of one book, the nearest first: [topic, name]. The book has one follow; the author is the subject readers already follow. */
-export function bookSubjects(slug) {
+// The follow engine knows these three forms by itself, so a book needs no topic, no list and no store of its own.
+const NAMED = [[/^number:([1-9]\d{0,5})$/, value => `המספר ${value}`], [/^cat:(\S.{0,119})$/, name => name], [/^author:(\S.{0,119})$/, name => name]];
+const named = topic => { for (const [form, name] of NAMED) { const found = form.exec(topic); if (found) return [topic, name(found[1])]; } return null; };
+/** The knowledge around one book: [topic, name]. A reader follows knowledge that is renewed and not a page (ZURIEL 29.12.2026), so the book, its gates and its pages
+    are no subject. What its registration names from the tree comes first (product.subjects: "number:1820"), then its author. */
+export function bookSubjects(slug, around = []) {
   const book = books.get(slug), writer = writerOf(book); if (!book) return [];
-  return [[`book:${slug}`, book.title], ...(writer ? [[`author:${writer}`, writer]] : [])];
+  return [...new Map([...around.map(named), writer && [`author:${writer}`, writer]].filter(Boolean)).entries()];
 }
 
 // An opening is recorded by its day alone. It stands at the end of that day, so a reader who came in the morning does not miss it.
@@ -34,7 +38,7 @@ export function bookNews(flags = null, { now = Date.now(), registrations = BOOK_
   const recorded = news => news.kind === "renewed" || source.get(news.id).opened?.decision && source.get(news.id).opened.on === news.on;
   return products.news.filter(news => approved.has(news.id) && recorded(news) && /^\d{4}-\d\d-\d\d$/.test(news.on || "") && news.on <= today).map(news => {
     const slug = slugOf.get(news.id), gate = news.kind === "renewed", at = dayEnd(news.on, now);
-    return model({ id: gate ? `gate:${news.on}:${slug}:${news.href}|${news.text}` : `book:${slug}`, kind: gate ? "book_gate" : "book", title: gate ? `${news.title} · ${news.text}` : news.title, line: gate ? null : news.text, at, href: news.href, cover: source.get(news.id).cover || null, subjects: bookSubjects(slug) });
+    return model({ id: gate ? `gate:${news.on}:${slug}:${news.href}|${news.text}` : `book:${slug}`, kind: gate ? "book_gate" : "book", title: gate ? `${news.title} · ${news.text}` : news.title, line: gate ? null : news.text, at, href: news.href, cover: source.get(news.id).cover || null, subjects: bookSubjects(slug, source.get(news.id).subjects) });
   });
 }
 
