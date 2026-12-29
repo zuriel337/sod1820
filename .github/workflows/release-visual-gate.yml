@@ -253,7 +253,9 @@ jobs:
               // Speed Law (ZURIEL 17.11.2026): a series row further down loads when the reader reaches it; until then only its place is kept.
               await expect(home.locator('#home-dimension-five')).toHaveCount(1);
               await expect(home.locator('#home-dimension-five > *')).toHaveCount(0);
-              const flagship = home.locator('.entry337 ~ [data-home-flagship="true"]');
+              // The owner's order (29.12.2026): the reality map stands right under the latest updates, once on the Home, with one way into its Post.
+              const flagship = home.locator('.entry337 ~ .review337 > [data-home-top-updates="live"] + [data-home-flagship="true"]');
+              await expect(home.locator('[data-home-flagship="true"]')).toHaveCount(1, { timeout: 30_000 });
               await expect(flagship).toHaveCount(1, { timeout: 30_000 });
               await expect(flagship.locator('a[href]')).toHaveCount(1);
               await expect(home.locator('[data-home-pinned-lead], [data-home-pinned-post]')).toHaveCount(0);
