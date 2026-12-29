@@ -193,11 +193,13 @@ execFileSync(process.execPath, [resolve(root, "scripts/render-room-openings.mjs"
 document = await readFile(resolve(templates, "2029.html"), "utf8");   // with the menu that the rooms' step puts in it
 // The entry's stylesheet (4 KB: the drawn opening only) stood between the finished document and its first paint: one more request that every visit waited for before a word was drawn
 // (ZURIEL 29.12.2026, speed of the phone). The same bytes now stand at the same place of the document. The file itself stays: the article of an old Post links it after the article.
+// The file is still a dependency of every page's code. The code's own loader looks for its link before it opens a page; without one it asked for the file again, and the page waited for the
+// answer after all its code had arrived. A disabled link answers the loader and asks for nothing: a browser neither fetches nor applies it.
 const entrySheets = document.match(/<link rel="stylesheet" crossorigin href="\/assets\/2029-[A-Za-z0-9_-]+\.css">/g) || [];
 if (entrySheets.length !== 1) throw new Error(`entry_stylesheet:${entrySheets.length}`);
 const entrySheet = (await readFile(resolve(output, /href="\/([^"]+)"/.exec(entrySheets[0])[1]), "utf8")).trim();
 if (/<\/|url\(/i.test(entrySheet) || entrySheet.length > 6000) throw new Error(`entry_stylesheet_content:${entrySheet.length}`);
-document = document.replace(entrySheets[0], () => `<style data-sod-entry>${entrySheet}</style>`);
+document = document.replace(entrySheets[0], () => `${entrySheets[0].replace(/>$/, " disabled>")}<style data-sod-entry>${entrySheet}</style>`);
 await writeFile(resolve(templates, "2029.html"), document);
 // Only with the template: a build without a fresh proof has no guard, and the handler then gives no new Post its article.
 if (articleFirstGuard) await writeFile(resolve(templates, "article-first-guard.json"), JSON.stringify(articleFirstGuard));

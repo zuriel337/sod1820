@@ -157,7 +157,7 @@ function articleFirstDocument(html, { path, search = "", status, post, proven = 
   // The head's render-blocking stylesheets (the build's entry stylesheet) are among the full stylesheets: they move after the article, and the
   // first-paint stylesheet takes their place, in the same order relative to the head's own inline styles. The reader's theme preset is set on
   // <html> first (the frame around the article follows it).
-  const head = document.slice(0, headEnd).replace(/<link rel="stylesheet"(?: crossorigin)? href="\/assets\/[^"]+\.css">|<style data-sod-entry>[\s\S]*?<\/style>/g, "")
+  const head = document.slice(0, headEnd).replace(/<link rel="stylesheet"(?: crossorigin)? href="\/assets\/[^"]+\.css"(?: disabled)?>|<style data-sod-entry>[\s\S]*?<\/style>/g, "")
     .replace(/<head(\s[^>]*)?>/i, match => `${match}${POST_ARTICLE_THEME_SCRIPT}`)
     // the first-paint rules apply under this class until every full stylesheet has arrived (scripts/lib/article-first-critical-css.mjs)
     .replace(/<html(\s[^>]*)?>/i, match => /\sclass="/i.test(match) ? match.replace(/\sclass="/i, ' class="sod-af-first ') : match.replace(/^<html/i, '<html class="sod-af-first"'));
