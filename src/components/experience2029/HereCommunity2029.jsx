@@ -9,6 +9,7 @@ import { deleteCommunityMessage, fetchCommunityMessageActions } from "../../lib/
 import { forgetLikeSummary, loadLikeSummary } from "../../lib/community/communityLikeSummaries.js";
 import { uploadCommunityAttachment, validateCommunityAttachment } from "../../lib/community/communityAttachments.js";
 import { clearHereDraft, communityThreadHref, composeHere, emptyHereDraft, hereKind, isPersonalPath, landedElsewhere, loadHereDraft, openKinds, placeHere, placeStillClosed, readOwnWaiting, saveHereDraft, sendFailure, setMemberLike } from "../../lib/community/hereCommunity2029.js";
+import { communityEntry, doorOf } from "../../lib/community/communityHierarchy2029.js";
 import { publicSpeakerName } from "../../lib/publicIdentity.js";
 import UnifiedCommentRoom2029 from "../community2029/UnifiedCommentRoom2029.jsx";
 import CanonicalProgress from "../CanonicalProgress.jsx";
@@ -120,7 +121,7 @@ export default function HereCommunity2029({ surface, context, about = null, ends
       clearHereDraft(); setDraft({ ...emptyHereDraft(), method: draft.method }); setFile(null); setReplyTo(null);
       const rows = await read();
       const up = rows?.some(row => row.id === id);
-      setSaid(up ? "זה עלה, כאן ובקהילת הרמז." : kind.live || replyTo ? "נשלח. זה יופיע אחרי בדיקה קצרה." : "נשלח לאישור. עד אז רק מי שכתב ומי שמאשר רואים את זה.");
+      setSaid(up ? "זה עלה, כאן וב" + doorOf({ type: place.type }).name + "." : kind.live || replyTo ? "נשלח. זה יופיע אחרי בדיקה קצרה." : "נשלח לאישור. עד אז רק מי שכתב ומי שמאשר רואים את זה.");
     } catch (error) { setProblem({ field: "send", error: sendFailure(error) }); }
     finally { sending.current = false; setBusy(false); }
   }
@@ -134,7 +135,7 @@ export default function HereCommunity2029({ surface, context, about = null, ends
 
   if (!place) return <div className="here-com r29">
     <p className="here-com-lead">{isPersonalPath(href) ? "האזור האישי פרטי. שום דבר לא עובר מכאן לקהילה." : "כדי להוסיף או לקרוא תגובות, פותחים מספר, פוסט, נושא או ספר."}</p>
-    <p className="r29-btn-group"><Link className="r29-btn is-quiet" to="/community/chat">לקהילת הרמז</Link></p>
+    <p className="r29-btn-group"><Link className="r29-btn is-quiet" to={communityEntry().path}>ל{communityEntry().name}</Link></p>
   </div>;
 
   if (auth.loading || uid && !auth.verified) return <div className="here-com r29"><CanonicalProgress compact title="בודק את פרטי ההתחברות" /></div>;
@@ -166,7 +167,7 @@ export default function HereCommunity2029({ surface, context, about = null, ends
     {busy ? <CanonicalProgress compact title={kind.id === "image" && !replyTo && !uploaded.current ? "מעלה את התמונה" : "שולח"} /> : null}
     <div className="r29-btn-group"><button data-action-id="here.send" type="submit" className="r29-btn is-primary" disabled={busy} aria-busy={busy}>{busy ? "שולח…" : kind.live || replyTo ? "פרסום התגובה" : "שליחה לאישור"}</button></div>
     <p className="here-com-note">{kind.live || replyTo ? "עולה מיד." : "עולה אחרי אישור."} ציבוריים: הטקסט, השם שלך, התאריך והמקום. הדרך, השמירות והמסע נשארים פרטיים.</p>
-  </form> : closed ? <><p className="here-com-note">ל־{place.id} עוד אין חומר ציבורי, ולכן עוד אי אפשר להוסיף כאן. אפשר לכתוב עליו בקהילה.</p><p className="r29-btn-group"><Link className="r29-btn is-quiet" to="/community/chat">לקהילת הרמז</Link></p></>
+  </form> : closed ? <><p className="here-com-note">ל־{place.id} עוד אין חומר ציבורי, ולכן עוד אי אפשר להוסיף כאן. אפשר לכתוב עליו בקהילה.</p><p className="r29-btn-group"><Link className="r29-btn is-quiet" to={communityEntry().path}>ל{communityEntry().name}</Link></p></>
     : <p className="here-com-note">כרגע אפשר לקרוא כאן. הכתיבה עוד לא נפתחה.</p>;
 
   return <div className="here-com r29" data-here-place={key}>
@@ -177,7 +178,7 @@ export default function HereCommunity2029({ surface, context, about = null, ends
       status={room.state === "loading" ? <CanonicalProgress compact title="קורא את השיחה" /> : room.state === "error" ? <></> : kind ? null : <p className="ucr-empty">עדיין אין תגובות כאן.</p>}
       onReplyTo={uid && kind ? row => { setReplyTo(row); setProblem(null); requestAnimationFrame(() => bodyRef.current?.focus()); } : null}
       extra={row => <>
-        {row.waiting || row.parentId ? null : <Link className="ucr-from" to={communityThreadHref(row.id)}>גם בקהילת הרמז</Link>}
+        {row.waiting || row.parentId ? null : <Link className="ucr-from" to={communityThreadHref(row.id, { type: place.type })}>גם ב{doorOf({ type: place.type }).name}</Link>}
         {mine[row.id]?.canDelete ? removing === row.id
           ? <><button type="button" className="ucr-act" disabled={busy} onClick={() => remove(row.id)}>למחוק מכל המקומות</button><button type="button" className="ucr-act" onClick={() => setRemoving(null)}>השארה</button></>
           : <button type="button" className="ucr-act" onClick={() => setRemoving(row.id)}>מחיקה</button> : null}

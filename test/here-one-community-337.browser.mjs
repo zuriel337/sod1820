@@ -84,7 +84,7 @@ test("a member comments on a post from כאן: one record through the real gatew
     await form.getByRole("textbox", { name: "מה דעתך?" }).fill("תגובה מתוך כאן");
     await shot(s.page, "post-parchment");
     await form.locator('[data-action-id="here.send"]').click();
-    await panel(s.page).getByText("זה עלה, כאן ובקהילת הרמז.").waitFor({ timeout: 15000 });
+    await panel(s.page).getByText("זה עלה, כאן ובצ׳אט הקהילה.").waitFor({ timeout: 15000 });
     const [said, button] = await Promise.all([form.getByRole("status").boundingBox(), form.locator('[data-action-id="here.send"]').boundingBox()]);
     assert.ok(button.y - said.y >= 0 && button.y - said.y < 120, "the answer to the press is right above the button that was pressed");
     await panel(s.page).locator(".ucr-thread", { hasText: "תגובה מתוך כאן" }).waitFor();
@@ -133,7 +133,7 @@ test("a number with no public page yet says so before anything is written", { ti
     await s.page.goto(s.fx.origin + "/number/4307", { waitUntil: "domcontentloaded" }); await openTab(s.page);
     const tab = panel(s.page).locator(".here-com");
     await tab.getByText("עוד אין חומר ציבורי").waitFor({ timeout: 15000 }); await shot(s.page, "number-closed-dark");
-    assert.equal(await tab.locator(".here-com-form").count(), 0); assert.equal(await tab.getByRole("link", { name: "לקהילת הרמז" }).getAttribute("href"), "/community/chat"); assert.deepEqual(s.errors, []);
+    assert.equal(await tab.locator(".here-com-form").count(), 0); assert.equal(await tab.getByRole("link", { name: "לצ׳אט הקהילה" }).getAttribute("href"), "/community/chat"); assert.deepEqual(s.errors, []);
   } finally { await s.close(); }
 });
 

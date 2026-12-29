@@ -19,6 +19,7 @@ import ContextualInspector2029 from "./ContextualInspector2029.jsx";
 import TzofenEmbed from "../TzofenEmbed.jsx";
 import { useResearch } from "../../lib/research/ResearchProvider.jsx";
 import { captureElsResearchReturn, normalizeElsReturnProjection } from "../../lib/research/elsResearchReturnSnapshot.js";
+import { actionAccess2029 } from "../../lib/actionAccess2029.js";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import ElsSavePanel2029 from "./ElsSavePanel2029.jsx";
 import ElsOperationMeter2029 from "./ElsOperationMeter2029.jsx";
@@ -1018,11 +1019,14 @@ function FindingsRail({ onHighlightVerse, verseHighlight, activeTool, state, sel
 
 export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, active = true, researchProfile = false, guidedProfile = false, advancedSearch = null, advancedSearchRequestKey = null, researchLoad = null, discoveryId = null, researchProbe = null, onResearchProbeResult, onResearchLoadError, onResearchRestore, onSearchStart, onSaved, onRazielMatrix, matrixReading = null, formsPreviewRequest = null, onFormsPreviewResult, publicClassic = false, matrixFirst = false, meetingPreview = false, compactWorkspace = false, compactProfiles = null, unifiedWorkspace = false, matrixOpenKey = null, publicationEntry = false, publicationPoster = null, onResearchProfileChange, researchContinuation = null, unifiedReturn = null }) {
   const palette = use2029Palette("research_lab");
-  const { user, isAdmin, verified, loading: authLoading } = useAuth();
+  const auth = useAuth(), { user, isAdmin, verified, loading: authLoading } = auth;
+  const searchAccess = actionAccess2029("els.search", auth);
   const [query, setQuery] = useState(clean(initialSeed));
   // The iframe source stays stable after mount. User-initiated searches travel through native-search,
   // so changing a term/scope never creates a second engine instance or remounts the canonical one.
-  const [engineSeed] = useState(() => clean(initialSeed));
+  // A word that arrives in the address is a search too: it runs for a member, at once or as soon as the account is known.
+  const [engineSeed] = useState(() => searchAccess.allowed ? clean(initialSeed) : "");
+  const heldSeed = useRef(engineSeed ? "" : clean(initialSeed));
   const [engineState, setEngineState] = useState(null);
   const [engineReady, setEngineReady] = useState(false);
   const readingContext = useMemo(() => buildElsRazielMatrixContext(engineState), [engineState]);
@@ -1857,7 +1861,12 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   // origin: "user" for a search the person asked for; "command" for one started by a research load. The page drops older loads and
   // opens a new subject only for the first.
   const pendingSearchKey = useRef(null);
+  const signInLine = useRef(null);
+  // Inside an open cipher the search form may be out of sight, so the answer is said where every notice is.
+  const askToSignIn = () => { setAccountRequired(true); setNotice("כדי לחפש בצופן, התחברו או הירשמו. ההרשמה חינם."); };
   const requestSearch = (kind, payload = {}, origin = "user") => {
+    // One door for every new search. A guest keeps the word that was typed and is shown where to sign in.
+    if (!searchAccess.allowed) { signInLine.current?.focus(); return; }
     const key = JSON.stringify([kind, payload, windowSize]);
     if (pendingSearchKey.current?.key === key) return;
     pendingSearchKey.current = { key, seq: searchSeqRef.current + 1 };
@@ -1878,6 +1887,13 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     setActiveTool("results");
     setSearchRequest({ kind, windowSize, ...payload, seq, interactionId: tracker.operationId });
   };
+
+  useEffect(() => {
+    if (!searchAccess.allowed || !heldSeed.current) return;
+    const term = heldSeed.current;
+    heldSeed.current = "";
+    if (!searchSeqRef.current) requestSearch("regular", { term, scope: queryScope }, "command");
+  }, [searchAccess.allowed]);
 
   useEffect(() => {
     if (researchLoad?.researchCommand !== true || researchLoad.contract !== "els_anchor_context_request_v1") return;
@@ -1918,6 +1934,8 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   const requestFindingsChange = (findings, { preserveRead = false, pending = false, foldSearch } = {}) => {
     if (!Array.isArray(findings)) return;
     const previousTerms = (engineStateRef.current?.findings || []).map((finding) => finding.t);
+    // A word a guest adds is a search too. "Discover more" (pending) belongs to reading a published cipher and stays open.
+    if (!searchAccess.allowed && !pending && findings.some((finding) => !previousTerms.includes(finding.t))) { askToSignIn(); return; }
     const membershipChanged = findings.length !== previousTerms.length || findings.some((finding) => !previousTerms.includes(finding.t));
     if (membershipChanged && !preserveRead) resetReadContext();
     const seq = ++findingsSeqRef.current;
@@ -1976,7 +1994,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       setNotice("כתבו לפחות שתי אותיות.");
       return;
     }
-    logSearch(term, null, "els");
+    if (searchAccess.allowed) logSearch(term, null, "els");
     requestSearch("regular", { term, scope: queryScope });
   };
 
@@ -2529,6 +2547,8 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       }}><NavigationIcon2029 name="video" size={16} /><span>סרט אות אחר אות</span></button>;
   const advancedCrossActive = matrixActive && !["regular", "cross-simple"].includes(engineState?.search?.mode);
   const changeWindowSize = (size) => {
+    // A new window is searched again.
+    if (matrixActive && !searchAccess.allowed) { askToSignIn(); return; }
     setWindowSize(size);
     if (!matrixActive || projectedOption || advancedCrossActive) return;
     const current = engineStateRef.current;
@@ -2627,6 +2647,9 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
         }) : advancedSearch}
       </div>
     </section> : null;
+  // The typed word comes back in the address after sign-in, and is searched then.
+  const wantedWord = clean(query);
+  const signInHref = `/login?returnTo=${encodeURIComponent(`/code?mode=${researchProfile ? "research" : "classic"}${wantedWord.length > 1 ? `&q=${encodeURIComponent(wantedWord)}` : ""}`)}`;
   const searchForm = <div id="els29-query" ref={queryRef}
       className={`els29-native-query${fsQueryOpen ? " is-fs-open" : ""}${unifiedWorkspace ? " r29 r29-hall els29-royal-query" : ""}`}
       aria-label={unifiedWorkspace ? "חיפוש צופן חדש" : "חיפוש ELS"} hidden={guidedProfile}>
@@ -2699,6 +2722,10 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       </div>
       </div>
       </form>
+      {searchAccess.next === "sign_in" ? <p className="els29-sign-in">
+        <span>החיפוש בצופן פתוח לרשומים. </span>
+        <a ref={signInLine} data-action-id="els.signin" href={signInHref}>התחברו או הירשמו, חינם</a>
+      </p> : searchAccess.state === "loading" ? <p className="els29-sign-in"><span role="status">{searchAccess.message}</span></p> : null}
       <CalculatorPrivate337 />
       {unifiedWorkspace ? <details className="els29-royal-query-options">
         <summary aria-label="אפשרויות חיפוש"><NavigationIcon2029 name="filter" size={18} /><span>אפשרויות חיפוש</span></summary>
@@ -3002,7 +3029,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
         <button type="button" onClick={discardLocalDraft}>מחק טיוטה</button>
       </div>
     </div> : null}
-    {notice && !(crossSuggestion && activeTool === "results") ? <div className="els29-native-notice" role="status">{notice}{accountRequired ? <> · <a href="/login">כניסה לחשבון</a></> : null}</div> : null}
+    {notice && !(crossSuggestion && activeTool === "results") ? <div className="els29-native-notice" role="status">{notice}{accountRequired ? <> · <a href={`/login?returnTo=${encodeURIComponent(draftTarget)}`}>כניסה לחשבון</a></> : null}</div> : null}
 
     {guidedProfile ? <section className="els29-guided-result-overview" aria-label="מצב חבילת הגילוי">
       <div className="els29-guided-result-title">

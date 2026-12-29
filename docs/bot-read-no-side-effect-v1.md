@@ -70,6 +70,10 @@ export function sideEffectAllowed(sink) {
 }
 ```
 
+**27.12.2026 (foundation 13).** A browser that declares itself automatic (`navigator.webdriver`) is not a person even
+when its name is ordinary and the edge, which sees only the name, called it `browser`. After that the edge verdict wins
+over the name in the page, as before. In a person's browser the flag is always off.
+
 The name is deliberate. Call sites read as the **rule** ("may this read cause a side effect?"),
 not as the **detection** ("is this a bot?").
 

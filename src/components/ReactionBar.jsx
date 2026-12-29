@@ -7,6 +7,7 @@ import { getVisitorId } from "../lib/tracking.js";
 import { supabase } from "../lib/supabase.js";
 import { loadLikeSummary, forgetLikeSummary, likerAccount } from "../lib/community/communityLikeSummaries.js";
 import { commitReactionMutation, isReactionBoostMap } from "../lib/reactionMutation.js";
+import WaitingLine from "./WaitingLine.jsx";
 
 // 👍 ReactionBar — ריאקציות לתרומת-מחקר. עמודת reactions jsonb: { "👍": ["uid|v:visitor", …] }.
 // toggle דרך RPC (per-user/visitor), עדכון אופטימי. פתוח גם לאורח (v:<visitor>). מקור-אמת אחד.
@@ -302,7 +303,7 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
         {repeatable && likersOpen && (
           <span id={likersId} className={rowAppearance === "thread" ? "sod29-community-like-panel" : undefined} role="region" aria-label="מי סימנו לייק" onKeyDown={event => { if (event.key === "Escape") closeLikers(); }}
             style={{ flexBasis: "100%", display: "grid", gap: 8, maxWidth: "100%", padding: 10, border: `1px solid ${P.border}`, borderRadius: 10 }}>
-            {likersLoading && !likers ? <span role="status">טוען שמות…</span> : likersFailed
+            {likersLoading && !likers ? <WaitingLine as="span">טוען שמות…</WaitingLine> : likersFailed
               ? <span role="status">לא ניתן להציג את השמות כרגע.</span>
               : likers?.total === 0 ? (count("👍") > 0 ? null : <span>עדיין אין לייקים.</span>)
               : <span role="list" aria-label="מי סימנו לייק" style={{ display: "grid", gap: 6 }}>

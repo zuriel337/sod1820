@@ -18,6 +18,7 @@ import { fetchGroupSourceArrivals } from "../../lib/research/worldGroupSource.js
 import { detectNumbersAndExpressions } from "../../lib/research/unitTextSuggestions2029.js";
 import { publicPostHref } from "../../lib/publicPostUrls.js";
 import { previewUnitsFor, unitShareUrl, unitCardUrl, YAMIN_SMOL_CLAIMS, YAMIN_SMOL_IMAGES, YAMIN_SMOL_SOURCES, ATTRIBUTION_GROUPS } from "../../lib/research/postPreviewUnits2029.js";
+import WaitingLine from "../WaitingLine.jsx";
 
 const LAST_KEY = (postId) => `sod2029:pu-last:${postId}`;
 const readLast = (postId) => { try { return JSON.parse(sessionStorage.getItem(LAST_KEY(postId)) || "null"); } catch { return null; } };
@@ -80,7 +81,7 @@ function Sources() {
   }, []);
   return <section className="sod29-pu-sources" aria-label="מקורות היחידה">
     <h4>המקורות</h4>
-    {units.length === 0 ? <p className="sod29-pu-sources-note" role="status">טוען את המקורות…</p> : null}
+    {units.length === 0 ? <WaitingLine className="sod29-pu-sources-note">טוען את המקורות…</WaitingLine> : null}
     {units.map((source) => <PostExternalSourceUnit2029 key={source.id} source={source} />)}
   </section>;
 }
@@ -109,7 +110,7 @@ export function ClaimTrace({ claim, auto = false }) {
   const toggle = () => { const next = !open; setOpen(next); if (next && state.phase === "idle") load(); };
   return <div className="sod29-pu-trace" data-trace-state={state.phase} data-trace-auto={auto ? "true" : undefined} ref={hostRef}>
     {!auto ? <button type="button" className="sod29-pu-trace-btn" aria-expanded={open} onClick={toggle}>{open ? "הסתר את החישוב" : "איך הגענו למספר?"}</button> : null}
-    {open && state.phase === "loading" ? <p role="status" className="sod29-pu-sources-note">פותח את צעדי החישוב…</p> : null}
+    {open && state.phase === "loading" ? <WaitingLine className="sod29-pu-sources-note">פותח את צעדי החישוב…</WaitingLine> : null}
     {open && state.phase === "unavailable" ? <p role="status" className="sod29-pu-sources-note">פירוט החישוב אינו זמין כרגע.</p> : null}
     {open && state.phase === "ready" ? <div className="sod29-pu-trace-body">
       <GematriaView2029 state={claim.by ? state : { ...state, gap: null }} phrase={claim.phrase} display="letters" />

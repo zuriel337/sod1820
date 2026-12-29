@@ -6,6 +6,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import Sod2029Shell, { use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
+import { useResearchAdd2029 } from "../lib/research/personalSaveIndicator.js";
 import SaveOffer2029 from "../components/userCenter/SaveOffer2029.jsx";
 import { usePersonalSave2029 } from "../lib/research/usePersonalSave2029.js";
 import {
@@ -25,6 +26,7 @@ import { getBookReaderManifest } from "../data/bookReader2029.js";
 import { BookCard } from "../components/books2029/BooksLibraryCards2029.jsx";
 import { AHAVAT_BOOK_SLUG } from "../data/ahavatBookNavigation2029.js";
 import "../components/books2029/booksLibraryCard2029.css";
+import WaitingLine from "../components/WaitingLine.jsx";
 
 const COVERAGE_LABELS = {
   structural: "מיפוי מבני",
@@ -108,14 +110,14 @@ function SaveBookItemAction({ item }) {
   const save = usePersonalSave2029(item, { locked: !access.allowed });
   const state = save.phase === "confirmed" ? "success" : save.phase === "failed" ? "error" : "idle";
   return <>
-    <button type="button" className="sod29-action" data-action="save" data-save-phase={save.phase}
+    <button type="button" className="sod29-action" data-action-id="book.save" data-action="save" data-save-phase={save.phase}
       style={{ "--action-success": palette.successText, "--action-danger": palette.dangerText }}
       data-state={state} aria-pressed={save.phase === "confirmed"} disabled={access.state === "loading" || !item || save.busy}
       onClick={save.save}>
       <NavigationIcon2029 name={save.phase === "failed" ? "issue" : save.phase === "confirmed" ? "check" : "save"} />{save.phase === "failed" ? "נסה לשמור שוב" : save.phase === "confirmed" ? "נשמר" : save.busy ? "שומר…" : "שמור"}
     </button>
-    {save.reclaim > 0 ? <button type="button" className="sod29-action" data-save-action="reclaim" onClick={save.reclaimAndRetry}>פינוי ושמירה</button> : null}
-    {save.fix ? <button type="button" className="sod29-action" data-save-action="resolve" onClick={save.resolveAndRetry}>סנכרון מחדש ושמירה</button> : null}
+    {save.reclaim > 0 ? <button type="button" className="sod29-action" data-action-id="book.reclaim" data-save-action="reclaim" onClick={save.reclaimAndRetry}>פינוי ושמירה</button> : null}
+    {save.fix ? <button type="button" className="sod29-action" data-action-id="book.resolve" data-save-action="resolve" onClick={save.resolveAndRetry}>סנכרון מחדש ושמירה</button> : null}
     <span className="sod-action-announcement" role="status">{save.notice || (save.phase === "confirmed" ? "הפריט שמור בספרייה" : "")}</span>
     <SaveOffer2029 save={save} entity={item} />
   </>;
@@ -163,7 +165,7 @@ function LibraryView() {
     return () => { alive = false; };
   }, []);
 
-  if (state.loading) return <section className="sod29-section"><div className="sod29-state">טוען את הספרייה הפעילה…</div></section>;
+  if (state.loading) return <section className="sod29-section"><WaitingLine as="div" className="sod29-state">טוען את הספרייה הפעילה…</WaitingLine></section>;
   if (state.error) return <section className="sod29-section"><div className="sod29-state error">לא ניתן לטעון את הספרייה: {String(state.error?.message || state.error)}</div></section>;
 
   return <>
@@ -180,12 +182,14 @@ function LibraryView() {
 }
 
 function BookDetail({ slug, previewOnly = false }) {
-  const addAccess = actionAccess2029("research.add", useAuth());
+  const auth = useAuth(), addAccess = actionAccess2029("research.add", auth);
   const [addNote, setAddNote] = useState("");
   const research = useResearch();
   const shell = use2029Shell();
   const readerManifest = useMemo(() => getBookReaderManifest(slug), [slug]);
   const [state, setState] = useState({ loading: true, book: null, research: null, error: null });
+  const bookItem = useMemo(() => bookToWorkspaceItem(state.book), [state.book]);
+  const adding = useResearchAdd2029({ research, entity: bookItem, owner: auth.user?.id });
   const currentContext = research.context || null;
 
   useEffect(() => {
@@ -228,14 +232,14 @@ function BookDetail({ slug, previewOnly = false }) {
   const residuals = Array.isArray(coverage.residuals) ? coverage.residuals : [];
   const unresolvedTotal = Number(coverage.unresolved_total || 0) || 0;
 
-  if (state.loading) return <section className="sod29-section"><div className="sod29-state">טוען את הספר ואת המחקר המקושר אליו…</div></section>;
+  if (state.loading) return <section className="sod29-section"><WaitingLine as="div" className="sod29-state">טוען את הספר ואת המחקר המקושר אליו…</WaitingLine></section>;
   if (state.error) return <section className="sod29-section"><div className="sod29-state error">לא ניתן לפתוח את הספר: {String(state.error?.message || state.error)}</div></section>;
   if (!book) return <section className="sod29-section"><div className="sod29-state warn">הספר אינו פעיל/נגיש כרגע. לא מציגים snapshot קשיח במקום זהות חיה.</div><div className="sod29-actions"><Link className="sod29-action" to="/books"><NavigationIcon2029 name="back" size={18} /> חזרה לספרייה</Link></div></section>;
 
   const addBook = () => {
     if (!addAccess.allowed) { setAddNote(addAccess.message); if (addAccess.next === "sign_in") shell.openWorkspace?.(); return; }
-    const item = bookToWorkspaceItem(book);
-    setAddNote(item && research.addToResearch?.(item) ? "הספר נוסף למחקר שלך." : "ההוספה לא בוצעה. נסו שוב.");
+    setAddNote("");
+    adding.add();
   };
 
   return <>
@@ -246,7 +250,7 @@ function BookDetail({ slug, previewOnly = false }) {
           <div className="sod29-kicker">ספר · מקור · מחקר</div>
           <h2>{book.label}</h2>
           <p className="sod29-muted">מתחילים מהעיקר: מה כבר מופה, מה נמצא במחקר, מאיזה מקור זה מגיע ומה עדיין דורש המשך בדיקה. שכבות העדות נשמרות בנפרד מאחורי התצוגה האנושית.</p>
-          <div className="sod29-actions">{readerManifest ? <a className="sod29-action" href="#book-reader29-source"><span aria-hidden="true">▤</span> קרא את ה־PDF</a> : null}<SaveBookItemAction key={book.id} item={bookToWorkspaceItem(book)} /><button type="button" className="sod29-action" data-action="research" disabled={addAccess.state === "loading"} onClick={addBook}><NavigationIcon2029 name="add" /> הוסף למחקר</button><button className="sod29-action" onClick={() => shell.openRaziel()} disabled={shell.razielLocked}>{shell.razielLocked ? "✦ רזיאל · נעול" : "✦ שאל את רזיאל"}</button>{addNote ? <span role="status" className="sod29-muted">{addNote}</span> : null}</div>
+          <div className="sod29-actions">{readerManifest ? <a className="sod29-action" href="#book-reader29-source"><span aria-hidden="true">▤</span> קרא את ה־PDF</a> : null}<SaveBookItemAction key={book.id} item={bookToWorkspaceItem(book)} /><button type="button" className="sod29-action" data-action-id="book.research" data-action="research" disabled={addAccess.state === "loading"} onClick={addBook}><NavigationIcon2029 name="add" /> הוסף למחקר</button><button data-action-id="book.raziel" className="sod29-action" onClick={() => shell.openRaziel()} disabled={shell.razielLocked}>{shell.razielLocked ? "✦ רזיאל · נעול" : "✦ שאל את רזיאל"}</button>{addNote || adding.notice ? <span role="status" className="sod29-muted" data-research-add={adding.phase}>{addNote || adding.notice}</span> : null}</div>
         </div>
       </div>
     </section>
@@ -298,6 +302,6 @@ function BookDetail({ slug, previewOnly = false }) {
 export default function Books2029Page({ previewSlug = "" }) {
   const { slug: routeSlug } = useParams();
   const slug = routeSlug || previewSlug;
-  useEffect(() => { applySeo({ title: slug ? "ספר · SOD1820" : "ספרים ומקורות · SOD1820", description: "ספרים, מקורות, עדים ומחקר ב־SOD1820", path: slug ? `/book/${slug}` : "/books" }); }, [slug]);
+  useEffect(() => { applySeo({ title: slug ? "ספר" : "ספרים ומקורות", description: "ספרים, מקורות, עדים ומחקר ב־SOD1820", path: slug ? `/book/${slug}` : "/books" }); }, [slug]);
   return <Sod2029Shell surface="books" symbol="▤" eyebrow="ספרים ומקורות" title={slug ? "ספר ומקור" : "ספרים ומקורות"} description="קוראים בספרים, מבינים את הרעיונות וחוזרים תמיד לעמוד המקור.">{slug ? <BookDetail slug={slug} previewOnly={Boolean(previewSlug)} /> : <LibraryView />}</Sod2029Shell>;
 }

@@ -7,6 +7,7 @@ import { researchContextNumber } from "../../lib/research/researchContext.js";
 import ContextualInspector2029 from "./ContextualInspector2029.jsx";
 import SurfaceProgressSpine2029, { revealAndScrollTo } from "./SurfaceProgressSpine2029.jsx";
 import LearnMark2029 from "./LearnMark2029.jsx";
+import WaitingLine from "../WaitingLine.jsx";
 // The event sequence opens only inside the closed "רצף האירועים" section of the mobile sheet: it loads on that open, not with the frame on every page
 // (shell budget, ZURIEL 16.11.2026). It brings its own readers (source updates, lineage) with it.
 const MapUnitContext2029 = import.meta.env.VITE_MAP_READING_RELEASE === "true"
@@ -274,7 +275,7 @@ function ContextContents({
       </LearnMark2029> : null}
       {focusedFinding && subject.reason ? <p className="sod29-surface-context-reason" data-sidecar-finding-reason="true">{subject.reason}</p> : null}
       {focusedFinding && subject.href ? <a className="sod29-surface-context-deeplink" href={subject.href} onClick={event => onFollowConnection?.(event, subject)}>פתח את החיבור <span aria-hidden="true">←</span></a> : null}
-      {!findings.length && ["post", "topic"].includes(surface) && context?.dimensions?.surfaceFindingsState === "loading" ? <p role="status">טוען את החיבורים הציבוריים…</p> : null}
+      {!findings.length && ["post", "topic"].includes(surface) && context?.dimensions?.surfaceFindingsState === "loading" ? <WaitingLine>טוען את החיבורים הציבוריים…</WaitingLine> : null}
       {!findings.length && ["post", "topic"].includes(surface) && context?.dimensions?.surfaceFindingsState === "unavailable" ? <p role="status">החיבורים הנוספים אינם זמינים כרגע. המקור והמסלול שלך נשמרים.</p> : null}
       {context?.dimensions?.surfaceFindingsState === "partial" ? <p role="status">חלק מהיעדים עדיין לא אומתו לקריאה ציבורית.</p> : null}
       {findings.length ? <div className="sod29-surface-context-findings" data-sidecar-state={focusedFinding ? "focus" : "rest"}>
@@ -471,7 +472,7 @@ function RoyalHere({context,children,sheet,review,view,entry,currentLabel,curren
     <div className="sideTabs" role="group" aria-label="כאן">{tabs.map((name,i)=>
       <button data-action-id="here.tab" key={name} type="button" className="r29-btn is-quiet" aria-pressed={tab===i} onClick={()=>setTab(i)}>{name}</button>)}</div>
     <section className="rh-body" aria-label={tabs[tab]}>
-    {tab===3 ? <Suspense fallback={<p role="status">פותח את הקהילה…</p>}><HereCommunity2029 surface={surface} context={context} href={currentHref}
+    {tab===3 ? <Suspense fallback={<WaitingLine>פותח את הקהילה…</WaitingLine>}><HereCommunity2029 surface={surface} context={context} href={currentHref}
       about={hasValue ? {expression,method,value:number} : null} ends={[...new Set([root,previous,...(returns?.stations || [])].filter(point=>point?.href).map(stationName))].slice(0,5)}/></Suspense>
     : tab===0 ? view ? <>
       {identity}

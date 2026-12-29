@@ -32,8 +32,8 @@ test("an open Hall is indexed and shared under its own title, words, card and ad
     assert.equal(res.code, 200);
     assert.equal(res.headers.get("x-robots-tag"), INDEX);
     assert.equal(meta(res.body, "robots"), INDEX);
-    assert.match(res.body, new RegExp(`<title>${HALL_SEO_2029.title} · SOD1820</title>`));
-    assert.equal(meta(res.body, "og:title"), `${HALL_SEO_2029.title} · SOD1820`);
+    assert.match(res.body, new RegExp(`<title>${HALL_SEO_2029.title} · סוד 1820</title>`));
+    assert.equal(meta(res.body, "og:title"), `${HALL_SEO_2029.title} · סוד 1820`);
     assert.equal(meta(res.body, "og:description"), HALL_SEO_2029.description);
     assert.match(decodeURIComponent(meta(res.body, "og:image")), /\/api\/card\?.*היכל\+המחקר/);
     assert.equal(meta(res.body, "og:url"), `${SITE}/heichal`);
@@ -46,7 +46,7 @@ test("an open Hall is indexed and shared under its own title, words, card and ad
 test("a room of the open Hall keeps the share card and stays a variant of the one indexed address", async () => {
   const res = await ask("/heichal?lab=gematria", row(false));
   assert.equal(res.headers.get("x-robots-tag"), "noindex, follow");
-  assert.equal(meta(res.body, "og:title"), `${HALL_SEO_2029.title} · SOD1820`);
+  assert.equal(meta(res.body, "og:title"), `${HALL_SEO_2029.title} · סוד 1820`);
   assert.ok(res.body.includes(`rel="canonical" href="${SITE}/heichal"`));
 });
 

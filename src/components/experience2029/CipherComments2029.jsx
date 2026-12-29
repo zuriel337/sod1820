@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
 import { postCommentAuthorHref, readCipherCommunityComments } from "./postComments2029.js";
 import "./postComments2029.css";
+import WaitingLine from "../WaitingLine.jsx";
 
 const dateFormat = new Intl.DateTimeFormat("he-IL", { dateStyle: "medium" });
 
@@ -17,7 +18,7 @@ export default function CipherComments2029({ cipherId }) {
     return () => { active = false; };
   }, [cipherId]);
 
-  if (result.loading) return <p className="r29-status" role="status">טוען תגובות…</p>;
+  if (result.loading) return <WaitingLine className="r29-status">טוען תגובות…</WaitingLine>;
   if (result.error) return <p className="r29-status" role="alert">לא הצלחנו לטעון את התגובות.</p>;
   return <div className="sod29-post-comments r29">
     {result.rows.length ? <ol className="sod29-post-comment-list">

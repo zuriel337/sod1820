@@ -455,6 +455,324 @@
  ],
  "page_actions": [
   {
+   "id": "calculator.write",
+   "shown": "לכתוב חידוש",
+   "name": "לכתוב חידוש",
+   "textKey": "action.calculator.write",
+   "owner": "src/components/gematria2029/CalculatorTools337.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/gematria",
+   "many": true,
+   "hook": "[data-action-id=\"calculator.write\"]"
+  },
+  {
+   "id": "calculator.full",
+   "shown": "מלא",
+   "name": "מחשבון מלא",
+   "textKey": "action.calculator.full",
+   "owner": "src/components/gematria2029/CalculatorTools337.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "gematria.open",
+   "page": "/gematria",
+   "hook": "[data-action-id=\"calculator.full\"]"
+  },
+  {
+   "id": "calculator.window",
+   "shown": "חלונית",
+   "name": "חלונית המספר {number}",
+   "textKey": "action.calculator.window",
+   "owner": "src/components/gematria2029/CalculatorTools337.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": "gematria.open",
+   "page": "/gematria",
+   "hook": "[data-action-id=\"calculator.window\"]"
+  },
+  {
+   "id": "calculator.send",
+   "shown": "שיתוף",
+   "name": "שיתוף",
+   "textKey": "action.calculator.send",
+   "owner": "src/components/gematria2029/CalculatorTools337.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": "gematria.open",
+   "page": "/gematria",
+   "hook": "[data-action-id=\"calculator.send\"]"
+  },
+  {
+   "id": "calculator.tool",
+   "shown": "{title}",
+   "name": "{title}",
+   "textKey": "action.calculator.tool",
+   "owner": "src/components/gematria2029/CalculatorHall337.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/gematria",
+   "many": true,
+   "hook": "[data-action-id=\"calculator.tool\"]"
+  },
+  {
+   "id": "calculator.hall",
+   "shown": "להמשיך בהיכל",
+   "name": "להמשיך בהיכל",
+   "textKey": "action.calculator.hall",
+   "owner": "src/components/gematria2029/CalculatorHall337.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/gematria",
+   "hook": "[data-action-id=\"calculator.hall\"]"
+  },
+  {
+   "id": "calculator.research",
+   "shown": "מחקר בהיכל",
+   "name": "מחקר בהיכל",
+   "textKey": "action.calculator.research",
+   "owner": "src/components/gematria2029/CalculatorHall337.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/gematria",
+   "hook": "[data-action-id=\"calculator.research\"]"
+  },
+  {
+   "id": "calculator.size",
+   "shown": "{title} ⇄",
+   "name": "גודל התצוגה: {title}",
+   "textKey": "action.calculator.size",
+   "owner": "src/components/gematria2029/CalculatorDiamond2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/gematria",
+   "hook": "[data-action-id=\"calculator.size\"]"
+  },
+  {
+   "id": "calculator.share",
+   "shown": "שיתוף",
+   "name": "שיתוף",
+   "textKey": "action.calculator.share",
+   "owner": "src/components/gematria2029/CalculatorDiamond2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "page": "/gematria",
+   "hook": "[data-action-id=\"calculator.share\"]"
+  },
+  {
+   "id": "calculator.methods",
+   "shown": "עוד {number} שיטות",
+   "name": "עוד {number} שיטות",
+   "textKey": "action.calculator.methods",
+   "owner": "src/components/gematria2029/CalculatorDiamond2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/gematria",
+   "hook": "[data-action-id=\"calculator.methods\"]"
+  },
+  {
+   "id": "calculator.classic",
+   "shown": "▦ קלאסי",
+   "name": "▦ קלאסי",
+   "textKey": "action.calculator.classic",
+   "owner": "src/components/gematria2029/CalculatorDiamond2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/gematria",
+   "hook": "[data-action-id=\"calculator.classic\"]"
+  },
+  {
+   "id": "calculator.number",
+   "shown": "דף המספר {number}",
+   "name": "דף המספר {number}",
+   "textKey": "action.calculator.number",
+   "owner": "src/components/gematria2029/CalculatorDiamond2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/gematria",
+   "hook": "[data-action-id=\"calculator.number\"]"
+  },
+  {
+   "id": "calculator.drawer",
+   "shown": "מחשבון בחלונית",
+   "name": "מחשבון בחלונית",
+   "textKey": "action.calculator.drawer",
+   "owner": "src/components/gematria2029/CalculatorDiamond2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "page": "/gematria",
+   "hook": "[data-action-id=\"calculator.drawer\"]"
+  },
+  {
+   "id": "calculator.page",
+   "shown": "דף המספר",
+   "name": "דף המספר",
+   "textKey": "action.calculator.page",
+   "owner": "src/components/gematria2029/CalculatorDiamond2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/gematria",
+   "hook": "[data-action-id=\"calculator.page\"]"
+  },
+  {
+   "id": "calculator.equals",
+   "shown": "שוות",
+   "name": "שוות",
+   "textKey": "action.calculator.equals",
+   "owner": "src/components/gematria2029/CalculatorDiamond2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/gematria",
+   "hook": "[data-action-id=\"calculator.equals\"]"
+  },
+  {
+   "id": "calculator.space",
+   "shown": "פתח במרחב",
+   "name": "פתח במרחב",
+   "textKey": "action.calculator.space",
+   "owner": "src/components/gematria2029/CalculatorDiamond2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/gematria",
+   "hook": "[data-action-id=\"calculator.space\"]"
+  },
+  {
+   "id": "calculator.raziel",
+   "shown": "בינה מלכותית",
+   "name": "בינה מלכותית",
+   "textKey": "action.calculator.raziel",
+   "owner": "src/components/gematria2029/CalculatorDiamond2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "page": "/gematria",
+   "hook": "[data-action-id=\"calculator.raziel\"]"
+  },
+  {
+   "id": "calculator.close",
+   "shown": "×",
+   "name": "סגירת הפירוט",
+   "textKey": "action.calculator.close",
+   "owner": "src/components/gematria2029/CalculatorCrown337.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/gematria",
+   "hook": "[data-action-id=\"calculator.close\"]"
+  },
+  {
+   "id": "structure.shape",
+   "shown": "{title}",
+   "name": "{title}",
+   "textKey": "action.structure.shape",
+   "owner": "src/components/number2029/NumberStructures2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/gematria",
+   "many": true,
+   "hook": "[data-action-id=\"structure.shape\"]"
+  },
+  {
+   "id": "structure.cell",
+   "shown": "{title}",
+   "name": "{title}",
+   "textKey": "action.structure.cell",
+   "owner": "src/components/number2029/NumberStructures2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/gematria",
+   "many": true,
+   "hook": "[data-action-id=\"structure.cell\"]"
+  },
+  {
+   "id": "structure.row",
+   "shown": "{number}",
+   "name": "שורה {number}",
+   "textKey": "action.structure.row",
+   "owner": "src/components/number2029/NumberStructures2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/gematria",
+   "many": true,
+   "hook": "[data-action-id=\"structure.row\"]"
+  },
+  {
+   "id": "structure.cut",
+   "shown": "{title}",
+   "name": "{title}",
+   "textKey": "action.structure.cut",
+   "owner": "src/components/number2029/NumberStructures2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/gematria",
+   "many": true,
+   "hook": "[data-action-id=\"structure.cut\"]"
+  },
+  {
+   "id": "structure.number",
+   "shown": "דף המספר {number}",
+   "name": "דף המספר {number}",
+   "textKey": "action.structure.number",
+   "owner": "src/components/number2029/NumberStructures2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/gematria",
+   "hook": "[data-action-id=\"structure.number\"]"
+  },
+  {
+   "id": "structure.transfer",
+   "shown": "העברה לשורת הקלט · {title}",
+   "name": "העברה לשורת הקלט · {title}",
+   "textKey": "action.structure.transfer",
+   "owner": "src/components/number2029/NumberStructures2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/gematria",
+   "hook": "[data-action-id=\"structure.transfer\"]"
+  },
+  {
+   "id": "structure.whole",
+   "shown": "כל הביטוי",
+   "name": "כל הביטוי",
+   "textKey": "action.structure.whole",
+   "owner": "src/components/number2029/NumberStructures2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/gematria",
+   "hook": "[data-action-id=\"structure.whole\"]"
+  },
+  {
+   "id": "ticker.hold",
+   "shown": "",
+   "name": "עצירת הפס הרץ",
+   "textKey": "action.ticker.hold",
+   "owner": "src/components/experience2029/RunningTicker2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/",
+   "hook": "[data-action-id=\"ticker.hold\"]"
+  },
+  {
    "id": "library.collection",
    "shown": "פרסומי מחקר בצפנים",
    "name": "פרסומי מחקר בצפנים",
@@ -1038,6 +1356,357 @@
    "hook": "[data-action-id=\"findings.codes\"]"
   },
   {
+   "id": "save.keep",
+   "shown": "שמירה לאזור האישי",
+   "name": "שמירה לאזור האישי",
+   "textKey": "action.save.keep",
+   "owner": "src/components/userCenter/PersonalSaveButton2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/number/:value",
+   "many": true,
+   "hook": "[data-action-id=\"save.keep\"]"
+  },
+  {
+   "id": "save.reclaim",
+   "shown": "פינוי ושמירה",
+   "name": "פינוי ושמירה",
+   "textKey": "action.save.reclaim",
+   "owner": "src/components/userCenter/PersonalSaveButton2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/number/:value",
+   "closed": true,
+   "hook": "[data-action-id=\"save.reclaim\"]"
+  },
+  {
+   "id": "save.resolve",
+   "shown": "סנכרון מחדש ושמירה",
+   "name": "סנכרון מחדש ושמירה",
+   "textKey": "action.save.resolve",
+   "owner": "src/components/userCenter/PersonalSaveButton2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/number/:value",
+   "closed": true,
+   "hook": "[data-action-id=\"save.resolve\"]"
+  },
+  {
+   "id": "post.prayer",
+   "shown": "העתקת נוסח התפילה",
+   "name": "העתקת נוסח התפילה",
+   "textKey": "action.post.prayer",
+   "owner": "src/components/experience2029/PostActionBar2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/post/:id",
+   "closed": true,
+   "hook": "[data-action-id=\"post.prayer\"]"
+  },
+  {
+   "id": "post.share",
+   "shown": "שיתוף",
+   "name": "שיתוף",
+   "textKey": "action.post.share",
+   "owner": "src/components/experience2029/PostActionBar2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "page": "/post/:id",
+   "hook": "[data-action-id=\"post.share\"]"
+  },
+  {
+   "id": "post.follow",
+   "shown": "מעקב",
+   "name": "מעקב",
+   "textKey": "action.post.follow",
+   "owner": "src/components/experience2029/PostActionBar2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "page": "/post/:id",
+   "hook": "[data-action-id=\"post.follow\"]"
+  },
+  {
+   "id": "post.research",
+   "shown": "הוסף למחקר",
+   "name": "הוסף למחקר",
+   "textKey": "action.post.research",
+   "owner": "src/components/experience2029/PostActionBar2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/post/:id",
+   "closed": true,
+   "hook": "[data-action-id=\"post.research\"]"
+  },
+  {
+   "id": "unit.share",
+   "shown": "שיתוף",
+   "name": "שיתוף",
+   "textKey": "action.unit.share",
+   "owner": "src/components/experience2029/PostReadingActions2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "page": "/post/:id",
+   "many": true,
+   "hook": "[data-action-id=\"unit.share\"]"
+  },
+  {
+   "id": "unit.research",
+   "shown": "הוסף למחקר",
+   "name": "הוסף למחקר",
+   "textKey": "action.unit.research",
+   "owner": "src/components/experience2029/PostReadingActions2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/post/:id",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"unit.research\"]"
+  },
+  {
+   "id": "unit.reply",
+   "shown": "תגובה",
+   "name": "להגיב ליחידה בקהילה",
+   "textKey": "action.unit.reply",
+   "owner": "src/components/experience2029/PostReadingActions2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/post/:id",
+   "many": true,
+   "hook": "[data-action-id=\"unit.reply\"]"
+  },
+  {
+   "id": "book.save",
+   "shown": "שמור",
+   "name": "שמור",
+   "textKey": "action.book.save",
+   "owner": "src/pages/Books2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/book/:slug",
+   "hook": "[data-action-id=\"book.save\"]"
+  },
+  {
+   "id": "book.reclaim",
+   "shown": "פינוי ושמירה",
+   "name": "פינוי ושמירה",
+   "textKey": "action.book.reclaim",
+   "owner": "src/pages/Books2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/book/:slug",
+   "closed": true,
+   "hook": "[data-action-id=\"book.reclaim\"]"
+  },
+  {
+   "id": "book.resolve",
+   "shown": "סנכרון מחדש ושמירה",
+   "name": "סנכרון מחדש ושמירה",
+   "textKey": "action.book.resolve",
+   "owner": "src/pages/Books2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/book/:slug",
+   "closed": true,
+   "hook": "[data-action-id=\"book.resolve\"]"
+  },
+  {
+   "id": "book.research",
+   "shown": "הוסף למחקר",
+   "name": "הוסף למחקר",
+   "textKey": "action.book.research",
+   "owner": "src/pages/Books2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/book/:slug",
+   "hook": "[data-action-id=\"book.research\"]"
+  },
+  {
+   "id": "book.raziel",
+   "shown": "✦ רזיאל · נעול",
+   "name": "✦ רזיאל · נעול",
+   "textKey": "action.book.raziel",
+   "owner": "src/pages/Books2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/book/:slug",
+   "closed": true,
+   "hook": "[data-action-id=\"book.raziel\"]"
+  },
+  {
+   "id": "talk.send",
+   "shown": "פרסום",
+   "name": "פרסום",
+   "textKey": "action.talk.send",
+   "owner": "src/components/community2029/CommunityLive2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/community",
+   "hook": "[data-action-id=\"talk.send\"]"
+  },
+  {
+   "id": "talk.attach",
+   "shown": "צירוף קובץ או סרטון",
+   "name": "צירוף קובץ או סרטון",
+   "textKey": "action.talk.attach",
+   "owner": "src/components/community2029/CommunityLive2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/community",
+   "hook": "[data-action-id=\"talk.attach\"]"
+  },
+  {
+   "id": "talk.discard",
+   "shown": "מחיקת טיוטה",
+   "name": "מחיקת טיוטה",
+   "textKey": "action.talk.discard",
+   "owner": "src/components/community2029/CommunityLive2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/community",
+   "closed": true,
+   "hook": "[data-action-id=\"talk.discard\"]"
+  },
+  {
+   "id": "talk.reply",
+   "shown": "השב",
+   "name": "השב",
+   "textKey": "action.talk.reply",
+   "owner": "src/components/community2029/CommunityLive2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/community",
+   "many": true,
+   "hook": "[data-action-id=\"talk.reply\"]"
+  },
+  {
+   "id": "talk.quote",
+   "shown": "",
+   "name": "ציטוט מההודעה",
+   "textKey": "action.talk.quote",
+   "owner": "src/components/community2029/CommunityLive2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/community",
+   "many": true,
+   "hook": "[data-action-id=\"talk.quote\"]"
+  },
+  {
+   "id": "talk.expand",
+   "shown": "קריאת ההודעה כולה",
+   "name": "קריאת ההודעה כולה",
+   "textKey": "action.talk.expand",
+   "owner": "src/components/community2029/CommunityLive2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/community",
+   "many": true,
+   "hook": "[data-action-id=\"talk.expand\"]"
+  },
+  {
+   "id": "talk.replies",
+   "shown": "תגובות",
+   "name": "תגובות",
+   "textKey": "action.talk.replies",
+   "owner": "src/components/community2029/CommunityLive2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/community",
+   "many": true,
+   "hook": "[data-action-id=\"talk.replies\"]"
+  },
+  {
+   "id": "talk.edit",
+   "shown": "עריכה",
+   "name": "עריכה",
+   "textKey": "action.talk.edit",
+   "owner": "src/components/community2029/CommunityLive2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/community",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"talk.edit\"]"
+  },
+  {
+   "id": "talk.delete",
+   "shown": "מחיקה",
+   "name": "מחיקה",
+   "textKey": "action.talk.delete",
+   "owner": "src/components/community2029/CommunityLive2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/community",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"talk.delete\"]"
+  },
+  {
+   "id": "talk.tree",
+   "shown": "הכנסה לעץ",
+   "name": "הכנסה לעץ",
+   "textKey": "action.talk.tree",
+   "owner": "src/components/community2029/CommunityLive2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/community",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"talk.tree\"]"
+  },
+  {
+   "id": "talk.approve",
+   "shown": "אישור",
+   "name": "אישור",
+   "textKey": "action.talk.approve",
+   "owner": "src/components/community2029/CommunityLive2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/community",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"talk.approve\"]"
+  },
+  {
+   "id": "talk.hide",
+   "shown": "הסתרה",
+   "name": "הסתרה",
+   "textKey": "action.talk.hide",
+   "owner": "src/components/community2029/CommunityLive2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/community",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"talk.hide\"]"
+  },
+  {
    "id": "topic.number",
    "shown": "{number}",
    "name": "{number}",
@@ -1558,6 +2227,18 @@
    "inside": null,
    "page": "/code",
    "hook": "[data-action-id=\"els.mine\"]"
+  },
+  {
+   "id": "els.signin",
+   "shown": "התחברו או הירשמו, חינם",
+   "name": "התחברו או הירשמו, חינם",
+   "textKey": "action.els.signin",
+   "owner": "src/components/experience2029/ElsNativeClassic2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/code",
+   "hook": "[data-action-id=\"els.signin\"]"
   },
   {
    "id": "els.publication",
@@ -3330,17 +4011,17 @@
    ],
    "tests": [
     "test/edge-big-number-eligibility.test.mjs",
+    "test/finding-identity-rooms-337.test.mjs",
     "test/first-words-2029.test.mjs",
     "test/footer-2029.test.mjs",
     "test/home-context-code-admission-2029.test.mjs",
     "test/index-review-20261118.test.mjs",
-    "test/journeys-14a-db-337.test.mjs",
+    "test/journeys-cloud-2029.test.mjs",
     "test/journeys-station-gate-on-14a-337.test.mjs",
     "test/live-locks-337.test.mjs",
     "test/number-address-canonical-2029.test.mjs",
     "test/number-phrase-document-reads-2029.test.mjs",
-    "test/old-journey-410-2029.test.mjs",
-    "test/one-search-337.test.mjs"
+    "test/old-journey-410-2029.test.mjs"
    ]
   },
   {
@@ -3463,11 +4144,11 @@
     "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
-    "test/els-2029-matrix-profile-switch.test.mjs",
     "test/els-2029-raziel-consumer.test.mjs",
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
-    "test/els-saved-cipher-owner-actions.test.mjs"
+    "test/els-saved-cipher-owner-actions.test.mjs",
+    "test/finding-identity-rooms-337.test.mjs"
    ]
   },
   {
@@ -3588,11 +4269,11 @@
     "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
-    "test/els-2029-matrix-profile-switch.test.mjs",
     "test/els-2029-raziel-consumer.test.mjs",
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
+    "test/finding-identity-rooms-337.test.mjs",
     "test/gallery-history-quiet-share-2029.test.mjs"
    ]
   },
@@ -3686,6 +4367,7 @@
     "כלים",
     "לכתוב בקהילה",
     "מה מסתתר בשם שלך?",
+    "מחשבון מלא",
     "ניסיון נוסף",
     "ניקוי",
     "ניקוי השדה",
@@ -3707,7 +4389,6 @@
     "שתף כתמונה",
     "תלת־ממד",
     "תצוגה ונגישות",
-    "→",
     "✦ רזיאל · תסביר לי",
     "✦ שאל את רזיאל"
    ],
@@ -4022,7 +4703,6 @@
     "🔮 קבל סיכום מחקר — בכמה שורות ←"
    ],
    "tests": [
-    "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/calculator-search-wording-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
@@ -4032,6 +4712,7 @@
     "test/community-calculator-runtime-2029.test.mjs",
     "test/first-words-2029.test.mjs",
     "test/navigation-symbols-distinct-2029.test.mjs",
+    "test/private-switch-337.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-full-account-transport.test.mjs"
    ]
@@ -4080,6 +4761,7 @@
     "test/palace-navigation-2029.test.mjs",
     "test/post-reading-style-graph-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
+    "test/room-help-337.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs",
     "test/world-realm-2029.test.mjs",
     "test/writer-public-documents-20261122.test.mjs",
@@ -4126,6 +4808,8 @@
     "test/or-geula-video-share-2029.test.mjs",
     "test/owner-name-337.test.mjs",
     "test/post-reading-style-graph-2029.test.mjs",
+    "test/room-help-337.test.mjs",
+    "test/room-opening-337.test.mjs",
     "test/writer-public-documents-20261122.test.mjs"
    ]
   },
@@ -4170,6 +4854,8 @@
     "test/owner-name-337.test.mjs",
     "test/post-reading-style-graph-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
+    "test/room-help-337.test.mjs",
+    "test/room-opening-337.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs"
    ]
   },
@@ -4216,7 +4902,9 @@
     "test/post-document-status-edge-2029.test.mjs",
     "test/post-reading-style-graph-2029.test.mjs",
     "test/public-continuity-closure-2029.test.mjs",
-    "test/public-launch-seo-gates.test.mjs"
+    "test/public-launch-seo-gates.test.mjs",
+    "test/room-help-337.test.mjs",
+    "test/room-opening-337.test.mjs"
    ]
   },
   {
@@ -4258,7 +4946,8 @@
    "tests": [
     "test/or-geula-video-share-2029.test.mjs",
     "test/owner-name-337.test.mjs",
-    "test/post-reading-style-graph-2029.test.mjs"
+    "test/post-reading-style-graph-2029.test.mjs",
+    "test/room-help-337.test.mjs"
    ]
   },
   {
@@ -4303,7 +4992,8 @@
     "test/post-reading-style-graph-2029.test.mjs",
     "test/public-continuity-closure-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
-    "test/public-reading-production-artifact.test.mjs"
+    "test/public-reading-production-artifact.test.mjs",
+    "test/room-help-337.test.mjs"
    ]
   },
   {
@@ -4347,7 +5037,8 @@
     "test/or-geula-video-share-2029.test.mjs",
     "test/owner-name-337.test.mjs",
     "test/post-reading-style-graph-2029.test.mjs",
-    "test/public-menu-sections-2029.test.mjs"
+    "test/public-menu-sections-2029.test.mjs",
+    "test/room-help-337.test.mjs"
    ]
   },
   {
@@ -4390,7 +5081,8 @@
     "test/or-geula-video-share-2029.test.mjs",
     "test/owner-name-337.test.mjs",
     "test/post-reading-style-graph-2029.test.mjs",
-    "test/public-menu-sections-2029.test.mjs"
+    "test/public-menu-sections-2029.test.mjs",
+    "test/room-help-337.test.mjs"
    ]
   },
   {
@@ -4441,7 +5133,7 @@
     "test/public-url-continuity-2029.test.mjs",
     "test/raziel-site-links.test.mjs",
     "test/river16-public-2029.test.mjs",
-    "test/site-link-registry.test.mjs"
+    "test/room-help-337.test.mjs"
    ]
   },
   {
@@ -4483,7 +5175,8 @@
    "tests": [
     "test/or-geula-video-share-2029.test.mjs",
     "test/owner-name-337.test.mjs",
-    "test/post-reading-style-graph-2029.test.mjs"
+    "test/post-reading-style-graph-2029.test.mjs",
+    "test/room-help-337.test.mjs"
    ]
   },
   {
@@ -4523,6 +5216,7 @@
     "שתף כתמונה"
    ],
    "tests": [
+    "test/display-account-337.browser.mjs",
     "test/footer-2029.test.mjs",
     "test/or-geula-video-share-2029.test.mjs",
     "test/owner-name-337.test.mjs",
@@ -4531,9 +5225,9 @@
     "test/public-reading-middleware-entry.test.mjs",
     "test/public-url-continuity-2029.test.mjs",
     "test/raziel-site-links.test.mjs",
+    "test/room-help-337.test.mjs",
     "test/site-link-registry.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs",
-    "test/story-2029-measurement.test.mjs"
+    "test/site-navigation-destinations-2029.browser.mjs"
    ]
   },
   {
@@ -4835,7 +5529,8 @@
     "test/live-locks-337.test.mjs",
     "test/owner-name-337.test.mjs",
     "test/royal-connected-assets-2029.test.mjs",
-    "test/royal-library-2029.test.mjs"
+    "test/royal-library-2029.test.mjs",
+    "test/waiting-line-337.test.mjs"
    ]
   },
   {
@@ -4936,8 +5631,8 @@
     "test/public-reading-production-artifact.test.mjs",
     "test/public-reading-service-capabilities.test.mjs",
     "test/river16-public-2029.test.mjs",
-    "test/security-probe-log-20261126.test.mjs",
-    "test/site-action-routes-2029.test.mjs"
+    "test/room-help-337.test.mjs",
+    "test/security-probe-log-20261126.test.mjs"
    ]
   },
   {
@@ -4984,11 +5679,11 @@
     "test/public-reading-production-artifact.test.mjs",
     "test/public-reading-service-capabilities.test.mjs",
     "test/raziel-site-links.test.mjs",
+    "test/room-help-337.test.mjs",
     "test/route-legitimacy-service-pages-2029.test.mjs",
     "test/site-action-routes-2029.test.mjs",
     "test/site-link-registry.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs",
-    "test/world-one-tree-unified-search-2029.browser.test.mjs"
+    "test/site-navigation-destinations-2029.browser.mjs"
    ]
   },
   {
@@ -5038,8 +5733,8 @@
     "test/public-reading-release-2029.test.mjs",
     "test/public-reading-service-capabilities.test.mjs",
     "test/raziel-site-links.test.mjs",
-    "test/site-action-routes-2029.test.mjs",
-    "test/site-link-registry.test.mjs"
+    "test/room-help-337.test.mjs",
+    "test/room-opening-337.test.mjs"
    ]
   },
   {
@@ -5174,8 +5869,11 @@
     "✕ סגירה"
    ],
    "tests": [
+    "test/home-opening-continuity-337.test.mjs",
     "test/post-root-address-entry-20261115.test.mjs",
-    "test/public-launch-candidate-2029.test.mjs"
+    "test/public-launch-candidate-2029.test.mjs",
+    "test/room-opening-337.browser.mjs",
+    "test/room-opening-337.test.mjs"
    ]
   },
   {
@@ -5350,6 +6048,7 @@
    "buttons": [],
    "tests": [
     "test/public-url-continuity-2029.test.mjs",
+    "test/room-opening-337.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs"
    ]
   },
@@ -5380,7 +6079,8 @@
    "tests": [
     "test/g4-kpi-funnel-contract.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
-    "test/public-url-continuity-2029.test.mjs"
+    "test/public-url-continuity-2029.test.mjs",
+    "test/room-opening-337.test.mjs"
    ]
   },
   {
@@ -5498,6 +6198,7 @@
     "כלים",
     "לכתוב בקהילה",
     "מה מסתתר בשם שלך?",
+    "מחשבון מלא",
     "ניסיון נוסף",
     "ניקוי",
     "ניקוי השדה",
@@ -5519,7 +6220,6 @@
     "שתף כתמונה",
     "תלת־ממד",
     "תצוגה ונגישות",
-    "→",
     "✦ רזיאל · תסביר לי",
     "✦ שאל את רזיאל"
    ],
@@ -5619,7 +6319,6 @@
     "✦ רזיאל · תסביר לי"
    ],
    "tests": [
-    "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/calculator-search-wording-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
@@ -5629,6 +6328,7 @@
     "test/gematria-clickable-everywhere-2029.test.mjs",
     "test/method-structure-2029.test.mjs",
     "test/post-one-tree-measures-2029.browser.test.mjs",
+    "test/private-switch-337.test.mjs",
     "test/public-calculator-canonical-compatibility.test.mjs",
     "test/public-reading-production-artifact.test.mjs"
    ]
@@ -5718,6 +6418,7 @@
     "כל ההודעות בקהילה ←",
     "כלים",
     "לכתוב בקהילה",
+    "מחשבון מלא",
     "ניסיון נוסף",
     "ניקוי",
     "ניקוי השדה",
@@ -5738,7 +6439,6 @@
     "שתף כתמונה",
     "תלת־ממד",
     "תצוגה ונגישות",
-    "→",
     "✦ שאל את רזיאל"
    ],
    "tests": [
@@ -5815,12 +6515,12 @@
     "test/keep-reading-place-2029.browser.mjs",
     "test/now-pulse-line-2029.test.mjs",
     "test/open-activity-2029.test.mjs",
+    "test/palace-one-system-337.browser.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/pulse-shape-contract-2029.test.mjs",
     "test/reliability-measurement-20261127.test.mjs",
-    "test/spatial-scene-v1-m1.test.mjs",
-    "test/stats-no-jump-2029.test.mjs",
-    "test/stats-recent-meter-2029.test.mjs"
+    "test/room-help-337.test.mjs",
+    "test/royal-art-kit-337.test.mjs"
    ]
   },
   {
@@ -5862,10 +6562,14 @@
     "test/admin-open-destinations-2029.test.mjs",
     "test/footer-2029.test.mjs",
     "test/home-first-words-2029.browser.mjs",
+    "test/home-opening-continuity-337.browser.mjs",
+    "test/home-opening-continuity-337.test.mjs",
     "test/palace-navigation-2029.test.mjs",
     "test/raziel-site-links.test.mjs",
+    "test/room-opening-337.test.mjs",
     "test/site-link-registry.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs",
+    "test/start-sitemap-2029.test.mjs",
     "test/unified-performance-2029.browser.mjs"
    ]
   },
@@ -5920,8 +6624,8 @@
     "test/post-one-tree-measures-2029.browser.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-admin-admission.test.mjs",
-    "test/site-action-routes-2029.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs"
+    "test/room-opening-337.test.mjs",
+    "test/site-action-routes-2029.test.mjs"
    ]
   },
   {
@@ -6290,11 +6994,11 @@
     "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
-    "test/els-2029-matrix-profile-switch.test.mjs",
     "test/els-2029-raziel-consumer.test.mjs",
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
+    "test/finding-identity-rooms-337.test.mjs",
     "test/hall-open-337.test.mjs"
    ]
   },
@@ -6574,6 +7278,7 @@
     "כלים",
     "לכתוב בקהילה",
     "מה מסתתר בשם שלך?",
+    "מחשבון מלא",
     "ניסיון נוסף",
     "ניקוי",
     "ניקוי השדה",
@@ -6595,7 +7300,6 @@
     "שתף כתמונה",
     "תלת־ממד",
     "תצוגה ונגישות",
-    "→",
     "✦ רזיאל · תסביר לי",
     "✦ שאל את רזיאל"
    ],
@@ -6732,8 +7436,8 @@
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
     "test/raziel-site-links.test.mjs",
-    "test/site-link-registry.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs"
+    "test/room-help-337.test.mjs",
+    "test/site-link-registry.test.mjs"
    ]
   },
   {
@@ -6870,6 +7574,7 @@
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-admin-admission.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
+    "test/room-opening-337.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs"
    ]
   },
@@ -6917,6 +7622,7 @@
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-admin-admission.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
+    "test/room-opening-337.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs"
    ]
   },
@@ -7285,12 +7991,12 @@
     "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
-    "test/els-2029-matrix-profile-switch.test.mjs",
     "test/els-2029-raziel-consumer.test.mjs",
     "test/els-2029-semantic-surface.test.mjs",
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
-    "test/els-saved-cipher-owner-actions.test.mjs"
+    "test/els-saved-cipher-owner-actions.test.mjs",
+    "test/finding-identity-rooms-337.test.mjs"
    ]
   },
   {
@@ -7447,10 +8153,10 @@
     "test/birkat-kohanim-2029.test.mjs",
     "test/community-post-link-2029.test.mjs",
     "test/early-article-click-2029.test.mjs",
+    "test/home-opening-continuity-337.test.mjs",
     "test/post-clickable-gematria-2029.test.mjs",
     "test/post-comments-2029.test.mjs",
-    "test/post-connections-page-help-2029.test.mjs",
-    "test/post-follow-panel-2029.test.mjs"
+    "test/post-connections-page-help-2029.test.mjs"
    ]
   },
   {
@@ -7647,7 +8353,7 @@
     "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
-    "test/els-2029-matrix-profile-switch.test.mjs"
+    "test/els-2029-raziel-consumer.test.mjs"
    ]
   },
   {
@@ -7821,7 +8527,7 @@
     "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
-    "test/els-2029-matrix-profile-switch.test.mjs"
+    "test/els-2029-raziel-consumer.test.mjs"
    ]
   },
   {
@@ -7983,7 +8689,7 @@
     "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
-    "test/els-2029-matrix-profile-switch.test.mjs"
+    "test/els-2029-raziel-consumer.test.mjs"
    ]
   },
   {
@@ -8344,10 +9050,10 @@
     "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
-    "test/els-2029-matrix-profile-switch.test.mjs",
     "test/els-2029-raziel-consumer.test.mjs",
     "test/els-home-card-2029.test.mjs",
-    "test/els-raziel-guided-planning.test.mjs"
+    "test/els-raziel-guided-planning.test.mjs",
+    "test/els-saved-cipher-owner-actions.test.mjs"
    ]
   },
   {
@@ -8472,11 +9178,11 @@
     "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
-    "test/els-2029-matrix-profile-switch.test.mjs",
     "test/els-2029-raziel-consumer.test.mjs",
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
-    "test/els-saved-cipher-owner-actions.test.mjs"
+    "test/els-saved-cipher-owner-actions.test.mjs",
+    "test/finding-identity-rooms-337.test.mjs"
    ]
   },
   {
@@ -8556,11 +9262,13 @@
     "➕ הוסף קישור"
    ],
    "tests": [
+    "test/journeys-studio-2029.test.mjs",
     "test/measurement-hebrew-path-20261118.test.mjs",
     "test/personal-area-2029.test.mjs",
     "test/public-reading-observability.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
-    "test/public-url-continuity-2029.test.mjs"
+    "test/public-url-continuity-2029.test.mjs",
+    "test/room-opening-337.test.mjs"
    ]
   },
   {
@@ -8806,11 +9514,11 @@
     "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
-    "test/els-2029-matrix-profile-switch.test.mjs",
     "test/els-2029-raziel-consumer.test.mjs",
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
+    "test/finding-identity-rooms-337.test.mjs",
     "test/hall-open-337.test.mjs"
    ]
   },
@@ -8961,11 +9669,11 @@
     "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
-    "test/els-2029-matrix-profile-switch.test.mjs",
     "test/els-2029-raziel-consumer.test.mjs",
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
+    "test/finding-identity-rooms-337.test.mjs",
     "test/hall-open-337.test.mjs"
    ]
   },
@@ -9675,6 +10383,7 @@
    ],
    "tests": [
     "test/doc37-admin-preview-transport.test.mjs",
+    "test/live-account-acceptance-337.browser.mjs",
     "test/public-reading-full-account-transport.test.mjs",
     "test/public-reading-observability.test.mjs",
     "test/raziel-guest-value-journey-2029.browser.py"
@@ -10393,8 +11102,8 @@
     "test/home-loading-admission-2029.browser.mjs",
     "test/home-preview-binding-hosted-2029.browser.mjs",
     "test/home-source-intent-2029.browser.mjs",
-    "test/name-reading-server-2029.test.mjs",
-    "test/number-ai-answer-kept-2029.browser.mjs"
+    "test/live-account-acceptance-337.browser.mjs",
+    "test/name-reading-server-2029.test.mjs"
    ]
   },
   "fn_research_path_append_v1": {
@@ -10436,6 +11145,7 @@
    "tests": [
     "test/action-access-337.test.mjs",
     "test/doc37-research-reading-access.test.mjs",
+    "test/live-account-acceptance-337.browser.mjs",
     "test/raziel-interview-pilot.test.mjs"
    ]
   },
@@ -10689,14 +11399,14 @@
     "*"
    ],
    "tests": [
+    "test/allowlist-measurement-20261127.test.mjs",
     "test/auth-contract-2029.test.mjs",
     "test/central-topbar-menu-completion-2029.browser.py",
     "test/community-compact-signed-in-20261101.browser.py",
     "test/community-message-actions-2029.browser.py",
     "test/community-message-share-2029.browser.py",
     "test/community-person-unification-2029.browser.py",
-    "test/community-visible-counts-2029.browser.py",
-    "test/community1187-loading.browser.cjs"
+    "test/community-visible-counts-2029.browser.py"
    ]
   },
   "link_identity": {
@@ -10910,8 +11620,8 @@
     "test/community-message-actions-2029.browser.py",
     "test/community1187-loading.browser.cjs",
     "test/follow-center-data-2029.browser.py",
-    "test/notification-prefs-guest-member-split.test.mjs",
-    "test/personal-replies-community-2029.browser.py"
+    "test/m0d-world-candidate-visible.browser.mjs",
+    "test/notification-prefs-guest-member-split.test.mjs"
    ]
   },
   "posts_by_number_strict": {
@@ -11091,6 +11801,7 @@
    "tests": [
     "test/action-access-337.test.mjs",
     "test/doc37-admin-preview-transport.test.mjs",
+    "test/live-account-acceptance-337.browser.mjs",
     "test/personal-continuity-2029.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
     "test/raziel-workspace-completion-2029.browser.py",
@@ -11355,7 +12066,9 @@
    ],
    "tests": [
     "test/public-reading-analytics-worker.test.mjs",
-    "test/search-log-2029.test.mjs"
+    "test/search-log-2029.test.mjs",
+    "test/site-check-measurement-isolation-337.browser.mjs",
+    "test/site-check-paths-2029.test.mjs"
    ]
   },
   "fn_name_in_tanach": {
@@ -11531,6 +12244,7 @@
    "tests": [
     "test/cipher-save-reopen-337.browser.mjs",
     "test/els-verify-batch.test.mjs",
+    "test/live-account-acceptance-337.browser.mjs",
     "test/public-reading-full-account-transport.test.mjs"
    ]
   },
@@ -11863,6 +12577,7 @@
     "/2029/me/:module"
    ],
    "tests": [
+    "test/live-account-acceptance-337.browser.mjs",
     "test/personal-continuity-2029.test.mjs",
     "test/personal-replies-community-2029.browser.py",
     "test/public-reading-contributor-interactions-writable.test.mjs",
@@ -12147,7 +12862,8 @@
     "/admin"
    ],
    "tests": [
-    "test/admin-decision-centre-337.browser.mjs"
+    "test/admin-decision-centre-337.browser.mjs",
+    "test/live-account-acceptance-337.browser.mjs"
    ]
   },
   "community_resolve_report": {

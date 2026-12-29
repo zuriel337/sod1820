@@ -16,7 +16,7 @@ const river = readFileSync(new URL("../src/components/research/realityRiver2029.
 test("the reality stream reserves its loaded height before it is admitted and while its code loads", () => {
   // A deep link to one exact image (targetImageId) admits the stream at once, because the anchor must exist; every other visit keeps the reserve until the stream is admitted.
   assert.match(composition, /worldAdmitted \|\| targetImageId \? arrivals : <p className="h29-note h29-stream-reserve" role="status">/);
-  assert.match(home, /<Suspense fallback=\{<p className="h29-note h29-stream-pending" role="status">טוען את זרם המציאות…<\/p>\}>/);
+  assert.match(home, /<Suspense fallback=\{<WaitingLine className="h29-note h29-stream-pending">טוען את זרם המציאות…<\/WaitingLine>\}>/);
   assert.match(css, /\.h29-stream-reserve \{ min-height: var\(--h29-stream-reserve\); box-sizing: border-box; margin: 0; \}/);
   assert.match(css, /\.h29-stream:has\(> \.h29-stream-pending\) \{ min-height: var\(--h29-stream-reserve\); box-sizing: border-box; \}/);
 });

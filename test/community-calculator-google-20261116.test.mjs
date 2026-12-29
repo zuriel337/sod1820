@@ -18,7 +18,7 @@ import {
 } from '../src/lib/research/communityCalculatorSeo2029.js';
 
 const SITE = 'https://sod1820.co.il';
-const SITE_NAME = 'SOD1820';
+const SITE_NAME = 'סוד 1820';
 const document = '<html><head><title>2029</title></head><body><div id="root"></div></body></html>';
 const response = () => ({ code: null, headers: new Map(), body: '', setHeader(k, v) { this.headers.set(k.toLowerCase(), v); }, status(code) { this.code = code; return this; }, send(body) { this.body = String(body); return this; } });
 const request = path => ({ method: 'GET', headers: { host: 'sod1820.co.il' }, url: path,

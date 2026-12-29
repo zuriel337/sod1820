@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { SYNC_FAILURE_STATUSES, isCloudConfirmed, saveFailureNotice } from './personalSaveDecision.js';
+import { entityIdentity } from './researchSyncState.js';
 
 // The ONE visible save indicator (idle -> saving -> confirmed | failed with a retry). Kept out of personalSaveDecision.js on purpose: that file is imported by the
 // research runtime that every page loads, and this one is only needed where a save control is on screen (the shell budget, Speed Law).
@@ -44,4 +46,40 @@ export function guestKeepNotice({ ok, issue } = {}) {
   if (issue === 'quota') return 'האחסון של הדפדפן מלא, ולכן הפריט לא נשמר. היכנסו לחשבון ולחצו שוב על שמירה.';
   if (issue === 'blocked') return 'הדפדפן חוסם שמירה במכשיר, ולכן הפריט לא נשמר. היכנסו לחשבון ולחצו שוב על שמירה.';
   return 'הפריט לא נשמר במכשיר. היכנסו לחשבון ולחצו שוב על שמירה.';
+}
+
+// "Added to the research" is the server's word, exactly like "saved" (usePersonalSave2029.js; the save finding of the plan, foundation 14).
+// The provider's boolean says only that this device accepted the action. So one place turns a click into one of three sentences: waiting for the server,
+// in the research, or the real reason it is not there. It adds no request, no store and no retry of its own: the runtime and its queue stay the only owner.
+export function researchAddNotice({ phase, syncStatus, storageIssue = null, syncPending = 0 }) {
+  if (phase === "confirmed") return "נוסף למחקר בחשבון ✓";
+  if (phase === "failed") return indicatorFailureNotice({ syncStatus, storageIssue, syncPending }).text;
+  if (phase === "saving") return syncStatus === "local_only" ? "נוסף במכשיר הזה בלבד." : "ממתין לאישור מהשרת…";
+  return "";
+}
+
+// The words beside a save button of a list (the writer's page). Empty before a click and once the server confirmed: the button itself then says "saved".
+export function listSaveNotice({ phase, syncStatus, storageIssue = null, syncPending = 0 }) {
+  if (phase === "failed") return indicatorFailureNotice({ syncStatus, storageIssue, syncPending }).text;
+  if (phase === "saving") return syncStatus === "local_only" ? "נשמר במכשיר הזה בלבד." : "ממתין לאישור מהשרת…";
+  return "";
+}
+
+/** `same` lets a caller recognise its item in the research by more than the identity (a finding kept under an older address). */
+export function useResearchAdd2029({ research, entity, owner = null, same = null }) {
+  const [tried, setTried] = useState(null);
+  const identity = entity ? entityIdentity(entity) : "";
+  const inResearch = Boolean(identity) && (research?.cart || []).some(same || (row => entityIdentity(row) === identity));
+  // An attempt belongs to one item and one account. Another item, or another account, starts without a sentence.
+  const attempt = tried && tried.identity === identity && tried.owner === owner ? tried.state : "idle";
+  const { syncStatus, syncPending = 0, syncAwaitingAction = false, storageIssue = null } = research || {};
+  const phase = attempt === "idle" ? "idle" : saveIndicatorPhase({ saved: inResearch, syncStatus, syncPending, syncAwaitingAction, attempt });
+  const failed = phase === "failed";
+  const add = () => {
+    // Already on this device and not confirmed: the queue it waits in is sent again. Nothing is added twice.
+    const started = failed && inResearch ? (Promise.resolve(research.retryResearchSync?.()).catch(() => false), true) : research?.addToResearch?.(entity) === true;
+    setTried({ identity, owner, state: started ? "saving" : "failed" });
+    return started;
+  };
+  return { inResearch, phase, failed, add, notice: researchAddNotice({ phase, syncStatus, storageIssue, syncPending }) };
 }

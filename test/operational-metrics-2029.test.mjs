@@ -9,6 +9,9 @@ import { resolve } from 'node:path';
 globalThis.IS_REACT_ACT_ENVIRONMENT=true;
 const outfile=resolve(`.test-operational-metrics-${process.pid}.mjs`);
 await build({entryPoints:['src/components/experience2029/OperationalMetrics2029.jsx'],outfile,bundle:true,platform:'node',format:'esm',external:['react'],plugins:[{name:'provider-boundaries',setup(b){
+ // The domain actions are read through the site's own client: without a stand-in every run asked the live project. The answer stays pending, as it did in practice.
+ b.onResolve({filter:/\/supabase\.js$/},a=>({path:a.path,namespace:'pending-reader'}));
+ b.onLoad({filter:/.*/,namespace:'pending-reader'},()=>({contents:'export const supabase={rpc:()=>new Promise(()=>{})};'}));
  b.onResolve({filter:/(visits|analytics2029)\.js$/},a=>({path:a.path,namespace:'fixture'}));
  b.onLoad({filter:/.*/,namespace:'fixture'},a=>({contents:a.path.endsWith('visits.js')?`export const getGaInsights=(days,opts)=>globalThis.__metrics.read('ga',opts),getVercelInsights=(days,opts)=>globalThis.__metrics.read('vercel',opts),getSearchConsole=(days,opts)=>globalThis.__metrics.read('gsc',opts);`:`export const get2029Analytics=opts=>globalThis.__metrics.read('rum',opts);`}));
 }}]});

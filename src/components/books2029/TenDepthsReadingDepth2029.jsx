@@ -1,5 +1,6 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {bindDepthsReadingDepth,DEPTHS_READING_ASSET,DEPTHS_DEFAULT_READING} from './tenDepthsReadingDepthData2029.js';
+import WaitingLine from '../WaitingLine.jsx';
 
 export default function TenDepthsReadingDepth2029({bundle,model,selectedId,readingId,focusRevision=0,onReading,onComponent,onSource,onModel}){
   const [content,setContent]=useState(null),[error,setError]=useState(false),[attempt,setAttempt]=useState(0),[zoom,setZoom]=useState(false);
@@ -15,7 +16,7 @@ export default function TenDepthsReadingDepth2029({bundle,model,selectedId,readi
   useEffect(()=>{if(active&&(focusRevision||focusRequested.current)){readingHeading.current?.focus();focusRequested.current=false;}},[active?.id,focusRevision]);
   const chooseReading=id=>{focusRequested.current=true;onReading(id);if(id===active?.id)readingHeading.current?.focus();};
   if(error||bound.invalid)return <section className="dw-depth-reading" aria-label="קריאת עומק ופירושים"><p role="alert">קריאת העומק לא נטענה ממקור מתאים. עמוד המקור נשאר נגיש.</p><button type="button" onClick={()=>{setContent(null);setAttempt(a=>a+1);}}>נסה שוב</button></section>;
-  if(!data)return <p role="status">פותחים את קריאת העומק…</p>;
+  if(!data)return <WaitingLine>פותחים את קריאת העומק…</WaitingLine>;
   if(!active)return <section className="dw-depth-reading" aria-label="קריאת עומק ופירושים"><p role="alert">הקטע שבקישור אינו שייך לקריאת העומק הזאת.</p><button type="button" onClick={()=>onReading(DEPTHS_DEFAULT_READING)}>פתח את קטע המשנה</button></section>;
   const selected=model.components.find(c=>c.stable_id===selectedId||c.id===selectedId)||model.components.find(c=>c.id==='up');
   const explanation=data.component_explanations.find(e=>e.component_id===selected.id);

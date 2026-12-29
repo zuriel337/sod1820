@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 import { fetchMethodLensProjection } from "../../lib/research/methodLensProjection.js";
 import "./methodLens2029.css";
+import WaitingLine from "../WaitingLine.jsx";
 
 function deterministicNote(item) {
   const relation = item?.relation || {};
@@ -89,7 +90,7 @@ export default function MethodLens2029({ selection, compact = false, autoOpen = 
       </div> : null}
     </header>
 
-    {state.loading ? <div className="sod29-method-lens-state">פותח התאמות מאומתות ומנרמל יחסים…</div> : null}
+    {state.loading ? <WaitingLine as="div" className="sod29-method-lens-state">פותח התאמות מאומתות ומנרמל יחסים…</WaitingLine> : null}
     {state.error ? <div className="sod29-method-lens-state is-error">עדשת השיטה לא זמינה כרגע. החישוב עצמו נשאר תקין.</div> : null}
     {data && !items.length ? <div className="sod29-method-lens-state">אין כרגע ביטוי נוסף מאומת בשיטה ובערך האלה.</div> : null}
 

@@ -9,6 +9,7 @@ import {
 import ContentCardDate2029, { renderFindingCardDate } from "./ContentCardDate2029.jsx";
 import ZviFindingCards2029 from "./ZviFindingCards2029.jsx";
 import NumberMaterialOrbit2029, { restrict, uncertain, useNumberWorldMaterial } from "./NumberMaterialOrbit2029.jsx";
+import WaitingLine from "../WaitingLine.jsx";
 
 const previewOpen = import.meta.env.VITE_WORLD_DRAFTS_REVIEW === "true";
 const PAGE_SIZE = 8;
@@ -16,7 +17,7 @@ const keys = Object.keys(NUMBER_MATERIAL_LABELS);
 const rowAnchor = (row) => `${WORLD_NUMBER_ANCHOR}-${String(row.id).replace(":", "-")}`;
 
 function ReadStatus({ state, retry, admin }) {
-  if (!state) return <p role="status">טוען חומר ציבורי לפי המספר…</p>;
+  if (!state) return <WaitingLine>טוען חומר ציבורי לפי המספר…</WaitingLine>;
   const { data, error } = state;
   if (!error && !data?.failures.length && !data?.unavailable && !data?.needingReview) return null;
   return <div role="status">

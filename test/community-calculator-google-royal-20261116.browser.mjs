@@ -31,7 +31,7 @@ for (const [width, height] of [[390, 844], [1280, 900]]) test(`[${width}x${heigh
 
     // The phrase searchers type is the heading, the title and the description (the same wording the server sends).
     assert.equal((await heading.innerText()).trim(), COMMUNITY_CALCULATOR_SEO.heading);
-    assert.equal(await page.title(), `${COMMUNITY_CALCULATOR_SEO.title} · SOD1820`);
+    assert.equal(await page.title(), `${COMMUNITY_CALCULATOR_SEO.title} · סוד 1820`);
     assert.equal(await page.locator('meta[name="description"]').getAttribute('content'), COMMUNITY_CALCULATOR_SEO.description);
     assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'index, follow, max-image-preview:large', 'the bare address is indexable');
 

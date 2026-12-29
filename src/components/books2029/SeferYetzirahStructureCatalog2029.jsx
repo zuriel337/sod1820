@@ -1,6 +1,7 @@
 import React, { lazy, Suspense, useEffect, useState } from "react";
 import { primeSourceStructures } from "./yetzirahModels/useSourceModel.js";
 import { SEFER_YETZIRAH_SOURCE } from "../../data/seferYetzirahWorld2029.js";
+import WaitingLine from "../WaitingLine.jsx";
 
 const MODELS = {
   "sy-structure:ten-depths": lazy(() => import("./yetzirahModels/TenDepthsModel2029.jsx")),
@@ -51,7 +52,7 @@ export default function StructureCatalog({ onPage, structureId, componentId, rel
   return <section className="yetzirah29-map" aria-labelledby="yetzirah29-catalog-title">
     <header><div><span>לגלות את מבני הספר</span><h2 id="yetzirah29-catalog-title">קטלוג המבנים</h2></div><p>עומקים, אותיות, לוחות ופרשנים — כל מבנה מוביל אל המקום שבו הוא מופיע בכרך.</p></header>
     <button type="button" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>{expanded ? "סגור את קטלוג המבנים" : "פתח את קטלוג המבנים"}</button>
-    {expanded && !structures && !error ? <p role="status">טוען את מבני הספר…</p> : null}
+    {expanded && !structures && !error ? <WaitingLine>טוען את מבני הספר…</WaitingLine> : null}
     {expanded && error ? <div role="status"><p>הקטלוג לא נטען. הספר נשאר פתוח לקריאה במקור.</p><button type="button" onClick={() => setAttempt(value => value + 1)}>נסה שוב</button></div> : null}
     {expanded && structures && selectedId && !isSupportedStructure(selectedId) && <p role="alert">המבנה שבקישור אינו זמין. אפשר לבחור מבנה מן הקטלוג.</p>}
     {expanded && structures ? <>
@@ -60,7 +61,7 @@ export default function StructureCatalog({ onPage, structureId, componentId, rel
       {visible.length === 0 && <p role="status">לא נמצאו מבנים במסנן הזה.</p>}
       <div className="yetzirah29-catalog-grid">{visible.map(item => <article key={item.id}><h3>{item.title}</h3><p>{item.source_acceptance?.legend_he}</p><p>{item.components.map(c => c.label_he || c.label).join(" · ")}</p><small>{witness(item)} · {[...new Set(item.sources?.filter(validSource).map(source => `PDF ${source.pdf_page}`))].join(" · ")}</small><button type="button" aria-label={`למדו את המבנה ${item.title}`} aria-pressed={selectedId === item.id} onClick={() => onStructure(item.id, item.components.find(c => c.id === item.source_order?.[0]))}>למדו את המבנה</button></article>)}</div>
       <details className="yetzirah29-additional"><summary>מפות מקור נוספות בכרך</summary><p>מפות אלה נשארות זמינות לעיון במקור; חלק מפרטיהן עדיין דורשים קריאה.</p><div className="yetzirah29-additional-list">{structures.filter(item => !MODELS[item.id]).map(item => <button type="button" key={item.id} aria-pressed={additionalId === item.id} onClick={() => setAdditionalId(item.id)}>{item.title}</button>)}</div>{additional && <article className="yetzirah29-page-card"><h3>{additional.title}</h3><p>הסבר נלווה: {additional.illustration?.proposal}</p><div className="yetzirah29-letter-picker">{additional.components?.map(component => <button type="button" key={component.id} disabled={!validSource(component.source)} onClick={() => onPage(component.source.pdf_page)}>{component.label_he || component.label}{validSource(component.source) ? ` · PDF ${component.source.pdf_page}` : ""}</button>)}</div></article>}</details>
-      {selected && Model && <article id="yetzirah29-structure-learning" tabIndex={-1}><a href="#yetzirah29-catalog-title">חזרה לקטלוג המבנים</a> · <a href={typeof window === "undefined" ? "#yetzirah29-structure-learning" : window.location.href}>קישור ישיר לבחירה</a><Suspense fallback={<p role="status">טוען את המבנה…</p>}><Model key={selectedId} selectedId={componentId || undefined} selectedRelationId={relationId || ""} onSelect={onComponent} onSelectRelation={onRelation} onOpenSource={onOpenSource} /></Suspense></article>}
+      {selected && Model && <article id="yetzirah29-structure-learning" tabIndex={-1}><a href="#yetzirah29-catalog-title">חזרה לקטלוג המבנים</a> · <a href={typeof window === "undefined" ? "#yetzirah29-structure-learning" : window.location.href}>קישור ישיר לבחירה</a><Suspense fallback={<WaitingLine>טוען את המבנה…</WaitingLine>}><Model key={selectedId} selectedId={componentId || undefined} selectedRelationId={relationId || ""} onSelect={onComponent} onSelectRelation={onRelation} onOpenSource={onOpenSource} /></Suspense></article>}
 
     </> : null}
   </section>;

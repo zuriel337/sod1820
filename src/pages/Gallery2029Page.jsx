@@ -4,7 +4,7 @@ import { GALLERY_CATALOG_INTRO } from "../lib/galleryCatalogIntro2029.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { NumbersInPlace2029 } from "../components/research/ResearchNumbers2029.jsx";
-import Sod2029Shell, { FrameState } from "../components/experience2029/Sod2029Shell.jsx";
+import Sod2029Shell, { FrameState, RoomTitle } from "../components/experience2029/Sod2029Shell.jsx";
 import CanonicalMediaImage2029 from "../components/experience2029/CanonicalMediaImage2029.jsx";
 import ShareActions from "../components/ShareActions.jsx";
 import RealityStreamFollow2029 from "../components/research/RealityStreamFollow2029.jsx";
@@ -27,6 +27,7 @@ import { applySeo } from "../lib/seo.js";
 import { galleryImageFragment2029 } from "../lib/legacyArchiveContinuation2029.js";
 import { canonicalMediaPublicLabel } from "../lib/presentation/canonicalPresentation.js";
 import "./gallery2029.css";
+import WaitingLine from "../components/WaitingLine.jsx";
 
 const WorldZviSourceFindings2029 = React.lazy(() => import("../components/research/WorldZviSourceFindings2029.jsx"));
 const readWindow = (options) => loadPublicGallerySourceWindow({ ...options,
@@ -133,7 +134,7 @@ function GalleryCatalogBody() {
     </section> : null}
     <article className="g29-gallery g29-catalog" id="gallery-catalog" dir="rtl">
     <header className="g29-heading"><div className="g29-heading-line"><div><p className="g29-eyebrow">סוד 1820 · מבט בתמונות</p>
-      <h1>{GALLERY_CATALOG_INTRO.heading}</h1></div></div><p className="g29-intro">{GALLERY_CATALOG_INTRO.description}</p>
+      <RoomTitle help="gallery"><h1>{GALLERY_CATALOG_INTRO.heading}</h1></RoomTitle></div></div><p className="g29-intro">{GALLERY_CATALOG_INTRO.description}</p>
       <Link className="g29-text-link" to="/world"><StepArrow2029 to="previous" /> חזרה לעולם</Link></header>
     <GalleryReadingControls reading={reading} search={location.search} onChange={href=>navigate(href,{replace:true})} onRefresh={()=>setRetry(n=>n+1)} />
     {state.status === 'loading' ? <FrameState kind="loading" title="פותחים את הגלריות">טוענים את הגלריות הזמינות לעיון.</FrameState> : null}
@@ -224,7 +225,7 @@ function GalleryImageCard({ item, index, selected, opening, error, onRemember, o
       }}>
         <summary><span>לגלות עוד</span><svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true"><path d="m9 3-6 6M3 3v6h6" /></svg></summary>
         <div className="g29-depth-body">
-          {depthVisited ? <React.Suspense fallback={<p role="status">פותח את כלי העיון…</p>}>
+          {depthVisited ? <React.Suspense fallback={<WaitingLine>פותח את כלי העיון…</WaitingLine>}>
             <WorldZviSourceFindings2029 key={item.sourceRef} scope="all" sourceRef={item.sourceRef}
               returnTo={readingHref} onFindingOpen={()=>onRemember(item)} exactSourceReturn={() => readingHref} />
           </React.Suspense> : null}

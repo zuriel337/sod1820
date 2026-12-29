@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useResearch } from "../../lib/research/ResearchProvider.jsx";
+import WaitingLine from "../WaitingLine.jsx";
 
 // Technical consumer of the existing public number lens; no author-specific
 // finding list, new reader, scoring, graph relation or publication decision.
@@ -70,7 +71,7 @@ export default function TopicNumberResearch2029({ projection }) {
       className="sod29-topic-depth-equations" open={expanded === value} onToggle={(event) => toggle(event, value)}>
       <summary>מחקר דרך המספר {value}</summary>
       {expanded === value ? <div onClickCapture={(event) => rememberOrigin(event, value)}>
-        <React.Suspense fallback={<p role="status">פותח את מסלול המחקר…</p>}>
+        <React.Suspense fallback={<WaitingLine>פותח את מסלול המחקר…</WaitingLine>}>
           <NumberResearch key={`${projection.slug}:${value}`} value={value} />
         </React.Suspense>
       </div> : null}

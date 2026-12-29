@@ -8,6 +8,7 @@ import { catalogSubject, cipherSubject, findingSubject, readDiscussionRoot, read
   DISCUSSION_ORIGIN, likeFirstMessage, mergeLikeAnchor, readDiscussionAnchor, resolveDiscussion, ROOT_PAGE, sourceSubject, submitDiscussion } from "../../lib/community/communityDiscussion2029.js";
 import { communityMessageShareUrl } from "../../lib/community/communityMessageShare.js";
 import "./communityDiscussion2029.css";
+import WaitingLine from "../WaitingLine.jsx";
 
 const Composer = React.lazy(() => import("../experience2029/PostCommentComposer2029.jsx"));
 const Thread = React.lazy(() => import("./CommunityLive2029.jsx").then(m => ({default:m.LiveThread})));
@@ -18,7 +19,7 @@ async function retireAnchor(target) {
   const {supabase} = await import("../../lib/supabase.js");
   return mergeLikeAnchor(target,supabase);
 }
-const waiting = <p role="status">טוען את השיחה…</p>;
+const waiting = <WaitingLine>טוען את השיחה…</WaitingLine>;
 
 function Conversation({ subject }) {
   const auth = useAuth();

@@ -55,7 +55,7 @@ function sendStorage(req, res, file, log) {
 // It returns null to serve the real file. Every /assets/ request is logged in state.assets either way.
 // `documentFor` (optional): a test's own document for an address (for example the first-document article built by the real server function),
 // given the generated template; it returns null to serve the template as it is.
-export async function startFixture({ authOptions, deploymentCsp = false, port: wantedPort = Number(process.env.FIXTURE_PORT || 0), supabase = null, asset = null, staticAsset = null, documentFor = null, supabaseProxy = null } = {}) {
+export async function startFixture({ authOptions, deploymentCsp = false, port: wantedPort = Number(process.env.FIXTURE_PORT || 0), supabase = null, asset = null, staticAsset = null, documentFor = null, supabaseProxy = null, latency = 0 } = {}) {
   if (supabaseProxy && !['127.0.0.1', 'localhost', '[::1]'].includes(new URL(supabaseProxy.origin).hostname)) throw new Error('qa_backend_must_be_local');
   const dir = mkdtempSync(join(tmpdir(), 'auth-fixture-'));
   execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=sod1820.co.il',
@@ -84,6 +84,8 @@ self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.pathname.s
         // The real meta-capi function answers CORS with Allow-Headers: content-type only; a request carrying apikey/Authorization fails the preflight.
         if (url.pathname === '/functions/v1/meta-capi') { cors['access-control-allow-origin'] = '*'; cors['access-control-allow-headers'] = 'content-type'; cors['access-control-allow-methods'] = 'POST, OPTIONS'; }
         if (req.method === 'OPTIONS') { res.writeHead(204, cors); return res.end(); }
+        // A real server answers after a while. A page that only works when every answer is instant fails here.
+        if (latency) await new Promise(done => setTimeout(done, latency));
         // QA mode (ZURIEL 26.11.2026): the Supabase host name answers from a LOCAL Supabase stack, never from production. The page, the real
         // service worker and the real client still run unmodified against the production URLs; only the DNS mapping decides where they land.
         if (supabaseProxy) {
@@ -151,7 +153,8 @@ self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.pathname.s
   const port = server.address().port;
   return {
     auth, state, port, origin: 'https://sod1820.co.il',
-    chromiumArgs: ['--no-sandbox', '--disable-dev-shm-usage', '--ignore-certificate-errors', '--no-proxy-server',
+    // On this local site the browser stands for a person, whose browser never declares itself automatic (src/lib/botVerdict.js). A check of the live site never uses this fixture.
+    chromiumArgs: ['--disable-blink-features=AutomationControlled', '--no-sandbox', '--disable-dev-shm-usage', '--ignore-certificate-errors', '--no-proxy-server',
       `--host-resolver-rules=MAP sod1820.co.il 127.0.0.1${port === 443 ? '' : ':' + port},MAP www.sod1820.co.il 127.0.0.1${port === 443 ? '' : ':' + port},MAP ${SUPABASE_HOST} 127.0.0.1${port === 443 ? '' : ':' + port},MAP * ~NOTFOUND,EXCLUDE 127.0.0.1`],
     // The sandbox's egress proxy variables would send even mapped hosts through a tunnel; the browser must go direct to the fixture.
     browserEnv: Object.fromEntries(Object.entries(process.env).filter(([key]) => !/proxy/i.test(key))),

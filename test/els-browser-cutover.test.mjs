@@ -2,6 +2,7 @@
 // The harness plays the HOST (TzofenEmbed) and answers `engine-request` with an INDEPENDENT test oracle over
 // the canonical tk-letters blob (test-only; it stands in for the server els_verify_batch_v1, which is proven
 // against PostgreSQL in els-verify-batch.test.mjs). Skipped when Chromium/Playwright are unavailable.
+import { LOCAL_ONLY } from "./helpers/localNetworkOnly.mjs";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -88,7 +89,7 @@ async function withHarness(fn, { mode = 'ok', onboarded = true, hiddenBridge = f
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
   let browser;
   try {
-    browser = await pw.chromium.launch({ headless: true,
+    browser = await pw.chromium.launch({ ...LOCAL_ONLY, headless: true,
       ...(process.env.CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH } : {}) });
     const page = await browser.newPage();
     if (onboarded) await page.addInitScript(() => { try { localStorage.setItem('tzofen_onboarded_v1', '1'); } catch { /* noop */ } });

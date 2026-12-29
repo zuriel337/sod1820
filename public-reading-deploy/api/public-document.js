@@ -4,9 +4,11 @@ import deploymentConfig from "../vercel.json" with { type: "json" };
 import ogHandler from "../../api/og.js";
 import { LEGACY_UPLOAD_PREFIX, LEGACY_UPLOAD_CDN_SECONDS, legacyUploadTarget } from "../legacy-upload-redirect.js";
 import { isHeichalWorkspacePath, PUBLIC_READING_PROFILE_ID, publicReadingPath, publicReadingContinuation, publicTemporarilyClosed, PUBLIC_TEMPORARILY_CLOSED_RETRY_AFTER } from "../../src/lib/publicReadingRelease2029.js";
+import { postsTagContinuation2029 } from "../../src/lib/research/postsTaxonomy2029Route.js";
 import { withColdArticleFirst2029 } from "./article-first.js";
 import { withRoutePreloads2029 } from "../route-preload.js";
-import { firstWordsFacts2029, firstWordsHtml2029, numberWordsInFlight2029, withFirstWords2029, firstWordsGraceMs2029, firstWordsStaticFacts2029, numberAnchorRows2029 } from "../first-words.js";
+import { FIRST_WORDS_GRACE_MS, firstWordsFacts2029, firstWordsHtml2029, numberWordsInFlight2029, withFirstWords2029, firstWordsGraceMs2029, firstWordsStaticFacts2029, numberAnchorRows2029 } from "../first-words.js";
+import { roomIsOpen2029, withRoomOpening2029 } from "../room-opening.js";
 import { CANONICAL_ORIGIN, publicReadingOriginAllowed, protectedReviewOrigin, protectedReviewAuthOrigin, publicCandidateOrigin, publicIndexingAllowed, deploymentAuthorized, worldHeichalReviewBuild } from "../authorization.js";
 
 export function requestOrigin(req) {
@@ -161,7 +163,8 @@ export function publicReadingDocumentHandler({ authorized = deploymentAuthorized
   readDocument = readBuiltDocument,
   metadataHandler = ogHandler, articleFirst = withColdArticleFirst2029,
   // A caller that replaces the metadata owner (a local synthetic test seam) gets no live reader unless it names one.
-  firstWords = metadataHandler === ogHandler ? firstWordsFacts2029 : async () => null } = {}) {
+  firstWords = metadataHandler === ogHandler ? firstWordsFacts2029 : async () => null,
+  roomOpen = metadataHandler === ogHandler ? roomIsOpen2029 : async () => false } = {}) {
   return async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("X-Robots-Tag", "noindex, nofollow, noarchive");
@@ -225,7 +228,7 @@ export function publicReadingDocumentHandler({ authorized = deploymentAuthorized
       const search = originalDocument ? originalSearch : new URLSearchParams(Object.entries(query).filter(([key]) => key !== "path")).toString();
       const heichalShell = worldHeichalReviewBuild() && isHeichalWorkspacePath(path);
       const continuation = sourceDocumentContinuation(path, search) || legacyArchiveContinuation2029(path, search)
-        || (!heichalShell && publicReadingContinuation(path, search)) || retiredCollectionContinuation(path, search);
+        || (!heichalShell && publicReadingContinuation(path, search)) || postsTagContinuation2029(path, search) || retiredCollectionContinuation(path, search);
       if (continuation) {
         const target = new URL(continuation, origin);
         res.setHeader("Location", target.pathname + target.search + target.hash);
@@ -245,6 +248,8 @@ export function publicReadingDocumentHandler({ authorized = deploymentAuthorized
       // First words (first-words.js): read beside the metadata, never after it, so the document does not wait longer than it does today
       // for the slower of the two; a closed, unknown or account address reads nothing.
       const wordsRead = state === "public" && originalDocument ? Promise.resolve().then(() => firstWords(metadataPath, { search })).catch(() => null) : Promise.resolve(null);
+      // The room of this address and its live switch (room-opening.js), read beside the metadata as well.
+      const roomRead = originalDocument && !closed ? Promise.resolve().then(() => roomOpen({ path, search })).catch(() => false) : Promise.resolve(false);
       const metadataRead = metadataHandler({ ...req,
         publicReadingArticleSource: row => { admittedPost = row; },
         publicReadingFirstWords: facts => { admittedWords = facts; },
@@ -283,7 +288,11 @@ export function publicReadingDocumentHandler({ authorized = deploymentAuthorized
       const words = status === 200 && !closed && !admittedPost ? withFirstWords2029(firstDocument.html, firstWordsHtml2029(admittedWords || await Promise.race([wordsRead, new Promise(resolve => setTimeout(resolve, firstWordsGraceMs2029(metadataPath), null))]) || numberWordsInFlight2029(metadataPath, search) || firstWordsStaticFacts2029(metadataPath))) : { html: firstDocument.html, state: "not-eligible" };
       res.setHeader("X-Sod-First-Words", words.state);
       // The Home's own code is fetched with its document (route-preload.js); every other document drops the hint list.
-      const html = mergeProductionDocumentMetadata(withRoutePreloads2029(words.html, { path, status }), metadata, { noindex });
+      const page = mergeProductionDocumentMetadata(withRoutePreloads2029(words.html, { path, status, search }), metadata, { noindex });
+      // The room itself from the first frame, for a room whose switch is open (room-opening.js); any other document is unchanged.
+      const open = await Promise.race([roomRead, new Promise(resolve => setTimeout(resolve, FIRST_WORDS_GRACE_MS, false))]);
+      const { html, state: roomState } = await withRoomOpening2029(page, { path, status: closed ? 0 : status, search, open });
+      res.setHeader("X-Sod-Room-Opening", roomState);
       if (temporarilyClosed) { status = 503; res.setHeader("Retry-After", String(PUBLIC_TEMPORARILY_CLOSED_RETRY_AFTER)); }
       const robots = html.match(/<meta\b[^>]*name=["']robots["'][^>]*content=["']([^"']+)/i)?.[1];
       if (!robots) throw new Error("public_robots_unavailable");

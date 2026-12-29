@@ -1,5 +1,7 @@
 const { test, expect } = require('@playwright/test');
 const BASE = process.env.USER_BADGE_DEV_BASE_URL || 'http://127.0.0.1:4174';
+// Everything but this computer is closed; the avatar below is answered by the test itself.
+test.use({ proxy: { server: 'http://127.0.0.1:9', bypass: '<-loopback>,localhost,127.0.0.1' } });
 
 test('renders an original image, falls back on failure, and recovers when the avatar changes', async ({ page }) => {
   await page.route('https://avatar.test/**', route => {

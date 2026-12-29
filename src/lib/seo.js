@@ -4,16 +4,18 @@ import { resolveThumb, isVideoUrl } from "./thumbResolve.js"; // Thumbnail Valid
 
 // כתובת האתר הקנונית (דומיין המותג). לשנות כאן אם הדומיין משתנה.
 export const SITE_URL = "https://sod1820.co.il";
-export const SITE_NAME = "SOD1820";
+// ZURIEL 28.12.2026: the full official name is SITE_BRAND, written the same everywhere the site names itself. SITE_NAME is its short form, at the end of a page title.
+export const SITE_NAME = "סוד 1820";
+export const SITE_BRAND = "סוד 1820 כי לה׳ המלוכה";
 // Approved homepage identity, projected by the existing client and OG owners. Wording: ZURIEL 21.11.2026 (#1470), verbatim
-// (geresh ׳ and gershayim ״ as in the issue); the title carries the brand name "סוד 1820" by ZURIEL 8.12.2026 (journal e7222bcd). The home document's readable words are in homePublicWords2029.js (server only).
+// (geresh ׳ and gershayim ״ as in the issue); the title opens with the full official name (ZURIEL 28.12.2026; before it e7222bcd). The home document's readable words are in homePublicWords2029.js (server only).
 export const PUBLIC_HOME_SEO = Object.freeze({
-  fullTitle: "כי לה׳ המלוכה — סוד 1820 | רמזי הגאולה, גימטריה וצפנים בתורה",
+  fullTitle: `${SITE_BRAND} | רמזי הגאולה, גימטריה וצפנים בתורה`,
   description: "סוד 1820 — תיעוד אירועים ורמזי הגאולה דרך מספרים, מילים ופסוקים. גלו את מפת המציאות, חקרו במחשבון הגימטריה ובצופן התנ״כי, ועיינו במקורות ובמחקרים.",
   path: "/",
 });
 export const DEFAULT_DESC =
-  "אתר כי לה' המלוכה – רמזי הגאולה הגדול בעולם. 14 שנות מחקר, תוכנת דילוגי אותיות, מחשבון גימטריה, עץ המספרים, מאגר חי של צפנים, גילויים ותובנות וכלים לקריאת המציאות בשפת המספרים.";
+  "סוד 1820 כי לה׳ המלוכה – רמזי הגאולה הגדול בעולם. 14 שנות מחקר, תוכנת דילוגי אותיות, מחשבון גימטריה, עץ המספרים, מאגר חי של צפנים, גילויים ותובנות וכלים לקריאת המציאות בשפת המספרים.";
 // תמונת ברירת מחדל לשיתוף — PNG (לא SVG: רשתות חברתיות וגוגל לא מציגות SVG).
 export const DEFAULT_IMAGE = SITE_URL + "/logo.png";
 
@@ -73,7 +75,7 @@ function upsertLink(rel, href) {
  * @param {string[]} [o.tags]        תגיות — למאמרים (article:tag)
  * @param {string} [o.section]       קטגוריה ראשית — למאמרים (article:section)
  */
-// The site name is added once, here, for every page: a caller that already ends its title with it ("העולם · SOD1820", "ספר · SOD1820") must not get it twice.
+// The site name is added once, here, for every page: a caller that already ends its title with it ("העולם · סוד 1820") must not get it twice.
 export function composeSeoTitle(title) {
   const text = String(title ?? "").trim();
   if (!text) return SITE_NAME;
@@ -105,7 +107,7 @@ export function applySeo(o = {}) {
     : o.noindex ? (o.follow === true ? "noindex, follow" : "noindex, nofollow") : "index, follow, max-image-preview:large");
   upsertLink("canonical", canonical);
 
-  upsertMeta("property", "og:site_name", SITE_NAME);
+  upsertMeta("property", "og:site_name", SITE_BRAND);
   upsertMeta("property", "og:locale", "he_IL");
   upsertMeta("property", "og:type", type);
   upsertMeta("property", "og:title", title);

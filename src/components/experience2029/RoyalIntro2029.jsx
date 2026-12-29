@@ -6,7 +6,7 @@ import "./royalIntro2029.css";
 
 // Optional atmosphere/help inside the existing page intro. The frame's live
 // heading and context links render independently of this chunk and its image.
-export default function RoyalIntro2029({ surface, title, description, orientationCopy, initialOpen = false }) {
+export default function RoyalIntro2029({ surface, title, description, initialOpen = false }) {
   const [open, setOpen] = useState(initialOpen);
   const trigger = useRef(null);
   const panel = useId();
@@ -31,7 +31,7 @@ export default function RoyalIntro2029({ surface, title, description, orientatio
         <div className="r29-palace-explanation">
           <strong>{title}</strong>
           {description ? <p>{description}</p> : null}
-          {manifest ? <p>{orientationCopy?.body || manifest.body}</p> : null}
+          {manifest ? <p>{manifest.body}</p> : null}
           <p>אפשר להמשיך דרך הקישורים באזור התוכן ובפס ההקשר למטה. כשיש יעד חזרה שמור, „חזרה אל” מחזירה אליו בדיוק.</p>
           {manifest && open ? <React.Suspense fallback={null}><MethodsLearningLink href={ENTRY_METHODS_LEARNING_HREF} /></React.Suspense> : null}
           <button type="button" className="r29-btn is-quiet" onClick={close}>סגירת ההסבר</button>

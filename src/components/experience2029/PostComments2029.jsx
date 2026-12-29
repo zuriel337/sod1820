@@ -7,6 +7,7 @@ import { mergePostComments, postCommentAuthorHref, readPostCommentArchive, readP
 import VerifiedMark2029 from "../community2029/VerifiedMark2029.jsx";
 import "./royal2029.css";
 import "./postComments2029.css";
+import WaitingLine from "../WaitingLine.jsx";
 
 const PostCommentComposer = lazy(() => import("./PostCommentComposer2029.jsx"));   // the writing tool: only when «רשום תגובה» is pressed
 const dateFormat = new Intl.DateTimeFormat("he-IL", {
@@ -41,7 +42,7 @@ export default function PostComments2029({ postId, postWpId = null, href = "", t
 
   const rows = state.rows;
   return <section id="post-comments" className="sod29-post-comments r29" aria-label="תגובות" data-post-comment-archive={postWpId == null ? undefined : String(postWpId)}>
-    {state.loading ? <p className="r29-status" role="status" data-state="loading">טוען תגובות…</p>
+    {state.loading ? <WaitingLine className="r29-status" data-state="loading">טוען תגובות…</WaitingLine>
       : state.error ? <p className="r29-status" role="alert" data-state="error">לא הצלחנו לטעון את התגובות. אפשר לרענן ולנסות שוב.</p> : null}
     {rows.length ? <details open>
       <summary>תגובות ({rows.length})</summary>
@@ -61,7 +62,7 @@ export default function PostComments2029({ postId, postWpId = null, href = "", t
       </ol>
     </details> : null}
     <div className="sod29-post-comments-add">
-      {composing ? <Suspense fallback={<p className="r29-status" role="status" data-state="loading">טוען…</p>}>
+      {composing ? <Suspense fallback={<WaitingLine className="r29-status" data-state="loading">טוען…</WaitingLine>}>
         <PostCommentComposer postId={postId} onDone={done} onCancel={() => setComposing(false)} />
       </Suspense> : <button type="button" className="r29-btn is-quiet" data-action="write" onClick={() => { setNote(""); setComposing(true); }} aria-describedby="post-comments-add-hint">רשום תגובה</button>}
       {note ? <p id="post-comments-add-hint" className="r29-status" role="status" data-state="success">{note}</p> : <span id="post-comments-add-hint" hidden>נפתחת תיבת כתיבה בפוסט.</span>}

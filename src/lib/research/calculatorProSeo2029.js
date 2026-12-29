@@ -12,7 +12,7 @@
 
 export const CALCULATOR_PRO_PATH = "/gematria";
 
-// `title` WITHOUT the site name: applySeo and api/og.js both append " · SOD1820".
+// `title` WITHOUT the site name: applySeo and api/og.js both append " · סוד 1820".
 export const CALCULATOR_PRO_SEO = Object.freeze({
   title: "מחשבון גימטריה — חישוב מקצועי בכל השיטות",
   description: "מחשבון גימטריה מקצועי לחישוב מילים וביטויים. בדקו את הערך בשיטות גימטריה שונות, בהן רגיל, מילוי, מסתתר ואתבש, וגלו את ערכה של כל אות וביטויים באותו ערך.",

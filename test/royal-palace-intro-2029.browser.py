@@ -42,7 +42,7 @@ import sys
 if "--interactions" in sys.argv:
  checks=[]
  with sync_playwright() as p:
-  b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+  b=p.chromium.launch(proxy={'server':'http://127.0.0.1:9','bypass':'<-loopback>,localhost,127.0.0.1'},executable_path='/usr/bin/chromium',args=['--no-sandbox'])
   for theme in ['light','parchment','dark']:
    for width in [320,390,768,1440]:
     ctx=b.new_context(viewport={'width':width,'height':900},locale='he-IL',reduced_motion='reduce',service_workers='block');ctx.add_init_script(INIT.replace('THEME',theme));pg=ctx.new_page();guard(pg)
@@ -64,7 +64,7 @@ if "--interactions" in sys.argv:
 else:
  results=[]
  with sync_playwright() as p:
-  b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage'])
+  b=p.chromium.launch(proxy={'server':'http://127.0.0.1:9','bypass':'<-loopback>,localhost,127.0.0.1'},executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage'])
   for version,port in [('before',4180),('after',4181)]:
    for width in [320,390,768,1440]:
     for route in ['/world','/heichal','/books']:

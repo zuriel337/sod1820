@@ -1,4 +1,5 @@
 process.env.VITE_ELS_GUIDED_DISCOVERY = "visible"; // Guided stays tested behind its hidden flag
+import { LOCAL_ONLY } from "./helpers/localNetworkOnly.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
@@ -23,7 +24,7 @@ test("Guided starts explicitly in one window; advanced page still verifies befor
   let browser;
   try {
     await server.listen();
-    browser = await pw.chromium.launch({ headless: true, executablePath });
+    browser = await pw.chromium.launch({ ...LOCAL_ONLY, headless: true, executablePath });
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));

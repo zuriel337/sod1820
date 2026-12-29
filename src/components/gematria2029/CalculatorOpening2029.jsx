@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { useGematriaOpeningOperation } from "../../lib/research/useGematriaOpeningOperation.js";
 import "./calculatorOpening2029.css";
+import WaitingLine from "../WaitingLine.jsx";
 
 const STATUS_HE = Object.freeze({
   executed: "בוצע",
@@ -52,7 +53,7 @@ export default function CalculatorOpening2029({ selection, open = false, onClose
         <button type="button" onClick={onClose} aria-label="סגור פתיחה">×</button>
       </header>
 
-      {state.loading ? <div className="sod29-calc-opening-state">פותח את הביטוי דרך המנוע הקנוני…</div> : null}
+      {state.loading ? <WaitingLine as="div" className="sod29-calc-opening-state">פותח את הביטוי דרך המנוע הקנוני…</WaitingLine> : null}
       {state.error ? <div className="sod29-calc-opening-state is-error">הפתיחה לא זמינה כרגע.</div> : null}
 
       {!state.loading && !state.error && !methodRow ? (

@@ -42,6 +42,7 @@ import { ahavatCountUnitId, ahavatLetterUnitId, ahavatReaderUnit, ahavatReaderUn
 import { AhavatBookFigure2029, AhavatBookToc2029, AhavatSelectionPanel2029 } from "../components/books2029/AhavatBookEntry2029.jsx";
 import "./ahavatTorahSystem2029.css";
 import "../components/books2029/ahavatBookPresentation2029.css";
+import WaitingLine from "../components/WaitingLine.jsx";
 
 const AhavatTorahSpatialScene2029 = lazy(() => import("../components/books2029/AhavatTorahSpatialScene2029.jsx"));
 
@@ -484,7 +485,7 @@ function DivineNameSourceModel({ onPage, activeScene, onScene }) {
       <span aria-hidden="true">=</span><b>1,820</b>
     </div>
     <div className="ahavat29-ds01-controls"><button type="button" aria-expanded={showScene} onClick={() => onScene(showScene ? "" : "divine")}>{showScene ? "סגור מבנה תלת־ממדי" : "פתח מבנה תלת־ממדי"}</button><button type="button" onClick={() => onPage(AHAVAT_DS01_SOURCE_PAGE)}>פתח את דברי הספר · PDF 6</button></div>
-    {showScene ? <div className="ahavat29-ds01-scene"><Suspense fallback={<p role="status">טוען את מבנה חמשת החומשים…</p>}><AhavatTorahSpatialScene2029 mode="ds01" activeId={activeId} onSelect={selectBook} /></Suspense><small>גובה = המניין המודפס לכל חומש · לחיצה פותחת את עמוד המקור</small></div> : null}
+    {showScene ? <div className="ahavat29-ds01-scene"><Suspense fallback={<WaitingLine>טוען את מבנה חמשת החומשים…</WaitingLine>}><AhavatTorahSpatialScene2029 mode="ds01" activeId={activeId} onSelect={selectBook} /></Suspense><small>גובה = המניין המודפס לכל חומש · לחיצה פותחת את עמוד המקור</small></div> : null}
     <div className="ahavat29-ds01-detail" aria-live="polite"><div><span>{active.title} · {active.printed} בדברי הספר</span><strong>{active.count} מופעים בסיכום המודפס</strong><p>{active.reading === "closed" ? `קריאת הפרשות נסגרת לסיכום החומש: ${ahavatDs01RowSum(active)}.` : `תעתיק מועמד של הפרשות: ${ahavatDs01RowSum(active)}. הסיכום המודפס: ${active.count}. הפרש: ${ahavatDs01RowSum(active) - active.count}. ${active.note}`}</p></div><button type="button" onClick={() => onPage(AHAVAT_DS01_SOURCE_PAGE)}>ראה PDF 6</button></div>
     <div className="ahavat29-data-table-wrap"><table className="ahavat29-data-table"><thead><tr><th>פרשה</th><th>{active.reading === "closed" ? "המניין שנקרא בספר" : "תעתיק מועמד של המניין"}</th><th>מקור</th></tr></thead><tbody>{active.rows.map(([name, count]) => <tr key={name}><td>{name}</td><td><b>{count}</b></td><td><button type="button" onClick={() => onPage(AHAVAT_DS01_SOURCE_PAGE)}>PDF 6</button></td></tr>)}</tbody></table></div>
     <details className="ahavat29-source-details"><summary>פרטי המקור והקריאה</summary><p>אהבת תורה, חלק א׳, עמוד מודפס א׳, PDF 6. המניין הוא טענת המחבר. לאחר תיקון שלוש קריאות מספריות מול צילום העמוד, 54 שורות הפרשות נסגרות חשבונית לחמשת הסיכומים המודפסים; לא בוצעה כאן ספירת קורפוס עצמאית.</p></details>
@@ -505,7 +506,7 @@ function LetterSectionTranscript({ source, onPage }) {
   const fragments = ahavatLetterSourceFragments(bundle, source.form);
   return <div className="ahavat29-letter-transcript">
     <p>קריאת סעיף {source.name} לצד המקור</p>
-    {state === "loading" ? <p role="status">טוען את סעיף האות…</p> : null}
+    {state === "loading" ? <WaitingLine>טוען את סעיף האות…</WaitingLine> : null}
     {state === "error" || (state === "ready" && !fragments.length) ? <p role="alert">התעתיק לא נטען. סעיף המקור נשאר פתוח לקריאה ב־PDF.</p> : null}
     {fragments.map((fragment, index) => <details className="ahavat29-machine-text" open key={`${source.form}-${index}`}>
       <summary>תעתיק לקריאה · PDF {fragment.pdf_page} · {fragment.column === "right" ? "הטור הימני" : "הטור השמאלי"}</summary>
@@ -674,7 +675,7 @@ function LetterSourceReader({ onPage, countMode = false, selectedDatasetId, acti
       {!countMode ? <AhavatLetterParasha2029 source={source} rows={studyRows} selectedParasha={selectedBar} unitId={selectedStudyUnit} ownsSourceAnchor={preserveSelectionPosition} journeyScope={journeyScope} onJourney={chooseJourney} hasBook={Boolean(activeBook)} onNavigate={navigateStudyPlace} onSelect={row => selectRow(row, false)} onSource={row => selectRow(row)} onLetter={(next, openSource) => select(next, bookId, !openSource)} /> : null}
       <div className="ahavat29-table-tools"><label><span>{countMode ? "חיפוש במנייני הפרשות" : "חיפוש בפרשות האות"}</span><input type="search" value={query} onChange={event => setLetterQuery(event.target.value)} placeholder="פרשה, חומש, מספר או אותיות המניין" /></label><strong aria-live="polite">{rows.length} פרשות</strong></div>
       <div className="ahavat29-ds01-controls"><button type="button" aria-expanded={showScene} onClick={() => onScene(showScene ? "" : sceneId)}>{showScene ? `סגור מבנה ${countMode ? "המניינים" : "האות"} בתלת־ממד` : `פתח מבנה ${countMode ? "המניינים" : "האות"} בתלת־ממד`}</button>{readingPages.map(page => <button type="button" key={page} onClick={() => openSourcePage(page, `${unitLayer}-page:${form}:${page}`)}>המקור המלא · PDF {page}</button>)}<button type="button" disabled={!rows.length} onClick={downloadRows}>הורד טבלה למחקר · {rows.length} שורות</button></div>
-      {showScene ? <div className="ahavat29-letter-scene"><Suspense fallback={<p role="status">טוען את מבנה המניין…</p>}><AhavatTorahSpatialScene2029 mode={countMode ? "parasha-count" : "letter"} letterLabel={source.name} bars={bars} activeId={selectedBar || bookId} onSelect={selectBar} /></Suspense><p>ייצוג של מבנה הספר · גובה = {countMode ? `מניין ${source.unit}` : `מספר מופעי ${form}׳`} {activeBook ? "בכל פרשה" : "בכל חומש"} · לחיצה פותחת את המקור</p><p>העמודה הגבוהה מייצגת את הערך הגדול בתצוגה זו: {ahavatLetterNumber(Math.max(0, ...bars.map(bar => bar.count)))}. גובה היתר יחסי אליה, ולכן קנה המידה משתנה בין בחירות. סדר העמודות הוא סדר הספר; {countMode ? "הצבע הזהוב" : "הכחול והסגול"}, זווית המבט והתאורה הם בחירות תצוגה, וההדגשה מסמנת בחירה. ערך שלא נקרא אינו מוצג כעמודה. ניתן לבחור גם בכפתורים שמתחת לתרשים או בטבלה.</p></div> : null}
+      {showScene ? <div className="ahavat29-letter-scene"><Suspense fallback={<WaitingLine>טוען את מבנה המניין…</WaitingLine>}><AhavatTorahSpatialScene2029 mode={countMode ? "parasha-count" : "letter"} letterLabel={source.name} bars={bars} activeId={selectedBar || bookId} onSelect={selectBar} /></Suspense><p>ייצוג של מבנה הספר · גובה = {countMode ? `מניין ${source.unit}` : `מספר מופעי ${form}׳`} {activeBook ? "בכל פרשה" : "בכל חומש"} · לחיצה פותחת את המקור</p><p>העמודה הגבוהה מייצגת את הערך הגדול בתצוגה זו: {ahavatLetterNumber(Math.max(0, ...bars.map(bar => bar.count)))}. גובה היתר יחסי אליה, ולכן קנה המידה משתנה בין בחירות. סדר העמודות הוא סדר הספר; {countMode ? "הצבע הזהוב" : "הכחול והסגול"}, זווית המבט והתאורה הם בחירות תצוגה, וההדגשה מסמנת בחירה. ערך שלא נקרא אינו מוצג כעמודה. ניתן לבחור גם בכפתורים שמתחת לתרשים או בטבלה.</p></div> : null}
       <div className="ahavat29-letter-bars" aria-label={`מופעי ${source.name} ${activeBook ? "בפרשות החומש" : "בחומשים"}`}>{bars.map(bar => <button type="button" key={bar.id} aria-pressed={selectedBar === bar.id} onClick={() => selectBar(bar.id)}><span>{bar.label}</span><i style={{ "--letter-share": `${bar.count / Math.max(1, ...bars.map(item => item.count)) * 100}%` }} /><b>{ahavatLetterNumber(bar.count)}</b></button>)}</div>
       {rows.length ? <div className="ahavat29-data-table-wrap"><table className="ahavat29-data-table"><caption>{subject} · {activeBook?.title || "כל התורה"} · קריאת דברי הספר</caption><thead><tr><th>פרשה</th><th>חומש</th><th>המניין בדפוס</th><th>מספר</th><th>מקור</th></tr></thead><tbody>{rows.map(row => { const owner = books.find(book => book.rows.some(item => item.parasha === row.parasha)); const rowUnitId = owner && !(!countMode && preserveSelectionPosition && row.parasha === selectedBar) ? unitId(form, owner.id, row.parasha) : ""; return <tr key={row.parasha} id={rowUnitId ? ahavatReaderUnitDomId(rowUnitId) : undefined} data-reader-unit={rowUnitId || undefined}><td>{row.parasha}</td><td>{row.book}</td><td>{row.printed === "?" ? "לא הוכרע" : row.printed}</td><td><b>{ahavatLetterNumber(row.count)}</b></td><td><button type="button" onClick={() => selectRow(row)}>PDF {row.page}</button></td></tr>; })}</tbody></table></div> : <p role="status">לא נמצאה פרשה מתאימה לחיפוש.</p>}
       <details className="ahavat29-source-details"><summary>פרטי המקור והקריאה</summary><p>PDF {source.pages.join(" · ")}, {countMode ? source.location : AHAVAT_LETTER_READING_LOCATIONS[form]}. השורות נבדקו מול צילום הסעיף. {unresolvedRows || unresolvedCheckpoints ? `${unresolvedRows} תאי פרשות טרם הוכרעו; ערך לא מוכרע אינו אפס ואינו מוצג כעמודה בגרף. סיכום הכולל תא כזה נשאר פתוח.` : "כל 54 תאי הפרשות פוענחו מספרית."} {hasReadingGap ? "נותרו פערים בין קריאת השורות לבין חלק מסיכומי הדפוס; שתי הקריאות נשמרות להכרעה בלי לשנות מספר כדי להתאים לסכום." : !unresolvedRows && !unresolvedCheckpoints ? "חמשת סיכומי הפרשות נסגרים לסיכומים המצטברים המודפסים." : ""} חלקו של חומש מתקבל בהפרש בין שני סיכומים עוקבים. עמודות החומשים מייצגות את סיכומי הספר; עמודות הפרשות מייצגות את קריאת השורות. זו קריאת המניין של המחבר; לא בוצעה ספירת קורפוס עצמאית במנוע.</p><ul>{books.map(book => {
@@ -727,7 +728,7 @@ function SpatialTables({ bundle, bundleState, selectedId, onSelect, onPage, focu
         <button type="button" aria-expanded={showScene} onClick={() => setActiveScene(showScene ? "" : "datasets")}>{showScene ? "סגור מצפה תלת־ממדי" : "פתח מצפה תלת־ממדי"}</button>
       </div>
       {showScene ? <div className="ahavat29-spatial-scene">
-        <Suspense fallback={<p role="status">טוען את המצפה התלת־ממדי…</p>}>
+        <Suspense fallback={<WaitingLine>טוען את המצפה התלת־ממדי…</WaitingLine>}>
           <AhavatTorahSpatialScene2029 datasets={AHAVAT_TORAH_DATASETS} activeId={selected.id} onSelect={selectById} />
         </Suspense>
         <span className="ahavat29-spatial-hint">גרירה לסיבוב · גלילה להתקרבות · לחיצה לבחירת מאגר</span>
@@ -741,7 +742,7 @@ function SpatialTables({ bundle, bundleState, selectedId, onSelect, onPage, focu
     </nav>
 
     <div className="ahavat29-table-panel">
-      {bundleState === "loading" ? <p role="status">טוען את טבלאות הספר…</p> : null}
+      {bundleState === "loading" ? <WaitingLine>טוען את טבלאות הספר…</WaitingLine> : null}
       {bundleState === "error" ? <p role="alert">שכבת הטבלאות לא נטענה. ה־PDF המלא נשאר זמין.</p> : null}
       {bundleState === "ready" && tab === "datasets" ? <DatasetTable selectedId={selected.id} onSelect={onSelect} /> : null}
       {bundleState === "ready" && tab === "letters" ? <OccurrenceTable table={occurrenceTables[0]} kind="letters" onPage={onPage} /> : null}
@@ -808,7 +809,7 @@ function FullBookReader({ page, bundle, bundleState, pageTextBundle, pageTextSta
         <p>{pageGuide?.companion_explanation || readingArc.explanation}</p>
         {pageGuide?.reading_points?.length ? <ul>{pageGuide.reading_points.map(point => <li key={point}>{point}</li>)}</ul> : null}
         {pageGuide ? <div className="ahavat29-ds01-controls"><button type="button" onClick={() => onPage(page)}>פתח מקור ההסבר · PDF {page}</button></div> : <small>הסבר נלווה לעמודים {readingArc.range[0]}–{readingArc.range[1]} · המקור פתוח לצדו.</small>}
-        {companionState === "loading" ? <p role="status">טוען את ההסבר לעמוד…</p> : null}
+        {companionState === "loading" ? <WaitingLine>טוען את ההסבר לעמוד…</WaitingLine> : null}
         {companionState === "error" ? <p role="alert">ההסבר המפורט לא נטען. מפת הקריאה ועמוד המקור נשארים זמינים.</p> : null}
       </section>
 
@@ -829,7 +830,7 @@ function FullBookReader({ page, bundle, bundleState, pageTextBundle, pageTextSta
           <div><dt>טבלאות</dt><dd>{record.tables}</dd></div>
           <div><dt>קריאות פתוחות</dt><dd>{record.unresolved}</dd></div>
         </dl>
-        {bundleState === "loading" ? <p role="status">טוען את יחידות התוכן…</p> : null}
+        {bundleState === "loading" ? <WaitingLine>טוען את יחידות התוכן…</WaitingLine> : null}
         {bundleState === "error" ? <p role="alert">קובץ המחקר לא נטען. המקור עצמו נשאר זמין בחלון ה־PDF.</p> : null}
         {bundleState === "ready" ? <div className="ahavat29-depth-blocks">
           {pageBlocks.map((block, index) => <section key={block.block_id || `${page}-${index}`}>
@@ -847,7 +848,7 @@ function FullBookReader({ page, bundle, bundleState, pageTextBundle, pageTextSta
         <div>{pageDatasets.map(dataset => <b key={dataset.id} data-dataset-id={dataset.id}>{dataset.title}</b>)}{pageSources.map((source, index) => <b key={`${source.source_as_printed}-${index}`}>מקור: {source.source_as_printed}</b>)}</div>
       </section> : null}
 
-      {pageTextState === "loading" ? <p role="status">טוען את תעתיק הספר המלא…</p> : null}
+      {pageTextState === "loading" ? <WaitingLine>טוען את תעתיק הספר המלא…</WaitingLine> : null}
       {pageTextState === "error" ? <p role="alert">התעתיק לא נטען. ה־PDF המקורי נשאר זמין.</p> : null}
       {pageTextState === "ready" ? <details className="ahavat29-machine-text" open={!record}>
         <summary>תעתיק מלא לעמוד {page}</summary>

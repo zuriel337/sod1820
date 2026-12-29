@@ -193,10 +193,12 @@ test('missing server configuration still short-circuits before any network, even
 // the trace) is what resolveUser decided. The stub rate limiter denies, so nothing past it is exercised.
 const sha256 = (text) => createHash('sha256').update(text).digest('hex');
 const pageBody = JSON.stringify({ op: 'page', term: 'תורה', skip_max: 100 });
-const handlerRequest = (authorization) => new Request(`${ORIGIN}/functions/v1/els-search-bridge`, {
+// Opening a published cipher (verify) is every reader's; a page of results is a search and needs a registered account (ZURIEL, 27.12.2026).
+const verifyBody = JSON.stringify({ op: 'verify', term: 'תורה', skip: 2, dir: 1, start: 0 });
+const handlerRequest = (authorization, body = pageBody) => new Request(`${ORIGIN}/functions/v1/els-search-bridge`, {
   method: 'POST',
   headers: { 'content-type': 'application/json', 'x-forwarded-for': '203.0.113.7', 'user-agent': 'synthetic-agent/1.0', ...(authorization ? { authorization } : {}) },
-  body: pageBody,
+  body,
 });
 const rateCall = (rt) => {
   const rate = rt.calls.filter((c) => c.path === '/rest/v1/rpc/edge_rate_limit_check');
@@ -206,7 +208,7 @@ const rateCall = (rt) => {
 
 test('handler: a guest (anon key) reaches the rate limiter as the anonymous ip+ua bucket without touching Auth', async () => {
   const rt = load();
-  const res = await rt.handler(handlerRequest(bearer(ANON_KEY_JWT)));
+  const res = await rt.handler(handlerRequest(bearer(ANON_KEY_JWT), verifyBody));
   assert.equal(res.status, 429);
   assert.equal(rt.authCalls().length, 0, 'guest traffic produces zero Auth requests');
   const { body } = rateCall(rt);
@@ -217,14 +219,14 @@ test('handler: a guest (anon key) reaches the rate limiter as the anonymous ip+u
 
 test('handler: a request with no authorization header is the same anonymous bucket, no Auth request', async () => {
   const rt = load();
-  const res = await rt.handler(handlerRequest(null));
+  const res = await rt.handler(handlerRequest(null, verifyBody));
   assert.equal(res.status, 429);
   assert.equal(rt.authCalls().length, 0);
   assert.equal(rateCall(rt).body.p_key_hash, sha256('els-search-bridge|anon:203.0.113.7:synthetic-agent/1.0'));
 });
 
 test('handler: a real user is still resolved through Auth and reaches the rate limiter as that user', async () => {
-  const rt = load();
+  const rt = load({ authUser: (_c, respond) => respond({ id: USER_ID, is_anonymous: false }) });
   const res = await rt.handler(handlerRequest(bearer(HEBREW_USER_JWT)));
   assert.equal(res.status, 429);
   assert.equal(rt.authCalls().length, 1);
@@ -237,10 +239,22 @@ test('handler: a real user is still resolved through Auth and reaches the rate l
 
 test('handler: a user token Auth rejects falls back to the anonymous bucket exactly as before', async () => {
   const rt = load({ authUser: (_c, respond) => respond({ code: 'bad_jwt' }, 403) });
-  const res = await rt.handler(handlerRequest(bearer(USER_JWT)));
+  const res = await rt.handler(handlerRequest(bearer(USER_JWT), verifyBody));
   assert.equal(res.status, 429);
   assert.equal(rt.authCalls().length, 1);
   assert.equal(rateCall(rt).body.p_key_hash, sha256('els-search-bridge|anon:203.0.113.7:synthetic-agent/1.0'));
+});
+
+test('handler: a search without a registered account is refused before the engine, the rate limiter and the trace', async () => {
+  const anonymousSession = (_c, respond) => respond({ id: USER_ID, is_anonymous: true });
+  for (const [authorization, options] of [[null], [bearer(ANON_KEY_JWT)], [bearer(USER_JWT), { authUser: anonymousSession }],
+    [bearer(USER_JWT), { authUser: (_c, respond) => respond({ code: 'bad_jwt' }, 403) }]]) {
+    const rt = load(options);
+    const res = await rt.handler(handlerRequest(authorization));
+    assert.equal(res.status, 403);
+    assert.deepEqual(await res.json(), { error: 'registered_account_required' });
+    assert.equal(rt.calls.filter((c) => c.path.startsWith('/rest/')).length, 0);
+  }
 });
 
 test('source guard: only the Auth-bound path was touched - the verifier call and its headers are unchanged', () => {

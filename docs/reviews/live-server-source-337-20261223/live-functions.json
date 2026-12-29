@@ -1,5 +1,5 @@
 {
- "read_at": "2026-12-23",
+ "read_at": "2026-12-28",
  "source": "Supabase list_edge_functions, read only",
  "live": [
   "admin-card-upload",
@@ -38,6 +38,7 @@
   "media-upload-intent",
   "meta-capi",
   "migrate-media",
+  "model-compare-337",
   "newsletter-signup",
   "newsletter-unsubscribe",
   "nl-track",
@@ -101,11 +102,29 @@
  "waiting_for_owner_decision": {
   "contact-notify": "the live source is not copied here; the owner decides which version is the source",
   "els-live-reading": "switched off, answers 410; removal",
-  "noop": "empty; removal"
+  "noop": "empty; removal",
+  "model-compare-337": "closed, answers 404; removal"
  },
  "in_repository_not_live": [
   "account-link-confirm"
  ],
+ "pinned_sources": {
+  "ai-analyze": {
+   "live_version": 107,
+   "live_bundle_sha256": "cbb7e22d95c1d7289c37421c8f68a53d899b9cc6ce51f5dcdfdf89ccf8c8e63d",
+   "commit": "b589291d3ad5a31fc3799c9d7c8b350e3933e776",
+   "path": "docs/reviews/ai-release-337-20261226/candidate-ai-analyze-reading.index.ts",
+   "sha256": "d4c8fa31c97dd9f52edc5e5d39395884efe5c40ebde9c4c8f3668cb3f0e0f566",
+   "kept_by_branch": "claude/relaxed-hamilton-6yqua6",
+   "rollback": {
+    "live_version": 106,
+    "commit": "3016f675a583ff1801e2c74622cccd27234bca56",
+    "path": "docs/reviews/ai-reading-package-337-20261220/candidate-ai-analyze-number.index.ts",
+    "sha256": "c94d8c36d3830faa27107e563842633e328ced8da7615a9563d5f5a0bcbe64ce"
+   },
+   "note": "the live function is one line that imports this exact commit. The folder supabase/functions/ai-analyze on main holds a version that was not accepted: never deploy the server from it."
+  }
+ },
  "verified_files": {
   "docs/reviews/name-reading-guard-fix-337-20261219/candidate-ai-analyze-v100.index.ts": "e1e37bbeab7c948ecaefb62ab4b909241b0cb853e9630e3c154e132235450531",
   "supabase/functions/claude-raziel/index.ts": "c831899c494c6942ed161700c2c5ed448958fda789d474d0c57461ba4ed89a1c",

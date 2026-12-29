@@ -5,13 +5,13 @@ import "./learnMark2029.css";
 // ONE page-help action for the whole site (ZURIEL 26.11.2026): "? מה זה?", a quiet 44px text button at the inline-end corner of the page's opening, opening one
 // disclosure that closes with Escape or "סגירת ההסבר" and returns focus to the button. The Hall intro (RoyalIntro2029) uses the same label and box. It explains the PAGE
 // only; "why is this finding shown" is a different action (the inline "למה?" / ⓘ beside the finding) and never uses this button.
+// `actions={false}` leaves out the way to the methods: beside the name of a room (RoomHelp.jsx) it is offered only where methods are the subject.
 export const PAGE_HELP_LABEL = "מה זה?";
 export const MethodsLearningLink = React.lazy(() => import("./MethodsLearningLink2029.jsx"));
 
 export default function LearnMark2029({
   scope = LEARN_SCOPE.CONCEPT,
   label = "איך זה עובד?",
-  shortLabel = PAGE_HELP_LABEL,
   compact = false,
   prominent = false,
   children = null,
@@ -26,12 +26,13 @@ export default function LearnMark2029({
   const panelId = useId();
   const trigger = useRef(null);
   const panel = useRef(null);
+  const onSurface = scope === LEARN_SCOPE.SURFACE;
   // Screen-level help has a short visible name and full accessible context.
   // Inline concept help keeps its existing icon-only compact variant.
-  const showLabel = !compact || scope === LEARN_SCOPE.SURFACE;
-  const visibleLabel = scope === LEARN_SCOPE.SURFACE ? (shortLabel || label) : label;
-  const accessibleLabel = showLabel && visibleLabel !== (ariaLabel || label)
-    ? `${visibleLabel} — ${ariaLabel || label}` : (ariaLabel || label);
+  const showLabel = !compact || onSurface;
+  const visibleLabel = onSurface ? PAGE_HELP_LABEL : label;
+  const context = ariaLabel || label;
+  const accessibleLabel = showLabel && visibleLabel !== context ? `${visibleLabel} — ${context}` : context;
 
   const close = () => { setOpen(false); trigger.current?.focus(); };
   // The panel stays whole on screen wherever the button sits (the corner differs by page and by direction): shift it back inside the viewport, 8px from each edge.
@@ -44,7 +45,7 @@ export default function LearnMark2029({
     if (shift) node.style.translate = `${shift}px`;
   }, [open]);
   useEffect(() => {
-    if (!open || scope !== LEARN_SCOPE.SURFACE) return undefined;
+    if (!open || !onSurface) return undefined;
     const onKey = event => { if (event.key === "Escape") { event.stopPropagation(); close(); } };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -75,18 +76,18 @@ export default function LearnMark2029({
       aria-expanded={open}
       aria-controls={panelId}
       aria-label={accessibleLabel}
-      style={scope === LEARN_SCOPE.SURFACE ? { gap: 4 } : undefined}
+      style={onSurface ? { gap: 4 } : undefined}
     >
       <span className="sod29-learn-mark-symbol" aria-hidden="true">?</span>
       {showLabel ? <span className="sod29-learn-mark-label">{visibleLabel}</span> : null}
     </button>
     {open ? <div id={panelId} ref={panel} className="sod29-learn-mark-disclosure">
       <div className="sod29-learn-mark-copy">{children}</div>
-      {actions || scope === LEARN_SCOPE.SURFACE ? <div className="sod29-learn-mark-actions">
+      {actions ?? onSurface ? <div className="sod29-learn-mark-actions">
         {actions}
-        {scope === LEARN_SCOPE.SURFACE ? <React.Suspense fallback={null}><MethodsLearningLink href={ENTRY_METHODS_LEARNING_HREF} /></React.Suspense> : null}
+        {onSurface ? <React.Suspense fallback={null}><MethodsLearningLink href={ENTRY_METHODS_LEARNING_HREF} /></React.Suspense> : null}
       </div> : null}
-      {scope === LEARN_SCOPE.SURFACE ? <button className="r29-btn is-quiet sod29-learn-mark-close" type="button" onClick={close}>סגירת ההסבר</button> : null}
+      {onSurface ? <button className="r29-btn is-quiet sod29-learn-mark-close" type="button" onClick={close}>סגירת ההסבר</button> : null}
       {onStillUnclear ? <button className="sod29-learn-mark-help" type="button" onClick={onStillUnclear}><span aria-hidden="true">!</span><span>עדיין לא ברור?</span></button> : null}
       {onDismiss ? <button className="sod29-learn-mark-dismiss" type="button" onClick={() => { setOpen(false); onDismiss(); }}>לא עכשיו</button> : null}
     </div> : null}

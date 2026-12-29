@@ -30,6 +30,8 @@ export const PUBLIC_READING_READ_RPCS = Object.freeze([
   // fallback and was denied. community_tree_hint_set (admin marks a hint) stays off this list.
   // Only public staff account UUIDs, already granted to anon/authenticated by the
   // canonical database RPC. No role writes or private profile fields are exposed.
+  // The published videos of one post category, for the latest ciphers on /start: an invoker function over the posts anyone already reads.
+  "get_category_videos",
   "community_tree_hints_list", "community_tree_hints_by_number", "community_presence_online", "community_staff_user_ids_v1", "community_verified_user_ids_v1",
 ]);
 export const PUBLIC_READING_GET_RPCS = Object.freeze([
@@ -499,8 +501,8 @@ function installPublicReadingWorker(policy) {
             || body.term.length > 80)) return denied();
           const key = policy.anonKey || req.headers.get("apikey") || "";
           const token = /^Bearer ([A-Za-z0-9_.-]+)$/i.exec(req.headers.get("Authorization") || "")?.[1];
-          const uid = token && token !== key ? await verifyReadingPrincipal({ token, apiKey: key, signal: req.signal, registeredOnly: registeredRange }) : null;
-          if (registeredRange && !uid) return denied();
+          const uid = token && token !== key ? await verifyReadingPrincipal({ token, apiKey: key, signal: req.signal, registeredOnly: body.op === "page" }) : null;
+          if (body.op === "page" && !uid) return denied(); // a search needs a registered account; verifying a published cipher does not
           if (req.signal.aborted) return denied();
           return readFetch(new Request(url.href, { method: "POST", signal: req.signal,
             headers: { apikey: key, Authorization: "Bearer " + (uid ? token : key), "Content-Type": "application/json" }, body: raw }));
@@ -785,6 +787,8 @@ export async function startPublicReading(config, runtime) {
   let cancelled = false, timer, phase = "registration";
   const cleanup = [];
   const check = () => { if (cancelled) throw new Error("worker_bootstrap_expired"); };
+  // A document that carries its room starts this while it is still being read (room-opening.js): what follows needs the whole of it.
+  const whole = () => document.readyState === "loading" ? new Promise(done => document.addEventListener("DOMContentLoaded", done, { once: true })) : null;
   try {
     const admission = (async () => {
       if (!("serviceWorker" in navigator)) throw new Error("worker_required");
@@ -823,13 +827,14 @@ export async function startPublicReading(config, runtime) {
     await Promise.race([admission, new Promise((_, reject) => {
       timer = setTimeout(() => { cancelled = true; reject(new Error("worker_bootstrap_timeout:" + phase)); }, config.timeoutMs);
     })]);
-    check(); clearTimeout(timer);
+    check(); clearTimeout(timer); await whole();
     await loadEntry(config.entry);
     runtime.healed?.();
     return true;
   } catch (error) {
     cancelled = true;
     runtime.onFailure?.(error);
+    await whole();
     // One safe self-heal per tab session when a stale worker/cache keeps the page from opening: drop service workers and
     // CacheStorage, then reload. Never touches the signed-in session (the SDK keeps it in its own storage).
     if (error?.message !== "worker_required" && await runtime.recover?.(error)) return false;
