@@ -455,6 +455,82 @@
  ],
  "page_actions": [
   {
+   "id": "trends.all",
+   "shown": "לכל המגמות",
+   "name": "לכל המגמות",
+   "textKey": "action.trends.all",
+   "owner": "src/components/gauges2029/HomeTrends337.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/",
+   "hook": "[data-action-id=\"trends.all\"]"
+  },
+  {
+   "id": "trends.open",
+   "shown": "{מספר} {ביטוי}",
+   "name": "{מספר} {ביטוי}",
+   "textKey": "action.trends.open",
+   "owner": "src/components/gauges2029/HomeTrends337.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/",
+   "many": true,
+   "hook": "[data-action-id=\"trends.open\"]"
+  },
+  {
+   "id": "trends.number",
+   "shown": "לדף המספר {מספר}",
+   "name": "לדף המספר {מספר}",
+   "textKey": "action.trends.number",
+   "owner": "src/components/gauges2029/HomeTrends337.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "trends.open",
+   "page": "/",
+   "hook": "[data-action-id=\"trends.number\"]"
+  },
+  {
+   "id": "trends.close",
+   "shown": "סגירה",
+   "name": "סגירה",
+   "textKey": "action.trends.close",
+   "owner": "src/components/gauges2029/HomeTrends337.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "trends.open",
+   "page": "/",
+   "hook": "[data-action-id=\"trends.close\"]"
+  },
+  {
+   "id": "trends.retry",
+   "shown": "לנסות שוב",
+   "name": "לנסות שוב",
+   "textKey": "action.trends.retry",
+   "owner": "src/components/gauges2029/HomeTrends337.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "trends.open",
+   "page": "/",
+   "closed": true,
+   "hook": "[data-action-id=\"trends.retry\"]"
+  },
+  {
+   "id": "trends.lead",
+   "shown": "{ביטוי}",
+   "name": "{ביטוי}",
+   "textKey": "action.trends.lead",
+   "owner": "src/components/gauges2029/HomeTrends337.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "trends.open",
+   "page": "/",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"trends.lead\"]"
+  },
+  {
    "id": "updates.together",
    "shown": "{פריטים מאותו סוג}",
    "name": "{פריטים מאותו סוג}",
@@ -478,6 +554,30 @@
    "inside": null,
    "page": "/",
    "hook": "[data-action-id=\"updates.all\"]"
+  },
+  {
+   "id": "updates.unit",
+   "shown": "הצג עוד",
+   "name": "הצג עוד",
+   "textKey": "action.updates.unit",
+   "owner": "src/components/experience2029/HomeFront337.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/",
+   "hook": "[data-action-id=\"updates.unit\"]"
+  },
+  {
+   "id": "updates.resume",
+   "shown": "להמשיך",
+   "name": "להמשיך מהמקום האחרון",
+   "textKey": "action.updates.resume",
+   "owner": "src/components/experience2029/HomeSince.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/",
+   "hook": "[data-action-id=\"updates.resume\"]"
   },
   {
    "id": "calculator.write",
@@ -8633,13 +8733,13 @@
     "test/ahavat-royal-museum-2029.test.mjs",
     "test/ahavat-torah-reader-units-2029.browser.test.mjs",
     "test/book-research-summary-2029-contract.test.mjs",
+    "test/books-intake-2029.test.mjs",
     "test/books-unified-reader-2029.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
     "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
-    "test/els-2029-classic-faithful-port.test.mjs",
-    "test/els-2029-raziel-consumer.test.mjs"
+    "test/els-2029-classic-faithful-port.test.mjs"
    ]
   },
   {
@@ -8807,13 +8907,13 @@
     "test/ahavat-royal-museum-2029.test.mjs",
     "test/ahavat-torah-reader-units-2029.browser.test.mjs",
     "test/book-research-summary-2029-contract.test.mjs",
+    "test/books-intake-2029.test.mjs",
     "test/books-unified-reader-2029.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
     "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
-    "test/els-2029-classic-faithful-port.test.mjs",
-    "test/els-2029-raziel-consumer.test.mjs"
+    "test/els-2029-classic-faithful-port.test.mjs"
    ]
   },
   {
@@ -8969,13 +9069,13 @@
     "test/ahavat-royal-museum-2029.test.mjs",
     "test/ahavat-torah-reader-units-2029.browser.test.mjs",
     "test/book-research-summary-2029-contract.test.mjs",
+    "test/books-intake-2029.test.mjs",
     "test/books-unified-reader-2029.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
     "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
-    "test/els-2029-classic-faithful-port.test.mjs",
-    "test/els-2029-raziel-consumer.test.mjs"
+    "test/els-2029-classic-faithful-port.test.mjs"
    ]
   },
   {
@@ -10258,13 +10358,13 @@
     "test/admin-decision-centre-337.test.mjs",
     "test/context-navigation-links-2029.test.mjs",
     "test/edge-security-probe-20261126.test.mjs",
+    "test/home-since-337.test.mjs",
     "test/measurement-identity-20261115.test.mjs",
     "test/measurement-page-view-once-2029.test.mjs",
     "test/number-fullpage-provenance-2029.test.mjs",
     "test/palace-navigation-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
-    "test/public-reading-full-account-transport.test.mjs",
-    "test/public-reading-release-2029.test.mjs"
+    "test/public-reading-full-account-transport.test.mjs"
    ]
   },
   {

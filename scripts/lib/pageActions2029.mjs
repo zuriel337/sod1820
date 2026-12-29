@@ -27,6 +27,8 @@ const calculatorHall = from(`${G337}CalculatorHall337.jsx`, { page: '/gematria' 
 const crown = from(`${G337}CalculatorCrown337.jsx`, { page: '/gematria' });
 const structure = from('src/components/number2029/NumberStructures2029.jsx', { page: '/gematria' });
 const homeNews = from(`${EXPERIENCE}HomeSince.jsx`, { page: '/' });
+const homeFront = from(`${EXPERIENCE}HomeFront337.jsx`, { page: '/' });
+const homeTrends = from('src/components/gauges2029/HomeTrends337.jsx', { page: '/' });
 const library = from('src/pages/PublicLibraryContinuity2029Page.jsx', { page: '/codes' });
 const cipher = from('src/pages/PublicLibraryContinuity2029Page.jsx', { page: '/codes/:slug' });
 const reading = from('src/pages/PublicContinuity2029Page.jsx', { page: '/or-geula' });
@@ -65,8 +67,16 @@ const here = from(`${EXPERIENCE}SurfaceContextRail2029.jsx`, { inside: 'here.ope
 const hereCommunity = from(`${EXPERIENCE}HereCommunity2029.jsx`, { inside: 'here.open', closed: true });
 
 export const PAGE_ACTIONS = Object.freeze([
+  homeTrends('trends.all', 'לכל המגמות'),
+  homeTrends('trends.open', '{מספר} {ביטוי}', '{מספר} {ביטוי}', many),
+  homeTrends('trends.number', 'לדף המספר {מספר}', 'לדף המספר {מספר}', { inside: 'trends.open' }),
+  homeTrends('trends.close', 'סגירה', 'סגירה', { inside: 'trends.open' }),
+  homeTrends('trends.retry', 'לנסות שוב', 'לנסות שוב', { inside: 'trends.open', closed: true }),
+  homeTrends('trends.lead', '{ביטוי}', '{ביטוי}', { inside: 'trends.open', many: true, closed: true }),
   homeNews('updates.together', '{פריטים מאותו סוג}', '{פריטים מאותו סוג}', many),
   homeNews('updates.all', 'פתח עוד'),
+  homeFront('updates.unit', 'הצג עוד'),
+  homeNews('updates.resume', 'להמשיך', 'להמשיך מהמקום האחרון'),
   // the calculator: the row of tools above the board, the board itself, and the opened method
   calculatorRow('calculator.write', 'לכתוב חידוש', 'לכתוב חידוש', { ...many, opens: 'page' }),
   calculatorRow('calculator.full', 'מלא', 'מחשבון מלא', { inside: 'gematria.open' }),

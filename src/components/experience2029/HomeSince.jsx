@@ -3,14 +3,16 @@
 import React, { Suspense, createContext, lazy, useContext, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { SystemFeedContext2029 } from "./systemFeedContext2029.js";
-import { awakeOf, followedAs, groupNews, homeNews, keepRead, keepVisit, kindName, kindWords, plain, readPosts, readVisit, withUnit, writerOf } from "../../lib/homeSince.js";
+import { awakeOf, followedAs, groupNews, homeNews, keepRead, keepVisit, kindName, kindWords, lastPlace, mapPost337, plain, readPosts, readVisit, withUnit, writerOf } from "../../lib/homeSince.js";
 import { useLiveLocks } from "../../lib/featureState.js";
 import { useAuth } from "../../lib/AuthContext.jsx";
+import { useResearch } from "../../lib/research/ResearchProvider.jsx";
 import { isAnon, onAnonChange } from "../../lib/privacy.js";
 import { getVisitorId } from "../../lib/visitorId.js";
 import { recordTimeLabel } from "../../lib/relativeTime2029.js";
 import { keptUnitGlance, newestProvenPostId, readUnitGlance, registeredWords } from "../../lib/research/unitGlance2029.js";
 import HomeFront337 from "./HomeFront337.jsx";
+import HomeMapPost337 from "./HomeMapPost337.jsx";
 import WaitingLine from "../WaitingLine.jsx";
 import "./homeSince.css";
 
@@ -104,6 +106,14 @@ function Said({ news }) {
   return news.mode === "seen" ? "אין חידוש באתר מאז הביקור האחרון" : "האחרונים שעלו לאתר";
 }
 
+/** Back to the last place: one line of the updates, and only when there is one. A Post that already leads the list is not offered twice. */
+function Resume({ lead }) {
+  const { context } = useResearch(), one = useMemo(() => lastPlace(context), [context]);
+  if (!one || lead && one.href.split(/[?#]/)[0] === String(lead).split(/[?#]/)[0]) return null;
+  return <Link className="hs337-resume" to={one.href} data-action-id="updates.resume" aria-label={`להמשיך מהמקום האחרון: ${one.name}${one.kind ? `, ${one.kind}` : ""}`}>
+    <span>להמשיך</span><strong>{one.name}</strong>{one.kind ? <small>{one.kind}</small> : null}</Link>;
+}
+
 /** One reader at a time: another account, a sign-out or private research begins from nothing, so nothing of the one before is ever drawn. */
 export default function HomeSince(props) {
   const { user, loading } = useAuth(), [hidden, setHidden] = useState(isAnon);
@@ -138,19 +148,22 @@ function News({ models: every, pictures, loading: reading, leadMedia, userId, hi
   // The words of the unit that is told, and never of another one.
   const said = glance === undefined ? undefined : glance && unit?.model.id === `post:${glance.postId}` && unit.unitId === glance.id ? glance : null;
   // What the thread already tells is not told again in the open list.
-  const told = new Set(news ? [post, unit, woke, ...news.unread, ...news.before, ...news.others.flatMap(line => line.items)].filter(Boolean).map(x => x.model.id) : []), rest = news ? models.filter(model => !told.has(model.id)).map(plain).sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 20) : [];
+  const shown = news ? [post, unit, woke, ...news.unread, ...news.before, ...news.others.flatMap(line => line.items)].filter(Boolean).map(x => x.model) : null, map = mapPost337(updates?.mapDocuments337, shown);
+  const told = new Set((shown || []).map(model => model.id).concat(map ? `post:${map.id}` : [])), rest = news ? models.filter(model => !told.has(model.id)).map(plain).sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 20) : [];
   // One offer in the whole section: the number that woke up in reality, where it is told. It stays there for whoever follows it, so it is also the way out.
   const offer = !hidden && woke && (!woke.follow || woke.follow === `המספר ${woke.proof.n}`) ? woke : null;
   // In the open list: the new ciphers, and every number this reader follows. A guest has no other place to stop.
   const mine = hidden || !all ? [] : ["codes:new", ...(topics || []).filter(topic => /^number:[1-9]\d{0,5}$/.test(topic) && topic !== (offer && `number:${offer.proof.n}`))];
   const lines = list => list.map(line => line.items.length === 1 ? <Row key={line.kind} x={line.items[0]} updates={updates} /> : <Together key={line.kind} line={line} updates={updates} />);
-  return <section className="hs337" aria-labelledby="hs337-title" aria-busy={loading} data-home-top-updates="live" data-living-front="true" data-news={news?.mode}>
+  return <><section className="hs337" aria-labelledby="hs337-title" aria-busy={loading} data-home-top-updates="live" data-living-front="true" data-news={news?.mode}>
     <h2 id="hs337-title">עדכונים אחרונים</h2>
-    {loading ? <WaitingLine className="hs337-said">בודק מה התחדש מאז הביקור האחרון…</WaitingLine>
+    <div className="hs337-top">{loading ? <WaitingLine className="hs337-said">בודק מה התחדש מאז הביקור האחרון…</WaitingLine>
       : <p className="hs337-said" role="status">{failed ? every.length ? "חלק מהעדכונים לא נטענו כרגע." : "העדכונים לא נטענו כרגע." : any ? <Said news={news} /> : "אין כרגע עדכונים זמינים."}</p>}
+      {keeps ? <Resume lead={post?.model.href} /> : null}</div>
     {failed && !loading && !post ? <ul className="hs337-doors">{DOORS.map(([to, name]) => <li key={to}><Link to={to}>{name}</Link></li>)}</ul> : null}
-    {loading ? <div className="hs337-path" aria-hidden="true" /> : any ? <Reader.Provider value={reader}><div className="hs337-path">
+    {loading ? <div className="hs337-path" aria-hidden="true" /> : any ? <Reader.Provider value={reader}><div className="hs337-path" data-front={post || unit ? "" : undefined}>
       {post || unit ? <HomeFront337 post={post} unit={unit} glance={said} words={unit && registeredWords(unit.model.id.replace("post:", ""), unit.unitId)} leadMedia={leadMedia} updates={updates} Go={Go} when={when} by={by} /> : null}
+      <div className="hs337-more">
       {news.unread.length + news.before.length ? <><h3>{news.unread.length ? "עוד לא קראת" : "פוסטים קודמים"}</h3><ul data-unread={news.unread.length || undefined}>{[...news.unread, ...news.before].map(x => <Row key={x.model.id} x={x} updates={updates} />)}</ul></> : null}
       {woke || news.others.length || talk || !groups ? <><h3>בשאר חדרי האתר</h3><ul className="hs337-rooms">
         {woke ? <Row x={woke} updates={updates}>{woke === offer ? <div className="hs337-follow"><Suspense fallback={null}><KnowledgeFollow topic={`number:${woke.proof.n}`} name={`המספר ${woke.proof.n}`} /></Suspense></div> : null}</Row> : null}
@@ -159,7 +172,7 @@ function News({ models: every, pictures, loading: reading, leadMedia, userId, hi
       {all ? <ul className="hs337-all" aria-label="עדכונים קודמים">{rest.map(x => <Row key={x.model.id} x={{ ...x, follow: x.model.follow }} updates={updates} />)}</ul> : null}
       {mine.length ? <><h3>המעקבים שלך</h3><div className="hs337-follow"><Suspense fallback={null}>{mine.map(topic => <KnowledgeFollow key={topic} topic={topic} name={topic === "codes:new" ? "צפנים חדשים" : `המספר ${topic.slice(7)}`} />)}</Suspense></div></> : null}
       {hidden ? <p className="hs337-end">מחקר פרטי · בלי מעקבים ובלי זיכרון ביקור</p> : news.since && news.mode === "since" ? <p className="hs337-end">הביקור הקודם · {recordTimeLabel(new Date(news.since).toISOString())}</p> : null}
-    </div></Reader.Provider> : null}
+      </div></div></Reader.Provider> : null}
     {rest.length ? <button type="button" data-action-id="updates.all" data-post-latest-more="true" aria-expanded={all} onClick={() => setAll(v => !v)}>{all ? "סגור" : "פתח עוד"}</button> : null}
-  </section>;
+  </section><HomeMapPost337 post={map} /></>;
 }
