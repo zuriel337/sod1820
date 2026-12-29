@@ -504,6 +504,19 @@
    "hook": "[data-action-id=\"home.trends.close\"]"
   },
   {
+   "id": "home.trends.retry",
+   "shown": "לנסות שוב",
+   "name": "לנסות שוב",
+   "textKey": "action.home.trends.retry",
+   "owner": "src/components/gauges2029/HomeTrends337.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "home.trends.open",
+   "page": "/",
+   "closed": true,
+   "hook": "[data-action-id=\"home.trends.retry\"]"
+  },
+  {
    "id": "home.trends.lead",
    "shown": "{ביטוי}",
    "name": "{ביטוי}",

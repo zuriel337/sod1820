@@ -71,6 +71,7 @@ html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=
  & [data-fold][data-fold]{min-height:var(--fold)!important;min-block-size:var(--fold)!important}
  & #arrivals[data-fold] #reality-stream#reality-stream,& #home-dimension-five[data-fold] .space337.space337{min-height:0}
  & #home-new-gematria[data-fold]{--hng-place:0px}
+ & [data-gauge-slot=home][data-gauge-slot]:has(>.ht-none){display:flex!important;&[data-fold="0"]{display:none!important}}
  & #home-or-geula[data-fold="0"]{display:none;&+[data-home-flagship]{grid-column:1/-1}}
  & #home-dimension-five .space337:has(>p[role=status])>p,& #arrivals #reality-stream>p:not([role]){text-align:center}
 }

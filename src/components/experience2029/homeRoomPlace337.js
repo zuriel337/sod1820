@@ -7,6 +7,7 @@ const EMPTY = Object.freeze({
   "#home-new-gematria": ":has(.hng29>h2+.hng29-note:last-child)",
   "#home-dimension-five": ":has(.space337>p[role=status])",
   "#home-or-geula": ":has(>[data-none])",
+  "[data-gauge-slot=home]": ":has(>.ht-none)",
 });
 
 /** What stays of the place: nothing changes (null), it closes whole (0), or it closes to this height. */

@@ -43,7 +43,7 @@ function Opened({ x, admin, onSaved, onClose, read, save }) {
   const line = (key, label, phrases, method) => (phrases.length ? <div key={key}><dt>{label}</dt><dd>{phrases.map(p => <Link key={p} to={page(x, p, method)}>{p}</Link>)}</dd></div> : null);
   return <section id="ht-opened" ref={ref} className="ht-opened" aria-label={`הגימטריות של ${he(x.n)}`}>
     <p className="ht-say">{m ? <><b>{m.phrase}</b> = <bdi>{he(x.n)}</bdi> {m.label || "בגימטריה רגילה"}</> : <><b><bdi>{he(x.n)}</bdi></b> בגימטריה</>}</p>
-    {failed ? <p className="ht-wait" role="status"><span>הגימטריות של המספר לא נטענו.</span><button type="button" onClick={() => setAgain(a => a + 1)}>לנסות שוב</button></p> : !data ? <WaitingLine className="ht-wait">קורא את הגימטריות של {he(x.n)}</WaitingLine> : <>
+    {failed ? <p className="ht-wait" role="status"><span>הגימטריות של המספר לא נטענו.</span><button type="button" data-action-id="home.trends.retry" onClick={() => setAgain(a => a + 1)}>לנסות שוב</button></p> : !data ? <WaitingLine className="ht-wait">קורא את הגימטריות של {he(x.n)}</WaitingLine> : <>
       {admin && !m && !data.decided && data.regular.length ? <div className="ht-ask" role="group" aria-labelledby="ht-ask"><p id="ht-ask">איזה ביטוי מוביל את {he(x.n)}?</p>
         {data.regular.slice(0, 4).map(p => <button key={p} type="button" data-action-id="home.trends.lead" disabled={Boolean(saving?.phrase)} onClick={() => choose(p)}>{p}</button>)}
         {saving?.phrase ? <WaitingLine className="ht-wait">שומר את ״{saving.phrase}״</WaitingLine> : saving?.failed ? <small role="alert">הבחירה לא נשמרה. אפשר לנסות שוב.</small> : null}</div> : null}
@@ -59,14 +59,14 @@ export default function HomeTrends337({ readers, meaningsOf = fetchLeadMeanings,
   const { facts } = useGaugeFacts("homeTrends", { readers, prepare }), list = trendItems(facts?.trends, meanings);
   if (list.length < 3) return facts ? <i className="ht-none" hidden /> : null;   // a strip of one or two says nothing about what people research
   const seated = list.slice(0, 7), more = list.slice(5, 10).map((x, i) => ({ x, at: i + 5 })).filter(({ x, at }) => x.meaning && !(at === 6 && list[5].meaning && x.meaning.phrase.length + list[5].meaning.phrase.length > 26)), waiting = isAdmin ? list.filter(x => !x.meaning && x.place <= 3).slice(0, 3) : [], now = list.find(x => x.n === open);
-  const press = x => e => { last.current = e.currentTarget; setOpen(o => (o === x.n ? null : x.n)); }, state = x => ({ type: "button", "data-action-id": "home.trends.open", "aria-expanded": open === x.n, "aria-controls": open === x.n ? "ht-opened" : undefined, onClick: press(x) });
+  const press = x => e => { last.current = e.currentTarget; setOpen(o => (o === x.n ? null : x.n)); }, state = x => ({ type: "button", "aria-expanded": open === x.n, "aria-controls": open === x.n ? "ht-opened" : undefined, onClick: press(x) });
   const face = x => <><bdi>{he(x.n)}</bdi>{x.meaning ? <span className="ht-name">{x.meaning.phrase}{x.meaning.label ? <small>{x.meaning.label}</small> : null}</span> : null}</>;
   return <section className="rg29 ht337" aria-labelledby="ht-title">
     <header><h2 id="ht-title">מה חוקרים</h2><small>בשבועיים האחרונים</small><Link className="ht-all" to="/stats" data-action-id="home.trends.all">לכל המגמות</Link></header>
     <div className="ht-crown"><Drawn seats={SEATS} className="is-phone" /><Drawn seats={WIDE} className="is-wide" />
-      <ol aria-label="מהנחקר ביותר ומטה">{seated.map((x, i) => <li key={x.n} data-first={i ? undefined : ""} style={{ "--p": SEATS[i], "--w": WIDE[i], "--y": TIP[i] }}><button {...state(x)}><Turn turn={x.turn} />{face(x)}</button></li>)}</ol></div>
-    {more.length || waiting.length ? <ul className="ht-more" aria-label="עוד מספרים שחוקרים">{more.map(({ x, at }) => <li key={x.n} data-at={at < 7 ? "phone" : "wide"}><button {...state(x)}>{face(x)}</button></li>)}
-      {waiting.map(x => <li key={x.n} data-at="ask"><button {...state(x)}>{face(x)}<span className="ht-name">לבחור ביטוי</span></button></li>)}</ul> : null}
+      <ol aria-label="מהנחקר ביותר ומטה">{seated.map((x, i) => <li key={x.n} data-first={i ? undefined : ""} style={{ "--p": SEATS[i], "--w": WIDE[i], "--y": TIP[i] }}><button data-action-id="home.trends.open" {...state(x)}><Turn turn={x.turn} />{face(x)}</button></li>)}</ol></div>
+    {more.length || waiting.length ? <ul className="ht-more" aria-label="עוד מספרים שחוקרים">{more.map(({ x, at }) => <li key={x.n} data-at={at < 7 ? "phone" : "wide"}><button data-action-id="home.trends.open" {...state(x)}>{face(x)}</button></li>)}
+      {waiting.map(x => <li key={x.n} data-at="ask"><button data-action-id="home.trends.open" {...state(x)}>{face(x)}<span className="ht-name">לבחור ביטוי</span></button></li>)}</ul> : null}
     {now ? <Opened key={now.n} x={now} admin={isAdmin} read={read} save={save} onClose={() => { setOpen(null); last.current?.focus(); }}
       onSaved={(n, phrase) => setMeanings(old => new Map(old).set(n, { phrase, method: "רגיל", label: null }))} /> : null}
   </section>;
