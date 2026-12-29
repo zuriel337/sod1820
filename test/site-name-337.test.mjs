@@ -131,7 +131,7 @@ test("places that cannot import the name write exactly the canonical one", () =>
   const home = `aria-label="${SITE_BRAND} · בית"`;
   for (const path of ["2029.html", "src/components/experience2029/Opening2029.jsx", "src/components/experience2029/SystemFrame2029.jsx"]) assert.ok(read(path).includes(home), path);
   assert.ok(read("scripts/lib/frameActions2029.mjs").includes(`'${SITE_BRAND} · בית'`));
-  assert.equal(frame.split(`aria-label="ניווט באתר ${SITE_NAME}"`).length - 1, 2, "the side rail and the phone menu");
+  assert.equal(frame.split('aria-label="ניווט באתר"').length - 1, 2, "the side rail and the phone menu name the action; the crown names the site");
   assert.ok(frame.includes(`context?.subject?.label || "${SITE_NAME}"`));
   assert.ok(frame.includes("<span>{experience.brand.identity}</span><i>/</i>"), "the top bar's place line");
   assert.equal(resolveExperienceContext({ surface: "world" }).brand.identity, SITE_NAME);
