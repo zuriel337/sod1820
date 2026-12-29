@@ -164,12 +164,11 @@ function ContactForm({ kind, initialText, pathname, contactContext, user, onDone
     {contactContext?.source_href ? <p className="sod29-contact-privacy" style={{ overflowWrap: "anywhere" }}>מקור הפנייה: <bdi dir="ltr">{contactContext.source_href}</bdi></p> : null}
     {PUBLIC_READING_RELEASE ? <div role="status"><p>אפשר להעתיק את הטיוטה ולשמור אותה אצלכם.</p><button type="button" className="sod29-action" onClick={async () => setCopied(await copyLink(message + (contactContext?.source_href ? `\n\n${contactContext.source_href}` : "")))}>{copied ? "הטיוטה הועתקה" : "העתקת הטיוטה"}</button></div> : null}
     {error ? <div className="sod29-contact-error" role="alert">{error}</div> : null}
-    {failed ? <section className="sod29-frame-state state-error r29">
+    {failed ? <section className="sod29-frame-state state-error r29" data-contact-failed>
       <span className="sod29-frame-state-icon" aria-hidden="true">!</span>
       <div role="alert"><strong>{busy ? "שולחים שוב…" : idea ? "לא הצלחנו לשלוח את הרעיון" : "לא הצלחנו לשלוח את הפנייה"}</strong><div>לא התקבל אישור שההודעה הגיעה. מה שכתבתם נשאר בטופס. בדקו את החיבור לאינטרנט ונסו שוב.</div></div>
-      <button className="r29-btn" type="button" data-contact-retry="true" aria-disabled={busy} onClick={submit}>{busy ? "שולח…" : "ניסיון נוסף"}</button>
     </section> : null}
-    <button className="sod29-action primary" type="submit" disabled={busy}>{busy ? "שולח…" : "שליחה"}</button>
+    <button className="sod29-action primary" type="submit" disabled={busy}>{busy ? "שולח…" : failed ? "ניסיון נוסף" : "שליחה"}</button>
   </form>;
 }
 

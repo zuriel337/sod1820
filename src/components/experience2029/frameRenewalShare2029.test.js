@@ -85,7 +85,7 @@ test("approved explicit forms wait for persistence and never claim success after
   }
 });
 
-test("a failed contact send says what happened, keeps the text and offers one explicit retry", async () => {
+test("a failed contact send says what happened, keeps the text and offers another try on the one send button", async () => {
   for (const kind of ["idea", "contact"]) {
     const sends = []; let mode = "fail", release;
     const h = await componentFixture("../ContactGateway.jsx", ["ContactForm"], { sendContactMessage: async payload => {
@@ -95,21 +95,22 @@ test("a failed contact send says what happened, keeps the text and offers one ex
     } });
     const props = { kind, initialText: "synthetic", pathname: "/contact", contactContext: {}, user: { email: "reader@example.invalid" } };
     const view = () => h.render(h.ContactForm, props);
-    const retry = tree => elements(tree).find(node => node.props["data-contact-retry"]);
+    const send = tree => elements(tree).find(node => node.type === "button" && node.props.type === "submit");
+    const failed = tree => elements(tree).some(node => "data-contact-failed" in node.props);
     const field = tree => elements(tree).find(node => node.type === "textarea");
     const event = { preventDefault() {} };
-    assert.equal(retry(view()), undefined, "no retry before a failure");
+    assert.equal(failed(view()), false); assert.equal(text(send(view())), "שליחה");
     await view().props.onSubmit(event);
     let tree = view();
     const alert = elements(tree).find(node => node.props.role === "alert");
     assert.match(text(alert), /לא הצלחנו לשלוח/); assert.match(text(alert), /לא התקבל אישור/); assert.match(text(alert), /נשאר בטופס/);
     assert.equal(field(tree).props.value, "synthetic");
-    assert.equal(retry(tree).props.type, "button"); assert.equal(sends.length, 1, "never resent on its own");
+    assert.equal(text(send(tree)), "ניסיון נוסף"); assert.equal(send(tree).props.disabled, false); assert.equal(sends.length, 1, "never resent on its own");
     mode = "wait";
-    const pending = retry(tree).props.onClick(event);
+    const pending = tree.props.onSubmit(event);
     tree = view();
-    assert.equal(retry(tree).props["aria-disabled"], true);
-    await retry(tree).props.onClick(event);
+    assert.equal(send(tree).props.disabled, true);
+    await tree.props.onSubmit(event);
     assert.equal(sends.length, 2, "a second press while sending does nothing");
     release(); await pending;
     assert.deepEqual(sends[1], sends[0]);
@@ -120,7 +121,7 @@ test("a failed contact send says what happened, keeps the text and offers one ex
   await h.render(h.ContactForm, props).props.onSubmit({ preventDefault() {} });
   const tree = h.render(h.ContactForm, props);
   assert.match(text(tree), /כתבו לנו כמה מילים/);
-  assert.equal(elements(tree).some(node => node.props["data-contact-retry"]), false, "a missing field is not a failed send");
+  assert.equal(elements(tree).some(node => "data-contact-failed" in node.props), false, "a missing field is not a failed send");
 });
 
 test("ordinary contact and issue forms retain their existing emitters and optional source metadata", async () => {
