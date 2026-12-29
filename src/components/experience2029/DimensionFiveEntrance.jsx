@@ -48,13 +48,15 @@ export function DimensionFiveGate({ place = "page", current = null, counts = nul
   </div>;
 }
 
+// A Hebrew title that opens with an English name still reads from the right.
+const side = title => /[א-ת]/.test(title) ? "rtl" : "auto";
 function Picture({ src, eager = false }) {
   return <span className="d5e-picture">{src ? <img src={src} alt="" decoding="async" {...(eager ? { fetchPriority: "high" } : { loading: "lazy" })} onError={event => { event.currentTarget.hidden = true; }} /> : null}</span>;
 }
 function Cards({ items, label, numbered = false }) {
   const List = numbered ? "ol" : "ul";
   return <List className="d5e-cards" aria-label={label}>{items.map((item, index) => <li key={item.id}><Link to={item.href} data-action-id="dimension.item" data-dimension-five-card={item.id}>
-    <Picture src={item.small} /><strong dir="auto">{numbered ? `${index + 1} · ` : ""}{item.title}</strong>{item.author ? <small dir="auto">{item.author}</small> : null}</Link></li>)}</List>;
+    <Picture src={item.small} /><strong dir={side(item.title)}>{numbered ? `${index + 1} · ` : ""}{item.title}</strong>{item.author ? <small dir="auto">{item.author}</small> : null}</Link></li>)}</List>;
 }
 
 function useVideos(load) {
@@ -91,7 +93,7 @@ export default function DimensionFiveEntrance({ load = fetchDimensionFiveVideos 
   const list = chapters ? stars : rest;
   return <section ref={root} className="d5e r29" aria-label="הכניסה למימד חמש" data-dimension-five-entrance={videos.ready ? "ready" : "loading"}>
     <div className="d5e-lead">{lead ? <Link to={lead.href} data-action-id="dimension.newest" data-dimension-five-card={lead.id}>
-      <Picture key={lead.id} src={lead.image} eager /><span className="d5e-words"><small>{room ? `החדש בחדר ${room.name}` : "הסרטון האחרון"}</small><strong dir="auto">{lead.title}</strong>{lead.author ? <em dir="auto">{lead.author}</em> : null}
+      <Picture key={lead.id} src={lead.image} eager /><span className="d5e-words"><small>{room ? `החדש בחדר ${room.name}` : "הסרטון האחרון"}</small><strong dir={side(lead.title)}>{lead.title}</strong>{lead.author ? <em dir="auto">{lead.author}</em> : null}
         <span className="r29-btn d5e-watch" aria-hidden="true"><Play /> לצפייה</span></span></Link>
       : !videos.ready ? <WaitingLine>הסרטון האחרון נטען…</WaitingLine>
       : videos.failed ? <p className="r29-status" role="alert">הסרטונים לא נטענו. <button type="button" className="r29-btn is-quiet" data-action-id="dimension.retry" onClick={videos.again}>לנסות שוב</button></p>

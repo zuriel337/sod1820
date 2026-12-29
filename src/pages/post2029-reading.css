@@ -1863,7 +1863,8 @@ html[data-theme-2029="parchment"] .sod29-reading-source [data-legacy-low~="parch
 .sod29-reading-source video:not([width]):not([height])[poster*="/video/"]{aspect-ratio:1/1;max-inline-size:min(100%,76svh)!important}
 
 /* The site's own marked addition to a Post (posts.ai_addition, postSystemAddition.js): apart from the source and its translation, open on the page, between two thin threads of gold. */
-.sod29-reading-source .post-system-addition{margin-block:34px;padding-block:22px;border-block:1px solid color-mix(in srgb,var(--s29-brand-gold) 58%,transparent)}
+.sod29-reading-source .post-system-addition::before,.sod29-reading-source .post-system-addition::after{content:"";display:block;block-size:1px;margin-block:18px 26px;background:linear-gradient(90deg,transparent,var(--s29-brand-gold) 22% 78%,transparent)}
+.sod29-reading-source .post-system-addition::after{margin-block:26px 18px}
 .sod29-reading-source .post-system-addition>:first-child{margin-block-start:0}
 .sod29-reading-source .post-system-addition>:last-child{margin-block-end:0}
 .sod29-reading-source .post-system-addition-name{font-size:15px;color:var(--s29-muted)}

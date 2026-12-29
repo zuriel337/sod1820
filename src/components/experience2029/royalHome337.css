@@ -383,6 +383,7 @@ html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=
  & .episode337{display:block;text-decoration:none}
  & .newest337{min-height:calc(min(100vw - 32px,560px)*.5625 + 98px)}
  & .gate337{min-height:268px}
+ & .gate337~.episodes337{justify-content:safe center}
  & .newest337 .episode337{display:grid;justify-items:center}
  & .newest337 .cover337{inline-size:min(100%,560px);aspect-ratio:16/9;background:none;&::after{box-shadow:none}}
  & .newest337 .episode337 strong{font-size:clamp(18px,4.6vw,24px);text-align:center;text-wrap:balance}

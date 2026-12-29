@@ -155,7 +155,7 @@ function shelf337({n,h,y,stars337,tab337,reload337,open,viewer,close,spec}){
   ]});
   return make(j===newest?'div':'li',{className:j===newest?'newest337':undefined,'data-story-index':item.guest337?undefined:j,children:many(Link,{className:'episode337',to:item.href,'data-dimension-five-card':item.id,
     onClick:external?undefined:event=>{if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey)open(event,j)},
-    children:[cover,make('strong',{dir:'auto',children:title}),make('small',{dir:'auto',children:item.author})]})},item.id);
+    children:[cover,make('strong',{dir:/[א-ת]/.test(title)?'rtl':'auto',children:title}),make('small',{dir:'auto',children:item.author})]})},item.id);
  };
  const lead=newest<0?null:episode(n.items[newest],newest);
  const episodes=n.items.map((item,j)=>j===newest?null:episode(item,j)).filter(Boolean);

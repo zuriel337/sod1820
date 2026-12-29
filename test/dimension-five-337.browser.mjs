@@ -45,6 +45,8 @@ test("the Home shelf: the newest video leads whole, the gate stands under it, an
     assert.equal(await shelf.locator(".newest337 strong").innerText(), "דלת אחת בגבעה"); assert.match(await shelf.locator(".newest337 .media337").innerText(), /וידאו/); assert.match(await shelf.locator(".newest337 small").innerText(), /guest-sample/);
     assert.equal((await shelf.locator(".d5g-door b").allInnerTexts()).join(""), "המשיח"); assert.equal(await page.locator(".d5g-film").count(), 0, "no control for a film that is not there");
     const cards = await shelf.locator(".episodes337 [data-dimension-five-card]").evaluateAll(nodes => nodes.map(node => node.dataset.dimensionFiveCard)); assert.ok(cards.length >= 2 && !cards.includes("920"));
+    const row = await shelf.locator(".episodes337").evaluate(node => { const all = [...node.children].map(child => child.getBoundingClientRect()), box = node.getBoundingClientRect(); return node.scrollWidth > node.clientWidth + 1 ? 0 : (box.right - all[0].right) - (all.at(-1).left - box.left); });
+    assert.ok(Math.abs(row) < 3, `the row leans ${row} to one side at ${look.width}`);
     const moved = await page.evaluate(() => window.moved.filter(([, names]) => names.some(name => /home-dimension-five|space337|newest337|gate337|episodes337|d5g/.test(name))).reduce((sum, [value]) => sum + value, 0));
     assert.ok(moved < 0.01, `the shelf moved ${moved} at ${look.width}`); assert.deepEqual(await fits(page), { over: 0, small: [] }); 
     const door = shelf.locator("[data-room=language]"); await centre(door); await page.waitForTimeout(700); const before = await topOf(door);
@@ -83,6 +85,7 @@ test("a Post: the marked addition once and in its place, the second video at its
   await site(async open => { for (const look of looks) {
     const { page, errors, close } = await open(`/post/${long.slug}`, look), addition = page.locator(".post-system-addition"), gate = page.locator("#dimension-five-gate");
     await addition.waitFor({ state: "attached", timeout: 45000 }); assert.equal(await addition.count(), 1); assert.match(await addition.innerText(), /תוספת המערכת/);
+    assert.ok((await addition.evaluate(node => ["::before", "::after"].map(part => parseFloat(getComputedStyle(node, part).height)))).every(height => height >= 1), "the lines that set the addition apart are drawn (with a heading in it, the page's own jewel stands first)");
     const order = await page.locator(".sod29-reading-source").first().innerText(); assert.ok(order.indexOf("פסקת תוספת לדוגמה") < order.indexOf("ראו גם")); assert.equal(order.split("פסקת תוספת לדוגמה").length, 2);
     for (let i = 0; i < 60 && !(await gate.count()); i += 1) { await page.mouse.wheel(0, 700); await page.waitForTimeout(120); }
     await gate.scrollIntoViewIfNeeded(); await page.waitForTimeout(900);
