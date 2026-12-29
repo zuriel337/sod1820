@@ -4,7 +4,7 @@
 // same path, read as stations. This file only translates between the two; it keeps no store, no room state and no copy.
 // The life journey is never read here: its steps are left out, and a list never shows it.
 import { normalizeResearchContext, normalizeResearchPathStep } from "../research/researchContext.js";
-import { contextFromResearchPathStep } from "../research/researchPathRuntime.js";
+import { contextFromResearchPathStep, isNumberTraceEnrichment } from "../research/researchPathRuntime.js";
 import { stationFindingId, stationMethodVersion, withMethodVersion } from "../research/stationFinding.js";
 import { PICK_SOURCES, cleanPickedFrom, hasLifeTrace } from "./journeyModel2029.js";
 
@@ -55,8 +55,11 @@ export function stationTrace(station) {
   };
 }
 
-// One station is one exact focus: the same number in another phrase, method, partner or cipher locus is another station.
-const FOCUS = ["expression", "method", "crossingPartner", "term", "skip", "start"];
+// One station is one exact focus: the same number in another phrase, method, partner or cipher locus is another station, and so is
+// another chosen version of the method or another chosen finding, exactly as the live path keeps them (sameResearchPathStep).
+// The version written beside the choice when a station is saved (stationFinding.js) is not a choice: the same place walked again,
+// after the method's version moved, is still one station and keeps the version it was saved with.
+const FOCUS = ["expression", "method", "methodVersion", "findingId", "crossingPartner", "term", "skip", "start"];
 const focusOf = (s) => FOCUS.map((k) => s?.selection?.[k] ?? null).join("\u001f");
 const sameStation = (a, b) => a.entity_type === b.entity_type && a.entity_ref === b.entity_ref && (a.locator || null) === (b.locator || null)
   && (a.href || null) === (b.href || null) && focusOf(a) === focusOf(b);
@@ -81,7 +84,8 @@ export async function saveJourneyFromContext(store, context, { pathId = null, ti
   if (!pathId) return store.create({ title: title || walked[0].label_key || "מסע", stations: walked });
   const latest = await store.latest(pathId);
   if (!latest?.ok) return latest || { ok: false, error: "not_found" };
-  const fresh = walked.filter((s) => !latest.steps.some((t) => sameStation(s, t)));
+  // A finding that arrived late for a choice already saved is not a new choice (isNumberTraceEnrichment).
+  const fresh = walked.filter((s) => !latest.steps.some((t) => sameStation(s, t) || isNumberTraceEnrichment(t, s)));
   if (!fresh.length) return { ...latest, unchanged: true };
   return store.save(pathId, { stations: [...latest.steps, ...fresh], expectedRevisionNo: latest.revision_no });
 }
