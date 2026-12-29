@@ -4,7 +4,7 @@
 
 **Status:** active staged program.
 
-> **יישוב מול החוזים העדכניים, 29.12.2026 (מוצג לאישור צוריאל).** במקום שבו הספר סותר את `els_research_layer_law` v9 גובר החוזה. Guided הוא פעולת גילוי מדורגת ולא מצב שלישי, ורמות 0–4 נשענות על מדרגות S0–S5 של החוזה. הטבלה המלאה: [ספר העבודה מול החוזים](../2029-implementation-dependency-plan-v1.md#workbook-reconciliation).
+> **יישוב מול החוזים העדכניים, 29.12.2026 (הוכרע בידי צוריאל, `e92ec519`).** במקום שבו הספר סותר את `els_research_layer_law` v9 גובר החוזה. Guided הוא פעולת גילוי מדורגת ולא מצב שלישי, ורמות 0–4 נשענות על מדרגות S0–S5 של החוזה. הטבלה המלאה: [ספר העבודה מול החוזים](../2029-implementation-dependency-plan-v1.md#workbook-reconciliation).
 
 **Central base:** `18848029f3a32cba1a45a3035344ed56eb01415b`.
 **First implementation base:** `d59a2ff8d5d094e8a80966af16f1c16093aa1caa`.
