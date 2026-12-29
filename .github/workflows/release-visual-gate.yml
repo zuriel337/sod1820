@@ -237,14 +237,16 @@ jobs:
               // the reality map in the same Home, no pinned lead, and the latest updates newest first with a dated, unclipped label on every row.
               const opening = home.locator('.entry337');
               await expect(opening).toBeVisible();
-              // The owner's order (24.12.2026): the search never opens the Home. It stands lower, after the reality stream and before the latest updates.
+              // The owner's order (24.12.2026): the search never opens the Home. It stands lower, after the reality stream.
               await expect(opening.getByRole('search')).toHaveCount(0);
               const seek = home.locator('#arrivals ~ .seek337');
               await expect(seek).toHaveCount(1);
               await seek.scrollIntoViewIfNeeded();
               await expect(seek.getByRole('search')).toBeVisible();
               await expect(seek.locator('form')).toHaveAttribute('action', '/2029/posts');
-              await expect(home.locator('.seek337 ~ * [data-home-top-updates="live"], .seek337 ~ [data-home-top-updates="live"]')).toHaveCount(1);
+              // The owner's order (28–29.12.2026): the latest updates are back at the top, right under the open rooms. Exactly one of them on the Home.
+              await expect(home.locator('.entry337 ~ .review337 > .announce337 ~ * [data-home-top-updates="live"], .entry337 ~ .review337 > .announce337 ~ [data-home-top-updates="live"]')).toHaveCount(1);
+              await expect(home.locator('[data-home-top-updates="live"]')).toHaveCount(1);
               const entrances = home.locator('[data-home-gates="start-language"]');
               await expect(entrances).toHaveCount(1);
               await expect(entrances.locator('a[href="/start"]')).toBeVisible();
@@ -259,25 +261,30 @@ jobs:
               await stream.scrollIntoViewIfNeeded();
               const updates = stream.locator('[data-home-update-item]');
               await expect(updates.first()).toBeVisible({ timeout: 30_000 });
-              // The short Home opens with three updates; the rest are one press away, in the same list.
+              // The thread opens with the newest Post, the newest unit, what was not read and one line for each other room; a line of several opens in its place, and the rest are one press away.
               await stream.getByRole('button', { name: 'פתח עוד', exact: true }).click();
+              for (let closed = stream.locator('[data-together] > button[aria-expanded="false"]'); await closed.count();) await closed.first().click();
               await expect.poll(() => updates.count(), { timeout: 10_000 }).toBeGreaterThanOrEqual(5);
               const rows = await updates.evaluateAll(nodes => nodes.map(node => {
                 const time = node.querySelector('time');
                 return { id: node.dataset.homeUpdateItem, lead: node.hasAttribute('data-home-update-lead'), at: Date.parse(time.dateTime), label: time.innerText,
+                  list: [...document.querySelectorAll('[data-home-top-updates="live"] ul')].indexOf(node.closest('ul')), rooms: Boolean(node.closest('ul')?.matches('.hs337-rooms')), unread: Boolean(node.closest('[data-unread]')),
                   fits: time.getBoundingClientRect().bottom <= node.getBoundingClientRect().bottom + 1 };
               }));
               for (const row of rows) {
                 expect(row.label).toMatch(/ה׳[א-ת״]+ · \d{2}\.\d{2}\.\d{4}/);
                 expect(row.fits).toBe(true);
               }
-              // The large first row is the newest Post or picture (a library arrival never takes its place); every row after it is in time order.
+              // The newest Post is first and is the only lead; nothing under "not read yet" is newer. Only the newest unit stands beside it outside the lists.
+              // Every list is in time order. The one line of each other room stands in the order of the rooms (ZURIEL 29.12.2026).
               const [first, ...rest] = rows;
               expect(first.lead).toBe(true);
+              expect(first.id).toMatch(/^post:/);
               expect(rest.some(row => row.lead)).toBe(false);
               for (const [index, row] of rest.entries()) {
-                if (index) expect(row.at).toBeLessThanOrEqual(rest[index - 1].at);
-                if (!row.id.startsWith('cipher:')) expect(row.at).toBeLessThanOrEqual(first.at);
+                if (index && row.list >= 0 && !row.rooms && row.list === rest[index - 1].list) expect(row.at).toBeLessThanOrEqual(rest[index - 1].at);
+                if (row.unread) expect(row.at).toBeLessThanOrEqual(first.at);
+                if (row.list < 0) expect(index, 'only the newest unit stands outside the lists').toBe(0);
               }
               await expect(home.locator('[data-now-pulse]')).toHaveCount(0);
               // Current Home contract (HomeComposition2029, ZURIEL 8.11.2026, PLAN37 HOME-03 addendum): the closed, illustration-only
