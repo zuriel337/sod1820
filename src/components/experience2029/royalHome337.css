@@ -568,3 +568,5 @@ html[data-home337] #root .sod29-root.royal-shell.surface-home .hl29 #arrivals .s
 #root .sod29-root.royal-shell .sod29-posts-library-hero{padding-block-start:clamp(16px,2vw,28px)}
 #root .sod29-root.royal-shell #community-new-chat{padding-block-start:4px}
 @media(min-width:1000px){#root .sod29-root.royal-shell .sod29-content>.og29-slot{margin-block-start:8px}}
+.notice337{min-height:760px}
+@media(min-width:700px){.notice337{min-height:560px}}

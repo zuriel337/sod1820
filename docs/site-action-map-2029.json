@@ -824,6 +824,19 @@
    "hook": "[data-action-id=\"footer.more\"]"
   },
   {
+   "id": "updates.join",
+   "shown": "הרשמה לעדכונים",
+   "name": "הרשמה לעדכונים",
+   "textKey": "action.updates.join",
+   "owner": "src/components/experience2029/JoinUpdates2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "page": "/",
+   "many": true,
+   "hook": "[data-action-id=\"updates.join\"]"
+  },
+  {
    "id": "library.collection",
    "shown": "פרסומי מחקר בצפנים",
    "name": "פרסומי מחקר בצפנים",
