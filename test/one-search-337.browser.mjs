@@ -103,7 +103,11 @@ for (const width of [390, 1440]) test(`${width}: the book stands on the Home aft
   await page.goto(fixture.origin + '/', { waitUntil: 'domcontentloaded' });
   const row = page.locator('#ahavat-torah'), below = () => page.locator('.seek337').evaluate((el) => Math.round(el.getBoundingClientRect().top + scrollY));
   await row.waitFor({ state: 'attached', timeout: 20000 }); await page.waitForTimeout(1500);
-  assert.deepEqual(asked, [], 'the first screen pays nothing for the book');
+  // ZURIEL 29.12.2026: a book that opened may stand in the latest updates with its cover. That one picture is all; the scene of the book is not asked for.
+  const scene = () => asked.filter((url) => !/\/cover-/.test(url));
+  assert.deepEqual(scene(), [], 'the first screen pays nothing for the scene of the book');
+  assert.ok(new Set(asked).size <= 1, `one cover at most: ${asked}`);
+  if (asked.length) assert.equal(await page.locator('[data-home-top-updates="live"] .is-book img').count(), 1, 'the cover is asked for only by the updates that show it');
   assert.ok(await page.evaluate(() => ['#arrivals', '#ahavat-torah', '.seek337'].map((s) => document.querySelector(s).getBoundingClientRect().top).every((top, i, all) => !i || top > all[i - 1])), 'stream, book, search');
   const top = () => row.evaluate((el) => Math.round(el.getBoundingClientRect().top + scrollY)), first = await top();
   await page.locator('#arrivals').scrollIntoViewIfNeeded(); await page.locator('#reality-stream .r29-picture').first().waitFor({ timeout: 20000 }); await page.waitForTimeout(800);
@@ -111,7 +115,7 @@ for (const width of [390, 1440]) test(`${width}: the book stands on the Home aft
   await row.evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY - innerHeight - 340)); await page.waitForTimeout(300);
   const held = await below(); await row.scrollIntoViewIfNeeded();
   await row.locator('h2').waitFor({ timeout: 20000 });
-  assert.ok(asked.length > 0);
+  assert.ok(scene().length > 0);
   assert.ok(Math.abs(await below() - held) <= 2, `the search below keeps its place: ${held} → ${await below()}`);
   const box = await row.locator('.hbp').boundingBox(); assert.ok(box.x >= 0 && box.x + box.width <= width, JSON.stringify(box));
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);

@@ -124,7 +124,7 @@ function News({ models: every, pictures, loading: reading, leadMedia, userId, hi
     {x === offer ? <div className="hs337-follow"><Suspense fallback={null}><KnowledgeFollow topic={`number:${x.proof.n}`} name={`המספר ${x.proof.n}`} /></Suspense></div> : null}
   </div>;
   const lines = list => list.map(line => line.items.length === 1 ? <Row key={line.kind} x={line.items[0]} updates={updates} /> : <Together key={line.kind} line={line} updates={updates} />);
-  return <section className="hs337" aria-labelledby="hs337-title" aria-busy={loading} data-home-top-updates="live" data-news={news?.mode}>
+  return <section className="hs337" aria-labelledby="hs337-title" aria-busy={loading} data-home-top-updates="live" data-living-front="true" data-news={news?.mode}>
     <h2 id="hs337-title">עדכונים אחרונים</h2>
     {loading ? <WaitingLine className="hs337-said">בודק מה התחדש מאז הביקור האחרון…</WaitingLine>
       : <p className="hs337-said" role="status">{failed ? every.length ? "חלק מהעדכונים לא נטענו כרגע." : "העדכונים לא נטענו כרגע." : lead ? <Said news={news} /> : "אין כרגע עדכונים זמינים."}</p>}
