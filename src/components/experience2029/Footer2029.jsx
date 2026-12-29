@@ -217,7 +217,7 @@ function FooterLink({ item, state }) {
 // Joining the community group is a real entry point of the system (carried over from the Legacy footer), not a
 // "tracking" feature; the join counter stays an internal measurement and never drives the label.
 function WhatsappJoin({ item }) {
-  return <a className="f29-join" href={item.href} target="_blank" rel="noopener noreferrer"
+  return <a className="r29-btn is-quiet f29-join" href={item.href} target="_blank" rel="noopener noreferrer"
     onClick={() => trackWhatsappJoin("footer")}>
     <SocialMark item={item} /> עדכונים בוואטסאפ<span className="f29-sr"> — הצטרפות לקבוצה (נפתח בלשונית חדשה)</span>
   </a>;

@@ -126,7 +126,7 @@ test("the updates row is one small line of the same structure on every page: Wha
   const row = (path) => /<section class="f29-updates"[\s\S]*?<\/section>/.exec(render(footer, path))?.[0];
   const first = row("/2029/posts");
   assert.match(first, /data-newsletter-signup="existing" data-variant="compact"/);
-  assert.match(first, /<a class="f29-join" href="https:\/\/chat\.whatsapp\.com\/FaI8Nq95NMrCvZheSrW6Ql" target="_blank" rel="noopener noreferrer">/);
+  assert.match(first, /<a class="r29-btn is-quiet f29-join" href="https:\/\/chat\.whatsapp\.com\/FaI8Nq95NMrCvZheSrW6Ql" target="_blank" rel="noopener noreferrer">/);
   assert.match(first, /עדכונים בוואטסאפ/);
   for (const path of ["/", "/2029", "/post/universe-size", "/number/358", "/heichal", "/2029/me/research"]) assert.equal(row(path), first, path);
   // In the component itself: what the footer adds (WhatsApp) stands before the mail control, in one row, with no heading over it.
