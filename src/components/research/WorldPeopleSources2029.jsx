@@ -92,6 +92,8 @@ function DocumentedTreeRelations({ target }) {
   </div>;
 }
 
+const WorldHierarchyPreview2029 = React.lazy(() => import("./WorldHierarchyPreview2029.jsx"));
+
 export default function WorldPeopleSources2029(props) {
   const { search, hash } = useLocation();
   const params = new URLSearchParams(search);
@@ -105,6 +107,14 @@ export default function WorldPeopleSources2029(props) {
     return <React.Suspense fallback={<WaitingLine data-world-return-pending>פותח את הכרטיס בספריית צבי…</WaitingLine>}>
       <ZviGroupTimeline2029 />
       <Link className="sod29-action" to="/world?view=sources&source=tzvi-opoc#world-contributor-material">לכל ספריית צבי</Link>
+    </React.Suspense>;
+  }
+  // Only explicit comparison URLs on the World review branch. Never take a reader's deep link.
+  if (params.get("view") === "sources" && ["branches", "story", "lens"].includes(params.get("order"))
+    && !params.has("source") && !props.focusedSourceRef && (!hash || hash === "#world-order")
+    && [...params.keys()].every(key => ["view", "order", "path", "item", "writer", "page"].includes(key))) {
+    return <React.Suspense fallback={<WaitingLine data-world-return-pending>פותח את ענפי העולם…</WaitingLine>}>
+      <WorldHierarchyPreview2029 {...props} />
     </React.Suspense>;
   }
   return <WorldPeopleSourcesIndex {...props} />;

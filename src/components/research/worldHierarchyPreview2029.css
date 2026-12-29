@@ -1,0 +1,157 @@
+/* Comparison only. The existing sapphire medallions, type and light follow the Palace theme. */
+.wo29.tr29 {
+  --wo-rule: url("/royal337/art/essence/rule-azure-700.webp");
+  --wo-hair: color-mix(in oklab, var(--r29-gold) 42%, transparent);
+  --wo-link: color-mix(in oklab, var(--r29-gold-ink) 60%, var(--s29-ink));
+  margin: 0 auto 44px;
+  padding: 6px clamp(4px, 2vw, 24px) 24px;
+  max-width: 940px;
+  min-height: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+  font: 400 1rem/1.45 var(--s29-font-ui);
+  scroll-margin-top: calc(var(--s29-header-height, 64px) + 6px);
+}
+.wo29[data-order="story"] { --wo-rule: url("/royal337/art/essence/rule-ruby-700.webp"); }
+.wo29[data-order="lens"] { --wo-rule: url("/royal337/art/essence/rule-amethyst-700.webp"); }
+.wo29.tr29::before, .wo29.tr29::after { inset-inline: 0; pointer-events: none; }
+.wo29.tr29 a {
+  color: var(--wo-link);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  scroll-margin-block: 96px;
+  font-weight: 600;
+  text-underline-offset: .35em;
+}
+.wo29.tr29 :focus-visible { outline-offset: 2px; outline: 3px solid var(--s29-ink); }
+.wo29 .wo29-switch {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 580px;
+  margin-inline: auto;
+  border-bottom: 1px solid var(--wo-hair);
+}
+.wo29 .wo29-switch a {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 2px;
+  padding: 4px 0 10px;
+  color: var(--s29-ink);
+  font-size: clamp(.875rem, 2.6vw, 1rem);
+  line-height: 1.3;
+  align-items: start;
+}
+.wo29 .wo29-switch a span { color: var(--wo-link); font-size: 1.1rem; }
+.wo29 .wo29-switch a[aria-current] { box-shadow: inset 0 -3px var(--r29-gold); font-weight: 800; }
+.wo29 .wo29-switch a[aria-current] span { font-weight: 800; }
+.wo29 header { margin: clamp(16px, 3vw, 30px) auto 8px; }
+.wo29 header h2 {
+  margin: 0;
+  color: var(--s29-ink);
+  font: 750 clamp(1.75rem, 4vw, 2.7rem)/1.22 var(--s29-font-ui);
+}
+.wo29 header::after, .wo29 .wo29-subtitle::before {
+  display: block;
+  content: "";
+  background: var(--wo-rule) center/contain no-repeat;
+  height: 24px;
+  margin: 6px auto;
+  width: min(94%, 410px);
+}
+.wo29 .wo29-branches {
+  position: relative;
+  margin: 0 auto 12px;
+  display: grid;
+  max-width: 620px;
+  text-align: start;
+  --wo-diameter: clamp(46px, 6vw, 60px);
+}
+.wo29 .wo29-branches::before {
+  position: absolute;
+  content: "";
+  inset-block: 9%;
+  inset-inline-start: calc(var(--wo-diameter) / 2 + 4px);
+  width: 1px;
+  background: var(--wo-hair);
+}
+.wo29 .wo29-branches a {
+  display: grid;
+  gap: clamp(10px, 3vw, 24px);
+  grid-template-columns: auto 1fr auto;
+  padding: clamp(11px, 1.45vw, 17px) 4px;
+  text-decoration: none;
+  min-width: 0;
+}
+.wo29 .wo29-branches a:is(:hover, :focus-visible, [aria-current]) strong { text-decoration: underline; }
+.wo29 .wo29-branches .r29-medal { --r29-medal: var(--wo-diameter); }
+.wo29 .wo29-branches strong { display: block; font-size: clamp(1.1rem, 2.4vw, 1.48rem); color: var(--s29-ink); }
+.wo29 .wo29-branches small { display: block; font-size: clamp(.88rem, 1.5vw, 1rem); font-weight: 400; }
+.wo29 .wo29-branches a > :last-child { font-size: 1.35rem; }
+.wo29 .wo29-line, .wo29 .wo29-people nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 clamp(14px, 2vw, 24px);
+}
+.wo29 .wo29-line { max-width: 650px; margin: 0 auto; }
+.wo29 .wo29-reading { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.wo29 .wo29-main { align-self: end; }
+.wo29 .wo29-main h3, .wo29 .wo29-subtitle {
+  margin: 8px 0 4px;
+  font: 700 clamp(1.3rem, 2.6vw, 1.85rem)/1.35 var(--s29-font-ui);
+}
+.wo29 .wo29-main .wo29-original { display: flex; margin: 0 auto; width: 100%; }
+.wo29 .wo29-original img { display: block; width: 100%; height: clamp(210px, min(82vw, 36svh), 350px); object-fit: contain; }
+.wo29 .wo29-main time { display: block; font-size: .94rem; }
+.wo29 .wo29-main .wo29-primary { display: flex; margin: 2px auto; width: fit-content; font-size: 1.13rem; }
+.wo29 .wo29-number.r29-medal {
+  --r29-medal: clamp(112px, 15vw, 160px);
+  margin: 12px auto 22px;
+  font-size: clamp(1.5rem, 3.4vw, 2.2rem);
+}
+.wo29 .wo29-values .wo29-line { font-size: .96rem; }
+.wo29 .wo29-choices { display: grid; align-content: center; text-align: start; }
+.wo29 .wo29-choices > strong { margin-bottom: 8px; }
+.wo29 .wo29-choices a:has(bdi) {
+  display: grid;
+  grid-template-columns: minmax(3rem, auto) 1fr;
+  min-height: 54px;
+  gap: 12px;
+  padding: 7px 0;
+  border-top: 1px solid var(--wo-hair);
+}
+.wo29 .wo29-choices a span { color: var(--s29-ink); }
+.wo29 .wo29-choices a[aria-current] { font-weight: 800; text-decoration: underline; }
+.wo29 :is(.wo29-list, .wo29-people) {
+  display: grid;
+  list-style: none;
+  max-width: 720px;
+  margin: 16px auto;
+  padding: 0;
+  text-align: start;
+}
+.wo29 :is(.wo29-list, .wo29-people) li { border-top: 1px solid var(--wo-hair); padding: 10px 0; }
+.wo29 .wo29-list a { display: grid; gap: 4px; justify-content: start; width: 100%; }
+.wo29 .wo29-list strong, .wo29 .wo29-people strong { font-size: 1.13rem; color: var(--s29-ink); }
+.wo29 .wo29-people li > span { display: block; }
+.wo29 .wo29-people nav { justify-content: flex-start; }
+.wo29 .wo29-search { display: flex; gap: 10px; justify-content: center; margin: 12px auto; }
+.wo29 .wo29-search input { min-width: 0; max-width: 340px; min-height: 44px; font-size: 1rem; }
+.wo29 .wo29-search { align-items: center; flex-wrap: wrap; }
+.wo29 header h2[tabindex="-1"]:focus { outline: none; }
+@media (min-width: 780px) {
+  .wo29 .wo29-reading { grid-template-columns: 1.4fr 1fr; column-gap: clamp(28px, 5vw, 54px); }
+  .wo29 .wo29-choices a:has(bdi) { min-height: 60px; }
+  .wo29 .wo29-subtitle { margin-top: 32px; }
+  .wo29 .wo29-choices { grid-area: 1 / 2 / 3 / 3; }
+  .wo29 .wo29-values { align-self: start; }
+  .wo29 .wo29-people { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
+}
+@media (forced-colors: active) {
+  .wo29 .wo29-switch a[aria-current] { text-decoration: underline; }
+  .wo29 .r29-medal::before { background: none; }
+}
