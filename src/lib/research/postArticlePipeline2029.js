@@ -14,7 +14,8 @@ const videoPlaces = html => html.replace(/<section(?![^>]*\sid=)(?=[^>]*\sdata-v
 // systemAddition: posts.ai_addition, shown once and apart from the source when it is a marked section (postSystemAddition.js).
 // videoPosters: { [authored <video> src]: image } of this Post (postVideoFacts2029.json), the same on the page and in the first document.
 export function postArticleSourceHtml2029(projectedContent, { postId = null, voice = "unspecified", annotate = true, cover = "", facts = null, videoPosters = null, systemAddition = "" } = {}) {
-  const hardened = hardenPassiveMediaHtml(postReadingHtml2029(videoPlaces(withPostSystemAddition(projectedContent, systemAddition)), { videoPosters }));
+  projectedContent = videoPlaces(withPostSystemAddition(projectedContent, systemAddition));
+  const hardened = hardenPassiveMediaHtml(postReadingHtml2029(projectedContent || "", { videoPosters }));
   return postArticleImages2029(annotate ? annotatePostSource(hardened, { postId, voice }) : hardened, { cover, facts });
 }
 
