@@ -14,6 +14,8 @@ import { Msg6, ThreadHead6 } from "./RoyalT6Parts2029.jsx";
 import Menu6 from "./RoyalT6Menu2029.jsx";
 import Thread6 from "./RoyalT6Thread2029.jsx";
 import { Reply6Context, ReplyHost6 } from "./RoyalT6Reply2029.jsx";
+import { SPACES, DEFAULT_SPACE, SPACE_PARAM, isSpace, filterUnits, countBySpace, spaceHref } from "../../lib/community/communitySpaces.js";
+import { SPACES_ON } from "../../lib/community/communitySpacesOpen.js";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { communityActionsLocked } from "../../lib/publicLaunch2029.js";
 import { publishCommunityMessage } from "../../lib/community/communityArchive.js";
@@ -34,6 +36,7 @@ function Loading6() {
   return <p className="t6-loading" role="status" aria-live="polite">קוראים את השיחות מהקהילה, מהמיילים ומהקבוצות · {sec} שנ׳</p>;
 }
 
+const SPACE_TITLES = Object.freeze({ chat: "שיחות הקהילה", discussions: "דיונים מכל האתר", groups: "קבוצות וערוצים", discoveries: "גילויים" });
 const anchorOf = id => "t6-u-" + String(id).replace(/[^\w-]/g, "_");
 
 function Unit({ unit, mode, onOpen, onNumber, findings }) {   // findings: { numbersOf, Line } (the review tour) or null (live)
@@ -76,6 +79,10 @@ export default function Front6({ messages, status = "ready", hasMore = false, on
   };
 
   const units = useMemo(() => buildUnits(showSite ? messages : messages.filter(m => m.kind !== "site")), [messages, showSite]);
+  // The inner space of the one community (closed until the community is opened): a view over the same units, decided by where each thread comes from.
+  const space = SPACES_ON && isSpace(params.get(SPACE_PARAM)) ? params.get(SPACE_PARAM) : DEFAULT_SPACE;
+  const spaceCounts = useMemo(() => countBySpace(units), [units]);
+  const spaceUnits = useMemo(() => (SPACES_ON ? filterUnits(units, space) : units), [units, space]);
   const writers = useMemo(() => writersOf6(units), [units]);
   // The marks of the two areas: what came in since the reader last looked. The seen times live in this device's storage; the first visit marks nothing.
   const visible = useMemo(() => (showSite ? messages : messages.filter(m => m.kind !== "site")), [messages, showSite]);
@@ -93,7 +100,7 @@ export default function Front6({ messages, status = "ready", hasMore = false, on
     return () => { document.removeEventListener("visibilitychange", hide); window.removeEventListener("pagehide", keep); keep(); };
   }, []);
   const whoSlug = who ? writers.find(w => w.name === who)?.slug || null : null;
-  const list = useMemo(() => (who ? units.filter(u => u.msgs.some(x => x.msg.writer === who)) : units), [units, who]);
+  const list = useMemo(() => (who ? spaceUnits.filter(u => u.msgs.some(x => x.msg.writer === who)) : spaceUnits), [spaceUnits, who]);
   const days = useMemo(() => byDay6(list.slice(0, shown), dayKey), [list, shown]);
   const threadId = params.get("thread");
   const open = useMemo(() => (threadId ? units.find(u => u.id === threadId) || null : null), [units, threadId]);
@@ -151,13 +158,21 @@ export default function Front6({ messages, status = "ready", hasMore = false, on
     <header className="t6-masthead">
       <span className="rt-gleam" aria-hidden="true" />
       <p className="rt-seal"><span aria-hidden="true">◆</span> קהילת הרמז <span aria-hidden="true">◆</span></p>
-      <h1>{room === "square" || room === "researcher" ? "כיכר החוקרים" : room === "depth" ? "העמקה במחקר" : "הגילויים של כולנו"}</h1>
+      <h1>{room === "square" || room === "researcher" ? "כיכר החוקרים" : room === "depth" ? "העמקה במחקר" : SPACES_ON && space !== DEFAULT_SPACE ? SPACE_TITLES[space] : "הגילויים של כולנו"}</h1>
     </header>
     <div className="t6-bar">
       {rooms && <nav className="rt-chapters t4-rooms" aria-label="חדרים">
         {ROOMS6.map(([id, label]) => <button key={id} type="button" aria-current={id === room || (id === "square" && room === "researcher") ? "true" : undefined} onClick={() => setRoom(id)}>{label}</button>)}
       </nav>}
-      {classic && <Menu6 marks={marks} onChat={() => { leave(); looked(["chat"]); }} onRemez={() => { looked(["remez"]); window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }} />}
+      {SPACES_ON && room === "front" && <nav className="t6-spaces" aria-label="מרחבי הקהילה">
+        <div className="t6-spaces-row" role="group">
+          {SPACES.map(sp => <button key={sp.id} type="button" className="r29-chip" data-action-id="talk.space" data-space={sp.id} aria-pressed={sp.id === space} title={sp.hint}
+            onClick={() => { const next = spaceHref(params.toString(), sp.id); setParams(new URLSearchParams(next), { replace: false, preventScrollReset: true }); }}>{sp.name}<small>{spaceCounts[sp.id]}{hasMore ? "+" : ""}</small></button>)}
+          <Link className="r29-chip t6-classic" data-action-id="talk.classic" to="/community" onClick={leave} title="חיפוש, לייקים ועמודי כותבים">לצ׳אט הוותיק</Link>
+        </div>
+        <p className="t6-spaces-hint" role="status">{SPACES.find(sp => sp.id === space).hint}</p>
+      </nav>}
+      {classic && !SPACES_ON && <Menu6 marks={marks} onChat={() => { leave(); looked(["chat"]); }} onRemez={() => { looked(["remez"]); window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }} />}
       {room === "front" && <div className="t6-mode" role="group" aria-label="צורת תצוגה" data-on={mode}>
         <i aria-hidden="true" />
         {MODES6.map(m => <button key={m.id} type="button" className="r29-btn" aria-pressed={m.id === mode} onClick={() => patch(n => n.set("mode", m.id))}>{m.label}</button>)}
