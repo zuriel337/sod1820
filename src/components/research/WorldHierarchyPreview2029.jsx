@@ -19,6 +19,7 @@ import "../experience2029/royal2029.css";
 import "./realityTreasury2029.css";
 import "./worldHierarchyPreview2029.css";
 
+const DiscoveryReading = React.lazy(() => import("./WorldDiscoveryReading2029.jsx"));
 const topicHref = topic => "/topic/" + encodeURIComponent(topic.slug);
 const docHref = doc => "/reality#doc=" + encodeURIComponent(doc.id);
 const documentTitle = doc => doc.name?.trim() || doc.description?.replace(/<[^>]*>/g, " ").trim().split("\n")[0] || "תיעוד מהזרם";
@@ -87,6 +88,7 @@ function Researchers({ index, loading, error, params, order }) {
             <strong>{person.displayName}</strong>
             <span>{person.role}</span>
             <nav aria-label={"קריאה אצל " + person.displayName}>
+              <Door to={here("branches", { path: "people", item: person.slug })}>גילויים ומקורות</Door>
               <Door to={(guided ? researcherGuideHref : person.href) + back}>{guided ? "לאוצר המחקר" : "לדף החוקר"}</Door>
               <Door to={contributorSourceLibraryHref(person.slug)}>למקורות</Door>
               {guided && <Door to={researcherGuideHref + back + "#guide-methods"}>לשיטות המחקר</Door>}
@@ -231,7 +233,9 @@ export function WorldOrder({ realm, index, loading, error }) {
   const root = !path && order === "branches";
   const record = params.get("record");
   const parentPath = (order === "story" || record !== null) ? "sources" : "topics";
-  const title = path?.[1] || (root ? "ענפי הידע" : order === "story" ? "מהמציאות למחקר"
+  const selection = order === "branches" && path?.[0] === "people" ? params.get("item")?.split("~") : null;
+  const author = selection && index?.people?.find(person => person.slug === selection[0]);
+  const title = author ? (author.slug === "tzvi-opoc" ? "אוצר צבי" : "אוצר " + author.displayName) : path?.[1] || (root ? "ענפי הידע" : order === "story" ? "מהמציאות למחקר"
     : record !== null ? "מחקר מתוך התיעוד" : "מהנושא אל המספר");
   const busy = realm === null || (path?.[0] === "people" && loading && !index);
   useEffect(() => {
@@ -251,6 +255,7 @@ export function WorldOrder({ realm, index, loading, error }) {
     data-world-return-anchor="" data-world-return-pending={busy || undefined} dir="rtl" aria-label={title}>
     {!root && <nav className="wo29-trail" aria-label="מיקום בענפי העולם">
       <Link to={here("branches")}>ענפי הידע</Link>
+      {author && <><span aria-hidden="true">←</span><Link to={here("branches", { path:"people" })}>חוקרים וכותבים</Link></>}
       {!path && <><span aria-hidden="true">←</span>
         <Link to={here("branches", { path: parentPath })}>{paths.find(([key]) => key === parentPath)[1]}</Link></>}
     </nav>}
@@ -259,7 +264,9 @@ export function WorldOrder({ realm, index, loading, error }) {
       <Branches realm={realm} index={index} />
       <Highlights realm={realm} />
     </div> : <>
-      {path ? <Branch path={path[0]} loading={loading} error={error} index={index} realm={realm} params={params} order="branches" />
+      {author ? <React.Suspense fallback={<WaitingLine>פותח את אוצר המחקר…</WaitingLine>}>
+        <DiscoveryReading key={author.id} author={author} stamp={selection[1]} params={params} />
+      </React.Suspense> : selection && loading ? <WaitingLine>מזהה את החוקר…</WaitingLine> : path ? <Branch path={path[0]} loading={loading} error={error} index={index} realm={realm} params={params} order="branches" />
         : <Reading realm={realm} order={order} item={params.get("item")} record={record} />}
       <nav className="wo29-crossing wo29-line" aria-label="מעבר בין ענפי הידע">
         {paths.map(([key, name]) => <Link key={key} to={here("branches", { path: key })}
