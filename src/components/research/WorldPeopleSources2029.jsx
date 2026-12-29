@@ -94,6 +94,18 @@ function DocumentedTreeRelations({ target }) {
 
 const WorldHierarchyPreview2029 = React.lazy(() => import("./WorldHierarchyPreview2029.jsx"));
 
+// The original comparison URLs remain bookmarks. No other source, filter,
+// message or return anchor may be displaced by the interior reading.
+export function isWorldInterior2029(params, hash) {
+  const order = params.get("order");
+  return params.get("view") === "sources" && (!hash || hash === "#world-order")
+    && ["branches", "story", "lens"].includes(order)
+    && !params.has("source") && (!params.has("record") || (order === "lens" && !params.has("item")))
+    && [...params.keys()].every(key =>
+      ["view", "order", "path", "item", "writer", "page", "record"].includes(key)
+      && params.getAll(key).length === 1);
+}
+
 export default function WorldPeopleSources2029(props) {
   const { search, hash } = useLocation();
   const params = new URLSearchParams(search);
@@ -109,10 +121,7 @@ export default function WorldPeopleSources2029(props) {
       <Link className="sod29-action" to="/world?view=sources&source=tzvi-opoc#world-contributor-material">לכל ספריית צבי</Link>
     </React.Suspense>;
   }
-  // Only explicit comparison URLs on the World review branch. Never take a reader's deep link.
-  if (params.get("view") === "sources" && ["branches", "story", "lens"].includes(params.get("order"))
-    && !params.has("source") && !props.focusedSourceRef && (!hash || hash === "#world-order")
-    && [...params.keys()].every(key => ["view", "order", "path", "item", "writer", "page"].includes(key))) {
+  if (!props.focusedSourceRef && isWorldInterior2029(params, hash)) {
     return <React.Suspense fallback={<WaitingLine data-world-return-pending>פותח את ענפי העולם…</WaitingLine>}>
       <WorldHierarchyPreview2029 {...props} />
     </React.Suspense>;

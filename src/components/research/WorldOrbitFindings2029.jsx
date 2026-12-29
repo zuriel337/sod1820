@@ -153,7 +153,16 @@ export default function WorldOrbitFindings2029({ children, showFindings, onSearc
     row?.focus({ preventScroll: true });
   }, [posts, postFindings, location.hash]);
 
-  if (!showFindings) return children;
+  // Leave the approved World front, room tree and reality stream untouched.
+  // The index inside the other rooms also leads into the integrated hierarchy.
+  const entrance = <Link className="sod29-action" to="/world?view=sources&order=branches#world-order">ענפי הידע</Link>;
+  const view = params.get("view");
+  if (!showFindings) {
+    const inside = [WORLD_LANDING_VIEW.CONNECTIONS, WORLD_LANDING_VIEW.FINDINGS, WORLD_LANDING_VIEW.SOURCES,
+      WORLD_LANDING_VIEW.EXPLORE, WORLD_LANDING_VIEW.JOURNEY, WORLD_LANDING_VIEW.LIVE].includes(view);
+    if (!inside || (view === WORLD_LANDING_VIEW.SOURCES && params.has("order"))) return children;
+    return <>{children}<div className="sod29-world-reading-tools">{entrance}</div></>;
+  }
   const anchor = anchorFor(chosen.id);
   const sliceReturn = `/world?${paneSearch(kind || (related ? "related" : posts ? "posts" : null))}#${anchor}`;
   const sourceRef = `channel_updates:${chosen.sourceId}`;
@@ -190,6 +199,7 @@ export default function WorldOrbitFindings2029({ children, showFindings, onSearc
     <NumberMaterialOrbit2029 value={chosen.value} active={kind} data={material?.data} featured onKindSelect={selectPane}
       returnToNumber={`/number/${chosen.value}#number-world-public`} orbit={chosen.id} />
     <div className="sod29-orbit-index-actions">
+      {["series", "topics", "numbers", "journeys", "community"].includes(params.get("room")) && entrance}
       <button type="button" className="sod29-action" aria-expanded={searchOpen}
         aria-controls="world-orbit-menu" onClick={onSearch}>חיפוש ואינדקס בעולם</button>
       <button type="button" className="sod29-action" aria-expanded={posts} aria-controls="world-orbit-results" onClick={() => selectPane(posts ? null : "posts")}>ממצאים מעובדים מפוסטים</button>

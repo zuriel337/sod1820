@@ -1,3 +1,4 @@
+import { isWorldInterior2029 } from "./WorldPeopleSources2029.jsx";
 import WorldFilterGroup2029 from "./WorldFilterGroup2029.jsx";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -33,7 +34,15 @@ function mergeById(previous, next, idOf) {
   return [...unique.values()];
 }
 
-export default function WorldPublicSourceSubjects2029({ peopleIndex = null, filterTarget }) {
+export default function WorldPublicSourceSubjects2029(props) {
+  const { search, hash } = useLocation();
+  // Keep the full index at its original address. Mounting it below every
+  // branch would also start a second set of reads when the reader scrolls.
+  if (isWorldInterior2029(new URLSearchParams(search), hash)) return null;
+  return <SourceSubjectIndex {...props} />;
+}
+
+function SourceSubjectIndex({ peopleIndex = null, filterTarget }) {
   const anchor = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
