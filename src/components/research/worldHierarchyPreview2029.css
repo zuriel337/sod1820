@@ -155,3 +155,10 @@
   .wo29 .wo29-switch a[aria-current] { text-decoration: underline; }
   .wo29 .r29-medal::before { background: none; }
 }
+@media (max-width: 360px) {
+  /* On a narrow phone the source and numeric search need a clear break. */
+  .wo29[data-order="story"] .wo29-values {
+    padding-block-start: 1.2rem;
+    border-top: 1px solid var(--wo-hair);
+  }
+}
