@@ -20,6 +20,9 @@
 .g29-exhibit:target{border-color:var(--s29-accent-text);box-shadow:0 0 0 2px color-mix(in srgb,var(--s29-accent) 15%,transparent)}
 .g29-canvas{display:grid;place-items:center;min-height:44px;padding:9px;text-decoration:none;border:1px solid color-mix(in srgb,var(--g29-warm) 40%,var(--s29-line));border-radius:12px;background:color-mix(in srgb,var(--g29-warm) 5%,var(--s29-panel));box-shadow:0 12px 32px color-mix(in srgb,var(--s29-ink) 6%,transparent);cursor:zoom-in}
 .g29-canvas .sod29-canonical-media-image.is-primary{max-height:min(82svh,900px);border-radius:0;background:transparent}
+/* Reserve space only until the reader knows the dimensions. Its primary rule
+   sets auto!important. Keep auto first so the real ratio always wins on decode. */
+.g29-canvas .sod29-canonical-media-image.is-primary { aspect-ratio:auto 5/6!important; }
 /* Keep the original link and its date together, with a separate line below the scan. */
 .g29-image-surface{display:flex;flex-direction:column;align-items:center;width:100%;min-width:0;min-height:44px}
 .g29-image-date{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 6px;width:100%;padding-top:6px;color:var(--s29-muted);font:var(--s29-type-micro,14px)/1.5 var(--s29-font-ui);pointer-events:none}

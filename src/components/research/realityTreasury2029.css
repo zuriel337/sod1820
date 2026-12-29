@@ -314,5 +314,5 @@ html[data-experience-2029="observatory"] :is(.tr29,.r29-sheet[data-sheet="treasu
   .tr29-stage { --tr29-frame:8px; gap:10px; }
   .tr29-stage .tr29-study { gap:8px; }
   .tr29-stage .tr29-title + .tp29-when { padding-inline:0; }
-  .tr29-eye > a.tr29-picture img { width:100%; height:auto; max-height:none; }
+  .tr29-eye > a.tr29-picture img { width:100%; height:auto; aspect-ratio:auto 5/6; max-height:none; }
 }

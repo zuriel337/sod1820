@@ -41,6 +41,13 @@ test("a tall image keeps its first and last lines clear of dates and the river t
         <a class="tr29-doc-open">${image}</a><a class="tr29-doc-open">${image}</a>
       </div></div></html>`);
     await page.evaluate(() => Promise.all([...document.images].map(i => i.decode())));
+    // Before decode, reserve a block for the image. The tall source below must
+    // still take its own ratio once it is available.
+    await page.setViewportSize({width:390,height:844});
+    for (const sel of [".g29-canvas img", ".tr29-picture img"]) {
+      const ratio = await page.locator(sel).evaluate(img => getComputedStyle(img).aspectRatio);
+      assert.match(ratio, /^auto [0-9.]+ \/ [0-9.]+$/);
+    }
     for (const width of [320, 390, 740, 1366]) {
       await page.setViewportSize({width, height:width === 740 ? 360 : 844});
       const rect = selector => page.locator(selector).first().boundingBox();
