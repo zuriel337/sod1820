@@ -4,11 +4,13 @@
 // Anything else kept in that column (an internal note, unmarked HTML) stays unseen. The stored Post is never changed or copied into its body.
 const MARKED = /^\s*<section\b[^>]*\bdata-origin="(system-(?:interpretation|editorial|verification))"[^>]*>([\s\S]*)<\/section>\s*$/i;
 const NAMED = /^\s*(?:<[^>]+>\s*)*(?:הערת|תוספת) המערכת/;
+// Words of our own approval process ("כפופים למקור ולאישור") are not for a reader: such an addition stays unseen until its text is rewritten.
+const INTERNAL = /(?:^|[^א-ת])ו?ל(?:ה)?אישור(?:[^א-ת]|$)/;
 const ONWARD = /<h([2-4])\b[^>]*>\s*(?:<[^>]+>\s*)*(?:ראו גם|להמשך הקריאה)(?:\s|:|<)/gi;
 
 export function postSystemAdditionHtml(value) {
   const found = MARKED.exec(String(value || ""));
-  if (!found || /<\/?section\b/i.test(found[2]) || !found[2].replace(/<[^>]+>/g, "").trim()) return "";
+  if (!found || /<\/?section\b/i.test(found[2]) || !found[2].replace(/<[^>]+>/g, "").trim() || INTERNAL.test(found[2].replace(/<[^>]+>/g, " "))) return "";
   const origin = found[1].toLowerCase();
   return `<section dir="rtl" class="post-system-addition" data-origin="${origin}">${NAMED.test(found[2]) ? "" : '<p class="post-system-addition-name">תוספת המערכת</p>'}${found[2]}</section>`;
 }

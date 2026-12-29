@@ -37,6 +37,12 @@ test("an addition that names itself is not named again, and anything unmarked st
   }
 });
 
+test("an addition that speaks of our own approval process waits until its text is rewritten", () => {
+  const says = text => `<section dir="rtl" data-origin="system-interpretation"><p>${text}</p></section>`;
+  for (const internal of ["הקשרים כפופים למקור ולאישור.", "כפופים לעוצמת הראיות ולאישור הנדרש.", "ממתין <b>לאישור</b>"]) assert.equal(postSystemAdditionHtml(says(internal)), "", internal);
+  assert.ok(postSystemAdditionHtml(says("זו פרשנות לתוכן, לא ציטוט נוסף מן המקור.")));
+});
+
 test("the first document and the page read the same addition, and a changed addition needs a new proof", () => {
   for (const columns of [POST_DOCUMENT_SELECT, POST_READER_SELECT]) assert.ok(columns.split(",").includes("ai_addition"));
   const row = { id: 1, content: "<p>מקור</p>" }, plain = `${postArticleSourceKey2029(row.content)}:${postVoiceFor(row).voice}`;
