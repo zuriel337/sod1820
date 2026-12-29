@@ -78,6 +78,30 @@ export const PROVEN_POST_SOURCE_UPDATES = Object.freeze({
     })),
   ]),
   5107: Object.freeze([
+    // 29.12.2026 — written to posts.content at ZURIEL's explicit request (one atomic statement; the pre-write snapshot is post_revisions row 589, taken by the
+    // table's revision trigger at the same instant). posts.modified unchanged. Proven by a WRITE WITNESS until the next edit creates the holding revision.
+    Object.freeze({
+      id: "yaakov-asher-683-20261229",
+      sourceSlug: "sharshar-elections-redemption-hints-draft",
+      sourceModifiedAt: "2026-11-10T16:56:00.412935Z",
+      updatedAt: "2026-12-29T13:23:58.363981Z",
+      timeBasis: "write_with_backup_snapshot",
+      targetId: "yaakov-asher-683-20261229",
+      titleId: "yaakov-asher-683-20261229-title",
+      label: "יעקב אשר = בנימין נתניהו = 683",
+      summary: "יעקב אשר = 683 · בנימין נתניהו = 683. הקדוש ברוך הוא נמצא איתנו בכל מציאות.",
+      date: "2026-12-29",
+      beforeRevision: 589,
+      witness: Object.freeze({
+        backupRevision: 589,
+        beforeContentSha256: "073fc0051cdf0b3ce2cb2d3a4974d661250cbce2c1b82c627b9ba6e9ba7efaf9",
+        contentSha256: "60dba95cd235b628dc2b1e9a6d735c82cc6206538e64df9e45115d9e4fe9eecc",
+        insertedSha256: "039567be8f0603676d451fe8c3d5df61cf1dc0a131ab95af78310fe261a24856",
+        insertedChars: 1529,
+        insertedAt: 0,
+      }),
+      attribution: "תוספת לפוסט",
+    }),
     // 16.11.2026 — the NEWEST unit, written to posts.content by ZURIEL's explicit approval (one atomic statement with a backup row). post_revisions row 270 is the
     // pre-write snapshot taken in that same statement (created_at below, the instant of the write); posts.modified was deliberately left unchanged (2026-11-10T16:56:00Z).
     Object.freeze({

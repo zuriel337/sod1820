@@ -7,6 +7,11 @@ export const sharsharId = "sharshar-shoes-66";
 export const sharsharSourceIds = ["sharshar-knesset-source", "sharshar-monthly-help-requests"];
 
 const readings = {
+  "yaakov-asher-683-20261229": {
+    title: "יעקב אשר = 683",
+    essence: ["", "יעקב אשר = בנימין נתניהו = 683", " — הקדוש ברוך הוא נמצא איתנו בכל מציאות."],
+    expansion: "הסיפור המלא והמקורות",
+  },
   "yamin-smol-2026-5787-1237-1158": {
     title: "ימין ושמאול תפרצי",
     essence: ["הפסוק מישעיהו מתחבר לשנת ", "2026 ולתשפ״ז", " בשתי שיטות חישוב."],
@@ -187,6 +192,10 @@ export function electionsUnitTimelineHtml2029(html) {
   moveOriginalReadingBelowFirst(template.content);
   return renderPostUnitTimeline2029(template, {
     postId: mapLeadId, readings,
-    onContent: (content, key) => { if (key === "knesset-sworn-1234-1011") rewriteOathCalculation(content); },
+    onContent: (content, key) => {
+      if (key === "knesset-sworn-1234-1011") rewriteOathCalculation(content);
+      // the card above already shows this unit's title and added date
+      if (key === "yaakov-asher-683-20261229") content.querySelectorAll(":scope > h2, :scope > p:has(> time)").forEach(node => node.remove());
+    },
   });
 }
