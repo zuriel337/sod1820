@@ -11,6 +11,7 @@ import { openSiteCheckContext, reportMeasurement } from './lib/site-check-contex
 import { parseSiteCheckPaths } from './site-check-paths-2029.mjs';
 import { apart, contactSheet, hexToRgb, measureLook } from './lib/legibility2029.mjs';
 import { SEEN } from './lib/foundationAdoption2029.mjs';
+import { servedSourceSha } from './post-deploy-canary.mjs';
 import { DESIGN_V2_PALETTES, resolve2029Palette } from '../src/lib/paletteTokens2029.js';
 
 export const ROOMS = ['/', '/world', '/heichal', '/gematria', '/number/631', '/code', '/codes', '/books', '/book/ahavat-torah', '/post', '/post/bennett-melach-631-78',
@@ -57,6 +58,14 @@ function measure() {
   };
 }
 
+// Runs in the page: what is really mounted here, by the page's own marks (docs/site-check-2029.md#live-first). `main` is the surface itself, `marks` every
+// data-* name that stands in the page: a component whose mark is missing from the list is not on this page, whatever its file says.
+function mounted() {
+  const shown = [...document.querySelectorAll('body *')].filter(node => node.getClientRects().length);
+  const surface = node => node.localName + [...node.classList].slice(0, 2).map(name => `.${name}`).join('') + ['data-experience-surface', 'data-experience-capability'].filter(name => node.hasAttribute(name)).map(name => `[${name}="${node.getAttribute(name).slice(0, 60)}"]`).join('');
+  return { main: shown.filter(node => node.matches('main,[data-experience-surface]')).slice(0, 4).map(surface), marks: [...new Set(shown.flatMap(node => node.getAttributeNames()).filter(name => name.startsWith('data-')))].sort() };
+}
+
 async function keyboard(page) {
   const stops = [];
   for (let i = 0; i < 12; i++) {
@@ -100,6 +109,8 @@ export async function reviewSite({ browser, devices, origin = 'https://sod1820.c
         for (let y = 0; y < Math.min(row.height, 9000); y += 700) { await page.evaluate(top => window.scrollTo(0, top), y); await page.waitForTimeout(180); }
         // Which shared parts really stand in this room (lib/foundationAdoption2029.mjs): only a visible one counts.
         row.parts = await page.evaluate(seen => Object.fromEntries(Object.entries(seen).map(([id, css]) => [id, [...document.querySelectorAll(css)].filter(node => node.getClientRects().length).length]).filter(([, n]) => n)), SEEN);
+        // The version this page came from, as the site itself says it (the worker carries its source commit), and the component that was mounted.
+        row.served = { commit: servedSourceSha(await page.evaluate(() => fetch('/sw.js', { cache: 'no-store' }).then(answer => answer.text()).catch(() => ''))), ...await page.evaluate(mounted) };
         await page.evaluate(() => window.scrollTo(0, 0));
         await shoot('4-whole', { fullPage: row.height <= 9000 });
         row.afterWalk = await page.evaluate(() => ({ height: document.documentElement.scrollHeight, shifts: window.__review.shifts.filter(shift => shift.by >= .02).length }));
@@ -123,7 +134,7 @@ export async function reviewSite({ browser, devices, origin = 'https://sod1820.c
             if (seen.sheet) await writeFile(file(path, `${profile}-5-weak-${theme}`), seen.sheet);
           }
         }
-        print(`PASS review ${profile} ${path}`);
+        print(`PASS review ${profile} ${path} · commit ${row.served.commit ?? 'not read'} · ${row.served.main.join(' ') || 'no main surface'}`);
       } catch (error) {
         failed = true; row.failure = String(error.message).split('\n')[0].slice(0, 200);
         print(`FAIL review ${profile} ${path} (${row.failure})`);
