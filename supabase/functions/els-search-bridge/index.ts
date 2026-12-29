@@ -247,10 +247,12 @@ Deno.serve(async (req: Request) => {
 
   // Existing resolveUser contract keeps its string/null result for Classic and all other callers.
   const registeredRange = body?.access_mode === "registered_range_v1";
-  const userId = await resolveUser(req, registeredRange);
+  // A page of results is a search: registered accounts only (ZURIEL, 27.12.2026). verify and verify_batch also open published ciphers, for every reader.
+  const search = op === "page";
+  const userId = await resolveUser(req, search);
   if (body?.access_mode !== undefined && !registeredRange) return json({ error: "invalid_access_mode" }, 400);
+  if (search && !userId) return json({ error: "registered_account_required" }, 403);
   if (registeredRange) {
-    if (!userId) return json({ error: "registered_account_required" }, 403);
     const registeredSkipMin = intOrNull(body?.skip_min), registeredSkipMax = intOrNull(body?.skip_max), registeredPageSize = intOrNull(body?.page_size);
     if (op !== "page" || term.length > 80 || registeredSkipMin == null || registeredSkipMin < 2 || registeredSkipMax == null || registeredSkipMax < registeredSkipMin || registeredSkipMax > 500
       || registeredPageSize == null || registeredPageSize < 1 || registeredPageSize > 20) return json({ error: "advanced_budget_exceeded" }, 400);

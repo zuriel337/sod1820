@@ -58,6 +58,13 @@ export function researchAddNotice({ phase, syncStatus, storageIssue = null, sync
   return "";
 }
 
+// The words beside a save button of a list (the writer's page). Empty before a click and once the server confirmed: the button itself then says "saved".
+export function listSaveNotice({ phase, syncStatus, storageIssue = null, syncPending = 0 }) {
+  if (phase === "failed") return indicatorFailureNotice({ syncStatus, storageIssue, syncPending }).text;
+  if (phase === "saving") return syncStatus === "local_only" ? "נשמר במכשיר הזה בלבד." : "ממתין לאישור מהשרת…";
+  return "";
+}
+
 /** `same` lets a caller recognise its item in the research by more than the identity (a finding kept under an older address). */
 export function useResearchAdd2029({ research, entity, owner = null, same = null }) {
   const [tried, setTried] = useState(null);

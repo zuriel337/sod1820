@@ -27,6 +27,7 @@ import {worldVerseLocation} from '../../lib/research/worldLandingNavigation.js'
 import {Link} from 'react-router-dom'
 import '../experience2029/royal2029.css'
 import './royalFusionNumber2029.css'
+import { PrivateSearch } from "../gematria2029/CalculatorPrivate337.jsx";
 
 const fmt=n=>n==null?'—':Number(n).toLocaleString('en-US')
 const totalOf=cells=>cells.reduce((v,c)=>v+c.v,0)
@@ -770,6 +771,7 @@ export default function FusionNumberStage(props){
   </aside>
   <div className="rf-work" id="rf-expressions">
    <form onSubmit={e=>{e.preventDefault();if(q.trim())onSearch(q.trim())}}><input value={q} onChange={e=>setQ(e.target.value)} placeholder="מספר או ביטוי אחר" aria-label="חיפוש מספר או ביטוי"/><button>חפש</button></form>
+   <PrivateSearch/>
    {history.length>0&&<button className="rf-back" onClick={()=>{recover(history.at(-1));setHistory(h=>h.slice(0,-1))}}>→ חזרה אל {history.at(-1).text} · {history.at(-1).key}</button>}
    <div className="rf-line"><h3>גימטריות שוות</h3><button onClick={()=>setAll(!all)} aria-expanded={all}>חיפוש ברשימה · {props.total||expressions.length} {all?'⌃':'⌄'}</button></div>
    {all&&<div className="rf-find"><input type="search" placeholder="חיפוש בביטויים שנטענו" aria-label="חיפוש בביטויים" value={filter} onChange={e=>setFilter(e.target.value)}/>

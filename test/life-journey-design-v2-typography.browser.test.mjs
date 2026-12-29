@@ -1,3 +1,4 @@
+import { LOCAL_ONLY } from "./helpers/localNetworkOnly.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
@@ -29,7 +30,7 @@ test("Life Journey 2029 obeys Design V2 typography, fonts and 44px targets with 
   try {
     await server.listen();
     const origin = `http://127.0.0.1:${server.httpServer.address().port}`;
-    browser = await playwright.chromium.launch({ headless: true, executablePath, args: ["--no-sandbox"] });
+    browser = await playwright.chromium.launch({ ...LOCAL_ONLY, headless: true, executablePath, args: ["--no-sandbox"] });
     const page = await browser.newPage({ viewport: { width: 390, height: 900 } });
     const browserErrors = [];
     const audits = [];

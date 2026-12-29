@@ -129,6 +129,8 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Production build
         run: npm run build
+      - name: The door to production (a local test or script may read the live project and never write to it or start research there without an approval; the site's own servers are not touched)
+        run: node --test test/production-door-337.test.mjs
       - name: Realtime entry split (the deferred Realtime/Phoenix chunk is not in the 2029 entry; browser use of the SDK stays inside the checked subset)
         run: node --test test/realtime-entry-split-2029.test.mjs
       - name: Storage boundary (the real Storage client is not in the 2029 entry and loads on the first upload; getPublicUrl gives the real client's address; the app stays inside the checked subset)
@@ -207,6 +209,10 @@ jobs:
       - name: G1 capability sources, generated actions and existing surface regressions
         run: |
           node --test test/frame-action-identity-2029.test.mjs test/page-action-identity-2029.test.mjs test/one-search-337.test.mjs test/owner-name-337.test.mjs test/royal-palace-default-2029.test.mjs test/site-action-routes-2029.test.mjs test/site-e2e-map.test.mjs test/els-capability-register.test.mjs test/system-self-model-2029.test.mjs test/site-link-registry.test.mjs test/raziel-site-links.test.mjs test/world-group-source-link-privacy.test.mjs test/community-calculator-continuity-2029.test.mjs test/discovery-center-2029.test.mjs test/writer-discovery-continuity-2029.test.mjs
+      - name: Live server source (every live function has a recorded source; a function pinned to a commit is compared with the exact bytes of that commit)
+        run: |
+          git fetch --no-tags --depth=1 origin $(node -p "Object.values(JSON.parse(require('fs').readFileSync('docs/reviews/live-server-source-337-20261223/live-functions.json')).pinned_sources).flatMap(s => [s.commit, s.rollback.commit]).join(' ')")
+          node --test test/live-server-source-2029.test.mjs
       - name: Server document metadata parity (crawler, AI and social documents for public routes, including the Beit Midrash learning area)
         run: node scripts/test-2029-server-seo-ai-parity.mjs
       - name: Beit Midrash strips move only themselves, never the page
@@ -214,7 +220,7 @@ jobs:
       - name: Design language, one Royal family (the button family is a ratchet; the other families are a warning scan that reports candidates and never fails on counts) and the Post follow panel
         run: node --test test/button-family-guard-2029.test.mjs test/design-family-warn-2029.test.mjs test/post-follow-panel-2029.test.mjs test/royal-sheet-2029.test.mjs test/post-connections-page-help-2029.test.mjs test/post-graph-connections-2029.test.mjs test/design-contract-v2-typography.test.mjs test/research-save-storage-faults-2029.test.mjs test/personal-attention-badge-2029.test.mjs
       - name: Royal Foundation - approved rooms keep their look, the art is replaced in one place and worn only where it was approved, a new address starts royal, and a room is itself from the first frame
-        run: node --test test/royal-art-kit-337.test.mjs test/royal-legibility-337.test.mjs test/royal-surface-gate-337.test.mjs test/royal-foundation-registry-337.test.mjs test/plan-foundations-337.test.mjs test/room-opening-337.test.mjs test/room-help-337.test.mjs
+        run: node --test test/royal-art-kit-337.test.mjs test/royal-legibility-337.test.mjs test/royal-surface-gate-337.test.mjs test/royal-foundation-registry-337.test.mjs test/plan-foundations-337.test.mjs test/room-opening-337.test.mjs test/room-help-337.test.mjs test/room-standards.test.mjs test/waiting-line-337.test.mjs
       - name: Production service worker contract (native public images and renditions; private reads and writes stay wrapped) and personal continuity with the installed-app metadata of the same artifact
         run: |
           node scripts/build-public-reading-production.mjs
@@ -281,6 +287,8 @@ jobs:
       # Analytics measurement contracts. All three ran in no workflow. They read only repository files and evaluate the emitted worker and the route effects in a VM
       # (no network, no browser). public-reading-observability had silently stopped running: its end marker had been deleted from src/App2029.jsx, the slice
       # then included `export default` and the route-effects proof failed with "module is not defined". Repaired in the same change.
+      - name: The joints of the 13 G4 scenarios, and that the index names real tests (337)
+        run: node --test test/g4-joints-337.test.mjs
       - name: Analytics measurement contracts (public GA4 transport and labels, anonymous RUM family, the route effects that start them, one-tree analytics contract)
         run: >
           node --test
@@ -622,6 +630,9 @@ jobs:
           else
             node scripts/select-checks-2029.mjs
           fi
+      - name: Live database definitions against the source files (the index matches the files and holds nothing private; an empty local PostgreSQL takes the definitions, and a way back returns to the same state)
+        run: node --test test/live-schema.test.mjs
+        if: steps.select.outputs.sql == 'true'
       - name: DEF-001, DEF-001b, DEF-004 and DEF-005 SQL regression (anon and authenticated cannot read e-mail addresses or visitor ids; proposed Storage policies and RPC grants behave as specified)
         run: bash scripts/run-def001-sql-test.sh
         if: steps.select.outputs.sql == 'true'
@@ -728,7 +739,7 @@ jobs:
         # Without --no-package-lock: the lockfile keeps every installed dependency at its locked version. With it, npm re-resolved ~40
         # packages (vite 8.3.0 -> 8.3.8) and the rebuild below was no longer the artifact that ships (the release shell budget caught it).
         run: |
-          npm install --no-save --no-audit --no-fund @playwright/test@1.55.0
+          npm install --no-save --no-audit --no-fund @playwright/test@1.55.0 axe-core@4.10.3
           # Refresh the apt index first: a stale runner image index 404s on superseded security packages (libasound2t64) during --with-deps.
           # Same browser version, same tests; only the package list is refreshed.
           sudo apt-get update
@@ -763,6 +774,15 @@ jobs:
         if: steps.select.outputs.heavy == 'true'
       - name: Every room is itself from the first frame, at two widths and in two lights; an early press and typed words are kept (foundation 27)
         run: node --test test/room-opening-337.browser.mjs
+        if: steps.select.outputs.heavy == 'true'
+      - name: No room gains an accessibility fault that axe can measure, at two widths and in the three lights (foundation 15)
+        run: node --test test/rooms-accessibility-337.browser.mjs
+        if: steps.select.outputs.heavy == 'true'
+      - name: Every dialog behaves the same way - focus moves in, stays and returns, Escape closes the newest one, the page behind is held (foundation 15)
+        run: node --test test/one-dialog-337.browser.mjs
+        if: steps.select.outputs.heavy == 'true'
+      - name: The palace as one system - a general outage claims nothing false, the reader recovers in place, and one walk through the rooms returns the same way (gate G4)
+        run: node --test test/palace-one-system-337.browser.mjs
         if: steps.select.outputs.heavy == 'true'
 
   auth-browser-acceptance-2029:
@@ -838,11 +858,12 @@ jobs:
       - name: Accepted Community behavior survives release (real artifact, worker and reader; guest/member/admin on mobile/desktop)
         run: node --test test/community-behavior-continuity-2029.browser.mjs
         if: steps.select.outputs.heavy == 'true'
-      - name: Every action of the palace frame and of the pages is found by its fixed identity, and every control has a name of its own
-        run: node --test --test-concurrency=1 test/frame-action-identity-2029.browser.mjs test/page-action-identity-2029.browser.mjs
-        if: steps.select.outputs.heavy == 'true'
-      - name: One search - the header, the Home and the Hall give the same results, and a closed area is offered in none (package 17)
-        run: node --test test/one-search-337.browser.mjs test/owner-name-337.browser.mjs
+      # Two steps that ran one after another, side by side for the same reason as the steps below: on 28.12.2026 a run of main reached the job's own
+      # 15 minutes with every finished test passing. The same files and the same tests; the time limit is unchanged.
+      #  · Every action of the palace frame and of the pages is found by its fixed identity, and every control has a name of its own
+      #  · One search - the header, the Home and the Hall give the same results, and a closed area is offered in none (package 17)
+      - name: Fixed action identities and one search, side by side (real artifact and worker)
+        run: node --test --test-concurrency=2 test/page-action-identity-2029.browser.mjs test/frame-action-identity-2029.browser.mjs test/one-search-337.browser.mjs test/owner-name-337.browser.mjs
         if: steps.select.outputs.heavy == 'true'
       # Seven steps that ran one after another; they share nothing (each file has its own fixture, port and browser), so they run beside each other.
       # The job had reached its own 15 minutes on runs where every test passed. The same files and the same tests; the time limit is unchanged.

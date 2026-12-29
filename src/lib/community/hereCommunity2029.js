@@ -3,6 +3,7 @@
 // reading is readPlaceRows, one writer is addContribution, removal is the community's own delete, and a picture goes up through the community's own upload.
 // Every kind except a plain comment waits for approval on the server (add_contribution stores it "pending"); nothing here can publish it.
 import { DISCUSSION_ORIGIN, LIKE_ANCHOR, placeSubject, placeWritable, roomRow } from "./communityDiscussion2029.js";
+import { discussionHref } from "./communityHierarchy2029.js";
 import { publicSpeakerName } from "../publicIdentity.js";
 import { POST_COMMENT_MAX } from "../../components/experience2029/postComments2029.js";
 
@@ -132,7 +133,9 @@ export async function setMemberLike(id, on, client) {
   if (error) throw error;
 }
 
-export const communityThreadHref = id => "/community/chat?thread=" + encodeURIComponent(id);
+// The exact thread, through the door that belongs to it (communityHierarchy2029.js). Without a subject it is the classic chat, as it always was; a place comment opens in
+// קהילת הרמז once that door is open, and in the classic chat, at the same thread, until then.
+export const communityThreadHref = (id, subject, options) => discussionHref(id, subject, options);
 // The database refuses a number whose page is not public yet. The reader hears it before writing, from the same admission the number page itself reads.
 // An answer that did not arrive closes nothing: the server decides at send time.
 export async function placeStillClosed(place, client) {

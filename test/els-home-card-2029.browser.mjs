@@ -2,6 +2,7 @@
 //   DIST=<open preview build>  LOCKED_DIST=<same source built WITHOUT VITE_UNLOCKED_2029_PREVIEW>
 //   BASELINE_DIST=<optional build of the base commit; request set is compared>  EVIDENCE_DIR=<output>
 // Local measurement only. A hosted protected Preview must be checked separately (not claimed here).
+import { LOCAL_ONLY } from "./helpers/localNetworkOnly.mjs";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { createReadStream, existsSync, statSync } from "node:fs";
@@ -84,7 +85,7 @@ const read = (page) => page.evaluate(() => {
 });
 
 const { server, origin } = await serve(DIST);
-const browser = await chromium.launch();
+const browser = await chromium.launch(LOCAL_ONLY);
 try {
   // ── A. every width x theme ──
   for (const [width, height] of [[320, 760], [390, 844], [768, 1024], [1440, 900]]) {

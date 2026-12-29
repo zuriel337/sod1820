@@ -251,6 +251,7 @@ test("the real transport drops cancelled late quota/answers before global events
       } } },
       aiInteractionId: () => "synthetic-interaction",
       aiVisitorId: () => "synthetic-visitor",
+      isAnon: () => false,
       window: { dispatchEvent: (event) => events.push(event) },
       CustomEvent: class { constructor(type, value) { this.type = type; this.detail = value.detail; } },
       logAiAnalysis: (value) => logs.push(value),

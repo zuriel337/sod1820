@@ -1,3 +1,4 @@
+import { LOCAL_ONLY } from "./helpers/localNetworkOnly.mjs";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -20,7 +21,7 @@ async function withPage(run) {
   let browser;
   try {
     await server.listen();
-    browser = await chromium.launch({ headless: true, executablePath });
+    browser = await chromium.launch({ ...LOCAL_ONLY, headless: true, executablePath });
     const page = await browser.newPage({ viewport: { width: 320, height: 800 } });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));

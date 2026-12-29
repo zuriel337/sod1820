@@ -18,6 +18,7 @@ const from = (owner, common = {}) => (id, shown, name = shown, more = {}) => act
 const many = { many: true };
 const closed = { closed: true };
 
+const ticker = from(`${EXPERIENCE}RunningTicker2029.jsx`, { page: '/' });
 const G337 = 'src/components/gematria2029/';
 const calculator = from(`${G337}CalculatorDiamond2029.jsx`, { page: '/gematria' });
 const calculatorRow = from(`${G337}CalculatorTools337.jsx`, { page: '/gematria' });
@@ -37,6 +38,7 @@ const sources = from('src/components/heichal/royal20/Sources.jsx', { page: '/hei
 const question = from('src/components/heichal/royal20/Discovery.jsx', { page: '/heichal' });
 const research = from('src/pages/Heichal2029Page.jsx', { page: '/heichal?workspace=research' });
 const els = from('src/pages/Els2029Page.jsx', { page: '/code' });
+const elsEngine = from('src/components/experience2029/ElsNativeClassic2029.jsx', { page: '/code' });
 const search = from(`${EXPERIENCE}SiteSearch2029.jsx`, { inside: 'search.open' });
 const signin = from('src/components/auth2029/AccountEntry2029.jsx', { page: '/login' });
 const callback = from('src/pages/OAuthCallback2029.jsx', { page: '/auth/callback' });
@@ -83,6 +85,8 @@ export const PAGE_ACTIONS = Object.freeze([
   structure('structure.number', 'דף המספר {number}', 'דף המספר {number}', { opens: 'page' }),
   structure('structure.transfer', 'העברה לשורת הקלט · {title}'),
   structure('structure.whole', 'כל הביטוי'),
+  // the running bar of every page (ZURIEL 28.12.2026): a press holds the line so it can be read
+  ticker('ticker.hold', '', 'עצירת הפס הרץ'),
 
   // the ciphers library, and books that open through the same reader
   library('library.collection', 'פרסומי מחקר בצפנים'),
@@ -218,6 +222,7 @@ export const PAGE_ACTIONS = Object.freeze([
   els('els.confirm', 'כן, נקה הקשר'),
   els('els.new', 'חיפוש חדש'),
   els('els.mine', 'הצפנים שלי'),
+  elsEngine('els.signin', 'התחברו או הירשמו, חינם', 'התחברו או הירשמו, חינם', { opens: 'page' }),
   els('els.publication', 'חזרה לפרטי הצופן', 'חזרה לפרטי הצופן', { opens: 'page' }),
   els('els.layout', 'השוואה לתצוגה הרגילה'),
   els('els.raziel', '✦ רזיאל · נעול', '✦ רזיאל · נעול', closed),

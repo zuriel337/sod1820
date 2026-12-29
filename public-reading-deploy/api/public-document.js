@@ -4,6 +4,7 @@ import deploymentConfig from "../vercel.json" with { type: "json" };
 import ogHandler from "../../api/og.js";
 import { LEGACY_UPLOAD_PREFIX, LEGACY_UPLOAD_CDN_SECONDS, legacyUploadTarget } from "../legacy-upload-redirect.js";
 import { isHeichalWorkspacePath, PUBLIC_READING_PROFILE_ID, publicReadingPath, publicReadingContinuation, publicTemporarilyClosed, PUBLIC_TEMPORARILY_CLOSED_RETRY_AFTER } from "../../src/lib/publicReadingRelease2029.js";
+import { postsTagContinuation2029 } from "../../src/lib/research/postsTaxonomy2029Route.js";
 import { withColdArticleFirst2029 } from "./article-first.js";
 import { withRoutePreloads2029 } from "../route-preload.js";
 import { FIRST_WORDS_GRACE_MS, firstWordsFacts2029, firstWordsHtml2029, numberWordsInFlight2029, withFirstWords2029, firstWordsGraceMs2029, firstWordsStaticFacts2029, numberAnchorRows2029 } from "../first-words.js";
@@ -227,7 +228,7 @@ export function publicReadingDocumentHandler({ authorized = deploymentAuthorized
       const search = originalDocument ? originalSearch : new URLSearchParams(Object.entries(query).filter(([key]) => key !== "path")).toString();
       const heichalShell = worldHeichalReviewBuild() && isHeichalWorkspacePath(path);
       const continuation = sourceDocumentContinuation(path, search) || legacyArchiveContinuation2029(path, search)
-        || (!heichalShell && publicReadingContinuation(path, search)) || retiredCollectionContinuation(path, search);
+        || (!heichalShell && publicReadingContinuation(path, search)) || postsTagContinuation2029(path, search) || retiredCollectionContinuation(path, search);
       if (continuation) {
         const target = new URL(continuation, origin);
         res.setHeader("Location", target.pathname + target.search + target.hash);

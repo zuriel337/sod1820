@@ -5,6 +5,8 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { ACTIONS, BEHAVIOURS, COLOR_ROLES, FOUNDATION_FAMILIES, FOUNDATION_PARTS, ROOMS, STATES, WORLD_SYSTEMS } from "../src/components/experience2029/royalFoundationRegistry2029.js";
+import { ROOM_OPENINGS } from "../public-reading-deploy/room-opening.js";
+import { LEFT, NOT_YET, SEEN, WAITING, adoption, lost, readTree, stand } from "../scripts/lib/foundationAdoption2029.mjs";
 import { DESIGN_V2_PALETTES } from "../src/lib/paletteTokens2029.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -97,4 +99,29 @@ test("ten behaviours: each has a living owner or says there is none, three rules
   // The rule of direction, in one place: on is left, back is right.
   assert.match(logic, /ArrowLeft: 1/); assert.match(logic, /ArrowRight: -1/);
   assert.doesNotMatch(page + logic, /fetch\(|supabase|usePersonalSave2029\(|personalSaveIndicator/, "a demo writes nothing and asks no server");
+});
+
+test("no shared part stays in the library: every one is used in the site, or its reason is written", () => {
+  const tree = readTree(null, root), all = adoption({ tree, parts: FOUNDATION_PARTS, rooms: ROOM_OPENINGS });
+  assert.deepEqual(all.missing, [], "a room of the table has no page");
+  for (const row of all.table) {
+    const waits = stand(row, { tree }) === "waiting";
+    assert.equal(waits, Boolean(WAITING[row.id]), waits ? `${row.id}: no room uses it. Connect it, or write why it waits` : `${row.id}: it is used now, take it off WAITING`);
+  }
+  for (const id of Object.keys(SEEN)) assert.ok([...FOUNDATION_PARTS, ...BEHAVIOURS].some(item => item.id === id), id);
+  for (const item of NOT_YET) for (const key of ["name", "state", "where", "closes"]) assert.ok(item[key]?.trim(), `${item.id}: ${key}`);
+  for (const line of LEFT) assert.ok(line.length === 4 && line.every(Boolean), String(line));
+});
+
+test("a part is told apart: planned, waiting, merged, deployed, seen live; and a room does not lose one in silence", () => {
+  const file = (path, text) => [path, text], owner = "src/components/Part.jsx", page = "src/pages/Room2029Page.jsx", frame = "src/components/experience2029/Sod2029Shell.jsx";
+  const parts = [{ id: "part", kind: "shared", name: "חלק", owner }], rooms = [{ name: "room", page }];
+  const site = body => new Map([file(owner, "export default 1"), file(frame, ""), file(page, body)]), table = tree => adoption({ tree, parts, rooms });
+  const using = site('import Part from "../components/Part";'), without = site('// import Part from "../components/Part"\n'), [row] = table(using).table;
+  assert.deepEqual(row.rooms, ["room"]); assert.equal(stand(row, { tree: using }), "merged"); assert.equal(stand(row, { tree: using, deployed: without }), "merged, an earlier form is deployed");
+  assert.equal(stand(row, { tree: using, deployed: using }), "deployed"); assert.equal(stand(row, { tree: using, deployed: using, review: [{ parts: { part: 2 } }] }), "seen live");
+  assert.equal(stand(table(without).table[0], { tree: without }), "waiting", "an import in a comment is not a use");
+  assert.equal(stand({ ...row, owner: "src/none.jsx" }, { tree: using }), "planned");
+  assert.deepEqual(lost(table(using), table(without)).map(item => `${item.part}·${item.room}`), ["part·room"]); assert.deepEqual(lost(table(without), table(using)), []);
+  assert.deepEqual(lost(table(using), table(without), [["part", "room", "the room was closed", "3d99741b"]]), []);
 });

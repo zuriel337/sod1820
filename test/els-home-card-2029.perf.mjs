@@ -2,6 +2,7 @@
 //   BEFORE_DIST=<build of the base commit>  AFTER_DIST=<build with the card>  RUNS=5  EVIDENCE_DIR=<out>
 // Runs are interleaved with alternating order (ABBA) to spread network/CPU drift and cancel order bias. This is NOT a hosted-Preview
 // measurement: the static files come from 127.0.0.1 and only the public Supabase reads cross the network.
+import { LOCAL_ONLY } from "./helpers/localNetworkOnly.mjs";
 import { createServer } from "node:http";
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -70,7 +71,7 @@ async function once(browser, srv, profile) {
 }
 
 const before = await serve(BEFORE); const after = await serve(AFTER);
-const browser = await chromium.launch();
+const browser = await chromium.launch(LOCAL_ONLY);
 const result = { runs: RUNS, note: "local, interleaved; static from 127.0.0.1, public reads over the real network", profiles: [] };
 try {
   for (const profile of profiles) {

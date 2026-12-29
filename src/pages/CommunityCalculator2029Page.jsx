@@ -25,6 +25,7 @@ import { COMMUNITY_CALCULATOR_METHODS, communityPairExpression, communityPairMee
 import "../components/experience2029/royal2029.css";
 import "./communityCalculator2029.css";
 import { GemExpression2029, GemValue2029 } from "../components/experience2029/GemOperand2029.jsx";
+import { PrivateSearch } from "../components/gematria2029/CalculatorPrivate337.jsx";
 
 // Speed Law: the save control is a secondary tool; it loads only when a saved entity exists (337, 17.12.2026).
 const PersonalSaveButton2029 = lazy(() => import("../components/userCenter/PersonalSaveButton2029.jsx"));
@@ -243,6 +244,7 @@ function CalculatorExperience({ model, initialState, location }) {
           <div className="sod29-community-calc-input-note"><span>החישוב מתעדכן בזמן ההקלדה</span>
             <button type="button" className="sod29-community-calc-text-button" onClick={() => model.setName1(model.daily.word)}>נסו את המילה ״{model.daily.word}״</button>
           </div>
+          <PrivateSearch />
           {state.name1.trim() && !r1 && <p role="status">הזינו אותיות בעברית כדי לחשב גימטריה.</p>}
         </div>}
         <p className="sod29-community-calc-hook">{COMMUNITY_CALCULATOR_SEO.hook}</p>

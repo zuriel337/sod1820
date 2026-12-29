@@ -58,6 +58,7 @@ import ShareActions from "../ShareActions.jsx";
 import { ReplyIcon2029, QuoteIcon2029 } from "./CommunityActionIcons2029.jsx";
 import { communityMessageShareUrl } from "../../lib/community/communityMessageShare.js";
 import { publicSpeakerName } from "../../lib/publicIdentity.js";
+import useRoyalDialog2029 from "../../lib/useRoyalDialog2029.js";
 
 const sinceFormat = new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jerusalem" });
 const compactMessages = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(publicStats.messages);
@@ -281,6 +282,9 @@ export function LiveThread({ row, instance = "", onReply, accountProfiles, reply
   const knownCount = replyCounts[row.id];
   const count = replyTotal ?? knownCount;
   const visibleCount = ancestors.length === 0 && threadTotal != null ? Math.max(count ?? 0, threadTotal - 1) : count;
+  // The two-reply preview asks by itself, also for a message that turns out to have no replies: a waiting row there would open and close again,
+  // and move everything the reader has below it. It waits in the open only where replies are known, or where the reader asked.
+  const waitingForReplies = loadingReplies && !replies.length && (!rootPreview || visibleCount > 0);
   const canExpand = visibleCount > 0 || replies.length > 0 || newReplies?.count > 0;
   const childrenId = instance + `community-replies-${row.id}`;
 
@@ -382,9 +386,9 @@ export function LiveThread({ row, instance = "", onReply, accountProfiles, reply
       <ReplyToggle buttonRef={replyToggleRef} count={visibleCount} expanded={expanded} childrenId={childrenId}
         loading={loadingReplies} onClick={toggleReplies} newReplies={newReplies?.count} resurfaced={resurfaced} />
     </div> : null}
-    <div id={childrenId} className="sod29-community-replies" role="group" aria-label={`תגובות להודעה של ${row.authorName}`} hidden={!expanded || !replies.length && !replyError && !loadingReplies}>
+    <div id={childrenId} className="sod29-community-replies" role="group" aria-label={`תגובות להודעה של ${row.authorName}`} hidden={!expanded || !replies.length && !replyError && !waitingForReplies}>
       {replyError ? <p role="alert">{replyError} <button type="button" onClick={() => focusChildId ? setFocusAttempt(value => value + 1) : loadReplies(nextReplyOffset)}>ניסיון נוסף</button></p> : null}
-      {loadingReplies && !replies.length ? <WaitingLine>טוען תגובות…</WaitingLine> : null}
+      {waitingForReplies ? <WaitingLine>טוען תגובות…</WaitingLine> : null}
       {expanded && replies.map((reply) => <LiveThread instance={instance} key={reply.id} row={reply} onReply={onReply} accountProfiles={accountProfiles} replyCounts={replyCounts} onRepliesLoaded={onRepliesLoaded} refreshToken={refreshToken} ancestors={[...ancestors, row.id]} focusPath={focusPath} messageActions={messageActions} onReplyCountKnown={onReplyCountKnown} />)}
       {expanded && !focusChildId && replyTotal != null && nextReplyOffset < replyTotal ? <button type="button" className="sod29-community-more-replies" disabled={loadingReplies} onClick={() => loadReplies(nextReplyOffset)}>{loadingReplies ? "טוען…" : replyTotal - nextReplyOffset === 1 ? "תגובה נוספת אחת" : `עוד ${replyTotal - nextReplyOffset} תגובות`}</button> : null}
     </div>
@@ -659,7 +663,7 @@ export default function CommunityLive2029({ statistics, leadingContent = null, t
   // Only real keystrokes count as typing: a draft restored from the device must not announce anyone.
   const onDraftChange = value => { setDraft(value); if (typeof value === "string" && plainMessageText(value).trim()) notifyTyping(user ? profile?.display_name || profile?.username || null : null); };
   const attachmentRef = useRef(null);
-  const cardCloseRef = useRef(null);
+  const cardRef = useRef(null);
   const streamRequestRef = useRef(0);
   const feedReadRef = useRef(null);
   const feedStateRef = useRef(null);
@@ -919,14 +923,6 @@ export default function CommunityLive2029({ statistics, leadingContent = null, t
     return () => { active = false; };
   }, [cardId, writer, writerCardRevision]);
 
-  useEffect(() => {
-    if (!cardId) return;
-    cardCloseRef.current?.focus({ preventScroll: true });
-    const onKeyDown = (event) => { if (event.key === "Escape") closeCard(); };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [cardId]);
-
   const searchScopeNote = serverSearchActive
     ? search.status === "loading" ? "מחפש בכל השיחות והתגובות…"
       : search.status === "error" ? "החיפוש אינו זמין כרגע. אפשר לנסות שוב בעוד רגע."
@@ -960,6 +956,7 @@ export default function CommunityLive2029({ statistics, leadingContent = null, t
     return next;
   });
   const closeCard = () => setParams((current) => { const next = new URLSearchParams(current); next.delete("memberCard"); return next; });
+  useRoyalDialog2029(cardRef, { open: Boolean(cardId), onClose: closeCard });
   const writerHref = () => {
     const back = new URLSearchParams(params); back.delete("memberCard"); back.delete("member");
     const query = back.toString();
@@ -1206,8 +1203,8 @@ export default function CommunityLive2029({ statistics, leadingContent = null, t
         <a href="#legacy-chat">לצ׳אט הישן ↓</a>
       </footer> : null}
       {cardId ? <div className="sod29-community-card-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closeCard(); }}>
-        <section className="sod29-community-card" role="dialog" aria-modal="true" aria-label={`הודעות של ${memberName}`}>
-          <button ref={cardCloseRef} type="button" className="sod29-community-card-close" onClick={closeCard} aria-label="סגירת כרטיס הכותב">×</button>
+        <section ref={cardRef} tabIndex={-1} className="sod29-community-card" role="dialog" aria-modal="true" aria-label={`הודעות של ${memberName}`}>
+          <button type="button" className="sod29-community-card-close" onClick={closeCard} aria-label="סגירת כרטיס הכותב">×</button>
           <button type="button" className="sod29-community-card-full" onClick={openFullProfile}>כל ההודעות בקהילה ←</button>
           <header className="sod29-community-card-header"><span className="sod29-community-card-avatar-edit"><UserBadge avatarOnly colorfulFallback fallbackSeed={cardId} name={memberName} avatarUrl={publicWriterCard ? publicWriterCard.avatar : linkedAccountId ? linkedAccount?.avatar_url : profileRows[0]?.avatarUrl} fallbackImage={publicWriterCard || linkedAccountId ? null : historicalCommunityAvatar(profileRows[0])} avatarClassName="sod29-community-avatar" />{!actionsLocked ? <QuickProfileAvatar2029 view={{ communityAuthorKey: cardId, canonicalHref: canonicalPath }} onSaved={() => setWriterCardRevision(value => value + 1)} /> : null}</span><h2>{memberName}</h2><CommunityHistorySeal2029 authorKey={selectedAuthorId} />{writer?.isWriter ? <span className="sod29-community-writer-chip">כותב</span> : null}{baseline?.handle ? <p dir="ltr">@{baseline.handle}</p> : null}{profileSummary.firstAt ? <p>הודעה מתועדת בצ׳אט מאז {sinceFormat.format(new Date(profileSummary.firstAt))}</p> : null}{profileSummary.archiveLikes != null ? <strong>👍 {profileSummary.archiveLikes.toLocaleString("he-IL")} לייקים בהודעות</strong> : baseline?.likesLabel ? <strong>👍 התקבלו {baseline.likesLabel} לייקים</strong> : null}</header>
           {writerActivity ? <div className="sod29-community-card-section"><h3>פעילות באתר</h3><span>{writerActivity}</span></div> : null}

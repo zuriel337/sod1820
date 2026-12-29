@@ -1,3 +1,4 @@
+import '../src/lib/supabase.js'; // the door: a write to the live project needs an approval
 import { createClient } from '@supabase/supabase-js';
 import { WebSocket } from 'ws';
 if (!globalThis.WebSocket) globalThis.WebSocket = WebSocket;

@@ -26,6 +26,8 @@ export const ACTION_ACCESS_2029 = Object.freeze({
   "research.add": action("account", "research_state_apply_ops_v1"),
   "research.collection": action("account", "research_state_apply_ops_v1"),
   "research.path": action("account", "fn_research_path_append_v1"),
+  // ZURIEL, 27.12.2026: "מי שרוצה לחפש בצופן התנכי חייב להירשם לאתר". Published ciphers stay open to every reader.
+  "els.search": action("account", "els-search-bridge"),
   "research.engine": action("administrator", "els-search-bridge"),
   "els.workspace": action("administrator", "els-search-bridge"),
   "heichal.workspace": action("administrator", "research-run"),
@@ -35,7 +37,8 @@ export const ACTION_ACCESS_2029 = Object.freeze({
   "contributor.save": action("launch", "research_state_apply_ops_v1"),
   "contributor.message": action("launch", "/api/contributor-interactions"),
   "calculator.assist": action("launch", "ai-analyze"),
-  "calculator.save": action("launch", "research_state_apply_ops_v1"),
+  // Saving a finding and the AI analysis beside it are two questions: a member saves (53c696ac, decision 2), the analysis stays closed.
+  "calculator.save": action("account", "research_state_apply_ops_v1"),
   "content.react": action("launch", "toggle_contribution_reaction"),
   "community.archive": action("launch", "add_contribution"),
   "community.write": action("community", "add_contribution"),

@@ -5,7 +5,7 @@ import { verifyEls2029Selection } from "../../lib/research/els2029ReplayClient.j
 
 // Bounded search through the existing canonical ELS server and matrix.
 // Guided, variant generation, AI and background research are intentionally not included.
-export default function ElsRegisteredAdvanced2029({ active = true, searchDraft = null, onLoad, onSummaryChange, publicSearch = false }) {
+export default function ElsRegisteredAdvanced2029({ active = true, searchDraft = null, onLoad, onSummaryChange }) {
   const [term, setTerm] = useState("");
   const [scope, setScope] = useState("torah");
   const [min, setMin] = useState("2");
@@ -39,7 +39,7 @@ export default function ElsRegisteredAdvanced2029({ active = true, searchDraft =
     if (!more) { setPages([]); setCursor(null); }
     try {
       const response = await supabase.functions.invoke("els-search-bridge", {
-        body: publicSearch ? built.request : { ...built.request, access_mode: "registered_range_v1" }, signal: controller.signal,
+        body: { ...built.request, access_mode: "registered_range_v1" }, signal: controller.signal,
       });
       if (sequence !== seqRef.current) return;
       const page = projectElsAdvancedPage(response);

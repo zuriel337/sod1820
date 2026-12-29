@@ -1,3 +1,4 @@
+import { LOCAL_ONLY } from "./helpers/localNetworkOnly.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
@@ -100,7 +101,7 @@ test("Posts library: live series, general posts, scoped navigation, errors and r
     });
     await new Promise(done => server.listen(0, "127.0.0.1", done));
     const origin = "http://127.0.0.1:" + server.address().port;
-    browser = await playwright.chromium.launch({ executablePath, headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+    browser = await playwright.chromium.launch({ ...LOCAL_ONLY, executablePath, headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
     const previewContext=await browser.newContext(),previewPage=await previewContext.newPage();
     await previewPage.addInitScript(()=>{window.__integratedPreview='true';});
     await previewPage.goto(origin+'/2029/posts?series=dimension-five');
