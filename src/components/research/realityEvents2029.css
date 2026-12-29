@@ -103,3 +103,13 @@
   .re29-meet[data-full] ul::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,var(--r29-gold) 16% 84%,transparent)}
 }
 @media (min-width:1200px){.re29-event[data-heart]{grid-template-columns:minmax(0,1.08fr) 128px minmax(0,1fr)}}
+
+@media (max-width:760px) {
+  .re29 { padding-inline:0; gap:28px; }
+  .re29-event { gap:10px; }
+  .re29-event > header { min-width:0; }
+  .re29-when { text-wrap:balance; }
+  .tr29 .re29-event > .tp29-picture { --tr29-frame:7px; }
+  .tr29 .re29-event > .tp29-picture img { width:100%; max-height:none; }
+  .re29-stream > *::before { height:32px; margin-block:16px 12px; }
+}

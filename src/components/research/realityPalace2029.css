@@ -240,3 +240,10 @@ html[data-experience-2029="observatory"] :is(.tb29-hall::before,.tb29-book::befo
 .tr29-title{margin:0;padding-inline:52px;font:700 20px/1.4 var(--s29-font-ui);color:var(--s29-ink);text-align:center;overflow-wrap:anywhere}
 .tr29-caption{max-width:62ch;margin:14px auto;font:400 16px/1.7 var(--s29-font-body);color:var(--s29-ink);text-align:center;white-space:pre-line;overflow-wrap:anywhere}
 @media (max-width:899px){.tb29-page .tp29-record header>div{order:-1}} /* בנייד: הכותרת מיד מתחת לתמונה, ואחריה המספרים */
+
+/* Continuous reading only. The book keeps its fitted pages and turn controls. */
+@media (max-width:760px) {
+  .tp29-rows { gap:24px; padding-inline:0; }
+  .tt29-pictures { grid-template-columns:minmax(0,1fr); }
+  .tr29 :is(.tp29-row, .tj29, .tt29-pictures) .tp29-picture img { width:100%; max-height:none; }
+}

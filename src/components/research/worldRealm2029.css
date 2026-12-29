@@ -352,3 +352,15 @@ html[data-experience-2029="observatory"] .wr29-river .is-light{animation:none}
 }
 .wr29-related { text-align: center; margin-block: 1rem 1.5rem; }
 .wr29-related a { color: var(--s29-ink); text-decoration: underline; }
+
+/* Keep the tree overview compact. Inside the stream room a clipping gets its own line. */
+@media (max-width:760px) {
+  .wr29-rooms[data-one] .wr29-pictures { grid-template-columns:minmax(0,1fr); gap:1.5rem; }
+  .wr29-rooms[data-one] .wr29-pictures .wr29-said { grid-column:1/-1; }
+  .wr29-rooms[data-one] .wr29-pictures .tr29-doc-open { aspect-ratio:auto; }
+  .wr29-rooms[data-one] .wr29-pictures .tr29-doc-open img {
+    position:static; transform:none; width:100%; height:auto; max-height:none; aspect-ratio:auto 1;
+  }
+  .wr29-rooms[data-one] .wr29-pictures .tr29-doc figcaption { min-height:0; }
+  .wr29-rooms[data-one] .wr29-pictures .wr29-words { display:block; text-wrap:balance; }
+}

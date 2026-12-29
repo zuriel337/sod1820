@@ -301,3 +301,18 @@ html[data-experience-2029="observatory"] :is(.tr29,.r29-sheet[data-sheet="treasu
 
 /* A picture is shown once its size is known. Until then its 14px frame stood at the foot of the space and the picture then jumped up from it. */
 .tr29-doc-open img[data-wait]{visibility:hidden}
+
+.tr29-eye > a.tr29-picture { cursor:zoom-in; }
+.tr29-stage .tr29-title { text-wrap:balance; }
+.tr29-stage .tp29-when { text-wrap:pretty; overflow-wrap:anywhere; }
+@media (max-width:760px) {
+  /* The lead of the wall is a reading surface. Keep its index of thumbnails compact. */
+  .tr29-wall[data-lead] .tr29-doc:first-child .tr29-doc-open { height:auto; }
+  .tr29-wall[data-lead] .tr29-doc:first-child .tr29-doc-open img {
+    position:static; transform:none; width:100%; height:auto; aspect-ratio:auto 1; max-height:none;
+  }
+  .tr29-stage { --tr29-frame:8px; gap:10px; }
+  .tr29-stage .tr29-study { gap:8px; }
+  .tr29-stage .tr29-title + .tp29-when { padding-inline:0; }
+  .tr29-eye > a.tr29-picture img { width:100%; height:auto; max-height:none; }
+}

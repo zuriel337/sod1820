@@ -71,18 +71,6 @@
 .r29-picture:nth-child(even) .r29-picture-frame{transform:rotate(.8deg)}
 .r29-picture.is-current .r29-picture-frame{transform:none}
 
-/* In the gallery the first mat is already on screen at first paint. Its inline grid used
-   the image's intrinsic width, including the broken-image fallback. Size it from the wall
-   so an arriving portrait, a wide picture and a failed request keep the same origin. */
-[data-gallery-entry-stream] .r29-picture:nth-child(-n+2) .r29-picture-frame{
-  width:min(100%,calc(var(--r29-image-max) * 1.05 + 38px));box-sizing:border-box}
-[data-gallery-entry-stream] .r29-picture:nth-child(-n+2) .r29-image-surface{
-  width:100%;min-width:0;box-sizing:border-box}
-[data-gallery-entry-stream] .r29-picture:nth-child(-n+2) .r29-image-surface img{
-  min-width:0;max-width:100%}
-/* The decorative ticks only have a position after the existing river measures the cards. */
-[data-gallery-entry-stream] .r29-ticks i:not([style]){visibility:hidden}
-
 /* Date: small pill on the picture's top corner, soft shadow so it reads on any image */
 .r29-image-date{
   position:absolute;top:14px;left:14px;max-width:calc(100% - 28px);display:flex;flex-wrap:wrap;align-items:center;gap:0 5px;

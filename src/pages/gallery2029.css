@@ -19,10 +19,10 @@
 .g29-exhibit:hover{border-color:color-mix(in srgb,var(--g29-warm) 48%,var(--s29-line))}
 .g29-exhibit:target{border-color:var(--s29-accent-text);box-shadow:0 0 0 2px color-mix(in srgb,var(--s29-accent) 15%,transparent)}
 .g29-canvas{display:grid;place-items:center;min-height:44px;padding:9px;text-decoration:none;border:1px solid color-mix(in srgb,var(--g29-warm) 40%,var(--s29-line));border-radius:12px;background:color-mix(in srgb,var(--g29-warm) 5%,var(--s29-panel));box-shadow:0 12px 32px color-mix(in srgb,var(--s29-ink) 6%,transparent);cursor:zoom-in}
-.g29-canvas .sod29-canonical-media-image.is-primary{max-height:440px;border-radius:0;background:transparent}
-.g29-image-surface{display:grid;position:relative;width:100%;min-width:0;min-height:44px;max-width:100%;max-height:100%}
-/* Neutral photographic backing, not a quality/status color or a new theme. */
-.g29-image-date{position:absolute;left:8px;bottom:8px;display:flex;align-items:center;gap:6px;max-width:calc(100% - 16px);padding:4px 8px;border-radius:6px;background:color-mix(in srgb,black 80%,transparent);color:white;box-shadow:0 2px 10px color-mix(in srgb,black 32%,transparent);font:var(--s29-type-micro,14px)/1.4 var(--s29-font-ui);pointer-events:none}
+.g29-canvas .sod29-canonical-media-image.is-primary{max-height:min(82svh,900px);border-radius:0;background:transparent}
+/* Keep the original link and its date together, with a separate line below the scan. */
+.g29-image-surface{display:flex;flex-direction:column;align-items:center;width:100%;min-width:0;min-height:44px}
+.g29-image-date{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 6px;width:100%;padding-top:6px;color:var(--s29-muted);font:var(--s29-type-micro,14px)/1.5 var(--s29-font-ui);pointer-events:none}
 .g29-image-date time{font-family:var(--s29-font-numeric);font-variant-numeric:tabular-nums}
 .g29-placard{padding:4px 22px 0 0;min-width:0}
 .g29-card-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}
@@ -61,8 +61,8 @@
   .g29-breadcrumb{display:none}.g29-gallery-mark{width:48px;height:48px}.g29-count{display:none}
   .g29-heading-line{gap:10px}.g29-intro{font-size:var(--s29-type-body,18px);margin:14px 0}
   .g29-heading-bottom{gap:12px}.g29-heading-bottom nav{gap:8px 18px}
-  .g29-flow{gap:26px}.g29-exhibit{display:block;padding-bottom:24px}
-  .g29-canvas{padding:7px}.g29-placard{padding:16px 4px 0}
+  .g29-flow{gap:0}.g29-exhibit{display:block}
+  .g29-placard{padding:8px 4px 0}
   .g29-depth{margin:6px 0 0}.g29-depth>summary{padding:12px 0}.g29-depth-body{padding:8px 12px 16px}
 }
 @media(prefers-reduced-motion:reduce){.g29-exhibit{transition:none}}
@@ -73,9 +73,8 @@
 .g29-catalog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px}
 .g29-catalog-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid var(--s29-line);border-radius:16px;background:var(--s29-panel);text-decoration:none;color:var(--s29-ink)}
 .g29-catalog-card:hover{border-color:var(--s29-accent-text)}
-.g29-catalog-cover{display:grid;place-items:center;aspect-ratio:16/10;padding:12px;min-width:0;background:var(--s29-panel-soft);color:var(--s29-muted)}
-.g29-catalog-cover .sod29-canonical-media-image{width:100%;height:100%;max-height:220px;object-fit:contain}
-.g29-catalog-cover .g29-image-surface{width:100%;height:100%}
+.g29-catalog-cover{display:grid;place-items:center;padding:12px;min-width:0;background:var(--s29-panel-soft);color:var(--s29-muted)}
+.g29-catalog-cover .sod29-canonical-media-image{width:100%;height:clamp(200px,22vw,320px);object-fit:contain}
 .g29-catalog-copy{padding:20px;min-width:0}.g29-catalog-copy h3{margin:10px 0;font:600 var(--s29-type-lead,21px)/1.5 var(--s29-font-ui);overflow-wrap:anywhere}
 .g29-catalog-copy p{color:var(--s29-muted);margin:8px 0}.g29-catalog-copy .g29-text-link{margin-top:8px}
 .g29-filter-panel{border:1px solid var(--s29-line);border-radius:12px;padding:8px 14px;margin:12px 0 24px;background:var(--s29-panel)}
@@ -135,8 +134,7 @@ div.g29-video-player { cursor: default; }
   background: #000;
 }
 
-/* Only the catalogue and its original exhibits. The moving river above the
-   catalogue and the shared media viewer retain their layout and gestures. */
+/* Catalogue and original exhibits. Gallery entry placement is scoped below. */
 .g29-gallery {
   --g29-rim: color-mix(in srgb, var(--s29-brand-gold) 60%, transparent);
   --g29-thread: linear-gradient(90deg, transparent, var(--g29-rim), transparent);
@@ -194,7 +192,7 @@ div.g29-video-player { cursor: default; }
 .g29-gallery option { background: var(--s29-panel); color: var(--s29-ink); }
 .g29-gallery .g29-catalog-status { text-align: center; margin-block: 1.5rem; }
 .g29-gallery .g29-catalog-grid {
-  gap: clamp(2.75rem, 5vw, 5rem) clamp(1.5rem, 3vw, 3rem);
+  gap: clamp(1.5rem, 3vw, 3rem) clamp(1.5rem, 3vw, 3rem);
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
 }
 .g29-gallery .g29-catalog-card,
@@ -218,7 +216,7 @@ div.g29-video-player { cursor: default; }
   filter: drop-shadow(0 .7rem 1.1rem color-mix(in srgb, var(--s29-brand-sapphire) 21%, transparent));
 }
 .g29-gallery .g29-catalog-copy { padding: 0 1rem; text-align: center; }
-.g29-gallery .g29-catalog-copy::before { height: 1.35rem; margin-block: .625rem 1rem; }
+.g29-gallery .g29-catalog-copy::before { height: 1.125rem; margin-block: .25rem .5rem; }
 .g29-gallery :is(.g29-catalog-copy, .g29-placard) h3 {
   font: 650 clamp(1.25rem, 2vw, 1.6rem)/1.45 var(--s29-font-ui);
   text-wrap: balance;
@@ -229,7 +227,7 @@ div.g29-video-player { cursor: default; }
   text-underline-offset: .3em;
 }
 .g29-gallery .g29-exhibit {
-  padding-block: clamp(1.75rem, 4.5vw, 4rem);
+  padding-block: clamp(1rem, 2vw, 2rem);
   background: var(--g29-thread) bottom / 100% 1px no-repeat;
   border-bottom-color: transparent;
 }
@@ -241,4 +239,51 @@ div.g29-video-player { cursor: default; }
 .g29-gallery :is(.g29-catalog-card, .g29-canvas, summary, input, select):focus-visible {
   outline: 2px solid var(--s29-focus-ring, var(--s29-accent-text));
   outline-offset: 4px;
+}
+
+@media (max-width:760px) {
+  .g29-gallery :is(.g29-canvas, .g29-catalog-cover) { min-width:0; width:100%; padding:0 0 .375rem; }
+  .g29-gallery .g29-canvas { grid-template-columns:minmax(0,1fr); }
+  /* A phone in landscape must still be able to scroll a tall clipping at full width. */
+  .g29-gallery .g29-canvas .sod29-canonical-media-image.is-primary { max-height:none; }
+  .g29-gallery .g29-catalog-cover .sod29-canonical-media-image { height:auto; aspect-ratio:auto 1; }
+  .g29-gallery .g29-catalog-copy { padding-inline:.25rem; }
+  .g29-catalog-copy :is(h3,p), .g29-placard h3 { text-wrap:balance; }
+  .g29-catalog-copy p { margin-block:.25rem; }
+  .g29-gallery .g29-card-heading { margin-bottom:.25rem; }
+  .g29-placard .g29-update-heading { margin-block:0 .25rem; }
+}
+
+/* In the gallery the first mat is already on screen at first paint. Its inline grid used
+   the image's intrinsic width, including the broken-image fallback. Size it from the wall
+   so an arriving portrait, a wide picture and a failed request keep the same origin. */
+[data-gallery-entry-stream] .r29-picture:nth-child(-n+2) .r29-picture-frame{
+  width:min(100%,calc(var(--r29-image-max) * 1.05 + 38px));box-sizing:border-box}
+[data-gallery-entry-stream] .r29-picture:nth-child(-n+2) .r29-image-surface{
+  width:100%;min-width:0;box-sizing:border-box}
+[data-gallery-entry-stream] .r29-picture:nth-child(-n+2) .r29-image-surface img{
+  min-width:0;max-width:100%}
+/* The decorative ticks only have a position after the existing river measures the cards. */
+[data-gallery-entry-stream] .r29-ticks i:not([style]){visibility:hidden}
+
+/* The publication date belongs to the frame, never over the lettering.
+   Keep the home rail and its compact reader independent of the gallery layout. */
+[data-gallery-entry-stream] .r29-image-date{
+  position:static;max-width:100%;min-width:0;justify-content:center;padding:5px 0 0;
+  color:var(--s29-ink);background:none;text-shadow:none;box-shadow:none;overflow-wrap:anywhere}
+[data-gallery-entry-stream] .r29-image-surface{grid-template-columns:minmax(0,1fr)}
+
+/* The two rows share the existing reserved height. The scroll range and the
+   active frame are measured by RealityRiver from the real viewport. */
+@media(max-width:760px){
+  [data-gallery-entry-stream] .r29-stage{grid-template-rows:calc(var(--r29-window-height) - var(--r29-tray)) var(--r29-tray)}
+  [data-gallery-entry-stream] .r29-window{height:100%;padding:10px 4px}
+  [data-gallery-entry-stream] .r29-image-date{flex-direction:column;line-height:1.4;text-wrap:balance}
+  [data-gallery-entry-stream] .r29-image-date time+span::before{content:none}
+  [data-gallery-entry-stream] .r29-rod{grid-row:1;height:100%}
+  [data-gallery-entry-stream] .r29-detail{grid-column:1/-1;grid-row:2;height:auto;align-self:stretch;min-height:0;margin:6px 0 0}
+  [data-gallery-entry-stream] .r29-picture{margin-bottom:18px}
+  [data-gallery-entry-stream] .r29-picture .r29-picture-frame{width:100%;box-sizing:border-box;padding:5px}
+  [data-gallery-entry-stream] .r29-picture .r29-image-surface{width:100%;padding:4px;box-sizing:border-box}
+  [data-gallery-entry-stream] .r29-picture-frame img{width:100%;height:auto;max-height:none}
 }
