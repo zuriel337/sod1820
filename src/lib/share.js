@@ -1,7 +1,7 @@
 // 🔗 לוגיקת-השיתוף הקנונית היחידה (canonical_ui_components_law).
 // רכיב ShareActions (ה-UI) וגם טריגרים חד-אייקוניים (Lightbox/QuickActions) משתמשים בזה —
 // כך יש מקום *אחד* לקישורי-הערוצים, ל-native ולהעתקה. שינוי כאן = בכל האתר.
-import { SITE_NAME } from "./seo.js";
+import { SITE_NAME } from "./siteName.js";
 
 export const SHARE_SITE = "https://sod1820.co.il";
 
