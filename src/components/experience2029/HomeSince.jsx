@@ -10,9 +10,6 @@ import { isAnon, onAnonChange } from "../../lib/privacy.js";
 import { getVisitorId } from "../../lib/visitorId.js";
 import { recordTimeLabel } from "../../lib/relativeTime2029.js";
 import WaitingLine from "../WaitingLine.jsx";
-import first from "./art/cover-ahavat-torah-first.webp?inline";
-import cover240 from "./art/cover-ahavat-torah-240.webp";
-import cover320 from "./art/cover-ahavat-torah-320.webp";
 import "./homeSince.css";
 
 const ago = at => recordTimeLabel(new Date(at).toISOString(), "relative");
@@ -21,6 +18,9 @@ const FOLLOWS_WAIT = 1500;
 const KnowledgeFollow = lazy(() => import("./KnowledgeFollow2029.jsx"));
 // A book stands in the cover its registration carries (product.cover). Until the registration of the first book carries it, its cover is here, in two sizes
 // made from the picture of the book room; these lines go when it does. A book without a cover is told in words alone.
+const first = new URL("./art/cover-ahavat-torah-first.webp", import.meta.url).href; // under 4KB: the build puts it inside this file
+const cover240 = new URL("./art/cover-ahavat-torah-240.webp", import.meta.url).href;
+const cover320 = new URL("./art/cover-ahavat-torah-320.webp", import.meta.url).href;
 const COVERS = { "book:ahavat-torah": { first, src: cover240, set: `${cover240} 240w, ${cover320} 320w` } };
 const STIRS = ["scroll", "pointermove", "pointerdown", "touchstart", "keydown"];
 let stirred = false;
