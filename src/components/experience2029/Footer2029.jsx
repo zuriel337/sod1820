@@ -8,7 +8,7 @@ import { useLiveLocks } from "../../lib/featureState.js";
 import { trackWhatsappJoin } from "../../lib/tracking.js";
 import { PUBLIC_READING_RELEASE, publicReadingLinkState2029, publicReadingPath } from "../../lib/publicReadingRelease2029.js";
 import { BRAND_LOCKUP_NAV_2029 } from "../../lib/brandAssets2029.js";
-import { NewsletterSignup2029 } from "../StayUpdatedCTA.jsx";
+import JoinUpdates2029 from "./JoinUpdates2029.jsx";
 import NavigationIcon from "./NavigationIcon2029.jsx";
 import { hues } from "./RoyalMotion2029.jsx";
 import {
@@ -214,15 +214,6 @@ function FooterLink({ item, state }) {
   return <li><Link className="f29-link" to={item.href}>{item.label}</Link>{badge}{building}{mark}<RowArrow /></li>;
 }
 
-// Joining the community group is a real entry point of the system (carried over from the Legacy footer), not a
-// "tracking" feature; the join counter stays an internal measurement and never drives the label.
-function WhatsappJoin({ item }) {
-  return <a className="r29-btn is-quiet f29-join" href={item.href} target="_blank" rel="noopener noreferrer"
-    onClick={() => trackWhatsappJoin("footer")}>
-    <SocialMark item={item} /> עדכונים בוואטסאפ<span className="f29-sr"> — הצטרפות לקבוצה (נפתח בלשונית חדשה)</span>
-  </a>;
-}
-
 export default function Footer2029({ hallAdmitted = false } = {}) {
   const { pathname } = useLocation();
   const { isAdmin } = useAuth();
@@ -230,7 +221,6 @@ export default function Footer2029({ hallAdmitted = false } = {}) {
   const locks = useLiveLocks();
   const options = { isAdmin: isAdmin === true, hallAdmitted, areaClosed: (href) => closedAreaFlag(href, locks) !== null };
   const social = siteLinksForFooterGroup("social");
-  const whatsapp = siteLinkById("whatsapp");
 
   return (
     <footer className="f29" aria-label="תחתית האתר" data-footer-2029="smart">
@@ -249,12 +239,9 @@ export default function Footer2029({ hallAdmitted = false } = {}) {
         <FooterDoors options={options} />
 
         <div className="f29-rule" aria-hidden="true" />
-        {/* One small line, the same on every page (ZURIEL 28.12.2026): WhatsApp and beside it mail, two entries of one shape. It replaces the row that
-            differed on the Home and was hidden in the personal area. The mail form opens here only when it is asked for. */}
+        {/* One button, the same on every page (ZURIEL 29.12.2026, in place of the pair of 28.12.2026): the place, WhatsApp or mail, is chosen after it is pressed. */}
         <section className="f29-updates" aria-label="עדכונים">
-          <NewsletterSignup2029 variant="compact" submitLabel="עדכונים במייל" mark={<NavigationIcon name="mail" size={20} />}>
-            {whatsapp ? <WhatsappJoin item={whatsapp} /> : null}
-          </NewsletterSignup2029>
+          <JoinUpdates2029 surface="footer" />
         </section>
 
         <ul className="f29-social" aria-label="רשתות חברתיות וקהילה">
