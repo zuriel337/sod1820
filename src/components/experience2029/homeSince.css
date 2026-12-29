@@ -24,6 +24,8 @@
 .hs337-path .hs337-lead a{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:18px;padding:0 0 10px;min-block-size:138px}
 .hs337-path .hs337-lead a>span:last-child{grid-column:-2/-1}
 .hs337-path .hs337-lead a>span:only-child{grid-column:1/-1}
+/* The date and the credit of a row are always whole. Only the names of several together are cut to one line. */
+.hs337-path [data-home-update-item] small{white-space:normal}
 .hs337-path .hs337-lead small{white-space:normal;color:var(--hs-gold)}
 .hs337-path .hs337-lead strong{-webkit-line-clamp:5;margin-block-start:4px;font-size:clamp(18px,2.9vw,27px);line-height:1.32;font-weight:600;text-wrap:pretty}
 /* The discovery beyond the follows: a smaller light of its own, so it is met and does not compete with what leads. */
