@@ -166,7 +166,7 @@ test("page keeps Guided, Research and Classic as projections over one native wor
   assert.equal((source.match(/<ElsGuidedDiscovery2029/g) || []).length, 1);
   assert.match(source, /active=\{!library && \(!guidedProfile \|\| researchLoad\?\.guidedDiscovery === true \|\| directSavedOpen\)\}/);
   assert.equal((source.match(/<ElsAdvancedSearch2029/g) || []).length, 1);
-  assert.match(source, /advancedSearch=\{!isAdmin && \(registeredAdvanced \|\| unifiedWorkspace\) \? <ElsRegisteredAdvanced2029 key=\{user\?\.id \|\| "guest"\} publicSearch=\{!registeredAdvanced\}/);
+  assert.match(source, /advancedSearch=\{!isAdmin && registeredAdvanced \? <ElsRegisteredAdvanced2029 key=\{user\.id\}/);
   assert.match(source, /<ElsRegisteredAdvanced2029[^?]{0,15}[\s\S]{1,350}?\/> : !isAdmin \? null : <ElsAdvancedSearch2029\s+researchOrigin=/);
   assert.equal((source.match(/<ElsRegisteredAdvanced2029/g) || []).length, 1);
   const native = await readFile(new URL('../src/components/experience2029/ElsNativeClassic2029.jsx', import.meta.url), 'utf8');

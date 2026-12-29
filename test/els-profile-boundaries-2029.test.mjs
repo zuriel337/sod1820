@@ -58,8 +58,8 @@ function checkAdvanced(source, outer) {
     const [provided, research, guided, requested] = [1, 2, 4, 8].map(bit => Boolean(bits & bit));
     assert.equal(open(provided ? {} : null, research, guided, requested), provided && research && !guided && requested);
   }
-  // Compile the actual JSX branch. Distinguish the guest projection from the
-  // registered component, and verify the admin component is unreachable for both.
+  // Compile the actual JSX branch. Guests and anonymous sessions must never mount
+  // search, even in the unified workspace. Only admins get the admin component.
   const expression = outer.match(/\badvancedSearch=\{([\s\S]*?)\}\s+formsPreviewRequest=/);
   assert.ok(expression);
   const { code } = transformSync("const render = () => (" + expression[1] + ")", { loader: "jsx", jsxFactory: "element" });
@@ -68,7 +68,7 @@ function checkAdvanced(source, outer) {
     const ElsRegisteredAdvanced2029 = "reader", ElsAdvancedSearch2029 = "admin";
     const replayMatched = false, exactStatus = null, requestExactSkip = null;
     const deriveCanonicalForms = null, setAutomaticSummary = null;
-    const element = (type, props) => [type, props.publicSearch];
+    const element = type => type;
     ${code}
     return render();
   `);
@@ -78,14 +78,14 @@ function checkAdvanced(source, outer) {
       [true, { id: "r", is_anonymous: true }, false], [true, { id: "r", is_anonymous: false }, true],
     ]) {
       assert.deepEqual(render(verified, user, admin, unified),
-        admin ? ["admin", undefined] : registered ? ["reader", false] : unified ? ["reader", true] : null);
+        admin ? "admin" : registered ? "reader" : null);
     }
   }
 }
 
 test("journey loads require the matching draft owner and record and exclude raw commands", () => checkJourneys(native));
 test("only research owns the cross action, including the unified switch", () => checkCross(native));
-test("advanced search preserves guided exclusion, role and public-only guest gates", () => checkAdvanced(native, page));
+test("advanced search preserves guided exclusion, role and registered-account gates", () => checkAdvanced(native, page));
 
 test("product checks reject deliberate regressions in the source under test", () => {
   const mutate = (text, before, after, check) => {
@@ -99,5 +99,5 @@ test("product checks reject deliberate regressions in the source under test", ()
   mutate(native, "!guidedProfile && advancedOpen", "advancedOpen", text => checkAdvanced(text, page));
   mutate(page, "!isAdmin ? null : <ElsAdvancedSearch2029", "false ? null : <ElsAdvancedSearch2029",
     text => checkAdvanced(native, text));
-  mutate(page, "publicSearch={!registeredAdvanced}", "publicSearch={false}", text => checkAdvanced(native, text));
+  mutate(page, "user?.is_anonymous !== true", "true", text => checkAdvanced(native, text));
 });
