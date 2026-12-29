@@ -91,6 +91,9 @@ function MyCommunityHintStatusLoop({ user }) {
 }
 
 
+// The notice stands above the send button; both come into view together, so the second try is never below the edge.
+const showSecondTry = notice => notice?.nextElementSibling?.scrollIntoView?.({ block: "center" });
+
 function ContactForm({ kind, initialText, pathname, contactContext, user, onDone }) {
   const idea = kind === "idea";
   const [name, setName] = useState(() => user?.user_metadata?.display_name || user?.user_metadata?.full_name || "");
@@ -164,7 +167,7 @@ function ContactForm({ kind, initialText, pathname, contactContext, user, onDone
     {contactContext?.source_href ? <p className="sod29-contact-privacy" style={{ overflowWrap: "anywhere" }}>מקור הפנייה: <bdi dir="ltr">{contactContext.source_href}</bdi></p> : null}
     {PUBLIC_READING_RELEASE ? <div role="status"><p>אפשר להעתיק את הטיוטה ולשמור אותה אצלכם.</p><button type="button" className="sod29-action" onClick={async () => setCopied(await copyLink(message + (contactContext?.source_href ? `\n\n${contactContext.source_href}` : "")))}>{copied ? "הטיוטה הועתקה" : "העתקת הטיוטה"}</button></div> : null}
     {error ? <div className="sod29-contact-error" role="alert">{error}</div> : null}
-    {failed ? <section className="sod29-frame-state state-error r29" data-contact-failed>
+    {failed ? <section ref={showSecondTry} className="sod29-frame-state state-error r29" data-contact-failed>
       <span className="sod29-frame-state-icon" aria-hidden="true">!</span>
       <div role="alert"><strong>{busy ? "שולחים שוב…" : idea ? "לא הצלחנו לשלוח את הרעיון" : "לא הצלחנו לשלוח את הפנייה"}</strong><div>לא התקבל אישור שההודעה הגיעה. מה שכתבתם נשאר בטופס. בדקו את החיבור לאינטרנט ונסו שוב.</div></div>
     </section> : null}
