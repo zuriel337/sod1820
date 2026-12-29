@@ -19,6 +19,7 @@ const many = { many: true };
 const closed = { closed: true };
 
 const ticker = from(`${EXPERIENCE}RunningTicker2029.jsx`, { page: '/' });
+const footer = from(`${EXPERIENCE}Footer2029.jsx`, { page: '/' });
 const G337 = 'src/components/gematria2029/';
 const calculator = from(`${G337}CalculatorDiamond2029.jsx`, { page: '/gematria' });
 const calculatorRow = from(`${G337}CalculatorTools337.jsx`, { page: '/gematria' });
@@ -88,6 +89,9 @@ export const PAGE_ACTIONS = Object.freeze([
   structure('structure.whole', 'כל הביטוי'),
   // the running bar of every page (ZURIEL 28.12.2026): a press holds the line so it can be read
   ticker('ticker.hold', '', 'עצירת הפס הרץ'),
+  // the footer of every page: the four groups, and the full list of the open one
+  footer('footer.group', '{group}', '{group}', many),
+  footer('footer.more', '{list}', '{list}', many),
 
   // the ciphers library, and books that open through the same reader
   library('library.collection', 'פרסומי מחקר בצפנים'),

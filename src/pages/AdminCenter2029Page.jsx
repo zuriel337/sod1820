@@ -123,7 +123,7 @@ function AdminCenterBody({ auth }) {
 
   return <Sod2029Shell
     title="מרכז הניהול"
-    eyebrow="SOD1820 · ADMIN"
+    eyebrow="סוד 1820 · ADMIN"
     description="תמונת מצב יומית, שערי ניהול לפי תחום ועומק המערכת. העולם, ההיכל והמחקר נשארים במקומם."
     status="ADMIN · פרטי"
     surface="control"

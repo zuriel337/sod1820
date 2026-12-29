@@ -8,7 +8,7 @@ import {
   fetchResearcherCorpusBySlug,
   filterResearcherCorpus,
 } from "../lib/research/researcherCorpusProjection.js";
-import { applySeo } from "../lib/seo.js";
+import { applySeo, SITE_NAME } from "../lib/seo.js";
 import "./researcher2029.css";
 import { bilingualDateLabel } from "../lib/relativeTime2029.js";
 
@@ -172,7 +172,7 @@ export default function Researcher2029Page() {
   useEffect(() => {
     applySeo({
       title: "קורפוס חוקר",
-      description: "מקורות וממצאים מתוך קורפוס המחקר ב־SOD1820",
+      description: `מקורות וממצאים מתוך קורפוס המחקר באתר ${SITE_NAME}`,
       path: `/researcher/${encodeURIComponent(slug || "")}`,
       noindex: true,
     });

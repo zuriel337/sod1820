@@ -127,7 +127,7 @@ export default function CurationMark2029({
           </div>
         </> : <>
           <div className="sod29-curation-catalog-head">
-            <div><small>אוצרות SOD1820</small><strong>יהלומים · זהב · עוגני מספר</strong></div>
+            <div><small>אוצרות סוד 1820</small><strong>יהלומים · זהב · עוגני מספר</strong></div>
             <button type="button" onClick={() => setCatalogOpen(false)}>חזרה להסבר</button>
           </div>
           <TreasureGroups catalog={catalog} />

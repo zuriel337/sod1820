@@ -168,7 +168,7 @@ html[data-crown-scrolled="true"] .sod29-root.closed-shell.native-frame .sod29-he
   .sod29-root.closed-shell.native-frame .sod29-logo-toggle {
     border-color: transparent; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; z-index: 46;
   }
-  .sod29-root.closed-shell.native-frame[data-frame-theme-preset] .sod29-logo-toggle { inset-block-start: calc(var(--sod-review-offset, 0px) + (var(--s29-bar-h) - 56px) / 2); }
+  .sod29-root.closed-shell.native-frame[data-frame-theme-preset] .sod29-logo-toggle { inset-block-start: calc(var(--sod-review-offset, 0px) + (var(--rs-h, var(--s29-bar-h)) - 56px) / 2); }
   .sod29-root.closed-shell.native-frame[data-frame-theme-preset] { --s29-capsule-top: calc(var(--sod-review-offset, 0px) + var(--s29-bar-h) + 14px); }
   /* the menu button sits inside the dark bar, so on light presets it takes the dark palette too (when the rail is open it is the rail's own head and keeps the theme) */
   .sod29-root[data-frame-theme-preset="light"] .sod29-logo-toggle,
@@ -268,6 +268,8 @@ html[data-crown-scrolled="true"] .sod29-root.closed-shell.native-frame .sod29-he
 
 /* The streamed post has the opening bar but no React slot until adoption. */
 #sod29-ssr-article:not([data-ssr-standalone]) > .sod29-main { padding-block-start: min(301.4px,125px + 36vw); }
+/* The one line of the golden thread (--rs-thread-gap), for the article that comes before the frame. */
+#sod29-ssr-article .sod29-content { padding-block-start: 16px; }
 .sod29-discovery-slot.expanded {
   min-height: min(326.4px,150px + 36vw);
 }

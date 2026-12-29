@@ -190,6 +190,7 @@ await mkdir(templates, { recursive: true });
 await writeFile(resolve(templates, "2029.html"), document);
 // The first frame of every room, drawn from the same source with the same values, and named by the files of this output (public-reading-deploy/room-opening.js).
 execFileSync(process.execPath, [resolve(root, "scripts/render-room-openings.mjs"), output, resolve(templates, "rooms"), JSON.stringify(defines)], { cwd: root, stdio: "inherit" });
+document = await readFile(resolve(templates, "2029.html"), "utf8");   // with the menu that the rooms' step puts in it
 // Only with the template: a build without a fresh proof has no guard, and the handler then gives no new Post its article.
 if (articleFirstGuard) await writeFile(resolve(templates, "article-first-guard.json"), JSON.stringify(articleFirstGuard));
 else await rm(resolve(templates, "article-first-guard.json"), { force: true });

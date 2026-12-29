@@ -299,12 +299,17 @@ jobs:
               const target = `reality-image-${picture.id}`;
               const riverLink = updates.locator(`a[href$="#${target}"]`);
               await expect(riverLink).toBeAttached();
+              // The library of ciphers is in the frame's footer: under "כלים", which is the open group, one press on "לכל הכלים" shows the full list
+              // (the footer ZURIEL approved on 28.12.2026). Checked before the picture is chosen, so the reader's place below is not moved.
+              const siteFooter = page.getByRole('contentinfo', { name: 'תחתית האתר' });
+              await siteFooter.getByRole('button', { name: 'לכל הכלים', exact: true }).click();
+              await expect(siteFooter.getByRole('link', { name: 'ספריית הצפנים', exact: true })).toBeVisible();
+              await expect(siteFooter.getByRole('link', { name: 'ספריית הצפנים', exact: true })).toHaveAttribute('href', '/codes');
               await riverLink.click();
               const selectedPicture = home.locator(`article[id="${target}"]`);
               await expect(selectedPicture).toBeFocused({ timeout: 20_000 });
               await expect(selectedPicture).toBeInViewport();
-              // The library of ciphers and the sign-up stay on the page itself.
-              await expect(page.getByRole('contentinfo', { name: 'תחתית האתר' }).getByRole('link', { name: 'ספריית הצפנים', exact: true })).toHaveAttribute('href', '/codes');
+              // The sign-up stays on the page itself.
               await expect(home.locator('[data-home-newsletter]')).toHaveCount(1);
               // ZURIEL 25.11.2026 (D5/D9, approved): ONE construction note with ONE sign-up button. In the palace it lives in the "עכשיו" panel,
               // together with the pulse of the site and the way to all the statistics. Exactly one, visible, never on the Home a second time.
