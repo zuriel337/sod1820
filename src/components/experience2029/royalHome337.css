@@ -42,6 +42,7 @@ html[data-palace337][data-study=ink] #root#root .sod29-root.royal-shell.surface-
  & .announce337 h2::before,& .announce337 h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--sand337) 97%,var(--q-key))}
  & .announce337 h2::before{transform:rotate(180deg)}
  & .passages337{display:flex;position:relative;isolation:isolate}
+ @media(max-width:398px){ & .passages337{min-height:130px} }
  & .passages337 .palace-door337{position:relative}
  & .passages337 .palace-door337+.palace-door337::before{content:"";position:absolute;width:1px;height:94%;top:3%;inset-inline-start:0;background:linear-gradient(transparent,var(--sand337),transparent)}
  & .palace-door337 em{position:absolute;z-index:1;top:-9px;inset-inline-start:4px;font:600 13px/1.6 Rubik,sans-serif;color:var(--q-base);background:var(--q-key);border-radius:12px;padding:0 9px}

@@ -29,3 +29,20 @@ test("a portrait, square or landscape picture never leaves its frame", async () 
     }));
   } finally { await browser.close(); }
 });
+
+test("the open rooms keep their height when the Hall is closed and its door leaves", async () => {
+  const rules = readFileSync(`${dir}royalHome337.css`, "utf8"), font = readFileSync("public/fonts/Rubik-Hebrew-Common.woff2").toString("base64"); // the lines break by the real letters
+  const door = (label, what) => `<a class="palace-door337" href="#"><div class="symbol337"></div><strong>${label}</strong><span>${what}<b> ←</b></span></a>`;
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    for (const width of [320, 360, 390, 398, 430, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.setContent(`<html dir="rtl" data-palace337="1" data-study="ink"><style>@font-face{font-family:Rubik;font-weight:300 900;src:url(data:font/woff2;base64,${font})}*{box-sizing:border-box}body{margin:0 12px;font-family:Rubik,Arial,sans-serif}${rules}</style><div id="root"><div class="sod29-root royal-shell surface-home" data-entry="yes" data-light="dark"><div class="passages337">${door("דף המספר", "לחקירת משיח")}${door("מחשבון גימטריה", "לשם או ביטוי")}${door("מעבדת האותיות", "מילויים וחתכים")}</div></div></div>`);
+      await page.evaluate(() => document.fonts.load("550 17px Rubik", "א").then(() => document.fonts.ready));
+      const [open, closed] = await page.evaluate(() => { const box = document.querySelector(".passages337"), before = box.offsetHeight; box.lastElementChild.remove(); return [before, box.offsetHeight]; });
+      assert.ok(open > 90, `the real rules apply at ${width}: ${open}`);
+      assert.ok(open - closed <= 1, `${width}: ${open} became ${closed}`);
+    }
+  } finally { await browser.close(); }
+});
