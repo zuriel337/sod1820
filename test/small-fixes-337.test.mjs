@@ -34,3 +34,9 @@ test("nobody's approval is named to the reader, and work that was not counted is
   assert.doesNotMatch(claim.match(/<p>כתבו את שם המשתמש[^<]*/)[0], /בעל האתר|הבעלים/);
   for (const file of ["src/data/bookPreparation2029.js", "src/lib/productLifecycle2029.js", "src/components/products2029/ProductProgress2029.jsx", "src/components/books2029/BooksLibraryCards2029.jsx"]) assert.doesNotMatch(words(file), /טרם נקבע אחוז/, file);
 });
+
+test("the value beside the word of the day wears the readable gold, as in the main calculator", () => {
+  const css = read("src/components/gematria2029/calculatorWordsBar2029.css");
+  assert.match(css, /\.sod29-calcpro-words em \{[^}]*color: var\(--r29-gold-ink, var\(--s29-accent\)\);/);
+  assert.match(css, /\.sod29-calcpro-words em \{[^}]*background: color-mix\(in srgb, var\(--s29-accent\) 12%, transparent\);/, "the ground is as it was");
+});
