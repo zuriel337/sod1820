@@ -49,7 +49,7 @@ test("follow subjects speak the engine's own topics, the nearest first, with the
   assert.equal(followedAs(["series:dimension-five"], subjects), "מימד חמש"); assert.equal(followedAs(["category:מימד חמש"], subjects), "מימד חמש");
   assert.equal(followedAs(["author:הרב לוי סודרי", "cat:וידאו"], subjects), "הרב לוי סודרי"); assert.equal(followedAs(["num_1335"], subjects), "המספר 1335");
   assert.equal(followedAs(["els"], subjectsOf({ sourceKind: "public_cipher" })), "צפנים חדשים"); assert.equal(followedAs([], subjects), null);
-  assert.ok(!subjectsOf(post, [], () => "מערכת").some(([topic]) => topic.startsWith("author:")), "a name the site does not show is not told");
+  assert.ok(!subjectsOf({ ...post, author: "zuriel337" }).some(([topic]) => topic.startsWith("author:")), "a name the site does not show is not told");
 });
 test("nothing new says so and shows the week; a first visit and a long absence show the week; a quiet week shows the latest", () => {
   const rows = [row("p1", "post", 50), row("p2", "post", 400)];

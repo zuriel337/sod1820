@@ -6,11 +6,14 @@ import { BOOK_REGISTRATIONS, bookProductId } from "../data/bookRegistrations2029
 import { BOOK_ACCEPTANCE } from "../data/bookAcceptance2029.js";
 import { getAllBookReaderManifests } from "../data/bookReader2029.js";
 import { projectProducts } from "./productLifecycle2029.js";
+import { publicCreditName } from "./publicIdentity.js";
 import { closedAreaFlag, releasedFlags } from "./closedAreas2029.js";
 
 const books = new Map(getAllBookReaderManifests().map(book => [book.slug, book]));
 // A line such as "attributed to…" or "a volume of…" describes the book and is not a person to follow.
-const writerOf = book => book?.author && !/^(מיוחס|כרך|מקור|מחבר)/.test(book.author) ? book.author : null;
+// A name the public credit replaces is not offered either.
+const writerNamed = name => name && publicCreditName(name) === name ? name : null;
+const writerOf = book => /^(מיוחס|כרך|מקור|מחבר)/.test(book?.author || "") ? null : writerNamed(book?.author);
 
 // The follow engine knows these three forms by itself, so a book needs no topic, no list and no store of its own.
 const NAMED = [[/^number:([1-9]\d{0,5})$/, value => `המספר ${value}`], [/^cat:(\S.{0,119})$/, name => name], [/^author:(\S.{0,119})$/, name => name]];
@@ -47,7 +50,7 @@ export async function journeyNews(flags = null, read = readJourneys) {
   const lock = flags?.lock_journeys; if (!lock || lock.enabled !== false) return [];
   const answer = await read(); if (!answer?.ok || answer.sandbox) return [];
   return (answer.items || []).filter(item => item?.slug && item.title && Date.parse(item.published_at)).map(item => model({ id: `journey:${item.slug}`, kind: "journey", title: item.title, line: item.summary || null, at: item.published_at,
-    href: `/journeys/${encodeURIComponent(item.slug)}`, subjects: item.author_name ? [[`author:${item.author_name}`, item.author_name]] : [] }));
+    href: `/journeys/${encodeURIComponent(item.slug)}`, subjects: writerNamed(item.author_name) ? [[`author:${item.author_name}`, item.author_name]] : [] }));
 }
 async function readJourneys() {
   const [{ supabase }, { createRemoteJourneyStore }] = await Promise.all([import("./supabase.js"), import("./journeys2029/journeyStore2029.js")]);
