@@ -81,3 +81,14 @@ test("one gate: the chat space is the main chat itself, every other space is the
   assert.match(front, /classic && !SPACES_ON && <Menu6/);
   assert.match(page, /SPACES_ON \? React\.lazy\(\(\) => import\("\.\/CommunitySpacesGate\.jsx"\)\) : null/, "closed, the chat page is exactly what it was");
 });
+
+test("one responsive standard: a golden thread on a phone, columns on a desk, one markup; the activity clock is kept and the gate has no second line of hint", () => {
+  const css = read("src/components/community2029/communitySpaces.css"), front = read("src/components/community2029/RoyalT6Front2029.jsx"), bar = read("src/components/community2029/CommunitySpacesBar.jsx");
+  assert.match(front, /data-look=\{SPACES_ON \? "auto" : undefined\}/);
+  assert.match(css, /@media \(max-width:719\.98px\)\{[\s\S]*?\.t6\[data-look="auto"\] \.t6-main::before/, "phone: the thread");
+  assert.match(css, /@media \(min-width:720px\)\{[\s\S]*?column-width:21rem/, "desk: columns");
+  assert.match(css, /t6-main\[data-few\]\{column-width:auto;column-count:1/, "little content: one column, no empty columns");
+  assert.match(front, /className="t6-clock t6-clock-fold"><summary className="t6-word" data-action-id="talk\.clock">שעון הפעילות/, "the clock stays, folded");
+  assert.ok(!/cs-hint/.test(bar + css), "no repeated hint line");
+  assert.ok(!/#[0-9a-fA-F]{3,8}\b/.test(css), "palette tokens only: no hex in the product css");
+});

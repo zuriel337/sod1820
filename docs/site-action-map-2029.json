@@ -1639,6 +1639,19 @@
    "hook": "[data-action-id=\"talk.spaces\"]"
   },
   {
+   "id": "talk.clock",
+   "shown": "שעון הפעילות",
+   "name": "שעון הפעילות",
+   "textKey": "action.talk.clock",
+   "owner": "src/components/community2029/RoyalT6Front2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/community?view=stream",
+   "closed": true,
+   "hook": "[data-action-id=\"talk.clock\"]"
+  },
+  {
    "id": "talk.send",
    "shown": "פרסום",
    "name": "פרסום",
@@ -4691,10 +4704,10 @@
     "test/community-royal-tour4-337.test.mjs",
     "test/community-royal-tour5-337.test.mjs",
     "test/community-royal-tour6-337.test.mjs",
+    "test/community-spaces-337.test.mjs",
     "test/community-tour-337.test.mjs",
     "test/content-first-2029.test.mjs",
-    "test/first-words-2029.test.mjs",
-    "test/footer-2029.test.mjs"
+    "test/first-words-2029.test.mjs"
    ]
   },
   {

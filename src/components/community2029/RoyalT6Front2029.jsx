@@ -160,7 +160,7 @@ export default function Front6({ messages, status = "ready", hasMore = false, on
   const openNumber = n => patch(nx => { nx.set("room", "depth"); nx.set("num", String(n)); }, false);
   const setRoom = r => patch(n => { n.set("room", r); n.delete("thread"); });
 
-  return <Reply6Context.Provider value={replyApi}><section className={`r29 rt t4 t6${SPACES_ON ? " t6-one" : ""}`} dir="rtl" lang="he" data-mode={mode} data-room={room} data-community-mode={live ? "stream-live" : "tour6-preview"}>
+  return <Reply6Context.Provider value={replyApi}><section className={`r29 rt t4 t6${SPACES_ON ? " t6-one" : ""}`} dir="rtl" lang="he" data-mode={mode} data-room={room} data-look={SPACES_ON ? "auto" : undefined} data-community-mode={live ? "stream-live" : "tour6-preview"}>
     <header className="t6-masthead">
       <span className="rt-gleam" aria-hidden="true" />
       <p className="rt-seal"><span aria-hidden="true">◆</span> קהילת הרמז <span aria-hidden="true">◆</span></p>
@@ -183,7 +183,7 @@ export default function Front6({ messages, status = "ready", hasMore = false, on
         <button type="button" className={WORD} role="switch" aria-checked={showSite} onClick={() => patch(n => (showSite ? n.set("site", "0") : n.delete("site")))}><i aria-hidden="true" /><span>פרסומי האתר</span><b>{showSite ? "מוצגים" : "מוסתרים"}</b></button>
       </div>
       <div className="t6-layout">
-        <main className="t6-main" id="rt-main">
+        <main className="t6-main" id="rt-main" data-few={SPACES_ON && list.length < 3 ? "true" : undefined}>
           {who && <p className="t6-filter" role="status">שיחות של {who} <button type="button" className="r29-btn" onClick={() => patch(n => { n.delete("who"); n.delete("n"); })}>הצגת כולן</button>
             {whoSlug && <Link className="r29-btn is-primary" to={`/community/researcher/${encodeURIComponent(whoSlug)}`}>הדף של {who}</Link>}</p>}
           {days.map(d => <section key={d.key} className="t6-day-block" aria-label={dayLabel(d.key)}>
@@ -202,7 +202,9 @@ export default function Front6({ messages, status = "ready", hasMore = false, on
             {writers.slice(0, 14).map(w => <button key={w.key} type="button" className={WORD} aria-pressed={who === w.name} onClick={() => patch(n => { n.set("who", w.name); n.delete("n"); })}>{w.name}<small>{w.n}</small></button>)}
           </div>
           <p className="t6-square"><Link className={WORD} to="/community/researchers">כיכר החוקרים והכותבים</Link></p>
-          {asideExtra && <div className="t6-clock">{asideExtra}</div>}
+          {asideExtra && (SPACES_ON
+            ? <details className="t6-clock t6-clock-fold"><summary className="t6-word" data-action-id="talk.clock">שעון הפעילות</summary>{asideExtra}</details>
+            : <div className="t6-clock">{asideExtra}</div>)}
         </aside>
       </div>
     </>}
