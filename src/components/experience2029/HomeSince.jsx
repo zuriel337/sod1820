@@ -110,6 +110,8 @@ function News({ models: every, pictures, loading: reading, leadMedia, userId, hi
     return () => { live = false; if (idle) cancelIdleCallback(id); else clearTimeout(id); };
   }, [ready]);
   const talk = news ? groupNews(groups, news.mode === "seen" ? news.since : news.from) : null, lead = news?.lead, beyond = news?.beyond;
+  // A book is known without the server, so it may stand here also when the rows were not read. Then that is said, and nothing is counted.
+  const failed = updates?.error || updates?.siteUpdateSources?.error;
   // What the thread already tells is not told again in the open list.
   const told = new Set(news ? [lead, beyond, ...[...news.lines, ...news.earlier].flatMap(line => line.items)].filter(Boolean).map(x => x.model.id) : []), rest = news ? models.filter(model => !told.has(model.id)).map(plain).sort((a, b) => Date.parse(b.at) - Date.parse(a.at)) : [];
   // One offer in the whole section: the number that woke up in reality, where it is told. Whoever follows it already is not asked again.
@@ -124,7 +126,7 @@ function News({ models: every, pictures, loading: reading, leadMedia, userId, hi
   return <section className="hs337" aria-labelledby="hs337-title" aria-busy={loading} data-home-top-updates="live" data-news={news?.mode}>
     <h2 id="hs337-title">עדכונים אחרונים</h2>
     {loading ? <WaitingLine className="hs337-said">בודק מה התחדש מאז הביקור האחרון…</WaitingLine>
-      : <p className="hs337-said" role="status">{lead ? <Said news={news} /> : updates?.error || updates?.siteUpdateSources?.error ? "העדכונים לא נטענו כרגע." : "אין כרגע עדכונים זמינים."}</p>}
+      : <p className="hs337-said" role="status">{failed ? every.length ? "חלק מהעדכונים לא נטענו כרגע." : "העדכונים לא נטענו כרגע." : lead ? <Said news={news} /> : "אין כרגע עדכונים זמינים."}</p>}
     {loading ? <div className="hs337-path" aria-hidden="true" /> : lead ? <div className="hs337-path">
       {Big({ x: lead, name: "hs337-lead" })}
       {beyond ? <><h3>{beyond.follow ? "מהמעקב שלך" : lead.follow ? "גילוי מחוץ למעקב שלך" : "גילוי מהמציאות"}</h3>{Big({ x: beyond, name: "hs337-lead hs337-beyond" })}</> : null}
