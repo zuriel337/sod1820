@@ -25,6 +25,7 @@
 /* The stream, opened up: with the gate on, the controls around the stream are plain words (nothing is removed, every control stays and keeps its name). */
 .t6-one .t6-masthead{padding-block-end:0}
 .t6-one .t6-word{display:inline-flex;align-items:center;gap:.35rem;min-block-size:44px;padding:0 .3rem;border:0;border-radius:0;background:transparent;box-shadow:none;color:color-mix(in oklab,var(--s29-ink) 78%,transparent);font:inherit;font-size:.95rem;text-decoration:none;cursor:pointer}
+.t6-one .t6-word b,.t6-one .t6-word span{color:inherit}
 .t6-one .t6-word:hover{color:var(--r29-gold-ink,var(--s29-brand-gold))}
 .t6-one .t6-word:focus-visible{outline:2px solid var(--r29-gold-ink,var(--s29-brand-gold));outline-offset:2px}
 .t6-one .t6-word[aria-pressed="true"],.t6-one .t6-word[aria-checked="true"]{color:var(--r29-gold-ink,var(--s29-brand-gold));box-shadow:inset 0 -2px 0 var(--s29-brand-gold)}
@@ -61,3 +62,5 @@
   .t6[data-look="auto"] .sod29-community-from-post a{font-size:1.1rem}
   .t6[data-look="auto"] .t6-filter,.t6[data-look="auto"] .t6-more,.t6[data-look="auto"] .t6-notice{column-span:all}
 }
+/* Readability over the open reading space (Design V2 §14.17 item 11): the byline time stands at 4.5:1 in all three themes, drawn from the theme ink, no box. */
+.t6-one .sod-user-badge-copy time{color:color-mix(in srgb,var(--s29-ink) 86%,transparent)}
