@@ -1,5 +1,5 @@
 /* PREVIEW ONLY (337, 29.12.2026): the ledger, kept as a future option beside the standard (א׳ on a phone, ב׳ on a desk, which lives in communitySpaces.css). */
-.cs-looks{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 .5rem;margin:.4rem 0 0;font-size:.85rem;color:color-mix(in oklab,var(--s29-ink) 60%,transparent)}
+.cs-looks{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 .5rem;margin:.4rem 0 0;font-size:.85rem;color:color-mix(in oklab,var(--s29-ink) 80%,transparent)}
 
 /* ג · פנקס — a ledger for the dense streams (groups, channels, discoveries): who and when on one side, the words on the other, one hairline per entry. */
 .t6[data-look="c"] .t6-layout{grid-template-columns:minmax(0,1fr)}
