@@ -3494,6 +3494,145 @@
    "inside": "here.open",
    "closed": true,
    "hook": "[data-action-id=\"here.send\"]"
+  },
+  {
+   "id": "dimension.newest",
+   "shown": "{title}",
+   "name": "{title}",
+   "textKey": "action.dimension.newest",
+   "owner": "src/components/experience2029/DimensionFiveEntrance.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/2029/posts?series=dimension-five",
+   "hook": "[data-action-id=\"dimension.newest\"]"
+  },
+  {
+   "id": "dimension.item",
+   "shown": "{title}",
+   "name": "{title}",
+   "textKey": "action.dimension.item",
+   "owner": "src/components/experience2029/DimensionFiveEntrance.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/2029/posts?series=dimension-five",
+   "many": true,
+   "hook": "[data-action-id=\"dimension.item\"]"
+  },
+  {
+   "id": "dimension.entrance",
+   "shown": "לראות את המשיח שבתוכך. להחיות אותו.",
+   "name": "לראות את המשיח שבתוכך. להחיות אותו.",
+   "textKey": "action.dimension.entrance",
+   "owner": "src/components/experience2029/DimensionFiveEntrance.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/",
+   "hook": "[data-action-id=\"dimension.entrance\"]"
+  },
+  {
+   "id": "dimension.room",
+   "shown": "{letter} {room}",
+   "name": "{room}",
+   "textKey": "action.dimension.room",
+   "owner": "src/components/experience2029/DimensionFiveEntrance.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/2029/posts?series=dimension-five",
+   "many": true,
+   "hook": "[data-action-id=\"dimension.room\"]"
+  },
+  {
+   "id": "dimension.all",
+   "shown": "הסרטונים האחרונים",
+   "name": "הסרטונים האחרונים",
+   "textKey": "action.dimension.all",
+   "owner": "src/components/experience2029/DimensionFiveEntrance.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/2029/posts?series=dimension-five",
+   "hook": "[data-action-id=\"dimension.all\"]"
+  },
+  {
+   "id": "dimension.chapters",
+   "shown": "מעבר לכוכבים: הפרקים לפי הסדר",
+   "name": "מעבר לכוכבים: הפרקים לפי הסדר",
+   "textKey": "action.dimension.chapters",
+   "owner": "src/components/experience2029/DimensionFiveEntrance.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/2029/posts?series=dimension-five",
+   "hook": "[data-action-id=\"dimension.chapters\"]"
+  },
+  {
+   "id": "dimension.retry",
+   "shown": "לנסות שוב",
+   "name": "לנסות שוב",
+   "textKey": "action.dimension.retry",
+   "owner": "src/components/experience2029/DimensionFiveEntrance.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/2029/posts?series=dimension-five",
+   "closed": true,
+   "hook": "[data-action-id=\"dimension.retry\"]"
+  },
+  {
+   "id": "dimension.film",
+   "shown": "לצפייה בסרט הפתיחה",
+   "name": "לצפייה בסרט הפתיחה",
+   "textKey": "action.dimension.film",
+   "owner": "src/components/experience2029/DimensionFiveEntrance.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "page": "/2029/posts?series=dimension-five",
+   "closed": true,
+   "hook": "[data-action-id=\"dimension.film\"]"
+  },
+  {
+   "id": "dimension.close",
+   "shown": "חזרה",
+   "name": "חזרה",
+   "textKey": "action.dimension.close",
+   "owner": "src/components/experience2029/DimensionFiveFilm.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "dimension.film",
+   "closed": true,
+   "hook": "[data-action-id=\"dimension.close\"]"
+  },
+  {
+   "id": "dimension.filmroom",
+   "shown": "{letter} {room}",
+   "name": "{room}",
+   "textKey": "action.dimension.filmroom",
+   "owner": "src/components/experience2029/DimensionFiveFilm.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": "dimension.film",
+   "closed": true,
+   "many": true,
+   "hook": "[data-action-id=\"dimension.filmroom\"]"
+  },
+  {
+   "id": "dimension.assign",
+   "shown": "שמירה",
+   "name": "שמירה",
+   "textKey": "action.dimension.assign",
+   "owner": "src/components/admin2029/AdminDimensionFiveRooms2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/admin?gate=content",
+   "closed": true,
+   "many": true,
+   "hook": "[data-action-id=\"dimension.assign\"]"
   }
  ],
  "routes": [
@@ -3849,6 +3988,7 @@
     "השהיית תנועת המטריצה",
     "התחברות",
     "זיהוי מספרים וביטויים",
+    "חזרה",
     "חזרה לזרם",
     "חזרה ליחידה ↺",
     "חזרה לשיחה",
@@ -3894,8 +4034,7 @@
     "פתח את החיבור בעולם ←",
     "פתח את העולם ←",
     "פתח את הפוסט ←",
-    "פתח בדף המספר",
-    "פתח בעולם ←"
+    "פתח בדף המספר"
    ],
    "tests": [
     "test/admin-command-room-337.browser.mjs",
@@ -3982,7 +4121,9 @@
     "אימות חשבון",
     "ביטול מעקב",
     "הפעל התראות",
+    "חזרה",
     "חיפוש",
+    "לנסות שוב",
     "מעקב ייפתח בהמשך",
     "מעקבים והתראות אינם פעילים בגרסת הקריאה",
     "ניסיון נוסף",
@@ -3994,6 +4135,7 @@
     "test/adsense-gating-2029.test.mjs",
     "test/button-family-guard-2029.test.mjs",
     "test/content-title-presentation.test.mjs",
+    "test/dimension-five-337.browser.mjs",
     "test/discovery-live-acceptance-2029.test.mjs",
     "test/doc37-mixed-page-readiness.test.mjs",
     "test/doc37-series-layout-stability.browser.mjs",
@@ -4001,8 +4143,7 @@
     "test/edge-security-probe-20261126.test.mjs",
     "test/footer-2029.test.mjs",
     "test/group-sources-now-2029.test.mjs",
-    "test/guest-keep-337.browser.mjs",
-    "test/home-first-words-2029.browser.mjs"
+    "test/guest-keep-337.browser.mjs"
    ]
   },
   {
@@ -4075,7 +4216,9 @@
     "אימות חשבון",
     "ביטול מעקב",
     "הפעל התראות",
+    "חזרה",
     "חיפוש",
+    "לנסות שוב",
     "מעקב ייפתח בהמשך",
     "מעקבים והתראות אינם פעילים בגרסת הקריאה",
     "ניסיון נוסף",
@@ -4135,6 +4278,7 @@
     "פתיחה"
    ],
    "tests": [
+    "test/ai-engine-exposure-2029.test.mjs",
     "test/edge-big-number-eligibility.test.mjs",
     "test/finding-identity-rooms-337.test.mjs",
     "test/first-words-2029.test.mjs",
@@ -4145,8 +4289,7 @@
     "test/journeys-station-gate-on-14a-337.test.mjs",
     "test/live-locks-337.test.mjs",
     "test/number-address-canonical-2029.test.mjs",
-    "test/number-phrase-document-reads-2029.test.mjs",
-    "test/old-journey-410-2029.test.mjs"
+    "test/number-phrase-document-reads-2029.test.mjs"
    ]
   },
   {
@@ -4564,7 +4707,9 @@
    "buttons": [
     "ביטול מעקב",
     "הפעל התראות",
+    "חזרה",
     "חיפוש",
+    "לנסות שוב",
     "מעקב ייפתח בהמשך",
     "מעקבים והתראות אינם פעילים בגרסת הקריאה",
     "ניקוי החיפוש",
@@ -4607,7 +4752,9 @@
    "buttons": [
     "ביטול מעקב",
     "הפעל התראות",
+    "חזרה",
     "חיפוש",
+    "לנסות שוב",
     "מעקב ייפתח בהמשך",
     "מעקבים והתראות אינם פעילים בגרסת הקריאה",
     "ניקוי החיפוש",
@@ -5496,6 +5643,7 @@
     "שחזר טיוטה"
    ],
    "tests": [
+    "test/ai-engine-exposure-2029.test.mjs",
     "test/community-royal-337.test.mjs",
     "test/first-words-2029.test.mjs",
     "test/footer-2029.test.mjs",
@@ -5506,8 +5654,7 @@
     "test/owner-name-337.browser.mjs",
     "test/owner-name-337.test.mjs",
     "test/page-action-identity-2029.browser.mjs",
-    "test/public-menu-sections-2029.test.mjs",
-    "test/public-reading-release-2029.test.mjs"
+    "test/public-menu-sections-2029.test.mjs"
    ]
   },
   {
@@ -5959,10 +6106,12 @@
     "הצג הכול",
     "הקודם",
     "זיהוי מספרים וביטויים",
+    "חזרה",
     "חזרה ליחידה ↺",
     "חפש",
     "טען שיטות מהמנוע",
     "לכל הפעילות ב״עכשיו״ ←",
+    "לנסות שוב",
     "מה זה? — חדש כאן? מה עושים בפוסט הזה?",
     "מחיקת הטיוטה המקומית",
     "מלח",
@@ -7199,7 +7348,9 @@
     "אימות חשבון",
     "ביטול מעקב",
     "הפעל התראות",
+    "חזרה",
     "חיפוש",
+    "לנסות שוב",
     "מעקב ייפתח בהמשך",
     "מעקבים והתראות אינם פעילים בגרסת הקריאה",
     "ניסיון נוסף",
@@ -7292,7 +7443,9 @@
     "אימות חשבון",
     "ביטול מעקב",
     "הפעל התראות",
+    "חזרה",
     "חיפוש",
+    "לנסות שוב",
     "מעקב ייפתח בהמשך",
     "מעקבים והתראות אינם פעילים בגרסת הקריאה",
     "ניסיון נוסף",
@@ -7688,7 +7841,9 @@
    "buttons": [
     "ביטול מעקב",
     "הפעל התראות",
+    "חזרה",
     "חיפוש",
+    "לנסות שוב",
     "מעקב ייפתח בהמשך",
     "מעקבים והתראות אינם פעילים בגרסת הקריאה",
     "ניקוי החיפוש",
@@ -7737,7 +7892,9 @@
    "buttons": [
     "ביטול מעקב",
     "הפעל התראות",
+    "חזרה",
     "חיפוש",
+    "לנסות שוב",
     "מעקב ייפתח בהמשך",
     "מעקבים והתראות אינם פעילים בגרסת הקריאה",
     "ניקוי החיפוש",
@@ -8233,11 +8390,13 @@
     "הצג הכול",
     "הקודם",
     "זיהוי מספרים וביטויים",
+    "חזרה",
     "חזרה ליחידה ↺",
     "חפש",
     "טען שיטות מהמנוע",
     "לכל הפעילות ב״עכשיו״ ←",
     "לכל הצפנים בספרייה",
+    "לנסות שוב",
     "מה זה? — חדש כאן? מה עושים בפוסט הזה?",
     "מחיקת הטיוטה המקומית",
     "מלח",
@@ -10005,6 +10164,7 @@
     "admin_realtime_now",
     "admin_recommendation_review",
     "admin_retention",
+    "admin_save_post",
     "admin_set_community_verified_v1",
     "admin_suggestion_decide",
     "admin_suggestions_list",
@@ -10089,6 +10249,7 @@
     "סגירה",
     "פירוט ומקור",
     "שאל",
+    "שמירה",
     "✕"
    ],
    "tests": [
@@ -12940,6 +13101,15 @@
    ],
    "tests": []
   },
+  "admin_save_post": {
+   "routes": [
+    "/admin"
+   ],
+   "tests": [
+    "test/dimension-five-337.browser.mjs",
+    "test/post-publishing-2029-chain.test.mjs"
+   ]
+  },
   "admin_set_community_verified_v1": {
    "routes": [
     "/admin"
@@ -13044,7 +13214,7 @@
    "routesWithAnyTest": 9,
    "rpcs": 37,
    "tableWrites": 31,
-   "buttonLabels": 126
+   "buttonLabels": 144
   },
   "gematria-numbers": {
    "routes": 9,
@@ -13070,9 +13240,9 @@
   "other": {
    "routes": 12,
    "routesWithAnyTest": 11,
-   "rpcs": 92,
+   "rpcs": 93,
    "tableWrites": 37,
-   "buttonLabels": 113
+   "buttonLabels": 116
   },
   "services": {
    "routes": 9,

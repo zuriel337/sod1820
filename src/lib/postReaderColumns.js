@@ -24,5 +24,5 @@ export const POST_READER_SELECT = POST_READER_COLUMNS.join(",");
 
 // Anonymous metadata reader and first-document renderer inputs.
 export const POST_DOCUMENT_COLUMNS = Object.freeze(["id", "slug", "source", "link", "wp_id", "title", "excerpt", "content",
-  "image_url", "date", "modified", "tags", "categories", "author"]);
+  "image_url", "date", "modified", "tags", "categories", "author", "ai_addition"]);
 export const POST_DOCUMENT_SELECT = POST_DOCUMENT_COLUMNS.join(",");

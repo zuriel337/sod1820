@@ -154,6 +154,12 @@ export function departEntry(entry, top, anchor = null) {
   rememberNumberForEntry("entry-scroll", top, entry);
   try { anchor ? win().sessionStorage.setItem(slot(entry, "anchor"), JSON.stringify(anchor)) : win().sessionStorage.removeItem(slot(entry, "anchor")); } catch { /* storage unavailable */ }
 }
+/** The reader left this entry by another way since: its kept place is no longer where they were. */
+export function forgetEntry(entry) {
+  if (!entry) return;
+  departed.delete(entry);
+  try { for (const name of ["left-entry", "entry-scroll", "anchor"]) win().sessionStorage.removeItem(slot(entry, name)); } catch { /* storage unavailable */ }
+}
 export function returnDecision(entry = historyEntryKey()) {
   if (!entry) return { returning: false, top: null, anchor: null };
   if (departed.has(entry)) { const { top, anchor } = departed.get(entry); return { returning: true, top: Number.isFinite(top) ? top : null, anchor }; }
