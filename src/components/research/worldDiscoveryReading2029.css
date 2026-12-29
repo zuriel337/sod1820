@@ -21,3 +21,23 @@
   .wo29 .wd19-paths { grid-template-columns: 1fr; }
   .wo29 .wd19-paths a:not(:first-child) { padding-block: .45rem; }
 }
+
+/* A continuous passage with the original wording retained in the evidence. */
+.wo29 .wd19 article > h3,
+.wo29 .wd19-rows a > span {
+  max-inline-size: 58ch;
+  margin-inline: auto;
+  white-space: pre-line;
+  text-align: start;
+  overflow-wrap: anywhere;
+  color: var(--s29-ink);
+  font: 400 clamp(1.09rem, 1rem + .42vw, 1.35rem)/1.8 var(--s29-font-ui);
+}
+.wo29 .wd19-rows a > span { margin-inline: 0; font-size: 1.1rem; }
+.wo29 .wd19 article > h3::first-line {
+  font-size: 1.34em;
+  line-height: 1.65;
+  font-weight: 600;
+  color: var(--wo-link);
+}
+.wo29 .wd19 .wd19-evidence { overflow-wrap: anywhere; }
