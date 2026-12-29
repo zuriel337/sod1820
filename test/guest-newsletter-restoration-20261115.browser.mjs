@@ -48,7 +48,7 @@ async function open({ path = '/', width = 390, member = false, holdPost = false 
     page.on('pageerror', error => errors.push(error.message));
     await page.clock.install();
     await page.goto(fixture.origin + path, { waitUntil: 'domcontentloaded' });
-    await page.locator('.sod29-root.native-frame').waitFor({ timeout: 20000 });
+    await page.locator('.sod29-root.native-frame:visible').waitFor({ timeout: 20000 });   // the frame the reader sees; the closed first menu carries a frame that draws nothing
     return { page, fixture, releasePost, close: async () => {
       releasePost?.();
       await browser.close();
