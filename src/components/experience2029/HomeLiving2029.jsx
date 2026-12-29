@@ -593,6 +593,7 @@ export default function HomeLiving2029({
 }
 
 import * as L from 'react/jsx-runtime';
+const HomeNotice337 = lazy(() => import("./HomeNotice2029.jsx"));
 const HomeStories337 = lazy(() => import("./HomeOrGeulaStories2029.jsx").then(m => ({default:m.ChatStories2029})));
 function shortFront337(series, feed, updates, resume, navigate, ready, worldOpen, category, target, orGeulaOpen, spec, booksOpen) {
   const h = L.jsx, many = L.jsxs;
@@ -625,7 +626,12 @@ function shortFront337(series, feed, updates, resume, navigate, ready, worldOpen
    const newest=h('div',{className:'newgem337',id:'home-new-gematria',children:h(Suspense,{fallback:null,children:h(HomeNewGematria2029,{})})});
    // ZURIEL 24.12.2026: the royal entrance to the waterfall of hints, under the river entry. Its place is held before it loads.
    const fallGate=h('div',{className:'fallgate337',id:'home-fall-gate',children:h(Suspense,{fallback:null,children:h(HomeFallGate2029,{})})});
-   return many(L.Fragment,{children:[opening, document.documentElement.dataset.palace337 ? h(PalaceReview337,{}) : null, thisTime, riverEntry, fallGate, resume, newest,
+   const afterUpdates=many(L.Fragment,{children:[updates,h('div',{className:'notice337',children:h(Suspense,{fallback:null,children:h(HomeNotice337,{})})})]});
+   return many(L.Fragment,{children:[opening,
+   // ZURIEL 28.12.2026: the latest updates are back at the top. They stand right under the open rooms, which the document draws from the first paint
+   // (royal-home-opening.mjs): above them they would push the drawn rooms down, and under the gates of the Hall they would be pushed when those arrive.
+   // ZURIEL 29.12.2026: a word from the system right after the updates, while rooms are still opening. Its place is held before it loads.
+   document.documentElement.dataset.palace337 ? h(PalaceReview337,{under:afterUpdates}) : afterUpdates, thisTime, riverEntry, fallGate, resume, newest,
    worldOpen&&h(Near337,{id:'arrivals',force:!!target,children:h(River337,{compact337:true,targetImageId:target})}),
    // ZURIEL 24.12.2026: the book stands on the Home, after the reality stream, only while the Books are open; its scene loads when the row comes near.
    booksOpen&&h(Near337,{id:'ahavat-torah',force:location.hash==='#ahavat-torah',children:h(BookPromo337,{})}),
@@ -633,7 +639,6 @@ function shortFront337(series, feed, updates, resume, navigate, ready, worldOpen
    h('div',{className:'seek337',children:h(HomeSearch2029,{onNavigate:navigate})}),
    // ZURIEL 25.12.2026: the gauge is not at the head of the Home. It stands under the search: what was searched, and the latest gematrias.
    h(RoyalGaugeSlot2029,{screen:'home'}),
-   updates,
    h(Near337,{id:'home-dimension-five',children:h(Five337,{surface:'home',category337:category})}),
    orGeulaOpen&&h(Near337,{id:'home-or-geula',children:h(HomeStories337,{entry:'home'})}),
    ready?chosen:null]});
@@ -644,7 +649,8 @@ function shortFront337(series, feed, updates, resume, navigate, ready, worldOpen
 // place is kept while the switch is read).
 const HallGates337=lazy(()=>import("../heichal/royal20/Hall.jsx").then(m=>({default:m.HomeGates})));
 const HallDoors20=OWNER_HALL ? HallGates337 : null;
-function PalaceReview337() {
+/** The open rooms, what stands right under them, and the gates of the Hall. */
+function PalaceReview337({ under }) {
  const { hallPublic }=use2029Shell();
  const h=L.jsx, many=L.jsxs, doc=document.documentElement;
  const [variant, select]=React.useState(doc.dataset.palace337);
@@ -666,6 +672,7 @@ function PalaceReview337() {
        hallPublic!==false && link(hallPublic?'/heichal?lab=gematria':null,h(NavigationIcon2029,{name:'letters',size:44}),'מעבדת האותיות','מילויים וחתכים',T.fresh)
      ]})
    ]}),
+   under,
    !HallDoors20 && hallPublic!==false && h(Suspense,{fallback:h('div',{className:'gates-loading337'}),children:hallPublic ? h(HallGates337,{}) : h('div',{className:'gates-loading337'})}),
    doc.dataset.compare337==='yes'&&h('div',{className:'variants337',role:'group','aria-label':'השוואת פתיחים בפריוויו הפרטי',children:
      ['שער המלך','היכל האור','גן הספיר'].map((title,j)=>{
