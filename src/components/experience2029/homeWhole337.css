@@ -48,9 +48,7 @@
   & .space337>.episodes337{grid-column:2;grid-row:4}
   & .episodes337>li{flex-basis:calc((100% - 24px)/3)}
 
-  /* Two short rows close the page together. */
-  & #home-or-geula{grid-column:1;min-height:0}
-  &>[data-home-flagship]{grid-column:2;align-self:center}
+  & #home-or-geula{min-height:0}
  }
 }
 
@@ -72,8 +70,15 @@ html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=
  & #arrivals[data-fold] #reality-stream#reality-stream,& #home-dimension-five[data-fold] .space337.space337{min-height:0}
  & #home-new-gematria[data-fold]{--hng-place:0px}
  & [data-gauge-slot=home][data-gauge-slot]:has(>.ht-none){display:flex!important;&[data-fold="0"]{display:none!important}}
- & #home-or-geula[data-fold="0"]{display:none;&+[data-home-flagship]{grid-column:1/-1}}
+ & #home-or-geula[data-fold="0"]{display:none}
  & #home-dimension-five .space337:has(>p[role=status])>p,& #arrivals #reality-stream>p:not([role]){text-align:center}
+}
+
+/* The reality map stands under the updates, drawn as it always was. Until its Post is known, the place of a long title is held. */
+html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=yes]) .hl29.hl29.r29 [data-home-flagship]{
+ max-width:680px;margin:10px auto 0;
+ &[aria-busy] .pick337{min-height:212px;box-sizing:border-box}
+ &[aria-busy] .pick337 span{opacity:0}
 }
 
 /* On a phone the rooms follow one another at one even step. */

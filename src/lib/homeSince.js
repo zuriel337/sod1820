@@ -165,6 +165,17 @@ export function homeNews(models = [], { since = null, awake = null, now = Date.n
   return { mode, from, since: known, count: list.length, post, unit, unread, before, woke, others };
 }
 
+// The reality map under the updates (ZURIEL 29.12.2026): the category of its Posts, inside the series "מפת המציאות". One rule, here only.
+export const MAP_CATEGORY = "תיעוד אירועים";
+const addressOf = href => String(href || "").split(/[?#]/)[0];
+/** The newest of these Posts that the updates no longer show. undefined = not known yet, null = there is none. shown: the rows of the updates, as they stand. */
+export function mapPost337(documents, shown) {
+  if (!documents || !shown) return undefined;
+  const ids = new Set(shown.map(model => model.id)), links = new Set(shown.flatMap(model => [model.item?.postHref, model.href]).map(addressOf).filter(Boolean));
+  return documents.filter(post => post.categories?.includes(MAP_CATEGORY) && !ids.has(`post:${post.id}`) && !links.has(addressOf(post.href)))
+    .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))[0] || null;
+}
+
 /** Messages of the open research groups in the same window, exactly the ones their public reader already answered. A full page may have more behind it. */
 export function groupNews(arrivals, from, now = Date.now(), page = 40) {
   if (!Array.isArray(arrivals) || !from) return null;
