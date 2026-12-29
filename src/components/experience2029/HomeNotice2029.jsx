@@ -7,18 +7,23 @@ import JoinUpdates2029 from "./JoinUpdates2029.jsx";
 // Four sheets of letters, one above the other: Ecclesiastes 3 (the times) in its order, six letters to a line and four lines to a sheet. The word דלת (door)
 // really stands there from sheet to sheet, one letter in each, and the golden line passes through it. Decoration only: it is not offered as a finding.
 const SHEETS = [["תללדתו", "עתלמות", "עתלטעת", "ועתלעק"], ["ורנטוע", "עתלהרו", "גועתלר", "פואעתל"], ["פרוץוע", "תלבנות", "עתלבכו", "תועתלש"], ["חוקעתס", "פודועת", "רקודעת", "להשליך"]];
-const at = (sheet, line, letter) => [256 - letter * 33 + line * 19, 30 + letter * 9 + line * 19 + sheet * 62];
+const at = (sheet, line, letter) => [250 - letter * 34 + line * 23, 34 + letter * 8 + line * 18 + sheet * 74];
 const lit = (sheet, line, letter) => sheet < 3 && line === sheet && letter === 3 - sheet;
+const path = points => `M${points.join("L")}`;
+const CORNERS = [[-.8, -.8], [-.8, 5.8], [3.8, 5.8], [3.8, -.8]];
 
 function Layers() {
-  const [from, to] = [at(-.45, -.45, 3.45), at(2.45, 2.45, .55)];
-  return <svg className="hn337-layers" viewBox="0 0 370 366" aria-hidden="true" focusable="false">
-    {[3, 2, 1, 0].map(sheet => <g key={sheet} data-sheet={sheet}>
-      <path className="is-sheet" d={`M${[at(sheet, -.8, -.8), at(sheet, -.8, 5.8), at(sheet, 3.8, 5.8), at(sheet, 3.8, -.8)].join("L")}Z`} />
-      {SHEETS[sheet].map((row, line) => [...row].map((letter, x) => <text key={`${line}-${x}`} transform={`matrix(1 -.27 .5 .86 ${at(sheet, line, x)})`} dy=".35em" className={lit(sheet, line, x) ? "is-lit" : undefined}>{letter}</text>))}
+  const letter = (sheet, line, x) => <text key={`${sheet}-${line}-${x}`} transform={`matrix(1 -.22 .42 .9 ${at(sheet, line, x)})`} dy=".35em" className={lit(sheet, line, x) ? "is-lit" : undefined}>{SHEETS[sheet][line][x]}</text>;
+  return <svg className="hn337-layers" viewBox="0 0 370 392" aria-hidden="true" focusable="false">
+    <defs><linearGradient id="hn337-glass" x1="1" y1="0" x2="0" y2="1"><stop offset="0" className="is-far" /><stop offset="1" className="is-near" /></linearGradient></defs>
+    {[3, 2, 1, 0].map(sheet => <g key={sheet}>
+      <path className="is-sheet" fill="url(#hn337-glass)" d={`${path(CORNERS.map(([line, x]) => at(sheet, line, x)))}Z`} />
+      <path className="is-edge" d={path(CORNERS.slice(1).map(([line, x]) => at(sheet, line, x)))} />
+      {SHEETS[sheet].flatMap((row, line) => [...row].map((_, x) => lit(sheet, line, x) ? null : letter(sheet, line, x)))}
+      {sheet ? CORNERS.slice(1).map(([line, x]) => <path key={x + line} className="is-post" d={path([at(sheet, line, x), at(sheet - 1, line, x)])} />) : null}
     </g>)}
-    <path className="is-line" d={`M${from}L${to}`} />
-    {[0, 1, 2].map(sheet => <circle key={sheet} cx={at(sheet, sheet, 3 - sheet)[0]} cy={at(sheet, sheet, 3 - sheet)[1]} r="15" />)}
+    <path className="is-line" d={path([at(-.5, -.5, 3.5), at(2.5, 2.5, .5)])} />
+    {[0, 1, 2].map(sheet => <g key={sheet}><circle cx={at(sheet, sheet, 3 - sheet)[0]} cy={at(sheet, sheet, 3 - sheet)[1]} r="19" />{letter(sheet, sheet, 3 - sheet)}</g>)}
   </svg>;
 }
 
