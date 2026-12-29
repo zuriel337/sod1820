@@ -14,7 +14,8 @@ import { Msg6, ThreadHead6 } from "./RoyalT6Parts2029.jsx";
 import Menu6 from "./RoyalT6Menu2029.jsx";
 import Thread6 from "./RoyalT6Thread2029.jsx";
 import { Reply6Context, ReplyHost6 } from "./RoyalT6Reply2029.jsx";
-import { SPACES, DEFAULT_SPACE, SPACE_PARAM, isSpace, filterUnits, countBySpace, spaceHref } from "../../lib/community/communitySpaces.js";
+import { DEFAULT_SPACE, SPACE_PARAM, isSpace, filterUnits } from "../../lib/community/communitySpaces.js";
+import CommunitySpacesBar from "./CommunitySpacesBar.jsx";
 import { SPACES_ON } from "../../lib/community/communitySpacesOpen.js";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { communityActionsLocked } from "../../lib/publicLaunch2029.js";
@@ -36,6 +37,8 @@ function Loading6() {
   return <p className="t6-loading" role="status" aria-live="polite">קוראים את השיחות מהקהילה, מהמיילים ומהקבוצות · {sec} שנ׳</p>;
 }
 
+// With the gate on, the controls around the stream are plain words (a gold line marks the chosen one), not boxes; closed, they are the Royal family's own chips and buttons exactly as before.
+const WORD = SPACES_ON ? "t6-word" : "r29-chip", WORD_BTN = SPACES_ON ? "t6-word" : "r29-btn";
 const SPACE_TITLES = Object.freeze({ chat: "שיחות הקהילה", discussions: "דיונים מכל האתר", groups: "קבוצות וערוצים", discoveries: "גילויים" });
 const anchorOf = id => "t6-u-" + String(id).replace(/[^\w-]/g, "_");
 
@@ -81,7 +84,6 @@ export default function Front6({ messages, status = "ready", hasMore = false, on
   const units = useMemo(() => buildUnits(showSite ? messages : messages.filter(m => m.kind !== "site")), [messages, showSite]);
   // The inner space of the one community (closed until the community is opened): a view over the same units, decided by where each thread comes from.
   const space = SPACES_ON && isSpace(params.get(SPACE_PARAM)) ? params.get(SPACE_PARAM) : DEFAULT_SPACE;
-  const spaceCounts = useMemo(() => countBySpace(units), [units]);
   const spaceUnits = useMemo(() => (SPACES_ON ? filterUnits(units, space) : units), [units, space]);
   const writers = useMemo(() => writersOf6(units), [units]);
   // The marks of the two areas: what came in since the reader last looked. The seen times live in this device's storage; the first visit marks nothing.
@@ -147,7 +149,9 @@ export default function Front6({ messages, status = "ready", hasMore = false, on
   }, [status, list.length, shown, hasMore]);
   // The latest address, not the one of the render that made this function: the gradual loading finishes later and must not undo what the reader did meanwhile (an opened thread, a space).
   const latest = useRef(params); latest.current = params;
-  const patch = useCallback((fn, replace = true) => { const next = new URLSearchParams(latest.current); fn(next); setParams(next, { replace, preventScrollReset: true }); }, [setParams]);
+  // A gradual load that finishes after the reader left for the main chat must not pull the address back to the stream.
+  const alive = useRef(true); useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  const patch = useCallback((fn, replace = true) => { if (!alive.current) return; const next = new URLSearchParams(latest.current); fn(next); setParams(next, { replace, preventScrollReset: true }); }, [setParams]);
   const openThread = useCallback(id => { openedHere.current = true; const row = document.getElementById(anchorOf(id)); savedY.current = row ? { id: row.id, top: row.getBoundingClientRect().top } : null; patch(n => n.set("thread", id), false); }, [patch]);
   const closeThread = useCallback(() => {
     if (openedHere.current) { openedHere.current = false; history.back(); } else patch(n => n.delete("thread"));
@@ -156,20 +160,13 @@ export default function Front6({ messages, status = "ready", hasMore = false, on
   const openNumber = n => patch(nx => { nx.set("room", "depth"); nx.set("num", String(n)); }, false);
   const setRoom = r => patch(n => { n.set("room", r); n.delete("thread"); });
 
-  return <Reply6Context.Provider value={replyApi}><section className="r29 rt t4 t6" dir="rtl" lang="he" data-mode={mode} data-room={room} data-community-mode={live ? "stream-live" : "tour6-preview"}>
+  return <Reply6Context.Provider value={replyApi}><section className={`r29 rt t4 t6${SPACES_ON ? " t6-one" : ""}`} dir="rtl" lang="he" data-mode={mode} data-room={room} data-community-mode={live ? "stream-live" : "tour6-preview"}>
     <header className="t6-masthead">
       <span className="rt-gleam" aria-hidden="true" />
       <p className="rt-seal"><span aria-hidden="true">◆</span> קהילת הרמז <span aria-hidden="true">◆</span></p>
       <h1>{room === "square" || room === "researcher" ? "כיכר החוקרים" : room === "depth" ? "העמקה במחקר" : SPACES_ON && space !== DEFAULT_SPACE ? SPACE_TITLES[space] : "הגילויים של כולנו"}</h1>
     </header>
-    {SPACES_ON && room === "front" && <nav className="t6-spaces" aria-label="מרחבי הקהילה">
-        <div className="t6-spaces-row" role="group">
-          {SPACES.map(sp => <button key={sp.id} type="button" className="r29-chip" data-action-id="talk.space" data-space={sp.id} aria-pressed={sp.id === space} title={sp.hint}
-            onClick={() => { const next = spaceHref(params.toString(), sp.id); setParams(new URLSearchParams(next), { replace: false, preventScrollReset: true }); }}>{sp.name}<small><bdi dir="ltr">{spaceCounts[sp.id]}{hasMore ? "+" : ""}</bdi></small></button>)}
-          <Link className="r29-chip t6-classic" data-action-id="talk.classic" to="/community" onClick={leave} title="חיפוש, לייקים ועמודי כותבים">לצ׳אט הוותיק</Link>
-        </div>
-        <p className="t6-spaces-hint" role="status">{SPACES.find(sp => sp.id === space).hint}</p>
-      </nav>}
+    {SPACES_ON && room === "front" && <CommunitySpacesBar current={space} fresh={marks.chat.n + marks.remez.n > 0} onChat={() => { leave(); looked(["chat"]); }} />}
     <div className="t6-bar">
       {rooms && <nav className="rt-chapters t4-rooms" aria-label="חדרים">
         {ROOMS6.map(([id, label]) => <button key={id} type="button" aria-current={id === room || (id === "square" && room === "researcher") ? "true" : undefined} onClick={() => setRoom(id)}>{label}</button>)}
@@ -177,13 +174,13 @@ export default function Front6({ messages, status = "ready", hasMore = false, on
       {classic && !SPACES_ON && <Menu6 marks={marks} onChat={() => { leave(); looked(["chat"]); }} onRemez={() => { looked(["remez"]); window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }} />}
       {room === "front" && <div className="t6-mode" role="group" aria-label="צורת תצוגה" data-on={mode}>
         <i aria-hidden="true" />
-        {MODES6.map(m => <button key={m.id} type="button" className="r29-btn" aria-pressed={m.id === mode} onClick={() => patch(n => n.set("mode", m.id))}>{m.label}</button>)}
+        {MODES6.map(m => <button key={m.id} type="button" className={WORD_BTN} aria-pressed={m.id === mode} onClick={() => patch(n => n.set("mode", m.id))}>{m.label}</button>)}
       </div>}
     </div>
 
     {room === "front" && <>
       <div className="t3-site t4-site">
-        <button type="button" className="r29-chip" role="switch" aria-checked={showSite} onClick={() => patch(n => (showSite ? n.set("site", "0") : n.delete("site")))}><i aria-hidden="true" /><span>פרסומי האתר</span><b>{showSite ? "מוצגים" : "מוסתרים"}</b></button>
+        <button type="button" className={WORD} role="switch" aria-checked={showSite} onClick={() => patch(n => (showSite ? n.set("site", "0") : n.delete("site")))}><i aria-hidden="true" /><span>פרסומי האתר</span><b>{showSite ? "מוצגים" : "מוסתרים"}</b></button>
       </div>
       <div className="t6-layout">
         <main className="t6-main" id="rt-main">
@@ -201,10 +198,10 @@ export default function Front6({ messages, status = "ready", hasMore = false, on
         </main>
         <aside className="t6-aside" aria-label="כותבים ושעות">
           <div className="t6-writerlist" role="group" aria-label="סינון לפי כותב">
-            <button type="button" className="r29-chip" aria-pressed={!who} onClick={() => patch(n => { n.delete("who"); n.delete("n"); })}>כולם</button>
-            {writers.slice(0, 14).map(w => <button key={w.key} type="button" className="r29-chip" aria-pressed={who === w.name} onClick={() => patch(n => { n.set("who", w.name); n.delete("n"); })}>{w.name}<small>{w.n}</small></button>)}
+            <button type="button" className={WORD} aria-pressed={!who} onClick={() => patch(n => { n.delete("who"); n.delete("n"); })}>כולם</button>
+            {writers.slice(0, 14).map(w => <button key={w.key} type="button" className={WORD} aria-pressed={who === w.name} onClick={() => patch(n => { n.set("who", w.name); n.delete("n"); })}>{w.name}<small>{w.n}</small></button>)}
           </div>
-          <p className="t6-square"><Link className="r29-chip" to="/community/researchers">כיכר החוקרים והכותבים</Link></p>
+          <p className="t6-square"><Link className={WORD} to="/community/researchers">כיכר החוקרים והכותבים</Link></p>
           {asideExtra && <div className="t6-clock">{asideExtra}</div>}
         </aside>
       </div>

@@ -32,6 +32,7 @@ function HistoricalForumDiscussions() {
 }
 
 // Reuse the existing rail in the public reader and isolated review only.
+import { SPACES_ON } from "../lib/community/communitySpacesOpen.js";
 import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
 // Reserve the same mobile row or desktop column throughout both lazy imports.
 import "../components/experience2029/orGeulaStory2029.css";
@@ -48,11 +49,14 @@ export default function CommunityChatTransition2029Page() {
   return <Chat />;
 }
 
+// The one gate of the community at the head of the main chat (337, 29.12.2026): closed until the community is open or in the isolated review build. Lazy, so the chat's own bytes do not move.
+const SpacesGate = SPACES_ON ? React.lazy(() => import("./CommunitySpacesGate.jsx")) : null;
+
 function Chat({ leadingContent = null, statistics }) {
   const [params] = useSearchParams();
   const showStories = ChatStories && !["thread", "reply", "path", "claim", "member", "memberCard"].some(k => params.has(k));
   return <CommunityLive2029
-    leadingContent={<>{leadingContent}{showStories ? <React.Suspense fallback={<div className="og29-slot" aria-hidden="true" />}><ChatStories /></React.Suspense> : null}</>}
+    leadingContent={<>{SpacesGate && !params.has("thread") && !params.has("member") ? <React.Suspense fallback={<div className="cs-slot" aria-hidden="true" />}><SpacesGate /></React.Suspense> : null}{leadingContent}{showStories ? <React.Suspense fallback={<div className="og29-slot" aria-hidden="true" />}><ChatStories /></React.Suspense> : null}</>}
     statistics={statistics}
     canonicalPath="/community/chat"
     trailingContent={<><HistoricalForumDiscussions /><LegacyOpenWebChat2029 /></>}

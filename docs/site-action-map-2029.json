@@ -1616,7 +1616,7 @@
    "shown": "{מרחב}",
    "name": "מרחב {שם}",
    "textKey": "action.talk.space",
-   "owner": "src/components/community2029/RoyalT6Front2029.jsx",
+   "owner": "src/components/community2029/CommunitySpacesBar.jsx",
    "on": "both",
    "opens": null,
    "inside": null,
@@ -1626,17 +1626,17 @@
    "hook": "[data-action-id=\"talk.space\"]"
   },
   {
-   "id": "talk.classic",
-   "shown": "לצ׳אט הוותיק",
-   "name": "לצ׳אט הוותיק",
-   "textKey": "action.talk.classic",
-   "owner": "src/components/community2029/RoyalT6Front2029.jsx",
+   "id": "talk.spaces",
+   "shown": "מרחבי הקהילה",
+   "name": "מרחבי הקהילה",
+   "textKey": "action.talk.spaces",
+   "owner": "src/components/community2029/CommunitySpacesBar.jsx",
    "on": "both",
    "opens": null,
    "inside": null,
    "page": "/community?view=stream",
    "closed": true,
-   "hook": "[data-action-id=\"talk.classic\"]"
+   "hook": "[data-action-id=\"talk.spaces\"]"
   },
   {
    "id": "talk.send",
@@ -7844,11 +7844,13 @@
     "claim_my_founding_grants",
     "claim_research_lead",
     "claim_wa_activity_credits",
+    "community_anchor_merge_v1",
     "community_claimed_contributors",
     "community_feed_page_v2",
     "community_guest_review",
     "community_guest_unreviewed",
     "community_like_accounts_v1",
+    "community_like_anchor_v1",
     "community_like_summaries_v1",
     "community_presence_online",
     "community_presence_ping",
@@ -10675,6 +10677,7 @@
     "/2029",
     "/",
     "/community",
+    "/community/chat",
     "/post/:slug",
     "/community/researcher/:slug",
     "/admin"
@@ -10814,6 +10817,7 @@
     "/2029",
     "/",
     "/community",
+    "/community/chat",
     "/post/:slug",
     "/community/researcher/:slug",
     "/admin"

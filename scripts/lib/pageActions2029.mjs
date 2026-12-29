@@ -55,7 +55,7 @@ const post = from(`${EXPERIENCE}PostActionBar2029.jsx`, { page: '/post/:id' });
 const unit = from(`${EXPERIENCE}PostReadingActions2029.jsx`, { page: '/post/:id', many: true });
 const book = from('src/pages/Books2029Page.jsx', { page: '/book/:slug' });
 const talk = from('src/components/community2029/CommunityLive2029.jsx', { page: '/community' });
-const spaces = from('src/components/community2029/RoyalT6Front2029.jsx', { page: '/community?view=stream', closed: true });
+const spaces = from('src/components/community2029/CommunitySpacesBar.jsx', { page: '/community?view=stream', closed: true });
 const share = from('src/components/ShareActions.jsx', { inside: 'share.open' });
 const shareMore = from(`${EXPERIENCE}ShareMore2029.jsx`, { inside: 'share.open' });
 const here = from(`${EXPERIENCE}SurfaceContextRail2029.jsx`, { inside: 'here.open', closed: true });
@@ -173,7 +173,7 @@ export const PAGE_ACTIONS = Object.freeze([
   book('book.research', 'הוסף למחקר'),
   book('book.raziel', '✦ רזיאל · נעול', '✦ רזיאל · נעול', closed),
   spaces('talk.space', '{מרחב}', 'מרחב {שם}', many),
-  spaces('talk.classic', 'לצ׳אט הוותיק'),
+  spaces('talk.spaces', 'מרחבי הקהילה'),
   talk('talk.send', 'פרסום'),
   talk('talk.attach', 'צירוף קובץ או סרטון'),
   talk('talk.discard', 'מחיקת טיוטה', 'מחיקת טיוטה', closed),

@@ -7,8 +7,8 @@ import { PLACE_TYPES } from "./communityDiscussion2029.js";
 
 export const SPACES = Object.freeze([
   Object.freeze({ id: "all", name: "הכול", hint: "כל מה שנאמר בקהילה, בסדר הזמן" }),
-  Object.freeze({ id: "chat", name: "צ׳אט", hint: "שיחות הקהילה, כמו בצ׳אט הוותיק" }),
-  Object.freeze({ id: "discussions", name: "דיונים", hint: "תגובות מכל האתר, עם קישור למקום שבו נכתבו" }),
+  Object.freeze({ id: "chat", name: "צ׳אט", hint: "הצ׳אט הראשי של הקהילה, עם כל ההיסטוריה שלו" }),
+  Object.freeze({ id: "discussions", name: "דיונים מכל האתר", hint: "תגובות מכל האתר, עם קישור למקום שבו נכתבו" }),
   Object.freeze({ id: "groups", name: "קבוצות וערוצים", hint: "מה שמגיע אוטומטית מקבוצות, ערוצים ומיילים מורשים" }),
   Object.freeze({ id: "discoveries", name: "גילויים", hint: "גימטריות וממצאים שחברים הוסיפו" }),
 ]);
@@ -43,3 +43,6 @@ export function spaceHref(search, space) {
   const text = next.toString();
   return text ? "?" + text : "";
 }
+
+// Where a space is opened. The chat IS the community's main chat (one entry, no second "to the old chat" button); every other space is the stream's own view.
+export const spaceLink = id => (id === "chat" ? "/community" : id === DEFAULT_SPACE ? "/community?view=stream" : `/community?view=stream&${SPACE_PARAM}=${id}`);

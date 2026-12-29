@@ -176,12 +176,3 @@
 .t6 .sod29-history-seal{color:var(--rt-gold-text)}
 .t6 .sod29-history-seal summary{border-color:var(--rt-gold-line,var(--rt-hair));background:var(--rt-deep)}
 .t6 .sod29-history-seal-description{background:var(--rt-deep);border-color:var(--rt-gold-line,var(--rt-hair));color:var(--rt-ink)}
-
-/* The inner spaces of the one community (337, 29.12.2026): one row of chips under the seal, a hint line, and a quiet way back to the long-standing chat. Only drawn when the community is open. */
-.t6 .t6-spaces{display:flex;flex-direction:column;align-items:center;gap:.4rem;max-width:100%}
-.t6 .t6-spaces-row{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;max-width:100%}
-.t6 .t6-spaces-row .r29-chip{min-height:44px;display:inline-flex;align-items:center;gap:.4rem}
-.t6 .t6-spaces-row .r29-chip small{opacity:.75;font-variant-numeric:tabular-nums}
-.t6 .t6-classic{margin-inline-start:.5rem;opacity:.85}
-.t6 .t6-spaces-hint{margin:0;font-size:.9rem;opacity:.8;text-align:center;min-height:1.4em}
-@media (max-width:480px){.t6 .t6-classic{margin-inline-start:0}}
