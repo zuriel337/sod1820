@@ -26,18 +26,21 @@ export function bookTopicLabel(topic) {
 
 // An opening is recorded by its day alone. It stands at the end of that day, so a reader who came in the morning does not miss it.
 const dayEnd = (on, now) => new Date(Math.min(Date.parse(`${on}T20:59:00Z`), now)).toISOString();
-const model = ({ id, kind, title, at, href, line = null, subjects }) => ({ id, title, at, href, thumb: null, line, subjects, item: { sourceKind: kind }, row: {}, shelf: false });
+const israelDay = now => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(now);
+const model = ({ id, kind, title, at, href, line = null, cover = null, subjects }) => ({ id, title, at, href, thumb: null, cover, line, subjects, item: { sourceKind: kind }, row: {}, shelf: false });
 
 /** Approved books that opened, and gates that were opened in books that are open. `records` = the renewals of a book in its own acceptance record: { on, decision, text, href }.
-    Only a gate with a decision and a name is news. A correction or a small change of a book is never told. */
+    Nothing is told before its recorded opening: a lock that moved, or a day that has not come, is not one. Only a gate with a decision and a name is news. A correction or a small change of a book is never told. */
 export function bookNews(flags = null, { now = Date.now(), registrations = BOOK_REGISTRATIONS, records = BOOK_ACCEPTANCE } = {}) {
   if (closedAreaFlag("/books", flags)) return [];
   const slugOf = new Map(registrations.map(item => [item.surfaceId, item.surfaceId.slice(bookProductId("").length)]));
   const known = registrations.map(item => { const renewed = (item.product.renewed || records[slugOf.get(item.surfaceId)]?.renewed || []).filter(gate => gate.decision && gate.text); return renewed.length ? { ...item, product: { ...item.product, renewed } } : item; });
-  const products = projectProducts(known, { flags: releasedFlags(flags) }), approved = new Map(products.open.filter(item => item.approved).map(item => [item.id, item]));
-  return products.news.filter(news => approved.has(news.id) && /^\d{4}-\d\d-\d\d$/.test(news.on || "")).map(news => {
+  const products = projectProducts(known, { flags: releasedFlags(flags) }), today = israelDay(now);
+  const source = new Map(registrations.map(item => [item.surfaceId, item.product])), approved = new Set(products.open.filter(item => item.approved).map(item => item.id));
+  const recorded = news => news.kind === "renewed" || source.get(news.id).opened?.decision && source.get(news.id).opened.on === news.on;
+  return products.news.filter(news => approved.has(news.id) && recorded(news) && /^\d{4}-\d\d-\d\d$/.test(news.on || "") && news.on <= today).map(news => {
     const slug = slugOf.get(news.id), gate = news.kind === "renewed", at = dayEnd(news.on, now);
-    return model({ id: `${gate ? `gate:${news.on}` : "book"}:${slug}`, kind: gate ? "book_gate" : "book", title: gate ? `${news.title} · ${news.text}` : news.title, line: gate ? null : news.text, at, href: news.href, subjects: bookSubjects(slug) });
+    return model({ id: gate ? `gate:${news.on}:${slug}:${news.href}|${news.text}` : `book:${slug}`, kind: gate ? "book_gate" : "book", title: gate ? `${news.title} · ${news.text}` : news.title, line: gate ? null : news.text, at, href: news.href, cover: source.get(news.id).cover || null, subjects: bookSubjects(slug) });
   });
 }
 
