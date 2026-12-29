@@ -28,6 +28,7 @@ import { publicPostUrl } from "../src/lib/publicPostUrls.js";
 import { POST_DOCUMENT_SELECT } from "../src/lib/postReaderColumns.js";
 import { previewUnitOgMeta } from "../src/lib/research/postPreviewUnits2029.js";
 import { PROVEN_POST_SOURCE_UPDATES } from "../src/lib/research/postSourceUpdates2029.js";
+import { withoutTrackingParams2029 } from "../src/lib/research/documentTrackingParams2029.js";
 import { hasSuppressedPublicPostTag } from "../src/lib/research/publicPostBoundary.js";
 import { fetchPublicVideo2029 } from "../src/lib/research/publicVideo2029Reading.js";
 import { createVideoAssetReader, createVideoAssetSource, VIDEO_ASSET_MV } from "../src/lib/research/publicVideoAssetReader2029.js";
@@ -439,7 +440,7 @@ export default async function handler(req, res) {
       desc = 'המקור המבוקש אינו זמין ב-SOD1820.';
     }
   }
-  const continuitySearch = req.publicReadingSearch ?? queryInPath;
+  const continuitySearch = withoutTrackingParams2029(req.publicReadingSearch ?? queryInPath);
   const continuityParams = new URLSearchParams(continuitySearch);
   const readContinuityRows = async (table, params, { signal } = {}) => {
     const result = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${new URLSearchParams(params)}`, { headers: ogHeaders, signal });
@@ -747,6 +748,8 @@ export default async function handler(req, res) {
       if (kind === 'codes' && item && !continuityParams.size) req.publicReadingFirstWords?.({
         kind: 'code', code: { title: item.title, search_term: item.term, scope: item.scope, skip_distance: item.skip },
         findings: item.annotations.slice(0, 12).map(annotation => annotation.term),
+        // Saved facts of this cipher only (exactLocator exists only when the saved matrix was proven); a missing fact stays missing.
+        saved: { direction: item.direction, startIndex: item.exactLocator?.startIndex, corpusId: item.exactLocator?.corpusId, matrixImage: item.matrixImage, href: item.href, description: item.description, author: item.author, createdAt: item.createdAt },
       });
       const meta = publicLibraryMetadata2029({ kind, item, detail: true });
       documentStatus = item ? 200 : 404;
