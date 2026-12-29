@@ -21,4 +21,6 @@ export function recordEqualsPreview(kind, { method, count } = {}) {
   const m = typeof method === "string" && /^[a-z0-9_:-]{1,48}$/i.test(method) ? method.toLowerCase() : undefined;
   try { emit("calc_outcome_2029", kind === "all_opened" ? "equals_preview_all_opened" : "equals_preview_shown", { props: { surface: "professional", method: m, count: Number.isSafeInteger(count) ? count : undefined } }); return true; } catch { return false; }
 }
+// The private-research switch (337, 30.12.2026): one token, "on" or "off". Never a word, number or identity; the room is the event path.
+export function recordPrivateSwitch(on) { try { emit("calc_outcome_2029", "private_switch", { props: { reason: on ? "on" : "off" } }); return true; } catch { return false; } }
 export function resetCalculatorOutcomeForTest() { firstSent = false; }

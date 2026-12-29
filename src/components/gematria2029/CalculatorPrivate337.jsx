@@ -11,7 +11,7 @@ export default function CalculatorPrivate337(){
  const [on,setOn]=useState(isAnon)
  useEffect(()=>onAnonChange(setOn),[])
  return <div className="private337" data-on={on||undefined}>
-  <button type="button" role="switch" aria-checked={on} onClick={()=>setAnon(!on)}>
+  <button type="button" role="switch" aria-checked={on} onClick={()=>{setAnon(!on);void import('../../lib/calculatorOutcome2029.js').then(m=>m.recordPrivateSwitch(!on)).catch(()=>{})}}>
    <span className="private337-mark"><NavigationIcon2029 name="privacy" size={16}/></span>
    <span className="private337-text"><b>{on?'מחקר פרטי פעיל':'מחקר פרטי'}</b><small>{on?'החיפוש לא נכנס ליומן החיפושים ולא מוצג באתר':'לחיצה אחת, והחיפוש לא יירשם ביומן ולא יוצג'}</small></span>
    <i aria-hidden="true"/>

@@ -10,7 +10,7 @@ export function readingNavSpec() {
       // This event has its own closed shape. No other nav fields are inherited.
       steps: { event: "number_research_step", path: "/number/:value", values: ["open", "root_change", "full_page_intent", "return_focus", "close"] },
       fields: { target_post_id: "int", target_post_token: "token", from_surface: "token", target_surface: "token", panel: "token", section: "token", outcome: "token", provider: "token", count: "int" } },
-    calc_outcome_2029: { events: ["ai_analysis_result", "compute_failed", "compute_empty", "equals_preview_shown", "equals_preview_all_opened"],
+    calc_outcome_2029: { events: ["ai_analysis_result", "compute_failed", "compute_empty", "equals_preview_shown", "equals_preview_all_opened", "private_switch"],
       fields: { surface: "token", method: "token", reason: "token", count: "int" } },
   };
 }

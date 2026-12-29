@@ -20,7 +20,11 @@ test("the client list matches the combined database patches", async () => {
   assert.deepEqual(newNav, { ...oldNav, events: [...oldNav.events, "number_research_step"],
     steps: { event: "number_research_step", path: "/number/:value",
       values: ["open", "root_change", "full_page_intent", "return_focus", "close"] } });
-  assert.deepEqual(readingNavSpec(), { ...added, nav_2029: newNav });
+  // 337, 30.12.2026: one more closed event in calc_outcome_2029 (supabase/proposed/private-switch-measure-337-20261230), nothing else changes.
+  const switchSql = readFileSync(new URL("../supabase/proposed/private-switch-measure-337-20261230/PROPOSAL.sql", import.meta.url), "utf8");
+  assert.ok(switchSql.includes('"equals_preview_all_opened","private_switch"],'));
+  assert.deepEqual(readingNavSpec(), { ...added, nav_2029: newNav,
+    calc_outcome_2029: { ...added.calc_outcome_2029, events: [...added.calc_outcome_2029.events, "private_switch"] } });
   const { readingVideoSpec } = await import("../src/lib/publicReadingVideoSpec2029.js");
   assert.deepEqual(readingVideoSpec(), section("new_video"));
 });
