@@ -1067,4 +1067,6 @@ Carried from `SOD1820_DESIGN_CONTRACT_V1.md` (§ Naming / product language law) 
 
 > CHANGE-RECORD: 28.12.2026 · #337 · records decisions ZURIEL already made (§14.18 item 6 of 24.12.2026; §14.16 of 17.12.2026; journal `be58f8ad`, 23.12.2026) at the older lines that contradicted them: §3, §4, §6.1, §11.8 and the shared icon item 3. Markers only, no new rule; in force only when merged on ZURIEL's exact approval.
 
+> CHANGE-RECORD: 29.12.2026 · #337 · Human Gate ZURIEL (29.12.2026, journal `88fc9ddd`) · extends §14.15 item 7 with what the top ticker line holds, and the public research findings rule of §8.3 with the order inside every researcher's treasury. No other rule of this contract changes; in force only when merged on ZURIEL's exact approval.
+
 > CHANGE-RECORD: 27.12.2026 · #337 · Human Gate ZURIEL (27.12.2026, journal `d1138a4b`, `61d6d0df`) · adds §14.19 item 9, what every room inherits: the one help mark beside its name and the one waiting line, checked on the real rooms at build time. No other rule of this contract changes. In effect from the merge. Branch `claude/rooms-inherit-337-179836882931795`.
