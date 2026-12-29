@@ -1,6 +1,6 @@
 /* The latest updates of the Home: open on the ground of the room, hung on one golden thread that runs from now back to the last visit. No boxes. */
 .hs337{--hs-high:748px;--hs-gold:var(--q-key,var(--s29-brand-gold));--hs-ink:var(--q-fg,var(--s29-text));--hs-soft:var(--q-soft,var(--s29-text-muted));
- display:flex;flex-direction:column;box-sizing:border-box;min-block-size:var(--hs-high);padding:16px 6px 8px;color:var(--hs-ink)}
+ display:flex;flex-direction:column;box-sizing:border-box;min-block-size:var(--hs-high);padding:16px 6px 8px;text-align:start;color:var(--hs-ink)}
 .hs337:not([aria-busy=true]):not(:has(.hs337-lead)){min-block-size:0}
 .hs337[aria-busy=true]{block-size:var(--hs-high);overflow:hidden}
 .hs337 h2{display:flex;align-items:center;gap:12px;margin:0;font-size:21px;line-height:1.4;font-weight:550;color:var(--hs-ink)}
