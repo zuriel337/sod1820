@@ -66,12 +66,12 @@ const here = from(`${EXPERIENCE}SurfaceContextRail2029.jsx`, { inside: 'here.ope
 const hereCommunity = from(`${EXPERIENCE}HereCommunity2029.jsx`, { inside: 'here.open', closed: true });
 
 export const PAGE_ACTIONS = Object.freeze([
-  homeTrends('home.trends.all', 'לכל המגמות'),
-  homeTrends('home.trends.open', '{מספר} {ביטוי}', '{מספר} {ביטוי}', many),
-  homeTrends('home.trends.number', 'לדף המספר {מספר}', 'לדף המספר {מספר}', { inside: 'home.trends.open' }),
-  homeTrends('home.trends.close', 'סגירה', 'סגירה', { inside: 'home.trends.open' }),
-  homeTrends('home.trends.retry', 'לנסות שוב', 'לנסות שוב', { inside: 'home.trends.open', closed: true }),
-  homeTrends('home.trends.lead', '{ביטוי}', '{ביטוי}', { inside: 'home.trends.open', many: true, closed: true }),
+  homeTrends('trends.all', 'לכל המגמות'),
+  homeTrends('trends.open', '{מספר} {ביטוי}', '{מספר} {ביטוי}', many),
+  homeTrends('trends.number', 'לדף המספר {מספר}', 'לדף המספר {מספר}', { inside: 'trends.open' }),
+  homeTrends('trends.close', 'סגירה', 'סגירה', { inside: 'trends.open' }),
+  homeTrends('trends.retry', 'לנסות שוב', 'לנסות שוב', { inside: 'trends.open', closed: true }),
+  homeTrends('trends.lead', '{ביטוי}', '{ביטוי}', { inside: 'trends.open', many: true, closed: true }),
   homeNews('updates.together', '{פריטים מאותו סוג}', '{פריטים מאותו סוג}', many),
   homeNews('updates.all', 'פתח עוד'),
   homeNews('updates.resume', 'להמשיך', 'להמשיך מהמקום האחרון'),

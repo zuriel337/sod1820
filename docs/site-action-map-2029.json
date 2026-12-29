@@ -455,80 +455,80 @@
  ],
  "page_actions": [
   {
-   "id": "home.trends.all",
+   "id": "trends.all",
    "shown": "לכל המגמות",
    "name": "לכל המגמות",
-   "textKey": "action.home.trends.all",
+   "textKey": "action.trends.all",
    "owner": "src/components/gauges2029/HomeTrends337.jsx",
    "on": "both",
    "opens": null,
    "inside": null,
    "page": "/",
-   "hook": "[data-action-id=\"home.trends.all\"]"
+   "hook": "[data-action-id=\"trends.all\"]"
   },
   {
-   "id": "home.trends.open",
+   "id": "trends.open",
    "shown": "{מספר} {ביטוי}",
    "name": "{מספר} {ביטוי}",
-   "textKey": "action.home.trends.open",
+   "textKey": "action.trends.open",
    "owner": "src/components/gauges2029/HomeTrends337.jsx",
    "on": "both",
    "opens": null,
    "inside": null,
    "page": "/",
    "many": true,
-   "hook": "[data-action-id=\"home.trends.open\"]"
+   "hook": "[data-action-id=\"trends.open\"]"
   },
   {
-   "id": "home.trends.number",
+   "id": "trends.number",
    "shown": "לדף המספר {מספר}",
    "name": "לדף המספר {מספר}",
-   "textKey": "action.home.trends.number",
+   "textKey": "action.trends.number",
    "owner": "src/components/gauges2029/HomeTrends337.jsx",
    "on": "both",
    "opens": null,
-   "inside": "home.trends.open",
+   "inside": "trends.open",
    "page": "/",
-   "hook": "[data-action-id=\"home.trends.number\"]"
+   "hook": "[data-action-id=\"trends.number\"]"
   },
   {
-   "id": "home.trends.close",
+   "id": "trends.close",
    "shown": "סגירה",
    "name": "סגירה",
-   "textKey": "action.home.trends.close",
+   "textKey": "action.trends.close",
    "owner": "src/components/gauges2029/HomeTrends337.jsx",
    "on": "both",
    "opens": null,
-   "inside": "home.trends.open",
+   "inside": "trends.open",
    "page": "/",
-   "hook": "[data-action-id=\"home.trends.close\"]"
+   "hook": "[data-action-id=\"trends.close\"]"
   },
   {
-   "id": "home.trends.retry",
+   "id": "trends.retry",
    "shown": "לנסות שוב",
    "name": "לנסות שוב",
-   "textKey": "action.home.trends.retry",
+   "textKey": "action.trends.retry",
    "owner": "src/components/gauges2029/HomeTrends337.jsx",
    "on": "both",
    "opens": null,
-   "inside": "home.trends.open",
+   "inside": "trends.open",
    "page": "/",
    "closed": true,
-   "hook": "[data-action-id=\"home.trends.retry\"]"
+   "hook": "[data-action-id=\"trends.retry\"]"
   },
   {
-   "id": "home.trends.lead",
+   "id": "trends.lead",
    "shown": "{ביטוי}",
    "name": "{ביטוי}",
-   "textKey": "action.home.trends.lead",
+   "textKey": "action.trends.lead",
    "owner": "src/components/gauges2029/HomeTrends337.jsx",
    "on": "both",
    "opens": null,
-   "inside": "home.trends.open",
+   "inside": "trends.open",
    "page": "/",
    "many": true,
    "closed": true,
-   "hook": "[data-action-id=\"home.trends.lead\"]"
+   "hook": "[data-action-id=\"trends.lead\"]"
   },
   {
    "id": "updates.together",
