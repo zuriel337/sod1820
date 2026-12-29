@@ -1,5 +1,6 @@
 import { mapLeadId } from "./mapUnitReading2029.js";
 import { calculationRow, focalTrace, renderPostUnitTimeline2029, textElement } from "./postUnitTimelinePreview2029.js";
+import { markLegacyEqualityLines } from "./postArticleCore2029.js";
 
 const firstUnitId = "yamin-smol-2026-5787-1237-1158";
 const originalUnitId = "elections-original-reading";
@@ -8,8 +9,8 @@ export const sharsharSourceIds = ["sharshar-knesset-source", "sharshar-monthly-h
 
 const readings = {
   "yaakov-asher-683-20261229": {
-    title: "יעקב אשר = 683",
-    essence: ["", "יעקב אשר = בנימין נתניהו = 683", " — הקדוש ברוך הוא נמצא איתנו בכל מציאות."],
+    title: "יעקב אשר",
+    essence: ["הקדוש ברוך הוא נמצא איתנו בכל מציאות.", "", ""],
     expansion: "הסיפור המלא והמקורות",
   },
   "yamin-smol-2026-5787-1237-1158": {
@@ -190,12 +191,27 @@ export function electionsUnitTimelineHtml2029(html) {
   if (!stack) return html;
   moveSharsharIntoOneUnit(template.content);
   moveOriginalReadingBelowFirst(template.content);
-  return renderPostUnitTimeline2029(template, {
+  return leadWithCalculations(renderPostUnitTimeline2029(template, {
     postId: mapLeadId, readings,
     onContent: (content, key) => {
       if (key === "knesset-sworn-1234-1011") rewriteOathCalculation(content);
       // the card above already shows this unit's title and added date
       if (key === "yaakov-asher-683-20261229") content.querySelectorAll(":scope > h2, :scope > p:has(> time)").forEach(node => node.remove());
     },
+  }), "yaakov-asher-683-20261229");
+}
+
+// This unit's two equality lines are its front, each shown once: they stand under the title, above the one hint sentence.
+function leadWithCalculations(html, key) {
+  const template = globalThis.document.createElement("template");
+  template.innerHTML = html;
+  const unit = template.content.getElementById(key);
+  const details = unit?.querySelector(":scope > details[data-map-depth]");
+  const essence = details?.previousElementSibling;
+  if (!essence) return html;
+  details.querySelectorAll("[data-reading-unit-content] > section > p[data-expression], [data-reading-unit-content] > p[data-expression]").forEach(row => {
+    essence.before(row);
+    row.outerHTML = markLegacyEqualityLines(row.outerHTML); // the word and the number are two controls, as on every equality line
   });
+  return template.innerHTML;
 }
