@@ -315,7 +315,7 @@ html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=
 /* The two shelves use shell lighting, open edges and native horizontal scrolling. */
 html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=yes]) .hl29{
  & .near337{position:relative;min-width:0;min-height:272px;isolation:isolate;scroll-margin-top:140px;color:var(--q-fg)}
- & #home-dimension-five{min-height:344px}
+ & #home-dimension-five{min-height:calc(min(100vw - 32px,560px)*.5625 + 798px);@media(min-width:661px){min-height:1147px}}
  & #ahavat-torah{min-height:769px;@media(min-width:660px){min-height:528px}@media(max-width:360px){min-height:794px}}
  & :is(.stream337,.space337){position:relative;isolation:isolate;padding:14px 4px 16px}
  & :is(.stream337,.space337)::before{content:"";position:absolute;z-index:-1;inset:-6px -12px 0;pointer-events:none;
@@ -380,6 +380,12 @@ html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=
  & .tabs337 .h29-bell{background:transparent!important;border:none!important;color:var(--q-key)!important;box-shadow:none!important}
  & .episodes337>li{flex:0 0 calc((100% - 36px)/4);scroll-snap-align:start;min-width:0}
  & .episode337{display:block;text-decoration:none}
+ & .newest337{min-height:calc(min(100vw - 32px,560px)*.5625 + 98px)}
+ & .gate337{min-height:268px}
+ & .newest337 .episode337{display:grid;justify-items:center}
+ & .newest337 .cover337{inline-size:min(100%,560px);aspect-ratio:16/9;background:none;&::after{box-shadow:none}}
+ & .newest337 .episode337 strong{font-size:clamp(18px,4.6vw,24px);text-align:center;text-wrap:balance}
+ & .newest337 .episode337 small{text-align:center;font-size:14px}
  & .episode337 strong{margin-top:10px}
  & .episode337 small{color:var(--q-soft);font-size:12px;text-align:right;display:block;line-height:1.45;margin-top:4px}
  & .cover337{aspect-ratio:3/4;background:linear-gradient(130deg,#221844,#354577)}

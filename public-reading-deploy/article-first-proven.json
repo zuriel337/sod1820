@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-28T09:45:07.974Z",
- "base": "88581e77936965a618987327c2795d344805d8f0",
- "fingerprint": "15e10cbf158287e74021",
+ "generated": "2026-12-29T13:52:07.929Z",
+ "base": "675a8929f5efffe3bd03a664e297d1e15b4634d5",
+ "fingerprint": "8a110632eddd1f635846",
  "jsdom": "25.0.1",
  "pipeline": [
   "src/components/experience2029/postIconPath2029.js",
@@ -34,6 +34,7 @@
   "src/lib/research/postPreviewUnits2029.js",
   "src/lib/research/postSemanticDesign2029.js",
   "src/lib/research/postSourceUpdates2029.js",
+  "src/lib/research/postSystemAddition.js",
   "src/lib/research/postUnitBody2029.js",
   "src/lib/research/postsTaxonomy2029Route.js",
   "src/lib/research/publicPostBoundary.js",
@@ -43,9 +44,9 @@
  ],
  "note": "Posts (imported or written on the site) whose exact stored source (and voice) was proven to give the browser's article on the server (scripts/build-article-first-proofs.mjs). Keyed by post id; the value is the proof key (postArticleProofKey2029). Valid only for the pipeline code and server DOM of `fingerprint` (scripts/lib/article-first-fingerprint.mjs).",
  "counts": {
-  "read": 1350,
-  "candidates": 1320,
-  "proven": 1320,
+  "read": 1352,
+  "candidates": 1322,
+  "proven": 1322,
   "differ": 0
  },
  "differ": [],
@@ -1334,12 +1335,12 @@
   "5126": "5547bad9:2384:unspecified",
   "5127": "19a84ae8:1371:unspecified",
   "5128": "0007e409:6180:unspecified",
-  "5130": "dd112645:5441:unspecified",
+  "5130": "bf649364:5774:unspecified",
   "5131": "1845d88b:40781:unspecified",
   "5132": "9c6adae0:4360:unspecified",
   "5133": "716f4bae:4066:unspecified",
   "5134": "fb146e90:4595:unspecified",
-  "5135": "bd8bdf67:12626:unspecified",
+  "5135": "8b3ca250:13099:unspecified",
   "5136": "9e551755:27447:unspecified",
   "5137": "529b0c13:4498:unspecified",
   "5138": "0357f320:11296:unspecified",
@@ -1369,6 +1370,8 @@
   "5171": "12d89906:17684:unspecified",
   "5172": "ba0af747:2616:unspecified",
   "5173": "40960318:1950:unspecified",
-  "5174": "f6d79c52:21049:unspecified"
+  "5174": "f6d79c52:21049:unspecified",
+  "5175": "74dd4ffe:11684:unspecified",
+  "5176": "ccdb67cf:5201:unspecified"
  }
 }
