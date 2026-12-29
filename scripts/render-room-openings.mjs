@@ -4,13 +4,13 @@
 // It runs in its own process (it needs a window). No network: every read stays open, as it is in the first moment of the real page, and only the public
 // area switches answer "open". Nothing is drawn here by hand: change a room and its first frame changes with it on the next build.
 import { readFile, writeFile, mkdir, mkdtemp, rm } from "node:fs/promises";
-import { existsSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, statSync } from "node:fs";
 import { basename, resolve, extname } from "node:path";
 import { gzipSync } from "node:zlib";
 import { availableParallelism, tmpdir } from "node:os";
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
-import { ROOM_OPENINGS, roomOpeningFragment } from "../public-reading-deploy/room-opening.js";
+import { LIGHT_PICTURE_BYTES, ROOM_OPENINGS, roomOpeningFragment } from "../public-reading-deploy/room-opening.js";
 import { openingMenuFragment, openingMenuScript2029, withOpeningMenu2029 } from "../public-reading-deploy/opening-menu.js";
 import { drawOpeningMenu, slimMenu } from "./lib/opening-menu-render.mjs";
 import { cleanTree, hideUnsettled, joinTheme, joinWidths, LATE } from "./lib/room-opening-tree.mjs";
@@ -166,7 +166,8 @@ for (const room of ROOM_OPENINGS.filter(({ name }) => process.env.ROOM_ONLY.spli
   joinWidths(first.tree, wide.tree);
   await quiet();
   const { css, pageCss, hints, pictures } = roomCriticalCss({ manifest, output, page: room.page, views, loaded, JSDOM, template });
-  const html = roomOpeningFragment({ place, css: roomLetters(css), pageCss: roomFace + capitalFaces(first.tree.querySelector("h1")?.textContent || "") + pageCss, hints, pictures, html: roomLetters(builtAddress(first.tree.innerHTML)) });
+  const slight = pictures.filter(address => { const file = resolve(output, address.slice(1)); return existsSync(file) && statSync(file).size <= LIGHT_PICTURE_BYTES; });
+  const html = roomOpeningFragment({ place, light: slight, css: roomLetters(css), pageCss: roomFace + capitalFaces(first.tree.querySelector("h1")?.textContent || "") + pageCss, hints, pictures, html: roomLetters(builtAddress(first.tree.innerHTML)) });
   await writeFile(resolve(target, `${room.name}.html`), html);
   report.push({ path: room.path, bytes: Buffer.byteLength(html), gzip: gzipSync(html).length, css: css.length, late, heading: first.tree.querySelector("h1")?.textContent.trim().slice(0, 40) || null, lateNames: [...first.tree.querySelectorAll(`[${LATE}]`)].slice(0, 6).map(node => (node.getAttribute("class") || node.tagName).slice(0, 50)) });
 }

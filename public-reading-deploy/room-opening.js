@@ -47,7 +47,7 @@ export function roomOpeningScript2029(d, w) {
   // The name the bar gives this address, for the frame: from the first frame on the bar says one name.
   if (t) { w.__sodPlace = {}; w.__sodPlace[w.location.pathname] = t.getAttribute("data-place"); }
   if (!t || !t.content || !w.MutationObserver || !host.attachShadow) return;
-  var theme = h.getAttribute("data-theme-2029") || "dark", at = w.innerWidth > 980 ? "wide" : "narrow";
+  var theme = h.getAttribute("data-theme-2029") || "dark", at = w.matchMedia("(min-width:981px)").matches ? "wide" : "narrow";   // asked of the media, not of the window's measure: that would lay the unfinished page out before it is drawn
   // The room stands apart from the page: nothing that arrives around it computes it again or changes it. Its rules speak of the page's two elements by these.
   function like(name, of, inner) { var e = d.createElement(name); [].forEach.call(of.attributes, function (a) { if (a.name !== "style") e.setAttribute(a.name, a.value); }); e.appendChild(inner); return e; }
   [["data-experience-2029", "royal"], ["data-study", "ink"], ["data-home337", "short"], ["data-palace337", "1"], ["data-room-opening", ""]].forEach(function (a) { h.setAttribute(a[0], a[1]); });
@@ -119,13 +119,22 @@ export function waitingPictures(html) {
 }
 // A press that waits for the application is seen: a quiet ring in the control's own colour, until its answer comes.
 const WAITS = "[aria-busy=true]:is(button,summary,[role=button]){outline:2px solid;outline-offset:2px;animation:ro-waits 1.2s ease-in-out infinite alternate}@keyframes ro-waits{to{outline-color:transparent}}@media(prefers-reduced-motion:reduce){[aria-busy=true]{animation:none!important}}";
+// The art of a room that weighs less than its own request does not wait for the code (ZURIEL 29.12.2026, speed of the phone): held back, the horizon of the Community, 4 KB, was the last
+// thing of the first screen to appear, about four seconds after the words. It is asked for before the room itself. Each art has a phone's picture beside it, named -tall.
+export const LIGHT_PICTURE_BYTES = 8192;
+const TALL = /-tall(\.[a-z]+)$/;
+const askFirst = (pictures, light) => light.map(address => {
+  const media = TALL.test(address) ? ' media="(max-width:600px)"' : pictures.includes(address.replace(/(\.[a-z]+)$/, "-tall$1")) ? ' media="(min-width:601px)"' : "";
+  return `<link rel="preload" as="image" href="${address}"${media} fetchpriority="high">`; }).join("");
 // `place` is the name the bar gives this room (the space it stands in, from the map of the palace).
-export function roomOpeningFragment({ css, html, pageCss = "", hints = [], pictures = [], place = "" }) {
+export function roomOpeningFragment({ css, html, pageCss = "", hints = [], pictures = [], light = [], place = "" }) {
   if (/<\/style/i.test(css + pageCss) || /<script|<template|<\/template/i.test(html)) throw new Error("room_opening_markup");
   // The room's own code and styles are fetched with its document, through the same hint loader as the Home's (route-preload.js).
   const ahead = hints.length ? `<script>window.__sodHints&&__sodHints(${hintList(hints)})</script>` : "";
-  const later = pictures.length ? `<style media="not all" data-ro-pictures>:host{${pictures.map((address, at) => `--ro-p${at}:url(${address})`).join(";")}}</style>` : "";
-  return `${ahead}<template id="sod29-room-source"${place ? ` data-place="${place.replace(/[&"<>]/g, "")}"` : ""}><style>${css}img:not([src]){visibility:hidden}${WAITS}</style>${later}${waitingPictures(html)}</template><style>${pageCss}${PLACE}</style><script>(${roomOpeningScript2029.toString().replace(/\s*\/\/[^\n]*\n/g, "\n").replace(/\n\s+/g, "\n")})(document,window)</script>`;
+  const named = wanted => pictures.map((address, at) => wanted(address) ? `--ro-p${at}:url(${address})` : "").filter(Boolean).join(";");
+  const now = named(address => light.includes(address)), rest = named(address => !light.includes(address));
+  const later = `${now ? `<style>:host{${now}}</style>` : ""}${rest ? `<style media="not all" data-ro-pictures>:host{${rest}}</style>` : ""}`;
+  return `${askFirst(pictures, light)}${ahead}<template id="sod29-room-source"${place ? ` data-place="${place.replace(/[&"<>]/g, "")}"` : ""}><style>${css}img:not([src]){visibility:hidden}${WAITS}</style>${later}${waitingPictures(html)}</template><style>${pageCss}${PLACE}</style><script>(${roomOpeningScript2029.toString().replace(/\s*\/\/[^\n]*\n/g, "\n").replace(/\n\s+/g, "\n")})(document,window)</script>`;
 }
 
 const kept = new Map();
