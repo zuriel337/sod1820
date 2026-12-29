@@ -62,7 +62,7 @@ test("the writer's page follows the server after a save: waiting, silent once co
 // Who still turns the provider's boolean into a sentence of its own. The list only shrinks.
 const DIRECT = {
   "src/components/NameMultiSearch.jsx": "says nothing after the click",
-  "src/components/experience2029/SystemFrame2029.jsx": "hands the press to the item window, which words it by the server's receipt (InspectProjection2029.jsx)",
+  "src/components/experience2029/SystemFrame2029.jsx": "the frame, loaded by every page: its budget and its look are the owner's",
   "src/components/research/WorldReaderActions2029.jsx": "World: paused by the owner",
   "src/lib/research/ResearchProvider.jsx": "the action itself",
   "src/lib/research/useUniversalWorkspace.js": "World: paused by the owner",
