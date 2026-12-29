@@ -51,7 +51,10 @@ export function NewsletterSignup2029({ submitLabel = "הרשמה לעדכוני 
   }
   const label = submitLabel;
   const saved = state === "new" || state === "exists";
-  const askButton = <button type="button" className={compact ? undefined : "sod29-action"} onClick={prepareForm} disabled={availability === "checking"} aria-busy={availability === "checking"}>{mark}{availability === "checking" ? "בודקים זמינות…" : availability === "unavailable" ? "בדיקת זמינות מחדש" : label}</button>;
+  const askWords = <>{mark}{availability === "checking" ? "בודקים זמינות…" : availability === "unavailable" ? "בדיקת זמינות מחדש" : label}</>;
+  // In the footer the button is a plain small link, the twin of the WhatsApp entry beside it; the card keeps its own.
+  const askButton = compact ? <button type="button" onClick={prepareForm} disabled={availability === "checking"} aria-busy={availability === "checking"}>{askWords}</button>
+    : <button type="button" className="sod29-action" onClick={prepareForm} disabled={availability === "checking"} aria-busy={availability === "checking"}>{askWords}</button>;
   // Contract: a control and the text/link next to it always sit in one `sod29-action-row` (gap owned by the primitive),
   // never as bare siblings that rely on whitespace.
   const privacyLink = <a href="/privacy">פרטיות</a>;
