@@ -2,6 +2,7 @@
    Only places and widths change here. The order of the page, its words and its actions stay as they are on a phone. No boxes. */
 @media (min-width:1100px){
  html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=yes]) .h29-launch.h29-launch{max-width:min(1180px,100%)!important}
+ html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=yes]) .entry337>h1{max-width:760px;margin-inline:auto!important} /* the title keeps the box of the first paint */
  html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=yes]) .hl29.hl29.r29{
   max-width:min(1180px,100%)!important;
   display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px;align-items:start;
@@ -64,16 +65,24 @@
  }
 }
 
-/* A room that has nothing to show now says so in one line. On a wide screen it also gives back the place of what is not there;
-   on a phone that would move the page under the reader, so the place stays and the gate of the rooms stands in its middle. */
+/* A room that has nothing to show says so in one line and gives its held place back, at every width. homeRoomPlace337.js closes only the part that
+   stands below the screen, so the page never moves under the reader. */
 html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=yes]) .hl29.hl29.r29{
- & #home-dimension-five .space337:has(>p[role=status]){display:grid;align-content:center;text-align:center;&>.gate337{inline-size:100%;max-width:560px;margin-inline:auto}}
- @media(min-width:1100px){
-  & .hs337:not([aria-busy=true]):has(.hs337-path:not([data-front])){min-block-size:0}
-  & #arrivals#arrivals:has(#reality-stream>p:not([role])),& #arrivals #reality-stream#reality-stream:has(>p:not([role])){min-height:0}
-  & .newgem337:has(.hng29>h2+.hng29-note:last-child){--hng-place:0px}
-  & #home-dimension-five#home-dimension-five:has(.space337>p[role=status]),& #home-dimension-five .space337:has(>p[role=status]){min-height:0}
-  & #home-dimension-five .space337:has(>p[role=status]){display:block}
-  & #home-or-geula:has(>[data-none]){display:none;&+[data-home-flagship]{grid-column:1/-1}}
+ & [data-fold][data-fold]{min-height:var(--fold)!important;min-block-size:var(--fold)!important}
+ & #arrivals[data-fold] #reality-stream#reality-stream,& #home-dimension-five[data-fold] .space337.space337{min-height:0}
+ & #home-new-gematria[data-fold]{--hng-place:0px}
+ & #home-or-geula[data-fold="0"]{display:none;&+[data-home-flagship]{grid-column:1/-1}}
+ & #home-dimension-five .space337:has(>p[role=status])>p,& #arrivals #reality-stream>p:not([role]){text-align:center}
+}
+
+/* On a phone the rooms follow one another at one even step. */
+@media (max-width:660px){
+ html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=yes]) .hl29.hl29.r29{
+  & .review337{margin-block-end:0}
+  & .review337>#hall21#hall21{margin-block-end:0}
+  & .fallgate337{margin-block-end:8px}
+  & [data-gauge-slot=home]{margin-block:0 2px!important}
+  & .seek337{padding-block-end:6px}
+  & #home-dimension-five .space337{margin-block-start:0;padding-block-start:10px}
  }
 }

@@ -320,8 +320,10 @@ jobs:
               const selectedPicture = home.locator(`article[id="${target}"]`);
               await expect(selectedPicture).toBeFocused({ timeout: 20_000 });
               await expect(selectedPicture).toBeInViewport();
-              // The sign-up stays on the page itself.
-              await expect(home.locator('[data-home-newsletter]')).toHaveCount(1);
+              // The sign-up stays on the page itself, once (ZURIEL 29.12.2026): after the latest updates, and the old card at the foot does not repeat it.
+              await expect(home.getByRole('button', { name: 'הרשמה לעדכונים', exact: true })).toHaveCount(1);
+              await expect(home.locator('#home-newsletter')).toHaveCount(1);
+              await expect(home.locator('[data-home-newsletter]')).toHaveCount(0);
               // ZURIEL 25.11.2026 (D5/D9, approved): ONE construction note with ONE sign-up button. In the palace it lives in the "עכשיו" panel,
               // together with the pulse of the site and the way to all the statistics. Exactly one, visible, never on the Home a second time.
               await expect(home.locator('[data-building-note]')).toHaveCount(0);

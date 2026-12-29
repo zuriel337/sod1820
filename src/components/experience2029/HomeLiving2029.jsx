@@ -26,6 +26,7 @@ import { HOME_LIVING_COPY_HE as T } from "../../lib/homeLivingCopy2029.js";
 import {
   treasureCards, treasureHeadline, gematriaIntakes, streamEntries, STREAM_KINDS, numberThread, orbRanks, layersOfValue, numberHref,
 } from "../../lib/research/homeLiving2029Model.js";
+import { giveBackEmptyPlaces337 } from "./homeRoomPlace337.js";
 import "./homeLiving2029.css";
 import "./homeWhole337.css";
 
@@ -655,13 +656,15 @@ function PalaceReview337({ under }) {
  const { hallPublic }=use2029Shell();
  const h=L.jsx, many=L.jsxs, doc=document.documentElement;
  const [variant, select]=React.useState(doc.dataset.palace337);
+ const front=React.useRef(null);
+ React.useEffect(()=>giveBackEmptyPlaces337(front.current.closest('.hl29')||front.current),[]);
  const choose=n=>{doc.dataset.palace337=n;select(n)};
  const link=(to,art,label,copy,fresh)=>many(to?Link:'div',{...(to?{to}:{style:{visibility:'hidden'},'aria-hidden':true}),className:'palace-door337',children:[
    fresh&&h('em',{children:fresh}),
    h('div',{className:'symbol337','aria-hidden':true,children:art}),
    h('strong',{children:label}),many('span',{children:[copy,h('b',{'aria-hidden':true,children:' ←'})]})
  ]});
- return many('div',{className:'review337',children:[
+ return many('div',{className:'review337',ref:front,children:[
    HallDoors20 ? <Suspense fallback={<Link className="gates-loading337" to="/?royal-room=heichal">{T.hallPassage}</Link>}>
     <HallDoors20/>
     <Link className="number-passage20" to="/number/358?focus=משיח&method=רגיל"><strong>358</strong> {T.numberPassage}</Link>
