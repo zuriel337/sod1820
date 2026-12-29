@@ -40,7 +40,7 @@ function Told({ children }) {
     return () => watch.disconnect();
   }, [open, children]);
   return <><div className="hf-told" id={id} ref={ref} data-long={long && !open ? "" : undefined} data-open={open ? "" : undefined}>{children}</div>
-    {long ? <button type="button" className="hf-rest" data-action-id="updates.unit" aria-expanded={open} aria-controls={id} onClick={() => setOpen(was => !was)}>{open ? "הצג פחות" : "הצג עוד"}</button> : null}</>;
+    {long ? <button type="button" className="r29-btn is-quiet hf-rest" data-action-id="updates.unit" aria-expanded={open} aria-controls={id} onClick={() => setOpen(was => !was)}>{open ? "הצג פחות" : "הצג עוד"}</button> : null}</>;
 }
 
 /** glance: undefined = on its way, and its place is held; null = the Post could not be read, so the registered words are told. */
