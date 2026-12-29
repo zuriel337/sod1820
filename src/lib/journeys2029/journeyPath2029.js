@@ -77,7 +77,7 @@ export async function saveJourneyFromContext(store, context, { pathId = null, ti
     if (!pending.length) return pathId ? { ...(await store.latest(pathId)), unchanged: true } : { ok: false, error: "save_required" };
     const latest = pathId ? await store.latest(pathId) : null;
     if (pathId && !latest?.ok) return latest || { ok: false, error: "not_found" };
-    return store.appendFromContext(context, { pathId, expectedRevisionNo: latest?.revision_no ?? null, saveKey });
+    return store.appendFromContext(context, { pathId, expectedRevisionNo: latest?.revision_no ?? null, savedCount: latest?.steps?.length ?? null, saveKey });
   }
   const walked = stationsFromResearchContext(context).map(withMethodVersion);
   if (!walked.length) return { ok: false, error: "save_required" };

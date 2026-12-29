@@ -2,6 +2,7 @@ import { supabase } from "../supabase.js";
 import { normalizeResearchContext } from "./researchContext.js";
 import { buildResearchPathStep, contextFromResearchPathStep, isResearchPathId, researchPathOperationKey, researchPathStepKey, sameResearchPathStep } from "./researchPathRuntime.js";
 import { buildResearchPathIdentityMetadata, buildResearchPathRepresentation, researchPathStepsForSave } from "./researchPathSave2029.js";
+import { pathAutosaveWork } from "./researchPathAutosave2029.js";
 import { withMethodVersion } from "./stationFinding.js";
 import { moveBranchMarks } from "./pathBranchMark2029.js";
 
@@ -122,6 +123,13 @@ function journeyAfterFork(context, result) {
   };
 }
 
+// waited: the reader's journey before the waiting stations were saved, so a place chosen among them is still the same place after it.
+function branchPoint(asked, journey, waited) {
+  if (!Number.isInteger(asked)) return Number.isInteger(journey?.position) ? journey.position : 0;
+  const last = waited?.pendingSteps?.at(-1)?.step_index;
+  return last == null || asked < savedStations(waited) ? asked : asked + savedStations(journey) - 1 - last;
+}
+
 // attempt: a slot the caller keeps for this reader. The same branch asked for again after a lost answer goes with the same key, and the
 // server returns the branch it already made. The stations still waiting are the caller's to save first; with any of them, no branch starts.
 export async function forkResearchPathSnapshot({
@@ -134,6 +142,7 @@ export async function forkResearchPathSnapshot({
   surface = null,
   forkKey = null,
   attempt = {},
+  waited = null,
   stillOpen = () => true,
 } = {}) {
   if (!supabase) return { ok: false, error: "supabase_unavailable" };
@@ -145,7 +154,11 @@ export async function forkResearchPathSnapshot({
   const step = buildResearchPathStep(context, { href, label, surface });
   const representation = buildResearchPathRepresentation(context, { href, label, surface });
   if (!step || !representation) return { ok: false, error: "no_research_context" };
-  const index = Number.isInteger(branchPointStepIndex) ? branchPointStepIndex : 0;
+  // The life journey stays private and closed: the autosave's own rule, on the station the branch would open with.
+  if (!pathAutosaveWork({ ...context, dimensions: { ...context.dimensions, journey2029Active: true }, journey: { ...context.journey, kind: "research_path", pendingSteps: [step] } })) {
+    return { ok: false, error: "life_journey_private" };
+  }
+  const index = branchPoint(branchPointStepIndex, context.journey, waited);
   // A branch taken while standing on its own branch point does not show that station twice.
   let point = context.journey?.lastSavedStep;
   if (point?.step_index !== index) {

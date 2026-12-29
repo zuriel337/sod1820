@@ -10,6 +10,7 @@ import { HOUSES, cleanTitle, hasLifeTrace, isStationKey, mintStationKey, publicS
 import { publicCreditName } from "../publicIdentity.js";
 import { buildResearchPathIdentityMetadata, buildResearchPathRepresentation, researchPathStepsForSave } from "../research/researchPathSave2029.js";
 import { contextFromResearchPathStep } from "../research/researchPathRuntime.js";
+import { moveBranchMarks } from "../research/pathBranchMark2029.js";
 
 const uuid = () => (globalThis.crypto?.randomUUID?.() || `00000000-0000-4000-8000-${Date.now().toString(16).padStart(12, "0").slice(-12)}`);
 const clone = (value) => JSON.parse(JSON.stringify(value));
@@ -46,8 +47,9 @@ export function createRemoteJourneyStore({ client }) {
     latest: (pathId) => call("fn_research_path_resume_v1", { p_path_id: pathId }),
     // Cloud save of the journey a room is walking: the provider's own live append_v1, built by the provider's own builders
     // (researchPathSave2029), so the saved revision resumes in every room exactly as ResearchProvider's save does. No 14a needed.
-    appendFromContext: (context, { pathId = null, expectedRevisionNo = null, saveKey = null, surface = null } = {}) => {
-      const steps = researchPathStepsForSave(context, { chosenOnly: true });
+    appendFromContext: (context, { pathId = null, expectedRevisionNo = null, saveKey = null, surface = null, savedCount = null } = {}) => {
+      const known = (context?.journey?.lastSavedStep?.step_index ?? -1) + 1;
+      const steps = moveBranchMarks(researchPathStepsForSave(context, { chosenOnly: true }), known, savedCount == null ? 0 : savedCount - known);
       if (!steps.length) return Promise.resolve({ ok: false, error: "save_required" });
       const place = contextFromResearchPathStep(steps.at(-1), context, { position: context?.journey?.position });
       const representation = buildResearchPathRepresentation(place || context, { surface: surface || steps.at(-1)?.surface || null });

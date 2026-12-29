@@ -124,3 +124,19 @@ test("two journeys at once: each one continues where it stopped, and a new stati
   const early = await resumeJourney(store, a.path_id, {}, { index: 0 });
   assert.equal(early.href, "/book/ahavat-torah/migdal-oz#p6");
 });
+
+test("another chosen version or finding is a station of its own; the same place after the method moved is not", async () => {
+  const store = createLocalJourneyStore({ storage: memory() });
+  const at = (selection) => { const r = continueResearchPathContext(createResearchContext({ subject: { id: "1820", type: "number", label: "1820", href: "/number/1820" },
+    selection: { expression: phrase, method: "ragil", resultValue: 1820, focusKind: "expression", ...selection }, lens: "number" }), { href: "/number/1820", surface: "number", reason: "selected_method" }); return r.context; };
+  const first = await saveJourneyFromContext(store, at({ methodVersion: "1" }));
+  const second = await saveJourneyFromContext(store, at({ methodVersion: "2" }), { pathId: first.path_id });
+  assert.deepEqual(second.steps.map((s) => s.selection.methodVersion), ["1", "2"], "a version the reader chose is a choice");
+  const third = await saveJourneyFromContext(store, at({ methodVersion: "2", findingId: "gematria:one" }), { pathId: first.path_id });
+  assert.equal(third.unchanged, true, "a finding that arrived late for the same choice is not a new station");
+  // The version written beside a saved choice is not a choice.
+  const plain = await saveJourneyFromContext(store, at({}));
+  const moved = { ...plain, steps: plain.steps.map((s) => ({ ...s, representation: { ...s.representation, method_version: "0" } })) };
+  const older = { ...store, latest: async () => moved };
+  assert.equal((await saveJourneyFromContext(older, at({}), { pathId: plain.path_id })).unchanged, true);
+});

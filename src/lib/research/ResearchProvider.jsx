@@ -469,10 +469,6 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
       return { ok: false, error: "research_path_resume_required" };
     }
 
-    const branchPoint = Number.isInteger(branchPointStepIndex)
-      ? branchPointStepIndex
-      : Number.isInteger(current?.journey?.position) ? current.journey.position : 0;
-
     pathSession.current.busy = true;
     pathSession.current.version += 1;
     setPathResume((prev) => ({ ...prev, loading: true, error: null }));
@@ -481,7 +477,8 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
       result = await forkResearchPathSnapshot({
         parentPathId,
         parentRevisionId,
-        branchPointStepIndex: branchPoint,
+        branchPointStepIndex,
+        waited: before,
         context: current,
         href,
         label,

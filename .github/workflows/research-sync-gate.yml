@@ -16,6 +16,10 @@ on:
       - 'test/display-account-*'
       - 'src/lib/research/ResearchProvider.jsx'
       - 'src/lib/research/researchSync*'
+      - 'src/lib/research/researchPath*'
+      - 'src/lib/research/pathBranchMark2029.js'
+      - 'src/lib/research/stationFinding.js'
+      - 'test/research-path-*'
       - 'src/lib/research/researchJournal*'
       - 'src/lib/research/researchQueue*'
       - 'test/research-journal-browser-2029.browser.mjs'
@@ -109,6 +113,8 @@ jobs:
         run: npm install --no-save --package-lock=false esbuild@0.28.2 react-test-renderer@19.3.0
       - name: Mounted React provider / principal boundary
         run: node --test scripts/test-research-sync-provider.mjs
+      - name: Branching a research path with the real provider - what waits is saved first, a retry makes no second branch, and nothing crosses accounts
+        run: node --test src/lib/research/researchPathContinuity.test.js test/research-path-branch-337.test.mjs
       - name: Saved, and added to the research, are said only on the server's receipt
         run: node --test test/personal-save-indicator-2029.test.mjs test/research-add-receipt-337.test.mjs
 
