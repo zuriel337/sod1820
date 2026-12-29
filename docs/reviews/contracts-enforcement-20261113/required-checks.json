@@ -574,7 +574,7 @@
     "workflow_dispatch"
    ],
    "timeout_minutes": 10,
-   "cost_class": "install-or-build",
+   "cost_class": "browser",
    "duplicate_name": false,
    "proposal": {
     "tier": "required-now",

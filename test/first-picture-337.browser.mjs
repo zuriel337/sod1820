@@ -52,21 +52,22 @@ for (const theme of ['dark', 'parchment']) test(`the largest thing on a phone's 
     held = Promise.withResolvers();
     const pages = await Promise.all(ADDRESSES.slice(start, start + 6).map(path => visit(path, theme)));
     try {
-      for (const one of pages) {
+      await Promise.all(pages.map(async one => {
         await one.page.locator(one.path === '/' ? '.ho-doors a >> nth=2' : one.path === NUMBER ? '[data-first-words] h1' : '#sod29-room h1').first().waitFor({ timeout: 30000 });
         await one.page.evaluate(() => document.fonts.ready); await one.page.waitForTimeout(600);
         one.before = await largest(one.page);
         assert.ok(one.before.length, `${one.path}: the browser named no largest element, so nothing was checked`);
-      }
+      }));
       held.resolve();
-      for (const { path, page, before } of pages) {
+      // The rooms settle side by side: one that never falls quiet holds back only itself, not the rooms after it.
+      await Promise.all(pages.map(async ({ path, page, before }) => {
         await page.waitForFunction(() => document.querySelector('#root .sod29-root h1'), null, { timeout: 60000 }); await page.locator('#sod29-room').waitFor({ state: 'detached', timeout: 30000 });
         await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {}); await page.waitForTimeout(600);
         assert.equal(await page.locator('[data-first-words]').count(), 0, `${path}: the document's words are gone once the page itself stands`);
         const now = (await largest(page)).slice(before.length).filter(one => one.picture || path === '/' || path === NUMBER);
         if (now.length) came.add(path);
         if (now.length && !WAITS[path]) late.push(`${path}: ${now.at(-1).what} (${now.at(-1).size}) came after the code; the document's largest was ${before.at(-1).what} (${before.at(-1).size})`);
-      }
+      }));
     } finally { held.resolve(); held = null; await Promise.all(pages.map(one => one.close())); }
   }
   assert.deepEqual(Object.keys(WAITS).filter(path => !came.has(path)), [], 'nothing comes late here any more: take the line out of the list');
