@@ -775,6 +775,10 @@ jobs:
       - name: Every room is itself from the first frame, at two widths and in two lights; an early press and typed words are kept (foundation 27)
         run: node --test test/room-opening-337.browser.mjs
         if: steps.select.outputs.heavy == 'true'
+      # The order of the first screen, not a stopwatch (ZURIEL 29.12.2026, a permanent check against a slowdown in future releases): the same artifact and browser, about a minute.
+      - name: The largest thing on a phone's first screen stands there before the application's code, in every room and in two lights (foundation 16)
+        run: node --test test/first-picture-337.browser.mjs
+        if: steps.select.outputs.heavy == 'true'
       - name: No room gains an accessibility fault that axe can measure, at two widths and in the three lights (foundation 15)
         run: node --test test/rooms-accessibility-337.browser.mjs
         if: steps.select.outputs.heavy == 'true'

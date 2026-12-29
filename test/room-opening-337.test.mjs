@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { JSDOM } from 'jsdom';
-import { ROOM_OPENINGS, ROOM_LOCKS_FRESH_MS, roomIsOpen2029, roomLocksReader, roomOpeningFragment, roomOpeningScript2029, withRoomOpening2029 } from '../public-reading-deploy/room-opening.js';
+import { LEAD_PICTURE_BYTES, LIGHT_PICTURE_BYTES, ROOM_OPENINGS, ROOM_LOCKS_FRESH_MS, roomIsOpen2029, roomLocksReader, roomOpeningFragment, roomOpeningScript2029, withRoomOpening2029 } from '../public-reading-deploy/room-opening.js';
 import postcss from 'postcss';
 import { dropOverruled, dropUnasked, settleHas, strengthOf } from '../scripts/lib/room-opening-css.mjs';
 import { publicReadingBootstrap, startPublicReading } from '../public-reading-deploy/transport.js';
@@ -81,10 +81,34 @@ test('pictures wait for the code: no picture address is asked for by the room it
   assert.throws(() => roomOpeningFragment({ css: '', html: '<script>1</script>' }), /room_opening_markup/);
 });
 
+test('art lighter than its own request is there from the first frame, for the screen it belongs to; everything heavier still waits', () => {
+  const made = roomOpeningFragment({ css: '', html: '<h1>חדר</h1>', hints: ['/assets/a.js'], pictures: ['/royal337/sky.webp', '/royal337/sky-tall.webp', '/royal337/wall.webp', '/assets/dot.webp'], weight: address => address.includes('wall') ? LIGHT_PICTURE_BYTES + 1 : LIGHT_PICTURE_BYTES });
+  const page = new JSDOM(made).window.document, links = [...page.querySelectorAll('link[rel=preload][as=image]')];
+  assert.deepEqual(links.map(link => [link.getAttribute('href'), link.getAttribute('media')]), [['/royal337/sky.webp', '(min-width:601px)'], ['/royal337/sky-tall.webp', '(max-width:600px)'], ['/assets/dot.webp', null]]);
+  assert.ok(made.startsWith('<link rel="preload"'), 'asked for before the room and before the code');
+  const styles = [...page.querySelector('template').content.querySelectorAll('style')].filter(style => style.textContent.includes('--ro-p'));
+  assert.deepEqual(styles.map(style => [style.getAttribute('media'), style.textContent]), [[null, ':host{--ro-p0:url(/royal337/sky.webp);--ro-p1:url(/royal337/sky-tall.webp);--ro-p3:url(/assets/dot.webp)}'], ['not all', ':host{--ro-p2:url(/royal337/wall.webp)}']]);
+  assert.ok(LIGHT_PICTURE_BYTES <= 8192, 'a light picture stays light');
+});
+
+test('the picture a room puts first stands in its first frame when it is small, in the reader’s own light; a heavy one and every other picture wait', async () => {
+  const by = JSON.stringify([['light', 'srcset', '/assets/day.webp']]).replaceAll('"', '&quot;'), rest = '<img src="/assets/card.webp" alt="">';
+  const html = `<h1>חדר</h1><picture><source media="(max-width:760px)" srcset="/assets/night.webp" data-ro-by="${by}"><img src="/assets/wide.webp" fetchpriority="high" alt="מדף"></picture>${rest}`;
+  const drawn = heavy => new JSDOM(roomOpeningFragment({ css: '', html, weight: address => address.includes(heavy) ? LEAD_PICTURE_BYTES + 1 : 100 })).window.document.querySelector('template').innerHTML;
+  const first = await stand(drawn('none')), marks = room => [...room.querySelectorAll('source,img')].map(node => [node.hasAttribute('data-ro-lead'), node.getAttribute('srcset') || node.getAttribute('src')]);
+  // jsdom has no code to wait for, so by now every picture has begun; the mark says which of them did not wait.
+  assert.deepEqual(marks(first.room()).map(([lead]) => lead), [true, true, false]);
+  assert.equal(first.room().querySelector('source').getAttribute('srcset'), '/assets/day.webp');
+  assert.deepEqual(marks((await stand(drawn('day'))).room()).map(([lead]) => lead), [false, false, false], 'one heavy light is enough to wait');
+  assert.ok(LEAD_PICTURE_BYTES <= 49152);
+});
+
 const windows = []; afterEach(() => { for (const window of windows.splice(0)) window.close(); });
 async function stand(html, { width = 390, theme = 'light' } = {}) {
   const { window } = new JSDOM(`<!doctype html><html data-theme-2029="${theme}"><body><template id="sod29-room-source">${html}</template><div id="root"></div></body></html>`, { pretendToBeVisual: true });
-  windows.push(window); Object.defineProperty(window, 'innerWidth', { value: width });
+  windows.push(window); window.matchMedia = query => ({ matches: query === '(min-width:981px)' && width >= 981 });
+  // Asking the window for its measure lays the unfinished page out before it is drawn (29.12.2026): the room asks the media instead.
+  Object.defineProperty(window, 'innerWidth', { get() { throw new Error('the window was measured before the first paint'); } });
   roomOpeningScript2029(window.document, window);
   const settle = () => new Promise(resolve => window.setTimeout(resolve, 20));
   return { window, doc: window.document, room: () => window.document.getElementById('sod29-room')?.shadowRoot || null, settle };
@@ -186,7 +210,7 @@ test('the bar has the name of the room before the application asks for it', asyn
   assert.match(roomOpeningFragment({ css: '', html: '<h1>חדר</h1>', place: 'הארמון' }), /<template id="sod29-room-source" data-place="הארמון">/);
   assert.match(roomOpeningFragment({ css: '', html: '<h1>חדר</h1>', place: 'א"<b>' }), /data-place="אb"/);
   assert.match(roomOpeningFragment({ css: '', html: '<h1>חדר</h1>' }), /<template id="sod29-room-source"><style>/);
-  const { window } = new JSDOM('<!doctype html><body><template id="sod29-room-source" data-place="היכל הספרים"><h1>חדר</h1></template><div id="root"></div></body>', { url: 'https://example.invalid/books', pretendToBeVisual: true }); windows.push(window);
+  const { window } = new JSDOM('<!doctype html><body><template id="sod29-room-source" data-place="היכל הספרים"><h1>חדר</h1></template><div id="root"></div></body>', { url: 'https://example.invalid/books', pretendToBeVisual: true }); windows.push(window); window.matchMedia = () => ({ matches: false });
   roomOpeningScript2029(window.document, window);
   assert.deepEqual({ ...window.__sodPlace }, { '/books': 'היכל הספרים' }, 'the name belongs to this address alone');
 });
