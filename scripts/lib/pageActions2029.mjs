@@ -67,6 +67,7 @@ const hereCommunity = from(`${EXPERIENCE}HereCommunity2029.jsx`, { inside: 'here
 export const PAGE_ACTIONS = Object.freeze([
   homeNews('updates.together', '{פריטים מאותו סוג}', '{פריטים מאותו סוג}', many),
   homeNews('updates.all', 'פתח עוד'),
+  homeNews('updates.resume', 'להמשיך', 'להמשיך מהמקום האחרון'),
   // the calculator: the row of tools above the board, the board itself, and the opened method
   calculatorRow('calculator.write', 'לכתוב חידוש', 'לכתוב חידוש', { ...many, opens: 'page' }),
   calculatorRow('calculator.full', 'מלא', 'מחשבון מלא', { inside: 'gematria.open' }),

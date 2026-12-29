@@ -480,6 +480,18 @@
    "hook": "[data-action-id=\"updates.all\"]"
   },
   {
+   "id": "updates.resume",
+   "shown": "להמשיך",
+   "name": "להמשיך מהמקום האחרון",
+   "textKey": "action.updates.resume",
+   "owner": "src/components/experience2029/HomeSince.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/",
+   "hook": "[data-action-id=\"updates.resume\"]"
+  },
+  {
    "id": "calculator.write",
    "shown": "לכתוב חידוש",
    "name": "לכתוב חידוש",
@@ -8633,13 +8645,13 @@
     "test/ahavat-royal-museum-2029.test.mjs",
     "test/ahavat-torah-reader-units-2029.browser.test.mjs",
     "test/book-research-summary-2029-contract.test.mjs",
+    "test/books-intake-2029.test.mjs",
     "test/books-unified-reader-2029.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
     "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
-    "test/els-2029-classic-faithful-port.test.mjs",
-    "test/els-2029-raziel-consumer.test.mjs"
+    "test/els-2029-classic-faithful-port.test.mjs"
    ]
   },
   {
@@ -8807,13 +8819,13 @@
     "test/ahavat-royal-museum-2029.test.mjs",
     "test/ahavat-torah-reader-units-2029.browser.test.mjs",
     "test/book-research-summary-2029-contract.test.mjs",
+    "test/books-intake-2029.test.mjs",
     "test/books-unified-reader-2029.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
     "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
-    "test/els-2029-classic-faithful-port.test.mjs",
-    "test/els-2029-raziel-consumer.test.mjs"
+    "test/els-2029-classic-faithful-port.test.mjs"
    ]
   },
   {
@@ -8969,13 +8981,13 @@
     "test/ahavat-royal-museum-2029.test.mjs",
     "test/ahavat-torah-reader-units-2029.browser.test.mjs",
     "test/book-research-summary-2029-contract.test.mjs",
+    "test/books-intake-2029.test.mjs",
     "test/books-unified-reader-2029.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
     "test/community-royal-tour6-337.test.mjs",
     "test/dock-more-2029.test.mjs",
-    "test/els-2029-classic-faithful-port.test.mjs",
-    "test/els-2029-raziel-consumer.test.mjs"
+    "test/els-2029-classic-faithful-port.test.mjs"
    ]
   },
   {
@@ -10258,13 +10270,13 @@
     "test/admin-decision-centre-337.test.mjs",
     "test/context-navigation-links-2029.test.mjs",
     "test/edge-security-probe-20261126.test.mjs",
+    "test/home-since-337.test.mjs",
     "test/measurement-identity-20261115.test.mjs",
     "test/measurement-page-view-once-2029.test.mjs",
     "test/number-fullpage-provenance-2029.test.mjs",
     "test/palace-navigation-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
-    "test/public-reading-full-account-transport.test.mjs",
-    "test/public-reading-release-2029.test.mjs"
+    "test/public-reading-full-account-transport.test.mjs"
    ]
   },
   {

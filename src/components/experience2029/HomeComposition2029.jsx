@@ -783,7 +783,8 @@ export default function HomeComposition2029({
       </div>
     </details>
     </>}
-    {showSections && <>
+    {/* The short Home has one invitation, in the word from the system right after the updates; it keeps this address (ZURIEL 29.12.2026). */}
+    {showSections && !gateHome && <>
     <section id="home-newsletter" className="h29-launch-card h29-newsletter-end" aria-label="הרשמה לעדכונים במייל" data-home-newsletter="end"><NewsletterSignup2029 /></section>
     </>}
   </div>;

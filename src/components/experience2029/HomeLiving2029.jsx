@@ -27,6 +27,7 @@ import {
   treasureCards, treasureHeadline, gematriaIntakes, streamEntries, STREAM_KINDS, numberThread, orbRanks, layersOfValue, numberHref,
 } from "../../lib/research/homeLiving2029Model.js";
 import "./homeLiving2029.css";
+import "./homeWhole337.css";
 
 const RoyalSheet2029 = lazy(() => import("./RoyalSheet2029.jsx"));
 const HomeFeaturedPost2029 = lazy(() => import("./HomeFeaturedPost2029.jsx"));
@@ -561,7 +562,7 @@ export default function HomeLiving2029({
   const [featuredRef, featuredNear] = useAdmitted(showSections && Boolean(featured));
   useEffect(() => { if (featuredNear) onFeaturedNear?.(true); }, [featuredNear, onFeaturedNear]);
   if (gateHome) return <div className="hl29 r29" ref={rootRef} lang={T.lang} dir={T.dir} data-experience-capability="home-living">
-    {shortFront337(mapItems, front337, latestUpdates, continuity, onNavigate, showSections, worldOpen, category337, target337, orGeulaOpen, primarySpec, !books.loading && books.allowed)}
+    {shortFront337(mapItems, front337, latestUpdates, onNavigate, showSections, worldOpen, category337, target337, orGeulaOpen, primarySpec, !books.loading && books.allowed)}
   </div>;
   return <div className="hl29 r29" ref={rootRef} lang={T.lang} dir={T.dir} data-experience-capability="home-living">
     <Opening lead={mapItems[0] || null} midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} onNavigate={onNavigate} />
@@ -595,7 +596,7 @@ export default function HomeLiving2029({
 import * as L from 'react/jsx-runtime';
 const HomeNotice337 = lazy(() => import("./HomeNotice2029.jsx"));
 const HomeStories337 = lazy(() => import("./HomeOrGeulaStories2029.jsx").then(m => ({default:m.ChatStories2029})));
-function shortFront337(series, feed, updates, resume, navigate, ready, worldOpen, category, target, orGeulaOpen, spec, booksOpen) {
+function shortFront337(series, feed, updates, navigate, ready, worldOpen, category, target, orGeulaOpen, spec, booksOpen) {
   const h = L.jsx, many = L.jsxs;
   const icon = (path,box='0 0 24 24') => h('svg', {viewBox:box, 'aria-hidden':true, fill:'none', stroke:'currentColor',strokeWidth:1.5,strokeLinecap:'round',strokeLinejoin:'round',children:h('path',{d:path})});
   const gate = (href,label,path) => many(Link,{to:href, children:[icon(path),label]});
@@ -626,12 +627,12 @@ function shortFront337(series, feed, updates, resume, navigate, ready, worldOpen
    const newest=h('div',{className:'newgem337',id:'home-new-gematria',children:h(Suspense,{fallback:null,children:h(HomeNewGematria2029,{})})});
    // ZURIEL 24.12.2026: the royal entrance to the waterfall of hints, under the river entry. Its place is held before it loads.
    const fallGate=h('div',{className:'fallgate337',id:'home-fall-gate',children:h(Suspense,{fallback:null,children:h(HomeFallGate2029,{})})});
-   const afterUpdates=many(L.Fragment,{children:[updates,h('div',{className:'notice337',children:h(Suspense,{fallback:null,children:h(HomeNotice337,{})})})]});
+   const afterUpdates=many(L.Fragment,{children:[updates,h('div',{className:'notice337',id:'home-newsletter',children:h(Suspense,{fallback:null,children:h(HomeNotice337,{})})})]});
    return many(L.Fragment,{children:[opening,
    // ZURIEL 28.12.2026: the latest updates are back at the top. They stand right under the open rooms, which the document draws from the first paint
    // (royal-home-opening.mjs): above them they would push the drawn rooms down, and under the gates of the Hall they would be pushed when those arrive.
    // ZURIEL 29.12.2026: a word from the system right after the updates, while rooms are still opening. Its place is held before it loads.
-   document.documentElement.dataset.palace337 ? h(PalaceReview337,{under:afterUpdates}) : afterUpdates, thisTime, riverEntry, fallGate, resume, newest,
+   document.documentElement.dataset.palace337 ? h(PalaceReview337,{under:afterUpdates}) : afterUpdates, thisTime, riverEntry, fallGate, newest,
    worldOpen&&h(Near337,{id:'arrivals',force:!!target,children:h(River337,{compact337:true,targetImageId:target})}),
    // ZURIEL 24.12.2026: the book stands on the Home, after the reality stream, only while the Books are open; its scene loads when the row comes near.
    booksOpen&&h(Near337,{id:'ahavat-torah',force:location.hash==='#ahavat-torah',children:h(BookPromo337,{})}),

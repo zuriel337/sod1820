@@ -38,6 +38,25 @@ export function keepRead(id, userId = null, now = Date.now()) {
   try { window.localStorage.setItem(readKey(userId), JSON.stringify(Object.fromEntries(next))); } catch { /* no storage: nothing is remembered as read */ }
 }
 
+// ── The last place (ZURIEL 29.12.2026): one line that brings a reader back to exactly where the reading or the research stopped. It keeps nothing of its own:
+// it only reads the research context every room already writes, and going there opens the same address, with that context, as the old "continue" did.
+const PLACE_KEPT = 30 * DAY, pathOf = href => String(href || "").split(/[?#]/)[0].replace(/\/+$/, "") || "/";
+const inSite = href => typeof href === "string" && /^\/(?![/\\])/.test(href) && pathOf(href) !== "/" && !/^\/(2029\/(me|control|journey)|admin|login|auth|life-journey)(\/|$)/.test(pathOf(href));
+const PLACES = { post: "פוסט", number: "דף המספר", topic: "נושא", world: "העולם", researcher: "כותב", book: "ספר", cipher: "צופן", gallery: "גלריה" };
+/** { href, name, kind } or null. An address of the same page that holds more (a phrase, a method, a tab) is preferred over the bare one.
+    Another page's address is never borrowed: the surface of an earlier room can still stand in the context. */
+export function lastPlace(context, now = Date.now()) {
+  const subject = context?.subject, here = context?.dimensions?.surfaceContextHref, at = Date.parse(context?.updatedAt);
+  if (!subject || !(now - at < PLACE_KEPT)) return null;
+  const own = inSite(subject.href) ? subject.href : null, open = inSite(here) ? here : null;
+  const href = own && open && pathOf(own) === pathOf(open) && !own.includes("?") && open.includes("?") ? open + (/#.+$/.exec(own)?.[0] || "") : own || open;
+  if (!href) return null;
+  const label = String(subject.label || subject.id || "").trim(), words = new URLSearchParams(href.split("#")[0].split("?")[1] || "").get("focus")?.trim();
+  if (!label) return null;
+  const phrase = subject.type === "number" && words && !/^\d+$/.test(words) ? words : null;
+  return { href, name: phrase || label, kind: subject.type === "number" ? phrase ? `דף המספר ${label}` : "דף המספר" : PLACES[subject.type] || null };
+}
+
 const time = value => Date.parse(value) || 0;
 /** new: published in the window, also when it was touched up later. grown: a unit was added, with the registry's proof of what and when.
     Any other change of an old Post has no proof that something was added, so it is not news: null, and the Post keeps the date it was published. */
