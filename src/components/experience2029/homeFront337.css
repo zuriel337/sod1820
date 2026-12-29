@@ -1,0 +1,110 @@
+/* The first part of the latest updates: the newest Post, and the newest unit with the discovery inside it. Open on the ground of the room, no boxes (Design V2 §14.20).
+   Nothing is laid over a picture: a picture and its words are always two places of one grid. */
+.hf337{--hf-lit:var(--hs-gold);display:grid;gap:26px}
+/* By day the light is light, and not a shade of the dark gold of the letters. */
+:is([data-frame-theme-preset=light],[data-frame-theme-preset=parchment]) .hf337{--hf-lit:var(--q-glow)}
+.hs337 .hf337 .hs337-lead{min-block-size:0;margin:0}
+.hs337 .hf337 a{min-block-size:0}
+.hf-unit{display:grid;gap:10px;justify-items:start}
+.hf-unit>*{margin:0;max-inline-size:100%}
+/* What it is, and under it when: a date never leaves one word alone on a line. */
+.hs337 .hf337 .hf-kind{display:block;font-size:14px;line-height:1.5;font-weight:600;color:var(--hs-gold)}
+.hs337 .hf337 .hf-kind+small{display:block;color:var(--hs-soft);text-wrap:balance}
+.hf-unit>.hf-kind+small{margin-block-start:-10px}
+.hs337 .hf-unit .waiting-line{min-block-size:var(--hf-held,290px);font-size:15px;color:var(--hs-soft)}
+.hs337 .hf-unit>strong{-webkit-line-clamp:3;margin:0;font-size:20px;line-height:1.35;font-weight:600}
+.hf-unit p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden;font-size:16px;line-height:1.6;color:var(--hs-ink);text-wrap:pretty}
+.hf-unit blockquote{padding:0;border:0;font-size:18px;line-height:1.55;font-weight:500;color:var(--hs-ink);text-wrap:balance}
+.hf-unit cite{display:block;font-size:13px;font-style:normal;font-weight:400;color:var(--hs-soft)}
+.hf-unit cite::before{content:none}
+/* The way into the Post: one line, its name cut by the end and read whole by a screen reader. */
+.hs337 .hf337 .hf-in{display:block;min-block-size:44px;padding:0;font-size:14px;line-height:44px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--hs-soft)}
+.hf-in span{color:var(--hs-gold);font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+.hf-in b{margin-inline-start:8px;font-weight:400}
+.hf-pic{display:block;inline-size:min(100%,320px)}
+.hf-pic[hidden]{display:none}
+.hf-pic img{display:block;inline-size:100%;block-size:auto;max-block-size:220px;object-fit:contain;object-position:right;border-radius:8px}
+/* The equations. */
+.hf-eq{inline-size:100%}
+.hf-line{display:flex;flex-direction:column;justify-content:center;min-block-size:44px}
+.hs337 .hf337 :is(.hf-line small,.hf-more){font-size:12.5px;line-height:1.3;color:var(--hs-soft)}
+.hf-word{display:inline-flex;align-items:center;min-block-size:44px;font-size:21px;line-height:1.25;font-weight:600;color:var(--hs-ink);text-wrap:balance}
+.hf-line small{margin-block-start:-8px}
+.hf-word{max-inline-size:min(56vw,320px)}
+.hf-sum{display:inline-flex;align-items:center;min-block-size:44px;font-variant-numeric:lining-nums;font-weight:700;line-height:1;color:var(--hs-gold)}
+.hf-row{display:grid;grid-template-columns:auto minmax(18px,1fr) auto;align-items:center;gap:12px;max-inline-size:430px}
+.hf-row i{block-size:1px;background:linear-gradient(to left,color-mix(in srgb,var(--hs-gold) 15%,transparent),color-mix(in srgb,var(--hs-gold) 70%,transparent))}
+.hf-row .hf-sum{font-size:30px}
+.hf-more{display:block;padding-block:4px}
+.hf-eq.is-meet{display:grid;align-items:center}
+.hf-eq svg{overflow:visible}
+.hf-eq path{fill:none;stroke:var(--hs-gold);stroke-width:1.6;vector-effect:non-scaling-stroke;opacity:.85}
+.hf337 [data-gem-operand]:focus-visible{outline:2px solid var(--hs-gold);outline-offset:2px;border-radius:4px}
+@media (hover:hover){.hf-word:hover{color:var(--hs-gold)}}
+
+/* 1 · meet. The expressions run in lines of light into the one number. */
+.hf337[data-look=meet] .is-meet{grid-template-columns:auto minmax(26px,1fr) auto;column-gap:8px;max-inline-size:min(470px,100% - 10px)}
+.hf337[data-look=meet] svg{align-self:stretch;inline-size:100%;block-size:0;min-block-size:100%}
+.hf337[data-look=meet] .is-meet .hf-sum{font-size:clamp(52px,16vw,92px);letter-spacing:-.02em;text-shadow:0 0 14px color-mix(in srgb,var(--hf-lit) 42%,transparent)}
+.hf337[data-look=meet] .hf-more{grid-column:1/-1}
+
+/* 2 · light. The number stands in a light that falls from above, one expression over it and one under it. */
+.hf337[data-look=light] .hf-unit{justify-items:center;text-align:center}
+.hf337[data-look=light] .hf-in{max-inline-size:min(100%,430px)}
+.hf337[data-look=light] .is-meet{position:relative;isolation:isolate;justify-items:center;padding-block:2px 6px}
+.hf337[data-look=light] .is-meet::before{content:"";position:absolute;z-index:-1;inset-block:-34px -8px;inset-inline:0;background:
+ radial-gradient(58% 34% at 50% 56%,color-mix(in srgb,var(--hf-lit) 26%,transparent),transparent 72%),
+ conic-gradient(from 166deg at 50% -30%,transparent 0deg,color-mix(in srgb,var(--hf-lit) 17%,transparent) 14deg,transparent 28deg);
+ mask:linear-gradient(#000 60%,transparent);-webkit-mask:linear-gradient(#000 60%,transparent)}
+.hf337[data-look=light] .is-meet svg{display:none}
+.hf337[data-look=light] .is-meet .hf-words{display:contents}
+.hf337[data-look=light] .is-meet .hf-line{order:3;align-items:center}
+.hf337[data-look=light] .is-meet .hf-line:first-child{order:1}
+.hf337[data-look=light] .is-meet .hf-sum{order:2;font-size:clamp(92px,28vw,132px);line-height:.92;letter-spacing:-.03em;text-shadow:0 0 44px color-mix(in srgb,var(--hf-lit) 55%,transparent)}
+.hf337[data-look=light] .hf-more{order:4}
+.hf337[data-look=light] .hf-row{margin-inline:auto}
+
+/* 3 · page. The verse opens the unit like the head of a page, and the equations are its ledger. */
+.hf337[data-look=page] .hf-unit blockquote{order:-1;font-size:clamp(23px,6.2vw,30px);line-height:1.42;font-weight:600}
+.hf337[data-look=page] .hf-unit>:is(.hf-kind,.hf-kind+small){order:-2}
+.hf337[data-look=page] .hf-unit>strong{order:-1}
+.hf337[data-look=page] cite{margin-block-start:4px}
+.hf337[data-look=page] .is-meet{grid-template-columns:auto auto;justify-content:start;column-gap:20px}
+.hf337[data-look=page] .is-meet svg{display:none}
+.hf337[data-look=page] .is-meet .hf-sum{position:relative;font-size:46px;padding-inline-start:20px;align-self:stretch}
+.hf337[data-look=page] .is-meet .hf-sum::before{content:"";position:absolute;inset-inline-start:0;inset-block:8px;inline-size:2px;background:linear-gradient(transparent,var(--hs-gold),transparent)}
+.hf337[data-look=page] .hf-more{grid-column:1/-1}
+
+/* A narrow phone: each expression keeps one line, so two names never read as one. */
+@media (max-width:359px){.hf337[data-look=meet] .is-meet .hf-word{font-size:18px}.hf337[data-look=meet] .is-meet .hf-sum{font-size:42px}}
+@media (max-width:699px){
+ .hs337 .hf337[data-look=page] .hf-post a{grid-template-columns:minmax(0,1fr) 116px;gap:14px;align-items:start}
+ .hf337[data-look=page] .hf-post .hs337-pic{order:2;inline-size:116px;block-size:116px}
+ .hf337[data-look=page] .hf-post .hs337-pic img{inline-size:116px;block-size:116px;object-fit:cover}
+ .hs337 .hf337[data-look=page] .hf-post a>span:last-child{grid-column:auto}
+ .hs337 .hf337[data-look=page] .hf-post strong{-webkit-line-clamp:5}
+}
+@media (min-width:700px){
+ .hf337{gap:34px;--hf-held:250px}
+ .hf-unit p{font-size:17px;max-inline-size:60ch}
+ .hf-word{font-size:26px}
+ .hf337 .hf-post .hs337-pic{inline-size:290px;block-size:164px}
+ /* The two stand side by side, and each is whole. */
+ .hf337[data-look=light]{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+ .hs337 .hf337[data-look=light] .hf-post a{grid-template-columns:minmax(0,1fr);gap:14px}
+ .hs337 .hf337[data-look=light] .hf-post a>span:last-child{grid-column:auto}
+ .hf337[data-look=light] .hf-post .hs337-pic{inline-size:100%;block-size:auto}
+ .hf337[data-look=light] .hf-post .hs337-pic img{inline-size:100%;block-size:auto;aspect-ratio:4/3;object-fit:cover}
+ .hs337 .hf337[data-look=light] .hf-post strong{font-size:25px}
+ .hf337[data-look=light] .hs337-why{font-size:16px;-webkit-line-clamp:5}
+ .hf337[data-look=light] .hf-unit::before{content:none}
+ .hf337[data-look=page] .hf-unit{grid-template-columns:minmax(0,1fr) auto;column-gap:36px}
+ .hf337[data-look=page] .hf-unit>:is(.hf-kind,small,strong,.hf-in){grid-column:1/-1}
+ .hf337[data-look=page] .hf-unit>:is(blockquote,p){grid-column:1}
+ .hf337[data-look=page] .hf-unit>.hf-eq{grid-column:2;grid-row:3/span 2;align-self:center;inline-size:auto}
+}
+@media (prefers-reduced-motion:no-preference){
+ .hs337[data-news] .hf-eq svg{animation:hf-run .9s .25s cubic-bezier(.2,.7,.2,1) backwards}
+}
+@keyframes hf-run{from{clip-path:inset(-4px 0 -4px 100%)}to{clip-path:inset(-4px 0 -4px 0)}}
+@media (forced-colors:active){.hf-eq path{stroke:CanvasText}.hf-row i{background:CanvasText;forced-color-adjust:none}}

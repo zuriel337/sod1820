@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { awakeOf, followedAs, groupNews, homeNews, nextVisit, subjectsOf, readPosts, keepRead, visitKey, writerOf } from "../src/lib/homeSince.js";
+import { aboutOf, awakeOf, followedAs, groupNews, homeNews, nextVisit, subjectsOf, readPosts, keepRead, visitKey, withUnit, writerOf } from "../src/lib/homeSince.js";
 const NOW = Date.parse("2026-12-28T20:00:00Z"), H = 3600000, iso = h => new Date(NOW - h * H).toISOString();
 const row = (id, sourceKind, h, more = {}) => ({ id, at: iso(h), follow: more.follow, shelf: more.shelf, item: { sourceKind, sourcePublishedAt: iso(h), ...more.item }, row: more.row || {} });
 const edit = (id, h) => row(id, "post", h, { item: { sourcePublishedAt: iso(3000) }, row: { edited: true } });
@@ -102,4 +102,18 @@ test("whoever does not follow the series is told in one line, until it was opene
   assert.deepEqual(line({}), [["series", "d5,d6"], ["book", "b"]]); assert.deepEqual(line({ d5: NOW }), [["series", "d6"], ["book", "b"]]);
   assert.deepEqual(line({ d5: NOW, d6: NOW }), [["book", "b"]]); assert.deepEqual(line(null), [["series", "d5"], ["book", "b"]]);
   assert.deepEqual(news([row("d5", "post", 1, { shelf: true, follow: "מימד חמש" }), rows[3]], null, { read: {} }).others, []);
+});
+
+test("the unit the Post shows as its last one leads the older registered one, and is counted; the registered row of the same unit stays", () => {
+  const models = [unit("post:5", 500), row("post:6", "post", 5)], glance = { postId: 5, id: "new-1", at: iso(3), href: "/p5?unit=new-1", title: null, equations: [{ phrase: "יעקב אשר", value: 683 }] };
+  const told = news(withUnit(models, glance), NOW - 20 * H);
+  assert.deepEqual([told.unit.href, told.unit.added, told.unit.unitId, told.count], ["/p5?unit=new-1", "יעקב אשר = 683", "new-1", 2]);
+  assert.equal(withUnit(models, { ...glance, at: iso(900) })[0], models[0], "an older one changes nothing");
+  assert.equal(withUnit(models, null), models);
+  assert.equal(withUnit([row("post:5", "gallery_update", 5)], glance)[0].row.proven, undefined);
+});
+test("the words under a Post do not repeat its name", () => {
+  assert.equal(aboutOf({ label: "האם אליהו מוסר לנו? | מה קורה", summary: "האם אליהו מוסר לנו? אלון לוי קורא את השמות." }), "אלון לוי קורא את השמות.");
+  assert.equal(aboutOf({ label: "האם אליהו מוסר לנו?", summary: "האם אליהו מוסר לנו? כן." }), "האם אליהו מוסר לנו? כן.");
+  assert.equal(aboutOf({ label: "שם" }), null);
 });

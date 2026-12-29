@@ -3,18 +3,21 @@
 import React, { Suspense, createContext, lazy, useContext, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { SystemFeedContext2029 } from "./systemFeedContext2029.js";
-import { awakeOf, followedAs, groupNews, homeNews, keepRead, keepVisit, kindName, kindWords, plain, readPosts, readVisit, writerOf } from "../../lib/homeSince.js";
+import { awakeOf, followedAs, groupNews, homeNews, keepRead, keepVisit, kindName, kindWords, plain, readPosts, readVisit, withUnit, writerOf } from "../../lib/homeSince.js";
 import { useLiveLocks } from "../../lib/featureState.js";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { isAnon, onAnonChange } from "../../lib/privacy.js";
 import { getVisitorId } from "../../lib/visitorId.js";
 import { recordTimeLabel } from "../../lib/relativeTime2029.js";
+import { newestProvenPostId, readUnitGlance, registeredWords } from "../../lib/research/unitGlance2029.js";
+import HomeFront337 from "./HomeFront337.jsx";
 import WaitingLine from "../WaitingLine.jsx";
 import "./homeSince.css";
 
-const ago = at => recordTimeLabel(new Date(at).toISOString(), "relative");
+// A day with no hour is told as a day.
+const ago = at => recordTimeLabel(/^\d{4}-\d{2}-\d{2}$/.test(at) ? at : new Date(at).toISOString(), "relative");
 const he = n => Number(n).toLocaleString("he-IL");
-const FOLLOWS_WAIT = 1500;
+const FOLLOWS_WAIT = 1500, UNIT_WAIT = 900;
 const KnowledgeFollow = lazy(() => import("./KnowledgeFollow2029.jsx"));
 // The small cover of a book beside its line. Until the registration of the first book carries its cover, it is here: under 3KB, so the build puts it inside this
 // file and the opening asks the network for nothing. A bundle that has no address of its own draws the line without the cover.
@@ -39,6 +42,19 @@ function useFollows(userId, ask, ready) {
   return topics;
 }
 
+/** What the newest unit says, from one read of its Post that starts together with the list of Posts. undefined = on its way, null = not to be had.
+    The list waits for it for a moment only. After that the rest is shown, and the unit fills the place that is held for it. */
+function useUnit(ready) {
+  const [glance, setGlance] = useState(undefined), [late, setLate] = useState(false);
+  useEffect(() => { let live = true, id = newestProvenPostId(); (id ? readUnitGlance(id) : Promise.resolve(null)).then(one => live && setGlance(one), () => live && setGlance(null)); return () => { live = false; }; }, []);
+  useEffect(() => {
+    if (!ready || glance !== undefined) return undefined;
+    const id = setTimeout(() => setLate(true), UNIT_WAIT);
+    return () => clearTimeout(id);
+  }, [ready, glance]);
+  return [glance, glance === undefined && !late];
+}
+
 /** Books, gates and journeys from their own registration. null = on its way; a failed read tells nothing and holds nothing back. */
 function useShelf() {
   const flags = useLiveLocks(), [shelf, setShelf] = useState(null);
@@ -58,19 +74,17 @@ function Go({ x, updates, children, ...rest }) {
   return /^[/#]/.test(to || "") ? <Link to={to} onClick={see} {...rest}>{children}</Link> : <a href={to} onClick={see} {...rest}>{children}</a>;
 }
 const by = x => { const name = writerOf(x.model.item); return name && x.follow !== name ? ` · ${name}` : ""; };
-const nameOf = x => x.kind === "grown" ? x.added || x.model.title : x.model.title;
+// A Post that also has a new unit still has its own name: the feed's row carries the name of the unit.
+const nameOf = x => x.kind === "grown" ? x.added || x.model.title : x.kind === "post" && x.model.item.label || x.model.title;
 const Row = ({ x, updates, children, cover = x.model.cover || COVERS[x.model.id] }) => <li data-home-update-item={x.model.id} data-mine={x.follow ? "" : undefined}>
   <Go x={x} updates={updates} className={cover ? "has-cover" : undefined}>{cover ? <img className="hs337-cover" src={cover} alt="" width="36" height="49" loading="lazy" decoding="async" /> : null}
     <strong>{nameOf(x)}</strong><small>{kindName(x.kind)}{by(x)}{x.follow ? ` · במעקב: ${x.follow}` : ""} · <time dateTime={x.at}>{ago(x.at)}</time></small>
     {x.proof ? <span className="hs337-why">המספר <b>{x.proof.n}</b> תועד ב־{he(x.proof.days)} ימים שונים ב־{x.proof.span} הימים האחרונים</span> : null}</Go>{children}</li>;
 
-/** The picture, the name and what it is about. A unit is told by its own name, inside the Post it was added to.
-    A component of its own and not a function inside News: a press re-renders the Home before it is released, and a new kind of element would lose the press. */
-const Big = ({ x, name, eyebrow, line, leadMedia, updates, lead = false, id = x.model.id }) => <div className={name} data-home-update-lead={lead ? id : undefined} data-home-update-item={id} data-mine={x.follow ? "" : undefined}>
-  <Go x={x} updates={updates}>
-    {x.model.thumb && leadMedia ? <span className="hs337-pic">{leadMedia(x.model)}</span> : null}
-    <span><small>{eyebrow}{by(x)} · <time dateTime={x.at}>{ago(x.at)}</time></small><strong>{nameOf(x)}</strong>{line ? <span className="hs337-why">{line}</span> : null}</span></Go>
-</div>;
+const when = x => <time dateTime={x.at}>{ago(x.at)}</time>;
+
+// The list could not be read: the rooms are open, and their place keeps the rest of the Home where it was.
+const DOORS = [["/archive", "כל הפוסטים"], ["/books", "היכל הספרים"], ["/community", "קהילת המחקר"]];
 
 /** Several of one kind are one line. It opens in its place, and nothing is dropped. */
 function Together({ line, updates }) {
@@ -99,14 +113,14 @@ export default function HomeSince(props) {
 function News({ models: every, pictures, loading: reading, leadMedia, userId, hidden, known }) {
   const updates = useContext(SystemFeedContext2029), keeps = known && !hidden, reader = useMemo(() => keeps ? { userId } : null, [keeps, userId]);
   const [visit] = useState(() => keeps ? readVisit(userId) : { since: null }), [groups, setGroups] = useState(null), [all, setAll] = useState(false);
-  const topics = useFollows(userId, keeps && Boolean(userId || visit.known), !reading), shelf = useShelf(), loading = reading || !topics || !shelf;
+  const topics = useFollows(userId, keeps && Boolean(userId || visit.known), !reading), shelf = useShelf(), [glance, soon] = useUnit(!reading), loading = reading || !topics || !shelf || soon;
   useEffect(() => {
     if (!keeps) return undefined;
     const keep = () => { if (document.visibilityState !== "visible") keepVisit(visit, userId); };
     keepVisit(visit, userId); document.addEventListener("visibilitychange", keep);
     return () => { document.removeEventListener("visibilitychange", keep); keepVisit(visit, userId); };
   }, [visit, keeps, userId]);
-  const models = useMemo(() => topics && shelf ? [...shelf, ...every].map(model => ({ ...model, follow: followedAs(topics, model.subjects) })) : [], [every, topics, shelf]);
+  const models = useMemo(() => topics && shelf ? [...shelf, ...withUnit(every, glance)].map(model => ({ ...model, follow: followedAs(topics, model.subjects) })) : [], [every, topics, shelf, glance]);
   const news = useMemo(() => (loading ? null : homeNews(models, { since: visit.since, awake: awakeOf(pictures), read: reader && readPosts(userId) })), [loading, models, pictures, visit, reader, userId]);
   // The groups come after the site's own news are on the screen, from the reader «עכשיו» already uses. Their line has its place, so nothing moves.
   const any = Boolean(news && (news.post || news.unit || news.woke || news.others.length)), ready = any;
@@ -120,6 +134,8 @@ function News({ models: every, pictures, loading: reading, leadMedia, userId, hi
   const talk = news ? groupNews(groups, news.mode === "seen" ? news.since : news.from) : null, post = news?.post, unit = news?.unit, woke = news?.woke;
   // A book is known without the server, so it may stand here also when the rows were not read. Then that is said, and nothing is counted.
   const failed = updates?.error || updates?.siteUpdateSources?.error;
+  // The words of the unit that is told, and never of another one.
+  const said = glance === undefined ? undefined : glance && unit?.model.id === `post:${glance.postId}` && unit.unitId === glance.id ? glance : null;
   // What the thread already tells is not told again in the open list.
   const told = new Set(news ? [post, unit, woke, ...news.unread, ...news.before, ...news.others.flatMap(line => line.items)].filter(Boolean).map(x => x.model.id) : []), rest = news ? models.filter(model => !told.has(model.id)).map(plain).sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 20) : [];
   // One offer in the whole section: the number that woke up in reality, where it is told. It stays there for whoever follows it, so it is also the way out.
@@ -131,9 +147,9 @@ function News({ models: every, pictures, loading: reading, leadMedia, userId, hi
     <h2 id="hs337-title">עדכונים אחרונים</h2>
     {loading ? <WaitingLine className="hs337-said">בודק מה התחדש מאז הביקור האחרון…</WaitingLine>
       : <p className="hs337-said" role="status">{failed ? every.length ? "חלק מהעדכונים לא נטענו כרגע." : "העדכונים לא נטענו כרגע." : any ? <Said news={news} /> : "אין כרגע עדכונים זמינים."}</p>}
+    {failed && !loading && !post ? <ul className="hs337-doors">{DOORS.map(([to, name]) => <li key={to}><Link to={to}>{name}</Link></li>)}</ul> : null}
     {loading ? <div className="hs337-path" aria-hidden="true" /> : any ? <Reader.Provider value={reader}><div className="hs337-path">
-      {post ? <Big x={post} lead leadMedia={leadMedia} updates={updates} name="hs337-lead" eyebrow="הפוסט האחרון" line={post.model.item.summary} /> : null}
-      {unit ? <Big x={unit} id={post?.model.id === unit.model.id ? `${unit.model.id}:unit` : undefined} leadMedia={leadMedia} updates={updates} name="hs337-lead hs337-beyond" eyebrow="היחידה האחרונה שנוספה" line={unit.added ? `בתוך: ${unit.model.item.label}` : null} /> : null}
+      {post || unit ? <HomeFront337 post={post} unit={unit} glance={said} words={unit && registeredWords(unit.model.id.replace("post:", ""), unit.unitId)} leadMedia={leadMedia} updates={updates} Go={Go} when={when} by={by} /> : null}
       {news.unread.length + news.before.length ? <><h3>{news.unread.length ? "עוד לא קראת" : "פוסטים קודמים"}</h3><ul data-unread={news.unread.length || undefined}>{[...news.unread, ...news.before].map(x => <Row key={x.model.id} x={x} updates={updates} />)}</ul></> : null}
       {woke || news.others.length || talk || !groups ? <><h3>בשאר חדרי האתר</h3><ul className="hs337-rooms">
         {woke ? <Row x={woke} updates={updates}>{woke === offer ? <div className="hs337-follow"><Suspense fallback={null}><KnowledgeFollow topic={`number:${woke.proof.n}`} name={`המספר ${woke.proof.n}`} /></Suspense></div> : null}</Row> : null}
