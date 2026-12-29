@@ -94,6 +94,8 @@ export const PAGE_ACTIONS = Object.freeze([
   // the footer of every page: the four groups, and the full list of the open one
   footer('footer.group', '{group}', '{group}', many),
   footer('footer.more', '{list}', '{list}', many),
+  // one button for updates (ZURIEL 29.12.2026): in the footer of every page and in the notice on the Home
+  from(`${EXPERIENCE}JoinUpdates2029.jsx`, { page: '/' })('updates.join', 'הרשמה לעדכונים', 'הרשמה לעדכונים', { opens: 'panel', many: true }),
 
   // the ciphers library, and books that open through the same reader
   library('library.collection', 'פרסומי מחקר בצפנים'),

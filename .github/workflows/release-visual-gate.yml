@@ -293,7 +293,11 @@ jobs:
               await expect(home.locator('[data-home-updates-preview="illustration"]')).toHaveCount(0);
               await expect(home.locator('[data-home-launch-notice="gradual-opening"]')).toHaveCount(0);
               await expect(home.locator('[data-home-world="open"]')).toHaveCount(0);
-              await expect(home.getByText('האתר בבנייה', { exact: true })).toHaveCount(0);
+              // ZURIEL 29.12.2026: a word that the site is being built stands once, in the page, right after the latest updates, with one button to join.
+              await expect(home.getByText('האתר בבנייה', { exact: true })).toHaveCount(1);
+              const notice = home.locator('[data-home-top-updates="live"] ~ .notice337, :has(> [data-home-top-updates="live"]) ~ .notice337');
+              await expect(notice).toHaveCount(1);
+              await expect(notice.getByRole('button')).toHaveText(['הרשמה לעדכונים']);
               // Public series: the Dimension Five row arrives when the reader reaches it, with a real card and its link to the whole series.
               await home.locator('#home-dimension-five').scrollIntoViewIfNeeded();
               const series = home.locator('#home-dimension-five [data-dimension-five-row]');

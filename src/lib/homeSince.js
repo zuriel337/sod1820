@@ -90,8 +90,27 @@ const newest = (a, b) => time(b.at) - time(a.at), followed = (a, b) => Boolean(b
 /** The newest unit of a Post, by the registry's proof, whenever it was added. */
 const unitOf = model => {
   const grown = model.item.sourceKind === "post" && (model.item.sourceUpdate || model.row?.proven);
-  return grown && time(grown.at) ? { model, kind: "grown", at: grown.at, href: grown.entryHref || grown.targetHref, added: grown.label || null } : null;
+  return grown && time(grown.at) ? { model, kind: "grown", at: grown.at, href: grown.entryHref || grown.targetHref, added: grown.label || null, unitId: grown.targetId || null } : null;
 };
+
+/** The unit the Post itself shows as its last one takes the place of an older registered one, so the count, the order and the block tell the same.
+    The same unit keeps its registered row. A day with no hour is told as a day. */
+export function withUnit(models, glance) {
+  if (!glance) return models;
+  return models.map(model => {
+    if (model.id !== `post:${glance.postId}` || model.item.sourceKind !== "post") return model;
+    const known = model.item.sourceUpdate || model.row?.proven;
+    if (known && (known.targetId === glance.id || time(known.at) > time(glance.at))) return model;
+    const first = glance.equations[0], proven = { at: glance.at, targetId: glance.id, targetHref: glance.href, label: glance.title || (first ? `${first.phrase} = ${first.value}` : null) };
+    return { ...model, item: { ...model.item, sourceUpdate: null }, row: { ...model.row, proven } };
+  });
+}
+/** What a Post is about, without saying its name again when the summary opens with it. */
+export function aboutOf({ summary, label } = {}) {
+  const about = String(summary || "").trim(), name = String(label || "").split("|")[0].trim();
+  const rest = name.length > 7 && about.startsWith(name) ? about.slice(name.length).replace(/^[\s.,:;|–—-]+/, "") : about;
+  return rest.length > 11 ? rest : about || null;
+}
 
 /** post and unit: the newest of each, always, for everyone and whatever was read. unread: up to three Posts and units of the last two weeks this reader has not
     opened, the follows first; a unit is unread also when the Post was opened before it was added. before: when all were read, or nothing is remembered.

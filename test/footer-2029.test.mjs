@@ -96,9 +96,9 @@ test("no 'להמשיך מכאן' suggestion row in the footer (ZURIEL 19.11.2026
 
 test("the footer carries the existing signup once on every page", async () => {
   const footer = await loadFooter(false);
-  assert.equal((render(footer, "/2029/posts").match(/data-newsletter-signup="existing"/g) || []).length, 1);
-  assert.equal((render(footer, "/2029").match(/data-newsletter-signup="existing"/g) || []).length, 1);
-  assert.equal((render(footer, "/").match(/data-newsletter-signup="existing"/g) || []).length, 1);
+  assert.equal((render(footer, "/2029/posts").match(/data-action-id="updates\.join"/g) || []).length, 1);
+  assert.equal((render(footer, "/2029").match(/data-action-id="updates\.join"/g) || []).length, 1);
+  assert.equal((render(footer, "/").match(/data-action-id="updates\.join"/g) || []).length, 1);
 });
 
 test("the footer is part of the page end: mounted once in the frame, never fixed, no hardcoded hrefs", () => {
@@ -121,15 +121,19 @@ test("the gematria calculator and Beit Midrash are footer destinations; Beit Mid
   assert.ok(hrefs(adminHtml).includes("/beit-midrash"), "admin sees Beit Midrash as a working link");
 });
 
-test("the updates row is one small line of the same structure on every page: WhatsApp and beside it mail (ZURIEL 28.12.2026)", async () => {
+test("updates are one button of the same structure on every page, and the place is chosen after it (ZURIEL 29.12.2026)", async () => {
   const footer = await loadFooter(false);
-  const row = (path) => /<section class="f29-updates"[\s\S]*?<\/section>/.exec(render(footer, path))?.[0];
+  const row = (path) => /<section class="f29-updates"[\s\S]*?<\/section>/.exec(render(footer, path))?.[0].replace(/(id|aria-controls)="[^"]*"/g, "");
   const first = row("/2029/posts");
-  assert.match(first, /data-newsletter-signup="existing" data-variant="compact"/);
-  assert.match(first, /<a class="r29-btn is-quiet f29-join" href="https:\/\/chat\.whatsapp\.com\/FaI8Nq95NMrCvZheSrW6Ql" target="_blank" rel="noopener noreferrer">/);
-  assert.match(first, /עדכונים בוואטסאפ/);
+  assert.equal(first.match(/<(button|a)\b/g).length, 1);
+  assert.match(first, /aria-expanded="false"[^>]*>הרשמה לעדכונים<\/button>/);
   for (const path of ["/", "/2029", "/post/universe-size", "/number/358", "/heichal", "/2029/me/research"]) assert.equal(row(path), first, path);
-  // In the component itself: what the footer adds (WhatsApp) stands before the mail control, in one row, with no heading over it.
+  // Behind it stand the same two ways as before: the group, counted as a footer join, and the one mail form with its consent.
+  const join = read("src/components/experience2029/JoinUpdates2029.jsx");
+  assert.match(join, /<NewsletterSignup2029 variant="compact"/);
+  assert.match(join, /siteLinkById\("whatsapp"\)/);
+  assert.match(join, /trackWhatsappJoin\(surface\)/);
+  assert.match(read("src/components/experience2029/Footer2029.jsx"), /<JoinUpdates2029 surface="footer" \/>/);
   const signup = read("src/components/StayUpdatedCTA.jsx"), strip = signup.slice(signup.indexOf("if (compact) {"), signup.indexOf('return <section className="sod29-section'));
   assert.ok(strip.indexOf("{children}") < strip.indexOf(": askButton}"));
   assert.doesNotMatch(strip, /<strong|<h2/);
