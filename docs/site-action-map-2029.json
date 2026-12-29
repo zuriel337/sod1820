@@ -455,6 +455,69 @@
  ],
  "page_actions": [
   {
+   "id": "home.trends.all",
+   "shown": "לכל המגמות",
+   "name": "לכל המגמות",
+   "textKey": "action.home.trends.all",
+   "owner": "src/components/gauges2029/HomeTrends337.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/",
+   "hook": "[data-action-id=\"home.trends.all\"]"
+  },
+  {
+   "id": "home.trends.open",
+   "shown": "{מספר} {ביטוי}",
+   "name": "{מספר} {ביטוי}",
+   "textKey": "action.home.trends.open",
+   "owner": "src/components/gauges2029/HomeTrends337.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/",
+   "many": true,
+   "hook": "[data-action-id=\"home.trends.open\"]"
+  },
+  {
+   "id": "home.trends.number",
+   "shown": "לדף המספר {מספר}",
+   "name": "לדף המספר {מספר}",
+   "textKey": "action.home.trends.number",
+   "owner": "src/components/gauges2029/HomeTrends337.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "home.trends.open",
+   "page": "/",
+   "hook": "[data-action-id=\"home.trends.number\"]"
+  },
+  {
+   "id": "home.trends.close",
+   "shown": "סגירה",
+   "name": "סגירה",
+   "textKey": "action.home.trends.close",
+   "owner": "src/components/gauges2029/HomeTrends337.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "home.trends.open",
+   "page": "/",
+   "hook": "[data-action-id=\"home.trends.close\"]"
+  },
+  {
+   "id": "home.trends.lead",
+   "shown": "{ביטוי}",
+   "name": "{ביטוי}",
+   "textKey": "action.home.trends.lead",
+   "owner": "src/components/gauges2029/HomeTrends337.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "home.trends.open",
+   "page": "/",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"home.trends.lead\"]"
+  },
+  {
    "id": "updates.together",
    "shown": "{פריטים מאותו סוג}",
    "name": "{פריטים מאותו סוג}",
@@ -4074,6 +4137,7 @@
     "פתיחה"
    ],
    "tests": [
+    "test/ai-engine-exposure-2029.test.mjs",
     "test/edge-big-number-eligibility.test.mjs",
     "test/finding-identity-rooms-337.test.mjs",
     "test/first-words-2029.test.mjs",
@@ -4084,8 +4148,7 @@
     "test/journeys-station-gate-on-14a-337.test.mjs",
     "test/live-locks-337.test.mjs",
     "test/number-address-canonical-2029.test.mjs",
-    "test/number-phrase-document-reads-2029.test.mjs",
-    "test/old-journey-410-2029.test.mjs"
+    "test/number-phrase-document-reads-2029.test.mjs"
    ]
   },
   {
@@ -5435,6 +5498,7 @@
     "שחזר טיוטה"
    ],
    "tests": [
+    "test/ai-engine-exposure-2029.test.mjs",
     "test/community-royal-337.test.mjs",
     "test/first-words-2029.test.mjs",
     "test/footer-2029.test.mjs",
@@ -5445,8 +5509,7 @@
     "test/owner-name-337.browser.mjs",
     "test/owner-name-337.test.mjs",
     "test/page-action-identity-2029.browser.mjs",
-    "test/public-menu-sections-2029.test.mjs",
-    "test/public-reading-release-2029.test.mjs"
+    "test/public-menu-sections-2029.test.mjs"
    ]
   },
   {
