@@ -5,7 +5,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { AHAVAT_BOOK_METADATA, AHAVAT_BOOK_PATH, AHAVAT_MUSEUM_METADATA, AHAVAT_MUSEUM_PATH, AHAVAT_PARTS, ahavatPart, ahavatPartHref, ahavatPartMetadata } from "../src/data/ahavatParts2029.js";
 import { AHAVAT_PART_WORDS } from "../src/data/ahavatPartsWords2029.js";
 import { getAllBookReaderManifests } from "../src/data/bookReader2029.js";
-import { characterOf, LIBRARY_METADATA, LIBRARY_NEW_SHELF, shelvesFor } from "../src/data/royalLibrary2029.js";
+import { characterOf, LIBRARY_METADATA, LIBRARY_NEW_SHELF, shelvesFor, LIBRARY_TANAKH } from "../src/data/royalLibrary2029.js";
 import { bookIsOpen2029 } from "../src/lib/bookOpen2029.js";
 import { BOOK_REGISTRATIONS } from "../src/data/bookRegistrations2029.js";
 import { PUBLIC_READING_PROFILE_ID, publicReadingPath } from "../src/lib/publicReadingRelease2029.js";
@@ -40,19 +40,40 @@ test("the gate opens with a still in each light and size, and three.js is read o
   for (const page of ["RoyalLibrary2029Page", "AhavatEntrance2029Page", "AhavatPart2029Page", "RoyalBooks2029Page"]) assert.doesNotMatch(read(`src/pages/${page}.jsx`), /from "three"|walkScene/, page);
 });
 
+test("the books come first, each at one place, and what stands between them has a tab of its own", () => {
+  const page = read("src/pages/RoyalLibrary2029Page.jsx"), ties = read("src/components/books2029/royal/library/LibraryRelations.jsx"), shelf = read("src/components/books2029/royal/library/BookOnShelf.jsx");
+  // A link to a subject that was shared before the tab existed still leads to that subject.
+  assert.match(page, /asked\.get\("view"\) === "relations" \|\| \(!asked\.has\("view"\) && asked\.has\("subject"\)\)/); assert.match(page, /onSubject=\{subject => pick\(\{ subject, view: "relations" \}\)\}/);
+  assert.match(page, /LibraryRelations = lazy\(\(\) => import/); assert.doesNotMatch(page, /RoyalLeaves2029|LIBRARY_RELATIONS|hall\.floor/);
+  for (const part of ["arh29-topics", "RoyalLeaves2029 manifest", "arh29-printed", "arh29-waiting", "LIBRARY_SOURCE_NOTES", "LIBRARY_RELATIONS.map", "arh29-rooms", "arh29-floor"]) assert.ok(ties.includes(part), part);
+  // The book on the lectern is not repeated on its shelf, and no book is named by the page.
+  assert.match(page, /shelf\.books\.filter\(name => name !== lead\)/); for (const slug of getAllBookReaderManifests().map(book => book.slug)) assert.ok(!page.includes(slug) && !shelf.includes(slug), slug);
+  // One book on a shelf is one component, in the library and in the Hall.
+  for (const file of ["src/pages/RoyalLibrary2029Page.jsx", "src/components/heichal/royal20/Sources.jsx"]) { assert.match(read(file), /<BookOnShelf /, file); assert.doesNotMatch(read(file), /<BookCover /, file); }
+});
+
+test("each of the twenty-four books has one place, and none of them is a door", () => {
+  const books = LIBRARY_TANAKH.flatMap(([, list]) => list), page = read("src/pages/RoyalLibrary2029Page.jsx");
+  assert.deepEqual(LIBRARY_TANAKH.map(([part, list]) => [part, list.length]), [["תורה", 5], ["נביאים", 8], ["כתובים", 11]]); assert.equal(new Set(books.map(([id]) => id)).size, 24); assert.equal(new Set(books.map(([, name]) => name)).size, 24);
+  assert.match(page, /<li key=\{id\}><span>\{name\}<\/span><\/li>/); assert.match(page, /state\["product:books:tanakh"\]/);
+});
+
 test("a book that is not open shows its preparation, and its scan is not offered", () => {
-  const page = read("src/pages/RoyalLibrary2029Page.jsx");
-  assert.match(page, /const readable = name => isAdmin \|\| Boolean\(of\(name\)\?\.open\)/); assert.match(page, /onPage=\{may \? page => show\(name, page\) : null\}/); assert.match(page, /filter\(r => readable\(r\.name\)\)/); assert.match(page, /\{leaf && readable\(leaf\[0\]\)/);
+  const page = read("src/pages/RoyalLibrary2029Page.jsx"), ties = read("src/components/books2029/royal/library/LibraryRelations.jsx");
+  // An admin meets what a reader meets. The scan of a closed book, what is still missing and the desk are asked for by name (`manage`), and only an admin has it.
+  assert.match(page, /opened = name => Boolean\(of\(name\)\?\.open\), readable = name => manage \|\| opened\(name\)/); assert.match(page, /manage = isAdmin && asked\.has\("manage"\)/);
+  assert.match(page, /if \(readable\(name\)\) setLeaf/); assert.match(page, /\{leaf && readable\(leaf\[0\]\)/); assert.match(page, /waits = manage \? intakeGaps\(book\)\.open : \[\]/);
+  assert.match(ties, /onPage=\{readable\(name\) \? page => onPage\(name, page\) : null\}/); assert.match(ties, /&& readable\(r\.name\)\)/); assert.match(ties, /slugs\.filter\(name => readable\(name\) && here/); assert.doesNotMatch(ties, /isAdmin/);
   assert.match(page, /הספר בהכנה\. הקריאה בו תיפתח כשההכנה תושלם\./);
   // The head of the library and the walk obey the same switch: a closed book has no door there either.
-  assert.match(page, /inside = readable\("ahavat-torah"\), Stone = inside \? Link : "a"/); assert.match(page, /\{inside && <div className="arb29-actions"><Link className="r29-btn is-primary arg29-main" to=\{AHAVAT_BOOK_PATH\}>/); assert.match(page, /bookOpen=\{inside\}/);
+  assert.match(ties, /inside = readable\("ahavat-torah"\), Stone = inside \? Link : "a"/); assert.match(page, /lead = FLAGSHIP_BOOK && opened\(FLAGSHIP_BOOK\) \? FLAGSHIP_BOOK : null/); assert.match(page, /\{lead \? <>[\s\S]{0,260}className="r29-btn is-primary arg29-main" to=\{bookDoor\(lead, true\)\}>/); assert.match(page, /bookOpen=\{Boolean\(lead\)\}/);
   assert.match(read("src/components/books2029/royal/walk/RoyalGate2029.jsx"), /const atBook = bookOpen && stop === 4/);
 });
 
 // Before this, a book named by its address (/book/<a book in preparation>) moved the whole shelf under the reader when its count arrived: 0.12 to 0.20 on a phone.
 test("the place of the count and of the pages is kept before they are read, and a count still being read is not said to be missing", () => {
   const page = read("src/pages/RoyalLibrary2029Page.jsx"), line = read("src/components/products2029/ProductProgress2029.jsx");
-  assert.match(page, /size="stage" waiting=\{reading\}/); assert.match(page, /\{progressWords\(product, reading\)\}/); assert.doesNotMatch(page, /\{topic && <small>/);
+  assert.match(page, /size="stage" waiting=\{reading\}/); assert.match(read("src/components/books2029/royal/library/BookOnShelf.jsx"), /\{progressWords\(product, waiting, manage\)\}/); assert.match(read("src/components/books2029/royal/library/LibraryRelations.jsx"), /`לא נמצא, מתוך \$\{pages\(book\.pdfPages\)\}`/);
   assert.match(line, /waiting && state\?\.label === UNMEASURED \? "בהכנה"/); assert.match(line, /work\.percent === null && waiting\) return <div className="pp29"[^>]*aria-busy="true"/);
   assert.match(read("src/components/books2029/royal/royalReading2029.css"), /\.arr29-side\{position:static;max-height:none;min-height:45px;/);
 });
@@ -114,4 +135,12 @@ test("the words of the server are the words of the parts, and no page carries th
 test("the books read the shared colours from their one owner and keep no copy of them", () => {
   for (const file of ["src/components/books2029/royal/royalMuseum2029.css", "src/components/books2029/royal/royalReading2029.css", "src/components/books2029/royal/library/royalLibrary2029.css", "scripts/royal-books/gates/gates.css", "scripts/royal-books/walk/back.css"])
     assert.ok(!/#(0d1546|f2c868)\b/i.test(read(file)), `${file} keeps its own copy of a shared colour`);
+});
+
+test("a reader is told whether a book can be read, and the percentages belong to the managing view (ZURIEL 29.12.2026)", () => {
+  const page = read("src/pages/RoyalLibrary2029Page.jsx"), line = read("src/components/products2029/ProductProgress2029.jsx"), shelf = read("src/components/books2029/royal/library/BookOnShelf.jsx");
+  assert.match(page, /\{manage && product && <ProductProgress2029/); assert.match(page, /waiting=\{reading\} manage=\{manage\}/); assert.match(page, /progressWords\(tanakh, true, manage\)/);
+  assert.match(line, /state\.parent === "product:books" && !isAdmin\) return <p className="pp29-none">\{progressWords\(state, waiting, false\)\}/, "the entrance of a book and the news of the palace as well");
+  assert.match(shelf, /manage = false/); assert.match(shelf, /done = manage \? \(product\?\.work\.percent \?\? 0\) \/ 100 : product\?\.open \? 1 : 0/);
+  assert.doesNotMatch(LIBRARY_METADATA.description, /%|כמה מההכנה/); assert.doesNotMatch(read("src/components/heichal/royal20/Sources.jsx"), /manage/);
 });
