@@ -17,8 +17,8 @@ const he = n => Number(n).toLocaleString("he-IL");
 const FOLLOWS_WAIT = 1500;
 const KnowledgeFollow = lazy(() => import("./KnowledgeFollow2029.jsx"));
 // The small cover of a book beside its line. Until the registration of the first book carries its cover, it is here: under 3KB, so the build puts it inside this
-// file and the opening asks the network for nothing.
-const COVERS = { "book:ahavat-torah": new URL("./art/cover-ahavat-torah-first.webp", import.meta.url).href };
+// file and the opening asks the network for nothing. A bundle that has no address of its own draws the line without the cover.
+const COVERS = { "book:ahavat-torah": import.meta.url && new URL("./art/cover-ahavat-torah-first.webp", import.meta.url).href };
 
 /** The follows of whoever is here, from the one shared read of the follow engine. null = not known yet. A first visit and private research ask nothing,
     and an answer that is late or failed leaves the general news: the list never changes its order under a reader. */
