@@ -79,7 +79,7 @@ test('2029 Preview Home keeps the adopted page without claiming a public opening
   // The closed areas are not offered as a link anywhere on the page.
   await expect(page.locator('a[href="/heichal"], a[href="/2029/journey"]')).toHaveCount(0);
   await (await frameAction(page, 'menu.open')).click();
-  const menu = page.getByRole('dialog', { name: 'ניווט באתר סוד 1820', exact: true });
+  const menu = page.getByRole('dialog', { name: 'ניווט באתר', exact: true });
   // ZURIEL 18.11.2026 "ארכיון ליעד פעיל": the posts door leads to the open post index.
   await expect(menu.locator('a[href="/2029/posts"]').first()).toBeVisible();
   await menu.getByRole('button', { name: 'שערי קהילה', exact: true }).click();
@@ -96,7 +96,7 @@ test('public navigation opens the same user area', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${BASE}/2029`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'פתח ניווט' }).click();
-  await page.getByRole('dialog', { name: 'ניווט באתר סוד 1820', exact: true })
+  await page.getByRole('dialog', { name: 'ניווט באתר', exact: true })
     .getByRole('button', { name: 'האזור האישי שלי', exact: true }).click();
   await expect(page.locator('[data-workspace-section="account"]')).toBeVisible();
 });
