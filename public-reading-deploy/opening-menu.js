@@ -16,7 +16,7 @@ export function openingMenuScript2029(d, w, rooms) {
   if (!host) return;
   var shadow = host.shadowRoot, source = host.querySelector("template");
   if (!shadow) { if (!source || !host.attachShadow) return; shadow = host.attachShadow({ mode: "open" }); shadow.appendChild(source.content); source.remove(); }
-  var h = d.documentElement, wide = w.innerWidth > 980, summary = details.querySelector("summary"), all = function (q, from) { return [].slice.call((from || shadow).querySelectorAll(q)); };
+  var h = d.documentElement, wide = w.matchMedia("(min-width:981px)").matches, summary = details.querySelector("summary"), all = function (q, from) { return [].slice.call((from || shadow).querySelectorAll(q)); };
   var path = w.location.pathname, part = path.split("/")[1], home = path === "/" || path === "/2029", mine = [wide ? "wide" : "narrow", h.getAttribute("data-theme-2029") || "dark"].concat(home ? "home" : []);
   var place = shadow.querySelector("ro-html"), root = shadow.querySelector(".sod29-root"), pressed = null, focused = null, handing = false;
   [].forEach.call(h.attributes, function (a) { if (a.name !== "style" && a.name !== "class") place.setAttribute(a.name, a.value); });
