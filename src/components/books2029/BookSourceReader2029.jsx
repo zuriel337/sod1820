@@ -7,6 +7,7 @@ import {
   chapterForBookPage,
   clampBookPage,
 } from "../../data/bookReader2029.js";
+import { keepBookPage } from "../../lib/bookReadingPlace2029.js";
 import "./bookSourceReader2029.css";
 import WaitingLine from "../WaitingLine.jsx";
 
@@ -140,6 +141,7 @@ export default function BookSourceReader2029({ manifest, researchRows = [], publ
     const safePage = clampBookPage(manifest, nextPage);
     setPage(safePage);
     setDraftPage(String(safePage));
+    keepBookPage(manifest.slug, safePage);
     setLocationIssue(null);
     if (publicReadOnly) {
       const href = publicBookReadingHref2029(window.location.href, manifest, { page: safePage });

@@ -27,6 +27,8 @@ on:
       - 'test/guest-keep-337.test.mjs'
       - 'test/soft-offer-337.test.mjs'
       - 'src/lib/research/personalSave*'
+      - 'src/components/experience2029/InspectProjection2029.jsx'
+      - 'test/item-receipt-337*'
       - 'src/lib/research/usePersonalSave2029.js'
       - 'src/components/experience2029/ResearchActions2029.jsx'
       - 'src/components/experience2029/Post*Action*2029.jsx'
@@ -110,7 +112,7 @@ jobs:
       - name: Mounted React provider / principal boundary
         run: node --test scripts/test-research-sync-provider.mjs
       - name: Saved, and added to the research, are said only on the server's receipt
-        run: node --test test/personal-save-indicator-2029.test.mjs test/research-add-receipt-337.test.mjs
+        run: node --test test/personal-save-indicator-2029.test.mjs test/research-add-receipt-337.test.mjs test/item-receipt-337.test.mjs
 
   # Real Chromium, real timers / pagehide / crash / duplicated tabs against the real runtime and an idempotent compare-and-set fixture server.
   journal-browser:
