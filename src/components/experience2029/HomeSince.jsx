@@ -3,7 +3,7 @@
 import React, { useContext, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { SystemFeedContext2029 } from "./systemFeedContext2029.js";
-import { awakeOf, followedAs, groupNews, homeNews, keepVisit, kindName, kindWords, plain, readVisit } from "../../lib/homeSince.js";
+import { awakeOf, followedAs, groupNews, homeNews, keepVisit, kindName, kindWords, plain, readVisit, writerOf } from "../../lib/homeSince.js";
 import { useLiveLocks } from "../../lib/featureState.js";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { isAnon, onAnonChange } from "../../lib/privacy.js";
@@ -53,8 +53,9 @@ function Go({ x, updates, children, ...rest }) {
   const see = () => { if (x.model.row?.id) updates?.see?.(x.model.row); }, to = x.href || x.model.href;
   return /^[/#]/.test(to || "") ? <Link to={to} onClick={see} {...rest}>{children}</Link> : <a href={to} onClick={see} {...rest}>{children}</a>;
 }
+const by = x => { const name = writerOf(x.model.item); return name && x.follow !== name ? ` · ${name}` : ""; };
 const Row = ({ x, updates }) => <li data-home-update-item={x.model.id} data-mine={x.follow ? "" : undefined}>
-  <Go x={x} updates={updates}><strong>{x.model.title}</strong><small>{kindName(x.kind)}{x.follow ? ` · במעקב: ${x.follow}` : ""} · <time dateTime={x.at}>{ago(x.at)}</time></small></Go></li>;
+  <Go x={x} updates={updates}><strong>{x.model.title}</strong><small>{kindName(x.kind)}{by(x)}{x.follow ? ` · במעקב: ${x.follow}` : ""} · <time dateTime={x.at}>{ago(x.at)}</time></small></Go></li>;
 
 /** Why this one is here: a follow of the reader, what was added, or a number that woke up in reality. No reason, no words. */
 function Why({ x }) {
@@ -112,11 +113,11 @@ function News({ models: every, pictures, loading: reading, leadMedia, userId, hi
   // A book is known without the server, so it may stand here also when the rows were not read. Then that is said, and nothing is counted.
   const failed = updates?.error || updates?.siteUpdateSources?.error;
   // What the thread already tells is not told again in the open list.
-  const told = new Set(news ? [lead, beyond, ...[...news.lines, ...news.earlier].flatMap(line => line.items)].filter(Boolean).map(x => x.model.id) : []), rest = news ? models.filter(model => !told.has(model.id)).map(plain).sort((a, b) => Date.parse(b.at) - Date.parse(a.at)) : [];
+  const told = new Set(news ? [lead, beyond, ...[...news.lines, ...news.earlier].flatMap(line => line.items), ...news.before].filter(Boolean).map(x => x.model.id) : []), rest = news ? models.filter(model => !told.has(model.id)).map(plain).sort((a, b) => Date.parse(b.at) - Date.parse(a.at)) : [];
   const Big = ({ x, name, cover = x.model.cover || COVERS[x.model.id] }) => <div className={name} data-home-update-lead={x === lead ? x.model.id : undefined} data-home-update-item={x.model.id} data-mine={x.follow ? "" : undefined}>
     <Go x={x} updates={updates}>
       {cover ? <span className="hs337-pic is-book" aria-hidden="true"><img src={cover} alt="" width="420" height="567" loading="eager" fetchPriority="high" decoding="async" /><b>{x.model.title.split(" ").map(word => <i key={word}>{word}</i>)}</b></span> : x.model.thumb && leadMedia ? <span className="hs337-pic">{leadMedia(x.model)}</span> : null}
-      <span><small>{kindWords(x.kind)} · <time dateTime={x.at}>{ago(x.at)}</time></small><strong>{x.model.title}</strong><Why x={x} /></span></Go>
+      <span><small>{kindWords(x.kind)}{by(x)} · <time dateTime={x.at}>{ago(x.at)}</time></small><strong>{x.model.title}</strong><Why x={x} /></span></Go>
   </div>;
   const lines = list => list.map(line => line.items.length === 1 ? <Row key={line.kind} x={line.items[0]} updates={updates} /> : <Together key={line.kind} line={line} updates={updates} />);
   return <section className="hs337" aria-labelledby="hs337-title" aria-busy={loading} data-home-top-updates="live" data-news={news?.mode}>
@@ -129,6 +130,7 @@ function News({ models: every, pictures, loading: reading, leadMedia, userId, hi
       <ul>{lines(news.lines)}
         {talk ? <li data-together="groups"><Link to="/community"><strong><b>{he(talk.count)}{talk.more ? "+" : ""}</b> {talk.count === 1 ? "הודעה" : "הודעות"} בקבוצות המחקר</strong><small>{talk.names.join(" · ")}</small></Link></li> : null}</ul>
       {news.earlier.length ? <><h3>עוד מהשבוע</h3><ul>{lines(news.earlier)}</ul></> : null}
+      {news.before.length ? <><h3>עוד מהאתר</h3><ul>{news.before.map(x => <Row key={x.model.id} x={x} updates={updates} />)}</ul></> : null}
       {all ? <ul className="hs337-all" aria-label="עדכונים קודמים">{rest.map(x => <Row key={x.model.id} x={{ ...x, follow: x.model.follow }} updates={updates} />)}</ul> : null}
       {hidden ? <p className="hs337-end">מחקר פרטי · בלי מעקבים ובלי זיכרון ביקור</p> : news.since && news.mode === "since" ? <p className="hs337-end">הביקור הקודם · {recordTimeLabel(new Date(news.since).toISOString())}</p> : null}
     </div> : null}
