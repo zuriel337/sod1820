@@ -27,6 +27,7 @@ const calculatorHall = from(`${G337}CalculatorHall337.jsx`, { page: '/gematria' 
 const crown = from(`${G337}CalculatorCrown337.jsx`, { page: '/gematria' });
 const structure = from('src/components/number2029/NumberStructures2029.jsx', { page: '/gematria' });
 const homeNews = from(`${EXPERIENCE}HomeSince.jsx`, { page: '/' });
+const homeFront = from(`${EXPERIENCE}HomeFront337.jsx`, { page: '/' });
 const homeTrends = from('src/components/gauges2029/HomeTrends337.jsx', { page: '/' });
 const library = from('src/pages/PublicLibraryContinuity2029Page.jsx', { page: '/codes' });
 const cipher = from('src/pages/PublicLibraryContinuity2029Page.jsx', { page: '/codes/:slug' });
@@ -74,6 +75,7 @@ export const PAGE_ACTIONS = Object.freeze([
   homeTrends('trends.lead', '{ביטוי}', '{ביטוי}', { inside: 'trends.open', many: true, closed: true }),
   homeNews('updates.together', '{פריטים מאותו סוג}', '{פריטים מאותו סוג}', many),
   homeNews('updates.all', 'פתח עוד'),
+  homeFront('updates.unit', 'הצג עוד'),
   homeNews('updates.resume', 'להמשיך', 'להמשיך מהמקום האחרון'),
   // the calculator: the row of tools above the board, the board itself, and the opened method
   calculatorRow('calculator.write', 'לכתוב חידוש', 'לכתוב חידוש', { ...many, opens: 'page' }),

@@ -556,6 +556,18 @@
    "hook": "[data-action-id=\"updates.all\"]"
   },
   {
+   "id": "updates.unit",
+   "shown": "הצג עוד",
+   "name": "הצג עוד",
+   "textKey": "action.updates.unit",
+   "owner": "src/components/experience2029/HomeFront337.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/",
+   "hook": "[data-action-id=\"updates.unit\"]"
+  },
+  {
    "id": "updates.resume",
    "shown": "להמשיך",
    "name": "להמשיך מהמקום האחרון",
