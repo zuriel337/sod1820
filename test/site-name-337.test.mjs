@@ -31,6 +31,7 @@ test("the browser, the server document and the installed app take the same name"
   assert.match(seo, /"og:site_name", SITE_BRAND/);
   assert.match(og, /import \{[^}]*SITE_BRAND[^}]*SITE_NAME[^}]*\} from "\.\.\/src\/lib\/seo\.js"/, "the server has no name of its own");
   assert.match(og, /og:site_name" content="\$\{SITE_BRAND\}"/);
+  assert.ok(read("src/lib/share.js").includes(`const SITE_NAME = "${SITE_NAME}";`), "sharing says the same name without importing seo.js into the first load");
   assert.equal(app.name, FULL);
   assert.equal(app.short_name, SITE_NAME);
   assert.ok(read("src/components/experience2029/Footer2029.jsx").includes(FULL));
