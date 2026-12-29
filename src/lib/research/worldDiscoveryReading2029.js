@@ -11,7 +11,7 @@ import { clusterWorldResearchRows } from "./worldFindingClusters.js";
 const columns = "id,privacy_scope,source_contributor_id,source_ref,statement,kind,contributor,value,status,engine_verified,terms,relates,promoted_node_id,created_at," +
   "claimed:engine_detail->claimed_method,methodkey:engine_detail->method_key,method:engine_detail->method,verification:engine_detail->verification_state," +
   "he:meta->ext->presentation->variants->he,role:meta->ext->presentation->>statement_role,personal:meta->ext->personal_scope,local:meta->personal_scope";
-const batch = 800;
+const batch = 1000;
 const byProof = new Map();
 for (const [index, line] of readingProofs().entries()) {
   line.split(",").forEach((entry, position) => {
@@ -38,7 +38,7 @@ const hydrate = row => ({
   meta: { personal_scope: row.local, ext: { personal_scope: row.personal, presentation: { statement_role: row.role, variants: { he: row.he } } } },
 });
 
-export async function admitDiscovery(row, author, source) {
+export async function admitDiscovery(row, author, source, review=false) {
   if (!author?.id || row.source_contributor_id !== author.id || source?.contributor_id !== author.id ||
       !source.id || source.id !== channelUpdateOccurrenceId(row.source_ref) || source.status !== "live" ||
       source.page_only !== false || !source.channel || source.channel === "blaze-888" ||
@@ -52,9 +52,11 @@ export async function admitDiscovery(row, author, source) {
   if (!finding || !sourceHref) return null;
   const stamp = await proofOf(row);
   const checked = byProof.get(stamp);
-  if (!checked) return null; // Changed / not yet reviewed: normal readers keep their own policies.
+  if (!checked && !review) return null; // Changed / not yet reviewed: normal readers keep their own policies.
   return { ...finding, stamp, ...checked, originalStatement: row.statement, sourceId: source.id,
-    at: source.created_at, value: row.value, sourceContributorId: author.id, method: row.engine_detail?.claimed_method || row.engine_detail?.method_key };
+    at: source.created_at, value: row.value, sourceContributorId: author.id, method: row.engine_detail?.claimed_method || row.engine_detail?.method_key || row.engine_detail?.method,
+    ...(review && { terms:row.terms,kind:row.kind,engineVerified:row.engine_verified,
+      verification:row.engine_detail?.verification_state,needsReview:!checked }) };
 }
 
 // Keep the full, per-occurrence governance. No merged status, counters of
@@ -90,28 +92,149 @@ const editorial = {
     depth:"השיטה מפעילה את אותו כלל על כל ארבע האותיות. הזיקה למלכות היא הצעה פרשנית.",
     counter:"גם ״חמור״ עולה 254. המספר לבדו אינו בוחר את המשמעות. ״שלמה״ עצמו עולה 375.",
   },
+  "2b48cead": {
+    order: 2, title:"איך מגיעים אל ״זאת״?", method:"גימטריה רגילה · בראשית ב, כב–כג",
+    essence:"בפסוק אחד נאמר ״ויבאה אל האדם״. בפסוק הבא האדם אומר ״זאת הפעם״. צבי מציע לקרוא את המילה הראשונה כמפתח לשנייה.",
+    finding:"״ויבאה״ בכתיב הפסוק עולה 24. צבי כופל 24 בערך ״טוב״, 17, ומקבל 408, כערך ״זאת״. הוא מציין גם ארבע פעמים ״אמונה״, 102.",
+    depth:"במחקר אחר צבי כותב ש״אמונה״ שווה שש פעמים ״טוב״. מכאן אפשר להסביר מדוע שני החישובים נפגשים. ארבע פעמים שש הן 24.",
+    counter:"החישובים תלויים זה בזה. בכתיב ״ויביאה״ הערך היה 34. ספירת ״זאת״ משתנה לפי הכללת אותיות השימוש, ולכן טענת הייחוד טעונה בירור.",
+  },
+  "4bf40964": {
+    order: 3, title:"שובו בני אדם", method:"גימטריה רגילה · תהלים צ, ג",
+    essence:"צבי קורא את השיבה שבפסוק כתשובה חוזרת ושואל כיצד היא עשויה לעורר את זכות האבות.",
+    finding:"״שובו בני אדם״ עולה 421. שתי חזרות נותנות 842, כערך ״זכות אבות״.",
+    depth:"שני נוסחים של אותו מהלך נשמרו. הכפלת הביטוי היא הבחירה של צבי. המילים בפסוק מופיעות ברצף פעם אחת.",
+    counter:"״בני אדם״ לבדו עולה 107. הקריאה תלויה בגבולות הציטוט ובבחירת המכפיל. חזרת ההודעה אינה חיזוק עצמאי.",
+  },
   d965f356: {
-    order: 2, title:"מדמעה לחסד", method:"גימטריה רגילה · כפל וחיבור",
+    order: 4, title:"מדמעה לחסד", method:"גימטריה רגילה · כפל וחיבור",
     essence:"צבי בודק מה מצטרף לשש דמעות כדי להגיע לערך של תשפ״ו.",
     finding:"״דמעה״ עולה 119. שש פעמים 119 נותנות 714. ״חסד״ מוסיף 72 ומביא את הסכום ל־786.",
     depth:"צבי מזכיר גם את מילוי השם ביודין. העלייה מן הבכי לחסד היא דרך הקריאה שהוא מציע.",
     counter:"״דמעות״ בלשון רבים עולה 520. החישוב משתמש בשש חזרות על צורת היחיד. ההתאמה לשנה אינה תחזית.",
   },
   "77289469": {
-    order: 3, title:"האות שנשמעת בשופר", method:"השוואת כתיב · גימטריה רגילה",
+    order: 5, title:"האות שנשמעת בשופר", method:"השוואת כתיב · גימטריה רגילה",
     essence:"בין שופר סיני לשופר היובל עומדת ו׳ אחת.",
     finding:"צבי מצביע על ״שפר״ בשמות יט, טז ועל ״שופר״ בוויקרא כה, ט. הכתיב החסר עולה 580 והמלא 586.",
     depth:"שני הפסוקים עוסקים בשופר בהקשרים שונים. הפער המספרי נובע מתוספת האות.",
     counter:"אם משלימים את הכתיב לפני הבדיקה, ההבדל נעלם. שני הערכים אינם שתי ראיות עצמאיות.",
   },
   "00a05ee4": {
-    order: 4, title:"שלוש פעמים חיה", method:"גימטריה רגילה · כפל",
+    order: 6, title:"שלוש פעמים חיה", method:"גימטריה רגילה · כפל",
     essence:"ההדס המשולש הוא שמציע לצבי לבדוק דווקא את הכפל בשלוש.",
     finding:"״חיה״ עולה 23. שלוש פעמים 23 הן 69, כמו ״הדס״.",
     depth:"צבי קושר בין חיות הנשמה לבין שלושת ההדסים. הבחירה במכפיל באה מההקשר שבמקור.",
     counter:"שתי חזרות נותנות 46. ההקבלה לספירות היא פירוש של צבי.",
   },
 };
+
+// W19 · Work מ40–41. Read-only review, using the existing synthesis
+// contract. No score, flag, publication or graph edit can be produced here.
+const lexical = s => String(s ?? "").normalize("NFD").replace(/[\u0591-\u05bd\u05bf\u05c1-\u05c7"'״׳«»]/gu,"")
+  .replace(/[-־]/gu,"").replace(/\s+/gu," ").trim();
+const phraseIn = (s,phrase) => (" "+s.replace(/[^א-ת]+/gu," ")+" ").includes(" "+phrase+" ");
+const regularNames = new Set(["רגיל","ragil","regular"]);
+export async function identifyTreasuryEvidence(item, source) {
+  if (!item.contributor || !item.findingRef || !item.sourceHref || !item.sourceContributorId ||
+      source?.contributor_id !== item.sourceContributorId || !source.text || item.extension ||
+      !["canonical","approved"].includes(item.status) || item.engineVerified !== true ||
+      (item.verification && item.verification !== "match") ||
+      (item.method && !regularNames.has(item.method)) ||
+      !["fact","relation","observation"].includes(item.kind) ||
+      !Number.isSafeInteger(item.value) || item.value<=0 || !Array.isArray(item.terms)) return null;
+  const body = lexical(source.text);
+  const terms = [...new Set(item.terms.map(lexical).filter(t => /^[א-ת]+( [א-ת]+)*$/u.test(t) && phraseIn(body,t)))];
+  if (!terms.length || !new RegExp("(?:^|\\D)"+item.value+"(?!\\d)").test(body)) return null;
+  const [{ METHODS,normalizeForCalc },{ localMethodVersion }] = await Promise.all([
+    import("../gematria.js"),import("./gematriaFindingIdentity.js"),
+  ]);
+  const regular=METHODS.find(m=>m.key==="רגיל");
+  const calc=s=>regular.fn(normalizeForCalc(s));
+  const version=localMethodVersion("רגיל");
+  const targets=terms.filter(t=>calc(t)===item.value);
+  if (!targets.length) return null;
+  const evidence=(operation,reason,control,terms)=>({operation,reason,control,terms,version,
+    method:"רגיל", inferred:!item.method});
+  for (const a of terms) {
+    const unit=calc(a), factor=item.value/unit;
+    if (!Number.isSafeInteger(factor) || factor<2) continue;
+    // The source needs to actually specify the operation. Never choose
+    // a convenient multiplier merely because two values divide evenly.
+    const op="(?:[×*x]|כפול|פעמים)";
+    const re=new RegExp("(?:^|[^א-ת0-9])(?:"+a+"\\s*"+op+"\\s*"+factor+"|"+factor+"\\s*"+op+"\\s*"+a+")(?![א-ת0-9])","u");
+    const hit=re.exec(body);
+    if (!hit || !phraseIn(body.slice(Math.max(0,hit.index-100),hit.index+hit[0].length+100),targets[0])) continue;
+    return evidence("multiple", "במקור צוין כפל של ״"+a+"״ ב־"+factor+". "+unit+" כפול "+factor+
+      " נותן "+item.value+", כמו ״"+targets[0]+"״.",
+      "במכפיל קטן באחד מתקבל "+unit*(factor-1)+". יש לברר למה נבחר המכפיל במקור.",[a,targets[0]]);
+  }
+  // A reproducible operation on the original letters is a question for
+  // review. Unrelated equal values never qualify on their own.
+  for (const phrase of targets) {
+    const words=phrase.split(" ");
+    if (words.length<3 || new Set(words).size<3) continue;
+    for (const end of [false,true]) {
+      const initials=words.map(w=>w.at(end?-1:0)).join("");
+      const other=terms.find(t=>t===initials);
+      if (!other || !body.includes(end?"סופי תיבות":"ראשי תיבות")) continue;
+      return evidence("letters", (end?"סופי":"ראשי")+" התיבות של ״"+phrase+"״ יוצרים ״"+other+
+        "״. ערך הביטוי ברגיל "+item.value+".",
+        "בהחלפת קצה המילה מתקבל ״"+words.map(w=>w.at(end?0:-1)).join("")+"״. יש לבדוק את גבולות הציטוט.",[phrase,other]);
+    }
+  }
+  return null;
+}
+
+// Called only by the review pass. A fresh source digest and per-occurrence
+// finding identity make the packet invalidatable without copying source text.
+export async function treasuryReview(groups,sources,signal) {
+  const { normalizeResearchSynthesis } = await import("./researchSynthesis.js");
+  const result=[], comparisons=new Map();
+  for (const group of groups) {
+    if (signal?.aborted) throw Error("reading_canceled");
+    if (group.note) continue;
+    for (const item of group.items) {
+      const source=sources.get(item.sourceId);
+      const evidence=await identifyTreasuryEvidence(item,source);
+      if (!evidence) continue;
+      const references=group.items.map(row=>row.stamp);
+      const origin=await sourcePassageDigest(source.text);
+      if (!origin) continue;
+      const finding=item.findingRef;
+      const synthesis=normalizeResearchSynthesis({claims:[{
+        id:item.stamp,role:"calculation",text:evidence.reason,
+        support:{finding_ids:[finding],dependency_groups:[item.sourceRef],
+          derivation_refs:["רגיל@"+evidence.version],negative_or_control_refs:[evidence.control]},
+      }]},{allowedFindingIds:[finding]});
+      // Only suggest comparisons across different groups. Repeating an
+      // operation does not demonstrate that its interpretations coincide.
+      const axis=JSON.stringify([item.sourceContributorId,evidence.operation,evidence.terms,evidence.version]);
+      const related=comparisons.get(axis) || [];
+      const pendingIdentity=Boolean(item.needsReview);
+      const proposal={...evidence, state:"proposal", finding, stamp:item.stamp, credit:item.contributor,
+        pendingIdentity, compare:[],
+        references,sources:[...new Set(group.items.map(row=>row.sourceId))],source:item.sourceId,origin,synthesis};
+      for (const peer of related) {
+        peer.compare.push(item.stamp);
+        proposal.compare.push(peer.stamp);
+      }
+      related.push(proposal);
+      comparisons.set(axis,related);
+      result.push(proposal);
+      break;
+    }
+  }
+  // Review gates, not a truth score. Identity and repetition are checked
+  // before editorial sign-off. Missing method metadata remains visible.
+  for (const row of result) {
+    row.review = row.pendingIdentity ? "identity" : row.compare.length ? "variants" :
+      row.inferred ? "method" : "meaning";
+  }
+  return result.sort((a,b)=>Number(a.pendingIdentity)-Number(b.pendingIdentity) ||
+    Number(Boolean(a.compare.length))-Number(Boolean(b.compare.length)) ||
+    Number(a.inferred)-Number(b.inferred) || a.stamp.localeCompare(b.stamp));
+}
 
 // Each source can recur. Dating a discovery from its last republication would
 // make an old finding appear new. Unknown dates remain in the full collection.
@@ -194,9 +317,12 @@ const openingByAuthor = {
       "aaf52ad9-a4d2-4033-89cc-9b9a19bdb4e9",
       "64253052-667f-4225-8533-63270af78536",
       "cb5e3500-44fe-4b20-8487-9a2005fcbe05",
+      "2b48cead-6d8b-46d8-9701-e6e7629d13a8",
       "d643473e-cca7-45da-9e28-ddf433802c2b",
       "32ff0f6a-c727-4873-ad02-45fa19318579",
-      "cf508b5a-10f0-4daf-8230-03108f109b99"
+      "cf508b5a-10f0-4daf-8230-03108f109b99",
+      "4bf40964-adff-4055-9c0f-eb0eb7c369af",
+      "0f214a39-4173-4add-86ea-51628c3262ae"
     ],
     "sources": [
       "e5d3b3a5-f88c-45f0-8318-7e4674afbe9f",
@@ -212,9 +338,12 @@ const openingByAuthor = {
       "10df779b-9f4c-4502-bb3e-b990458cae23",
       "7ce24768-e8e6-4ee0-a167-cdca30024f44",
       "106ee71a-e119-44cb-9dfe-555e7176ec7d",
+      "5ea1df43-d8fd-41f3-90b3-1e8dff2a155f",
       "05f8614a-9809-4d7a-8398-14fd7dcbf4f7",
       "d2fb2843-5258-487e-9cdc-2c2983f912e0",
-      "0582d31a-2ccd-4578-93a6-bd7d963ce2aa"
+      "0582d31a-2ccd-4578-93a6-bd7d963ce2aa",
+      "618cc11e-6dfe-403e-88fe-ba88c8d57c0b",
+      "a8e67092-d048-42e4-8508-8280002da226"
     ],
     "guides": {
       "92c78453d59c428410aa39834409d650": [
@@ -232,6 +361,14 @@ const openingByAuthor = {
       "ec972aea5385a4d296a6fa03239e9238": [
         "4d961a27",
         "47c8abd024007192459107d427f2553b10f4df0e49c1ebf3b029730f54815a83"
+      ],
+      "7c0c8e7e0a7aaa55def46fc26ba83a35": [
+        "2b48cead",
+        "87f1ee62c3dd234eea74bdb706c56df28d5b3e402780e0231eb507e385785b55"
+      ],
+      "c4761d136b7915a982b7ce93ac086686": [
+        "4bf40964",
+        "0130939f4470b7c797c5685b31fb453cb3e3919c89345f7836e6982457fac23f"
       ]
     }
   },
@@ -257,7 +394,7 @@ const openingByAuthor = {
   }
 };
 
-export async function readDiscoveryGroups(author, signal, progress, onOpening) {
+export async function readDiscoveryGroups(author, signal, progress, onOpening, onReview) {
   const client = getPublicResearchClient();
   const plan = openingByAuthor[author.slug];
   const sources = new Map(), checkedSources = new Map();
@@ -275,8 +412,8 @@ export async function readDiscoveryGroups(author, signal, progress, onOpening) {
     if (result.error || !Array.isArray(result.data)) throw result.error || Error("reading_incomplete");
     return result;
   };
-  const resolve = rows => Promise.all(rows.map(row=>
-    admitDiscovery(hydrate(row), author, sources.get(channelUpdateOccurrenceId(row.source_ref)))));
+  const resolve = (rows,review=false) => Promise.all(rows.map(row=>
+    admitDiscovery(hydrate(row), author, sources.get(channelUpdateOccurrenceId(row.source_ref)),review)));
   const display = rows => present(foldDiscoveries(rows),author,checkedSources);
   let leadRows = [];
   if (plan) {
@@ -325,17 +462,32 @@ export async function readDiscoveryGroups(author, signal, progress, onOpening) {
       if (plan) q=q.not("id","in","("+plan.ids.join(",")+")");
       return q.order("id").range(offset,offset+batch-1).abortSignal(signal);
     }),progress),
-    pages(offset=>liveSources(false,!offset).order("id").range(offset,offset+batch-1).abortSignal(signal)),
+    pages(offset=>liveSources(Boolean(onReview),!offset).order("id").range(offset,offset+batch-1).abortSignal(signal)),
   ]);
   sources.clear();
   for (const source of live) sources.set(source.id,source);
-  const admitted = await resolve(leadRows);
+  const admitted = await resolve(leadRows,Boolean(onReview));
   for (let i=0; i<rows.length; i+=400) {
     if (signal.aborted) throw Error("reading_canceled");
-    admitted.push(...await resolve(rows.slice(i,i+400)));
+    admitted.push(...await resolve(rows.slice(i,i+400),Boolean(onReview)));
   }
   if (signal.aborted) throw Error("reading_canceled");
-  return display(admitted);
+  if (!onReview) return display(admitted);
+  const current = admitted.filter(x=>x && !x.needsReview);
+  const pending = admitted.filter(x=>x?.needsReview);
+  const groups=display(current);
+  // Changes may enter private triage but never grant themselves a place
+  // in the visible, fingerprinted groups. Match the current source text.
+  for (const g of groups) {
+    if (!g.note) continue;
+    const x=g.items.find(row=>row.stamp===g.note.evidence);
+    if (!x || await sourcePassageDigest(sources.get(x.sourceId)?.text || "")!==checkedSources.get(x.sourceId))
+      throw Error("reading_source_changed");
+  }
+  const proposals=await treasuryReview([...groups,...foldDiscoveries(pending)],sources,signal);
+  if (signal.aborted) throw Error("reading_canceled");
+  await onReview({proposals, pending:pending.map(x=>x.stamp)});
+  return groups;
 }
 
 
@@ -901,7 +1053,6 @@ function readingProofs() {
   "1cc71c915558656b7a5d20ba2d9b299a",
   "73c27da90ae2d84b6664e1c29878fc73",
   "6803b39262fcd91497b143182ff1a85d",
-  "0fbcd733ad0b3e76e000b6427607739b",
   "5eecd4230c7ef0a270e4bdb7d0bd1a00",
   "511675781e3c2f4b964863538cf8ffea",
   "db3c21c3ef464cc7a4471cabb3aeca11",
@@ -1128,7 +1279,7 @@ function readingProofs() {
   "e3d9e755417e745c200eebbee2b8a180",
   "3aac46f0ab8427c6adf152cf29946a8d,6d54b1bb055ae2fd20576cd9b736c32c",
   "130a55baff6074dd28f06fe67d2bae18,aa7680465f78332799bd35200a609e79",
-  "69b61f5870583e23149e8ee90c354683,332ffb19e80056f62ff2558f4a777dab,7375f6a55c0e51892e6fe95650141ac4,+0be46ee59f2b16d3157cf829472d1161,+ea38f7fdea1565b1d7bbb845a3e7e25a",
+  "69b61f5870583e23149e8ee90c354683,332ffb19e80056f62ff2558f4a777dab,7375f6a55c0e51892e6fe95650141ac4,3df1e9624ec000b8c181bde6b17bb9c5,+0be46ee59f2b16d3157cf829472d1161,+ea38f7fdea1565b1d7bbb845a3e7e25a",
   "53740bf1f628cb0cd802dee9ea040936",
   "6d2e3a85fc385f5726d72a417378ccea",
   "af28f7d22ee9e892f10a402eca92c6c0",
@@ -1217,7 +1368,6 @@ function readingProofs() {
   "85d30a5c68219db3d376c9968bbfef62",
   "9ea95d7cd1aa718b0911af4a47749996",
   "1ca8eba23298ef1d40f748ffd1a8726f",
-  "b9f3939df0854da7f8ec3a02b860d08b",
   "f221254c558118ed90889e5282f6bdfc",
   "ba66331fa1c72e87bc184a07fa5a3a7d",
   "6a7632c28e75376da76d1f99d80a4a71",
@@ -1924,7 +2074,7 @@ function readingProofs() {
   "ab10de037d32e2671aec2e71817cd5d8",
   "320ab442fcbba0cdfb4ef0d013509433",
   "aca0a0ceab646d455f9b11b0fe1fc638",
-  "1ded5cc417657f1f1dcd71657be191ed,c2e2f5d562b956f965518b838e47446a,+af7c28de3eb23ff7e9c286181aba657e,+7bd135b58c77ad3abdde6fd5218aafdf,+50537e9a0e058bbbf98823c14585d11f",
+  "1ded5cc417657f1f1dcd71657be191ed,c2e2f5d562b956f965518b838e47446a,b9f3939df0854da7f8ec3a02b860d08b,+af7c28de3eb23ff7e9c286181aba657e,+7bd135b58c77ad3abdde6fd5218aafdf,+50537e9a0e058bbbf98823c14585d11f",
   "b570672d6cc730554fba2f2b3d388077",
   "7eb1232f17dcf4ff457ff9aea5bf7eb6",
   "40090fecbcabbb921273d6c7a58fe9cf",
@@ -2178,7 +2328,6 @@ function readingProofs() {
   "56b239b0cb7c2fbe7b050e106e26bd5f,748ceef26afacf131f0348cc25711426",
   "d2ed822d73b78a3adfcd29760d2566f6",
   "965c2d427ebfa0f9272372eb9851c51d",
-  "6cc676f190edbe4e1a25fd953c3a7b07",
   "6a81e0228e57395a98aad6daaacd4de7",
   "b4a35a3bf4851d60a8c3132768db5af1",
   "2d19c39b047ed3fc7601404daa3b3639",
@@ -2532,7 +2681,7 @@ function readingProofs() {
   "fa9512df5a384d431a109599dcdd945e",
   "a7f5f8f4e28021ed83bb6c6484db0f78",
   "642c28166f1120ca9b05bcfb4e32a5bf",
-  "c4761d136b7915a982b7ce93ac086686",
+  "c4761d136b7915a982b7ce93ac086686,0fbcd733ad0b3e76e000b6427607739b",
   "9b80638a03d79894a511f82c83843db3",
   "d38cf2f8e8d184758ce8196517481507",
   "ec347729d989cc6cbd4101063b944243",
@@ -2680,7 +2829,6 @@ function readingProofs() {
   "915aee160502ac6dace3e6e585a9826b",
   "d2a698302ee02a9f026c7f8b1b4630c4",
   "b39a8dfd569744603b1b5e5464d08a06",
-  "92ab86e4282cafd3c5d90a7a8cadd607",
   "4a155b156d4bff5dcd817f7ca26a207c",
   "cf2d41077dc67ad1a336d7da7b8bb7bb",
   "5606f18c73527a0fc2c44ccdc66b7713",
@@ -2889,7 +3037,7 @@ function readingProofs() {
   "a221678929ceb2cac85281d234411cdf",
   "5b8969d18b6605f2b1290526baa88056",
   "f1ac4e6a0f254e6a0bcde04488d81867",
-  "3a473726495a36e0f45efab4b8d13bbe",
+  "3a473726495a36e0f45efab4b8d13bbe,1c4e3697b61033f52d693535fba99c28",
   "d24c0e56620dacc9db64ca0a7e9a8b37",
   "9623408c012aa4da0651152c4be01cfa",
   "02f931d500f08f14891724a2db566129",
@@ -3524,7 +3672,7 @@ function readingProofs() {
   "751f532d3f54a16eafb16c357801d629",
   "597ef1917fd59904c3aa7c4774fe198d",
   "c1d1f8c951ceefb1480fbab7fc7feb1a",
-  "239161118d330714f2437c82c581e90d,301c9ee6286a50fa208300bab17df05e",
+  "239161118d330714f2437c82c581e90d,301c9ee6286a50fa208300bab17df05e,2c1e0fb8452bf77325dd5d8941f5774a",
   "18b74d879996228218867e1debb74178",
   "e03ac71c760ef267bb084f5be75477c9",
   "888cb2f6e6e7db20a49686d353060ed6",
@@ -3748,7 +3896,6 @@ function readingProofs() {
   "92e177c697442313dc17cd80711f337e",
   "69c1e9bae197645c2d718e58d86a7d7a",
   "d048f0a1e519da26d027df05227b994f",
-  "1c4e3697b61033f52d693535fba99c28",
   "62d95a33c14b7eec83b083058352263f",
   "24e87fd1f19f1d842d23a1c7c1bf2e04",
   "cd04a5b2da6fd00ae505ad2d7c464cef",
@@ -4233,7 +4380,7 @@ function readingProofs() {
   "5d2bed16baef2cc53659fa5c4b91bb25",
   "e1e96d07fc4b2b70559bc81d7de89fbf",
   "e925cfe7b7fca3bb7da24d931e552f21,adefa21bde99e3b66a3ea0d833e00fd7",
-  "de041a9477791ffc74bf83ce2bc8c1a6",
+  "de041a9477791ffc74bf83ce2bc8c1a6,92ab86e4282cafd3c5d90a7a8cadd607",
   "bb89c41f38950e98f8789adad84e768a",
   "f06ee65797eba32004eb76d125856a83",
   "c243dbcbb52c44e43659c7a9e1508c3e",
@@ -4387,7 +4534,7 @@ function readingProofs() {
   "03177ee61150a155d38788f3fd41aa68",
   "f4d861831bcd7c60f4409a879be386e8",
   "8cc2ba1f1d0942cbe6c232ad532037e9",
-  "6da540fb7a0b52bded7e936d2fa4272d",
+  "6da540fb7a0b52bded7e936d2fa4272d,+6cc676f190edbe4e1a25fd953c3a7b07",
   "66790f2414b13c44f10c0cdef2b2da65",
   "503f993951ee5b2862853efb9cb4c3a0",
   "5a050e93fdd6bf0866c585ef632511d7",
@@ -5524,7 +5671,6 @@ function readingProofs() {
   "bf801e058c4800c22662735164065d73",
   "a0a520c6de94e37871c8163196847032",
   "c625205bd69d6f5b9119a83828e268c1",
-  "3df1e9624ec000b8c181bde6b17bb9c5",
   "bce757bfbbcf8c0430fca4496347f5bc",
   "aa82f3c1818e5bef919a6bfd6ae469d6",
   "eff999042b6e84159858b641770e97d5",
@@ -6294,7 +6440,6 @@ function readingProofs() {
   "4d440af0d94fa230f282b418de9cd1fa",
   "ea118b7552b8b53a24911674339cdfe5",
   "eec3e743d357a8971e788e1f7ff49e0d",
-  "2c1e0fb8452bf77325dd5d8941f5774a",
   "313342d1a564aa4035e142bc7490d543",
   "edf2ac236bea13ca5771770f13f2145c",
   "2c132caf17cf01bad3eb4b4aad56631b",

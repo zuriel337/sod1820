@@ -61,3 +61,54 @@ test("an uncurated collection starts with the newest original and keeps undated 
   });
   assert.deepEqual(treasurySections([]),{proposals:[],recent:[],archive:[]});
 });
+
+const { treasuryReview, identifyTreasuryEvidence } = await server.ssrLoadModule("/src/lib/research/worldDiscoveryReading2029.js");
+const evidence = {
+  id:"one", sourceId:"original", contributor:"author", stamp:"one-proof",
+  sourceContributorId:"author", sourceHref:"/message/1", findingRef:"finding:1",
+  originalStatement:"חיה כפול שלוש", status:"approved", value:69, method:"רגיל",
+  verification:"match", engineVerified:true, terms:["חיה","הדס"], kind:"relation",
+};
+test("queue requires a structural reason in the source and leaves approval to a person",async()=>{
+  const doc="חיה × 3 = הדס = 69";
+  const byId=new Map([["original",{text:doc,contributor_id:"author"}]]);
+  const g={head:evidence,items:[evidence,{...evidence,id:"two",stamp:"two"}]};
+  const [entry]=await treasuryReview([g],byId);
+  assert.equal(entry.state,"proposal");
+  assert.equal(entry.references.length,2);
+  assert.equal(entry.sources.length,1);
+  assert.ok(entry.control && entry.reason && entry.synthesis.claims.length);
+  assert.equal(g.note,undefined);
+  byId.set("original",{text:"חיה הדס 69",contributor_id:"author"});
+  assert.deepEqual(await treasuryReview([g],byId),[]);
+});
+
+test("shared value, absent credit, source drift, a method change or a discrepancy cannot qualify",async()=>{
+  const src={text:"חיה × 3 = הדס = 69",contributor_id:"author"};
+  for(const change of [{value:70},{method:"סידורי"},{contributor:null},{sourceContributorId:"b"},
+    {verification:"mismatch"},{extension:true},{status:"candidate"},{engineVerified:false}])
+    assert.equal(await identifyTreasuryEvidence({...evidence,...change},src),null);
+  assert.equal(await identifyTreasuryEvidence({...evidence,terms:["אהבה","אחד"],value:13},
+    {...src,text:"אהבה = אחד = 13"}),null);
+});
+
+test("recurrences are linked for private review only, per researcher, without altering the groups",async()=>{
+  const sources=new Map(["a","b","c"].map((id,i)=>[id,{text:"חיה × 3 = הדס = 69",contributor_id:i===2?"other":"author"}]));
+  const groups=["a","b","c"].map((id,i)=>{
+    const head={...evidence,stamp:id,sourceId:id,sourceContributorId:sources.get(id).contributor_id,method:null,needsReview:i===1};
+    return {head,items:[head]};
+  });
+  const review=await treasuryReview(groups,sources);
+  assert.deepEqual(review.map(x=>[x.stamp,x.review,x.compare]),[
+    ["c","method",[]],["a","variants",["b"]],["b","identity",["a"]]
+  ]);
+  assert.ok(groups.every(g=>!g.note));
+  await assert.rejects(treasuryReview(groups,sources,{aborted:true}),/canceled/);
+});
+
+test("initial letters need an explicit method in the source",async()=>{
+  const record={...evidence,terms:["אור יום טוב","איט"],value:280};
+  const src={text:"אור יום טוב 280 ראשי תיבות איט",contributor_id:"author"};
+  assert.equal((await identifyTreasuryEvidence(record,src))?.operation,"letters");
+  assert.equal(await identifyTreasuryEvidence(record,{...src,text:"אור יום טוב 280 איט"}),null);
+});
