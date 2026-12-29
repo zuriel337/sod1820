@@ -267,7 +267,7 @@ import NavigationIcon from "./NavigationIcon2029.jsx";
 import { shownGematria } from "../../lib/research/shownGematria2029.js";
 import { STRONG_HINT_CATEGORY_NAME } from "../../lib/postCategoryIdentity.js";
 
-const hues={home:"#ffcd78",world:"#68decf",heichal:"#ddabff",posts:"#8cbfff",journey:"#ff997e",community:"#f9acd2",calculator:"#68d6ff",number:"#ffcf77",books:"#b4c9fe",study:"#ffb982",els:"#7de4ac"};
+export const hues={home:"#ffcd78",world:"#68decf",heichal:"#ddabff",posts:"#8cbfff",journey:"#ff997e",community:"#f9acd2",calculator:"#68d6ff",number:"#ffcf77",books:"#b4c9fe",study:"#ffb982",els:"#7de4ac"};
 const branches={
   home:[["/","הבית החי"],["discover","שערי גילוי"],["/reality","זרם המציאות"]],
   world:[["/category/"+encodeURIComponent(STRONG_HINT_CATEGORY_NAME),STRONG_HINT_CATEGORY_NAME],["/#hl29-now","העת הזאת"],["/post?series=reality-map","מפת המציאות"],[null,"עץ החיים","בהקמה"],["/languages","שפות"],["/findings","ממצאים שפורסמו"]],
@@ -282,7 +282,7 @@ const gateMarks={
   community:["conversation","community","cipher","edit"],
   heichal:["calculator"],els:["scan","books"]
 };
-function roomFor(route){
+export function roomFor(route){
   if(OWNER_HALL && route.pathname==="/" && new URLSearchParams(route.search).get("royal-room")==="heichal")return "heichal";
   if(route.search.includes("series=reality-map") || route.hash==="#hl29-now")return "world";
   const part=route.pathname.split("/")[1];

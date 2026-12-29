@@ -16,7 +16,7 @@ async function render(readonly, artifact, kind) {
       'UnsubscribePage.jsx': 'import React from "react";export default function Unsubscribe(){return React.createElement("section",{"data-fixture":"unsubscribe"},"Existing signed removal")}',
       'NotFound2029Page.jsx': 'import React from "react";export default function Missing(){return React.createElement("section",{"data-fixture":"not-found"},"Missing")}',
       'StayUpdatedCTA.jsx': 'import React from "react";export function NewsletterSignup2029(){return React.createElement("section",{"data-fixture":"existing-newsletter"},"Existing consent form")}',
-      'seo.js': 'export function applySeo(){}',
+      'seo.js': "export function applySeo(){}export const SITE_NAME='סוד 1820',SITE_BRAND='סוד 1820 כי לה׳ המלוכה'",
       'publicLaunch2029.js': `export const PUBLIC_LAUNCH_READ_ONLY_PREVIEW=${readonly};`,
       'publicReadingRelease2029.js': `export const PUBLIC_READING_PRODUCTION_ARTIFACT=${artifact};`,
       'auth2029.css': '',

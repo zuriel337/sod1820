@@ -48,14 +48,15 @@ test("contract: class, aria-busy, status and crown link", () => {
   const stat = normalize(staticTwin());
   assert.match(stat, /^<div class="sod29-opening" dir="rtl" aria-busy="true">/);
   assert.match(stat, /<span class="sod29-opening-status" role="status">פותח את העמוד<\/span>/);
-  assert.match(stat, /<a href="\/2029" class="sod29-opening-crown" aria-label="SOD1820 · בית">/);
+  assert.match(stat, /<a href="\/2029" class="sod29-opening-crown" aria-label="סוד 1820 כי לה׳ המלוכה · בית">/);
   assert.equal((stat.match(/<img /g) || []).length, 1, "the crown is the only image");
   assert.match(stat, /<img src="\/brand\/2029\/canonical-lockup-128\.webp" width="128" height="128" alt="">/);
 });
 
 test("no skeleton or spinner; the only motion is the delayed breathing line", () => {
   const stat = staticTwin();
-  for (const retired of ["sod29-opening-header", "sod29-opening-identity", "sod29-opening-content", "sod29-opening-card", "sod29-opening-row", "סוד 1820"]) assert.equal(stat.includes(retired), false, retired);
+  for (const retired of ["sod29-opening-header", "sod29-opening-identity", "sod29-opening-content", "sod29-opening-card", "sod29-opening-row"]) assert.equal(stat.includes(retired), false, retired);
+  assert.doesNotMatch(stat.replace(/ aria-label="[^"]*"/g, ""), /סוד 1820|SOD1820/, "the opening paints no written name; the crown link only says it to a screen reader");
   const code = css.replace(/\/\*[\s\S]*?\*\//g, "");
   assert.doesNotMatch(code, /transition\s*:|spinner|skeleton/i);
   // the only motion: the gold line + arc breathe (opacity) after a 1s delay, and never under reduced motion
@@ -65,12 +66,12 @@ test("no skeleton or spinner; the only motion is the delayed breathing line", ()
   assert.match(code, /prefers-reduced-motion:reduce\)\{\.sod29-opening-bar::after,\.sod29-opening-dip \.line\{animation:none\}/);
 });
 
-test("document actions use existing public navigation and catalogue search, with a focus-preserving handoff", () => {
+test("the document has a menu button and no menu of its own: the build puts the application's menu there, and an open one is held", () => {
   assert.doesNotMatch(staticTwin(), /opening-actions|opening-post-search/);
-  assert.match(html, /<nav aria-label="ניווט בזמן פתיחת העמוד"><a href="\/2029">בית<\/a><a href="\/world">העולם<\/a><a href="\/2029\/posts">פוסטים<\/a>/);
-  assert.match(html, /<form action="\/2029\/posts" role="search"[^>]*>[\s\S]*?type="search" name="q"/);
+  assert.match(html, /<details>\s*<summary aria-label="פתח ניווט">[\s\S]*?<\/summary>\s*<!--sod29-opening-menu-->\s*<\/details>\s*<\/div>/);
+  assert.doesNotMatch(html, /ff-panel|<nav|<form/);
   assert.match(css, /\.sod29-opening-actions\{display:none;position:absolute/);
-  assert.match(css, /body:has\(#root>\.sod29-opening\)>\.sod29-opening-actions,\.sod29-opening-actions:focus-within\{display:flex\}/);
+  assert.match(css, /body:has\(#root>\.sod29-opening\)>\.sod29-opening-actions,\.sod29-opening-actions\[data-held\]\{display:flex\}/);
 });
 
 test("React fallback keeps no theme hook or inline style: one stylesheet decides, so HTML and React cannot drift", () => {

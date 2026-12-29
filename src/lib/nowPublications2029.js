@@ -163,11 +163,13 @@ export function nowRowModel(row) {
   // A public group source is labelled by its GROUP (the source); the writer stays in the byline.
   const hasGroupSource = isGroup || isDiscussion;
   const groupLabel = hasGroupSource ? clean(item.sourceGroupLabel) : "";
-  const sourceName = hasGroupSource ? (groupLabel || item.creator || "מקור ציבורי")
-    : isChannel ? (item.sourceLabel || item.creator || "")
+  // The site's own stored source name (sod1820) is shown as its one public credit.
+  const creator = /^sod ?1820$/i.test(item.creator || "") ? SYSTEM_BYLINE : item.creator;
+  const sourceName = hasGroupSource ? (groupLabel || creator || "מקור ציבורי")
+    : isChannel ? (item.sourceLabel || creator || "")
     : isGallery ? (item.sourceLabel || "זרם המציאות")
-    : isPost ? (item.sourceLabel === "פוסט מקור באתר" ? "" : item.sourceLabel || "") || item.creator || ""
-    : (item.creator || "");
+    : isPost ? (item.sourceLabel === "פוסט מקור באתר" ? "" : item.sourceLabel || "") || creator || ""
+    : (creator || "");
   const unverified = isGroup;
   // The SOURCE of the row by a stable key (ZURIEL 11.11.2026: one source picker is the primary control). A group is its group (Zvi stays the
   // writer, never the source); a channel is its channel; a series Post is its series; any other Post is "פרסומי האתר". Series, category,
@@ -193,7 +195,7 @@ export function nowRowModel(row) {
   const summary = cleanNowText(mainMessage || item.summary);
   const publication = isChannel ? item.publication : null;
   const title = publication?.seo?.title || shortNowTitle(plainWhatsappText((postEdited ? item.sourcePostTitle || item.label : row?.title) || item.label)) || (video ? "סרטון" : image ? "תמונה" : "עדכון");
-  const byline = [seriesLabel, sourceName, isGroup ? item.creator : ""].filter((part, index, all) => part && all.indexOf(part) === index);
+  const byline = [seriesLabel, sourceName, isGroup ? creator : ""].filter((part, index, all) => part && all.indexOf(part) === index);
   // Two pin kinds, one order (ZURIEL 11.11.2026): the owner's own pin (the Home featured item) leads; a writer pin follows it; then everything
   // else by time. A writer pin exists ONLY on a public group arrival (already proved by the server: group proof, verified number, approved
   // writer) whose writer is listed for its group (GROUP_WRITER_PINS_2029 — שחר יצחק קנדרו and יניב לוי in «הגילוי היומי») and that has a

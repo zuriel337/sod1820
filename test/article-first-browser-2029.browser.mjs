@@ -55,14 +55,15 @@ test("streamed article reserves its header before the article node arrives, then
       const page = await browser.newPage({ viewport: { width, height: 900 } });
       await page.route("**/*", route => route.abort()); // pure document geometry, no app or remote media
       await page.setContent(staticHtml(result.html.slice(0, start)));
-      const height = () => page.locator("#root").evaluate(el => el.getBoundingClientRect().height);
+      // The app root of the document itself; the first menu carries a root of its own inside its shadow tree, which locators also enter.
+      const height = () => page.locator("body > #root").evaluate(el => el.getBoundingClientRect().height);
       assert.equal(await page.locator("#sod29-ssr-article").count(), 0);
       assert.equal(await height(), header, `${width}: first streamed paint reserves only the header`);
       await page.setContent(staticHtml(result.html));
       await page.evaluate(() => document.documentElement.classList.remove("sod-af-first"));
       assert.equal(await height(), header, "full CSS handover keeps the reservation while the article exists");
       await page.locator("#sod29-ssr-article").evaluate(el => el.remove());
-      await page.locator("#root").evaluate(el => { el.innerHTML = '<main style="height:1000px">Adopted article content</main>'; });
+      await page.locator("body > #root").evaluate(el => { el.innerHTML = '<main style="height:1000px">Adopted article content</main>'; });
       assert.equal(await height(), 1000, "adoption releases the app root for its normal content height");
       await page.close();
     }

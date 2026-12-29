@@ -11,6 +11,8 @@ import { availableParallelism, tmpdir } from "node:os";
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { ROOM_OPENINGS, roomOpeningFragment } from "../public-reading-deploy/room-opening.js";
+import { openingMenuFragment, openingMenuScript2029, withOpeningMenu2029 } from "../public-reading-deploy/opening-menu.js";
+import { drawOpeningMenu, slimMenu } from "./lib/opening-menu-render.mjs";
 import { cleanTree, hideUnsettled, joinTheme, joinWidths, LATE } from "./lib/room-opening-tree.mjs";
 import { roomCriticalCss } from "./lib/room-opening-css.mjs";
 import { roomStandards } from "./lib/room-standards.mjs";
@@ -18,13 +20,18 @@ import { roomStandards } from "./lib/room-standards.mjs";
 process.env.NODE_ENV = "production";
 const root = resolve(import.meta.dirname, ".."), [output, target, defines = "{}"] = process.argv.slice(2);
 if (!output || !target) throw new Error("usage: render-room-openings.mjs <output> <target> [defines]");
+const MENU = "menu", menuOnly = process.env.ROOM_ONLY === MENU;
 // The rooms are drawn side by side, one share for each processor: one after another they made every build two and a half minutes longer (27.12.2026).
 if (!process.env.ROOM_ONLY) {
   await rm(target, { recursive: true, force: true }); await mkdir(target, { recursive: true });
   const shares = Array.from({ length: Math.min(4, availableParallelism()) }, () => []); ROOM_OPENINGS.forEach(({ name }, at) => shares[at % shares.length].push(name));
+  shares.push([MENU]);   // the menu has a process of its own: there, and only there, the application starts with its menu open
   const ended = await Promise.all(shares.map(names => new Promise((done, fail) => spawn(process.execPath, [import.meta.filename, output, target, defines], { cwd: root, stdio: "inherit", env: { ...process.env, ROOM_ONLY: names.join() } }).on("error", fail).on("exit", done))));
   if (ended.some(code => code !== 0)) throw new Error(`room_openings_failed:${ended}`);
   for (const { name } of ROOM_OPENINGS) if (!existsSync(resolve(target, `${name}.html`))) throw new Error(`room_opening_missing:${name}`);
+  // Every document carries the menu, so it goes into the finished document itself and nothing is added to a request.
+  const menu = resolve(target, `${MENU}.html`), page = resolve(target, "../2029.html");
+  await writeFile(page, withOpeningMenu2029(await readFile(page, "utf8"), await readFile(menu, "utf8"))); await rm(menu);
   process.exit(0);
 }
 const require = createRequire(resolve(root, "package.json")), { JSDOM } = require("jsdom");
@@ -57,6 +64,11 @@ const { createServer } = await import("vite"), { prerender } = require("react-do
 const loaded = new Set();
 const settledGuest = { name: "room-opening-settled-guest", enforce: "pre", transform(code, id) {
   loaded.add(basename(id.split("?")[0]).replace(/\.[a-z]+$/, ""));
+  if (menuOnly && id.endsWith("/src/components/experience2029/SystemFrame2029.jsx")) {
+    const closed = "const [navOpen, setNavOpen] = useState(false);", slim = 'return localStorage.getItem("sod-global-rail") !== "expanded";';
+    if (!code.includes(closed) || !code.includes(slim)) throw new Error("opening_menu_state");
+    return code.replace(closed, closed.replace("false", "true")).replace(slim, "return false;");
+  }
   if (!id.endsWith("/src/lib/AuthContext.jsx")) return null;
   const line = "const [loading, setLoading] = useState(true);"; if (!code.includes(line)) throw new Error("room_opening_account_state");
   return code.replace(line, line.replace("true", "false"));
@@ -69,14 +81,17 @@ const server = await createServer({ root, cacheDir, plugins: [settledGuest], mod
 let seed = 1; Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 const load = path => server.ssrLoadModule(path);
 // Every room starts from an application that has opened no other room: `loaded` then names this room's own code, and a room does not ask for what an earlier one used.
-let App, theme;
+let App, theme, placeName;
 // Code that an earlier draw asked for can still be arriving; it must not be counted as the next room's.
 async function quiet() { for (let size = -1; size !== loaded.size;) { size = loaded.size; await new Promise(next => setTimeout(next, 120)); } }
 async function freshApplication() {
   await quiet();
   server.moduleGraph.invalidateAll(); loaded.clear();
   App = (await load("/src/App2029.jsx")).default; theme = await load("/src/lib/themePreset2029.js");
-  (await load("/src/lib/featureState.js")).learnSiteFlags(Object.fromEntries(FLAGS.map(row => [row.key, row])));
+  const flags = Object.fromEntries(FLAGS.map(row => [row.key, row]));
+  (await load("/src/lib/featureState.js")).learnSiteFlags(flags);
+  const { buildKingdom, placeOf } = await load("/src/lib/palaceNav2029/palaceMap.js"), kingdom = buildKingdom({ flags });
+  placeName = path => { const { node, path: way } = placeOf(kingdom, path); return !node || node.kind === "gate" ? "" : node.kind === "service" ? kingdom.gate.title : way[0].title; };
 }
 
 async function render(path, { width = 390, preset = "dark", moment = 0 } = {}) {
@@ -122,8 +137,19 @@ await mkdir(target, { recursive: true });
 const report = [];
 // The first draw of a process also starts work that belongs to no room (a first visit's feed); it is thrown away, so every room is drawn in the same state.
 await freshApplication(); await render("/contact");
+if (menuOnly) {
+  const { roomFor } = await load("/src/components/experience2029/RoyalMotion2029.jsx");
+  const { html, views, rooms } = await drawOpeningMenu({ render, roomFor });
+  await quiet();
+  const { css, pictures } = roomCriticalCss({ manifest, output, page: "src/pages/PublicContinuity2029Page.jsx", views, loaded, JSDOM, template, touched: true });
+  const script = (await require("esbuild").transform(`(${openingMenuScript2029})(document,window,${JSON.stringify(rooms)})`, { minify: true, target: "es2019" })).code.trim();
+  const menu = openingMenuFragment({ css, html: builtAddress(slimMenu(html, css, JSDOM)), pictures, script });
+  await writeFile(resolve(target, `${MENU}.html`), menu);
+  console.log(`opening menu: ${gzipSync(menu).length} B gz (${css.length} B css, ${html.length} B markup)`);
+}
 for (const room of ROOM_OPENINGS.filter(({ name }) => process.env.ROOM_ONLY.split(",").includes(name))) {
   await freshApplication();
+  const place = placeName(room.path); view.__sodPlace = { [room.path]: place };
   await render(room.path);   // the first render loads the room's code; module start-up must not take part in the comparison below
   const [first, again, wide, wideAgain, light, parchment] = [await render(room.path), await render(room.path, { moment: 1 }), await render(room.path, { width: 1440 }), await render(room.path, { width: 1440, moment: 1 }),
     await render(room.path, { preset: "light" }), await render(room.path, { preset: "parchment" })];
@@ -140,7 +166,7 @@ for (const room of ROOM_OPENINGS.filter(({ name }) => process.env.ROOM_ONLY.spli
   joinWidths(first.tree, wide.tree);
   await quiet();
   const { css, pageCss, hints, pictures } = roomCriticalCss({ manifest, output, page: room.page, views, loaded, JSDOM, template });
-  const html = roomOpeningFragment({ css: roomLetters(css), pageCss: roomFace + capitalFaces(first.tree.querySelector("h1")?.textContent || "") + pageCss, hints, pictures, html: roomLetters(builtAddress(first.tree.innerHTML)) });
+  const html = roomOpeningFragment({ place, css: roomLetters(css), pageCss: roomFace + capitalFaces(first.tree.querySelector("h1")?.textContent || "") + pageCss, hints, pictures, html: roomLetters(builtAddress(first.tree.innerHTML)) });
   await writeFile(resolve(target, `${room.name}.html`), html);
   report.push({ path: room.path, bytes: Buffer.byteLength(html), gzip: gzipSync(html).length, css: css.length, late, heading: first.tree.querySelector("h1")?.textContent.trim().slice(0, 40) || null, lateNames: [...first.tree.querySelectorAll(`[${LATE}]`)].slice(0, 6).map(node => (node.getAttribute("class") || node.tagName).slice(0, 50)) });
 }

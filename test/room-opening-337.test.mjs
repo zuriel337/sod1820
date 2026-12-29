@@ -181,3 +181,12 @@ test("a room that brings its own row of tools keeps the row's height from its fi
   assert.match(drawer, /if \(room\.dock\)/); assert.match(drawer, /room_opening_dock_height/);
   assert.deepEqual(ROOM_OPENINGS.filter(room => room.dock).map(room => room.path), ["/code"]);
 });
+
+test('the bar has the name of the room before the application asks for it', async () => {
+  assert.match(roomOpeningFragment({ css: '', html: '<h1>חדר</h1>', place: 'הארמון' }), /<template id="sod29-room-source" data-place="הארמון">/);
+  assert.match(roomOpeningFragment({ css: '', html: '<h1>חדר</h1>', place: 'א"<b>' }), /data-place="אb"/);
+  assert.match(roomOpeningFragment({ css: '', html: '<h1>חדר</h1>' }), /<template id="sod29-room-source"><style>/);
+  const { window } = new JSDOM('<!doctype html><body><template id="sod29-room-source" data-place="היכל הספרים"><h1>חדר</h1></template><div id="root"></div></body>', { url: 'https://example.invalid/books', pretendToBeVisual: true }); windows.push(window);
+  roomOpeningScript2029(window.document, window);
+  assert.deepEqual({ ...window.__sodPlace }, { '/books': 'היכל הספרים' }, 'the name belongs to this address alone');
+});

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { BRAND_LOCKUP_2029 } from "../lib/brandAssets2029.js";
+import { SITE_NAME } from "../lib/seo.js";
 import { use2029Palette } from "../lib/palette2029.js";
 import { signupAttribution, visitorId } from "../lib/acquisition.js";
 import { SUPABASE_ANON, SUPABASE_URL } from "../lib/supabase.js";
@@ -26,7 +27,7 @@ export default function EarlyAccess2029Page() {
   const [state, setState] = useState("idle");
 
   useEffect(() => {
-    document.title = "SOD1820 — המערכת החדשה נבנית";
+    document.title = `המערכת החדשה נבנית · ${SITE_NAME}`;
     if (PUBLIC_READING_RELEASE) return;
     try {
       captureArrivalSource();
@@ -118,7 +119,7 @@ export default function EarlyAccess2029Page() {
         <div className="sod29-early-access-badge">האתר בבנייה · אתם נכנסים לפני כולם</div>
         <h1 id="early-access-title">אנחנו בונים דרך חדשה <span>לחקור את המציאות.</span></h1>
         <p>
-          SOD1820 נבנה מחדש כמערכת מחקר חכמה שמחברת תוכן, רמזים, מספרים,
+          {SITE_NAME} נבנה מחדש כמערכת מחקר חכמה שמחברת תוכן, רמזים, מספרים,
           מקורות, מסעות וכלי AI במקום אחד.
         </p>
       </section>
@@ -213,7 +214,7 @@ export default function EarlyAccess2029Page() {
       <section className="sod29-early-access-card sod29-early-access-whatsapp">
         <div>
           <span>רוצים להישאר קרובים בינתיים?</span>
-          <h2>הצטרפו לקבוצת SOD1820 ב־WhatsApp.</h2>
+          <h2>הצטרפו לקבוצת {SITE_NAME} ב־WhatsApp.</h2>
           <p>רמזים, גילויים ועדכונים חדשים בזמן שהמערכת ממשיכה להיבנות.</p>
         </div>
         <a
@@ -227,7 +228,7 @@ export default function EarlyAccess2029Page() {
       </section>
 
       <footer className="sod29-early-access-footer">
-        <span>SOD1820</span><span>·</span><span>המערכת החדשה נבנית עכשיו</span>
+        <span>{SITE_NAME}</span><span>·</span><span>המערכת החדשה נבנית עכשיו</span>
       </footer>
     </Content>
   );
