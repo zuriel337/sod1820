@@ -109,7 +109,7 @@ export function openingMenuScript2029(d, w, rooms) {
   var watch = new w.MutationObserver(function () {
     if (handing || h.hasAttribute("data-room-opening") || d.querySelector("#root > .sod29-opening") || !d.querySelector("#root .sod29-root")) return;
     handing = true; watch.disconnect();
-    if (!details.open) return;
+    if (!details.open) return holder.remove();   // closed: the live menu is there, so the first one leaves the document
     focused = shadow.activeElement;   // the live menu takes the focus when it opens
     holder.setAttribute("data-held", ""); h.setAttribute("data-menu-handover", "");
     // The frame closes what is open once, when it settles on its address; the live menu opens after that.
