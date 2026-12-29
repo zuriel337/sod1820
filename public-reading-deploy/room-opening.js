@@ -61,10 +61,11 @@ export function roomOpeningScript2029(d, w) {
   var ground = room.querySelector("[data-ro-ground]"); if (ground) h.style.setProperty("--royal-ground", ground.style.getPropertyValue("--royal-ground"));
   shadow.appendChild(like("ro-html", h, like("ro-body", body, room))).classList.add("ro-root");
   body.appendChild(host);
-  // Pictures begin when the code of the room has arrived; a room whose code is already here does not wait.
+  function show(of, mark) { ["srcset", "src"].forEach(function (name) { of.querySelectorAll("[data-ro-" + name + "]" + mark).forEach(function (e) { e.setAttribute(name, e.getAttribute("data-ro-" + name)); }); }); }
+  show(room, "[data-ro-lead]");
+  // The other pictures begin when the code of the room has arrived; a room whose code is already here does not wait.
   function pictures() {
-    room.querySelectorAll("[data-ro-srcset]").forEach(function (e) { e.setAttribute("srcset", e.getAttribute("data-ro-srcset")); });
-    room.querySelectorAll("[data-ro-src]").forEach(function (e) { e.setAttribute("src", e.getAttribute("data-ro-src")); });
+    show(room, ":not([data-ro-lead])");
     var s = room.querySelector("[data-ro-pictures]"); if (s) s.removeAttribute("media");
   }
   function code() {
@@ -122,19 +123,25 @@ const WAITS = "[aria-busy=true]:is(button,summary,[role=button]){outline:2px sol
 // The art of a room that weighs less than its own request does not wait for the code (ZURIEL 29.12.2026, speed of the phone): held back, the horizon of the Community, 4 KB, was the last
 // thing of the first screen to appear, about four seconds after the words. It is asked for before the room itself. Each art has a phone's picture beside it, named -tall.
 export const LIGHT_PICTURE_BYTES = 8192;
+// The one picture that a room itself puts first (fetchpriority="high": the shelf of the Books Hall) stands in the first frame too, when each of its files is small: about a tenth of a second
+// of the phone's line, and not a later start of the code that anyone would notice. A heavier one still waits.
+export const LEAD_PICTURE_BYTES = 49152;
+const ADDRESS = /\/[^"'&\s,;()]+\.(?:webp|png|jpe?g|avif)/g;
+const leading = (html, weight) => html.replace(/<picture\b[^>]*>[\s\S]*?<\/picture>|<img\b[^>]*>/g, part => /<img\b[^>]*\sfetchpriority="high"/.test(part)
+  && (part.match(ADDRESS) || [Infinity]).every(address => weight(address) <= LEAD_PICTURE_BYTES) ? part.replace(/<(source|img)\b/g, "<$1 data-ro-lead") : part);
 const TALL = /-tall(\.[a-z]+)$/;
 const askFirst = (pictures, light) => light.map(address => {
   const media = TALL.test(address) ? ' media="(max-width:600px)"' : pictures.includes(address.replace(/(\.[a-z]+)$/, "-tall$1")) ? ' media="(min-width:601px)"' : "";
   return `<link rel="preload" as="image" href="${address}"${media} fetchpriority="high">`; }).join("");
 // `place` is the name the bar gives this room (the space it stands in, from the map of the palace).
-export function roomOpeningFragment({ css, html, pageCss = "", hints = [], pictures = [], light = [], place = "" }) {
+export function roomOpeningFragment({ css, html, pageCss = "", hints = [], pictures = [], weight = () => Infinity, place = "" }) {
   if (/<\/style/i.test(css + pageCss) || /<script|<template|<\/template/i.test(html)) throw new Error("room_opening_markup");
   // The room's own code and styles are fetched with its document, through the same hint loader as the Home's (route-preload.js).
   const ahead = hints.length ? `<script>window.__sodHints&&__sodHints(${hintList(hints)})</script>` : "";
-  const named = wanted => pictures.map((address, at) => wanted(address) ? `--ro-p${at}:url(${address})` : "").filter(Boolean).join(";");
+  const light = pictures.filter(address => weight(address) <= LIGHT_PICTURE_BYTES), named = wanted => pictures.map((address, at) => wanted(address) ? `--ro-p${at}:url(${address})` : "").filter(Boolean).join(";");
   const now = named(address => light.includes(address)), rest = named(address => !light.includes(address));
   const later = `${now ? `<style>:host{${now}}</style>` : ""}${rest ? `<style media="not all" data-ro-pictures>:host{${rest}}</style>` : ""}`;
-  return `${askFirst(pictures, light)}${ahead}<template id="sod29-room-source"${place ? ` data-place="${place.replace(/[&"<>]/g, "")}"` : ""}><style>${css}img:not([src]){visibility:hidden}${WAITS}</style>${later}${waitingPictures(html)}</template><style>${pageCss}${PLACE}</style><script>(${roomOpeningScript2029.toString().replace(/\s*\/\/[^\n]*\n/g, "\n").replace(/\n\s+/g, "\n")})(document,window)</script>`;
+  return `${askFirst(pictures, light)}${ahead}<template id="sod29-room-source"${place ? ` data-place="${place.replace(/[&"<>]/g, "")}"` : ""}><style>${css}img:not([src]){visibility:hidden}${WAITS}</style>${later}${waitingPictures(leading(html, weight))}</template><style>${pageCss}${PLACE}</style><script>(${roomOpeningScript2029.toString().replace(/\s*\/\/[^\n]*\n/g, "\n").replace(/\n\s+/g, "\n")})(document,window)</script>`;
 }
 
 const kept = new Map();
