@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { awakeOf, followedAs, groupNews, homeNews, nextVisit, subjectsOf, readPosts, keepRead, visitKey, writerOf } from "../src/lib/homeSince.js";
 const NOW = Date.parse("2026-12-28T20:00:00Z"), H = 3600000, iso = h => new Date(NOW - h * H).toISOString();
-const row = (id, sourceKind, h, more = {}) => ({ id, at: iso(h), follow: more.follow, item: { sourceKind, sourcePublishedAt: iso(h), ...more.item }, row: more.row || {} });
+const row = (id, sourceKind, h, more = {}) => ({ id, at: iso(h), follow: more.follow, shelf: more.shelf, item: { sourceKind, sourcePublishedAt: iso(h), ...more.item }, row: more.row || {} });
 const edit = (id, h) => row(id, "post", h, { item: { sourcePublishedAt: iso(3000) }, row: { edited: true } });
 const doc = (id, h, primaryValue, relatedValues = [primaryValue]) => ({ id, sourceKind: "gallery_update", label: "תיעוד", fullText: "", streamAddedAt: iso(h), primaryValue, relatedValues });
 const news = (rows, since = null, more) => homeNews(rows, { since, now: NOW, ...more });
@@ -89,4 +89,17 @@ test("the groups are one line: only messages the public reader placed in a named
 });
 test("the writer of a Post keeps the credit, and a name the site does not show is not told", () => {
   assert.equal(writerOf({ sourceKind: "post", author: "דנה לוי" }), "דנה לוי"); assert.equal(writerOf({ sourceKind: "post", author: "zuriel337" }), null);
+});
+test("a new video of a series with its own shelf waits first for its follower, and never takes the place of the newest Post", () => {
+  const x = news([row("d5", "post", 1, { shelf: true, follow: "מימד חמש" }), row("p", "post", 20), row("p2", "post", 30)], null, { read: {} });
+  assert.equal(x.post.model.id, "p"); assert.deepEqual(ids(x.unread), ["d5", "p2"]);
+  const mine = { shelf: true, follow: "מימד חמש" }, y = news([row("d1", "post", 1, mine), row("d2", "post", 2, mine), row("d3", "post", 3, mine), ...[20, 30, 40].map(h => row(`p${h}`, "post", h))], null, { read: {} });
+  assert.deepEqual(ids(y.unread), ["d1", "p30", "p40"], "several videos of one day do not hide the Posts"); assert.deepEqual(y.others.map(one => [one.kind, ids(one.items).join()]), [["series", "d2,d3"]]);
+});
+test("whoever does not follow the series is told in one line, until it was opened, and the Posts keep their places", () => {
+  const rows = [row("d5", "post", 1, { shelf: true }), row("d6", "post", 24 * 9, { shelf: true }), row("d7", "post", 24 * 20, { shelf: true }), row("p", "post", 20), row("b", "book", 2)];
+  const line = read => { const x = news(rows, null, { read }); assert.equal(x.post.model.id, "p"); assert.deepEqual([...x.unread, ...x.before], []); return x.others.map(one => [one.kind, ids(one.items).join()]); };
+  assert.deepEqual(line({}), [["series", "d5,d6"], ["book", "b"]]); assert.deepEqual(line({ d5: NOW }), [["series", "d6"], ["book", "b"]]);
+  assert.deepEqual(line({ d5: NOW, d6: NOW }), [["book", "b"]]); assert.deepEqual(line(null), [["series", "d5"], ["book", "b"]]);
+  assert.deepEqual(news([row("d5", "post", 1, { shelf: true, follow: "מימד חמש" }), rows[3]], null, { read: {} }).others, []);
 });

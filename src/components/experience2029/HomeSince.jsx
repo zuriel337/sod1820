@@ -106,7 +106,7 @@ function News({ models: every, pictures, loading: reading, leadMedia, userId, hi
     keepVisit(visit, userId); document.addEventListener("visibilitychange", keep);
     return () => { document.removeEventListener("visibilitychange", keep); keepVisit(visit, userId); };
   }, [visit, keeps, userId]);
-  const models = useMemo(() => topics && shelf ? [...shelf, ...every].map(model => ({ ...model, follow: followedAs(topics, model.subjects) })).filter(model => !model.shelf || model.follow) : [], [every, topics, shelf]);
+  const models = useMemo(() => topics && shelf ? [...shelf, ...every].map(model => ({ ...model, follow: followedAs(topics, model.subjects) })) : [], [every, topics, shelf]);
   const news = useMemo(() => (loading ? null : homeNews(models, { since: visit.since, awake: awakeOf(pictures), read: reader && readPosts(userId) })), [loading, models, pictures, visit, reader, userId]);
   // The groups come after the site's own news are on the screen, from the reader «עכשיו» already uses. Their line has its place, so nothing moves.
   const any = Boolean(news && (news.post || news.unit || news.woke || news.others.length)), ready = any;
