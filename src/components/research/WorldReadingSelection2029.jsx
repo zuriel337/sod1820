@@ -121,11 +121,23 @@ export default function WorldReadingSelection2029() {
     let frame;
     const reveal = () => {
       const item = document.getElementById(locator);
-      if (!item?.getClientRects().length) return;
+      // The series may arrive after the normal locator timeout. Observe
+      // only this history entry, until its room resolves (even if the
+      // row is no longer available), or until the reader moves away.
+      if (!item?.getClientRects().length) {
+        if (pressed && document.querySelector('.wr29[aria-busy="false"] #world-room-series')) {
+          seriesPress.current = null;
+          observer.disconnect();
+        }
+        return;
+      }
       const member = pressed && Array.from(item.querySelectorAll('[data-gem-operand="value"]'))
         .find(el => el.dataset.gem === pressed.value);
-      if (pressed && !member) return;
       observer.disconnect();
+      if (pressed && !member) {
+        seriesPress.current = null;
+        return;
+      }
       frame = requestAnimationFrame(() => {
         if (pressed) seriesPress.current = null;
         if (pressed || series) {
@@ -140,7 +152,7 @@ export default function WorldReadingSelection2029() {
     const observer = new MutationObserver(reveal);
     observer.observe(document.querySelector(".sod29-main") || document.body, { childList: true, subtree: true });
     reveal();
-    const timeout = setTimeout(() => observer.disconnect(), 5000);
+    const timeout = pressed ? undefined : setTimeout(() => observer.disconnect(), 5000);
     return () => { observer.disconnect(); clearTimeout(timeout); cancelAnimationFrame(frame); };
   }, [location.key, location.state]);
 
