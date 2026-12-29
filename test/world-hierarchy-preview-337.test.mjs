@@ -26,7 +26,7 @@ async function render(search, data = realm, index = { people }) {
 
 test("the existing reader owns deep links and opts in to the hierarchy explicitly", () => {
   assert.match(host, /WorldHierarchyPreview2029/);
-  assert.match(host, /!params\.has\("source"\)/);
+  assert.match(readFileSync("src/components/research/WorldBranchTrail2029.jsx", "utf8"), /!params\.has\("source"\)/);
   assert.ok(host.indexOf('params.get("read")') < host.indexOf("<WorldHierarchyPreview2029"));
 });
 test("three different first readings share the full paths and have no preferred writer", async () => {
@@ -119,4 +119,34 @@ test("the same document opened via its image and text has distinct return contro
   assert.equal(sameDocument.length, 2);
   const controls = sameDocument.map(a => a.match(/data-world-return-control="([^"]+)"/)?.[1] || "/reality#doc=d1");
   assert.notEqual(controls[0], controls[1]);
+});
+
+async function trail(branch, returnTo) {
+  const { WorldBranchTrail } = await server.ssrLoadModule("/src/components/research/WorldBranchTrail2029.jsx");
+  return renderToStaticMarkup(React.createElement(MemoryRouter, {
+    initialEntries: [{ pathname: "/world", state: { returnTo } }],
+  }, React.createElement(WorldBranchTrail, { branch })));
+}
+
+test("the five reading paths reuse the branch index with one parent per path", async () => {
+  const root = await render("branches");
+  for (const branch of ["people", "topics", "families", "sources", "discoveries"]) {
+    const nav = await trail(branch);
+    const parent = "order=branches&amp;path=" + branch + "#world-order";
+    assert.ok(nav.includes(parent) && root.includes(parent));
+    assert.equal(nav.match(/<a /g)?.length, 2);
+    assert.doesNotMatch(nav, /צבי|tzvi-opoc/);
+  }
+});
+test("reading a number can retrace the selected topic, document or writer without trusting an arbitrary return link", async () => {
+  for (const [url, label] of [["lens&item=one", "חזרה לנושא"], ["lens&record=d1", "חזרה לתיעוד"], ["branches&path=people&writer=writer", "חזרה לחוקרים"]]) {
+    const nav = await trail("discoveries", "/world?view=sources&order=" + url + "#world-order");
+    assert.ok(nav.includes(label));
+    assert.ok(nav.includes(url.replaceAll("&", "&amp;")));
+  }
+  for (const bad of ["//outside.test", "/world?view=sources&order=lens&source=hidden#world-order",
+    "/world?view=sources&order=lens&item=one&record=d1#world-order", "/world?view=sources&order=lens&item=one&item=two#world-order"]) {
+    const html = await trail("topics", bad);
+    assert.doesNotMatch(html, /outside|source=hidden|item=|record=/);
+  }
 });

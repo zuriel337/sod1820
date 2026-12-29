@@ -1,3 +1,4 @@
+import { WorldBranchTrail, useWorldSectionArrival } from "./WorldBranchTrail2029.jsx";
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { wasReturnedEntry, worldReturnLinkState } from "../../lib/historyEntryMemory2029.js";
@@ -24,6 +25,7 @@ export default function WorldCorpusReview2029({ index, filterTarget }) {
   const location = useLocation();
   const slug = params.get("source") || "";
   const person = index?.bySlug?.[slug];
+  useWorldSectionArrival("world-contributor-material", Boolean(person));
   const lane = params.get("browse") || "topics";
   const group = params.get("group") || "";
   const sourceId = params.get("message") || "";
@@ -83,14 +85,15 @@ export default function WorldCorpusReview2029({ index, filterTarget }) {
   };
   const findingCard = (members) => {
     const row = members[0];
+    const back = returnTo.split("#")[0] + "#world-review-" + row.id;
     return <article key={row.id} id={`world-review-${row.id}`}>
     <div><span>{row.kindLabel} · {row.statusLabel}</span>{row.engine ? <span>דגל אימות מנוע</span> : null}</div>
-    <h3><Link to={`/world?${new URLSearchParams({ finding: row.id, returnTo: returnTo.split("#")[0] + "#world-review-" + row.id })}`}>{row.title}</Link></h3>
+    <h3><Link state={worldReturnLinkState(back)} to={`/world?${new URLSearchParams({ finding: row.id, returnTo: back })}`}>{row.title}</Link></h3>
     <ContentCardDate2029 label="נוסף למחקר" value={row.createdAt} />
     <small>{row.verifiedAuthor ? person.displayName : "מקור " + person.displayName + " · ייחוס הממצא טרם הוכרע"}</small>
     {!row.topicSlugs.length ? <small>ללא שיוך לנושא</small> : null}
-    <Link to={`/world?${new URLSearchParams({ view: "sources", source: slug, browse: "sources", message: row.source.id,
-      returnTo: returnTo.split("#")[0] + "#world-review-" + row.id })}`}>הודעת המקור</Link>
+    <Link state={worldReturnLinkState(back)} to={`/world?${new URLSearchParams({ view: "sources", source: slug, browse: "sources", message: row.source.id,
+      returnTo: back })}`}>הודעת המקור</Link>
     {row.zviCluster ? <ZviFindingOccurrences2029 findingId={row.id} members={members} returnTo={returnTo} /> : null}
   </article>;
   };
@@ -127,10 +130,11 @@ export default function WorldCorpusReview2029({ index, filterTarget }) {
     target?.scrollIntoView({ block: "center" });
   }, [data, location.hash]);
 
-  return <section className="sod29-section sod29-world-corpus-review" aria-label="עיון בידע הציבורי" id="world-contributor-material"
+  return <section className="sod29-section sod29-world-corpus-review" aria-label="עיון בידע הציבורי" id="world-contributor-material" tabIndex={-1}
     data-world-return-pending={Boolean(section && !result && !data) || undefined}>
-    <header className="sod29-section-head"><h2>נושאים ותוצרים</h2>
-      {person ? <span className="sod29-muted">{person.displayName}</span> : null}
+    {person && <WorldBranchTrail branch="people" />}
+    <header className="sod29-section-head"><h2>{person?.displayName || "נושאים ותוצרים"}</h2>
+      {person ? <span className="sod29-muted">נושאים ותוצרים</span> : null}
     </header>
     {person?.slug === "tzvi-opoc" ? <>
       <WorldExactReturn2029 href={params.get("returnTo")} />
@@ -198,7 +202,7 @@ export default function WorldCorpusReview2029({ index, filterTarget }) {
             <ContentCardDate2029 label="נקלט" value={source.at} />
             <h3>{source.body?.slice(0, 112) || "הודעת מדיה"}</h3>
             {(sourceId || lane === "media") && source.media?.kind === "image" ? <img src={source.media.url} loading="lazy" alt="מדיה מהודעת המקור" /> : null}
-            {sourceId ? <><details open><summary>הודעת המקור</summary><div className="sod29-world-review-body">{source.body}</div><code dir="ltr">{source.ref}</code></details>
+            {sourceId ? <><details open><summary>הודעת המקור</summary><div className="sod29-world-review-body ws29-original">{source.body}</div><code dir="ltr">{source.ref}</code></details>
               {source.media ? <a href={source.media.url}>פתח מדיה</a> : null}
               {source.href ? <Link to={source.href}>פתח בספריית המקורות</Link> : <small>הנוסח הציבורי התקבל דרך קורא הקבוצה. ההודעה אינה זמינה בספריית המקורות.</small>}
               <WorldHeichalHandoff2029 id={source.id} type="source" label={source.body?.slice(0, 112) || "הודעת מדיה"} sourceRef={source.ref} />

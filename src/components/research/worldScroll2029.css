@@ -297,3 +297,219 @@ html .sod29-content:has(>.ws29){
     font-size: 1rem;
   }
 }
+
+/* Reading below the five branches. Keep the realm, orbit on the front,
+   shared shell and stream outside the scope of the reading styles. */
+html .sod29-root.surface-world .sod29-content:has(> .ws29):not(:has(> .wr29)) {
+  --ws-link: color-mix(in oklab, var(--s29-brand-gold) 52%, var(--s29-ink));
+  --ws-line: color-mix(in srgb, var(--s29-brand-gold) 34%, transparent);
+
+  & :is(#world-contributor-material, #world-number-items, .sod29-world-all-convergences,
+        [data-world-public-finding], [data-exact-source-state], [data-exact-source]) {
+    --s29-muted: color-mix(in srgb, var(--s29-ink) 84%, var(--s29-brand-gold));
+  }
+  & :is(.sod29-world-public-finding-equation small, #world-contributor-material .sod29-muted,
+        #world-number-items .sod29-muted, #world-number-items time, .sod29-world-all-convergences time) {
+    color: var(--s29-ink);
+  }
+  & #world-contributor-material .sod29-action:not(.primary) { color: var(--ws-link); }
+  & .ws29-trail {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0 .65rem;
+    margin: 0 auto .7rem;
+    color: var(--ws-link);
+    font: 600 clamp(.9rem, 1.45vw, 1rem)/1.4 var(--s29-font-ui);
+  }
+  & .ws29-trail a {
+    display: inline-flex;
+    min-height: 44px;
+    color: inherit;
+    align-items: center;
+    gap: .7rem;
+    text-decoration: none;
+    text-underline-offset: .3em;
+    scroll-margin-block: 108px;
+  }
+  & .ws29-trail .r29-medal { --r29-medal: 27px; margin-inline: .25rem; }
+  & .ws29-trail .ws29-resume { flex-basis: 100%; justify-content: center; font-weight: 700; }
+  & .ws29-trail a:is(:hover, :focus-visible) { text-decoration: underline; }
+  & :is(.ws29-trail, [data-world-public-finding], [data-exact-source-state], [data-exact-source],
+        #world-number-items, #world-public-content-map, #world-contributor-material) :is(a,button,summary):focus-visible {
+    outline: 2px solid var(--s29-ink);
+    outline-offset: 3px;
+    scroll-margin-block: 110px;
+  }
+  & :is(#world-contributor-material, #world-public-content-map, [data-exact-source-state],
+      #world-number-material, [data-world-public-finding]) {
+    scroll-margin-block-start: calc(var(--s29-header-height, 68px) + 12px);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  & :is(#world-contributor-material, [data-exact-source-state], article[data-exact-source]) {
+    padding-inline: 0;
+    padding-block: .75rem 2rem;
+    margin-inline: auto;
+    max-inline-size: 48rem;
+    background: var(--ws-aura);
+  }
+  & :is(#world-contributor-material, [data-exact-source-state]) > .sod29-section-head {
+    display: grid;
+    justify-items: center;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .35rem;
+    margin-block-end: .6rem;
+  }
+  & :is(#world-contributor-material, [data-exact-source-state]) > .sod29-section-head h2,
+  & .sod29-world-public-finding-lead h2 {
+    font: 750 clamp(1.48rem, 3.3vw, 2.35rem)/1.3 var(--s29-font-ui);
+    color: var(--s29-ink);
+    text-wrap: balance;
+    margin: 0;
+    max-inline-size: 34ch;
+  }
+  & :is(#world-contributor-material, [data-exact-source-state]) > .sod29-section-head::after,
+  & .sod29-world-public-finding-lead h2::after {
+    display: block;
+    content: "";
+    width: min(100%, 23rem);
+    height: clamp(1.5rem, 3vw, 2rem);
+    margin: .5rem auto .2rem;
+    background: var(--ws-red) center / contain no-repeat;
+  }
+  & #world-contributor-material > .sod29-section-head::after { background-image: var(--ws-blue); }
+  & :is([data-exact-source-state], article[data-exact-source]) > .sod29-actions { justify-content: center; }
+  & .ws29-credit {
+    font: 600 1rem/1.6 var(--s29-font-ui);
+    color: var(--ws-link);
+    text-wrap: balance;
+    text-align: center;
+    margin: .8rem auto;
+  }
+  /* Section focus announces an arrival. Keep the ornament as its marker.
+     Interactive controls retain their own keyboard focus ring. */
+  @media (forced-colors: none) {
+    & :is(#world-contributor-material, #world-public-content-map, .wr29-series-reading h2)[tabindex="-1"]:focus {
+      outline: none;
+    }
+    & :is(#world-contributor-material, #world-public-content-map)[tabindex="-1"]:focus > .ws29-trail,
+    & .wr29-series-reading h2[tabindex="-1"]:focus {
+      color: var(--ws-link);
+    }
+  }
+  & .ws29-original {
+    text-align: start;
+    line-height: 1.88;
+    font-size: clamp(1.08rem, 1.85vw, 1.23rem);
+    max-inline-size: 60ch;
+    margin: 1rem auto;
+    padding-block: .8rem;
+    background: var(--ws-thread) top / 100% 1px no-repeat, var(--ws-thread) bottom / 100% 1px no-repeat;
+    unicode-bidi: plaintext;
+  }
+  & [data-exact-source-state] > :is(img,video) {
+    display: block;
+    margin: 1rem auto;
+    max-inline-size: 100%;
+    height: auto;
+    object-fit: contain;
+  }
+  & [data-exact-source-state] > audio { max-inline-size: 100%; }
+  & .sod29-world-public-finding { padding-inline: 0; }
+  & .sod29-world-public-finding-article {
+    border: 0;
+    margin-inline: auto;
+    max-inline-size: 45rem;
+    padding: 0;
+    gap: .8rem;
+  }
+  & .sod29-world-public-finding-lead {
+    border: 0;
+    border-radius: 0;
+    background: var(--ws-aura);
+    box-shadow: none;
+    padding: .7rem 0 .5rem;
+    gap: .85rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  & .sod29-world-public-finding-lead h2::after { background-image: var(--ws-purple); }
+  & .sod29-world-public-finding-equation {
+    font-size: clamp(1.22rem, 2.45vw, 1.65rem);
+    line-height: 1.45;
+    color: var(--s29-ink);
+    text-wrap: balance;
+    align-items: center;
+  }
+  & .sod29-world-public-finding-equation small { flex-basis: 100%; font: 500 1rem/1.45 var(--s29-font-ui); }
+  & .sod29-world-public-finding-equation a[data-world-reader-term] {
+    font-size: 1.28em;
+    font-family: var(--s29-font-numeric);
+    color: var(--ws-link);
+    min-inline-size: 44px;
+  }
+  & .sod29-world-public-finding-summary {
+    font-size: var(--ws-body);
+    line-height: 1.75;
+    text-wrap: pretty;
+  }
+  & .sod29-world-public-finding-byline { font-size: .97rem; line-height: 1.6; }
+  & .sod29-world-public-finding-byline a { color: var(--ws-link); }
+  & :is(.sod29-world-public-finding-equation, .sod29-world-public-finding-byline,
+      .sod29-world-public-finding-tree, .wr29-series-reading .wr29-related) a,
+  & .ws29-original a.sod29-group-number {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    vertical-align: middle;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+  & :is(.sod29-world-public-finding-byline, .sod29-world-public-finding-byline time,
+      .sod29-world-public-finding-byline span, .wr29-series-reading .sod29-kicker,
+      .sod29-world-source-subject-meta, #world-number-items .zvi-research__byline) {
+    color: var(--s29-ink);
+  }
+  & .sod29-world-public-finding-article :is(.sod29-world-public-finding-details,.sod29-world-public-finding-evidence) {
+    background: var(--ws-thread) top / 100% 1px no-repeat;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: .3rem 0;
+    font-size: 1.025rem;
+    line-height: 1.7;
+  }
+  & .sod29-world-public-finding-article summary {
+    min-height: 44px;
+    align-content: center;
+    font-weight: 600;
+    color: var(--ws-link);
+  }
+  & :is(#world-number-items, #world-contributor-material, .sod29-world-featured-connections, [data-exact-source], [data-exact-source-state]) .zvi-research__card {
+    padding: 1.5rem 0;
+    background: var(--ws-thread) top / 94% 1px no-repeat;
+    border: 0;
+    max-inline-size: 42rem;
+    margin-inline: auto;
+    gap: .55rem;
+    overflow-wrap: anywhere;
+  }
+  & .zvi-research__card a.zvi-research__excerpt {
+    font: 650 clamp(1.14rem, 2vw, 1.38rem)/1.5 var(--s29-font-ui);
+    color: var(--s29-ink);
+    text-wrap: pretty;
+    min-height: 44px;
+    align-content: center;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .22em;
+  }
+  & .zvi-research__card .zvi-research__action,
+  & .zvi-research__card summary { min-height: 44px; align-content: center; font-size: 1rem; color: var(--ws-link); }
+  & .sod29-list > article[data-access-row] {
+    padding-inline: 0;
+    background: var(--ws-thread) top / 95% 1px no-repeat;
+    border: 0;
+  }
+  & .sod29-list > article[data-access-row] > strong { max-inline-size: 38ch; text-wrap: pretty; }
+}

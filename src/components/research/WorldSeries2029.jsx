@@ -1,3 +1,4 @@
+import { WorldBranchTrail } from "./WorldBranchTrail2029.jsx";
 // A series is a lens on the existing World material reader. Resolve the
 // exact active row before requesting a member, including on a shared URL.
 import React, { useEffect, useLayoutEffect, useState } from "react";
@@ -53,6 +54,7 @@ export default function WorldSeries2029({ sequence, value, kind, researcher, chi
     return target.pathname + target.search + target.hash;
   };
   return <section className="sod29-section wr29-series-reading" id={WORLD_NUMBER_ANCHOR} data-world-return-pending={state ? undefined : ""} aria-label="סדרות ומשפחות בעולם">
+    <WorldBranchTrail branch="families" />
     <header className="sod29-section-head">
       <div><div className="sod29-kicker">סדרות ומשפחות · מספר {index + 1} מתוך {series.numbers.length}</div>
         <h2 tabIndex={-1}>{series.name}</h2></div>

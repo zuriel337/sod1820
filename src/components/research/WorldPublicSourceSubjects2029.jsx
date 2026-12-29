@@ -1,4 +1,4 @@
-import { isWorldInterior2029 } from "./WorldPeopleSources2029.jsx";
+import { isWorldInterior2029, useWorldSectionArrival, WorldBranchTrail } from "./WorldBranchTrail2029.jsx";
 import WorldFilterGroup2029 from "./WorldFilterGroup2029.jsx";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -44,6 +44,7 @@ export default function WorldPublicSourceSubjects2029(props) {
 
 function SourceSubjectIndex({ peopleIndex = null, filterTarget }) {
   const anchor = useRef(null);
+  useWorldSectionArrival("world-public-content-map");
   const location = useLocation();
   const navigate = useNavigate();
   const [armed, setArmed] = useState(false);
@@ -216,8 +217,9 @@ function SourceSubjectIndex({ peopleIndex = null, filterTarget }) {
     <small>{item.type === "approved_topic" ? CANONICAL_PUBLIC_UI_COPY.action.topic : CANONICAL_PUBLIC_UI_COPY.action.source} ←</small>
   </Link>;
 
-  return <div ref={anchor} id="world-public-content-map" className="sod29-world-source-subject-index"
+  return <div ref={anchor} id="world-public-content-map" tabIndex={-1} className="sod29-world-source-subject-index"
     aria-label="נושאים ומקורות מתוך עץ המציאות" data-world-public-source-subjects>
+    {location.hash === "#world-public-content-map" && <WorldBranchTrail branch="sources" />}
     <div className="sod29-world-source-subject-head"><h3>{query.trim() ? "תוצאות חיפוש של נושאים ומקורות" : "נושאים ומקורות ציבוריים"}</h3></div>
     <WorldFilterGroup2029 target={filterTarget} label="חיפוש וסינון חוקרים ומקורות">
       <label>קבוצת מקור <select value={origin.startsWith("writer:") ? "all" : origin} onChange={(event) => selectOrigin(event.target.value)}>

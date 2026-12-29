@@ -1,3 +1,4 @@
+import { worldBranches as paths, worldInteriorHref as here } from "./WorldBranchTrail2029.jsx";
 // 337 · One hierarchy. Deep links keep the reader, branch and exact selection.
 // Branches are doors to existing rooms, never identities or edges in the tree.
 import React, { useEffect, useRef, useState } from "react";
@@ -18,17 +19,6 @@ import "../experience2029/royal2029.css";
 import "./realityTreasury2029.css";
 import "./worldHierarchyPreview2029.css";
 
-const paths = [
-  ["topics", "נושאים וחיבורים", "garden"],
-  ["families", "סדרות ומשפחות", "hash"],
-  ["people", "חוקרים וכותבים", "community"],
-  ["sources", "מקורות ותיעודים", "books"],
-  ["discoveries", "גילויים ומחקרים", "signal"],
-];
-
-function here(order, options = {}) {
-  return "/world?" + new URLSearchParams({ view: "sources", order, ...options }) + "#world-order";
-}
 const topicHref = topic => "/topic/" + encodeURIComponent(topic.slug);
 const docHref = doc => "/reality#doc=" + encodeURIComponent(doc.id);
 const documentTitle = doc => doc.name?.trim() || doc.description?.replace(/<[^>]*>/g, " ").trim().split("\n")[0] || "תיעוד מהזרם";

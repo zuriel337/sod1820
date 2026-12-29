@@ -1,3 +1,4 @@
+import { WorldBranchTrail } from "./WorldBranchTrail2029.jsx";
 import { messageTarget } from "../../lib/research/worldReaderActions2029.js";
 import WorldResearchActions2029 from "./WorldResearchActions2029.jsx";
 import React, { useEffect, useRef, useState } from "react";
@@ -88,6 +89,7 @@ function WorldExactSourcePage2029() {
   return <section className="sod29-section" id={href?.split("#")[1]} tabIndex={-1}
     data-world-return-pending={href && !records ? true : undefined} data-world-return-anchor
     data-exact-source-state={result?.state || "loading"} data-world-reader-source={source?.ref} data-world-reader-href={source ? href : undefined}>
+    <WorldBranchTrail branch="sources" />
     <header className="sod29-section-head"><h2>הודעת המקור</h2></header>
     <div className="sod29-actions">
       <WorldExactReturn2029 href={returnTo} />
@@ -96,8 +98,8 @@ function WorldExactSourcePage2029() {
     </div>
     {!href ? <p role="status">מזהה המקור אינו תקין.</p> : !records ? <p role="status">פותח את ההודעה לפי המזהה שלה…</p> : null}
     {source ? <>
-      <p>{[source.attribution, source.createdAt && bilingualDateLabel(source.createdAt)].filter(Boolean).join(" · ")}</p>
-      {source.text ? <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{source.text}</p> : null}
+      <p className="ws29-credit">{[source.attribution, source.createdAt && bilingualDateLabel(source.createdAt)].filter(Boolean).join(" · ")}</p>
+      {source.text ? <p className="ws29-original" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{source.text}</p> : null}
       {media?.kind === "image" ? <img src={media.href} alt="תמונה מהודעת המקור" loading="lazy" style={{ maxWidth: "100%" }} /> : null}
       {media?.kind === "video" ? <video src={media.href} controls playsInline preload="none" style={{ maxWidth: "100%" }} /> : null}
       {media?.kind === "audio" ? <audio src={media.href} controls preload="none" /> : null}

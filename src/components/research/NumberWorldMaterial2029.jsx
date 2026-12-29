@@ -1,5 +1,8 @@
+import { WorldBranchTrail } from "./WorldBranchTrail2029.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { useReturnPlace } from "../../lib/returnPlace2029.js";
+import { recallNumberForEntry, rememberNumberForEntry, wasReturnedEntry } from "../../lib/historyEntryMemory2029.js";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { numberReadingReturnHref } from "../../lib/research/numberExpressionFocus.js";
 import {
@@ -114,14 +117,16 @@ function Reading({ value, kind, researcher }) {
   const data = state?.data;
   const params = new URLSearchParams(location.search);
   const numberPage = `/number/${value}#${numberWorldReturnAnchor(kind, researcher)}`;
-  const returnToNumber = safeNumberWorldReturn(params.get("returnTo"), value) || numberPage;
+  const fromNumber = safeNumberWorldReturn(params.get("returnTo"), value);
+  const returnToNumber = fromNumber || numberPage;
   const orbit = params.get("orbit");
   const orbitReturn = worldOrbitReturnHref(orbit);
   const activePerson = data?.people.find((person) => person.slug === researcher);
   return <section className="sod29-section" id={WORLD_NUMBER_ANCHOR} aria-label="חתך מספר בעולם">
+    <WorldBranchTrail branch="discoveries" />
     <header className="sod29-section-head"><div><h2>{value} בעולם · {NUMBER_MATERIAL_LABELS[kind]}</h2>
       {activePerson ? <p>מקור החומר או השיוך המתועד · {activePerson.displayName}</p> : null}</div>
-      <Link className="sod29-action" to={returnToNumber}>חזרה לדף {value}</Link>
+      <Link className="sod29-action" to={returnToNumber}>{fromNumber ? "חזרה לדף" : "לדף המספר"} {value}</Link>
     </header>
     <NumberMaterialOrbit2029 value={value} active={kind} researcher={researcher}
       data={data} returnToNumber={returnToNumber} orbit={orbit} />
@@ -137,20 +142,28 @@ export function NumberWorldItems2029({ value, kind, researcher = "", orbit, stat
   const location = useLocation();
   const { isAdmin } = useAuth();
   const data = state?.data;
-  const [limit, setLimit] = useState(PAGE_SIZE);
+  // The orbit on the World front already has an entry owner. The dedicated
+  // number and sequence readers need the same return behavior on their routes.
+  const ownsPlace = !inline || Boolean(seriesHref);
+  useReturnPlace({ active: ownsPlace, entryKey: location.key, ready: Boolean(state) });
+  const pageKey = "world:number-items:" + kind;
+  const [limit, setLimit] = useState(() => ownsPlace ? recallNumberForEntry(pageKey) || PAGE_SIZE : PAGE_SIZE);
+  useEffect(() => {
+    if (ownsPlace) rememberNumberForEntry(pageKey, limit);
+  }, [ownsPlace, pageKey, limit, location.key]);
   const path = location.pathname + location.search;
   const returnTo = (row) => `${path}#${rowAnchor(row)}`;
   const items = restrict(data, kind, researcher);
   const ordinary = kind === "topics" ? restrict(data, "ordinaryTopics", researcher) : [];
   const imprecise = kind === "sources" ? restrict(data, "imprecisePosts", researcher) : [];
   useEffect(() => {
-    if (!data) return;
+    if (!data || (ownsPlace && wasReturnedEntry())) return;
     const index = items.findIndex((row) => returnTo(row).endsWith(location.hash) && location.hash !== `#${WORLD_NUMBER_ANCHOR}`);
     if (index >= limit) { setLimit(Math.ceil((index + 1) / PAGE_SIZE) * PAGE_SIZE); return; }
     if (inline && !location.hash.startsWith(`#${WORLD_NUMBER_ANCHOR}-`)) return;
     document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "start" });
-  }, [data, limit, location.hash]); // restore the observed item after its page renders
-  return <section id="world-number-items" aria-label={NUMBER_MATERIAL_LABELS[kind]}>
+  }, [data, limit, location.hash, ownsPlace]); // restore the observed item after its page renders
+  return <section id="world-number-items" data-world-return-pending={ownsPlace && !state || undefined} aria-label={NUMBER_MATERIAL_LABELS[kind]}>
     {inline ? <h2>{NUMBER_MATERIAL_LABELS[kind]} · {value}</h2> : null}
     <ReadStatus state={state} retry={retry} admin={isAdmin} />
     {data ? <>

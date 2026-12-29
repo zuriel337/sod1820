@@ -76,3 +76,90 @@
   block-size: auto; object-fit: contain; border-radius: 0;
   border: 1px solid var(--s29-line); background: var(--s29-panel);
 }
+
+/* The public source index is part of the World scroll. Keep the current
+   result order, filter controls and source attribution in every viewport. */
+.sod29-root.surface-world #world-public-content-map {
+  --source-rule: linear-gradient(90deg, transparent, var(--s29-brand-gold), transparent);
+  padding: .6rem 0 1.5rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--s29-ink);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin: .9rem auto;
+  max-inline-size: 58rem;
+
+  & .sod29-world-source-subject-head { justify-content: center; }
+  & .sod29-world-source-subject-head h3 {
+    font: 750 clamp(1.45rem, 3vw, 2.25rem)/1.3 var(--s29-font-ui);
+    margin: 0;
+    text-align: center;
+    text-wrap: balance;
+  }
+  & .sod29-world-source-subject-head h3::after {
+    content: "";
+    display: block;
+    height: 1.75rem;
+    margin-top: .6rem;
+    background: var(--ws-red) center / contain no-repeat;
+  }
+  & .sod29-world-source-subject-group {
+    padding: 1rem 0;
+    gap: .7rem;
+    background: var(--source-rule) top / 72% 1px no-repeat;
+    border: 0;
+  }
+  & .sod29-world-source-subject-list {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 0 clamp(1.7rem, 5vw, 3.7rem);
+    margin-inline: auto;
+    width: 100%;
+  }
+  & .sod29-world-source-subject-item {
+    display: flex;
+    box-shadow: none;
+    background: var(--ws-thread) bottom / 96% 1px no-repeat;
+    border: 0;
+    border-radius: 0;
+    gap: .52rem;
+    margin-inline: auto;
+    inline-size: 100%;
+    max-inline-size: 39rem;
+    padding: 1.45rem .2rem;
+    box-sizing: border-box;
+    text-align: center;
+    align-items: center;
+    text-wrap: pretty;
+  }
+  & .sod29-world-source-subject-item :is(strong,summary) {
+    font: 700 clamp(1.15rem, 2vw, 1.4rem)/1.45 var(--s29-font-ui);
+    text-wrap: balance;
+  }
+  & .sod29-world-source-subject-item summary {
+    min-height: 44px;
+    align-content: center;
+  }
+  & .sod29-world-source-subject-item details p { text-align: start; line-height: 1.8; white-space: pre-line; }
+  & .sod29-world-source-subject-item :is(summary,a) { cursor: pointer; }
+  & .sod29-world-source-subject-item a { display: inline-flex; min-height: 44px; align-items: center; }
+  & a.sod29-world-source-subject-item:is(:hover,:focus-visible) strong { text-decoration: underline; text-underline-offset: .24em; }
+  & :is(.sod29-world-source-subject-count,.sod29-world-source-subject-inventory-note,.sod29-world-source-subject-kind,
+    .sod29-world-source-subject-meta,.sod29-world-source-subject-footer,.sod29-world-source-subject-group > p) {
+    font-size: .96rem;
+    line-height: 1.55;
+    border: 0;
+  }
+  & .sod29-world-source-subject-desc {
+    font-size: 1.03rem;
+    color: var(--s29-ink);
+    line-height: 1.65;
+    -webkit-line-clamp: 4;
+  }
+  & .sod29-world-source-subject-item small {
+    color: var(--ws-link);
+    font: 650 1rem/1.5 var(--s29-font-ui);
+    margin-top: auto;
+  }
+}

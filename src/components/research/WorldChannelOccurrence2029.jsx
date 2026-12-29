@@ -1,3 +1,4 @@
+import { WorldBranchTrail } from "./WorldBranchTrail2029.jsx";
 import WaitingLine from "../WaitingLine.jsx";
 import { returningFromFinding } from "../../lib/research/worldCapabilityNavigation2029.js";
 import { messageTarget, findingTarget } from "../../lib/research/worldReaderActions2029.js";
@@ -94,6 +95,7 @@ export default function WorldChannelOccurrence2029({ sourceRef, at, focusedFindi
   return <article className="sod29-section" id={sourceOccurrenceElementId(sourceRef) || undefined} style={{ scrollMarginTop: 96 }} ref={anchor} tabIndex={-1}
     data-world-return-pending={!resolved || undefined} data-world-return-anchor data-exact-source={sourceRef}
     data-world-reader-source={item ? sourceRef : undefined} data-world-reader-href={item ? worldChannelOccurrenceHref(sourceRef, { at }) : undefined}>
+    <WorldBranchTrail branch="sources" />
     <div className="sod29-section-head"><div><h2>הודעת המקור</h2>{item ? <GroupSourceBadge item={item} /> : null}</div>
       <div className="sod29-actions">
         {readingReturn && readingReturn !== returnHref ? <Link className="sod29-action" to={readingReturn} onClick={(event) => {
@@ -111,12 +113,12 @@ export default function WorldChannelOccurrence2029({ sourceRef, at, focusedFindi
     {resolved && !item ? <p role="status">{state.failed ? "קריאת המקור נכשלה." : "הודעה זו אינה זמינה במסלול הקריאה הציבורי."}
       {state.failed ? <button data-action-id="world.occurrenceretry" type="button" className="sod29-action" onClick={() => setAttempt(current => current + 1)}>נסה שוב</button> : null}</p> : null}
     {item ? <>
-      <p>{item.at ? <time dateTime={item.at}>נקלט · {bilingualDateLabel(item.at)}</time> : "מועד קליטה לא צוין"}</p>
+      <p className="ws29-credit">{item.at ? <time dateTime={item.at}>נקלט · {bilingualDateLabel(item.at)}</time> : "מועד קליטה לא צוין"}</p>
       {group ? <p><GroupSourceCreator item={item} prefix="מאת: " /> · נוסח ציבורי מושחר · טרם נבדק</p>
         : item.creator || item.attributionPending ? <p>{item.creator ? `קרדיט בהודעה · ${item.creator}` : "קרדיט לא צוין"}
           {item.attributionPending ? " · זהות המחבר טרם אומתה מול המקור" : ""}</p> : null}
       <GroupSourceMedia key={sourceRef} item={item} />
-      {item.fullText ? <p style={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}><GroupMessageText text={item.fullText} /></p> : null}
+      {item.fullText ? <p className="ws29-original" style={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}><GroupMessageText text={item.fullText} /></p> : null}
       <div className="sod29-actions">
         <WorldResearchActions2029 target={messageTarget(sourceRef, item)} />
         {item.relatedHref ? <Link className="sod29-action" to={item.relatedHref}>הפרסום המקושר להודעה</Link> : null}

@@ -1,3 +1,4 @@
+import { isWorldInterior2029, useWorldSectionArrival, WorldBranchTrail } from "./WorldBranchTrail2029.jsx";
 import WaitingLine from "../WaitingLine.jsx";
 import WorldFilterGroup2029 from "./WorldFilterGroup2029.jsx";
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -94,17 +95,7 @@ function DocumentedTreeRelations({ target }) {
 
 const WorldHierarchyPreview2029 = React.lazy(() => import("./WorldHierarchyPreview2029.jsx"));
 
-// The original comparison URLs remain bookmarks. No other source, filter,
-// message or return anchor may be displaced by the interior reading.
-export function isWorldInterior2029(params, hash) {
-  const order = params.get("order");
-  return params.get("view") === "sources" && (!hash || hash === "#world-order")
-    && ["branches", "story", "lens"].includes(order)
-    && !params.has("source") && (!params.has("record") || (order === "lens" && !params.has("item")))
-    && [...params.keys()].every(key =>
-      ["view", "order", "path", "item", "writer", "page", "record"].includes(key)
-      && params.getAll(key).length === 1);
-}
+export { isWorldInterior2029 };
 
 export default function WorldPeopleSources2029(props) {
   const { search, hash } = useLocation();
@@ -139,6 +130,7 @@ function WorldPeopleSourcesIndex({ index, loading = false, error = null, recentC
   const source = params.get("source") || "";
   const corpus = WORLD_SOURCE_CORPORA.find((entry) => entry.key === source) || null;
   const selected = index?.bySlug?.[source] || null;
+  useWorldSectionArrival("world-contributor-material", Boolean(selected && !focusedSourceRef));
   const [query, setQuery] = useState(() => params.get("q") || "");
   const [filter, setFilter] = useState("all");
   const [showZviMedia, setShowZviMedia] = useEntryOpen("world:zvi-media", params.get("media") === "1");
@@ -367,7 +359,8 @@ function WorldPeopleSourcesIndex({ index, loading = false, error = null, recentC
     {source && focusedSourceRef && !selected && !corpus && !loading && !error
       ? <p role="status">המקור שבקישור אינו זמין בתצוגה הציבורית.</p> : null}
 
-    {selected ? <section className="sod29-section sod29-world-selected-source" id="world-contributor-material" data-world-return-pending={selectedMaterial.loading || undefined} aria-label={`החומר הציבורי של ${selected.displayName}`}>
+    {selected ? <section className="sod29-section sod29-world-selected-source" id="world-contributor-material" tabIndex={-1} data-world-return-pending={selectedMaterial.loading || undefined} aria-label={`החומר הציבורי של ${selected.displayName}`}>
+      <WorldBranchTrail branch="people" />
       <header className="sod29-section-head"><h2>{selected.displayName}</h2>
         <Link className="sod29-action" to={writerHref}>{CANONICAL_PUBLIC_UI_COPY.action.writer}</Link></header>
       {focusedSourceRef ? <button className="sod29-action" type="button" onClick={() => chooseSource(selected.slug)}>לכל מקורות החוקר</button> : null}

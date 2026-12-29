@@ -1,3 +1,4 @@
+import { WorldBranchTrail, worldInteriorHref } from "./WorldBranchTrail2029.jsx";
 import React, { useEffect, useState } from "react";
 import { GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 import { ResearchText2029 } from "./ResearchNumbers2029.jsx";
@@ -155,13 +156,16 @@ export default function WorldOrbitFindings2029({ children, showFindings, onSearc
 
   // Leave the approved World front, room tree and reality stream untouched.
   // The index inside the other rooms also leads into the integrated hierarchy.
-  const entrance = <Link className="sod29-action" to="/world?view=sources&order=branches#world-order">ענפי הידע</Link>;
+  const entrance = <Link className="sod29-action" to={worldInteriorHref("branches")}>ענפי הידע</Link>;
   const view = params.get("view");
   if (!showFindings) {
     const inside = [WORLD_LANDING_VIEW.CONNECTIONS, WORLD_LANDING_VIEW.FINDINGS, WORLD_LANDING_VIEW.SOURCES,
       WORLD_LANDING_VIEW.EXPLORE, WORLD_LANDING_VIEW.JOURNEY, WORLD_LANDING_VIEW.LIVE].includes(view);
     if (!inside || (view === WORLD_LANDING_VIEW.SOURCES && params.has("order"))) return children;
-    return <>{children}<div className="sod29-world-reading-tools">{entrance}</div></>;
+    const branch = view === WORLD_LANDING_VIEW.CONNECTIONS ? "topics"
+      : view === WORLD_LANDING_VIEW.SOURCES ? "sources" : "discoveries";
+    const reading = params.has("read") || params.has("source") || location.hash === "#world-public-content-map";
+    return <>{children}{!reading && <WorldBranchTrail branch={branch} />}</>;
   }
   const anchor = anchorFor(chosen.id);
   const sliceReturn = `/world?${paneSearch(kind || (related ? "related" : posts ? "posts" : null))}#${anchor}`;
