@@ -35,6 +35,10 @@ export default function WorldReadingSelection2029() {
   const navigate = useNavigate();
   const shell = use2029Shell(), research = useResearch();
   const openNumber = useRef(null);
+  // Gem operands are spans. The common scroll restorer can see their
+  // row, but a keyboard selection is not a link click. Keep the exact
+  // member only for the entry that opened it, without storing content.
+  const seriesPress = useRef(null);
   // מספר או ביטוי עם ערך פותחים ישר את חלונית המספר הקנונית, עם המקור והמקום. שאר פעולות הקריאה נשארות תחת "בחרת", מיד אחריה.
   openNumber.current = shell?.openNumber && ((target) => {
     const href = `${location.pathname}${location.search}${target.locator ? `#${target.locator}` : location.hash}`;
@@ -75,7 +79,9 @@ export default function WorldReadingSelection2029() {
       href.searchParams.set("sequence", row.id.slice("world-series-".length));
       event.preventDefault();
       event.stopPropagation();
-      if (!event.repeat) navigate(href.pathname + href.search + href.hash, {
+      if (event.repeat) return true;
+      seriesPress.current = { entry: location.key, row: row.id, value: operand.dataset.gem };
+      navigate(href.pathname + href.search + href.hash, {
         state: worldReturnLinkState(location.pathname + location.search + "#" + row.id),
       });
       return true;
@@ -107,19 +113,28 @@ export default function WorldReadingSelection2029() {
   }, [opened, location.key, location.pathname, location.search, navigate]);
 
   useEffect(() => {
+    const pressed = seriesPress.current?.entry === location.key ? seriesPress.current : null;
     const saved = returnDecision().anchor;
     const series = saved?.id?.startsWith("world-series-") ? saved : null;
-    const locator = series?.id || (location.state?.sodEntryArrival === "exact_return" ? location.hash.slice(1) : null);
+    const locator = pressed?.row || series?.id || (location.state?.sodEntryArrival === "exact_return" ? location.hash.slice(1) : null);
     if (!locator) return;
     let frame;
     const reveal = () => {
       const item = document.getElementById(locator);
       if (!item?.getClientRects().length) return;
+      const member = pressed && Array.from(item.querySelectorAll('[data-gem-operand="value"]'))
+        .find(el => el.dataset.gem === pressed.value);
+      if (pressed && !member) return;
       observer.disconnect();
       frame = requestAnimationFrame(() => {
-        if (!series) item.scrollIntoView({ block: "center" });
-        const target = series?.path?.reduce((node, index) => node?.children[index], item);
-        if (!series || document.activeElement === document.body) (target || item).focus({ preventScroll: true });
+        if (pressed) seriesPress.current = null;
+        if (pressed || series) {
+          const target = member || series?.path?.reduce((node, index) => node?.children[index], item);
+          if (document.activeElement === document.body) target?.focus({ preventScroll: true });
+          return;
+        }
+        item.scrollIntoView({ block: "center" });
+        item.focus({ preventScroll: true });
       });
     };
     const observer = new MutationObserver(reveal);
