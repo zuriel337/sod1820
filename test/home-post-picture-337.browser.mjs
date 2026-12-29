@@ -4,6 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { LOCAL_ONLY } from "./helpers/localNetworkOnly.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const dir = "src/components/experience2029/";
@@ -14,7 +15,7 @@ const picture = src => `<span class="hs337-pic"><img src="${src}" alt="" width="
 const lead = (src, kind) => `<a class="hs337-lead ${kind}" href="#">${picture(src)}<span><strong>שם הפוסט</strong><small>תאריך</small></span></a>`;
 
 test("a portrait, square or landscape picture never leaves its frame", async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(LOCAL_ONLY);
   try {
     await Promise.all([320, 390, 1100, 1440].map(async width => {
       const page = await browser.newPage({ viewport: { width, height: 900 } });
@@ -33,7 +34,7 @@ test("a portrait, square or landscape picture never leaves its frame", async () 
 test("the open rooms keep their height when the Hall is closed and its door leaves", async () => {
   const rules = readFileSync(`${dir}royalHome337.css`, "utf8"), font = readFileSync("public/fonts/Rubik-Hebrew-Common.woff2").toString("base64"); // the lines break by the real letters
   const door = (label, what) => `<a class="palace-door337" href="#"><div class="symbol337"></div><strong>${label}</strong><span>${what}<b> ←</b></span></a>`;
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(LOCAL_ONLY);
   try {
     const page = await browser.newPage();
     for (const width of [320, 360, 390, 398, 430, 1440]) {
