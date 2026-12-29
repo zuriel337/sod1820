@@ -9,7 +9,7 @@ import {
 import { runCanary, readHeartbeat, canarySummaryMarkdown } from "../scripts/post-deploy-canary.mjs";
 import { createHash } from "node:crypto";
 import { REVIEW_PROJECT_ID } from "../public-reading-deploy/review-admission.js";
-import { resolveProduction, checkGate, CANARY_STATUS_CONTEXT } from "../scripts/release-canary-gate.mjs";
+import { awaitRouting, resolveProduction, checkGate, CANARY_STATUS_CONTEXT } from "../scripts/release-canary-gate.mjs";
 
 const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const SHA = "a".repeat(40);
@@ -268,6 +268,34 @@ for (const status of [{ state: "inactive" }, { state: "failure" }, { creator: { 
   test("require exact Vercel success " + JSON.stringify(status), () => assert.rejects(
     routedProduction({ status }), /not_successful|unconfirmed/));
 }
+const HOSTS = ["sod1820.co.il", "www.sod1820.co.il", "sod1820.vercel.app"], NEW = "sod1820-new-sod1820-s-projects.vercel.app", OLD = "sod1820-old-sod1820-s-projects.vercel.app";
+// `moves[host]` is the second in which that host starts to serve the new deployment.
+async function routing(moves, broken = () => false) {
+  let clock = 0, reads = 0;
+  const moved = await awaitRouting("https://" + NEW, { now: () => clock, sleep: async ms => { clock += ms; }, fetchImpl: async url => {
+    const host = new URL(url).host; reads++;
+    if (broken(host, clock)) throw Error("network");
+    return Response.json({ protectedReview: { host: clock >= moves[host] * 1000 ? NEW : OLD } });
+  } });
+  return { moved, seconds: clock / 1000, reads };
+}
+test("after a deployment the canary waits for the domains, all three of them, and never past ten minutes", async () => {
+  assert.deepEqual(await routing({ [HOSTS[0]]: 0, [HOSTS[1]]: 0, [HOSTS[2]]: 0 }), { moved: true, seconds: 0, reads: 3 }, "already moved: no wait");
+  const late = await routing({ [HOSTS[0]]: 100, [HOSTS[1]]: 130, [HOSTS[2]]: 400 });
+  assert.deepEqual([late.moved, late.seconds], [true, 420], "one host behind is not yet routed");
+  assert.equal((await routing({ [HOSTS[0]]: 0, [HOSTS[1]]: 0, [HOSTS[2]]: 0 }, (host, clock) => clock < 60000)).moved, true, "a failed read is not an answer");
+  const never = await routing({ [HOSTS[0]]: 0, [HOSTS[1]]: 0, [HOSTS[2]]: 9999 });
+  assert.equal(never.moved, false); assert.ok(never.seconds <= 600 && never.reads <= 63, JSON.stringify(never));
+});
+test("the canary judges what the domains serve: the wait cannot pass, skip or fail it, and a deployment that is not served gets no status", () => {
+  const w = read(".github/workflows/post-deploy-canary.yml"), wait = w.slice(w.indexOf("\n  routed:"), w.indexOf("\n  canary:")), canary = w.slice(w.indexOf("\n  canary:"), w.indexOf("\n  site-check:"));
+  assert.match(wait, /--await-routing "\$EVENT_URL"/); assert.doesNotMatch(wait, /statuses|post-deploy-canary\.mjs|outputs/, "the wait holds no evidence");
+  assert.match(canary, /needs: routed\n/); assert.match(canary, /if: \$\{\{ !cancelled\(\) && \(github\.event_name != 'deployment_status' \|\|/, "a skipped or failed wait does not skip the canary");
+  assert.match(canary, /timeout-minutes: 5\n/);
+  const other = canary.slice(canary.indexOf('if [ "$CURRENT_PRODUCTION_SHA" != "$SHA" ]; then'), canary.indexOf("          else\n"));
+  assert.match(other, /SHA="\$CURRENT_PRODUCTION_SHA"/); assert.match(other, /is not evidence for \$SHA/);
+  assert.match(read("scripts/post-deploy-canary.mjs"), /timeoutMs = 15000/);
+});
 test("both workflows recheck the whole identity, even on same-SHA redeploy", () => {
   for (const name of ["post-deploy-canary", "release-visual-gate"]) {
     const w = read(".github/workflows/" + name + ".yml");
