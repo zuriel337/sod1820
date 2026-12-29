@@ -12,6 +12,14 @@ test("what blocks is named with its package, and the rest is only counted", () =
   assert.match(head, /\(2, מהם 1 חוסמים/); assert.match(list, /י1 זהות אחת \(12\)/); assert.doesNotMatch(list, /מדריך/); assert.deepEqual(rest, []);
 });
 
+test("a closed foundation is not counted and not named, and one that was opened again is", () => {
+  const text = `${plan([A, B, "| י3 | זהות ממצא | 11 | חוסם | — | תחנות | מזהה |"])}\n\nהיסודות שנסגרו: י1 ו־י2. **י3 נפתח מחדש:** ההשוואה אישרה נסיגה. שאר השורות פתוחות.\n`;
+  const [head, list] = planNotice(text, Date.parse("2026-12-27"));
+  assert.match(head, /\(1, מהם 1 חוסמים .*; 2 סגורים\)/); assert.match(list, /י3 זהות ממצא \(11\)/); assert.doesNotMatch(list, /י1|י2/);
+  assert.deepEqual(planNotice(text.replace("י1 ו־י2", "י1, י2 ו־י3"), Date.parse("2026-12-27")), [], "nothing is open: nothing to remind");
+  assert.deepEqual(planProblems(planFoundations(text)), []); assert.match(planProblems(planFoundations(text.replace("י1 ו־י2", "י1 ו־י9"))).join(), /י9: closed, and is not in the list/);
+});
+
 test("a list nobody checked for two weeks says so", () => {
   assert.match(planNotice(plan([A]), Date.parse("2027-01-20")).join("\n"), /לא נבדקה 25 ימים/);
 });
@@ -28,6 +36,7 @@ test("the list of the canonical plan is whole", t => {
   const now = planFoundations(fs.readFileSync(PLAN_FILE, "utf8"));
   if (!now) { t.skip("the list is not in this branch yet"); return; }
   assert.deepEqual(planProblems(now), []);
+  assert.ok(now.closed.length, "the sentence that says which foundations are closed is read");
 });
 
 test("a session on an older branch is told that its instructions are old, and how to read today's", () => {

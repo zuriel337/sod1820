@@ -43,5 +43,5 @@ export const AHAVAT_BOOK_METADATA = Object.freeze({ title: "אהבת תורה ·
 export const AHAVAT_MUSEUM_METADATA = Object.freeze({ title: "חדרי המחקר של אהבת תורה", description: "304,805 אותיות התורה, 12 דרכים לספור אותן: מגדל השם, לוח הספיר, הקולות, השתיקות וחשבון המולד.", path: AHAVAT_MUSEUM_PATH, image: AHAVAT_BOOK_METADATA.image });
 // A bare address opens the entrance of the book. Any address that names a place inside it (a page, a unit, a finding, a table) keeps opening the
 // existing reader at that place, so every link that was ever shared still leads where it led.
-const PASSING = /^(?:walk|utm_[a-z]+|fbclid|gclid|ref|igshid|si)$/;
-export const isAhavatEntrance = (search = "", hash = "") => !hash.replace(/^#/, "") && [...new URLSearchParams(search).keys()].every(key => PASSING.test(key));
+// It is the one rule of every book.
+export { isBookEntrance as isAhavatEntrance } from "./bookDoor.js";
