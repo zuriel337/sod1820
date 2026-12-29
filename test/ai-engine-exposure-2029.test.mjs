@@ -70,7 +70,7 @@ async function cipherDocument(path, search = "") {
   return { status, words: words ? firstWordsHtml2029(words) : "", robots: html.match(/name="robots" content="([^"]*)/)?.[1], canonical: html.match(/rel="canonical" href="([^"]*)/)?.[1] };
 }
 
-test("a cipher page keeps its words and its indexing when the link carries an attribution tag, and the canonical stays clean", async () => {
+test("a cipher page keeps its words when the link carries an attribution tag, and the canonical stays clean", async () => {
   const clean = await cipherDocument("/codes/or"), tagged = await cipherDocument("/codes/or", "?utm_source=chatgpt.com&fbclid=1");
   assert.equal(clean.status, 200); assert.match(clean.robots, /^index/);
   assert.match(clean.words, /כיוון: קדימה/); assert.match(clean.words, /מיקום 123/); assert.match(clean.words, /גרסת הטקסט: torah-corpus/); assert.match(clean.words, /אלהים/);
@@ -80,7 +80,10 @@ test("a cipher page keeps its words and its indexing when the link carries an at
   assert.equal((await cipherDocument("/codes/or", "?q=%D7%90")).words, "");
 });
 
-test("the cipher library list is not closed to search by an attribution tag, only by a real parameter", async () => {
-  assert.match((await cipherDocument("/codes", "?utm_source=chatgpt.com")).robots, /^index/);
+test("a tagged address of a list stays the duplicate it is: only the clean address is indexed", async () => {
+  assert.match((await cipherDocument("/codes")).robots, /^index/);
+  const tagged = await cipherDocument("/codes", "?utm_source=chatgpt.com");
+  assert.match(tagged.robots, /^noindex, follow/);
+  assert.equal(tagged.canonical, "https://sod1820.co.il/codes");
   assert.match((await cipherDocument("/codes", "?q=%D7%90")).robots, /^noindex/);
 });

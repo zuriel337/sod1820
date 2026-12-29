@@ -440,8 +440,11 @@ export default async function handler(req, res) {
       desc = `המקור המבוקש אינו זמין באתר ${SITE_NAME}.`;
     }
   }
-  const continuitySearch = withoutTrackingParams2029(req.publicReadingSearch ?? queryInPath);
-  const continuityParams = new URLSearchParams(continuitySearch);
+  // An attribution parameter never changes which document is read or its words. It is still a duplicate address of an open page, so the
+  // indexing decision reads the address as it was requested (Open Index Law 3): the clean canonical is the one that is indexed.
+  const requestedSearch = req.publicReadingSearch ?? queryInPath;
+  const continuitySearch = withoutTrackingParams2029(requestedSearch);
+  const continuityParams = new URLSearchParams(continuitySearch), requestedParams = new URLSearchParams(requestedSearch);
   const readContinuityRows = async (table, params, { signal } = {}) => {
     const result = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${new URLSearchParams(params)}`, { headers: ogHeaders, signal });
     if (!result.ok) throw new Error('continuity-source-unavailable');
@@ -486,14 +489,14 @@ export default async function handler(req, res) {
     title = 'מפת האתר · ' + SITE_NAME;
     desc = 'מפת האתר של סוד 1820. פוסטים, מחשבונים, מספרים, צפנים ומקורות לקריאה.';
     canonical = SITE + '/map';
-    robots = continuityParams.size ? 'noindex, follow' : 'index, follow';
+    robots = requestedParams.size ? 'noindex, follow' : 'index, follow';
     if (!continuityParams.size) req.publicReadingFirstWords?.({ kind: 'map' });
   } else if (productionReading && decodedKey === '/findings') {
     title = PUBLISHED_FINDINGS_READING.title + ' · ' + SITE_NAME;
     desc = PUBLISHED_FINDINGS_READING.description;
     canonical = SITE + '/findings';
     type = 'website';
-    robots = continuityParams.size ? 'noindex, follow' : 'index, follow';
+    robots = requestedParams.size ? 'noindex, follow' : 'index, follow';
     image = cardUrl({ w: PUBLISHED_FINDINGS_READING.title, sub: 'ממצאים ומקורות' });
     if (continuityParams.has('insight')) {
       const id = requestedPublicInsight2029(continuityParams);
@@ -504,7 +507,7 @@ export default async function handler(req, res) {
           title = composeSeoTitle(item.title);
           desc = item.body.slice(0, 170);
           canonical = SITE + item.href;
-          robots = continuityParams.size === 1 ? 'index, follow' : 'noindex, follow';
+          robots = requestedParams.size === 1 ? 'index, follow' : 'noindex, follow';
           req.publicReadingFirstWords?.({ kind: 'insight', ...item });
         } else {
           documentStatus = 404;
@@ -525,7 +528,7 @@ export default async function handler(req, res) {
     try {
       const signal = AbortSignal.timeout(2500);
       const archive = await readPublicArchive2029(path => readPublicSourcePath(path, signal), continuitySearch);
-      robots = continuityParams.size || !archive.collections.length ? 'noindex, follow' : 'index, follow';
+      robots = requestedParams.size || !archive.collections.length ? 'noindex, follow' : 'index, follow';
       req.publicReadingFirstWords?.({ kind: 'archive', ...archive });
     } catch {
       documentStatus = 503;
@@ -541,7 +544,7 @@ export default async function handler(req, res) {
     try {
       const signal = AbortSignal.timeout(2500);
       const data = await readPublicHistory2029(path => readPublicSourcePath(path, signal), decodedKey, continuitySearch);
-      robots = continuityParams.size || !data.sections.some(section => section.items.length) ? 'noindex, follow' : 'index, follow';
+      robots = requestedParams.size || !data.sections.some(section => section.items.length) ? 'noindex, follow' : 'index, follow';
       req.publicReadingFirstWords?.({ ...data, kind: decodedKey.slice(1) });
     } catch {
       documentStatus = 503;
@@ -552,7 +555,7 @@ export default async function handler(req, res) {
     desc = PUBLIC_REALITY_STREAM_2029.description;
     canonical = SITE + '/reality';
     type = 'website';
-    robots = continuityParams.size ? 'noindex, follow' : 'index, follow';
+    robots = requestedParams.size ? 'noindex, follow' : 'index, follow';
     if (!continuityParams.size) req.publicReadingFirstWords?.({ kind: 'reality' });
   } else if (productionReading && decodedKey === '/gallery') {
     // This admitted collection is not a Post slug. Selected images still pass
@@ -641,7 +644,7 @@ export default async function handler(req, res) {
     desc = COMMUNITY_CALCULATOR_SEO.description;
     // The bare calculator page brings search traffic (about 500 Google visits in 45 days) and stays indexable. Any query string can carry
     // names, dates or other private inputs, so those variants stay out of the index (and never reach the server metadata).
-    robots = continuityParams.toString() ? 'noindex, follow' : 'index, follow';
+    robots = requestedParams.toString() ? 'noindex, follow' : 'index, follow';
     image = cardUrl({ w: 'מחשבון הקהילה', sub: 'גימטריה · שמות · תאריך' });
   } else if (productionReading && (decodedKey === '/or-geula' || /^\/or-geula\/video\/[^/]+$/.test(decodedKey))) {
     const id = decodedKey.startsWith('/or-geula/video/') ? decodedKey.slice('/or-geula/video/'.length) : continuityParams.get('v');
@@ -674,7 +677,7 @@ export default async function handler(req, res) {
         desc = cleanDesc(forum.item.body || forum.item.title, 180);
         canonical = SITE + forum.item.href;
         if (forum.item.image) image = forum.item.image;
-        robots = continuityParams.size ? 'noindex, follow' : 'index, follow';
+        robots = requestedParams.size ? 'noindex, follow' : 'index, follow';
         req.publicReadingFirstWords?.({ kind: 'forum', title: forum.item.title, excerpt: forum.item.body.slice(0, 700) });
       } else if (documentStatus === 404 && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(decodedKey.slice(7))) {
         // Old addresses without a current public discussion retain their uniform continuation.
@@ -782,6 +785,7 @@ export default async function handler(req, res) {
         }
       } catch { documentStatus = 503; robots = 'noindex, follow'; }
     }
+    if (decodedKey.startsWith('/codes') && requestedParams.size !== continuityParams.size) robots = 'noindex, follow';
   } else if (productionReading && (decodedKey === '/beit-midrash' || /^\/beit-midrash\/[^/]+$/.test(decodedKey))) {
     // The learning area is a public SPA route, not a Post slug: without this branch the document fell through to the
     // post lookup and answered 404 "הפוסט לא נמצא" although the page renders. The method/section in the URL is resolved
@@ -807,7 +811,7 @@ export default async function handler(req, res) {
   } else if (decodedKey === '/community/chat') {
     // The bare chat page was indexed and brings search traffic: it stays indexable (as before the 2029 move).
     // Any query string (thread, reply, member, search, sort...) is a variant of it and stays out of the index.
-    robots = continuityParams.toString() ? 'noindex, follow' : 'index, follow';
+    robots = requestedParams.toString() ? 'noindex, follow' : 'index, follow';
     title = STATIC['/community/chat'].title;
     desc = STATIC['/community/chat'].desc;
     image = cardUrl(STATIC['/community/chat'].card);
@@ -1101,7 +1105,7 @@ export default async function handler(req, res) {
     if (["/unsubscribe", "/updates", "/login", "/auth/callback"].includes(key)) robots = "noindex, nofollow";
     if (key === "/posts") canonical = SITE + "/post";
     // The Hall's rooms and saved research are query variants of one page: only the bare address is indexed.
-    if (productionReading && launchGate?.key === 'lock_heichal' && continuityParams.size) robots = 'noindex, follow';
+    if (productionReading && launchGate?.key === 'lock_heichal' && requestedParams.size) robots = 'noindex, follow';
     if (productionReading && key === '/post') {
       const page = Number(continuityParams.get('page') || 1);
       if (continuityParams.get('q') || continuityParams.get('series')
