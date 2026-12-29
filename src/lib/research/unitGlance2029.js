@@ -65,7 +65,7 @@ async function fromServer(id) {
   return !data || hasSuppressedPublicPostTag(data) || ["gpt-draft", "web"].includes(data.source) ? null : data;
 }
 
-/** The Post whose registered unit is the last one. It is known without the server, so the read does not wait for the list of Posts. */
+/** The Post whose registered unit is the last one. It is known without the server. */
 export const newestProvenPostId = (registry = PROVEN_POST_SOURCE_UPDATES) => Number(Object.entries(registry)
   .map(([id, rows]) => [id, Math.max(0, ...rows.map(row => Date.parse(row.updatedAt) || 0))]).sort((a, b) => b[1] - a[1])[0]?.[0]) || null;
 
@@ -73,6 +73,8 @@ export const newestProvenPostId = (registry = PROVEN_POST_SOURCE_UPDATES) => Num
 export const registeredWords = (postId, unitId, registry = PROVEN_POST_SOURCE_UPDATES) => (registry[postId] || []).find(row => row.targetId === unitId)?.summary || null;
 
 const kept = new Map();
+/** What the last read of this Post said, while it is fresh; undefined when there is none. */
+export const keptUnitGlance = (id, now = Date.now()) => { const was = kept.get(id); return was && now - was.at < KEPT ? was.glance : undefined; };
 /** One read of one public Post, kept for five minutes. Rejects when it could not be read; null when the Post shows no added unit. */
 export function readUnitGlance(id, { io = fromServer, parse = html => new DOMParser().parseFromString(html, "text/html"), proofs = PROVEN_POST_SOURCE_UPDATES[id] || [], now = Date.now() } = {}) {
   const was = kept.get(id);
@@ -82,7 +84,8 @@ export function readUnitGlance(id, { io = fromServer, parse = html => new DOMPar
     // A station inside a unit opens at the start of its unit, as every ordinary entry does (journal 237af124).
     return glance ? { ...glance, postId: id, href: publicPostUnitHref(row, proofs.find(proof => proof.targetId === glance.id)?.parentUnitId || glance.id) } : null;
   });
-  kept.set(id, { at: now, answer });
-  answer.catch(() => kept.delete(id));
+  const entry = { at: now, answer };
+  kept.set(id, entry);
+  answer.then(glance => { entry.glance = glance; }, () => kept.delete(id));
   return answer;
 }

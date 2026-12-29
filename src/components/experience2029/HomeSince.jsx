@@ -9,7 +9,7 @@ import { useAuth } from "../../lib/AuthContext.jsx";
 import { isAnon, onAnonChange } from "../../lib/privacy.js";
 import { getVisitorId } from "../../lib/visitorId.js";
 import { recordTimeLabel } from "../../lib/relativeTime2029.js";
-import { newestProvenPostId, readUnitGlance, registeredWords } from "../../lib/research/unitGlance2029.js";
+import { keptUnitGlance, newestProvenPostId, readUnitGlance, registeredWords } from "../../lib/research/unitGlance2029.js";
 import HomeFront337 from "./HomeFront337.jsx";
 import WaitingLine from "../WaitingLine.jsx";
 import "./homeSince.css";
@@ -17,7 +17,7 @@ import "./homeSince.css";
 // A day with no hour is told as a day.
 const ago = at => recordTimeLabel(/^\d{4}-\d{2}-\d{2}$/.test(at) ? at : new Date(at).toISOString(), "relative");
 const he = n => Number(n).toLocaleString("he-IL");
-const FOLLOWS_WAIT = 1500, UNIT_WAIT = 900;
+const FOLLOWS_WAIT = 1500, UNIT_IDLE = 1500;
 const KnowledgeFollow = lazy(() => import("./KnowledgeFollow2029.jsx"));
 // The small cover of a book beside its line. Until the registration of the first book carries its cover, it is here: under 3KB, so the build puts it inside this
 // file and the opening asks the network for nothing. A bundle that has no address of its own draws the line without the cover.
@@ -42,17 +42,18 @@ function useFollows(userId, ask, ready) {
   return topics;
 }
 
-/** What the newest unit says, from one read of its Post that starts together with the list of Posts. undefined = on its way, null = not to be had.
-    The list waits for it for a moment only. After that the rest is shown, and the unit fills the place that is held for it. */
+/** What the newest unit says, from one read of its Post. It starts when the list is on the screen and the browser is free, so it never competes with the
+    opening; until then the place of the unit is held. undefined = on its way, null = not to be had. A page change within five minutes has it at once. */
 function useUnit(ready) {
-  const [glance, setGlance] = useState(undefined), [late, setLate] = useState(false);
-  useEffect(() => { let live = true, id = newestProvenPostId(); (id ? readUnitGlance(id) : Promise.resolve(null)).then(one => live && setGlance(one), () => live && setGlance(null)); return () => { live = false; }; }, []);
+  const [id] = useState(newestProvenPostId), [glance, setGlance] = useState(() => id ? keptUnitGlance(id) : null);
   useEffect(() => {
     if (!ready || glance !== undefined) return undefined;
-    const id = setTimeout(() => setLate(true), UNIT_WAIT);
-    return () => clearTimeout(id);
-  }, [ready, glance]);
-  return [glance, glance === undefined && !late];
+    let live = true;
+    const read = () => readUnitGlance(id).then(one => live && setGlance(one), () => live && setGlance(null));
+    const idle = window.requestIdleCallback, wait = idle ? idle(read, { timeout: UNIT_IDLE }) : setTimeout(read, 200);
+    return () => { live = false; if (idle) window.cancelIdleCallback(wait); else clearTimeout(wait); };
+  }, [ready, glance, id]);
+  return glance;
 }
 
 /** Books, gates and journeys from their own registration. null = on its way; a failed read tells nothing and holds nothing back. */
@@ -113,7 +114,7 @@ export default function HomeSince(props) {
 function News({ models: every, pictures, loading: reading, leadMedia, userId, hidden, known }) {
   const updates = useContext(SystemFeedContext2029), keeps = known && !hidden, reader = useMemo(() => keeps ? { userId } : null, [keeps, userId]);
   const [visit] = useState(() => keeps ? readVisit(userId) : { since: null }), [groups, setGroups] = useState(null), [all, setAll] = useState(false);
-  const topics = useFollows(userId, keeps && Boolean(userId || visit.known), !reading), shelf = useShelf(), [glance, soon] = useUnit(!reading), loading = reading || !topics || !shelf || soon;
+  const topics = useFollows(userId, keeps && Boolean(userId || visit.known), !reading), shelf = useShelf(), loading = reading || !topics || !shelf, glance = useUnit(!loading);
   useEffect(() => {
     if (!keeps) return undefined;
     const keep = () => { if (document.visibilityState !== "visible") keepVisit(visit, userId); };

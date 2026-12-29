@@ -10,7 +10,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 const outfile = resolve(`.test-home-front-${process.pid}.mjs`);
 await build({ entryPoints: ["src/components/experience2029/HomeFront337.jsx"], bundle: true, platform: "node", format: "esm", outfile, external: ["react"], loader: { ".css": "empty", ".js": "jsx" }, jsx: "transform", define: { "import.meta.env": "{}" } });
-const { default: Front, FRONT_LOOKS } = await import(pathToFileURL(outfile));
+const { default: Front } = await import(pathToFileURL(outfile));
 after(() => rm(outfile, { force: true }));
 
 const model = (id, label, more = {}) => ({ id, title: label, thumb: "https://x.test/cover.jpg", item: { sourceKind: "post", label, ...more } });
@@ -44,8 +44,8 @@ test("on its way the place is held and says so; not read, the registered name an
   const words = draw({ glance: null });
   assert.match(words, /שם מהמרשם<\/strong>/); assert.match(words, /<p>תקציר מהמרשם<\/p>/);
 });
-test("no words over a picture, no box and no gem; every look has its rules", async () => {
+test("no words over a picture, no box and no gem; one look is left", async () => {
   const css = await readFile("src/components/experience2029/homeFront337.css", "utf8");
   assert.doesNotMatch(css, /border:\s*[1-9]|box-shadow|margin(-block|-inline)?(-start|-end)?:-[2-9]\d/);
-  for (const look of FRONT_LOOKS) assert.ok(css.includes(`[data-look=${look}]`), look);
+  assert.match(css, /\.is-meet/); assert.doesNotMatch(css, /data-look/);
 });

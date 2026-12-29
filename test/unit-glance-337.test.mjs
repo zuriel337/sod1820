@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
-import { newestUnitGlance, readUnitGlance } from "../src/lib/research/unitGlance2029.js";
+import { keptUnitGlance, newestUnitGlance, readUnitGlance } from "../src/lib/research/unitGlance2029.js";
 
 const doc = html => new JSDOM(html).window.document, NOW = Date.parse("2026-12-29T18:00:00Z");
 const line = (phrase, value, method = "רגיל") => `<p data-expression="${phrase}" data-method="${method}" data-result="${value}">${phrase} = <a data-gem="${value}" href="/number/${value}">${value}</a></p>`;
@@ -78,6 +78,15 @@ test("one bounded read of one public Post, shared by everyone who asks, and a fa
   const [a, b] = await Promise.all([ask(), ask()]);
   assert.equal(reads, 2); assert.equal(a, b); assert.equal(a.id, "a-1");
   await ask(); assert.equal(reads, 2);
+  assert.equal(keptUnitGlance(9, NOW + 1000).id, "a-1", "a page change has it at once");
+  assert.equal(keptUnitGlance(9, NOW + 6 * 60 * 1000), undefined); assert.equal(keptUnitGlance(10, NOW), undefined);
   const source = readFileSync(new URL("../src/lib/research/unitGlance2029.js", import.meta.url), "utf8");
   for (const must of ['.eq("home_hidden", false)', "publicPostOnlyFilter()", "getPublicResearchClient()"]) assert.ok(source.includes(must), must);
+});
+
+test("the Home reads the unit only after the list is on the screen and the browser is free", () => {
+  const source = readFileSync(new URL("../src/components/experience2029/HomeSince.jsx", import.meta.url), "utf8");
+  assert.match(source, /glance = useUnit\(!loading\)/);
+  const hook = source.slice(source.indexOf("function useUnit"), source.indexOf("function useShelf"));
+  assert.match(hook, /if \(!ready \|\| glance !== undefined\) return undefined;[\s\S]*requestIdleCallback/);
 });

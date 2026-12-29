@@ -1,14 +1,11 @@
 // The first part of "עדכונים אחרונים" (ZURIEL 29.12.2026): the newest Post, and the unit added last to a Post with the discovery inside it. Design V2 §14.20.
 // It draws what homeNews chose and what the unit says (unitGlance2029.js). It decides no order, reads nothing and calculates nothing.
-// Three looks of one content wait for a choice. The two that are not chosen are removed with their rules in homeFront337.css.
+// "Meet" was chosen by ZURIEL, 29.12.2026: the expressions run in lines of light into the one number.
 import React, { useContext } from "react";
 import { aboutOf } from "../../lib/homeSince.js";
 import { GemControls2029 } from "./gemControls2029.js";
 import WaitingLine from "../WaitingLine.jsx";
 import "./homeFront337.css";
-
-export const FRONT_LOOKS = ["meet", "light", "page"];
-export const frontLook = () => { const asked = typeof document === "undefined" ? null : document.documentElement.dataset.front337; return FRONT_LOOKS.includes(asked) ? asked : FRONT_LOOKS[0]; };
 
 const PLAIN = { Expression: ({ phrase, className }) => <span className={className}>{phrase}</span>, Value: ({ value, className }) => <span className={className}>{value}</span> };
 /** Each expression on its own line, with its result as written. One result they all share is said once, and the lines run into it. */
@@ -43,9 +40,9 @@ function Unit({ x, glance, Go, updates, when, words, id }) {
   </article>;
 }
 
-export default function HomeFront337({ look = frontLook(), post, unit, glance, words, leadMedia, updates, Go, when, by }) {
+export default function HomeFront337({ post, unit, glance, words, leadMedia, updates, Go, when, by }) {
   const about = post && aboutOf(post.model.item), picture = post?.model.thumb && leadMedia ? leadMedia(post.model) : null;
-  return <div className="hf337" data-look={look}>
+  return <div className="hf337">
     {post ? <div className="hs337-lead hf-post" data-home-update-lead={post.model.id} data-home-update-item={post.model.id} data-mine={post.follow ? "" : undefined}>
       <Go x={post} updates={updates}>{picture ? <span className="hs337-pic">{picture}</span> : null}
         <span><span className="hf-kind">הפוסט האחרון{by(post)}</span><small>{when(post)}</small><strong>{post.model.item.label || post.model.title}</strong>{about ? <span className="hs337-why">{about}</span> : null}</span></Go></div> : null}
