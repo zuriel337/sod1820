@@ -55,7 +55,7 @@
 .hs337-path a.has-cover{grid-template-columns:auto minmax(0,1fr);column-gap:12px}
 .hs337-path .hs337-cover{grid-row:1/span 2;inline-size:36px;block-size:49px;border-radius:2px;filter:drop-shadow(0 4px 6px rgb(0 0 0/.4))}
 /* The picture whole, with light behind it instead of a frame. */
-.hs337-pic{position:relative;display:grid;place-items:center;inline-size:clamp(116px,34vw,236px);block-size:clamp(116px,18vw,132px);isolation:isolate}
+.hs337-pic{position:relative;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;inline-size:clamp(116px,34vw,236px);block-size:clamp(116px,18vw,132px);isolation:isolate}
 .hs337-pic::before{content:"";position:absolute;z-index:-1;inset:-14px;background:radial-gradient(closest-side,color-mix(in srgb,var(--q-glow,var(--s29-brand-gold)) 70%,transparent),transparent)}
 .hs337-pic img{max-inline-size:100%;max-block-size:100%;inline-size:auto;block-size:auto;border-radius:8px}
 .hs337-pic:has(img[hidden]){display:none}
