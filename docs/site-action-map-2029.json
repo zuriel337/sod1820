@@ -455,6 +455,31 @@
  ],
  "page_actions": [
   {
+   "id": "updates.together",
+   "shown": "{פריטים מאותו סוג}",
+   "name": "{פריטים מאותו סוג}",
+   "textKey": "action.updates.together",
+   "owner": "src/components/experience2029/HomeSince.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/",
+   "many": true,
+   "hook": "[data-action-id=\"updates.together\"]"
+  },
+  {
+   "id": "updates.all",
+   "shown": "פתח עוד",
+   "name": "פתח עוד",
+   "textKey": "action.updates.all",
+   "owner": "src/components/experience2029/HomeSince.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/",
+   "hook": "[data-action-id=\"updates.all\"]"
+  },
+  {
    "id": "calculator.write",
    "shown": "לכתוב חידוש",
    "name": "לכתוב חידוש",
@@ -3903,7 +3928,7 @@
     "test/footer-2029.test.mjs",
     "test/group-sources-now-2029.test.mjs",
     "test/guest-keep-337.browser.mjs",
-    "test/home-video-window-337-2029.test.mjs"
+    "test/home-first-words-2029.browser.mjs"
    ]
   },
   {
@@ -5600,14 +5625,14 @@
     "test/content-first-2029.test.mjs",
     "test/footer-2029.test.mjs",
     "test/index-review-20261118.test.mjs",
+    "test/live-locks-337.browser.mjs",
     "test/measurement-page-view-once-2029.test.mjs",
     "test/navigation-symbols-distinct-2029.test.mjs",
     "test/one-search-337.test.mjs",
     "test/public-frame-context-2029.browser.cjs",
     "test/public-reading-middleware-entry.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
-    "test/public-reading-service-capabilities.test.mjs",
-    "test/raziel-site-links.test.mjs"
+    "test/public-reading-service-capabilities.test.mjs"
    ]
   },
   {
@@ -5896,6 +5921,7 @@
    ],
    "tests": [
     "test/home-opening-continuity-337.test.mjs",
+    "test/opening-menu-337.browser.mjs",
     "test/post-root-address-entry-20261115.test.mjs",
     "test/public-launch-candidate-2029.test.mjs",
     "test/room-opening-337.browser.mjs",
@@ -6542,12 +6568,12 @@
     "test/keep-reading-place-2029.browser.mjs",
     "test/now-pulse-line-2029.test.mjs",
     "test/open-activity-2029.test.mjs",
+    "test/opening-menu-337.browser.mjs",
     "test/palace-one-system-337.browser.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/pulse-shape-contract-2029.test.mjs",
     "test/reliability-measurement-20261127.test.mjs",
-    "test/room-help-337.test.mjs",
-    "test/royal-art-kit-337.test.mjs"
+    "test/room-help-337.test.mjs"
    ]
   },
   {
@@ -8178,12 +8204,12 @@
     "test/article-first-document-2029.test.mjs",
     "test/article-first-visual-continuity-2029.browser.mjs",
     "test/birkat-kohanim-2029.test.mjs",
+    "test/closure-gate-2029.test.mjs",
     "test/community-post-link-2029.test.mjs",
     "test/early-article-click-2029.test.mjs",
     "test/home-opening-continuity-337.test.mjs",
-    "test/post-clickable-gematria-2029.test.mjs",
-    "test/post-comments-2029.test.mjs",
-    "test/post-connections-page-help-2029.test.mjs"
+    "test/opening-menu-337.browser.mjs",
+    "test/post-clickable-gematria-2029.test.mjs"
    ]
   },
   {
