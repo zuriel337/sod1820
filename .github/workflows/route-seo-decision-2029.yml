@@ -53,31 +53,14 @@ jobs:
         run: node scripts/test-2029-server-seo-ai-parity.mjs
       - name: Route legitimacy 2029 (existing acceptance, unchanged)
         run: node scripts/test-route-legitimacy-2029.mjs
-      - name: Select checks (one selector for all agents; unknown or sensitive changes run everything)
-        id: select
-        env:
-          EVENT: ${{ github.event_name }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
-        run: |
-          # The selector comes from the BASE commit, so a pull request cannot loosen the rule that judges it.
-          if [ "$EVENT" = pull_request ]; then
-            git fetch --no-tags --depth=1 origin "$BASE_SHA" || true
-            git show "$BASE_SHA:scripts/select-checks-2029.mjs" > "$RUNNER_TEMP/select-checks.mjs" 2>/dev/null || { echo "no selector on the base: running everything"; printf 'heavy=true\nsql=true\nperfcmp=false\n' >> "$GITHUB_OUTPUT"; exit 0; }
-            node "$RUNNER_TEMP/select-checks.mjs"
-          else
-            node scripts/select-checks-2029.mjs
-          fi
       - name: Install the pinned browser (system packages only if it cannot start)
         run: |
           npm install --no-save --no-audit --no-fund @playwright/test@1.55.0
           npx playwright install chromium
           node -e "require('@playwright/test').chromium.launch().then((b) => b.close())" || { sudo apt-get update; npx playwright install-deps chromium; }
-        if: steps.select.outputs.heavy == 'true'
-      # The order of the first screen, not a stopwatch.
+      # The order of the first screen, not a stopwatch. It is not among the checks that a presentation-only change skips: a picture in a page component is exactly what can come late.
       - name: The largest thing on a phone's first screen stands there before the application's code, in every room and in two lights (foundation 16)
         run: node --test test/first-picture-337.browser.mjs
-        if: steps.select.outputs.heavy == 'true'
       # Derived files (ZURIEL 1.12.2026): on failure only, regenerate the offline derived files on this merge tree and keep them as
       # evidence with the one fix command. Nothing is committed or pushed; the job keeps contents: read. A green run skips both steps.
       - name: Derived files on this merge tree (on failure only; evidence, nothing committed)
