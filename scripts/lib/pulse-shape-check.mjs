@@ -69,6 +69,8 @@ export const HISTORICAL_PULSE_SQL = Object.freeze({
 // ---- verdicts: a check that cannot tell must say so, never pass ----
 // Files that mention the pulse function and were READ BY A PERSON, with what they were found to do. A new file is never listed without that reading.
 export const REVIEWED_UNVERIFIABLE = Object.freeze({
+  "supabase/proposed/pulse-floor-per-measure-337-20261229/apply.sql": { keys: [], reason: "read 29.12.2026: patches fn_ti_activity_pulse2029 in place; no key is added or removed and totals stays an object, but a measure under the floor becomes null" },
+  "supabase/proposed/pulse-floor-per-measure-337-20261229/rollback.sql": { keys: [], reason: "read 29.12.2026: the exact reverse of apply.sql; the function returns to its previous text byte for byte" },
   "supabase/proposed/page-views-v6-20261129/PROPOSAL.sql": { keys: [], reason: "changes the visitor classifier functions; the pulse function appears only in a comment (read 8.12.2026)" },
   "supabase/proposed/open-activity-20261127/PROPOSAL.sql": { keys: ["content"], reason: "builds the open-activity payload (other RPC); its `content` is a list of items of that payload, not the pulse key (read 8.12.2026)" },
 });

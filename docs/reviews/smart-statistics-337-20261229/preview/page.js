@@ -63,38 +63,84 @@ function drawNumbers() {
 }
 choose("#layer", k => { layer = k; drawNumbers(); });
 
-$("#news").innerHTML = [[D.added.messages, "הודעות בקהילה"], [D.added.posts, "מאמרים חדשים"], [D.added.ciphers, "צופן שפורסם"], [D.added.findings, "ממצא שנוסף"]].map(([n, w]) => `<div><dt>${w}</dt><dd>${he(n)}</dd></div>`).join("") + '<div style="align-self:end"><dt>ב־7 הימים האחרונים</dt></div>';
-$("#way").innerHTML = D.stages.map(([w, n]) => `<li><span>${w}</span><i style="--w:${(n / D.stages[0][1] * 100).toFixed(1)}%"></i><b>${he(n)}</b></li>`).join("");
-
-const up = D.rooms.books, c = D.week.compute, e = D.week.els, lead = D.sought[0][0], both = D.sought.map(x => x[0]).find(n => D.awake.joined.some(x => x.n === n)), bw = D.awake.joined.find(x => x.n === both);
-const ASK = [
-  [`למה ${he(lead)} ראשון?`, `${he(lead)} הוא המספר שהכי הרבה מבקרים שונים חיפשו או פתחו ב־14 הימים האחרונים, והוא בעלייה מול השבוע שלפניו.`, ["רשימת המגמות הקיימת, מתעדכנת פעם ביום", "לפחות שלושה מבקרים שונים לכל מספר"], "לא ידוע למה חיפשו אותו. האתר אינו שומר סיבה."],
-  [`מה מיוחד ב־${he(both)}?`, `${he(both)} הוא היחיד מבין המובילים בחיפוש שגם ${bw.where}. נרשמו לו ${bw.src.replaceAll(" · ", ", ")}.`, [`${bw.days} ימים שונים ב־90 יום`, "חיפושים אינם משפיעים על ההתעוררות"], "המפגש אינו הוכחה לקשר. הוא מסמן מה כדאי לבדוק."],
-  ["למה יש פחות חישובים?", `השבוע נעשו ${he(c[0])} חישובים, לעומת ${he(c[1])} בממוצע בשלושת השבועות הקודמים. גם הכניסות לדפים ירדו, ולכן נראה שיש פחות ביקורים, ולא שהמחשבון נזנח.`, ["7 ימים שלמים מול 21 ימים שלפניהם", "הירידה נשארת גם בלי המבקר הפעיל ביותר"], "לא ידוע מה הוריד את הביקורים."],
-  ["מה קורה בספרים?", `מבין החדרים שיש להם בסיס להשוואה, רק היכל הספרים עלה השבוע: ${he(up.w)} כניסות, לעומת ${he(up.avg)} בממוצע.`, ["כניסות של בני אדם בלבד", "העלייה נשארת גם בלי המבקר הפעיל ביותר"], "המספרים קטנים, ולכן זו תחילת מגמה."],
-  ["למה אין חץ בצופן?", `נעשו ${he(e[0])} חיפושי צופן השבוע, אבל יותר ממחציתם ממקור אחד. חץ היה מספר על אדם אחד ולא על האתר, ולכן הוא אינו מוצג.`, ["כלל מוצע: מקור אחד אינו קובע מגמה"], "הכלל דורש אישור ושורה בחוק המדידה."]
+const SITE = "https://sod1820.co.il", out = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`, num1 = n => out(`${SITE}/number/${n}`, he(n));
+const CHANGE = { up: "▲ עלה", down: "▼ ירד", same: "יציב", new: "חדש השבוע", "": "" }, lvl = n => n ? `<i class="meter" role="img" aria-label="עוצמה ${n} מתוך 3">${[1, 2, 3].map(i => `<u class="${i <= n ? "on" : ""}"></u>`).join("")}</i>` : "";
+const items = l => `<ul class="items">${l.map(([t, h, n, c]) => `<li>${out(h, t)}<span>${lvl(n)}${CHANGE[c || ""]}</span></li>`).join("")}</ul>`;
+const places = [1, 2, 3].map(p => D.sought.filter(x => x[1] === p)), big = `<ul class="seals">${D.sought.map(([n, p, t]) => `<li class="p${p}">${num1(n)}${t ? " <small>▲</small>" : ""}</li>`).join("")}</ul>`;
+// One board: every room says its direction first; a press opens what was looked for in it.
+const ROOMS = [
+  { id: "books", name: "ספרים", href: "/books", lead: "החדר היחיד שעלה השבוע", open: () => `<div><h3>מה פתחו כאן</h3><p class="quiet">היום נמדדת רק הכניסה להיכל הספרים. איזה ספר נפתח עדיין לא נמדד, ולכן אין כאן רשימה. זו התוספת הראשונה בתוכנית.</p></div>` },
+  { id: "number", name: "מספרים", href: "/numbers", lead: `${he(D.sought[0][0])} מוביל ובעלייה`, open: () => `<div><h3>הכי נחקרים בשבועיים</h3>${big}</div><div><h3>נפתחו גם השבוע</h3><ul class="seals words">${D.open.number.filter(n => !D.sought.some(x => x[0] === n)).map(n => `<li>${num1(n)}</li>`).join("")}</ul><p class="quiet">מבחר מתוך ${D.open.items.number} דפי מספר, בסדר קבוע ולא לפי כמות.</p></div>` },
+  { id: "calculator", name: "גימטריה", href: "/gematria", week: D.week.compute, unit: "חישובים", lead: `${he(D.now.calc)} חישובים בשבוע האחרון`, open: () => `<div><h3>ביטויים שמחפשים</h3><ul class="seals">${D.phrases.map(([t, v]) => `<li>${out(`${SITE}/number/${v}`, `${t} <bdi>${he(v)}</bdi>`)}</li>`).join("")}</ul><p class="quiet">רק ביטוי שכבר פורסם באתר, ושלושה אנשים שונים לפחות חקרו אותו. ביטוי אחר אינו מוצג.</p></div>` },
+  { id: "els", name: "צפנים", href: "/codes", week: D.week.els, unit: "חיפושי צופן", lead: "רוב החיפושים ממקור אחד, לכן אין חץ", open: () => `<div><h3>צפנים שנפתחו השבוע</h3>${items(D.open.cipher)}<p class="quiet">״ירד״: צופן שעבר את סף הפופולריות בשבוע שעבר, והשבוע לא.</p></div><p class="quiet">המילים שמחפשים בצופן אינן מותרות להצגה היום. ראו ״מה חיפשו לאחרונה״.</p>` },
+  { id: "posts", name: "מאמרים", href: "/", lead: "שני מאמרים חדשים נכנסו למובילים", open: () => `<div><h3>המאמרים המובילים</h3>${items(D.open.post)}</div>` },
+  { id: "topic", name: "נושאים", href: "", none: 1, lead: "סוד החשמל עלה לראש", open: () => `<div><h3>נושאים שנפתחו השבוע</h3>${items(D.open.topic)}</div>` },
+  { id: "videos", name: "סרטונים", href: "/videos", lead: "רוב הכניסות ממקור אחד, לכן אין חץ", open: () => `<div><h3>מה צפו</h3><p class="quiet">השבוע לא נפתח דף סרטון שאפשר להציג בשמו. הכניסות הן לעמוד הסרטונים כולו.</p></div>` },
+  { id: "world", name: "עולם", href: "/world", lead: "מגיעים אליו בעיקר מדף המספר", open: () => `<div><h3>מה פתחו בעולם</h3><p class="quiet">היום נמדדת רק הכניסה לעולם. איזה נושא או מספר נפתח בתוכו עדיין לא נמדד. התוספת כלולה בתוכנית.</p></div>` },
+  { id: "community", name: "קהילה", href: "/community", lead: `${D.added.messages} הודעות חדשות בשבוע האחרון`, open: () => `<div><h3>מה חדש</h3><p>${D.added.messages} הודעות אושרו ופורסמו בשבעת הימים האחרונים.</p><p class="quiet">תוכן של הודעה אינו נתון סטטיסטי ואינו מנותח כאן.</p></div>` },
+  { id: "heichal", name: "היכל", href: "/heichal", lead: "עוד אין שבועות קודמים להשוואה", open: () => `<div><h3>מה פתחו בהיכל</h3><p class="quiet">נמדדת הכניסה להיכל. השוואה תופיע אחרי ארבעה שבועות מלאים.</p></div>` }
 ];
-$("#asks").innerHTML = ASK.map((a, i) => `<button data-k="${i}" aria-pressed="${i === 1}">${a[0]}</button>`).join("");
-const answer = i => { const [, s, on, no] = ASK[i]; $("#answer").innerHTML = `<div class="say"><p>${s}</p></div><div><h3>על מה זה נשען</h3><ul>${on.map(x => `<li>${x}</li>`).join("")}</ul><h3>מה לא ידוע</h3><p class="quiet">${no}</p></div>`; };
-choose("#asks", answer); answer(1);
-
-const mins = $("#mins"), age = $("#age"), fresh = t => ((t + 4.25) % 10) + .75;
-function drawAge() {
-  const W = age.clientWidth, H = 210, x = t => W - 8 - t / 120 * (W - 46), y = a => H - 24 - a / 120 * (H - 40), t = Number(mins.value), d = [];
-  for (let i = 0; i <= 480; i++) d.push(`${i ? "L" : "M"}${x(i / 4).toFixed(1)},${y(fresh(i / 4)).toFixed(1)}`);
-  age.setAttribute("viewBox", `0 0 ${W} ${H}`); age.replaceChildren(el("path", { d: `M${x(0)},${y(0)}H${x(120)}`, class: "ground" }), el("path", { d: `M${x(0)},${y(5)}L${x(120)},${y(125)}`, class: "old" }), el("path", { d: d.join(""), class: "neu" }), el("circle", { cx: x(t), cy: y(t + 5), r: 6, fill: "var(--link)" }), el("circle", { cx: x(t), cy: y(fresh(t)), r: 6, class: "bead" }));
-  for (const [m, w] of [[0, "פתיחה"], [60, "שעה"], [120, "שעתיים"]]) { const l = el("text", { x: x(m), y: H - 4, class: "tick", "text-anchor": "middle" }); if (m === 0) l.setAttribute("text-anchor", "start"); l.textContent = w; age.append(l); }
-  const say = a => (a < 1.5 ? "בן דקה" : `בן ${Math.round(a)} דקות`); $("#a-old").textContent = say(t + 5); { const at = new Date(Date.parse(D.at) + Math.round(t + 5 - fresh(t)) * 6e4); $("#a-say").textContent = `נכון ל־${at.toLocaleTimeString("he-IL", { timeZone: "Asia/Jerusalem", hour: "2-digit", minute: "2-digit" })}`; } $("#a-new").textContent = say(fresh(t));
+const siteNow = D.week.views[0] / D.week.views[1], pct = r => Math.round(Math.abs(1 - r) * 100);
+const factsOf = r => { const s = D.rooms[r.id]; if (r.week) return { w: r.week[0], avg: r.week[1], turn: r.week[2], unit: r.unit }; return s ? { w: s.w, avg: s.avg, turn: s.turn, unit: "כניסות" } : { w: null, avg: null, turn: null }; };
+// Raziel, by rules only: the same figures, compared with the whole site, and what stays unknown.
+function razielSays(r, f) {
+  if (r.none) return ["״סוד החשמל״ עבר השבוע את סף הפופולריות, ובשבוע שלפניו לא. יתר הנושאים נפתחו מעט, ולכן אין להם מגמה.", "10 פתיחות ו־5 מבקרים לפחות, בשבוע מלא", "מה הביא את הקוראים לנושא."];
+  if (!f.avg) return [`${he(f.w)} ${f.unit} השבוע. עוד אין שבועות קודמים, ולכן אי אפשר לומר אם זה הרבה או מעט.`, "שבוע מלא אחד", "הכיוון."];
+  const ratio = f.w / f.avg, say = `${he(f.w)} ${f.unit} השבוע, מול ${he(f.avg)} בממוצע שבועי קודם. `;
+  if (f.turn === 0) return [say + "יותר ממחצית הפעילות הגיעה ממקור אחד, ולכן השינוי מספר עליו ולא על האתר.", "שבוע מלא מול שלושת השבועות שלפניו", "איך נראית הפעילות של שאר המבקרים."];
+  if (ratio > 1.1) return [say + `העלייה שייכת לחדר עצמו, כי הכניסות לכלל האתר ירדו באותו שבוע ב־${pct(siteNow)}%.`, "שבוע מלא מול שלושת השבועות שלפניו, וכלל האתר", "המספרים קטנים. צריך עוד שבוע כדי לדעת אם המגמה נמשכת."];
+  if (ratio > siteNow - .08) return [say + `הירידה דומה לירידה של כלל האתר (${pct(siteNow)}%). נראה שהיו פחות ביקורים, ולא שהחדר נזנח.`, "שבוע מלא מול שלושת השבועות שלפניו, וכלל האתר", "למה היו השבוע פחות ביקורים."];
+  return [say + `הירידה כאן (${pct(ratio)}%) חדה מזו של כלל האתר (${pct(siteNow)}%). כדאי לבדוק מה השתנה בחדר.`, "שבוע מלא מול שלושת השבועות שלפניו, וכלל האתר", "הסיבה. הנתון מראה מתי, לא למה."];
 }
-mins.addEventListener("input", drawAge);
+const depth = document.createElement("div"); depth.id = "depth"; depth.setAttribute("aria-live", "polite");
+let at = "number"; const wideBoard = matchMedia("(min-width:901px)"), rows = $("#rooms");
+rows.innerHTML = ROOMS.map(r => { const f = factsOf(r), up = f.turn === 1 || r.none, k = f.avg ? Math.max(-1, Math.min(1, Math.log2(f.w / f.avg))) : 0, x = 50 + k * 46, word = r.none ? "▲ חידוש" : f.turn === 1 ? "▲ עולה" : f.turn === -1 ? "▼ יורד" : f.turn === 0 ? "בלי חץ" : "אין בסיס";
+  const scale = r.none || !f.avg ? '<span class="scale"></span>' : `<span class="scale"><u style="inset-inline-start:${Math.min(50, x)}%;width:${Math.abs(x - 50)}%"></u><i style="inset-inline-start:${x}%"></i></span>`;
+  return `<li><button class="row ${up ? "is-up" : f.turn === -1 ? "is-down" : "is-none"}" data-id="${r.id}" aria-expanded="false"><b>${r.name}</b>${scale}<span class="turn">${word}</span><small>${r.lead}</small></button></li>`; }).join("");
+$("#lead").innerHTML = `הכניסות לאתר ירדו השבוע ב־${pct(siteNow)}% מול הממוצע, והיכל הספרים עלה. לחצו על חדר כדי לראות מה חיפשו ופתחו בו. <span style="white-space:nowrap">הסימון באמצע כל קו הוא הממוצע.</span>`;
+function openRoom() {
+  all("#rooms .row").forEach(b => b.setAttribute("aria-expanded", b.dataset.id === at));
+  if (!at) { depth.remove(); return; }
+  const r = ROOMS.find(x => x.id === at), [s, on, no] = razielSays(r, factsOf(r));
+  depth.innerHTML = r.open() + `<div class="raz"><h3>רזיאל מסביר</h3><p>${s}</p><p class="quiet">נשען על: ${on}. לא ידוע: ${no}</p></div>` + (r.href ? out(SITE + r.href, r.id === "posts" ? "לדף הבית ולמאמרים" : `לחדר ${r.name}`).replace("<a ", '<a class="door" ') : "");
+  if (wideBoard.matches) $(".board").append(depth); else $(`#rooms [data-id=${at}]`).after(depth);
+}
+all("#rooms .row").forEach(b => b.addEventListener("click", () => { at = at === b.dataset.id && !wideBoard.matches ? null : b.dataset.id; openRoom(); })); wideBoard.addEventListener("change", () => { at ||= "number"; openRoom(); });
+if (!wideBoard.matches) at = "books"; openRoom();
 
+// The wall. Today: public items that were opened. After a decision: single searches, here only as examples.
+const TODAY = [...D.open.number.map(n => ["number", he(n), `${SITE}/number/${n}`]), ...D.open.cipher.map(x => ["cipher", x[0], x[1]]), ...D.open.topic.map(x => ["topic", x[0], x[1]]), ...[...D.open.post, ...D.open.seenPost].map(x => ["post", x[0], x[1]])];
+const NEXT = [["late", "word", "משיח", 358], ["late", "cipher", "אור הגאולה", 257], ["late", "number", null, 787], ["late", "new", null, 424], ["late", "word", "בראשית ברא אלהים", 1202], ["day", "word", "בית המקדש", 861], ["day", "number", null, 14], ["day", "cipher", "ירושלים", 596], ["day", "new", null, 611], ["day", "word", "שמע ישראל", 951], ["day", "word", "תורה", 611], ["day", "cipher", null, 743], ["day", "number", null, 1237], ["day", "word", "אמת", 441], ["day", "new", null, 1073]];
+const KINDS = { now: [["all", "הכול"], ["number", "מספרים"], ["cipher", "צפנים"], ["topic", "נושאים"], ["post", "מאמרים"]], next: [["all", "הכול"], ["word", "גימטריה"], ["cipher", "צופן"], ["number", "מספרים"], ["new", "חישוב חדש"]] };
+let mode = "now", wk = "all";
+const inscription = ([when, k, t, v]) => `<li class="${when}">${k === "number" ? num1(v) : t ? `${out(`${SITE}/number/${v}`, `${t} <bdi>${he(v)}</bdi>`)}${k === "cipher" ? "<em>בצופן</em>" : ""}` : `<em>${k === "cipher" ? "חיפוש חדש בצופן" : "חישוב חדש"}</em> ${out(`${SITE}/number/${v}`, `<bdi>${he(v)}</bdi>`)}`}</li>`;
+function drawWall() {
+  $("#wkind").innerHTML = KINDS[mode].map(([k, w]) => `<button data-k="${k}" aria-pressed="${k === wk}">${w}</button>`).join(""); all("#wkind button").forEach(b => b.addEventListener("click", () => { wk = b.dataset.k; drawWall(); $(`#wkind [data-k=${wk}]`).focus(); }));
+  $("#wall-lead").textContent = mode === "now" ? `מה פתחו השבוע באתר, גם כשרק אדם אחד פתח. בלי שעה, בלי כמות ובלי סימן מי פתח מה. השבוע ${D.open.from} עד ${D.open.to}.` : "כל חיפוש ציבורי בודד, גם של אדם אחד. מוצג באיחור של שעה לפחות ובסדר מעורבב, כדי שאי אפשר יהיה לקשר שני חיפושים לאותו אדם.";
+  if (mode === "now") { const l = TODAY.filter(x => wk === "all" || x[0] === wk), names = Object.fromEntries(KINDS.now); $("#wall").innerHTML = ["number", "cipher", "topic", "post"].map(k => { const g = l.filter(x => x[0] === k); return g.length ? `<div class="hour"><h3>${names[k]}</h3><ul class="words337">${(wk === "all" ? g.slice(0, k === "post" ? 5 : 9) : g).map(x => `<li>${out(x[2], x[1])}</li>`).join("")}</ul></div>` : ""; }).join("") + '<p class="state">החוק כבר מתיר, והנתונים כבר נמדדים. מבחר מתוך הרשימה המלאה.</p>'; return; }
+  const l = NEXT.filter(x => wk === "all" || x[1] === wk); $("#wall").innerHTML = '<p class="example">לדוגמה בלבד. אלה אינם חיפושים אמיתיים.</p>' + [["late", "בשעות האחרונות"], ["day", "היום"]].map(([w, n]) => { const g = l.filter(x => x[0] === w); return g.length ? `<div class="hour"><h3>${n}</h3><ul class="words337">${g.map(inscription).join("")}</ul></div>` : ""; }).join("") + '<p class="state ask">הכיוון אושר ב־26.12. ההפעלה דורשת אישור של החוק, מדיניות הפרטיות והתוספת בשרת.</p>';
+}
+choose("#mode", k => { mode = k; wk = "all"; drawWall(); }); drawWall();
+const VALUE = Object.fromEntries([..."אבגדהוזחטיכלמנסעפצקרשת"].map((c, i) => [c, i < 10 ? i + 1 : i < 19 ? (i - 8) * 10 : (i - 17) * 100])), FINAL = { ך: "כ", ם: "מ", ן: "נ", ף: "פ", ץ: "צ" }, sum = t => [...t].reduce((s, c) => s + (VALUE[FINAL[c] || c] || 0), 0);
+const KNOWN = new Set(["משיח", "אור הגאולה", "בראשית ברא אלהים", "בית המקדש", "ירושלים", "שמע ישראל", "תורה", "אמת", "אברהם"]), safe = t => t.replace(/[<>&"]/g, "");
+function fate() {
+  const t = $("#term").value.trim().replace(/\s+/g, " "), v = sum(t), say = (a, b) => { $("#fate").innerHTML = `<p>${a}</p><p class="quiet">${b}</p>`; };
+  if ($("#priv").checked) return say("לא יופיע בשום מקום", "האתר סופר שהייתה פעולה. הביטוי, המספר והצופן אינם נשמרים ואינם מוצגים, גם לא במגמות.");
+  if (!t) return say("…", "כתבו מילה, שם, פסוק או מספר.");
+  if (/@|:\/\/|www\.|\d[\d -]{4,}\d/.test(t)) return say("לא יופיע", "טלפון, דוא״ל, קישור ומספר של שש ספרות ומעלה אינם מוצגים בשום צורה.");
+  if (/^\d{1,5}$/.test(t)) return say(`<bdi>${he(Number(t))}</bdi>`, "מספר מוצג עם קישור לדף שלו.");
+  if (KNOWN.has(t)) return say(`${safe(t)} <bdi>${he(v)}</bdi>`, "ביטוי שכבר פורסם באתר או פסוק מזוהה מוצג במלואו.");
+  if (!v) return say("לא יופיע", "אין כאן ביטוי שאפשר לחשב.");
+  say(`חישוב חדש <bdi>${he(v)}</bdi>`, "הביטוי אינו פורסם באתר, ולכן המילים לא יוצאות מהשרת. מוצג הערך בלבד. כך שם פרטי שלא פורסם באתר אינו נחשף.");
+}
+$("#term").addEventListener("input", fate); $("#priv").addEventListener("change", fate); fate();
 const looks = v => { document.documentElement.dataset.look = v; all("#look button").forEach(b => b.setAttribute("aria-pressed", b.dataset.k === v)); };
 choose("#look", looks); looks(document.documentElement.dataset.theme === "light" ? "day" : "night");
 const views = v => { for (const k of ["tour", "audit"]) { $("#t-" + k).setAttribute("aria-selected", k === v); $("#" + k).hidden = k !== v; } $(".tour-only").hidden = v !== "tour"; draw(); };
 for (const k of ["tour", "audit"]) $("#t-" + k).addEventListener("click", () => { views(k); history.replaceState(null, "", "#" + k); });
 $("nav.views").addEventListener("keydown", e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { const next = $("#tour").hidden ? "tour" : "audit"; views(next); $("#t-" + next).focus(); } });
-$("#stamp").textContent = `נתונים אמיתיים של בני אדם בלבד, מעל סף הפרטיות. צולמו ב־${new Date(D.at).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}. מחקר פרטי אינו נכלל.`;
-function draw() { if (!$("#tour").hidden) { drawMap(); drawDays(); drawAge(); } }
+$("#stamp").textContent = `נתונים של בני אדם בלבד, לפי ספי הפרטיות. צולמו ב־${new Date(D.at).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}. מחקר פרטי אינו נכלל.`;
+function draw() { if (!$("#tour").hidden) { drawMap(); drawDays(); } }
 sayRoom(); drawNumbers(); views(location.hash === "#audit" ? "audit" : "tour");
 let wide = innerWidth; addEventListener("resize", () => { if (innerWidth !== wide) { wide = innerWidth; draw(); } });
 }
