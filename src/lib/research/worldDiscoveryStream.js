@@ -291,6 +291,9 @@ export async function readUnverifiedPublicResearch(client, { requested = 18 } = 
   }
 }
 
+/** What the order by `modified` leaves out: the registered Posts not read yet, and the Posts that were never edited. */
+export const lateSourcePosts = (missing = []) => [...(missing.length ? [`id.in.(${missing.join(",")})`] : []), "modified.is.null"].join(",");
+
 export async function fetchWorldDiscoveryStream({ limit = 18, publicPeople = [], includeResearch = false, includeGroups = true } = {}) {
   const requested = Math.max(1, Math.min(Number(limit) || 18, 40));
   const topicPromise = fetchTopicCardList({
@@ -335,10 +338,11 @@ export async function fetchWorldDiscoveryStream({ limit = 18, publicPeople = [],
     const rows = Array.isArray(data) ? data : [];
     // ZURIEL 7.12.2026 (live acceptance): a Post with a REGISTERED, proven update can be older by `modified` than the newest edits read above (a discovery added to an older Post
     // keeps its stored `modified`), so it never reached the feed and its new update was missing everywhere. The registered Posts not already read are read by id (one bounded
-    // request, same filters and boundary; none registered or all present: no request). A failure here never hides the rows already read.
+    // request, same filters and boundary). A failure here never hides the rows already read.
     const have = new Set(rows.map((row) => Number(row?.id)));
     const missing = Object.keys(PROVEN_POST_SOURCE_UPDATES).map(Number).filter((id) => Number.isSafeInteger(id) && !have.has(id)).slice(0, 24);
-    if (!missing.length) return rows;
+    // ZURIEL 29.12.2026: a Post that was never edited has no `modified`, so the order above puts it after every edited Post and the newest Post could be missing.
+    // The same bounded request brings the newest of them too.
     try {
       const extra = await supabase
         .from("posts")
@@ -347,8 +351,9 @@ export async function fetchWorldDiscoveryStream({ limit = 18, publicPeople = [],
         .not("tags", "cs", "{טיוטה}")
         .not("tags", "cs", "{פורום}")
         .in("source", ["wordpress", "SOD1820", "sod1820", "source_document", "ai", "uploaded_file"])
-        .in("id", missing);
-      return extra.error || !Array.isArray(extra.data) ? rows : [...rows, ...extra.data];
+        .or(lateSourcePosts(missing))
+        .order("date", { ascending: false }).limit(40 + missing.length);
+      return extra.error || !Array.isArray(extra.data) ? rows : [...rows, ...extra.data.filter((row) => !have.has(Number(row?.id)))];
     } catch {
       return rows;
     }
