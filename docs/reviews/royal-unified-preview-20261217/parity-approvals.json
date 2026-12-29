@@ -323,6 +323,6 @@
     },
     {"kind": "renamed", "token": "name:SOD1820 · בית", "to": "name:סוד 1820 כי לה׳ המלוכה · בית", "where": "everywhere"},
     {"kind": "renamed", "token": "name:SOD1820", "to": "name:סוד 1820", "where": ["/2029", "/"]},
-    {"kind": "renamed", "token": "name:מה קורה ב־SOD1820", "to": "name:מה קורה באתר סוד 1820", "where": ["/stats"]}
+    {"kind": "renamed", "token": "name:מה קורה ב־SOD1820", "to": "name:מה קורה בסוד 1820", "where": ["/stats"]}
   ]
 }
