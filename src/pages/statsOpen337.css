@@ -1,0 +1,42 @@
+/* /stats · the discoveries area in the open space (ZURIEL 30.12.2026, 337; Design V2 §14.17).
+   The rest of the page already stands without boxes (stats2029.css); this part still had pills, frames and cards inside a frame. Scoped to .stats29, so the Home section
+   that shares these parts is untouched. Roles: numbers stand open under one gold hairline, the discoveries run on a golden thread, the periods are text tabs.
+   Palette tokens only; nothing here hides a part, it only removes the box around it. */
+.stats29{--st-ink-gold:var(--r29-gold-ink,var(--st-gold))}
+
+/* The counts: the same open numeral as the tiles of the page, in one flowing grid. */
+.stats29 .dc29-totals{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:22px 26px;margin-block:0 22px}
+.stats29 .dc29-totals li>*{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:3px;min-block-size:0;padding:0;border:0;border-radius:0;background:none;text-align:start}
+.stats29 .dc29-totals b{font-size:clamp(28px,3.4vw,36px);line-height:1.15;font-weight:680;color:var(--s29-ink);font-variant-numeric:tabular-nums lining-nums}
+.stats29 .dc29-totals b::after{content:"";display:block;block-size:2px;inline-size:34px;margin-block:5px 3px;background:var(--st-gold)}
+.stats29 .dc29-totals span{font-size:14px;line-height:20px;color:var(--s29-ink)}
+.stats29 .dc29-totals a:hover span{text-decoration:underline;text-underline-offset:4px}
+.stats29 .dc29-totals li[data-zero] b{color:var(--s29-muted)}
+.stats29 .dc29-totals li[data-zero] b::after{opacity:.35}
+@media (max-width:700px){.stats29 .dc29-totals{grid-template-columns:1fr 1fr;gap:20px 18px}}
+
+/* The tree, by period: a title and text tabs, no frame. The pressed tab is underlined in gold, as the range of the page above it. */
+.stats29 section#discovery-world-stats.dc29-world{padding:0;border:0;border-radius:0;background:none;box-shadow:none;gap:6px;margin-block:2px 18px}
+.stats29 .dc29-world h3{margin:0;font-size:18px;line-height:26px;color:var(--s29-ink)}
+.stats29 .dc29-world-periods{display:flex;flex-wrap:wrap;gap:4px 14px}
+.stats29 .dc29-world-periods button[type=button][aria-pressed]{min-block-size:44px;padding:0 4px;border:0;border-radius:0;background:none;box-shadow:none;font:inherit;color:var(--s29-muted);cursor:pointer}
+.stats29 .dc29-world-periods button[type=button][aria-pressed=true]{color:var(--s29-ink);font-weight:650;background:linear-gradient(var(--st-gold),var(--st-gold)) center calc(50% + 15px)/calc(100% - 8px) 2px no-repeat}
+.stats29 .dc29-world-groups summary{padding-block:.5rem}
+
+/* The featured discovery: a hairline of gold above it, the tag is a word and not a pill. */
+.stats29 .dc29-featuredrow{gap:20px 36px;margin-block:6px 18px}
+.stats29 .dc29-featured,.stats29 .dc29-featured.is-primary{padding:14px 0 0;border:0;border-radius:0;background:linear-gradient(90deg,color-mix(in srgb,var(--st-gold) 60%,transparent),transparent 70%) top/100% 1px no-repeat}
+.stats29 .dc29-featured .dc29-tag{padding:0;border-radius:0;background:none;color:var(--st-ink-gold);font-weight:700}
+.stats29 .dc29-featured .dc29-tag::before{content:"";display:inline-block;inline-size:7px;block-size:7px;margin-inline-end:8px;background:var(--st-gold);rotate:45deg;vertical-align:.08em}
+
+/* The newest discoveries and contributions: a golden thread with a diamond at every unit; no card around them. */
+.stats29 .dc29-grid{gap:18px 44px}
+.stats29 .dc29-card{padding:0;border:0;border-radius:0;background:none}
+.stats29 .dc29-card h3{margin:0 0 8px;font-size:18px;line-height:26px;color:var(--s29-ink)}
+.stats29 .dc29-list{position:relative;padding-inline-start:20px;border-inline-start:1px solid color-mix(in srgb,var(--st-gold) 50%,transparent)}
+.stats29 .dc29-list>li{position:relative;border-block-start:0;padding-block:8px}
+.stats29 .dc29-list>li::before{content:"";position:absolute;inset-inline-start:-24px;inset-block-start:19px;inline-size:7px;block-size:7px;background:var(--st-gold);rotate:45deg}
+.stats29 .dc29-cols{padding-inline-start:0;border-inline-start:0}
+.stats29 .dc29-cols>li::before{content:none}
+.stats29 .dc29-n,.stats29 .dc29-card a.dc29-more,.stats29 .dc29-card .dc29-credit a{color:var(--st-ink-gold)}
+@media (prefers-reduced-motion:reduce){.stats29 .dc29-featured,.stats29 .dc29-list>li{transition:none}}

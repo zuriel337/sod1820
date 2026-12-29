@@ -53,7 +53,7 @@ export function useDiscoveryCenter(enabled = true) {
 function DiscoveryCountTiles({ items }) {
   if (!items?.length) return null;
   return <ul className="dc29-totals" aria-label="המספרים לפי סוג">
-    {items.map(item => <li key={item.key}>{item.to ? <Link to={item.to}><b>{fmt(item.value)}</b><span>{item.label}</span></Link> : <div><b>{fmt(item.value)}</b><span>{item.label}</span></div>}</li>)}
+    {items.map(item => <li key={item.key} data-zero={item.value === 0 ? "" : undefined}>{item.to ? <Link to={item.to}><b>{fmt(item.value)}</b><span>{item.label}</span></Link> : <div><b>{fmt(item.value)}</b><span>{item.label}</span></div>}</li>)}
   </ul>;
 }
 

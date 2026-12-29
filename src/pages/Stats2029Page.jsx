@@ -16,6 +16,7 @@ import RoyalGaugeSlot2029 from "../components/gauges2029/RoyalGaugeSlot2029.jsx"
 import ErrorBoundary2029 from "../components/experience2029/ErrorBoundary2029.jsx";
 import { evaluateS4Capability } from "../lib/spatial/gpuCapability.js";
 import "./stats2029.css";
+import "./statsOpen337.css";
 
 // ZURIEL 337, 25.12.2026: the whole page in the palace. The royal gauges stand first, in their full size; the activity hall opens after a press; every earlier block stays, without its box.
 const ActivityHall = lazy(() => import("../components/stats2029/ActivityHall2029.jsx"));
