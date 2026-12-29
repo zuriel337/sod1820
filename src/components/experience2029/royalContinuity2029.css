@@ -1,6 +1,6 @@
 /* Product frame, with the original v12 artwork and seal. No alternate page tree. */
 #root .sod29-root.royal-shell {
- --rs-h:78px;--rs-crest:65px;--rs-leading:74px;--rs-lift:0px;
+ --rs-h:78px;--rs-crest:65px;--rs-leading:74px;--rs-lift:0px;--rs-thread-gap:16px;
  --trans:color-mix(in srgb,var(--bg) 70%,transparent);
  --glass12:color-mix(in srgb,var(--bg) 98%,transparent);
  --paper12:linear-gradient(155deg,var(--wash7),transparent 36%),var(--glass12);
@@ -53,10 +53,11 @@
  & .rs-bar{color:var(--fg);direction:rtl}
  & .rs-bar button,& .sod29-header-search{border:0!important;background:transparent!important;box-shadow:none!important;padding:0 9px;min-height:44px;display:flex;align-items:center;gap:6px;color:inherit;font-size:15px}
  & .rs-bar button[aria-pressed=true]{color:var(--gold);background:var(--wash7)!important;border-radius:16px}
- & .sod29-orientation{position:relative;right:70px;color:var(--gold);max-width:230px!important}
+ & .sod29-orientation{position:relative;right:6px;color:var(--gold);max-width:230px!important}
  &[data-placement=right] .sod29-orientation{right:150px}
  & .sod29-orientation>span:first-child,& .sod29-orientation>i,&[data-entry=yes] .sod29-orientation{display:none!important}
- & .sod29-orientation b{color:var(--gold)!important}
+ /* The name stands in the place, the size and the weight of the name that opens the map (.kg-namebar), which takes its place when it arrives. */
+ & .sod29-orientation b{color:var(--gold)!important;font-size:18px!important;font-weight:700}
  & .sod29-orientation .sod29-context-name{color:var(--fg)!important}
  & .sod29-discovery-slot{margin:0 auto!important;min-height:0!important;height:auto!important;width:min(100%,760px)!important;max-width:100%!important;position:relative!important;top:0!important;z-index:3!important;box-shadow:none!important;border:0!important;background:transparent!important}
  & .river16-story[data-fold=true]{display:block!important;min-height:0!important;border:0!important;background:transparent!important}
@@ -159,7 +160,7 @@
   & .sod29-header-actions .sod29-header-workspace{
     inline-size:44px!important;padding:0!important;gap:0;border-radius:50%;background:none;border:0
   }
-  & .sod29-header-workspace .sod29-user-avatar.is-header{inline-size:44px;block-size:44px}
+  & .sod29-header-workspace .sod29-user-avatar.is-header{inline-size:38px;block-size:38px}
   @media(max-width:620px){& .sod29-header-search{display:none!important}}
   @media(max-width:440px){
     &[data-placement=center][data-entry=yes] .sod29-header-end .rs-bar{position:absolute;left:calc(100vw - 103px)}
@@ -218,11 +219,12 @@
  @media(max-width:1050px){
   & .sod29-theme-trigger b{display:none}
   & .sod29-theme-trigger>span{font-size:23px}
-  & .sod29-orientation b{font-size:15px!important;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+  & .sod29-orientation b{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
   &[data-placement=center] .sod29-orientation{display:none!important}
  }
  @media(min-width:1051px){
   &.surface-post .sod29-orientation{inline-size:230px;justify-content:flex-start}
+  &.surface-number .sod29-orientation-context{display:none}
   & .sod29-header-end{max-width:calc(50vw - 86px)!important}
   & .sod29-header-end .sod29-header-actions{flex-shrink:0}
   & .sod29-discovery-slot{left:calc(50vw - 50% - var(--rs-x,0px))}
@@ -345,7 +347,6 @@
  & .sod29-discovery-slot .r16-fold{padding-inline:9px;gap:8px}
  & .hl29-open-mid .hl29-entries a{padding-inline:4px!important}
  @media(max-width:355px){
-   & .sod29-header .sod29-orientation b{font-size:14px!important}
    & .r16-fold small{display:none}
    & .rs-bar .rs-palace{padding:0!important}
    & .hl29-open-mid .hl29-lead{font-size:27px!important}
@@ -432,7 +433,7 @@
  & [data-rs-symbol="action"],& [data-royal-tile="actions"]{--rs-jewel:#ffae86}
  & [data-rs-symbol="tools"],& [data-royal-tile="tools"]{--rs-jewel:#87bfff}
  & [data-rs-symbol="number"],& [data-royal-tile="number"],& [data-rs-symbol="kingdom"]{--rs-jewel:var(--gold)}
- & .sod29-page-intro .sod29-hero-copy :is(h1,h2),& .sod29-orientation[data-rs-identity] b{
+ & .sod29-page-intro .sod29-hero-copy :is(h1,h2){
   font-family:Rubik,sans-serif!important;letter-spacing:-.012em;line-height:1.23;overflow-wrap:anywhere;text-wrap:balance;font-weight:620!important
  }
  & .sod29-page-intro .sod29-hero-copy{min-inline-size:0;text-align:center}
@@ -617,10 +618,14 @@
 @media(max-width:1050px){
  #root .sod29-root.royal-shell[data-placement=center]:not([data-entry=yes]) .sod29-header .sod29-orientation{
   display:flex!important;align-items:center;max-width:calc(50vw - 99px)!important;
-  position:relative;inset-inline-start:0!important;overflow:hidden;
+  position:relative;inset-inline-start:6px!important;overflow:hidden;
  }
  #root .sod29-root.royal-shell[data-placement=center]:not([data-entry=yes]) .sod29-header .sod29-orientation b{
   display:block;white-space:normal!important;line-height:1.14;max-height:2.28em;overflow:hidden;text-wrap:balance;
+ }
+ @media(max-width:480px){
+  #root .sod29-root.royal-shell[data-placement=center]:not([data-entry=yes]) .sod29-header .sod29-orientation{inset-inline-start:0!important}
+  #root .sod29-root.royal-shell .sod29-header .sod29-orientation b{font-size:14px!important}
  }
 }
 
@@ -708,6 +713,14 @@ html #root .royal-shell[data-light=dark] .hall-lab .research337{--glint:#f8d798}
  & svg{flex:none}
 }
 @media(max-width:350px){#root .sod29-root.royal-shell[data-entry=yes] .sod29-header .rs-die{display:none}} /* the large crown of the Home needs the whole middle */
+/* Even spaces between what is seen in the bar: the drawings differ in width inside equal 44px places, so the drawing moves in its place and the place itself, which is pressed, does not. */
+#root .sod29-root.royal-shell .sod29-header-end {--rs-see-1:1.4px;--rs-see-2:8px;
+ & .rs-display>*{translate:var(--rs-see-1)}
+ & .rs-die>svg{translate:var(--rs-see-2)}
+ @media(max-width:1250px){--rs-see-1:.6px;--rs-see-2:1.8px}
+ @media(max-width:1050px){--rs-see-1:8.6px;--rs-see-2:5.8px}
+ @media(max-width:620px){--rs-see-1:5.6px;--rs-see-2:0px}
+}
 #root .sod29-root.royal-shell .rs-die[data-turning] svg {animation:rsDie .52s cubic-bezier(.22,.68,.23,1)}
 @keyframes rsDie{40%{transform:translateY(-5px) rotate(200deg)}to{transform:rotate(360deg)}}
 #root .sod29-root.royal-shell :is(.rs-display,.sod29-palace button,.sod29-palace summary):focus-visible {outline:3px solid var(--fg)!important;outline-offset:2px}

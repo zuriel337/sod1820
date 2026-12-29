@@ -191,7 +191,6 @@
    & .rf-number .rf-emblem h1{font-size:min(17vw,calc(98vw / var(--digits)))!important}
  }
 }
-#root .royal-shell .sod29-content:has(>[data-fusion-page]) {padding-top:0!important}
 @media(min-width:1100px){
  #root .royal-shell .sod29-main-stage:has([data-fusion-page]){grid-template-columns:minmax(0,1fr) 286px!important;gap:12px!important}
  #root .royal-shell .sod29-content:has(>[data-fusion-page]){padding-inline:12px!important;margin:0!important;width:100%!important;max-width:100%!important}

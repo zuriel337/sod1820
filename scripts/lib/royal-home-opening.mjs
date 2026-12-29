@@ -40,8 +40,8 @@ ${waiting} .sod29-opening .sod29-opening-bar.sod29-opening-bar::before,${waiting
 ${waiting} .sod29-opening .sod29-opening-bar.sod29-opening-bar::before{background:var(--ho-surface);mask:${drawing('lip')} center/100% 100% no-repeat}
 ${waiting} .sod29-opening .sod29-opening-bar.sod29-opening-bar::after{background:${drawing('rim')} center/100% 100% no-repeat;mask:none}
 ${waiting} .sod29-opening-dip{display:none}${waiting}>.sod29-first-frame .ff-strip{left:50%}
-#root .ho::before{content:"";position:absolute;top:-48px;left:50%;translate:-50% 0;width:min(100%,760px);height:46px;background:linear-gradient(105deg,var(--rf-strip));border-block:1px solid rgb(var(--rf-brow)/.56)}
-.ho{z-index:1;top:154px;left:calc(50% + var(--ho-in,0px));translate:-50% 0;box-sizing:border-box;width:min(100% - var(--ho-rail),784px);padding:clamp(12px,2vh,24px) 12px 24px;overflow-x:clip;text-align:center;color:var(--rf-fg);font:400 18px/1.72 Rubik,'Sod Rubik Fallback',Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+#root .ho::before{content:"";position:absolute;box-sizing:border-box;top:-46px;left:50%;translate:-50% 0;width:min(100%,760px);height:46px;background:linear-gradient(105deg,var(--rf-strip));border-block:1px solid rgb(var(--rf-brow)/.56)}
+.ho{z-index:1;top:152px;left:calc(50% + var(--ho-in,0px));translate:-50% 0;box-sizing:border-box;width:min(100% - var(--ho-rail),784px);padding:clamp(12px,2vh,24px) 12px 24px;overflow-x:clip;text-align:center;color:var(--rf-fg);font:400 18px/1.72 Rubik,'Sod Rubik Fallback',Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 .ho a{pointer-events:auto;color:inherit;text-decoration:none}.ho svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 .ho p{margin:0}.ho.ho :is(.ho-title,.ho-open){font-family:Rubik,'Sod Rubik Fallback',Arial,sans-serif}.ho.ho .ho-title{margin:0 0 18px;font-size:clamp(39px,6vw,62px);font-weight:650;line-height:1.15;letter-spacing:-.045em}
 .ho-gates{display:flex;align-items:center;justify-content:center;gap:clamp(10px,4vw,26px)}.ho-gates::after{content:"";width:4px;height:4px;transform:rotate(45deg);background:var(--ho-dec);opacity:.7}
