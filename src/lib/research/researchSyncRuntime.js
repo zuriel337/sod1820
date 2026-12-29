@@ -391,7 +391,7 @@ export function createResearchSyncRuntime({ userId = null, storage, session, rea
     localOnly: async (op, o) => (await lazyLocalOnly()).api[op]({ ...o, ...localOnlyContext(), commit, live: active && !disabled && cloudEnabled && !!userId }),
     setMode(value) { if (!active || disabled) return; mode = value === 'discovery' ? 'discovery' : 'reader'; persist(); notify(); },
     // Export is caller-initiated, principal-bound and never publishes or auto-adopts unscoped v1 data.
-    exportPending: () => clone({ principal, revision, queue, inflight }),
+    exportPending: () => clone({ principal, revision, queue, inflight, cloudReady }),
     exportLegacy({ confirmLocalAccess = false } = {}) {
       if (!active || disabled || !confirmLocalAccess) return null;
       // Explicit recovery export only. Old v1 mixed guest/account data, so ownership is UNKNOWN.
