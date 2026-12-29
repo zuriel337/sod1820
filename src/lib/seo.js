@@ -1,11 +1,12 @@
 // ניהול SEO צד-לקוח ל-SPA: כותרת, תיאור, canonical, Open Graph ו-Twitter.
 // ה-SPA מוגש כ-index.html יחיד, ולכן כל דף מעדכן את התגיות בעצמו בעת טעינה.
-import { SITE_BRAND, SITE_NAME } from "./siteName.js"; // the one source of the site's name
 import { resolveThumb, isVideoUrl } from "./thumbResolve.js"; // Thumbnail Validity Gate — thumbnail=תמונה בלבד
 
 // כתובת האתר הקנונית (דומיין המותג). לשנות כאן אם הדומיין משתנה.
 export const SITE_URL = "https://sod1820.co.il";
-export { SITE_NAME, SITE_BRAND };
+// ZURIEL 28.12.2026: the full official name is SITE_BRAND, written the same everywhere the site names itself. SITE_NAME is its short form, at the end of a page title.
+export const SITE_NAME = "סוד 1820";
+export const SITE_BRAND = "סוד 1820 כי לה׳ המלוכה";
 // Approved homepage identity, projected by the existing client and OG owners. Wording: ZURIEL 21.11.2026 (#1470), verbatim
 // (geresh ׳ and gershayim ״ as in the issue); the title opens with the full official name (ZURIEL 28.12.2026; before it e7222bcd). The home document's readable words are in homePublicWords2029.js (server only).
 export const PUBLIC_HOME_SEO = Object.freeze({
