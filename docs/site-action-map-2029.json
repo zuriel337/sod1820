@@ -455,6 +455,31 @@
  ],
  "page_actions": [
   {
+   "id": "updates.together",
+   "shown": "{פריטים מאותו סוג}",
+   "name": "{פריטים מאותו סוג}",
+   "textKey": "action.updates.together",
+   "owner": "src/components/experience2029/HomeSince.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/",
+   "many": true,
+   "hook": "[data-action-id=\"updates.together\"]"
+  },
+  {
+   "id": "updates.all",
+   "shown": "פתח עוד",
+   "name": "פתח עוד",
+   "textKey": "action.updates.all",
+   "owner": "src/components/experience2029/HomeSince.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/",
+   "hook": "[data-action-id=\"updates.all\"]"
+  },
+  {
    "id": "calculator.write",
    "shown": "לכתוב חידוש",
    "name": "לכתוב חידוש",
@@ -797,6 +822,19 @@
    "page": "/",
    "many": true,
    "hook": "[data-action-id=\"footer.more\"]"
+  },
+  {
+   "id": "updates.join",
+   "shown": "הרשמה לעדכונים",
+   "name": "הרשמה לעדכונים",
+   "textKey": "action.updates.join",
+   "owner": "src/components/experience2029/JoinUpdates2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "page": "/",
+   "many": true,
+   "hook": "[data-action-id=\"updates.join\"]"
   },
   {
    "id": "library.collection",
@@ -4179,6 +4217,7 @@
     "פתיחה"
    ],
    "tests": [
+    "test/ai-engine-exposure-2029.test.mjs",
     "test/edge-big-number-eligibility.test.mjs",
     "test/finding-identity-rooms-337.test.mjs",
     "test/first-words-2029.test.mjs",
@@ -4189,8 +4228,7 @@
     "test/journeys-station-gate-on-14a-337.test.mjs",
     "test/live-locks-337.test.mjs",
     "test/number-address-canonical-2029.test.mjs",
-    "test/number-phrase-document-reads-2029.test.mjs",
-    "test/old-journey-410-2029.test.mjs"
+    "test/number-phrase-document-reads-2029.test.mjs"
    ]
   },
   {
@@ -5544,6 +5582,7 @@
     "שחזר טיוטה"
    ],
    "tests": [
+    "test/ai-engine-exposure-2029.test.mjs",
     "test/community-royal-337.test.mjs",
     "test/first-words-2029.test.mjs",
     "test/footer-2029.test.mjs",
@@ -5554,8 +5593,7 @@
     "test/owner-name-337.browser.mjs",
     "test/owner-name-337.test.mjs",
     "test/page-action-identity-2029.browser.mjs",
-    "test/public-menu-sections-2029.test.mjs",
-    "test/public-reading-release-2029.test.mjs"
+    "test/public-menu-sections-2029.test.mjs"
    ]
   },
   {

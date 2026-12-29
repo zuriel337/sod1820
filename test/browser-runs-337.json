@@ -19,6 +19,7 @@
   "test/gallery-quiet-share-2029.browser.test.mjs",
   "test/here-one-community-337.browser.mjs",
   "test/home-opening-continuity-337.browser.mjs",
+  "test/home-post-picture-337.browser.mjs",
   "test/home-video-window-337-2029.browser.test.mjs",
   "test/home-world-activity-337-2029.browser.test.mjs",
   "test/live-locks-337.browser.mjs",

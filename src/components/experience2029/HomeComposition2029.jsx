@@ -33,6 +33,7 @@ const HomeLiving2029 = lazy(() => import("./HomeLiving2029.jsx"));
 import { SystemFeedContext2029 } from "./systemFeedContext2029.js";
 import SeriesBell2029 from "./SeriesBell2029.jsx";
 import { GemExpression2029, GemValue2029 } from "./GemOperand2029.jsx";
+import { GemControls2029 } from "./gemControls2029.js";
 import HomeSearch2029 from "./HomeSearch2029.jsx";
 import HomeGematriaLine2029 from "./HomeGematriaLine2029.jsx";
 import HomeFeaturedPost2029, { useHomeFeaturedPost } from "./HomeFeaturedPost2029.jsx";
@@ -155,6 +156,7 @@ function homeUpdateMedia(model) {
 }
 
 // The large lead of "עדכונים אחרונים" (the newest update); the first thing under the opening, so it loads eagerly at high priority in a reserved box.
+const GEM_CONTROLS = { Expression: GemExpression2029, Value: GemValue2029 };
 function homeLeadMedia(model) {
   const image = homeMediaProps2029(model.thumb, "lead");
   return image.src ? <img className="h29-lead-img" {...image} alt="" width="480" height="270" loading="eager" fetchPriority="high" decoding="async"
@@ -621,14 +623,14 @@ export default function HomeComposition2029({
         then the updates and the map card stand side by side on a desktop and stack on a phone. */}
     {/* The living stylesheet is lazy too. Reserve the first viewport before either chunk arrives. */}
     {living ? <Suspense fallback={reserve}>
-      <SystemFeedContext2029.Provider value={frontFeed}>
+      <SystemFeedContext2029.Provider value={frontFeed}><GemControls2029.Provider value={GEM_CONTROLS}>
       <HomeLiving2029 gateHome={gateHome} front337={frontFeed?.homeFront} category337={frontFeed?.category337} target337={targetImageId} showSections={showSections} onOpeningReady={setOpeningReady} onVideosNear={setLivingVideosNear} onFeaturedNear={setLivingFeaturedNear} primarySeries={primarySeries} primarySpec={primarySpec} families={livingData?.families} videoModels={livingData?.videoModels} videosHref={HOME_VIDEOS_HREF}
         ownModels={livingOwn} externalModels={livingData?.externalModels} systemPulse={pulse} notable={data.notable} notableLoading={data.notableLoading} people={people} onWorldNear={setLivingWorldNear}
         midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} orGeulaOpen={orGeulaOpen} onNavigate={onNavigate} onOpenNow={onOpenNow}
         archiveHref={PUBLIC_READING_RELEASE ? "/archive?tab=cascade" : "/2029/posts"} featured={featured} mediaFor={homeMediaProps2029} elsEntry={elsEntry} continuity={continuity} otherSeries={<HomeOtherSeries state={seriesState} />}
         latestUpdates={<HomeLatestFront2029 media={homeUpdateMedia} leadMedia={homeLeadMedia} postsOnly={postsOnly} />}
         buildingNote={<BuildingSignupNote2029 scope="home" onSignup={scrollToNewsletter} />} />
-      </SystemFeedContext2029.Provider>
+      </GemControls2029.Provider></SystemFeedContext2029.Provider>
     </Suspense> : null}
     {living ? null : <>
     <div className="h29-band" data-home-band="true">
