@@ -1548,6 +1548,67 @@
    "hook": "[data-action-id=\"book.raziel\"]"
   },
   {
+   "id": "book.read",
+   "shown": "להתחיל לקרוא",
+   "name": "להתחיל לקרוא",
+   "textKey": "action.book.read",
+   "owner": "src/pages/BookEntrancePage.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/book/:slug",
+   "hook": "[data-action-id=\"book.read\"]"
+  },
+  {
+   "id": "book.rooms",
+   "shown": "לחדרי המחקר",
+   "name": "לחדרי המחקר",
+   "textKey": "action.book.rooms",
+   "owner": "src/pages/BookEntrancePage.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/book/:slug",
+   "hook": "[data-action-id=\"book.rooms\"]"
+  },
+  {
+   "id": "book.scan",
+   "shown": "לראות את הדפוס",
+   "name": "לראות את הדפוס",
+   "textKey": "action.book.scan",
+   "owner": "src/pages/BookEntrancePage.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "page": "/book/:slug",
+   "hook": "[data-action-id=\"book.scan\"]"
+  },
+  {
+   "id": "book.part",
+   "shown": "{שם החלק}",
+   "name": "{שם החלק}",
+   "textKey": "action.book.part",
+   "owner": "src/pages/BookEntrancePage.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/book/:slug",
+   "many": true,
+   "hook": "[data-action-id=\"book.part\"]"
+  },
+  {
+   "id": "book.back",
+   "shown": "להיכל הספרים",
+   "name": "להיכל הספרים",
+   "textKey": "action.book.back",
+   "owner": "src/pages/BookEntrancePage.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/book/:slug",
+   "hook": "[data-action-id=\"book.back\"]"
+  },
+  {
    "id": "talk.send",
    "shown": "פרסום",
    "name": "פרסום",

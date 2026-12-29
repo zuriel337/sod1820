@@ -66,3 +66,4 @@
 @media(prefers-reduced-motion:reduce){.arh29-stage{animation:none}}
 @media(forced-colors:active){.arh29-ink{background:CanvasText;forced-color-adjust:none}.arh29-sign path{stroke:CanvasText}.arh29-leaves .seen{stroke:Highlight}.arh29-leaves .leaf{stroke:GrayText}}
 .arh29-unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.arh29-edition{color:var(--arb-soft);line-height:1.5}.arh29-edition span{display:block}

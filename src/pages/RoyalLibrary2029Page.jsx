@@ -2,6 +2,8 @@ import React, { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo
 import { Link, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import Sod2029Shell, { RoomTitle } from "../components/experience2029/Sod2029Shell.jsx";
 import { AHAVAT_BOOK_PATH, AHAVAT_MUSEUM_PATH } from "../data/ahavatParts2029.js";
+import { FLAGSHIP_BOOK } from "../data/bookAcceptance2029.js";
+import { bookDoor, booksInWords, intakeGaps } from "../data/bookIntake.js";
 import { getAllBookReaderManifests } from "../data/bookReader2029.js";
 import { ALL_PRODUCT_REGISTRATIONS, bookProductId } from "../data/bookRegistrations2029.js";
 import { characterOf, LIBRARY_METADATA, LIBRARY_RELATIONS, LIBRARY_SOURCE_NOTES, loadRoyalLibrary, pagesOf, shelvesFor } from "../data/royalLibrary2029.js";
@@ -21,8 +23,8 @@ const RoyalSource2029 = lazy(() => import("../components/books2029/royal/RoyalSo
 // Every book that has a manifest stands here; a new one finds its shelf by itself (shelvesFor).
 const MANIFESTS = getAllBookReaderManifests(), SLUGS = MANIFESTS.map(book => book.slug), BOOK = Object.fromEntries(MANIFESTS.map(book => [book.slug, book])), SHELVES = shelvesFor(SLUGS);
 const LONGEST = Math.max(...MANIFESTS.map(book => book.pdfPages)), PAGES = MANIFESTS.reduce((sum, book) => sum + book.pdfPages, 0), number = v => v.toLocaleString("he-IL"), NONE = { seen: [], maybe: [] };
-const short = slug => characterOf(BOOK[slug]).short || BOOK[slug].title, START = { shelf: "ahavat-torah", subject: "chariot" };
-const CHUMASH = [12, 23, 33, 43, 54], books = n => (n === 1 ? "ספר אחד" : `${n} ספרים`), pages = n => (n === 1 ? "עמוד אחד" : `${n} עמודים`), COUNT = ["", "ספר אחד", "שני ספרים", "שלושה ספרים", "ארבעה ספרים", "חמישה ספרים", "שישה ספרים", "שבעה ספרים", "שמונה ספרים", "תשעה ספרים", "עשרה ספרים"][SLUGS.length] || books(SLUGS.length);
+const short = slug => characterOf(BOOK[slug]).short || BOOK[slug].title, START = { shelf: FLAGSHIP_BOOK || SHELVES[0].books[0], subject: "chariot" };
+const CHUMASH = [12, 23, 33, 43, 54], books = n => (n === 1 ? "ספר אחד" : `${n} ספרים`), pages = n => (n === 1 ? "עמוד אחד" : `${n} עמודים`), COUNT = booksInWords(SLUGS.length);
 // Torah, Prophets, Writings: the twenty-four books, before any page of them is here.
 const TANAKH = [["תורה", 5], ["נביאים", 8], ["כתובים", 11]];
 const NARROW = "(max-width:900px)";
@@ -59,20 +61,22 @@ export default function RoyalLibrary2029Page() {
   const waiting = topic ? SLUGS.filter(name => readable(name) && here[name].maybe.length) : [];
   let start = 0; const floor = hall ? hall.floor.map(([name, letters], i) => { const from = start; start += letters; return { name, letters, from, i, book: CHUMASH.findIndex(end => i < end) }; }) : [];
 
-  const stage = name => { const book = BOOK[name], nature = characterOf(book), product = of(name), may = readable(name), flagship = name === "ahavat-torah";
+  const stage = name => { const book = BOOK[name], nature = characterOf(book), product = of(name), may = readable(name), opened = Boolean(product?.open), { edition, rooms } = book.intake, waits = opened ? [] : intakeGaps(book).open;
     return <section className="arh29-stage" aria-label={short(name)} key={name}>
       <span className="arh29-sign-place">{hall && <RoyalBookSign2029 sign={nature.sign} signs={hall.signs} chapters={book.chapters} label={`הסימן של ${short(name)}: ${nature.line}`} />}</span>
       {!narrow && <h2 className="arb29-display">{short(name)}</h2>}<p className="arh29-who">{book.author}</p><p>{nature.line}</p>
       {product && <ProductProgress2029 state={product} title={short(name)} size="stage" waiting={reading} />}
-      {may ? <div className="arb29-actions"><Link className="r29-btn is-primary arh29-door" to={flagship ? AHAVAT_BOOK_PATH : book.experience?.href || `/book/${name}`}>{flagship ? "לפתוח את הספר" : nature.door}</Link>
-        {flagship && <Link className="arh29-quiet" to={AHAVAT_MUSEUM_PATH}>{nature.door}</Link>}<button type="button" className="r29-btn" onClick={() => show(name, nature.page || 1)}>לראות את הצילום</button></div>
-        : <p className="arh29-soon">הספר בהכנה. הקריאה בו תיפתח כשההכנה תושלם.</p>}
+      <p className="arh29-edition">{edition.line}. {edition.scan}.{waits.length > 0 && <span>עוד לא סגור: {waits.join("; ")}.</span>}</p>
+      {!opened && <p className="arh29-soon">הספר בהכנה. הקריאה בו תיפתח כשההכנה תושלם.</p>}
+      {may && <div className="arb29-actions">{opened && <Link className="r29-btn is-primary arh29-door" to={bookDoor(name, opened)}>לפתוח את הספר</Link>}
+        {opened && rooms && <Link className="arh29-quiet" to={rooms}>{nature.door}</Link>}<button type="button" className="r29-btn" onClick={() => show(name, nature.page || 1)}>לראות את הצילום</button>
+        {isAdmin && !opened && book.intake.registered && <Link className="arh29-quiet" to={bookDoor(name, true)}>שולחן העבודה</Link>}{isAdmin && !opened && book.experience && <Link className="arh29-quiet" to={book.experience.href}>{nature.door}</Link>}</div>}
     </section>; };
 
-  // The flagship is offered from the head of the page, from the walk and from the floor, each only while it is open.
+  // The book that leads the library is offered from the head of the page, from the walk and from the floor, each only while it is open.
   const tanakh = state["product:books:tanakh"], inside = readable("ahavat-torah"), Stone = inside ? Link : "a";
   return <Sod2029Shell wide surface="books" introVariant="none" title="היכל הספרים"><div className="arb29 arh29" dir="rtl" style={royalRoomVars(use2029Palette())}>
-    <RoyalGate2029 beside={<HallRow2029 title={LIBRARY_METADATA.title} surface="library" />} picture="shelf" at={3} bookOpen={inside} alt="שמונה ספרים על מדפי אבן, ואהבת תורה עומד לפניהם על כן מואר" onBook={name => { if (BOOK[name]) { wanted.current = true; pick({ shelf: name, walk: null }); } }}>
+    <RoyalGate2029 beside={<HallRow2029 title={LIBRARY_METADATA.title} surface="library" />} picture="shelf" at={3} bookOpen={inside} alt={`${COUNT} על מדפי אבן, ואהבת תורה עומד לפניהם על כן מואר`} onBook={name => { if (BOOK[name]) { wanted.current = true; pick({ shelf: name, walk: null }); } }}>
       <RoomTitle help="books"><h1 className="arb29-title">היכל הספרים</h1></RoomTitle>
       <p>{COUNT}, {number(PAGES)} עמודים. ליד כל ספר כתוב כמה מההכנה שלו כבר הושלם, ולחיצה מראה מה מוכן.</p>
       {inside && <div className="arb29-actions"><Link className="r29-btn is-primary arg29-main" to={AHAVAT_BOOK_PATH}>לפתוח את אהבת תורה</Link></div>}
