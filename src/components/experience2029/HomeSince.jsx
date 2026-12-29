@@ -15,7 +15,8 @@ import "./homeSince.css";
 const ago = at => recordTimeLabel(new Date(at).toISOString(), "relative");
 const he = n => Number(n).toLocaleString("he-IL");
 const FOLLOWS_WAIT = 1500;
-// A book stands in its own cover, the one the book room made. A book without a cover here is told in words alone.
+// A book stands in the cover its registration carries (product.cover). Until the registration of the first book carries it, its cover is read from the
+// book room here; this line goes when it does. A book without a cover is told in words alone.
 const COVERS = { "book:ahavat-torah": new URL("../books2029/royal/promo/art/cover.webp", import.meta.url).href };
 
 /** The follows of whoever is here, from the one shared read of the follow engine. null = not known yet. A first visit and private research ask nothing,
@@ -110,9 +111,9 @@ function News({ models: every, pictures, loading: reading, leadMedia, userId, hi
   const talk = news ? groupNews(groups, news.mode === "seen" ? news.since : news.from) : null, lead = news?.lead, beyond = news?.beyond;
   // What the thread already tells is not told again in the open list.
   const told = new Set(news ? [lead, beyond, ...[...news.lines, ...news.earlier].flatMap(line => line.items)].filter(Boolean).map(x => x.model.id) : []), rest = news ? models.filter(model => !told.has(model.id)).map(plain).sort((a, b) => Date.parse(b.at) - Date.parse(a.at)) : [];
-  const Big = ({ x, name }) => <div className={name} data-home-update-lead={x === lead ? x.model.id : undefined} data-home-update-item={x.model.id} data-mine={x.follow ? "" : undefined}>
+  const Big = ({ x, name, cover = x.model.cover || COVERS[x.model.id] }) => <div className={name} data-home-update-lead={x === lead ? x.model.id : undefined} data-home-update-item={x.model.id} data-mine={x.follow ? "" : undefined}>
     <Go x={x} updates={updates}>
-      {COVERS[x.model.id] ? <span className="hs337-pic is-book" aria-hidden="true"><img src={COVERS[x.model.id]} alt="" width="420" height="567" loading="eager" fetchPriority="high" decoding="async" /><b>{x.model.title.split(" ").map(word => <i key={word}>{word}</i>)}</b></span> : x.model.thumb && leadMedia ? <span className="hs337-pic">{leadMedia(x.model)}</span> : null}
+      {cover ? <span className="hs337-pic is-book" aria-hidden="true"><img src={cover} alt="" width="420" height="567" loading="eager" fetchPriority="high" decoding="async" /><b>{x.model.title.split(" ").map(word => <i key={word}>{word}</i>)}</b></span> : x.model.thumb && leadMedia ? <span className="hs337-pic">{leadMedia(x.model)}</span> : null}
       <span><small>{kindWords(x.kind)} · <time dateTime={x.at}>{ago(x.at)}</time></small><strong>{x.model.title}</strong><Why x={x} /></span></Go>
   </div>;
   const lines = list => list.map(line => line.items.length === 1 ? <Row key={line.kind} x={line.items[0]} updates={updates} /> : <Together key={line.kind} line={line} updates={updates} />);

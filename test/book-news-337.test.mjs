@@ -25,6 +25,19 @@ test("a new gate in an open book is its own news, and leads to the gate", () => 
   // A correction with no decision, or with nothing to say, is not news.
   assert.ok(!news(null, { records: { "ahavat-torah": { renewed: [{ on: "2026-12-27", text: "תיקון קטן" }, { on: "2026-12-27", decision: "x" }] } } }).some(x => x.item.sourceKind === "book_gate"));
 });
+test("two gates of one book on one day are two news, each with its own id", () => {
+  const gate = (text, page) => ({ on: "2026-12-27", decision: "x", text, href: `/book/ahavat-torah?page=${page}` });
+  const gates = news(null, { records: { "ahavat-torah": { renewed: [gate("שער א", 19), gate("שער ב", 40), { ...gate("שער ג", 40) }] } } }).filter(x => x.item.sourceKind === "book_gate");
+  assert.equal(gates.length, 3); assert.equal(new Set(gates.map(x => x.id)).size, 3);
+  const x = homeNews(gates, { now: NOW }); assert.equal(new Set([x.lead, x.beyond, ...x.lines.flatMap(line => line.items)].filter(Boolean).map(one => one.model.id)).size, 3);
+});
+test("nothing is told before its opening: a day that has not come, or a lock that moved without a recorded opening", () => {
+  const book = reg("ahavat-torah"), product = more => [{ ...book, product: { ...book.product, ...more } }];
+  assert.deepEqual(news(null, { registrations: product({ opened: { on: "2026-12-30", decision: "x" } }) }), []);
+  assert.deepEqual(news(null, { registrations: product({ opened: undefined }) }), []); assert.deepEqual(news(null, { registrations: product({ opened: { on: "2026-12-27" } }) }), [], "an opening without a decision");
+  assert.deepEqual(news({ lock_book_ahavat_torah: { enabled: false, updated_at: "2026-12-27T10:00:00Z" } }, { registrations: product({ opened: undefined }) }), []);
+  assert.ok(!news(null, { records: { "ahavat-torah": { renewed: [{ on: "2026-12-30", decision: "x", text: "שער עתידי" }] } } }).some(x => x.item.sourceKind === "book_gate"));
+});
 test("a new book stands in the centre for everyone, and the reader's own news keep the second place", () => {
   const row = (id, days, follow) => ({ id, at: new Date(NOW - days * DAY).toISOString(), follow, item: { sourceKind: "post", sourcePublishedAt: new Date(NOW - days * DAY).toISOString() }, row: {} });
   const x = homeNews([...news(null), row("new", .1), row("mine", 1, "מימד חמש")], { now: NOW });
