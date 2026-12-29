@@ -1,0 +1,105 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { awakeOf, followedAs, groupNews, homeNews, nextVisit, subjectsOf, readPosts, keepRead, visitKey, writerOf } from "../src/lib/homeSince.js";
+const NOW = Date.parse("2026-12-28T20:00:00Z"), H = 3600000, iso = h => new Date(NOW - h * H).toISOString();
+const row = (id, sourceKind, h, more = {}) => ({ id, at: iso(h), follow: more.follow, shelf: more.shelf, item: { sourceKind, sourcePublishedAt: iso(h), ...more.item }, row: more.row || {} });
+const edit = (id, h) => row(id, "post", h, { item: { sourcePublishedAt: iso(3000) }, row: { edited: true } });
+const doc = (id, h, primaryValue, relatedValues = [primaryValue]) => ({ id, sourceKind: "gallery_update", label: "תיעוד", fullText: "", streamAddedAt: iso(h), primaryValue, relatedValues });
+const news = (rows, since = null, more) => homeNews(rows, { since, now: NOW, ...more });
+
+test("a visit ends after half an hour; a refresh or Back keeps the same boundary", () => {
+  assert.deepEqual(nextVisit(null, NOW), { since: null, at: NOW, known: false });
+  assert.deepEqual(nextVisit({ since: null, at: NOW - 40 * H }, NOW), { since: NOW - 40 * H, at: NOW, known: true });
+  assert.deepEqual(nextVisit({ since: NOW - 40 * H, at: NOW - H / 4 }, NOW), { since: NOW - 40 * H, at: NOW, known: true });
+  assert.equal(nextVisit({ since: 5, at: NOW + H }, NOW).since, null, "a clock from the future is not believed");
+});
+test("every account has its own memory on a shared device, and the key does not name the account", () => {
+  const a = visitKey("11111111-aaaa"), b = visitKey("22222222-bbbb");
+  assert.equal(new Set([a, b, visitKey(null)]).size, 3); assert.ok(!a.includes("11111111"));
+});
+const unit = (id, h, more = {}) => row(id, "post", 1, { item: { sourcePublishedAt: iso(more.born ?? 3000) }, row: { edited: true, proven: { at: iso(h), entryHref: `/${id}#unit`, label: "תחנה חדשה" } }, ...more });
+const ids = list => list.map(x => x.model.id);
+test("a technical edit is not news and does not make an old Post the newest. A unit with a proof is told, by its own name and place", () => {
+  const x = news([edit("e", 1), row("p", "post", 9)], NOW - 30 * H);
+  assert.equal(x.count, 1); assert.equal(x.post.model.id, "p"); assert.equal(x.unit, null);
+  const y = news([unit("u", 4), row("p", "post", 9)], NOW - 30 * H);
+  assert.equal(y.post.model.id, "p"); assert.equal(y.unit.kind, "grown"); assert.equal(y.unit.added, "תחנה חדשה"); assert.equal(y.unit.href, "/u#unit"); assert.equal(y.count, 2);
+});
+test("a Post that was published now and touched up a minute later is new, at the time it was published", () => {
+  const x = news([row("p", "post", 1, { item: { sourcePublishedAt: iso(2) }, row: { edited: true } })], NOW - 30 * H);
+  assert.equal(x.post.kind, "post"); assert.equal(x.post.at, iso(2));
+});
+test("the newest Post and the newest unit are always there: after a visit, when both were read, for a follower, under a new book and in a quiet month", () => {
+  const rows = [row("b", "book", 1), row("mine", "gallery_update", 1, { follow: "זרם המציאות" }), row("old", "post", 60, { follow: "אלון לוי" }), row("p", "post", 50), unit("u", 500)];
+  for (const [since, read] of [[null, {}], [NOW - H, {}], [NOW - 30 * H, { p: NOW, u: NOW }], [NOW - 30 * 24 * H, null]]) {
+    const x = news(rows, since, { read }); assert.equal(x.post.model.id, "p"); assert.equal(x.unit.model.id, "u");
+  }
+  const quiet = news([row("p", "post", 900), unit("u", 1000)]); assert.equal(quiet.mode, "latest"); assert.equal(quiet.count, 0); assert.equal(quiet.post.model.id, "p"); assert.equal(quiet.unit.model.id, "u");
+});
+test("what was not opened waits under its own name through every visit, up to three, the follows first, until it is opened", () => {
+  const rows = [1, 2, 3, 4, 5].map(n => row(`post:${n}`, "post", n * 24, n === 5 ? { follow: "אלון לוי" } : {}));
+  for (const since of [null, NOW - H, NOW - 40 * H]) assert.deepEqual(ids(news(rows, since, { read: {} }).unread), ["post:5", "post:2", "post:3"]);
+  assert.deepEqual(ids(news(rows, NOW - H, { read: { "post:2": NOW, "post:5": NOW } }).unread), ["post:3", "post:4"]);
+  const all = news(rows, NOW - H, { read: Object.fromEntries(rows.map(x => [x.id, NOW])) }); assert.deepEqual(all.unread, []); assert.deepEqual(ids(all.before), ["post:2", "post:3"]);
+  assert.deepEqual(news([row("post:1", "post", 1), row("post:9", "post", 24 * 20)], null, { read: {} }).unread, [], "two weeks");
+});
+test("a unit that was added after the Post was opened is not read; a Post stands once", () => {
+  const rows = [row("post:1", "post", 1), unit("post:7", 5), unit("post:8", 30), unit("post:9", 40, { born: 100 })], x = read => news(rows, null, { read }).unread.map(one => [one.model.id, one.kind]);
+  assert.deepEqual(x({}), [["post:8", "grown"], ["post:9", "post"]]);
+  assert.deepEqual(x({ "post:8": NOW - 60 * H, "post:9": NOW - 60 * H }), [["post:8", "grown"], ["post:9", "grown"]]);
+  assert.deepEqual(x({ "post:8": NOW, "post:9": NOW }), []);
+});
+test("private research says nothing about what was read", () => {
+  const x = news([row("post:1", "post", 1), row("post:2", "post", 2), row("post:3", "post", 3)], null, { read: null }); assert.deepEqual(x.unread, []); assert.deepEqual(ids(x.before), ["post:2", "post:3"]);
+});
+test("reading is remembered in this browser apart for every account, only for Posts, and does not grow without end", () => {
+  const saved = new Map(); globalThis.window = { localStorage: { getItem: key => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, value) } };
+  try {
+    keepRead("post:5", "acc-a", 10); keepRead("gallery:1", "acc-a", 11); keepRead("post:6", null, 12);
+    assert.deepEqual(readPosts("acc-a"), { "post:5": 10 }); assert.deepEqual(readPosts("acc-b"), {}); assert.deepEqual(readPosts(null), { "post:6": 12 });
+    assert.ok([...saved.keys()].every(key => !key.includes("acc-")));
+    for (let n = 1; n <= 200; n++) keepRead(`post:${n}`, null, 100 + n); assert.equal(Object.keys(readPosts(null)).length, 80); assert.equal(readPosts(null)["post:200"], 300);
+    saved.set([...saved.keys()].at(-1), "{broken"); assert.deepEqual(readPosts(null), {});
+  } finally { delete globalThis.window; }
+});
+test("the other rooms are second: one line for a kind from the week, never a Post among them, and a number that woke up is told by itself", () => {
+  const docs = [doc("g1", 10, 16, [16, 67]), doc("g2", 290, 16), doc("g3", 340, 16), doc("g4", 12, 750)], awake = awakeOf(docs, NOW);
+  assert.deepEqual(awake.get(16), { n: 16, days: 3, span: 30 }); assert.equal(awake.has(67), false); assert.equal(awake.has(750), false);
+  const rows = [row("p", "post", 1), row("p2", "post", 2), row("b", "book", 90), row("c", "public_cipher", 3), row("c2", "public_cipher", 4), ...docs.map((item, i) => ({ ...row(item.id, "gallery_update", [10, 290, 340, 12][i]), item }))];
+  const x = news(rows, NOW - 5 * H, { awake }); assert.equal(x.woke.model.id, "g1"); assert.equal(x.woke.proof.n, 16);
+  assert.deepEqual(x.others.map(line => [line.kind, ids(line.items).join()]), [["book", "b"], ["gallery_update", "g4"], ["public_cipher", "c,c2"]]); assert.equal(news(rows, null).woke, null);
+});
+test("follow subjects speak the engine's own topics, the nearest first, with the old aliases", () => {
+  const post = { sourceKind: "post", author: "הרב לוי סודרי", categories: ["מימד חמש", "וידאו"], tags: ["1335", "נבואה"] };
+  const subjects = subjectsOf(post, [{ key: "dimension-five", label: "מימד חמש" }]);
+  assert.equal(followedAs(["series:dimension-five"], subjects), "מימד חמש"); assert.equal(followedAs(["category:מימד חמש"], subjects), "מימד חמש");
+  assert.equal(followedAs(["author:הרב לוי סודרי", "cat:וידאו"], subjects), "הרב לוי סודרי"); assert.equal(followedAs(["num_1335"], subjects), "המספר 1335");
+  assert.equal(followedAs(["els"], subjectsOf({ sourceKind: "public_cipher" })), "צפנים חדשים"); assert.equal(followedAs([], subjects), null);
+  assert.ok(!subjectsOf({ ...post, author: "zuriel337" }).some(([topic]) => topic.startsWith("author:")), "a name the site does not show is not told");
+});
+test("nothing new says so and tells the week; a first visit and a long absence tell the week; a quiet week tells the latest", () => {
+  const rows = [row("p1", "post", 50), row("p2", "post", 400)];
+  assert.equal(news(rows, NOW - 10 * H).mode, "seen"); assert.equal(news(rows, NOW - 30 * H * 2).mode, "since"); assert.equal(news(rows).mode, "week"); assert.equal(news(rows, NOW - 30 * 24 * H).mode, "week");
+  assert.equal(news([row("p2", "post", 400)]).mode, "latest"); assert.equal(news([]).post, null);
+});
+test("the groups are one line: only messages the public reader placed in a named group, inside the window", () => {
+  const m = (h, key = "torat-haremez") => ({ sourceKind: "group_message", at: iso(h), sourceGroup: { key, label: key } });
+  assert.deepEqual(groupNews([m(1), m(2, "gilui-yomi"), m(3, null), m(99)], NOW - 30 * H, NOW), { count: 2, more: false, names: ["torat-haremez", "gilui-yomi"] });
+  assert.equal(groupNews([m(99)], NOW - 30 * H, NOW), null); assert.equal(groupNews(null, 1, NOW), null);
+});
+test("the writer of a Post keeps the credit, and a name the site does not show is not told", () => {
+  assert.equal(writerOf({ sourceKind: "post", author: "דנה לוי" }), "דנה לוי"); assert.equal(writerOf({ sourceKind: "post", author: "zuriel337" }), null);
+});
+test("a new video of a series with its own shelf waits first for its follower, and never takes the place of the newest Post", () => {
+  const x = news([row("d5", "post", 1, { shelf: true, follow: "מימד חמש" }), row("p", "post", 20), row("p2", "post", 30)], null, { read: {} });
+  assert.equal(x.post.model.id, "p"); assert.deepEqual(ids(x.unread), ["d5", "p2"]);
+  const mine = { shelf: true, follow: "מימד חמש" }, y = news([row("d1", "post", 1, mine), row("d2", "post", 2, mine), row("d3", "post", 3, mine), ...[20, 30, 40].map(h => row(`p${h}`, "post", h))], null, { read: {} });
+  assert.deepEqual(ids(y.unread), ["d1", "p30", "p40"], "several videos of one day do not hide the Posts"); assert.deepEqual(y.others.map(one => [one.kind, ids(one.items).join()]), [["series", "d2,d3"]]);
+});
+test("whoever does not follow the series is told in one line, until it was opened, and the Posts keep their places", () => {
+  const rows = [row("d5", "post", 1, { shelf: true }), row("d6", "post", 24 * 9, { shelf: true }), row("d7", "post", 24 * 20, { shelf: true }), row("p", "post", 20), row("b", "book", 2)];
+  const line = read => { const x = news(rows, null, { read }); assert.equal(x.post.model.id, "p"); assert.deepEqual([...x.unread, ...x.before], []); return x.others.map(one => [one.kind, ids(one.items).join()]); };
+  assert.deepEqual(line({}), [["series", "d5,d6"], ["book", "b"]]); assert.deepEqual(line({ d5: NOW }), [["series", "d6"], ["book", "b"]]);
+  assert.deepEqual(line({ d5: NOW, d6: NOW }), [["book", "b"]]); assert.deepEqual(line(null), [["series", "d5"], ["book", "b"]]);
+  assert.deepEqual(news([row("d5", "post", 1, { shelf: true, follow: "מימד חמש" }), rows[3]], null, { read: {} }).others, []);
+});
