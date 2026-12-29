@@ -1,41 +1,14 @@
-/* PREVIEW ONLY (337, 29.12.2026): three looks for the community spaces, over the same real stream. Chosen look is folded into communitySpaces.css; the others are dropped. */
+/* PREVIEW ONLY (337, 29.12.2026): the ledger, kept as a future option beside the standard (א׳ on a phone, ב׳ on a desk, which lives in communitySpaces.css). */
 .cs-looks{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 .5rem;margin:.4rem 0 0;font-size:.85rem;color:color-mix(in oklab,var(--s29-ink) 60%,transparent)}
-
-/* א · מגילה — one narrow reading column hung on a single gold thread; each message a diamond on it; the source is the headline. */
-.t6[data-look="a"] .t6-layout{grid-template-columns:minmax(0,1fr)}
-.t6[data-look="a"] .t6-aside{order:-1;position:static}
-.t6[data-look="a"] .t6-clock,.t6[data-look="a"] .t6-square{display:none}
-.t6[data-look="a"] .t6-writerlist{justify-content:center}
-.t6[data-look="a"] .t6-main{position:relative;max-inline-size:42rem;margin-inline:auto;inline-size:100%;padding-inline-start:2.6rem}
-.t6[data-look="a"] .t6-main::before{content:"";position:absolute;inset-block:0;inset-inline-start:.7rem;inline-size:1px;background:linear-gradient(to bottom,transparent,var(--s29-brand-gold) 6%,var(--s29-brand-gold) 94%,transparent);opacity:.7}
-.t6[data-look="a"] .t6-day{justify-content:flex-start;font-size:1rem;color:var(--r29-gold-ink,var(--s29-brand-gold));margin-block:2.4rem .4rem}
-.t6[data-look="a"] .t6-day::before{display:none}
-.t6[data-look="a"] .t6-unit{position:relative;padding-block:1.5rem 1.8rem;border:0}
-.t6[data-look="a"] .t6-unit::before{content:"";position:absolute;inset-block-start:2.1rem;inset-inline-start:-2.25rem;inline-size:9px;block-size:9px;rotate:45deg;background:var(--s29-brand-gold)}
-.t6[data-look="a"] .sod29-community-from-post{margin-block:.2rem .5rem}
-.t6[data-look="a"] .sod29-community-from-post a{font-family:var(--s29-font-display,inherit);font-size:1.3rem;line-height:1.35;color:var(--r29-gold-ink,var(--s29-brand-gold));text-decoration:none}
-
-/* ב · עמודות — the width of the desk used: units flow in columns like a gallery wall, each opened by a gold hairline; no frame around anything. */
-.t6[data-look="b"] .t6-layout{grid-template-columns:minmax(0,1fr)}
-.t6[data-look="b"] .t6-aside{order:-1;position:static}
-.t6[data-look="b"] .t6-clock{display:none}
-.t6[data-look="b"] .t6-writerlist,.t6[data-look="b"] .t6-square{justify-content:center;text-align:center}
-.t6[data-look="b"] .t6-main{column-width:21rem;column-gap:3rem;column-rule:1px solid color-mix(in oklab,var(--s29-brand-gold) 22%,transparent)}
-.t6[data-look="b"] .t6-day-block{display:contents}
-.t6[data-look="b"] .t6-day{column-span:all}
-.t6[data-look="b"] .t6-unit{break-inside:avoid;margin-block-end:1.6rem;padding-block:1rem 0;border-block-start:1px solid color-mix(in oklab,var(--s29-brand-gold) 55%,transparent)}
-.t6[data-look="b"] .sod29-community-from-post a{font-family:var(--s29-font-display,inherit);font-size:1.15rem;line-height:1.35;color:var(--r29-gold-ink,var(--s29-brand-gold));text-decoration:none}
-.t6[data-look="b"] .t6-filter,.t6[data-look="b"] .t6-more,.t6[data-look="b"] .t6-notice{column-span:all}
 
 /* ג · פנקס — a ledger for the dense streams (groups, channels, discoveries): who and when on one side, the words on the other, one hairline per entry. */
 .t6[data-look="c"] .t6-layout{grid-template-columns:minmax(0,1fr)}
 .t6[data-look="c"] .t6-aside{order:-1;position:static}
-.t6[data-look="c"] .t6-clock{display:none}
 .t6[data-look="c"] .t6-writerlist{justify-content:center}
 .t6[data-look="c"] .t6-main{max-inline-size:60rem;margin-inline:auto;inline-size:100%}
 .t6[data-look="c"] .t6-unit{display:grid;grid-template-columns:11rem minmax(0,1fr);column-gap:2rem;align-items:start;padding-block:1rem;border-block-end:1px solid color-mix(in oklab,var(--s29-ink) 14%,transparent)}
 .t6[data-look="c"] .t6-unit>*{grid-column:2}
 .t6[data-look="c"] .t6-unit>:first-child{grid-column:1;grid-row:1 / span 12;position:sticky;inset-block-start:90px}
 .t6[data-look="c"] .t6-day{margin-block:1.6rem .2rem}
-@media (max-width:720px){.t6[data-look="c"] .t6-unit{grid-template-columns:minmax(0,1fr)}.t6[data-look="c"] .t6-unit>*,.t6[data-look="c"] .t6-unit>:first-child{grid-column:1;grid-row:auto;position:static}.t6[data-look="a"] .t6-main{padding-inline-start:1.8rem}.t6[data-look="a"] .t6-unit::before{inset-inline-start:-1.6rem}}
+@media (max-width:720px){.t6[data-look="c"] .t6-unit{grid-template-columns:minmax(0,1fr)}.t6[data-look="c"] .t6-unit>*,.t6[data-look="c"] .t6-unit>:first-child{grid-column:1;grid-row:auto;position:static}}
 @media (prefers-reduced-motion:no-preference){.t6[data-look] .t6-main{transition:none}}

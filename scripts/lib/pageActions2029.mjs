@@ -174,6 +174,7 @@ export const PAGE_ACTIONS = Object.freeze([
   book('book.raziel', '✦ רזיאל · נעול', '✦ רזיאל · נעול', closed),
   spaces('talk.space', '{מרחב}', 'מרחב {שם}', many),
   spaces('talk.spaces', 'מרחבי הקהילה'),
+  from('src/components/community2029/RoyalT6Front2029.jsx', { page: '/community?view=stream', closed: true })('talk.clock', 'שעון הפעילות'),
   talk('talk.send', 'פרסום'),
   talk('talk.attach', 'צירוף קובץ או סרטון'),
   talk('talk.discard', 'מחיקת טיוטה', 'מחיקת טיוטה', closed),

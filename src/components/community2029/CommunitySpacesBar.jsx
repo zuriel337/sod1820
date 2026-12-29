@@ -17,9 +17,8 @@ export default function CommunitySpacesBar({ current = "chat", fresh = false, on
     </summary>
     <nav className="cs-panel" aria-label="מרחבי הקהילה">
       <ul>{SPACES.map(space => <li key={space.id}>
-        <Link to={spaceLink(space.id)} data-action-id="talk.space" data-space={space.id} aria-current={space.id === current ? "page" : undefined} onClick={space.id === "chat" ? onChat : undefined}>{space.name}</Link>
+        <Link to={spaceLink(space.id)} data-action-id="talk.space" data-space={space.id} aria-current={space.id === current ? "page" : undefined} title={space.hint} onClick={space.id === "chat" ? onChat : undefined}>{space.name}</Link>
       </li>)}</ul>
-      <p className="cs-hint">{here.hint}</p>
     </nav>
   </details>;
 }
