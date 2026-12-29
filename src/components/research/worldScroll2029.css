@@ -312,6 +312,9 @@ html .sod29-root.surface-world .sod29-content:has(> .ws29):not(:has(> .wr29)) {
         #world-number-items .sod29-muted, #world-number-items time, .sod29-world-all-convergences time) {
     color: var(--s29-ink);
   }
+  & #world-number-material .sod29-number-material-orbit button[data-orbit-available] small {
+    color: color-mix(in srgb, var(--s29-accent-text) 50%, var(--s29-ink));
+  }
   & #world-contributor-material .sod29-action:not(.primary) { color: var(--ws-link); }
   & .ws29-trail {
     display: flex;
