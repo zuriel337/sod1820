@@ -6,6 +6,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { pageDoor } from "../src/data/bookIntake.js";
 import { getBookReaderManifest } from "../src/data/bookReader2029.js";
+import { BOOK_ACCEPTANCE } from "../src/data/bookAcceptance2029.js";
 import { bookFlag } from "../src/data/bookRegistrations2029.js";
 import { frameAction } from "../scripts/lib/frameActions2029.mjs";
 import { siteAction } from "../scripts/lib/pageActions2029.mjs";
@@ -17,12 +18,14 @@ import { dist, startFixture } from "./helpers/authBrowserFixture.mjs";
 import { approvedInBuild } from "./helpers/bookApprovals337.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
-const SLUGS = ["ahavat-torah", "daat-tevunot"], BOOKS = SLUGS.map(getBookReaderManifest), FILES = process.env.BOOK_FILES, LOOK = process.env.BOOK_LOOK;
+const SLUGS = ["ahavat-torah", "daat-tevunot"], WAITING = "sefer-yetzirah", BOOKS = SLUGS.map(getBookReaderManifest), FILES = process.env.BOOK_FILES, LOOK = process.env.BOOK_LOOK;
 const row = book => ({ id: `row-${book.slug}`, type: "book", label: book.title, description: book.introduction, identity_key: `book:${book.slug}`, is_active: true, created_at: "2026-09-10T00:00:00Z", book_slug: book.slug, source_ref_prefixes: [`book:${book.slug}`], identity_tiers: { digital_object: { mime: "application/pdf", url: book.pdfUrl } } });
 const pdf = path => { const book = BOOKS.find(item => new URL(item.pdfUrl).pathname === path), file = book && FILES && `${FILES}/${book.slug}.pdf`; return book ? file && existsSync(file) ? readFileSync(file) : Buffer.from("%PDF-1.4") : null; };
 // The answers of the database for one visitor: `open` is what the flags of the two books say now.
-// `approved`: the owner's approval of Daat Tevunot is simulated in the one file of the built product that holds the acceptance records. Its real record is empty.
-const RECORDS = readdirSync(`${dist}/assets`).filter(name => name.endsWith(".js")).map(name => [name, approvedInBuild(readFileSync(`${dist}/assets/${name}`, "utf8"), SLUGS[1])]).filter(([, code]) => code);
+// `approved`: the owner's approval of Daat Tevunot is given or taken away in the one file of the built product that holds the acceptance records, whatever its real
+// record says; `null` leaves the records as they are. WAITING is a book that has no approval, and its files are asked for as they really stand.
+assert.equal(BOOK_ACCEPTANCE[WAITING]?.approval, undefined, `${WAITING} has an approval now: choose a book that is still waiting`);
+const RECORDS = readdirSync(`${dist}/assets`).filter(name => name.endsWith(".js")).map(name => [name, ...[true, false].map(given => approvedInBuild(readFileSync(`${dist}/assets/${name}`, "utf8"), SLUGS[1], given))]).filter(([, code]) => code);
 assert.equal(RECORDS.length, 1, "the acceptance records stand in one built file");
 // The files of the books without an approval: the build took them out of the public output, and the real function gives them to a verified admin only.
 const CLOSED = `${dist}/../.generated/closed-books`, KEPT = JSON.parse(readFileSync(`${CLOSED}/files.json`, "utf8"));
@@ -40,7 +43,7 @@ async function visit(browserType, state, { width, admin = false, member = false,
     const field = name => url.searchParams.get(name), file = pdf(url.pathname);
     if (file) { asked.push(`${method} ${url.pathname}`); return { type: "application/pdf", body: file }; }
     if (url.pathname === "/rest/v1/site_flags") return { body: [{ key: "lock_books", enabled: false, mode: "all" }, ...SLUGS.map(slug => ({ key: bookFlag(slug), enabled: !state.open.includes(slug), mode: "all" }))].filter(item => (field("key") || item.key).includes(item.key)) };
-    if (url.pathname === "/rest/v1/nodes" && /book/.test(field("type") || "")) return { body: BOOKS.map(row).filter(item => !field("metadata->>slug") || field("metadata->>slug") === `eq.${item.book_slug}`) };
+    if (url.pathname === "/rest/v1/nodes" && /book/.test(field("type") || "")) return { body: [...BOOKS, getBookReaderManifest(WAITING)].map(row).filter(item => !field("metadata->>slug") || field("metadata->>slug") === `eq.${item.book_slug}`) };
     if (admin && url.pathname === "/rest/v1/users") return { body: [{ id: user.id, role: "admin", display_name: "מנהל", username: "admin" }] };
     if (member && url.pathname === "/rest/v1/users") return { body: [{ id: user.id, role: "user", display_name: "קורא", username: "reader" }] };
     return null;
@@ -48,10 +51,10 @@ async function visit(browserType, state, { width, admin = false, member = false,
   const user = admin || member ? site.auth.newUser("admin@example.invalid", true, "fixture-password") : null;
   const browser = await browserType.launch({ args: site.chromiumArgs, env: site.browserEnv }), phone = width < 700;
   const context = await browser.newContext({ viewport: { width, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, reducedMotion: "reduce", serviceWorkers: "allow" }), page = await context.newPage(), errors = [];
-  let simulated = 0; if (approved) await context.route(`**/assets/${RECORDS[0][0]}`, route => { simulated += 1; return route.fulfill({ contentType: "text/javascript", body: RECORDS[0][1] }); });
+  let simulated = 0; if (approved !== null) await context.route(`**/assets/${RECORDS[0][0]}`, route => { simulated += 1; return route.fulfill({ contentType: "text/javascript", body: RECORDS[0][approved ? 1 : 2] }); });
   page.setDefaultTimeout(20000); page.on("pageerror", error => errors.push(error.message));
   if (user) await signIn(context, site, user);
-  return { asked, files, site, page, errors, end: async () => { await browser.close(); await site.close(); assert.equal(simulated > 0, approved, "the simulated approval reached the product, and only where it was asked for"); } };
+  return { asked, files, site, page, errors, end: async () => { await browser.close(); await site.close(); assert.equal(simulated > 0, approved !== null, "the simulated approval reached the product, and only where it was asked for"); } };
 }
 async function signIn(context, site, user) {
   const request = new Request("https://linswmnnkjxvweumprav.supabase.co/auth/v1/token?grant_type=password", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: user.email, password: "fixture-password" }) });
@@ -119,16 +122,16 @@ async function managing(width) {
 }
 /** The files themselves, with no approval but the recorded ones: an address of a closed book gives nothing to a guest or to a member, and the admin still reads it. */
 async function closedFiles(width) {
-  const name = `${SLUGS[1]}.page-text.json`, look = async (page, path, token) => page.evaluate(async ([to, bearer]) => { const answer = await fetch(to, bearer ? { headers: { Authorization: `Bearer ${bearer}` } } : {}); return [answer.status, (await answer.text()).includes("source_identity")]; }, [path, token]);
+  const name = `${WAITING}.page-text.json`, look = async (page, path, token) => page.evaluate(async ([to, bearer]) => { const answer = await fetch(to, bearer ? { headers: { Authorization: `Bearer ${bearer}` } } : {}); return [answer.status, (await answer.text()).includes("source_identity")]; }, [path, token]);
   const token = page => page.evaluate(() => JSON.parse(localStorage.getItem("sb-linswmnnkjxvweumprav-auth-token") || "null")?.access_token || null);
   for (const who of ["guest", "member", "admin"]) {
-    const { site, page, files, errors, end } = await visit(chromium, { open: [] }, { width, approved: false, member: who === "member", admin: who === "admin" });
+    const { site, page, files, errors, end } = await visit(chromium, { open: [] }, { width, approved: null, member: who === "member", admin: who === "admin" });
     try {
-      await page.goto(`${site.origin}/books?shelf=${SLUGS[1]}`); await page.locator(".arh29-stage").waitFor(); const bearer = await token(page); assert.equal(Boolean(bearer), who !== "guest");
+      await page.goto(`${site.origin}/books?shelf=${WAITING}`); await page.locator(".arh29-stage").waitFor(); const bearer = await token(page); assert.equal(Boolean(bearer), who !== "guest");
       for (const file of KEPT) assert.deepEqual((await look(page, `/book-data/${file}`)).slice(1), [false], `${who}: ${file} is not on the site`); assert.equal((await look(page, `/book-data/${name}`))[0], 404);
       assert.deepEqual(await look(page, `/api/book-file?name=${name}`, bearer), who === "admin" ? [200, true] : [403, false], who);
       if (who === "admin") {
-        files.length = 0; await page.goto(`${site.origin}/book/${SLUGS[1]}?view=desk&page=12`); await until(async () => files.filter(line => line.startsWith("200 ")).length > 1, true, `the desk reads its files: ${files}`);
+        files.length = 0; await page.goto(`${site.origin}/book/${WAITING}?view=desk&page=12`); await until(async () => files.filter(line => line.startsWith("200 ")).length > 1, true, `the desk reads its files: ${files}`);
         await page.locator(".book-reader29-commentary, .book-reader29-search").first().waitFor(); assert.ok(files.every(line => line.startsWith("200 ")), files.join()); await shot(page, `files-desk-${width}`);
       }
       assert.deepEqual(errors, []);

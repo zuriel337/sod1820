@@ -2,8 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { recordApprovals } from "./helpers/bookApprovals337.mjs";
 
-// The approval of this one book is simulated; its real record is empty.
-recordApprovals({ "sefer-habahir": true });
+// The approval of one book is simulated as given and of the other as missing, whatever their real records say.
+recordApprovals({ "daat-tevunot": true, "sefer-habahir": false });
 const { default: sitemap } = await import("../api/sitemap.js");
 const { getBookReaderManifest } = await import("../src/data/bookReader2029.js");
 const { PUBLIC_READING_PROFILE_ID } = await import("../src/lib/publicReadingRelease2029.js");
@@ -64,9 +64,9 @@ test("XML applies the existing reader decision before any PDF probe, retaining o
 });
 
 test("a book that is read by parts lists its entrance and every part, from the moment its own flag opens it and not before", async () => {
-  const books = [boundBook("sefer-habahir"), boundBook("daat-tevunot")], manifest = getBookReaderManifest("sefer-habahir"), flag = enabled => [{ key: "lock_book_sefer_habahir", enabled, mode: "all", updated_at: "2026-12-29T00:00:00Z" }];
+  const books = [boundBook("daat-tevunot"), boundBook("sefer-habahir")], manifest = getBookReaderManifest("daat-tevunot"), flag = enabled => ["lock_book_daat_tevunot", "lock_book_sefer_habahir"].map(key => ({ key, enabled, mode: "all", updated_at: "2026-12-29T00:00:00Z" }));
   const open = await invoke(books, { flags: flag(false) }), listed = [...open.body.matchAll(/<loc>https:\/\/sod1820\.co\.il(\/book\/[^<]*)<\/loc>/g)].map(match => match[1]);
-  assert.deepEqual(listed, ["/book/sefer-habahir", ...manifest.chapters.map(part => `/book/sefer-habahir/${part.id}`)]); assert.deepEqual(open.heads, [manifest.pdfUrl]);
+  assert.deepEqual(listed, ["/book/daat-tevunot", ...manifest.chapters.map(part => `/book/daat-tevunot/${part.id}`)]); assert.deepEqual(open.heads, [manifest.pdfUrl]);
   const shut = await invoke(books, { flags: flag(true) }); assert.doesNotMatch(shut.body, /\/book\//); assert.deepEqual(shut.heads, []);
   assert.doesNotMatch((await invoke(books, { flags: flag(false), source: "missing" })).body, /\/book\//, "a book whose source is missing is not listed");
 });
