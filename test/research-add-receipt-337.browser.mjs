@@ -145,3 +145,24 @@ for (const [name, viewport] of SIZES) test(`[${name}] one word in two methods: e
   if (SHOTS) await page.locator(".research337").first().screenshot({ path: `${SHOTS}/${name}-two-methods.png` });
   const pointed = await at(358, "מָשִׁיחַ", "רגיל"); await pointed.says(true, true, "the same finding under points is the one that is kept"); await server2(2, 1);
 }));
+
+// The way back (journal de30039c, case 2): a finding saved to the account is opened from the personal area at its own expression AND its own method, after a reload,
+// and the number page there marks that finding, and not the other method of the same word.
+for (const [name, viewport] of SIZES) test(`[${name}] a saved finding opens from the personal area at its exact expression and method`, { timeout: 120000 }, () => member(name, viewport, async ({ page, fx, server }) => {
+  server.hold = []; page.setDefaultTimeout(30000);
+  const findings = [[358, "משיח", "רגיל"], [352, "משיח", "אטבח_רבנו_חנאל"]], at = (number, word, method) => `${fx.origin}/number/${number}?focus=${encodeURIComponent(word)}&method=${encodeURIComponent(method)}`;
+  const row = page.locator(".research337").first(), saved = () => page.waitForFunction(() => document.querySelector(".research337 button")?.getAttribute("aria-pressed") === "true", null, { timeout: 20000 });
+  for (const [index, finding] of findings.entries()) {
+    await page.goto(at(...finding)); await row.waitFor({ timeout: 40000 }); await page.waitForTimeout(1200);
+    assert.equal(await row.locator("button").first().getAttribute("aria-pressed"), "false", "the other method does not mark this one as saved");
+    await row.locator("button").first().click(); await saved(); for (let i = 0; i < 100 && server.saved().length <= index; i++) await page.waitForTimeout(100);
+    assert.equal(server.saved().length, index + 1);
+  }
+  for (const [number, word, method] of findings) {
+    await page.goto(fx.origin + "/2029/me/research"); const open = page.locator('[data-research-bucket="saved"] .sod29-workspace-follow-open'); await open.first().waitFor({ timeout: 40000 }); assert.equal(await open.count(), 2, "two findings, two rows");
+    const index = server.saved().findIndex(x => x.metadata.value === number); await open.nth(index).click();
+    await page.waitForURL(url => url.pathname === `/number/${number}`, { timeout: 20000 }); const url = new URL(page.url());
+    assert.deepEqual([url.searchParams.get("focus"), url.searchParams.get("method")], [word, method], "the address names the expression and the method");
+    await row.waitFor({ timeout: 40000 }); await saved(); assert.match(await page.locator("main").first().innerText(), new RegExp(word)); if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}-return-${number}.png` });
+  }
+}));

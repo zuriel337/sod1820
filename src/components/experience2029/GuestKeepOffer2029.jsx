@@ -9,7 +9,11 @@ import { measureSoftOffer } from "../../lib/research/softOffer2029.js";
 import "./guestKeepOffer2029.css";
 
 const MY_RESEARCH = "/2029/me/research";
-const nameOf = entity => entity?.title || String(entity?.ref ?? "");
+// A finding is named with its method and value, so two methods of one word are two different things to agree to.
+const nameOf = entity => {
+  const title = entity?.title || String(entity?.ref ?? ""), m = entity?.metadata || {}, said = String(m.methodLabel || m.method || ""), method = said.replace(/_/g, " ");
+  return m.findingId && method && m.value != null ? `${title.includes(said) ? title.replace(said, method) : `${title} · ${method}`} = ${m.value}` : title;
+};
 
 // ONE question after a sign-in (package 8): the items this browser kept while its visitor was a guest. Nothing moves without "כן, לצרף", and
 // "נוספו" appears only on the server's receipt. The same recovery record and journal as every other device-only item (researchLocalOnly.js).
@@ -17,6 +21,7 @@ const nameOf = entity => entity?.title || String(entity?.ref ?? "");
 export default function GuestKeepOffer2029({ inline = false }) {
   const auth = useAuth(), research = useResearch(), { pathname } = useLocation();
   const [rows, setRows] = useState([]), [step, setStep] = useState("ask");   // ask | sending | done | failed
+  const [changed, setChanged] = useState(false);
   const ids = useRef(null), latest = useRef(research); latest.current = research;
   const ready = !personalActionsLocked(auth) && (inline || !isPersonalResearchCloudRoute2029(pathname));
 
@@ -45,7 +50,11 @@ export default function GuestKeepOffer2029({ inline = false }) {
     try {
       // First the choice itself is made durable on this device, then the account is read, then only what it does not hold is sent.
       if (!ids.current) ids.current = { list: await research.localOnlyResearch("adopt", { confirm: true, ids: rows.map(row => row.id) }), sent: false };
-      if (!ids.current.list.length) { setRows([]); return; }   // answered in another tab
+      if (!ids.current.list.length) {   // answered in another tab, or no longer the rows that were shown: nothing moved, and only what is there now is asked about
+        ids.current = null;
+        const now = await research.localOnlyResearch("offer", { declined: inline }) || [];
+        setChanged(now.length > 0); setRows(now); setStep("ask"); return;
+      }
       if (!(await latest.current.retryResearchSync?.())) { setStep("failed"); return; }
       await latest.current.localOnlyResearch("confirm", { confirm: true, ids: ids.current.list });
       ids.current.sent = true;
@@ -54,7 +63,7 @@ export default function GuestKeepOffer2029({ inline = false }) {
       else if (SYNC_FAILURE_STATUSES.includes(now.syncStatus)) setStep("failed");
     } catch { setStep("failed"); }
   };
-  const later = () => { setRows([]); Promise.resolve(research.localOnlyResearch?.("decline")).catch(() => {}); };
+  const later = () => { setRows([]); Promise.resolve(research.localOnlyResearch?.("decline", { ids: rows.map(row => row.id) })).catch(() => {}); };
   const one = rows.length === 1;
   const names = rows.slice(0, 3).map(row => nameOf(row.entity)).filter(Boolean);
 
@@ -68,6 +77,7 @@ export default function GuestKeepOffer2029({ inline = false }) {
     </> : <>
       <p><strong>{one ? "לפני הכניסה שמרת פריט במכשיר הזה. לצרף אותו לחשבון שלך?" : `לפני הכניסה שמרת ${rows.length} פריטים במכשיר הזה. לצרף אותם לחשבון שלך?`}</strong></p>
       <ul>{names.map((name, index) => <li key={index}><bdi>{name}</bdi></li>)}{rows.length > names.length ? <li>ועוד {rows.length - names.length}</li> : null}</ul>
+      {changed && step === "ask" ? <p role="status">הרשימה השתנתה בינתיים, ושום דבר לא צורף. אלה הפריטים שמחכים עכשיו.</p> : null}
       {step === "failed" ? <p role="alert">השרת לא אישר עדיין. שום דבר לא נמחק, והפריטים נשארו במכשיר הזה.</p> : null}
       <div className="r29-btn-group">
         <button type="button" className="r29-btn is-primary" data-guest-keep="attach" disabled={step === "sending"} aria-busy={step === "sending"} onClick={attach}>{step === "sending" ? "מצרף לחשבון…" : step === "failed" ? "לנסות שוב" : "כן, לצרף"}</button>

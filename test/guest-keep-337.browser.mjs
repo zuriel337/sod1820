@@ -9,6 +9,7 @@ import { createRequire } from "node:module";
 import { startFixture } from "./helpers/authBrowserFixture.mjs";
 import { siteAction } from "../scripts/lib/pageActions2029.mjs";
 import { applyResearchOps, emptyResearchState } from "../src/lib/research/researchSyncState.js";
+import { METHODS } from "../src/lib/gematria.js";
 
 const require = createRequire(import.meta.url);
 let pw; for (const name of ["playwright", "@playwright/test"]) { try { pw = require(name); break; } catch { /* optional tooling */ } }
@@ -33,6 +34,7 @@ function researchServer() {
   s.handle = async ({ url, body, req, headers }) => {
     if (url.pathname === "/rest/v1/users") return { body: { id: url.searchParams.get("id")?.slice(3), role: "member", tier: "member" } };
     if (url.pathname === "/rest/v1/posts" && /slug|wp_id|id=/.test(url.search) && !/order=|limit=(?:[2-9]|\d\d)/.test(url.search)) return { body: [ROW] };
+    if (url.pathname.endsWith("/fn_method_profile")) { const phrase = JSON.parse(body).p_phrase; return { body: METHODS.map(m => ({ method_key: m.key, display_label: m.label || m.key, computed_value: m.fn(phrase) })) }; }
     const own = () => account(headers || req?.headers), snap = a => ({ ...a.state, revision: a.revision });
     if (url.pathname.endsWith("/research_state_snapshot_v1")) return { body: snap(own()) };
     if (url.pathname.endsWith("/research_state_apply_ops_v1")) {
@@ -43,6 +45,7 @@ function researchServer() {
     return null;
   };
   s.saved = id => (s.accounts.get(id)?.state.saved || []).map(x => x.type + ":" + x.ref);
+  s.values = id => (s.accounts.get(id)?.state.saved || []).map(x => x.metadata?.value).sort((a, b) => a - b);
   return s;
 }
 
@@ -124,3 +127,30 @@ for (const [name, theme, profile] of [["390", "dark", PHONE], ["390-parchment", 
     } finally { await browser.close(); await fx.close(); }
   });
 }
+
+// Journal de30039c, case 1, exactly as it was found: a guest keeps 358 and account A says "not now"; a guest keeps the same word in another method, 352;
+// A says yes to the one item on the screen. Only 352 enters the account. 358 waits for A in the personal area, and another account sees neither.
+for (const [name, theme, profile] of [["390", "dark", PHONE], ["1440", "light", { viewport: { width: 1440, height: 900 } }]]) test(`[${name}] "yes" adds only the finding on the screen; one declined before waits for an explicit return`, { timeout: 180000 }, async () => {
+  const srv = researchServer(), fx = await startFixture({ supabase: srv.handle }), browser = await pw.chromium.launch({ ...(executablePath ? { executablePath } : {}), headless: true, args: fx.chromiumArgs, env: fx.browserEnv });
+  try {
+    const context = await browser.newContext({ ...profile, ignoreHTTPSErrors: true, locale: "he-IL", serviceWorkers: "allow" }); await context.addInitScript(`try{localStorage.setItem("sod2029:theme-preset","${theme}");localStorage.setItem("sod2029:theme-preset-seeded","1")}catch(e){}`);
+    const page = await context.newPage(), errors = []; page.on("pageerror", e => errors.push(String(e.message))); page.setDefaultTimeout(30000);
+    const users = { first: fx.auth.newUser("first@example.invalid", true), second: fx.auth.newUser("second@example.invalid", true) }, shot = async step => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}-exact-${step}.png` }); };
+    const finding = (number, method) => `/number/${number}?focus=${encodeURIComponent("משיח")}&method=${encodeURIComponent(method)}`, guestHolds = count => page.waitForFunction(([key, n]) => (JSON.parse(localStorage.getItem(key) || '{"items":[]}').items || []).length === n, [GUEST_RECORD, count]);
+    const keep = async (number, method, count) => { await page.goto(fx.origin + finding(number, method)); const button = page.locator(".research337 button").first(); await button.waitFor(); await page.waitForTimeout(800); await button.click(); await guestHolds(count); };
+    const enter = async who => { fx.auth.forgetSendTimes(); await page.goto(fx.origin + "/login?returnTo=" + encodeURIComponent(PATH)); await signIn(page, fx, `${who}@example.invalid`); await signedInAs(page, users[who].id); await page.waitForURL(u => u.pathname === `/post/${SLUG}`); await saveButton(page).waitFor(); };
+    const leave = async () => { await page.goto(fx.origin + "/login?returnTo=" + encodeURIComponent(PATH)); await page.locator('[data-auth-state="signed-in"]').waitFor(); await siteAction(page, "account.leave").click(); await page.locator('[data-auth-state="guest"]').waitFor(); };
+
+    await keep(358, "רגיל", 1); await enter("first"); await question(page).waitFor(); await question(page).locator('[data-guest-keep="later"]').click(); await question(page).waitFor({ state: "detached" });
+    await leave(); await keep(352, "אטבח_רבנו_חנאל", 2); await enter("first"); await question(page).waitFor(); await shot("1-question");
+    assert.deepEqual(await question(page).locator("li").allInnerTexts(), ["משיח · אטב״ח = 352"], "one item is asked about, by its word, method and value"); assert.equal(srv.applies, 0);
+    await question(page).locator('[data-guest-keep="attach"]').click(); await page.locator('[data-guest-keep-offer="done"]').waitFor();
+    assert.deepEqual(srv.values(users.first.id), [352], "only what was on the screen is in the account"); await guestHolds(1);
+    await leave(); await enter("second"); await page.waitForTimeout(1500); assert.equal(await question(page).count(), 0); assert.deepEqual(srv.values(users.second.id), []);
+    await page.goto(fx.origin + "/2029/me/research"); await page.locator('[data-research-bucket="saved"]').waitFor(); await page.waitForTimeout(1000); assert.equal(await question(page).count(), 0, "nor in the other account's personal area");
+    await leave(); await enter("first"); await page.waitForTimeout(1500); assert.equal(await question(page).count(), 0, "the declined one is not asked about again");
+    await page.goto(fx.origin + "/2029/me/research"); await question(page).waitFor(); assert.deepEqual(await question(page).locator("li").allInnerTexts(), ["משיח · רגיל = 358"]); await shot("2-waiting");
+    await question(page).locator('[data-guest-keep="attach"]').click(); await page.locator('[data-guest-keep-offer="done"]').waitFor();
+    assert.deepEqual(srv.values(users.first.id), [352, 358], "an explicit return adds it"); assert.equal(await page.evaluate(k => localStorage.getItem(k), GUEST_RECORD), null); assert.deepEqual(errors, []);
+  } finally { await browser.close(); await fx.close(); }
+});
