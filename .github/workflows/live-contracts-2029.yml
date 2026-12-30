@@ -390,8 +390,14 @@ jobs:
           npm install --no-save --package-lock=false react-test-renderer@19.3.0
           node --test test/calculator-equals-preview-lifecycle.test.mjs test/community-calculator-runtime-2029.test.mjs test/community-calculator-continuity-2029.test.mjs test/discovery-ticker-2029.test.mjs test/ticker-verses-2029.test.mjs test/river16-public-2029.test.mjs
       # Every node test that no workflow names, on the site built above, with no way out to the network (test/node-runs-337.json).
-      - name: The preservation run - every other node test, offline (capability guard; uses the pinned renderer from the step above)
-        run: node test/helpers/nodeRuns337.mjs
+      # The installs above ignore the lock file and move packages forward, so this run starts from the locked ones. The old commits are read, never built.
+      - name: The preservation run - every other node test, offline (capability guard)
+        run: |
+          npm ci --no-audit --no-fund
+          npm install --no-save --no-audit --no-fund react-test-renderer@19.3.0 @playwright/test@1.55.0
+          npm run package:expression-extract
+          git fetch --no-tags --depth=1 origin $(node -p "JSON.parse(require('fs').readFileSync('test/node-runs-337.json')).commits.join(' ')")
+          node test/helpers/nodeRuns337.mjs
       # These contracts also depend on Home, saved-library and transport changes outside ELS's path filter.
       - name: Previously unwired ELS contracts and mounted save privacy (every PR)
         run: >-
@@ -914,6 +920,9 @@ jobs:
         if: steps.select.outputs.heavy == 'true'
       - name: Readable content first — the Google tag, the visit and the frame's stream start after the article and the load (bounded; ads paused)
         run: node --test test/content-first-2029.browser.mjs test/home-first-words-2029.browser.mjs test/opening-menu-337.browser.mjs
+        if: steps.select.outputs.heavy == 'true'
+      - name: Sources of a published Post - the visible time, the exact words and the control that plays them
+        run: node --test test/published-post-sources-2029.test.mjs
         if: steps.select.outputs.heavy == 'true'
       - name: Accepted Community behavior survives release (real artifact, worker and reader; guest/member/admin on mobile/desktop)
         run: node --test test/community-behavior-continuity-2029.browser.mjs

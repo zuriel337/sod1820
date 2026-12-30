@@ -1,5 +1,12 @@
 {
- "about": "Every node test and check runs somewhere, or has its reason here (foundation 17, beside test/browser-runs-337.json). What no workflow names runs offline in the capability guard: test/helpers/nodeRuns337.mjs, in live-contracts-2029.yml. The waiting lists only shrink.",
+ "about": "Every node test and check runs somewhere, or has its reason here (foundation 17, beside test/browser-runs-337.json). What no workflow names runs offline in the capability guard: test/helpers/nodeRuns337.mjs, in live-contracts-2029.yml. The waiting lists only shrink. `commits` are the old versions that some of these tests compare with; a shallow checkout fetches them first.",
+ "commits": [
+  "6df07087eabd78f7d1b56438b147e2d957ff0ac8",
+  "5cafa111075bbb9a8b9e20a204e8260982edf88b",
+  "63e6882c3b7b4004d337927c7231728a7612d452",
+  "6cd64a79598aaa38de4596f2506beb167447bf1c",
+  "7649e46c199ade990fd75ea8400f60f93522ef82"
+ ],
  "waiting": {
   "database": {
    "why": "needs a PostgreSQL of its own: a disposable server, a container or the pglite package",
