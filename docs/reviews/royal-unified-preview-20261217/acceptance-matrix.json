@@ -1268,6 +1268,13 @@
   {"id": "V-books-sources-10", "name": "התראה על מקור חסר ורכישת ספר", "state": "planned", "package": 19, "accept": "מקור חסר מסומן, עם הדרך להשיג אותו."},
   {"id": "V-books-sources-11", "name": "מה נפתח מזה? העמקה בשני ענפים", "state": "partial", "package": 12, "plan": "one-discovery"},
   {"id": "V-books-sources-12", "name": "ספרייה פרטית של ספרים", "state": "paused", "package": 12, "plan": "owner-decisions-20261223"},
+  {"id": "B-open-door", "name": "כל ספר נפתח ונסגר לפי הדגל שלו", "state": "weaker", "package": 7, "accept": "בסביבה מבודדת, אהבת תורה ודעת תבונות נפתחות ונסגרות בנפרד בכל ארבעת המצבים. ספר בלי אישור רשום אינו נפתח.", "from": "books", "keep": ["src/lib/bookOpen2029.js", "src/lib/productLifecycle2029.js"]},
+  {"id": "B-open-lock", "name": "סגירת ספר מגיעה לכל המסלולים", "state": "weaker", "package": 7, "accept": "סגירה באמצע קריאה מחזירה למקום הספר במדף. קישור ישיר, חלק ועמוד של ספר סגור אינם נפתחים. כשהדגל אינו עונה, המצב הרשום נשאר.", "from": "books", "keep": ["src/components/books2029/royal/BookGate2029.jsx"]},
+  {"id": "B-open-search", "name": "ספר פתוח נמצא בחיפוש, ספר סגור לא", "state": "partial", "package": 17, "accept": "חיפוש מילים מתוך כותרת קטע מגיע לקטע המדויק בספר פתוח. אותו חיפוש בספר סגור אינו מציג תוכן.", "from": "books", "keep": ["src/lib/bookPassages2029.js"]},
+  {"id": "B-open-sources", "name": "המהדורה כתובה בדף, גם מה שלא ידוע", "state": "partial", "package": 19, "accept": "בדף של כל ספר נקראים המהדורה, מקור הנוסח ומה עוד פתוח. דעת תבונות מוצגת כמהדורה מוקלדת.", "from": "books", "keep": ["src/data/bookReader2029.js"]},
+  {"id": "B-open-scan", "name": "הדפוס נפתח בכל ספר פתוח", "state": "partial", "package": 19, "accept": "בנייד נפתחים העמוד הראשון, האמצעי והאחרון של כל ספר פתוח, או שמוצגת הודעה ברורה ולא עמוד לבן.", "from": "books", "keep": ["src/components/books2029/BookPdfPage2029.jsx"]},
+  {"id": "B-open-links", "name": "כתובת לכל חלק ועמוד, עם חזרה מדויקת", "state": "partial", "package": 15, "accept": "קישור לחלק ולעמוד בשני הספרים נפתח במקום, וחזרה מביאה למדף באותו מקום. אין לציבור קישור למסוף הניהול.", "from": "books", "keep": ["src/data/bookDoor.js"]},
+  {"id": "B-open-index", "name": "מסמך שרת ומפת אתר לפי מצב הספר", "state": "weaker", "package": 5, "accept": "לכל ספר פתוח כותרת, תיאור, תמונת שיתוף, מילים ראשונות ו־index. ספר סגור מקבל noindex ואינו במפת האתר.", "from": "books", "keep": ["src/lib/royalBookDocument2029.js"]},
   {"id": "V-community-01", "name": "קהילה אחת עם שער וענפים", "state": "live", "package": 18, "plan": "owner-decisions-20261223", "keep": ["src/lib/community.js", "src/components/community2029/CommunityHub2029.jsx"]},
   {"id": "V-community-02", "name": "שרשורים, תגובות ולייקים", "state": "partial", "package": 18, "plan": "owner-decisions-20261223"},
   {"id": "V-community-03", "name": "דיון בדף המספר ובממצא", "state": "partial", "package": 18, "plan": "owner-decisions-20261223"},
@@ -1516,7 +1523,8 @@
   {"id": "S7", "label": "שיחה על ממצא", "steps": ["כתיבה של אורח", "כניסה", "הטיוטה נשמרה", "פרסום", "תשובה והודעה"], "uses": ["comments.add", "comments.guest", "notifications.receive", "counters.replies"], "today": "הודעה וסימון קריאה נבדקים. כתיבת התגובה דרך המסך טרם נבדקה."},
   {"id": "S8", "label": "מחקר פרטי", "steps": ["הפעלת המתג", "חיפוש", "רענון", "אין הופעה במגמות, בקיר ובהיסטוריה הציבורית"], "uses": ["palace.private-research"], "today": "חלקו נבדק במסד בדיקה. יסוד י13 פתוח."},
   {"id": "S9", "label": "תורם חדש כמו כל תורם", "steps": ["קליטת ממצא", "אימות מקור ושיטה", "אישור פרסום", "הופעה אחת עם קרדיט", "אותו סדר ואותו רכיב כמו אצל כולם"], "uses": ["palace.one-tree"], "today": "טרם נבדק מקצה לקצה."},
-  {"id": "S10", "label": "מנהל: מהתור ועד האתר", "steps": ["כניסת מנהל", "תור", "אישור", "הופעה באתר", "הסתרה"], "uses": ["auth.admin.login", "admin.moderation-queue", "posts.admin.hide"], "today": "ההרשאה נבדקת. הדרך דרך המסך טרם נבדקה."}
+  {"id": "S10", "label": "מנהל: מהתור ועד האתר", "steps": ["כניסת מנהל", "תור", "אישור", "הופעה באתר", "הסתרה"], "uses": ["auth.admin.login", "admin.moderation-queue", "posts.admin.hide"], "today": "ההרשאה נבדקת. הדרך דרך המסך טרם נבדקה."},
+  {"id": "S11", "label": "שני ספרים, כל אחד נפתח ונסגר לבדו", "steps": ["שניהם פתוחים", "רק אהבת תורה", "רק דעת תבונות", "שניהם סגורים", "סגירה בזמן קריאה"], "uses": [], "today": "טרם נבדק. נבנה בסביבה מבודדת בסשן הספרים."}
  ],
  "measures": [
   {"id": "first", "label": "גילוי ראשון", "counts": "כניסות שבהן נרשמה פעולה ראשונה מפורשת", "outOf": "כניסות של אנשים", "source": "entry_2029.first_action", "status": "המונה קיים רק ב־2029. אין השוואה ללגאסי."},
