@@ -10,6 +10,7 @@ import { HOUSES, cleanTitle, hasLifeTrace, isStationKey, mintStationKey, publicS
 import { publicCreditName } from "../publicIdentity.js";
 import { buildResearchPathIdentityMetadata, buildResearchPathRepresentation, researchPathStepsForSave } from "../research/researchPathSave2029.js";
 import { contextFromResearchPathStep } from "../research/researchPathRuntime.js";
+import { moveBranchMarks } from "../research/pathBranchMark2029.js";
 
 const uuid = () => (globalThis.crypto?.randomUUID?.() || `00000000-0000-4000-8000-${Date.now().toString(16).padStart(12, "0").slice(-12)}`);
 const clone = (value) => JSON.parse(JSON.stringify(value));
@@ -30,14 +31,25 @@ export function createRemoteJourneyStore({ client }) {
     if (error) return { ok: false, error: error.code === "PGRST202" ? "not_applied" : (error.code || "rpc_error"), message: error.message };
     return data || { ok: false, error: "empty" };
   };
+  // One key for one attempt to branch: when the answer was lost and the reader presses again, the server recognises the key and
+  // returns the branch it already made. A branch that was confirmed ends the attempt, so branching there once more is a new branch.
+  const attempts = new Map();
+  const forkOnce = async (name, args) => {
+    const attempt = JSON.stringify([name, args]);
+    if (!attempts.has(attempt)) attempts.set(attempt, opKey("journey-fork"));
+    const made = await call(name, { ...args, p_fork_key: attempts.get(attempt) });
+    if (made?.ok) attempts.delete(attempt);
+    return made;
+  };
   return {
     mode: "remote",
     list: ({ limit = 24, offset = 0 } = {}) => call("fn_research_path_list_v1", { p_limit: limit, p_offset: offset }),
     latest: (pathId) => call("fn_research_path_resume_v1", { p_path_id: pathId }),
     // Cloud save of the journey a room is walking: the provider's own live append_v1, built by the provider's own builders
     // (researchPathSave2029), so the saved revision resumes in every room exactly as ResearchProvider's save does. No 14a needed.
-    appendFromContext: (context, { pathId = null, expectedRevisionNo = null, saveKey = null, surface = null } = {}) => {
-      const steps = researchPathStepsForSave(context, { chosenOnly: true });
+    appendFromContext: (context, { pathId = null, expectedRevisionNo = null, saveKey = null, surface = null, savedCount = null } = {}) => {
+      const known = (context?.journey?.lastSavedStep?.step_index ?? -1) + 1;
+      const steps = moveBranchMarks(researchPathStepsForSave(context, { chosenOnly: true }), known, savedCount == null ? 0 : savedCount - known);
       if (!steps.length) return Promise.resolve({ ok: false, error: "save_required" });
       const place = contextFromResearchPathStep(steps.at(-1), context, { position: context?.journey?.position });
       const representation = buildResearchPathRepresentation(place || context, { surface: surface || steps.at(-1)?.surface || null });
@@ -70,10 +82,10 @@ export function createRemoteJourneyStore({ client }) {
     }),
     // A branch of my own journey: the existing fork_v1, up to and including one station, with exact provenance.
     // The branch carries the journey's kind and house, so a personal journey stays personal in its fork.
-    fork: (pathId, revisionId, stationIndex, { title = null, kind = "research", house = "royal" } = {}) => call("fn_research_path_fork_v1", {
+    fork: (pathId, revisionId, stationIndex, { title = null, kind = "research", house = "royal" } = {}) => forkOnce("fn_research_path_fork_v1", {
       p_parent_path_id: pathId, p_parent_revision_id: revisionId, p_branch_point_step_index: stationIndex,
       p_branch_steps: [], p_identity_metadata: title ? { root_label: cleanTitle(title).slice(0, 240) } : {}, p_provenance: { source: "journeys-studio-2029" },
-      p_representation: { schema: "research-context-v1", ...(title && { label: cleanTitle(title).slice(0, 240) }), journey: { kind, house } }, p_fork_key: opKey("journey-fork"),
+      p_representation: { schema: "research-context-v1", ...(title && { label: cleanTitle(title).slice(0, 240) }), journey: { kind, house } },
     }),
     publish: (pathId, revisionNo, { title, summary = null, showName = false, library = false, preview = false }) => call("fn_research_path_publish_v1", {
       p_path_id: pathId, p_revision_no: revisionNo, p_title: title, p_summary: summary, p_show_name: showName, p_library: library, p_preview: preview,
@@ -84,7 +96,7 @@ export function createRemoteJourneyStore({ client }) {
     library: ({ sort = "new", limit = 24, offset = 0, query = null, entityType = null, entityRef = null } = {}) => call("fn_research_path_library_v1", {
       p_sort: sort, p_limit: limit, p_offset: offset, p_query: query, p_entity_type: entityType, p_entity_ref: entityRef,
     }).then(namedPublic),
-    forkPublic: (slug, stationKey = null) => call("fn_research_path_fork_public_v1", { p_slug: slug, p_station_key: stationKey, p_fork_key: opKey("journey-fork") }),
+    forkPublic: (slug, stationKey = null) => forkOnce("fn_research_path_fork_public_v1", { p_slug: slug, p_station_key: stationKey }),
   };
 }
 

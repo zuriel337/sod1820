@@ -117,6 +117,32 @@ it("the life journey is refused in the cloud, and nothing is written", async ({ 
   assert.equal((await db.query("select count(*) from public.research_path_revisions"))[0][0], "0");
 });
 
+it("a branch whose answer was lost is asked for again and stays one branch; branching once more is another", async ({ db }) => {
+  const real = clientOf(ANNA, db);
+  let lose = false;
+  const store = createRemoteJourneyStore({ client: { ...real, rpc: async (name, args) => { const answer = await real.rpc(name, args); return lose ? { data: null, error: { message: "lost" } } : answer; } } });
+  const a = await saveJourneyFromContext(store, cipher(hall(calculator(createResearchContext({}), "בראשית"), "בראשית", "מילוי")));
+  const branches = async () => Number((await db.query(`select count(distinct path_id) from public.research_path_revisions where path_id <> '${a.path_id}'`))[0][0]);
+  lose = true;
+  assert.equal((await store.fork(a.path_id, a.revision_id, 1)).ok, false);
+  assert.equal(await branches(), 1, "the server made it; only the answer was lost");
+  lose = false;
+  const branch = await store.fork(a.path_id, a.revision_id, 1);
+  assert.equal(branch.ok, true); assert.equal(branch.steps.length, 2);
+  assert.equal(await branches(), 1, "the same branch came back");
+  assert.notEqual((await store.fork(a.path_id, a.revision_id, 1)).path_id, branch.path_id);
+  assert.equal((await store.latest(a.path_id)).steps.length, 3, "the journey it came from is untouched");
+});
+
+it("a station chosen after going back to the middle is saved with the station it left from", async ({ db }) => {
+  const store = createRemoteJourneyStore({ client: clientOf(ANNA, db) });
+  const a = await saveJourneyFromContext(store, cipher(hall(calculator(createResearchContext({}), "בראשית"), "בראשית", "מילוי")));
+  const back = await resumeJourney(store, a.path_id, createResearchContext({}), { index: 0 });
+  const saved = await saveJourneyFromContext(store, hall(back.context, "בראשית", "אתבש"), { pathId: a.path_id });
+  assert.equal(saved.ok, true, JSON.stringify(saved));
+  assert.deepEqual((await store.latest(a.path_id)).steps.map((s) => s.transition ?? null), [null, null, null, "branch:0"]);
+});
+
 it("another reader cannot open my journey", async ({ db }) => {
   const mine = createRemoteJourneyStore({ client: clientOf(ANNA, db) });
   const a = await saveJourneyFromContext(mine, calculator(createResearchContext({}), "שלום"));
