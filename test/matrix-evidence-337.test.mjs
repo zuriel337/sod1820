@@ -101,9 +101,13 @@ test("the document shows what the guard checks, so each of the eight changes the
 test("4a · a title that needs a source file no run provides is not evidence, and a skipped title fails the run", () => {
   const AUDIT = "test/sefer-yetzirah-structure-acceptance-2029.browser.test.mjs · Sefer Yetzirah source/native-PDF/return/fallback audit across nine viewport presets";
   const PDF = "test/sefer-yetzirah-deep-learning-real-pdf-2029.browser.test.mjs · each deep learning route opens its precise page in the actual 220-page PDF and returns to its selection";
-  says((m) => { room(m, "books").cells["exact-return"] = { state: "proven", note: "x", evidence: [AUDIT] }; }, "needs SEFER_YETZIRAH_SOURCE_PDF, which no run of");
-  says((m) => { room(m, "books").cells.discoveries = { state: "proven", note: "x", evidence: [PDF] }; }, "needs SEFER_YETZIRAH_SOURCE_PDF, which no run of");
-  for (const d of ["discoveries", "exact-return"]) assert.notEqual(room(real(), "books").cells[d].state, "proven", `books / ${d}`);
+  const claims = [["exact-return", AUDIT], ["discoveries", PDF]], words = "needs SEFER_YETZIRAH_SOURCE_PDF, which no run of";
+  // The weekly run as it was, without the file; and as it is, with it.
+  const without = Object.assign((file) => sources.runs(file), sources.runs, { commands: (file) => sources.runs.commands(file).map((c) => ({ ...c, env: c.env.filter((name) => name !== "SEFER_YETZIRAH_SOURCE_PDF") })) });
+  for (const [d, entry] of claims) {
+    const change = (m) => { room(m, "books").cells[d] = { state: "proven", note: "x", evidence: [entry] }; };
+    says(change, words, { runs: without }); assert.ok(!problems(change).some((line) => line.includes(words)), entry);
+  }
   // A test that is declared as a todo, or as skipped, proves nothing either.
   const LATER = "test/cipher-save-reopen-337.browser.mjs · the matrix opened from the library shows its axis inside the matrix window";
   says((m) => { room(m, "codes-library").cells.states = { state: "proven", note: "x", evidence: [LATER] }; }, "as skipped or as a todo");
