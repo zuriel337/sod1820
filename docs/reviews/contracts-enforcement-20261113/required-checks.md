@@ -29,7 +29,10 @@ can replace it with `gh run list --workflow <file> --json databaseId,conclusion,
 | `release-contracts-2029` | live-contracts-2029.yml | always | no | dispatch | 10 min | 4-8 min | **required** |
 | `security-sql-contracts` | live-contracts-2029.yml | always | no | dispatch | 10 min | 2-4 min | **required** |
 | `marketing-browser-2029` | live-contracts-2029.yml | always | no | dispatch | 15 min | 6-10 min | **required** |
-| `auth-browser-acceptance-2029` | live-contracts-2029.yml | always | no | dispatch | 15 min | 8-12 min | **required** |
+| `auth-browser-acceptance-2029` | live-contracts-2029.yml | always | no | dispatch | 5 min | seconds, after its three parts | **required**: the verdict on the three parts below (29.12.2026) |
+| `auth-browser-sign-in-2029` | live-contracts-2029.yml | always | no | dispatch | 15 min | 6 min | part of `auth-browser-acceptance-2029` |
+| `auth-browser-reading-2029` | live-contracts-2029.yml | always | no | dispatch | 15 min | 7-8 min | part of `auth-browser-acceptance-2029` |
+| `auth-browser-community-2029` | live-contracts-2029.yml | always | no | dispatch | 15 min | 6 min | part of `auth-browser-acceptance-2029` |
 | `route-seo-decision-2029` | route-seo-decision-2029.yml | always | no | dispatch | 10 min | 3-6 min | **required** |
 | `legacy-production-lock` | legacy-production-lock.yml | always | no | push to main, dispatch | unset | 1-3 min | **required** |
 | `Mobile + Accessibility Acceptance` | release-visual-gate.yml | always (opened, synchronize, reopened, ready_for_review) | no | dispatch | 15 min | 8-12 min | **required** |

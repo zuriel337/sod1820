@@ -8,6 +8,8 @@ import { Fold, ReadState, Reading, fmt, useAdminRead, when } from "./adminShared
 
 const AdminCipherMediaBatch2029 = lazy(() => import("./AdminCipherMediaBatch2029.jsx"));
 
+const AdminDimensionFiveRooms2029 = lazy(() => import("./AdminDimensionFiveRooms2029.jsx"));
+
 const PLACES = [
   { to: "/2029/posts", label: "כל הפוסטים", note: "עריכה בתוך הפוסט: כלי היחידה למנהל" },
   { to: "/", label: "דף הבית", note: "נעוץ, מוסתר ותגלית מובחרת, מתוך הבית" },
@@ -38,6 +40,7 @@ export default function AdminGateContent2029() {
     </section>
     <div className="adm29-quiet">
       <Fold id="cipher-media" title="64 תמונות ל־16 צפנים" start={asked} seek={asked}>{() => <Suspense fallback={<Reading label="פותח את התמונות" />}><AdminCipherMediaBatch2029 /></Suspense>}</Fold>
+      <Fold id="dimension-five" title="מימד חמש: חדרי הסרטונים">{() => <Suspense fallback={<Reading label="פותח את החדרים" />}><AdminDimensionFiveRooms2029 /></Suspense>}</Fold>
       <Fold id="media" title="מדיה וגלריה">
         <p className="adm29-note is-centred">העלאת תמונות, אצירת גלריה וקריאת טקסט מתמונה פועלות בשרת, ועדיין אין להן מסך כאן. המקום שלהן ממתין להחלטה: בשער הזה או בתוך הפוסט.</p>
       </Fold>

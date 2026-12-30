@@ -26,7 +26,9 @@ import { HOME_LIVING_COPY_HE as T } from "../../lib/homeLivingCopy2029.js";
 import {
   treasureCards, treasureHeadline, gematriaIntakes, streamEntries, STREAM_KINDS, numberThread, orbRanks, layersOfValue, numberHref,
 } from "../../lib/research/homeLiving2029Model.js";
+import { giveBackEmptyPlaces337 } from "./homeRoomPlace337.js";
 import "./homeLiving2029.css";
+import "./homeWhole337.css";
 
 const RoyalSheet2029 = lazy(() => import("./RoyalSheet2029.jsx"));
 const HomeFeaturedPost2029 = lazy(() => import("./HomeFeaturedPost2029.jsx"));
@@ -533,7 +535,7 @@ function useHeightMemory(rootRef) {
 
 /* ───────────────────────── composition ───────────────────────── */
 export default function HomeLiving2029({
-  gateHome, front337=[], category337=[], target337, primarySeries, primarySpec, videoModels = [], videosHref = "/2029/posts?category=וידאו", ownModels = [], externalModels = [], systemPulse = null,
+  gateHome, category337=[], target337, primarySeries, primarySpec, videoModels = [], videosHref = "/2029/posts?category=וידאו", ownModels = [], externalModels = [], systemPulse = null,
   notable = [], notableLoading = false, people = [], midrashOpen = false, journeyLocked = false, worldOpen = false, corePublic = false, orGeulaOpen = true,
   archiveHref = "/archive?tab=cascade", onNavigate, onOpenNow = null, onWorldNear = null, showSections = true, onOpeningReady = null, onVideosNear = null, onFeaturedNear = null, featured = null, mediaFor = null, elsEntry = null, continuity = null, otherSeries = null, buildingNote = null, families = null, latestUpdates = null,
 }) {
@@ -561,7 +563,7 @@ export default function HomeLiving2029({
   const [featuredRef, featuredNear] = useAdmitted(showSections && Boolean(featured));
   useEffect(() => { if (featuredNear) onFeaturedNear?.(true); }, [featuredNear, onFeaturedNear]);
   if (gateHome) return <div className="hl29 r29" ref={rootRef} lang={T.lang} dir={T.dir} data-experience-capability="home-living">
-    {shortFront337(mapItems, front337, latestUpdates, continuity, onNavigate, showSections, worldOpen, category337, target337, orGeulaOpen, primarySpec, !books.loading && books.allowed)}
+    {shortFront337(latestUpdates, onNavigate, worldOpen, category337, target337, orGeulaOpen, !books.loading && books.allowed)}
   </div>;
   return <div className="hl29 r29" ref={rootRef} lang={T.lang} dir={T.dir} data-experience-capability="home-living">
     <Opening lead={mapItems[0] || null} midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} onNavigate={onNavigate} />
@@ -595,13 +597,10 @@ export default function HomeLiving2029({
 import * as L from 'react/jsx-runtime';
 const HomeNotice337 = lazy(() => import("./HomeNotice2029.jsx"));
 const HomeStories337 = lazy(() => import("./HomeOrGeulaStories2029.jsx").then(m => ({default:m.ChatStories2029})));
-function shortFront337(series, feed, updates, resume, navigate, ready, worldOpen, category, target, orGeulaOpen, spec, booksOpen) {
+function shortFront337(updates, navigate, worldOpen, category, target, orGeulaOpen, booksOpen) {
   const h = L.jsx, many = L.jsxs;
   const icon = (path,box='0 0 24 24') => h('svg', {viewBox:box, 'aria-hidden':true, fill:'none', stroke:'currentColor',strokeWidth:1.5,strokeLinecap:'round',strokeLinejoin:'round',children:h('path',{d:path})});
   const gate = (href,label,path) => many(Link,{to:href, children:[icon(path),label]});
-  const known=new Set((feed||[]).flatMap(m=>[m.href,m.title].filter(Boolean)));
-  const mapped=series.filter(a=>a.href&&a.title);
-  const pick=mapped.find(a=>!known.has(a.href)&&!known.has(a.title))||mapped[0];
   const opening=many('section',{className:'entry337', 'aria-label':HOME_FIRST_WORDS.heading, children:[
     h('h1',{children:h('span',{children:'סוד 1820'})}),
     many('nav',{className:'doors337','aria-label':T.gates,'data-home-gates':'start-language',children:[
@@ -609,15 +608,6 @@ function shortFront337(series, feed, updates, resume, navigate, ready, worldOpen
       gate(LANGUAGE_GATE,T.gateLanguage,'M3 5h11M8 2v3M12 5q-1 8-9 12M5 9q2 5 6 6M12 21l5-12 5 12M14 17h6')
     ]})
   ]});
-  // The reality-map region is always present: until its catalog answers (or if it cannot) it leads to the whole series.
-  const chosen=h('section',{'aria-label':'מפת המציאות','data-home-flagship':'true',children:many(Link,{className:'pick337',to:pick?.href||(spec?'/2029/posts?series='+encodeURIComponent(spec.key):'/post'),children:[
-    many('svg',{viewBox:'0 0 120 120',fill:'none',stroke:'currentColor','aria-hidden':true,children:[
-      ...[55,50,43,13].map(r=>h('circle',{cx:60,cy:60,r,strokeWidth:.7,strokeDasharray:r===50?'1 3':undefined},r)),
-      ...[...Array(12).keys()].map(n=>h('ellipse',{cx:60,cy:60,rx:16,ry:43,transform:'rotate('+n*15+' 60 60)',strokeWidth:.65,opacity:.62},'a'+n)),
-      h('path',{d:'M60 43 Q61 59 77 60 Q61 61 60 77 Q59 61 43 60 Q59 59 60 43',fill:'currentColor'})
-    ]}),
-    many('span',{children:[h('small',{children:pick?'גילוי נבחר מתוך מפת המציאות':'סדרה מתעדכנת'}),h('strong',{children:pick?clean(pick.title):'מפת המציאות'}),h('em',{children:pick?'לקריאה ←':T.mapMore})]})
-  ]})});
   // The year window and the river entry stand before the stream (ZURIEL 23.12.2026, journal 806521a7), after the open rooms (ZURIEL 24.12.2026). Their place is held before they load.
   const thisTime=h('div',{id:'hl29-now',className:'time337','data-home-living':'discovery',style:{minHeight:420},children:h(Suspense,{fallback:null,children:h(TimeWindow337,{})})});
   const riverEntry=h('div',{className:'seqentry337',style:{minHeight:92},id:'home-river-entry',children:h(Suspense,{fallback:null,children:h(DiscoverySequence2029,{})})});
@@ -626,12 +616,13 @@ function shortFront337(series, feed, updates, resume, navigate, ready, worldOpen
    const newest=h('div',{className:'newgem337',id:'home-new-gematria',children:h(Suspense,{fallback:null,children:h(HomeNewGematria2029,{})})});
    // ZURIEL 24.12.2026: the royal entrance to the waterfall of hints, under the river entry. Its place is held before it loads.
    const fallGate=h('div',{className:'fallgate337',id:'home-fall-gate',children:h(Suspense,{fallback:null,children:h(HomeFallGate2029,{})})});
-   const afterUpdates=many(L.Fragment,{children:[updates,h('div',{className:'notice337',children:h(Suspense,{fallback:null,children:h(HomeNotice337,{})})})]});
+   const afterUpdates=many(L.Fragment,{children:[updates,h('div',{className:'notice337',id:'home-newsletter',children:h(Suspense,{fallback:null,children:h(HomeNotice337,{})})})]});
    return many(L.Fragment,{children:[opening,
    // ZURIEL 28.12.2026: the latest updates are back at the top. They stand right under the open rooms, which the document draws from the first paint
    // (royal-home-opening.mjs): above them they would push the drawn rooms down, and under the gates of the Hall they would be pushed when those arrive.
-   // ZURIEL 29.12.2026: a word from the system right after the updates, while rooms are still opening. Its place is held before it loads.
-   document.documentElement.dataset.palace337 ? h(PalaceReview337,{under:afterUpdates}) : afterUpdates, thisTime, riverEntry, fallGate, resume, newest,
+   // ZURIEL 29.12.2026: the reality map stands right under the updates and belongs to them (HomeMapPost337), so it never repeats a Post they show.
+   // ZURIEL 29.12.2026: a word from the system after them, while rooms are still opening. Its place is held before it loads.
+   document.documentElement.dataset.palace337 ? h(PalaceReview337,{under:afterUpdates}) : afterUpdates, thisTime, riverEntry, fallGate, newest,
    worldOpen&&h(Near337,{id:'arrivals',force:!!target,children:h(River337,{compact337:true,targetImageId:target})}),
    // ZURIEL 24.12.2026: the book stands on the Home, after the reality stream, only while the Books are open; its scene loads when the row comes near.
    booksOpen&&h(Near337,{id:'ahavat-torah',force:location.hash==='#ahavat-torah',children:h(BookPromo337,{})}),
@@ -640,8 +631,7 @@ function shortFront337(series, feed, updates, resume, navigate, ready, worldOpen
    // ZURIEL 25.12.2026: the gauge is not at the head of the Home. It stands under the search: what was searched, and the latest gematrias.
    h(RoyalGaugeSlot2029,{screen:'home'}),
    h(Near337,{id:'home-dimension-five',children:h(Five337,{surface:'home',category337:category})}),
-   orGeulaOpen&&h(Near337,{id:'home-or-geula',children:h(HomeStories337,{entry:'home'})}),
-   ready?chosen:null]});
+   orGeulaOpen&&h(Near337,{id:'home-or-geula',children:h(HomeStories337,{entry:'home'})})]});
 }
 
 // ZURIEL 337, 22.12.2026: the Home front shows only rooms a visitor can open now: the number page, the calculator and, once the Hall's public
@@ -654,13 +644,15 @@ function PalaceReview337({ under }) {
  const { hallPublic }=use2029Shell();
  const h=L.jsx, many=L.jsxs, doc=document.documentElement;
  const [variant, select]=React.useState(doc.dataset.palace337);
+ const front=React.useRef(null);
+ React.useEffect(()=>giveBackEmptyPlaces337(front.current.closest('.hl29')||front.current),[]);
  const choose=n=>{doc.dataset.palace337=n;select(n)};
  const link=(to,art,label,copy,fresh)=>many(to?Link:'div',{...(to?{to}:{style:{visibility:'hidden'},'aria-hidden':true}),className:'palace-door337',children:[
    fresh&&h('em',{children:fresh}),
    h('div',{className:'symbol337','aria-hidden':true,children:art}),
    h('strong',{children:label}),many('span',{children:[copy,h('b',{'aria-hidden':true,children:' ←'})]})
  ]});
- return many('div',{className:'review337',children:[
+ return many('div',{className:'review337',ref:front,children:[
    HallDoors20 ? <Suspense fallback={<Link className="gates-loading337" to="/?royal-room=heichal">{T.hallPassage}</Link>}>
     <HallDoors20/>
     <Link className="number-passage20" to="/number/358?focus=משיח&method=רגיל"><strong>358</strong> {T.numberPassage}</Link>

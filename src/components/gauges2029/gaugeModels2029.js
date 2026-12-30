@@ -190,6 +190,7 @@ export const GAUGE_SCREENS = Object.freeze({
   number: { top: "ring", deep: ["stages", "states", "trend", "trends"], reads: ["findings", "list", "trends"], scope: "number" },
   els: { top: "figure", deep: ["trends", "searches"], activity: "els_searches", reads: ["pulse", "trends"], more: ["today"] },
   home: { top: "trends", stage: ["trends", "searches", "people", "total"], deep: ["searches", "people", "total", "trend", "word", "stages"], activity: "computes", reads: ["pulse", "trends", "words"], more: ["today", "findings"], scope: "all" },
+  homeTrends: { top: "trends", deep: [], reads: ["trends"] },   // the crown of the Home (29.12.2026): one public read, and the decided expressions of its numbers
   now: { top: "trends", stage: ["searches", "people", "total"], deep: ["searches", "people", "total", "trend", "word"], activity: "computes", reads: ["pulse", "trends"], more: ["today", "words"] },
   world: { top: "stages", deep: ["states", "ring", "trends"], reads: ["findings", "trends"], scope: "all" },
   heichal: { top: "trends", deep: ["searches", "people"], reads: ["trends"], more: ["pulse", "today"] },

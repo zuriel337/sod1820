@@ -1,0 +1,8 @@
+/* The binding of the walk: its gold and its grain are one picture, and the leather under them is dyed in the colour of the book. */
+/* The gold of the picture on the binding, the same in all three themes. */
+.src-cover{--art-cover-name:#ffe49a;--art-cover-line:#ffe9b8;--art-cover-fleck:#ffd76f;--art-cover-glow:#ffbe64;--art-cover-stone-2:#ffc56b;--art-cover-stone-3:#ffd29a;--art-cover-stone-4:#ffe9c4;--art-cover-stone-5:#fff0cf;
+  position:relative;display:grid;grid-template-rows:auto minmax(0,1fr);justify-items:center;aspect-ratio:260/351;padding:23% 22% 17% 24%;overflow:hidden;border-radius:4px 7px 7px 4px;isolation:isolate;color:var(--art-cover-name);text-align:center;
+  background:var(--binding) center/100% 100%,radial-gradient(ellipse at 42% 40%,#fff5,transparent 70%),var(--coat);filter:saturate(1.35) brightness(1.12);box-shadow:0 16px 20px -10px #0009}
+.arb29 .src-cover b{font:800 clamp(1rem,1.25vw,1.18rem)/1.14 var(--arb-display);text-wrap:balance;text-shadow:0 2px 3px #000b,0 0 10px #0008}
+.src-cover>span{display:grid;place-items:center;width:100%;min-height:0;margin-top:6px}.src-cover svg{width:100%;max-height:100%;aspect-ratio:1;--arb-soft:var(--art-cover-line);--arb-net:var(--art-cover-line);--arb-fleck:var(--art-cover-fleck);--arb-glow:var(--art-cover-glow);--arb-stone-2:var(--art-cover-stone-2);--arb-stone-3:var(--art-cover-stone-3);--arb-stone-4:var(--art-cover-stone-4);--arb-stone-5:var(--art-cover-stone-5)}
+@media(forced-colors:active){.src-cover{border:1px solid}}
