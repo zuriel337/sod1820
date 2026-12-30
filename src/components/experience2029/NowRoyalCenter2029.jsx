@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { GemExpression2029 } from "./GemOperand2029.jsx";
 import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 import { nowPinUntilLabel } from "../../lib/nowPublications2029.js";
-import { readResearchPulse } from "../../lib/researchPulse2029.js";
+import { watchResearchPulse } from "../../lib/researchPulse2029.js";
 import { relativeTimeLabel } from "../../lib/relativeTime2029.js";
 import { pulseLineModel, NOW_PULSE_HOURS } from "./NowPulseLine2029.jsx";
 import { numberExpressionFocusHref } from "../../lib/research/numberExpressionFocus.js";
@@ -76,11 +76,7 @@ const KIND_ICON = { group: "community", channel: "signal", series: "posts", site
  *  except the pulse the window already reads (same reader, same cache). Order and choices are the picker's. */
 export function NowSourcePicker2029({ choices, value, onChange, total, onOpen = null }) {
   const [statsAt, setStatsAt] = useState(null);
-  useEffect(() => {
-    let live = true;
-    readResearchPulse(NOW_PULSE_HOURS).then(data => { if (live) setStatsAt(pulseLineModel(data)?.latestAt || null); }, () => {});
-    return () => { live = false; };
-  }, []);
+  useEffect(() => watchResearchPulse(NOW_PULSE_HOURS, data => { if (data) setStatsAt(pulseLineModel(data)?.latestAt || null); }), []);
   if (!choices?.length) return null;
   const ago = at => { const time = at && Number(at) ? new Date(at).toISOString() : typeof at === "string" ? at : null; return time ? relativeTimeLabel(time, "") : ""; };
   const circle = (id, label, kindLabel, icon, logo, count, kind = "all", at = null) => <button key={id || "all"} type="button" className="rc29-story r29-chip" data-kind={kind} data-r29-kind={kind} aria-pressed={value === id}

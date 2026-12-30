@@ -6,7 +6,7 @@
 //   /book/ahavat-torah/<part>       one part of the book   /book/ahavat-torah/museum  the research rooms
 //   /book/<any other book>          the entrance of the book once it is open (?page=… the reader), its place on the shelf while it is being prepared
 // An admin gets the same pages. The desk of one book (`desk`, which the router brings behind its own lock) opens for a book that is still being prepared
-// and by ?view=desk (BookDesk). A book that has pages of its own is written in OWN, and nothing here asks for a book by its name.
+// and by ?view=desk (BookDesk); a part inside a book is a page of the book for an admin as well. A book that has pages of its own is written in OWN, and nothing here asks for a book by its name.
 import React, { lazy } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import { ahavatPart } from "../data/ahavatParts2029.js";
@@ -26,5 +26,6 @@ export default function RoyalBooks2029Page({ desk = null }) {
   // Every page of the book stands behind the book's own state (BookGate2029).
   const own = OWN[slug], Room = own?.rooms[part], Door = own?.Entrance || AnyEntrance;
   const page = Room ? <Room /> : own && part ? <own.Part key={part} part={own.part(part)} /> : isBookEntrance(search, hash) ? <Door /> : <Reader />;
+  if (part) return page;
   return desk && isAdmin && !loading ? <DeskOfBook {...{ slug, desk }}>{page}</DeskOfBook> : page;
 }
