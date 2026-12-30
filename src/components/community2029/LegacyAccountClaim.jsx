@@ -119,7 +119,7 @@ export function LegacyAccountClaimEntry({ rows = [], onClaimed }) {
     <dialog ref={dialog} className="sod29-community-claim-dialog" aria-labelledby={titleId} onCancel={event => { event.preventDefault(); close(); }}>
       {open ? <div className="sod29-community-claim-dialog-content">
         <header><h2 id={titleId}>חיבור החשבון מהצ׳אט הישן</h2><button type="button" className="sod29-community-secondary" aria-label="סגירת חלון חיבור החשבון הישן" onClick={close}>×</button></header>
-        <p>כתבו את שם המשתמש מהצ׳אט הישן ואת השם שלכם כיום. הבקשה תישמר בתיבת הפניות לאישור בעל האתר; היא לא מחברת חשבונות באופן אוטומטי.</p>
+        <p>כתבו את שם המשתמש מהצ׳אט הישן ואת השם שלכם כיום. הבקשה נשמרת ונבדקת. החשבונות מתחברים רק אחרי הבדיקה, ולא באופן אוטומטי.</p>
         {reviewRequest.state === "sent" ? <p role="status" className="sod29-community-claim-success">הבקשה נשמרה לבדיקה. שיוך ההודעות יתבצע רק לאחר אימות בעלות ואישור.</p> : <form className="sod29-community-claim-review-form" onSubmit={sendReviewRequest}>
           <label htmlFor="community-old-name">השם שלי בצ׳אט הישן</label>
           <input id="community-old-name" name="oldName" autoComplete="off" required maxLength={80} value={oldName} onChange={e => setOldName(e.target.value)} placeholder="השם שבו פרסמתם בעבר" />

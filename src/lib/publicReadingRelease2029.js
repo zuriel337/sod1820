@@ -205,7 +205,7 @@ export const PUBLIC_REALITY_STREAM_2029 = Object.freeze({
 // public Post categories. Only a reading entry uses the catalog. A saved tool
 // request, finding or arbitrary query must never be interpreted as a category.
 const researchCategories = new Map([
-  ["/cross", { path: "/category/חידושי-הצלבות", toolNotice: "כלי ההצלבה בבנייה. כאן אפשר לקרוא את ההצלבות שכבר פורסמו." }],
+  ["/cross", { path: "/category/חידושי-הצלבות", toolNotice: "כאן קוראים את ההצלבות שכבר פורסמו. לבדוק ביטוי חדש אפשר בהיכל." }],
   ["/languages", { path: "/category/שבילי-שפה", toolNotice: "כלי קשרי השפות בבנייה. כאן אפשר לקרוא את המאמרים שפורסמו במדור שבילי שפה." }],
 ]);
 
@@ -247,10 +247,10 @@ export function publicReadingCapability(pathname, search = "") {
     "/research": ["פעולות מחקר", "פעולות המחקר מתוכננות לשלב עתידי. הממצאים שפורסמו זמינים לקריאה.", "/findings", "לממצאים שפורסמו"],
     "/name": ["מחקר השם", "מחקר השם נמצא בבנייה. אפשר לחשב שם במחשבון הקהילה; זהו כלי נפרד ממחקר השם.", "/community/calculator", "למחשבון הקהילה"],
     "/name-lab": ["מעבדת השם", "מעבדת השם נמצאת בבנייה. חישוב השם זמין במחשבון הקהילה, בלי הפעלת מחקר אישי.", "/community/calculator", "למחשבון הקהילה"],
-    "/spatial-gematria": ["גימטריה מרחבית", "הכלי המרחבי נמצא בבנייה. המחשבון הרגיל נשאר זמין.", "/gematria", "למחשבון"],
-    "/verse-gematria": ["חיפוש פסוקים", "כלי הפסוקים נמצא בבנייה. אפשר לעיין במקורות שבדף המספר.", "/number", "למספר או לביטוי"],
+    "/spatial-gematria": ["גימטריה מרחבית", "המבנים המרחביים נמצאים בהיכל, בכלי גת״ם.", "/heichal?room=gatam", "לגת״ם בהיכל"],
+    "/verse-gematria": ["חיפוש פסוקים", "חיפוש פסוק לפי מילה או לפי ערך נמצא בהיכל, בכלי התנ״ך.", "/heichal?room=tanakh", "לתנ״ך בהיכל"],
     "/languages": ["קשרי שפות", "כלי קשרי השפות נמצא בבנייה. לא הוחלף בחישוב רגיל.", "/gematria", "למחשבון הגימטריה"],
-    "/cross": ["הצלבת שיטות", "כלי ההצלבה נמצא בבנייה. שיטות החישוב הקיימות זמינות במחשבון.", "/gematria", "למחשבון"],
+    "/cross": ["הצלבת שיטות", "הצלבה בין שיטות נמצאת בהיכל, בכלי קשרים והצלבות.", "/heichal?room=cross", "להצלבות בהיכל"],
     "/community/whatsapp": ["מקורות WhatsApp", "תיבת המקורות אינה פתוחה לציבור. מקורות שכבר פורסמו נגישים דרך התוכן שלהם באתר.", "/world", "לעולם"],
     "/credits": ["קרדיטים ותשלומים", "רכישה ובדיקת עסקאות אינן פעילות בגרסה זו. כתובת חזרה מתשלום אינה אישור שבוצע חיוב. פרטי החשבון הקיימים נשמרים.", "/contact", "יצירת קשר"],
     "/buy": ["קרדיטים ותשלומים", "רכישה ובדיקת עסקאות אינן פעילות בגרסה זו. כתובת חזרה מתשלום אינה אישור שבוצע חיוב. פרטי החשבון הקיימים נשמרים.", "/contact", "יצירת קשר"],
@@ -259,7 +259,7 @@ export function publicReadingCapability(pathname, search = "") {
     "/reality": ["זרם המציאות", "תצוגת הזרם ההיסטורית נמצאת בבנייה. תיעוד האירועים שפורסם נשמר בפוסטים ובגלריות.", "/post", "לתיעוד שפורסם"],
     "/whats-new": ["מה חדש באתר", "עדכוני האתר ותמונת הזמינות מופיעים בבית ובמפת האתר. ההרשמה במייל עדיין אינה פעילה בגרסה זו.", "/map", "למפת האתר"],
   })[path];
-  return item ? { title: item[0], description: item[1] + (PUBLIC_TEMPORARILY_CLOSED_PATHS.includes(path) ? " הכתובת נשמרת, והאזור ייפתח כשיהיה מוכן." : ""), links: [[item[2], item[3]], ...item.slice(4)] } : null;
+  return item ? { title: item[0], description: item[1] + (PUBLIC_TEMPORARILY_CLOSED_PATHS.includes(path) && !item[2].startsWith("/heichal") ? " הכתובת נשמרת, והאזור ייפתח כשיהיה מוכן." : ""), links: [[item[2], item[3]], ...item.slice(4)] } : null;
 }
 
 export function publicReadingPath(pathname, { isAdmin = false, search = "" } = {}) {
