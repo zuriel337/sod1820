@@ -4,17 +4,69 @@
 import { supabase } from "./supabase.js";
 
 export const PULSE_WINDOWS = Object.freeze([[24, "היממה האחרונה", "יממה"], [168, "השבוע האחרון", "שבוע"], [720, "החודש האחרון", "חודש"]]);
-const cache = new Map();
+// The answer is kept while it is the newest that the server can have, and then it is read again (ZURIEL 337, 29.12.2026: the figures of "עכשיו" stood still, because the first answer was
+// kept for as long as the tab lived). The server computes 24h and 168h every ten minutes, 720h every hour, and the trends of 336h once a day; asking more often brings the same figures.
+const MIN = 60000, PERIOD = Object.freeze({ 24: 10 * MIN, 168: 10 * MIN, 336: 60 * MIN, 720: 60 * MIN }), MARGIN = 45000;
+const kept = new Map(), listeners = new Map();
+const periodOf = hours => PERIOD[hours] || 10 * MIN;
+// The privacy floor (10 actions, 5 visitors) is kept by the server on the whole class of `totals`, not on each measure in it, while every row of `activity` passed it alone. A measure without
+// such a row may be the work of a few people, so its figure is not handed on to any room (audit, 29.12.2026). The answer of the server itself waits for its own correction.
+const FLOORED = Object.freeze({ computes: a => a.surface === "activity_2029" && a.event_type === "compute", els_searches: a => a.surface === "els" });
+function floored(d) {
+  const human = d?.totals?.human;
+  if (!human || !Array.isArray(d.activity)) return d;
+  const rows = [...d.activity];
+  const masked = Object.keys(FLOORED).filter(key => human[key] != null && !rows.some(FLOORED[key]));
+  return masked.length ? { ...d, totals: { ...d.totals, human: { ...human, ...Object.fromEntries(masked.map(key => [key, null])) } } } : d;
+}
+const good = d => Boolean(d && d.state !== "refreshing");
+const backoff = misses => Math.min(MIN * 2 ** Math.max(0, misses - 1), 10 * MIN);
+// When a newer answer can be there. The server's own time decides; a device whose clock is wrong falls back to the time of the reading.
+function dueAt(hours, entry) {
+  if (entry.misses) return entry.at + backoff(entry.misses);
+  const period = periodOf(hours), age = entry.at - Date.parse(entry.data?.computed_at || "");
+  return entry.at + (age >= -MIN && age <= period + MIN ? Math.max(MIN, period - age + MARGIN) : period + MARGIN);
+}
 
 export function readResearchPulse(hours) {
-  if (!cache.has(hours)) {
-    cache.set(hours, supabase.rpc("research_pulse_2029", { p_hours: hours }).then(({ data, error }) => {
-      // PGRST202/404 (reader not applied yet) or 42501: the caller shows "unavailable", never an old-wall fallback.
-      if (error) throw error;
-      return data;
-    }).catch(error => { cache.delete(hours); throw error; }));
+  const entry = kept.get(hours);
+  if (entry?.job) return entry.job;
+  if (entry && Date.now() < dueAt(hours, entry)) return Promise.resolve(entry.data);
+  const next = { ...entry }, done = (data, missed) => { kept.set(hours, { data, at: Date.now(), misses: missed ? (entry?.misses || 0) + 1 : 0 }); return data; };
+  next.job = Promise.resolve(supabase.rpc("research_pulse_2029", { p_hours: hours })).then(({ data, error }) => {
+    // PGRST202/404 (reader not applied yet) or 42501: the caller shows "unavailable", never an old-wall fallback.
+    if (error) throw error;
+    // A busy server, or the same answer again: what is already here stays, and the next question waits longer.
+    const busy = !good(data), same = Boolean(entry?.data?.computed_at && entry.data.computed_at === data?.computed_at);
+    return done((busy && good(entry?.data)) || same ? entry.data : floored(data), busy || same);
+  }).catch(error => { if (entry?.data) return done(entry.data, true); kept.delete(hours); throw error; });
+  kept.set(hours, next);
+  return next.job;
+}
+
+/** Follow one window: the answer now, and every newer one while someone looks. One timer and one request for all who listen; a hidden tab asks for nothing, and asks once when it is seen again.
+ *  `listener(data)` hears only a new answer; `listener(null, error)` only when there is none at all. Returns the way to stop. */
+export function watchResearchPulse(hours, listener) {
+  let group = listeners.get(hours);
+  if (!group) {
+    group = { all: new Set(), timer: null, last: undefined, fails: 0 };
+    const mine = group, page = typeof document === "undefined" ? null : document;
+    const plan = () => {
+      clearTimeout(mine.timer); mine.timer = null;
+      const entry = kept.get(hours);
+      if (!mine.all.size || page?.hidden) return;
+      mine.timer = setTimeout(ask, entry && !entry.job ? Math.max(1000, dueAt(hours, entry) - Date.now()) : backoff(mine.fails)); mine.timer?.unref?.();
+    };
+    const ask = () => readResearchPulse(hours).then(data => { mine.fails = 0; if (data !== mine.last) { mine.last = data; for (const f of [...mine.all]) f(data); } }, error => { mine.fails += 1; if (mine.last === undefined) for (const f of [...mine.all]) f(null, error); }).then(plan);
+    const look = () => { if (page.hidden) plan(); else ask(); };
+    page?.addEventListener("visibilitychange", look);
+    Object.assign(group, { ask, stop: () => { clearTimeout(mine.timer); page?.removeEventListener("visibilitychange", look); listeners.delete(hours); } });
+    listeners.set(hours, group);
   }
-  return cache.get(hours);
+  group.all.add(listener);
+  if (group.last !== undefined) { const { last } = group; Promise.resolve().then(() => { if (group.all.has(listener) && group.last === last) listener(last); }); }
+  group.ask();
+  return () => { group.all.delete(listener); if (!group.all.size) group.stop(); };
 }
 
 export function pulseUsable(d) {
