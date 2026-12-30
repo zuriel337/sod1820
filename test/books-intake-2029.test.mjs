@@ -107,6 +107,7 @@ test("a long name of a book breaks into lines, whatever order the style files ar
 test("the link to the contents opens the entrance of the book at its contents, in both entrances", () => {
   for (const file of ["src/pages/AhavatEntrance2029Page.jsx", "src/pages/BookEntrancePage.jsx"]) { assert.match(read(file), /^ {2}useContentsPlace\(\);$/m, file); assert.match(read(file), /id="contents"/, file); }
   assert.match(read("src/pages/AhavatPart2029Page.jsx"), /AHAVAT_BOOK_PATH\}#contents/);
+  assert.match(read("src/components/books2029/royal/royalReading2029.css"), /^\.arr29-contents\[id\]\{scroll-margin-top:90px\}$/m);
 });
 
 test("a browser that refuses its storage still reads the book", () => {
