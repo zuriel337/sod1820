@@ -92,10 +92,13 @@ export function placeProblems({ candidates = nodeCandidates(), started = started
 /** A title as it is declared, with any text where a template fills it at run time. */
 export const titlePattern = title => new RegExp(`^${String(title).split(/\$\{[^}]*\}/).map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`);
 
+/** Whether a file reports its tests one by one (node:test). A plain script does not: it says in its own words what passed. */
+export const reportsTests = file => /['"]node:test['"]/.test(readFileSync(new URL(file, root), 'utf8'));
+
 /** What one run really said. A skip is not a pass: nothing counts unless a test passed, none failed, and every test named in `titles` passed
  *  wherever it ran (a title may be written as it is declared, with its template). `output` is the TAP of a node test; `tap: false` is a plain
- *  check, which has only its exit code and the lines it prints. Pure. */
-export function judgeRun(output, { code = 0, titles = [], tap = true } = {}) {
+ *  check: it has its exit code and the lines it prints; with `spoken` one of them must say that it passed. Pure. */
+export function judgeRun(output, { code = 0, titles = [], tap = true, spoken = false } = {}) {
   const text = String(output), seen = [], count = { passed: 0, skipped: 0, failed: 0 }, alive = new Map(); let closed = null;
   if (tap) for (const line of text.split('\n')) {
     const plan = /^(\s*)1\.\.\d+\s*$/.exec(line); if (plan) { closed = { indent: plan[1].length, passed: alive.get(plan[1].length) || 0 }; alive.delete(plan[1].length); continue; }
@@ -110,6 +113,7 @@ export function judgeRun(output, { code = 0, titles = [], tap = true } = {}) {
   const problems = [];
   if (count.failed) problems.push(`${count.failed} failed`); else if (code !== 0) problems.push(`ended with code ${code}`);
   if (tap && !count.passed && !count.failed) problems.push(`no test passed (${count.skipped} skipped)`);
+  if (spoken && code === 0 && !/\bPASS\b|"passed":\s*[1-9]/.test(text)) problems.push('it did not say that it passed');
   for (const title of titles) {
     const wanted = titlePattern(title), found = tap ? seen.filter(([name]) => wanted.test(name)).map(([, state]) => state) : text.includes(title) ? ['passed'] : [];
     const state = ['failed', 'skipped', 'todo'].find(worse => found.includes(worse)) || found[0];
@@ -128,7 +132,7 @@ async function main() {
   const one = file => new Promise(done => {
     let all = ''; const keep = part => { all += part; };
     // A node test reports each of its tests; a plain check has only its exit code.
-    const tap = file.startsWith('test/') || /['"]node:test['"]/.test(readFileSync(new URL(file, root), 'utf8'));
+    const tap = file.startsWith('test/') || reportsTests(file);
     const child = spawn(process.execPath, [...(file.startsWith('test/') ? ['--test'] : []), ...(tap ? ['--test-reporter=tap'] : []), file], { cwd: fileURLToPath(root), env, stdio: ['ignore', 'pipe', 'pipe'] });
     child.stdout.on('data', keep); child.stderr.on('data', keep);
     const stop = setTimeout(() => { keep('\nstopped after two minutes'); child.kill('SIGKILL'); }, 120000);

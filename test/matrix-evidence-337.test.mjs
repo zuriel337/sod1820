@@ -141,6 +141,10 @@ test("4c · a run in which no test passed is not a pass", () => {
   // A check that is not a node test has no results to read: its exit code is all it says.
   assert.deepEqual(runs.judgeRun("route SEO behaviour: PASS", { tap: false }).problems, []);
   assert.deepEqual(runs.judgeRun("boom", { tap: false, code: 1 }).problems, ["ended with code 1"]);
+  // In the weekly browser run a plain script must also say it: a quiet end is not a pass (run 52816304550 read these as "no test passed").
+  for (const said of ['{"passed":6,"mode":"offline"}', "PASS text appears while written", "RESULT: PASS (12 checks)"]) assert.deepEqual(runs.judgeRun(said, { tap: false, spoken: true }).problems, []);
+  for (const quiet of ["", "nothing to do", '{"passed":0}']) assert.deepEqual(runs.judgeRun(quiet, { tap: false, spoken: true }).problems, ["it did not say that it passed"]);
+  assert.deepEqual(["test/number-ai-stream-2029.browser.mjs", "test/post-open-scroll-337.browser.mjs"].map(runs.reportsTests), [false, true]);
   assert.deepEqual(runs.judgeRun("route SEO behaviour: PASS", { tap: false, titles: ["route SEO behaviour: PASS", "another line"] }).problems, ['"another line" did not run']);
 });
 

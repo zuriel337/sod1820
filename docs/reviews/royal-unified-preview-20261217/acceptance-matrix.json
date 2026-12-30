@@ -475,7 +475,7 @@
    "save": {"state": "present-unproven", "note": "פרק נכנס למחקר דרך השורה של ההיכל. אין בדיקה של השמירה מכאן."},
    "share": {"state": "present-unproven", "note": "יש שיתוף לכל קטע. אין בדיקה שלו."},
    "community": {"state": "gap", "note": "הכתיבה בקהילה כבויה בספרים בכוונה."},
-   "discoveries": {"state": "present-unproven", "note": "הטיול בין החדרים בודק בספרים רק שהחדר נפתח בשמו. מסלולי הלימוד בספר יצירה נבדקים מול קובץ המקור האמיתי. הבדיקה עברה מקומית, והריצה השבועית מספקת את הקובץ מעכשיו וטרם רצה כך. נסגר אחרי הריצה הראשונה שעוברת."},
+   "discoveries": {"state": "present-unproven", "note": "הטיול בין החדרים בודק בספרים רק שהחדר נפתח בשמו. מסלולי הלימוד בספר יצירה נבדקים מול קובץ המקור האמיתי. הבדיקה רצה ועברה בריצה השבועית 52816304550, אבל היא פותחת את הספר במסך הניהול ולא בכתובת הספר, ולכן אינה הוכחה לחדר. נסגר עם בדיקה בכתובת הספר, בחבילת פתיחת הספרים."},
    "journeys": {"state": "present-unproven", "note": "יש חזרה לתחנה של מסע. בפועל אין באתר מסע ציבורי שפותח ספר."},
    "raziel": {"state": "present-unproven", "note": "הדלת קיימת בדלפק המחקר ופתוחה למנהל בלבד."},
    "accessibility": {"state": "proven", "note": "החדר נבדק לפי כללי הנגישות בשלוש התאורות. מקלדת לא נבדקה כאן.", "evidence": ["test/rooms-accessibility-337.browser.mjs · no room gains an accessibility fault (${width}, ${theme})"]},
@@ -483,7 +483,7 @@
    "privacy": {"state": "not-applicable", "note": "העמוד מציג תוכן ציבורי בלבד ואין בו חיפוש מחקר."},
    "sync": {"state": "present-unproven", "note": "פרק שנשמר מופיע במחקר. אין בדיקה שהסימן זהה בספר ובאזור האישי."},
    "states": {"state": "proven", "note": "בזמן תקלה המדף אומר שמפת העמודים לא נטענה.", "evidence": ["test/palace-one-system-337.browser.mjs · a general outage: every room opens, says what was not read, and claims no emptiness"]},
-   "exact-return": {"state": "present-unproven", "note": "בחזרה אל הספרים הטיול בודק רק את הכתובת ואת שם החדר. החזרה מעמוד המקור לאותה בחירה בספר יצירה נבדקת מול הקובץ האמיתי. הבדיקה עברה מקומית, והריצה השבועית מספקת את הקובץ מעכשיו וטרם רצה כך. נסגר אחרי הריצה הראשונה שעוברת."},
+   "exact-return": {"state": "present-unproven", "note": "בחזרה אל הספרים הטיול בודק רק את הכתובת ואת שם החדר. החזרה מעמוד המקור לאותה בחירה בספר יצירה נבדקת מול הקובץ האמיתי. הבדיקה רצה ועברה בריצה השבועית 52816304550, אבל היא פותחת את הספר במסך הניהול ולא בכתובת הספר, ולכן אינה הוכחה לחדר. נסגר עם בדיקה בכתובת הספר, בחבילת פתיחת הספרים."},
    "seo": {"state": "proven", "note": "החלטת החיפוש, הכותרת והכתובת הראשית נבדקות בכל שינוי.", "evidence": ["scripts/test-2029-route-seo-behavior.mjs · 2029 route SEO behaviour: PASS"]}
   } },
   { "id": "community", "label": "הקהילה והצ׳אט", "routes": ["/community", "/community/chat", "/community/comments", "/forum", "/forum/:id"], "review": {"state": "waiting"}, "cells": {
