@@ -1,0 +1,609 @@
+-- PROPOSAL ONLY. NOT APPLIED. Needs explicit owner approval for this exact file and SHA (CLAUDE.md 0.4).
+-- post-units-337, file 1 of 1: the marked discovery units of a post become findings in the one findings store (public.research_objects).
+--
+--   fn_post_units_v1            reads the units a writer marked in a post's stored HTML (pure; no table)
+--   fn_post_unit_claims_v1      reads the gematria claims written inside one unit (pure; no table)
+--   fn_post_is_public_v1        is this post public: the rule of fn_research_open_findings_v1, for one post
+--   post_unit_intake_v1         a post's units -> PRIVATE CANDIDATES, each claim checked by gematria_method_resolve_v1. It never approves and never opens.
+--   trg_post_unit_intake_v1     runs the intake after a post is saved or deleted. A failure of the intake never stops the save.
+--   admin_post_unit_publish_v1  the owner's one act: approve, open, mark as published and (when asked) place on the number, through the
+--                               existing functions only, with one receipt the existing desk can undo.
+--
+-- No table, column, index, policy or stored row is added or changed by this file. Existing posts are not read by it: a post is read when it is next saved.
+-- New permission: authenticated may call admin_post_unit_publish_v1 (its first line refuses everyone but an administrator). service_role may call post_unit_intake_v1.
+-- The file may be applied again: it replaces its own six functions and two triggers and touches nothing else.
+-- Rollback: 01-intake.rollback.sql (the functions and triggers go; every row stays as it is).
+begin;
+set local lock_timeout = '5s';
+
+do $gate$
+declare
+  x text;
+  v_rule text;
+begin
+  foreach x in array array['public.posts', 'public.research_objects', 'public.research_object_revisions', 'public.word_review_queue', 'public.contributors', 'public.nodes',
+                           'public.decision_ledger', 'public.gematria_methods', 'public.research_objects_source_ref_base_idx'] loop
+    if to_regclass(x) is null then raise exception 'post-units: % is missing', x; end if;
+  end loop;
+  foreach x in array array['public.gematria_method_resolve_v1(text,bigint,text)', 'public.fn_normalize_for_calc(text)', 'public.rd_is_admin()',
+                           'public.fn_research_open_findings_v1()', 'public.fn_research_source_uid(text)', 'public.fn_research_claim_uid(text)',
+                           'public.admin_research_review(uuid,text,text,boolean)', 'public.admin_research_set_publication_v1(uuid,boolean,text)',
+                           'public.admin_research_attach_existing_graph_node_v1(uuid,uuid,text)', 'public.admin_material_bulk_v1(text,uuid[],jsonb,text)'] loop
+    if to_regprocedure(x) is null then raise exception 'post-units: % is missing', x; end if;
+  end loop;
+  if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'research_objects' and column_name = 'private_reason') then
+    raise exception 'post-units: research_objects.private_reason is missing';
+  end if;
+  -- fn_post_is_public_v1 below repeats the reader's rule for one post. If the reader's rule is no longer this text, this file is out of date and must not be applied.
+  v_rule := regexp_replace(pg_get_functiondef('public.fn_research_open_findings_v1()'::regprocedure), '\s+', ' ', 'g');
+  if position($rule$select 'posts:' || post.id::text from public.posts post where nullif(btrim(post.slug), '') is not null and not coalesce(post.home_hidden, false) and not coalesce(post.tags, '{}') && array['טיוטה', 'פורום'] and coalesce(lower(post.source), '') not in ('gpt-draft', 'web') and post.date <= now())$rule$ in v_rule) = 0 then
+    raise exception 'post-units: the public-post rule of fn_research_open_findings_v1 changed; fn_post_is_public_v1 must be brought in line first';
+  end if;
+end $gate$;
+
+-- 1. The units of a post -------------------------------------------------------------------------------------------------------------------
+-- A unit is an element whose opening tag carries data-sod-unit="X" and id="X" with the same X. X is an authored, stable id.
+-- The content is HTML as it is stored and need not be well formed, so no XML parser is used: the end of an element is found by counting the
+-- opening and closing tags of its own tag name. Quoted attribute values are read whole, so a ">" or an attribute name inside a value is not markup.
+-- One row for everything that looks like a unit. A refused one comes back with its problem and no body:
+--   id_invalid     X is not an id of the allowed form (^[A-Za-z0-9][A-Za-z0-9_-]{0,120}$)
+--   id_mismatch    the element's id is missing or is not X
+--   id_not_unique  id="X" is written more than once in the content
+--   hidden         the element itself carries hidden or aria-hidden="true"
+--   not_closed     the element never closes
+-- body is the unit's own inside: a unit nested in it is cut out, so its claims belong to the inner unit only.
+-- in_stack: the unit is, or lies inside, an element that carries both data-sod-update-stack and data-reading-timeline (the World reader's rule for an authored unit).
+create or replace function public.fn_post_units_v1(p_content text)
+returns table(unit_id text, title_id text, label text, added_on text, body text, problem text, in_stack boolean)
+language plpgsql
+immutable
+set search_path to 'public', 'pg_temp'
+as $function$
+declare
+  c_rest constant text := $re$(?:[^<>"']|"[^"]*"|'[^']*')*$re$;   -- the rest of a tag, quoted values whole
+  c_mark constant text := '<[A-Za-z][A-Za-z0-9]*' || c_rest || $re$\s(?:data-sod-unit\s*=\s*(?:"[^"]*"|'[^']*')|data-sod-update-stack(?=[\s=/>]))$re$ || c_rest || '>';
+  c_attr constant text := $re$\s([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>]+)))?$re$;
+  c_id constant text := '^[A-Za-z0-9][A-Za-z0-9_-]{0,120}$';
+  v_len int := length(coalesce(p_content, ''));
+  v_from int := 1; v_pos int; v_tag text; v_name text; v_attrs jsonb; v_x text; v_rest text; v_pat text;
+  v_toks text[]; v_pieces text[]; v_depth int; v_off int; v_out int; v_end int;
+  a_start int[] := '{}'; a_in int[] := '{}'; a_out int[] := '{}'; a_end int[] := '{}';
+  a_id text[] := '{}'; a_problem text[] := '{}'; a_title text[] := '{}';
+  s_start int[] := '{}'; s_end int[] := '{}';
+  n int := 0; i int; j int; k int; v_cur int; v_body text; v_tid text; v_p int; v_t text; v_q int; v_html text;
+begin
+  if p_content is null or position('data-sod-unit' in p_content) = 0 then return; end if;
+
+  loop
+    v_pos := regexp_instr(p_content, c_mark, v_from);
+    exit when v_pos = 0;
+    v_tag := regexp_substr(p_content, c_mark, v_pos);
+    v_from := v_pos + length(v_tag);
+    v_name := lower(substring(v_tag from '^<([A-Za-z][A-Za-z0-9]*)'));
+    select coalesce(jsonb_object_agg(lower(t.m[1]), coalesce(t.m[2], t.m[3], t.m[4], '') order by t.ord desc), '{}'::jsonb) into v_attrs
+      from regexp_matches(v_tag, c_attr, 'g') with ordinality as t(m, ord);   -- written first wins, as in a browser
+
+    -- where this element ends
+    v_rest := substr(p_content, v_from);
+    v_pat := '<(/?)' || v_name || $re$(?=[\s/>])$re$ || c_rest || '>';
+    v_toks := array(select t.m[1] from regexp_matches(v_rest, '(' || v_pat || ')', 'gi') with ordinality as t(m, ord) order by t.ord);
+    v_pieces := regexp_split_to_array(v_rest, v_pat, 'i');
+    v_depth := 1; v_off := 0; v_out := null; v_end := null;
+    for k in 1 .. coalesce(cardinality(v_toks), 0) loop
+      v_off := v_off + length(v_pieces[k]);
+      if v_toks[k] like '</%' then v_depth := v_depth - 1; else v_depth := v_depth + 1; end if;
+      if v_depth = 0 then v_out := v_from + v_off; v_end := v_out + length(v_toks[k]); exit; end if;
+      v_off := v_off + length(v_toks[k]);
+    end loop;
+
+    if v_attrs ? 'data-sod-update-stack' and v_attrs ? 'data-reading-timeline' then
+      s_start := s_start || v_pos; s_end := s_end || coalesce(v_end, v_len + 1);   -- an element that never closes holds everything after it
+    end if;
+    continue when not (v_attrs ? 'data-sod-unit');
+
+    v_x := v_attrs->>'data-sod-unit';
+    n := n + 1;
+    a_start := a_start || v_pos; a_in := a_in || v_from; a_out := a_out || v_out; a_end := a_end || v_end;
+    a_id := a_id || left(v_x, 121);
+    a_title := a_title || case when v_attrs->>'aria-labelledby' ~ '^[A-Za-z0-9][A-Za-z0-9_.:-]{0,160}$' then v_attrs->>'aria-labelledby' end;
+    a_problem := a_problem || case
+      when v_x !~ c_id then 'id_invalid'
+      when coalesce(v_attrs->>'id', '') <> v_x then 'id_mismatch'
+      when regexp_count(p_content, $re$\sid\s*=\s*(?:"$re$ || v_x || $re$"|'$re$ || v_x || $re$')$re$) <> 1 then 'id_not_unique'
+      when v_attrs ? 'hidden' or lower(coalesce(v_attrs->>'aria-hidden', '')) = 'true' then 'hidden'
+      when v_out is null then 'not_closed' end;
+  end loop;
+
+  for i in 1 .. n loop
+    unit_id := a_id[i]; problem := a_problem[i]; title_id := null; label := null; added_on := null; body := null;
+    in_stack := exists (select 1 from generate_subscripts(s_start, 1) s where s_start[s] <= a_start[i] and a_start[i] < s_end[s]);
+    if problem is not null then return next; continue; end if;
+
+    -- the unit's own inside, without the units nested in it
+    v_cur := a_in[i]; v_body := '';
+    for j in i + 1 .. n loop
+      exit when a_start[j] >= a_out[i];
+      if a_start[j] >= v_cur then
+        v_body := v_body || substr(p_content, v_cur, a_start[j] - v_cur);
+        v_cur := least(coalesce(a_end[j], a_out[i]), a_out[i]);
+      end if;
+    end loop;
+    v_body := v_body || substr(p_content, v_cur, a_out[i] - v_cur);
+    body := v_body;
+
+    -- the heading: the element the unit names as its title, else its first h2 or h3
+    title_id := a_title[i]; v_html := null;
+    if title_id is not null then
+      v_tid := replace(title_id, '.', '\.');
+      v_pat := '<[A-Za-z][A-Za-z0-9]*' || c_rest || $re$\sid\s*=\s*(?:"$re$ || v_tid || $re$"|'$re$ || v_tid || $re$')$re$ || c_rest || '>';
+      v_p := regexp_instr(v_body, v_pat);
+      if v_p > 0 then
+        v_t := regexp_substr(v_body, v_pat, v_p);
+        v_q := regexp_instr(substr(v_body, v_p + length(v_t)), '</' || substring(v_t from '^<([A-Za-z][A-Za-z0-9]*)') || '\s*>', 1, 1, 0, 'i');
+        if v_q > 0 then v_html := substr(v_body, v_p + length(v_t), v_q - 1); end if;
+      end if;
+    end if;
+    if v_html is null then
+      v_pat := $re$<h[23](?=[\s>])$re$ || c_rest || '>';
+      v_p := regexp_instr(v_body, v_pat, 1, 1, 0, 'i');
+      if v_p > 0 then
+        v_t := regexp_substr(v_body, v_pat, v_p, 1, 'i');
+        v_q := regexp_instr(substr(v_body, v_p + length(v_t)), '</h[23]\s*>', 1, 1, 0, 'i');
+        if v_q > 0 then v_html := substr(v_body, v_p + length(v_t), v_q - 1); end if;
+      end if;
+    end if;
+    label := nullif(left(btrim(regexp_replace(replace(replace(replace(replace(replace(replace(replace(replace(
+      regexp_replace(coalesce(v_html, ''), '<[^>]*>', '', 'g'),
+      '&nbsp;', ' '), chr(160), ' '), '&quot;', '"'), '&#39;', ''''), '&apos;', ''''), '&lt;', '<'), '&gt;', '>'), '&amp;', '&'), '\s+', ' ', 'g')), 200), '');
+
+    -- the date the writer wrote, exactly as written; never a date of our own
+    added_on := substring(v_body from $re$<[Tt][Ii][Mm][Ee](?=\s)$re$ || c_rest || $re$\sdatetime\s*=\s*["']([0-9]{4}-[0-9]{2}-[0-9]{2})["']$re$);
+    return next;
+  end loop;
+end
+$function$;
+
+-- 2. The claims written in a unit -----------------------------------------------------------------------------------------------------------
+-- One row for each tag that carries data-expression, in the order written. The attributes may come in any order.
+create or replace function public.fn_post_unit_claims_v1(p_body text)
+returns table(ord integer, expression text, method text, result_text text)
+language sql
+immutable
+set search_path to 'public', 'pg_temp'
+as $function$
+  select (row_number() over (order by t.ord))::int, d.v[1], nullif(btrim(d.v[2]), ''), d.v[3]
+    from regexp_matches(coalesce(p_body, ''), $re$<[A-Za-z][A-Za-z0-9]*(?:[^<>"']|"[^"]*"|'[^']*')*\sdata-expression\s*=(?:[^<>"']|"[^"]*"|'[^']*')*>$re$, 'g') with ordinality as t(m, ord)
+   cross join lateral (
+     select coalesce(jsonb_object_agg(lower(a.m[1]), coalesce(a.m[2], a.m[3], a.m[4], '') order by a.i desc), '{}'::jsonb) as attrs
+       from regexp_matches(t.m[1], $re$\s([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>]+)))?$re$, 'g') with ordinality as a(m, i)) tg
+   cross join lateral (
+     select array_agg(replace(replace(replace(replace(replace(replace(replace(replace(u.x,
+              '&nbsp;', ' '), chr(160), ' '), '&quot;', '"'), '&#39;', ''''), '&apos;', ''''), '&lt;', '<'), '&gt;', '>'), '&amp;', '&') order by u.i) as v
+       from unnest(array[tg.attrs->>'data-expression', tg.attrs->>'data-method', tg.attrs->>'data-result']) with ordinality as u(x, i)) d
+   where tg.attrs ? 'data-expression'
+   order by t.ord
+$function$;
+
+-- 3. Is this post public --------------------------------------------------------------------------------------------------------------------
+create or replace function public.fn_post_is_public_v1(p_post_id bigint)
+returns boolean
+language sql
+stable
+set search_path to 'public', 'pg_temp'
+as $function$
+  select exists (
+    select 1 from public.posts post
+     where post.id = p_post_id
+       and nullif(btrim(post.slug), '') is not null and not coalesce(post.home_hidden, false) and not coalesce(post.tags, '{}') && array['טיוטה', 'פורום']
+       and coalesce(lower(post.source), '') not in ('gpt-draft', 'web') and post.date <= now())
+$function$;
+comment on function public.fn_post_is_public_v1(bigint) is
+  'Is this post public. The owner of this rule is fn_research_open_findings_v1 (its posts branch); this function only asks it for one post. When that rule changes, this one changes with it: 01-intake.sql refuses to apply while the two differ.';
+
+-- 4. The intake -------------------------------------------------------------------------------------------------------------------------------
+create or replace function public.post_unit_intake_v1(p_post_id bigint)
+returns jsonb
+language plpgsql
+security definer
+set search_path to 'public', 'pg_temp'
+as $function$
+declare
+  c_intake constant text := 'post_unit_intake_v1';
+  c_follow constant text[] := array['title_id', 'label', 'added_on', 'update_fragment', 'in_stack'];   -- what follows the post without changing the claim
+  v_base text := 'posts:' || p_post_id;
+  v_post public.posts; v_found boolean; v_public boolean; v_author text; v_credit text;
+  v_u record; v_c record; v_g record; v_o public.research_objects;
+  r jsonb; v_phrase text; v_value bigint; v_reason text; v_shown text;
+  v_claims jsonb; v_review jsonb; v_groups jsonb; v_units jsonb := '[]'::jsonb; v_closed jsonb := '[]'::jsonb;
+  v_seen text[] := '{}'; v_live text[] := '{}';
+  v_ref text; v_kind text; v_statement text; v_terms text[]; v_detail jsonb; v_pu jsonb; v_new_pu jsonb; v_meta jsonb; v_fp text; v_result text; v_id uuid; v_parent uuid;
+  v_same_method boolean; v_n int; v_was jsonb; v_priv text; v_kept boolean;
+begin
+  if p_post_id is null then return jsonb_build_object('ok', false, 'error', 'post_required'); end if;
+  perform pg_advisory_xact_lock(hashtextextended('post_unit_intake:' || p_post_id, 0));   -- one reader of a post at a time
+  select * into v_post from public.posts where id = p_post_id;
+  v_found := found;
+  v_public := v_found and public.fn_post_is_public_v1(p_post_id);
+
+  if v_public then
+    -- Credit: the one public researcher the post's writer names. The same rule of names as fn_research_finding_records_v1. Otherwise nobody.
+    v_author := coalesce(nullif(btrim(v_post.author), ''), case when cardinality(v_post.authors) = 1 then nullif(btrim(v_post.authors[1]), '') end);
+    if v_author is not null then
+      with pubw as (
+        select w.id, w.slug, w.display_name, w.wa_names from public.contributors w
+         where w.active and w.merged_into is null and not coalesce(w.locked, false) and not coalesce(w.building, false)
+           and coalesce(w.dossier_settings->>'visibility', 'public') = 'public'
+      ), names as (
+        select p.id, lower(btrim(x)) as nm from pubw p, lateral unnest(array[p.display_name, 'contributor:' || p.slug] || coalesce(p.wa_names, '{}')) x where nullif(btrim(x), '') is not null
+      ), uq as (
+        select nm, (array_agg(id))[1] as cid from names group by nm having count(distinct id) = 1
+      )
+      select p.display_name into v_credit from uq join pubw p on p.id = uq.cid where uq.nm = lower(btrim(v_author));
+    end if;
+
+    for v_u in select * from public.fn_post_units_v1(v_post.content) loop
+      if v_u.problem is not null then
+        v_units := v_units || jsonb_build_object('unit_id', v_u.unit_id, 'in_stack', v_u.in_stack, 'problem', v_u.problem, 'groups', '[]'::jsonb, 'review', '[]'::jsonb);
+        continue;
+      end if;
+      v_live := v_live || v_u.unit_id;
+      v_ref := v_base || '#' || v_u.unit_id;
+      v_claims := '[]'::jsonb; v_review := '[]'::jsonb; v_groups := '[]'::jsonb;
+
+      -- every claim is checked by the engine; the engine is the only authority for a calculation
+      for v_c in select * from public.fn_post_unit_claims_v1(v_u.body) loop
+        v_phrase := public.fn_normalize_for_calc(translate(coalesce(v_c.expression, ''), '*_~־–—-', '       '));
+        v_value := case when btrim(coalesce(v_c.result_text, '')) ~ '^[0-9]{1,10}$' and btrim(v_c.result_text)::bigint between 1 and 2147483647 then btrim(v_c.result_text)::bigint end;
+        r := null; v_reason := null;
+        if v_value is null or char_length(v_phrase) < 2 then v_reason := 'claim_not_read';
+        elsif char_length(v_phrase) > 80 then v_reason := 'too_long';
+        else
+          r := public.gematria_method_resolve_v1(v_phrase, v_value, v_c.method);
+          if coalesce(r->>'state', '') <> 'ok' then v_reason := coalesce(r->>'state', 'not_verified');
+          elsif (r->>'value')::bigint is distinct from v_value or nullif(r->>'method', '') is null then v_reason := 'not_verified';
+          end if;
+        end if;
+
+        if v_reason is not null then   -- not a finding: shown to the owner in the existing review queue
+          v_shown := left(coalesce(nullif(v_phrase, ''), nullif(btrim(v_c.expression), ''), '—'), 160);
+          insert into public.word_review_queue (original_text, extracted, reason, kind, word_count, flags, source)
+          values (left(coalesce(nullif(btrim(v_c.expression), ''), v_shown), 300), v_shown, v_reason, 'phrase', cardinality(string_to_array(v_shown, ' ')),
+            jsonb_build_object('claim', jsonb_strip_nulls(jsonb_build_object('value', v_value, 'written', left(v_c.result_text, 40), 'method', r->>'method', 'stated', v_c.method, 'resolve', r)),
+                               'post_unit', jsonb_build_object('post_id', p_post_id, 'unit_id', v_u.unit_id)), v_base)
+          on conflict (extracted) do update set updated_at = now(), hits = public.word_review_queue.hits + 1
+            where public.word_review_queue.flags->'post_unit' is distinct from excluded.flags->'post_unit';   -- the same unit saved again is not one more hit
+          v_review := v_review || jsonb_strip_nulls(jsonb_build_object('expression', v_shown, 'value', v_value, 'reason', v_reason));
+          continue;
+        end if;
+
+        if not exists (select 1 from jsonb_array_elements(v_claims) e where e->>'expression' = v_phrase and e->>'method' = r->>'method' and (e->>'value')::bigint = v_value) then
+          v_claims := v_claims || jsonb_strip_nulls(jsonb_build_object('expression', v_phrase, 'method', r->>'method', 'label', r->>'label', 'value', v_value, 'basis', r->>'basis', 'stated', v_c.method));
+        end if;
+      end loop;
+
+      -- one finding for each number the unit speaks of
+      for v_g in
+        select (e.c->>'value')::int as val, min(e.ord) as first_ord, jsonb_agg(e.c order by e.ord) as items
+          from jsonb_array_elements(v_claims) with ordinality as e(c, ord) group by 1 order by 2
+      loop
+        v_n := jsonb_array_length(v_g.items);
+        v_terms := array(select q.t from (select i.c->>'expression' as t, min(i.ord) as o from jsonb_array_elements(v_g.items) with ordinality as i(c, ord) group by 1) q order by q.o);
+        v_same_method := (select count(distinct i->>'method') = 1 from jsonb_array_elements(v_g.items) i);
+        v_kind := case when v_n >= 2 then 'relation' else 'fact' end;
+        v_statement := case when v_same_method
+          then (select string_agg('«' || (i.c->>'expression') || '»', ' = ' order by i.ord) from jsonb_array_elements(v_g.items) with ordinality as i(c, ord))
+               || ' = ' || v_g.val || ' · ' || (v_g.items->0->>'label')
+          else (select string_agg('«' || (i.c->>'expression') || '» (' || (i.c->>'label') || ')', ' = ' order by i.ord) from jsonb_array_elements(v_g.items) with ordinality as i(c, ord))
+               || ' = ' || v_g.val end;
+        v_fp := (select md5(string_agg(q.line, E'\n' order by q.line collate "C"))
+                   from (select (i->>'expression') || '|' || (i->>'method') || '|' || (i->>'value') as line from jsonb_array_elements(v_g.items) i) q);
+        v_detail := jsonb_build_object('verification_state', 'match', 'engine', 'gematria_method_resolve_v1', 'verified_at', now(), 'claimed_value', v_g.val, 'results', v_g.items)
+          || case when v_same_method then jsonb_build_object('method', v_g.items->0->>'method', 'claimed_method', v_g.items->0->>'method') else '{}'::jsonb end
+          || case when v_n = 1 then jsonb_build_object('claimed_expression', v_g.items->0->>'expression') else '{}'::jsonb end;
+        v_pu := jsonb_strip_nulls(jsonb_build_object('intake', c_intake, 'unit_id', v_u.unit_id, 'unit_ref', v_ref, 'title_id', v_u.title_id, 'label', v_u.label,
+          'added_on', v_u.added_on, 'in_stack', v_u.in_stack, 'fingerprint', v_fp,
+          -- the name the identity law gives a dated update, kept as provenance only; made only from what the writer wrote
+          'update_fragment', case when v_u.added_on is not null and v_u.label is not null then 'update:' || v_u.added_on || ':' || replace(v_u.label, ' ', '-') end));
+        v_seen := v_seen || (v_u.unit_id || '|' || v_fp);
+        v_id := null; v_result := null; v_kept := false;
+
+        -- a. the unit already says exactly this: that is the row. Nothing is written when nothing changed.
+        select * into v_o from public.research_objects ro
+         where split_part(coalesce(ro.source_ref, ''), '#', 1) = v_base and ro.meta #>> '{ext,post_unit,intake}' = c_intake
+           and ro.meta #>> '{ext,post_unit,unit_id}' = v_u.unit_id and ro.meta #>> '{ext,post_unit,fingerprint}' = v_fp
+         order by (ro.meta #> '{ext,post_unit,closed}' is null) desc, ro.created_at, ro.id limit 1 for update;
+        if found then
+          v_id := v_o.id; v_result := 'same'; v_priv := v_o.privacy_scope;
+          v_new_pu := ((v_o.meta #> '{ext,post_unit}') - c_follow) || (v_pu - array['intake', 'unit_id', 'unit_ref', 'fingerprint']);
+          v_meta := v_o.meta;
+          if v_new_pu ? 'closed' then
+            -- The intake closed this row and the post says it again. It returns to what it was, unless an administrator decided otherwise meanwhile:
+            -- a withheld row, or one that is no longer approved, stays closed and is not opened by a later save either.
+            v_was := v_new_pu #> '{closed,was}';
+            v_new_pu := v_new_pu - 'closed';
+            if v_was is null then v_result := 'restored';
+            elsif v_was->>'privacy_scope' in ('public', 'public_candidate') and v_o.privacy_scope = 'private' and v_o.private_reason is null and v_o.status in ('approved', 'canonical') then
+              v_priv := v_was->>'privacy_scope'; v_result := 'restored';
+              v_meta := jsonb_set(v_meta, '{governance}', case when jsonb_typeof(v_was->'published') = 'boolean'
+                then coalesce(v_meta->'governance', '{}'::jsonb) || jsonb_build_object('published', v_was->'published')
+                else coalesce(v_meta->'governance', '{}'::jsonb) - 'published' end);
+            else v_kept := v_o.privacy_scope not in ('public', 'public_candidate');
+            end if;
+          end if;
+          v_meta := jsonb_set(v_meta, '{ext,post_unit}', v_new_pu);
+          if v_meta is distinct from v_o.meta or v_priv is distinct from v_o.privacy_scope then
+            update public.research_objects set privacy_scope = v_priv, meta = v_meta where id = v_o.id;
+            if v_result = 'same' and not v_kept then v_result := 'updated'; end if;
+          end if;
+        end if;
+
+        -- b. a candidate of this intake for the same unit and number is still open to change: it is corrected in place
+        if v_id is null then
+          select * into v_o from public.research_objects ro
+           where split_part(coalesce(ro.source_ref, ''), '#', 1) = v_base and ro.meta #>> '{ext,post_unit,intake}' = c_intake
+             and ro.meta #>> '{ext,post_unit,unit_id}' = v_u.unit_id and ro.value = v_g.val and ro.status = 'candidate'
+             and ro.private_reason is null and ro.meta #> '{ext,post_unit,adopted}' is null
+           order by (ro.meta #> '{ext,post_unit,closed}' is null) desc, ro.created_at desc, ro.id limit 1 for update;
+          if found then
+            begin
+              update public.research_objects
+                 set kind = v_kind, statement = v_statement, terms = v_terms, contributor = v_credit, confidence = 100, engine_verified = true, engine_detail = v_detail,
+                     meta = jsonb_set(v_o.meta, '{ext,post_unit}', (((v_o.meta #> '{ext,post_unit}') - c_follow) - array['closed', 'fingerprint']) || v_pu)
+               where id = v_o.id;
+              v_id := v_o.id; v_result := 'updated';
+            exception when unique_violation then null;   -- another row already says exactly this; it is found below
+            end;
+          end if;
+        end if;
+
+        -- c. another writer already recorded this claim for this post: that row is used, never a second one
+        if v_id is null then
+          select * into v_o from public.research_objects ro
+           where split_part(coalesce(ro.source_ref, ''), '#', 1) = v_base and coalesce(ro.meta #>> '{ext,post_unit,intake}', '') <> c_intake and ro.value = v_g.val
+             and array(select distinct public.fn_normalize_for_calc(translate(coalesce(t, ''), '*_~־–—-', '       ')) from unnest(ro.terms) t order by 1)
+               = array(select distinct t from unnest(v_terms) t order by 1)
+           order by ro.created_at, ro.id limit 1 for update;
+          if found then
+            update public.research_objects
+               set meta = jsonb_set(coalesce(v_o.meta, '{}'::jsonb) || jsonb_build_object('ext', coalesce(v_o.meta->'ext', '{}'::jsonb)), '{ext,post_unit}',
+                                    v_pu || jsonb_build_object('adopted', true, 'results', v_g.items))
+             where id = v_o.id;
+            v_id := v_o.id; v_result := 'adopted';
+          end if;
+        end if;
+
+        -- d. a new private candidate. When the unit changed what an approved row says, the new row names it as its parent.
+        if v_id is null then
+          select ro.id into v_parent from public.research_objects ro
+           where split_part(coalesce(ro.source_ref, ''), '#', 1) = v_base and ro.meta #>> '{ext,post_unit,intake}' = c_intake
+             and ro.meta #>> '{ext,post_unit,unit_id}' = v_u.unit_id and ro.value = v_g.val and ro.status in ('approved', 'canonical')
+             and ro.meta #>> '{ext,post_unit,fingerprint}' is distinct from v_fp
+           order by ro.created_at desc, ro.id limit 1;
+          begin
+            insert into public.research_objects (kind, statement, terms, value, source, source_ref, contributor, confidence, engine_verified, engine_detail, status, privacy_scope, parent_id, meta)
+            values (v_kind, v_statement, v_terms, v_g.val, 'posts', v_ref, v_credit, 100, true, v_detail, 'candidate', 'private', v_parent,
+              jsonb_build_object('governance', jsonb_build_object('human_gate', 'ZURIEL', 'published', false, 'canonicalized', false, 'verification_preserved', true),
+                                 'ext', jsonb_build_object('post_unit', v_pu)))
+            returning id into v_id;
+            v_result := case when v_parent is not null then 'successor' else 'created' end;
+          exception when unique_violation then   -- the row exists: it is used, the save never fails on it
+            select * into v_o from public.research_objects ro
+             where public.fn_research_source_uid(ro.source_ref) = public.fn_research_source_uid(v_ref) and public.fn_research_claim_uid(ro.statement) = public.fn_research_claim_uid(v_statement)
+               and ro.created_at >= '2026-08-29 21:00:00+00'::timestamptz
+             order by ro.created_at, ro.id limit 1 for update;
+            if found and coalesce(v_o.meta #>> '{ext,post_unit,intake}', '') <> c_intake then
+              update public.research_objects
+                 set meta = jsonb_set(coalesce(v_o.meta, '{}'::jsonb) || jsonb_build_object('ext', coalesce(v_o.meta->'ext', '{}'::jsonb)), '{ext,post_unit}',
+                                      v_pu || jsonb_build_object('adopted', true, 'results', v_g.items))
+               where id = v_o.id;
+              v_id := v_o.id; v_result := 'adopted';
+            elsif found then
+              v_id := v_o.id; v_result := 'same';
+              v_seen := v_seen || ((v_o.meta #>> '{ext,post_unit,unit_id}') || '|' || (v_o.meta #>> '{ext,post_unit,fingerprint}'));
+            else v_result := 'not_written';
+            end if;
+          end;
+        end if;
+
+        v_groups := v_groups || jsonb_strip_nulls(jsonb_build_object('value', v_g.val, 'result', v_result, 'id', v_id, 'kept_closed', case when v_kept then 'administrator_decision' end));
+      end loop;
+      v_units := v_units || jsonb_build_object('unit_id', v_u.unit_id, 'in_stack', v_u.in_stack, 'groups', v_groups, 'review', v_review);
+    end loop;
+  end if;
+
+  -- e. Closing. A row of this intake that the post no longer says, or whose post is no longer public, is closed. Nothing is deleted, and what an
+  --    approved row says is never edited. A row that was open to the public becomes private and remembers what it was, so that it can return.
+  for v_o in
+    select * from public.research_objects ro
+     where split_part(coalesce(ro.source_ref, ''), '#', 1) = v_base and ro.meta #>> '{ext,post_unit,intake}' = c_intake
+       and ro.meta #> '{ext,post_unit,closed}' is null
+       and not coalesce(((ro.meta #>> '{ext,post_unit,unit_id}') || '|' || (ro.meta #>> '{ext,post_unit,fingerprint}')) = any(v_seen), false)
+     order by ro.created_at, ro.id for update
+  loop
+    v_reason := case when not v_found then 'post_missing' when not v_public then 'post_unpublished'
+                     when (v_o.meta #>> '{ext,post_unit,unit_id}') = any(v_live) then 'claim_changed' else 'unit_removed' end;
+    if v_o.privacy_scope in ('public', 'public_candidate') then
+      update public.research_objects
+         set privacy_scope = 'private',
+             meta = jsonb_set(jsonb_set(v_o.meta, '{governance}', coalesce(v_o.meta->'governance', '{}'::jsonb) || jsonb_build_object('published', false)), '{ext,post_unit,closed}',
+                      jsonb_build_object('at', now(), 'reason', v_reason, 'was', jsonb_build_object('privacy_scope', v_o.privacy_scope, 'published', v_o.meta #> '{governance,published}')))
+       where id = v_o.id;
+    else
+      update public.research_objects set meta = jsonb_set(v_o.meta, '{ext,post_unit,closed}', jsonb_build_object('at', now(), 'reason', v_reason)) where id = v_o.id;
+    end if;
+    v_closed := v_closed || jsonb_build_object('id', v_o.id, 'reason', v_reason);
+  end loop;
+
+  return jsonb_build_object('ok', true, 'post_id', p_post_id, 'public', v_public, 'units', v_units, 'closed', v_closed);
+end
+$function$;
+
+-- 5. After a post is saved or deleted -------------------------------------------------------------------------------------------------------
+create or replace function public.trg_post_unit_intake_v1()
+returns trigger
+language plpgsql
+security definer
+set search_path to 'public', 'pg_temp'
+as $function$
+declare
+  v_id bigint;
+  v_marked boolean := false;
+begin
+  begin
+    if tg_op = 'DELETE' then v_id := old.id;
+    else v_id := new.id; v_marked := position('data-sod-unit' in coalesce(new.content, '')) > 0;
+    end if;
+    -- a post with no unit and no row of this intake is not read at all
+    if v_marked or exists (select 1 from public.research_objects ro
+                            where split_part(coalesce(ro.source_ref, ''), '#', 1) = 'posts:' || v_id and ro.meta #>> '{ext,post_unit,intake}' = 'post_unit_intake_v1') then
+      perform public.post_unit_intake_v1(v_id);
+    end if;
+  exception when others then   -- the save of a post never depends on the intake
+    raise warning 'post_unit_intake_v1 did not complete for post %: % (%)', v_id, sqlerrm, sqlstate;
+  end;
+  return null;
+end
+$function$;
+
+create or replace trigger trg_post_unit_intake_v1
+  after insert or update of content, slug, tags, home_hidden, date, source, author, authors on public.posts
+  for each row execute function public.trg_post_unit_intake_v1();
+create or replace trigger trg_post_unit_intake_delete_v1
+  after delete on public.posts
+  for each row execute function public.trg_post_unit_intake_v1();
+
+-- 6. The owner's one act ------------------------------------------------------------------------------------------------------------------------
+-- The same two steps as admin_material_bulk_v1: without a code it shows what would happen, by really doing it and taking it back, and returns the code;
+-- with that code it does it. Every row goes through the existing single-row functions. One receipt in decision_ledger, in the format of the desk,
+-- so admin_material_bulk_v1('undo', ...) returns every row to where it was.
+create or replace function public.admin_post_unit_publish_v1(p_ids uuid[], p_place boolean, p_code text default null)
+returns jsonb
+language plpgsql
+security definer
+set search_path to 'public', 'pg_temp'
+as $function$
+declare
+  c_intake constant text := 'post_unit_intake_v1';
+  c_note constant text := 'post unit: owner publication approval';
+  v_actor uuid := auth.uid();
+  v_ids uuid[] := (select array_agg(distinct x order by x) from unnest(p_ids) x);
+  v_place boolean := coalesce(p_place, false);
+  v_code text; v_apply boolean; v_id uuid; v_o public.research_objects; r jsonb; v_post bigint; v_node uuid; v_receipt uuid;
+  v_ok int := 0; v_refused jsonb := '{}'::jsonb; v_sample jsonb := '[]'::jsonb; v_touched jsonb := '[]'::jsonb; v_items jsonb := '[]'::jsonb;
+  v_err text; v_tree text; v_changed boolean; v_results jsonb; v_stack boolean;
+begin
+  if not coalesce(public.rd_is_admin(), false) then raise exception 'admin only' using errcode = '42501'; end if;
+  if coalesce(cardinality(v_ids), 0) not between 1 and 500 then return jsonb_build_object('ok', false, 'error', 'between_1_and_500_rows'); end if;
+  v_code := md5(concat_ws('|', 'post_unit_publish', v_place::text, array_to_string(v_ids, ',')));
+  v_apply := p_code is not null;
+  if v_apply and p_code <> v_code then return jsonb_build_object('ok', false, 'error', 'selection_changed_since_preview'); end if;
+
+  begin
+    -- each post is read again first, so the decision is about what the post says now
+    for v_post in
+      select distinct substring(split_part(coalesce(ro.source_ref, ''), '#', 1) from '^posts:([0-9]{1,18})$')::bigint
+        from public.research_objects ro where ro.id = any(v_ids) and ro.meta #>> '{ext,post_unit,intake}' = c_intake order by 1
+    loop
+      if v_post is not null then perform public.post_unit_intake_v1(v_post); end if;
+    end loop;
+
+    foreach v_id in array v_ids loop
+      v_err := null; v_tree := null; v_changed := false; v_stack := null;
+      begin   -- a refused row is left exactly as it was
+        select * into v_o from public.research_objects where id = v_id for update;
+        if not found then raise exception using errcode = 'P1821', message = 'not_found'; end if;
+        if coalesce(v_o.meta #>> '{ext,post_unit,intake}', '') <> c_intake then raise exception using errcode = 'P1821', message = 'not_a_post_unit'; end if;
+        v_stack := (v_o.meta #>> '{ext,post_unit,in_stack}')::boolean;
+        v_post := substring(split_part(coalesce(v_o.source_ref, ''), '#', 1) from '^posts:([0-9]{1,18})$')::bigint;
+        if v_post is null then raise exception using errcode = 'P1821', message = 'not_a_post_unit'; end if;
+        if not public.fn_post_is_public_v1(v_post) then raise exception using errcode = 'P1821', message = 'post_not_public'; end if;
+        if v_o.meta #> '{ext,post_unit,closed}' is not null then raise exception using errcode = 'P1821', message = 'not_in_the_post'; end if;
+        if v_o.status = 'rejected' then raise exception using errcode = 'P1821', message = 'rejected'; end if;
+        if v_o.owner_person_id is not null then raise exception using errcode = 'P1821', message = 'belongs_to_a_person'; end if;
+
+        -- the claim is checked again by the engine at the moment of the decision
+        v_results := coalesce(v_o.meta #> '{ext,post_unit,results}', v_o.engine_detail->'results');
+        if jsonb_typeof(v_results) is distinct from 'array' or jsonb_array_length(v_results) = 0
+           or exists (select 1 from jsonb_array_elements(v_results) e
+                       where (e->>'value')::bigint is distinct from v_o.value::bigint
+                          or coalesce(public.gematria_method_resolve_v1(e->>'expression', (e->>'value')::bigint, e->>'method')->>'state', '') <> 'ok') then
+          raise exception using errcode = 'P1821', message = 'claim_not_verified';
+        end if;
+
+        if v_o.status = 'candidate' then
+          r := public.admin_research_review(v_id, 'approve', null, false);
+          if not coalesce((r->>'ok')::boolean, false) then raise exception using errcode = 'P1821', message = coalesce(r->>'error', 'refused'); end if;
+          v_changed := true;
+        end if;
+        if v_o.privacy_scope <> 'public' then
+          r := public.admin_research_set_publication_v1(v_id, true, c_note);
+          if not coalesce((r->>'ok')::boolean, false) then raise exception using errcode = 'P1821', message = coalesce(r->>'error', 'refused'); end if;
+          v_changed := true;
+        end if;
+        if coalesce(v_o.meta #>> '{governance,published}', '') <> 'true' then
+          update public.research_objects o
+             set meta = jsonb_set(coalesce(o.meta, '{}'::jsonb), '{governance}', coalesce(o.meta->'governance', '{}'::jsonb)
+                          || jsonb_build_object('published', true, 'published_at', now(), 'publication_rule', 'owner_publication_approval'))
+           where o.id = v_id;
+          v_changed := true;
+        end if;
+
+        if v_place then
+          select * into v_o from public.research_objects where id = v_id;
+          if v_o.status = 'approved' then
+            r := public.admin_research_review(v_id, 'canonicalize', 'match', false);
+            if not coalesce((r->>'ok')::boolean, false) then raise exception using errcode = 'P1821', message = coalesce(r->>'error', 'refused'); end if;
+            v_changed := true;
+          end if;
+          if v_o.promoted_node_id is not null then v_tree := 'placed';
+          else
+            select n.id into v_node from public.nodes n where n.type = 'number' and n.is_active and n.label = v_o.value::text order by n.id limit 1;
+            if v_node is null then v_tree := 'number_not_in_tree';   -- reported; the publication stays
+            else
+              r := public.admin_research_attach_existing_graph_node_v1(v_id, v_node, c_note);
+              if coalesce((r->>'ok')::boolean, false) then v_tree := 'placed'; v_changed := true; else v_tree := coalesce(r->>'error', 'refused'); end if;
+            end if;
+          end if;
+        end if;
+        if not v_changed then
+          raise exception using errcode = 'P1821', message = case when v_tree is null then 'already_published' when v_tree = 'placed' then 'already_placed' else v_tree end;
+        end if;
+      exception
+        when sqlstate 'P1821' then v_err := sqlerrm;
+        when others then v_err := 'refused_by_the_database';
+      end;
+
+      if v_err is null then
+        v_ok := v_ok + 1; v_touched := v_touched || to_jsonb(v_id);
+        v_items := v_items || jsonb_strip_nulls(jsonb_build_object('id', v_id, 'published', true, 'in_stack', v_stack, 'tree', v_tree,
+          -- a unit outside the stack reaches the World only through the client's own list of units; nothing else depends on it
+          'world', case when v_stack is not true then 'needs_stack_or_registry' end));
+      else
+        v_refused := v_refused || jsonb_build_object(v_err, coalesce((v_refused->>v_err)::int, 0) + 1);
+        if jsonb_array_length(v_sample) < 20 then v_sample := v_sample || jsonb_strip_nulls(jsonb_build_object('id', v_id, 'why', v_err, 'in_stack', v_stack)); end if;
+      end if;
+    end loop;
+
+    if v_apply and v_ok > 0 then
+      insert into public.decision_ledger (decision_type, subject_type, subject_ref, candidate, domain, human_decision, human_reason, decided_by, status)
+      values ('material_bulk', 'research_material', 'post_unit_publish',
+        jsonb_build_object('action', 'post_unit_publish', 'args', jsonb_build_object('place', v_place), 'at', now(), 'ids', to_jsonb(v_ids), 'findings', v_touched,
+                           'messages', '[]'::jsonb, 'created', '[]'::jsonb, 'done', v_ok, 'refused', v_refused),
+        'reality_graph', 'approve', c_note, v_actor::text, 'executed')
+      returning id into v_receipt;
+    end if;
+    if not v_apply then raise exception using errcode = 'P1820', message = 'preview'; end if;   -- take back everything this block did
+  exception when sqlstate 'P1820' then null;
+  end;
+
+  return jsonb_build_object('ok', true, 'applied', v_apply, 'action', 'post_unit_publish', 'place', v_place, 'rows', cardinality(v_ids), 'done', v_ok,
+    'refused', v_refused, 'refused_sample', v_sample, 'items', v_items, 'code', case when not v_apply then v_code end, 'receipt', v_receipt);
+end
+$function$;
+
+revoke all on function public.fn_post_units_v1(text), public.fn_post_unit_claims_v1(text), public.fn_post_is_public_v1(bigint),
+  public.post_unit_intake_v1(bigint), public.trg_post_unit_intake_v1() from public, anon, authenticated;
+grant execute on function public.post_unit_intake_v1(bigint) to service_role;
+revoke all on function public.admin_post_unit_publish_v1(uuid[], boolean, text) from public, anon;
+grant execute on function public.admin_post_unit_publish_v1(uuid[], boolean, text) to authenticated;   -- its first line refuses everyone but an administrator
+commit;

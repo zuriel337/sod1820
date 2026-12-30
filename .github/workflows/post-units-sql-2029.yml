@@ -1,0 +1,37 @@
+name: Post units SQL 2029
+# Real isolated PostgreSQL 17 (same major as live) for the proposed package supabase/proposed/post-units-337:
+# the marked discovery units of a post become private candidate findings, and one owner approval publishes them.
+# The harness creates its own throwaway cluster on a private socket and removes it. Nothing here touches Supabase or production.
+# It runs on draft pull requests too: the package is a proposal and is reviewed as a draft.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'supabase/proposed/post-units-337/**'
+      - '.github/workflows/post-units-sql-2029.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: post-units-sql-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash
+jobs:
+  post-units-sql-realpg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install PostgreSQL 17 (PGDG)
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y >/dev/null
+          sudo apt-get install -y -qq postgresql-17 >/dev/null
+          /usr/lib/postgresql/17/bin/postgres --version | grep -q 'PostgreSQL) 17'
+      - name: Post units (own empty cluster, private socket)
+        run: |
+          PG_BIN=/usr/lib/postgresql/17/bin bash supabase/proposed/post-units-337/verify-realpg.sh 2>&1 | tee "$RUNNER_TEMP/post-units.log"
+          grep -q '^ALL CHECKS PASSED' "$RUNNER_TEMP/post-units.log"
