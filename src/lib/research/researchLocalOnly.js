@@ -6,10 +6,10 @@
 //  - the record is principal-scoped (key carries the principal) and is only ever read back for that principal.
 //  - an item leaves the record only when it is present in the confirmed state (cloud + queued ops), i.e. nothing is lost.
 //  - syncing is an explicit, caller-confirmed commit of ordinary item_upsert ops through the one journal.
-import { entityIdentity, makeResearchOp, principalStateKey } from './researchSyncState.js';
+import { applyResearchOps, entityIdentity, entityRef, makeResearchOp, principalStateKey } from './researchSyncState.js';
 import { entityForList, sameItem } from './itemIdentity2029.js';
 
-const BUCKETS = [['library', 'saved'], ['cart', 'cart'], ['pinned', 'pinned']];
+const BUCKETS = [['library', 'saved'], ['cart', 'cart'], ['pinned', 'pinned']], FIELD = Object.fromEntries(BUCKETS);
 const recordKey = key => `${key}:localonly`;
 const rowsOf = s => BUCKETS.flatMap(([bucket, field]) => (s?.[field] || []).filter(e => entityIdentity(e)).map(entity => ({ bucket, entity })));
 export const rowId = r => `${r.bucket}|${entityIdentity(r.entity)}`;
@@ -56,6 +56,39 @@ export function preserve({ storage, key, principal, local, after }) {
   if (!merged.length && !extraCount && storage.getItem(recordKey(key)) == null) return 0;
   storage.setItem(recordKey(key), JSON.stringify({ principal, items: merged, extras, at: Date.now() }));
   return merged.length;
+}
+
+// An item that was added before the account was read was given its row against this device only. Before such a batch is applied to the account's lists
+// and sent, each added item takes the row the ONE rule gives it THERE: the same finding joins the row the account holds, and another method of an
+// expression the account holds stands beside it and never writes over it. What the queue says later about that item (taking it back, its collection)
+// follows it to its row. A batch that was already sent is known to the server by its exact words, so it stays as it is. Nothing is changed in place.
+export function place(cloud, queue, sent = null) {
+  let lists = applyResearchOps(cloud, []);
+  const moved = new Map(), at = (bucket, type, ref) => `${bucket}|${JSON.stringify([type, ref])}`;
+  return queue.map(batch => {
+    if (batch.batch_id === sent) { lists = applyResearchOps(lists, batch.ops); return batch; }
+    let changed = false;
+    const ops = batch.ops.map(op => {
+      let next = op;
+      if (op?.kind === 'item_upsert') {
+        const entity = entityForList(lists[FIELD[op.bucket]], op.entity);
+        if (entity === op.entity) moved.delete(rowId(op)); else { moved.set(rowId(op), entity); next = { ...op, entity }; }
+      } else if (op?.kind === 'item_delete' || op?.kind === 'collection_assign') {
+        const to = moved.get(at(op.bucket || 'library', op.entity_type, op.entity_ref));
+        if (to) next = { ...op, entity_type: to.type, entity_ref: entityRef(to) };
+      }
+      lists = applyResearchOps(lists, [next]);
+      if (next !== op) changed = true;
+      return next;
+    });
+    return changed ? { ...batch, ops } : batch;
+  });
+}
+// The account has just been read: what waited is placed in its lists, what this device holds beyond them is set aside, and the placed queue goes back to the runtime.
+export function arrive({ cloud, queue, sent, current, ...device }) {
+  const placed = place(cloud, queue, sent);
+  if ([...BUCKETS.map(([, field]) => field), ...EXTRA].some(field => current?.[field]?.length)) preserve({ ...device, local: current, after: applyResearchOps(cloud, placed.flatMap(batch => batch.ops)) });
+  return placed;
 }
 
 // Items the device holds that the account does not (compared with what is confirmed/queued right now).
@@ -177,10 +210,11 @@ export function keep({ storage, principal, bucket = 'library', entity }) {
   if (!storage) return { ok: false, issue: 'blocked' };
   let record;
   try { record = readGuest(storage); } catch { return { ok: false, issue: 'corrupt_state' }; }
-  const row = heldBy(record.items).put({ bucket, entity }), id = rowId(row);
-  const mine = record.items.filter(r => !r.asked && rowId(r) !== id);
+  // A row an account was asked about belongs to that account: the guest's item is compared with the guest's own rows only, and replaces only one of them.
+  const own = record.items.filter(r => !r.asked), row = heldBy(own).put({ bucket, entity }), id = rowId(row);
+  const mine = own.filter(r => rowId(r) !== id);
   if (mine.length >= GUEST_LIMIT) return { ok: false, issue: 'limit' };
-  try { writeRecord(storage, guestKey, GUEST, [...record.items.filter(r => rowId(r) !== id), row], record.extras); }
+  try { writeRecord(storage, guestKey, GUEST, [...record.items.filter(r => r.asked || rowId(r) !== id), row], record.extras); }
   catch (error) { return { ok: false, issue: /quota/i.test(String(error?.name || error?.message)) ? 'quota' : 'blocked' }; }
   return { ok: true, first: !mine.length, count: mine.length + 1 };
 }
@@ -189,10 +223,12 @@ export const kept = ({ storage, principal }) => principal === GUEST ? readGuest(
 const isMine = principal => r => !r.asked || r.asked === principal;
 export function offer({ storage, principal, current, declined = false }) {
   if (!principal || principal === GUEST) return [];
-  const record = readGuest(storage), mine = isMine(principal);
-  const rows = record.items.filter(r => mine(r) && (declined || !r.declined));
-  if (rows.some(r => !r.asked)) writeRecord(storage, guestKey, GUEST, record.items.map(r => rows.includes(r) ? { ...r, asked: principal } : r), record.extras);
-  const present = heldBy(rowsOf(current));
+  const record = readGuest(storage), fresh = record.items.filter(r => !r.asked);
+  // Showing the question binds what the guest kept to this account. A finding this account was asked about before and that was kept again is one row: the new wish.
+  const again = r => r.asked === principal && fresh.some(f => f.bucket === r.bucket && sameItem(f.entity, r.entity));
+  const items = fresh.length ? record.items.filter(r => !again(r)).map(r => r.asked ? r : { ...r, asked: principal }) : record.items;
+  if (fresh.length) writeRecord(storage, guestKey, GUEST, items, record.extras);
+  const rows = items.filter(r => r.asked === principal && (declined || !r.declined)), present = heldBy(rowsOf(current));
   return rows.map(row => ({ id: rowId(row), ...plain(row), inAccount: present.has(row) }));
 }
 export function decline({ storage, principal }) {

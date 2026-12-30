@@ -14,7 +14,7 @@ const settle = () => act(async () => { for (let i = 0; i < 12; i++) await new Pr
 
 async function account({ storage = store(), session = store(), server = { state: emptyResearchState(), revision: 0, fail: false, hold: [], held: false, batches: [] } } = {}) {
   const snap = () => ({ ...server.state, revision: server.revision });
-  const runtime = createResearchSyncRuntime({ userId: "a", storage, session, delay: 0, heartbeatMs: 0, resumePendingOnStart: false, readCloud: async () => snap(),
+  const runtime = createResearchSyncRuntime({ userId: "a", storage, session, delay: 0, heartbeatMs: 0, resumePendingOnStart: false, readCloud: async () => { if (server.reading) await server.reading; return snap(); },
     writeCloud: async (_, ops, { batchId, expectedRevision }) => {
       server.batches.push(ops);
       if (server.held) await new Promise(r => server.hold.push(r));
@@ -89,4 +89,20 @@ test("a remembered item keeps its mark on a quiet return, but not while another 
   const base = { cart: [BOOK], syncStatus: "local_only", syncPending: 0 }, mine = r => entityIdentity(r) === entityIdentity(BOOK);
   assert.deepEqual([itemReceipt(base, "cart", mine).shown, itemReceipt(base, "cart", mine).confirmed], [true, false]);
   assert.equal(itemReceipt({ ...base, recoveryJournals: [{ key: "k", pendingBatches: 1 }] }, "cart", mine).shown, false);
+});
+
+test("5 · a press before the account was read: the mark is the pressed finding's own, and the row the account held stays whole", async () => {
+  const held = { id: "phrase:משיח", type: "phrase", ref: "משיח", title: "משיח", metadata: { findingId: "f:358", method: "רגיל", value: 358 } }, pressed = { ...held, metadata: { findingId: "f:352", method: "אטבח", value: 352 } };
+  for (const [kind, bucket, list] of [["keep", "library", "saved"], ["add", "cart", "cart"]]) {
+    let arrived; const server = { state: applyResearchOps(emptyResearchState(), [makeResearchOp("item_upsert", { bucket, entity: held })]), revision: 41, fail: false, hold: [], held: false, batches: [], reading: new Promise(r => { arrived = r; }) };
+    const a = await account({ server }), w = a.open(pressed);
+    assert.equal(a.runtime.exportPending().cloudReady, false, "the account is still being read");
+    await w.press(kind); assert.equal(w[kind].confirmed, false, `${bucket}: nothing is confirmed before the account answered`);
+    server.reading = null; arrived(); await settle(); await settle();
+    assert.deepEqual(a.server.state[list].map(x => x.metadata.findingId).sort(), ["f:352", "f:358"], `${bucket}: the account holds both`);
+    assert.deepEqual(a.server.state[list].find(x => x.metadata.findingId === "f:358"), held, `${bucket}: the row it held is word for word what it was`);
+    assert.equal(a.server.revision, 42); assert.equal(w[kind].confirmed, true, `${bucket}: the pressed finding carries the mark`);
+    const other = a.open(held); assert.equal(other[kind].confirmed, true, `${bucket}: and so does the one that was there`);
+    w.close(); other.close(); a.runtime.stop();
+  }
 });
