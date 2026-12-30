@@ -12,6 +12,7 @@ import LetterTables2029 from "../components/books2029/royal/LetterTables2029.jsx
 import { AHAVAT_BOOK_METADATA, AHAVAT_BOOK_PATH, AHAVAT_MUSEUM_PATH, AHAVAT_PARTS, ahavatPartHref, ahavatPartLine, ahavatPartMetadata, ahavatPartTitle, isPortion } from "../data/ahavatParts2029.js";
 import { calcGem } from "../lib/gematriaCore.js";
 import { keepBookPlace } from "../lib/bookReadingPlace2029.js";
+import { landAt, useReadingPlace } from "../lib/useReadingPlace.js";
 import { royalRoomVars, use2029Palette } from "../lib/palette2029.js";
 import { applySeo } from "../lib/seo.js";
 import { SHARE_SITE } from "../lib/share.js";
@@ -51,21 +52,21 @@ function Reading({ part }) {
   const { hash, key } = useLocation(), navigate = useNavigate(), research = useResearch(), behind = useJourneyBehind(), [data, setData] = useState(null), [failed, setFailed] = useState(false), [leaf, setLeaf] = useState(null), [narrow] = useState(() => globalThis.matchMedia?.("(max-width:900px)").matches || false), at = AHAVAT_PARTS.indexOf(part), before = AHAVAT_PARTS[at - 1], after = AHAVAT_PARTS[at + 1], title = ahavatPartTitle(part), url = `${SHARE_SITE}${ahavatPartHref(part.id)}`;
   const load = useCallback(() => { setFailed(false); fetch(`/book-data/ahavat-torah/${part.id}.json`).then(r => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).then(setData, () => setFailed(true)); }, [part.id]);
   useEffect(load, [load]);
-  useEffect(() => { keepBookPlace("ahavat-torah", part.id); }, [part]);
   useEffect(() => { applySeo({ ...ahavatPartMetadata(part, (data?.items || data?.pages || []).map(item => item.open || item.title)), image: AHAVAT_BOOK_METADATA.image, type: "article" }); }, [part, data]);
   // An address that names one passage or one row of a table opens there on the first arrival, also when the text came after the page. A reader who
   // comes back to the same step of the history finds the page as it was left: the site's own memory of the place (RouteScrollReset2029) is not overruled.
   let here = hash.slice(1); try { here = decodeURIComponent(here); } catch { /* a broken address opens the part itself */ }
   const chosen = useRef(false);
+  useReadingPlace({ ready: Boolean(data), target: here, entryKey: key, places: ".arr29-text article[id]", keep: at => keepBookPlace("ahavat-torah", part.id, null, at) });
   useEffect(() => {
     if (!data) return undefined;
     const node = here && !left.has(key) && !wasReturnedEntry() && !chosen.current && document.getElementById(here);
     chosen.current = false;
-    if (node) { node.scrollIntoView({ block: node.closest("dl") ? "center" : "start" }); node.focus({ preventScroll: true }); }
+    const stop = node ? landAt(node, node.closest("dl") ? "center" : "start") : () => {};
     const back = left.get(key), frame = back == null ? 0 : requestAnimationFrame(() => window.scrollTo({ top: back, behavior: "instant" }));
     // The page is also built again when the account is recognised. That is not a departure, and the address opens its passage again.
     const { pathname } = window.location;
-    return () => { cancelAnimationFrame(frame); if ((window.history.state?.key || "default") !== key) left.set(key, window.location.pathname === pathname ? window.scrollY : null); };
+    return () => { stop(); cancelAnimationFrame(frame); if ((window.history.state?.key || "default") !== key) left.set(key, window.location.pathname === pathname ? window.scrollY : null); };
   }, [data, here, key]);
   // Choosing a letter names it in the address and leaves the reader where they are.
   const choose = page => id => { chosen.current = true; navigate(`#${id || `p${page}`}`, { replace: true, state: behind, preventScrollReset: true }); };

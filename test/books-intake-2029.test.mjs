@@ -9,7 +9,8 @@ import { BOOK_REGISTRATIONS } from "../src/data/bookRegistrations2029.js";
 import { BOOK_ACCEPTANCE, FLAGSHIP_BOOK } from "../src/data/bookAcceptance2029.js";
 import { LIBRARY_METADATA, LIBRARY_NEW_SHELF, LIBRARY_SHELVES, shelvesFor } from "../src/data/royalLibrary2029.js";
 import { royalBookDocument2029 } from "../src/lib/royalBookDocument2029.js";
-import { keepBookPage, keepBookPlace, readBookPage, readBookPlace } from "../src/lib/bookReadingPlace2029.js";
+import { keepBookPage, keepBookPlace, readBookPage, readBookPlace, readBookSpot, splitPlace } from "../src/lib/bookReadingPlace2029.js";
+import { placeAt, stillThere } from "../src/lib/useReadingPlace.js";
 
 const root = new URL("..", import.meta.url), read = file => readFileSync(new URL(file, root), "utf8"), BOOKS = getAllBookReaderManifests(), SHELVES = LIBRARY_SHELVES.map(shelf => shelf.id), of = slug => BOOKS.find(book => book.slug === slug);
 
@@ -117,4 +118,17 @@ test("a browser that refuses its storage still reads the book", () => {
     assert.equal(readBookPlace("ahavat-torah"), null); assert.equal(readBookPage("sefer-yetzirah", 220), null);
     assert.doesNotThrow(() => { keepBookPlace("ahavat-torah", "noach"); keepBookPage("sefer-yetzirah", 31); });
   } finally { if (own) Object.defineProperty(globalThis, "localStorage", own); else delete globalThis.localStorage; }
+});
+
+test("the place of a reader is the passage they stood at, and a place that was kept before still opens", () => {
+  const bag = new Map(), store = { getItem: k => bag.get(k) ?? null, setItem: (k, v) => bag.set(k, v) };
+  keepBookPage("a-book", 85, store, "judgment", "s167"); assert.equal(readBookPage("a-book", 99, store), 85); assert.deepEqual(readBookSpot("a-book", store), { part: "judgment", at: "s167" });
+  keepBookPage("a-book", 61, store, "judgment"); assert.deepEqual(readBookSpot("a-book", store), { part: "judgment", at: "" });
+  // The reader of the pages keeps a page alone, and so did every visit before: no passage is made up for it.
+  keepBookPage("a-book", 30, store); assert.equal(readBookPage("a-book", 99, store), 30); assert.deepEqual(readBookSpot("a-book", store), { part: "", at: "" });
+  keepBookPlace("a-book", "bereshit", store); assert.deepEqual(splitPlace(readBookPlace("a-book", store)), { part: "bereshit", at: "" });
+  keepBookPlace("a-book", "bereshit", store, "p40-R2"); assert.deepEqual(splitPlace(readBookPlace("a-book", store)), { part: "bereshit", at: "p40-R2" });
+  for (const bad of [null, "", "two words", "a#b#c", "<b>"]) assert.deepEqual(splitPlace(bad), { part: "", at: "" });
+  assert.equal(placeAt([-900, -40, 120, 700]), 2); assert.equal(placeAt([260, 900]), -1); assert.equal(placeAt([]), -1);
+  assert.ok(stillThere(90)); assert.ok(!stillThere(700)); assert.ok(!stillThere(-300)); assert.ok(stillThere(600, { atEnd: true, screen: 780 })); assert.ok(!stillThere(900, { atEnd: true, screen: 780 }));
 });

@@ -7,7 +7,7 @@ import HallRow2029 from "../components/heichal/HallRow2029.jsx";
 import { AHAVAT_BOOK_METADATA, AHAVAT_BOOK_PATH, AHAVAT_MUSEUM_PATH, AHAVAT_PART_GROUPS, AHAVAT_PARTS, ahavatPart, ahavatPartHref, ahavatPartTitle } from "../data/ahavatParts2029.js";
 import { ALL_PRODUCT_REGISTRATIONS, bookProductId } from "../data/bookRegistrations2029.js";
 import { useContentsPlace } from "../lib/bookContents.js";
-import { readBookPlace } from "../lib/bookReadingPlace2029.js";
+import { readBookPlace, splitPlace } from "../lib/bookReadingPlace2029.js";
 import { royalRoomVars, use2029Palette } from "../lib/palette2029.js";
 import { applySeo } from "../lib/seo.js";
 import { SHARE_SITE } from "../lib/share.js";
@@ -25,7 +25,7 @@ const Row = part => <li key={part.id}><Link to={ahavatPartHref(part.id)}><b>{par
 
 export default function AhavatEntrance2029Page() { return <BookGate2029 slug="ahavat-torah"><Entrance /></BookGate2029>; }
 function Entrance() {
-  const go = useNavigate(), product = useProducts2029(ALL_PRODUCT_REGISTRATIONS, { books: true }).products.find(item => item.id === bookProductId("ahavat-torah")), [last] = useState(() => ahavatPart(readBookPlace("ahavat-torah")));
+  const go = useNavigate(), product = useProducts2029(ALL_PRODUCT_REGISTRATIONS, { books: true }).products.find(item => item.id === bookProductId("ahavat-torah")), [place] = useState(() => splitPlace(readBookPlace("ahavat-torah"))), last = ahavatPart(place.part);
   useContentsPlace();
   useEffect(() => { applySeo({ ...AHAVAT_BOOK_METADATA, type: "book" }); }, []);
   return <Sod2029Shell wide surface="books" introVariant="none" title="אהבת תורה"><div className="arb29 arr29" dir="rtl" style={royalRoomVars(use2029Palette())}>
@@ -33,7 +33,7 @@ function Entrance() {
       <Steps2029 label="לפני הספר ואחרי השער" back={{ title: "היכל הספרים", go: () => go("/books?shelf=ahavat-torah") }} next={{ title: ahavatPartTitle(AHAVAT_PARTS[0]), go: () => go(ahavatPartHref(AHAVAT_PARTS[0].id)) }} />
       <h1 className="arb29-title">אהבת תורה</h1>
       <p>ר׳ פנחס זלמן הורוויץ מקרקוב ספר את התורה ביד: כל אות, כל תיבה וכל שם. 99 עמודים מתרס״ה, עם הסבר לכל עמוד וצילום הדפוס.</p>
-      <div className="arb29-actions"><Link className="r29-btn is-primary arg29-main" to={ahavatPartHref((last || AHAVAT_PARTS[0]).id)}>{last && last !== AHAVAT_PARTS[0] ? `להמשיך ב${ahavatPartTitle(last)}` : "להתחיל לקרוא"}</Link><Link className="arg29-quiet" to={AHAVAT_MUSEUM_PATH}>לחדרי המחקר</Link></div>
+      <div className="arb29-actions"><Link className="r29-btn is-primary arg29-main" to={`${ahavatPartHref((last || AHAVAT_PARTS[0]).id)}${last && place.at ? `#${place.at}` : ""}`}>{last && (place.at || last !== AHAVAT_PARTS[0]) ? `להמשיך ב${ahavatPartTitle(last)}` : "להתחיל לקרוא"}</Link><Link className="arg29-quiet" to={AHAVAT_MUSEUM_PATH}>לחדרי המחקר</Link></div>
     </RoyalGate2029>
 
     <section className="arr29-contents" id="contents" aria-labelledby="arr29-contents-title"><h2 id="arr29-contents-title" className="arb29-display">תוכן הספר</h2>
