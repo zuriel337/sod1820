@@ -61,7 +61,9 @@ test("Guided delegates one axis and bounded occurrence inspection to the canonic
   assert.match(source, /hidden=\{classicOpen \|\| \(guidedProfile && !guidedMatrixOpen\)\}/);
   assert.match(source, /guidedProfile \? "חבילת הגילוי"/);
   assert.doesNotMatch(source, /guided\.terms\.filter[\s\S]{0,500}requestFindingsChange/);
-  assert.match(source, /journeyLoad=\{researchLoad\?\.researchCommand === true \? null : researchLoad\}/);
+  assert.match(source, /const journeyTarget = restoredDraft\?\.item \?\? \(researchLoad\?\.researchCommand === true \? null : researchLoad\);/);
+  assert.match(source, /journeyLoad=\{journeyTarget\}/);
+  assert.equal(source.match(/journeyLoad=/g)?.length, 1);
   assert.doesNotMatch(source, /askRaziel|ai-analyze|functions\.invoke/);
 });
 
@@ -149,9 +151,11 @@ test("Torah-language candidates stay Advanced while the smart snapshot is verifi
 test("Classic stays clean while Research alone owns manual cross-search controls", async () => {
   const source = await readFile(NATIVE, "utf8");
   assert.match(source, /const crossSearchOpen = researchProfile && crossOpen/);
-  assert.match(source, /\{researchProfile \? <>/);
+  assert.match(source, /\{researchProfile \|\| unifiedWorkspace \? <><button/);
+  assert.match(source, /if \(unifiedWorkspace\) onResearchProfileChange\?\.\(true\); setAdvancedSelected\(false\); setAdvancedOpen\(false\); setCrossOpen\(true\);/);
   assert.match(source, />חיפוש רגיל<\/button>/);
-  assert.match(source, />הצלבה בין צירים<\/button>/);
+  assert.match(source, /aria-label="הצלבה בין צירים" aria-pressed=\{crossSearchOpen && !advancedSearchOpen\}/);
+  assert.match(source, />\{unifiedWorkspace \? "הצלבה" : "הצלבה בין צירים"\}<\/button>/);
   assert.match(source, /hidden=\{guidedProfile\}/);
   assert.doesNotMatch(source, /guidedProfile \?[^\n]*הצלבה בין צירים/);
 });
@@ -162,9 +166,11 @@ test("page keeps Guided, Research and Classic as projections over one native wor
   assert.equal((source.match(/<ElsGuidedDiscovery2029/g) || []).length, 1);
   assert.match(source, /active=\{!library && \(!guidedProfile \|\| researchLoad\?\.guidedDiscovery === true \|\| directSavedOpen\)\}/);
   assert.equal((source.match(/<ElsAdvancedSearch2029/g) || []).length, 1);
-  assert.match(source, /advancedSearch=\{<ElsAdvancedSearch2029/);
+  assert.match(source, /advancedSearch=\{!isAdmin && registeredAdvanced \? <ElsRegisteredAdvanced2029 key=\{user\.id\}/);
+  assert.match(source, /<ElsRegisteredAdvanced2029[^?]{0,15}[\s\S]{1,350}?\/> : !isAdmin \? null : <ElsAdvancedSearch2029\s+researchOrigin=/);
+  assert.equal((source.match(/<ElsRegisteredAdvanced2029/g) || []).length, 1);
   const native = await readFile(new URL('../src/components/experience2029/ElsNativeClassic2029.jsx', import.meta.url), 'utf8');
-  assert.match(native, /advancedSearchOpen = researchProfile && !guidedProfile && advancedOpen/);
+  assert.match(native, /advancedSearchOpen = Boolean\(advancedSearch\) && researchProfile && !guidedProfile && advancedOpen/);
   assert.match(native, /id="els29-advanced-search" hidden=\{!advancedSearchOpen\}/);
   assert.match(source, /hidden=\{!guidedProfile \|\| directSavedOpen\}/);
   assert.match(source, /data-els-guided-workspace="separate-v1"/);

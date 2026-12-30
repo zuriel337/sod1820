@@ -131,10 +131,79 @@ corpus_tanakh = hashlib.sha256(tk.encode("utf-8")).hexdigest()
 corpus_torah  = corpus_tanakh[:16]
 assert len(tk) == 1204583, "tk-letters.txt must be the canonical 1,204,583-letter stream"
 
+# The editorial edition remains the input of both existing dictionaries.
+# Only the tap/reading layer follows the exact canonical ELS address space.
+def reading_text(raw, lengths, letters):
+    rows = raw.splitlines()
+    sizes = list(map(int, lengths.split(",")))
+    if len(rows) != len(sizes) or sum(sizes) != len(letters) or min(sizes) <= 0:
+        raise ValueError("incomplete verse coverage")
+    offset = 0
+    for vi, (row, size) in enumerate(zip(rows, sizes)):
+        target = letters[offset:offset + size]
+        offset += size
+        if normalize_hebrew(row) == target:
+            continue
+        # Omit only whole surplus tokens. Keep the earliest printed segmentation
+        # for letter-identical variants. Never substitute, pad or reorder letters.
+        tokens = row.split()
+        paths = {0: ()}
+        for index, token in enumerate(tokens):
+            word = normalize_hebrew(token)
+            for pos in sorted(paths, reverse=True):
+                if word and target.startswith(word, pos):
+                    end = pos + len(word)
+                    option = paths[pos] + (index,)
+                    if end not in paths or option < paths[end]:
+                        paths[end] = option
+        if size not in paths:
+            raise ValueError(f"no exact reading for verse {vi + 1}")
+        text = " ".join(tokens[k] for k in paths[size])
+        # Gen 35:22, an isolated typesetting space before the section marker.
+        # BHSA 2021 g_cons_utf8 and the R11 transcript agree on the single word.
+        if vi == 1033:
+            text = text.replace("וישמע ישרא ל ויהיו", "וישמע ישראל ויהיו")
+        if normalize_hebrew(text) != target:
+            raise ValueError(f"address drift for verse {vi + 1}")
+        rows[vi] = text
+    return "\n".join(rows)
+
+# Counts are sufficient for offsets, but not for numbering a chapter with gaps.
+# Derive only the exceptions from the checked-in canonical edition, at build time.
+def label_gaps(text, chapters):
+    path = os.path.join(HERE, "..", "..", "public", "tanakh-verses.json")
+    with open(path, encoding="utf-8") as handle:
+        edition = json.load(handle)["verses"]
+    raw = text.splitlines()
+    if len(edition) != len(raw):
+        raise ValueError("edition size")
+    gaps = []
+    index = 0
+    for book, section in enumerate(chapters.split("|")):
+        for chapter, count in enumerate(map(int, section.split(",")), 1):
+            previous = 0
+            for slot in range(1, count + 1):
+                b, c, number, verse = edition[index][:4]
+                if ((b, c) != (book, chapter) or type(number) is not int or number <= previous
+                        or normalize_hebrew(verse) != normalize_hebrew(raw[index])):
+                    raise ValueError(f"edition mismatch at {index}")
+                if number != slot:
+                    gaps.append([index, number])
+                previous = number
+                index += 1
+    if index != len(raw):
+        raise ValueError("chapter coverage")
+    return json.dumps(gaps, separators=(",", ":"))
+
+assert tmpl.count("/*__CANONICAL_LABEL_GAPS__*/[]") == 1
+tmpl = tmpl.replace("/*__CANONICAL_LABEL_GAPS__*/[]", label_gaps(vtext, vchap))
+
+display_vtext = reading_text(vtext, vlens, tk)
+
 out = (tmpl.replace("__TORAH_DATA__", gz64(tk)).replace("__NIQQUD_DATA__", gz64(nq))
           .replace("__TANAKH_REFERENCE_FORMATTER__", ref_formatter)
           .replace("__VERSE_LENS__", vlens).replace("__VERSE_CHAP__", vchap)
-          .replace("__VERSE_TEXT__", gz64(vtext)).replace("__BOOK_NAMES__", books)
+          .replace("__VERSE_TEXT__", gz64(display_vtext)).replace("__BOOK_NAMES__", books)
           .replace("__ELS_LOGO__", logo)
           .replace("__TORAH_LANGUAGE_PROFILE_B64__", language_profile_b64)
           .replace("__DYNAMIC_LEXICON_ASSET_SHA256__", dynamic_lexicon_asset_sha256)

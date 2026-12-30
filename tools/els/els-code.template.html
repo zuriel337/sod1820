@@ -1098,7 +1098,9 @@
   const VLENS=(document.getElementById("verse-lens").textContent||"").split(",").map(Number);
   const VCUM=new Int32Array(VLENS.length+1);for(let i=0;i<VLENS.length;i++)VCUM[i+1]=VCUM[i]+VLENS[i];
   const VCHAP=(document.getElementById("verse-chap").textContent||"").split("|").map(bk=>bk.split(",").map(Number));
-  const VREF=(()=>{const a=[];for(let b=0;b<VCHAP.length;b++)for(let c=0;c<VCHAP[b].length;c++)for(let v=0;v<VCHAP[b][c];v++)a.push([b,c+1,v+1]);return a;})();
+  const VREF=(()=>{const a=[];for(let b=0;b<VCHAP.length;b++)for(let c=0;c<VCHAP[b].length;c++)for(let v=0;v<VCHAP[b][c];v++)a.push([b,c+1,v+1]);
+    for(const [i,number]of /*__CANONICAL_LABEL_GAPS__*/[])a[i][2]=number;
+    return a;})();
   // טווחי-האותיות של כל ספר (נגזר מ-VCUM: תחילת הספר = מיקום-האות של פסוקו הראשון)
   const BOOKS=(()=>{const a=[];let vi=0;for(let b=0;b<VCHAP.length;b++){const st0=VCUM[vi];let cnt=0;for(const c of VCHAP[b])cnt+=c;vi+=cnt;a.push([BOOKNM[b],st0,VCUM[vi]]);}return a;})();
   const TORAH_BOOKS=5;   // חמשת החומשים הראשונים
@@ -1554,9 +1556,9 @@
   }
   // חיפוש בדילוגים נתונים בטווח-אותיות
   function findAtSkips(raw,skips,from,to,cap){
-    const t=norm(raw),L=t.length,out=[];if(L<1)return out;
+    const t=norm(raw),L=t.length,out=[];if(L<1||!Number.isSafeInteger(cap)||cap<1)return out;
     from=Math.max(0,from);to=Math.min(scopeN(),to);
-    if(L===1){for(let i=from;i<to;i++)if(T[i]===t)out.push({skip:1,dir:1,start:i,positions:[i]});return out;}
+    if(L===1){for(let i=from;i<to&&out.length<cap;i++)if(T[i]===t)out.push({skip:1,dir:1,start:i,positions:[i]});return out;}
     for(let s0=from;s0<to;s0++){if(T[s0]!==t[0])continue;
       for(const S of skips)for(const d of[1,-1]){const end=s0+d*S*(L-1);if(end<from||end>=to)continue;
         let ok=1;for(let k=0;k<L;k++)if(T[s0+d*S*k]!==t[k]){ok=0;break;}
@@ -5873,16 +5875,23 @@
   }
   // ── 📖 קריאת-פסוק (מילה-מילה בגוונים מתחלפים) ──────────────────────────────
   function clearVerseWords(){if(lastGrid)lastGrid.querySelectorAll(".mc.vw-a,.mc.vw-b").forEach(c=>c.classList.remove("vw-a","vw-b"));}
-  // ממפה כל אות-בפסוק לזוגיות-מילה (0/1): מפצל את טקסט-הפסוק למילים (רווח/מקף), סופר אותיות-עבריות לכל מילה,
-  // ומחלק את אותיות-הפסוק ברצף לפי הספירות. עודף (יישור לא-מדויק) → צבע המילה האחרונה.
+  // Validate and colour in one pass. Only a nonempty word consumes a parity slot.
   function verseWordParity(vi){
-    const tx=(VTEXT&&VTEXT[vi]);if(tx==null)return null;
-    const a=VCUM[vi],b=VCUM[vi+1];
-    const counts=tx.split(/[\s־ֽ–\-]+/).map(w=>(w.match(/[א-ת]/g)||[]).length).filter(n=>n>0);
-    const map=new Map();let li=a,wi=0;
-    for(const cnt of counts){for(let k=0;k<cnt&&li<b;k++){map.set(li,wi%2);li++;}wi++;}
-    while(li<b){map.set(li,Math.max(0,wi-1)%2);li++;}
-    return map;
+    const tx=VTEXT&&VTEXT[vi];if(tx==null)return null;
+    const end=VCUM[vi+1],map=new Map();
+    let pos=VCUM[vi],parity=0,inWord=false;
+    for(let i=0;i<tx.length;i++){
+      const ch=tx[i];
+      if(ch>="א"&&ch<="ת"){
+        if(pos>=end||(ch!==T[pos]&&FIN[ch]!==T[pos]))return null;
+        map.set(pos++,parity);
+        inWord=true;
+      }else if(inWord&&(ch===" "||/[\s־ֽ–-]/.test(ch))){
+        parity^=1;
+        inWord=false;
+      }
+    }
+    return pos===end?map:null;
   }
   function highlightVerseWords(vi){
     if(!lastGrid||vi<0)return;
