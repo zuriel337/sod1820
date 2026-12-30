@@ -12,7 +12,7 @@ const SORTS = [
   { id: "recent", label: "פעילות אחרונה" },
   { id: "new", label: "הרשמה" },
   { id: "active", label: "ימי פעילות" },
-  { id: "ai", label: "עלות AI" },
+  { id: "ai", label: "עלות בינה" },
 ];
 
 export default function AdminGateUsers2029() {
@@ -57,7 +57,7 @@ export default function AdminGateUsers2029() {
         <Stat label="חדשים בשבוע" value={fmt(stats.new7)} /><Stat label="חדשים בחודש" value={fmt(stats.new30)} />
         <Stat label="פעילים בחודש" value={fmt(stats.active30)} /><Stat label="מנהלים" value={fmt(stats.admins)} />
       </div>}</ReadState>
-      <ReadState state={retention} label="קוהורטות">{d => <details><summary>קוהורטות שבועיות (פעילים בשבוע האחרון)</summary>
+      <ReadState state={retention} label="התמדה לפי שבוע הרשמה">{d => <details><summary>מי חזר, לפי שבוע ההרשמה (פעילים בשבוע האחרון)</summary>
         <ul className="adm29-rows">{(d.cohorts || []).slice(0, 12).map(row => <li key={row.week}><span>שבוע {row.week}</span><span className="adm29-num">{fmt(row.active)} / {fmt(row.size)}</span></li>)}</ul>
       </details>}</ReadState>
     </section>
@@ -70,33 +70,38 @@ export default function AdminGateUsers2029() {
       <div className="adm29-form"><label>חיפוש<input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="מייל, תפקיד או מסלול" /></label></div>
       <ReadState state={users} label="משתמשים">{() => <ul className="adm29-rows">{shown.map(u => <li key={u.email || u.registered}>
         <span><bdi dir="ltr">{u.email || "—"}</bdi>{u.online ? " ●" : ""}
-          <small>נרשם {when(u.registered)} · נראה {when(u.last_seen || u.last_sign_in)} · {fmt(u.active_days)} ימי פעילות{u.ai_calls ? ` · ${fmt(u.ai_calls)} קריאות AI` : ""}</small></span>
+          <small>נרשם {when(u.registered)} · נראה {when(u.last_seen || u.last_sign_in)} · {fmt(u.active_days)} ימי פעילות{u.ai_calls ? ` · ${fmt(u.ai_calls)} קריאות בינה` : ""}</small></span>
         <span className="adm29-row">{u.role === "admin" ? <span className="sod29-chip">מנהל</span> : null}{verifiedEmails.has(String(u.email || "").toLowerCase()) ? <span className="sod29-chip" data-community-verified="true" title="אומת ידנית על ידי מנהל">✓ מאומת</span> : null}{u.tier && u.tier !== "free" ? <span className="sod29-chip">{u.tier}</span> : null}
           {u.email && verification.data?.available ? <button type="button" className="r29-btn is-quiet" data-community-verify={verifiedEmails.has(String(u.email).toLowerCase()) ? "revoke" : "verify"} disabled={Boolean(busy)} onClick={() => toggleVerified(u.email, !verifiedEmails.has(String(u.email).toLowerCase()))}>{verifiedEmails.has(String(u.email).toLowerCase()) ? "בטל אימות" : "אמת"}</button> : null}
           <button type="button" className="r29-btn is-quiet" onClick={() => setOpen(open === u.email ? null : u.email)} aria-expanded={open === u.email}>מסע</button></span>
       </li>)}</ul>}</ReadState>
       {busy ? <Reading label={`מעדכן אימות · ${busy.email}`} /> : null}
       {verifyNote ? <p className="adm29-note" role="status" data-community-verify-note="true">{verifyNote}</p> : null}
-      {verification.data && verification.data.available === false ? <p className="adm29-note">אימות ידני של משתמשים יופעל אחרי אישור ה־SQL של חבילת הגנת הקהילה.</p> : null}
+      {verification.data && verification.data.available === false ? <p className="adm29-note is-centred">אימות ידני של משתמשים עוד לא פעיל בשרת.</p> : null}
       {open ? <UserJourney email={open} /> : null}
     </section>
 
     <section className="adm29-panel" aria-label="קהילה">
       <h3>קהילה, כותבים ותורמים</h3>
-      <p className="adm29-note">ניהול אורחים, דיווחים וכותבים נעשה במקומם, עם ההרשאות הקיימות. שינוי הרשאה או תפקיד אינו נעשה מכאן.</p>
-      <div className="adm29-row"><Link className="r29-btn is-quiet" to="/community">הקהילה</Link><Link className="r29-btn is-quiet" to="/stats">סטטיסטיקה ציבורית</Link></div>
+      <p className="adm29-note is-centred">תרומות, דיווחים והודעות אורחים מוכרעים במרכז ההודעות והאישורים. שינוי הרשאה או תפקיד אינו נעשה מכאן.</p>
+      <div className="adm29-row"><Link className="r29-btn is-quiet" to="/admin?gate=inbox&type=contributions">תרומות שמחכות</Link><Link className="r29-btn is-quiet" to="/community">הקהילה</Link><Link className="r29-btn is-quiet" to="/stats">סטטיסטיקה ציבורית</Link></div>
     </section>
   </div>;
 }
 
+const ACTIVITY = { visit: "ביקור", gematria: "חישוב גימטריה", search: "חיפוש", save: "שמירה", share: "שיתוף", ai: "ניתוח בינה" };
 function UserJourney({ email }) {
   const journey = useAdminRead(() => getUserJourney(email), [email]);
   return <div className="adm29-panel" data-admin-user-journey="true">
     <h3>מסע · <bdi dir="ltr">{email}</bdi></h3>
     <ReadState state={journey} label="מסע המשתמש">{d => {
-      const rows = Array.isArray(d) ? d : Array.isArray(d?.events) ? d.events : Array.isArray(d?.activity) ? d.activity : [];
-      return rows.length ? <ul className="adm29-rows">{rows.slice(0, 40).map((row, i) => <li key={i}><span>{row.kind || row.event || row.type || "פעולה"}<small><bdi>{row.path || row.detail || row.target || ""}</bdi></small></span><span className="adm29-note">{when(row.created_at || row.at || row.ts)}</span></li>)}</ul>
-        : <pre className="adm29-note" dir="ltr" style={{ whiteSpace: "pre-wrap" }}>{JSON.stringify(d, null, 1).slice(0, 1800)}</pre>;
+      if (d.error) return <p className="adm29-note is-centred">המשתמש לא נמצא.</p>;
+      const rows = Array.isArray(d.recent) ? d.recent : [], searches = Array.isArray(d.searches) ? d.searches : [];
+      return <>
+        <div className="adm29-stats"><Stat label="ימי פעילות" value={fmt(d.active_days)} /><Stat label="פעולות" value={fmt(d.total_activities)} /><Stat label="ימים מאז ההרשמה" value={fmt(d.days_since_register)} /><Stat label="קריאות בינה" value={fmt(d.ai?.calls)} /></div>
+        {rows.length ? <ul className="adm29-rows">{rows.slice(0, 40).map((row, i) => <li key={i}><span>{ACTIVITY[row.kind] || row.kind || "פעולה"}<small><bdi>{row.title || row.ref || ""}</bdi></small></span><span className="adm29-note">{when(row.ts)}</span></li>)}</ul> : <p className="adm29-note is-centred">אין פעולות רשומות.</p>}
+        {searches.length ? <details><summary>מה חישב הכי הרבה</summary><ul className="adm29-rows">{searches.map(row => <li key={row.term}><span><bdi>{row.term}</bdi></span><span className="adm29-num">{fmt(row.n)}</span></li>)}</ul></details> : null}
+      </>;
     }}</ReadState>
   </div>;
 }

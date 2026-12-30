@@ -14,14 +14,15 @@ test("a place is recognised by its own public address shape, never by an inherit
     ["constructor", "1"], ["toString", "1"], ["__proto__", "1"], ["hasOwnProperty", "1"]]) assert.equal(placeSubject(t, id), null, t + id);
 });
 
-test("recognition grants reading only: every place type is write-off and none may hold an anchor", async () => {
-  for (const t of PLACE_TYPES) { assert.equal(PLACE_WRITE[t], false, t); assert.equal(placeWritable(t), false, t); }
+test("a place is written to only where the one table says so, and none may hold an anchor", async () => {
+  for (const t of PLACE_TYPES) { assert.equal(PLACE_WRITE[t], ["number", "post", "topic"].includes(t), t); assert.equal(placeWritable(t), PLACE_WRITE[t], t); }
   assert.equal(placeWritable("constructor"), false);
   for (const target of PLACE_TYPES.map(t => placeSubject(t, t === "journey" ? "x#st-1" : t === "book" || t === "topic" ? "x" : "358"))) {
     const c = spy();
     await assert.rejects(() => ensureLikeAnchor(target, c), /unknown subject/);
     assert.equal(await mergeLikeAnchor(target, c), false);
     assert.equal(await readDiscussionAnchor(target, c), null);
+    if (placeWritable(target.type)) { assert.deepEqual(c.calls, []); continue; }
     await assert.rejects(() => submitDiscussion(target, { text: "תגובה" }, c), /place writing is not enabled/);
     await assert.rejects(() => submitDiscussion(target, { text: "תגובה", parent: { id: "11111111-1111-4111-8111-111111111111" }, root: "22222222-2222-4222-8222-222222222222" }, c), /place writing is not enabled/);
     assert.deepEqual(c.calls, [], "nothing is asked of the server for a place the client may not touch");

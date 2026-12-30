@@ -602,6 +602,11 @@ test('Bible code bridge: visitors reach the rate-limited verifier with the publi
  const member=worker({role:'user',anonKey:'anon-key'});
  assert.equal((await member.request(path,{body:{op:'page',term:'משיח',scope:'tanakh',skip_min:2,skip_max:50}})).status,200);
  assert.match(member.calls.find(c=>c.url.includes(path)).headers.get('Authorization'),/^Bearer eyJ/);
+ // a page of results is a search: a guest or a forged token never reaches the function with one
+ for(const [w,jwt] of [[worker({anonKey:'anon-key'}),'anon-key'],[worker({anonKey:'anon-key',authError:true})],[worker({anonKey:'anon-key',isAnonymous:true})]]) {
+  assert.equal((await w.request(path,{jwt,body:{op:'page',term:'משיח',scope:'tanakh',skip_min:2,skip_max:50}})).status,403);
+  assert.ok(!w.calls.some(c=>c.url.includes(path)));
+ }
  const forged=worker({anonKey:'anon-key',authError:true});
  assert.equal((await forged.request(path,{body})).status,200);
  assert.equal(forged.calls.find(c=>c.url.includes(path)).headers.get('Authorization'),'Bearer anon-key');
@@ -740,10 +745,34 @@ test('a post that is not public, missing or ambiguous takes no comment, and noth
 });
 test('a post comment of any other shape stays refused (target id, origin, intent, extra fields, size, parent)',async()=>{
  for(const body of [{...postBody,p_target_id:'05144'},{...postBody,p_target_id:'5144/../x'},{...postBody,p_target_id:5144},{...postBody,p_target_id:'12345678901'},
-   {...postBody,p_target_type:'topic'},{...postBody,p_origin:'broadcast'},{...postBody,p_intent:'שאלה'},{...postBody,p_title:'t'},{...postBody,p_image_url:'https://x.invalid/a.png'},
+   {...postBody,p_target_type:'book'},{...postBody,p_origin:'broadcast'},{...postBody,p_intent:'שאלה'},{...postBody,p_title:'t'},{...postBody,p_image_url:'https://x.invalid/a.png'},
    {...postBody,p_body:'x'.repeat(6001)},{...postBody,p_body:'  '},{...postBody,author_user_id:b},{...postBody,p_parent_id:'not-a-uuid'}]){
   const w=worker({role:'user',fetchAction:postsFetch([{id:5144}])});
   assert.equal((await w.request('/rest/v1/rpc/add_contribution',{body})).status,403,JSON.stringify(body).slice(0,80));
+  assert.ok(!w.calls.some(r=>r.url.endsWith('/add_contribution')));
+ }
+});
+test('an open place passes each kind on exactly as it was written; a wrong shape stops here (337, 25.12.2026)',async()=>{
+ const claim={value:358,claim:'משיח',method:'רגיל'};
+ for(const [type,id] of [['number','358'],['topic','x'],['post','5144']]) for(const intent of ['תגובה','תצפית','חידוש','מקור','קשר','גימטריה']){
+  const body={...postBody,p_intent:intent,p_gematria_claim:intent==='גימטריה'?claim:null,p_target_type:type,p_target_id:id};
+  const w=worker({role:'user',fetchAction:postsFetch([{id:5144}])});
+  assert.equal((await w.request('/rest/v1/rpc/add_contribution',{body})).status,200,type+' '+intent);
+  assert.deepEqual(await w.calls.find(r=>r.url.endsWith('/add_contribution')).clone().json(),body);
+  const bad=worker({role:'user',fetchAction:postsFetch([{id:5144}])});
+  assert.equal((await bad.request('/rest/v1/rpc/add_contribution',{body:{...body,p_image_url:'https://example.com/a.png'}})).status,403);
+  assert.ok(!bad.calls.some(r=>r.url.endsWith('/add_contribution')));
+ }
+});
+test('a place whose entry is closed refuses every kind, even a plain comment (337, 25.12.2026)',async()=>{
+ const kinds={תצפית:null,חידוש:null,מקור:null,קשר:null,גימטריה:{value:358,claim:'משיח',method:'רגיל'}};
+ const bodies=[];
+ for(const [intent,claim] of Object.entries(kinds)) for(const [type,id] of [['book','ahavat-torah'],['journey','a#st-1'],['home','community']])
+  bodies.push({...postBody,p_intent:intent,p_gematria_claim:claim,p_target_type:type,p_target_id:id});
+ bodies.push({...postBody,p_target_type:'book',p_target_id:'x'},{...postBody,p_target_type:'journey',p_target_id:'a'});   // even a plain comment
+ for(const body of bodies){
+  const w=worker({role:'user',fetchAction:postsFetch([{id:5144}])});
+  assert.equal((await w.request('/rest/v1/rpc/add_contribution',{body})).status,403,JSON.stringify(body).slice(0,90));
   assert.ok(!w.calls.some(r=>r.url.endsWith('/add_contribution')));
  }
 });
@@ -764,6 +793,25 @@ test('post and writer follows reach the existing RPC for guests and verified acc
   ['writer-2029', 'author:אלון לוי', 200],
   ['writer-2029', 'cat:רמזים חזקים', 403],
   ['post_follow_panel_2029', 'number:1820', 403],
+  ['knowledge_follow_2029', 'number:1820', 200],
+  ['knowledge_follow_2029', 'codes:new', 200],
+  ['knowledge_follow_2029', 'number:0', 403],
+  ['knowledge_follow_2029', 'number:01', 403],
+  ['knowledge_follow_2029', 'number:1234567', 403],
+  ['knowledge_follow_2029', 'number:18a', 403],
+  ['knowledge_follow_2029', 'number:', 403],
+  ['knowledge_follow_2029', 'number:1820\n', 403],
+  ['knowledge_follow_2029', ' number:1820', 403],
+  ['knowledge_follow_2029', 'codes:all', 403],
+  ['knowledge_follow_2029', 'book:ahavat-torah', 403],
+  ['knowledge_follow_2029', 'author:אלון לוי', 403],
+  ['knowledge_follow_2029', 'cat:רמזים חזקים', 403],
+  ['knowledge_follow_2029', 'series:reality-map', 403],
+  ['knowledge_follow_2029', 'channel:or-geula', 403],
+  ['knowledge_follow_2029', 'stream:reality', 403],
+  ['knowledge_follow_2029', 'thread:x', 403],
+  ['home_series_2029', 'number:1820', 403],
+  ['writer-2029', 'codes:new', 403],
   ['post_follow_panel_2029', 'cat: בחירות', 403],
  ];
  for (const guest of [false, true]) {
@@ -862,4 +910,27 @@ test('name reading (name-reading-v1) is the only public ai-analyze shape: guest,
  assert.equal(last.status,403);assert.equal(w.calls.filter(c=>c.url===API+'/functions/v1/ai-analyze').length,12);
  // the other AI functions are not opened by this path
  for(const fn of ['claude-raziel','raziel-attention','lab-teacher']){w=worker({site,client,anonKey:anon});assert.equal((await w.request('/functions/v1/'+fn,opts(reading,anon))).status,403,fn);}
+});
+
+test('the follow of a number: exact shape only, for the asking identity only', async () => {
+ const rpc = '/rest/v1/rpc/watch_toggle', anonKey = 'publishable-synthetic', body = { p_topic: 'number:1820', p_source: 'knowledge_follow_2029', p_on: true, p_visitor: null };
+ const refused = [
+  [{ ...body, p_visitor: a }, token()],                      // an account never names a visitor
+  [{ ...body, p_visitor: b }, token()],
+  [{ ...body, p_user_id: b }, token()],                      // no other account can be named
+  [{ ...body, p_on: 'true' }, token()],
+  [body, anonKey],                                           // a guest without its own visitor id
+  [{ ...body, p_visitor: 'x' }, anonKey],
+  [{ ...body, p_visitor: a, p_user_id: b }, anonKey],
+  [[{ ...body, p_visitor: a }], anonKey],
+ ];
+ for (const [sent, jwt] of refused) {
+  const w = worker({ role: 'user', anonKey });
+  assert.equal((await w.request(rpc, { body: sent, jwt })).status, 403, JSON.stringify(sent));
+  assert.equal(w.calls.filter(request => request.url.endsWith(rpc)).length, 0);
+ }
+ // What leaves is exactly what was asked: the number, the source, on or off, and one identity.
+ const w = worker({ role: 'user', anonKey });
+ assert.equal((await w.request(rpc, { body, jwt: token() })).status, 200);
+ assert.deepEqual(await w.calls.find(request => request.url.endsWith(rpc)).json(), body);
 });

@@ -6,7 +6,7 @@ import React, { useMemo, useState } from "react";
 import supabase, { sendNewsletter } from "../../lib/supabaseApi2029.js";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { CAMPAIGN_KEY_RE, SEND_CONFIRM_WORD, campaignHistory, mailingRecipients, mailingSummary, readMailSubscribers, sendGate } from "../../lib/admin2029/adminFront2029.js";
-import { ReadState, Stat, fmt, useAdminRead, when } from "./adminShared2029.jsx";
+import { Fold, ReadState, Stat, fmt, useAdminRead, when } from "./adminShared2029.jsx";
 
 const PURPOSES = [
   { id: "site-updates", label: "עדכוני האתר (הסכמה מפורשת)" },
@@ -75,8 +75,10 @@ export default function AdminGateMail2029() {
           <span className="adm29-num">{fmt(row.sent)}/{fmt(row.recipients)}{Number(row.failed) ? ` · ${fmt(row.failed)} נכשלו` : ""}</span>
         </li>)}</ul>
         <p className="adm29-ok">מיילי ברכה אוטומטיים: {fmt(history.welcome.sent)} נשלחו ב־{fmt(history.welcome.runs)} הרצות{history.welcome.failed ? `, ${fmt(history.welcome.failed)} נכשלו` : ""} · האחרון {when(history.welcome.last)}.</p>
-        <p className="adm29-note">{fmt(history.emptyCount)} שורות ריקות (0 נמענים) נכתבו בידי תהליך הברכה השעתי ואינן מוצגות. לא נמחק דבר; זו החלטה הממתינה לך בשכבת העומק.</p>
-        <p className="adm29-note">פתיחות והקלקות לנמען נשמרות ב־newsletter_sends וב־email_events דרך nl-track. לשתי הטבלאות אין כרגע מדיניות קריאה למנהל, ולכן הן אינן מוצגות כאן. נדרשת החלטה על קורא מנהל.</p>
+        <Fold id="mail-tech" title="פרטים מתקדמים">
+          <p className="adm29-note">{fmt(history.emptyCount)} שורות ריקות (0 נמענים) נכתבו בידי תהליך הברכה השעתי ואינן מוצגות. לא נמחק דבר; ההכרעה ממתינה בעומק המערכת.</p>
+          <p className="adm29-note">פתיחות והקלקות לנמען נשמרות ב־<bdi dir="ltr">newsletter_sends</bdi> וב־<bdi dir="ltr">email_events</bdi> דרך <bdi dir="ltr">nl-track</bdi>. לשתי הטבלאות אין כרגע מדיניות קריאה למנהל, ולכן הן אינן מוצגות כאן. נדרשת החלטה על קורא מנהל.</p>
+        </Fold>
       </>}</ReadState>
     </section>
   </div>;
@@ -136,7 +138,7 @@ function Composer({ adminEmail, sources, onSent }) {
     </div> : null}
     {dry?.campaign ? <p className="adm29-note" data-admin-campaign-progress="true">התקדמות הקמפיין: נשלחו {fmt(dry.campaign.done)} · ממתינים {fmt(dry.campaign.pending)} · לא ודאי {fmt(dry.campaign.uncertain)} · ניסיונות שנוצלו {fmt(dry.campaign.retry_exhausted)}{dry.campaign.pulse_active ? " · פעימה פעילה כעת" : ""}{dry.campaign.content === "changed" ? " · הנוסח שונה מהקמפיין (חסום)" : ""}. מי שלא ודאי או שנוצלו ניסיונותיו מחכה להחלטה ידנית ולא נשלח אוטומטית.</p> : null}
     {dry && dry.count > 0 ? <div className="adm29-warn" data-admin-send-gate="true">
-      <p>{gate.ok || gate.batch ? `פעימה זו תגיע ל־${fmt(gate.batch)} אנשים` : "שליחה אמיתית"} ותירשם ב־newsletter_campaigns (עד {fmt(dry.max_per_run || 45)} בפעימה; פעימה אחת בכל רגע לקמפיין). {gate.batch ? <>כדי לאשר, הקלידו: <strong>{SEND_CONFIRM_WORD} {String(gate.batch)}</strong></> : <>{gate.reason}</>}</p>
+      <p>{gate.ok || gate.batch ? `פעימה זו תגיע ל־${fmt(gate.batch)} אנשים` : "שליחה אמיתית"} ותירשם בהיסטוריה (עד {fmt(dry.max_per_run || 45)} בפעימה; פעימה אחת בכל רגע לקמפיין). {gate.batch ? <>כדי לאשר, הקלידו: <strong>{SEND_CONFIRM_WORD} {String(gate.batch)}</strong></> : <>{gate.reason}</>}</p>
       <div className="adm29-row adm29-form">
         <input value={confirm} onChange={e => setConfirm(e.target.value)} aria-label="אישור שליחה" data-admin-send-confirm="true" />
         <button type="button" className="r29-btn is-primary" disabled={!gate.ok || busy != null} onClick={() => run("send", {})} data-admin-send="true">{busy === "send" ? "שולח…" : "שליחה"}</button>
@@ -145,6 +147,6 @@ function Composer({ adminEmail, sources, onSent }) {
     {result?.error ? <p className="adm29-warn" role="alert">הפעולה נכשלה: {result.error}</p> : null}
     {result?.kind === "test" && !result.error ? <p className="adm29-ok">{result.data?.ok ? `נשלח ניסיון ל־${testEmail}` : `הניסיון לא נשלח: ${result.data?.error || "לא ידוע"}`}</p> : null}
     {result?.kind === "send" && !result.error ? <p className={result.data?.complete ? "adm29-ok" : "adm29-warn"} data-admin-send-result="true">נשלחו {fmt(result.data?.sent)} · נכשלו {fmt(result.data?.failed)} · לא ודאי {fmt(result.data?.uncertain_total)} · ניסיונות שנוצלו {fmt(result.data?.retry_exhausted)} · נותרו {fmt(result.data?.remaining)} לפעימות הבאות{result.data?.stopped_early ? ` · נעצר: ${result.data.stopped_early}` : ""}{result.data?.complete ? " · הקמפיין הושלם." : "."} (מזהה {result.data?.campaign_key})</p> : null}
-    <p className="adm29-note">השרת בודק מנהל, מטרה, פעילות והסרה בכל בקשה. כל מייל כולל קישור הסרה וכותרת List-Unsubscribe.</p>
+    <p className="adm29-note is-centred">השרת בודק מנהל, מטרה, פעילות והסרה בכל בקשה. בכל מייל יש קישור הסרה.</p>
   </section>;
 }

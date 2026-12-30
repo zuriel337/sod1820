@@ -51,7 +51,7 @@ export default function AdminExp27Check2029({ principal }) {
       <bdi className="r29-badge">EXP-27</bdi></div>
     {report ? <>
       <p role="status">המנהל והמודל אומתו. התקבלו 8 מתוך 8 ספירות.</p>
-      <div className="adm29-stats">{report.inputTokens.map((n, i) =>
+      <div className="adm29-census">{report.inputTokens.map((n, i) =>
         <span key={i}>בקשה {i+1} · <b>{n.toLocaleString("he-IL")}</b></span>)}</div>
       <p>סך הכול {report.total.toLocaleString("he-IL")} טוקני קלט. טרם נשלחה אצווה בתשלום.</p>
       <a className="r29-btn is-primary" download="337-exp27-counts.json"

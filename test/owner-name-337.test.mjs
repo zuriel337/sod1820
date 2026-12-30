@@ -110,7 +110,7 @@ test("no public code writes the owner's name", () => {
 
 test("a public file that reads a stored name passes it through the resolver", () => {
   // Reading a stored person's name without the resolver is allowed only where nothing is shown to the public as a credit.
-  const BOOK_ROOM = /^src\/(?:components\/books2029\/|pages\/(?:AhavatRoyalBook|RoyalLibrary)2029Page\.jsx$|lib\/royalBookDocument2029\.js$)/;
+  const BOOK_ROOM = /^src\/(?:components\/books2029\/|pages\/(?:(?:AhavatRoyalBook|RoyalLibrary)2029|BookEntrance)Page\.jsx$|data\/bookIntake\.js$|lib\/royalBookDocument2029\.js$)/;
   // A room of a book names the author of the printed book and the speakers inside it, never a contributor of the site.
   const NOT_A_CREDIT = {
     "src/components/ContactGateway.jsx": "the signed-in person's own account name",
@@ -132,6 +132,7 @@ test("a public file that reads a stored name passes it through the resolver", ()
     "src/components/experience2029/HomeOrGeulaStories2029.jsx": "the row was already named by the resolver in its reader (publicContinuityReaders2029.js)",
     "src/components/experience2029/OrGeulaSourceShortcut2029.jsx": "the row was already named by the resolver in its reader (publicContinuityReaders2029.js)",
     "src/pages/PublicContinuity2029Page.jsx": "the row was already named by the resolver in its reader (publicContinuityReaders2029.js)",
+    "src/lib/community/placeContributionPolicy2029.js": "checks the request key of a write into a place; reads no stored name and shows none",
     "src/lib/community/communityGuestApi.js": "moderators' screen",
     "src/lib/community/communityNetBlocksApi.js": "moderators' screen",
     "src/pages/Researcher2029Page.jsx": "managers' screen",
@@ -147,7 +148,6 @@ test("a public file that reads a stored name passes it through the resolver", ()
     "src/lib/research/peopleIdentityProjection.js": "not reachable from the site",
     "src/components/Lightbox.jsx": "already named by galleryMediaEnvelope.js",
     "src/pages/Gallery2029Page.jsx": "already named by galleryMediaEnvelope.js",
-    "src/pages/Topic2029Page.jsx": "already named by topicSourceContext.js and galleryMediaEnvelope.js",
     "src/pages/World2029Page.jsx": "already named by topicSourceContext.js and galleryMediaEnvelope.js",
     "src/components/research/WorldSourceStory.jsx": "already named by topicSourceContext.js",
     "src/components/research/WorldSourceConnections.jsx": "already named by worldSourceConnections.js",
@@ -158,6 +158,7 @@ test("a public file that reads a stored name passes it through the resolver", ()
     "src/components/experience2029/CipherComments2029.jsx": "already named by postComments2029.js",
     "src/components/experience2029/PostComments2029.jsx": "already named by postComments2029.js; a new comment shows its own writer",
     "src/components/experience2029/DimensionFiveRow2029.jsx": "already named by contentSeries2029Projection.js",
+    "src/components/experience2029/DimensionFiveEntrance.jsx": "already named by dimensionFiveRooms.js",
     "src/components/experience2029/HomeRollingWindow2029.jsx": "already named by homeLaunchPosts2029.js",
     "src/lib/research/systemFeedPublicSources2029.js": "already named by contentSeries2029Projection.js",
     "src/lib/postVoice2029.js": "chooses a voice, shows no name",

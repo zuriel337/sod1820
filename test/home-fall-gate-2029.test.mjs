@@ -9,7 +9,7 @@ const styles = read("experience2029/royalHome337.css"), river = read("research/R
 test("the Home opens the waterfall of hints itself, in one door", () => {
   assert.match(gate, /HOME_FALL_PATH = "\/reality#look=book&family=16&view=river"/);
   assert.equal(gate.match(/<Link /g).length, 1);
-  assert.match(home, /riverEntry, fallGate, resume, newest/);
+  assert.match(home, /riverEntry, fallGate, newest/);
 });
 
 test("the entrance is lazy, its place is held, and its water is the river's own painter", () => {

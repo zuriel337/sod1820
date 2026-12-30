@@ -40,10 +40,11 @@ import {
   pickVerifiedShareDiscovery,
 } from "../lib/research/calculator2029Viral.js";
 import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
-import { publicLaunchActionsLocked } from "../lib/publicLaunch2029.js";
+import { actionAccess2029 } from "../lib/actionAccess2029.js";
 import { applySeo } from "../lib/seo.js";
 import { CALCULATOR_PRO_SEO } from "../lib/research/calculatorProSeo2029.js";
 import "./calculator2029.css";
+import { PrivateSearch } from "../components/gematria2029/CalculatorPrivate337.jsx";
 // Private search wall (ZURIEL 21.11.2026): loaded on demand; admin-only, never public. Settles in the module.
 const logSearch = (...args) => void import("../lib/searchLog2029.js").then(m => m.logSearch2029(...args)).catch(() => {});
 const regularValueOfRows = rows => { const r = rows.find(x => x?.methodKey === "רגיל"); const v = Number(r?.computedValue); return Number.isSafeInteger(v) ? v : null; };
@@ -148,6 +149,7 @@ const CalculatorFastCore2029 = React.memo(function CalculatorFastCore2029({
           <span>AI ורזיאל רק בפעולה מפורשת</span>
         </div>
       </form>
+      <PrivateSearch />
 
       <div
         className={`sod29-calc2029-engine-status${profile.error ? " is-error" : ""}`}
@@ -247,7 +249,7 @@ const CalculatorFastCore2029 = React.memo(function CalculatorFastCore2029({
 });
 
 function CalculatorExperience() {
-  const actionsLocked = publicLaunchActionsLocked(useAuth().isAdmin);
+  const actionsLocked = !actionAccess2029("calculator.assist", useAuth()).allowed;
   const location = useLocation();
   const navigate = useNavigate();
   const research = useResearch();
@@ -637,8 +639,8 @@ function CalculatorBody() {
     <Sod2029Shell
       wide
       surface="number"
+      help="calculator"
       calmBottomChrome
-      orientationCopy={{ label: "מה אני רואה במחשבון?", body: "הקלידו שם, מילה או ביטוי ובדקו את ערכו בגימטריה. בחרו שיטה כדי לראות את הצעדים שלה, ובלשונית למד תמצאו הדרכה עם הביטוי שהקלדתם." }}
       symbol={<NavigationIcon2029 name="calculator" />}
       eyebrow="גימטריה · חישוב מיידי"
       title="מה מסתתר בשם שלך?"

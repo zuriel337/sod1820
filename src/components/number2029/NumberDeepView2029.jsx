@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { canonicalGraphRelationTitle } from "../../lib/presentation/canonicalPresentation.js";
 import "./numberDeepView2029.css";
+import WaitingLine from "../WaitingLine.jsx";
 
 const PublicNumberEvidence = React.lazy(() => import("../research/NumberWorldMaterial2029.jsx")
   .then((module) => ({ default: module.NumberWorldEvidence2029 })));
@@ -86,7 +87,7 @@ export default function NumberDeepView2029({ model, value, enabled, relations = 
         >◇ פתח בהיכל</button> : null}
       </header>
 
-      {enabled ? <React.Suspense fallback={<p role="status">פותח את הממצאים הציבוריים…</p>}>
+      {enabled ? <React.Suspense fallback={<WaitingLine>פותח את הממצאים הציבוריים…</WaitingLine>}>
         <PublicNumberEvidence value={value} />
       </React.Suspense> : <p role="status">הממצאים והמקורות נטענים כשמגיעים למפה.</p>}
 

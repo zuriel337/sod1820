@@ -11,7 +11,7 @@ export function storyTreeReturnSelection2029(hash) {
 }
 
 export default function StoryTreeSequence2029({ anchorNodeId, anchorLabel, research,
-  readSequence = fetchStoryTreeSequence2029 }) {
+  readSequence = fetchStoryTreeSequence2029, plainTitle = false }) {
   const location = useLocation();
   const navigate = useNavigate();
   const request = useRef(0);
@@ -90,11 +90,11 @@ export default function StoryTreeSequence2029({ anchorNodeId, anchorLabel, resea
   }
   return <section className="sod29-section" id={sectionId} aria-label="סיפורים מחוברים לעץ" data-story-tree-sequence>
     <div className="sod29-section-head"><div><div className="sod29-kicker">סיפורים בעץ המחקר</div>
-      <h2>{label ? `סיפורים מחוברים · ${label}` : 'סיפורים מחוברים'}</h2></div>
+      <h2>{label && !plainTitle ? `סיפורים מחוברים · ${label}` : 'סיפורים מחוברים'}</h2></div>
       <button type="button" className="sod29-action" disabled={payload.status === 'loading'} onClick={() => void load()}>
         {payload.status === 'idle' ? 'פתח סיפורים מחוברים' : payload.status === 'loading' ? 'טוען סיפורים…' : 'רענן סיפורים'}
       </button></div>
-    <p>פוסטים ציבוריים בעלי קשר מתועד לאותו הקשר. הסדר הוא סדר התצוגה השמור, לא ציר זמן או דירוג.</p>
+    {plainTitle && payload.status === 'idle' ? null : <p>פוסטים ציבוריים בעלי קשר מתועד לאותו הקשר. הסדר הוא סדר התצוגה השמור, לא ציר זמן או דירוג.</p>}
     <div role="status" aria-live="polite">
       {payload.status === 'error' ? <p>לא ניתן לטעון כרגע. אפשר לנסות שוב.</p> : null}
       {payload.status === 'unavailable' ? <p>ההקשר אינו זמין כעת.</p> : null}

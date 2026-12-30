@@ -8,7 +8,7 @@ import { resolve } from "../lib/engine.js";
 import { getAllValuePhrases, getAiAnalysis } from "../lib/supabaseApi2029.js";
 import { buildMessages } from "../lib/numberMessage.js";
 import { engName, AI_ENGINES } from "../lib/aiEngines.js";
-import { applySeo, SITE_URL } from "../lib/seo.js";
+import { applySeo, SITE_URL, SITE_NAME } from "../lib/seo.js";
 import { waHref } from "../lib/share.js";
 import { track } from "../lib/tracking.js";
 import { calculateGematriaEnvelope } from "../lib/research/gematriaCalculationContract.js";
@@ -354,7 +354,7 @@ export default function CommunityCalculatorPage({
     if (renderCalculator) return;
     applySeo({
       title: "מחשבון גימטריה חינם — גלו את הסוד שבשם שלכם",
-      description: "מה השם שלך מסתיר? מחשבון הגימטריה החינמי של SOD1820 — חשבו כל שם או מילה, גלו לאילו ביטויים מהתורה הוא שווה, השוו בין שני שמות ושתפו בוואטסאפ. ✨",
+      description: `מה השם שלך מסתיר? מחשבון הגימטריה החינמי של ${SITE_NAME} — חשבו כל שם או מילה, גלו לאילו ביטויים מהתורה הוא שווה, השוו בין שני שמות ושתפו בוואטסאפ. ✨`,
       path: "/community/calculator",
     });
   }, []);

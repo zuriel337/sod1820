@@ -11,6 +11,7 @@ export const also=Object.freeze({
 
 // Rooms whose tool is a page of the site. Whether the room is shown is decided by the state of that page (hallRegistrations2029.js), never here.
 export const live=Object.freeze({
+ calculator:{to:'/gematria',cta:'פתיחת המחשבון'},
  cipher:{to:'/code',cta:'פתיחת הצופן'},
  ahavat:{to:'/book/ahavat-torah',cta:'פתיחת הספר'},
  families:{to:'/books',cta:'כניסה לספרייה'},

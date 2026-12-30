@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { use2029Palette } from "../../lib/palette2029.js";
+import useRoyalDialog2029 from "../../lib/useRoyalDialog2029.js";
 import "./curationMark2029.css";
 
 const ICON = Object.freeze({
@@ -70,12 +71,8 @@ export default function CurationMark2029({
   const [catalogOpen, setCatalogOpen] = useState(false);
   const kind = item?.kind || null;
 
-  useEffect(() => {
-    if (!open) return undefined;
-    const close = (event) => { if (event.key === "Escape") setOpen(false); };
-    window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
-  }, [open]);
+  const sheet = useRef(null);
+  useRoyalDialog2029(sheet, { open, onClose: () => setOpen(false) });
 
   const vars = {
     "--curation-gold": palette.accent,
@@ -95,6 +92,8 @@ export default function CurationMark2029({
 
   const disclosure = open && typeof document !== "undefined" ? createPortal(<div className="sod29-curation-overlay" role="presentation" style={vars} onMouseDown={() => setOpen(false)}>
       <section
+        ref={sheet}
+        tabIndex={-1}
         className="sod29-curation-sheet"
         role="dialog"
         aria-modal="true"
@@ -128,7 +127,7 @@ export default function CurationMark2029({
           </div>
         </> : <>
           <div className="sod29-curation-catalog-head">
-            <div><small>אוצרות SOD1820</small><strong>יהלומים · זהב · עוגני מספר</strong></div>
+            <div><small>אוצרות סוד 1820</small><strong>יהלומים · זהב · עוגני מספר</strong></div>
             <button type="button" onClick={() => setCatalogOpen(false)}>חזרה להסבר</button>
           </div>
           <TreasureGroups catalog={catalog} />

@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import StepArrow2029 from "../components/experience2029/StepArrow2029.jsx";
 import { Link, useLocation, useNavigationType, useSearchParams } from "react-router-dom";
-import Sod2029Shell, { FrameState } from "../components/experience2029/Sod2029Shell.jsx";
+import Sod2029Shell, { FrameState, RoomTitle } from "../components/experience2029/Sod2029Shell.jsx";
 import { fetchPostsCatalog2029, completeMixedSeriesPostsPage2029, postClassification2029, postsCatalogScope2029, postContentEntry2029 } from "../lib/research/postsCatalog2029Projection.js";
 import { track } from "../lib/tracking.js";
-import { applySeo } from "../lib/seo.js";
+import { applySeo, SITE_NAME } from "../lib/seo.js";
 import { stripHtml } from "../lib/format.js";
 import { bilingualDateLabel } from "../lib/relativeTime2029.js";
 import PostCategories2029 from "../components/experience2029/PostCategories2029.jsx";
@@ -23,11 +23,13 @@ import "./posts2029.css";
 
 import AdSlot from "../components/AdSlot.jsx";
 import { publicCreditName } from "../lib/publicIdentity.js";
+import WaitingLine from "../components/WaitingLine.jsx";
+const DimensionFiveEntrance = React.lazy(() => import("../components/experience2029/DimensionFiveEntrance.jsx"));
 // The actual messages participate in intrinsic sizing. Only the active message
 // is exposed/focusable; no fixed height, clipped copy or withheld Post content.
 function SeriesReadingNotice2029({ pending, failed, pendingText, failureText, readyText, retryLabel, onRetry }) {
   return <div className="sod29-series-reading-notice" role="status" aria-live="polite">
-    <p className={pending && !failed ? "is-current" : undefined} aria-hidden={!pending || failed}>{pendingText}</p>
+    <p className={pending && !failed ? "is-current" : undefined} aria-hidden={!pending || failed}>{pending && !failed ? <WaitingLine as="span" role={undefined}>{pendingText}</WaitingLine> : pendingText}</p>
     <div className={failed ? "is-current" : undefined} aria-hidden={!failed}>
       <p>{failureText}</p>
       <button type="button" disabled={!failed} onClick={onRetry}>{retryLabel}</button>
@@ -144,7 +146,7 @@ function LectureFacetedCatalogue2029({ scope, onFilterChange }) {
       <div><h2>לגלות הרצאות לפי נושא או מרצה</h2><p>סינון לפי שיוכים קיימים בפוסטים — בלי שינוי במקורות.</p></div>
       {!opened ? <button type="button" onClick={() => setOpened(true)}>פתח את הקטלוג</button> : null}
     </div>
-    {opened && result.loading ? <p role="status">קורא את רשימת ההרצאות הציבוריות…</p> : null}
+    {opened && result.loading ? <WaitingLine>קורא את רשימת ההרצאות הציבוריות…</WaitingLine> : null}
     {opened && result.error ? <p role="alert">{result.error}</p> : null}
     {opened && !result.loading && !result.error ? <>
       <div className="sod29-lecture-facet-controls">
@@ -398,7 +400,7 @@ function PostsCatalogPage2029({ taxonomyScope = null, onSearchParams = null, ver
   useEffect(() => {
     applySeo({
       title: `${scope.label}`,
-      description: "אינדקס הפוסטים של SOD1820.",
+      description: `אינדקס הפוסטים של ${SITE_NAME}.`,
       path: taxonomyCanonicalPath || (verifiedOnly ? location.pathname : allPostsHref),
       noindex: !publicCatalog || !(scope.kind === "all" || PUBLIC_READING_RELEASE && scope.kind === "verified") || Boolean(search) || page > 1,
     });
@@ -434,7 +436,7 @@ function PostsCatalogPage2029({ taxonomyScope = null, onSearchParams = null, ver
     const verified = state.scopeKey === scopeKey && state.page === page && !state.loading && !state.error && state.taxonomy?.status === 200;
     applySeo({
       title: `${scope.kind === "invalid" ? title : `${taxonomyLabel}: ${title}`}`,
-      description: `פוסטים ב${taxonomyLabel} ${title} באתר SOD1820.`,
+      description: `פוסטים ב${taxonomyLabel} ${title} באתר ${SITE_NAME}.`,
       path: taxonomyCanonicalPath || `${allPostsHref}?${scope.kind}=${encodeURIComponent(scope.key)}`,
       noindex: !publicCatalog || !verified || Boolean(search) || page > 1,
     });
@@ -519,7 +521,7 @@ function PostsCatalogPage2029({ taxonomyScope = null, onSearchParams = null, ver
         <div className="sod29-posts-library-hero-grid">
           <div>
             {isTaxonomy && scope.kind !== "invalid" ? <p className="sod29-posts-taxonomy-label"><NavigationIcon2029 name="layers" size={20} />{taxonomyLabel}</p> : null}
-            <h1>{title}</h1>
+            <RoomTitle help="posts"><h1>{title}</h1></RoomTitle>
             {scope.kind === "all" ? <p className="sod29-posts-library-intro">סיפורים, רמזים וחיבורים שמעוררים התבוננות</p> : null}
             {isTaxonomy && scope.kind !== "invalid" ? <p className="sod29-posts-library-intro">{lectureCatalog ? "קטלוג ההרצאות מתוך הפוסטים שבקטגוריה: תכנים, סרטונים ומקורות כפי שפורסמו, עם חיפוש ועיון לפי עדכון." : scope.kind === "tag" ? "לקרוא ולגלות דרך הפוסטים עם התגית הזו" : "הפוסטים שנאספו תחת הקטגוריה הזו"}</p> : null}
             {researchCategory && <p>{researchCategory.toolNotice}</p>}
@@ -538,6 +540,9 @@ function PostsCatalogPage2029({ taxonomyScope = null, onSearchParams = null, ver
           </div>
         </div>
       </header>
+
+      {scope.kind === "series" && scope.key === "dimension-five" && page === 1 && !search ? <div className="sod29-dimension-five-place">
+        <React.Suspense fallback={null}><DimensionFiveEntrance /></React.Suspense></div> : null}
 
       {lectureCatalog && page === 1 && !search ? <LectureFacetedCatalogue2029 scope={scope} onFilterChange={setLectureFiltering} /> : null}
 

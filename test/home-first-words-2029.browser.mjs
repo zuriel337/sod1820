@@ -1,5 +1,6 @@
 // Built artifact and real worker; first words use the production server helper.
 // No external traffic. Missing worker is an explicit browser capability fixture.
+import { LOCAL_ONLY } from './helpers/localNetworkOnly.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
@@ -9,6 +10,8 @@ import {join} from 'node:path';
 import {dist, startFixture} from './helpers/authBrowserFixture.mjs';
 import {firstWordsHtml2029,withFirstWords2029} from '../public-reading-deploy/first-words.js';
 import {withRoutePreloads2029} from '../public-reading-deploy/route-preload.js';
+// The Home's own opening from the first paint (26.12.2026): measured in its own file, run with this one.
+import './home-opening-continuity-337.browser.mjs';
 const {chromium}=createRequire(import.meta.url)('playwright');
 for(const width of [320,390,1440])for(const unavailable of [false,true])test(`Home ${width}: worker ${unavailable?'unavailable keeps public words':'admitted replaces first words once'}`,{timeout:60000},async()=>{
  const fixture=await startFixture({documentFor:({path,template})=>path==='/'?withFirstWords2029(template,firstWordsHtml2029({kind:'home'})).html:null});
@@ -23,7 +26,7 @@ for(const width of [320,390,1440])for(const unavailable of [false,true])test(`Ho
    const words=page.locator('[data-first-words="home"]');await words.waitFor();
    await page.locator('[data-sod-reading-only]').waitFor();
    assert.match(await words.innerText(),/מפת המציאות/);assert.equal(await words.locator('h1').count(),1);
-   assert.equal(await words.locator('a').count(),5);assert.equal(await page.locator('#root .sod29-root').count(),0,'unsafe app never starts without its worker');
+   assert.equal(await words.locator('a').count(),5);assert.equal(await page.locator('body>#root .sod29-root').count(),0,'unsafe app never starts without its worker');
    assert.equal(await page.locator('#root [aria-busy]').count(),0);
   }else{
    await page.locator('#root .sod29-root').first().waitFor({timeout:40000});
@@ -38,24 +41,20 @@ for(const width of [320,390,1440])for(const unavailable of [false,true])test(`Ho
  }finally{await browser?.close();await fixture.close();}
 });
 
-test('native public navigation and catalogue search work with JavaScript disabled', {timeout:60000}, async () => {
+test('native public navigation works with JavaScript disabled', {timeout:60000}, async () => {
   const fixture = await startFixture({documentFor: ({template}) => withFirstWords2029(template, firstWordsHtml2029({kind:'home'})).html});
   let browser;
   try {
     browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium', args:fixture.chromiumArgs, env:fixture.browserEnv});
-    const page = await browser.newPage({viewport:{width:320,height:740}, ignoreHTTPSErrors:true, javaScriptEnabled:false});
+    const page = await browser.newPage({viewport:{width:320,height:740}, ignoreHTTPSErrors:true, javaScriptEnabled:false, reducedMotion:'reduce'});
     await page.goto(fixture.origin+'/');
     await page.getByLabel('פתח ניווט', {exact:true}).click();
-    await page.getByRole('navigation', {name:'ניווט בזמן פתיחת העמוד'}).getByRole('link', {name:'פוסטים'}).click();
-    assert.equal(new URL(page.url()).pathname, '/2029/posts');
-    await page.locator('.sod29-opening-actions summary').last().click();
-    await page.getByRole('searchbox', {name:'חיפוש בפוסטים'}).fill('תפילה');
-    await page.getByRole('button', {name:'חיפוש',exact:true}).click();
-    assert.equal(new URL(page.url()).searchParams.get('q'), 'תפילה');
+    await page.locator('.ff-menu a.sod29-nav-link:visible', {hasText:'פוסטים'}).click();
+    assert.equal(new URL(page.url()).pathname, '/post');
   } finally { await browser?.close(); await fixture.close(); }
 });
 
-test('the real Home frame opens search while the Home module is held and keeps an in-progress native search', {timeout:60000}, async () => {
+test('the real Home frame opens search while the Home module is held and keeps the menu that was opened before it', {timeout:60000}, async () => {
   const manifest = JSON.parse(await readFile(join(dist,'.vite/manifest.json'),'utf8'));
   const home = `/${manifest['src/pages/Home2029Page.jsx'].file}`;
   const frame = `/${manifest['src/components/experience2029/HomeFrame2029.jsx'].file}`;
@@ -69,15 +68,16 @@ test('the real Home frame opens search while the Home module is held and keeps a
     browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium', args:fixture.chromiumArgs, env:fixture.browserEnv});
     const page = await browser.newPage({viewport:{width:390,height:820}, ignoreHTTPSErrors:true});
     await page.goto(fixture.origin+'/', {waitUntil:'commit'});
-    await page.locator('.sod29-opening-actions summary').last().click();
-    const native = page.getByRole('searchbox',{name:'חיפוש בפוסטים'});
-    await native.fill('תפילה');
+    await page.locator('.sod29-opening-actions > details > summary').click();
+    const early = page.locator('.ff-menu a.sod29-nav-link:visible', {hasText:'פוסטים'});
+    await early.focus();
     heldFrame.resolve();
-    await page.locator('#root .sod29-header').waitFor();
-    assert.equal(await native.inputValue(),'תפילה');
-    assert.equal(await native.evaluate(el=>el===document.activeElement),true);
+    await page.locator('.sod29-opening-actions').waitFor({state:'detached'});
+    const live = page.locator('#root .sod29-mobile-drawer a.sod29-nav-link', {hasText:'פוסטים'});
+    assert.equal(await live.evaluate(el=>el===document.activeElement),true);
     await page.locator('[data-first-words-slot] [data-first-words="home"]').waitFor();
-    await native.blur();
+    await page.keyboard.press('Escape');
+    await page.locator('#root .sod29-mobile-drawer').waitFor({state:'detached'});
     await page.getByRole('button',{name:'עוד · פעולות, כלים, חיפוש ואזור אישי',exact:true}).click();
     await page.locator('[data-royal-tile="search"]').click();
     await page.getByRole('combobox',{name:'מה מחפשים?'}).waitFor();
@@ -116,8 +116,9 @@ test("long public headings wrap in the shared first screen at 320px without appl
 // The document draws the palace's closed frame before any script (scripts/lib/royal-first-frame.mjs). It is a copy, so it is measured against
 // the original: the same page once with the application held and once settled, at the same place, size and colour, in the three lights.
 const FRAME_PAIRS = {
-  crown: ['.sod29-opening-crown img', '.sod29-header-crown>img'], menu: ['.sod29-opening-actions summary', '.sod29-mobile-menu-trigger,.sod29-logo-toggle'],
+  crown: ['.sod29-opening-crown img', '.sod29-header-crown>img'], menu: ['.sod29-opening-actions > details > summary', '.sod29-mobile-menu-trigger,.sod29-logo-toggle'],
   account: ['.ff-login', '.sod29-header-workspace'], face: ['.ff-face', '.sod29-user-avatar.is-header'], display: ['.ff-show', '.rs-display'],
+  'display mark': ['.ff-show svg', '.rs-display svg'], cube: ['.ff-die svg', '.rs-die svg'], search: ['.ff-find svg', '.sod29-header-search svg'],
   strip: ['.ff-strip', '.sod29-discovery-slot'], rail: ['.ff-rail', '.sod29-sidebar'], dock: ['.ff-dock', '.sod29-command-island'],
   ...Object.fromEntries([1, 2, 3, 4, 5].map(i => [`entry ${i}`, [`.ff-dock>:nth-child(${i})`, `.sod29-command-island>button:nth-of-type(${i})`]])),
   ...Object.fromEntries([1, 2, 3, 4, 5].map(i => [`icon ${i}`, [`.ff-dock>:nth-child(${i}) svg`, `.sod29-command-island>button:nth-of-type(${i}) svg`]])),
@@ -220,7 +221,7 @@ test('a paint before the page knows its address moves nothing, and without scrip
   await new Promise(done => server.listen(0, '127.0.0.1', done));
   let browser;
   try {
-    browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
+    browser = await chromium.launch({ ...LOCAL_ONLY, executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
     const address = `http://127.0.0.1:${server.address().port}/`;
     await Promise.all([320, 390, 1440].flatMap(width => [true, false].map(async javaScriptEnabled => {
       const context = await browser.newContext({viewport:{width,height:844}, reducedMotion:'reduce', javaScriptEnabled});
@@ -278,7 +279,7 @@ test('public words that arrive in two parts are drawn once, whole', {timeout:600
   await new Promise(done => server.listen(0, '127.0.0.1', done));
   let browser;
   try {
-    browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
+    browser = await chromium.launch({ ...LOCAL_ONLY, executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
     await Promise.all(cuts.map(async cut => {
       const context = await browser.newContext({viewport:{width:1440,height:844}, reducedMotion:'reduce'});
       // Only the document is under test: no other file comes, so the page reports by itself right after its last byte, before the opening gives up on them.

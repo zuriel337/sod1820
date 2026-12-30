@@ -1,0 +1,29 @@
+/* The board of /stats: open bands on the ground of the page, parted by one line of gold. No boxes. */
+.sb337{display:grid;gap:44px;padding-block:8px 28px}
+.sb337-band{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px clamp(20px,4vw,56px);align-items:center;margin:0}
+.sb337-band+.sb337-band{padding-block-start:36px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--rg-gold) 55%,transparent) 22% 78%,transparent) top/100% 1px no-repeat}
+.stats29 .sb337 h2{grid-column:1/-1;margin:0;font-size:clamp(24px,3vw,32px);line-height:1.2;font-weight:680;text-align:center;color:var(--rg-ink)}
+.stats29 .sb337 h3{margin:0;font-size:17px;line-height:1.3;font-weight:600;color:var(--rg-ink)}
+.sb337-gauge{display:grid;justify-items:center;gap:12px;margin:0;min-inline-size:0;text-align:center}
+.sb337-draw{display:grid;align-items:center;inline-size:100%;min-block-size:var(--high)}
+.sb337-gauge figcaption{display:grid;gap:4px;max-inline-size:46ch;font-size:15px;line-height:1.5;color:var(--rg-soft)}
+.sb337-gauge figcaption b{font-size:17px;font-weight:600;color:var(--rg-ink)}
+.sb337 .sr-only{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
+.sb337-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.sb337-side .rg29-svg{inline-size:min(230px,100%);block-size:auto}
+.sb337-gauge.is-wide{grid-column:1/-1}
+.sb337-doors{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;gap:0 28px;margin:0}
+.sb337-doors :is(a,button){display:inline-flex;align-items:center;min-block-size:44px;margin:0;padding:0 2px;border:0;background:none;cursor:pointer;font:600 16px/1 var(--s29-font-ui,inherit);color:var(--s29-accent-text);text-decoration:underline;text-decoration-color:var(--rg-gold);text-underline-offset:7px}
+.sb337-doors :is(a,button):focus-visible,.sb337-asked a:focus-visible{outline:2px solid var(--s29-focus-ring);outline-offset:1px}
+.sb337-asked{list-style:none;margin:0;padding:0;max-block-size:none;gap:4px 26px}
+.sb337-asked bdi{font-size:22px}
+.sb337-private{grid-column:1/-1;margin:0;text-align:center;font-size:15px;color:var(--rg-soft)}
+.sb337-band.is-three{grid-template-columns:repeat(3,minmax(0,1fr));align-items:end}
+@media (max-width:1000px){.sb337-band.is-three{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.sb337{gap:32px}.sb337-band{grid-template-columns:minmax(0,1fr);gap:24px}.sb337-side{gap:14px}.sb337-side .sb337-draw{min-block-size:170px}.sb337-side figcaption{font-size:14px}.sb337-side figcaption b{font-size:15px}}
+/* A band on its way keeps the height it will have (measured), in the order of the board. */
+.sb337-band.is-waiting{align-content:start}
+.sb337-band.is-waiting>:not(h2){grid-column:1/-1;justify-self:center}
+.sb337-band.is-waiting{min-block-size:480px}.sb337-band.is-waiting[data-waiting=rhythm]{min-block-size:556px}
+@media (max-width:1000px){.sb337-band.is-waiting{min-block-size:490px}.sb337-band.is-waiting[data-waiting=rhythm]{min-block-size:1194px}}
+@media (max-width:760px){.sb337-band.is-waiting{min-block-size:700px}.sb337-band.is-waiting[data-waiting=rhythm]{min-block-size:1232px}}

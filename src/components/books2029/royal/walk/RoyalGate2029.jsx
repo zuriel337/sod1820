@@ -50,7 +50,7 @@ export default function RoyalGate2029({ picture, at, alt, onBook, beside, bookOp
       {live && state !== "fault" && <Live {...{ light, stop, apart }} onStop={go} onTap={(slug) => { if (slug === "ahavat-torah") go(Math.max(4, stop)); else if (slug) onBook?.(slug); }} onReady={() => setState("ready")} onFault={() => setState("fault")} />}
       {state === "loading" && <div className="arg29-wait"><CanonicalProgress compact title="פותח את המעבר החי" /></div>}
     </div>
-    {!live ? <div className="arg29-say">{children}<div className="arg29-open"><button className={enter && "r29-btn is-primary"} type="button" onClick={() => { to(at, false); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V10Q5 3 12 3Q19 3 19 10V21M9 21V12Q9 9 12 9Q15 9 15 12V21" /></svg>{enter ? enter : "ללכת בתוך ההיכל"}</button></div>{beside}</div>
+    {!live ? <div className="arg29-say">{children}<div className="arg29-open"><button className={enter && "r29-btn is-primary"} type="button" onClick={() => { to(at, false); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V10Q5 3 12 3Q19 3 19 10V21M9 21V12Q9 9 12 9Q15 9 15 12V21" /></svg>{enter ? enter : "ללכת בתוך ההיכל"}</button>{beside}</div></div>
       : <div className="arg29-say arg29-walk">
         <h2 ref={words} tabIndex={-1} className="arb29-display">{here.title}</h2>
         <p aria-live="polite">{state === "fault" ? "הדפדפן הזה לא פתח תלת־ממד. המילים והדרך נשארות כאן." : here.text}</p>
@@ -63,7 +63,7 @@ export default function RoyalGate2029({ picture, at, alt, onBook, beside, bookOp
         <nav className="arg29-line" aria-label="תחנות המעבר"><button type="button" aria-label="לתחנה הקודמת" disabled={!stop} onClick={() => go(stop - 1)}><Turn back /></button>
           <ol>{PLACES.map(([name, n], i) => { const end = PLACES[i + 1]?.[1] ?? STOPS.length; return <li key={name} style={{ "--steps": end - n }}><button type="button" aria-current={place === i ? "step" : undefined} onClick={() => go(n)}><i aria-hidden="true">{Array.from({ length: end - n }, (_, k) => <u key={k} data-on={stop >= n + k || undefined} />)}</i>{name}</button></li>; })}</ol>
           <button type="button" aria-label="לתחנה הבאה" disabled={stop === STOPS.length - 1} onClick={() => go(stop + 1)}><Turn /></button></nav>
-        <button type="button" className="arg29-close" onClick={() => to(null, false)}>לצאת מן המעבר</button>{beside}
+        <div className="hall-beside"><button type="button" className="arg29-close" onClick={() => to(null, false)}>לצאת מן המעבר</button>{beside}</div>
       </div>}
   </section>;
 }

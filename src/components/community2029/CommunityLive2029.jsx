@@ -1,5 +1,6 @@
 import CommunityHistorySeal2029 from "./CommunityHistorySeal2029.jsx";
 import { communityShareOwnWords } from "../../lib/community/communityShareHandoff.js";
+import WaitingLine from "../WaitingLine.jsx";
 // «שתפו בקהילה» in the share window loads this through the composer file (ShareMore2029), so the draft code adds no file of its own.
 export { communityShareDraft } from "../../lib/community/communityShareHandoff.js";
 import { canonicalCommunityAuthorKey } from "../../lib/community/communityCanonicalIdentity2029.js";
@@ -13,15 +14,15 @@ import { fetchGuestUnreviewed, reviewGuestMessage } from "../../lib/community/co
 import { typingLabel } from "../../lib/community/communityTyping.js";
 import { useCommunityTyping2029 } from "./useCommunityTyping2029.js";
 import { PUBLIC_READING_PRODUCTION_ARTIFACT, PUBLIC_READING_RELEASE } from "../../lib/publicReadingRelease2029.js";
-import { communityActionsLocked, publicLaunchActionsLocked } from "../../lib/publicLaunch2029.js";
+import { actionAccess2029 } from "../../lib/actionAccess2029.js";
 import { appendCommunityAttachments, COMMUNITY_ATTACHMENT_ACCEPT, COMMUNITY_ATTACHMENT_MAX_FILES, uploadCommunityAttachment, validateCommunityAttachment } from "../../lib/community/communityAttachments.js";
 import { applySeo } from "../../lib/seo.js";
-import { COMMUNITY_CHAT_SEO_TITLE } from "../../lib/research/communityChatSeo2029.js";
+import { COMMUNITY_CHAT_SEO_DESCRIPTION, COMMUNITY_CHAT_SEO_TITLE } from "../../lib/research/communityChatSeo2029.js";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import { use2029Palette } from "../../lib/palette2029.js";
 import { attachCommunityPostLinks, COMMUNITY_ARCHIVE_TOTAL, COMMUNITY_PAGE_SIZE, COMMUNITY_SEARCH_MAX_LENGTH, COMMUNITY_SEARCH_MIN_LENGTH, VERIFIED_ARCHIVE_PROFILES, compareCommunityLikedRows, fetchCommunityArchivePage, fetchCommunityAuthorPage, fetchCommunityAuthorSummary, fetchCommunityReply, fetchCommunityReplies, fetchCommunityReplyCounts, fetchCommunityThread, fetchCommunityThreadTotals, fetchLinkedAccountProfiles, legacyLikeCount, normalizeCommunityThreadFocus, publishCommunityMessage, searchCommunityMessages } from "../../lib/community/communityArchive.js";
 import { captureCommunityScrollAnchor, focusCommunityReplyToggle, mergeCommunityRefreshRows, restoreCommunityScrollAnchor, startCommunityRefresh } from "../../lib/community/communityRefresh.js";
-import Sod2029Shell, { FrameState } from "../experience2029/Sod2029Shell.jsx";
+import Sod2029Shell, { FrameState, RoomTitle } from "../experience2029/Sod2029Shell.jsx";
 import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 import CommunityMessageContent, { MessageNumbersText } from "./CommunityMessageContent.jsx";
 import CommunityMessageImages2029 from "./CommunityMessageImages2029.jsx";
@@ -57,6 +58,7 @@ import ShareActions from "../ShareActions.jsx";
 import { ReplyIcon2029, QuoteIcon2029 } from "./CommunityActionIcons2029.jsx";
 import { communityMessageShareUrl } from "../../lib/community/communityMessageShare.js";
 import { publicSpeakerName } from "../../lib/publicIdentity.js";
+import useRoyalDialog2029 from "../../lib/useRoyalDialog2029.js";
 
 const sinceFormat = new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jerusalem" });
 const compactMessages = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(publicStats.messages);
@@ -114,10 +116,10 @@ function LiveAuthor({ row, accountProfiles, formatDate, linkAuthor = true, portr
 }
 
 export function LiveLike({ row, readOnly = false }) {
-  const { isAdmin } = useAuth();
+  const auth = useAuth();
   const chatMessage = row.origin === "openweb" || row.origin === "community_2029";
   const repeatable = PUBLIC_READING_PRODUCTION_ARTIFACT && chatMessage;
-  const actionsLocked = readOnly || (chatMessage ? communityActionsLocked(isAdmin) : publicLaunchActionsLocked(isAdmin));
+  const actionsLocked = readOnly || !actionAccess2029(chatMessage ? "community.react" : "content.react", auth).allowed;
   const reactions = row.reactions || {};
   const dislikes = Math.max(0, Number(reactions.dislikes) || 0)
     + Math.max(0, Number(reactions.community_dislikes) || 0)
@@ -163,7 +165,7 @@ function compactMessageText(body) {
 }
 
 function LiveMessage({ row: sourceRow, onReply, accountProfiles, showSource = false, formatDate, linkAuthor = true, portrait, historyAction = null, focused = false, messageActions, sharePath, instance = "", replyInPreview = false }) {
-  const actionsLocked = communityActionsLocked(useAuth().isAdmin);
+  const actionsLocked = !actionAccess2029("community.write", useAuth()).allowed;
   const guestReview = instance ? NO_GUEST_REVIEW : guestReviewHolder.current;
   const row = { ...sourceRow, ...messageActions?.patches[sourceRow.id] };
   const guestUnreviewed = guestReview.ids.has(sourceRow.id);
@@ -205,8 +207,8 @@ function LiveMessage({ row: sourceRow, onReply, accountProfiles, showSource = fa
   </article>;
   return <article id={instance + `message-${row.id}`} data-community-path={sharePath?.join(",")} data-community-created={row.createdAt} className={`sod29-community-thread${focused ? " is-focused" : ""}${guestUnreviewed ? " is-guest-unreviewed" : ""}`} data-guest-unreviewed={guestUnreviewed ? "true" : undefined} tabIndex={focused ? -1 : undefined}>
     {guestUnreviewed ? <div className="sod29-community-guest-review" role="group" aria-label="הודעת אורח שטרם נבדקה"><span>הודעת אורח · פורסמה ועדיין לא נבדקה</span>
-      <button type="button" className="sod29-community-text-action" onClick={() => guestReview.review(sourceRow.id, "approve")}>אישור</button>
-      <button type="button" className="sod29-community-text-action" onClick={() => guestReview.review(sourceRow.id, "hide")}>הסתרה</button></div> : null}
+      <button type="button" data-action-id="talk.approve" className="sod29-community-text-action" onClick={() => guestReview.review(sourceRow.id, "approve")}>אישור</button>
+      <button type="button" data-action-id="talk.hide" className="sod29-community-text-action" onClick={() => guestReview.review(sourceRow.id, "hide")}>הסתרה</button></div> : null}
     <div className="sod29-community-author"><LiveAuthor row={row} accountProfiles={accountProfiles} formatDate={formatDate} linkAuthor={linkAuthor} portrait={portrait} /></div>
     {row.postLink ? <p className="sod29-community-from-post"><Link to={row.postLink.href}>מתוך הפוסט: {row.postLink.title} ←</Link></p> : null}
     {row.editedAt ? <p className="sod29-community-edited">נערך · {bilingualDateLabel(row.editedAt) || "תאריך לא זמין"}</p> : null}
@@ -217,12 +219,12 @@ function LiveMessage({ row: sourceRow, onReply, accountProfiles, showSource = fa
         ? <div ref={messageBodyRef} className="sod29-community-body" dir="auto"><MessageNumbersText text={preview} /></div>
         : <CommunityMessageContent text={row.body} bodyRef={messageBodyRef} skipImages />}</div>
         <CommunityMessageImages2029 text={plainMessageText(row.body)} />
-        {preview && !focused ? <button ref={messageToggleRef} type="button" className="sod29-community-replies-toggle" aria-expanded={fullBody} aria-controls={messageContentId} onClick={() => { restoreMessageToggle.current = fullBody; setShowFullBody(!fullBody); }}>{fullBody ? "צמצום ההודעה" : "קריאת ההודעה המלאה"}</button> : null}</> : instance && row.media ? null : <p className="sod29-community-missing-parent">תוכן הודעת המקור אינו זמין; התגובות הציבוריות נשמרו בשרשור.</p>}
+        {preview && !focused ? <button ref={messageToggleRef} type="button" data-action-id="talk.expand" className="sod29-community-replies-toggle" aria-expanded={fullBody} aria-controls={messageContentId} onClick={() => { restoreMessageToggle.current = fullBody; setShowFullBody(!fullBody); }}>{fullBody ? "צמצום ההודעה" : "קריאת ההודעה המלאה"}</button> : null}</> : instance && row.media ? null : <p className="sod29-community-missing-parent">תוכן הודעת המקור אינו זמין; התגובות הציבוריות נשמרו בשרשור.</p>}
     {/* a message that carries its own picture or video (a source message: group, channel): shown whole, the same player the group stream uses */}
     {instance && row.media && mode !== "edit" ? <GroupSourceMedia item={{ media: row.media, sourceGroupLabel: row.sourceLabel }} /> : null}
     <div className="sod29-community-thread-actions">
-      {canReply ? <button type="button" className="sod29-community-action sod29-community-reply-action" onClick={() => onReply(row)}><ReplyIcon2029 /><span className="sod29-community-action-label">השב</span></button> : null}
-      {canReply && mode !== "edit" && row.body ? <button type="button" className="sod29-community-action" aria-label="ציטוט מההודעה" title="ציטוט מההודעה" onPointerDown={event => event.preventDefault()} onMouseDown={event => event.preventDefault()} onClick={() => {
+      {canReply ? <button type="button" data-action-id="talk.reply" className="sod29-community-action sod29-community-reply-action" onClick={() => onReply(row)}><ReplyIcon2029 /><span className="sod29-community-action-label">השב</span></button> : null}
+      {canReply && mode !== "edit" && row.body ? <button type="button" data-action-id="talk.quote" className="sod29-community-action" aria-label="ציטוט מההודעה" title="ציטוט מההודעה" onPointerDown={event => event.preventDefault()} onMouseDown={event => event.preventDefault()} onClick={() => {
         const quote = selectedMessageQuote(window.getSelection(), messageBodyRef.current);
         if (!quote) { setQuoteNotice("סמנו משפט בהודעה, עד 600 תווים, ואז לחצו על ציטוט."); return; }
         setQuoteNotice(""); onReply({ ...row, quote });
@@ -232,9 +234,9 @@ function LiveMessage({ row: sourceRow, onReply, accountProfiles, showSource = fa
       {historyAction}
       {showSource && target ? <Link to={target}>לתרומה המלאה ←</Link> : null}
       {canReply && !replyInPreview && shareUrl && mode !== "edit" ? <CommunityPersonalActions2029 key={`${row.id}:${messageActions?.principalKey || "guest"}`} row={row} rootId={sharePath[0]} href={new URL(shareUrl).pathname + new URL(shareUrl).search} /> : null}
-      {treeHints.toggle && (row.origin === "openweb" || row.origin === "community_2029") ? <button type="button" className="sod29-community-manage-action" data-tree-hint-toggle={inTree ? "remove" : "enter"} aria-pressed={inTree} onClick={() => treeHints.toggle(sourceRow.id, inTree ? "remove" : "enter")}>{inTree ? "הוצאה מהעץ" : "הכנסה לעץ"}</button> : null}
-      {permissions?.state === "ready" && permissions.canEdit && mode !== "edit" ? <button type="button" ref={editButton} className="sod29-community-manage-action" onClick={() => open("edit")}>עריכה</button> : null}
-      {permissions?.state === "ready" && permissions.canDelete && !mode ? <button type="button" className="sod29-community-manage-action" onClick={() => open("delete")}>מחיקה</button> : null}
+      {treeHints.toggle && (row.origin === "openweb" || row.origin === "community_2029") ? <button type="button" data-action-id="talk.tree" className="sod29-community-manage-action" data-tree-hint-toggle={inTree ? "remove" : "enter"} aria-pressed={inTree} onClick={() => treeHints.toggle(sourceRow.id, inTree ? "remove" : "enter")}>{inTree ? "הוצאה מהעץ" : "הכנסה לעץ"}</button> : null}
+      {permissions?.state === "ready" && permissions.canEdit && mode !== "edit" ? <button type="button" data-action-id="talk.edit" ref={editButton} className="sod29-community-manage-action" onClick={() => open("edit")}>עריכה</button> : null}
+      {permissions?.state === "ready" && permissions.canDelete && !mode ? <button type="button" data-action-id="talk.delete" className="sod29-community-manage-action" onClick={() => open("delete")}>מחיקה</button> : null}
     </div>
     <div className="sod29-community-reply-slot" data-reply-slot={row.id} />
     {moderationItem ? <Suspense fallback={null}><GuestMessageModeration2029 item={moderationItem} unreviewed={guestUnreviewed} onChanged={guestModeration.changed} /></Suspense> : null}
@@ -253,7 +255,7 @@ function ReplyToggle({ buttonRef, count, expanded, childrenId, loading, onClick,
   const summary = count == null ? "תגובות" : count === 1 ? "תגובה אחת" : `${count.toLocaleString("he-IL")} תגובות`;
   const update = newReplies === 1 ? "תגובה חדשה" : newReplies > 1 ? `${newReplies.toLocaleString("he-IL")} תגובות חדשות`
     : resurfaced ? "השרשור התעדכן" : "";
-  return <button ref={buttonRef} type="button" className="sod29-community-replies-toggle" aria-expanded={expanded}
+  return <button ref={buttonRef} type="button" data-action-id="talk.replies" className="sod29-community-replies-toggle" aria-expanded={expanded}
     aria-controls={childrenId} aria-label={update ? `${summary}, ${update}` : summary} disabled={!expanded && loading} onClick={onClick}>
     {summary} <span aria-hidden="true">{expanded ? "▴" : "▾"}</span>
     {update ? <span className="sod29-community-reply-indicator" aria-hidden="true">●</span> : null}
@@ -280,6 +282,9 @@ export function LiveThread({ row, instance = "", onReply, accountProfiles, reply
   const knownCount = replyCounts[row.id];
   const count = replyTotal ?? knownCount;
   const visibleCount = ancestors.length === 0 && threadTotal != null ? Math.max(count ?? 0, threadTotal - 1) : count;
+  // The two-reply preview asks by itself, also for a message that turns out to have no replies: a waiting row there would open and close again,
+  // and move everything the reader has below it. It waits in the open only where replies are known, or where the reader asked.
+  const waitingForReplies = loadingReplies && !replies.length && (!rootPreview || visibleCount > 0);
   const canExpand = visibleCount > 0 || replies.length > 0 || newReplies?.count > 0;
   const childrenId = instance + `community-replies-${row.id}`;
 
@@ -381,9 +386,9 @@ export function LiveThread({ row, instance = "", onReply, accountProfiles, reply
       <ReplyToggle buttonRef={replyToggleRef} count={visibleCount} expanded={expanded} childrenId={childrenId}
         loading={loadingReplies} onClick={toggleReplies} newReplies={newReplies?.count} resurfaced={resurfaced} />
     </div> : null}
-    <div id={childrenId} className="sod29-community-replies" role="group" aria-label={`תגובות להודעה של ${row.authorName}`} hidden={!expanded || !replies.length && !replyError && !loadingReplies}>
+    <div id={childrenId} className="sod29-community-replies" role="group" aria-label={`תגובות להודעה של ${row.authorName}`} hidden={!expanded || !replies.length && !replyError && !waitingForReplies}>
       {replyError ? <p role="alert">{replyError} <button type="button" onClick={() => focusChildId ? setFocusAttempt(value => value + 1) : loadReplies(nextReplyOffset)}>ניסיון נוסף</button></p> : null}
-      {loadingReplies && !replies.length ? <p role="status">טוען תגובות…</p> : null}
+      {waitingForReplies ? <WaitingLine>טוען תגובות…</WaitingLine> : null}
       {expanded && replies.map((reply) => <LiveThread instance={instance} key={reply.id} row={reply} onReply={onReply} accountProfiles={accountProfiles} replyCounts={replyCounts} onRepliesLoaded={onRepliesLoaded} refreshToken={refreshToken} ancestors={[...ancestors, row.id]} focusPath={focusPath} messageActions={messageActions} onReplyCountKnown={onReplyCountKnown} />)}
       {expanded && !focusChildId && replyTotal != null && nextReplyOffset < replyTotal ? <button type="button" className="sod29-community-more-replies" disabled={loadingReplies} onClick={() => loadReplies(nextReplyOffset)}>{loadingReplies ? "טוען…" : replyTotal - nextReplyOffset === 1 ? "תגובה נוספת אחת" : `עוד ${replyTotal - nextReplyOffset} תגובות`}</button> : null}
     </div>
@@ -450,7 +455,7 @@ export function PublicCommunityActivity2029({ portrait, renderHistoryAction, row
       {fullHref ? <Link className="sod29-community-secondary" to={fullHref}>לעמוד הכותב המלא בקהילה ←</Link> : null}
     </div> : null}
     {error ? <p role="alert">{error}{onRetry ? <> <button type="button" onClick={onRetry}>ניסיון נוסף</button></> : null}</p> : null}
-    {loading && !rows.length ? <p className="sod29-community-end" role="status">טוען הודעות…</p> : null}
+    {loading && !rows.length ? <WaitingLine className="sod29-community-end">טוען הודעות…</WaitingLine> : null}
     {messageActions.principalKey && messageActions.state === "unavailable" ? <p role="status">אפשרויות העריכה אינן זמינות כרגע. <button type="button" className="sod29-community-secondary" onClick={messageActions.retry}>ניסיון נוסף</button></p> : null}
     <div className="sod29-community-feed">{rows.map((row) => <LiveMessage key={row.id} row={row} historyAction={renderHistoryAction?.(row)} accountProfiles={NO_ACCOUNT_PROFILES} showSource onReply={onReply} formatDate={formatActivityDate} linkAuthor={false} portrait={row.matchesProfile ? portrait : null} messageActions={messageActions} />)}</div>
     {!loading && !error && !rows.length ? <p className="sod29-community-end">אין הודעות ציבוריות משויכות.</p> : null}
@@ -467,7 +472,7 @@ function rememberTreePins(seen) { try { if (seen) globalThis.localStorage?.setIt
 export default function CommunityLive2029({ statistics, leadingContent = null, trailingContent = null, canonicalPath = "/community/chat" }) {
   const palette = use2029Palette();
   const { user, profile, isAdmin, canModerateGuests, loading: authLoading, verified: authVerified } = useAuth();
-  const actionsLocked = communityActionsLocked(isAdmin);
+  const actionsLocked = !actionAccess2029("community.write", { user, isAdmin, loading: authLoading, verified: authVerified }).allowed;
   const location = useLocation(), navigate = useNavigate();
   const [params] = useSearchParams();
   const readingLocation = useRef({ params, hash: location.hash });
@@ -658,7 +663,7 @@ export default function CommunityLive2029({ statistics, leadingContent = null, t
   // Only real keystrokes count as typing: a draft restored from the device must not announce anyone.
   const onDraftChange = value => { setDraft(value); if (typeof value === "string" && plainMessageText(value).trim()) notifyTyping(user ? profile?.display_name || profile?.username || null : null); };
   const attachmentRef = useRef(null);
-  const cardCloseRef = useRef(null);
+  const cardRef = useRef(null);
   const streamRequestRef = useRef(0);
   const feedReadRef = useRef(null);
   const feedStateRef = useRef(null);
@@ -804,7 +809,7 @@ export default function CommunityLive2029({ statistics, leadingContent = null, t
   }, [fetchSort, memberId, claimId, cardId, hasThreadRequest, loadThreadTotals]);
   // Same title and description the server sends, so the tab and what a crawler renders match. The bare page was indexed and
   // brings search traffic, so it stays indexable; any query string (thread, member, search...) is a variant and stays out.
-  useEffect(() => { applySeo({ fullTitle: COMMUNITY_CHAT_SEO_TITLE, title: "צ'אט הקהילה", description: "שיחות, שאלות וגילויים בקהילת SOD1820.", path: canonicalPath, noindex: location.search !== "" }); }, [canonicalPath, location.search]);
+  useEffect(() => { applySeo({ fullTitle: COMMUNITY_CHAT_SEO_TITLE, title: "צ'אט הקהילה", description: COMMUNITY_CHAT_SEO_DESCRIPTION, path: canonicalPath, noindex: location.search !== "" }); }, [canonicalPath, location.search]);
   // Corpus-wide search: from two characters the query goes to the server, which
   // searches every public message and reply (not only the loaded pages). If the
   // server function is unavailable the page falls back to filtering what is loaded.
@@ -918,14 +923,6 @@ export default function CommunityLive2029({ statistics, leadingContent = null, t
     return () => { active = false; };
   }, [cardId, writer, writerCardRevision]);
 
-  useEffect(() => {
-    if (!cardId) return;
-    cardCloseRef.current?.focus({ preventScroll: true });
-    const onKeyDown = (event) => { if (event.key === "Escape") closeCard(); };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [cardId]);
-
   const searchScopeNote = serverSearchActive
     ? search.status === "loading" ? "מחפש בכל השיחות והתגובות…"
       : search.status === "error" ? "החיפוש אינו זמין כרגע. אפשר לנסות שוב בעוד רגע."
@@ -959,6 +956,7 @@ export default function CommunityLive2029({ statistics, leadingContent = null, t
     return next;
   });
   const closeCard = () => setParams((current) => { const next = new URLSearchParams(current); next.delete("memberCard"); return next; });
+  useRoyalDialog2029(cardRef, { open: Boolean(cardId), onClose: closeCard });
   const writerHref = () => {
     const back = new URLSearchParams(params); back.delete("memberCard"); back.delete("member");
     const query = back.toString();
@@ -1097,7 +1095,7 @@ export default function CommunityLive2029({ statistics, leadingContent = null, t
       {claimId ? actionsLocked ? <FrameState kind="empty" title="קישור החשבון הישן עדיין אינו זמין"><p>ההודעות הציבוריות נשמרו לקריאה. קישור חשבונות דורש את פעולות החשבון הקיימות ואינו פעיל בגרסה זו.</p><Link to={threadReturnHref}>חזרה לשיחות</Link></FrameState> : <LegacyAccountClaim key={claimId} contributorId={claimId} palette={palette} /> : null}
       {!memberId && !claimId ? <header className="sod29-community-intro sod29-page-intro" data-intro-variant="compact">
         <span className="sod29-community-intro-emblem" aria-hidden="true"><NavigationIcon2029 name="community" size={36} /></span>
-        <h1>צ'אט הקהילה</h1>
+        <RoomTitle help="community"><h1>צ'אט הקהילה</h1></RoomTitle>
         <p>שיחות, שאלות וגילויים, פתוח לכולם.</p>
         <span className="sod29-community-intro-rule" aria-hidden="true" />
         {!hasThreadRequest ? summary : null}
@@ -1130,14 +1128,14 @@ export default function CommunityLive2029({ statistics, leadingContent = null, t
             {compactComposer ? <Link className="sod29-community-compose-avatar" to={user ? writerPersonalHref("profile", { returnTo: communityAccountReturnHref(window.location) }) : `/login?returnTo=${encodeURIComponent(communityAccountReturnHref(window.location))}`} aria-label={user ? "הפרופיל שלי" : "התחברות"} title={user ? "החלפת תמונת הפרופיל שלי" : "התחברות"}><UserBadge avatarOnly colorfulFallback online={Boolean(user?.id) && onlinePresenceHolder.current.has(user.id)} fallbackSeed={user?.id ? `user:${user.id}` : "guest"} name={composerProfile?.display_name || composerProfile?.username || undefined} avatarUrl={composerProfile?.avatar_url} />{user ? <span className="sod29-community-avatar-camera" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M8 5l1-2h6l1 2h4a2 2 0 0 1 2 2v12H2V7a2 2 0 0 1 2-2z"/><circle cx="12" cy="12" r="4"/></svg></span> : null}</Link> : null}
             <div className={compactComposer ? "sod29-community-compose-input" : undefined}>
               <CommunityRichText2029 inputRef={composerRef} id="community-live-draft" value={draft} onChange={onDraftChange} expanded={composerOpen} disabled={sending || authLoading || Boolean(user && !authVerified)} onFocus={() => setComposerExpanded(true)} onKeyDown={event => { if (event.key === "Escape" && !draft && !attachments.length && !replyTo) { setComposerExpanded(false); composerRef.current?.blur(); } }} placeholder={compactComposer ? "הוסף תגובה…" : "כתבו משהו לקהילה…"} />
-              {compactComposer ? <button type="button" className="sod29-community-compose-attach" aria-label="צירוף קובץ או סרטון" title="צירוף קובץ או סרטון" aria-describedby={user ? "community-attachment-limits" : undefined} disabled={sending || attachments.length >= COMMUNITY_ATTACHMENT_MAX_FILES} onClick={clickAttach}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m21 11-8.5 8.5a6 6 0 0 1-8.5-8.5L14 1a4 4 0 0 1 5.7 5.7L9.5 16.9a2 2 0 0 1-2.8-2.8L16 4.8" /></svg></button> : null}
+              {compactComposer ? <button type="button" data-action-id="talk.attach" className="sod29-community-compose-attach" aria-label="צירוף קובץ או סרטון" title="צירוף קובץ או סרטון" aria-describedby={user ? "community-attachment-limits" : undefined} disabled={sending || attachments.length >= COMMUNITY_ATTACHMENT_MAX_FILES} onClick={clickAttach}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m21 11-8.5 8.5a6 6 0 0 1-8.5-8.5L14 1a4 4 0 0 1 5.7 5.7L9.5 16.9a2 2 0 0 1-2.8-2.8L16 4.8" /></svg></button> : null}
             </div>
           </div>
           <p className="sod29-community-typing" role="status" aria-live="polite" data-typing={typingLabel(typingPeople) ? "true" : "false"}>{typingLabel(typingPeople)}</p>
           <CommunityMessageContent text={draft} previewsOnly />
           {compactComposer && user ? <span id="community-attachment-limits" className="sod29-community-sr-only">עד 3 קבצים · תמונה עד 8MB · סרטון עד 50MB · גלויים לציבור</span> : null}
           <input ref={attachmentRef} type="file" multiple accept={COMMUNITY_ATTACHMENT_ACCEPT} onChange={pickAttachments} hidden />
-          {!compactComposer ? <div className="sod29-community-attachment-toolbar"><button type="button" className="sod29-community-text-action" disabled={sending || attachments.length >= COMMUNITY_ATTACHMENT_MAX_FILES} onClick={clickAttach}>📎 צירוף קובץ או סרטון</button><small>עד 3 קבצים · סרטון עד 50MB, קובץ אחר עד 8MB · גלויים לציבור</small></div> : null}
+          {!compactComposer ? <div className="sod29-community-attachment-toolbar"><button type="button" data-action-id="talk.attach" className="sod29-community-text-action" disabled={sending || attachments.length >= COMMUNITY_ATTACHMENT_MAX_FILES} onClick={clickAttach}>📎 צירוף קובץ או סרטון</button><small>עד 3 קבצים · סרטון עד 50MB, קובץ אחר עד 8MB · גלויים לציבור</small></div> : null}
           {attachments.length ? <ul className="sod29-community-attachment-list">{attachments.map((item, index) => <DraftAttachment key={`${item.file.name}-${index}`} item={item} disabled={sending} onRemove={() => { draftCache.setHasFiles(attachments.length > 1); setAttachments((current) => current.filter((_, itemIndex) => itemIndex !== index)); }} />)}</ul> : null}
           {attachmentError ? <p className="sod29-community-status" role="alert">{attachmentError}</p> : null}
           {guestAttachHint && !user ? <p className="sod29-community-status" role="status" data-guest-attach-hint="true">צירוף תמונות וקבצים זמין לחברי הקהילה. <Link to={`/login?returnTo=${encodeURIComponent(communityAccountReturnHref(window.location))}`}>נרשמים בשנייה ←</Link></p> : null}
@@ -1145,13 +1143,13 @@ export default function CommunityLive2029({ statistics, leadingContent = null, t
           {/* «שתפו בקהילה» (v8 §2): a link to the site needs the person's own words before it is published. */}
           {draft && !communityShareOwnWords(draft) ? <p className="sod29-community-own-words" role="status">כתבו כמה מילים משלכם (מחשבה, שאלה או הסבר) לצד הקישור, ואז אפשר לפרסם.</p> : null}
           {!compactComposer || composerOpen ? <div className="sod29-community-composer-bottom"><small>{plainMessageText(draft).length}/1500</small><div className="sod29-community-composer-actions" data-guest={guestMustJoin ? "true" : undefined}>
-            <button type="button" className={guestMustJoin ? "sod29-community-join-link" : "sod29-community-primary"} disabled={(!plainMessageText(draft).trim() && (guestMustJoin || !attachments.length)) || !communityShareOwnWords(draft) || sending || authLoading || (!guestMustJoin && !authVerified) || replyTo?.draftRestoring || replyTo?.draftUnavailable} data-guest-join={guestMustJoin ? "true" : undefined} onClick={submit}>{sending ? "שולח…" : guestMustJoin ? "להירשם ולפרסם בשמי ←" : "פרסום"}</button>
+            <button type="button" data-action-id="talk.send" className={guestMustJoin ? "sod29-community-join-link" : "sod29-community-primary"} disabled={(!plainMessageText(draft).trim() && (guestMustJoin || !attachments.length)) || !communityShareOwnWords(draft) || sending || authLoading || (!guestMustJoin && !authVerified) || replyTo?.draftRestoring || replyTo?.draftUnavailable} data-guest-join={guestMustJoin ? "true" : undefined} onClick={submit}>{sending ? "שולח…" : guestMustJoin ? "להירשם ולפרסם בשמי ←" : "פרסום"}</button>
           </div></div> : null}
           {(draft.length > 0 || replyTo || draftCache.reattach) && draftCache.status !== "idle" ? <div className="sod29-community-draft-state" data-draft-state={draftCache.status} role="status">
             <span>{draftCache.status === "unavailable" ? "לא ניתן לשמור את הטיוטה במכשיר הזה כרגע." : draftCache.reattach ? "טיוטת הטקסט שוחזרה. יש לצרף קבצים מחדש." : draftCache.status === "restored" ? "הטיוטה שוחזרה מהמכשיר הזה" : "טיוטה נשמרה במכשיר הזה"}</span>
-            <button type="button" className="sod29-community-text-action" disabled={sending} onClick={() => { draftCache.clear(); setAttachments([]); setComposerExpanded(false); }}>מחיקת טיוטה</button>
+            <button type="button" data-action-id="talk.discard" className="sod29-community-text-action" disabled={sending} onClick={() => { draftCache.clear(); setAttachments([]); setComposerExpanded(false); }}>מחיקת טיוטה</button>
           </div> : null}
-          {replyTo?.draftRestoring ? <p className="sod29-community-status" role="status">בודק את ההודעה שאליה עונים…</p> : null}
+          {replyTo?.draftRestoring ? <WaitingLine className="sod29-community-status">בודק את ההודעה שאליה עונים…</WaitingLine> : null}
           {replyTo?.draftUnavailable ? <p className="sod29-community-status" role="alert">לא ניתן לפתוח את ההודעה שאליה עונים. אפשר לנסות שוב או לבטל את התשובה. <button type="button" className="sod29-community-text-action" onClick={draftCache.retryReply}>ניסיון נוסף</button></p> : null}
           {notice ? <p className="sod29-community-status" role="status">{notice}</p> : null}
           {guestMustJoin && joinOpen ? <div className="sod29-community-guest-join" id="community-guest-join"><p role="status">ההודעה שלכם שמורה. נרשמים בשנייה והיא מתפרסמת מיד.</p><AccountEntry2029 inline returnHref={communityAccountReturnHref(window.location)} /></div> : null}
@@ -1161,7 +1159,7 @@ export default function CommunityLive2029({ statistics, leadingContent = null, t
             <Link className="sod29-community-secondary" to={threadReturnHref}>{personalThreadReturn ? "חזרה להודעות שלי" : "חזרה לקהילה"}</Link>
             {threadFocus?.replyId ? <Link className="sod29-community-secondary" to={fullThreadHref}>לשרשור המלא</Link> : null}
           </div></header>
-          {focusedThreadState === "loading" ? <p role="status">טוען את השיחה…</p> : null}
+          {focusedThreadState === "loading" ? <WaitingLine>טוען את השיחה…</WaitingLine> : null}
           {focusedThreadState === "error" ? <FrameState kind="error" title="טעינת השיחה נכשלה"><p>לא הצלחנו לפתוח את השיחה כרגע.</p></FrameState> : null}
           {focusedThreadState === "not_found" ? <FrameState kind="empty" title="השיחה אינה זמינה"><p>ייתכן שהשיחה אינה ציבורית או שהוסרה.</p></FrameState> : null}
           {focusedThread && threadFocus && focusedThread.id === threadFocus.threadId ? <LiveThread key={`${focusedThread.id}:${threadFocus.path.join(",")}`} row={focusedThread} accountProfiles={visibleAccountProfiles} onReply={actionsLocked ? undefined : startReply} replyCounts={replyCounts} onRepliesLoaded={onRepliesLoaded} refreshToken={threadRefresh} focusPath={threadFocus.path} messageActions={messageActions} newReplies={reading.updates[focusedThread.id]} threadTotal={threadTotals[focusedThread.id]} onReplyCountKnown={onReplyCountKnown} /> : null}
@@ -1189,7 +1187,7 @@ export default function CommunityLive2029({ statistics, leadingContent = null, t
           {error ? <FrameState kind="error" title="טעינת השיחות נכשלה"><p>{error}</p><button type="button" className="sod29-community-secondary" onClick={() => loadPage(0, true)}>ניסיון נוסף</button></FrameState> : null}
           {serverSearchActive ? <>
             {search.status === "error" ? <FrameState kind="error" title="החיפוש נכשל"><p>לא הצלחנו לחפש כרגע.</p><button type="button" className="sod29-community-secondary" onClick={() => setSearchRetry(count => count + 1)}>ניסיון נוסף</button></FrameState> : null}
-            {search.status === "loading" ? <p className="sod29-community-end" role="status">מחפש…</p> : null}
+            {search.status === "loading" ? <WaitingLine className="sod29-community-end">מחפש…</WaitingLine> : null}
             {search.status === "ready" && !search.rows.length ? <FrameState kind="empty" title="לא נמצאו התאמות לחיפוש"><p>חיפשנו בכל השיחות והתגובות בארכיון.</p><button type="button" className="sod29-community-secondary" onClick={() => setQuery("")}>ניקוי החיפוש</button></FrameState> : null}
             <div className="sod29-community-feed sod29-community-search-results">{search.rows.map(row => <SearchHit key={row.id} row={row} accountProfiles={visibleAccountProfiles} onReply={actionsLocked ? undefined : startReply} messageActions={messageActions} replyCounts={replyCounts} onRepliesLoaded={onRepliesLoaded} refreshToken={threadRefresh} onReplyCountKnown={onReplyCountKnown} />)}</div>
             {searchMoreAvailable ? <button className="sod29-community-load" type="button" disabled={search.loadingMore} onClick={loadMoreSearch}>{search.loadingMore ? "טוען…" : "עוד תוצאות"} <span aria-hidden="true">↓</span></button> : null}
@@ -1205,15 +1203,15 @@ export default function CommunityLive2029({ statistics, leadingContent = null, t
         <a href="#legacy-chat">לצ׳אט הישן ↓</a>
       </footer> : null}
       {cardId ? <div className="sod29-community-card-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closeCard(); }}>
-        <section className="sod29-community-card" role="dialog" aria-modal="true" aria-label={`הודעות של ${memberName}`}>
-          <button ref={cardCloseRef} type="button" className="sod29-community-card-close" onClick={closeCard} aria-label="סגירת כרטיס הכותב">×</button>
+        <section ref={cardRef} tabIndex={-1} className="sod29-community-card" role="dialog" aria-modal="true" aria-label={`הודעות של ${memberName}`}>
+          <button type="button" className="sod29-community-card-close" onClick={closeCard} aria-label="סגירת כרטיס הכותב">×</button>
           <button type="button" className="sod29-community-card-full" onClick={openFullProfile}>כל ההודעות בקהילה ←</button>
           <header className="sod29-community-card-header"><span className="sod29-community-card-avatar-edit"><UserBadge avatarOnly colorfulFallback fallbackSeed={cardId} name={memberName} avatarUrl={publicWriterCard ? publicWriterCard.avatar : linkedAccountId ? linkedAccount?.avatar_url : profileRows[0]?.avatarUrl} fallbackImage={publicWriterCard || linkedAccountId ? null : historicalCommunityAvatar(profileRows[0])} avatarClassName="sod29-community-avatar" />{!actionsLocked ? <QuickProfileAvatar2029 view={{ communityAuthorKey: cardId, canonicalHref: canonicalPath }} onSaved={() => setWriterCardRevision(value => value + 1)} /> : null}</span><h2>{memberName}</h2><CommunityHistorySeal2029 authorKey={selectedAuthorId} />{writer?.isWriter ? <span className="sod29-community-writer-chip">כותב</span> : null}{baseline?.handle ? <p dir="ltr">@{baseline.handle}</p> : null}{profileSummary.firstAt ? <p>הודעה מתועדת בצ׳אט מאז {sinceFormat.format(new Date(profileSummary.firstAt))}</p> : null}{profileSummary.archiveLikes != null ? <strong>👍 {profileSummary.archiveLikes.toLocaleString("he-IL")} לייקים בהודעות</strong> : baseline?.likesLabel ? <strong>👍 התקבלו {baseline.likesLabel} לייקים</strong> : null}</header>
           {writerActivity ? <div className="sod29-community-card-section"><h3>פעילות באתר</h3><span>{writerActivity}</span></div> : null}
           {publicWriterCard?.firstPublicationAt ? <p className="sod29-community-card-note">פרסום מתועד באתר מאז <time dateTime={publicWriterCard.firstPublicationAt}>{sinceFormat.format(new Date(publicWriterCard.firstPublicationAt))}</time></p> : null}
           {baseline?.isPrivate ? <p className="sod29-community-card-note">פרטי הפרופיל פרטיים; ההודעות שכבר פורסמו ציבוריות.</p> : null}
           <div className="sod29-community-card-section"><h3>ההודעות של {memberName}</h3>{!profileLoading && !profileError && Number.isSafeInteger(profileCount) ? <span>{profileCount.toLocaleString("he-IL")} הודעות</span> : null}</div>
-          {profileLoading ? <p className="sod29-community-card-note" role="status">טוען הודעות…</p> : null}
+          {profileLoading ? <WaitingLine className="sod29-community-card-note">טוען הודעות…</WaitingLine> : null}
           {profileError ? <p className="sod29-community-card-note" role="alert">{profileError}</p> : null}
           <div className="sod29-community-card-messages">{profileRows.slice(0, 4).map((row) => <article key={row.id}><div className="sod29-community-card-meta"><span>{row.origin === "openweb" ? `הצ׳אט הוותיק · ${row.authorName}` : "הקהילה"}</span><CommunityMessageTime2029 value={row.createdAt} /></div><p dir="auto">{plainMessageText(row.body)}</p><div>{legacyLikeCount(row.reactions) > 0 ? <span>👍 {legacyLikeCount(row.reactions)}</span> : null}{row.parentId ? <span>תגובה בצ׳אט</span> : null}</div></article>)}</div>
           {!profileLoading && !profileRows.length && !profileError ? <p className="sod29-community-card-note">אין הודעות ציבוריות לכותב זה.</p> : null}

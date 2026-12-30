@@ -1,3 +1,4 @@
+import { LOCAL_ONLY } from './helpers/localNetworkOnly.mjs';
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
@@ -89,7 +90,7 @@ test("actual Life Journey page returns to canonical World and Post via Router st
   try {
     await server.listen();
     const origin = `http://127.0.0.1:${server.httpServer.address().port}`;
-    browser = await playwright.chromium.launch({ headless: true, executablePath, args: ["--no-sandbox"] });
+    browser = await playwright.chromium.launch({ ...LOCAL_ONLY, headless: true, executablePath, args: ["--no-sandbox"] });
     const page = await browser.newPage({ viewport: { width: 320, height: 800 } });
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
@@ -137,7 +138,7 @@ test("the fixed hints entry opens the same private tree without model calls at 3
   try {
     await server.listen();
     const origin = `http://127.0.0.1:${server.httpServer.address().port}`;
-    browser = await playwright.chromium.launch({ headless: true, executablePath, args: ["--no-sandbox"] });
+    browser = await playwright.chromium.launch({ ...LOCAL_ONLY, headless: true, executablePath, args: ["--no-sandbox"] });
     const page = await browser.newPage({ viewport: { width: 320, height: 800 } });
     await page.addInitScript(() => {
       localStorage.setItem("life-journey-ledger-fixture:owner", JSON.stringify({

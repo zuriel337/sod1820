@@ -4,18 +4,23 @@ import { resolveThumb, isVideoUrl } from "./thumbResolve.js"; // Thumbnail Valid
 
 // כתובת האתר הקנונית (דומיין המותג). לשנות כאן אם הדומיין משתנה.
 export const SITE_URL = "https://sod1820.co.il";
-export const SITE_NAME = "SOD1820";
+// ZURIEL 28.12.2026: the full official name is SITE_BRAND, written the same everywhere the site names itself. SITE_NAME is its short form, at the end of a page title.
+export const SITE_NAME = "סוד 1820";
+export const SITE_BRAND = "סוד 1820 כי לה׳ המלוכה";
 // Approved homepage identity, projected by the existing client and OG owners. Wording: ZURIEL 21.11.2026 (#1470), verbatim
-// (geresh ׳ and gershayim ״ as in the issue); the title carries the brand name "סוד 1820" by ZURIEL 8.12.2026 (journal e7222bcd). The home document's readable words are in homePublicWords2029.js (server only).
+// (geresh ׳ and gershayim ״ as in the issue); the title opens with the full official name (ZURIEL 28.12.2026; before it e7222bcd). The home document's readable words are in homePublicWords2029.js (server only).
 export const PUBLIC_HOME_SEO = Object.freeze({
-  fullTitle: "כי לה׳ המלוכה — סוד 1820 | רמזי הגאולה, גימטריה וצפנים בתורה",
+  fullTitle: `${SITE_BRAND} | רמזי הגאולה, גימטריה וצפנים בתורה`,
   description: "סוד 1820 — תיעוד אירועים ורמזי הגאולה דרך מספרים, מילים ופסוקים. גלו את מפת המציאות, חקרו במחשבון הגימטריה ובצופן התנ״כי, ועיינו במקורות ובמחקרים.",
   path: "/",
 });
 export const DEFAULT_DESC =
-  "אתר כי לה' המלוכה – רמזי הגאולה הגדול בעולם. 14 שנות מחקר, תוכנת דילוגי אותיות, מחשבון גימטריה, עץ המספרים, מאגר חי של צפנים, גילויים ותובנות וכלים לקריאת המציאות בשפת המספרים.";
+  "סוד 1820 כי לה׳ המלוכה – רמזי הגאולה הגדול בעולם. 14 שנות מחקר, תוכנת דילוגי אותיות, מחשבון גימטריה, עץ המספרים, מאגר חי של צפנים, גילויים ותובנות וכלים לקריאת המציאות בשפת המספרים.";
 // תמונת ברירת מחדל לשיתוף — PNG (לא SVG: רשתות חברתיות וגוגל לא מציגות SVG).
 export const DEFAULT_IMAGE = SITE_URL + "/logo.png";
+// Who publishes, in structured data: the full official name, as in the server document (api/og.js).
+const PUBLISHER = { "@type": "Organization", name: SITE_BRAND, logo: { "@type": "ImageObject", url: DEFAULT_IMAGE } };
+const WEBSITE = { "@type": "WebSite", name: SITE_BRAND, url: SITE_URL };
 
 // ניקוי טקסט לתיאור מטא: הסרת HTML/בוילרפלייט, קיצור לגבול מילה (~160 תווים).
 export function cleanDescription(raw = "", max = 160) {
@@ -73,11 +78,14 @@ function upsertLink(rel, href) {
  * @param {string[]} [o.tags]        תגיות — למאמרים (article:tag)
  * @param {string} [o.section]       קטגוריה ראשית — למאמרים (article:section)
  */
-// The site name is added once, here, for every page: a caller that already ends its title with it ("העולם · SOD1820", "ספר · SOD1820") must not get it twice.
+// The site name is added once, here, for every page. A title that already ends with it, in any written form ("העולם · SOD1820", "שיר — סוד1820"),
+// is brought to the one short name and never gets it twice. A title that opens with the full official name (the home page) stays as it is.
+const NAME_AT_END = /(?:(?:^|\s*[·|—–]\s*|\s+-\s+)(?:SOD ?1820|סוד ?1820(?: כי לה[׳'] המלוכה)?))+$/i;
 export function composeSeoTitle(title) {
   const text = String(title ?? "").trim();
-  if (!text) return SITE_NAME;
-  return text === SITE_NAME || text.endsWith(` · ${SITE_NAME}`) ? text : `${text} · ${SITE_NAME}`;
+  if (text.startsWith(SITE_BRAND)) return text;
+  const own = text.replace(NAME_AT_END, "");
+  return own ? `${own} · ${SITE_NAME}` : SITE_NAME;
 }
 export function applySeo(o = {}) {
   if (typeof document === "undefined") return;
@@ -105,7 +113,7 @@ export function applySeo(o = {}) {
     : o.noindex ? (o.follow === true ? "noindex, follow" : "noindex, nofollow") : "index, follow, max-image-preview:large");
   upsertLink("canonical", canonical);
 
-  upsertMeta("property", "og:site_name", SITE_NAME);
+  upsertMeta("property", "og:site_name", SITE_BRAND);
   upsertMeta("property", "og:locale", "he_IL");
   upsertMeta("property", "og:type", type);
   upsertMeta("property", "og:title", title);
@@ -145,10 +153,7 @@ export function applySeo(o = {}) {
       datePublished: o.publishedTime || undefined,
       dateModified: o.modifiedTime || o.publishedTime || undefined,
       author: { "@type": o.author ? "Person" : "Organization", name: o.author || SITE_NAME },
-      publisher: {
-        "@type": "Organization", name: SITE_NAME,
-        logo: { "@type": "ImageObject", url: SITE_URL + "/logo.png" },
-      },
+      publisher: PUBLISHER,
       mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
       inLanguage: "he-IL",
     });
@@ -182,7 +187,7 @@ export function setEntityJsonLd({ term, value, isNumber, path, description, imag
       name: isNumber ? `${value} — דף המספר · ${SITE_NAME}` : `${term} · ${value} — דף הביטוי · ${SITE_NAME}`,
       description: desc,
       inLanguage: "he-IL",
-      isPartOf: { "@type": "WebSite", name: SITE_NAME, url: SITE_URL },
+      isPartOf: WEBSITE,
       about: { "@id": canonical + "#term" },
       primaryImageOfPage: image ? { "@type": "ImageObject", url: image } : undefined,
       breadcrumb: { "@id": canonical + "#breadcrumb" },
@@ -235,8 +240,8 @@ export function setConvergenceJsonLd({
     name,
     description: desc,
     inLanguage: "he",
-    isPartOf: { "@type": "WebSite", name: SITE_NAME, url: SITE_URL },
-    publisher: { "@type": "Organization", name: SITE_NAME, logo: { "@type": "ImageObject", url: SITE_URL + "/logo.png" } },
+    isPartOf: WEBSITE,
+    publisher: PUBLISHER,
     breadcrumb: { "@id": canonical + "#breadcrumb" },
     ...(numericAbout.length ? { about: numericAbout } : {}),
     ...(datePublished ? { datePublished } : {}),
@@ -248,7 +253,7 @@ export function setConvergenceJsonLd({
     "@type": "BreadcrumbList",
     "@id": canonical + "#breadcrumb",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "SOD1820", item: SITE_URL },
+      { "@type": "ListItem", position: 1, name: SITE_NAME, item: SITE_URL },
       { "@type": "ListItem", position: 2, name: "העולם", item: SITE_URL + "/world" },
       { "@type": "ListItem", position: 3, name, item: canonical },
     ],
@@ -273,7 +278,7 @@ export function setResearcherJsonLd({ name, role, path, image, bio } = {}) {
     "@id": canonical,
     url: canonical,
     inLanguage: "he-IL",
-    isPartOf: { "@type": "WebSite", name: SITE_NAME, url: SITE_URL },
+    isPartOf: WEBSITE,
     mainEntity: {
       "@type": "Person",
       name: name || SITE_NAME,
@@ -321,8 +326,8 @@ export function setForumThreadJsonLd({ thread, replies = [], path, image } = {})
     datePublished: when,
     dateModified: when,
     author: person(thread.author_name),
-    publisher: { "@type": "Organization", name: SITE_NAME, logo: { "@type": "ImageObject", url: SITE_URL + "/logo.png" } },
-    isPartOf: { "@type": "WebSite", name: SITE_NAME, url: SITE_URL },
+    publisher: PUBLISHER,
+    isPartOf: WEBSITE,
     inLanguage: "he-IL",
     image: image ? [image] : undefined,
     interactionStatistic: {
@@ -371,7 +376,7 @@ export function setVideoGalleryJsonLd(videos = []) {
       contentUrl: v.video_url || (v.yt ? `https://www.youtube.com/watch?v=${v.yt}` : undefined),
       url: v.slug ? `${SITE_URL}/${v.slug}` : `https://youtu.be/${v.yt}`,
       inLanguage: "he-IL",
-      publisher: { "@type": "Organization", name: SITE_NAME, logo: { "@type": "ImageObject", url: SITE_URL + "/logo.png" } },
+      publisher: PUBLISHER,
     },
   }));
   setJsonLd("sod-video-ld", {
@@ -410,7 +415,7 @@ export function setOrGeulaVideosJsonLd(rows = []) {
         contentUrl: v.image_url,
         url: `${SITE_URL}/or-geula/video/${v.id}`,
         inLanguage: "he-IL",
-        publisher: { "@type": "Organization", name: SITE_NAME, logo: { "@type": "ImageObject", url: SITE_URL + "/logo.png" } },
+        publisher: PUBLISHER,
       },
     };
   });
@@ -477,7 +482,7 @@ export function setPostVideoJsonLd({ post = {}, path, description, primary = tru
     url: canonical,
     mainEntityOfPage: primary ? { "@type": "WebPage", "@id": canonical } : undefined,
     inLanguage: "he-IL",
-    publisher: { "@type": "Organization", name: SITE_NAME, logo: { "@type": "ImageObject", url: SITE_URL + "/logo.png" } },
+    publisher: PUBLISHER,
   });
   if (primary) removeJsonLd("sod-article-ld"); // video-primary → הישות המרכזית היא הסרטון, לא מאמר
   return true;
@@ -506,7 +511,7 @@ export function setOrGeulaSingleVideoJsonLd(v, path) {
     url: canonical,
     mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
     inLanguage: "he-IL",
-    publisher: { "@type": "Organization", name: SITE_NAME, logo: { "@type": "ImageObject", url: SITE_URL + "/logo.png" } },
+    publisher: PUBLISHER,
   });
   removeJsonLd("sod-orgeula-vid-ld"); // בדף-צפייה יחיד אין ItemList — רק ה-VideoObject הזה
   return true;
@@ -521,7 +526,7 @@ export function setUnifiedVideoJsonLd(asset, path) {
   const name = plain(asset.title || "סרטון", 110) || "סרטון";
   const topics = Array.isArray(asset.topics) ? asset.topics.filter(Boolean) : [];
   const desc = topics.length ? `${name} — ${topics.slice(0, 5).join(" · ")}` : name;
-  const thumb = resolveThumb([asset.thumb_url, asset.poster_url], name, "SOD1820 · וידאו", "video");
+  const thumb = resolveThumb([asset.thumb_url, asset.poster_url], name, `${SITE_NAME} · וידאו`, "video");
   const yt = asset.youtube_id || (asset.video_kind === "youtube" ? String(asset.media_url || "").match(/[?&]v=([A-Za-z0-9_-]{11})/)?.[1] : null);
   const vimeo = asset.video_kind === "vimeo" ? String(asset.media_url || "").match(/vimeo\.com\/(\d+)/)?.[1] : null;
   setJsonLd("sod-unified-video-ld", {
@@ -537,7 +542,7 @@ export function setUnifiedVideoJsonLd(asset, path) {
     url: canonical,
     mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
     inLanguage: "he-IL",
-    publisher: { "@type": "Organization", name: SITE_NAME, logo: { "@type": "ImageObject", url: SITE_URL + "/logo.png" } },
+    publisher: PUBLISHER,
   });
   return true;
 }

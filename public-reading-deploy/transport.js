@@ -2,6 +2,7 @@ import { verifyReadingAdmin, verifyReadingPrincipal, isPublicNameReadingBody, is
 import { readingPersonalResponse } from "./personal-request.js";
 import { interceptOpeningMail } from "../preview-deploy/opening-mail-transport.js";
 import { interceptPublicReadingAdminAuth } from "../preview-deploy/admin-readonly-auth.js";
+import { PLACE_RULES, placeContributionDecision } from "../src/lib/community/placeContributionPolicy2029.js";
 import { COMMUNITY_UPLOAD_POLICY } from "../src/lib/community/communityUploadPolicy.js";
 import { publicMediaTimeRange, publicStorageMedia } from "../src/lib/mediaEgressGuard.js";
 import { readingTelemetryPath, readingWebVitalBody, readingVisitBody, readingSearchBody, readingEngagementBody, readingActionSpec, readingActionBody, readingMeasurementPath, readingMeasurementBody } from "../src/lib/publicReadingTelemetry2029.js";
@@ -29,6 +30,8 @@ export const PUBLIC_READING_READ_RPCS = Object.freeze([
   // fallback and was denied. community_tree_hint_set (admin marks a hint) stays off this list.
   // Only public staff account UUIDs, already granted to anon/authenticated by the
   // canonical database RPC. No role writes or private profile fields are exposed.
+  // The published videos of one post category, for the latest ciphers on /start: an invoker function over the posts anyone already reads.
+  "get_category_videos",
   "community_tree_hints_list", "community_tree_hints_by_number", "community_presence_online", "community_staff_user_ids_v1", "community_verified_user_ids_v1",
 ]);
 export const PUBLIC_READING_GET_RPCS = Object.freeze([
@@ -181,16 +184,12 @@ function installPublicReadingWorker(policy) {
         || !["👍", "👎", "💡", "🔥", "🙏", "✨"].includes(body.p_emoji)) return denied();
       publicTarget = body.p_id;
     } else {
-      if (keys !== "p_author_name,p_body,p_gematria_claim,p_image_url,p_intent,p_origin,p_parent_id,p_target_id,p_target_type,p_title"
-        || body.p_origin !== "community_2029" || body.p_intent !== "תגובה"
-        || !(body.p_target_type === "home" && body.p_target_id === "community"
-          || body.p_target_type === "post" && typeof body.p_target_id === "string" && /^[1-9]\d{0,9}$/.test(body.p_target_id))
-        || body.p_title !== null || body.p_gematria_claim !== null || body.p_image_url !== null
-        || !(body.p_parent_id === null || uuid(body.p_parent_id))
-        || typeof body.p_body !== "string" || !body.p_body.trim() || Array.from(body.p_body).length > 6000
-        || !(body.p_author_name === null || typeof body.p_author_name === "string" && body.p_author_name.length <= 200)) return denied();
+      // One shape table for every door (src/lib/community/placeContributionPolicy2029.js): the Community chat and a public post exactly as before, every other place only
+      // when its PLACE_WRITE entry is open. Whether a place is public, a method registered or a picture the writer's own is decided by the database guard, not here.
+      const decision = placeContributionDecision(body, uid, policy.placeRules);
+      if (!decision.ok) return denied();
       publicTarget = body.p_parent_id;
-      if (body.p_target_type === "post") {
+      if (decision.route === "post") {
         // Only a verified PUBLIC post takes a comment: the same public-post boundary the readers use (not a draft, not the forum). Read with the publishable key.
         const key = policy.anonKey || req.headers.get("apikey") || "";
         const boundary = "(tags.is.null,tags.not.ov.{טיוטה,פורום})";
@@ -502,8 +501,8 @@ function installPublicReadingWorker(policy) {
             || body.term.length > 80)) return denied();
           const key = policy.anonKey || req.headers.get("apikey") || "";
           const token = /^Bearer ([A-Za-z0-9_.-]+)$/i.exec(req.headers.get("Authorization") || "")?.[1];
-          const uid = token && token !== key ? await verifyReadingPrincipal({ token, apiKey: key, signal: req.signal, registeredOnly: registeredRange }) : null;
-          if (registeredRange && !uid) return denied();
+          const uid = token && token !== key ? await verifyReadingPrincipal({ token, apiKey: key, signal: req.signal, registeredOnly: body.op === "page" }) : null;
+          if (body.op === "page" && !uid) return denied(); // a search needs a registered account; verifying a published cipher does not
           if (req.signal.aborted) return denied();
           return readFetch(new Request(url.href, { method: "POST", signal: req.signal,
             headers: { apikey: key, Authorization: "Bearer " + (uid ? token : key), "Content-Type": "application/json" }, body: raw }));
@@ -632,6 +631,11 @@ function installPublicReadingWorker(policy) {
           const body = await jsonBody(req);
           return Object.keys(body).join(",") === "p_hours" && [24,168,336,720].includes(body.p_hours) ? readFetch(req) : denied();
         }
+        // "פעילות מצטברת" on /stats: the public reader of what was opened (granted to anon since 27.11.2026). The site layer refused it, so the section never drew.
+        if (rpc === "research_open_activity_2029" && !url.search) {
+          const body = await jsonBody(req);
+          return Object.keys(body).join(",") === "p_window" && ["day","week","month"].includes(body.p_window) ? readFetch(req) : denied();
+        }
         // Package 20A: the findings total, the findings list of one number and the community's days. Exactly the questions researchMetrics2029.js asks.
         if (rpc === "research_findings_v1" && !url.search) {
           const body = await jsonBody(req);
@@ -714,7 +718,8 @@ function installPublicReadingWorker(policy) {
             const homeSource = ["home_reality_stream_2029", "gallery_catalog_2029", "gallery_reading_2029", "home_series_2029"];
             const scopedTopic = typeof body.p_topic === "string" && body.p_topic === body.p_topic.trim()
               && !/[\x00-\x1f\x7f]/.test(body.p_topic)
-              && (body.p_source === "post_follow_panel_2029" && /^(?:(?:cat|author):\S.{0,119}|series:(?=.{1,120}$)[a-z0-9]+(?:-[a-z0-9]+)*)$/.test(body.p_topic)
+              && (body.p_source === "knowledge_follow_2029" && /^(?:number:[1-9]\d{0,5}|codes:new)$/.test(body.p_topic)
+                || body.p_source === "post_follow_panel_2029" && /^(?:(?:cat|author):\S.{0,119}|series:(?=.{1,120}$)[a-z0-9]+(?:-[a-z0-9]+)*)$/.test(body.p_topic)
                 || body.p_source === "writer-2029" && /^author:\S.{0,119}$/.test(body.p_topic));
             const shape = Object.keys(body).sort().join(",");
             const ok = rpc === "notification_prefs_guest_get_v1"
@@ -769,8 +774,8 @@ export function buildPublicReadingWorker(sourceSha, options) {
 
 function buildWorkerSource(sourceSha, { anonKey = "", gaId = "" } = {}) {
   if (!/^[a-f0-9]{40}$/.test(sourceSha)) throw new Error("exact_source_sha_required");
-  return `${publicStorageMedia.toString()}\n${readingTelemetryPath.toString()}\n${readingWebVitalBody.toString()}\n${readingVisitBody.toString()}\n${readingSearchBody.toString()}\n${readingEngagementBody.toString()}\n${registerMeasurementFamilies2029.toString()}\n${readingStorySpec.toString()}\nregisterMeasurementFamilies2029(readingStorySpec());\n${readingVideoSpec.toString()}\nregisterMeasurementFamilies2029(readingVideoSpec());\n${readingNavSpec.toString()}\nregisterMeasurementFamilies2029(readingNavSpec());\n${readingAppHealthSpec.toString()}\nregisterMeasurementFamilies2029(readingAppHealthSpec());\n${readingActionSpec.toString()}\n${readingActionBody.toString()}\n${readingMeasurementPath.toString()}\n${readingMeasurementBody.toString()}\n${verifyReadingPrincipal.toString()}\n${isPublicNameReadingBody.toString()}\n${isPublicNumberReadingBody.toString()}\n${verifyReadingAdmin.toString()}\n${readingPersonalResponse.toString()}\n${interceptPublicReadingAdminAuth.toString()}\n${interceptOpeningMail.toString()}\n(${installPublicReadingWorker.toString()})(${JSON.stringify({ id: PUBLIC_READING_POLICY_ID,
-    sourceSha, anonKey, gaId: /^G-[A-Z0-9]{5,20}$/.test(gaId) ? gaId : "", reads: PUBLIC_READING_READ_RPCS, getReads: PUBLIC_READING_GET_RPCS, communityFields: COMMUNITY_PUBLIC_FIELDS, communityFeedFields: COMMUNITY_FEED_FIELDS, communityUpload: COMMUNITY_UPLOAD_POLICY })});\n`;
+  return `${publicStorageMedia.toString()}\n${placeContributionDecision.toString()}\n${readingTelemetryPath.toString()}\n${readingWebVitalBody.toString()}\n${readingVisitBody.toString()}\n${readingSearchBody.toString()}\n${readingEngagementBody.toString()}\n${registerMeasurementFamilies2029.toString()}\n${readingStorySpec.toString()}\nregisterMeasurementFamilies2029(readingStorySpec());\n${readingVideoSpec.toString()}\nregisterMeasurementFamilies2029(readingVideoSpec());\n${readingNavSpec.toString()}\nregisterMeasurementFamilies2029(readingNavSpec());\n${readingAppHealthSpec.toString()}\nregisterMeasurementFamilies2029(readingAppHealthSpec());\n${readingActionSpec.toString()}\n${readingActionBody.toString()}\n${readingMeasurementPath.toString()}\n${readingMeasurementBody.toString()}\n${verifyReadingPrincipal.toString()}\n${isPublicNameReadingBody.toString()}\n${isPublicNumberReadingBody.toString()}\n${verifyReadingAdmin.toString()}\n${readingPersonalResponse.toString()}\n${interceptPublicReadingAdminAuth.toString()}\n${interceptOpeningMail.toString()}\n(${installPublicReadingWorker.toString()})(${JSON.stringify({ id: PUBLIC_READING_POLICY_ID,
+    sourceSha, anonKey, gaId: /^G-[A-Z0-9]{5,20}$/.test(gaId) ? gaId : "", reads: PUBLIC_READING_READ_RPCS, getReads: PUBLIC_READING_GET_RPCS, communityFields: COMMUNITY_PUBLIC_FIELDS, communityFeedFields: COMMUNITY_FEED_FIELDS, communityUpload: COMMUNITY_UPLOAD_POLICY, placeRules: PLACE_RULES })});\n`;
 }
 
 // One deadline covers register, install, ready, controller and policy handshake.
@@ -783,6 +788,8 @@ export async function startPublicReading(config, runtime) {
   let cancelled = false, timer, phase = "registration";
   const cleanup = [];
   const check = () => { if (cancelled) throw new Error("worker_bootstrap_expired"); };
+  // A document that carries its room starts this while it is still being read (room-opening.js): what follows needs the whole of it.
+  const whole = () => document.readyState === "loading" ? new Promise(done => document.addEventListener("DOMContentLoaded", done, { once: true })) : null;
   try {
     const admission = (async () => {
       if (!("serviceWorker" in navigator)) throw new Error("worker_required");
@@ -821,13 +828,14 @@ export async function startPublicReading(config, runtime) {
     await Promise.race([admission, new Promise((_, reject) => {
       timer = setTimeout(() => { cancelled = true; reject(new Error("worker_bootstrap_timeout:" + phase)); }, config.timeoutMs);
     })]);
-    check(); clearTimeout(timer);
+    check(); clearTimeout(timer); await whole();
     await loadEntry(config.entry);
     runtime.healed?.();
     return true;
   } catch (error) {
     cancelled = true;
     runtime.onFailure?.(error);
+    await whole();
     // One safe self-heal per tab session when a stale worker/cache keeps the page from opening: drop service workers and
     // CacheStorage, then reload. Never touches the signed-in session (the SDK keeps it in its own storage).
     if (error?.message !== "worker_required" && await runtime.recover?.(error)) return false;

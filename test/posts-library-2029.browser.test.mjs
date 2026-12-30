@@ -1,3 +1,4 @@
+import { LOCAL_ONLY } from "./helpers/localNetworkOnly.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
@@ -30,6 +31,7 @@ function libraryFixture() {
       import React from 'react';
       import {resolve2029Palette} from '/src/lib/palette2029.js';
       export function FrameState({title,children}){return <section role='status'><h2>{title}</h2>{children}</section>;}
+      export const RoomTitle=({children})=>children;
       export default function Shell({children}){
         const theme=new URLSearchParams(location.search).get('theme')||'dark',p=resolve2029Palette(theme);
         return <div className='sod29-root closed-shell native-frame surface-post' style={{'--s29-page':p.pageBg,'--s29-panel':p.card,'--s29-panel-soft':p.cardSoft,'--s29-ink':p.ink,'--s29-muted':p.inkSoft,'--s29-line':p.border,'--s29-line-strong':p.borderStrong,'--s29-accent':p.accent,'--s29-accent-text':p.accentText,'--s29-font-ui':'Arial,sans-serif','--s29-font-body':'Arial,sans-serif','--s29-font-numeric':'monospace','--s29-type-micro':'14px','--s29-type-ui':'16px','--s29-type-body':'18px','--s29-type-lead':'21px','--s29-type-title':'28px','--s29-type-display':'46px'}}>{children}</div>;
@@ -99,7 +101,7 @@ test("Posts library: live series, general posts, scoped navigation, errors and r
     });
     await new Promise(done => server.listen(0, "127.0.0.1", done));
     const origin = "http://127.0.0.1:" + server.address().port;
-    browser = await playwright.chromium.launch({ executablePath, headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+    browser = await playwright.chromium.launch({ ...LOCAL_ONLY, executablePath, headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
     const previewContext=await browser.newContext(),previewPage=await previewContext.newPage();
     await previewPage.addInitScript(()=>{window.__integratedPreview='true';});
     await previewPage.goto(origin+'/2029/posts?series=dimension-five');

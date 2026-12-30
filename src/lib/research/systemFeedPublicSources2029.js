@@ -25,7 +25,9 @@ const date = value => Number.isFinite(Date.parse(value || "")) ? new Date(value)
 const text = value => redactGroupText(stripHtml(String(value || "")));
 // Text the site's owner published in a public channel (channel_updates) is shown whole: no length cap (ZURIEL, 4.12.2026). The 1200-character
 // bound of redactGroupText stays for group sources and approved-series excerpts; privacy redaction of links, e-mails and phones still applies.
-const channelText = value => redactGroupText(stripHtml(String(value || "")), { maxLength: Infinity });
+// The lines the writer made are kept (ZURIEL 25.12.2026): the shared tag stripper folds every space into one, so each line is held through it.
+const channelText = value => redactGroupText(stripHtml(String(value || "").replace(/\r?\n/g, "\u0001")).replace(/ ?\u0001 ?/g, "\n"), { maxLength: Infinity });
+const oneLine = value => value.replace(/\s+/g, " ").trim();
 
 // URL syntax is not publication proof: destinations re-enter their existing
 // public readers. Unmapped Legacy landings stay readable as text, not fake links.
@@ -70,8 +72,8 @@ export function publicChannelToSystemItem(row, { now = Date.now() } = {}) {
     || row.expires_at && (!date(row.expires_at) || Date.parse(row.expires_at) <= now)) return null;
   const body = channelText(row.text), at = date(row.created_at), mediaHref = publicNowMediaHref(row.image_url);
   if (!at || !body && !mediaHref) return null;
-  const label = body || `${publicNowMediaKind(mediaHref) === "video" ? "סרטון" : publicNowMediaKind(mediaHref) === "audio" ? "הקלטה" : "תמונה"} · ${NOW_PUBLIC_CHANNELS_2029[row.channel]}`;
-  const publication = row.channel === "or-geula" ? orGeulaPublication(row, body, label.slice(0, 160)) : null;
+  const label = oneLine(body) || `${publicNowMediaKind(mediaHref) === "video" ? "סרטון" : publicNowMediaKind(mediaHref) === "audio" ? "הקלטה" : "תמונה"} · ${NOW_PUBLIC_CHANNELS_2029[row.channel]}`;
+  const publication = row.channel === "or-geula" ? orGeulaPublication(row, oneLine(body), label.slice(0, 160)) : null;
   return { id: `channel:${row.id}`, kind: "source", sourceKind: "channel_update", channel: row.channel,
     sourceLabel: NOW_PUBLIC_CHANNELS_2029[row.channel], label: publication?.title || label.slice(0, 160), fullText: body, mediaHref, thumbUrl: publicNowMediaHref(row.thumb_url),
     fullTextTruncated: false,

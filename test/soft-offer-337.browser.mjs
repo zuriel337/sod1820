@@ -100,6 +100,9 @@ test("soft offer, the card, the strip and the personal area", { timeout: 200000,
       assert.equal(await offer(page).count(), 0);
 
       await page.goto(fx.origin + `/post/${SLUG}`); const save = page.locator(".post-action-bar [data-save-action=save]"); await save.waitFor({ timeout: 30000 });
+      // Another visit, a day later: the visit's one offer and the gap between two different offers (offerDecision2029.js) are over. In the same visit, right after the offer to keep, this card would wait.
+      assert.equal(await page.evaluate(() => sessionStorage.getItem("sod2029:soft-offer-shown")), "1", "the visit already asked once");
+      await page.evaluate(() => { sessionStorage.removeItem("sod2029:soft-offer-shown"); const m = JSON.parse(localStorage.getItem("sod2029:soft-offer") || "{}"); m.last = ["save", Date.now() - 25 * 3600000]; localStorage.setItem("sod2029:soft-offer", JSON.stringify(m)); });
       await save.click(); await offer(page, "account").waitFor({ timeout: 15000 });
       // The line about signing in without a password appears once the available sign-in methods were read; a slow machine reads them a moment after the card.
       await offer(page, "account").getByText("חינם · ללא צורך בסיסמה").waitFor({ timeout: 15000 });

@@ -9,8 +9,9 @@ import CurationMark2029 from "../components/experience2029/CurationMark2029.jsx"
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
 import { useAuth } from "../lib/AuthContext.jsx";
 import { useHomeSurfaceMap2029 } from "../components/experience2029/useHomeSurfaceMap2029.js";
-import { applySeo, PUBLIC_HOME_SEO } from "../lib/seo.js";
+import { applySeo, PUBLIC_HOME_SEO, SITE_NAME } from "../lib/seo.js";
 import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
+import WaitingLine from "../components/WaitingLine.jsx";
 const WorldFlightStory2029 = lazy(() => import("../components/research/WorldFlightStory2029.jsx"));
 import "./home-world-story2029.css";
 // Below the opening screen (ZURIEL 17.11.2026, Speed Law): the reality stream, its arrivals list, the mini calculator's methods and the free
@@ -130,7 +131,7 @@ function HomeSystemPulse({ pulse, loading }) {
       <div className="sod29-home-system-pulse-head">
         <div>
           <div className="sod29-kicker">דופק המערכת</div>
-          <strong>בודק מה באמת זז עכשיו…</strong>
+          <WaitingLine as="strong">בודק מה באמת זז עכשיו…</WaitingLine>
         </div>
       </div>
     </section>;
@@ -473,7 +474,8 @@ function HomeBody({ primaryReader = null } = {}) {
     navigate(`/researcher/${encodeURIComponent(slug)}`);
   };
 
-  const continuity = import.meta.env.VITE_ROYAL_FOUNDATION_PREVIEW === 'true' && document.documentElement.dataset.home337==='short' && !context?.subject?.href ? null : (
+  // The short Home brings the reader back from one line inside "עדכונים אחרונים" (HomeSince.jsx, ZURIEL 29.12.2026), not from a card of its own.
+  const continuity = import.meta.env.VITE_ROYAL_FOUNDATION_PREVIEW === 'true' && document.documentElement.dataset.home337==='short' ? null : (
     <section className="sod29-home-continuity" aria-label="רציפות אישית">
       <article className="sod29-home-lane">
         <div className="sod29-kicker">המשך</div>
@@ -530,10 +532,10 @@ function HomeBody({ primaryReader = null } = {}) {
     onOpenWorkspace={shell.openWorkspace}
     worldOpen={worldOpen}
     nowHero={!homeState.loading && temporalNow ? <TemporalNowCard item={temporalNow} onOpen={openTemporalNow} /> : null}
-    story={CORE_PUBLIC_LAUNCH_2029 ? null : <Suspense fallback={<section id="home-plane" className="sod29-flight-story is-home is-loading" aria-label="סיפור המטוס נטען"><p role="status">פותח את סיפור המטוס…</p></section>}><WorldFlightStory2029 surface="home" research={research} shell={shell} /></Suspense>}
+    story={CORE_PUBLIC_LAUNCH_2029 ? null : <Suspense fallback={<section id="home-plane" className="sod29-flight-story is-home is-loading" aria-label="סיפור המטוס נטען"><WaitingLine>פותח את סיפור המטוס…</WaitingLine></section>}><WorldFlightStory2029 surface="home" research={research} shell={shell} /></Suspense>}
     elsEntry={<ElsRotatingMatrixCard2029 />}
     arrivals={!worldOpen ? null : <div className="h29-stream">
-      <Suspense fallback={<p className="h29-note h29-stream-pending" role="status">טוען את זרם המציאות…</p>}>
+      <Suspense fallback={<WaitingLine className="h29-note h29-stream-pending">טוען את זרם המציאות…</WaitingLine>}>
         {worldRequested ? <HomeRealityRiver2029 targetImageId={targetImageId} navigationKey={location.key} />
           : <RealityRiver2029 loading follow={<RealityStreamFollow2029 source="home_reality_stream_2029" />} />}
         {!CORE_PUBLIC_LAUNCH_2029 ? <SourceArrivalList2029 surface="home" loading={homeWorldState.loading} limit={4} showNew
@@ -563,14 +565,14 @@ function HomeBody({ primaryReader = null } = {}) {
     <section className="sod29-global-now-stage sod29-home-now-first" id="global-now">
       <div className="sod29-section-head">
         <div>
-          <div className="sod29-kicker">עכשיו ב־SOD1820</div>
+          <div className="sod29-kicker">עכשיו באתר {SITE_NAME}</div>
           <h2>מה מתגלה עכשיו</h2>
           <div className="sod29-muted">לא כל דבר חדש הופך לפוסט. כאן עולים רק חיבורים שהפכו משמעותיים עכשיו.</div>
         </div>
         <span className="sod29-chip">{homeState.loading ? "בודק…" : temporalNow ? "חיבור חי" : "שקט עכשיו"}</span>
       </div>
 
-      {homeState.loading ? <div className="sod29-home-now-empty">בודק מה באמת התחבר לעת הזאת…</div> : null}
+      {homeState.loading ? <WaitingLine as="div" className="sod29-home-now-empty">בודק מה באמת התחבר לעת הזאת…</WaitingLine> : null}
       {!homeState.loading && temporalNow ? <TemporalNowCard item={temporalNow} onOpen={openTemporalNow} /> : null}
       <ConnectedGoldenStory
         razielLocked={razielLocked}
@@ -626,8 +628,8 @@ function HomeBody({ primaryReader = null } = {}) {
 export default function Home2029Page({ primaryReader = null, insideFrame = false } = {}) {
   useEffect(() => {
     applySeo((import.meta.env.VITE_PUBLIC_FOUNDATION_PREVIEW === "true" || import.meta.env.VITE_PUBLIC_READING_RELEASE === "public-reading-20261101") ? PUBLIC_HOME_SEO : CORE_PUBLIC_LAUNCH_2029
-      ? { title: "SOD1820 · פוסטים, צפנים, גימטריה וצ׳אט", description: "פוסטים, חיפוש ELS, מחשבון גימטריה ושיחות הקהילה באתר SOD1820.", path: (import.meta.env.VITE_PUBLIC_FOUNDATION_PREVIEW === "true" || import.meta.env.VITE_PUBLIC_READING_RELEASE === "public-reading-20261101") ? "/" : "/2029" }
-      : { title: "בית", description: "מה מתגלה עכשיו ב-SOD1820 — שער לעולם אחד של רמזים, מקורות וחיבורים.", path: (import.meta.env.VITE_PUBLIC_FOUNDATION_PREVIEW === "true" || import.meta.env.VITE_PUBLIC_READING_RELEASE === "public-reading-20261101") ? "/" : "/2029" });
+      ? { title: "פוסטים, צפנים, גימטריה וצ׳אט", description: `פוסטים, חיפוש ELS, מחשבון גימטריה ושיחות הקהילה באתר ${SITE_NAME}.`, path: (import.meta.env.VITE_PUBLIC_FOUNDATION_PREVIEW === "true" || import.meta.env.VITE_PUBLIC_READING_RELEASE === "public-reading-20261101") ? "/" : "/2029" }
+      : { title: "בית", description: `מה מתגלה עכשיו באתר ${SITE_NAME} — שער לעולם אחד של רמזים, מקורות וחיבורים.`, path: (import.meta.env.VITE_PUBLIC_FOUNDATION_PREVIEW === "true" || import.meta.env.VITE_PUBLIC_READING_RELEASE === "public-reading-20261101") ? "/" : "/2029" });
   }, []);
   const body = <HomeBody primaryReader={primaryReader} />;
   return insideFrame ? body : <HomeFrame2029 composed={HOME_COMPOSED}>{body}</HomeFrame2029>;

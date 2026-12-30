@@ -37,6 +37,7 @@ export default function RoyalGaugeDepth2029({ screen, facts: given, forms, first
     <div className="rg29-doors">
       {can3D ? <button type="button" className="r29-btn is-quiet" aria-pressed={hall} onClick={() => setHall(v => !v)}>{hall ? "חזרה לציור" : "אולם תלת־ממדי"}</button> : null}
       {form === "word" ? <Link className="r29-btn is-quiet" to={numberExpressionFocusHref(facts.word.value, { expression: facts.word.phrase })} onClick={onClose}>לדף המספר {he(facts.word.value)}</Link> : null}
+      {screen === "els" ? <button type="button" className="r29-btn is-quiet" onClick={() => { onClose(); setTimeout(() => document.querySelector("[data-gauge-slot=ciphers]")?.scrollIntoView({ block: "center" }), 80); }}>לספריית הצפנים</button> : null}
       <Link className="r29-btn is-quiet" to="/stats">לכל הסטטיסטיקה</Link>
       <button type="button" className="r29-btn is-primary" onClick={onClose}>סגירה</button>
     </div>

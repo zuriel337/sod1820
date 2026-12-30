@@ -14,11 +14,11 @@ import { loadPublicOrGeulaOccurrence2029, loadPublicOrGeulaCollection2029,
 import { fetchPublicLibrary2029, fetchPublicLibraryItem2029, publicLibraryMetadata2029 } from "../src/lib/research/publicLibraryContinuity2029.js";
 import { normalizeCommunityThreadFocus } from "../src/lib/community/communityThreadFocus.js";
 import { numberIndexable2029 } from "../src/lib/admittedNumbers2029.js";
-import { PUBLIC_HOME_SEO } from "../src/lib/seo.js";
+import { PUBLIC_HOME_SEO, SITE_BRAND, SITE_NAME, composeSeoTitle } from "../src/lib/seo.js";
 import { royalBookDocument2029 } from "../src/lib/royalBookDocument2029.js";
 import { bookFlagQuery, bookIsOpen2029 } from "../src/lib/bookOpen2029.js";
 import { decodePublicEntities } from "../src/lib/presentation/contentTitle.js";
-import { COMMUNITY_CHAT_SEO_TITLE } from "../src/lib/research/communityChatSeo2029.js";
+import { COMMUNITY_CHAT_SEO_DESCRIPTION, COMMUNITY_CHAT_SEO_TITLE } from "../src/lib/research/communityChatSeo2029.js";
 import { COMMUNITY_CALCULATOR_SEO } from "../src/lib/research/communityCalculatorSeo2029.js";
 import { CALCULATOR_PRO_SEO } from "../src/lib/research/calculatorProSeo2029.js";
 import { HALL_SEO_2029 } from "../src/lib/research/hallSeo2029.js";
@@ -28,6 +28,7 @@ import { publicPostUrl } from "../src/lib/publicPostUrls.js";
 import { POST_DOCUMENT_SELECT } from "../src/lib/postReaderColumns.js";
 import { previewUnitOgMeta } from "../src/lib/research/postPreviewUnits2029.js";
 import { PROVEN_POST_SOURCE_UPDATES } from "../src/lib/research/postSourceUpdates2029.js";
+import { withoutTrackingParams2029 } from "../src/lib/research/documentTrackingParams2029.js";
 import { hasSuppressedPublicPostTag } from "../src/lib/research/publicPostBoundary.js";
 import { fetchPublicVideo2029 } from "../src/lib/research/publicVideo2029Reading.js";
 import { createVideoAssetReader, createVideoAssetSource, VIDEO_ASSET_MV } from "../src/lib/research/publicVideoAssetReader2029.js";
@@ -45,8 +46,7 @@ const SUPABASE_URL = 'https://linswmnnkjxvweumprav.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxpbnN3bW5ua2p4dndldW1wcmF2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA2Mjg3NjIsImV4cCI6MjA5NjIwNDc2Mn0.R6Zz1PCdGdCDnZ0Ltza4OMFOc146zCIOQrBtTWpujiM';
 
 const SITE = 'https://sod1820.co.il';
-const SITE_NAME = 'SOD1820';
-const DEFAULT_DESC = "אתר כי לה' המלוכה – רמזי הגאולה הגדול בעולם. 13 שנות מחקר, תוכנת דילוגי אותיות, מחשבון גימטריה, עץ המספרים, מאגר חי של צפנים, חידושי AI וכלים לקריאת המציאות בשפת המספרים.";
+const DEFAULT_DESC = "סוד 1820 כי לה׳ המלוכה – רמזי הגאולה הגדול בעולם. 13 שנות מחקר, תוכנת דילוגי אותיות, מחשבון גימטריה, עץ המספרים, מאגר חי של צפנים, חידושי AI וכלים לקריאת המציאות בשפת המספרים.";
 const DEFAULT_IMAGE = SITE + '/logo.png';
 
 // CLN-04 — site identity of the home document ONLY. These lived in the retired Legacy index.html (git 8ae69125f:index.html;
@@ -58,9 +58,9 @@ const HOME_SITE_VERIFICATION = Object.freeze([
   ['facebook-domain-verification', 'uvblasa08zc9m3xf1145ncc6zx4bz5'],
 ]);
 const homeIdentityLd = () => [
-  { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: SITE, inLanguage: 'he-IL',
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_BRAND, alternateName: [SITE_NAME, 'SOD1820'], url: SITE, inLanguage: 'he-IL',
     potentialAction: { '@type': 'SearchAction', target: SITE + '/post?q={search_term_string}', 'query-input': 'required name=search_term_string' } },
-  { '@context': 'https://schema.org', '@type': 'Organization', name: SITE_NAME, alternateName: "כי לה' המלוכה — סוד 1820", url: SITE, logo: DEFAULT_IMAGE },
+  { '@context': 'https://schema.org', '@type': 'Organization', name: SITE_BRAND, alternateName: [SITE_NAME, 'SOD1820'], url: SITE, logo: DEFAULT_IMAGE },
 ];
 
 // בונה כתובת לתמונת שיתוף דינמית (כרטיס 1200×630) — w=גיבור · sub=שורת משנה · cap=טיזר · sig=חתימה
@@ -81,43 +81,43 @@ const ragil = (s) => Array.from(String(s || '')).reduce((a, c) => a + (RAGIL[c] 
 
 // עמודים סטטיים — כותרת/תיאור + כרטיס שיתוף ייעודי (card) כדי שכל לינק יביא תמונה יפה ומסבירה
 const STATIC = {
-  '/login': { title: 'כניסה לחשבון · סוד 1820', desc: 'כניסה לחשבון הקיים וחזרה לגלישה.' },
-  '/auth/callback': { title: 'משלימים כניסה · סוד 1820', desc: 'השלמת הכניסה לחשבון.' },
-  '/posts': { title: 'פוסטים · סוד 1820', desc: 'הפוסטים, המקורות והסיפורים של סוד 1820.' },
-  '/privacy': { title: 'מדיניות פרטיות · סוד 1820', desc: 'מדיניות הפרטיות ומחיקת נתונים באתר סוד 1820.' },
-  '/unsubscribe': { title: 'הסרה מהדיוור · סוד 1820', desc: 'הסרה מרשימת העדכונים של סוד 1820.' },
-  '/updates': { title: 'עדכונים במייל · סוד 1820', desc: 'הרשמה מפורשת לעדכוני סוד 1820 בדואר אלקטרוני.' },
+  '/login': { title: 'כניסה לחשבון · ' + SITE_NAME, desc: 'כניסה לחשבון הקיים וחזרה לגלישה.' },
+  '/auth/callback': { title: 'משלימים כניסה · ' + SITE_NAME, desc: 'השלמת הכניסה לחשבון.' },
+  '/posts': { title: 'פוסטים · ' + SITE_NAME, desc: 'הפוסטים, המקורות והסיפורים של סוד 1820.' },
+  '/privacy': { title: 'מדיניות פרטיות · ' + SITE_NAME, desc: 'מדיניות הפרטיות ומחיקת נתונים באתר סוד 1820.' },
+  '/unsubscribe': { title: 'הסרה מהדיוור · ' + SITE_NAME, desc: 'הסרה מרשימת העדכונים של סוד 1820.' },
+  '/updates': { title: 'עדכונים במייל · ' + SITE_NAME, desc: 'הרשמה מפורשת לעדכוני סוד 1820 בדואר אלקטרוני.' },
   // ⛔ SEO_BRAND_HOMEPAGE_IDENTITY_ADDENDUM (Human Gate ZURIEL, 2026-09-07). זה מה שרובוטי-
   // תצוגה שלא מריצים JS (וואטסאפ/פייסבוק/טלגרם, דרך ה-UA-rewrite ב-vercel.json) רואים בפועל —
   // חייב לשאת את אותה זהות-מותג עברית מאושרת כמו index.html/routes.jsx ROUTE_META["/"].
   '/': { title: PUBLIC_HOME_SEO.fullTitle,
     desc: PUBLIC_HOME_SEO.description,
-    card: { w: 'סוד 1820', sub: "כי לה' המלוכה · לגלות את המציאות בשפת המספרים", cap: 'מה המספרים יודעים עליך?' } },
-  '/2029': { title: "SOD1820 — מערכת המחקר",
-    desc: "שער הכניסה למערכת SOD1820 החדשה — עולם, מספרים, מקורות, ELS, היכל ורזיאל על עץ ידע אחד.",
-    card: { w: 'SOD1820', sub: 'מערכת מחקר אחת · עץ ידע אחד', cap: 'לגלות · לחקור · להמשיך' } },
-  '/world': { title: "העולם · SOD1820",
-    desc: "מספרים, ביטויים, מקורות, אירועים וקשרים שנפתחים מתוך נקודה שמסקרנת אותך — העולם של SOD1820.",
+    card: { w: SITE_NAME, sub: "כי לה׳ המלוכה · לגלות את המציאות בשפת המספרים", cap: 'מה המספרים יודעים עליך?' } },
+  '/2029': { title: "מערכת המחקר · " + SITE_NAME,
+    desc: `שער הכניסה למערכת החדשה של ${SITE_NAME} — עולם, מספרים, מקורות, ELS, היכל ורזיאל על עץ ידע אחד.`,
+    card: { w: SITE_NAME, sub: 'מערכת מחקר אחת · עץ ידע אחד', cap: 'לגלות · לחקור · להמשיך' } },
+  '/world': { title: "העולם · " + SITE_NAME,
+    desc: `העולם של ${SITE_NAME} — מפת ידע ציבורית של מספרים, ביטויים, מקורות, אירועים וקשרים מתועדים.`,
     card: { w: 'העולם', sub: 'מה מתחבר?', cap: 'מספרים · מקורות · אנשים · אירועים' } },
-  '/books': { title: "ספרים ומקורות · SOD1820",
-    desc: "ספרים, מקורות, עדים ומחקר בתוך עץ הידע האחד של SOD1820.",
+  '/books': { title: "ספרים ומקורות · " + SITE_NAME,
+    desc: `ספרים, מקורות, עדים ומחקר בתוך עץ הידע האחד של ${SITE_NAME}.`,
     card: { w: 'ספרים ומקורות', sub: 'מקור · עדות · מחקר', cap: 'להיכנס אל המקור' } },
-  '/els': { title: "ELS · SOD1820",
+  '/els': { title: "ELS · " + SITE_NAME,
     desc: "חיפוש צפנים בתנ״ך, מטריצות וממצאים שמורים",
     card: { w: 'ELS', sub: 'הצופן התנ״כי · מנוע אחד', cap: 'דילוגים · הקשר · מחקר', sig: 'els' } },
-  '/heichal': { title: HALL_SEO_2029.title + " · SOD1820",
+  '/heichal': { title: HALL_SEO_2029.title + " · " + SITE_NAME,
     desc: HALL_SEO_2029.description,
     card: { w: 'היכל המחקר', sub: 'מעבדות המחקר', cap: 'אותיות · גימטריה · תנ״ך · ספר יצירה' } },
-  '/היכל': { title: HALL_SEO_2029.title + " · SOD1820",
+  '/היכל': { title: HALL_SEO_2029.title + " · " + SITE_NAME,
     desc: HALL_SEO_2029.description,
     card: { w: 'היכל המחקר', sub: 'מעבדות המחקר', cap: 'אותיות · גימטריה · תנ״ך · ספר יצירה' } },
   '/journey': { title: "המסע — כל מספר פותח עולם · " + SITE_NAME,
     desc: "צא למסע במפת המספרים — כל צעד פותח סוד חדש, וכל מספר מתחבר לבא אחריו. לא תאמין לאן זה מוביל. פלא פלאים.",
     card: { w: 'המסע', sub: 'מספר → מספר → סוד', cap: 'לאן זה יוביל אותך?' } },
   '/community/chat': { title: COMMUNITY_CHAT_SEO_TITLE,
-    desc: "שיחות, שאלות וגילויים בקהילת SOD1820.",
+    desc: COMMUNITY_CHAT_SEO_DESCRIPTION,
     card: { w: "צ'אט הקהילה", cap: 'מה מתגלה עכשיו?' } },
-  '/community/calculator': { title: "מחשבון גימטריה חינם — גלו את הסוד שבשם שלכם · " + SITE_NAME, desc: "רוצים לדעת מה מסתתר בשם שלכם? מחשבון הגימטריה החינמי והמדויק של SOD1820 — חישוב כל שם או מילה ב-8 שיטות, השוואה בין שני שמות וגילוי הקשרים הנסתרים בשפת המספרים.",
+  '/community/calculator': { title: "מחשבון גימטריה חינם — גלו את הסוד שבשם שלכם · " + SITE_NAME, desc: `רוצים לדעת מה מסתתר בשם שלכם? מחשבון הגימטריה החינמי והמדויק של ${SITE_NAME} — חישוב כל שם או מילה ב-8 שיטות, השוואה בין שני שמות וגילוי הקשרים הנסתרים בשפת המספרים.`,
     card: { w: 'מחשבון הגימטריה', sub: 'חשבו כל מילה · שם · ביטוי', cap: 'מה מסתתר בשם שלכם?' } },
   '/code': { title: "הצופן התנ״כי — חיפוש דילוגי אותיות בתורה", desc: "חפשו מילה בדילוגי אותיות (ELS) בתורה, ראו אותה במטריצה וקראו את הפסוקים שסביבה.",
     card: { w: 'הצופן התנ"כי', sub: 'דילוגי אותיות · חיפוש בתורה', cap: 'מה חבוי בתורה?' } },
@@ -126,15 +126,15 @@ const STATIC = {
   '/codes/מחקר': { title: "תיקיית המחקר — צירים ארוכים (ELS) בתנ״ך · " + SITE_NAME,
     desc: "אוסף דילוגי-אותיות ארוכים שנמצאו בכל התנ״ך — עד 9 אותיות, כולל «משיח בן דוד». עדות — לא ניבוי.",
     card: { w: 'תיקיית המחקר', sub: 'צירים ארוכים · ELS', cap: 'עדות — לא ניבוי', sig: 'els' } },
-  '/post': { title: "פוסטים אחרונים · " + SITE_NAME, desc: "כל הפוסטים והתיעודים באתר SOD1820 — חיפוש, גימטריה וסינון.",
+  '/post': { title: "פוסטים אחרונים · " + SITE_NAME, desc: `כל הפוסטים והתיעודים באתר ${SITE_NAME} — חיפוש, גימטריה וסינון.`,
     card: { w: 'פוסטים', sub: 'החדשות והרמזים האחרונים', cap: 'מה מתגלה עכשיו?' } },
   '/timeline': { title: "ציר ההתגלות · " + SITE_NAME, desc: "ציר הזמן של אירועי הגאולה — כל תחנה מחוברת לפוסט המתעד ולתמונות הממצאים.",
     card: { w: 'ציר ההתגלות', sub: 'כל אירועי הגאולה — מחוברים', cap: 'המסע בזמן של סוד 1820' } },
   '/archive': { title: PUBLIC_ARCHIVE_2029.title + ' · ' + SITE_NAME, desc: PUBLIC_ARCHIVE_2029.description,
     card: { w: PUBLIC_ARCHIVE_2029.title, sub: 'תיעוד לפי שנה ונושא' } },
-  '/map': { title: "מרכז הניווט · " + SITE_NAME, desc: "מפת האתר החיה — כל מערכות SOD1820 במקום אחד.",
+  '/map': { title: "מרכז הניווט · " + SITE_NAME, desc: `מפת האתר החיה — כל מערכות ${SITE_NAME} במקום אחד.`,
     card: { w: 'מרכז הניווט', sub: 'כל מערכות סוד 1820', cap: 'מאיפה מתחילים?' } },
-  '/community': { title: "קהילה · " + SITE_NAME, desc: "מרכז הפעילות של SOD1820 — צ'אט, תגובות, מחשבון קהילתי ופעילות אחרונה.",
+  '/community': { title: "קהילה · " + SITE_NAME, desc: `מרכז הפעילות של ${SITE_NAME} — צ'אט, תגובות, מחשבון קהילתי ופעילות אחרונה.`,
     card: { w: 'הקהילה', sub: "צ'אט · תגובות · מחשבון", cap: 'הצטרפו לחוקרים' } },
   '/members': { title: "בני ההיכל · " + SITE_NAME, desc: "אזור המנויים — שיעורים, קורסים, עץ מתקדם וצפנים בלעדיים.",
     card: { w: 'בני ההיכל', sub: 'אזור המנויים', cap: 'הצטרפו להיכל' } },
@@ -388,7 +388,7 @@ export default async function handler(req, res) {
           if (hasSuppressedPublicPostTag(rows[0]) || !publicPostUrl(rows[0])) break;
           post = rows[0];
           canonical = publicPostUrl(post);
-          title = stripHtml(post.title) + ' · ' + SITE_NAME;
+          title = composeSeoTitle(stripHtml(post.title));
           desc = cleanDesc(post.excerpt || post.content) || DEFAULT_DESC;
           // 🛡 post_og_image_law: og:image חייב רסטר (זחלנים לא מציגים SVG, ולא raw.githubusercontent).
           //    image_url לא-תקין → נפילה אוטומטית לכרטיס /api/card ממותג (self-healing).
@@ -401,7 +401,7 @@ export default async function handler(req, res) {
             const ttl = stripHtml(post.title);
             const heroTitle = ttl.length > 46 ? ttl.slice(0, 46).replace(/\s+\S*$/, '') + '…' : ttl;
             const cat = Array.isArray(post.categories) && post.categories[0] ? stripHtml(post.categories[0]) : '';
-            image = cardUrl({ w: heroTitle, sub: cat || "כי לה' המלוכה", cap: 'לקריאת הרמז המלא ←' });
+            image = cardUrl({ w: heroTitle, sub: cat || 'כי לה׳ המלוכה', cap: 'לקריאת הרמז המלא ←' });
           }
           type = 'article';
           // The first-document article (public-document, OLD_POST_ARTICLE_FIRST) uses this same admitted row: no second read, the same suppression.
@@ -409,14 +409,14 @@ export default async function handler(req, res) {
           // A preview unit link (?unit=<id>) shares the unit's own title and royal card. The helper itself is gated on the exact preview branch
           // of the protected Preview (VERCEL_ENV=preview + that branch ref); anywhere else it returns null and nothing changes.
           const unitMeta = req.query?.unit ? previewUnitOgMeta({ postId: post.id, unitId: String(req.query.unit), env: process.env, origin: process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : SITE }) : null;
-          if (unitMeta) { title = unitMeta.title + ' · ' + SITE_NAME; desc = unitMeta.description; image = unitMeta.image; robots = unitMeta.robots; }
+          if (unitMeta) { title = composeSeoTitle(unitMeta.title); desc = unitMeta.description; image = unitMeta.image; robots = unitMeta.robots; }
           // A PUBLISHED unit (a registered proven unit whose anchor is really in this Post's public source): its own title in the existing card. Canonical stays the parent
           // Post and the unit variant is noindex (no independent indexable page). Anything else — unknown id, an id not present in the source — gets the Post's own meta.
           else if (req.query?.unit) {
             const wanted = String(req.query.unit);
             const registered = (PROVEN_POST_SOURCE_UPDATES[Number(post.id)] || []).find((entry) => entry.targetId === wanted);
             if (registered && typeof post.content === 'string' && post.content.includes(`id="${wanted}"`)) {
-              title = registered.label + ' · ' + SITE_NAME;
+              title = composeSeoTitle(registered.label);
               desc = 'יחידה בפוסט «' + stripHtml(post.title) + '» · ' + SITE_NAME;
               image = cardUrl({ w: registered.label.length > 46 ? registered.label.slice(0, 46) : registered.label, sub: stripHtml(post.title).slice(0, 60), cap: 'לקריאת היחידה ←' });
               robots = 'noindex, follow';
@@ -437,11 +437,14 @@ export default async function handler(req, res) {
       documentStatus = postLookupFailed ? 503 : 404;
       robots = 'noindex, follow';
       title = 'הפוסט לא נמצא · ' + SITE_NAME;
-      desc = 'המקור המבוקש אינו זמין ב-SOD1820.';
+      desc = `המקור המבוקש אינו זמין באתר ${SITE_NAME}.`;
     }
   }
-  const continuitySearch = req.publicReadingSearch ?? queryInPath;
-  const continuityParams = new URLSearchParams(continuitySearch);
+  // An attribution parameter never changes which document is read or its words. It is still a duplicate address of an open page, so the
+  // indexing decision reads the address as it was requested (Open Index Law 3): the clean canonical is the one that is indexed.
+  const requestedSearch = req.publicReadingSearch ?? queryInPath;
+  const continuitySearch = withoutTrackingParams2029(requestedSearch);
+  const continuityParams = new URLSearchParams(continuitySearch), requestedParams = new URLSearchParams(requestedSearch);
   const readContinuityRows = async (table, params, { signal } = {}) => {
     const result = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${new URLSearchParams(params)}`, { headers: ogHeaders, signal });
     if (!result.ok) throw new Error('continuity-source-unavailable');
@@ -486,14 +489,14 @@ export default async function handler(req, res) {
     title = 'מפת האתר · ' + SITE_NAME;
     desc = 'מפת האתר של סוד 1820. פוסטים, מחשבונים, מספרים, צפנים ומקורות לקריאה.';
     canonical = SITE + '/map';
-    robots = continuityParams.size ? 'noindex, follow' : 'index, follow';
+    robots = requestedParams.size ? 'noindex, follow' : 'index, follow';
     if (!continuityParams.size) req.publicReadingFirstWords?.({ kind: 'map' });
   } else if (productionReading && decodedKey === '/findings') {
     title = PUBLISHED_FINDINGS_READING.title + ' · ' + SITE_NAME;
     desc = PUBLISHED_FINDINGS_READING.description;
     canonical = SITE + '/findings';
     type = 'website';
-    robots = continuityParams.size ? 'noindex, follow' : 'index, follow';
+    robots = requestedParams.size ? 'noindex, follow' : 'index, follow';
     image = cardUrl({ w: PUBLISHED_FINDINGS_READING.title, sub: 'ממצאים ומקורות' });
     if (continuityParams.has('insight')) {
       const id = requestedPublicInsight2029(continuityParams);
@@ -501,10 +504,10 @@ export default async function handler(req, res) {
         const signal = AbortSignal.timeout(2500);
         const item = await readPublicInsight2029(path => readPublicSourcePath(path, signal), id);
         if (item) {
-          title = item.title + ' · ' + SITE_NAME;
+          title = composeSeoTitle(item.title);
           desc = item.body.slice(0, 170);
           canonical = SITE + item.href;
-          robots = continuityParams.size === 1 ? 'index, follow' : 'noindex, follow';
+          robots = requestedParams.size === 1 ? 'index, follow' : 'noindex, follow';
           req.publicReadingFirstWords?.({ kind: 'insight', ...item });
         } else {
           documentStatus = 404;
@@ -525,7 +528,7 @@ export default async function handler(req, res) {
     try {
       const signal = AbortSignal.timeout(2500);
       const archive = await readPublicArchive2029(path => readPublicSourcePath(path, signal), continuitySearch);
-      robots = continuityParams.size || !archive.collections.length ? 'noindex, follow' : 'index, follow';
+      robots = requestedParams.size || !archive.collections.length ? 'noindex, follow' : 'index, follow';
       req.publicReadingFirstWords?.({ kind: 'archive', ...archive });
     } catch {
       documentStatus = 503;
@@ -537,11 +540,11 @@ export default async function handler(req, res) {
     desc = reading.description;
     canonical = SITE + decodedKey;
     type = 'website';
-    image = cardUrl({ w: reading.title, sub: 'סוד 1820' });
+    image = cardUrl({ w: reading.title, sub: SITE_NAME });
     try {
       const signal = AbortSignal.timeout(2500);
       const data = await readPublicHistory2029(path => readPublicSourcePath(path, signal), decodedKey, continuitySearch);
-      robots = continuityParams.size || !data.sections.some(section => section.items.length) ? 'noindex, follow' : 'index, follow';
+      robots = requestedParams.size || !data.sections.some(section => section.items.length) ? 'noindex, follow' : 'index, follow';
       req.publicReadingFirstWords?.({ ...data, kind: decodedKey.slice(1) });
     } catch {
       documentStatus = 503;
@@ -552,7 +555,7 @@ export default async function handler(req, res) {
     desc = PUBLIC_REALITY_STREAM_2029.description;
     canonical = SITE + '/reality';
     type = 'website';
-    robots = continuityParams.size ? 'noindex, follow' : 'index, follow';
+    robots = requestedParams.size ? 'noindex, follow' : 'index, follow';
     if (!continuityParams.size) req.publicReadingFirstWords?.({ kind: 'reality' });
   } else if (productionReading && decodedKey === '/gallery') {
     // This admitted collection is not a Post slug. Selected images still pass
@@ -641,7 +644,7 @@ export default async function handler(req, res) {
     desc = COMMUNITY_CALCULATOR_SEO.description;
     // The bare calculator page brings search traffic (about 500 Google visits in 45 days) and stays indexable. Any query string can carry
     // names, dates or other private inputs, so those variants stay out of the index (and never reach the server metadata).
-    robots = continuityParams.toString() ? 'noindex, follow' : 'index, follow';
+    robots = requestedParams.toString() ? 'noindex, follow' : 'index, follow';
     image = cardUrl({ w: 'מחשבון הקהילה', sub: 'גימטריה · שמות · תאריך' });
   } else if (productionReading && (decodedKey === '/or-geula' || /^\/or-geula\/video\/[^/]+$/.test(decodedKey))) {
     const id = decodedKey.startsWith('/or-geula/video/') ? decodedKey.slice('/or-geula/video/'.length) : continuityParams.get('v');
@@ -670,11 +673,11 @@ export default async function handler(req, res) {
       const forum = await loadPublicForumContinuation2029(decodedKey === '/forum' ? null : decodedKey.slice(7), { readRows: readContinuityRows });
       documentStatus = publicContinuityHttpStatus2029(forum);
       if (forum.item) {
-        title = `${forum.item.title} · ${SITE_NAME}`;
+        title = composeSeoTitle(forum.item.title);
         desc = cleanDesc(forum.item.body || forum.item.title, 180);
         canonical = SITE + forum.item.href;
         if (forum.item.image) image = forum.item.image;
-        robots = continuityParams.size ? 'noindex, follow' : 'index, follow';
+        robots = requestedParams.size ? 'noindex, follow' : 'index, follow';
         req.publicReadingFirstWords?.({ kind: 'forum', title: forum.item.title, excerpt: forum.item.body.slice(0, 700) });
       } else if (documentStatus === 404 && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(decodedKey.slice(7))) {
         // Old addresses without a current public discussion retain their uniform continuation.
@@ -696,7 +699,7 @@ export default async function handler(req, res) {
     title = 'סטטיסטיקה · מה קורה עכשיו באתר · ' + SITE_NAME;
     desc = 'מה נחקר, נקרא ונסרק באתר: מספרים, פוסטים, מחשבונים, צפנים, קהילה ומנועי חיפוש. נתונים מצרפיים בלבד.';
     canonical = SITE + '/stats'; type = 'website'; robots = 'noindex, nofollow';
-    image = cardUrl({ w: 'סטטיסטיקה', sub: 'מה קורה ב־SOD1820' });
+    image = cardUrl({ w: 'סטטיסטיקה', sub: `מה קורה באתר ${SITE_NAME}` });
   } else if (productionReading && ['/community', '/community/researchers', '/members', '/contact', '/early-access', '/melech-hamisparim/718'].includes(decodedKey)) {
     const info = {
       '/community': ['הקהילה', 'שיחות ציבוריות, אנשים ומחשבון הקהילה.'],
@@ -706,7 +709,7 @@ export default async function handler(req, res) {
       '/early-access': ['גישה מוקדמת', 'עמוד הגישה המוקדמת של סוד 1820. ההרשמה אינה מופעלת בכניסה לדף.'],
       '/melech-hamisparim/718': ['מלך המספרים · 718', 'העמוד והפרסומים של מלך המספרים בסוד 1820.'],
     }[decodedKey];
-    title = `${info[0]} · ${SITE_NAME}`; desc = info[1]; image = cardUrl({ w: info[0], sub: 'SOD1820' });
+    title = `${info[0]} · ${SITE_NAME}`; desc = info[1]; image = cardUrl({ w: info[0], sub: SITE_NAME });
     // /community shows the same chat: consolidate it onto the chat address (the client declares the same canonical).
     if (decodedKey === '/community') canonical = SITE + '/community/chat';
     if (!['/community', '/community/researchers', '/members'].includes(decodedKey)) robots = 'noindex, follow';
@@ -748,13 +751,15 @@ export default async function handler(req, res) {
       if (kind === 'codes' && item && !continuityParams.size) req.publicReadingFirstWords?.({
         kind: 'code', code: { title: item.title, search_term: item.term, scope: item.scope, skip_distance: item.skip },
         findings: item.annotations.slice(0, 12).map(annotation => annotation.term),
+        // Saved facts of this cipher only (exactLocator exists only when the saved matrix was proven); a missing fact stays missing.
+        saved: { direction: item.direction, startIndex: item.exactLocator?.startIndex, corpusId: item.exactLocator?.corpusId, matrixImage: item.matrixImage, href: item.href, description: item.description, author: item.author, createdAt: item.createdAt },
       });
       const meta = publicLibraryMetadata2029({ kind, item, detail: true });
       documentStatus = item ? 200 : 404;
       if (kind === 'codes' && item) cipherLd = { '@context': 'https://schema.org', '@type': 'Article', headline: String(item.title).slice(0, 110), name: item.title, description: cleanDesc(meta.description, 300), url: canonical,
         inLanguage: 'he-IL', mainEntityOfPage: canonical, ...(item.createdAt ? { datePublished: item.createdAt } : {}), ...(meta.image ? { image: [meta.image] } : {}),
-        author: { '@type': 'Person', name: publicCreditName(item.author) || SITE_NAME }, publisher: { '@type': 'Organization', name: SITE_NAME, logo: { '@type': 'ImageObject', url: SITE + '/logo.png' } } };
-      title = `${meta.title} · ${SITE_NAME}`; desc = cleanDesc(meta.description, 180);
+        author: { '@type': 'Person', name: publicCreditName(item.author) || SITE_NAME }, publisher: { '@type': 'Organization', name: SITE_BRAND, logo: { '@type': 'ImageObject', url: SITE + '/logo.png' } } };
+      title = composeSeoTitle(meta.title); desc = cleanDesc(meta.description, 180);
       robots = meta.noindex ? 'noindex, follow' : 'index, follow';
       image = meta.image || cardUrl({ w: meta.title, sub: kind === 'books' ? 'ספר ומקור' : 'פרסום צופן שמור' });
     } catch { documentStatus = 503; robots = 'noindex, follow'; title = 'המקור לא נטען · ' + SITE_NAME; desc = 'לא הצלחנו לקרוא את המקור כרגע. אפשר לנסות שוב.'; }
@@ -780,6 +785,7 @@ export default async function handler(req, res) {
         }
       } catch { documentStatus = 503; robots = 'noindex, follow'; }
     }
+    if (decodedKey.startsWith('/codes') && requestedParams.size !== continuityParams.size) robots = 'noindex, follow';
   } else if (productionReading && (decodedKey === '/beit-midrash' || /^\/beit-midrash\/[^/]+$/.test(decodedKey))) {
     // The learning area is a public SPA route, not a Post slug: without this branch the document fell through to the
     // post lookup and answered 404 "הפוסט לא נמצא" although the page renders. The method/section in the URL is resolved
@@ -795,7 +801,7 @@ export default async function handler(req, res) {
     robots = 'noindex, follow';
     title = `הצ'אט הקהילתי · ${SITE_NAME}`;
     desc = 'הפורום הישן נסגר. השיחות ממשיכות בצ׳אט הקהילתי.';
-    image = cardUrl({ w: "הצ'אט הקהילתי", sub: 'SOD1820', cap: 'שיחות · שאלות · גילויים' });
+    image = cardUrl({ w: "הצ'אט הקהילתי", sub: SITE_NAME, cap: 'שיחות · שאלות · גילויים' });
     canonical = SITE + '/community/chat';
   } else if (launchClosed) {
     robots = 'noindex, follow';
@@ -805,7 +811,7 @@ export default async function handler(req, res) {
   } else if (decodedKey === '/community/chat') {
     // The bare chat page was indexed and brings search traffic: it stays indexable (as before the 2029 move).
     // Any query string (thread, reply, member, search, sort...) is a variant of it and stays out of the index.
-    robots = continuityParams.toString() ? 'noindex, follow' : 'index, follow';
+    robots = requestedParams.toString() ? 'noindex, follow' : 'index, follow';
     title = STATIC['/community/chat'].title;
     desc = STATIC['/community/chat'].desc;
     image = cardUrl(STATIC['/community/chat'].card);
@@ -860,7 +866,7 @@ export default async function handler(req, res) {
       title = `${q} = ${v} · ${m} · ${SITE_NAME}`;
       desc = d
         ? `תוצאת גימטריה משותפת: ${q} = ${v} בשיטת ${m}. קשר מאומת שנבחר: ${d} = ${v}. שוויון מספרי אינו הוכחה למשמעות. מה מסתתר בשם שלך?`
-        : `תוצאת גימטריה משותפת: ${q} = ${v} בשיטת ${m}. מה מסתתר בשם שלך? חשבו דרך מנוע SOD1820.`;
+        : `תוצאת גימטריה משותפת: ${q} = ${v} בשיטת ${m}. מה מסתתר בשם שלך? חשבו דרך מנוע ${SITE_NAME}.`;
       image = cardUrl({
         w: q,
         n: v,
@@ -874,7 +880,7 @@ export default async function handler(req, res) {
       canonical = `${SITE}/2029/gematria?${canonicalParams.toString()}`;
     } else {
       title = `מה מסתתר בשם שלך? · ${SITE_NAME}`;
-      desc = 'חשבו שם, מילה או ביטוי דרך מנוע הגימטריה הקנוני של SOD1820 ופתחו מסע גילוי.';
+      desc = `חשבו שם, מילה או ביטוי דרך מנוע הגימטריה הקנוני של ${SITE_NAME} ופתחו מסע גילוי.`;
       image = cardUrl({ w: 'מה מסתתר בשם שלך?', sub: 'מחשבון גימטריה', cap: 'חשב · גלה · שתף', sig: 'gem' });
       canonical = SITE + '/2029/gematria';
     }
@@ -986,7 +992,7 @@ export default async function handler(req, res) {
         else if (STATIC['/or-geula'].card) image = cardUrl(STATIC['/or-geula'].card);   // אין thumb → כרטיס אור-הגאולה הממותג (לא כרטיס-הבית)
         let t = stripHtml(c.text || '').trim();
         if (t === '🎬 עדכון וידאו' || t === '📷 עדכון') t = '';   // כיתובי-ברירת-מחדל → לא ככותרת
-        title = (t ? t.slice(0, 70) : 'אור הגאולה — סרטון') + ' · ' + SITE_NAME;
+        title = composeSeoTitle(t ? t.slice(0, 70) : 'אור הגאולה — סרטון');
         desc = cleanDesc(t || STATIC['/or-geula'].desc, 180) || DEFAULT_DESC;
         type = 'video.other';
         if (isVid) {
@@ -1014,9 +1020,9 @@ export default async function handler(req, res) {
         }
         if (v) {
           const nm = stripHtml(v.title || 'וידאו').trim();
-          title = `${nm || 'וידאו'} · ${SITE_NAME}`;
+          title = composeSeoTitle(nm || 'וידאו');
           const topics = Array.isArray(v.topics) ? v.topics.filter(Boolean).slice(0, 5) : [];
-          desc = cleanDesc(topics.length ? `${nm} — ${topics.join(' · ')}` : `${nm} — וידאו ב-SOD1820`, 180) || DEFAULT_DESC;
+          desc = cleanDesc(topics.length ? `${nm} — ${topics.join(' · ')}` : `${nm} — וידאו באתר ${SITE_NAME}`, 180) || DEFAULT_DESC;
           image = waSafeImage(safeVideoThumb(v.thumb_url, safeVideoThumb(v.poster_url, DEFAULT_IMAGE)));
           type = 'video.other';
           robots = v.google_indexable === true ? 'index, follow' : 'noindex, follow';
@@ -1048,7 +1054,7 @@ export default async function handler(req, res) {
     robots = 'noindex, nofollow';
     title = 'הממצא המבוקש אינו זמין לציבור · ' + SITE_NAME;
     desc = 'הממצא אינו קיים, אינו פומבי או אינו זמין כרגע. לא יוצג ממצא חלופי.';
-    image = cardUrl({ w: 'הממצא אינו זמין', sub: 'העולם · SOD1820', cap: 'אפשר לחזור לעולם ולגלות תוכן ציבורי' });
+    image = cardUrl({ w: 'הממצא אינו זמין', sub: 'העולם · סוד 1820', cap: 'אפשר לחזור לעולם ולגלות תוכן ציבורי' });
     canonical = SITE + '/world';
     if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestedFindingId)) {
       try {
@@ -1085,7 +1091,7 @@ export default async function handler(req, res) {
             attributionLabel: presented.attributionLabel, summary: presented.summary,
             statusLabel: unverified ? 'טרם אומת' : null });
           if (preview) {
-            title = preview.title + (unverified ? ' · טרם אומת' : '') + ' · ' + SITE_NAME;
+            title = composeSeoTitle(preview.title + (unverified ? ' · טרם אומת' : ''));
             desc = preview.description;
             image = preview.image; // existing 1200x630 branded /api/card; no unreviewed source image
             canonical = `${SITE}/world?finding=${encodeURIComponent(row.id)}#finding-${encodeURIComponent(row.id)}`;
@@ -1099,7 +1105,7 @@ export default async function handler(req, res) {
     if (["/unsubscribe", "/updates", "/login", "/auth/callback"].includes(key)) robots = "noindex, nofollow";
     if (key === "/posts") canonical = SITE + "/post";
     // The Hall's rooms and saved research are query variants of one page: only the bare address is indexed.
-    if (productionReading && launchGate?.key === 'lock_heichal' && continuityParams.size) robots = 'noindex, follow';
+    if (productionReading && launchGate?.key === 'lock_heichal' && requestedParams.size) robots = 'noindex, follow';
     if (productionReading && key === '/post') {
       const page = Number(continuityParams.get('page') || 1);
       if (continuityParams.get('q') || continuityParams.get('series')
@@ -1128,7 +1134,7 @@ export default async function handler(req, res) {
       const c = Array.isArray(rows) && rows[0];
       if (productionReading && !c) { documentStatus = 404; robots = 'noindex, follow'; }
       if (c) {
-        title = stripHtml(c.title) + ' · ' + SITE_NAME;
+        title = composeSeoTitle(stripHtml(c.title));
         desc = cleanDesc(c.subtitle || `מרכז ההתכנסות של ${stripHtml(c.title)}${(c.highlight_numbers || []).length ? ' — ' + c.highlight_numbers.join(' · ') : ''}`) || DEFAULT_DESC;
         type = 'website';
         // תמונת שיתוף דינמית: כותרת ההתכנסות גדולה + המספרים.
@@ -1265,9 +1271,9 @@ export default async function handler(req, res) {
     // expose its corpus server-side to crawlers. Match client noindex semantics.
     robots = 'noindex, nofollow';
     type = 'website';
-    title = `קורפוס חוקר · SOD1820 · ${SITE_NAME}`;
-    desc = 'Admin researcher corpus projection in SOD1820';
-    image = cardUrl({ w: 'קורפוס חוקר', sub: 'SOD1820', cap: 'ממשק מחקר פנימי' });
+    title = `קורפוס חוקר · ${SITE_NAME}`;
+    desc = `מקורות וממצאים מתוך קורפוס המחקר באתר ${SITE_NAME}`;
+    image = cardUrl({ w: 'קורפוס חוקר', sub: SITE_NAME, cap: 'ממשק מחקר פנימי' });
   } else if (key.startsWith('/community/researcher/')) {
     // 👤 דף חוקר קנוני (contributors) — כרטיס-שיתוף ממותג עם שם החוקר ותפקידו.
     // המשטח הציבורי/SEO של האדם (canonical_ui_components_law — כל URL קנוני = ענף OG).
@@ -1376,7 +1382,7 @@ export default async function handler(req, res) {
       description: desc,
       image: [image],
       author: { '@type': author === SITE_NAME ? 'Organization' : 'Person', name: author },
-      publisher: { '@type': 'Organization', name: SITE_NAME, logo: { '@type': 'ImageObject', url: SITE + '/logo.png' } },
+      publisher: { '@type': 'Organization', name: SITE_BRAND, logo: { '@type': 'ImageObject', url: SITE + '/logo.png' } },
       mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
       inLanguage: 'he-IL',
     };
@@ -1399,8 +1405,8 @@ export default async function handler(req, res) {
       name: convergenceLd.name,
       description: convergenceLd.description,
       inLanguage: 'he',
-      isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: SITE },
-      publisher: { '@type': 'Organization', name: SITE_NAME, logo: { '@type': 'ImageObject', url: SITE + '/logo.png' } },
+      isPartOf: { '@type': 'WebSite', name: SITE_BRAND, alternateName: [SITE_NAME, 'SOD1820'], url: SITE },
+      publisher: { '@type': 'Organization', name: SITE_BRAND, logo: { '@type': 'ImageObject', url: SITE + '/logo.png' } },
       breadcrumb: { '@id': canonical + '#breadcrumb' },
       ...(about.length ? { about } : {}),
       ...(image ? { primaryImageOfPage: { '@type': 'ImageObject', url: image } } : {}),
@@ -1409,7 +1415,7 @@ export default async function handler(req, res) {
       '@type': 'BreadcrumbList',
       '@id': canonical + '#breadcrumb',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'SOD1820', item: SITE },
+        { '@type': 'ListItem', position: 1, name: SITE_NAME, item: SITE },
         { '@type': 'ListItem', position: 2, name: 'העולם', item: SITE + '/world' },
         { '@type': 'ListItem', position: 3, name: convergenceLd.name, item: canonical },
       ],
@@ -1429,7 +1435,7 @@ export default async function handler(req, res) {
       ...(directVideoMetadataAllowed ? { contentUrl: orgeulaVid.contentUrl } : {}),
       url: videoCanonical || canonical,
       inLanguage: 'he-IL',
-      publisher: { '@type': 'Organization', name: SITE_NAME, logo: { '@type': 'ImageObject', url: SITE + '/logo.png' } },
+      publisher: { '@type': 'Organization', name: SITE_BRAND, logo: { '@type': 'ImageObject', url: SITE + '/logo.png' } },
     };
     jsonLd = `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
   } else if (royalBook?.ld && documentStatus === 200) {
@@ -1447,7 +1453,7 @@ export default async function handler(req, res) {
 <meta name="description" content="${esc(desc)}"/>
 <meta name="robots" content="${esc(robotsWithImagePreview(robots))}"/>
 <link rel="canonical" href="${esc(canonical)}"/>
-<meta property="og:site_name" content="${SITE_NAME}"/>
+<meta property="og:site_name" content="${SITE_BRAND}"/>
 <meta property="og:locale" content="he_IL"/>
 <meta property="og:type" content="${type}"/>
 <meta property="og:title" content="${esc(title)}"/>

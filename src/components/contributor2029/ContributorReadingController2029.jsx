@@ -1,18 +1,19 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../lib/AuthContext.jsx";
-import { publicLaunchActionsLocked } from "../../lib/publicLaunch2029.js";
+import { actionAccess2029 } from "../../lib/actionAccess2029.js";
 import { useResearch } from "../../lib/research/ResearchProvider.jsx";
 import { use2029Shell } from "../experience2029/Sod2029Shell.jsx";
 import { fetchContributorOverview } from "./contributorOverview2029Model.js";
 import { writerFeaturedItems, writerReadingEntity, writerReadingProjection } from "./contributorReading2029Model.js";
+import { listSaveNotice, saveIndicatorPhase } from "../../lib/research/personalSaveIndicator.js";
 import { updateWriterCuration } from "./contributorCuration2029Model.js";
 import { WriterReadingActions2029, WriterReadingSummary2029, WriterFeatured2029, WriterIntroductionEditor2029 } from "./ContributorReadingControls2029.jsx";
 
 export function useContributorReading2029(view, onRefresh) {
   const research = useResearch();
-  const { user, isAdmin } = useAuth();
-  const actionsLocked = publicLaunchActionsLocked(isAdmin);
+  const auth = useAuth(), { user } = auth;
+  const actionsLocked = !actionAccess2029("contributor.save", auth).allowed;
   const shell = use2029Shell();
   const location = useLocation();
   const visitorPreview = actionsLocked || new URLSearchParams(location.search).get("view") === "public";
@@ -62,15 +63,20 @@ export function useContributorReading2029(view, onRefresh) {
   const actions = (item) => {
     const entity = writerReadingEntity(item, key);
     if (!entity) return null;
-    const saved = !visitorPreview && research.cloudConfirmed === true && (research.saved || []).some((saved) => saved.type === entity.type && String(saved.ref) === String(entity.ref));
+    const kept = !visitorPreview && (research.saved || []).some((saved) => saved.type === entity.type && String(saved.ref) === String(entity.ref));
+    const saved = kept && research.cloudConfirmed === true;
+    // The words follow the server from the click on: waiting, confirmed, or the real reason it was not saved.
+    const { syncStatus, syncPending = 0, syncAwaitingAction = false, storageIssue = null } = research;
+    const mine = status.scope === scope && status.id === item.id ? status : null;
+    const saveText = mine?.attempt ? listSaveNotice({ phase: saveIndicatorPhase({ saved: kept, syncStatus, syncPending, syncAwaitingAction, attempt: mine.attempt }), syncStatus, storageIssue, syncPending }) : mine?.text || "";
     return <WriterReadingActions2029 saved={saved} onSave={!actionsLocked && research.saveItem ? () => {
       if (visitorPreview) { setStatus({ scope, id: item.id, text: "זו תצוגה ציבורית. אפשר לחזור לאזור האישי כדי לשמור." }); return; }
       const ok = research.saveItem(entity);
-      setStatus({ scope, id: item.id, text: ok ? "נשמר במכשיר · מסתנכרן לחשבון" : "השמירה אינה זמינה כרגע" });
+      setStatus({ scope, id: item.id, attempt: ok ? "saving" : "failed", text: "" });
     } : undefined} onResume={() => { recordOpen(item); if (item.href.startsWith("/")) navigate(item.href); else window.location.assign(item.href); }} isOwner={!visitorPreview && current.owner === true}
       onFeature={() => mutate("feature", { itemId: item.id, enabled: !selected.has(item.id) }, item.id)} featured={selected.has(item.id)} busy={state.state === "saving"}
       status={state.id === item.id && state.state === "limit" ? "אפשר לבחור עד שלושה כתבים להצגה. בטלו בחירה קיימת כדי להחליף כתב."
-        : state.id === item.id && ["error", "login_required"].includes(state.state) ? "לא ניתן לאשר את העדכון. רעננו לפני ניסיון נוסף." : status.scope === scope && status.id === item.id ? status.text : ""} />;
+        : state.id === item.id && ["error", "login_required"].includes(state.state) ? "לא ניתן לאשר את העדכון. רעננו לפני ניסיון נוסף." : saveText} />;
   };
   const header = view ? <>
     {!visitorPreview && (projected.savedCount > 0 || projected.resume) ? <WriterReadingSummary2029 {...projected} onOpenWorkspace={shell.openWorkspace} /> : null}

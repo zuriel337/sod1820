@@ -67,7 +67,7 @@ async function run(version,profile,{warmup=false,pair=0}={}){
   await expect(page.locator('.sod29-number-v10-method-card').filter({has:page.getByText('מילוי',{exact:true})}).first()).toBeEnabled({timeout:60000});
  };
  const readyHome=async()=>{await expect(page.locator('.h29-card-open').first()).toBeVisible({timeout:60000});await expect(page.locator('.h29-hero')).not.toContainText('טוען',{timeout:60000});};
- const readyWorld=async()=>{await expect(page.locator('.sod29-world-featured-connections .sod29-world-catalog-card').first()).toBeVisible({timeout:60000});};
+ const readyWorld=async()=>{await expect(page.locator('.sod29-world-featured-connections a[data-world-topic]').first()).toBeVisible({timeout:60000});};
  const menu=async label=>{if(profile.width<981){await page.locator('.sod29-mobile-menu-trigger').click();await page.locator('#sod29-mobile-navigation').getByRole('link',{name:label,exact:true}).click();}else await page.locator('.sod29-sidebar').getByRole('link',{name:label,exact:true}).click();};
  const clsOf=rows=>{let max=0,sum=0,first=0,last=0;for(const r of rows.filter(r=>!r.hadRecentInput).sort((a,b)=>a.time-b.time)){if(!sum||r.time-last>1000||r.time-first>5000){first=r.time;sum=r.value;}else sum+=r.value;last=r.time;max=Math.max(max,sum);}return max;};
  const step=async(name,action)=>{

@@ -34,3 +34,12 @@
 .ucr-replying{grid-column:1/-1;margin:0;font-size:.85rem;color:var(--s29-muted);display:flex;align-items:center;gap:6px}
 .ucr-sr{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:600px){.ucr-replies{margin-inline-start:10px;padding-inline-start:10px}.ucr-composer .r29-btn{min-inline-size:64px;padding-inline:12px}}
+/* Contribution kinds (hint, insight, source note, connection, gematria, cipher, picture): the same flat row, one quiet line above the text. Semantic tokens only. */
+.ucr-kind{margin:4px 0 0;display:inline-block;font-size:.8rem;font-weight:700;color:var(--s29-accent-text)}
+.ucr-title{margin:4px 0 0;font-weight:700;line-height:1.6;overflow-wrap:anywhere}
+.ucr-gem{margin:4px 0 0;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;overflow-wrap:anywhere}
+.ucr-gem-n{font-size:1.15rem;font-variant-numeric:tabular-nums}
+.ucr-gem small{font-size:.8rem;color:var(--s29-muted)}
+.ucr-img{display:block;margin-top:8px;max-width:min(100%,420px)}
+.ucr-img img{display:block;width:100%;height:auto;max-height:360px;object-fit:contain;border-radius:8px}
+.ucr-wait{margin:4px 0 0;font-size:.88rem;line-height:1.6;color:var(--s29-muted)}

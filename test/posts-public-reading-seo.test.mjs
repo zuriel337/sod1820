@@ -11,7 +11,9 @@ import Renderer, { act } from "react-test-renderer";
 // Controlled source adapters replace networking, layout and telemetry only.
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const stripImports = source => source.replace(/^import[^\n]*\n/gm, "");
-const page = stripImports(await readFile(new URL("../src/pages/Posts2029Page.jsx", import.meta.url), "utf8"));
+const page = stripImports(await readFile(new URL("../src/pages/Posts2029Page.jsx", import.meta.url), "utf8"))
+  // the entrance of "מימד חמש" has a test of its own (dimension-five-337)
+  .replace('import("../components/experience2029/DimensionFiveEntrance.jsx")', 'Promise.resolve({ default: () => null })');
 const taxonomy = stripImports(await readFile(new URL("../src/pages/PostsTaxonomy2029Page.jsx", import.meta.url), "utf8"))
   // The page is evaluated at the project root after removing its static imports.
   .replace('import("../components/', 'import("./src/components/')
@@ -37,11 +39,13 @@ for (const [name, foundation, release] of [["public", "false", "public-reading-2
     const CONTENT_SERIES_2029=[],AUTHORS={},POST_BACKGROUND_ASSETS_2029={};
     const startPostsCatalogViewportRestore2029=()=>({isRestoring:false,setReady(){},stop(){}});
     const trackPostsCatalogViewport2029=()=>()=>{},capturePostsCatalogDeparture2029=()=>{},rememberPostsCatalogViewport2029=()=>{},readPostsCatalogViewport2029=()=>null;
-    const applySeo=value=>globalThis.__postsSeo.seo.push(value),track=()=>{},postContentEntry2029=()=>null;
+    const SITE_NAME="סוד 1820",applySeo=value=>globalThis.__postsSeo.seo.push(value),track=()=>{},postContentEntry2029=()=>null;
     const humanContentTitle=value=>value,stripHtml=value=>value,bilingualDateLabel=value=>value;
     const NavigationIcon2029=()=>null,PostCategories2029=()=>null,PostFollowBox=()=>null,AdSlot=()=>null;
     const Sod2029Shell=({children})=>React.createElement(React.Fragment,null,children);
     const FrameState=({children})=>React.createElement('section',null,children);
+    const RoomTitle=({children})=>children;
+    import WaitingLine from './src/components/WaitingLine.jsx';
     ${page}
     ${taxonomy}
     export function SeoTestApp({entry}){return <MemoryRouter initialEntries={[entry]}><Routes>

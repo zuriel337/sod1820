@@ -36,8 +36,10 @@ export async function signInWithPassword(email, password) {
   return data;
 }
 
+// The profile of the account that is open on this page (AuthContext is the only caller). Its display choices follow it (displayAccount.js), once the page is quiet.
 export async function fetchProfile(userId) {
   if (!userId) return null;
+  if (import.meta.env.VITE_INTEGRATED_PREVIEW !== 'true') setTimeout(() => import('../components/experience2029/DisplayKept.jsx').then(m => m.followSignedIn(supabase, userId)).catch(() => {}), 1200);
   const { data } = await supabase
     .from('users').select(PROFILE_COLS).eq('id', userId).maybeSingle();
   return data || null;

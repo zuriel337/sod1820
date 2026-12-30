@@ -1,0 +1,12 @@
+/* The entrance of a book (BookEntrancePage): the book itself stands in the light of the room, beside its name. The rest is the entrance of the books (royalReading2029.css). */
+.bke-stand{grid-area:1/2;justify-self:center;width:min(300px,62vw);padding:34px 0 54px;position:relative;isolation:isolate}
+.bke-stand::before{content:"";position:absolute;z-index:-1;inset:-6% -58% 0;background:radial-gradient(ellipse 46% 52% at 50% 46%,color-mix(in srgb,var(--arb-glow) 42%,transparent),transparent)}
+.bke-stand::after{content:"";position:absolute;z-index:-1;inset:auto -14% 26px;height:34px;border-radius:50%;background:radial-gradient(closest-side,#0007,transparent)}
+.arb29 .bke-stand .src-cover b{font-size:clamp(1.35rem,2.4vw,2rem)}
+/* The name of a book may be long: it breaks into lines and never runs over the binding or out of the page. */
+.arb29 .bke .arb29-title{white-space:normal;text-wrap:balance;font-size:clamp(2.6rem,5vw,4.6rem);line-height:1.1}
+.bke-parts ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(32px,6vw,96px)}.bke-parts{margin-top:14px}
+.bke-keys{display:grid;gap:10px;margin-top:8px}.bke-keys li{padding-inline-start:18px;border-inline-start:3px solid var(--arb-fleck);line-height:1.6;max-width:62ch}
+.arr29-about h3{font-size:1.1rem;margin-top:6px}
+@media(max-width:900px){.bke-parts ul{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.arb29 .bke .arb29-title{font-size:clamp(2.3rem,11.5vw,3.2rem)}.bke-stand{grid-area:auto;width:min(168px,43vw);padding:8px 0 28px}.bke-stand::after{bottom:12px}.arg29.bke:not([data-live]) .arg29-say{margin-top:0}}

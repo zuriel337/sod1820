@@ -29,7 +29,7 @@ test("the texts the laboratory opens are the ones their maker writes, byte for b
 });
 test("one subject stands in every calculation space, by the site's own calculator, and a space that has nothing to count says so", async () => {
   const { SPACES, LAST_STOP, PLACES, saidOf, sidesOf, triangle, figureOf, spaceAt, stopOf } = await import("../src/components/heichal/methods/spaces.js"), { calcGem } = await import("../src/lib/gematriaCore.js");
-  assert.deepEqual(SPACES.map(s => s.id), ["letters", "space", "math", "cross", "chapters", "methods", "cipher"]); assert.equal(PLACES.length, LAST_STOP + 1);
+  assert.deepEqual(SPACES.map(s => s.id), ["letters", "space", "math", "cross", "chapters", "cipher", "methods"]); assert.equal(PLACES.length, LAST_STOP + 1);
   for (const s of SPACES.filter(s => s.stop)) { assert.equal(spaceAt(s.stop), s.id); assert.equal(stopOf(s.id), s.stop); assert.ok(s.enter, s.id); }
   const said = q => saidOf({ step: "idle" }, readTopic(q)), torah = said("אהבת תורה");
   assert.equal(torah.value.total, calcGem("אהבת תורה")); assert.equal(torah.value.total, 1019); assert.deepEqual(torah.shape.rows.map(r => r.sum), [1, 7, 806, 205]); assert.equal(torah.shape.empty, 2); assert.equal(torah.number.prime.index, 171);
@@ -79,8 +79,10 @@ test("a chapter and a number open the rooms of the letters too, with words of th
   assert.ok(figureOf("letters", saidOf({ step: "open" }, readTopic("תהלים קיט"))).waits); assert.ok(!openingOf({ passages: ["תהלים א"], words: [] }, tanakh).text.includes("יהוה"));
 });
 test("every calculation space has its picture, in one order for the laboratory, the Hall and the maker of the sheets", async () => {
-  const { SPACES } = await import("../src/components/heichal/methods/spaces.js"), order = readFileSync(new URL("../scripts/royal-books/rooms/rooms.js", import.meta.url), "utf8").match(/ROOMS = (\[[^\]]+\])/)[1], hall = src("components/heichal/royal20/Hall.jsx").match(/ALCOVES=(\[[^\]]+\])/)[1];
-  assert.deepEqual(JSON.parse(order), SPACES.map(s => s.id)); assert.deepEqual(JSON.parse(hall.replaceAll("'", '"')), SPACES.map(s => s.room));
+  const { SPACES } = await import("../src/components/heichal/methods/spaces.js"), order = readFileSync(new URL("../scripts/royal-books/rooms/rooms.js", import.meta.url), "utf8").match(/ROOMS = (\[[^\]]+\])/)[1], hall = src("components/heichal/royal20/Palace.jsx").match(/ALCOVES=(\[[^\]]+\])/)[1];
+  const rooms = JSON.parse(order), alcoves = JSON.parse(hall.replaceAll("'", '"')); assert.equal(rooms.length, alcoves.length); assert.deepEqual(rooms.slice(-2), ["calculator", "discovery"]); assert.deepEqual(alcoves.slice(-2), ["calculator", "methods"]);
+  for (const s of SPACES) { assert.equal(rooms[s.at], s.id, s.id); assert.equal(alcoves[s.at], s.id === "methods" ? "trials" : s.room, s.id); }
+  for (const css of ["components/heichal/royal20/gates.css", "components/heichal/methods/methods.css"]) assert.match(src(css), new RegExp(`calc\\(var\\(--at\\)/${rooms.length - 1}\\*100%\\) 0/${rooms.length}00% 100%`), css);
   for (const light of ["dark", "light", "parchment"]) { const file = readFileSync(new URL(`../src/components/heichal/methods/art/rooms-${light}.webp`, import.meta.url)); assert.ok(file.length > 20000 && file.length < 200000, `${light} ${file.length}`); }
 });
 test("the cipher stands in the Hall as the cipher laboratories, marked as being built, still open and still found by its old name", async () => {
@@ -88,4 +90,13 @@ test("the cipher stands in the Hall as the cipher laboratories, marked as being 
   const { title, badge } = HALL_ROOMS.cipher, space = SPACES.find(s => s.id === "cipher");
   assert.deepEqual([title, badge], ["מעבדות הצופן", "בבנייה"]); assert.deepEqual([space.title, space.badge], [title, badge]);
   assert.equal(roomOpen("cipher", {}), true); for (const q of ["הצופן התנ״כי", "הצופן", "מעבדות הצופן"]) assert.ok(findRooms(q, {}).some(r => r.id === "cipher"), q);
+});
+
+test("under the walk every line says what it opens, and the line of the stations follows the header that folds away", async () => {
+  const { readFileSync } = await import("node:fs"), read = name => readFileSync(new URL(`../src/components/heichal/${name}`, import.meta.url), "utf8");
+  const keep = read("HallKeep2029.jsx"), lab = read("methods/MethodsLab2029.jsx"), css = read("methods/methods.css"), walk = read("methods/Entrance.jsx");
+  assert.match(keep, /לדף המלא של \{n\}/); assert.match(keep, /מה קשור ל־\{n\}/); assert.doesNotMatch(keep, />חלונית|בעץ האחד/);
+  assert.match(lab, /\["walk", "one"\]\.includes\(view\) \? <More /, "doors in words under the research, tabs only over a view of their own");
+  assert.match(walk, /s\.badge \|\| f\.lacks \|\| f\.unit/, "a figure is told with its unit");
+  assert.match(css, /\[data-fold=away\] \.en\[data-live\]>\.hall-steps\{top:env\(safe-area-inset-top\)\}/);
 });

@@ -6,13 +6,15 @@ import { readResearchPulse } from "../../lib/researchPulse2029.js";
 import RoyalGaugeSlot2029, { gaugeDrawing } from "./RoyalGaugeSlot2029.jsx";
 import { HALL_TOOLS, hallLights, lightWords } from "./hallLights2029.js";
 import "./hallPulse2029.css";
-const Thread = gaugeDrawing(() => import("./TrendThread2029.jsx"));
+const Thread = gaugeDrawing(() => import("./TrendThread2029.jsx")), Ring = gaugeDrawing(() => import("./NumberRing2029.jsx"));
 function useReadable() {
   const [ready, setReady] = useState(false);
   useEffect(() => afterReadableContent2029(window.location.pathname, () => setReady(true)), []);
   return ready;
 }
 export const HallThread = () => <div className="hp337-seat"><RoyalGaugeSlot2029 screen="heichal" drawing={Thread} height="100%" /></div>;
+/** The ring of the number that stands in a room: how many of its findings were approved. */
+export const HallRing = ({ number }) => <RoyalGaugeSlot2029 key={number} screen="number" value={number} drawing={Ring} height="100%" />;
 /** The rooms that are lit now. A failed or an old answer lights nothing. */
 export function useHallLights() {
   const ready = useReadable(), [lit, setLit] = useState({});

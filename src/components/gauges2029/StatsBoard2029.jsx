@@ -1,0 +1,81 @@
+// The board of /stats (ZURIEL 337, 25.12.2026): the royal gauges in their full size, one after another. The same facts, floors and drawings as every room; nothing new is counted here.
+// First what people search in the calculators and in the cipher, then what they research, then how far the findings went, and only then the rhythm of the community.
+import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import RoyalGauge2029 from "./RoyalGauges2029.jsx";
+import { useGaugeFacts } from "./useGaugeFacts2029.js";
+import { israelHour } from "./RoyalGaugeTop2029.jsx";
+import CanonicalProgress from "../CanonicalProgress.jsx";
+import { gaugeNote, gaugeSentence, he } from "./gaugeModels2029.js";
+import { evaluateS4Capability } from "../../lib/spatial/gpuCapability.js";
+import { isAnon, onAnonChange } from "../../lib/privacy.js";
+import { numberExpressionFocusHref } from "../../lib/research/numberExpressionFocus.js";
+import "./royalGauges2029.css";
+import "./statsBoard2029.css";
+
+/** A drawing that already writes every one of its figures says the sentence only to a screen reader. */
+const DRAWN = new Set(["searches", "trends", "stages", "states"]);
+const Pillars = lazy(() => import("./StagesHall3D2029.jsx"));
+
+/** One gauge in its full size. Its place is kept from the first frame; the drawing itself comes when a reader is near it, so its one movement is seen. */
+function Gauge({ form, facts, high, note = true, title = null, hour = null }) {
+  const ref = useRef(null), [near, setNear] = useState(false);
+  useEffect(() => {
+    if (!window.IntersectionObserver) { setNear(true); return undefined; }
+    const watch = new IntersectionObserver(list => { if (list.some(e => e.isIntersecting)) { watch.disconnect(); setNear(true); } }, { rootMargin: "0px" });
+    watch.observe(ref.current); return () => watch.disconnect();
+  }, []);
+  return <figure ref={ref} className="sb337-gauge" data-gauge={form}>
+    {title ? <h3>{title}</h3> : null}
+    <span className="sb337-draw" style={{ "--high": `${high}px` }}>{near ? <RoyalGauge2029 form={form} facts={facts} hour={hour} /> : null}</span>
+    <figcaption>{DRAWN.has(form) ? <span className="sr-only">{gaugeSentence(form, facts)}</span> : <b>{gaugeSentence(form, facts)}</b>}{note ? <span>{gaugeNote(form, facts)}</span> : null}</figcaption>
+  </figure>;
+}
+/** A band whose answer is still on its way: its name and its full place, so nothing below it moves when it lands. */
+const Waiting = ({ band, title }) => <section className="sb337-band is-waiting" data-waiting={band}><h2>{title}</h2><CanonicalProgress compact title="קורא נתונים" phase={title} /></section>;
+const FOUND = "מהקליטה ועד הפרסום", RHYTHM = "הקצב של הקהילה";
+const Doors = ({ children }) => <p className="sb337-doors">{children}</p>;
+
+function Asked({ trends }) {
+  return [["מספרים", trends.numbers], ["ביטויים", trends.phrases]].filter(([, list]) => list.length).map(([name, list]) => <ol key={name} className="rg29-pick sb337-asked" aria-label={`${name} שנחקרים עכשיו`}>{list.slice(0, 15).map(x => <li key={x.phrase || x.n}>
+    <Link to={x.phrase ? numberExpressionFocusHref(x.value, { expression: x.phrase }) : `/number/${x.n}`}>{x.phrase ? <span>{x.phrase}</span> : null}<bdi>{he(x.phrase ? x.value : x.n)}</bdi>{x.turn ? <i data-turn={x.turn} role="img" aria-label={x.turn > 0 ? "בעלייה" : "בירידה"} /> : null}</Link></li>)}</ol>);
+}
+
+export default function StatsBoard2029({ readers, onState = null }) {
+  const { facts, waiting } = useGaugeFacts("stats", { readers, open: true }), [hidden, setHidden] = useState(isAnon), [hall, setHall] = useState(false);
+  useEffect(() => onAnonChange(setHidden), []);
+  const f = facts, any = Boolean(f && (f.searches || f.trends || f.findings || f.clock || waiting.length));
+  useEffect(() => { if (f) onState?.(any ? "ready" : "none"); }, [f, any, onState]);
+  if (!any) return null;
+  const three = Boolean(f.findings) && evaluateS4Capability().ok, stages = <RoyalGauge2029 form="stages" facts={f} />;
+  return <div className="rg29 sb337">
+    {f.searches ? <section className="sb337-band is-lead" aria-labelledby="sb337-search">
+      <h2 id="sb337-search">מה מחפשים בארמון</h2>
+      <Gauge form="searches" facts={f} high={330} />
+      <div className="sb337-side">
+        {f.people ? <Gauge form="people" facts={f} high={250} /> : null}
+        {f.total ? <Gauge form="total" facts={f} high={250} /> : null}
+      </div>
+      <Doors><Link to="/gematria">למחשבון</Link><Link to="/code">לצופן התנ״כי</Link></Doors>
+      {hidden ? <p className="sb337-private" role="status">מחקר פרטי פעיל. מה שמחפשים עכשיו אינו נכלל כאן.</p> : null}
+    </section> : null}
+    {f.trends ? <section className="sb337-band" aria-labelledby="sb337-asked">
+      <h2 id="sb337-asked">מה חוקרים עכשיו</h2>
+      <Gauge form="trends" facts={f} high={250} />
+      <Asked trends={f.trends} />
+    </section> : null}
+    {f.findings ? <section className="sb337-band" aria-labelledby="sb337-found">
+      <h2 id="sb337-found">{FOUND}</h2>
+      {hall && three ? <figure className="sb337-gauge is-wide"><Suspense fallback={stages}><Pillars facts={f} fallback={stages} /></Suspense><figcaption><b>{gaugeSentence("stages", f)}</b><span>{gaugeNote("stages", f)}</span></figcaption></figure> : <Gauge form="stages" facts={f} high={280} />}
+      <Gauge form="states" facts={f} high={120} title="מצב האישור" />
+      <Doors>{three ? <button type="button" aria-pressed={hall} onClick={() => setHall(v => !v)}>{hall ? "חזרה לציור" : "העמודים בתלת־ממד"}</button> : null}<Link to="/world">לעץ המחקר</Link></Doors>
+    </section> : waiting.includes("findings") ? <Waiting band="findings" title={FOUND} /> : null}
+    {f.clock ? <section className="sb337-band is-three" aria-labelledby="sb337-rhythm">
+      <h2 id="sb337-rhythm">{RHYTHM}</h2>
+      <Gauge form="clock" facts={f} high={300} hour={israelHour()} />
+      {f.week ? <Gauge form="week" facts={f} high={270} /> : null}
+      {f.days ? <Gauge form="pulse" facts={f} high={210} /> : null}
+      <Doors><Link to="/community">לקהילה</Link></Doors>
+    </section> : waiting.includes("rhythm") ? <Waiting band="rhythm" title={RHYTHM} /> : null}
+  </div>;
+}

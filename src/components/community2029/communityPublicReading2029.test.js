@@ -5,7 +5,8 @@ import vm from "node:vm";
 import { transformWithOxc } from "vite";
 import { fetchCommunityThreadTotals, normalizeCommunityThreadFocus, legacyLikeCount } from "../../lib/community/communityArchive.js";
 import { communityAccountReturnHref, communityChatHref, communityPersonReturnHref, communityReadingReturnHref } from "../../lib/community/communityPersonNavigation.js";
-import { plainMessageText, parseMessageFormatting, encodeMessageFormatting } from "../../lib/community/messageFormatting.js";
+import { MESSAGE_FORMAT_PREFIX, plainMessageText, parseMessageFormatting, encodeMessageFormatting } from "../../lib/community/messageFormatting.js";
+import { whatsappRuns } from "../../lib/community/whatsappFormatting2029.js";
 import { splitMessageLinks, messageLinkPreviews } from "../../lib/community/messageLinks.js";
 import { splitMessageNumbers } from "../../lib/community/messageNumbers.js";
 import { numberPageHref } from "../../lib/research/numberPageAddress.js";
@@ -52,9 +53,10 @@ async function harness(file, names, overrides = {}) {
     useAuth: () => ({ user: { id: "account" }, isAdmin: false, loading: false }),
     useCommunityReadingPosition2029: () => ({ resume: null, updates: {}, error: false }),
     useCommunityDraft2029: () => { const [draft, setDraft] = useState(""); const [replyTo, setReplyTo] = useState(null); return { draft, setDraft, replyTo, setReplyTo, status: "idle", clear() { setDraft(""); setReplyTo(null); }, setHasFiles() {} }; },
-    publicLaunchActionsLocked: isAdmin => isAdmin !== true,
+    publicLaunchActionsLocked: isAdmin => isAdmin !== true, actionAccess2029: (id, auth) => ({ allowed: Boolean(id) && auth.isAdmin === true }),
     communityActionsLocked: isAdmin => isAdmin !== true,
     PUBLIC_READING_PRODUCTION_ARTIFACT: false,
+    useRoyalDialog2029() {}, // the keyboard and focus of the member card, proven in a browser: test/one-dialog-337.browser.mjs
     use2029Palette: () => ({}), useLocation: () => location,
     useSearchParams: () => [new URLSearchParams(location.search)], useNavigate: () => () => {},
     publicStats: { messages: 1 }, normalizeCommunityThreadFocus, legacyLikeCount,
@@ -267,7 +269,7 @@ test("a long message expands in place and a direct message link opens its full t
 test("a number written in a message opens the existing Number capability in place; dates stay text and styled runs stay styled", async () => {
   const opened = [];
   const h = await harness("./CommunityMessageContent.jsx", ["CommunityMessageContent", "MessageNumber", "MessageNumbersText"], {
-    parseMessageFormatting, splitMessageLinks, messageLinkPreviews, splitMessageNumbers, numberPageHref,
+    parseMessageFormatting, MESSAGE_FORMAT_PREFIX, whatsappRuns, splitMessageLinks, messageLinkPreviews, splitMessageNumbers, numberPageHref,
     use2029Shell: () => ({ openNumber: target => opened.push(target) }), use2029Palette: () => ({ warmAccent: "#aa8800", accentText: "#0044aa" }),
   });
   const textOf = node => elements(node).filter(item => typeof item === "string");
@@ -303,7 +305,7 @@ test("a number written in a message opens the existing Number capability in plac
 
 test("the collapsed preview never turns a number inside a web address, a date or a telephone number into a Number link", async () => {
   const message = await harness("./CommunityLive2029.jsx", ["LiveMessage"], { plainMessageText, communityMessageShareUrl: () => null });
-  const content = await harness("./CommunityMessageContent.jsx", ["MessageNumbersText", "MessageNumber"], { splitMessageNumbers, numberPageHref, use2029Shell: () => ({}) });
+  const content = await harness("./CommunityMessageContent.jsx", ["MessageNumbersText", "MessageNumber"], { whatsappRuns, splitMessageNumbers, numberPageHref, use2029Shell: () => ({}) });
   const body = "ראו https://example.com/p?id=1237 וגם www.example.com/a?x=55 וגם example.com?id=77 ובתאריך 12–11–2026 ובטלפון 050 123 4567 ובמספר 848 ובשנת 2026. "
     + "משפט ארוך. ".repeat(120);
   const nodes = elements(message.render(message.LiveMessage, { row: { ...row, body }, focused: false }));
@@ -374,7 +376,7 @@ test("a direct #legacy-chat link still opens the old chat immediately", async ()
 
 test("restored production artifact reuses the existing ordinary-member composer", async () => {
   const h = await harness("./CommunityLive2029.jsx", ["CommunityLive2029"], { communityShareOwnWords,
-    PUBLIC_READING_PRODUCTION_ARTIFACT: true, communityActionsLocked: () => false,
+    PUBLIC_READING_PRODUCTION_ARTIFACT: true, actionAccess2029: id => ({ allowed: id.startsWith("community.") }),
   });
   const tree = elements(h.render(h.CommunityLive2029, {}));
   assert.ok(tree.some(node => node.props?.id === "community-live-draft"));
@@ -439,7 +441,7 @@ test("only registered members can submit a Community reply, guests get sign-in a
   const reply = { id: "11111111-1111-4111-8111-111111111111" };
   for (const [user, guest] of [[null, true], [{ id: "anonymous", is_anonymous: true }, true], [{ id: "account" }, false]]) {
     const h = await harness("./CommunityLive2029.jsx", ["CommunityLive2029"], { communityShareOwnWords,
-      PUBLIC_READING_PRODUCTION_ARTIFACT: true, communityActionsLocked: () => false, plainMessageText: value => value,
+      PUBLIC_READING_PRODUCTION_ARTIFACT: true, actionAccess2029: id => ({ allowed: id.startsWith("community.") }), plainMessageText: value => value,
       useAuth: () => ({ user, profile: {}, isAdmin: false, loading: false, verified: Boolean(user) }),
       useCommunityDraft2029: () => ({ draft: "שלום", setDraft() {}, replyTo: reply, setReplyTo() {}, status: "idle", clear() {}, setHasFiles() {}, reattach: false }),
     });

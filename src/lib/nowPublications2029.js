@@ -12,6 +12,7 @@ import { PROVEN_POST_SOURCE_UPDATES } from "./research/postSourceUpdates2029.js"
 import { publicPostUnitHref } from "./publicPostUrls.js";
 import { publicStorageMedia } from "./mediaEgressGuard.js";
 import { GROUP_SOURCE_CHANNELS, groupWriterPinListed } from "./research/worldGroupSource.js";
+import { plainWhatsappText } from "./community/whatsappFormatting2029.js";
 
 // Public name of the shared series is "מסרים"; the historical source titles and the series key stay untouched.
 export const NOW_SERIES_PUBLIC_LABEL = Object.freeze({ "messages-from-righteous": "מסרים" });
@@ -116,6 +117,20 @@ export function nowExcerpt({ title, fullText, summary }) {
   return { excerpt: body.slice(0, 1200), excerptIsLead: lead };
 }
 
+/**
+ * The opened row (ZURIEL 25.12.2026: the message was shown twice). Its words stand ONCE: a headline that is a line of its own, and the rest under it. When the message
+ * has no such line (it opens with a sentence, a number or a gematria), there is no headline and the whole message is the body, where its numbers can be pressed.
+ */
+export function nowOpenedText(model) {
+  const full = model?.fullText || "", title = model?.title || "";
+  if (!full) return { headline: title, body: "" };
+  const plain = plainWhatsappText(full).replace(/\s+/g, " ").trim(), stem = title.replace(/[…\s]+$/g, "");
+  if (stem && !plain.startsWith(stem)) return { headline: title, body: full };
+  const cut = full.indexOf("\n"), first = plainWhatsappText(cut < 0 ? full : full.slice(0, cut)).trim();
+  if (first.length <= 90 && /[א-ת]/.test(first) && !/\d|https?:/.test(first)) return { headline: first, body: cut < 0 ? "" : full.slice(cut + 1) };
+  return { headline: "", body: full };
+}
+
 /** Compact, filterable model for one feed row (see feedRows). */
 export function nowRowModel(row) {
   const item = row?.item || {};
@@ -148,11 +163,13 @@ export function nowRowModel(row) {
   // A public group source is labelled by its GROUP (the source); the writer stays in the byline.
   const hasGroupSource = isGroup || isDiscussion;
   const groupLabel = hasGroupSource ? clean(item.sourceGroupLabel) : "";
-  const sourceName = hasGroupSource ? (groupLabel || item.creator || "מקור ציבורי")
-    : isChannel ? (item.sourceLabel || item.creator || "")
+  // The site's own stored source name (sod1820) is shown as its one public credit.
+  const creator = /^sod ?1820$/i.test(item.creator || "") ? SYSTEM_BYLINE : item.creator;
+  const sourceName = hasGroupSource ? (groupLabel || creator || "מקור ציבורי")
+    : isChannel ? (item.sourceLabel || creator || "")
     : isGallery ? (item.sourceLabel || "זרם המציאות")
-    : isPost ? (item.sourceLabel === "פוסט מקור באתר" ? "" : item.sourceLabel || "") || item.creator || ""
-    : (item.creator || "");
+    : isPost ? (item.sourceLabel === "פוסט מקור באתר" ? "" : item.sourceLabel || "") || creator || ""
+    : (creator || "");
   const unverified = isGroup;
   // The SOURCE of the row by a stable key (ZURIEL 11.11.2026: one source picker is the primary control). A group is its group (Zvi stays the
   // writer, never the source); a channel is its channel; a series Post is its series; any other Post is "פרסומי האתר". Series, category,
@@ -177,8 +194,8 @@ export function nowRowModel(row) {
   const fullText = cleanNowText(mainMessage || item.fullText);
   const summary = cleanNowText(mainMessage || item.summary);
   const publication = isChannel ? item.publication : null;
-  const title = publication?.seo?.title || shortNowTitle((postEdited ? item.sourcePostTitle || item.label : row?.title) || item.label) || (video ? "סרטון" : image ? "תמונה" : "עדכון");
-  const byline = [seriesLabel, sourceName, isGroup ? item.creator : ""].filter((part, index, all) => part && all.indexOf(part) === index);
+  const title = publication?.seo?.title || shortNowTitle(plainWhatsappText((postEdited ? item.sourcePostTitle || item.label : row?.title) || item.label)) || (video ? "סרטון" : image ? "תמונה" : "עדכון");
+  const byline = [seriesLabel, sourceName, isGroup ? creator : ""].filter((part, index, all) => part && all.indexOf(part) === index);
   // Two pin kinds, one order (ZURIEL 11.11.2026): the owner's own pin (the Home featured item) leads; a writer pin follows it; then everything
   // else by time. A writer pin exists ONLY on a public group arrival (already proved by the server: group proof, verified number, approved
   // writer) whose writer is listed for its group (GROUP_WRITER_PINS_2029 — שחר יצחק קנדרו and יניב לוי in «הגילוי היומי») and that has a
@@ -212,7 +229,7 @@ export function nowRowModel(row) {
     inlineSeriesPostId: isPost && seriesKey === DIMENSION_FIVE_KEY && postId != null ? String(postId) : null,
     fullText, summary: summary && summary !== title ? summary : "",
     // A caption or a URL cannot displace the source title. The complete message is still in the opened row.
-    ...nowExcerpt({ unverified, title, fullText: publication?.seo?.title && (fullText.startsWith(title) || /^https?:\/\/\S+$/i.test(fullText)) ? "" : fullText, summary }),
+    ...nowExcerpt({ unverified, title, fullText: publication?.seo?.title && (fullText.startsWith(title) || /^https?:\/\/\S+$/i.test(fullText)) ? "" : plainWhatsappText(fullText), summary: plainWhatsappText(summary) }),
     // Unverified source rows stay two lines without a text excerpt; a group source WITH media still shows its preview.
     previewKind: textOnly || (unverified && !(isGroup && (video || image))) ? null : video ? "video" : audio ? null : (image || media) ? "image" : null,
     // Almost every row opens in place (ZURIEL 11.11.2026): its full text when the item carries it, otherwise the approved summary (a Post's excerpt),

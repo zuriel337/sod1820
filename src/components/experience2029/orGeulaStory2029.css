@@ -21,6 +21,9 @@
 @media(min-width:1000px){
  .sod29-content:has(>.og29-slot){display:grid;grid-template-columns:minmax(0,1fr) 205px;align-items:start}
  .sod29-content:has(>.og29-slot)>:not(.og29-slot){grid-column:1}
+ /* The thread of the frame keeps the whole first row; the rail and the page stand side by side under it. */
+ .sod29-content:has(>.og29-slot)>.kg-seat{grid-column:1/-1}
+ .sod29-content:has(>.kg-seat)>.og29-slot{grid-row:2}
  .sod29-content:has(>.og29-rest){display:block}
  .sod29-content>.og29-rest{display:none}
  .sod29-content>.og29-slot{grid-column:2;grid-row:1;position:sticky;top:90px;height:auto;align-self:start;margin-block-start:26px}

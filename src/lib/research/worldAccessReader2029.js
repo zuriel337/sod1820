@@ -169,7 +169,7 @@ async function readAccessPage(family, page, admin, search, signal, chapter) {
       query = select("nodes", "id,type,label,description,hebrew_date,incoming:edges!edges_to_node_fkey(count),outgoing:edges!edges_from_node_fkey(count)").eq("is_active", true).eq("type", family);
       field = "label";
       map = r => ({ title: cleanTitle(r.label), detail: cleanTitle(r.description).slice(0, 300),
-        note: ["עץ הידע · רשומה פעילה", r.hebrew_date, "קשרים נכנסים " + r.incoming[0].count, "קשרים יוצאים " + r.outgoing[0].count].filter(Boolean).join(" · "),
+        note: ["עץ הידע · רשומה פעילה", r.hebrew_date, r.incoming[0].count ? "קשרים נכנסים " + r.incoming[0].count : null, r.outgoing[0].count ? "קשרים יוצאים " + r.outgoing[0].count : null].filter(Boolean).join(" · "),
         href: family === "number" ? number(r.label) || worldNodeLocation(r.id) : worldNodeLocation(r.id) });
       break;
     case "expression":

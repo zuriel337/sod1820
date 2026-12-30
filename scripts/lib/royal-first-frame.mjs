@@ -11,9 +11,9 @@
 // The palace's own colours, per light. base/tile/fg/key are the ground of royalHome337.css; the rest is what the closed frame paints
 // (royalContinuity2029.css): frame = --bg of the bars, ink = --fg, gold = --gold, tool = the display control's blue, bar = the bottom bar, line, brow = the gold hairline.
 export const ROYAL_FIRST_FRAME_2029 = Object.freeze({
-  dark: { base: '#080f20', tile: '#101c31', fg: '#f2f5ff', key: '#f0d397', frame: '#041325', ink: '#faf9f4', gold: '#ffdc99', tool: '#a8c7ff', line: '#68edf73d', brow: '249 186 63', strip: '#0a1c41,#081228 55%,#0a1c41', bar: '#0f2045,#050b1d', glow: '55 81 138', chat: '#07040e' },
-  light: { base: '#f2f5fa', tile: '#ffffffc4', fg: '#122747', key: '#805a14', frame: '#f6f9ff', ink: '#122546', gold: '#764717', tool: '#2454b8', line: '#17366733', brow: '135 94 19', strip: '#dfe7fa,#fff 55%,#f4f1ea', bar: '#eaf0f9,#f4f7fc', glow: '197 215 243', chat: '#f2f5fa' },
-  parchment: { base: '#f7f1e4', tile: '#fffaf0', fg: '#27273b', key: '#745013', frame: '#f7e9ce', ink: '#122546', gold: '#744411', tool: '#284e9f', line: '#7548123d', brow: '128 87 14', strip: '#dfe2eb,#fff9ee 55%,#f4eada', bar: '#eee3cf,#f4edde', glow: '235 218 188', chat: '#f7f1e4' },
+  dark: { base: '#080f20', tile: '#101c31', fg: '#f2f5ff', key: '#f0d397', frame: '#041325', ink: '#faf9f4', gold: '#ffdc99', line: '#68edf73d', brow: '249 186 63', strip: '#0a1c41,#081228 55%,#0a1c41', bar: '#0f2045,#050b1d', glow: '55 81 138', chat: '#07040e' },
+  light: { base: '#f2f5fa', tile: '#ffffffc4', fg: '#122747', key: '#805a14', frame: '#f6f9ff', ink: '#122546', gold: '#764717', line: '#17366733', brow: '135 94 19', strip: '#dfe7fa,#fff 55%,#f4f1ea', bar: '#eaf0f9,#f4f7fc', glow: '197 215 243', chat: '#f2f5fa' },
+  parchment: { base: '#f7f1e4', tile: '#fffaf0', fg: '#27273b', key: '#745013', frame: '#f7e9ce', ink: '#122546', gold: '#744411', line: '#7548123d', brow: '128 87 14', strip: '#dfe2eb,#fff9ee 55%,#f4eada', bar: '#eee3cf,#f4edde', glow: '235 218 188', chat: '#f7f1e4' },
 });
 
 // The grounds of the rooms before their pictures arrive, in the document itself. Order = the frame's own data-illumination.
@@ -97,15 +97,16 @@ ${f} :is(.ff-strip,.ff-end,.ff-rail,.ff-dock){position:absolute;z-index:50}
 .ff-end{left:5px;inset-block-start:var(--ff-top);display:flex;direction:ltr}
 .ff-end>*{display:grid;place-items:center;width:44px;height:44px;font-size:15px}
 .ff-end .ff-g{color:var(--rf-gold)}
-.ff-end .ff-find{display:none;font-size:26px;line-height:26px;margin-inline-start:2px}
-.ff-face{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#0a142c;border:1px solid #f4b93ed3;color:#a8c7ff!important}
+.ff-end .ff-find{display:none;margin-inline-start:4px}
+.ff-end{--see-1:1.4px;--see-2:8px}.ff-show>*{translate:var(--see-1)}.ff-die>svg{translate:var(--see-2)}@media(max-width:1250px){.ff-end{--see-1:.6px;--see-2:1.8px}}@media(max-width:1050px){.ff-end{--see-1:8.6px;--see-2:5.8px}}@media(max-width:620px){.ff-end{--see-1:5.6px;--see-2:0px}}
+@media(max-width:350px){${waiting(HOME)} .ff-end .ff-die{display:none}}
+.ff-face{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#0a142c;border:1px solid #f4b93ed3;color:#a8c7ff!important}
 .ff-rail{display:none;position:fixed!important;right:8px;top:78px;bottom:10px;width:62px;border-radius:22px;border:1px solid var(--rf-line);background:linear-gradient(155deg,#68edf71c,transparent 36%),var(--rf-frame);box-shadow:0 0 24px #01052129}
 .ff-dock{position:fixed!important;bottom:0;left:50%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));direction:ltr;width:min(100%,554px);height:calc(68px + env(safe-area-inset-bottom));padding:5px 6px env(safe-area-inset-bottom);border-radius:26px 26px 0 0;background:linear-gradient(var(--rf-bar));box-shadow:0 -10px 35px #03042633,inset 0 1px var(--rf-line)}
 .ff-dock::before{content:"";position:absolute;inset:-1px 24% auto;height:1px;background:linear-gradient(90deg,transparent,rgb(var(--rf-brow)/.85),transparent)}
 .ff-dock>*{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:61px}
 .ff-dock>:not(.ff-orb) svg{color:var(--rf-gold)}
-.ff-dock .ff-here{opacity:.84;flex-flow:row wrap;align-content:center;column-gap:4px}.ff-here svg{flex:0 0 100%;stroke-width:2.5}
-.ff-here i{font:500 11px/1.2 Rubik;color:var(--rf-gold)}
+.ff-here svg{stroke-width:2.5}
 .ff-orb b{position:absolute;top:-19px;display:grid;place-items:center;width:53px;height:53px;border-radius:50%;border:1px solid #e5adff;color:#ffe5ff;background:radial-gradient(circle,#fffaff,#ac56d9 15%,#532873 48%,#231137 70%);box-shadow:0 0 0 4px var(--rf-frame),0 0 0 5px color-mix(in srgb,var(--rf-gold) 38%,transparent),0 0 26px #ac5ff083}
 .ff-orb svg{width:51px;height:51px;stroke-width:.85}
 .ff-orb span{margin-top:35px;font-size:min(12px,2.8vw);letter-spacing:-.1px;white-space:nowrap;direction:rtl}.ff-orb small{font:inherit;color:var(--rf-gold)}
@@ -114,13 +115,11 @@ ${f} a:focus-visible,${a} :focus-visible{outline:2px solid var(--rf-gold);outlin
 ${a}{inset:0 0 auto;color:var(--rf-ink)}
 ${a} details{position:absolute;right:5px;top:var(--ff-top)}
 ${a} summary{padding:0;color:inherit}${a} summary svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
-${a} .ff-panel{position:absolute;right:0;top:48px;width:min(300px,calc(100vw - 20px));padding:10px;border:1px solid var(--rf-line);border-radius:18px;background:var(--rf-frame);box-shadow:0 18px 44px #0006}
-${a} .ff-panel :is(nav,form){position:static;inline-size:auto;padding:0;border:0;background:none}
-${a} .ff-panel nav{display:grid;grid-template-columns:1fr 1fr;margin-block-end:8px}
-${a} input{background:var(--rf-tile);border-color:var(--rf-line)}${a} button{border:1px solid rgb(var(--rf-brow)/.56);border-radius:12px;padding-inline:14px;background:none;color:var(--rf-gold);font:inherit;cursor:pointer}
+${a} summary path{transform-origin:12px 12px;transition:transform .28s cubic-bezier(.22,.68,.23,1),opacity .2s}${a} details[open] summary path:first-child{transform:rotate(45deg) translateY(7px)}
+${a} details[open] summary path:last-child{transform:rotate(-45deg) translateY(-7px)}${a} details[open] summary path:nth-child(2){opacity:0}
 @media(min-width:621px){.ff-end .ff-find{display:grid}}
-@media(min-width:981px){.ff-rail{display:block}${a} details{top:4px!important;right:11px}${a} summary{min-inline-size:56px;min-block-size:56px;border-radius:50%;color:rgb(var(--rf-brow))}html:not([data-theme-2029="light"],[data-theme-2029="parchment"]) body .sod29-opening-actions summary{background:color-mix(in srgb,var(--rf-tool) 12%,transparent);box-shadow:inset 0 0 0 1px var(--rf-line)}}
-@media(min-width:1051px){${waiting(HOME)}{--ff-top:11px}.ff-strip{left:50%}.ff-end{left:12px;gap:4px}.ff-end .ff-login{width:131px;border-radius:99px;border:1px solid #d4af3761;background:#f9ba3f1f;justify-items:start;padding-inline-start:77px}.ff-login .ff-face{width:38px;height:38px;border-color:#d4af3761}.ff-end .ff-find{margin-inline-start:2px}}
+@media(min-width:981px){.ff-rail{display:block}${a} details{top:calc((var(--ff-h,78px) - 56px)/2)!important;right:11px}${a} summary{min-inline-size:56px;min-block-size:56px;border-radius:50%;color:rgb(var(--rf-brow))}html:not([data-theme-2029="light"],[data-theme-2029="parchment"]) body .sod29-opening-actions summary{background:#f5f5f00f;border:1px solid #f5f5f024;box-shadow:inset 0 1px #f5f5f01f,0 18px 48px #050b1d8c}}
+@media(min-width:1051px){${waiting(HOME)}{--ff-top:11px}.ff-strip{left:50%}.ff-end{left:12px;gap:4px}.ff-end .ff-login{width:131px;border-radius:99px;border:1px solid #d4af3761;background:#f9ba3f1f;justify-items:start;padding-inline-start:77px}.ff-login .ff-face{border-color:#d4af3761}}
 @media(min-width:1251px){.ff-end .ff-show{display:flex;align-items:center;gap:6px;width:auto}.ff-show em{display:inline!important}}
 .ff-show em{display:none;font-style:normal}
 ${wordsStyle('html body .sod29-first-words')}
@@ -132,6 +131,8 @@ const turned = (angles, body, about = '') => angles.map(angle => body.replace('@
 // The shapes are the frame's own (NavigationIcon2029, RoyalMotion2029 Compass/RazielSeal/GateMark, RoyalShellBar2029).
 const PERSON = icon(24, '0 0 24 24', '<circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3Z"/>');
 const DISPLAY = icon(30, '0 0 32 32', '<g class="ff-g"><path d="M15 5a11 11 0 0 0 0 22M12 1.8l.3 1.3M5.8 5.5l1 1M2.1 12l1.4.4M2.1 20l1.4-.4M5.8 26.5l1-1M12 30.2l.3-1.3"/><path d="M19 5.4a11 11 0 0 1 0 21.2 16.6 16.6 0 0 0 0-21.2Z" stroke-width="1.4"/></g><circle cx="14.8" cy="10" r="2" fill="currentColor" stroke="none"/><path d="M9.4 13.4q5.4 1.8 10.8 0M14.8 14.4v3.5m-3 4.6 3-4.6 3 4.6" stroke-width="2.1"/>');
+const DIE = icon(30, '0 0 32 32', `<path class="ff-g" d="M16 3.5 27 9.6v12.8L16 28.5 5 22.4V9.6Z M5 9.6l11 6 11-6M16 15.6v12.9"/><g fill="currentColor" stroke="none"><ellipse cx="16" cy="9.6" rx="2" ry="1.25"/>${[[8.6, 15.6], [12.4, 22.6], [19.4, 18.8], [21.5, 20.2], [23.6, 15.9], [19.4, 24], [23.6, 21.4]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="1.15" ry="1.6"/>`).join('')}</g>`);
+const SEARCH = icon(30, '0 0 24 24', '<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>');
 const COMPASS = icon(26, '-50 -50 100 100', `<circle r="41"/><circle r="37" stroke-dasharray="1 4.81"/>${turned([0, 90, 180, 270], '<path @ d="M0-46 2-40 0-33-2-40Z" fill="currentColor"/>')}<g transform="rotate(32)"><path d="M0-30 8 0 0 30-8 0Z"/><path fill="currentColor" d="M0-30V0H-8ZM0 30V0H8Z"/></g><circle r="3"/>`);
 const CALCULATOR = icon(24, '0 0 24 24', '<rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="6" width="8" height="3.5" rx="1"/><path d="M8.5 13.5h.01M12 13.5h.01M15.5 13.5h.01M8.5 17.5h.01M12 17.5h.01M15.5 17.5h.01"/>');
 const SEAL = icon(51, '0 0 72 72', `<circle cx="36" cy="36" r="27"/><circle cx="36" cy="36" r="32" stroke-dasharray="1 4"/>${turned([0, 45, 90, 135], '<ellipse cx="36" cy="36" rx="12" ry="33" @/>', ' 36 36')}<path fill="currentColor" stroke="none" d="M36 13Q38 34 59 36Q38 38 36 59Q34 38 13 36Q34 34 36 13"/>`);
@@ -141,9 +142,9 @@ const MORE = icon(24, '0 0 24 24', [[3, 3], [14, 3], [3, 14], [14, 14]].map(([x,
 export const ROYAL_FIRST_FRAME_MARKUP_2029 = `<div class="sod29-first-frame" dir="rtl">`
   + `<span class="ff-strip" aria-hidden="true"></span><span class="ff-rail" aria-hidden="true"></span>`
   + `<div class="ff-end"><a class="ff-login" href="/login" aria-label="התחברות לאזור האישי"><span class="ff-face">${PERSON}</span></a>`
-  + `<span class="ff-show" aria-hidden="true">${DISPLAY}<em>תצוגה ונגישות</em></span><a class="ff-find" href="/2029/posts" aria-label="חיפוש באתר">⌕</a></div>`
+  + `<span class="ff-show" aria-hidden="true">${DISPLAY}<em>תצוגה ונגישות</em></span><span class="ff-die" aria-hidden="true">${DIE}</span><a class="ff-find" href="/2029/posts" aria-label="חיפוש באתר">${SEARCH}</a></div>`
   + `<nav class="ff-dock" aria-label="כניסות מהירות">`
-  + `<span class="ff-here">${COMPASS}<span>כאן</span><i>בבנייה</i></span>`
+  + `<span class="ff-here">${COMPASS}<span>כאן</span></span>`
   + `<a class="ff-tool" href="/gematria">${CALCULATOR}<span>גימטריה</span></a>`
   + `<span class="ff-orb"><b aria-hidden="true">${SEAL}</b><span>רזיאל <small>בבנייה</small></span></span>`
   + `<a href="/2029/posts">${NOW}<span>עכשיו</span></a><a href="/map">${MORE}<span>עוד</span></a>`

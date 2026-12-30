@@ -11,7 +11,9 @@ import Renderer, { act } from "react-test-renderer";
 // controlled public reads. No browser, request, live side effect or full build.
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const stripImports = source => source.replace(/^import[^\n]*\n/gm, "");
-const page = stripImports(await readFile(new URL("../src/pages/Posts2029Page.jsx", import.meta.url), "utf8"));
+const page = stripImports(await readFile(new URL("../src/pages/Posts2029Page.jsx", import.meta.url), "utf8"))
+  // the entrance of "מימד חמש" has a test of its own (dimension-five-337)
+  .replace('import("../components/experience2029/DimensionFiveEntrance.jsx")', 'Promise.resolve({ default: () => null })');
 const wrapper = stripImports(await readFile(new URL("../src/pages/PostsTaxonomy2029Page.jsx", import.meta.url), "utf8"))
   .replace('import("../components/experience2029/PrayerCategorySources2029.jsx")', 'import("./src/components/experience2029/PrayerCategorySources2029.jsx")')
   .replace("export default function", "function");
@@ -33,12 +35,13 @@ await build({ stdin: { contents: `
   const CONTENT_SERIES_2029=[],AUTHORS={},POST_BACKGROUND_ASSETS_2029={};
   const startPostsCatalogViewportRestore2029=()=>({isRestoring:false,setReady(){},stop(){}});
   const trackPostsCatalogViewport2029=()=>()=>{},capturePostsCatalogDeparture2029=()=>{},rememberPostsCatalogViewport2029=()=>{},readPostsCatalogViewport2029=()=>null;
-  const applySeo=value=>globalThis.__taxonomyUi.seo.push(value),track=()=>{},postContentEntry2029=()=>null;
+  const SITE_NAME="סוד 1820",applySeo=value=>globalThis.__taxonomyUi.seo.push(value),track=()=>{},postContentEntry2029=()=>null;
   const humanContentTitle=value=>value,stripHtml=value=>value,bilingualDateLabel=value=>value;
   const NavigationIcon2029=()=>null,PostCategories2029=()=>null;
   const PostFollowBox=()=>React.createElement('aside',{'data-follow-fixture':true}),AdSlot=()=>null;
   const Sod2029Shell=({children})=>React.createElement(React.Fragment,null,children);
   const FrameState=({kind,title,children})=>React.createElement('section',{'data-frame-kind':kind},React.createElement('h2',null,title),children);
+  const RoomTitle=({children})=>children;
   ${page}
   ${wrapper}
   function LocationProbe(){const location=useLocation();useEffect(()=>{globalThis.__taxonomyUi.location=location},[location]);return null}

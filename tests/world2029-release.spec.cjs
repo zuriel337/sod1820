@@ -375,7 +375,8 @@ test('public World catalog remains searchable and paginated inside the new compo
   await expect(catalog).toBeVisible({ timeout: 30_000 });
   await expect(catalog.getByRole('heading', { name: 'נושאים וחיבורים', exact: true })).toBeVisible();
   await expect(catalog.getByText(/כרטיסים ציבוריים/)).toBeVisible({ timeout: 30_000 });
-  const cards = catalog.locator('.sod29-world-catalog-card');
+  // Each topic is a gate; the link that carries the topic identity is what is counted.
+  const cards = catalog.locator('a[data-world-topic]');
   expect(await cards.count()).toBeGreaterThan(0);
   const filters = await openWorldViewFilters(page);
   const search = filters.getByRole('textbox', { name: 'חיפוש בנושאים ובחיבורים' });
@@ -407,7 +408,8 @@ test('native canonical Topic 2029 renders 888 with semantic links and SEO identi
   await expect(heroNumber).toBeVisible({ timeout: 20_000 });
   await expect(heroNumber).toHaveText('888');
   await expect(article.locator('h1')).toHaveText('ציר בדיקה');
-  await expect(article).toContainText('מה מחבר את הציר הזה?');
+  // The royal topic page states what connects the topic right under its name, without a question above the answer.
+  await expect(article.locator('#topic-essential p').first()).toHaveText('מקור ציבורי מדומה לבדיקת ניווט בלבד');
   await expect(article).toHaveAttribute('data-topic-density','sparse');
   await expect(article).toContainText('יש כאן כרגע מעט חומר ישיר');
   await expect(article.getByText('בין שוויון מספרי לבין הרמז')).toHaveCount(0);

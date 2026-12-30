@@ -30,7 +30,7 @@ export function sceneWords(id, f) {
 }
 
 /** What stops the change: a reader who looks at it or stands on it, a page that is not seen, a sheet that is open, and a system that asked for no motion. */
-function useTurning(ref, held) {
+export function useTurning(ref, held) {
   const [seen, setSeen] = useState(false), [still, setStill] = useState(true);
   useEffect(() => {
     const el = ref.current; if (!el) return undefined;

@@ -1,0 +1,42 @@
+/* The living pulse at the head of "עכשיו" (ZURIEL 337, 25.12.2026). One line, and under it the measures as lights on a thread.
+   No box and no fill behind a measure: sapphire night, gold line, light. Colours are the roles of .rg29. Every height is fixed before the answer arrives. */
+.np337{position:relative;inline-size:100%;min-inline-size:0;direction:rtl;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+:is(#rg29 #rg29-seat,.np337 button){margin:0;border:0!important;background:none!important;box-shadow:none!important;font-family:var(--s29-font-ui,inherit);letter-spacing:normal;color:var(--rg-ink);cursor:pointer}
+:is(#rg29 #rg29-seat,.np337 button):focus-visible{outline:2px solid var(--s29-focus-ring);outline-offset:-2px;border-radius:10px}
+.np337-measure{display:flex;align-items:center;gap:14px;min-inline-size:0;inline-size:100%;padding:0;text-align:start}
+.np337-mark{flex:none;display:grid;place-items:center;inline-size:86px}
+.np337-mark .rg29-svg{--size:min(50px,calc(86px/var(--ratio)));block-size:var(--size);inline-size:calc(var(--size)*var(--ratio));max-inline-size:none}
+.np337-image{inline-size:56px;block-size:56px;object-fit:cover;outline:1px solid var(--rg-gold);outline-offset:3px}
+.np337-say{display:grid;gap:2px;min-inline-size:0}
+.np337-head{display:flex;align-items:baseline;gap:8px;min-inline-size:0;white-space:nowrap}
+.np337-head bdi{font-size:30px;line-height:1.05;font-weight:700;font-variant-numeric:tabular-nums lining-nums}
+.np337-head b{min-inline-size:0;font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.np337-under{font-size:14px;line-height:1.35;color:var(--rg-soft);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;overflow-wrap:anywhere}
+.np337-under time{color:var(--rg-ink)}
+.np337-step{display:inline-flex;align-items:center;justify-content:center;gap:2px;min-inline-size:44px;block-size:44px;padding:0}
+.np337-step svg{flex:none;fill:none;stroke:var(--rg-soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.np337-step:hover svg{stroke:var(--rg-ink)}
+.np337.is-empty.is-empty{display:grid;grid-template:1fr/1fr;place-items:center;block-size:100%}.np337.is-empty a{color:var(--s29-accent-text)}
+.np337.is-waiting.is-waiting{display:grid;grid-template:1fr/1fr;align-items:center;block-size:100%}.np337.is-waiting i{block-size:1px;background:linear-gradient(90deg,transparent,var(--rg-gold),transparent);opacity:.6}
+
+.np337{display:grid;grid-template-columns:minmax(0,1fr) 44px;grid-template-rows:62px 26px}
+.np337 .np337-measure{block-size:62px}
+.np337 .np337-hands{display:grid;place-items:center}
+.np337-thread{grid-column:1/-1;position:relative;display:flex;justify-content:space-between}
+.np337-thread::before{content:"";position:absolute;inset-inline:4%;inset-block-start:50%;block-size:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--rg-gold) 55%,transparent) 12% 88%,transparent)}
+.np337-thread button{position:relative;flex:1 1 0;min-inline-size:24px;block-size:26px;padding:0;display:grid;place-items:center}
+.np337-thread button::after{content:"";position:absolute;inset-inline:0;inset-block:-4px -14px}
+.np337-thread i{position:relative;z-index:1;display:block;overflow:hidden;inline-size:7px;block-size:7px;border-radius:99px;background:var(--rg-blue);box-shadow:0 0 0 3px var(--s29-page)}
+.np337-thread button[aria-pressed=true] i{inline-size:26px;background:var(--rg-channel);box-shadow:0 0 0 3px var(--s29-page),0 0 16px 2px color-mix(in srgb,var(--rg-flare) 40%,transparent)}
+.np337-thread button[aria-pressed=true] i::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--rg-flare);transform-origin:100% 50%}
+
+@media (max-width:350px){.np337-measure{gap:9px}.np337-mark{inline-size:68px}.np337-mark .rg29-svg{--size:min(40px,calc(68px/var(--ratio)))}.np337-head bdi{font-size:25px}.np337-head b{font-size:15px}.np337-under{font-size:13px}}
+@media (min-width:981px){.np337{max-inline-size:620px;margin-inline:auto}}
+@media (prefers-reduced-motion:no-preference){
+  .sod29-root:not([data-frame-reduced-motion="true"]) .np337 .np337-measure{animation:np337-in 520ms cubic-bezier(.2,.7,.2,1) backwards;--from:-26px}
+  .sod29-root:not([data-frame-reduced-motion="true"]) .np337 .np337-measure[data-way=back]{--from:26px}
+  .sod29-root:not([data-frame-reduced-motion="true"]) .np337-thread i[data-run]::before{animation:np337-fill var(--ms) linear}
+  .sod29-root:not([data-frame-reduced-motion="true"]) .np337.is-waiting i{animation:rg29-beat 1.8s ease-in-out infinite}
+}
+@keyframes np337-in{from{opacity:0;transform:translateX(var(--from))}}
+@keyframes np337-fill{from{transform:scaleX(0)}}
+@media (forced-colors:active){.np337-thread i{background:CanvasText}.np337-thread button[aria-pressed=true] i::before{background:Highlight}}

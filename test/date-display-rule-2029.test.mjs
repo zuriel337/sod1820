@@ -56,7 +56,7 @@ test("only the Now sheet uses its existing relative-only display", () => {
     "src/components/experience2029/NowRoyalCenter2029.jsx",
   ]);
   const frameFile = name => fs.readFileSync(path.join(ROOT, "src/components/experience2029", name), "utf8");
-  assert.match(frameFile("NowPublications2029.jsx"), /<NowPulseLineSlot2029 onOpen=\{onOpen\} \/>/);
+  assert.match(frameFile("NowPublications2029.jsx"), /<RoyalGaugeSlot2029 [^>]*screen="now"/);
   assert.match(frameFile("NowPulseLine2029.jsx"), /fullDates \? recordTimeLabel\(model\.latestAt, "relative"\) : relativeTimeLabel\(model\.latestAt\)/);
   assert.match(frameFile("HomeComposition2029.jsx"), /<RoyalGaugeSlot2029 screen="home" \/>/);
 });

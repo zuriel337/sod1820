@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { parseSiteCheckPaths } from './site-check-paths-2029.mjs';
 import { acceptPublishedPost, acceptPublishedPostSources, measurePostLineAlignment, parsePublishedPostSources, watchPostAudio } from './lib/published-post-acceptance-2029.mjs';
 import { captureGuestEvidence } from '../tests/fixtures/check-site-visual-receipt.cjs';
+import { openSiteCheckContext, reportMeasurement } from './lib/site-check-context-2029.mjs';
 
 const production = 'https://sod1820.co.il';
 const core = [
@@ -21,7 +22,7 @@ const core = [
 const otherPublic = [
   ['/archive', /ארכיון/],
   ['/gallery', /גלריות/],
-  ['/timeline', /ציר הזמן/],
+  ['/timeline', /ציר (?:ההתגלות|הזמן)/],   // the axis of revelation; the earlier heading until it is released
   ['/books', /^היכל הספרים$/],
   ['/beit-midrash', /לומדים לגלות/],
   ['/findings', /ממצאים שפורסמו/],
@@ -85,17 +86,11 @@ async function publicPage(page, path, heading) {
 
 async function mobileGuest(browser, devices, paths) {
   assert.ok(paths.length > 0, 'Mobile measurement needs specific public paths');
-  // Live spot checks use the existing external runner. Block analytics from
-  // the test context so these visits do not become a field sample on our site.
-  const context = await browser.newContext({ ...devices['Pixel 7'], locale: 'he-IL' });
+  // Live spot checks use the existing external runner. The shared context keeps
+  // these visits out of our own statistics (and sees the worker's fetches too).
+  const { context, measurement } = await openSiteCheckContext(browser, { ...devices['Pixel 7'], locale: 'he-IL' });
+  let failed = false;
   try {
-    // The public bootstrap needs its service worker. Context routing also
-    // sees the worker's outgoing fetches, unlike routing a single page.
-    let blockedAnalytics = 0;
-    const blockAnalytics = visitContext => visitContext.route(/(?:\/rpc\/(?:ingest_event|track_visit|link_identity)|\/functions\/v1\/meta-capi)(?:\?|$)|https:\/\/(?:www\.)?(?:google-analytics\.com|googletagmanager\.com|connect\.facebook\.net|facebook\.com)\//, route => {
-      blockedAnalytics++;
-      return route.abort();
-    });
     const measurePaint = visitContext => visitContext.addInitScript(() => {
       let lcp = null, shifts = [];
       let lcpElement = null;
@@ -142,29 +137,24 @@ async function mobileGuest(browser, devices, paths) {
           controlledByWorker: Boolean(navigator.serviceWorker?.controller), resourcesByType, reads };
       };
     });
-    await blockAnalytics(context);
     await measurePaint(context);
-    let failed = false;
     for (const path of paths) {
       // Home uses a fresh profile and then revisits the same URL in that profile.
       // Playwright routing disables the HTTP cache; the worker and client storage stay active.
-      const visitContext = path === '/' ? await browser.newContext({ ...devices['Pixel 7'], locale: 'he-IL' }) : context;
-      if (path === '/') {
-        await blockAnalytics(visitContext);
-        await measurePaint(visitContext);
-      }
+      const own = path === '/' ? await openSiteCheckContext(browser, { ...devices['Pixel 7'], locale: 'he-IL' }) : null;
+      const visitContext = own?.context ?? context, visitMeasurement = own?.measurement ?? measurement;
+      if (own) await measurePaint(visitContext);
       const page = await visitContext.newPage();
-      const analyticsBefore = blockedAnalytics;
       try {
         for (const visit of path === '/' ? ['cold', 'return'] : [null]) {
           if (visit === 'return') await page.goto('about:blank');
-          const blockedBeforeVisit = visit === 'return' ? blockedAnalytics : analyticsBefore;
+          const blockedBeforeVisit = visitMeasurement.blocked;
           await publicPage(page, path, core.find(([name]) => name === path)?.[1]);
           const usefulMs = await page.evaluate(() => Math.round(performance.now()));
           await page.waitForTimeout(visit ? 4000 : 1000);
           const metrics = await page.evaluate(home => window.readSiteCheckMetrics(home), Boolean(visit));
           console.log('MOBILE ' + JSON.stringify({ path, resolvedPath: new URL(page.url()).pathname, ...(visit ? { visit } : {}), usefulMs, ...metrics,
-            blockedAnalytics: blockedAnalytics - blockedBeforeVisit }));
+            blockedAnalytics: visitMeasurement.blocked - blockedBeforeVisit }));
         }
         console.log(`PASS Pixel 7 ${path}`);
       } catch (error) {
@@ -173,13 +163,17 @@ async function mobileGuest(browser, devices, paths) {
         if ([401, 403, 429].includes(error.actual)) break;
       } finally {
         await page.close();
-        if (visitContext !== context) await visitContext.close();
+        if (own) {
+          await visitContext.close();
+          if (reportMeasurement(`Pixel 7 ${path}`, visitMeasurement)) failed = true;
+        }
       }
     }
-    return failed;
   } finally {
     await context.close();
+    if (reportMeasurement('Pixel 7', measurement)) failed = true;
   }
+  return failed;
 }
 
 async function publishedPostGuest(browser, devices, paths, sourceExpectations) {
@@ -193,11 +187,9 @@ async function publishedPostGuest(browser, devices, paths, sourceExpectations) {
     ['desktop-1440', { viewport: { width: 1440, height: 900 } }],
   ]) {
     for (const theme of ['light', 'parchment', 'dark']) {
-      const context = await browser.newContext({ ...options, locale: 'he-IL' });
+      const { context, measurement } = await openSiteCheckContext(browser, { ...options, locale: 'he-IL' });
       try {
         await context.addInitScript(preset => localStorage.setItem('sod2029:theme-preset', preset), theme);
-        await context.route(/(?:\/rpc\/(?:ingest_event|track_visit|link_identity)|\/functions\/v1\/meta-capi)(?:\?|$)|https:\/\/(?:www\.)?(?:google-analytics\.com|googletagmanager\.com|connect\.facebook\.net|facebook\.com)\//,
-          route => route.abort());
         for (const [index, path] of paths.entries()) {
           const page = await context.newPage();
           const audioRequests = watchPostAudio(page);
@@ -232,6 +224,7 @@ async function publishedPostGuest(browser, devices, paths, sourceExpectations) {
         }
       } finally {
         await context.close();
+        if (reportMeasurement(`Post ${profile} ${theme}`, measurement)) failed = true;
       }
     }
   }
@@ -246,11 +239,9 @@ async function homeGatesGuest(browser, devices) {
     ['phone-390', devices['iPhone 13']],
     ['desktop-1440', { viewport: { width: 1440, height: 900 } }],
   ]) {
-    const context = await browser.newContext({ ...options, locale: 'he-IL' });
+    const { context, measurement } = await openSiteCheckContext(browser, { ...options, locale: 'he-IL' });
     const page = await context.newPage();
     try {
-      await context.route(/(?:\/rpc\/(?:ingest_event|track_visit|link_identity)|\/functions\/v1\/meta-capi)(?:\?|$)|https:\/\/(?:www\.)?(?:google-analytics\.com|googletagmanager\.com|connect\.facebook\.net|facebook\.com)\//,
-        route => route.abort());
       await publicPage(page, '/');
       const gates = page.locator('nav[data-home-gates="start-language"]');
       await gates.waitFor({ timeout });
@@ -284,6 +275,7 @@ async function homeGatesGuest(browser, devices) {
       console.log(`FAIL Home gates ${profile} (${String(error.message || error.name).split('\n')[0]})`);
     } finally {
       await context.close();
+      if (reportMeasurement(`Home gates ${profile}`, measurement)) failed = true;
     }
   }
   return failed;
@@ -299,7 +291,7 @@ async function hallGuest(browser, devices) {
     ['desktop-1440', { viewport: { width: 1440, height: 900 } }],
     ['Pixel 7', devices['Pixel 7']],
   ]) {
-    const context = await browser.newContext({ ...options, locale: 'he-IL' });
+    const { context, measurement } = await openSiteCheckContext(browser, { ...options, locale: 'he-IL' });
     const check = async (name, run) => {
       const page = await context.newPage();
       try {
@@ -334,11 +326,31 @@ async function hallGuest(browser, devices) {
         const body = page.frameLocator('section.hall-lab iframe').locator('body');
         await body.waitFor({ timeout });
         // The frame reports "ready" before its scene writes the text: wait for the words, up to the same limit as every page, and print how long it took.
+        // A laboratory that opens on its writing line alone (since the Hall package of 25.12.2026) is checked the way a visitor uses it: a word is written, and the answer must appear.
         const from = Date.now();
-        let words = 0;
-        while ((words = (await body.innerText({ timeout })).trim().length) <= 80 && Date.now() - from < timeout) await page.waitForTimeout(100);
-        assert.ok(words > 80, `the laboratory is almost empty (${words} characters)`);
-        console.log(`LAB ${profile} ${lab} ${words} characters, ${Date.now() - from}ms after the frame was ready`);
+        const line = body.getByRole('textbox').first();
+        let words = 0, written = false;
+        while ((words = (await body.innerText({ timeout })).trim().length) <= 80 && Date.now() - from < timeout) {
+          if (!written && words && await line.isVisible()) { await line.fill('משיח'); await line.press('Enter'); written = true; }
+          await page.waitForTimeout(100);
+        }
+        assert.ok(words > 80, `the laboratory is almost empty (${words} characters${written ? ' after a word was written' : ''})`);
+        console.log(`LAB ${profile} ${lab} ${words} characters${written ? ' after a word was written' : ''}, ${Date.now() - from}ms after the frame was ready`);
+      });
+      // A place that was kept while the retired אטב״ח was active (foundation 4). The Hall hands its frame the same words when a kept finding is opened;
+      // the answer must be the site's one active method and its value (352), never the retired one (202). Nothing is saved.
+      await check('kept place', async page => {
+        await page.addInitScript(() => { if (window === top) { window.__siteCheckKept = []; addEventListener('message', event => window.__siteCheckKept.push(event.data)); } });
+        await goto(page, production, '/heichal?lab=gematria');
+        await page.waitForFunction(() => window.__siteCheckKept.some(one => one?.kind === 'v14-return'), null, { timeout });   // the laboratory answered once, so it listens
+        const opened = await page.evaluate(async ([word, locator, limit]) => {
+          const place = () => window.__siteCheckKept.map(one => one?.kind === 'v14-return' && one.point?.context?.selection).find(one => one?.locator === locator);
+          document.querySelector('section.hall-lab iframe').contentWindow.postMessage({ kind: 'royal-subject', alone: true, space: 'letters', word, locator }, '*');
+          for (const until = Date.now() + limit; !place() && Date.now() < until;) await new Promise(done => setTimeout(done, 100));
+          const found = place();
+          return found && { word: found.expression, method: found.method, value: found.resultValue };
+        }, ['משיח', 'heichal/משיח/12/0/all', timeout]);
+        assert.deepEqual(opened, { word: 'משיח', method: 'אטבח_רבנו_חנאל', value: 352 });
       });
       await check('closed book', async page => {
         await goto(page, production, '/heichal?lab=ahavat');
@@ -350,6 +362,7 @@ async function hallGuest(browser, devices) {
       });
     } finally {
       await context.close();
+      if (reportMeasurement(`Hall ${profile}`, measurement)) failed = true;
     }
   }
   return failed;
@@ -391,7 +404,7 @@ async function guest(browser, devices, extraPaths = []) {
     ['phone-390', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }],
     ['Pixel 7', devices['Pixel 7']],
   ]) {
-    const context = await browser.newContext({ ...options, locale: 'he-IL' });
+    const { context, measurement } = await openSiteCheckContext(browser, { ...options, locale: 'he-IL' });
     try {
       const page = await context.newPage();
       let routes = [...core, ...extra];
@@ -435,6 +448,7 @@ async function guest(browser, devices, extraPaths = []) {
       }
     } finally {
       await context.close();
+      if (reportMeasurement(`${profile}`, measurement)) failed = true;
     }
   }
   if (blocked.length) {

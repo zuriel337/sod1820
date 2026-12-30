@@ -77,7 +77,8 @@ test("the real git diff is read: added lines are attributed to their file, delet
 });
 
 // Every gated job must gate EVERY step after the selector, or a skipped selection would still run (or half-run) the heavy work.
-const gatedJobs = [["live-contracts-2029.yml", "security-sql-contracts", "sql"], ["live-contracts-2029.yml", "marketing-browser-2029", "heavy"], ["live-contracts-2029.yml", "auth-browser-acceptance-2029", "heavy"],
+const gatedJobs = [["live-contracts-2029.yml", "security-sql-contracts", "sql"], ["live-contracts-2029.yml", "marketing-browser-2029", "heavy"], ["live-contracts-2029.yml", "auth-browser-sign-in-2029", "heavy"],
+  ["live-contracts-2029.yml", "auth-browser-reading-2029", "heavy"], ["live-contracts-2029.yml", "auth-browser-community-2029", "heavy"],
   ["2029-isolation-gate.yml", "hard-isolation", "heavy"], ["sitewide-statistics-2029.yml", "isolated-acceptance", "heavy"]];
 function stepsOf(file, job) {
   const L = readFileSync(`.github/workflows/${file}`, "utf8").split("\n");
@@ -97,7 +98,7 @@ for (const [file, job, key] of gatedJobs) test(`${job}: the selector runs first 
 });
 test("required-now jobs carry no job-level condition (a skipped job counts as passed): selection is step-level only", () => {
   const t = readFileSync(".github/workflows/live-contracts-2029.yml", "utf8");
-  for (const job of ["security-sql-contracts", "marketing-browser-2029", "auth-browser-acceptance-2029", "perf-contracts-2029"]) {
+  for (const job of ["security-sql-contracts", "marketing-browser-2029", "auth-browser-sign-in-2029", "auth-browser-reading-2029", "auth-browser-community-2029", "perf-contracts-2029"]) {
     const i = t.indexOf(`\n  ${job}:\n`); const head = t.slice(i, t.indexOf("    steps:", i)); assert.doesNotMatch(head, /\n    if:/, job);
   }
 });

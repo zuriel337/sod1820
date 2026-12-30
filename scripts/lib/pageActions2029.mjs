@@ -18,6 +18,17 @@ const from = (owner, common = {}) => (id, shown, name = shown, more = {}) => act
 const many = { many: true };
 const closed = { closed: true };
 
+const ticker = from(`${EXPERIENCE}RunningTicker2029.jsx`, { page: '/' });
+const footer = from(`${EXPERIENCE}Footer2029.jsx`, { page: '/' });
+const G337 = 'src/components/gematria2029/';
+const calculator = from(`${G337}CalculatorDiamond2029.jsx`, { page: '/gematria' });
+const calculatorRow = from(`${G337}CalculatorTools337.jsx`, { page: '/gematria' });
+const calculatorHall = from(`${G337}CalculatorHall337.jsx`, { page: '/gematria' });
+const crown = from(`${G337}CalculatorCrown337.jsx`, { page: '/gematria' });
+const structure = from('src/components/number2029/NumberStructures2029.jsx', { page: '/gematria' });
+const homeNews = from(`${EXPERIENCE}HomeSince.jsx`, { page: '/' });
+const homeFront = from(`${EXPERIENCE}HomeFront337.jsx`, { page: '/' });
+const homeTrends = from('src/components/gauges2029/HomeTrends337.jsx', { page: '/' });
 const library = from('src/pages/PublicLibraryContinuity2029Page.jsx', { page: '/codes' });
 const cipher = from('src/pages/PublicLibraryContinuity2029Page.jsx', { page: '/codes/:slug' });
 const reading = from('src/pages/PublicContinuity2029Page.jsx', { page: '/or-geula' });
@@ -26,10 +37,12 @@ const archive = from('src/pages/PublicArchive2029Page.jsx', { page: '/archive' }
 const findings = from('src/pages/PublishedFindings2029Page.jsx', { page: '/findings' });
 const topic = from('src/pages/Topic2029Page.jsx', { page: '/topic/:slug' });
 const hall = from('src/components/heichal/royal20/Hall.jsx', { page: '/heichal' });
+const palace = from('src/components/heichal/royal20/Palace.jsx', { page: '/heichal' });
 const sources = from('src/components/heichal/royal20/Sources.jsx', { page: '/heichal?wing=sources' });
 const question = from('src/components/heichal/royal20/Discovery.jsx', { page: '/heichal' });
 const research = from('src/pages/Heichal2029Page.jsx', { page: '/heichal?workspace=research' });
 const els = from('src/pages/Els2029Page.jsx', { page: '/code' });
+const elsEngine = from('src/components/experience2029/ElsNativeClassic2029.jsx', { page: '/code' });
 const search = from(`${EXPERIENCE}SiteSearch2029.jsx`, { inside: 'search.open' });
 const signin = from('src/components/auth2029/AccountEntry2029.jsx', { page: '/login' });
 const callback = from('src/pages/OAuthCallback2029.jsx', { page: '/auth/callback' });
@@ -39,11 +52,67 @@ const offer = from(`${EXPERIENCE}SoftOffer2029.jsx`, { page: '/number/:value' })
 const saved = from(`${EXPERIENCE}SavedStrip2029.jsx`, { page: '/number/:value' });
 const mine = from('src/components/contributor2029/WriterPersonalViews2029.jsx', { page: '/2029/me/:module' });
 const display = from(`${EXPERIENCE}MyPalace2029.jsx`, { inside: 'display.open' });
+const save = from('src/components/userCenter/PersonalSaveButton2029.jsx', { page: '/number/:value' });
+const post = from(`${EXPERIENCE}PostActionBar2029.jsx`, { page: '/post/:id' });
+const unit = from(`${EXPERIENCE}PostReadingActions2029.jsx`, { page: '/post/:id', many: true });
+const five = from(`${EXPERIENCE}DimensionFiveEntrance.jsx`, { page: '/2029/posts?series=dimension-five' });
+const fiveFilm = from(`${EXPERIENCE}DimensionFiveFilm.jsx`, { inside: 'dimension.film', closed: true });
+const fiveRooms = from('src/components/admin2029/AdminDimensionFiveRooms2029.jsx', { page: '/admin?gate=content', closed: true });
+const book = from('src/pages/Books2029Page.jsx', { page: '/book/:slug' });
+const ties = from('src/components/books2029/royal/library/LibraryRelations.jsx', { page: '/books?view=relations' });
+const shelves = from('src/pages/RoyalLibrary2029Page.jsx', { page: '/books' });
+const entrance = from('src/pages/BookEntrancePage.jsx', { page: '/book/:slug' });
+const talk = from('src/components/community2029/CommunityLive2029.jsx', { page: '/community' });
 const share = from('src/components/ShareActions.jsx', { inside: 'share.open' });
 const shareMore = from(`${EXPERIENCE}ShareMore2029.jsx`, { inside: 'share.open' });
 const here = from(`${EXPERIENCE}SurfaceContextRail2029.jsx`, { inside: 'here.open', closed: true });
+const hereCommunity = from(`${EXPERIENCE}HereCommunity2029.jsx`, { inside: 'here.open', closed: true });
 
 export const PAGE_ACTIONS = Object.freeze([
+  homeTrends('trends.all', 'לכל המגמות'),
+  homeTrends('trends.open', '{מספר} {ביטוי}', '{מספר} {ביטוי}', many),
+  homeTrends('trends.number', 'לדף המספר {מספר}', 'לדף המספר {מספר}', { inside: 'trends.open' }),
+  homeTrends('trends.close', 'סגירה', 'סגירה', { inside: 'trends.open' }),
+  homeTrends('trends.retry', 'לנסות שוב', 'לנסות שוב', { inside: 'trends.open', closed: true }),
+  homeTrends('trends.lead', '{ביטוי}', '{ביטוי}', { inside: 'trends.open', many: true, closed: true }),
+  homeNews('updates.together', '{פריטים מאותו סוג}', '{פריטים מאותו סוג}', many),
+  homeNews('updates.all', 'פתח עוד'),
+  homeFront('updates.unit', 'הצג עוד'),
+  homeNews('updates.resume', 'להמשיך', 'להמשיך מהמקום האחרון'),
+  // the calculator: the row of tools above the board, the board itself, and the opened method
+  calculatorRow('calculator.write', 'לכתוב חידוש', 'לכתוב חידוש', { ...many, opens: 'page' }),
+  calculatorRow('calculator.full', 'מלא', 'מחשבון מלא', { inside: 'gematria.open' }),
+  calculatorRow('calculator.window', 'חלונית', 'חלונית המספר {number}', { inside: 'gematria.open', opens: 'panel' }),
+  calculatorRow('calculator.send', 'שיתוף', 'שיתוף', { inside: 'gematria.open', opens: 'panel' }),
+  calculatorHall('calculator.tool', '{title}', '{title}', { ...many, opens: 'page' }),
+  calculatorHall('calculator.hall', 'להמשיך בהיכל', 'להמשיך בהיכל', { opens: 'page' }),
+  calculatorHall('calculator.research', 'מחקר בהיכל', 'מחקר בהיכל', { opens: 'page' }),
+  calculator('calculator.size', '{title} ⇄', 'גודל התצוגה: {title}'),
+  calculator('calculator.share', 'שיתוף', 'שיתוף', { opens: 'panel' }),
+  calculator('calculator.methods', 'עוד {number} שיטות'),
+  calculator('calculator.classic', '▦ קלאסי'),
+  calculator('calculator.number', 'דף המספר {number}', 'דף המספר {number}', { opens: 'page' }),
+  calculator('calculator.drawer', 'מחשבון בחלונית', 'מחשבון בחלונית', { opens: 'panel' }),
+  calculator('calculator.page', 'דף המספר', 'דף המספר', { opens: 'page' }),
+  calculator('calculator.equals', 'שוות'),
+  calculator('calculator.space', 'פתח במרחב'),
+  calculator('calculator.raziel', 'בינה מלכותית', 'בינה מלכותית', { opens: 'panel' }),
+  crown('calculator.close', '×', 'סגירת הפירוט'),
+  structure('structure.shape', '{title}', '{title}', many),
+  structure('structure.cell', '{title}', '{title}', many),
+  structure('structure.row', '{number}', 'שורה {number}', many),
+  structure('structure.cut', '{title}', '{title}', many),
+  structure('structure.number', 'דף המספר {number}', 'דף המספר {number}', { opens: 'page' }),
+  structure('structure.transfer', 'העברה לשורת הקלט · {title}'),
+  structure('structure.whole', 'כל הביטוי'),
+  // the running bar of every page (ZURIEL 28.12.2026): a press holds the line so it can be read
+  ticker('ticker.hold', '', 'עצירת הפס הרץ'),
+  // the footer of every page: the four groups, and the full list of the open one
+  footer('footer.group', '{group}', '{group}', many),
+  footer('footer.more', '{list}', '{list}', many),
+  // one button for updates (ZURIEL 29.12.2026): in the footer of every page and in the notice on the Home
+  from(`${EXPERIENCE}JoinUpdates2029.jsx`, { page: '/' })('updates.join', 'הרשמה לעדכונים', 'הרשמה לעדכונים', { opens: 'panel', many: true }),
+
   // the ciphers library, and books that open through the same reader
   library('library.collection', 'פרסומי מחקר בצפנים'),
   library('library.search', 'חיפוש'),
@@ -102,12 +171,58 @@ export const PAGE_ACTIONS = Object.freeze([
   findings('findings.books', 'ספרים ומקורות', 'ספרים ומקורות', { opens: 'page' }),
   findings('findings.codes', 'צפני מחקר שפורסמו', 'צפני מחקר שפורסמו', { opens: 'page' }),
 
+  // the one save button of every room, a post and its units, a book, and the conversation of the community
+  save('save.keep', 'שמירה לאזור האישי', 'שמירה לאזור האישי', many),
+  save('save.reclaim', 'פינוי ושמירה', 'פינוי ושמירה', closed),
+  save('save.resolve', 'סנכרון מחדש ושמירה', 'סנכרון מחדש ושמירה', closed),
+  post('post.prayer', 'העתקת נוסח התפילה', 'העתקת נוסח התפילה', closed),
+  post('post.share', 'שיתוף', 'שיתוף', { opens: 'panel' }),
+  post('post.follow', 'מעקב', 'מעקב', { opens: 'panel' }),
+  post('post.research', 'הוסף למחקר', 'הוסף למחקר', closed),
+  unit('unit.share', 'שיתוף', 'שיתוף', { opens: 'panel' }),
+  unit('unit.research', 'הוסף למחקר', 'הוסף למחקר', closed),
+  unit('unit.reply', 'תגובה', 'להגיב ליחידה בקהילה', { opens: 'page' }),
+  book('book.save', 'שמור'),
+  book('book.reclaim', 'פינוי ושמירה', 'פינוי ושמירה', closed),
+  book('book.resolve', 'סנכרון מחדש ושמירה', 'סנכרון מחדש ושמירה', closed),
+  book('book.research', 'הוסף למחקר'),
+  book('book.raziel', '✦ רזיאל · נעול', '✦ רזיאל · נעול', closed),
+  shelves('books.shelves', 'הספרים'),
+  shelves('books.relations', 'קשרים וגילויים'),
+  shelves('books.lead', 'על הספר', 'על הספר', { opens: 'panel' }),
+  shelves('books.search', 'לחפש'),
+  shelves('books.book', '{book}', '{book}', { ...many, opens: 'panel' }),
+  ties('books.subject', '{subject}', '{subject}', many),
+  ties('books.map', '{book}', '{book}', many),
+  ties('books.printed', '{book}', '{subject} בצילום של {book}, עמוד {page}', { ...many, closed: true, opens: 'panel' }),
+  ties('books.lines', 'כל {number} השורות', 'כל {number} השורות', closed),
+  ties('books.waiting', '{page}', '{book}, עמוד {page}', { ...many, closed: true, opens: 'panel' }),
+  ties('books.cited', '{book}, {page}', '{book}, {page}', { ...many, opens: 'panel' }),
+  shelves('books.manage', 'תצוגת ניהול', 'תצוגת ניהול', closed),
+  entrance('book.read', 'להתחיל לקרוא'),
+  entrance('book.rooms', 'לחדרי המחקר'),
+  entrance('book.scan', 'לראות את הדפוס', 'לראות את הדפוס', { opens: 'panel' }),
+  entrance('book.part', '{שם החלק}', '{שם החלק}', many),
+  entrance('book.back', 'להיכל הספרים'),
+  talk('talk.send', 'פרסום'),
+  talk('talk.attach', 'צירוף קובץ או סרטון'),
+  talk('talk.discard', 'מחיקת טיוטה', 'מחיקת טיוטה', closed),
+  talk('talk.reply', 'השב', 'השב', many),
+  talk('talk.quote', '', 'ציטוט מההודעה', many),
+  talk('talk.expand', 'קריאת ההודעה כולה', 'קריאת ההודעה כולה', many),
+  talk('talk.replies', 'תגובות', 'תגובות', many),
+  talk('talk.edit', 'עריכה', 'עריכה', { ...many, ...closed }),
+  talk('talk.delete', 'מחיקה', 'מחיקה', { ...many, ...closed }),
+  talk('talk.tree', 'הכנסה לעץ', 'הכנסה לעץ', { ...many, ...closed }),
+  talk('talk.approve', 'אישור', 'אישור', { ...many, ...closed }),
+  talk('talk.hide', 'הסתרה', 'הסתרה', { ...many, ...closed }),
+
   // a topic
   topic('topic.number', '{number}', '{number}', { opens: 'page' }),
   topic('topic.raziel', '✦ רזיאל · נעול', '✦ רזיאל · נעול', closed),
-  topic('topic.anchor', '{number} חיבור נוסף', '{number} חיבור נוסף', { ...many, opens: 'page' }),
+  topic('topic.anchor', '{number}', '{number} חיבור נוסף', { ...many, opens: 'page' }),
   topic('topic.section', '{section}', '{section}', many),
-  topic('topic.phrase', '{expression} פתח את החיבור ←', '{expression} פתח את החיבור ←', { ...many, opens: 'panel' }),
+  topic('topic.phrase', '{expression}', '{expression}', { ...many, opens: 'panel' }),
   topic('topic.equation', '{expression}', '{expression}', { ...many, opens: 'panel' }),
   topic('topic.value', '{number}', '{number}', { ...many, opens: 'panel' }),
   topic('topic.axis', '{number}', '{number}', { ...many, opens: 'page' }),
@@ -116,15 +231,18 @@ export const PAGE_ACTIONS = Object.freeze([
   topic('topic.next', 'המקור הבא בציר'),
   topic('topic.post', '{title}', '{title}', { ...many, opens: 'page' }),
   topic('topic.related', '{title}', '{title}', { ...many, opens: 'page' }),
-  topic('topic.world', 'פתח בעולם', 'פתח בעולם', { opens: 'page' }),
-  topic('topic.lead', 'פתח מספר מוביל', 'פתח מספר מוביל', { opens: 'page' }),
-  topic('topic.step', '✦ רזיאל · נעול', '✦ רזיאל · נעול', closed),
+  topic('topic.world', 'בעולם', 'בעולם', { opens: 'page' }),
+  topic('topic.lead', 'דף המספר {number}', 'דף המספר {number}', { opens: 'page' }),
+  topic('topic.timeline', 'בציר ההתגלות', 'בציר ההתגלות', { opens: 'page' }),
+  topic('topic.step', 'מה כדאי לבדוק עכשיו? · נעול', 'מה כדאי לבדוק עכשיו? · נעול', closed),
 
   // the entrance of the hall and its rooms
   hall('hall.search', '', 'חיפוש בהיכל'),
   question('hall.ask', 'לחקור', 'לחקור', { opens: 'page' }),
   question('hall.walk', 'להיכנס להיכל כמסע ←', 'להיכנס להיכל כמסע ←', { opens: 'page' }),
   question('hall.try', '{example}', '{example}', { ...many, opens: 'page' }),
+  palace('hall.tool', '{tool}', '{tool}', { ...many, opens: 'page' }),
+  palace('hall.tools', 'מה עושים בכל {tool}', 'מה עושים בכל {tool}', many),
   hall('hall.wing', '{wing}', '{wing}', many),
   hall('hall.journey', 'האזור האישי', 'האזור האישי', { opens: 'panel' }),
   hall('hall.home', 'דף הבית', 'דף הבית', { opens: 'page' }),
@@ -146,6 +264,7 @@ export const PAGE_ACTIONS = Object.freeze([
   els('els.confirm', 'כן, נקה הקשר'),
   els('els.new', 'חיפוש חדש'),
   els('els.mine', 'הצפנים שלי'),
+  elsEngine('els.signin', 'התחברו או הירשמו, חינם', 'התחברו או הירשמו, חינם', { opens: 'page' }),
   els('els.publication', 'חזרה לפרטי הצופן', 'חזרה לפרטי הצופן', { opens: 'page' }),
   els('els.layout', 'השוואה לתצוגה הרגילה'),
   els('els.raziel', '✦ רזיאל · נעול', '✦ רזיאל · נעול', closed),
@@ -196,6 +315,7 @@ export const PAGE_ACTIONS = Object.freeze([
 
   // the one offer to save, the account card after the second item, and the strip of what this browser keeps
   offer('offer.save', 'שמירה'),
+  offer('offer.participate', 'לכתוב בקהילה', 'לכתוב בקהילה', { opens: 'page' }),
   offer('offer.later', 'לא עכשיו'),
   offer('offer.off', 'בלי הצעות כאלה'),
   offer('offer.google', 'המשך עם Google', 'המשך עם Google', { opens: 'page' }),
@@ -239,7 +359,7 @@ export const PAGE_ACTIONS = Object.freeze([
   shareMore('share.qr', 'קוד QR'),
   from(`${EXPERIENCE}FindingShareSheet2029.jsx`, { inside: 'share.open' })('share.close', '×', 'סגירה'),
 
-  // the window of the bottom bar's middle button, still closed to the public
+  // the window of the bottom bar's "here" button: registered members (a guest gets the sign-in)
   here('here.tab', '{tab}', '{tab}', many),
   here('here.page', 'פתיחת דף {number}', 'פתיחת דף {number}', { opens: 'page' }),
   here('here.number', 'חלונית מספר · {number}', 'חלונית מספר · {number}', { opens: 'panel' }),
@@ -251,6 +371,21 @@ export const PAGE_ACTIONS = Object.freeze([
   here('here.workspace', 'מרחב העבודה שלי', 'מרחב העבודה שלי', { opens: 'panel' }),
   here('here.hint', 'הדרך חזרה לחתך בהיכל'),
   here('here.dismiss', '{choice}', '{choice}', many),
+  hereCommunity('here.kind', '{kind}', '{kind}', many),
+  hereCommunity('here.send', 'פרסום התגובה'),
+
+  // "מימד חמש": the gate (on its page, on the Home shelf and in its Posts), the newest video, the latest ones and the five rooms
+  five('dimension.newest', '{title}', '{title}', { opens: 'page' }),
+  five('dimension.item', '{title}', '{title}', { ...many, opens: 'page' }),
+  five('dimension.entrance', 'לראות את המשיח שבתוכך. להחיות אותו.', 'לראות את המשיח שבתוכך. להחיות אותו.', { page: '/', opens: 'page' }),
+  five('dimension.room', '{letter} {room}', '{room}', { ...many, opens: 'page' }),
+  five('dimension.all', 'הסרטונים האחרונים', 'הסרטונים האחרונים', { opens: 'page' }),
+  five('dimension.chapters', 'מעבר לכוכבים: הפרקים לפי הסדר', 'מעבר לכוכבים: הפרקים לפי הסדר', { opens: 'page' }),
+  five('dimension.retry', 'לנסות שוב', 'לנסות שוב', closed),
+  five('dimension.film', 'לצפייה בסרט הפתיחה', 'לצפייה בסרט הפתיחה', { ...closed, opens: 'panel' }),
+  fiveFilm('dimension.close', 'חזרה'),
+  fiveFilm('dimension.filmroom', '{letter} {room}', '{room}', { ...many, opens: 'page' }),
+  fiveRooms('dimension.assign', 'שמירה', 'שמירה', many),
 ]);
 
 const HOOKS = new Map([...FRAME_ACTIONS, ...PAGE_ACTIONS].map((entry) => [entry.id, entry.hook]));

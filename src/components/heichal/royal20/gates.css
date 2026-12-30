@@ -9,7 +9,8 @@
 #hall21 h1,#hall21 h2,#hall21 h4{color:var(--gold);font:500 clamp(32px,4vw,52px)/1.22 var(--s29-font-ui);margin:0;text-align:center;letter-spacing:-.02em}
 #hall21 .inv21{font:400 19px/1.4 var(--s29-font-ui);color:var(--mut);text-align:center;margin:5px 0 20px}
 #hall21 .find21{width:min(100%,470px);margin:16px auto}
-#hall21 .wing21-labs{--scene:url(./labWing.webp);--shine:#978aff}
+#hall21 :is(.wing21-calc,.wing21-labs){--scene:url(./labWing.webp);--shine:#978aff}
+#hall21 .wing21-trials{--scene:url(./labWing.webp);--shine:#ffb83d}
 #hall21 .wing21-sources{--scene:url(./bookWing.webp);--shine:#6ad6cf}
 #hall21 .wing21-tools{--scene:url(./intelWing.webp);--shine:#c984ff}
 #hall21 .wing21-personal{--scene:url(./pathWing.webp);--shine:#ffb965}
@@ -244,6 +245,7 @@ html[data-study=ink] .royal-shell[data-light=dark] #hall21:has(.line21){backgrou
 /* One main button in the whole Hall: the gold of the site with its dark letters. The walk stands beside it as the second way in. */
 #hall21 .enter21,#hall21 .info21 .enter21{background:var(--royal-gold);color:var(--royal-on-gold);border:0;box-shadow:none;font-weight:700}
 #hall21 .walk21{display:inline-flex;align-items:center;gap:8px;min-height:48px;margin-top:12px;padding:4px 24px;border:1.5px solid var(--gold);border-radius:36px;background:color-mix(in srgb,var(--ground) 78%,transparent);color:var(--fg);font:600 17px/1.3 Rubik,Arial,sans-serif}
+#hall21 .walks21{margin-top:12px}#hall21 .walks21>.walk21{margin-top:0}
 #hall21 .walk21:hover{background:color-mix(in srgb,var(--gold) 18%,var(--ground))}
 /* the words over the architecture stand in the light of the ground itself, so they are read on every column */
 #hall21 :is(h1,.inv21){text-shadow:0 0 3px var(--ground),0 0 8px var(--ground),0 0 18px var(--ground),0 0 30px var(--ground)}
@@ -251,7 +253,7 @@ html[data-study=ink] .royal-shell[data-light=dark] #hall21:has(.line21){backgrou
 /* The colours of the Hall stand at their full strength (ZURIEL 25.12.2026). Every wing has its own deep colour: violet for the laboratories, emerald for the
    sources, garnet for the personal wing. The picture of the day is lit by gold and no longer by grey stone. */
 #hall21,.home21{--wing:#3c2a9e;--wing-lit:#6a4fe0}
-#hall21 .wing21-labs{--wing:#3c2a9e;--wing-lit:#6a4fe0}
+#hall21 :is(.wing21-calc,.wing21-labs){--wing:#3c2a9e;--wing-lit:#6a4fe0}
 #hall21 .wing21-sources{--wing:#0a5f5a;--wing-lit:#12988c}
 #hall21 .wing21-tools{--wing:#6a1f86;--wing-lit:#a43ccc}
 #hall21 .wing21-personal{--wing:#8a1f33;--wing-lit:#d0453f}
@@ -270,7 +272,8 @@ html[data-study=ink] .royal-shell[data-light=dark] #hall21:has(.line21){backgrou
 [data-frame-theme-preset=parchment] #hall21 .hh-far{filter:sepia(.42) saturate(2.1) contrast(1.16) brightness(.95) hue-rotate(-6deg)}
 [data-frame-theme-preset=light] #hall21 .hh-far{filter:saturate(1.75) contrast(1.16) brightness(1.02)}
 /* The alcove of a room, from the sheet of its light. */
-#hall21 .alcove21{display:block;width:72px;aspect-ratio:5/6;border-radius:50% 50% 6px 6px/42% 42% 6px 6px;background:url(../methods/art/rooms-dark.webp) calc(var(--at)/6*100%) 0/700% 100% no-repeat;box-shadow:0 0 0 1.5px var(--gold)}
+#hall21 .alcove21{display:block;width:72px;aspect-ratio:5/6;border-radius:50% 50% 6px 6px/42% 42% 6px 6px;background:url(../methods/art/rooms-dark.webp) calc(var(--at)/8*100%) 0/900% 100% no-repeat;box-shadow:0 0 0 1.5px var(--gold)}
 [data-frame-theme-preset=light] #hall21 .alcove21{background-image:url(../methods/art/rooms-light.webp)}[data-frame-theme-preset=parchment] #hall21 .alcove21{background-image:url(../methods/art/rooms-parchment.webp)}
+@media(max-width:640px){#hall21 .alcove21{background-image:url(../methods/art/rooms-dark-small.webp)}[data-frame-theme-preset=light] #hall21 .alcove21{background-image:url(../methods/art/rooms-light-small.webp)}[data-frame-theme-preset=parchment] #hall21 .alcove21{background-image:url(../methods/art/rooms-parchment-small.webp)}}
 #hall21 .line21:has(.alcove21){grid-template-columns:72px minmax(0,1fr) 18px!important}#hall21 .detail21 .art21:has(.alcove21){height:236px;max-height:none;background:none;border:0;box-shadow:none;mask-image:none;-webkit-mask-image:none}#hall21 .detail21 .art21:has(.alcove21)::before,#hall21 .detail21 .art21:has(.alcove21)::after{display:none}#hall21 .art21 .alcove21{width:180px}
 #hall21 .badge21{display:inline-block;margin-inline-start:6px;padding:1px 10px;border:1px solid var(--gold);border-radius:99px;font:600 14px/1.5 var(--s29-font-ui);color:var(--gold);vertical-align:middle;white-space:nowrap}

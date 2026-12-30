@@ -35,12 +35,20 @@ before(async () => {
 after(async () => { await browser?.close(); await fixture?.close(); });
 
 const PAGES = ['/', '/2029/posts', '/community', '/community/chat', '/heichal', '/world', '/number/358', '/gallery', '/gallery?view=gallery&flow=1', '/post/owner-name-1', '/codes', '/or-geula'];
+// The pages where the rows of the fixture must be seen. A page is scrolled until they arrive, and the reading of the owner's name is given the same time and
+// more: a fixed five seconds ended before the World's rows, which take five and a half, so the check of the owner's name could pass on an empty page.
+const EXPECTED = ['/', '/community/chat', '/world', '/post/owner-name-1', '/codes', '/or-geula'], took = {};
 async function read(path) {
   const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 390, height: 844 }, locale: 'he-IL', reducedMotion: 'reduce' });
   const page = await context.newPage();
   await page.goto(fixture.origin + path, { waitUntil: 'domcontentloaded' });
   await page.locator('main').first().waitFor({ timeout: 20000 });
-  for (let step = 0; step < 10; step++) { await page.evaluate(() => scrollBy(0, innerHeight)); await page.waitForTimeout(500); }
+  const writing = name === WRITER && EXPECTED.includes(path), arrived = async () => (await page.evaluate(() => document.body.innerText)).includes(WRITER);
+  const least = Math.max(10, (took[path] || 0) + 6);
+  for (let step = 0; step < least || (writing && step < 60 && !took[path]); step++) {
+    await page.evaluate(() => scrollBy(0, innerHeight)); await page.waitForTimeout(500);
+    if (writing && !took[path] && await arrived()) took[path] = step + 1;
+  }
   if (path === '/') { const field = page.locator('.h29-royal-search input'); await field.fill('לבדיקה'); await page.locator('.ssi29 a').first().waitFor({ timeout: 15000 }); }
   // What a person reads, and what a screen reader or a hovering pointer gets.
   const seen = await page.evaluate(() => [document.title, document.body.innerText, ...[...document.querySelectorAll('[alt],[title],[aria-label],meta[content]')].flatMap((el) => ['alt', 'title', 'aria-label', 'content'].map((key) => el.getAttribute(key) || ''))].join('\n'));
@@ -59,5 +67,5 @@ test('the name of a writer is shown, and the name of the owner is shown nowhere'
   const leaks = PAGES.flatMap((path) => { const line = owner[path].split('\n').find((text) => /צוריאל|zuriel/i.test(text)); return line ? [`${path}: ${line.trim().slice(0, 120)}`] : []; });
   console.log(`# a writer's name is shown on: ${shown.join(' ')}`);
   assert.deepEqual(leaks, []);
-  for (const path of ['/', '/community/chat', '/world', '/post/owner-name-1', '/codes', '/or-geula']) assert.ok(shown.includes(path), `the rows reached ${path} (seen on ${shown.join(' ')})`);
+  for (const path of EXPECTED) assert.ok(shown.includes(path), `the rows reached ${path} (seen on ${shown.join(' ')})`);
 });

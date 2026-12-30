@@ -450,7 +450,7 @@ export async function admitPublicCandidateRows(client, rows) {
 export async function fetchWorldPublicFindingsPage({ client = getPublicResearchClient(),
   value = null, query = "", sourceRef = null, contributorId = null, cursor = null, pageSize = 25,
   groupByExactText = false, numberMaterial = false, batchKey = null, exactStatement = null, includeZviWording = false,
-  verifiedPostUnitsOnly = false,
+  verifiedPostUnitsOnly = false, exceptContributorId = null,
 } = {}) {
   const q = clean(query).replace(/\s+/g, " ");
   const source = sourceRef == null ? null : exactPublicSource(sourceRef);
@@ -458,6 +458,7 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
   if (numberMaterial || batchKey) scopeParts.push(numberMaterial, batchKey);
   if (exactStatement != null) scopeParts.push(exactStatement);
   if (verifiedPostUnitsOnly) scopeParts.push("verified-post-units");
+  if (exceptContributorId != null) scopeParts.push("except", exceptContributorId);
   const scope = JSON.stringify(scopeParts);
   const phase = cursor?.phase == null ? "verified" : cursor.phase;
   const tierStart = cursor?.start === true;
@@ -466,6 +467,7 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
     || q.length > 160 || /[\u0000-\u001f]/.test(q)
     || (sourceRef != null && (!source || source.ref !== sourceRef))
     || (contributorId != null && !UUID.test(contributorId))
+    || (exceptContributorId != null && (!UUID.test(exceptContributorId) || contributorId != null))
     || (batchKey != null && (!/^[A-Za-z0-9_-]{1,96}$/.test(batchKey) || phase !== "verified"))
     || (exactStatement != null && (contributorId !== ZVI_SOURCE_CONTRIBUTOR_ID || typeof exactStatement !== "string"
       || !exactStatement.trim() || exactStatement.length > 1500))
@@ -497,6 +499,8 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
         request = request.or(clauses.join(","));
       } else if (value != null) request = request.eq("value", value);
       if (contributorId) request = request.eq("source_contributor_id", contributorId);
+      // Only the view carries the source's contributor; table rows are dropped below, once their source is resolved.
+      if (exceptContributorId && fromView) request = request.or(`source_contributor_id.is.null,source_contributor_id.neq.${exceptContributorId}`);
       if (batchKey) request = request.eq("meta->ext->corpus_batch->>task_key", batchKey);
       if (exactStatement != null) request = request.eq("statement", exactStatement);
       if (verifiedPostUnitsOnly) request = request.like("source_ref", "posts:%#%")
@@ -575,6 +579,7 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
       continue;
     }
     const sourceContributorId = row.source_contributor_id ?? source.contributorId ?? null;
+    if (exceptContributorId && sourceContributorId === exceptContributorId) continue;
     const channelSource = source.sourceRef.startsWith("channel_updates:");
     const sourceHref = source.sourceHref || (channelSource && sourceContributorId === ZVI_SOURCE_CONTRIBUTOR_ID
       ? contributorSourceLocator(source.sourceRef, { slug: "tzvi-opoc" }).href : null);

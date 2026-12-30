@@ -5,6 +5,7 @@ import { closePostFollow, postFollowLocked } from "../../lib/research/postFollow
 import { sharedFollowIO, usePostFollowTargets } from "./postFollowShared2029.js";
 import RoyalSheet2029 from "./RoyalSheet2029.jsx";
 import "./postFollowDialog2029.css";
+import WaitingLine from "../WaitingLine.jsx";
 
 // THE follow panel of a Post (ZURIEL 25.11.2026): one compact Hall-style sheet, opened by the bell and by the invitation line. It lists only the series, categories
 // and writer that have a verified updates route (usePostFollowTargets) and uses the existing WatchButton and engine with the one shared I/O. A follow never starts mail,
@@ -16,7 +17,7 @@ export default function PostFollowDialog2029({ post }) {
   return <RoyalSheet2029 titleId="post-follow-title" onClose={closePostFollow} data-sheet="post-follow">
     <h2 id="post-follow-title">מעקב</h2>
     {locked ? <p>המעקבים ייפתחו בהמשך. אפשר להמשיך לקרוא את הסדרות והתכנים הציבוריים.</p>
-      : status === "loading" ? <p className="r29-status" role="status" data-state="loading">בודק אילו יעדי מעקב זמינים…</p>
+      : status === "loading" ? <WaitingLine className="r29-status" data-state="loading">בודק אילו יעדי מעקב זמינים…</WaitingLine>
       : status === "error" ? <p className="r29-status" role="alert" data-state="error">לא הצלחנו לבדוק את יעדי המעקב. אפשר לנסות שוב מאוחר יותר.</p>
       : !ready.length ? <p>אין כרגע מעקב עם עדכונים זמינים לפוסט הזה.</p>
       : <><p>עדכון באתר כשמתפרסם פוסט חדש. בלי מייל ובלי התראות דפדפן.</p>

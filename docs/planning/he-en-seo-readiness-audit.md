@@ -1,5 +1,7 @@
 # he + en SEO Readiness — targeted READ-ONLY audit
 
+> **Decided (ZURIEL, 28.12.2026, journal `4af9eb65`):** a future language lives under its own path, `/en/…`; Hebrew keeps its addresses. This replaces the `?lang=en` recommendation below. Nothing is built or translated before G6.
+
 > **actor=CLAUDE · status=read-only he/en SEO audit · date=2026-08-14**
 >
 > Scope: routes → language → seo.js → canonical → OG → sitemap → robots → middleware → existing English infrastructure. Question: **can full SEO be auto-generated from the existing Entity/tree for he + en (incl. canonical + hreflang), or is only a small connection missing?**
@@ -73,7 +75,7 @@ Do these; they reuse existing infra and add no translation debt:
 
 1. **hreflang plumbing (small).** Add a `lang`/`altUrls` option to `applySeo` (client) and the `api/og.js` template so both emit, per page:
    `<link rel="alternate" hreflang="he" href="…">` + `hreflang="en"` + `hreflang="x-default"`, and `og:locale:alternate` = `en_US`. One helper, two call-sites.
-2. **Pick the en URL scheme (small decision).** Recommend **`?lang=en`** (or `/en/…` subpath) — either lets the *same* React page render en without duplicating routes. `?lang=en` is the lowest-friction (no router changes; `EntityPage`/SEO read the param). Canonical for he stays clean; en canonical = the en URL; alias pairs get a single canonical.
+2. **The en URL scheme (decided: `/en/…`, see the top).** This audit had recommended **`?lang=en`** (or `/en/…` subpath) — either lets the *same* React page render en without duplicating routes. `?lang=en` is the lowest-friction (no router changes; `EntityPage`/SEO read the param). Canonical for he stays clean; en canonical = the en URL; alias pairs get a single canonical.
 3. **Sitemap alternates (small).** In `api/sitemap.js` add `xmlns:xhtml` to `<urlset>` and, for entity/number/topic URLs, emit paired `<xhtml:link rel="alternate" hreflang="he|en|x-default">`. The enumerator already produces every URL — this is a formatting change only.
 4. **Templated en SEO for the language-neutral spine (small, the big win).** For `/number/:n` and `/topic/:slug`, generate en `title`/`description`/JSON-LD from a **fixed en template + the numeric/value data** (which is locale-independent) — e.g. *"Gematria value {n} — meanings, convergences & Torah hints · SOD1820"*. No prose translation; the number carries the meaning. This makes the **largest, most SEO-valuable surface** indexable in en immediately.
 5. **Videos already have en** — wire their pages' hreflang/en SEO now (data exists in `video_transcripts`).

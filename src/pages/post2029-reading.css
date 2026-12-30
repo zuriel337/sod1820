@@ -834,9 +834,11 @@
 .sod29-reading-post[data-post-slug="bennett-melach-631-78"] .sod29-reading-source{
   color:var(--s29-ink);
 }
-.sod29-reading-post[data-post-slug="bennett-melach-631-78"] .sod29-reading-source :where(h2,h3,p,blockquote,strong,a,span){
+.sod29-reading-post[data-post-slug="bennett-melach-631-78"] .sod29-reading-source :where(h2,h3,p,blockquote,strong,a,span:not(.r29-badge)){
   color:inherit;
 }
+/* A link inside a sentence is told apart by a line and not by colour alone (WCAG 1.4.1). A number link keeps its own dotted line. */
+.sod29-reading-source p[data-sod-role="prose"]>a:not([class]){text-decoration-line:underline;text-decoration-thickness:1px;text-underline-offset:.28em}
 .sod29-reading-post[data-post-slug="bennett-melach-631-78"] .sod29-reading-source a{
   color:var(--s29-ink);
   text-decoration-color:color-mix(in srgb,var(--s29-accent) 54%,transparent);
@@ -1849,6 +1851,9 @@ html[data-theme-2029="parchment"] .sod29-reading-source [data-legacy-low~="parch
 /* Reading counter host (ZURIEL 9.12.2026): a Post that asks for a fixed number of readings places an empty host; the round counter loads when the reader nears it. The host keeps the footprint of the loaded counter (measured 546-585px from 320 to 1440px wide), before and after, so nothing moves. */
 .sod29-reading-source [data-sod-reading-counter]{display:grid;align-content:center;min-block-size:590px;max-inline-size:360px;margin-inline:auto}
 .sod29-reading-source [data-sod-reading-counter] .sod29-reading-counter{margin-block:0}
+/* The structure of the priestly blessing keeps its place before it is loaded, so the words under it do not move. */
+.sod29-reading-source [data-spatial-reveal="sg_birkat_kohanim_outer_inner_v1"]{display:grid;align-content:start;min-block-size:816px;margin-block:8px 20px}
+@media(max-width:560px){.sod29-reading-source [data-spatial-reveal="sg_birkat_kohanim_outer_inner_v1"]{min-block-size:calc((100vw - 83px)*.76 + 419px)}}
 
 /* The opening calculator's reserved place (post 1387): the empty state's height, so the lazy code arriving moves nothing. */
 .sod29-hero-calc-reserve{box-sizing:border-box;width:100%;max-width:520px;min-height:151px;margin:6px auto 0}
@@ -1856,3 +1861,12 @@ html[data-theme-2029="parchment"] .sod29-reading-source [data-legacy-low~="parch
 
 .sod29-reading-source video:not([width]):not([height]){aspect-ratio:16/9;inline-size:100%;object-fit:contain;background:#030817}
 .sod29-reading-source video:not([width]):not([height])[poster*="/video/"]{aspect-ratio:1/1;max-inline-size:min(100%,76svh)!important}
+
+/* The site's own marked addition to a Post (posts.ai_addition, postSystemAddition.js): apart from the source and its translation, open on the page, between two thin threads of gold. */
+.sod29-reading-source .post-system-addition::before,.sod29-reading-source .post-system-addition::after{content:"";display:block;block-size:1px;margin-block:18px 26px;background:linear-gradient(90deg,transparent,var(--s29-brand-gold) 22% 78%,transparent)}
+.sod29-reading-source .post-system-addition::after{margin-block:26px 18px}
+.sod29-reading-source .post-system-addition>:first-child{margin-block-start:0}
+.sod29-reading-source .post-system-addition>:last-child{margin-block-end:0}
+.sod29-reading-source .post-system-addition-name{font-size:15px;color:var(--s29-muted)}
+/* The gate of "מימד חמש" under its Posts loads on approach; its place is kept, so what stands under it does not move. */
+.sod29-post-dimension-five{min-block-size:396px;@media(min-width:760px){min-block-size:489px}}

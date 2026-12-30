@@ -6,7 +6,7 @@ import { personalActionsLocked } from "../publicLaunch2029.js";
 import { entityIdentity, principalStateKey } from "./researchSyncState.js";
 import { SYNC_FAILURE_STATUSES, decideSaveClick, isCloudConfirmed, saveLabelState } from "./personalSaveDecision.js";
 import { ACCOUNT_OFFER_AFTER, softOfferAllowed } from "./softOffer2029.js";
-import { conflictReapplySafe, guestKeepNotice, indicatorFailureNotice, saveIndicatorPhase } from "./personalSaveIndicator.js";
+import { conflictReapplySafe, guestKeepNotice, indicatorFailureNotice, itemReceipt, saveIndicatorPhase, sendWaiting } from "./personalSaveIndicator.js";
 
 // The ONE save indicator of the site (state machine idle -> saving -> confirmed | failed with a retry), over the ONE research runtime.
 // "נשמר" is only ever the server's receipt: a local commit, a queued batch or a request in flight is "saving". Nothing is ever deleted here:
@@ -23,8 +23,10 @@ export function usePersonalSave2029(entity, { locked } = {}) {
   const [ui, setUi] = useState({ attempt: "idle", notice: "", reclaim: 0, fix: false });
   const latest = useRef(research); latest.current = research;
   const inFlight = useRef(false);
-  const identity = entityIdentity(entity), saved = Boolean(identity) && (research.saved || []).some(row => entityIdentity(row) === identity);
-  const phase = saveIndicatorPhase({ saved, syncStatus: research.syncStatus, syncPending: research.syncPending, syncAwaitingAction: research.syncAwaitingAction, attempt: ui.attempt });
+  const identity = entityIdentity(entity);
+  // The runtime's words as they apply to THIS item: another item that waits or failed does not take a confirmed save back, and does not confirm this one.
+  const receipt = itemReceipt(identity ? research : null, "library", row => entityIdentity(row) === identity), { held: saved, status: syncStatus, pending: syncPending } = receipt;
+  const phase = saveIndicatorPhase({ saved, syncStatus, syncPending, syncAwaitingAction: research.syncAwaitingAction, attempt: ui.attempt });
   const patch = next => setUi(prev => ({ ...prev, ...next }));
   const guest = !auth.loading && !auth.user?.id;
   const [guestKept, setGuestKept] = useState(false);
@@ -56,9 +58,9 @@ export function usePersonalSave2029(entity, { locked } = {}) {
   // Only a CHANGE of the runtime's state settles an attempt (the promises settle the rest), so a failure status left over from before the click cannot end it early.
   useEffect(() => {
     if (ui.attempt !== "saving") return;
-    if (saved && isCloudConfirmed({ syncStatus: research.syncStatus, syncPending: research.syncPending })) { inFlight.current = false; setUi({ attempt: "idle", notice: "נשמר באזור האישי בחשבון ✓", reclaim: 0, fix: false }); }
-    else if (SYNC_FAILURE_STATUSES.includes(research.syncStatus)) fail();
-  }, [saved, research.syncStatus, research.syncPending]);
+    if (saved && isCloudConfirmed({ syncStatus, syncPending })) { inFlight.current = false; setUi({ attempt: "idle", notice: "נשמר באזור האישי בחשבון ✓", reclaim: 0, fix: false }); }
+    else if (SYNC_FAILURE_STATUSES.includes(syncStatus)) fail();
+  }, [saved, syncStatus, syncPending]);
   useEffect(() => { inFlight.current = false; setUi({ attempt: "idle", notice: "", reclaim: 0, fix: false }); }, [auth.user?.id, entity?.id]);
 
   const retryThenWait = (started, text) => {
@@ -90,7 +92,7 @@ export function usePersonalSave2029(entity, { locked } = {}) {
       setGuestKept(result?.ok === true);
       patch({ attempt: "idle", notice: guestKeepNotice(result) });
       if (!result?.ok) shell.openWorkspace?.();
-      else if (result.count >= ACCOUNT_OFFER_AFTER && softOfferAllowed("account")) setAccountOffer(result.count);
+      else if (result.count >= ACCOUNT_OFFER_AFTER && softOfferAllowed("account")) import("./offerDecision2029.js").then(d => d.claimOffer("account", { immediate: true })).then(ok => { if (ok) setAccountOffer(result.count); }, () => {});
     }, () => { inFlight.current = false; patch({ attempt: "idle", notice: guestKeepNotice() }); shell.openWorkspace?.(); });
   };
   const save = () => {
@@ -98,11 +100,11 @@ export function usePersonalSave2029(entity, { locked } = {}) {
     if (locked ?? personalActionsLocked(auth)) { shell.openWorkspace?.(); patch({ notice: "יש להתחבר לחשבון קיים, ואז ללחוץ שוב על שמירה." }); return; }
     if (inFlight.current || !entity?.id) return;
     const r = research;
-    if (r.syncStatus === "conflict") {
+    if (syncStatus === "conflict") {
       if (!saved && !r.saveItem?.(entity)) { fail(); return; }
       resolveAndRetry(); return;
     }
-    const action = decideSaveClick({ saved, syncStatus: r.syncStatus, syncPending: r.syncPending });
+    const action = decideSaveClick({ saved, syncStatus, syncPending });
     if (action === "confirm") { patch({ attempt: "idle", notice: "הפריט כבר שמור בחשבון ✓" }); return; }
     if (action === "wait") { patch({ notice: "הסנכרון לחשבון בעיצומו…" }); return; }
     if (action === "blocked") { patch({ attempt: "failed", notice: indicatorFailureNotice({ syncStatus: r.syncStatus, storageIssue: r.storageIssue, syncPending: r.syncPending }).text }); return; }
@@ -122,7 +124,8 @@ export function usePersonalSave2029(entity, { locked } = {}) {
     patch({ attempt: "saving", notice: "ממתין לאישור שמירה מהשרת…", reclaim: 0, fix: false });
     const ok = r.saveItem?.(entity);
     if (!ok) fail();
+    else if (r.syncStatus === "error") sendWaiting(r);   // the queue stopped at an earlier failure; this press sends it, a second one is not needed
   };
-  return { saved, phase, guest, guestKept: guest && guestKept, accountOffer: guest ? accountOffer : 0, closeOffer: () => setAccountOffer(0), labelState: saveLabelState({ saved, syncStatus: research.syncStatus, syncPending: research.syncPending }), notice: ui.notice, reclaim: ui.reclaim, fix: ui.fix,
+  return { saved, phase, guest, guestKept: guest && guestKept, accountOffer: guest ? accountOffer : 0, closeOffer: () => setAccountOffer(0), labelState: saveLabelState({ saved, syncStatus, syncPending }), notice: ui.notice, reclaim: ui.reclaim, fix: ui.fix,
     busy: phase === "saving", save, reclaimAndRetry, resolveAndRetry };
 }

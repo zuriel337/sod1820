@@ -26,6 +26,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, normalize, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { GUIDANCE, PLAN_FILE, guidanceNotice, planNotice } from "./lib/planFoundations2029.mjs";
 
 export const REPO = "zuriel337/sod1820";
 export const ABSORBED_HINT_PCT = 95;   // an indication that asks for review; never proof of replacement
@@ -427,6 +428,27 @@ export function contractGate(text, { claimed = null, done = false, files = null,
   return { problems, open, unverified, lines };
 }
 
+// ── A word about the live site (ZURIEL 28.12.2026) ────────────────────────────────────────────────────────────────────────
+// The procedure is docs/site-check-2029.md#live-first: version, route, the component that is mounted, the browser. A closing text that says what the
+// live site shows carries one line with the four facts; a fact that was not checked says so in its place. The gate checks that the line is there and
+// whole, not that it is true. A sentence that only says that nothing was touched, checked or released is no claim.
+export const LIVE_FACTS = Object.freeze([["גרסה", /(?:^|[^0-9a-z])[0-9a-f]{7,40}(?![0-9a-z])/i], ["נתיב", /(?:^|\s)\/\S*/], ["רכיב", /[\w.-]{3,}/], ["דפדפן", /\d/]]);
+const LIVE_LINE = /^\s*[-*]?\s*אתר חי\s*:\s*(.+?)\s*$/, LIVE_UNCHECKED = /לא אומת/;
+const LIVE_SITE = /(?:ה|ב|ל|מ)?אתר החי(?![א-ת])|באתר חי(?![א-ת])|\blive site\b/i;
+const LIVE_SAYS = /(?:^|[^א-ת])(?:[וש]|כש)?(?:(?:אומת|נבדק|מוצג|מציג|מופיע|נראה|נראי|נטענ|מגיש|חסר|שבור)[א-ת]*|נטען|רואים|עובדת|עובדים|עובד(?!\s+האתר))(?![א-ת])|\b(?:verified|checked|shows|displays|serves)\b/i;
+const LIVE_NO_CLAIM = /(?:^|[^א-ת])ו?(?:לא|טרם|אינו|אינה|בלי ש|ללא ש)\s*(?:עדיין\s+|עוד\s+)?(?:אומת|נבדק|נפתח|נפרס|השתנ|שונ|נגע|ישתנ|הושפע|ב?אתר החי)|(?:^|[^א-ת])ו?(?:אין|ללא|בלי)\s+(?:לגעת|שינוי|השפעה|פריסה|נגיעה)|(?:^|[^א-ת])[שו]?(?:לוודא|לבדוק|לאמת|ממתי[א-ת]*|גישה|הרשאה)|\b(?:not|never|unchanged)\b/i;
+export function liveGate(text, { stage = false } = {}) {
+  const lines = String(text || "").split("\n"), facts = lines.map(line => (line.match(LIVE_LINE) || [])[1]).filter(Boolean), problems = [];
+  const claim = lines.filter(line => !LIVE_LINE.test(line)).flatMap(line => line.split(/[;·,]|\.(?=\s|$)/)).find(part => LIVE_SITE.test(part) && LIVE_SAYS.test(part) && !LIVE_NO_CLAIM.test(part));
+  if (!facts.length && (claim || stage)) problems.push(`נאמר דבר על האתר החי (${claim ? `"${claim.trim().slice(0, 70)}"` : "מצב VERIFIED"}) בלי שורת ארבע העובדות. נדרש: אתר חי: גרסה <קומיט> · נתיב <כתובת> · רכיב <קובץ וסימן> · דפדפן <ריצה ורוחב>. מה שלא נבדק: "לא אומת באתר החי" (docs/site-check-2029.md#live-first)`);
+  for (const line of facts) {
+    const parts = line.split("·").map(part => part.trim());
+    const missing = LIVE_FACTS.filter(([name, value]) => { const part = parts.find(one => one.startsWith(`${name} `))?.slice(name.length); return !part || !(LIVE_UNCHECKED.test(part) || value.test(part)); }).map(([name]) => name);
+    if (missing.length) problems.push(`שורת האתר החי חסרה: ${missing.join(", ")}. מה שלא נבדק נכתב "לא אומת באתר החי" (docs/site-check-2029.md#live-first)`);
+  }
+  return problems;
+}
+
 export function afterGate(text, evidence = null, options = {}) {
   const missing = AFTER_FIELDS.filter(([, re]) => !re.test(text)).map(([k]) => k);
   const claimed = claimedStage(text);
@@ -440,6 +462,8 @@ export function afterGate(text, evidence = null, options = {}) {
   if (!evidence && claimed && STAGES.indexOf(claimed) > STAGES.indexOf("IMPLEMENTED")) problems.push(`נטען ${claimed} ואין ראיה שנקראה מ־git ומ־GitHub: לא מאומת`);
   const contracts = contractGate(text, { claimed, done: doneWords, files: evidence?.files || null, ...options });
   problems.push(...contracts.problems);
+  // VERIFIED that git and the canary of that commit confirm speaks of the release; without them it is a word about the live site like any other.
+  problems.push(...liveGate(text, { stage: claimed === "VERIFIED" && evidence?.stage !== "VERIFIED" }));
   return { verdict: problems.length ? "INCOMPLETE" : "OK", exit: problems.length ? 3 : 0, missing, claimed, problems, contracts };
 }
 
@@ -924,8 +948,20 @@ function loadState(argv) {
   if (file) { const s = JSON.parse(readFileSync(file, "utf8")); const wl = arg(argv, "--worklog"); if (wl) { const r = readWorklog(wl); s.rows = r.rows; s.worklogAt = r.at || null; s.exportMeta = r.meta || null; s.exportProblem = r.integrity === "mismatch" ? "ייצוא היומן פגום" : null; } else if (!("rows" in s)) s.rows = null; return s; }
   return readLiveState({ worklogFile: arg(argv, "--worklog") });
 }
+// The open foundations of the canonical plan, as they are on main (ZURIEL 26.12.2026). Report only.
+function planReminder() {
+  for (const ref of [`origin/main:${PLAN_FILE}`, `HEAD:${PLAN_FILE}`]) { try { const lines = planNotice(run("git", ["show", ref])); if (lines.length) return lines; } catch { /* not here: nothing to remind */ } }
+  return [];
+}
+// What main changed in the instructions since this branch left it: `HEAD...origin/main` starts at their common point, so the branch's own edits do not count.
+function guidanceReminder() {
+  try { return guidanceNotice(run("git", ["diff", "--name-only", "HEAD...origin/main", "--", ...GUIDANCE]).split("\n").filter(Boolean)); } catch { return []; }
+}
+const LIVE_FIRST = "לפני ביקורת, תיקון או דיווח על האתר החי: גרסה ב־Vercel, נתיב, הרכיב שנטען ודפדפן (docs/site-check-2029.md#live-first).";
 function printBoard(e) {
   console.log(`שער סגירה · main ${e.main} · ייצור ${e.production?.sha?.slice(0, 9) || "לא נקרא"}${e.production ? (e.production.verified ? " (קנרית עברה)" : " (קנרית לא אומתה)") : ""} · ${e.items.length} פריטי עבודה · יומן: ${e.worklogOk ? "נקרא" : "לא נקרא (COORDINATION_UNVERIFIED)"}`);
+  console.log(LIVE_FIRST);
+  for (const line of [...guidanceReminder(), ...planReminder()]) console.log(line);
   if (e.freeze.active) console.log(`הקפאה פעילה מ־${e.freeze.since}: אין פתיחת עבודה חדשה שאינה חיונית.`);
   for (const k of Object.keys(CLASSES)) {
     const list = e.items.filter(i => i.cls === k); if (!list.length) continue;
@@ -982,6 +1018,25 @@ export function speedImpact(files, text) {
     throw Error("SPEED_2029 missing affected page");
   }
   return impact;
+}
+
+// What was designed, with which tools and what was really looked at (ZURIEL, 26.12.2026; Design V2 §14.19). One line in the pull request, checked beside SPEED_2029.
+export function designImpact(files, text, { added = [], approved = [] } = {}) {
+  if (!files?.some(f => /^src\/(?!.*\.test\.).*\.(?:css|jsx)$/.test(f))) return "no-design";
+  const line = String(text || "").split("\n").find(row => row.startsWith("DESIGN_2029 "));
+  let design; try { design = JSON.parse(line?.slice("DESIGN_2029 ".length) || "{}"); } catch { throw Error("DESIGN_2029 is not valid JSON"); }
+  for (const key of ["library", "tools", "states", "checked", "look", "decision"]) {
+    if (typeof design[key] !== "string" || design[key].trim().length < 3 || /^[….\s]*$/.test(design[key]) || design[key].trim() === "…") throw Error("DESIGN_2029 missing " + key);
+  }
+  if (!/390/.test(design.checked) && !/לא נבדק|not checked/i.test(design.checked)) throw Error("DESIGN_2029 checked: name the widths that were looked at, or say what was not checked");
+  // A green test is no opinion about beauty (ZURIEL 28.12.2026): the pictures were opened in the three themes and judged, or the line says they were not.
+  if (!/not looked|לא נשפט/i.test(design.look) && ![/light|\bday\b|יום/i, /parchment|קלף/i, /dark|night|לילה/i].every(re => re.test(design.look))) throw Error("DESIGN_2029 look: what the pictures showed in light, parchment and dark (colour, light, words on the picture, material, harmony), or \"not looked\" with the reason");
+  if (added.some(f => /^src\/pages\/[^/]+\.jsx$/.test(f))) {
+    if (!/product.?design|frontend.?design|no design tool|אין כלי עיצוב/i.test(design.tools)) throw Error("DESIGN_2029 tools: a new page names the design tool that was used");
+    for (const [name, re] of [["loading", /loading|טעינה/i], ["empty", /empty|ריק/i], ["error", /error|שגיאה/i]]) if (!re.test(design.states)) throw Error("DESIGN_2029 states: a new page has a " + name + " state");
+  }
+  for (const id of approved) if (!design.decision.toLowerCase().includes(id)) throw Error("DESIGN_2029 decision: the file relies on approved design " + id);
+  return design;
 }
 
 function main(argv) {

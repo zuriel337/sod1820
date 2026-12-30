@@ -1,0 +1,30 @@
+/* The leaps of the ciphers: arcs of sapphire light over one line of gold, on the ground of the page. No box. Every height is fixed, so choosing an arc moves nothing. */
+.cl337{inline-size:100%;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;justify-items:center;text-align:center}
+.cl337 h2{margin:0;font-size:clamp(24px,3vw,32px);line-height:1.25;font-weight:680;color:var(--rg-ink)}
+.cl337 h3{margin:0;font-size:17px;font-weight:600;color:var(--rg-ink)}
+.cl337 bdi{font-variant-numeric:tabular-nums lining-nums}
+.cl337-sum{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 30px;margin:6px 0 0;font-size:16px;line-height:1.5;color:var(--rg-soft)}
+.cl337-sum bdi{font-size:28px;font-weight:700;color:var(--rg-ink)}.cl337-range bdi{font-size:20px;font-weight:650}
+.cl337-one{display:flex;justify-content:center;align-items:center;gap:2px 20px;min-inline-size:0;max-inline-size:100%;block-size:56px;margin-block-start:14px;font-size:17px;color:var(--rg-soft)}
+.cl337-one b{min-inline-size:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:27px;font-weight:680;color:var(--rg-ink)}.cl337-one span{white-space:nowrap}.cl337-one span bdi{color:var(--rg-ink);font-weight:650}
+.cl337 a{display:inline-flex;align-items:center;min-block-size:44px;color:var(--s29-accent-text);text-decoration:underline;text-decoration-color:var(--rg-gold);text-underline-offset:7px;white-space:nowrap}
+.cl337 a:focus-visible,.cl337-sky:focus-visible{outline:2px solid var(--s29-focus-ring);outline-offset:2px}
+.cl337-sky{inline-size:100%;block-size:370px;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.cl337-sky svg{pointer-events:none}
+.cl337-arcs path{fill:none;stroke:var(--rg-blue);stroke-width:1.3;stroke-opacity:.62}
+.cl337-land{fill:var(--rg-blue)}
+.cl337-line{stroke:var(--rg-gold);stroke-width:1}.cl337-mark{stroke:var(--rg-gold);stroke-width:1.4}
+.cl337-now{fill:none;stroke:var(--rg-flare);stroke-width:2.8;stroke-linecap:round}
+.cl337-note{max-inline-size:62ch;margin:8px 0 0;font-size:15px;line-height:1.5;color:var(--rg-soft)}
+.cl337-new{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 44px;margin-block-start:14px;font-size:16px}.cl337-new h3{flex-basis:100%}
+.cl337-new a:not(.is-all){display:grid;justify-items:center;align-content:center;min-block-size:52px;text-decoration:none;color:var(--rg-soft)}
+.cl337-new b{margin-inline-end:4px;font-weight:650;color:var(--rg-ink);text-decoration:underline;text-decoration-color:var(--rg-gold);text-underline-offset:6px}.cl337-new small{font-size:14px}.cl337-new .is-all{align-self:center}
+@media (max-width:700px){
+  .cl337-sky{block-size:270px}.cl337-sum{gap:0 22px}.cl337-range{flex-basis:100%}
+  .cl337-one{display:grid;grid-template-columns:minmax(0,1fr) auto;justify-content:stretch;inline-size:100%;block-size:64px;text-align:start}.cl337-one b{align-self:end;line-height:1.2}.cl337-one span{grid-row:2;align-self:start;font-size:16px}.cl337-one a{grid-area:1/2/3/3}
+  .cl337-new{display:grid;justify-items:center;gap:4px}
+}
+@media (prefers-reduced-motion:no-preference){.cl337-arcs path{stroke-dasharray:1;animation:cl337-leap .7s calc(var(--i)*.9s) ease-out backwards}}
+.sod29-root[data-frame-reduced-motion="true"] .cl337-arcs path{animation:none}
+@keyframes cl337-leap{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media (forced-colors:active){.cl337-now{stroke:Highlight}.cl337-arcs path,.cl337-line{stroke:CanvasText}}

@@ -4,7 +4,7 @@ import { PUBLIC_READING_PROFILE_ID, publicReadingContinuation, PUBLIC_HISTORICAL
 import { projectPublicBook2029, fetchPublicLibraryItem2029, publicBookSourceAvailable2029 } from "../src/lib/research/publicLibraryContinuity2029.js";
 import { bookIsOpen2029 } from "../src/lib/bookOpen2029.js";
 import { AHAVAT_MUSEUM_PATH, AHAVAT_PARTS, ahavatPartHref } from "../src/data/ahavatParts2029.js";
-import { postsTaxonomyRoute2029, postMatchesTaxonomy2029 } from "../src/lib/research/postsTaxonomy2029Route.js";
+import { postsTagContinuation2029, postsTaxonomyRoute2029, postMatchesTaxonomy2029 } from "../src/lib/research/postsTaxonomy2029Route.js";
 import { publicPostHref, publicPostUrl, postAddressSlug } from "../src/lib/publicPostUrls.js";
 import { publicPostOnlyFilter } from "../src/lib/research/publicPostBoundary.js";
 import { publicVideoSitemapAssets2029 } from "../src/lib/research/publicVideo2029Reading.js";
@@ -28,6 +28,7 @@ const HEADERS = { apikey: ANON, Authorization: 'Bearer ' + ANON };
 
 // Thumbnail Validity Gate — resolver משותף אחד (זהה ל-src/lib/seo.js): thumbnail=תמונה בלבד, לעולם לא mp4.
 import { resolveThumb } from '../src/lib/thumbResolve.js';
+import { SITE_NAME } from '../src/lib/seo.js';
 import { readAdmittedNumberRows2029 } from '../src/lib/admittedNumbers2029.js';
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -133,7 +134,7 @@ function postVideoUrlTag(p) {
   const poster = (c.match(/poster="([^"]+)"/i) || [])[1];
   // Thumbnail Validity Gate: image_url/poster רק אם תמונה (לא mp4/וידאו); אחרת cardThumb ממותד.
   const thumb = resolveThumb([p.image_url, poster], cleanCap(p.title).slice(0, 60));
-  const title = cleanCap(p.title).slice(0, 100) || 'סוד1820 — סרטון';
+  const title = cleanCap(p.title).slice(0, 100) || `${SITE_NAME} — סרטון`;
   const desc = cleanCap(p.title).slice(0, 2048) || title;
   let pub; try { pub = p.date ? new Date(p.date).toISOString() : undefined; } catch { pub = undefined; }
   const lastmod = (p.modified || p.date || '').slice(0, 10) || undefined;
@@ -164,9 +165,9 @@ function canonicalVideoPath(raw) {
   try { return new URL(String(raw || '')).pathname.toLowerCase(); } catch { return ''; }
 }
 function unifiedVideoBlock(v) {
-  const title = cleanCap(v.title).slice(0, 100) || 'SOD1820 — סרטון';
+  const title = cleanCap(v.title).slice(0, 100) || `${SITE_NAME} — סרטון`;
   const desc = title;
-  const thumb = resolveThumb([v.thumb_url, v.poster_url], title, 'SOD1820 · סרטון', 'video');
+  const thumb = resolveThumb([v.thumb_url, v.poster_url], title, `${SITE_NAME} · סרטון`, 'video');
   let pub; try { pub = v.first_seen_at ? new Date(v.first_seen_at).toISOString() : undefined; } catch { pub = undefined; }
   const yt = v.youtube_id || (v.video_kind === 'youtube' ? (String(v.media_url || '').match(/[?&]v=([A-Za-z0-9_-]{11})/) || [])[1] : null);
   const vm = v.video_kind === 'vimeo' ? (String(v.media_url || '').match(/vimeo\.com\/(\d+)/) || [])[1] : null;
@@ -379,7 +380,7 @@ export default async function handler(req, res) {
         if (typeof label !== 'string') continue;
         const path = `/${kind}/${encodeURIComponent(label.replace(/ /g, '-'))}`;
         const scope = postsTaxonomyRoute2029(path);
-        if (!scope || !postMatchesTaxonomy2029(post, scope) || seen.has(path) || publicReadingContinuation(path)) continue;
+        if (!scope || !postMatchesTaxonomy2029(post, scope) || seen.has(path) || publicReadingContinuation(path) || postsTagContinuation2029(path)) continue;
         seen.add(path); urls.push({ loc: path, changefreq: 'weekly', priority: '0.4' });
       }
     }

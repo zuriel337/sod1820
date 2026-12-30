@@ -101,16 +101,25 @@ test("actual built 2029 source admits only its worker; synthetic signed service 
     assert.ok(!calls.some(call => /ai-analyze|research-run|credit_|newsletter-signup/.test(call.path)));
     await page.reload(); await page.getByRole("heading", { name: "הוסרת מרשימת התפוצה" }).waitFor();
     assert.ok(await page.evaluate(() => !!navigator.serviceWorker.controller));
+    // Taken before the switch: the browser's own check can replace the worker between the switch and the next line, and a "previous" read after that
+    // is already the new one, so no further change ever comes.
+    await page.evaluate(() => { window.__workerBeforeSwitch = navigator.serviceWorker.controller; });
     workerMode = "legacy";
     await page.evaluate(async () => {
-      const previous = navigator.serviceWorker.controller;
+      const previous = window.__workerBeforeSwitch;
+      if (navigator.serviceWorker.controller !== previous) return;
       const changed = new Promise((resolve, reject) => {
         const timer = setTimeout(() => reject(Error("rollback worker did not take control")), 10000);
         navigator.serviceWorker.addEventListener("controllerchange", () => {
           if (navigator.serviceWorker.controller !== previous) { clearTimeout(timer); resolve(); }
         });
       });
-      await (await navigator.serviceWorker.getRegistration()).update(); await changed;
+      // The browser runs its own check shortly after a reload. An update() asked while that one is still reading joins it and gets its answer,
+      // which here is the script served before the switch. So ask again until the replacement happens; the ten seconds above still decide.
+      const registration = await navigator.serviceWorker.getRegistration();
+      let done = false; changed.then(() => { done = true; }, () => { done = true; });
+      while (!done) { await registration.update(); await Promise.race([changed.catch(() => {}), new Promise(next => setTimeout(next, 250))]); }
+      await changed;
     });
     assert.equal(await page.evaluate(async () => (await fetch("/api/contributor-self", { method: "POST", body: "{}" })).status), 200);
     assert.equal(syntheticWrites, 2, "byte-exact Legacy worker releases old guard only after actual replacement");

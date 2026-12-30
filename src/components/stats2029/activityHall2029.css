@@ -1,0 +1,20 @@
+/* The activity hall: a stage of the page, not a box. Every colour is a role of the one palette. */
+.ah337{--ah-gold:var(--s29-brand-gold);color:var(--s29-ink)}
+.ah337-stage{position:relative;block-size:min(74svh,680px);overflow:hidden;border-radius:18px;background:var(--s29-page)}
+.ah337-stage canvas{display:block;inline-size:100%!important;block-size:100%!important;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.ah337-stage canvas:active{cursor:grabbing}
+.ah337-names{position:absolute;inset:0;pointer-events:none;overflow:hidden;direction:ltr}
+.ah337-names button{position:absolute;inset:0 auto auto 0;display:inline-flex;align-items:baseline;gap:6px;margin:0;padding:8px 6px;border:0;pointer-events:auto;visibility:hidden;white-space:nowrap;direction:rtl;font:500 14px/1.35 var(--s29-font-ui,inherit);color:var(--s29-ink);background:none;text-shadow:0 0 2px var(--s29-page),0 0 5px var(--s29-page),0 0 9px var(--s29-page),0 0 14px var(--s29-page);cursor:pointer}
+.ah337-names b{color:var(--ah-gold);font-weight:650;font-variant-numeric:tabular-nums}
+.ah337-names [aria-pressed=true]{outline:2px solid var(--ah-gold)}
+.ah337-wait{position:absolute;inset-inline:16px;inset-block-start:34%;margin:0;text-align:center}
+.ah337-card{position:absolute;inset-block-end:14px;inset-inline:0;margin-inline:auto;inline-size:max-content;max-inline-size:min(400px,calc(100% - 28px));box-sizing:border-box;padding:12px 18px;border-radius:14px;background:color-mix(in srgb,var(--s29-page) 94%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--ah-gold) 45%,transparent),0 14px 40px rgb(0 0 0/.35)}
+.ah337-card strong{display:block;font-size:19px;line-height:1.35;overflow-wrap:anywhere}.ah337-card span{display:block;font-size:15px;line-height:1.5;color:var(--s29-muted)}
+.ah337-card a{display:inline-flex;align-items:center;min-block-size:44px;color:var(--s29-accent-text)}
+.ah337-foot{display:grid;justify-items:center;gap:2px;margin-block-start:6px;text-align:center}
+.ah337-foot p{max-inline-size:60ch;margin:4px 0;min-block-size:3em;font-size:15px;line-height:1.5;color:var(--s29-muted)}
+.ah337-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:0 20px}
+.ah337-tabs button{min-block-size:44px;margin:0;padding:0 2px;border:0;background:none;cursor:pointer;font:500 16px/1 var(--s29-font-ui,inherit);color:var(--s29-muted)}
+.ah337-tabs [aria-pressed=true]{color:var(--s29-ink);font-weight:650;background:linear-gradient(var(--ah-gold),var(--ah-gold)) center calc(50% + 15px)/100% 2px no-repeat}
+.ah337-tabs button:focus-visible,.ah337-card a:focus-visible{outline:2px solid var(--s29-focus-ring);outline-offset:1px}
+@media (max-width:760px){.ah337-stage{block-size:min(58svh,560px)}.ah337-tabs{gap:0 16px}.ah337-tabs button{font-size:15px}}

@@ -11,7 +11,9 @@ import { CONTENT_SERIES_2029 } from "../src/lib/research/contentSeries2029Identi
 // The actual page/effects, with explicitly controlled metadata/rank completion.
 // Canonical item projection is real; no request, live data or browser benchmark.
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
-const pageSource = (await readFile(new URL("../src/pages/Posts2029Page.jsx", import.meta.url), "utf8")).replace(/^import[^\n]*\n/gm, "");
+const pageSource = (await readFile(new URL("../src/pages/Posts2029Page.jsx", import.meta.url), "utf8")).replace(/^import[^\n]*\n/gm, "")
+  // the entrance of "מימד חמש" has a test of its own (dimension-five-337)
+  .replace('import("../components/experience2029/DimensionFiveEntrance.jsx")', 'Promise.resolve({ default: () => null })');
 const outfile = resolve(`.test-mixed-page-${process.pid}.mjs`);
 await build({ stdin: { contents: `
   import React, {useEffect,useMemo,useRef,useState} from 'react';
@@ -37,7 +39,7 @@ await build({ stdin: { contents: `
   const capturePostsCatalogDeparture2029=()=>{};
   const rememberPostsCatalogViewport2029=()=>{};
   const readPostsCatalogViewport2029=options=>viewport2029.readPostsCatalogViewport2029({...options,win:globalThis.__mixedPage.win});
-  const applySeo=()=>{},track=()=>{},postContentEntry2029=()=>null;
+  const SITE_NAME="סוד 1820",applySeo=()=>{},track=()=>{},postContentEntry2029=()=>null;
   const humanContentTitle=value=>value,stripHtml=value=>value,bilingualDateLabel=value=>value;
   const postClassification2029=()=>({credit:null});
   const AUTHORS={},POST_BACKGROUND_ASSETS_2029={};
@@ -46,6 +48,8 @@ await build({ stdin: { contents: `
   const Link=({to,...props})=>React.createElement('a',{...props,href:to});
   const Sod2029Shell=({children})=>React.createElement(React.Fragment,null,children);
   const FrameState=({kind,title,children})=>React.createElement('section',{'data-frame-kind':kind},React.createElement('h2',null,title),children);
+  const RoomTitle=({children})=>children;
+  import WaitingLine from './src/components/WaitingLine.jsx';
   ${pageSource}
 `, loader: "jsx", resolveDir: process.cwd() }, bundle: true, platform: "node", format: "esm", outfile,
 external: ["react"], define: { "import.meta.env.VITE_INTEGRATED_PREVIEW": '"true"', "import.meta.env.VITE_PUBLIC_FOUNDATION_PREVIEW": '"true"' } });

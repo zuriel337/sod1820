@@ -10,7 +10,7 @@ import { mergeContextPackWithConnections } from "../lib/research/goldenPostPackC
 import { goldenPublicSurfaceFindings } from "../lib/research/goldenProjectorModes.js";
 import { publicSurfaceFindingsFromConnections } from "../lib/research/post2029ExperienceProjection.js";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
-import { applySeo } from "../lib/seo.js";
+import { applySeo, SITE_NAME } from "../lib/seo.js";
 import { replayEarlyArticleClick2029 } from "../lib/research/earlyArticleClick2029.js";
 import { watchRenderedLineAlignment } from "../lib/research/postLineAlignment2029.js";
 import { publicPostHref, exactPostReadingHref, publicPostShareUrl } from "../lib/publicPostUrls.js";
@@ -61,6 +61,7 @@ import { postReadingClassName } from "./postReadingStyles2029.js";
 
 import AdSlot from "../components/AdSlot.jsx";
 import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
+import { returnDecision } from "../lib/historyEntryMemory2029.js";
 const normalize = (value) => String(value || "")
   .replace(/[״"']/g, "")
   .replace(/\s+/g, " ")
@@ -138,10 +139,13 @@ const MapUnitContext = import.meta.env.VITE_MAP_READING_RELEASE === "true"
 const PostComments2029 = toolOnApproach2029(() => import("../components/experience2029/PostComments2029.jsx"), "טוען את התגובות");
 const PostEndShare2029 = toolOnApproach2029(() => import("../components/experience2029/PostEndShare2029.jsx"), "טוען שיתוף");
 const ReadingCounter2029 = toolOnApproach2029(() => import("../components/experience2029/ReadingCounter2029.jsx"), "טוען את המונה");
+const BirkatCrossing2029 = toolOnApproach2029(() => import("../components/heichal/birkat/BirkatCrossing2029.jsx"), "טוענים את המבנה");
 const PostActionBar2029 = React.lazy(() => import("../components/experience2029/PostActionBar2029.jsx"));
 const PostFollowDialog2029 = React.lazy(() => import("../components/experience2029/PostFollowDialog2029.jsx"));
 const PostConnections2029 = toolOnOpen2029(() => import("../components/experience2029/PostConnections2029.jsx"));
 const PostContinue2029 = toolOnApproach2029(() => import("../components/experience2029/PostContinue2029.jsx"), "");
+// The passage from a Post of "מימד חמש" to its gate: the flag film and the five rooms (ZURIEL 29.12.2026).
+const DimensionFiveDoor = toolOnApproach2029(() => import("../components/experience2029/DimensionFiveEntrance.jsx").then(module => ({ default: module.DimensionFiveGate })), "");
 const PostFollowInvite2029 = toolOnApproach2029(() => import("../components/experience2029/PostFollowInvite2029.jsx"), "");
 // "עדכונים אחרונים" at the very end of the Post, as on the old site (ZURIEL 29.11.2026): the frame's shared feed, loaded on approach with
 // the "עכשיו" window it is a view of (one chunk with the row the Home shares; no new chunk in the entry's map).
@@ -215,11 +219,11 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
   const videoPosters = documentPosters || (loadedPosters.postId === state.projection?.post?.id ? loadedPosters.posters : null);
   const passiveSourceHtml = useMemo(() => {
     // The one article pipeline, shared with the first document (postArticlePipeline2029.js).
-    const html = postArticleSourceHtml2029(state.projection?.post?.content || "", { postId: state.projection?.post?.id, voice: postVoice, annotate: protoOn, cover: state.projection?.post?.image_url || "", facts: imageFacts, videoPosters });
+    const html = postArticleSourceHtml2029(state.projection?.post?.content || "", { postId: state.projection?.post?.id, voice: postVoice, annotate: protoOn, cover: state.projection?.post?.image_url || "", facts: imageFacts, videoPosters, systemAddition: state.projection?.post?.ai_addition });
     const arranged = mapReadingLayout ? (readingPostId === mapLeadId ? electionsUnitTimelineHtml2029(html) : bennettUnitTimelineHtml2029(html)) : html;
     // Live content units (ZURIEL 3.12.2026): the shared presentation of the reality-map series only; every other Post keeps its own reading.
     return protoOn && realityMap.active ? realityMapLiveUnitsHtml2029(arranged) : arranged;
-  }, [mapReadingLayout, realityMap.active, readingPostId, state.projection?.post?.content, state.projection?.post?.id, state.projection?.post?.image_url, postVoice, protoOn, imageFacts, videoPosters]);
+  }, [mapReadingLayout, realityMap.active, readingPostId, state.projection?.post?.content, state.projection?.post?.id, state.projection?.post?.image_url, state.projection?.post?.ai_addition, postVoice, protoOn, imageFacts, videoPosters]);
 
   // שער המלכות: the video a Post opens with stands in the gate of its opening, over the cover as its poster; the article below continues without it.
   const opening = useMemo(() => postReadingCoverItem(state.projection?.post) && !mapReadingLayout ? takeLeadVideo2029(passiveSourceHtml) : { lead: "", body: passiveSourceHtml },
@@ -231,6 +235,9 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
     const root = sourceRef.current;
     setCounterHosts(root && passiveSourceHtml.includes("data-sod-reading-counter") ? [...root.querySelectorAll("[data-sod-reading-counter]")] : []);
   }, [passiveSourceHtml]);
+  // The Post of the priestly blessing keeps an empty place for its structure ([data-spatial-reveal]); the living stones of the Hall stand in it.
+  const [birkatHost, setBirkatHost] = useState(null);
+  useLayoutEffect(() => { setBirkatHost(passiveSourceHtml.includes("sg_birkat_kohanim_outer_inner_v1") ? sourceRef.current?.querySelector('[data-spatial-reveal="sg_birkat_kohanim_outer_inner_v1"]') || null : null); }, [passiveSourceHtml]);
   const bennettTimeline = mapReadingLayout && passiveSourceHtml.includes("data-bennett-unit-research");
   const bennettResearchHost = bennettUnitHosts?.research;
   const bennettMediaHost = bennettUnitHosts?.media;
@@ -395,7 +402,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
     if (state.loading || state.projection) return;
     applySeo({
       title: "הפוסט לא נמצא",
-      description: "המקור המבוקש אינו זמין ב-SOD1820.",
+      description: `המקור המבוקש אינו זמין באתר ${SITE_NAME}.`,
       path: location.pathname,
       noindex: true,
     });
@@ -767,8 +774,10 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
     const riverDialog = /^#river16(?:-(10|[0-9]))?$/.test(location.hash);
     const riverReturn = riverDialogRef.current && !location.hash;
     riverDialogRef.current = riverDialog;
-    const requested = selectedSource || unitLanding || riverDialog || riverReturn ? null : resolvePostReadingRegion(state.projection, entryRef.current?.context, location.hash);
-    if(selectedSource||unitLanding||riverDialog||riverReturn)restoredRegionRef.current=null;
+    // A reader who left through the gate of "מימד חמש" comes back to the line they left (historyEntryMemory2029.js), not to the start of the article.
+    const lineReturn = !location.hash && returnDecision().returning;
+    const requested = selectedSource || unitLanding || riverDialog || riverReturn || lineReturn ? null : resolvePostReadingRegion(state.projection, entryRef.current?.context, location.hash);
+    if(selectedSource||unitLanding||riverDialog||riverReturn||lineReturn)restoredRegionRef.current=null;
     const restored = mapped.find(({ region }) => region.id === requested);
     let frame = null;
     // Late source images/fonts can move an already-restored heading. Keep that
@@ -1775,6 +1784,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
       {protoOn && realityMap.active ? <PreviewUnitExtras2029 rootRef={sourceRef} post={post} htmlKey={passiveSourceHtml.length} /> : null}
       <PublishedUnitTraces2029 rootRef={sourceRef} htmlKey={passiveSourceHtml.length} />
       {counterHosts.map((host, index) => createPortal(<ReadingCounter2029 postId={readingPostId} total={Math.min(Math.max(Number(host.getAttribute("data-sod-reading-counter")) || 7, 1), 12)} label={host.getAttribute("data-sod-counter-label") || undefined} />, host, `reading-counter-${index}`))}
+      {birkatHost ? createPortal(<BirkatCrossing2029 place="post" />, birkatHost) : null}
       {bennettTimeline && bennettMediaHost && bennettVideoOpened ? createPortal(<PostEvidenceMedia2029 media={BENNETT_SOURCE_MEDIA_2029} />, bennettMediaHost) : null}
       {bennettTimeline && bennettResearchHost ? createPortal(<>
         {isAdmin === true ? researchDisclosure : null}
@@ -1783,6 +1793,8 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
 
 
     </div>
+
+    {commentPostId != null && (post.categories || []).includes("מימד חמש") && !projection.draft && !projection.privateStage && !projection.previewSnapshot ? <div className="sod29-post-dimension-five"><DimensionFiveDoor place="post" /></div> : null}
 
     {calculationNotice ? (calculationFeedbackHost
       ? createPortal(<><p role="status">{calculationNotice}</p>{explorationOccurrence ? <div className="sod29-post-engine-exploration">
@@ -1808,8 +1820,8 @@ export default function Post2029Page({ resolvedSlug = null, sourceReader = null 
 
   useEffect(() => {
     applySeo({
-      title: "SOD1820 · פוסט",
-      description: "פוסט ורמזים בתוך SOD1820.",
+      title: "פוסט",
+      description: `פוסט ורמזים בתוך ${SITE_NAME}.`,
       path: location.pathname,
       type: "article",
       noindex: true,

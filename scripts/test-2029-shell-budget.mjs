@@ -120,19 +120,21 @@ function gitSha() { try { return execFileSync("git", ["rev-parse", "--short", "H
 // Speed Law §9–13. A budget is an upper bound, not permission to grow
 // from the actual base. Both manifests use the same graph traversal.
 export const SHELL_COMPARE_SLACK_BYTES = 64;
+// The one byte tolerance of a comparison with the exact base: max(64B, 0.1%), bytes only (docs/dev-period-test-policy-20261218.md, #1754).
+export const byteSlack = base => Math.max(SHELL_COMPARE_SLACK_BYTES, Math.floor(base * 0.001));
 export function compareShell(base, candidate) {
   for (const key of ["eagerJsFiles", "frameJsFiles", "eagerJsGzip", "frameJsGzip", "frameCssGzip"]) {
     assert.ok([base[key], candidate[key]].every(n => Number.isSafeInteger(n) && n >= 0), "missing " + key);
     // Chunk file names carry content hashes: a change that touches no JS can still move the entry's gzip by a few bytes. Counts stay exact; bytes may grow by
     // max(SHELL_COMPARE_SLACK_BYTES, 0.1%). The absolute budget and its ratchet (baseline + history) are unchanged and still bind.
-    const slack = /Files$/.test(key) ? 0 : Math.max(SHELL_COMPARE_SLACK_BYTES, Math.floor(base[key] * 0.001));
+    const slack = /Files$/.test(key) ? 0 : byteSlack(base[key]);
     assert.ok(candidate[key] <= base[key] + slack, key + " grew from " + base[key] + " to " + candidate[key] + (slack ? " (slack " + slack + ")" : ""));
   }
 }
 
 export function compareSamples(before, after) {
   assert.ok(before.length >= 5 && before.length === after.length, "incomplete paired evidence");
-  const regressions = [];
+  const regressions = [], tolerated = [];
   const summary = {};
   for (const key of ["primary_ms", "action_ms", "bytesReady", "bytesWindow", "journeyBytes"]) {
     const stats = rows => {
@@ -143,9 +145,11 @@ export function compareSamples(before, after) {
     };
     const a = stats(before), b = stats(after);
     summary[key] = { before: a, after: b };
-    for (const q of ["median","p75"]) if (b[q] > a[q]) regressions.push(key + "." + q);
+    // Bytes use the same tolerance as compareShell and a growth inside it stays in the report. Times have none.
+    for (const q of ["median","p75"]) if (b[q] > a[q])
+      (/bytes/i.test(key) && b[q] <= a[q] + byteSlack(a[q]) ? tolerated : regressions).push(key + "." + q);
   }
-  return { n: before.length, summary, regressions };
+  return { n: before.length, summary, regressions, tolerated };
 }
 
 export function verifyRounds(rounds) {

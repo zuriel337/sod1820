@@ -1,11 +1,12 @@
 // The live acceptance of a Post reads letters that are filled by their own gradient (the title of the royal gate), and still refuses letters nobody can see.
+import { LOCAL_ONLY } from "./helpers/localNetworkOnly.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createRequire } from "node:module";
 import { readContrast } from "../scripts/lib/published-post-acceptance-2029.mjs";
 
 test("gradient letters are measured by every stop against the ground behind them, never by the gradient itself", async () => {
-  const { chromium } = createRequire(import.meta.url)("playwright"), browser = await chromium.launch();
+  const { chromium } = createRequire(import.meta.url)("playwright"), browser = await chromium.launch(LOCAL_ONLY);
   try {
     const page = await browser.newPage();
     const clip = "-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent";

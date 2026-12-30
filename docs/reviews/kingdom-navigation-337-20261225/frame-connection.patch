@@ -1,0 +1,29 @@
+diff --git a/src/components/experience2029/SystemFrame2029.jsx b/src/components/experience2029/SystemFrame2029.jsx
+index cd6be166ca..a56a7b5875 100644
+--- a/src/components/experience2029/SystemFrame2029.jsx
++++ b/src/components/experience2029/SystemFrame2029.jsx
+@@ -52,6 +52,7 @@ function OutlineBody({children}) { return children; }
+ // site map page) and its tests are kept untouched: setting this to true brings that menu back. Nothing else reads this flag.
+ export const PUBLIC_EXPANDED_MENU = false;
+ const PublicMenuSections2029 = PUBLIC_EXPANDED_MENU && PUBLIC_READING_RELEASE ? React.lazy(() => import("./PublicMenuSections2029.jsx")) : null;
++const PalaceNav2029 = React.lazy(() => import("../palaceNav2029/PalaceNav2029.jsx"));
+ const RoyalIntro2029 = React.lazy(() => import("./RoyalIntro2029.jsx"));
+ const PersonalAttentionBadge2029 = React.lazy(() => import("./PersonalAttentionBadge2029.jsx"));
+ const FooterLinks = React.lazy(() => import("./Footer2029.jsx"));
+@@ -1692,6 +1693,7 @@ function SystemFrame2029Body({
+           {user?.id ? <React.Suspense fallback={null}><AccountLinkOffer2029 /></React.Suspense> : null}
+           <div className={`sod29-main-stage${showContextRail ? ` has-context-rail${numberPageRoute ? " number-context-only" : ""}` : ""}`}>
+             <main className={`sod29-content${wide ? " wide" : ""}`}>
++              {surface !== "home" && surface !== "control" && <div className="kg-seat"><React.Suspense fallback={null}><PalaceNav2029 preserveReturnFor={preserveReturnFor} /></React.Suspense></div>}
+               {outsideNowStory && transientKind !== TRANSIENT.ATTENTION ? <React.Suspense fallback={null}><OrGeulaStory2029 feed={feed} entry={outsideNowStory} onOpen={go} /></React.Suspense> : null}
+               {(hasRoyalIntro || (PUBLIC_READING_RELEASE && !pageOwnsEmblem)) ? (
+                 <section className="sod29-page-intro r29 r29-hall" data-intro-variant={hasRoyalIntro ? resolvedIntroVariant : "compact"} data-intro-symbol-only={!hasRoyalIntro || undefined} aria-hidden={!hasRoyalIntro || undefined}>
+diff --git a/src/components/experience2029/systemFrame2029.css b/src/components/experience2029/systemFrame2029.css
+index 3a60516835..8716418af8 100644
+--- a/src/components/experience2029/systemFrame2029.css
++++ b/src/components/experience2029/systemFrame2029.css
+@@ -1378,3 +1378,4 @@
+ .sod29-root.sidebar-collapsed .sod29-sidebar .sod29-nav-building{display:none}
+ 
+ .sod29-root .sod29-command-island>button.sod29-island-personal{min-width:52px}
++.kg-seat{height:36px}

@@ -22,7 +22,8 @@ export const roomOpen=(id,flags=null)=>Boolean(HALL_ROOMS[id])&&flagged(HALL_ROO
 export const openWings=(flags=null)=>wings.map(w=>({...w,items:w.items.filter(r=>roomOpen(r.id,flags))})).filter(w=>w.items.length)
 // The rooms of a wing whose tool opens inside the Hall, in their order: what back and forward pass through.
 export const labsBeside=(id,flags=null)=>(openWings(flags).find(w=>w.items.some(r=>r.id===id))?.items||[]).filter(r=>labOpen(r.id)&&(r.id==="methods"||activityFor(r.id)&&!live[r.id]))
-export const menuWings=(flags=null)=>openWings(flags).map(w=>({...w,items:w.items.filter(r=>!OWN_MENU_PLACE.includes(r.id))})).filter(w=>w.items.length)
+// The menu holds the tools of the Hall. The experimental family is entered from the Hall itself.
+export const menuWings=(flags=null)=>openWings(flags).filter(w=>!w.trial).map(w=>({...w,items:w.items.filter(r=>!OWN_MENU_PLACE.includes(r.id))})).filter(w=>w.items.length)
 // A wing that holds one open room leads straight to it. The gate of the sources leads into the walk of the books, at its first step (Sources.jsx).
 export const inBooks=(w,flags=null)=>w?.id==="sources"&&roomOpen("families",flags)
 export const portalHref=(w,base=gate,flags=null)=>w.items.length===1 ? roomHref(w.items[0],base) : wingHref(w,base)+(inBooks(w,flags) ? "&walk=0" : "")
@@ -34,7 +35,10 @@ export const listed=(w,flags=null)=>w&&inBooks(w,flags) ? w.items.filter(r=>!str
 // The public artifact carries the derived document of the open labs only. Never advertise an absent executable.
 // The laboratory of discovery has no document of its own: it is a page of the product.
 export const labOpen=id=>OWNER_HALL || (openLabs.has(id)||id==="methods")&&roomOpen(id)
-export const roomLive=r=>live[r.id] || null
+// The sixteen experimental methods are a view of the laboratory of discovery, so their address follows the entry of the visit.
+export const roomLive=(r,base=gate)=>r.id==="trials" ? {to:labHref("methods",base)+"&v=cards",cta:"לשיטות הניסיוניות"} : live[r.id] || null
+// Straight into the tool, without its page of explanation: the arches of the Hall open it.
+export const enterHref=(r,base=gate)=>roomLive(r,base)?.to||(labOpen(r.id)?labHref(r.id,base):roomHref(r,base))
 export const wingOf=r=>wings.find(w=>w.items.includes(r))
 export const clean=s=>s.toLowerCase().replace(/[״׳"'\s־-]/g,'')
 export function activityFor(id){
@@ -52,7 +56,7 @@ export function findRooms(term,flags=null){
  }
  return options.sort((a,b)=>Number(clean(b.title).includes(q))-Number(clean(a.title).includes(q)))
 }
-// The same rooms for the one search of the site (package 17).
+// The same rooms for the one search of the site (package 17), which already lists the calculator by itself.
 export function suggestions(term,flags=null){
- return findRooms(term,flags).map(r=>({id:"heichal-"+r.id,title:r.title,kind:"hall",detail:wingOf(r).title,href:roomHref(r)}))
+ return findRooms(term,flags).filter(r=>r.id!=="calculator").map(r=>({id:"heichal-"+r.id,title:r.title,kind:"hall",detail:wingOf(r).title,href:roomHref(r)}))
 }

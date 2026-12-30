@@ -260,13 +260,14 @@ export function useRoyalMotion({enabled,location,surface,narrow,navOpen,transien
 export function RazielSeal(){return <svg viewBox="0 0 72 72" width="60" height="60" aria-hidden="true"><g stroke="currentColor" fill="none" strokeWidth=".85"><circle cx="36" cy="36" r="27"/><circle cx="36" cy="36" r="32" strokeDasharray="1 4"/>{[0,45,90,135].map(x=><ellipse key={x} cx="36" cy="36" rx="12" ry="33" transform={'rotate('+x+' 36 36)'}/>)}</g><path fill="currentColor" d="M36 13Q38 34 59 36Q38 38 36 59Q34 38 13 36Q34 34 36 13"/></svg>}
 
 import { Link, useLocation } from "react-router-dom";
-import { OWNER_HALL } from "../../lib/publicLaunch2029.js";
+import { OWNER_HALL, OWNER_REVIEW } from "../../lib/publicLaunch2029.js";
+import { royalArtFor2029 } from "../../lib/royalArtRooms2029.js";
 import {useRoyalShell2029} from "./royalShellPreview2029.js";
 import NavigationIcon from "./NavigationIcon2029.jsx";
 import { shownGematria } from "../../lib/research/shownGematria2029.js";
 import { STRONG_HINT_CATEGORY_NAME } from "../../lib/postCategoryIdentity.js";
 
-const hues={home:"#ffcd78",world:"#68decf",heichal:"#ddabff",posts:"#8cbfff",journey:"#ff997e",community:"#f9acd2",calculator:"#68d6ff",number:"#ffcf77",books:"#b4c9fe",study:"#ffb982",els:"#7de4ac"};
+export const hues={home:"#ffcd78",world:"#68decf",heichal:"#ddabff",posts:"#8cbfff",journey:"#ff997e",community:"#f9acd2",calculator:"#68d6ff",number:"#ffcf77",books:"#b4c9fe",study:"#ffb982",els:"#7de4ac"};
 const branches={
   home:[["/","הבית החי"],["discover","שערי גילוי"],["/reality","זרם המציאות"]],
   world:[["/category/"+encodeURIComponent(STRONG_HINT_CATEGORY_NAME),STRONG_HINT_CATEGORY_NAME],["/#hl29-now","העת הזאת"],["/post?series=reality-map","מפת המציאות"],[null,"עץ החיים","בהקמה"],["/languages","שפות"],["/findings","ממצאים שפורסמו"]],
@@ -281,7 +282,7 @@ const gateMarks={
   community:["conversation","community","cipher","edit"],
   heichal:["calculator"],els:["scan","books"]
 };
-function roomFor(route){
+export function roomFor(route){
   if(OWNER_HALL && route.pathname==="/" && new URLSearchParams(route.search).get("royal-room")==="heichal")return "heichal";
   if(route.search.includes("series=reality-map") || route.hash==="#hl29-now")return "world";
   const part=route.pathname.split("/")[1];
@@ -412,12 +413,12 @@ const CalculatorExperience = React.lazy(() =>
 // a bare number opens on its leading exact expression (the same order the Number window uses), else on the Number window.
 const numberOf = target => Number.isSafeInteger(target?.resultValue) ? target.resultValue : /^\d+$/.test(target?.id || "") ? Number(target.id) : null;
 function QuickCalculator({ payload, target, open }) {
-  const onNumber = () => open("number", target, { window: true });
   const seed = payload.quick ? payload.seed || "" : target?.expression || (target?.type === "phrase" ? target.label : "") || "";
   const number = payload.quick || seed ? null : numberOf(target);
   const [lead, setLead] = useState(null);
-  const fallback = useRef(onNumber);
-  fallback.current = onNumber;
+  // A bare number with no exact expression opens the Number window. From inside the calculator, its own row has the window ("חלונית").
+  const fallback = useRef(null);
+  fallback.current = () => open("number", target, { window: true });
   useEffect(() => {
     if (!number) return undefined;
     const controller = new AbortController(), { signal } = controller;
@@ -430,9 +431,8 @@ function QuickCalculator({ payload, target, open }) {
   const method = payload.quick ? payload.method : number ? "רגיל" : target?.method || "";
   return <>
         {text == null ? <div role="status">פותח מחשבון…</div> : <React.Suspense fallback={<div role="status">פותח מחשבון…</div>}>
-          <CalculatorExperience key={text + "|" + method} quick initialPoint={payload.point} initialExpression={text} initialMethod={method} />
+          <CalculatorExperience key={text + "|" + method} quick initialPoint={payload.point} initialExpression={text} initialMethod={method} arrival={number ? { expression: text, target } : null} />
         </React.Suspense>}
-        <button type="button" className="r29-btn is-quiet" onClick={onNumber}>חלונית המספר{number ? " " + number : ""}</button>
   </>;
 }
 const extras = {QuickCalculator,Compass,RoyalShellBar2029,Wings,HomeCrownLight,GateMark,RazielSeal,Tree,FocusLine,Resize,PanelTitle};
@@ -455,5 +455,15 @@ export default function RoyalSkin({children,closeGate,openNumber,...props}){
   closeGate.current=closeSheet
   return ()=>{closeGate.current=null}
  },[closeGate])
+ // The new art, only where src/lib/royalArtRooms2029.js connects it. No room is connected today, so nothing loads and nothing changes.
+ const {pathname,search}=props.location,room=motion.attributes?.["data-room"]
+ const {parts,kit}=royalArtFor2029(pathname,room,OWNER_REVIEW&&search)
+ useLayoutEffect(()=>{
+  if(!parts)return
+  const root=document.querySelector(".sod29-root"),art=import("./royalArt2029.js")
+  let on=true
+  art.then(layer=>{if(on)layer.wearRoyalArt2029(root,room,{parts,kit})})
+  return ()=>{on=false;art.then(layer=>layer.wearRoyalArt2029(root,room,{parts:""}))}
+ },[parts,kit,room])
  return children(motion,extras)
 }

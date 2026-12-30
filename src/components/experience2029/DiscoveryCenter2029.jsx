@@ -10,6 +10,7 @@ import {
   readDiscoveryFeed, readDiscoveryStats, discoveryModel, discoveryTotals, writerHref, numberHref, writerActivityLine,
   setFeaturedDiscovery, forgetDiscoveryReads, CONTENT_SOURCES_2029, DISCOVERY_FEED_TTL_MS, WORLD_ACTIVITY_PERIODS,
 } from "../../lib/research/discoveryCenter2029.js";
+import WaitingLine from "../WaitingLine.jsx";
 // The ONE existing display of a gematria finding (letters, steps, the equation, from the canonical engine trace): loaded when the card nears the screen, never built again here.
 const loadUnitGematria = () => import("./UnitGematria2029.jsx");
 const UnitGematria2029 = lazy(loadUnitGematria);
@@ -66,7 +67,7 @@ export function DiscoveryTotals({ totals, includeActivity = true }) {
 function Credit({ name, slug }) {
   if (!name) return null;
   const source = CONTENT_SOURCES_2029[name] || CONTENT_SOURCES_2029[Object.keys(CONTENT_SOURCES_2029).find(key => key.toLowerCase() === String(name).toLowerCase())];
-  if (source) return <>{name} · {source}</>;
+  if (source) return <>{/^sod ?1820$/i.test(name) ? "סוד 1820" : name} · {source}</>;
   const href = writerHref(slug);
   return <>מאת {href ? <Link to={href}>{name}</Link> : name}</>;
 }
@@ -136,7 +137,7 @@ function FeaturedCard({ item, primary, mode }) {
     <p className="dc29-eq"><GemExpression2029 phrase={item.phrase} value={item.value} method={item.method ?? null} /> = {href ? <Link to={href} aria-label={`פתיחת דף המספר ${fmt(item.value)}`}><em>{fmt(item.value)}</em></Link> : <em>{fmt(item.value)}</em>}</p>
     <p className="dc29-method">שיטת {item.methodLabel}</p>
     <p className="dc29-credit">{item.creditName ? <Credit name={item.creditName} slug={item.creditSlug} /> : null}{item.creditName && item.createdAt ? " · " : ""}{dateOf(item.createdAt, mode)}</p>
-    <Suspense fallback={<p className="dc29-credit" role="status">פותח את פירוט החישוב…</p>}>
+    <Suspense fallback={<WaitingLine className="dc29-credit">פותח את פירוט החישוב…</WaitingLine>}>
       <UnitGematria2029 item={{ phrase: item.phrase, methodKey: item.method, stated: item.value, display: "full" }} />
     </Suspense>
     <div className="dc29-actions">

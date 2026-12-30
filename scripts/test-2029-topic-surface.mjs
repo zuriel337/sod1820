@@ -78,7 +78,7 @@ assert.match(page, /buildTopic2029Projection/);
 assert.match(page, /data-entity-type="convergence"/);
 assert.match(page, /setConvergenceJsonLd/);
 assert.equal(page.includes("התכנסות ≠ עובדה קנונית"), false);
-assert.match(page, /פוסטים בתוך הציר/);
+assert.match(page, /פוסטים בנושא/);
 assert.match(page, /הרמזים המרכזיים/);
 assert.match(page, /sod29-topic-hero-number/);
 assert.match(page, /\/post\//);

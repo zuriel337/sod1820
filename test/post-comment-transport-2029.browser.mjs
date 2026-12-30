@@ -54,7 +54,7 @@ test('the real worker lets a member comment on a verified public post and reache
 test('the real worker refuses a non-public post and every other target; nothing reaches add_contribution', { timeout: 150000 }, async () => {
   const s = await session({ publicPosts: [5144] });
   try {
-    for (const over of [{ p_target_id: '7' }, { p_target_type: 'topic' }, { p_target_id: '5144;drop' }, { p_origin: 'broadcast' }]) {
+    for (const over of [{ p_target_id: '7' }, { p_target_type: 'book' }, { p_target_id: '5144;drop' }, { p_origin: 'broadcast' }]) {
       const denied = await s.post(payload(over));
       assert.equal(denied.status, 403, JSON.stringify(over) + ' ' + denied.text);
     }

@@ -32,7 +32,7 @@ await build({ stdin: { contents: `
   loader: { ".css": "empty", ".js": "jsx" }, define: { "import.meta.env": "{}" },
   plugins: [{ name: "router-link-stub", setup(b) {
     b.onResolve({ filter: /^react-router-dom$/ }, () => ({ path: "link", namespace: "stub" }));
-    b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: "import React from 'react'; export const Link = ({to, ...props}) => React.createElement('a', {...props, href:to});", loader: "js", resolveDir: process.cwd() }));
+    b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: "import React from 'react'; export const Link = ({to, ...props}) => React.createElement('a', {...props, href:to}); export const useLocation = () => ({ pathname: '/', search: '', hash: '' });", loader: "js", resolveDir: process.cwd() }));
   } }] });
 const { HomeOpening, HomeEntryBand, Latest, LeadUpdate, HomeLatestFront2029, SystemFeedContext2029, BuildingSignupNote2029, postLatestModels2029, homeFrontRows } = await import(pathToFileURL(outfile));
 after(async () => { await rm(outfile, { force: true }); });
@@ -91,7 +91,7 @@ test("publication or proven edit controls ranking. A pin, ordinary modification,
 test("load and accessibility reserve ten rows. A closed World keeps only admitted posts", async () => {
   const loading = await render([], { home: true, postsOnly: true }, { loading: true });
   assert.equal(loading.root.findAllByType("li").length, 10);
-  assert.match(loading.root.findByProps({ role: "status" }).children.join(""), /טוען/);
+  assert.match(loading.root.findByProps({ className: "waiting-line-words" }).children[0], /טוען/);
   await act(async () => loading.unmount());
   const closed = await render([post(1, 4), gallery(1)], { home: true, postsOnly: true });
   assert.deepEqual(ids(closed), ["post:1"]);

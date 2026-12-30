@@ -1,5 +1,6 @@
 // The actual native React surface and canonical tool run together. Only the host adapter and
 // server verification are test doubles; the oracle checks every candidate against the real corpus.
+import { LOCAL_ONLY } from './helpers/localNetworkOnly.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, mkdirSync } from 'node:fs';
@@ -1677,7 +1678,7 @@ async function withNative(viewport, run, options = {}) {
   let browser;
   try {
     await server.listen();
-    browser = await pw.chromium.launch({ headless: true, executablePath });
+    browser = await pw.chromium.launch({ ...LOCAL_ONLY, headless: true, executablePath });
     const page = await browser.newPage({ viewport, isMobile: mobile, hasTouch: mobile });
     if(readingIndicator||process.env.ELS_OFFLINE==='1')await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
     if(telemetry){
@@ -3282,7 +3283,7 @@ test('native library: paginated existing records, legacy disclosure and account 
   let browser;
   try {
     await server.listen();
-    browser = await pw.chromium.launch({ headless: true, executablePath });
+    browser = await pw.chromium.launch({ ...LOCAL_ONLY, headless: true, executablePath });
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -4111,7 +4112,7 @@ test('native folder: bounded recent cards, collapse, save refresh and library re
  {skip:!canRun,timeout:60000},async()=>{
  const server=await vite.createServer({root,configFile:false,plugins:[libraryFixturePlugin(),react()],server:{host:'127.0.0.1',port:0}});let browser;
  try{
-  await server.listen();browser=await pw.chromium.launch({headless:true,executablePath});
+  await server.listen();browser=await pw.chromium.launch({ ...LOCAL_ONLY, headless:true,executablePath});
   const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/fixture?mode=classic`);
   await page.waitForFunction(()=>window.__libraryEngineMounts===1);
@@ -6153,7 +6154,7 @@ test('deferred matrix image: metadata only, visible cards, same saved asset on s
   let browser;
   try {
     await server.listen();
-    browser=await pw.chromium.launch({headless:true,executablePath});
+    browser=await pw.chromium.launch({ ...LOCAL_ONLY, headless:true,executablePath});
     const page=await browser.newPage({viewport:{width:390,height:844}});
     await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/fixture?library=mine`);
     await page.waitForFunction(()=>window.__libraryCalls?.length);

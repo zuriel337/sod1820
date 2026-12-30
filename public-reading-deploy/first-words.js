@@ -13,6 +13,7 @@
 //  - Never throws and never delays the document beyond its small deadline: on any failure the answer is today's document.
 //  - Free text typed by a visitor never creates words here: a phrase page gets words only when the phrase is a verified, published row.
 import { PUBLIC_ARCHIVE_2029, publicArchiveHref2029 } from "../src/lib/research/publicArchive2029.js";
+import { withoutTrackingParams2029 } from "../src/lib/research/documentTrackingParams2029.js";
 import { PUBLIC_REALITY_STREAM_2029 } from "../src/lib/publicReadingRelease2029.js";
 import { publicMapLinks2029 } from "../src/lib/publicMap2029.js";
 import { PUBLISHED_FINDINGS_READING } from "../src/lib/publishedFindingsReading2029.js";
@@ -24,7 +25,7 @@ import { HOME_FIRST_WORDS } from "../src/lib/homePublicWords2029.js";
 
 // The public project address and the public anonymous key, as in the other server readers (api/og.js, api/sitemap.js, api/card.js). The browser
 // module src/lib/supabase.js is not imported here: it creates a client, which a server function must not load.
-const SUPABASE_URL = "https://linswmnnkjxvweumprav.supabase.co";
+export const SUPABASE_URL = "https://linswmnnkjxvweumprav.supabase.co";
 const SUPABASE_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxpbnN3bW5ua2p4dndldW1wcmF2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA2Mjg3NjIsImV4cCI6MjA5NjIwNDc2Mn0.R6Zz1PCdGdCDnZ0Ltza4OMFOc146zCIOQrBtTWpujiM";
 export const FIRST_WORDS_DEADLINE_MS = 1500;
 // How long a document waits for words that are not kept yet, counted from the moment its metadata is ready. Past it the document goes out as
@@ -47,7 +48,7 @@ export function firstWordsGraceMs2029(path) {
   return kind === "number" || kind === "phrase" ? FIRST_WORDS_DATA_PAGE_GRACE_MS : FIRST_WORDS_GRACE_MS;
 }
 export const FIRST_WORDS_MAX_BYTES = 24000;
-const HEADERS = { apikey: SUPABASE_ANON, Authorization: "Bearer " + SUPABASE_ANON };
+export const HEADERS = { apikey: SUPABASE_ANON, Authorization: "Bearer " + SUPABASE_ANON };
 const VERIFIED = "is_verified=eq.true&is_published=eq.true";
 
 const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
@@ -216,12 +217,13 @@ function refresh(key, family, fetchImpl, deadlineMs, now) {
 
 // A cold number read may already have public verified phrases while its related posts are loading.
 export function numberWordsInFlight2029(path, search) {
-  const family = !search && firstWordsFamily2029(path);
+  const family = !withoutTrackingParams2029(search) && firstWordsFamily2029(path);
   return family?.kind === "number" ? reading.get(JSON.stringify(family))?.partial : null;
 }
 
 export async function firstWordsFacts2029(path, { search = "", fetchImpl = globalThis.fetch, deadlineMs = FIRST_WORDS_DEADLINE_MS, now = Date.now } = {}) {
-  const family = search ? null : firstWordsFamily2029(path);
+  // A visit-attribution parameter (utm_source, fbclid) does not make another document; a search or a name still does.
+  const family = withoutTrackingParams2029(search) ? null : firstWordsFamily2029(path);
   // Detail metadata admits the exact record. Pagination metadata reads the requested slice.
   if (family?.kind === "code") return null;
   if (family && ["home", "number-search", "community-chat"].includes(family.kind)) return family;
@@ -377,10 +379,31 @@ function body(facts) {
       + `<p><a href="${facts.research ? "/codes" : researchCodesPath}">${facts.research ? "כל הצפנים שפורסמו" : "פרסומי מחקר בצפנים"}</a> · <a href="/code">כלי הצופן: חיפוש דילוגי אותיות בתנ״ך</a></p>`;
   }
   if (facts.kind === "code") {
-    const { code, findings } = facts;
+    const { code, findings, saved = {} } = facts;
+    // Only what the published record already stores. A missing fact is left out, never computed from a scan or guessed.
+    const where = code.scope === "tanakh" ? "בכל התנ״ך" : code.scope === "torah" ? "בתורה" : "";
+    const direction = saved.direction === "fwd" ? "קדימה" : saved.direction === "back" ? "אחורה" : "";
+    const start = Number.isSafeInteger(saved.startIndex) && saved.startIndex >= 0 ? saved.startIndex : null;
+    const corpus = /^[A-Za-z0-9_.:-]{1,64}$/.test(String(saved.corpusId ?? "")) ? String(saved.corpusId) : "";
+    const matrix = typeof saved.matrixImage === "string" && /^(\/|https:\/\/)/.test(saved.matrixImage) ? saved.matrixImage : "";
+    const credit = text(saved.author), note = text(saved.description).slice(0, 400);
+    const facts2 = [
+      code.search_term ? `<li>הביטוי: «${esc(text(code.search_term))}»</li>` : "",
+      where ? `<li>מקום החיפוש: ${where}</li>` : "",
+      corpus ? `<li>גרסת הטקסט: ${esc(corpus)}</li>` : "",
+      code.skip_distance != null ? `<li>דילוג: ${esc(code.skip_distance)} אותיות</li>` : "",
+      direction ? `<li>כיוון: ${direction}</li>` : "",
+      start != null ? `<li>נקודת התחלה: מיקום ${esc(start)} בטקסט (ספירה מ־0)</li>` : "",
+      credit ? `<li>מחבר: ${esc(credit)}</li>` : "",
+      saved.createdAt ? `<li>פורסם: ${esc(String(saved.createdAt).slice(0, 10))}</li>` : "",
+    ].filter(Boolean);
     return `<h1>הצופן «${esc(text(code.title || code.search_term))}»</h1>`
-      + `<p>דילוג אותיות (ELS) של «${esc(text(code.search_term))}» ${code.scope === "tanakh" ? "בכל התנ״ך" : code.scope === "torah" ? "בתורה" : ""}${code.skip_distance != null ? `, בדילוג ${esc(code.skip_distance)}` : ""}. עדות, לא ניבוי.</p>`
+      + `<p>דילוג אותיות (ELS) של «${esc(text(code.search_term))}» ${where}${code.skip_distance != null ? `, בדילוג ${esc(code.skip_distance)}` : ""}. עדות, לא ניבוי.</p>`
+      + (note ? `<p>${esc(note)}</p>` : "")
+      + (facts2.length ? `<h2>פרטי הצופן השמורים</h2><ul class="w">${facts2.join("")}</ul>` : "")
       + (findings.length ? `<h2>מה נמצא במטריצה</h2><ul>${findings.map(item => `<li>${esc(item)}</li>`).join("")}</ul>` : "")
+      + (matrix ? `<p><a href="${esc(matrix)}">תמונת המטריצה השמורה של הצופן «${esc(text(code.title || code.search_term))}»</a></p>` : "")
+      + (saved.href && String(saved.href).startsWith("/codes/") ? `<p>כתובת קבועה: <a href="${esc(saved.href)}">${esc(saved.href)}</a></p>` : "")
       + `<p><a href="/codes">כל הצפנים</a> · <a href="/code">כלי הצופן</a></p>`;
   }
   if (facts.kind === "topic") {

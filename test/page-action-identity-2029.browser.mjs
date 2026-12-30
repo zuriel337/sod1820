@@ -57,6 +57,8 @@ const searchFor = (word) => async (page) => {
 
 // name, address, the actions that must be there, and (when needed) how the state is reached and which area is read
 const ONLY = process.env.PAGE_ACTION_STATES?.split('|');   // a developer's shortcut: some states only
+// The way back from a room stands on the golden thread of the frame, which takes the place of the Hall's own line (337).
+const enterRoom = async (page) => { await press('hall.room')(page); await page.locator('.kg-thread a[href="/heichal?wing=labs"]').filter({ visible: true }).waitFor({ timeout: 15000 }); };
 const STATES = [
   { state: 'codes', path: '/codes', ids: ['library.collection', 'library.search', 'library.sort', 'library.open', 'library.next'] },
   { state: 'codes, second page', path: '/codes', reach: press('library.next'), ids: ['library.previous', 'library.open'] },
@@ -67,18 +69,20 @@ const STATES = [
   { state: 'or geula item', path: `/or-geula/video/${GEULA.id}`, ids: ['geula.back', 'geula.link', 'share.open'] },
   { state: 'writers', path: '/community/researchers', ids: ['people.search', 'people.open', 'continuity.next'] },
   { state: 'contact', path: '/contact', ids: ['contact.form', 'contact.email', 'contact.privacy'] },
-  { state: 'timeline', path: '/timeline', ids: ['history.open', 'history.next'] },
+  // /timeline opens on the axis of revelation; the dated list waits closed below it, and its actions are the same once it is opened.
+  { state: 'timeline', path: '/timeline', reach: async (page) => { await page.locator('.rv29-list > summary').click(); }, ids: ['history.open', 'history.next'] },
   { state: 'timeline, second page', path: '/timeline?page=2', ids: ['history.open', 'history.previous'] },
   { state: 'broadcasts', path: '/broadcasts', ids: ['history.open'] },
   { state: 'archive', path: '/archive', ids: ['archive.year', 'archive.years', 'archive.images', 'archive.treasures', 'archive.gallery', 'archive.posts', 'archive.reality', 'archive.open', 'archive.next'] },
   { state: 'archive, one year', path: '/archive?year=2026', ids: ['archive.all', 'archive.year', 'archive.open'] },
   { state: 'findings', path: '/findings', ids: ['findings.books', 'findings.codes'] },
   { state: 'topic', path: `/topic/${TOPIC.slug}`, ids: ['topic.number', 'topic.raziel', 'topic.anchor', 'topic.equation', 'topic.value', 'topic.post', 'topic.related', 'topic.world', 'topic.lead', 'topic.step', 'share.open'] },
-  { state: 'hall', path: '/heichal', ids: ['hall.search', 'hall.ask', 'hall.walk', 'hall.try', 'hall.wing', 'hall.journey', 'hall.home'] },
-  { state: 'hall, a wing', path: '/heichal?wing=labs', ids: ['hall.search', 'hall.room', 'hall.all', 'hall.crumb'] },
-  { state: 'hall, a room', path: '/heichal?wing=labs', reach: press('hall.room'), ids: ['hall.return', 'hall.crumb'] },
+  { state: 'hall', path: '/heichal', ids: ['hall.search', 'hall.ask', 'hall.walk', 'hall.try', 'hall.tool', 'hall.tools', 'hall.wing', 'hall.journey', 'hall.home'] },
+  { state: 'hall, a wing', path: '/heichal?wing=labs', ids: ['hall.search', 'hall.room', 'hall.all'] },
+  { state: 'hall, a room', path: '/heichal?wing=labs', reach: enterRoom, ids: ['hall.enter'] },
   { state: 'hall, the research table', path: '/heichal?workspace=research', ids: ['hall.gates'] },
-  { state: 'saved cipher in the code page', path: `/code?record=${CIPHER.id}`, ids: ['els.new', 'els.context', 'els.mode'] },
+  // The cipher board under the work area loads when a reader comes near it. The state brings it, so its names are read in every run and not only when it happens to arrive in time.
+  { state: 'saved cipher in the code page', path: `/code?record=${CIPHER.id}`, reach: async (page) => { await page.locator('[data-gauge-slot=ciphers]').scrollIntoViewIfNeeded(); await page.locator('.cl337 a[href="/codes"]').first().waitFor({ timeout: 20000 }); }, ids: ['els.new', 'els.context', 'els.mode'] },
   { state: 'search window', path: '/contact', reach: searchFor('בדיקה'), area: WINDOW,
     ids: ['search.query', 'search.clear', 'search.submit', 'search.filter', 'search.result', 'search.posts'] },
   { state: 'display window', path: '/contact', reach: async (page) => { await openWindow('display.open')(page); await siteAction(page, 'display.advanced').click(); }, area: WINDOW,

@@ -4,6 +4,16 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'src/lib/auth.js'
+      - 'src/lib/AuthContext.jsx'
+      - 'src/lib/keepTyping2029.js'
+      - 'test/typing-kept-*'
+      - 'src/lib/displayAccount.js'
+      - 'src/lib/themePreset2029.js'
+      - 'src/lib/experiencePreset2029.js'
+      - 'src/components/experience2029/MyPalace2029.jsx'
+      - 'src/components/experience2029/DisplayKept.jsx'
+      - 'supabase/proposed/display-account-337/**'
+      - 'test/display-account-*'
       - 'src/lib/research/ResearchProvider.jsx'
       - 'src/lib/research/researchSync*'
       - 'src/lib/research/researchJournal*'
@@ -16,8 +26,36 @@ on:
       - 'test/research-saved-integration-2029.test.mjs'
       - 'test/guest-keep-337.test.mjs'
       - 'test/soft-offer-337.test.mjs'
+      - 'src/lib/research/personalSave*'
+      - 'src/components/experience2029/InspectProjection2029.jsx'
+      - 'test/item-receipt-337*'
+      - 'src/lib/research/usePersonalSave2029.js'
+      - 'src/components/experience2029/ResearchActions2029.jsx'
+      - 'src/components/experience2029/Post*Action*2029.jsx'
+      - 'src/components/books2029/AhavatBookEntry2029.jsx'
+      - 'src/pages/Books2029Page.jsx'
+      - 'test/personal-save-indicator-2029.test.mjs'
+      - 'test/research-add-receipt-337*'
+      - 'test/live-account-acceptance-337.browser.mjs'
+      - 'test/helpers/elsLetterBridge.mjs'
+      - 'scripts/check-account-2029.mjs'
+      - 'scripts/review-site-2029.mjs'
+      - 'scripts/lib/legibility2029.mjs'
+      - 'test/site-review-337.browser.mjs'
+      - 'scripts/lib/account-acceptance-context-2029.mjs'
+      - 'scripts/lib/site-check-context-2029.mjs'
       - 'supabase/proposed/journeys-14a-337/**'
       - 'test/journeys-14a-db-337.test.mjs'
+      - 'test/journeys-cloud-2029.test.mjs'
+      - 'supabase/proposed/journeys-14a-337-station-gate/**'
+      - 'test/journeys-station-gate-*.test.mjs'
+      - 'test/helpers/journeys14aLab2029.mjs'
+      - 'src/lib/journeys2029/**'
+      - 'src/components/journeys2029/**'
+      - 'test/journeys-studio-2029.test.mjs'
+      - 'test/journeys-pick-2029.test.mjs'
+      - 'test/journeys-path-2029.test.mjs'
+      - 'test/helpers/journeysSnapshotSources2029.mjs'
       - '.github/workflows/research-sync-gate.yml'
   workflow_dispatch:
 permissions:
@@ -47,7 +85,7 @@ jobs:
           sudo -u postgres psql -v ON_ERROR_STOP=1 -c "ALTER ROLE postgres WITH PASSWORD 'fixture_only'"
           sudo -u postgres createdb research_sync_fixture
           PGPASSWORD=fixture_only psql -h localhost -U postgres -d research_sync_fixture -v ON_ERROR_STOP=1 -Atqc 'select current_database()'
-      - run: node --test src/lib/research/researchSyncRuntime.test.js src/lib/research/researchSyncRecovery.test.js test/research-sync-hardening.test.mjs test/research-saved-integration-2029.test.mjs test/guest-keep-337.test.mjs
+      - run: node --test src/lib/research/researchSyncRuntime.test.js src/lib/research/researchSyncRecovery.test.js test/research-sync-hardening.test.mjs test/research-saved-integration-2029.test.mjs
       - name: Journal lifecycle, lossless queue bound and real-runtime properties
         run: node --test src/lib/research/researchJournalLifecycle.test.js src/lib/research/researchJournalRuntime.test.js src/lib/research/researchQueueCompaction.test.js
       - name: Execute actual migration and adversarial SQL in disposable PostgreSQL
@@ -55,14 +93,26 @@ jobs:
           PGPASSWORD: fixture_only
         run: psql -h localhost -U postgres -d research_sync_fixture -v ON_ERROR_STOP=1 -f scripts/test-research-sync.sql
       - run: npm ci
+      - name: A guest's keep on the device (its notices live beside the React hooks, so it runs after the install)
+        run: node --test test/guest-keep-337.test.mjs
       - name: Soft registration rules (they read the personal area, which needs the installed packages)
         run: node --test test/soft-offer-337.test.mjs
+      - name: The display choices follow the account (separate devices, the worker's rule, and the database proposal applied, attacked and rolled back)
+        run: node --test test/display-account-337.test.mjs test/display-account-db-337.test.mjs
       - name: Journeys database proposal (package 14a; applied, attacked and rolled back on its own disposable PostgreSQL)
         run: node --test test/journeys-14a-db-337.test.mjs
+      - name: Journeys in the cloud (two devices, one account, on the same disposable PostgreSQL; the life journey refused)
+        run: node --test test/journeys-cloud-2029.test.mjs
+      - name: Journeys station gate (alone and on top of 14a; what may stand in a public journey)
+        run: node --test test/journeys-station-gate-db-337.test.mjs test/journeys-station-gate-on-14a-337.test.mjs
+      - name: Journeys foundation (package 14 stage 1) - one station model, the studio, the source gate, the life journey kept apart
+        run: node --test test/journeys-studio-2029.test.mjs test/journeys-pick-2029.test.mjs test/journeys-path-2029.test.mjs
       - name: Install isolated mounted-provider test helper (no package/lockfile change)
         run: npm install --no-save --package-lock=false esbuild@0.28.2 react-test-renderer@19.3.0
       - name: Mounted React provider / principal boundary
         run: node --test scripts/test-research-sync-provider.mjs
+      - name: Saved, and added to the research, are said only on the server's receipt
+        run: node --test test/personal-save-indicator-2029.test.mjs test/research-add-receipt-337.test.mjs test/item-receipt-337.test.mjs
 
   # Real Chromium, real timers / pagehide / crash / duplicated tabs against the real runtime and an idempotent compare-and-set fixture server.
   journal-browser:
@@ -83,3 +133,20 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Journal lifecycle in a real browser
         run: node --test test/research-journal-browser-2029.browser.mjs
+      - name: A finding enters the research on the server's word, in a real browser on the built site
+        env:
+          VITE_ROYAL_FOUNDATION_PREVIEW: 'true'
+          VITE_ELS_UNIFIED_WORKSPACE: 'true'   # both as in the build that production serves
+        run: |
+          node scripts/build-public-reading-production.mjs
+          node --test --test-concurrency=1 test/research-add-receipt-337.browser.mjs
+      - name: A display choice made on the phone is there on the computer (the same built site)
+        run: node --test test/display-account-337.browser.mjs
+      - name: Words typed while the account is being recognized stay, and never reach another account (the same built site)
+        run: node --test --test-concurrency=1 test/typing-kept-337.browser.mjs
+      - name: The account check of the live site, proven on the built site first - it passes, and each fault turns it red
+        # The version the live check runs with (site-check-2029.yml): an older one does not show the requests of the site's worker to the door.
+        run: |
+          npm install --no-save --no-package-lock playwright@1.64.1 sharp@0.34.5
+          npx playwright install chromium
+          node --test test/live-account-acceptance-337.browser.mjs test/site-review-337.browser.mjs

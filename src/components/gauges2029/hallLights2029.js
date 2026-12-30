@@ -2,7 +2,7 @@
 // The Hall is measured as one page, so there is no activity of a room. A room is lit only through the tool of the site it opens to, from the list `sections` of the one public
 // reader, which holds a section only above the floor of traffic_intelligence_law (10 events and 5 visitors). The light has no figure and no strength, and the words name the tool.
 import { pulseUsable } from "../../lib/researchPulse2029.js";
-export const HALL_TOOLS = Object.freeze({ gematria: { section: "calculator", tool: "במחשבון" }, cipher: { section: "els", tool: "בצופן" } });
+export const HALL_TOOLS = Object.freeze({ calculator: { section: "calculator", tool: "במחשבון" }, cipher: { section: "els", tool: "בצופן" } });
 /** `pulse` is the answer for 24 hours. An answer of another window, or an old one, lights nothing. */
 export function hallLights(pulse, now = Date.now()) {
   if (!pulseUsable(pulse) || pulse.hours !== 24 || !Array.isArray(pulse.sections) || !(Math.abs(now - Date.parse(pulse.to)) <= 3 * 3600000)) return {};

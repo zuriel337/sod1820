@@ -8,6 +8,7 @@ import { useAuth } from "../../lib/AuthContext.jsx";
 import { createFixtureFollowIO } from "../followCenter2029/fixtureFollowIO.js";
 import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 import BellGlyph from "../BellGlyph.jsx";
+import WaitingLine from "../WaitingLine.jsx";
 
 const SharedNowDetail = React.lazy(() => import("./NowPublications2029.jsx").then(module => ({ default: module.NowRowDetail2029 })));
 const PHOTO_MS = 6000;
@@ -18,7 +19,7 @@ const previewIO = review ? Object.freeze({ ...createFixtureFollowIO("registered"
 
 function ChannelFollow() {
   const auth = useAuth();
-  if (!review && auth.loading) return <p role="status">בודק את החשבון…</p>;
+  if (!review && auth.loading) return <WaitingLine>בודק את החשבון…</WaitingLine>;
   if (!review && (!auth.verified || !auth.user?.id || auth.user.is_anonymous)) {
     return <p>כדי לקבל התראות באתר, יש להתחבר דרך כפתור החשבון בצ׳אט.</p>;
   }
@@ -178,13 +179,13 @@ export default function StoryViewerOnDemand2029({ opening, report, entry, rail, 
       </button>}
     </div>}
     {panel && <section className="og29-panel" aria-label={panel === "share" ? "שיתוף הפריט" : "מעקב אחרי אור הגאולה"}>
-      <Suspense fallback={<p role="status">טוען…</p>}>
+      <Suspense fallback={<WaitingLine>טוען…</WaitingLine>}>
         {panel === "share" ? <StoryShare key={model.item.sourceRef} model={model} /> : review ? <ChannelFollow /> : null}
       </Suspense>
     </section>}
     <article hidden={!!panel} onLoadCapture={event => { if (photo && event.target.matches(".sod29-nowpub-image")) setLoaded(index); }}
       onEndedCapture={event => { if (!panel && rail && event.target.matches("video,audio")) move(1, true); }}>
-      <Suspense fallback={<p role="status">טוען את הסטורי…</p>}>
+      <Suspense fallback={<WaitingLine>טוען את הסטורי…</WaitingLine>}>
         {/* A cross-origin player must not continue playing behind a panel.
             Return to its click-to-play cover without requesting a new iframe. */}
         {panel && model.external ? null : detail}

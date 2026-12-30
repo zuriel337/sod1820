@@ -32,8 +32,11 @@ async function mockServer(page, calls) {
   });
   for (const [table, rows] of Object.entries(REST)) await page.route(new RegExp(`^${API}/rest/v1/${table}\\?`), route => {
     if (route.request().method() !== 'GET' && route.request().method() !== 'HEAD') { calls.push(`WRITE:${table}`); return route.fulfill({ status: 204, body: '' }); }
-    const list = rows();
-    return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'content-range': `0-${Math.max(0, list.length - 1)}/${list.length}` }, body: JSON.stringify(list) });
+    // Answered in pages, as the server does (the mailing list is read page by page against an exact count).
+    // Equality filters are honoured, so an exact count of one state (unread, pending) is the count of that state.
+    const q = new URL(route.request().url()).searchParams, equal = [...q].filter(([, value]) => value.startsWith('eq.'));
+    const all = rows().filter(row => equal.every(([column, value]) => !(column in row) || String(row[column]) === value.slice(3))), from = Number(q.get('offset') || 0), list = all.slice(from, from + Number(q.get('limit') || 1000));
+    return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'content-range': `${list.length ? `${from}-${from + list.length - 1}` : '*'}/${all.length}`, 'access-control-allow-origin': '*', 'access-control-expose-headers': 'content-range' }, body: JSON.stringify(list) });
   });
   await page.route(`${API}/functions/v1/send-newsletter`, route => {
     const body = JSON.parse(route.request().postData() || '{}');
@@ -68,13 +71,17 @@ for (const look of ['a']) for (const [vp, viewport] of [['mobile-390', { width: 
     await expect(page.locator('[data-admin-center="true"]')).toBeVisible({ timeout: 45_000 });
     await expect(page.locator('[data-admin-center="true"]')).toHaveAttribute('data-adm-look', 'hall');
     await expect(page.locator('[data-admin-raziel-presence]')).toHaveAttribute('data-admin-raziel-presence', 'oracle');
-    await expect(page.locator('[data-admin-tile="today"] .adm29-tile-value')).toHaveText('154', { timeout: 30_000 });
-    await expect(page.locator('[data-admin-tile="inbox"] .adm29-tile-value')).toHaveText('14');
-    await expect(page.locator('[data-admin-tile="approvals"] .adm29-tile-value')).toHaveText('26');
+    await expect(page.locator('[data-admin-tile="today"] .cr-fact-value')).toHaveText('154', { timeout: 30_000 });
+    await expect(page.locator('[data-admin-tile="inbox"] .cr-fact-value')).toHaveText('14');
+    // Everything that waits for a decision: 23 of Metatron, 9 subjects of the detectors, 3 hints, 2 contributions, one cipher and one fault report. The 801 automatic drafts are beside the sum.
+    await expect(page.locator('[data-admin-tile="approvals"] .cr-fact-value')).toHaveText('39');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
     await shot(page, `${label}-1-front`);
 
+    // Every number opens its source first; the source drawer leads on to the existing gate.
     await page.locator('[data-admin-tile="today"]').click();
+    await expect(page.locator('[data-admin-source="today"]')).toBeVisible();
+    await page.locator('[data-admin-source="today"] .cr-panel-actions .r29-btn.is-gold').click();
     await expect(page.locator('[data-admin-analytics="true"]')).toBeVisible({ timeout: 30_000 });
     await page.locator('[data-admin-range="month"]').click();
     await expect(page.locator('[data-admin-range-summary="month"]')).toBeVisible();
@@ -91,12 +98,14 @@ for (const look of ['a']) for (const [vp, viewport] of [['mobile-390', { width: 
 
     await page.goto(`${BASE}/admin?gate=inbox`, { waitUntil: 'domcontentloaded' });
     await expect(page.locator('[data-admin-message]').first()).toBeVisible({ timeout: 45_000 });
+    await expect(page.locator('[data-decision-type="all"] b')).toHaveText('53', { timeout: 30_000 });   // the same 39, and the 14 letters that were not read
+    await expect(page.locator('[data-admin-family-chip="inbox"] b')).toHaveText('53');
     await shot(page, `${label}-4-inbox`);
 
     await page.goto(`${BASE}/admin?gate=raziel`, { waitUntil: 'domcontentloaded' });
     await expect(page.locator('[data-admin-ask="true"]')).toBeVisible({ timeout: 45_000 });
     await page.goto(`${BASE}/admin`, { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('[data-admin-tile="today"] .adm29-tile-value')).toHaveText('154', { timeout: 30_000 });
+    await expect(page.locator('[data-admin-tile="today"] .cr-fact-value')).toHaveText('154', { timeout: 30_000 });
     await page.locator('[data-admin-raziel-presence] .r29-chip').first().click();
     await expect(page.locator('[data-admin-ask="true"] input')).toHaveValue(/מה מצב האתר/);   // the question waits; nothing is sent by itself
     expect(calls.filter(c => c.startsWith('raziel:'))).toEqual([]);

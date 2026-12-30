@@ -13,6 +13,7 @@ import { adminDigest, campaignHistory, daysToCover, frontTiles, mailingSummary, 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const app = read("src/App2029.jsx");
 const page = read("src/pages/AdminCenter2029Page.jsx");
+const room = read("src/components/admin2029/room/CommandRoom2029.jsx");   // the front layer (337 Royal command room)
 const gateDir = new URL("../src/components/admin2029/", import.meta.url);
 const gateSources = Object.fromEntries(readdirSync(gateDir).filter(f => f.endsWith(".jsx")).map(f => [f, readFileSync(new URL(f, gateDir), "utf8")]));
 
@@ -23,7 +24,7 @@ test("one entrance: /admin is a lazy admin-only route; /2029/control stays the t
   assert.match(app, /pathname\.startsWith\("\/2029\/control"\) \|\| pathname === "\/admin"\) return undefined/, "admin traffic stays out of product analytics");
   assert.match(page, /if \(authLoading\) return <main role="status"/);
   assert.match(page, /if \(!isAdmin \|\| !principal\) return <Navigate replace to="\/2029" \/>/);
-  assert.match(page, /to="\/2029\/control"/, "the technical depth is linked, not copied");
+  assert.match(room, /to="\/2029\/control"/, "the technical depth is linked, not copied");
   const vercel = JSON.parse(read("vercel.json"));
   assert.ok((vercel.headers || []).find(h => h.source === "/admin")?.headers.some(h => h.key === "X-Robots-Tag" && /noindex/.test(h.value)), "/admin stays noindex");
   assert.doesNotMatch(page, /\/admin\//, "no /admin/* sub-paths (honeypot rewrite); gates use query parameters");
@@ -88,8 +89,10 @@ test("front: a failed reader is 'לא נקרא' and a null tile, never zero", as
     getAdminInbox: async () => { throw new Error("timeout"); },  // the mail and inbox tiles must then be unknown
     getRetention: async () => ({ reg_total: 239, reg_active_7d: 12 }),
     getCommandCenter: async () => ({ counters: { recommendations_pending: 2, hints_pending: 1, journey_drafts: 801 } }),
-    adminSuggestionsList: async () => [{ id: 1 }, { id: 2 }],
+    // One subject that its detector wrote twice, and another one: two decisions, not three.
+    adminSuggestionsList: async () => [{ id: 1, status: "pending", detector: "web_vitals_regression", title: "האטה בפוסטים: LCP p75 3944" }, { id: 2, status: "pending", detector: "web_vitals_regression", title: "האטה בפוסטים: LCP p75 3944" }, { id: 3, status: "pending", detector: "pending_ratings", title: "1184 ניתוחי AI ממתינים" }],
     getSystemHealth: async () => null,
+    readPlaceApprovals: async () => { throw new Error("timeout"); },
   };
   const front = await readAdminFront(api, { today: "2026-12-01" });
   assert.equal(front.inbox.ok, false);
@@ -100,8 +103,10 @@ test("front: a failed reader is 'לא נקרא' and a null tile, never zero", as
   assert.equal(tiles.inbox.value, null);
   assert.equal(tiles.mail.value, null);
   assert.equal(tiles.anomalies.value, null);
-  assert.equal(tiles.approvals.value, 3, "automatic drafts and maintenance recommendations are shown beside the total, not counted in it");
-  assert.match(tiles.approvals.note, /המלצות תחזוקה 2/);
+  // ZURIEL 25.12.2026 (message 189): one centre, one sum. A system recommendation is decided there, so it is counted, by subject; the automatic drafts stay beside.
+  assert.equal(tiles.approvals.value, 5, "Metatron 2, hints 1, two system subjects; 801 automatic drafts are beside the total, not counted in it");
+  assert.match(tiles.approvals.note, /המלצות מערכת 2/); assert.doesNotMatch(String(tiles.approvals.value), /80/);
+  assert.equal(front.places.ok, false); assert.match(tiles.approvals.note, /חלק מהמקורות לא נקראו/, "a source that failed is said, never counted as zero");
   const digest = adminDigest(front);
   assert.ok(!JSON.stringify(digest).includes("@"), "the Raziel digest carries no e-mail");
   assert.match(digest.scope_note, /inbox/);
@@ -157,7 +162,8 @@ test("design: the royal hall (ZURIEL chose א׳ 1.12.2026) over one system — e
   assert.equal(new Set(GATES.map(g => g.hue)).size, GATES.length, "each family is distinguishable");
   assert.deepEqual(cssDeviations(css), [], "the admin stylesheet draws no button look (Design V2 §14.4)");
   for (const [file, source] of Object.entries(gateSources)) assert.doesNotMatch(source, /sod29-action|adm29-pill/, `${file}: actions are .r29-btn, choices .r29-chip`);
-  assert.match(page, /data-adm-look="hall"/); assert.match(page, /RazielOracle/);
+  assert.match(page, /data-adm-look="hall"/); assert.match(room, /data-admin-raziel-presence="oracle"/);
+  assert.match(page, /lazy\(\(\) => import\("\.\.\/components\/admin2029\/room\/CommandRoom2029\.jsx"\)\)/, "the room is its own lazy chunk");
   assert.doesNotMatch(page, /FrontLive|RazielDock|adminLook/, "one design: the second alternative is not shipped");
 });
 

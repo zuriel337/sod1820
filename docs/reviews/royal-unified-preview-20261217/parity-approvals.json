@@ -91,6 +91,14 @@
     },
     {
       "kind": "renamed",
+      "token": "name:נהר הרמזים",
+      "to": "name:נהרות הרמזים",
+      "where": [
+        "/world"
+      ]
+    },
+    {
+      "kind": "renamed",
       "token": "button:סיום הבא ‹",
       "to": "button:הבא",
       "where": "everywhere"
@@ -100,6 +108,222 @@
       "token": "button:לחידושים בעולם ←",
       "to": "button:לקהילה ←",
       "where": "everywhere"
-    }
+    },
+    {
+      "kind": "removed",
+      "token": "button:הלאה במסע",
+      "where": [
+        "/books",
+        "/book/:slug",
+        "/book/:slug/*"
+      ],
+      "decisionId": "0275c113-43a3-4197-ab3d-8abdc21a78e7",
+      "approvedBy": "ZURIEL",
+      "note": "The action stays: the same button of the museum walk now carries the name of the next station, which is data and has no fixed words."
+    },
+    {
+      "kind": "renamed",
+      "token": "name:כאן · בבנייה · למנהל בלבד",
+      "to": "name:כאן · לחברים רשומים",
+      "where": "everywhere"
+    },
+    {
+      "kind": "renamed",
+      "token": "name:כאן בבנייה · למנהל בלבד",
+      "to": "name:כאן · לחברים רשומים",
+      "where": "everywhere"
+    },
+    {
+      "kind": "renamed",
+      "token": "button:קורא",
+      "to": "button:עדיין נספר קורא",
+      "where": ["/admin"]
+    },
+    {
+      "kind": "renamed",
+      "token": "button:קבלה",
+      "to": "button:כן, למחוק סימון כנקרא סימון כלא נקרא אישור נבדקה הסתרה דחייה קבלה אחר כך אישור לספרייה ההודעה תקינה הסתרת השיחה מחיקת ההודעה",
+      "where": ["/admin"]
+    },
+    {
+      "kind": "renamed",
+      "token": "button:אחר כך",
+      "to": "button:כן, למחוק סימון כנקרא סימון כלא נקרא אישור נבדקה הסתרה דחייה קבלה אחר כך אישור לספרייה ההודעה תקינה הסתרת השיחה מחיקת ההודעה",
+      "where": ["/admin"]
+    },
+    {
+      "kind": "renamed",
+      "token": "button:דחייה",
+      "to": "button:כן, למחוק סימון כנקרא סימון כלא נקרא אישור נבדקה הסתרה דחייה קבלה אחר כך אישור לספרייה ההודעה תקינה הסתרת השיחה מחיקת ההודעה",
+      "where": ["/admin"]
+    },
+    {
+      "kind": "renamed",
+      "token": "button:לא נקרא נקרא",
+      "to": "button:כן, למחוק סימון כנקרא סימון כלא נקרא אישור נבדקה הסתרה דחייה קבלה אחר כך אישור לספרייה ההודעה תקינה הסתרת השיחה מחיקת ההודעה",
+      "where": ["/admin"]
+    },
+    {
+      "kind": "renamed",
+      "token": "button:סמן כלא נקרא נקרא",
+      "to": "button:כן, למחוק סימון כנקרא סימון כלא נקרא אישור נבדקה הסתרה דחייה קבלה אחר כך אישור לספרייה ההודעה תקינה הסתרת השיחה מחיקת ההודעה",
+      "where": ["/admin"]
+    },
+    {
+      "kind": "renamed",
+      "token": "button:לא נקראו",
+      "to": "button:גם מה שנקרא",
+      "where": ["/admin"]
+    },
+    {
+      "kind": "renamed",
+      "token": "button:כל השערים",
+      "to": "button:חדר המפקדה כל השערים עומק המערכת",
+      "where": ["/admin"]
+    },
+    {
+      "kind": "renamed",
+      "token": "button:יכולות ( )",
+      "to": "button:היכולות ( )",
+      "where": ["/admin"]
+    },
+    {
+      "kind": "renamed",
+      "token": "button:נעילות אזורים ( )",
+      "to": "button:מתי כל אזור השתנה ( )",
+      "where": ["/admin"]
+    },
+    {
+      "kind": "renamed",
+      "token": "button:כל היכולות בתחום ( ) · מה מחובר, מה רדום ומה ממתין להחלטה",
+      "to": "button:פרטים מתקדמים: כל היכולות בתחום ( ), המקורות והחוק",
+      "where": ["/admin"]
+    },
+    {
+      "kind": "renamed",
+      "token": "button:פערי ביקוש (נחפש ואין בגרף) ·",
+      "to": "button:מה חיפשו ועדיין אין בעץ ·",
+      "where": ["/admin"]
+    },
+    {
+      "kind": "renamed",
+      "token": "button:קוהורטות שבועיות (פעילים בשבוע האחרון)",
+      "to": "button:מי חזר, לפי שבוע ההרשמה (פעילים בשבוע האחרון)",
+      "where": ["/admin"]
+    },
+    {
+      "kind": "renamed",
+      "token": "button:ריצות רקע",
+      "to": "button:ריצות הרקע אחת אחת ( )",
+      "where": ["/admin"]
+    },
+    {
+      "kind": "renamed",
+      "token": "name:עלות AI",
+      "to": "name:עלות בינה",
+      "where": ["/admin"]
+    },
+    {
+      "kind": "renamed",
+      "token": "button:התקציר השמור של הטופיק",
+      "to": "button:התקציר השמור של הנושא",
+      "where": ["/topic/:slug"]
+    },
+    {
+      "kind": "renamed",
+      "token": "button:פותח… פתח את החיבור ←",
+      "to": "button:פותח…",
+      "where": ["/topic/:slug"]
+    },
+    {
+      "kind": "renamed",
+      "token": "button:רזיאל · נעול ✦ מה כדאי לבדוק עכשיו?",
+      "to": "button:מה כדאי לבדוק עכשיו? · נעול מה כדאי לבדוק עכשיו?",
+      "where": ["/topic/:slug"]
+    },
+    {
+      "kind": "renamed",
+      "token": "button:רזיאל · נעול ✦ שאל את רזיאל על הציר",
+      "to": "button:רזיאל · נעול שאלו את רזיאל",
+      "where": ["/topic/:slug"]
+    },
+    {
+      "kind": "renamed",
+      "token": "name:ביטויים בציר",
+      "to": "name:ביטויים",
+      "where": ["/topic/:slug"]
+    },
+    {
+      "kind": "renamed",
+      "token": "name:המשך הציר השמור",
+      "to": "name:הרמזים המרכזיים",
+      "where": ["/topic/:slug"]
+    },
+    {
+      "kind": "renamed",
+      "token": "name:פותח את הציר",
+      "to": "name:פותח את הנושא",
+      "where": ["/topic/:slug"]
+    },
+    {
+      "kind": "renamed",
+      "token": "button:דף",
+      "to": "button:לדף המלא של",
+      "where": "everywhere"
+    },
+    {
+      "kind": "renamed",
+      "token": "button:בעץ האחד",
+      "to": "button:מה קשור ל־",
+      "where": "everywhere"
+    },
+    {
+      "kind": "renamed",
+      "token": "button:גלה הכל על ←",
+      "to": "button:גלה הכל על",
+      "where": "everywhere"
+    },
+    {
+      "kind": "renamed",
+      "token": "button:חלונית המספר",
+      "to": "button:חלונית",
+      "where": "everywhere"
+    },
+    {
+      "kind": "renamed",
+      "token": "button:מחקר בהיכל · בעתיד חקור בהיכל",
+      "to": "button:מחקר בהיכל · בעתיד מחקר בהיכל",
+      "where": "everywhere"
+    },
+    {
+      "kind": "renamed",
+      "token": "button:מחקר פרטי פעיל מחקר פרטי החיפוש לא נשמר ולא נכנס למגמות מילה שכבר באתר יכולה להופיע במגמות",
+      "to": "button:מחקר פרטי פעיל מחקר פרטי החיפוש לא נכנס ליומן החיפושים ולא מוצג באתר לחיצה אחת, והחיפוש לא יירשם ביומן ולא יוצג",
+      "where": "everywhere"
+    },
+    {
+      "kind": "renamed",
+      "token": "button:מחשבון מלא",
+      "to": "button:מלא",
+      "where": "everywhere"
+    },
+    {
+      "kind": "renamed",
+      "token": "button:שיתוף ·",
+      "to": "button:שיתוף",
+      "where": "everywhere"
+    },
+    {
+      "kind": "renamed",
+      "token": "name:וידאו · SOD1820",
+      "to": "name:וידאו",
+      "where": [
+        "/video/:assetId"
+      ]
+    },
+    {"kind": "renamed", "token": "name:SOD1820 · בית", "to": "name:סוד 1820 כי לה׳ המלוכה · בית", "where": "everywhere"},
+    {"kind": "renamed", "token": "name:SOD1820", "to": "name:סוד 1820", "where": ["/2029", "/"]},
+    {"kind": "renamed", "token": "name:מה קורה ב־SOD1820", "to": "name:מה קורה בסוד 1820", "where": ["/stats"]},
+    {"kind": "renamed", "token": "button:זה הספר עצמו", "to": "button:זה הספר עצמו לא נמצא, מתוך …", "where": ["/books", "/book/:slug", "/book/:slug/*"]}
   ]
 }

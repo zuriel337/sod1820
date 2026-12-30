@@ -1378,3 +1378,6 @@
 .sod29-root.sidebar-collapsed .sod29-sidebar .sod29-nav-building{display:none}
 
 .sod29-root .sod29-command-island>button.sod29-island-personal{min-width:52px}
+.kg-seat{height:36px}
+/* The number page keeps its own column from the first drawing. The same three values used to arrive with the page's own sheet, and the whole column moved (0.106 at 1440). */
+@media(min-width:1100px){#root .royal-shell.closed-shell.number-page-route .sod29-main-stage.has-context-rail{grid-template-columns:minmax(0,1fr) 286px;gap:12px;padding-inline-start:18px}}

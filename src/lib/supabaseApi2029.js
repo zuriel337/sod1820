@@ -832,7 +832,7 @@ async function getNumberReading({ numberReading, again }) {
   } catch { return refuse('unavailable'); }
 }
 
-export async function getAiAnalysis({ kind, subject, facts, again, fast, engine, long, metatron, ref, ref_name, user_ref, operation, interaction_id, surface, persistAnalysis = true, nameReading = null, numberReading = null }) {
+export async function getAiAnalysis({ kind, subject, facts, again, fast, engine, long, metatron, ref, ref_name, user_ref, operation, interaction_id, surface, persistAnalysis = !isAnon(), nameReading = null, numberReading = null }) {
   if (nameReading) return getNameReading({ kind, nameReading, again, surface });
   if (numberReading) return getNumberReading({ numberReading, again });
   if (!supabase) return null;
@@ -929,6 +929,7 @@ export async function askRaziel({ subject, facts, context = null, path = null, a
   const cancelSignal = arguments[0]?.__razielCancelSignal ?? null;
   const onProgress = typeof arguments[0]?.__razielProgress === 'function' ? arguments[0].__razielProgress : undefined;
   const signal = arguments[0]?.__razielAbortSignal ?? null;
+  const hidden = isAnon(); // the choice at the moment of asking
   if (!supabase) return null;
   if (signal?.aborted) return null;
   try {
@@ -983,7 +984,7 @@ export async function askRaziel({ subject, facts, context = null, path = null, a
     // intelligence_level = תווית-מצב כנה מאותו transport (deterministic|fast|deep) — additive, לא API שני.
     if (c && typeof c === 'object') return { v: 1, ...razielContractWithoutTransportMetadata(c), ...(elsMatrixReadingAction && data?.els_matrix_reading ? { els_matrix_reading: data.els_matrix_reading } : {}), ...(data?.evidence_summary ? { evidence_summary: data.evidence_summary } : {}), ...razielTransportMetadata(data), ...(data?.intelligence_level ? { intelligence_level: data.intelligence_level } : {}), ...(data?.plan_meta && !c.plan_meta ? { plan_meta: data.plan_meta } : {}), ...(data?.intelligence_selection && !c.intelligence_selection ? { intelligence_selection: data.intelligence_selection } : {}) };
     if (data?.analysis) {   // fallback — עוטף את המחרוזת הנוכחית כחוזה מינימלי
-      try { logAiAnalysis({ kind: 'research', subject, styleKey: data.style_key, engine: data.engine, model: data.model, content: data.analysis }); } catch { /* noop */ }
+      if (!hidden) try { logAiAnalysis({ kind: 'research', subject, styleKey: data.style_key, engine: data.engine, model: data.model, content: data.analysis }); } catch { /* noop */ }
       return { v: 1, answer: data.analysis, ...(data?.evidence_summary ? { evidence_summary: data.evidence_summary } : {}), ...razielTransportMetadata(data) };
     }
     return null;
@@ -1020,7 +1021,7 @@ export async function askRazielAdvanced({ ask, surface = "number_page", number, 
 // העיקרון (החלטת צוריאל 12.7.2026): המנוע מייצר נתונים → המערכת מסכמת מגמות → האדם מחליט.
 // המשוב משנה סגנון והגשה בלבד — לעולם לא עובדות. אין שום למידה אוטומטית שמשנה סגנון.
 export async function logAiAnalysis({ kind, subject, styleKey, engine, model, content }) {
-  if (!supabase) return null;
+  if (!supabase || isAnon()) return null; // מחקר פרטי: השאלה והתשובה אינן נשמרות ביומן הסגנון
   try {
     const { data } = await supabase.rpc('ai_log_analysis', {
       p_kind: kind || '', p_subject: subject || '', p_style: styleKey || 'balanced_v1',
