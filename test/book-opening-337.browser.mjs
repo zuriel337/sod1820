@@ -35,7 +35,7 @@ async function bookFile({ url, method, headers, auth }, role) {
 }
 async function visit(browserType, state, { width, admin = false, member = false, approved = true }) {
   // An approved book has its files on the site: where its approval is simulated, they are too.
-  const staticAsset = ({ path }) => approved && path.startsWith(`/book-data/${SLUGS[1]}.`) && KEPT.includes(path.slice(11)) ? { type: "application/json", body: readFileSync(`${CLOSED}/${path.slice(11)}`) } : null;
+  const staticAsset = ({ path }) => approved && path.startsWith(`/book-data/${SLUGS[1]}`) && KEPT.includes(path.slice(11)) ? { type: "application/json", body: readFileSync(`${CLOSED}/${path.slice(11)}`) } : null;
   const files = [], asked = [], site = await startFixture({ staticAsset, api: async request => { const answer = await bookFile(request, admin ? "admin" : "user"); if (answer) files.push(`${answer.status} ${request.url.searchParams.get("name")}`); return answer; }, supabase: ({ url, method }) => {
     const field = name => url.searchParams.get(name), file = pdf(url.pathname);
     if (file) { asked.push(`${method} ${url.pathname}`); return { type: "application/pdf", body: file }; }
@@ -74,10 +74,10 @@ async function walk(name, open, width, { flagged = open, approved = true } = {})
       // A part has an address; a page has an address. In a closed book both lead to the shelf, and its file is not asked for.
       for (const path of [...(book.slug === "ahavat-torah" ? [] : [`/book/${book.slug}/${part.id}`]), `/book/${book.slug}?page=${part.from}`]) {
         asked.length = 0; await page.goto(`${site.origin}${path}`);
-        if (is) { await until(() => at(page), `/book/${book.slug}?page=${part.from}`, say(path)); await page.locator(book.slug === "ahavat-torah" ? "#ahavat29-source" : "[data-book-pdf-frame]").first().waitFor(); await until(async () => (await page.getByText("הספר בהכנה").count()) + (await page.getByText("מחפש את").count()), 0, say("the reader"));
+        if (is) { await until(() => at(page), book.intake?.parts ? path : `/book/${book.slug}?page=${part.from}`, say(path)); await page.locator(book.slug === "ahavat-torah" ? "#ahavat29-source" : book.intake?.parts ? ".bkp-block" : "[data-book-pdf-frame]").first().waitFor(); await until(async () => (await page.getByText("הספר בהכנה").count()) + (await page.getByText("מחפש את").count()), 0, say("the reader"));
           // What the tab says about an open book after its reader was loaded: a public page of the book, in the words of the book.
           const said = await page.evaluate(() => ({ robots: document.querySelector('meta[name="robots"]')?.content || "", description: document.querySelector('meta[name="description"]')?.content || "", canonical: new URL(document.querySelector('link[rel="canonical"]').href).pathname, measured: document.querySelector("title").dataset.analyticsPublic }));
-          assert.doesNotMatch(said.robots, /noindex|nofollow/, say(path)); assert.doesNotMatch(said.description, /Preview|מוגנת/, say(path)); assert.ok(said.description.length > 30, say(path)); assert.equal(said.canonical, `/book/${book.slug}`, say(path)); assert.equal(said.measured, "true", say(path)); }
+          assert.doesNotMatch(said.robots, /noindex|nofollow/, say(path)); assert.doesNotMatch(said.description, /Preview|מוגנת/, say(path)); assert.ok(said.description.length > 30, say(path)); assert.equal(said.canonical, book.intake?.parts ? `/book/${book.slug}/${part.id}` : `/book/${book.slug}`, say(path)); assert.equal(said.measured, "true", say(path)); }
         else { await until(() => at(page), shelf, say(path)); assert.deepEqual(asked, [], say("the file of a closed book is not asked for")); }
       }
       if (is) await shot(page, `${name}-${book.slug}-page-${width}`);

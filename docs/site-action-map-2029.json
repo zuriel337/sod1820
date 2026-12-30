@@ -1890,6 +1890,18 @@
    "hook": "[data-action-id=\"book.rooms\"]"
   },
   {
+   "id": "book.journey",
+   "shown": "למסע שיוצא מן הספר",
+   "name": "למסע שיוצא מן הספר",
+   "textKey": "action.book.journey",
+   "owner": "src/pages/BookEntrancePage.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/book/:slug",
+   "hook": "[data-action-id=\"book.journey\"]"
+  },
+  {
    "id": "book.scan",
    "shown": "לראות את הדפוס",
    "name": "לראות את הדפוס",
@@ -1925,6 +1937,124 @@
    "inside": null,
    "page": "/book/:slug",
    "hook": "[data-action-id=\"book.back\"]"
+  },
+  {
+   "id": "book.print",
+   "shown": "לראות את הדפוס",
+   "name": "לראות את הדפוס",
+   "textKey": "action.book.print",
+   "owner": "src/pages/BookPartPage.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "page": "/book/:slug",
+   "hook": "[data-action-id=\"book.print\"]"
+  },
+  {
+   "id": "book.find",
+   "shown": "",
+   "name": "חיפוש בתוך {הספר}",
+   "textKey": "action.book.find",
+   "owner": "src/pages/BookPartPage.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/book/:slug",
+   "hook": "[data-action-id=\"book.find\"]"
+  },
+  {
+   "id": "book.deep",
+   "shown": "להעמיק בסעיף",
+   "name": "להעמיק בסעיף",
+   "textKey": "action.book.deep",
+   "owner": "src/pages/BookPartPage.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/book/:slug",
+   "many": true,
+   "hook": "[data-action-id=\"book.deep\"]"
+  },
+  {
+   "id": "book.readings",
+   "shown": "הבדלי נוסח בסעיף",
+   "name": "הבדלי נוסח בסעיף",
+   "textKey": "action.book.readings",
+   "owner": "src/pages/BookPartPage.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/book/:slug",
+   "many": true,
+   "hook": "[data-action-id=\"book.readings\"]"
+  },
+  {
+   "id": "book.leaf",
+   "shown": "להגדיל",
+   "name": "עמוד {page}, לפתוח בגדול",
+   "textKey": "action.book.leaf",
+   "owner": "src/components/books2029/royal/PrintLeaf.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "page": "/book/:slug",
+   "many": true,
+   "hook": "[data-action-id=\"book.leaf\"]"
+  },
+  {
+   "id": "book.retry",
+   "shown": "לנסות שוב",
+   "name": "לנסות שוב",
+   "textKey": "action.book.retry",
+   "owner": "src/pages/BookPartPage.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/book/:slug",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"book.retry\"]"
+  },
+  {
+   "id": "book.page",
+   "shown": "עמוד {page}",
+   "name": "עמוד {page}",
+   "textKey": "action.book.page",
+   "owner": "src/pages/BookPartPage.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "page": "/book/:slug",
+   "many": true,
+   "hook": "[data-action-id=\"book.page\"]"
+  },
+  {
+   "id": "book.compare",
+   "shown": "להשוות לעמוד {page}",
+   "name": "להשוות לעמוד {page} במהדורה",
+   "textKey": "action.book.compare",
+   "owner": "src/pages/BookPartPage.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/book/:slug",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"book.compare\"]"
+  },
+  {
+   "id": "book.found",
+   "shown": "{page}",
+   "name": "עמוד {page}",
+   "textKey": "action.book.found",
+   "owner": "src/pages/BookPartPage.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/book/:slug",
+   "many": true,
+   "closed": true,
+   "hook": "[data-action-id=\"book.found\"]"
   },
   {
    "id": "book.contents",
@@ -10522,9 +10652,9 @@
     "test/ahavat-torah-native-source-return-2029.browser.test.mjs",
     "test/ahavat-torah-roots-proofreading-2029.browser.test.mjs",
     "test/article-first-critical-css-2029.test.mjs",
+    "test/book-opening-337.browser.mjs",
     "test/books-wide-dual-experience-2029.browser.test.mjs",
-    "test/central-els-hint-media-world-2029.browser.test.mjs",
-    "test/central-shell-alignment-2029.browser.py"
+    "test/central-els-hint-media-world-2029.browser.test.mjs"
    ]
   }
  ],

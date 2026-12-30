@@ -62,13 +62,14 @@ test("the work, the owner's acceptance and the opening are three facts, and a bo
   assert.deepEqual([finished.stage, finished.approved, finished.open, finished.label], ["complete_waiting", false, false, "ההכנה הושלמה · טרם נפתח"]);
   const approved = { ...clone(item), product: { ...clone(item.product), approval: DAY } };
   assert.deepEqual([productState(approved, { preparation }).approved, productState(approved, { preparation }).open], [true, false]);
+  // The preparation of this book is counted as whole here.
   // The four of them: approval x flag. Only both open the book; an open flag alone opens nothing, and neither does an approval alone.
   const flags = (enabled, mode = "all") => ({ [bookFlag(slug)]: { enabled, mode, updated_at: "2027-01-05T09:00:00Z" } }), say = (book, live) => { const { open, stage, approved: accepted, openedOn, reading } = productState(book, { preparation, flags: live }); return [open, stage, accepted, openedOn, reading]; };
-  assert.deepEqual(say(approved, flags(false)), [true, "open_growing", true, "2027-01-05", "פתוח לקריאה"]);
-  assert.deepEqual(say(approved, flags(true)), [false, "preparing", true, null, "בהכנה"]);
-  assert.deepEqual(say(item, flags(false)), [false, "preparing", false, null, "בהכנה"]);
-  assert.deepEqual(say(item, flags(true)), [false, "preparing", false, null, "בהכנה"]);
-  assert.deepEqual([say(item, flags(true, "anon"))[1], say(approved, flags(true, "anon"))[1]], ["preparing", "members"], "not for members either");
+  assert.deepEqual(say(approved, flags(false)), [true, "open", true, "2027-01-05", "פתוח לקריאה"]);
+  assert.deepEqual(say(approved, flags(true)), [false, "complete_waiting", true, null, "בהכנה"]);
+  assert.deepEqual(say(item, flags(false)), [false, "complete_waiting", false, null, "בהכנה"]);
+  assert.deepEqual(say(item, flags(true)), [false, "complete_waiting", false, null, "בהכנה"]);
+  assert.deepEqual([say(item, flags(true, "anon"))[1], say(approved, flags(true, "anon"))[1]], ["complete_waiting", "members"], "not for members either");
   // A registered release without an approval is closed as well. A product that is not a book keeps its own rule.
   assert.equal(productState({ ...clone(item), availability: { state: "OPEN", flag: null } }, { preparation }).open, false);
   assert.equal(productState(byId["product:raziel"], { flags: { lock_raziel_site: { enabled: false, mode: "all" } } }).open, true);

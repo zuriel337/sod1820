@@ -8,6 +8,7 @@ import {
   clampBookPage,
 } from "../../data/bookReader2029.js";
 import { keepBookPage } from "../../lib/bookReadingPlace2029.js";
+import { normalizeSearch, searchablePages as readablePages } from "../../lib/bookSearch.js";
 import { fetchBookFile } from "../../lib/bookFile2029.js";
 import "./bookSourceReader2029.css";
 import WaitingLine from "../WaitingLine.jsx";
@@ -39,15 +40,6 @@ function sourcePagesForRow(row) {
     for (let page = start; page <= end; page += 1) pages.push(page);
   }
   return pages;
-}
-
-function normalizeSearch(value) {
-  return String(value || "")
-    .normalize("NFKC")
-    .replace(/[\u0591-\u05c7]/g, "")
-    .replace(/\s+/g, " ")
-    .trim()
-    .toLocaleLowerCase("he");
 }
 
 async function fetchJsonAsset(url, signal, sourceIdentity) {
@@ -118,9 +110,7 @@ export default function BookSourceReader2029({ manifest, researchRows = [], publ
   ), [deepReading.commentary]);
   const pageCommentary = commentaryByPage.get(page) || null;
   const normalizedQuery = normalizeSearch(deferredQuery);
-  const searchIndex = useMemo(() => (deepReading.pageText?.pages || [])
-    .filter(item => item.extraction_status === "machine_candidate")
-    .map(item => ({ ...item, normalizedText: normalizeSearch(item.text) })), [deepReading.pageText]);
+  const searchIndex = useMemo(() => readablePages(deepReading.pageText), [deepReading.pageText]);
   const searchResults = useMemo(() => {
     if (normalizedQuery.length < 2) return [];
     return searchIndex

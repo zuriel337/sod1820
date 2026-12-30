@@ -2,6 +2,7 @@
 // author, its binding, its parts, its edition and what is still missing. A new book gets this page by itself when it opens.
 import React, { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import EditionLine from "../components/books2029/EditionLine.jsx";
 import BookGate2029 from "../components/books2029/royal/BookGate2029.jsx";
 import BookCover from "../components/books2029/royal/library/BookCover.jsx";
 import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
@@ -46,7 +47,7 @@ export function BookEntrance({ slug }) {
         <Steps2029 label="לפני הספר ואחרי השער" back={{ title: "היכל הספרים", go: () => go(shelf) }} next={{ title: first.title, go: () => go(at(first.from).href) }} />
         <h1 className="arb29-title">{name}</h1><p className="arr29-soft">{book.author}</p>
         <p>{nature.line}</p>
-        <div className="arb29-actions"><Link data-action-id="book.read" className="r29-btn is-primary arg29-main" to={begin.href}>{last ? `להמשיך בעמוד ${last}` : "להתחיל לקרוא"}</Link>{intake.rooms && <Link data-action-id="book.rooms" className="arg29-quiet" to={intake.rooms}>לחדרי המחקר</Link>}</div>
+        <div className="arb29-actions"><Link data-action-id="book.read" className="r29-btn is-primary arg29-main" to={begin.href}>{last ? `להמשיך בעמוד ${last}` : "להתחיל לקרוא"}</Link>{intake.rooms && <Link data-action-id="book.rooms" className="arg29-quiet" to={intake.rooms}>לחדרי המחקר</Link>}{intake.journey && <Link data-action-id="book.journey" className="arg29-quiet" to={intake.journey}>למסע שיוצא מן הספר</Link>}</div>
         <div className="arg29-open"><button data-action-id="book.scan" type="button" onClick={() => setLeaf(intake.edition.page || nature.page || 1)}>{pageDoor(book)}</button><HallRow2029 url={`${SHARE_SITE}${meta.path}`} title={meta.title} entityId={intake.identity} surface="book-entrance" shareLabel="הספר" /></div>
       </div>
     </section>
@@ -58,7 +59,7 @@ export function BookEntrance({ slug }) {
       <div className="arr29-two"><p>{book.introduction}</p><ul className="bke-keys">{book.readingKeys.map(key => <li key={key}>{key}</li>)}</ul></div></section>
 
     <section className="arr29-about" aria-labelledby="bke-about"><h2 id="bke-about" className="arb29-display">הספר שלפנינו</h2>
-      <div><p>{intake.edition.line}. {intake.edition.scan}.</p>{waits.length > 0 && <><h3>מה עוד לא סגור</h3><ul className="bke-keys">{waits.map(line => <li key={line}>{line}</li>)}</ul></>}</div>
+      <div><p><EditionLine edition={intake.edition} /></p>{waits.length > 0 && <><h3>מה עוד לא סגור</h3><ul className="bke-keys">{waits.map(line => <li key={line}>{line}</li>)}</ul></>}</div>
       {product && <ProductProgress2029 state={product} title={name} size="stage" />}</section>
     <p className="arr29-back"><Link data-action-id="book.back" to={shelf}>להיכל הספרים</Link></p>
     {leaf && <Suspense fallback={null}><RoyalSource2029 slug={slug} page={leaf} onClose={() => setLeaf(null)} /></Suspense>}
