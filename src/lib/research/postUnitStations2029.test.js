@@ -21,8 +21,10 @@ const stationEntry = Object.freeze({
   targetId: STATION, titleId: null, label: "הימין נגד השמאל — תחנה נוספת", date: "2026-12-06", beforeRevision: 400, afterRevision: 401,
   attribution: "תוספת לפוסט", parentUnitId: PARENT,
 });
-const withStation = Object.freeze({ 5107: Object.freeze([...PROVEN_POST_SOURCE_UPDATES[5107].filter((e) => e.targetId !== PARENT && !e.parentUnitId), parentEntry, stationEntry]) });
-const without = Object.freeze({ 5107: Object.freeze([...PROVEN_POST_SOURCE_UPDATES[5107].filter((e) => e.targetId !== PARENT && !e.parentUnitId), parentEntry]) });
+// The fixtures are the Post as it stood on 6.12.2026: units registered later are left out, so the synthetic dates below keep their meaning.
+const older = PROVEN_POST_SOURCE_UPDATES[5107].filter((e) => e.targetId !== PARENT && !e.parentUnitId && Date.parse(e.updatedAt) < Date.parse("2026-12-06T00:00:00Z"));
+const withStation = Object.freeze({ 5107: Object.freeze([...older, parentEntry, stationEntry]) });
+const without = Object.freeze({ 5107: Object.freeze([...older, parentEntry]) });
 const body = (extra = "") => `<section id="${PARENT}"><h2>ימין ושמאול תפרצי</h2>${extra}</section>`;
 const nested = `<section id="${STATION}"><h2>תחנה</h2></section>`;
 const row = (content) => ({ id: 5107, slug: SLUG, source: "ai", modified: MODIFIED, tags: [], content });
@@ -173,7 +175,7 @@ const NEWER = "newer-independent-unit-20261120";
 const newerEntry = Object.freeze({ ...parentEntry, id: NEWER, targetId: NEWER, label: "יחידה עצמאית", updatedAt: "2026-11-20T10:00:00.000000Z", beforeRevision: 280, afterRevision: 281 });
 const NEWEST = "newest-independent-unit-20261210";
 const newestEntry = Object.freeze({ ...parentEntry, id: NEWEST, targetId: NEWEST, label: "יחידה עצמאית חדשה", updatedAt: "2026-12-10T10:00:00.000000Z", beforeRevision: 500, afterRevision: 501 });
-const base = PROVEN_POST_SOURCE_UPDATES[5107].filter((e) => e.targetId !== PARENT && !e.parentUnitId);
+const base = older;
 const reg = (...entries) => Object.freeze({ 5107: Object.freeze([...base, ...entries]) });
 const order = (registry) => orderedUnitsByActivity(5107, registry[5107], registry).map((e) => e.targetId);
 const posOf = (ids, id) => ids.indexOf(id);

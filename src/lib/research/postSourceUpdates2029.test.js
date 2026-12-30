@@ -62,12 +62,12 @@ test("the three 205->206 source units are listed newest-first with the real addi
   // The two 7.12 stations are the newest entries of the flat list; the units themselves are listed by topLevelUpdates (stations nest inside their unit).
   const ordered = orderedSourceUpdates(PROVEN_POST_SOURCE_UPDATES[5107].filter((entry) => !entry.parentUnitId));
   // Since 12.11.2026 the 10.11 units (rev 261->262 and 263->264) sit before them, newest first.
-  // 16.11.2026: the newest unit (yamin-smol, written with a backup snapshot) leads
-  assert.deepEqual(ordered.map((entry) => entry.id), ["yamin-smol-2026-5787-1237-1158", "knesset-sworn-1234-1011", "election-turnout-777-news-signal", "sharshar-shoes-66", "sharshar-knesset-source", "sharshar-monthly-help-requests", "netanyahu-77-mazal"]);
-  assert.equal(ordered[3].label, "שרשר · נעליים · בן דוד = 66");
-  assert.equal(ordered[3].updatedAt, "2026-10-12T13:52:58.270789Z");
-  assert.equal(ordered[6].updatedAt, "2026-10-10T23:19:35.974936Z");
-  assert.equal(formatUpdateDate(ordered[3].updatedAt), "12.10.2026");
+  // 29.12.2026: the Yaakov Asher unit is the newest independent unit; before it yamin-smol (16.11, written with a backup snapshot) led
+  assert.deepEqual(ordered.map((entry) => entry.id), ["yaakov-asher-683-20261229", "yamin-smol-2026-5787-1237-1158", "knesset-sworn-1234-1011", "election-turnout-777-news-signal", "sharshar-shoes-66", "sharshar-knesset-source", "sharshar-monthly-help-requests", "netanyahu-77-mazal"]);
+  assert.equal(ordered[4].label, "שרשר · נעליים · בן דוד = 66");
+  assert.equal(ordered[4].updatedAt, "2026-10-12T13:52:58.270789Z");
+  assert.equal(ordered[7].updatedAt, "2026-10-10T23:19:35.974936Z");
+  assert.equal(formatUpdateDate(ordered[4].updatedAt), "12.10.2026");
   const event = publicProvenPostSourceUpdate(reviewedPost({ modified: "2026-10-12T13:52:58.270789Z" }));
   assert.equal(event.revision, 206);
   assert.equal(event.targetHref, "/post/sharshar-elections-redemption-hints-draft?unit=sharshar-shoes-66#sharshar-shoes-66");
@@ -149,13 +149,13 @@ test("10.11 units: proven by snapshot intervals inside one Jerusalem day, anchor
 test("the current certified source (posts.modified 2026-11-10T16:56:00.412935Z) keeps every unit with its own original time", () => {
   const content = PROVEN_POST_SOURCE_UPDATES[5107].map((e) => `<section id="${e.targetId}"></section>`).join("");
   const events = publicProvenPostSourceUpdates(reviewedPost({ modified: "2026-11-10T16:56:00.412935Z", content }));
-  // 7.12.2026: the two stations of the 5107 unit (proven by their write witness) lead, newest first; the six older units keep their own times
-  assert.equal(events.length, 8);
-  assert.deepEqual(events.map((event) => event.targetId), ["yamin-smol-flip-612-216-20261206", "yamin-smol-yaniv-776-1335-20261206", "knesset-sworn-1234-1011", "election-turnout-777-news-signal", "sharshar-shoes-66", "sharshar-knesset-source", "sharshar-monthly-help-requests", "netanyahu-77-mazal"]);
-  assert.equal(new Set(events.map((e) => e.eventKey)).size, 8);
+  // 29.12.2026: the Yaakov Asher unit leads; then the two 7.12 stations of the 5107 unit (proven by their write witness); the six older units keep their own times
+  assert.equal(events.length, 9);
+  assert.deepEqual(events.map((event) => event.targetId), ["yaakov-asher-683-20261229", "yamin-smol-flip-612-216-20261206", "yamin-smol-yaniv-776-1335-20261206", "knesset-sworn-1234-1011", "election-turnout-777-news-signal", "sharshar-shoes-66", "sharshar-knesset-source", "sharshar-monthly-help-requests", "netanyahu-77-mazal"]);
+  assert.equal(new Set(events.map((e) => e.eventKey)).size, 9);
   // a metadata-only reader (no body) certifies only the matching revision's units
   const light = publicProvenPostSourceUpdates(reviewedPost({ modified: "2026-11-10T16:56:00.412935Z" }));
-  assert.deepEqual(light.map((event) => event.targetId), ["yamin-smol-flip-612-216-20261206", "yamin-smol-yaniv-776-1335-20261206", "knesset-sworn-1234-1011", "election-turnout-777-news-signal"]);
+  assert.deepEqual(light.map((event) => event.targetId), ["yaakov-asher-683-20261229", "yamin-smol-flip-612-216-20261206", "yamin-smol-yaniv-776-1335-20261206", "knesset-sworn-1234-1011", "election-turnout-777-news-signal"]);
   // the 11.11 08:46 revision (1437 block) has no source id, so it is NOT an update and never an event
   assert.equal(PROVEN_POST_SOURCE_UPDATES[5107].some((entry) => entry.afterRevision === 266), false);
 });
