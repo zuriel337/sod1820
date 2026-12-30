@@ -16,7 +16,7 @@ const NUMBER = `/number/207?focus=${encodeURIComponent("אור")}&method=${encod
 
 // One synthetic account and a server that can fail, or hold its answer back.
 async function member(name, viewport, walk, start = {}) {
-  let state = { ...emptyResearchState(), ...start }, revision = 0; const server = { applies: 0, fail: false, hold: ["cart"], release: null, cart: () => state.cart || [], saved: () => state.saved || [] }; const receipts = new Map();
+  let state = { ...emptyResearchState(), ...start }, revision = 0; const server = { applies: 0, fail: false, hold: ["cart"], release: null, cart: () => state.cart || [], saved: () => state.saved || [], pinned: () => state.pinned || [] }; const receipts = new Map();
   const snap = () => ({ ...state, revision });
   const supabase = async ({ url, body }) => {
     const p = url.pathname;
@@ -127,4 +127,21 @@ for (const [name, viewport] of SIZES) test(`[${name}] a finding: after one actio
   server.fail = false; await keep.click(); await row.locator('[data-research-add="confirmed"]').waitFor({ timeout: 20000 });
   for (let i = 0; i < 100 && !server.saved().length; i++) await page.waitForTimeout(100);
   assert.deepEqual([server.cart().length, server.saved().length], [1, 1], "one press each"); assert.equal(await add.getAttribute("aria-pressed"), "true"); if (SHOTS) await row.screenshot({ path: `${SHOTS}/${name}-finding.png` });
+}));
+
+// Journal 1db7b115, cases 2 and 4: one word in two methods is two findings in every list, and the same finding under points is the one already kept.
+for (const [name, viewport] of SIZES) test(`[${name}] one word in two methods: each list marks, keeps and releases only the finding that was chosen`, { timeout: 120000 }, () => member(name, viewport, async ({ page, fx, server }) => {
+  server.hold = []; page.setDefaultTimeout(30000);
+  const at = async (number, word, method) => { await page.goto(`${fx.origin}/number/${number}?focus=${encodeURIComponent(word)}&method=${encodeURIComponent(method)}`);
+    const row = page.locator(".research337").first(), add = row.getByRole("button", { name: /^(למחקר|במחקר)$/ }), pin = row.getByRole("button", { name: /^(הצמדה|מוצמד)$/ }); await add.waitFor({ timeout: 40000 });
+    return { add, pin, says: async (research, pinned, why) => { await page.waitForFunction(([r, p]) => { const text = document.querySelector(".research337")?.innerText || ""; return /במחקר/.test(text) === r && /מוצמד/.test(text) === p; }, [research, pinned], { timeout: 20000 }).catch(() => assert.fail(why)); } }; };
+  const server2 = async (cart, pinned) => { for (let i = 0; i < 100 && (server.cart().length !== cart || server.pinned().length !== pinned); i++) await page.waitForTimeout(100); assert.deepEqual([server.cart().length, server.pinned().length], [cart, pinned]); };
+  const first = await at(358, "משיח", "רגיל"); await first.add.click(); await server2(1, 0); await first.pin.click(); await server2(1, 1); await first.says(true, true, "the first finding is marked");
+  const kept = [server.cart()[0], server.pinned()[0]];
+  const second = await at(352, "משיח", "אטבח_רבנו_חנאל"); await page.waitForTimeout(1500); await second.says(false, false, "the other method is not marked by the first");
+  await second.add.click(); await server2(2, 1); await second.pin.click(); await server2(2, 2); await second.says(true, true, "now it is marked for itself");
+  await second.pin.click(); await server2(2, 1); await second.says(true, false, "only its own pin was removed");
+  assert.deepEqual([server.cart()[0], server.pinned()[0]].map(x => [x.type, x.ref, x.metadata.value]), kept.map(x => [x.type, x.ref, x.metadata.value]), "the first finding did not change");
+  if (SHOTS) await page.locator(".research337").first().screenshot({ path: `${SHOTS}/${name}-two-methods.png` });
+  const pointed = await at(358, "מָשִׁיחַ", "רגיל"); await pointed.says(true, true, "the same finding under points is the one that is kept"); await server2(2, 1);
 }));

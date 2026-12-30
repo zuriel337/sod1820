@@ -4,6 +4,7 @@ import { useResearch } from "./ResearchProvider.jsx";
 import { use2029Shell } from "../../components/experience2029/Sod2029Shell.jsx";
 import { personalActionsLocked } from "../publicLaunch2029.js";
 import { entityIdentity, principalStateKey } from "./researchSyncState.js";
+import { entityForList, sameItem } from "./itemIdentity2029.js";
 import { SYNC_FAILURE_STATUSES, decideSaveClick, isCloudConfirmed, saveLabelState } from "./personalSaveDecision.js";
 import { ACCOUNT_OFFER_AFTER, softOfferAllowed } from "./softOffer2029.js";
 import { conflictReapplySafe, guestKeepNotice, indicatorFailureNotice, itemReceipt, saveIndicatorPhase, sendWaiting } from "./personalSaveIndicator.js";
@@ -25,7 +26,7 @@ export function usePersonalSave2029(entity, { locked } = {}) {
   const inFlight = useRef(false);
   const identity = entityIdentity(entity);
   // The runtime's words as they apply to THIS item: another item that waits or failed does not take a confirmed save back, and does not confirm this one.
-  const receipt = itemReceipt(identity ? research : null, "library", row => entityIdentity(row) === identity), { held: saved, status: syncStatus, pending: syncPending } = receipt;
+  const receipt = itemReceipt(identity ? research : null, "library", row => sameItem(row, entity)), { held: saved, status: syncStatus, pending: syncPending } = receipt;
   const phase = saveIndicatorPhase({ saved, syncStatus, syncPending, syncAwaitingAction: research.syncAwaitingAction, attempt: ui.attempt });
   const patch = next => setUi(prev => ({ ...prev, ...next }));
   const guest = !auth.loading && !auth.user?.id;
@@ -35,9 +36,9 @@ export function usePersonalSave2029(entity, { locked } = {}) {
     let alive = true;
     setGuestKept(false); setAccountOffer(0);
     if (guest && identity && guestHasKept()) Promise.resolve(research.localOnlyResearch?.("kept"))
-      .then(rows => { if (alive) setGuestKept(Boolean(rows?.some(row => row.bucket === "library" && entityIdentity(row.entity) === identity))); }, () => {});
+      .then(rows => { if (alive) setGuestKept(Boolean(rows?.some(row => row.bucket === "library" && sameItem(row.entity, entity)))); }, () => {});
     return () => { alive = false; };
-  }, [guest, identity]);
+  }, [guest, identity, entity?.metadata?.findingId]);
   const pendingSafe = () => { try { return conflictReapplySafe(latest.current.exportPendingResearch?.()); } catch { return false; } };
 
   // The failure notice reads the state AFTER the failed attempt (a closure's render values are from before it) and names the REAL cause.
@@ -95,13 +96,14 @@ export function usePersonalSave2029(entity, { locked } = {}) {
       else if (result.count >= ACCOUNT_OFFER_AFTER && softOfferAllowed("account")) import("./offerDecision2029.js").then(d => d.claimOffer("account", { immediate: true })).then(ok => { if (ok) setAccountOffer(result.count); }, () => {});
     }, () => { inFlight.current = false; patch({ attempt: "idle", notice: guestKeepNotice() }); shell.openWorkspace?.(); });
   };
+  const keep = r => r.saveItem?.(entityForList(r.saved, entity));
   const save = () => {
     if (guest) { keepAsGuest(); return; }
     if (locked ?? personalActionsLocked(auth)) { shell.openWorkspace?.(); patch({ notice: "יש להתחבר לחשבון קיים, ואז ללחוץ שוב על שמירה." }); return; }
     if (inFlight.current || !entity?.id) return;
     const r = research;
     if (syncStatus === "conflict") {
-      if (!saved && !r.saveItem?.(entity)) { fail(); return; }
+      if (!saved && !keep(r)) { fail(); return; }
       resolveAndRetry(); return;
     }
     const action = decideSaveClick({ saved, syncStatus, syncPending });
@@ -118,11 +120,11 @@ export function usePersonalSave2029(entity, { locked } = {}) {
         inFlight.current = false;
         patch({ attempt: "failed", notice: "הפריט נשמר במכשיר בלבד ולא סונכרן: אין חיבור לשרת או שהשרת לא אישר. אפשר לנסות שוב. (קוד: " + x.syncStatus + "/" + x.syncPending + ")" });
       };
-      try { Promise.resolve(action === "retry" ? r.retryResearchSync?.() : r.saveItem?.(entity)).then(ok => done(Boolean(ok)), () => done(false)); } catch { done(false); }
+      try { Promise.resolve(action === "retry" ? r.retryResearchSync?.() : keep(r)).then(ok => done(Boolean(ok)), () => done(false)); } catch { done(false); }
       return;
     }
     patch({ attempt: "saving", notice: "ממתין לאישור שמירה מהשרת…", reclaim: 0, fix: false });
-    const ok = r.saveItem?.(entity);
+    const ok = keep(r);
     if (!ok) fail();
     else if (r.syncStatus === "error") sendWaiting(r);   // the queue stopped at an earlier failure; this press sends it, a second one is not needed
   };
