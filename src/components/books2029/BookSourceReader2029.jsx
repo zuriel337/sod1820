@@ -8,6 +8,7 @@ import {
   clampBookPage,
 } from "../../data/bookReader2029.js";
 import { keepBookPage } from "../../lib/bookReadingPlace2029.js";
+import { fetchBookFile } from "../../lib/bookFile2029.js";
 import "./bookSourceReader2029.css";
 import WaitingLine from "../WaitingLine.jsx";
 
@@ -51,7 +52,7 @@ function normalizeSearch(value) {
 
 async function fetchJsonAsset(url, signal, sourceIdentity) {
   if (!url) return null;
-  const response = await fetch(url, { credentials: "same-origin", signal });
+  const response = await fetchBookFile(url, { signal });
   if (!response.ok) throw new Error(`Book asset unavailable (${response.status})`);
   const data = await response.json();
   if (sourceIdentity && data?.source_identity !== sourceIdentity) throw new Error("book_text_source_mismatch");

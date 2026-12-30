@@ -1,5 +1,6 @@
 import React, { useDeferredValue, useEffect, useMemo, useState } from "react";
 import StepArrow2029 from "../experience2029/StepArrow2029.jsx";
+import { fetchBookFile } from "../../lib/bookFile2029.js";
 import "./maamarEstherInternalMap2029.css";
 
 function normalizeSearch(value) {
@@ -13,7 +14,7 @@ function normalizeSearch(value) {
 }
 
 async function loadInternalMap(url, signal) {
-  const response = await fetch(url, { credentials: "same-origin", signal });
+  const response = await fetchBookFile(url, { signal });
   if (!response.ok) throw new Error(`Internal map unavailable (${response.status})`);
   return response.json();
 }

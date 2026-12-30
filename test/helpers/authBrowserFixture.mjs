@@ -55,7 +55,7 @@ function sendStorage(req, res, file, log) {
 // It returns null to serve the real file. Every /assets/ request is logged in state.assets either way.
 // `documentFor` (optional): a test's own document for an address (for example the first-document article built by the real server function),
 // given the generated template; it returns null to serve the template as it is.
-export async function startFixture({ authOptions, deploymentCsp = false, port: wantedPort = Number(process.env.FIXTURE_PORT || 0), supabase = null, asset = null, staticAsset = null, documentFor = null, supabaseProxy = null, latency = 0 } = {}) {
+export async function startFixture({ authOptions, deploymentCsp = false, port: wantedPort = Number(process.env.FIXTURE_PORT || 0), supabase = null, asset = null, staticAsset = null, api = null, documentFor = null, supabaseProxy = null, latency = 0 } = {}) {
   if (supabaseProxy && !['127.0.0.1', 'localhost', '[::1]'].includes(new URL(supabaseProxy.origin).hostname)) throw new Error('qa_backend_must_be_local');
   const dir = mkdtempSync(join(tmpdir(), 'auth-fixture-'));
   execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=sod1820.co.il',
@@ -140,6 +140,9 @@ self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.pathname.s
         try { return send(200, TYPES[extname(file)] || 'application/octet-stream', readFileSync(file), url.pathname.startsWith('/assets/') ? { 'cache-control': 'public, max-age=31536000, immutable' } : {}); }
         catch { return send(404, 'text/plain', 'missing'); }
       }
+      // `api` (optional): a test's own answer of a site function, from the request as it arrived through the real worker; null = the 404 below.
+      const served = api && url.pathname.startsWith('/api/') ? await api({ url, method: req.method, headers: req.headers, auth }) : null;
+      if (served) return send(served.status ?? 200, served.type ?? 'application/json', served.body ?? '', served.headers ?? {});
       if (url.pathname.startsWith('/api/')) return send(404, 'application/json', '{}');
       state.documents++;
       // Opt-in: serve documents with the deployment's real Content-Security-Policy (public-reading-deploy/vercel.json), as production does.
