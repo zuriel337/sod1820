@@ -50,6 +50,8 @@ export function startedByWorkflows(at = root) {
 }
 const registry = at => JSON.parse(readFileSync(new URL('test/node-runs-337.json', at), 'utf8'));
 export const waiting = (at = root) => registry(at).waiting;
+/** What changes files of the repository while it runs, and so runs after all the others, one at a time. */
+export const alone = (at = root) => registry(at).alone?.files || [];
 /** A check that never starts alone: the test that loads and runs it, which a workflow starts. */
 export const through = (at = root) => registry(at).through || {};
 /** Every node test and check there is. Browser tests have their own list (test/browser-runs-337.json). */
@@ -114,8 +116,9 @@ export function judgeRun(output, { code = 0, titles = [], tap = true } = {}) {
 }
 
 async function main() {
-  const queue = nodeRuns().filter(file => file.includes(process.env.ONLY || '')), results = [], from = Date.now();
-  if (!queue.length) throw new Error('nothing to run');
+  const all = nodeRuns().filter(file => file.includes(process.env.ONLY || '')), results = [], from = Date.now(), last = alone();
+  if (!all.length) throw new Error('nothing to run');
+  const queue = all.filter(file => !last.includes(file)), after = all.filter(file => last.includes(file));
   const { evidenceTitles } = await import('../../scripts/lib/palaceMatrix2029.mjs'), named = evidenceTitles(fileURLToPath(root));
   const env = { ...process.env, NODE_OPTIONS: `${process.env.NODE_OPTIONS || ''} --import ${new URL('nodeLocalOnly337.mjs', import.meta.url).href}`.trim() };
   delete env.NODE_TEST_CONTEXT;
@@ -129,6 +132,7 @@ async function main() {
     child.on('close', code => { clearTimeout(stop); done({ file, tail: all.slice(-5000), ...judgeRun(all, { code: code ?? 1, tap, titles: named.get(file) || [] }) }); });
   });
   await Promise.all(Array.from({ length: Math.max(2, availableParallelism() * 2) }, async () => { while (queue.length) results.push(await one(queue.shift())); }));
+  for (const file of after) results.push(await one(file));
   const failed = results.filter(result => result.problems.length), skipped = results.filter(result => result.skipped);
   for (const { file, tail, problems } of failed) console.log(`\n===== ${file}: ${problems.join('; ')}\n${tail}`);
   if (skipped.length) console.log(`\n${skipped.reduce((sum, result) => sum + result.skipped, 0)} tests skipped; none of them is counted as a proof: ${skipped.map(result => `${result.file} (${result.skipped})`).sort().join(', ')}`);

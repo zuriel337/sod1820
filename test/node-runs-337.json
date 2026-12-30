@@ -12,6 +12,10 @@
  "through": {
   "scripts/test-a3-client-correlation-live.mjs": "tests/isolation-a3/client.test.mjs"
  },
+ "alone": {
+  "why": "writes over a source file and deletes the packaged function while it runs, and another test reads that package",
+  "files": ["test/expression-extract-packaging-guard.test.mjs"]
+ },
  "waiting": {
   "database": {
    "why": "needs a PostgreSQL of its own: a disposable server, a container or the pglite package",

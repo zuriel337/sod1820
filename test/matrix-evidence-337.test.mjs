@@ -158,6 +158,8 @@ test("4d · a comment, a step name and a path filter start nothing; every node t
   const started = runs.startedByWorkflows(), queue = runs.nodeRuns();
   for (const file of ["test/number-fullpage-preview-guards-2029.test.mjs", "test/public-frame-access-2029.test.mjs"]) { assert.ok(!started.includes(file), file); assert.ok(queue.includes(file), file); }
   assert.deepEqual(runs.placeProblems(), []);
+  // A test that writes over files of the repository runs last and alone; it is still one of this run.
+  assert.ok(runs.alone().length); assert.deepEqual(runs.alone().filter((file) => !queue.includes(file)), []);
   // A file that waits runs nowhere, so it is not evidence.
   const waits = Object.values(runs.waiting()).flatMap((group) => group.files).find((file) => palace.titlesIn(read(file)).length), title = palace.titlesIn(read(waits))[0].title;
   says((m) => { room(m, "home").cells.states = { state: "proven", note: "x", evidence: [`${waits} · ${title}`] }; }, `home / states: ${waits} does not exist or does not run`);
