@@ -5,6 +5,12 @@
 
 const cap = (v, n) => (v == null ? "" : String(v).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, n));
 const isObj = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
+// A link travels whole or not at all. A prefix is a different station, so a link that is too long, or that cleaning
+// would rewrite, is left out. 300 is the bound the server already accepts (safeCanonicalHref).
+export function wholeRazielHref(v) {
+  const href = typeof v === "string" ? v.trim() : "";
+  return href && cap(href, 300) === href && !/[\u0000-\u001f\u007f]/.test(href) ? href : "";
+}
 
 export function buildRazielSurfaceContext(context) {
   if (!isObj(context)) return null;
@@ -20,7 +26,7 @@ export function buildRazielSurfaceContext(context) {
   }
   // Existing normalized Research Context hrefs, carried verbatim (bounded). Never inferred/minted here; consumers
   // validate before use. subject.href = current-subject link; returnTo.href (below) = exact-return target — distinct.
-  if (isObj(context.subject)) { const h = cap(context.subject.href, 300); if (h) out.subjectHref = h; }
+  if (isObj(context.subject)) { const h = wholeRazielHref(context.subject.href); if (h) out.subjectHref = h; }
   const dims = isObj(context.dimensions) ? context.dimensions : {};
   const f = isObj(dims.surfaceFocus) ? dims.surfaceFocus : null;
   if (f) {
@@ -52,7 +58,7 @@ export function buildRazielSurfaceContext(context) {
     const r = {};
     const label = cap(rt.label, 60);
     if (label) r.label = label;
-    const rtHref = cap(rt.href, 300);
+    const rtHref = wholeRazielHref(rt.href);
     if (rtHref) r.href = rtHref;
     if (isObj(rt.subject)) { for (const [k, n] of [["type", 30], ["id", 80], ["label", 80]]) { const c = cap(rt.subject[k], n); if (c) r[`subject${k[0].toUpperCase()}${k.slice(1)}`] = c; } }
     if (Object.keys(r).length) nav.returnTo = r;
