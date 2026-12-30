@@ -1,17 +1,16 @@
 // The wing of the sources is the way into the books themselves (ZURIEL 25.12.2026). At its head stands the walk of the Hall of Books, the same one that
-// the library has: from the Hall to the gate, the shelf, Ahavat Torah and its rooms. Under it stand the books. Their names, order, signs, percentages and
+// the library has: from the Hall to the gate, the shelf, Ahavat Torah and its rooms. Under it stand the books. Their names, order, signs and
 // open / closed state are read from the records of the library, so the Hall and the library can never say two different things about one book.
 import React,{useEffect,useState} from "react"
 import {Link,useNavigate} from "react-router-dom"
 import {getAllBookReaderManifests} from "../../../data/bookReader2029.js"
 import {bookDoor,booksInWords} from "../../../data/bookIntake.js"
 import {ALL_PRODUCT_REGISTRATIONS,bookProductId} from "../../../data/bookRegistrations2029.js"
-import {characterOf,loadRoyalLibrary,shelvesFor} from "../../../data/royalLibrary2029.js"
+import {loadRoyalLibrary,shelvesFor} from "../../../data/royalLibrary2029.js"
 import {useAuth} from "../../../lib/AuthContext.jsx"
 import {royalRoomVars,use2029Palette} from "../../../lib/palette2029.js"
 import {useProducts2029} from "../../../lib/useProducts2029.js"
-import {progressWords} from "../../products2029/ProductProgress2029.jsx"
-import BookCover from "../../books2029/royal/library/BookCover.jsx"
+import BookOnShelf from "../../books2029/royal/library/BookOnShelf.jsx"
 import RoyalGate2029 from "../../books2029/royal/walk/RoyalGate2029.jsx"
 import {Arrow} from "../Steps2029.jsx"
 import HallRow2029 from "../HallRow2029.jsx"
@@ -31,11 +30,8 @@ export default function Sources({title,up,state}){
    <p>כאן נכנסים אל הספרים עצמם. הולכים מן ההיכל אל המדף, עוצרים ליד ספר ונכנסים אליו.</p>
   </RoyalGate2029>
   <section className="src-shelf" aria-labelledby="src-books"><h2 id="src-books" className="arb29-display">הספרים על המדף</h2>
-   <ul>{SHELF.map(book=>{const p=of(book.slug),nature=characterOf(book),name=nature.short||book.title,done=p?.work.percent??0
-    return <li key={book.slug} data-open={p?.open||undefined} style={{"--done":done/100}}><Link data-action-id="hall.book" to={bookDoor(book.slug,isOpen(book.slug))} state={state}>
-     <BookCover {...{name,nature}} chapters={book.chapters} signs={library?.signs}/>
-     <span className="src-say">{progressWords(p,loading)}</span></Link></li>})}</ul>
-   <p className="src-more"><Link data-action-id="hall.library" to="/books" state={state}>לכל היכל הספרים, עם מה שכבר מוכן בכל ספר<Arrow/></Link></p>
+   <ul>{SHELF.map(book=><BookOnShelf key={book.slug} data-action-id="hall.book" book={book} product={of(book.slug)} waiting={loading} signs={library?.signs} to={bookDoor(book.slug,isOpen(book.slug))} state={state}/>)}</ul>
+   <p className="src-more"><Link data-action-id="hall.library" to="/books" state={state}>לכל היכל הספרים<Arrow/></Link></p>
   </section>
  </div>
 }

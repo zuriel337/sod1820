@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>הדופק החכם של הארמון</title>
+<meta name="claude:search" content="פריוויו בעברית של מערכת סטטיסטיקה חכמה לאתר סוד 1820: מפת חדרים חיה, דופק של 28 ימים, מספרים מתחזקים, גילויים והסברים. לוחצים על חדר, על יום או על שאלה ורואים את הנתון. לשונית שנייה מציגה את ממצאי הביקורת והתוכנית. רקע ספיר כהה עם אור זהב.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--page:#050B1D;--sky:#0b2a5c;--ink:#F5F5F0;--soft:#C9D5E8;--gold:#F9BA3F;--flare:#FBDC9A;--blue:#3d73e3;--deep:#1957D9;--link:#A8C7FF;--focus:#69DED7;--raz:#C9B2FF;--razglow:#7a4be0;--good:#8fe0b8}
+:root[data-look=day]{color-scheme:light;--page:#F4F7FC;--sky:#d3e2fb;--ink:#172B46;--soft:#4b5d77;--gold:#875E13;--flare:#a8751a;--blue:#1957D9;--deep:#1957D9;--link:#2454B8;--focus:#086C70;--raz:#5c35a8;--razglow:#a98be6;--good:#176c46}
+:root[data-look=parchment]{color-scheme:light;--page:#F4EDDE;--sky:#dfe3ea;--ink:#312B23;--soft:#665847;--gold:#80570E;--flare:#9a6a14;--blue:#1957D9;--deep:#1957D9;--link:#284E9F;--focus:#176965;--raz:#5a3a94;--razglow:#a58cd0;--good:#1f6443}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:400 16px/1.6 Rubik,"Noto Sans Hebrew",Arial,sans-serif;font-variant-numeric:tabular-nums lining-nums;overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.1;font-weight:640;text-wrap:balance}
+h2{font-size:clamp(25px,3.4vw,34px);line-height:1.2;font-weight:640;text-wrap:balance}
+h3{font-size:18px;line-height:1.35;font-weight:600}
+a{color:var(--link)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1180px;margin-inline:auto;padding-inline:20px}
+.lead{color:var(--soft);max-width:62ch;margin-block-start:8px}
+.hero{background:radial-gradient(120% 78% at 50% 0,var(--sky),transparent 72%);padding-block:22px 10px}
+nav.views{display:flex;justify-content:center;gap:28px;padding-block:0 18px}
+.pick{display:inline-flex;flex-wrap:wrap;gap:4px 22px}
+.pick button,nav.views button{min-height:44px;padding-inline:4px;color:var(--soft);font-weight:500;background:linear-gradient(var(--gold),var(--gold)) center bottom 6px/0 2px no-repeat;transition:background-size .25s}
+.pick button[aria-pressed=true],nav.views button[aria-selected=true]{color:var(--ink);font-weight:600;background-size:100% 2px}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 32px}
+.state{display:inline-flex;align-items:center;gap:8px;color:var(--soft);font-size:14.5px;line-height:1.4}
+.state::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--good)}
+.state.branch::before{background:var(--gold)}.state.ask::before{background:none;border:2px solid var(--raz)}
+section.band{padding-block:46px;background:linear-gradient(90deg,transparent,var(--gold) 25% 75%,transparent) top/min(760px,80%) 1px no-repeat}
+#map{position:relative;height:560px;margin-block-start:4px}
+#map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.vein{fill:none;stroke:var(--blue);stroke-linecap:round;transition:opacity .3s}
+.run{fill:none;stroke:var(--flare);stroke-linecap:round;transition:opacity .3s}
+.off{opacity:.09}
+.room{position:absolute;translate:-50% -50%;width:104px;min-height:84px;display:grid;justify-items:center;align-content:start;line-height:1.25;transition:opacity .3s}
+.room i{display:block;border-radius:50%;background:radial-gradient(circle at 50% 42%,#fff 0 10%,var(--gold) 46%,var(--gold));box-shadow:0 0 26px 5px color-mix(in srgb,var(--gold) 62%,transparent)}
+[data-look=day] .room i,[data-look=parchment] .room:not(.dark) i{background:radial-gradient(circle at 50% 45%,#fff 0 9%,#FBC653 44%,#F9BA3F 57%,var(--deep) 60%);box-shadow:0 0 0 5px color-mix(in srgb,var(--deep) 14%,transparent)}
+.room b,.room small{text-shadow:0 0 3px var(--page),0 0 3px var(--page),0 0 5px var(--page),0 0 5px var(--page),0 0 9px var(--page),0 0 9px var(--page)!important}.room.dark i{background:var(--page);border:2px solid var(--blue);box-shadow:none}
+.room b{font-weight:600;font-size:15px;margin-block-start:7px;text-shadow:0 0 8px var(--page),0 0 3px var(--page)}
+.room small{font-size:14px;color:var(--soft);text-shadow:0 0 8px var(--page),0 0 3px var(--page)}
+.room[aria-pressed=true] i{outline:2px solid var(--ink);outline-offset:4px}
+.room.dim{opacity:.38}
+#say{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:14px 40px;min-height:112px;padding-block:14px 4px}
+#say strong{font-size:22px;font-weight:640}#say p{color:var(--soft)}
+#say ul{list-style:none;display:grid;gap:2px}#say li{display:flex;align-items:center;gap:10px}
+.meter{display:inline-flex;gap:3px}.meter u{width:13px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--blue) 45%,transparent)}.meter u.on{background:var(--gold)}
+.up{color:var(--good)}.arrow{font-weight:600}
+.pulse{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:20px 44px;align-items:end;margin-block-start:14px}
+#days{display:block;width:100%;height:270px;overflow:visible;touch-action:pan-y;cursor:crosshair}
+.pole{stroke:var(--blue);stroke-width:2.5;stroke-linecap:round}.bead{fill:var(--gold)}.halo{fill:var(--gold);opacity:.2}.is-week .pole,.pole.is-week{stroke:var(--gold)}
+.ground{stroke:var(--gold);fill:none;stroke-width:1}.tick{fill:var(--soft);font-size:13px}.void{fill:var(--page);stroke:var(--blue);stroke-width:2}.avg{stroke:var(--link);stroke-width:1.5;stroke-dasharray:3 6}
+.big{font-size:54px;line-height:1;font-weight:680}.side p+p{margin-block-start:8px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:34px 60px;margin-block-start:22px}
+.sought{list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 24px;margin-block-start:12px}
+.sought button{min-height:44px;font-weight:650}.sought .p1{font-size:58px;line-height:1.1}.sought .p2{font-size:36px}.sought .p3{font-size:23px;color:var(--soft)}
+.sought [aria-pressed=true],.threads [aria-pressed=true] bdi{text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:3px;text-underline-offset:7px}
+.sought svg{margin-inline-start:6px}
+.threads{list-style:none;margin-block-start:6px}
+.threads button{display:grid;grid-template-columns:86px minmax(0,1fr);gap:0 12px;width:100%;min-height:62px;padding-block:7px;text-align:start;align-items:center}
+.threads bdi{grid-row:1/3;font-size:27px;font-weight:660}.threads small{font-size:14.5px;color:var(--soft)}
+.thread{position:relative;height:26px;margin-inline:9px;background:linear-gradient(var(--gold),var(--gold)) center/100% 1px no-repeat}
+.thread i,.key i{position:absolute;top:50%;inset-inline-start:calc(var(--at)*100%);width:var(--s,10px);height:var(--s,10px);margin:calc(var(--s,10px)/-2);border-radius:50%;background:var(--gold)}
+.thread i.new{--s:15px;box-shadow:0 0 13px 2px var(--gold)}[data-look=day] .thread i.new,[data-look=parchment] .thread i.new{box-shadow:0 0 0 4px color-mix(in srgb,var(--deep) 16%,transparent)}
+i.k-f{background:var(--page)!important;border:2.5px solid var(--gold)}i.k-c{background:var(--link)!important;border-radius:1px!important;rotate:45deg}i.k-g{border-radius:0!important;background:var(--ink)!important;clip-path:polygon(50% 0,100% 100%,0 100%);box-shadow:none!important}
+.key{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:14px;color:var(--soft);margin-block-start:8px}.key span{display:inline-flex;align-items:center;gap:8px}.key i{position:static;margin:0;--s:10px}
+.quiet{color:var(--soft);font-size:15px;max-width:66ch}
+.meet{margin-block-start:26px;font-size:19px;line-height:1.55;max-width:60ch}
+.news{display:flex;flex-wrap:wrap;gap:18px 56px;margin-block:20px 26px}.news div{display:grid;gap:3px}.news dt{color:var(--soft);order:2}.news dd{font-size:44px;line-height:1;font-weight:670}
+.way{list-style:none;display:grid;gap:12px}.way li{display:grid;grid-template-columns:124px minmax(0,1fr) 66px;gap:14px;align-items:center}.way b{font-weight:600;text-align:end}
+.way i{display:block;height:9px;border-radius:0 4px 4px 0;background:color-mix(in srgb,var(--blue) 30%,transparent)}.way i::before{content:"";display:block;height:100%;width:var(--w);border-radius:4px 0 0 4px;background:var(--gold)}
+#raziel{background:radial-gradient(60% 46% at 50% 58%,color-mix(in srgb,var(--razglow) 34%,transparent),transparent 100%),linear-gradient(90deg,transparent,var(--gold) 25% 75%,transparent) top/min(760px,80%) 1px no-repeat}
+#asks{margin-block:16px 22px}#asks button[aria-pressed=true]{background-image:linear-gradient(var(--raz),var(--raz))}
+#answer{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px 56px;min-height:190px}
+#answer .say{font-size:clamp(20px,2.5vw,25px);line-height:1.5;text-wrap:pretty}#answer h3{color:var(--raz);margin-block-end:4px}#answer ul{padding-inline-start:18px;color:var(--soft)}#answer div+div h3:nth-of-type(2){margin-block-start:12px}
+.fresh{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px 44px;align-items:center;margin-block-start:12px}
+#age{display:block;width:100%;height:210px;overflow:visible}.old{fill:none;stroke:var(--link);stroke-width:2.5;stroke-dasharray:2 6;stroke-linecap:round}.neu{fill:none;stroke:var(--gold);stroke-width:3;stroke-linejoin:round}
+input[type=range]{width:100%;height:44px;accent-color:var(--gold);margin:0}
+.fresh dl{display:grid;gap:12px}.fresh dt{color:var(--soft)}.fresh dd{font-size:32px;line-height:1.1;font-weight:660}
+#audit .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 64px}
+#audit ul,#audit ol{padding-inline-start:20px;display:grid;gap:11px;margin-block-start:12px}#audit li::marker{color:var(--gold)}#audit li b{font-weight:600}#audit li span{color:var(--soft)}
+#audit .wide{grid-column:1/-1}
+.stages{list-style:none!important;padding:0!important;gap:0!important}.stages li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) minmax(0,1fr);gap:4px 28px;padding-block:14px;background:linear-gradient(var(--gold),var(--gold)) bottom/100% 1px no-repeat}.stages li:last-child{background:none}
+footer{padding-block:26px 40px;color:var(--soft);font-size:15px;display:flex;flex-wrap:wrap;gap:8px 40px;justify-content:space-between;align-items:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[hidden]{display:none!important}
+@media(max-width:820px){.pulse,.two,.fresh,#answer,#audit .cols{grid-template-columns:minmax(0,1fr)}#say{grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:246px;align-content:start}#say>div:first-child{grid-column:1/-1}.stages li{grid-template-columns:minmax(0,1fr)}section.band{padding-block:34px}.side{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 18px;align-items:center}.side p+p{margin:0}.side p:nth-child(n+3){grid-column:1/-1}#answer{min-height:330px;align-content:start}}
+@media(max-width:560px){.wrap{padding-inline:16px}#map{height:590px}.room{width:86px}.room b{font-size:14.5px}.news{gap:18px 34px}.news dd{font-size:36px}.way li{grid-template-columns:104px minmax(0,1fr) 58px;gap:10px}.big{font-size:44px}#say{gap:12px 20px}#say li{flex-wrap:wrap;gap:0 8px}}
+@media(prefers-reduced-motion:no-preference){.live .run{animation:flow var(--t) linear infinite}@keyframes flow{to{stroke-dashoffset:-1}}}
+@media(forced-colors:active){.room i,.thread i{forced-color-adjust:none;background:Highlight}}
+</style></head><body>
+<header class="hero"><div class="wrap">
+<nav class="views" role="tablist" aria-label="תצוגה"><button role="tab" id="t-tour" aria-controls="tour" aria-selected="true">הפריוויו</button><button role="tab" id="t-audit" aria-controls="audit" aria-selected="false">הביקורת והתוכנית</button></nav>
+<div class="tour-only"><div class="head"><div><h1>לאן הולכים בארמון</h1><p class="lead">כל אור הוא חדר, וגודלו לפי מספר הכניסות. בחרו חדר כדי לראות מאין מגיעים אליו ולאן ממשיכים.</p></div>
+<div class="pick" id="span" role="group" aria-label="טווח הזמן"><button data-k="d">יממה</button><button data-k="w" aria-pressed="true">שבוע</button><button data-k="m">28 ימים</button></div></div>
+<div id="map"><svg aria-hidden="true"></svg></div>
+<div id="say" aria-live="polite"></div>
+<p class="state ask">האורות כבר מותרים להצגה. הזרמים בין החדרים מוצעים, ונדרשת להם החלטה בחוק המדידה.</p></div>
+</div></header>
+<main>
+<div id="tour" role="tabpanel" aria-labelledby="t-tour">
+<section class="band"><div class="wrap"><div class="head"><div><h2>28 ימים של דופק</h2><p class="lead">כל קו הוא יום שלם. שבעת הימים האחרונים בזהב. העבירו אצבע או חצים לאורך הימים.</p></div>
+<div class="pick" id="kind" role="group" aria-label="מה נמדד"><button data-k="1" aria-pressed="true">חישובים</button><button data-k="2">חיפושי צופן</button><button data-k="3">כניסות לדפים</button></div></div>
+<div class="pulse"><svg id="days" tabindex="0" role="slider" aria-label="יום" aria-valuemin="1" aria-valuemax="28"></svg><div class="side" id="dayside"></div></div>
+<p class="state ask">המונים קיימים. התצוגה היומית דורשת תוספת קטנה לקורא הקיים בשרת.</p></div></section>
+
+<section class="band"><div class="wrap"><h2>מספרים מתחזקים</h2><p class="lead">שני דברים שונים שלא מתערבבים: מה מחפשים באתר, ומה מופיע במציאות ובמחקר.</p>
+<div class="two"><div><h3>מה מחפשים בשבועיים האחרונים</h3><ul class="sought" id="sought"></ul><p class="quiet" id="phr"></p><p class="state">כבר באתר. מוצג המקום ברשימה, בלי כמויות ובלי שמות.</p></div>
+<div><div class="head"><h3>מה מתעורר</h3><div class="pick" id="layer" role="group" aria-label="שכבה"><button data-k="joined" aria-pressed="true">יחד</button><button data-k="reality">מציאות</button><button data-k="research">מחקר</button></div></div>
+<ul class="threads" id="threads"></ul><div class="key"><span><i></i>תיעוד</span><span><i class="k-f"></i>ממצא</span><span><i class="k-c"></i>צופן</span><span><i class="k-g"></i>גימטריה מאומתת, לפני אישור</span></div>
+<p class="quiet">כל נקודה היא יום. מימין לפני 90 יום, משמאל היום. חיפושים אינם נספרים כאן.</p><p class="state branch">מוכן בענף קיים, ממתין לקבלה.</p></div></div>
+<p class="meet" id="meet" aria-live="polite"></p></div></section>
+
+<section class="band"><div class="wrap"><h2>מה חדש, ומה כבר עבר אישור</h2><dl class="news" id="news"></dl>
+<h3 style="margin-block-end:14px">הדרך של ממצא</h3><ul class="way" id="way"></ul><p class="quiet" style="margin-block:14px 6px">כל שורה נמדדת לבדה מול כל מה שנקלט. ״נקלט״ אינו ״אושר״.</p><p class="state">כבר באתר.</p></div></section>
+
+<section class="band" id="raziel"><div class="wrap"><h2>רזיאל מסביר</h2><p class="lead">ההסבר נבנה מהעובדות שעל המסך, אומר על מה הוא נשען ומה עוד לא ידוע. כאן הוא פועל לפי כללים, בלי בינה ובלי עלות.</p>
+<div class="pick" id="asks" role="group" aria-label="שאלות"></div><div id="answer" aria-live="polite"></div><p class="state ask">מוצע. גרסת בינה תגיע רק בהחלטה נפרדת, על אותן עובדות בדיוק.</p></div></section>
+
+<section class="band"><div class="wrap"><h2>כמה טרי המספר בחלונית ״עכשיו״?</h2><p class="lead">כשהדף נפתח, הנתון בן כחמש דקות בממוצע. הזיזו את הזמן שעבר מאז.</p>
+<div class="fresh"><svg id="age" role="img" aria-label="גיל הנתון לפי הזמן שהדף פתוח"></svg><div><dl><div><dt>כמו שזה באתר היום</dt><dd id="a-old"></dd></div><div><dt>אחרי התיקון</dt><dd id="a-new"></dd></div><div><dt>ומה שיופיע ליד המספר</dt><dd id="a-say" style="font-size:19px;line-height:1.4"></dd></div></dl></div></div>
+<label for="mins" class="sr">דקות מאז שהדף נפתח</label><input type="range" id="mins" min="1" max="120" value="47"><p class="state branch">התיקון מוכן ונבדק בענף. באתר החי לא השתנה דבר.</p></div></section>
+</div>
+<div id="audit" role="tabpanel" aria-labelledby="t-audit" hidden><!--AUDIT--></div>
+</main>
+<footer class="wrap"><span id="stamp"></span><div class="pick" id="look" role="group" aria-label="ערכת צבעים"><button data-k="night">לילה</button><button data-k="day">יום</button><button data-k="parchment">קלף</button></div></footer>
+<script>const D=/*DATA*/null;</script>
+<script>/*SCRIPT*/</script></body></html>

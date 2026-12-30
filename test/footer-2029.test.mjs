@@ -165,3 +165,13 @@ test("the \"מימד חמש\" row is not on the Home, the Heichal or the Bible c
   }
   for (const path of ["/post/a", "/world", "/number/26", "/codes", "/2029/posts"]) assert.equal(module.footerDimensionFiveRoute(path), true, path);
 });
+
+test("in the Hall of Books a link to \"מימד חמש\" stands in place of the row (ZURIEL 29.12.2026)", async () => {
+  const module = await loadFooter(false);
+  for (const path of ["/books", "/books/", "/book/ahavat-torah", "/book/ahavat-torah/museum"]) {
+    assert.equal(module.footerDimensionFiveRoute(path), false, path);
+    const html = render(module, path), quick = html.slice(html.indexOf("קישורי שירות"));
+    assert.doesNotMatch(html, /data-dimension-five-slot/, path); assert.match(quick, />מימד חמש<\/a>/, path);
+  }
+  const elsewhere = render(module, "/post/a"); assert.doesNotMatch(elsewhere.slice(elsewhere.indexOf("קישורי שירות")), /מימד חמש/);
+});
