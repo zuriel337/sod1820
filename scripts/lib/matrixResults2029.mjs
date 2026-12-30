@@ -16,7 +16,8 @@ import { EVIDENCE_LINE, caseStates, caseTitle, plainResults, tapResults, titlePa
 
 export const RESULTS_FILE = "docs/reviews/royal-unified-preview-20261217/acceptance-results.json";
 const STATE = { passed: "pass", failed: "fail", skipped: "skip", todo: "skip", missing: "missing" };
-const SAID = { fail: "נכשלה", skip: "דילגה", missing: "לא רצה על הראש הזה" };
+// Missing is not only a test that never ran: a run may also have printed no more than a sum. Either way nothing says that it passed.
+const SAID = { fail: "נכשלה", skip: "דילגה", missing: "אין לה תוצאה רשומה על הראש הזה" };
 const RUNNERS = ["test/helpers/nodeRuns337.mjs", "test/helpers/browserRuns337.mjs"];
 const fileOf = (entry) => entry.split(" · ")[0], titleOf = (entry) => entry.split(" · ").slice(1).join(" · ");
 const TESTS = /['"]node:test['"]|@playwright\/test/;

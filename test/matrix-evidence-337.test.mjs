@@ -240,8 +240,8 @@ test("B · a proof counts only with its own result, in every case, on the head o
   // 390 failed and 1440 passed: that is what the first matrix counted as proven.
   says(() => {}, `${at}נכשלה ב־״${phone}״ (ריצה 1)`, with_((r) => { r.titles[OPEN][phone].state = "fail"; }));
   says(() => {}, `${at}דילגה ב־״${phone}״`, with_((r) => { r.titles[OPEN][phone].state = "skip"; }));
-  for (const change of [(r) => { delete r.titles[OPEN][phone]; }, (r) => { r.titles[OPEN][phone] = { state: "missing" }; }, (r) => { r.titles[OPEN][phone].run = "2"; }, (r) => { r.titles[OPEN][phone].job = "two"; }]) says(() => {}, `${at}לא רצה על הראש הזה ב־״${phone}״`, with_(change));
-  says(() => {}, `${at}לא רצה על הראש הזה`, with_((r) => { delete r.titles[OPEN]; }));
+  for (const change of [(r) => { delete r.titles[OPEN][phone]; }, (r) => { r.titles[OPEN][phone] = { state: "missing" }; }, (r) => { r.titles[OPEN][phone].run = "2"; }, (r) => { r.titles[OPEN][phone].job = "two"; }]) says(() => {}, `${at}אין לה תוצאה רשומה על הראש הזה ב־״${phone}״`, with_(change));
+  says(() => {}, `${at}אין לה תוצאה רשומה על הראש הזה`, with_((r) => { delete r.titles[OPEN]; }));
   says(() => {}, `"${title}" is not proven on any head`, { results: null });
   // The register names every case, so that a width that never ran cannot be left out of it either.
   says((m) => { delete m.proofs[OPEN].cases; }, `${OPEN}: is a template and names none of its cases`);
