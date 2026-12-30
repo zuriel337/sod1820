@@ -13,11 +13,12 @@
 // guard reads the commands of the workflows (test/helpers/nodeRuns337.mjs), and the two runs fail when a named title skipped or never ran.
 // An ability names what carries it: `keep` holds code files and addresses, `census` holds entries of the existing censuses by id,
 // `action:<id>` of the action map and `cipher:<id>` of the cipher register. `shared` is the one place that says a test holds for more rooms
-// than its source names: by the list it walks, or by a written reason.
+// than its source names: by the list it walks, or by a written reason. `review` of a room is its independent review before it is accepted (roomReview2029.mjs).
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { nodeRuns, startedByWorkflows, titlePattern, workflowCommands } from "../../test/helpers/nodeRuns337.mjs";
+import { reviewProblems, reviewSection } from "./roomReview2029.mjs";
 
 const DIR = "docs/reviews/royal-unified-preview-20261217";
 export const MATRIX_FILE = `${DIR}/acceptance-matrix.json`;
@@ -210,6 +211,8 @@ export function matrixProblems(matrix, { map, scenarios, cipher = { capabilities
   for (const id of named.scenarios) if (!(matrix.scenarios || []).some((s) => s.id === id)) say(id, "the plan names this scenario and the matrix has none");
   for (const label of named.measures) if (!(matrix.measures || []).some((m) => m.label && label.startsWith(m.label))) say(label, "the plan names this measure and the matrix has none");
 
+  out.push(...reviewProblems(matrix, { recorded, before }));
+
   // Against the base nothing weakens silently: what was proven stays proven by the same tests, an address stays in its room, and an ability keeps
   // its state, its files and its census entries, unless ZURIEL decided so for exactly that item.
   for (const old of before?.rooms || []) {
@@ -249,6 +252,7 @@ export function renderMatrix(m) {
     ...m.rooms.map((r) => `| ${r.label} | ${d.map(([k]) => cell(r.cells[k])).join(" | ")} |`), "");
   const label = (id) => m.rooms.find((r) => r.id === id)?.label || id;
   out.push("## החדרים והכתובות שלהם", "", "| חדר | כתובות |", "|---|---|", ...m.rooms.map((r) => `| ${r.label} | ${r.at ? (r.at === "frame" ? "בכל כתובת: פעולות המסגרת" : `בכתובות של החדר ${label(r.at)}`) : ""}${code(r.routes)} |`), "");
+  if (m.review) out.push(...reviewSection(m));
   out.push("## מה פתוח בכל חדר", "");
   for (const r of m.rooms) {
     const open = d.filter(([k]) => ["gap", "present-unproven"].includes(r.cells[k].state)); if (!open.length) continue;
@@ -265,7 +269,7 @@ export function renderMatrix(m) {
     ...sharedRows.map(([entry, x]) => `| ${shown(entry)} | ${(x.domains || []).map((id) => m.domains[id]?.label || id).join(", ")} | ${x.list ? `הרשימה \`${x.list}\`` : x.rooms ? x.rooms.map(label).join(", ") : "כל חדר"} | ${line(x.why)} |`), "");
   const list = (title, rows) => rows.length && out.push(`## ${title}`, "", "| מזהה | יכולת | מצב | חבילה | מה סוגר | נשען על |", "|---|---|---|---|---|---|",
     ...rows.map((a) => `| ${a.id} | ${line(a.name)} | ${ABILITY_STATES[a.state]} | ${a.package ?? `\`${a.decisionId}\``} | ${line(a.accept) || `[בתוכנית](../../../${PLAN_FILE}#${a.plan})`} | ${code([...(a.keep || []), ...(a.census || [])]) || "–"} |`), "");
-  const titles = { tree: "גילוי לפני זהות: אותה דרך ואותו סדר לכל תורם", rooms: "סנכרון בין החדרים", legacy: "מנגנוני ההצלחה של לגאסי", "": "החזון והיכולות, מהמסמכים ומהיומן" };
+  const titles = { tree: "גילוי לפני זהות: אותה דרך ואותו סדר לכל תורם", rooms: "סנכרון בין החדרים", legacy: "מנגנוני ההצלחה של לגאסי", "post-units": "יחידות גילוי מפוסטים", "": "החזון והיכולות, מהמסמכים ומהיומן" };
   for (const [from, title] of Object.entries(titles)) list(title, m.abilities.filter((a) => (titles[a.from] ? a.from : "") === from));
   if (m.scenarios?.length) out.push("## תרחישי שימוש מלאים", "", "| תרחיש | הצעדים | נבדק היום | נשען על |", "|---|---|---|---|",
     ...m.scenarios.map((s) => `| ${s.id} · ${s.label} | ${line(s.steps.join(" ← "))} | ${line(s.today)} | ${code(s.uses) || (s.untested ? `טרם נבדק, חבילה ${s.untested.package}: ${line(s.untested.why)}` : "–")} |`), "");

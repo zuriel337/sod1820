@@ -22,8 +22,9 @@
   "exact-return": {"label": "חזרה מדויקת", "package": 12},
   "seo": {"label": "גוגל ותצוגת שיתוף", "package": 20}
  },
+ "review": {"first": ["els"]},
  "rooms": [
-  { "id": "frame", "label": "המסגרת: סרגל עליון, תפריט, סרגל תחתון, תחתית וחלונות הצד", "routes": [], "at": "frame", "cells": {
+  { "id": "frame", "label": "המסגרת: סרגל עליון, תפריט, סרגל תחתון, תחתית וחלונות הצד", "routes": [], "at": "frame", "review": {"state": "waiting"}, "cells": {
    "design": {"state": "present-unproven", "note": "המסגרת אחת לכל החדרים ורוב חלקיה משותפים. אין בדיקה שמשווה את מראה המסגרת כולה מול תמונת מקור."},
    "background": {"state": "present-unproven", "note": "צבע הרקע של המסגרת נבדק בפתיחה. תמונת הרקע והאור הנע לא נבדקים."},
    "images": {"state": "not-applicable", "note": "במסגרת יש סמלים בלבד. תמונות תוכן שייכות לחדרים."},
@@ -45,7 +46,7 @@
    "exact-return": {"state": "present-unproven", "note": "איפוס הגלילה והחזרה נבדקים ברכיב לבדו ולא דרך כל חדר."},
    "seo": {"state": "not-applicable", "note": "למסגרת אין כתובת משלה. הכותרת והתיאור שייכים לכל חדר."}
   } },
-  { "id": "home", "label": "דף הבית", "routes": ["/", "/2029"], "cells": {
+  { "id": "home", "label": "דף הבית", "routes": ["/", "/2029"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "present-unproven", "note": "לצד החלקים המשותפים יש 34 כפתורים מקומיים, 3 שדות מקומיים ו־2 טעינות מקומיות. המראה עצמו לא נבדק."},
    "background": {"state": "present-unproven", "note": "הפתיחה נבדקת לפי מקום ותוכן. הרקע המצויר עצמו נראה רק בסקירה ידנית."},
    "images": {"state": "proven", "note": "תמונות ההודעות נשארות בתוך המסגרת שלהן, וסרטון נטען רק בלחיצה.", "evidence": ["test/pending-release-20261119.browser.mjs · combined Home ${width}: responsive media stays in cards and video remains explicit", ".github/workflows/release-visual-gate.yml · public page view never requests self-hosted video before explicit intent", "test/home-post-picture-337.browser.mjs · a portrait, square or landscape picture never leaves its frame"]},
@@ -67,7 +68,7 @@
    "exact-return": {"state": "present-unproven", "note": "הטיול מהבית למספר, להיכל, לספר ולצופן חוזר דרך אותם מקומות בלי טעינה מחדש, ובודק בכל חזרה רק את הכתובת ואת שם החדר. המקום בתוך הדף אינו נבדק."},
    "seo": {"state": "proven", "note": "החלטת החיפוש, הכותרת והכתובת הראשית נבדקות בכל שינוי.", "evidence": ["scripts/test-2029-route-seo-behavior.mjs · 2029 route SEO behaviour: PASS"]}
   } },
-  { "id": "posts-index", "label": "רשימת הפוסטים", "routes": ["/post", "/2029/posts", "/posts"], "cells": {
+  { "id": "posts-index", "label": "רשימת הפוסטים", "routes": ["/post", "/2029/posts", "/posts"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "present-unproven", "note": "לצד החלקים המשותפים יש כפתור מקומי אחד ו־צבע מחוץ לערכה אחד. המראה עצמו לא נבדק."},
    "background": {"state": "present-unproven", "note": "צבע הרקע נבדק בפתיחת החדר, בחושך ובקלף. התמונה והאור שמעליו לא נבדקו."},
    "images": {"state": "present-unproven", "note": "תמונות הכרטיסים נטענות בהדרגה. אין בדיקה שהן מוצגות שלמות בחדר הזה."},
@@ -89,7 +90,7 @@
    "exact-return": {"state": "present-unproven", "note": "יש מנגנון חזרה למקום. נבדק ברכיב לבדו, לא ברשימה עצמה."},
    "seo": {"state": "proven", "note": "החלטת החיפוש, הכותרת והכתובת הראשית נבדקות בכל שינוי.", "evidence": ["scripts/test-2029-route-seo-behavior.mjs · 2029 route SEO behaviour: PASS"]}
   } },
-  { "id": "post", "label": "פוסט", "routes": ["/post/:slug", "/:slug"], "cells": {
+  { "id": "post", "label": "פוסט", "routes": ["/post/:slug", "/:slug"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "proven", "note": "המאמר הראשון והדף המלא נראים אותו דבר, ושום דבר בגוף אינו זז. נבדק פעם בשבוע.", "evidence": ["test/post-open-scroll-337.browser.mjs · ${width}: the first document and the page look the same, and nothing in the body moves"]},
    "background": {"state": "present-unproven", "note": "אין לחדר שורה בבדיקת הפתיחה. הרקע נראה רק בסקירה ידנית."},
    "images": {"state": "proven", "note": "התמונות נקראות ברוחב האמיתי שלהן, וסרטון נטען רק בלחיצה.", "evidence": ["test/article-first-browser-2029.browser.mjs · [phone] with the originals' real widths: the page reads them from the document, adopts the same article, and its cover offers the same copies", ".github/workflows/release-visual-gate.yml · public page view never requests self-hosted video before explicit intent"]},
@@ -111,7 +112,7 @@
    "exact-return": {"state": "proven", "note": "פתיחת מספר מתוך הפוסט וחזרה למקום המדויק, בטלפון ובמחשב.", "evidence": [".github/workflows/release-visual-gate.yml · Post 2029 Bennett fixture uses canonical mobile Bottom Sheet with lazy trace and exact back at 390px", ".github/workflows/release-visual-gate.yml · Post 2029 Bennett fixture uses canonical desktop left Sidecar with lazy trace and exact back at 1440px"]},
    "seo": {"state": "proven", "note": "כל כתובת פוסט, כולל כתובת לא קיימת, נענית לפי ההחלטה שלה.", "evidence": ["scripts/test-2029-route-seo-behavior.mjs · 2029 route SEO behaviour: PASS", "scripts/test-2029-server-seo-ai-parity.mjs · 2029 server/crawler SEO+AI metadata parity: PASS"]}
   } },
-  { "id": "number-index", "label": "פתיחת המספרים", "routes": ["/number"], "cells": {
+  { "id": "number-index", "label": "פתיחת המספרים", "routes": ["/number"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "present-unproven", "note": "לצד החלקים המשותפים יש כפתור מקומי אחד. המראה עצמו לא נבדק."},
    "background": {"state": "present-unproven", "note": "צבע הרקע נבדק בפתיחת החדר, בחושך ובקלף. התמונה והאור שמעליו לא נבדקו."},
    "images": {"state": "not-applicable", "note": "בחדר הזה אין תמונות, רק שדה וקישורים."},
@@ -133,7 +134,7 @@
    "exact-return": {"state": "present-unproven", "note": "אין בדיקה שהמילה שנכתבה נשארת אחרי חזרה."},
    "seo": {"state": "proven", "note": "החלטת החיפוש, הכותרת והכתובת הראשית נבדקות בכל שינוי.", "evidence": ["scripts/test-2029-route-seo-behavior.mjs · 2029 route SEO behaviour: PASS"]}
   } },
-  { "id": "number-page", "label": "דף מספר", "routes": ["/number/:value", "/2029/number/:value"], "cells": {
+  { "id": "number-page", "label": "דף מספר", "routes": ["/number/:value", "/2029/number/:value"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "present-unproven", "note": "לצד החלקים המשותפים יש 28 כפתורים מקומיים ו־2 טעינות מקומיות. המראה עצמו לא נבדק."},
    "background": {"state": "present-unproven", "note": "יש לחדר אור משלו. הוא אינו בבדיקת הפתיחה."},
    "images": {"state": "present-unproven", "note": "התמונות הקשורות למספר נטענות מהמקור. אין בדיקה שהן מוצגות שלמות."},
@@ -155,7 +156,7 @@
    "exact-return": {"state": "present-unproven", "note": "הטיול בין החדרים חוזר דרך דף המספר, ובודק רק את הכתובת ואת שם החדר. המקום בתוך הדף אינו נבדק."},
    "seo": {"state": "proven", "note": "מספר עם חומר פתוח לחיפוש ומספר ריק לא. שניהם נבדקים.", "evidence": ["scripts/test-2029-route-seo-behavior.mjs · 2029 route SEO behaviour: PASS"]}
   } },
-  { "id": "phrase-page", "label": "דף ביטוי", "routes": [], "at": "number-page", "cells": {
+  { "id": "phrase-page", "label": "דף ביטוי", "routes": [], "at": "number-page", "review": {"state": "waiting"}, "cells": {
    "design": {"state": "present-unproven", "note": "לצד החלקים המשותפים יש 28 כפתורים מקומיים ו־2 טעינות מקומיות. המראה עצמו לא נבדק."},
    "background": {"state": "present-unproven", "note": "זה אותו רקע של דף מספר. אין לו בדיקה."},
    "images": {"state": "not-applicable", "note": "דף ביטוי מציג חישוב ומקורות. אין לו תמונה משלו."},
@@ -177,7 +178,7 @@
    "exact-return": {"state": "proven", "note": "ממצא שנשמר נפתח שוב עם הביטוי והשיטה.", "evidence": ["test/research-add-receipt-337.browser.mjs · [${name}] a finding enters the research on the server's word"]},
    "seo": {"state": "proven", "note": "כתובת ביטוי שומרת את הצורה המדויקת שלה ונענית לפי החומר שיש בה.", "evidence": ["scripts/test-2029-route-seo-behavior.mjs · 2029 route SEO behaviour: PASS", "test/number-address-canonical-2029.test.mjs · an expression address keeps its exact encoded form (never replaced by the number it computes to)"]}
   } },
-  { "id": "gematria-calculators", "label": "מחשבון הגימטריה", "routes": ["/gematria", "/2029/gematria", "/2029/calculator", "/2029/gematria/viral"], "cells": {
+  { "id": "gematria-calculators", "label": "מחשבון הגימטריה", "routes": ["/gematria", "/2029/gematria", "/2029/calculator", "/2029/gematria/viral"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "present-unproven", "note": "לצד החלקים המשותפים יש 8 כפתורים מקומיים ו־2 טעינות מקומיות. המראה עצמו לא נבדק."},
    "background": {"state": "present-unproven", "note": "צבע הרקע נבדק בפתיחת החדר, בחושך ובקלף. התמונה והאור שמעליו לא נבדקו."},
    "images": {"state": "not-applicable", "note": "בכלי החישוב אין תמונות תוכן."},
@@ -199,7 +200,7 @@
    "exact-return": {"state": "proven", "note": "חבר שמקליד מיד לא מאבד מילים ומקום. החזרה ממספר למחשבון לא נבדקה בדפדפן.", "evidence": ["test/typing-kept-337.browser.mjs · ${path}: a member who types at once keeps the words, the caret and the focus"]},
    "seo": {"state": "proven", "note": "החלטת החיפוש, הכותרת והכתובת הראשית נבדקות בכל שינוי.", "evidence": ["scripts/test-2029-route-seo-behavior.mjs · 2029 route SEO behaviour: PASS"]}
   } },
-  { "id": "community-calculator", "label": "מחשבון השמות של הקהילה", "routes": ["/community/calculator"], "cells": {
+  { "id": "community-calculator", "label": "מחשבון השמות של הקהילה", "routes": ["/community/calculator"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "gap", "note": "החדר מצייר לעצמו: 72 קופסאות בלי תפקיד ו־66 צבעים מחוץ לערכת הצבעים."},
    "background": {"state": "present-unproven", "note": "צבע הרקע נבדק בפתיחת החדר, בחושך ובקלף. התמונה והאור שמעליו לא נבדקו."},
    "images": {"state": "not-applicable", "note": "בכלי החישוב אין תמונות תוכן."},
@@ -221,7 +222,7 @@
    "exact-return": {"state": "proven", "note": "השוואת שמות נשמרת בכתובת וחוזרת אחרי רענון.", "evidence": ["test/community-calculator-continuity-2029.test.mjs · comparison round trip keeps both names, selected method, share/source parameters and fragment"]},
    "seo": {"state": "proven", "note": "החלטת החיפוש, הכותרת והכתובת הראשית נבדקות בכל שינוי.", "evidence": ["scripts/test-2029-route-seo-behavior.mjs · 2029 route SEO behaviour: PASS"]}
   } },
-  { "id": "els", "label": "הצופן התנ״כי", "routes": ["/code", "/els"], "cells": {
+  { "id": "els", "label": "הצופן התנ״כי", "routes": ["/code", "/els"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "present-unproven", "note": "לצד החלקים המשותפים יש 76 כפתורים מקומיים, 18 צבעים מחוץ לערכה ו־9 טעינות מקומיות. המראה עצמו לא נבדק."},
    "background": {"state": "present-unproven", "note": "צבע הרקע נבדק בפתיחת החדר, בחושך ובקלף. התמונה והאור שמעליו לא נבדקו."},
    "images": {"state": "present-unproven", "note": "התמונה כאן היא המטריצה. ציור המטריצה נבדק, תמונת השיתוף שלה לא נבדקה."},
@@ -243,7 +244,7 @@
    "exact-return": {"state": "proven", "note": "חזרה למקום המדויק במטריצה אחרי ניווט בזמן קריאה. נבדק פעם בשבוע.", "evidence": ["test/els-matrix-reading-activity-browser.test.mjs · global reading: navigate while running, exact return through real ELS page, cancel, completion and reload"]},
    "seo": {"state": "proven", "note": "החלטת החיפוש, הכותרת והכתובת הראשית נבדקות בכל שינוי.", "evidence": ["scripts/test-2029-route-seo-behavior.mjs · 2029 route SEO behaviour: PASS"]}
   } },
-  { "id": "codes-library", "label": "ספריית הצפנים", "routes": ["/codes", "/codes/:slug"], "cells": {
+  { "id": "codes-library", "label": "ספריית הצפנים", "routes": ["/codes", "/codes/:slug"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "present-unproven", "note": "לצד החלקים המשותפים יש 98 כפתורים מקומיים, 18 צבעים מחוץ לערכה ו־11 טעינות מקומיות. המראה עצמו לא נבדק."},
    "background": {"state": "present-unproven", "note": "צבע הרקע נבדק בפתיחת החדר, בחושך ובקלף. התמונה והאור שמעליו לא נבדקו."},
    "images": {"state": "present-unproven", "note": "תמונת הצופן והמטריצה מוצגות. אין בדיקה שהן שלמות."},
@@ -265,7 +266,7 @@
    "exact-return": {"state": "present-unproven", "note": "המיון והעמוד נשמרים בכתובת. חזרה מצופן לא נבדקה."},
    "seo": {"state": "proven", "note": "החלטת החיפוש, הכותרת והכתובת הראשית נבדקות בכל שינוי.", "evidence": ["scripts/test-2029-route-seo-behavior.mjs · 2029 route SEO behaviour: PASS"]}
   } },
-  { "id": "taxonomy", "label": "קטגוריות ותגיות", "routes": ["/category/:slug", "/tag/:slug"], "cells": {
+  { "id": "taxonomy", "label": "קטגוריות ותגיות", "routes": ["/category/:slug", "/tag/:slug"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "present-unproven", "note": "לצד החלקים המשותפים יש כפתור מקומי אחד ו־צבע מחוץ לערכה אחד. המראה עצמו לא נבדק."},
    "background": {"state": "present-unproven", "note": "זה אותו רקע של רשימת הפוסטים. אין לו בדיקה."},
    "images": {"state": "present-unproven", "note": "תמונות הכרטיסים נטענות בהדרגה. אין בדיקה."},
@@ -287,7 +288,7 @@
    "exact-return": {"state": "present-unproven", "note": "נבדק ברכיב לבדו, לא בעמוד קטגוריה."},
    "seo": {"state": "proven", "note": "כל כתובת נענית לפי החומר שיש בה.", "evidence": ["scripts/test-2029-route-seo-behavior.mjs · 2029 route SEO behaviour: PASS", "test/public-taxonomy-canonical-20261115.test.mjs · the hyphen address is the canonical address and is unchanged", "test/public-taxonomy-canonical-20261115.test.mjs · tags follow the same convention and a spaced address never becomes its own canonical"]}
   } },
-  { "id": "topic", "label": "נושא", "routes": ["/topic/:slug"], "cells": {
+  { "id": "topic", "label": "נושא", "routes": ["/topic/:slug"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "present-unproven", "note": "לצד החלקים המשותפים יש 29 כפתורים מקומיים, 3 טעינות מקומיות ו־שדה מקומי אחד. המראה עצמו לא נבדק."},
    "background": {"state": "present-unproven", "note": "אין לחדר שורה בבדיקת הפתיחה."},
    "images": {"state": "present-unproven", "note": "תמונות המקורות מוצגות. אין בדיקה שהן שלמות."},
@@ -309,7 +310,7 @@
    "exact-return": {"state": "proven", "note": "המעבר לביטוי, לעולם ולהיכל שומר על הבחירה.", "evidence": ["tests/world2029-release.spec.cjs · Topic expression focus opens Number 2029 and survives World + Heichal transitions"]},
    "seo": {"state": "proven", "note": "הכותרת והזהות נבדקות בדפדפן ובשרת.", "evidence": ["tests/world2029-release.spec.cjs · native canonical Topic 2029 renders 888 with semantic links and SEO identity", "scripts/test-2029-route-seo-behavior.mjs · 2029 route SEO behaviour: PASS"]}
   } },
-  { "id": "gallery", "label": "גלריות", "routes": ["/gallery"], "cells": {
+  { "id": "gallery", "label": "גלריות", "routes": ["/gallery"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "present-unproven", "note": "לצד החלקים המשותפים יש 17 כפתורים מקומיים, 3 טעינות מקומיות ו־הודעת תקלה מקומית אחת. המראה עצמו לא נבדק."},
    "background": {"state": "present-unproven", "note": "צבע הרקע נבדק בפתיחת החדר, בחושך ובקלף. התמונה והאור שמעליו לא נבדקו."},
    "images": {"state": "proven", "note": "סרטון ציבורי בגלריה מנוגן לפי בקשה. נבדק פעם בשבוע. שלמות התמונות לא נבדקה.", "evidence": ["test/gallery-inline-video-2029.browser.mjs · gallery plays public video on demand at ${width}px"]},
@@ -331,7 +332,7 @@
    "exact-return": {"state": "present-unproven", "note": "יש כפתור ״חזרה לעולם״ ובו חץ של דפדוף במקום סימן חזרה."},
    "seo": {"state": "proven", "note": "החלטת החיפוש, הכותרת והכתובת הראשית נבדקות בכל שינוי.", "evidence": ["scripts/test-2029-route-seo-behavior.mjs · 2029 route SEO behaviour: PASS"]}
   } },
-  { "id": "or-geula-video", "label": "אור הגאולה וסרטון", "routes": ["/or-geula", "/or-geula/video/:id", "/video/:assetId"], "cells": {
+  { "id": "or-geula-video", "label": "אור הגאולה וסרטון", "routes": ["/or-geula", "/or-geula/video/:id", "/video/:assetId"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "gap", "note": "אור הגאולה משתמש בחלקים המשותפים. עמוד סרטון מצייר לעצמו, עם כיתוב באנגלית וכפתור בלי עיצוב."},
    "background": {"state": "present-unproven", "note": "צבע הרקע של אור הגאולה נבדק. לעמוד סרטון אין בדיקה."},
    "images": {"state": "present-unproven", "note": "תמונות הסרטונים נטענות בהדרגה. אין בדיקה שהן שלמות."},
@@ -353,7 +354,7 @@
    "exact-return": {"state": "present-unproven", "note": "המעבר בין העמודים נשמר בכתובת. חזרה מסרטון לא נבדקה."},
    "seo": {"state": "proven", "note": "הרשימה וכתובות הסרטונים נענות לפי ההחלטה שלהן.", "evidence": ["scripts/test-2029-route-seo-behavior.mjs · 2029 route SEO behaviour: PASS"]}
   } },
-  { "id": "findings", "label": "ממצאים שפורסמו", "routes": ["/findings", "/research"], "cells": {
+  { "id": "findings", "label": "ממצאים שפורסמו", "routes": ["/findings", "/research"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "present-unproven", "note": "הכותרת אינה בנויה מכותרת החדר המשותפת."},
    "background": {"state": "present-unproven", "note": "צבע הרקע נבדק בפתיחת החדר, בחושך ובקלף. התמונה והאור שמעליו לא נבדקו."},
    "images": {"state": "not-applicable", "note": "הרשימה מציגה טקסט ומספרים בלבד."},
@@ -375,7 +376,7 @@
    "exact-return": {"state": "present-unproven", "note": "אין בדיקה של חזרה מהממצא לרשימה."},
    "seo": {"state": "proven", "note": "החלטת החיפוש, הכותרת והכתובת הראשית נבדקות בכל שינוי.", "evidence": ["scripts/test-2029-route-seo-behavior.mjs · 2029 route SEO behaviour: PASS"]}
   } },
-  { "id": "reality", "label": "זרם המציאות", "routes": ["/reality"], "cells": {
+  { "id": "reality", "label": "זרם המציאות", "routes": ["/reality"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "present-unproven", "note": "חלקים מלכותיים ברוב החדר. הכותרת הראשית מוסתרת מהעין."},
    "background": {"state": "present-unproven", "note": "צבע הרקע נבדק בפתיחת החדר, בחושך ובקלף. התמונה והאור שמעליו לא נבדקו."},
    "images": {"state": "present-unproven", "note": "תמונות גדולות עם תאריך נבדקות ברכיב הנהר, שמוצג בבית ובגלריה. העמוד ‎/reality מציג את אוצר התיעודים, והוא אינו נפתח בבדיקת דפדפן."},
@@ -397,7 +398,7 @@
    "exact-return": {"state": "present-unproven", "note": "החזרה למקום נבדקת ברכיב הנהר ובקוד של האוצר. העמוד ‎/reality אינו נפתח בבדיקת דפדפן."},
    "seo": {"state": "proven", "note": "החלטת החיפוש, הכותרת והכתובת הראשית נבדקות בכל שינוי.", "evidence": ["scripts/test-2029-route-seo-behavior.mjs · 2029 route SEO behaviour: PASS"]}
   } },
-  { "id": "archive-history", "label": "ארכיון, ציר הזמן ושידורים", "routes": ["/archive", "/timeline", "/broadcasts"], "cells": {
+  { "id": "archive-history", "label": "ארכיון, ציר הזמן ושידורים", "routes": ["/archive", "/timeline", "/broadcasts"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "present-unproven", "note": "לצד החלקים המשותפים יש 2 כפתורים מקומיים, שדה מקומי אחד ו־הודעת תקלה מקומית אחת. המראה עצמו לא נבדק."},
    "background": {"state": "present-unproven", "note": "צבע הרקע נבדק בפתיחת החדר, בחושך ובקלף. התמונה והאור שמעליו לא נבדקו."},
    "images": {"state": "not-applicable", "note": "הארכיון, הציר והשידורים הם רשימות. התמונות נפתחות בגלריה ובמציאות."},
@@ -419,7 +420,7 @@
    "exact-return": {"state": "present-unproven", "note": "העמוד והשנה נשמרים בכתובת. בארכיון יש חצי דפדוף ובציר אין."},
    "seo": {"state": "proven", "note": "החלטת החיפוש, הכותרת והכתובת הראשית נבדקות בכל שינוי.", "evidence": ["scripts/test-2029-route-seo-behavior.mjs · 2029 route SEO behaviour: PASS"]}
   } },
-  { "id": "world", "label": "העולם", "routes": ["/world"], "cells": {
+  { "id": "world", "label": "העולם", "routes": ["/world"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "present-unproven", "note": "לצד החלקים המשותפים יש 145 כפתורים מקומיים, 30 טעינות מקומיות ו־7 קופסאות בלי תפקיד. המראה עצמו לא נבדק."},
    "background": {"state": "present-unproven", "note": "צבע הרקע נבדק בפתיחת החדר, בחושך ובקלף. התמונה והאור שמעליו לא נבדקו."},
    "images": {"state": "proven", "note": "התמונות בסיפור 878 מוצגות שלמות.", "evidence": ["tests/world2029-release.spec.cjs · Golden World 878 release profile preserves public Number, whole images and explicit journey entry"]},
@@ -441,7 +442,7 @@
    "exact-return": {"state": "proven", "note": "חזרה ממספר לאותה שורה, גם כשכרטיס מאחר.", "evidence": ["test/world-finding-return-place-2029.browser.test.mjs · Back from the number page returns to the same finding row, detail as left, stable after a late card", "tests/world2029-release.spec.cjs · World uses the shared Command, Inspect, Share and exact-return seams"]},
    "seo": {"state": "proven", "note": "העמוד והתצוגה של ממצא בודד נבדקים.", "evidence": ["scripts/test-2029-route-seo-behavior.mjs · 2029 route SEO behaviour: PASS", "test/world-finding-share-og-2029.test.mjs · OG exact finding preview uses anonymous approved/public row, real title, credit and canonical hash"]}
   } },
-  { "id": "cross-languages-verified", "label": "הצלבות, שפות ומאומתים", "routes": ["/cross", "/languages", "/verified"], "cells": {
+  { "id": "cross-languages-verified", "label": "הצלבות, שפות ומאומתים", "routes": ["/cross", "/languages", "/verified"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "present-unproven", "note": "לצד החלקים המשותפים יש כפתור מקומי אחד ו־צבע מחוץ לערכה אחד. המראה עצמו לא נבדק."},
    "background": {"state": "present-unproven", "note": "זה אותו רקע של רשימת הפוסטים. אין לו בדיקה."},
    "images": {"state": "present-unproven", "note": "תמונות הכרטיסים נטענות בהדרגה. אין בדיקה."},
@@ -463,7 +464,7 @@
    "exact-return": {"state": "present-unproven", "note": "נבדק ברכיב לבדו, לא בעמודים האלה."},
    "seo": {"state": "proven", "note": "כל כתובת נענית לפי החומר שיש בה.", "evidence": ["scripts/test-2029-route-seo-behavior.mjs · 2029 route SEO behaviour: PASS"]}
   } },
-  { "id": "books", "label": "היכל הספרים וספר", "routes": ["/books", "/book/:slug", "/book/:slug/*", "/books/:slug"], "cells": {
+  { "id": "books", "label": "היכל הספרים וספר", "routes": ["/books", "/book/:slug", "/book/:slug/*", "/books/:slug"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "present-unproven", "note": "לצד החלקים המשותפים יש 105 כפתורים מקומיים, 18 צבעים מחוץ לערכה ו־11 טעינות מקומיות. המראה עצמו לא נבדק."},
    "background": {"state": "present-unproven", "note": "צבע הרקע נבדק בפתיחת החדר, בחושך ובקלף. התמונה והאור שמעליו לא נבדקו."},
    "images": {"state": "present-unproven", "note": "עמודי הדפוס של ספר יצירה נבדקים מול הקובץ האמיתי. שאר תמונות הספרים לא."},
@@ -485,7 +486,7 @@
    "exact-return": {"state": "present-unproven", "note": "בחזרה אל הספרים הטיול בודק רק את הכתובת ואת שם החדר. החזרה לבחירה בספר יצירה נבדקת רק כשקובץ המקור מסופק, והריצה השבועית אינה מספקת אותו, ולכן הבדיקה מדלגת. נסגר כשבדיקה שרצה חוזרת לאותו מקום בספר."},
    "seo": {"state": "proven", "note": "החלטת החיפוש, הכותרת והכתובת הראשית נבדקות בכל שינוי.", "evidence": ["scripts/test-2029-route-seo-behavior.mjs · 2029 route SEO behaviour: PASS"]}
   } },
-  { "id": "community", "label": "הקהילה והצ׳אט", "routes": ["/community", "/community/chat", "/community/comments", "/forum", "/forum/:id"], "cells": {
+  { "id": "community", "label": "הקהילה והצ׳אט", "routes": ["/community", "/community/chat", "/community/comments", "/forum", "/forum/:id"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "present-unproven", "note": "לצד החלקים המשותפים יש 47 כפתורים מקומיים, 3 טעינות מקומיות ו־2 חלונות מקומיים. המראה עצמו לא נבדק."},
    "background": {"state": "present-unproven", "note": "צבע הרקע נבדק בפתיחת החדר, בחושך ובקלף. התמונה והאור שמעליו לא נבדקו."},
    "images": {"state": "proven", "note": "תמונות אמיתיות מוצגות שלמות, ממורכזות ונפתחות בגדול.", "evidence": ["test/community-images-acceptance-20261210.browser.mjs · ${width}px ${preset}: real pictures whole and centered, enlarge, likes with a real avatar, small layout shift"]},
@@ -507,7 +508,7 @@
    "exact-return": {"state": "proven", "note": "חזרה ורענון שומרים על כרטיס הכותב ועל עמוד שני. נבדק פעם בשבוע.", "evidence": ["test/community-history-navigation-337.browser.mjs · mobile author card, public photo revocation and page two reply survive Back and reload"]},
    "seo": {"state": "proven", "note": "החלטת החיפוש, הכותרת והכתובת הראשית נבדקות בכל שינוי.", "evidence": ["scripts/test-2029-route-seo-behavior.mjs · 2029 route SEO behaviour: PASS"]}
   } },
-  { "id": "researchers", "label": "הכתבים והחוקרים", "routes": ["/community/researchers", "/members", "/community/researcher/:slug"], "cells": {
+  { "id": "researchers", "label": "הכתבים והחוקרים", "routes": ["/community/researchers", "/members", "/community/researcher/:slug"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "present-unproven", "note": "הרשימה בנויה מחלקים משותפים. לדף הכותב יש עיצוב משלו."},
    "background": {"state": "present-unproven", "note": "צבע הרקע נבדק בפתיחת החדר, בחושך ובקלף. התמונה והאור שמעליו לא נבדקו."},
    "images": {"state": "present-unproven", "note": "תמונות הכותבים נטענות בהדרגה. אין בדיקה שהן שלמות."},
@@ -529,7 +530,7 @@
    "exact-return": {"state": "present-unproven", "note": "לדף כותב יש כפתור חזרה משלו. לא נבדק."},
    "seo": {"state": "proven", "note": "החלטת החיפוש, הכותרת והכתובת הראשית נבדקות בכל שינוי.", "evidence": ["scripts/test-2029-route-seo-behavior.mjs · 2029 route SEO behaviour: PASS"]}
   } },
-  { "id": "start", "label": "כאן מתחילים", "routes": ["/start"], "cells": {
+  { "id": "start", "label": "כאן מתחילים", "routes": ["/start"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "present-unproven", "note": "החדר בנוי מחלקים משותפים ואין בו כפתורים מקומיים. המראה עצמו לא נבדק."},
    "background": {"state": "present-unproven", "note": "צבע הרקע נבדק בפתיחת החדר, בחושך ובקלף. התמונה והאור שמעליו לא נבדקו."},
    "images": {"state": "present-unproven", "note": "תמונת הסרטון הראשי קבועה. אין בדיקה שלה."},
@@ -551,7 +552,7 @@
    "exact-return": {"state": "proven", "note": "נכנסים מדף הבית וחוזרים אליו בלי טעינה מחדש. נבדק באתר החי, בהרצה לפי בקשה ולא בכל שינוי.", "evidence": ["scripts/check-site-2029.mjs · PASS Home gates ${profile}"]},
    "seo": {"state": "proven", "note": "החלטת החיפוש, הכותרת והכתובת הראשית נבדקות בכל שינוי.", "evidence": ["scripts/test-2029-route-seo-behavior.mjs · 2029 route SEO behaviour: PASS"]}
   } },
-  { "id": "beit-midrash", "label": "בית המדרש", "routes": ["/beit-midrash", "/beit-midrash/:method"], "cells": {
+  { "id": "beit-midrash", "label": "בית המדרש", "routes": ["/beit-midrash", "/beit-midrash/:method"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "present-unproven", "note": "לצד החלקים המשותפים יש 3 כפתורים מקומיים. המראה עצמו לא נבדק."},
    "background": {"state": "proven", "note": "המסך נבדק בשלוש תאורות ובשלושה רוחבים פעם בשבוע. נבדק ברכיב לבדו.", "evidence": ["test/beit-midrash-world-study-browser.test.mjs · Beit Midrash hall fits 320/390/desktop in day, card and night"]},
    "images": {"state": "proven", "note": "איורי הלימוד מוגבלים בגודל ושקטים. נבדק פעם בשבוע. נבדק ברכיב לבדו.", "evidence": ["test/beit-midrash-world-study-browser.test.mjs · teaching illustrations are presentational, bounded, quiet and motion-safe"]},
@@ -573,7 +574,7 @@
    "exact-return": {"state": "present-unproven", "note": "המעבר למספר נושא את כתובת החזרה. החזרה עצמה לא נבדקה."},
    "seo": {"state": "proven", "note": "העמוד פתוח לחיפוש, ועמודי שיטה מפנים אליו.", "evidence": ["scripts/test-2029-route-seo-behavior.mjs · 2029 route SEO behaviour: PASS"]}
   } },
-  { "id": "login", "label": "כניסה לחשבון", "routes": ["/login", "/auth/callback"], "cells": {
+  { "id": "login", "label": "כניסה לחשבון", "routes": ["/login", "/auth/callback"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "present-unproven", "note": "החדר בנוי מחלקים משותפים. המראה לא נבדק."},
    "background": {"state": "present-unproven", "note": "החדר משתמש ברקע של הקהילה. אין לו בדיקה."},
    "images": {"state": "not-applicable", "note": "בעמוד הכניסה אין תמונות."},
@@ -595,7 +596,7 @@
    "exact-return": {"state": "proven", "note": "אחרי הכניסה חוזרים למקום שביקשו.", "evidence": ["test/research-reading-admission-2029.browser.mjs · reading has no research cloud work; workspace admission preserves return context; personal save starts only on action"]},
    "seo": {"state": "proven", "note": "העמוד סגור לחיפוש בכוונה.", "evidence": ["scripts/test-2029-route-seo-behavior.mjs · 2029 route SEO behaviour: PASS"]}
   } },
-  { "id": "hall", "label": "ההיכל", "routes": ["/heichal", "/היכל"], "cells": {
+  { "id": "hall", "label": "ההיכל", "routes": ["/heichal", "/היכל"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "present-unproven", "note": "לצד החלקים המשותפים יש 9 כפתורים מקומיים ו־שדה מקומי אחד. המראה עצמו לא נבדק."},
    "background": {"state": "present-unproven", "note": "צבע הרקע נבדק בפתיחת החדר, בחושך ובקלף. התמונה והאור שמעליו לא נבדקו."},
    "images": {"state": "present-unproven", "note": "תמונות הספרים והמעבדות מוצגות. אין בדיקה שהן שלמות."},
@@ -617,7 +618,7 @@
    "exact-return": {"state": "proven", "note": "המעבר בין אגפי ההיכל שומר על המקום. נבדק פעם בשבוע. הטיול בין החדרים בודק בחזרה רק את שם החדר.", "evidence": ["test/live-locks-337.browser.mjs · moving between the rooms of the Hall keeps the page in place"]},
    "seo": {"state": "present-unproven", "note": "המצב הסגור נבדק. ההיכל פתוח היום, והמבחן של המצב הפתוח אינו רץ."}
   } },
-  { "id": "personal", "label": "האזור האישי", "routes": ["/2029/me/:module", "/community/researcher/me"], "cells": {
+  { "id": "personal", "label": "האזור האישי", "routes": ["/2029/me/:module", "/community/researcher/me"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "present-unproven", "note": "לצד החלקים המשותפים יש 7 הודעות תקלה מקומיות, 6 טעינות מקומיות ו־5 קופסאות בלי תפקיד. המראה עצמו לא נבדק."},
    "background": {"state": "present-unproven", "note": "החדר משתמש ברקע של הקהילה. אין לו בדיקה."},
    "images": {"state": "present-unproven", "note": "מוצגת תמונת הפרופיל ותמונות של פריטים שמורים. אין בדיקה."},
@@ -639,7 +640,7 @@
    "exact-return": {"state": "proven", "note": "פריט נפתח מהאזור האישי, נסגר ונפתח שוב באותו מקום.", "evidence": ["test/research-add-receipt-337.browser.mjs · [${name}] the item window, ${kind}: refused, closed and opened, sent again by one press, delayed, confirmed, reloaded"]},
    "seo": {"state": "proven", "note": "האזור סגור לחיפוש.", "evidence": ["scripts/test-2029-route-seo-behavior.mjs · 2029 route SEO behaviour: PASS"]}
   } },
-  { "id": "admin", "label": "מסוף הניהול", "routes": ["/2029/control", "/admin"], "cells": {
+  { "id": "admin", "label": "מסוף הניהול", "routes": ["/2029/control", "/admin"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "present-unproven", "note": "לצד החלקים המשותפים יש 30 כפתורים מקומיים, 4 הודעות תקלה מקומיות ו־2 חלונות מקומיים. המראה עצמו לא נבדק."},
    "background": {"state": "proven", "note": "חדר הפיקוד נבדק ברוחבים ובתאורות פעם בשבוע.", "evidence": ["test/admin-command-room-337.browser.mjs · the command room at ${width}, ${palette}"]},
    "images": {"state": "not-applicable", "note": "בכלי הניהול אין תמונות תוכן."},
@@ -661,7 +662,7 @@
    "exact-return": {"state": "present-unproven", "note": "יש שני עמודי ניהול. אין בדיקה של חזרה ביניהם."},
    "seo": {"state": "proven", "note": "שתי הכתובות סגורות לחיפוש.", "evidence": ["scripts/test-2029-route-seo-behavior.mjs · 2029 route SEO behaviour: PASS"]}
   } },
-  { "id": "life-journey", "label": "מסע החיים (סגור)", "routes": ["/2029/journey"], "cells": {
+  { "id": "life-journey", "label": "מסע החיים (סגור)", "routes": ["/2029/journey"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "present-unproven", "note": "לצד החלקים המשותפים יש 21 כפתורים מקומיים ו־12 הודעות תקלה מקומיות. המראה עצמו לא נבדק."},
    "background": {"state": "present-unproven", "note": "יש לחדר אור משלו. הוא לא נבדק."},
    "images": {"state": "present-unproven", "note": "תמונות פרטיות של האדם. אין בדיקה."},
@@ -683,7 +684,7 @@
    "exact-return": {"state": "present-unproven", "note": "יש חזרה למקום שממנו הגיעו. לא נבדקה."},
    "seo": {"state": "proven", "note": "העמוד סגור לחיפוש.", "evidence": ["scripts/test-2029-route-seo-behavior.mjs · 2029 route SEO behaviour: PASS"]}
   } },
-  { "id": "researcher-page", "label": "חומר חוקר (למנהל)", "routes": ["/researcher/:slug"], "cells": {
+  { "id": "researcher-page", "label": "חומר חוקר (למנהל)", "routes": ["/researcher/:slug"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "present-unproven", "note": "לצד החלקים המשותפים יש 3 כפתורים מקומיים. המראה עצמו לא נבדק."},
    "background": {"state": "present-unproven", "note": "אותו רקע של העולם. אין לו בדיקה."},
    "images": {"state": "not-applicable", "note": "העמוד מציג טקסט ומספרים בלבד."},
@@ -705,7 +706,7 @@
    "exact-return": {"state": "present-unproven", "note": "החזרה מהעולם נשמרת בהקשר המחקר. לא נבדקה."},
    "seo": {"state": "proven", "note": "העמוד סגור לחיפוש.", "evidence": ["scripts/test-2029-route-seo-behavior.mjs · 2029 route SEO behaviour: PASS"]}
   } },
-  { "id": "stats", "label": "סטטיסטיקה", "routes": ["/stats"], "cells": {
+  { "id": "stats", "label": "סטטיסטיקה", "routes": ["/stats"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "present-unproven", "note": "לצד החלקים המשותפים יש כפתור מקומי אחד. המראה עצמו לא נבדק."},
    "background": {"state": "present-unproven", "note": "צבע הרקע נבדק בפתיחת החדר, בחושך ובקלף. התמונה והאור שמעליו לא נבדקו."},
    "images": {"state": "not-applicable", "note": "העמוד מציג מספרים ומדים בלבד."},
@@ -727,7 +728,7 @@
    "exact-return": {"state": "present-unproven", "note": "שמירת המקום כשנתון מאחר נבדקה על עמוד דמה קטן ולא על העמוד עצמו."},
    "seo": {"state": "present-unproven", "note": "העמוד סגור לחיפוש, אף שהוא תוכן ציבורי. הנימוק הוא נתוני שרת חסרים."}
   } },
-  { "id": "contact-privacy", "label": "יצירת קשר, פרטיות, עדכונים והסרה", "routes": ["/contact", "/privacy", "/updates", "/unsubscribe"], "cells": {
+  { "id": "contact-privacy", "label": "יצירת קשר, פרטיות, עדכונים והסרה", "routes": ["/contact", "/privacy", "/updates", "/unsubscribe"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "present-unproven", "note": "לצד החלקים המשותפים יש 3 כפתורים מקומיים. המראה עצמו לא נבדק."},
    "background": {"state": "present-unproven", "note": "צבע הרקע נבדק בפתיחת החדר, בחושך ובקלף. התמונה והאור שמעליו לא נבדקו."},
    "images": {"state": "not-applicable", "note": "בעמודי שירות אין תמונות."},
@@ -749,7 +750,7 @@
    "exact-return": {"state": "present-unproven", "note": "אין בדיקה של חזרה לעמודים האלה."},
    "seo": {"state": "proven", "note": "יצירת קשר סגורה לחיפוש, לפי ההחלטה, וזה נבדק. פרטיות, עדכונים והסרה רשומות בנתב דרך תבנית, ובדיקת החלטות החיפוש אינה קוראת אותן.", "evidence": ["scripts/test-2029-route-seo-behavior.mjs · 2029 route SEO behaviour: PASS"]}
   } },
-  { "id": "map", "label": "מפת האתר", "routes": ["/map"], "cells": {
+  { "id": "map", "label": "מפת האתר", "routes": ["/map"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "present-unproven", "note": "לצד החלקים המשותפים יש כפתור מקומי אחד. המראה עצמו לא נבדק."},
    "background": {"state": "present-unproven", "note": "צבע הרקע נבדק בפתיחת החדר, בחושך ובקלף. התמונה והאור שמעליו לא נבדקו."},
    "images": {"state": "not-applicable", "note": "המפה היא רשימת קישורים בלבד."},
@@ -771,7 +772,7 @@
    "exact-return": {"state": "present-unproven", "note": "אין בדיקה של חזרה למפה."},
    "seo": {"state": "present-unproven", "note": "הכתובת רשומה בנתב דרך תבנית, ובדיקת החלטות החיפוש אינה קוראת כתובות כאלה. ההחלטה, הכותרת והכתובת הראשית של המפה אינן נבדקות."}
   } },
-  { "id": "not-found", "label": "העמוד לא נמצא", "routes": ["*"], "cells": {
+  { "id": "not-found", "label": "העמוד לא נמצא", "routes": ["*"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "gap", "note": "העמוד מעוצב כולו בסגנון מקומי ולא בחלקים המשותפים."},
    "background": {"state": "present-unproven", "note": "הרקע של המסגרת. אין לו בדיקה."},
    "images": {"state": "not-applicable", "note": "העמוד מציג הודעה וקישור בלבד."},
@@ -793,7 +794,7 @@
    "exact-return": {"state": "present-unproven", "note": "יש רק מעבר לדף הבית, ולא חזרה למקום הקודם."},
    "seo": {"state": "proven", "note": "כתובת לא מוכרת סגורה לחיפוש ומחזירה 404.", "evidence": ["scripts/test-2029-route-seo-behavior.mjs · 2029 route SEO behaviour: PASS"]}
   } },
-  { "id": "historical-lectures", "label": "הרצאות היסטוריות", "routes": ["/הוכחות-לאמיתות-התורה-משמים", "/משיח-בשנת-התשעו", "/משיח-בשנת-התשעו/מתי-שנת-הגאולה"], "cells": {
+  { "id": "historical-lectures", "label": "הרצאות היסטוריות", "routes": ["/הוכחות-לאמיתות-התורה-משמים", "/משיח-בשנת-התשעו", "/משיח-בשנת-התשעו/מתי-שנת-הגאולה"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "present-unproven", "note": "לצד החלקים המשותפים יש 3 כפתורים מקומיים. המראה עצמו לא נבדק."},
    "background": {"state": "present-unproven", "note": "אין לעמודים שורה בבדיקת הפתיחה."},
    "images": {"state": "proven", "note": "סדר הסרטונים והגוף המקורי נשמרים במדויק.", "evidence": ["test/public-continuity-closure-2029.test.mjs · three exact public historical pages retain original body bytes, dates, parent dependencies and source video order"]},
@@ -815,7 +816,7 @@
    "exact-return": {"state": "present-unproven", "note": "אין בדיקה של חזרה לעמודים האלה."},
    "seo": {"state": "proven", "note": "לכל הרצאה הכתובת המקורית שלה ככתובת הראשית.", "evidence": ["test/public-continuity-closure-2029.test.mjs · original historical documents have exact self canonicals without querying a guessed Post identity"]}
   } },
-  { "id": "preview-only", "label": "משטחי בדיקה שאינם באתר הציבורי", "routes": ["/entity-hub-preview/:type/:key", "/2029/preview", "/2029/preview/follow-center", "/2029/home-preview", "/2029/kingdom"], "cells": {
+  { "id": "preview-only", "label": "משטחי בדיקה שאינם באתר הציבורי", "routes": ["/entity-hub-preview/:type/:key", "/2029/preview", "/2029/preview/follow-center", "/2029/home-preview", "/2029/kingdom"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "not-applicable", "note": "אלה עמודי ניסוי. הם אינם חלק מהאתר הציבורי."},
    "background": {"state": "not-applicable", "note": "אלה עמודי ניסוי. הם אינם חלק מהאתר הציבורי."},
    "images": {"state": "not-applicable", "note": "אלה עמודי ניסוי. הם אינם חלק מהאתר הציבורי."},
@@ -837,7 +838,7 @@
    "exact-return": {"state": "proven", "note": "מעבר למספר וחזרה מדויקת נבדקים כאן, בטלפון ובמחשב.", "evidence": [".github/workflows/release-visual-gate.yml · Golden 1237 uses the canonical mobile Bottom Sheet for focus → number preview → exact back at 390px", ".github/workflows/release-visual-gate.yml · Golden 1237 uses the canonical desktop left Sidecar for focus → number preview → exact back at 1440px"]},
    "seo": {"state": "proven", "note": "הכתובות סגורות לחיפוש.", "evidence": ["scripts/test-2029-route-seo-behavior.mjs · 2029 route SEO behaviour: PASS"]}
   } },
-  { "id": "campaign-pages", "label": "דפי כניסה ממבצעים", "routes": ["/early-access", "/melech-hamisparim/718"], "cells": {
+  { "id": "campaign-pages", "label": "דפי כניסה ממבצעים", "routes": ["/early-access", "/melech-hamisparim/718"], "review": {"state": "waiting"}, "cells": {
    "design": {"state": "present-unproven", "note": "לשני הדפים מסמך ועיצוב משלהם בתוך המסגרת. אין השוואה מול תמונת מקור."},
    "background": {"state": "present-unproven", "note": "רקע מקומי של הדף, לא רקע הארמון."},
    "images": {"state": "present-unproven", "note": "הסרטון נטען ממקור חיצוני. אין בדיקה שהוא זמין."},
@@ -981,7 +982,7 @@
   {"id": "LN-community-02", "name": "איפה עוד בקהילה דיברו על המספר", "state": "gone", "from": "legacy", "package": 18, "accept": "תגובה ציבורית שמתייגת 358 בפוסט אחר מופיעה בדף 358 עם קישור למקומה; תגובה מוסתרת אינה מופיעה."},
   {"id": "LN-community-03", "name": "״N אנשים בודקים את המספר״", "state": "gone", "from": "legacy", "package": 20, "accept": "מספר מעל הסף מציג מילה אחת; מספר מתחתיו אינו מציג דבר; אין בשום מקום מספר אנשים."},
   {"id": "LN-community-04", "name": "״דווח רמז למספר״ בלחיצה", "state": "locked", "from": "legacy", "package": 18, "accept": "חבר שולח רמז עם תמונה בשתי לחיצות מהדף; אורח מתחבר וחוזר לטיוטה שלו.", "keep": ["src/components/ReportHint.jsx"]},
-  {"id": "LN-community-05", "name": "תגובת אורח בלי חשבון", "state": "paused", "from": "legacy", "package": 18, "accept": "אורח קורא; לחיצה על כתיבה אינה מאבדת טקסט שהוקלד. ההחלטה ac32b5e3, שלפיה היכולת אינה חוזרת, אינה רשומה בתוכנית הראשית. נסגר כשההחלטה נרשמת שם, או בהחלטת שימור חדשה."},
+  {"id": "LN-community-05", "name": "תגובת אורח בלי חשבון", "state": "paused", "from": "legacy", "package": 18, "accept": "אורח קורא; לחיצה על כתיבה אינה מאבדת טקסט שהוקלד. כתיבה בלי חשבון אינה מוצעת היום, ואין על כך החלטה רשומה של צוריאל. נסגר בהחלטה כזאת, או בשימור"},
   {"id": "LN-community-06", "name": "הערה ומשמעות שנוספו למספר", "state": "weaker", "from": "legacy", "package": 18, "accept": "מספר שיש לו הערה פעילה מציג אותה עם תאריך ובלי ייחוס אישי.", "keep": ["/number/:value"]},
   {"id": "LN-follow-01", "name": "מעקב אחרי מספר מתוך הדף", "state": "gone", "from": "legacy", "package": 18, "accept": "אורח מסמן ״לעקוב אחרי 358״ בדף, מרענן, והסימון נשאר; בבית המספר מופיע תחת ״המעקבים שלך״; אין יותר פקד מעקב שנמחק ברענון.", "first": true},
   {"id": "LN-follow-02", "name": "קשירת המעקב לחשבון והתראה", "state": "paused", "from": "legacy", "package": 18, "accept": "המעקב עובר לחשבון בכניסה (LR-follow-07). הודעה יוצאת דורשת הסכמה נפרדת, וממתינה לחזרת הדואר."},
@@ -1120,15 +1121,15 @@
   {"id": "LR-gallery-01", "name": "גלריה פתוחה", "state": "live", "from": "legacy", "package": 19, "accept": "אורח פותח גלריה, מסנן ומשתף תמונה.", "keep": ["src/pages/Gallery2029Page.jsx"]},
   {"id": "LR-gallery-02", "name": "ארכיון חזותי עם מספרים בוערים", "state": "live", "from": "legacy", "package": 19, "accept": "אורח מסנן לפי מספר ומקבל רק תמונות שלו, וחזרה שומרת את הסינון.", "keep": ["src/components/research/RealityTreasury2029.jsx"]},
   {"id": "LR-gallery-03", "name": "מוזיאון מתחלף", "state": "live", "from": "legacy", "package": 19, "accept": "תמונה מובילה מוצגת עם כיתוב, והתנועה נעצרת בהפחתת תנועה.", "keep": ["src/components/experience2029/HomeLiving2029.jsx"]},
-  {"id": "LR-numbers-01", "name": "עץ המספרים", "state": "paused", "from": "legacy", "package": 11, "accept": "הכתובת הישנה מגיעה לשער המספר. ההחלטה 61d6d0df, שלפיה היכולת אינה חוזרת, אינה רשומה בתוכנית הראשית. נסגר כשההחלטה נרשמת שם, או בהחלטת שימור חדשה."},
+  {"id": "LR-numbers-01", "name": "עץ המספרים", "state": "paused", "from": "legacy", "package": 11, "accept": "הכתובת הישנה מגיעה לשער המספר. על עץ המספרים עצמו אין החלטה רשומה של צוריאל. נסגר בהחלטה כזאת, או בשימור"},
   {"id": "LR-numbers-02", "name": "שער המספר", "state": "weaker", "from": "legacy", "package": 11, "accept": "בשער המספר יש שדה, הפתעה ולפחות שלוש מילים להתחלה.", "keep": ["/number"]},
   {"id": "LR-names-01", "name": "מה השם שלך מסתיר?", "state": "locked", "from": "legacy", "package": 11, "accept": "פתיחת הכתובת הישנה מציגה מיד שדה לשם, בלי הודעת סגירה באמצע.", "first": true, "keep": ["src/components/NameMultiSearch.jsx"]},
   {"id": "LR-names-02", "name": "מעבדת השם", "state": "locked", "from": "legacy", "package": "G5", "accept": "בחדר השמות מקלידים שם ומקבלים ערכים, קריאה והמשך אחד לדף המספר.", "keep": ["src/components/NameMultiSearch.jsx"]},
   {"id": "LR-languages-01", "name": "קשרים בין שפות", "state": "locked", "from": "legacy", "package": 11, "accept": "גולש מקליד מילה לועזית ומקבל סוג קשר, מקור וערך.", "keep": ["/languages"]},
   {"id": "LR-languages-02", "name": "חיפוש פסוקים לפי ערך", "state": "weaker", "from": "legacy", "package": 19, "accept": "הקלדת מספר מהכתובת הישנה מגיעה לחלק הפסוקים בדף המספר, עם ספר, פרק ופסוק.", "keep": ["/number/:value"]},
   {"id": "LR-languages-03", "name": "הצלבת שיטות", "state": "planned", "from": "legacy", "package": 11, "accept": "לביטוי אחד מוצגים ביטויים ששווים לו ביותר משיטה אחת."},
-  {"id": "LR-3d-01", "name": "חדרים וגלקסיה בתלת ממד", "state": "closed", "from": "legacy", "decisionId": "d7eebee8", "accept": "הבמה המרחבית במחשבון מציגה את אותו חישוב כמו התצוגה השטוחה."},
-  {"id": "LR-3d-02", "name": "גימטריה מרחבית", "state": "closed", "from": "legacy", "decisionId": "d7eebee8", "accept": "הכתובת הישנה מובילה למחשבון, והבמה נפתחת משם."},
+  {"id": "LR-3d-01", "name": "חדרים וגלקסיה בתלת ממד", "state": "weaker", "from": "legacy", "accept": "הבמה המרחבית במחשבון מציגה את אותו חישוב כמו התצוגה השטוחה.", "package": 11, "keep": ["src/components/gematria2029/SpatialMethodStage2029.jsx"]},
+  {"id": "LR-3d-02", "name": "גימטריה מרחבית", "state": "weaker", "from": "legacy", "accept": "הכתובת הישנה מובילה למחשבון, והבמה נפתחת משם.", "package": 11, "keep": ["src/components/gematria2029/SpatialMethodStage2029.jsx"]},
   {"id": "LR-streaks-01", "name": "בונוס כניסה יומי ורצף", "state": "locked", "from": "legacy", "package": "G5", "accept": "חבר שנכנס בשני ימים רצופים רואה באזור האישי רצף 2. אם המנגנון סגור, הרצף אינו מוצג.", "keep": ["/2029/me/:module"]},
   {"id": "LR-streaks-02", "name": "מפת חום קלנדרית", "state": "gone", "from": "legacy", "accept": "החלטת שימור רשומה: להחזיר, לדחות או לוותר. במסך הניהול הישן הייתה מפה שנתית של רמזי מציאות, וההחלטה d7eebee8 אינה החלטה לוותר עליה.", "package": 21},
   {"id": "LR-streaks-03", "name": "אתגרי צופן פתוחים", "state": "planned", "from": "legacy", "package": 18, "accept": "לא מוצג אתגר באתר עד החלטה חדשה."},
@@ -1467,7 +1468,7 @@
   {"id": "J-navigation-16", "name": "ניווט עליון קבוע, מיושר, וגלילה אחת", "state": "planned", "package": 16, "plan": "decisions-to-live"},
   {"id": "J-navigation-17", "name": "כתובות בלי 2029", "state": "live", "package": 6, "plan": "foundations-20261226", "keep": ["src/App2029.jsx"]},
   {"id": "J-navigation-18", "name": "הסרגל החכם", "state": "partial", "package": 10, "plan": "save-offer-20261223", "keep": ["src/components/experience2029/RoyalShellBar2029.jsx"]},
-  {"id": "J-navigation-19", "name": "רצועת הודעות ושער גילוי אקראי", "state": "paused", "package": 6, "accept": "ההחלטה 877f7d34, שלפיה היכולת אינה חוזרת, אינה רשומה בתוכנית הראשית. נסגר כשההחלטה נרשמת שם, או בהחלטת שימור חדשה."},
+  {"id": "J-navigation-19", "name": "רצועת הודעות ושער גילוי אקראי", "state": "planned", "package": 6, "accept": "הודעה קצרה מוצגת עד עשרים וארבע שעות ואז יורדת מעצמה, בלי רצועה קבועה נוספת ובלי לשכפל את הטיקר. לחיצה יזומה פותחת גילוי אקראי. כיוון עתידי לפי יומן 877f7d34, לא פתיחה"},
   {"id": "J-design-01", "name": "ארמון פתוח, לא קופסאות", "state": "live", "package": 16, "plan": "owner-decisions-20261223", "keep": ["SOD1820_DESIGN_CONTRACT_V2.md"]},
   {"id": "J-design-02", "name": "תפקידי צבע קבועים", "state": "partial", "package": 16, "plan": "foundations-20261226", "keep": ["src/lib/palette2029.js"]},
   {"id": "J-design-03", "name": "הגנה על עיצובים שאושרו", "state": "live", "package": 16, "plan": "foundations-20261226", "keep": ["test/button-family-guard-2029.test.mjs"]},
@@ -1480,7 +1481,7 @@
   {"id": "J-design-13", "name": "זהות תנועה וצליל", "state": "planned", "package": "G7", "accept": "צליל נשמע רק אחרי הפעלה של המשתמש."},
   {"id": "J-design-14", "name": "שמות מוצרים ושיטות נשמרים", "state": "live", "package": 11, "accept": "שם מוצר או שיטה אינו משתנה בלי החלטה רשומה.", "keep": ["src/lib/gematria.js"]},
   {"id": "J-design-15", "name": "שפת הגילוי והגאולה, בקול המערכת", "state": "partial", "package": 20, "plan": "cross-audit-20261229", "keep": ["src/lib/publicIdentity.js"]},
-  {"id": "J-design-16", "name": "גלגל האותיות כשפת השיטות נדחה", "state": "paused", "package": 16, "accept": "ההחלטה 67ad9a7e, שלפיה היכולת אינה חוזרת, אינה רשומה בתוכנית הראשית. נסגר כשההחלטה נרשמת שם, או בהחלטת שימור חדשה."},
+  {"id": "J-design-16", "name": "גלגל האותיות כשפת השיטות נדחה", "state": "paused", "package": 16, "accept": "מושהה בדברי צוריאל, יומן 67ad9a7e. הפריוויו והקבצים נשמרים. חוזר רק בבקשה חדשה שלו"},
   {"id": "J-design-17", "name": "המגילה המלכותית לפוסטים", "state": "branch", "package": 19, "plan": "decisions-to-live"},
   {"id": "J-posts-media-01", "name": "יחידות חיות בפוסט", "state": "live", "package": 19, "accept": "יחידה חדשה למעלה, יחידת האם נשמרת, וקישור ליחידה פותח אותה.", "keep": ["src/lib/research/postUnitStore2029.js"]},
   {"id": "J-posts-media-03", "name": "תקן פוסט 2029", "state": "partial", "package": 19, "accept": "המקור במרכז, והעומק נפתח בלחיצה.", "keep": ["src/pages/Post2029Page.jsx"]},
@@ -1497,7 +1498,7 @@
   {"id": "J-gematria-number-14", "name": "מאגר גימטריות ציבורי לפי בחירת המערכת", "state": "partial", "package": 19, "plan": "owner-decisions-20261223", "keep": ["/number/:value"]},
   {"id": "J-gematria-number-15", "name": "פירוק גימטריה והעתקה", "state": "branch", "package": 15, "accept": "הפירוק נפתח אות אחר אות וניתן להעתקה."},
   {"id": "J-cipher-07", "name": "שער צופן אחד עם ענפים", "state": "partial", "package": 13, "plan": "cipher-hall", "keep": ["/code", "/codes"], "census": ["action:nav.els"]},
-  {"id": "J-cipher-08", "name": "הדרכת חובה לפני הצופן בוטלה", "state": "paused", "package": 13, "accept": "ההחלטה 48acbe9c, שלפיה היכולת אינה חוזרת, אינה רשומה בתוכנית הראשית. נסגר כשההחלטה נרשמת שם, או בהחלטת שימור חדשה."},
+  {"id": "J-cipher-08", "name": "הדרכת חובה לפני הצופן בוטלה", "state": "closed", "accept": "אפשר להתחיל בצופן בלי הדרכת חובה. ההדרכה עצמה נשארת זמינה לפי רצון", "decisionId": "48acbe9c"},
   {"id": "J-cipher-10", "name": "פרטיות הצפנים והרשאת הפרסום", "state": "partial", "package": 7, "accept": "צופן מוצג רק לפי הרשאת פרסום, בנפרד ממקום השמירה. ההפרדה פעילה במסד; נשאר לעדכן את נוסח החוזה.", "keep": ["/codes"], "census": ["cipher:G01"]},
   {"id": "J-cipher-11", "name": "הפרסום הראשון של הצופן", "state": "planned", "package": 13, "plan": "cipher-first-tasks"},
   {"id": "J-cipher-12", "name": "סביבת המחקר הישנה נשארת עד שקילות", "state": "live", "package": 4, "plan": "decisions-to-live", "keep": ["public/tzofen.html"]},
@@ -1547,7 +1548,15 @@
   {"id": "J-growth-03", "name": "ממשק גימטריה לאתרים אחרים", "state": "unknown", "package": "G7", "accept": "הכרעת בעלים לפני פיתוח."},
   {"id": "J-growth-04", "name": "משפך ״שיעור 1״ ושרשרת המחשבון לשיתוף", "state": "partial", "package": 8, "accept": "תוצאה מובילה לתוצאה, ומשם לשיעור הראשון.", "census": ["action:calculator.share"]},
   {"id": "J-growth-05", "name": "החזרת הפעילות של המערכת הישנה", "state": "partial", "package": 8, "plan": "royal-dependencies-20261223", "keep": ["/"]},
-  {"id": "J-growth-06", "name": "מכון מחקר חי: תוכנית חצי שנה", "state": "planned", "package": 21, "accept": "היעד מתורגם לשורות בתוכנית, ולא נשאר כותרת."}
+  {"id": "J-growth-06", "name": "מכון מחקר חי: תוכנית חצי שנה", "state": "planned", "package": 21, "accept": "היעד מתורגם לשורות בתוכנית, ולא נשאר כותרת."},
+  {"id": "U-unit-01", "name": "יחידת גילוי מפוסט שפורסם נקלטת כמועמדת, בלי צעד ידני", "state": "branch", "package": 19, "plan": "post-units-20261230", "accept": "שמירת פוסט יוצרת מועמד פרטי לכל יחידה ולכל מספר שבה. בלי מזהה כתוב ביחידה אין קליטה, והיא מופיעה בדוח", "from": "post-units"},
+  {"id": "U-unit-02", "name": "החישוב שביחידה נבדק במנוע לפני שהוא נהפך לממצא", "state": "branch", "package": 11, "plan": "post-units-20261230", "accept": "חישוב שאינו מתאמת עובר לתור הבדיקה הקיים ואינו נוצר ממנו ממצא", "from": "post-units"},
+  {"id": "U-unit-03", "name": "יחידה אחת, ממצא אחד: עריכה וקליטה חוזרות אינן יוצרות כפילות", "state": "branch", "package": 12, "plan": "post-units-20261230", "accept": "שמירה חוזרת משאירה שורה אחת, וממצא זהה שכבר קיים מאומץ", "from": "post-units"},
+  {"id": "U-unit-04", "name": "קרדיט רק לתורם אחד ידוע", "state": "branch", "package": 19, "plan": "post-units-20261230", "accept": "מחבר ציבורי אחד וברור מקבל קרדיט. בספק היחידה מוצגת כתוכן האתר, בלי ניחוש", "from": "post-units"},
+  {"id": "U-unit-05", "name": "אישור פרסום אחד מציג את היחידה בעולם, בדף המספר, באוצר התורם ובעדכונים", "state": "planned", "package": 19, "plan": "post-units-20261230", "accept": "אחרי אישור אחד היחידה נראית בארבעת המקומות, בלי רישום נוסף, ולפני האישור באף אחד מהם", "from": "post-units"},
+  {"id": "U-unit-06", "name": "ביטול פרסום או הסרה סוגרים את הממצא, וחזרה מחזירה אותו", "state": "branch", "package": 7, "plan": "post-units-20261230", "accept": "פוסט שירד, יחידה שהוסרה ופוסט שנמחק סוגרים. חזרה בלי שינוי מחזירה. החלטת מנהל גוברת", "from": "post-units"},
+  {"id": "U-unit-07", "name": "הקישור מהממצא חוזר ליחידה עצמה בפוסט", "state": "planned", "package": 12, "plan": "post-units-20261230", "accept": "מכל אחד מהמקומות מגיעים אל היחידה המדויקת, גם אחרי עריכה", "from": "post-units"},
+  {"id": "U-unit-08", "name": "הטיקר וציר ההתגלות נשארים בכללי הבחירה שלהם", "state": "planned", "package": 18, "plan": "post-units-20261230", "accept": "קליטה ואישור פרסום של יחידה אינם מוסיפים דבר לטיקר ולציר", "from": "post-units"}
  ],
  "scenarios": [
   {"id": "S1", "label": "גילוי ראשון של אורח", "steps": ["כניסה לבית", "גילוי אחד במסך הראשון", "פתיחה בלחיצה", "קריאה וקרדיט", "המשך לגילוי שני"], "uses": ["palace.first-discovery", "palace.next-discovery"], "today": "טרם נבדק מקצה לקצה."},
@@ -1560,7 +1569,8 @@
   {"id": "S8", "label": "מחקר פרטי", "steps": ["הפעלת המתג", "חיפוש", "רענון", "אין הופעה במגמות, בקיר ובהיסטוריה הציבורית"], "uses": ["palace.private-research"], "today": "חלקו נבדק במסד בדיקה. יסוד י13 פתוח."},
   {"id": "S9", "label": "תורם חדש כמו כל תורם", "steps": ["קליטת ממצא", "אימות מקור ושיטה", "אישור פרסום", "הופעה אחת עם קרדיט", "אותו סדר ואותו רכיב כמו אצל כולם"], "uses": ["palace.one-tree"], "today": "טרם נבדק מקצה לקצה."},
   {"id": "S10", "label": "מנהל: מהתור ועד האתר", "steps": ["כניסת מנהל", "תור", "אישור", "הופעה באתר", "הסתרה"], "uses": ["auth.admin.login", "admin.moderation-queue", "posts.admin.hide"], "today": "ההרשאה נבדקת. הדרך דרך המסך טרם נבדקה."},
-  {"id": "S11", "label": "שני ספרים, כל אחד נפתח ונסגר לבדו", "steps": ["שניהם פתוחים", "רק אהבת תורה", "רק דעת תבונות", "שניהם סגורים", "דגל פתוח בלי אישור רשום נשאר סגור", "ארבעת הצירופים של אישור ודגל", "סגירה בזמן קריאה", "תוכן של ספר סגור אינו מגיע לחיפוש, למטא־דאטה ולקריאות המקור"], "uses": [], "today": "טרם נבדק.", "untested": {"package": 7, "why": "הבדיקות נמצאות בענף הספרים"}}
+  {"id": "S11", "label": "שני ספרים, כל אחד נפתח ונסגר לבדו", "steps": ["שניהם פתוחים", "רק אהבת תורה", "רק דעת תבונות", "שניהם סגורים", "דגל פתוח בלי אישור רשום נשאר סגור", "ארבעת הצירופים של אישור ודגל", "סגירה בזמן קריאה", "תוכן של ספר סגור אינו מגיע לחיפוש, למטא־דאטה ולקריאות המקור"], "uses": [], "today": "טרם נבדק.", "untested": {"package": 7, "why": "הבדיקות נמצאות בענף הספרים"}},
+  {"id": "S12", "label": "יחידה מפוסט מגיעה אל העץ", "steps": ["פוסט עם יחידה שיש בה מספר נשמר", "היחידה ממתינה לאישור ואינה נראית לאורח", "אישור פרסום אחד", "היחידה נראית בעולם, בדף המספר, באוצר התורם ובעדכונים", "לחיצה מכל אחד מהם פותחת את היחידה עצמה בפוסט", "עריכת החישוב סוגרת אותה עד אישור חדש", "הורדת הפוסט סוגרת אותה, והחזרתו מחזירה אותה"], "uses": [], "untested": {"why": "חבילת המסד עדיין הצעה, והקוראים בצד הלקוח טרם חוברו", "package": 19}, "today": "יחידה מופיעה מחוץ לפוסט רק אחרי רישום ידני בקוד"}
  ],
  "measures": [
   {"id": "first", "label": "גילוי ראשון", "counts": "כניסות שבהן נרשמה פעולה ראשונה מפורשת", "outOf": "כניסות של אנשים", "source": "entry_2029.first_action", "status": "המונה קיים רק ב־2029. אין השוואה ללגאסי."},
