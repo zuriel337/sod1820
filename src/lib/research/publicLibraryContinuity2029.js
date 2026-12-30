@@ -224,16 +224,18 @@ export async function fetchPublicLibrary2029(options = {}) {
 export async function fetchPublicLibraryItem2029(kind, slug, options = {}) {
   const spec = publicLibraryQuery2029({ kind, slug });
   if (!spec) return null;
+  // A book opens and closes by its own flag (bookOpen2029.js), asked together with its row. A closed one keeps its identity and preparation card;
+  // entering it must not load a source reader or a PDF in the background. A caller that brings its own rows brings its own flags.
+  const opened = kind === "books" ? import("../bookOpen2029.js").then(({ bookFlagQuery, bookIsOpen2029 }) =>
+    bookIsOpen2029(slugValue(slug), options.readFlags || (options.readRows ? key => options.readRows(bookFlagQuery(key), { signal: options.signal }) : undefined))) : null;
+  opened?.catch(() => {});   // a code file that did not arrive fails this read below, and nowhere else
   const rows = await rowsFor(spec, options);
   // An ambiguous identity is not resolved by choosing the first response row.
   if (rows.length !== 1) return null;
   const item = kind === "books" ? projectPublicBook2029(rows[0]) : projectPublicCipher2029(rows[0], { detail: true });
   if (item?.slug !== slugValue(slug)) return null;
-  // A book opens and closes by its own flag (bookOpen2029.js). A closed one keeps its identity and preparation card;
-  // entering it must not load a source reader or a PDF in the background. A caller that brings its own rows brings its own flags.
-  if (kind === "books") {
-    const { bookFlagQuery, bookIsOpen2029 } = await import("../bookOpen2029.js"), { readRows } = options;
-    const open = await bookIsOpen2029(item.slug, options.readFlags || (readRows ? key => readRows(bookFlagQuery(key), { signal: options.signal }) : undefined));
+  if (opened) {
+    const open = await opened;
     canceled(options.signal);
     if (!open) return { ...item, readerState:"preparation_closed", manifest:null };
   }

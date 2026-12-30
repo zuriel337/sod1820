@@ -94,7 +94,7 @@ for (const route of ["/books", "/book/existing", "/books/existing"]) {
 }
 assert.equal(publicReadingFeatureLock("lock_books").enabled, false, "approved public library entry remains open; individual readers require their separate source admission");
 const publicLibrary = read("src/lib/research/publicLibraryContinuity2029.js");
-assert.match(publicLibrary, /if \(kind === "books"\) \{[\s\S]{0,420}await bookIsOpen2029\(item\.slug,[\s\S]{0,220}if \(!open\) return \{ \.\.\.item, readerState:"preparation_closed", manifest:null \};\s*\}\s*if \(kind === "books" && item\.readerState === "source_bound"\)/, "a book that its own flag keeps closed must remain closed before PDF loading");
+assert.match(publicLibrary, /const opened = kind === "books" \? import\("\.\.\/bookOpen2029\.js"\)[\s\S]{0,140}bookIsOpen2029\(slugValue\(slug\),[\s\S]{0,1200}if \(opened\) \{\s*const open = await opened;\s*canceled\(options\.signal\);\s*if \(!open\) return \{ \.\.\.item, readerState:"preparation_closed", manifest:null \};\s*\}\s*if \(kind === "books" && item\.readerState === "source_bound"\)/, "a book that its own flag keeps closed must remain closed before PDF loading");
 assert.doesNotMatch(publicLibrary, /ahavat-torah/, "no book is opened by its name");
 assert.match(publicLibrary, /publicBookSourceAvailable2029/, "reading an open book still requires the current public source check");
 const featureState = read("src/lib/featureState.js");
