@@ -6,6 +6,7 @@ import Steps2029 from "../components/heichal/Steps2029.jsx";
 import HallRow2029 from "../components/heichal/HallRow2029.jsx";
 import { AHAVAT_BOOK_METADATA, AHAVAT_BOOK_PATH, AHAVAT_MUSEUM_PATH, AHAVAT_PART_GROUPS, AHAVAT_PARTS, ahavatPart, ahavatPartHref, ahavatPartTitle } from "../data/ahavatParts2029.js";
 import { ALL_PRODUCT_REGISTRATIONS, bookProductId } from "../data/bookRegistrations2029.js";
+import { useContentsPlace } from "../lib/bookContents.js";
 import { readBookPlace } from "../lib/bookReadingPlace2029.js";
 import { royalRoomVars, use2029Palette } from "../lib/palette2029.js";
 import { applySeo } from "../lib/seo.js";
@@ -25,6 +26,7 @@ const Row = part => <li key={part.id}><Link to={ahavatPartHref(part.id)}><b>{par
 export default function AhavatEntrance2029Page() { return <BookGate2029 slug="ahavat-torah"><Entrance /></BookGate2029>; }
 function Entrance() {
   const go = useNavigate(), product = useProducts2029(ALL_PRODUCT_REGISTRATIONS, { books: true }).products.find(item => item.id === bookProductId("ahavat-torah")), [last] = useState(() => ahavatPart(readBookPlace("ahavat-torah")));
+  useContentsPlace();
   useEffect(() => { applySeo({ ...AHAVAT_BOOK_METADATA, type: "book" }); }, []);
   return <Sod2029Shell wide surface="books" introVariant="none" title="אהבת תורה"><div className="arb29 arr29" dir="rtl" style={royalRoomVars(use2029Palette())}>
     <RoyalGate2029 picture="book" at={4} alt="ספר אהבת תורה בכריכת ספיר וזהב, על כן אבן" beside={<HallRow2029 url={`${SHARE_SITE}${AHAVAT_BOOK_PATH}`} title={AHAVAT_BOOK_METADATA.title} image={AHAVAT_BOOK_METADATA.image} entityId="book:ahavat-torah" surface="book-entrance" shareLabel="הספר" />}>

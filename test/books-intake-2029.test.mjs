@@ -9,7 +9,7 @@ import { BOOK_REGISTRATIONS } from "../src/data/bookRegistrations2029.js";
 import { BOOK_ACCEPTANCE, FLAGSHIP_BOOK } from "../src/data/bookAcceptance2029.js";
 import { LIBRARY_METADATA, LIBRARY_NEW_SHELF, LIBRARY_SHELVES, shelvesFor } from "../src/data/royalLibrary2029.js";
 import { royalBookDocument2029 } from "../src/lib/royalBookDocument2029.js";
-import { keepBookPage, readBookPage } from "../src/lib/bookReadingPlace2029.js";
+import { keepBookPage, keepBookPlace, readBookPage, readBookPlace } from "../src/lib/bookReadingPlace2029.js";
 
 const root = new URL("..", import.meta.url), read = file => readFileSync(new URL(file, root), "utf8"), BOOKS = getAllBookReaderManifests(), SHELVES = LIBRARY_SHELVES.map(shelf => shelf.id), of = slug => BOOKS.find(book => book.slug === slug);
 
@@ -40,7 +40,7 @@ test("the shelf is read from the records, each book once, and a book without a s
 
 test("one rule for the door of a book, in the library, in the Hall and in the server's document", async () => {
   assert.equal(bookDoor("x", true), "/book/x"); assert.equal(bookDoor("x", false), "/books?shelf=x");
-  assert.ok(isBookEntrance("?walk=4&utm_source=a") && !isBookEntrance("?page=6") && !isBookEntrance("", "#ds01") && !isBookEntrance("?view=desk"));
+  assert.ok(isBookEntrance("?walk=4&utm_source=a") && !isBookEntrance("?page=6") && isBookEntrance("", "#contents") && !isBookEntrance("", "#ds01") && !isBookEntrance("?view=desk"));
   const hrefs = (await royalBookDocument2029("/books")).words.sections[0].items.map(item => item.href);
   assert.deepEqual(hrefs, BOOKS.map(book => bookDoor(book.slug, Boolean(BOOK_ACCEPTANCE[book.slug]?.open))));
   const library = read("src/pages/RoyalLibrary2029Page.jsx"), hall = read("src/components/heichal/royal20/Sources.jsx"), router = read("src/pages/RoyalBooks2029Page.jsx");
@@ -102,4 +102,18 @@ test("a long name of a book breaks into lines, whatever order the style files ar
   const entrance = read("src/components/books2029/royal/bookEntrance.css");
   assert.match(entrance, /\.arb29 \.bke \.arb29-title\{white-space:normal/, "stronger than the one-line title of the rooms (.arb29 .arb29-title)");
   assert.equal(entrance.match(/\.arb29 \.bke \.arb29-title\{/g).length, 2);
+});
+
+test("the link to the contents opens the entrance of the book at its contents, in both entrances", () => {
+  for (const file of ["src/pages/AhavatEntrance2029Page.jsx", "src/pages/BookEntrancePage.jsx"]) { assert.match(read(file), /^ {2}useContentsPlace\(\);$/m, file); assert.match(read(file), /id="contents"/, file); }
+  assert.match(read("src/pages/AhavatPart2029Page.jsx"), /AHAVAT_BOOK_PATH\}#contents/);
+});
+
+test("a browser that refuses its storage still reads the book", () => {
+  const own = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, get() { throw new DOMException("off", "SecurityError"); } });
+  try {
+    assert.equal(readBookPlace("ahavat-torah"), null); assert.equal(readBookPage("sefer-yetzirah", 220), null);
+    assert.doesNotThrow(() => { keepBookPlace("ahavat-torah", "noach"); keepBookPage("sefer-yetzirah", 31); });
+  } finally { if (own) Object.defineProperty(globalThis, "localStorage", own); else delete globalThis.localStorage; }
 });
