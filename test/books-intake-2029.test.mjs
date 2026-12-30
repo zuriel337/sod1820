@@ -67,7 +67,8 @@ test("a place inside a book says the scan and the print apart, as they were read
   assert.deepEqual([5, 21, 41, 47, 61, 81, 89].map(page => print("sefer-raziel-hamalach", page)), ["ג", "יא", "כא", "כד", "לא", "מא", "מה"].map(x => `דף ${x.length > 1 ? `${x.slice(0, -1)}״${x.slice(-1)}` : `${x}׳`} ע״א`));
   // Four printed pages are not in this scan, so the numbering jumps twice.
   assert.deepEqual([9, 63, 64, 65, 66, 84].map(page => print("maamar-esther", page)), ["עמוד 1", "עמוד 55", "עמוד 58", "עמוד 59", "עמוד 62", "עמוד 80"]);
-  assert.equal(print("sefer-yetzirah", 203), null, "a numbering that was not looked at is not guessed");
+  // The numbering starts again at the title page of the commentary of the Gra.
+  assert.deepEqual([4, 5, 31, 152, 153, 203, 216, 217].map(page => print("sefer-yetzirah", page)), [null, "עמוד 1 במניין ראשון", "עמוד 27 במניין ראשון", "עמוד 148 במניין ראשון", "עמוד 1 במניין שני", "עמוד 51 במניין שני", "עמוד 64 במניין שני", null]);
   assert.equal(printedPage({ intake: { printed: [] } }, 203), null, "a numbering that was not looked at is not guessed");
   assert.deepEqual(bookPlace("ahavat-torah", 40, 42), { slug: "ahavat-torah", source: "book:hebrewbooks:5635", title: "אהבת תורה", edition: of("ahavat-torah").intake.edition.line, page: 40, to: 42, locator: "p40-42", chapter: "letters", printed: "עמוד 35 בחלק א׳", label: "אהבת תורה, עמודים 40–42 בסריקה (עמוד 35 בחלק א׳ בדפוס)", href: "/book/ahavat-torah?page=40" });
   assert.equal(bookPlace("no-such-book", 1), null); assert.equal(bookPlace("sefer-habahir", 999).page, 48);

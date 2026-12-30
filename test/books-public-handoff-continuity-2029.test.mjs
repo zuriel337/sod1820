@@ -27,10 +27,10 @@ test("adopted source units stay on the public Ahavat reader and preserve the exa
 test("all eight handoff meters retain their meaning and exact documented values", () => {
   const bundle = JSON.parse(readFileSync(new URL("../public/book-data/books.preparation.json", import.meta.url)));
   assert.deepEqual(Object.fromEntries(Object.entries(bundle.books).map(([slug, value]) => [slug, bookPreparation(value).percent])), {
-    "ahavat-torah":100,"daat-tevunot":100,"sefer-yetzirah":54,"sefer-raziel-hamalach":40,"sefer-hapliah":45,"sefer-habahir":56,"maamar-esther":60,"bentov-brief-tour-higher-consciousness":40,
+    "ahavat-torah":100,"daat-tevunot":100,"sefer-yetzirah":100,"sefer-raziel-hamalach":40,"sefer-hapliah":45,"sefer-habahir":56,"maamar-esther":60,"bentov-brief-tour-higher-consciousness":40,
   });
-  // Two books have all five steps recorded. The owner's acceptance and the opening are other facts (bookAcceptance2029.js): the second book was accepted and is not open.
-  assert.deepEqual(Object.keys(bundle.books).filter(slug => bookPreparation(bundle.books[slug]).ready).sort(), ["ahavat-torah", "daat-tevunot"]);
+  // Three books have all five steps recorded. The owner's acceptance and the opening are other facts (bookAcceptance2029.js): two books were accepted and are not open.
+  assert.deepEqual(Object.keys(bundle.books).filter(slug => bookPreparation(bundle.books[slug]).ready).sort(), ["ahavat-torah", "daat-tevunot", "sefer-yetzirah"]);
   assert.deepEqual(Object.keys(BOOK_ACCEPTANCE).filter(slug => BOOK_ACCEPTANCE[slug].open || BOOK_ACCEPTANCE[slug].opened), ["ahavat-torah"]);
-  assert.deepEqual(Object.keys(BOOK_ACCEPTANCE).filter(slug => BOOK_ACCEPTANCE[slug].approval).sort(), ["ahavat-torah", "daat-tevunot"]);
+  assert.deepEqual(Object.keys(BOOK_ACCEPTANCE).filter(slug => BOOK_ACCEPTANCE[slug].approval).sort(), ["ahavat-torah", "daat-tevunot", "sefer-yetzirah"]);
 });

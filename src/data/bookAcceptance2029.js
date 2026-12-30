@@ -16,5 +16,6 @@ export const BOOK_ACCEPTANCE = Object.freeze({
     approval: Object.freeze({ on: "2026-12-24", decision: "89dac722-d800-475b-89fe-131adbcd4a79", evidence: `${RECORD}#approval` }),
     opened: Object.freeze({ on: "2026-12-24", decision: "8be9ee44-9847-4006-9710-9e6704ae6e5d", evidence: `${RECORD}#opened` }) }),
   "daat-tevunot": checked("daat-tevunot", { approved: { on: "2026-12-30", decision: "96670eb1-e2f5-406f-9b1e-f4d1f094b226" } }),
+  "sefer-yetzirah": checked("sefer-yetzirah", { approved: { on: "2026-12-30", decision: "175eedf5-dbdf-439e-bfcf-66d657e9ca42" } }),
 });
 export const FLAGSHIP_BOOK = Object.keys(BOOK_ACCEPTANCE).find(slug => BOOK_ACCEPTANCE[slug].open && BOOK_ACCEPTANCE[slug].promo) || null;

@@ -86,7 +86,7 @@ const BOOK_READER_MANIFESTS = Object.freeze({
     experience: { label: "פתח את עץ דעת תבונות", href: "/2029/control?surface=daat-tevunot-tree" },
   }),
   "sefer-yetzirah": freezeManifest({
-    slug: "sefer-yetzirah", pdfSha256: "2cc0710667dde3db94745b4f652d4b2e3eb8ea9c64424ab52f1f2ce44281c13a", pdfBytes: 51714643, largestImage: 1227000,
+    slug: "sefer-yetzirah", pdfSha256: "2cc0710667dde3db94745b4f652d4b2e3eb8ea9c64424ab52f1f2ce44281c13a", pdfBytes: 51714643, largestImage: 1227000, pdfMapUrl: "/book-data/sefer-yetzirah.pdf-map.json",
     title: "ספר יצירה",
     author: "מיוחס לאברהם אבינו ע״ה",
     language: "עברית",
@@ -94,8 +94,9 @@ const BOOK_READER_MANIFESTS = Object.freeze({
     pdfUrl: `${GALLERY_ROOT}/Sefer%20Yetsirah.pdf`,
     pageTextUrl: "/book-data/sefer-yetzirah.page-text.json",
     commentaryUrl: "/book-data/sefer-yetzirah.commentary.json",
-    intake: { identity: "book:sefer-yetzirah-9perushim", shelf: ["foundation", 1], registered: true,
-      edition: { line: "ורשה, דפוס האחים לעווין־עפשטיין", scan: "הצילום מספריית האוניברסיטה ע״ש סנקנברג, פרנקפורט", record: { id: "9020718", url: "https://sammlungen.ub.uni-frankfurt.de/judaicaffm/content/titleinfo/9020718" }, status: "partial", page: 5, open: "שנת ההדפסה אינה כתובה בשער. הספרייה משערת: סביב 1884" } },
+    intake: { identity: "book:sefer-yetzirah-9perushim", shelf: ["foundation", 1], registered: true, parts: true, leaf: 0.818,
+      edition: { line: "ורשה, דפוס האחים לעווין־עפשטיין", scan: "הצילום מספריית האוניברסיטה ע״ש סנקנברג, פרנקפורט", record: { id: "9020718", url: "https://sammlungen.ub.uni-frankfurt.de/judaicaffm/content/titleinfo/9020718" }, status: "partial", page: 5, open: "שנת ההדפסה אינה כתובה בשער. הספרייה משערת: סביב 1884" },
+      printed: [{ from: 5, to: 152, first: 1, run: "מניין ראשון" }, { from: 153, to: 216, first: 1, run: "מניין שני" }] },
     introduction: "כרך משולב של ספר יצירה עם תשעה קולות פרשניים, ספר חכמוני, פירושי הגר״א ופרי יצחק, לוחות שערים ונספחים. המקור אינו טקסט יחיד רציף בלבד; בכל טווח צריך לזהות איזה חיבור ואיזה מפרש נמצאים מול העיניים.",
     readingKeys: ["עשר ספירות וכ״ב אותיות הן שני צירים משלימים", "שלוש אמות, שבע כפולות ושתים־עשרה פשוטות בונות את מפת האותיות", "יש להבחין בין נוסח הספר לבין כל אחד מן הפירושים"],
     chapters: [

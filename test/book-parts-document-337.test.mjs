@@ -24,7 +24,7 @@ async function documentOf(path, { search = "", rows = [BOOK_ROW], flags = [], br
 // The rows of the tree as they stand, only the fields that the server reads.
 const partsRow = (slug, label, path, ref) => ({ id: slug, type: "book", label, description: null, identity_key: `book:${slug}`, is_active: true, book_slug: slug, source_ref_prefixes: [ref], identity_tiers: { digital_object: { mime: "application/pdf", path, bucket: "gallery" } } });
 test("every book that is read by parts has a server document for its entrance and for each part, and is open to search only while it is open", async () => {
-  const books = getAllBookReaderManifests().filter(item => item.intake.parts); assert.ok(books.length >= 1);
+  const books = getAllBookReaderManifests().filter(item => item.intake.parts); assert.ok(books.length >= 2);
   for (const item of books) {
     const rows = [partsRow(item.slug, item.title, "x.pdf", item.intake.identity)], flags = [{ key: bookFlag(item.slug), enabled: false, mode: "all" }];
     for (const path of [`/book/${item.slug}`, ...item.chapters.map(part => `/book/${item.slug}/${part.id}`)]) {
