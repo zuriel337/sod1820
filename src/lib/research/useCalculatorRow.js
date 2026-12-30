@@ -1,3 +1,4 @@
+import { draftPrivacy } from "../privacyHold.js";
 import { recordFirstCompute, recordComputeFailed, recordComputeEmpty } from "../calculatorOutcome2029.js";
 import { startSiteActivity, recordSiteActivity } from "../siteActivity2029.js";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -30,16 +31,18 @@ export function useCalculatorRow(seed = "") {
   const requestRef = useRef(0);
   const userEdit = useRef(false);
   const recordCompute = useRef(null);
+  const [field] = useState(draftPrivacy);
   const changeDraft = (value) => {
     if (!userEdit.current) recordSiteActivity("typing", { section: "calculator_advanced" });
     userEdit.current = true;
+    field.type(value);
     recordCompute.current = startSiteActivity("compute", { section: "calculator_advanced" });
     setDraft(value);
   };
   const info = useMemo(() => classifyCalculatorInput(draft), [draft]);
 
   useEffect(() => {
-    const phrase = info.expression;
+    const phrase = info.expression, since = field.stamp;
     const id = ++requestRef.current;
     if (!phrase || !(info.hebrewApplicable || info.englishApplicable)) {
       userEdit.current = false; recordCompute.current = null;
@@ -49,7 +52,7 @@ export function useCalculatorRow(seed = "") {
     const cached = profileCache.get(phrase);
     if (cached) {
       setProfile({ loading: false, rows: cached, error: null, expression: phrase });
-      if (userEdit.current) { recordCompute.current?.(); recordFirstCompute(phrase.length); userEdit.current = false; logSearch(phrase, regularValueOfRows(cached), "gematria"); }
+      if (userEdit.current) { recordCompute.current?.(); recordFirstCompute(phrase.length); userEdit.current = false; logSearch(phrase, regularValueOfRows(cached), "gematria", { since }); }
       return undefined;
     }
     setProfile((current) => ({ ...current, loading: true, error: null }));
@@ -59,7 +62,7 @@ export function useCalculatorRow(seed = "") {
         if (rows.length) remember(profileCache, phrase, rows);
         if (id === requestRef.current) {
           setProfile({ loading: false, rows, error: null, expression: phrase });
-          if (userEdit.current && rows.length) { recordCompute.current?.(); recordFirstCompute(phrase.length); userEdit.current = false; logSearch(phrase, regularValueOfRows(rows), "gematria"); }
+          if (userEdit.current && rows.length) { recordCompute.current?.(); recordFirstCompute(phrase.length); userEdit.current = false; logSearch(phrase, regularValueOfRows(rows), "gematria", { since }); }
           else if (userEdit.current) { recordComputeEmpty(); userEdit.current = false; }
         }
       } catch (error) {

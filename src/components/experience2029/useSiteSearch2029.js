@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { draftPrivacy } from "../../lib/privacyHold.js";
 import { fetchSiteSearch2029, SITE_SEARCH_GROUPS, siteSearchEligible, siteSearchItems, siteSearchSeries, siteSearchTerm } from "../../lib/research/siteSearch2029.js";
 import { siteSearchPlaces } from "../../lib/research/siteSearchPlaces2029.js";
 import { suggestions } from "../heichal/royal20/destinations.js";
@@ -20,7 +21,9 @@ export function useSiteSearch2029(query, { filter = "all", composing = false, re
   let term = "", invalid = "";
   try { term = siteSearchTerm(query); } catch (error) { invalid = error.message; }
   const eligible = !invalid && !composing && siteSearchEligible(term);
-  useEffect(() => { if (eligible) logSearch(term, null, "site"); }, [eligible, term]);
+  const [field] = useState(draftPrivacy);
+  useEffect(() => { field.type(query); }, [field, query]); // the privacy choice of the typing, before the log below
+  useEffect(() => { if (eligible) logSearch(term, null, "site", { since: field.stamp }); }, [eligible, term, field]);
   const current = state.term === term ? state.groups : {};
   const groups = eligible ? current : {};
   // An area its live switch closed for the public is not offered as a result; the administrator still finds it. The Hall opens only by its own row.

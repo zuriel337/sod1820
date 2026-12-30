@@ -1,6 +1,6 @@
 import { buildCalculatorSavedEntity, matchingSavedCalculatorPhrase } from "../lib/research/calculatorSavedEntity2029.js";
 import { MethodSymbol } from "../components/gematria2029/RoyalMethods2029.jsx";
-import React, { createContext, lazy, Suspense, useContext, useEffect, useMemo, useRef } from "react";
+import React, { createContext, lazy, Suspense, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import CommunityCalculatorPage from "./CommunityCalculatorPage.jsx";
 import CalculatorWordsBar2029 from "../components/gematria2029/CalculatorWordsBar2029.jsx";
@@ -155,6 +155,7 @@ const recordCommunity = action => void import("../lib/siteActivity2029.js")
   .then(m => m.recordSiteActivity(action, { section: "calculator_community" })).catch(() => {});
 const recordCommunityCompute = () => recordCommunity("compute");
 // Private search wall (ZURIEL 21.11.2026): loaded on demand; admin-only, never public. Settles in the module.
+import { draftPrivacy } from "../lib/privacyHold.js";
 const logSearch = (...args) => void import("../lib/searchLog2029.js").then(m => m.logSearch2029(...args)).catch(() => {});
 
 function CalculatorExperience({ model, initialState, location }) {
@@ -193,18 +194,21 @@ function CalculatorExperience({ model, initialState, location }) {
   // Typing is its own metric: one per editing burst (like Calculator2029Page), never per keystroke;
   // the burst ends when the expression settles into a compute.
   const typingBurst = useRef(false);
+  const [[field1, field2]] = useState(() => [draftPrivacy(), draftPrivacy()]);
   useEffect(() => {
     if (state.name1 === arrivalNames.current[0] && state.name2 === arrivalNames.current[1]) return;
     if (!typingBurst.current) { typingBurst.current = true; recordCommunity("typing"); }
   }, [state.name1, state.name2]);
   useEffect(() => {
     if (!r1 || state.name1 === arrivalNames.current[0]) return undefined;
-    const t = setTimeout(() => { typingBurst.current = false; recordCommunityCompute(); logSearch(state.name1, r1.value, "gematria"); }, 650);
+    const since = field1.stamp; // of the typing, not of this moment
+    const t = setTimeout(() => { typingBurst.current = false; recordCommunityCompute(); logSearch(state.name1, r1.value, "gematria", { since }); }, 650);
     return () => clearTimeout(t);
   }, [state.name1, r1?.value]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!r2 || state.name2 === arrivalNames.current[1]) return undefined;
-    const t = setTimeout(() => { recordCommunityCompute(); logSearch(state.name2, r2.value, "gematria"); }, 650);
+    const since = field2.stamp;
+    const t = setTimeout(() => { recordCommunityCompute(); logSearch(state.name2, r2.value, "gematria", { since }); }, 650);
     return () => clearTimeout(t);
   }, [state.name2, r2?.value]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -234,15 +238,15 @@ function CalculatorExperience({ model, initialState, location }) {
           <div className="sod29-community-calc-name-fields">
             <label htmlFor="community-calculator-name">{state.compare ? "השם הראשון" : "שם, מילה או ביטוי"}
               <input id="community-calculator-name" value={state.name1} dir="auto" maxLength={500} autoComplete="off" spellCheck="false"
-                placeholder="למשל: אור, אהבה, שלום" onChange={event => model.setName1(event.target.value)} />
+                placeholder="למשל: אור, אהבה, שלום" onChange={event => { field1.type(event.target.value); model.setName1(event.target.value); }} />
             </label>
             {state.compare && <label htmlFor="community-calculator-other">השם השני
               <input id="community-calculator-other" value={state.name2} dir="auto" maxLength={500} autoComplete="off"
-                placeholder="שם נוסף להשוואה" onChange={event => model.setName2(event.target.value)} />
+                placeholder="שם נוסף להשוואה" onChange={event => { field2.type(event.target.value); model.setName2(event.target.value); }} />
             </label>}
           </div>
           <div className="sod29-community-calc-input-note"><span>החישוב מתעדכן בזמן ההקלדה</span>
-            <button type="button" className="sod29-community-calc-text-button" onClick={() => model.setName1(model.daily.word)}>נסו את המילה ״{model.daily.word}״</button>
+            <button type="button" className="sod29-community-calc-text-button" onClick={() => { field1.submit(model.daily.word); model.setName1(model.daily.word); }}>נסו את המילה ״{model.daily.word}״</button>
           </div>
           <PrivateSearch />
           {state.name1.trim() && !r1 && <p role="status">הזינו אותיות בעברית כדי לחשב גימטריה.</p>}
@@ -262,7 +266,7 @@ function CalculatorExperience({ model, initialState, location }) {
       </> : <>
         {/* The same words bar as the main calculator (word of the day + words visitors recently calculated), from the one public activity
             reader of #1462; it replaces the activity square on this page (ZURIEL 20.11.2026). A pick fills the first name. */}
-        {!state.dateMode && <CalculatorWordsBar2029 currentExpression={state.name1} onPick={word => model.setName1(word)} />}
+        {!state.dateMode && <CalculatorWordsBar2029 currentExpression={state.name1} onPick={word => { field1.submit(word); model.setName1(word); }} />}
         {state.dateMode && <section className="sod29-community-calc-panel sod29-community-calc-date">
           <h2>המספר של התאריך העברי</h2><p>הזינו תאריך לועזי. אחרי השקיעה, התאריך העברי מתקדם ביום אחד.</p>
           <DateField value={state.gDate} onChange={model.setGDate} afterSunset={state.afterSunset} onAfterSunset={model.setAfterSunset} />
@@ -273,7 +277,7 @@ function CalculatorExperience({ model, initialState, location }) {
               <NumberLink className="sod29-community-calc-date-number" value={model.heb.value} expression={model.heb.clean}>
                 <strong className="sod29-community-calc-number">{model.heb.value}</strong><span>למספר ולתאריך ←</span>
               </NumberLink>
-              <button type="button" className="sod29-community-calc-button" onClick={() => { model.setName1(model.heb.clean); model.setSelectedMethod("רגיל"); chooseMode("name"); }}>חישוב התאריך בכל השיטות</button>
+              <button type="button" className="sod29-community-calc-button" onClick={() => { field1.submit(model.heb.clean); model.setName1(model.heb.clean); model.setSelectedMethod("רגיל"); chooseMode("name"); }}>חישוב התאריך בכל השיטות</button>
             </div>}
           </div>
         </section>}

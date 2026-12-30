@@ -5,6 +5,7 @@ import { supabase } from "./supabase.js";
 import { isBot } from "./botVerdict.js";
 import { calcGem } from "./gematriaCore.js";
 import { isAnon } from "./privacy.js";
+import { privacyStamp, stayedPublic } from "./privacyHold.js";
 
 export const SEARCH_SOURCES = Object.freeze(["gematria", "els", "site"]);
 export const SEARCH_SETTLE_MS = 1500;
@@ -20,14 +21,16 @@ export function regularValueOf(rows) {
   return Number.isSafeInteger(value) && value >= 0 ? value : null;
 }
 
-export function logSearch2029(term, value = null, source = "gematria", { rpc = (_name, args) => supabase.rpc("log_search_2029", args), trend = recordResearchTrend, settleMs = SEARCH_SETTLE_MS } = {}) {
+export function logSearch2029(term, value = null, source = "gematria", { rpc = (_name, args) => supabase.rpc("log_search_2029", args), trend = recordResearchTrend, settleMs = SEARCH_SETTLE_MS, since = privacyStamp() } = {}) {
   const t = normalizeSearchTerm(term);
   if (!SEARCH_SOURCES.includes(source) || !t || !/[א-תA-Za-z0-9]/.test(t)) return false;
+  // `since` is the stamp of the typing (privacyHold.js): private at any moment after it keeps this term out.
   if (isBot() || isAnon()) return false;
+  if (!stayedPublic(since)) return false;
   clearTimeout(timers.get(source));
   timers.set(source, setTimeout(() => {
     timers.delete(source);
-    if (lastSent.get(source) === t || isAnon()) return;
+    if (lastSent.get(source) === t || !stayedPublic(since)) return;
     lastSent.set(source, t);
     if (source !== "site") void Promise.resolve(trend(t, value)).catch(() => {});
     if (unavailable) return;
@@ -40,13 +43,14 @@ export function logSearch2029(term, value = null, source = "gematria", { rpc = (
 
 // One settled public search, for the trends (floor of three different visitors, in SQL): its value, and the id of the expression when the site itself already published it.
 // An expression that is not published leaves here as a number only; the text never leaves. Not in private research, not for bots, not retroactive.
-export async function recordResearchTrend(term, value, { find = publicWord, send } = {}) {
-  if (isBot() || isAnon()) return false;
+export async function recordResearchTrend(term, value, { find = publicWord, send, since = privacyStamp() } = {}) {
+  if (isBot() || isAnon() || !stayedPublic(since)) return false;
   const digits = /^\d{1,5}$/.test(term), word = digits ? null : await find(term).catch(() => null);
   // The cipher gives no value: the regular one is computed here, by the same core table, from Hebrew letters only.
   const number = digits ? Number(term) : Number.isSafeInteger(value) ? value : word?.ragil ?? calcGem(term);
   if (!(number > 0)) return false;
   const record = send || (await import("./siteActivity2029.js")).recordSiteActivity;
+  if (!stayedPublic(since)) return false;
   return record("select", { wordId: word?.id, number });
 }
 async function publicWord(term) {
