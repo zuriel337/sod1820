@@ -362,7 +362,8 @@ begin
           end if;
         end if;
 
-        -- c. another writer already recorded this claim for this post: that row is used, never a second one
+        -- c. another writer already recorded this claim for this post: that row is used, never a second one. One that was already open was
+        --    published on its own; own_visibility says so, and the intake never changes who sees it.
         if v_id is null then
           select * into v_o from public.research_objects ro
            where split_part(coalesce(ro.source_ref, ''), '#', 1) = v_base and coalesce(ro.meta #>> '{ext,post_unit,intake}', '') <> c_intake and ro.value = v_g.val
@@ -372,7 +373,7 @@ begin
           if found then
             update public.research_objects
                set meta = jsonb_set(coalesce(v_o.meta, '{}'::jsonb) || jsonb_build_object('ext', coalesce(v_o.meta->'ext', '{}'::jsonb)), '{ext,post_unit}',
-                                    v_pu || jsonb_build_object('adopted', true, 'results', v_g.items))
+                                    v_pu || jsonb_build_object('adopted', true, 'own_visibility', v_o.privacy_scope in ('public', 'public_candidate'), 'results', v_g.items))
              where id = v_o.id;
             v_id := v_o.id; v_result := 'adopted';
           end if;
@@ -400,7 +401,7 @@ begin
             if found and coalesce(v_o.meta #>> '{ext,post_unit,intake}', '') <> c_intake then
               update public.research_objects
                  set meta = jsonb_set(coalesce(v_o.meta, '{}'::jsonb) || jsonb_build_object('ext', coalesce(v_o.meta->'ext', '{}'::jsonb)), '{ext,post_unit}',
-                                      v_pu || jsonb_build_object('adopted', true, 'results', v_g.items))
+                                      v_pu || jsonb_build_object('adopted', true, 'own_visibility', v_o.privacy_scope in ('public', 'public_candidate'), 'results', v_g.items))
                where id = v_o.id;
               v_id := v_o.id; v_result := 'adopted';
             elsif found then
@@ -419,6 +420,7 @@ begin
 
   -- e. Closing. A row of this intake that the post no longer says, or whose post is no longer public, is closed. Nothing is deleted, and what an
   --    approved row says is never edited. A row that was open to the public becomes private and remembers what it was, so that it can return.
+  --    A row that was open before the intake met it is only marked: its publication was decided on its own.
   for v_o in
     select * from public.research_objects ro
      where split_part(coalesce(ro.source_ref, ''), '#', 1) = v_base and ro.meta #>> '{ext,post_unit,intake}' = c_intake
@@ -428,7 +430,7 @@ begin
   loop
     v_reason := case when not v_found then 'post_missing' when not v_public then 'post_unpublished'
                      when (v_o.meta #>> '{ext,post_unit,unit_id}') = any(v_live) then 'claim_changed' else 'unit_removed' end;
-    if v_o.privacy_scope in ('public', 'public_candidate') then
+    if v_o.privacy_scope in ('public', 'public_candidate') and coalesce(v_o.meta #>> '{ext,post_unit,own_visibility}', '') <> 'true' then
       update public.research_objects
          set privacy_scope = 'private',
              meta = jsonb_set(jsonb_set(v_o.meta, '{governance}', coalesce(v_o.meta->'governance', '{}'::jsonb) || jsonb_build_object('published', false)), '{ext,post_unit,closed}',

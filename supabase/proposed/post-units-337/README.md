@@ -69,7 +69,9 @@ already use. The name the identity law gives a dated update (`update:<date>:<hea
 `meta.ext.post_unit.update_fragment`, and only when the writer wrote both a date and a heading. **This choice is flagged for independent review.**
 
 A row another writer already wrote for the same post, with the same number and the same terms, is adopted: it gets the unit's mark and
-nothing else in it changes. From then on it follows the unit like the intake's own rows, including closing. This is also for review.
+nothing else in it changes. A row that was private follows the unit from then on, like the intake's own rows. A row that was already open was
+published on its own: the intake only marks it when the unit stops saying it and never changes who sees it (`own_visibility`). The reader's
+own rule still hides it while its post is not public. This is also for review.
 
 ## Applying and rolling back
 
@@ -86,7 +88,7 @@ Visitors and members get nothing else.
 sha256:
 
 ```
-7c5eed5ac40a0a4ef3074dec399290a5cf24849377e5794fdea6c25e6692c40f  01-intake.sql
+ddf1ea5860204da2e62aafe069b7dabd8dcfc4991bf3846f492b80f927a5a273  01-intake.sql
 cd8594ecc771eff42cba5200dd978d26586d682941c982ed16b627afbcbf3ab3  01-intake.rollback.sql
 ```
 
@@ -94,7 +96,7 @@ cd8594ecc771eff42cba5200dd978d26586d682941c982ed16b627afbcbf3ab3  01-intake.roll
 
 `bash supabase/proposed/post-units-337/verify-realpg.sh` creates a throwaway PostgreSQL cluster on a private socket (port 54415, no network),
 runs every scenario and removes the cluster. `PG_BIN` chooses the server binaries; CI uses PostgreSQL 17
-(`.github/workflows/post-units-sql-2029.yml`). Each check prints `ok <n> - <name>` or `not ok <n> - <name>`; the last line of a passing run is
+(the real PostgreSQL step of `.github/workflows/sitewide-statistics-2029.yml`, an existing job; no new check is added). Each check prints `ok <n> - <name>` or `not ok <n> - <name>`; the last line of a passing run is
 `ALL CHECKS PASSED (<n>)`. A check that did not run fails the run.
 
 ### Where each loaded object comes from
@@ -138,7 +140,7 @@ are stand-ins. The only real names are the two public expressions of the accepta
 | I | The post deleted: the row stays, closed. |
 | J | A wrong result, an unknown method, a non-Hebrew expression, an unread number and a too long expression create no finding and one review-queue row each; the confirmed claim beside them still becomes a finding; a unit with no confirmed claim creates no row; saving again adds no hit. |
 | K | One unit with claims on 38 and 138 makes two rows under one address; two methods are written beside their expressions; a unit inside a unit keeps only its own claims. |
-| L | A row of another writer for the same post, number and terms is adopted; there is no second row. |
+| L | A row of another writer for the same post, number and terms is adopted; there is no second row. One that was already open keeps its own publication; a private one stays private. |
 | M | Credit: one public researcher named by the post gives that name; a shared name, a private or locked researcher, no writer, two writers or a system label give nobody. The researcher whose own messages are approved on arrival by `trg_00_zvi_standing_approve_research_object` writes a post: its unit is still a private candidate (the control row of his own message is approved in the same check). |
 | N | Refused markup creates no row and is reported; capital letters, single quotes and entities are read as a browser reads them; when the engine raises, the post is saved with a warning and the next save catches up; a post with no unit is not read; when the statement timeout fires while the intake works, the post is saved with a warning, nothing half-written stays and the next save catches up. |
 | O | A row the administrator closed is not reopened by a save; a withheld row is never restored, also after its release. |
@@ -163,7 +165,8 @@ State exactly what a reviewer should not assume:
 - **The exact-unit link on the number page.** The findings list returns the post, not the unit.
 - **A top-level unit and the World.** A unit that is not inside the stack container reaches the World only through the existing client registry. Closing that is either an authoring rule (units go inside the stack) or a change in the World reader; both belong to other owners.
 - **Readers that are not loaded.** The discovery feed function and the World client reader are not run by the harness. Their conditions are checked on the row itself (C8, D1, D2).
-- **PostgreSQL 17.** The local runs used PostgreSQL 16. The PostgreSQL 17 run is the CI workflow.
+- **PostgreSQL 17.** The local runs used PostgreSQL 16. The PostgreSQL 17 run is the CI step. It skips on a draft pull request, so on a draft it is started by hand on the exact head.
+- **A writer without a public researcher page.** The row gets no credit of its own; the credit stays where the reader already finds it, on the post it points to.
 - **Unusual HTML.** A tag written inside an HTML comment is counted as a tag. An element never closed is refused as `not_closed`.
 - **Undo after a later change.** The desk undoes a row only while it has not changed since the approval (the existing rule of the desk). A row that was closed or re-labelled afterwards is reported as `changed_later` and left as it is.
 - **A row that was `public_candidate` when it was closed** loses the closed mark when its post returns but stays private.

@@ -7,7 +7,7 @@ set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$HERE/../../.." && pwd)
 PG=${PG_BIN:-$(ls -d /usr/lib/postgresql/*/bin 2>/dev/null | sort -V | tail -1)}
 [ -x "$PG/initdb" ] || { echo "PostgreSQL server binaries not found: set PG_BIN"; exit 2; }
-PORT=${POST_UNITS_PG_PORT:-54415}; EXPECTED=60
+PORT=${POST_UNITS_PG_PORT:-54415}; EXPECTED=62
 T=$(mktemp -d); chmod 755 "$T"; [ "$(id -u)" != 0 ] || chown postgres "$T"
 as() { if [ "$(id -u)" = 0 ]; then su postgres -s /bin/bash -c "$1"; else bash -c "$1"; fi; }
 as "$PG/initdb -D $T/data -A trust -U postgres --locale=C.UTF-8 >/dev/null"
@@ -290,6 +290,14 @@ save 5130 "$(unit l-unit 'כותרת' 2026-12-29 'חסד תורה|רגיל|683' 
 is "$(rows 5130) $(Q -c "select concat_ws('|', statement, source_ref, contributor, status, privacy_scope, meta #>> '{ext,post_unit,unit_id}', meta #>> '{ext,post_unit,adopted}') from public.research_objects where split_part(source_ref, '#', 1) = 'posts:5130'") $(echo "$L" | g units.0.groups.0.result) $([ "$(state)" = "$S0" ] && echo unchanged)" \
    '1 תרפג = חסד תורה = 683|posts:5130#update:2026-12-29:כותרת|חוקר צ|approved|public|l-unit|true "same" unchanged' \
    'L1 the same number and the same terms under another fragment: that row is adopted as it is, no second row, and later saves write nothing'
+LS() { Q -c "select concat_ws('|', status, privacy_scope, coalesce(meta #>> '{ext,post_unit,closed,reason}', 'said'), meta #>> '{ext,post_unit,own_visibility}') from public.research_objects where source_ref = '$1'"; }
+save 5130 '<p>היחידה הוסרה</p>'; L_GONE=$(LS 'posts:5130#update:2026-12-29:כותרת'); save 5130 "$(unit l-unit 'כותרת' 2026-12-29 'חסד תורה|רגיל|683' 'תרפג|רגיל|683')"
+is "$L_GONE / $(LS 'posts:5130#update:2026-12-29:כותרת') / $(rows 5130)" 'approved|public|unit_removed|true / approved|public|said|true / 1' \
+   'L2 an adopted row that was already public keeps its own publication: the unit removed only marks it, the unit returned clears the mark'
+newpost 5131
+Q -c "insert into public.research_objects (kind, statement, terms, value, source, source_ref, contributor, status, privacy_scope, engine_verified) values ('fact', 'חסד = 72', '{חסד}', 72, 'posts', 'posts:5131#older', 'חוקר צ', 'candidate', 'private', true)"
+save 5131 "$(unit l-private 'כותרת' - 'חסד|רגיל|72')"
+is "$(rows 5131) $(LS 'posts:5131#older')" '1 candidate|private|said|false' 'L3 an adopted row that was private stays private and follows the unit like any other'
 
 # --- M. credit
 m() { newpost "$1" "${2:-}" "${3:-}"; save "$1" "$(unit "m-$1" 'קרדיט' - 'חסד|רגיל|72')"; }

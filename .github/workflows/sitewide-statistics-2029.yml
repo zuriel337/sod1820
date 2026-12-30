@@ -19,6 +19,7 @@ on:
       - 'test/*20261127*'
       - 'test/open-activity-2029*'
       - 'test/domain-actions-2029*'
+      - 'supabase/proposed/post-units-337/**'
       - '.github/workflows/sitewide-statistics-2029.yml'
   schedule:
     - cron: '17 1 * * *'
@@ -104,6 +105,8 @@ jobs:
           PG_BIN="$PG_BIN" bash test/measurement-allowlist-20261127-realpg.sh
           PG_BIN="$PG_BIN" bash test/measurement-domain-actions-20261127-realpg.sh
           PG_BIN="$PG_BIN" bash test/contract-v14-realpg.sh
+          # Post units (30.12.2026, proposal): the marked discovery units of a post become private candidate findings; its own throwaway cluster
+          PG_BIN="$PG_BIN" bash supabase/proposed/post-units-337/verify-realpg.sh
         if: steps.select.outputs.heavy == 'true'
       - name: Build and existing shell budget
         run: |
