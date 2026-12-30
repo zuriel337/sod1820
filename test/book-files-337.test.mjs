@@ -9,6 +9,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { recordApprovals } from "./helpers/bookApprovals337.mjs";
 
 recordApprovals({ "ahavat-torah": true, "daat-tevunot": true, "sefer-yetzirah": false, "sefer-habahir": false });
+const { getAllBookReaderManifests } = await import("../src/data/bookReader2029.js");
 const { bookOfFile, isPublicBookFile } = await import("../src/data/bookFiles2029.js");
 const { allowedBookFileQuery, closeBookFiles, createBookFileHandler } = await import("../public-reading-deploy/book-files.js");
 const { publicReadingAdminApi } = await import("../public-reading-deploy/read-only-api.js");
@@ -20,7 +21,7 @@ const root = fileURLToPath(new URL("../", import.meta.url)), files = readdirSync
 const open = ["ahavat-torah", "daat-tevunot"];
 
 test("every file of the library belongs to a known book or to the library itself, and a file of nothing known is refused", () => {
-  const books = new Set(files.map(bookOfFile)); assert.equal(books.size, 9, "eight books and the shared files");
+  const books = new Set(files.map(bookOfFile)); assert.deepEqual([...books].filter(Boolean).sort(), getAllBookReaderManifests().map(book => book.slug).sort(), "every registered book has files, and no other book does"); assert.ok(books.has(null), "the shared files");
   for (const name of ["unknown-book.page-text.json", "daat-tevunotx.json", "../secret.json"]) assert.throws(() => bookOfFile(name), /book_file_without_a_book/, name);
   for (const name of files) { const slug = bookOfFile(name); assert.equal(isPublicBookFile(name), !slug || open.includes(slug), name); }
 });
