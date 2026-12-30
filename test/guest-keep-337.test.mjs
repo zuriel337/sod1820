@@ -75,6 +75,23 @@ test('an item the account already holds is not added again', async () => {
   assert.deepEqual(w.server.st('A').saved.map(x => x.title), ['הכותרת שבחשבון']); r.stop();
 });
 
+// Journal 1db7b115, case 2, for a guest too: one expression in two methods is two findings, on the device and on the way into an account.
+const found = (method, value, findingId) => ({ id: 'phrase:משיח', type: 'phrase', ref: 'משיח', title: 'משיח', link: '/gematria', metadata: { value, method, methodVersion: 1, methodLabel: method, findingId } });
+test('two methods of one expression are two kept rows, and neither hides or replaces the one the account already holds', async () => {
+  const w = world(), A = found('רגיל', 358, 'uf1:a'), B = found('מסתתר', 1358, 'uf1:b'), C = found('סידורי', 52, 'uf1:c');
+  let r = await w.enter(null);
+  assert.equal((await r.localOnly('keep', { entity: A })).count, 1); assert.equal((await r.localOnly('keep', { entity: B })).count, 2); assert.equal((await r.localOnly('keep', { entity: B })).count, 2);
+  assert.deepEqual((await r.localOnly('kept')).map(x => [x.entity.type, x.entity.metadata.value]), [['phrase', 358], ['finding', 1358]]); r.stop();
+  // the account began with a third method, so its row carries the bare expression
+  w.server.data.set('u', { ...emptyResearchState(), saved: [C], revision: 1 });
+  r = await w.enter('u', true); const rows = await r.localOnly('offer');
+  assert.deepEqual(rows.map(x => x.inAccount), [false, false], 'a different method is never called "already in the account"');
+  const done = await attach(r, rows); assert.equal(done.ok, true); r.stop();
+  assert.deepEqual(w.server.st('u').saved.map(x => x.metadata.value).sort((a, b) => a - b), [52, 358, 1358]);
+  assert.deepEqual(w.server.st('u').saved.find(x => x.metadata.value === 52), C, 'the row that was there did not change');
+  assert.equal(w.record(), null, 'everything arrived, so nothing waits on the device');
+});
+
 test('another account on the same device sees nothing: after a yes, after a no, and after an unanswered question', async () => {
   for (const answer of ['yes', 'no', 'none']) {
     const w = world(); let r = await w.enter(null); await r.localOnly('keep', { entity: post(7) }); r.stop();

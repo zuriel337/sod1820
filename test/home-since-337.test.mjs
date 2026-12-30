@@ -140,3 +140,33 @@ test("the line of the last place: only outside private research, inside the upda
   assert.match(source, /keeps = known && !hidden/);
   assert.doesNotMatch(source, /להמשיך מהמקום האחרון[^\n]*(recordSiteActivity|track)/);
 });
+
+// Journal 1db7b115, case 5 (30.12.2026): the order of the news is settled once, and the way to stop a follow does not depend on it.
+test("a follow that is read late, or that stands beside no other news, can still be stopped from the Home", { timeout: 60000 }, async () => {
+  const { build } = await import("esbuild"), { JSDOM } = await import("jsdom"), { readFileSync } = await import("node:fs");
+  const dom = new JSDOM("<!doctype html><div id=root></div>", { url: "https://sod1820.co.il/", pretendToBeVisual: true }), kept = {};
+  for (const key of ["window", "document", "navigator", "localStorage", "sessionStorage", "HTMLElement", "Node"]) { kept[key] = Object.getOwnPropertyDescriptor(globalThis, key); Object.defineProperty(globalThis, key, { value: key === "window" ? dom.window : dom.window[key], configurable: true, writable: true }); }
+  globalThis.IS_REACT_ACT_ENVIRONMENT = false;
+  try {
+    const plain = { "AuthContext.jsx": "export const useAuth=()=>({user:null,loading:false})", "ResearchProvider.jsx": "export const useResearch=()=>({context:null})", "featureState.js": "export const useLiveLocks=()=>globalThis.none??={}",
+      "visitorId.js": "export const getVisitorId=()=>'v'", "unitGlance2029.js": "export const keptUnitGlance=()=>null,newestProvenPostId=()=>null,readUnitGlance=async()=>null,registeredWords=()=>null", "bookNews2029.js": "export const bookNews=()=>[],journeyNews=async()=>[]",
+      "worldGroupSource.js": "export const fetchGroupSourceArrivals=async()=>[]", "postFollowShared2029.js": "export const sharedFollowIO={read:()=>new Promise(done=>setTimeout(()=>done({topics:['number:358']}),globalThis.late))}",
+      "HomeFront337.jsx": "export default()=>null", "HomeMapPost337.jsx": "export default()=>null", "WaitingLine.jsx": "export default()=>null", "KnowledgeFollow2029.jsx": "export default({topic})=><i data-follow={topic}/>" };
+    const code = (await build({ stdin: { contents: `export { createElement } from "react"; export { createRoot } from "react-dom/client"; export { MemoryRouter } from "react-router-dom"; export { default as HomeSince } from "./src/components/experience2029/HomeSince.jsx"; export { visitKey } from "./src/lib/homeSince.js";`, resolveDir: new URL("..", import.meta.url).pathname, loader: "jsx" },
+      bundle: true, write: false, format: "esm", platform: "browser", jsx: "automatic", loader: { ".css": "empty", ".webp": "empty" }, define: { "import.meta.env": "{}", "import.meta.url": "\"https://x.invalid/a.js\"", "process.env.NODE_ENV": "\"production\"" },
+      plugins: [{ name: "alone", setup(b) { b.onResolve({ filter: /\.jsx?$/ }, a => { const file = a.path.split("/").at(-1); return /HomeSince\.jsx$/.test(a.importer) && plain[file] ? { path: file, namespace: "plain" } : null; }); b.onLoad({ filter: /.*/, namespace: "plain" }, a => ({ contents: plain[a.path], loader: "jsx", resolveDir: new URL("..", import.meta.url).pathname })); } }] })).outputFiles[0].text;
+    const m = await import(`data:text/javascript;base64,${Buffer.from(code).toString("base64")}`), wait = ms => new Promise(done => setTimeout(done, ms));
+    const post = n => ({ id: `post:${n}`, href: `/post/${n}`, title: `פוסט ${n}`, at: new Date(Date.now() - n * H).toISOString(), subjects: [], item: { sourceKind: "post", sourcePublishedAt: new Date(Date.now() - n * H).toISOString() }, row: {} });
+    const open = async (late, count) => {
+      globalThis.late = late; dom.window.localStorage.clear(); dom.window.localStorage.setItem(m.visitKey(null), JSON.stringify({ since: Date.now() - 50 * H, last: Date.now() - 49 * H, at: Date.now() - 49 * H }));
+      const box = dom.window.document.createElement("div"); dom.window.document.body.append(box); const root = m.createRoot(box);
+      root.render(m.createElement(m.MemoryRouter, null, m.createElement(m.HomeSince, { models: Array.from({ length: count }, (_, i) => post(i + 1)), loading: false })));
+      await wait(1700); const early = [...box.querySelectorAll("[data-home-update-item]")].map(x => x.dataset.homeUpdateItem), more = box.querySelector("[data-post-latest-more]");
+      assert.ok(more, `${late}/${count}: there is a way in`); await wait(400);
+      assert.deepEqual([...box.querySelectorAll("[data-home-update-item]")].map(x => x.dataset.homeUpdateItem), early, "a late answer moves nothing");
+      box.querySelector("[data-post-latest-more]").click(); for (let i = 0; i < 40 && !box.querySelector("[data-follow]"); i++) await wait(50);   // the buttons are a part of their own, loaded on opening
+      const follows = [...box.querySelectorAll("[data-follow]")].map(x => x.dataset.follow); root.unmount(); box.remove(); return follows;
+    };
+    for (const [late, count] of [[20, 12], [1850, 12], [20, 1], [1850, 1]]) assert.deepEqual(await open(late, count), ["codes:new", "number:358"], `answer after ${late}ms, ${count} posts`);
+  } finally { for (const [key, was] of Object.entries(kept)) was ? Object.defineProperty(globalThis, key, was) : delete globalThis[key]; }
+});

@@ -26,14 +26,15 @@ const KnowledgeFollow = lazy(() => import("./KnowledgeFollow2029.jsx"));
 const COVERS = { "book:ahavat-torah": import.meta.url && new URL("./art/cover-ahavat-torah-first.webp", import.meta.url).href };
 
 /** The follows of whoever is here, from the one shared read of the follow engine. null = not known yet. A first visit and private research ask nothing,
-    and an answer that is late or failed leaves the general news: the list never changes its order under a reader. */
+    and an answer that is late or failed leaves the general news: the list never changes its order under a reader. The second value is what is followed, whenever
+    it was read: the way to stop a follow does not wait for the order. */
 function useFollows(userId, ask, ready) {
-  const [topics, setTopics] = useState(ask ? null : []);
+  const [topics, setTopics] = useState(ask ? null : []), [followed, setFollowed] = useState([]);
   useEffect(() => {
     if (!ask) return undefined;
     let live = true;
-    const settle = list => { if (live) setTopics(was => was ?? (Array.isArray(list) ? list : [])); };
-    import("./postFollowShared2029.js").then(m => m.sharedFollowIO.read(userId ? { userId } : { visitorId: getVisitorId() })).then(prefs => settle(prefs?.topics), () => settle([]));
+    const settle = (list = []) => { if (live) { setFollowed(list); setTopics(was => was ?? list); } };
+    import("./postFollowShared2029.js").then(m => m.sharedFollowIO.read(userId ? { userId } : { visitorId: getVisitorId() })).then(prefs => settle(Array.isArray(prefs?.topics) ? prefs.topics : []), () => settle());
     return () => { live = false; };
   }, [ask, userId]);
   useEffect(() => {
@@ -41,7 +42,7 @@ function useFollows(userId, ask, ready) {
     const id = setTimeout(() => setTopics(was => was ?? []), FOLLOWS_WAIT);
     return () => clearTimeout(id);
   }, [ready, topics]);
-  return topics;
+  return [topics, followed];
 }
 
 /** What the newest unit says, from one read of its Post. It starts when the list is on the screen and the browser is free, so it never competes with the
@@ -124,7 +125,7 @@ export default function HomeSince(props) {
 function News({ models: every, pictures, loading: reading, leadMedia, userId, hidden, known }) {
   const updates = useContext(SystemFeedContext2029), keeps = known && !hidden, reader = useMemo(() => keeps ? { userId } : null, [keeps, userId]);
   const [visit] = useState(() => keeps ? readVisit(userId) : { since: null }), [groups, setGroups] = useState(null), [all, setAll] = useState(false);
-  const topics = useFollows(userId, keeps && Boolean(userId || visit.known), !reading), shelf = useShelf(), loading = reading || !topics || !shelf, glance = useUnit(!loading);
+  const asked = keeps && Boolean(userId || visit.known), [topics, followed] = useFollows(userId, asked, !reading), shelf = useShelf(), loading = reading || !topics || !shelf, glance = useUnit(!loading);
   useEffect(() => {
     if (!keeps) return undefined;
     const keep = () => { if (document.visibilityState !== "visible") keepVisit(visit, userId); };
@@ -153,7 +154,7 @@ function News({ models: every, pictures, loading: reading, leadMedia, userId, hi
   // One offer in the whole section: the number that woke up in reality, where it is told. It stays there for whoever follows it, so it is also the way out.
   const offer = !hidden && woke && (!woke.follow || woke.follow === `המספר ${woke.proof.n}`) ? woke : null;
   // In the open list: the new ciphers, and every number this reader follows. A guest has no other place to stop.
-  const mine = hidden || !all ? [] : ["codes:new", ...(topics || []).filter(topic => /^number:[1-9]\d{0,5}$/.test(topic) && topic !== (offer && `number:${offer.proof.n}`))];
+  const mine = hidden || !all ? [] : ["codes:new", ...followed.filter(topic => /^number:[1-9]\d{0,5}$/.test(topic) && topic !== (offer && `number:${offer.proof.n}`))];
   const lines = list => list.map(line => line.items.length === 1 ? <Row key={line.kind} x={line.items[0]} updates={updates} /> : <Together key={line.kind} line={line} updates={updates} />);
   return <><section className="hs337" aria-labelledby="hs337-title" aria-busy={loading} data-home-top-updates="live" data-living-front="true" data-news={news?.mode}>
     <h2 id="hs337-title">עדכונים אחרונים</h2>
@@ -173,6 +174,6 @@ function News({ models: every, pictures, loading: reading, leadMedia, userId, hi
       {mine.length ? <><h3>המעקבים שלך</h3><div className="hs337-follow"><Suspense fallback={null}>{mine.map(topic => <KnowledgeFollow key={topic} topic={topic} name={topic === "codes:new" ? "צפנים חדשים" : `המספר ${topic.slice(7)}`} />)}</Suspense></div></> : null}
       {hidden ? <p className="hs337-end">מחקר פרטי · בלי מעקבים ובלי זיכרון ביקור</p> : news.since && news.mode === "since" ? <p className="hs337-end">הביקור הקודם · {recordTimeLabel(new Date(news.since).toISOString())}</p> : null}
       </div></div></Reader.Provider> : null}
-    {rest.length ? <button type="button" data-action-id="updates.all" data-post-latest-more="true" aria-expanded={all} onClick={() => setAll(v => !v)}>{all ? "סגור" : "פתח עוד"}</button> : null}
+    {rest.length || (any && asked) ? <button type="button" data-action-id="updates.all" data-post-latest-more="true" aria-expanded={all} onClick={() => setAll(v => !v)}>{all ? "סגור" : "פתח עוד"}</button> : null}
   </section><HomeMapPost337 post={map} /></>;
 }

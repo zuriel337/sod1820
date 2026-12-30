@@ -37,7 +37,9 @@ const button = '.sod29-opening-actions > details > summary', early = 'aside', dr
 async function openEarly(page) { await page.locator(button).waitFor(); await page.locator('.sod29-opening-actions .ff-menu').waitFor({ state: 'attached' }); await page.locator(button).click(); await page.locator(drawer).waitFor(); }
 async function openLive(page, width = 390) {
   await page.locator('#root .sod29-root').first().waitFor(); await page.waitForFunction(() => !document.documentElement.hasAttribute('data-room-opening')); await page.waitForTimeout(700);
-  await page.locator(width > 980 ? '#root .sod29-logo-toggle' : '#root .sod29-mobile-menu-trigger').click(); await page.locator(width > 980 ? '#root .sod29-sidebar .rs-branch' : `${live} .rs-branch`).first().waitFor(); await page.waitForTimeout(500);
+  await page.locator(width > 980 ? '#root .sod29-logo-toggle' : '#root .sod29-mobile-menu-trigger').click(); await page.locator(width > 980 ? '#root .sod29-sidebar .rs-branch' : `${live} .rs-branch`).first().waitFor();
+  // The Hall's own branches load by themselves: the menu is whole once the sentence that holds their place is gone.
+  await page.locator('#root .rs-children > span', { hasText: 'פותח שערים' }).waitFor({ state: 'detached' }); await page.waitForTimeout(500);
 }
 // What a reader sees in a menu: every control and heading with its words, address, state, place and look.
 const seen = (page, where) => page.evaluate(selector => {
