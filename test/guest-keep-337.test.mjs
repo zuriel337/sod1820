@@ -120,6 +120,40 @@ test('"not now" is asked once, keeps the item for that account, and is never swe
   assert.deepEqual((await r.localOnly('offer', { declined: true })).map(x => x.entity.ref), ['1']); r.stop();
 });
 
+// One finding in two spellings: with its points and without them. The note stands for every word that belongs to the first row only.
+const word = (ref, more = {}) => ({ id: `phrase:${ref}`, type: 'phrase', ref, title: ref, link: `/number/358?focus=${encodeURIComponent(ref)}`, metadata: { findingId: 'finding:358', method: 'רגיל', value: 358, ...more } });
+
+test('a row one account was asked about is its own: a guest who keeps the same finding again starts a row with the guest\'s own words only', async () => {
+  for (const [spelling, again] of [['the same spelling', word('מָשִׁיחַ')], ['another spelling', word('משיח')]]) {
+    const w = world(), first = word('מָשִׁיחַ', { note: 'של הראשון' }); let r = await w.enter(null);
+    await r.localOnly('keep', { entity: first }); r.stop();
+    r = await w.enter('A'); assert.equal((await r.localOnly('offer')).length, 1); assert.equal(await r.localOnly('decline'), 1); r.stop();
+    r = await w.enter(null); assert.deepEqual(await r.localOnly('kept'), [], spelling);
+    assert.deepEqual(await r.localOnly('keep', { entity: again }), { ok: true, first: true, count: 1 }, `${spelling}: the guest's own first item`);
+    assert.deepEqual((await r.localOnly('kept')).map(x => x.entity), [again], `${spelling}: the guest sees the words it kept itself`); r.stop();
+    r = await w.enter('B'); const asked = await r.localOnly('offer');
+    assert.deepEqual(asked.map(x => x.entity), [again], `${spelling}: the next account is asked about what the guest kept now, in the guest's words`);
+    assert.equal(JSON.stringify(w.record().items.filter(x => x.asked === 'B')).includes('של הראשון'), false, `${spelling}: nothing of the first row is in the second account's row`);
+    assert.equal(await r.localOnly('decline'), 1); r.stop();
+    r = await w.enter('A');
+    assert.deepEqual((await r.localOnly('offer', { declined: true })).map(x => x.entity), [first], `${spelling}: what the first account declined is still there, whole`);
+    assert.deepEqual(await r.localOnly('offer'), [], `${spelling}: and it is not asked about another account's row`); r.stop();
+  }
+});
+
+test('the same finding kept again for the same account is one row, asked about again, and added once', async () => {
+  for (const again of [word('מָשִׁיחַ'), word('משיח')]) {
+    const w = world(); let r = await w.enter(null); await r.localOnly('keep', { entity: word('מָשִׁיחַ') }); r.stop();
+    r = await w.enter('A'); await r.localOnly('offer'); await r.localOnly('decline'); r.stop();
+    r = await w.enter(null); await r.localOnly('keep', { entity: again }); r.stop();
+    r = await w.enter('A'); const rows = await r.localOnly('offer');
+    assert.deepEqual(rows.map(x => x.entity.ref), [again.ref], 'kept again is a new wish, so it is asked about');
+    assert.equal((await r.localOnly('offer', { declined: true })).length, 1, 'one finding is one row for its account');
+    assert.equal((await attach(r, rows)).ok, true);
+    assert.deepEqual(w.server.st('A').saved.map(x => x.metadata.findingId), ['finding:358']); assert.equal(w.record(), null, 'nothing of it waits on the device'); r.stop();
+  }
+});
+
 test('an offline "yes" loses nothing, and the same rows go through on a retry', async () => {
   const w = world(); let r = await w.enter(null); await r.localOnly('keep', { entity: post(1) }); r.stop();
   r = await w.enter('A'); w.server.down = true;
