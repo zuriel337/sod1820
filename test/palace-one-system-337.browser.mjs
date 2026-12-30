@@ -11,7 +11,9 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const open = ['lock_books', 'lock_els', 'lock_heichal', 'lock_world', 'lock_number', 'lock_number_reading', 'lock_name_reading', 'lock_reality'];
 let down = false;
 const fixture = await startFixture({ supabase: ({ url }) => down ? { status: 503, body: { message: 'upstream unavailable' } }
-  : url.pathname === '/rest/v1/site_flags' ? { body: open.map(key => ({ key, enabled: false })) } : null });
+  : url.pathname === '/rest/v1/site_flags' ? { body: open.map(key => ({ key, enabled: false })) } : null,
+  // the outage takes the files of the books as well, so /books has something it could not read
+  staticAsset: ({ path }) => down && path.startsWith('/book-data/') ? { status: 503, type: 'text/plain', body: 'unavailable' } : null });
 const browser = await chromium.launch({ executablePath: [process.env.CHROMIUM_PATH, chromium.executablePath(), '/usr/bin/chromium'].find(path => path && existsSync(path)), args: fixture.chromiumArgs, env: fixture.browserEnv });
 after(async () => { await browser.close(); await fixture.close(); });
 
