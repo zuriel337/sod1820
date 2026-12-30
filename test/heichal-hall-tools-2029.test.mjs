@@ -137,7 +137,7 @@ test("the wing of the sources leads into the walk of the books, and says about e
   // The library that was closed takes its walk with it, and the wing keeps the tools that work.
   assert.doesNotMatch(hall.portalHref(hall.openWings(shut).find(wing => wing.id === "sources"), "/heichal", shut), /walk=/); assert.equal(hall.straight(room("ahavat"), "/heichal", { lock_book_ahavat_torah: closed }), null);
   const page = read("src/components/heichal/royal20/Sources.jsx"), code = page.replace(/^\s*\/\/.*$/gm, "");
-  assert.match(code, /useProducts2029\(ALL_PRODUCT_REGISTRATIONS,\{books:true\}\)/); assert.match(code, /progressWords\(p,loading\)/); assert.match(code, /<RoyalGate2029 /); assert.doesNotMatch(code, /\d+%|בהכנה/);
+  assert.match(code, /useProducts2029\(ALL_PRODUCT_REGISTRATIONS,\{books:true\}\)/); assert.match(code, /<BookOnShelf [^>]*product=\{of\(book\.slug\)\} waiting=\{loading\}/); assert.match(read("src/components/books2029/royal/library/BookOnShelf.jsx"), /progressWords\(product, waiting, manage\)/); assert.match(code, /<RoyalGate2029 /); assert.doesNotMatch(code, /\d+%|בהכנה/);
   assert.match(read("src/components/heichal/royal20/Hall.jsx"), /React\.lazy\(\(\)=>import\("\.\/Sources\.jsx"\)\)/);
 });
 test("one gold for every main action and one royal blue for every choice, on the page and inside the laboratories, and what stands in a filled button is read in its ink", () => {
