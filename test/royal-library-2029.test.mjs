@@ -116,7 +116,7 @@ test("one flag opens and closes the reading of a book, for the page and the serv
   const flag = (key, enabled) => [{ key, enabled, mode: "all" }], open = (slug, rows) => bookIsOpen2029(slug, async () => rows);
   assert.deepEqual(await Promise.all(BOOK_REGISTRATIONS.map(async item => ((await open(item.surfaceId.slice("product:book:".length), [])) ? item.surfaceId : null))).then(list => list.filter(Boolean)), ["product:book:ahavat-torah"], "without an answer only the released book is open");
   assert.equal(await bookIsOpen2029("ahavat-torah", async () => { throw new Error("down"); }), true); assert.equal(await open("no-such-book", []), false);
-  assert.equal(await open("sefer-habahir", flag("lock_book_sefer_habahir", false)), true); assert.equal(await open("sefer-habahir", flag("lock_book_ahavat_torah", false)), false);
+  assert.equal(await open("sefer-habahir", flag("lock_book_sefer_habahir", false)), Boolean(BOOK_REGISTRATIONS.find(item => item.surfaceId === "product:book:sefer-habahir").product.approval), "an open flag opens only an approved book"); assert.equal(await open("sefer-habahir", flag("lock_book_ahavat_torah", false)), false);
   const shut = flag("lock_book_ahavat_torah", true); assert.equal(await open("ahavat-torah", shut), false);
   const page = await documentOf(AHAVAT_BOOK_PATH, { flags: shut }); assert.match(page.robots, /^noindex/); assert.equal(page.words, "");
   // Every page inside the book stands behind the same gate, and the router names no page of the book beside it.

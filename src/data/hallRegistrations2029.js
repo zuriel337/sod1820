@@ -37,7 +37,7 @@ export const HALL_REGISTRATIONS = Object.freeze([
 export const OWN_MENU_PLACE = Object.freeze(["calculator", "cipher", "families", "ahavat", "me"]);
 
 const other = (id, title, line) => { const { availability } = PRODUCT_REGISTRATIONS.find(item => item.surfaceId === id); return { follows: id, title, line, availability }; };
-const book = (slug, title, line) => ({ follows: `product:book:${slug}`, title, line, availability: { state: BOOK_ACCEPTANCE[slug]?.open ? "OPEN" : "BUILDING", flag: `lock_book_${slug.replace(/-/g, "_")}` } });
+const book = (slug, title, line) => ({ follows: `product:book:${slug}`, title, line, availability: BOOK_ACCEPTANCE[slug]?.approval ? { state: BOOK_ACCEPTANCE[slug].open ? "OPEN" : "BUILDING", flag: `lock_book_${slug.replace(/-/g, "_")}` } : { state: "BUILDING", flag: null } });
 /** Every room of the Hall by its id: its name, its one sentence and the availability that decides about it. */
 export const HALL_ROOMS = Object.freeze({
   ...Object.fromEntries(HALL_REGISTRATIONS.map(item => [item.surfaceId.slice(hallProductId("").length), { follows: null, title: item.product.title, line: item.product.line, availability: item.availability }])),

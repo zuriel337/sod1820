@@ -1,4 +1,4 @@
-// Whether a book is open for reading has one owner: its registered product and its own flag (productLifecycle2029.js), the same state that the
+// Whether a book is open for reading has one owner: its recorded approval together with its own flag (productLifecycle2029.js), the same state that the
 // shelf, the news and the guide show. When the flag does not answer, the registered release state stands; nothing opens by a guess.
 // `readFlags(key)` is the caller's own reader of site_flags. A page has none of its own: it reads the one live copy of the locks (liveLocks2029.js).
 import { getAllBookReaderManifests } from "../data/bookReader2029.js";

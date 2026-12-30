@@ -2,21 +2,25 @@
 // the site, and a book that is closed while a reader stands inside it. The four states are the rows of site_flags, as the product reads them.
 //   node test/book-opening-337.browser.mjs          BOOK_FILES=<folder with <slug>.pdf> also opens a page of each open book
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { pageDoor } from "../src/data/bookIntake.js";
 import { getBookReaderManifest } from "../src/data/bookReader2029.js";
 import { bookFlag } from "../src/data/bookRegistrations2029.js";
 import { frameAction } from "../scripts/lib/frameActions2029.mjs";
 import { siteAction } from "../scripts/lib/pageActions2029.mjs";
-import { startFixture } from "./helpers/authBrowserFixture.mjs";
+import { dist, startFixture } from "./helpers/authBrowserFixture.mjs";
+import { approvedInBuild } from "./helpers/bookApprovals337.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const SLUGS = ["ahavat-torah", "daat-tevunot"], BOOKS = SLUGS.map(getBookReaderManifest), FILES = process.env.BOOK_FILES, LOOK = process.env.BOOK_LOOK;
 const row = book => ({ id: `row-${book.slug}`, type: "book", label: book.title, description: book.introduction, identity_key: `book:${book.slug}`, is_active: true, created_at: "2026-09-10T00:00:00Z", book_slug: book.slug, source_ref_prefixes: [`book:${book.slug}`], identity_tiers: { digital_object: { mime: "application/pdf", url: book.pdfUrl } } });
 const pdf = path => { const book = BOOKS.find(item => new URL(item.pdfUrl).pathname === path), file = book && FILES && `${FILES}/${book.slug}.pdf`; return book ? file && existsSync(file) ? readFileSync(file) : Buffer.from("%PDF-1.4") : null; };
 // The answers of the database for one visitor: `open` is what the flags of the two books say now.
-async function visit(browserType, state, { width, admin = false }) {
+// `approved`: the owner's approval of Daat Tevunot is simulated in the one file of the built product that holds the acceptance records. Its real record is empty.
+const RECORDS = readdirSync(`${dist}/assets`).filter(name => name.endsWith(".js")).map(name => [name, approvedInBuild(readFileSync(`${dist}/assets/${name}`, "utf8"), SLUGS[1])]).filter(([, code]) => code);
+assert.equal(RECORDS.length, 1, "the acceptance records stand in one built file");
+async function visit(browserType, state, { width, admin = false, approved = true }) {
   const asked = [], site = await startFixture({ supabase: ({ url, method }) => {
     const field = name => url.searchParams.get(name), file = pdf(url.pathname);
     if (file) { asked.push(`${method} ${url.pathname}`); return { type: "application/pdf", body: file }; }
@@ -28,9 +32,10 @@ async function visit(browserType, state, { width, admin = false }) {
   const user = admin ? site.auth.newUser("admin@example.invalid", true, "fixture-password") : null;
   const browser = await browserType.launch({ args: site.chromiumArgs, env: site.browserEnv }), phone = width < 700;
   const context = await browser.newContext({ viewport: { width, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, reducedMotion: "reduce", serviceWorkers: "allow" }), page = await context.newPage(), errors = [];
+  let simulated = 0; if (approved) await context.route(`**/assets/${RECORDS[0][0]}`, route => { simulated += 1; return route.fulfill({ contentType: "text/javascript", body: RECORDS[0][1] }); });
   page.setDefaultTimeout(20000); page.on("pageerror", error => errors.push(error.message));
   if (admin) await signIn(context, site, user);
-  return { asked, site, page, errors, end: async () => { await browser.close(); await site.close(); } };
+  return { asked, site, page, errors, end: async () => { await browser.close(); await site.close(); assert.equal(simulated > 0, approved, "the simulated approval reached the product, and only where it was asked for"); } };
 }
 async function signIn(context, site, user) {
   const request = new Request("https://linswmnnkjxvweumprav.supabase.co/auth/v1/token?grant_type=password", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: user.email, password: "fixture-password" }) });
@@ -39,8 +44,9 @@ async function signIn(context, site, user) {
 const at = page => page.evaluate(() => location.pathname + location.search), until = async (read, wanted, why) => { let seen; for (let n = 0; n < 150; n += 1) { seen = await read(); if (seen === wanted) return; await new Promise(done => setTimeout(done, 100)); } assert.equal(seen, wanted, why); };
 const shot = async (page, name) => { if (LOOK) await page.screenshot({ path: `${LOOK}/${name}.png` }); };
 
-async function walk(name, open, width) {
-  const state = { open }, { site, page, errors, asked, end } = await visit(chromium, state, { width }), say = why => `${name}, ${width}: ${why}`;
+/** `open` = the books that must be open; `flagged` = the books whose flag is open. They differ only for a book without an approval. */
+async function walk(name, open, width, { flagged = open, approved = true } = {}) {
+  const state = { open: flagged }, { site, page, errors, asked, end } = await visit(chromium, state, { width, approved }), say = why => `${name}, ${width}: ${why}`;
   try {
     for (const book of BOOKS) {
       const is = open.includes(book.slug), part = book.chapters[2], shelf = `/books?shelf=${book.slug}`;
@@ -93,4 +99,4 @@ async function managing(width) {
   } finally { await end(); }
 }
 const STATES = [["both", SLUGS], ["ahavat", [SLUGS[0]]], ["daat", [SLUGS[1]]], ["none", []]];
-for (const width of [390, 1440]) { await Promise.all(STATES.slice(0, 2).map(([name, open]) => walk(name, open, width))); await Promise.all([...STATES.slice(2).map(([name, open]) => walk(name, open, width)), closing(width)]); await managing(width); }
+for (const width of [390, 1440]) { await Promise.all(STATES.slice(0, 2).map(([name, open]) => walk(name, open, width))); await Promise.all([...STATES.slice(2).map(([name, open]) => walk(name, open, width)), closing(width)]); await Promise.all([managing(width), walk("no-approval", [SLUGS[0]], width, { flagged: SLUGS, approved: false })]); }

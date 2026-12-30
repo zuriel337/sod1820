@@ -1,47 +1,25 @@
 // One flag for each book opens and closes all of it: the reader, the server document, the sitemap, the shelf and the search. No book is known by its name.
+// Here both books carry an approval: that of Daat Tevunot is simulated, and its real record is empty. Without one, see book-approval-337.test.mjs.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import sitemap from "../api/sitemap.js";
-import og from "../api/og.js";
-import { firstWordsHtml2029 } from "../public-reading-deploy/first-words.js";
-import { bookPart, bookPlace, pageDoor } from "../src/data/bookIntake.js";
-import { getAllBookReaderManifests, getBookReaderManifest } from "../src/data/bookReader2029.js";
-import { bookFlag } from "../src/data/bookRegistrations2029.js";
-import { bookIsOpen2029, openBooks2029 } from "../src/lib/bookOpen2029.js";
-import { liveLocks } from "../src/lib/liveLocks2029.js";
-import { PUBLIC_READING_PROFILE_ID, publicReadingPath } from "../src/lib/publicReadingRelease2029.js";
-import { fetchPublicLibraryItem2029 } from "../src/lib/research/publicLibraryContinuity2029.js";
-import { siteSearchBooks } from "../src/lib/research/siteSearch2029.js";
+import { recordApprovals } from "./helpers/bookApprovals337.mjs";
+
+recordApprovals({ "daat-tevunot": true });
+const { bookPart, bookPlace, pageDoor } = await import("../src/data/bookIntake.js");
+const { getAllBookReaderManifests, getBookReaderManifest } = await import("../src/data/bookReader2029.js");
+const { bookFlag } = await import("../src/data/bookRegistrations2029.js");
+const { bookIsOpen2029, openBooks2029 } = await import("../src/lib/bookOpen2029.js");
+const { liveLocks } = await import("../src/lib/liveLocks2029.js");
+const { publicReadingPath } = await import("../src/lib/publicReadingRelease2029.js");
+const { fetchPublicLibraryItem2029 } = await import("../src/lib/research/publicLibraryContinuity2029.js");
+const { siteSearchBooks } = await import("../src/lib/research/siteSearch2029.js");
+const { bookStates } = await import("./helpers/bookStates337.mjs");
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const AHAVAT = "ahavat-torah", DAAT = "daat-tevunot", BOTH = [AHAVAT, DAAT], SITE = "https://sod1820.co.il";
-const row = slug => { const book = getBookReaderManifest(slug); return { id: `row-${slug}`, type: "book", label: book.title, description: book.introduction, identity_key: `book:${slug}`, is_active: true, created_at: "2026-09-10T00:00:00Z", book_slug: slug, source_ref_prefixes: [`book:${slug}`], identity_tiers: { digital_object: { mime: "application/pdf", url: book.pdfUrl } } }; };
-const flags = open => BOTH.map(slug => ({ key: bookFlag(slug), enabled: !open.includes(slug), mode: "all" }));
 const STATES = [["both open", BOTH], ["only Ahavat Torah", [AHAVAT]], ["only Daat Tevunot", [DAAT]], ["both closed", []]];
-
-// The database and the files of the books, for the server's own readers. `answer: false` = the flags do not answer.
-async function served(open, run, { answer = true } = {}) {
-  const real = globalThis.fetch, heads = [], table = Array.isArray(open) ? flags(open) : [];
-  globalThis.fetch = async (raw, options = {}) => {
-    const url = new URL(raw), of = field => url.searchParams.get(field);
-    if (options.method === "HEAD") { heads.push(url.href); return new Response(null, { status: 200, headers: { "content-type": "application/pdf" } }); }
-    if (url.pathname.endsWith("/site_flags")) { if (!answer) throw new Error("flags are down"); return Response.json(table.filter(item => !of("key")?.startsWith("eq.") || of("key") === `eq.${item.key}`)); }
-    if (url.pathname.endsWith("/nodes")) return Response.json(BOTH.map(row).filter(item => !of("metadata->>slug") || of("metadata->>slug") === `eq.${item.book_slug}`));
-    return new Response("[]", { headers: { "content-range": "*/0" } });
-  };
-  try { return { ...await run(), heads }; } finally { globalThis.fetch = real; }
-}
-const release = { publicFoundationPreview: true, publicReadingRelease: PUBLIC_READING_PROFILE_ID, publicReadingProductionArtifact: true };
-const documentOf = (path, open, { search = "", ...how } = {}) => served(open, async () => {
-  let status = 200, html = "", words = null;
-  await og({ ...release, url: `/api/og?path=${path}`, headers: { host: "sod1820.co.il" }, query: { path, crawler: "search" }, publicReadingSearch: search, publicRequestedPath: path, publicReadingFirstWords: facts => { words = facts; } },
-    { setHeader() {}, status(code) { status = code; return this; }, send(value) { html = String(value); } });
-  const get = pattern => html.match(pattern)?.[1]?.replace(/&quot;/g, '"').replace(/&amp;/g, "&");
-  return { status, html, words: words ? firstWordsHtml2029(words) : "", title: get(/<title>([^<]*)/), description: get(/name="description" content="([^"]*)/), robots: get(/name="robots" content="([^"]*)/), canonical: get(/canonical" href="([^"]*)/), image: get(/og:image" content="([^"]*)/), ld: get(/ld\+json">(.*?)<\/script>/) || "" };
-}, how);
-const sitemapOf = (open, how) => served(open, async () => { const res = { setHeader() {}, status() { return this; }, send(body) { this.body = body; return this; } }; await sitemap(release, res); return { locs: [...res.body.matchAll(/<loc>https:\/\/sod1820\.co\.il(\/book\/[^<]*)<\/loc>/g)].map(match => match[1]) }; }, how);
-const WAITS = /^הספר בהכנה\./;
+const { row, flags, documentOf, sitemapOf } = bookStates(BOTH), WAITS = /^הספר בהכנה\./;
 
 for (const [name, open] of STATES) test(`${name}: the reader, the document, the sitemap and the search give one answer`, async () => {
   const map = await sitemapOf(open), rows = flags(open);

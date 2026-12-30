@@ -25,10 +25,13 @@ export const flagged = (availability, flags) => {
 
 /**
  * Three separate facts about one product: the work, the owner's acceptance and the real opening. None of them is read from another one.
+ * A book is open only when two of them stand together: its recorded approval and its own open flag. A flag that was opened for a book nobody approved opens nothing
+ * (ZURIEL 30.12.2026, work_log 980966ab, finding 5 of de0c05ee).
  * `label` is what every place on the site says.
  */
 export function productState(registration, { flags = null, preparation = null } = {}) {
-  const { product, availability } = registration, work = productProgress(product, preparation), { state, since } = flagged(availability, flags);
+  const { product, availability } = registration, work = productProgress(product, preparation), awaits = product.parent === "product:books" && !product.approval,
+    { state, since } = awaits ? { state: "closed", since: null } : flagged(availability, flags);
   const open = state === "open", partial = work.percent !== null && !work.ready;
   const stage = open ? (partial ? "open_growing" : "open") : state === "members" ? "members" : work.ready ? "complete_waiting" : "preparing";
   const label = { open: work.ready ? "פתוח · הושלם 100%" : "פתוח", open_growing: `פתוח · בהכנה ${work.percent}%`, members: "פתוח לרשומים", complete_waiting: "ההכנה הושלמה · טרם נפתח", preparing: work.percent === null ? UNMEASURED : `בהכנה · ${work.percent}%` }[stage];
