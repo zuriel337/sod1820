@@ -18,7 +18,7 @@ import "./publicLibraryContinuity2029.css";
 
 const RESEARCH_PATH = `/codes/${encodeURIComponent("מחקר")}`;
 // A book that has a reader of its own in the public sources. Whether it opens is the state of the book, like any other.
-const OWN_READER = { "ahavat-torah": lazy(() => import("./AhavatTorahSystem2029Page.jsx")) };
+const OWN_READER = { "ahavat-torah": { Page: lazy(() => import("./AhavatTorahSystem2029Page.jsx")), waiting: <FrameState kind="loading" title="פותח את קורא אהבת תורה">המקור הציבורי אומת; טוען את הקורא הקיים.</FrameState> } };
 const CipherComments = lazy(() => import("../components/experience2029/CipherComments2029.jsx"));
 const CipherWorkspace = import.meta.env.VITE_ELS_UNIFIED_WORKSPACE === "true"
   ? lazy(() => import("./Els2029Page.jsx")) : null;
@@ -247,9 +247,9 @@ export default function PublicLibraryContinuity2029Page({ kind = "codes", collec
     else next.delete("page");
     return href + (next.size ? "?" + next.toString() : "");
   };
-  const OwnReader = kind === "books" ? OWN_READER[item?.slug] : null;
-  if (OwnReader && item.readerState === "ready" && item.manifest && params.get("reader") !== "source") return <Suspense fallback={<Sod2029Shell surface="books" title={item.title}><FrameState kind="loading" title={`פותח את קורא ${item.title}`}>המקור הציבורי אומת; טוען את הקורא הקיים.</FrameState></Sod2029Shell>}>
-    <OwnReader publicReadOnly preparation={item.preparation?.[item.slug]} returnTo={returnHref(kind,selectedCollection,location)}/>
+  const own = kind === "books" ? OWN_READER[item?.slug] : null;
+  if (own && item.readerState === "ready" && item.manifest && params.get("reader") !== "source") return <Suspense fallback={<Sod2029Shell surface="books" title={item.title}>{own.waiting}</Sod2029Shell>}>
+    <own.Page publicReadOnly preparation={item.preparation?.[item.slug]} returnTo={returnHref(kind,selectedCollection,location)}/>
   </Suspense>;
   const cipherDetail = kind === "codes" && Boolean(slug && item);
   return <Sod2029Shell surface={kind === "books" ? "books" : "els"} introVariant={cipherDetail ? "none" : undefined} symbol={<NavigationIcon2029 name={kind === "books" ? "books" : "els"} />} eyebrow="קריאה במקורות" title={title}

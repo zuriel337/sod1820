@@ -20,8 +20,7 @@ export function printedPage(manifest, page) {
   return { number, side, label: `דף ${letters(number)} ע״${side}${where}` };
 }
 
-/** What the pages of a book are: a scan of a print, or an edition that was typed and set for the site. */
-export const pageWitness = manifest => (manifest?.intake?.edition.typed ? "במהדורה" : "בסריקה");
+/** The way to the pages themselves: a scan of a print, or an edition that was typed and set for the site. */
 export const pageDoor = manifest => (manifest?.intake?.edition.typed ? "לעמודי המהדורה" : "לראות את הדפוס");
 
 /** A place inside a book, said the same way to the reader, to a saved item and to a journey: the source, the edition, the page of the scan, the printed page and the way back. */
@@ -29,7 +28,7 @@ export function bookPlace(book, page, to = page) {
   const manifest = typeof book === "string" ? getBookReaderManifest(book) : book; if (!manifest) return null;
   const from = clampBookPage(manifest, page), end = Math.max(from, clampBookPage(manifest, to)), chapter = chapterForBookPage(manifest, from), printed = printedPage(manifest, from);
   return { slug: manifest.slug, source: manifest.intake?.identity || null, title: manifest.title, edition: manifest.intake?.edition.line || null, page: from, to: end, locator: end > from ? `p${from}-${end}` : `p${from}`, chapter: chapter?.id || null, printed: printed?.label || null,
-    label: `${manifest.title}, ${end > from ? `עמודים ${from}–${end}` : `עמוד ${from}`} ${pageWitness(manifest)}${printed ? ` (${printed.label} בדפוס)` : ""}`, href: `/book/${manifest.slug}?page=${from}` };
+    label: `${manifest.title}, ${end > from ? `עמודים ${from}–${end}` : `עמוד ${from}`} ${manifest.intake?.edition.typed ? "במהדורה" : `בסריקה${printed ? ` (${printed.label} בדפוס)` : ""}`}`, href: `/book/${manifest.slug}?page=${from}` };
 }
 
 /** A part of a book by the name it has in its address, or nothing when the book has no such part. */

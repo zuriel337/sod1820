@@ -50,7 +50,7 @@ for (const [name, open] of STATES) test(`${name}: the reader, the document, the 
     const book = getBookReaderManifest(slug), is = open.includes(slug), part = slug === AHAVAT ? "bereshit" : book.chapters[2].id; let probes = 0;
     const item = await fetchPublicLibraryItem2029("books", slug, { readRows: async spec => (spec.table === "site_flags" ? rows : [row(slug)]), checkBookSource: async () => { probes += 1; return true; } });
     assert.deepEqual([item.readerState, Boolean(item.manifest), probes], is ? ["ready", true, 1] : ["preparation_closed", false, 0], slug);
-    assert.equal(map.locs.includes(`/book/${slug}`), is, slug); assert.equal(map.heads.includes(book.pdfUrl), is, "the file of a closed book is not even asked for"); assert.equal(map.locs.some(path => path.startsWith(`/book/${slug}/`)), is && slug === AHAVAT, "only a part that is a page of its own is listed");
+    assert.equal(map.locs.includes(`/book/${slug}`), is, slug); assert.equal(map.heads.includes(book.pdfUrl), is, "the file of a closed book is not even asked for"); assert.equal(map.locs.some(path => path.startsWith(`/book/${slug}/`)), is && (slug === AHAVAT || Boolean(book.intake.parts)), "only a part that is a page of its own is listed");
     for (const path of [`/book/${slug}`, `/book/${slug}/${part}`]) {
       const page = await documentOf(path, open); assert.equal(page.status, 200, path); assert.ok(page.title.includes(book.title), page.title); assert.match(page.image, /^https:\/\/sod1820\.co\.il\//, path);
       assert.match(page.robots, is ? /^index, follow/ : /^noindex, follow/, path); assert.equal(WAITS.test(page.description), !is, path);
@@ -82,14 +82,14 @@ test("no opening depends on the name of a book", () => {
   const entry = /function BooksEntry2029\(\) \{[\s\S]*?\n\}/.exec(read("src/App2029.jsx"))[0]; for (const book of getAllBookReaderManifests()) assert.ok(!entry.includes(book.slug), book.slug);
   for (const file of ["src/lib/bookOpen2029.js", "src/lib/research/publicLibraryContinuity2029.js", "src/lib/publicReadingRelease2029.js", "src/pages/BookReader2029Page.jsx", "src/components/books2029/royal/BookGate2029.jsx", "src/components/books2029/royal/BookDesk.jsx"]) for (const book of getAllBookReaderManifests()) assert.ok(!read(file).includes(book.slug), `${file}: ${book.slug}`);
   // The one name in the public page is which component reads the book, after its state has already answered.
-  const page = read("src/pages/PublicLibraryContinuity2029Page.jsx"); assert.equal(page.split("ahavat-torah").length, 2); assert.match(page, /const OWN_READER = \{ "ahavat-torah": lazy\(/); assert.match(page, /if \(OwnReader && item\.readerState === "ready" && item\.manifest &&/); assert.match(page, /readingHref=\{item\.open && item\.readerState === "source_bound" && item\.manifest \?/);
+  const page = read("src/pages/PublicLibraryContinuity2029Page.jsx"); assert.equal(page.split("ahavat-torah").length, 2); assert.match(page, /const OWN_READER = \{ "ahavat-torah": \{ Page: lazy\(/); assert.match(page, /if \(own && item\.readerState === "ready" && item\.manifest &&/); assert.match(page, /readingHref=\{item\.open && item\.readerState === "source_bound" && item\.manifest \?/);
 });
 
 test("every part of every book has an address, and it leads into the book at that part", async () => {
   for (const book of getAllBookReaderManifests()) for (const part of book.chapters) { assert.equal(publicReadingPath(`/book/${book.slug}/${part.id}`), "public"); assert.equal(bookPlace(book, bookPart(book, part.id).from).href, `/book/${book.slug}?page=${part.from}`); }
   assert.equal(bookPart(getBookReaderManifest(DAAT), "no-such-part"), null); assert.equal(publicReadingPath("/book/daat-tevunot/a/b"), "missing");
   const book = getBookReaderManifest(DAAT), [, , part] = book.chapters, page = await documentOf(`/book/${DAAT}/${part.id}`, BOTH);
-  assert.deepEqual([page.title, page.description, page.canonical], [`${part.title} · ${book.title} · סוד 1820`, part.guide, `${SITE}/book/${DAAT}`]); assert.match(page.ld, new RegExp(`"url":"${SITE}/book/${DAAT}/${part.id}"`));
+  assert.deepEqual([page.title, page.description, page.canonical], [`${part.title} · ${book.title} · סוד 1820`, part.guide, `${SITE}/book/${DAAT}${book.intake.parts ? `/${part.id}` : ""}`]); assert.match(page.ld, new RegExp(`"url":"${SITE}/book/${DAAT}/${part.id}"`));
   for (const open of [BOTH, []]) { const unknown = await documentOf(`/book/${DAAT}/no-such-part`, open); assert.deepEqual([unknown.status, /^noindex/.test(unknown.robots), unknown.words], [404, true, ""]); }
 });
 
@@ -97,5 +97,6 @@ test("a typed edition is said to be typed, and its file is known by its fingerpr
   const daat = getBookReaderManifest(DAAT), ahavat = getBookReaderManifest(AHAVAT);
   assert.deepEqual([daat.pdfSha256, daat.pdfBytes], ["3c0520d819875f62ace6bf5b55b5074cabbe62a5a9331ca64a1e58d2ac73935c", 344322]);
   assert.match(bookPlace(daat, 4).label, /עמוד 4 במהדורה/); assert.match(bookPlace(ahavat, 4).label, /עמוד 4 בסריקה/); assert.deepEqual([pageDoor(daat), pageDoor(ahavat)], ["לעמודי המהדורה", "לראות את הדפוס"]);
-  for (const file of ["src/pages/BookEntrancePage.jsx", "src/components/books2029/royal/RoyalSource2029.jsx", "src/pages/RoyalLibrary2029Page.jsx"]) assert.match(read(file), /page(?:Door|Witness)\(/, file);
+  for (const file of ["src/pages/BookEntrancePage.jsx", "src/pages/RoyalLibrary2029Page.jsx"]) assert.match(read(file), /page(?:Door|Witness)\(/, file);
+  assert.match(read("src/components/books2029/royal/RoyalSource2029.jsx"), /edition\.typed \? <h2 [^\n]*במהדורה\{inPrint\}<\/h2>\s*: <h2 [^\n]*בסריקה\{inPrint\}<\/h2>/);
 });
