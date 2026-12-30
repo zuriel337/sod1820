@@ -27,6 +27,8 @@ const calculatorHall = from(`${G337}CalculatorHall337.jsx`, { page: '/gematria' 
 const crown = from(`${G337}CalculatorCrown337.jsx`, { page: '/gematria' });
 const structure = from('src/components/number2029/NumberStructures2029.jsx', { page: '/gematria' });
 const homeNews = from(`${EXPERIENCE}HomeSince.jsx`, { page: '/' });
+const homeFront = from(`${EXPERIENCE}HomeFront337.jsx`, { page: '/' });
+const homeTrends = from('src/components/gauges2029/HomeTrends337.jsx', { page: '/' });
 const library = from('src/pages/PublicLibraryContinuity2029Page.jsx', { page: '/codes' });
 const cipher = from('src/pages/PublicLibraryContinuity2029Page.jsx', { page: '/codes/:slug' });
 const reading = from('src/pages/PublicContinuity2029Page.jsx', { page: '/or-geula' });
@@ -53,7 +55,11 @@ const display = from(`${EXPERIENCE}MyPalace2029.jsx`, { inside: 'display.open' }
 const save = from('src/components/userCenter/PersonalSaveButton2029.jsx', { page: '/number/:value' });
 const post = from(`${EXPERIENCE}PostActionBar2029.jsx`, { page: '/post/:id' });
 const unit = from(`${EXPERIENCE}PostReadingActions2029.jsx`, { page: '/post/:id', many: true });
+const five = from(`${EXPERIENCE}DimensionFiveEntrance.jsx`, { page: '/2029/posts?series=dimension-five' });
+const fiveFilm = from(`${EXPERIENCE}DimensionFiveFilm.jsx`, { inside: 'dimension.film', closed: true });
+const fiveRooms = from('src/components/admin2029/AdminDimensionFiveRooms2029.jsx', { page: '/admin?gate=content', closed: true });
 const book = from('src/pages/Books2029Page.jsx', { page: '/book/:slug' });
+const entrance = from('src/pages/BookEntrancePage.jsx', { page: '/book/:slug' });
 const talk = from('src/components/community2029/CommunityLive2029.jsx', { page: '/community' });
 const spaces = from('src/components/community2029/CommunitySpacesBar.jsx', { page: '/community?view=stream', closed: true });
 const share = from('src/components/ShareActions.jsx', { inside: 'share.open' });
@@ -62,8 +68,16 @@ const here = from(`${EXPERIENCE}SurfaceContextRail2029.jsx`, { inside: 'here.ope
 const hereCommunity = from(`${EXPERIENCE}HereCommunity2029.jsx`, { inside: 'here.open', closed: true });
 
 export const PAGE_ACTIONS = Object.freeze([
+  homeTrends('trends.all', 'לכל המגמות'),
+  homeTrends('trends.open', '{מספר} {ביטוי}', '{מספר} {ביטוי}', many),
+  homeTrends('trends.number', 'לדף המספר {מספר}', 'לדף המספר {מספר}', { inside: 'trends.open' }),
+  homeTrends('trends.close', 'סגירה', 'סגירה', { inside: 'trends.open' }),
+  homeTrends('trends.retry', 'לנסות שוב', 'לנסות שוב', { inside: 'trends.open', closed: true }),
+  homeTrends('trends.lead', '{ביטוי}', '{ביטוי}', { inside: 'trends.open', many: true, closed: true }),
   homeNews('updates.together', '{פריטים מאותו סוג}', '{פריטים מאותו סוג}', many),
   homeNews('updates.all', 'פתח עוד'),
+  homeFront('updates.unit', 'הצג עוד'),
+  homeNews('updates.resume', 'להמשיך', 'להמשיך מהמקום האחרון'),
   // the calculator: the row of tools above the board, the board itself, and the opened method
   calculatorRow('calculator.write', 'לכתוב חידוש', 'לכתוב חידוש', { ...many, opens: 'page' }),
   calculatorRow('calculator.full', 'מלא', 'מחשבון מלא', { inside: 'gematria.open' }),
@@ -175,6 +189,11 @@ export const PAGE_ACTIONS = Object.freeze([
   spaces('talk.space', '{מרחב}', 'מרחב {שם}', many),
   spaces('talk.spaces', 'מרחבי הקהילה'),
   from('src/components/community2029/RoyalT6Front2029.jsx', { page: '/community?view=stream', closed: true })('talk.clock', 'שעון הפעילות'),
+  entrance('book.read', 'להתחיל לקרוא'),
+  entrance('book.rooms', 'לחדרי המחקר'),
+  entrance('book.scan', 'לראות את הדפוס', 'לראות את הדפוס', { opens: 'panel' }),
+  entrance('book.part', '{שם החלק}', '{שם החלק}', many),
+  entrance('book.back', 'להיכל הספרים'),
   talk('talk.send', 'פרסום'),
   talk('talk.attach', 'צירוף קובץ או סרטון'),
   talk('talk.discard', 'מחיקת טיוטה', 'מחיקת טיוטה', closed),
@@ -344,6 +363,19 @@ export const PAGE_ACTIONS = Object.freeze([
   here('here.dismiss', '{choice}', '{choice}', many),
   hereCommunity('here.kind', '{kind}', '{kind}', many),
   hereCommunity('here.send', 'פרסום התגובה'),
+
+  // "מימד חמש": the gate (on its page, on the Home shelf and in its Posts), the newest video, the latest ones and the five rooms
+  five('dimension.newest', '{title}', '{title}', { opens: 'page' }),
+  five('dimension.item', '{title}', '{title}', { ...many, opens: 'page' }),
+  five('dimension.entrance', 'לראות את המשיח שבתוכך. להחיות אותו.', 'לראות את המשיח שבתוכך. להחיות אותו.', { page: '/', opens: 'page' }),
+  five('dimension.room', '{letter} {room}', '{room}', { ...many, opens: 'page' }),
+  five('dimension.all', 'הסרטונים האחרונים', 'הסרטונים האחרונים', { opens: 'page' }),
+  five('dimension.chapters', 'מעבר לכוכבים: הפרקים לפי הסדר', 'מעבר לכוכבים: הפרקים לפי הסדר', { opens: 'page' }),
+  five('dimension.retry', 'לנסות שוב', 'לנסות שוב', closed),
+  five('dimension.film', 'לצפייה בסרט הפתיחה', 'לצפייה בסרט הפתיחה', { ...closed, opens: 'panel' }),
+  fiveFilm('dimension.close', 'חזרה'),
+  fiveFilm('dimension.filmroom', '{letter} {room}', '{room}', { ...many, opens: 'page' }),
+  fiveRooms('dimension.assign', 'שמירה', 'שמירה', many),
 ]);
 
 const HOOKS = new Map([...FRAME_ACTIONS, ...PAGE_ACTIONS].map((entry) => [entry.id, entry.hook]));

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { aboutOf, awakeOf, followedAs, groupNews, homeNews, nextVisit, subjectsOf, readPosts, keepRead, visitKey, withUnit, writerOf } from "../src/lib/homeSince.js";
+import { aboutOf, awakeOf, followedAs, groupNews, homeNews, nextVisit, subjectsOf, readPosts, keepRead, lastPlace, visitKey, withUnit, writerOf } from "../src/lib/homeSince.js";
 const NOW = Date.parse("2026-12-28T20:00:00Z"), H = 3600000, iso = h => new Date(NOW - h * H).toISOString();
 const row = (id, sourceKind, h, more = {}) => ({ id, at: iso(h), follow: more.follow, shelf: more.shelf, item: { sourceKind, sourcePublishedAt: iso(h), ...more.item }, row: more.row || {} });
 const edit = (id, h) => row(id, "post", h, { item: { sourcePublishedAt: iso(3000) }, row: { edited: true } });
@@ -116,4 +116,27 @@ test("the words under a Post do not repeat its name", () => {
   assert.equal(aboutOf({ label: "האם אליהו מוסר לנו? | מה קורה", summary: "האם אליהו מוסר לנו? אלון לוי קורא את השמות." }), "אלון לוי קורא את השמות.");
   assert.equal(aboutOf({ label: "האם אליהו מוסר לנו?", summary: "האם אליהו מוסר לנו? כן." }), "האם אליהו מוסר לנו? כן.");
   assert.equal(aboutOf({ label: "שם" }), null);
+});
+
+const place = (subject, dimensions = {}, h = 1) => lastPlace({ subject, dimensions, updatedAt: iso(h) }, NOW);
+test("the last place is the exact address, with its phrase and method, under the name the reader knows", () => {
+  const focus = "/number/358?focus=%D7%9E%D7%A9%D7%99%D7%97&method=%D7%A8%D7%92%D7%99%D7%9C";
+  assert.deepEqual(place({ id: "358", type: "number", label: "358", href: focus }), { href: focus, name: "משיח", kind: "דף המספר 358" });
+  assert.deepEqual(place({ id: "358", type: "number", label: "358", href: "/number/358" }), { href: "/number/358", name: "358", kind: "דף המספר" });
+  assert.equal(place({ id: "9", type: "post", label: "פוסט", href: "/a#part" }, { surfaceContextHref: "/a?view=map" }).href, "/a?view=map#part", "the same page with more in its address, and the anchor kept");
+  assert.equal(place({ id: "x", type: "phrase", label: "משיח" }, { surfaceContextHref: "/a" }).href, "/a", "a phrase without an address of its own returns to the page it was read in");
+});
+test("the last place never borrows the address of another room, and is not offered when there is none", () => {
+  assert.equal(place({ id: "7", type: "number", label: "7", href: "/world" }, { surfaceContextHref: "/number/358?focus=x" }).href, "/world");
+  for (const href of [undefined, "", "/", "/?a=1", "//evil.example", "https://evil.example/a", "javascript:alert(1)", "/2029/me/research", "/2029/control", "/admin", "/2029/journey", "/life-journey"])
+    assert.equal(place({ id: "1", type: "post", label: "x", href }), null, String(href));
+  assert.equal(lastPlace(null, NOW), null); assert.equal(place(null), null);
+  assert.equal(place({ id: "1", type: "post", label: "x", href: "/a" }, {}, 24 * 31), null, "after a month it is no longer the place one stopped at");
+  assert.equal(lastPlace({ subject: { id: "1", type: "post", label: "x", href: "/a" } }, NOW), null, "a place with no time is not told");
+});
+test("the line of the last place: only outside private research, inside the updates, and not beside the same Post", async () => {
+  const { readFileSync } = await import("node:fs"), source = readFileSync(new URL("../src/components/experience2029/HomeSince.jsx", import.meta.url), "utf8");
+  assert.match(source, /\{keeps \? <Resume lead=\{post\?\.model\.href\} \/> : null\}/);
+  assert.match(source, /keeps = known && !hidden/);
+  assert.doesNotMatch(source, /להמשיך מהמקום האחרון[^\n]*(recordSiteActivity|track)/);
 });

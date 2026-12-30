@@ -14,7 +14,10 @@ export function planFoundations(text) {
     const [id, name, packages, kind, needs, twice, closes] = cells(line);
     rows.push({ id, name, packages, kind, needs, twice, closes });
   }
-  return { checked, rows };
+  // The plan itself says which foundations are closed, in one sentence above the table of what remains. Only the marks up to its full stop count:
+  // the next sentences speak of foundations that are open, or were opened again.
+  const closed = part.match(/^היסודות שנסגרו:([^.\n]*)\./m)?.[1].match(/י\d+/g) || [];
+  return { checked, rows, closed };
 }
 
 export function planProblems(plan) {
@@ -28,14 +31,17 @@ export function planProblems(plan) {
     if (row.kind !== "אחר כך" && (!row.twice || row.twice === "—")) problems.push(`${row.id}: say what would be built twice`);
   }
   for (const row of plan.rows) for (const id of row.needs?.match(/י\d+/g) || []) if (!seen.has(id)) problems.push(`${row.id}: depends on ${id}, which is not in the list`);
+  for (const id of plan.closed) if (!seen.has(id)) problems.push(`${id}: closed, and is not in the list`);
   return problems;
 }
 
 export function planNotice(text, now = Date.now()) {
   const plan = planFoundations(text);
   if (!plan?.rows.length) return [];
-  const block = plan.rows.filter(row => row.kind === "חוסם"), age = plan.checked ? Math.floor((now - Date.parse(plan.checked)) / DAY) : null;
-  const out = [`יסודות פתוחים בתוכנית (${plan.rows.length}, מהם ${block.length} חוסמים הרחבה שנשענת עליהם). הפירוט: ${PLAN_FILE}#foundations-20261226`];
+  const open = plan.rows.filter(row => !plan.closed.includes(row.id)), block = open.filter(row => row.kind === "חוסם"), age = plan.checked ? Math.floor((now - Date.parse(plan.checked)) / DAY) : null;
+  if (!open.length) return [];
+  const shut = plan.rows.length - open.length;
+  const out = [`יסודות פתוחים בתוכנית (${open.length}, מהם ${block.length} חוסמים הרחבה שנשענת עליהם${shut ? `; ${shut} סגורים` : ""}). הפירוט: ${PLAN_FILE}#foundations-20261226`];
   if (block.length) out.push(`  ${block.map(row => `${row.id} ${row.name.split(/[:,]/)[0]} (${row.packages})`).join(" · ")}`);
   if (age === null || age > 14) out.push(`  הרשימה לא נבדקה ${age === null ? "במועד ידוע" : `${age} ימים`}: לעדכן אותה לפני פתיחת הרחבה.`);
   return out;
