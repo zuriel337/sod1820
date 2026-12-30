@@ -453,6 +453,56 @@
      ]
     }
    ]
+  },
+  {
+   "id": "palace",
+   "label": "הארמון מקצה לקצה",
+   "rpcs": [],
+   "tables": [],
+   "scenarios": [
+    {
+     "id": "palace.first-discovery",
+     "label": "אורח פותח גילוי מהמסך הראשון",
+     "role": "guest",
+     "results": []
+    },
+    {
+     "id": "palace.next-discovery",
+     "label": "מגילוי לגילוי נוסף בלחיצה אחת",
+     "role": "guest",
+     "results": []
+    },
+    {
+     "id": "palace.exact-return",
+     "label": "חזרה למקום המדויק אחרי מעבר בין חדרים",
+     "role": "guest",
+     "results": []
+    },
+    {
+     "id": "palace.guest-collection",
+     "label": "אורח אוסף שני פריטים, נרשם ומוצא את שניהם",
+     "role": "guest+member",
+     "results": []
+    },
+    {
+     "id": "palace.return-visit",
+     "label": "ביקור שני: מה התחדש במעקבים שלי",
+     "role": "guest",
+     "results": []
+    },
+    {
+     "id": "palace.private-research",
+     "label": "מחקר פרטי אינו מופיע בשום מקום ציבורי",
+     "role": "guest+member",
+     "results": []
+    },
+    {
+     "id": "palace.one-tree",
+     "label": "ממצא של תורם חדש עובר את אותה דרך ומופיע פעם אחת עם קרדיט",
+     "role": "admin+guest",
+     "results": []
+    }
+   ]
   }
  ]
 }

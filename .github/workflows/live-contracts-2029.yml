@@ -389,6 +389,9 @@ jobs:
         run: |
           npm install --no-save --package-lock=false react-test-renderer@19.3.0
           node --test test/calculator-equals-preview-lifecycle.test.mjs test/community-calculator-runtime-2029.test.mjs test/community-calculator-continuity-2029.test.mjs test/discovery-ticker-2029.test.mjs test/ticker-verses-2029.test.mjs test/river16-public-2029.test.mjs
+      # Every node test that no workflow names, on the site built above, with no way out to the network (test/node-runs-337.json).
+      - name: The preservation run - every other node test, offline (capability guard; uses the pinned renderer from the step above)
+        run: node test/helpers/nodeRuns337.mjs
       # These contracts also depend on Home, saved-library and transport changes outside ELS's path filter.
       - name: Previously unwired ELS contracts and mounted save privacy (every PR)
         run: >-

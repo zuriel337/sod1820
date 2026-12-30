@@ -1,0 +1,67 @@
+{
+ "about": "Every node test and check runs somewhere, or has its reason here (foundation 17, beside test/browser-runs-337.json). What no workflow names runs offline in the capability guard: test/helpers/nodeRuns337.mjs, in live-contracts-2029.yml. The waiting lists only shrink.",
+ "waiting": {
+  "database": {
+   "why": "needs a PostgreSQL of its own: a disposable server, a container or the pglite package",
+   "files": [
+    "scripts/test-agent-dispatch-one-directional-v16.mjs",
+    "scripts/test-community-repeatable-likes.mjs",
+    "scripts/test-def001b-release-packet.mjs",
+    "scripts/test-post-image-representations-v2.mjs",
+    "test/gematria-intake-method-337.test.mjs",
+    "test/gematria-intake-wa-337.test.mjs",
+    "test/name-reading-server-2029.test.mjs",
+    "test/name-reading-settlement.test.mjs",
+    "test/number-reading-gate-337.test.mjs"
+   ]
+  },
+  "browser": {
+   "why": "opens a browser and a server of its own, for one preview that is over",
+   "files": [
+    "scripts/test-account-access-preview.mjs",
+    "scripts/test-content-visible-before-entry-e2e.mjs",
+    "scripts/test-home-world-flight-preview.mjs",
+    "scripts/test-integrated-preview-login-route.mjs",
+    "scripts/test-journey-source-integration.mjs",
+    "scripts/test-number-method-experience-browser.mjs",
+    "scripts/test-posts-connected-preview.mjs",
+    "scripts/test-posts-continuation-preview.mjs",
+    "scripts/test-topic-source-context-browser.mjs",
+    "scripts/test-topic-source-links-browser.mjs",
+    "scripts/test-world-complete-journey.mjs",
+    "scripts/test-world-source-connections.mjs",
+    "scripts/test-world-source-story-1237.mjs",
+    "scripts/test-world-source-story.mjs"
+   ]
+  },
+  "old": {
+   "why": "fails on main of 30.12.2026, alone and without a network: repair the product, repair the test, or retire it",
+   "files": [
+    "scripts/test-2029-opening-shell.mjs",
+    "scripts/test-public-2029-language.mjs",
+    "test/accent-text-contrast-2029.test.mjs",
+    "test/action-adjacency-2029.test.mjs",
+    "test/ahavat-book-prototype-2029.test.mjs",
+    "test/books-unified-reader-2029.test.mjs",
+    "test/calculator-name-analysis-2029.test.mjs",
+    "test/els-guided-discovery.test.mjs",
+    "test/els-guided-language-recognition.test.mjs",
+    "test/els-research-language-restore.test.mjs",
+    "test/g3-client-correlation.test.mjs",
+    "test/gematria-clickable-everywhere-2029.test.mjs",
+    "test/home-context-code-admission-2029.test.mjs",
+    "test/home-external-intake-337-2029.test.mjs",
+    "test/index-review-20261118.test.mjs",
+    "test/personal-buttons-2029.test.mjs",
+    "test/personal-life-journey-hints-entry-2029.test.mjs",
+    "test/post-lineage-2029.test.mjs",
+    "test/post-reading-style-graph-2029.test.mjs",
+    "test/public-internal-year-copy.test.mjs",
+    "test/public-reading-service-capabilities.test.mjs",
+    "test/pulse-shape-contract-2029.test.mjs",
+    "test/relative-time-boundaries-2029.test.mjs",
+    "test/site-search-2029.test.mjs"
+   ]
+  }
+ }
+}

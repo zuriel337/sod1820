@@ -364,8 +364,15 @@ if (mode === "census") {
   for (const l of open.lost) console.log(`  ${l.gone ? "GONE " : "LEFT "} ${l.token} | ${l.where.length > 4 ? `${l.where.length} addresses` : l.where.join(" ")}`);
   for (const f of [...idle.files, ...idle.functions]) console.log(`  NO DECISION ${f}`);
   process.exit(open.routes.length + open.lost.length + idle.files.length + idle.functions.length ? 1 : 0);
+} else if (mode === "matrix") {
+  // The acceptance matrix of the whole palace: rooms x domains, every ability, the full usage scenarios. See scripts/lib/palaceMatrix2029.mjs.
+  const m = await import("./lib/palaceMatrix2029.mjs"); const matrix = JSON.parse(fs.readFileSync(m.MATRIX_FILE, "utf8"));
+  const problems = m.matrixProblems(matrix, await m.matrixSources({ base: opt("base", "origin/main") }));
+  if (args.includes("--render")) fs.writeFileSync(m.MATRIX_DOC, m.renderMatrix(matrix));
+  console.log(m.matrixSummary(matrix)); for (const problem of problems) console.log(`  ${problem}`);
+  process.exit(problems.length ? 1 : 0);
 } else if (mode === "families-capture") await familiesCapture();
 else if (mode === "families-compare") familiesCompare();
 else if (mode === "capture") await capture();
 else if (mode === "compare") compare();
-else { console.error("usage: capture --origin URL --out FILE | compare BASE CANDIDATE | census [--base REF --head REF --out FILE]"); process.exit(2); }
+else { console.error("usage: capture --origin URL --out FILE | compare BASE CANDIDATE | census [--base REF --head REF --out FILE] | matrix [--render] [--base REF]"); process.exit(2); }

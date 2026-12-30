@@ -102,3 +102,34 @@ test("every address of the router belongs to a page family with a probe", () => 
   assert.deepEqual(map.routes.map((r) => r.path).filter((p) => !mapped.has(p)), []);
   for (const f of families) assert.ok(f.probes?.length || f.expect, f.id);
 });
+
+// The acceptance matrix of the whole palace (ZURIEL 337, 30.12.2026): rooms x domains, every ability, and the tests that prove them.
+const palace = await import("../scripts/lib/palaceMatrix2029.mjs");
+const matrixNow = () => JSON.parse(fs.readFileSync(palace.MATRIX_FILE, "utf8"));
+
+test("the matrix is whole: every address has a room, every cell is proven by a test that runs or has a package, no ability is lost", async () => {
+  assert.deepEqual(palace.matrixProblems(matrixNow(), await palace.matrixSources({ base: BASE })), []);
+  assert.equal(fs.readFileSync(palace.MATRIX_DOC, "utf8"), palace.renderMatrix(matrixNow()), "node scripts/royal-parity-2029.mjs matrix --render");
+});
+
+test("the matrix refuses what would let something be forgotten", async () => {
+  const sources = await palace.matrixSources({ base: BASE }); const clone = () => structuredClone(matrixNow());
+  const says = (change, words, more = {}) => { const m = clone(); change(m); const found = palace.matrixProblems(m, { ...sources, ...more }); assert.ok(found.some((l) => l.includes(words)), `${words}: ${found.slice(0, 3)}`); };
+  const room = (m, id) => m.rooms.find((r) => r.id === id); const [proven] = Object.entries(room(matrixNow(), "post").cells).find(([, c]) => c.state === "proven");
+  says((m) => { delete room(m, "post").cells.save; }, "post / save: empty cell");
+  says((m) => { room(m, "post").routes = []; }, "/post/:slug: an address without a room");
+  says((m) => { room(m, "post").cells[proven].evidence = ["test/nothing-runs-this.test.mjs"]; }, "does not exist or does not run");
+  says((m) => { room(m, "post").cells[proven] = { state: "gap", note: "x" }; }, "was proven and no longer is", { before: matrixNow() });
+  says((m) => { m.abilities.shift(); }, "the ability was dropped from the list", { before: matrixNow() });
+  says((m) => { m.abilities.find((a) => a.state === "live" && a.keep).keep = ["src/gone.jsx"]; }, "is gone, and the ability with it");
+  says((m) => { const a = m.abilities.find((x) => x.state === "gone"); delete a.accept; delete a.plan; }, "nothing says what closes it");
+  says((m) => { m.abilities.find((a) => a.state === "closed").decisionId = ""; }, "closed without a decision");
+});
+
+test("every node test and check runs, or has its reason, and the waiting lists only shrink", async () => {
+  const { nodeRuns, waiting } = await import("./helpers/nodeRuns337.mjs"); const groups = Object.values(waiting()), files = groups.flatMap((g) => g.files);
+  assert.equal(new Set(files).size, files.length); assert.deepEqual(files.filter((f) => !fs.existsSync(f)), []);
+  assert.ok(files.length <= 47, `${files.length} are waiting; there were 47`); assert.ok(groups.every((g) => g.why.length > 20));
+  assert.ok(nodeRuns().length > 500);
+  assert.match(fs.readFileSync(".github/workflows/live-contracts-2029.yml", "utf8"), /node test\/helpers\/nodeRuns337\.mjs/);
+});
