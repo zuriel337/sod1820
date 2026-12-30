@@ -197,13 +197,17 @@ export function reclaim({ storage, key, principal, confirm: confirmed, now }) {
 // What a guest chose to keep, and how it reaches an account (package 8). The same recovery record, under the browser's own 'guest' principal: no second store.
 //  - keep: an explicit click of a guest. Nothing is sent anywhere.
 //  - offer: the rows ONE account may be asked about. Showing the question binds them to that account, so another account on this device never sees them.
-//  - adopt: that account said yes to exactly these rows (never to ones it declined before). They move into its OWN recovery record (written first, removed from the guest record after), and confirm() sends them as usual.
+//  - adopt: that account said yes to exactly these rows, as they were shown. If one of them is no longer there word for word, nothing moves and the question is asked again.
+//    They move into its OWN recovery record (written first, removed from the guest record after), and confirm() sends them as usual.
 //  - decline: they stay on the device, bound to the account that was asked, and are never asked about again on their own.
 const GUEST = 'guest', GUEST_LIMIT = 100;
 const guestKey = principalStateKey(GUEST);
 const readGuest = storage => readFull(storage, guestKey, GUEST);
 const writeRecord = (storage, key, principal, items, extras) => storage.setItem(recordKey(key), JSON.stringify({ principal, items, extras, at: Date.now() }));
 const plain = row => ({ bucket: row.bucket, entity: row.entity });
+// What a person answers about: the row itself, word for word. Its address alone is not enough, because an expression that was declined in one method and
+// kept again in another is two rows with one address.
+const wishId = row => `${rowId(row)}|${JSON.stringify(row.entity)}`;
 
 export function keep({ storage, principal, bucket = 'library', entity }) {
   if (principal !== GUEST || !entityIdentity(entity) || !BUCKETS.some(([b]) => b === bucket)) return { ok: false, issue: 'invalid' };
@@ -229,18 +233,18 @@ export function offer({ storage, principal, current, declined = false }) {
   const items = fresh.length ? record.items.filter(r => !again(r)).map(r => r.asked ? r : { ...r, asked: principal }) : record.items;
   if (fresh.length) writeRecord(storage, guestKey, GUEST, items, record.extras);
   const rows = items.filter(r => r.asked === principal && (declined || !r.declined)), present = heldBy(rowsOf(current));
-  return rows.map(row => ({ id: rowId(row), ...plain(row), inAccount: present.has(row) }));
+  return rows.map(row => ({ id: wishId(row), ...plain(row), inAccount: present.has(row) }));
 }
-export function decline({ storage, principal }) {
+export function decline({ storage, principal, ids }) {
   if (!principal || principal === GUEST) return 0;
-  const record = readGuest(storage), rows = record.items.filter(isMine(principal));
+  const record = readGuest(storage), shown = Array.isArray(ids) ? new Set(ids) : null, rows = record.items.filter(r => shown ? r.asked === principal && shown.has(wishId(r)) : isMine(principal)(r));
   if (rows.length) writeRecord(storage, guestKey, GUEST, record.items.map(r => rows.includes(r) ? { ...r, asked: principal, declined: true } : r), record.extras);
   return rows.length;
 }
 export function adopt({ storage, key, principal, ids, confirm: confirmed }) {
   if (!principal || principal === GUEST || confirmed !== true || !Array.isArray(ids)) return [];
-  const record = readGuest(storage), wanted = new Set(ids), rows = record.items.filter(r => r.asked === principal && wanted.has(rowId(r)));
-  if (!rows.length) return [];
+  const record = readGuest(storage), wanted = new Set(ids), rows = record.items.filter(r => r.asked === principal && wanted.has(wishId(r)));
+  if (!rows.length || rows.length !== wanted.size) return [];
   const own = readFull(storage, key, principal), mine = heldBy(own.items);
   const moved = rows.map(row => rowId(mine.has(row) ? mine.rows.find(r => r.bucket === row.bucket && sameItem(r.entity, row.entity)) : mine.put(plain(row))));
   writeRecord(storage, key, principal, mine.rows, own.extras);

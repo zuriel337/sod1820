@@ -154,6 +154,71 @@ test('the same finding kept again for the same account is one row, asked about a
   }
 });
 
+// Journal de30039c, case 1: a yes belongs to the rows on the screen, as they were on the screen, and to nothing that merely has the same address.
+const regular = found('רגיל', 358, 'uf1:regular'), chananel = found('אטב״ח רבנו חנאל', 352, 'uf1:chananel'), values = list => list.map(x => x.metadata.value).sort((a, b) => a - b);
+async function declinedThenAnother(bucket = 'library') {   // the guest kept 358, A said "not now", and a guest kept the same expression in another method
+  const w = world(); let r = await w.enter(null); await r.localOnly('keep', { bucket, entity: regular }); r.stop();
+  r = await w.enter('A'); assert.equal((await r.localOnly('offer')).length, 1); await r.localOnly('decline'); r.stop();
+  r = await w.enter(null); await r.localOnly('keep', { bucket, entity: chananel }); r.stop();
+  return w;
+}
+
+test('"yes" adds only the finding that was shown: one declined before, in another method of the same expression, stays for an explicit return', async () => {
+  for (const [bucket, field] of [['library', 'saved'], ['cart', 'cart'], ['pinned', 'pinned']]) {
+    const w = await declinedThenAnother(bucket); let r = await w.enter('A'); const rows = await r.localOnly('offer');
+    assert.deepEqual(values(rows.map(x => x.entity)), [352], `${bucket}: only the new wish is asked about`);
+    assert.equal((await attach(r, rows)).ok, true);
+    assert.deepEqual(values(w.server.st('A')[field]), [352], `${bucket}: only what was shown is in the account`);
+    assert.deepEqual(await r.localOnly('offer'), [], `${bucket}: the declined one is not asked about on its own`); r.stop();
+    r = await w.enter('B');
+    for (const declined of [false, true]) assert.deepEqual(await r.localOnly('offer', { declined }), [], `${bucket}: another account sees neither`);
+    assert.deepEqual(await r.localOnly('list'), []); r.stop();
+    r = await w.enter('A', true); const waiting = await r.localOnly('offer', { declined: true });
+    assert.deepEqual(waiting.map(x => [x.entity.metadata.value, x.inAccount]), [[358, false]], `${bucket}: it is still there, whole`);
+    assert.equal((await attach(r, waiting)).ok, true);
+    assert.deepEqual(values(w.server.st('A')[field]), [352, 358], `${bucket}: an explicit return adds it beside the other method`); assert.equal(w.record(), null); r.stop();
+  }
+});
+
+test('both methods shown and both agreed to: each arrives once, also when the server did not answer the first time', async () => {
+  const w = await declinedThenAnother(); const r = await w.enter('A'); const rows = await r.localOnly('offer', { declined: true });
+  assert.deepEqual(values(rows.map(x => x.entity)), [352, 358]); assert.equal(new Set(rows.map(x => x.id)).size, 2, 'two rows on the screen are two answers');
+  w.server.down = true; const first = await attach(r, rows); assert.equal(first.ok, false); assert.deepEqual(w.server.st('A').saved, []);
+  w.server.down = false; assert.equal((await attach(r, [], first.ids)).ok, true);
+  assert.deepEqual(values(w.server.st('A').saved), [352, 358]); assert.deepEqual(await r.localOnly('list'), []); assert.equal(w.record(), null); r.stop();
+});
+
+test('an offer that is no longer what the device holds adds nothing, and the question is asked again about what is there now', async () => {
+  // The same finding was kept again in other words, or a new version of its method was kept, after the question was drawn.
+  for (const [now, count] of [[{ ...chananel, title: 'במילים אחרות' }, 1], [{ ...chananel, metadata: { ...chananel.metadata, methodVersion: 2, findingId: 'uf1:chananel:v2', value: 353 } }, 2]]) {
+    const w = world(); let g = await w.enter(null); await g.localOnly('keep', { entity: chananel }); await g.localOnly('keep', { entity: post(9) }); g.stop();
+    const a = await w.enter('A'), old = await a.localOnly('offer'); assert.equal(old.length, 2);
+    g = await w.enter(null); await g.localOnly('keep', { entity: now }); g.stop();
+    const other = await w.enter('A'); await other.localOnly('offer', { declined: true }); other.stop();   // another tab of the same account drew the question again
+    const before = w.storage.getItem(GUEST_RECORD), answer = await a.localOnly('adopt', { confirm: true, ids: old.map(x => x.id) });
+    if (count === 1) {
+      assert.deepEqual(answer, [], 'a row that changed is not the row that was shown, so nothing of the old question is taken');
+      assert.equal(w.storage.getItem(GUEST_RECORD), before); assert.equal(w.server.writes, 0);
+      const fresh = await a.localOnly('offer'); assert.deepEqual(fresh.map(x => x.entity.title).sort(), ['במילים אחרות', 'פוסט 9'].sort());
+      assert.equal((await attach(a, fresh)).ok, true); assert.deepEqual(w.server.st('A').saved.map(x => x.title).sort(), ['במילים אחרות', 'פוסט 9'].sort());
+    } else {
+      assert.equal(answer.length, 2, 'the rows that were shown are still exactly there'); assert.equal((await attach(a, [], answer)).ok, true);
+      assert.deepEqual(w.server.st('A').saved.filter(x => x.metadata).map(x => x.metadata.value), [352], 'the version that was not shown is not taken with them');
+      assert.deepEqual((await a.localOnly('offer')).map(x => x.entity.metadata.value), [353]);
+    }
+    a.stop();
+  }
+});
+
+test('"not now" too belongs to the rows that were shown', async () => {
+  const w = world(); let g = await w.enter(null); await g.localOnly('keep', { entity: regular }); g.stop();
+  const a = await w.enter('A'), shown = await a.localOnly('offer');
+  g = await w.enter(null); await g.localOnly('keep', { entity: chananel }); g.stop();
+  assert.equal(await a.localOnly('decline', { ids: shown.map(x => x.id) }), 1);
+  assert.deepEqual(values((await a.localOnly('offer')).map(x => x.entity)), [352], 'what was kept meanwhile is still asked about');
+  assert.deepEqual(values((await a.localOnly('offer', { declined: true })).map(x => x.entity)), [352, 358]); a.stop();
+});
+
 test('an offline "yes" loses nothing, and the same rows go through on a retry', async () => {
   const w = world(); let r = await w.enter(null); await r.localOnly('keep', { entity: post(1) }); r.stop();
   r = await w.enter('A'); w.server.down = true;
