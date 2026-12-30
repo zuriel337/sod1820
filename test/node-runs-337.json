@@ -1,5 +1,5 @@
 {
- "about": "Every node test and check runs somewhere, or has its reason here (foundation 17, beside test/browser-runs-337.json). What no workflow starts in one of its commands runs offline in the capability guard: test/helpers/nodeRuns337.mjs, in live-contracts-2029.yml. A name in a comment or in a list of paths starts nothing. A file passes only when one of its tests passed, none failed and none of its proofs skipped; a skip is not a pass. The waiting lists hold names and only shrink. `through` holds a check that never starts alone, with the test that loads and runs it. `commits` are the old versions that some of these tests compare with; a shallow checkout fetches them first.",
+ "about": "Every node test and check runs somewhere, or has its reason here (foundation 17, beside test/browser-runs-337.json). What no workflow starts in one of its commands runs offline in the capability guard: test/helpers/nodeRuns337.mjs, in live-contracts-2029.yml. A name in a comment or in a list of paths starts nothing. A file passes only when one of its tests passed, none failed and none skipped; a plain script must also say that it passed. `skips` holds the only tests that may skip, in this run or in the weekly browser one, each with its reason; one that no longer skips comes off. The waiting lists hold names and only shrink. `through` holds a check that never starts alone, with the test that loads and runs it. `commits` are the old versions that some of these tests compare with; a shallow checkout fetches them first.",
  "commits": [
   "6df07087eabd78f7d1b56438b147e2d957ff0ac8",
   "5cafa111075bbb9a8b9e20a204e8260982edf88b",
@@ -15,6 +15,13 @@
  "alone": {
   "why": "writes over a source file and deletes the packaged function while it runs, and another test reads that package",
   "files": ["test/expression-extract-packaging-guard.test.mjs"]
+ },
+ "skips": {
+  "test/spatial-scene-v1-m2.test.mjs · Blender headless parity (golden) vs JS resolver": "needs Blender, which no runner has; the other tests of the file check the same scene in JavaScript",
+  "test/spatial-scene-v1-m2.test.mjs · Blender headless parity (stress-TRS) vs JS resolver": "needs Blender, which no runner has; the other tests of the file check the same scene in JavaScript",
+  "test/spatial-scene-v1-m3.test.mjs · deterministic pipeline: generator reproduces committed manifest + SVG bytes (skips without fontTools/font)": "needs the Python package fontTools; the committed files themselves are checked by the other tests of the file",
+  "test/spatial-scene-v1-m3.test.mjs · live Blender run (skips without bpy): importer builds glyph curves, not placeholder boxes, and parity stays PASS": "needs Blender, which no runner has; the other tests of the file check the same scene in JavaScript",
+  "test/world-pending-batch-safety-2029.test.mjs · real PostgreSQL executes holds and negative preflight cases without product data": "needs a disposable PostgreSQL in a container; the rest of the file reads the same package without it"
  },
  "waiting": {
   "database": {

@@ -108,8 +108,10 @@ const palace = await import("../scripts/lib/palaceMatrix2029.mjs");
 const matrixNow = () => JSON.parse(fs.readFileSync(palace.MATRIX_FILE, "utf8"));
 
 test("the matrix is whole: every address has a room, every cell is proven by a test that runs or has a package, no ability is lost", async () => {
-  assert.deepEqual(palace.matrixProblems(matrixNow(), await palace.matrixSources({ base: BASE })), []);
-  assert.equal(fs.readFileSync(palace.MATRIX_DOC, "utf8"), palace.renderMatrix(matrixNow()), "node scripts/royal-parity-2029.mjs matrix --render");
+  const sources = await palace.matrixSources({ base: BASE }), page = fs.readFileSync(palace.MATRIX_DOC, "utf8"); assert.deepEqual(palace.matrixProblems(matrixNow(), sources), []);
+  assert.equal(palace.withoutAge(page), palace.withoutAge(palace.renderMatrix(matrixNow(), sources.results)), "node scripts/royal-parity-2029.mjs matrix --render");
+  // On which head it was measured, and whether that was current when the page was written, stands on top; it is said and not compared.
+  assert.ok(page.split("\n").slice(0, 6).some((line) => line.startsWith("**המדידה") && line.includes(sources.results.head)));
 });
 
 test("the matrix refuses what would let something be forgotten", async () => {

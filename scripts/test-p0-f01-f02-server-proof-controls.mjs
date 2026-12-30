@@ -13,3 +13,5 @@ try {
 } finally {
   rmSync(isolated, { recursive: true, force: true });
 }
+// Said here too: the copied proof ran to its end, and its copy is gone.
+console.log('P0 F01/F02 archived server proof controls: PASS');
