@@ -46,7 +46,7 @@ function loadLookup(value, caller) {
 
 const fmt = (value) => Number.isFinite(Number(value)) ? Number(value).toLocaleString("en-US") : "—";
 
-export default function CalculatorEqualsPreview2029({ selection, limit = 3, onOpenExpression = null, onOpenAll = null, onShown = null }) {
+export default function CalculatorEqualsPreview2029({ selection, limit = 3, onOpenExpression = null, onOpenAll = null, onShown = null, waiting = "" }) {
   const { user, loading: authLoading } = useAuth();
   const caller = authLoading ? "pending" : user?.id || "guest";
   const [packet, setPacket] = useState(null);
@@ -75,7 +75,7 @@ export default function CalculatorEqualsPreview2029({ selection, limit = 3, onOp
   const shown = Boolean(preview?.items.length);
   useEffect(() => { if (shown) onShown?.(preview.total); }, [shown, key]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!shown) return null;
+  if (!shown) return waiting && selection && rows === null ? <p role="status">{waiting}</p> : null;
   const rest = preview.total - preview.items.length;
   return (
     <section className="sod29-calcpro-equals" aria-label="ביטויים בעלי אותו ערך" data-equals-preview={preview.total}>

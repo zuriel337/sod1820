@@ -416,3 +416,20 @@
   min-block-size: 230px; margin: 0; padding-block-start: 12px;
 }
 @keyframes rf-ai-lit{0%{opacity:.35}55%{opacity:1;transform:scale(1.09)}100%{transform:none}}
+
+/* The first discovery (preview of 337, d7eebee8 and ddaeefc3): a sentence and two open rows of equal words. No boxes: gold words and a small gem between them. */
+#root#root .rf-number .rf-first{min-width:0;padding:4px 2px 2px}
+#root#root .rf-number .rf-first button{all:unset!important;cursor:pointer!important;-webkit-tap-highlight-color:transparent!important}
+#root#root .rf-number .rf-first button:focus-visible{outline:2px solid var(--rf-g)!important;outline-offset:3px!important;border-radius:6px!important}
+#root#root .rf-number .rf-first-say{margin:2px 0 8px;text-align:center;font-size:18px;line-height:1.6;color:var(--rf-mist)}
+#root#root .rf-number .rf-first-say button,#root#root .rf-number .rf-first-say b{color:var(--rf-g)!important;font-weight:700!important}
+#root#root .rf-number .rf-first-say button{text-decoration:underline!important;text-decoration-thickness:1px!important;text-underline-offset:5px!important;text-decoration-color:color-mix(in srgb,var(--rf-g) 45%,transparent)!important}
+#root#root .rf-number .rf-first-words{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,46px);grid-auto-columns:max-content;justify-content:start;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;block-size:92px;mask-image:linear-gradient(90deg,transparent,#000 36px)}
+#root#root .rf-number .rf-first-words::-webkit-scrollbar{display:none}
+#root#root .rf-number .rf-first-words button{display:flex!important;align-items:center!important;white-space:nowrap!important;padding-inline:14px!important;font-size:18px!important;font-weight:600!important;color:var(--rf-ink)!important;position:relative!important}
+#root#root .rf-number .rf-first-words button::after{content:""!important;position:absolute!important;inset-inline-end:-3px!important;inline-size:5px!important;block-size:5px!important;rotate:45deg!important;background:var(--rf-g)!important;opacity:.7!important}
+#root#root .rf-number .rf-first-words button[aria-pressed=true]{color:var(--rf-g)!important;text-shadow:0 0 18px color-mix(in srgb,var(--rf-g) 55%,transparent)!important}
+#root#root .rf-number .rf-first-foot{display:flex;justify-content:space-between;align-items:center;padding-inline:8px;min-height:44px;font-size:14px;color:var(--rf-mist)}
+#root#root .rf-number .rf-first-foot button{color:var(--rf-g)!important;min-height:44px!important;display:flex!important;align-items:center!important}
+@media (hover:hover){#root#root .rf-number .rf-first-words button:hover{color:var(--rf-g)!important}}
+@media (min-width:1000px){#root#root .rf-number .rf-first{grid-column:1}}

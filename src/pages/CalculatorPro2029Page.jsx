@@ -728,7 +728,7 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
 
   const equalsPreview = canonicalSelection ? (
             <CalculatorEqualsPreview2029
-              selection={canonicalSelection} limit={6}
+              selection={canonicalSelection} limit={8} waiting="מחפש ביטויים שווים…"
               onOpenExpression={(item) => {
                 emit("calculator_2029", "equals_preview_phrase_opened", { props: { surface: "professional", method: canonicalSelection.methodKey } });
                 openExpression(item);

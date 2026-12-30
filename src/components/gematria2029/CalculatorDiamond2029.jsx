@@ -444,6 +444,7 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
  {family&&<button className="reset337" onClick={()=>patch({family:''})}>{family.label} · הצג הכול ×</button>}
  {room&&<div className="spaceRail666"><select aria-label="בחירת שיטה במרחב" value={m} onChange={e=>method(e.target.value)}>
  {visible.map(item=><option key={item.methodKey} value={item.methodKey} disabled={!item.computedValue}>{labelOf(item)} · {fmt(item.computedValue)}</option>)}</select></div>}
+ {quick&&classic&&t&&!expanded&&<div className="first337">{canonicalSettled?equals:!row.profile.error&&<p role="status">מחפש ביטויים שווים…</p>}</div>}
  {gridView}
  {classic&&toolkit}
  {!draft&&<div className="classicNames">{names}</div>}
