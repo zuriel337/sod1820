@@ -44,6 +44,12 @@ test("on its way the place is held and says so; not read, the registered name an
   const words = draw({ glance: null });
   assert.match(words, /שם מהמרשם<\/strong>/); assert.match(words, /<p>תקציר מהמרשם<\/p>/);
 });
+test("every unit has one form: a longer one is cut at the same place and its rest opens under a button; the way into the Post always stays outside the cut", async () => {
+  const html = draw({ glance: { ...glance, text: "מילים ".repeat(200) } }), css = await readFile("src/components/experience2029/homeFront337.css", "utf8"), source = await readFile("src/components/experience2029/HomeFront337.jsx", "utf8");
+  assert.match(html, /class="hf-told"[^>]*>.*<\/p><\/div><a class="hf-in"/s); assert.ok(html.includes("מילים ".repeat(199)), "nothing is dropped");
+  assert.match(css, /\.hf-told\{[^}]*overflow:hidden;max-block-size:var\(--hf-told\)/); assert.match(css, /\.hf-told\[data-long\]\{max-block-size:calc\(var\(--hf-told\) - 54px\)/); assert.match(css, /\.hf-told\[data-open\]\{max-block-size:none\}/);
+  assert.match(source, /aria-expanded=\{open\} aria-controls=\{id\}[^\n]*"הצג פחות" : "הצג עוד"/);
+});
 test("no words over a picture, no box and no gem; one look is left", async () => {
   const css = await readFile("src/components/experience2029/homeFront337.css", "utf8");
   assert.doesNotMatch(css, /border:\s*[1-9]|box-shadow|margin(-block|-inline)?(-start|-end)?:-[2-9]\d/);
