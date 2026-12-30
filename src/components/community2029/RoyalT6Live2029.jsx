@@ -3,14 +3,16 @@
 // Load is gradual: a page of chat roots with two levels of replies, a page of the stream; a thread that is opened asks for its own missing messages (older mail pages while a
 // reply's parent is missing; deeper chat replies level by level), once, within a fixed budget, and says so when it stopped short.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fetchCommunityArchivePage, fetchCommunityReplies, fetchCommunityReplyCounts } from "../../lib/community/communityArchive.js";
+import { fetchCommunityArchivePage, fetchCommunityReplies, fetchCommunityReplyCounts, normalizeCommunityRow } from "../../lib/community/communityArchive.js";
+import { SPACES_ON } from "../../lib/community/communitySpacesOpen.js";
 import { loadStreamPage, streamWindow, REALITY, MAIL_SOURCE } from "../../lib/community/communityGroupStream2029.js";
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
 import { admitChat } from "../../lib/community/communityRoyalTour6.js";
 import { liveStreamMessage } from "../../lib/community/communityRoyalTour6Live.js";
 import { gematriaMessages, readGematria } from "../../lib/community/communityRoyalTour6Gematria.js";
 
-const CHAT_PAGE = 24, FIRST_DEPTH = 2, same = row => row;
+const CHAT_PAGE = 24, FIRST_DEPTH = 2, same = row => row, PLACE_PAGE = 12;
+// The inner spaces of the one community (ZURIEL 29.12.2026): closed, this front reads exactly what it read before (communitySpacesOpen.js).
 // Budget of one opened thread: mail pages, chat levels and requests. Beyond it the thread says it is partial.
 export const THREAD_BUDGET = Object.freeze({ mailPages: 6, chatLevels: 12, requests: 60, perLevel: 20 });
 
@@ -27,9 +29,8 @@ async function repliesOf(parents, fetched, limitPerLevel) {
   return { rows: lists.flat(), requests: targets.length + 1, capped };
 }
 
-async function readChat(offset, fetched) {
-  const page = await fetchCommunityArchivePage({ limit: CHAT_PAGE, offset });
-  const roots = page.rows || [];
+// The roots with their first levels of replies: the same expansion for the chat's roots and for the discussions of the places.
+async function withReplies(roots, fetched) {
   const out = [];
   let level = roots;
   for (let depth = 0; depth < FIRST_DEPTH && level.length; depth++) {
@@ -37,13 +38,31 @@ async function readChat(offset, fetched) {
     out.push(...got.rows);
     level = got.rows;
   }
-  return { rows: [...roots, ...out], nextOffset: page.nextOffset ?? offset + roots.length, done: roots.length < CHAT_PAGE };
+  return [...roots, ...out];
+}
+
+async function readChat(offset, fetched) {
+  const page = await fetchCommunityArchivePage({ limit: CHAT_PAGE, offset });
+  const roots = page.rows || [];
+  return { rows: await withReplies(roots, fetched), nextOffset: page.nextOffset ?? offset + roots.length, done: roots.length < CHAT_PAGE };
+}
+
+// The discussions of the places: the shared reader's approved roots (communityRecent2029.readPlaceRows), turned into the chat's own rows, each with the place it was written in.
+async function readPlaces(offset, fetched) {
+  const [{ readPlaceRows, placeSource }, { getPublicResearchClient: client }] = await Promise.all([import("../../lib/community/communityRecent2029.js"), import("../../lib/research/researchViewMode.js")]);
+  const { rows, slugs, titles } = await readPlaceRows(client(), { limit: PLACE_PAGE, offset });
+  const shown = rows.map(raw => {
+    const place = placeSource(raw.target_type, raw.target_id, slugs);
+    const row = normalizeCommunityRow(raw);
+    return place.href ? { ...row, postLink: { href: place.href, title: raw.target_type === "post" ? titles[String(raw.target_id)] || "" : "", label: raw.target_type === "post" ? "הפוסט" : place.label } } : row;
+  });
+  return { rows: await withReplies(shown, fetched), offset: offset + rows.length, done: rows.length < PLACE_PAGE };
 }
 
 export function useLiveStream6(enabled = true) {
   const [state, setState] = useState({ messages: [], status: "loading", hasMore: false, notice: "" });
   const [threadState, setThreadState] = useState(null);
-  const chat = useRef({ offset: 0, done: false, rows: [] }), stream = useRef({ pages: { groups: {}, [REALITY]: {} }, rows: [] });
+  const chat = useRef({ offset: 0, done: false, rows: [] }), places = useRef({ offset: 0, done: !SPACES_ON, rows: [] }), stream = useRef({ pages: { groups: {}, [REALITY]: {} }, rows: [] });
   const gem = useRef({ asked: false, feed: null }), extra = useRef({ chat: [], mail: [], mailPage: {} }), fetched = useRef(new Set()), threads = useRef(new Map());
   const busy = useRef(false), alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
@@ -51,7 +70,7 @@ export function useLiveStream6(enabled = true) {
   // All rows read so far, each admitted on its own, without duplicates.
   const collect = useCallback(() => {
     const seen = new Set(), messages = [];
-    const all = [...chat.current.rows, ...extra.current.chat].map(r => admitChat(r, same)).concat([...stream.current.rows, ...extra.current.mail].map(liveStreamMessage), gematriaMessages(gem.current.feed));
+    const all = [...chat.current.rows, ...places.current.rows, ...extra.current.chat].map(r => admitChat(r, same)).concat([...stream.current.rows, ...extra.current.mail].map(liveStreamMessage), gematriaMessages(gem.current.feed));
     for (const m of all) if (m && !seen.has(m.id)) { seen.add(m.id); messages.push(m); }
     return messages;
   }, []);
@@ -67,6 +86,9 @@ export function useLiveStream6(enabled = true) {
       if (!chat.current.done) {
         try { const got = await readChat(chat.current.offset, fetched.current); chat.current = { offset: got.nextOffset, done: got.done, rows: [...chat.current.rows, ...got.rows] }; } catch { chatFailed = true; }
       }
+      if (!places.current.done) {
+        try { const got = await readPlaces(places.current.offset, fetched.current); places.current = { offset: got.offset, done: got.done, rows: [...places.current.rows, ...got.rows] }; } catch { chatFailed = true; }
+      }
       // Two reads of the one stream reader: the groups with the mail, and the public channel. The findings reader is not asked: a finding is not a message of this front.
       const KEYS = ["groups", REALITY];
       const pending = KEYS.filter(k => streamWindow(stream.current.pages[k], k).more.length);
@@ -79,7 +101,7 @@ export function useLiveStream6(enabled = true) {
       }
       if (gematria) await gematria;
       const messages = collect();
-      const hasMore = !chat.current.done || KEYS.some(k => streamWindow(stream.current.pages[k], k).more.length > 0);
+      const hasMore = !chat.current.done || !places.current.done || KEYS.some(k => streamWindow(stream.current.pages[k], k).more.length > 0);
       if (alive.current) setState({ messages, hasMore, status: !messages.length && (chatFailed || streamFailed) ? "error" : "ready",
         notice: messages.length && (chatFailed || streamFailed) ? "חלק מהמקורות לא נטענו כרגע. מה שמוצג נכון, ואפשר לנסות שוב." : "" });
     } finally { busy.current = false; }

@@ -63,6 +63,7 @@ const ties = from('src/components/books2029/royal/library/LibraryRelations.jsx',
 const shelves = from('src/pages/RoyalLibrary2029Page.jsx', { page: '/books' });
 const entrance = from('src/pages/BookEntrancePage.jsx', { page: '/book/:slug' });
 const talk = from('src/components/community2029/CommunityLive2029.jsx', { page: '/community' });
+const spaces = from('src/components/community2029/CommunitySpacesBar.jsx', { page: '/community?view=stream', closed: true });
 const share = from('src/components/ShareActions.jsx', { inside: 'share.open' });
 const shareMore = from(`${EXPERIENCE}ShareMore2029.jsx`, { inside: 'share.open' });
 const here = from(`${EXPERIENCE}SurfaceContextRail2029.jsx`, { inside: 'here.open', closed: true });
@@ -187,6 +188,9 @@ export const PAGE_ACTIONS = Object.freeze([
   book('book.resolve', 'סנכרון מחדש ושמירה', 'סנכרון מחדש ושמירה', closed),
   book('book.research', 'הוסף למחקר'),
   book('book.raziel', '✦ רזיאל · נעול', '✦ רזיאל · נעול', closed),
+  spaces('talk.space', '{מרחב}', 'מרחב {שם}', many),
+  spaces('talk.spaces', 'מרחבי הקהילה'),
+  from('src/components/community2029/RoyalT6Front2029.jsx', { page: '/community?view=stream', closed: true })('talk.clock', 'שעון הפעילות'),
   shelves('books.shelves', 'הספרים'),
   shelves('books.relations', 'קשרים וגילויים'),
   shelves('books.lead', 'על הספר', 'על הספר', { opens: 'panel' }),
