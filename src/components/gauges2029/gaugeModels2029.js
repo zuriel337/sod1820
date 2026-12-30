@@ -106,7 +106,7 @@ export function dayFacts(rhythm, count = 42) {
   if (DAY.test(rhythm.asOf || "")) { const last = out.at(-1); last.word = last.d === rhythm.asOf ? "היום" : last.d === addDays(rhythm.asOf, -1) ? "אתמול" : `ביום ${DAY_NAMES[weekday(last.d)]}`; }
   return out;
 }
-const lastWord = days => days.at(-1).word || "היום";
+export const lastWord = days => days.at(-1).word || "היום";
 export const weekday = day => new Date(day + "T00:00:00Z").getUTCDay();
 
 /** Sunday first, each day of the last seven once. */

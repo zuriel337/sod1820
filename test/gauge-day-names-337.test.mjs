@@ -29,3 +29,7 @@ test("the reader of the site says its day by the clock of Israel", async () => {
   const day = new Function("return " + /israelDay = (.*);/.exec(text)[1])();
   assert.equal(day(new Date("2026-12-29T13:00:00Z")), "2026-12-29"); assert.equal(day(new Date("2026-12-29T22:30:00Z")), "2026-12-30");
 });
+test("the end of the pulse line carries the word of its last day, never a fixed today", async () => {
+  const text = await readFile("src/components/gauges2029/RoyalGauges2029.jsx", "utf8"), body = text.slice(text.indexOf("function PulseGauge"), text.indexOf("export function", text.indexOf("function PulseGauge") + 9));
+  assert.match(body, /\{lastWord\(days\)\}<\/text>/); assert.doesNotMatch(body, />היום</);
+});

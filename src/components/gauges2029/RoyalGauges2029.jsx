@@ -3,7 +3,7 @@
 // and two sizes: "line" (36px high, for the top of a screen) and "panel" (the open sheet). A panel is drawn at the real width of its place, 1 unit = 1 pixel, so
 // its words keep their size on a phone.
 import React, { useId, useLayoutEffect, useRef, useState } from "react";
-import { DAY_NAMES, PEOPLE_LIGHTS, he, monthLabel, trendName, turnOf } from "./gaugeModels2029.js";
+import { DAY_NAMES, PEOPLE_LIGHTS, he, lastWord, monthLabel, trendName, turnOf } from "./gaugeModels2029.js";
 
 const TAU = Math.PI * 2, share = (a, b) => (b > 0 ? Math.min(1, a / b) : 0);
 const at = (cx, cy, r, turn) => [cx + Math.sin(turn * TAU) * r, cy - Math.cos(turn * TAU) * r];
@@ -103,7 +103,7 @@ export function PulseGauge({ facts, size, wide }) {
     <path d={`M${W - pad / 2},${base}${d}L${X(end)},${base}`} pathLength="1" className="rg29-pulse" stroke={`url(#${id})`} strokeWidth={line ? 1.6 : 2.4} />
     <Bead x={X(end) - step * .34} y={base} r={line ? 2.2 : 4.5} beat />
     {line ? null : <>{[top, end].filter((v, i, l) => l.indexOf(v) === i).map(i => <text key={i} x={Math.min(W - 34, Math.max(34, X(i)))} y={i === top ? base - up - 6 : base - days[i].n / max * up - 10} className="rg29-num is-small" fontSize="19">{he(days[i].n)}</text>)}
-      <text x={W - pad} y={H - 14} className="rg29-word" textAnchor="start" fontSize="16">{dayLabel(days[0].d)}</text><text x={pad} y={H - 14} className="rg29-word" textAnchor="end" fontSize="16">היום</text></>}
+      <text x={W - pad} y={H - 14} className="rg29-word" textAnchor="start" fontSize="16">{dayLabel(days[0].d)}</text><text x={pad} y={H - 14} className="rg29-word" textAnchor="end" fontSize="16">{lastWord(days)}</text></>}
   </Svg>;
 }
 const dayLabel = d => `${Number(d.slice(8))}.${Number(d.slice(5, 7))}`;
