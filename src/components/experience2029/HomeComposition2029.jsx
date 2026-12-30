@@ -33,6 +33,7 @@ const HomeLiving2029 = lazy(() => import("./HomeLiving2029.jsx"));
 import { SystemFeedContext2029 } from "./systemFeedContext2029.js";
 import SeriesBell2029 from "./SeriesBell2029.jsx";
 import { GemExpression2029, GemValue2029 } from "./GemOperand2029.jsx";
+import { GemControls2029 } from "./gemControls2029.js";
 import HomeSearch2029 from "./HomeSearch2029.jsx";
 import HomeGematriaLine2029 from "./HomeGematriaLine2029.jsx";
 import HomeFeaturedPost2029, { useHomeFeaturedPost } from "./HomeFeaturedPost2029.jsx";
@@ -40,6 +41,7 @@ import { HOME_SECTIONS_2029 } from "../../lib/research/homeSections2029.js";
 import { externalIntakeModels2029 } from "../../lib/homeExternalIntake2029.js";
 import { mapItemsByActivity } from "../../lib/nowPublications2029.js";
 import BuildingSignupNote2029 from "./BuildingSignupNote2029.jsx";
+import { MAP_CATEGORY } from "../../lib/homeSince.js";
 import { weeklyTrend, trendText } from "../../lib/weeklyTrend2029.js";
 import { thumb } from "../../lib/img.js";
 import { useReveal } from "./useReveal2029.js";
@@ -155,6 +157,7 @@ function homeUpdateMedia(model) {
 }
 
 // The large lead of "עדכונים אחרונים" (the newest update); the first thing under the opening, so it loads eagerly at high priority in a reserved box.
+const GEM_CONTROLS = { Expression: GemExpression2029, Value: GemValue2029 };
 function homeLeadMedia(model) {
   const image = homeMediaProps2029(model.thumb, "lead");
   return image.src ? <img className="h29-lead-img" {...image} alt="" width="480" height="270" loading="eager" fetchPriority="high" decoding="async"
@@ -299,11 +302,18 @@ function PrimarySeriesCard({ series, spec, teaser, families = [], extra = [], wi
 // One read of the series catalog serves both Home areas (the flagship region and the other series) AND the shared feed's details
 // (the reader shares one read; each series shows its own explicit count inside the 90-day window: `homeDisplay` in the series identity).
 const HOME_SERIES_REFRESH_MS = 5 * 60 * 1000;
-function useHomeSeries(ready = true) {
+// `short`: the short Home shows one thing of the series, the reality map under the updates, so it makes only that one read.
+function useHomeSeries(ready = true, short = false) {
   const [state, setState] = useState({ series: [], familyItems: [], loading: true, failed: false });
   const lastRead = useRef(0);
   const read = useCallback(signal => {
     const primary = CONTENT_SERIES_2029.find(spec => spec.priorityLane === "primary");
+    if (short) return fetchContentSeriesFamilyMembers2029(primary.key, { category: MAP_CATEGORY, perFamily: 8, signal }).then(mapDocuments => {
+      if (signal.aborted) return;
+      lastRead.current = Date.now();
+      // A later read that brought nothing leaves what stands.
+      setState(was => ({ ...was, mapDocuments: mapDocuments.length ? mapDocuments : was.mapDocuments || [], loading: false }));
+    });
     return Promise.all([
       fetchContentSeriesCatalog2029({ homeOnly: true, homeDisplay: true, signal }),
       primary ? fetchContentSeriesFamilyMembers2029(primary.key, { signal }).catch(() => []) : Promise.resolve([]),
@@ -316,7 +326,7 @@ function useHomeSeries(ready = true) {
       const series = result.series.map(item => item.priorityLane === "primary" ? { ...item, items: mapItemsByActivity(item.items, extra) } : item);
       setState({ series, familyItems: extra, loading: false, failed: false });
     });
-  }, []);
+  }, [short]);
   useEffect(() => {
     if (!ready) return undefined;
     const controller = new AbortController();
@@ -557,7 +567,7 @@ export default function HomeComposition2029({
   // Items already shown elsewhere in the Home post lists are excluded from the standalone list.
   // Do not compete with the lazy opening for bandwidth. The series supplies
   // the lead, so begin as soon as its host mounts, without waiting for idle.
-  const seriesState = useHomeSeries(!living || openingReady);
+  const seriesState = useHomeSeries(!living || openingReady, gateHome);
   const featured = useHomeFeaturedPost(living ? topReady && livingFeaturedNear : treasuryAdmitted);
   const midrashState = publicReadingPath("/beit-midrash", { isAdmin: adminViewer });
   // Or HaGeula has its own public address: its stories do not wait for the world gate (ZURIEL 2.12.2026).
@@ -568,7 +578,7 @@ export default function HomeComposition2029({
   const latest = useMemo(() => postLatestModels2029(feed, null, { postsOnly }), [feed, postsOnly]);
   // The living stream keeps the classic list's gallery behaviour: a gallery update points at its in-page arrival (#reality-image-…), where the picture takes focus.
   const frontFeed = useMemo(() => living && feed
-    ? { ...feed, ...separate337(postLatestModels2029(feed, null, { postsOnly, galleryInHome: true, living: true }), gateHome) } : feed, [living, feed, postsOnly, gateHome]);
+    ? { ...feed, ...separate337(postLatestModels2029(feed, null, { postsOnly, galleryInHome: true, living: true }), gateHome), mapDocuments337: seriesState.mapDocuments } : feed, [living, feed, postsOnly, gateHome, seriesState.mapDocuments]);
   const livingOwn = useMemo(() => {
     if (!living) return latest;
     const shown = new Set(homeFrontRows(frontFeed?.homeFront || []).map(model => model.id));
@@ -621,14 +631,14 @@ export default function HomeComposition2029({
         then the updates and the map card stand side by side on a desktop and stack on a phone. */}
     {/* The living stylesheet is lazy too. Reserve the first viewport before either chunk arrives. */}
     {living ? <Suspense fallback={reserve}>
-      <SystemFeedContext2029.Provider value={frontFeed}>
-      <HomeLiving2029 gateHome={gateHome} front337={frontFeed?.homeFront} category337={frontFeed?.category337} target337={targetImageId} showSections={showSections} onOpeningReady={setOpeningReady} onVideosNear={setLivingVideosNear} onFeaturedNear={setLivingFeaturedNear} primarySeries={primarySeries} primarySpec={primarySpec} families={livingData?.families} videoModels={livingData?.videoModels} videosHref={HOME_VIDEOS_HREF}
+      <SystemFeedContext2029.Provider value={frontFeed}><GemControls2029.Provider value={GEM_CONTROLS}>
+      <HomeLiving2029 gateHome={gateHome} category337={frontFeed?.category337} target337={targetImageId} showSections={showSections} onOpeningReady={setOpeningReady} onVideosNear={setLivingVideosNear} onFeaturedNear={setLivingFeaturedNear} primarySeries={primarySeries} primarySpec={primarySpec} families={livingData?.families} videoModels={livingData?.videoModels} videosHref={HOME_VIDEOS_HREF}
         ownModels={livingOwn} externalModels={livingData?.externalModels} systemPulse={pulse} notable={data.notable} notableLoading={data.notableLoading} people={people} onWorldNear={setLivingWorldNear}
         midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} orGeulaOpen={orGeulaOpen} onNavigate={onNavigate} onOpenNow={onOpenNow}
         archiveHref={PUBLIC_READING_RELEASE ? "/archive?tab=cascade" : "/2029/posts"} featured={featured} mediaFor={homeMediaProps2029} elsEntry={elsEntry} continuity={continuity} otherSeries={<HomeOtherSeries state={seriesState} />}
         latestUpdates={<HomeLatestFront2029 media={homeUpdateMedia} leadMedia={homeLeadMedia} postsOnly={postsOnly} />}
         buildingNote={<BuildingSignupNote2029 scope="home" onSignup={scrollToNewsletter} />} />
-      </SystemFeedContext2029.Provider>
+      </GemControls2029.Provider></SystemFeedContext2029.Provider>
     </Suspense> : null}
     {living ? null : <>
     <div className="h29-band" data-home-band="true">
@@ -781,7 +791,8 @@ export default function HomeComposition2029({
       </div>
     </details>
     </>}
-    {showSections && <>
+    {/* The short Home has one invitation, in the word from the system right after the updates; it keeps this address (ZURIEL 29.12.2026). */}
+    {showSections && !gateHome && <>
     <section id="home-newsletter" className="h29-launch-card h29-newsletter-end" aria-label="הרשמה לעדכונים במייל" data-home-newsletter="end"><NewsletterSignup2029 /></section>
     </>}
   </div>;

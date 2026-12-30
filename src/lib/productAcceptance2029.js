@@ -7,7 +7,9 @@ export const ACCEPTANCE_CHECKS = Object.freeze({
   security: "אבטחה", performance: "ביצועים", navigation: "ניווט", sharing: "שיתוף", recovery: "שחזור",
 });
 const TIERS = new Set(["hall", "item"]), DAY = /^\d{4}-\d{2}-\d{2}$/, UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
-const FIELDS = new Set(["title", "line", "tier", "parent", "linkId", "href", "visual", "shown", "progress", "acceptance", "approval", "opened", "renewed", "promo", "guide"]);
+const FIELDS = new Set(["title", "line", "tier", "parent", "linkId", "href", "visual", "shown", "progress", "acceptance", "approval", "opened", "renewed", "promo", "guide", "subjects"]);
+// What a product is tied to in the site's tree, in the words the follow engine already knows.
+export const PRODUCT_SUBJECT = /^(?:number:[1-9]\d{0,5}|(?:cat|author):\S.*)$/;
 const text = value => typeof value === "string" && value.trim().length > 0;
 const count = value => Number.isInteger(value) && value >= 0;
 const record = value => value && DAY.test(value.on || "") && UUID.test(value.decision || "");
@@ -25,6 +27,7 @@ export function inspectProduct(product) {
   if (!record(product.shown)) errors.push("product.shown must point to the owner's recorded decision to show it");
   if (product.approval != null && !record(product.approval)) errors.push("product.approval must point to the owner's recorded acceptance");
   if (product.opened != null && !record(product.opened)) errors.push("product.opened must carry the day and the record of the opening");
+  if (product.subjects != null && !(Array.isArray(product.subjects) && product.subjects.length > 0 && product.subjects.every(subject => PRODUCT_SUBJECT.test(subject)))) errors.push("product.subjects names ties of the tree: number:, cat: or author:");
   const { progress } = product;
   if (progress != null && !(progress.source === "books.preparation" && text(progress.key)) && !(progress.source === "milestones" && Array.isArray(progress.steps) && progress.steps.length > 0
     && progress.steps.every(step => text(step.label) && Number.isInteger(step.total) && step.total > 0 && (step.completed === null || (count(step.completed) && step.completed <= step.total && (step.completed === 0 || text(step.evidence)))))))
