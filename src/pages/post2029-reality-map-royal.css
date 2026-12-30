@@ -697,6 +697,9 @@
 .sod29-reading-source .research-post-intro :is(.research-post-subtitle,.research-post-byline){
   color:var(--s29-ink);margin:0;text-align:center
 }
+/* Centred from the FIRST paint (30.12.2026): the reader starts every paragraph from the right until the line measure marks it short, so in the first
+   document the subtitle jumped from the right to the centre. A subtitle the measure finds long (data-sod-lines="start") still starts from the right. */
+.sod29-reading-source .research-post-intro :is(.research-post-subtitle,.research-post-byline):not([data-sod-lines="start"]){text-align:center!important}
 .sod29-reading-source .research-post-byline{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 .35rem}
 .sod29-reading-source .research-post-byline a{
   display:inline-flex;align-items:center;min-block-size:44px
