@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { razielFindingEvidenceLane } from "../src/lib/research/razielGroundedSourceComposer.js";
 import { contextWithAskedNotes } from "../supabase/functions/_shared/numberReading.js";
 import { runAiAnalyze } from "./helpers/ai-analyze-handler.mjs";
+import { buildRazielTranscript } from "../src/lib/research/razielSessionRequest2029.js";
 
 const finding = (verification) => ({ kind: "gematria", subject: {}, source: {}, evidence: {}, verification });
 
@@ -42,4 +43,19 @@ test("an allowance that cannot be read opens no paid turn and says why", async (
     assert.equal(run.result.error, "quota");
     assert.match(run.result.message, /אפשר לנסות שוב/);
   }
+});
+
+test("the conversation keeps the questions and drops earlier answers, in the request and on the server", async () => {
+  const thread = [{ role: "user", text: "מה יש ב-776?" }, { role: "raziel", text: "STALE-FINDING-MARKER" }];
+  assert.equal(buildRazielTranscript(thread), "משתמש: מה יש ב-776?");
+  const run = await ask({ body: { kind: "research", persona: "raziel", subject: "ואיפה זה נמצא?", visitor_id: "vgapvisitor", intelligence_level: "fast",
+    context: "שיחה אחרונה:\nמשתמש: מה יש ב-776?\nרזיאל: STALE-FINDING-MARKER" } });
+  assert.equal(run.models.length, 1);
+  assert.doesNotMatch(JSON.stringify(run.models.map((m) => [m.system, m.user])), /STALE-FINDING-MARKER/);
+});
+
+test("facts replayed on a continued research turn do not reach the model", async () => {
+  const run = await ask({ body: { kind: "research", persona: "raziel", subject: "ספר לי על אמונה ותקווה", visitor_id: "vgapvisitor",
+    intelligence_level: "fast", again: true, research_contract: "public-number-research-run-v1", facts: "STALE-FACT-MARKER" } });
+  assert.doesNotMatch(JSON.stringify(run.models.map((m) => [m.system, m.user])), /STALE-FACT-MARKER/);
 });

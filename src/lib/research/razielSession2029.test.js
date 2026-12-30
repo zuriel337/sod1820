@@ -68,7 +68,8 @@ test("continuity request carries the canonical opt-in and bounded resolved ident
 
   const request = buildRazielSessionRequest({ question: "ומה הקשר ל־1820?", state, contextSnapshot: snapshot });
   assert.equal(request.researchContract, "public-number-research-run-v1");
-  assert.match(request.context, /משתמש: מה זה 776\?\nרזיאל: תשובה/);
+  assert.match(request.context, /משתמש: מה זה 776\?/);
+  assert.doesNotMatch(request.context, /רזיאל:/, "an earlier answer is not sent back as evidence");
   assert.equal(request.conversationResolution?.referential_follow_up, true);
   assert.deepEqual(request.conversationResolution?.pair, [776, 1820]);
   assert.equal(request.conversationResolution?.guards?.server_must_reauthorize, true);

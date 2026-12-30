@@ -2902,10 +2902,12 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
     // אם המודל לא החזיר JSON תקין — נופל למחרוזת {analysis} והפרונט עוטף כ-{answer}.
     if (String(body?.persona || "").toLowerCase() === "raziel") {
       if (engine !== "claude" || !ANTHROPIC_KEY) return json({ analysis: null, error: "not_configured" });
-      const rFacts = String(body?.facts || "").slice(0, 3500);
+      // A continued research turn reads its evidence again; facts replayed from the earlier turn are not evidence.
+      const rFacts = body?.again && body?.research_contract ? "" : String(body?.facts || "").slice(0, 3500);
       const rSubject = subject;
       const rPath = String(body?.path || "").slice(0, 40);
-      const rCtxHint = String(body?.context || "").slice(0, 600);
+      // An earlier answer sent back as history is not evidence, whatever client sent it.
+      const rCtxHint = String(body?.context || "").slice(0, 600).split("\n").filter((line) => !line.startsWith("רזיאל:")).join("\n");
       const rAgain = !!body?.again;
       // 🧭 Advanced-mode gate — opt-in only (RAZIEL_ADVANCED_NUMBER_PAGE_v0). Absent/false → every line
       // below this block behaves exactly as before (rMode false ⇒ no plan, no surface block, kind="raziel").

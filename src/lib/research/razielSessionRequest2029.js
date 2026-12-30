@@ -414,8 +414,10 @@ export function selectRazielContinuation(thread = [], { turnId = null, question 
   return null;
 }
 
+// The conversation remembers the path (what the person asked), never an earlier answer: a finding behind that answer may
+// have been corrected, removed or closed since, so each turn reads the evidence again.
 export function buildRazielTranscript(thread = []) {
-  const messages = Array.isArray(thread) ? thread : [];
+  const messages = (Array.isArray(thread) ? thread : []).filter((message) => message?.role !== "raziel");
   return messages.slice(-2)
     .map((message) => {
       const role = message?.role === "raziel" ? "רזיאל" : "משתמש";

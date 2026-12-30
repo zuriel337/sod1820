@@ -72,7 +72,8 @@ test("continuity: a desktop turn is available to the next mobile request", () =>
     provenance: { turnId: "a" },
   }));
   const request = buildRazielSessionRequest({ question: "ובמסתתר?", state, contextSnapshot: snapshot });
-  assert.match(request.context, /שיחה אחרונה:\nמשתמש: מה זה 776\?\nרזיאל: תשובה/);
+  assert.match(request.context, /שיחה אחרונה:\nמשתמש: מה זה 776\?/);
+  assert.doesNotMatch(request.context, /רזיאל:/);
 });
 
 test("deep continuation is not rebound to a newly opened surface", () => {
