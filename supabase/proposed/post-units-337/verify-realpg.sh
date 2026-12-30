@@ -7,12 +7,15 @@ set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$HERE/../../.." && pwd)
 PG=${PG_BIN:-$(ls -d /usr/lib/postgresql/*/bin 2>/dev/null | sort -V | tail -1)}
 [ -x "$PG/initdb" ] || { echo "PostgreSQL server binaries not found: set PG_BIN"; exit 2; }
-PORT=${POST_UNITS_PG_PORT:-54415}; EXPECTED=53
+PORT=${POST_UNITS_PG_PORT:-54415}; EXPECTED=60
 T=$(mktemp -d); chmod 755 "$T"; [ "$(id -u)" != 0 ] || chown postgres "$T"
 as() { if [ "$(id -u)" = 0 ]; then su postgres -s /bin/bash -c "$1"; else bash -c "$1"; fi; }
 as "$PG/initdb -D $T/data -A trust -U postgres --locale=C.UTF-8 >/dev/null"
 as "$PG/pg_ctl -D $T/data -o '-k $T -p $PORT -c listen_addresses=' -l $T/log -w start >/dev/null"
-trap 'as "$PG/pg_ctl -D $T/data -m immediate stop >/dev/null" || true; rm -rf "$T"' EXIT
+finish() { local rc=$?; trap - EXIT
+  if [ "$rc" != 0 ] && [ -s "$T/err" ]; then echo "# stopped before the end; the database said:"; tail -n 8 "$T/err" | sed 's/^/#   /'; fi
+  as "$PG/pg_ctl -D $T/data -m immediate stop >/dev/null" || true; rm -rf "$T"; exit "$rc"; }
+trap finish EXIT
 PSQL=(env -u PGHOST -u PGPASSWORD -u PGDATABASE -u PGUSER -u DATABASE_URL "$PG/psql" -h "$T" -p "$PORT" -U postgres -d postgres -v ON_ERROR_STOP=1 -qtAX)
 Q() { "${PSQL[@]}" "$@" 2>>"$T/err"; }            # what a statement answers; its errors go to a log that a failed check prints
 QE() { "${PSQL[@]}" "$@" 2>&1; }                  # the same, with warnings and errors in the answer
@@ -27,7 +30,7 @@ def at(o, path):
     return o
 print(*[json.dumps(at(d, p), ensure_ascii=False, sort_keys=True) for p in sys.argv[1:]])' "$@" 2>>"$T/err"; }
 n=0; bad=0
-ok() { n=$((n+1)); echo "ok $n - $1"; : > "$T/err"; }
+ok() { if grep -q 'ERROR' "$T/err" 2>/dev/null; then no "$1" 'the values match, but the database reported an error on the way'; else n=$((n+1)); echo "ok $n - $1"; : > "$T/err"; fi; }
 no() { n=$((n+1)); bad=$((bad+1)); echo "not ok $n - $1"; shift; local l; for l in "$@"; do echo "#   $l"; done; tail -n 4 "$T/err" 2>/dev/null | sed 's/^/#   log: /'; : > "$T/err"; }
 is() { if [ "$1" = "$2" ]; then ok "$3"; else no "$3" "got:  $1" "want: $2"; fi; }
 
@@ -75,8 +78,12 @@ LOADED="fn_research_source_uid(text) fn_research_claim_uid(text) fn_snapshot_res
 miss=""; for f in $LOADED; do [ "$(Q -c "select to_regprocedure('public.$f') is not null")" = t ] || miss="$miss $f"; done
 is "${miss:-none}" none 'setup: every live function the package needs was loaded from its repository file'
 is "$(Q -c "select fn_ragil('יעקב אשר') || ',' || fn_ragil('בנימין נתניהו') || ',' || (gematria_method_resolve_v1('חסד תורה', 683, 'רגיל')->>'state')")" '683,683,ok' 'setup: the loaded engine calculates'
+is "$(cd "$HERE" && sha256sum 01-intake.sql 01-intake.rollback.sql | tr '\n' ';')" "$(grep -E '^[0-9a-f]{64}  01-intake(\.rollback)?\.sql$' "$HERE/README.md" | tr '\n' ';')" \
+   'setup: README.md names the sha256 of the two SQL files exactly as they are tested here'
 
 # ---------------------------------------------------------------------------------------------------------------------------------------------
+# From here a statement that fails does not stop the run: its check goes red with the database's own words, and the next scenario still runs.
+set +e
 AD=00000000-0000-0000-0000-0000000000ad; BE=00000000-0000-0000-0000-0000000000be
 ADMIN="set t.uid = '$AD'; set role authenticated;"; MEMBER="set t.uid = '$BE'; set role authenticated;"
 OURS="('fn_post_units_v1','fn_post_unit_claims_v1','fn_post_is_public_v1','post_unit_intake_v1','trg_post_unit_intake_v1','admin_post_unit_publish_v1')"
@@ -172,6 +179,9 @@ is "$(echo "$R4" | g done items.0.in_stack items.0.world) $(Q -c "select count(*
    '1 true null 1' 'D1 a unit inside the update stack: address posts:<id>#<unit id>, engine verified, placed, a valid unit id, in_stack true, and no note'
 is "$(echo "$R1" | g items.0.in_stack items.0.world) $(echo "$R2" | g items.0.in_stack items.0.world) $(Q -c "select count(*) from public.research_objects where id = '$RID' and source_ref like 'posts:%#%' and engine_verified = true and promoted_node_id is not null and split_part(source_ref, '#', 2) ~ '^[A-Za-z0-9][A-Za-z0-9_-]{0,120}\$' and not (meta #>> '{ext,post_unit,in_stack}')::boolean")" \
    'false "needs_stack_or_registry" false "needs_stack_or_registry" 1' 'D2 the top-level 683 unit holds the same four conditions, is not in the stack, and was published with the note needs_stack_or_registry'
+D3_HTML='<div data-sod-update-stack><section id="a1" data-sod-unit="a1"></section></div><section id="a2" data-sod-unit="a2" data-sod-update-stack data-reading-timeline></section><div data-reading-timeline="x" data-sod-update-stack><div><p>t</p></div><section id="a3" data-sod-unit="a3"></section></div><section id="a4" data-sod-unit="a4"></section><div data-sod-update-stack data-reading-timeline><p>never closed<section id="a5" data-sod-unit="a5"></section>'
+is "$(Q -c "select string_agg(unit_id || ':' || in_stack, ' ') from public.fn_post_units_v1(\$html\$$D3_HTML\$html\$)")" 'a1:false a2:true a3:true a4:false a5:true' \
+   'D3 in_stack follows the reader: both attributes on one element (the unit itself or one that holds it); one attribute alone, or a unit after the stack, is not in it'
 
 # --- E. an edit that does not change what the unit says
 E_HTML=$(printf '<p>פתיחה חדשה.</p>\n<section id="%s" data-sod-unit="%s" aria-labelledby="%s-title" dir="rtl" style="margin:8px 0;padding:4px;background:#fffdf5">\n<h2 id="%s-title" class="t">יעקב אשר &amp; עדכון</h2>\n<p><time datetime="2026-12-29">נוסף לפוסט ב־29.12.2026</time></p>\n<p style="color:#333" data-result="683" data-method="רגיל" data-expression="בנימין נתניהו">בנימין נתניהו = 683</p>\n<p data-expression="יעקב אשר" data-method="רגיל" data-result="683">יעקב אשר = 683</p>\n<p>פסקה חופשית שנוספה.</p>\n<p>טקסט חופשי.</p>\n</section>\n' "$U" "$U" "$U" "$U")
@@ -224,19 +234,33 @@ IID=$(Q -c "select id from public.research_objects where source_ref = 'posts:510
 I1="$(seen 5108) $(row "$IID")"; Q -c "delete from public.posts where id = 5108"
 is "$I1 / $(rows 5108) $(seen 5108) $(row "$IID")" '1 approved|public|true|-|-|no place / 1 0 approved|private|false|post_missing|-|no place' 'I1 the post deleted: its row stays, closed, and no visitor reads it'
 
+# --- C, again: what the approval refuses
+PROBE=$(Q -c "select id from public.research_objects where source_ref = 'posts:5107#probe'"); S0=$(state)
+C11=$(publish "$(ids "$NID" "$IID" "$PROBE" 00000000-0000-0000-0000-00000000dead)" true)
+is "$(echo "$C11" | g applied done refused receipt) $([ "$(state)" = "$S0" ] && echo 'nothing changed')" \
+   'true 0 {"not_a_post_unit": 1, "not_found": 1, "not_in_the_post": 1, "post_not_public": 1} null nothing changed' \
+   'C11 the approval refuses a row the post no longer says, a row whose post is gone, a row of another writer and an unknown id; nothing changes and no receipt is written'
+newpost 5112; save 5112 "$(unit c12-unit 'שיטה שהושבתה' - 'אב|אטבח|17')"; XID=$(Q -c "select id from public.research_objects where source_ref = 'posts:5112#c12-unit'")
+Q -c "update public.gematria_methods set active = false where method_key = 'אטבח'"; C12=$(publish "$(ids "$XID")" false)
+Q -c "update public.gematria_methods set active = true where method_key = 'אטבח'"; C12="$(echo "$C12" | g done refused) $(row "$XID")"; save 5112 "$(unit c12-unit 'שיטה שהושבתה' - 'אב|אטבח|17')"
+is "$C12 / $(row "$XID")" '0 {"not_in_the_post": 1} candidate|private|false|claim_changed|-|no place / candidate|private|false|-|-|no place' \
+   'C12 a claim the engine no longer confirms at the moment of approval is refused and stays a private candidate'
+
 # --- J. claims the engine does not confirm
 LONG='אבגדהוזחטי כלמנסעפצקר שתאבגדהוזח טיכלמנסעפצ קרשתאבגדהו זחטיכלמנסע פצקרשתאבגד הוזחטיכלמנ'
 J_HTML="$(unit j-mixed 'טענות שלא אומתו' - 'חסד|רגיל|72' 'חסד|רגיל|73' 'תורה|שיטה שאינה קיימת|611' 'hello world|רגיל|100' 'אמת|רגיל|abc' "$LONG|רגיל|5")$(unit j-empty 'אף טענה לא אומתה' - 'שלום|רגיל|1')"
+Q -c "insert into public.word_review_queue (original_text, extracted, reason, kind, word_count, flags, source) values ('שלום', 'שלום', 'mismatch', 'phrase', 1, '{\"update_id\": \"from another intake\"}', 'channel_updates')"
 newpost 5110; Q -c "$MEMBER update public.posts set content = \$html\$$J_HTML\$html\$ where id = 5110"
 is "$(rows 5110) $(Q -c "select concat_ws('|', kind, statement, meta #>> '{ext,post_unit,unit_id}', status, privacy_scope) from public.research_objects where split_part(source_ref, '#', 1) = 'posts:5110'")" \
    '1 fact|«חסד» = 72 · רגיל|j-mixed|candidate|private' 'J1 only the confirmed claim becomes a finding; the unit with no confirmed claim creates no row (saved by a member who may not run the intake)'
-is "$(Q -c "select string_agg(left(extracted, 12) || ':' || reason || ':' || hits || ':' || (flags #>> '{post_unit,unit_id}'), ' ' order by reason collate \"C\", extracted collate \"C\") from public.word_review_queue")" \
-   'אמת:claim_not_read:1:j-mixed תורה:method_unknown:1:j-mixed חסד:mismatch:1:j-mixed שלום:mismatch:1:j-empty hello world:phrase_not_computable:1:j-mixed אבגדהוזחטי כ:too_long:1:j-mixed' \
-   'J2 each unconfirmed claim is one row in the review queue with its reason: a wrong result, an unknown method, not Hebrew, an unread number, too long'
+is "$(Q -c "select string_agg(left(extracted, 12) || ':' || reason || ':' || hits || ':' || (flags #>> '{post_unit,unit_id}'), ' ' order by reason collate \"C\", extracted collate \"C\") from public.word_review_queue where flags #>> '{post_unit,post_id}' = '5110'")" \
+   'אמת:claim_not_read:1:j-mixed תורה:method_unknown:1:j-mixed חסד:mismatch:1:j-mixed שלום:mismatch:2:j-empty hello world:phrase_not_computable:1:j-mixed אבגדהוזחטי כ:too_long:1:j-mixed' \
+   'J2 each unconfirmed claim is one row in the review queue with its reason: a wrong result, an unknown method, not Hebrew, an unread number, too long; a phrase that already waited there from another intake gets one more hit, not a second row'
 is "$(intake 5110 | g units.0.groups.0.result units.0.review.0.reason units.0.review.1.reason units.0.review.2.reason units.1.groups units.1.review.0.reason)" \
    '"same" "mismatch" "method_unknown" "phrase_not_computable" [] "mismatch"' 'J3 the report of the intake lists them'
 S0=$(state); save 5110 "$J_HTML"; intake 5110 >/dev/null
-is "$(state)" "$S0" 'J4 saving the same post again adds no review row and no hit'
+is "$(state) $(Q -c "select count(*) || ' rows, kept: ' || (select flags->>'update_id' from public.word_review_queue where extracted = 'שלום') from public.word_review_queue")" "$S0 7 rows, kept: from another intake" \
+   'J4 saving the same post again adds no review row and no hit, also for the phrase another intake had queued'
 
 # --- K. one unit, several numbers; two methods; a unit inside a unit
 K_HTML=$(cat <<'H'
@@ -274,6 +298,15 @@ is "$(Q -c "select string_agg(substr(source_ref, 7, 4) || ':' || coalesce(contri
    '5141:חוקר צ 5142:חוקר ש 5143:nobody 5144:nobody 5145:nobody 5146:nobody 5147:nobody 5148:nobody' \
    'M1 one public researcher named by the post: that name. A shared name, a private or locked researcher, no writer, two writers, a system label: nobody'
 
+# The standing approval of one researcher (trg_00_zvi_standing_approve_research_object) covers his own messages and contributions, never a post.
+# Who he is comes from the loaded trigger function itself at run time; the stand-in row gets an invented name.
+ZV=$(Q -c "select (regexp_match(pg_get_functiondef('public.fn_zvi_standing_approve_research_object()'::regprocedure), 'contributor_id = ''([0-9a-f-]{36})'''))[1]")
+Q -c "insert into public.contributors (id, slug, display_name) values ('$ZV', 'hoker-standing', 'חוקר ק'); insert into public.channel_updates (id, contributor_id, text) values ('30000000-0000-0000-0000-000000000001', '$ZV', 'הודעה'); insert into public.research_objects (kind, statement, source, source_ref) values ('observation', 'שורת בקרה', 'channel_updates', 'channel_updates:30000000-0000-0000-0000-000000000001')"
+m 5149 author "'חוקר ק'"
+is "$(Q -c "select status || '|' || coalesce(meta #>> '{governance,standing_approval}', '-') from public.research_objects where source_ref = 'channel_updates:30000000-0000-0000-0000-000000000001'") / $(Q -c "select concat_ws('|', status, privacy_scope, contributor, coalesce(meta #>> '{governance,standing_approval}', '-'), meta #>> '{governance,published}') from public.research_objects where source_ref = 'posts:5149#m-5149'")" \
+   'approved|true / candidate|private|חוקר ק|-|false' \
+   'M2 the researcher whose own messages are approved on arrival (the control row is) writes a post: its unit is still a private candidate, credited to him, never approved'
+
 # --- N. markup that is refused, and a failing intake
 N_HTML=$(cat <<'H'
 <section id="n-a" data-sod-unit="n-b"><p data-expression="חסד" data-method="רגיל" data-result="72">חסד</p></section>
@@ -289,6 +322,14 @@ WANT='n-b:id_mismatch n-twice:id_not_unique n-hidden:hidden n-aria:hidden n bad:
 newpost 5150; save 5150 "$N_HTML"
 is "$(Q -c "select string_agg(unit_id || ':' || coalesce(problem, 'ok'), ' ') from public.fn_post_units_v1(\$html\$$N_HTML\$html\$)") / $(intake 5150 | Q -c "select string_agg((u->>'unit_id') || ':' || coalesce(u->>'problem', 'ok'), ' ' order by o) from jsonb_array_elements((select public.post_unit_intake_v1(5150))->'units') with ordinality x(u, o)") / $(rows 5150) $(Q -c "select string_agg(meta #>> '{ext,post_unit,unit_id}', ',') from public.research_objects where split_part(source_ref, '#', 1) = 'posts:5150'")" \
    "$WANT / $WANT / 1 n-good" 'N1 an id that differs, an id written twice, a hidden unit, an invalid id and a section that never closes: no row, and the problem is in the report'
+N5_HTML=$(cat <<'H'
+<SECTION ID='cap-u' DATA-SOD-UNIT='cap-u'><H3 class="x">כותרת &quot;א&quot;  &amp;amp;
+<b>ב</b></H3><TIME DATETIME='2026-12-30'>x</TIME><P DATA-RESULT='72' DATA-EXPRESSION='חסד'>z</P><a data-expression="ח&quot;ן &amp; ח&#39;" data-method="" data-result=" 58 ">y</a></SECTION>
+H
+)
+is "$(Q -c "select concat_ws('|', u.unit_id, coalesce(u.problem, 'ok'), u.label, u.added_on, (select string_agg(concat_ws(':', c.ord, c.expression, coalesce(c.method, 'no method'), c.result_text), ';') from public.fn_post_unit_claims_v1(u.body) c)) from public.fn_post_units_v1(\$html\$$N5_HTML\$html\$) u")" \
+   'cap-u|ok|כותרת "א" &amp; ב|2026-12-30|1:חסד:no method:72;2:ח"ן & ח'"'"':no method: 58 ' \
+   'N5 tag and attribute names in capital letters, single quotes, any attribute order and the basic entities are read as a browser reads them'
 Q <<'S'
 begin;
 alter function public.gematria_method_resolve_v1(text, bigint, text) rename to gematria_method_resolve_v1_kept;
@@ -314,6 +355,27 @@ S
 )
 is "$(echo "$N4" | grep -c 'did not complete for post 5151') $(echo "$N4" | grep -c 'did not complete for post 5150: the intake was called')" '0 1' \
    'N4 a post with no unit and no row is not read at all (insert, update, delete); a post with a unit is'
+
+# A save that runs into the statement timeout while the intake works (the engine is made slow for this one save)
+Q -c "insert into public.posts (id, title, content, slug, date, tags, source) values (5152, 'לפני', '<p>עדיין בלי יחידה</p>', 'post-5152', now() - interval '1 day', '{}', 'wp')"
+Q <<'S'
+begin;
+alter function public.gematria_method_resolve_v1(text, bigint, text) rename to gematria_method_resolve_v1_kept;
+create function public.gematria_method_resolve_v1(p_phrase text, p_value bigint, p_stated text default null) returns jsonb language plpgsql as $f$ begin perform pg_sleep(0.6); return public.gematria_method_resolve_v1_kept(p_phrase, p_value, p_stated); end $f$;
+commit;
+S
+N6_HTML="$(unit t-first 'נכתבת לפני העצירה' - 'חסד|רגיל|72')$(unit t-second 'נעצרת באמצע' - 'תורה|רגיל|611' 'צמח|רגיל|138' 'מנחם|רגיל|138')"
+N6=$(QE <<S
+set statement_timeout = '1500ms';
+update public.posts set title = 'נשמר למרות העצירה', content = \$html\$$N6_HTML\$html\$ where id = 5152 returning title;
+S
+)
+Q -c "begin; drop function public.gematria_method_resolve_v1(text, bigint, text); alter function public.gematria_method_resolve_v1_kept(text, bigint, text) rename to gematria_method_resolve_v1; commit"
+N6="$(echo "$N6" | grep -c 'WARNING:  post_unit_intake_v1 did not complete for post 5152: canceling statement due to statement timeout') $(echo "$N6" | grep -c '^נשמר למרות העצירה$') $(Q -c "select title || '|' || (position('t-second' in content) > 0) from public.posts where id = 5152") rows=$(rows 5152) queue=$(Q -c "select count(*) from public.word_review_queue where flags #>> '{post_unit,post_id}' = '5152'")"
+Q -c "update public.posts set content = content where id = 5152"
+is "$N6 / $(Q -c "select string_agg((meta #>> '{ext,post_unit,unit_id}') || ':' || value, ' ' order by value) from public.research_objects where split_part(source_ref, '#', 1) = 'posts:5152'")" \
+   '1 1 נשמר למרות העצירה|true rows=0 queue=0 / t-first:72 t-second:138 t-second:611' \
+   'N6 the statement timeout fires while the intake works: the post is saved with a warning, nothing half-written stays, and the next save catches up'
 
 # --- O. the administrator's own decision wins
 desk close "$RIDS" >/dev/null; S0=$(state); save 5107 "$E_HTML"; O1=$(intake 5107 | g units.0.groups.0.result)
@@ -346,6 +408,6 @@ S1=$(QE -f "$HERE/01-intake.sql" || true)
 is "$(echo "$S1" | grep -c 'the public-post rule of fn_research_open_findings_v1 changed') $(objects)" '1 0 functions, 0 triggers' \
    'S1 when the reader changes its rule of a public post, the file refuses to apply instead of keeping an old copy of the rule'
 
-[ "$n" = "$EXPECTED" ] || { echo "not ok - $n checks ran, $EXPECTED were expected: a scenario did not run"; exit 1; }
+[ "$n" = "$EXPECTED" ] || { echo "not ok $((n+1)) - $n checks ran, $EXPECTED were expected: a scenario did not run"; exit 1; }
 [ "$bad" = 0 ] || { echo "FAILED: $bad of $n checks"; exit 1; }
 echo "ALL CHECKS PASSED ($n)"

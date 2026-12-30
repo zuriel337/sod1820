@@ -5,7 +5,7 @@
 --   fn_post_unit_claims_v1      reads the gematria claims written inside one unit (pure; no table)
 --   fn_post_is_public_v1        is this post public: the rule of fn_research_open_findings_v1, for one post
 --   post_unit_intake_v1         a post's units -> PRIVATE CANDIDATES, each claim checked by gematria_method_resolve_v1. It never approves and never opens.
---   trg_post_unit_intake_v1     runs the intake after a post is saved or deleted. A failure of the intake never stops the save.
+--   trg_post_unit_intake_v1     runs the intake after a post is saved or deleted. A failure or a timeout of the intake never stops the save.
 --   admin_post_unit_publish_v1  the owner's one act: approve, open, mark as published and (when asked) place on the number, through the
 --                               existing functions only, with one receipt the existing desk can undo.
 --
@@ -61,7 +61,7 @@ set search_path to 'public', 'pg_temp'
 as $function$
 declare
   c_rest constant text := $re$(?:[^<>"']|"[^"]*"|'[^']*')*$re$;   -- the rest of a tag, quoted values whole
-  c_mark constant text := '<[A-Za-z][A-Za-z0-9]*' || c_rest || $re$\s(?:data-sod-unit\s*=\s*(?:"[^"]*"|'[^']*')|data-sod-update-stack(?=[\s=/>]))$re$ || c_rest || '>';
+  c_mark constant text := '<[A-Za-z][A-Za-z0-9]*' || c_rest || $re$\s(?:data-sod-unit\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>]+)|data-sod-update-stack(?=[\s=/>]))$re$ || c_rest || '>';
   c_attr constant text := $re$\s([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>]+)))?$re$;
   c_id constant text := '^[A-Za-z0-9][A-Za-z0-9_-]{0,120}$';
   v_len int := length(coalesce(p_content, ''));
@@ -72,12 +72,12 @@ declare
   s_start int[] := '{}'; s_end int[] := '{}';
   n int := 0; i int; j int; k int; v_cur int; v_body text; v_tid text; v_p int; v_t text; v_q int; v_html text;
 begin
-  if p_content is null or position('data-sod-unit' in p_content) = 0 then return; end if;
+  if p_content is null or position('data-sod-unit' in lower(p_content)) = 0 then return; end if;
 
   loop
-    v_pos := regexp_instr(p_content, c_mark, v_from);
+    v_pos := regexp_instr(p_content, c_mark, v_from, 1, 0, 'i');
     exit when v_pos = 0;
-    v_tag := regexp_substr(p_content, c_mark, v_pos);
+    v_tag := regexp_substr(p_content, c_mark, v_pos, 1, 'i');
     v_from := v_pos + length(v_tag);
     v_name := lower(substring(v_tag from '^<([A-Za-z][A-Za-z0-9]*)'));
     select coalesce(jsonb_object_agg(lower(t.m[1]), coalesce(t.m[2], t.m[3], t.m[4], '') order by t.ord desc), '{}'::jsonb) into v_attrs
@@ -109,7 +109,7 @@ begin
     a_problem := a_problem || case
       when v_x !~ c_id then 'id_invalid'
       when coalesce(v_attrs->>'id', '') <> v_x then 'id_mismatch'
-      when regexp_count(p_content, $re$\sid\s*=\s*(?:"$re$ || v_x || $re$"|'$re$ || v_x || $re$')$re$) <> 1 then 'id_not_unique'
+      when regexp_count(p_content, $re$\s[iI][dD]\s*=\s*(?:"$re$ || v_x || $re$"|'$re$ || v_x || $re$'|$re$ || v_x || $re$(?=[\s/>]))$re$) <> 1 then 'id_not_unique'
       when v_attrs ? 'hidden' or lower(coalesce(v_attrs->>'aria-hidden', '')) = 'true' then 'hidden'
       when v_out is null then 'not_closed' end;
   end loop;
@@ -135,7 +135,7 @@ begin
     title_id := a_title[i]; v_html := null;
     if title_id is not null then
       v_tid := replace(title_id, '.', '\.');
-      v_pat := '<[A-Za-z][A-Za-z0-9]*' || c_rest || $re$\sid\s*=\s*(?:"$re$ || v_tid || $re$"|'$re$ || v_tid || $re$')$re$ || c_rest || '>';
+      v_pat := '<[A-Za-z][A-Za-z0-9]*' || c_rest || $re$\s[iI][dD]\s*=\s*(?:"$re$ || v_tid || $re$"|'$re$ || v_tid || $re$')$re$ || c_rest || '>';
       v_p := regexp_instr(v_body, v_pat);
       if v_p > 0 then
         v_t := regexp_substr(v_body, v_pat, v_p);
@@ -157,7 +157,7 @@ begin
       '&nbsp;', ' '), chr(160), ' '), '&quot;', '"'), '&#39;', ''''), '&apos;', ''''), '&lt;', '<'), '&gt;', '>'), '&amp;', '&'), '\s+', ' ', 'g')), 200), '');
 
     -- the date the writer wrote, exactly as written; never a date of our own
-    added_on := substring(v_body from $re$<[Tt][Ii][Mm][Ee](?=\s)$re$ || c_rest || $re$\sdatetime\s*=\s*["']([0-9]{4}-[0-9]{2}-[0-9]{2})["']$re$);
+    added_on := (regexp_match(v_body, $re$<time(?=\s)$re$ || c_rest || $re$\sdatetime\s*=\s*["']([0-9]{4}-[0-9]{2}-[0-9]{2})["']$re$, 'i'))[1];
     return next;
   end loop;
 end
@@ -172,7 +172,7 @@ immutable
 set search_path to 'public', 'pg_temp'
 as $function$
   select (row_number() over (order by t.ord))::int, d.v[1], nullif(btrim(d.v[2]), ''), d.v[3]
-    from regexp_matches(coalesce(p_body, ''), $re$<[A-Za-z][A-Za-z0-9]*(?:[^<>"']|"[^"]*"|'[^']*')*\sdata-expression\s*=(?:[^<>"']|"[^"]*"|'[^']*')*>$re$, 'g') with ordinality as t(m, ord)
+    from regexp_matches(coalesce(p_body, ''), $re$<[A-Za-z][A-Za-z0-9]*(?:[^<>"']|"[^"]*"|'[^']*')*\sdata-expression\s*=(?:[^<>"']|"[^"]*"|'[^']*')*>$re$, 'gi') with ordinality as t(m, ord)
    cross join lateral (
      select coalesce(jsonb_object_agg(lower(a.m[1]), coalesce(a.m[2], a.m[3], a.m[4], '') order by a.i desc), '{}'::jsonb) as attrs
        from regexp_matches(t.m[1], $re$\s([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>]+)))?$re$, 'g') with ordinality as a(m, i)) tg
@@ -270,8 +270,10 @@ begin
           values (left(coalesce(nullif(btrim(v_c.expression), ''), v_shown), 300), v_shown, v_reason, 'phrase', cardinality(string_to_array(v_shown, ' ')),
             jsonb_build_object('claim', jsonb_strip_nulls(jsonb_build_object('value', v_value, 'written', left(v_c.result_text, 40), 'method', r->>'method', 'stated', v_c.method, 'resolve', r)),
                                'post_unit', jsonb_build_object('post_id', p_post_id, 'unit_id', v_u.unit_id)), v_base)
-          on conflict (extracted) do update set updated_at = now(), hits = public.word_review_queue.hits + 1
-            where public.word_review_queue.flags->'post_unit' is distinct from excluded.flags->'post_unit';   -- the same unit saved again is not one more hit
+          on conflict (extracted) do update   -- the phrase already waits there: one more hit, once for this unit however often its post is saved
+            set updated_at = now(), hits = public.word_review_queue.hits + 1,
+                flags = public.word_review_queue.flags || jsonb_build_object('post_unit', excluded.flags->'post_unit')
+            where public.word_review_queue.flags->'post_unit' is distinct from excluded.flags->'post_unit';
           v_review := v_review || jsonb_strip_nulls(jsonb_build_object('expression', v_shown, 'value', v_value, 'reason', v_reason));
           continue;
         end if;
@@ -289,11 +291,11 @@ begin
         v_n := jsonb_array_length(v_g.items);
         v_terms := array(select q.t from (select i.c->>'expression' as t, min(i.ord) as o from jsonb_array_elements(v_g.items) with ordinality as i(c, ord) group by 1) q order by q.o);
         v_same_method := (select count(distinct i->>'method') = 1 from jsonb_array_elements(v_g.items) i);
-        v_kind := case when v_n >= 2 then 'relation' else 'fact' end;
+        v_kind := case when cardinality(v_terms) >= 2 then 'relation' else 'fact' end;
         v_statement := case when v_same_method
           then (select string_agg('«' || (i.c->>'expression') || '»', ' = ' order by i.ord) from jsonb_array_elements(v_g.items) with ordinality as i(c, ord))
-               || ' = ' || v_g.val || ' · ' || (v_g.items->0->>'label')
-          else (select string_agg('«' || (i.c->>'expression') || '» (' || (i.c->>'label') || ')', ' = ' order by i.ord) from jsonb_array_elements(v_g.items) with ordinality as i(c, ord))
+               || ' = ' || v_g.val || ' · ' || coalesce(v_g.items->0->>'label', v_g.items->0->>'method')
+          else (select string_agg('«' || (i.c->>'expression') || '» (' || coalesce(i.c->>'label', i.c->>'method') || ')', ' = ' order by i.ord) from jsonb_array_elements(v_g.items) with ordinality as i(c, ord))
                || ' = ' || v_g.val end;
         v_fp := (select md5(string_agg(q.line, E'\n' order by q.line collate "C"))
                    from (select (i->>'expression') || '|' || (i->>'method') || '|' || (i->>'value') as line from jsonb_array_elements(v_g.items) i) q);
@@ -317,17 +319,21 @@ begin
           v_new_pu := ((v_o.meta #> '{ext,post_unit}') - c_follow) || (v_pu - array['intake', 'unit_id', 'unit_ref', 'fingerprint']);
           v_meta := v_o.meta;
           if v_new_pu ? 'closed' then
-            -- The intake closed this row and the post says it again. It returns to what it was, unless an administrator decided otherwise meanwhile:
-            -- a withheld row, or one that is no longer approved, stays closed and is not opened by a later save either.
+            -- The intake closed this row and the post says it again: the mark goes. A row that was open to every visitor is opened again, as it
+            -- was, unless an administrator decided otherwise meanwhile: a withheld row, or one that is no longer approved, stays private, and
+            -- no later save opens it either. Opening it is then the administrator's act.
             v_was := v_new_pu #> '{closed,was}';
             v_new_pu := v_new_pu - 'closed';
-            if v_was is null then v_result := 'restored';
-            elsif v_was->>'privacy_scope' in ('public', 'public_candidate') and v_o.privacy_scope = 'private' and v_o.private_reason is null and v_o.status in ('approved', 'canonical') then
-              v_priv := v_was->>'privacy_scope'; v_result := 'restored';
-              v_meta := jsonb_set(v_meta, '{governance}', case when jsonb_typeof(v_was->'published') = 'boolean'
-                then coalesce(v_meta->'governance', '{}'::jsonb) || jsonb_build_object('published', v_was->'published')
-                else coalesce(v_meta->'governance', '{}'::jsonb) - 'published' end);
-            else v_kept := v_o.privacy_scope not in ('public', 'public_candidate');
+            v_result := 'restored';
+            if v_was->>'privacy_scope' = 'public' then
+              if v_o.privacy_scope = 'private' and v_o.private_reason is null and v_o.status in ('approved', 'canonical') then
+                v_priv := 'public';
+                v_meta := jsonb_set(v_meta, '{governance}', case when jsonb_typeof(v_was->'published') = 'boolean'
+                  then coalesce(v_meta->'governance', '{}'::jsonb) || jsonb_build_object('published', v_was->'published')
+                  else coalesce(v_meta->'governance', '{}'::jsonb) - 'published' end);
+              elsif v_o.privacy_scope <> 'public' then
+                v_result := 'same'; v_kept := true;
+              end if;
             end if;
           end if;
           v_meta := jsonb_set(v_meta, '{ext,post_unit}', v_new_pu);
@@ -451,15 +457,18 @@ declare
 begin
   begin
     if tg_op = 'DELETE' then v_id := old.id;
-    else v_id := new.id; v_marked := position('data-sod-unit' in coalesce(new.content, '')) > 0;
+    else v_id := new.id; v_marked := position('data-sod-unit' in lower(coalesce(new.content, ''))) > 0;
     end if;
     -- a post with no unit and no row of this intake is not read at all
     if v_marked or exists (select 1 from public.research_objects ro
                             where split_part(coalesce(ro.source_ref, ''), '#', 1) = 'posts:' || v_id and ro.meta #>> '{ext,post_unit,intake}' = 'post_unit_intake_v1') then
       perform public.post_unit_intake_v1(v_id);
     end if;
-  exception when others then   -- the save of a post never depends on the intake
-    raise warning 'post_unit_intake_v1 did not complete for post %: % (%)', v_id, sqlerrm, sqlstate;
+  exception   -- the save of a post never depends on the intake: whatever the intake did in this save is taken back as a whole, and the save goes on
+    when query_canceled then   -- a statement timeout (or a cancel request) reached the intake; "when others" does not catch this one
+      raise warning 'post_unit_intake_v1 did not complete for post %: % (%)', v_id, sqlerrm, sqlstate;
+    when others then
+      raise warning 'post_unit_intake_v1 did not complete for post %: % (%)', v_id, sqlerrm, sqlstate;
   end;
   return null;
 end
@@ -484,7 +493,7 @@ set search_path to 'public', 'pg_temp'
 as $function$
 declare
   c_intake constant text := 'post_unit_intake_v1';
-  c_note constant text := 'post unit: owner publication approval';
+  c_note constant text := 'post unit: publication approval';
   v_actor uuid := auth.uid();
   v_ids uuid[] := (select array_agg(distinct x order by x) from unnest(p_ids) x);
   v_place boolean := coalesce(p_place, false);
