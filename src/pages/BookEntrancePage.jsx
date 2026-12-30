@@ -12,8 +12,7 @@ import { bookDoor, bookEntranceMetadata, bookPlace, intakeGaps } from "../data/b
 import { getBookReaderManifest } from "../data/bookReader2029.js";
 import { ALL_PRODUCT_REGISTRATIONS, bookProductId } from "../data/bookRegistrations2029.js";
 import { characterOf, loadRoyalLibrary } from "../data/royalLibrary2029.js";
-import { useContentsPlace } from "../lib/bookContents.js";
-import { readBookPage, readBookSpot } from "../lib/bookReadingPlace2029.js";
+import { readBookPage, readBookSpot, useContentsPlace } from "../lib/bookReadingPlace2029.js";
 import { royalRoomVars, use2029Palette } from "../lib/palette2029.js";
 import { applySeo } from "../lib/seo.js";
 import { SHARE_SITE } from "../lib/share.js";

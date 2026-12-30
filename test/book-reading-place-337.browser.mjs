@@ -1,4 +1,5 @@
-// The place of a reader in a book: a link to a passage, a scroll, the entrance and "go on", a refresh and Back. The entrance answers late here, because a
+// The place of a reader in a book: a link to a passage, a scroll, the entrance and "go on", a refresh and Back, and the link
+// to its contents. The entrance answers late here, because a
 // page that is left stays hidden meanwhile and used to write the beginning of its part. Built public product, local fixture; no real service is asked.
 //   node test/book-reading-place-337.browser.mjs [slug] [part#passage] [passage to scroll to]
 import assert from "node:assert/strict";
@@ -26,6 +27,8 @@ const walk = async width => {
   const line = await y(); await page.reload(); await page.waitForSelector(`[id="${next}"]`); await page.waitForTimeout(1200); assert.equal(await y(), line, `${width}: a refresh keeps the line`);
   await toGate(); assert.equal(await gate.getAttribute("href"), `/book/${slug}/${part}#${next}`, `${width}: the entrance goes on to where the reader scrolled`);
   await page.goBack(); await page.waitForSelector(`[id="${next}"]`); await page.waitForTimeout(1200); assert.equal(await y(), line, `${width}: Back keeps the line`);
+  await page.goto(`${site.origin}/book/${slug}#contents`); await page.waitForSelector("#contents"); await page.waitForTimeout(1200);
+  const contents = await top("contents"); assert.ok(contents > 0 && contents <= 130, `${width}: the contents of the book stand at ${contents}`);
   assert.deepEqual(errors, []); await context.close(); console.log(`ok ${slug} ${width}`);
 };
 try { await Promise.all([360, 1280].map(walk)); } finally { await browser.close(); await site.close(); }

@@ -1,3 +1,6 @@
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
+
 // The last part that was open in a book, kept on this device only. A convenience of reading: it is no research state and is sent nowhere.
 // A place is the name of a part, and the passage in it when the reader stood inside the part: `judgment#s167`.
 // A browser that refuses its storage throws on the very name of it, so it is asked for inside the guard only.
@@ -14,3 +17,8 @@ export const readBookPage = (slug, pages, store = null) => { const page = Number
 /** The passage of that page, for a book that is read by parts. */
 export const readBookSpot = (slug, store = null) => splitPlace(pageLine(slug, store)[1]);
 export const keepBookPage = (slug, page, store = null, part = "", at = "") => { try { (store || globalThis.localStorage).setItem(pageKey(slug), part ? `${page} ${spot(part, at)}` : String(page)); } catch { /* as above */ } };
+/** `#contents` on the entrance of a book: what brings the contents into view is fetched only when the address names it. */
+export function useContentsPlace() {
+  const { hash, key: entry } = useLocation();
+  useEffect(() => { let on = hash === "#contents"; if (on) import("./bookContents.js").then(({ landOnContents }) => on && landOnContents(), () => {}); return () => { on = false; }; }, [hash, entry]);
+}

@@ -33,7 +33,8 @@ export function useReadingPlace({ ready, target = "", entryKey, places, keep }) 
       if (held && stillThere(held.getBoundingClientRect().top, { atEnd: window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4, screen: window.innerHeight })) return;
       held = null; const all = [...document.querySelectorAll(places)]; kept.current(all[placeAt(all.map(node => node.getBoundingClientRect().top))]?.id || "");
     };
-    let timer = setTimeout(note, SETTLE);
+    // A fresh arrival has just been noted and a landing scrolls, so only a return is looked at without waiting for a movement: measuring costs a phone.
+    let timer = wasReturnedEntry() ? setTimeout(note, SETTLE) : 0;
     const moved = () => { clearTimeout(timer); timer = setTimeout(note, REST); };
     // A refresh is a return to the same step: the site's own memory of the place (useReturnPlace) finds the line, also when the address names another passage.
     const leave = () => { clearTimeout(timer); note(); if (historyEntryKey() === step) departEntry(step, window.scrollY); };
