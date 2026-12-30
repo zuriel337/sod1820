@@ -82,7 +82,7 @@ for (const source of expected) {
 // The plural detail path survives only as a compatibility alias and must never become a second canonical.
 assert.equal(app2029.includes('path="/book/:slug" element={<BooksEntry2029 />}' ), true, "canonical Book detail must use the shared current reader admission");
 assert.equal(app2029.includes('path="/books" element={<BooksEntry2029 />}' ), true, "Book library must share the same current reader admission");
-assert.match(app2029, /function BooksEntry2029\(\)[\s\S]*?if \(PUBLIC_READING_RELEASE && \(!isAdmin \|\| loading \|\| slug === "ahavat-torah"\)\) return <Locked flag="lock_books" homeHref="\/2029"><PublicLibraryContinuity2029Page kind="books" \/><\/Locked>;/, "unresolved and ordinary identities must only enter the bounded public reader, including the approved Ahavat prototype");
+assert.match(app2029, /function BooksEntry2029\(\)[\s\S]*?if \(!isAdmin \|\| loading \|\| !slug\) return <Locked flag="lock_books" homeHref="\/2029"><RoyalBooks2029Page \/><\/Locked>;/, "unresolved and ordinary identities must only enter the bounded public reader, for every book alike");
 assert.match(app2029, /function BooksEntry2029\(\)[\s\S]*?return <Locked flag="lock_books" requireFlag allowAdminView homeHref="\/2029"><RoyalBooks2029Page desk=\{<Books2029Page \/>\} \/><\/Locked>;/, "full Book screens retain their existing gate and explicit authenticated admin screen admission");
 assert.equal(app2029.split("<Books2029Page />").length, 2, "the desk of a book is brought in one place only, behind that gate");
 assert.match(read("src/pages/RoyalBooks2029Page.jsx"), /desk && isAdmin && !loading \? <DeskOfBook \{\.\.\.\{ slug, desk \}\}>\{page\}<\/DeskOfBook> : page;/, "and it opens for a confirmed admin only; everyone else keeps the reader's page behind its own book gate");
@@ -94,8 +94,9 @@ for (const route of ["/books", "/book/existing", "/books/existing"]) {
 }
 assert.equal(publicReadingFeatureLock("lock_books").enabled, false, "approved public library entry remains open; individual readers require their separate source admission");
 const publicLibrary = read("src/lib/research/publicLibraryContinuity2029.js");
-assert.match(publicLibrary, /kind === "books" && item\.slug !== "ahavat-torah"\) return \{ \.\.\.item, readerState:"preparation_closed", manifest:null \}/, "other unfinished books must remain closed before PDF loading");
-assert.match(publicLibrary, /publicBookSourceAvailable2029/, "Ahavat reading still requires the current public source check");
+assert.match(publicLibrary, /if \(kind === "books"\) \{[\s\S]{0,420}await bookIsOpen2029\(item\.slug,[\s\S]{0,220}if \(!open\) return \{ \.\.\.item, readerState:"preparation_closed", manifest:null \};\s*\}\s*if \(kind === "books" && item\.readerState === "source_bound"\)/, "a book that its own flag keeps closed must remain closed before PDF loading");
+assert.doesNotMatch(publicLibrary, /ahavat-torah/, "no book is opened by its name");
+assert.match(publicLibrary, /publicBookSourceAvailable2029/, "reading an open book still requires the current public source check");
 const featureState = read("src/lib/featureState.js");
 const maintenanceLock = read("src/components/MaintenanceLock.jsx");
 assert.ok(featureState.includes("isAdmin: !pendingAdmission && !authLoading && isAdmin"), "admin access requires resolved identity and policy through the canonical resolver");

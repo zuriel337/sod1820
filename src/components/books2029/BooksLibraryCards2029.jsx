@@ -55,11 +55,11 @@ export function BookCard({ book, preparation, readingHref, returnTo, readable })
     <div className="sod29-kicker">ספר ומקור</div>
     <h3>{book.label}</h3>
     <p className="sod29-muted">{shortText(reader?.introduction || book.description || "פרטי הספר בהכנה.", 180)}</p>
-    <PreparationStatus entry={preparation} title={book.label} />
+    <PreparationStatus entry={preparation} title={book.label} previewOpen={Boolean(readingHref)} />
     <div className="sod29-actions">
       {reader ? <span className="sod29-chip">PDF מלא · {reader.pdfPages} עמודים</span> : null}
       {coverage.unresolved_total != null ? <span className="sod29-chip">{coverage.unresolved_total} נקודות פתוחות</span> : null}
     </div>
-    <div className="books29-card-actions">{readable !== false && status.ready && slug ? <Link className="sod29-action" to={slug ? `/book/${slug}` : "/books"}>פתח את הספר</Link> : <button type="button" className="sod29-action" disabled>סגור — בהכנה</button>}</div>
+    <div className="books29-card-actions">{readingHref ? <Link className="sod29-action books29-card-primary" to={readingHref} state={returnTo ? {publicLibraryReturn:returnTo} : undefined}>פתח את הספר</Link> : readable !== false && status.ready && slug ? <Link className="sod29-action" to={slug ? `/book/${slug}` : "/books"}>פתח את הספר</Link> : <button type="button" className="sod29-action" disabled>סגור — בהכנה</button>}</div>
   </article>;
 }

@@ -169,7 +169,7 @@ export function projectPublicBook2029(row) {
     slug, title, introduction: clean(row.description), author: manifest.author, language: manifest.language,
     pdfUrl: sourceUrl, pdfPages: manifest.pdfPages, pdfRenderer: manifest.pdfRenderer,
     pdfSha256: manifest.pdfSha256, pdfBytes: manifest.pdfBytes,
-    sourceIdentity: sourceRefs[0], pageTextUrl: manifest.pageTextUrl,
+    sourceIdentity: sourceRefs[0], pageTextUrl: manifest.pageTextUrl, edition: manifest.intake?.edition || null,
     chapters: manifest.chapters.map(({ id, title, from, to }) => ({ id, title, from, to })), readingKeys: [],
   } : null;
   return {
@@ -229,10 +229,14 @@ export async function fetchPublicLibraryItem2029(kind, slug, options = {}) {
   if (rows.length !== 1) return null;
   const item = kind === "books" ? projectPublicBook2029(rows[0]) : projectPublicCipher2029(rows[0], { detail: true });
   if (item?.slug !== slugValue(slug)) return null;
-  // Existing launch decision: the approved Ahavat prototype can be read while
-  // incomplete. Other unfinished books keep their identity and preparation
-  // card; entering one must not load a closed source reader/PDF in the background.
-  if (kind === "books" && item.slug !== "ahavat-torah") return { ...item, readerState:"preparation_closed", manifest:null };
+  // A book opens and closes by its own flag (bookOpen2029.js). A closed one keeps its identity and preparation card;
+  // entering it must not load a source reader or a PDF in the background. A caller that brings its own rows brings its own flags.
+  if (kind === "books") {
+    const { bookFlagQuery, bookIsOpen2029 } = await import("../bookOpen2029.js"), { readRows } = options;
+    const open = await bookIsOpen2029(item.slug, options.readFlags || (readRows ? key => readRows(bookFlagQuery(key), { signal: options.signal }) : undefined));
+    canceled(options.signal);
+    if (!open) return { ...item, readerState:"preparation_closed", manifest:null };
+  }
   if (kind === "books" && item.readerState === "source_bound") {
     let available = false;
     try { available = await (options.checkBookSource || publicBookSourceAvailable2029)(item.manifest, { signal: options.signal }); }

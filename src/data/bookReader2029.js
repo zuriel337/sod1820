@@ -52,7 +52,7 @@ const BOOK_READER_MANIFESTS = Object.freeze({
     experience: { label: "פתח את מערכת אהבת תורה", href: "/2029/control?surface=ahavat-torah-system" },
   }),
   "daat-tevunot": freezeManifest({
-    slug: "daat-tevunot",
+    slug: "daat-tevunot", pdfSha256: "3c0520d819875f62ace6bf5b55b5074cabbe62a5a9331ca64a1e58d2ac73935c", pdfBytes: 344322, largestImage: 0,
     title: "דעת תבונות",
     author: "רבי משה חיים לוצאטו (הרמח״ל)",
     language: "עברית",
@@ -62,7 +62,7 @@ const BOOK_READER_MANIFESTS = Object.freeze({
     commentaryUrl: "/book-data/daat-tevunot.commentary.json",
     internalMapUrl: "/book-data/daat-tevunot.internal-map.json",
     intake: { identity: "book:daat-tevunot", shelf: ["wisdom", 1], registered: true,
-      edition: { line: "מהדורת האתר, 195 סעיפים", scan: "הוקלד ועומד באתר, ואינו צילום של דפוס", status: "open", page: 1, open: "המהדורה ההיסטורית שעליה נשען הנוסח עוד לא נקבעה" } },
+      edition: { line: "מהדורת האתר, 195 סעיפים", scan: "הוקלד ועומד באתר, ואינו צילום של דפוס", typed: true, status: "open", page: 1, open: "המהדורה ההיסטורית שעליה נשען הנוסח עוד לא נקבעה" } },
     introduction: "דיאלוג שיטתי בין הנשמה לשכל על תכלית האדם, הנהגת הייחוד, גוף ונשמה, הסתר וגילוי, הנהגת המשפט ונבואה. הדרך הקלה לקרוא היא לעקוב אחרי תשעת ענפי השיחה ולא לנסות לפתור את כל 195 הסעיפים בבת אחת.",
     readingKeys: ["מי מדבר עכשיו — הנשמה או השכל", "לאיזה ענף הנהגה שייך הסעיף", "מהו הכלל שהסעיף מוסיף למהלך הכולל"],
     chapters: [

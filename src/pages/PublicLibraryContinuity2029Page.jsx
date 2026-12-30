@@ -17,7 +17,8 @@ import { BookCard, PreparationStatus } from "../components/books2029/BooksLibrar
 import "./publicLibraryContinuity2029.css";
 
 const RESEARCH_PATH = `/codes/${encodeURIComponent("מחקר")}`;
-const AhavatTorahSystem2029Page = lazy(() => import("./AhavatTorahSystem2029Page.jsx"));
+// A book that has a reader of its own in the public sources. Whether it opens is the state of the book, like any other.
+const OWN_READER = { "ahavat-torah": lazy(() => import("./AhavatTorahSystem2029Page.jsx")) };
 const CipherComments = lazy(() => import("../components/experience2029/CipherComments2029.jsx"));
 const CipherWorkspace = import.meta.env.VITE_ELS_UNIFIED_WORKSPACE === "true"
   ? lazy(() => import("./Els2029Page.jsx")) : null;
@@ -45,8 +46,9 @@ function usePublicReading(kind, slug, collection, query, offset, sort, anchor) {
     let read = slug ? fetchPublicLibraryItem2029(kind, slug, { signal: abort.signal })
       : fetchPublicLibrary2029({ kind, collection, q: query, offset, sort, anchor, signal: abort.signal });
     if (kind === "books") read = Promise.all([read, fetch("/book-data/books.preparation.json", {signal:abort.signal})
-      .then(response=>response.ok?response.json():null).catch(()=>null)])
-      .then(([value,preparation])=>value?{...value,preparation:preparation?.schema === "books-preparation-projection.v1" ? preparation.books : {}}:null);
+      .then(response=>response.ok?response.json():null).catch(()=>null), slug ? [] : import("../lib/bookOpen2029.js").then(books => books.openBooks2029())])
+      .then(([value,preparation,open])=>value?{...value,...(value.items ? {items:value.items.map(item=>({...item,open:open.some(book=>book.slug===item.slug)}))} : {}),
+        preparation:preparation?.schema === "books-preparation-projection.v1" ? preparation.books : {}}:null);
     read.then(value => { if (!abort.signal.aborted) { setState({ key, status: "ready", value });
       // S4: a public cipher opened (the first 12 characters of its public id, as a token; once per session).
       if (slug && kind === "codes" && value?.id) import("../lib/measurementNav2029.js").then(m => m.itemView("cipher", value.id), () => {}); } })
@@ -70,7 +72,7 @@ function LibraryCard({ item, returnTo, preparation }) {
   if (item.kind === "books") return <BookCard
     book={{id:item.id,label:item.title,description:item.description,metadata:{slug:item.slug}}}
     preparation={preparation} returnTo={returnTo} readable={false}
-    readingHref={item.slug === "ahavat-torah" && item.readerState === "source_bound" && item.manifest ? `${item.href}?returnTo=${encodeURIComponent(returnTo)}` : undefined} />;
+    readingHref={item.open && item.readerState === "source_bound" && item.manifest ? `${item.href}?returnTo=${encodeURIComponent(returnTo)}` : undefined} />;
   return <article className="public-library29-card" data-public-source-ref={item.sourceRef || undefined}>
     <Link data-action-id="library.open" to={item.href} state={{ publicLibraryReturn: returnTo }}>
       <CipherCardImage2029 className="public-library29-card-art" width={540}
@@ -245,8 +247,9 @@ export default function PublicLibraryContinuity2029Page({ kind = "codes", collec
     else next.delete("page");
     return href + (next.size ? "?" + next.toString() : "");
   };
-  if (kind === "books" && item?.slug === "ahavat-torah" && item.readerState === "ready" && item.manifest && params.get("reader") !== "source") return <Suspense fallback={<Sod2029Shell surface="books" title="אהבת תורה"><FrameState kind="loading" title="פותח את קורא אהבת תורה">המקור הציבורי אומת; טוען את הקורא הקיים.</FrameState></Sod2029Shell>}>
-    <AhavatTorahSystem2029Page publicReadOnly preparation={item.preparation?.[item.slug]} returnTo={returnHref(kind,selectedCollection,location)}/>
+  const OwnReader = kind === "books" ? OWN_READER[item?.slug] : null;
+  if (OwnReader && item.readerState === "ready" && item.manifest && params.get("reader") !== "source") return <Suspense fallback={<Sod2029Shell surface="books" title={item.title}><FrameState kind="loading" title={`פותח את קורא ${item.title}`}>המקור הציבורי אומת; טוען את הקורא הקיים.</FrameState></Sod2029Shell>}>
+    <OwnReader publicReadOnly preparation={item.preparation?.[item.slug]} returnTo={returnHref(kind,selectedCollection,location)}/>
   </Suspense>;
   const cipherDetail = kind === "codes" && Boolean(slug && item);
   return <Sod2029Shell surface={kind === "books" ? "books" : "els"} introVariant={cipherDetail ? "none" : undefined} symbol={<NavigationIcon2029 name={kind === "books" ? "books" : "els"} />} eyebrow="קריאה במקורות" title={title}

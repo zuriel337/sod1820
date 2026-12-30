@@ -15,8 +15,9 @@ import { fetchPublicLibrary2029, fetchPublicLibraryItem2029, publicLibraryMetada
 import { normalizeCommunityThreadFocus } from "../src/lib/community/communityThreadFocus.js";
 import { numberIndexable2029 } from "../src/lib/admittedNumbers2029.js";
 import { PUBLIC_HOME_SEO, SITE_BRAND, SITE_NAME, composeSeoTitle } from "../src/lib/seo.js";
-import { royalBookDocument2029 } from "../src/lib/royalBookDocument2029.js";
+import { BOOK_WAITS, royalBookDocument2029 } from "../src/lib/royalBookDocument2029.js";
 import { bookFlagQuery, bookIsOpen2029 } from "../src/lib/bookOpen2029.js";
+import { bookFlag } from "../src/data/bookRegistrations2029.js";
 import { decodePublicEntities } from "../src/lib/presentation/contentTitle.js";
 import { COMMUNITY_CHAT_SEO_DESCRIPTION, COMMUNITY_CHAT_SEO_TITLE } from "../src/lib/research/communityChatSeo2029.js";
 import { COMMUNITY_CALCULATOR_SEO } from "../src/lib/research/communityCalculatorSeo2029.js";
@@ -731,16 +732,19 @@ export default async function handler(req, res) {
         else { documentStatus = 503; robots = 'noindex, follow'; }
       }
     }
-  } else if (productionReading && (decodedKey === '/books' || decodedKey.startsWith('/book/ahavat-torah')) && (royalBook = await royalBookDocument2029(decodedKey, continuitySearch, SITE))) {
-    title = `${royalBook.title} · ${SITE_NAME}`; desc = royalBook.description; image = royalBook.image; canonical = SITE + royalBook.path;
+  } else if (productionReading && (decodedKey === '/books' || decodedKey.startsWith('/book/')) && (royalBook = await royalBookDocument2029(decodedKey, continuitySearch, SITE))) {
+    title = `${royalBook.title} · ${SITE_NAME}`; desc = royalBook.description; image = royalBook.image || cardUrl({ w: royalBook.title, sub: 'היכל הספרים' }); canonical = SITE + royalBook.path;
     if (royalBook.missing) { documentStatus = 404; robots = 'noindex, follow'; }
     else {
       robots = 'index, follow';
-      // The book is withdrawn or closed at its existing owners (its node, its flag). A source that did not answer never hides a page that needs no source.
-      if (decodedKey !== '/books') try {
-        const [item, open] = await Promise.all([fetchPublicLibraryItem2029('books', 'ahavat-torah', { readRows: readLibraryRows, checkBookSource: async () => true }), bookIsOpen2029('ahavat-torah', key => readLibraryRows(bookFlagQuery(key)))]);
-        if (!item) { documentStatus = 404; robots = 'noindex, follow'; } else if (!open) robots = 'noindex, follow';
-      } catch { /* the page is served as it is */ }
+      // The book is withdrawn or closed at its existing owners (its node, its flag). A source that did not answer never hides a page that needs no source,
+      // and a flag that did not answer leaves the registered state. A closed book is named and nothing more is said of it.
+      if (royalBook.slug) {
+        const { slug } = royalBook, flags = readLibraryRows(bookFlagQuery(bookFlag(slug))).catch(() => []), readFlags = () => flags;
+        const [item, open] = await Promise.all([fetchPublicLibraryItem2029('books', slug, { readRows: readLibraryRows, readFlags, checkBookSource: async () => true }).catch(() => undefined), bookIsOpen2029(slug, readFlags)]);
+        if (item === null) documentStatus = 404;
+        if (item === null || !open) { robots = 'noindex, follow'; desc = BOOK_WAITS; royalBook = { ...royalBook, ld: null }; }
+      }
       if (robots === 'index, follow') req.publicReadingFirstWords?.(royalBook.words);
     }
   } else if (productionReading && (/^\/book\/[^/]+$/.test(decodedKey) || /^\/codes\/[^/]+$/.test(decodedKey) && decodedKey !== '/codes/מחקר')) {

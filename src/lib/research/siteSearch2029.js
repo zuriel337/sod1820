@@ -37,6 +37,13 @@ export function siteSearchMoreHref(kind, query) {
   return kind === "posts" ? `/2029/posts?q=${q}` : `/world?view=sources&q=${q}#world-public-content-map`;
 }
 
+/** The open books whose name or author holds the words. */
+export async function siteSearchBooks(term, openBooks) {
+  const words = siteSearchTerm(term).toLocaleLowerCase("he"), open = await (openBooks || (await import("../bookOpen2029.js")).openBooks2029)();
+  return open.filter(book => `${book.title} ${book.author}`.toLocaleLowerCase("he").includes(words))
+    .map(book => suggestion(`book:${book.slug}`, "sources", book.title, `/book/${book.slug}`, `ספר · ${book.author}`));
+}
+
 const defaultReaders = {
   posts: async (term, options) => {
     const { fetchPostSearchSuggestions2029 } = await import("./postsCatalog2029Projection.js");
@@ -51,11 +58,12 @@ const defaultReaders = {
     return { ...result, items: result.rows.map(row => row.slug && suggestion(`topic:${row.id}`, "topics", row.title,
       `/topic/${encodeURIComponent(row.slug)}`, row.subtitle || "")) };
   },
+  // The books that are open now stand first among the sources. A book that is closed is not offered (bookOpen2029.js).
   sources: async (term, options) => {
-    const { fetchWorldPublicPeopleIndex } = await import("./worldPublicPeopleIndex.js");
+    const [{ fetchWorldPublicPeopleIndex }, books] = await Promise.all([import("./worldPublicPeopleIndex.js"), siteSearchBooks(term).catch(() => [])]);
     const result = await fetchWorldPublicPeopleIndex({ search: term, ...options });
-    return { ...result, items: result.people.map(row => suggestion(`writer:${row.id}`, "sources", row.displayName,
-      contributorSourceLibraryHref(row.slug), "כותב · ספריית מקורות")) };
+    return { ...result, items: [...books, ...result.people.map(row => suggestion(`writer:${row.id}`, "sources", row.displayName,
+      contributorSourceLibraryHref(row.slug), "כותב · ספריית מקורות"))] };
   },
 };
 
