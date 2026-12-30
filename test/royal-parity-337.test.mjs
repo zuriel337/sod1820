@@ -127,7 +127,9 @@ test("the matrix refuses what would let something be forgotten", async () => {
 });
 
 test("every node test and check runs, or has its reason, and the waiting lists only shrink", async () => {
-  const { nodeRuns, waiting } = await import("./helpers/nodeRuns337.mjs"); const groups = Object.values(waiting()), files = groups.flatMap((g) => g.files);
+  const { nodeRuns, waiting, placeProblems } = await import("./helpers/nodeRuns337.mjs"); const groups = Object.values(waiting()), files = groups.flatMap((g) => g.files);
+  // By name: each waiting file exists, no workflow starts it, and it is listed once (test/matrix-evidence-337.test.mjs holds the cases).
+  assert.deepEqual(placeProblems(), []);
   assert.equal(new Set(files).size, files.length); assert.deepEqual(files.filter((f) => !fs.existsSync(f)), []);
   assert.ok(files.length <= 47, `${files.length} are waiting; there were 47`); assert.ok(groups.every((g) => g.why.length > 20));
   assert.ok(nodeRuns().length > 500);

@@ -4,50 +4,93 @@
 
 מטריצה אחת לכל הארמון: כל חדר מול כל תחום, וכל יכולת מהחזון, מהיומן, מלגאסי ומהמעבר בין החדרים. מה שהוכח נשאר מוכח, ומה שלא הוכח כתוב כפתוח ושייך לחבילה קיימת. שינוי שמוריד תא מוכח, מאבד יכולת או משאיר כתובת בלי חדר נכשל בשומר השימור הקיים.
 
-**תאים:** הוכח 272 · קיים, טרם הוכח 290 · חסר 104 · לא רלוונטי 94
+**תאים:** הוכח 250 · קיים, טרם הוכח 312 · חסר 104 · לא רלוונטי 94
 
 ● הוכח בבדיקה שרצה · ◐ קיים, טרם הוכח · ○ חסר · – לא רלוונטי
 
 | חדר | עיצוב | רקעים | תמונות | תאורה | תפריטים וסרגלים | כפתורים | מעקבים | שמירות | שיתוף | קהילה | גילויים | מסעות | רזיאל | נגישות | מהירות | פרטיות | סנכרון בין חדרים | המתנה, ריק ותקלה | חזרה מדויקת | גוגל ותצוגת שיתוף |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| המסגרת: סרגל עליון, תפריט, סרגל תחתון, תחתית וחלונות הצד | ◐ | ◐ | – | ● | ● | ● | ◐ | ● | ◐ | ● | ● | ● | ● | ● | ● | ◐ | ● | ● | ◐ | – |
-| דף הבית | ◐ | ◐ | ● | ● | ● | ◐ | ● | ◐ | ◐ | ● | ● | ◐ | ◐ | ◐ | ● | ◐ | ● | ● | ● | ● |
+| המסגרת: סרגל עליון, תפריט, סרגל תחתון, תחתית וחלונות הצד | ◐ | ◐ | – | ● | ● | ● | ◐ | ● | ◐ | ● | ● | ● | ◐ | ● | ● | ◐ | ● | ● | ◐ | – |
+| דף הבית | ◐ | ◐ | ● | ● | ● | ◐ | ● | ◐ | ◐ | ◐ | ● | ◐ | ◐ | ◐ | ● | ◐ | ● | ● | ◐ | ● |
 | רשימת הפוסטים | ◐ | ◐ | ◐ | ● | ● | ○ | ◐ | ○ | ◐ | ○ | ◐ | ○ | ○ | ● | ● | ◐ | ◐ | ◐ | ◐ | ● |
-| פוסט | ● | ◐ | ● | ◐ | ● | ● | ● | ● | ◐ | ● | ● | ○ | ◐ | ◐ | ● | ◐ | ● | ◐ | ● | ● |
-| פתיחת המספרים | ◐ | ◐ | – | ○ | ● | ○ | – | – | ◐ | – | ● | – | ○ | ● | ● | ◐ | ● | ● | ◐ | ● |
-| דף מספר | ◐ | ◐ | ◐ | ◐ | ● | ● | ○ | ● | ● | ● | ● | ○ | ● | ◐ | ● | ◐ | ● | ● | ● | ● |
+| פוסט | ● | ◐ | ● | ◐ | ◐ | ● | ● | ● | ◐ | ● | ● | ○ | ◐ | ◐ | ● | ◐ | ● | ◐ | ● | ● |
+| פתיחת המספרים | ◐ | ◐ | – | ○ | ● | ○ | – | – | ◐ | – | ◐ | – | ○ | ● | ● | ◐ | ◐ | ◐ | ◐ | ● |
+| דף מספר | ◐ | ◐ | ◐ | ◐ | ● | ● | ○ | ● | ● | ● | ● | ○ | ◐ | ◐ | ● | ◐ | ● | ● | ◐ | ● |
 | דף ביטוי | ◐ | ◐ | – | ◐ | ◐ | ◐ | ○ | ● | ● | ● | ● | ○ | ◐ | ◐ | ◐ | ◐ | ● | ◐ | ● | ● |
 | מחשבון הגימטריה | ◐ | ◐ | – | ● | ● | ● | ○ | ● | ● | ◐ | ● | ○ | ● | ● | ● | ◐ | ● | ● | ● | ● |
 | מחשבון השמות של הקהילה | ○ | ◐ | – | ○ | ● | ◐ | ○ | ◐ | ◐ | ○ | ◐ | ○ | ○ | ● | ● | ◐ | ◐ | ◐ | ● | ● |
 | הצופן התנ״כי | ◐ | ◐ | ◐ | ● | ● | ● | ○ | ● | ● | ○ | ● | ○ | ◐ | ● | ● | ◐ | ● | ● | ● | ● |
 | ספריית הצפנים | ◐ | ◐ | ◐ | ● | ● | ● | ○ | ○ | ● | ◐ | ● | ○ | ○ | ● | ● | ◐ | ◐ | ◐ | ◐ | ● |
-| קטגוריות ותגיות | ◐ | ◐ | ◐ | ◐ | ◐ | ○ | ● | ○ | ◐ | ○ | ◐ | ○ | ○ | ◐ | ◐ | – | ◐ | ◐ | ◐ | ● |
-| נושא | ◐ | ◐ | ◐ | ● | ● | ● | ○ | ○ | ◐ | ◐ | ● | ◐ | ◐ | ● | ● | – | ◐ | ● | ● | ● |
+| קטגוריות ותגיות | ◐ | ◐ | ◐ | ◐ | ◐ | ○ | ◐ | ○ | ◐ | ○ | ◐ | ○ | ○ | ◐ | ◐ | – | ◐ | ◐ | ◐ | ● |
+| נושא | ◐ | ◐ | ◐ | ◐ | ◐ | ● | ○ | ○ | ◐ | ◐ | ● | ◐ | ◐ | ● | ● | – | ◐ | ● | ● | ● |
 | גלריות | ◐ | ◐ | ● | ● | ● | ○ | ◐ | ○ | ● | ○ | ● | ○ | ○ | ● | ● | ◐ | ◐ | ● | ◐ | ● |
 | אור הגאולה וסרטון | ○ | ◐ | ◐ | ● | ● | ● | ○ | ○ | ○ | ○ | ◐ | ○ | ○ | ● | ● | ● | ◐ | ● | ◐ | ● |
-| ממצאים שפורסמו | ◐ | ◐ | – | ● | ● | ● | ○ | ○ | ◐ | ○ | ◐ | ○ | ○ | ● | ● | ● | ◐ | ◐ | ◐ | ● |
-| זרם המציאות | ◐ | ◐ | ● | ● | ● | ○ | ◐ | ○ | ◐ | ○ | ● | ○ | ○ | ● | ● | – | ◐ | ◐ | ● | ● |
+| ממצאים שפורסמו | ◐ | ◐ | – | ● | ● | ● | ○ | ○ | ◐ | ○ | ◐ | ○ | ○ | ● | ● | ◐ | ◐ | ◐ | ◐ | ● |
+| זרם המציאות | ◐ | ◐ | ◐ | ● | ● | ○ | ◐ | ○ | ◐ | ○ | ◐ | ○ | ○ | ● | ● | – | ◐ | ◐ | ◐ | ● |
 | ארכיון, ציר הזמן ושידורים | ◐ | ◐ | – | ● | ● | ● | ○ | ○ | ◐ | ○ | ◐ | ○ | ○ | ● | ● | – | ◐ | ◐ | ◐ | ● |
 | העולם | ◐ | ◐ | ● | ● | ● | ● | ◐ | ○ | ● | ○ | ● | ○ | ◐ | ○ | ● | ● | ◐ | ● | ● | ● |
 | הצלבות, שפות ומאומתים | ◐ | ◐ | ◐ | ◐ | ◐ | ○ | ◐ | ○ | ◐ | ○ | ◐ | ○ | ○ | ◐ | ◐ | – | ◐ | ◐ | ◐ | ● |
-| היכל הספרים וספר | ◐ | ◐ | ◐ | ● | ● | ◐ | ○ | ◐ | ◐ | ○ | ● | ◐ | ◐ | ● | ● | – | ◐ | ● | ● | ● |
-| הקהילה והצ׳אט | ◐ | ◐ | ● | ● | ● | ● | ◐ | ◐ | ◐ | ● | ◐ | ○ | ○ | ● | ● | ● | ● | ● | ● | ● |
+| היכל הספרים וספר | ◐ | ◐ | ◐ | ● | ● | ◐ | ○ | ◐ | ◐ | ○ | ◐ | ◐ | ◐ | ● | ● | – | ◐ | ● | ◐ | ● |
+| הקהילה והצ׳אט | ◐ | ◐ | ● | ● | ● | ● | ◐ | ◐ | ◐ | ● | ◐ | ○ | ○ | ● | ● | ● | ◐ | ● | ● | ● |
 | הכתבים והחוקרים | ◐ | ◐ | ◐ | ● | ● | ● | ◐ | – | ◐ | ◐ | ◐ | ○ | ○ | ● | ● | ◐ | ◐ | ◐ | ◐ | ● |
 | כאן מתחילים | ◐ | ◐ | ◐ | ● | ● | ○ | – | – | ◐ | ◐ | ◐ | – | ○ | ● | ● | – | ◐ | ◐ | ● | ● |
 | בית המדרש | ◐ | ● | ● | ● | ◐ | ○ | ○ | ○ | ◐ | ◐ | ● | ○ | ○ | ◐ | ● | – | ◐ | ● | ◐ | ● |
 | כניסה לחשבון | ◐ | ◐ | – | ◐ | ◐ | ● | – | – | – | – | – | – | – | ● | ◐ | ● | ● | ● | ● | ● |
 | ההיכל | ◐ | ◐ | ◐ | ○ | ● | ● | ◐ | ◐ | ◐ | ◐ | ● | ○ | ◐ | ● | ● | ◐ | ● | ● | ● | ◐ |
-| האזור האישי | ◐ | ◐ | ◐ | ◐ | ● | ● | ◐ | ● | – | ● | ● | ● | ◐ | ● | ● | ● | ● | ● | ● | ● |
-| מסוף הניהול | ◐ | ● | – | ● | ◐ | ○ | – | – | – | ● | ◐ | – | ◐ | ◐ | ◐ | ● | ● | ● | ◐ | ● |
+| האזור האישי | ◐ | ◐ | ◐ | ◐ | ● | ● | ◐ | ● | – | ● | ● | ● | ◐ | ◐ | ● | ● | ● | ● | ● | ● |
+| מסוף הניהול | ◐ | ● | – | ● | ◐ | ○ | – | – | – | ● | ◐ | – | ◐ | ◐ | ◐ | ● | ◐ | ● | ◐ | ● |
 | מסע החיים (סגור) | ◐ | ◐ | ◐ | ◐ | ◐ | ○ | – | ◐ | ◐ | – | ◐ | ◐ | ◐ | ○ | ◐ | ● | ◐ | ◐ | ◐ | ● |
 | חומר חוקר (למנהל) | ◐ | ◐ | – | ◐ | ◐ | ○ | – | ○ | – | – | ◐ | – | ○ | ◐ | ◐ | ● | ○ | ◐ | ◐ | ● |
 | סטטיסטיקה | ◐ | ◐ | – | ● | ● | ○ | – | – | ◐ | – | ◐ | – | ○ | ● | ○ | ◐ | ◐ | ● | ◐ | ◐ |
 | יצירת קשר, פרטיות, עדכונים והסרה | ◐ | ◐ | – | ● | ● | ● | – | – | ◐ | – | – | – | – | ● | ● | ◐ | ● | ● | ◐ | ● |
-| מפת האתר | ◐ | ◐ | – | ● | ● | ○ | – | – | ◐ | – | ◐ | – | – | ● | ● | – | ◐ | – | ◐ | ● |
+| מפת האתר | ◐ | ◐ | – | ● | ● | ○ | – | – | ◐ | – | ◐ | – | – | ● | ● | – | ◐ | – | ◐ | ◐ |
 | העמוד לא נמצא | ○ | ◐ | – | ◐ | ◐ | ○ | – | – | – | – | ○ | – | – | ◐ | ◐ | – | – | ● | ◐ | ● |
 | הרצאות היסטוריות | ◐ | ◐ | ● | ◐ | ◐ | ◐ | – | ○ | ◐ | ○ | ◐ | ○ | ○ | ◐ | ◐ | – | – | ◐ | ◐ | ● |
 | משטחי בדיקה שאינם באתר הציבורי | – | – | – | ● | – | ● | – | – | – | – | – | – | – | ● | ◐ | ● | – | ● | ● | ● |
 | דפי כניסה ממבצעים | ◐ | ◐ | ◐ | ◐ | ◐ | ◐ | – | – | ◐ | ◐ | ◐ | – | – | ◐ | ◐ | ◐ | ◐ | ◐ | – | ● |
+
+## החדרים והכתובות שלהם
+
+| חדר | כתובות |
+|---|---|
+| המסגרת: סרגל עליון, תפריט, סרגל תחתון, תחתית וחלונות הצד | בכל כתובת: פעולות המסגרת |
+| דף הבית | `/`, `/2029` |
+| רשימת הפוסטים | `/post`, `/2029/posts`, `/posts` |
+| פוסט | `/post/:slug`, `/:slug` |
+| פתיחת המספרים | `/number` |
+| דף מספר | `/number/:value`, `/2029/number/:value` |
+| דף ביטוי | בכתובות של החדר דף מספר |
+| מחשבון הגימטריה | `/gematria`, `/2029/gematria`, `/2029/calculator`, `/2029/gematria/viral` |
+| מחשבון השמות של הקהילה | `/community/calculator` |
+| הצופן התנ״כי | `/code`, `/els` |
+| ספריית הצפנים | `/codes`, `/codes/:slug` |
+| קטגוריות ותגיות | `/category/:slug`, `/tag/:slug` |
+| נושא | `/topic/:slug` |
+| גלריות | `/gallery` |
+| אור הגאולה וסרטון | `/or-geula`, `/or-geula/video/:id`, `/video/:assetId` |
+| ממצאים שפורסמו | `/findings`, `/research` |
+| זרם המציאות | `/reality` |
+| ארכיון, ציר הזמן ושידורים | `/archive`, `/timeline`, `/broadcasts` |
+| העולם | `/world` |
+| הצלבות, שפות ומאומתים | `/cross`, `/languages`, `/verified` |
+| היכל הספרים וספר | `/books`, `/book/:slug`, `/book/:slug/*`, `/books/:slug` |
+| הקהילה והצ׳אט | `/community`, `/community/chat`, `/community/comments`, `/forum`, `/forum/:id` |
+| הכתבים והחוקרים | `/community/researchers`, `/members`, `/community/researcher/:slug` |
+| כאן מתחילים | `/start` |
+| בית המדרש | `/beit-midrash`, `/beit-midrash/:method` |
+| כניסה לחשבון | `/login`, `/auth/callback` |
+| ההיכל | `/heichal`, `/היכל` |
+| האזור האישי | `/2029/me/:module`, `/community/researcher/me` |
+| מסוף הניהול | `/2029/control`, `/admin` |
+| מסע החיים (סגור) | `/2029/journey` |
+| חומר חוקר (למנהל) | `/researcher/:slug` |
+| סטטיסטיקה | `/stats` |
+| יצירת קשר, פרטיות, עדכונים והסרה | `/contact`, `/privacy`, `/updates`, `/unsubscribe` |
+| מפת האתר | `/map` |
+| העמוד לא נמצא | `*` |
+| הרצאות היסטוריות | `/הוכחות-לאמיתות-התורה-משמים`, `/משיח-בשנת-התשעו`, `/משיח-בשנת-התשעו/מתי-שנת-הגאולה` |
+| משטחי בדיקה שאינם באתר הציבורי | `/entity-hub-preview/:type/:key`, `/2029/preview`, `/2029/preview/follow-center`, `/2029/home-preview`, `/2029/kingdom` |
+| דפי כניסה ממבצעים | `/early-access`, `/melech-hamisparim/718` |
 
 ## מה פתוח בכל חדר
 
@@ -57,6 +100,7 @@
 - ◐ **רקעים** (חבילה 16): צבע הרקע של המסגרת נבדק בפתיחה. תמונת הרקע והאור הנע לא נבדקים.
 - ◐ **מעקבים** (חבילה 18): רשימת המעקבים בחלון האישי קיימת. היא מבקשת ללחוץ על פעמון בדף מספר, ושם אין פעמון.
 - ◐ **שיתוף** (חבילה 15): חלון השיתוף של המסגרת משתף כל עמוד. פתיחת החלון נבדקת, השליחה עצמה לא נבדקת בכל חדר.
+- ◐ **רזיאל** (חבילה 10): הדלת של רזיאל במסגרת רשומה כסגורה, ונמצאת כך לפי הזהות שלה. פתיחת החלון נבדקת רק מתוך מגירת המספר, בחשבון מנהל מדומה. הדלת שבמסגרת עצמה אינה נלחצת בבדיקה.
 - ◐ **פרטיות** (חבילה 7): מקום המתג של המחקר הפרטי נבדק בשומר השימור (test/private-switch-337.test.mjs). שמירת הבחירה מרגע ההקלדה פתוחה ביסוד י13.
 - ◐ **חזרה מדויקת** (חבילה 12): איפוס הגלילה והחזרה נבדקים ברכיב לבדו ולא דרך כל חדר.
 
@@ -67,10 +111,12 @@
 - ◐ **כפתורים** (חבילה 15): לדף יש 15 פעולות רשומות במפת הפעולות, אבל בדיקת הזהויות בדפדפן אינה עוברת בו.
 - ◐ **שמירות** (חבילה 8): אין כפתור שמירה ליד הפריטים בדף. האזור האישי נפתח ממנו ומראה מה נשמר.
 - ◐ **שיתוף** (חבילה 15): יש שיתוף ברצועת התמונות. שאר הדף משותף מתוך ״עוד״. אין בדיקה.
+- ◐ **קהילה** (חבילה 18): עדכון מאוחר שאינו מזיז את ההודעה נבדק בצ׳אט של הקהילה. אזור הקהילה שבדף הבית אינו נבדק.
 - ◐ **מסעות** (חבילה 14): יש כפתור למסע החיים, והוא נעול לציבור. אין הוספת תחנה.
 - ◐ **רזיאל** (חבילה 10): הדלת לרזיאל קיימת ופתוחה למנהל בלבד. לא נבדקת כאן.
 - ◐ **נגישות** (חבילה 16): דף הבית אינו ברשימת החדרים של בדיקת הנגישות האוטומטית.
 - ◐ **פרטיות** (חבילה 7): מקום המתג של המחקר הפרטי נבדק בשומר השימור (test/private-switch-337.test.mjs). שמירת הבחירה מרגע ההקלדה פתוחה ביסוד י13.
+- ◐ **חזרה מדויקת** (חבילה 12): הטיול מהבית למספר, להיכל, לספר ולצופן חוזר דרך אותם מקומות בלי טעינה מחדש, ובודק בכל חזרה רק את הכתובת ואת שם החדר. המקום בתוך הדף אינו נבדק.
 
 ### רשימת הפוסטים
 
@@ -95,6 +141,7 @@
 - ○ **מסעות** (חבילה 14): אין כפתור שמוסיף את הפוסט למסע. המסלול האישי נמצא רק במסגרת.
 - ◐ **רקעים** (חבילה 16): אין לחדר שורה בבדיקת הפתיחה. הרקע נראה רק בסקירה ידנית.
 - ◐ **תאורה** (חבילה 16): רק חלון העזרה נבדק כאן בתאורות. גוף הפוסט לא נבדק לניגודיות.
+- ◐ **תפריטים וסרגלים** (חבילה 6): תחתית העמוד נבדקת ברשימת הפוסטים ובתשעה חדרים נוספים פעם בשבוע. דף פוסט אינו ביניהם.
 - ◐ **שיתוף** (חבילה 15): חלון השיתוף נפתח משורת הפעולות. אין בדיקה של השליחה מהפוסט.
 - ◐ **רזיאל** (חבילה 10): הדלת לרזיאל קיימת ופתוחה למנהל בלבד. לא נבדקת כאן.
 - ◐ **נגישות** (חבילה 16): גוף הפוסט אינו בבדיקת הנגישות האוטומטית. חלון העזרה כן נבדק.
@@ -109,7 +156,10 @@
 - ◐ **עיצוב** (חבילה 16): לצד החלקים המשותפים יש כפתור מקומי אחד. המראה עצמו לא נבדק.
 - ◐ **רקעים** (חבילה 16): צבע הרקע נבדק בפתיחת החדר, בחושך ובקלף. התמונה והאור שמעליו לא נבדקו.
 - ◐ **שיתוף** (חבילה 15): רק שיתוף העמוד מתוך ״עוד״.
+- ◐ **גילויים** (חבילה 12): ניווט המספר נבדק מתוך המסגרת של דף הבית: הוא דורש מספר מפורש, וביטוי נפתח בדף המחושב שלו. העמוד /number עצמו אינו נפתח בבדיקה.
 - ◐ **פרטיות** (חבילה 7): השדה מוביל לדף המספר. המתג הפרטי מופיע רק שם.
+- ◐ **סנכרון בין חדרים** (חבילה 12): סגירת אזור נבדקת באזור העולם, מתוך דף מספר ובעמוד העולם. סגירה של אזור המספר עצמו, והעמוד /number, אינם בבדיקה.
+- ◐ **המתנה, ריק ותקלה** (חבילה 16): הנעילה נבדקת בכניסה ישירה לדף מספר, והיא נחסמת לפני הטעינה. העמוד /number עצמו אינו נפתח בבדיקה.
 - ◐ **חזרה מדויקת** (חבילה 12): אין בדיקה שהמילה שנכתבה נשארת אחרי חזרה.
 
 ### דף מספר
@@ -120,8 +170,10 @@
 - ◐ **רקעים** (חבילה 16): יש לחדר אור משלו. הוא אינו בבדיקת הפתיחה.
 - ◐ **תמונות** (חבילה 16): התמונות הקשורות למספר נטענות מהמקור. אין בדיקה שהן מוצגות שלמות.
 - ◐ **תאורה** (חבילה 16): הדף נבדק בתאורה אחת בלבד. אין בדיקת ניגודיות.
+- ◐ **רזיאל** (חבילה 10): הבדיקה פותחת את החלון של רזיאל מתוך מגירת המספר, בחשבון מנהל מדומה, ובודקת בו רק את המספר ואת הכוונה. עוד לא הוכח שהשיטה עוברת. בפועל רזיאל נעול למי שאינו מנהל.
 - ◐ **נגישות** (חבילה 16): לשיטות יש בדיקת התאמה לטלפון. הדף אינו בבדיקת הנגישות האוטומטית.
 - ◐ **פרטיות** (חבילה 7): מקום המתג של המחקר הפרטי נבדק בשומר השימור (test/private-switch-337.test.mjs). שמירת הבחירה מרגע ההקלדה פתוחה ביסוד י13.
+- ◐ **חזרה מדויקת** (חבילה 12): הטיול בין החדרים חוזר דרך דף המספר, ובודק רק את הכתובת ואת שם החדר. המקום בתוך הדף אינו נבדק.
 
 ### דף ביטוי
 
@@ -202,6 +254,7 @@
 - ◐ **תמונות** (חבילה 16): תמונות הכרטיסים נטענות בהדרגה. אין בדיקה.
 - ◐ **תאורה** (חבילה 16): אין בדיקת ניגודיות לעמודי קטגוריה ותגית.
 - ◐ **תפריטים וסרגלים** (חבילה 6): אותה מסגרת. לא נבדקה בכתובות האלה.
+- ◐ **מעקבים** (חבילה 18): מעקב אחרי סדרה וביטולו נבדקים ברכיב המעקב לבדו. עמוד קטגוריה או תגית אינו נפתח בבדיקה.
 - ◐ **שיתוף** (חבילה 15): רק שיתוף העמוד מתוך ״עוד״.
 - ◐ **גילויים** (חבילה 12): כרטיסים מובילים לפוסטים בלבד.
 - ◐ **נגישות** (חבילה 16): העמודים אינם בבדיקת הנגישות האוטומטית.
@@ -217,6 +270,8 @@
 - ◐ **עיצוב** (חבילה 16): לצד החלקים המשותפים יש 29 כפתורים מקומיים, 3 טעינות מקומיות ו־שדה מקומי אחד. המראה עצמו לא נבדק.
 - ◐ **רקעים** (חבילה 16): אין לחדר שורה בבדיקת הפתיחה.
 - ◐ **תמונות** (חבילה 16): תמונות המקורות מוצגות. אין בדיקה שהן שלמות.
+- ◐ **תאורה** (חבילה 16): בנושא נבדקת רק גלישה של כותרת ארוכה ברוחב 320. קריאוּת המילים הראשונות בשלוש התאורות נבדקת בבית, במפה, בקהילה ובדף מספר, לא בנושא.
+- ◐ **תפריטים וסרגלים** (חבילה 6): המסגרת הראשונה נבדקת מול המסגרת החיה בעולם, בבית, בכאן מתחילים וברשימת הפוסטים. נושא אינו ביניהם.
 - ◐ **שיתוף** (חבילה 15): הכפתור פותח את חלון השיתוף המשותף עם כל הערוצים. אין בדיקה שלו בחדר הזה.
 - ◐ **קהילה** (חבילה 18): אפשר לכתוב על הנושא מתוך כאן. אין בדיקה בחדר הזה.
 - ◐ **מסעות** (חבילה 14): אזור ״להמשיך מכאן״ מוביל הלאה. אין הוספה למסע.
@@ -263,6 +318,7 @@
 - ◐ **רקעים** (חבילה 16): צבע הרקע נבדק בפתיחת החדר, בחושך ובקלף. התמונה והאור שמעליו לא נבדקו.
 - ◐ **שיתוף** (חבילה 15): אין שיתוף ליד הממצא. יש רק שיתוף העמוד מתוך ״עוד״.
 - ◐ **גילויים** (חבילה 12): יש קישורים לספרים ולצפנים. המעבר לממצא עצמו לא נבדק.
+- ◐ **פרטיות** (חבילה 7): ההסתרה של ממצאים פרטיים נבדקת בקורא הממצאים של העולם. העמוד ‎/findings מציג רשימה קבועה של פרסומים, והוא אינו בבדיקה.
 - ◐ **סנכרון בין חדרים** (חבילה 12): אותו ממצא קיים גם בעולם. אין סימן משותף ״נשמר״.
 - ◐ **המתנה, ריק ותקלה** (חבילה 16): יש מצבי טעינה ותקלה משלו. אין בדיקה בדפדפן.
 - ◐ **חזרה מדויקת** (חבילה 12): אין בדיקה של חזרה מהממצא לרשימה.
@@ -276,10 +332,13 @@
 - ○ **רזיאל** (חבילה 10): אין דלת לרזיאל בחדר הזה.
 - ◐ **עיצוב** (חבילה 16): חלקים מלכותיים ברוב החדר. הכותרת הראשית מוסתרת מהעין.
 - ◐ **רקעים** (חבילה 16): צבע הרקע נבדק בפתיחת החדר, בחושך ובקלף. התמונה והאור שמעליו לא נבדקו.
+- ◐ **תמונות** (חבילה 16): תמונות גדולות עם תאריך נבדקות ברכיב הנהר, שמוצג בבית ובגלריה. העמוד ‎/reality מציג את אוצר התיעודים, והוא אינו נפתח בבדיקת דפדפן.
 - ◐ **מעקבים** (חבילה 18): יש מעקב אחרי הזרם. אין בדיקה שלו.
 - ◐ **שיתוף** (חבילה 15): יש שיתוף לכל תיעוד. אין בדיקה שלו.
+- ◐ **גילויים** (חבילה 12): המעבר מתיעוד למקור שלו נבדק ברכיב הנהר, שמוצג בבית ובגלריה, ובקוד של האוצר. העמוד ‎/reality אינו נפתח בבדיקת דפדפן.
 - ◐ **סנכרון בין חדרים** (חבילה 12): אותה תמונה מופיעה גם בגלריה ובעולם. אין בדיקה שהמצב זהה.
 - ◐ **המתנה, ריק ותקלה** (חבילה 16): יש מצבי טעינה ותקלה. אין בדיקה בדפדפן.
+- ◐ **חזרה מדויקת** (חבילה 12): החזרה למקום נבדקת ברכיב הנהר ובקוד של האוצר. העמוד ‎/reality אינו נפתח בבדיקת דפדפן.
 
 ### ארכיון, ציר הזמן ושידורים
 
@@ -339,9 +398,11 @@
 - ◐ **כפתורים** (חבילה 15): יש פעולות רשומות במפה, אבל בדיקת הזהויות אינה עוברת בספרים. יש גם 105 כפתורים מקומיים.
 - ◐ **שמירות** (חבילה 8): פרק נכנס למחקר דרך השורה של ההיכל. אין בדיקה של השמירה מכאן.
 - ◐ **שיתוף** (חבילה 15): יש שיתוף לכל קטע. אין בדיקה שלו.
+- ◐ **גילויים** (חבילה 12): הטיול בין החדרים בודק בספרים רק שהחדר נפתח בשמו. מסלולי הלימוד בספר יצירה נבדקים רק כשקובץ המקור מסופק, והריצה השבועית אינה מספקת אותו, ולכן הבדיקה מדלגת. נסגר כשבדיקה שרצה פותחת גילוי מתוך ספר ומגיעה אליו.
 - ◐ **מסעות** (חבילה 14): יש חזרה לתחנה של מסע. בפועל אין באתר מסע ציבורי שפותח ספר.
 - ◐ **רזיאל** (חבילה 10): הדלת קיימת בדלפק המחקר ופתוחה למנהל בלבד.
 - ◐ **סנכרון בין חדרים** (חבילה 12): פרק שנשמר מופיע במחקר. אין בדיקה שהסימן זהה בספר ובאזור האישי.
+- ◐ **חזרה מדויקת** (חבילה 12): בחזרה אל הספרים הטיול בודק רק את הכתובת ואת שם החדר. החזרה לבחירה בספר יצירה נבדקת רק כשקובץ המקור מסופק, והריצה השבועית אינה מספקת אותו, ולכן הבדיקה מדלגת. נסגר כשבדיקה שרצה חוזרת לאותו מקום בספר.
 
 ### הקהילה והצ׳אט
 
@@ -353,6 +414,7 @@
 - ◐ **שמירות** (חבילה 8): יש שמירת הודעה מאותה משפחה של הפוסט. אין בדיקה שלה.
 - ◐ **שיתוף** (חבילה 15): כפתור השיתוף של הודעה עומד בשורת הפעולות. הלחיצה עליו לא נבדקה.
 - ◐ **גילויים** (חבילה 12): מספר או מקור בהודעה נפתחים. אין בדיקה של המעבר.
+- ◐ **סנכרון בין חדרים** (חבילה 12): הסימן על התמונה נבדק מול שרת מדומה: אחרי שהשיחה נקראה הספירה יורדת. פתיחת השיחה עצמה ואישור הקריאה אינם בבדיקה, וחדר הקהילה אינו נפתח בה.
 
 ### הכתבים והחוקרים
 
@@ -429,6 +491,7 @@
 - ◐ **תאורה** (חבילה 16): אין בדיקת ניגודיות לאזור האישי.
 - ◐ **מעקבים** (חבילה 18): רשימת המעקבים קיימת. אין בדיקה של מעקב, רענון וביטול.
 - ◐ **רזיאל** (חבילה 10): יש אזור רזיאל. למי שאינו מנהל כתוב ״רזיאל נעול זמנית״.
+- ◐ **נגישות** (חבילה 16): לכל פעולה בחלון האישי יש שם משלה, וזה נבדק. תרחישי המקלדת של האזור האישי כתובים בבדיקה, אבל ההרצה בוחרת רק את בדיקת פינוי המקלדת, ולכן הם אינם רצים. נסגר כשהתרחישים רצים.
 
 ### מסוף הניהול
 
@@ -439,6 +502,7 @@
 - ◐ **רזיאל** (חבילה 10): רזיאל פתוח למנהל דרך המסגרת. לא נבדק כאן.
 - ◐ **נגישות** (חבילה 16): המסוף אינו בבדיקת הנגישות האוטומטית.
 - ◐ **מהירות** (חבילה 5): מרכז המהירות נבדק. טעינת המסוף עצמו לא.
+- ◐ **סנכרון בין חדרים** (חבילה 12): הבדיקה משנה את שורת הנעילה ישירות ובודקת את התחתית ואת העמוד. הסגירה מתוך המסוף עצמו אינה נלחצת בבדיקה.
 - ◐ **חזרה מדויקת** (חבילה 12): יש שני עמודי ניהול. אין בדיקה של חזרה ביניהם.
 
 ### מסע החיים (סגור)
@@ -507,6 +571,7 @@
 - ◐ **גילויים** (חבילה 12): הקישורים נבנים מרשימת הכתובות של האתר. הלחיצות לא נבדקות.
 - ◐ **סנכרון בין חדרים** (חבילה 12): אזור סגור אמור להיעלם גם מהמפה. נבדק בתחתית ולא כאן.
 - ◐ **חזרה מדויקת** (חבילה 12): אין בדיקה של חזרה למפה.
+- ◐ **גוגל ותצוגת שיתוף** (חבילה 20): הכתובת רשומה בנתב דרך תבנית, ובדיקת החלטות החיפוש אינה קוראת כתובות כאלה. ההחלטה, הכותרת והכתובת הראשית של המפה אינן נבדקות.
 
 ### העמוד לא נמצא
 
@@ -559,692 +624,1101 @@
 - ◐ **סנכרון בין חדרים** (חבילה 12): ההרשמה כבויה, אבל המילים של הדף נשארו מתקופת ההשקה. נדרשת הכרעה אם הדפים עדיין דרושים.
 - ◐ **המתנה, ריק ותקלה** (חבילה 16): שגיאת חישוב מוסתרת בשקט ואינה נאמרת לקורא.
 
+## מה הוכח בכל חדר, ובאיזו בדיקה
+
+כל ראיה היא קובץ ושם מדויק של בדיקה אחת בתוכו. בדיקה שדילגה או שלא רצה אינה ראיה.
+
+### המסגרת: סרגל עליון, תפריט, סרגל תחתון, תחתית וחלונות הצד
+
+- **תאורה**: `test/pending-release-20261119.browser.mjs` · combined top bar: ${theme}, display centre at nine widths and a centred crown; `test/opening-menu-337.browser.mjs` · the menu before the application is the live menu: words, places and colours
+- **תפריטים וסרגלים**: `test/opening-menu-337.browser.mjs` · the menu before the application is the live menu: words, places and colours; `test/opening-menu-337.browser.mjs` · a menu that is open when the application arrives stays open, with its branch, its place and its focus; `test/pending-release-20261119.browser.mjs` · combined top bar: ${theme}, display centre at nine widths and a centred crown; `test/frame-action-identity-2029.browser.mjs` · ${device}: the open actions of the frame open their panel; `test/royal-footer-337.browser.mjs` · one component in every room, in three lights, on a phone and a desktop: same groups, no overflow, readable, clear of the bottom bar
+- **כפתורים**: `test/frame-action-identity-2029.browser.mjs` · ${device}: every action is found once by its identity, open or closed as declared
+- **שמירות**: `test/soft-offer-337.browser.mjs` · the personal area opened from the Home shows what the account holds, and says empty only after it was read
+- **קהילה**: `tests/personal-attention-badge-2029.spec.cjs` · the mark counts a message once with the personal notifications, and reading the conversation reads its notification (${width}px); `test/here-one-community-337.browser.mjs` · a member comments on a post from כאן: one record through the real gateway, shown from the server's row; `test/here-one-community-337.browser.mjs` · a member on a number: seven kinds, the value comes from the site's engine, a picture goes to the writer's own folder, and what waits says so
+- **גילויים**: `test/one-search-337.browser.mjs` · ${width}: one word, one answer in the header, the Home and the Hall
+- **מסעות**: `test/research-path-autosave-337.test.mjs` · a started path is saved once after a quiet moment, without the page that is only open
+- **נגישות**: `test/frame-action-identity-2029.browser.mjs` · ${device}: every frame control has a name, and none is repeated inside its area; `.github/workflows/release-visual-gate.yml` · shared focus-visible baseline remains visible in dark light and lab; `test/one-dialog-337.browser.mjs` · every dialog behaves the same way at ${width}px
+- **מהירות**: `scripts/test-2029-shell-budget.mjs` · 2029 shell budget: PASS
+- **סנכרון בין חדרים**: `test/display-account-337.browser.mjs` · chosen on the phone, there on the computer, and the next page opens with it; `test/live-locks-337.browser.mjs` · ${device}: one row closes the area in the footer and on the page, and opens it again
+- **המתנה, ריק ותקלה**: `test/personal-panel-lazy-recovery-2029.browser.mjs` · [mobile] one failed download: one automatic reload of the same address, then the panel opens; `test/personal-panel-lazy-recovery-2029.browser.mjs` · [mobile] a second failure in the same build: the recovery screen, never a blank page; the person's reload recovers; `.github/workflows/release-visual-gate.yml` · Number tool closed by its launch lock opens the same sheet with a truthful closed notice and no Number drawer
+
+### דף הבית
+
+- **תמונות**: `test/pending-release-20261119.browser.mjs` · combined Home ${width}: responsive media stays in cards and video remains explicit; `.github/workflows/release-visual-gate.yml` · public page view never requests self-hosted video before explicit intent; `test/home-post-picture-337.browser.mjs` · a portrait, square or landscape picture never leaves its frame
+- **תאורה**: `test/home-first-words-2029.browser.mjs` · the public words stand readable under the drawn frame in ${theme}; `test/theme-separation-2029.browser.mjs` · theme separation browser acceptance: PASS
+- **תפריטים וסרגלים**: `test/opening-menu-337.browser.mjs` · the menu before the application is the live menu: words, places and colours; `test/opening-menu-337.browser.mjs` · a menu that is open when the application arrives stays open, with its branch, its place and its focus; `test/home-first-words-2029.browser.mjs` · the real Home frame opens search while the Home module is held and keeps the menu that was opened before it; `test/home-first-words-2029.browser.mjs` · the first frame of ${path} at ${width}px in ${theme} stands where the real frame settles
+- **מעקבים**: `test/follow-actions-unified-337-2029.browser.test.mjs` · Home and Post follow entries are one Royal action family in three presets (#337 / #1470)
+- **גילויים**: `test/home-world-activity-337-2029.browser.test.mjs` · the world section tells new from historical, credits the researcher and links to the exact finding
+- **מהירות**: `tests/world2029-release.spec.cjs` · Core Web Vitals CLS budget holds on ${route} at 390px; `scripts/test-2029-shell-budget.mjs` · 2029 shell budget: PASS
+- **סנכרון בין חדרים**: `test/one-search-337.browser.mjs` · ${width}: one word, one answer in the header, the Home and the Hall; `test/one-search-337.browser.mjs` · an area its owner closed is offered in none of the three
+- **המתנה, ריק ותקלה**: `test/palace-one-system-337.browser.mjs` · a general outage: every room opens, says what was not read, and claims no emptiness
+- **גוגל ותצוגת שיתוף**: `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS
+
+### רשימת הפוסטים
+
+- **תאורה**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme})
+- **תפריטים וסרגלים**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme})
+- **נגישות**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme})
+- **מהירות**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme}); `scripts/test-2029-shell-budget.mjs` · 2029 shell budget: PASS
+- **גוגל ותצוגת שיתוף**: `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS
+
+### פוסט
+
+- **עיצוב**: `test/post-open-scroll-337.browser.mjs` · ${width}: the first document and the page look the same, and nothing in the body moves
+- **תמונות**: `test/article-first-browser-2029.browser.mjs` · [phone] with the originals' real widths: the page reads them from the document, adopts the same article, and its cover offers the same copies; `.github/workflows/release-visual-gate.yml` · public page view never requests self-hosted video before explicit intent
+- **כפתורים**: `.github/workflows/release-visual-gate.yml` · explicit 2029 Post Preview preserves equality interactions; `test/royal-parity-337.test.mjs` · this change keeps every address and every action, and all unused code has a recorded decision
+- **מעקבים**: `test/follow-actions-unified-337-2029.browser.test.mjs` · Home and Post follow entries are one Royal action family in three presets (#337 / #1470)
+- **שמירות**: `test/guest-keep-337.browser.mjs` · [${name}] keep as a guest, sign in, one question, one copy, and nothing for another account; `test/soft-offer-337.browser.mjs` · soft offer, the card, the strip and the personal area; `test/live-account-acceptance-337.browser.mjs` · the healthy site passes, a second release leaves the same single save and single journey
+- **קהילה**: `test/here-one-community-337.browser.mjs` · a member comments on a post from כאן: one record through the real gateway, shown from the server's row; `test/post-comment-transport-2029.browser.mjs` · the real worker lets a member comment on a verified public post and reaches add_contribution
+- **גילויים**: `test/gematria-clickable-browser-2029.browser.mjs` · [${width}px] the expression and the number of a historical gematria in a stated method open the Number window with that method and return to the reading place; `tests/entry-learn-2029.spec.cjs` · direct Post opens Number; contextual teaching and help retain the same focus at 390px
+- **מהירות**: `tests/world2029-release.spec.cjs` · Core Web Vitals CLS budget holds on a real post whose data arrives late at ${width}px; `test/article-first-browser-2029.browser.mjs` · [${profile}] the article is in the first document; the page adopts the same nodes and the reader's paragraph does not move
+- **סנכרון בין חדרים**: `test/live-account-acceptance-337.browser.mjs` · the healthy site passes, a second release leaves the same single save and single journey
+- **חזרה מדויקת**: `.github/workflows/release-visual-gate.yml` · Post 2029 Bennett fixture uses canonical mobile Bottom Sheet with lazy trace and exact back at 390px; `.github/workflows/release-visual-gate.yml` · Post 2029 Bennett fixture uses canonical desktop left Sidecar with lazy trace and exact back at 1440px
+- **גוגל ותצוגת שיתוף**: `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS; `scripts/test-2029-server-seo-ai-parity.mjs` · 2029 server/crawler SEO+AI metadata parity: PASS
+
+### פתיחת המספרים
+
+- **תפריטים וסרגלים**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme})
+- **נגישות**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme})
+- **מהירות**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme}); `scripts/test-2029-shell-budget.mjs` · 2029 shell budget: PASS
+- **גוגל ותצוגת שיתוף**: `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS
+
+### דף מספר
+
+- **תפריטים וסרגלים**: `test/opening-menu-337.browser.mjs` · the menu before the application is the live menu: words, places and colours; `test/opening-menu-337.browser.mjs` · a menu that is open when the application arrives stays open, with its branch, its place and its focus; `test/frame-action-identity-2029.browser.mjs` · ${device}: every action is found once by its identity, open or closed as declared
+- **כפתורים**: `tests/world2029-release.spec.cjs` · Number 2029 preview opens 1237 with all available methods visible in one wrapped research stage
+- **שמירות**: `tests/personal-save-full-store-2029.spec.cjs` · a full browser store is named, freed on request without touching a saved journal, and the save is confirmed by the server; `test/research-add-receipt-337.browser.mjs` · [${name}] a finding enters the research on the server's word; `test/personal-save-indicator-2029.browser.mjs` · [${name}] server ack before success; save -> reload -> reopen restores one copy
+- **שיתוף**: `test/finding-share-preview-2029.test.mjs` · number page: a focused finding is named; "= N" only when it computes; the canonical stays the number page
+- **קהילה**: `test/here-one-community-337.browser.mjs` · a member on a number: seven kinds, the value comes from the site's engine, a picture goes to the writer's own folder, and what waits says so; `test/participate-offer-337.browser.mjs` · a member who saved a finding is invited once, and "not now" is remembered at ${width}
+- **גילויים**: `tests/world2029-release.spec.cjs` · Number 2029 1118 uses canonical Hebrew verse refs and appends the gematria value after the verse; `tests/world2029-release.spec.cjs` · Number 2029 596 keeps six methods visible and finds Jerusalem↔Shomrim as a live hidden crossing
+- **מהירות**: `tests/world2029-release.spec.cjs` · Core Web Vitals CLS budget holds on ${route} at 390px; `scripts/test-2029-shell-budget.mjs` · 2029 shell budget: PASS
+- **סנכרון בין חדרים**: `test/finding-identity-rooms-337.test.mjs` · the same finding from the calculator, the number page and the Hall is one finding, and the value never names it
+- **המתנה, ריק ותקלה**: `test/palace-one-system-337.browser.mjs` · a general outage: every room opens, says what was not read, and claims no emptiness; `test/palace-one-system-337.browser.mjs` · the backend returns: the reader asks again on the same page and the failure is gone
+- **גוגל ותצוגת שיתוף**: `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS
+
+### דף ביטוי
+
+- **שמירות**: `test/research-add-receipt-337.browser.mjs` · [${name}] a finding enters the research on the server's word; `test/research-add-receipt-337.browser.mjs` · [${name}] one word in two methods: each list marks, keeps and releases only the finding that was chosen
+- **שיתוף**: `test/finding-share-preview-2029.test.mjs` · number page: a focused finding is named; "= N" only when it computes; the canonical stays the number page
+- **קהילה**: `test/participate-offer-337.browser.mjs` · a member who saved a finding is invited once, and "not now" is remembered at ${width}
+- **גילויים**: `tests/g4-public-core-release.spec.cjs` · site search stays separate and a phrase in the Number drawer opens its calculated full page, never a missing-value zero
+- **סנכרון בין חדרים**: `test/finding-identity-rooms-337.test.mjs` · the same finding from the calculator, the number page and the Hall is one finding, and the value never names it
+- **חזרה מדויקת**: `test/research-add-receipt-337.browser.mjs` · [${name}] a finding enters the research on the server's word
+- **גוגל ותצוגת שיתוף**: `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS; `test/number-address-canonical-2029.test.mjs` · an expression address keeps its exact encoded form (never replaced by the number it computes to)
+
+### מחשבון הגימטריה
+
+- **תאורה**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme})
+- **תפריטים וסרגלים**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme})
+- **כפתורים**: `.github/workflows/release-visual-gate.yml` · Calculator 2029 viral Golden completes compute discovery Raziel share loop; `test/royal-parity-337.test.mjs` · this change keeps every address and every action, and all unused code has a recorded decision
+- **שמירות**: `test/live-account-acceptance-337.browser.mjs` · the healthy site passes, a second release leaves the same single save and single journey
+- **שיתוף**: `test/finding-share-preview-2029.test.mjs` · calculator: an explicit share names the expression, the method and the verified result; `tests/g4-public-core-release.spec.cjs` · existing gematria share links still open the shared result; `.github/workflows/release-visual-gate.yml` · Calculator 2029 viral Golden completes compute discovery Raziel share loop
+- **גילויים**: `.github/workflows/release-visual-gate.yml` · Calculator 2029 viral Golden completes compute discovery Raziel share loop
+- **רזיאל**: `.github/workflows/release-visual-gate.yml` · Calculator 2029 viral Golden completes compute discovery Raziel share loop
+- **נגישות**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme})
+- **מהירות**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme}); `scripts/test-2029-shell-budget.mjs` · 2029 shell budget: PASS
+- **סנכרון בין חדרים**: `test/finding-identity-rooms-337.test.mjs` · the same finding from the calculator, the number page and the Hall is one finding, and the value never names it; `test/live-account-acceptance-337.browser.mjs` · the healthy site passes, a second release leaves the same single save and single journey
+- **המתנה, ריק ותקלה**: `test/palace-one-system-337.browser.mjs` · a general outage: every room opens, says what was not read, and claims no emptiness
+- **חזרה מדויקת**: `test/typing-kept-337.browser.mjs` · ${path}: a member who types at once keeps the words, the caret and the focus
+- **גוגל ותצוגת שיתוף**: `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS
+
+### מחשבון השמות של הקהילה
+
+- **תפריטים וסרגלים**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme})
+- **נגישות**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme})
+- **מהירות**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme}); `scripts/test-2029-shell-budget.mjs` · 2029 shell budget: PASS
+- **חזרה מדויקת**: `test/community-calculator-continuity-2029.test.mjs` · comparison round trip keeps both names, selected method, share/source parameters and fragment
+- **גוגל ותצוגת שיתוף**: `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS
+
+### הצופן התנ״כי
+
+- **תאורה**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme})
+- **תפריטים וסרגלים**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme})
+- **כפתורים**: `test/page-action-identity-2029.browser.mjs` · ${device}: every listed action is found by its identity, page by page
+- **שמירות**: `test/cipher-save-reopen-337.browser.mjs` · a member saves privately, refreshes and reopens the same matrix
+- **שיתוף**: `test/cipher-save-reopen-337.browser.mjs` · a shared link opens the exact occurrence for a guest; a link that does not fit the text opens nothing
+- **גילויים**: `test/public-cipher-reader-classic-2029.browser.mjs` · a guest can move from a published cipher to its exact Classic record on request
+- **נגישות**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme})
+- **מהירות**: `tests/world2029-release.spec.cjs` · Core Web Vitals CLS budget holds on ${route} at 390px; `scripts/test-2029-shell-budget.mjs` · 2029 shell budget: PASS
+- **סנכרון בין חדרים**: `test/cipher-save-reopen-337.browser.mjs` · a member saves privately, refreshes and reopens the same matrix; `test/els-my-research-reopen.browser.test.mjs` · My Research reopens a saved ELS finding on its exact occurrence after a reload; spellings merge, corpora do not
+- **המתנה, ריק ותקלה**: `test/cipher-save-reopen-337.browser.mjs` · a found occurrence, an empty search, a partial scan and a failed one each say what they are
+- **חזרה מדויקת**: `test/els-matrix-reading-activity-browser.test.mjs` · global reading: navigate while running, exact return through real ELS page, cancel, completion and reload
+- **גוגל ותצוגת שיתוף**: `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS
+
+### ספריית הצפנים
+
+- **תאורה**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme})
+- **תפריטים וסרגלים**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme})
+- **כפתורים**: `test/page-action-identity-2029.browser.mjs` · ${device}: every listed action is found by its identity, page by page
+- **שיתוף**: `test/page-action-identity-2029.browser.mjs` · ${device}: every listed action is found by its identity, page by page
+- **גילויים**: `test/public-cipher-reader-classic-2029.browser.mjs` · a guest can move from a published cipher to its exact Classic record on request
+- **נגישות**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme})
+- **מהירות**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme}); `scripts/test-2029-shell-budget.mjs` · 2029 shell budget: PASS
+- **גוגל ותצוגת שיתוף**: `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS
+
+### קטגוריות ותגיות
+
+- **גוגל ותצוגת שיתוף**: `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS; `test/public-taxonomy-canonical-20261115.test.mjs` · the hyphen address is the canonical address and is unchanged; `test/public-taxonomy-canonical-20261115.test.mjs` · tags follow the same convention and a spaced address never becomes its own canonical
+
+### נושא
+
+- **כפתורים**: `test/page-action-identity-2029.browser.mjs` · ${device}: every listed action is found by its identity, page by page
+- **גילויים**: `tests/world2029-release.spec.cjs` · Topic expression focus opens Number 2029 and survives World + Heichal transitions; `tests/g4-public-core-release.spec.cjs` · Topic number remains tappable when external fonts are unavailable
+- **נגישות**: `test/page-action-identity-2029.browser.mjs` · ${device}: every control has a name of its own, except what the frozen list already records
+- **מהירות**: `tests/world2029-release.spec.cjs` · Core Web Vitals CLS budget holds on ${route} at 390px; `scripts/test-2029-shell-budget.mjs` · 2029 shell budget: PASS
+- **המתנה, ריק ותקלה**: `tests/g4-public-core-release.spec.cjs` · an absent public Topic never fabricates an 888 Number entry
+- **חזרה מדויקת**: `tests/world2029-release.spec.cjs` · Topic expression focus opens Number 2029 and survives World + Heichal transitions
+- **גוגל ותצוגת שיתוף**: `tests/world2029-release.spec.cjs` · native canonical Topic 2029 renders 888 with semantic links and SEO identity; `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS
+
+### גלריות
+
+- **תמונות**: `test/gallery-inline-video-2029.browser.mjs` · gallery plays public video on demand at ${width}px
+- **תאורה**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme})
+- **תפריטים וסרגלים**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme})
+- **שיתוף**: `test/gallery-quiet-share-2029.browser.test.mjs` · quiet share: exact link, copy/native/cancel/error, no image open or writes, mobile/desktop
+- **גילויים**: `test/world-gallery-native-links-2029.test.mjs` · every historical occurrence opens its own native image and retains the original address separately
+- **נגישות**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme})
+- **מהירות**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme}); `scripts/test-2029-shell-budget.mjs` · 2029 shell budget: PASS
+- **המתנה, ריק ותקלה**: `test/gallery-public-expansion-2029.test.mjs` · empty public gallery is distinct from failed listing and from withdrawn selection
+- **גוגל ותצוגת שיתוף**: `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS
+
+### אור הגאולה וסרטון
+
+- **תאורה**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme})
+- **תפריטים וסרגלים**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme})
+- **כפתורים**: `test/page-action-identity-2029.browser.mjs` · ${device}: every listed action is found by its identity, page by page
+- **נגישות**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme}); `test/page-action-identity-2029.browser.mjs` · ${device}: every control has a name of its own, except what the frozen list already records
+- **מהירות**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme}); `scripts/test-2029-shell-budget.mjs` · 2029 shell budget: PASS
+- **פרטיות**: `test/public-content-privacy-2029.test.mjs` · an excluded channel (or-geula) source keeps a candidate out of the feed; `test/public-video-source-2029.test.mjs` · hidden, page-only, expired and different source cannot trigger playable asset read
+- **המתנה, ריק ותקלה**: `test/public-video-source-2029.test.mjs` · missing, denied and failed remain distinct; invalid address never reads
+- **גוגל ותצוגת שיתוף**: `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS
+
+### ממצאים שפורסמו
+
+- **תאורה**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme})
+- **תפריטים וסרגלים**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme})
+- **כפתורים**: `test/page-action-identity-2029.browser.mjs` · ${device}: every listed action is found by its identity, page by page
+- **נגישות**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme})
+- **מהירות**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme}); `scripts/test-2029-shell-budget.mjs` · 2029 shell budget: PASS
+- **גוגל ותצוגת שיתוף**: `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS
+
+### זרם המציאות
+
+- **תאורה**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme})
+- **תפריטים וסרגלים**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme})
+- **נגישות**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme})
+- **מהירות**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme}); `scripts/test-2029-shell-budget.mjs` · 2029 shell budget: PASS
+- **גוגל ותצוגת שיתוף**: `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS
+
+### ארכיון, ציר הזמן ושידורים
+
+- **תאורה**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme})
+- **תפריטים וסרגלים**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme})
+- **כפתורים**: `test/page-action-identity-2029.browser.mjs` · ${device}: every listed action is found by its identity, page by page
+- **נגישות**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme})
+- **מהירות**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme}); `scripts/test-2029-shell-budget.mjs` · 2029 shell budget: PASS
+- **גוגל ותצוגת שיתוף**: `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS
+
+### העולם
+
+- **תמונות**: `tests/world2029-release.spec.cjs` · Golden World 878 release profile preserves public Number, whole images and explicit journey entry
+- **תאורה**: `tests/world2029-release.spec.cjs` · source projector ${preset} ${width}: source-first writer and full Hashmal reading; `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme})
+- **תפריטים וסרגלים**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme})
+- **כפתורים**: `tests/world2029-release.spec.cjs` · World uses the shared Command, Inspect, Share and exact-return seams
+- **שיתוף**: `tests/world2029-release.spec.cjs` · World uses the shared Command, Inspect, Share and exact-return seams; `test/world-finding-share-og-2029.test.mjs` · share uses *reader-provided* exact public href and existing 1200×630 branded card
+- **גילויים**: `tests/world2029-release.spec.cjs` · direct /world opens public composed World with aircraft story, real arrivals and source navigation; `test/world-one-tree-unified-search-2029.browser.test.mjs` · one World search covers words, public source text, writers, safe grouping and return at mobile and desktop widths
+- **מהירות**: `tests/world2029-release.spec.cjs` · Core Web Vitals CLS budget holds on ${route} at 390px; `scripts/test-2029-shell-budget.mjs` · 2029 shell budget: PASS
+- **פרטיות**: `test/world-finding-share-og-2029.test.mjs` · private, draft, unrelated id, admin and forged outbound URLs cannot be shared
+- **המתנה, ריק ותקלה**: `tests/world2029-release.spec.cjs` · loading and error states are honest and native
+- **חזרה מדויקת**: `test/world-finding-return-place-2029.browser.test.mjs` · Back from the number page returns to the same finding row, detail as left, stable after a late card; `tests/world2029-release.spec.cjs` · World uses the shared Command, Inspect, Share and exact-return seams
+- **גוגל ותצוגת שיתוף**: `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS; `test/world-finding-share-og-2029.test.mjs` · OG exact finding preview uses anonymous approved/public row, real title, credit and canonical hash
+
+### הצלבות, שפות ומאומתים
+
+- **גוגל ותצוגת שיתוף**: `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS
+
+### היכל הספרים וספר
+
+- **תאורה**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme})
+- **תפריטים וסרגלים**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme})
+- **נגישות**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme})
+- **מהירות**: `tests/world2029-release.spec.cjs` · Core Web Vitals CLS budget holds on ${route} at 390px; `scripts/test-2029-shell-budget.mjs` · 2029 shell budget: PASS
+- **המתנה, ריק ותקלה**: `test/palace-one-system-337.browser.mjs` · a general outage: every room opens, says what was not read, and claims no emptiness
+- **גוגל ותצוגת שיתוף**: `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS
+
+### הקהילה והצ׳אט
+
+- **תמונות**: `test/community-images-acceptance-20261210.browser.mjs` · ${width}px ${preset}: real pictures whole and centered, enlarge, likes with a real avatar, small layout shift
+- **תאורה**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme})
+- **תפריטים וסרגלים**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme})
+- **כפתורים**: `test/community-action-row-20261210.browser.mjs` · ${width}px ${preset}${bar?' (with the site share bar)':''}: one open action language, same in a message and in a reply
+- **קהילה**: `test/community-dislike-20261115.browser.mjs` · ${width}px ${viewer}: public liker names, account-only reactions, reload and failed writes
+- **נגישות**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme})
+- **מהירות**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme}); `scripts/test-2029-shell-budget.mjs` · 2029 shell budget: PASS
+- **פרטיות**: `test/owner-name-337.browser.mjs` · the name of a writer is shown, and the name of the owner is shown nowhere; `test/community-history-navigation-337.browser.mjs` · mobile author card, public photo revocation and page two reply survive Back and reload
+- **המתנה, ריק ותקלה**: `test/palace-one-system-337.browser.mjs` · a general outage: every room opens, says what was not read, and claims no emptiness
+- **חזרה מדויקת**: `test/community-history-navigation-337.browser.mjs` · mobile author card, public photo revocation and page two reply survive Back and reload
+- **גוגל ותצוגת שיתוף**: `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS
+
+### הכתבים והחוקרים
+
+- **תאורה**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme})
+- **תפריטים וסרגלים**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme})
+- **כפתורים**: `test/page-action-identity-2029.browser.mjs` · ${device}: every listed action is found by its identity, page by page
+- **נגישות**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme}); `test/page-action-identity-2029.browser.mjs` · ${device}: every control has a name of its own, except what the frozen list already records
+- **מהירות**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme}); `scripts/test-2029-shell-budget.mjs` · 2029 shell budget: PASS
+- **גוגל ותצוגת שיתוף**: `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS
+
+### כאן מתחילים
+
+- **תאורה**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme})
+- **תפריטים וסרגלים**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme})
+- **נגישות**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme})
+- **מהירות**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme}); `scripts/test-2029-shell-budget.mjs` · 2029 shell budget: PASS
+- **חזרה מדויקת**: `scripts/check-site-2029.mjs` · PASS Home gates ${profile}
+- **גוגל ותצוגת שיתוף**: `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS
+
+### בית המדרש
+
+- **רקעים**: `test/beit-midrash-world-study-browser.test.mjs` · Beit Midrash hall fits 320/390/desktop in day, card and night
+- **תמונות**: `test/beit-midrash-world-study-browser.test.mjs` · teaching illustrations are presentational, bounded, quiet and motion-safe
+- **תאורה**: `test/beit-midrash-world-study-browser.test.mjs` · lesson pages are centred, enriched and calm in nine theme/width combinations
+- **גילויים**: `test/beit-midrash-learning-projection-2029.test.mjs` · method and finding deep links retain exact Beit Midrash identity
+- **מהירות**: `tests/world2029-release.spec.cjs` · Beit Midrash opens at the top and holds the CLS budget on a first visit at ${width}px
+- **המתנה, ריק ותקלה**: `test/beit-midrash-world-study-browser.test.mjs` · loading skeleton keeps the lesson stable even when the registry is slow
+- **גוגל ותצוגת שיתוף**: `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS
+
+### כניסה לחשבון
+
+- **כפתורים**: `test/page-action-identity-2029.browser.mjs` · ${device}: every listed action is found by its identity, page by page
+- **נגישות**: `test/page-action-identity-2029.browser.mjs` · ${device}: every control has a name of its own, except what the frozen list already records
+- **פרטיות**: `test/marketing-browser-2029.browser.mjs` · Pixel and ads stay off the pages that must not carry them: account and auth routes have no telemetry label
+- **סנכרון בין חדרים**: `test/auth-browser-acceptance-2029.browser.mjs` · [${profile}] existing account: code sign-in, correct identity, session persists across reload and navigation, no worker interference; `test/auth-storage-browser-2029.browser.mjs` · [${profile} / ${state} localStorage] e-mail code sign-in completes and survives a reload in the same tab
+- **המתנה, ריק ותקלה**: `test/auth-storage-browser-2029.browser.mjs` · [${profile} / ${state} localStorage] e-mail code sign-in completes and survives a reload in the same tab
+- **חזרה מדויקת**: `test/research-reading-admission-2029.browser.mjs` · reading has no research cloud work; workspace admission preserves return context; personal save starts only on action
+- **גוגל ותצוגת שיתוף**: `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS
+
+### ההיכל
+
+- **תפריטים וסרגלים**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme})
+- **כפתורים**: `test/page-action-identity-2029.browser.mjs` · ${device}: every listed action is found by its identity, page by page
+- **גילויים**: `test/one-search-337.browser.mjs` · ${width}: one word, one answer in the header, the Home and the Hall
+- **נגישות**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme})
+- **מהירות**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme}); `scripts/test-2029-shell-budget.mjs` · 2029 shell budget: PASS
+- **סנכרון בין חדרים**: `test/finding-identity-rooms-337.test.mjs` · the same finding from the calculator, the number page and the Hall is one finding, and the value never names it; `test/one-search-337.browser.mjs` · ${width}: one word, one answer in the header, the Home and the Hall
+- **המתנה, ריק ותקלה**: `test/palace-one-system-337.browser.mjs` · a general outage: every room opens, says what was not read, and claims no emptiness
+- **חזרה מדויקת**: `test/live-locks-337.browser.mjs` · moving between the rooms of the Hall keeps the page in place
+
+### האזור האישי
+
+- **תפריטים וסרגלים**: `test/royal-footer-337.browser.mjs` · one component in every room, in three lights, on a phone and a desktop: same groups, no overflow, readable, clear of the bottom bar
+- **כפתורים**: `test/page-action-identity-2029.browser.mjs` · ${device}: every listed action is found by its identity, page by page
+- **שמירות**: `test/guest-keep-337.browser.mjs` · [${name}] keep as a guest, sign in, one question, one copy, and nothing for another account
+- **קהילה**: `tests/personal-attention-badge-2029.spec.cjs` · the mark counts a message once with the personal notifications, and reading the conversation reads its notification (${width}px)
+- **גילויים**: `test/research-add-receipt-337.browser.mjs` · [${name}] the item window, ${kind}: refused, closed and opened, sent again by one press, delayed, confirmed, reloaded
+- **מסעות**: `test/live-account-acceptance-337.browser.mjs` · the healthy site passes, a second release leaves the same single save and single journey
+- **מהירות**: `test/personal-panel-lazy-recovery-2029.browser.mjs` · [${profile}] the panel's code arrives only when the panel opens, with a live loading state, once
+- **פרטיות**: `test/guest-keep-337.browser.mjs` · [${name}] keep as a guest, sign in, one question, one copy, and nothing for another account; `test/live-account-acceptance-337.browser.mjs` · the healthy site passes, a second release leaves the same single save and single journey
+- **סנכרון בין חדרים**: `test/research-journal-browser-2029.browser.mjs` · REAL BROWSER, duplicated tab: two tabs keep distinct durable journals through real heartbeats; reload adopts instead of copying; `test/research-journal-browser-2029.browser.mjs` · REAL BROWSER, offline work survives and syncs exactly once when connectivity returns, across two tabs
+- **המתנה, ריק ותקלה**: `test/soft-offer-337.browser.mjs` · the personal area opened from the Home shows what the account holds, and says empty only after it was read; `test/live-account-acceptance-337.browser.mjs` · the healthy site passes, a second release leaves the same single save and single journey
+- **חזרה מדויקת**: `test/research-add-receipt-337.browser.mjs` · [${name}] the item window, ${kind}: refused, closed and opened, sent again by one press, delayed, confirmed, reloaded
+- **גוגל ותצוגת שיתוף**: `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS
+
+### מסוף הניהול
+
+- **רקעים**: `test/admin-command-room-337.browser.mjs` · the command room at ${width}, ${palette}
+- **תאורה**: `test/admin-command-room-337.browser.mjs` · the command room at ${width}, ${palette}
+- **קהילה**: `test/admin-place-approvals-337.browser.mjs` · an administrator approves and hides from the waiting list at ${width}
+- **פרטיות**: `test/public-reading-admin-admission.test.mjs` · verified admin can enter existing private surfaces while public and unknown services remain closed; `test/live-account-acceptance-337.browser.mjs` · the healthy site passes, a second release leaves the same single save and single journey
+- **המתנה, ריק ותקלה**: `test/admin-command-room-337.browser.mjs` · a waiting list and a pulse that could not be read are never a zero; `test/admin-decision-centre-337.browser.mjs` · a source that could not be read is a dash, with its name and another try
+- **גוגל ותצוגת שיתוף**: `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS
+
+### מסע החיים (סגור)
+
+- **פרטיות**: `test/live-account-acceptance-337.browser.mjs` · the healthy site passes, a second release leaves the same single save and single journey
+- **גוגל ותצוגת שיתוף**: `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS
+
+### חומר חוקר (למנהל)
+
+- **פרטיות**: `tests/world2029-release.spec.cjs` · private researcher corpus stays gated for non-admin 2029 sessions
+- **גוגל ותצוגת שיתוף**: `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS
+
+### סטטיסטיקה
+
+- **תאורה**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme})
+- **תפריטים וסרגלים**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme})
+- **נגישות**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme})
+- **המתנה, ריק ותקלה**: `test/palace-one-system-337.browser.mjs` · a general outage: every room opens, says what was not read, and claims no emptiness; `test/stats-royal-337.test.mjs` · a round in which every window failed is said, with another try, and is never an endless wait
+
+### יצירת קשר, פרטיות, עדכונים והסרה
+
+- **תאורה**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme})
+- **תפריטים וסרגלים**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme}); `test/royal-footer-337.browser.mjs` · one component in every room, in three lights, on a phone and a desktop: same groups, no overflow, readable, clear of the bottom bar
+- **כפתורים**: `test/page-action-identity-2029.browser.mjs` · ${device}: every listed action is found by its identity, page by page
+- **נגישות**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme})
+- **מהירות**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme}); `scripts/test-2029-shell-budget.mjs` · 2029 shell budget: PASS
+- **סנכרון בין חדרים**: `test/display-account-337.browser.mjs` · chosen on the phone, there on the computer, and the next page opens with it
+- **המתנה, ריק ותקלה**: `test/display-account-337.browser.mjs` · a refused save says so and goes with the next visit; without the database step, and for a guest, the site is as before
+- **גוגל ותצוגת שיתוף**: `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS
+
+### מפת האתר
+
+- **תאורה**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme})
+- **תפריטים וסרגלים**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme})
+- **נגישות**: `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme})
+- **מהירות**: `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme}); `scripts/test-2029-shell-budget.mjs` · 2029 shell budget: PASS
+
+### העמוד לא נמצא
+
+- **המתנה, ריק ותקלה**: `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS
+- **גוגל ותצוגת שיתוף**: `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS
+
+### הרצאות היסטוריות
+
+- **תמונות**: `test/public-continuity-closure-2029.test.mjs` · three exact public historical pages retain original body bytes, dates, parent dependencies and source video order
+- **גוגל ותצוגת שיתוף**: `test/public-continuity-closure-2029.test.mjs` · original historical documents have exact self canonicals without querying a guessed Post identity
+
+### משטחי בדיקה שאינם באתר הציבורי
+
+- **תאורה**: `.github/workflows/release-visual-gate.yml` · shared focus-visible baseline remains visible in dark light and lab
+- **כפתורים**: `.github/workflows/release-visual-gate.yml` · Golden 1237 uses the canonical mobile Bottom Sheet for focus → number preview → exact back at 390px; `.github/workflows/release-visual-gate.yml` · Golden 1237 uses the canonical desktop left Sidecar for focus → number preview → exact back at 1440px
+- **נגישות**: `.github/workflows/release-visual-gate.yml` · shared focus-visible baseline remains visible in dark light and lab; `.github/workflows/release-visual-gate.yml` · 200 percent text zoom and long Hebrew labels preserve layout at narrow width
+- **פרטיות**: `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS
+- **המתנה, ריק ותקלה**: `.github/workflows/release-visual-gate.yml` · Number tool closed by its launch lock opens the same sheet with a truthful closed notice and no Number drawer
+- **חזרה מדויקת**: `.github/workflows/release-visual-gate.yml` · Golden 1237 uses the canonical mobile Bottom Sheet for focus → number preview → exact back at 390px; `.github/workflows/release-visual-gate.yml` · Golden 1237 uses the canonical desktop left Sidecar for focus → number preview → exact back at 1440px
+- **גוגל ותצוגת שיתוף**: `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS
+
+### דפי כניסה ממבצעים
+
+- **גוגל ותצוגת שיתוף**: `scripts/test-2029-route-seo-behavior.mjs` · 2029 route SEO behaviour: PASS
+
+## בדיקות שאינן נוקבות בכתובת או בפעולה של החדר
+
+בדיקה כזאת היא ראיה רק בתחומים ובחדרים שכתובים כאן: לפי הרשימה שהיא עוברת עליה, לפי החדרים שנקבו, או בכל חדר.
+
+| בדיקה | תחומים | איפה | למה היא ראיה שם |
+|---|---|---|---|
+| `test/room-opening-337.browser.mjs` · the first frame of every room is the room itself (${width}, ${theme}) | תפריטים וסרגלים, מהירות | הרשימה `public-reading-deploy/room-opening.js` | הבדיקה עוברת על כל חדר ברשימת הפתיחות המשותפת, ובכל אחד משווה את התמונה הראשונה לחדר שאחריה. |
+| `test/rooms-accessibility-337.browser.mjs` · no room gains an accessibility fault (${width}, ${theme}) | תאורה, נגישות | הרשימה `public-reading-deploy/room-opening.js` | הבדיקה עוברת על כל חדר ברשימת הפתיחות המשותפת, ובכל אחד בודקת את כללי הנגישות ואת הניגודיות. |
+| `test/live-account-acceptance-337.browser.mjs` · the healthy site passes, a second release leaves the same single save and single journey | שמירות, סנכרון בין חדרים, מסעות, פרטיות, המתנה, ריק ותקלה | הרשימה `scripts/check-account-2029.mjs` | הבדיקה מריצה את כל בדיקת החשבון על האתר הבנוי, מול שרת מדומה. הכתובות שהיא פותחת כתובות בסקריפט שהיא מריצה. |
+| `scripts/test-2029-shell-budget.mjs` · 2029 shell budget: PASS | מהירות | כל חדר | הכניסה והמסגרת הן אותו קוד בכל חדר. הבדיקה מודדת את הקוד הזה מול תקציב קבוע, ולא את המשקל של חדר מסוים. |
+| `test/royal-parity-337.test.mjs` · this change keeps every address and every action, and all unused code has a recorded decision | כפתורים | מחשבון הגימטריה | שומר היכולות משווה את הפעולות של כל כתובת לבסיס, והמחשבון ביניהן. הבדיקה אינה נוקבת בכתובת שלו. |
+| `test/pending-release-20261119.browser.mjs` · combined top bar: ${theme}, display centre at nine widths and a centred crown | תאורה, תפריטים וסרגלים | המסגרת: סרגל עליון, תפריט, סרגל תחתון, תחתית וחלונות הצד | הסרגל העליון הוא חלק מהמסגרת. הבדיקה פותחת את הצ׳אט של הקהילה ומודדת בו את הסרגל, בשלוש התאורות ובתשעה רוחבים. |
+| `test/opening-menu-337.browser.mjs` · the menu before the application is the live menu: words, places and colours | תאורה, תפריטים וסרגלים | המסגרת: סרגל עליון, תפריט, סרגל תחתון, תחתית וחלונות הצד | התפריט הוא חלק מהמסגרת. הבדיקה משווה את התפריט שלפני טעינת האפליקציה לתפריט החי, ואינה נוקבת בפעולה של המסגרת. |
+| `test/opening-menu-337.browser.mjs` · a menu that is open when the application arrives stays open, with its branch, its place and its focus | תפריטים וסרגלים | המסגרת: סרגל עליון, תפריט, סרגל תחתון, תחתית וחלונות הצד | התפריט הוא חלק מהמסגרת. הבדיקה פותחת אותו לפני שהאפליקציה מגיעה ובודקת שהוא נשאר פתוח. |
+| `test/royal-footer-337.browser.mjs` · one component in every room, in three lights, on a phone and a desktop: same groups, no overflow, readable, clear of the bottom bar | תפריטים וסרגלים | המסגרת: סרגל עליון, תפריט, סרגל תחתון, תחתית וחלונות הצד | תחתית העמוד היא חלק מהמסגרת. הבדיקה פותחת עשרה חדרים ומשווה בהם את אותה תחתית. |
+| `test/soft-offer-337.browser.mjs` · the personal area opened from the Home shows what the account holds, and says empty only after it was read | שמירות, המתנה, ריק ותקלה | המסגרת: סרגל עליון, תפריט, סרגל תחתון, תחתית וחלונות הצד, האזור האישי | החלון האישי נפתח מתוך המסגרת. הבדיקה פותחת אותו מדף הבית, ואינה נוקבת בכתובת של האזור האישי. |
+| `tests/personal-attention-badge-2029.spec.cjs` · the mark counts a message once with the personal notifications, and reading the conversation reads its notification (${width}px) | קהילה | המסגרת: סרגל עליון, תפריט, סרגל תחתון, תחתית וחלונות הצד | הסימן יושב על התמונה שבסרגל העליון. הבדיקה פותחת דף פוסט וקוראת שם את הסימן. |
+| `test/research-path-autosave-337.test.mjs` · a started path is saved once after a quiet moment, without the page that is only open | מסעות | המסגרת: סרגל עליון, תפריט, סרגל תחתון, תחתית וחלונות הצד | המסלול נשמר בידי קוד המחקר שרץ בכל חדר, ולא בידי חדר מסוים. הבדיקה מריצה את הקוד הזה לבדו. |
+| `test/one-dialog-337.browser.mjs` · every dialog behaves the same way at ${width}px | נגישות | המסגרת: סרגל עליון, תפריט, סרגל תחתון, תחתית וחלונות הצד | הבדיקה מעמידה לבדם את החלונות המשותפים של האתר, על עמוד ריק, ואינה פותחת חדר. |
+| `test/display-account-337.browser.mjs` · chosen on the phone, there on the computer, and the next page opens with it | סנכרון בין חדרים | המסגרת: סרגל עליון, תפריט, סרגל תחתון, תחתית וחלונות הצד | בחירת התצוגה נעשית בחלון התצוגה של המסגרת. הבדיקה מגיעה אליו מעמוד יצירת הקשר. |
+| `test/personal-panel-lazy-recovery-2029.browser.mjs` · [mobile] one failed download: one automatic reload of the same address, then the panel opens | המתנה, ריק ותקלה | המסגרת: סרגל עליון, תפריט, סרגל תחתון, תחתית וחלונות הצד | החלון האישי נפתח מתוך המסגרת. הבדיקה פותחת אותו מדף הבית אחרי הורדה שנכשלה. |
+| `test/personal-panel-lazy-recovery-2029.browser.mjs` · [mobile] a second failure in the same build: the recovery screen, never a blank page; the person's reload recovers | המתנה, ריק ותקלה | המסגרת: סרגל עליון, תפריט, סרגל תחתון, תחתית וחלונות הצד | החלון האישי נפתח מתוך המסגרת. הבדיקה פותחת אותו מדף הבית אחרי שתי הורדות שנכשלו. |
+| `test/personal-panel-lazy-recovery-2029.browser.mjs` · [${profile}] the panel's code arrives only when the panel opens, with a live loading state, once | מהירות | האזור האישי | הבדיקה פותחת את החלון האישי מדף הבית ומודדת מתי הקוד שלו מגיע. היא אינה נוקבת בכתובת של האזור האישי. |
+| `test/home-post-picture-337.browser.mjs` · a portrait, square or landscape picture never leaves its frame | תמונות | דף הבית | הבדיקה מציירת לבדה את תמונת הפוסט החדש של הבית, בכללי העיצוב האמיתיים של הדף. |
+| `test/post-comment-transport-2029.browser.mjs` · the real worker lets a member comment on a verified public post and reaches add_contribution | קהילה | פוסט | הבדיקה שולחת תגובה על פוסט ציבורי דרך השער האמיתי. היא יוצאת מהצ׳אט של הקהילה, ולכן אינה נוקבת בכתובת של פוסט. |
+| `test/finding-identity-rooms-337.test.mjs` · the same finding from the calculator, the number page and the Hall is one finding, and the value never names it | סנכרון בין חדרים | מחשבון הגימטריה | הבדיקה בונה את הממצא של המחשבון מתוך הקוד שלו ומשווה אותו לממצא של דף המספר ושל ההיכל. היא אינה פותחת כתובת. |
+| `test/gallery-inline-video-2029.browser.mjs` · gallery plays public video on demand at ${width}px | תמונות | גלריות | הבדיקה פותחת את עמוד הגלריה בכתובת שבה הוא מוצג בתוך העולם, ולא בכתובת של הגלריה. |
+| `test/gallery-public-expansion-2029.test.mjs` · empty public gallery is distinct from failed listing and from withdrawn selection | המתנה, ריק ותקלה | גלריות | הבדיקה מריצה לבדם את קוראי הגלריה הציבורית, בלי דפדפן. |
+| `test/gallery-quiet-share-2029.browser.test.mjs` · quiet share: exact link, copy/native/cancel/error, no image open or writes, mobile/desktop | שיתוף | גלריות | הבדיקה מעמידה לבדו את רכיב השיתוף שעמוד הגלריה משתמש בו לתמונות שלו, ואינה פותחת את העמוד. |
+| `test/world-gallery-native-links-2029.test.mjs` · every historical occurrence opens its own native image and retains the original address separately | גילויים | גלריות | הבדיקה מריצה לבדו את הקוד שבונה את הקישורים אל תמונות הגלריה, בלי דפדפן. |
+| `test/public-content-privacy-2029.test.mjs` · an excluded channel (or-geula) source keeps a candidate out of the feed | פרטיות | אור הגאולה וסרטון | הבדיקה מריצה לבדו את קורא הזרם של העולם, עם מקור מהערוץ של אור הגאולה, ובודקת שהוא נשאר מחוץ לזרם. |
+| `test/research-journal-browser-2029.browser.mjs` · REAL BROWSER, duplicated tab: two tabs keep distinct durable journals through real heartbeats; reload adopts instead of copying | סנכרון בין חדרים | האזור האישי | הבדיקה מריצה בדפדפן את קוד הסנכרון של המחקר האישי מול שרת מדומה, בלי לפתוח את האזור האישי. |
+| `test/research-journal-browser-2029.browser.mjs` · REAL BROWSER, offline work survives and syncs exactly once when connectivity returns, across two tabs | סנכרון בין חדרים | האזור האישי | הבדיקה מריצה בדפדפן את קוד הסנכרון של המחקר האישי מול שרת מדומה, בלי לפתוח את האזור האישי. |
+| `test/public-reading-admin-admission.test.mjs` · verified admin can enter existing private surfaces while public and unknown services remain closed | פרטיות | מסוף הניהול | הבדיקה מריצה לבדה את בדיקת ההרשאה שמכניסה מנהל מאומת וחוסמת את השאר, בלי לפתוח את המסוף. |
+| `test/article-first-browser-2029.browser.mjs` · [phone] with the originals' real widths: the page reads them from the document, adopts the same article, and its cover offers the same copies | תמונות | פוסט | הבדיקה פותחת פוסט ותיק בכתובת השורש שלו. כתובת כזאת היא מילה אחת, והשומר אינו מבחין בינה לבין כל מילה אחרת. |
+| `test/article-first-browser-2029.browser.mjs` · [${profile}] the article is in the first document; the page adopts the same nodes and the reader's paragraph does not move | מהירות | פוסט | הבדיקה פותחת פוסט ותיק בכתובת השורש שלו. כתובת כזאת היא מילה אחת, והשומר אינו מבחין בינה לבין כל מילה אחרת. |
+| `test/stats-royal-337.test.mjs` · a round in which every window failed is said, with another try, and is never an endless wait | המתנה, ריק ותקלה | סטטיסטיקה | הבדיקה מריצה לבדם את לוח הסטטיסטיקה ואת קוראי המדדים שלו, בלי דפדפן. |
+
 ## גילוי לפני זהות: אותה דרך ואותו סדר לכל תורם
 
-| מזהה | יכולת | מצב | חבילה | מה סוגר |
-|---|---|---|---|---|
-| P-tree-intake | דרך אחת פנימה לכל תורם | חלקי | 19 | ממצא של תורם חדש עובר מקור, שיטה, אימות, הרשאה ואישור פרסום באותם שדות, ומופיע בלי שינוי קוד. |
-| P-tree-order | הסדר לפי איכות ומשמעות | חלקי | 19 | בכל רשימת גילויים המאומת והמשמעותי קודם, ובתוך אותה דרגה החדש קודם. אין מסך שבו שם של אדם קובע מקום. הבסיס הוא הסדר לפי ראיות שכבר משרת את דף המספר. |
-| P-tree-credit | קרדיט, מקור וייחוד לכל תורם | בקוד החי | 18 | ליד כל גילוי מופיעים שם, מקור וסדרה, ולכל תורם דף משלו עם אופיו. |
-| P-tree-once | גילוי אחד, הופעה אחת, מקורות רבים | חלקי | 12 | אותו גילוי מכמה מקורות מופיע פעם אחת עם כל המקורות, לכל תורם באותו כלל. אף מקור אינו נמחק ואינו נספר פעמיים. |
-| P-tree-batches | אין פתיחה גורפת של חומר | בקוד החי | 19 | כל מנה מוצגת לצוריאל עם ספירה, מקור, חישוב, הרשאה ודרך חזרה, ומתפרסמת רק באישור שלה. |
-| P-tree-writer-page | דף כותב אחד לכולם | חלקי | 18 | דף הכותב היחיד שיש לו היום טעינה ועמוד נפרדים עובר לדף הכללי, עם קטלוג המקורות כלשונית לכל מי שיש לו חומר כזה. הכתובות והקישורים הקיימים נשמרים. |
-| P-tree-source-link | מכל ממצא אל המקור ואל הכותב | חלקי | 12 | קישור להודעת המקור ולדף הכותב מופיע אצל כל תורם עם מקור ציבורי, ולא רק אצל תורם אחד. |
-| P-tree-no-lists | תורם חדש בלי רשימת שמות בקוד | חלקי | 18 | הזכאות, החותם והקישור לדף נקראים מרשומת התורם. בדיקות הזהות, ההסכמה וההסתרה בשרת נשארות כפי שהן. |
-| P-tree-world-centre | מרכז העולם נבחר לפי הגילוי | חלקי | 19 | גילויי הפתיחה של העולם נבחרים מכל התורמים לפי איכות, ובאישור צוריאל. הגילויים שכבר נבחרו והסבריהם נשמרים. הכותב היחיד הוא Codex. |
-| P-tree-world-shelves | מדפים ובוררים בעולם לפי סוג חומר | חלקי | 19 | ציר הודעות, ספרייה, מדפים ומסננים נפתחים לכל מקור באותה תצוגה. אין תווית ״מקור בולט״ לאדם. הכותב היחיד הוא Codex. |
-| P-tree-world-search | חיפוש מקורות בכל הסדרות | חלקי | 17 | חיפוש המקורות בעולם מחזיר פוסטים מכל הסדרות הציבוריות, באותו כלל סדר. |
-| P-tree-series-shelf | מדף אחד לכל סדרה | חלקי | 6 | המקום שאושר בבית נשאר. המדף, השורה בתחתית והקופסה ב״עכשיו״ בנויים כך שכל סדרה יכולה להופיע בהם, לפי מרשם הסדרות. |
-| P-tree-picks | בחירות עריכה שאפשר להחליף | חלקי | 19 | גילויים שנבחרו ביד בבית ובפס הגילוי נבחרים מכמה תורמים, ומתחלפים בלי שינוי קוד. |
-| P-tree-axis | ציר ההתגלות: חריג לפי החלטה | חלקי | 19 | ממצאי תורם אחד אינם עולים על הציר לפי החלטת צוריאל מ־25.12 (8f866c62). זה נשאר כך עד הכרעה חדשה, ואין לשנות את זה בשקט. |
-| P-tree-equals | המילים השוות במחשבון נפתחות בחזקות | קיים וחלש יותר | 11 | במחשבון ובחלונית המילים השוות מסודרות לפי אותו סדר איכות של דף המספר, ולא לפי אורך ואלפבית. |
-| P-tree-names | קוד משותף בלי שם של אדם | חלקי | 21 | קבצים וכללים שמשרתים את כולם נקראים לפי תפקידם. שינוי שם בלבד, בלי שינוי התנהגות. |
+| מזהה | יכולת | מצב | חבילה | מה סוגר | נשען על |
+|---|---|---|---|---|---|
+| P-tree-intake | דרך אחת פנימה לכל תורם | חלקי | 19 | ממצא של תורם חדש עובר מקור, שיטה, אימות, הרשאה ואישור פרסום באותם שדות, ומופיע בלי שינוי קוד. | `src/lib/research/worldPublicFindingReader.js` |
+| P-tree-order | הסדר לפי איכות ומשמעות | חלקי | 19 | בכל רשימת גילויים המאומת והמשמעותי קודם, ובתוך אותה דרגה החדש קודם. אין מסך שבו שם של אדם קובע מקום. הבסיס הוא הסדר לפי ראיות שכבר משרת את דף המספר. | `src/lib/research/worldContextualProminence.js` |
+| P-tree-credit | קרדיט, מקור וייחוד לכל תורם | בקוד החי | 18 | ליד כל גילוי מופיעים שם, מקור וסדרה, ולכל תורם דף משלו עם אופיו. | `src/lib/authors.js`, `src/lib/research/contentSeries2029Identity.js` |
+| P-tree-once | גילוי אחד, הופעה אחת, מקורות רבים | חלקי | 12 | אותו גילוי מכמה מקורות מופיע פעם אחת עם כל המקורות, לכל תורם באותו כלל. אף מקור אינו נמחק ואינו נספר פעמיים. | `src/components/research/ZviFindingCards2029.jsx` |
+| P-tree-batches | אין פתיחה גורפת של חומר | בקוד החי | 19 | כל מנה מוצגת לצוריאל עם ספירה, מקור, חישוב, הרשאה ודרך חזרה, ומתפרסמת רק באישור שלה. | `src/lib/research/zviReviewedFindings2029.js`, `src/lib/research/worldPreviewMaterialScope.js` |
+| P-tree-writer-page | דף כותב אחד לכולם | חלקי | 18 | דף הכותב היחיד שיש לו היום טעינה ועמוד נפרדים עובר לדף הכללי, עם קטלוג המקורות כלשונית לכל מי שיש לו חומר כזה. הכתובות והקישורים הקיימים נשמרים. | `src/components/contributor2029/loadPublicContributor2029.js`, `src/pages/PublicContributor2029Page.jsx` |
+| P-tree-source-link | מכל ממצא אל המקור ואל הכותב | חלקי | 12 | קישור להודעת המקור ולדף הכותב מופיע אצל כל תורם עם מקור ציבורי, ולא רק אצל תורם אחד. | `src/lib/research/worldPublicFindingReader.js` |
+| P-tree-no-lists | תורם חדש בלי רשימת שמות בקוד | חלקי | 18 | הזכאות, החותם והקישור לדף נקראים מרשומת התורם. בדיקות הזהות, ההסכמה וההסתרה בשרת נשארות כפי שהן. | `src/lib/research/worldGroupSource.js`, `src/lib/research/worldContributorLens.js` |
+| P-tree-world-centre | מרכז העולם נבחר לפי הגילוי | חלקי | 19 | גילויי הפתיחה של העולם נבחרים מכל התורמים לפי איכות, ובאישור צוריאל. הגילויים שכבר נבחרו והסבריהם נשמרים. הכותב היחיד הוא Codex. | `src/components/research/WorldOrbitFindings2029.jsx` |
+| P-tree-world-shelves | מדפים ובוררים בעולם לפי סוג חומר | חלקי | 19 | ציר הודעות, ספרייה, מדפים ומסננים נפתחים לכל מקור באותה תצוגה. אין תווית ״מקור בולט״ לאדם. הכותב היחיד הוא Codex. | `src/components/research/WorldPeopleSources2029.jsx`, `src/components/research/WorldKnowledgeTypes2029.jsx` |
+| P-tree-world-search | חיפוש מקורות בכל הסדרות | חלקי | 17 | חיפוש המקורות בעולם מחזיר פוסטים מכל הסדרות הציבוריות, באותו כלל סדר. | `src/components/research/WorldPublicSourceSubjects2029.jsx` |
+| P-tree-series-shelf | מדף אחד לכל סדרה | חלקי | 6 | המקום שאושר בבית נשאר. המדף, השורה בתחתית והקופסה ב״עכשיו״ בנויים כך שכל סדרה יכולה להופיע בהם, לפי מרשם הסדרות. | `src/lib/research/contentSeries2029Identity.js`, `src/components/experience2029/HomeLiving2029.jsx` |
+| P-tree-picks | בחירות עריכה שאפשר להחליף | חלקי | 19 | גילויים שנבחרו ביד בבית ובפס הגילוי נבחרים מכמה תורמים, ומתחלפים בלי שינוי קוד. | `src/lib/research/timeDiscoveries2029.js`, `src/components/experience2029/discoveryScenes2029.js` |
+| P-tree-axis | ציר ההתגלות: חריג לפי החלטה | חלקי | 19 | ממצאי תורם אחד אינם עולים על הציר לפי החלטת צוריאל מ־25.12 (8f866c62). זה נשאר כך עד הכרעה חדשה, ואין לשנות את זה בשקט. | `src/lib/research/revelationRead2029.js` |
+| P-tree-equals | המילים השוות במחשבון נפתחות בחזקות | קיים וחלש יותר | 11 | במחשבון ובחלונית המילים השוות מסודרות לפי אותו סדר איכות של דף המספר, ולא לפי אורך ואלפבית. | `src/lib/research/equalsPreview.js` |
+| P-tree-names | קוד משותף בלי שם של אדם | חלקי | 21 | קבצים וכללים שמשרתים את כולם נקראים לפי תפקידם. שינוי שם בלבד, בלי שינוי התנהגות. | `src/lib/research/worldZviApprovedFindings2029.js` |
 
 ## סנכרון בין החדרים
 
-| מזהה | יכולת | מצב | חבילה | מה סוגר |
-|---|---|---|---|---|
-| S-follow | מעקב אחד לאותו מספר בכל חדר | חלקי | 18 | מעקב שנלחץ בדף מספר נשאר אחרי רענון ומופיע בבית, בהיכל ובאזור האישי. אין מעקב שנמחק ברענון. |
-| S-save-words | ״נשמר״ רק אחרי אישור | חלקי | 12 | חלון הקריאה בעולם אומר שהפריט נשמר רק אחרי תשובת השרת, ולאורח מוצעת אותה שמירה במכשיר כמו בעמוד הממצא. |
-| S-save-row | שורת שמירה ומחקר אחת בכל חדר עם ממצא | חלקי | 8 | בנושא, בגלריה, בספריית הצפנים, בממצאים, במציאות, בארכיון ובסרטונים מופיעה אותה שורה כמו בדף המספר. |
-| S-names-calculator | מחשבון השמות על הערכה המשותפת | חלקי | 16 | שלוש התאורות מגיעות מהערכה, ושני ליקויי הניגודיות הידועים סגורים. |
-| S-closed-room | חדר סגור נראה אותו דבר בכל מקום | חלקי | 16 | כל חדר סגור מוצג בתוך המסגרת, עם שם, סיבה ודרך המשך. |
-| S-talk-on-item | דיון על הפריט עצמו | חלקי | 18 | ממצא, תמונה, סרטון ופריט בארכיון נותנים מקום לדיון שחוזר לאותו פריט. |
-| S-add-station | הוספת תחנה למסע מכל ממצא | חלקי | 14 | אותה פעולה בכל חדר מוסיפה את הממצא, פעם אחת, למסע הפעיל. אחרי חידוש פיתוח המסעות. |
-| S-follow-own-room | המעקב מוצע בחדר שלו | חלקי | 18 | מעקב אחרי צפנים חדשים מוצע בספריית הצפנים, ומעקב אחרי אור הגאולה בחדר שלו. |
-| S-share-video | שיתוף בעמוד סרטון | חלקי | 15 | עמוד סרטון פותח את חלון השיתוף המשותף, בלי עיצוב מקומי ובלי מילים באנגלית. |
-| S-share-one | חלון שיתוף אחד | חלקי | 15 | הצופן והעולם פותחים את אותו חלון, ובו כל הערוצים שיש בשאר החדרים. |
-| S-shift | גבול תזוזה אמיתי בבדיקת הפתיחה | חלקי | 5 | הסטטיסטיקה והגלריה נפתחות בתזוזה של 0.1 ומטה, והבדיקה חוסמת מעל הגבול. |
-| S-back-one | כפתור חזרה אחד | חלקי | 12 | כל חדר שנכנסים אליו מממצא מחזיר למקום המדויק, באותו כפתור ובאותן מילים. |
-| S-prev-next | הקודם והבא באותו חץ | חלקי | 6 | בכל רצף מופיע אותו רכיב דפדוף, ו״חזרה״ אינה משתמשת בחץ של דפדוף. |
-| S-raziel-door | דלת אחת לרזיאל | חלקי | 10 | כל עוד רזיאל סגור, הדלת נראית אותו דבר בכל חדר, ושום כפתור המשך אינו מוביל אליה בהפתעה. |
-| S-action-names | זהות קבועה לכל פעולה בכל חדר | חלקי | 15 | לכל כפתור בחדרים שנותרו יש זהות רשומה, ובדיקת הכפתורים פותחת גם אותם. |
-| S-button-families | אותה פעולה, אותה משפחת כפתור | חלקי | 16 | שמירה, מעקב, שיתוף והמשך נראים ומתנהגים אותו דבר בכל החדרים. |
-| S-windows | כל חלון על החלון המשותף | חלקי | 16 | כל חלון נסגר, מחזיר מיקוד ונעול בגלילה באותו אופן. אין חלון אישור של הדפדפן. |
-| S-a11y-rooms | נגישות גם לבית, לפוסט ולמספר | חלקי | 16 | בדיקת הנגישות והפתיחה כוללת את הבית, הפוסט, המספר, הנושא, הקטגוריות, הסרטון, הכניסה, האזור האישי, בית המדרש ודף הכותב. |
-| S-room-light | אור משלו לכל חדר | חלקי | 16 | לכל חדר תפקיד אור רשום משלו, באישור חזותי. חדר אינו מתחזה לחדר אחר. |
-| S-states-one | טעינה, ריק ותקלה באותה שפה | חלקי | 16 | כל חדר אומר מה לא נטען ומציע ניסיון נוסף, באותם רכיבים. |
-| S-what-is | ״מה זה?״ ליד שם כל חדר | חלקי | 16 | הסימן מופיע בכל חדר ציבורי, חוץ ממקום שבו הוחלט אחרת. |
-| S-duplicates | כפילויות: דפי חוקר, ניהול ומחשבונים | חלקי | 21 | לכל אחת מהכפילויות החלטה: מאחדים, מקשרים או מסבירים את ההבדל. אין יכולת שקיימת רק בצד אחד בלי קישור. |
-| S-open-index | הסטטיסטיקה וההיכל בחיפוש | חלקי | 20 | הדף הציבורי פתוח לחיפוש כשהחדר פתוח, והבדיקה רצה בכל שינוי. |
-| S-private-says | ברור מתי חיפוש נרשם | חלקי | 7 | ליד כל שדה חיפוש ברור אם הוא נרשם במגמות. המתג נבדק בכל שינוי. |
-| S-titles | כותרת חדר משותפת | חלקי | 16 | המציאות, הממצאים והשידורים פותחים באותה כותרת חדר כמו הארכיון והגלריה. |
-| S-not-found | עמוד לא נמצא עם דרך המשך | חלקי | 16 | העמוד מציע חיפוש וחזרה למקום הקודם, בעיצוב המשותף. |
+| מזהה | יכולת | מצב | חבילה | מה סוגר | נשען על |
+|---|---|---|---|---|---|
+| S-follow | מעקב אחד לאותו מספר בכל חדר | חלקי | 18 | מעקב שנלחץ בדף מספר נשאר אחרי רענון ומופיע בבית, בהיכל ובאזור האישי. אין מעקב שנמחק ברענון. | `src/components/experience2029/HomeSince.jsx` |
+| S-save-words | ״נשמר״ רק אחרי אישור | חלקי | 12 | חלון הקריאה בעולם אומר שהפריט נשמר רק אחרי תשובת השרת, ולאורח מוצעת אותה שמירה במכשיר כמו בעמוד הממצא. | `action:research.save` |
+| S-save-row | שורת שמירה ומחקר אחת בכל חדר עם ממצא | חלקי | 8 | בנושא, בגלריה, בספריית הצפנים, בממצאים, במציאות, בארכיון ובסרטונים מופיעה אותה שורה כמו בדף המספר. | `action:research.save`, `action:research.add` |
+| S-names-calculator | מחשבון השמות על הערכה המשותפת | חלקי | 16 | שלוש התאורות מגיעות מהערכה, ושני ליקויי הניגודיות הידועים סגורים. | `/community/calculator` |
+| S-closed-room | חדר סגור נראה אותו דבר בכל מקום | חלקי | 16 | כל חדר סגור מוצג בתוך המסגרת, עם שם, סיבה ודרך המשך. | `src/components/experience2029/FeatureClosedNotice2029.jsx` |
+| S-talk-on-item | דיון על הפריט עצמו | חלקי | 18 | ממצא, תמונה, סרטון ופריט בארכיון נותנים מקום לדיון שחוזר לאותו פריט. | `action:here.open` |
+| S-add-station | הוספת תחנה למסע מכל ממצא | חלקי | 14 | אותה פעולה בכל חדר מוסיפה את הממצא, פעם אחת, למסע הפעיל. אחרי חידוש פיתוח המסעות. | `/2029/journey` |
+| S-follow-own-room | המעקב מוצע בחדר שלו | חלקי | 18 | מעקב אחרי צפנים חדשים מוצע בספריית הצפנים, ומעקב אחרי אור הגאולה בחדר שלו. | `/codes`, `/or-geula` |
+| S-share-video | שיתוף בעמוד סרטון | חלקי | 15 | עמוד סרטון פותח את חלון השיתוף המשותף, בלי עיצוב מקומי ובלי מילים באנגלית. | `/video/:assetId` |
+| S-share-one | חלון שיתוף אחד | חלקי | 15 | הצופן והעולם פותחים את אותו חלון, ובו כל הערוצים שיש בשאר החדרים. | `src/components/experience2029/FindingShareSheet2029.jsx`, `action:share.open` |
+| S-shift | גבול תזוזה אמיתי בבדיקת הפתיחה | חלקי | 5 | הסטטיסטיקה והגלריה נפתחות בתזוזה של 0.1 ומטה, והבדיקה חוסמת מעל הגבול. | `test/room-opening-337.browser.mjs` |
+| S-back-one | כפתור חזרה אחד | חלקי | 12 | כל חדר שנכנסים אליו מממצא מחזיר למקום המדויק, באותו כפתור ובאותן מילים. | `src/lib/returnPlace2029.js`, `action:personal.back` |
+| S-prev-next | הקודם והבא באותו חץ | חלקי | 6 | בכל רצף מופיע אותו רכיב דפדוף, ו״חזרה״ אינה משתמשת בחץ של דפדוף. | `src/components/experience2029/StepArrow2029.jsx` |
+| S-raziel-door | דלת אחת לרזיאל | חלקי | 10 | כל עוד רזיאל סגור, הדלת נראית אותו דבר בכל חדר, ושום כפתור המשך אינו מוביל אליה בהפתעה. | `action:raziel.open` |
+| S-action-names | זהות קבועה לכל פעולה בכל חדר | חלקי | 15 | לכל כפתור בחדרים שנותרו יש זהות רשומה, ובדיקת הכפתורים פותחת גם אותם. | `docs/site-action-map-2029.json` |
+| S-button-families | אותה פעולה, אותה משפחת כפתור | חלקי | 16 | שמירה, מעקב, שיתוף והמשך נראים ומתנהגים אותו דבר בכל החדרים. | `test/button-family-guard-2029.test.mjs` |
+| S-windows | כל חלון על החלון המשותף | חלקי | 16 | כל חלון נסגר, מחזיר מיקוד ונעול בגלילה באותו אופן. אין חלון אישור של הדפדפן. | `src/components/experience2029/RoyalSheet2029.jsx`, `src/lib/useRoyalDialog2029.js` |
+| S-a11y-rooms | נגישות גם לבית, לפוסט ולמספר | חלקי | 16 | בדיקת הנגישות והפתיחה כוללת את הבית, הפוסט, המספר, הנושא, הקטגוריות, הסרטון, הכניסה, האזור האישי, בית המדרש ודף הכותב. | `test/rooms-accessibility-337.browser.mjs` |
+| S-room-light | אור משלו לכל חדר | חלקי | 16 | לכל חדר תפקיד אור רשום משלו, באישור חזותי. חדר אינו מתחזה לחדר אחר. | `src/lib/themePreset2029.js` |
+| S-states-one | טעינה, ריק ותקלה באותה שפה | חלקי | 16 | כל חדר אומר מה לא נטען ומציע ניסיון נוסף, באותם רכיבים. | `src/components/experience2029/Sod2029Shell.jsx` |
+| S-what-is | ״מה זה?״ ליד שם כל חדר | חלקי | 16 | הסימן מופיע בכל חדר ציבורי, חוץ ממקום שבו הוחלט אחרת. | `src/components/experience2029/LearnMark2029.jsx` |
+| S-duplicates | כפילויות: דפי חוקר, ניהול ומחשבונים | חלקי | 21 | לכל אחת מהכפילויות החלטה: מאחדים, מקשרים או מסבירים את ההבדל. אין יכולת שקיימת רק בצד אחד בלי קישור. | `/researcher/:slug`, `/community/researcher/:slug`, `/admin`, `/2029/control` |
+| S-open-index | הסטטיסטיקה וההיכל בחיפוש | חלקי | 20 | הדף הציבורי פתוח לחיפוש כשהחדר פתוח, והבדיקה רצה בכל שינוי. | `scripts/test-2029-route-seo-decisions.mjs` |
+| S-private-says | ברור מתי חיפוש נרשם | חלקי | 7 | ליד כל שדה חיפוש ברור אם הוא נרשם במגמות. המתג נבדק בכל שינוי. | `src/components/gematria2029/CalculatorPrivate337.jsx` |
+| S-titles | כותרת חדר משותפת | חלקי | 16 | המציאות, הממצאים והשידורים פותחים באותה כותרת חדר כמו הארכיון והגלריה. | `src/components/experience2029/Sod2029Shell.jsx` |
+| S-not-found | עמוד לא נמצא עם דרך המשך | חלקי | 16 | העמוד מציע חיפוש וחזרה למקום הקודם, בעיצוב המשותף. | `src/pages/NotFound2029Page.jsx`, `*` |
 
 ## מנגנוני ההצלחה של לגאסי
 
-| מזהה | יכולת | מצב | חבילה | מה סוגר |
-|---|---|---|---|---|
-| LN-window-01 | מספר בטקסט נפתח בנגיעה אחת | קיים וחלש יותר | 19 | בשלושה פוסטים ותיקים: כל מספר עצמאי שיש לו דף ציבורי לחיץ במקלדת ובמגע ופותח את החלונית; תאריך או מספר פסוק אינם לחיצים. |
-| LN-window-02 | החלונית נשארת פתוחה כשעוברים דף | נעלם | 12 | במחשב: פותחים 358 בפוסט, לוחצים על פוסט קשור מתוך החלונית, והפוסט החדש נפתח כשהחלונית עדיין על 358. בנייד: אחרי המעבר יש לחיצה אחת חזרה אל 358. |
-| LN-window-03 | הדף מאחורי החלונית נשאר חי | נעלם | 16 | ברוחב 1440: כשהחלונית פתוחה, גלילה ובחירת טקסט בפוסט עובדות, ולחיצה על מספר שני בדף מחליפה את תוכן החלונית בלי לסגור אותה. |
-| LN-window-04 | הקלדה חיה בתוך חלונית המספר | קיים וחלש יותר | 11 | הקלדת ״משיח״ בשדה שבחלונית מציגה 358 לפני לחיצה כלשהי, גם ברשת איטית. |
-| LN-window-05 | מילים שוות כשבבים בתוך החלונית | קיים וחלש יותר | 12 | פותחים מספר מפוסט: תוך שנייה מהתוצאה נראות עד 6 מילים שוות, ולחיצה על אחת מחליפה את החישוב במקום. |
-| LN-window-06 | גלריות של המספר בתוך החלונית | נעלם | 19 | בחלונית של מספר שיש לו מדיה ציבורית נראות עד 3 תמונות קטנות עם קרדיט, ולחיצה מגדילה בלי לעזוב את הדף. מספר בלי מדיה אינו מציג מקום ריק. |
-| LN-window-07 | פוסטים של המספר, עם סימון במקום המדויק | נעלם | 19 | מחלונית של 1820 פותחים פוסט בלחיצה אחת, והדף נפתח על היחידה שבה המספר מופיע ומסומן. |
-| LN-window-08 | נושאים ותובנות של המספר בחלונית | קיים וחלש יותר | 19 | חלונית של מספר עם עוגן מאומת מציגה משפט אחד על משמעותו לפני הנושאים. |
-| LN-window-09 | מצב פתיחה ריק שמציע לאן ללכת | קיים וחלש יותר | 8 | פתיחת החלונית בלי מספר מציגה לפחות 6 מספרים לחיצים שנפתחים בתוכה. |
-| LN-window-10 | חוטים מהחלונית אל המספר בדף | נעלם | 16 | ברוחב 1440: פתיחת מספר מפוסט מסמנת את כל מופעיו בדף, והסימון יורד בסגירה. עם הפחתת תנועה: סימון קבוע בלי פעימה. |
-| LN-window-11 | חוטים בתוך החלונית בין המספר לפריטיו | בקוד החי | 12 | אין לולאת ציור קבועה בחלונית; קרן אחת לכל הצלבה שנבחרה. |
-| LN-window-12 | כפתור צף שפותח את החלונית מכל דף | בקוד החי | 6 | בכל דף ציבורי יש בדיוק כניסה קבועה אחת לגימטריה. |
-| LN-window-13 | סגירה, מקלדת וחזרה למקום | בקוד החי | 12 | סגירה מחזירה את המיקוד לפקד שפתח. |
-| LN-window-14 | פתיחה מיידית בלי המתנה להתחברות | קיים וחלש יותר | 7 | ברשת איטית, אורח שפותח חלונית מספר רואה מספר ושיטות לפני סיום בדיקת החשבון. |
-| LN-calculator-01 | תגובה בכל תו | בקוד החי | 11 | הקלדת אות שנייה מעדכנת אריחים לפני כל תשובת רשת. |
-| LN-calculator-02 | כל השיטות פרושות תמיד | קיים וחלש יותר | 11 | אחרי הקלדה הכפתור אומר כמה שיטות נוספות יש, ולחיצה אחת פותחת את כולן בלי קפיצה בדף. |
-| LN-calculator-03 | ״נמצאו N״ על כל שיטה | נעלם | 11 | אחרי הקלדת ״אהבה״ מופיעה ליד כל שיטה כמות הביטויים השווים; השיטה עם הכי הרבה ניכרת; נשלחת בקשה אחת ולא אחת לכל שיטה; אין תזוזת פריסה. |
-| LN-calculator-04 | כוכב שמירה על כל תוצאה, גם לאורח | קיים ונעול | 8 | אורח מחשב מילה, שומר בלחיצה אחת, מרענן, והפריט נשאר ב״נשמר לאחרונה״. אחרי הפריט השני מופיעה הצעה שקטה אחת לפתוח חשבון. |
-| LN-calculator-05 | המילים השוות מופיעות מעצמן | קיים וחלש יותר | 12 | הקלדת מילה בלי שום לחיצה מביאה עד 6 מילים שוות; לחיצה על מילה מחשבת אותה במקום. |
-| LN-calculator-06 | לחיצה על תוצאה פותחת את דף המספר | בקוד החי | 11 | לחיצה על המספר מגיעה לדף עם הביטוי והשיטה בכתובת. |
-| LN-calculator-07 | כפתור ״גלה הכל על N״ | לא חוזר | `5d4e2dde` | אין כפתור ״גלה הכל״, ובכל זאת בכל תוצאה נראה לפחות המשך אחד שאפשר ללחוץ עליו. |
-| LN-calculator-08 | קלט באנגלית עם תעתיק לעברית | קיים וחלש יותר | 11 | הקלדת David מציעה דוד בלחיצה אחת עם הסימון ״תעתיק״; מילה בלי תעתיק מאומת אומרת זאת. |
-| LN-calculator-09 | פירוק בשיטת המפתח | נעלם | 11 | מי שפותח שיטה מתאימה רואה את הפירוק; אין קופסה נפרדת. |
-| LN-calculator-10 | ניתוח בינה מלאכותית במחשבון | קיים ונעול | 9 | אורח שלוחץ על ״ניתוח״ במחשבון מגיע בלחיצה אחת לניתוח פתוח בדף המספר ואינו פוגש כפתור כבוי. |
-| LN-calculator-11 | השוואה וצירוף של שתי מילים | קיים וחלש יותר | 12 | אחרי שני חישובים מוצעת השוואה בלחיצה אחת, וכשיש ערך משותף הוא מודגש פעם אחת. |
-| LN-calculator-12 | טבלת אות אחר אות | בקוד החי | 11 | כל שיטה פתוחה מראה איך המספר נבנה. |
-| LN-calculator-13 | ערך השיטה באותיות | נעלם | 11 | פתיחת שיטה מציגה את הערך גם באותיות. |
-| LN-calculator-14 | כל חישוב נכתב לקיר הציבורי | בקוד החי | 11 | במצב פרטי חישוב אינו מופיע ב״חישבו לאחרונה״ ואינו נרשם בחיפושים. |
-| LN-calculator-15 | רשימת החישובים האחרונים שלי | קיים וחלש יותר | 8 | חישוב שנוסף לפנקס נמצא שם גם אחרי רענון; במצב פרטי הוא אינו נשמר. |
-| LN-calculator-16 | מחשבון אחד לכל האתר | בקוד החי | 11 | לחיצה על ביטוי בפוסט, בנושא ובבית פותחת את אותו מחשבון. |
-| LN-look-01 | מספר ענק במרכז עם הילה | בקוד החי | 16 | בנייד ובמחשב המספר הוא הדבר הראשון שנראה. |
-| LN-look-02 | משפט פתיחה שמספר מה המספר הזה | קיים וחלש יותר | 19 | בדף 358, בלי גלילה ב־390 פיקסלים, נקרא משפט אחד על המספר ובו שני ביטויים לחיצים. מספר בלי עוגן אינו מציג משפט ריק. |
-| LN-look-03 | ״הידעת?״ | קיים וחלש יותר | 19 | מספר עם רמז מציג אותו בלי לפתוח מקופל. |
-| LN-look-04 | טבעת ״לב־דופק״ עם חמש דרגות | קיים וחלש יותר | 20 | ליד הדופק מופיעה דרגה במילה אחת, זהה לזו שמופיעה לאותו מספר בעולם. |
-| LN-look-05 | באנר חותמות לדף 1820 | נעלם | 16 | בדף 1820 החותם מופיע כייצוג מוביל, נטען קרוב לגלילה, ולחיצה מגדילה. |
-| LN-look-06 | טבעת חתימות קבועות | קיים וחלש יותר | 16 | החתימות נכנסות בזו אחר זו פעם אחת; עם הפחתת תנועה הן מופיעות יחד. |
-| LN-motion-01 | מלאי התנועות הישן | קיים וחלש יותר | 16 | בחירת ביטוי ברצועה מחליפה את המספר והאריחים במעבר של 0.2–0.4 שניות בלי קפיצת פריסה; עם הפחתת תנועה אין אנימציה. |
-| LN-motion-02 | חשיפה הדרגתית של שכבות | קיים וחלש יותר | 16 | גלילה בדף מציגה כל חלק פעם אחת בכניסה רכה; CLS נשאר 0.1 ומטה. |
-| LN-motion-03 | הקובייה מתגלגלת בכניסה ומושכת עין | נעלם | 6 | בביקור ראשון הקובייה מתגלגלת פעם אחת; בדף הבא ובביקור הבא לא; עם הפחתת תנועה לא זזה. |
-| LN-motion-04 | שער מלכותי בכניסה מחישוב | בקוד החי | 16 | הדף קריא מיד, והתנועה אינה חוסמת. |
-| LN-motion-05 | באנר של ביטוי מסומן בכסף | קיים וחלש יותר | 16 | מספר שיש לו ביטוי בדרגת כסף או זהב מציג חותם ליד הביטוי ברצועה. |
-| LN-community-01 | שיחה על המספר בתחתית הדף | קיים ונעול | 18 | אורח בדף מספר שיש בו תגובה ציבורית קורא אותה בלי להתחבר; לחיצה על כתיבה פותחת התחברות וחוזרת לאותו מקום; חבר מפרסם והתגובה נראית מיד ואחרי רענון. |
-| LN-community-02 | איפה עוד בקהילה דיברו על המספר | נעלם | 18 | תגובה ציבורית שמתייגת 358 בפוסט אחר מופיעה בדף 358 עם קישור למקומה; תגובה מוסתרת אינה מופיעה. |
-| LN-community-03 | ״N אנשים בודקים את המספר״ | נעלם | 20 | מספר מעל הסף מציג מילה אחת; מספר מתחתיו אינו מציג דבר; אין בשום מקום מספר אנשים. |
-| LN-community-04 | ״דווח רמז למספר״ בלחיצה | קיים ונעול | 18 | חבר שולח רמז עם תמונה בשתי לחיצות מהדף; אורח מתחבר וחוזר לטיוטה שלו. |
-| LN-community-05 | תגובת אורח בלי חשבון | לא חוזר | `ac32b5e3` | אורח קורא; לחיצה על כתיבה אינה מאבדת טקסט שהוקלד. |
-| LN-community-06 | הערה ומשמעות שנוספו למספר | קיים וחלש יותר | 18 | מספר שיש לו הערה פעילה מציג אותה עם תאריך ובלי ייחוס אישי. |
-| LN-follow-01 | מעקב אחרי מספר מתוך הדף | נעלם | 18 | אורח מסמן ״לעקוב אחרי 358״ בדף, מרענן, והסימון נשאר; בבית המספר מופיע תחת ״המעקבים שלך״; אין יותר פקד מעקב שנמחק ברענון. |
-| LN-follow-02 | קשירת המעקב לחשבון והתראה | לא חוזר | `0d87ad12` | אין הודעה יוצאת בלי הסכמה מפורשת; בביקור הבא רואים מה השתנה. |
-| LN-follow-03 | מה חדש במספרים שלי בביקור הבא | בקוד החי | 18 | מעקב שנוצר בדף המספר מופיע ב״המעקבים שלך״ בבית. |
-| LN-save-01 | שמירה בלחיצה, גם לאורח | בקוד החי | 8 | אורח שומר, מרענן, והפריט שמור. |
-| LN-save-02 | הוספה למחקר, גם לאורח | קיים ונעול | 8 | אורח לוחץ ״למחקר״, רואה שהפריט נשמר אצלו, מתחבר, והפריט נמצא במחקר בלי ללחוץ שוב. |
-| LN-save-03 | הצמדה | קיים ונעול | 7 | אורח אינו רואה כפתור שאינו פועל עבורו. |
-| LN-save-04 | הצעת חשבון אחרי שני פריטים | בקוד החי | 8 | שני פריטים משני מקומות שונים באתר מביאים הצעה אחת בלבד. |
-| LN-save-05 | ״החוט המחבר״ בין הפריטים שאספתי | קיים וחלש יותר | 12 | אורח שומר שתי מילים עם ערך משותף, ומופיעה שורה אחת עם הערך וקישור; בלי ערך משותף אין הודעה. |
-| LN-save-06 | המחקר שלי בלשונית צד | קיים ונעול | 10 | אורח ששמר מספר אחד רואה אותו בשורה דקה גם בדף המספר הבא, ולחיצה חוזרת אליו. |
-| LN-save-07 | המשך מהמקום שעצרת | בקוד החי | 8 | יציאה וחזרה מחזירות את אותה בחירה ואותו גובה. |
-| LN-cube-01 | הקובייה: מספר מפתיע בלחיצה | בקוד החי | 6 | עשר לחיצות רצופות אינן מביאות את אותו יעד פעמיים ברצף. |
-| LN-cube-02 | הקובייה כשרשרת | בקוד החי | 6 | כל יעד ברשימה נפתח לדף עם חומר ציבורי. |
-| LN-cube-03 | קובייה בתוך דף החיפוש של המספרים | קיים וחלש יותר | 6 | בדף /number לחיצה אחת מביאה מספר מתוך אותה רשימה. |
-| LN-cube-04 | קוביית הגימטריה הישנה | לא חוזר | `d7eebee8` | אין רכיב קובייה נוסף. |
-| LN-guest-01 | מה אורח יכול לעשות | קיים וחלש יותר | 8 | אורח חדש עובר בדף מספר על כל הכפתורים: אף אחד אינו מאבד את מה שבחר, ולכל היותר אחד מבקש חשבון בכל ביקור. |
-| LN-guest-02 | חלונות שקופצים בבקשת הרשמה | לא חוזר | `38960022` | עשר דקות בדף מספר בלי פעולה: שום חלון אינו נפתח. |
-| LN-guest-03 | ניתוח בינה מלאכותית לאורח | בקוד החי | 9 | אורח מקבל ניתוח ראשון בלחיצה אחת ורואה התקדמות. |
-| LN-transitions-01 | כמה צעדים עד הגילוי הבא | קיים וחלש יותר | 12 | נמדד בלחיצות: מפוסט לגילוי שני באותו מספר לכל היותר 2 לחיצות, ומדף מספר לכל היותר 1, בנייד ובמחשב. |
-| LN-transitions-02 | מילים שוות במסך הראשון | בקוד החי | 12 | בחירת ביטוי אינה טוענת דף מחדש, וחזרה משחזרת את הקודם. |
-| LN-transitions-03 | מספרים קרובים | בקוד החי | 12 | במסך הראשון מוצע מספר קשור אחד עם סיבה. |
-| LN-transitions-04 | מה עכשיו? בסוף הדף | קיים ונעול | 10 | אורח שלוחץ על כל כפתור בסוף הדף מגיע לתוכן; ״רזיאל נעול״ אינו מופיע מתוך כפתורי ההמשך. |
-| LN-transitions-05 | הצלבה נסתרת בלחיצה אחת | קיים וחלש יותר | 12 | בחלק ההצלבות הצלבה אחת פתוחה עם הקרן שלה, ולחיצה על ״עוד אחת״ מחליפה אותה בלי טעינת דף. |
-| LN-transitions-06 | מד התכנסות של המספר | קיים וחלש יותר | 19 | אותו מספר מציג אותה דרגה בעולם ובדף המספר, ולחיצה על מפגש פותחת אותו. |
-| LN-transitions-07 | אוצרות גילוי: אותו ערך בשיטות שונות | בקוד החי | 12 | סינון לפי שיטה מציג רק את החיבורים שלה. |
-| LN-transitions-08 | קפיצה מהירה לחלקים, עם כמות | קיים וחלש יותר | 12 | העדשות מציגות כמות; עדשה בלי חומר אינה מופיעה. |
-| LN-transitions-09 | צפנים של המספר בדף | קיים וחלש יותר | 13 | מספר שיש לו צופן ציבורי מציג אחד עם תמונה וקישור; לאחרים הדלת בלבד. |
-| LN-transitions-10 | תמונות המספר בדף | בקוד החי | 12 | מספר עם מדיה מציג תמונה אחת לפני הגלילה השנייה בנייד, בלי תזוזת פריסה. |
-| LN-transitions-11 | עץ משפחות ומפה תלת־ממדית | קיים וחלש יותר | 16 | אורח פותח מרחב תלת־ממדי של הביטוי מדף המספר בלחיצה אחת וחוזר לאותו מקום. |
-| LN-transitions-12 | חזרה אחורה בלי לאבד את הדרך | בקוד החי | 12 | אחרי חמש בחירות אפשר לחזור צעד אחר צעד. |
-| LN-transitions-13 | מבוי סתום בספרה בודדת | בקוד החי | 12 | דפי 1 עד 9 מציגים תוכן או הצעות המשך. |
-| LN-share-01 | כרטיס תמונה של המספר | קיים וחלש יותר | 15 | במחשב: פתיחת שיתוף במספר ולחיצה אחת מורידה תמונה עם המספר ושם האתר. |
-| LN-share-02 | תמונה של הצלבה | נעלם | 15 | שיתוף הצלבה מציג תמונה עם שני הביטויים, השיטה והערך, והקישור פותח את אותה הצלבה. |
-| LN-share-03 | שקיפות: מה בדיוק נשלח | בקוד החי | 15 | לפני שליחה רואים את הטקסט והתמונה המדויקים. |
-| LN-search-01 | ״הגוגל של המספרים״: ערך חי והשלמות | קיים וחלש יותר | 17 | ב־/number: הקלדת ״משי״ מציגה ערך חי והשלמות עם ערכים; Enter פותח את הדף; עובד במקלדת ובנייד. |
-| LN-search-02 | דוגמאות ומספר חם בדף החיפוש | נעלם | 17 | בדף /number נראות לפחות 6 דלתות לחיצות לפני הקלדה. |
-| LN-search-03 | הערך מופיע בחיפוש שבראש האתר | קיים וחלש יותר | 17 | חיפוש ״אהבה״ מציג 13 בשורה הראשונה לפני תשובת השרת, ולחיצה פותחת את המחשבון. |
-| LN-search-04 | מה גולשים חיפשו | בקוד החי | 20 | אורח אינו רואה טקסט שמישהו הקליד בחיפוש. |
-| LN-data-01 | מספר עם חיים: פתיחות וחישובים | קיים וחלש יותר | 20 | במסך הראשון נראים עד 4 מספרים שנפתחו לאחרונה כקישורים; אין הודעת היעדר לצד נתונים. |
-| LN-data-02 | ציר זמן של הגילוי | בקוד החי | 11 | לחיצה על הציר מגיעה לרשימה המלאה. |
-| LN-data-03 | מבנה מתמטי של המספר | בקוד החי | 11 | מספר ראשוני מציג את שכניו. |
-| LN-data-04 | מונה עם שלט ״אזור בבנייה״ | לא חוזר | `d7eebee8` | אין שלט בנייה במקום נתון. |
-| LN-data-05 | ספירת ביקורים: כפילות שתוקנה ב־13.11 | בקוד החי | 20 | דוח לפני ואחרי מציין את התאריך ואת המנגנון, ואינו מציג את ביטול הכפילות כירידה בשימוש. |
-| LN-other-01 | חלון הערה שנפתח מעצמו | לא חוזר | `38960022` | אף דף מספר אינו נפתח עם חלון מעליו. |
-| LN-other-02 | אותה פעולה בכמה מקומות | בקוד החי | 16 | בדף המספר יש כפתור שמירה אחד וכפתור שיתוף אחד לכל בחירה. |
-| LN-other-03 | קופסאות בתוך מקופלים | לא חוזר | `Design V2 §14.17` | אין מקופל בתוך מקופל בדף המספר. |
-| LN-other-04 | שלוש שכבות: טעימה, גלה עוד, מחקר | קיים וחלש יותר | 8 | בנייד, בשני מסכים ראשונים: מספר, משפט, מילים שוות, הצלבה אחת ומספר קשור. |
-| LR-home-01 | חיפוש גדול בפתיחת הבית | בקוד החי | 17 | השדה נשאר במקום שנקבע בבית. סמל החיפוש שבראש פותח שדה כתיבה בלחיצה אחת, ומילה ואישור פותחים את המספר שלה. |
-| LR-home-02 | מהארכיון, לפני N שנים | נעלם | 19 | ביום שיש לו אירוע בארכיון מופיעה בבית שורה אחת עם השנה וקישור לפוסט. ביום בלי אירוע לא מוצג דבר. |
-| LR-home-03 | מה נוסף מאז הביקור האחרון | בקוד החי | 8 | בביקור שני אחרי פרסום חדש מוצגים מספר החידושים, הפוסט החדש וקישור להמשך מהמקום האחרון. |
-| LR-home-04 | המספרים החמים | בקוד החי | 8 | בבית מוצגת לפחות מגמה אחת שלחיצה עליה פותחת דף מספר, ובלי מונה אנשים. |
-| LR-home-05 | גימטריות אחרונות שנוספו | בקוד החי | 19 | ביטוי חדש שפורסם מופיע בשורה, ולחיצה עליו פותחת את דף המספר שלו. |
-| LR-home-06 | שורת הכתבים | נעלם | 19 | מהבית מגיעים לדף של כותב בלחיצה אחת. |
-| LR-home-07 | סרטוני האתר בבית | קיים וחלש יותר | 19 | בבית יש כניסה אחת לסרטוני פוסטים, וקובץ וידאו אינו יורד לפני לחיצה. |
-| LR-home-08 | המציאות בבית | בקוד החי | 19 | בבית נטענות תמונות מהזרם, לחיצה פותחת צפייה וסגירה מחזירה לאותו מקום. |
-| LR-home-09 | רצועת צפנים בבית | נעלם | 13 | בבית מופיע צופן שפורסם, ולחיצה פותחת את המטריצה בלי כניסה לחשבון. |
-| LR-home-10 | התכנסויות חיות בבית | קיים וחלש יותר | 19 | התכנסות חדשה מופיעה בזרם הגילויים ומובילה אליה בעולם. |
-| LR-home-11 | טעימות אצורות מהמחקר | בקוד החי | 19 | בגלילה ראשונה בנייד מוצג גילוי אחד עם שאלה וכפתור המשך. |
-| LR-home-12 | העץ האחד בבית | קיים וחלש יותר | 19 | מהבית מגיעים לעץ בשתי לחיצות לכל היותר. |
-| LR-daily-01 | המספר של היום | נעלם | 19 | בשני ימים שונים מוצג מספר אחר עם תאריך עברי, ולחיצה מגיעה לדף המספר. לכל הגולשים אותו מספר באותו יום. |
-| LR-daily-02 | מילה של היום | בקוד החי | 11 | לחיצה על המילה ממלאת את השדה ומחשבת. |
-| LR-daily-03 | דף בית שמתרענן מעצמו | בקוד החי | 18 | פרסום חדש מסומן ב"עכשיו" בלי טעינה מלאה ובלי קפיצת פריסה. |
-| LR-calculator-01 | חישוב שם מיידי בלי הרשמה | בקוד החי | 11 | אורח מקליד שם ורואה ערך בלי לחיצה ובלי כניסה. |
-| LR-calculator-02 | השם שלך מחובר לסוד | נעלם | 11 | שם שערכו באחת השיטות שווה למספר ליבה מציג שורה אחת עם השיטה, המספר וקישור. שם אחר אינו מציג אותה. |
-| LR-calculator-03 | תגלית מפתיעה עם שיתוף | קיים וחלש יותר | 11 | בכרטיס של שם עם כמה התאמות מוצגת התאמה אחת מסומנת כמפתיעה, ואפשר לשתף אותה. |
-| LR-calculator-04 | שמירה ממחשבון הקהילה | קיים ונעול | 8 | חבר מחובר ואורח רואים שמירה אחרי חישוב שם. אצל אורח מופיע "נשמר במכשיר", אצל חבר הפריט מופיע בשמורים אחרי רענון. |
-| LR-calculator-05 | גוף, נשמה ונסתר | קיים וחלש יותר | 11 | לחיצה על שם שיטה פותחת משפט אחד בלי לעזוב את התוצאה. |
-| LR-calculator-06 | התאמה בין שני שמות | בקוד החי | 11 | שני שמות מציגים את השיטות שנפגשות וכרטיס משותף לשיתוף. |
-| LR-calculator-07 | שמות לתינוק | קיים וחלש יותר | 15 | ליד כל שם יש שיתוף עם הערך שלו. הקישור אינו כולל תאריך או שם משפחה. |
-| LR-calculator-08 | התאריך העברי שלי | קיים וחלש יותר | 15 | אחרי המרת תאריך מופיע שיתוף צמוד לתוצאה. |
-| LR-calculator-09 | מה גולשים חישבו | בקוד החי | 11 | השורה מציגה עד שמונה מילים, ואין בה שם שרק אדם אחד חישב. |
-| LR-calculator-10 | קריאת שם בבינה מלאכותית | בקוד החי | 11 | אורח לוחץ על קריאה אחת ומקבל טקסט לצד הערכים שהמנוע חישב. |
-| LR-calculator-11 | המשך עומק לשם | בקוד החי | 12 | אחרי תוצאת שם לחיצה אחת פותחת את דף המספר כשהשם מסומן, וחזרה מחזירה לאותה תוצאה. |
-| LR-calculator-12 | הגעה מקישור שיתוף | בקוד החי | 12 | קישור משותף מציג את התוצאה, שדה ריק לשם וכפתור חישוב. |
-| LR-calculator-13 | מחשבון מכל מקום | בקוד החי | 6 | בכל עמוד לחיצה אחת פותחת שדה חישוב, וסגירה מחזירה לאותה גלילה. |
-| LR-calculator-14 | המחשבון המקצועי פתוח | בקוד החי | 11 | אורח פותח את המחשבון, מחשב בכל השיטות ומעתיק קישור בלי כניסה. |
-| LR-community-01 | דיון בתוך דף הצופן | קיים ונעול | 18 | חבר כותב תגובה בדף צופן, היא מופיעה שם ובקהילה עם קישור לאותו צופן, גם אחרי רענון. |
-| LR-community-02 | כתיבה בגוף דף המספר והביטוי | קיים וחלש יותר | 18 | בגוף דף המספר נראה שדה "מה מתגלה כאן?". אורח כותב, נרשם והתוכן שכתב מתפרסם בלי הקלדה חוזרת. |
-| LR-community-03 | כתיבת אורח | קיים וחלש יותר | 18 | אורח כותב תגובה מתחת לפוסט, נרשם, וההודעה שכתב מתפרסמת בלי להקליד שוב. |
-| LR-community-04 | לייקים על הודעות ותרומות | קיים וחלש יותר | 18 | לחיצת לב על תרומת מחקר נשמרת, והמספר נשאר אחרי רענון. |
-| LR-community-05 | שליחת רמז לבדיקה | קיים ונעול | 18 | מהקהילה, מהגלריה ומהבית נפתח אותו טופס. שליחה מחזירה "התקבל לבדיקה", והרמז אינו מתפרסם לבדו. |
-| LR-community-06 | מצאתי קשר | בקוד החי | 18 | חבר בוחר "קשר", מציין את הצד השני, והקשר מופיע בדיון עם קישור. |
-| LR-community-07 | מחשבון בתוך התגובה | קיים וחלש יותר | 18 | מהצ׳אט פותחים מחשבון, בוחרים תוצאה, והיא נכנסת להודעה בלי לאבד טקסט. |
-| LR-community-08 | תמונה בתגובה | קיים וחלש יותר | 18 | חבר מצרף תמונה בדף מספר והיא מוצגת אחרי רענון. |
-| LR-community-09 | צ׳אט הקהילה | בקוד החי | 18 | חבר כותב, אחר עונה, ושניהם רואים את השרשור אחרי רענון. הארכיון הישן ניתן לחיפוש. |
-| LR-community-10 | תגובות מתחת לפוסט | קיים וחלש יותר | 18 | אורח מתחיל לכתוב מתחת לפוסט לפני שהוא נשאל על חשבון, והטיוטה נשמרת אחרי הכניסה. |
-| LR-community-11 | הודעה לכותב וקבוצת הכותב | קיים ונעול | 18 | חבר שולח הודעה מדף כותב, והיא מופיעה בהודעות הפרטיות של שניהם. |
-| LR-community-12 | דף חוקר | בקוד החי | 19 | בדף כותב אפשר לסנן לפי סוג תוכן, לחפש ולפתוח פריט, וחזרה שומרת מקום. |
-| LR-community-13 | דיון בדף חוקר | קיים וחלש יותר | 18 | מדף הכותב נפתחת בקהילה טיוטה שמזכירה את הכותב. |
-| LR-community-14 | מדריך החוקרים | קיים וחלש יותר | 19 | כותב שהצטרף בחודש האחרון מופיע בשורה נפרדת בראש הרשימה. |
-| LR-community-15 | זרם פעילות קהילה | עתידי | 18 | היכל הפעילות מציג תנועה מצטברת בלי זיהוי אנשים. |
-| LR-community-16 | מרכז תגובות הקהילה | עתידי | 18 | הכתובת הישנה מגיעה לקהילה ולא לשגיאה. |
-| LR-community-17 | פורום ואתגרים בפורום | עתידי | 18 | כתובת הפורום מגיעה לצ׳אט. |
-| LR-follow-01 | מעקב אחרי קטגוריה בראש הדף | קיים וחלש יותר | 18 | בדף קטגוריה לחיצה אחת מפעילה מעקב, והוא מופיע במרכז המעקבים אחרי רענון. |
-| LR-follow-02 | מעקב אחרי צפנים חדשים | קיים וחלש יותר | 18 | בספריית הצפנים אורח מפעיל מעקב בלחיצה אחת, ובביקור הבא רואה את הסימון. |
-| LR-follow-03 | מעקב אחרי כותב | בקוד החי | 18 | אורח עוקב אחרי כותב, והמעקב נשמר אחרי רענון. |
-| LR-follow-04 | מעקב אחרי אור הגאולה | קיים וחלש יותר | 18 | בעמוד אור הגאולה אורח עוקב בלחיצה אחת. |
-| LR-follow-05 | מעקב אחרי זרם המציאות | בקוד החי | 18 | אורח עוקב אחרי הזרם מהגלריה, והסימון נשמר. |
-| LR-follow-06 | מעקב אחרי סדרה | בקוד החי | 18 | פעמון בסדרה נשמר, ופוסט חדש בסדרה מסומן בביקור הבא. |
-| LR-follow-07 | ממעקב אורח לחשבון | קיים וחלש יותר | 18 | אחרי מעקב ראשון של אורח מוצגת הצעה אחת לשמור אותו בחשבון, ואחרי כניסה המעקב נמצא שם. |
-| LR-follow-08 | התראות למכשיר | קיים ונעול | 18 | חבר מפעיל התראות, מתפרסם פוסט במעקב שלו, ומתקבלת התראה אחת שפותחת אותו. |
-| LR-follow-09 | פעמון התראות בראש הדף | בקוד החי | 18 | תגובה חדשה מדליקה סימון, ולחיצה פותחת אותה ישירות. |
-| LR-follow-10 | רשימת המעקבים שלי | בקוד החי | 18 | ביטול מעקב במרכז מסיר את הסימון גם בדף המקור. |
-| LR-save-01 | הוסף למחקר לכולם | קיים וחלש יותר | 8 | אורח מוסיף שני ממצאים למחקר בלי כניסה, רואה אותם ברשימה, ואז מוצעת פעם אחת שמירה בחשבון. |
-| LR-save-02 | שמירה בלב לאורח | בקוד החי | 8 | אורח שומר שני פריטים, מקבל הצעה אחת, ואחרי הרשמה שניהם בשמורים. |
-| LR-save-03 | תיק מחקר מתמשך | קיים וחלש יותר | 12 | אחרי שלושה פריטים מוצעת פעם אחת יצירת תיק, והתיק נפתח ובו שלושתם. |
-| LR-save-04 | נעיצה | קיים וחלש יותר | 8 | פריט נעוץ מופיע בראש הרשימה בעמוד אחר, גם אצל אורח באותו מכשיר. |
-| LR-save-05 | ייצוא המחקר | נעלם | 12 | מאוסף אפשר להעתיק את כל הפריטים כטקסט עם קישור לכל אחד. |
-| LR-save-06 | מה הקהילה חוקרת | בקוד החי | 20 | מ"חם עכשיו" עוברים לדף המספר בלחיצה. |
-| LR-share-01 | הזמנת חברים בקישור אישי | נעלם | 15 | פתיחת קישור הזמנה, מעבר בין דפים והרשמה רושמים את הממליץ פעם אחת. הזמנה עצמית אינה נספרת. |
-| LR-share-02 | לשונית שיתוף צפה | לא חוזר | `Design V2 §14.17` | מכל עמוד אפשר לשתף בשתי לחיצות, ואין לשונית צפה. |
-| LR-share-03 | תמונה לסטורי | נעלם | 15 | ממסך תוצאה שומרים תמונה ביחס 9:16 עם השם והמספר, בנייד ובמחשב. |
-| LR-share-04 | שיתוף בוואטסאפ מהתוצאה | בקוד החי | 15 | מתוצאת שם נפתח וואטסאפ עם נוסח, מספר וקישור שמשחזר את התוצאה. |
-| LR-share-05 | שיתוף בסוף פוסט | בקוד החי | 15 | בסוף פוסט מופיע שיתוף אחד, והקישור פותח את אותו פוסט. |
-| LR-share-06 | מונה שיתופים קהילתי | נעלם | 15 | אין מספר שיתופים בלי מקור מדוד. אם יוחזר, הוא נספר במדד השיתוף הקיים. |
-| LR-signup-01 | עמוד הצטרפות עם שלושה שערים | קיים וחלש יותר | 8 | פתיחת הכתובת הישנה מציגה בחירה בין וואטסאפ למייל וקישור להרשמה. |
-| LR-signup-02 | ברוכים הבאים אחרי הרשמה | קיים וחלש יותר | 8 | חשבון חדש רואה באזור האישי פעולה אחת ברורה, והיא משתנה אחרי השמירה הראשונה. |
-| LR-signup-03 | הזמנה במייל אחרי קריאה | לא חוזר | `38960022` | אין חלון קופץ בקריאת פוסט. ההצטרפות זמינה בלחיצה. |
-| LR-signup-04 | כפתור כניסה והרשמה חינם | בקוד החי | 8 | אורח רואה "התחברות" בראש הדף, וההצעה אחרי שמירה אומרת שההרשמה חינם. |
-| LR-signup-05 | קבלת עדכונים בלי חשבון | בקוד החי | 8 | אורח בוחר ערוץ ומקבל אישור על המסך. |
-| LR-cube-01 | קוביית ההפתעה | בקוד החי | 6 | שתי לחיצות ברצף אינן מביאות לאותו מספר, וחזרה מחזירה ליעד הקודם. |
-| LR-cube-02 | הפתיעו אותי בעמודי הכניסה | קיים וחלש יותר | 6 | ליד שדה ריק בבית ובהתחלה מופיע "הפתיעו אותי" ופותח דף מספר. |
-| LR-frame-01 | הודעה על גרסה חדשה | בקוד החי | 5 | לשונית פתוחה מגרסה קודמת ממשיכה לעבוד או נטענת מחדש פעם אחת. |
-| LR-frame-02 | התקנת האתר כאפליקציה | בקוד החי | 8 | במכשיר נתמך מופיעה הצעה אחת, ודחייה נזכרת. |
-| LR-frame-03 | דיווח על תקלה | בקוד החי | 18 | דיווח מכל עמוד כולל את הכתובת ומחזיר אישור. |
-| LR-frame-04 | מצב בהיר וכהה | בקוד החי | 16 | החלפת תאורה נשמרת בין דפים ובביקור הבא. |
-| LR-live-01 | העדכונים החיים | קיים וחלש יותר | 18 | משתמש מצמיד את "עכשיו" במחשב, והבחירה נשמרת. |
-| LR-live-02 | טיקר בראש האתר | בקוד החי | 18 | הטיקר נעצר בריחוף ובפוקוס, ולחיצה פותחת את הגילוי. |
-| LR-live-03 | מי חוקר עכשיו | קיים וחלש יותר | 20 | מהמגמה בבית מגיעים להיכל הפעילות בלחיצה. |
-| LR-stream-01 | נגן סרטונים רציף | בקוד החי | 19 | סיום סרטון מציע את הבא, וחזרה מחזירה לשורה. |
-| LR-stream-02 | מרכז השידורים | קיים וחלש יותר | 18 | בעמוד השידורים מסננים לפי מקור ורואים מה נוסף מאז הביקור. |
-| LR-stream-03 | זרם המציאות | בקוד החי | 19 | אורח מסנן את הזרם ופותח תמונה בלי כניסה. |
-| LR-stream-04 | מה חדש באתר | קיים וחלש יותר | 18 | הכתובת הישנה פותחת רשימת עדכוני אתר לפי תאריך. |
-| LR-gallery-01 | גלריה פתוחה | בקוד החי | 19 | אורח פותח גלריה, מסנן ומשתף תמונה. |
-| LR-gallery-02 | ארכיון חזותי עם מספרים בוערים | בקוד החי | 19 | אורח מסנן לפי מספר ומקבל רק תמונות שלו, וחזרה שומרת את הסינון. |
-| LR-gallery-03 | מוזיאון מתחלף | בקוד החי | 19 | תמונה מובילה מוצגת עם כיתוב, והתנועה נעצרת בהפחתת תנועה. |
-| LR-numbers-01 | עץ המספרים | לא חוזר | `61d6d0df` | הכתובת הישנה מגיעה לשער המספר. |
-| LR-numbers-02 | שער המספר | קיים וחלש יותר | 11 | בשער המספר יש שדה, הפתעה ולפחות שלוש מילים להתחלה. |
-| LR-names-01 | מה השם שלך מסתיר? | קיים ונעול | 11 | פתיחת הכתובת הישנה מציגה מיד שדה לשם, בלי הודעת סגירה באמצע. |
-| LR-names-02 | מעבדת השם | קיים ונעול | G5 | בחדר השמות מקלידים שם ומקבלים ערכים, קריאה והמשך אחד לדף המספר. |
-| LR-languages-01 | קשרים בין שפות | קיים ונעול | 11 | גולש מקליד מילה לועזית ומקבל סוג קשר, מקור וערך. |
-| LR-languages-02 | חיפוש פסוקים לפי ערך | קיים וחלש יותר | 19 | הקלדת מספר מהכתובת הישנה מגיעה לחלק הפסוקים בדף המספר, עם ספר, פרק ופסוק. |
-| LR-languages-03 | הצלבת שיטות | עתידי | 11 | לביטוי אחד מוצגים ביטויים ששווים לו ביותר משיטה אחת. |
-| LR-3d-01 | חדרים וגלקסיה בתלת ממד | לא חוזר | `d7eebee8` | הבמה המרחבית במחשבון מציגה את אותו חישוב כמו התצוגה השטוחה. |
-| LR-3d-02 | גימטריה מרחבית | לא חוזר | `d7eebee8` | הכתובת הישנה מובילה למחשבון, והבמה נפתחת משם. |
-| LR-streaks-01 | בונוס כניסה יומי ורצף | קיים ונעול | G5 | חבר שנכנס בשני ימים רצופים רואה באזור האישי רצף 2. אם המנגנון סגור, הרצף אינו מוצג. |
-| LR-streaks-02 | מפת חום קלנדרית | לא חוזר | `d7eebee8` | לא היה חי בלגאסי. לא נדרש. |
-| LR-streaks-03 | אתגרי צופן פתוחים | עתידי | 18 | לא מוצג אתגר באתר עד החלטה חדשה. |
-| LR-profile-01 | הצעד הבא שלך | קיים וחלש יותר | 8 | חשבון ריק מקבל "שמרו גילוי ראשון" עם מעבר למחשבון. אחרי שמירה הפעולה משתנה. |
-| LR-profile-02 | דרגת חוקר והתקדמות | קיים וחלש יותר | 8 | חבר רואה את הדרגה, את הקריטריון הבא ומה חסר, ובלי דירוג מול אנשים אחרים. |
-| LR-profile-03 | פעילות אחרונה | קיים וחלש יותר | 8 | אחרי קריאת שלושה דפים האזור האישי מציג אותם לפי סדר. במחקר פרטי הרשימה ריקה. |
-| LR-profile-04 | הודעות ותגובות אליי | בקוד החי | 8 | תגובה להודעה מופיעה ב"תגובות אליי" עם קישור לשרשור. |
-| LR-profile-05 | הדף הציבורי שלי ועורך | בקוד החי | 8 | חבר יוצר דף, עורך אותו ורואה את השינוי בדף הציבורי. |
-| LR-search-01 | חיפוש כללי | בקוד החי | 17 | שאילתה אחת מחזירה פוסטים, מספר, צפנים ואנשים בקבוצות. |
-| LR-search-02 | מלווה כניסה | קיים וחלש יותר | 17 | בעמוד ההתחלה בוחרים אחד משלושה מסלולים או מקלידים, ומגיעים ליעד בצעד אחד. |
-| LR-credits-01 | פירוט קרדיטים ואיך צוברים | קיים וחלש יותר | G5 | חבר רואה יתרה, חמש תנועות אחרונות ורשימת פעולות מזכות. |
-| LR-credits-02 | רכישת קרדיטים | קיים ונעול | G5 | הכתובת מציגה הודעה ברורה בלי חיוב. |
-| LR-other-01 | צפייה בצופן ומטריצה | בקוד החי | 13 | אורח פותח צופן ורואה מטריצה. לחיצה על חיפוש חדש מציעה הרשמה וחוזרת לאותו חיפוש. |
-| LR-other-02 | מה זה גימטריה | קיים וחלש יותר | 8 | מבקר חדש רואה בבית משפט אחד שמסביר גימטריה וקישור להמשך. |
-| LR-other-03 | כלי השוואה ונוטריקון | קיים וחלש יותר | 11 | בהיכל אפשר לפתוח ביטוי לראשי ולסופי תיבות ולהמשיך למחשבון. |
-| LR-other-04 | חיבור המכשיר לחשבון בכניסה | קיים ונעול | 20 | בסביבת בדיקה: אורח שומר, נרשם, והמעבר נספר פעם אחת. במחקר פרטי לא נרשם קישור. |
+| מזהה | יכולת | מצב | חבילה | מה סוגר | נשען על |
+|---|---|---|---|---|---|
+| LN-window-01 | מספר בטקסט נפתח בנגיעה אחת | קיים וחלש יותר | 19 | בשלושה פוסטים ותיקים: כל מספר עצמאי שיש לו דף ציבורי לחיץ במקלדת ובמגע ופותח את החלונית; תאריך או מספר פסוק אינם לחיצים. | `src/components/research/ResearchNumbers2029.jsx` |
+| LN-window-02 | החלונית נשארת פתוחה כשעוברים דף | נעלם | 12 | במחשב: פותחים 358 בפוסט, לוחצים על פוסט קשור מתוך החלונית, והפוסט החדש נפתח כשהחלונית עדיין על 358. בנייד: אחרי המעבר יש לחיצה אחת חזרה אל 358. | – |
+| LN-window-03 | הדף מאחורי החלונית נשאר חי | נעלם | 16 | ברוחב 1440: כשהחלונית פתוחה, גלילה ובחירת טקסט בפוסט עובדות, ולחיצה על מספר שני בדף מחליפה את תוכן החלונית בלי לסגור אותה. | – |
+| LN-window-04 | הקלדה חיה בתוך חלונית המספר | קיים וחלש יותר | 11 | הקלדת ״משיח״ בשדה שבחלונית מציגה 358 לפני לחיצה כלשהי, גם ברשת איטית. | `src/components/number2029/NumberDrawer2029.jsx` |
+| LN-window-05 | מילים שוות כשבבים בתוך החלונית | קיים וחלש יותר | 12 | פותחים מספר מפוסט: תוך שנייה מהתוצאה נראות עד 6 מילים שוות, ולחיצה על אחת מחליפה את החישוב במקום. | `src/components/number2029/NumberDrawer2029.jsx` |
+| LN-window-06 | גלריות של המספר בתוך החלונית | נעלם | 19 | בחלונית של מספר שיש לו מדיה ציבורית נראות עד 3 תמונות קטנות עם קרדיט, ולחיצה מגדילה בלי לעזוב את הדף. מספר בלי מדיה אינו מציג מקום ריק. | – |
+| LN-window-07 | פוסטים של המספר, עם סימון במקום המדויק | נעלם | 19 | מחלונית של 1820 פותחים פוסט בלחיצה אחת, והדף נפתח על היחידה שבה המספר מופיע ומסומן. | – |
+| LN-window-08 | נושאים ותובנות של המספר בחלונית | קיים וחלש יותר | 19 | חלונית של מספר עם עוגן מאומת מציגה משפט אחד על משמעותו לפני הנושאים. | `src/components/number2029/NumberDrawer2029.jsx` |
+| LN-window-09 | מצב פתיחה ריק שמציע לאן ללכת | קיים וחלש יותר | 8 | פתיחת החלונית בלי מספר מציגה לפחות 6 מספרים לחיצים שנפתחים בתוכה. | `src/components/number2029/NumberDrawer2029.jsx` |
+| LN-window-10 | חוטים מהחלונית אל המספר בדף | נעלם | 16 | ברוחב 1440: פתיחת מספר מפוסט מסמנת את כל מופעיו בדף, והסימון יורד בסגירה. עם הפחתת תנועה: סימון קבוע בלי פעימה. | – |
+| LN-window-11 | חוטים בתוך החלונית בין המספר לפריטיו | בקוד החי | 12 | אין לולאת ציור קבועה בחלונית; קרן אחת לכל הצלבה שנבחרה. | `src/components/number2029/FusionNumberStage2029.jsx` |
+| LN-window-12 | כפתור צף שפותח את החלונית מכל דף | בקוד החי | 6 | בכל דף ציבורי יש בדיוק כניסה קבועה אחת לגימטריה. | `src/components/experience2029/SystemFrame2029.jsx` |
+| LN-window-13 | סגירה, מקלדת וחזרה למקום | בקוד החי | 12 | סגירה מחזירה את המיקוד לפקד שפתח. | `src/components/number2029/NumberDrawer2029.jsx` |
+| LN-window-14 | פתיחה מיידית בלי המתנה להתחברות | קיים וחלש יותר | 7 | ברשת איטית, אורח שפותח חלונית מספר רואה מספר ושיטות לפני סיום בדיקת החשבון. | `src/components/number2029/NumberDrawer2029.jsx` |
+| LN-calculator-01 | תגובה בכל תו | בקוד החי | 11 | הקלדת אות שנייה מעדכנת אריחים לפני כל תשובת רשת. | `src/components/gematria2029/CalculatorDiamond2029.jsx` |
+| LN-calculator-02 | כל השיטות פרושות תמיד | קיים וחלש יותר | 11 | אחרי הקלדה הכפתור אומר כמה שיטות נוספות יש, ולחיצה אחת פותחת את כולן בלי קפיצה בדף. | `action:calculator.methods` |
+| LN-calculator-03 | ״נמצאו N״ על כל שיטה | נעלם | 11 | אחרי הקלדת ״אהבה״ מופיעה ליד כל שיטה כמות הביטויים השווים; השיטה עם הכי הרבה ניכרת; נשלחת בקשה אחת ולא אחת לכל שיטה; אין תזוזת פריסה. | – |
+| LN-calculator-04 | כוכב שמירה על כל תוצאה, גם לאורח | קיים ונעול | 8 | אורח מחשב מילה, שומר בלחיצה אחת, מרענן, והפריט נשאר ב״נשמר לאחרונה״. אחרי הפריט השני מופיעה הצעה שקטה אחת לפתוח חשבון. | `/gematria` |
+| LN-calculator-05 | המילים השוות מופיעות מעצמן | קיים וחלש יותר | 12 | הקלדת מילה בלי שום לחיצה מביאה עד 6 מילים שוות; לחיצה על מילה מחשבת אותה במקום. | `src/components/gematria2029/CalculatorEqualsPreview2029.jsx`, `action:calculator.equals` |
+| LN-calculator-06 | לחיצה על תוצאה פותחת את דף המספר | בקוד החי | 11 | לחיצה על המספר מגיעה לדף עם הביטוי והשיטה בכתובת. | `src/components/gematria2029/CalculatorDiamond2029.jsx` |
+| LN-calculator-07 | כפתור ״גלה הכל על N״ | לא חוזר | `5d4e2dde` | אין כפתור ״גלה הכל״, ובכל זאת בכל תוצאה נראה לפחות המשך אחד שאפשר ללחוץ עליו. | – |
+| LN-calculator-08 | קלט באנגלית עם תעתיק לעברית | קיים וחלש יותר | 11 | הקלדת David מציעה דוד בלחיצה אחת עם הסימון ״תעתיק״; מילה בלי תעתיק מאומת אומרת זאת. | `/gematria` |
+| LN-calculator-09 | פירוק בשיטת המפתח | נעלם | 11 | מי שפותח שיטה מתאימה רואה את הפירוק; אין קופסה נפרדת. | – |
+| LN-calculator-10 | ניתוח בינה מלאכותית במחשבון | קיים ונעול | 9 | אורח שלוחץ על ״ניתוח״ במחשבון מגיע בלחיצה אחת לניתוח פתוח בדף המספר ואינו פוגש כפתור כבוי. | `src/components/gematria2029/CalculatorAiAnalysis2029.jsx`, `action:calculator.raziel` |
+| LN-calculator-11 | השוואה וצירוף של שתי מילים | קיים וחלש יותר | 12 | אחרי שני חישובים מוצעת השוואה בלחיצה אחת, וכשיש ערך משותף הוא מודגש פעם אחת. | `src/components/gematria2029/CalculatorCompare2029.jsx`, `src/components/gematria2029/CalculatorDuo2029.jsx` |
+| LN-calculator-12 | טבלת אות אחר אות | בקוד החי | 11 | כל שיטה פתוחה מראה איך המספר נבנה. | `src/components/gematria2029/CalculatorDiamond2029.jsx` |
+| LN-calculator-13 | ערך השיטה באותיות | נעלם | 11 | פתיחת שיטה מציגה את הערך גם באותיות. | – |
+| LN-calculator-14 | כל חישוב נכתב לקיר הציבורי | בקוד החי | 11 | במצב פרטי חישוב אינו מופיע ב״חישבו לאחרונה״ ואינו נרשם בחיפושים. | `src/components/gematria2029/CalculatorPrivate337.jsx` |
+| LN-calculator-15 | רשימת החישובים האחרונים שלי | קיים וחלש יותר | 8 | חישוב שנוסף לפנקס נמצא שם גם אחרי רענון; במצב פרטי הוא אינו נשמר. | `src/components/gematria2029/CalculatorLedgerCard2029.jsx` |
+| LN-calculator-16 | מחשבון אחד לכל האתר | בקוד החי | 11 | לחיצה על ביטוי בפוסט, בנושא ובבית פותחת את אותו מחשבון. | `src/components/experience2029/RoyalMotion2029.jsx` |
+| LN-look-01 | מספר ענק במרכז עם הילה | בקוד החי | 16 | בנייד ובמחשב המספר הוא הדבר הראשון שנראה. | `src/components/number2029/FusionNumberStage2029.jsx` |
+| LN-look-02 | משפט פתיחה שמספר מה המספר הזה | קיים וחלש יותר | 19 | בדף 358, בלי גלילה ב־390 פיקסלים, נקרא משפט אחד על המספר ובו שני ביטויים לחיצים. מספר בלי עוגן אינו מציג משפט ריק. | `/number/:value` |
+| LN-look-03 | ״הידעת?״ | קיים וחלש יותר | 19 | מספר עם רמז מציג אותו בלי לפתוח מקופל. | `/number/:value` |
+| LN-look-04 | טבעת ״לב־דופק״ עם חמש דרגות | קיים וחלש יותר | 20 | ליד הדופק מופיעה דרגה במילה אחת, זהה לזו שמופיעה לאותו מספר בעולם. | `src/components/number2029/FusionNumberStage2029.jsx` |
+| LN-look-05 | באנר חותמות לדף 1820 | נעלם | 16 | בדף 1820 החותם מופיע כייצוג מוביל, נטען קרוב לגלילה, ולחיצה מגדילה. | – |
+| LN-look-06 | טבעת חתימות קבועות | קיים וחלש יותר | 16 | החתימות נכנסות בזו אחר זו פעם אחת; עם הפחתת תנועה הן מופיעות יחד. | `src/components/number2029/FusionNumberStage2029.jsx` |
+| LN-motion-01 | מלאי התנועות הישן | קיים וחלש יותר | 16 | בחירת ביטוי ברצועה מחליפה את המספר והאריחים במעבר של 0.2–0.4 שניות בלי קפיצת פריסה; עם הפחתת תנועה אין אנימציה. | `/number/:value` |
+| LN-motion-02 | חשיפה הדרגתית של שכבות | קיים וחלש יותר | 16 | גלילה בדף מציגה כל חלק פעם אחת בכניסה רכה; CLS נשאר 0.1 ומטה. | `/number/:value` |
+| LN-motion-03 | הקובייה מתגלגלת בכניסה ומושכת עין | נעלם | 6 | בביקור ראשון הקובייה מתגלגלת פעם אחת; בדף הבא ובביקור הבא לא; עם הפחתת תנועה לא זזה. | – |
+| LN-motion-04 | שער מלכותי בכניסה מחישוב | בקוד החי | 16 | הדף קריא מיד, והתנועה אינה חוסמת. | `src/components/experience2029/Awakening2029.jsx` |
+| LN-motion-05 | באנר של ביטוי מסומן בכסף | קיים וחלש יותר | 16 | מספר שיש לו ביטוי בדרגת כסף או זהב מציג חותם ליד הביטוי ברצועה. | `/number/:value` |
+| LN-community-01 | שיחה על המספר בתחתית הדף | קיים ונעול | 18 | אורח בדף מספר שיש בו תגובה ציבורית קורא אותה בלי להתחבר; לחיצה על כתיבה פותחת התחברות וחוזרת לאותו מקום; חבר מפרסם והתגובה נראית מיד ואחרי רענון. | `/number/:value`, `action:offer.participate` |
+| LN-community-02 | איפה עוד בקהילה דיברו על המספר | נעלם | 18 | תגובה ציבורית שמתייגת 358 בפוסט אחר מופיעה בדף 358 עם קישור למקומה; תגובה מוסתרת אינה מופיעה. | – |
+| LN-community-03 | ״N אנשים בודקים את המספר״ | נעלם | 20 | מספר מעל הסף מציג מילה אחת; מספר מתחתיו אינו מציג דבר; אין בשום מקום מספר אנשים. | – |
+| LN-community-04 | ״דווח רמז למספר״ בלחיצה | קיים ונעול | 18 | חבר שולח רמז עם תמונה בשתי לחיצות מהדף; אורח מתחבר וחוזר לטיוטה שלו. | `src/components/ReportHint.jsx` |
+| LN-community-05 | תגובת אורח בלי חשבון | מושהה | 18 | אורח קורא; לחיצה על כתיבה אינה מאבדת טקסט שהוקלד. ההחלטה ac32b5e3, שלפיה היכולת אינה חוזרת, אינה רשומה בתוכנית הראשית. נסגר כשההחלטה נרשמת שם, או בהחלטת שימור חדשה. | – |
+| LN-community-06 | הערה ומשמעות שנוספו למספר | קיים וחלש יותר | 18 | מספר שיש לו הערה פעילה מציג אותה עם תאריך ובלי ייחוס אישי. | `/number/:value` |
+| LN-follow-01 | מעקב אחרי מספר מתוך הדף | נעלם | 18 | אורח מסמן ״לעקוב אחרי 358״ בדף, מרענן, והסימון נשאר; בבית המספר מופיע תחת ״המעקבים שלך״; אין יותר פקד מעקב שנמחק ברענון. | – |
+| LN-follow-02 | קשירת המעקב לחשבון והתראה | מושהה | 18 | המעקב עובר לחשבון בכניסה (LR-follow-07). הודעה יוצאת דורשת הסכמה נפרדת, וממתינה לחזרת הדואר. | – |
+| LN-follow-03 | מה חדש במספרים שלי בביקור הבא | חלקי | 18 | מעקב שנוצר בדף המספר נשמר בחשבון ומופיע ב״המעקבים שלך״ בבית, גם במכשיר שני. | `src/components/experience2029/HomeSince.jsx` |
+| LN-save-01 | שמירה בלחיצה, גם לאורח | בקוד החי | 8 | אורח שומר, מרענן, והפריט שמור. | `src/components/userCenter/PersonalSaveButton2029.jsx` |
+| LN-save-02 | הוספה למחקר, גם לאורח | קיים ונעול | 8 | אורח לוחץ ״למחקר״, רואה שהפריט נשמר אצלו, מתחבר, והפריט נמצא במחקר בלי ללחוץ שוב. | `action:research.add` |
+| LN-save-03 | הצמדה | קיים ונעול | 7 | אורח אינו רואה כפתור שאינו פועל עבורו. | `action:research.pin` |
+| LN-save-04 | הצעת חשבון אחרי שני פריטים | בקוד החי | 8 | שני פריטים משני מקומות שונים באתר מביאים הצעה אחת בלבד. | `src/lib/research/softOffer2029.js` |
+| LN-save-05 | ״החוט המחבר״ בין הפריטים שאספתי | קיים וחלש יותר | 12 | אורח שומר שתי מילים עם ערך משותף, ומופיעה שורה אחת עם הערך וקישור; בלי ערך משותף אין הודעה. | `src/components/number2029/FusionNumberStage2029.jsx` |
+| LN-save-06 | המחקר שלי בלשונית צד | קיים ונעול | 10 | אורח ששמר מספר אחד רואה אותו בשורה דקה גם בדף המספר הבא, ולחיצה חוזרת אליו. | `action:saved.open`, `action:saved.all` |
+| LN-save-07 | המשך מהמקום שעצרת | בקוד החי | 8 | יציאה וחזרה מחזירות את אותה בחירה ואותו גובה. | `src/components/experience2029/HomeSince.jsx` |
+| LN-cube-01 | הקובייה: מספר מפתיע בלחיצה | בקוד החי | 6 | עשר לחיצות רצופות אינן מביאות את אותו יעד פעמיים ברצף. | `src/components/experience2029/RoyalShellBar2029.jsx`, `action:surprise.open` |
+| LN-cube-02 | הקובייה כשרשרת | בקוד החי | 6 | כל יעד ברשימה נפתח לדף עם חומר ציבורי. | `src/components/experience2029/royalContinuity2029.css`, `src/lib/surprise2029.js`, `action:surprise.open` |
+| LN-cube-03 | קובייה בתוך דף החיפוש של המספרים | קיים וחלש יותר | 6 | בדף /number לחיצה אחת מביאה מספר מתוך אותה רשימה. | `/number`, `action:surprise.open` |
+| LN-cube-04 | קוביית הגימטריה הישנה | לא חוזר | `d7eebee8` | אין רכיב קובייה נוסף. | – |
+| LN-guest-01 | מה אורח יכול לעשות | קיים וחלש יותר | 8 | אורח חדש עובר בדף מספר על כל הכפתורים: אף אחד אינו מאבד את מה שבחר, ולכל היותר אחד מבקש חשבון בכל ביקור. | `/number/:value` |
+| LN-guest-02 | חלונות שקופצים בבקשת הרשמה | לא חוזר | `38960022` | עשר דקות בדף מספר בלי פעולה: שום חלון אינו נפתח. | – |
+| LN-guest-03 | ניתוח בינה מלאכותית לאורח | בקוד החי | 9 | אורח מקבל ניתוח ראשון בלחיצה אחת ורואה התקדמות. | `src/components/number2029/NumberAiAnalysis2029.jsx` |
+| LN-transitions-01 | כמה צעדים עד הגילוי הבא | קיים וחלש יותר | 12 | נמדד בלחיצות: מפוסט לגילוי שני באותו מספר לכל היותר 2 לחיצות, ומדף מספר לכל היותר 1, בנייד ובמחשב. | `/number/:value` |
+| LN-transitions-02 | מילים שוות במסך הראשון | בקוד החי | 12 | בחירת ביטוי אינה טוענת דף מחדש, וחזרה משחזרת את הקודם. | `src/components/number2029/FusionNumberStage2029.jsx` |
+| LN-transitions-03 | מספרים קרובים | בקוד החי | 12 | במסך הראשון מוצע מספר קשור אחד עם סיבה. | `src/components/number2029/NumberLivingWorld2029.jsx` |
+| LN-transitions-04 | מה עכשיו? בסוף הדף | קיים ונעול | 10 | אורח שלוחץ על כל כפתור בסוף הדף מגיע לתוכן; ״רזיאל נעול״ אינו מופיע מתוך כפתורי ההמשך. | `/number/:value` |
+| LN-transitions-05 | הצלבה נסתרת בלחיצה אחת | קיים וחלש יותר | 12 | בחלק ההצלבות הצלבה אחת פתוחה עם הקרן שלה, ולחיצה על ״עוד אחת״ מחליפה אותה בלי טעינת דף. | `src/components/number2029/NumberCore2029.jsx` |
+| LN-transitions-06 | מד התכנסות של המספר | קיים וחלש יותר | 19 | אותו מספר מציג אותה דרגה בעולם ובדף המספר, ולחיצה על מפגש פותחת אותו. | `src/components/number2029/NumberLivingWorld2029.jsx` |
+| LN-transitions-07 | אוצרות גילוי: אותו ערך בשיטות שונות | בקוד החי | 12 | סינון לפי שיטה מציג רק את החיבורים שלה. | `src/components/number2029/FusionNumberStage2029.jsx` |
+| LN-transitions-08 | קפיצה מהירה לחלקים, עם כמות | קיים וחלש יותר | 12 | העדשות מציגות כמות; עדשה בלי חומר אינה מופיעה. | `/number/:value` |
+| LN-transitions-09 | צפנים של המספר בדף | קיים וחלש יותר | 13 | מספר שיש לו צופן ציבורי מציג אחד עם תמונה וקישור; לאחרים הדלת בלבד. | `/number/:value` |
+| LN-transitions-10 | תמונות המספר בדף | בקוד החי | 12 | מספר עם מדיה מציג תמונה אחת לפני הגלילה השנייה בנייד, בלי תזוזת פריסה. | `src/components/number2029/NumberLivingWorld2029.jsx` |
+| LN-transitions-11 | עץ משפחות ומפה תלת־ממדית | קיים וחלש יותר | 16 | אורח פותח מרחב תלת־ממדי של הביטוי מדף המספר בלחיצה אחת וחוזר לאותו מקום. | `src/pages/SpatialGematria2029Page.jsx`, `action:calculator.space` |
+| LN-transitions-12 | חזרה אחורה בלי לאבד את הדרך | בקוד החי | 12 | אחרי חמש בחירות אפשר לחזור צעד אחר צעד. | `src/components/number2029/FusionNumberStage2029.jsx` |
+| LN-transitions-13 | מבוי סתום בספרה בודדת | בקוד החי | 12 | דפי 1 עד 9 מציגים תוכן או הצעות המשך. | `src/pages/Number2029Page.jsx` |
+| LN-share-01 | כרטיס תמונה של המספר | קיים וחלש יותר | 15 | במחשב: פתיחת שיתוף במספר ולחיצה אחת מורידה תמונה עם המספר ושם האתר. | `action:share.image` |
+| LN-share-02 | תמונה של הצלבה | נעלם | 15 | שיתוף הצלבה מציג תמונה עם שני הביטויים, השיטה והערך, והקישור פותח את אותה הצלבה. | – |
+| LN-share-03 | שקיפות: מה בדיוק נשלח | בקוד החי | 15 | לפני שליחה רואים את הטקסט והתמונה המדויקים. | `src/components/experience2029/ResearchActions2029.jsx` |
+| LN-search-01 | ״הגוגל של המספרים״: ערך חי והשלמות | קיים וחלש יותר | 17 | ב־/number: הקלדת ״משי״ מציגה ערך חי והשלמות עם ערכים; Enter פותח את הדף; עובד במקלדת ובנייד. | `/number` |
+| LN-search-02 | דוגמאות ומספר חם בדף החיפוש | נעלם | 17 | בדף /number נראות לפחות 6 דלתות לחיצות לפני הקלדה. | – |
+| LN-search-03 | הערך מופיע בחיפוש שבראש האתר | קיים וחלש יותר | 17 | חיפוש ״אהבה״ מציג 13 בשורה הראשונה לפני תשובת השרת, ולחיצה פותחת את המחשבון. | `action:search.query` |
+| LN-search-04 | מה גולשים חיפשו | בקוד החי | 20 | אורח אינו רואה טקסט שמישהו הקליד בחיפוש. | `src/components/experience2029/SearchWall2029.jsx` |
+| LN-data-01 | מספר עם חיים: פתיחות וחישובים | קיים וחלש יותר | 20 | במסך הראשון נראים עד 4 מספרים שנפתחו לאחרונה כקישורים; אין הודעת היעדר לצד נתונים. | `src/components/number2029/NumberLivingWorld2029.jsx` |
+| LN-data-02 | ציר זמן של הגילוי | בקוד החי | 11 | לחיצה על הציר מגיעה לרשימה המלאה. | `src/components/number2029/NumberLivingWorld2029.jsx` |
+| LN-data-03 | מבנה מתמטי של המספר | בקוד החי | 11 | מספר ראשוני מציג את שכניו. | `src/components/number2029/NumberLivingWorld2029.jsx` |
+| LN-data-04 | מונה עם שלט ״אזור בבנייה״ | לא חוזר | `d7eebee8` | אין שלט בנייה במקום נתון. | – |
+| LN-data-05 | ספירת ביקורים: כפילות שתוקנה ב־13.11 | בקוד החי | 20 | דוח לפני ואחרי מציין את התאריך ואת המנגנון, ואינו מציג את ביטול הכפילות כירידה בשימוש. | `src/App2029.jsx` |
+| LN-other-01 | חלון הערה שנפתח מעצמו | לא חוזר | `38960022` | אף דף מספר אינו נפתח עם חלון מעליו. | – |
+| LN-other-02 | אותה פעולה בכמה מקומות | בקוד החי | 16 | בדף המספר יש כפתור שמירה אחד וכפתור שיתוף אחד לכל בחירה. | `src/components/experience2029/ResearchActions2029.jsx` |
+| LN-other-03 | קופסאות בתוך מקופלים | לא חוזר | `Design V2 §14.17` | אין מקופל בתוך מקופל בדף המספר. | – |
+| LN-other-04 | שלוש שכבות: טעימה, גלה עוד, מחקר | קיים וחלש יותר | 8 | בנייד, בשני מסכים ראשונים: מספר, משפט, מילים שוות, הצלבה אחת ומספר קשור. | `src/components/number2029/NumberCore2029.jsx` |
+| LR-home-01 | חיפוש גדול בפתיחת הבית | בקוד החי | 17 | השדה נשאר במקום שנקבע בבית. סמל החיפוש שבראש פותח שדה כתיבה בלחיצה אחת, ומילה ואישור פותחים את המספר שלה. | `action:search.open` |
+| LR-home-02 | מהארכיון, לפני N שנים | נעלם | 19 | ביום שיש לו אירוע בארכיון מופיעה בבית שורה אחת עם השנה וקישור לפוסט. ביום בלי אירוע לא מוצג דבר. | – |
+| LR-home-03 | מה נוסף מאז הביקור האחרון | בקוד החי | 8 | בביקור שני אחרי פרסום חדש מוצגים מספר החידושים, הפוסט החדש וקישור להמשך מהמקום האחרון. | `src/components/experience2029/HomeSince.jsx` |
+| LR-home-04 | המספרים החמים | בקוד החי | 8 | בבית מוצגת לפחות מגמה אחת שלחיצה עליה פותחת דף מספר, ובלי מונה אנשים. | `src/components/experience2029/HomeLiving2029.jsx` |
+| LR-home-05 | גימטריות אחרונות שנוספו | בקוד החי | 19 | ביטוי חדש שפורסם מופיע בשורה, ולחיצה עליו פותחת את דף המספר שלו. | `src/components/experience2029/HomeLiving2029.jsx` |
+| LR-home-06 | שורת הכתבים | נעלם | 19 | מהבית מגיעים לדף של כותב בלחיצה אחת. | – |
+| LR-home-07 | סרטוני האתר בבית | קיים וחלש יותר | 19 | בבית יש כניסה אחת לסרטוני פוסטים, וקובץ וידאו אינו יורד לפני לחיצה. | `/` |
+| LR-home-08 | המציאות בבית | בקוד החי | 19 | בבית נטענות תמונות מהזרם, לחיצה פותחת צפייה וסגירה מחזירה לאותו מקום. | `src/components/experience2029/HomeLiving2029.jsx` |
+| LR-home-09 | רצועת צפנים בבית | נעלם | 13 | בבית מופיע צופן שפורסם, ולחיצה פותחת את המטריצה בלי כניסה לחשבון. | – |
+| LR-home-10 | התכנסויות חיות בבית | קיים וחלש יותר | 19 | התכנסות חדשה מופיעה בזרם הגילויים ומובילה אליה בעולם. | `/` |
+| LR-home-11 | טעימות אצורות מהמחקר | בקוד החי | 19 | בגלילה ראשונה בנייד מוצג גילוי אחד עם שאלה וכפתור המשך. | `src/components/experience2029/HomeLiving2029.jsx` |
+| LR-home-12 | העץ האחד בבית | קיים וחלש יותר | 19 | מהבית מגיעים לעץ בשתי לחיצות לכל היותר. | `/` |
+| LR-daily-01 | המספר של היום | נעלם | 19 | בשני ימים שונים מוצג מספר אחר עם תאריך עברי, ולחיצה מגיעה לדף המספר. לכל הגולשים אותו מספר באותו יום. | – |
+| LR-daily-02 | מילה של היום | בקוד החי | 11 | לחיצה על המילה ממלאת את השדה ומחשבת. | `src/components/gematria2029/CalculatorWordsBar2029.jsx` |
+| LR-daily-03 | דף בית שמתרענן מעצמו | בקוד החי | 18 | פרסום חדש מסומן ב"עכשיו" בלי טעינה מלאה ובלי קפיצת פריסה. | `src/components/experience2029/useSystemFeed2029.js` |
+| LR-calculator-01 | חישוב שם מיידי בלי הרשמה | בקוד החי | 11 | אורח מקליד שם ורואה ערך בלי לחיצה ובלי כניסה. | `src/pages/CommunityCalculator2029Page.jsx` |
+| LR-calculator-02 | השם שלך מחובר לסוד | נעלם | 11 | שם שערכו באחת השיטות שווה למספר ליבה מציג שורה אחת עם השיטה, המספר וקישור. שם אחר אינו מציג אותה. | – |
+| LR-calculator-03 | תגלית מפתיעה עם שיתוף | קיים וחלש יותר | 11 | בכרטיס של שם עם כמה התאמות מוצגת התאמה אחת מסומנת כמפתיעה, ואפשר לשתף אותה. | `/community/calculator` |
+| LR-calculator-04 | שמירה ממחשבון הקהילה | קיים ונעול | 8 | חבר מחובר ואורח רואים שמירה אחרי חישוב שם. אצל אורח מופיע "נשמר במכשיר", אצל חבר הפריט מופיע בשמורים אחרי רענון. | `/community/calculator` |
+| LR-calculator-05 | גוף, נשמה ונסתר | קיים וחלש יותר | 11 | לחיצה על שם שיטה פותחת משפט אחד בלי לעזוב את התוצאה. | `/community/calculator` |
+| LR-calculator-06 | התאמה בין שני שמות | בקוד החי | 11 | שני שמות מציגים את השיטות שנפגשות וכרטיס משותף לשיתוף. | `src/pages/CommunityCalculator2029Page.jsx` |
+| LR-calculator-07 | שמות לתינוק | קיים וחלש יותר | 15 | ליד כל שם יש שיתוף עם הערך שלו. הקישור אינו כולל תאריך או שם משפחה. | `src/pages/CommunityCalculator2029Page.jsx` |
+| LR-calculator-08 | התאריך העברי שלי | קיים וחלש יותר | 15 | אחרי המרת תאריך מופיע שיתוף צמוד לתוצאה. | `src/pages/CommunityCalculator2029Page.jsx` |
+| LR-calculator-09 | מה גולשים חישבו | בקוד החי | 11 | השורה מציגה עד שמונה מילים, ואין בה שם שרק אדם אחד חישב. | `src/components/gematria2029/CalculatorWordsBar2029.jsx` |
+| LR-calculator-10 | קריאת שם בבינה מלאכותית | בקוד החי | 11 | אורח לוחץ על קריאה אחת ומקבל טקסט לצד הערכים שהמנוע חישב. | `src/pages/CommunityCalculator2029Page.jsx` |
+| LR-calculator-11 | המשך עומק לשם | בקוד החי | 12 | אחרי תוצאת שם לחיצה אחת פותחת את דף המספר כשהשם מסומן, וחזרה מחזירה לאותה תוצאה. | `src/components/gematria2029/CommunityEqualsCard2029.jsx` |
+| LR-calculator-12 | הגעה מקישור שיתוף | בקוד החי | 12 | קישור משותף מציג את התוצאה, שדה ריק לשם וכפתור חישוב. | `src/pages/Calculator2029Page.jsx` |
+| LR-calculator-13 | מחשבון מכל מקום | בקוד החי | 6 | בכל עמוד לחיצה אחת פותחת שדה חישוב, וסגירה מחזירה לאותה גלילה. | `src/components/experience2029/SystemFrame2029.jsx` |
+| LR-calculator-14 | המחשבון המקצועי פתוח | בקוד החי | 11 | אורח פותח את המחשבון, מחשב בכל השיטות ומעתיק קישור בלי כניסה. | `src/App2029.jsx` |
+| LR-community-01 | דיון בתוך דף הצופן | קיים ונעול | 18 | חבר כותב תגובה בדף צופן, היא מופיעה שם ובקהילה עם קישור לאותו צופן, גם אחרי רענון. | `action:cipher.comment` |
+| LR-community-02 | כתיבה בגוף דף המספר והביטוי | קיים וחלש יותר | 18 | בגוף דף המספר נראה שדה "מה מתגלה כאן?". אורח כותב, נרשם והתוכן שכתב מתפרסם בלי הקלדה חוזרת. | `/number/:value`, `action:offer.participate` |
+| LR-community-03 | כתיבת אורח | קיים וחלש יותר | 18 | אורח כותב תגובה מתחת לפוסט, נרשם, וההודעה שכתב מתפרסמת בלי להקליד שוב. | `src/components/experience2029/PostComments2029.jsx` |
+| LR-community-04 | לייקים על הודעות ותרומות | קיים וחלש יותר | 18 | לחיצת לב על תרומת מחקר נשמרת, והמספר נשאר אחרי רענון. | `/community/chat` |
+| LR-community-05 | שליחת רמז לבדיקה | קיים ונעול | 18 | מהקהילה, מהגלריה ומהבית נפתח אותו טופס. שליחה מחזירה "התקבל לבדיקה", והרמז אינו מתפרסם לבדו. | `src/components/ReportHint.jsx` |
+| LR-community-06 | מצאתי קשר | לא חוזר | `318a6129` | לא חוזר. ״מצאתי קשר״ יצא מרשימת השימור. | – |
+| LR-community-07 | מחשבון בתוך התגובה | קיים וחלש יותר | 18 | מהצ׳אט פותחים מחשבון, בוחרים תוצאה, והיא נכנסת להודעה בלי לאבד טקסט. | `/community/chat` |
+| LR-community-08 | תמונה בתגובה | קיים וחלש יותר | 18 | חבר מצרף תמונה בדף מספר והיא מוצגת אחרי רענון. | `action:talk.attach` |
+| LR-community-09 | צ׳אט הקהילה | בקוד החי | 18 | חבר כותב, אחר עונה, ושניהם רואים את השרשור אחרי רענון. הארכיון הישן ניתן לחיפוש. | `src/components/community2029/CommunityLive2029.jsx` |
+| LR-community-10 | תגובות מתחת לפוסט | קיים וחלש יותר | 18 | אורח מתחיל לכתוב מתחת לפוסט לפני שהוא נשאל על חשבון, והטיוטה נשמרת אחרי הכניסה. | `src/components/experience2029/PostComments2029.jsx`, `action:comments.post` |
+| LR-community-11 | הודעה לכותב וקבוצת הכותב | קיים ונעול | 18 | חבר שולח הודעה מדף כותב, והיא מופיעה בהודעות הפרטיות של שניהם. | `src/features/personalPanels/MessagesHub.jsx` |
+| LR-community-12 | דף חוקר | בקוד החי | 19 | בדף כותב אפשר לסנן לפי סוג תוכן, לחפש ולפתוח פריט, וחזרה שומרת מקום. | `src/pages/PublicContributor2029Page.jsx` |
+| LR-community-13 | דיון בדף חוקר | קיים וחלש יותר | 18 | מדף הכותב נפתחת בקהילה טיוטה שמזכירה את הכותב. | `/researcher/:slug` |
+| LR-community-14 | מדריך החוקרים | קיים וחלש יותר | 19 | כותב שהצטרף בחודש האחרון מופיע בשורה נפרדת בראש הרשימה. | `/community/researchers`, `action:people.search` |
+| LR-community-15 | זרם פעילות קהילה | עתידי | 18 | היכל הפעילות מציג תנועה מצטברת בלי זיהוי אנשים. | – |
+| LR-community-16 | מרכז תגובות הקהילה | עתידי | 18 | הכתובת הישנה מגיעה לקהילה ולא לשגיאה. | – |
+| LR-community-17 | פורום ואתגרים בפורום | עתידי | 18 | כתובת הפורום מגיעה לצ׳אט. | – |
+| LR-community-18 | סימון ״תשובה״ של הפורום הישן, פעולת מנהל | לא חוזר | `318a6129` | לא חוזר. | – |
+| LR-community-19 | סימון תגובה נבחרת, פעולת מנהל | מושהה | 18 | ממתין להכרעה. אינו מוחזר ואינו נמחק, והפונקציה נשארת במקומה. | `src/lib/contributions.js` |
+| LR-follow-01 | מעקב אחרי קטגוריה בראש הדף | קיים וחלש יותר | 18 | בדף קטגוריה לחיצה אחת מפעילה מעקב, והוא מופיע במרכז המעקבים אחרי רענון. | `/category/:slug` |
+| LR-follow-02 | מעקב אחרי צפנים חדשים | קיים וחלש יותר | 18 | בספריית הצפנים אורח מפעיל מעקב בלחיצה אחת, ובביקור הבא רואה את הסימון. | `/codes` |
+| LR-follow-03 | מעקב אחרי כותב | בקוד החי | 18 | אורח עוקב אחרי כותב, והמעקב נשמר אחרי רענון. | `src/components/contributor2029/ContributorActionsController2029.jsx` |
+| LR-follow-04 | מעקב אחרי אור הגאולה | קיים וחלש יותר | 18 | בעמוד אור הגאולה אורח עוקב בלחיצה אחת. | `/or-geula` |
+| LR-follow-05 | מעקב אחרי זרם המציאות | בקוד החי | 18 | אורח עוקב אחרי הזרם מהגלריה, והסימון נשמר. | `src/components/research/RealityStreamFollow2029.jsx` |
+| LR-follow-06 | מעקב אחרי סדרה | בקוד החי | 18 | פעמון בסדרה נשמר, ופוסט חדש בסדרה מסומן בביקור הבא. | `src/components/experience2029/SeriesBell2029.jsx` |
+| LR-follow-07 | ממעקב אורח לחשבון | קיים וחלש יותר | 18 | אחרי מעקב ראשון של אורח מוצגת הצעה אחת לשמור אותו בחשבון, ואחרי כניסה המעקב נמצא שם. | `action:post.follow` |
+| LR-follow-08 | התראות למכשיר | קיים ונעול | 18 | חבר מפעיל התראות, מתפרסם פוסט במעקב שלו, ומתקבלת התראה אחת שפותחת אותו. | `src/lib/push.js` |
+| LR-follow-09 | פעמון התראות בראש הדף | בקוד החי | 18 | תגובה חדשה מדליקה סימון, ולחיצה פותחת אותה ישירות. | `src/components/experience2029/SystemFrame2029.jsx` |
+| LR-follow-10 | רשימת המעקבים שלי | בקוד החי | 18 | ביטול מעקב במרכז מסיר את הסימון גם בדף המקור. | `src/pages/WriterPersonal2029Page.jsx` |
+| LR-save-01 | הוסף למחקר לכולם | קיים וחלש יותר | 8 | אורח מוסיף שני ממצאים למחקר בלי כניסה, רואה אותם ברשימה, ואז מוצעת פעם אחת שמירה בחשבון. | `action:research.add` |
+| LR-save-02 | שמירה בלב לאורח | בקוד החי | 8 | אורח שומר שני פריטים, מקבל הצעה אחת, ואחרי הרשמה שניהם בשמורים. | `src/components/userCenter/SaveOffer2029.jsx` |
+| LR-save-03 | תיק מחקר מתמשך | קיים וחלש יותר | 12 | אחרי שלושה פריטים מוצעת פעם אחת יצירת תיק, והתיק נפתח ובו שלושתם. | `src/components/userCenter/ResearchCollections2029.jsx` |
+| LR-save-04 | נעיצה | קיים וחלש יותר | 8 | פריט נעוץ מופיע בראש הרשימה בעמוד אחר, גם אצל אורח באותו מכשיר. | `action:research.pin` |
+| LR-save-05 | ייצוא המחקר | נעלם | 12 | מאוסף אפשר להעתיק את כל הפריטים כטקסט עם קישור לכל אחד. | – |
+| LR-save-06 | מה הקהילה חוקרת | בקוד החי | 20 | מ"חם עכשיו" עוברים לדף המספר בלחיצה. | `src/pages/Stats2029Page.jsx` |
+| LR-share-01 | הזמנת חברים בקישור אישי | נעלם | 15 | פתיחת קישור הזמנה, מעבר בין דפים והרשמה רושמים את הממליץ פעם אחת. הזמנה עצמית אינה נספרת. | – |
+| LR-share-02 | לשונית שיתוף צפה | לא חוזר | `Design V2 §14.17` | מכל עמוד אפשר לשתף בשתי לחיצות, ואין לשונית צפה. | – |
+| LR-share-03 | תמונה לסטורי | נעלם | 15 | ממסך תוצאה שומרים תמונה ביחס 9:16 עם השם והמספר, בנייד ובמחשב. | – |
+| LR-share-04 | שיתוף בוואטסאפ מהתוצאה | בקוד החי | 15 | מתוצאת שם נפתח וואטסאפ עם נוסח, מספר וקישור שמשחזר את התוצאה. | `src/components/gematria2029/CommunityEqualsCard2029.jsx` |
+| LR-share-05 | שיתוף בסוף פוסט | בקוד החי | 15 | בסוף פוסט מופיע שיתוף אחד, והקישור פותח את אותו פוסט. | `src/components/experience2029/PostEndShare2029.jsx` |
+| LR-share-06 | מונה שיתופים קהילתי | נעלם | 15 | אין מספר שיתופים בלי מקור מדוד. אם יוחזר, הוא נספר במדד השיתוף הקיים. | – |
+| LR-signup-01 | עמוד הצטרפות עם שלושה שערים | קיים וחלש יותר | 8 | פתיחת הכתובת הישנה מציגה בחירה בין וואטסאפ למייל וקישור להרשמה. | `src/components/experience2029/JoinUpdates2029.jsx`, `action:updates.join` |
+| LR-signup-02 | ברוכים הבאים אחרי הרשמה | קיים וחלש יותר | 8 | חשבון חדש רואה באזור האישי פעולה אחת ברורה, והיא משתנה אחרי השמירה הראשונה. | `/2029/me/:module`, `action:personal.primary` |
+| LR-signup-03 | הזמנה במייל אחרי קריאה | לא חוזר | `38960022` | אין חלון קופץ בקריאת פוסט. ההצטרפות זמינה בלחיצה. | – |
+| LR-signup-04 | כפתור כניסה והרשמה חינם | בקוד החי | 8 | אורח רואה "התחברות" בראש הדף, וההצעה אחרי שמירה אומרת שההרשמה חינם. | `src/components/experience2029/SystemFrame2029.jsx` |
+| LR-signup-05 | קבלת עדכונים בלי חשבון | בקוד החי | 8 | אורח בוחר ערוץ ומקבל אישור על המסך. | `src/components/experience2029/HomeNotice2029.jsx` |
+| LR-cube-01 | קוביית ההפתעה | בקוד החי | 6 | שתי לחיצות ברצף אינן מביאות לאותו מספר, וחזרה מחזירה ליעד הקודם. | `src/components/experience2029/RoyalShellBar2029.jsx`, `action:surprise.open` |
+| LR-cube-02 | הפתיעו אותי בעמודי הכניסה | קיים וחלש יותר | 6 | ליד שדה ריק בבית ובהתחלה מופיע "הפתיעו אותי" ופותח דף מספר. | `action:surprise.open` |
+| LR-frame-01 | הודעה על גרסה חדשה | בקוד החי | 5 | לשונית פתוחה מגרסה קודמת ממשיכה לעבוד או נטענת מחדש פעם אחת. | `src/components/experience2029/ErrorBoundary2029.jsx` |
+| LR-frame-02 | התקנת האתר כאפליקציה | בקוד החי | 8 | במכשיר נתמך מופיעה הצעה אחת, ודחייה נזכרת. | `src/components/experience2029/InstallSuggestion2029.jsx` |
+| LR-frame-03 | דיווח על תקלה | בקוד החי | 18 | דיווח מכל עמוד כולל את הכתובת ומחזיר אישור. | `src/components/experience2029/SystemFrame2029.jsx` |
+| LR-frame-04 | מצב בהיר וכהה | בקוד החי | 16 | החלפת תאורה נשמרת בין דפים ובביקור הבא. | `src/components/experience2029/SystemFrame2029.jsx` |
+| LR-live-01 | העדכונים החיים | קיים וחלש יותר | 18 | משתמש מצמיד את "עכשיו" במחשב, והבחירה נשמרת. | `action:now.open` |
+| LR-live-02 | טיקר בראש האתר | בקוד החי | 18 | הטיקר נעצר בריחוף ובפוקוס, ולחיצה פותחת את הגילוי. | `src/components/experience2029/DiscoveryTicker2029.jsx` |
+| LR-live-03 | מי חוקר עכשיו | קיים וחלש יותר | 20 | מהמגמה בבית מגיעים להיכל הפעילות בלחיצה. | `/stats`, `action:trends.all` |
+| LR-stream-01 | נגן סרטונים רציף | בקוד החי | 19 | סיום סרטון מציע את הבא, וחזרה מחזירה לשורה. | `src/components/experience2029/DimensionFiveRow2029.jsx` |
+| LR-stream-02 | מרכז השידורים | קיים וחלש יותר | 18 | בעמוד השידורים מסננים לפי מקור ורואים מה נוסף מאז הביקור. | `/broadcasts` |
+| LR-stream-03 | זרם המציאות | בקוד החי | 19 | אורח מסנן את הזרם ופותח תמונה בלי כניסה. | `src/components/research/RealityTreasury2029.jsx` |
+| LR-stream-04 | מה חדש באתר | קיים וחלש יותר | 18 | הכתובת הישנה פותחת רשימת עדכוני אתר לפי תאריך. | `/updates` |
+| LR-gallery-01 | גלריה פתוחה | בקוד החי | 19 | אורח פותח גלריה, מסנן ומשתף תמונה. | `src/pages/Gallery2029Page.jsx` |
+| LR-gallery-02 | ארכיון חזותי עם מספרים בוערים | בקוד החי | 19 | אורח מסנן לפי מספר ומקבל רק תמונות שלו, וחזרה שומרת את הסינון. | `src/components/research/RealityTreasury2029.jsx` |
+| LR-gallery-03 | מוזיאון מתחלף | בקוד החי | 19 | תמונה מובילה מוצגת עם כיתוב, והתנועה נעצרת בהפחתת תנועה. | `src/components/experience2029/HomeLiving2029.jsx` |
+| LR-numbers-01 | עץ המספרים | מושהה | 11 | הכתובת הישנה מגיעה לשער המספר. ההחלטה 61d6d0df, שלפיה היכולת אינה חוזרת, אינה רשומה בתוכנית הראשית. נסגר כשההחלטה נרשמת שם, או בהחלטת שימור חדשה. | – |
+| LR-numbers-02 | שער המספר | קיים וחלש יותר | 11 | בשער המספר יש שדה, הפתעה ולפחות שלוש מילים להתחלה. | `/number` |
+| LR-names-01 | מה השם שלך מסתיר? | קיים ונעול | 11 | פתיחת הכתובת הישנה מציגה מיד שדה לשם, בלי הודעת סגירה באמצע. | `src/components/NameMultiSearch.jsx` |
+| LR-names-02 | מעבדת השם | קיים ונעול | G5 | בחדר השמות מקלידים שם ומקבלים ערכים, קריאה והמשך אחד לדף המספר. | `src/components/NameMultiSearch.jsx` |
+| LR-languages-01 | קשרים בין שפות | קיים ונעול | 11 | גולש מקליד מילה לועזית ומקבל סוג קשר, מקור וערך. | `/languages` |
+| LR-languages-02 | חיפוש פסוקים לפי ערך | קיים וחלש יותר | 19 | הקלדת מספר מהכתובת הישנה מגיעה לחלק הפסוקים בדף המספר, עם ספר, פרק ופסוק. | `/number/:value` |
+| LR-languages-03 | הצלבת שיטות | עתידי | 11 | לביטוי אחד מוצגים ביטויים ששווים לו ביותר משיטה אחת. | – |
+| LR-3d-01 | חדרים וגלקסיה בתלת ממד | לא חוזר | `d7eebee8` | הבמה המרחבית במחשבון מציגה את אותו חישוב כמו התצוגה השטוחה. | – |
+| LR-3d-02 | גימטריה מרחבית | לא חוזר | `d7eebee8` | הכתובת הישנה מובילה למחשבון, והבמה נפתחת משם. | – |
+| LR-streaks-01 | בונוס כניסה יומי ורצף | קיים ונעול | G5 | חבר שנכנס בשני ימים רצופים רואה באזור האישי רצף 2. אם המנגנון סגור, הרצף אינו מוצג. | `/2029/me/:module` |
+| LR-streaks-02 | מפת חום קלנדרית | נעלם | 21 | החלטת שימור רשומה: להחזיר, לדחות או לוותר. במסך הניהול הישן הייתה מפה שנתית של רמזי מציאות, וההחלטה d7eebee8 אינה החלטה לוותר עליה. | – |
+| LR-streaks-03 | אתגרי צופן פתוחים | עתידי | 18 | לא מוצג אתגר באתר עד החלטה חדשה. | – |
+| LR-profile-01 | הצעד הבא שלך | קיים וחלש יותר | 8 | חשבון ריק מקבל "שמרו גילוי ראשון" עם מעבר למחשבון. אחרי שמירה הפעולה משתנה. | `/2029/me/:module`, `action:personal.primary` |
+| LR-profile-02 | דרגת חוקר והתקדמות | קיים וחלש יותר | 8 | חבר רואה את הדרגה, את הקריטריון הבא ומה חסר, ובלי דירוג מול אנשים אחרים. | `/2029/me/:module` |
+| LR-profile-03 | פעילות אחרונה | קיים וחלש יותר | 8 | אחרי קריאת שלושה דפים האזור האישי מציג אותם לפי סדר. במחקר פרטי הרשימה ריקה. | `/2029/me/:module` |
+| LR-profile-04 | הודעות ותגובות אליי | בקוד החי | 8 | תגובה להודעה מופיעה ב"תגובות אליי" עם קישור לשרשור. | `src/pages/WriterPersonal2029Page.jsx` |
+| LR-profile-05 | הדף הציבורי שלי ועורך | בקוד החי | 8 | חבר יוצר דף, עורך אותו ורואה את השינוי בדף הציבורי. | `src/pages/WriterPersonal2029Page.jsx` |
+| LR-search-01 | חיפוש כללי | בקוד החי | 17 | שאילתה אחת מחזירה פוסטים, מספר, צפנים ואנשים בקבוצות. | `src/lib/research/siteSearch2029.js` |
+| LR-search-02 | מלווה כניסה | קיים וחלש יותר | 17 | בעמוד ההתחלה בוחרים אחד משלושה מסלולים או מקלידים, ומגיעים ליעד בצעד אחד. | `src/pages/Start2029Page.jsx`, `/start` |
+| LR-credits-01 | פירוט קרדיטים ואיך צוברים | קיים וחלש יותר | G5 | חבר רואה יתרה, חמש תנועות אחרונות ורשימת פעולות מזכות. | `/2029/me/:module` |
+| LR-credits-02 | רכישת קרדיטים | קיים ונעול | G5 | הכתובת מציגה הודעה ברורה בלי חיוב. | `/2029/me/:module` |
+| LR-other-01 | צפייה בצופן ומטריצה | בקוד החי | 13 | אורח פותח צופן ורואה מטריצה. לחיצה על חיפוש חדש מציעה הרשמה וחוזרת לאותו חיפוש. | `src/lib/actionAccess2029.js` |
+| LR-other-02 | מה זה גימטריה | קיים וחלש יותר | 8 | מבקר חדש רואה בבית משפט אחד שמסביר גימטריה וקישור להמשך. | `/` |
+| LR-other-03 | כלי השוואה ונוטריקון | קיים וחלש יותר | 11 | בהיכל אפשר לפתוח ביטוי לראשי ולסופי תיבות ולהמשיך למחשבון. | `/heichal`, `action:hall.tool` |
+| LR-other-04 | חיבור המכשיר לחשבון בכניסה | קיים ונעול | 20 | בסביבת בדיקה: אורח שומר, נרשם, והמעבר נספר פעם אחת. במחקר פרטי לא נרשם קישור. | `src/components/experience2029/AccountLinkOffer2029.jsx` |
 
 ## החזון והיכולות, מהמסמכים ומהיומן
 
-| מזהה | יכולת | מצב | חבילה | מה סוגר |
-|---|---|---|---|---|
-| V-home-01 | מסך פתיחה חי של הארמון | בקוד החי | 5 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-home-02 | אירוע מוביל ותיעוד רמזים חזקים (EVENT-01) | חלקי | 19 | רמז חזק שפורסם מופיע גם ברצף האירועים, בלי עותק, ואפשר לעבור בו אחורה וקדימה. |
-| V-home-03 | הגילוי היומי | חלקי | 18 | אותו גילוי בבית וב"עכשיו", עם חוט תגובות אחד. |
-| V-home-04 | הרמז היומי ומילת היום | בקוד החי | 8 | המילה היומית מופיעה בבית, פותחת חישוב ומתחלפת פעם ביום. |
-| V-home-05 | מה חדש מאז הביקור האחרון | בקוד החי | 18 | בביקור חוזר מוצג רק מה שנוסף מאז, וההמשך חוזר למקום האחרון. |
-| V-home-06 | סטורי אור הגאולה בשלוש כניסות | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-home-07 | מפת התקדמות של חלקים בבנייה והודעה כשנפתח | בקוד החי | 7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-home-08 | דף ״כאן מתחילים״ והמבקר החדש | בקוד החי | 8 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) |
-| V-home-09 | עדכון בראש הבית ומקום קבוע לעדכונים | בענף | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) |
-| V-home-10 | הצלבת השבוע | עתידי | 19 | הצלבה אחת מאושרת בשבוע, עם תאריך וקישור לממצא. |
-| V-navigation-01 | חמש כניסות ראשיות וסדר תפריט אחד | בקוד החי | 6 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) |
-| V-navigation-02 | קוביית ההפתעה בסרגל העליון | בקוד החי | 6 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#royal-dependencies-20261223) |
-| V-navigation-03 | כניסת היכל וקהילה בסרגל העליון | מושהה | 6 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#royal-dependencies-20261223) |
-| V-navigation-04 | סרגל ״כאן״: הקשר, מחקר והמסע שלי | חלקי | 10 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-navigation-05 | מצפן המחקר ונקודת המיקום | חלקי | 12 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-navigation-06 | חלוניות זכוכית בשלושה גבהים | בקוד החי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-navigation-07 | ״חזור״ סוגר חלונית ולא את הדף | בענף | 6 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cross-audit-20261229) |
-| V-navigation-08 | חזרה מדויקת לשורה שממנה יצאתי | חלקי | 12 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cross-audit-20261229) |
-| V-navigation-09 | חיפוש אחד לכל הארמון | בקוד החי | 17 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-navigation-10 | לוח פקודות וקיצורי מקלדת | חלקי | 6 | קיצור מקלדת אחד פותח את החיפוש מכל חדר, או שהיכולת נסגרת בהחלטה. |
-| V-navigation-11 | פעולה ראשית אחת ליד מספר | חלקי | 15 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-navigation-12 | מפת האתר החיה | בקוד החי | 6 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-navigation-13 | כתר דינמי | בקוד החי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) |
-| V-navigation-14 | סרגל צד קבוע ועננים קופצים | מושהה | 10 | הכרעת בעלים: לשלב ב"כאן" או לסגור. |
-| V-navigation-15 | צ׳יפ ״להבין · לחקור · לחבר · להתקדם״ | חלקי | 10 | כל הצעת המשך ב"כאן" שייכת לאחד מארבעת סוגי הצעד. |
-| V-navigation-16 | ״מה זה?״, מדריך וסיורים בחדרים | חלקי | 8 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-design-01 | שני מצבי חוויה: מלכות ומצפה | בקוד החי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) |
-| V-design-02 | ארבעה מצבי פריסה ואיכות המחשה מסתגלת | חלקי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) |
-| V-design-03 | ספריית Royal Foundation | חלקי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-design-04 | סמלים חיים והיררכיית תנועה | חלקי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) |
-| V-design-05 | זהות מותג: כתר וכיתוב, לוגו נפתח ונסגר | חלקי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) |
-| V-design-06 | סרט לידת כדור הארץ כפתיח | מושהה | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-six-20261229) |
-| V-design-07 | צבע והיררכיה לפי כותב | חלקי | 19 | כותב אורח מזוהה ליד הקטע שלו, בלי לשנות את קריאות הטקסט. |
-| V-design-08 | סימני אצירה יהלום וזהב לחיצים | בקוד החי | 19 | לחיצה על הסימן מסבירה למה הפריט נבחר, בבית ובדף המספר. |
-| V-design-09 | הכתר 1820 ואוצרות הזהב כמרכז אחד | חלקי | 19 | מקום אחד מציג את כתר 1820 ואת עוגני הזהב, וכל אחד פותח את הדף שלו. |
-| V-design-10 | תאורות: לילה, יום וקלף | בקוד החי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-design-11 | קומפוזיציית סצנה לפי משמעות | עתידי | 16 | לסצנה חדשה רשומה המשמעות שממנה נבנתה. |
-| V-posts-media-01 | קורא פוסט אחד לכל הפוסטים | בקוד החי | 5 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) |
-| V-posts-media-02 | עומק בסוף הפוסט: קשרים, מפגש ומקורות | בקוד החי | 19 | בסוף כל פוסט נפתחים הקשרים, השיחה והמקורות שלו. |
-| V-posts-media-03 | שש הכוסות של הפוסט | חלקי | 15 | פעולות הקורא יושבות ברצועה אחת באותו סדר בכל פוסט. |
-| V-posts-media-04 | מספרים וביטויים לחיצים בתוך הטקסט | בקוד החי | 15 | בכל גימטריה הביטוי והמספר לחיצים בנפרד, והקריאה אינה נעזבת. |
-| V-posts-media-05 | מפת המציאות: יחידות, מקורות ועדכונים | בקוד החי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-posts-media-06 | עריכת יחידה ותיקון מקור בתוך הפוסט | בקוד החי | 19 | עורך מתקן יחידה במקום, והגרסה הקודמת נשמרת. |
-| V-posts-media-07 | מד התכנסות ומחשבון בראש הפוסט | בקוד החי | 11 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-posts-media-08 | ציר זמן בתוך פוסט | בקוד החי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-posts-media-09 | גלריה ונהר תמונות | בקוד החי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-posts-media-10 | אוספים וגלריות נושאיות | לא נמצא בקוד | 19 | אוסף בעל שם מציג את התמונות שלו עם מקור וקרדיט. |
-| V-posts-media-11 | צופה מדיה משותף | בקוד החי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#acceptance-gates) |
-| V-posts-media-12 | העלאת חומר ממקום אחד | עתידי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) |
-| V-posts-media-13 | OCR לתמונות | חלקי | 9 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-posts-media-14 | סדרות: מימד חמש, אור הגאולה, מסרים, סוד החשמל | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-posts-media-15 | ציר וידאו: פרקים ומעבר לנקודה בסרטון | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) |
-| V-posts-media-16 | דף סרטון ותמלול ציבורי | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) |
-| V-gematria-number-01 | דף מספר חי בשלוש שכבות | בקוד החי | 12 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-gematria-number-02 | רצועה רחבה של ביטויים שווים | עתידי | 6 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#royal-dependencies-20261223) |
-| V-gematria-number-03 | מחשבון הגימטריה המלכותי | בקוד החי | 11 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-gematria-number-04 | מחשבון הקהילה | בקוד החי | 11 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) |
-| V-gematria-number-05 | חישוב מהיר מכל עמוד | בקוד החי | 6 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) |
-| V-gematria-number-06 | ארבע שיטות אנגלית | בקוד החי | 11 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#royal-dependencies-20261223) |
-| V-gematria-number-07 | אותיות וחתכים: דורות מילוי וחיפוש חתך | בקוד החי | 4 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-gematria-number-08 | דרכון מתמטי ועדשת הראשוניים | חלקי | 11 | הפירוק, מקום המספר בין הראשוניים וסולם האפס מוצגים מהמנוע הקיים. |
-| V-gematria-number-09 | משפחות מספרים ופעולות על מספר (×10, ÷10, 1 לפני, היפוך) | חלקי | 11 | מדף מספר עוברים לעשיריות, ל־1 לפני ולהיפוך, והשם אומר איזו פעולה נעשתה. |
-| V-gematria-number-10 | כללי מחקר מועמדים: ספרה מובילה, 1234, 1358 | עתידי | 11 | כל כלל מוכרע: שיטה רשומה, השערה מסומנת או דחייה. |
-| V-gematria-number-11 | מצא לי הצלבה: מנוע, מטריצה ועץ ראיות | חלקי | 11 | שתי מילים מחזירות טבלת שיטות, וכל תא פותח את הראיה. |
-| V-gematria-number-12 | בונה השיטות ו״השיטות שלי״ | עתידי | 11 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-gematria-number-13 | מד התעוררות של מספר, בשלוש שכבות | עתידי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-gematria-number-14 | מד חכם אחד מפוצל למרכיבים | חלקי | 11 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-gematria-number-15 | דרגות נדירות להצלבה | חלקי | 11 | הדרגה מחושבת מול כל המאגר ומוסברת במשפט. |
-| V-gematria-number-16 | ניתוח AI לדף המספר | בקוד החי | 9 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#royal-dependencies-20261223) |
-| V-gematria-number-17 | המחשבון המהבהב | עתידי | 11 | הכרעת בעלים אחרי דוגמה בפריוויו. |
-| V-gematria-number-18 | גילוי שם ותאריך אישי | חלקי | 8 | שם או תאריך מובילים לסיפור מספרי פרטי, ושום דבר אינו מתפרסם. |
-| V-gematria-number-19 | מנוע הסיפור: מה המספר שלך מנסה לספר | עתידי | 9 | הסיפור נבנה מממצאים מאומתים ומסומן כפרשנות. |
-| V-gematria-number-20 | זיקוק: כוח אחד מאחורי המון ביטויים | עתידי | 9 | קבוצת ביטויים מקבלת עוגן מוצע, מסומן כהצעה. |
-| V-gematria-number-21 | חיפוש כמה שמות יחד | חלקי | 11 | למסך הקיים יש כניסה אחת, והוא מציג אילו שמות נפגשים. |
-| V-gematria-number-22 | נוטריקון, ראשי תיבות ותמורות נוספות | עתידי | 11 | כל שיטה נרשמת במרשם השיטות או נשארת במחקר, מסומנת. |
-| V-gematria-number-23 | כל 50 שיטות העומק וייצוא תוצאות | חלקי | 11 | כל השיטות נפתחות יחד ומורידים אותן כטבלה. |
-| V-gematria-number-24 | מחשבון רחב במסך מלא | בקוד החי | 11 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) |
-| V-gematria-number-25 | הזנת שעה, תאריך ורגע לחישוב | חלקי | 19 | שעה ותאריך מחושבים במחשבון הקיים ונשמרים כממצא. |
-| V-gematria-number-26 | מגילת המחשבון וכתר השיטה | בקוד החי | 11 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-gematria-number-27 | המספרים העשירים | בענף | 19 | הרשימה מקבלת כניסה מההיכל או מהעולם. |
-| V-gematria-number-28 | חיפוש לפי ערך באנגלית | חלקי | 11 | ערך מחזיר מילים באנגלית, מופרדות מהעברית. |
-| V-gematria-number-29 | שפת המספרים: שורשים, קריאות וענפים | חלקי | 11 | הכרעת בעלים: אימוץ או השהיה. |
-| V-gematria-number-30 | מה קורה עכשיו סביב המספר | חלקי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-cipher-01 | חיפוש צופן בתורה ובתנ״ך | בקוד החי | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-capability-map) |
-| V-cipher-02 | מטריצה: הגדלה, סימון, חציות ופסוקים | בקוד החי | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) |
-| V-cipher-03 | שני מצבים: מלכותי ומקצועי | בענף | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) |
-| V-cipher-04 | גלה לי: גילוי מוביל וחלופות | חלקי | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-full-plan) |
-| V-cipher-05 | חמש שיטות גילוי בתפריט | בקוד החי | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) |
-| V-cipher-06 | שמירת צופן, אוספים ומחיקה | בקוד החי | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) |
-| V-cipher-07 | ספריית הצפנים הציבורית | בקוד החי | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-cipher-08 | שכבות ונפח למטריצה, במדרגות | בענף | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-capability-map) |
-| V-cipher-09 | 23 יכולות מנוע שאין אליהן כניסה | חלקי | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-capability-map) |
-| V-cipher-10 | נדירות, בקרות ומודל אפס | חלקי | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-capability-map) |
-| V-cipher-11 | השוואת מטריצות ומתכון חיפוש שמור | עתידי | 13 | מתכון שמור מחזיר את אותו חיפוש, ושתי מטריצות נראות זו לצד זו. |
-| V-cipher-12 | ממצא הופך לציר חדש | חלקי | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-capability-map) |
-| V-cipher-13 | דילוג כממד מחקר | חלקי | 13 | לחיצה על ערך הדילוג פותחת את המספר שלו. |
-| V-cipher-14 | צופן במילים מפוצלות | חלקי | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-capability-map) |
-| V-cipher-15 | אות בתורה כנקודה במרחב | חלקי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-capability-map) |
-| V-cipher-16 | קריאת AI למטריצה | חלקי | 9 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) |
-| V-cipher-17 | דיון ותגובות על צופן | חלקי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) |
-| V-cipher-18 | סרטון על תא במטריצה | בענף | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) |
-| V-cipher-19 | שיתוף צופן ותמונת מטריצה | בקוד החי | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) |
-| V-cipher-20 | צופן בספר אחד וחלון לפני/אחרי | חלקי | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-capability-map) |
-| V-cipher-21 | הסבר מודרך לממצא ורמות 0–4 | מושהה | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-capability-map) |
-| V-cipher-22 | מחקר שאפשר לשחזר | חלקי | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#one-discovery) |
-| V-hall-labs-01 | היכל כמוזיאון של מעבדות | בקוד החי | 4 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) |
-| V-hall-labs-02 | מעבדת הגילוי: נושא אחד בכל המרחבים | בקוד החי | 4 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) |
-| V-hall-labs-03 | גת״ם: גימטריה מרחבית | בקוד החי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) |
-| V-hall-labs-04 | כדור, פירמידה וספירלה בגת״ם | עתידי | 16 | כל מבנה עובד על אותו מנוע מרחבי, או נסגר בהחלטה. |
-| V-hall-labs-05 | סריקת מבנה מרחבי בכל המאגר | עתידי | 4 | חיפוש מבנה מחזיר ממצאים עם השוואה למקרה. |
-| V-hall-labs-06 | מנסרה והצלבות בהיכל | בקוד החי | 4 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) |
-| V-hall-labs-07 | ממלכת המספרים | חלקי | 4 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) |
-| V-hall-labs-08 | היכל המראות ושפות | עתידי | 4 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-hall-labs-09 | שבע החקירות האוטומטיות | עתידי | 4 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-hall-labs-10 | בינה מלכותית בהיכל | עתידי | 9 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-hall-labs-11 | אטלס המחקר | עתידי | 4 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-hall-labs-12 | אוצר המחקרים והספרייה האישית בהיכל | עתידי | 8 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#royal-dependencies-20261223) |
-| V-hall-labs-13 | חדר ״חיבורים למרחבי המערכת״ | עתידי | 12 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#one-discovery) |
-| V-hall-labs-14 | המרחב השמיני: מחקר קהילתי | עתידי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-hall-labs-15 | בית המדרש: מסלולי לימוד ותרגול | חלקי | 19 | לומדים שיטה, מתרגלים ומקבלים את השיעור הבא. החדר נכנס לבדיקות הפתיחה והנגישות. |
-| V-hall-labs-16 | עשרת מדורי בית המדרש הישן (סוד הסודות 1820, הגשת חידוש, אטלס) | חלקי | 19 | לכל אחד מעשרת המדורים יש יעד היום או החלטה. |
-| V-hall-labs-17 | ארמון 929: מפגשי שיטות בתנ״ך | בקוד החי | 11 | הפרקים מוצגים מול הגרלות להשוואה, ובדיקה שומרת על כך. |
-| V-hall-labs-18 | שש־עשרה שיטות ניסיוניות | בקוד החי | 11 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-hall-labs-19 | שערי ארבע ההדגמות: אות, פסוק, מסתתר, משולש | חלקי | 4 | לארבע ההדגמות יש כניסה מההיכל, או שהן נשמרות עם סיבה. |
-| V-hall-labs-20 | קובץ לניתוח | עתידי | 9 | קובץ מחזיר מספרים וביטויים להצעה בלבד, והוא נשאר פרטי. |
-| V-hall-labs-21 | Name Lab ומפתח השם | חלקי | 8 | שם מקבל אותיות, משפחות, צופן ומשמעות במקום אחד. |
-| V-world-tree-01 | העולם כמרחב התמצאות | בקוד החי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-world-tree-02 | עץ אחד משותף | בקוד החי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) |
-| V-world-tree-03 | משפחות עוגן 116, 59, 62, 148 | עתידי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-world-tree-04 | אטלס קשרים לפי סוג | עתידי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-world-tree-05 | מספר 161 | עתידי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-world-tree-06 | 787 כרמז השנה | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-world-tree-07 | העת הזאת וציר ההתגלות | בקוד החי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-world-tree-08 | שנים כעוגן זמן בדף המספר | בקוד החי | 19 | דף מספר מציג את השנים שלו ואת הלוח שלהן. |
-| V-world-tree-09 | שכבת זמן משותפת ומחקר לאחור | חלקי | 19 | בחירת תאריך מציגה מה היה ומה חזר, מכל החומרים הציבוריים. |
-| V-world-tree-10 | נושא כמרכז חי | בקוד החי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) |
-| V-world-tree-11 | שבע סדרות המספרים (111–999, סובב עולם, ההכפלה) | בקוד החי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-world-tree-12 | שבילי שפה בין מילים | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-world-tree-13 | קשרים מסודרים לפי חוזק | חלקי | 12 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-first-publication) |
-| V-world-tree-14 | מספרים לחיצים על התמונה עצמה | עתידי | 19 | לחיצה על מספר בתמונה פותחת אותו, וההורדה שומרת את ההדגשה. |
-| V-world-tree-15 | כניסה דרך שיטות המערכת | חלקי | 19 | משיטה מגיעים לכל הממצאים שלה. |
-| V-world-tree-16 | גשרים בין עוגנים 1020⇄1820 | חלקי | 19 | מקטע אחד מראה מה משותף לשני עוגנים. |
-| V-world-tree-17 | מקור מלא תמיד במרחק לחיצה | בקוד החי | 12 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-first-publication) |
-| V-world-tree-18 | מועמדי קשר סמנטיים | עתידי | 9 | ההצעה מסומנת כהצעה, ונכנסת לעץ רק באישור. |
-| V-world-tree-19 | פורים והחגים כעדשה אחת | עתידי | 19 | החגים מוצגים כתחנות, מסומנות כפרשנות. |
-| V-world-tree-20 | קטלוג מקום ואדם (Entity Hub) | חלקי | 19 | פסוק, מקום, אדם, תמונה וספר נפתחים באותה צורה. |
-| V-books-sources-01 | ספרייה וקורא ספרים | בקוד החי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) |
-| V-books-sources-02 | אהבת תורה ומוזיאון 12 עדשות | בקוד החי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#books-hall-standard) |
-| V-books-sources-03 | ספר יצירה: עולם, גלגלים וטבלאות | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cross-audit-20261229) |
-| V-books-sources-04 | דעת תבונות וספר הבהיר | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cross-audit-20261229) |
-| V-books-sources-05 | תנ״ך: קורא פסוקים וחיפוש לפי ערך | בקוד החי | 11 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-books-sources-06 | רצף מילים בפסוק לפי ערך | עתידי | 11 | מוצאים רצף מילים בפסוק לפי ערך, עם הפסוק המלא. |
-| V-books-sources-07 | דף הספר: שמירה, המשך קריאה וגילויים | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#books-hall-standard) |
-| V-books-sources-08 | מצבי ספר: קריאה, מפה, מקור, מחקר | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#books-hall-standard) |
-| V-books-sources-09 | מסע מודרך בתוך ספר והשוואה בין ספרים | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#books-hall-standard) |
-| V-books-sources-10 | התראה על מקור חסר ורכישת ספר | עתידי | 19 | מקור חסר מסומן, עם הדרך להשיג אותו. |
-| V-books-sources-11 | מה נפתח מזה? העמקה בשני ענפים | חלקי | 12 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#one-discovery) |
-| V-books-sources-12 | ספרייה פרטית של ספרים | מושהה | 12 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| B-open-door | כל ספר נפתח ונסגר לפי הדגל שלו | קיים וחלש יותר | 7 | בסביבה מבודדת, אהבת תורה ודעת תבונות נפתחות ונסגרות בנפרד בכל ארבעת המצבים. ספר בלי אישור רשום אינו נפתח. |
-| B-open-lock | סגירת ספר מגיעה לכל המסלולים | קיים וחלש יותר | 7 | סגירה באמצע קריאה מחזירה למקום הספר במדף. קישור ישיר, חלק ועמוד של ספר סגור אינם נפתחים. כשהדגל אינו עונה, המצב הרשום נשאר. |
-| B-open-search | ספר פתוח נמצא בחיפוש, ספר סגור לא | חלקי | 17 | חיפוש מילים מתוך כותרת קטע מגיע לקטע המדויק בספר פתוח. אותו חיפוש בספר סגור אינו מציג תוכן. |
-| B-open-sources | המהדורה כתובה בדף, גם מה שלא ידוע | חלקי | 19 | בדף של כל ספר נקראים המהדורה, מקור הנוסח ומה עוד פתוח. דעת תבונות מוצגת כמהדורה מוקלדת. |
-| B-open-scan | הדפוס נפתח בכל ספר פתוח | חלקי | 19 | בנייד נפתחים העמוד הראשון, האמצעי והאחרון של כל ספר פתוח, או שמוצגת הודעה ברורה ולא עמוד לבן. |
-| B-open-links | כתובת לכל חלק ועמוד, עם חזרה מדויקת | חלקי | 15 | קישור לחלק ולעמוד בשני הספרים נפתח במקום, וחזרה מביאה למדף באותו מקום. אין לציבור קישור למסוף הניהול. |
-| B-open-index | מסמך שרת ומפת אתר לפי מצב הספר | קיים וחלש יותר | 5 | לכל ספר פתוח כותרת, תיאור, תמונת שיתוף, מילים ראשונות ו־index. ספר סגור מקבל noindex ואינו במפת האתר. |
-| V-community-01 | קהילה אחת עם שער וענפים | בקוד החי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-community-02 | שרשורים, תגובות ולייקים | חלקי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-community-03 | דיון בדף המספר ובממצא | חלקי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-community-04 | מצאת רמז? שלח לבדיקה | עתידי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-community-05 | הסכמת תורם כפולה: שמירה ופרסום בנפרד | לא נמצא בקוד | 18 | שמירה ופרסום מאושרים בנפרד, וביטול מוריד את הפריט מכל מקום. |
-| V-community-06 | מהקהילה לעץ | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-community-07 | ממצאים אוטומטיים מהמקורות | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-community-08 | קבוצות וערוצים לפי נושא | מושהה | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-community-09 | קהילה סגורה, עם הפרדה מלאה מהציבור | מושהה | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-community-10 | שדרוג הצ׳אט ומעבר מהצ׳אט הישן | בקוד החי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-community-11 | עמוד חוקר לכל תורם | בקוד החי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-community-12 | אותו דף לכל אדם עם לשוניות מותנות | חלקי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-six-20261229) |
-| V-community-13 | דירוג R0–R7 ומדליית חוקר | חלקי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-community-14 | משימות, אתגרים וציוני דרך | מושהה | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-community-15 | מדריך חוקרים וחיפוש אנשים | בקוד החי | 18 | הרשימה מסודרת לפי פעילות ותחום, ומכל שם מגיעים לדף שלו. |
-| V-community-16 | המלצות על אנשים ותחומים | עתידי | 18 | ההצעה מבוססת על פעילות ציבורית בלבד. |
-| V-community-17 | הזדהות היסטורית ותביעת פרופיל | בקוד החי | 18 | כותב ותיק מבקש את החומר שלו, והשיוך נעשה רק אחרי אישור. |
-| V-community-18 | ארכיון הודעות היסטורי וחיפוש | חלקי | 18 | חיפוש לפי אדם, תאריך ומילה, רק בחומר שמותר להציג. |
-| V-community-19 | ערוץ החידושים של המערכת | עתידי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-community-20 | שיתוף קהילתי דורש מילים שלך | בקוד החי | 18 | שיתוף לקהילה דורש שורה של השולח ומצרף כרטיס מקור. |
-| V-community-21 | רדאר אישי וקבוצתי של מספרים חוזרים | עתידי | 18 | המשתתף רואה אילו מספרים חוזרים אצלו, בלי לחשוף אחרים. |
-| V-community-22 | מרכז הודעות אישיות | בקוד החי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#royal-dependencies-20261223) |
-| V-raziel-ai-01 | רזיאל כמלווה אחד בכל האתר | מושהה | 10 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-raziel-ai-02 | מה אני רואה עכשיו? | חלקי | 10 | רזיאל אומר על מה הדף ומציע צעד אחד. נבדק כשרזיאל ייפתח. |
-| V-raziel-ai-03 | צילום מסך, שיתוף מאנדרואיד ותוסף Chrome לרזיאל | עתידי | G7 | חומר מבחוץ נכנס רק אחרי אישור מפורש של השולח. |
-| V-raziel-ai-04 | מסלול מחקר מ־2 עד 4 צעדים | בענף | 10 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-capability-map) |
-| V-raziel-ai-05 | למד אותי / בצע / הפעל עבורי | חלקי | 10 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) |
-| V-raziel-ai-06 | זיכרון מחקר בהרשאה | מושהה | 10 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#future-capability-gates) |
-| V-raziel-ai-07 | פענוח ישיר של Claude | חלקי | 9 | המסלול מחובר למכסה ולמנוע הקיימים, או נסגר בהחלטה. |
-| V-raziel-ai-08 | ניתוח דרך תמונה ומשפט (golden 363) | עתידי | 9 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#hall-discovery) |
-| V-raziel-ai-09 | רזיאל בוואטסאפ | חלקי | 10 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-raziel-ai-10 | ניתוב מודלים חסכוני | חלקי | 9 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#g4-golden-set) |
-| V-raziel-ai-11 | עובדות הצלבה בלי AI, ומניעת הרצה כפולה | חלקי | 9 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#g4-golden-set) |
-| V-raziel-ai-12 | מצב אתגר: לסתור ממצא | עתידי | 9 | הבינה מציגה את החולשות של הממצא לצד הראיות. |
-| V-raziel-ai-13 | מנהל בשפה טבעית | חלקי | 21 | שאלה בעברית מחזירה מצב מאומת. כל פעולה נשארת באישור. |
-| V-raziel-ai-14 | חדר מחקר ממושך | עתידי | G7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) |
-| V-journeys-01 | מפת החיים האישית | מושהה | 14 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-journeys-02 | עץ משפחתי והזמנת בני משפחה | מושהה | 14 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-journeys-03 | קלט אישי רחב: שעות, חלומות, צילומים | מושהה | 14 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-journeys-04 | צופן בתוך מסע החיים | מושהה | 14 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#workbook-reconciliation) |
-| V-journeys-05 | מסע קבוצתי | עתידי | 14 | כמה אנשים הולכים במסלול אחד, וכל אחד רואה מה הוא שיתף. |
-| V-journeys-06 | מסע מודרך 878 | מושהה | 14 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-journeys-07 | ספריית מסעות וסטודיו | מושהה | 14 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-journeys-08 | מסע מסתעף וחזרה לכל תחנה | בענף | 14 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) |
-| V-journeys-09 | מסע ההתכנסות ומפת חום לסיפור השם | עתידי | 14 | המפה מראה מתי כל ביטוי הצטרף לאותו מספר. |
-| V-personal-01 | אזור אישי אחד | בקוד החי | 8 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#royal-dependencies-20261223) |
-| V-personal-02 | חמש העדשות של המרכז האישי | חלקי | 12 | האזור האישי מציג את חמשת התחומים ואת הצעד הבא. |
-| V-personal-03 | אוצר המחקרים שלי, ואחריו ״העץ שלי״ | חלקי | 8 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#royal-dependencies-20261223) |
-| V-personal-04 | אוספים בעלי שם | בקוד החי | 12 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-personal-05 | שמירה, הצמדה ומעקב נפרדים | בקוד החי | 15 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#save-offer-20261223) |
-| V-personal-06 | הצעת שמירה קטנה אחרי גילוי | בקוד החי | 8 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#save-offer-20261223) |
-| V-personal-07 | אורח שומר לפני הרשמה, והכול עובר לחשבון | בקוד החי | 8 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-personal-08 | העדפות ותצוגה בין מכשירים | בקוד החי | 12 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-personal-09 | מסלול מחקר נשמר מעצמו | חלקי | 12 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-personal-10 | תיק מחקר לייצוא | עתידי | G7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) |
-| V-personal-11 | שמירת פירוש והחלטה | חלקי | 12 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-capability-map) |
-| V-personal-12 | הדף שלי ועורך הדף | בקוד החי | 12 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#royal-dependencies-20261223) |
-| V-follow-updates-01 | מעקב אחרי מספר, נושא או סדרה | בקוד החי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#books-hall-standard) |
-| V-follow-updates-02 | מעקב אחרי ערוץ, קטגוריה וחוקר | בקוד החי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) |
-| V-follow-updates-03 | מרכז עדכונים אחד | חלקי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-follow-updates-04 | הודעות דחיפה בדפדפן | חלקי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) |
-| V-follow-updates-05 | סיכום אישי במייל וחידוש קשר | מושהה | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cross-audit-20261229) |
-| V-follow-updates-06 | ניוזלטר ״עדכוני האתר״ | מושהה | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#royal-dependencies-20261223) |
-| V-follow-updates-07 | פעימת עדכון בשלוש עוצמות | חלקי | 18 | לכל עדכון עוצמה אחת, והיא קובעת איפה הוא נראה. |
-| V-follow-updates-08 | דופק יזום של מחקר | מושהה | 10 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-share-seo-ai-01 | כרטיס שיתוף מלכותי | בקוד החי | 15 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) |
-| V-share-seo-ai-02 | כרטיס גימטריה חזותי לשיתוף | חלקי | 15 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#acceptance-gates) |
-| V-share-seo-ai-03 | שיתוף שמחזיר לאותו מקום | בקוד החי | 15 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#g4-golden-set) |
-| V-share-seo-ai-04 | מי הביא אותי: ייחוס ותודה | חלקי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#g4-golden-set) |
-| V-share-seo-ai-05 | זיכוי על שיתוף | מושהה | 20 | נבחן רק עם פתיחת הזכאות. |
-| V-share-seo-ai-06 | אתר שמנועי בינה יכולים לצטט | חלקי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#ai-engines) |
-| V-share-seo-ai-07 | RSS, JSON Feed ו־llms.txt | עתידי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) |
-| V-share-seo-ai-08 | IndexNow ו־Bing | עתידי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#ai-engines) |
-| V-share-seo-ai-09 | מפת סרטונים ותמונות לגוגל | בקוד החי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) |
-| V-share-seo-ai-10 | דף מסחרי לקמפיין 718 | בקוד החי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-stats-measure-01 | סטטיסטיקה מלכותית ציבורית | בקוד החי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-stats-measure-02 | דופק ומכ״ם אחד בכל החדרים | חלקי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-stats-measure-03 | מגמות חיפוש, מספר חם ומצב סודי | בקוד החי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-stats-measure-04 | מחקר קולקטיבי: כמה מצאו | חלקי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-stats-measure-05 | איתותים מביקוש המשתמשים | חלקי | 20 | חיפוש חוזר בלי תשובה הופך להצעת מחקר למנהל, בלי פרטי המחפש. |
-| V-stats-measure-06 | ניתוח עמודים וסינון רובוטים | בקוד החי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-stats-measure-07 | משפך הרשמה וחזרה | עתידי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-stats-measure-08 | מטטרון: סיכום שבועי וציון איכות | חלקי | G5 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) |
-| V-stats-measure-09 | מדידת רגעי סרטון ומפת חום | עתידי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) |
-| V-reality-stream-01 | זרם המציאות: נהר ומקורות | בקוד החי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-reality-stream-02 | פילטרים לפי משפחה, סדרה ומקור | בקוד החי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-reality-stream-03 | עכשיו: חלון החדשות והקהילה | בקוד החי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-reality-stream-04 | טיקר עם פסוקים וגילויי דגל | חלקי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-reality-stream-05 | נהרות הרמזים: 16, 1237 ומפל הכניסה מהבית | בקוד החי | 19 | שלושת הנהרות נפתחים מהבית ומהמציאות וחוזרים למקום. |
-| V-reality-stream-06 | אירועי חדשות עם מתאם רציני | עתידי | 19 | אירוע מוצג רק עם מקור, זמן ורמז מאומת. |
-| V-reality-stream-07 | שילוב קבוצות וואטסאפ וערוצים | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-reality-stream-08 | קוד המציאות כמוצר | מושהה | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-reality-stream-09 | זיהוי דפוסים וציון רמז | עתידי | 19 | ההצעה מסבירה למה, ואינה מוצגת כציון. |
-| V-admin-01 | המערכת לומדת מהבחירות של העורך | עתידי | 19 | בחירות העורך משנות רק את סדר התור שלו. |
-| V-admin-02 | הצעת מספרי זהב באישור בלחיצה | חלקי | 19 | המועמדים נראים במסך אחד עם נימוק, והדרגה ניתנת בלחיצת מנהל. |
-| V-admin-03 | חדר המפקדה | בקוד החי | 21 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) |
-| V-admin-04 | מרכז גילוי: תור, מעבדה וכספת | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cross-audit-20261229) |
-| V-admin-05 | מסך אישור ממצאים | עתידי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cross-audit-20261229) |
-| V-admin-06 | מרכז תוכן ומדיה | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) |
-| V-admin-07 | ניהול משתמשים, תפקידים וחיבור וואטסאפ | חלקי | 7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-admin-08 | לוח עלויות ומינויים | עתידי | 21 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) |
-| V-admin-09 | בריאות מערכת, אזהרות וגיבוי | חלקי | 21 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) |
-| V-admin-10 | מפת עבודה ויומן קריאה | בקוד החי | 21 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) |
-| V-admin-11 | ניהול פתיחה ומנעולים | חלקי | 7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-admin-12 | מדיניות שמירה וניקוי מידע | עתידי | 7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#acceptance-gates) |
-| V-access-tiers-01 | שכבות: אורח, רשום, פרימיום וחוקר | חלקי | 7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-access-tiers-02 | קרדיטים, מנוי, תשלום ותרומה | מושהה | G5 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) |
-| V-access-tiers-03 | מצבי כלי: פתוח, בהכנה, נעול, עתידי | בקוד החי | 7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-access-tiers-04 | אקדמיה וקורסים | עתידי | G5 | הכרעת בעלים לפני פיתוח. |
-| V-access-tiers-05 | סטודיו מחקר: נקי ומקצועי | חלקי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) |
-| V-i18n-01 | אתר באנגלית: KINGDOM RISE | עתידי | G6 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-i18n-02 | תרגום פוסטים וסרטונים | עתידי | G6 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-i18n-03 | כתבים ערבית, רוסית, יוונית ולטינית | עתידי | G6 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-i18n-04 | כותרת והגדרות מוכנות לשפות | חלקי | G6 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) |
-| V-accessibility-01 | ניגודיות, טקסט גדול ומצב קריאה | חלקי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-accessibility-02 | מקלדת, קורא מסך והפחתת תנועה | חלקי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-accessibility-03 | הצהרת נגישות | בענף | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-accessibility-04 | כתוביות ותמלול | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) |
-| V-accessibility-05 | מילון סודות ומושגים | בענף | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-speed-01 | תמונה ראשונה מהירה ולא קופצת | בקוד החי | 5 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-speed-02 | תקציב ומדידת מהירות קבועה | בקוד החי | 5 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-speed-03 | מדיה קלה לפי הקשר | חלקי | 5 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-speed-04 | התקנה למסך הבית וקריאה בלי רשת | חלקי | 5 | האתר מותקן למסך הבית ועמוד שנקרא נפתח בלי רשת. |
-| V-privacy-01 | מחקר פרטי בכל שדה | בקוד החי | 7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-privacy-02 | פרטי כברירת מחדל, ופרסום רק בהסכמה | בקוד החי | 7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-privacy-03 | זהות ציבורית אחידה | בקוד החי | 20 | מבחן מוודא שהקרדיט הציבורי הוא של המערכת בכל המסלולים. |
-| V-privacy-04 | מחיקת חשבון וייצוא המידע שלי | עתידי | 7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#acceptance-gates) |
-| V-3d-spatial-01 | מרחב ידע תלת־ממדי | חלקי | G7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) |
-| V-3d-spatial-02 | קובייה, איקוסהדרון ומחומש | בקוד החי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) |
-| V-3d-spatial-03 | היכל קולקטיבי של פעילות | בקוד החי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| V-3d-spatial-04 | אותיות התורה כשערים | עתידי | G7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#future-capability-gates) |
-| V-3d-spatial-05 | תלת־ממד לצופן עם חזרה לטקסט | בענף | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-capability-map) |
-| V-3d-spatial-06 | VR ו־AR | מושהה | G7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-capability-map) |
-| V-voice-video-01 | האזנה לפוסט | מושהה | G6 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-voice-video-02 | שיחה קולית עם רזיאל | מושהה | G6 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-voice-video-03 | תקציר קולי למחקר | מושהה | G6 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-voice-video-04 | מחקר הופך לפוסט, כרטיס, רילס או סרטון | מושהה | G7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| V-voice-video-05 | תמלול סרטונים לפי מקור הקול | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-first-publication) |
-| V-voice-video-06 | סרטון הסבר עם סימון חי | בענף | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-capability-map) |
-| V-growth-01 | פרסום אוטומטי בפייסבוק ובאינסטגרם | חלקי | 20 | פרסום יוצא רק באישור, ונראה במסך הניהול. |
-| V-growth-02 | קהלים, המרות וקמפיינים במרכז צמיחה אחד | חלקי | 20 | במקום אחד רואים איזה פרסום הביא כניסה ומה קרה אחריה. |
-| V-growth-03 | צמיחה בוואטסאפ: Click-to-WhatsApp ומסרים | מושהה | 20 | הכניסה מוואטסאפ מובילה לדף מתאים, בהסכמה בלבד. |
-| V-growth-04 | דף חוויה לפי מקור הכניסה | חלקי | 8 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) |
-| V-growth-05 | ייחוס, UTM ובונה קישורים | חלקי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#ai-engines) |
-| J-home-01 | סדר דף הבית כמכלול אחד | בקוד החי | 8 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) |
-| J-home-03 | יחידת מפת המציאות בבית | בקוד החי | 19 | היחידה מציגה לבדה את פוסט תיעוד האירועים האחרון שירד מהעדכונים, בלי כפילות. |
-| J-home-04 | כותרת הבית: ״סוד 1820״ והקישור ״מהו הסוד?״ | עתידי | 16 | הכותרת והמסמך הראשון אומרים את אותן מילים. |
-| J-home-05 | שני שערי כניסה בבית | חלקי | 8 | שני השערים נראים ומובילים לחדר פתוח. |
-| J-home-07 | סרטוני הדגל וספריית סרטוני קוד המציאות | מושהה | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-six-20261229) |
-| J-home-08 | אין אזורים ריקים | חלקי | 16 | אין שטח ריק במסך הראשון ב־390 וב־1440, והגלילה יציבה. |
-| J-navigation-11 | העולם ״בשיפוצים״ בתפריט בלבד | בקוד החי | 7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| J-navigation-12 | חדר סגור הוא שער מלכותי | חלקי | 7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| J-navigation-15 | פס המתנה אחד לכל החדרים | חלקי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| J-navigation-16 | ניווט עליון קבוע, מיושר, וגלילה אחת | עתידי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) |
-| J-navigation-17 | כתובות בלי 2029 | בקוד החי | 6 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| J-navigation-18 | הסרגל החכם | חלקי | 10 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#save-offer-20261223) |
-| J-navigation-19 | רצועת הודעות ושער גילוי אקראי | לא חוזר | `877f7d34` | לא חוזר. ההחלטה המאוחרת גוברת. |
-| J-design-01 | ארמון פתוח, לא קופסאות | בקוד החי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| J-design-02 | תפקידי צבע קבועים | חלקי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| J-design-03 | הגנה על עיצובים שאושרו | בקוד החי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| J-design-04 | כתב האתר: בלי סריף, ויישור לפי אורך | חלקי | 16 | מבחן מוודא שאין גופן סריף בחזית. |
-| J-design-05 | אבני חן ומדליונים | בקוד החי | 16 | אבן גדולה רק בצד, ומדליון אחיד לדמויות ולמספרים. |
-| J-design-06 | לא חותכים קצות תמונה | חלקי | 16 | תמונת תוכן מוצגת בשלמותה. בדיקה עוברת על כל מקום שחותך. |
-| J-design-07 | שער מקדש רק בבית, ורקעים מאושרים נשמרים | עתידי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| J-design-09 | ארבע משפחות רכיבים ושש משפחות כפתורים | חלקי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| J-design-10 | עיצובי חדרים שאושרו: שער המלכות וחלל הקהילה | בקוד החי | 16 | שער המלכות והרקע של הקהילה נשארים, וצילום השוואה שומר עליהם. |
-| J-design-13 | זהות תנועה וצליל | עתידי | G7 | צליל נשמע רק אחרי הפעלה של המשתמש. |
-| J-design-14 | שמות מוצרים ושיטות נשמרים | בקוד החי | 11 | שם מוצר או שיטה אינו משתנה בלי החלטה רשומה. |
-| J-design-15 | שפת הגילוי והגאולה, בקול המערכת | חלקי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cross-audit-20261229) |
-| J-design-16 | גלגל האותיות כשפת השיטות נדחה | לא חוזר | `67ad9a7e` | לא חוזר. ההחלטה המאוחרת גוברת. |
-| J-design-17 | המגילה המלכותית לפוסטים | בענף | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) |
-| J-posts-media-01 | יחידות חיות בפוסט | בקוד החי | 19 | יחידה חדשה למעלה, יחידת האם נשמרת, וקישור ליחידה פותח אותה. |
-| J-posts-media-03 | תקן פוסט 2029 | חלקי | 19 | המקור במרכז, והעומק נפתח בלחיצה. |
-| J-posts-media-06 | מפת המציאות: סדרת הדגל ועיצובה | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| J-posts-media-07 | ארכיון שיעורי האודיו | לא נמצא בקוד | 19 | ההקלטות נשמרות, ומהן נכנסים רק אירוע וגימטריה עם מקור. |
-| J-posts-media-09 | סוד החשמל | חלקי | 19 | הסדרה נפתחת ממקום אחד עם ייחוס מדויק. |
-| J-gematria-number-02 | גילוי ממורכז בדף מספר ובביטוי | חלקי | 12 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| J-gematria-number-03 | חישוב בכל השיטות חינם תמיד | בקוד החי | 7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| J-gematria-number-05 | כלי ההצלבות | עתידי | 11 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| J-gematria-number-07 | שער המספרים | עתידי | 11 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) |
-| J-gematria-number-09 | מרכז מחקר השם | חלקי | 8 | שם מקבל ערך, פסוק וקשרים, ונשאר פרטי. |
-| J-gematria-number-10 | מטריצת גורל, אספקלריא וקלפים | לא נמצא בקוד | 4 | הכרעת בעלים: לשמר או לפרוש. |
-| J-gematria-number-11 | חיפוש פסוקים לפי ערך | חלקי | 11 | ערך מחזיר פסוקים שלמים עם מראה מקום. |
-| J-gematria-number-14 | מאגר גימטריות ציבורי לפי בחירת המערכת | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| J-gematria-number-15 | פירוק גימטריה והעתקה | בענף | 15 | הפירוק נפתח אות אחר אות וניתן להעתקה. |
-| J-cipher-07 | שער צופן אחד עם ענפים | חלקי | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) |
-| J-cipher-08 | הדרכת חובה לפני הצופן בוטלה | לא חוזר | `48acbe9c` | לא חוזר. ההחלטה המאוחרת גוברת. |
-| J-cipher-10 | פרטיות הצפנים והרשאת הפרסום | חלקי | 7 | צופן מוצג רק לפי הרשאת פרסום, בנפרד ממקום השמירה. ההפרדה פעילה במסד; נשאר לעדכן את נוסח החוזה. |
-| J-cipher-11 | הפרסום הראשון של הצופן | עתידי | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-first-tasks) |
-| J-cipher-12 | סביבת המחקר הישנה נשארת עד שקילות | בקוד החי | 4 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) |
-| J-hall-labs-02 | מעבדת האותיות | בקוד החי | 4 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) |
-| J-hall-labs-03 | שימור כל יכולות ההיכל | חלקי | 4 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| J-hall-labs-06 | היכל המילים | בענף | 4 | חדר אחד לשורש, למראות של מילה ולשפות. |
-| J-hall-labs-09 | אוצר המבנים והדנ״א המרחבי | עתידי | 4 | כל מבנה מאומת לפני שהוא מוצג. |
-| J-hall-labs-10 | גילוי בהיכל עם שאלה ובינה | עתידי | 9 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#hall-discovery) |
-| J-world-tree-06 | עץ החיים ועשר הספירות | עתידי | 19 | תצוגה נוספת של אותו עץ, בלי נתונים נפרדים. |
-| J-world-tree-11 | אוצרות החוקרים נפתחים בהדרגה | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) |
-| J-books-sources-02 | תקן קליטה אחד לספר | בקוד החי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#books-hall-standard) |
-| J-community-04 | לייקים עם תמונות ושמות | חלקי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| J-community-05 | וי כחול | בקוד החי | 18 | הסימון ניתן רק בידי מנהל, ומופיע ליד השם בכל מקום. |
-| J-community-06 | מוני הקהילה | חלקי | 18 | המונה ממשיך את ההיסטוריה, וצפיות בהודעות אינן מוצגות. |
-| J-community-08 | כללי פרסום ממצאים | עתידי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| J-community-11 | כאן · קהילה אחת | בקוד החי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| J-community-12 | הודעה פרטית בין חוקרים | לא נמצא בקוד | 18 | הכרעת בעלים: להחזיר או לפרוש. |
-| J-community-17 | מרכז השידורים | בקוד החי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| J-community-18 | יצירת קשר במקום אחד | בקוד החי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cross-audit-20261229) |
-| J-raziel-ai-02 | זהות ושמות של רזיאל | חלקי | 10 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) |
-| J-raziel-ai-04 | רזיאל בתוך התוכן | עתידי | 10 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| J-raziel-ai-05 | רזיאל מדריך | בענף | 10 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| J-raziel-ai-09 | אין עיבוד בינה אוטומטי בלי אישור | בקוד החי | 9 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| J-journeys-07 | פיתוח המסעות אחרי הצופן וההיכל | מושהה | 14 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#royal-dependencies-20261223) |
-| J-journeys-08 | מסע החיים | מושהה | 14 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| J-personal-05 | שדה מספרי אישי | עתידי | G7 | השכבה פרטית לחלוטין וניתנת למחיקה. |
-| J-personal-06 | עדשת חלומות | עתידי | G7 | הרישום פרטי לחלוטין וניתן למחיקה. |
-| J-personal-08 | אדם, חשבון וזהות נפרדים | חלקי | 7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) |
-| J-follow-updates-05 | התראה אחת לכל עדכון | חלקי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#books-hall-standard) |
-| J-follow-updates-06 | ״עכשיו״ נקי ועל בסיס הקהילה | בקוד החי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| J-follow-updates-12 | הודעה לכותב כשהרמז אושר | עתידי | 18 | מי ששלח רמז מקבל הודעה עם קישור למקום שבו פורסם. |
-| J-share-seo-ai-01 | שם רשמי אחד | בקוד החי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| J-share-seo-ai-02 | אינדוקס פתוח | בקוד החי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) |
-| J-share-seo-ai-05 | שיתוף ממצא עם שם ותוצאה | עתידי | 15 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| J-share-seo-ai-06 | שם וכותרת החיפוש של צ׳אט הקהילה | עתידי | 20 | לדף הצ׳אט כותרת חיפוש משלו, והחדר ממשיך להיקרא צ׳אט הקהילה. |
-| J-stats-measure-03 | קיר המילים הציבורי | עתידי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| J-stats-measure-04 | ארבעה מדדים נפרדים | חלקי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| J-reality-stream-04 | תמונה עם גימטריה נכנסת לזרם | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| J-admin-02 | הארמון המאוחד: מהחלטה ועד האתר החי | חלקי | 21 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) |
-| J-admin-03 | סדר העבודה: פריוויו, אופטימיזציה, קבלה | בקוד החי | 21 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) |
-| J-admin-04 | החזית נבחרת ביד ולא בניקוד | בקוד החי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-six-20261229) |
-| J-admin-05 | רדאר תחזוקה עצמית | חלקי | 21 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#future-capability-gates) |
-| J-admin-06 | רכיבים כתובים בלי מסך | עתידי | 3 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) |
-| J-privacy-02 | שם המנהל אינו מוצג לעולם | בקוד החי | 7 | מבחן מוודא שהשם אינו מופיע בתוצאה, בקרדיט או בפוסט. |
-| J-3d-spatial-04 | סצנות שיטה ושפת צורה | חלקי | 16 | לכל שיטה סצנה קצרה באותו סידור של אותיות ומילים. |
-| J-growth-01 | שגרירים והזמנת חברים | מושהה | G5 | הכרעת בעלים לפני פיתוח. |
-| J-growth-03 | ממשק גימטריה לאתרים אחרים | לא נמצא בקוד | G7 | הכרעת בעלים לפני פיתוח. |
-| J-growth-04 | משפך ״שיעור 1״ ושרשרת המחשבון לשיתוף | חלקי | 8 | תוצאה מובילה לתוצאה, ומשם לשיעור הראשון. |
-| J-growth-05 | החזרת הפעילות של המערכת הישנה | חלקי | 8 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#royal-dependencies-20261223) |
-| J-growth-06 | מכון מחקר חי: תוכנית חצי שנה | עתידי | 21 | היעד מתורגם לשורות בתוכנית, ולא נשאר כותרת. |
+| מזהה | יכולת | מצב | חבילה | מה סוגר | נשען על |
+|---|---|---|---|---|---|
+| V-home-01 | מסך פתיחה חי של הארמון | בקוד החי | 5 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `src/components/experience2029/HomeHeroMotion2029.jsx`, `src/components/experience2029/HomeFrame2029.jsx` |
+| V-home-02 | אירוע מוביל ותיעוד רמזים חזקים (EVENT-01) | חלקי | 19 | רמז חזק שפורסם מופיע גם ברצף האירועים, בלי עותק, ואפשר לעבור בו אחורה וקדימה. | `/` |
+| V-home-03 | הגילוי היומי | חלקי | 18 | אותו גילוי בבית וב"עכשיו", עם חוט תגובות אחד. | `/`, `action:now.open` |
+| V-home-04 | הרמז היומי ומילת היום | בקוד החי | 8 | המילה היומית מופיעה בבית, פותחת חישוב ומתחלפת פעם ביום. | `src/lib/dailyWord.js`, `src/components/gematria2029/CalculatorWordsBar2029.jsx` |
+| V-home-05 | מה חדש מאז הביקור האחרון | בקוד החי | 18 | בביקור חוזר מוצג רק מה שנוסף מאז, וההמשך חוזר למקום האחרון. | `src/components/experience2029/HomeSince.jsx`, `src/pages/Home2029Page.jsx` |
+| V-home-06 | סטורי אור הגאולה בשלוש כניסות | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `/`, `/or-geula` |
+| V-home-07 | מפת התקדמות של חלקים בבנייה והודעה כשנפתח | בקוד החי | 7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `src/components/experience2029/BuildingSignupNote2029.jsx`, `src/components/experience2029/HomeComposition2029.jsx` |
+| V-home-08 | דף ״כאן מתחילים״ והמבקר החדש | בקוד החי | 8 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) | `src/pages/Start2029Page.jsx` |
+| V-home-09 | עדכון בראש הבית ומקום קבוע לעדכונים | בענף | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) | – |
+| V-home-10 | הצלבת השבוע | עתידי | 19 | הצלבה אחת מאושרת בשבוע, עם תאריך וקישור לממצא. | – |
+| V-navigation-01 | חמש כניסות ראשיות וסדר תפריט אחד | בקוד החי | 6 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) | `src/components/experience2029/PublicMenuSections2029.jsx`, `src/components/palaceNav2029/PalaceMenu2029.jsx` |
+| V-navigation-02 | קוביית ההפתעה בסרגל העליון | בקוד החי | 6 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#royal-dependencies-20261223) | `src/lib/surprise2029.js`, `src/components/experience2029/RoyalShellBar2029.jsx`, `src/components/experience2029/SystemFrame2029.jsx`, `test/surprise-2029.test.mjs`, `action:surprise.open` |
+| V-navigation-03 | כניסת היכל וקהילה בסרגל העליון | מושהה | 6 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#royal-dependencies-20261223) | – |
+| V-navigation-04 | סרגל ״כאן״: הקשר, מחקר והמסע שלי | חלקי | 10 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `action:here.open` |
+| V-navigation-05 | מצפן המחקר ונקודת המיקום | חלקי | 12 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `action:place.map` |
+| V-navigation-06 | חלוניות זכוכית בשלושה גבהים | בקוד החי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `src/components/experience2029/RoyalSheet2029.jsx`, `src/lib/useRoyalDialog2029.js` |
+| V-navigation-07 | ״חזור״ סוגר חלונית ולא את הדף | בענף | 6 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cross-audit-20261229) | – |
+| V-navigation-08 | חזרה מדויקת לשורה שממנה יצאתי | חלקי | 12 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cross-audit-20261229) | `src/lib/returnPlace2029.js` |
+| V-navigation-09 | חיפוש אחד לכל הארמון | בקוד החי | 17 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `src/components/experience2029/SiteSearch2029.jsx`, `src/components/experience2029/useSiteSearch2029.js` |
+| V-navigation-10 | לוח פקודות וקיצורי מקלדת | חלקי | 6 | קיצור מקלדת אחד פותח את החיפוש מכל חדר, או שהיכולת נסגרת בהחלטה. | `action:search.open` |
+| V-navigation-11 | פעולה ראשית אחת ליד מספר | חלקי | 15 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `action:research.save` |
+| V-navigation-12 | מפת האתר החיה | בקוד החי | 6 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `src/components/palaceNav2029/PalaceMap2029.jsx`, `src/components/palaceNav2029/PalaceScene2029.jsx` |
+| V-navigation-13 | כתר דינמי | בקוד החי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) | `src/components/experience2029/RoyalShellBar2029.jsx`, `src/components/experience2029/HomeLiving2029.jsx` |
+| V-navigation-14 | סרגל צד קבוע ועננים קופצים | מושהה | 10 | הכרעת בעלים: לשלב ב"כאן" או לסגור. | – |
+| V-navigation-15 | צ׳יפ ״להבין · לחקור · לחבר · להתקדם״ | חלקי | 10 | כל הצעת המשך ב"כאן" שייכת לאחד מארבעת סוגי הצעד. | `action:here.open` |
+| V-navigation-16 | ״מה זה?״, מדריך וסיורים בחדרים | חלקי | 8 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `src/components/experience2029/LearnMark2029.jsx` |
+| V-design-01 | שני מצבי חוויה: מלכות ומצפה | בקוד החי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) | `src/components/experience2029/MyPalace2029.jsx` |
+| V-design-02 | ארבעה מצבי פריסה ואיכות המחשה מסתגלת | חלקי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) | `action:display.experience` |
+| V-design-03 | ספריית Royal Foundation | חלקי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `src/components/experience2029/royalFoundationRegistry2029.js` |
+| V-design-04 | סמלים חיים והיררכיית תנועה | חלקי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) | `src/components/experience2029/RoyalMotion2029.jsx` |
+| V-design-05 | זהות מותג: כתר וכיתוב, לוגו נפתח ונסגר | חלקי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) | `action:display.crown`, `action:home.open` |
+| V-design-06 | סרט לידת כדור הארץ כפתיח | מושהה | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-six-20261229) | – |
+| V-design-07 | צבע והיררכיה לפי כותב | חלקי | 19 | כותב אורח מזוהה ליד הקטע שלו, בלי לשנות את קריאות הטקסט. | `/post/:slug` |
+| V-design-08 | סימני אצירה יהלום וזהב לחיצים | בקוד החי | 19 | לחיצה על הסימן מסבירה למה הפריט נבחר, בבית ובדף המספר. | `src/components/experience2029/CurationMark2029.jsx`, `src/components/number2029/NumberCore2029.jsx` |
+| V-design-09 | הכתר 1820 ואוצרות הזהב כמרכז אחד | חלקי | 19 | מקום אחד מציג את כתר 1820 ואת עוגני הזהב, וכל אחד פותח את הדף שלו. | `/number/:value` |
+| V-design-10 | תאורות: לילה, יום וקלף | בקוד החי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `src/lib/themePreset2029.js`, `src/lib/displayAccount.js` |
+| V-design-11 | קומפוזיציית סצנה לפי משמעות | עתידי | 16 | לסצנה חדשה רשומה המשמעות שממנה נבנתה. | – |
+| V-posts-media-01 | קורא פוסט אחד לכל הפוסטים | בקוד החי | 5 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) | `src/pages/Post2029Page.jsx`, `src/lib/research/postArticleDocument2029.js` |
+| V-posts-media-02 | עומק בסוף הפוסט: קשרים, מפגש ומקורות | בקוד החי | 19 | בסוף כל פוסט נפתחים הקשרים, השיחה והמקורות שלו. | `src/components/experience2029/PostConnections2029.jsx`, `src/components/experience2029/PostComments2029.jsx` |
+| V-posts-media-03 | שש הכוסות של הפוסט | חלקי | 15 | פעולות הקורא יושבות ברצועה אחת באותו סדר בכל פוסט. | `/post/:slug`, `action:post.share` |
+| V-posts-media-04 | מספרים וביטויים לחיצים בתוך הטקסט | בקוד החי | 15 | בכל גימטריה הביטוי והמספר לחיצים בנפרד, והקריאה אינה נעזבת. | `src/components/experience2029/UnitGematria2029.jsx`, `src/components/number2029/NumberDrawer2029.jsx` |
+| V-posts-media-05 | מפת המציאות: יחידות, מקורות ועדכונים | בקוד החי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `src/components/research/MapUnitTimeline2029.jsx`, `src/lib/research/postUnitStore2029.js` |
+| V-posts-media-06 | עריכת יחידה ותיקון מקור בתוך הפוסט | בקוד החי | 19 | עורך מתקן יחידה במקום, והגרסה הקודמת נשמרת. | `src/components/experience2029/PostUnitEditors2029.jsx`, `src/components/experience2029/UnitDocumentEditor2029.jsx` |
+| V-posts-media-07 | מד התכנסות ומחשבון בראש הפוסט | בקוד החי | 11 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `src/components/experience2029/PostHeroCalculator2029.jsx`, `src/components/experience2029/PostConvergenceMeasures2029.jsx` |
+| V-posts-media-08 | ציר זמן בתוך פוסט | בקוד החי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `src/components/experience2029/PostTimeline2029.jsx`, `src/components/experience2029/Timeline2029.jsx` |
+| V-posts-media-09 | גלריה ונהר תמונות | בקוד החי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `src/components/research/RealityRiver2029.jsx` |
+| V-posts-media-10 | אוספים וגלריות נושאיות | לא נמצא בקוד | 19 | אוסף בעל שם מציג את התמונות שלו עם מקור וקרדיט. | – |
+| V-posts-media-11 | צופה מדיה משותף | בקוד החי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#acceptance-gates) | `src/components/Lightbox.jsx`, `src/components/experience2029/CanonicalMediaImage2029.jsx` |
+| V-posts-media-12 | העלאת חומר ממקום אחד | עתידי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) | – |
+| V-posts-media-13 | OCR לתמונות | חלקי | 9 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `supabase/functions/gallery-ocr/index.ts` |
+| V-posts-media-14 | סדרות: מימד חמש, אור הגאולה, מסרים, סוד החשמל | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `src/lib/research/contentSeries2029Identity.js`, `action:dimension.item` |
+| V-posts-media-15 | ציר וידאו: פרקים ומעבר לנקודה בסרטון | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) | `action:dimension.chapters` |
+| V-posts-media-16 | דף סרטון ותמלול ציבורי | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) | `/video/:assetId`, `/or-geula/video/:id` |
+| V-gematria-number-01 | דף מספר חי בשלוש שכבות | בקוד החי | 12 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `src/pages/Number2029Page.jsx` |
+| V-gematria-number-02 | רצועה רחבה של ביטויים שווים | עתידי | 6 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#royal-dependencies-20261223) | – |
+| V-gematria-number-03 | מחשבון הגימטריה המלכותי | בקוד החי | 11 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `src/lib/gematria.js`, `src/pages/CalculatorPro2029Page.jsx` |
+| V-gematria-number-04 | מחשבון הקהילה | בקוד החי | 11 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) | `src/lib/community.js`, `src/components/gematria2029/CalculatorNameAnalysis2029.jsx` |
+| V-gematria-number-05 | חישוב מהיר מכל עמוד | בקוד החי | 6 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) | `src/components/experience2029/RoyalShellBar2029.jsx`, `src/components/number2029/NumberDrawer2029.jsx` |
+| V-gematria-number-06 | ארבע שיטות אנגלית | בקוד החי | 11 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#royal-dependencies-20261223) | `src/components/gematria2029/EnglishGematriaLane2029.jsx` |
+| V-gematria-number-07 | אותיות וחתכים: דורות מילוי וחיפוש חתך | בקוד החי | 4 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `src/lib/gematria.js` |
+| V-gematria-number-08 | דרכון מתמטי ועדשת הראשוניים | חלקי | 11 | הפירוק, מקום המספר בין הראשוניים וסולם האפס מוצגים מהמנוע הקיים. | `src/components/number2029/NumberLivingWorld2029.jsx` |
+| V-gematria-number-09 | משפחות מספרים ופעולות על מספר (×10, ÷10, 1 לפני, היפוך) | חלקי | 11 | מדף מספר עוברים לעשיריות, ל־1 לפני ולהיפוך, והשם אומר איזו פעולה נעשתה. | `/number/:value` |
+| V-gematria-number-10 | כללי מחקר מועמדים: ספרה מובילה, 1234, 1358 | עתידי | 11 | כל כלל מוכרע: שיטה רשומה, השערה מסומנת או דחייה. | – |
+| V-gematria-number-11 | מצא לי הצלבה: מנוע, מטריצה ועץ ראיות | חלקי | 11 | שתי מילים מחזירות טבלת שיטות, וכל תא פותח את הראיה. | `/cross` |
+| V-gematria-number-12 | בונה השיטות ו״השיטות שלי״ | עתידי | 11 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | – |
+| V-gematria-number-13 | מד התעוררות של מספר, בשלוש שכבות | עתידי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | – |
+| V-gematria-number-14 | מד חכם אחד מפוצל למרכיבים | חלקי | 11 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `/number/:value` |
+| V-gematria-number-15 | דרגות נדירות להצלבה | חלקי | 11 | הדרגה מחושבת מול כל המאגר ומוסברת במשפט. | `/number/:value` |
+| V-gematria-number-16 | ניתוח AI לדף המספר | בקוד החי | 9 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#royal-dependencies-20261223) | `src/components/number2029/NumberAiAnalysis2029.jsx` |
+| V-gematria-number-17 | המחשבון המהבהב | עתידי | 11 | הכרעת בעלים אחרי דוגמה בפריוויו. | – |
+| V-gematria-number-18 | גילוי שם ותאריך אישי | חלקי | 8 | שם או תאריך מובילים לסיפור מספרי פרטי, ושום דבר אינו מתפרסם. | `/community/calculator` |
+| V-gematria-number-19 | מנוע הסיפור: מה המספר שלך מנסה לספר | עתידי | 9 | הסיפור נבנה מממצאים מאומתים ומסומן כפרשנות. | – |
+| V-gematria-number-20 | זיקוק: כוח אחד מאחורי המון ביטויים | עתידי | 9 | קבוצת ביטויים מקבלת עוגן מוצע, מסומן כהצעה. | – |
+| V-gematria-number-21 | חיפוש כמה שמות יחד | חלקי | 11 | למסך הקיים יש כניסה אחת, והוא מציג אילו שמות נפגשים. | `src/components/NameMultiSearch.jsx` |
+| V-gematria-number-22 | נוטריקון, ראשי תיבות ותמורות נוספות | עתידי | 11 | כל שיטה נרשמת במרשם השיטות או נשארת במחקר, מסומנת. | – |
+| V-gematria-number-23 | כל 50 שיטות העומק וייצוא תוצאות | חלקי | 11 | כל השיטות נפתחות יחד ומורידים אותן כטבלה. | `action:calculator.methods` |
+| V-gematria-number-24 | מחשבון רחב במסך מלא | בקוד החי | 11 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) | `src/components/gematria2029/CalculatorHall337.jsx`, `src/components/gematria2029/CalculatorWordsBar2029.jsx` |
+| V-gematria-number-25 | הזנת שעה, תאריך ורגע לחישוב | חלקי | 19 | שעה ותאריך מחושבים במחשבון הקיים ונשמרים כממצא. | `/gematria` |
+| V-gematria-number-26 | מגילת המחשבון וכתר השיטה | בקוד החי | 11 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `src/components/gematria2029/CalculatorCrown337.jsx`, `src/components/gematria2029/calculatorScroll337.css` |
+| V-gematria-number-27 | המספרים העשירים | בענף | 19 | הרשימה מקבלת כניסה מההיכל או מהעולם. | – |
+| V-gematria-number-28 | חיפוש לפי ערך באנגלית | חלקי | 11 | ערך מחזיר מילים באנגלית, מופרדות מהעברית. | `src/components/gematria2029/EnglishGematriaLane2029.jsx` |
+| V-gematria-number-29 | שפת המספרים: שורשים, קריאות וענפים | חלקי | 11 | הכרעת בעלים: אימוץ או השהיה. | `/number/:value` |
+| V-gematria-number-30 | מה קורה עכשיו סביב המספר | חלקי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `src/components/number2029/NumberLivingWorld2029.jsx` |
+| V-cipher-01 | חיפוש צופן בתורה ובתנ״ך | בקוד החי | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-capability-map) | `src/pages/Els2029Page.jsx`, `src/components/experience2029/ElsNativeClassic2029.jsx` |
+| V-cipher-02 | מטריצה: הגדלה, סימון, חציות ופסוקים | בקוד החי | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) | `src/components/experience2029/ElsNativeClassic2029.jsx` |
+| V-cipher-03 | שני מצבים: מלכותי ומקצועי | בענף | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) | – |
+| V-cipher-04 | גלה לי: גילוי מוביל וחלופות | חלקי | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-full-plan) | `/code`, `cipher:F03` |
+| V-cipher-05 | חמש שיטות גילוי בתפריט | בקוד החי | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) | `src/components/experience2029/ElsDiscoveryProfiles2029.jsx` |
+| V-cipher-06 | שמירת צופן, אוספים ומחיקה | בקוד החי | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) | `src/components/experience2029/ElsSavePanel2029.jsx`, `src/components/experience2029/ElsSavedLibrary2029.jsx` |
+| V-cipher-07 | ספריית הצפנים הציבורית | בקוד החי | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `/codes` |
+| V-cipher-08 | שכבות ונפח למטריצה, במדרגות | בענף | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-capability-map) | – |
+| V-cipher-09 | 23 יכולות מנוע שאין אליהן כניסה | חלקי | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-capability-map) | `cipher:A20`, `cipher:B07`, `cipher:B08`, `cipher:B09`, `cipher:B11`, `cipher:B15`, `cipher:B16`, `cipher:E02`, `cipher:E05`, `cipher:E06`, `cipher:E08`, `cipher:E09`, `cipher:E10`, `cipher:F01`, `cipher:F02`, `cipher:F05`, `cipher:F06`, `cipher:F07`, `cipher:G04`, `cipher:G05`, `cipher:G08`, `cipher:G09`, `cipher:G10` |
+| V-cipher-10 | נדירות, בקרות ומודל אפס | חלקי | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-capability-map) | `cipher:E03`, `cipher:E09`, `cipher:E10` |
+| V-cipher-11 | השוואת מטריצות ומתכון חיפוש שמור | עתידי | 13 | מתכון שמור מחזיר את אותו חיפוש, ושתי מטריצות נראות זו לצד זו. | – |
+| V-cipher-12 | ממצא הופך לציר חדש | חלקי | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-capability-map) | `cipher:C02` |
+| V-cipher-13 | דילוג כממד מחקר | חלקי | 13 | לחיצה על ערך הדילוג פותחת את המספר שלו. | `cipher:D04`, `cipher:B12` |
+| V-cipher-14 | צופן במילים מפוצלות | חלקי | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-capability-map) | `cipher:B10` |
+| V-cipher-15 | אות בתורה כנקודה במרחב | חלקי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-capability-map) | `cipher:A06`, `cipher:A20` |
+| V-cipher-16 | קריאת AI למטריצה | חלקי | 9 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) | `action:els.raziel` |
+| V-cipher-17 | דיון ותגובות על צופן | חלקי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) | `action:cipher.comment` |
+| V-cipher-18 | סרטון על תא במטריצה | בענף | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) | – |
+| V-cipher-19 | שיתוף צופן ותמונת מטריצה | בקוד החי | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) | `src/components/experience2029/ElsMatrixShare2029.jsx`, `src/lib/elsMatrixImage.js` |
+| V-cipher-20 | צופן בספר אחד וחלון לפני/אחרי | חלקי | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-capability-map) | `/code`, `cipher:B04`, `cipher:B05` |
+| V-cipher-21 | הסבר מודרך לממצא ורמות 0–4 | מושהה | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-capability-map) | – |
+| V-cipher-22 | מחקר שאפשר לשחזר | חלקי | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#one-discovery) | `cipher:G07`, `cipher:A26` |
+| V-cipher-23 | קובייה בתוך מסך הצופן | עתידי | 13 | במסך הצופן יש קובייה משלו, אחרי הדיון על צופן. זו יכולת נפרדת מקוביית ההפתעה שבסרגל העליון. | – |
+| V-hall-labs-01 | היכל כמוזיאון של מעבדות | בקוד החי | 4 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) | `src/components/heichal/HallDial2029.jsx` |
+| V-hall-labs-02 | מעבדת הגילוי: נושא אחד בכל המרחבים | בקוד החי | 4 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) | `src/components/heichal/methods/methods.css`, `src/components/heichal/methods/LabFrame.jsx` |
+| V-hall-labs-03 | גת״ם: גימטריה מרחבית | בקוד החי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) | `src/components/gematria2029/StructureScene3D2029.jsx`, `src/components/gematria2029/MistaterScene3D2029.jsx` |
+| V-hall-labs-04 | כדור, פירמידה וספירלה בגת״ם | עתידי | 16 | כל מבנה עובד על אותו מנוע מרחבי, או נסגר בהחלטה. | – |
+| V-hall-labs-05 | סריקת מבנה מרחבי בכל המאגר | עתידי | 4 | חיפוש מבנה מחזיר ממצאים עם השוואה למקרה. | – |
+| V-hall-labs-06 | מנסרה והצלבות בהיכל | בקוד החי | 4 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) | `src/components/heichal/methods/methods.css`, `src/components/heichal/methods/spaces.js` |
+| V-hall-labs-07 | ממלכת המספרים | חלקי | 4 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) | `src/pages/Kingdom2029Page.jsx` |
+| V-hall-labs-08 | היכל המראות ושפות | עתידי | 4 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | – |
+| V-hall-labs-09 | שבע החקירות האוטומטיות | עתידי | 4 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | – |
+| V-hall-labs-10 | בינה מלכותית בהיכל | עתידי | 9 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | – |
+| V-hall-labs-11 | אטלס המחקר | עתידי | 4 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | – |
+| V-hall-labs-12 | אוצר המחקרים והספרייה האישית בהיכל | עתידי | 8 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#royal-dependencies-20261223) | – |
+| V-hall-labs-13 | חדר ״חיבורים למרחבי המערכת״ | עתידי | 12 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#one-discovery) | – |
+| V-hall-labs-14 | המרחב השמיני: מחקר קהילתי | עתידי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | – |
+| V-hall-labs-15 | בית המדרש: מסלולי לימוד ותרגול | חלקי | 19 | לומדים שיטה, מתרגלים ומקבלים את השיעור הבא. החדר נכנס לבדיקות הפתיחה והנגישות. | `/beit-midrash`, `/beit-midrash/:method` |
+| V-hall-labs-16 | עשרת מדורי בית המדרש הישן (סוד הסודות 1820, הגשת חידוש, אטלס) | חלקי | 19 | לכל אחד מעשרת המדורים יש יעד היום או החלטה. | `/beit-midrash` |
+| V-hall-labs-17 | ארמון 929: מפגשי שיטות בתנ״ך | בקוד החי | 11 | הפרקים מוצגים מול הגרלות להשוואה, ובדיקה שומרת על כך. | `src/components/heichal/royal20/plan.js` |
+| V-hall-labs-18 | שש־עשרה שיטות ניסיוניות | בקוד החי | 11 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `src/components/heichal/methods/spaces.js`, `src/components/heichal/methods/MethodsLab2029.jsx` |
+| V-hall-labs-19 | שערי ארבע ההדגמות: אות, פסוק, מסתתר, משולש | חלקי | 4 | לארבע ההדגמות יש כניסה מההיכל, או שהן נשמרות עם סיבה. | `action:hall.room` |
+| V-hall-labs-20 | קובץ לניתוח | עתידי | 9 | קובץ מחזיר מספרים וביטויים להצעה בלבד, והוא נשאר פרטי. | – |
+| V-hall-labs-21 | Name Lab ומפתח השם | חלקי | 8 | שם מקבל אותיות, משפחות, צופן ומשמעות במקום אחד. | `src/components/gematria2029/CalculatorNameAnalysis2029.jsx` |
+| V-world-tree-01 | העולם כמרחב התמצאות | בקוד החי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `src/pages/World2029Page.jsx` |
+| V-world-tree-02 | עץ אחד משותף | בקוד החי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) | `src/components/experience2029/RoyalTree337.jsx`, `src/components/tree2029/tree2029.css` |
+| V-world-tree-03 | משפחות עוגן 116, 59, 62, 148 | עתידי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | – |
+| V-world-tree-04 | אטלס קשרים לפי סוג | עתידי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | – |
+| V-world-tree-05 | מספר 161 | עתידי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | – |
+| V-world-tree-06 | 787 כרמז השנה | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `/world` |
+| V-world-tree-07 | העת הזאת וציר ההתגלות | בקוד החי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `src/components/experience2029/DiscoveryAxis2029.jsx`, `src/components/experience2029/TimeNow2029.jsx` |
+| V-world-tree-08 | שנים כעוגן זמן בדף המספר | בקוד החי | 19 | דף מספר מציג את השנים שלו ואת הלוח שלהן. | `src/components/topic2029/GematriaYears2029.jsx`, `src/lib/research/gematriaTime2029.js` |
+| V-world-tree-09 | שכבת זמן משותפת ומחקר לאחור | חלקי | 19 | בחירת תאריך מציגה מה היה ומה חזר, מכל החומרים הציבוריים. | `/timeline` |
+| V-world-tree-10 | נושא כמרכז חי | בקוד החי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) | `src/components/topic2029/TopicLive2029.jsx` |
+| V-world-tree-11 | שבע סדרות המספרים (111–999, סובב עולם, ההכפלה) | בקוד החי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `src/components/research/WorldRealm2029.jsx` |
+| V-world-tree-12 | שבילי שפה בין מילים | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `/languages` |
+| V-world-tree-13 | קשרים מסודרים לפי חוזק | חלקי | 12 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-first-publication) | `/world` |
+| V-world-tree-14 | מספרים לחיצים על התמונה עצמה | עתידי | 19 | לחיצה על מספר בתמונה פותחת אותו, וההורדה שומרת את ההדגשה. | – |
+| V-world-tree-15 | כניסה דרך שיטות המערכת | חלקי | 19 | משיטה מגיעים לכל הממצאים שלה. | `/beit-midrash/:method` |
+| V-world-tree-16 | גשרים בין עוגנים 1020⇄1820 | חלקי | 19 | מקטע אחד מראה מה משותף לשני עוגנים. | `/world` |
+| V-world-tree-17 | מקור מלא תמיד במרחק לחיצה | בקוד החי | 12 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-first-publication) | `src/components/research/WorldExactSources2029.jsx`, `src/components/experience2029/PostExternalSourceUnit2029.jsx` |
+| V-world-tree-18 | מועמדי קשר סמנטיים | עתידי | 9 | ההצעה מסומנת כהצעה, ונכנסת לעץ רק באישור. | – |
+| V-world-tree-19 | פורים והחגים כעדשה אחת | עתידי | 19 | החגים מוצגים כתחנות, מסומנות כפרשנות. | – |
+| V-world-tree-20 | קטלוג מקום ואדם (Entity Hub) | חלקי | 19 | פסוק, מקום, אדם, תמונה וספר נפתחים באותה צורה. | `/entity-hub-preview/:type/:key` |
+| V-books-sources-01 | ספרייה וקורא ספרים | בקוד החי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) | `src/pages/BookReader2029Page.jsx` |
+| V-books-sources-02 | אהבת תורה ומוזיאון 12 עדשות | בקוד החי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#books-hall-standard) | `src/pages/AhavatRoyalBook2029Page.jsx` |
+| V-books-sources-03 | ספר יצירה: עולם, גלגלים וטבלאות | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cross-audit-20261229) | `src/pages/SeferYetzirahWorld2029Page.jsx` |
+| V-books-sources-04 | דעת תבונות וספר הבהיר | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cross-audit-20261229) | `src/pages/DaatTevunotTree2029Page.jsx` |
+| V-books-sources-05 | תנ״ך: קורא פסוקים וחיפוש לפי ערך | בקוד החי | 11 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `/heichal` |
+| V-books-sources-06 | רצף מילים בפסוק לפי ערך | עתידי | 11 | מוצאים רצף מילים בפסוק לפי ערך, עם הפסוק המלא. | – |
+| V-books-sources-07 | דף הספר: שמירה, המשך קריאה וגילויים | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#books-hall-standard) | `action:book.save` |
+| V-books-sources-08 | מצבי ספר: קריאה, מפה, מקור, מחקר | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#books-hall-standard) | `action:book.read`, `action:book.scan`, `action:book.rooms` |
+| V-books-sources-09 | מסע מודרך בתוך ספר והשוואה בין ספרים | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#books-hall-standard) | `src/pages/BooksLibraryJourney2029Page.jsx` |
+| V-books-sources-10 | התראה על מקור חסר ורכישת ספר | עתידי | 19 | מקור חסר מסומן, עם הדרך להשיג אותו. | – |
+| V-books-sources-11 | מה נפתח מזה? העמקה בשני ענפים | חלקי | 12 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#one-discovery) | `action:books.relations` |
+| V-books-sources-12 | ספרייה פרטית של ספרים | מושהה | 12 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | – |
+| B-open-door | כל ספר נפתח ונסגר לפי הדגל שלו | קיים וחלש יותר | 7 | בסביבה מבודדת, אהבת תורה ודעת תבונות נפתחות ונסגרות בנפרד בכל ארבעת המצבים. ספר בלי אישור רשום אינו נפתח. | `src/lib/bookOpen2029.js`, `src/lib/productLifecycle2029.js` |
+| B-open-lock | סגירת ספר מגיעה לכל המסלולים | קיים וחלש יותר | 7 | סגירה באמצע קריאה מחזירה למקום הספר במדף. קישור ישיר, חלק ועמוד של ספר סגור אינם נפתחים. כשהדגל אינו עונה, המצב הרשום נשאר. | `src/components/books2029/royal/BookGate2029.jsx` |
+| B-open-search | ספר פתוח נמצא בחיפוש, ספר סגור לא | חלקי | 17 | חיפוש מילים מתוך כותרת קטע מגיע לקטע המדויק בספר פתוח. אותו חיפוש בספר סגור אינו מציג תוכן. | `src/lib/bookPassages2029.js` |
+| B-open-sources | המהדורה כתובה בדף, גם מה שלא ידוע | חלקי | 19 | בדף של כל ספר נקראים המהדורה, מקור הנוסח ומה עוד פתוח. דעת תבונות מוצגת כמהדורה מוקלדת. | `src/data/bookReader2029.js` |
+| B-open-scan | הדפוס נפתח בכל ספר פתוח | חלקי | 19 | בנייד נפתחים העמוד הראשון, האמצעי והאחרון של כל ספר פתוח, או שמוצגת הודעה ברורה ולא עמוד לבן. | `src/components/books2029/BookPdfPage2029.jsx` |
+| B-open-links | כתובת לכל חלק ועמוד, עם חזרה מדויקת | חלקי | 15 | קישור לחלק ולעמוד בשני הספרים נפתח במקום, וחזרה מביאה למדף באותו מקום. אין לציבור קישור למסוף הניהול. | `src/data/bookDoor.js` |
+| B-open-index | מסמך שרת ומפת אתר לפי מצב הספר | קיים וחלש יותר | 5 | לכל ספר פתוח כותרת, תיאור, תמונת שיתוף, מילים ראשונות ו־index. ספר סגור מקבל noindex ואינו במפת האתר. | `src/lib/royalBookDocument2029.js` |
+| V-community-01 | קהילה אחת עם שער וענפים | בקוד החי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `src/lib/community.js`, `src/components/community2029/CommunityHub2029.jsx` |
+| V-community-02 | שרשורים, תגובות ולייקים | חלקי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `action:talk.reply` |
+| V-community-03 | דיון בדף המספר ובממצא | חלקי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `action:offer.participate` |
+| V-community-04 | מצאת רמז? שלח לבדיקה | עתידי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | – |
+| V-community-05 | הסכמת תורם כפולה: שמירה ופרסום בנפרד | לא נמצא בקוד | 18 | שמירה ופרסום מאושרים בנפרד, וביטול מוריד את הפריט מכל מקום. | – |
+| V-community-06 | מהקהילה לעץ | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `action:talk.tree` |
+| V-community-07 | ממצאים אוטומטיים מהמקורות | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `/community` |
+| V-community-08 | קבוצות וערוצים לפי נושא | מושהה | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | – |
+| V-community-09 | קהילה סגורה, עם הפרדה מלאה מהציבור | מושהה | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | – |
+| V-community-10 | שדרוג הצ׳אט ומעבר מהצ׳אט הישן | בקוד החי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `src/lib/community.js`, `src/components/community2029/LegacyOpenWebChat2029.jsx` |
+| V-community-11 | עמוד חוקר לכל תורם | בקוד החי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `src/lib/community.js` |
+| V-community-12 | אותו דף לכל אדם עם לשוניות מותנות | חלקי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-six-20261229) | `/researcher/:slug`, `/community/researcher/:slug` |
+| V-community-13 | דירוג R0–R7 ומדליית חוקר | חלקי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `src/components/contributor2029/ContributorRankSeal2029.jsx` |
+| V-community-14 | משימות, אתגרים וציוני דרך | מושהה | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | – |
+| V-community-15 | מדריך חוקרים וחיפוש אנשים | בקוד החי | 18 | הרשימה מסודרת לפי פעילות ותחום, ומכל שם מגיעים לדף שלו. | `src/lib/community.js` |
+| V-community-16 | המלצות על אנשים ותחומים | עתידי | 18 | ההצעה מבוססת על פעילות ציבורית בלבד. | – |
+| V-community-17 | הזדהות היסטורית ותביעת פרופיל | בקוד החי | 18 | כותב ותיק מבקש את החומר שלו, והשיוך נעשה רק אחרי אישור. | `src/components/community2029/LegacyAccountClaim.jsx`, `src/components/community2029/CommunityLive2029.jsx` |
+| V-community-18 | ארכיון הודעות היסטורי וחיפוש | חלקי | 18 | חיפוש לפי אדם, תאריך ומילה, רק בחומר שמותר להציג. | `src/components/community2029/LegacyOpenWebChat2029.jsx` |
+| V-community-19 | ערוץ החידושים של המערכת | עתידי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | – |
+| V-community-20 | שיתוף קהילתי דורש מילים שלך | בקוד החי | 18 | שיתוף לקהילה דורש שורה של השולח ומצרף כרטיס מקור. | `src/components/experience2029/FindingShareSheet2029.jsx`, `src/components/experience2029/ShareMore2029.jsx` |
+| V-community-21 | רדאר אישי וקבוצתי של מספרים חוזרים | עתידי | 18 | המשתתף רואה אילו מספרים חוזרים אצלו, בלי לחשוף אחרים. | – |
+| V-community-22 | מרכז הודעות אישיות | בקוד החי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#royal-dependencies-20261223) | `src/features/personalPanels/MessagesHub.jsx` |
+| V-raziel-ai-01 | רזיאל כמלווה אחד בכל האתר | מושהה | 10 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | – |
+| V-raziel-ai-02 | מה אני רואה עכשיו? | חלקי | 10 | רזיאל אומר על מה הדף ומציע צעד אחד. נבדק כשרזיאל ייפתח. | `action:raziel.open` |
+| V-raziel-ai-03 | צילום מסך, שיתוף מאנדרואיד ותוסף Chrome לרזיאל | עתידי | G7 | חומר מבחוץ נכנס רק אחרי אישור מפורש של השולח. | – |
+| V-raziel-ai-04 | מסלול מחקר מ־2 עד 4 צעדים | בענף | 10 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-capability-map) | – |
+| V-raziel-ai-05 | למד אותי / בצע / הפעל עבורי | חלקי | 10 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) | `action:raziel.open` |
+| V-raziel-ai-06 | זיכרון מחקר בהרשאה | מושהה | 10 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#future-capability-gates) | – |
+| V-raziel-ai-07 | פענוח ישיר של Claude | חלקי | 9 | המסלול מחובר למכסה ולמנוע הקיימים, או נסגר בהחלטה. | `supabase/functions/claude-raziel/index.ts` |
+| V-raziel-ai-08 | ניתוח דרך תמונה ומשפט (golden 363) | עתידי | 9 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#hall-discovery) | – |
+| V-raziel-ai-09 | רזיאל בוואטסאפ | חלקי | 10 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `supabase/functions/wa-raziel/index.ts` |
+| V-raziel-ai-10 | ניתוב מודלים חסכוני | חלקי | 9 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#g4-golden-set) | `supabase/functions/ai-analyze/index.ts` |
+| V-raziel-ai-11 | עובדות הצלבה בלי AI, ומניעת הרצה כפולה | חלקי | 9 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#g4-golden-set) | `src/components/number2029/NumberAiAnalysis2029.jsx` |
+| V-raziel-ai-12 | מצב אתגר: לסתור ממצא | עתידי | 9 | הבינה מציגה את החולשות של הממצא לצד הראיות. | – |
+| V-raziel-ai-13 | מנהל בשפה טבעית | חלקי | 21 | שאלה בעברית מחזירה מצב מאומת. כל פעולה נשארת באישור. | `src/components/admin2029/AdminGateRaziel2029.jsx` |
+| V-raziel-ai-14 | חדר מחקר ממושך | עתידי | G7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) | – |
+| V-journeys-01 | מפת החיים האישית | מושהה | 14 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | – |
+| V-journeys-02 | עץ משפחתי והזמנת בני משפחה | מושהה | 14 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | – |
+| V-journeys-03 | קלט אישי רחב: שעות, חלומות, צילומים | מושהה | 14 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | – |
+| V-journeys-04 | צופן בתוך מסע החיים | מושהה | 14 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#workbook-reconciliation) | – |
+| V-journeys-05 | מסע קבוצתי | עתידי | 14 | כמה אנשים הולכים במסלול אחד, וכל אחד רואה מה הוא שיתף. | – |
+| V-journeys-06 | מסע מודרך 878 | מושהה | 14 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | – |
+| V-journeys-07 | ספריית מסעות וסטודיו | מושהה | 14 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | – |
+| V-journeys-08 | מסע מסתעף וחזרה לכל תחנה | בענף | 14 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) | – |
+| V-journeys-09 | מסע ההתכנסות ומפת חום לסיפור השם | עתידי | 14 | המפה מראה מתי כל ביטוי הצטרף לאותו מספר. | – |
+| V-personal-01 | אזור אישי אחד | בקוד החי | 8 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#royal-dependencies-20261223) | `/2029/me/:module` |
+| V-personal-02 | חמש העדשות של המרכז האישי | חלקי | 12 | האזור האישי מציג את חמשת התחומים ואת הצעד הבא. | `action:personal.module` |
+| V-personal-03 | אוצר המחקרים שלי, ואחריו ״העץ שלי״ | חלקי | 8 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#royal-dependencies-20261223) | `/2029/me/:module` |
+| V-personal-04 | אוספים בעלי שם | בקוד החי | 12 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `src/components/userCenter/ResearchCollections2029.jsx` |
+| V-personal-05 | שמירה, הצמדה ומעקב נפרדים | בקוד החי | 15 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#save-offer-20261223) | `src/components/experience2029/ResearchActions2029.jsx`, `src/components/WatchButton.jsx` |
+| V-personal-06 | הצעת שמירה קטנה אחרי גילוי | בקוד החי | 8 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#save-offer-20261223) | `src/components/userCenter/SaveOffer2029.jsx`, `src/components/experience2029/GuestKeepOffer2029.jsx` |
+| V-personal-07 | אורח שומר לפני הרשמה, והכול עובר לחשבון | בקוד החי | 8 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `src/components/userCenter/LocalOnlyResearch2029.jsx`, `src/components/experience2029/AccountLinkOffer2029.jsx` |
+| V-personal-08 | העדפות ותצוגה בין מכשירים | בקוד החי | 12 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `src/lib/displayAccount.js` |
+| V-personal-09 | מסלול מחקר נשמר מעצמו | חלקי | 12 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `src/lib/research/researchPathAutosave2029.js` |
+| V-personal-10 | תיק מחקר לייצוא | עתידי | G7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) | – |
+| V-personal-11 | שמירת פירוש והחלטה | חלקי | 12 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-capability-map) | `/2029/me/:module` |
+| V-personal-12 | הדף שלי ועורך הדף | בקוד החי | 12 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#royal-dependencies-20261223) | `src/pages/WriterPersonal2029Page.jsx` |
+| V-follow-updates-01 | מעקב אחרי מספר, נושא או סדרה | בקוד החי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#books-hall-standard) | `src/components/experience2029/KnowledgeFollow2029.jsx` |
+| V-follow-updates-02 | מעקב אחרי ערוץ, קטגוריה וחוקר | בקוד החי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) | `src/components/experience2029/PostFollowInvite2029.jsx`, `src/components/research/RealityStreamFollow2029.jsx` |
+| V-follow-updates-03 | מרכז עדכונים אחד | חלקי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `src/pages/FollowCenterPreview2029Page.jsx`, `/2029/preview/follow-center` |
+| V-follow-updates-04 | הודעות דחיפה בדפדפן | חלקי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) | `src/lib/push.js`, `supabase/functions/send-push/index.ts` |
+| V-follow-updates-05 | סיכום אישי במייל וחידוש קשר | מושהה | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cross-audit-20261229) | – |
+| V-follow-updates-06 | ניוזלטר ״עדכוני האתר״ | מושהה | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#royal-dependencies-20261223) | – |
+| V-follow-updates-07 | פעימת עדכון בשלוש עוצמות | חלקי | 18 | לכל עדכון עוצמה אחת, והיא קובעת איפה הוא נראה. | `action:now.open` |
+| V-follow-updates-08 | דופק יזום של מחקר | מושהה | 10 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | – |
+| V-share-seo-ai-01 | כרטיס שיתוף מלכותי | בקוד החי | 15 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) | `api/card.js` |
+| V-share-seo-ai-02 | כרטיס גימטריה חזותי לשיתוף | חלקי | 15 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#acceptance-gates) | `api/card.js`, `action:share.image` |
+| V-share-seo-ai-03 | שיתוף שמחזיר לאותו מקום | בקוד החי | 15 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#g4-golden-set) | `src/components/experience2029/FindingShareSheet2029.jsx` |
+| V-share-seo-ai-04 | מי הביא אותי: ייחוס ותודה | חלקי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#g4-golden-set) | `src/lib/share/shareTelemetry.js` |
+| V-share-seo-ai-05 | זיכוי על שיתוף | מושהה | 20 | נבחן רק עם פתיחת הזכאות. | – |
+| V-share-seo-ai-06 | אתר שמנועי בינה יכולים לצטט | חלקי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#ai-engines) | `src/lib/aiEngineSignals2029.js` |
+| V-share-seo-ai-07 | RSS, JSON Feed ו־llms.txt | עתידי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) | – |
+| V-share-seo-ai-08 | IndexNow ו־Bing | עתידי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#ai-engines) | – |
+| V-share-seo-ai-09 | מפת סרטונים ותמונות לגוגל | בקוד החי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) | `api/sitemap.js` |
+| V-share-seo-ai-10 | דף מסחרי לקמפיין 718 | בקוד החי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `src/pages/Campaign718Page2029.jsx` |
+| V-stats-measure-01 | סטטיסטיקה מלכותית ציבורית | בקוד החי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `src/pages/Stats2029Page.jsx`, `src/components/gauges2029/StatsBoard2029.jsx` |
+| V-stats-measure-02 | דופק ומכ״ם אחד בכל החדרים | חלקי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `src/components/gauges2029/PalacePulse2029.jsx` |
+| V-stats-measure-03 | מגמות חיפוש, מספר חם ומצב סודי | בקוד החי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `src/components/gauges2029/HomeTrends337.jsx`, `src/components/gematria2029/CalculatorPrivate337.jsx` |
+| V-stats-measure-04 | מחקר קולקטיבי: כמה מצאו | חלקי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `/stats` |
+| V-stats-measure-05 | איתותים מביקוש המשתמשים | חלקי | 20 | חיפוש חוזר בלי תשובה הופך להצעת מחקר למנהל, בלי פרטי המחפש. | `/2029/control` |
+| V-stats-measure-06 | ניתוח עמודים וסינון רובוטים | בקוד החי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `src/components/admin2029/AdminGateAnalytics2029.jsx`, `src/lib/aiEngineSignals2029.js` |
+| V-stats-measure-07 | משפך הרשמה וחזרה | עתידי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | – |
+| V-stats-measure-08 | מטטרון: סיכום שבועי וציון איכות | חלקי | G5 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) | `src/components/admin2029/AdminGateRaziel2029.jsx` |
+| V-stats-measure-09 | מדידת רגעי סרטון ומפת חום | עתידי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) | – |
+| V-reality-stream-01 | זרם המציאות: נהר ומקורות | בקוד החי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `src/lib/reality.js`, `src/components/research/RealityRiver2029.jsx` |
+| V-reality-stream-02 | פילטרים לפי משפחה, סדרה ומקור | בקוד החי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `src/components/research/RealityStreamFollow2029.jsx`, `src/components/research/WorldFilterGroup2029.jsx` |
+| V-reality-stream-03 | עכשיו: חלון החדשות והקהילה | בקוד החי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `src/components/experience2029/NowPublications2029.jsx`, `src/components/experience2029/NowRoyalCenter2029.jsx` |
+| V-reality-stream-04 | טיקר עם פסוקים וגילויי דגל | חלקי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `src/components/experience2029/DiscoveryTicker2029.jsx`, `action:ticker.hold` |
+| V-reality-stream-05 | נהרות הרמזים: 16, 1237 ומפל הכניסה מהבית | בקוד החי | 19 | שלושת הנהרות נפתחים מהבית ומהמציאות וחוזרים למקום. | `src/components/research/River16Records2029.jsx`, `src/components/research/Revelation1237Gate2029.jsx` |
+| V-reality-stream-06 | אירועי חדשות עם מתאם רציני | עתידי | 19 | אירוע מוצג רק עם מקור, זמן ורמז מאומת. | – |
+| V-reality-stream-07 | שילוב קבוצות וואטסאפ וערוצים | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `supabase/functions/wa-channel-ingest/index.ts` |
+| V-reality-stream-08 | קוד המציאות כמוצר | מושהה | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | – |
+| V-reality-stream-09 | זיהוי דפוסים וציון רמז | עתידי | 19 | ההצעה מסבירה למה, ואינה מוצגת כציון. | – |
+| V-admin-01 | המערכת לומדת מהבחירות של העורך | עתידי | 19 | בחירות העורך משנות רק את סדר התור שלו. | – |
+| V-admin-02 | הצעת מספרי זהב באישור בלחיצה | חלקי | 19 | המועמדים נראים במסך אחד עם נימוק, והדרגה ניתנת בלחיצת מנהל. | `src/lib/ratings2029.js` |
+| V-admin-03 | חדר המפקדה | בקוד החי | 21 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) | `src/components/admin2029/room/CommandRoom2029.jsx` |
+| V-admin-04 | מרכז גילוי: תור, מעבדה וכספת | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cross-audit-20261229) | `/2029/control` |
+| V-admin-05 | מסך אישור ממצאים | עתידי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cross-audit-20261229) | – |
+| V-admin-06 | מרכז תוכן ומדיה | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) | `src/components/admin2029/AdminGateContent2029.jsx` |
+| V-admin-07 | ניהול משתמשים, תפקידים וחיבור וואטסאפ | חלקי | 7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `src/components/admin2029/AdminGateUsers2029.jsx` |
+| V-admin-08 | לוח עלויות ומינויים | עתידי | 21 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) | – |
+| V-admin-09 | בריאות מערכת, אזהרות וגיבוי | חלקי | 21 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) | `src/components/admin2029/AdminGateHealth2029.jsx` |
+| V-admin-10 | מפת עבודה ויומן קריאה | בקוד החי | 21 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) | `src/lib/admin2029/closureBoard2029.js` |
+| V-admin-11 | ניהול פתיחה ומנעולים | חלקי | 7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `src/lib/closedAreas2029.js`, `src/components/admin2029/AdminGateSettings2029.jsx` |
+| V-admin-12 | מדיניות שמירה וניקוי מידע | עתידי | 7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#acceptance-gates) | – |
+| V-access-tiers-01 | שכבות: אורח, רשום, פרימיום וחוקר | חלקי | 7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `src/lib/actionAccess2029.js` |
+| V-access-tiers-02 | קרדיטים, מנוי, תשלום ותרומה | מושהה | G5 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) | – |
+| V-access-tiers-03 | מצבי כלי: פתוח, בהכנה, נעול, עתידי | בקוד החי | 7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `src/components/experience2029/FeatureClosedNotice2029.jsx`, `src/lib/closedAreas2029.js` |
+| V-access-tiers-04 | אקדמיה וקורסים | עתידי | G5 | הכרעת בעלים לפני פיתוח. | – |
+| V-access-tiers-05 | סטודיו מחקר: נקי ומקצועי | חלקי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) | `action:hall.workspace` |
+| V-i18n-01 | אתר באנגלית: KINGDOM RISE | עתידי | G6 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | – |
+| V-i18n-02 | תרגום פוסטים וסרטונים | עתידי | G6 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | – |
+| V-i18n-03 | כתבים ערבית, רוסית, יוונית ולטינית | עתידי | G6 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | – |
+| V-i18n-04 | כותרת והגדרות מוכנות לשפות | חלקי | G6 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) | `action:display.open` |
+| V-accessibility-01 | ניגודיות, טקסט גדול ומצב קריאה | חלקי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `action:display.access` |
+| V-accessibility-02 | מקלדת, קורא מסך והפחתת תנועה | חלקי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `action:display.access` |
+| V-accessibility-03 | הצהרת נגישות | בענף | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | – |
+| V-accessibility-04 | כתוביות ותמלול | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) | `supabase/functions/video-transcribe/index.ts` |
+| V-accessibility-05 | מילון סודות ומושגים | בענף | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | – |
+| V-speed-01 | תמונה ראשונה מהירה ולא קופצת | בקוד החי | 5 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `src/lib/research/postArticleDocument2029.js` |
+| V-speed-02 | תקציב ומדידת מהירות קבועה | בקוד החי | 5 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `scripts/test-2029-shell-budget.mjs` |
+| V-speed-03 | מדיה קלה לפי הקשר | חלקי | 5 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `src/components/experience2029/CanonicalMediaImage2029.jsx` |
+| V-speed-04 | התקנה למסך הבית וקריאה בלי רשת | חלקי | 5 | האתר מותקן למסך הבית ועמוד שנקרא נפתח בלי רשת. | `src/components/experience2029/InstallSuggestion2029.jsx` |
+| V-privacy-01 | מחקר פרטי בכל שדה | בקוד החי | 7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `src/components/gematria2029/CalculatorPrivate337.jsx` |
+| V-privacy-02 | פרטי כברירת מחדל, ופרסום רק בהסכמה | בקוד החי | 7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `src/lib/privacy.js`, `src/lib/userCenter/channelConsent2029.js` |
+| V-privacy-03 | זהות ציבורית אחידה | בקוד החי | 20 | מבחן מוודא שהקרדיט הציבורי הוא של המערכת בכל המסלולים. | `src/lib/publicIdentity.js` |
+| V-privacy-04 | מחיקת חשבון וייצוא המידע שלי | עתידי | 7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#acceptance-gates) | – |
+| V-3d-spatial-01 | מרחב ידע תלת־ממדי | חלקי | G7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) | `src/pages/SpatialGematria2029Page.jsx` |
+| V-3d-spatial-02 | קובייה, איקוסהדרון ומחומש | בקוד החי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) | `src/components/gematria2029/CubeScene3D2029.jsx`, `src/components/gematria2029/IcosaScene3D2029.jsx` |
+| V-3d-spatial-03 | היכל קולקטיבי של פעילות | בקוד החי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `src/components/stats2029/ActivityHall2029.jsx`, `src/components/gauges2029/StagesHall3D2029.jsx` |
+| V-3d-spatial-04 | אותיות התורה כשערים | עתידי | G7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#future-capability-gates) | – |
+| V-3d-spatial-05 | תלת־ממד לצופן עם חזרה לטקסט | בענף | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-capability-map) | – |
+| V-3d-spatial-06 | VR ו־AR | מושהה | G7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-capability-map) | – |
+| V-voice-video-01 | האזנה לפוסט | מושהה | G6 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | – |
+| V-voice-video-02 | שיחה קולית עם רזיאל | מושהה | G6 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | – |
+| V-voice-video-03 | תקציר קולי למחקר | מושהה | G6 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | – |
+| V-voice-video-04 | מחקר הופך לפוסט, כרטיס, רילס או סרטון | מושהה | G7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | – |
+| V-voice-video-05 | תמלול סרטונים לפי מקור הקול | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-first-publication) | `supabase/functions/video-transcribe/index.ts` |
+| V-voice-video-06 | סרטון הסבר עם סימון חי | בענף | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-capability-map) | – |
+| V-growth-01 | פרסום אוטומטי בפייסבוק ובאינסטגרם | חלקי | 20 | פרסום יוצא רק באישור, ונראה במסך הניהול. | `supabase/functions/facebook-publish/index.ts` |
+| V-growth-02 | קהלים, המרות וקמפיינים במרכז צמיחה אחד | חלקי | 20 | במקום אחד רואים איזה פרסום הביא כניסה ומה קרה אחריה. | `src/components/admin2029/AdminGateAnalytics2029.jsx` |
+| V-growth-03 | צמיחה בוואטסאפ: Click-to-WhatsApp ומסרים | מושהה | 20 | הכניסה מוואטסאפ מובילה לדף מתאים, בהסכמה בלבד. | – |
+| V-growth-04 | דף חוויה לפי מקור הכניסה | חלקי | 8 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) | `src/pages/Campaign718Page2029.jsx`, `/melech-hamisparim/718` |
+| V-growth-05 | ייחוס, UTM ובונה קישורים | חלקי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#ai-engines) | `src/lib/aiEngineSignals2029.js` |
+| J-home-01 | סדר דף הבית כמכלול אחד | בקוד החי | 8 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) | `src/components/experience2029/HomeLiving2029.jsx` |
+| J-home-03 | יחידת מפת המציאות בבית | בקוד החי | 19 | היחידה מציגה לבדה את פוסט תיעוד האירועים האחרון שירד מהעדכונים, בלי כפילות. | `src/components/experience2029/HomeMapPost337.jsx` |
+| J-home-04 | כותרת הבית: ״סוד 1820״ והקישור ״מהו הסוד?״ | עתידי | 16 | הכותרת והמסמך הראשון אומרים את אותן מילים. | – |
+| J-home-05 | שני שערי כניסה בבית | חלקי | 8 | שני השערים נראים ומובילים לחדר פתוח. | `/` |
+| J-home-07 | סרטוני הדגל וספריית סרטוני קוד המציאות | מושהה | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-six-20261229) | – |
+| J-home-08 | אין אזורים ריקים | חלקי | 16 | אין שטח ריק במסך הראשון ב־390 וב־1440, והגלילה יציבה. | `/` |
+| J-navigation-11 | העולם ״בשיפוצים״ בתפריט בלבד | בקוד החי | 7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `/world` |
+| J-navigation-12 | חדר סגור הוא שער מלכותי | חלקי | 7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `src/components/experience2029/FeatureClosedNotice2029.jsx` |
+| J-navigation-15 | פס המתנה אחד לכל החדרים | חלקי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `src/components/WaitingLine.jsx`, `src/components/CanonicalProgress.jsx` |
+| J-navigation-16 | ניווט עליון קבוע, מיושר, וגלילה אחת | עתידי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) | – |
+| J-navigation-17 | כתובות בלי 2029 | בקוד החי | 6 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `src/App2029.jsx` |
+| J-navigation-18 | הסרגל החכם | חלקי | 10 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#save-offer-20261223) | `src/components/experience2029/RoyalShellBar2029.jsx` |
+| J-navigation-19 | רצועת הודעות ושער גילוי אקראי | מושהה | 6 | ההחלטה 877f7d34, שלפיה היכולת אינה חוזרת, אינה רשומה בתוכנית הראשית. נסגר כשההחלטה נרשמת שם, או בהחלטת שימור חדשה. | – |
+| J-design-01 | ארמון פתוח, לא קופסאות | בקוד החי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `SOD1820_DESIGN_CONTRACT_V2.md` |
+| J-design-02 | תפקידי צבע קבועים | חלקי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `src/lib/palette2029.js` |
+| J-design-03 | הגנה על עיצובים שאושרו | בקוד החי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `test/button-family-guard-2029.test.mjs` |
+| J-design-04 | כתב האתר: בלי סריף, ויישור לפי אורך | חלקי | 16 | מבחן מוודא שאין גופן סריף בחזית. | `test/fonts-2029-faces.test.mjs` |
+| J-design-05 | אבני חן ומדליונים | בקוד החי | 16 | אבן גדולה רק בצד, ומדליון אחיד לדמויות ולמספרים. | `src/components/contributor2029/ContributorPersonMedallion2029.jsx` |
+| J-design-06 | לא חותכים קצות תמונה | חלקי | 16 | תמונת תוכן מוצגת בשלמותה. בדיקה עוברת על כל מקום שחותך. | `src/components/experience2029/CanonicalMediaImage2029.jsx` |
+| J-design-07 | שער מקדש רק בבית, ורקעים מאושרים נשמרים | עתידי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | – |
+| J-design-09 | ארבע משפחות רכיבים ושש משפחות כפתורים | חלקי | 16 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `test/button-family-guard-2029.test.mjs` |
+| J-design-10 | עיצובי חדרים שאושרו: שער המלכות וחלל הקהילה | בקוד החי | 16 | שער המלכות והרקע של הקהילה נשארים, וצילום השוואה שומר עליהם. | `src/lib/research/realityMapHero2029.js`, `/community/chat` |
+| J-design-13 | זהות תנועה וצליל | עתידי | G7 | צליל נשמע רק אחרי הפעלה של המשתמש. | – |
+| J-design-14 | שמות מוצרים ושיטות נשמרים | בקוד החי | 11 | שם מוצר או שיטה אינו משתנה בלי החלטה רשומה. | `src/lib/gematria.js` |
+| J-design-15 | שפת הגילוי והגאולה, בקול המערכת | חלקי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cross-audit-20261229) | `src/lib/publicIdentity.js` |
+| J-design-16 | גלגל האותיות כשפת השיטות נדחה | מושהה | 16 | ההחלטה 67ad9a7e, שלפיה היכולת אינה חוזרת, אינה רשומה בתוכנית הראשית. נסגר כשההחלטה נרשמת שם, או בהחלטת שימור חדשה. | – |
+| J-design-17 | המגילה המלכותית לפוסטים | בענף | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) | – |
+| J-posts-media-01 | יחידות חיות בפוסט | בקוד החי | 19 | יחידה חדשה למעלה, יחידת האם נשמרת, וקישור ליחידה פותח אותה. | `src/lib/research/postUnitStore2029.js` |
+| J-posts-media-03 | תקן פוסט 2029 | חלקי | 19 | המקור במרכז, והעומק נפתח בלחיצה. | `src/pages/Post2029Page.jsx` |
+| J-posts-media-06 | מפת המציאות: סדרת הדגל ועיצובה | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `src/lib/research/realityMapHero2029.js` |
+| J-posts-media-07 | ארכיון שיעורי האודיו | לא נמצא בקוד | 19 | ההקלטות נשמרות, ומהן נכנסים רק אירוע וגימטריה עם מקור. | – |
+| J-posts-media-09 | סוד החשמל | חלקי | 19 | הסדרה נפתחת ממקום אחד עם ייחוס מדויק. | `src/lib/research/contentSeries2029Identity.js` |
+| J-gematria-number-02 | גילוי ממורכז בדף מספר ובביטוי | חלקי | 12 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `/number/:value` |
+| J-gematria-number-03 | חישוב בכל השיטות חינם תמיד | בקוד החי | 7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `src/lib/gematria.js` |
+| J-gematria-number-05 | כלי ההצלבות | עתידי | 11 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | – |
+| J-gematria-number-07 | שער המספרים | עתידי | 11 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) | – |
+| J-gematria-number-09 | מרכז מחקר השם | חלקי | 8 | שם מקבל ערך, פסוק וקשרים, ונשאר פרטי. | `src/components/gematria2029/CalculatorNameAnalysis2029.jsx` |
+| J-gematria-number-10 | מטריצת גורל, אספקלריא וקלפים | לא נמצא בקוד | 4 | הכרעת בעלים: לשמר או לפרוש. | – |
+| J-gematria-number-11 | חיפוש פסוקים לפי ערך | חלקי | 11 | ערך מחזיר פסוקים שלמים עם מראה מקום. | `/number/:value` |
+| J-gematria-number-14 | מאגר גימטריות ציבורי לפי בחירת המערכת | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `/number/:value` |
+| J-gematria-number-15 | פירוק גימטריה והעתקה | בענף | 15 | הפירוק נפתח אות אחר אות וניתן להעתקה. | – |
+| J-cipher-07 | שער צופן אחד עם ענפים | חלקי | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-hall) | `/code`, `/codes`, `action:nav.els` |
+| J-cipher-08 | הדרכת חובה לפני הצופן בוטלה | מושהה | 13 | ההחלטה 48acbe9c, שלפיה היכולת אינה חוזרת, אינה רשומה בתוכנית הראשית. נסגר כשההחלטה נרשמת שם, או בהחלטת שימור חדשה. | – |
+| J-cipher-10 | פרטיות הצפנים והרשאת הפרסום | חלקי | 7 | צופן מוצג רק לפי הרשאת פרסום, בנפרד ממקום השמירה. ההפרדה פעילה במסד; נשאר לעדכן את נוסח החוזה. | `/codes`, `cipher:G01` |
+| J-cipher-11 | הפרסום הראשון של הצופן | עתידי | 13 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cipher-first-tasks) | – |
+| J-cipher-12 | סביבת המחקר הישנה נשארת עד שקילות | בקוד החי | 4 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) | `public/tzofen.html` |
+| J-hall-labs-02 | מעבדת האותיות | בקוד החי | 4 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) | `src/components/heichal/royal20/map.js` |
+| J-hall-labs-03 | שימור כל יכולות ההיכל | חלקי | 4 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `src/components/heichal/royal20/plan.js` |
+| J-hall-labs-06 | היכל המילים | בענף | 4 | חדר אחד לשורש, למראות של מילה ולשפות. | – |
+| J-hall-labs-09 | אוצר המבנים והדנ״א המרחבי | עתידי | 4 | כל מבנה מאומת לפני שהוא מוצג. | – |
+| J-hall-labs-10 | גילוי בהיכל עם שאלה ובינה | עתידי | 9 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#hall-discovery) | – |
+| J-world-tree-06 | עץ החיים ועשר הספירות | עתידי | 19 | תצוגה נוספת של אותו עץ, בלי נתונים נפרדים. | – |
+| J-world-tree-11 | אוצרות החוקרים נפתחים בהדרגה | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) | `/world` |
+| J-books-sources-02 | תקן קליטה אחד לספר | בקוד החי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#books-hall-standard) | `src/lib/bookOpen2029.js` |
+| J-community-04 | לייקים עם תמונות ושמות | חלקי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `/community/chat` |
+| J-community-05 | וי כחול | בקוד החי | 18 | הסימון ניתן רק בידי מנהל, ומופיע ליד השם בכל מקום. | `src/components/community2029/VerifiedMark2029.jsx` |
+| J-community-06 | מוני הקהילה | חלקי | 18 | המונה ממשיך את ההיסטוריה, וצפיות בהודעות אינן מוצגות. | `src/components/community2029/CommunityStats2029.jsx` |
+| J-community-08 | כללי פרסום ממצאים | עתידי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | – |
+| J-community-11 | כאן · קהילה אחת | בקוד החי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `src/components/experience2029/HereCommunity2029.jsx` |
+| J-community-12 | הודעה פרטית בין חוקרים | לא נמצא בקוד | 18 | הכרעת בעלים: להחזיר או לפרוש. | – |
+| J-community-17 | מרכז השידורים | בקוד החי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `/broadcasts` |
+| J-community-18 | יצירת קשר במקום אחד | בקוד החי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#cross-audit-20261229) | `src/components/ContactGateway.jsx` |
+| J-raziel-ai-02 | זהות ושמות של רזיאל | חלקי | 10 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) | `action:raziel.open` |
+| J-raziel-ai-04 | רזיאל בתוך התוכן | עתידי | 10 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | – |
+| J-raziel-ai-05 | רזיאל מדריך | בענף | 10 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | – |
+| J-raziel-ai-09 | אין עיבוד בינה אוטומטי בלי אישור | בקוד החי | 9 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `action:raziel.open` |
+| J-journeys-07 | פיתוח המסעות אחרי הצופן וההיכל | מושהה | 14 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#royal-dependencies-20261223) | – |
+| J-journeys-08 | מסע החיים | מושהה | 14 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | – |
+| J-personal-05 | שדה מספרי אישי | עתידי | G7 | השכבה פרטית לחלוטין וניתנת למחיקה. | – |
+| J-personal-06 | עדשת חלומות | עתידי | G7 | הרישום פרטי לחלוטין וניתן למחיקה. | – |
+| J-personal-08 | אדם, חשבון וזהות נפרדים | חלקי | 7 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#sections-table) | `src/lib/publicIdentity.js` |
+| J-follow-updates-05 | התראה אחת לכל עדכון | חלקי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#books-hall-standard) | `/2029/me/:module` |
+| J-follow-updates-06 | ״עכשיו״ נקי ועל בסיס הקהילה | בקוד החי | 18 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | `src/components/experience2029/NowPublications2029.jsx`, `action:now.open` |
+| J-follow-updates-12 | הודעה לכותב כשהרמז אושר | עתידי | 18 | מי ששלח רמז מקבל הודעה עם קישור למקום שבו פורסם. | – |
+| J-share-seo-ai-01 | שם רשמי אחד | בקוד החי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `src/lib/seo.js` |
+| J-share-seo-ai-02 | אינדוקס פתוח | בקוד החי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) | `scripts/test-2029-route-seo-decisions.mjs` |
+| J-share-seo-ai-05 | שיתוף ממצא עם שם ותוצאה | עתידי | 15 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | – |
+| J-share-seo-ai-06 | שם וכותרת החיפוש של צ׳אט הקהילה | עתידי | 20 | לדף הצ׳אט כותרת חיפוש משלו, והחדר ממשיך להיקרא צ׳אט הקהילה. | – |
+| J-stats-measure-03 | קיר המילים הציבורי | עתידי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | – |
+| J-stats-measure-04 | ארבעה מדדים נפרדים | חלקי | 20 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `/stats` |
+| J-reality-stream-04 | תמונה עם גימטריה נכנסת לזרם | חלקי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `/reality` |
+| J-admin-02 | הארמון המאוחד: מהחלטה ועד האתר החי | חלקי | 21 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#decisions-to-live) | `/2029/control` |
+| J-admin-03 | סדר העבודה: פריוויו, אופטימיזציה, קבלה | בקוד החי | 21 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#foundations-20261226) | `docs/royal-design-phase-policy-20261218.md` |
+| J-admin-04 | החזית נבחרת ביד ולא בניקוד | בקוד החי | 19 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-six-20261229) | `src/pages/Home2029Page.jsx` |
+| J-admin-05 | רדאר תחזוקה עצמית | חלקי | 21 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#future-capability-gates) | `src/lib/maintenanceAttention2029.js` |
+| J-admin-06 | רכיבים כתובים בלי מסך | עתידי | 3 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#owner-decisions-20261223) | – |
+| J-privacy-02 | שם המנהל אינו מוצג לעולם | בקוד החי | 7 | מבחן מוודא שהשם אינו מופיע בתוצאה, בקרדיט או בפוסט. | `src/lib/publicIdentity.js` |
+| J-3d-spatial-04 | סצנות שיטה ושפת צורה | חלקי | 16 | לכל שיטה סצנה קצרה באותו סידור של אותיות ומילים. | `src/components/gematria2029/SpatialMethodStage2029.jsx` |
+| J-growth-01 | שגרירים והזמנת חברים | מושהה | G5 | הכרעת בעלים לפני פיתוח. | – |
+| J-growth-03 | ממשק גימטריה לאתרים אחרים | לא נמצא בקוד | G7 | הכרעת בעלים לפני פיתוח. | – |
+| J-growth-04 | משפך ״שיעור 1״ ושרשרת המחשבון לשיתוף | חלקי | 8 | תוצאה מובילה לתוצאה, ומשם לשיעור הראשון. | `action:calculator.share` |
+| J-growth-05 | החזרת הפעילות של המערכת הישנה | חלקי | 8 | [בתוכנית](../../../docs/2029-implementation-dependency-plan-v1.md#royal-dependencies-20261223) | `/` |
+| J-growth-06 | מכון מחקר חי: תוכנית חצי שנה | עתידי | 21 | היעד מתורגם לשורות בתוכנית, ולא נשאר כותרת. | – |
 
 ## תרחישי שימוש מלאים
 
-| תרחיש | הצעדים | נבדק היום |
-|---|---|---|
-| גילוי ראשון של אורח | כניסה לבית ← גילוי אחד במסך הראשון ← פתיחה בלחיצה ← קריאה וקרדיט ← המשך לגילוי שני | טרם נבדק מקצה לקצה. |
-| מפוסט אל המספר ובחזרה | פתיחת פוסט ← לחיצה על מספר ← חלון המספר עם מילים שוות ← דף המספר ← חזרה לשורה שממנה יצאו | החזרה נבדקת בדפדפן. הרצף המלא טרם נבדק. |
-| אורח אוסף ונרשם | שמירה ראשונה בלי חשבון ← פריט שני ← הצעה אחת להירשם ← הרשמה ← שני הפריטים בחשבון | ההצעה והשמירה נבדקות בנפרד. ״למחקר״ עדיין מבקש כניסה. |
-| מעקב שמחזיר | מעקב אחרי מספר ← יציאה מהאתר ← תוכן חדש ← ביקור שני ← העדכון מופיע ונפתח | מעקב המספר בדף המספר עדיין זמני. |
-| צופן: חיפוש, שמירה ופתיחה מחדש | כניסה מלכותית ← חיפוש לרשומים ← שמירה ← רענון ← אותה מטריצה בדיוק | השמירה נבדקת מול השרת. הדרך דרך המסך טרם נבדקה. |
-| פרסום ממצא | ממצא פרטי ← בקשת פרסום ← אישור ← מופיע פעם אחת, עם קרדיט ← ביטול | נבדק לצופן בסביבה מבודדת. |
-| שיחה על ממצא | כתיבה של אורח ← כניסה ← הטיוטה נשמרה ← פרסום ← תשובה והודעה | הודעה וסימון קריאה נבדקים. כתיבת התגובה דרך המסך טרם נבדקה. |
-| מחקר פרטי | הפעלת המתג ← חיפוש ← רענון ← אין הופעה במגמות, בקיר ובהיסטוריה הציבורית | חלקו נבדק במסד בדיקה. יסוד י13 פתוח. |
-| תורם חדש כמו כל תורם | קליטת ממצא ← אימות מקור ושיטה ← אישור פרסום ← הופעה אחת עם קרדיט ← אותו סדר ואותו רכיב כמו אצל כולם | טרם נבדק מקצה לקצה. |
-| מנהל: מהתור ועד האתר | כניסת מנהל ← תור ← אישור ← הופעה באתר ← הסתרה | ההרשאה נבדקת. הדרך דרך המסך טרם נבדקה. |
-| שני ספרים, כל אחד נפתח ונסגר לבדו | שניהם פתוחים ← רק אהבת תורה ← רק דעת תבונות ← שניהם סגורים ← סגירה בזמן קריאה | טרם נבדק. נבנה בסביבה מבודדת בסשן הספרים. |
+| תרחיש | הצעדים | נבדק היום | נשען על |
+|---|---|---|---|
+| S1 · גילוי ראשון של אורח | כניסה לבית ← גילוי אחד במסך הראשון ← פתיחה בלחיצה ← קריאה וקרדיט ← המשך לגילוי שני | טרם נבדק מקצה לקצה. | `palace.first-discovery`, `palace.next-discovery` |
+| S2 · מפוסט אל המספר ובחזרה | פתיחת פוסט ← לחיצה על מספר ← חלון המספר עם מילים שוות ← דף המספר ← חזרה לשורה שממנה יצאו | החזרה נבדקת בדפדפן. הרצף המלא טרם נבדק. | `palace.next-discovery`, `palace.exact-return` |
+| S3 · אורח אוסף ונרשם | שמירה ראשונה בלי חשבון ← פריט שני ← הצעה אחת להירשם ← הרשמה ← שני הפריטים בחשבון | ההצעה והשמירה נבדקות בנפרד. ״למחקר״ עדיין מבקש כניסה. | `palace.guest-collection`, `auth.login.member` |
+| S4 · מעקב שמחזיר | מעקב אחרי מספר ← יציאה מהאתר ← תוכן חדש ← ביקור שני ← העדכון מופיע ונפתח | מעקב המספר בדף המספר עדיין זמני. | `follow.toggle`, `follow.reload`, `palace.return-visit` |
+| S5 · צופן: חיפוש, שמירה ופתיחה מחדש | כניסה מלכותית ← חיפוש לרשומים ← שמירה ← רענון ← אותה מטריצה בדיוק | השמירה, הרענון והפתיחה מחדש נבדקים על המסך מול שרת מדומה (test/cipher-save-reopen-337.browser.mjs). הקבלה המשולבת עם חשבון אמיתי טרם נעשתה. | `ciphers.save.ui`, `ciphers.reopen.ui`, `ciphers.share` |
+| S6 · פרסום ממצא | ממצא פרטי ← בקשת פרסום ← אישור ← מופיע פעם אחת, עם קרדיט ← ביטול | נבדק לצופן בסביבה מבודדת. | `ciphers.library.request`, `ciphers.library.admin`, `ciphers.withdraw` |
+| S7 · שיחה על ממצא | כתיבה של אורח ← כניסה ← הטיוטה נשמרה ← פרסום ← תשובה והודעה | הודעה וסימון קריאה נבדקים. כתיבת התגובה דרך המסך טרם נבדקה. | `comments.add`, `comments.guest`, `notifications.receive`, `counters.replies` |
+| S8 · מחקר פרטי | הפעלת המתג ← חיפוש ← רענון ← אין הופעה במגמות, בקיר ובהיסטוריה הציבורית | חלקו נבדק במסד בדיקה. יסוד י13 פתוח. | `palace.private-research` |
+| S9 · תורם חדש כמו כל תורם | קליטת ממצא ← אימות מקור ושיטה ← אישור פרסום ← הופעה אחת עם קרדיט ← אותו סדר ואותו רכיב כמו אצל כולם | טרם נבדק מקצה לקצה. | `palace.one-tree` |
+| S10 · מנהל: מהתור ועד האתר | כניסת מנהל ← תור ← אישור ← הופעה באתר ← הסתרה | ההרשאה נבדקת. הדרך דרך המסך טרם נבדקה. | `auth.admin.login`, `admin.moderation-queue`, `posts.admin.hide` |
+| S11 · שני ספרים, כל אחד נפתח ונסגר לבדו | שניהם פתוחים ← רק אהבת תורה ← רק דעת תבונות ← שניהם סגורים ← דגל פתוח בלי אישור רשום נשאר סגור ← ארבעת הצירופים של אישור ודגל ← סגירה בזמן קריאה ← תוכן של ספר סגור אינו מגיע לחיפוש, למטא־דאטה ולקריאות המקור | טרם נבדק. | טרם נבדק, חבילה 7: הבדיקות נמצאות בענף הספרים |
 
 ## מדדי הצלחה
 

@@ -1,45 +1,140 @@
-// The preservation run (ZURIEL 337, 30.12.2026): every node test and check that no workflow names, offline, in one minute.
+// The preservation run (ZURIEL 337, 30.12.2026): every node test and check that no workflow starts in one of its commands, offline, in one minute.
 // The rule and the waiting list are in test/node-runs-337.json; `node test/helpers/nodeRuns337.mjs` runs the rest.   ONLY=<part of a name>
+// A run counts by what its tests said, not by its exit code: a file in which nothing passed, and a test the matrix names as evidence that
+// skipped or never ran, fail the run (judgeRun, which the weekly browser run uses too).
 import { spawn } from 'node:child_process';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = new URL('../../', import.meta.url);
-/** What the workflows really start: their own text, and each package script that one of them calls. */
-export function startedByWorkflows(at = root) {
-  const read = file => readFileSync(new URL(file, at), 'utf8');
-  const flows = readdirSync(new URL('.github/workflows/', at)).map(name => read(`.github/workflows/${name}`)).join('\n');
-  const scripts = JSON.parse(read('package.json')).scripts, called = name => new RegExp(`npm run ${name.replace(/[^\w-]/g, '\\$&')}(?![\\w:-])`).test(flows);
-  // `npm run build` brings its prebuild and postbuild with it
-  return flows + Object.entries(scripts).filter(([name]) => called(name) || called(name.replace(/^(pre|post)/, ''))).map(([, line]) => line).join('\n');
+const NAME_PATTERN = /--test-name-pattern[= ](?:'([^']*)'|"([^"]*)"|(\S+))/;
+
+/** The real commands of one workflow: what its `run:` steps execute, each with its job, the variables its step is given and its name pattern.
+ *  A comment, the name of a step and a path filter start nothing. A folded block, and a line that ends in `\`, are one command. */
+export function commandsOf(text) {
+  const lines = String(text).split('\n').map(raw => ({ indent: raw.search(/\S/), text: raw.trim() })).filter(line => line.text && !line.text.startsWith('#'));
+  const below = (at, indent) => { const found = []; while (lines[at + 1] && lines[at + 1].indent > indent) found.push(lines[++at].text); return found; };
+  const names = block => block.map(line => /^([A-Za-z_]\w*):/.exec(line)?.[1]).filter(Boolean);
+  const out = []; let job = null, jobs = false, outer = [], item = -1, step = null;
+  const close = () => { for (const line of step?.runs || []) out.push({ line, job, env: [...new Set([...outer.flatMap(block => block.names), ...step.env, ...[...line.matchAll(/(?:^|\s)([A-Za-z_]\w*)=/g)].map(hit => hit[1])])],
+    pattern: (found => found ? found[1] ?? found[2] ?? found[3] : null)(NAME_PATTERN.exec(line)) }); step = null; };
+  for (let at = 0; at < lines.length; at++) {
+    let { indent, text: line } = lines[at];
+    if (indent === 0) jobs = line === 'jobs:';
+    if (jobs && indent === 2 && /^[\w-]+:$/.test(line)) { close(); job = line.slice(0, -1); item = -1; outer = outer.filter(block => block.indent < 4); continue; }
+    if (line === 'steps:') { item = lines[at + 1]?.indent ?? -1; continue; }
+    if (item >= 0 && indent === item && line.startsWith('- ')) { close(); step = { env: [], runs: [] }; line = line.slice(2).trim(); indent += 2; }
+    else if (item >= 0 && indent <= item) { close(); item = -1; }
+    if (line === 'env:') { const block = names(below(at, indent)); if (step && indent === item + 2) step.env.push(...block); else if (!step) outer.push({ indent, names: block }); continue; }
+    const run = step && indent === item + 2 && /^run:\s*(.*)$/.exec(line); if (!run) continue;
+    const body = below(at, indent), block = /^([|>])[+-]?$/.exec(run[1]);
+    const whole = !block ? [run[1].replace(/^(['"])(.*)\1$/, '$2')] : block[1] === '>' ? [body.join(' ')] : body.join('\n').replace(/\\\n/g, ' ').split('\n');
+    // What follows ` # ` on a command line is a note, unless the mark stands inside a quoted word.
+    step.runs.push(...whole.map(command => { const [head] = command.split(/\s#\s/); return (head.match(/['"]/g) || []).length % 2 ? command : head; }).map(command => command.replace(/\s+/g, ' ').trim()).filter(Boolean));
+  }
+  close();
+  return out;
 }
-export const waiting = (at = root) => JSON.parse(readFileSync(new URL('test/node-runs-337.json', at), 'utf8')).waiting;
-/** Every node test and check that is left for this run. Browser tests have their own list (test/browser-runs-337.json). */
-export function nodeRuns(at = root) {
+
+/** Every command of every workflow, with the workflow it is in. */
+export function workflowCommands(at = root) {
+  return readdirSync(new URL('.github/workflows/', at)).flatMap(flow => commandsOf(readFileSync(new URL(`.github/workflows/${flow}`, at), 'utf8')).map(command => ({ ...command, flow })));
+}
+/** What the workflows really start: their commands, and each package script that one of them calls. */
+export function startedByWorkflows(at = root) {
+  const flows = workflowCommands(at).map(command => command.line).join('\n');
+  const scripts = JSON.parse(readFileSync(new URL('package.json', at), 'utf8')).scripts, called = name => new RegExp(`npm run ${name.replace(/[^\w-]/g, '\\$&')}(?![\\w:-])`).test(flows);
+  // `npm run build` brings its prebuild and postbuild with it
+  return flows + '\n' + Object.entries(scripts).filter(([name]) => called(name) || called(name.replace(/^(pre|post)/, ''))).map(([, line]) => line).join('\n');
+}
+const registry = at => JSON.parse(readFileSync(new URL('test/node-runs-337.json', at), 'utf8'));
+export const waiting = (at = root) => registry(at).waiting;
+/** A check that never starts alone: the test that loads and runs it, which a workflow starts. */
+export const through = (at = root) => registry(at).through || {};
+/** Every node test and check there is. Browser tests have their own list (test/browser-runs-337.json). */
+export function nodeCandidates(at = root) {
   const list = (dir, wanted) => readdirSync(new URL(dir, at)).filter(name => wanted.test(name)).map(name => dir + name);
-  const started = startedByWorkflows(at), held = new Set(Object.values(waiting(at)).flatMap(group => group.files));
-  return [...list('test/', /\.test\.mjs$/).filter(file => !/browser(\.test)?\.mjs$/.test(file)), ...list('scripts/', /^test-.*\.mjs$/)]
-    .filter(file => !started.includes(file) && !held.has(file));
+  return [...list('test/', /\.test\.mjs$/).filter(file => !/browser(\.test)?\.mjs$/.test(file)), ...list('scripts/', /^test-.*\.mjs$/)];
+}
+/** Every node test and check that is left for this run: no workflow starts it, and it is not waiting. */
+export function nodeRuns(at = root) {
+  const started = startedByWorkflows(at), held = new Set([...Object.values(waiting(at)).flatMap(group => group.files), ...Object.keys(through(at))]);
+  return nodeCandidates(at).filter(file => !started.includes(file) && !held.has(file));
+}
+const loads = at => (by, file) => [...readFileSync(new URL(by, at), 'utf8').matchAll(/(?:from|import)\s*\(?\s*['"](\.[^'"]+)['"]/g)].some(hit => new URL(hit[1], new URL(by, at)).href === new URL(file, at).href);
+/** One place for every node test and check, by name: a workflow starts it, or the preservation run does, or it waits with its reason. */
+export function placeProblems({ candidates = nodeCandidates(), started = startedByWorkflows(), waiting: groups = waiting(), through: by = through(), exists = file => existsSync(new URL(file, root)), imports = loads(root) } = {}) {
+  const out = [], seen = new Set(), known = new Set(candidates);
+  for (const [name, group] of Object.entries(groups)) {
+    if (!(group.why?.length > 20 && group.files?.length)) out.push(`${name}: no reason, or no file`);
+    for (const file of group.files || []) {
+      if (seen.has(file)) out.push(`${file}: is listed twice`);
+      else if (!exists(file)) out.push(`${file}: is waiting and does not exist`);
+      else if (started.includes(file)) out.push(`${file}: is waiting and a workflow starts it`);
+      else if (!known.has(file)) out.push(`${file}: is waiting and is not a node test or check`);
+      seen.add(file);
+    }
+  }
+  for (const [file, test] of Object.entries(by)) {
+    if (seen.has(file) || started.includes(file) || !known.has(file)) out.push(`${file}: has another place, or is not a node test or check`);
+    else if (!started.includes(test)) out.push(`${file}: ${test} is not started by a workflow`);
+    else if (!imports(test, file)) out.push(`${file}: ${test} does not load it`);
+  }
+  return out;
+}
+
+/** A title as it is declared, with any text where a template fills it at run time. */
+export const titlePattern = title => new RegExp(`^${String(title).split(/\$\{[^}]*\}/).map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`);
+
+/** What one run really said. A skip is not a pass: nothing counts unless a test passed, none failed, and every test named in `titles` passed
+ *  wherever it ran (a title may be written as it is declared, with its template). `output` is the TAP of a node test; `tap: false` is a plain
+ *  check, which has only its exit code and the lines it prints. Pure. */
+export function judgeRun(output, { code = 0, titles = [], tap = true } = {}) {
+  const text = String(output), seen = [], count = { passed: 0, skipped: 0, failed: 0 }, alive = new Map(); let closed = null;
+  if (tap) for (const line of text.split('\n')) {
+    const plan = /^(\s*)1\.\.\d+\s*$/.exec(line); if (plan) { closed = { indent: plan[1].length, passed: alive.get(plan[1].length) || 0 }; alive.delete(plan[1].length); continue; }
+    const hit = /^(\s*)(not ok|ok) \d+ - (.*?)( # (SKIP|TODO)\b.*)?$/.exec(line); if (!hit) continue;
+    const indent = hit[1].length, parent = closed && closed.indent > indent ? closed : null; closed = null;
+    // A suite, or a test with tests inside it, passed only if one of them did: they were counted one by one above it.
+    const state = hit[5] === 'SKIP' ? 'skipped' : hit[5] === 'TODO' ? 'todo' : hit[2] !== 'ok' ? 'failed' : parent && !parent.passed ? 'skipped' : 'passed';
+    if (!parent && state in count) count[state] += 1;
+    if (state === 'passed') alive.set(indent, (alive.get(indent) || 0) + 1);
+    seen.push([hit[3].replace(/\\(.)/g, '$1'), state]);
+  }
+  const problems = [];
+  if (count.failed) problems.push(`${count.failed} failed`); else if (code !== 0) problems.push(`ended with code ${code}`);
+  if (tap && !count.passed && !count.failed) problems.push(`no test passed (${count.skipped} skipped)`);
+  for (const title of titles) {
+    const wanted = titlePattern(title), found = tap ? seen.filter(([name]) => wanted.test(name)).map(([, state]) => state) : text.includes(title) ? ['passed'] : [];
+    const state = ['failed', 'skipped', 'todo'].find(worse => found.includes(worse)) || found[0];
+    if (state !== 'passed') problems.push(`"${title}" ${state === 'todo' ? 'is a todo' : state || 'did not run'}`);
+  }
+  return { ...count, problems };
 }
 
 async function main() {
   const queue = nodeRuns().filter(file => file.includes(process.env.ONLY || '')), results = [], from = Date.now();
   if (!queue.length) throw new Error('nothing to run');
+  const { evidenceTitles } = await import('../../scripts/lib/palaceMatrix2029.mjs'), named = evidenceTitles(fileURLToPath(root));
   const env = { ...process.env, NODE_OPTIONS: `${process.env.NODE_OPTIONS || ''} --import ${new URL('nodeLocalOnly337.mjs', import.meta.url).href}`.trim() };
   delete env.NODE_TEST_CONTEXT;
   const one = file => new Promise(done => {
-    let tail = ''; const keep = part => { tail = (tail + part).slice(-5000); };
-    const child = spawn(process.execPath, file.startsWith('test/') ? ['--test', file] : [file], { cwd: fileURLToPath(root), env, stdio: ['ignore', 'pipe', 'pipe'] });
+    let all = ''; const keep = part => { all += part; };
+    // A node test reports each of its tests; a plain check has only its exit code.
+    const tap = file.startsWith('test/') || /['"]node:test['"]/.test(readFileSync(new URL(file, root), 'utf8'));
+    const child = spawn(process.execPath, [...(file.startsWith('test/') ? ['--test'] : []), ...(tap ? ['--test-reporter=tap'] : []), file], { cwd: fileURLToPath(root), env, stdio: ['ignore', 'pipe', 'pipe'] });
     child.stdout.on('data', keep); child.stderr.on('data', keep);
     const stop = setTimeout(() => { keep('\nstopped after two minutes'); child.kill('SIGKILL'); }, 120000);
-    child.on('close', code => { clearTimeout(stop); done({ file, ok: code === 0, tail }); });
+    child.on('close', code => { clearTimeout(stop); done({ file, tail: all.slice(-5000), ...judgeRun(all, { code: code ?? 1, tap, titles: named.get(file) || [] }) }); });
   });
   await Promise.all(Array.from({ length: Math.max(2, availableParallelism() * 2) }, async () => { while (queue.length) results.push(await one(queue.shift())); }));
-  const failed = results.filter(result => !result.ok);
-  for (const { file, tail } of failed) console.log(`\n===== ${file}\n${tail}`);
+  const failed = results.filter(result => result.problems.length), skipped = results.filter(result => result.skipped);
+  for (const { file, tail, problems } of failed) console.log(`\n===== ${file}: ${problems.join('; ')}\n${tail}`);
+  if (skipped.length) console.log(`\n${skipped.reduce((sum, result) => sum + result.skipped, 0)} tests skipped; none of them is counted as a proof: ${skipped.map(result => `${result.file} (${result.skipped})`).sort().join(', ')}`);
   console.log(`\n${results.length - failed.length} of ${results.length} passed in ${Math.round((Date.now() - from) / 1000)}s`);
-  for (const { file } of failed) console.log(`FAIL ${file}`);
+  for (const { file, problems } of failed) console.log(`FAIL ${file}: ${problems.join('; ')}`);
   process.exitCode = failed.length ? 1 : 0;
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
+// Not awaited: the matrix module, which main loads, imports this one and would wait for it for ever.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
