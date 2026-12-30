@@ -144,3 +144,17 @@ test("the three other screens pass the choice made while typing", () => {
   assert.match(read("src/pages/Number2029Page.jsx"), /logSearch\(raw, [^\n]*"gematria", \{ since \}\)/);
   assert.match(read("src/components/number2029/FusionNumberStage2029.jsx"), /onSearch\(q\.trim\(\),\{since:\w+\.stamp\}\)/);
 });
+
+test("an edit of a privately typed word stays private: a letter before, in the middle, after, or a paste around it", async () => {
+  for (const [first, edited] of [["מלך", "המלך"], ["376", "1376"], ["מלך", "מלאך"], ["מלך", "מלכות"], ["מלך", "והמלכה"]]) {
+    m.setAnon(true); const field = typed(first); m.setAnon(false); field.type(edited);
+    assert.deepEqual(await log(edited, field.stamp), [], `${first} -> ${edited}`);
+  }
+});
+test("a cleared field, or a word that shares neither end, is a new public word", async () => {
+  m.setAnon(true); const field = typed("מלך"); m.setAnon(false);
+  field.type(""); field.type("המלך");
+  assert.deepEqual(await log("המלך", field.stamp), ["trend:המלך", "המלך"], "cleared first");
+  m.setAnon(true); field.type(""); field.type("מלך"); m.setAnon(false); field.type("דוד");
+  assert.deepEqual(await log("דוד", field.stamp), ["trend:דוד", "דוד"], "replaced by another word");
+});
