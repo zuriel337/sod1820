@@ -2,6 +2,8 @@
 -- Every measure in research_pulse_2029.totals meets the floor by itself (10 events and 5 different visitors), not only the sum of all actions. Below it the measure is null.
 -- Same function, same readers, same permissions. No table, no event, no job.
 begin;
+set local lock_timeout='3s';
+set local statement_timeout='110s';
 create function pg_temp.once(p_src text, p_old text, p_new text) returns text language plpgsql as $f$ begin
   if (length(p_src) - length(replace(p_src, p_old, ''))) <> length(p_old) then raise exception 'anchor is not there exactly once: %', left(p_old, 80); end if;
   return replace(p_src, p_old, p_new);
@@ -23,5 +25,20 @@ do $apply$ declare s text := pg_get_functiondef('public.fn_ti_activity_pulse2029
   s := pg_temp.once(s, $t$totals: human and unknown separately, events not persons;$t$,
     $t$totals: human and unknown separately, events not persons, each measure null below 10 events/5 visitors;$t$);
   execute s;
+  if md5(pg_get_functiondef('public.fn_ti_activity_pulse2029(integer)'::regprocedure)) <> 'f275255389f884818d00b43e5d9fa9d0' then raise exception 'the new text is not the one that was checked'; end if;
 end $apply$;
+-- The four existing answers are computed here once, by the same calls the four scheduled jobs make, before anyone sees the new text. Until the commit visitors keep
+-- getting the old answer; after it the new one is already stored, so nobody waits for a computation. The trends row is written last: a reader updates its hit counter.
+do $refresh$ declare h integer; begin
+  perform set_config('sod.pulse_refresh','1',true);
+  foreach h in array array[720,168,24,336] loop perform public.research_pulse_2029(h); end loop;
+  if (select count(*) from public.analytics_cache where producer='fn_ti_activity_pulse2029' and cache_key in ('ti_activity_pulse2029:v3:24','ti_activity_pulse2029:v3:168','ti_activity_pulse2029:v3:720','ti_activity_pulse2029:trends:v1')
+      and producer_version=public.analytics_cache_producer_version_v1('fn_ti_activity_pulse2029') and invalidated_at is null and computed_at=now()) <> 4 then
+    raise exception 'not all four answers were computed (a scheduled job is running); nothing was changed, run again';
+  end if;
+  if exists(select 1 from public.analytics_cache c cross join lateral jsonb_each(c.payload->'totals') k cross join lateral jsonb_each_text(k.value) m
+      where c.cache_key like 'ti_activity_pulse2029:v3:%' and c.producer='fn_ti_activity_pulse2029' and m.value::bigint<10) then
+    raise exception 'a stored measure is below the floor; nothing was changed';
+  end if;
+end $refresh$;
 commit;

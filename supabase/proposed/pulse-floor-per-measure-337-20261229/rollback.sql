@@ -1,5 +1,7 @@
 -- Rollback of apply.sql: the function returns to the exact text it had before.
 begin;
+set local lock_timeout='3s';
+set local statement_timeout='110s';
 create function pg_temp.once(p_src text, p_old text, p_new text) returns text language plpgsql as $f$ begin
   if (length(p_src) - length(replace(p_src, p_old, ''))) <> length(p_old) then raise exception 'anchor is not there exactly once: %', left(p_old, 80); end if;
   return replace(p_src, p_old, p_new);
@@ -21,5 +23,16 @@ do $apply$ declare s text := pg_get_functiondef('public.fn_ti_activity_pulse2029
   s := pg_temp.once(s, $t$totals: human and unknown separately, events not persons, each measure null below 10 events/5 visitors;$t$,
     $t$totals: human and unknown separately, events not persons;$t$);
   execute s;
+  if md5(pg_get_functiondef('public.fn_ti_activity_pulse2029(integer)'::regprocedure)) <> 'ab5661dd24f09f5ea17a77a23d503229' then raise exception 'the new text is not the one that was checked'; end if;
 end $apply$;
+-- The four existing answers are computed here once, by the same calls the four scheduled jobs make, before anyone sees the new text. Until the commit visitors keep
+-- getting the old answer; after it the new one is already stored, so nobody waits for a computation. The trends row is written last: a reader updates its hit counter.
+do $refresh$ declare h integer; begin
+  perform set_config('sod.pulse_refresh','1',true);
+  foreach h in array array[720,168,24,336] loop perform public.research_pulse_2029(h); end loop;
+  if (select count(*) from public.analytics_cache where producer='fn_ti_activity_pulse2029' and cache_key in ('ti_activity_pulse2029:v3:24','ti_activity_pulse2029:v3:168','ti_activity_pulse2029:v3:720','ti_activity_pulse2029:trends:v1')
+      and producer_version=public.analytics_cache_producer_version_v1('fn_ti_activity_pulse2029') and invalidated_at is null and computed_at=now()) <> 4 then
+    raise exception 'not all four answers were computed (a scheduled job is running); nothing was changed, run again';
+  end if;
+end $refresh$;
 commit;

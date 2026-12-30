@@ -25,7 +25,7 @@ create function fn_ti_surface2029(p text) returns text language sql as $$ select
 create function fn_research_claim_uid(text) returns text language sql as 'select $1';
 create function fn_research_open_findings_v1() returns table(source text, source_ref text, statement text, status text, engine_verified boolean, created_at timestamptz) language sql as $$ select null::text,null::text,null::text,null::text,null::boolean,null::timestamptz where false $$;
 create function fn_ti_clean_classification(date,date) returns table(session_id text, clean_classification text) language sql as $$ select distinct session_id, case when session_id like 'u%' then 'unknown' else 'human' end from events $$;
-create function analytics_cache_producer_version_v1(text) returns text language sql as 'select $1';
+create function analytics_cache_producer_version_v1(text) returns text language sql stable as $$ select md5(pg_get_functiondef(p.oid)) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname=$1 $$;
 create function analytics_cache_get_v1(text,text) returns jsonb language sql as 'select null::jsonb';
 -- add(room, who, how many in the last week, how many in the three weeks before)
 create function add(room text, who text, r int, p int) returns void language sql as $$
@@ -46,7 +46,7 @@ insert into events select 'n'||(i%8), 'n'||(i%8), now()-interval '5 days', false
 insert into events select 'n'||(i%8), 'n'||(i%8), now()-interval '1 day', false, 'activity_2029','save','{"_measurement_verified":2}' from generate_series(1,16) i;
 insert into events select 'big3', 'big3', now()-interval '1 day', false, 'activity_2029','save','{"_measurement_verified":2}' from generate_series(1,40) i;
 SQL
-Q -f "$LIVE"; Q -f "$P/pulse-floor-per-measure-337-20261229/apply.sql"
+Q -f "$LIVE"; Q -c "create function research_pulse_2029(p integer) returns jsonb language sql as 'select fn_ti_activity_pulse2029(p)'"; Q -f "$P/pulse-floor-per-measure-337-20261229/apply.sql"
 MD() { Q -c "select md5(pg_get_functiondef('public.fn_ti_activity_pulse2029(integer)'::regprocedure))"; }
 T() { Q -c "select set_config('sod.pulse_refresh','1',false)" -c "select coalesce(public.fn_ti_activity_pulse2029($1)->'moves'$2,'missing')" | tail -1; }
 before=$(MD); Q -f "$F/apply.sql"; echo "after: $(MD)"
