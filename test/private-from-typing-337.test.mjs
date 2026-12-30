@@ -140,7 +140,8 @@ test("site search: the same four starts and ends, and the middle", async () => {
 test("the three other screens pass the choice made while typing", () => {
   const read = f => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
   assert.match(read("src/pages/Calculator2029Page.jsx"), /logSearch\(phrase, regularValueOfRows\(rows\), "gematria", \{ since \}\)/);
-  assert.equal(read("src/pages/CommunityCalculator2029Page.jsx").match(/logSearch\(state\.name[12], r[12]\.value, "gematria", \{ since \}\)/g)?.length, 2);
+  // The community page has one call, after an action on the result, for both of its fields and with the stamp of each.
+  assert.match(read("src/pages/CommunityCalculator2029Page.jsx"), /\[field1, state\.name1, [\s\S]{0,120}\[field2, state\.name2, [\s\S]{0,400}logSearch\(name, result\.value, "gematria", \{ since: field\.stamp \}\)/);
   assert.match(read("src/pages/Number2029Page.jsx"), /logSearch\(raw, [^\n]*"gematria", \{ since \}\)/);
   assert.match(read("src/components/number2029/FusionNumberStage2029.jsx"), /onSearch\(q\.trim\(\),\{since:\w+\.stamp\}\)/);
 });

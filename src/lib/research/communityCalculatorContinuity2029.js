@@ -94,6 +94,38 @@ export function communityCalculatorHref(location = {}, state = {}, resultValue) 
   return url.pathname + url.search + url.hash;
 }
 
+// The exact way back is kept on the device: in this tab's history entry, and under a random key for a return that opens a new entry.
+// The address bar and the return address carry none of the form.
+const ADDRESS = "/community/calculator";
+const PASSING = /^(?:utm_\w+|fbclid|gclid|source)$/;
+const FORM_KEY = "sod2029-community-form:";
+
+export function communityCalculatorCleanSearch(search = "") {
+  const kept = new URLSearchParams([...new URLSearchParams(search)].filter(([key]) => PASSING.test(key))).toString();
+  return kept ? "?" + kept : "";
+}
+
+export function communityCalculatorArrival(location = {}, entry = null, store = null) {
+  const link = entry?.communityLink ?? text(location.search);
+  const params = new URLSearchParams(link);
+  const fromLink = [...params.keys()].some(key => !PASSING.test(key) && key !== "back");
+  const back = entry?.communityBack || params.get("back") || "";
+  let form = entry?.communityForm || null;
+  if (!form && params.has("back")) { try { form = JSON.parse(store?.getItem(FORM_KEY + back) || "null"); } catch { form = null; } }
+  return { state: form || parseCommunityCalculatorState(link), back: /^[a-z0-9]{6,20}$/.test(back) ? back : "",
+    search: communityCalculatorCleanSearch(link), fromLink: form ? Boolean(entry?.communityFromLink) : fromLink };
+}
+
+export function communityCalculatorKeep(win, back, form, fromLink, address) {
+  try { win.sessionStorage.setItem(FORM_KEY + back, JSON.stringify(form)); } catch { /* the history entry still keeps it */ }
+  try {
+    const { communityLink, ...entry } = win.history.state || {};
+    win.history.replaceState({ ...entry, communityForm: form, communityBack: back, communityFromLink: fromLink }, "", address);
+  } catch { /* the form stays on screen */ }
+}
+
+export const communityCalculatorReturnHref = back => ADDRESS + "?back=" + back;
+
 export function communityCalculatorNumberNavigation({ value, expression, method = "רגיל", returnHref, current = {} }) {
   const origin = new URL(returnHref, "https://sod1820.co.il");
   // A first anonymous visit has no ResearchProvider context yet. The canonical

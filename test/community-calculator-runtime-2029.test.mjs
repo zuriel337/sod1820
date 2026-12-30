@@ -38,6 +38,7 @@ const fixtures = {
   "CommunityEqualsCard2029.jsx": "import React from 'react';export default props=>React.createElement('equals-card',{name:props.name,method:props.row.key,value:props.row.value});",
   // "מה השם אומר?" loads on its own (lazy, click-only AI) and has its own test (calculator-name-analysis-2029); here it is a boundary like the equals card.
   "CalculatorNameAnalysis2029.jsx": "import React from 'react';export default props=>React.createElement('name-analysis',{expression:props.expression,variant:props.variant});",
+  "searchLog2029.js": "export function logSearch2029(term, value, kind, { since } = {}) { (globalThis.__communityCalc.logged ??= []).push([term, value]); }",
   "VisitorSearchesBox.jsx": "export default ()=>{globalThis.__communityCalc.effects.push(['visitor-search']);return null;};",
   "NameMultiSearch.jsx": "export default ()=>{globalThis.__communityCalc.effects.push(['deep-name-search']);return null;};",
   "router": "import React from 'react';export const useLocation=()=>globalThis.__communityCalc.location;export const Link=({to,children,...props})=>React.createElement('a',{...props,href:to},children);",
@@ -46,7 +47,7 @@ await build({ entryPoints: ["src/pages/CommunityCalculator2029Page.jsx"], bundle
   external: ["react"], define: { __SOD_2029_BUILD__: "true", "import.meta.env": JSON.stringify({ VITE_PUBLIC_READING_RELEASE: "public-reading-20261101" }) },
   plugins: [{ name: "community-calculator-boundaries", setup(builder) {
     builder.onResolve({ filter: /^react-router-dom$/ }, () => ({ path: "router", namespace: "fixture" }));
-    builder.onResolve({ filter: /\/(PersonalSaveButton2029\.jsx|RoyalMotion2029\.jsx|palette\.js|themeMode\.js|engine\.js|siteActivity2029\.js|supabase\.js|supabaseApi2029\.js|gematriaMethodRegistry\.js|tracking\.js|numberMessage\.js|seo\.js|AuthContext\.jsx|ResearchProvider\.jsx|Sod2029Shell\.jsx|NavigationIcon2029\.jsx|ShareActions\.jsx|CommunityEqualsCard2029\.jsx|CalculatorNameAnalysis2029\.jsx|VisitorSearchesBox\.jsx|NameMultiSearch\.jsx)$/ }, // the database boundary is one fixture whether the page reads the shared core or the API file (shell weight 1/8)
+    builder.onResolve({ filter: /\/(PersonalSaveButton2029\.jsx|RoyalMotion2029\.jsx|palette\.js|themeMode\.js|engine\.js|siteActivity2029\.js|supabase\.js|supabaseApi2029\.js|gematriaMethodRegistry\.js|tracking\.js|numberMessage\.js|seo\.js|AuthContext\.jsx|ResearchProvider\.jsx|Sod2029Shell\.jsx|NavigationIcon2029\.jsx|ShareActions\.jsx|CommunityEqualsCard2029\.jsx|CalculatorNameAnalysis2029\.jsx|VisitorSearchesBox\.jsx|NameMultiSearch\.jsx|searchLog2029\.js)$/ }, // the database boundary is one fixture whether the page reads the shared core or the API file (shell weight 1/8)
     args => ({ path: args.path.split("/").at(-1).replace("supabaseApi2029.js", "supabase.js"), namespace: "fixture" }));
     builder.onResolve({ filter: /\.css$/ }, args => ({ path: args.path, namespace: "css-fixture" }));
     builder.onLoad({ filter: /.*/, namespace: "fixture" }, args => ({ contents: fixtures[args.path], loader: "js", resolveDir: process.cwd() }));
@@ -60,7 +61,9 @@ function fixture(search) {
   const browserSearch = new URL(`https://preview.example/community/calculator${search}`).search;
   const value = { location: { pathname: "/community/calculator", search: browserSearch, hash: "#result", key: "arrival" }, effects: [], activity: [], reads: [], pulseReads: [], contexts: [], replacements: [], seo: [] };
   globalThis.__communityCalc = value;
-  globalThis.window = { location: { origin: "https://preview.example" }, history: { state: { key: "arrival" }, replaceState: (_state, _title, url) => value.replacements.push(url) } };
+  const kept = new Map();
+  globalThis.window = { location: { origin: "https://preview.example" }, sessionStorage: { getItem: k => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) },
+    history: { state: { key: "arrival" }, replaceState(state, _title, url) { this.state = state; value.replacements.push(url); } } };
   return value;
 }
 const output = root => JSON.stringify(root.toJSON());
@@ -71,7 +74,7 @@ test("public calculator mount and typing calculate immediately without wall, AI,
   let root;
   await act(async () => { root = Renderer.create(React.createElement(Page)); });
   assert.match(output(root), /643/);
-  assert.deepEqual(state.replacements, [], "arrival URL is not rewritten on mount");
+  assert.deepEqual(state.replacements, ["/community/calculator?source=one&source=two#result"], "the arriving link leaves the address at once");
   await act(async () => { context.mock.timers.tick(2000); });
   assert.ok(state.reads.length > 0);
   assert.ok(state.pulseReads.length > 0, "the words bar only reads the approved aggregate reader");
@@ -80,15 +83,15 @@ test("public calculator mount and typing calculate immediately without wall, AI,
   assert.match(output(root), /ניתוח AI כללי ושמירה אינם זמינים/);
   const numberLink = root.root.findAllByType("a").find(link => link.props.href.includes("/number/643?") && new URL(link.props.href, "https://sod1820.co.il").searchParams.get("focus") === "אור");
   await act(async () => { numberLink.props.onClick({ button: 0 }); });
-  assert.equal(state.contexts[0].returnTo.href, state.location.pathname + state.location.search + state.location.hash);
+  assert.match(state.contexts[0].returnTo.href, /^\/community\/calculator\?back=[a-z0-9]+$/);
   assert.equal(state.contexts[0].selection.method, "מילוי");
   await act(async () => { root.root.findByProps({ id: "community-calculator-name" }).props.onChange({ target: { value: "שלום" } }); });
   await act(async () => { context.mock.timers.tick(2000); });
-  const updated = new URL(state.replacements.at(-1), "https://sod1820.co.il");
-  assert.equal(updated.searchParams.get("w"), "שלום");
-  assert.equal(updated.searchParams.get("w2"), "רז");
-  assert.equal(updated.searchParams.get("method"), "מילוי");
-  assert.deepEqual(updated.searchParams.getAll("source"), ["one", "two"]);
+  assert.equal(state.replacements.at(-1), "/community/calculator?source=one&source=two#result");
+  const form = window.history.state.communityForm;
+  assert.deepEqual([form.name1, form.name2, form.method], ["שלום", "רז", "מילוי"]);
+  assert.equal(new URL(root.root.findByType("share-actions").props.url).searchParams.get("w"), null, "a link is shared without names by default");
+  assert.ok(!root.root.findByType("share-actions").props.title.includes("שלום"));
   assert.deepEqual(state.effects, []);
   assert.deepEqual(state.activity, [["typing", { section: "calculator_community" }], ["compute", { section: "calculator_community" }]],
     "one typing burst and one content-free compute per settled typed expression; no per-keystroke events");
@@ -101,13 +104,18 @@ test("baby inputs retain family, three names and sunset conversion while editing
   await act(async () => { root = Renderer.create(React.createElement(Page)); });
   assert.equal(root.root.findAllByProps({ placeholder: "שם בעברית" }).length, 3);
   assert.match(output(root), /ט״ו/);
-  assert.deepEqual(state.replacements, [], "hydrating baby state preserves arrival URL");
+  assert.deepEqual(state.replacements, ["/community/calculator#result"]);
   await act(async () => { root.root.findAllByProps({ placeholder: "שם בעברית" })[1].props.onChange({ target: { value: "אהבה" } }); });
+  const consent = () => root.root.findAllByType("input").find(input => input.props.type === "checkbox" && input.props.checked !== undefined && input.parent.findAllByType("span").some(span => span.children.includes("לצרף לקישור את השמות והתאריך")));
+  assert.equal(new URL(root.root.findByType("share-actions").props.url).search, "");
+  await act(async () => { consent().props.onChange({ target: { checked: true } }); });
   const shared = new URL(root.root.findByType("share-actions").props.url);
   assert.deepEqual(shared.searchParams.getAll("babyName"), ["אור", "אהבה", "שלום"]);
   assert.equal(shared.searchParams.get("family"), "לוי");
   assert.equal(shared.searchParams.get("birthDate"), "2024-04-22");
   assert.equal(shared.searchParams.get("babyAfterSunset"), "1");
+  await act(async () => { root.root.findAllByProps({ placeholder: "שם בעברית" })[1].props.onChange({ target: { value: "אמת" } }); });
+  assert.equal(new URL(root.root.findByType("share-actions").props.url).search, "", "a changed name withdraws the consent");
   assert.deepEqual(state.effects, []);
   await act(async () => { root.unmount(); });
 });
@@ -117,30 +125,30 @@ test("date tool applies sunset exactly once and continues to all methods with da
   let root;
   await act(async () => { root = Renderer.create(React.createElement(Page)); });
   assert.match(output(root), /ט״ו/);
-  await act(async () => { root.root.findByProps({ type: "checkbox" }).props.onChange({ target: { checked: false } }); });
+  await act(async () => { root.root.findAllByProps({ type: "checkbox" })[0].props.onChange({ target: { checked: false } }); });
   assert.match(output(root), /י״ד/);
   const expandDate = root.root.findAllByType("button").find(button => button.children.includes("חישוב התאריך בכל השיטות"));
   await act(async () => { expandDate.props.onClick(); });
-  const updated = new URL(state.replacements.at(-1), "https://sod1820.co.il");
-  assert.equal(updated.searchParams.get("date"), "2024-04-22");
-  assert.equal(updated.searchParams.get("dateMode"), "0");
-  assert.ok(updated.searchParams.get("w").length > 0);
-  assert.equal(updated.searchParams.get("afterSunset"), null);
+  assert.equal(state.replacements.at(-1), "/community/calculator#result");
+  const form = window.history.state.communityForm;
+  assert.equal(form.gDate, "2024-04-22");
+  assert.equal(form.dateMode, false);
+  assert.ok(form.name1.length > 0);
+  assert.equal(form.afterSunset, false);
   assert.deepEqual(state.effects, []);
   await act(async () => { root.unmount(); });
 });
 
 // Server metadata treats the bare address as indexable and every query variant
 // as noindex, follow. Typing updates native history without a Router transition.
-test("calculator SEO follows the effective edited address without indexing inputs or changing its canonical", async () => {
+test("typing leaves the address bare and indexable; a link that arrived with inputs stays out of the index", async () => {
   const state = fixture("");
   let root;
   await act(async () => { root = Renderer.create(React.createElement(Page)); });
   assert.equal(state.seo.at(-1).noindex, false);
   await act(async () => { root.root.findByProps({ id: "community-calculator-name" }).props.onChange({ target: { value: "אור" } }); });
-  assert.ok(state.replacements.at(-1).includes("?"));
-  assert.equal(state.seo.at(-1).noindex, true, "typing creates a query URL and must update robots immediately");
-  assert.equal(state.seo.at(-1).follow, true, "public calculator links remain crawlable as on the server");
+  assert.equal(state.replacements.at(-1), "/community/calculator#result");
+  assert.equal(state.seo.at(-1).noindex, false);
   assert.equal(state.seo.at(-1).path, "/community/calculator");
   assert.ok(!state.seo.at(-1).title.includes("אור"));
   await act(async () => { root.unmount(); });
@@ -148,5 +156,23 @@ test("calculator SEO follows the effective edited address without indexing input
   await act(async () => { root = Renderer.create(React.createElement(Page)); });
   assert.equal(direct.seo.at(-1).noindex, true);
   assert.equal(direct.seo.at(-1).follow, true);
+  await act(async () => { root.unmount(); });
+});
+
+test("a typed name is recorded only after the person acts on its result", async context => {
+  context.mock.timers.enable({ apis: ["setTimeout"] });
+  fixture("");
+  let root;
+  await act(async () => { root = Renderer.create(React.createElement(Page)); });
+  await act(async () => { root.root.findByProps({ id: "community-calculator-name" }).props.onChange({ target: { value: "אור" } }); });
+  await act(async () => { context.mock.timers.tick(5000); });
+  const state = globalThis.__communityCalc;
+  assert.equal(state.logged, undefined, "typing alone records no content");
+  const main = root.root.findByType("main");
+  const target = { closest: selector => selector === "a,button" || selector.includes("#result") ? {} : null };
+  await act(async () => { main.props.onClickCapture({ target }); main.props.onClickCapture({ target }); });
+  context.mock.timers.reset();
+  await new Promise(done => setTimeout(done, 20));
+  assert.deepEqual(state.logged, [["אור", 207]], "once, after the person used the result");
   await act(async () => { root.unmount(); });
 });
