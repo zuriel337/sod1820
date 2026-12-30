@@ -7,7 +7,8 @@ set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$HERE/../../.." && pwd)
 PG=${PG_BIN:-$(ls -d /usr/lib/postgresql/*/bin 2>/dev/null | sort -V | tail -1)}
 [ -x "$PG/initdb" ] || { echo "PostgreSQL server binaries not found: set PG_BIN"; exit 2; }
-PORT=${POST_UNITS_PG_PORT:-54415}; EXPECTED=62
+PORT=${POST_UNITS_PG_PORT:-54415}; EXPECTED=78
+SQL=${POST_UNITS_INTAKE_SQL:-$HERE/01-intake.sql}   # another version of the file: the same scenarios as a counter-example (README.md, "The harness")
 T=$(mktemp -d); chmod 755 "$T"; [ "$(id -u)" != 0 ] || chown postgres "$T"
 as() { if [ "$(id -u)" = 0 ]; then su postgres -s /bin/bash -c "$1"; else bash -c "$1"; fi; }
 as "$PG/initdb -D $T/data -A trust -U postgres --locale=C.UTF-8 >/dev/null"
@@ -86,7 +87,7 @@ is "$(cd "$HERE" && sha256sum 01-intake.sql 01-intake.rollback.sql | tr '\n' ';'
 set +e
 AD=00000000-0000-0000-0000-0000000000ad; BE=00000000-0000-0000-0000-0000000000be
 ADMIN="set t.uid = '$AD'; set role authenticated;"; MEMBER="set t.uid = '$BE'; set role authenticated;"
-OURS="('fn_post_units_v1','fn_post_unit_claims_v1','fn_post_is_public_v1','post_unit_intake_v1','trg_post_unit_intake_v1','admin_post_unit_publish_v1')"
+OURS="('fn_post_units_v1','fn_post_unit_claims_v1','fn_post_is_public_v1','post_unit_intake_v1','trg_post_unit_intake_v1','admin_post_unit_publish_v1','fn_post_unit_row_says_v1','admin_post_unit_decide_v1')"
 objects() { Q -c "select (select count(*) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in $OURS) || ' functions, ' || (select count(*) from pg_trigger t where t.tgrelid = 'public.posts'::regclass and not t.tgisinternal) || ' triggers'"; }
 state() { Q -c "select md5(coalesce(string_agg(x, ',' order by x), '')) from (select 'r' || md5(r::text) as x from public.research_objects r union all select 'v' || count(*) from public.research_object_revisions union all select 'l' || count(*) from public.decision_ledger union all select 'q' || md5(q::text) from public.word_review_queue q) s"; }
 rows() { Q -c "select count(*) from public.research_objects where split_part(coalesce(source_ref, ''), '#', 1) = 'posts:$1' and source_ref <> 'posts:$1#probe'"; }
@@ -106,8 +107,8 @@ unit() { # unit <id> <heading> <date or -> <claim>...   a claim is expression|me
 row() { Q -c "select concat_ws('|', r.status, r.privacy_scope, coalesce(r.meta #>> '{governance,published}', '-'), coalesce(r.meta #>> '{ext,post_unit,closed,reason}', '-'), coalesce(r.private_reason, '-'), case when r.promoted_node_id is null then 'no place' else 'placed' end) from public.research_objects r where r.id = '$1'"; }
 
 # --- R. the file applies, and applies again
-if Q -f "$HERE/01-intake.sql" >/dev/null && Q -f "$HERE/01-intake.sql" >/dev/null; then ok 'R1 01-intake.sql applies, and a second apply right after it succeeds'; else no 'R1 01-intake.sql applies, and a second apply right after it succeeds'; fi
-is "$(objects)" '6 functions, 2 triggers' 'R2 after two applies there are six functions and two triggers, each once'
+if Q -f "$SQL" >/dev/null && Q -f "$SQL" >/dev/null; then ok 'R1 01-intake.sql applies, and a second apply right after it succeeds'; else no 'R1 01-intake.sql applies, and a second apply right after it succeeds'; fi
+is "$(objects)" '8 functions, 2 triggers' 'R2 after two applies there are eight functions and two triggers, each once'
 
 # --- A. the acceptance unit, as it is written in the post
 U=yaakov-asher-683-20261229; REF="posts:5107#$U"
@@ -148,7 +149,7 @@ RID=$(Q -c "select id from public.research_objects where source_ref = '$REF'"); 
 is "$(sqlstate "$MEMBER select public.admin_post_unit_publish_v1($RIDS, false)")/$(sqlstate "set role anon; select public.admin_post_unit_publish_v1($RIDS, false)")" 42501/42501 \
    'C1 a member and a visitor are refused the approval (42501)'
 is "$(Q -c "select string_agg(r || ':' || (select count(*) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in $OURS and has_function_privilege(r, p.oid, 'execute')), ' ' order by r) from unnest(array['anon', 'authenticated']) r") $(Q -c "select has_function_privilege('service_role', 'public.post_unit_intake_v1(bigint)', 'execute')") $(sqlstate "set role anon; select public.post_unit_intake_v1(5107)")/$(sqlstate "$MEMBER select public.post_unit_intake_v1(5107)")" \
-   'anon:0 authenticated:1 t 42501/42501' 'C2 a visitor may run none of the six functions and a member only the approval; neither can run the intake, the service role can'
+   'anon:0 authenticated:2 t 42501/42501' 'C2 a visitor may run none of the eight functions and a member only the two of the administrator, which refuse him; neither can run the intake, the service role can'
 S0=$(state); P=$(Q -c "$ADMIN select public.admin_post_unit_publish_v1($RIDS, false)"); CODE=$(echo "$P" | g code | tr -d '"')
 is "$(echo "$P" | g applied done refused receipt) code:${#CODE} $(state)" "false 1 {} null code:32 $S0" 'C3 the preview shows one row would be published, returns a code and changes nothing'
 is "$(Q -c "$ADMIN select public.admin_post_unit_publish_v1($RIDS, false, 'not-the-code')" | g ok error) $(Q -c "$ADMIN select public.admin_post_unit_publish_v1($RIDS, true, '$CODE')" | g ok error) $(state)" \
@@ -283,21 +284,147 @@ newpost 5121; save 5121 "$(printf '<section id="outer-u" data-sod-unit="outer-u"
 is "$(Q -c "select string_agg(concat_ws('|', meta #>> '{ext,post_unit,unit_id}', statement, meta #>> '{ext,post_unit,label}'), ' ; ' order by value) from public.research_objects where split_part(source_ref, '#', 1) = 'posts:5121'")" \
    'outer-u|«חסד» = 72 · רגיל|חיצונית ; inner-u|«תורה» = 611 · רגיל|פנימית' 'K3 a unit inside a unit: each gets only its own claim and its own heading'
 
-# --- L. a row another writer already wrote for the same post
-newpost 5130
-Q -c "insert into public.research_objects (kind, statement, terms, value, source, source_ref, contributor, status, privacy_scope, engine_verified) values ('relation', 'תרפג = חסד תורה = 683', '{תרפג,\"חסד תורה\"}', 683, 'posts', 'posts:5130#update:2026-12-29:כותרת', 'חוקר צ', 'approved', 'public', true)"
-save 5130 "$(unit l-unit 'כותרת' 2026-12-29 'חסד תורה|רגיל|683' 'תרפג|רגיל|683')"; S0=$(state); L=$(intake 5130); save 5130 "$(unit l-unit 'כותרת' 2026-12-29 'חסד תורה|רגיל|683' 'תרפג|רגיל|683')"
-is "$(rows 5130) $(Q -c "select concat_ws('|', statement, source_ref, contributor, status, privacy_scope, meta #>> '{ext,post_unit,unit_id}', meta #>> '{ext,post_unit,adopted}') from public.research_objects where split_part(source_ref, '#', 1) = 'posts:5130'") $(echo "$L" | g units.0.groups.0.result) $([ "$(state)" = "$S0" ] && echo unchanged)" \
-   '1 תרפג = חסד תורה = 683|posts:5130#update:2026-12-29:כותרת|חוקר צ|approved|public|l-unit|true "same" unchanged' \
-   'L1 the same number and the same terms under another fragment: that row is adopted as it is, no second row, and later saves write nothing'
-LS() { Q -c "select concat_ws('|', status, privacy_scope, coalesce(meta #>> '{ext,post_unit,closed,reason}', 'said'), meta #>> '{ext,post_unit,own_visibility}') from public.research_objects where source_ref = '$1'"; }
-save 5130 '<p>היחידה הוסרה</p>'; L_GONE=$(LS 'posts:5130#update:2026-12-29:כותרת'); save 5130 "$(unit l-unit 'כותרת' 2026-12-29 'חסד תורה|רגיל|683' 'תרפג|רגיל|683')"
-is "$L_GONE / $(LS 'posts:5130#update:2026-12-29:כותרת') / $(rows 5130)" 'approved|public|unit_removed|true / approved|public|said|true / 1' \
-   'L2 an adopted row that was already public keeps its own publication: the unit removed only marks it, the unit returned clears the mark'
-newpost 5131
-Q -c "insert into public.research_objects (kind, statement, terms, value, source, source_ref, contributor, status, privacy_scope, engine_verified) values ('fact', 'חסד = 72', '{חסד}', 72, 'posts', 'posts:5131#older', 'חוקר צ', 'candidate', 'private', true)"
-save 5131 "$(unit l-private 'כותרת' - 'חסד|רגיל|72')"
-is "$(rows 5131) $(LS 'posts:5131#older')" '1 candidate|private|said|false' 'L3 an adopted row that was private stays private and follows the unit like any other'
+# --- L. rows other writers already wrote for the same post
+# other <id> <address> <statement> <terms> <number> <status> <privacy> [engine_detail]   in the shapes such rows have in the live store
+other() { local d=null; [ -z "${8:-}" ] || d="\$j\$$8\$j\$::jsonb"
+  Q -c "insert into public.research_objects (id, kind, statement, terms, value, source, source_ref, contributor, status, privacy_scope, engine_verified, engine_detail) values ('$1', 'relation', '$3', '$4', $5, 'posts', '$2', 'חוקר צ', '$6', '$7', true, $d)"; }
+by() { local m=$1 v=$2 o="" x; shift 2; for x in "$@"; do o="$o${o:+, }{\"phrase\": \"$x\", \"result\": $v}"; done; echo "{\"engine\": \"fn_method_value\", \"method\": \"$m\", \"results\": [$o], \"claimed_value\": $v, \"verification_state\": \"match\"}"; }
+oid() { echo "10000000-0000-4000-8000-00000000$1"; }
+stack() { printf '<div data-sod-update-stack data-reading-timeline="newest-first">\n%s</div>\n' "$1"; }
+mark() { Q -c "select concat_ws('|', source_ref, status, privacy_scope, coalesce(meta #>> '{ext,post_unit,unit_id}', 'no mark'), coalesce(meta #>> '{ext,post_unit,basis}', '-'), coalesce(meta #>> '{ext,post_unit,closed,reason}', '-')) from public.research_objects where id = '$1'"; }
+own() { Q -c "select coalesce(string_agg(concat_ws('|', source_ref, statement, status, privacy_scope), ' ; ' order by source_ref, value), 'none') from public.research_objects where split_part(source_ref, '#', 1) = 'posts:$1' and meta #>> '{ext,post_unit,intake}' = 'post_unit_intake_v1' and meta #> '{ext,post_unit,adopted}' is null and meta #> '{ext,post_unit,closed}' is null"; }
+said() { intake "$1" | python3 -I -c 'import json, sys
+print(" ".join(":".join([u["unit_id"], str(g["value"]), g["result"]] + ([g["reason"], "+".join(x[-4:] for x in g["rows"])] if "reason" in g else [])) for u in json.load(sys.stdin)["units"] for g in u["groups"]))'; }
+again() { local a; a=$(state); save "$1" "$2"; intake "$1" >/dev/null; if [ "$(state)" = "$a" ]; then echo 'later saves write nothing'; else echo 'A LATER SAVE WROTE'; fi; }
+asked() { Q -c "select coalesce(string_agg(concat_ws('|', extracted, reason, kind, status, hits, case when decided_by = '$AD' then 'by the administrator' end), ' ; ' order by extracted), 'nothing asked') from public.word_review_queue where source = 'posts:$1' and kind = 'post_unit_decision'"; }
+answer() { # answer <post> <unit> <number> <same|separate> [row] [code]: without a code it previews and then applies with the code of the preview
+  local a="$1, '$2', $3, '$4', ${5:+'$5'}" c; [ -n "${5:-}" ] || a="$1, '$2', $3, '$4', null"
+  c=${6:-$(Q -c "$ADMIN select public.admin_post_unit_decide_v1($a)" | g code | tr -d '"')}; Q -c "$ADMIN select public.admin_post_unit_decide_v1($a, '$c')"; }
+native() { newpost "$1"; Q -c "update public.posts set source = 'sod1820' where id = $1"; }
+CASES=""   # the rows of the reader's test (reader-rows.json), each as it is at that moment: case <name> <row id> <post>
+case_row() { CASES="$CASES$(Q -c "select jsonb_build_object('case', '$1', 'row', to_jsonb(r), 'post', (select to_jsonb(p) from public.posts p where p.id = $3)) from public.research_objects r where r.id = '$2'")"$'\n'; }
+
+native 5130; L1_HTML=$(stack "$(unit l-unit 'כותרת' 2026-12-29 'חסד תורה|רגיל|683' 'תרפג|רגיל|683')"); L1=$(oid 5130)
+other "$L1" 'posts:5130#update:2026-12-29:כותרת' 'תרפג = חסד תורה = 683' '{תרפג,"חסד תורה"}' 683 approved public "$(by רגיל 683 תרפג 'חסד תורה')"
+words() { Q -c "select md5((to_jsonb(r) - 'meta')::text) from public.research_objects r where id = '$1'"; }
+W0=$(words "$L1"); save 5130 "$L1_HTML"
+is "$(rows 5130) $(mark "$L1") $([ "$(words "$L1")" = "$W0" ] && echo 'as it was') $(Q -c "select concat_ws('|', meta #>> '{ext,post_unit,unit_ref}', meta #>> '{ext,post_unit,row_ref}', meta #>> '{ext,post_unit,own_visibility}') from public.research_objects r where id = '$L1'") $(said 5130) $(again 5130 "$L1_HTML") $(asked 5130)" \
+   '1 posts:5130#update:2026-12-29:כותרת|approved|public|l-unit|segment_and_claims|- as it was posts:5130#l-unit|posts:5130#update:2026-12-29:כותרת|true l-unit:683:same later saves write nothing nothing asked' \
+   'L1 a row under the dated name of the same segment, with the same expressions, method and number: adopted; its address and all it says stay, the unit id is written beside it, no second row, and later saves write nothing'
+case_row l1 "$L1" 5130; save 5130 '<p>היחידה הוסרה</p>'; L2=$(mark "$L1"); case_row removed "$L1" 5130; save 5130 "$L1_HTML"
+is "$L2 / $(mark "$L1") / $(rows 5130)" 'posts:5130#update:2026-12-29:כותרת|approved|public|l-unit|segment_and_claims|unit_removed / posts:5130#update:2026-12-29:כותרת|approved|public|l-unit|segment_and_claims|- / 1' \
+   'L2 an adopted row that was already public keeps its own publication: the unit removed only marks it closed, the unit returned clears the mark'
+newpost 5131; L3_HTML=$(unit l-private 'ט״ו כסלו "התש״פ"' 2026-12-13 'חסד|רגיל|72' 'אמת|רגיל|441' 'אם|רגיל|41' 'אלי|רגיל|41')
+other "$(oid 5131)" 'posts:5131#l-private' 'חסד = 72 (רגיל)' '{חסד}' 72 candidate private '{"engine": "fn_method_value", "method": "רגיל", "result": 72}'
+other "$(oid 5231)" 'posts:5131#update:2026-12-13:טו-כסלו-התשפ' 'אמת = 441' '{441,אמת}' 441 candidate private '{"verified_terms": [{"value": 441, "method": "ragil", "phrase": "אמת"}]}'
+other "$(oid 5331)" 'posts:5131#l-private-title#batch2' '«אם» = «אלי» = 41 · רגיל' '{אם,אלי}' 41 candidate private
+other "$(oid 5431)" 'posts:5131' 'אמת = 441' '{אמת}' 441 candidate private   # a doubtful row beside the proven one
+save 5131 "$L3_HTML"
+is "$(rows 5131) $(said 5131) $(mark "$(oid 5131)") $(mark "$(oid 5231)") $(mark "$(oid 5331)") $(mark "$(oid 5431)") $(again 5131 "$L3_HTML")" \
+   '4 l-private:72:same l-private:441:same l-private:41:same posts:5131#l-private|candidate|private|l-private|segment_and_claims|- posts:5131#update:2026-12-13:טו-כסלו-התשפ|candidate|private|l-private|segment_and_claims|- posts:5131#l-private-title#batch2|candidate|private|l-private|segment_and_claims|- posts:5131|candidate|private|no mark|-|- later saves write nothing' \
+   'L3 the other names of the same segment (the unit id, its title id, the dated name without quotation marks) and the other ways a row states its method (one for the row, a list, the claim identity of its statement): adopted, what was private stays private, and a doubtful row beside a proven one is left alone'
+
+native 5132; L4_HTML=$(stack "$(unit two-second 'שני' 2026-12-29 'צמח|רגיל|138' 'חלק|רגיל|138')$(unit two-first 'ראשון' 2026-12-28 'צמח|רגיל|138' 'חלק|רגיל|138')")
+other "$(oid 5132)" 'posts:5132#update:2026-12-28:ראשון' 'צמח = חלק = 138' '{צמח,חלק}' 138 approved public "$(by רגיל 138 צמח חלק)"
+save 5132 "$L4_HTML"
+is "$(rows 5132) $(mark "$(oid 5132)") / $(own 5132) / $(said 5132) $(again 5132 "$L4_HTML") $(asked 5132)" \
+   '2 posts:5132#update:2026-12-28:ראשון|approved|public|two-first|segment_and_claims|- / posts:5132#two-second|«צמח» = «חלק» = 138 · רגיל|candidate|private / two-second:138:same two-first:138:same later saves write nothing nothing asked' \
+   'L4 two segments of one post say the same: the row of the first segment belongs to the first unit only, and the second unit gets its own private candidate'
+TWO=$(Q -c "select id from public.research_objects where source_ref = 'posts:5132#two-second'"); publish "$(ids "${TWO:-$(oid 5232)}" "$(oid 5132)")" true >/dev/null
+case_row first "$(oid 5132)" 5132; case_row second "${TWO:-$(oid 5232)}" 5132
+
+newpost 5133; L5_HTML=$(unit l-method 'שיטה אחרת' 2026-12-29 'גז|רגיל|10' 'דו|רגיל|10')
+other "$(oid 5133)" 'posts:5133#l-method' 'גז = דו = 10 (אטבח)' '{גז,דו}' 10 approved public "$(by אטבח 10 גז דו)"
+save 5133 "$L5_HTML"
+is "$(rows 5133) $(mark "$(oid 5133)") / $(own 5133) / $(again 5133 "$L5_HTML") $(asked 5133)" \
+   '2 posts:5133#l-method|approved|public|no mark|-|- / posts:5133#l-method|«גז» = «דו» = 10 · רגיל|candidate|private / later saves write nothing nothing asked' \
+   'L5 the same expressions and number at the same address, by another method: another finding; the row is not touched and the unit gets its own private candidate'
+
+# rows about which it cannot be told: each waits for an answer, and until then nothing is taken and nothing is added
+P683="$(by רגיל 683 תרפג 'חסד תורה')"
+native 5134; L6_HTML=$(stack "$(unit q-unit 'שאלה' 2026-12-29 'תרפג|רגיל|683' 'חסד תורה|רגיל|683')")
+other "$(oid 5134)" 'posts:5134' 'תרפג = חסד תורה = 683' '{683,תרפג,"חסד תורה"}' 683 candidate public_candidate "$P683"
+newpost 5135; L7_HTML=$L6_HTML
+other "$(oid 5135)" 'posts:5135#family:683' 'תרפג = חסד תורה = 683' '{תרפג,"חסד תורה"}' 683 approved public "$P683"
+newpost 5136
+other "$(oid 5136)" 'posts:5136#q-unit' 'תרפג = חסד תורה = 683' '{תרפג,"חסד תורה"}' 683 approved public '{"engine": "fn_ragil"}'
+newpost 5137
+other "$(oid 5137)" 'posts:5137#q-unit' 'תרפג = חסד תורה = 683' '{תרפג,"חסד תורה"}' 683 approved public "$P683"
+other "$(oid 5237)" 'posts:5137#update:2026-12-29:שאלה' 'חסד תורה = תרפג = 683' '{תרפג,"חסד תורה"}' 683 approved public "$P683"
+newpost 5129
+other "$(oid 5129)" 'posts:5129#q-unit' 'תרפג = חסד תורה = 683' '{תרפג,"חסד תורה"}' 683 approved public "$(by רגיל 683 תרפג 'חסד תורה' 'מילה שלישית')"
+L6=""; for p in 5134 5135 5136 5129 5137; do W0="$W0 $(words "$(oid $p)")"; save $p "$L6_HTML"; L6="$L6$(rows $p) $(said $p) own:$(own $p) $(mark "$(oid $p)") $(asked $p) $(again $p "$L6_HTML") / "; done
+is "$L6" \
+   '1 q-unit:683:needs_decision:no_segment:5134 own:none posts:5134|candidate|public_candidate|no mark|-|- posts:5134#q-unit = 683|no_segment|post_unit_decision|pending|1 later saves write nothing / 1 q-unit:683:needs_decision:segment_unknown:5135 own:none posts:5135#family:683|approved|public|no mark|-|- posts:5135#q-unit = 683|segment_unknown|post_unit_decision|pending|1 later saves write nothing / 1 q-unit:683:needs_decision:claims_unclear:5136 own:none posts:5136#q-unit|approved|public|no mark|-|- posts:5136#q-unit = 683|claims_unclear|post_unit_decision|pending|1 later saves write nothing / 1 q-unit:683:needs_decision:claims_unclear:5129 own:none posts:5129#q-unit|approved|public|no mark|-|- posts:5129#q-unit = 683|claims_unclear|post_unit_decision|pending|1 later saves write nothing / 2 q-unit:683:needs_decision:several_rows:5137+5237 own:none posts:5137#q-unit|approved|public|no mark|-|- posts:5137#q-unit = 683|several_rows|post_unit_decision|pending|1 later saves write nothing / ' \
+   'L6 no fragment, a fragment of no unit, no stated method, a list that speaks of other words than the terms, two rows that fit: nothing is adopted, no second row is made, the case is one line in the review queue with its reason and rows, and later saves add nothing'
+S0=$(state)
+is "$(sqlstate "$MEMBER select public.admin_post_unit_decide_v1(5134, 'q-unit', 683, 'separate')")/$(sqlstate "set role anon; select public.admin_post_unit_decide_v1(5134, 'q-unit', 683, 'separate')") $(answer 5134 q-unit 683 same "$(oid 5135)" x | g error) $(answer 5134 q-unit 683 same '' x | g error) $(answer 5134 q-unit 683 maybe '' x | g error) $(answer 5134 q-unit 684 separate '' x | g error) $(answer 5130 l-unit 683 separate '' x | g error) $(answer 5134 q-unit 683 separate '' x | g error) $(publish "$(ids "$(oid 5134)")" false | g done refused) $([ "$(state)" = "$S0" ] && echo 'nothing changed')" \
+   '42501/42501 "row_not_in_the_case" "same_with_a_row_or_separate_without" "same_with_a_row_or_separate_without" "no_decision_waits" "no_decision_waits" "selection_changed_since_preview" 0 {"not_a_post_unit": 1} nothing changed' \
+   'L7 the answer is refused to a member and a visitor, for a row of another case, without a row, for an unknown answer, where nothing waits and with a wrong code; a waiting row cannot be approved as a unit; nothing changes'
+A1=$(Q -c "$ADMIN select public.admin_post_unit_decide_v1(5134, 'q-unit', 683, 'same', '$(oid 5134)')"); L8="$(echo "$A1" | g applied answer result rows.0.source_ref receipt) $([ "$(state)" = "$S0" ] && echo 'nothing changed')"
+W0=$(words "$(oid 5134)"); A1=$(answer 5134 q-unit 683 same "$(oid 5134)")
+is "$L8 / $(echo "$A1" | g applied result) $(rows 5134) $(mark "$(oid 5134)") $([ "$(words "$(oid 5134)")" = "$W0" ] && echo 'as it was') $(said 5134) $(again 5134 "$L6_HTML") $(asked 5134)" \
+   'false "same" "adopted" "posts:5134" null nothing changed / true "adopted" 1 posts:5134|candidate|public_candidate|q-unit|administrator_decision|- as it was q-unit:683:same later saves write nothing posts:5134#q-unit = 683|no_segment|post_unit_decision|merged|1|by the administrator' \
+   'L8 "the same finding": the preview changes nothing; then the row gets the unit mark, keeps its address, its words and who sees it, is not published by the answer, and later saves follow it'
+A2=$(answer 5135 q-unit 683 separate)
+is "$(echo "$A2" | g applied result) $(rows 5135) $(mark "$(oid 5135)") / $(own 5135) / $(said 5135) $(again 5135 "$L7_HTML") $(asked 5135)" \
+   'true "created" 2 posts:5135#family:683|approved|public|no mark|-|- / posts:5135#q-unit|«תרפג» = «חסד תורה» = 683 · רגיל|candidate|private / q-unit:683:same later saves write nothing posts:5135#q-unit = 683|segment_unknown|post_unit_decision|rejected|1|by the administrator' \
+   'L9 "a separate finding": the row is not touched and the unit gets its own private candidate, which is not published by the answer'
+is "$(Q -c "select string_agg(concat_ws('|', decision_type, status, decided_by = '$AD', created_at is not null, candidate #>> '{args,unit_ref}', candidate #>> '{args,value}', candidate #>> '{args,answer}', candidate #>> '{args,fingerprint}' = md5('חסד תורה|רגיל|683' || E'\n' || 'תרפג|רגיל|683'), candidate #>> '{args,rows,0}', jsonb_array_length(candidate->'findings'), jsonb_array_length(candidate->'created')), ' ; ' order by candidate #>> '{args,unit_ref}') from public.decision_ledger where subject_ref = 'post_unit_decision'")" \
+   "material_bulk|executed|t|t|posts:5134#q-unit|683|same|t|$(oid 5134)|1|0 ; material_bulk|executed|t|t|posts:5135#q-unit|683|separate|t|$(oid 5135)|0|1" \
+   'L10 the receipt remembers who answered, when, the unit, the claims by their fingerprint, the rows and the answer, in the format of the desk; a preview leaves no receipt'
+Q -c "delete from public.research_objects where source_ref = 'posts:5135#q-unit'"; save 5135 "$L7_HTML"; L11="$(own 5135) $(asked 5135)"
+save 5134 '<p>היחידה הוסרה</p>'; L11="$L11 / $(mark "$(oid 5134)")"; save 5134 "$(unit q-unit 'שאלה' 2026-12-29 'תרפג|רגיל|683')"; L11="$L11 $(mark "$(oid 5134)")"; save 5134 "$L6_HTML"
+is "$L11 / $(mark "$(oid 5134)") $(asked 5134) $(rows 5134)" \
+   'posts:5135#q-unit|«תרפג» = «חסד תורה» = 683 · רגיל|candidate|private posts:5135#q-unit = 683|segment_unknown|post_unit_decision|rejected|1|by the administrator / posts:5134|candidate|public_candidate|q-unit|administrator_decision|unit_removed posts:5134|candidate|public_candidate|q-unit|administrator_decision|unit_removed / posts:5134|candidate|public_candidate|q-unit|administrator_decision|- posts:5134#q-unit = 683|no_segment|post_unit_decision|merged|1|by the administrator 2' \
+   'L11 an answer is remembered: a unit whose own row is gone gets it again without a question, and a unit removed, changed and returned finds the row the administrator named'
+U1=$(desk undo "$(ids "$(oid 5135)")" "{\"receipt\":\"$(echo "$A2" | g receipt | tr -d '"')\"}" | g applied refused); Q -c "delete from public.research_objects where source_ref = 'posts:5135#q-unit'"; save 5135 "$L7_HTML"
+A3=$(answer 5136 q-unit 683 same "$(oid 5136)" | g receipt | tr -d '"'); L12="$(mark "$(oid 5136)")"; U2=$(desk undo "$(ids "$(oid 5136)")" "{\"receipt\":\"$A3\"}" | g applied done refused); L12="$L12 $(mark "$(oid 5136)")"; save 5136 "$L6_HTML"
+A4=$(answer 5135 q-unit 683 separate | g receipt | tr -d '"'); L12="$L12 $(own 5135)"; U3=$(desk undo "$(ids "$(oid 5135)")" "{\"receipt\":\"$A4\"}" | g applied done refused); save 5135 "$L7_HTML"
+is "$L12 / $U1 / $U2 / $U3 / $(own 5135) $(said 5135) $(asked 5135) / $(said 5136) $(asked 5136)" \
+   'posts:5136#q-unit|approved|public|q-unit|administrator_decision|- posts:5136#q-unit|approved|public|no mark|-|- posts:5135#q-unit|«תרפג» = «חסד תורה» = 683 · רגיל|candidate|private / true {"changed_later": 1} / true 1 {} / true 1 {} / none q-unit:683:needs_decision:segment_unknown:5135 posts:5135#q-unit = 683|segment_unknown|post_unit_decision|pending|3 / q-unit:683:needs_decision:claims_unclear:5136 posts:5136#q-unit = 683|claims_unclear|post_unit_decision|pending|2' \
+   'L12 the existing desk undoes an answer: the mark, or the untouched candidate it created, goes, and the case waits again'
+A5=$(answer 5137 q-unit 683 same "$(oid 5237)" | g result); L13="$A5 $(mark "$(oid 5137)") $(mark "$(oid 5237)") $(rows 5137)"
+P5=$(publish "$(ids "$(oid 5237)")" true | g done items.0.tree)
+is "$L13 / $P5 $(mark "$(oid 5237)")" \
+   '"adopted" posts:5137#q-unit|approved|public|no mark|-|- posts:5137#update:2026-12-29:שאלה|approved|public|q-unit|administrator_decision|- 2 / 1 "placed" posts:5137#update:2026-12-29:שאלה|canonical|public|q-unit|administrator_decision|-' \
+   'L13 of two rows that fit, the one the administrator names is the finding and the other is left alone; placing it is the separate act of approval, as for every unit'
+newpost 5138; other "$(oid 5138)" 'posts:5138#q-unit' '«תרפג» = «חסד תורה» = 683 · רגיל' '{תרפג,"חסד תורה"}' 683 approved public "$(by אטבח 683 תרפג 'חסד תורה')"; save 5138 "$L6_HTML"
+is "$(rows 5138) $(said 5138) $(answer 5138 q-unit 683 separate '' "$(Q -c "$ADMIN select public.admin_post_unit_decide_v1(5138, 'q-unit', 683, 'same', '$(oid 5138)')" | g code)" | g error) $(Q -c "$ADMIN select public.admin_post_unit_decide_v1(5138, 'q-unit', 683, 'separate')" | g error) $(answer 5138 q-unit 683 same "$(oid 5138)" | g result) $(said 5138) $(again 5138 "$L6_HTML")" \
+   '1 q-unit:683:needs_decision:address_taken:5138 "selection_changed_since_preview" "address_taken" "adopted" q-unit:683:same later saves write nothing' \
+   'L14 a row with the unit address and the very same words that states another method: the identity law holds one row there, so nothing is added; "separate" is refused with the reason, "the same" is possible'
+Q -c "update public.research_objects set source_ref = 'posts:5131#elsewhere' where id = '$(oid 5131)'; update public.research_objects set terms = '{אם}', statement = 'אם = 41', engine_detail = '{\"method\": \"רגיל\", \"result\": 41}' where id = '$(oid 5331)'"; save 5131 "$L3_HTML"
+is "$(said 5131) $(mark "$(oid 5131)") $(mark "$(oid 5331)") $(own 5131) $(again 5131 "$L3_HTML")" \
+   'l-private:72:needs_decision:segment_unknown:5131 l-private:441:same l-private:41:same posts:5131#elsewhere|candidate|private|no mark|-|- posts:5131#l-private-title#batch2|candidate|private|no mark|-|- posts:5131#l-private|«אם» = «אלי» = 41 · רגיל|candidate|private later saves write nothing' \
+   'L15 a row its own writer later moved to another place or changed to say something else loses the mark of the unit and is weighed again'
+newpost 5139; save 5139 "$(unit q-unit 'שאלה' 2026-12-29 'צמח|רגיל|138' 'חלק|רגיל|138')"; other "$(oid 5139)" 'posts:5139' 'צמח = מנחם = 138' '{צמח,מנחם}' 138 candidate private "$(by רגיל 138 צמח מנחם)"
+save 5139 "$(unit q-unit 'שאלה' 2026-12-29 'צמח|רגיל|138' 'מנחם|רגיל|138')"
+is "$(rows 5139) $(said 5139) $(own 5139) $(Q -c "select concat_ws('|', statement, meta #>> '{ext,post_unit,closed,reason}') from public.research_objects where source_ref = 'posts:5139#q-unit'")" \
+   '2 q-unit:138:needs_decision:no_segment:5139 none «צמח» = «חלק» = 138 · רגיל|claim_changed' \
+   'L16 a candidate of the unit is not turned into a second row either: while the new words wait for an answer it is only closed'
+native 5140; Q -c "update public.posts set tags = '{טיוטה}' where id = 5140"; other "$(oid 5140)" 'posts:5140#update:2026-12-29:כותרת' 'תרפג = חסד תורה = 683' '{תרפג,"חסד תורה"}' 683 approved public "$P683"
+L17_HTML=$(stack "$(unit l-unit 'כותרת' 2026-12-29 'חסד תורה|רגיל|683' 'תרפג|רגיל|683')"); save 5140 "$L17_HTML"; L17="$(rows 5140) $(mark "$(oid 5140)") $(asked 5140) $(Q -c "$ADMIN select public.admin_post_unit_decide_v1(5140, 'l-unit', 683, 'separate')" | g error)"
+Q -c "update public.posts set tags = '{}' where id = 5140"; L17="$L17 / $(mark "$(oid 5140)")"; Q -c "update public.posts set tags = '{טיוטה}' where id = 5140"; case_row private "$(oid 5140)" 5140
+is "$L17 / $(mark "$(oid 5140)") $(Q -c "select count(*) from public.fn_research_open_findings_v1() where source_ref like 'posts:5140#%'")" \
+   '1 posts:5140#update:2026-12-29:כותרת|approved|public|no mark|-|- nothing asked "no_decision_waits" / posts:5140#update:2026-12-29:כותרת|approved|public|l-unit|segment_and_claims|- / posts:5140#update:2026-12-29:כותרת|approved|public|l-unit|segment_and_claims|post_unpublished 0' \
+   'L17 a post that is not public: nothing is adopted, asked or answered; once public the row is adopted, and when the post leaves the public again the mark is closed and the reader of open findings does not return the row'
+publish "$(ids "$(oid 5134)")" false >/dev/null; case_row decided "$(oid 5134)" 5134
+# The World reader's test (reader-unit-locator.test.mjs) runs on exactly these rows. POST_UNITS_WRITE_ROWS=1 writes the file anew.
+ROWS=$(echo -n "$CASES" | python3 -I -c '
+import json, sys
+def still(o):   # what differs from run to run: times, and the ids the database gave
+    if isinstance(o, dict): return {k: still(v) for k, v in o.items() if k not in ("verified_at", "at", "decision", "published_at", "approved_at", "canonicalized_at", "attached_at", "private_reason", "owner_person_id", "modified")}
+    return [still(v) for v in o] if isinstance(o, list) else o
+out = {}
+for line in sys.stdin:
+    c = json.loads(line); r = still(c["row"]); p = still(c["post"])
+    r["created_at"] = "2026-12-30T10:00:00+00:00"; p["date"] = "2026-12-29T10:00:00+00:00"
+    if not r["id"].startswith("10000000-"): r["id"] = "10000000-0000-4000-8000-000000005232"
+    out[c["case"]] = {"row": r, "post": p}
+print(json.dumps(out, ensure_ascii=False, sort_keys=True, indent=1))')
+[ -z "${POST_UNITS_WRITE_ROWS:-}" ] || echo "$ROWS" > "$HERE/reader-rows.json"
+if [ "$ROWS" = "$(cat "$HERE/reader-rows.json" 2>/dev/null)" ]; then ok 'L18 reader-rows.json, on which the test of the World reader runs, is exactly the rows and posts of L1, L2, L4, L8 and L17'
+else no 'L18 reader-rows.json, on which the test of the World reader runs, is exactly the rows and posts of L1, L2, L4, L8 and L17' "$(diff <(echo "$ROWS") "$HERE/reader-rows.json" 2>&1 | head -12)"; fi
 
 # --- M. credit
 m() { newpost "$1" "${2:-}" "${3:-}"; save "$1" "$(unit "m-$1" 'קרדיט' - 'חסד|רגיל|72')"; }
@@ -338,6 +465,10 @@ H
 is "$(Q -c "select concat_ws('|', u.unit_id, coalesce(u.problem, 'ok'), u.label, u.added_on, (select string_agg(concat_ws(':', c.ord, c.expression, coalesce(c.method, 'no method'), c.result_text), ';') from public.fn_post_unit_claims_v1(u.body) c)) from public.fn_post_units_v1(\$html\$$N5_HTML\$html\$) u")" \
    'cap-u|ok|כותרת "א" &amp; ב|2026-12-30|1:חסד:no method:72;2:ח"ן & ח'"'"':no method: 58 ' \
    'N5 tag and attribute names in capital letters, single quotes, any attribute order and the basic entities are read as a browser reads them'
+N7_HTML="$(unit a7 'שם שמור' - 'חסד|רגיל|72')$(unit Same-id 'אות גדולה' - 'חסד|רגיל|72')$(unit same-id 'אות קטנה' - 'חסד|רגיל|72')$(unit a7b 'שם רגיל' - 'חסד|רגיל|72')"
+newpost 5153; save 5153 "$N7_HTML"
+is "$(intake 5153 | g units.0.problem units.1.problem units.2.problem units.3.groups.0.result) $(own 5153)" '"id_reserved" "id_not_unique" "id_not_unique" "same" posts:5153#a7b|«חסד» = 72 · רגיל|candidate|private' \
+   'N7 an id the identity law would drop from the address (a7), and two ids that differ only in capital letters, would give two units one address: refused and reported'
 Q <<'S'
 begin;
 alter function public.gematria_method_resolve_v1(text, bigint, text) rename to gematria_method_resolve_v1_kept;
@@ -405,14 +536,14 @@ is "$P1 / $P2 $(row "$PID") $(seen 5160) $(Q -c "select status || '|' || human_r
    'P1 the publication leaves one receipt in the format of the desk, and admin_material_bulk_v1 undo returns the row: a private candidate with no place'
 
 # --- R, again: the file over existing rows. Q: the rollback
-S0=$(state); Q -f "$HERE/01-intake.sql" >/dev/null || true
-is "$(objects) $([ "$(state)" = "$S0" ] && echo 'no row changed')" '6 functions, 2 triggers no row changed' 'R3 a third apply, over the rows of every scenario, changes no row and adds no object'
+S0=$(state); Q -f "$SQL" >/dev/null || true
+is "$(objects) $([ "$(state)" = "$S0" ] && echo 'no row changed')" '8 functions, 2 triggers no row changed' 'R3 a third apply, over the rows of every scenario, changes no row and adds no object'
 Q -f "$HERE/01-intake.rollback.sql" >/dev/null || true
 Q -c "update public.posts set content = \$html\$$(unit "$U" 'אחרי ההסרה' - 'תרפג|רגיל|683')\$html\$, tags = '{טיוטה}' where id = 5107; insert into public.posts (id, title, content, slug, date, source) values (5170, 'אחרי ההסרה', \$html\$$(unit q-unit 'אחרי ההסרה' - 'חסד|רגיל|72')\$html\$, 'post-5170', now(), 'wp'); delete from public.posts where id = 5160"
 is "$(objects) $([ "$(state)" = "$S0" ] && echo 'rows remain as they were') $(Q -c "select count(*) from public.posts where id in (5107, 5170) and content like '%אחרי ההסרה%'") $(rows 5170)" \
-   '0 functions, 0 triggers rows remain as they were 2 0' 'Q1 the rollback removes the six functions and the two triggers; posts are saved and deleted as before; every row remains'
+   '0 functions, 0 triggers rows remain as they were 2 0' 'Q1 the rollback removes the eight functions and the two triggers; posts are saved and deleted as before; every row remains'
 Q -c "do \$\$ begin execute replace(pg_get_functiondef('public.fn_research_open_findings_v1()'::regprocedure), '''gpt-draft'', ''web''', '''gpt-draft'', ''web'', ''later'''); end \$\$"
-S1=$(QE -f "$HERE/01-intake.sql" || true)
+S1=$(QE -f "$SQL" || true)
 is "$(echo "$S1" | grep -c 'the public-post rule of fn_research_open_findings_v1 changed') $(objects)" '1 0 functions, 0 triggers' \
    'S1 when the reader changes its rule of a public post, the file refuses to apply instead of keeping an old copy of the rule'
 

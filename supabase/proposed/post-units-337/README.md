@@ -19,28 +19,36 @@ With this package the database reads it when the post is saved:
 4. The row then follows its post. When the unit is removed or says something else, or the post leaves the public or is deleted, the row is
    **closed**: it becomes private and remembers what it was. When the post says the same thing again and is public, the row returns to what
    it was. An administrator's own decision always wins: a row an administrator closed or withheld is never opened by a save.
+5. A row another writer already recorded for the post is used for a unit only when **its segment and its claims are proven equal**. A row that is
+   proven different is left alone and the unit gets its own candidate. When neither can be shown, nothing is taken and nothing is added: the case
+   waits for the owner's answer (see "Identity" and "A case that waits").
 
 ## What it does not do
 
 - It never approves and never publishes by itself. A new row is always a private candidate.
+- It never changes the address (`source_ref`), the words, the terms or the number of a row another writer recorded.
 - It never deletes a row and never edits what an approved row says. A changed claim becomes a new candidate that names the old row as its parent.
 - It does not calculate. The engine is the only authority for a value.
 - It adds no table, column, index or policy, and changes no stored row when it is applied.
 - It does not read existing posts. A post is read when it is next saved.
 - It invents no date, no heading and no credit. Credit is the display name of the one public researcher the post's writer names, or nobody.
 
-## The objects (`01-intake.sql`: six functions, two triggers)
+## The objects (`01-intake.sql`: eight functions, two triggers)
 
 | Object | What it is |
 | --- | --- |
 | `fn_post_units_v1(text)` | Reads the units in a post's HTML: `unit_id`, `title_id`, `label`, `added_on`, `body`, `problem`, `in_stack`. Pure. |
 | `fn_post_unit_claims_v1(text)` | Reads the claims in one unit: `ord`, `expression`, `method`, `result_text`. Pure. |
 | `fn_post_is_public_v1(bigint)` | Is this post public. The rule belongs to `fn_research_open_findings_v1`; the file refuses to apply when the two differ. |
+| `fn_post_unit_row_says_v1(...)` | Does a row of another writer state the same claims as a unit: `same`, `other_claims`, `unknown`, or nothing when it speaks of other words or another number. Reads only what the row itself states. |
 | `post_unit_intake_v1(bigint)` | The intake. Runs as its owner; only the service role may call it directly. Returns a report. |
 | `trg_post_unit_intake_v1()` and two triggers on `public.posts` | Run the intake after a post is saved or deleted. A failure of the intake, or a statement timeout that reaches it, becomes a warning and never stops the save; what the intake did in that save is taken back as a whole. A post with no unit and no row of the intake is not read. |
 | `admin_post_unit_publish_v1(uuid[], boolean, text)` | The owner approval. Refuses everyone but an administrator (42501). |
+| `admin_post_unit_decide_v1(bigint, text, integer, text, uuid, text)` | The owner's answer to a case that waits: the same finding, or a separate one. Refuses everyone but an administrator (42501). Never approves, opens or publishes. |
 
-A refused unit comes back in the report with its `problem`: `id_invalid`, `id_mismatch`, `id_not_unique`, `hidden`, `not_closed`.
+A refused unit comes back in the report with its `problem`: `id_invalid`, `id_mismatch`, `id_not_unique`, `id_reserved`, `hidden`, `not_closed`.
+Two ids that differ only in capital letters are `id_not_unique`, and an id such as `a7` or `batch2` is `id_reserved`: the identity law reads
+addresses without capital letters and drops such an ending, so these would give two units one address.
 
 `in_stack` is true when the unit is, or lies inside, an element that carries both `data-sod-update-stack` and `data-reading-timeline`.
 This is the World reader's own rule for an authored unit. The intake stores it in `meta.ext.post_unit.in_stack`, and both reports carry it.
@@ -54,8 +62,10 @@ for each claim.
 
 Measured in review on 30.12.2026 (not by this harness):
 
-- Reading the units and claims of the 8 real posts that carry units took 0.02 to 0.05 s each on a local PostgreSQL 16. A synthetic post of
+- Reading the units and claims of the 8 real posts chosen for that measurement took 0.02 to 0.05 s each on a local PostgreSQL 16. A synthetic post of
   370,000 characters with 80 units and 200 claims took about 1 s to read.
+- A row of another writer with the same number and words makes the intake read the post once more to find the segment the row names. An adopted
+  row is only re-checked against its claims.
 - The live post with the most claims has 43, so its intake is expected under about 1 s. This is an estimate, not a live run.
 
 The role that saves posts has a statement timeout. When a save reaches it while the intake works, the save is **not** cancelled: the trigger
@@ -64,39 +74,99 @@ The findings then stay as they were before that save until the post is saved aga
 
 ## Identity
 
-The authored unit id is the fragment: `source_ref = 'posts:' || post id || '#' || unit id`. This is what the live readers and every client
-already use. The name the identity law gives a dated update (`update:<date>:<heading>`) is kept as provenance only, in
+The identity of a finding is its source **and** its claim (`research_object_identity_invariant_law`). `source_ref` is written once and is never
+changed here, also when a row is adopted.
+
+A new row of the intake is addressed by the authored unit id: `source_ref = 'posts:' || post id || '#' || unit id`. This is what the live
+readers and every client already use. The name the identity law gives a dated update (`update:<date>:<heading>`) is kept as provenance only, in
 `meta.ext.post_unit.update_fragment`, and only when the writer wrote both a date and a heading. **This choice is flagged for independent review.**
 
-A row another writer already wrote for the same post, with the same number and the same terms, is adopted: it gets the unit's mark and
-nothing else in it changes. A row that was private follows the unit from then on, like the intake's own rows. A row that was already open was
-published on its own: the intake only marks it when the unit stops saying it and never changes who sees it (`own_visibility`). The reader's
-own rule still hides it while its post is not public. This is also for review.
+For the rows another writer recorded for the same post with the same number and the same words, two things are compared:
+
+- **The segment.** The fragment of the row equals the unit's id, the id of its title, or the dated name of its update. The dated name is compared
+  without quotation marks and with spaces as hyphens, as the live names are written. Exactly one unit of the post must have that name. An extraction
+  number at the end (`#batch2`) is not a segment.
+- **The claims.** The set of (expression, method, value) the row itself states equals the unit's set. The method is read from the row's own list of
+  claims, or from the one method it names for the whole row; each name goes through the engine's resolver. A row that names no method is equal only
+  when its statement has the same claim identity (`fn_research_claim_uid`) as the unit's, whose words name the method.
+
+| Segment | Claims | What happens |
+| --- | --- | --- |
+| this unit's, one such row | equal | adopted, `basis: "segment_and_claims"` |
+| another unit's | any | not this finding: the row is not touched, the unit gets its own private candidate |
+| any | the same words and number by other methods | another finding: the same |
+| none, or no unit of the post has that name | equal or not shown | waits: `no_segment`, `segment_unknown` |
+| this unit's | not shown | waits: `claims_unclear` |
+| two proven rows, or several doubtful ones and none proven | | waits: `several_rows`. One proven row beside doubtful ones is adopted, and they are left alone |
+| the same address and the same statement, by another method | | waits: `address_taken` (the unique identity index holds one such row) |
+
+An adopted row gets `meta.ext.post_unit` and nothing else in it changes: `unit_id`, `unit_ref`, `row_ref` (the address it had when it was adopted),
+`basis`, and `decision` (the receipt) when an administrator answered. This record is where a reader finds the verified unit; the identity stays
+where it was. The record holds only while it is true: when the row's own writer changes its address or its claims, or the answer is undone, the next
+save takes the record off and weighs the row again.
+
+A row that was private follows the unit from then on, like the intake's own rows. A row that was already open was published on its own: the intake
+only marks it when the unit stops saying it and never changes who sees it (`own_visibility`). The reader's own rule still hides it while its post is
+not public. This is also for review.
+
+## A case that waits
+
+The report says `needs_decision` with the reason and the ids of the rows, and one line waits in the existing queue `word_review_queue`
+(`kind = 'post_unit_decision'`, its text is the address and the number). Later saves add nothing. The administrator answers with
+`admin_post_unit_decide_v1(post, unit, number, answer, row, code)`, in the same two steps as the approval: without a code it is a preview that changes
+nothing and returns a code; with the code it is done.
+
+- `same` with one of the rows: that row is the unit's finding and gets the record above.
+- `separate`: none of them is. The unit gets its own private candidate.
+
+The answer publishes nothing and changes nobody's visibility; publishing stays the separate act of `admin_post_unit_publish_v1`. The memory of the
+answer is its receipt in `decision_ledger` (who, when, the unit, the claims by their fingerprint, the rows), in the format of the desk. The next save
+follows it. `admin_material_bulk_v1('undo', ...)` takes it back, and the case waits again. New words in the unit, or a new row, are a new case.
+
+The queue's own buttons do not answer such a line: they approve words, and this line is an address. No screen for the answer is part of this package.
+
+## The World reader (a proposal to its owner)
+
+A finding opens at a place inside a post only when the World reader (`src/lib/research/worldPublicFindingReader.js`) knows the unit. Today it reads the
+unit from the fragment of `source_ref`, so a finding of a dated update opens the post and not its unit. The reader belongs to the writer of the World;
+**this package does not change it**. It brings:
+
+- `reader-unit-locator.patch`: the change in the reader, and one new small file it imports, `src/lib/research/postUnitLocator2029.js`: a pure function that
+  returns the verified unit id of a row, or nothing. It reads the record above and trusts it only when it is not closed, names a proof, and was given
+  for the row's present address in the same post. A row without a record keeps its own plain fragment, as today. `source_ref` stays the identity and
+  the source that is shown, and the reader's own check that the element is in the saved post is unchanged. The new file is not in the repository
+  before the reader uses it, so that no unused code is added.
+- `reader-unit-locator.test.mjs`: applies the patch to a temporary copy of the reader and opens the very rows the harness produced
+  (`reader-rows.json`; check L18 compares them). When the reader changed and the patch no longer fits, the test is skipped and says so.
+
+Until the owner of the reader takes the patch, an adopted row with a dated name opens its post without the exact place. Nothing breaks.
 
 ## Applying and rolling back
 
 1. Apply `01-intake.sql` (one transaction). It first checks that every table and function it needs exists and that the public-post rule of
    `fn_research_open_findings_v1` is still the one it copies; otherwise it stops and changes nothing. Applying it again is harmless.
-2. Roll back with `01-intake.rollback.sql` (one transaction): the two triggers and the six functions go.
+2. Roll back with `01-intake.rollback.sql` (one transaction): the two triggers and the eight functions go.
 
-After a rollback **every row stays as it is**: the findings, their revisions, the review-queue rows and the receipts. A receipt can still be
+After a rollback **every row stays as it is**: the findings, their revisions, the review-queue rows (also the cases that wait) and the receipts. A receipt can still be
 undone at the desk. A published row then no longer follows its post; closing it is the administrator's act.
 
-New permissions: `authenticated` may execute `admin_post_unit_publish_v1`; `service_role` may execute `post_unit_intake_v1`.
+New permissions: `authenticated` may execute `admin_post_unit_publish_v1` and `admin_post_unit_decide_v1` (both refuse everyone but an administrator); `service_role` may execute `post_unit_intake_v1`.
 Visitors and members get nothing else.
 
 sha256:
 
 ```
-ddf1ea5860204da2e62aafe069b7dabd8dcfc4991bf3846f492b80f927a5a273  01-intake.sql
-cd8594ecc771eff42cba5200dd978d26586d682941c982ed16b627afbcbf3ab3  01-intake.rollback.sql
+475d5df37c3f510f765109ce28af2db2b375a31998019968e729efd2f50d50f4  01-intake.sql
+a5347b28544e2db1dd61f1a56ca91b4a9d4f50006533e6fc644d54782b653ac5  01-intake.rollback.sql
 ```
 
 ## The harness
 
 `bash supabase/proposed/post-units-337/verify-realpg.sh` creates a throwaway PostgreSQL cluster on a private socket (port 54415, no network),
-runs every scenario and removes the cluster. `PG_BIN` chooses the server binaries; CI uses PostgreSQL 17
-(the real PostgreSQL step of `.github/workflows/sitewide-statistics-2029.yml`, an existing job; no new check is added). Each check prints `ok <n> - <name>` or `not ok <n> - <name>`; the last line of a passing run is
+runs every scenario and removes the cluster. `POST_UNITS_INTAKE_SQL` runs the same scenarios on another version of the file (the version before
+this one fails 22 of the 78 checks, among them L3-L6, L14-L16 and N7), and `POST_UNITS_WRITE_ROWS=1` writes `reader-rows.json` anew. `PG_BIN` chooses the server binaries; CI uses PostgreSQL 17
+(the real PostgreSQL step of `.github/workflows/sitewide-statistics-2029.yml`, an existing job; no new check is added). The node test runs in the same step:
+`node --test supabase/proposed/post-units-337/reader-unit-locator.test.mjs`. Each check prints `ok <n> - <name>` or `not ok <n> - <name>`; the last line of a passing run is
 `ALL CHECKS PASSED (<n>)`. A check that did not run fails the run.
 
 ### Where each loaded object comes from
@@ -140,9 +210,15 @@ are stand-ins. The only real names are the two public expressions of the accepta
 | I | The post deleted: the row stays, closed. |
 | J | A wrong result, an unknown method, a non-Hebrew expression, an unread number and a too long expression create no finding and one review-queue row each; the confirmed claim beside them still becomes a finding; a unit with no confirmed claim creates no row; saving again adds no hit. |
 | K | One unit with claims on 38 and 138 makes two rows under one address; two methods are written beside their expressions; a unit inside a unit keeps only its own claims. |
-| L | A row of another writer for the same post, number and terms is adopted; there is no second row. One that was already open keeps its own publication; a private one stays private. |
+| L1-L3 | A row of the same segment with the same claims is adopted: under the dated name, the unit id or the id of the title, and whichever way it states its method. Its address and words stay, there is no second row, and later saves write nothing. One that was open keeps its own publication, a private one stays private; the unit removed and returned marks and clears it. |
+| L4-L5 | Two segments of one post that say the same: each has its own finding. The same words and number by another method: the row is not touched and the unit gets its own private candidate. |
+| L6-L7 | No segment, an unknown segment, no method, a list of other words, two rows that fit: nothing is adopted or added, one line waits with its reason. The answer is refused to a member and a visitor, for a wrong row, where nothing waits and with a wrong code; a preview changes nothing. |
+| L8-L13 | Both answers: "the same" marks the row and publishes nothing; "separate" makes the unit's own private candidate. The receipt remembers who, when, the unit, the claims and the rows; the answer holds after the unit is removed and returned; the desk undoes it and the case waits again; of two rows the named one is taken. |
+| L14-L16 | The same address and statement by another method waits, because the identity index holds one such row. A row its writer moved or changed loses the unit's record and is weighed again. A candidate of the unit is not turned into a second row while a case waits. |
+| L17 | A post that is not public: nothing is adopted, asked or answered. |
+| L18 | `reader-rows.json` is exactly the rows and posts of this run. |
 | M | Credit: one public researcher named by the post gives that name; a shared name, a private or locked researcher, no writer, two writers or a system label give nobody. The researcher whose own messages are approved on arrival by `trg_00_zvi_standing_approve_research_object` writes a post: its unit is still a private candidate (the control row of his own message is approved in the same check). |
-| N | Refused markup creates no row and is reported; capital letters, single quotes and entities are read as a browser reads them; when the engine raises, the post is saved with a warning and the next save catches up; a post with no unit is not read; when the statement timeout fires while the intake works, the post is saved with a warning, nothing half-written stays and the next save catches up. |
+| N | Refused markup creates no row and is reported, also an id the identity law would drop and ids that differ only in capital letters; capital letters, single quotes and entities are read as a browser reads them; when the engine raises, the post is saved with a warning and the next save catches up; a post with no unit is not read; when the statement timeout fires while the intake works, the post is saved with a warning, nothing half-written stays and the next save catches up. |
 | O | A row the administrator closed is not reopened by a save; a withheld row is never restored, also after its release. |
 | P | The receipt is undone by the existing `admin_material_bulk_v1('undo', ...)`: a private candidate again, with no place. |
 | Q | The rollback removes the functions and triggers; posts are saved and deleted as before; every row remains. |
@@ -162,9 +238,16 @@ State exactly what a reviewer should not assume:
 - **The desk's own "open" action.** `admin_material_bulk_v1('open', ...)` does not ask whether the post is public or whether the unit still says the claim. Only `admin_post_unit_publish_v1` does.
 - **Existing posts.** There is no backfill here. Reading posts that already carry units is a separate step, and each batch is a separate owner approval.
 - **Client readers.** Home, updates and the share card belong to another session and are not changed or tested here.
+- **Rows recorded after the unit's own.** Another writer's row is weighed only when the unit has no row yet. One that is recorded later beside the
+  unit's own candidate is not joined to it.
+- **A record taken off a closed row.** When a row was closed by the intake and its writer changes it meanwhile, the unit's return takes the record off
+  and leaves the row private. Its former state is in its revisions.
+- **An answered row without a fragment** opens its unit by its own address in the World, but the reader's list of exact units asks the database for
+  addresses with a fragment only, so it does not appear in that list.
+- **Rows without a number.** A row that states no number is weighed only when its statement is the unit's claim.
 - **The exact-unit link on the number page.** The findings list returns the post, not the unit.
 - **A top-level unit and the World.** A unit that is not inside the stack container reaches the World only through the existing client registry. Closing that is either an authoring rule (units go inside the stack) or a change in the World reader; both belong to other owners.
-- **Readers that are not loaded.** The discovery feed function and the World client reader are not run by the harness. Their conditions are checked on the row itself (C8, D1, D2).
+- **Readers that are not loaded.** The discovery feed function is not run by the harness; its conditions are checked on the row itself (C8, D1, D2). The World reader is run by the node test with a stand-in for the database, not in a browser and not against the live site.
 - **PostgreSQL 17.** The local runs used PostgreSQL 16. The PostgreSQL 17 run is the CI step. It skips on a draft pull request, so on a draft it is started by hand on the exact head.
 - **A writer without a public researcher page.** The row gets no credit of its own; the credit stays where the reader already finds it, on the post it points to.
 - **Unusual HTML.** A tag written inside an HTML comment is counted as a tag. An element never closed is refused as `not_closed`.

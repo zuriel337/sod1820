@@ -1,0 +1,573 @@
+{
+ "decided": {
+  "post": {
+   "author": null,
+   "authors": null,
+   "content": "<div data-sod-update-stack data-reading-timeline=\"newest-first\">\n<section id=\"q-unit\" data-sod-unit=\"q-unit\" aria-labelledby=\"q-unit-title\" dir=\"rtl\" style=\"margin:24px 0;padding:16px\">\n<h2 id=\"q-unit-title\">שאלה</h2>\n<p style=\"font-size:14px\"><time datetime=\"2026-12-29\">נוסף לפוסט</time></p>\n<p data-expression=\"תרפג\" data-method=\"רגיל\" data-result=\"683\">תרפג = 683</p>\n<p data-expression=\"חסד תורה\" data-method=\"רגיל\" data-result=\"683\">חסד תורה = 683</p>\n<p>טקסט חופשי של הכותב.</p>\n</section></div>",
+   "date": "2026-12-29T10:00:00+00:00",
+   "home_hidden": null,
+   "id": 5134,
+   "slug": "post-5134",
+   "source": "sod1820",
+   "tags": [],
+   "title": "פוסט 5134"
+  },
+  "row": {
+   "confidence": null,
+   "contributor": "חוקר צ",
+   "created_at": "2026-12-30T10:00:00+00:00",
+   "engine_detail": {
+    "claimed_value": 683,
+    "engine": "fn_method_value",
+    "method": "רגיל",
+    "results": [
+     {
+      "phrase": "תרפג",
+      "result": 683
+     },
+     {
+      "phrase": "חסד תורה",
+      "result": 683
+     }
+    ],
+    "verification_state": "match"
+   },
+   "engine_verified": true,
+   "evidence": null,
+   "id": "10000000-0000-4000-8000-000000005134",
+   "kind": "relation",
+   "meta": {
+    "ext": {
+     "post_unit": {
+      "added_on": "2026-12-29",
+      "adopted": true,
+      "basis": "administrator_decision",
+      "fingerprint": "773b9da34f08174f76f17db45e101fe8",
+      "in_stack": true,
+      "intake": "post_unit_intake_v1",
+      "label": "שאלה",
+      "own_visibility": true,
+      "results": [
+       {
+        "basis": "stated",
+        "expression": "תרפג",
+        "label": "רגיל",
+        "method": "רגיל",
+        "stated": "רגיל",
+        "value": 683
+       },
+       {
+        "basis": "stated",
+        "expression": "חסד תורה",
+        "label": "רגיל",
+        "method": "רגיל",
+        "stated": "רגיל",
+        "value": 683
+       }
+      ],
+      "row_ref": "posts:5134",
+      "title_id": "q-unit-title",
+      "unit_id": "q-unit",
+      "unit_ref": "posts:5134#q-unit",
+      "update_fragment": "update:2026-12-29:שאלה"
+     }
+    },
+    "governance": {
+     "approved_by": "00000000-0000-0000-0000-0000000000ad",
+     "publication_rule": "owner_publication_approval",
+     "published": true
+    }
+   },
+   "parent_id": null,
+   "privacy_scope": "public",
+   "promoted_node_id": null,
+   "relates": [],
+   "source": "posts",
+   "source_ref": "posts:5134",
+   "statement": "תרפג = חסד תורה = 683",
+   "status": "approved",
+   "terms": [
+    "683",
+    "תרפג",
+    "חסד תורה"
+   ],
+   "value": 683
+  }
+ },
+ "first": {
+  "post": {
+   "author": null,
+   "authors": null,
+   "content": "<div data-sod-update-stack data-reading-timeline=\"newest-first\">\n<section id=\"two-second\" data-sod-unit=\"two-second\" aria-labelledby=\"two-second-title\" dir=\"rtl\" style=\"margin:24px 0;padding:16px\">\n<h2 id=\"two-second-title\">שני</h2>\n<p style=\"font-size:14px\"><time datetime=\"2026-12-29\">נוסף לפוסט</time></p>\n<p data-expression=\"צמח\" data-method=\"רגיל\" data-result=\"138\">צמח = 138</p>\n<p data-expression=\"חלק\" data-method=\"רגיל\" data-result=\"138\">חלק = 138</p>\n<p>טקסט חופשי של הכותב.</p>\n</section><section id=\"two-first\" data-sod-unit=\"two-first\" aria-labelledby=\"two-first-title\" dir=\"rtl\" style=\"margin:24px 0;padding:16px\">\n<h2 id=\"two-first-title\">ראשון</h2>\n<p style=\"font-size:14px\"><time datetime=\"2026-12-28\">נוסף לפוסט</time></p>\n<p data-expression=\"צמח\" data-method=\"רגיל\" data-result=\"138\">צמח = 138</p>\n<p data-expression=\"חלק\" data-method=\"רגיל\" data-result=\"138\">חלק = 138</p>\n<p>טקסט חופשי של הכותב.</p>\n</section></div>",
+   "date": "2026-12-29T10:00:00+00:00",
+   "home_hidden": null,
+   "id": 5132,
+   "slug": "post-5132",
+   "source": "sod1820",
+   "tags": [],
+   "title": "פוסט 5132"
+  },
+  "row": {
+   "confidence": null,
+   "contributor": "חוקר צ",
+   "created_at": "2026-12-30T10:00:00+00:00",
+   "engine_detail": {
+    "claimed_value": 138,
+    "engine": "fn_method_value",
+    "method": "רגיל",
+    "results": [
+     {
+      "phrase": "צמח",
+      "result": 138
+     },
+     {
+      "phrase": "חלק",
+      "result": 138
+     }
+    ],
+    "verification_state": "match"
+   },
+   "engine_verified": true,
+   "evidence": null,
+   "id": "10000000-0000-4000-8000-000000005132",
+   "kind": "relation",
+   "meta": {
+    "ext": {
+     "post_unit": {
+      "added_on": "2026-12-28",
+      "adopted": true,
+      "basis": "segment_and_claims",
+      "fingerprint": "7c92bdc282ee34af2210676681c7bc9a",
+      "in_stack": true,
+      "intake": "post_unit_intake_v1",
+      "label": "ראשון",
+      "own_visibility": true,
+      "results": [
+       {
+        "basis": "stated",
+        "expression": "צמח",
+        "label": "רגיל",
+        "method": "רגיל",
+        "stated": "רגיל",
+        "value": 138
+       },
+       {
+        "basis": "stated",
+        "expression": "חלק",
+        "label": "רגיל",
+        "method": "רגיל",
+        "stated": "רגיל",
+        "value": 138
+       }
+      ],
+      "row_ref": "posts:5132#update:2026-12-28:ראשון",
+      "title_id": "two-first-title",
+      "unit_id": "two-first",
+      "unit_ref": "posts:5132#two-first",
+      "update_fragment": "update:2026-12-28:ראשון"
+     }
+    },
+    "governance": {
+     "canonicalized_by": "00000000-0000-0000-0000-0000000000ad",
+     "canonicalized_from": "approved",
+     "extraction_fidelity_at_canonicalization": null,
+     "publication_rule": "owner_publication_approval",
+     "published": true,
+     "tree_attachment": {
+      "attached_by": "00000000-0000-0000-0000-0000000000ad",
+      "contract": "UNIVERSAL_RESEARCH_GRAPH_PROMOTION_CONTRACT_20260906",
+      "human_gate_note": "post unit: publication approval",
+      "mode": "existing_graph_identity_pointer",
+      "target_node_id": "20000000-0000-0000-0000-000000000138",
+      "target_node_type": "number"
+     },
+     "verification_state_at_canonicalization": "match"
+    }
+   },
+   "parent_id": null,
+   "privacy_scope": "public",
+   "promoted_node_id": "20000000-0000-0000-0000-000000000138",
+   "relates": [],
+   "source": "posts",
+   "source_ref": "posts:5132#update:2026-12-28:ראשון",
+   "statement": "צמח = חלק = 138",
+   "status": "canonical",
+   "terms": [
+    "צמח",
+    "חלק"
+   ],
+   "value": 138
+  }
+ },
+ "l1": {
+  "post": {
+   "author": null,
+   "authors": null,
+   "content": "<div data-sod-update-stack data-reading-timeline=\"newest-first\">\n<section id=\"l-unit\" data-sod-unit=\"l-unit\" aria-labelledby=\"l-unit-title\" dir=\"rtl\" style=\"margin:24px 0;padding:16px\">\n<h2 id=\"l-unit-title\">כותרת</h2>\n<p style=\"font-size:14px\"><time datetime=\"2026-12-29\">נוסף לפוסט</time></p>\n<p data-expression=\"חסד תורה\" data-method=\"רגיל\" data-result=\"683\">חסד תורה = 683</p>\n<p data-expression=\"תרפג\" data-method=\"רגיל\" data-result=\"683\">תרפג = 683</p>\n<p>טקסט חופשי של הכותב.</p>\n</section></div>",
+   "date": "2026-12-29T10:00:00+00:00",
+   "home_hidden": null,
+   "id": 5130,
+   "slug": "post-5130",
+   "source": "sod1820",
+   "tags": [],
+   "title": "פוסט 5130"
+  },
+  "row": {
+   "confidence": null,
+   "contributor": "חוקר צ",
+   "created_at": "2026-12-30T10:00:00+00:00",
+   "engine_detail": {
+    "claimed_value": 683,
+    "engine": "fn_method_value",
+    "method": "רגיל",
+    "results": [
+     {
+      "phrase": "תרפג",
+      "result": 683
+     },
+     {
+      "phrase": "חסד תורה",
+      "result": 683
+     }
+    ],
+    "verification_state": "match"
+   },
+   "engine_verified": true,
+   "evidence": null,
+   "id": "10000000-0000-4000-8000-000000005130",
+   "kind": "relation",
+   "meta": {
+    "ext": {
+     "post_unit": {
+      "added_on": "2026-12-29",
+      "adopted": true,
+      "basis": "segment_and_claims",
+      "fingerprint": "773b9da34f08174f76f17db45e101fe8",
+      "in_stack": true,
+      "intake": "post_unit_intake_v1",
+      "label": "כותרת",
+      "own_visibility": true,
+      "results": [
+       {
+        "basis": "stated",
+        "expression": "חסד תורה",
+        "label": "רגיל",
+        "method": "רגיל",
+        "stated": "רגיל",
+        "value": 683
+       },
+       {
+        "basis": "stated",
+        "expression": "תרפג",
+        "label": "רגיל",
+        "method": "רגיל",
+        "stated": "רגיל",
+        "value": 683
+       }
+      ],
+      "row_ref": "posts:5130#update:2026-12-29:כותרת",
+      "title_id": "l-unit-title",
+      "unit_id": "l-unit",
+      "unit_ref": "posts:5130#l-unit",
+      "update_fragment": "update:2026-12-29:כותרת"
+     }
+    }
+   },
+   "parent_id": null,
+   "privacy_scope": "public",
+   "promoted_node_id": null,
+   "relates": [],
+   "source": "posts",
+   "source_ref": "posts:5130#update:2026-12-29:כותרת",
+   "statement": "תרפג = חסד תורה = 683",
+   "status": "approved",
+   "terms": [
+    "תרפג",
+    "חסד תורה"
+   ],
+   "value": 683
+  }
+ },
+ "private": {
+  "post": {
+   "author": null,
+   "authors": null,
+   "content": "<div data-sod-update-stack data-reading-timeline=\"newest-first\">\n<section id=\"l-unit\" data-sod-unit=\"l-unit\" aria-labelledby=\"l-unit-title\" dir=\"rtl\" style=\"margin:24px 0;padding:16px\">\n<h2 id=\"l-unit-title\">כותרת</h2>\n<p style=\"font-size:14px\"><time datetime=\"2026-12-29\">נוסף לפוסט</time></p>\n<p data-expression=\"חסד תורה\" data-method=\"רגיל\" data-result=\"683\">חסד תורה = 683</p>\n<p data-expression=\"תרפג\" data-method=\"רגיל\" data-result=\"683\">תרפג = 683</p>\n<p>טקסט חופשי של הכותב.</p>\n</section></div>",
+   "date": "2026-12-29T10:00:00+00:00",
+   "home_hidden": null,
+   "id": 5140,
+   "slug": "post-5140",
+   "source": "sod1820",
+   "tags": [
+    "טיוטה"
+   ],
+   "title": "פוסט 5140"
+  },
+  "row": {
+   "confidence": null,
+   "contributor": "חוקר צ",
+   "created_at": "2026-12-30T10:00:00+00:00",
+   "engine_detail": {
+    "claimed_value": 683,
+    "engine": "fn_method_value",
+    "method": "רגיל",
+    "results": [
+     {
+      "phrase": "תרפג",
+      "result": 683
+     },
+     {
+      "phrase": "חסד תורה",
+      "result": 683
+     }
+    ],
+    "verification_state": "match"
+   },
+   "engine_verified": true,
+   "evidence": null,
+   "id": "10000000-0000-4000-8000-000000005140",
+   "kind": "relation",
+   "meta": {
+    "ext": {
+     "post_unit": {
+      "added_on": "2026-12-29",
+      "adopted": true,
+      "basis": "segment_and_claims",
+      "closed": {
+       "reason": "post_unpublished"
+      },
+      "fingerprint": "773b9da34f08174f76f17db45e101fe8",
+      "in_stack": true,
+      "intake": "post_unit_intake_v1",
+      "label": "כותרת",
+      "own_visibility": true,
+      "results": [
+       {
+        "basis": "stated",
+        "expression": "חסד תורה",
+        "label": "רגיל",
+        "method": "רגיל",
+        "stated": "רגיל",
+        "value": 683
+       },
+       {
+        "basis": "stated",
+        "expression": "תרפג",
+        "label": "רגיל",
+        "method": "רגיל",
+        "stated": "רגיל",
+        "value": 683
+       }
+      ],
+      "row_ref": "posts:5140#update:2026-12-29:כותרת",
+      "title_id": "l-unit-title",
+      "unit_id": "l-unit",
+      "unit_ref": "posts:5140#l-unit",
+      "update_fragment": "update:2026-12-29:כותרת"
+     }
+    }
+   },
+   "parent_id": null,
+   "privacy_scope": "public",
+   "promoted_node_id": null,
+   "relates": [],
+   "source": "posts",
+   "source_ref": "posts:5140#update:2026-12-29:כותרת",
+   "statement": "תרפג = חסד תורה = 683",
+   "status": "approved",
+   "terms": [
+    "תרפג",
+    "חסד תורה"
+   ],
+   "value": 683
+  }
+ },
+ "removed": {
+  "post": {
+   "author": null,
+   "authors": null,
+   "content": "<p>היחידה הוסרה</p>",
+   "date": "2026-12-29T10:00:00+00:00",
+   "home_hidden": null,
+   "id": 5130,
+   "slug": "post-5130",
+   "source": "sod1820",
+   "tags": [],
+   "title": "פוסט 5130"
+  },
+  "row": {
+   "confidence": null,
+   "contributor": "חוקר צ",
+   "created_at": "2026-12-30T10:00:00+00:00",
+   "engine_detail": {
+    "claimed_value": 683,
+    "engine": "fn_method_value",
+    "method": "רגיל",
+    "results": [
+     {
+      "phrase": "תרפג",
+      "result": 683
+     },
+     {
+      "phrase": "חסד תורה",
+      "result": 683
+     }
+    ],
+    "verification_state": "match"
+   },
+   "engine_verified": true,
+   "evidence": null,
+   "id": "10000000-0000-4000-8000-000000005130",
+   "kind": "relation",
+   "meta": {
+    "ext": {
+     "post_unit": {
+      "added_on": "2026-12-29",
+      "adopted": true,
+      "basis": "segment_and_claims",
+      "closed": {
+       "reason": "unit_removed"
+      },
+      "fingerprint": "773b9da34f08174f76f17db45e101fe8",
+      "in_stack": true,
+      "intake": "post_unit_intake_v1",
+      "label": "כותרת",
+      "own_visibility": true,
+      "results": [
+       {
+        "basis": "stated",
+        "expression": "חסד תורה",
+        "label": "רגיל",
+        "method": "רגיל",
+        "stated": "רגיל",
+        "value": 683
+       },
+       {
+        "basis": "stated",
+        "expression": "תרפג",
+        "label": "רגיל",
+        "method": "רגיל",
+        "stated": "רגיל",
+        "value": 683
+       }
+      ],
+      "row_ref": "posts:5130#update:2026-12-29:כותרת",
+      "title_id": "l-unit-title",
+      "unit_id": "l-unit",
+      "unit_ref": "posts:5130#l-unit",
+      "update_fragment": "update:2026-12-29:כותרת"
+     }
+    }
+   },
+   "parent_id": null,
+   "privacy_scope": "public",
+   "promoted_node_id": null,
+   "relates": [],
+   "source": "posts",
+   "source_ref": "posts:5130#update:2026-12-29:כותרת",
+   "statement": "תרפג = חסד תורה = 683",
+   "status": "approved",
+   "terms": [
+    "תרפג",
+    "חסד תורה"
+   ],
+   "value": 683
+  }
+ },
+ "second": {
+  "post": {
+   "author": null,
+   "authors": null,
+   "content": "<div data-sod-update-stack data-reading-timeline=\"newest-first\">\n<section id=\"two-second\" data-sod-unit=\"two-second\" aria-labelledby=\"two-second-title\" dir=\"rtl\" style=\"margin:24px 0;padding:16px\">\n<h2 id=\"two-second-title\">שני</h2>\n<p style=\"font-size:14px\"><time datetime=\"2026-12-29\">נוסף לפוסט</time></p>\n<p data-expression=\"צמח\" data-method=\"רגיל\" data-result=\"138\">צמח = 138</p>\n<p data-expression=\"חלק\" data-method=\"רגיל\" data-result=\"138\">חלק = 138</p>\n<p>טקסט חופשי של הכותב.</p>\n</section><section id=\"two-first\" data-sod-unit=\"two-first\" aria-labelledby=\"two-first-title\" dir=\"rtl\" style=\"margin:24px 0;padding:16px\">\n<h2 id=\"two-first-title\">ראשון</h2>\n<p style=\"font-size:14px\"><time datetime=\"2026-12-28\">נוסף לפוסט</time></p>\n<p data-expression=\"צמח\" data-method=\"רגיל\" data-result=\"138\">צמח = 138</p>\n<p data-expression=\"חלק\" data-method=\"רגיל\" data-result=\"138\">חלק = 138</p>\n<p>טקסט חופשי של הכותב.</p>\n</section></div>",
+   "date": "2026-12-29T10:00:00+00:00",
+   "home_hidden": null,
+   "id": 5132,
+   "slug": "post-5132",
+   "source": "sod1820",
+   "tags": [],
+   "title": "פוסט 5132"
+  },
+  "row": {
+   "confidence": 100,
+   "contributor": null,
+   "created_at": "2026-12-30T10:00:00+00:00",
+   "engine_detail": {
+    "claimed_method": "רגיל",
+    "claimed_value": 138,
+    "engine": "gematria_method_resolve_v1",
+    "method": "רגיל",
+    "results": [
+     {
+      "basis": "stated",
+      "expression": "צמח",
+      "label": "רגיל",
+      "method": "רגיל",
+      "stated": "רגיל",
+      "value": 138
+     },
+     {
+      "basis": "stated",
+      "expression": "חלק",
+      "label": "רגיל",
+      "method": "רגיל",
+      "stated": "רגיל",
+      "value": 138
+     }
+    ],
+    "verification_state": "match"
+   },
+   "engine_verified": true,
+   "evidence": null,
+   "id": "10000000-0000-4000-8000-000000005232",
+   "kind": "relation",
+   "meta": {
+    "ext": {
+     "post_unit": {
+      "added_on": "2026-12-29",
+      "fingerprint": "7c92bdc282ee34af2210676681c7bc9a",
+      "in_stack": true,
+      "intake": "post_unit_intake_v1",
+      "label": "שני",
+      "title_id": "two-second-title",
+      "unit_id": "two-second",
+      "unit_ref": "posts:5132#two-second",
+      "update_fragment": "update:2026-12-29:שני"
+     }
+    },
+    "governance": {
+     "approved_by": "00000000-0000-0000-0000-0000000000ad",
+     "canonicalized": false,
+     "canonicalized_by": "00000000-0000-0000-0000-0000000000ad",
+     "canonicalized_from": "approved",
+     "extraction_fidelity_at_canonicalization": null,
+     "human_gate": "ZURIEL",
+     "publication_rule": "owner_publication_approval",
+     "published": true,
+     "tree_attachment": {
+      "attached_by": "00000000-0000-0000-0000-0000000000ad",
+      "contract": "UNIVERSAL_RESEARCH_GRAPH_PROMOTION_CONTRACT_20260906",
+      "human_gate_note": "post unit: publication approval",
+      "mode": "existing_graph_identity_pointer",
+      "target_node_id": "20000000-0000-0000-0000-000000000138",
+      "target_node_type": "number"
+     },
+     "verification_preserved": true,
+     "verification_state_at_canonicalization": "match"
+    }
+   },
+   "parent_id": null,
+   "privacy_scope": "public",
+   "promoted_node_id": "20000000-0000-0000-0000-000000000138",
+   "relates": [],
+   "source": "posts",
+   "source_ref": "posts:5132#two-second",
+   "statement": "«צמח» = «חלק» = 138 · רגיל",
+   "status": "canonical",
+   "terms": [
+    "צמח",
+    "חלק"
+   ],
+   "value": 138
+  }
+ }
+}

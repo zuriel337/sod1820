@@ -107,6 +107,8 @@ jobs:
           PG_BIN="$PG_BIN" bash test/contract-v14-realpg.sh
           # Post units (30.12.2026, proposal): the marked discovery units of a post become private candidate findings; its own throwaway cluster
           PG_BIN="$PG_BIN" bash supabase/proposed/post-units-337/verify-realpg.sh
+          # ... and the World reader on the rows that run produced: a finding of a unit opens exactly its unit
+          node --test supabase/proposed/post-units-337/reader-unit-locator.test.mjs
         if: steps.select.outputs.heavy == 'true'
       - name: Build and existing shell budget
         run: |
