@@ -4,14 +4,14 @@ import { getAllBookReaderManifests } from "./bookReader2029.js";
 import { booksInWords } from "./bookIntake.js";
 
 const PLACED = getAllBookReaderManifests().filter(book => book.intake);
-export const LIBRARY_METADATA = Object.freeze({ title: "היכל הספרים · ספריית הספרים המלכותית", description: `${booksInWords(getAllBookReaderManifests().length)} על מדף אחד: אהבת תורה, ספר יצירה, הבהיר, רזיאל המלאך, הפליאה ועוד. ליד כל ספר כתוב כמה מההכנה שלו הושלם.`, path: "/books", image: "/book-data/royal-library.share.jpg" });
-// Order: who leans on whom, as far as it was seen in the scans. Dates and authorship are not asserted. Which book stands where is written once, in the
+export const LIBRARY_METADATA = Object.freeze({ title: "היכל הספרים · ספריית הספרים המלכותית", description: `${booksInWords(getAllBookReaderManifests().length)} על מדף אחד: אהבת תורה, ספר יצירה, הבהיר, רזיאל המלאך, הפליאה ועוד. ליד כל ספר כתוב אם הוא פתוח לקריאה או בהכנה.`, path: "/books", image: "/book-data/royal-library.share.jpg" });
+// The order of the library (ZURIEL 29.12.2026): the book that leads it, the Tanakh (LIBRARY_TANAKH), and after it the shelves below. Which book stands where is written once, in the
 // record of the book itself (`intake.shelf` in bookReader2029.js).
 export const LIBRARY_SHELVES = Object.freeze([
-  { id: "root", title: "השורש", line: "הספר שהאחרים מצטטים" },
-  { id: "early", title: "הקדמונים", line: "אותיות, שמות והיכלות" },
-  { id: "scholars", title: "החוקרים", line: "ספירה, שיחה ודרשה" },
-  { id: "guest", title: "האורח", line: "מסע באנגלית" },
+  { id: "flagship", title: "ספר הדגל", line: "הספר שמוביל את הספרייה" },
+  { id: "foundation", title: "ספרי היסוד והקבלה", line: "אותיות, שמות והיכלות" },
+  { id: "wisdom", title: "ספרי חכמה ועיון", line: "שיחה ודרשה" },
+  { id: "mind", title: "תודעה ובינה", line: "מסעות אל פנים האדם" },
 ].map(shelf => ({ ...shelf, books: PLACED.filter(book => book.intake.shelf[0] === shelf.id).sort((a, b) => a.intake.shelf[1] - b.intake.shelf[1]).map(book => book.slug) })));
 // What a book looks like when it is itself: one drawn sign, made of its own numbers, and the colour of its leather (`coat`), the same in the walk and in the Hall.
 export const LIBRARY_CHARACTER = Object.freeze({
@@ -28,6 +28,13 @@ export const LIBRARY_CHARACTER = Object.freeze({
 export const LIBRARY_NEW_SHELF = Object.freeze({ id: "new", title: "נוספו למדף", line: "ספרים שההכנה שלהם התחילה" });
 export const characterOf = manifest => LIBRARY_CHARACTER[manifest.slug] || { coat: [66, 76, 92], sign: "scroll", line: manifest.introduction, door: "לקרוא בספר" };
 export const shelvesFor = slugs => { const placed = new Set(LIBRARY_SHELVES.flatMap(shelf => shelf.books)), rest = slugs.filter(slug => !placed.has(slug)); return [...LIBRARY_SHELVES.map(shelf => ({ ...shelf, books: shelf.books.filter(slug => slugs.includes(slug)) })), ...(rest.length ? [{ ...LIBRARY_NEW_SHELF, books: rest }] : [])]; };
+// The twenty-four books, before any page of them is here: one place for each, under the identity that already stands for it in the tree (inactive rows of
+// type `book`). They are named and counted from here only, and none of them is a door.
+export const LIBRARY_TANAKH = Object.freeze([
+  ["תורה", [["bereshit", "בראשית"], ["shmot", "שמות"], ["vayikra", "ויקרא"], ["bamidbar", "במדבר"], ["devarim", "דברים"]]],
+  ["נביאים", [["yehoshua", "יהושע"], ["shoftim", "שופטים"], ["shmuel", "שמואל"], ["melachim", "מלכים"], ["yeshayahu", "ישעיהו"], ["yirmiyahu", "ירמיהו"], ["yechezkel", "יחזקאל"], ["trei-asar", "תרי עשר"]]],
+  ["כתובים", [["tehilim", "תהלים"], ["mishlei", "משלי"], ["iyov", "איוב"], ["shir-hashirim", "שיר השירים"], ["rut", "רות"], ["eicha", "איכה"], ["kohelet", "קהלת"], ["ester", "אסתר"], ["daniel", "דניאל"], ["ezra-nechemia", "עזרא ונחמיה"], ["divrei-hayamim", "דברי הימים"]]],
+]);
 // Pages whose printed line was looked at in the scan on 23.12.2026 and carries the subject. Anything else in the index is a candidate.
 const YZ = "sefer-yetzirah", RZ = "sefer-raziel-hamalach", PL = "sefer-hapliah", BH = "sefer-habahir", AT = "ahavat-torah", DT = "daat-tevunot";
 export const LIBRARY_SEEN = Object.freeze({

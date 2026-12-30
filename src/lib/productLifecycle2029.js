@@ -32,7 +32,9 @@ export function productState(registration, { flags = null, preparation = null } 
   const open = state === "open", partial = work.percent !== null && !work.ready;
   const stage = open ? (partial ? "open_growing" : "open") : state === "members" ? "members" : work.ready ? "complete_waiting" : "preparing";
   const label = { open: work.ready ? "פתוח · הושלם 100%" : "פתוח", open_growing: `פתוח · בהכנה ${work.percent}%`, members: "פתוח לרשומים", complete_waiting: "ההכנה הושלמה · טרם נפתח", preparing: work.percent === null ? UNMEASURED : `בהכנה · ${work.percent}%` }[stage];
-  return { id: registration.surfaceId, stage, label, work, approved: Boolean(product.approval), open, openedOn: open ? product.opened?.on || since : null };
+  // What a reader is told about a book: whether it can be read. How much of its preparation is done is the managers' to see (ZURIEL 29.12.2026).
+  const reading = open ? "פתוח לקריאה" : state === "members" ? "פתוח לרשומים" : "בהכנה";
+  return { id: registration.surfaceId, stage, label, reading, work, approved: Boolean(product.approval), open, openedOn: open ? product.opened?.on || since : null };
 }
 
 const newest = (a, b) => (a.on < b.on ? 1 : a.on > b.on ? -1 : 0);
@@ -52,6 +54,6 @@ export function projectProducts(registrations, context = {}, linkOf = () => null
   const news = open.flatMap(item => [...(item.openedOn ? [{ ...of(item), kind: "opened", on: item.openedOn, text: item.line }] : []), ...item.renewed.map(entry => ({ ...of(item), kind: "renewed", on: entry.on, text: entry.text, ...(entry.href ? { href: entry.href } : {}) }))]).sort(newest);
   const shelves = {}; for (const item of products) if (item.parent) (shelves[item.parent] ??= []).push(item);
   return { products, news, open, preparing: products.filter(item => !item.open), menu: open.filter(item => item.tier === "hall").map(of), shelves,
-    guide: products.map(item => ({ id: `product:${item.id}`, title: item.title, text: item.guide, state: item.label, href: item.reachable ? item.href : null })),
+    guide: products.map(item => ({ id: `product:${item.id}`, title: item.title, text: item.guide, state: item.parent === "product:books" ? item.reading : item.label, href: item.reachable ? item.href : null })),
     promo: open.filter(item => item.promoted && item.approved && item.openedOn).sort((a, b) => newest({ on: a.openedOn }, { on: b.openedOn }))[0] || null };
 }

@@ -32,7 +32,7 @@ test("a book that lacks part of the standard is named, and never passes in silen
 });
 
 test("the shelf is read from the records, each book once, and a book without a shelf still stands", () => {
-  assert.deepEqual(LIBRARY_SHELVES.map(shelf => [shelf.id, ...shelf.books]), [["root", "sefer-yetzirah"], ["early", "sefer-habahir", "sefer-raziel-hamalach", "sefer-hapliah"], ["scholars", "ahavat-torah", "daat-tevunot", "maamar-esther"], ["guest", "bentov-brief-tour-higher-consciousness"]]);
+  assert.deepEqual(LIBRARY_SHELVES.map(shelf => [shelf.id, ...shelf.books]), [["flagship", "ahavat-torah"], ["foundation", "sefer-yetzirah", "sefer-habahir", "sefer-raziel-hamalach", "sefer-hapliah"], ["wisdom", "daat-tevunot", "maamar-esther"], ["mind", "bentov-brief-tour-higher-consciousness"]]);
   assert.deepEqual(LIBRARY_SHELVES.flatMap(shelf => shelf.books).sort(), BOOKS.map(book => book.slug).sort());
   assert.deepEqual(shelvesFor([...BOOKS.map(book => book.slug), "a-new-book"]).at(-1), { ...LIBRARY_NEW_SHELF, books: ["a-new-book"] });
   const page = read("src/data/royalLibrary2029.js"); assert.doesNotMatch(page.slice(page.indexOf("LIBRARY_SHELVES"), page.indexOf("LIBRARY_CHARACTER")), /books: \["/, "the order is written in one place");
@@ -45,10 +45,10 @@ test("one rule for the door of a book, in the library, in the Hall and in the se
   assert.deepEqual(hrefs, BOOKS.map(book => bookDoor(book.slug, Boolean(BOOK_ACCEPTANCE[book.slug]?.open))));
   const library = read("src/pages/RoyalLibrary2029Page.jsx"), hall = read("src/components/heichal/royal20/Sources.jsx"), router = read("src/pages/RoyalBooks2029Page.jsx");
   // An admin meets the same door as everyone; the desk is a second, named way.
-  assert.ok(library.includes("{opened && <Link className=\"r29-btn is-primary arh29-door\" to={bookDoor(name, opened)}>")); assert.doesNotMatch(library, /flagship|=== "ahavat-torah"/);
+  assert.ok(library.includes("{isOpen && <Link className=\"r29-btn is-primary arh29-door\" to={bookDoor(name, isOpen)}>")); assert.doesNotMatch(library, /=== "ahavat-torah"/);
   assert.ok(hall.includes("to={bookDoor(book.slug,isOpen(book.slug))}")); assert.doesNotMatch(hall, /export const bookDoor/);
   assert.doesNotMatch(router, /[!=]== "ahavat-torah"/, "a book with pages of its own is a record, not a condition");
-  const desk = read("src/components/books2029/royal/BookDesk.jsx"); assert.match(desk, /if \(open && [^)]*\)\.get\("view"\) !== "desk"\) return children;/); assert.match(desk, /registered === false \? <Navigate replace to=\{bookDoor\(slug, false\)\} \/> : desk/);
+  const desk = read("src/components/books2029/royal/BookDesk.jsx"); assert.match(desk, /if \(view === "reader" \|\| \(open && view !== "desk"\)\) return children;/); assert.ok(isBookEntrance("?view=reader")); assert.match(desk, /registered === false \? <Navigate replace to=\{bookDoor\(slug, false\)\} \/> : desk/);
 });
 
 test("a book without rooms of its own has one entrance, behind the gate of the books", () => {
@@ -96,4 +96,10 @@ test("a tie that is not one of the tree's own forms is refused by the product re
   const { product } = BOOK_REGISTRATIONS.find(item => item.surfaceId === "product:book:ahavat-torah");
   assert.deepEqual(inspectProduct(product), []);
   for (const subjects of [[], ["book:ahavat-torah"], ["number:0"], "number:1820"]) assert.equal(inspectProduct({ ...product, subjects }).length, 1);
+});
+
+test("a long name of a book breaks into lines, whatever order the style files arrive in", () => {
+  const entrance = read("src/components/books2029/royal/bookEntrance.css");
+  assert.match(entrance, /\.arb29 \.bke \.arb29-title\{white-space:normal/, "stronger than the one-line title of the rooms (.arb29 .arb29-title)");
+  assert.equal(entrance.match(/\.arb29 \.bke \.arb29-title\{/g).length, 2);
 });
