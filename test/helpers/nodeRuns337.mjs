@@ -11,22 +11,25 @@ const root = new URL('../../', import.meta.url);
 const NAME_PATTERN = /--test-name-pattern[= ](?:'([^']*)'|"([^"]*)"|(\S+))/;
 
 /** The real commands of one workflow: what its `run:` steps execute, each with its job, the variables its step is given and its name pattern.
- *  A comment, the name of a step and a path filter start nothing. A folded block, and a line that ends in `\`, are one command. */
+ *  A comment, the name of a step and a path filter start nothing. A folded block, and a line that ends in `\`, are one command. A variable
+ *  that the workflow gives in plain words is read as its value: a gate may start its file as "$ELS_COMPANION_TEST". */
 export function commandsOf(text) {
   const lines = String(text).split('\n').map(raw => ({ indent: raw.search(/\S/), text: raw.trim() })).filter(line => line.text && !line.text.startsWith('#'));
   const below = (at, indent) => { const found = []; while (lines[at + 1] && lines[at + 1].indent > indent) found.push(lines[++at].text); return found; };
   const names = block => block.map(line => /^([A-Za-z_]\w*):/.exec(line)?.[1]).filter(Boolean);
+  const values = block => Object.fromEntries(block.map(line => /^([A-Za-z_]\w*):\s*(['"]?)([^'"]+)\2$/.exec(line)).filter(hit => hit && !hit[3].includes('${{')).map(hit => [hit[1], hit[3].trim()]));
   const out = []; let job = null, jobs = false, outer = [], item = -1, step = null;
-  const close = () => { for (const line of step?.runs || []) out.push({ line, job, env: [...new Set([...outer.flatMap(block => block.names), ...step.env, ...[...line.matchAll(/(?:^|\s)([A-Za-z_]\w*)=/g)].map(hit => hit[1])])],
+  const close = () => { const given = Object.assign({}, ...outer.map(block => block.values), ...(step?.values || []));
+    for (const line of (step?.runs || []).map(command => command.replace(/\$(?:\{(\w+)\}|(\w+))/g, (whole, braced, bare) => given[braced || bare] ?? whole))) out.push({ line, job, env: [...new Set([...outer.flatMap(block => block.names), ...step.env, ...[...line.matchAll(/(?:^|\s)([A-Za-z_]\w*)=/g)].map(hit => hit[1])])],
     pattern: (found => found ? found[1] ?? found[2] ?? found[3] : null)(NAME_PATTERN.exec(line)) }); step = null; };
   for (let at = 0; at < lines.length; at++) {
     let { indent, text: line } = lines[at];
     if (indent === 0) jobs = line === 'jobs:';
     if (jobs && indent === 2 && /^[\w-]+:$/.test(line)) { close(); job = line.slice(0, -1); item = -1; outer = outer.filter(block => block.indent < 4); continue; }
     if (line === 'steps:') { item = lines[at + 1]?.indent ?? -1; continue; }
-    if (item >= 0 && indent === item && line.startsWith('- ')) { close(); step = { env: [], runs: [] }; line = line.slice(2).trim(); indent += 2; }
+    if (item >= 0 && indent === item && line.startsWith('- ')) { close(); step = { env: [], values: [], runs: [] }; line = line.slice(2).trim(); indent += 2; }
     else if (item >= 0 && indent <= item) { close(); item = -1; }
-    if (line === 'env:') { const block = names(below(at, indent)); if (step && indent === item + 2) step.env.push(...block); else if (!step) outer.push({ indent, names: block }); continue; }
+    if (line === 'env:') { const block = below(at, indent); if (step && indent === item + 2) { step.env.push(...names(block)); step.values.push(values(block)); } else if (!step) outer.push({ indent, names: names(block), values: values(block) }); continue; }
     const run = step && indent === item + 2 && /^run:\s*(.*)$/.exec(line); if (!run) continue;
     const body = below(at, indent), block = /^([|>])[+-]?$/.exec(run[1]);
     const whole = !block ? [run[1].replace(/^(['"])(.*)\1$/, '$2')] : block[1] === '>' ? [body.join(' ')] : body.join('\n').replace(/\\\n/g, ' ').split('\n');

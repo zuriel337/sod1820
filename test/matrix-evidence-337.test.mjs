@@ -157,6 +157,10 @@ test("4d · a comment, a step name and a path filter start nothing; every node t
   assert.deepEqual(of("test/real.test.mjs").env.sort(), ["SHARED", "SOURCE_PDF"]);
   assert.deepEqual(of("scripts/test-two.mjs").env.sort(), ["LOCAL", "SHARED"]);
   assert.equal(of("test/filtered.browser.mjs").pattern, "keyboard clearance");
+  // A gate may give the file in a variable; a value that is known only at run time stays a name.
+  const given = runs.commandsOf(["jobs:", "  one:", "    steps:", "      - name: companion", "        env:", "          COMPANION: test/by-variable.test.mjs", "          OUT: ${{ runner.temp }}/out", "        run: node --test \"$COMPANION\" --out=${OUT}"].join("\n"));
+  assert.deepEqual(given.map((c) => c.line), ['node --test "test/by-variable.test.mjs" --out=${OUT}']);
+  assert.ok(runs.startedByWorkflows().includes("test/els-browser-cutover.test.mjs")); assert.ok(!runs.nodeRuns().includes("test/els-browser-cutover.test.mjs"));
   assert.equal(of("test/folded-a.test.mjs"), of("test/folded-b.test.mjs"));
   // The two files that only a comment named: no workflow starts them, so the preservation run does.
   const started = runs.startedByWorkflows(), queue = runs.nodeRuns();
