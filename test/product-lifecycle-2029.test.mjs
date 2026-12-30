@@ -56,7 +56,7 @@ test("a percentage is only counted; without counted work the visitor reads that 
   assert.deepEqual(inspectProduct({ ...guess, progress: { source: "milestones", steps: [{ label: "חיפוש", completed: 1, total: 1, evidence: "test/x.test.mjs" }, { label: "קול", completed: null, total: 1 }] } }), []);
 });
 test("the work, the owner's acceptance and the opening are three facts, and a book is open only with its approval and its open flag together", () => {
-  const slug = "sefer-yetzirah", item = byId[bookProductId(slug)], done = clone(preparation);
+  const slug = "sefer-yetzirah", given = byId[bookProductId(slug)], item = { ...clone(given), product: { ...clone(given.product), approval: null } }, done = clone(preparation);
   for (const step of done.books[slug].steps) step.completed = step.total;
   const finished = productState(item, { preparation: done });
   assert.deepEqual([finished.stage, finished.approved, finished.open, finished.label], ["complete_waiting", false, false, "ההכנה הושלמה · טרם נפתח"]);
@@ -64,7 +64,7 @@ test("the work, the owner's acceptance and the opening are three facts, and a bo
   assert.deepEqual([productState(approved, { preparation }).approved, productState(approved, { preparation }).open], [true, false]);
   // The preparation of this book is counted as whole here.
   // The four of them: approval x flag. Only both open the book; an open flag alone opens nothing, and neither does an approval alone.
-  const flags = (enabled, mode = "all") => ({ [bookFlag(slug)]: { enabled, mode, updated_at: "2027-01-05T09:00:00Z" } }), say = (book, live) => { const { open, stage, approved: accepted, openedOn, reading } = productState(book, { preparation, flags: live }); return [open, stage, accepted, openedOn, reading]; };
+  const flags = (enabled, mode = "all") => ({ [bookFlag(slug)]: { enabled, mode, updated_at: "2027-01-05T09:00:00Z" } }), say = (book, live) => { const { open, stage, approved: accepted, openedOn, reading } = productState(book, { preparation: done, flags: live }); return [open, stage, accepted, openedOn, reading]; };
   assert.deepEqual(say(approved, flags(false)), [true, "open", true, "2027-01-05", "פתוח לקריאה"]);
   assert.deepEqual(say(approved, flags(true)), [false, "complete_waiting", true, null, "בהכנה"]);
   assert.deepEqual(say(item, flags(false)), [false, "complete_waiting", false, null, "בהכנה"]);
