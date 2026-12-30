@@ -1861,3 +1861,12 @@ html[data-theme-2029="parchment"] .sod29-reading-source [data-legacy-low~="parch
 
 .sod29-reading-source video:not([width]):not([height]){aspect-ratio:16/9;inline-size:100%;object-fit:contain;background:#030817}
 .sod29-reading-source video:not([width]):not([height])[poster*="/video/"]{aspect-ratio:1/1;max-inline-size:min(100%,76svh)!important}
+
+/* The site's own marked addition to a Post (posts.ai_addition, postSystemAddition.js): apart from the source and its translation, open on the page, between two thin threads of gold. */
+.sod29-reading-source .post-system-addition::before,.sod29-reading-source .post-system-addition::after{content:"";display:block;block-size:1px;margin-block:18px 26px;background:linear-gradient(90deg,transparent,var(--s29-brand-gold) 22% 78%,transparent)}
+.sod29-reading-source .post-system-addition::after{margin-block:26px 18px}
+.sod29-reading-source .post-system-addition>:first-child{margin-block-start:0}
+.sod29-reading-source .post-system-addition>:last-child{margin-block-end:0}
+.sod29-reading-source .post-system-addition-name{font-size:15px;color:var(--s29-muted)}
+/* The gate of "מימד חמש" under its Posts loads on approach; its place is kept, so what stands under it does not move. */
+.sod29-post-dimension-five{min-block-size:396px;@media(min-width:760px){min-block-size:489px}}

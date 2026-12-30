@@ -1,0 +1,94 @@
+/* The Home as one whole (ZURIEL 29.12.2026). On a wide screen the rooms spread over the hall instead of standing in one narrow column.
+   Only places and widths change here. The order of the page, its words and its actions stay as they are on a phone. No boxes. */
+@media (min-width:1100px){
+ html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=yes]) .h29-launch.h29-launch{max-width:min(1180px,100%)!important}
+ html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=yes]) .entry337>h1{max-width:760px;margin-inline:auto!important} /* the title keeps the box of the first paint */
+ html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=yes]) .hl29.hl29.r29{
+  max-width:min(1180px,100%)!important;
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px;align-items:start;
+  &>*{grid-column:1/-1;min-width:0}
+  & .review337{width:100%;max-width:none!important}
+  & .announce337{max-width:680px;margin-inline:auto}
+
+  /* A word from the system: the coming cipher beside the words, the invitation under them. */
+  & .notice337.notice337{min-height:400px}
+  & .hn337.hn337{max-inline-size:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);grid-template-rows:1fr auto auto auto 1fr;column-gap:64px;row-gap:4px;text-align:start}
+  & .hn337>*{grid-column:1}
+  & .hn337>h2{align-self:end;margin:0}
+  & .hn337>h2::before{content:none}
+  & .hn337>p{margin:0;max-inline-size:none}
+  & .hn337>.hn337-ask{margin-block-start:14px}
+  & .hn337>.hn337-join{align-self:start;justify-self:start}
+  & .hn337>.hn337-next{grid-column:2;grid-row:1/-1;margin:0}
+
+  /* The Hall opens to its full width, with all its rooms in one row. */
+  & #hall21#hall21.home-hall29{max-width:none;min-block-size:790px;--gate:1180px;--go:300px;--aisle:216px;--lamp:70px;--rise:-118px}
+  & .hh-stage{height:560px;-webkit-mask-image:linear-gradient(transparent,#000 7% 60%,transparent 90%),linear-gradient(90deg,transparent,#000 14% 86%,transparent);mask-image:linear-gradient(transparent,#000 7% 60%,transparent 90%),linear-gradient(90deg,transparent,#000 14% 86%,transparent)}
+  & #hall21.home-hall29 .hh-say{margin-top:-66px} /* the name of the room stands under the picture, not on it */
+  & .hh-rooms{flex-wrap:nowrap;gap:0}
+  & #hall21 .hh-rooms a.hh-room,& #hall21 .hh-rooms a{flex:1 1 0;min-width:0;padding-inline:2px}
+
+  & .gates-loading337.gates-loading337{min-block-size:790px}
+
+  /* Time and the river of hints are one subject: side by side. */
+  &>.time337{grid-column:1;grid-row:span 2}
+  &>.time337 .tw29-picture{width:190px}
+  &>.time337 .tw29 summary.is-pictured{gap:26px}
+  &>.time337 .tw29 summary.is-pictured .tw29-value{font-size:96px}
+  &>.seqentry337{grid-column:2}
+  &>.fallgate337{grid-column:2;margin-block-end:0}
+
+  /* Dimension five: the newest video on one side; the gate of the rooms and the latest ones on the other. */
+  & #home-dimension-five#home-dimension-five{min-height:700px}
+  & .space337{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:48px;align-items:start}
+  & .space337>*{grid-column:1/-1;min-width:0}
+  & .space337>.newest337{grid-column:1;grid-row:3/span 2;min-height:0;align-self:center}
+  & .space337>.newest337 .cover337{inline-size:100%}
+  & .space337>.gate337{grid-column:2;grid-row:3}
+  & .space337>.episodes337{grid-column:2;grid-row:4}
+  & .episodes337>li{flex-basis:calc((100% - 24px)/3)}
+
+  & #home-or-geula{min-height:0}
+ }
+}
+
+/* A smaller desktop: the two columns are narrower, so the pictures beside the words are too. */
+@media (min-width:1100px) and (max-width:1339px){
+ html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=yes]) .hl29.hl29.r29{
+  column-gap:40px;
+  &>.time337 .tw29-picture{width:132px}
+  &>.time337 .tw29 summary.is-pictured{gap:18px}
+  &>.time337 .tw29 summary.is-pictured .tw29-value{font-size:72px}
+  & .hs337 .hf337 .hf-post .hs337-pic{inline-size:150px;block-size:190px}
+ }
+}
+
+/* A room that has nothing to show says so in one line and gives its held place back, at every width. homeRoomPlace337.js closes only the part that
+   stands below the screen, so the page never moves under the reader. */
+html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=yes]) .hl29.hl29.r29{
+ & [data-fold][data-fold]{min-height:var(--fold)!important;min-block-size:var(--fold)!important}
+ & #arrivals[data-fold] #reality-stream#reality-stream,& #home-dimension-five[data-fold] .space337.space337{min-height:0}
+ & #home-new-gematria[data-fold]{--hng-place:0px}
+ & [data-gauge-slot=home][data-gauge-slot]:has(>.ht-none){display:flex!important;&[data-fold="0"]{display:none!important}}
+ & #home-or-geula[data-fold="0"]{display:none}
+ & #home-dimension-five .space337:has(>p[role=status])>p,& #arrivals #reality-stream>p:not([role]){text-align:center}
+}
+
+/* The reality map stands under the updates, drawn as it always was. Until its Post is known, the place of a long title is held. */
+html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=yes]) .hl29.hl29.r29 [data-home-flagship]{
+ max-width:680px;margin:10px auto 0;
+ &[aria-busy] .pick337{min-height:212px;box-sizing:border-box}
+ &[aria-busy] .pick337 span{opacity:0}
+}
+
+/* On a phone the rooms follow one another at one even step. */
+@media (max-width:660px){
+ html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=yes]) .hl29.hl29.r29{
+  & .review337{margin-block-end:0}
+  & .review337>#hall21#hall21{margin-block-end:0}
+  & .fallgate337{margin-block-end:8px}
+  & [data-gauge-slot=home]{margin-block:0 2px!important}
+  & .seek337{padding-block-end:6px}
+  & #home-dimension-five .space337{margin-block-start:0;padding-block-start:10px}
+ }
+}
