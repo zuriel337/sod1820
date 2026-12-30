@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import { runAiAnalyze, UID, USER_JWT } from "../../../test/helpers/ai-analyze-handler.mjs";
+import { CONSENT_POLICY } from "../../../test/helpers/personal-memory-policy-fixture.mjs";
 import { buildRazielSessionRequest, prepareRazielSessionSubmission } from "./razielSessionRequest2029.js";
 import { createInitialRazielSessionState } from "./razielSession2029.js";
 import { makeUniversalFinding } from "./universalFinding.js";
@@ -1608,9 +1609,10 @@ test("Legacy authenticated request preserves its existing persistent-memory read
   const run = await runAiAnalyze({
     answer: numberContextAnswer(776),
     allowed: true,
+    memoryPolicy: CONSENT_POLICY, // CL-13: personal memory is read and written only with a permission
     bearer: USER_JWT,
     verifiedUid: UID,
-    legacyContext: { user_context: { summary: LEGACY_MEMORY } },
+    legacyContext: { user_context: { summary: LEGACY_MEMORY }, privacy: { personal_memory_allowed: true } },
     body: {
       subject: "מה זה 776?",
       visitor_id: "vlegacymemoryparity",

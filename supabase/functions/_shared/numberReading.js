@@ -246,6 +246,13 @@ const nrNoteAbout = (d, root) => {
   const declared = /value:\s*(\d+(?:\s*,\s*\d+)*)/.exec(String(d.context ?? ""))?.[1];
   return !!declared && declared.split(",").some((n) => Number(n) === Number(root));
 };
+// The shared context call hands every question the five newest notes, whatever it asks about. A conversation gets only the
+// notes declared for a number that was asked; with no asked number, none.
+export function contextWithAskedNotes(ctx, notes, values) {
+  const definitions = (Array.isArray(notes) ? notes : []).filter((d) => values.some((v) => nrNoteAbout(d, v))).slice(0, 5)
+    .map((d) => ({ content: String(d.content ?? "").slice(0, 300) }));
+  return { ...ctx, canonical: { ...(ctx?.canonical || {}), definitions } };
+}
 // The lanes a reader is told apart, under the names the revelation axis uses (verified gematria · interpretation · proposed research link); what may be
 // called a fact is truth_axes_foundation_law: an engine equality and the words of a verse. A claim is never a fact because its sum is right.
 const NR_LANE_LABEL = /^[•*-]?\s*(עובדה|פירוש|פרשנות|רמז)\s*(?:\([^)]*\))?\s*:\s*/u;

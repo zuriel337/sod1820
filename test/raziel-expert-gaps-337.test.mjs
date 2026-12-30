@@ -1,0 +1,45 @@
+// Gaps found by the expert-readiness review (journal d45bb590), in the Raziel server and composition layers.
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { razielFindingEvidenceLane } from "../src/lib/research/razielGroundedSourceComposer.js";
+import { contextWithAskedNotes } from "../supabase/functions/_shared/numberReading.js";
+import { runAiAnalyze } from "./helpers/ai-analyze-handler.mjs";
+
+const finding = (verification) => ({ kind: "gematria", subject: {}, source: {}, evidence: {}, verification });
+
+test("a 'match' whose numbers contradict is not a verified calculation", () => {
+  for (const engine_result of [474, { value: 474 }]) {
+    assert.equal(razielFindingEvidenceLane(finding({ state: "match", claimed_value: 703, engine_result })), "unverified_finding");
+  }
+  for (const verification of [{ claimed_value: 703, engine_result: 703 }, { claimed_value: null, engine_result: { value: 776 } }, { engine_result: 776 }]) {
+    assert.equal(razielFindingEvidenceLane(finding({ state: "match", ...verification })), "verified_calculation");
+  }
+});
+
+test("a conversation gets only the notes of the numbers that were asked", () => {
+  const notes = [{ content: "על 776", context: "value:776" }, { content: "על 358", context: "value: 358, 26" }, { content: "כללי", context: "value:5" }];
+  const mtx = { rules: "r", canonical: { convergences: [1], definitions: [{ content: "הערה כללית אחרונה" }] } };
+  const of = (values) => contextWithAskedNotes(mtx, notes, values).canonical.definitions.map((d) => d.content);
+  assert.deepEqual(of([776]), ["על 776"]);
+  assert.deepEqual(of([26]), ["על 358"]);
+  assert.deepEqual(of([]), []);
+  assert.deepEqual(contextWithAskedNotes(mtx, null, [776]).canonical.definitions, []);
+  assert.deepEqual(contextWithAskedNotes(mtx, notes, [776]).canonical.convergences, [1]);
+});
+
+const ask = (extra) => runAiAnalyze({
+  allowed: true,
+  body: { kind: "research", persona: "raziel", subject: "ספר לי על אמונה ותקווה", visitor_id: "vgapvisitor", intelligence_level: "fast" },
+  ...extra,
+});
+
+test("an allowance that cannot be read opens no paid turn and says why", async () => {
+  const open = await ask();
+  assert.equal(open.models.length, 1);
+  for (const status of [500, 404]) {
+    const run = await ask({ extraRoute: ({ url }) => url.pathname.endsWith("/rpc/ai_quota_check") ? new Response("{}", { status }) : null });
+    assert.equal(run.models.length, 0);
+    assert.equal(run.result.error, "quota");
+    assert.match(run.result.message, /אפשר לנסות שוב/);
+  }
+});

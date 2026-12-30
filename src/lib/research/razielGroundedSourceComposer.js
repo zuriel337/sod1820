@@ -80,12 +80,21 @@ function subjectNavigation(subject) {
   };
 }
 
+// "match" is taken from the producer only while the numbers do not contradict it: a claimed value that differs from the
+// engine's own result is not a verified calculation, whatever the state says.
+function bundleMatch(finding) {
+  const verification = finding?.verification;
+  if (verification?.state !== "match" || verification.engine_result == null) return false;
+  const claimed = safeNumber(verification.claimed_value);
+  const engine = safeNumber(verification.engine_result?.value ?? verification.engine_result);
+  return claimed == null || engine == null || claimed === engine;
+}
+
 export function razielFindingEvidenceLane(finding) {
   if (!finding || typeof finding !== "object") return "unverified_finding";
   if (finding.stage === "interpretation") return "explicit_interpretation";
-  if (finding.verification?.state === "match" && finding.verification?.engine_result != null) {
-    return "verified_calculation";
-  }
+  if (bundleMatch(finding)) return "verified_calculation";
+  if (finding.verification?.state === "match") return "unverified_finding";
   if (
     finding.source?.source_ref
     && (finding.stage === "claim" || finding.verification?.claimed_expression)
@@ -519,7 +528,7 @@ export function razielSurpriseCandidates(input = []) {
   for (const entry of entries) {
     for (const finding of entry.findings) {
       if (finding?.kind === "gematria-confirmed-relation"
-        && finding?.verification?.state === "match"
+        && bundleMatch(finding)
         && finding?.verification?.engine_result?.engine_verified === true) {
         const result = finding.verification.engine_result;
         const expression = cleanText(result.expression, 120);
@@ -942,7 +951,7 @@ function confirmedRelation(entry, relatedExpression = null, requestedMethod = nu
   const related = comparable(relatedExpression);
   const method = comparableMethod(requestedMethod);
   return entry.findings.find((finding) => {
-    if (finding?.kind !== "gematria-confirmed-relation" || finding?.verification?.state !== "match") return false;
+    if (finding?.kind !== "gematria-confirmed-relation" || !bundleMatch(finding)) return false;
     const result = finding?.verification?.engine_result;
     if (!result || result.engine_verified !== true || !Number.isSafeInteger(Number(result.value))) return false;
     if (comparable(result.expression) !== subject) return false;

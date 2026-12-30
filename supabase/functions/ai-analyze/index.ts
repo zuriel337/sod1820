@@ -13,7 +13,7 @@ import { readElsRazielReadingContext, elsRazielReadingText } from "../_shared/el
 import { verifyFunctionalPreviewIdentity } from "../_shared/functionalPreviewIdentity.js";
 import { NAME_DOMAINS, NAME_READING_CONTRACT, NAME_READING_FLAG, NAME_READING_MAX_MODEL_CALLS, parseNameReadingRequest, loadNameReadingEvidence, formatNameReadingFacts, nameReadingAllowances, publicNameReadingEvidence, nameReadingViolations, nameReadingLabels, nameContentRetryInstruction, NAME_READING_QUOTA, NAME_READING_QUOTA_MESSAGES, nameReadingBudgetKey, nameReadingDailyLimit } from "../_shared/nameReading.js";
 import { readPersonalMemoryPolicy, gatePersonalContext, PERSONAL_MEMORY_CLOSED } from "../_shared/personalMemoryPolicy.js";
-import { NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit, numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences, numberReadingModelOptions, cleanNumberReading, numberContextFacts, numberReadingStyle, numberFactsByMethod, numberReadingPhrases, pickReadingVerses, verseFilter, versesBlock, NUMBER_READING_BASE, NUMBER_READING_HINT, readerFacts } from "../_shared/numberReading.js";
+import { contextWithAskedNotes, NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit, numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences, numberReadingModelOptions, cleanNumberReading, numberContextFacts, numberReadingStyle, numberFactsByMethod, numberReadingPhrases, pickReadingVerses, verseFilter, versesBlock, NUMBER_READING_BASE, NUMBER_READING_HINT, readerFacts } from "../_shared/numberReading.js";
 import { numberPreview, readModelStream, streamNumberAnswer, wantsNumberStream } from "../_shared/numberStream.js";
 import { STRUCTURE_READING_HINT, structureReadingMaterial, structureReadingSystem } from "../_shared/structureReading.js";
 import { withProviderBackup } from "../_shared/providerBackup.js";
@@ -1151,17 +1151,18 @@ async function razielSourceStage(uid: string, media: { contribution_id: string; 
   } catch { return fail("source_stage_error"); }
 }
 
-async function checkQuota(identity: string, tier: string, limitOverride: number | null = null): Promise<{ allowed: boolean; used: number; limit: number | null; tier: string }> {
-  // fail-open: אם בדיקת-המכסה נכשלת (DB), לא חוסמים את הפיצ׳ר — אבל הלוג עדיין נספר בהמשך.
+async function checkQuota(identity: string, tier: string, limitOverride: number | null = null): Promise<{ allowed: boolean; used: number; limit: number | null; tier: string; unread?: boolean }> {
+  // fail-open: אם בדיקת-המכסה נכשלת (DB), לא חוסמים את הפיצ׳ר — אבל הלוג עדיין נספר בהמשך. unread מאפשר לקורא לסגור.
+  const unread = { allowed: true, used: 0, limit: null, tier, unread: true };
   try {
     const r = await fetch(`${SB_URL}/rest/v1/rpc/ai_quota_check`, {
       method: "POST",
       headers: svcHeaders(),
       body: JSON.stringify({ p_identity: identity, p_tier: tier, p_limit_override: limitOverride }),
     });
-    if (!r.ok) return { allowed: true, used: 0, limit: null, tier };
+    if (!r.ok) return unread;
     return await r.json();
-  } catch { return { allowed: true, used: 0, limit: null, tier }; }
+  } catch { return unread; }
 }
 
 // ===== 🌳 מטטרון (שלב 1b) — המוח-המשותף: חוקים+עובדות דרך metatron_context =====
@@ -3390,6 +3391,8 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
       const rBudgetIdentity = rFast && (tier === "anon" || tier === "user") ? `${identity}:f` : identity;
       const rLimitOverride = rFast ? (tier === "anon" ? 30 : tier === "user" ? 200 : null) : null;
       const q = await checkQuota(rBudgetIdentity, tier, rLimitOverride);
+      // The site conversation does not open a paid turn when the allowance cannot be read. A trusted channel adapter keeps its own rule.
+      if (q.unread && !rTrusted && tier !== "admin") q.allowed = false;
       const userRef = rVerifiedRef;  // זיכרון = למשתמש מזוהה בלבד
 
       // 🚧 סגור לבדיקות (closed beta) — רק mode="advanced", רק לשני החשבונות באלוולט. שאר הבקשות
@@ -3906,7 +3909,7 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
       if (!q.allowed) {
         await finishOperationalTrace(activeTrace, "failed_with_reason", "quota");
         return json({ analysis: null, error: "quota", surface: "raziel", intelligence_level: rLevel, trace_id: activeTrace?.traceId || null, tier: q.tier, used: q.used, limit: q.limit,
-          message: rFast ? "הגעת למכסת השיחות המהירות עם רזיאל להיום. המכסה מתחדשת מחר." : "הגעת למכסת שיחות-רזיאל המעמיקות להיום. המכסה מתחדשת מחר." });
+          message: q.unread ? "לא ניתן לפתוח כרגע שיחה עם רזיאל. אפשר לנסות שוב בעוד כמה דקות." : rFast ? "הגעת למכסת השיחות המהירות עם רזיאל להיום. המכסה מתחדשת מחר." : "הגעת למכסת שיחות-רזיאל המעמיקות להיום. המכסה מתחדשת מחר." });
       }
       const canonicalBundleReady = !!rCanonicalBundlePack;
       if (rNcPairDesc && !canonicalBundleReady) {
@@ -3981,7 +3984,11 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
       let rzMtxVersion: unknown = null;
       if (rSubject && !rPersonalAreaCompanion) {
         const mtx = await fetchMetatronContext(rSubject, rSubject, "site-raziel");
-        if (mtx) { rzSys += metatronRulesBlock(mtx); rzMtxFacts = metatronFactsBlock(mtx); rzMtxVersion = mtx.context_version ?? null; }
+        if (mtx) {
+          const askedValues = (rSubject.match(/\d{1,9}/g) || []).slice(0, 3).map(Number);
+          const notes = askedValues.length ? await publishedNumberNotes() : null;
+          rzSys += metatronRulesBlock(mtx); rzMtxFacts = metatronFactsBlock(contextWithAskedNotes(mtx, notes, askedValues)); rzMtxVersion = mtx.context_version ?? null;
+        }
       }
       // RAZIEL_VIEW_MODE_V1: one small layer on the existing persona — never a second persona or prompt.
       if (rViewSynthesis && rViewMode !== "general") {
