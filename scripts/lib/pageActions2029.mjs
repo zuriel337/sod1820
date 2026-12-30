@@ -59,6 +59,8 @@ const five = from(`${EXPERIENCE}DimensionFiveEntrance.jsx`, { page: '/2029/posts
 const fiveFilm = from(`${EXPERIENCE}DimensionFiveFilm.jsx`, { inside: 'dimension.film', closed: true });
 const fiveRooms = from('src/components/admin2029/AdminDimensionFiveRooms2029.jsx', { page: '/admin?gate=content', closed: true });
 const book = from('src/pages/Books2029Page.jsx', { page: '/book/:slug' });
+const ties = from('src/components/books2029/royal/library/LibraryRelations.jsx', { page: '/books?view=relations' });
+const shelves = from('src/pages/RoyalLibrary2029Page.jsx', { page: '/books' });
 const entrance = from('src/pages/BookEntrancePage.jsx', { page: '/book/:slug' });
 const talk = from('src/components/community2029/CommunityLive2029.jsx', { page: '/community' });
 const spaces = from('src/components/community2029/CommunitySpacesBar.jsx', { page: '/community?view=stream', closed: true });
@@ -189,6 +191,18 @@ export const PAGE_ACTIONS = Object.freeze([
   spaces('talk.space', '{מרחב}', 'מרחב {שם}', many),
   spaces('talk.spaces', 'מרחבי הקהילה'),
   from('src/components/community2029/RoyalT6Front2029.jsx', { page: '/community?view=stream', closed: true })('talk.clock', 'שעון הפעילות'),
+  shelves('books.shelves', 'הספרים'),
+  shelves('books.relations', 'קשרים וגילויים'),
+  shelves('books.lead', 'על הספר', 'על הספר', { opens: 'panel' }),
+  shelves('books.search', 'לחפש'),
+  shelves('books.book', '{book}', '{book}', { ...many, opens: 'panel' }),
+  ties('books.subject', '{subject}', '{subject}', many),
+  ties('books.map', '{book}', '{book}', many),
+  ties('books.printed', '{book}', '{subject} בצילום של {book}, עמוד {page}', { ...many, closed: true, opens: 'panel' }),
+  ties('books.lines', 'כל {number} השורות', 'כל {number} השורות', closed),
+  ties('books.waiting', '{page}', '{book}, עמוד {page}', { ...many, closed: true, opens: 'panel' }),
+  ties('books.cited', '{book}, {page}', '{book}, {page}', { ...many, opens: 'panel' }),
+  shelves('books.manage', 'תצוגת ניהול', 'תצוגת ניהול', closed),
   entrance('book.read', 'להתחיל לקרוא'),
   entrance('book.rooms', 'לחדרי המחקר'),
   entrance('book.scan', 'לראות את הדפוס', 'לראות את הדפוס', { opens: 'panel' }),
