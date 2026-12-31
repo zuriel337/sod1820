@@ -74,8 +74,8 @@ jobs:
           else
             echo "The G1 enforcement code is unchanged against $G1_BASE_SHA: the scenarios are not needed for this change."
           fi
-      - name: Contracts and enforcement package pins (package scope and counts, CL-16 independence, required-checks definition)
-        run: node --test test/contracts-enforcement-package-2029.test.mjs test/required-checks-definition-2029.test.mjs
+      - name: Contracts and enforcement package pins (package scope and counts, CL-16 independence, required-checks definition, the check selector)
+        run: node --test test/contracts-enforcement-package-2029.test.mjs test/required-checks-definition-2029.test.mjs test/select-checks-2029.test.mjs
       - name: Group quoted-parent source proof and community admission planner, gilui-yomi and torat-haremez (#1514; no network, no DB writes)
         run: node --test test/gilui-yomi-quoted-parent-contract.test.mjs test/gilui-community-admission-plan.test.mjs test/writer-material-home-v7-proposal.test.mjs
 
@@ -785,8 +785,11 @@ jobs:
         run: node --test test/palace-one-system-337.browser.mjs
         if: steps.select.outputs.heavy == 'true'
 
-  auth-browser-acceptance-2029:
-    name: auth-browser-acceptance-2029
+  # The sign-in browser check ran 13 to 15 minutes against its own limit of 15 and failed on runs where every finished test had passed.
+  # It is three jobs that run beside each other (29.12.2026, foundation 17), each with its own copy of the same build. The steps are the same, in the
+  # same order, and the limit of each job is the same 15 minutes. auth-browser-acceptance-2029, the required name, is the verdict on all three.
+  auth-browser-sign-in-2029:
+    name: auth-browser-sign-in-2029
     # Pinned: Playwright 1.55 (pinned below) has no browser build for ubuntu-latest (26.04); the other browser gates use 24.04 too.
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -852,6 +855,60 @@ jobs:
       - name: Public Post background starts during calculation; GA uses the current public page identity
         run: node --test test/post-speed-page-analytics.browser.mjs
         if: steps.select.outputs.heavy == 'true'
+      - name: Keep the evidence
+        if: ${{ (always()) && steps.select.outputs.heavy == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: auth-browser-evidence
+          path: ${{ runner.temp }}/auth-evidence
+          if-no-files-found: ignore
+
+  auth-browser-reading-2029:
+    name: auth-browser-reading-2029
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Select checks (one selector for all agents; unknown or sensitive changes run everything)
+        id: select
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          # The selector comes from the BASE commit, so a pull request cannot loosen the rule that judges it.
+          if [ "$EVENT" = pull_request ]; then
+            git fetch --no-tags --depth=1 origin "$BASE_SHA" || true
+            git show "$BASE_SHA:scripts/select-checks-2029.mjs" > "$RUNNER_TEMP/select-checks.mjs" 2>/dev/null || { echo "no selector on the base: running everything"; printf 'heavy=true\nsql=true\nperfcmp=false\n' >> "$GITHUB_OUTPUT"; exit 0; }
+            node "$RUNNER_TEMP/select-checks.mjs"
+          else
+            node scripts/select-checks-2029.mjs
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+        if: steps.select.outputs.heavy == 'true'
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+        if: steps.select.outputs.heavy == 'true'
+      - name: Build the public-reading artifact
+        run: node scripts/build-public-reading-production.mjs
+        env:
+          # Local browser fixtures only; no Google request leaves the fixture.
+          VITE_GA_ID: G-TEST
+        if: steps.select.outputs.heavy == 'true'
+      - name: Install the pinned browser
+        run: |
+          npm install --no-save --no-package-lock @playwright/test@1.55.0
+          # The runner image already has Chromium's system libraries. --with-deps also pulls font packages from the Ubuntu archive, which
+          # served them at ~65 kB/s on 18.11.2026 (8 min) and ran this job out of time before any test. The packages are installed only
+          # when the browser cannot start without them; the tests and the time limit are unchanged.
+          npx playwright install chromium
+          node -e "require('@playwright/test').chromium.launch().then((b) => b.close())" || npx playwright install-deps chromium
+        if: steps.select.outputs.heavy == 'true'
       - name: Readable content first — the Google tag, the visit and the frame's stream start after the article and the load (bounded; ads paused)
         run: node --test test/content-first-2029.browser.mjs test/home-first-words-2029.browser.mjs test/opening-menu-337.browser.mjs
         if: steps.select.outputs.heavy == 'true'
@@ -864,6 +921,53 @@ jobs:
       #  · One search - the header, the Home and the Hall give the same results, and a closed area is offered in none (package 17)
       - name: Fixed action identities and one search, side by side (real artifact and worker)
         run: node --test --test-concurrency=2 test/page-action-identity-2029.browser.mjs test/frame-action-identity-2029.browser.mjs test/one-search-337.browser.mjs test/owner-name-337.browser.mjs
+        if: steps.select.outputs.heavy == 'true'
+
+  auth-browser-community-2029:
+    name: auth-browser-community-2029
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Select checks (one selector for all agents; unknown or sensitive changes run everything)
+        id: select
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          # The selector comes from the BASE commit, so a pull request cannot loosen the rule that judges it.
+          if [ "$EVENT" = pull_request ]; then
+            git fetch --no-tags --depth=1 origin "$BASE_SHA" || true
+            git show "$BASE_SHA:scripts/select-checks-2029.mjs" > "$RUNNER_TEMP/select-checks.mjs" 2>/dev/null || { echo "no selector on the base: running everything"; printf 'heavy=true\nsql=true\nperfcmp=false\n' >> "$GITHUB_OUTPUT"; exit 0; }
+            node "$RUNNER_TEMP/select-checks.mjs"
+          else
+            node scripts/select-checks-2029.mjs
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+        if: steps.select.outputs.heavy == 'true'
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+        if: steps.select.outputs.heavy == 'true'
+      - name: Build the public-reading artifact
+        run: node scripts/build-public-reading-production.mjs
+        env:
+          # Local browser fixtures only; no Google request leaves the fixture.
+          VITE_GA_ID: G-TEST
+        if: steps.select.outputs.heavy == 'true'
+      - name: Install the pinned browser
+        run: |
+          npm install --no-save --no-package-lock @playwright/test@1.55.0
+          # The runner image already has Chromium's system libraries. --with-deps also pulls font packages from the Ubuntu archive, which
+          # served them at ~65 kB/s on 18.11.2026 (8 min) and ran this job out of time before any test. The packages are installed only
+          # when the browser cannot start without them; the tests and the time limit are unchanged.
+          npx playwright install chromium
+          node -e "require('@playwright/test').chromium.launch().then((b) => b.close())" || npx playwright install-deps chromium
         if: steps.select.outputs.heavy == 'true'
       # Seven steps that ran one after another; they share nothing (each file has its own fixture, port and browser), so they run beside each other.
       # The job had reached its own 15 minutes on runs where every test passed. The same files and the same tests; the time limit is unchanged.
@@ -956,6 +1060,22 @@ jobs:
         if: ${{ (always()) && steps.select.outputs.heavy == 'true' }}
         uses: actions/upload-artifact@v4
         with:
-          name: auth-browser-evidence
+          name: auth-browser-evidence-public-content
           path: ${{ runner.temp }}/auth-evidence
           if-no-files-found: ignore
+
+  # The required check. It always runs: without always() GitHub would skip it when a part fails, and a skipped required check counts as passed.
+  # Anything other than success in any part (failure, time limit, cancelled, skipped) fails it.
+  auth-browser-acceptance-2029:
+    name: auth-browser-acceptance-2029
+    needs: [auth-browser-sign-in-2029, auth-browser-reading-2029, auth-browser-community-2029]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Every part of the sign-in browser check passed
+        env:
+          PARTS: ${{ toJSON(needs) }}
+        run: |
+          node -e 'const parts = Object.entries(JSON.parse(process.env.PARTS)); for (const [name, { result }] of parts) console.log(name, result);
+            if (parts.length !== 3 || parts.some(([, { result }]) => result !== "success")) { console.log("::error::a part of the sign-in browser check did not pass"); process.exit(1); }'

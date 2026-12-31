@@ -126,6 +126,10 @@ export function emitPublicArrivalOnce(context = captureMeasurement()) {
     : /^(?:wa|whatsapp)/.test(raw) ? "whatsapp" : /^(?:fb|facebook)/.test(raw) ? "facebook" : /^(?:ig|insta)/.test(raw) ? "instagram"
     : /^(?:nl|newsletter|mail)/.test(raw) ? "newsletter" : /^(?:yt|youtube)/.test(raw) ? "youtube" : /^(?:tg|telegram)/.test(raw) ? "telegram" : "referral";
   const tag = param("src");
-  emit("arrival", "source", { measurementContext: context, props: { source, tag: tag && /^[a-z0-9][a-z0-9_-]{0,31}$/i.test(tag) ? tag : null, tagged: Boolean(tag || param("utm_source")) } });
+  const send = engine => emit("arrival", "source", { measurementContext: context, props: { source: engine || source, tag: tag && /^[a-z0-9][a-z0-9_-]{0,31}$/i.test(tag) ? tag : null, tagged: Boolean(tag || param("utm_source")) } });
+  // A visit from an AI engine's answer (chatgpt, gemini, claude, perplexity, copilot, meta_ai) is told apart from "google" only when it arrives with an
+  // outside referrer or a utm_source and no explicit via/src/rid; the engine vocabulary is loaded then, so the entry code does not grow for the others.
+  if ((refHost() || param("utm_source")) && !(param("via") || param("src") || param("rid"))) import("./aiEngineSignals2029.js").then(m => send(m.aiReferralEngine2029(refHost(), param("utm_source")))).catch(() => send(null));
+  else send(null);
   return true;
 }

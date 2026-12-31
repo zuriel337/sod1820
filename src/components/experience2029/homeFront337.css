@@ -1,0 +1,71 @@
+/* The first part of the latest updates: the newest Post, and the newest unit with the discovery inside it. Open on the ground of the room, no boxes (Design V2 §14.20).
+   Nothing is laid over a picture: a picture and its words are always two places of one grid. */
+.hf337{--hf-lit:var(--hs-gold);--hf-told:276px;display:grid;gap:26px}
+/* By day the light is light, and not a shade of the dark gold of the letters. */
+:is([data-frame-theme-preset=light],[data-frame-theme-preset=parchment]) .hf337{--hf-lit:var(--q-glow)}
+.hs337 .hf337 .hs337-lead{min-block-size:0;margin:0}
+.hs337 .hf337 a{min-block-size:0}
+.hf-unit,.hf-told{display:grid;gap:10px;justify-items:start}
+:is(.hf-unit,.hf-told)>*{margin:0;max-inline-size:100%}
+/* One form for every unit: the discovery has the place of a whole one. What is longer fades at its end, and the button under it takes its line out of the same place. */
+.hf-told{inline-size:100%;align-content:start;overflow:hidden;max-block-size:var(--hf-told)}
+.hf-told[data-long]{max-block-size:calc(var(--hf-told) - 54px);-webkit-mask-image:linear-gradient(#000 calc(100% - 44px),transparent);mask-image:linear-gradient(#000 calc(100% - 44px),transparent)}
+.hf-told[data-open]{max-block-size:none}
+.hs337 .hf337 .hf-rest{inline-size:auto;min-block-size:44px;margin:0;padding:0;font-size:15px;color:var(--hs-gold);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px}
+/* What it is, and under it when: a date never leaves one word alone on a line. */
+.hs337 .hf337 .hf-kind{display:block;font-size:14px;line-height:1.5;font-weight:600;color:var(--hs-gold)}
+.hs337 .hf337 .hf-kind+small{display:block;color:var(--hs-soft);text-wrap:balance}
+.hf-unit>.hf-kind+small{margin-block-start:-10px}
+.hs337 .hf-unit .waiting-line{min-block-size:var(--hf-held,331px);font-size:15px;color:var(--hs-soft)}
+.hs337 .hf-told>strong{-webkit-line-clamp:3;margin:0;font-size:20px;line-height:1.35;font-weight:600}
+.hf-unit p{font-size:16px;line-height:1.6;color:var(--hs-ink);text-wrap:pretty}
+.hf-unit blockquote{padding:0;border:0;font-size:18px;line-height:1.55;font-weight:500;color:var(--hs-ink);text-wrap:balance}
+.hf-unit cite{display:block;font-size:13px;font-style:normal;font-weight:400;color:var(--hs-soft)}
+.hf-unit cite::before{content:none}
+/* The way into the Post: one line, its name cut by the end and read whole by a screen reader. */
+.hs337 .hf337 .hf-in{display:block;min-block-size:44px;padding:0;font-size:14px;line-height:44px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--hs-soft)}
+.hf-in span{color:var(--hs-gold);font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+.hf-in b{margin-inline-start:8px;font-weight:400}
+.hf-pic{display:block;inline-size:min(100%,320px)}
+.hf-pic[hidden]{display:none}
+.hf-pic img{display:block;inline-size:100%;block-size:auto;max-block-size:220px;object-fit:contain;object-position:right;border-radius:8px}
+/* The equations. */
+.hf-eq{inline-size:100%}
+.hf-line{display:flex;flex-direction:column;justify-content:center;min-block-size:44px}
+.hs337 .hf337 :is(.hf-line small,.hf-more){font-size:12.5px;line-height:1.3;color:var(--hs-soft)}
+.hf-word{display:inline-flex;align-items:center;min-block-size:44px;font-size:21px;line-height:1.25;font-weight:600;color:var(--hs-ink);text-wrap:balance}
+.hf-line small{margin-block-start:-8px}
+.hf-word{max-inline-size:min(56vw,320px)}
+.hf-sum{display:inline-flex;align-items:center;min-block-size:44px;font-variant-numeric:lining-nums;font-weight:700;line-height:1;color:var(--hs-gold)}
+.hf-row{display:grid;grid-template-columns:auto minmax(18px,1fr) auto;align-items:center;gap:12px;max-inline-size:430px}
+.hf-row i{block-size:1px;background:linear-gradient(to left,color-mix(in srgb,var(--hs-gold) 15%,transparent),color-mix(in srgb,var(--hs-gold) 70%,transparent))}
+.hf-row .hf-sum{font-size:30px}
+.hf-more{display:block;padding-block:4px}
+.hf-eq.is-meet{display:grid;align-items:center}
+.hf-eq svg{overflow:visible}
+.hf-eq path{fill:none;stroke:var(--hs-gold);stroke-width:1.6;vector-effect:non-scaling-stroke;opacity:.85}
+.hf337 [data-gem-operand]:focus-visible{outline:2px solid var(--hs-gold);outline-offset:2px;border-radius:4px}
+@media (hover:hover){.hf-word:hover{color:var(--hs-gold)}}
+
+/* The expressions run in lines of light into the one number. */
+.hf337 .is-meet{grid-template-columns:auto minmax(26px,1fr) auto;column-gap:8px;max-inline-size:min(470px,100% - 10px)}
+.hf337 .is-meet svg{align-self:stretch;inline-size:100%;block-size:0;min-block-size:100%}
+.hf337 .is-meet .hf-sum{font-size:clamp(52px,16vw,92px);letter-spacing:-.02em;text-shadow:0 0 14px color-mix(in srgb,var(--hf-lit) 42%,transparent)}
+.hf337 .hf-more{grid-column:1/-1}
+
+/* The place held for the unit is the height of a whole one: two expressions, a verse and its words. */
+@media (max-width:409px){.hf337{--hf-held:357px;--hf-told:288px}}
+@media (max-width:379px){.hf337{--hf-held:385px;--hf-told:316px}}
+/* A narrow phone: each expression keeps one line, so two names never read as one. */
+@media (max-width:359px){.hf337 .is-meet .hf-word{font-size:18px}.hf337 .is-meet .hf-sum{font-size:42px}}
+@media (min-width:700px){
+ .hf337{gap:34px;--hf-held:314px}
+ .hf-unit p{font-size:17px;max-inline-size:60ch}
+ .hf-word{font-size:26px}
+ .hf337 .hf-post .hs337-pic{inline-size:290px;block-size:164px}
+}
+@media (prefers-reduced-motion:no-preference){
+ .hs337[data-news] .hf-eq svg{animation:hf-run .9s .25s cubic-bezier(.2,.7,.2,1) backwards}
+}
+@keyframes hf-run{from{clip-path:inset(-4px 0 -4px 100%)}to{clip-path:inset(-4px 0 -4px 0)}}
+@media (forced-colors:active){.hf-eq path{stroke:CanvasText}.hf-row i{background:CanvasText;forced-color-adjust:none}}

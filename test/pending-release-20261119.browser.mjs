@@ -123,23 +123,27 @@ for(const width of [390,1440]) test(`combined Home ${width}: responsive media st
   page.on('pageerror',e=>errors.push(e.message));
   // The Home is the living layout (HOME_LIVING_DEFAULT): the same behaviours are checked on its own sections (ZURIEL 4.12.2026; the default layout's assertions are not weakened, they move with the markup).
   await page.goto(fixture.origin+'/');await page.locator('.hl29').waitFor();
-  // The palace Home (22.12.2026): the newest post leads, the newest approved ciphers follow, and "פתח עוד" opens the rest of the posts in place.
+  // The palace Home (ZURIEL 29.12.2026): the newest post leads, up to three that were not read stand under it by name, the approved ciphers are one line that opens
+  // in its place, and "פתח עוד" opens the rest. No post and no cipher is dropped or listed twice.
   const latest=page.locator('[data-living-front="true"]');
   const ids=()=>latest.locator('[data-home-update-item]').evaluateAll(items=>items.map(el=>el.dataset.homeUpdateItem));
-  await latest.scrollIntoViewIfNeeded();await latest.locator('[data-home-update-item^="cipher:"]').first().waitFor();
-  assert.deepEqual(await ids(),['post:'+rows[0].id,...arrivals.map(row=>'cipher:'+row.id)]);
-  for(const [selector,expected] of [['.h29-lead-img',[320,480]],['.h29-live-thumb',[96,160]]]){
+  await latest.scrollIntoViewIfNeeded();await latest.locator('[data-together="public_cipher"] > button').click();await latest.locator('[data-home-update-item^="cipher:"]').first().waitFor();
+  // The registered book is told for the week of its real opening, so by the calendar it may or may not stand here.
+  assert.deepEqual((await ids()).filter(id=>!id.startsWith('book:')),[...rows.slice(0,4).map(row=>'post:'+row.id),...arrivals.map(row=>'cipher:'+row.id)]);
+  for(const [selector,expected] of [['.h29-lead-img',[320,480]]]){
    const img=latest.locator('img'+selector).first();await img.waitFor();
    const props=await img.evaluate(e=>({src:e.getAttribute('src'),srcset:e.getAttribute('srcset'),sizes:e.getAttribute('sizes')}));
    assert.match(props.src,/\/render\/image\/public\//);assert.equal(new URL(props.src).searchParams.get('resize'),'contain');
    for(const n of expected)assert.ok(props.srcset.includes(`width=${n}&`)&&props.srcset.includes(` ${n}w`),`${selector}: ${n} in ${props.srcset}`);
    assert.ok(props.sizes);
   }
+  // Every stored picture in the updates is a sized copy, whatever row it stands in.
+  assert.deepEqual(await latest.locator('img').evaluateAll(all=>all.map(e=>e.getAttribute('src')).filter(src=>/\/storage\/v1\//.test(src)&&!/\/render\/image\/public\//.test(src))),[]);
   await latest.getByRole('button',{name:'פתח עוד'}).click();
   await latest.locator(`[data-home-update-item="post:${rows.at(-1).id}"]`).waitFor();
   const opened=await ids();
   assert.deepEqual(opened.filter(id=>id.startsWith('post:')),rows.map(row=>'post:'+row.id));
-  assert.deepEqual(opened.filter(id=>id.startsWith('cipher:')),arrivals.map(row=>'cipher:'+row.id));
+  assert.deepEqual(opened.filter(id=>id.startsWith('cipher:')),[...arrivals,cipher].map(row=>'cipher:'+row.id));
   for(const arrival of arrivals)assert.equal(await page.locator(`.hl29 a[href="/codes/${arrival.slug}"]`).count(),1,'a cipher is listed once');
   // The stream loads when a reader comes near it; the jump to the updates above passed over it.
   await page.locator('#arrivals').scrollIntoViewIfNeeded();

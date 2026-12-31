@@ -425,10 +425,11 @@ export async function fetchContentSeriesRegisteredMembers2029(seriesKey, { signa
 // The newest members of each FAMILY of one series (ZURIEL 2.12.2026: the flagship map's family rows must show their newest Post, not an empty note because the Post
 // is older than the Home's six-row window). Same admission filter, public boundary, order and projection as the catalog read; one small read per family category
 // (`perFamily` rows each), a family without a category is not read. Never throws: a family that fails to read stays as it was (empty).
-export async function fetchContentSeriesFamilyMembers2029(seriesKey, { signal = null, perFamily = 4, client = null } = {}) {
+// `category` (ZURIEL 29.12.2026): the same one read for one category of the series, in place of its families (the reality map under the updates of the Home).
+export async function fetchContentSeriesFamilyMembers2029(seriesKey, { signal = null, perFamily = 4, client = null, category = null } = {}) {
   const spec = CONTENT_SERIES_2029.find(item => item.key === seriesKey);
   const filter = spec ? contentSeriesAdmissionFilter(spec) : null;
-  const categories = (spec?.families || []).map(family => family.category).filter(Boolean);
+  const categories = category ? [category] : (spec?.families || []).map(family => family.category).filter(Boolean);
   const reader = client || getPublicResearchClient();
   if (!filter || !categories.length || !reader) return [];
   const each = Math.max(1, Math.min(Number(perFamily) || 4, 8));
@@ -442,7 +443,7 @@ export async function fetchContentSeriesFamilyMembers2029(seriesKey, { signal = 
   // the other families' newest) is read on its own, so a family still shows its own newest Post however old it is: the guarantee is unchanged, the usual cost is one request.
   const rows = await read(categories, each * categories.length * 2);
   const has = category => rows.some(row => Array.isArray(row?.categories) && row.categories.includes(category));
-  const missing = categories.filter(category => !has(category));
+  const missing = category ? [] : categories.filter(category => !has(category));
   const extra = await Promise.all(missing.map(category => read([category], each)));
   const seen = new Set(), all = [];
   for (const row of [...rows, ...extra.flat()]) if (!seen.has(row?.id)) { seen.add(row?.id); all.push(row); }

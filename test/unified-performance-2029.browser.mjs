@@ -232,7 +232,7 @@ try {
     if (await page.locator("main .entry337").count()) {
       // The royal Home has no videos strip (the videos are in the reality stream): a visitor who reads it to its end never pays for that read.
       assert.equal(await slot.count(), 0);
-      await page.locator("[data-home-newsletter]").scrollIntoViewIfNeeded();
+      await page.locator(".f29").scrollIntoViewIfNeeded(); // the end of the page: the old sign-up card that stood here is gone
       await page.waitForLoadState("networkidle");
       assert.equal(count(), 0);
       assert.deepEqual(state.modelCalls, []);

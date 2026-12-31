@@ -8,7 +8,7 @@ import { useLiveLocks } from "../../lib/featureState.js";
 import { trackWhatsappJoin } from "../../lib/tracking.js";
 import { PUBLIC_READING_RELEASE, publicReadingLinkState2029, publicReadingPath } from "../../lib/publicReadingRelease2029.js";
 import { BRAND_LOCKUP_NAV_2029 } from "../../lib/brandAssets2029.js";
-import { NewsletterSignup2029 } from "../StayUpdatedCTA.jsx";
+import JoinUpdates2029 from "./JoinUpdates2029.jsx";
 import NavigationIcon from "./NavigationIcon2029.jsx";
 import { hues } from "./RoyalMotion2029.jsx";
 import {
@@ -141,12 +141,15 @@ function FooterDoors({ options }) {
 // The "מימד חמש" row (ZURIEL 29.11.2026, 337), first in the footer, as in the old footer (where it showed on every page but the Home). Its code and its read
 // load only when the reader comes within a screen and a half of the footer; until then its place is kept, so nothing moves.
 // Not on the Home (as in the old footer), the Heichal or the Bible code (ZURIEL 29.11.2026): those are research areas, not reading.
+// In the Hall of Books a link is enough (ZURIEL 29.12.2026): it stands first among the service links, and the row of videos is not there.
+const BOOKS_ROUTE = /^\/books?(?:\/|$)/;
+export const footerDimensionFiveLink = (pathname) => BOOKS_ROUTE.test(String(pathname || ""));
 export function footerDimensionFiveRoute(pathname) {
   let path = String(pathname || "/");
   try { path = decodeURIComponent(path); } catch { /* keep the address as it is */ }
   path = path.replace(/\/+$/, "") || "/";
   if (path === "/" || path === "/2029") return false;
-  return !/^\/(?:2029\/)?(?:code|els|heichal|היכל|findings)(?:\/|$)/.test(path);
+  return !BOOKS_ROUTE.test(path) && !/^\/(?:2029\/)?(?:code|els|heichal|היכל|findings)(?:\/|$)/.test(path);
 }
 const DimensionFiveRow2029 = React.lazy(() => import("./DimensionFiveRow2029.jsx"));
 function DimensionFiveSlot2029() {
@@ -214,15 +217,6 @@ function FooterLink({ item, state }) {
   return <li><Link className="f29-link" to={item.href}>{item.label}</Link>{badge}{building}{mark}<RowArrow /></li>;
 }
 
-// Joining the community group is a real entry point of the system (carried over from the Legacy footer), not a
-// "tracking" feature; the join counter stays an internal measurement and never drives the label.
-function WhatsappJoin({ item }) {
-  return <a className="r29-btn is-quiet f29-join" href={item.href} target="_blank" rel="noopener noreferrer"
-    onClick={() => trackWhatsappJoin("footer")}>
-    <SocialMark item={item} /> עדכונים בוואטסאפ<span className="f29-sr"> — הצטרפות לקבוצה (נפתח בלשונית חדשה)</span>
-  </a>;
-}
-
 export default function Footer2029({ hallAdmitted = false } = {}) {
   const { pathname } = useLocation();
   const { isAdmin } = useAuth();
@@ -230,7 +224,6 @@ export default function Footer2029({ hallAdmitted = false } = {}) {
   const locks = useLiveLocks();
   const options = { isAdmin: isAdmin === true, hallAdmitted, areaClosed: (href) => closedAreaFlag(href, locks) !== null };
   const social = siteLinksForFooterGroup("social");
-  const whatsapp = siteLinkById("whatsapp");
 
   return (
     <footer className="f29" aria-label="תחתית האתר" data-footer-2029="smart">
@@ -249,12 +242,9 @@ export default function Footer2029({ hallAdmitted = false } = {}) {
         <FooterDoors options={options} />
 
         <div className="f29-rule" aria-hidden="true" />
-        {/* One small line, the same on every page (ZURIEL 28.12.2026): WhatsApp and beside it mail, two entries of one shape. It replaces the row that
-            differed on the Home and was hidden in the personal area. The mail form opens here only when it is asked for. */}
+        {/* One button, the same on every page (ZURIEL 29.12.2026, in place of the pair of 28.12.2026): the place, WhatsApp or mail, is chosen after it is pressed. */}
         <section className="f29-updates" aria-label="עדכונים">
-          <NewsletterSignup2029 variant="compact" submitLabel="עדכונים במייל" mark={<NavigationIcon name="mail" size={20} />}>
-            {whatsapp ? <WhatsappJoin item={whatsapp} /> : null}
-          </NewsletterSignup2029>
+          <JoinUpdates2029 surface="footer" />
         </section>
 
         <ul className="f29-social" aria-label="רשתות חברתיות וקהילה">
@@ -269,7 +259,7 @@ export default function Footer2029({ hallAdmitted = false } = {}) {
         </ul>
 
         <ul className="f29-quick" aria-label="קישורי שירות">
-          {QUICK_LINKS.map(([id, label]) => {
+          {(footerDimensionFiveLink(pathname) ? [["dimension-five", "מימד חמש"], ...QUICK_LINKS] : QUICK_LINKS).map(([id, label]) => {
             const item = siteLinkById(id);
             return <li key={id}>{footerLinkState(item, options) === "active" ? <Link to={item.href}>{label}</Link> : <span>{label}</span>}</li>;
           })}

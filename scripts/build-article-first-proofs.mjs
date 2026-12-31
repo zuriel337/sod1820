@@ -20,7 +20,7 @@ let playwright; for (const name of ["playwright", "@playwright/test", "/opt/node
 if (!playwright) throw new Error("article_first_proofs_need_playwright");
 const API = "https://linswmnnkjxvweumprav.supabase.co";
 const ANON = /SUPABASE_ANON\s*=\s*'([^']+)'/.exec(readFileSync(new URL("../src/lib/supabase.js", import.meta.url), "utf8"))[1];
-const FIELDS = "id,wp_id,slug,source,link,title,excerpt,content,image_url,date,modified,tags,categories,author";
+const FIELDS = "id,wp_id,slug,source,link,title,excerpt,content,image_url,date,modified,tags,categories,author,ai_addition";
 
 const { postArticleFirstCandidate2029 } = await import("../src/lib/research/postArticleFirstPolicy2029.js");
 const { postArticleSourceHtmlFromRow2029, postArticleProofKey2029 } = await import("../src/lib/research/postArticlePipeline2029.js");

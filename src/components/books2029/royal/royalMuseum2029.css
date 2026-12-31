@@ -172,7 +172,7 @@
 /* the book itself */
 .arb29-source{width:min(1100px,96vw);max-width:none;height:min(94vh,1300px);max-height:none;margin:auto;padding:0;border:0;border-radius:8px;background:var(--arb-ground);color:var(--arb-ink);font:inherit}
 .arb29-source[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}.arb29-source::backdrop{background:rgb(4 7 30/.72)}
-.arb29-source header{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:center;padding:12px 18px}.arb29-source header>div{display:flex;flex-wrap:wrap;gap:6px}.arb29-source>p{padding:8px 18px 12px;font-size:1rem;color:var(--arb-soft)}
+.arb29-source header{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:center;padding:12px 18px}.arb29-source header>div{display:flex;flex-wrap:wrap;gap:6px}.arb29-source>p{padding:8px 18px 12px;font-size:1rem;color:var(--arb-soft)}.arb29-source h2 small{display:block;font-size:1rem;font-weight:500;color:var(--arb-soft)}
 .arb29-leaf{overflow:auto;background:var(--arb-face);color:var(--arb-ink)}.arb29-leaf>div{width:100%;margin-inline:auto}.arb29-leaf[data-near]>div{width:190%}.arb29-leaf .book-pdf-page29{height:auto;overflow:visible;min-height:60vh;--s29-text:#222}
 
 /* מצפה: the instruments first, the ceremony second */
@@ -205,3 +205,5 @@
 @media(forced-colors:active){.arb29-wave{background:CanvasText;forced-color-adjust:none}.arb29 button[aria-pressed=true]{background:Highlight!important;color:HighlightText!important;forced-color-adjust:none}.arb29-portions i,.arb29-bars i,.arb29-here,.arb29-here::before{forced-color-adjust:none}}
 /* The way back to the station of a journey: one thin line above the title, as wide as its words. */
 .arb29-return a{display:inline-flex;align-items:center;max-width:100%;min-height:44px;color:var(--arb-ink);text-decoration:underline;text-decoration-color:var(--arb-fleck);text-decoration-thickness:2px;text-underline-offset:7px}
+
+.arb29-source .book-pdf-page29-status{color:var(--arb-ink,inherit)}
