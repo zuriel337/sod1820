@@ -12,6 +12,14 @@
 .hs337 h2::after{content:"";flex:1;block-size:1px;background:linear-gradient(to left,color-mix(in srgb,var(--hs-gold) 45%,transparent),transparent)}
 .hs337 .hs337-said{min-block-size:44px;margin:0 0 12px;font-size:17px;line-height:44px;color:var(--hs-ink)}
 .hs337 .hs337-said b{margin-inline-end:3px;font-size:34px;line-height:1;font-weight:650;vertical-align:-3px;color:var(--hs-gold)}
+/* What is new, and beside it the way back to the last place: one line where there is room, two short ones on a phone. */
+.hs337-top{display:flex;flex-wrap:wrap;align-items:center;column-gap:28px;margin:0 0 12px}
+.hs337 .hs337-top>.hs337-said{margin:0}
+.hs337-resume{display:inline-flex;align-items:center;gap:10px;box-sizing:border-box;min-inline-size:0;max-inline-size:100%;min-block-size:44px;padding:0;text-decoration:none;color:var(--hs-ink)}
+.hs337-resume span{flex:none;font-size:15px;font-weight:600;color:var(--hs-gold);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px}
+.hs337-resume strong{min-inline-size:3ch;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:16px;line-height:1.5;font-weight:550}
+.hs337-resume small{flex:none;font-size:13px;color:var(--hs-soft)}
+@media (hover:hover){.hs337-resume:hover strong{color:var(--hs-gold)}}
 .hs337-path{position:relative;margin-inline-start:4px;flex:1;display:flex;flex-direction:column;padding-inline-start:34px}
 .hs337-path::before{content:"";position:absolute;inset-inline-start:10px;inset-block:12px 10px;inline-size:2px;border-radius:2px;background:linear-gradient(var(--hs-gold),color-mix(in srgb,var(--hs-gold) 24%,transparent));box-shadow:0 0 12px color-mix(in srgb,var(--hs-gold) 45%,transparent);transform-origin:top}
 .hs337-path ul{list-style:none;margin:0;padding:0}
@@ -23,7 +31,7 @@
 .hs337-path li li::before{opacity:.5;scale:.7}
 .hs337-path :is(a,button){display:grid;gap:2px;box-sizing:border-box;inline-size:100%;min-block-size:52px;align-content:center;margin:0;padding:4px 0;border:0;background:none;box-shadow:none;text-align:start;text-decoration:none;font:inherit;color:inherit;cursor:pointer}
 .hs337-path strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;font-size:16px;line-height:1.4;font-weight:500;color:var(--hs-ink)}
-.hs337-path strong b{font-size:19px;font-weight:650;color:var(--hs-gold)}
+.hs337-path strong b{font-size:19px;font-weight:700;color:color-mix(in oklab,var(--hs-gold) 88%,var(--hs-ink))}
 .hs337-path small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;line-height:1.45;color:var(--hs-soft)}
 .hs337-path .hs337-lead{min-block-size:138px;margin-block-end:6px}
 .hs337-path .hs337-lead a{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:18px;padding:0 0 10px;min-block-size:138px}
@@ -78,3 +86,14 @@
 @keyframes hs337-draw{from{transform:scaleY(0)}}
 @keyframes hs337-light{from{opacity:0;scale:.2}}
 @media (forced-colors:active){.hs337-path::before,.hs337-path :is(li,.hs337-lead,.hs337-end)::before{background:CanvasText;forced-color-adjust:none}}
+
+/* A wide room: the newest Post and the newest unit on one thread, everything else beside them on a second one. */
+@media (min-width:1100px){
+ .hs337{--hs-high:780px}
+ .hs337-path[data-front]{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);column-gap:64px;align-items:start}
+ .hs337-path[data-front]>.hs337-more{position:relative;padding-inline-start:34px}
+ .hs337-path[data-front]>.hs337-more::before{content:"";position:absolute;inset-inline-start:10px;inset-block:12px 10px;inline-size:2px;border-radius:2px;background:linear-gradient(var(--hs-gold),color-mix(in srgb,var(--hs-gold) 24%,transparent))}
+ .hs337-more>h3:first-child{margin-block-start:0}
+ .hs337-path .hs337-end{margin-block-start:14px}
+ .hs337 .hf337 .hf-post .hs337-pic{inline-size:236px;block-size:200px}
+}

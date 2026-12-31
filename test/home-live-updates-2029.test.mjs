@@ -32,7 +32,7 @@ await build({ stdin: { contents: `
   loader: { ".css": "empty", ".js": "jsx" }, define: { "import.meta.env": "{}" },
   plugins: [{ name: "router-link-stub", setup(b) {
     b.onResolve({ filter: /^react-router-dom$/ }, () => ({ path: "link", namespace: "stub" }));
-    b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: "import React from 'react'; export const Link = ({to, ...props}) => React.createElement('a', {...props, href:to});", loader: "js", resolveDir: process.cwd() }));
+    b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: "import React from 'react'; export const Link = ({to, ...props}) => React.createElement('a', {...props, href:to}); export const useLocation = () => ({ pathname: '/', search: '', hash: '' });", loader: "js", resolveDir: process.cwd() }));
   } }] });
 const { HomeOpening, HomeEntryBand, Latest, LeadUpdate, HomeLatestFront2029, SystemFeedContext2029, BuildingSignupNote2029, postLatestModels2029, homeFrontRows } = await import(pathToFileURL(outfile));
 after(async () => { await rm(outfile, { force: true }); });

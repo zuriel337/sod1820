@@ -6,7 +6,8 @@
   "rename-first": "cannot be named before the job names are made unique",
   "never-required-live-state": "depends on live state; a decision for ZURIEL",
   "aggregator-candidate": "path-filtered, and guards something that matters; becomes enforceable only with the aggregator or complement-workflow change described in required-checks.md section 4",
-  "advisory-path-filtered": "path-filtered; stays advisory"
+  "advisory-path-filtered": "path-filtered; stays advisory",
+  "part-of-required": "one part of a split required check: the required name fails when it does not pass, so it is not named in the ruleset"
  },
  "checks": [
   {
@@ -418,9 +419,9 @@
    }
   },
   {
-   "check": "auth-browser-acceptance-2029",
+   "check": "auth-browser-sign-in-2029",
    "workflow_file": "live-contracts-2029.yml",
-   "job_id": "auth-browser-acceptance-2029",
+   "job_id": "auth-browser-sign-in-2029",
    "pr_trigger": "always",
    "pr_branches": [
     "main"
@@ -433,8 +434,68 @@
    "cost_class": "browser",
    "duplicate_name": false,
    "proposal": {
+    "tier": "part-of-required",
+    "reason": "sign-in, storage and the entry; judged by auth-browser-acceptance-2029"
+   }
+  },
+  {
+   "check": "auth-browser-reading-2029",
+   "workflow_file": "live-contracts-2029.yml",
+   "job_id": "auth-browser-reading-2029",
+   "pr_trigger": "always",
+   "pr_branches": [
+    "main"
+   ],
+   "also_on": [
+    "schedule",
+    "workflow_dispatch"
+   ],
+   "timeout_minutes": 15,
+   "cost_class": "browser",
+   "duplicate_name": false,
+   "proposal": {
+    "tier": "part-of-required",
+    "reason": "readable content first, Community continuity, action identities and search; judged by auth-browser-acceptance-2029"
+   }
+  },
+  {
+   "check": "auth-browser-community-2029",
+   "workflow_file": "live-contracts-2029.yml",
+   "job_id": "auth-browser-community-2029",
+   "pr_trigger": "always",
+   "pr_branches": [
+    "main"
+   ],
+   "also_on": [
+    "schedule",
+    "workflow_dispatch"
+   ],
+   "timeout_minutes": 15,
+   "cost_class": "browser",
+   "duplicate_name": false,
+   "proposal": {
+    "tier": "part-of-required",
+    "reason": "Community, Posts, control page, media and public content; judged by auth-browser-acceptance-2029"
+   }
+  },
+  {
+   "check": "auth-browser-acceptance-2029",
+   "workflow_file": "live-contracts-2029.yml",
+   "job_id": "auth-browser-acceptance-2029",
+   "pr_trigger": "always",
+   "pr_branches": [
+    "main"
+   ],
+   "also_on": [
+    "schedule",
+    "workflow_dispatch"
+   ],
+   "timeout_minutes": 5,
+   "cost_class": "light",
+   "duplicate_name": false,
+   "proposal": {
     "tier": "required-now",
-    "reason": "always runs on every pull request to main; real-browser gate"
+    "reason": "always runs on every pull request to main; the verdict on its three real-browser parts"
    }
   },
   {
@@ -677,6 +738,12 @@
    "base_commit": "96b6e358eb853ba1e7f2617ea68746c0f9c8642d",
    "scope": "els-core-compatibility-gate.yml",
    "change": "ZURIEL 1.12.2026 (speed): add the els-scope child (full/frame/core) and the els-browser-frame child (shared-frame scenarios only); timeouts on every ELS job; path filter adds the engine's build input/output and ELS modules and drops entries that start the gate without anything it runs. Existing required-now proposals and repository ruleset unchanged."
+  },
+  {
+   "date": "2026-12-29",
+   "base_commit": "9677c617507007ee484fae2e93dd87f4c5136f4e",
+   "scope": "live-contracts-2029.yml",
+   "change": "Split auth-browser-acceptance-2029 into three parallel parts with the same steps and the same 15-minute limit each; the required name stays and is the verdict on all three. Repository ruleset unchanged."
   }
  ]
 }

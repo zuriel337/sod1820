@@ -1,0 +1,11 @@
+/* A book on its shelf (BookOnShelf.jsx): the binding is bookCover.css; here is the edge of the shelf under it and the answer to a hand. */
+.src-book{--art-shelf-gold:#f6c95f;--art-shelf-shine:#fff6;--art-shelf-glow:#ffb83dc2;--art-shelf-gilt:#f3b52f;--art-shelf-wood:#5b3413;--art-shelf-dark:#0009;--art-shelf-dim:#0005}.src-book>:is(a,button){display:grid;width:100%;color:var(--arb-ink);text-decoration:none}
+.arb29 .src-book>button{padding:0;border:0;background:none;text-align:center;font:inherit}
+.src-book[data-open] .src-cover{box-shadow:0 0 0 3px var(--art-shelf-gold),0 0 38px 2px var(--art-shelf-glow),0 16px 20px -10px var(--art-shelf-dark)}
+/* The edge of the shelf: gold under a book that is open; in the managing view, gold as far as the preparation has come. */
+.src-say{position:relative;padding:17px 4px 10px;text-align:center;font-weight:700;font-size:1.02rem;line-height:1.35;min-height:54px}
+.src-say::before{content:"";position:absolute;inset:0 0 auto;height:11px;border-radius:2px;background:linear-gradient(var(--art-shelf-shine),transparent 40%,var(--art-shelf-dim)),linear-gradient(to left,var(--art-shelf-gilt) calc(var(--done)*100%),var(--art-shelf-wood) 0);box-shadow:0 5px 9px -3px var(--art-shelf-dark)}
+.src-book>:is(a,button):focus-visible{outline:3px solid var(--arb-focus);outline-offset:3px;border-radius:6px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.src-cover{transition:transform .25s ease-out}.src-book>:is(a,button):hover .src-cover{transform:translateY(-8px)}}
+@media(hover:hover){.src-book>:is(a,button):hover .src-say{color:var(--arb-ink);text-decoration:underline;text-underline-offset:5px}}
+@media(max-width:560px){.src-say{min-height:0}}

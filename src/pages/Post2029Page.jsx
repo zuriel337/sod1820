@@ -61,6 +61,7 @@ import { postReadingClassName } from "./postReadingStyles2029.js";
 
 import AdSlot from "../components/AdSlot.jsx";
 import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
+import { returnDecision } from "../lib/historyEntryMemory2029.js";
 const normalize = (value) => String(value || "")
   .replace(/[״"']/g, "")
   .replace(/\s+/g, " ")
@@ -143,6 +144,8 @@ const PostActionBar2029 = React.lazy(() => import("../components/experience2029/
 const PostFollowDialog2029 = React.lazy(() => import("../components/experience2029/PostFollowDialog2029.jsx"));
 const PostConnections2029 = toolOnOpen2029(() => import("../components/experience2029/PostConnections2029.jsx"));
 const PostContinue2029 = toolOnApproach2029(() => import("../components/experience2029/PostContinue2029.jsx"), "");
+// The passage from a Post of "מימד חמש" to its gate: the flag film and the five rooms (ZURIEL 29.12.2026).
+const DimensionFiveDoor = toolOnApproach2029(() => import("../components/experience2029/DimensionFiveEntrance.jsx").then(module => ({ default: module.DimensionFiveGate })), "");
 const PostFollowInvite2029 = toolOnApproach2029(() => import("../components/experience2029/PostFollowInvite2029.jsx"), "");
 // "עדכונים אחרונים" at the very end of the Post, as on the old site (ZURIEL 29.11.2026): the frame's shared feed, loaded on approach with
 // the "עכשיו" window it is a view of (one chunk with the row the Home shares; no new chunk in the entry's map).
@@ -216,11 +219,11 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
   const videoPosters = documentPosters || (loadedPosters.postId === state.projection?.post?.id ? loadedPosters.posters : null);
   const passiveSourceHtml = useMemo(() => {
     // The one article pipeline, shared with the first document (postArticlePipeline2029.js).
-    const html = postArticleSourceHtml2029(state.projection?.post?.content || "", { postId: state.projection?.post?.id, voice: postVoice, annotate: protoOn, cover: state.projection?.post?.image_url || "", facts: imageFacts, videoPosters });
+    const html = postArticleSourceHtml2029(state.projection?.post?.content || "", { postId: state.projection?.post?.id, voice: postVoice, annotate: protoOn, cover: state.projection?.post?.image_url || "", facts: imageFacts, videoPosters, systemAddition: state.projection?.post?.ai_addition });
     const arranged = mapReadingLayout ? (readingPostId === mapLeadId ? electionsUnitTimelineHtml2029(html) : bennettUnitTimelineHtml2029(html)) : html;
     // Live content units (ZURIEL 3.12.2026): the shared presentation of the reality-map series only; every other Post keeps its own reading.
     return protoOn && realityMap.active ? realityMapLiveUnitsHtml2029(arranged) : arranged;
-  }, [mapReadingLayout, realityMap.active, readingPostId, state.projection?.post?.content, state.projection?.post?.id, state.projection?.post?.image_url, postVoice, protoOn, imageFacts, videoPosters]);
+  }, [mapReadingLayout, realityMap.active, readingPostId, state.projection?.post?.content, state.projection?.post?.id, state.projection?.post?.image_url, state.projection?.post?.ai_addition, postVoice, protoOn, imageFacts, videoPosters]);
 
   // שער המלכות: the video a Post opens with stands in the gate of its opening, over the cover as its poster; the article below continues without it.
   const opening = useMemo(() => postReadingCoverItem(state.projection?.post) && !mapReadingLayout ? takeLeadVideo2029(passiveSourceHtml) : { lead: "", body: passiveSourceHtml },
@@ -771,8 +774,10 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
     const riverDialog = /^#river16(?:-(10|[0-9]))?$/.test(location.hash);
     const riverReturn = riverDialogRef.current && !location.hash;
     riverDialogRef.current = riverDialog;
-    const requested = selectedSource || unitLanding || riverDialog || riverReturn ? null : resolvePostReadingRegion(state.projection, entryRef.current?.context, location.hash);
-    if(selectedSource||unitLanding||riverDialog||riverReturn)restoredRegionRef.current=null;
+    // A reader who left through the gate of "מימד חמש" comes back to the line they left (historyEntryMemory2029.js), not to the start of the article.
+    const lineReturn = !location.hash && returnDecision().returning;
+    const requested = selectedSource || unitLanding || riverDialog || riverReturn || lineReturn ? null : resolvePostReadingRegion(state.projection, entryRef.current?.context, location.hash);
+    if(selectedSource||unitLanding||riverDialog||riverReturn||lineReturn)restoredRegionRef.current=null;
     const restored = mapped.find(({ region }) => region.id === requested);
     let frame = null;
     // Late source images/fonts can move an already-restored heading. Keep that
@@ -1788,6 +1793,8 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
 
 
     </div>
+
+    {commentPostId != null && (post.categories || []).includes("מימד חמש") && !projection.draft && !projection.privateStage && !projection.previewSnapshot ? <div className="sod29-post-dimension-five"><DimensionFiveDoor place="post" /></div> : null}
 
     {calculationNotice ? (calculationFeedbackHost
       ? createPortal(<><p role="status">{calculationNotice}</p>{explorationOccurrence ? <div className="sod29-post-engine-exploration">

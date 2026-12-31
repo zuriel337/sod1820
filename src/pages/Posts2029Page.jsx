@@ -24,6 +24,7 @@ import "./posts2029.css";
 import AdSlot from "../components/AdSlot.jsx";
 import { publicCreditName } from "../lib/publicIdentity.js";
 import WaitingLine from "../components/WaitingLine.jsx";
+const DimensionFiveEntrance = React.lazy(() => import("../components/experience2029/DimensionFiveEntrance.jsx"));
 // The actual messages participate in intrinsic sizing. Only the active message
 // is exposed/focusable; no fixed height, clipped copy or withheld Post content.
 function SeriesReadingNotice2029({ pending, failed, pendingText, failureText, readyText, retryLabel, onRetry }) {
@@ -539,6 +540,9 @@ function PostsCatalogPage2029({ taxonomyScope = null, onSearchParams = null, ver
           </div>
         </div>
       </header>
+
+      {scope.kind === "series" && scope.key === "dimension-five" && page === 1 && !search ? <div className="sod29-dimension-five-place">
+        <React.Suspense fallback={null}><DimensionFiveEntrance /></React.Suspense></div> : null}
 
       {lectureCatalog && page === 1 && !search ? <LectureFacetedCatalogue2029 scope={scope} onFilterChange={setLectureFiltering} /> : null}
 

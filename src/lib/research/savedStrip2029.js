@@ -1,15 +1,16 @@
 // The rows of the saved strip: pinned first, then the newest saved, one row for one identity. Pure projection, no store.
 import { entityIdentity } from "./researchSyncState.js";
+import { sameItem } from "./itemIdentity2029.js";
 
 const samePage = (href, here) => { const cut = value => { try { return decodeURIComponent(String(value || "").split("#")[0]); } catch { return String(value || "").split("#")[0]; } }; return Boolean(href) && cut(href) === cut(here); };
 
 export function recentKept(research, { limit = 4, currentHref = "" } = {}) {
   const pinned = Array.isArray(research?.pinned) ? research.pinned : [], saved = Array.isArray(research?.saved) ? research.saved : [];
-  const seen = new Set(), rows = [];
+  const rows = [];
   const add = (entity, isPinned) => {
-    const id = entityIdentity(entity);
-    if (!id || seen.has(id) || entity.type === "raziel_session") return;
-    seen.add(id);
+    let id = entityIdentity(entity);
+    if (!id || entity.type === "raziel_session" || rows.some(row => sameItem(row.entity, entity))) return;
+    if (rows.some(row => row.id === id)) id += entity.metadata?.method;   // one expression, two methods: two rows, two keys
     const value = Number(entity.metadata?.value ?? (entity.type === "number" ? entity.ref : NaN));
     const title = String(entity.title || entity.metadata?.expression || entity.ref || "").trim();
     rows.push({ id, entity, pinned: isPinned, title: title || "פריט שמור", current: samePage(entity.link, currentHref),

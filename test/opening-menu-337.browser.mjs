@@ -37,7 +37,9 @@ const button = '.sod29-opening-actions > details > summary', early = 'aside', dr
 async function openEarly(page) { await page.locator(button).waitFor(); await page.locator('.sod29-opening-actions .ff-menu').waitFor({ state: 'attached' }); await page.locator(button).click(); await page.locator(drawer).waitFor(); }
 async function openLive(page, width = 390) {
   await page.locator('#root .sod29-root').first().waitFor(); await page.waitForFunction(() => !document.documentElement.hasAttribute('data-room-opening')); await page.waitForTimeout(700);
-  await page.locator(width > 980 ? '#root .sod29-logo-toggle' : '#root .sod29-mobile-menu-trigger').click(); await page.locator(width > 980 ? '#root .sod29-sidebar .rs-branch' : `${live} .rs-branch`).first().waitFor(); await page.waitForTimeout(500);
+  await page.locator(width > 980 ? '#root .sod29-logo-toggle' : '#root .sod29-mobile-menu-trigger').click(); await page.locator(width > 980 ? '#root .sod29-sidebar .rs-branch' : `${live} .rs-branch`).first().waitFor();
+  // The Hall's own branches load by themselves: the menu is whole once the sentence that holds their place is gone.
+  await page.locator('#root .rs-children > span', { hasText: 'פותח שערים' }).waitFor({ state: 'detached' }); await page.waitForTimeout(500);
 }
 // What a reader sees in a menu: every control and heading with its words, address, state, place and look.
 const seen = (page, where) => page.evaluate(selector => {
@@ -92,7 +94,7 @@ test('a menu that is open when the application arrives stays open, with its bran
 test('before the application: links open, the menu closes like the live one, and a waiting press is answered', { timeout: 60000 }, async () => {
   const faults = [], run = (name, work) => async () => { try { await work(); } catch (error) { faults.push(`${name}: ${error.message.slice(0, 700)}`); } };
   await all([
-    run('link, direct and after a refresh', async () => { const { page, done } = await visit('/stats'); await page.reload({ waitUntil: 'commit' }); await openEarly(page); await page.locator('.ff-menu .rs-node[data-room=community] .rs-branch').click(); await page.locator('.ff-menu a', { hasText: 'הכתבים' }).click(); await page.waitForURL('**/community/researchers'); await done(); }),
+    run('link, direct and after a refresh', async () => { const { page, done } = await visit('/stats'); await page.locator(button).waitFor(); await page.reload({ waitUntil: 'commit' }); await openEarly(page); await page.locator('.ff-menu .rs-node[data-room=community] .rs-branch').click(); await page.locator('.ff-menu a', { hasText: 'הכתבים' }).click(); await page.waitForURL('**/community/researchers'); await done(); }),
     run('close', async () => { const { page, done } = await visit('/'), menu = page.locator(drawer);
       assert.equal(await page.locator(button).getAttribute('aria-label'), 'פתח ניווט'); await openEarly(page); assert.equal(await page.locator(button).getAttribute('aria-label'), 'סגור ניווט');
       assert.equal(await page.evaluate(() => document.querySelector('.ff-menu').shadowRoot.activeElement.getAttribute('aria-label')), 'סגור ניווט'); await page.keyboard.press('Shift+Tab');

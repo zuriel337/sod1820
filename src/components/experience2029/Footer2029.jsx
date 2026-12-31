@@ -141,12 +141,15 @@ function FooterDoors({ options }) {
 // The "מימד חמש" row (ZURIEL 29.11.2026, 337), first in the footer, as in the old footer (where it showed on every page but the Home). Its code and its read
 // load only when the reader comes within a screen and a half of the footer; until then its place is kept, so nothing moves.
 // Not on the Home (as in the old footer), the Heichal or the Bible code (ZURIEL 29.11.2026): those are research areas, not reading.
+// In the Hall of Books a link is enough (ZURIEL 29.12.2026): it stands first among the service links, and the row of videos is not there.
+const BOOKS_ROUTE = /^\/books?(?:\/|$)/;
+export const footerDimensionFiveLink = (pathname) => BOOKS_ROUTE.test(String(pathname || ""));
 export function footerDimensionFiveRoute(pathname) {
   let path = String(pathname || "/");
   try { path = decodeURIComponent(path); } catch { /* keep the address as it is */ }
   path = path.replace(/\/+$/, "") || "/";
   if (path === "/" || path === "/2029") return false;
-  return !/^\/(?:2029\/)?(?:code|els|heichal|היכל|findings)(?:\/|$)/.test(path);
+  return !BOOKS_ROUTE.test(path) && !/^\/(?:2029\/)?(?:code|els|heichal|היכל|findings)(?:\/|$)/.test(path);
 }
 const DimensionFiveRow2029 = React.lazy(() => import("./DimensionFiveRow2029.jsx"));
 function DimensionFiveSlot2029() {
@@ -256,7 +259,7 @@ export default function Footer2029({ hallAdmitted = false } = {}) {
         </ul>
 
         <ul className="f29-quick" aria-label="קישורי שירות">
-          {QUICK_LINKS.map(([id, label]) => {
+          {(footerDimensionFiveLink(pathname) ? [["dimension-five", "מימד חמש"], ...QUICK_LINKS] : QUICK_LINKS).map(([id, label]) => {
             const item = siteLinkById(id);
             return <li key={id}>{footerLinkState(item, options) === "active" ? <Link to={item.href}>{label}</Link> : <span>{label}</span>}</li>;
           })}
