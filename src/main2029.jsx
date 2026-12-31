@@ -12,11 +12,11 @@ if (import.meta.env.VITE_INTEGRATED_PREVIEW === "true") {
     .then(({ mountPreviewVisualReview2029 }) => mountPreviewVisualReview2029());
 }
 
-// A community calculator link can carry what was typed: it moves into this history entry before anything else reads the address.
-if (/^\/community\/calculator\/?$/.test(window.location.pathname) && window.location.search) {
-  const { pathname, search, hash } = window.location;
-  const kept = new URLSearchParams([...new URLSearchParams(search)].filter(([key]) => /^(?:utm_\w+|fbclid|gclid|source)$/.test(key))).toString();
-  window.history.replaceState({ ...window.history.state, communityLink: search }, "", pathname + (kept ? "?" + kept : "") + hash);
+// What was typed leaves a community calculator link for this history entry, before anything reads the address.
+const { pathname: at, search: typed, hash } = location;
+if (typed && /^\/community\/calculator\/?$/.test(at)) {
+  const kept = typed.slice(1).split("&").filter(part => /^(utm_|fbclid|gclid|source)/.test(part)).join("&");
+  history.replaceState({ ...history.state, communityLink: typed }, "", at + (kept && "?" + kept) + hash);
 }
 
 initRuntimeErrorCapture();
