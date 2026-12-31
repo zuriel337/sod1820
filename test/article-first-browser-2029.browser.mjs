@@ -376,11 +376,13 @@ test("[phone] the video pressed before the application runs plays at once, and t
       return { playing: gate.dataset.playing, src: player.getAttribute("src"), inert: Boolean(player.closest("[inert]")), same: window.__player === player, players: document.querySelectorAll(".sod29-gate-player iframe").length, box: [Math.round(box.width), Math.round(box.height)] }; });
     const first = await seen();
     assert.deepEqual({ ...first, box: null }, { playing: "true", src: "https://www.youtube.com/embed/lS5G_ILn6Pk?autoplay=1", inert: false, same: true, players: 1, box: null });
+    for (let tries = 0; tries < 200 && !asked.length; tries += 1) await sleep(25); // the browser sends the request a moment after the press
     assert.equal(asked.length, 1, "asked for once");
     release();
     const result = await adopted(page); assert.equal(result.result, "adopted", JSON.stringify(result));
     await sleep(600);
     assert.deepEqual(await seen(), first, "the same player in the page's gate, with the video's own shape");
+    assert.equal(asked.length, 1, "and not again when the page takes the player over");
     assert.deepEqual(errors, []);
   });
 });
