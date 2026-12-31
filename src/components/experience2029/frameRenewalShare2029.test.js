@@ -85,6 +85,45 @@ test("approved explicit forms wait for persistence and never claim success after
   }
 });
 
+test("a failed contact send says what happened, keeps the text and offers another try on the one send button", async () => {
+  for (const kind of ["idea", "contact"]) {
+    const sends = []; let mode = "fail", release;
+    const h = await componentFixture("../ContactGateway.jsx", ["ContactForm"], { sendContactMessage: async payload => {
+      sends.push(payload);
+      if (mode === "wait") await new Promise(resolve => { release = resolve; });
+      if (mode === "fail") throw Error("synthetic unavailable");
+    } });
+    const props = { kind, initialText: "synthetic", pathname: "/contact", contactContext: {}, user: { email: "reader@example.invalid" } };
+    const view = () => h.render(h.ContactForm, props);
+    const send = tree => elements(tree).find(node => node.type === "button" && node.props.type === "submit");
+    const failed = tree => elements(tree).some(node => "data-contact-failed" in node.props);
+    const field = tree => elements(tree).find(node => node.type === "textarea");
+    const event = { preventDefault() {} };
+    assert.equal(failed(view()), false); assert.equal(text(send(view())), "שליחה");
+    await view().props.onSubmit(event);
+    let tree = view();
+    const alert = elements(tree).find(node => node.props.role === "alert");
+    assert.match(text(alert), /לא הצלחנו לשלוח/); assert.match(text(alert), /לא התקבל אישור/); assert.match(text(alert), /נשאר בטופס/);
+    assert.equal(field(tree).props.value, "synthetic");
+    assert.equal(text(send(tree)), "ניסיון נוסף"); assert.equal(send(tree).props.disabled, false); assert.equal(sends.length, 1, "never resent on its own");
+    mode = "wait";
+    const pending = tree.props.onSubmit(event);
+    tree = view();
+    assert.equal(send(tree).props.disabled, true);
+    await tree.props.onSubmit(event);
+    assert.equal(sends.length, 2, "a second press while sending does nothing");
+    release(); await pending;
+    assert.deepEqual(sends[1], sends[0]);
+    assert.match(text(view()), /קיבלנו, תודה/);
+  }
+  const h = await componentFixture("../ContactGateway.jsx", ["ContactForm"], { sendContactMessage: async () => { throw Error("must not send"); } });
+  const props = { kind: "contact", initialText: "", pathname: "/contact", contactContext: {}, user: null };
+  await h.render(h.ContactForm, props).props.onSubmit({ preventDefault() {} });
+  const tree = h.render(h.ContactForm, props);
+  assert.match(text(tree), /כתבו לנו כמה מילים/);
+  assert.equal(elements(tree).some(node => "data-contact-failed" in node.props), false, "a missing field is not a failed send");
+});
+
 test("ordinary contact and issue forms retain their existing emitters and optional source metadata", async () => {
   for (const withSource of [false, true]) {
     const sourceHref = withSource ? "https://preview.example/post/current?page=2&token=SECRET#SECRET" : null;
