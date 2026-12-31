@@ -161,7 +161,7 @@ test("presentation is opt-in; public mount guards existing wall, telemetry and A
   assert.match(adapter, /initialState=\{arrival\.state\} passive actionsLocked=\{actionsLocked\}/);
   assert.match(adapter, /<Sod2029Shell surface="community"/);
   assert.match(adapter, /key=\{location\.key\}/);
-  assert.match(adapter, /communityCalculatorKeep\(window, back, form, arrival\.fromLink, address\)/);
+  assert.match(adapter, /if \(arrival\.owner !== undefined\) communityCalculatorKeep\(window, back, form, arrival\.fromLink, address, arrival\.owner\)/);
   assert.doesNotMatch(adapter, /calculateGematriaEnvelope|\bMETHODS\b|fetch\(|getAiAnalysis|addWallWord|track\(/);
 });
 
@@ -186,4 +186,19 @@ test("the address and the way back carry none of the form; the device restores a
   assert.equal(again.search, "");
   // a plain visit starts empty
   assert.equal(communityCalculatorArrival({ search: "" }, { idx: 6 }, win.sessionStorage).state.name1, "");
+});
+
+test("a kept form answers to who typed it: an account's to that account only, a guest's also after signing in", () => {
+  const keptBy = owner => {
+    const win = device();
+    communityCalculatorKeep(win, "abcdef123456", parseCommunityCalculatorState("?w=%D7%90%D7%95%D7%A8"), false, "/community/calculator", owner);
+    return viewer => ["history", "key"].map(path => communityCalculatorArrival(path === "history" ? { search: "" } : { search: "?back=abcdef123456" },
+      path === "history" ? win.history.state : {}, win.sessionStorage, viewer).state.name1);
+  };
+  const member = keptBy("account-a"), guest = keptBy("");
+  assert.deepEqual(member("account-a"), ["אור", "אור"]);
+  for (const viewer of ["", "account-b", undefined]) assert.deepEqual(member(viewer), ["", ""], String(viewer));
+  for (const viewer of ["", "account-b", undefined]) assert.deepEqual(guest(viewer), ["אור", "אור"], String(viewer));
+  const refused = { getItem: () => { throw new Error("SecurityError"); } };
+  assert.equal(communityCalculatorArrival({ search: "?back=abcdef123456" }, null, refused, "").state.name1, "");
 });

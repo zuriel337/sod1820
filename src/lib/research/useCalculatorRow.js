@@ -31,7 +31,8 @@ export function useCalculatorRow(seed = "") {
   const requestRef = useRef(0);
   const userEdit = useRef(false);
   const recordCompute = useRef(null);
-  const [field] = useState(draftPrivacy);
+  // A word the row is given (the address after a reload, a return, the first of two) was not typed into it: it and its edits stay private until a new word.
+  const [field] = useState(() => draftPrivacy(seed));
   const changeDraft = (value) => {
     if (!userEdit.current) recordSiteActivity("typing", { section: "calculator_advanced" });
     userEdit.current = true;

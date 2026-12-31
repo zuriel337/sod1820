@@ -183,11 +183,13 @@ function CalculatorExperience({ model, arrival, location }) {
 
   useLayoutEffect(() => {
     const form = signature === arrivalState.current ? { ...initialState, ...state, resultRaw: initialState.resultRaw } : state;
-    communityCalculatorKeep(window, back, form, arrival.fromLink, address);
+    // Nothing is written before the account is known: a form must not be kept under the wrong owner, nor a kept one be overwritten.
+    if (arrival.owner !== undefined) communityCalculatorKeep(window, back, form, arrival.fromLink, address, arrival.owner);
   }, [signature]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // A shared link carries names only when the person asks for it here; any edit withdraws it.
   const [namesFor, setNamesFor] = useState("");
+  if (namesFor && namesFor !== signature) setNamesFor("");
   const withNames = namesFor === signature;
   const shareHref = withNames ? communityCalculatorHref({ pathname: COMMUNITY_CALCULATOR_PATH, search: arrival.search, hash }, state, selected?.value) : address;
 
@@ -197,7 +199,8 @@ function CalculatorExperience({ model, arrival, location }) {
   // Typing is its own metric: one per editing burst (like Calculator2029Page), never per keystroke;
   // the burst ends when the expression settles into a compute.
   const typingBurst = useRef(false);
-  const [[field1, field2]] = useState(() => [draftPrivacy(), draftPrivacy()]);
+  // A name brought back by the return was typed under a choice this page no longer knows: it and its edits stay out until a new start.
+  const [[field1, field2]] = useState(() => [initialState.name1, initialState.name2].map(name => draftPrivacy(arrival.restored ? name : "")));
   useEffect(() => {
     if (state.name1 === arrivalNames.current[0] && state.name2 === arrivalNames.current[1]) return;
     if (!typingBurst.current) { typingBurst.current = true; recordCommunity("typing"); }
@@ -370,9 +373,11 @@ function CalculatorExperience({ model, arrival, location }) {
 
 export default function CommunityCalculator2029Page() {
   const location = useLocation();
-  const arrival = useMemo(() => communityCalculatorArrival(location, window.history.state, window.sessionStorage), [location.key, location.search]); // eslint-disable-line react-hooks/exhaustive-deps
   // One switch for the page: the short analysis and saving open together.
-  const auth = useAuth(), actionsLocked = ["calculator.assist", "calculator.save"].some(id => !actionAccess2029(id, auth).allowed);
+  const auth = useAuth(), owner = auth.loading ? undefined : auth.user?.id || "";
+  // The device's store is reached inside the adapter's try, so a browser that refuses it still opens the page.
+  const arrival = useMemo(() => communityCalculatorArrival(location, window.history.state, { getItem: key => window.sessionStorage.getItem(key) }, owner), [location.key, location.search, owner]); // eslint-disable-line react-hooks/exhaustive-deps
+  const actionsLocked = ["calculator.assist", "calculator.save"].some(id => !actionAccess2029(id, auth).allowed);
   return <Sod2029Shell surface="community" symbol={<NavigationIcon2029 name="letters" />} title="מחשבון הקהילה" introVariant="none">
     <CommunityCalculatorPage key={location.key} initialState={arrival.state} passive actionsLocked={actionsLocked} initialShowAll
       renderCalculator={model => <CalculatorExperience model={model} arrival={arrival} location={location} />}
