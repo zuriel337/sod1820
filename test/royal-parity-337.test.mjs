@@ -106,16 +106,21 @@ test("every address of the router belongs to a page family with a probe", () => 
 // The acceptance matrix of the whole palace (ZURIEL 337, 30.12.2026): rooms x domains, every ability, and the tests that prove them.
 const palace = await import("../scripts/lib/palaceMatrix2029.mjs");
 const matrixNow = () => JSON.parse(fs.readFileSync(palace.MATRIX_FILE, "utf8"));
+// Until main holds a matrix, what may not be given up is read from the matrix that was measured. A shallow copy, as in CI, does not have that commit,
+// so it is brought here; with neither of the two the comparison would pass on nothing, and that is a failure in CI.
+const measuredOn = JSON.parse(fs.readFileSync((await import("../scripts/lib/matrixResults2029.mjs")).RESULTS_FILE, "utf8")).head;
+if (!has(measuredOn)) try { git("fetch", "--no-tags", "--depth=1", "origin", measuredOn); } catch { /* said below */ }
+const compared = async () => { const sources = await palace.matrixSources({ base: BASE }); if (process.env.CI) assert.ok(sources.before || sources.measured, `neither ${BASE} nor ${measuredOn} holds a matrix: nothing to compare with`); return sources; };
 
 test("the matrix is whole: every address has a room, every cell is proven by a test that runs or has a package, no ability is lost", async () => {
-  const sources = await palace.matrixSources({ base: BASE }), page = fs.readFileSync(palace.MATRIX_DOC, "utf8"); assert.deepEqual(palace.matrixProblems(matrixNow(), sources), []);
+  const sources = await compared(), page = fs.readFileSync(palace.MATRIX_DOC, "utf8"); assert.deepEqual(palace.matrixProblems(matrixNow(), sources), []);
   assert.equal(palace.withoutAge(page), palace.withoutAge(palace.renderMatrix(matrixNow(), sources.results)), "node scripts/royal-parity-2029.mjs matrix --render");
   // On which head it was measured, and whether that was current when the page was written, stands on top; it is said and not compared.
   assert.ok(page.split("\n").slice(0, 6).some((line) => line.startsWith("**המדידה") && line.includes(sources.results.head)));
 });
 
 test("the matrix refuses what would let something be forgotten", async () => {
-  const sources = await palace.matrixSources({ base: BASE }); const clone = () => structuredClone(matrixNow());
+  const sources = await compared(); const clone = () => structuredClone(matrixNow());
   const says = (change, words, more = {}) => { const m = clone(); change(m); const found = palace.matrixProblems(m, { ...sources, ...more }); assert.ok(found.some((l) => l.includes(words)), `${words}: ${found.slice(0, 3)}`); };
   const room = (m, id) => m.rooms.find((r) => r.id === id); const [proven] = Object.entries(room(matrixNow(), "post").cells).find(([, c]) => c.state === "proven");
   says((m) => { delete room(m, "post").cells.save; }, "post / save: empty cell");
