@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
-import { METHODS } from '../src/lib/gematria.js';
+import { METHODS, normalizeForCalc } from '../src/lib/gematria.js';
 import { requireProductionRun } from './lib/productionApproval.mjs';
 import { reportMeasurement } from './lib/site-check-context-2029.mjs';
 import { DISPLAY_LIGHTS, SAVED_FINDING, SAVED_POST, accountDoor, openAccountContext } from './lib/account-acceptance-context-2029.mjs';
@@ -17,6 +17,7 @@ export const ACCOUNT_ADDRESS = /^[a-z0-9.-]+@acceptance\.sod1820\.invalid$/;
 const JOURNEY = { path: '/number/631', label: /631/ };
 const CIPHER_WORD = 'אליהו';
 const OTHER_METHOD = 'מסתתר';
+const POINTED_WORD = '\u05d0\u05b5\u05dc\u05b4\u05d9\u05bc\u05b8\u05d4\u05d5\u05bc';   // the saved word, written with vowel points
 
 // `source`: the exact commit that was released, when it is known. `send`: how a question reaches the server without the site in between.
 export async function runAccountAcceptance({ browser, devices, account, source = '', origin = 'https://sod1820.co.il', contextOptions = {}, print = console.log, send = fetch, timeout = 30_000 }) {
@@ -233,6 +234,24 @@ export async function runAccountAcceptance({ browser, devices, account, source =
         assert.equal(marked, kept, kept ? `${room} does not know the saved finding` : `${room} was marked as saved`);
       }
       assert.deepEqual(savedFindings(await read(who)).map(row => factsOf(row).findingId), [finding.id], 'looking changed what is saved');
+    });
+
+    // The same word written with vowel points is the same finding: it opens as kept, in the calculator and in the Hall. Reading only.
+    if (phoneIn && finding) await step('the same word with vowel points is the saved finding, not a second one', async () => {
+      for (const [room, path, row] of [
+        ['the calculator', `/gematria?${new URLSearchParams({ q: POINTED_WORD, m: SAVED_FINDING.method })}`, '.sod29-calcpro-side'],
+        ['the Hall', `/heichal?${new URLSearchParams({ lab: 'methods', v: 'one', q: POINTED_WORD })}`, '.hall-keep'],
+      ]) {
+        const button = `${row} [data-save-action=save]`;
+        await go(phone, path);
+        await phone.page.locator(button).first().waitFor().catch(() => { throw new Error(`${room} offers no saving`); });
+        await personalPanel(phone);
+        await phone.page.waitForFunction(at => document.querySelector(at)?.getAttribute('aria-pressed') === 'true', button, { timeout })
+          .catch(() => { throw new Error(`${room} does not know the word with vowel points`); });
+      }
+      const after = (await read(who)).saved ?? [];
+      const twins = after.filter(item => factsOf(item).findingId === finding.id || normalizeForCalc(String(item.ref ?? '')) === SAVED_FINDING.expression);
+      assert.equal(twins.length, 1, 'the account holds the word twice');
     });
 
     // ── a journey: kept once, continued from the other device ──
