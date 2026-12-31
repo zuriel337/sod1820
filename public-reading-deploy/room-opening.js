@@ -124,11 +124,12 @@ const WAITS = "[aria-busy=true]:is(button,summary,[role=button]){outline:2px sol
 // thing of the first screen to appear, about four seconds after the words. It is asked for before the room itself. Each art has a phone's picture beside it, named -tall.
 export const LIGHT_PICTURE_BYTES = 8192;
 // The one picture that a room itself puts first (fetchpriority="high": the shelf of the Books Hall) stands in the first frame too, when each of its files is small: about a tenth of a second
-// of the phone's line, and not a later start of the code that anyone would notice. A heavier one still waits.
+// of the phone's line, and not a later start of the code that anyone would notice. A heavier one still waits. When the picture names a file for narrow screens, that file is the one a phone
+// asks for, in each light, and the one that is weighed; the wide file goes to a computer.
 export const LEAD_PICTURE_BYTES = 49152;
 const ADDRESS = /\/[^"'&\s,;()]+\.(?:webp|png|jpe?g|avif)/g;
 const leading = (html, weight) => html.replace(/<picture\b[^>]*>[\s\S]*?<\/picture>|<img\b[^>]*>/g, part => /<img\b[^>]*\sfetchpriority="high"/.test(part)
-  && (part.match(ADDRESS) || [Infinity]).every(address => weight(address) <= LEAD_PICTURE_BYTES) ? part.replace(/<(source|img)\b/g, "<$1 data-ro-lead") : part);
+  && ((/<source\b[^>]*\smedia="\(max-width:[^>]*>/.exec(part)?.[0] || part).match(ADDRESS) || [Infinity]).every(address => weight(address) <= LEAD_PICTURE_BYTES) ? part.replace(/<(source|img)\b/g, "<$1 data-ro-lead") : part);
 const TALL = /-tall(\.[a-z]+)$/;
 const askFirst = (pictures, light) => light.map(address => {
   const media = TALL.test(address) ? ' media="(max-width:600px)"' : pictures.includes(address.replace(/(\.[a-z]+)$/, "-tall$1")) ? ' media="(min-width:601px)"' : "";

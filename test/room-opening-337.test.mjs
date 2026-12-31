@@ -100,6 +100,7 @@ test('the picture a room puts first stands in its first frame when it is small, 
   assert.deepEqual(marks(first.room()).map(([lead]) => lead), [true, true, false]);
   assert.equal(first.room().querySelector('source').getAttribute('srcset'), '/assets/day.webp');
   assert.deepEqual(marks((await stand(drawn('day'))).room()).map(([lead]) => lead), [false, false, false], 'one heavy light is enough to wait');
+  assert.deepEqual(marks((await stand(drawn('wide'))).room()).map(([lead]) => lead), [true, true, false], 'the file of a wide screen is not the one a phone asks for');
   assert.ok(LEAD_PICTURE_BYTES <= 49152);
 });
 
