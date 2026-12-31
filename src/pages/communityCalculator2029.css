@@ -81,7 +81,7 @@
 .sod29-community-calc-date-field legend { padding: 0 0 10px; font-size: var(--s29-type-ui); }
 .sod29-community-calc-date-field :is(select,input[type="number"]) { min-height: 48px!important; border-color: var(--s29-line-strong)!important; background: var(--s29-panel-soft)!important; color: var(--s29-ink)!important; font-family: var(--s29-font-ui)!important; font-size: var(--s29-type-ui)!important; padding: 10px 6px!important; }
 .sod29-community-calc-date-field [aria-invalid="true"] + div { font-size: var(--s29-type-small)!important; color: var(--s29-ink)!important; line-height: 1.6; }
-.sod29-community-calc-date-field label.sod29-community-calc-check { display: flex; align-items: center; min-height: 44px; gap: 10px; cursor: pointer; color: var(--s29-muted); }
+.sod29-community-calc-date-field label.sod29-community-calc-check, .sod29-community-calc-share label.sod29-community-calc-check { display: flex; align-items: center; min-height: 44px; gap: 10px; cursor: pointer; color: var(--s29-muted); }
 .sod29-community-calc-check input { width: 20px; height: 20px; margin: 0; flex: 0 0 auto; accent-color: var(--s29-accent); }
 .sod29-community-calc-date-result { display: grid; gap: 12px; justify-items: center; text-align: center; border-top: 1px solid var(--s29-line); padding-top: 22px; }
 .sod29-community-calc-date-result time { color: var(--s29-muted); font-family: var(--s29-font-numeric); font-size: var(--s29-type-small); direction: ltr; }
