@@ -5,6 +5,7 @@ import { useResearch } from "../../lib/research/ResearchProvider.jsx";
 import { personalActionsLocked } from "../../lib/publicLaunch2029.js";
 import { isPersonalResearchCloudRoute2029 } from "../../lib/research/researchContext.js";
 import { SYNC_FAILURE_STATUSES } from "../../lib/research/personalSaveDecision.js";
+import { canonicalEntityPublicLabel } from "../../lib/presentation/canonicalPresentation.js";
 import { measureSoftOffer } from "../../lib/research/softOffer2029.js";
 import "./guestKeepOffer2029.css";
 
@@ -15,13 +16,23 @@ const nameOf = entity => {
   return m.findingId && method && m.value != null ? `${title.includes(said) ? title.replace(said, method) : `${title} · ${method}`} = ${m.value}` : title;
 };
 
+// Every kept item is named, however many there are: a yes is only to what can be read here. Items with one name also say what each of them is.
+const linesOf = rows => {
+  const names = rows.map(row => nameOf(row.entity));
+  return names.map((name, index) => {
+    const { type, ref } = rows[index].entity;
+    return names.indexOf(name) === names.lastIndexOf(name) ? name : [name, canonicalEntityPublicLabel(type), String(ref).length < 12 && String(ref) !== name ? ref : ""].filter(Boolean).join(" · ");
+  });
+};
+
 // ONE question after a sign-in (package 8): the items this browser kept while its visitor was a guest. Nothing moves without "כן, לצרף", and
 // "נוספו" appears only on the server's receipt. The same recovery record and journal as every other device-only item (researchLocalOnly.js).
 // `inline`: the same question inside "המחקר שלי", where a declined item is still waiting for its account.
 export default function GuestKeepOffer2029({ inline = false }) {
   const auth = useAuth(), research = useResearch(), { pathname } = useLocation();
-  const [rows, setRows] = useState([]), [step, setStep] = useState("ask");   // ask | sending | done | failed
+  const [rows, setRows] = useState([]), [step, setStep] = useState("ask");   // ask | sending | done | failed | answered
   const [changed, setChanged] = useState(false);
+  const [scrolls, setScrolls] = useState(false), list = useRef(null);   // the list is longer than its place, and the question says so
   const ids = useRef(null), latest = useRef(research); latest.current = research;
   const ready = !personalActionsLocked(auth) && (inline || !isPersonalResearchCloudRoute2029(pathname));
 
@@ -43,7 +54,9 @@ export default function GuestKeepOffer2029({ inline = false }) {
 
   useEffect(() => { if (step === "done") measureSoftOffer("kept_items_attached", { kind: inline ? "personal" : "return" }); }, [step, inline]);
 
-  if (!ready || !rows.length) return null;
+  useEffect(() => { const el = list.current; setScrolls(Boolean(el) && el.scrollHeight > el.clientHeight + 2); }, [rows, step]);
+
+  if (!ready || (!rows.length && step !== "answered")) return null;
 
   const attach = async () => {
     setStep("sending");
@@ -53,7 +66,8 @@ export default function GuestKeepOffer2029({ inline = false }) {
       if (!ids.current.list.length) {   // answered in another tab, or no longer the rows that were shown: nothing moved, and only what is there now is asked about
         ids.current = null;
         const now = await research.localOnlyResearch("offer", { declined: inline }) || [];
-        setChanged(now.length > 0); setRows(now); setStep("ask"); return;
+        if (now.length) { setChanged(true); setRows(now); setStep("ask"); return; }
+        setRows(inline ? [] : await research.localOnlyResearch("offer", { declined: true }) || []); setStep("answered"); return;   // what was declined waits for its account in the personal area
       }
       if (!(await latest.current.retryResearchSync?.())) { setStep("failed"); return; }
       await latest.current.localOnlyResearch("confirm", { confirm: true, ids: ids.current.list });
@@ -63,20 +77,23 @@ export default function GuestKeepOffer2029({ inline = false }) {
       else if (SYNC_FAILURE_STATUSES.includes(now.syncStatus)) setStep("failed");
     } catch { setStep("failed"); }
   };
+  const close = () => { setRows([]); setStep("ask"); };
   const later = () => { setRows([]); Promise.resolve(research.localOnlyResearch?.("decline", { ids: rows.map(row => row.id) })).catch(() => {}); };
   const one = rows.length === 1;
-  const names = rows.slice(0, 3).map(row => nameOf(row.entity)).filter(Boolean);
 
   return <section className={`r29 guest-keep29${inline ? " is-inline" : ""}`} dir="rtl" role="region" aria-label="פריטים ששמרת לפני הכניסה" data-guest-keep-offer={step}>
-    {step === "done" ? <>
-      <p role="status"><strong>{one ? "הפריט נוסף לאזור האישי ✓" : `${rows.length} פריטים נוספו לאזור האישי ✓`}</strong></p>
+    {step === "done" || step === "answered" ? <>
+      <p role="status"><strong>{step === "done" ? one ? "הפריט נוסף לאזור האישי ✓" : `${rows.length} פריטים נוספו לאזור האישי ✓`
+        : rows.length ? "כבר נבחר ״לא עכשיו״ בחלון אחר, ושום דבר לא צורף." : "הפריטים האלה כבר לא מחכים במכשיר הזה, ושום דבר לא צורף עכשיו."}</strong></p>
+      {step === "answered" && rows.length ? <p>{one ? "הפריט מחכה לך באזור האישי." : "הפריטים מחכים לך באזור האישי."}</p> : null}
       <div className="r29-btn-group">
-        {inline ? null : <Link className="r29-btn is-primary" to={MY_RESEARCH} onClick={() => setRows([])}>לשמורים שלי</Link>}
-        <button type="button" className="r29-btn is-quiet" onClick={() => setRows([])}>סגירה</button>
+        {inline || !rows.length ? null : <Link className="r29-btn is-primary" to={MY_RESEARCH} onClick={close}>{step === "done" ? "לשמורים שלי" : "לאזור האישי"}</Link>}
+        <button type="button" className="r29-btn is-quiet" onClick={() => close()}>סגירה</button>
       </div>
     </> : <>
       <p><strong>{one ? "לפני הכניסה שמרת פריט במכשיר הזה. לצרף אותו לחשבון שלך?" : `לפני הכניסה שמרת ${rows.length} פריטים במכשיר הזה. לצרף אותם לחשבון שלך?`}</strong></p>
-      <ul>{names.map((name, index) => <li key={index}><bdi>{name}</bdi></li>)}{rows.length > names.length ? <li>ועוד {rows.length - names.length}</li> : null}</ul>
+      <ul ref={list} aria-label="הפריטים שיצורפו" tabIndex={scrolls ? 0 : undefined}>{linesOf(rows).map((line, index) => <li key={rows[index].id}><bdi>{line}</bdi></li>)}</ul>
+      {scrolls ? <p className="guest-keep29-more">גוללים ברשימה כדי לראות את כל {rows.length} הפריטים.</p> : null}
       {changed && step === "ask" ? <p role="status">הרשימה השתנתה בינתיים, ושום דבר לא צורף. אלה הפריטים שמחכים עכשיו.</p> : null}
       {step === "failed" ? <p role="alert">השרת לא אישר עדיין. שום דבר לא נמחק, והפריטים נשארו במכשיר הזה.</p> : null}
       <div className="r29-btn-group">

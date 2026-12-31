@@ -219,6 +219,35 @@ test('"not now" too belongs to the rows that were shown', async () => {
   assert.deepEqual(values((await a.localOnly('offer', { declined: true })).map(x => x.entity)), [352, 358]); a.stop();
 });
 
+// Journal 59fbb37a, case 2: two windows of one account show the same question, one of them says "not now", and the old question of the other is answered yes.
+test('"not now" in one window makes the question of the other window an old one: its yes adds nothing', async () => {
+  for (const extra of [[], [post(9)]]) {   // alone, and beside an item that was not declined
+    const w = world(); let g = await w.enter(null); for (const entity of [regular, ...extra]) await g.localOnly('keep', { entity }); g.stop();
+    const a = await w.enter('A'), b = await w.enter('A'), old = await a.localOnly('offer'), seen = await b.localOnly('offer');
+    assert.deepEqual(old, seen, 'both windows show the same question');
+    assert.equal(await b.localOnly('decline', { ids: seen.filter(x => x.entity.metadata).map(x => x.id) }), 1);
+    const before = w.storage.getItem(GUEST_RECORD);
+    assert.deepEqual(await a.localOnly('adopt', { confirm: true, ids: old.map(x => x.id) }), [], 'an answer to a question that was already answered moves nothing');
+    assert.equal(w.storage.getItem(GUEST_RECORD), before); assert.equal(w.server.writes, 0); assert.deepEqual(await a.localOnly('list'), []);
+    // The question is read again: only what was not answered is asked about, and a yes adds only that.
+    const now = await a.localOnly('offer'); assert.deepEqual(now.map(x => x.entity.ref), extra.map(x => x.ref));
+    if (now.length) { assert.equal((await attach(a, now)).ok, true); assert.deepEqual(w.server.st('A').saved.map(x => x.ref), ['9']); }
+    // The explicit return from the personal area still works, once.
+    const waiting = await a.localOnly('offer', { declined: true }); assert.deepEqual(values(waiting.map(x => x.entity)), [358]);
+    assert.equal((await attach(a, waiting)).ok, true); assert.deepEqual(values(w.server.st('A').saved.filter(x => x.metadata)), [358]);
+    assert.deepEqual(await b.localOnly('adopt', { confirm: true, ids: waiting.map(x => x.id) }), [], 'and a second window cannot add it again'); assert.equal(w.record(), null); a.stop(); b.stop();
+  }
+});
+
+test('"not now" also ends an unanswered question that stands in the personal area; read again there, it may be returned', async () => {
+  const w = world(); const g = await w.enter(null); await g.localOnly('keep', { entity: regular }); g.stop();
+  const a = await w.enter('A'), b = await w.enter('A'), area = await a.localOnly('offer', { declined: true });
+  assert.equal(await b.localOnly('decline', { ids: (await b.localOnly('offer')).map(x => x.id) }), 1);
+  assert.deepEqual(await a.localOnly('adopt', { confirm: true, ids: area.map(x => x.id) }), []); assert.equal(w.server.writes, 0);
+  assert.equal(await a.localOnly('decline', { ids: area.map(x => x.id) }), 0, 'an old "not now" changes nothing either');
+  assert.equal((await attach(a, await a.localOnly('offer', { declined: true }))).ok, true); assert.deepEqual(values(w.server.st('A').saved), [358]); a.stop(); b.stop();
+});
+
 test('an offline "yes" loses nothing, and the same rows go through on a retry', async () => {
   const w = world(); let r = await w.enter(null); await r.localOnly('keep', { entity: post(1) }); r.stop();
   r = await w.enter('A'); w.server.down = true;
