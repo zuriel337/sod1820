@@ -10,6 +10,7 @@ import HumanDateInput from "../components/HumanDateInput.jsx";
 import ShareActions from "../components/ShareActions.jsx";
 import { useAuth } from "../lib/AuthContext.jsx";
 import { supabase } from "../lib/supabase.js";
+import { storedAccount } from "../lib/keepTyping2029.js";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
 import { actionAccess2029 } from "../lib/actionAccess2029.js";
 import { canonicalMethodPublicLabel } from "../lib/presentation/canonicalPresentation.js";
@@ -375,13 +376,14 @@ function CalculatorExperience({ model, arrival, location }) {
 export default function CommunityCalculator2029Page() {
   const location = useLocation();
   // One switch for the page: the short analysis and saving open together.
-  const auth = useAuth(), owner = auth.loading ? undefined : auth.user?.id || "";
+  // A guest is a person on a device that holds no session. One that was not confirmed (refused, expired, no network) is not known yet.
+  const auth = useAuth(), owner = auth.loading ? undefined : auth.user?.id || (storedAccount() ? undefined : "");
   // The device's store is reached inside the adapter's try, so a browser that refuses it still opens the page.
   const arrival = useMemo(() => communityCalculatorArrival(location, window.history.state, { getItem: key => window.sessionStorage.getItem(key) }, owner), [location.key, location.search, owner]); // eslint-disable-line react-hooks/exhaustive-deps
   // A session that is replaced while its account is still being recognised leaves the page mounted: it starts again, empty, for the next one.
   const [turn, setTurn] = useState(0);
   useEffect(() => {
-    let holder;
+    let holder = storedAccount();
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       const id = session?.user?.id;
       if (holder && holder !== id) setTurn(n => n + 1);

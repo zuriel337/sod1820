@@ -52,13 +52,9 @@ export function AuthProvider({ children }) {
     let alive = true;
     let authRevision = 0;
     let sessionRequest = 0;
-    let holder;
     const applySession = async (session) => {
       if (!alive) return;
       const request = ++sessionRequest;
-      // Another session took over during the wait: what was typed before belongs to the one who left, and returns to nobody.
-      if (holder && holder !== session?.user?.id) typed.current = null;
-      holder = session?.user?.id;
       // Revoke roles while revalidating. A refresh of the already verified
       // principal keeps local navigation/context; an account switch does not.
       if (PUBLIC_READING_RELEASE) {
@@ -95,20 +91,18 @@ export function AuthProvider({ children }) {
     return () => { alive = false; sessionRequest++; profileRequest.current++; sub.subscription.unsubscribe(); };
   }, [loadProfile]);
 
-  // The page is rebuilt when the first account of this load becomes known; the words typed before that return to their field (keepTyping2029.js).
-  const typed = useRef(true);
+  // The page is rebuilt when the account becomes known; the words typed before that return to their field, and only to the account that was
+  // stored on the device at every keystroke (keepTyping2029.js decides).
+  const typed = useRef([]);
   useEffect(() => {
-    if (!typed.current) return;
     if (!loading) {
-      const field = typed.current;
-      typed.current = null;
-      if (field.value) import('./keepTyping2029.js').then(m => m.restoreTyping(field)).catch(() => {});
+      if (typed.current[0]) import('./keepTyping2029.js').then(m => m.restoreTyping(typed.current, user?.id)).catch(() => {});
       return;
     }
-    const keep = event => { if (typed.current) typed.current = event.target; };
+    const keep = event => { typed.current.push([event.target, supabase.auth.stored?.()]); };
     addEventListener('input', keep, true);
     return () => removeEventListener('input', keep, true);
-  }, [loading]);
+  }, [loading]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // תיעוד "ביקור" יומי למשתמש מחובר (פעם ביום לכל דפדפן) — לזיהוי מבקר חוזר
   useEffect(() => {
