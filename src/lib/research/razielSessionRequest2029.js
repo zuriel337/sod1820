@@ -7,7 +7,7 @@ import {
   RAZIEL_DEFAULT_VIEW_MODE,
   normalizeRazielViewMode,
 } from "./razielViewMode2029.js";
-import { buildRazielSurfaceContext } from "./razielSurfaceContext.js";
+import { buildRazielSurfaceContext, wholeRazielHref } from "./razielSurfaceContext.js";
 import { normalizeElsRazielMatrixContext } from "./elsRazielMatrixContext.js";
 import { ELS_RAZIEL_GROUNDING, normalizeElsRazielOccurrence, sameElsRazielOccurrence } from "../../../supabase/functions/_shared/elsRazielOccurrenceContext.js";
 import { isRegularMethodIdentity } from "./methodIdentity.js";
@@ -337,7 +337,7 @@ export function createRazielRequestContextSnapshot(context = null, view = {}, ca
     v: 1,
     surface: cleanInline(view.surface ?? current.surface ?? current.lens ?? subject?.type ?? "frame", 40),
     lens: cleanInline(current.lens, 60),
-    subjectHref: cleanInline(isObject(current.subject) ? current.subject.href : null, 300),
+    subjectHref: wholeRazielHref(isObject(current.subject) ? current.subject.href : null) || null,
     subject: subject && Object.keys(subject).length ? subject : null,
     focus: compactObject({ number, reading, els }),
     journey: journey && Object.keys(journey).length ? journey : null,
@@ -376,7 +376,7 @@ function normalizeContinuationContextSnapshot(value) {
     v: 1,
     surface: cleanInline(value.surface, 40) || "frame",
     lens: cleanInline(value.lens, 60),
-    subjectHref: cleanInline(value.subjectHref, 300),
+    subjectHref: wholeRazielHref(value.subjectHref) || null,
     subject: subject && Object.keys(subject).length ? subject : null,
     focus: compactObject({ number, reading, els }),
     journey: journey && Object.keys(journey).length ? journey : null,

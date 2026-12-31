@@ -92,7 +92,7 @@ assert.match(livingWorld, /sectionLabel: "ציר הזמן"/);
 assert.match(livingWorld, /sourceLabel: "ציר הזמן"/);
 assert.equal(livingWorld.includes("ציר ההתגלות"), false, "Number timeline must describe provenance discovery time, not imply an event timeline");
 assert.match(page, /verseGematriaRows/);
-assert.match(core, /RAZIEL MICRO/);
+assert.match(core, /<span>רזיאל<\/span>/);
 assert.match(core, /סולם האפס/);
 assert.match(core, /הצלבה נסתרת/);
 assert.match(core, /השיטה שבחרתם/);
@@ -125,8 +125,8 @@ assert.match(drawer, /fetchNumberMethodProfile/);
 assert.match(drawer, /traceDetail=\{trace\}/);
 assert.match(drawer, /data-contextual-number-surface="v1"/);
 assert.match(drawer, /data-contextual-number-mode=\{surfaceMode\}/);
-assert.match(drawer, /FOCUS · איך זה מחושב/);
-assert.match(drawer, /NUMBER PREVIEW · מה חי סביב המספר/);
+assert.match(drawer, /"איך זה מחושב"/);
+assert.match(drawer, /"מה יש סביב המספר"/);
 assert.match(drawer, /restoreOriginFocus/);
 assert.match(drawer, /data-experience-action="contextual-number-back"/);
 assert.match(drawer, /setSurfaceMode\("number"\)/);
@@ -287,7 +287,7 @@ assert.equal(livingWorld.includes("sod29-lw-search"), false, "Living Number must
 assert.equal(core.includes("Premium runtime"), false, "public NumberCore must not expose implementation entitlement copy");
 assert.match(core, /data-experience-action="crossing-focus"/);
 assert.match(core, /data-experience-action="crossing-focus-reset"/);
-assert.match(core, /Root \{stageRoot\} נשאר העוגן/);
+assert.match(core, /המספר \{stageRoot\} נשאר העוגן/);
 assert.match(core, /זהו כיסוי חומר, לא ציון אמת/);
 
 const independentCross = deriveLeadingCrossing({

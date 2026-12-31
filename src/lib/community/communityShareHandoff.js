@@ -5,7 +5,7 @@ import { plainMessageText } from "./messageFormatting.js";
 // «שתפו בקהילה» (canonical_ui_components_law v8 §§1–7, v13 §2; ZURIEL 19.11.2026). No new composer, URL, query string or table: the share
 // window writes the source link into the person's EXISTING community draft (communityDraft.js, their own device, expiring) and opens the
 // existing composer, which restores the draft and shows the link as the source card (CommunityMessageContent). The person's own words
-// stay required (communityShareOwnWords below). An existing draft is kept: the link is added at its end, never replacing their text.
+// stay required (communityShareOwnWords below). An existing draft is kept: the link is added at its end, never replacing their text, and the message they were answering stays (337, 30.12.2026).
 
 const SITE_HOSTS = new Set(["sod1820.co.il", "www.sod1820.co.il", "sod1820.vercel.app"]);
 const URL_IN_TEXT = /(?:https?:\/\/|www\.)[^\s<>"']+/gi;
@@ -20,7 +20,7 @@ export function communityShareDraft({ auth, href, storage = typeof window === "u
   const before = current.value?.body || "";
   if ((before.match(URL_IN_TEXT) || []).includes(href)) return { ok: true, kept: true };
   const body = before.trim() ? `${before.replace(/\s+$/, "")}\n${href}` : href;
-  const saved = saveCommunityDraft(storage, principal, { body, reply: null, hadAttachments: current.value?.hadAttachments === true }, now);
+  const saved = saveCommunityDraft(storage, principal, { body, reply: current.value?.reply || null, hadAttachments: current.value?.hadAttachments === true }, now);
   return saved ? { ok: true } : { ok: false, message: "הטיוטה ארוכה מדי כדי לצרף את הקישור. קצרו אותה בקהילה ונסו שוב." };
 }
 
