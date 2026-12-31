@@ -89,7 +89,8 @@ test("a room is accepted only by ZURIEL's decision to accept it, in this version
 test("the whole guard refuses an acceptance that leans on a decision about something else, and takes the honest one", async () => {
   const sources = await palace.matrixSources({ base: null }), MAIL = "0d87ad12-1111-4111-8111-111111111111", day = "2026-12-31";
   const found = (key, x) => { const m = reviewed(accept), room = m.rooms.find((r) => r.id === "els"), quote = "the words that were said"; room.review.decisionId = key; m.decisions[key] = { subject: "a decision of this test", quote, ...x };
-    const plan = `${sources.plan}\n| \`${key}\` | ${quote} | ${x.applies.map((target) => `\`${target}\``).join(", ")} | ${x.version} |`; return palace.matrixProblems(m, { ...sources, plan, dateOf: () => day }); };
+    const head = "| החלטה | על מה | פעולה | יום | חלה על | הנוסח ביומן |\n|---|---|---|---|---|---|\n", row = `| \`${key}\` | a decision of this test | ${palace.DECISIONS[x.action]} | ${x.version} | ${x.applies.map((target) => `\`${target}\``).join(", ")} | ${quote} |\n`;
+    assert.ok(sources.plan.includes(head)); const plan = sources.plan.replace(head, () => `${head}${row}`); return palace.matrixProblems(m, { ...sources, plan, dateOf: () => day }); };
   assert.ok(found(MAIL, { action: "pause", version: day, applies: ["ability/LR-signup-03"] }).some((line) => /els \/ review: is accepted without a decision/.test(line)));
   assert.ok(found(MAIL, { action: "accept", version: OTHER, applies: ["review/els"] }).some((line) => /els \/ review: is accepted without a decision/.test(line)));
   assert.ok(found(MAIL, { action: "accept", version: day, applies: ["review/els"] }).some((line) => /accepts without naming the exact version/.test(line)));

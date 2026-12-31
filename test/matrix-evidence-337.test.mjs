@@ -26,9 +26,11 @@ const room = (m, id) => m.rooms.find((r) => r.id === id), ability = (m, id) => m
 const proven = (m) => m.rooms.flatMap((r) => Object.entries(r.cells).filter(([, c]) => c.state === "proven").map(([d, c]) => ({ r, d, c })));
 const FOOTER = "test/royal-footer-337.browser.mjs", WALK = "test/palace-one-system-337.browser.mjs";
 const entryOf = (m, start) => Object.keys(m.proofs).find((entry) => entry.startsWith(start));
-/** A decision as the register and the plan hold it: `line` is what the plan writes. */
-const ruling = (id, x) => ({ id, x: { subject: "a decision of this test", action: "lower", version: "2026-12-30", quote: "the words that were said", ...x }, get line() { return `| \`${this.id}\` | ${this.x.quote} | ${this.x.applies.map((target) => `\`${target}\``).join(", ")} | ${this.x.version} |`; } });
-const under = (rule, line = rule.line) => ({ before: real(), plan: `${live.plan}\n${line}` });
+const ACTIONS = { accept: "לקבל", close: "לא להחזיר", pause: "להשהות", lower: "להוריד", drop: "להסיר", move: "להעביר" };
+/** A decision as the register and the plan hold it: `line` is the row the plan writes, in its table of decisions. */
+const ruling = (id, x) => ({ id, x: { subject: "a decision of this test", action: "lower", version: "2026-12-30", quote: "the words that were said", ...x }, get line() { return `| \`${this.id}\` | ${this.x.subject} | ${ACTIONS[this.x.action] || this.x.action} | ${this.x.version} | ${this.x.applies.map((target) => `\`${target}\``).join(", ")} | ${this.x.quote} |`; } });
+const HEADER = "| החלטה | על מה | פעולה | יום | חלה על | הנוסח ביומן |\n|---|---|---|---|---|---|\n", planWith = (line, plan = live.plan) => { assert.ok(plan.includes(HEADER)); return plan.replace(HEADER, () => `${HEADER}${line ? `${line}\n` : ""}`); };
+const under = (rule, line = rule.line) => ({ before: real(), plan: planWith(line) });
 const MAIL = "0d87ad12-1111-4111-8111-111111111111", RULE = "5e6f7a8b-2222-4222-8222-222222222222";
 
 test("the real matrix has no problem, with its own ledger, with a base and without one", () => {
@@ -289,8 +291,9 @@ test("C · a decision holds for its own subject, action, place and version, in t
   assert.ok(found(ruling(MAIL, { subject: "the newsletter mail", action: "pause", applies: [target] })).includes(still), "to pause is not to lower");
   // Written into the register for the post while the plan says something else about it.
   const bent = ruling(MAIL, { applies: [target] });
-  assert.deepEqual(found(bent, mail.line), [`decision ${MAIL}: the plan does not say that it holds for ${target}`, still].sort((a) => (a.startsWith("decision") ? -1 : 1)));
-  assert.ok(found(bent, "").some((one) => one.includes("the plan does not write it with these words")));
+  assert.deepEqual(found(bent, mail.line).sort(), [`decision ${MAIL}: the plan does not say that it holds for ${target}`, `decision ${MAIL}: the plan also says that it holds for ability/LR-signup-03`,
+    `decision ${MAIL}: the plan says "להשהות" (pause), and the register says lower`, `decision ${MAIL}: the plan is about "the newsletter mail", and the register is not`, still].sort());
+  assert.ok(found(bent, "").some((one) => one.includes("the plan does not write it in its table of decisions")));
   assert.ok(found(bent, bent.line.replace("the words that were said", "other words")).some((one) => one.includes("the plan does not write it with these words")));
   assert.ok(found(bent, bent.line.replace("2026-12-30", "2026-12-01")).some((one) => one.includes("the plan names another version or day")));
   for (const [x, words] of [[{ action: "allow" }, "allow is not one of"], [{ version: "lately" }, "names neither a version nor the day"], [{ quote: "" }, "does not hold the words"], [{ subject: "" }, "does not say what was decided about"], [{ applies: [] }, "names no place"], [{ applies: ["room/no-such-room"] }, "room/no-such-room is not a place of the matrix"]]) {
@@ -301,6 +304,141 @@ test("C · a decision holds for its own subject, action, place and version, in t
   // What a decision closes says so itself, so that no decision stands in the register for nothing.
   const [id, closed] = Object.entries(real().decisions).find(([, x]) => x.action === "close");
   says((m) => { const a = ability(m, closed.applies[0].split("/")[1]); a.state = "gone"; delete a.decisionId; }, `decision ${id}: ${closed.applies[0]} does not lean on it`);
+});
+
+// The third review (journal 59fbb37a), gap 3: with 390 out of `cases` the cell went back to proven, 195 in place of 194, while 390 had failed.
+test("gap 3 · a required case, a proof or its cell is not given up in silence, also while the cell waits", () => {
+  const OPEN = entryOf(written, "test/post-open-scroll-337.browser.mjs"), { file, title } = palace.evidenceOf(OPEN), [phone, desktop] = written.proofs[OPEN].cases, at = "post / design";
+  const failed = structuredClone(PASSED); failed.titles[OPEN][phone].state = "fail"; const held = real(); ledger.settle(held, failed); const without = structuredClone(failed); delete without.titles[OPEN][phone];
+  const cellOf = (m) => room(m, "post").cells.design, found = (change, more = {}) => { const m = structuredClone(held); change(m); return palace.matrixProblems(m, { ...sources, results: failed, ...more }); };
+  const refused = (change, more, words) => { const out = found(change, more); assert.ok(out.some((line) => line.includes(words)), `expected "${words}", got ${out.length}: ${out.slice(0, 4).join(" | ")}`); };
+  const narrow = (m) => { m.proofs[OPEN].cases = [desktop]; }, back = (m, results) => { ledger.settle(m, results); return m; };
+  assert.deepEqual(found(() => {}), []); assert.equal(cellOf(held).state, "present-unproven");
+
+  // Exactly as it was found: the register loses 390 and the matrix is settled again, on the same ledger.
+  const m = structuredClone(held); narrow(m); assert.deepEqual(ledger.settle(m, failed).returned, [], "the cell does not return: the ledger still knows that 390 failed"); assert.equal(cellOf(m).state, "present-unproven");
+  // Each of the three refuses it alone: the test's own source, the base, and the ledger. Settled by hand or not makes no difference.
+  const plain = structuredClone(sources.results); plain.titles[OPEN] = { [desktop]: PASSED.titles[OPEN][desktop] };
+  refused((x) => { narrow(x); back(x, plain); }, { results: plain }, `${OPEN}: the test also runs as "${phone}", and \`cases\` does not ask for it`);
+  refused(narrow, { before: held, read: (f) => (f === file ? sources.read(f).replace("for (const width of [390, 1440]) test(`${width}: the first", "for (const width of [1440]) test(`${width}: the first") : sources.read(f)), results: without }, `${OPEN}: the case "${phone}" was required, and no longer is`);
+  refused(narrow, {}, `${OPEN}: the ledger of ${HEAD.slice(0, 10)} knows the case "${phone}", and \`cases\` does not ask for it`);
+  // The matrix that was measured is a base too, for a copy of the repository where the base holds none.
+  refused(narrow, { measured: held, results: without }, `${OPEN}: the case "${phone}" was required, and no longer is`);
+
+  // One case in place of the test: the title is written out, so that it is no longer a template.
+  const rename = (x, name) => { const { cases, ...claim } = x.proofs[OPEN]; delete x.proofs[OPEN]; x.proofs[`${file} · ${name}`] = claim; cellOf(x).state = "proven"; delete cellOf(x).waiting; cellOf(x).evidence = [`${file} · ${name}`]; };
+  const alone = structuredClone(PASSED); delete alone.titles[OPEN]; alone.titles[`${file} · ${desktop}`] = { "": { state: "pass", run: "1", job: "one" } };
+  refused((x) => rename(x, desktop), { results: alone }, `${at}: "${desktop}" is one case of "${title}"`);
+  refused((x) => rename(x, desktop), { results: alone, before: held }, `${at}: the evidence "${OPEN}" was removed`);
+  // Another proof in its place, the proof left out, and a cell that is moved to another state: the base holds the waiting proof as it holds a proven one.
+  const drop = (x) => { delete x.proofs[OPEN]; delete cellOf(x).waiting; }, SIBLING = Object.keys(written.proofs).find((e) => e !== OPEN && written.proofs[e].cells.post?.includes("speed"));
+  const sibling = (x) => { drop(x); x.proofs[SIBLING].cells.post.push("design"); cellOf(x).state = "proven"; cellOf(x).evidence = [SIBLING]; }, gone = structuredClone(failed); delete gone.titles[OPEN];
+  for (const base of ["before", "measured"]) {
+    refused(sibling, { [base]: held, results: gone }, `${at}: the evidence "${OPEN}" was removed`);
+    for (const state of ["present-unproven", "gap", "not-applicable"]) refused((x) => { drop(x); cellOf(x).state = state; }, { [base]: held, results: gone }, `${at}: the evidence "${OPEN}" was removed`);
+  }
+  refused((x) => { drop(x); cellOf(x).state = "gap"; }, {}, `${OPEN}: the ledger of ${HEAD.slice(0, 10)} holds its result, and the register dropped it`);
+
+  // The source is read as it runs: another loop with the same title, a list in a name, and a list that cannot be read here.
+  const text = sources.read(file), as = (change) => ({ read: (f) => (f === file ? change(text) : sources.read(f)), results: plain }), loop = "for (const width of [390, 1440]) test(`${width}: the first"; assert.ok(text.includes(loop));
+  const narrowed = (x) => { narrow(x); back(x, plain); }, says390 = `the test also runs as "${phone}"`;
+  refused(narrowed, as((s) => s.replace(loop, "for (const width of [1440]) test(`${width}: the first document and the page look the same, and nothing in the body moves`, () => {});\n" + loop)), says390);
+  refused(narrowed, as((s) => s.replace(loop, "const WIDTHS = { 390: { ...somewhere }, 1440: {} };\nfor (const width of Object.keys(WIDTHS)) test(`${width}: the first")), says390);
+  refused(narrowed, as((s) => s.replace(loop, "for (const width of process.env.SHORT ? [1440] : [390, 1440]) test(`${width}: the first")), says390);
+  for (const list of ["elsewhere", "[...elsewhere, 1440]", "Object.keys(elsewhere)", "[elsewhere.width, 1440]", "Object.keys({ ...elsewhere, 1440: 1 })"]) refused(narrowed, as((s) => s.replace("[390, 1440]) test(`${width}: the first", `${list}) test(\`\${width}: the first`)), "cannot be read from the source of the test");
+  refused((x) => { x.proofs[OPEN].cases.push(phone.replace("390", "768")); }, {}, `\`cases\` asks for "${phone.replace("390", "768")}", which the test does not run`);
+
+  // What is honest still passes. A wider test, with its results; a case written as its value; a proof that passed and returns.
+  const wide = structuredClone(PASSED), third = phone.replace("390", "768"); wide.titles[OPEN][third] = { state: "pass", run: "1", job: "one" };
+  assert.deepEqual(found((x) => { x.proofs[OPEN].cases = [phone, third, desktop]; back(x, wide); assert.equal(cellOf(x).state, "proven"); }, { before: held, measured: held, results: wide, read: (f) => (f === file ? text.replace(loop, loop.replace("[390, 1440]", "[390, 768, 1440]")) : sources.read(f)) }), []);
+  const short = structuredClone(PASSED); short.titles[OPEN] = { 390: PASSED.titles[OPEN][phone], 1440: PASSED.titles[OPEN][desktop] };
+  assert.deepEqual(found((x) => { x.proofs[OPEN].cases = ["1440", "390"]; back(x, short); assert.equal(cellOf(x).state, "proven"); }, { before: held, measured: held, results: short }), []);
+  assert.deepEqual(found((x) => { back(x, PASSED); assert.equal(cellOf(x).state, "proven"); }, { before: held, measured: held, results: PASSED }), []);
+  // A decision to lower exactly this cell gives the proof up. One about another cell does not, and none makes a case that failed into a proof.
+  const lowered = (target, change) => { const rule = ruling(RULE, { applies: [target] }); return found((x) => { x.decisions[rule.id] = rule.x; change(x); }, { before: held, measured: held, plan: planWith(rule.line) }); }, away = (x) => { drop(x); cellOf(x).state = "gap"; };
+  assert.deepEqual(lowered("room/post/design", away), []);
+  assert.ok(lowered("room/post/speed", away).some((line) => line.includes(`the evidence "${OPEN}" was removed`)));
+  assert.ok(lowered("room/post/design", (x) => { narrow(x); cellOf(x).state = "proven"; cellOf(x).evidence = [OPEN]; delete cellOf(x).waiting; }).some((line) => line.includes("is not proven on")));
+  // Every template of the real register asks for exactly what its test runs, and none is unreadable.
+  for (const [entry, { cases }] of Object.entries(written.proofs)) if (cases) assert.equal(palace.casesIn(read(palace.evidenceOf(entry).file), palace.evidenceOf(entry).title)?.size, cases.length, entry);
+});
+
+// Gap 4: one register entry changed from pause to close, and nothing else, passed with no problem.
+test("gap 4 · the action and the subject of a decision are the ones in its row of the plan", () => {
+  const PAUSE = Object.keys(written.decisions).find((id) => written.decisions[id].action === "pause"), [target] = written.decisions[PAUSE].applies, id = target.split("/")[1], row = live.plan.split("\n").find((line) => line.startsWith(`| \`${PAUSE}\` |`));
+  const close = (m) => { ability(m, id).state = "closed"; delete ability(m, id).package; }, bend = (m) => { close(m); m.decisions[PAUSE].action = "close"; };
+  says(close, `${id}: closed by ${PAUSE}, which is not a decision to close for ability/${id}`);
+  for (const more of [{}, { before: real() }]) {
+    says(bend, `decision ${PAUSE}: the plan says "להשהות" (pause), and the register says close`, more);
+    says(bend, `${id}: closed by ${PAUSE}, which is not a decision to close for ability/${id}`, more);
+    says((m) => { m.decisions[PAUSE].subject = "הכפתור ״גלה הכל על״ במחשבון"; }, `decision ${PAUSE}: the plan is about "${written.decisions[PAUSE].subject}", and the register is not`, more);
+  }
+  // Only the table of decisions counts, with one row for each, in words that are known.
+  const other = (cells) => ({ plan: live.plan.replace(row, cells) });
+  for (const word of ["לסגור", "להשהות או לא להחזיר", "", "pause"]) says(() => {}, `decision ${PAUSE}: the plan writes the action "${word}", which is not one of`, other(row.replace("| להשהות |", `| ${word} |`)));
+  says(bend, "which is not one of", other(row.replace("| להשהות |", "| לסגור |")));
+  says(bend, `decision ${PAUSE}: the plan writes it 2 times`, other(`${row}\n${row.replace("| להשהות |", "| לא להחזיר |")}`));
+  says(bend, `decision ${PAUSE}: the plan does not write it in its table of decisions`, { plan: `${live.plan.replace(row, "")}\n\n${row.replace("| להשהות |", "| לא להחזיר |")}` });
+  says(() => {}, `decision ${PAUSE}: the plan does not write it in its table of decisions`, other(row.replace("| 2026-12-24 |", "|")));
+  says(() => {}, `decision ${PAUSE}: the plan also says that it holds for ability/LN-cube-01`, other(row.replace(`\`${target}\``, `\`${target}\`, \`ability/LN-cube-01\``)));
+  // The plan and the register bent together: a decision that the base holds does not change under its id.
+  says(bend, `decision ${PAUSE}: was a decision to pause, and is now to close`, { before: real(), ...other(row.replace("| להשהות |", "| לא להחזיר |")) });
+  // As they are, all of them pass, and so does each action in its own word.
+  assert.deepEqual(problems(() => {}, { before: real() }), []);
+  assert.deepEqual(palace.DECISIONS, ACTIONS);
+  const mine = ruling(RULE, { action: "close", applies: ["ability/LN-cube-01"] });
+  assert.deepEqual(problems((m) => { const a = ability(m, "LN-cube-01"); a.state = "closed"; a.decisionId = RULE; delete a.package; delete a.census; m.decisions[RULE] = mine.x; }, under(mine)), []);
+});
+
+// Gap 5: the same job ran twice on one head. The second run printed 1440 only, and 390 was taken from the first.
+test("gap 5 · a job that ran again is read from its newest run alone; what it no longer says is missing", async () => {
+  const ENTRY = entryOf(written, "test/research-add-receipt-337.browser.mjs · [${name}] a saved finding opens"), { file } = palace.evidenceOf(ENTRY), { cases } = written.proofs[ENTRY], [phone, desktop] = cases, proofs = { [ENTRY]: { cases } };
+  const log = (...titles) => [`##[group]Run node --test ${file}`, `node --test ${file}`, "##[endgroup]", ...titles].join("\n"), ok = (title) => `✔ ${title} (12ms)`, bad = (title) => `✖ ${title} (12ms)`;
+  const run = (id, jobs, more = {}) => ({ id, name: "Research Sync", path: ".github/workflows/research-sync-gate.yml", head_sha: HEAD, status: "completed", conclusion: "success", jobs: jobs.map((job, i) => ({ id: id * 10 + i, name: "journal-browser", conclusion: "success", run_attempt: 1, ...job })), ...more });
+  const orders = (list) => (list.length < 2 ? [list] : list.flatMap((one, i) => orders([...list.slice(0, i), ...list.slice(i + 1)]).map((rest) => [one, ...rest])));
+  /** What the ledger says, which must be the same in every order in which GitHub may list the runs and the jobs. */
+  const said = async (...list) => {
+    const jobs = new Map(list.flatMap((one) => one.jobs.map((job) => [String(job.id), job]))), all = [];
+    for (const flip of [false, true]) for (const order of orders(list)) all.push((await ledger.collect({ head: HEAD, proofs, get: (url) => {
+      if (url.startsWith("actions/runs?")) return { workflow_runs: order };
+      if (url.includes("/jobs?")) { const mine = [...order.find((one) => String(one.id) === /runs\/(\d+)/.exec(url)[1]).jobs]; return { jobs: flip ? mine.reverse() : mine }; }
+      return jobs.get(/jobs\/(\d+)/.exec(url)[1]).log; }, now: new Date(0) })).ledger);
+    for (const one of all) assert.equal(ledger.writeResults(one), ledger.writeResults(all[0]), "the order of the list decides nothing"); return all[0].titles[ENTRY];
+  };
+  const why = (titles) => ledger.whyWaits({ head: HEAD, runs: { 1: { jobs: { "journal-browser": "success", other: "success" } }, 2: { jobs: { "journal-browser": "success", other: "success" } } }, titles: { [ENTRY]: titles } }, ENTRY, cases);
+  const full = run(1, [{ log: log(ok(phone), ok(desktop)) }]), part = run(2, [{ log: log(ok(desktop)) }]), pass = (id, job = "journal-browser") => ({ state: "pass", run: String(id), job }), missing = { state: "missing" };
+
+  const joined = await said(full, part); assert.deepEqual(joined, { [phone]: missing, [desktop]: pass(2) }); assert.equal(why(joined), `אין לה תוצאה רשומה על הראש הזה ב־״${phone}״`);
+  // The same when the newer run says nothing at all, when it was stopped in the middle, and when it is a second attempt of the same run.
+  assert.deepEqual(await said(full, run(2, [{ log: log() }])), { [phone]: missing, [desktop]: missing });
+  assert.deepEqual(await said(full, run(2, [{ log: log(ok(desktop)), conclusion: "cancelled" }], { conclusion: "cancelled" })), { [phone]: missing, [desktop]: pass(2) });
+  assert.deepEqual(await said(run(1, [{ log: log(ok(phone), ok(desktop)) }, { log: log(ok(desktop)), run_attempt: 2 }])), { [phone]: missing, [desktop]: pass(1) });
+  // An older run that was started again after a newer one is the newest.
+  assert.deepEqual(await said(run(1, [{ log: log(ok(desktop)), run_attempt: 2, started_at: "2026-12-31T09:00:00Z" }]), run(2, [{ log: log(ok(phone), ok(desktop)), started_at: "2026-12-31T08:00:00Z" }])), { [phone]: missing, [desktop]: pass(1) });
+  // A failure that a full newer run no longer has is over, and a newer failure stands.
+  assert.equal(why(await said(run(1, [{ log: log(bad(phone), ok(desktop)) }]), run(2, [{ log: log(ok(phone), ok(desktop)) }]))), "");
+  assert.equal((await said(full, run(2, [{ log: log(bad(phone), ok(desktop)) }])))[phone].state, "fail");
+  // Another job, or the same name in another workflow, is another part of the same head: they are still read together.
+  const elsewhere = (id, titles, more) => run(id, [{ log: log(...titles), name: "other" }], more);
+  assert.deepEqual(await said(run(1, [{ log: log(ok(phone)) }]), elsewhere(2, [ok(desktop)])), { [phone]: pass(1), [desktop]: pass(2, "other") });
+  assert.deepEqual(await said(run(1, [{ log: log(ok(phone)) }]), run(2, [{ log: log(ok(desktop)) }], { path: ".github/workflows/another.yml" })), { [phone]: pass(1), [desktop]: pass(2) });
+  assert.deepEqual(await said(full, elsewhere(2, [bad(phone)])), { [phone]: { state: "fail", run: "2", job: "other" }, [desktop]: pass(1) });
+  // Two jobs of one name in the same attempt are one execution: neither hides a failure of the other.
+  for (const [first, second] of [["2026-12-31T08:00:00Z", "2026-12-31T09:00:00Z"], ["2026-12-31T09:00:00Z", "2026-12-31T08:00:00Z"]]) assert.equal((await said(run(1, [{ log: log(bad(phone)), started_at: first }, { log: log(ok(phone), ok(desktop)), started_at: second }])))[phone].state, "fail");
+  // A job that was skipped never ran, so it replaces nothing.
+  assert.deepEqual(await said(full, run(2, [{ log: "", conclusion: "skipped" }])), { [phone]: pass(1), [desktop]: pass(1) });
+});
+
+test("a case that ran and is not in the register is written into the ledger, so that collecting again does not hide it", async () => {
+  const OPEN = entryOf(written, "test/post-open-scroll-337.browser.mjs"), { file, title } = palace.evidenceOf(OPEN), [phone, desktop] = written.proofs[OPEN].cases, narrow = { [OPEN]: { cases: [desktop] } };
+  const collected = async (text) => (await ledger.collect({ head: HEAD, proofs: narrow, get: (url) => (url.startsWith("actions/runs?") ? { workflow_runs: [{ id: 1, path: ".github/workflows/perf-drift-2029.yml", head_sha: HEAD, status: "completed", conclusion: "failure" }] } : url.includes("/jobs?") ? { jobs: [{ id: 1, name: "one", conclusion: "failure" }] } : text) })).ledger;
+  // From the reporter of the test itself, and from the line of the weekly run.
+  const said = [], log = console.log; console.log = (line) => said.push(line); let judged;
+  try { judged = runs.fileJudge(new Map([[file, [{ entry: OPEN, title, cases: [desktop], needed: true }]]]), {}); judged(file, `not ok 1 - ${phone}\nok 2 - ${desktop}\n1..2\n`, 1); } finally { console.log = log; }
+  for (const text of [[`##[group]Run node --test ${file}`, `node --test ${file}`, "##[endgroup]", `✖ ${phone} (12ms)`, `✔ ${desktop} (12ms)`], ["##[group]Run node test/helpers/browserRuns337.mjs", "node test/helpers/browserRuns337.mjs", "##[endgroup]", ...said]]) {
+    const one = await collected(text.join("\n")); assert.deepEqual(one.titles[OPEN], { [desktop]: { state: "pass", run: "1", job: "one" }, [phone]: { state: "fail", run: "1", job: "one" } });
+    assert.equal(ledger.whyWaits(one, OPEN, [desktop]), `נכשלה ב־״${phone}״ (ריצה 1)`);
+  }
 });
 
 test("the ledger reads the words of a reporter, and only under the command that starts the file", () => {
@@ -359,6 +497,9 @@ test("a ledger speaks of the tree it was measured on: anything else that changed
   } finally { fs.rmSync(at, { recursive: true, force: true }); }
   const page = (age) => palace.renderMatrix(real(), PASSED, age), old = page({ changed: ["a", "test/b"], tests: ["test/b"] });
   assert.match(old.split("\n").slice(0, 6).join("\n"), new RegExp(`המדידה ישנה.*${HEAD}`)); assert.match(page({ changed: [], tests: [] }).split("\n").slice(0, 6).join("\n"), /המדידה עדכנית/);
+  // For an acceptance the measurement is current, and there is something to compare with: a copy without a base cannot say what was given up.
+  const now = { changed: [], tests: [] }, m = real(); assert.equal(palace.readyToAccept([], now, { before: m }), true); assert.equal(palace.readyToAccept([], now, { measured: m }), true);
+  for (const [found, age, base] of [[[], now, {}], [["a problem"], now, { before: m }], [[], { changed: ["a"], tests: [] }, { before: m }], [[], null, { before: m }]]) assert.equal(palace.readyToAccept(found, age, base), false);
   assert.equal(palace.withoutAge(old), palace.withoutAge(page(null))); assert.notEqual(old, page(null));
   // A stale ledger is not a problem of the guard.
   assert.deepEqual(problems(() => {}, { results: { ...PASSED, head: "f".repeat(40) } }), []);

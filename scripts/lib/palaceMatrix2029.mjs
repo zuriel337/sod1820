@@ -15,6 +15,8 @@
 // walks, or `why` says how it is about the room.
 // A cell is proven only when every one of its proofs passed, in every case, on the head of acceptance-results.json (matrixResults2029.mjs). What
 // failed, skipped or never ran stands in `waiting` with its reason, and the cell with it. A skip is not a pass and a mention is not a run.
+// What was once required stays required, in a proven cell and in one that waits. `cases` is every case that the test's own source runs; no case, proof
+// or cell that the base holds, that was in the matrix when it was measured, or that the ledger knows is given up without a decision to lower the cell.
 // An ability names what carries it: `keep` holds code files and addresses, `census` holds entries of the existing censuses by id, `action:<id>` of
 // the action map and `cipher:<id>` of the cipher register. `decisions` is the register of what ZURIEL decided: each decision holds only for the
 // places in its `applies`, for its one action, and the plan writes it in the same words. `review` of a room is its independent review before it is
@@ -23,8 +25,8 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { nodeRuns, saysPassed, startedByWorkflows, titlePattern, workflowCommands } from "../../test/helpers/nodeRuns337.mjs";
-import { RESULTS_FILE, resultsOf, whyWaits } from "./matrixResults2029.mjs";
+import { caseTitle, nodeRuns, saysPassed, startedByWorkflows, titlePattern, workflowCommands } from "../../test/helpers/nodeRuns337.mjs";
+import { RESULTS_FILE, resultsOf, unasked, whyWaits } from "./matrixResults2029.mjs";
 import { reviewProblems, reviewSection } from "./roomReview2029.mjs";
 
 const DIR = "docs/reviews/royal-unified-preview-20261217";
@@ -36,6 +38,8 @@ export const PLAN_FILE = "docs/2029-implementation-dependency-plan-v1.md";
 const PLAN_SECTION = "unified-palace-20261230";
 /** What a decision of ZURIEL can do to a place of the matrix. */
 export const DECISIONS = { accept: "לקבל", close: "לא להחזיר", pause: "להשהות", lower: "להוריד", drop: "להסיר", move: "להעביר" };
+/** The head of the one table of the plan that holds the decisions, a row for each. */
+const DECISION_TABLE = ["החלטה", "על מה", "פעולה", "יום", "חלה על", "הנוסח ביומן"];
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/, SHA = /^[0-9a-f]{40}$/;
 // How much of an ability is in the code. A state further down is weaker, and the four at the top say that code carries it today.
 const RANK = { live: 0, weaker: 1, locked: 1, partial: 1, branch: 2, planned: 2, paused: 2, gone: 3, unknown: 3, closed: 3 };
@@ -52,6 +56,9 @@ export function matrixAge(results, matrix, root = process.cwd()) {
 const AGE = "**המדידה";
 /** The page without its line on the age of the measurement, which is true for the moment the page was written and is not compared later. */
 export const withoutAge = (page) => page.split("\n").filter((text) => !text.startsWith(AGE)).join("\n");
+
+/** Whether a matrix may go to an acceptance. An old measurement stops it, and so does having nothing to compare with: what was given up is then not known. */
+export const readyToAccept = (problems, age, { before, measured }) => !problems.length && age?.changed.length === 0 && Boolean(before || measured);
 
 /** One proof of a cell: `file · exact title`. */
 export function evidenceOf(entry) {
@@ -82,8 +89,40 @@ export function titlesIn(source) {
     const title = hit[4].replace(/\\(.)/g, "$1"), after = source.slice(hit.index + hit[0].length, hit.index + hit[0].length + 600);
     const options = helpers.get(hit[1]) ?? /^\s*,\s*\{([^}]*)\}/.exec(after)?.[1] ?? "", skip = /\bskip\b(?:\s*:\s*([^,}]+))?/.exec(options);
     const always = /\.(skip|todo)\b/.test(hit[2]) || /\btodo\s*:/.test(options) || /^(true\b|['"`])/.test(skip?.[1]?.trim() || "");
-    return { title, pattern: titlePattern(title), needs: [...new Set(needs(skip ? skip[1] || "skip" : ""))], off: always };
+    return { title, pattern: titlePattern(title), needs: [...new Set(needs(skip ? skip[1] || "skip" : ""))], off: always, at: hit.index, words: `${hit[3]}${hit[4]}${hit[3]}` };
   });
+}
+
+const MARK = "\0unknown", PLAIN = { Object, Array, String, Number, Math, JSON, Map, Set, undefined, NaN, encodeURIComponent, encodeURI };
+/** Something that this guard does not know, such as an import: it can be passed on, and whatever is made of its words or its members carries the mark. */
+const unknown = () => new Proxy(function () {}, { apply: unknown, construct: unknown, ownKeys: () => ["prototype", MARK], getOwnPropertyDescriptor: (target, key) => (key === MARK ? { value: MARK, enumerable: true, configurable: true } : Reflect.getOwnPropertyDescriptor(target, key)),
+  get: (target, key) => { if (typeof key === "symbol") { if (key === Symbol.unscopables) return undefined; throw new Error("not known here"); } return key === "prototype" ? target.prototype : unknown(); } });
+/** Whether a piece of a test file is whole. The engine itself is asked, so that strings, comments and patterns need no reading here. */
+const whole = (text) => { try { return Boolean(new Function(`return async () => {${text}\n}`)); } catch { return false; } };
+const casesRead = new Map();
+/** Every title that a template of this file really runs as, from the lists that the loops around it walk; `null` when they cannot be read from the
+ *  file alone. Nothing of the test runs: only its loops and the constants they name, and a list that depends on the environment is read both ways. */
+export function casesIn(source, title) {
+  const key = `${title}\n${source}`; if (!casesRead.has(key)) casesRead.set(key, readCases(source.replace(/\bimport\.meta\b/g, "import_meta"), title)); return casesRead.get(key);
+}
+function readCases(source, title) {
+  const upTo = (from, mark, tail) => { for (let at = source.indexOf(mark, from); at >= 0 && at - from < 20000; at = source.indexOf(mark, at + 1)) if (whole(source.slice(from, at + 1) + tail)) return source.slice(from, at + 1); return null; };
+  const loops = [...source.matchAll(/\bfor\s*\(\s*(?:const|let|var)\b/g)].map((hit) => hit.index), titles = new Set();
+  for (const set of [undefined, "1"]) {
+    const known = new Map(Object.entries({ ...PLAIN, process: { env: new Proxy({}, { get: () => set }) } }));
+    const scope = new Proxy({}, { has: (_, name) => name !== "titles_", get: (_, name) => { if (name === Symbol.unscopables) return undefined; if (!known.has(name)) { known.set(name, unknown()); known.set(name, constant(name)); } return known.get(name); } });
+    const run = (code, titles_) => new Function("scope_", "titles_", `with (scope_) { ${code} }`)(scope, titles_);
+    const constant = (name) => { const from = new RegExp(`(?<![\\w$.])const\\s+${escape(name)}\\s*=(?!=)`).exec(source); if (!from) return unknown();
+      const text = upTo(from.index, ";", "") ?? upTo(from.index, "\n", ""); try { return run(`return (${text.slice(from[0].length).replace(/;\s*$/, "")}\n);`); } catch { return unknown(); } };
+    for (const { at, words } of titlesIn(source).filter((one) => one.title === title)) {
+      // A loop is around the test when it is not whole before it, and is whole with it and the brackets that it opened.
+      const around = loops.filter((from) => from < at && !whole(source.slice(from, at)) && [0, 1, 2, 3, 4].some((n) => whole(`${source.slice(from, at)}0${"}".repeat(n)}`))).map((from) => upTo(from, ")", ";"));
+      if (!around.length) return null; const ran = [];
+      try { run(`${around.join(" ")} titles_.push(${words});`, ran); } catch { return null; }
+      if (!ran.length || ran.some((one) => one.includes(MARK))) return null; for (const one of ran) titles.add(one);
+    }
+  }
+  return titles.size ? titles : null;
 }
 
 /** The tests and checks that really run: started by a command of a workflow, on the weekly browser list, or in the preservation run of this guard.
@@ -107,8 +146,9 @@ export async function matrixSources({ base = "origin/main", root = process.cwd()
   const map = JSON.parse(read("docs/site-action-map-2029.json"));
   const { readJsonAt } = await import("../royal-parity-census-2029.mjs"); const addresses = new Set(map.routes.map((r) => r.path));
   const dateOf = (sha) => { try { return execFileSync("git", ["show", "-s", "--format=%cs", sha], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim() || null; } catch { return null; } };
-  return { map, dateOf, scenarios: JSON.parse(read("qa/site-e2e-families.json")), cipher: JSON.parse(read("docs/els-capability-register.json")), runs: readRuns(root), plan: read(PLAN_FILE), read, results: JSON.parse(read(RESULTS_FILE) || "null"),
-    exists: (f) => addresses.has(f) || fs.existsSync(path.join(root, f)), before: base ? readJsonAt(base, MATRIX_FILE) : null };
+  const results = JSON.parse(read(RESULTS_FILE) || "null"), before = base ? readJsonAt(base, MATRIX_FILE) : null, measured = base && results?.head ? readJsonAt(results.head, MATRIX_FILE) : null;
+  return { map, dateOf, scenarios: JSON.parse(read("qa/site-e2e-families.json")), cipher: JSON.parse(read("docs/els-capability-register.json")), runs: readRuns(root), plan: read(PLAN_FILE), read, results,
+    exists: (f) => addresses.has(f) || fs.existsSync(path.join(root, f)), before, measured };
 }
 export function matrixSummary(m) {
   const cells = m.rooms.flatMap((r) => Object.values(r.cells)); const by = (list, states) => Object.keys(states).map((s) => [s, list.filter((x) => x.state === s).length]).filter(([, n]) => n).map(([s, n]) => `${s} ${n}`).join(" · ");
@@ -134,7 +174,19 @@ function planNames(plan) {
   return { scenarios: [...new Set([...section.matchAll(/`(S\d+)`/g)].map((hit) => hit[1]))], measures: measures.split(" · ").map((label) => label.replace(/\.$/, "").trim()).filter(Boolean) };
 }
 
-export function matrixProblems(matrix, { map, scenarios, cipher = { capabilities: [] }, runs, plan = "", exists = () => true, read = () => null, before = null, results = null, dateOf }) {
+/** The rows of the plan's table of decisions, by id: what it says of each, column by column. */
+function planDecisions(plan) {
+  const rows = new Map(), cells = (text) => text.trim().replace(/^\||\|$/g, "").split("|").map((one) => one.trim()); let open = false;
+  for (const text of plan.split("\n")) {
+    if (!text.startsWith("|")) { open = false; continue; }
+    const row = cells(text); if (row.join("|") === DECISION_TABLE.join("|")) { open = true; continue; } if (!open || row.every((one) => /^:?-+:?$/.test(one))) continue;
+    const id = row[0].replaceAll("`", ""), [, subject, action, version, applies, quote] = row; rows.set(id, [...(rows.get(id) || []), row.length === DECISION_TABLE.length ? { subject, action, version, applies: [...applies.matchAll(/`([^`]+)`/g)].map((hit) => hit[1]), quote } : null]);
+  }
+  return rows;
+}
+
+/** `before` is the matrix of the base, and `measured` the one that stood on the head of the ledger. */
+export function matrixProblems(matrix, { map, scenarios, cipher = { capabilities: [] }, runs, plan = "", exists = () => true, read = () => null, before = null, measured = null, results = null, dateOf }) {
   const out = []; const say = (where, what) => { out.push(`${where}: ${what}`); };
   const domains = Object.keys(matrix.domains || {}); const seen = new Set();
   const inPlan = (row) => (Number.isInteger(row.package) && row.package >= 1 && row.package <= 21) || /^G[4-7]$/.test(row.package);
@@ -142,25 +194,32 @@ export function matrixProblems(matrix, { map, scenarios, cipher = { capabilities
 
   const rooms = new Map((matrix.rooms || []).map((r) => [r.id, r])), proofs = matrix.proofs || {}, cited = new Set();
 
-  // A decision holds for the places it names, for one action, and in the owner's words that the plan holds on the same line. Nothing else opens a way.
-  const decisions = matrix.decisions || {}, sound = new Set();
+  // A decision holds for the places it names, for one action and one subject, all as the plan's own row says them. Nothing else opens a way.
+  const decisions = matrix.decisions || {}, sound = new Set(), planned = planDecisions(plan);
   const lists = { ability: "abilities", scenario: "scenarios", measure: "measures", room: "rooms", review: "rooms" };
   const places = (target) => { const [kind, id, d] = target.split("/"); if (kind === "route") return true;
     return [matrix, before].some((m) => m?.[lists[kind]]?.some((x) => x.id === id)) && (d === undefined || (kind === "room" && Boolean(matrix.domains[d]))); };
   for (const [id, x] of Object.entries(decisions)) {
-    const from = out.length, line = plan.split("\n").find((text) => text.includes(id) && x.quote && text.includes(x.quote)) || "";
+    const from = out.length, rows = planned.get(id) || [], row = rows.length === 1 ? rows[0] : null, meant = row && Object.keys(DECISIONS).find((action) => DECISIONS[action] === row.action);
     if (!UUID.test(id) || /^(.)\1{7}/.test(id)) say(`decision ${id}`, "is not the full id of a journal row");
     if (!(String(x.subject || "").trim().length >= 5)) say(`decision ${id}`, "does not say what was decided about");
     if (!DECISIONS[x.action]) say(`decision ${id}`, `${x.action} is not one of ${Object.keys(DECISIONS).join(", ")}`);
     if (!(SHA.test(x.version || "") || (x.action !== "accept" && /^\d{4}-\d\d-\d\d$/.test(x.version || "")))) say(`decision ${id}`, x.action === "accept" ? "accepts without naming the exact version" : "names neither a version nor the day it was given");
     if (!(String(x.quote || "").trim().length >= 10)) say(`decision ${id}`, "does not hold the words of the decision");
-    else if (!line) say(`decision ${id}`, "the plan does not write it with these words");
     if (!x.applies?.length) say(`decision ${id}`, "names no place that it holds for");
-    for (const target of x.applies || []) {
-      if (!places(target)) say(`decision ${id}`, `${target} is not a place of the matrix`);
-      else if (line && !line.includes(`\`${target}\``)) say(`decision ${id}`, `the plan does not say that it holds for ${target}`);
+    for (const target of x.applies || []) if (!places(target)) say(`decision ${id}`, `${target} is not a place of the matrix`);
+    if (!row) say(`decision ${id}`, rows.length > 1 ? `the plan writes it ${rows.length} times` : "the plan does not write it in its table of decisions");
+    else {
+      if (!meant) say(`decision ${id}`, `the plan writes the action "${row.action}", which is not one of ${Object.values(DECISIONS).join(", ")}`);
+      else if (meant !== x.action) say(`decision ${id}`, `the plan says "${row.action}" (${meant}), and the register says ${x.action}`);
+      if (row.subject !== x.subject) say(`decision ${id}`, `the plan is about "${row.subject}", and the register is not`);
+      if (row.version !== x.version) say(`decision ${id}`, "the plan names another version or day");
+      if (row.quote !== x.quote) say(`decision ${id}`, "the plan does not write it with these words");
+      for (const target of x.applies || []) if (!row.applies.includes(target)) say(`decision ${id}`, `the plan does not say that it holds for ${target}`);
+      for (const target of row.applies) if (!x.applies?.includes(target)) say(`decision ${id}`, `the plan also says that it holds for ${target}`);
     }
-    if (line && x.version && !line.includes(x.version)) say(`decision ${id}`, "the plan names another version or day");
+    // A row of the journal does not change, so neither does what it decided: another decision has another id.
+    const was = before?.decisions?.[id]; if (was?.action && was.action !== x.action) say(`decision ${id}`, `was a decision to ${was.action}, and is now to ${x.action}`);
     if (out.length === from) sound.add(id);
   }
   /** Whether a decision of ZURIEL, by this id or by any, does one of these actions to this place, and to this version of it. */
@@ -186,6 +245,7 @@ export function matrixProblems(matrix, { map, scenarios, cipher = { capabilities
     if (!reach.length) return say(at, `${file} is started with the name pattern '${commands[0].pattern}', which leaves "${title}" out`);
     const missing = found.needs.filter((name) => !reach.some((c) => c.env.includes(name)));
     if (missing.length) return say(at, `"${title}" needs ${missing.join(", ")}, which no run of ${file} provides`);
+    if (titles && found.title !== title) return say(at, `"${title}" is one case of "${found.title}": name the test as it is declared, with every case`);
     if (!claim) return say(at, `\`proofs\` does not say what "${title}" proves`);
     if (!claim.cells?.[room.id]?.includes(d)) return say(at, `"${title}" is not a proof of this cell. What it proves: ${claim.proves}`);
     if (claim.list ? !names(listed(claim.list) || "") : !names(text) && !(claim.why?.length > 20)) return say(at, claim.list ? `${file} walks ${claim.list}, which does not hold this room` : `${file} names none of the addresses or actions of this room, and \`why\` does not say how it is about it`);
@@ -221,6 +281,13 @@ export function matrixProblems(matrix, { map, scenarios, cipher = { capabilities
     if (!String(claim.runs || "").trim()) say(entry, "does not say which job runs it");
     if (template !== Boolean(claim.cases?.length)) say(entry, template ? "is a template and names none of its cases" : "names cases, and its title is not a template");
     if (claim.cases && new Set(claim.cases).size !== claim.cases.length) say(entry, "names a case twice");
+    // The test's own source says which cases there are.
+    if (template && claim.cases?.length) {
+      const { file, title } = evidenceOf(entry), { text, titles } = sourceOf(file), runs_ = titles && casesIn(text, title), asked = new Set(claim.cases.map((value) => caseTitle(title, value)));
+      if (!runs_) say(entry, "its cases cannot be read from the source of the test: let a loop walk a list that is written in the file");
+      for (const one of runs_ || []) if (!asked.has(one)) say(entry, `the test also runs as "${one}", and \`cases\` does not ask for it`);
+      if (runs_) for (const one of asked) if (!runs_.has(one)) say(entry, `\`cases\` asks for "${one}", which the test does not run`);
+    }
     if (claim.list && listed(claim.list) === null) say(entry, `${claim.list} does not exist`);
     if (!Object.keys(claim.cells || {}).length) say(entry, "is a proof of no cell");
     for (const [id, list] of Object.entries(claim.cells || {})) for (const d of list) {
@@ -270,6 +337,26 @@ export function matrixProblems(matrix, { map, scenarios, cipher = { capabilities
 
   out.push(...reviewProblems(matrix, { ruled, before, dateOf }));
 
+  // What was asked of a proof stays asked, against the base, against the matrix that was measured, and against the ledger. Only a decision to lower every
+  // cell that leaned on it gives it up; none makes a case that failed into a pass (`resultsOf`).
+  const bases = [before, measured].filter(Boolean), asks = (entry, cases) => (cases?.length ? cases : [""]).map((value) => caseTitle(evidenceOf(entry).title, value));
+  const released = (entry) => { const cells = [matrix, ...bases].flatMap((m) => Object.entries(m.proofs?.[entry]?.cells || {}).flatMap(([id, list]) => list.map((d) => `room/${id}/${d}`))); return cells.length > 0 && cells.every((target) => ruled(target, ["lower"])); };
+  for (const entry of new Set(bases.flatMap((m) => Object.keys(m.proofs || {})))) {
+    if (!proofs[entry] || released(entry)) continue; const now = new Set(asks(entry, proofs[entry].cases));
+    for (const one of new Set(bases.flatMap((m) => (m.proofs?.[entry] ? asks(entry, m.proofs[entry].cases) : [])))) if (!now.has(one)) say(entry, `the case "${one}" was required, and no longer is`);
+  }
+  for (const entry of Object.keys(results?.titles || {})) {
+    if (released(entry)) continue; const known = `the ledger of ${String(results.head).slice(0, 10)}`;
+    if (!proofs[entry]) say(entry, `${known} holds its result, and the register dropped it`);
+    else for (const value of unasked(results, entry, proofs[entry].cases)) say(entry, `${known} knows the case "${caseTitle(evidenceOf(entry).title, value)}", and \`cases\` does not ask for it`);
+  }
+  const leans = (c) => [...(c?.evidence || []), ...Object.keys(c?.waiting || {})];
+  for (const base of bases) for (const old of base.rooms) for (const [d, c] of Object.entries(old.cells)) {
+    const now = rooms.get(old.id)?.cells[d]; if (ruled(`room/${old.id}/${d}`, ["lower"]) || (!rooms.has(old.id) && ruled(`room/${old.id}`, ["drop"]))) continue;
+    if (base === before && c.state === "proven" && now?.state !== "proven") continue; // said below, by its state
+    for (const e of leans(c)) if (!leans(now).includes(e)) { const text = `${old.id} / ${d}: the evidence "${e}" was removed`; if (!out.includes(text)) out.push(text); }
+  }
+
   // Against the base nothing weakens silently: what was proven stays proven by the same tests, an address stays in its room, and an ability keeps
   // its state, its files and its census entries, unless ZURIEL decided so for exactly that item.
   for (const old of before?.rooms || []) {
@@ -278,7 +365,6 @@ export function matrixProblems(matrix, { map, scenarios, cipher = { capabilities
     for (const [d, c] of Object.entries(old.cells)) {
       if (c.state !== "proven" || ruled(`room/${old.id}/${d}`, ["lower"])) continue;
       if (now.cells[d]?.state !== "proven") say(`${old.id} / ${d}`, "was proven and no longer is");
-      else for (const e of c.evidence || []) if (!now.cells[d].evidence?.includes(e)) say(`${old.id} / ${d}`, `the evidence "${e}" was removed`);
     }
   }
   for (const a of before?.abilities || []) {

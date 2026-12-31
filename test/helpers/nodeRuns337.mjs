@@ -108,6 +108,14 @@ export function caseStates(title, cases, seen) {
     return [value, WORST.find(state => found.includes(state)) || 'missing'];
   }));
 }
+/** What a run says about cases of a template that `cases` does not list: a register that asks for less than its test runs. Another title that the
+ *  same `source` declares is not a case of this one. */
+export function strayCases(title, cases, seen, source) {
+  if (!cases?.length) return [];
+  const known = new Set(cases.map(value => caseTitle(title, value))), wide = titlePattern(title);
+  const others = [...source.matchAll(/\b(?:test|it)\(\s*(['"`])((?:\\.|(?!\1)[^\\])*)\1/g)].map(hit => hit[2].replace(/\\(.)/g, '$1')).filter(other => other !== title).map(titlePattern);
+  return seen.filter(one => wide.test(one.title) && !known.has(one.title) && !others.some(other => other.test(one.title)));
+}
 
 /** Whether a file reports its tests one by one (node:test). A plain script does not: it says in its own words what passed. */
 export const reportsTests = file => /['"]node:test['"]/.test(readFileSync(new URL(file, root), 'utf8'));
@@ -149,7 +157,8 @@ export function judgeRun(output, { code = 0, titles = [], tap = true, skips = []
   return { ...count, problems: [...problems] };
 }
 
-/** The line a run prints for one case of one title of the matrix. The ledger reads it, and only from a command that starts one of the two runs. */
+/** The line a run prints for one case of one title of the matrix, also for a case that the register does not list. The ledger reads it, and only from a
+ *  command that starts one of the two runs. */
 export const EVIDENCE_LINE = 'EVIDENCE_337 ';
 /** One reading of a file for both runs: `named` is every title of the matrix by file (evidenceByFile), and a title that a proven cell leans on must
  *  pass. `unused(files)` are the allowed skips of these files that did not skip: such a line comes off the list. */
@@ -157,7 +166,10 @@ export function fileJudge(named, allowed = skips()) {
   const used = new Set(), leave = file => Object.keys(allowed).filter(key => key.startsWith(`${file} · `)).map(key => key.slice(file.length + 3));
   const judge = (file, output, code) => {
     const tap = reportsTests(file), mine = named.get(file) || [], seen = tap ? tapResults(output) : plainResults(output, caseTitles(mine));
-    for (const { entry, title, cases } of mine) for (const [value, state] of Object.entries(caseStates(title, cases, seen))) console.log(EVIDENCE_LINE + JSON.stringify({ entry, case: value, state }));
+    for (const { entry, title, cases } of mine) {
+      for (const [value, state] of Object.entries(caseStates(title, cases, seen))) console.log(EVIDENCE_LINE + JSON.stringify({ entry, case: value, state }));
+      for (const one of strayCases(title, cases, seen, readFileSync(new URL(file, root), 'utf8'))) console.log(EVIDENCE_LINE + JSON.stringify({ entry, case: one.title, state: one.state }));
+    }
     for (const one of seen) if (one.state === 'skipped') used.add(`${file} · ${one.title}`);
     return { file, tap, ...judgeRun(output, { code, tap, skips: leave(file), titles: mine.filter(one => one.needed) }) };
   };
