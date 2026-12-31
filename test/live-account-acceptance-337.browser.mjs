@@ -50,7 +50,9 @@ async function world(fault = '', latency = 0) {
       atomic_or_composite: 'atomic', computed_value: method.fn(input().p_phrase), ...(fault === 'no-version' ? {} : { definition_version: 1 }) })) };
     if (rpc === 'rd_is_admin') return { body: mine && server.role === 'admin' };
     if (rpc === 'community_admin_reports') return fault === 'open-management' ? { body: [] } : { status: 400, body: { code: 'P0001', message: 'not authorized' } };
-    if (rpc === 'research_state_snapshot_v1') return mine || fault === 'open-research' ? { body: snapshot() } : refused;
+    // The fault: the pages (they name a browser) get the saved rows without what names a finding, so only the exact spelling is known.
+    const nameless = rows => rows.map(row => ({ ...row, metadata: { ...row.metadata, findingId: undefined, methodVersion: undefined } }));
+    if (rpc === 'research_state_snapshot_v1') return mine || fault === 'open-research' ? { body: fault === 'spelling' && headers['user-agent'] ? { ...snapshot(), saved: nameless(server.research.saved) } : snapshot() } : refused;
     if (rpc === 'research_state_apply_ops_v1') {
       if (!mine) return refused;
       const { p_ops, p_batch_id } = input();
@@ -130,6 +132,7 @@ const FAULTS = [
   ['lost-display', /display choice is confirmed/],
   ['no-version', /finding of the calculator/],
   ['hall-closed', /know the saved finding.*the Hall/],
+  ['spelling', /vowel points.*the calculator/],
   ['public-journey', /one private journey/],
   ['lost-place', /same place/],
   ['open-management', /management centre/],
