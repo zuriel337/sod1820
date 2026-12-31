@@ -7,7 +7,7 @@ set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$HERE/../../.." && pwd)
 PG=${PG_BIN:-$(ls -d /usr/lib/postgresql/*/bin 2>/dev/null | sort -V | tail -1)}
 [ -x "$PG/initdb" ] || { echo "PostgreSQL server binaries not found: set PG_BIN"; exit 2; }
-PORT=${POST_UNITS_PG_PORT:-54415}; EXPECTED=78
+PORT=${POST_UNITS_PG_PORT:-54415}; EXPECTED=87
 SQL=${POST_UNITS_INTAKE_SQL:-$HERE/01-intake.sql}   # another version of the file: the same scenarios as a counter-example (README.md, "The harness")
 T=$(mktemp -d); chmod 755 "$T"; [ "$(id -u)" != 0 ] || chown postgres "$T"
 as() { if [ "$(id -u)" = 0 ]; then su postgres -s /bin/bash -c "$1"; else bash -c "$1"; fi; }
@@ -408,6 +408,112 @@ Q -c "update public.posts set tags = '{}' where id = 5140"; L17="$L17 / $(mark "
 is "$L17 / $(mark "$(oid 5140)") $(Q -c "select count(*) from public.fn_research_open_findings_v1() where source_ref like 'posts:5140#%'")" \
    '1 posts:5140#update:2026-12-29:כותרת|approved|public|no mark|-|- nothing asked "no_decision_waits" / posts:5140#update:2026-12-29:כותרת|approved|public|l-unit|segment_and_claims|- / posts:5140#update:2026-12-29:כותרת|approved|public|l-unit|segment_and_claims|post_unpublished 0' \
    'L17 a post that is not public: nothing is adopted, asked or answered; once public the row is adopted, and when the post leaves the public again the mark is closed and the reader of open findings does not return the row'
+# the same post gives the same answer, whatever was saved before it. T_MOVED: the heading and the date of l-unit went to moved-unit; T_TWICE: both have them
+T683=('תרפג|רגיל|683' 'חסד תורה|רגיל|683')
+T_FIRST=$(stack "$(unit l-unit 'כותרת' 2026-12-29 "${T683[@]}")$(unit moved-unit 'לפני כן' 2026-12-27 "${T683[@]}")")
+T_MOVED=$(stack "$(unit moved-unit 'כותרת' 2026-12-29 "${T683[@]}")$(unit l-unit 'שם אחר' 2026-12-28 "${T683[@]}")")
+T_TWICE=$(stack "$(unit moved-unit 'כותרת' 2026-12-29 "${T683[@]}")$(unit l-unit 'כותרת' 2026-12-29 "${T683[@]}")")
+T_GONE=$(stack "$(unit moved-unit 'כותרת' 2026-12-29 "${T683[@]}")")
+dated() { native "$1"; other "$(oid "$1")" "posts:$1#update:2026-12-29:כותרת" 'תרפג = חסד תורה = 683' '{תרפג,"חסד תורה"}' 683 "$2" "$3" "$P683"; }
+rel() { sed "s/$1/POST/g"; }   # what is said of one post, without its number, so that two posts can be compared
+story() { echo "$(mark "$(oid "$1")") / $(own "$1") / $(said "$1")" | rel "$1"; }
+dated 5180 approved public; save 5180 "$T_FIRST"; L19=$(story 5180); W0=$(words "$(oid 5180)"); save 5180 "$T_MOVED"; dated 5181 approved public; save 5181 "$T_MOVED"
+is "$L19 // $(story 5180) // $([ "$(story 5180)" = "$(story 5181)" ] && echo 'as in a first reading') $([ "$(words "$(oid 5180)")" = "$W0" ] && echo 'as it was') $(again 5180 "$T_MOVED") $(asked 5180)" \
+   'posts:POST#update:2026-12-29:כותרת|approved|public|l-unit|segment_and_claims|- / posts:POST#moved-unit|«תרפג» = «חסד תורה» = 683 · רגיל|candidate|private / l-unit:683:same moved-unit:683:same // posts:POST#update:2026-12-29:כותרת|approved|public|moved-unit|segment_and_claims|- / posts:POST#l-unit|«תרפג» = «חסד תורה» = 683 · רגיל|candidate|private / moved-unit:683:same l-unit:683:same // as in a first reading as it was later saves write nothing nothing asked' \
+   'L19 an adopted row is weighed again on every save: when the heading and the date it names move to another unit, it is that unit'"'"'s, exactly as in a first reading of the same post; its address and its words stay'
+case_row moved "$(oid 5180)" 5180; case_row moved_first "$(oid 5181)" 5181
+save 5180 "$T_TWICE"; L20=$(story 5180); dated 5182 approved public; save 5182 "$T_TWICE"; case_row twice "$(oid 5180)" 5180
+is "$L20 // $([ "$L20" = "$(story 5182)" ] && echo 'as in a first reading') $(again 5180 "$T_TWICE") $(asked 5180)" \
+   'posts:POST#update:2026-12-29:כותרת|approved|public|no mark|-|- / none / moved-unit:683:needs_decision:segment_unknown:POST l-unit:683:needs_decision:segment_unknown:POST // as in a first reading later saves write nothing posts:5180#l-unit = 683|segment_unknown|post_unit_decision|pending|1 ; posts:5180#moved-unit = 683|segment_unknown|post_unit_decision|pending|1' \
+   'L20 two units with the same heading and date: a row that one of them had already is no longer its row, and the case waits for an answer, exactly as in a first reading'
+answer 5180 l-unit 683 same "$(oid 5180)" >/dev/null; L21=$(story 5180); save 5180 "$T_MOVED"; L21="$L21 // $(story 5180)"; save 5180 "$T_GONE"; L21="$L21 // $(story 5180)"; save 5180 "$T_TWICE"; L21="$L21 // $(story 5180)"
+is "$L21" \
+   'posts:POST#update:2026-12-29:כותרת|approved|public|l-unit|administrator_decision|- / posts:POST#moved-unit|«תרפג» = «חסד תורה» = 683 · רגיל|candidate|private / moved-unit:683:same l-unit:683:same // posts:POST#update:2026-12-29:כותרת|approved|public|l-unit|administrator_decision|- / posts:POST#moved-unit|«תרפג» = «חסד תורה» = 683 · רגיל|candidate|private / moved-unit:683:same l-unit:683:same // posts:POST#update:2026-12-29:כותרת|approved|public|moved-unit|segment_and_claims|- / none / moved-unit:683:same // posts:POST#update:2026-12-29:כותרת|approved|public|l-unit|administrator_decision|- / posts:POST#moved-unit|«תרפג» = «חסד תורה» = 683 · רגיל|candidate|private / moved-unit:683:same l-unit:683:same' \
+   'L21 an answer names the unit by its id and wins wherever its heading goes; while that unit is not in the post the row is weighed as any other; when the unit is back with the same claims, so is the answer'
+save 5180 "$(stack "$(unit renamed-unit 'כותרת' 2026-12-29 "${T683[@]}")$(unit moved-unit 'כותרת' 2026-12-29 "${T683[@]}")")"; L22=$(story 5180); save 5180 "$(stack "$(unit l-unit 'כותרת' 2026-12-29 'תרפג|רגיל|683')$(unit moved-unit 'כותרת' 2026-12-29 "${T683[@]}")")"
+is "$L22 // $(story 5180)" \
+   'posts:POST#update:2026-12-29:כותרת|approved|public|l-unit|administrator_decision|unit_removed / none / renamed-unit:683:needs_decision:segment_unknown:POST moved-unit:683:needs_decision:segment_unknown:POST // posts:POST#update:2026-12-29:כותרת|approved|public|l-unit|administrator_decision|unit_removed / posts:POST#l-unit|«תרפג» = 683 · רגיל|candidate|private / l-unit:683:same moved-unit:683:needs_decision:segment_unknown:POST' \
+   'L22 the answered unit is there under another id, or says something else: the answer does not pass to another unit or to other claims, and the case waits again'
+
+dated 5183 candidate private; save 5183 "$T_FIRST"; publish "$(ids "$(oid 5183)")" false >/dev/null; L23=$(mark "$(oid 5183)" | rel 5183)
+for h in "$T_MOVED" "$T_TWICE" '<p>שתי היחידות הוסרו</p>' "$T_MOVED"; do save 5183 "$h"; L23="$L23 / $(mark "$(oid 5183)" | rel 5183) $(seen 5183)"; [ "$h" != "$T_TWICE" ] || L23="$L23 $(publish "$(ids "$(oid 5183)")" true | g refused) $(again 5183 "$h")"; done
+is "$L23" \
+   'posts:POST#update:2026-12-29:כותרת|approved|public|l-unit|segment_and_claims|- / posts:POST#update:2026-12-29:כותרת|approved|public|moved-unit|segment_and_claims|- 1 / posts:POST#update:2026-12-29:כותרת|approved|public|moved-unit|segment_and_claims|needs_decision 1 {"not_in_the_post": 1} later saves write nothing / posts:POST#update:2026-12-29:כותרת|approved|private|moved-unit|segment_and_claims|unit_removed 0 / posts:POST#update:2026-12-29:כותרת|approved|public|moved-unit|segment_and_claims|- 1' \
+   'L23 a row that was published through its unit: it follows the heading to the other unit; while its place is in doubt it has no place and who sees it does not change; when the post stops saying it, it is closed, and it returns with it'
+
+newpost 5184; save 5184 "$T_GONE"; O5=$(Q -c "select id from public.research_objects where source_ref = 'posts:5184#moved-unit'"); late() { other "$(oid "$1")" "posts:$1#update:2026-12-29:כותרת" 'תרפג = חסד תורה = 683' '{תרפג,"חסד תורה"}' 683 approved public "$P683"; save "$1" "$T_GONE"; }
+late 5184; L24="$(story 5184) $(Q -c "select meta #>> '{ext,post_unit,closed,reason}' from public.research_objects where id = '$O5'")"; Q -c "update public.research_objects set source_ref = 'posts:5184#update:2026-12-01:כותרת' where id = '$(oid 5184)'"; save 5184 "$T_GONE"; L24="$L24 / $(said 5184) $(own 5184)"
+A6=$(answer 5184 moved-unit 683 separate); L24="$L24 / $(echo "$A6" | g result) $(own 5184)"; U6=$(desk undo "$(ids "$(oid 5184)")" "{\"receipt\":\"$(echo "$A6" | g receipt | tr -d '"')\"}" | g applied done refused); save 5184 "$T_GONE"
+newpost 5185; save 5185 "$T_GONE"; O6=$(Q -c "select id from public.research_objects where source_ref = 'posts:5185#moved-unit'"); publish "$(ids "$O6")" false >/dev/null; late 5185
+is "$L24 / $U6 $(said 5184) $(rows 5184) // $(story 5185)" \
+   'posts:POST#update:2026-12-29:כותרת|approved|public|moved-unit|segment_and_claims|- / none / moved-unit:683:same not_this_unit / moved-unit:683:needs_decision:segment_unknown:5184 none / "restored" posts:5184#moved-unit|«תרפג» = «חסד תורה» = 683 · רגיל|candidate|private / true 1 {} moved-unit:683:needs_decision:segment_unknown:5184 2 // posts:POST#update:2026-12-29:כותרת|approved|public|no mark|-|- / posts:POST#moved-unit|«תרפג» = «חסד תורה» = 683 · רגיל|approved|public / moved-unit:683:same' \
+   'L24 a row recorded after the unit had its own candidate is weighed like any other and the untouched candidate is closed; undoing "separate" returns that candidate and does not delete it; a row of the unit the administrator approved stays the unit'"'"'s'
+
+L25=$(Q <<'S'
+begin;
+create function pg_temp.u(p_id text, p_title text, p_head text, p_day text, p_words text[]) returns text language sql as $f$
+  select format('<section id="%s" data-sod-unit="%s" aria-labelledby="%s"><h2 id="%s">%s</h2><time datetime="%s">x</time>', p_id, p_id, p_title, p_title, p_head, p_day)
+    || (select string_agg(format('<p data-expression="%s" data-method="רגיל" data-result="683">x</p>', w), '') from unnest(p_words) w) || '</section>' $f$;
+create temp table c as select row_number() over () as n, x as html from unnest(array[
+  pg_temp.u('l', 'l-t', 'כותרת', '2026-12-29', '{תרפג,חסד תורה}') || pg_temp.u('m', 'm-t', 'אחרת', '2026-12-27', '{תרפג,חסד תורה}'),
+  pg_temp.u('m', 'm-t', 'כותרת', '2026-12-29', '{תרפג,חסד תורה}') || pg_temp.u('l', 'l-t', 'חדשה', '2026-12-28', '{תרפג,חסד תורה}'),
+  pg_temp.u('l', 'l-t', 'כותרת', '2026-12-29', '{תרפג,חסד תורה}') || pg_temp.u('m', 'm-t', 'כותרת', '2026-12-29', '{תרפג,חסד תורה}'),
+  pg_temp.u('m', 'm-t', 'כותרת', '2026-12-29', '{תרפג,חסד תורה}'),
+  pg_temp.u('l', 'l-t', 'חדשה', '2026-12-28', '{תרפג,חסד תורה}') || pg_temp.u('m', 'm-t', 'אחרת', '2026-12-27', '{תרפג,חסד תורה}'),
+  pg_temp.u('l', 'l-t', 'כותרת', '2026-12-29', '{תרפג}') || pg_temp.u('m', 'm-t', 'אחרת', '2026-12-27', '{תרפג,חסד תורה}'),
+  pg_temp.u('l', 'l-2', 'חדשה', '2026-12-28', '{תרפג,חסד תורה}') || pg_temp.u('m', 'l-t', 'אחרת', '2026-12-27', '{תרפג,חסד תורה}'),
+  '<p>אין יחידה</p>']) x;
+create temp table w as select row_number() over () as n, x.* from (values ('{#update:2026-12-29:כותרת}'::text[], 'approved', 'public'), ('{#update:2026-12-29:כותרת}', 'candidate', 'private'), ('{#l-t}', 'approved', 'public'),
+  ('{#l}', 'approved', 'public'), ('{""}', 'approved', 'public'), ('{#update:2026-12-29:כותרת,#l-t}', 'approved', 'public')) x(refs, status, privacy);
+create function pg_temp.reading(p_id bigint, p_w bigint, p_saves bigint[]) returns text language plpgsql as $f$
+declare v bigint; v_w record; r jsonb;
+begin
+  select * into v_w from w where n = p_w;
+  insert into public.posts (id, title, slug, date, tags, source) values (p_id, 'x', 'x-' || p_id, now() - interval '1 day', '{}', 'wp');
+  insert into public.research_objects (kind, statement, terms, value, source, source_ref, status, privacy_scope, engine_verified, engine_detail, created_at)
+    select 'relation', 'תרפג = חסד תורה = 683', '{תרפג,חסד תורה}', 683, 'posts', 'posts:' || p_id || x, v_w.status, v_w.privacy, true, '{"method": "רגיל"}', now() + o * interval '1 second' from unnest(v_w.refs) with ordinality q(x, o);
+  foreach v in array p_saves loop update public.posts set content = (select html from c where n = v) where id = p_id; end loop;
+  r := public.post_unit_intake_v1(p_id);
+  return replace((select string_agg(concat_ws(':', u->>'unit_id', g->>'value', g->>'result', g->>'reason', jsonb_array_length(g->'rows'), (select o.source_ref || o.privacy_scope from public.research_objects o where o.id = (g->>'id')::uuid)), ' ')
+                    from jsonb_array_elements(r->'units') u, jsonb_array_elements(u->'groups') g)
+    || ' | ' || (select string_agg(concat_ws(':', o.source_ref, o.status, o.privacy_scope, case when o.meta #> '{ext,post_unit,closed}' is null then (o.meta #>> '{ext,post_unit,unit_id}') || coalesce(o.meta #>> '{ext,post_unit,basis}', '') end), ' ' order by o.source_ref, o.statement)
+                   from public.research_objects o where split_part(o.source_ref, '#', 1) = 'posts:' || p_id
+                    and (o.meta #> '{ext,post_unit,closed}' is null or o.meta #> '{ext,post_unit,adopted}' is not null or o.meta #> '{ext,post_unit,intake}' is null)), p_id::text, 'P');
+end $f$;
+create temp table h as select w.n as w, a.n as a, b.n as b, pg_temp.reading(100000 + w.n * 1000 + a.n * 10 + b.n, w.n, array[a.n, b.n]) as got from w, c a, c b;
+create temp table f as select w.n as w, b.n as b, pg_temp.reading(200000 + w.n * 1000 + b.n, w.n, array[b.n]) as want from w, c b where b.n < 8;
+create temp table t as select h.*, f.want from h join f using (w, b) where a < 8;
+select count(*) || ' histories, ' || count(*) filter (where got is distinct from want) || ' end otherwise than a first reading of the same post, ' || count(distinct (w, want)) || ' readings' from t;
+rollback;
+S
+)
+is "$L25" '294 histories, 0 end otherwise than a first reading of the same post, 29 readings' \
+   'L25 every pair of seven posts, saved one after the other, over six sets of rows of other writers (their addresses, open or private, one or two): the last post alone decides which row belongs to which unit, what waits and who sees it'
+
+# what one word is said to be by another method is never hidden by what is not said of the other word
+part() { newpost "$1"; other "$(oid "$1")" "posts:$1$2" '«גז» = «דו» = 10 · רגיל' '{גז,דו}' 10 approved public "$3"; save "$1" "$(unit l-method 'שיטה' 2026-12-29 'גז|רגיל|10' 'דו|רגיל|10')"; story "$1"; }
+w() { echo "{\"phrase\": \"$1\", \"result\": ${3:-10}${2:+, \"method\": \"$2\"}}"; }
+L26=""; i=5186
+for d in "{\"results\": [$(w גז אטבח), $(w דו רגיל)]}" "{\"results\": [$(w גז אטבח), $(w דו)]}" "{\"results\": [$(w דו), $(w גז אטבח)]}" "{\"results\": [$(w גז רגיל), $(w דו)]}" "{\"results\": [$(w גז), $(w דו)]}"; do L26="$L26$(part $i '#l-method' "$d")"$'\n'; i=$((i+1)); done
+is "$L26$(part 5191 '#update:2026-12-29:שיטה' "{\"results\": [$(w גז אטבח), $(w דו)]}")" \
+   "$(for x in 1 2 3; do echo 'posts:POST#l-method|approved|public|no mark|-|- / none / l-method:10:needs_decision:address_taken:POST'; done; for x in 1 2; do echo 'posts:POST#l-method|approved|public|l-method|segment_and_claims|- / none / l-method:10:same'; done)
+posts:POST#update:2026-12-29:שיטה|approved|public|no mark|-|- / posts:POST#l-method|«גז» = «דו» = 10 · רגיל|candidate|private / l-method:10:same" \
+   'L26 a row whose sentence is the unit'"'"'s, with one word by another method: never adopted, whether the method of the other word is written or missing and in whichever order; where nothing contradicts it, a missing method is still read from the sentence'
+L27=""; i=5192
+for d in "{\"verified\": [$(w גז אטבח)]}" "{\"checks\": {\"first\": $(w גז אטבח)}}" "{\"facts\": [{\"phrases\": [\"גז\", \"דו\"], \"method\": \"אטבח\", \"value\": 10}]}" "{\"results\": [$(w גז רגיל 11), $(w דו)]}" "{\"results\": [$(w גז 'שיטה עלומה'), $(w דו)]}" \
+         '{"facts": {"גז": {"method": "אטבח", "value": 10}, "דו": {"value": 10}}}' '{"גז": {"אטבח": 10}, "דו": {"רגיל": 10}}' '{"by_method": {"אטבח": {"גז": 10}, "רגיל": {"דו": 10}}}' '{"אטבח": 10}' '{"גז": 11, "דו": 10}' \
+         "{\"method\": \"אטבח\", \"results\": [$(w גז רגיל), $(w דו רגיל)]}" "{\"claimed_method\": \"אטבח\", \"method\": \"רגיל\"}" "{\"engine\": \"fn_atbach\", \"results\": [$(w גז), $(w דו)]}"; do L27="$L27$(part $i '#l-method' "$d" | cut -d/ -f1,3 | cut -d'|' -f4-)"$'\n'; i=$((i+1)); done
+newpost 5210; other "$(oid 5210)" 'posts:5210#l-method' 'גז = דו = 10 (באטב״ח)' '{גז,דו}' 10 approved public "$(by רגיל 10 גז דו)"; save 5210 "$(unit l-method 'שיטה' 2026-12-29 'גז|רגיל|10' 'דו|רגיל|10')"
+newpost 5211; other "$(oid 5211)" 'posts:5211#l-method' 'גז = דו = 11' '{גז,דו}' 10 approved public "$(by רגיל 10 גז דו)"; save 5211 "$(unit l-method 'שיטה' 2026-12-29 'גז|רגיל|10' 'דו|רגיל|10')"
+newpost 5212; other "$(oid 5212)" 'posts:5212#l-method' 'הביטוי גז שווה לדו: שניהם 10 בגימטריה רגילה (שני ביטויים, 29.12.2026)' '{גז,דו}' 10 approved public "{\"method\": \"ragil\", \"results\": [$(w גז רגיל), $(w דו רגיל), $(w גז אטבח 99), $(w תורה רגיל 611)], \"engine\": \"fn_ragil\"}"; save 5212 "$(unit l-method 'שיטה' 2026-12-29 'גז|רגיל|10' 'דו|רגיל|10')"
+newpost 5213; other "$(oid 5213)" 'posts:5213#l-method' 'שני הביטויים שווים 10' '{גז,דו}' 10 approved public '{"checked": {"גז": {"רגיל": 10, "אטבח": 99}, "דו": {"method": "ragil", "value": 10}}}'; save 5213 "$(unit l-method 'שיטה' 2026-12-29 'גז|רגיל|10' 'דו|רגיל|10')"
+is "$L27$(said 5210) $(said 5211)"$'\n'"$(story 5212)"$'\n'"$(story 5213)" \
+   "$(for x in address_taken address_taken address_taken claims_unclear claims_unclear address_taken address_taken address_taken claims_unclear claims_unclear claims_unclear claims_unclear claims_unclear; do echo "no mark|-|- / l-method:10:needs_decision:$x:POST"; done)
+l-method:10:needs_decision:claims_unclear:5210 l-method:10:needs_decision:claims_unclear:5211
+posts:POST#l-method|approved|public|l-method|segment_and_claims|- / none / l-method:10:same
+posts:POST#l-method|approved|public|l-method|segment_and_claims|- / none / l-method:10:same" \
+   'L27 the other places a row can contradict itself: another list or object of its details, one method for several words, a word or a method written as a key, another number, an unknown method, the method of the whole row, the engine, the method or the number in its sentence: each waits and none is adopted; a row that only says more elsewhere, or says the same with its words as keys, is still adopted'
+
 publish "$(ids "$(oid 5134)")" false >/dev/null; case_row decided "$(oid 5134)" 5134
 # The World reader's test (reader-unit-locator.test.mjs) runs on exactly these rows. POST_UNITS_WRITE_ROWS=1 writes the file anew.
 ROWS=$(echo -n "$CASES" | python3 -I -c '
@@ -423,8 +529,8 @@ for line in sys.stdin:
     out[c["case"]] = {"row": r, "post": p}
 print(json.dumps(out, ensure_ascii=False, sort_keys=True, indent=1))')
 [ -z "${POST_UNITS_WRITE_ROWS:-}" ] || echo "$ROWS" > "$HERE/reader-rows.json"
-if [ "$ROWS" = "$(cat "$HERE/reader-rows.json" 2>/dev/null)" ]; then ok 'L18 reader-rows.json, on which the test of the World reader runs, is exactly the rows and posts of L1, L2, L4, L8 and L17'
-else no 'L18 reader-rows.json, on which the test of the World reader runs, is exactly the rows and posts of L1, L2, L4, L8 and L17' "$(diff <(echo "$ROWS") "$HERE/reader-rows.json" 2>&1 | head -12)"; fi
+if [ "$ROWS" = "$(cat "$HERE/reader-rows.json" 2>/dev/null)" ]; then ok 'L18 reader-rows.json, on which the test of the World reader runs, is exactly the rows and posts of L1, L2, L4, L8, L17, L19 and L20'
+else no 'L18 reader-rows.json, on which the test of the World reader runs, is exactly the rows and posts of L1, L2, L4, L8, L17, L19 and L20' "$(diff <(echo "$ROWS") "$HERE/reader-rows.json" 2>&1 | head -12)"; fi
 
 # --- M. credit
 m() { newpost "$1" "${2:-}" "${3:-}"; save "$1" "$(unit "m-$1" 'קרדיט' - 'חסד|רגיל|72')"; }

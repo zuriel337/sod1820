@@ -207,15 +207,19 @@ comment on function public.fn_post_is_public_v1(bigint) is
   'Is this post public. The owner of this rule is fn_research_open_findings_v1 (its posts branch); this function only asks it for one post. When that rule changes, this one changes with it: 01-intake.sql refuses to apply while the two differ.';
 
 -- 4. What a row of another writer says, beside one group of claims of a unit --------------------------------------------------------------------
--- The method is read only from what the row itself states: a list of claims in engine_detail (results, verified_terms or facts; an item without a
--- method of its own takes the one of the row), or one method for the whole row. Each name of a method goes through the engine's own resolver.
+-- p_lines are the unit's claims, each as expression|method|value. The method is read only from what the row itself states, wherever engine_detail
+-- states it: beside a word (in any list or object of it, also where the word or the method is itself the key), or once for the whole row; a word without
+-- a method of its own takes the one of the row.
+-- Each name of a method goes through the engine's own resolver. Every statement is read before anything is concluded, so what is missing beside one
+-- word never hides what is said beside another.
 --   null           other words or another number: not this claim
---   same           exactly these claims: every (expression, method, value), none missing and none more. A row that states no method is also the same
---                  when its statement has the claim identity (fn_research_claim_uid) of this group, whose words name the method
---   other_claims   the same words and number, by other methods: another claim
---   unknown        it cannot be told: the row does not say by which method, its list speaks of words its terms do not have, or its statement is this
---                  claim and its terms or number are not
-create or replace function public.fn_post_unit_row_says_v1(p_row public.research_objects, p_terms text[], p_value integer, p_fingerprint text, p_statement text)
+--   other_claims   the same words and number, and at least one word by another method: another claim
+--   unknown        it cannot be told: something in the row does not agree with this claim (its list speaks of words its terms do not have, or gives a word
+--                  another number by the same method; a method nobody knows; the sentence, the engine or another part of the row names another method; the
+--                  sentence has other numbers only), or the row does not say by which method, or its sentence is this claim and its terms or number are not
+--   same           exactly these claims: every (expression, method, value), none missing and none more. Where the row states no method, its sentence must
+--                  have the claim identity (fn_research_claim_uid) of this group, whose words name the method
+create or replace function public.fn_post_unit_row_says_v1(p_row public.research_objects, p_lines text[], p_value integer, p_statement text)
 returns text
 language plpgsql
 stable
@@ -224,33 +228,92 @@ as $function$
 declare
   c_marks constant text := '*_~־–—-';
   v_detail jsonb := case when jsonb_typeof(p_row.engine_detail) = 'object' then p_row.engine_detail else '{}'::jsonb end;
-  v_method text := nullif(btrim(v_detail->>'method'), '');
+  v_terms text[] := array(select distinct split_part(l, '|', 1) from unnest(p_lines) l order by 1);
+  v_methods text[] := array(select distinct split_part(l, '|', 2) from unnest(p_lines) l);
   v_same_uid boolean := public.fn_research_claim_uid(p_row.statement) = public.fn_research_claim_uid(p_statement);
-  v_terms text[]; v_lines text[] := '{}'; v_c record; v_key text;
+  v_said text[] := '{}'; v_whole text; v_two boolean := false; v_other boolean := false; v_doubt boolean := false;
+  v_c record; v_key text; v_line text; v_text text;
 begin
   -- some rows list their own number among the terms; a number is not an expression
-  v_terms := array(select distinct q.x from (select public.fn_normalize_for_calc(translate(coalesce(t, ''), c_marks, '       ')) as x from unnest(p_row.terms) t) q where q.x !~ '^[0-9 ]*$' order by 1);
-  if p_row.value is distinct from p_value or v_terms is distinct from array(select distinct t from unnest(p_terms) t order by 1) then
+  if p_row.value is distinct from p_value or v_terms is distinct from array(
+       select distinct q.x from (select public.fn_normalize_for_calc(translate(coalesce(t, ''), c_marks, '       ')) as x from unnest(p_row.terms) t) q where q.x !~ '^[0-9 ]*$' order by 1) then
     return case when v_same_uid then 'unknown' end;
   end if;
 
   for v_c in
-    with listed as (
-      select public.fn_normalize_for_calc(translate(coalesce(e->>'expression', e->>'phrase', ''), c_marks, '       ')) as x, coalesce(nullif(btrim(e->>'method'), ''), v_method) as m
-        from unnest(array['results', 'verified_terms', 'facts']) k
-       cross join lateral jsonb_array_elements(case when jsonb_typeof(v_detail->k) = 'array' then v_detail->k else '[]'::jsonb end) e
-       where jsonb_typeof(e) = 'object' and coalesce(e->>'value', e->>'result', p_value::text) = p_value::text)
-    select l.x, l.m from listed l where l.x <> ''
-    union
-    select t, v_method from unnest(v_terms) t where not exists (select 1 from listed l where l.x = t)
+    with a as (select distinct e, e = v_detail as whole from jsonb_path_query(v_detail, 'strict $.**') e where jsonb_typeof(e) = 'object'),
+    k as (   -- the keys that are a word of ours or a method: {word: {method, value}}, {word: {method: number}}, {method: {word: number}}, {word: number}, {method: number}
+      select a.e, q.value as v, case when q.x = any(v_terms) then q.x end as word, (select gm.method_key from public.gematria_methods gm where q.key in (gm.method_key, gm.db_column) order by 1 limit 1) as method
+        from a cross join lateral (select j.key, j.value, public.fn_normalize_for_calc(translate(j.key, c_marks, '       ')) as x from jsonb_each(a.e) j) q
+       where jsonb_typeof(q.value) = 'object' or q.value #>> '{}' ~ '^[0-9]+$'),
+    o as (
+      select a.whole, a.e, null::text as word from a
+      union select false, case when jsonb_typeof(k.v) = 'object' then k.v else jsonb_build_object('value', k.v) end, k.word from k where k.word is not null
+      union select false, jsonb_build_object('method', k.method), null from k where k.method is not null and k.v #>> '{}' = p_value::text
+      union select false, jsonb_build_object('method', i.method, 'value', i.v), k.word from k join k i on i.e = k.v where k.word is not null and i.method is not null and jsonb_typeof(i.v) <> 'object'
+      union select false, jsonb_build_object('method', k.method, 'value', i.v), i.word from k join k i on i.e = k.v where k.method is not null and i.word is not null and jsonb_typeof(i.v) <> 'object')
+    select distinct o.whole, w.x, m.m, coalesce(o.e->>'value', o.e->>'result', o.e->>'claimed_value', p_value::text) = p_value::text as this_number
+      from o
+      left join lateral (
+        select public.fn_normalize_for_calc(translate(q.t, c_marks, '       ')) as x
+          from (select unnest(array[o.word, o.e->>'expression', o.e->>'phrase', o.e->>'claimed_expression', o.e->>'term', o.e->>'input'])
+                union all select jsonb_array_elements_text(case when jsonb_typeof(o.e->'phrases') = 'array' then o.e->'phrases' else '[]'::jsonb end)) q(t)
+         where q.t ~ '[א-ת]') w on true
+      left join lateral (select btrim(q.t) as m from unnest(array[o.e->>'method', o.e->>'claimed_method', o.e->>'method_key']) q(t) where btrim(q.t) <> '') m on true
+     where w.x is not null or m.m is not null
   loop
-    v_key := case when v_c.m is not null then public.gematria_method_resolve_v1(v_c.x, p_value,
+    v_key := case when v_c.m is not null then public.gematria_method_resolve_v1(case when v_c.x = any(v_terms) then v_c.x else v_terms[1] end, p_value,
                coalesce((select gm.method_key from public.gematria_methods gm where gm.db_column = lower(v_c.m) order by gm.method_key limit 1), v_c.m))->>'method' end;
-    if v_key is null or not v_c.x = any(v_terms) then return case when v_same_uid then 'same' else 'unknown' end; end if;
-    v_lines := v_lines || (v_c.x || '|' || v_key || '|' || p_value);
+    v_line := v_c.x || '|' || v_key || '|' || p_value;
+    if v_c.whole and v_c.m is not null then   -- the method of the whole row
+      if v_key is null or not v_key = any(v_methods) then v_doubt := true; end if;
+      v_two := v_two or coalesce(v_whole <> v_key, false);
+      v_whole := coalesce(v_whole, v_key);
+    end if;
+    if v_c.x is null then   -- a method named somewhere in the details beside no word
+      if v_key is null or not v_key = any(v_methods) then v_doubt := true; end if;
+    elsif not v_c.this_number then   -- a word by another method may have another number; by this method, or by none, it may not
+      if v_c.x = any(v_terms) and (v_key is null or v_line = any(p_lines)) then v_doubt := true; end if;
+    elsif not v_c.x = any(v_terms) then v_doubt := true;
+    elsif v_c.m is null then null;
+    elsif v_key is null then v_doubt := true;
+    elsif v_line = any(p_lines) then v_said := v_said || v_line;
+    else v_other := true;
+    end if;
+  end loop;
+  if v_two then v_doubt := true;
+  elsif v_whole is not null then
+    for v_line in select t || '|' || v_whole || '|' || p_value from unnest(v_terms) t where not exists (select 1 from unnest(v_said) x where split_part(x, '|', 1) = t) loop
+      if v_line = any(p_lines) then v_said := v_said || v_line; else v_other := true; end if;
+    end loop;
+  end if;
+
+  -- the engine and the sentence of the row are read only for what does not agree. The names of the registry are looked for from the longest to the
+  -- shortest, each taken out once found, so that a name inside a longer one is not read as a method of its own.
+  if exists (select 1 from public.gematria_methods gm where v_detail->>'engine' ~ ('\m' || gm.function || '\M'))
+     and not exists (select 1 from public.gematria_methods gm where v_detail->>'engine' ~ ('\m' || gm.function || '\M') and gm.method_key = any(v_methods)) then v_doubt := true; end if;
+  v_text := regexp_replace(coalesce(p_row.statement, ''), '([0-9]),([0-9]{3})', '\1\2', 'g');
+  if v_text ~ '[0-9]' and v_text !~ ('(^|[^0-9])' || p_value || '([^0-9]|$)') then v_doubt := true; end if;
+  v_text := public.fn_normalize_for_calc(translate(v_text, c_marks, '       '));
+  for v_c in
+    select q.x, bool_or(q.ours) as ours, bool_or(q.word) as word
+      from (select t as x, true as ours, true as word from unnest(v_terms) t
+            union all
+            select btrim(regexp_replace(public.fn_normalize_for_calc(n.t), '[^א-ת]+', ' ', 'g')), gm.method_key = any(v_methods), false
+              from public.gematria_methods gm cross join lateral unnest(array[gm.method_key, gm.display_label]) n(t) where gm.active and gm.in_engine) q
+     where q.x <> '' group by q.x order by bool_or(q.word) desc, length(q.x) desc, q.x
+  loop
+    v_line := '(?<![א-ת])' || case when v_c.word then '' else '[ובה]{0,2}' end || v_c.x || '(?![א-ת])';
+    if v_text ~ v_line then
+      if not v_c.ours then v_doubt := true; end if;
+      v_text := regexp_replace(v_text, v_line, '|', 'g');
+    end if;
   end loop;
 
-  return case when (select md5(string_agg(q.line, E'\n' order by q.line collate "C")) from (select distinct unnest(v_lines) as line) q) = p_fingerprint then 'same' else 'other_claims' end;
+  return case when v_other then 'other_claims' when v_doubt then 'unknown'
+              when v_said @> p_lines or v_same_uid then 'same'
+              when exists (select 1 from unnest(v_terms) t where not exists (select 1 from unnest(v_said) x where split_part(x, '|', 1) = t)) then 'unknown'
+              else 'other_claims' end;
 end
 $function$;
 
@@ -269,10 +332,11 @@ declare
   v_u record; v_c record; v_g record; v_o public.research_objects;
   r jsonb; v_phrase text; v_value bigint; v_reason text; v_shown text;
   v_claims jsonb; v_review jsonb; v_groups jsonb; v_units jsonb := '[]'::jsonb; v_closed jsonb := '[]'::jsonb;
-  v_seen text[] := '{}'; v_live text[] := '{}';
+  v_plan jsonb := '[]'::jsonb; v_now text[] := '{}'; v_waits text[] := '{}'; v_held uuid[] := '{}'; v_live text[] := '{}';
   v_ref text; v_kind text; v_statement text; v_terms text[]; v_detail jsonb; v_pu jsonb; v_new_pu jsonb; v_meta jsonb; v_fp text; v_result text; v_id uuid; v_parent uuid;
   v_same_method boolean; v_n int; v_was jsonb; v_priv text; v_kept boolean;
   v_says text; v_frag text; v_mine int; v_named int; v_any uuid[]; v_fit uuid[]; v_unsure uuid[]; v_why text; v_need text; v_rows uuid[]; v_adopt uuid; v_dec uuid; v_args jsonb; v_basis text;
+  v_lines text[]; v_key text; v_bind record; v_old jsonb;
 begin
   if p_post_id is null then return jsonb_build_object('ok', false, 'error', 'post_required'); end if;
   perform pg_advisory_xact_lock(hashtextextended('post_unit_intake:' || p_post_id, 0));   -- one reader of a post at a time
@@ -296,14 +360,14 @@ begin
       select p.display_name into v_credit from uq join pubw p on p.id = uq.cid where uq.nm = lower(btrim(v_author));
     end if;
 
+    -- First the whole post is read. Which row belongs to which unit depends on all the units together, never on the order they are met in.
     for v_u in select * from public.fn_post_units_v1(v_post.content) loop
+      v_claims := '[]'::jsonb; v_review := '[]'::jsonb;
       if v_u.problem is not null then
-        v_units := v_units || jsonb_build_object('unit_id', v_u.unit_id, 'in_stack', v_u.in_stack, 'problem', v_u.problem, 'groups', '[]'::jsonb, 'review', '[]'::jsonb);
+        v_plan := v_plan || jsonb_build_object('unit_id', v_u.unit_id, 'title_id', v_u.title_id, 'label', v_u.label, 'added_on', v_u.added_on, 'in_stack', v_u.in_stack, 'problem', v_u.problem);
         continue;
       end if;
       v_live := v_live || v_u.unit_id;
-      v_ref := v_base || '#' || v_u.unit_id;
-      v_claims := '[]'::jsonb; v_review := '[]'::jsonb; v_groups := '[]'::jsonb;
 
       -- every claim is checked by the engine; the engine is the only authority for a calculation
       for v_c in select * from public.fn_post_unit_claims_v1(v_u.body) loop
@@ -337,6 +401,22 @@ begin
           v_claims := v_claims || jsonb_strip_nulls(jsonb_build_object('expression', v_phrase, 'method', r->>'method', 'label', r->>'label', 'value', v_value, 'basis', r->>'basis', 'stated', v_c.method));
         end if;
       end loop;
+      v_plan := v_plan || jsonb_build_object('unit_id', v_u.unit_id, 'title_id', v_u.title_id, 'label', v_u.label, 'added_on', v_u.added_on, 'in_stack', v_u.in_stack, 'claims', v_claims, 'review', v_review);
+    end loop;
+
+    -- what the post says now: one address and fingerprint of claims for each unit and number
+    v_now := array(select v_base || '#' || p.unit_id || '|' || md5(string_agg(q.line, E'\n' order by q.line collate "C"))
+      from jsonb_to_recordset(v_plan) as p(unit_id text, claims jsonb)
+     cross join lateral (select i->>'value' as val, (i->>'expression') || '|' || (i->>'method') || '|' || (i->>'value') as line from jsonb_array_elements(p.claims) i) q
+     group by p.unit_id, q.val);
+
+    for v_u in select * from jsonb_to_recordset(v_plan) as p(unit_id text, title_id text, label text, added_on text, in_stack boolean, problem text, claims jsonb, review jsonb) loop
+      if v_u.problem is not null then
+        v_units := v_units || jsonb_build_object('unit_id', v_u.unit_id, 'in_stack', v_u.in_stack, 'problem', v_u.problem, 'groups', '[]'::jsonb, 'review', '[]'::jsonb);
+        continue;
+      end if;
+      v_ref := v_base || '#' || v_u.unit_id;
+      v_claims := v_u.claims; v_review := v_u.review; v_groups := '[]'::jsonb;
 
       -- one finding for each number the unit speaks of
       for v_g in
@@ -352,8 +432,8 @@ begin
                || ' = ' || v_g.val || ' · ' || coalesce(v_g.items->0->>'label', v_g.items->0->>'method')
           else (select string_agg('«' || (i.c->>'expression') || '» (' || coalesce(i.c->>'label', i.c->>'method') || ')', ' = ' order by i.ord) from jsonb_array_elements(v_g.items) with ordinality as i(c, ord))
                || ' = ' || v_g.val end;
-        v_fp := (select md5(string_agg(q.line, E'\n' order by q.line collate "C"))
-                   from (select (i->>'expression') || '|' || (i->>'method') || '|' || (i->>'value') as line from jsonb_array_elements(v_g.items) i) q);
+        v_lines := array(select q.line from (select (i->>'expression') || '|' || (i->>'method') || '|' || (i->>'value') as line from jsonb_array_elements(v_g.items) i) q order by q.line collate "C");
+        v_fp := md5(array_to_string(v_lines, E'\n'));
         v_detail := jsonb_build_object('verification_state', 'match', 'engine', 'gematria_method_resolve_v1', 'verified_at', now(), 'claimed_value', v_g.val, 'results', v_g.items)
           || case when v_same_method then jsonb_build_object('method', v_g.items->0->>'method', 'claimed_method', v_g.items->0->>'method') else '{}'::jsonb end
           || case when v_n = 1 then jsonb_build_object('claimed_expression', v_g.items->0->>'expression') else '{}'::jsonb end;
@@ -361,110 +441,118 @@ begin
           'added_on', v_u.added_on, 'in_stack', v_u.in_stack, 'fingerprint', v_fp,
           -- the name the identity law gives a dated update, kept as provenance only; made only from what the writer wrote
           'update_fragment', case when v_u.added_on is not null and v_u.label is not null then 'update:' || v_u.added_on || ':' || replace(v_u.label, ' ', '-') end));
-        v_seen := v_seen || (v_u.unit_id || '|' || v_fp);
+        v_key := v_ref || '|' || v_fp;
         v_id := null; v_result := null; v_kept := false; v_need := null; v_rows := null; v_dec := null;
 
-        -- a. the unit already says exactly this: that is the row. Nothing is written when nothing changed.
+        -- a. Rows other writers recorded for this post with the same number and the same words. They are weighed on every save, also the one the unit has
+        --    already: a heading, a date or an id may have moved since. So the same post gives the same answer, whatever was saved before it.
+        --    Such a row is the unit's own finding only when it names the same segment (its fragment is the unit's id, its title's id, or the name the
+        --    identity law gives its dated update, and no other unit of the post has that name) and states the same claims. A row of another segment, or
+        --    by another method, is another finding. When neither can be shown, or two rows fit, nothing is taken and no second row is made: the case
+        --    waits for the owner's answer.
+        --    An administrator's act is above all this. A row an answer gave to a unit is that unit's for as long as the unit, by its id, is in the post
+        --    and says the same claims, wherever its heading went; while it is not, the row is weighed as any other. And a row of the unit's own that an
+        --    administrator approved, rejected or withheld stays the unit's row.
+        v_any := '{}'; v_fit := '{}'; v_unsure := '{}'; v_why := null; v_adopt := null; v_basis := null; v_args := null;
+        for v_o in
+          select * from public.research_objects ro
+           where split_part(coalesce(ro.source_ref, ''), '#', 1) = v_base and (coalesce(ro.meta #>> '{ext,post_unit,intake}', '') <> c_intake or ro.meta #> '{ext,post_unit,adopted}' is not null)
+             and (ro.value = v_g.val or public.fn_research_claim_uid(ro.statement) = public.fn_research_claim_uid(v_statement))
+           order by ro.created_at, ro.id for update
         loop
-          select * into v_o from public.research_objects ro
-           where split_part(coalesce(ro.source_ref, ''), '#', 1) = v_base and ro.meta #>> '{ext,post_unit,intake}' = c_intake
-             and ro.meta #>> '{ext,post_unit,unit_id}' = v_u.unit_id and ro.meta #>> '{ext,post_unit,fingerprint}' = v_fp
-           order by (ro.meta #> '{ext,post_unit,closed}' is null) desc, ro.created_at, ro.id limit 1 for update;
-          exit when not found or v_o.meta #> '{ext,post_unit,adopted}' is null;
-          -- a row of another writer: the mark holds only while what it was given for still stands. Otherwise it is taken off and the row is weighed again in b.
-          v_says := public.fn_post_unit_row_says_v1(v_o, v_terms, v_g.val, v_fp, v_statement);
-          exit when v_o.source_ref = v_o.meta #>> '{ext,post_unit,row_ref}' and v_says is not null
-            and case when v_o.meta #>> '{ext,post_unit,basis}' = 'administrator_decision'
-                     then exists (select 1 from public.decision_ledger d where d.id = (v_o.meta #>> '{ext,post_unit,decision}')::uuid and d.status = 'executed')
-                     else v_says = 'same' end;
-          update public.research_objects set meta = v_o.meta #- '{ext,post_unit}' where id = v_o.id;
-        end loop;
-        if v_o.id is not null then
-          v_id := v_o.id; v_result := 'same'; v_priv := v_o.privacy_scope;
-          v_new_pu := ((v_o.meta #> '{ext,post_unit}') - c_follow) || (v_pu - array['intake', 'unit_id', 'unit_ref', 'fingerprint']);
-          v_meta := v_o.meta;
-          if v_new_pu ? 'closed' then
-            -- The intake closed this row and the post says it again: the mark goes. A row that was open to every visitor is opened again, as it
-            -- was, unless an administrator decided otherwise meanwhile: a withheld row, or one that is no longer approved, stays private, and
-            -- no later save opens it either. Opening it is then the administrator's act.
-            v_was := v_new_pu #> '{closed,was}';
-            v_new_pu := v_new_pu - 'closed';
-            v_result := 'restored';
-            if v_was->>'privacy_scope' = 'public' then
-              if v_o.privacy_scope = 'private' and v_o.private_reason is null and v_o.status in ('approved', 'canonical') then
-                v_priv := 'public';
-                v_meta := jsonb_set(v_meta, '{governance}', case when jsonb_typeof(v_was->'published') = 'boolean'
-                  then coalesce(v_meta->'governance', '{}'::jsonb) || jsonb_build_object('published', v_was->'published')
-                  else coalesce(v_meta->'governance', '{}'::jsonb) - 'published' end);
-              elsif v_o.privacy_scope <> 'public' then
-                v_result := 'same'; v_kept := true;
-              end if;
-            end if;
+          v_says := public.fn_post_unit_row_says_v1(v_o, v_lines, v_g.val, v_statement);
+          continue when v_says is null;
+          select d.id, (d.candidate #>> '{args,unit_ref}') || '|' || (d.candidate #>> '{args,fingerprint}') as key into v_bind from public.decision_ledger d
+           where d.decision_type = 'material_bulk' and d.subject_ref = 'post_unit_decision' and d.status = 'executed'
+             and d.candidate #>> '{args,answer}' = 'same' and d.candidate #>> '{args,row}' = v_o.id::text
+             and (d.candidate #>> '{args,unit_ref}') || '|' || (d.candidate #>> '{args,fingerprint}') = any(v_now)
+           order by d.created_at desc, d.id limit 1;
+          if v_bind.id is not null then
+            continue when v_bind.key <> v_key;   -- the administrator gave this row to another unit, and that unit still says it
+            v_adopt := v_o.id; v_basis := 'administrator_decision'; v_dec := v_bind.id;
+            exit;
           end if;
-          v_meta := jsonb_set(v_meta, '{ext,post_unit}', v_new_pu);
-          if v_meta is distinct from v_o.meta or v_priv is distinct from v_o.privacy_scope then
-            update public.research_objects set privacy_scope = v_priv, meta = v_meta where id = v_o.id;
-            if v_result = 'same' and not v_kept then v_result := 'updated'; end if;
+          v_any := v_any || v_o.id;
+          v_frag := nullif(substr(regexp_replace(v_o.source_ref, '#(batch|a)[0-9]+$', ''), length(v_base) + 2), '');   -- an extraction number is not a segment (the identity law)
+          v_mine := 0; v_named := 0;
+          if v_frag is not null then
+            select count(*) filter (where n.unit_id = v_u.unit_id), count(*) into v_mine, v_named
+              from jsonb_to_recordset(v_plan) as n(unit_id text, title_id text, label text, added_on text)
+             where v_frag in (n.unit_id, n.title_id)
+                or (n.added_on is not null and n.label is not null
+                    and regexp_replace(translate(v_frag, $q$"'״׳`“”‘’$q$, ''), '[\s_־–—-]+', '-', 'g')
+                      = regexp_replace(translate('update:' || n.added_on || ':' || n.label, $q$"'״׳`“”‘’$q$, ''), '[\s_־–—-]+', '-', 'g'));
+          end if;
+          if v_says = 'other_claims' or (v_named > 0 and v_mine = 0) then null;   -- another claim, or another segment
+          elsif v_says = 'same' and v_mine = 1 and v_named = 1 then v_fit := v_fit || v_o.id;
+          else
+            v_unsure := v_unsure || v_o.id;
+            v_why := coalesce(v_why, case when v_frag is null then 'no_segment' when v_named = 1 then 'claims_unclear' else 'segment_unknown' end);
+          end if;
+        end loop;
+
+        if v_adopt is null and cardinality(v_fit || v_unsure) > 0 and not exists (
+             select 1 from public.research_objects ro
+              where split_part(coalesce(ro.source_ref, ''), '#', 1) = v_base and ro.meta #>> '{ext,post_unit,intake}' = c_intake and ro.meta #> '{ext,post_unit,adopted}' is null
+                and ro.meta #>> '{ext,post_unit,unit_id}' = v_u.unit_id and ro.meta #>> '{ext,post_unit,fingerprint}' = v_fp and (ro.status <> 'candidate' or ro.private_reason is not null)) then
+          -- the owner's last answer about this unit and these claims, unless it was undone
+          select d.id, d.candidate->'args' into v_dec, v_args from public.decision_ledger d
+           where d.decision_type = 'material_bulk' and d.subject_ref = 'post_unit_decision' and d.status = 'executed'
+             and d.candidate #>> '{args,unit_ref}' = v_ref and d.candidate #>> '{args,fingerprint}' = v_fp
+           order by d.created_at desc, d.id limit 1;
+          v_rows := array(select x from unnest(v_fit || v_unsure) x where not coalesce(v_args->>'answer' = 'separate' and v_args->'rows' ? x::text, false));
+          if v_args->>'answer' is distinct from 'separate' or cardinality(v_rows) > 0 then v_dec := null; end if;
+          if cardinality(v_fit) = 1 and v_fit[1] = any(v_rows) then v_adopt := v_fit[1]; v_basis := 'segment_and_claims';
+          elsif cardinality(v_rows) > 0 then v_need := case when cardinality(v_rows) > 1 then 'several_rows' else v_why end;
           end if;
         end if;
 
-        -- b. Rows other writers recorded for this post with the same number and the same words. Such a row is the unit's own finding only when it
-        --    names the same segment (its fragment is the unit's id, its title's id, or the name the identity law gives its dated update, and no other
-        --    unit of the post has that name) and states the same claims. A row of another segment, or by another method, is another finding.
-        --    When neither can be shown, or two rows fit, nothing is taken and no second row is made: the case waits for the owner's answer.
-        --    An adopted row keeps its own address and everything it says; the unit is written beside it, in meta.ext.post_unit. One that was already
-        --    open was published on its own; own_visibility says so, and the intake never changes who sees it.
-        if v_id is null then
-          v_any := '{}'; v_fit := '{}'; v_unsure := '{}'; v_why := null; v_adopt := null; v_basis := null; v_args := null;
-          for v_o in
-            select * from public.research_objects ro
-             where split_part(coalesce(ro.source_ref, ''), '#', 1) = v_base and coalesce(ro.meta #>> '{ext,post_unit,intake}', '') <> c_intake
-               and (ro.value = v_g.val or public.fn_research_claim_uid(ro.statement) = public.fn_research_claim_uid(v_statement))
-             order by ro.created_at, ro.id for update
-          loop
-            v_says := public.fn_post_unit_row_says_v1(v_o, v_terms, v_g.val, v_fp, v_statement);
-            continue when v_says is null;
-            v_any := v_any || v_o.id;
-            v_frag := nullif(substr(regexp_replace(v_o.source_ref, '#(batch|a)[0-9]+$', ''), length(v_base) + 2), '');   -- an extraction number is not a segment (the identity law)
-            v_mine := 0; v_named := 0;
-            if v_frag is not null then
-              select count(*) filter (where n.unit_id = v_u.unit_id), count(*) into v_mine, v_named from public.fn_post_units_v1(v_post.content) n
-               where v_frag in (n.unit_id, n.title_id)
-                  or (n.added_on is not null and n.label is not null
-                      and regexp_replace(translate(v_frag, $q$"'״׳`“”‘’$q$, ''), '[\s_־–—-]+', '-', 'g')
-                        = regexp_replace(translate('update:' || n.added_on || ':' || n.label, $q$"'״׳`“”‘’$q$, ''), '[\s_־–—-]+', '-', 'g'));
-            end if;
-            if v_says = 'other_claims' or (v_named > 0 and v_mine = 0) then null;   -- another claim, or another segment
-            elsif v_says = 'same' and v_mine = 1 and v_named = 1 then v_fit := v_fit || v_o.id;
+        -- b. The unit has its row: the one just named, or the intake's own that already says exactly this. An adopted row keeps its own address and
+        --    everything it says; the unit is written beside it, in meta.ext.post_unit. One that was already open was published on its own; own_visibility
+        --    says so, and the intake never changes who sees it. Nothing is written when nothing changed.
+        if v_need is null then
+          select * into v_o from public.research_objects ro
+           where case when v_adopt is not null then ro.id = v_adopt
+                      else split_part(coalesce(ro.source_ref, ''), '#', 1) = v_base and ro.meta #>> '{ext,post_unit,intake}' = c_intake and ro.meta #> '{ext,post_unit,adopted}' is null
+                       and ro.meta #>> '{ext,post_unit,unit_id}' = v_u.unit_id and ro.meta #>> '{ext,post_unit,fingerprint}' = v_fp end
+           order by (ro.meta #> '{ext,post_unit,closed}' is null) desc, ro.created_at, ro.id limit 1 for update;
+          if found then
+            v_id := v_o.id; v_result := 'same'; v_priv := v_o.privacy_scope;
+            v_old := v_o.meta #> '{ext,post_unit}';
+            v_meta := coalesce(v_o.meta, '{}'::jsonb) || jsonb_build_object('ext', coalesce(v_o.meta->'ext', '{}'::jsonb));
+            if v_adopt is null then
+              v_new_pu := (v_old - c_follow) || (v_pu - array['intake', 'unit_id', 'unit_ref', 'fingerprint']);
             else
-              v_unsure := v_unsure || v_o.id;
-              v_why := coalesce(v_why, case when v_frag is null then 'no_segment' when v_named = 1 then 'claims_unclear' else 'segment_unknown' end);
+              -- what the row was before the intake met it, and what it was when it was closed, stay with the row when it moves from one unit to another
+              if (v_old->>'unit_ref') || '|' || (v_old->>'fingerprint') is distinct from v_key then v_result := 'adopted'; end if;
+              v_new_pu := v_pu || jsonb_strip_nulls(jsonb_build_object('adopted', true, 'basis', v_basis, 'row_ref', v_o.source_ref, 'decision', v_dec, 'closed', v_old->'closed',
+                'own_visibility', coalesce((v_old->>'own_visibility')::boolean, v_o.privacy_scope in ('public', 'public_candidate')),
+                'results', case when v_result = 'same' then coalesce(v_old->'results', v_g.items) else v_g.items end));
             end if;
-          end loop;
-
-          if cardinality(v_any) > 0 then
-            -- the owner's last answer about this unit and these claims, unless it was undone
-            select d.id, d.candidate->'args' into v_dec, v_args from public.decision_ledger d
-             where d.decision_type = 'material_bulk' and d.subject_ref = 'post_unit_decision' and d.status = 'executed'
-               and d.candidate #>> '{args,unit_ref}' = v_ref and d.candidate #>> '{args,fingerprint}' = v_fp
-             order by d.created_at desc, d.id limit 1;
-            if v_args->>'answer' = 'same' and (v_args->>'row')::uuid = any(v_any) then
-              v_adopt := (v_args->>'row')::uuid; v_basis := 'administrator_decision';
-            else
-              v_rows := array(select x from unnest(v_fit || v_unsure) x where not coalesce(v_args->>'answer' = 'separate' and v_args->'rows' ? x::text, false));
-              if v_args->>'answer' is distinct from 'separate' or cardinality(v_rows) > 0 then v_dec := null; end if;
-              if cardinality(v_fit) = 1 and v_fit[1] = any(v_rows) then v_adopt := v_fit[1]; v_basis := 'segment_and_claims';
-              elsif cardinality(v_rows) > 0 then v_need := case when cardinality(v_rows) > 1 then 'several_rows' else v_why end;
+            if v_new_pu ? 'closed' then
+              -- The intake closed this row and the post says it again: the mark goes. A row that was open to every visitor is opened again, as it
+              -- was, unless an administrator decided otherwise meanwhile: a withheld row, or one that is no longer approved, stays private, and
+              -- no later save opens it either. Opening it is then the administrator's act.
+              v_was := v_new_pu #> '{closed,was}';
+              v_new_pu := v_new_pu - 'closed';
+              if v_result = 'same' then v_result := 'restored'; end if;
+              if v_was->>'privacy_scope' = 'public' then
+                if v_o.privacy_scope = 'private' and v_o.private_reason is null and v_o.status in ('approved', 'canonical') then
+                  v_priv := 'public';
+                  v_meta := jsonb_set(v_meta, '{governance}', case when jsonb_typeof(v_was->'published') = 'boolean'
+                    then coalesce(v_meta->'governance', '{}'::jsonb) || jsonb_build_object('published', v_was->'published')
+                    else coalesce(v_meta->'governance', '{}'::jsonb) - 'published' end);
+                elsif v_o.privacy_scope <> 'public' then
+                  v_kept := true;
+                  if v_result = 'restored' then v_result := 'same'; end if;
+                end if;
               end if;
             end if;
-          end if;
-          if v_adopt is not null then
-            update public.research_objects ro
-               set meta = jsonb_set(coalesce(ro.meta, '{}'::jsonb) || jsonb_build_object('ext', coalesce(ro.meta->'ext', '{}'::jsonb)), '{ext,post_unit}',
-                                    v_pu || jsonb_strip_nulls(jsonb_build_object('adopted', true, 'basis', v_basis, 'row_ref', ro.source_ref, 'decision', v_dec,
-                                      'own_visibility', ro.privacy_scope in ('public', 'public_candidate'), 'results', v_g.items)))
-             where ro.id = v_adopt;
-            v_id := v_adopt; v_result := 'adopted';
+            v_meta := jsonb_set(v_meta, '{ext,post_unit}', v_new_pu);
+            if v_meta is distinct from v_o.meta or v_priv is distinct from v_o.privacy_scope then
+              update public.research_objects set privacy_scope = v_priv, meta = v_meta where id = v_o.id;
+              if v_result = 'same' and not v_kept then v_result := 'updated'; end if;
+            end if;
           end if;
         end if;
 
@@ -512,8 +600,9 @@ begin
           end;
         end if;
 
+        if v_id is not null then v_held := v_held || v_id; end if;
         if v_need is not null then   -- shown to the owner in the existing review queue, once for the same case
-          v_result := 'needs_decision';
+          v_result := 'needs_decision'; v_waits := v_waits || v_key;
           insert into public.word_review_queue (original_text, extracted, reason, kind, flags, source)
           values (left(v_statement, 300), v_ref || ' = ' || v_g.val, v_need, 'post_unit_decision',
             jsonb_build_object('post_unit', jsonb_build_object('post_id', p_post_id, 'unit_id', v_u.unit_id, 'value', v_g.val, 'fingerprint', v_fp, 'needs_decision', v_need, 'rows', to_jsonb(v_rows))), v_base)
@@ -530,19 +619,32 @@ begin
     end loop;
   end if;
 
-  -- e. Closing. A row of this intake that the post no longer says, or whose post is no longer public, is closed. Nothing is deleted, and what an
-  --    approved row says is never edited. A row that was open to the public becomes private and remembers what it was, so that it can return.
-  --    A row that was open before the intake met it is only marked: its publication was decided on its own.
+  -- e. Every row with a unit's mark that no unit was given above. Nothing is deleted, and what an approved row says is never edited.
+  --    The post no longer says it, or is no longer public: the row is closed. If it was open to the public it becomes private and remembers what it was,
+  --    so that it can return. One that was open before the intake met it is only marked: its publication was decided on its own.
+  --    The unit still says it, but the row of another writer is no longer shown to be this unit's (a question waits, or it is another unit's or nobody's):
+  --    the mark goes, and the row is as if the intake had never met it. Only a row that was published through the unit keeps the mark, closed for its
+  --    place alone (place_only): the post still says the claim, so who sees it does not change, and the intake can still close it later.
   for v_o in
     select * from public.research_objects ro
-     where split_part(coalesce(ro.source_ref, ''), '#', 1) = v_base and ro.meta #>> '{ext,post_unit,intake}' = c_intake
-       and ro.meta #> '{ext,post_unit,closed}' is null
-       and not coalesce(((ro.meta #>> '{ext,post_unit,unit_id}') || '|' || (ro.meta #>> '{ext,post_unit,fingerprint}')) = any(v_seen), false)
+     where split_part(coalesce(ro.source_ref, ''), '#', 1) = v_base and ro.meta #>> '{ext,post_unit,intake}' = c_intake and ro.id <> all(v_held)
      order by ro.created_at, ro.id for update
   loop
+    v_old := v_o.meta #> '{ext,post_unit}';
+    v_key := (v_old->>'unit_ref') || '|' || (v_old->>'fingerprint');
+    v_kept := v_o.privacy_scope in ('public', 'public_candidate') and coalesce(v_old->>'own_visibility', '') <> 'true';   -- open, and open through the unit
     v_reason := case when not v_found then 'post_missing' when not v_public then 'post_unpublished'
-                     when (v_o.meta #>> '{ext,post_unit,unit_id}') = any(v_live) then 'claim_changed' else 'unit_removed' end;
-    if v_o.privacy_scope in ('public', 'public_candidate') and coalesce(v_o.meta #>> '{ext,post_unit,own_visibility}', '') <> 'true' then
+                     when v_key = any(v_waits) then 'needs_decision' when v_key = any(v_now) then 'not_this_unit'
+                     when (v_old->>'unit_id') = any(v_live) then 'claim_changed' else 'unit_removed' end;
+    if v_old ? 'adopted' and v_reason in ('needs_decision', 'not_this_unit') then
+      if v_kept or v_old #> '{closed,was}' is not null then
+        continue when v_old ? 'closed';
+        update public.research_objects set meta = jsonb_set(v_o.meta, '{ext,post_unit,closed}', jsonb_build_object('at', now(), 'reason', v_reason, 'place_only', true)) where id = v_o.id;
+      else
+        update public.research_objects set meta = v_o.meta #- '{ext,post_unit}' where id = v_o.id;
+      end if;
+    elsif v_old ? 'closed' and not (v_kept and v_old #> '{closed,place_only}' is not null) then continue;
+    elsif v_kept then
       update public.research_objects
          set privacy_scope = 'private',
              meta = jsonb_set(jsonb_set(v_o.meta, '{governance}', coalesce(v_o.meta->'governance', '{}'::jsonb) || jsonb_build_object('published', false)), '{ext,post_unit,closed}',
@@ -770,7 +872,11 @@ begin
     select g into v_after from jsonb_array_elements(public.post_unit_intake_v1(p_post_id)->'units') u, jsonb_array_elements(u->'groups') g
      where u->>'unit_id' = p_unit_id and (g->>'value')::int = p_value limit 1;
     if v_after->>'id' is null then raise exception using errcode = 'P1821', message = coalesce(v_after->>'reason', 'refused'); end if;
-    update public.decision_ledger d set candidate = d.candidate || jsonb_build_object(case when p_answer = 'same' then 'findings' else 'created' end, jsonb_build_array(v_after->>'id')) where d.id = v_receipt;
+    -- a candidate of the unit that was closed while the case waited is not created by the answer: undoing the answer returns it, and does not delete it
+    update public.decision_ledger d
+       set candidate = d.candidate || jsonb_build_object(case when p_answer = 'separate' and exists (select 1 from public.research_objects o where o.id = (v_after->>'id')::uuid and o.created_at = now())
+                                                              then 'created' else 'findings' end, jsonb_build_array(v_after->>'id'))
+     where d.id = v_receipt;
     update public.word_review_queue q
        set status = case when p_answer = 'same' then 'merged' else 'rejected' end, decided_by = v_actor::text, decided_at = now(), updated_at = now(),
            flags = jsonb_set(q.flags, '{post_unit,decision}', to_jsonb(v_receipt))
@@ -787,7 +893,7 @@ end
 $function$;
 
 revoke all on function public.fn_post_units_v1(text), public.fn_post_unit_claims_v1(text), public.fn_post_is_public_v1(bigint),
-  public.fn_post_unit_row_says_v1(public.research_objects, text[], integer, text, text),
+  public.fn_post_unit_row_says_v1(public.research_objects, text[], integer, text),
   public.post_unit_intake_v1(bigint), public.trg_post_unit_intake_v1() from public, anon, authenticated;
 grant execute on function public.post_unit_intake_v1(bigint) to service_role;
 revoke all on function public.admin_post_unit_publish_v1(uuid[], boolean, text), public.admin_post_unit_decide_v1(bigint, text, integer, text, uuid, text) from public, anon;

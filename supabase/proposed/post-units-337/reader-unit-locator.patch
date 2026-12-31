@@ -1,7 +1,8 @@
 Proposal for the writer of the World reader; not applied by this package. Base: src/lib/research/worldPublicFindingReader.js as it is beside this file.
 A finding keeps its stored address (source_ref) as its identity and its source. Only the place it opens at changes: when the row carries the proof the
 intake of post units wrote (meta.ext.post_unit, read by the new file postUnitLocator2029.js), the unit of that proof is opened; otherwise everything stays
-as it was.
+as it was. The list of verified post units reads one more kind of row in the same single request: the one an administrator gave to a unit and that keeps the bare
+address of its post. What enters the list is decided by that same proof, and no limit of the reader is moved.
 Apply from the repository root with: git apply supabase/proposed/post-units-337/reader-unit-locator.patch
 Proof: node --test supabase/proposed/post-units-337/reader-unit-locator.test.mjs
 
@@ -31,7 +32,7 @@ new file mode 100644
 +  return verified && UNIT_ID.test(unit.unit_id ?? "") && unit.unit_ref === `${post}#${unit.unit_id}` ? unit.unit_id : own;
 +}
 diff --git a/src/lib/research/worldPublicFindingReader.js b/src/lib/research/worldPublicFindingReader.js
-index f9499a1d78..97f5c36da6 100644
+index f9499a1d78..1290e726fe 100644
 --- a/src/lib/research/worldPublicFindingReader.js
 +++ b/src/lib/research/worldPublicFindingReader.js
 @@ -8,6 +8,7 @@ import { publicStorageMedia } from "../mediaEgressGuard.js";
@@ -127,7 +128,17 @@ index f9499a1d78..97f5c36da6 100644
            admitted.set(postAdmissionKey(source, exactPostReading),
              { sourceRef: source.ref, sourceHref: unitHref || publicPostHref(post), unitHref });
          }
-@@ -549,9 +560,9 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
+@@ -503,7 +514,8 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
+       if (exceptContributorId && fromView) request = request.or(`source_contributor_id.is.null,source_contributor_id.neq.${exceptContributorId}`);
+       if (batchKey) request = request.eq("meta->ext->corpus_batch->>task_key", batchKey);
+       if (exactStatement != null) request = request.eq("statement", exactStatement);
+-      if (verifiedPostUnitsOnly) request = request.like("source_ref", "posts:%#%")
++      // A row an administrator gave to a unit may keep the bare address of its post. Which rows do open at a unit is decided below, by the proof.
++      if (verifiedPostUnitsOnly) request = request.like("source_ref", "posts:%").or("source_ref.like.%#%,meta->ext->post_unit->>basis.eq.administrator_decision")
+         .eq("engine_verified", true).not("promoted_node_id", "is", null);
+       // User text is a literal substring, never an interpolated PostgREST .or().
+       if (q) request = request.ilike("statement", `%${q.replace(/[\\%_*]/g, "\\$&")}%`);
+@@ -549,9 +561,9 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
      if (batchKey && row.meta?.ext?.corpus_batch?.task_key !== batchKey) return null;
      if (exactStatement != null && row.statement !== exactStatement) return null;
      if (verifiedPostUnitsOnly) {
@@ -139,7 +150,7 @@ index f9499a1d78..97f5c36da6 100644
      }
      return await publicResearchPresentationEligible(row) ? row : null;
    }))).filter(Boolean);
-@@ -570,7 +581,7 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
+@@ -570,7 +582,7 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
    let unsupportedSourceRefs = 0;
    let unavailableSourceRows = 0;
    for (const row of admittedRows) {

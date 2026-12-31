@@ -288,6 +288,184 @@
    "value": 683
   }
  },
+ "moved": {
+  "post": {
+   "author": null,
+   "authors": null,
+   "content": "<div data-sod-update-stack data-reading-timeline=\"newest-first\">\n<section id=\"moved-unit\" data-sod-unit=\"moved-unit\" aria-labelledby=\"moved-unit-title\" dir=\"rtl\" style=\"margin:24px 0;padding:16px\">\n<h2 id=\"moved-unit-title\">כותרת</h2>\n<p style=\"font-size:14px\"><time datetime=\"2026-12-29\">נוסף לפוסט</time></p>\n<p data-expression=\"תרפג\" data-method=\"רגיל\" data-result=\"683\">תרפג = 683</p>\n<p data-expression=\"חסד תורה\" data-method=\"רגיל\" data-result=\"683\">חסד תורה = 683</p>\n<p>טקסט חופשי של הכותב.</p>\n</section><section id=\"l-unit\" data-sod-unit=\"l-unit\" aria-labelledby=\"l-unit-title\" dir=\"rtl\" style=\"margin:24px 0;padding:16px\">\n<h2 id=\"l-unit-title\">שם אחר</h2>\n<p style=\"font-size:14px\"><time datetime=\"2026-12-28\">נוסף לפוסט</time></p>\n<p data-expression=\"תרפג\" data-method=\"רגיל\" data-result=\"683\">תרפג = 683</p>\n<p data-expression=\"חסד תורה\" data-method=\"רגיל\" data-result=\"683\">חסד תורה = 683</p>\n<p>טקסט חופשי של הכותב.</p>\n</section></div>",
+   "date": "2026-12-29T10:00:00+00:00",
+   "home_hidden": null,
+   "id": 5180,
+   "slug": "post-5180",
+   "source": "sod1820",
+   "tags": [],
+   "title": "פוסט 5180"
+  },
+  "row": {
+   "confidence": null,
+   "contributor": "חוקר צ",
+   "created_at": "2026-12-30T10:00:00+00:00",
+   "engine_detail": {
+    "claimed_value": 683,
+    "engine": "fn_method_value",
+    "method": "רגיל",
+    "results": [
+     {
+      "phrase": "תרפג",
+      "result": 683
+     },
+     {
+      "phrase": "חסד תורה",
+      "result": 683
+     }
+    ],
+    "verification_state": "match"
+   },
+   "engine_verified": true,
+   "evidence": null,
+   "id": "10000000-0000-4000-8000-000000005180",
+   "kind": "relation",
+   "meta": {
+    "ext": {
+     "post_unit": {
+      "added_on": "2026-12-29",
+      "adopted": true,
+      "basis": "segment_and_claims",
+      "fingerprint": "773b9da34f08174f76f17db45e101fe8",
+      "in_stack": true,
+      "intake": "post_unit_intake_v1",
+      "label": "כותרת",
+      "own_visibility": true,
+      "results": [
+       {
+        "basis": "stated",
+        "expression": "תרפג",
+        "label": "רגיל",
+        "method": "רגיל",
+        "stated": "רגיל",
+        "value": 683
+       },
+       {
+        "basis": "stated",
+        "expression": "חסד תורה",
+        "label": "רגיל",
+        "method": "רגיל",
+        "stated": "רגיל",
+        "value": 683
+       }
+      ],
+      "row_ref": "posts:5180#update:2026-12-29:כותרת",
+      "title_id": "moved-unit-title",
+      "unit_id": "moved-unit",
+      "unit_ref": "posts:5180#moved-unit",
+      "update_fragment": "update:2026-12-29:כותרת"
+     }
+    }
+   },
+   "parent_id": null,
+   "privacy_scope": "public",
+   "promoted_node_id": null,
+   "relates": [],
+   "source": "posts",
+   "source_ref": "posts:5180#update:2026-12-29:כותרת",
+   "statement": "תרפג = חסד תורה = 683",
+   "status": "approved",
+   "terms": [
+    "תרפג",
+    "חסד תורה"
+   ],
+   "value": 683
+  }
+ },
+ "moved_first": {
+  "post": {
+   "author": null,
+   "authors": null,
+   "content": "<div data-sod-update-stack data-reading-timeline=\"newest-first\">\n<section id=\"moved-unit\" data-sod-unit=\"moved-unit\" aria-labelledby=\"moved-unit-title\" dir=\"rtl\" style=\"margin:24px 0;padding:16px\">\n<h2 id=\"moved-unit-title\">כותרת</h2>\n<p style=\"font-size:14px\"><time datetime=\"2026-12-29\">נוסף לפוסט</time></p>\n<p data-expression=\"תרפג\" data-method=\"רגיל\" data-result=\"683\">תרפג = 683</p>\n<p data-expression=\"חסד תורה\" data-method=\"רגיל\" data-result=\"683\">חסד תורה = 683</p>\n<p>טקסט חופשי של הכותב.</p>\n</section><section id=\"l-unit\" data-sod-unit=\"l-unit\" aria-labelledby=\"l-unit-title\" dir=\"rtl\" style=\"margin:24px 0;padding:16px\">\n<h2 id=\"l-unit-title\">שם אחר</h2>\n<p style=\"font-size:14px\"><time datetime=\"2026-12-28\">נוסף לפוסט</time></p>\n<p data-expression=\"תרפג\" data-method=\"רגיל\" data-result=\"683\">תרפג = 683</p>\n<p data-expression=\"חסד תורה\" data-method=\"רגיל\" data-result=\"683\">חסד תורה = 683</p>\n<p>טקסט חופשי של הכותב.</p>\n</section></div>",
+   "date": "2026-12-29T10:00:00+00:00",
+   "home_hidden": null,
+   "id": 5181,
+   "slug": "post-5181",
+   "source": "sod1820",
+   "tags": [],
+   "title": "פוסט 5181"
+  },
+  "row": {
+   "confidence": null,
+   "contributor": "חוקר צ",
+   "created_at": "2026-12-30T10:00:00+00:00",
+   "engine_detail": {
+    "claimed_value": 683,
+    "engine": "fn_method_value",
+    "method": "רגיל",
+    "results": [
+     {
+      "phrase": "תרפג",
+      "result": 683
+     },
+     {
+      "phrase": "חסד תורה",
+      "result": 683
+     }
+    ],
+    "verification_state": "match"
+   },
+   "engine_verified": true,
+   "evidence": null,
+   "id": "10000000-0000-4000-8000-000000005181",
+   "kind": "relation",
+   "meta": {
+    "ext": {
+     "post_unit": {
+      "added_on": "2026-12-29",
+      "adopted": true,
+      "basis": "segment_and_claims",
+      "fingerprint": "773b9da34f08174f76f17db45e101fe8",
+      "in_stack": true,
+      "intake": "post_unit_intake_v1",
+      "label": "כותרת",
+      "own_visibility": true,
+      "results": [
+       {
+        "basis": "stated",
+        "expression": "תרפג",
+        "label": "רגיל",
+        "method": "רגיל",
+        "stated": "רגיל",
+        "value": 683
+       },
+       {
+        "basis": "stated",
+        "expression": "חסד תורה",
+        "label": "רגיל",
+        "method": "רגיל",
+        "stated": "רגיל",
+        "value": 683
+       }
+      ],
+      "row_ref": "posts:5181#update:2026-12-29:כותרת",
+      "title_id": "moved-unit-title",
+      "unit_id": "moved-unit",
+      "unit_ref": "posts:5181#moved-unit",
+      "update_fragment": "update:2026-12-29:כותרת"
+     }
+    }
+   },
+   "parent_id": null,
+   "privacy_scope": "public",
+   "promoted_node_id": null,
+   "relates": [],
+   "source": "posts",
+   "source_ref": "posts:5181#update:2026-12-29:כותרת",
+   "statement": "תרפג = חסד תורה = 683",
+   "status": "approved",
+   "terms": [
+    "תרפג",
+    "חסד תורה"
+   ],
+   "value": 683
+  }
+ },
  "private": {
   "post": {
    "author": null,
@@ -568,6 +746,61 @@
     "חלק"
    ],
    "value": 138
+  }
+ },
+ "twice": {
+  "post": {
+   "author": null,
+   "authors": null,
+   "content": "<div data-sod-update-stack data-reading-timeline=\"newest-first\">\n<section id=\"moved-unit\" data-sod-unit=\"moved-unit\" aria-labelledby=\"moved-unit-title\" dir=\"rtl\" style=\"margin:24px 0;padding:16px\">\n<h2 id=\"moved-unit-title\">כותרת</h2>\n<p style=\"font-size:14px\"><time datetime=\"2026-12-29\">נוסף לפוסט</time></p>\n<p data-expression=\"תרפג\" data-method=\"רגיל\" data-result=\"683\">תרפג = 683</p>\n<p data-expression=\"חסד תורה\" data-method=\"רגיל\" data-result=\"683\">חסד תורה = 683</p>\n<p>טקסט חופשי של הכותב.</p>\n</section><section id=\"l-unit\" data-sod-unit=\"l-unit\" aria-labelledby=\"l-unit-title\" dir=\"rtl\" style=\"margin:24px 0;padding:16px\">\n<h2 id=\"l-unit-title\">כותרת</h2>\n<p style=\"font-size:14px\"><time datetime=\"2026-12-29\">נוסף לפוסט</time></p>\n<p data-expression=\"תרפג\" data-method=\"רגיל\" data-result=\"683\">תרפג = 683</p>\n<p data-expression=\"חסד תורה\" data-method=\"רגיל\" data-result=\"683\">חסד תורה = 683</p>\n<p>טקסט חופשי של הכותב.</p>\n</section></div>",
+   "date": "2026-12-29T10:00:00+00:00",
+   "home_hidden": null,
+   "id": 5180,
+   "slug": "post-5180",
+   "source": "sod1820",
+   "tags": [],
+   "title": "פוסט 5180"
+  },
+  "row": {
+   "confidence": null,
+   "contributor": "חוקר צ",
+   "created_at": "2026-12-30T10:00:00+00:00",
+   "engine_detail": {
+    "claimed_value": 683,
+    "engine": "fn_method_value",
+    "method": "רגיל",
+    "results": [
+     {
+      "phrase": "תרפג",
+      "result": 683
+     },
+     {
+      "phrase": "חסד תורה",
+      "result": 683
+     }
+    ],
+    "verification_state": "match"
+   },
+   "engine_verified": true,
+   "evidence": null,
+   "id": "10000000-0000-4000-8000-000000005180",
+   "kind": "relation",
+   "meta": {
+    "ext": {}
+   },
+   "parent_id": null,
+   "privacy_scope": "public",
+   "promoted_node_id": null,
+   "relates": [],
+   "source": "posts",
+   "source_ref": "posts:5180#update:2026-12-29:כותרת",
+   "statement": "תרפג = חסד תורה = 683",
+   "status": "approved",
+   "terms": [
+    "תרפג",
+    "חסד תורה"
+   ],
+   "value": 683
   }
  }
 }
