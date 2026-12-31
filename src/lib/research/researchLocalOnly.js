@@ -197,7 +197,7 @@ export function reclaim({ storage, key, principal, confirm: confirmed, now }) {
 // What a guest chose to keep, and how it reaches an account (package 8). The same recovery record, under the browser's own 'guest' principal: no second store.
 //  - keep: an explicit click of a guest. Nothing is sent anywhere.
 //  - offer: the rows ONE account may be asked about. Showing the question binds them to that account, so another account on this device never sees them.
-//  - adopt: that account said yes to exactly these rows, as they were shown. If one of them is no longer there word for word, nothing moves and the question is asked again.
+//  - adopt: that account said yes to exactly these rows, as they were shown. If one of them is no longer there word for word, or was answered since, nothing moves and the question is asked again.
 //    They move into its OWN recovery record (written first, removed from the guest record after), and confirm() sends them as usual.
 //  - decline: they stay on the device, bound to the account that was asked, and are never asked about again on their own.
 const GUEST = 'guest', GUEST_LIMIT = 100;
@@ -206,8 +206,9 @@ const readGuest = storage => readFull(storage, guestKey, GUEST);
 const writeRecord = (storage, key, principal, items, extras) => storage.setItem(recordKey(key), JSON.stringify({ principal, items, extras, at: Date.now() }));
 const plain = row => ({ bucket: row.bucket, entity: row.entity });
 // What a person answers about: the row itself, word for word. Its address alone is not enough, because an expression that was declined in one method and
-// kept again in another is two rows with one address.
-const wishId = row => `${rowId(row)}|${JSON.stringify(row.entity)}`;
+// kept again in another is two rows with one address. What the account already answered about the row is a part of it too: a "not now" said in another
+// window makes a question that was drawn before it an old question. Only a question that showed the row as declined may return it.
+const wishId = row => `${rowId(row)}|${row.declined ? 'declined' : 'open'}|${JSON.stringify(row.entity)}`;
 
 export function keep({ storage, principal, bucket = 'library', entity }) {
   if (principal !== GUEST || !entityIdentity(entity) || !BUCKETS.some(([b]) => b === bucket)) return { ok: false, issue: 'invalid' };
