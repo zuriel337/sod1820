@@ -6,6 +6,7 @@
   "test/admin-place-approvals-337.browser.mjs",
   "test/beit-midrash-world-study-browser.test.mjs",
   "test/birkat-kohanim-2029.browser.mjs",
+  "test/book-reading-place-337.browser.mjs",
   "test/community-history-navigation-337.browser.mjs",
   "test/dimension-five-337.browser.mjs",
   "test/doc37-series-layout-stability.browser.mjs",

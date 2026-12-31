@@ -12,7 +12,7 @@ import { bookDoor, bookEntranceMetadata, bookPlace, intakeGaps } from "../data/b
 import { getBookReaderManifest } from "../data/bookReader2029.js";
 import { ALL_PRODUCT_REGISTRATIONS, bookProductId } from "../data/bookRegistrations2029.js";
 import { characterOf, loadRoyalLibrary } from "../data/royalLibrary2029.js";
-import { readBookPage } from "../lib/bookReadingPlace2029.js";
+import { readBookPage, readBookSpot, useContentsPlace } from "../lib/bookReadingPlace2029.js";
 import { royalRoomVars, use2029Palette } from "../lib/palette2029.js";
 import { applySeo } from "../lib/seo.js";
 import { SHARE_SITE } from "../lib/share.js";
@@ -35,9 +35,10 @@ export default function BookEntrancePage() {
 export function BookEntrance({ slug }) {
   const go = useNavigate(), book = getBookReaderManifest(slug), { chapters, intake } = book, nature = characterOf(book), name = nature.short || book.title, meta = bookEntranceMetadata(book), shelf = bookDoor(slug, false);
   const product = useProducts2029(ALL_PRODUCT_REGISTRATIONS, { books: true }).products.find(item => item.id === bookProductId(slug)), [last] = useState(() => readBookPage(slug, book.pdfPages)), [signs, setSigns] = useState(null), [leaf, setLeaf] = useState(null);
+  useContentsPlace();
   useEffect(() => { applySeo({ ...meta, type: "book" }); }, [slug]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { let on = true; loadRoyalLibrary().then(library => on && setSigns(library.signs), () => {}); return () => { on = false; }; }, []);
-  const at = page => bookPlace(book, page), first = chapters[0], begin = at(last || first.from), waits = intakeGaps(book).open;
+  const at = page => bookPlace(book, page), first = chapters[0], spot = last ? readBookSpot(slug) : {}, begin = chapters.some(part => part.id === spot.part) ? { href: `/book/${slug}/${spot.part}${spot.at ? `#${spot.at}` : ""}` } : at(last || first.from), waits = intakeGaps(book).open;
   return <Sod2029Shell wide surface="books" introVariant="none" title={name}><div className="arb29 arr29" dir="rtl" style={royalRoomVars(use2029Palette())}>
     <section className="arg29 bke">
       <div className="bke-stand"><BookCover {...{ name, nature, chapters, signs }} /></div>
