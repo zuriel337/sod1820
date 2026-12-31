@@ -1,15 +1,15 @@
 {
  "head": "7773473be3afbdf01169fbe9ceabeb02e33b5cd8",
- "collectedAt": "2026-12-30T21:48:50Z",
+ "collectedAt": "2026-12-31T07:28:21Z",
  "runs": {
-  "52836923936": {"workflow": "release-visual-gate.yml", "conclusion": "success", "jobs": {"Production Canary Gate": "success", "Mobile + Accessibility Acceptance": "success"}},
+  "52836923936": {"workflow": "release-visual-gate.yml", "conclusion": "success", "jobs": {"Mobile + Accessibility Acceptance": "success", "Production Canary Gate": "success"}},
   "52836923941": {"workflow": "route-seo-decision-2029.yml", "conclusion": "success", "jobs": {"route-seo-decision-2029": "success"}},
-  "52836923966": {"workflow": "perf-drift-2029.yml", "conclusion": "failure", "jobs": {"perf-drift-2029": "failure", "browser-weekly-2029": "failure"}},
-  "52836924090": {"workflow": "live-contracts-2029.yml", "conclusion": "success", "jobs": {"auth-browser-sign-in-2029": "success", "security-sql-contracts": "success", "auth-browser-community-2029": "success", "perf-contracts-2029": "success", "live-contracts-2029": "success", "marketing-browser-2029": "success", "release-contracts-2029": "success", "auth-browser-reading-2029": "success", "auth-browser-acceptance-2029": "success"}},
-  "52836927334": {"workflow": "research-sync-gate.yml", "conclusion": "success", "jobs": {"personal-sync": "success", "journal-browser": "success"}},
+  "52836923966": {"workflow": "perf-drift-2029.yml", "conclusion": "failure", "jobs": {"browser-weekly-2029": "failure", "perf-drift-2029": "failure"}},
+  "52836924090": {"workflow": "live-contracts-2029.yml", "conclusion": "success", "jobs": {"auth-browser-acceptance-2029": "success", "auth-browser-community-2029": "success", "auth-browser-reading-2029": "success", "auth-browser-sign-in-2029": "success", "live-contracts-2029": "success", "marketing-browser-2029": "success", "perf-contracts-2029": "success", "release-contracts-2029": "success", "security-sql-contracts": "success"}},
+  "52836927334": {"workflow": "research-sync-gate.yml", "conclusion": "success", "jobs": {"journal-browser": "success", "personal-sync": "success"}},
   "52836929933": {"workflow": "g4-public-core-gate.yml", "conclusion": "success", "jobs": {"public-core": "success"}},
   "52836932854": {"workflow": "2029-isolation-gate.yml", "conclusion": "success", "jobs": {"hard-isolation": "success"}},
-  "52836942874": {"workflow": "els-core-compatibility-gate.yml", "conclusion": "success", "jobs": {"els-core-contracts": "success", "els-scope": "success", "els-browser-1": "success", "els-cipher-save": "success", "els-browser-3": "success", "els-browser-2": "success", "els-core-compatibility": "success"}}
+  "52836942874": {"workflow": "els-core-compatibility-gate.yml", "conclusion": "success", "jobs": {"els-browser-1": "success", "els-browser-2": "success", "els-browser-3": "success", "els-cipher-save": "success", "els-core-compatibility": "success", "els-core-contracts": "success", "els-scope": "success"}}
  },
  "titles": {
   ".github/workflows/release-visual-gate.yml · 200 percent text zoom and long Hebrew labels preserve layout at narrow width": {"": {"state": "pass", "run": "52836923936", "job": "Mobile + Accessibility Acceptance"}},

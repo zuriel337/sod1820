@@ -2,22 +2,22 @@
 
 נוצר מתוך `acceptance-matrix.json` בפקודה `node scripts/royal-parity-2029.mjs matrix --render`. לא עורכים ביד.
 
-**המדידה עדכנית:** נעשתה על הראש `7773473be3afbdf01169fbe9ceabeb02e33b5cd8`. עד כתיבת הדף השתנו מאז רק התוצאות, המטריצה, הדף הזה והתוכנית.
+**המדידה ישנה:** נעשתה על הראש `7773473be3afbdf01169fbe9ceabeb02e33b5cd8`. עד כתיבת הדף השתנו עוד 6 קבצים, בהם 0 קובצי בדיקה שהמטריצה נשענת עליהם. צריך לאסוף שוב.
 
 מטריצה אחת לכל הארמון: כל חדר מול כל תחום, וכל יכולת מהחזון, מהיומן, מלגאסי ומהמעבר בין החדרים. מה שהוכח נשאר מוכח, ומה שלא הוכח כתוב כפתוח ושייך לחבילה קיימת. שינוי שמוריד תא מוכח, מאבד יכולת או משאיר כתובת בלי חדר נכשל בשומר השימור הקיים.
 
-**התוצאות** נאספו ב־2026-12-30T21:48:50Z מיומני הריצות של הראש הזה:
+**התוצאות** נאספו ב־2026-12-31T07:28:21Z מיומני הריצות של הראש הזה:
 
 | ריצה | שער | משימות | סוף הריצה |
 |---|---|---|---|
-| `52836923936` | release-visual-gate.yml | Production Canary Gate: success, Mobile + Accessibility Acceptance: success | success |
+| `52836923936` | release-visual-gate.yml | Mobile + Accessibility Acceptance: success, Production Canary Gate: success | success |
 | `52836923941` | route-seo-decision-2029.yml | route-seo-decision-2029: success | success |
-| `52836923966` | perf-drift-2029.yml | perf-drift-2029: failure, browser-weekly-2029: failure | failure |
-| `52836924090` | live-contracts-2029.yml | auth-browser-sign-in-2029: success, security-sql-contracts: success, auth-browser-community-2029: success, perf-contracts-2029: success, live-contracts-2029: success, marketing-browser-2029: success, release-contracts-2029: success, auth-browser-reading-2029: success, auth-browser-acceptance-2029: success | success |
-| `52836927334` | research-sync-gate.yml | personal-sync: success, journal-browser: success | success |
+| `52836923966` | perf-drift-2029.yml | browser-weekly-2029: failure, perf-drift-2029: failure | failure |
+| `52836924090` | live-contracts-2029.yml | auth-browser-acceptance-2029: success, auth-browser-community-2029: success, auth-browser-reading-2029: success, auth-browser-sign-in-2029: success, live-contracts-2029: success, marketing-browser-2029: success, perf-contracts-2029: success, release-contracts-2029: success, security-sql-contracts: success | success |
+| `52836927334` | research-sync-gate.yml | journal-browser: success, personal-sync: success | success |
 | `52836929933` | g4-public-core-gate.yml | public-core: success | success |
 | `52836932854` | 2029-isolation-gate.yml | hard-isolation: success | success |
-| `52836942874` | els-core-compatibility-gate.yml | els-core-contracts: success, els-scope: success, els-browser-1: success, els-cipher-save: success, els-browser-3: success, els-browser-2: success, els-core-compatibility: success | success |
+| `52836942874` | els-core-compatibility-gate.yml | els-browser-1: success, els-browser-2: success, els-browser-3: success, els-cipher-save: success, els-core-compatibility: success, els-core-contracts: success, els-scope: success | success |
 
 **תאים:** הוכח 194 · קיים, טרם הוכח 368 · חסר 104 · לא רלוונטי 94
 
