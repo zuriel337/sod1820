@@ -12,11 +12,10 @@ if (import.meta.env.VITE_INTEGRATED_PREVIEW === "true") {
     .then(({ mountPreviewVisualReview2029 }) => mountPreviewVisualReview2029());
 }
 
-// What was typed leaves a community calculator link for this history entry, before anything reads the address.
-const { pathname: at, search: typed, hash } = window.location || {};
-if (typed && /^\/community\/calculator\/?$/.test(at)) {
-  const kept = typed.slice(1).split("&").filter(part => /^(utm_|fbclid|gclid|source)/.test(part)).join("&");
-  history.replaceState({ ...history.state, communityLink: typed }, "", at + (kept && "?" + kept) + hash);
+// What was typed leaves a community calculator link for this history entry, before anything reads the address. Measurement keys stay.
+if (window.location?.pathname.startsWith("/community/calculator") && location.search) {
+  history.replaceState({ ...history.state, communityLink: location.search }, "",
+    location.pathname + location.search.replace(/[?&](?!utm_|fbclid|gclid|source)[^&]*/g, "").replace(/^&/, "?") + location.hash);
 }
 
 initRuntimeErrorCapture();
