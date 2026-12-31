@@ -159,3 +159,24 @@ test("a cleared field, or a word that shares neither end, is a new public word",
   m.setAnon(true); field.type(""); field.type("מלך"); m.setAnon(false); field.type("דוד");
   assert.deepEqual(await log("דוד", field.stamp), ["trend:דוד", "דוד"], "replaced by another word");
 });
+test("a paste that drops, adds or swaps separators, nikud or invisible marks inside a private name keeps it private", async () => {
+  const cases = [["אבנר שלום", "מר אבנרשלום לוי"], ["ג׳וזף", "מר גוזף לוי"], ["אבנר בן־דוד", "מר בנדוד כהן"], ["אבנרשלום", "מר אבנר שלום לוי"], ["אבנר שלום", "מר אבנר\u200f\u00a0שלום לוי"],
+    ["אבנר שלום", "מר אַבְנֵר_שָׁלוֹם לוי"], ["שלום", "מר \ufb2aלום לוי"], ["Abner", "mr. AB-NER levi"], ["אבנר שלום", "מר אב.נר ש.לום לוי"]];
+  for (const [first, pasted] of cases) {
+    m.setAnon(true); const field = typed(first); m.setAnon(false); field.type(pasted);
+    assert.deepEqual(await log(pasted, field.stamp), [], `${first} -> ${pasted}`);
+  }
+  m.setAnon(true); const field = typed("אבנר שלום"); m.setAnon(false); field.type("יד חזקה");
+  assert.deepEqual(await log("יד חזקה", field.stamp), ["trend:יד חזקה", "יד חזקה"], "an unrelated text is still a new public word");
+});
+test("words that return whole to a rebuilt page keep the choice they were typed under", async () => {
+  m.setAnon(true); typed("יונתן חסוי"); m.setAnon(false);
+  let field = m.draftPrivacy(); field.type(""); field.type("יונתן חסוי");
+  assert.deepEqual(await log("יונתן חסוי", field.stamp), []);
+  field.type("יונתן חסויי");
+  assert.deepEqual(await log("יונתן חסויי", field.stamp), [], "and so do their edits");
+  field.type(""); field.type("יונתן חסוי");
+  assert.deepEqual(await log("יונתן חסוי", field.stamp), ["trend:יונתן חסוי", "יונתן חסוי"], "a cleared field is a new start");
+  typed("גלוי לגמרי"); field = typed("גלוי לגמרי");
+  assert.deepEqual(await log("גלוי לגמרי", field.stamp), ["trend:גלוי לגמרי", "גלוי לגמרי"], "a public word stays public");
+});

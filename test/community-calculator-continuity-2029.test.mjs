@@ -171,21 +171,21 @@ const device = () => { const kept = new Map(), win = { sessionStorage: { getItem
 test("the address and the way back carry none of the form; the device restores all of it", () => {
   assert.equal(communityCalculatorCleanSearch("?" + FORM), "");
   assert.equal(communityCalculatorCleanSearch("?" + FORM + "&utm_source=a&fbclid=b"), "?utm_source=a&fbclid=b");
-  const win = device(), first = communityCalculatorArrival({ search: "?" + FORM }, win.history.state, win.sessionStorage);
+  const win = device(), first = communityCalculatorArrival({ search: "?" + FORM }, win.history.state, win.sessionStorage, "");
   assert.equal(first.fromLink, true);
-  communityCalculatorKeep(win, "abcdef123456", first.state, first.fromLink, "/community/calculator" + first.search);
+  communityCalculatorKeep(win, "abcdef123456", first.state, first.fromLink, "/community/calculator" + first.search, "");
   assert.equal(win.history.url, "/community/calculator");
   assert.equal(win.history.state.idx, 3);
   // refresh, back and forward: the same history entry
-  assert.deepEqual(communityCalculatorArrival({ search: "" }, win.history.state, win.sessionStorage).state, first.state);
+  assert.deepEqual(communityCalculatorArrival({ search: "" }, win.history.state, win.sessionStorage, "").state, first.state);
   // a return from the number page opens a new entry
   const href = communityCalculatorReturnHref("abcdef123456");
   assert.equal(href, "/community/calculator?back=abcdef123456");
-  const again = communityCalculatorArrival({ search: href.slice(href.indexOf("?")) }, { idx: 5 }, win.sessionStorage);
+  const again = communityCalculatorArrival({ search: href.slice(href.indexOf("?")) }, { idx: 5 }, win.sessionStorage, "");
   assert.deepEqual(again.state, first.state);
   assert.equal(again.search, "");
   // a plain visit starts empty
-  assert.equal(communityCalculatorArrival({ search: "" }, { idx: 6 }, win.sessionStorage).state.name1, "");
+  assert.equal(communityCalculatorArrival({ search: "" }, { idx: 6 }, win.sessionStorage, "").state.name1, "");
 });
 
 test("a kept form answers to who typed it: an account's to that account only, a guest's also after signing in", () => {
@@ -201,4 +201,16 @@ test("a kept form answers to who typed it: an account's to that account only, a 
   for (const viewer of ["", "account-b", undefined]) assert.deepEqual(guest(viewer), ["אור", "אור"], String(viewer));
   const refused = { getItem: () => { throw new Error("SecurityError"); } };
   assert.equal(communityCalculatorArrival({ search: "?back=abcdef123456" }, null, refused, "").state.name1, "");
+});
+
+test("nothing is kept while the account is still being recognised, and what was kept stays whole for its account", () => {
+  const win = device(), form = parseCommunityCalculatorState("?w=%D7%90%D7%95%D7%A8"), empty = parseCommunityCalculatorState("");
+  communityCalculatorKeep(win, "abcdef123456", form, false, "/community/calculator", "account-a");
+  const before = JSON.stringify([win.history.state, win.sessionStorage.getItem("sod2029-community-form:abcdef123456")]);
+  const waiting = communityCalculatorArrival({ search: "" }, win.history.state, win.sessionStorage, undefined);
+  assert.equal(waiting.owner, undefined, "not known yet is not a guest");
+  assert.equal(waiting.state.name1, "");
+  for (const owner of [waiting.owner, null]) communityCalculatorKeep(win, "abcdef123456", empty, false, "/community/calculator", owner);
+  assert.equal(JSON.stringify([win.history.state, win.sessionStorage.getItem("sod2029-community-form:abcdef123456")]), before);
+  assert.equal(communityCalculatorArrival({ search: "" }, win.history.state, win.sessionStorage, "account-a").state.name1, "אור");
 });

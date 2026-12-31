@@ -19,7 +19,7 @@ const fixtures = {
   "themeMode.js": "export const setForcedMode=(...args)=>globalThis.__communityCalc.effects.push(['theme',...args]);",
   "engine.js": "import {METHODS} from './src/lib/gematria.js';export const resolve=name=>({value:METHODS[0].fn(name)});",
   "supabase.js": `export const getAllValuePhrases=async value=>{globalThis.__communityCalc.reads.push(value);return [{phrase:'רז',is_verified:true}];};
-    export const supabase={rpc:async(name,args)=>{if(name!=='research_pulse_2029'||args.p_hours!==24)throw Error('unexpected pulse read');globalThis.__communityCalc.pulseReads.push(name);return {data:{version:1,state:'empty',numbers:[],phrases:[],activity:[]},error:null};}};
+    export const supabase={auth:{onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},rpc:async(name,args)=>{if(name!=='research_pulse_2029'||args.p_hours!==24)throw Error('unexpected pulse read');globalThis.__communityCalc.pulseReads.push(name);return {data:{version:1,state:'empty',numbers:[],phrases:[],activity:[]},error:null};}};
     // The words bar above the input reads the one public activity reader (research_pulse_2029, 168 h) through getWallRecent.
     export const getWallRecent=async limit=>{globalThis.__communityCalc.pulseReads.push(['getWallRecent',limit]);return [{phrase:'שלום',ragil:376}];};
     export const addWallWord=(...args)=>globalThis.__communityCalc.effects.push(['wall',...args]);

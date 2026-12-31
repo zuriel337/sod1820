@@ -52,9 +52,13 @@ export function AuthProvider({ children }) {
     let alive = true;
     let authRevision = 0;
     let sessionRequest = 0;
+    let holder;
     const applySession = async (session) => {
       if (!alive) return;
       const request = ++sessionRequest;
+      // Another session took over during the wait: what was typed before belongs to the one who left, and returns to nobody.
+      if (holder && holder !== session?.user?.id) typed.current = null;
+      holder = session?.user?.id;
       // Revoke roles while revalidating. A refresh of the already verified
       // principal keeps local navigation/context; an account switch does not.
       if (PUBLIC_READING_RELEASE) {
@@ -92,16 +96,16 @@ export function AuthProvider({ children }) {
   }, [loadProfile]);
 
   // The page is rebuilt when the first account of this load becomes known; the words typed before that return to their field (keepTyping2029.js).
-  const typed = useRef(null);
+  const typed = useRef(true);
   useEffect(() => {
-    if (typed.current === false) return;
+    if (!typed.current) return;
     if (!loading) {
       const field = typed.current;
-      typed.current = false;
-      if (field) import('./keepTyping2029.js').then(m => m.restoreTyping(field)).catch(() => {});
+      typed.current = null;
+      if (field.value) import('./keepTyping2029.js').then(m => m.restoreTyping(field)).catch(() => {});
       return;
     }
-    const keep = event => { typed.current = event.target; };
+    const keep = event => { if (typed.current) typed.current = event.target; };
     addEventListener('input', keep, true);
     return () => removeEventListener('input', keep, true);
   }, [loading]);

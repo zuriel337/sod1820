@@ -105,9 +105,10 @@ export function communityCalculatorCleanSearch(search = "") {
   return kept ? "?" + kept : "";
 }
 
-// `owner` is who looks now: the account id, "" for a guest, undefined while the account is still being recognised.
-export function communityCalculatorArrival(location = {}, entry = null, store = null, owner = "") {
-  const link = entry?.communityLink ?? text(location.search);
+// `owner` is who looks now: the account id, "" for a guest, undefined while the account is still being recognised. It has no default here
+// or below: not knowing who it is must never read as a guest.
+export function communityCalculatorArrival(location, entry, store, owner) {
+  const link = entry?.communityLink ?? text(location?.search);
   const params = new URLSearchParams(link);
   const fromLink = [...params.keys()].some(key => !PASSING.test(key) && key !== "back");
   const back = entry?.communityBack || params.get("back") || "";
@@ -119,7 +120,8 @@ export function communityCalculatorArrival(location = {}, entry = null, store = 
     search: communityCalculatorCleanSearch(link), fromLink: form ? Boolean(entry?.communityFromLink) : fromLink, restored: Boolean(form), owner };
 }
 
-export function communityCalculatorKeep(win, back, form, fromLink, address, owner = "") {
+export function communityCalculatorKeep(win, back, form, fromLink, address, owner) {
+  if (typeof owner !== "string") return;
   try { win.sessionStorage.setItem(FORM_KEY + back, JSON.stringify({ form, owner })); } catch { /* the history entry still keeps it */ }
   try {
     const { communityLink, ...entry } = win.history.state || {};

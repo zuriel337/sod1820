@@ -1,6 +1,6 @@
 import { buildCalculatorSavedEntity, matchingSavedCalculatorPhrase } from "../lib/research/calculatorSavedEntity2029.js";
 import { MethodSymbol } from "../components/gematria2029/RoyalMethods2029.jsx";
-import React, { createContext, lazy, Suspense, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { createContext, Fragment, lazy, Suspense, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import CommunityCalculatorPage from "./CommunityCalculatorPage.jsx";
 import CalculatorWordsBar2029 from "../components/gematria2029/CalculatorWordsBar2029.jsx";
@@ -9,6 +9,7 @@ import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.
 import HumanDateInput from "../components/HumanDateInput.jsx";
 import ShareActions from "../components/ShareActions.jsx";
 import { useAuth } from "../lib/AuthContext.jsx";
+import { supabase } from "../lib/supabase.js";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
 import { actionAccess2029 } from "../lib/actionAccess2029.js";
 import { canonicalMethodPublicLabel } from "../lib/presentation/canonicalPresentation.js";
@@ -377,10 +378,21 @@ export default function CommunityCalculator2029Page() {
   const auth = useAuth(), owner = auth.loading ? undefined : auth.user?.id || "";
   // The device's store is reached inside the adapter's try, so a browser that refuses it still opens the page.
   const arrival = useMemo(() => communityCalculatorArrival(location, window.history.state, { getItem: key => window.sessionStorage.getItem(key) }, owner), [location.key, location.search, owner]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A session that is replaced while its account is still being recognised leaves the page mounted: it starts again, empty, for the next one.
+  const [turn, setTurn] = useState(0);
+  useEffect(() => {
+    let holder;
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      const id = session?.user?.id;
+      if (holder && holder !== id) setTurn(n => n + 1);
+      holder = id;
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
   const actionsLocked = ["calculator.assist", "calculator.save"].some(id => !actionAccess2029(id, auth).allowed);
   return <Sod2029Shell surface="community" symbol={<NavigationIcon2029 name="letters" />} title="מחשבון הקהילה" introVariant="none">
-    <CommunityCalculatorPage key={location.key} initialState={arrival.state} passive actionsLocked={actionsLocked} initialShowAll
+    <Fragment key={turn}><CommunityCalculatorPage key={location.key} initialState={arrival.state} passive actionsLocked={actionsLocked} initialShowAll
       renderCalculator={model => <CalculatorExperience model={model} arrival={arrival} location={location} />}
-      renderBabyTool={model => <BabyNames model={model} />} />
+      renderBabyTool={model => <BabyNames model={model} />} /></Fragment>
   </Sod2029Shell>;
 }
