@@ -2,9 +2,9 @@
 // (DimensionFiveFeed2029.jsx) and the episode played inside its opened row in "עכשיו" (NowDimensionFive2029.jsx). Kept apart from the player so
 // the row loads only this reader, never the player, the frame or their styles. Moved unchanged from DimensionFiveFeed2029.jsx (the old player's
 // rule: the first .mp4 with its poster and Hebrew/English subtitles, else the first audio with its image and words); one read per page.
-import { contentSeriesByKey, contentSeriesExclusionReason } from "./contentSeries2029Identity.js";
+import { contentSeriesAdmits, contentSeriesByKey, contentSeriesExclusionReason } from "./contentSeries2029Identity.js";
 import { publicPostHref } from "../publicPostUrls.js";
-import { hasSuppressedPublicPostTag } from "./publicPostBoundary.js";
+import { hasSuppressedPublicPostTag, publicPostOnlyFilter } from "./publicPostBoundary.js";
 import { stripHtml } from "../format.js";
 
 // The series key, the same as DimensionFiveRow2029.jsx (D5_SERIES_KEY); kept literal so this reader never loads a component.
@@ -56,3 +56,18 @@ const readSeries = () => (seriesRead2029 ||= import("../supabaseApi2029.js").the
 }).then(result => dimensionFivePlayable2029(result?.posts)).catch(error => { seriesRead2029 = null; throw error; }));
 
 export const readDimensionFiveSeries2029 = readSeries;
+
+const ROW_COLUMNS = "id,slug,title,excerpt,author,categories,tags,image_url,thumb_url,date,modified,home_hidden,source,link,wp_id";
+/** The newest public Posts of the whole category, for the row at the foot of every page (ZURIEL 31.12.2026: it stood still while guest creators published). One small read.
+    The series is unchanged: a Post of another creator comes marked `guest337` with its own credit, as on the Home, and one that is hidden from the Home is not shown. */
+export async function fetchDimensionFiveLatest2029({ limit = 12, signal = null, client = null } = {}) {
+  const spec = contentSeriesByKey(D5_SERIES_KEY), category = spec.membership.find(rule => rule.field === "categories").value;
+  const [{ projectContentSeriesItems }, reader] = await Promise.all([import("./contentSeries2029Projection.js"), client || import("./researchViewMode.js").then(module => module.getPublicResearchClient())]);
+  const query = reader.from("posts").select(ROW_COLUMNS).contains("categories", [category]).or(publicPostOnlyFilter())
+    .order("date", { ascending: false, nullsFirst: false }).order("id", { ascending: true }).limit(limit);
+  const { data, error } = await (signal ? query.abortSignal(signal) : query);
+  if (error) throw error;
+  const rows = data || [], guests = new Set(rows.filter(row => !contentSeriesAdmits(row, spec)).map(row => String(row.id)));
+  return projectContentSeriesItems(rows.filter(row => !(row.home_hidden && guests.has(String(row.id)))), { ...spec, exactAuthor: null }).items
+    .map(item => (guests.has(item.id) ? { ...item, guest337: true } : item));
+}

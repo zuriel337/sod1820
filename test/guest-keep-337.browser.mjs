@@ -9,6 +9,7 @@ import { createRequire } from "node:module";
 import { startFixture } from "./helpers/authBrowserFixture.mjs";
 import { siteAction } from "../scripts/lib/pageActions2029.mjs";
 import { applyResearchOps, emptyResearchState } from "../src/lib/research/researchSyncState.js";
+import { METHODS } from "../src/lib/gematria.js";
 
 const require = createRequire(import.meta.url);
 let pw; for (const name of ["playwright", "@playwright/test"]) { try { pw = require(name); break; } catch { /* optional tooling */ } }
@@ -20,6 +21,7 @@ const TITLE = "פלישת חיות הבר: צבוע במודיעין, תנים �
 const ROW = { id: 5144, wp_id: null, slug: SLUG, source: "ai", link: null, title: TITLE, excerpt: "פוסט לבדיקה", author: "SOD1820", date: "2026-11-16T20:00:00+00:00",
   modified: "2026-11-16T20:05:00+00:00", tags: ["מה קורה"], categories: ["רמזים"], image_url: null, content: Array.from({ length: 6 }, (_, i) => `<p>פסקה ${i + 1}: מה קורה כשהחיות מגיעות אל העיר, צעד אחר צעד, עד התמונה המלאה.</p>`).join("\n") };
 const GUEST_RECORD = "sod_research_v2:guest:localonly";
+const OTHER = { key: "אתבש", value: METHODS.find(m => m.key === "אתבש").fn("משיח") };
 
 // One research state per account; the account is read from the bearer token the page really sends.
 function researchServer() {
@@ -33,6 +35,7 @@ function researchServer() {
   s.handle = async ({ url, body, req, headers }) => {
     if (url.pathname === "/rest/v1/users") return { body: { id: url.searchParams.get("id")?.slice(3), role: "member", tier: "member" } };
     if (url.pathname === "/rest/v1/posts" && /slug|wp_id|id=/.test(url.search) && !/order=|limit=(?:[2-9]|\d\d)/.test(url.search)) return { body: [ROW] };
+    if (url.pathname.endsWith("/fn_method_profile")) { const phrase = JSON.parse(body).p_phrase; return { body: METHODS.map(m => ({ method_key: m.key, display_label: m.label || m.key, computed_value: m.fn(phrase) })) }; }
     const own = () => account(headers || req?.headers), snap = a => ({ ...a.state, revision: a.revision });
     if (url.pathname.endsWith("/research_state_snapshot_v1")) return { body: snap(own()) };
     if (url.pathname.endsWith("/research_state_apply_ops_v1")) {
@@ -43,6 +46,7 @@ function researchServer() {
     return null;
   };
   s.saved = id => (s.accounts.get(id)?.state.saved || []).map(x => x.type + ":" + x.ref);
+  s.values = id => (s.accounts.get(id)?.state.saved || []).map(x => x.metadata?.value).sort((a, b) => a - b);
   return s;
 }
 
@@ -124,3 +128,82 @@ for (const [name, theme, profile] of [["390", "dark", PHONE], ["390-parchment", 
     } finally { await browser.close(); await fx.close(); }
   });
 }
+
+// What a visitor does with real clicks: keeps a finding as a guest, enters an account and leaves it.
+function steps(page, fx, users) {
+  const finding = (number, method) => `/number/${number}?focus=${encodeURIComponent("משיח")}&method=${encodeURIComponent(method)}`, guestHolds = count => page.waitForFunction(([key, n]) => (JSON.parse(localStorage.getItem(key) || '{"items":[]}').items || []).length === n, [GUEST_RECORD, count]);
+  const keep = async (number, method, count) => { await page.goto(fx.origin + finding(number, method)); const button = page.locator(".research337 button").first(); await button.waitFor(); await page.waitForTimeout(800); await button.click(); await guestHolds(count); };
+  const enter = async who => { fx.auth.forgetSendTimes(); await page.goto(fx.origin + "/login?returnTo=" + encodeURIComponent(PATH)); await signIn(page, fx, `${who}@example.invalid`); await signedInAs(page, users[who].id); await page.waitForURL(u => u.pathname === `/post/${SLUG}`); await saveButton(page).waitFor(); };
+  const leave = async () => { await page.goto(fx.origin + "/login?returnTo=" + encodeURIComponent(PATH)); await page.locator('[data-auth-state="signed-in"]').waitFor(); await siteAction(page, "account.leave").click(); await page.locator('[data-auth-state="guest"]').waitFor(); };
+  return { keep, enter, leave, guestHolds };
+}
+
+// Journal de30039c, case 1, exactly as it was found: a guest keeps 358 and account A says "not now"; a guest keeps the same word in another method, 352;
+// A says yes to the one item on the screen. Only 352 enters the account. 358 waits for A in the personal area, and another account sees neither.
+for (const [name, theme, profile] of [["390", "dark", PHONE], ["1440", "light", { viewport: { width: 1440, height: 900 } }]]) test(`[${name}] "yes" adds only the finding on the screen; one declined before waits for an explicit return`, { timeout: 180000 }, async () => {
+  const srv = researchServer(), fx = await startFixture({ supabase: srv.handle }), browser = await pw.chromium.launch({ ...(executablePath ? { executablePath } : {}), headless: true, args: fx.chromiumArgs, env: fx.browserEnv });
+  try {
+    const context = await browser.newContext({ ...profile, ignoreHTTPSErrors: true, locale: "he-IL", serviceWorkers: "allow" }); await context.addInitScript(`try{localStorage.setItem("sod2029:theme-preset","${theme}");localStorage.setItem("sod2029:theme-preset-seeded","1")}catch(e){}`);
+    const page = await context.newPage(), errors = []; page.on("pageerror", e => errors.push(String(e.message))); page.setDefaultTimeout(30000);
+    const users = { first: fx.auth.newUser("first@example.invalid", true), second: fx.auth.newUser("second@example.invalid", true) }, shot = async step => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}-exact-${step}.png` }); };
+    const { keep, enter, leave, guestHolds } = steps(page, fx, users);
+
+    await keep(358, "רגיל", 1); await enter("first"); await question(page).waitFor(); await question(page).locator('[data-guest-keep="later"]').click(); await question(page).waitFor({ state: "detached" });
+    await leave(); await keep(352, "אטבח_רבנו_חנאל", 2); await enter("first"); await question(page).waitFor(); await shot("1-question");
+    assert.deepEqual(await question(page).locator("li").allInnerTexts(), ["משיח · אטב״ח = 352"], "one item is asked about, by its word, method and value"); assert.equal(srv.applies, 0);
+    await question(page).locator('[data-guest-keep="attach"]').click(); await page.locator('[data-guest-keep-offer="done"]').waitFor();
+    assert.deepEqual(srv.values(users.first.id), [352], "only what was on the screen is in the account"); await guestHolds(1);
+    await leave(); await enter("second"); await page.waitForTimeout(1500); assert.equal(await question(page).count(), 0); assert.deepEqual(srv.values(users.second.id), []);
+    await page.goto(fx.origin + "/2029/me/research"); await page.locator('[data-research-bucket="saved"]').waitFor(); await page.waitForTimeout(1000); assert.equal(await question(page).count(), 0, "nor in the other account's personal area");
+    await leave(); await enter("first"); await page.waitForTimeout(1500); assert.equal(await question(page).count(), 0, "the declined one is not asked about again");
+    await page.goto(fx.origin + "/2029/me/research"); await question(page).waitFor(); assert.deepEqual(await question(page).locator("li").allInnerTexts(), ["משיח · רגיל = 358"]); await shot("2-waiting");
+    await question(page).locator('[data-guest-keep="attach"]').click(); await page.locator('[data-guest-keep-offer="done"]').waitFor();
+    assert.deepEqual(srv.values(users.first.id), [352, 358], "an explicit return adds it"); assert.equal(await page.evaluate(k => localStorage.getItem(k), GUEST_RECORD), null); assert.deepEqual(errors, []);
+  } finally { await browser.close(); await fx.close(); }
+});
+
+// Journal 59fbb37a, case 1: everything a yes would add can be read before the yes, the fourth item and on with its method and value, and exactly that is added.
+// Case 2: two windows of one account; one says "not now", and the old question in the other adds nothing and says so.
+for (const [name, theme, profile] of [["390", "dark", PHONE], ["1440", "light", { viewport: { width: 1440, height: 900 } }]]) test(`[${name}] a yes adds what can be read, all of it and only it, and an answer in one window ends the question in the other`, { timeout: 180000 }, async () => {
+  const srv = researchServer(), fx = await startFixture({ supabase: srv.handle }), browser = await pw.chromium.launch({ ...(executablePath ? { executablePath } : {}), headless: true, args: fx.chromiumArgs, env: fx.browserEnv });
+  try {
+    const context = await browser.newContext({ ...profile, ignoreHTTPSErrors: true, locale: "he-IL", serviceWorkers: "allow" }); await context.addInitScript(`try{localStorage.setItem("sod2029:theme-preset","${theme}");localStorage.setItem("sod2029:theme-preset-seeded","1")}catch(e){}`);
+    const page = await context.newPage(), errors = []; page.on("pageerror", e => errors.push(String(e.message))); page.setDefaultTimeout(30000);
+    const users = { first: fx.auth.newUser("first@example.invalid", true), second: fx.auth.newUser("second@example.invalid", true) }, shot = async (step, at = page) => { if (SHOTS) await at.screenshot({ path: `${SHOTS}/${name}-all-${step}.png` }); };
+    const { keep, enter, leave, guestHolds } = steps(page, fx, users), lines = at => question(at).locator("li").allInnerTexts();
+    // Every line is inside the question and no word of it is cut; a long list is reached by scrolling inside it, and the floating question itself stays on the screen.
+    const readable = () => question(page).evaluate(el => {
+      const list = el.querySelector("ul"), box = el.getBoundingClientRect(), bad = [];
+      if (box.left < 0 || box.right > innerWidth + 1 || (getComputedStyle(el).position === "fixed" && (box.top < 0 || box.bottom > innerHeight))) bad.push("the question leaves the screen");
+      for (const li of list.children) { li.scrollIntoView({ block: "nearest" }); const a = li.getBoundingClientRect(), b = list.getBoundingClientRect(); if (li.scrollWidth > li.clientWidth + 1 || a.top < b.top - 1 || a.bottom > b.bottom + 1 || a.left < b.left - 1 || a.right > b.right + 1) bad.push(li.textContent); }
+      list.scrollTop = 0; return bad;
+    });
+
+    await page.goto(fx.origin + PATH); await saveButton(page).waitFor(); await saveButton(page).click(); await guestHolds(1);
+    await keep(358, "רגיל", 2); await keep(OTHER.value, OTHER.key, 3); await keep(352, "אטבח_רבנו_חנאל", 4);
+    await enter("first"); await question(page).waitFor();
+    const read = await lines(page); assert.equal(read.length, 4, "all four are named"); assert.ok(!read.some(text => /ועוד/.test(text)), "nothing is only counted");
+    assert.equal(read[0], TITLE); assert.equal(read[1], "משיח · רגיל = 358"); assert.match(read[2], new RegExp(` = ${OTHER.value}$`)); assert.equal(read[3], "משיח · אטב״ח = 352", "the fourth by its method and value too");
+    assert.deepEqual(await readable(), []); assert.doesNotMatch(await question(page).innerText(), /גוללים/); assert.equal(srv.applies, 0); await shot("1-four");
+    await question(page).locator('[data-guest-keep="attach"]').click(); await page.locator('[data-guest-keep-offer="done"]').waitFor();
+    assert.equal(srv.saved(users.first.id).length, 4, "as many as were read"); assert.deepEqual(srv.values(users.first.id).filter(Boolean), [352, 358, OTHER.value].sort((a, b) => a - b), "and the same ones");
+
+    // A long list with long names, for the other account.
+    await leave(); await keep(358, "רגיל", 1);
+    await page.evaluate(([key, title]) => { const record = JSON.parse(localStorage.getItem(key)), [row] = record.items;
+      record.items = [...Array.from({ length: 11 }, (_, i) => ({ bucket: "library", entity: { id: `post:${7001 + i}`, type: "post", ref: String(7001 + i), title: i < 2 ? "אותה כותרת" : `${title} · ${title} · ${i}` } })), row]; localStorage.setItem(key, JSON.stringify(record)); }, [GUEST_RECORD, TITLE]);
+    await enter("second"); await question(page).waitFor(); const long = await lines(page);
+    assert.equal(long.length, 12); assert.equal(new Set(long).size, 12, "two items with one title are told apart"); assert.equal(long[11], "משיח · רגיל = 358"); assert.deepEqual(await readable(), []); assert.match(await question(page).innerText(), /גוללים ברשימה כדי לראות את כל 12 הפריטים/, "and the question says that there is more to read"); await shot("2-long");
+
+    // Another window of the same account answers "not now" while the question still stands here.
+    const other = await context.newPage(); other.on("pageerror", e => errors.push(String(e.message))); await other.goto(fx.origin + PATH); await question(other).waitFor();
+    await question(other).locator('[data-guest-keep="later"]').click(); await question(other).waitFor({ state: "detached" });
+    const applies = srv.applies; await question(page).locator('[data-guest-keep="attach"]').click(); await page.locator('[data-guest-keep-offer="answered"]').waitFor();
+    assert.match(await question(page).innerText(), /שום דבר לא צורף/); await shot("3-answered"); await page.waitForTimeout(800);
+    assert.equal(srv.applies, applies, "nothing was sent"); assert.deepEqual(srv.saved(users.second.id), []);
+    // The explicit return is still there.
+    await question(page).getByRole("link").click(); await page.waitForURL(u => u.pathname === "/2029/me/research"); await page.locator('[data-guest-keep-offer="ask"]').waitFor(); assert.equal((await lines(page)).length, 12); assert.deepEqual(await readable(), []); await shot("4-area");
+    // Here the question is a part of the page: it is scrolled to, away from the fixed bars, as a reader does.
+    await question(page).locator('[data-guest-keep="attach"]').evaluate(el => el.scrollIntoView({ block: "center" })); await question(page).locator('[data-guest-keep="attach"]').click(); await page.locator('[data-guest-keep-offer="done"]').waitFor(); assert.equal(srv.saved(users.second.id).length, 12); assert.deepEqual(errors, []);
+  } finally { await browser.close(); await fx.close(); }
+});

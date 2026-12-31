@@ -1801,7 +1801,7 @@ function SystemFrame2029Body({
   );
   return <Palette2029Provider value={palette}>{Skin ?
     /* No boundary here: until the palace skin arrives the route's own fallback (the opening bar) stays on screen, never a bare line of text. */
-      <Skin {...{location,surface,narrow,navOpen,transientKind,closeGate,openNumber}}>{(motion,extras)=>
+      <Skin {...{location,surface,narrow,navOpen,transientKind,closeGate,openNumber,closeTransient,closeMobileNav}}>{(motion,extras)=>
         <Extras.Provider value={extras}>{renderFrame(motion,extras)}</Extras.Provider>}
       </Skin> : renderFrame()}</Palette2029Provider>;
 }
