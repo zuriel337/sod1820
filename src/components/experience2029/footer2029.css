@@ -75,5 +75,6 @@
   .sod29-main-stage>.sod29-content>.kg-seat:first-child+.sod-canonical-progress:last-child,
   .sod29-main-stage>.sod29-content>.kg-seat:first-child+[data-intro-symbol-only]+.sod-canonical-progress:last-child) .f29{display:none}
 /* the "מימד חמש" row's place before its code arrives (DimensionFiveRow2029.jsx keeps the same height while it reads) */
-.f29-d5-slot{grid-column:1/-1;min-width:0;min-block-size:220px;margin-block-end:16px}
-@media (max-width: 620px){.f29-d5-slot{min-block-size:200px}}
+.f29-d5-slot{grid-column:1/-1;min-width:0;min-block-size:237px;margin-block-end:16px}
+@media (max-width: 620px){.f29-d5-slot{min-block-size:219px}}
+@media (max-width: 420px){.f29-d5-slot{min-block-size:275px}}
