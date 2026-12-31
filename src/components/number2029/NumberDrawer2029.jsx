@@ -689,11 +689,11 @@ function ReaderDrawer({
   >
     <div className="sod29-number-drawer-mode" role="region" aria-label="מצב חלונית המספר" tabIndex={-1} ref={modeRef}>
       <div>
-        <span>{surfaceMode === "focus" ? "FOCUS · איך זה מחושב" : "NUMBER PREVIEW · מה חי סביב המספר"}</span>
+        <span>{surfaceMode === "focus" ? "איך זה מחושב" : "מה יש סביב המספר"}</span>
         <strong>{surfaceMode === "focus" ? (clean(expression) || "ביטוי") : (Number.isSafeInteger(root) ? String(root) : "מספר")}</strong>
         <small>{surfaceMode === "focus"
           ? `${selectedProfile?.displayLabel || selectedProfile?.methodKey || clean(selectedMethodKey) || "בחר שיטה"} · אותה חלונית, אותו הקשר`
-          : "תצוגת המספר באותה חלונית · בלי לפתוח Drawer נוסף"}</small>
+          : "תצוגת המספר, באותה חלונית"}</small>
       </div>
       {surfaceMode === "number" && originFocus?.expression ? <button
         type="button"
@@ -710,8 +710,8 @@ function ReaderDrawer({
     {root ? <React.Suspense fallback={null}><NumberWays2029 value={(named ? traceNumber(activeResult) : null) ?? root} go={openWay} page={openPage}/>{regularByTime.years.length ? <GematriaYears2029 years={regularByTime.years} year={yearRows ? openYear : null} onYear={setOpenYear} name="ביטויים משנים אחרות"/> : null}</React.Suspense> : null}
 
     {dataState.loading || profileState.loading ? <div className="sod29-number-drawer-status">מחבר את ליבת המספר…</div> : null}
-    {dataState.error ? <div className="sod29-number-drawer-status error">ה־Root לא נטען כרגע. לא נעשה fallback ל־Legacy.</div> : null}
-    {profileState.error ? <div className="sod29-number-drawer-status error">השיטות לא נטענו כרגע מהמנוע הקנוני.</div> : null}
+    {dataState.error ? <div className="sod29-number-drawer-status error">המספר לא נטען כרגע. סגרו את החלונית ופתחו אותה שוב.</div> : null}
+    {profileState.error ? <div className="sod29-number-drawer-status error">שיטות החישוב לא נטענו כרגע.</div> : null}
 
     {surfaceMode === "focus" && clean(expression) && (traceNumber(activeResult) != null) ? <div role="group" aria-label="מיקוד הביטוי הנבחר" className="sod29-surface-context-expression sod29-number-drawer-identity"><span>{clean(expression)}</span><small>{selectedProfile?.displayLabel || selectedProfile?.methodKey || clean(selectedMethodKey)}</small><b>{Number(activeResult)}</b></div> : null}
 
@@ -747,6 +747,6 @@ function ReaderDrawer({
         : root ? <ResearchActions2029 key={root} personalOnly root={root} result={root}/> : null}</React.Suspense>}
       onRazielAction={razielIntent}
       onExpandRaziel={() => razielIntent("expand_panel")}
-    /> : !dataState.loading ? <div className="sod29-number-drawer-status">הקלד ביטוי כדי לקבל שיטות, או מספר כדי לפתוח את ה־Root.</div> : null}
+    /> : !dataState.loading ? <div className="sod29-number-drawer-status">הקלד ביטוי כדי לקבל שיטות, או מספר כדי לראות מה יש סביבו.</div> : null}
   </div>;
 }
