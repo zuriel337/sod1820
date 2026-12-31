@@ -135,7 +135,16 @@ function steps(page, fx, users) {
   const keep = async (number, method, count) => { await page.goto(fx.origin + finding(number, method)); const button = page.locator(".research337 button").first(); await button.waitFor(); await page.waitForTimeout(800); await button.click(); await guestHolds(count); };
   const enter = async who => { fx.auth.forgetSendTimes(); await page.goto(fx.origin + "/login?returnTo=" + encodeURIComponent(PATH)); await signIn(page, fx, `${who}@example.invalid`); await signedInAs(page, users[who].id); await page.waitForURL(u => u.pathname === `/post/${SLUG}`); await saveButton(page).waitFor(); };
   const leave = async () => { await page.goto(fx.origin + "/login?returnTo=" + encodeURIComponent(PATH)); await page.locator('[data-auth-state="signed-in"]').waitFor(); await siteAction(page, "account.leave").click(); await page.locator('[data-auth-state="guest"]').waitFor(); };
-  return { keep, enter, leave, guestHolds };
+  // "Not now", from a person who leaves the moment the question is gone: at that very moment the answer is already written on the device.
+  const later = async () => {
+    await page.evaluate(([key, sel]) => {
+      const holds = () => (JSON.parse(localStorage.getItem(key) || '{"items":[]}').items || []).filter(row => !row.declined && row.asked).length;
+      window.__openWhenGone = null; new MutationObserver((_, seen) => { if (!document.querySelector(sel)) { window.__openWhenGone = holds(); seen.disconnect(); } }).observe(document.body, { childList: true, subtree: true });
+    }, [GUEST_RECORD, "[data-guest-keep-offer]"]);
+    await question(page).locator('[data-guest-keep="later"]').click(); await question(page).waitFor({ state: "detached" });
+    assert.equal(await page.evaluate(() => window.__openWhenGone), 0, "the answer is on the device before the question leaves the screen");
+  };
+  return { keep, enter, leave, guestHolds, later };
 }
 
 // Journal de30039c, case 1, exactly as it was found: a guest keeps 358 and account A says "not now"; a guest keeps the same word in another method, 352;
@@ -146,9 +155,9 @@ for (const [name, theme, profile] of [["390", "dark", PHONE], ["1440", "light", 
     const context = await browser.newContext({ ...profile, ignoreHTTPSErrors: true, locale: "he-IL", serviceWorkers: "allow" }); await context.addInitScript(`try{localStorage.setItem("sod2029:theme-preset","${theme}");localStorage.setItem("sod2029:theme-preset-seeded","1")}catch(e){}`);
     const page = await context.newPage(), errors = []; page.on("pageerror", e => errors.push(String(e.message))); page.setDefaultTimeout(30000);
     const users = { first: fx.auth.newUser("first@example.invalid", true), second: fx.auth.newUser("second@example.invalid", true) }, shot = async step => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}-exact-${step}.png` }); };
-    const { keep, enter, leave, guestHolds } = steps(page, fx, users);
+    const { keep, enter, leave, guestHolds, later } = steps(page, fx, users);
 
-    await keep(358, "רגיל", 1); await enter("first"); await question(page).waitFor(); await question(page).locator('[data-guest-keep="later"]').click(); await question(page).waitFor({ state: "detached" });
+    await keep(358, "רגיל", 1); await enter("first"); await question(page).waitFor(); await later();
     await leave(); await keep(352, "אטבח_רבנו_חנאל", 2); await enter("first"); await question(page).waitFor(); await shot("1-question");
     assert.deepEqual(await question(page).locator("li").allInnerTexts(), ["משיח · אטב״ח = 352"], "one item is asked about, by its word, method and value"); assert.equal(srv.applies, 0);
     await question(page).locator('[data-guest-keep="attach"]').click(); await page.locator('[data-guest-keep-offer="done"]').waitFor();

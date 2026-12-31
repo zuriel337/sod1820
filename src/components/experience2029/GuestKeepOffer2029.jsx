@@ -78,7 +78,11 @@ export default function GuestKeepOffer2029({ inline = false }) {
     } catch { setStep("failed"); }
   };
   const close = () => { setRows([]); setStep("ask"); };
-  const later = () => { setRows([]); Promise.resolve(research.localOnlyResearch?.("decline", { ids: rows.map(row => row.id) })).catch(() => {}); };
+  // The answer is written on this device first, and only then does the question leave the screen: whoever closes the page once it is gone has been heard.
+  const later = async () => {
+    try { await research.localOnlyResearch?.("decline", { ids: rows.map(row => row.id) }); } catch { /* a blocked storage cannot remember; the question still goes */ }
+    setRows(now => now === rows ? [] : now);
+  };
   const one = rows.length === 1;
 
   return <section className={`r29 guest-keep29${inline ? " is-inline" : ""}`} dir="rtl" role="region" aria-label="פריטים ששמרת לפני הכניסה" data-guest-keep-offer={step}>
