@@ -310,6 +310,8 @@ Preserve distinctions between Input, Extraction, Calculation, Discovery, Finding
 
 AI may research, calculate through canonical engines, rank and recommend. AI does not independently canonicalize or publish. ZURIEL remains Human Gate.
 
+**חופש הגילוי (ZURIEL, 1.1.2027).** בכל מחקר, פרשנות או הסבר ממצא חל [סעיף 12 ב־Prompt Master](docs/agent-workflows/prompt-master.md): מדע וסטטיסטיקה משרתים את הגילוי ואינם הסמכות הבלעדית למשמעות רוחנית, ודיוק, מקורות, פרטיות וההבחנה בין עובדה לפרשנות נשמרים.
+
 ## 12. WRITE / release safety
 
 Any WRITE requires current live verification, owner resolution, relevant schema/code verification, parallel-writer scan, and an isolated scope.

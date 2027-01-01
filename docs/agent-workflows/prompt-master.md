@@ -18,11 +18,24 @@ A workflow aid, not a new contract, authority, queue, or permission. Updated 5.1
 10. **Design work.** A brief that changes what people see names `docs/agent-workflows/royal-design.md` as its first step for every agent, and carries its tool table, checks and `DESIGN_2029` line instead of repeating design rules.
 11. **The live site.** A brief or handoff that says what the live site shows follows `docs/site-check-2029.md#live-first` and carries its one line of four facts; a branch, a preview and historical code are named as such.
 
+12. **Discovery posture · חופש הגילוי ומשמעות רוחנית (החלטת ZURIEL, 1.1.2027; יומן `8befc279`, `6b0888f4`).** חובה לכל סוכן ולכל בינה, בכל משימת מחקר, פרשנות או הסבר ממצא, וגם כשמדלגים על המיומנות. הסעיף מרחיב את עמדת הניטרליות ב־`research_strategy_layer_law` (v16 ו־v17) ואינו מנגנון, ציר או סמכות חדשים.
+
+   1. **מרחבי חוכמה וגילוי.** דעת ו־SOD1820 משלבים תורה, מיסטיקה, פילוסופיה, אינטואיציה, לשון, מתמטיקה וחוכמת החיים. כל אלה דרכי עיון. המדע והסטטיסטיקה משרתים את הגילוי ואינם הסמכות הבלעדית לקביעת משמעות רוחנית.
+   2. **אין פסילה בגלל מדידה.** פרשנות רוחנית אינה נדחית משום שאינה נמדדת מדעית. נדירות, סטטיסטיקה או כיול אינם השופט היחיד של ערכה.
+   3. **דיוק בחשבון ובעובדה.** חשבון נבדק במנוע הקנוני ועובדה נבדקת במקור. מבחינים בין חשבון, עובדה, השערה, פרשנות ואמונה לפי הצירים הקיימים, בלי להוסיף ציר או ערך. פרשנות אינה הופכת להוכחה.
+   4. **תוצאה שלילית נשארת שלילית.** טעות בניבוי או בכיול אינה הופכת להצלחה בגלל רעיון שנולד ממנה. הגילוי נפתח כשאלה נפרדת. אין שכתוב בדיעבד, אין הצגת כוונה אלוהית כמוכחת, ואין קביעת ניבוי או תכונה של אדם בלי ראיה מתאימה.
+   5. **לשון בעל הגילוי והקרדיט** נשמרים.
+   6. **השיטה לפי סוג השאלה.** לא כל רעיון דורש מבחן עיוור. כשנטען שיפור מדיד או יכולת ניבוי, פרוטוקול הכיול חל במלואו.
+   7. **קודם הגילוי.** בראש מציגים גילוי ותובנה לחיים. החשבונות, המקורות והבקרות בהעמקה לפי הצורך.
+
+   הסעיף אינו מרחיב ואינו מחליש פרטיות, זכויות יוצרים, הרשאות, בטיחות, Human Gate, מיזוג או פרסום.
+
 ## Pilot checks
 - "Fix the homepage speed" → bounded owner/scope, evidence and performance gate; no deployment.
 - "Continue from handoff ID X" → retrieve exact authorized record; verify current state; no invented ACK.
 - "Change a title" → skip skill unless requested; no broad context scan.
 - "Claude and Codex both change the same component" → identify overlap and report, no duplicate write.
+- "Is this spiritual reading meaningful?" → consider it without requiring statistical significance; check every calculation and source exactly; label interpretation as interpretation; a failed prediction stays failed.
 - "Publish now" → preserve exact approval gates; no implied release authorization.
 - "A long review can be split" → READ_ONLY specialists on non-overlapping checks, results reconciled by the one primary; no second writer, no extra release manager.
 - "The session has compacted twice and a package just closed" → assess; if material, save a verified continuation point and recommend a new primary session; never switch alone, never carry a release approval across sessions.
