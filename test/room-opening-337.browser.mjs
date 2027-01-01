@@ -46,7 +46,11 @@ const look = (page, scope) => page.evaluate(scope => {
     // The heading of the first screen: the gallery's own stands below its river, whose height follows its captions.
     heading = [...root.querySelectorAll('h1')].find(seen) || [...root.querySelectorAll('h2')].find(seen), box = heading.getBoundingClientRect(), style = getComputedStyle(heading);
   const bar = [...root.querySelectorAll('header')].find(node => node.getClientRects().length)?.getBoundingClientRect();
-  return { text: heading.textContent.trim(), top: Math.round(box.top + scrollY), left: Math.round(box.left), width: Math.round(box.width), height: Math.round(box.height), size: style.fontSize, colour: style.color,
+  // The bar says one name from the first frame on, in one place and one size; the golden thread stands on one line in every room, 16px under the ticker.
+  const name = [...root.querySelectorAll('.kg-namebar b,.sod29-orientation b')].find(node => node.getClientRects().length), named = name?.getBoundingClientRect();
+  const seat = [...root.querySelectorAll('.kg-seat')].find(node => node.getClientRects().length), ticker = [...root.querySelectorAll('.sod29-discovery-slot')].find(node => node.getClientRects().length);
+  return { name: name && [name.textContent, Math.round(named.right), Math.round((named.top + named.bottom) / 2), getComputedStyle(name).fontSize], line: seat && ticker ? Math.round(seat.getBoundingClientRect().top - ticker.getBoundingClientRect().bottom) : 16,
+    text: heading.textContent.trim(), top: Math.round(box.top + scrollY), left: Math.round(box.left), width: Math.round(box.width), height: Math.round(box.height), size: style.fontSize, colour: style.color,
     bar: bar && [Math.round(bar.top), Math.round(bar.height)], ground: getComputedStyle(document.body).backgroundColor };
 }, scope);
 
@@ -61,9 +65,11 @@ for (const [width, theme] of [[390, 'dark'], [1440, 'parchment']]) test(`the fir
       for (const { page, room, first, errors } of pages) {
         await page.waitForFunction(() => document.querySelector('#root .sod29-root h1'), null, { timeout: 60000 }); await page.locator('#sod29-room').waitFor({ state: 'detached', timeout: 30000 });
         // A movement is reported a moment after it happened; asked at once, the same page was seen moving in one run and still in the next (27.12.2026).
+        if (first.name) await page.locator('#root .kg-namebar').first().waitFor({ timeout: 20000 }).catch(() => {});
         await page.waitForTimeout(400);
         const settled = await look(page, '#root'), shift = await page.evaluate(() => window.__shift);
         for (const key of Object.keys(settled)) if (JSON.stringify(first[key]) !== JSON.stringify(settled[key])) wrong.push(`${room.path} ${key}: ${JSON.stringify(first[key])} -> ${JSON.stringify(settled[key])}`);
+        if (settled.line !== 16) wrong.push(`${room.path} the golden thread stands ${settled.line}px under the ticker`);
         if (shift > 0.01) moved.push([room.path, shift]);
         for (const error of errors) wrong.push(`${room.path} ${error}`);
       }

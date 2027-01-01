@@ -44,8 +44,10 @@ export const ROOM_OPENINGS = Object.freeze([
 // Runs once, while the document is parsed, before #root exists on screen. Kept as a real function so it is tested as it is written.
 export function roomOpeningScript2029(d, w) {
   var t = d.getElementById("sod29-room-source"), h = d.documentElement, body = d.body, host = d.createElement("div"), pressed = null, typed = null, tries = 0;
+  // The name the bar gives this address, for the frame: from the first frame on the bar says one name.
+  if (t) { w.__sodPlace = {}; w.__sodPlace[w.location.pathname] = t.getAttribute("data-place"); }
   if (!t || !t.content || !w.MutationObserver || !host.attachShadow) return;
-  var theme = h.getAttribute("data-theme-2029") || "dark", at = w.innerWidth > 980 ? "wide" : "narrow";
+  var theme = h.getAttribute("data-theme-2029") || "dark", at = w.matchMedia("(min-width:981px)").matches ? "wide" : "narrow";   // asked of the media, not of the window's measure: that would lay the unfinished page out before it is drawn
   // The room stands apart from the page: nothing that arrives around it computes it again or changes it. Its rules speak of the page's two elements by these.
   function like(name, of, inner) { var e = d.createElement(name); [].forEach.call(of.attributes, function (a) { if (a.name !== "style") e.setAttribute(a.name, a.value); }); e.appendChild(inner); return e; }
   [["data-experience-2029", "royal"], ["data-study", "ink"], ["data-home337", "short"], ["data-palace337", "1"], ["data-room-opening", ""]].forEach(function (a) { h.setAttribute(a[0], a[1]); });
@@ -59,10 +61,11 @@ export function roomOpeningScript2029(d, w) {
   var ground = room.querySelector("[data-ro-ground]"); if (ground) h.style.setProperty("--royal-ground", ground.style.getPropertyValue("--royal-ground"));
   shadow.appendChild(like("ro-html", h, like("ro-body", body, room))).classList.add("ro-root");
   body.appendChild(host);
-  // Pictures begin when the code of the room has arrived; a room whose code is already here does not wait.
+  function show(of, mark) { ["srcset", "src"].forEach(function (name) { of.querySelectorAll("[data-ro-" + name + "]" + mark).forEach(function (e) { e.setAttribute(name, e.getAttribute("data-ro-" + name)); }); }); }
+  show(room, "[data-ro-lead]");
+  // The other pictures begin when the code of the room has arrived; a room whose code is already here does not wait.
   function pictures() {
-    room.querySelectorAll("[data-ro-srcset]").forEach(function (e) { e.setAttribute("srcset", e.getAttribute("data-ro-srcset")); });
-    room.querySelectorAll("[data-ro-src]").forEach(function (e) { e.setAttribute("src", e.getAttribute("data-ro-src")); });
+    show(room, ":not([data-ro-lead])");
     var s = room.querySelector("[data-ro-pictures]"); if (s) s.removeAttribute("media");
   }
   function code() {
@@ -79,7 +82,7 @@ export function roomOpeningScript2029(d, w) {
     for (var i = 0; i < names.length; i++) { var v = e.getAttribute(names[i]); if (v) { var q = tag + "[" + names[i] + "=" + JSON.stringify(v) + "]", n = [].indexOf.call(room.querySelectorAll(q), e), f = live.querySelectorAll(q); if (f[n]) return f[n]; } }
     var s = (e.textContent || "").trim(); return s ? [].find.call(live.querySelectorAll(tag), function (x) { return x.textContent.trim() === s; }) : null;
   }
-  room.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button,summary,[role=button]"); if (e.isTrusted && b) { if (pressed) pressed.removeAttribute("aria-busy"); pressed = b; b.setAttribute("aria-busy", "true"); } });
+  room.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("button,summary,[role=button]"); if (e.isTrusted && b && w.__sodMenu && b.matches(".sod29-logo-toggle,.sod29-mobile-menu-trigger")) return w.__sodMenu(); if (e.isTrusted && b) { if (pressed) pressed.removeAttribute("aria-busy"); pressed = b; b.setAttribute("aria-busy", "true"); } });
   room.addEventListener("submit", function (e) { e.preventDefault(); });
   room.addEventListener("input", function (e) { typed = e.target; });
   // The drawn first frame colours the page by this mark; the room brings the page's own colours.
@@ -101,9 +104,9 @@ export function roomOpeningScript2029(d, w) {
 // While the room stands: it comes first, the document's words continue below it, and the drawn first frame gives its place to the real one.
 const PLACE = "html[data-room-opening] body{display:flex;flex-direction:column}html[data-room-opening] body>*{flex:none;width:100%}html[data-room-opening] body>#sod29-room{order:-1;position:relative;min-height:100vh}"
   + "html[data-room-opening] body>.sod29-first-frame,html[data-room-opening] #root>.sod29-opening>.sod29-opening-bar{display:none}"
-  // On a phone the document's own menu goes on working from the first frame: it lies, without a mark of its own, on the room's mark.
-  + "html[data-room-opening] body .sod29-opening-actions{z-index:3000}html[data-room-opening] body .sod29-opening-actions details:not([open]) summary{background:none!important;box-shadow:none!important}"
-  + "html[data-room-opening] body .sod29-opening-actions summary svg{opacity:0}@media(min-width:981px){html[data-room-opening] body>.sod29-opening-actions{display:none!important}}";
+  // The document's menu (opening-menu.js) works from the first frame, and as long as the room stands: also while the frame behind it waits for its page. On a phone its button lies, without a mark of its own, on the room's mark; on a desktop the room's own button opens it.
+  + "html[data-room-opening] body .sod29-opening-actions{display:flex;z-index:3000}html[data-room-opening] body .sod29-opening-actions details:not([open]) summary{background:none!important;box-shadow:none!important}"
+  + "html[data-room-opening] body .sod29-opening-actions summary svg{opacity:0}@media(min-width:981px){html[data-room-opening] body .sod29-opening-actions summary{display:none!important}}";
 
 // The application's code comes before pictures. The crown of the frame is there at once, in the small size that the drawn first frame already uses.
 const CROWN = /(\/brand\/2029\/canonical-lockup-)384(\.webp)/;
@@ -117,12 +120,29 @@ export function waitingPictures(html) {
 }
 // A press that waits for the application is seen: a quiet ring in the control's own colour, until its answer comes.
 const WAITS = "[aria-busy=true]:is(button,summary,[role=button]){outline:2px solid;outline-offset:2px;animation:ro-waits 1.2s ease-in-out infinite alternate}@keyframes ro-waits{to{outline-color:transparent}}@media(prefers-reduced-motion:reduce){[aria-busy=true]{animation:none!important}}";
-export function roomOpeningFragment({ css, html, pageCss = "", hints = [], pictures = [] }) {
+// The art of a room that weighs less than its own request does not wait for the code (ZURIEL 29.12.2026, speed of the phone): held back, the horizon of the Community, 4 KB, was the last
+// thing of the first screen to appear, about four seconds after the words. It is asked for before the room itself. Each art has a phone's picture beside it, named -tall.
+export const LIGHT_PICTURE_BYTES = 8192;
+// The one picture that a room itself puts first (fetchpriority="high": the shelf of the Books Hall) stands in the first frame too, when each of its files is small: about a tenth of a second
+// of the phone's line, and not a later start of the code that anyone would notice. A heavier one still waits. When the picture names a file for narrow screens, that file is the one a phone
+// asks for, in each light, and the one that is weighed; the wide file goes to a computer.
+export const LEAD_PICTURE_BYTES = 49152;
+const ADDRESS = /\/[^"'&\s,;()]+\.(?:webp|png|jpe?g|avif)/g;
+const leading = (html, weight) => html.replace(/<picture\b[^>]*>[\s\S]*?<\/picture>|<img\b[^>]*>/g, part => /<img\b[^>]*\sfetchpriority="high"/.test(part)
+  && ((/<source\b[^>]*\smedia="\(max-width:[^>]*>/.exec(part)?.[0] || part).match(ADDRESS) || [Infinity]).every(address => weight(address) <= LEAD_PICTURE_BYTES) ? part.replace(/<(source|img)\b/g, "<$1 data-ro-lead") : part);
+const TALL = /-tall(\.[a-z]+)$/;
+const askFirst = (pictures, light) => light.map(address => {
+  const media = TALL.test(address) ? ' media="(max-width:600px)"' : pictures.includes(address.replace(/(\.[a-z]+)$/, "-tall$1")) ? ' media="(min-width:601px)"' : "";
+  return `<link rel="preload" as="image" href="${address}"${media} fetchpriority="high">`; }).join("");
+// `place` is the name the bar gives this room (the space it stands in, from the map of the palace).
+export function roomOpeningFragment({ css, html, pageCss = "", hints = [], pictures = [], weight = () => Infinity, place = "" }) {
   if (/<\/style/i.test(css + pageCss) || /<script|<template|<\/template/i.test(html)) throw new Error("room_opening_markup");
   // The room's own code and styles are fetched with its document, through the same hint loader as the Home's (route-preload.js).
   const ahead = hints.length ? `<script>window.__sodHints&&__sodHints(${hintList(hints)})</script>` : "";
-  const later = pictures.length ? `<style media="not all" data-ro-pictures>:host{${pictures.map((address, at) => `--ro-p${at}:url(${address})`).join(";")}}</style>` : "";
-  return `${ahead}<template id="sod29-room-source"><style>${css}img:not([src]){visibility:hidden}${WAITS}</style>${later}${waitingPictures(html)}</template><style>${pageCss}${PLACE}</style><script>(${roomOpeningScript2029.toString().replace(/\s*\/\/[^\n]*\n/g, "\n").replace(/\n\s+/g, "\n")})(document,window)</script>`;
+  const light = pictures.filter(address => weight(address) <= LIGHT_PICTURE_BYTES), named = wanted => pictures.map((address, at) => wanted(address) ? `--ro-p${at}:url(${address})` : "").filter(Boolean).join(";");
+  const now = named(address => light.includes(address)), rest = named(address => !light.includes(address));
+  const later = `${now ? `<style>:host{${now}}</style>` : ""}${rest ? `<style media="not all" data-ro-pictures>:host{${rest}}</style>` : ""}`;
+  return `${askFirst(pictures, light)}${ahead}<template id="sod29-room-source"${place ? ` data-place="${place.replace(/[&"<>]/g, "")}"` : ""}><style>${css}img:not([src]){visibility:hidden}${WAITS}</style>${later}${waitingPictures(leading(html, weight))}</template><style>${pageCss}${PLACE}</style><script>(${roomOpeningScript2029.toString().replace(/\s*\/\/[^\n]*\n/g, "\n").replace(/\n\s+/g, "\n")})(document,window)</script>`;
 }
 
 const kept = new Map();

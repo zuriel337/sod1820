@@ -3,7 +3,7 @@
    sideways row without a visible scrollbar; the player is a 480px column over a dark screen. Colours are the Royal tokens (violet, the
    series' hue) in the three display modes; the player stays dark in every mode, as a video screen. */
 /* a full row of the footer grid, never wider than it: the cards scroll inside it */
-.d5r29{grid-column:1/-1;min-width:0;inline-size:100%;max-inline-size:1040px;margin-inline:auto;padding:4px 0 10px;border-block-end:1px solid var(--s29-line);margin-block-end:16px;direction:rtl;min-block-size:220px;box-sizing:border-box}
+.d5r29{grid-column:1/-1;min-width:0;inline-size:100%;max-inline-size:1040px;margin-inline:auto;padding:4px 0 10px;border-block-end:1px solid var(--s29-line);margin-block-end:16px;direction:rtl;min-block-size:237px;box-sizing:border-box}
 .d5r29-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-block-end:8px}
 .d5r29-name{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 10px;min-width:0;max-width:100%}
 .d5r29-series{display:inline-flex;align-items:center;min-block-size:44px;gap:4px;font:800 13px/1.3 var(--s29-font-ui);color:var(--r29-violet);letter-spacing:.01em;text-decoration:none}
@@ -25,6 +25,8 @@
 .d5r29-glyph{font-size:22px}
 .d5r29-card > a:hover .d5r29-media,.d5r29-card > a:focus-visible .d5r29-media{border-color:var(--r29-violet);box-shadow:0 0 14px color-mix(in srgb,var(--r29-violet) 40%,transparent)}
 .d5r29-title{font:400 10.5px/1.35 var(--s29-font-ui);color:var(--s29-ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* the credit of a guest creator, one line under the title */
+.d5r29-by{min-inline-size:0;font:400 10px/1.35 var(--s29-font-ui);color:var(--s29-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
 .d5r29-card.is-skel .d5r29-media{border-style:dashed}
 .d5r29-status{display:block;margin-block-start:5px;font:400 10.5px/1.35 var(--s29-font-ui);color:var(--s29-muted);inline-size:180px}
 
@@ -54,4 +56,6 @@
 /* the series bell's place while it loads */
 .d5-bell-slot{display:inline-block;inline-size:44px;block-size:44px}
 /* a phone: a little smaller cards, so the row takes less room (ZURIEL 29.11.2026) */
-@media (max-width: 620px){.d5r29-card{flex-basis:76px}.d5r29-media{inline-size:76px}.d5r29-title{font-size:10px}.d5r29{min-block-size:200px}}
+@media (max-width: 620px){.d5r29-card{flex-basis:76px}.d5r29-media{inline-size:76px}.d5r29-title{font-size:10px}.d5r29{min-block-size:219px}}
+/* below this width the head stands in two lines: its place is kept from the first moment */
+@media (max-width: 420px){.d5r29{min-block-size:275px}}

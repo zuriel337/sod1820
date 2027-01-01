@@ -1,0 +1,47 @@
+/* The hall of words. The root is three pillars of light, the mirror is water, the languages are a prism; none of them is a box. Colours are the variables of the room. */
+.wr{--wr-post:clamp(38px,11vw,64px)}.wr .hm-top>.on-ways{margin-top:6px}
+.hm.mt.wr .hm-sheet>.wr-prism{width:min(100%,980px)}
+.wr-soft{color:var(--g-soft);text-align:center;max-width:62ch;margin-inline:auto!important}.wr-verdict{text-align:center;font-size:1.25rem;font-weight:600}.wr-verdict b{color:var(--g-gold)}
+.wr-which{display:grid;gap:6px;justify-items:center;text-align:center}.wr-which>p{color:var(--g-soft)}.wr-which>div{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.hm .wr-which .r29-btn{--r29-control-round:999px;--r29-hue:var(--g-line);min-height:44px;padding:4px 18px;display:inline-flex;gap:8px;align-items:center;font-weight:700}.wr-which small{font-size:.95rem;font-weight:400}
+/* the pillars: one grid for the crown and for every word, so that a letter of the root always stands under its own */
+.wr-root{display:grid;gap:14px;justify-items:center}.wr-pillars{--wr-times:clamp(44px,14vw,130px);--wr-says:clamp(84px,22vw,130px);width:min(100%,700px);display:grid;row-gap:0}
+.wr-crown,.wr-pillars>ul,.wr-pillars li,.wr-pillars li>button{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center}
+.wr-crown b{text-align:center;font-size:clamp(3rem,13vw,4.6rem);font-weight:800;line-height:1.05;color:var(--g-gold);text-shadow:0 0 28px var(--g-glow)}
+.hm .wr-count{grid-column:1/-1;text-align:center;color:var(--g-soft);padding-bottom:10px}
+.wr-pillars li{border-bottom:1px solid color-mix(in srgb,var(--g-line) 26%,transparent)}
+.hm .wr-pillars li>button{min-height:54px;font-size:clamp(1.55rem,6.4vw,2.1rem);line-height:1;font-weight:500;color:var(--g-soft);border-radius:14px}
+.wr-pillars li b{align-self:stretch;display:grid;place-items:center;font-weight:800;color:var(--g-gold);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--g-gold) 17%,transparent) 30% 70%,transparent)}
+.wr-pillars li b[data-state=changed]{color:var(--g-net);font-weight:700}.wr b[data-state=fell]::before{content:"";display:block;width:12px;height:12px;border-radius:50%;border:2px dotted var(--g-gold)}
+.wr-gap{text-align:center;white-space:nowrap}.wr-gap[data-edge=start]{text-align:left;padding-left:2px}.wr-gap[data-edge=end]{text-align:right;padding-right:2px}
+.hm .wr-pillars li>button[aria-pressed=true]{background:var(--room-pick,#1d3a8a);color:#dfe5ff}.wr-pillars [aria-pressed=true] b,.wr-pillars [aria-pressed=true] b[data-state=changed]{color:#ffe2a0}
+.wr-says{font-size:.95rem;line-height:1.2;text-align:center;padding:2px 4px}.wr-says i{font-style:normal}.wr-times{font-size:1rem;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;color:var(--g-ink)}[aria-pressed=true]>.wr-times{color:inherit}
+@media(max-width:719px){.wr-says i{display:none}}
+.hm .wr-key{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 20px;font-size:.95rem;color:var(--g-soft)}.wr-key span{display:inline-flex;align-items:center;gap:6px}.wr-key b{color:var(--g-gold);font-size:1.15rem;display:inline-grid;place-items:center;min-width:14px}.wr-key b[data-state=changed]{color:var(--g-net)}
+.wr-one{display:grid;gap:12px;justify-items:center}.hm.mt .wr-one>h2{font-size:clamp(1.8rem,6vw,2.4rem);font-weight:800;color:var(--g-gold)}.wr-one>*{max-width:100%}
+/* the verses and the shelf of the thirty-nine books */
+.wr-verses{width:100%;display:grid;gap:12px;justify-items:center}.wr-verses h3{font-size:1.1rem;font-weight:600}.wr-shelf{display:flex;align-items:flex-end;justify-content:center;width:min(100%,640px);height:60px;border-bottom:2px solid var(--g-gold)}
+.hm .wr-shelf button{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center;border-radius:4px 4px 0 0}.wr-shelf i{display:block;width:62%;max-width:9px;border-radius:4px 4px 0 0;background:var(--g-gold)}.hm .wr-shelf button:disabled{cursor:default}.wr-shelf button:disabled i{background:var(--g-line);opacity:.5}.wr-shelf [aria-pressed=true] i{background:var(--room-pick,#1d3a8a);width:100%}
+.wr-verses ol{display:grid;gap:14px;max-width:62ch;text-align:center}.wr-verses li p{font-size:1.15rem;line-height:1.6}.wr-verses mark{background:none;color:var(--g-gold);font-weight:750}.wr-verses small{color:var(--g-soft);font-size:.95rem}
+.wr-note{display:grid;gap:2px;justify-items:center;text-align:center;color:var(--g-soft);font-size:.98rem}.wr-on{text-align:center}
+/* the water */
+.wr-lake{display:grid;gap:12px;justify-items:center}.wr-water{width:min(100%,calc(var(--n)*92px));position:relative}
+.hm .wr-face{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));text-align:center;font-size:clamp(2.2rem,min(15vw,calc(74vw/var(--n))),5rem);line-height:1.1}.wr-face b{font-weight:800;color:var(--g-gold)}
+.wr-water svg{display:block;width:100%;height:92px;margin-block:4px}.wr-water path{fill:none;stroke:var(--g-gold);stroke-width:1.5;opacity:.65}
+/* read to the end of the word, turn, and come back */
+.wr-turn{position:relative;display:block;height:46px;margin:16px 14px 26px;border:2px solid var(--g-gold);border-right:0;border-radius:23px 0 0 23px;opacity:.75}.wr-turn::after{content:"";position:absolute;right:0;bottom:-7px;width:10px;height:10px;border:solid var(--g-gold);border-width:2px 2px 0 0;transform:rotate(45deg)}
+.wr-back{position:relative;border-top:1px solid color-mix(in srgb,var(--g-net) 60%,transparent);padding:10px 0 14px!important;background:radial-gradient(60% 100% at 50% 0,color-mix(in srgb,var(--g-net) 26%,transparent),transparent)}.hm .wr-back b{color:var(--g-net)}
+.hm .wr-sums{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 34px;font-size:1.15rem}.wr-sums b{font-size:1.5rem;margin-inline-start:6px;color:var(--g-gold)}
+.wr-orders{display:grid;gap:12px;justify-items:center;text-align:center}.wr-orders ul{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 26px}.hm .wr-orders li button{display:grid;justify-items:center;min-height:56px;min-width:56px}.wr-orders li b{font-size:1.55rem;font-weight:700;color:var(--g-gold);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px}.wr-orders li small{color:var(--g-soft);font-size:.95rem;margin-top:5px}
+/* the prism */
+.wr-prism{display:grid;align-items:center;--ray0:#c98a12;--ray1:#2f62d9;--ray2:#8a4fc4;--ray3:#0f8a80;--ray4:#c2476f}.wr[data-light=dark] .wr-prism{--ray0:#ffd27a;--ray1:#8fb0ff;--ray2:#cda3ff;--ray3:#6fe0d4;--ray4:#ff9dbb}
+.wr-beam{display:grid;justify-items:center;text-align:center}.wr-beam b{font-size:clamp(2.6rem,9vw,4rem);font-weight:800;line-height:1.1;color:var(--g-gold)}.wr-beam span{font-size:1.3rem;font-weight:700}
+.wr-glass{display:block}.wr-glass path{fill:none;stroke-width:2.5}.wr-in{stroke:var(--g-gold)}.wr-glass .wr-in{stroke-width:4}.wr-glass .wr-body{fill:color-mix(in srgb,var(--g-net) 24%,var(--g-ground));stroke:var(--g-gold);stroke-width:1.5;stroke-linejoin:round}.wr-glass .wr-edge{stroke:var(--g-gold);stroke-width:1;opacity:.55}
+[data-ray="0"]{--ray:var(--ray0)}[data-ray="1"]{--ray:var(--ray1)}[data-ray="2"]{--ray:var(--ray2)}[data-ray="3"]{--ray:var(--ray3)}[data-ray="4"]{--ray:var(--ray4)}.wr-glass [data-ray]{stroke:var(--ray)}
+.wr-prism li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 18px;min-height:84px;padding:8px 14px;border-inline-start:4px solid var(--ray)}.wr-prism li p:first-child{display:grid}.wr-prism li b{font-size:1.5rem;font-weight:700;line-height:1.2;text-align:right}.wr-prism li small{color:var(--g-soft);font-size:.95rem}
+.hm .wr-values{display:flex;gap:16px}.wr-values span{display:grid;justify-items:center;font-size:1.3rem;font-weight:700;font-variant-numeric:tabular-nums}.hm .wr-values small{font-weight:400;font-size:.9rem;white-space:nowrap}.wr-values [data-equal]{color:var(--g-gold);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+.wr-measure{font-size:1rem}
+@media(min-width:720px){.wr-prism{grid-template-columns:auto minmax(170px,230px) minmax(0,1fr)}div.wr-glass{position:relative;align-self:stretch;min-height:220px}.wr-glass svg{position:absolute;inset:0;width:100%;height:100%}.wr-glass .wr-solid{inset:calc(50% - 58px) calc(50% - 60px) auto auto;width:116px;height:116px}.wr-prism ul{display:grid;grid-auto-rows:1fr;align-self:stretch}.wr-prism li{border-inline-start:0;padding-inline-start:8px}}
+@media(max-width:719px){.wr-prism{justify-items:center}.wr-glass{width:min(100%,300px)}.wr-glass path{stroke-width:1}.wr-glass .wr-in{stroke-width:1.6}.wr-glass .wr-body{stroke-width:.7}.wr-prism ul{width:100%;display:grid;gap:8px}}
+.wr-door{text-align:center;margin:0}.wr-door a{display:inline-flex;align-items:center;min-height:44px;font:600 1.05rem Rubik,Arial,sans-serif;color:var(--royal-gold);text-underline-offset:6px}
+@media(max-width:480px){.hm .wr-mirrors .r29-btn{padding:4px 13px}.wr .pa-try button:nth-of-type(n+5){display:none}}
+.hm .wr-credit{text-align:center;color:var(--g-soft);font-size:.95rem}

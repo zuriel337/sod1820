@@ -793,6 +793,25 @@ test('post and writer follows reach the existing RPC for guests and verified acc
   ['writer-2029', 'author:אלון לוי', 200],
   ['writer-2029', 'cat:רמזים חזקים', 403],
   ['post_follow_panel_2029', 'number:1820', 403],
+  ['knowledge_follow_2029', 'number:1820', 200],
+  ['knowledge_follow_2029', 'codes:new', 200],
+  ['knowledge_follow_2029', 'number:0', 403],
+  ['knowledge_follow_2029', 'number:01', 403],
+  ['knowledge_follow_2029', 'number:1234567', 403],
+  ['knowledge_follow_2029', 'number:18a', 403],
+  ['knowledge_follow_2029', 'number:', 403],
+  ['knowledge_follow_2029', 'number:1820\n', 403],
+  ['knowledge_follow_2029', ' number:1820', 403],
+  ['knowledge_follow_2029', 'codes:all', 403],
+  ['knowledge_follow_2029', 'book:ahavat-torah', 403],
+  ['knowledge_follow_2029', 'author:אלון לוי', 403],
+  ['knowledge_follow_2029', 'cat:רמזים חזקים', 403],
+  ['knowledge_follow_2029', 'series:reality-map', 403],
+  ['knowledge_follow_2029', 'channel:or-geula', 403],
+  ['knowledge_follow_2029', 'stream:reality', 403],
+  ['knowledge_follow_2029', 'thread:x', 403],
+  ['home_series_2029', 'number:1820', 403],
+  ['writer-2029', 'codes:new', 403],
   ['post_follow_panel_2029', 'cat: בחירות', 403],
  ];
  for (const guest of [false, true]) {
@@ -891,4 +910,27 @@ test('name reading (name-reading-v1) is the only public ai-analyze shape: guest,
  assert.equal(last.status,403);assert.equal(w.calls.filter(c=>c.url===API+'/functions/v1/ai-analyze').length,12);
  // the other AI functions are not opened by this path
  for(const fn of ['claude-raziel','raziel-attention','lab-teacher']){w=worker({site,client,anonKey:anon});assert.equal((await w.request('/functions/v1/'+fn,opts(reading,anon))).status,403,fn);}
+});
+
+test('the follow of a number: exact shape only, for the asking identity only', async () => {
+ const rpc = '/rest/v1/rpc/watch_toggle', anonKey = 'publishable-synthetic', body = { p_topic: 'number:1820', p_source: 'knowledge_follow_2029', p_on: true, p_visitor: null };
+ const refused = [
+  [{ ...body, p_visitor: a }, token()],                      // an account never names a visitor
+  [{ ...body, p_visitor: b }, token()],
+  [{ ...body, p_user_id: b }, token()],                      // no other account can be named
+  [{ ...body, p_on: 'true' }, token()],
+  [body, anonKey],                                           // a guest without its own visitor id
+  [{ ...body, p_visitor: 'x' }, anonKey],
+  [{ ...body, p_visitor: a, p_user_id: b }, anonKey],
+  [[{ ...body, p_visitor: a }], anonKey],
+ ];
+ for (const [sent, jwt] of refused) {
+  const w = worker({ role: 'user', anonKey });
+  assert.equal((await w.request(rpc, { body: sent, jwt })).status, 403, JSON.stringify(sent));
+  assert.equal(w.calls.filter(request => request.url.endsWith(rpc)).length, 0);
+ }
+ // What leaves is exactly what was asked: the number, the source, on or off, and one identity.
+ const w = worker({ role: 'user', anonKey });
+ assert.equal((await w.request(rpc, { body, jwt: token() })).status, 200);
+ assert.deepEqual(await w.calls.find(request => request.url.endsWith(rpc)).json(), body);
 });

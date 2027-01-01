@@ -14,6 +14,9 @@ import { researchPathStepsForSave } from "../src/lib/research/researchPathSave20
 import { stationFindingId, withMethodVersion } from "../src/lib/research/stationFinding.js";
 import { setHouse, setStationStyle } from "../src/lib/journeys2029/journeyModel2029.js";
 import { stationTrace } from "../src/lib/journeys2029/journeyPath2029.js";
+import { applyResearchOps, emptyResearchState, makeResearchOp } from "../src/lib/research/researchSyncState.js";
+import { entityForList, sameItem } from "../src/lib/research/itemIdentity2029.js";
+import { recentKept } from "../src/lib/research/savedStrip2029.js";
 
 const live = JSON.parse(readFileSync(new URL("./fixtures/method-versions-20261226.json", import.meta.url), "utf8"));
 const bundle = async contents => import(`data:text/javascript;base64,${Buffer.from((await build({ stdin: { contents, resolveDir: new URL("..", import.meta.url).pathname, loader: "jsx" }, bundle: true, write: false, format: "esm", platform: "node", jsx: "automatic",
@@ -24,7 +27,7 @@ const bundle = async contents => import(`data:text/javascript;base64,${Buffer.fr
     b.onLoad({ filter: /.*/, namespace: "plain" }, a => ({ contents: plain[a.path], loader: "jsx" })); } }], define: { "import.meta.env": "{}" }, banner: { js: "import{createRequire}from'node:module';const require=createRequire(process.cwd()+'/x.js');" } })).outputFiles[0].text).toString("base64")}`);
 const hall = await bundle(`export * from "./src/components/heichal/methods/kept.js"; export { renderToStaticMarkup } from "react-dom/server"; export { createElement } from "react"; export { default as Actions } from "./src/components/experience2029/ResearchActions2029.jsx";`);
 // What the row of actions of the number page and of the Hall hands to the one save button.
-const room = (props, saved = [], cart = []) => { globalThis.research = { saved, cart, isPinned: () => false }; const html = hall.renderToStaticMarkup(hall.createElement(hall.Actions, props)); return { item: globalThis.kept, html }; };
+const room = (props, saved = [], cart = [], pinned = []) => { globalThis.research = { saved, cart, pinned, isPinned: id => pinned.some(row => row.id === id) }; const html = hall.renderToStaticMarkup(hall.createElement(hall.Actions, props)); return { item: globalThis.kept, html }; };
 const word = { expression: "משיח", method: "רגיל", label: "רגיל", result: 358 };
 const pick = (methodKey, resultValue, more) => ({ expression: "משיח", methodKey, methodVersion: localMethodVersion(methodKey), methodLabel: methodKey, resultValue, ...more });
 
@@ -49,6 +52,47 @@ test("a second method of a saved expression is added beside it and never writes 
   assert.equal(readGematriaFindingId(second.item.id).methodVersion, 2);
   assert.doesNotMatch(second.html, /לא אומתה בשמירה/);
   assert.match(room(word, [], [first]).html, /במחקר/);
+});
+
+// Journal 1db7b115, cases 2 and 4 (30.12.2026): each list knows a finding by the finding, never by the words alone.
+const PAIR = { expression: "משיח", method: "אטבח_רבנו_חנאל", label: "אטב״ח", result: 352 };
+const put = (list, entity) => applyResearchOps({ ...emptyResearchState(), cart: list }, [makeResearchOp("item_upsert", { bucket: "cart", entity: entityForList(list, entity) })]).cart;
+
+test("a finding in the research or among the pins marks itself only, whether or not anything was saved before", () => {
+  const first = room(word).item;
+  for (const saved of [[], [first]]) {
+    const itself = room(word, saved, [first], [first]).html, other = room(PAIR, saved, [first], [first]).html;
+    assert.match(itself, /במחקר/); assert.match(itself, /מוצמד/);
+    assert.doesNotMatch(other, /במחקר/); assert.doesNotMatch(other, /מוצמד/); assert.doesNotMatch(other, /disabled/);
+  }
+});
+
+test("a second method enters a list beside the first, and only the one that was chosen leaves it", () => {
+  const first = room(word).item, second = room(PAIR).item;   // a list of its own is not the library: nothing here was saved
+  assert.equal(sameItem(first, second), false);
+  const both = put(put([], first), second);
+  assert.equal(both.length, 2); assert.deepEqual(both[0], first); assert.equal(both[1].id, second.metadata.findingId); assert.equal(both[1].metadata.expression, "משיח");
+  assert.deepEqual([both[0].metadata.value, both[1].metadata.value], [358, 352]);
+  assert.equal(put(both, second).length, 2, "the same press again adds nothing");
+  assert.deepEqual(both.filter(row => !sameItem(row, second)), [first]);
+  assert.match(room(PAIR, [], both, both).html, /במחקר/);
+  assert.equal(recentKept({ pinned: [second], saved: [first] }).total, 2, "one method pinned and the other saved are two rows");
+});
+
+test("the same finding written with points is the item that is already kept: its words and notes stay, and no second copy is offered", () => {
+  const plain = { ...calculator(pick("רגיל", 358)), title: "שלי", note: "הערה", coll: "c1" }, pointed = pick("רגיל", 358, { expression: "מָשִׁיחַ" });
+  assert.equal(match(pointed, [plain]), plain);
+  const again = calculator(pointed, match(pointed, [plain]));
+  assert.deepEqual([again.id, again.ref, again.title, again.note, again.coll, again.link], [plain.id, "משיח", "שלי", "הערה", "c1", plain.link]);
+  assert.equal(put([plain], again).length, 1);
+  assert.equal(put([plain], calculator(pointed)).length, 1, "also when the item was built without knowing the list");
+  assert.equal(put([plain], calculator(pointed))[0].note, "הערה");
+  // both spellings kept before this rule: nothing is removed, and each is its own row
+  const older = calculator(pointed); assert.equal(match(pointed, [plain, older]), older); assert.equal(match(pick("רגיל", 358), [older, plain]), plain);
+  // another method, another version or a cut of the pointed word is still another finding
+  for (const other of [{ ...pointed, methodKey: "מסתתר" }, { ...pointed, methodVersion: 2 }, { ...pointed, cut: [0, 1], cellCount: 4 }]) assert.notEqual(calculator(other, match(other, [plain])).metadata.findingId, plain.metadata.findingId);
+  // a row whose method is replaced by one without a version does not keep the old finding's name
+  assert.equal(calculator(pick("אטבח", 202), plain).metadata.findingId, undefined);
 });
 
 test("a chosen cut is a finding of its own, and the whole expression is not marked by it", () => {

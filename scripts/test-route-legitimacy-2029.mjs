@@ -111,7 +111,7 @@ assert.ok(quarantinePos >= 0 && routePos > quarantinePos, "route legitimacy must
 assert.match(app, /<Route path="\*" element=\{<PublicServices2029Page kind="not-found" \/>\} \/>/);
 assert.doesNotMatch(app, /<Route path="\*" element=\{<Navigate to="\/" replace \/>\} \/>/);
 assert.match(notFound, /noindex: true/);
-assert.match(notFound, /404 · SOD1820/);
+assert.match(notFound, /404 · \{SITE_NAME\}/);
 
 // Closure doc stays honest about residual dynamic-route false IDs.
 assert.match(closure, /LIVE_VERIFY/);

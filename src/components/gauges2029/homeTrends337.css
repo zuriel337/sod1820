@@ -1,0 +1,65 @@
+/* What people research, on the Home (337, 29.12.2026). No box. Every colour is a role of the palette, and the width that decides is the width the strip was given. */
+.ht337{container:ht337/inline-size;inline-size:100%;color:var(--rg-ink);text-align:start}
+[data-gauge-slot]:has(>.ht-none){display:none!important}
+.ht337 header{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
+.ht337 header h2{margin:0;font-size:21px;line-height:1.3;font-weight:620;color:var(--rg-ink)}
+.ht337 header small{font-size:15px;color:var(--rg-soft)}
+.ht337 .ht-all{display:inline-flex;align-items:center;min-block-size:44px;margin-inline-start:auto;font-size:16px;font-weight:600;color:var(--s29-accent-text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+.ht337 :is(ol,ul){list-style:none;margin:0;padding:0}
+.ht337 button{margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.ht337 bdi{font-variant-numeric:tabular-nums lining-nums}
+.ht337 :is(a,button):focus-visible{outline:2px solid var(--s29-focus-ring,var(--rg-gold));outline-offset:3px;border-radius:8px}
+.ht337 button:hover bdi,.ht337 button[aria-expanded=true] bdi{color:var(--ht-gold)}
+.ht-turn{display:inline-flex;align-items:center;gap:5px;font-style:normal;font-size:16px;line-height:1.3;font-weight:600;color:var(--rg-ink);white-space:nowrap}
+.ht-turn svg{flex:none;fill:var(--rg-gold)}.ht-turn[data-way="-1"] svg{fill:var(--s29-accent-text)}
+.ht-name{font-size:15px;line-height:1.2;font-weight:560;color:var(--rg-ink);text-wrap:balance}.ht-name small{display:block;font-size:13px;font-weight:450;color:var(--rg-soft)}
+.ht337{--ht-gold:var(--rg-flare);--ht-on-gold:var(--s29-page)}
+/* By day and on parchment the figure of the crown is a deep gold: a light one is not read there. */
+:where(.sod29-root[data-frame-theme-preset="light"],.sod29-root[data-frame-theme-preset="parchment"]) .ht337{--ht-gold:oklch(from var(--rg-gold) .58 c h);--ht-on-gold:var(--s29-ink)}
+
+/* The crown: a point is at --y of the drawing, and its number stands on it. */
+.ht-crown{position:relative;block-size:196px;margin-block:96px -22px}
+.ht-crown::before{content:"";position:absolute;inset:-20px 0 0;background:radial-gradient(closest-side at 50% 56%,color-mix(in srgb,var(--rg-blue) 50%,transparent),transparent);pointer-events:none}
+.ht-crown>svg{position:absolute;inset:0;inline-size:100%;block-size:100%;overflow:visible}.ht-crown>svg.is-wide{display:none}
+.ht-crown>svg path{stroke:var(--rg-gold);stroke-width:1.8;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.ht-crown>svg path.is-body{stroke:none}.ht-crown>svg path:not(.is-body){fill:none}.ht-crown>svg path.is-band{stroke-width:1}
+.ht-crown .is-top{stop-color:color-mix(in oklab,var(--rg-blue) 60%,var(--s29-accent-text));stop-opacity:.62}.ht-crown .is-low{stop-color:var(--rg-blue);stop-opacity:.16}
+.ht-crown li{position:absolute;right:calc(var(--p)*1%);inset-block-start:calc(var(--y)*1%);inline-size:0;--in:72px}
+.ht-crown li::before{content:"";position:absolute;inset:-4px auto auto -4px;inline-size:9px;block-size:9px;border-radius:50%;background:var(--rg-flare)}
+.ht337 .ht-crown button{position:absolute;inset-block-end:9px;inset-inline-start:calc(var(--in)/-2);inline-size:var(--in);min-block-size:44px;display:grid;justify-items:center;align-content:end;text-align:center}
+.ht-crown bdi{font-size:20px;line-height:1.15;font-weight:640}
+.ht-crown li[data-first]{--in:170px}.ht-crown li[data-first] bdi{font-size:54px;line-height:1;font-weight:700;color:var(--ht-gold)}.ht-crown li[data-first] .ht-name{font-size:20px;font-weight:620}
+.ht-crown li:nth-child(n+6){display:none}
+
+/* The others, in one open row under the crown. */
+.ht-more{display:flex;flex-wrap:wrap;justify-content:center;gap:0 22px}
+.ht337 .ht-more button{display:inline-flex;align-items:baseline;gap:7px;min-block-size:44px;line-height:44px}
+.ht-more bdi{font-size:19px;font-weight:640}.ht-more .ht-name{line-height:inherit}.ht-more .ht-name small{display:inline;margin-inline-start:5px}
+.ht-more li[data-at=wide]{display:none}.ht-more li[data-at=ask] .ht-name{color:var(--s29-accent-text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+
+/* An opened number: its other gematrias, on the ground of the page and under one thread of gold. */
+.ht-opened{position:relative;margin-block-start:10px;padding-block-start:14px;scroll-margin-block:90px}
+.ht-opened::before{content:"";position:absolute;inset-inline:0;inset-block-start:0;block-size:1px;background:linear-gradient(to left,transparent,var(--rg-gold) 50%,transparent)}
+.ht337 .ht-say{margin:0;font-size:18px;line-height:1.5;color:var(--rg-ink)}.ht-say b{font-size:21px;font-weight:650}
+.ht337 .ht-opened dl{margin:4px 0 0;display:grid}
+.ht-opened dl>div{display:grid;grid-template-columns:74px minmax(0,1fr);align-items:baseline}
+.ht-opened dt{font-size:15px;line-height:44px;color:var(--rg-soft)}
+.ht337 .ht-opened dd{margin:0;display:flex;flex-wrap:wrap;gap:0 20px}
+.ht337 .ht-opened dd a{display:inline-flex;align-items:center;min-block-size:44px;min-inline-size:28px;font-size:17px;font-weight:540;color:var(--rg-ink);text-decoration:none}
+.ht337 .ht-opened dd a:hover{text-decoration:underline;text-decoration-color:var(--rg-gold);text-underline-offset:6px}
+.ht337 .ht-go{margin:8px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px}
+.ht337 .ht-page{display:inline-flex;align-items:center;min-block-size:46px;padding-inline:22px;border-radius:999px;background:var(--rg-gold);color:var(--ht-on-gold);font-size:17px;font-weight:650;text-decoration:none}
+.ht337 .ht-go button,.ht337 .ht-wait button{min-block-size:44px;min-inline-size:44px;font-size:16px;font-weight:600;color:var(--s29-accent-text)}
+.ht337 .ht-wait{margin:0;display:flex;align-items:center;gap:10px;min-block-size:44px;font-size:16px;color:var(--rg-ink)}
+.ht337 .ht-ask{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;margin-block:4px}.ht337 .ht-ask p{margin:0;font-size:17px;font-weight:620}
+.ht337 .ht-ask>button{min-block-size:44px;font-size:17px;font-weight:600;color:var(--s29-accent-text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}.ht337 .ht-ask>button:disabled{opacity:.6}
+
+@container ht337 (min-width:660px){
+  .ht-crown{block-size:226px;margin-block:92px -26px}.ht-crown>svg.is-wide{display:block}.ht-crown>svg.is-phone{display:none}
+  .ht-crown li{right:calc(var(--w)*1%);--in:clamp(104px,13.4cqi,158px)}.ht-crown li:nth-child(n+6){display:block}
+  .ht-crown bdi{font-size:26px}.ht-name{font-size:17px}.ht-name small{font-size:14px}
+  .ht-crown li[data-first]{--in:240px}.ht-crown li[data-first] bdi{font-size:76px}.ht-crown li[data-first] .ht-name{font-size:25px}
+  .ht-more{gap:0 32px}.ht-more bdi{font-size:21px}.ht-more li[data-at=phone]{display:none}.ht-more li[data-at=wide]{display:block}
+  .ht337 .ht-opened dl{grid-template-columns:1fr 1fr;column-gap:40px}.ht-opened dl>div{grid-template-columns:88px minmax(0,1fr)}
+}
+@container ht337 (max-width:330px){.ht337 header{gap:0 6px}.ht337 header h2{font-size:19px}.ht337 header small{font-size:13px}.ht337 .ht-all{font-size:15px}.ht-crown li{--in:62px}.ht-crown bdi{font-size:18px}.ht-crown .ht-name{font-size:14px}}

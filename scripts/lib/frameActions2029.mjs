@@ -27,7 +27,7 @@ export const action = (id, shown, name, owner, hook, more = {}) => Object.freeze
 export const FRAME_ACTIONS = Object.freeze([
   // the top bar
   action('menu.open', '', 'פתח ניווט', FRAME, '.sod29-header .sod29-mobile-menu-trigger', { on: 'phone', opens: 'panel' }),
-  action('home.open', '', 'SOD1820 · בית', FRAME, '.sod29-header .sod29-header-crown', { opens: 'page' }),
+  action('home.open', '', 'סוד 1820 כי לה׳ המלוכה · בית', FRAME, '.sod29-header .sod29-header-crown', { opens: 'page' }),
   action('search.open', '', 'חיפוש באתר', FRAME, '.sod29-header .sod29-header-search', { on: 'desktop', opens: 'panel' }),
   action('display.open', 'תצוגה ונגישות', 'תצוגה ונגישות', FRAME, '.sod29-header .rs-display', { opens: 'panel' }),
   action('surprise.open', '', 'הפתיעו אותי', TOPBAR, '.sod29-header .rs-die', { opens: 'page' }),

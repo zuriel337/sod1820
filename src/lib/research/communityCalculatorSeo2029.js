@@ -10,9 +10,11 @@
 // "8 שיטות"; the page shows more than twenty, so the number is not repeated.
 // Everything here is a statement about what the page really does; nothing promises a feature that is switched off (no AI, no saving).
 
+import { SITE_BRAND, SITE_NAME } from "../seo.js";
+
 export const COMMUNITY_CALCULATOR_PATH = "/community/calculator";
 export const COMMUNITY_CALCULATOR_SITE = "https://sod1820.co.il";
-export const COMMUNITY_CALCULATOR_SITE_NAME = "סוד 1820";
+export const COMMUNITY_CALCULATOR_SITE_NAME = SITE_NAME;
 
 // The day the public content of this page (title, wording, visible explanation) last changed. The sitemap publishes it as <lastmod>: Google's last
 // visit (4.11.2026) saw the page as noindex, and an honest, later date is the only signal the sitemap can give that the page is worth a new visit.
@@ -70,7 +72,7 @@ export function communityCalculatorJsonLd({ site = COMMUNITY_CALCULATOR_SITE, si
         inLanguage: "he",
         isAccessibleForFree: true,
         offers: { "@type": "Offer", price: "0", priceCurrency: "ILS" },
-        publisher: { "@type": "Organization", name: siteName, url: site },
+        publisher: { "@type": "Organization", name: SITE_BRAND, url: site },
       },
       {
         "@type": "FAQPage",

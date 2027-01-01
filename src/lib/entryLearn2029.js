@@ -161,7 +161,7 @@ export const ENTRY_ORIENTATION_MANIFESTS = Object.freeze({
   home: Object.freeze({
     version: 1,
     label: "חדש כאן? בוא נראה חיבור אחד",
-    body: "אפשר להתחיל מחיבור אמיתי, לנסות פעולה אחת, ואז להמשיך לחקור. לא צריך ללמוד קודם את כל SOD1820.",
+    body: "אפשר להתחיל מחיבור אמיתי, לנסות פעולה אחת, ואז להמשיך לחקור. לא צריך ללמוד קודם את כל סוד 1820.",
     firstAction: "command",
   }),
   post: Object.freeze({

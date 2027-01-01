@@ -3,7 +3,10 @@ import { Link } from "react-router-dom";
 import { getNameMulti, getAiAnalysis, logNameResearch, NAME_AI_DISCLOSURE } from "../lib/supabaseApi2029.js";
 import { aggregateFindings } from "../lib/nameNormalize.js";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
+import { useResearchAdd2029 } from "../lib/research/personalSaveIndicator.js";
+import { useAuth } from "../lib/AuthContext.jsx";
 import { shareOrCopy } from "../lib/share.js";
+import { SITE_BRAND, SITE_NAME } from "../lib/seo.js";
 import { enrichTanakhVerseResult } from "../lib/research/tanakhVerseResultAdapter.js";
 import { GemExpression2029, GemValue2029 } from "./experience2029/GemOperand2029.jsx";
 
@@ -361,11 +364,23 @@ function NameSuggest({ name, value, findings }) {
 
 const EXAMPLES = ["דני ממן", "אברהם", "יוסף בן יעקב", "מרים"];
 
+// "נוסף למחקר" is the server's word (foundation 14): the one shared receipt words it.
+function AddNameToResearch({ title, value }) {
+  const research = useResearch(), auth = useAuth();
+  const adding = useResearchAdd2029({ research, entity: { id: "namemulti:" + title, type: "name", title, value }, owner: auth.user?.id });
+  const inResearch = adding.inResearch && !adding.failed;
+  const savedWord = "במחקר"; // the state, apart from the name of the action the button keeps
+  const look = { justifySelf:"start", cursor:"pointer", background:"#fff", border:`1px solid ${C.line}`, borderRadius:999, color:C.ink, fontFamily:F.h, fontSize:13, fontWeight:800, padding:"9px 16px", minHeight:44 };
+  return <>
+    <button type="button" aria-pressed={inResearch} disabled={inResearch} onClick={adding.add} style={look}>{inResearch ? savedWord : "➕ הוסף למחקר"}</button>
+    {adding.notice && <small role="status" data-research-add={adding.phase} style={{ color:C.ink }}>{adding.notice}</small>}
+  </>;
+}
+
 export default function NameMultiSearch({ name, onResolve, hideInput = false }) {
   const [nm, setNm] = useState(name || "");
   const [res, setRes] = useState(null);
   const [phase, setPhase] = useState("idle");     // idle|busy|done|err
-  const { addToResearch } = useResearch();
   const seededRef = useRef("");
   const autoRef = useRef(false);
 
@@ -449,7 +464,7 @@ export default function NameMultiSearch({ name, onResolve, hideInput = false }) 
       const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0b0a07"); g.addColorStop(1, "#1a1305");
       x.fillStyle = g; x.fillRect(0, 0, W, H);
       x.strokeStyle = "rgba(212,175,55,.55)"; x.lineWidth = 5; x.strokeRect(34, 34, W - 68, H - 68);
-      x.fillStyle = "#d4af37"; x.font = `700 34px ${FF}`; x.fillText("סוד 1820 כי לה׳ המלוכה", W / 2, 128);
+      x.fillStyle = "#d4af37"; x.font = `700 34px ${FF}`; x.fillText(SITE_BRAND, W / 2, 128);
       x.fillStyle = "#ffffff"; x.font = `800 ${full.length > 12 ? 78 : 100}px ${FF}`; x.fillText(full, W / 2, 290);
       x.fillStyle = "#e7c869"; x.font = `700 50px ${FF}`; x.fillText(`ערך הגימטריה · ${vals?.full ?? ""}`, W / 2, 372);
       let y = 470;
@@ -467,7 +482,7 @@ export default function NameMultiSearch({ name, onResolve, hideInput = false }) 
       if (!blob) return;
       const file = new File([blob], `sod1820-${full}.png`, { type: "image/png" });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: full, text: `${full} · מעבדת השם · סוד1820` });
+        await navigator.share({ files: [file], title: full, text: `${full} · מעבדת השם · ${SITE_NAME}` });
       } else {
         const url = URL.createObjectURL(blob); const a = document.createElement("a");
         a.href = url; a.download = `sod1820-${full}.png`; a.click(); URL.revokeObjectURL(url);
@@ -596,7 +611,7 @@ export default function NameMultiSearch({ name, onResolve, hideInput = false }) 
         {/* 💡 הצעת שם מתאים לסיטואציה (קריאת-AI אחת) */}
         <NameSuggest name={comp?.full || nm} value={vals?.full} findings={normalized} />
 
-        <button onClick={()=>addToResearch?.({ id:"namemulti:"+(comp?.full||nm), type:"name", title:comp?.full||nm, value:vals?.full })} style={{ justifySelf:"start", cursor:"pointer", background:"#fff", border:`1px solid ${C.line}`, borderRadius:999, color:C.ink, fontFamily:F.h, fontSize:13, fontWeight:800, padding:"9px 16px", minHeight:44 }}>➕ הוסף למחקר</button>
+        <AddNameToResearch title={comp?.full||nm} value={vals?.full} />
       </>)}
 
       {/* 🔮 פופ-אפ סיכום-המחקר — «כל הדברים היפים» בכמה שורות, לשיתוף */}

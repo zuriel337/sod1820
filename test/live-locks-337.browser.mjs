@@ -8,13 +8,14 @@ import { frameAction } from '../scripts/lib/frameActions2029.mjs';
 import { siteAction } from '../scripts/lib/pageActions2029.mjs';
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
-let fixture, browser, closed = [], reads = 0, broken = false;
+let fixture, browser, closed = [], reads = 0, broken = false, held = null;
 const NOTICE = 'העולם נסגר לעבודה לכמה דקות';
 const rows = () => ['lock_world', 'lock_number', 'lock_gematria', 'lock_books', 'lock_els', 'lock_heichal']
   .map((key) => ({ key, enabled: closed.includes(key), mode: 'all', message: closed.includes(key) ? NOTICE : null }));
 before(async () => {
-  fixture = await startFixture({ supabase: ({ url }) => {
+  fixture = await startFixture({ supabase: async ({ url }) => {
     if (!url.pathname.endsWith('/site_flags')) return null;
+    await held;
     reads++; return broken ? { status: 503, body: { message: 'synthetic outage' } } : { body: rows() };
   } });
   browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined, args: fixture.chromiumArgs, env: fixture.browserEnv });
@@ -33,7 +34,7 @@ const footerState = async (page) => {
   await page.locator('[data-footer-2029]').waitFor({ state: 'attached', timeout: 15000 });
   return (await footerWorld(page).locator('a').count()) ? 'open' : 'closed';
 };
-const until = async (read, wanted) => { for (let n = 0; n < 60 && await read() !== wanted; n++) await new Promise((done) => setTimeout(done, 100)); return read(); };
+const until = async (read, wanted) => { for (let n = 0; n < 150 && await read() !== wanted; n++) await new Promise((done) => setTimeout(done, 100)); return read(); };
 
 for (const [device, width, height] of [['phone', 390, 844], ['desktop', 1440, 900]]) test(`${device}: one row closes the area in the footer and on the page, and opens it again`, async () => {
   closed = []; broken = false;
@@ -60,7 +61,8 @@ test('an unreadable table closes no reading page, and the hall stays closed', as
   const { context, page } = await open(390, 844, '/number/533');
   await until(async () => reads > 0, true);
   assert.equal(await footerState(page), 'open');
-  assert.equal(await page.locator('[data-footer-2029] .f29-nav li').filter({ hasText: 'היכל' }).first().locator('a').count(), 0);
+  // The read is retried before it fails; until it has failed the switch is unread, and after it the hall is closed.
+  assert.equal(await until(() => page.locator('[data-footer-2029] .f29-nav li').filter({ hasText: 'היכל' }).first().locator('a').count(), 0), 0);
   await context.close(); broken = false;
 });
 
@@ -85,5 +87,24 @@ test('moving between the rooms of the Hall keeps the page in place', async () =>
     await page.waitForTimeout(400);
     assert.deepEqual(await page.evaluate(() => [window.hallPage.isConnected, window.hallLeft]), [true, 0], `${press}: the page stayed in place`);
   }
+  await context.close();
+});
+
+// ZURIEL 28.12.2026: the Hall is open, so nothing may say "בבנייה" or "נעול" about it while the switch is still on its way.
+for (const row of ['open', 'closed']) test(`a slow switch says nothing about the hall until it is read (${row})`, async () => {
+  broken = false; closed = row === 'closed' ? ['lock_heichal'] : [];
+  let release; held = new Promise((done) => { release = done; });
+  const { context, page } = await open(390, 844, '/privacy');
+  const hall = page.locator('[data-footer-2029] .f29-nav li').filter({ hasText: /^היכל/ }).first();
+  await hall.waitFor({ state: 'attached', timeout: 15000 });
+  assert.equal(await hall.locator('a[href="/heichal"]').count(), 1, 'a door while the switch is being read');
+  await page.getByRole('button', { name: 'פתח ניווט' }).click();
+  const menu = page.locator('.sod29-nav-link:visible').filter({ hasText: 'היכל' }).first();
+  await menu.waitFor();
+  assert.doesNotMatch(await menu.innerText(), /נעול|בבנייה/);
+  held = null; release();
+  const said = () => hall.locator('a').count().then((links) => links ? 'open' : 'closed');
+  assert.equal(await until(said, row), row, 'the read switch decides');
+  if (row === 'closed') assert.match(await menu.innerText(), /נעול/);
   await context.close();
 });

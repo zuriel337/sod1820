@@ -4,9 +4,10 @@ import { useResearch } from "./ResearchProvider.jsx";
 import { use2029Shell } from "../../components/experience2029/Sod2029Shell.jsx";
 import { personalActionsLocked } from "../publicLaunch2029.js";
 import { entityIdentity, principalStateKey } from "./researchSyncState.js";
+import { entityForList, sameItem } from "./itemIdentity2029.js";
 import { SYNC_FAILURE_STATUSES, decideSaveClick, isCloudConfirmed, saveLabelState } from "./personalSaveDecision.js";
 import { ACCOUNT_OFFER_AFTER, softOfferAllowed } from "./softOffer2029.js";
-import { conflictReapplySafe, guestKeepNotice, indicatorFailureNotice, saveIndicatorPhase } from "./personalSaveIndicator.js";
+import { conflictReapplySafe, guestKeepNotice, indicatorFailureNotice, itemReceipt, saveIndicatorPhase, sendWaiting } from "./personalSaveIndicator.js";
 
 // The ONE save indicator of the site (state machine idle -> saving -> confirmed | failed with a retry), over the ONE research runtime.
 // "נשמר" is only ever the server's receipt: a local commit, a queued batch or a request in flight is "saving". Nothing is ever deleted here:
@@ -23,8 +24,10 @@ export function usePersonalSave2029(entity, { locked } = {}) {
   const [ui, setUi] = useState({ attempt: "idle", notice: "", reclaim: 0, fix: false });
   const latest = useRef(research); latest.current = research;
   const inFlight = useRef(false);
-  const identity = entityIdentity(entity), saved = Boolean(identity) && (research.saved || []).some(row => entityIdentity(row) === identity);
-  const phase = saveIndicatorPhase({ saved, syncStatus: research.syncStatus, syncPending: research.syncPending, syncAwaitingAction: research.syncAwaitingAction, attempt: ui.attempt });
+  const identity = entityIdentity(entity);
+  // The runtime's words as they apply to THIS item: another item that waits or failed does not take a confirmed save back, and does not confirm this one.
+  const receipt = itemReceipt(identity ? research : null, "library", row => sameItem(row, entity)), { held: saved, status: syncStatus, pending: syncPending } = receipt;
+  const phase = saveIndicatorPhase({ saved, syncStatus, syncPending, syncAwaitingAction: research.syncAwaitingAction, attempt: ui.attempt });
   const patch = next => setUi(prev => ({ ...prev, ...next }));
   const guest = !auth.loading && !auth.user?.id;
   const [guestKept, setGuestKept] = useState(false);
@@ -33,9 +36,9 @@ export function usePersonalSave2029(entity, { locked } = {}) {
     let alive = true;
     setGuestKept(false); setAccountOffer(0);
     if (guest && identity && guestHasKept()) Promise.resolve(research.localOnlyResearch?.("kept"))
-      .then(rows => { if (alive) setGuestKept(Boolean(rows?.some(row => row.bucket === "library" && entityIdentity(row.entity) === identity))); }, () => {});
+      .then(rows => { if (alive) setGuestKept(Boolean(rows?.some(row => row.bucket === "library" && sameItem(row.entity, entity)))); }, () => {});
     return () => { alive = false; };
-  }, [guest, identity]);
+  }, [guest, identity, entity?.metadata?.findingId]);
   const pendingSafe = () => { try { return conflictReapplySafe(latest.current.exportPendingResearch?.()); } catch { return false; } };
 
   // The failure notice reads the state AFTER the failed attempt (a closure's render values are from before it) and names the REAL cause.
@@ -56,9 +59,9 @@ export function usePersonalSave2029(entity, { locked } = {}) {
   // Only a CHANGE of the runtime's state settles an attempt (the promises settle the rest), so a failure status left over from before the click cannot end it early.
   useEffect(() => {
     if (ui.attempt !== "saving") return;
-    if (saved && isCloudConfirmed({ syncStatus: research.syncStatus, syncPending: research.syncPending })) { inFlight.current = false; setUi({ attempt: "idle", notice: "נשמר באזור האישי בחשבון ✓", reclaim: 0, fix: false }); }
-    else if (SYNC_FAILURE_STATUSES.includes(research.syncStatus)) fail();
-  }, [saved, research.syncStatus, research.syncPending]);
+    if (saved && isCloudConfirmed({ syncStatus, syncPending })) { inFlight.current = false; setUi({ attempt: "idle", notice: "נשמר באזור האישי בחשבון ✓", reclaim: 0, fix: false }); }
+    else if (SYNC_FAILURE_STATUSES.includes(syncStatus)) fail();
+  }, [saved, syncStatus, syncPending]);
   useEffect(() => { inFlight.current = false; setUi({ attempt: "idle", notice: "", reclaim: 0, fix: false }); }, [auth.user?.id, entity?.id]);
 
   const retryThenWait = (started, text) => {
@@ -93,16 +96,17 @@ export function usePersonalSave2029(entity, { locked } = {}) {
       else if (result.count >= ACCOUNT_OFFER_AFTER && softOfferAllowed("account")) import("./offerDecision2029.js").then(d => d.claimOffer("account", { immediate: true })).then(ok => { if (ok) setAccountOffer(result.count); }, () => {});
     }, () => { inFlight.current = false; patch({ attempt: "idle", notice: guestKeepNotice() }); shell.openWorkspace?.(); });
   };
+  const keep = r => r.saveItem?.(entityForList(r.saved, entity));
   const save = () => {
     if (guest) { keepAsGuest(); return; }
     if (locked ?? personalActionsLocked(auth)) { shell.openWorkspace?.(); patch({ notice: "יש להתחבר לחשבון קיים, ואז ללחוץ שוב על שמירה." }); return; }
     if (inFlight.current || !entity?.id) return;
     const r = research;
-    if (r.syncStatus === "conflict") {
-      if (!saved && !r.saveItem?.(entity)) { fail(); return; }
+    if (syncStatus === "conflict") {
+      if (!saved && !keep(r)) { fail(); return; }
       resolveAndRetry(); return;
     }
-    const action = decideSaveClick({ saved, syncStatus: r.syncStatus, syncPending: r.syncPending });
+    const action = decideSaveClick({ saved, syncStatus, syncPending });
     if (action === "confirm") { patch({ attempt: "idle", notice: "הפריט כבר שמור בחשבון ✓" }); return; }
     if (action === "wait") { patch({ notice: "הסנכרון לחשבון בעיצומו…" }); return; }
     if (action === "blocked") { patch({ attempt: "failed", notice: indicatorFailureNotice({ syncStatus: r.syncStatus, storageIssue: r.storageIssue, syncPending: r.syncPending }).text }); return; }
@@ -116,13 +120,14 @@ export function usePersonalSave2029(entity, { locked } = {}) {
         inFlight.current = false;
         patch({ attempt: "failed", notice: "הפריט נשמר במכשיר בלבד ולא סונכרן: אין חיבור לשרת או שהשרת לא אישר. אפשר לנסות שוב. (קוד: " + x.syncStatus + "/" + x.syncPending + ")" });
       };
-      try { Promise.resolve(action === "retry" ? r.retryResearchSync?.() : r.saveItem?.(entity)).then(ok => done(Boolean(ok)), () => done(false)); } catch { done(false); }
+      try { Promise.resolve(action === "retry" ? r.retryResearchSync?.() : keep(r)).then(ok => done(Boolean(ok)), () => done(false)); } catch { done(false); }
       return;
     }
     patch({ attempt: "saving", notice: "ממתין לאישור שמירה מהשרת…", reclaim: 0, fix: false });
-    const ok = r.saveItem?.(entity);
+    const ok = keep(r);
     if (!ok) fail();
+    else if (r.syncStatus === "error") sendWaiting(r);   // the queue stopped at an earlier failure; this press sends it, a second one is not needed
   };
-  return { saved, phase, guest, guestKept: guest && guestKept, accountOffer: guest ? accountOffer : 0, closeOffer: () => setAccountOffer(0), labelState: saveLabelState({ saved, syncStatus: research.syncStatus, syncPending: research.syncPending }), notice: ui.notice, reclaim: ui.reclaim, fix: ui.fix,
+  return { saved, phase, guest, guestKept: guest && guestKept, accountOffer: guest ? accountOffer : 0, closeOffer: () => setAccountOffer(0), labelState: saveLabelState({ saved, syncStatus, syncPending }), notice: ui.notice, reclaim: ui.reclaim, fix: ui.fix,
     busy: phase === "saving", save, reclaimAndRetry, resolveAndRetry };
 }

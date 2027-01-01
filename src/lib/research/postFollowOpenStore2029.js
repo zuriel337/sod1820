@@ -19,5 +19,7 @@ export const postFollowLocked = (isAdmin) => publicReadingActionsLocked(isAdmin)
 export function postPanelFollowAllowed(source, topic) {
   if (!POST_FOLLOW_PUBLIC_2029 || typeof topic !== "string" || topic !== topic.trim() || /[\x00-\x1f\x7f]/.test(topic)) return false;
   if (source === "writer-2029") return /^author:\S.{0,119}$/.test(topic);
+  // Knowledge that is renewed: one number, or the new ciphers (ZURIEL 29.12.2026), from the one quiet check (KnowledgeFollow2029.jsx).
+  if (source === "knowledge_follow_2029") return /^(?:number:[1-9]\d{0,5}|codes:new)$/.test(topic);
   return source === "post_follow_panel_2029" && /^(?:(?:cat|author):\S.{0,119}|series:(?=.{1,120}$)[a-z0-9]+(?:-[a-z0-9]+)*)$/.test(topic);
 }

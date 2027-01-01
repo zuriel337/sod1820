@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigationType, useSearchParams } from "react-rou
 import Sod2029Shell, { FrameState, RoomTitle } from "../components/experience2029/Sod2029Shell.jsx";
 import { fetchPostsCatalog2029, completeMixedSeriesPostsPage2029, postClassification2029, postsCatalogScope2029, postContentEntry2029 } from "../lib/research/postsCatalog2029Projection.js";
 import { track } from "../lib/tracking.js";
-import { applySeo } from "../lib/seo.js";
+import { applySeo, SITE_NAME } from "../lib/seo.js";
 import { stripHtml } from "../lib/format.js";
 import { bilingualDateLabel } from "../lib/relativeTime2029.js";
 import PostCategories2029 from "../components/experience2029/PostCategories2029.jsx";
@@ -24,6 +24,7 @@ import "./posts2029.css";
 import AdSlot from "../components/AdSlot.jsx";
 import { publicCreditName } from "../lib/publicIdentity.js";
 import WaitingLine from "../components/WaitingLine.jsx";
+const DimensionFiveEntrance = React.lazy(() => import("../components/experience2029/DimensionFiveEntrance.jsx"));
 // The actual messages participate in intrinsic sizing. Only the active message
 // is exposed/focusable; no fixed height, clipped copy or withheld Post content.
 function SeriesReadingNotice2029({ pending, failed, pendingText, failureText, readyText, retryLabel, onRetry }) {
@@ -399,7 +400,7 @@ function PostsCatalogPage2029({ taxonomyScope = null, onSearchParams = null, ver
   useEffect(() => {
     applySeo({
       title: `${scope.label}`,
-      description: "אינדקס הפוסטים של SOD1820.",
+      description: `אינדקס הפוסטים של ${SITE_NAME}.`,
       path: taxonomyCanonicalPath || (verifiedOnly ? location.pathname : allPostsHref),
       noindex: !publicCatalog || !(scope.kind === "all" || PUBLIC_READING_RELEASE && scope.kind === "verified") || Boolean(search) || page > 1,
     });
@@ -435,7 +436,7 @@ function PostsCatalogPage2029({ taxonomyScope = null, onSearchParams = null, ver
     const verified = state.scopeKey === scopeKey && state.page === page && !state.loading && !state.error && state.taxonomy?.status === 200;
     applySeo({
       title: `${scope.kind === "invalid" ? title : `${taxonomyLabel}: ${title}`}`,
-      description: `פוסטים ב${taxonomyLabel} ${title} באתר SOD1820.`,
+      description: `פוסטים ב${taxonomyLabel} ${title} באתר ${SITE_NAME}.`,
       path: taxonomyCanonicalPath || `${allPostsHref}?${scope.kind}=${encodeURIComponent(scope.key)}`,
       noindex: !publicCatalog || !verified || Boolean(search) || page > 1,
     });
@@ -539,6 +540,9 @@ function PostsCatalogPage2029({ taxonomyScope = null, onSearchParams = null, ver
           </div>
         </div>
       </header>
+
+      {scope.kind === "series" && scope.key === "dimension-five" && page === 1 && !search ? <div className="sod29-dimension-five-place">
+        <React.Suspense fallback={null}><DimensionFiveEntrance /></React.Suspense></div> : null}
 
       {lectureCatalog && page === 1 && !search ? <LectureFacetedCatalogue2029 scope={scope} onFilterChange={setLectureFiltering} /> : null}
 

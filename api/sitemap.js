@@ -28,6 +28,7 @@ const HEADERS = { apikey: ANON, Authorization: 'Bearer ' + ANON };
 
 // Thumbnail Validity Gate — resolver משותף אחד (זהה ל-src/lib/seo.js): thumbnail=תמונה בלבד, לעולם לא mp4.
 import { resolveThumb } from '../src/lib/thumbResolve.js';
+import { SITE_NAME } from '../src/lib/seo.js';
 import { readAdmittedNumberRows2029 } from '../src/lib/admittedNumbers2029.js';
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -133,7 +134,7 @@ function postVideoUrlTag(p) {
   const poster = (c.match(/poster="([^"]+)"/i) || [])[1];
   // Thumbnail Validity Gate: image_url/poster רק אם תמונה (לא mp4/וידאו); אחרת cardThumb ממותד.
   const thumb = resolveThumb([p.image_url, poster], cleanCap(p.title).slice(0, 60));
-  const title = cleanCap(p.title).slice(0, 100) || 'סוד1820 — סרטון';
+  const title = cleanCap(p.title).slice(0, 100) || `${SITE_NAME} — סרטון`;
   const desc = cleanCap(p.title).slice(0, 2048) || title;
   let pub; try { pub = p.date ? new Date(p.date).toISOString() : undefined; } catch { pub = undefined; }
   const lastmod = (p.modified || p.date || '').slice(0, 10) || undefined;
@@ -164,9 +165,9 @@ function canonicalVideoPath(raw) {
   try { return new URL(String(raw || '')).pathname.toLowerCase(); } catch { return ''; }
 }
 function unifiedVideoBlock(v) {
-  const title = cleanCap(v.title).slice(0, 100) || 'SOD1820 — סרטון';
+  const title = cleanCap(v.title).slice(0, 100) || `${SITE_NAME} — סרטון`;
   const desc = title;
-  const thumb = resolveThumb([v.thumb_url, v.poster_url], title, 'SOD1820 · סרטון', 'video');
+  const thumb = resolveThumb([v.thumb_url, v.poster_url], title, `${SITE_NAME} · סרטון`, 'video');
   let pub; try { pub = v.first_seen_at ? new Date(v.first_seen_at).toISOString() : undefined; } catch { pub = undefined; }
   const yt = v.youtube_id || (v.video_kind === 'youtube' ? (String(v.media_url || '').match(/[?&]v=([A-Za-z0-9_-]{11})/) || [])[1] : null);
   const vm = v.video_kind === 'vimeo' ? (String(v.media_url || '').match(/vimeo\.com\/(\d+)/) || [])[1] : null;

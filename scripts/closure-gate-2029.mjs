@@ -428,6 +428,27 @@ export function contractGate(text, { claimed = null, done = false, files = null,
   return { problems, open, unverified, lines };
 }
 
+// ── A word about the live site (ZURIEL 28.12.2026) ────────────────────────────────────────────────────────────────────────
+// The procedure is docs/site-check-2029.md#live-first: version, route, the component that is mounted, the browser. A closing text that says what the
+// live site shows carries one line with the four facts; a fact that was not checked says so in its place. The gate checks that the line is there and
+// whole, not that it is true. A sentence that only says that nothing was touched, checked or released is no claim.
+export const LIVE_FACTS = Object.freeze([["גרסה", /(?:^|[^0-9a-z])[0-9a-f]{7,40}(?![0-9a-z])/i], ["נתיב", /(?:^|\s)\/\S*/], ["רכיב", /[\w.-]{3,}/], ["דפדפן", /\d/]]);
+const LIVE_LINE = /^\s*[-*]?\s*אתר חי\s*:\s*(.+?)\s*$/, LIVE_UNCHECKED = /לא אומת/;
+const LIVE_SITE = /(?:ה|ב|ל|מ)?אתר החי(?![א-ת])|באתר חי(?![א-ת])|\blive site\b/i;
+const LIVE_SAYS = /(?:^|[^א-ת])(?:[וש]|כש)?(?:(?:אומת|נבדק|מוצג|מציג|מופיע|נראה|נראי|נטענ|מגיש|חסר|שבור)[א-ת]*|נטען|רואים|עובדת|עובדים|עובד(?!\s+האתר))(?![א-ת])|\b(?:verified|checked|shows|displays|serves)\b/i;
+const LIVE_NO_CLAIM = /(?:^|[^א-ת])ו?(?:לא|טרם|אינו|אינה|בלי ש|ללא ש)\s*(?:עדיין\s+|עוד\s+)?(?:אומת|נבדק|נפתח|נפרס|השתנ|שונ|נגע|ישתנ|הושפע|ב?אתר החי)|(?:^|[^א-ת])ו?(?:אין|ללא|בלי)\s+(?:לגעת|שינוי|השפעה|פריסה|נגיעה)|(?:^|[^א-ת])[שו]?(?:לוודא|לבדוק|לאמת|ממתי[א-ת]*|גישה|הרשאה)|\b(?:not|never|unchanged)\b/i;
+export function liveGate(text, { stage = false } = {}) {
+  const lines = String(text || "").split("\n"), facts = lines.map(line => (line.match(LIVE_LINE) || [])[1]).filter(Boolean), problems = [];
+  const claim = lines.filter(line => !LIVE_LINE.test(line)).flatMap(line => line.split(/[;·,]|\.(?=\s|$)/)).find(part => LIVE_SITE.test(part) && LIVE_SAYS.test(part) && !LIVE_NO_CLAIM.test(part));
+  if (!facts.length && (claim || stage)) problems.push(`נאמר דבר על האתר החי (${claim ? `"${claim.trim().slice(0, 70)}"` : "מצב VERIFIED"}) בלי שורת ארבע העובדות. נדרש: אתר חי: גרסה <קומיט> · נתיב <כתובת> · רכיב <קובץ וסימן> · דפדפן <ריצה ורוחב>. מה שלא נבדק: "לא אומת באתר החי" (docs/site-check-2029.md#live-first)`);
+  for (const line of facts) {
+    const parts = line.split("·").map(part => part.trim());
+    const missing = LIVE_FACTS.filter(([name, value]) => { const part = parts.find(one => one.startsWith(`${name} `))?.slice(name.length); return !part || !(LIVE_UNCHECKED.test(part) || value.test(part)); }).map(([name]) => name);
+    if (missing.length) problems.push(`שורת האתר החי חסרה: ${missing.join(", ")}. מה שלא נבדק נכתב "לא אומת באתר החי" (docs/site-check-2029.md#live-first)`);
+  }
+  return problems;
+}
+
 export function afterGate(text, evidence = null, options = {}) {
   const missing = AFTER_FIELDS.filter(([, re]) => !re.test(text)).map(([k]) => k);
   const claimed = claimedStage(text);
@@ -441,6 +462,8 @@ export function afterGate(text, evidence = null, options = {}) {
   if (!evidence && claimed && STAGES.indexOf(claimed) > STAGES.indexOf("IMPLEMENTED")) problems.push(`נטען ${claimed} ואין ראיה שנקראה מ־git ומ־GitHub: לא מאומת`);
   const contracts = contractGate(text, { claimed, done: doneWords, files: evidence?.files || null, ...options });
   problems.push(...contracts.problems);
+  // VERIFIED that git and the canary of that commit confirm speaks of the release; without them it is a word about the live site like any other.
+  problems.push(...liveGate(text, { stage: claimed === "VERIFIED" && evidence?.stage !== "VERIFIED" }));
   return { verdict: problems.length ? "INCOMPLETE" : "OK", exit: problems.length ? 3 : 0, missing, claimed, problems, contracts };
 }
 
@@ -934,8 +957,10 @@ function planReminder() {
 function guidanceReminder() {
   try { return guidanceNotice(run("git", ["diff", "--name-only", "HEAD...origin/main", "--", ...GUIDANCE]).split("\n").filter(Boolean)); } catch { return []; }
 }
+const LIVE_FIRST = "לפני ביקורת, תיקון או דיווח על האתר החי: גרסה ב־Vercel, נתיב, הרכיב שנטען ודפדפן (docs/site-check-2029.md#live-first).";
 function printBoard(e) {
   console.log(`שער סגירה · main ${e.main} · ייצור ${e.production?.sha?.slice(0, 9) || "לא נקרא"}${e.production ? (e.production.verified ? " (קנרית עברה)" : " (קנרית לא אומתה)") : ""} · ${e.items.length} פריטי עבודה · יומן: ${e.worklogOk ? "נקרא" : "לא נקרא (COORDINATION_UNVERIFIED)"}`);
+  console.log(LIVE_FIRST);
   for (const line of [...guidanceReminder(), ...planReminder()]) console.log(line);
   if (e.freeze.active) console.log(`הקפאה פעילה מ־${e.freeze.since}: אין פתיחת עבודה חדשה שאינה חיונית.`);
   for (const k of Object.keys(CLASSES)) {

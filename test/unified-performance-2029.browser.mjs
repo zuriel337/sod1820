@@ -1,7 +1,7 @@
 // Same-profile, interleaved LOCAL lab evidence. All APIs are synthetic and
 // blocked from the network; these are not hosted timings, field p75 or real AI.
 // BEFORE_DIST=<d2dd build> AFTER_DIST=<candidate> RUNS=5 OUT=/tmp/... node ...
-import { compareSamples, verifyRounds } from "../scripts/test-2029-shell-budget.mjs";
+import { compareSamples, verifyRounds, WEEKLY_TIME_TOLERANCE } from "../scripts/test-2029-shell-budget.mjs";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync } from "node:fs";
@@ -15,6 +15,11 @@ const BEFORE = resolve(process.env.BEFORE_DIST || "/tmp/unified-perf-before-d2dd
 const AFTER = resolve(process.env.AFTER_DIST || "preview-deploy/dist");
 const OUT = process.env.OUT || "/tmp/unified-performance-20261031";
 const RUNS = Number(process.env.RUNS || 5);
+// Only the weekly drift workflow sets this. Without it every timing is compared exactly.
+const COMPARE = process.env.SPEED_TIME_TOLERANCE === "weekly" ? { timeTolerance: WEEKLY_TIME_TOLERANCE } : {};
+// Calibration only: a deliberate slowdown of the candidate, to prove the comparison still sees one. It can only make "after" slower.
+const SLOW_COLD_MS = Math.max(0, Number(process.env.SPEED_SLOW_COLD_MS) || 0);
+const SLOW_RETURN_MS = Math.max(0, Number(process.env.SPEED_SLOW_RETURN_MS) || 0);
 assert.ok(Number.isInteger(RUNS) && RUNS >= 5, "five interleaved pairs required");
 const TITLE = "מקור ציבורי לדוגמת מדידת פתיחה";
 const image = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl2rL0AAAAASUVORK5CYII=", "base64");
@@ -37,13 +42,15 @@ async function serve(dist) {
       // In-process lab harness only: both artifacts use their exact built entry,
       // while every API is intercepted above. The hosted SW guard is unchanged
       // and verified separately; its bootstrap latency is NOT measured here.
-      if (file.endsWith(".html")) raw = Buffer.from(raw.toString().replace(/<script type="module">if\(!\('serviceWorker'[\s\S]*?<\/script>/, `<script type="module" src="/${entry}"></script>`));
+      // The public release build has its own bootstrap (public-reading-deploy/transport.js); without this it waits for a worker the lab blocks.
+      if (file.endsWith(".html")) raw = Buffer.from(raw.toString().replace(/<script type="module">(?:if\(!\('serviceWorker'|\(async function startPublicReading)[\s\S]*?<\/script>/, `<script type="module" src="/${entry}"></script>`));
       const compress = /javascript|text\/|json|svg/.test(type);
       cache.set(file, { data: compress ? gzipSync(raw) : raw, compress });
     }
     const { data, compress } = cache.get(file);
     res.writeHead(200, { "Content-Type": type, "Cache-Control": "no-store", "Content-Length": data.length, ...(compress ? { "Content-Encoding": "gzip" } : {}) });
-    res.end(data);
+    if (server.slowMs && file.endsWith(".html")) setTimeout(() => res.end(data), server.slowMs);
+    else res.end(data);
   });
   await new Promise(done => server.listen(0, "127.0.0.1", done));
   return { origin: `http://127.0.0.1:${server.address().port}`, server };
@@ -97,6 +104,7 @@ async function install(context, origin, theme, { failChunk = null } = {}) {
 // The first action of Home, in each of its forms; the royal one leads to /start.
 const FIRST_ACTION = '[data-home-living="opening"] a[href="/codes"], main .entry337 a[href="/start"], .h29-hero ';
 const servers = { before: await serve(BEFORE), after: await serve(AFTER) };
+servers.after.server.slowMs = SLOW_COLD_MS;
 const browser = await chromium.launch({ executablePath: process.env.CI ? chromium.executablePath() : "/usr/bin/chromium", args: ["--no-sandbox"] });
 const evidence = { scope: "local_lab_synthetic_API_not_field_p75", base: process.env.BASE_SHA || BEFORE, runs: [], acceptance: [] };
 try {
@@ -107,6 +115,7 @@ try {
         const server = servers[label];
         const context = await browser.newContext({ viewport: { width: profile.width, height: 900 }, locale: "he-IL", serviceWorkers: "block" });
         const state = await install(context, server.origin, "parchment");
+        if (label === "after" && SLOW_RETURN_MS) await context.addInitScript(ms => addEventListener("popstate", () => { const end = performance.now() + ms; while (performance.now() < end); }, true), SLOW_RETURN_MS);
         const page = await context.newPage(); page.on("pageerror", error => state.pageErrors.push(error.message));
         const cdp = await context.newCDPSession(page);
         await cdp.send("Emulation.setCPUThrottlingRate", { rate: profile.cpu });
@@ -196,7 +205,7 @@ try {
       const group = evidence.runs.filter(row => row.round === round && row.profile.width === width && row.phase === phase);
       const pair = { before: group.filter(r => r.label === "before"), after: group.filter(r => r.label === "after") };
       (pairs[width + phase] ||= []).push(pair);
-      const report = compareSamples(pair.before, pair.after);
+      const report = compareSamples(pair.before, pair.after, COMPARE);
       (evidence.summary ||= []).push({ round, width, phase, ...report });
     }
     if (!evidence.summary.some(r => r.regressions.length)) break;
@@ -232,7 +241,7 @@ try {
     if (await page.locator("main .entry337").count()) {
       // The royal Home has no videos strip (the videos are in the reality stream): a visitor who reads it to its end never pays for that read.
       assert.equal(await slot.count(), 0);
-      await page.locator("[data-home-newsletter]").scrollIntoViewIfNeeded();
+      await page.locator(".f29").scrollIntoViewIfNeeded(); // the end of the page: the old sign-up card that stood here is gone
       await page.waitForLoadState("networkidle");
       assert.equal(count(), 0);
       assert.deepEqual(state.modelCalls, []);
@@ -272,7 +281,7 @@ try {
   // Keep all baseline violations in the report. The absolute limit gates every candidate.
   evidence.failures = (evidence.shifts || []).filter(row => row.label === "after").map(row => "layout shift " + JSON.stringify(row));
   for (const [route, rounds] of Object.entries(pairs)) {
-    try { verifyRounds(rounds); }
+    try { verifyRounds(rounds, COMPARE); }
     catch (error) { evidence.failures.push(route + " " + error.message); }
   }
   assert.deepEqual(evidence.failures, []);

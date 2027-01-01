@@ -67,7 +67,7 @@ export function DiscoveryTotals({ totals, includeActivity = true }) {
 function Credit({ name, slug }) {
   if (!name) return null;
   const source = CONTENT_SOURCES_2029[name] || CONTENT_SOURCES_2029[Object.keys(CONTENT_SOURCES_2029).find(key => key.toLowerCase() === String(name).toLowerCase())];
-  if (source) return <>{name} · {source}</>;
+  if (source) return <>{/^sod ?1820$/i.test(name) ? "סוד 1820" : name} · {source}</>;
   const href = writerHref(slug);
   return <>מאת {href ? <Link to={href}>{name}</Link> : name}</>;
 }

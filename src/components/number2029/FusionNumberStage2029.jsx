@@ -1,4 +1,5 @@
 import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
+import {draftPrivacy} from '../../lib/privacyHold.js'
 import WaitingLine from "../WaitingLine.jsx";
 // Fusion A / renew, polish88, cross484 and calc666. Render the existing
 // NumberCore projections. No preview corpus, method list or parallel evaluator.
@@ -548,7 +549,7 @@ export default function FusionNumberStage(props){
  const [analysisUsable,setAnalysisUsable]=useState(()=>closedDay!==new Date().toDateString())
  const reportUsable=useCallback(usable=>{closedDay=usable?null:new Date().toDateString();setAnalysisUsable(usable)},[])
  const analysisReady=analysisOpen&&analysisRequest&&analysisUsable&&import.meta.env?.VITE_PUBLIC_LAUNCH_READ_ONLY_PREVIEW!=='true'
- const [q,setQ]=useState(''),[filter,setFilter]=useState('')
+ const [q,setQ]=useState(''),[filter,setFilter]=useState(''),[field]=useState(draftPrivacy)
  const [more,setMore]=useState(false),[all,setAll]=useState(false)
  const [partner,setPartner]=useState(props.startPartner||null),[ray,setRay]=useState(null)
  const [choice,choose]=useState(props.entry?.choice||{}),[focus,setFocus]=useState(props.startPartner?'הצלבה':'תוצאה')
@@ -770,7 +771,7 @@ export default function FusionNumberStage(props){
    </div>
   </aside>
   <div className="rf-work" id="rf-expressions">
-   <form onSubmit={e=>{e.preventDefault();if(q.trim())onSearch(q.trim())}}><input value={q} onChange={e=>setQ(e.target.value)} placeholder="מספר או ביטוי אחר" aria-label="חיפוש מספר או ביטוי"/><button>חפש</button></form>
+   <form onSubmit={e=>{e.preventDefault();if(q.trim())onSearch(q.trim(),{since:field.stamp})}}><input value={q} onChange={e=>{field.type(e.target.value);setQ(e.target.value)}} placeholder="מספר או ביטוי אחר" aria-label="חיפוש מספר או ביטוי"/><button>חפש</button></form>
    <PrivateSearch/>
    {history.length>0&&<button className="rf-back" onClick={()=>{recover(history.at(-1));setHistory(h=>h.slice(0,-1))}}>→ חזרה אל {history.at(-1).text} · {history.at(-1).key}</button>}
    <div className="rf-line"><h3>גימטריות שוות</h3><button onClick={()=>setAll(!all)} aria-expanded={all}>חיפוש ברשימה · {props.total||expressions.length} {all?'⌃':'⌄'}</button></div>

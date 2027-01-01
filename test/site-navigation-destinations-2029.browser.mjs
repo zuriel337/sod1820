@@ -122,6 +122,6 @@ test('one canonical address for the community, and no page title carries the sit
   }
   for (const link of SITE_LINKS.filter((item) => !item.external && IDENTITY[item.id])) {
     const { page, close } = await open(link.href);
-    try { assert.ok(!/SOD1820 · SOD1820/.test(await page.title()), `${link.href}: "${await page.title()}"`); } finally { await close(); }
+    try { assert.ok(!/(?:SOD1820|סוד ?1820)[^·|—]* [·|—] (?:SOD1820|סוד ?1820)/.test(await page.title()), `${link.href}: "${await page.title()}"`); } finally { await close(); }
   }
 });

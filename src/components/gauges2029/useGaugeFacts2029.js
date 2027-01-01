@@ -31,5 +31,11 @@ export function useGaugeFacts(screen, { readers, value = null, open = false, pre
     readAll(readers, spec.more, spec.scope, value).then(got => { if (live) setParts(now => now && { ...now, ...got }); });
     return () => { live = false; };
   }, [open, ready, spec, readers, value]);
+  // An open gauge follows its readers (ZURIEL 337, 29.12.2026): a newer answer takes the place of the one on the screen, and only that part changes.
+  useEffect(() => {
+    if (!ready || !spec || !readers?.watch) return undefined;
+    const stops = [...spec.reads, ...(open ? spec.more || [] : [])].map(key => readers.watch(key, data => setParts(now => (now && now[key] !== data ? { ...now, [key]: data } : now))));
+    return () => { for (const stop of stops) stop?.(); };
+  }, [open, ready, spec, readers, value]);
   return { spec, waiting: parts ? (spec?.later || []).filter(key => !(key in parts)) : [], facts: useMemo(() => (parts ? gaugeFacts(parts) : null), [parts]) };
 }

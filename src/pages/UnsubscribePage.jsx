@@ -25,7 +25,7 @@ export default function UnsubscribePage() {
   const [email, setEmail] = useState("");
   const [attempt, setAttempt] = useState(0);
 
-  useEffect(() => { applySeo({ title: "הסרה מרשימת התפוצה · סוד 1820", description: "הסרה מרשימת הדיוור של סוד 1820.", path: "/unsubscribe", noindex: true }); }, []);
+  useEffect(() => { applySeo({ title: "הסרה מרשימת התפוצה", description: "הסרה מרשימת הדיוור של סוד 1820.", path: "/unsubscribe", noindex: true }); }, []);
 
   useEffect(() => {
     const e = sp.get("e") || "";

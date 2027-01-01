@@ -72,14 +72,14 @@ test('2029 Preview Home keeps the adopted page without claiming a public opening
     ['העולם', '/world'],
     ['דילוגי אותיות', '/code'],
     ['ספריית הצפנים', '/codes'],
-    ['מחשבון גימטריה מקצועי', '/gematria'],
+    ['מחשבון גימטריה', '/gematria'],
     ['פוסטים', '/post'],
     ['ארכיון', '/archive'],
-  ]) await expect(footer.getByRole('link', { name: label, exact: true })).toHaveAttribute('href', path);
+  ]) await expect(footer.getByRole('link', { name: label, exact: true, includeHidden: true })).toHaveAttribute('href', path);
   // The closed areas are not offered as a link anywhere on the page.
   await expect(page.locator('a[href="/heichal"], a[href="/2029/journey"]')).toHaveCount(0);
   await (await frameAction(page, 'menu.open')).click();
-  const menu = page.getByRole('dialog', { name: 'ניווט SOD1820', exact: true });
+  const menu = page.getByRole('dialog', { name: 'ניווט באתר', exact: true });
   // ZURIEL 18.11.2026 "ארכיון ליעד פעיל": the posts door leads to the open post index.
   await expect(menu.locator('a[href="/2029/posts"]').first()).toBeVisible();
   await menu.getByRole('button', { name: 'שערי קהילה', exact: true }).click();
@@ -96,7 +96,7 @@ test('public navigation opens the same user area', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${BASE}/2029`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'פתח ניווט' }).click();
-  await page.getByRole('dialog', { name: 'ניווט SOD1820', exact: true })
+  await page.getByRole('dialog', { name: 'ניווט באתר', exact: true })
     .getByRole('button', { name: 'האזור האישי שלי', exact: true }).click();
   await expect(page.locator('[data-workspace-section="account"]')).toBeVisible();
 });
@@ -290,6 +290,7 @@ test('World opens from Home and requests its grouped source reader', async ({ pa
   await page.goto(`${BASE}/2029`, { waitUntil: 'domcontentloaded' });
   const groupedRead = page.waitForResponse((response) => response.url().includes('/rpc/world_group_source_arrivals_v2'));
   // In the palace the way from Home to the World is the frame's footer.
+  await page.getByRole('contentinfo', { name: 'תחתית האתר' }).getByRole('button', { name: 'לכל הכלים', exact: true }).click();
   await page.getByRole('contentinfo', { name: 'תחתית האתר' }).getByRole('link', { name: 'העולם', exact: true }).click();
   await expect(page).toHaveURL(`${BASE}/world`);
   // The landing shows a featured finding with its number orbit. General

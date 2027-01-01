@@ -101,15 +101,19 @@ export function dayFacts(rhythm, count = 42) {
   if (rhythm?.version !== 1 || !DAY.test(rhythm.after || "") || !DAY.test(rhythm.through || "") || rhythm.through <= rhythm.after) return null;
   const out = [];
   for (let d = rhythm.through; out.length < count && d > rhythm.after; d = addDays(d, -1)) out.unshift({ d, n: whole(rhythm.cal?.[d] ?? 0) });
-  return out.length >= 7 && out.every(x => x.n !== null) && out.some(x => x.n) ? out : null;
+  if (out.length < 7 || !out.every(x => x.n !== null) || !out.some(x => x.n)) return null;
+  // The reader answers whole days, up to yesterday. `asOf` is the day of the reading in Israel; the last day is "today" only when it really is.
+  if (DAY.test(rhythm.asOf || "")) { const last = out.at(-1); last.word = last.d === rhythm.asOf ? "היום" : last.d === addDays(rhythm.asOf, -1) ? "אתמול" : `ביום ${DAY_NAMES[weekday(last.d)]}`; }
+  return out;
 }
+export const lastWord = days => days.at(-1).word || "היום";
 export const weekday = day => new Date(day + "T00:00:00Z").getUTCDay();
 
 /** Sunday first, each day of the last seven once. */
 export function weekFacts(days) {
   if (!days || days.length < 7) return null;
   const last = days.slice(-7), today = last[6].d;
-  return last.some(x => x.n) ? last.map(x => ({ ...x, day: weekday(x.d), today: x.d === today })).sort((a, b) => a.day - b.day) : null;
+  return last.some(x => x.n) ? last.map(x => ({ ...x, day: weekday(x.d), today: x.d === today && lastWord(last) === "היום", word: x.d === today ? lastWord(last) : null })).sort((a, b) => a.day - b.day) : null;
 }
 
 /** 7 days × 24 hours, Israel time. Fewer than 100 messages say nothing about an hour. */
@@ -190,6 +194,7 @@ export const GAUGE_SCREENS = Object.freeze({
   number: { top: "ring", deep: ["stages", "states", "trend", "trends"], reads: ["findings", "list", "trends"], scope: "number" },
   els: { top: "figure", deep: ["trends", "searches"], activity: "els_searches", reads: ["pulse", "trends"], more: ["today"] },
   home: { top: "trends", stage: ["trends", "searches", "people", "total"], deep: ["searches", "people", "total", "trend", "word", "stages"], activity: "computes", reads: ["pulse", "trends", "words"], more: ["today", "findings"], scope: "all" },
+  homeTrends: { top: "trends", deep: [], reads: ["trends"] },   // the crown of the Home (29.12.2026): one public read, and the decided expressions of its numbers
   now: { top: "trends", stage: ["searches", "people", "total"], deep: ["searches", "people", "total", "trend", "word"], activity: "computes", reads: ["pulse", "trends"], more: ["today", "words"] },
   world: { top: "stages", deep: ["states", "ring", "trends"], reads: ["findings", "trends"], scope: "all" },
   heichal: { top: "trends", deep: ["searches", "people"], reads: ["trends"], more: ["pulse", "today"] },
@@ -249,8 +254,8 @@ export function gaugeSentence(form, f) {
   if (form === "stages") { const [all, calc, research, tree, promo] = x.stages.map(s => he(s.count)); return `נקלטו ${all} ממצאים. החישוב אומת ב־${calc}, אושרו מחקרית ${research}, שולבו בעץ ${tree} ופורסמו ${promo}`; }
   if (form === "states") return x.states.filter(s => s.count).map(s => `${he(s.count)} ${s.label}`).join(", ");
   if (form === "figure") return `${he(a.value)} ${a.label} ב־7 הימים האחרונים`;
-  if (form === "pulse") { const t = f.days.at(-1), sum = f.days.slice(-7).reduce((s, d) => s + d.n, 0); return `${he(sum)} הודעות בקהילה ב־7 הימים האחרונים, מהן ${he(t.n)} היום`; }
-  if (form === "week") { const max = Math.max(...f.week.map(d => d.n)), top = f.week.filter(d => d.n === max).map(d => (d.today ? "היום" : `יום ${DAY_NAMES[d.day]}`)); return `${he(f.week.reduce((s, d) => s + d.n, 0))} הודעות בקהילה השבוע. ${top.length > 1 ? "הימים הפעילים ביותר" : "היום הפעיל ביותר"}: ${top.join(" ו")}`; }
+  if (form === "pulse") { const t = f.days.at(-1), sum = f.days.slice(-7).reduce((s, d) => s + d.n, 0); return `${he(sum)} הודעות בקהילה ב־7 הימים האחרונים, מהן ${he(t.n)} ${lastWord(f.days)}`; }
+  if (form === "week") { const max = Math.max(...f.week.map(d => d.n)), top = f.week.filter(d => d.n === max).map(d => (d.word || `יום ${DAY_NAMES[d.day]}`)); return `${he(f.week.reduce((s, d) => s + d.n, 0))} הודעות בקהילה השבוע. ${top.length > 1 ? "הימים הפעילים ביותר" : "היום הפעיל ביותר"}: ${top.join(" ו")}`; }
   if (form === "clock") return `השעה הפעילה ביותר בקהילה: ${f.clock.peak}:00`;
   if (f.months) { const top = [...f.months].sort((p, q) => q.n - p.n)[0]; return `${he(top.n)} ממצאים נרשמו ב${monthLabel(top.m)}, החודש העמוס ביותר`; }
   const h = a.halves; return `${he(h.recent)} ${a.label} בחצי השבוע האחרון, מול ${he(h.earlier)} בחצי השבוע שלפניו`;
@@ -266,8 +271,8 @@ export function gaugeNote(form, f) {
   if (form === "stages") return "כל עמוד נמדד לבדו מול כל מה שנקלט, ולכן אין לחבר ביניהם.";
   if (form === "states") return "כל ממצא נספר פעם אחת, במצב אחד.";
   if (form === "figure") return "נספרות פעולות, לא אנשים.";
-  if (form === "pulse") return `כל פעימה היא יום אחד. ${he(f.days.length)} הימים האחרונים, עד היום.`;
-  if (form === "week") return "נר כבוי הוא יום בלי הודעות. היום הנוכחי נמדד עד עכשיו.";
+  if (form === "pulse") return `כל פעימה היא יום אחד. ${he(f.days.length)} הימים האחרונים, ${lastWord(f.days) === "היום" ? "עד היום" : "עד אתמול. היום הנוכחי ייכנס כשיסתיים"}.`;
+  if (form === "week") return `נר כבוי הוא יום בלי הודעות. ${lastWord(f.days) === "היום" ? "היום הנוכחי נמדד עד עכשיו" : "היום הנוכחי ייכנס כשיסתיים"}.`;
   if (form === "clock") return `${he(f.clock.total)} הודעות, לפי שעון ישראל.`;
   return f.months ? "לפי התאריך שבו כל ממצא נרשם. החודש הנוכחי עוד לא הסתיים." : "שני חצאים של אותו שבוע, בני שלושה ימים וחצי כל אחד.";
 }

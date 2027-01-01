@@ -96,6 +96,22 @@ test('337 entry: short read route, fail-closed write, release and passive report
   assert.match(release, /מפורש.*מדויקים/s);
 });
 
+test('337: every entry routes a word about the live site to one procedure of four verifications', () => {
+  const procedure = readFileSync(resolve(root, 'docs/site-check-2029.md'), 'utf8');
+  const anchor = '<a id="live-first"></a>';
+  assert.equal(procedure.split(anchor).length, 2);
+  const section = procedure.split(anchor)[1].trimStart().split(/\n(?:<a id|## )/)[0];
+  const order = ['**הגרסה.**', '**הנתיב.**', '**הרכיב שנטען.**', '**הדפדפן.**'].map(name => section.indexOf(name));
+  assert.ok(order.every((at, i) => at > 0 && (!i || at > order[i - 1])), order.join());
+  for (const name of ['get_alias', 'publicReadingPath', 'census', 'site-check-2029.yml', 'אתר חי: גרסה', 'לא אומת באתר החי']) assert.ok(section.includes(name), name);
+  // The four are written once; the entries only point.
+  for (const name of ['AGENTS.md', 'CLAUDE.md', 'docs/agent-workflows/prompt-master.md', '.claude/commands/check-site.md', 'scripts/closure-gate-2029.mjs']) {
+    const text = readFileSync(resolve(root, name), 'utf8');
+    assert.ok(text.includes('docs/site-check-2029.md#live-first'), name);
+    assert.ok(!text.includes('get_alias →') && !text.includes('**הרכיב שנטען.**'), name + ' must not carry a second copy');
+  }
+});
+
 test('both adapters require the shared infrastructure inventory at one active authority', () => {
   const codex = readFileSync(resolve(root, 'AGENTS.md'), 'utf8');
   const link = 'shared-infrastructure-2029';

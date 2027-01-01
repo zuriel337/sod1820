@@ -4,6 +4,7 @@ const Sod2029Shell = React.lazy(() => import("../components/experience2029/Sod20
 import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
 import { Link, useSearchParams } from "react-router-dom";
 import { BRAND_LOCKUP_2029 } from "../lib/brandAssets2029.js";
+import { SITE_NAME } from "../lib/seo.js";
 import { use2029Palette } from "../lib/palette2029.js";
 import { buildCalculator2029FastPreview } from "../lib/research/calculator2029FastPreview.js";
 import { signupAttribution, visitorId } from "../lib/acquisition.js";
@@ -54,7 +55,7 @@ export default function Campaign718Page2029() {
   const is718 = Number(verified.value) === 718 && verified.phrase === expression.trim();
 
   useEffect(() => {
-    document.title = "מלך המספרים × SOD1820";
+    document.title = `מלך המספרים × ${SITE_NAME}`;
     if (PUBLIC_READING_RELEASE) return;
     try {
       captureArrivalSource();
@@ -184,7 +185,7 @@ export default function Campaign718Page2029() {
       <div className="sod29-campaign718-ambient" aria-hidden="true" />
 
       <header className="sod29-campaign718-brand">
-        <div className="sod29-campaign718-brand-kicker">מלך המספרים × SOD1820</div>
+        <div className="sod29-campaign718-brand-kicker">מלך המספרים × {SITE_NAME}</div>
         {!PUBLIC_READING_RELEASE && <img
           src={BRAND_LOCKUP_2029.src}
           width={BRAND_LOCKUP_2029.width}
@@ -268,7 +269,7 @@ export default function Campaign718Page2029() {
       </section>
 
       <section className="sod29-campaign718-story">
-        <span>מה זה SOD1820?</span>
+        <span>מה זה {SITE_NAME}?</span>
         <h2>מערכת שמחברת מספרים, מילים, פסוקים, אנשים ואירועים לעץ מחקר אחד.</h2>
         <p>
           התוצאה שאתם רואים כאן היא רק שער קטן. מאחוריה נמצאים דפי מספרים, פוסטים,
@@ -300,7 +301,7 @@ export default function Campaign718Page2029() {
             </form>}
             {signupState === "invalid" ? <small className="is-error">כתובת המייל לא נראית תקינה.</small> : null}
             {signupState === "error" ? <small className="is-error">ההרשמה לא הושלמה. נסו שוב.</small> : null}
-            <small>חינם · אפשר להסיר בכל רגע · המייל משמש לעדכוני SOD1820.</small>
+            <small>חינם · אפשר להסיר בכל רגע · המייל משמש לעדכוני {SITE_NAME}.</small>
           </>
         ) : (
           <div className="sod29-campaign718-video">
@@ -310,7 +311,7 @@ export default function Campaign718Page2029() {
               <small>לפני הסרטון — למה דווקא 1820?</small>
               <h2 id="campaign718-video-title">1820 הוא המספר שממנו התחיל הסוד.</h2>
               <p>
-                שם הוי״ה מופיע בתורה 1,820 פעמים. מכאן נולד השם SOD1820 —
+                שם הוי״ה מופיע בתורה 1,820 פעמים. מכאן נולד השם {SITE_NAME} —
                 ומשם נפתח מחקר שמחבר מספרים, מילים, פסוקים ואירועים.
               </p>
               <strong>למדו על הסוד ↓</strong>
@@ -334,7 +335,7 @@ export default function Campaign718Page2029() {
         <div>
           <span>רוצים לקבל את הרמז הבא כשהוא עולה?</span>
           <h2>עדכונים שוטפים על רמזים — ישר לוואטסאפ.</h2>
-          <p>הצטרפו לקבוצת SOD1820 וקבלו רמזים, גילויים ועדכונים חדשים.</p>
+          <p>הצטרפו לקבוצת {SITE_NAME} וקבלו רמזים, גילויים ועדכונים חדשים.</p>
         </div>
         <a
           href={WHATSAPP_URL}
@@ -361,7 +362,7 @@ export default function Campaign718Page2029() {
       <footer className="sod29-campaign718-footer">
         <span>מלך המספרים · TikTok</span>
         <span>×</span>
-        <span>SOD1820</span>
+        <span>{SITE_NAME}</span>
       </footer>
     </Content>
   );

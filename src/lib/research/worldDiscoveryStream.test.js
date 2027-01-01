@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   buildWorldDiscoveryStream,
+  lateSourcePosts,
   postRowToWorldUpdate,
   researchRowToWorldUpdate,
 } from "./worldDiscoveryStream.js";
@@ -266,4 +267,10 @@ test("a grouped finding uses its research date, retains its credit and never dup
   assert.equal(feed.items[0].href, group.href);
   assert.equal(feed.arrivals.filter(x => x.id === "g").length, 1);
   assert.equal(group.researchCount, 0);
+});
+
+test("a Post that was never edited is asked for, also when every registered Post was read", () => {
+  assert.equal(lateSourcePosts([]), "modified.is.null");
+  assert.equal(lateSourcePosts([5107, 5113]), "id.in.(5107,5113),modified.is.null");
+  const [one] = buildWorldDiscoveryStream({ posts: [makePost({ id: 5172, modified: null, date: "2026-10-09T10:00:00Z" }), makePost()] }).arrivals; assert.equal(one.id, "post:5172");
 });

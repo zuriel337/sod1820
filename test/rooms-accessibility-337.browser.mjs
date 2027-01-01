@@ -15,7 +15,7 @@ const axe = await readFile(process.env.AXE_PATH || require.resolve('axe-core/axe
 const KNOWN = [
   ['/world', 'aria-prohibited-attr', /^span\[aria-label=/], // the treasury letters: a label on a plain span (the World, Codex)
   ['/heichal', 'color-contrast', /^button\[aria-current="location"\]$/], // the room name in the thread, 3.8 by day and 4.4 on parchment (the top bar package)
-  ['/number', 'color-contrast', /^p$/], // the line under the empty number page, 3.9 on parchment (#1850)
+  ['/number', 'color-contrast', /^(?:\.sod29-section > )?p$/], // the line under the empty number page, 3.9 on parchment (#1850); axe names it by its section once another p stands on the page
   ['/community/calculator', 'color-contrast', /^\.sod29-calcpro-word-daily > em$/], // the word of the day's number, 2.8 by night and 3.9 on parchment (#1850)
   ['/community/calculator', 'color-contrast', /^article:nth-child\(\d\) > p$/], // the answers, 4.1 on parchment (#1850)
 ];

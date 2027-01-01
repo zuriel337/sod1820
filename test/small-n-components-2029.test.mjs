@@ -38,7 +38,7 @@ test("FeatureClosedNotice2029 renders only for a blocked canonical state and nev
 test("NotFound2029Page keeps the same copy and a home link", async () => {
   const { render, NotFound, React } = await load();
   const html = render(React.createElement(NotFound));
-  assert.match(html, /404 · SOD1820/);
+  assert.match(html, /404 · (?:<!-- -->)?סוד 1820/);
   assert.match(html, /העמוד לא נמצא/);
   assert.match(html, /הכתובת שביקשתם אינה קיימת או הוחלפה/);
   assert.match(html, /href="\/"/);

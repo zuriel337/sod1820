@@ -7,6 +7,7 @@ import { cleanName } from "../lib/galleryName.js";
 import { shortDate, domNum, hintNums } from "../lib/reality.js";
 import { trackShare } from "../lib/tracking.js";
 import { shareOrCopy } from "../lib/share.js";
+import { SITE_NAME } from "../lib/seo.js";
 import useRoyalDialog2029 from "../lib/useRoyalDialog2029.js";
 import NavigationIcon2029 from "./experience2029/NavigationIcon2029.jsx";
 
@@ -25,7 +26,7 @@ export default function Lightbox({ images = [], initialIndex = 0, onClose, onEdi
   async function handleShare(image) {
     const mediaUrl = image?.ocr_meta?.video_url || (/\.(mp4|mov|webm|m4v)(\?|#|$)/i.test(image?.image_url || "") ? image.image_url : null);
     const url = mediaUrl || image?.image_url || window.location.href;
-    const title = cleanName(image?.name) || 'SOD1820';
+    const title = cleanName(image?.name) || SITE_NAME;
     // מזהה-שיתוף יציב: מזהה-מספרי אם יש; אחרת נגזר משם-קובץ התמונה; אחרת מהדף — לעולם לא ריק
     // (תיקון «gallery-»). meta מתעד את ה-image_url המדויק ואת הדף שממנו שותף.
     const page = (() => { try { return window.location.pathname.replace(/^\//, "") || "home"; } catch { return "home"; } })();

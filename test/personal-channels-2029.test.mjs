@@ -221,15 +221,10 @@ test("PA1: the texts no longer claim what does not happen; PA2/D-P4 wiring", () 
   assert.match(read("src/components/WatchButton.jsx"), /const pushReady = PUSH_CONFIGURED && PUSH_MEMBER_DELIVERY && pushSupported\(\);/);
   assert.match(controller, /setConsentAttempt\(value => value \+ 1\)/, "the screen reads the state back and does not trust its own click");
   assert.match(controller, /io\.pushEnable\(\{ userId, topics: \[\] \}\)[\s\S]*io\.setConsent\(userId, channel, on\)/, "push: the device subscribes first, the consent is recorded after");
-  // D-P4: the sign-up strip and the WhatsApp-group join icon are not rendered inside the personal area.
+  // The updates row stands in the footer of every page in one structure (ZURIEL 28.12.2026). That replaces hiding it here (2.12.2026); the member's
+  // own channels are still set only in the channel row above.
   const footer = read("src/components/experience2029/Footer2029.jsx");
-  const re = footer.match(/const inPersonalArea = (\/.+\/)\.test\(pathname\);/);
-  assert.ok(re, "the personal-area test exists");
-  const inArea = new RegExp(re[1].slice(1, -1));
-  assert.equal(inArea.test("/2029/me/notifications"), true); assert.equal(inArea.test("/2029/me"), true);
-  assert.equal(inArea.test("/2029/mentor"), false); assert.equal(inArea.test("/2029"), false); assert.equal(inArea.test("/post/x"), false);
-  assert.match(footer, /inPersonalArea \? null : \(\s*<section className="f29-updates"/);
-  assert.match(footer, /item\.tracking === "whatsapp-join"/);
+  assert.doesNotMatch(footer, /inPersonalArea/);
   // Speed: the new modules live in the lazy personal area, never in the shell.
   for (const shell of ["src/App2029.jsx", "src/components/experience2029/SystemFrame2029.jsx", "src/components/experience2029/Sod2029Shell.jsx"]) assert.doesNotMatch(read(shell), /channelConsent2029/);
   assert.deepEqual([...CHANNEL_KEYS], ["email", "push", "whatsapp"]);

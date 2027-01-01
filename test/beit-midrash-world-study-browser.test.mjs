@@ -111,7 +111,7 @@ function fixturePlugin() {
     `],
     ["virtual:bm-review.js", `export const fetchWorldFindingReviewPage=async()=>({projection:window.__projection});`],
     ["virtual:bm-mode.js", `export const isPublishedScope=value=>String(value||"").trim().toLowerCase()==="public";`],
-    ["virtual:bm-seo.js", `export const applySeo=()=>{};`],
+    ["virtual:bm-seo.js", `export const applySeo=()=>{},SITE_NAME='סוד 1820',SITE_BRAND='סוד 1820 כי לה׳ המלוכה';`],
   ]);
   const aliases = new Map([
     ["AuthContext.jsx", "virtual:bm-auth.jsx"],
