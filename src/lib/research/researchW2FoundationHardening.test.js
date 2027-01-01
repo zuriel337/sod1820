@@ -723,3 +723,13 @@ test('identity echo: the decision itself is fail-closed on an unattested descrip
   const publicIdentity = { type: 'number', value: 358, ref: '358', source: 'numeric_literal' };
   assert.equal(projectIdentityForAccess(publicIdentity, publicDescriptor), publicIdentity);
 });
+
+test('a lookup row keeps the way back to its word and the parts of a composite method, without changing its identity', () => {
+  const parts = { atomic_or_composite: 'composite', method: 'מורכבת-בדיקה', component_methods: ['רגיל', 'מסתתר'], component_values: [358, 12], operator: 'sum', value: 370 };
+  const [plain] = numberLookupRowsToUniversalFindings([governedRow({ ...parts, word_id: null, component_methods: null, component_values: null, operator: null })]);
+  const [full] = numberLookupRowsToUniversalFindings([governedRow(parts)]);
+  const fact = full.evidence.facts[0];
+  assert.deepEqual([fact.word_id, fact.component_methods, fact.component_values, fact.operator], ['word-1', ['רגיל', 'מסתתר'], [358, 12], 'sum']);
+  assert.equal(full.id, plain.id);
+  assert.deepEqual(full.identity.sourceIdentity, { bidId: 'bid-governed-1', table: 'bidim' });
+});
