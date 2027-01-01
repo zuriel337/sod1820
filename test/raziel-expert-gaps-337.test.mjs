@@ -59,3 +59,29 @@ test("facts replayed on a continued research turn do not reach the model", async
     intelligence_level: "fast", again: true, research_contract: "public-number-research-run-v1", facts: "STALE-FACT-MARKER" } });
   assert.doesNotMatch(JSON.stringify(run.models.map((m) => [m.system, m.user])), /STALE-FACT-MARKER/);
 });
+
+// Review 8bf223fa: a filtered finding must take its capability references with it, before anything reaches the answer composition.
+test("references of a filtered finding do not reach Raziel's answer composition", async () => {
+  const { composeResearchResultBundle, capabilityResult, ACCESS_CLASS } = await import("../src/lib/research/researchResultBundle.js");
+  const { makeUniversalFinding } = await import("../src/lib/research/universalFinding.js");
+  const { buildRazielResultBundleConsumer } = await import("../src/lib/research/razielResultBundleConsumer.js");
+  const make = (name, tier) => makeUniversalFinding({
+    id: `finding:${name}`, kind: "gematria", subject: { label: name, key: name },
+    source: { engine: "test", sourceRef: `ref:${name}` }, evidence: { refs: [`evidence:${name}`] }, access: { tier },
+  });
+  for (const descriptor of [null, { allowed_access_tiers: ["public", "member"], authority_source: "test_server_gate" }]) {
+    for (const withPublic of [false, true]) {
+      const bundle = composeResearchResultBundle({
+        query: { question: "776", intent: "number" }, accessDescriptor: descriptor,
+        capabilities: [capabilityResult({
+          key: "gematria", accessClass: ACCESS_CLASS.SOURCE_ACCESS_CONTROLLED,
+          findings: [make("secret", "private"), ...(withPublic ? [make("open", "public")] : [])],
+          sourceRefs: ["ref:secret", ...(withPublic ? ["ref:open"] : [])], versionRefs: ["secret@3"],
+        })],
+      });
+      for (const out of [bundle, buildRazielResultBundleConsumer(bundle)]) assert.doesNotMatch(JSON.stringify(out), /secret/);
+      assert.deepEqual(bundle.capability_trace[0].source_refs, withPublic ? ["ref:open"] : []);
+      assert.deepEqual(bundle.capability_trace[0].version_refs, []);
+    }
+  }
+});

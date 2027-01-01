@@ -35,6 +35,7 @@ function load(path, { faults = {}, memory = [{ id: 1, content: "שאלה שמו�
     }
     if (url.pathname === "/rest/v1/agent_user_memory") {
       if (faults.historyRead) return reply({}, 503);
+      if (faults.historyRows) return reply(faults.historyRows);
       const rows = [...memory].sort((a, b) => a.id - b.id);
       if (url.searchParams.get("order").startsWith("created_at.desc")) rows.reverse();
       return reply(rows.slice(0, Number(url.searchParams.get("limit"))));
@@ -118,6 +119,13 @@ for (const [name, path] of Object.entries(SOURCES)) {
     const empty = await load(path, { memory: [] })(BODIES.history, "t-admin");
     assert.equal(empty.status, 200);
     assert.deepEqual(empty.body.history, []);
+  });
+  test(`${name}: a damaged history row is a failed read, never a half thread`, async () => {
+    for (const historyRows of [[null], [{ content: "x", data: {} }, null], ["x"], [[]]]) {
+      const call = load(path, { faults: { historyRows } });
+      for (const body of [BODIES.history, BODIES.chat]) assert.equal((await call(body, "t-admin")).status, 503, JSON.stringify(historyRows));
+      assert.equal(call.prompts.length, 0);
+    }
   });
   test(`${name}: persisted reports what the database confirmed`, async () => {
     const failed = await load(path, { faults: { save: true } })(BODIES.chat, "t-admin");

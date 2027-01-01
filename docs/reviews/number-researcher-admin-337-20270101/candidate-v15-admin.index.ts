@@ -64,7 +64,7 @@ async function rest(path: string): Promise<any> {
 async function loadThreadFull(uid: string, limit = 40): Promise<{ history: { role: string; text: string }[]; snapshot: unknown } | null> {
   if (!uid) return { history: [], snapshot: null };
   const rows = await rest(`agent_user_memory?user_ref=eq.${encodeURIComponent(uid)}&channel=eq.site&agent=eq.raziel&memory_type=eq.conversation&source=eq.site&select=content,data,created_at&order=created_at.desc,id.desc&limit=${limit}`);
-  if (!Array.isArray(rows)) return null;
+  if (!Array.isArray(rows) || rows.some((r) => !r || typeof r !== "object" || Array.isArray(r))) return null;
   const history: { role: string; text: string }[] = []; let snapshot: unknown = null;
   for (const r of [...rows].reverse()) {
     if (r.content) history.push({ role: "user", text: r.content });
@@ -240,7 +240,7 @@ Deno.serve(async (req: Request) => {
     // Server memory: a failed read stops here, before any context load or provider spend.
     const dbt = await loadThreadFull(uid, 12);
     if (!dbt) {
-      await mg.finishTrace(trace, "failed_with_reason", "history_unavailable");
+      await mg.finishTrace(trace, "failed_with_reason", "history_unavailable" as any);   // untyped JS default infers null
       return json({ answer: null, error: "history_unavailable", degraded: true }, 503);
     }
 

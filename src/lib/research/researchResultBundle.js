@@ -281,6 +281,12 @@ function normalizeCapabilityRecord(record = {}, accessDescriptor = null) {
     .map(x => normalizeFindingOutcome(x, findingIds))
     .filter(Boolean);
 
+  // A capability's own references name everything it read, including what was just filtered. Once
+  // anything is dropped, only a reference a surviving Finding carries may cross; versions name no Finding.
+  const carried = accessFilterReasons.size
+    ? new Set(findings.flatMap(x => [x.source?.sourceRef, x.source?.source_ref, ...(x.evidence?.refs || [])]))
+    : null;
+
   return {
     key,
     owner: clean(record.owner),
@@ -293,8 +299,8 @@ function normalizeCapabilityRecord(record = {}, accessDescriptor = null) {
       reason: clean(record.reason),
       scope: record.negative_scope ?? record.negativeScope ?? null,
     } : null,
-    source_refs: Array.isArray(record.source_refs) ? record.source_refs.filter(Boolean) : [],
-    version_refs: Array.isArray(record.version_refs) ? record.version_refs.filter(Boolean) : [],
+    source_refs: Array.isArray(record.source_refs) ? record.source_refs.filter(ref => ref && (!carried || carried.has(ref))) : [],
+    version_refs: Array.isArray(record.version_refs) && !carried ? record.version_refs.filter(Boolean) : [],
     finding_ids: findings.map(x => x.id),
     finding_outcomes: findingOutcomes,
     findings,
