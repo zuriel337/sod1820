@@ -20,6 +20,9 @@ const SB_ANON = Deno.env.get("SUPABASE_ANON_KEY") || SB_SVC;
 const mg = createMaterialGate({ supabaseUrl: SB_URL, serviceKey: SB_SVC, anonKey: SB_ANON });
 const interview = createRazielInterview({ supabaseUrl: SB_URL, serviceKey: SB_SVC, anonKey: SB_ANON });
 const CAPABILITY = "number-researcher:chat";
+// גישה למנהל בלבד (ZURIEL, 1.1.2027). חל על כל פעולה: שיחה, היסטוריה וראיון. היכולות, הזיכרון וההיסטוריה נשמרים.
+// פתיחה עתידית היא החלטה נפרדת: משנים את הערך כאן ומוסיפים דגל זמינות (flagKey) ל-runGate.
+const REQUIRED_ACCESS = "admin";
 const OWNER_REF = "platform_tiers_law v5 + system_suggestions_law v5";
 const H = { apikey: SB_SVC, Authorization: `Bearer ${SB_SVC}`, "Content-Type": "application/json" };
 const CORS = {
@@ -213,6 +216,12 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
     const body = await req.json().catch(() => ({}));
+    // Verified JWT + public.users.role, before any operation, memory read, context load or provider spend; fails closed.
+    const caller = await mg.resolveCaller(req, body);
+    if (caller.tier !== REQUIRED_ACCESS) {
+      const error = caller.verified ? "admin_only" : "authentication_required";
+      return json({ ok: false, answer: null, error }, caller.verified ? 403 : 401);
+    }
     // Explicit human operations over the existing owners; no model/quota call.
     if (body?.op === "interview") {
       const result = await interview.handle(req, body);
@@ -229,15 +238,14 @@ Deno.serve(async (req: Request) => {
     if (!values.length && !message) return json({ answer: null, error: "no_value" });
 
     // G3 D2 — canonical gate BEFORE any context load / provider spend; fails closed. Public contract preserved:
-    // guests may still chat (entitlement "public"); metering reuses ai_quota (ai-analyze guide anti-loop numbers).
-    const caller = await mg.resolveCaller(req, body);
+    // admin entitlement is enforced here as well; metering reuses ai_quota (ai-analyze guide anti-loop numbers).
     const trace = await mg.beginTrace({
       capability: CAPABILITY, surface: "raziel-room", ownerRef: OWNER_REF,
       identityClass: caller.tier, rootName: "number-researcher",
       subjectRef: values.length === 1 ? `number:${values[0]}` : null,
     });
     const g = await mg.runGate(trace, {
-      capability: CAPABILITY, caller, requiredEntitlement: "public",
+      capability: CAPABILITY, caller, requiredEntitlement: REQUIRED_ACCESS,
       budgetKind: "ai_quota", budgetTier: caller.tier,
       budgetLimitOverride: conversationalLimit(caller.tier),
       budgetIdentity: caller.identity ? `${caller.identity}:nr` : "",
