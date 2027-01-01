@@ -2,6 +2,8 @@
 // itself slowed on purpose, through the same browser comparison the weekly run uses. Synthetic data, local server, no budget is read or changed.
 //   node scripts/speed-tolerance-calibration-2029.mjs <dist with 2029.html> <out dir>
 // CALIBRATION=near runs slowdowns just above the tolerance instead: one sized for the phone timings, one for the desktop timings.
+// A held request does not delay the screen one for one: run 53133688034 added 420/45 ms and measured 229-289 and 17-49, on or under the
+// allowed 278-282 and 28-35. The injected sizes below aim the measured delay above the tolerance; the tolerance itself is unchanged.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
@@ -12,7 +14,7 @@ const dist = resolve(process.argv[2]), out = resolve(process.argv[3]);
 const NEAR = process.env.CALIBRATION === "near";
 // `widths` is where the slowdown is meant to be above the tolerance, so where it must be confirmed.
 const SLOW = NEAR
-  ? { near390: { coldMs: 420, returnMs: 30, widths: [390] }, near1440: { coldMs: 45, returnMs: 30, widths: [1440] } }
+  ? { near390: { coldMs: 560, returnMs: 30, widths: [390] }, near1440: { coldMs: 80, returnMs: 30, widths: [1440] } }
   : { slowed: { coldMs: 800, returnMs: 40, widths: [390, 1440] } };
 const cases = { ...(NEAR ? {} : { same: {} }), ...Object.fromEntries(Object.entries(SLOW).map(([name, s]) =>
   [name, { SPEED_SLOW_COLD_MS: String(s.coldMs), SPEED_SLOW_RETURN_MS: String(s.returnMs) }])) };
