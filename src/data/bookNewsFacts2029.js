@@ -4,7 +4,6 @@ export const BOOK_NEWS_FACTS = {
   {
    "surfaceId": "product:book:ahavat-torah",
    "availability": {
-    "state": "OPEN",
     "flag": "lock_book_ahavat_torah"
    },
    "product": {
@@ -13,17 +12,87 @@ export const BOOK_NEWS_FACTS = {
     "href": "/book/ahavat-torah",
     "subjects": [
      "number:1820"
-    ],
-    "opened": {
-     "on": "2026-12-24",
-     "decision": "8be9ee44-9847-4006-9710-9e6704ae6e5d",
-     "evidence": "docs/reviews/royal-books-lab-20261223/ACCEPTANCE.md#opened"
-    },
-    "approval": true
+    ]
+   }
+  },
+  {
+   "surfaceId": "product:book:daat-tevunot",
+   "availability": {
+    "flag": "lock_book_daat_tevunot"
+   },
+   "product": {
+    "title": "דעת תבונות",
+    "line": "שיחה בין הנשמה לשכל. כל קו הוא תור אחד, לפי הסדר.",
+    "href": "/book/daat-tevunot"
+   }
+  },
+  {
+   "surfaceId": "product:book:sefer-yetzirah",
+   "availability": {
+    "flag": "lock_book_sefer_yetzirah"
+   },
+   "product": {
+    "title": "ספר יצירה",
+    "line": "22 אותיות. כל זוג הוא שער, ויחד 231 שערים. הלוח השלם בעמוד 203.",
+    "href": "/book/sefer-yetzirah"
+   }
+  },
+  {
+   "surfaceId": "product:book:sefer-raziel-hamalach",
+   "availability": {
+    "flag": "lock_book_sefer_raziel_hamalach"
+   },
+   "product": {
+    "title": "ספר רזיאל המלאך",
+    "line": "שמות של 72, של 42 ושל 22, בעמודים 47 עד 58.",
+    "href": "/book/sefer-raziel-hamalach"
+   }
+  },
+  {
+   "surfaceId": "product:book:sefer-hapliah",
+   "availability": {
+    "flag": "lock_book_sefer_hapliah"
+   },
+   "product": {
+    "title": "ספר הפליאה",
+    "line": "327 עמודים ב־11 שערי קריאה. עובי כל קשת הוא מספר העמודים שלה.",
+    "href": "/book/sefer-hapliah"
+   }
+  },
+  {
+   "surfaceId": "product:book:sefer-habahir",
+   "availability": {
+    "flag": "lock_book_sefer_habahir"
+   },
+   "product": {
+    "title": "ספר הבהיר",
+    "line": "90 יחידות קצרות במפת הקריאה: שאלה, משל, מאמר ומהלך. כל אחת נקודת אור.",
+    "href": "/book/sefer-habahir"
+   }
+  },
+  {
+   "surfaceId": "product:book:maamar-esther",
+   "availability": {
+    "flag": "lock_book_maamar_esther"
+   },
+   "product": {
+    "title": "מאמר אסתר",
+    "line": "מגילה פתוחה: פתיחה ועשרה פרקים, לפי אורכם בספר.",
+    "href": "/book/maamar-esther"
+   }
+  },
+  {
+   "surfaceId": "product:book:bentov-brief-tour-higher-consciousness",
+   "availability": {
+    "flag": "lock_book_bentov_brief_tour_higher_consciousness"
+   },
+   "product": {
+    "title": "סיור קצר בתודעה גבוהה",
+    "line": "מערכת בתוך מערכת: כל טבעת היא חלק בספר, ועוביה מספר העמודים.",
+    "href": "/book/bentov-brief-tour-higher-consciousness"
    }
   }
  ],
- "records": {},
  "authors": {
   "ahavat-torah": "ר׳ פנחס זלמן הלוי סג״ל איש הורוויץ",
   "daat-tevunot": "רבי משה חיים לוצאטו (הרמח״ל)",

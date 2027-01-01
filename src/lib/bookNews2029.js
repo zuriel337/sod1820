@@ -2,8 +2,10 @@
 // A projection over what already owns them: the registered books and their real openings (bookRegistrations2029.js, productLifecycle2029.js) and the public
 // library of journeys. No Post is made for a book: the news is the book itself, at its own address.
 // A book that is not registered, not approved or not open is never told here, not even by its name. No store, no model, no tokens.
-// The Home reads the small list in bookNewsFacts2029.js, generated from the registrations, and not the reader's catalog and the shelf.
+// The Home reads the small list in bookNewsFacts2029.js, generated from the registrations, and not the reader's catalog and the shelf. Approval, opening,
+// renewals and whether a book is open are read from the record itself (bookAcceptance2029.js), never from a copy.
 import { BOOK_NEWS_FACTS } from "../data/bookNewsFacts2029.js";
+import { BOOK_ACCEPTANCE } from "../data/bookAcceptance2029.js";
 import { newsOf, opening } from "./productNews2029.js";
 import { publicCreditName } from "./publicIdentity.js";
 import { closedAreaFlag, releasedFlags } from "./closedAreas2029.js";
@@ -24,6 +26,13 @@ export function bookSubjects(slug, around = []) {
   return [...new Map([...around.map(named), writer && [`author:${writer}`, writer]].filter(Boolean)).entries()];
 }
 
+// The registered books as the news needs them: the generated names, with what the record of each book says now.
+const registered = () => BOOK_NEWS_FACTS.registrations.map(({ surfaceId, availability, product }) => {
+  const record = BOOK_ACCEPTANCE[surfaceId.slice(BOOK_ID.length)] || {};
+  return { surfaceId, availability: { ...availability, state: record.open === true ? "OPEN" : "BUILDING" },
+    product: { ...product, line: record.line || product.line, ...(record.approval ? { approval: record.approval } : {}), ...(record.opened ? { opened: record.opened } : {}) } };
+});
+
 // An opening is recorded by its day alone. It stands at the end of that day, so a reader who came in the morning does not miss it.
 const dayEnd = (on, now) => new Date(Math.min(Date.parse(`${on}T20:59:00Z`), now)).toISOString();
 const israelDay = now => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(now);
@@ -31,7 +40,7 @@ const model = ({ id, kind, title, at, href, line = null, cover = null, subjects 
 
 /** Approved books that opened, and gates that were opened in books that are open. `records` = the renewals of a book in its own acceptance record: { on, decision, text, href }.
     Nothing is told before its recorded opening: a lock that moved, or a day that has not come, is not one. Only a gate with a decision and a name is news. A correction or a small change of a book is never told. */
-export function bookNews(flags = null, { now = Date.now(), registrations = BOOK_NEWS_FACTS.registrations, records = BOOK_NEWS_FACTS.records } = {}) {
+export function bookNews(flags = null, { now = Date.now(), registrations = registered(), records = BOOK_ACCEPTANCE } = {}) {
   if (closedAreaFlag("/books", flags)) return [];
   const slugOf = new Map(registrations.map(item => [item.surfaceId, item.surfaceId.slice(BOOK_ID.length)]));
   const known = registrations.map(item => { const renewed = (item.product.renewed || records[slugOf.get(item.surfaceId)]?.renewed || []).filter(gate => gate.decision && gate.text); return renewed.length ? { ...item, product: { ...item.product, renewed } } : item; });

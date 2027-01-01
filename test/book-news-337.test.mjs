@@ -80,10 +80,14 @@ test("the small list is current, and tells exactly what the full registrations t
   for (const flags of locks) for (const now of [NOW, Date.parse("2026-12-24T06:00:00Z"), NOW + 400 * DAY]) assert.deepEqual(bookNews(flags, { now }), bookNews(flags, { now, ...full }), JSON.stringify(flags));
   assert.ok(news(null).length, "the comparison is of real news");
 });
+test("an approval, an opening and a renewal are read from the book's record and never copied into the generated list", () => {
+  assert.doesNotMatch(fs.readFileSync(new URL("../src/data/bookNewsFacts2029.js", import.meta.url), "utf8"), /"(approval|opened|renewed|state)":/);
+  assert.match(fs.readFileSync(new URL("../src/lib/bookNews2029.js", import.meta.url), "utf8"), /from "\.\.\/data\/bookAcceptance2029\.js"/);
+});
 test("the Home's news never loads the reader's catalog, the shelf or the whole product map", () => {
   const seen = new Set(), walk = url => { if (seen.has(url.pathname)) return; seen.add(url.pathname);
     for (const [, from] of fs.readFileSync(url, "utf8").matchAll(/^(?:import|export)\s[^'"]*?from\s+["'](\.[^"']+)["']/gm)) walk(new URL(from, url)); };
   walk(new URL("../src/lib/bookNews2029.js", import.meta.url));
-  const heavy = [...seen].filter(path => /bookReader2029|bookRegistrations2029|bookAcceptance2029|royalLibrary2029|productLifecycle2029|productAcceptance2029/.test(path));
+  const heavy = [...seen].filter(path => /bookReader2029|bookRegistrations2029|royalLibrary2029|productLifecycle2029|productAcceptance2029/.test(path));
   assert.deepEqual(heavy, []);
 });
