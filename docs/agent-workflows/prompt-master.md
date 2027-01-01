@@ -30,12 +30,23 @@ A workflow aid, not a new contract, authority, queue, or permission. Updated 5.1
 
    הסעיף אינו מרחיב ואינו מחליש פרטיות, זכויות יוצרים, הרשאות, בטיחות, Human Gate, מיזוג או פרסום.
 
+13. **תקן שימור מלא · ״שמור״ (החלטת ZURIEL, 1.1.2027).** חובה לכל סוכן, וגם כשמדלגים על המיומנות.
+
+   1. **ברירת המחדל של ״שמור״:** לשמר בפרטיות את מלוא התוצר שהוצג לבעלים בשיחה, בנוסחו המקורי, ועמו כל ההרחבות, הגילויים, החשבונות, המקורות, הקרדיטים, הפרשנויות, השאלות הפתוחות והבדיקות.
+   2. **לא תקציר.** תקציר, פריוויו או שורת יומן אינם שימור. היומן מפנה לחומר המלא (מיקום וגרסה מדויקים).
+   3. **בלי סינון.** אין להשמיט גילוי בגלל הערכת חשיבות של הסוכן או שיקולי תצוגה עתידית.
+   4. **גרסאות.** הגרסאות הקודמות והתוכן המצטבר נשמרים; גרסה חדשה אינה דורסת.
+   5. **אימות.** קוראים בחזרה את מה שנשמר ומשווים לתוצר המקורי. כל מה שלא נשמר (קובץ חסר, חומר מקומי בלבד, שיחה שאינה נגישה) מדווח במפורש, ואין לכתוב ״נשמר״ בלי האימות.
+   6. **איפה.** בתשתיות הקיימות ובמסגרת ההרשאות הקיימות: ארכיון השימור הפרטי הקיים והיומן. אין מאגר מתחרה. חומר פרטי אינו נכנס למאגר הציבורי, לתיאור PR או ליומן ציבורי.
+   7. **שני שלבים נפרדים.** שימור פנימי אינו עריכה, קנון או פרסום. מה יוצג לציבור ואיך יוחלט ויאושר בנפרד; אין פרסום אוטומטי.
+
 ## Pilot checks
 - "Fix the homepage speed" → bounded owner/scope, evidence and performance gate; no deployment.
 - "Continue from handoff ID X" → retrieve exact authorized record; verify current state; no invented ACK.
 - "Change a title" → skip skill unless requested; no broad context scan.
 - "Claude and Codex both change the same component" → identify overlap and report, no duplicate write.
 - "Is this spiritual reading meaningful?" → consider it without requiring statistical significance; check every calculation and source exactly; label interpretation as interpretation; a failed prediction stays failed.
+- "שמור" → the full original output plus everything behind it, privately, read back and compared; gaps named; nothing published.
 - "Publish now" → preserve exact approval gates; no implied release authorization.
 - "A long review can be split" → READ_ONLY specialists on non-overlapping checks, results reconciled by the one primary; no second writer, no extra release manager.
 - "The session has compacted twice and a package just closed" → assess; if material, save a verified continuation point and recommend a new primary session; never switch alone, never carry a release approval across sessions.
