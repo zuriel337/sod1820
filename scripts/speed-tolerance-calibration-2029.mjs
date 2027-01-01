@@ -1,0 +1,43 @@
+// Proof that the weekly timing tolerance filters noise and still sees a real slowdown. One build is compared with itself, and then with
+// itself slowed on purpose, through the same browser comparison the weekly run uses. Synthetic data, local server, no budget is read or changed.
+//   node scripts/speed-tolerance-calibration-2029.mjs <dist with 2029.html> <out dir>
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
+import { resolve } from "node:path";
+import { compareSamples, WEEKLY_TIME_TOLERANCE } from "./test-2029-shell-budget.mjs";
+
+const dist = resolve(process.argv[2]), out = resolve(process.argv[3]);
+const SLOW = { coldMs: 400, returnMs: 40 };
+const cases = { same: {}, slowed: { SPEED_SLOW_COLD_MS: String(SLOW.coldMs), SPEED_SLOW_RETURN_MS: String(SLOW.returnMs) } };
+const times = list => list.filter(key => key.includes("_ms"));
+const report = { tolerance: WEEKLY_TIME_TOLERANCE, slowdown: SLOW, cases: {} };
+mkdirSync(out, { recursive: true });
+for (const [name, slow] of Object.entries(cases)) {
+  const dir = resolve(out, name);
+  rmSync(resolve(dir, "results.json"), { force: true });
+  const run = spawnSync(process.execPath, ["test/unified-performance-2029.browser.mjs"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024,
+    env: { ...process.env, ...slow, BEFORE_DIST: dist, AFTER_DIST: dist, OUT: dir, SPEED_TIME_TOLERANCE: "weekly" } });
+  writeFileSync(resolve(out, name + ".log"), run.stdout + run.stderr);
+  const rows = JSON.parse(readFileSync(resolve(dir, "results.json"))).runs;
+  const groups = {};
+  for (const width of [390, 1440]) for (const phase of ["cold", "return"]) {
+    const rounds = [0, 1].map(round => rows.filter(r => r.round === round && r.profile.width === width && r.phase === phase)).filter(g => g.length)
+      .map(g => [g.filter(r => r.label === "before"), g.filter(r => r.label === "after")]);
+    const exact = rounds.map(([b, a]) => times(compareSamples(b, a).regressions));
+    const weekly = rounds.map(([b, a]) => times(compareSamples(b, a, { timeTolerance: WEEKLY_TIME_TOLERANCE }).regressions));
+    // A regression is confirmed only when both rounds show the same key. One clean round ends the question.
+    const confirmed = list => list.length === 2 ? list[0].filter(key => list[1].includes(key)) : [];
+    const medians = rounds.map(([b, a]) => Object.fromEntries(["primary_ms", "action_ms"].map(key => {
+      const s = compareSamples(b, a).summary[key]; return [key, [Math.round(s.before.median), Math.round(s.after.median)]]; })));
+    groups[width + " " + phase] = { rounds: rounds.length, medians, exactPerRound: exact, weeklyPerRound: weekly, confirmed: confirmed(weekly) };
+  }
+  report.cases[name] = { exit: run.status, groups };
+  for (const [key, g] of Object.entries(groups)) console.log(name, key, "medians", JSON.stringify(g.medians), "exact", g.exactPerRound.map(x => x.length).join("/"), "confirmed", g.confirmed.join(",") || "none");
+}
+writeFileSync(resolve(out, "calibration.json"), JSON.stringify(report, null, 2));
+for (const [key, g] of Object.entries(report.cases.same.groups)) assert.deepEqual(g.confirmed, [], "identical build flagged: " + key);
+for (const [key, g] of Object.entries(report.cases.slowed.groups)) assert.ok(g.confirmed.includes("primary_ms.median"), "slowdown missed: " + key);
+assert.equal(report.cases.same.exit, 0, "the comparison run itself failed on an identical build (see same.log)");
+assert.notEqual(report.cases.slowed.exit, 0, "the comparison run passed a slowed build");
+console.log("calibration: PASS");
