@@ -13,7 +13,7 @@ import { readElsRazielReadingContext, elsRazielReadingText } from "../_shared/el
 import { verifyFunctionalPreviewIdentity } from "../_shared/functionalPreviewIdentity.js";
 import { NAME_DOMAINS, NAME_READING_CONTRACT, NAME_READING_FLAG, NAME_READING_MAX_MODEL_CALLS, parseNameReadingRequest, loadNameReadingEvidence, formatNameReadingFacts, nameReadingAllowances, publicNameReadingEvidence, nameReadingViolations, nameReadingLabels, nameContentRetryInstruction, NAME_READING_QUOTA, NAME_READING_QUOTA_MESSAGES, nameReadingBudgetKey, nameReadingDailyLimit } from "../_shared/nameReading.js";
 import { readPersonalMemoryPolicy, gatePersonalContext, PERSONAL_MEMORY_CLOSED } from "../_shared/personalMemoryPolicy.js";
-import { contextWithAskedNotes, NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit, numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences, numberReadingModelOptions, cleanNumberReading, numberContextFacts, numberReadingStyle, numberFactsByMethod, numberReadingPhrases, pickReadingVerses, verseFilter, versesBlock, NUMBER_READING_BASE, NUMBER_READING_HINT, readerFacts } from "../_shared/numberReading.js";
+import { contextWithAskedNotes, NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit, numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences, numberReadingModelOptions, cleanNumberReading, numberContextFacts, numberMaterial, numberReadingStyle, versesBlock, NUMBER_READING_BASE, NUMBER_READING_HINT, readerFacts } from "../_shared/numberReading.js";
 import { numberPreview, readModelStream, streamNumberAnswer, wantsNumberStream } from "../_shared/numberStream.js";
 import { STRUCTURE_READING_HINT, structureReadingMaterial, structureReadingSystem } from "../_shared/structureReading.js";
 import { withProviderBackup } from "../_shared/providerBackup.js";
@@ -1161,7 +1161,9 @@ async function checkQuota(identity: string, tier: string, limitOverride: number 
       body: JSON.stringify({ p_identity: identity, p_tier: tier, p_limit_override: limitOverride }),
     });
     if (!r.ok) return unread;
-    return await r.json();
+    const body = await r.json();
+    // An answer that is not an allowance record stays closed on every path.
+    return body && typeof body === "object" && !Array.isArray(body) ? body : { ...unread, allowed: false };
   } catch { return unread; }
 }
 
@@ -1185,28 +1187,14 @@ async function fetchMetatronContext(subject: string, ask: string, channel: strin
   } catch { /* fail-open */ }
   return null;
 }
-// Canonical material of one number reading: two bounded reads. A failed read leaves the facts as they came and no verse (the model is told to quote none).
 async function numberReadingMaterial(request: any, context = ""): Promise<{ facts: string; verses: any[] }> {
-  const none = { facts: request.facts, verses: [] };
-  if (!SB_URL || !SB_SVC) return none;
-  const read = async (path: string, init: RequestInit = {}) => {
+  if (!SB_URL || !SB_SVC) return { facts: request.facts, verses: [] };
+  return numberMaterial(request, async (path: string, init: RequestInit = {}) => {
     try {
       const r = await fetch(`${SB_URL}/rest/v1/${path}`, { ...init, headers: svcHeaders() });
       return r.ok ? await r.json() : null;
     } catch { return null; }
-  };
-  const lookup = await read("rpc/fn_number_lookup?select=phrase,method", { method: "POST", body: JSON.stringify({ p_value: request.root, p_limit: 200 }) });
-  // Verses are looked up for every phrase of the request, so that the ones standing in a verse can be chosen; then only the shown ones are quoted.
-  const filter = verseFilter(numberReadingPhrases({ ...request, mode: "deep" }, lookup), request.root);
-  const rows = filter ? await read(`tanach_verses?select=book,chapter,verse,text,ragil&or=${encodeURIComponent(filter)}&limit=200`) : null;
-  const hints = { context, verses: Array.isArray(rows) ? rows : [] };
-  const phrases = numberReadingPhrases(request, lookup, hints);
-  return {
-    facts: numberFactsByMethod(request, lookup, hints),
-    verses: pickReadingVerses(rows, { phrases, root: request.root, max: numberReadingIsDeep(request) ? 5 : 3, maxChars: numberReadingIsDeep(request) ? 800 : 420,
-      // A verse that only happens to sum to the number carries no tie the short reading can explain; it stays for the deep one.
-      wholeValue: numberReadingIsDeep(request) }),
-  };
+  }, context);
 }
 // Material of a calculator structure reading: every word value from the engine, and the verses that make up the phrase. null → no reading.
 async function structureMaterial(request: any): Promise<{ facts: string; verses: any[] } | null> {
@@ -3393,8 +3381,8 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
       const rBudgetIdentity = rFast && (tier === "anon" || tier === "user") ? `${identity}:f` : identity;
       const rLimitOverride = rFast ? (tier === "anon" ? 30 : tier === "user" ? 200 : null) : null;
       const q = await checkQuota(rBudgetIdentity, tier, rLimitOverride);
-      // The site conversation does not open a paid turn when the allowance cannot be read. A trusted channel adapter keeps its own rule.
-      if (q.unread && !rTrusted && tier !== "admin") q.allowed = false;
+      // The site conversation opens a paid turn only on a readable `allowed: true`. A trusted channel adapter keeps its own rule.
+      if (!rTrusted && tier !== "admin" && (q.unread || q.allowed !== true)) q.allowed = false;
       const userRef = rVerifiedRef;  // זיכרון = למשתמש מזוהה בלבד
 
       // 🚧 סגור לבדיקות (closed beta) — רק mode="advanced", רק לשני החשבונות באלוולט. שאר הבקשות

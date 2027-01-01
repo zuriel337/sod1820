@@ -45,6 +45,14 @@ test("an allowance that cannot be read opens no paid turn and says why", async (
   }
 });
 
+test("only a true allowance opens a paid turn, whatever shape the answer has", async () => {
+  for (const body of ["null", "[]", "{}", '{"allowed":"false"}', '{"allowed":"true"}', '{"allowed":1}', '{"allowed":[]}']) {
+    const run = await ask({ extraRoute: ({ url }) => url.pathname.endsWith("/rpc/ai_quota_check") ? new Response(body, { status: 200, headers: { "Content-Type": "application/json" } }) : null });
+    assert.equal(run.models.length, 0, body);
+    assert.equal(run.result.error, "quota", body);
+  }
+});
+
 test("the conversation keeps the questions and drops earlier answers, in the request and on the server", async () => {
   const thread = [{ role: "user", text: "מה יש ב-776?" }, { role: "raziel", text: "STALE-FINDING-MARKER" }];
   assert.equal(buildRazielTranscript(thread), "משתמש: מה יש ב-776?");

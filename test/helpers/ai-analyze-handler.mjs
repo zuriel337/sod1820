@@ -35,7 +35,7 @@ import {
 import {
   NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit,
   numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences,
-  numberContextFacts, numberReadingModelOptions, cleanNumberReading, numberReadingStyle, numberFactsByMethod, numberReadingPhrases, pickReadingVerses,
+  numberContextFacts, numberMaterial, numberReadingModelOptions, cleanNumberReading, numberReadingStyle, numberFactsByMethod, numberReadingPhrases, pickReadingVerses,
   verseFilter, versesBlock, NUMBER_READING_BASE, NUMBER_READING_HINT, readerFacts,
 } from "../../supabase/functions/_shared/numberReading.js";
 import { STRUCTURE_READING_HINT, structureReadingMaterial, structureReadingSystem } from "../../supabase/functions/_shared/structureReading.js";
@@ -245,7 +245,7 @@ export async function runAiAnalyze({
     NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit,
     numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences,
     numberPreview, readModelStream, streamNumberAnswer, wantsNumberStream,
-    numberContextFacts, numberReadingModelOptions, cleanNumberReading, numberReadingStyle, numberFactsByMethod, numberReadingPhrases, pickReadingVerses,
+    numberContextFacts, numberMaterial, numberReadingModelOptions, cleanNumberReading, numberReadingStyle, numberFactsByMethod, numberReadingPhrases, pickReadingVerses,
     verseFilter, versesBlock, NUMBER_READING_BASE, NUMBER_READING_HINT, readerFacts,
     STRUCTURE_READING_HINT, structureReadingMaterial, structureReadingSystem, withProviderBackup,
     callClaudeReliable: async (options) => {

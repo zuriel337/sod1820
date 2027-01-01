@@ -4,7 +4,7 @@
 // (name_reading_hold_v1 / name_reading_finish_v1 / ai_usage): another key suffix, not another counter. Pure module: no I/O, no Deno, unit-testable in node.
 import { isOwnerName } from "../../../src/lib/publicIdentity.js";
 import { computedSumClaim, unsupportedSourceClaim } from "./readingGuard.js";
-import { insertVerses, labelPhrases } from "./readingVerses.js";
+import { insertVerses, labelPhrases, pickReadingVerses as pickVerses, verseFilter as versesWhere } from "./readingVerses.js";
 import { STRUCTURE_READING_CAPS, STRUCTURE_READING_SURFACE, parseStructureReadingRequest } from "./structureReading.js";
 export { pickReadingVerses, verseFilter, versesBlock } from "./readingVerses.js";
 
@@ -346,4 +346,21 @@ export function filterNumberReading(value, { supplied = "", blocked = () => fals
 export function cleanNumberReading(value, rules) {
   const { text, all, kept } = filterNumberReading(value, rules);
   return !kept || kept * 2 < all ? null : text;
+}
+
+// Canonical material of one number reading: two bounded reads through the caller's `read` (null = failed read). A failed read leaves the facts
+// as they came and no verse (the model is told to quote none).
+export async function numberMaterial(request, read, context = "") {
+  const lookup = await read("rpc/fn_number_lookup?select=phrase,method", { method: "POST", body: JSON.stringify({ p_value: request.root, p_limit: 200 }) });
+  // Verses are looked up for every phrase of the request, so that the ones standing in a verse can be chosen; then only the shown ones are quoted.
+  const filter = versesWhere(numberReadingPhrases({ ...request, mode: "deep" }, lookup), request.root);
+  const rows = filter ? await read(`tanach_verses?select=book,chapter,verse,text,ragil&or=${encodeURIComponent(filter)}&limit=200`) : null;
+  const hints = { context, verses: Array.isArray(rows) ? rows : [] };
+  const phrases = numberReadingPhrases(request, lookup, hints);
+  return {
+    facts: numberFactsByMethod(request, lookup, hints),
+    verses: pickVerses(rows, { phrases, root: request.root, max: numberReadingIsDeep(request) ? 5 : 3, maxChars: numberReadingIsDeep(request) ? 800 : 420,
+      // A verse that only happens to sum to the number carries no tie the short reading can explain; it stays for the deep one.
+      wholeValue: numberReadingIsDeep(request) }),
+  };
 }
