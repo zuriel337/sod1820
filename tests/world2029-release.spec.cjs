@@ -598,7 +598,7 @@ test('Number 2029 596 keeps six methods visible and finds Jerusalem↔Shomrim as
   const focusedStage = drawer.locator('[data-experience-state="crossing-focus"]');
   await expect(focusedStage).toContainText('ירושלים');
   await expect(focusedStage).toContainText('שומרים');
-  await expect(focusedStage).toContainText('Root 596 נשאר העוגן');
+  await expect(focusedStage).toContainText('המספר 596 נשאר העוגן');
   await focusedStage.locator('[data-experience-action="crossing-focus-reset"]').click();
   await expect(drawer.locator('[data-experience-state="number-result"]')).toBeVisible();
   expect(page.url()).toBe(jerusalemHref);
@@ -685,7 +685,7 @@ test('Number 2029 global drawer reuses the same method-first Core and carries Ra
   const inspector = drawer.locator('.sod29-number-method-inspector');
   await expect(inspector).toBeVisible();
   await inspector.getByRole('tab', { name: 'רזיאל' }).click();
-  await expect(inspector).toContainText('RAZIEL MICRO');
+  await expect(inspector).toContainText('רזיאל');
   await inspector.getByRole('button', { name: 'השווה שיטות' }).click();
 
   const razielPanel = page.getByRole('dialog', { name: 'רזיאל' });

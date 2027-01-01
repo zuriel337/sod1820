@@ -34,7 +34,16 @@ async function site(run) {
       await page.goto(fx.origin + path, { waitUntil: "domcontentloaded" });
       return page;
     };
-    await run({ gate, open, session, newUser: name => fx.auth.newUser(`${name}@example.invalid`, true, "fixture-password") });
+    // The check of one account's token waits, and is then refused.
+    const refuse = id => {
+      const real = fx.auth.handle, check = { asked: false }; let answer; const wait = new Promise(done => { answer = done; }); check.answer = answer;
+      fx.auth.handle = async request => {
+        if (!request.url.endsWith("/user") || !Buffer.from(request.headers.get("authorization")?.split(".")[1] || "", "base64url").toString().includes(id)) return real(request);
+        check.asked = true; await wait; return new Response(JSON.stringify({ code: 401, error_code: "bad_jwt", msg: "invalid JWT" }), { status: 401, headers: { "content-type": "application/json" } });
+      };
+      return check;
+    };
+    await run({ gate, open, session, refuse, newUser: name => fx.auth.newUser(`${name}@example.invalid`, true, "fixture-password") });
     assert.deepEqual(errors, []);
   } finally { gate.open(); await browser.close(); await fx.close(); }
 }
@@ -79,4 +88,15 @@ test("the words of one account never reach another, and are gone after a sign-ou
   };
   await change(await session(second), "the second account"); await until(() => gate.reads.includes(second.id), "the second account was not read");
   await change(null, "a guest after the sign-out");
+}));
+
+test("a refused identity is not a guest: its words return to nobody, on any page", { timeout: 120000 }, () => site(async ({ open, session, newUser, refuse }) => {
+  const first = newUser("first"), second = newUser("second"), check = refuse(first.id), page = await open(first, "/post"), field = page.locator("main input:visible").first();
+  await field.waitFor(); await until(() => check.asked, "the identity was not checked");
+  await field.fill("מילים של הראשון"); await mark(field); check.answer(); await rebuilt(page); await field.waitFor(); await page.waitForTimeout(2000);
+  assert.equal(await field.inputValue(), "", "the page nobody was confirmed on"); await mark(field);
+  const next = await session(second);
+  await page.evaluate(([key, value]) => { localStorage.setItem(key, JSON.stringify(value)); new BroadcastChannel(key).postMessage({ event: "SIGNED_IN", session: value }); }, [KEY, next]);
+  await rebuilt(page); await field.waitFor(); await page.waitForTimeout(2000);
+  assert.equal(await field.inputValue(), "", "the second account");
 }));

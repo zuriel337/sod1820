@@ -109,6 +109,25 @@ test("a Post: the marked addition once and in its place, the second video at its
   } });
 });
 
+test("the row at the foot of every page: guest creators by date and with credit, each to its own page, in the place that was kept for it", { timeout: 240000 }, async () => {
+  rows = [...base, long, other];
+  await site(async open => { for (const look of looks) {
+    const { page, errors, close } = await open(`/post/${other.slug}`, look), row = page.locator('[data-dimension-five-row="ready"][data-dimension-five-surface=footer]');
+    await page.locator(".sod29-reading-source").first().waitFor({ timeout: 45000 });
+    for (let i = 0; i < 60 && !(await row.count()); i += 1) { await page.mouse.wheel(0, 700); await page.waitForTimeout(120); }
+    await row.waitFor(); await centre(row); await page.waitForTimeout(1200);
+    const cards = row.locator("[data-dimension-five-card]");
+    assert.deepEqual(await cards.evaluateAll(nodes => nodes.map(node => node.dataset.dimensionFiveCard)), ["920", "908", "907", "906", "905", "904", "903", "902", "901"], "the newest first, whoever made it");
+    assert.deepEqual(await row.locator(".d5r29-by").allInnerTexts(), ["guest-sample • TikTok", "guest-sample • TikTok"], "a guest is named, and only a guest");
+    const by = await row.locator(".d5r29-by").first().evaluate(node => { const box = node.getBoundingClientRect(), card = node.closest("li").getBoundingClientRect(); return box.width <= card.width + 0.5 && box.height < 20; }); assert.ok(by, "one line inside its card");
+    const held = await row.evaluate(node => [node.getBoundingClientRect().height, parseFloat(getComputedStyle(node).minHeight)]); assert.ok(held[0] - held[1] < 1, `the row grew over its kept place: ${held}`);
+    assert.deepEqual(await fits(page), { over: 0, small: [] });
+    await cards.nth(2).click(); await page.locator(".d5f29").waitFor({ timeout: 20000 }); await page.keyboard.press("Escape"); await page.locator(".d5f29").waitFor({ state: "detached" });
+    await cards.first().click(); await page.waitForURL(new RegExp(long.slug)); assert.equal(await page.locator(".d5f29").count(), 0, "a guest's Post is its page, not the series' player");
+    assert.deepEqual(errors, []); await close();
+  } });
+});
+
 test("the management centre: what is unclear waits first with its reason, and a room is kept by the existing save", { timeout: 240000 }, async () => {
   for (const { width, theme } of looks) {
     let user; const saves = []; rows = steps.find(step => step.key === "unclear").rows.map(row => ({ ...row }));

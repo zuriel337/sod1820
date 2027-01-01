@@ -12,6 +12,12 @@ if (import.meta.env.VITE_INTEGRATED_PREVIEW === "true") {
     .then(({ mountPreviewVisualReview2029 }) => mountPreviewVisualReview2029());
 }
 
+// What was typed leaves a community calculator link for this history entry, before anything reads the address. Measurement keys stay.
+if (window.location?.pathname.startsWith("/community/calculator") && location.search) {
+  history.replaceState({ ...history.state, communityLink: location.search }, "",
+    location.pathname + location.search.replace(/[?&](?!(utm_\w+|fbclid|gclid|source)\b)[^&]*/g, "").replace(/^&/, "?") + location.hash);
+}
+
 initRuntimeErrorCapture();
 // A lazy chunk that disappears after a new deployment reloads once (guarded per entry build) instead of blanking the app.
 // The entry's own URL identifies the build; the worker/bootstrap handshake is not involved.

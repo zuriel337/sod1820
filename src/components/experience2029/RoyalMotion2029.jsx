@@ -5,6 +5,7 @@ export {shellReady} from "./royalShellPreview2029.js";
 import React,{useEffect,useRef,useState,useLayoutEffect} from 'react'
 import {useCrownPlacement,useExperienceMode,useDisplayPreferences} from '../../lib/experiencePreset2029'
 import {useThemePreset} from '../../lib/themePreset2029'
+import {useWindowBack337} from '../../lib/windowBack337.js'
 export function Wings({scene,motion,quality}){
  const ref=useRef(null)
  useEffect(()=>{
@@ -451,6 +452,7 @@ export default function RoyalSkin({children,closeGate,openNumber,...props}){
  },[])
  const enabled=useRoyalShell2029()
  const motion=useRoyalMotion({...props,enabled})
+ useWindowBack337(props)
  useLayoutEffect(()=>{
   closeGate.current=closeSheet
   return ()=>{closeGate.current=null}

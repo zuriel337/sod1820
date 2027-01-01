@@ -4,7 +4,7 @@
 // and a percentage is only ever counted from recorded work. Pure functions: no network, no React, no clock.
 // What a product passes before it is handed over is the other half: productAcceptance2029.js. A visitor's page never loads it.
 // The words the visitor reads when nothing can be counted yet. Never replaced by an estimate.
-export const UNMEASURED = "בהכנה — טרם נקבע אחוז השלמה";
+export const UNMEASURED = "בהכנה";
 const counted = step => step && Number.isInteger(step.total) && step.total > 0 && (step.completed === null || (Number.isInteger(step.completed) && step.completed >= 0 && step.completed <= step.total));
 
 /** What was counted. `percent` stays null until there is something to count; a step that nobody checked is open, never a measured zero.

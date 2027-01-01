@@ -253,7 +253,9 @@ test("temporarily closed feature areas answer 503 with Retry-After and stay inde
       const robots = path.includes("?") ? "noindex, nofollow" : "index, follow, max-image-preview:large";
       assert.equal(res.headers.get("x-robots-tag"), robots, path);
       assert.ok(res.body.includes('name="robots" content="' + robots + '"'), path);
-      if (path.startsWith("/research")) assert.match(res.body, /לשלב עתידי/, path); else assert.match(res.body, /בבנייה/, path); assert.match(res.body, /הכתובת נשמרת, והאזור ייפתח כשיהיה מוכן/, path); assert.doesNotMatch(res.body, /בקרוב/, path);
+      // A tool that is open in the Hall is never called "under construction" at its old address: the address says where it is (29.12.2026).
+      if (path.startsWith("/cross")) { assert.match(res.body, /נמצאת בהיכל/, path); assert.doesNotMatch(res.body, /בבנייה|ייפתח כשיהיה מוכן/, path); }
+      else { assert.match(res.body, path.startsWith("/research") ? /לשלב עתידי/ : /בבנייה/, path); assert.match(res.body, /הכתובת נשמרת, והאזור ייפתח כשיהיה מוכן/, path); } assert.doesNotMatch(res.body, /בקרוב/, path);
     }
     // The Bible code is open in its Classic mode: a normal indexable 200 page, and /els is a permanent continuation to it.
     { const res = response(); await handler(req("/code"), res);
