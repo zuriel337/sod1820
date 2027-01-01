@@ -388,7 +388,7 @@ jobs:
       - name: Calculator contracts, mounted (equals-preview lifecycle, community calculator runtime and continuity; react-test-renderer is a test-only helper, pinned, with no package or lockfile change)
         run: |
           npm install --no-save --package-lock=false react-test-renderer@19.3.0
-          node --test test/calculator-equals-preview-lifecycle.test.mjs test/community-calculator-runtime-2029.test.mjs test/community-calculator-continuity-2029.test.mjs test/discovery-ticker-2029.test.mjs test/ticker-verses-2029.test.mjs test/river16-public-2029.test.mjs
+          node --test test/calculator-equals-preview-lifecycle.test.mjs test/community-calculator-runtime-2029.test.mjs test/community-calculator-continuity-2029.test.mjs test/private-from-typing-337.test.mjs test/keep-typing-owner-337.test.mjs test/discovery-ticker-2029.test.mjs test/ticker-verses-2029.test.mjs test/river16-public-2029.test.mjs
       # These contracts also depend on Home, saved-library and transport changes outside ELS's path filter.
       - name: Previously unwired ELS contracts and mounted save privacy (every PR)
         run: >-
@@ -840,6 +840,9 @@ jobs:
         env:
           AUTH_EVIDENCE_DIR: ${{ runner.temp }}/auth-evidence
         if: steps.select.outputs.heavy == 'true'
+      - name: Community calculator while the account is being recognized - refused, expired, no network, signed out, replaced (what is typed reaches nobody else)
+        run: node --test test/community-calculator-identity-acceptance-337.browser.mjs
+        if: steps.select.outputs.heavy == 'true'
       - name: Built artifact admits only its own worker; the preloaded entry is requested once and consumed by the bootstrap (real Chromium)
         # The artifact test falls back to /usr/bin/chromium when CHROMIUM_PATH is unset; point both at the pinned browser installed above.
         run: |
@@ -979,7 +982,7 @@ jobs:
       #  · Community calculator page for Google (Royal layer, every method open as the classic grid, explanation and questions visible, one H1; phone and desktop; real artifact and worker)
       #  · Guest updates invitation on public pages and original Post addresses (real artifact; no subscriptions)
       - name: Community, public Post address and guest invitation, side by side (real artifact and worker)
-        run: node --test --test-concurrency=3 test/community-single-emblem-2029.browser.mjs test/post-root-address-early-read-20261115.browser.mjs test/community-dislike-20261115.browser.mjs test/community-action-row-20261210.browser.mjs test/community-message-images-20261210.browser.mjs test/community-images-acceptance-20261210.browser.mjs test/community-calculator-google-royal-20261116.browser.mjs test/guest-newsletter-restoration-20261115.browser.mjs
+        run: node --test --test-concurrency=3 test/community-single-emblem-2029.browser.mjs test/post-root-address-early-read-20261115.browser.mjs test/community-dislike-20261115.browser.mjs test/community-action-row-20261210.browser.mjs test/community-message-images-20261210.browser.mjs test/community-images-acceptance-20261210.browser.mjs test/community-calculator-google-royal-20261116.browser.mjs test/community-calculator-private-acceptance-337.browser.mjs test/guest-newsletter-restoration-20261115.browser.mjs
         if: steps.select.outputs.heavy == 'true'
       # The same for these three. The personal panel and the Storage client load on demand (shell budget 16.11.2026): both prove the first opening or
       # upload, a failed download (one automatic reload of the same address, nothing sent during the failure) and a second failure in the same build.
