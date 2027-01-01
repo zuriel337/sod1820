@@ -93,13 +93,10 @@ export function AuthProvider({ children }) {
 
   // The page is rebuilt when the account becomes known; the words typed before that return to their field, and only to the account that was
   // stored on the device at every keystroke (keepTyping2029.js decides).
-  const typed = useRef([]);
+  const [typed] = useState([]);
   useEffect(() => {
-    if (!loading) {
-      if (typed.current[0]) import('./keepTyping2029.js').then(m => m.restoreTyping(typed.current, user?.id)).catch(() => {});
-      return;
-    }
-    const keep = event => { typed.current.push([event.target, supabase.auth.stored?.()]); };
+    if (!loading) return void (typed[0] && import('./keepTyping2029.js').then(m => m.restoreTyping(typed, user)).catch(() => {}));
+    const keep = event => { typed.push([event.target, supabase.auth.stored()]); };
     addEventListener('input', keep, true);
     return () => removeEventListener('input', keep, true);
   }, [loading]); // eslint-disable-line react-hooks/exhaustive-deps

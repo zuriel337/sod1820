@@ -89,6 +89,9 @@ describe('every way the recognition of an account can end', { concurrency: 3 }, 
 
   for (const [name, act] of [
     ['leaves', async ({ other }) => { await siteAction(other.page, 'account.leave').click(); await other.page.locator('[data-auth-state="guest"]').waitFor({ timeout: 30000 }); }],
+    ['leaves, and the storage of this tab shows it late,', async ({ other }) => {
+      await other.page.evaluate(() => { const key = Object.keys(localStorage).find(name => /auth-token$/.test(name)); new BroadcastChannel(key).postMessage({ event: 'SIGNED_OUT', session: null }); return new Promise(done => setTimeout(() => { localStorage.removeItem(key); done(); }, 1500)); });
+    }],
     ['is replaced by another', async ({ other, fixture }) => {
       // As the client tells its other tabs about a sign-in.
       const answer = await fixture.auth.handle(new Request('https://linswmnnkjxvweumprav.supabase.co/auth/v1/token?grant_type=password', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: SECOND, password: PASSWORD }) }));
@@ -99,6 +102,7 @@ describe('every way the recognition of an account can end', { concurrency: 3 }, 
     await act({ ...state, fixture: tool.fixture });
     await page.waitForTimeout(2500);
     await nowhere(tool, 'after the change', { empty: true });
+    assert.doesNotMatch(await tool.kept(), new RegExp(BEFORE), 'and so is the form it kept here before');
     identity.end('ok');   // the late answer about the first account arrives now
     await page.waitForTimeout(1500);
     await nowhere(tool, 'after the late answer', { empty: true });

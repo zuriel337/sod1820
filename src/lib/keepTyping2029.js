@@ -21,10 +21,10 @@ const NAMES = ["type", "name", "aria-label", "placeholder", "role", "class"];
 const PRIVATE = /^(password|hidden|file|checkbox|radio)$/;
 const WAIT = 8000;
 
-// `typed`: [field, stored session] for each keystroke of the wait, emptied here. `account`: the confirmed account's id, undefined for none.
-export function restoreTyping(typed, account, doc = document) {
+// `typed`: [field, stored session] for each keystroke of the wait, emptied here. `user`: the confirmed account, or none.
+export function restoreTyping(typed, user, doc = document) {
   const [from] = typed.at(-1) || [], [owner, ...others] = new Set(typed.map(([, session]) => accountOf(session)));
-  const path = doc.defaultView.location.pathname, typedAt = typed.path || path, mine = () => storedAccount() === owner && typedAt === path;
+  const account = user?.id, path = doc.defaultView.location.pathname, typedAt = typed.path || path, mine = () => storedAccount() === owner && typedAt === path;
   typed.path = "";
   if (from && !others.length && !account && owner && mine() && !from.isConnected) {
     // Nobody is confirmed yet: keep them for that account, unless something newer is typed here first.

@@ -24,7 +24,7 @@ function after(sessions, account, now, p = page()) {
   const old = p.field(); old.value = "שיר";
   const typed = sessions.map(held => [old, held]);
   globalThis.__stored = now; p.fresh();
-  restoreTyping(typed, account, p.doc)();
+  restoreTyping(typed, account && { id: account }, p.doc)();
   return { value: p.field().value, typed, p };
 }
 
@@ -44,22 +44,22 @@ test("no other ending gives them back", () => {
 });
 test("words of an account that was not confirmed wait for it on the same page, and for nobody else", () => {
   let held = after([A], undefined, A);
-  restoreTyping(held.typed, "a", held.p.doc)();
+  restoreTyping(held.typed, { id: "a" }, held.p.doc)();
   assert.equal(held.p.field().value, "שיר", "the same account, confirmed later");
   held = after([A], undefined, A); globalThis.__stored = B;
-  restoreTyping(held.typed, "b", held.p.doc)();
+  restoreTyping(held.typed, { id: "b" }, held.p.doc)();
   assert.equal(held.p.field().value, ""); assert.equal(held.typed.length, 0, "and they are forgotten");
   held = after([A], undefined, A); held.p.field().dispatchEvent(new held.p.dom.window.Event("input", { bubbles: true }));
-  restoreTyping(held.typed, "a", held.p.doc)();
+  restoreTyping(held.typed, { id: "a" }, held.p.doc)();
   assert.equal(held.p.field().value, "", "something newer was typed");
   held = after([A], undefined, A); held.p.dom.window.history.pushState(null, "", "/gematria");
-  restoreTyping(held.typed, "a", held.p.doc)();
+  restoreTyping(held.typed, { id: "a" }, held.p.doc)();
   assert.equal(held.p.field().value, "", "another page");
   // A second check is waiting: what is typed meanwhile is new, and only the older words are forgotten. What was kept on one page says nothing about the next.
   held = after([A], undefined, A); const later = held.p.field(); later.value = "חדש"; held.typed.push([later, A]);
   later.dispatchEvent(new held.p.dom.window.Event("input", { bubbles: true }));
   assert.equal(held.typed.length, 1);
   held.p.dom.window.history.pushState(null, "", "/gematria"); held.p.fresh();
-  restoreTyping(held.typed, "a", held.p.doc)();
+  restoreTyping(held.typed, { id: "a" }, held.p.doc)();
   assert.equal(held.p.field().value, "חדש");
 });

@@ -382,18 +382,23 @@ export default function CommunityCalculator2029Page() {
   const arrival = useMemo(() => communityCalculatorArrival(location, window.history.state, { getItem: key => window.sessionStorage.getItem(key) }, owner), [location.key, location.search, owner]); // eslint-disable-line react-hooks/exhaustive-deps
   // A session that is replaced while its account is still being recognised leaves the page mounted: it starts again, empty, for the next one.
   const [turn, setTurn] = useState(0);
+  // The message about a change in another tab can arrive before this tab's storage shows it: the page looks again when it does.
+  const [, setStored] = useState(storedAccount);
   useEffect(() => {
+    const look = () => setStored(storedAccount());
+    look();
+    window.addEventListener("storage", look);
     let holder = storedAccount();
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       const id = session?.user?.id;
       if (holder && holder !== id) setTurn(n => n + 1);
       holder = id;
     });
-    return () => data.subscription.unsubscribe();
+    return () => { window.removeEventListener("storage", look); data.subscription.unsubscribe(); };
   }, []);
   const actionsLocked = ["calculator.assist", "calculator.save"].some(id => !actionAccess2029(id, auth).allowed);
   return <Sod2029Shell surface="community" symbol={<NavigationIcon2029 name="letters" />} title="מחשבון הקהילה" introVariant="none">
-    <Fragment key={turn}><CommunityCalculatorPage key={location.key} initialState={arrival.state} passive actionsLocked={actionsLocked} initialShowAll
+    <Fragment key={`${turn} ${owner}`}><CommunityCalculatorPage key={location.key} initialState={arrival.state} passive actionsLocked={actionsLocked} initialShowAll
       renderCalculator={model => <CalculatorExperience model={model} arrival={arrival} location={location} />}
       renderBabyTool={model => <BabyNames model={model} />} /></Fragment>
   </Sod2029Shell>;

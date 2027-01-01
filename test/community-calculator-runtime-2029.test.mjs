@@ -62,7 +62,7 @@ function fixture(search) {
   const value = { location: { pathname: "/community/calculator", search: browserSearch, hash: "#result", key: "arrival" }, effects: [], activity: [], reads: [], pulseReads: [], contexts: [], replacements: [], seo: [] };
   globalThis.__communityCalc = value;
   const kept = new Map();
-  globalThis.window = { location: { origin: "https://preview.example" }, sessionStorage: { getItem: k => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) },
+  globalThis.window = { addEventListener() {}, removeEventListener() {}, location: { origin: "https://preview.example" }, sessionStorage: { getItem: k => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) },
     history: { state: { key: "arrival" }, replaceState(state, _title, url) { this.state = state; value.replacements.push(url); } } };
   return value;
 }

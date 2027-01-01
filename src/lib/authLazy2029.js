@@ -37,7 +37,7 @@ export class AuthClient {
     return null;
   }
   // The stored session as it is now, before anything confirms it: a hint about whose words are on the screen, never authorization.
-  stored() { return (this.options.storage || localStorage).getItem(this.options.storageKey); }
+  stored() { return this.options.storage?.getItem(this.options.storageKey); }
   materialize() {
     if (!this.pending) this.pending = importer().then(({ AuthClient: Real }) => {
       const client = new Real(this.options);

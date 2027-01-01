@@ -92,7 +92,7 @@ export default defineConfig({
             name: 'homePublicWords2029', test: /\/src\/(?:lib\/home(?:PublicWords|Search)2029\.js|components\/experience2029\/HomeSearch2029\.jsx)$/, includeDependenciesRecursively: false,
           }, {
             // Rules of a few lines each, read by many rooms: one small file instead of one request per rule.
-            name: 'publicPostRules2029', test: /\/(?:barShare2029|publicPostBoundary|postCategoryIdentity|gallerySourceHref2029|privacyHold)\.js$/, includeDependenciesRecursively: false,
+            name: 'publicPostRules2029', test: /\/(?:barShare2029|publicPostBoundary|postCategoryIdentity|gallerySourceHref2029|privacyHold|keepTyping2029)\.js$/, includeDependenciesRecursively: false,
           }],
         },
       },
