@@ -99,7 +99,7 @@ test('the client page uses the same wording, shows the explanation and the quest
   assert.match(page, /<h1>\{COMMUNITY_CALCULATOR_SEO\.heading\}<\/h1>/, 'the heading is the searched phrase');
   assert.match(page, /COMMUNITY_CALCULATOR_FAQ\.map\(\(\{ q, a \}\)/, 'the visible questions come from the same list as the structured data');
   assert.match(page, /COMMUNITY_CALCULATOR_EXPLAINER\.paragraphs\.map/);
-  assert.match(page, /\.search === ""\s*&&\s*<script type="application\/ld\+json"/, 'structured data only on the bare address');
+  assert.match(page, /\{!arrival\.fromLink && <script type="application\/ld\+json"/, 'structured data only when the arriving address was bare');
   assert.match(page, /JSON\.stringify\(communityCalculatorJsonLd\(\)\)\.replace\(\/<\/g, "\\\\u003c"\)/, 'the markup character is escaped');
   assert.match(page, /initialShowAll/, 'every method is open from the start (the classic grid)');
   const legacy = await read('src/pages/CommunityCalculatorPage.jsx');

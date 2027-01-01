@@ -91,20 +91,15 @@ export function AuthProvider({ children }) {
     return () => { alive = false; sessionRequest++; profileRequest.current++; sub.subscription.unsubscribe(); };
   }, [loadProfile]);
 
-  // The page is rebuilt when the first account of this load becomes known; the words typed before that return to their field (keepTyping2029.js).
-  const typed = useRef(null);
+  // The page is rebuilt when the account becomes known; the words typed before that return to their field, and only to the account that was
+  // stored on the device at every keystroke (keepTyping2029.js decides).
+  const [typed] = useState([]);
   useEffect(() => {
-    if (typed.current === false) return;
-    if (!loading) {
-      const field = typed.current;
-      typed.current = false;
-      if (field) import('./keepTyping2029.js').then(m => m.restoreTyping(field)).catch(() => {});
-      return;
-    }
-    const keep = event => { typed.current = event.target; };
+    if (!loading) return void (typed[0] && import('./keepTyping2029.js').then(m => m.restoreTyping(typed, user)).catch(() => {}));
+    const keep = event => { typed.push([event.target, supabase.auth.stored()]); };
     addEventListener('input', keep, true);
     return () => removeEventListener('input', keep, true);
-  }, [loading]);
+  }, [loading]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // תיעוד "ביקור" יומי למשתמש מחובר (פעם ביום לכל דפדפן) — לזיהוי מבקר חוזר
   useEffect(() => {
