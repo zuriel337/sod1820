@@ -9,7 +9,9 @@ name: 2029 Route SEO Decision Gate
 # and run here unchanged; the existing Observability/SEO Build Gate keeps its own semantics (not edited by this file).
 # The behaviour step asks the real production document handler what it answers for every route (one explicit decision per
 # route, three synthetic data conditions) and needs the dormant public-reading build receipt, hence npm ci + the builder.
-# No network, no browser, no secrets, nothing is deployed.
+# No network, no secrets, nothing is deployed. The same built artifact is then opened in one real browser for one more question
+# (ZURIEL 29.12.2026, a permanent check against a slowdown in future releases): what the document of every address puts on a phone's first screen.
+# It is asked here because this required job already has the artifact and minutes to spare; the browser jobs are near their limit.
 
 on:
   pull_request:
@@ -27,7 +29,7 @@ concurrency:
 jobs:
   route-seo-decision-2029:
     name: route-seo-decision-2029
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # like the other browser jobs: the pinned Playwright 1.55.0 has no browser for ubuntu-latest (26.04)
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -51,6 +53,14 @@ jobs:
         run: node scripts/test-2029-server-seo-ai-parity.mjs
       - name: Route legitimacy 2029 (existing acceptance, unchanged)
         run: node scripts/test-route-legitimacy-2029.mjs
+      - name: Install the pinned browser (system packages only if it cannot start)
+        run: |
+          npm install --no-save --no-audit --no-fund @playwright/test@1.55.0
+          npx playwright install chromium
+          node -e "require('@playwright/test').chromium.launch().then((b) => b.close())" || { sudo apt-get update; npx playwright install-deps chromium; }
+      # The order of the first screen, not a stopwatch. It is not among the checks that a presentation-only change skips: a picture in a page component is exactly what can come late.
+      - name: The largest thing on a phone's first screen stands there before the application's code, in every room and in two lights (foundation 16)
+        run: node --test test/first-picture-337.browser.mjs
       # Derived files (ZURIEL 1.12.2026): on failure only, regenerate the offline derived files on this merge tree and keep them as
       # evidence with the one fix command. Nothing is committed or pushed; the job keeps contents: read. A green run skips both steps.
       - name: Derived files on this merge tree (on failure only; evidence, nothing committed)
