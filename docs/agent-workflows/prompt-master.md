@@ -40,12 +40,22 @@ A workflow aid, not a new contract, authority, queue, or permission. Updated 5.1
    6. **איפה.** בתשתיות הקיימות ובמסגרת ההרשאות הקיימות: ארכיון השימור הפרטי הקיים והיומן. אין מאגר מתחרה. חומר פרטי אינו נכנס למאגר הציבורי, לתיאור PR או ליומן ציבורי.
    7. **שני שלבים נפרדים.** שימור פנימי אינו עריכה, קנון או פרסום. מה יוצג לציבור ואיך יוחלט ויאושר בנפרד; אין פרסום אוטומטי.
 
+14. **למידה מצטברת לפי שיטות (החלטת ZURIEL, 1.1.2027).** חובה לכל סוכן, וגם כשמדלגים על המיומנות.
+
+   1. **גילוי נרשם גם לפי שיטה.** מלבד הנושא והמספר, כל גילוי חדש מציין את כל השיטות המעורבות בו: לכל צד הביטוי, מפתח השיטה וגרסתה מהמרשם, הערך, ומה אומת ובמה.
+   2. **הפניה, לא העתק.** הגילוי נשמר פעם אחת. תיק השיטה מורכב מהפניות אליו. שוויון בין רגיל למסתתר מופיע בתיקי שתי השיטות וביחס ביניהן; כך גם משולש, מילוי, אלב״ם, אתב״ש וכל שיטה קנונית. כל וריאנט הוא שיטה בפני עצמה.
+   3. **חוכמת השיטה:** הגדרה, חשבונות, הוכחות מתמטיות, דוגמאות רוחניות, מקורות, קרדיטים, חריגים, שאלות והיסטוריית הלמידה. הוכחה מתמטית, דוגמה ופרשנות מסומנות בנפרד. חריג ותוצאה שלילית נשמרים כמו הצלחה.
+   4. **המשמעויות הקיימות של צוריאל נשמרות בנוסחן**, לדוגמה אלב״ם: ״השלמה · בן־הזוג״. הצעה למשמעות חדשה או מורחבת היא מועמדת בלבד עד אישור אנושי, ואינה דורסת. רמת הנראות של כל הערה נשמרת.
+   5. **בלי ניפוח.** שיטות תלויות או מורכבות אינן אישוש בלתי תלוי. כשגילוי נמצא בסריקה, נרשם כמה שיטות ומונחים נבדקו.
+   6. **בעלים קיימים בלבד:** מרשם השיטות (`gematria_methods`), ‏`method_semantics`, ‏`research_objects`, ראיות היחסים והעץ האחד, ו״חוכמת השיטות״ של דעת כתצוגה. אין מאגר, מנוע או מרשם נוסף, ואין שיטה חדשה בלי שער אדם (`canonical_methods_registry_law`, ‏`method_lifecycle`).
+
 ## Pilot checks
 - "Fix the homepage speed" → bounded owner/scope, evidence and performance gate; no deployment.
 - "Continue from handoff ID X" → retrieve exact authorized record; verify current state; no invented ACK.
 - "Change a title" → skip skill unless requested; no broad context scan.
 - "Claude and Codex both change the same component" → identify overlap and report, no duplicate write.
 - "Is this spiritual reading meaningful?" → consider it without requiring statistical significance; check every calculation and source exactly; label interpretation as interpretation; a failed prediction stays failed.
+- A new equality across two methods → one finding referenced from both method dossiers and their relation; existing meanings unchanged; nothing canonized.
 - "שמור" → the full original output plus everything behind it, privately, read back and compared; gaps named; nothing published.
 - "Publish now" → preserve exact approval gates; no implied release authorization.
 - "A long review can be split" → READ_ONLY specialists on non-overlapping checks, results reconciled by the one primary; no second writer, no extra release manager.
