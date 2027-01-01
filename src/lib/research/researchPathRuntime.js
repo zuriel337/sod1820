@@ -106,6 +106,8 @@ export function continueResearchPathContext(context, options = {}) {
   if (changed && pending.length >= 99) return { ok: false, error: "save_required" };
   if (changed) {
     step.step_index = (current.journey?.lastSavedStep?.step_index ?? -1) + pending.length + 1;
+    // The reader went back to an earlier station and goes on from there: the new one stands at the end and says where it left from.
+    if (current.journey?.position < step.step_index - 1 && current.journey.position != null) step.transition ??= `branch:${current.journey.position}`;
     pending.push(step);
   }
   const patch = buildJourney2029ContextPatch({
@@ -118,7 +120,7 @@ export function continueResearchPathContext(context, options = {}) {
       kind: "research_path",
       id: isResearchPathId(current.journey?.id) ? current.journey.id : null,
       root: current.journey?.root || pending[0]?.context.subject || current.subject,
-      position: !active ? pending.length - 1 : Math.max(0, (current.journey?.position ?? -1) + (changed ? 1 : 0)),
+      position: changed ? step.step_index : Math.max(0, current.journey?.position ?? pending.length - 1),
       pendingSteps: pending,
     },
   });
