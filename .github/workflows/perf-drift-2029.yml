@@ -127,7 +127,8 @@ jobs:
         run: |
           npx --no-install vite build --outDir "$RUNNER_TEMP/vite-dist"
           node scripts/build-public-reading-production.mjs
-          cp public-reading-deploy/.generated/2029.html public-reading-deploy/dist/2029.html
+          cp -r public-reading-deploy/dist "$RUNNER_TEMP/public-dist"
+          cp public-reading-deploy/.generated/2029.html "$RUNNER_TEMP/public-dist/2029.html"
       - name: Calibrate on the weekly build and on the public build
         env:
           CALIBRATION: ${{ github.event.inputs.calibration }}
@@ -137,7 +138,7 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/speed-runtime/node_modules"
           status=0
           node scripts/speed-tolerance-calibration-2029.mjs "$RUNNER_TEMP/vite-dist" "$RUNNER_TEMP/calibration/weekly" || status=1
-          node scripts/speed-tolerance-calibration-2029.mjs public-reading-deploy/dist "$RUNNER_TEMP/calibration/public" || status=1
+          node scripts/speed-tolerance-calibration-2029.mjs "$RUNNER_TEMP/public-dist" "$RUNNER_TEMP/calibration/public" || status=1
           exit $status
       - uses: actions/upload-artifact@v4
         if: always()
