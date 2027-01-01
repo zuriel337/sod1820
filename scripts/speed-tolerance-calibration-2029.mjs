@@ -1,6 +1,7 @@
 // Proof that the weekly timing tolerance filters noise and still sees a real slowdown. One build is compared with itself, and then with
 // itself slowed on purpose, through the same browser comparison the weekly run uses. Synthetic data, local server, no budget is read or changed.
 //   node scripts/speed-tolerance-calibration-2029.mjs <dist with 2029.html> <out dir>
+// CALIBRATION=near runs slowdowns just above the tolerance instead: one sized for the phone timings, one for the desktop timings.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
@@ -8,8 +9,16 @@ import { resolve } from "node:path";
 import { compareSamples, WEEKLY_TIME_TOLERANCE } from "./test-2029-shell-budget.mjs";
 
 const dist = resolve(process.argv[2]), out = resolve(process.argv[3]);
-const SLOW = { coldMs: 800, returnMs: 40 };
-const cases = { same: {}, slowed: { SPEED_SLOW_COLD_MS: String(SLOW.coldMs), SPEED_SLOW_RETURN_MS: String(SLOW.returnMs) } };
+const NEAR = process.env.CALIBRATION === "near";
+// `widths` is where the slowdown is meant to be above the tolerance, so where it must be confirmed.
+const SLOW = NEAR
+  ? { near390: { coldMs: 420, returnMs: 30, widths: [390] }, near1440: { coldMs: 45, returnMs: 30, widths: [1440] } }
+  : { slowed: { coldMs: 800, returnMs: 40, widths: [390, 1440] } };
+const cases = { ...(NEAR ? {} : { same: {} }), ...Object.fromEntries(Object.entries(SLOW).map(([name, s]) =>
+  [name, { SPEED_SLOW_COLD_MS: String(s.coldMs), SPEED_SLOW_RETURN_MS: String(s.returnMs) }])) };
+// The measured primary time per round against what the tolerance allows for it, so the log shows how close a case was.
+const margins = medians => medians.map(m => { const [before, after] = m.primary_ms;
+  return (after - before) + "/" + Math.round(Math.max(WEEKLY_TIME_TOLERANCE.floorMs, WEEKLY_TIME_TOLERANCE.ratio * before)); }).join(" ");
 const times = list => list.filter(key => key.includes("_ms"));
 const report = { tolerance: WEEKLY_TIME_TOLERANCE, slowdown: SLOW, cases: {} };
 mkdirSync(out, { recursive: true });
@@ -39,11 +48,16 @@ for (const [name, slow] of Object.entries(cases)) {
   report.cases[name] = { exit: run.status, groups };
   // Say in the log why the comparison itself failed, so no one needs the uploaded files to know.
   if (run.status) console.log(name, "run failed:", (run.stdout + run.stderr).split("\n").filter(line => /confirmed regression|layout shift|Error|did not|missing/.test(line)).slice(0, 12).join(" | "));
-  for (const [key, g] of Object.entries(groups)) console.log(name, key, "medians", JSON.stringify(g.medians), "exact", g.exactPerRound.map(x => x.length).join("/"), "confirmed", g.confirmed.join(",") || "none");
+  for (const [key, g] of Object.entries(groups)) console.log(name, key, "medians", JSON.stringify(g.medians), "exact", g.exactPerRound.map(x => x.length).join("/"), "added/allowed ms", margins(g.medians), "confirmed", g.confirmed.join(",") || "none");
 }
 writeFileSync(resolve(out, "calibration.json"), JSON.stringify(report, null, 2));
-for (const [key, g] of Object.entries(report.cases.same.groups)) assert.deepEqual(g.confirmed, [], "identical build flagged: " + key);
-for (const [key, g] of Object.entries(report.cases.slowed.groups)) assert.ok(g.confirmed.includes("primary_ms.median"), "slowdown missed: " + key);
-assert.equal(report.cases.same.exit, 0, "the comparison run itself failed on an identical build (see same.log)");
-assert.notEqual(report.cases.slowed.exit, 0, "the comparison run passed a slowed build");
+if (!NEAR) {
+  for (const [key, g] of Object.entries(report.cases.same.groups)) assert.deepEqual(g.confirmed, [], "identical build flagged: " + key);
+  assert.equal(report.cases.same.exit, 0, "the comparison run itself failed on an identical build (see same.log)");
+}
+for (const [name, { widths }] of Object.entries(SLOW)) {
+  for (const width of widths) for (const phase of ["cold", "return"])
+    assert.ok(report.cases[name].groups[width + " " + phase]?.confirmed.includes("primary_ms.median"), "slowdown missed: " + name + " " + width + " " + phase);
+  assert.notEqual(report.cases[name].exit, 0, "the comparison run passed a slowed build: " + name);
+}
 console.log("calibration: PASS");

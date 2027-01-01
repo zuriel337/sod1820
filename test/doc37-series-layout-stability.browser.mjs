@@ -14,6 +14,7 @@ const bundle = await build({ stdin: { contents: `
   import React, {useState,useEffect} from 'react';
   import {createRoot} from 'react-dom/client';
   import {CONTENT_SERIES_2029} from './src/lib/research/contentSeries2029Identity.js';
+  import WaitingLine from './src/components/WaitingLine.jsx';
   const fetchContentSeriesCatalog2029 = options => new Promise((resolve,reject) => {
     window.finishSeries = () => resolve({series: CONTENT_SERIES_2029.map(spec => ({...spec,items:[{imageUrl:'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/%3E'}]}))});
     window.failSeries = () => reject(Error('controlled failure'));
