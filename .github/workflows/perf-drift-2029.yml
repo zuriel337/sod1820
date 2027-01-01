@@ -12,6 +12,9 @@ on:
       days:
         description: 'How many days back to take the base from'
         default: '7'
+      calibration:
+        description: 'true: prove the timing tolerance instead of comparing (one build against itself, then slowed on purpose). near: slowdowns just above it'
+        default: 'false'
 
 permissions:
   contents: read
@@ -19,6 +22,7 @@ permissions:
 jobs:
   drift:
     name: perf-drift-2029
+    if: github.event.inputs.calibration != 'true' && github.event.inputs.calibration != 'near'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -51,6 +55,8 @@ jobs:
           VITE_HOME_2029_ENABLED: 'true'
           VITE_PUBLIC_FOUNDATION_PREVIEW: 'true'
           VITE_ROYAL_FOUNDATION_PREVIEW: 'true'
+          # The larger of 5% and 20ms on timings, in this weekly run only (ZURIEL 1.1.2027). Budgets and byte rules are unchanged.
+          SPEED_TIME_TOLERANCE: weekly
         run: |
           export BEFORE_DIST="$RUNNER_TEMP/speed-before" AFTER_DIST="$RUNNER_TEMP/speed-after" OUT="$RUNNER_TEMP/speed-results"
           (cd .speed-base && npx --no-install vite build --outDir "$BEFORE_DIST")
@@ -69,6 +75,7 @@ jobs:
   # file: the scanned source of Sefer Yetzirah, whose real pages two of them open. Each checks its fingerprint; without it they skip, and the run says so.
   browser-weekly:
     name: browser-weekly-2029
+    if: github.event.inputs.calibration != 'true' && github.event.inputs.calibration != 'near'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -96,3 +103,48 @@ jobs:
         run: |
           curl -sSfL --retry 2 --max-time 300 -o "$SEFER_YETZIRAH_SOURCE_PDF" "$(node -p "require('./public/book-data/sefer-yetzirah.structures.json').source_pdf_url")" || echo "the source file was not read"
           node test/helpers/browserRuns337.mjs
+
+  # Manual only: the proof for the timing tolerance, on this runner, for both builds. It changes nothing and gates no pull request.
+  calibration:
+    name: speed-tolerance-calibration
+    if: github.event.inputs.calibration == 'true' || github.event.inputs.calibration == 'near'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Build both sites
+        env:
+          VITE_HOME_2029_ENABLED: 'true'
+          VITE_PUBLIC_FOUNDATION_PREVIEW: 'true'
+          VITE_ROYAL_FOUNDATION_PREVIEW: 'true'
+        run: |
+          npx --no-install vite build --outDir "$RUNNER_TEMP/vite-dist"
+          node scripts/build-public-reading-production.mjs
+          cp -r public-reading-deploy/dist "$RUNNER_TEMP/public-dist"
+          cp public-reading-deploy/.generated/2029.html "$RUNNER_TEMP/public-dist/2029.html"
+      - name: Calibrate on the weekly build and on the public build
+        env:
+          CALIBRATION: ${{ github.event.inputs.calibration }}
+        run: |
+          npm install --prefix "$RUNNER_TEMP/speed-runtime" --no-audit --no-fund playwright@1.55.0
+          "$RUNNER_TEMP/speed-runtime/node_modules/.bin/playwright" install chromium
+          export NODE_PATH="$RUNNER_TEMP/speed-runtime/node_modules"
+          status=0
+          node scripts/speed-tolerance-calibration-2029.mjs "$RUNNER_TEMP/vite-dist" "$RUNNER_TEMP/calibration/weekly" || status=1
+          node scripts/speed-tolerance-calibration-2029.mjs "$RUNNER_TEMP/public-dist" "$RUNNER_TEMP/calibration/public" || status=1
+          exit $status
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: speed-tolerance-calibration
+          path: |
+            ${{ runner.temp }}/calibration/**/*.json
+            ${{ runner.temp }}/calibration/**/*.log
+          if-no-files-found: warn
