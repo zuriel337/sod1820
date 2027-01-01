@@ -62,22 +62,13 @@ async function rest(path: string): Promise<any> {
   try { const r = await fetch(`${SB_URL}/rest/v1/${path}`, { headers: H }); return r.ok ? await r.json() : null; } catch { return null; }
 }
 
-async function uidFromToken(auth: string): Promise<string> {
-  const tok = (auth || "").replace(/^Bearer\s+/i, "").trim();
-  if (!tok || tok === SB_ANON || tok === SB_SVC) return "";
-  try {
-    const r = await fetch(`${SB_URL}/auth/v1/user`, { headers: { apikey: SB_ANON, Authorization: `Bearer ${tok}` } });
-    if (!r.ok) return "";
-    const u = await r.json();
-    return (u && typeof u.id === "string") ? u.id : "";
-  } catch { return ""; }
-}
-
-async function loadThreadFull(uid: string, limit = 40): Promise<{ history: { role: string; text: string }[]; snapshot: unknown }> {
+// null = the read failed. An empty thread is { history: [] }.
+async function loadThreadFull(uid: string, limit = 40): Promise<{ history: { role: string; text: string }[]; snapshot: unknown } | null> {
   if (!uid) return { history: [], snapshot: null };
   const rows = await rest(`agent_user_memory?user_ref=eq.${encodeURIComponent(uid)}&channel=eq.site&agent=eq.raziel&memory_type=eq.conversation&source=eq.site&select=content,data,created_at&order=created_at.desc,id.desc&limit=${limit}`);
+  if (!Array.isArray(rows)) return null;
   const history: { role: string; text: string }[] = []; let snapshot: unknown = null;
-  if (Array.isArray(rows)) for (const r of [...rows].reverse()) {
+  for (const r of [...rows].reverse()) {
     if (r.content) history.push({ role: "user", text: r.content });
     const reply = r?.data?.reply; if (reply) history.push({ role: "assistant", text: humanize(String(reply)) || String(reply) });
     if (r?.data?.context_snapshot) snapshot = r.data.context_snapshot;
@@ -218,7 +209,7 @@ Deno.serve(async (req: Request) => {
     const body = await req.json().catch(() => ({}));
     // Verified JWT + public.users.role, before any operation, memory read, context load or provider spend; fails closed.
     const caller = await mg.resolveCaller(req, body);
-    if (caller.tier !== REQUIRED_ACCESS) {
+    if (caller.tier !== REQUIRED_ACCESS || !caller.userRef) {
       const error = caller.verified ? "admin_only" : "authentication_required";
       return json({ ok: false, answer: null, error }, caller.verified ? 403 : 401);
     }
@@ -228,17 +219,17 @@ Deno.serve(async (req: Request) => {
       return json(result, result.ok ? 200 : result.status || 503);
     }
     if (!ANTHROPIC_KEY) return json({ answer: null, error: "not_configured" });
-    const uid = await uidFromToken(req.headers.get("Authorization") || "");
+    const uid = caller.userRef;
 
-    if (body?.op === "history") { const t = await loadThreadFull(uid); return json({ history: t.history, snapshot: t.snapshot, uid_present: !!uid }); }
+    if (body?.op === "history") { const t = await loadThreadFull(uid); if (!t) return json({ ok: false, error: "history_unavailable" }, 503); return json({ history: t.history, snapshot: t.snapshot, uid_present: !!uid }); }
 
     const values: number[] = (Array.isArray(body?.values) ? body.values : [body?.value])
       .map((x: unknown) => parseInt(String(x), 10)).filter((x: number) => Number.isFinite(x)).slice(0, 3);
     const message = String(body?.message || "").slice(0, 2000);
     if (!values.length && !message) return json({ answer: null, error: "no_value" });
 
-    // G3 D2 — canonical gate BEFORE any context load / provider spend; fails closed. Public contract preserved:
-    // admin entitlement is enforced here as well; metering reuses ai_quota (ai-analyze guide anti-loop numbers).
+    // G3 D2 — canonical gate BEFORE any context load / provider spend; fails closed.
+    // Admin entitlement is enforced here as well; metering reuses ai_quota (ai-analyze guide anti-loop numbers).
     const trace = await mg.beginTrace({
       capability: CAPABILITY, surface: "raziel-room", ownerRef: OWNER_REF,
       identityClass: caller.tier, rootName: "number-researcher",
@@ -260,6 +251,13 @@ Deno.serve(async (req: Request) => {
         await mg.finishTrace(trace, [401, 403, 404].includes(interviewPack.status) ? "access_filtered" : "failed_with_reason", "interview_unavailable");
         return json({ answer: null, error: interviewPack.error, degraded: true }, interviewPack.status);
       }
+    }
+
+    // Server memory: a failed read stops here, before any context load or provider spend.
+    const dbt = await loadThreadFull(uid, 12);
+    if (!dbt) {
+      await mg.finishTrace(trace, "failed_with_reason", "history_unavailable");
+      return json({ answer: null, error: "history_unavailable", degraded: true }, 503);
     }
 
     const [personaRaw, rctx, knowledge, brainRows] = await Promise.all([
@@ -287,7 +285,6 @@ Deno.serve(async (req: Request) => {
     const memBlock = fmtMemory(rctx);
     const knowBlock = fmtKnowledge(knowledge);
 
-    const dbt = await loadThreadFull(uid, 12);
     const clientHist: { role: string; text: string }[] = Array.isArray(body?.history) ? body.history.slice(-8) : [];
     const history = dbt.history.length ? dbt.history.slice(-8) : clientHist;
     const convo = history.map(h => `${h.role === "assistant" ? "רזיאל" : "צוריאל"}: ${h.text}`).join("\n");
