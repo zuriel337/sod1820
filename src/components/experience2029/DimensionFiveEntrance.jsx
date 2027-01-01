@@ -59,14 +59,16 @@ function Cards({ items, label, numbered = false }) {
     <Picture src={item.small} /><strong dir={side(item.title)}>{numbered ? `${index + 1} · ` : ""}{item.title}</strong>{item.author ? <small dir="auto">{item.author}</small> : null}</Link></li>)}</List>;
 }
 
+// What was read in this visit: a return stands on its first frame with the same videos and nothing below moves; the read that follows replaces them.
+const held = new WeakMap(), WAITING = { ready: false, items: [], failed: false };
 function useVideos(load) {
-  const [state, setState] = useState({ ready: false, items: [], failed: false });
+  const [state, setState] = useState(() => held.get(load) || WAITING);
   const [turn, again] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
-    setState({ ready: false, items: [], failed: false });
-    load({ signal: controller.signal }).then(items => { if (!controller.signal.aborted) setState({ ready: true, items, failed: false }); },
-      () => { if (!controller.signal.aborted) setState({ ready: true, items: [], failed: true }); });
+    setState(held.get(load) || WAITING);
+    load({ signal: controller.signal }).then(items => { if (controller.signal.aborted) return; const next = { ready: true, items, failed: false }; held.set(load, next); setState(next); },
+      () => { if (!controller.signal.aborted) setState(held.get(load) || { ready: true, items: [], failed: true }); });
     return () => controller.abort();
   }, [load, turn]);
   return { ...state, again: () => again(value => value + 1) };
