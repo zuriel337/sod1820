@@ -341,7 +341,7 @@ function ActiveResearchEnvironment() {
     <section className="sod29-section sod29-resume-panel">
       <div className="sod29-section-head">
         <div><div className="sod29-kicker">RESEARCH CONTEXT COMPILED</div><h2>{subject.label || subject.id}</h2><div className="sod29-muted">העוגן נשאר יציב; ה־Canvas והפעולות מתחלפים סביבו. בחירה בכלי אינה פתיחת אפליקציה חדשה.</div></div>
-        <div className="sod29-actions"><button className="sod29-action" aria-pressed={inResearch} disabled={actionsLocked || inResearch} onClick={addSubject}>{inResearch ? "במחקר" : "＋ הוסף למחקר"}</button><button className="sod29-action" disabled={actionsLocked || shell.razielLocked} onClick={openRazielFromServerGatedResult}>✦ רזיאל</button><button className="sod29-action primary" onClick={() => shell.returnExact()}><Arrow back /> {context?.returnTo?.label || "חזרה מדויקת"}</button></div>
+        <div className="sod29-actions">{inResearch ? <button className="sod29-action" aria-pressed="true" disabled>במחקר</button> : <button className="sod29-action" aria-pressed="false" disabled={actionsLocked} onClick={addSubject}>＋ הוסף למחקר</button>}<button className="sod29-action" disabled={actionsLocked || shell.razielLocked} onClick={openRazielFromServerGatedResult}>✦ רזיאל</button><button className="sod29-action primary" onClick={() => shell.returnExact()}><Arrow back /> {context?.returnTo?.label || "חזרה מדויקת"}</button></div>
         {adding.notice && <div className="sod29-muted" role="status" data-research-add={adding.phase}>{adding.notice}</div>}
       </div>
       <div className="sod29-spine" aria-label="Research Spine">

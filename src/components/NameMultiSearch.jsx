@@ -369,8 +369,10 @@ function AddNameToResearch({ title, value }) {
   const research = useResearch(), auth = useAuth();
   const adding = useResearchAdd2029({ research, entity: { id: "namemulti:" + title, type: "name", title, value }, owner: auth.user?.id });
   const inResearch = adding.inResearch && !adding.failed;
+  const look = { justifySelf:"start", cursor:"pointer", background:"#fff", border:`1px solid ${C.line}`, borderRadius:999, color:C.ink, fontFamily:F.h, fontSize:13, fontWeight:800, padding:"9px 16px", minHeight:44 };
   return <>
-    <button type="button" aria-pressed={inResearch} disabled={inResearch} onClick={adding.add} style={{ justifySelf:"start", cursor:"pointer", background:"#fff", border:`1px solid ${C.line}`, borderRadius:999, color:C.ink, fontFamily:F.h, fontSize:13, fontWeight:800, padding:"9px 16px", minHeight:44 }}>{inResearch ? "במחקר" : "➕ הוסף למחקר"}</button>
+    {inResearch ? <button type="button" aria-pressed="true" disabled style={look}>במחקר</button>
+      : <button type="button" aria-pressed="false" onClick={adding.add} style={look}>➕ הוסף למחקר</button>}
     {adding.notice && <small role="status" data-research-add={adding.phase} style={{ color:C.ink }}>{adding.notice}</small>}
   </>;
 }
