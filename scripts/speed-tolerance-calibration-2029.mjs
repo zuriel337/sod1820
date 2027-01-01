@@ -33,6 +33,8 @@ for (const [name, slow] of Object.entries(cases)) {
     groups[width + " " + phase] = { rounds: rounds.length, medians, exactPerRound: exact, weeklyPerRound: weekly, confirmed: confirmed(weekly) };
   }
   report.cases[name] = { exit: run.status, groups };
+  // Say in the log why the comparison itself failed, so no one needs the uploaded files to know.
+  if (run.status) console.log(name, "run failed:", (run.stdout + run.stderr).split("\n").filter(line => /confirmed regression|layout shift|Error|did not|missing/.test(line)).slice(0, 12).join(" | "));
   for (const [key, g] of Object.entries(groups)) console.log(name, key, "medians", JSON.stringify(g.medians), "exact", g.exactPerRound.map(x => x.length).join("/"), "confirmed", g.confirmed.join(",") || "none");
 }
 writeFileSync(resolve(out, "calibration.json"), JSON.stringify(report, null, 2));
