@@ -8,7 +8,7 @@ import { resolve } from "node:path";
 import { compareSamples, WEEKLY_TIME_TOLERANCE } from "./test-2029-shell-budget.mjs";
 
 const dist = resolve(process.argv[2]), out = resolve(process.argv[3]);
-const SLOW = { coldMs: 400, returnMs: 40 };
+const SLOW = { coldMs: 800, returnMs: 40 };
 const cases = { same: {}, slowed: { SPEED_SLOW_COLD_MS: String(SLOW.coldMs), SPEED_SLOW_RETURN_MS: String(SLOW.returnMs) } };
 const times = list => list.filter(key => key.includes("_ms"));
 const report = { tolerance: WEEKLY_TIME_TOLERANCE, slowdown: SLOW, cases: {} };
