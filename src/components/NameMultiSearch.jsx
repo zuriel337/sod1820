@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { getNameMulti, getAiAnalysis, logNameResearch, NAME_AI_DISCLOSURE } from "../lib/supabaseApi2029.js";
 import { aggregateFindings } from "../lib/nameNormalize.js";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
+import { useResearchAdd2029 } from "../lib/research/personalSaveIndicator.js";
+import { useAuth } from "../lib/AuthContext.jsx";
 import { shareOrCopy } from "../lib/share.js";
 import { SITE_BRAND, SITE_NAME } from "../lib/seo.js";
 import { enrichTanakhVerseResult } from "../lib/research/tanakhVerseResultAdapter.js";
@@ -362,11 +364,21 @@ function NameSuggest({ name, value, findings }) {
 
 const EXAMPLES = ["דני ממן", "אברהם", "יוסף בן יעקב", "מרים"];
 
+// "נוסף למחקר" is the server's word (foundation 14): the one shared receipt words it.
+function AddNameToResearch({ title, value }) {
+  const research = useResearch(), auth = useAuth();
+  const adding = useResearchAdd2029({ research, entity: { id: "namemulti:" + title, type: "name", title, value }, owner: auth.user?.id });
+  const inResearch = adding.inResearch && !adding.failed;
+  return <>
+    <button type="button" aria-pressed={inResearch} disabled={inResearch} onClick={adding.add} style={{ justifySelf:"start", cursor:"pointer", background:"#fff", border:`1px solid ${C.line}`, borderRadius:999, color:C.ink, fontFamily:F.h, fontSize:13, fontWeight:800, padding:"9px 16px", minHeight:44 }}>{inResearch ? "במחקר" : "➕ הוסף למחקר"}</button>
+    {adding.notice && <small role="status" data-research-add={adding.phase} style={{ color:C.ink }}>{adding.notice}</small>}
+  </>;
+}
+
 export default function NameMultiSearch({ name, onResolve, hideInput = false }) {
   const [nm, setNm] = useState(name || "");
   const [res, setRes] = useState(null);
   const [phase, setPhase] = useState("idle");     // idle|busy|done|err
-  const { addToResearch } = useResearch();
   const seededRef = useRef("");
   const autoRef = useRef(false);
 
@@ -597,7 +609,7 @@ export default function NameMultiSearch({ name, onResolve, hideInput = false }) 
         {/* 💡 הצעת שם מתאים לסיטואציה (קריאת-AI אחת) */}
         <NameSuggest name={comp?.full || nm} value={vals?.full} findings={normalized} />
 
-        <button onClick={()=>addToResearch?.({ id:"namemulti:"+(comp?.full||nm), type:"name", title:comp?.full||nm, value:vals?.full })} style={{ justifySelf:"start", cursor:"pointer", background:"#fff", border:`1px solid ${C.line}`, borderRadius:999, color:C.ink, fontFamily:F.h, fontSize:13, fontWeight:800, padding:"9px 16px", minHeight:44 }}>➕ הוסף למחקר</button>
+        <AddNameToResearch title={comp?.full||nm} value={vals?.full} />
       </>)}
 
       {/* 🔮 פופ-אפ סיכום-המחקר — «כל הדברים היפים» בכמה שורות, לשיתוף */}
