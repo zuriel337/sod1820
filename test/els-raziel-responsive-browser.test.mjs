@@ -29,7 +29,14 @@ test('global Raziel: three presets, 320/390/768/1440, mixed text, touch, keyboar
   try {
     for (const theme of ['light','parchment','dark']) for (const width of [320,390,768,1440]) {
       const context = await browser.newContext({ viewport:{width,height:900}, reducedMotion:'reduce' });
-      await context.addInitScript(t => localStorage.setItem('sod-theme', t), theme);
+      // Raziel is closed to the public: the viewer is a synthetic administrator and enters from the number page.
+      const id = '11111111-1111-4111-8111-111111111111';
+      const user = { id, aud:'authenticated', role:'authenticated', email:'test@example.invalid', app_metadata:{}, user_metadata:{}, created_at:'2026-01-01T00:00:00Z' };
+      const jwt = ['eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9', Buffer.from(JSON.stringify({ sub:id, exp:2200000000, role:'authenticated' })).toString('base64url'), 'c2ln'].join('.');
+      await context.addInitScript(({ t, user, jwt }) => {
+        localStorage.setItem('sod-theme', t);
+        localStorage.setItem('sb-linswmnnkjxvweumprav-auth-token', JSON.stringify({ access_token:jwt, refresh_token:'test-only', expires_at:2200000000, expires_in:3600, token_type:'bearer', user }));
+      }, { t:theme, user, jwt });
       const page = await context.newPage(); let ai = 0;
       page.on('pageerror', e => errors.push(e.message));
       await page.route('**/*', route => {
@@ -39,14 +46,17 @@ test('global Raziel: three presets, 320/390/768/1440, mixed text, touch, keyboar
         const headers = {'access-control-allow-origin':'*', 'access-control-allow-headers':'*'};
         if (req.method() === 'OPTIONS') return route.fulfill({status:204,headers});
         let body = [];
-        if (url.pathname.endsWith('/functions/v1/ai-analyze')) { ai++; body={analysis:answer,intelligence_level:'fast'}; }
+        if (url.pathname === '/auth/v1/user') body = user;
+        else if (url.pathname.endsWith('/rest/v1/users')) body = { id, display_name:'משתמש בדיקה', role:'admin' };
+        else if (url.pathname.endsWith('/functions/v1/ai-analyze')) { ai++; body={analysis:answer,intelligence_level:'fast'}; }
         else if (url.pathname.endsWith('/rest/v1/site_flags')) body=['lock_world','lock_heichal','lock_raziel_site','lock_books','lock_number'].map(key=>({key,enabled:false,mode:'all'}));
         else if (!['GET','HEAD'].includes(req.method())) body={};
         return route.fulfill({status:200,headers,contentType:'application/json',body:JSON.stringify(body)});
       });
-      await page.goto(origin + '/2029');
-      await page.locator('.sod29-command-island .sod29-raziel-orb').click();
-      const chat = page.locator(width >= 1000 ? '[data-raziel-companion-view="open"] [data-raziel-native-chat="true"]' : '.sod29-frame-panel [data-raziel-native-chat="true"]');
+      // The dock orb stays locked in the royal shell; the number page action is the entry.
+      await page.goto(origin + '/2029/number/26');
+      await page.getByRole('button', { name:'שאל את רזיאל', exact:true }).click();
+      const chat = page.locator('[data-raziel-native-chat="true"]:visible');
       await chat.waitFor(); assert.equal(ai,0,'opening the real Raziel window never calls AI');
       assert.equal(await page.locator('html').getAttribute('data-theme-2029'),theme);
       const input=chat.getByRole('textbox',{name:'שאלה לרזיאל',exact:true});

@@ -46,7 +46,8 @@ test('account save → ACK → fresh browser → restore; map explicit only; 320
           if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
           let body=[],status=200;
           if(url.pathname==='/auth/v1/user')body=user;
-          else if(url.pathname.endsWith('/users'))body={id,display_name:'משתמש בדיקה',role:'user'};
+          // Raziel is closed to the public: only an administrator's viewer may open it.
+          else if(url.pathname.endsWith('/users'))body={id,display_name:'משתמש בדיקה',role:'admin'};
           else if(url.pathname.endsWith('/site_flags'))body=['lock_world','lock_heichal','lock_raziel_site','lock_books','lock_number'].map(key=>({key,enabled:false,mode:'all'}));
           else if(url.pathname.endsWith('/research_state_snapshot_v1')){
             assert.equal(req.postDataJSON().p_expected_user_id,id);body=state(id);
@@ -68,9 +69,10 @@ test('account save → ACK → fresh browser → restore; map explicit only; 320
           }else if(!['GET','HEAD'].includes(req.method()))body={};
           return route.fulfill({status,headers,contentType:'application/json',body:JSON.stringify(body)});
         });
-        await page.goto(origin+'/2029');
-        await page.locator('.sod29-command-island .sod29-raziel-orb').click();
-        const chat=page.locator(width>=1000?'[data-raziel-companion-view="open"] [data-raziel-native-chat="true"]':'.sod29-frame-panel [data-raziel-native-chat="true"]');
+        // The dock orb stays locked in the royal shell; the number page action is the entry.
+        await page.goto(origin+'/2029/number/26');
+        await page.getByRole('button',{name:'שאל את רזיאל',exact:true}).click();
+        const chat=page.locator('[data-raziel-native-chat="true"]:visible');
         await chat.waitFor();
         return {context,page,chat};
       }
@@ -104,7 +106,7 @@ test('account save → ACK → fresh browser → restore; map explicit only; 320
       await chat.locator('[data-raziel-oneshot-offer="map:no_material"]').waitFor();assert.equal(ai,2,'saved text is not fabricated live Bundle');
       const geo=await chat.evaluate(el=>({pageOverflow:document.documentElement.scrollWidth>innerWidth,chatOverflow:el.scrollWidth>el.clientWidth+1,controls:[...el.querySelectorAll('button')].filter(n=>n.getClientRects().length).filter(n=>{const r=n.getBoundingClientRect();return r.width<43.5||r.height<43.5;}).map(n=>n.textContent)}));
       assert.deepEqual(geo,{pageOverflow:false,chatOverflow:false,controls:[]},`${width}/${theme}`);
-      if(width<1000)await page.keyboard.press('Escape');
+      await page.keyboard.press('Escape');
       await page.locator('.sod29-sidebar-workspace:visible, .sod29-header-workspace:visible').first().click();
       await page.locator('[data-workspace-card="raziel"]').click();
       const center=page.locator('[data-raziel-center="true"]');await center.waitFor();
