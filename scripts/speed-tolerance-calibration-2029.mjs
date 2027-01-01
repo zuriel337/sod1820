@@ -30,6 +30,10 @@ for (const [name, slow] of Object.entries(cases)) {
     const confirmed = list => list.length === 2 ? list[0].filter(key => list[1].includes(key)) : [];
     const medians = rounds.map(([b, a]) => Object.fromEntries(["primary_ms", "action_ms"].map(key => {
       const s = compareSamples(b, a).summary[key]; return [key, [Math.round(s.before.median), Math.round(s.after.median)]]; })));
+    // A byte reading that moves between two runs is measurement noise outside the timing tolerance. Print the raw bytes so its source is visible.
+    const byteKeys = rounds.map(([b, a]) => compareSamples(b, a).regressions.filter(key => key.includes("ytes")));
+    if (byteKeys.some(list => list.length)) console.log(name, width, phase, "bytes flagged", JSON.stringify(byteKeys), "per round [before, after] of [outbound, return, requests]",
+      JSON.stringify(rounds.map(pair => pair.map(g => g.map(r => [r.outboundBytes, r.bytesWindow, r.outboundRequests + r.requestCount])))));
     groups[width + " " + phase] = { rounds: rounds.length, medians, exactPerRound: exact, weeklyPerRound: weekly, confirmed: confirmed(weekly) };
   }
   report.cases[name] = { exit: run.status, groups };
