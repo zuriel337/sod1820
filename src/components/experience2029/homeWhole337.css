@@ -96,3 +96,7 @@ html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=
 /* The year window's one button, under the river; its place is held from the first paint, at every width. */
 .time337{min-height:64px;text-align:center}
 .time337>.timegate337{min-height:48px;padding:8px 22px;border:1px solid color-mix(in srgb,var(--s29-brand-gold) 70%,transparent);border-radius:999px;background:none;color:inherit;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+
+/* The open river starts below the first screen: the browser lays it out and fetches its picture when the reader comes near. Its height is held meanwhile. */
+#home-river-entry{content-visibility:auto;contain-intrinsic-block-size:auto 1394px}
+@media (min-width:1100px){#home-river-entry{contain-intrinsic-block-size:auto 1518px}}
