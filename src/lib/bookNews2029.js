@@ -2,18 +2,17 @@
 // A projection over what already owns them: the registered books and their real openings (bookRegistrations2029.js, productLifecycle2029.js) and the public
 // library of journeys. No Post is made for a book: the news is the book itself, at its own address.
 // A book that is not registered, not approved or not open is never told here, not even by its name. No store, no model, no tokens.
-import { BOOK_REGISTRATIONS, bookProductId } from "../data/bookRegistrations2029.js";
-import { BOOK_ACCEPTANCE } from "../data/bookAcceptance2029.js";
-import { getAllBookReaderManifests } from "../data/bookReader2029.js";
-import { projectProducts } from "./productLifecycle2029.js";
+// The Home reads the small list in bookNewsFacts2029.js, generated from the registrations, and not the reader's catalog and the shelf.
+import { BOOK_NEWS_FACTS } from "../data/bookNewsFacts2029.js";
+import { newsOf, opening } from "./productNews2029.js";
 import { publicCreditName } from "./publicIdentity.js";
 import { closedAreaFlag, releasedFlags } from "./closedAreas2029.js";
 
-const books = new Map(getAllBookReaderManifests().map(book => [book.slug, book]));
+const BOOK_ID = "product:book:";
 // A line such as "attributed to…" or "a volume of…" describes the book and is not a person to follow.
 // A name the public credit replaces is not offered either.
 const writerNamed = name => name && publicCreditName(name) === name ? name : null;
-const writerOf = book => /^(מיוחס|כרך|מקור|מחבר)/.test(book?.author || "") ? null : writerNamed(book?.author);
+const writerOf = author => /^(מיוחס|כרך|מקור|מחבר)/.test(author || "") ? null : writerNamed(author);
 
 // The follow engine knows these three forms by itself, so a book needs no topic, no list and no store of its own.
 const NAMED = [[/^number:([1-9]\d{0,5})$/, value => `המספר ${value}`], [/^cat:(\S.{0,119})$/, name => name], [/^author:(\S.{0,119})$/, name => name]];
@@ -21,7 +20,7 @@ const named = topic => { for (const [form, name] of NAMED) { const found = form.
 /** The knowledge around one book: [topic, name]. A reader follows knowledge that is renewed and not a page (ZURIEL 29.12.2026), so the book, its gates and its pages
     are no subject. What its registration names from the tree comes first (product.subjects: "number:1820"), then its author. */
 export function bookSubjects(slug, around = []) {
-  const book = books.get(slug), writer = writerOf(book); if (!book) return [];
+  const writer = writerOf(BOOK_NEWS_FACTS.authors[slug]);
   return [...new Map([...around.map(named), writer && [`author:${writer}`, writer]].filter(Boolean)).entries()];
 }
 
@@ -32,14 +31,15 @@ const model = ({ id, kind, title, at, href, line = null, cover = null, subjects 
 
 /** Approved books that opened, and gates that were opened in books that are open. `records` = the renewals of a book in its own acceptance record: { on, decision, text, href }.
     Nothing is told before its recorded opening: a lock that moved, or a day that has not come, is not one. Only a gate with a decision and a name is news. A correction or a small change of a book is never told. */
-export function bookNews(flags = null, { now = Date.now(), registrations = BOOK_REGISTRATIONS, records = BOOK_ACCEPTANCE } = {}) {
+export function bookNews(flags = null, { now = Date.now(), registrations = BOOK_NEWS_FACTS.registrations, records = BOOK_NEWS_FACTS.records } = {}) {
   if (closedAreaFlag("/books", flags)) return [];
-  const slugOf = new Map(registrations.map(item => [item.surfaceId, item.surfaceId.slice(bookProductId("").length)]));
+  const slugOf = new Map(registrations.map(item => [item.surfaceId, item.surfaceId.slice(BOOK_ID.length)]));
   const known = registrations.map(item => { const renewed = (item.product.renewed || records[slugOf.get(item.surfaceId)]?.renewed || []).filter(gate => gate.decision && gate.text); return renewed.length ? { ...item, product: { ...item.product, renewed } } : item; });
-  const products = projectProducts(known, { flags: releasedFlags(flags) }), today = israelDay(now);
-  const source = new Map(registrations.map(item => [item.surfaceId, item.product])), approved = new Set(products.open.filter(item => item.approved).map(item => item.id));
+  const rows = releasedFlags(flags), today = israelDay(now);
+  const open = known.map(({ surfaceId, product, availability }) => ({ ...opening({ product, availability }, rows), id: surfaceId, title: product.title, line: product.line, href: product.href || null, renewed: product.renewed || [] })).filter(item => item.open);
+  const source = new Map(registrations.map(item => [item.surfaceId, item.product])), approved = new Set(open.filter(item => item.approved).map(item => item.id));
   const recorded = news => news.kind === "renewed" || source.get(news.id).opened?.decision && source.get(news.id).opened.on === news.on;
-  return products.news.filter(news => approved.has(news.id) && recorded(news) && /^\d{4}-\d\d-\d\d$/.test(news.on || "") && news.on <= today).map(news => {
+  return newsOf(open).filter(news => approved.has(news.id) && recorded(news) && /^\d{4}-\d\d-\d\d$/.test(news.on || "") && news.on <= today).map(news => {
     const slug = slugOf.get(news.id), gate = news.kind === "renewed", at = dayEnd(news.on, now);
     return model({ id: gate ? `gate:${news.on}:${slug}:${news.href}|${news.text}` : `book:${slug}`, kind: gate ? "book_gate" : "book", title: gate ? `${news.title} · ${news.text}` : news.title, line: gate ? null : news.text, at, href: news.href, cover: source.get(news.id).cover || null, subjects: bookSubjects(slug, source.get(news.id).subjects) });
   });

@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import { BOOK_ACCEPTANCE } from "../src/data/bookAcceptance2029.js";
 import { BOOK_REGISTRATIONS } from "../src/data/bookRegistrations2029.js";
+import { bookNewsFactsText } from "../scripts/build-book-news-facts-2029.mjs";
 import { getAllBookReaderManifests } from "../src/data/bookReader2029.js";
 import { bookNews, bookSubjects, journeyNews, razielOffers } from "../src/lib/bookNews2029.js";
 import { followedAs, homeNews } from "../src/lib/homeSince.js";
@@ -66,4 +69,21 @@ test("Raziel's offers wait silently: a true reason, no tokens, and none without 
 test("the quiet check of knowledge opens one number or the new ciphers, and never a page or a book", () => {
   for (const topic of ["number:16", "number:1820", "codes:new"]) assert.equal(postPanelFollowAllowed("knowledge_follow_2029", topic), true, topic);
   for (const topic of ["number:0", "number:1234567", "number:x", "codes:all", "book:ahavat-torah", "author:x", "cat:x", "stream:reality", "number:16 "]) assert.equal(postPanelFollowAllowed("knowledge_follow_2029", topic), false, topic);
+});
+
+// The Home tells book news from a small generated list (bookNewsFacts2029.js), so that it does not load the reader's catalog and the shelf.
+test("the small list is current, and tells exactly what the full registrations tell, under every lock", () => {
+  assert.equal(fs.readFileSync(new URL("../src/data/bookNewsFacts2029.js", import.meta.url), "utf8"), bookNewsFactsText(), "run npm run refresh:derived");
+  const row = (enabled, more) => ({ enabled, updated_at: "2026-12-27T10:00:00Z", ...more }), keys = ["lock_books", ...BOOK_REGISTRATIONS.map(item => item.availability.flag)];
+  const locks = [null, {}, ...keys.flatMap(key => [row(true, { mode: "all" }), row(true, { mode: "anon" }), row(false)].map(value => ({ [key]: value })))];
+  const full = { registrations: BOOK_REGISTRATIONS, records: BOOK_ACCEPTANCE };
+  for (const flags of locks) for (const now of [NOW, Date.parse("2026-12-24T06:00:00Z"), NOW + 400 * DAY]) assert.deepEqual(bookNews(flags, { now }), bookNews(flags, { now, ...full }), JSON.stringify(flags));
+  assert.ok(news(null).length, "the comparison is of real news");
+});
+test("the Home's news never loads the reader's catalog, the shelf or the whole product map", () => {
+  const seen = new Set(), walk = url => { if (seen.has(url.pathname)) return; seen.add(url.pathname);
+    for (const [, from] of fs.readFileSync(url, "utf8").matchAll(/^(?:import|export)\s[^'"]*?from\s+["'](\.[^"']+)["']/gm)) walk(new URL(from, url)); };
+  walk(new URL("../src/lib/bookNews2029.js", import.meta.url));
+  const heavy = [...seen].filter(path => /bookReader2029|bookRegistrations2029|bookAcceptance2029|royalLibrary2029|productLifecycle2029|productAcceptance2029/.test(path));
+  assert.deepEqual(heavy, []);
 });
