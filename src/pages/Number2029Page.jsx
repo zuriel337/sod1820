@@ -1276,11 +1276,11 @@ function NumberPageBody({ resolvedAddress = null }) {
     shell.openRaziel({ razielMicroIntent: intent, numberCoreFocus });
   };
 
-  const resolveNumberQuery = async (rawValue) => {
+  const resolveNumberQuery = async (rawValue, { since } = {}) => {
     const raw = clean(rawValue);
     if (!raw) return;
     recordSiteActivity('search');
-    logSearch(raw, /^\d+$/.test(raw) ? Number(raw) : null, "gematria");
+    logSearch(raw, /^\d+$/.test(raw) ? Number(raw) : null, "gematria", { since });
     if (/^\d+$/.test(raw) && Number.isSafeInteger(Number(raw))) {
       openNumberRoot(Number(raw));
       return;

@@ -45,6 +45,7 @@ import { applySeo } from "../lib/seo.js";
 import { CALCULATOR_PRO_SEO } from "../lib/research/calculatorProSeo2029.js";
 import "./calculator2029.css";
 import { PrivateSearch } from "../components/gematria2029/CalculatorPrivate337.jsx";
+import { draftPrivacy } from "../lib/privacyHold.js";
 // Private search wall (ZURIEL 21.11.2026): loaded on demand; admin-only, never public. Settles in the module.
 const logSearch = (...args) => void import("../lib/searchLog2029.js").then(m => m.logSearch2029(...args)).catch(() => {});
 const regularValueOfRows = rows => { const r = rows.find(x => x?.methodKey === "רגיל"); const v = Number(r?.computedValue); return Number.isSafeInteger(v) ? v : null; };
@@ -68,6 +69,7 @@ const CalculatorFastCore2029 = React.memo(function CalculatorFastCore2029({
   profile,
   selectedKey,
   onTypingStart,
+  field,
   onSettleExpression,
   onChooseMethod,
 }) {
@@ -80,6 +82,7 @@ const CalculatorFastCore2029 = React.memo(function CalculatorFastCore2029({
     setDraft(seedExpression || "");
     setShowAll(false);
     typingBurstRef.current = false;
+    field.type("");
     if (settleTimerRef.current) window.clearTimeout(settleTimerRef.current);
   }, [resetToken]);
 
@@ -105,6 +108,7 @@ const CalculatorFastCore2029 = React.memo(function CalculatorFastCore2029({
   const handleDraftChange = (value) => {
     const next = String(value ?? "");
     setDraft(next);
+    field.type(next);
 
     if (!typingBurstRef.current) {
       typingBurstRef.current = true;
@@ -259,6 +263,7 @@ function CalculatorExperience() {
   const restoredRef = useRef("");
   const computeRequestRef = useRef(0);
   const computeRef = useRef(null);
+  const [field] = useState(draftPrivacy);
   const sharedState = useMemo(() => parseCalculatorShareState(location.search), [location.search]);
   const arrivalShareIdRef = useRef(sharedState.shareId || null);
 
@@ -306,7 +311,7 @@ function CalculatorExperience() {
   const compute = useCallback(async (raw, { restore = false, preferredMethodKey = null, expectedValue = null } = {}) => {
     const phrase = clean(raw);
     if (!phrase) return;
-    const inputInfo = classifyCalculatorInput(phrase);
+    const inputInfo = classifyCalculatorInput(phrase), since = field.stamp;
     const requestId = ++computeRequestRef.current;
     if (!inputInfo.hebrewApplicable && !inputInfo.englishApplicable) {
       // Neither supported alphabet applies: never present zeros as a verified result.
@@ -334,7 +339,7 @@ function CalculatorExperience() {
       const rows = await fetchNumberMethodProfile(phrase);
       if (requestId !== computeRequestRef.current) return;
       if (rows?.length) recordCompute();
-      if (rows?.length && !restore) logSearch(phrase, regularValueOfRows(rows), "gematria");
+      if (rows?.length && !restore) logSearch(phrase, regularValueOfRows(rows), "gematria", { since });
       const list = filterProfileRowsForInput(Array.isArray(rows) ? rows : [], inputInfo);
       const preferred = preferredMethodKey
         ? list.find((row) => row.methodKey === preferredMethodKey)
@@ -531,6 +536,7 @@ function CalculatorExperience() {
         profile={profile}
         selectedKey={selectedKey}
         onTypingStart={beginFastTyping}
+        field={field}
         onSettleExpression={settleFastExpression}
         onChooseMethod={chooseMethod}
       />

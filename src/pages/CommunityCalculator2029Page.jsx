@@ -1,6 +1,6 @@
 import { buildCalculatorSavedEntity, matchingSavedCalculatorPhrase } from "../lib/research/calculatorSavedEntity2029.js";
 import { MethodSymbol } from "../components/gematria2029/RoyalMethods2029.jsx";
-import React, { createContext, lazy, Suspense, useContext, useEffect, useMemo, useRef } from "react";
+import React, { createContext, Fragment, lazy, Suspense, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import CommunityCalculatorPage from "./CommunityCalculatorPage.jsx";
 import CalculatorWordsBar2029 from "../components/gematria2029/CalculatorWordsBar2029.jsx";
@@ -9,14 +9,15 @@ import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.
 import HumanDateInput from "../components/HumanDateInput.jsx";
 import ShareActions from "../components/ShareActions.jsx";
 import { useAuth } from "../lib/AuthContext.jsx";
+import { supabase } from "../lib/supabase.js";
+import { storedAccount } from "../lib/keepTyping2029.js";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
-import { numberReadingReturnHref } from "../lib/research/numberExpressionFocus.js";
 import { actionAccess2029 } from "../lib/actionAccess2029.js";
 import { canonicalMethodPublicLabel } from "../lib/presentation/canonicalPresentation.js";
 import { applySeo } from "../lib/seo.js";
 import {
-  parseCommunityCalculatorState, selectCommunityCalculatorResult,
-  communityCalculatorHref, communityCalculatorNumberNavigation,
+  selectCommunityCalculatorResult, communityCalculatorHref, communityCalculatorNumberNavigation,
+  communityCalculatorArrival, communityCalculatorKeep, communityCalculatorReturnHref,
 } from "../lib/research/communityCalculatorContinuity2029.js";
 import {
   COMMUNITY_CALCULATOR_EXPLAINER, COMMUNITY_CALCULATOR_FAQ, COMMUNITY_CALCULATOR_PATH, COMMUNITY_CALCULATOR_SEO, communityCalculatorJsonLd,
@@ -155,9 +156,11 @@ const recordCommunity = action => void import("../lib/siteActivity2029.js")
   .then(m => m.recordSiteActivity(action, { section: "calculator_community" })).catch(() => {});
 const recordCommunityCompute = () => recordCommunity("compute");
 // Private search wall (ZURIEL 21.11.2026): loaded on demand; admin-only, never public. Settles in the module.
+import { draftPrivacy } from "../lib/privacyHold.js";
 const logSearch = (...args) => void import("../lib/searchLog2029.js").then(m => m.logSearch2029(...args)).catch(() => {});
 
-function CalculatorExperience({ model, initialState, location }) {
+function CalculatorExperience({ model, arrival, location }) {
+  const initialState = arrival.state;
   const research = useResearch();
   const { state, r1, r2 } = model;
   const mode = state.babyMode ? "baby" : state.dateMode ? "date" : state.compare ? "compare" : "name";
@@ -173,19 +176,24 @@ function CalculatorExperience({ model, initialState, location }) {
   const savedEntity = saveSelection && buildCalculatorSavedEntity(saveSelection, matchingSavedCalculatorPhrase(saveSelection, research.saved));
   const second = r2?.all.find(row => row.key === selected?.key);
   const nameReadingMethods = useMemo(() => communityRows.map(row => ({ methodKey: row.key, label: canonicalMethodPublicLabel(row.key), computedValue: row.value })), [communityRows]);
-  const shareHref = communityCalculatorHref(location, state, selected?.value);
   const signature = JSON.stringify(state);
   const arrivalState = useRef(signature);
-  const previousState = useRef(signature);
-  const returnHref = signature === arrivalState.current ? numberReadingReturnHref(location) || shareHref : shareHref;
+  const [back] = useState(() => arrival.back || Math.random().toString(36).slice(2, 12).padEnd(10, "0"));
+  const returnHref = communityCalculatorReturnHref(back);
+  const hash = location.hash || "";
+  const address = COMMUNITY_CALCULATOR_PATH + arrival.search + hash;
 
-  useEffect(() => {
-    // Keep the opened URL byte-for-byte until the visitor edits. Subsequent
-    // edits replace this history entry so refresh/back restore the full form.
-    if (previousState.current === signature) return;
-    previousState.current = signature;
-    try { window.history.replaceState(window.history.state, "", returnHref); } catch { /* State still travels in share/return links. */ }
-  }, [signature, returnHref]);
+  useLayoutEffect(() => {
+    const form = signature === arrivalState.current ? { ...initialState, ...state, resultRaw: initialState.resultRaw } : state;
+    // Nothing is written before the account is known: a form must not be kept under the wrong owner, nor a kept one be overwritten.
+    if (arrival.owner !== undefined) communityCalculatorKeep(window, back, form, arrival.fromLink, address, arrival.owner);
+  }, [signature]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // A shared link carries names only when the person asks for it here; any edit withdraws it.
+  const [namesFor, setNamesFor] = useState("");
+  if (namesFor && namesFor !== signature) setNamesFor("");
+  const withNames = namesFor === signature;
+  const shareHref = withNames ? communityCalculatorHref({ pathname: COMMUNITY_CALCULATOR_PATH, search: arrival.search, hash }, state, selected?.value) : address;
 
   // #1461: ONE canonical compute per settled expression the visitor changed (same 650ms settle as
   // the phrase lookup). The arrival/share state is not a new computation (TI v9). Content-free.
@@ -193,27 +201,41 @@ function CalculatorExperience({ model, initialState, location }) {
   // Typing is its own metric: one per editing burst (like Calculator2029Page), never per keystroke;
   // the burst ends when the expression settles into a compute.
   const typingBurst = useRef(false);
+  // A name brought back by the return was typed under a choice this page no longer knows: it and its edits stay out until a new start.
+  const [[field1, field2]] = useState(() => [initialState.name1, initialState.name2].map(name => draftPrivacy(arrival.restored ? name : "")));
   useEffect(() => {
     if (state.name1 === arrivalNames.current[0] && state.name2 === arrivalNames.current[1]) return;
     if (!typingBurst.current) { typingBurst.current = true; recordCommunity("typing"); }
   }, [state.name1, state.name2]);
   useEffect(() => {
     if (!r1 || state.name1 === arrivalNames.current[0]) return undefined;
-    const t = setTimeout(() => { typingBurst.current = false; recordCommunityCompute(); logSearch(state.name1, r1.value, "gematria"); }, 650);
+    const t = setTimeout(() => { typingBurst.current = false; recordCommunityCompute(); }, 650);
     return () => clearTimeout(t);
   }, [state.name1, r1?.value]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!r2 || state.name2 === arrivalNames.current[1]) return undefined;
-    const t = setTimeout(() => { recordCommunityCompute(); logSearch(state.name2, r2.value, "gematria"); }, 650);
+    const t = setTimeout(() => { recordCommunityCompute(); }, 650);
     return () => clearTimeout(t);
   }, [state.name2, r2?.value]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // A typed name is not recorded. Its content goes to the existing search log only when the person acts on its result.
+  const used = useRef(new Set());
+  function noteUse(event) {
+    const target = event.target;
+    if (!target?.closest?.("a,button") || !target.closest("#result,.sod29-community-calc-methods,.sod29-community-calc-compat,.sod29-community-calc-equals,.sod29-community-calc-related")) return;
+    [[field1, state.name1, r1, arrivalNames.current[0]], [field2, state.name2, r2, arrivalNames.current[1]]].forEach(([field, name, result, arrived]) => {
+      const key = field.stamp + ":" + name;
+      if (!result || name === arrived || used.current.has(key)) return;
+      used.current.add(key);
+      logSearch(name, result.value, "gematria", { since: field.stamp });
+    });
+  }
+
   useEffect(() => {
-    // Form edits replace native history without changing useLocation().search.
-    // Follow the effective address, with the same public policy as api/og.js.
+    // A link that arrived with inputs stays out of the index, with the same public policy as api/og.js.
     applySeo({ title: COMMUNITY_CALCULATOR_SEO.title, description: COMMUNITY_CALCULATOR_SEO.description,
-      path: COMMUNITY_CALCULATOR_PATH, noindex: new URL(returnHref, "https://sod1820.co.il").search !== "", follow: true });
-  }, [returnHref]);
+      path: COMMUNITY_CALCULATOR_PATH, noindex: arrival.fromLink, follow: true });
+  }, [arrival.fromLink]);
 
   function chooseMode(next) {
     model.setBabyMode(next === "baby");
@@ -221,12 +243,12 @@ function CalculatorExperience({ model, initialState, location }) {
     model.setCompare(next === "compare");
   }
   const origin = typeof window === "undefined" ? "https://sod1820.co.il" : window.location.origin;
-  const shareTitle = state.babyMode ? "שמות, משפחה ותאריך — מחשבון הקהילה"
+  const shareTitle = !withNames ? "מחשבון הקהילה" : state.babyMode ? "שמות, משפחה ותאריך — מחשבון הקהילה"
     : state.dateMode && model.heb ? `${model.heb.pretty} — מחשבון הקהילה`
       : selected ? `${state.name1} · ${canonicalMethodPublicLabel(selected.key)} · ${selected.value}` : "מחשבון הקהילה";
 
   return <Continuation.Provider value={{ returnHref, research }}>
-    <main className="sod29-community-calc r29" dir="rtl">
+    <main className="sod29-community-calc r29" dir="rtl" onClickCapture={noteUse}>
       <header className="sod29-community-calc-hero">
         <span className="sod29-community-calc-eyebrow">מחשבון הקהילה · שמות ותאריכים</span>
         <h1>{COMMUNITY_CALCULATOR_SEO.heading}</h1>
@@ -234,15 +256,15 @@ function CalculatorExperience({ model, initialState, location }) {
           <div className="sod29-community-calc-name-fields">
             <label htmlFor="community-calculator-name">{state.compare ? "השם הראשון" : "שם, מילה או ביטוי"}
               <input id="community-calculator-name" value={state.name1} dir="auto" maxLength={500} autoComplete="off" spellCheck="false"
-                placeholder="למשל: אור, אהבה, שלום" onChange={event => model.setName1(event.target.value)} />
+                placeholder="למשל: אור, אהבה, שלום" onChange={event => { field1.type(event.target.value); model.setName1(event.target.value); }} />
             </label>
             {state.compare && <label htmlFor="community-calculator-other">השם השני
               <input id="community-calculator-other" value={state.name2} dir="auto" maxLength={500} autoComplete="off"
-                placeholder="שם נוסף להשוואה" onChange={event => model.setName2(event.target.value)} />
+                placeholder="שם נוסף להשוואה" onChange={event => { field2.type(event.target.value); model.setName2(event.target.value); }} />
             </label>}
           </div>
           <div className="sod29-community-calc-input-note"><span>החישוב מתעדכן בזמן ההקלדה</span>
-            <button type="button" className="sod29-community-calc-text-button" onClick={() => model.setName1(model.daily.word)}>נסו את המילה ״{model.daily.word}״</button>
+            <button type="button" className="sod29-community-calc-text-button" onClick={() => { field1.submit(model.daily.word); model.setName1(model.daily.word); }}>נסו את המילה ״{model.daily.word}״</button>
           </div>
           <PrivateSearch />
           {state.name1.trim() && !r1 && <p role="status">הזינו אותיות בעברית כדי לחשב גימטריה.</p>}
@@ -262,7 +284,7 @@ function CalculatorExperience({ model, initialState, location }) {
       </> : <>
         {/* The same words bar as the main calculator (word of the day + words visitors recently calculated), from the one public activity
             reader of #1462; it replaces the activity square on this page (ZURIEL 20.11.2026). A pick fills the first name. */}
-        {!state.dateMode && <CalculatorWordsBar2029 currentExpression={state.name1} onPick={word => model.setName1(word)} />}
+        {!state.dateMode && <CalculatorWordsBar2029 currentExpression={state.name1} onPick={word => { field1.submit(word); model.setName1(word); }} />}
         {state.dateMode && <section className="sod29-community-calc-panel sod29-community-calc-date">
           <h2>המספר של התאריך העברי</h2><p>הזינו תאריך לועזי. אחרי השקיעה, התאריך העברי מתקדם ביום אחד.</p>
           <DateField value={state.gDate} onChange={model.setGDate} afterSunset={state.afterSunset} onAfterSunset={model.setAfterSunset} />
@@ -273,7 +295,7 @@ function CalculatorExperience({ model, initialState, location }) {
               <NumberLink className="sod29-community-calc-date-number" value={model.heb.value} expression={model.heb.clean}>
                 <strong className="sod29-community-calc-number">{model.heb.value}</strong><span>למספר ולתאריך ←</span>
               </NumberLink>
-              <button type="button" className="sod29-community-calc-button" onClick={() => { model.setName1(model.heb.clean); model.setSelectedMethod("רגיל"); chooseMode("name"); }}>חישוב התאריך בכל השיטות</button>
+              <button type="button" className="sod29-community-calc-button" onClick={() => { field1.submit(model.heb.clean); model.setName1(model.heb.clean); model.setSelectedMethod("רגיל"); chooseMode("name"); }}>חישוב התאריך בכל השיטות</button>
             </div>}
           </div>
         </section>}
@@ -321,7 +343,7 @@ function CalculatorExperience({ model, initialState, location }) {
       {/* Structured data for the bare address only (a query string can carry a private name and is kept out of the index). It is rendered here,
           not by the server: the route SEO gate keeps the server-merged document's structured data to the home identity, and Google reads
           JSON-LD from the rendered page. The questions are the visible questions below (one list). */}
-      {new URL(returnHref, "https://sod1820.co.il").search === "" && <script type="application/ld+json"
+      {!arrival.fromLink && <script type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(communityCalculatorJsonLd()).replace(/</g, "\\u003c") }} />}
       <section className="sod29-community-calc-about" aria-labelledby="community-calculator-about">
         <h2 id="community-calculator-about">{COMMUNITY_CALCULATOR_SEO.introHeading}</h2>
@@ -336,7 +358,8 @@ function CalculatorExperience({ model, initialState, location }) {
 
       <footer className="sod29-community-calc-footer">
         <section aria-label="שיתוף המחשבון" className="sod29-community-calc-share">
-          <div><h2>ממשיכים מאותה נקודה</h2><p>הקישור כולל את השמות, השיטה והתאריך שהזנתם.</p></div>
+          <div><h2>ממשיכים מאותה נקודה</h2><p>{withNames ? "הקישור כולל את השמות, השיטה והתאריך שהזנתם." : "הקישור מוביל למחשבון, בלי שמות ותאריכים."}</p>
+            <label className="sod29-community-calc-check"><input type="checkbox" checked={withNames} onChange={event => setNamesFor(event.target.checked ? signature : "")} /><span>לצרף לקישור את השמות והתאריך</span></label></div>
           <ShareActions type="calculator" sourceSurface="community-calculator" url={origin + shareHref} title={shareTitle} channels={["native", "whatsapp", "copy"]} force />
         </section>
         {model.actionsLocked ? <p className="sod29-community-calc-availability">חישוב, שיתוף וקריאת השם זמינים. ניתוח AI כללי ושמירה אינם זמינים כאן כרגע.</p>
@@ -352,12 +375,31 @@ function CalculatorExperience({ model, initialState, location }) {
 
 export default function CommunityCalculator2029Page() {
   const location = useLocation();
-  const initialState = useMemo(() => parseCommunityCalculatorState(location.search), [location.search]);
   // One switch for the page: the short analysis and saving open together.
-  const auth = useAuth(), actionsLocked = ["calculator.assist", "calculator.save"].some(id => !actionAccess2029(id, auth).allowed);
+  // A guest is a person on a device that holds no session. One that was not confirmed (refused, expired, no network) is not known yet.
+  const auth = useAuth(), owner = auth.loading ? undefined : auth.user?.id || (storedAccount() ? undefined : "");
+  // The device's store is reached inside the adapter's try, so a browser that refuses it still opens the page.
+  const arrival = useMemo(() => communityCalculatorArrival(location, window.history.state, { getItem: key => window.sessionStorage.getItem(key) }, owner), [location.key, location.search, owner]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A session that is replaced while its account is still being recognised leaves the page mounted: it starts again, empty, for the next one.
+  const [turn, setTurn] = useState(0);
+  // The message about a change in another tab can arrive before this tab's storage shows it: the page looks again when it does.
+  const [, setStored] = useState(storedAccount);
+  useEffect(() => {
+    const look = () => setStored(storedAccount());
+    look();
+    window.addEventListener("storage", look);
+    let holder = storedAccount();
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      const id = session?.user?.id;
+      if (holder && holder !== id) setTurn(n => n + 1);
+      holder = id;
+    });
+    return () => { window.removeEventListener("storage", look); data.subscription.unsubscribe(); };
+  }, []);
+  const actionsLocked = ["calculator.assist", "calculator.save"].some(id => !actionAccess2029(id, auth).allowed);
   return <Sod2029Shell surface="community" symbol={<NavigationIcon2029 name="letters" />} title="מחשבון הקהילה" introVariant="none">
-    <CommunityCalculatorPage key={location.key} initialState={initialState} passive actionsLocked={actionsLocked} initialShowAll
-      renderCalculator={model => <CalculatorExperience model={model} initialState={initialState} location={location} />}
-      renderBabyTool={model => <BabyNames model={model} />} />
+    <Fragment key={`${turn} ${owner}`}><CommunityCalculatorPage key={location.key} initialState={arrival.state} passive actionsLocked={actionsLocked} initialShowAll
+      renderCalculator={model => <CalculatorExperience model={model} arrival={arrival} location={location} />}
+      renderBabyTool={model => <BabyNames model={model} />} /></Fragment>
   </Sod2029Shell>;
 }
