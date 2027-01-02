@@ -5,6 +5,7 @@
 import { POST_COMMENT_ORIGIN } from "../../components/experience2029/postComments2029.js";
 import { PLACE_TYPES, roomRow } from "./communityDiscussion2029.js";
 import { publicSpeakerName } from "../publicIdentity.js";
+import { publicPostOnlyFilter } from "../research/publicPostBoundary.js";
 import { loadStreamPage, sourceKey, sourceReturnHref, STREAM_SOURCES, streamWindow } from "./communityGroupStream2029.js";
 import { communityOf, discussionHref } from "./communityHierarchy2029.js";
 
@@ -40,20 +41,27 @@ export function groupShare(item) {
     community: communityOf(item), threadHref: null };
 }
 
-async function readPlaces(client, limit) {
-  const { data, error } = await client.from("research_contributions").select(SELECT)
+// The ONE read of the approved root comments of the places (also the stream's discussions space: communityRoyalTour6Live reads its pages through this, with an offset).
+export async function readPlaceRows(client, { limit, offset = 0 }) {
+  const query = client.from("research_contributions").select(SELECT)
     .eq("origin", POST_COMMENT_ORIGIN).in("target_type", PLACE_TYPES).eq("status", "approved").is("deleted_at", null).is("thread_hidden_at", null).is("parent_id", null)
-    .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(limit);
+    .order("created_at", { ascending: false }).order("id", { ascending: false });
+  const { data, error } = await (offset > 0 ? query.range(offset, offset + limit - 1) : query.limit(limit));
   if (error || !Array.isArray(data)) throw error || Error("places unavailable");
   const ids = [...new Set(data.filter(row => row.target_type === "post" && /^[1-9]\d{0,9}$/.test(String(row.target_id))).map(row => Number(row.target_id)))];
-  let slugs = {};
+  let slugs = {}, titles = {};
   if (ids.length) {
-    try {
-      const { data: posts } = await client.from("posts").select("id,slug").in("id", ids);
-      for (const post of posts || []) if (post?.slug) slugs[String(post.id)] = post.slug;
-    } catch { slugs = {}; }
+    try {   // only posts the public may read (the same boundary as a post page): a hidden post gives neither a link nor a title
+      const { data: posts } = await client.from("posts").select("id,slug,title,source,wp_id,link").in("id", ids).or(publicPostOnlyFilter());
+      for (const post of posts || []) if (post?.slug) { slugs[String(post.id)] = post.slug; if (typeof post.title === "string" && post.title.trim()) titles[String(post.id)] = post.title.trim(); }
+    } catch { slugs = {}; titles = {}; }
   }
-  return data.map(row => placeShare(row, slugs)).filter(Boolean);
+  return { rows: data, slugs, titles };
+}
+
+async function readPlaces(client, limit) {
+  const { rows, slugs } = await readPlaceRows(client, { limit });
+  return rows.map(row => placeShare(row, slugs)).filter(Boolean);
 }
 
 // One of the stream's two readers (groups, mail) may fail while the other answers: the rows are returned and the source is still reported as partial.

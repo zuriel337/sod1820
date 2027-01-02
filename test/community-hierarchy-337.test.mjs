@@ -72,7 +72,7 @@ test("a group arrival carries its source label and no author", () => {
 function client(tables) {
   const calls = [];
   const make = table => { const chain = { then: (ok, no) => Promise.resolve(tables[table] instanceof Error ? { data: null, error: tables[table] } : { data: tables[table], error: null }).then(ok, no) };
-    for (const m of ["select", "eq", "in", "is", "order", "limit"]) chain[m] = (...args) => { calls.push([table, m, ...args]); return chain; }; return chain; };
+    for (const m of ["select", "eq", "in", "is", "or", "order", "limit", "range"]) chain[m] = (...args) => { calls.push([table, m, ...args]); return chain; }; return chain; };
   return { from: table => make(table), calls };
 }
 
@@ -127,4 +127,19 @@ test("wiring: the room of a place opens each thread through the door that belong
   assert.match(room, /communityEntry\(\)\.path/);
   assert.ok(!room.includes(">גם בקהילת הרמז<") && !room.includes(">לקהילת הרמז<"), "no fixed promise of a door that is closed");
   assert.match(read("src/lib/community/hereCommunity2029.js"), /communityThreadHref = \(id, subject, options\) => discussionHref\(id, subject, options\)/);
+});
+
+test("the shared reader pages the place roots with an offset, and a post link shows its title only for a post the public may read (337, 29.12.2026)", async () => {
+  const { readPlaceRows } = await import("../src/lib/community/communityRecent2029.js");
+  const calls = [];
+  const make = table => { const chain = { then: (ok, no) => Promise.resolve({ data: table === "posts" ? [{ id: 5147, slug: "my-post", title: " הפוסט שלי ", source: "site", wp_id: null, link: null }] : [{ id: "a", target_type: "post", target_id: "5147" }], error: null }).then(ok, no) };
+    for (const m of ["select", "eq", "in", "is", "or", "order", "limit", "range"]) chain[m] = (...args) => { calls.push([table, m, ...args]); return chain; }; return chain; };
+  const first = await readPlaceRows({ from: make }, { limit: 12 });
+  assert.ok(calls.some(c => c[0] === "research_contributions" && c[1] === "limit" && c[2] === 12), "the first page is a plain limit, as before");
+  assert.ok(!calls.some(c => c[1] === "range"));
+  assert.deepEqual(first.slugs, { 5147: "my-post" }); assert.deepEqual(first.titles, { 5147: "הפוסט שלי" });
+  assert.ok(calls.some(c => c[0] === "posts" && c[1] === "or"), "the post read goes through the public-post boundary");
+  calls.length = 0;
+  await readPlaceRows({ from: make }, { limit: 12, offset: 24 });
+  assert.ok(calls.some(c => c[1] === "range" && c[2] === 24 && c[3] === 35), "a later page is a range");
 });

@@ -210,7 +210,7 @@ function LiveMessage({ row: sourceRow, onReply, accountProfiles, showSource = fa
       <button type="button" data-action-id="talk.approve" className="sod29-community-text-action" onClick={() => guestReview.review(sourceRow.id, "approve")}>אישור</button>
       <button type="button" data-action-id="talk.hide" className="sod29-community-text-action" onClick={() => guestReview.review(sourceRow.id, "hide")}>הסתרה</button></div> : null}
     <div className="sod29-community-author"><LiveAuthor row={row} accountProfiles={accountProfiles} formatDate={formatDate} linkAuthor={linkAuthor} portrait={portrait} /></div>
-    {row.postLink ? <p className="sod29-community-from-post"><Link to={row.postLink.href}>מתוך הפוסט: {row.postLink.title} ←</Link></p> : null}
+    {row.postLink?.label ? <p className="sod29-community-from-post"><Link to={row.postLink.href}>מתוך {row.postLink.label}{row.postLink.title ? ": " + row.postLink.title : ""} ←</Link></p> : row.postLink ? <p className="sod29-community-from-post"><Link to={row.postLink.href}>מתוך הפוסט: {row.postLink.title} ←</Link></p> : null}
     {row.editedAt ? <p className="sod29-community-edited">נערך · {bilingualDateLabel(row.editedAt) || "תאריך לא זמין"}</p> : null}
     {showSource ? <div className="sod29-community-activity-source">{sourceLabels[row.origin] || "תרומה"}{row.parentId ? " · תגובה" : ""}</div> : null}
     {showSource && row.title && row.title !== row.body ? <h4 className="sod29-community-activity-title" dir="auto">{row.title}</h4> : null}

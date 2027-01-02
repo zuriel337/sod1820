@@ -48,11 +48,16 @@ export default function CommunityChatTransition2029Page() {
   return <Chat />;
 }
 
+// The one gate of the community at the head of the main chat (337, 29.12.2026): closed until the community is open or in the isolated review build. Lazy, so the chat's own bytes do not move.
+// While it is closed the condition is the review build's own flag, written here: a flag imported from another module leaves an unused chunk in the public build and grows the entry's
+// preload list (speed budget). The commit that opens the community (REMEZ_OPEN) must add it here too; test/community-spaces-337.test.mjs fails if it does not.
+const SpacesGate = import.meta.env.VITE_COMMUNITY_ONE_PREVIEW === "true" ? React.lazy(() => import("./CommunitySpacesGate.jsx")) : null;
+
 function Chat({ leadingContent = null, statistics }) {
   const [params] = useSearchParams();
   const showStories = ChatStories && !["thread", "reply", "path", "claim", "member", "memberCard"].some(k => params.has(k));
   return <CommunityLive2029
-    leadingContent={<>{leadingContent}{showStories ? <React.Suspense fallback={<div className="og29-slot" aria-hidden="true" />}><ChatStories /></React.Suspense> : null}</>}
+    leadingContent={<>{SpacesGate && !params.has("thread") && !params.has("member") ? <React.Suspense fallback={<div className="cs-slot" aria-hidden="true" />}><SpacesGate /></React.Suspense> : null}{leadingContent}{showStories ? <React.Suspense fallback={<div className="og29-slot" aria-hidden="true" />}><ChatStories /></React.Suspense> : null}</>}
     statistics={statistics}
     canonicalPath="/community/chat"
     trailingContent={<><HistoricalForumDiscussions /><LegacyOpenWebChat2029 /></>}
