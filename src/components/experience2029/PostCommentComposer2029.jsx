@@ -8,7 +8,8 @@ import WaitingLine from "../WaitingLine.jsx";
 
 // The writing tool of a Post (ZURIEL 25.11.2026): loaded only when «רשום תגובה» is pressed. It writes ONE contribution through the existing add_contribution
 // The same record appears in the Community, so both writing surfaces require a registered account.
-export default function PostCommentComposer2029({ postId, onDone, onCancel }) {
+// publish (optional): the shared discussion (CommunityDiscussion2029) passes its own writer for a source, a finding or a cipher; without it the composer writes a Post comment, as before.
+export default function PostCommentComposer2029({ postId, onDone, onCancel, publish }) {
   const { user, loading, verified } = useAuth();
   const location = useLocation();
   const [text, setText] = useState("");
@@ -32,7 +33,7 @@ export default function PostCommentComposer2029({ postId, onDone, onCancel }) {
     try {
       // A request that never answers must end in a visible failure, not an endless "שולח…" (the text stays in the box).
       const id = await Promise.race([
-        addContribution({ intent: "תגובה", origin: POST_COMMENT_ORIGIN, body, targetType: "post", targetId: postId }),
+        publish ? publish(body) : addContribution({ intent: "תגובה", origin: POST_COMMENT_ORIGIN, body, targetType: "post", targetId: postId }),
         new Promise((_, reject) => setTimeout(() => reject(new Error("client_timeout")), 30000)),
       ]);
       onDone({ id, text: body });

@@ -78,3 +78,28 @@ test("proposed SQL: review-only, exact md5 preconditions, no grant, no row chang
   assert.equal((sql.match(/^BEGIN;$/gm) || []).length, 1); assert.equal((sql.match(/^COMMIT;$/gm) || []).length, 1);
   assert.ok(read(dir + "verify-realpg.sh").includes("PROPOSAL.sql"));
 });
+
+test("composer: the shared discussion's own writer is used; without it the Post comment path is unchanged", () => {
+  const c = read("src/components/experience2029/PostCommentComposer2029.jsx");
+  assert.match(c, /\{ postId, onDone, onCancel, publish \}/);
+  assert.match(c, /publish \? publish\(body\) : addContribution\(\{ intent: "תגובה", origin: POST_COMMENT_ORIGIN, body, targetType: "post", targetId: postId \}\)/);
+  assert.match(read("src/components/community2029/CommunityDiscussion2029.jsx"), /publish=\{text=>submitDiscussion\(/, "the discussion passes it");
+});
+
+test("proposed read-privacy SQL: only restricts reading els rows, judged at read time, exact policy precondition, rollback restores", () => {
+  const dir = "supabase/proposed/cipher-place-guard-337-20270102/";
+  const sql = read(dir + "PROPOSAL-read-privacy.sql"), back = read(dir + "ROLLBACK-read-privacy.sql");
+  assert.match(sql, /^-- REVIEW ONLY, NOT APPLIED\./);
+  assert.ok(sql.includes("((status = 'approved'::text) OR (author_user_id = auth.uid()))"), "exact live policy text as precondition");
+  assert.match(sql, /case when target_type = 'els' then public\.community_cipher_public_v1\(target_id\) else true end/);
+  assert.match(sql, /e\.status = 'published' and e\.visibility = 'public'/);
+  assert.doesNotMatch(sql.replace(/^--.*$/gm, ""), /\b(grant|revoke|insert|update|delete|drop|truncate)\b/i, "no data change, no grant");
+  assert.match(back, /drop function public\.community_cipher_public_v1/);
+  assert.equal((sql.match(/^BEGIN;$/gm) || []).length, 1);
+});
+
+test("proposed write SQL also keeps cipher roots out of the chat feed (exactly two lists, exact md5)", () => {
+  const sql = read("supabase/proposed/cipher-place-guard-337-20270102/PROPOSAL.sql");
+  assert.ok(sql.includes("c0d5fc0564aee2f00ad6e7dc46462160"));
+  assert.match(sql, /feed replacement must touch exactly two lists/);
+});
