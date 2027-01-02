@@ -1,0 +1,13 @@
+/* Functional layout only; the royal design comes after the feature is accepted. Colours follow the room's own text colour. */
+.r29-live { margin-block-start: 16px; display: grid; gap: 10px; text-align: start; }
+.r29-live h3 { margin: 0; font-size: 1.05rem; }
+.r29-live p { margin: 0; font-size: 0.85rem; }
+.r29-live-scope, .r29-live-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.r29-live-scope [aria-pressed="true"] { text-decoration: underline; text-underline-offset: 4px; font-weight: 700; }
+.r29-live-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.r29-live-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 44px; border-block-end: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+.r29-live-list a { color: inherit; font-weight: 700; min-height: 44px; display: inline-flex; align-items: center; }
+.r29-live-what, .r29-live-who { font-size: 0.85rem; opacity: 0.85; }
+.r29-live-who { margin-inline-start: auto; }
+.r29-live-remove { min-height: 44px; min-width: 44px; background: none; border: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
+.r29-live-join { display: grid; gap: 8px; }

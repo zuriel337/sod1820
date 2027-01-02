@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import React, { lazy, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { supabase } from "../../lib/supabase.js";
@@ -20,6 +20,8 @@ import "./hereCommunity2029.css";
 // The fourth tab of "כאן" (ZURIEL 25.12.2026, 337): add to the place you are standing on, and read what was already added there. One record for the whole palace: the room,
 // the like, the removal and the picture upload are the community's own; the rules (which place, which kinds are open, what is still missing) are in hereCommunity2029.js.
 // Nothing private is sent: only what is written here, the writer's public name, the date and the place.
+// The opt-in live stream sits under the conversation; it draws nothing while it is closed on the server.
+const LiveStream2029 = lazy(() => import("../community2029/LiveStream2029.jsx"));
 const SEND_MS = 30000;
 const REGULAR = METHODS[0].key;
 const within = promise => Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error("client_timeout")), SEND_MS))]);
@@ -136,6 +138,7 @@ export default function HereCommunity2029({ surface, context, about = null, ends
   if (!place) return <div className="here-com r29">
     <p className="here-com-lead">{isPersonalPath(href) ? "האזור האישי פרטי. שום דבר לא עובר מכאן לקהילה." : "כדי להוסיף או לקרוא תגובות, פותחים מספר, פוסט, נושא או ספר."}</p>
     <p className="r29-btn-group"><Link className="r29-btn is-quiet" to={communityEntry().path}>ל{communityEntry().name}</Link></p>
+    {isPersonalPath(href) ? null : <Suspense fallback={null}><LiveStream2029 /></Suspense>}
   </div>;
 
   if (auth.loading || uid && !auth.verified) return <div className="here-com r29"><CanonicalProgress compact title="בודק את פרטי ההתחברות" /></div>;
@@ -185,5 +188,6 @@ export default function HereCommunity2029({ surface, context, about = null, ends
       </>} />
     {room.state === "error" ? <p className="r29-btn-group"><span className="r29-status" role="status">התגובות לא נטענו.</span><button type="button" className="r29-btn is-quiet" onClick={read}>ניסיון נוסף</button></p> : null}
     {place.type === "post" ? <p className="here-com-note"><a href="#post-comments">כל התגובות מופיעות בסוף הפוסט</a></p> : null}
+    <Suspense fallback={null}><LiveStream2029 /></Suspense>
   </div>;
 }

@@ -3,7 +3,7 @@ import { GemValue2029, useGemOpen2029 } from "./GemOperand2029.jsx";
 import { registerNavSpec2029 } from "../../lib/publicReadingNavSpec2029.js";
 import LatestUpdates from "./PostLatestUpdates2029.jsx";
 import { useSiteActivityView2029 } from "../../lib/useSiteActivityView2029.js";
-import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import ExternalVideoFacade2029 from "./ExternalVideoFacade2029.jsx";
 import { GroupMessageText } from "../research/GroupSourceMeta2029.jsx";
 import { externalVideoLinksFromText } from "../../lib/community/messageLinks.js";
@@ -521,6 +521,9 @@ export function PostLatestUpdates2029(props) {
 
 export { RowDetail as NowRowDetail2029 };
 
+// The opt-in live stream, under the site publications; nothing is drawn while it is closed on the server.
+const LiveStream2029 = lazy(() => import("../community2029/LiveStream2029.jsx"));
+
 export function AttentionProjection({ context, onWorkspace, onOpen, feed, timeMode }) {
   // The mobile Now sheet and left Companion show the SAME authorized public rows.
   // SystemFrame owns one useSystemFeed2029 watcher; the publications window creates no polling,
@@ -529,6 +532,7 @@ export function AttentionProjection({ context, onWorkspace, onOpen, feed, timeMo
     <>
       <NowPublications2029 feed={feed} onOpen={onOpen} timeMode={timeMode} compact />
       {context?.subject ? <button className="sod29-action primary" type="button" onClick={onWorkspace}>◎ פתח את האזור שלי</button> : null}
+      <Suspense fallback={null}><LiveStream2029 /></Suspense>
     </>
   );
 }

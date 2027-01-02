@@ -21,7 +21,13 @@ export function regularValueOf(rows) {
   return Number.isSafeInteger(value) && value >= 0 ? value : null;
 }
 
-export function logSearch2029(term, value = null, source = "gematria", { rpc = (_name, args) => supabase.rpc("log_search_2029", args), trend = recordResearchTrend, settleMs = SEARCH_SETTLE_MS, since = privacyStamp() } = {}) {
+// The opt-in live stream (community/liveParticipation2029.js): loaded only in a browser that joined it. The site search is not shared.
+async function shareLive(term, source, since) {
+  try { if (localStorage.getItem("sod-live-join") !== "1") return; } catch { return; }
+  await (await import("./community/liveParticipation2029.js")).shareSearch(term, source, since);
+}
+
+export function logSearch2029(term, value = null, source = "gematria", { rpc = (_name, args) => supabase.rpc("log_search_2029", args), trend = recordResearchTrend, live = shareLive, settleMs = SEARCH_SETTLE_MS, since = privacyStamp() } = {}) {
   const t = normalizeSearchTerm(term);
   if (!SEARCH_SOURCES.includes(source) || !t || !/[א-תA-Za-z0-9]/.test(t)) return false;
   // `since` is the stamp of the typing (privacyHold.js): private at any moment after it keeps this term out.
@@ -33,6 +39,7 @@ export function logSearch2029(term, value = null, source = "gematria", { rpc = (
     if (lastSent.get(source) === t || !stayedPublic(since)) return;
     lastSent.set(source, t);
     if (source !== "site") void Promise.resolve(trend(t, value)).catch(() => {});
+    if (source !== "site") void Promise.resolve(live(t, source, since)).catch(() => {});
     if (unavailable) return;
     Promise.resolve(rpc("log_search_2029", { p_term: t, p_value: Number.isSafeInteger(value) ? value : null, p_source: source }))
       .then(result => { if (result?.error?.code === "PGRST202" || result?.status === 404) unavailable = true; }) // writer not applied yet: stop for this page life
