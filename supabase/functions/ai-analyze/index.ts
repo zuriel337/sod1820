@@ -4,7 +4,7 @@ import { whatsappSurfaceProfileText, continuationHrefFromSurface } from "../_sha
 import { supabaseServiceHeaders } from "../_shared/supabaseServiceHeaders.js";
 import { buildRazielResultBundleConsumer } from "../../../src/lib/research/razielResultBundleConsumer.js";
 import { buildRazielGroundedSourceComposer, razielMethodLayerNumbers } from "../../../src/lib/research/razielGroundedSourceComposer.js";
-import { RAZIEL_SEMANTIC_INTENT_VERSION, isRazielCurrentSurfaceQuestion, resolveRazielCanonicalRequest, resolveRazielConversationalAct, resolveRazielDeterministicGuidance, validateRazielSemanticIntent } from "../../../src/lib/research/razielSemanticIntentGate.js";
+import { RAZIEL_SEMANTIC_INTENT_VERSION, isRazielCurrentSurfaceQuestion, isRazielSourceSearchCommand, razielConfirmedEngineSubject, razielRetrievalSubjects, resolveRazielCanonicalRequest, resolveRazielConversationalAct, resolveRazielDeterministicGuidance, validateRazielSemanticIntent } from "../../../src/lib/research/razielSemanticIntentGate.js";
 import { ELS_RAZIEL_PLANNING_ACTION, ELS_RAZIEL_PLANNING_SUBJECT, deriveLockedElsSearchPlan, elsPlanningPrompt, normalizeElsRazielPlanningAction, normalizeElsRazielSearchPlan } from "../../../src/lib/research/elsRazielPlanning.js";
 import { runElsMatrixReadingOperation, razielReadingAnswer, READING_CAPABILITY, READING_OWNER_REF, PROVIDER_LIVE } from "../_shared/elsMatrixReading.js";
 import { normalizeElsMatrixReadingAction } from "../_shared/elsMatrixReadingAction.js";
@@ -1172,10 +1172,10 @@ async function checkQuota(identity: string, tier: string, limitOverride: number 
 // הקשר-הגרף (ctx.canonical) ומזריק לפרומפט — במקום SYSTEM קבוע ועיוור. מקור-אמת יחיד: חוק
 // שמוגדר פעם אחת ב-nodes(propagate=true) זורם לכאן דרך fn_active_method_rules→metatron_context.
 // fail-open לחלוטין: כל כשל/ריק → התנהגות זהה ל-v26 (SYSTEM נקי, בלי תוספות).
-async function fetchMetatronContext(subject: string, ask: string, channel: string, intent?: string): Promise<any | null> {
+async function fetchMetatronContext(subject: string | readonly string[], ask: string, channel: string, intent?: string): Promise<any | null> {
   if (!SB_URL || !SB_SVC) return null;
-  const s = (subject || "").trim();
-  const entities = s ? [{ type: /^\d+$/.test(s) ? "number" : "phrase", value: s }] : [];
+  const entities = (Array.isArray(subject) ? subject : [subject as string]).map((value) => (value || "").trim()).filter(Boolean)
+    .map((value) => ({ type: /^\d+$/.test(value) ? "number" : "phrase", value }));
   const p_request: Record<string, unknown> = { ask: (ask || "").slice(0, 200), channel, entities };
   if (intent) p_request.intent = intent;
   try {
@@ -3323,7 +3323,15 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
             body: JSON.stringify({ p_question: rSubject, p_context_type: rCtxType, p_user_ref: rVerifiedRef, p_visitor: String(body?.visitor_id || "") }),
           });
           if (detR.ok) {
-            const det = await detR.json();
+            let det = await detR.json();
+            // The database resolver may have computed the words left over from a sentence it did not
+            // understand. That is not an answer: the turn continues to ordinary understanding.
+            const rUnderstood = !det || (det.mode !== "deterministic" && !(det.intent === "tanakh_source" && det.mode === "needs_clarification"))
+              || (det.intent === "tanakh_source" ? isRazielSourceSearchCommand(rSubject)
+                : typeof det.subject !== "string" || !det.subject
+                  || resolveRazielCanonicalRequest(rSubject).status === "resolved"
+                  || razielConfirmedEngineSubject(rSubject, det.subject));
+            if (!rUnderstood) det = { enabled: det.enabled, mode: "no_match", availability: "no_match", capability_class: "general_synthesis", minimum_intelligence: "L2_FAST", needs_synthesis: true, reason: "unconfirmed_subject" };
             rPlanMeta = razielPlanMeta(det);
             rOpDesc = razielOperatorDescriptor(det, tier);   // admin-verified + flag-enabled + allowlisted capability only
             rCoordDesc = razielCoordDescriptor(det, tier);   // Phase K: admin-verified coordination/attention capability only
@@ -3973,7 +3981,8 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
       let rzMtxFacts = "";
       let rzMtxVersion: unknown = null;
       if (rSubject && !rPersonalAreaCompanion) {
-        const mtx = await fetchMetatronContext(rSubject, rSubject, "site-raziel");
+        // Evidence is fetched for what the question names, not for the numeric value of the whole sentence.
+        const mtx = await fetchMetatronContext(razielRetrievalSubjects(rSubject), rSubject, "site-raziel");
         if (mtx) {
           const askedValues = (rSubject.match(/\d{1,9}/g) || []).slice(0, 3).map(Number);
           const notes = askedValues.length ? await publishedNumberNotes() : null;
@@ -4002,8 +4011,6 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
         ? "\n\nמצב-מחקר אישי של המשתמש (קריאה-בלבד מהבעלים עם ה-JWT שלו; PERSONAL_RESEARCH_STATE — לא עובדה/קנוני; המלץ להמשך רק על בסיס הפריטים כאן, אל תמציא פריטים ואל תחשב):\n" + rPersPack
         : "") + (rOpPack
         ? "\n\nנתוני-מפעיל (קריאה-בלבד ממקור הבעלים, אומתו כאדמין; השתמש רק במספרים כאן, אל תמציא ואל תחשב מעבר; שמור על תוויות EXACT/ESTIMATED/UNKNOWN):\n" + rOpPack
-        : "") + (rContentComparison
-        ? "\n\nהמשתמש ביקש הסבר על הבדל בין נושאים, לא חישוב שמות. השב תחילה בקצרה מתוך המקורות הזמינים; אל תחשב גימטריה. בתוכן האתר הבחן בין מקור, סדרה, ערוץ ונושא, בלי להמציא שיוך או חברות כשאין מקור. הבחן בין מעקב מפורש, עניין משוער והמלצה שלך: פתיחה או צפייה אינן מעקב ואינן הסכמה לעדכונים. אין להסיק זהות, אמונה או העדפות אישיות ממספרי קהל כוללים או משם התוכן. אם ההקשר אינו מספיק להסבר, אמור מה חסר."
         : "");
 
       const canonicalBundleText = rCanonicalBundlePack
@@ -4032,7 +4039,14 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
       const user = (rPersonalAreaCompanion
         ? razielPersonalAreaPrompt(rPersonalAreaCompanion)
         : (rSubject ? `הנושא הנוכחי: ${rSubject}\n` : "") +
-          (rFacts ? `\nעובדות מאומתות מהמנוע (השתמש רק באלה, שבץ אותן ב-facts[]):\n${rFacts}\n` : "\n(לא סופקו עובדות-מנוע — אל תמציא ערכים; ענה על המשמעות והצע כיוון.)\n") +
+          (rFacts ? (rCanonicalResearchOptIn
+            // 2029 facts arrive from the browser; the server did not run them again, so they are not labelled as verified.
+            ? `\nנתונים שמוצגים אצל השואל (נשלחו מהדפדפן ולא נבדקו מחדש בשרת; השתמש בהם כ״מה שמוצג בדף״, שבץ אותם ב-facts[]):\n${rFacts}\n`
+            : `\nעובדות מאומתות מהמנוע (השתמש רק באלה, שבץ אותן ב-facts[]):\n${rFacts}\n`)
+            : "\n(לא סופקו עובדות-מנוע — אל תמציא ערכים; ענה על המשמעות והצע כיוון.)\n") +
+          // Coverage: when nothing was retrieved or run for this question, the answer has to say so.
+          (rCanonicalResearchOptIn && !rFacts && !rzMtxFacts && !toolText && !sourceText && !matrixText && !ctxText
+            ? "\nלא נמצא באתר חומר שעונה על השאלה הזאת. אמור זאת בפשטות, אל תציג ידע כללי או פרשנות כממצא של האתר, והצע מה אפשר לבדוק.\n" : "") +
           rzMtxFacts +
           surfaceText +
           semText +
@@ -5004,7 +5018,8 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
     return ready;
   } catch (e) {
     await finishOperationalTrace(activeTrace, "failed_with_reason", "unhandled_exception");
-    return json({ analysis: null, error: String(e).slice(0, 200), trace_id: activeTrace?.traceId || null }, 200);
+    console.error("ai-analyze unhandled:", e);
+    return json({ analysis: null, error: "internal_error", trace_id: activeTrace?.traceId || null }, 200);
   } finally {
     if (nameHold) await traceRpc("name_reading_finish_v1", { ...nameHold, p_valid: false });
   }

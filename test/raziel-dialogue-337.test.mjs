@@ -79,3 +79,61 @@ for (const dialogue of dialogues) {
     assert.deepEqual(problems, []);
   });
 }
+
+// ── Server candidate (branch only; the live server is unchanged until a release is approved) ──
+const ask = (subject, options = {}) => runAiAnalyze({
+  allowed: true, ...options, body: { subject, research_contract: "public-number-research-run-v1", ...(options.body || {}) },
+});
+const engineAnswer = (intent, subject, extra = {}) => ({
+  enabled: true, mode: "deterministic", availability: "available", intent, subject, needs_synthesis: false,
+  answer: `${subject} = 1 (גימטריה רגילה — עובדה מאומתת במנוע).`, facts: [], capability_class: "gematria_expression",
+  minimum_intelligence: "L0_DETERMINISTIC", trace: {}, ...extra,
+});
+
+test("server: a direct engine answer only for a sentence that was understood", async () => {
+  for (const [question, subject] of [["כמה זה משיח", "משיח"], ["מה הגימטריה של אברהם אבינו?", "אברהם אבינו"]]) {
+    const run = await ask(question, { answer: engineAnswer("gematria", subject) });
+    assert.equal(run.result.engine, "deterministic", question);
+    assert.equal(run.models.length, 0);
+  }
+  for (const [question, subject] of [
+    ["כמה זה משיח ומה הקשר לנחש", "משיח ומה הקשר לנחש"],
+    ["אפשר להסביר לי את השיטה של גימטריה?", "אפשר להסביר לי השיטה"],
+    ["איך מחשבים גימטריה?", "מחשבים"],
+  ]) {
+    const run = await ask(question, { answer: engineAnswer("gematria", subject) });
+    assert.notEqual(run.result.engine, "deterministic", question);
+    assert.doesNotMatch(String(run.result.raziel?.answer), /עובדה מאומתת במנוע/, question);
+    assert.equal(run.models.length, 1, question);
+  }
+});
+
+test("server: «ספר לי על…» is not refused as a source search", async () => {
+  const clarify = { enabled: true, mode: "needs_clarification", intent: "tanakh_source", needs_synthesis: false, reason: "חיפוש מקור נתמך כרגע למילה בודדת בלבד" };
+  const story = await ask("ספר לי על אברהם אבינו", { answer: clarify });
+  assert.equal(story.models.length, 1);
+  const search = await ask("איפה מופיע אברהם אבינו בתנ״ך?", { answer: clarify });
+  assert.equal(search.models.length, 0);
+});
+
+test("server: evidence is fetched for the named subject, and a gap is stated", async () => {
+  const run = await ask("ספר לי על אברהם אבינו", { answer: { enabled: true, mode: "no_match" } });
+  const context = run.calls.find((call) => call.name === "metatron_context");
+  assert.deepEqual(context.payload.p_request.entities.map((entity) => entity.value), ["אברהם אבינו"]);
+  assert.match(run.models[0].user, /לא נמצא באתר חומר שעונה על השאלה/);
+  const open = await ask("איך מתחילים ללמוד את זה מההתחלה בעצם", { answer: { enabled: true, mode: "no_match" } });
+  assert.deepEqual(open.calls.find((call) => call.name === "metatron_context").payload.p_request.entities, []);
+});
+
+test("server: facts sent by the browser are not labelled as verified by the server", async () => {
+  const run = await ask("מה המשמעות של הדף?", { answer: { enabled: true, mode: "no_match" }, body: { facts: ["רגיל: 358"] } });
+  assert.match(run.models[0].user, /לא נבדקו מחדש בשרת/);
+  assert.doesNotMatch(run.models[0].user, /עובדות מאומתות מהמנוע|לא נמצא באתר חומר/);
+});
+
+test("server: a question about a subject is not answered by the calculation prompt", async () => {
+  for (const question of ["מה זה גימטריה?", "איך מחשבים גימטריה?"]) {
+    const run = await ask(question, { answer: { enabled: true, mode: "no_match" } });
+    assert.doesNotMatch(String(run.result.raziel?.answer), /כדי לחשב בלי לנחש/, question);
+  }
+});

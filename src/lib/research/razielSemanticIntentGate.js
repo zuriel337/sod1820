@@ -118,6 +118,9 @@ export function resolveRazielDeterministicGuidance(message) {
       kind: "research_menu",
     });
   }
+  // A question about a subject ("מה זה גימטריה?", "איך מחשבים?") is for the brain to answer, not a
+  // calculation that is missing its expression.
+  if (/^(?:מה|איך|כיצד|למה|מדוע|האם|מי|ספר|ספרי|תספר)(?:\s|$)|(?:^|\s)(?:להסביר|לספר|ללמד|הסבר|תסביר|תסבירי)(?:\s|$)/u.test(q)) return null;
   const canonicalRequest = resolveRazielCanonicalRequest(q);
   if (canonicalRequest.status === "clarify") {
     return Object.freeze({
@@ -995,3 +998,51 @@ export function validateRazielSemanticIntent(candidate, question) {
 }
 
 export default validateRazielSemanticIntent;
+
+// ── A direct engine answer is accepted only for a sentence that was understood as a whole ─────
+// The database resolver can take the words left over after its stop list and treat them as the
+// subject. Its answer is used as is only when the sentence is that subject plus command words.
+const ENGINE_COMMAND_WORDS = new Set([
+  "כמה", "זה", "שווה", "מה", "של", "את", "על", "ל", "ב", "לי", "נא", "בבקשה", "גם", "כל",
+  "גימטריה", "הגימטריה", "בגימטריה", "גימטריא", "בגימטריא", "גימטריות", "הגימטריות", "ערך", "הערך",
+  "חשב", "חשבי", "תחשב", "תחשבי", "חישוב", "בדוק", "בדקי", "תבדוק", "תבדקי", "תן", "תני", "הראה",
+  "המילה", "השם", "הביטוי", "מילה", "שם", "ביטוי", "השיטות", "בשיטה", "הרגילה", "רגילה",
+  "איפה", "היכן", "פעמים", "מופיע", "מופיעה", "מוזכר", "מוזכרת", "נזכר", "כתוב", "כתובה",
+  "בתנ", "ך", "תנ", "התנ", "בתנך", "התנך", "תנך", "בתורה", "התורה", "בפסוקים", "פסוק", "פסוקים", "מקור", "מקורות",
+  "חפש", "חפשי", "תחפש", "תחפשי", "מצא", "מצאי", "תמצא", "דילוג", "דילוגים", "בדילוגים", "אותיות",
+  "בצופן", "צופן",
+]);
+const NOT_A_SUBJECT = /^(?:מה|כמה|למה|מדוע|איך|כיצד|האם|מי|איפה|היכן|מתי|לי|אפשר|קשר|הקשר|ההבדל|להסביר|הסבר|תסביר|ספר)$/u;
+const engineTokens = (value) => grammarText(value).replace(/[^\p{L}\p{N}]+/gu, " ").split(/\s+/u).filter(Boolean);
+
+export function razielConfirmedEngineSubject(question, subject) {
+  const words = engineTokens(question);
+  const named = engineTokens(subject);
+  if (!named.length || razielNamesNothing(subject) || named.some((word) => NOT_A_SUBJECT.test(word.replace(/^ו/u, "")))) return false;
+  const at = words.findIndex((_, start) => named.every((word, offset) => words[start + offset] === word));
+  if (at < 0) return false;
+  return [...words.slice(0, at), ...words.slice(at + named.length)]
+    .every((word) => ENGINE_COMMAND_WORDS.has(word) || ENGINE_COMMAND_WORDS.has(word.replace(/^ו/u, "")));
+}
+
+// A source search is asked for in so many words; "ספר לי על X" is not one.
+export function isRazielSourceSearchCommand(question) {
+  const q = grammarText(question);
+  return /(?:^|\s)(?:מופיע|מופיעה|מוזכר|מוזכרת|נזכר)(?:\s|$)|^(?:חפש|חפשי|תחפש|מצא|תמצא)\s|(?:^|\s)(?:בתנ.?ך|בתנך|בפסוקים)(?:\s|$)/u.test(q);
+}
+
+// What evidence should be fetched for: the subjects the sentence names, never the sentence itself.
+export function razielRetrievalSubjects(question) {
+  const q = grammarText(question);
+  const carried = /\(על ([^()]+)\)$/u.exec(q)?.[1];
+  if (carried) return Object.freeze([clean(carried, 80)]);
+  const named = razielTopicSubjects(q).map((subject) => subject.label);
+  if (named.length) return Object.freeze(named);
+  // "איפה מופיע X בתנ״ך", "חפש את X בדילוגים", "X בגימטריה": the slot between the command words.
+  const slot = q.replace(/^(?:(?:איפה|היכן|כמה\s+פעמים)\s+(?:מופיע|מופיעה|מוזכר|מוזכרת|נזכר|כתוב)|חפש|חפשי|מצא|בדוק)\s+(?:את\s+)?/u, "")
+    .replace(/(?:\s+(?:בגימטרי[הא]|בדילוגים|בתורה|בתנ.?ך|בתנך))+$/u, "");
+  // A short bare name or phrase ("אברהם אבינו") is itself the subject.
+  const words = slot.split(" ");
+  const bareName = words.length <= 3 && !razielNamesNothing(slot) && !NOT_A_SUBJECT.test(words[0].replace(/^ו/u, ""));
+  return Object.freeze(bareName ? [slot] : []);
+}
