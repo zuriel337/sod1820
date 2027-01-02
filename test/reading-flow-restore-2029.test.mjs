@@ -150,6 +150,28 @@ test("wiring: loaded on approach after the comments, and in the footer on demand
   assert.match(reader, /export async function fetchContentSeriesMembers2029\([\s\S]*?fetchSeriesPreview\(spec[\s\S]*?projectContentSeriesItems\(read\.rows, spec\)/, "the series' existing read and projection");
 });
 
+// ZURIEL 31.12.2026: the footer's row stood still while guest creators published in the category; the Home already showed them.
+test("the footer's \"מימד חמש\" row follows the whole category: a guest creator by date and with credit, and the series itself unchanged", async () => {
+  const { fetchContentSeriesMembers2029 } = await import("../src/lib/research/contentSeries2029Projection.js");
+  const { fetchDimensionFiveLatest2029 } = await import("../src/lib/research/dimensionFiveSeries2029.js");
+  const d5 = (id, day, author, more = {}) => ({ id, slug: `d5-${id}`, title: `פרק ${id}`, author, categories: ["מימד חמש"], tags: [], date: `2026-12-${day}T09:00:00Z`, home_hidden: false, ...more });
+  const data = [d5(9, "31", "בדרך לנצח"), d5(8, "29", "guest-one · TikTok"), d5(7, "28", "guest-two", { home_hidden: true }), d5(6, "27", "guest-three", { tags: ["טיוטה"] }),
+    d5(5, "26", null), d5(5003, "25", "אחר"), d5(4, "24", "בדרך לנצח", { home_hidden: true }), d5(3, "23", "אחר", { categories: ["אחרת"] })];
+  const reads = [];
+  const client = { from() { const query = { filters: [], select() { return query; }, or(value) { query.filters.push(value); return query; }, eq(...value) { query.filters.push(value.join("=")); return query; }, contains(field, values) { query.filters.push(`${field}:${values}`); return query; }, order() { return query; },
+    limit(count) { reads.push({ filters: query.filters, count }); return Promise.resolve({ data, error: null, count: data.length }); } }; return query; } };
+  const row = await fetchDimensionFiveLatest2029({ client });
+  assert.deepEqual(row.map(item => [item.id, item.guest337 === true, item.author]), [["9", false, "בדרך לנצח"], ["8", true, "guest-one · TikTok"], ["5", true, null], ["5003", false, "אחר"], ["4", false, "בדרך לנצח"]],
+    "every public Post of the category by date; a draft, another category and a guest hidden from the Home stay out");
+  assert.equal(reads.length, 1, "one read, as before"); assert.equal(reads[0].count, 12);
+  assert.equal(reads[0].filters[0], "categories:מימד חמש"); assert.match(reads[0].filters[1], /tags\.not\.ov/, "the public boundary");
+  const series = await fetchContentSeriesMembers2029("dimension-five", { client });
+  assert.deepEqual(series.map(item => item.id), ["9", "5003", "4"], "the series keeps its own members"); assert.ok(series.every(item => !item.guest337));
+  assert.match(reads[1].filters[0], /author\.eq\."בדרך לנצח"/);
+  const file = await read("src/components/experience2029/DimensionFiveRow2029.jsx");
+  assert.match(file, /fetchDimensionFiveLatest2029\(\{ limit:D5_ROW_LIMIT/); assert.match(file, /onClick=\{item\.guest337 \? undefined : event => openAt\(event, index\)\}/, "a guest's Post opens as its page, not in the series' player");
+});
+
 test("end of a Post: unverified rows remain outside the shared recent-publication list", async () => {
   const { groupRowToWorldUpdate } = await import("../src/lib/research/worldGroupSource.js");
   const group = (n, h) => groupRowToWorldUpdate({ id: `20000000-0000-4000-8000-00000000000${n}`, body: `הודעה ${n}`, created_at: iso(h), contributor_slug: "tzvi-opoc", contributor_name: "צבי", group_proof: true, proof_basis: "verified_phone_unique" });

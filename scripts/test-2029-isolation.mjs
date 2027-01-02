@@ -83,7 +83,9 @@ for (const source of expected) {
 assert.equal(app2029.includes('path="/book/:slug" element={<BooksEntry2029 />}' ), true, "canonical Book detail must use the shared current reader admission");
 assert.equal(app2029.includes('path="/books" element={<BooksEntry2029 />}' ), true, "Book library must share the same current reader admission");
 assert.match(app2029, /function BooksEntry2029\(\)[\s\S]*?if \(PUBLIC_READING_RELEASE && \(!isAdmin \|\| loading \|\| slug === "ahavat-torah"\)\) return <Locked flag="lock_books" homeHref="\/2029"><PublicLibraryContinuity2029Page kind="books" \/><\/Locked>;/, "unresolved and ordinary identities must only enter the bounded public reader, including the approved Ahavat prototype");
-assert.match(app2029, /function BooksEntry2029\(\)[\s\S]*?return <Locked flag="lock_books" requireFlag allowAdminView homeHref="\/2029"><Books2029Page \/><\/Locked>;/, "full Book screens retain their existing gate and explicit authenticated admin screen admission");
+assert.match(app2029, /function BooksEntry2029\(\)[\s\S]*?return <Locked flag="lock_books" requireFlag allowAdminView homeHref="\/2029"><RoyalBooks2029Page desk=\{<Books2029Page \/>\} \/><\/Locked>;/, "full Book screens retain their existing gate and explicit authenticated admin screen admission");
+assert.equal(app2029.split("<Books2029Page />").length, 2, "the desk of a book is brought in one place only, behind that gate");
+assert.match(read("src/pages/RoyalBooks2029Page.jsx"), /desk && isAdmin && !loading \? <DeskOfBook \{\.\.\.\{ slug, desk \}\}>\{page\}<\/DeskOfBook> : page;/, "and it opens for a confirmed admin only; everyone else keeps the reader's page behind its own book gate");
 for (const route of ["/books", "/book/existing", "/books/existing"]) {
   const expected = route.startsWith("/books/") ? "continuation" : "public";
   assert.equal(publicReadingPath(route), expected, "public library metadata and source-gated reader identities remain reachable");

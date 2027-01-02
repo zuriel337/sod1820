@@ -5,7 +5,7 @@ import {entityFromPhrase,entityFromNumber} from "../../lib/research/entity.js";
 import {buildCalculatorSavedEntity,matchingSavedCalculatorPhrase} from "../../lib/research/calculatorSavedEntity2029.js";
 import {localMethodVersion} from "../../lib/research/gematriaFindingIdentity.js";
 import {numberCutOrdinals,readNumberCut} from "../../lib/research/numberCutAddress2029.js";
-import {entityIdentity} from "../../lib/research/researchSyncState.js";
+import {entityForList,sameItem} from "../../lib/research/itemIdentity2029.js";
 import {useResearchAdd2029} from "../../lib/research/personalSaveIndicator.js";
 import {numberExpressionFocusHref} from "../../lib/research/numberExpressionFocus.js";
 import {personalActionsLocked} from "../../lib/publicLaunch2029.js";
@@ -35,10 +35,11 @@ export default function ResearchActions2029({expression,method,label,result,root
     link:link || focused || bare,
     metadata:{...kept?.metadata,method:named?method:null,value,root:root??value,...(partner?{crossingPartner:partner}:{})}
   };
-  const same=row=>entityIdentity(row)===entityIdentity(finding) || Boolean(finding.metadata?.findingId && row?.metadata?.findingId===finding.metadata.findingId);
-  const adding=useResearchAdd2029({research,entity:finding,owner:auth.user?.id,same}), {inResearch}=adding;
+  // The library, the research and the pins are three lists: each is asked about this finding, and none answers for another.
+  const same=row=>sameItem(row,finding);
+  const adding=useResearchAdd2029({research,entity:finding,owner:auth.user?.id}), {inResearch}=adding;
   const saved=(research.saved||[]).find(same);
-  const pinned=research.isPinned?.(finding.id);
+  const pinned=(research.pinned||[]).find(same);
   function act(pin){
     if(personalActionsLocked(auth)||!auth.user?.id){
       inform("כניסה לחשבון נדרשת לפעולות אישיות");
@@ -47,7 +48,7 @@ export default function ResearchActions2029({expression,method,label,result,root
     }
     // Research and pin belong to every signed-in member, on every page (53c696ac, decision 2); the provider admits the action.
     if(!pin){inform("");adding.add();return;}
-    inform(research.togglePin?.(finding)?(pinned?"ההצמדה הוסרה":"הוצמד"):"הפעולה לא בוצעה. נסו שוב.");
+    inform(research.togglePin?.(pinned||entityForList(research.pinned,finding))?(pinned?"ההצמדה הוסרה":"הוצמד"):"הפעולה לא בוצעה. נסו שוב.");
   }
   const simple={option:"המספר בלבד",url:"https://sod1820.co.il"+bare,title:String(value)};
   const detail={option:"השם והתוצאה",url:"https://sod1820.co.il"+focused,

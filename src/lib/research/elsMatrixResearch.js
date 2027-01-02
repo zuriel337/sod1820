@@ -22,6 +22,8 @@ const idAt = (corpusId, term, start, d) =>
 // Same civil day and short/full spellings as the frozen time experiment.
 // A year stays ambiguous even when a boundary path includes it.
 function calendar(now) {
+  // An omitted clock uses the default Date. Null would silently select the Unix epoch.
+  requireValid(now !== null);
   const ctx = getCurrentTemporalContext(now);
   requireValid(ctx?.time_zone === "Asia/Jerusalem");
   const first = ctx.hebrew.year;

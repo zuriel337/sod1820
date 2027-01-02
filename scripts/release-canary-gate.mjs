@@ -66,6 +66,24 @@ export async function resolveProduction({ fetchImpl = fetch, env = process.env }
   throw Error("active_deployment_unconfirmed");
 }
 
+// A deployment is ready before the domains are moved to it. This waits, up to `limitMs`, until every public host serves the deployment at
+// `deploymentUrl` (its own host, so a second deployment of the same commit is told apart). It reads one small file per host and decides nothing:
+// false means the time ended first, and the canary then judges what the domains serve.
+export async function awaitRouting(deploymentUrl, { fetchImpl = fetch, limitMs = 600000, everyMs = 30000, now = Date.now, sleep = ms => new Promise(done => setTimeout(done, ms)) } = {}) {
+  const wanted = new URL(deploymentUrl).host, until = now() + limitMs;
+  const served = async host => {
+    try {
+      const res = await fetchImpl("https://" + host + "/public-reading-artifact.json?production_identity=" + now(), { redirect: "error", cache: "no-store", signal: AbortSignal.timeout(10000) });
+      return res.status === 200 ? (await res.json()).protectedReview?.host : null;
+    } catch { return null; }
+  };
+  for (;;) {
+    if ((await Promise.all(PUBLIC_HOSTS.map(served))).every(host => host === wanted)) return true;
+    if (now() + everyMs > until) return false;
+    await sleep(everyMs);
+  }
+}
+
 function publicAnon(env) {
   if (env.SUPABASE_ANON_KEY) return env.SUPABASE_ANON_KEY;
   try {
@@ -126,6 +144,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (process.argv[2] === "--resolve-production") {
     const { sourceSha, deploymentId, githubId } = await resolveProduction();
     console.log(sourceSha, deploymentId, githubId);
+  } else if (process.argv[2] === "--await-routing") {
+    const routed = await awaitRouting(process.argv[3]);
+    console.log(routed ? "The domains serve this deployment." : "::warning::The domains did not move to this deployment while the run waited.");
   } else {
     const i = process.argv.indexOf("--production-sha");
     const sha = i > 0 ? process.argv[i + 1] : null;

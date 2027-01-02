@@ -17,8 +17,31 @@ permissions:
   statuses: write
 
 jobs:
+  # A Production deployment is ready before the domains are moved to it (a separate, approved step a few minutes later). Three deployments in a row
+  # (27-28.12.2026) turned red here in seconds for that reason alone. This job waits for the domains, up to ten minutes, outside the canary's own
+  # time and group, so a manual canary is not held up. It judges nothing: the canary below judges whatever the domains serve when it ends.
+  routed:
+    if: github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Wait until the domains serve this deployment
+        env:
+          EVENT_URL: ${{ github.event.deployment_status.environment_url }}
+        run: node scripts/release-canary-gate.mjs --await-routing "$EVENT_URL"
+
   canary:
-    if: github.event_name != 'deployment_status' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    needs: routed
+    # The wait never decides: skipped (schedule, manual) or failed, the canary still runs.
+    if: ${{ !cancelled() && (github.event_name != 'deployment_status' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     # Same group and value as before, now on the job (ZURIEL 1.12.2026): skipped Preview events no longer hold the group, so the
@@ -56,8 +79,12 @@ jobs:
             KIND="deploy"
             CURRENT_PRODUCTION_SHA="$(resolve_latest_production_sha)"
             if [ "$CURRENT_PRODUCTION_SHA" != "$SHA" ]; then
-              echo "::error::Production alias is not bound to event SHA: event=$SHA current=$CURRENT_PRODUCTION_SHA"
-              exit 1
+              # The domains still serve another deployment. It is judged, and its own SHA gets the status; the new one gets none, so the
+              # release gate keeps refusing it (no_canary_evidence) until a canary runs after the domains have moved.
+              MESSAGE="The domains did not move to deployment $SHA. This run judges what they serve, $CURRENT_PRODUCTION_SHA, and is not evidence for $SHA: run the canary again after the move."
+              echo "::warning::$MESSAGE"
+              echo "$MESSAGE" >> "$GITHUB_STEP_SUMMARY"
+              SHA="$CURRENT_PRODUCTION_SHA"
             fi
           else
             SHA="$(resolve_latest_production_sha)"

@@ -24,6 +24,11 @@ import { publicReadingFeatureLock } from "../../lib/publicReadingRelease2029.js"
 import "./royal2029.css";
 import "./nowRoyalCenter2029.css";
 import "./postLatestUpdates2029.css";
+import HomeSince from "./HomeSince.jsx";
+import { keepRead, subjectsOf } from "../../lib/homeSince.js";
+import { isAnon } from "../../lib/privacy.js";
+import { useAuth } from "../../lib/AuthContext.jsx";
+import { contentSeriesByKey, contentSeriesKeysForPost } from "../../lib/research/contentSeries2029Identity.js";
 import WaitingLine from "../WaitingLine.jsx";
 
 export const POST_LATEST_FIRST = 10, POST_LATEST_FIRST_NARROW = POST_LATEST_FIRST, POST_LATEST_ALL = 20;
@@ -48,7 +53,7 @@ function siteUpdateDate(row) {
   return null;
 }
 
-export function postLatestModels2029(feed, postId, { postsOnly = false, galleryInHome = false, living = false } = {}) {
+export function postLatestModels2029(feed, postId, { postsOnly = false, galleryInHome = false, living = false, ciphers = 2, series = false, whole = false } = {}) {
   const base = feed?.siteUpdateItems ?? feed?.items;
   const items = living && feed?.postArrivals?.length
     ? [...feed.postArrivals, ...(base || [])] : base;
@@ -77,7 +82,7 @@ export function postLatestModels2029(feed, postId, { postsOnly = false, galleryI
     if (!target) continue;
     const galleryKey = isGallery ? /^gallery:([a-f0-9-]{36})$/i.exec(row.id)?.[1] : null;
     if (edited) {
-      eligible.push({ ...row, at: item.sourceUpdatedAt, href: item.postHref || row.href, edited,
+      eligible.push({ ...row, at: item.sourceUpdatedAt, href: item.postHref || row.href, edited, proven: proof,
         title: item.label, sourceUpdate: null, sourceTitle: null, isNew: false,
         item: { ...item, sourceUpdate: null, sourceUpdatedAt: null, pinned: false, pinKind: null } });
       continue;
@@ -86,7 +91,8 @@ export function postLatestModels2029(feed, postId, { postsOnly = false, galleryI
       item: { ...item, sourceUpdate: proof, sourceUpdatedAt: null, pinned: false, pinKind: null } });
   }
   // Only an edited public Post can also appear outside the Dimension Five shelf.
-  const candidates = nowModels(eligible).filter(model => model.seriesKey !== "dimension-five" || model.row.edited).map(model => {
+  const every = nowModels(eligible);
+  const candidates = (series ? every : every.filter(model => model.seriesKey !== "dimension-five" || model.row.edited)).map(model => {
     const { item, row } = model;
     const at = formatFullContentCardDate(row.at)?.dateTime;
     if (!at) return null;
@@ -111,8 +117,10 @@ export function postLatestModels2029(feed, postId, { postsOnly = false, galleryI
     return true;
   });
   if (!living) return unique.slice(0, POST_LATEST_ALL);
+  // The front of the palace chooses by itself (homeSince.js). A cut here would drop the newest unit and Posts that were not read behind newer documentations.
+  if (whole) return unique;
   // Pick the two library arrivals before truncating. A busy Post week cannot push them out.
-  const arrivals = unique.filter(model => model.item.sourceKind === "public_cipher").slice(0, 2);
+  const arrivals = unique.filter(model => model.item.sourceKind === "public_cipher").slice(0, ciphers);
   let posts = 0;
   return unique.filter(model => model.item.sourceKind !== "public_cipher" ? ++posts <= POST_LATEST_ALL - arrivals.length : arrivals.includes(model));
 }
@@ -169,6 +177,9 @@ export default function PostLatestUpdates2029({ postId, home = false, postsOnly:
   const feed = useContext(SystemFeedContext2029);
   const [expanded, setExpanded] = useState(false);
   const rootRef = useRef(null);
+  // This list loads when a reader comes near the end of a Post, so whoever came from a search engine or a link has read it too. Private research is not kept.
+  const { user, loading: who } = useAuth();
+  useEffect(() => { if (!home && postId && !who && !isAnon()) keepRead(`post:${postId}`, user?.id || null); }, [home, postId, who, user?.id]);
   const postsOnly = home ? homePostsOnly : CORE_PUBLIC_LAUNCH_2029 && publicReadingFeatureLock("lock_world").enabled;
   const requestDetails = feed?.requestSiteUpdateDetails;
   useEffect(() => {
@@ -180,8 +191,7 @@ export default function PostLatestUpdates2029({ postId, home = false, postsOnly:
   const loading = !feed || Boolean(feed.loading || waitingForDetails);
   const models = useMemo(() => lead && feed?.homeFront ? feed.homeFront : postLatestModels2029(feed, postId, { postsOnly, galleryInHome: home, living: lead }), [feed, postId, postsOnly, home, lead]);
   const first = firstCount;
-  const short = home && lead && !expanded && import.meta.env.VITE_ROYAL_FOUNDATION_PREVIEW === 'true' && document.documentElement.dataset.home337==='short';
-  const shown = short ? homeFrontRows(models, false).slice(0, 3) : lead ? homeFrontRows(models, expanded) : expanded ? models : models.slice(0, first);
+  const shown = lead ? homeFrontRows(models, expanded) : expanded ? models : models.slice(0, first);
   const leadModel = home && lead && !loading && shown[0]?.item.sourceKind !== "public_cipher" ? shown[0] : null;
   const rows = leadModel ? shown.slice(1) : shown;
 
@@ -239,11 +249,29 @@ export default function PostLatestUpdates2029({ postId, home = false, postsOnly:
   </section>;
 }
 
+/** The front of the palace: what is new since the last visit (HomeSince.jsx), over the same rows. A series with a shelf of its own on the Home
+    (Dimension Five) stands among the Posts for its follower, and in one line for everyone else. */
+function HomeNews337({ postsOnly, leadMedia }) {
+  const feed = useContext(SystemFeedContext2029);
+  const waiting = !postsOnly && feed?.requestSiteUpdateDetails && (!feed.siteUpdateSources.requested || feed.siteUpdateSources.loading);
+  const { models, pictures } = useMemo(() => {
+    // The shelf holds the series and the guests of its category, by the same rule as separate337 of the Home. By identity, and never because the short list was full.
+    const d5 = feed?.category337 && contentSeriesByKey("dimension-five"), category = d5 && d5.membership.find(rule => rule.field === "categories")?.value;
+    return { pictures: feed?.siteUpdateSources?.discoveryItems || [], models: postLatestModels2029(feed, null, { postsOnly, galleryInHome: true, living: true, series: true, whole: true }).map(model => {
+      const keys = model.item.sourceKind === "post" ? contentSeriesKeysForPost({ ...model.item, id: String(model.id).replace(/^post:/, "") }) : [];
+      const shelf = Boolean(d5) && model.item.sourceKind === "post" && (model.seriesKey === "dimension-five" || keys.includes("dimension-five") || Boolean(model.item.categories?.includes(category)));
+      const series = [...new Set([...keys, model.seriesKey, shelf && "dimension-five"].filter(Boolean))].map(contentSeriesByKey).filter(Boolean);
+      return { ...model, shelf, subjects: subjectsOf(model.item, series) };
+    }) };
+  }, [feed, postsOnly]);
+  return <HomeSince models={models} pictures={pictures} loading={!feed || Boolean(feed.loading || waiting)} leadMedia={leadMedia} />;
+}
+
 /** Seven distinct Posts including the lead, plus the latest approved library arrivals. */
 export function HomeLatestFront2029({ media, leadMedia = null, postsOnly = false }) {
   const props = { postsOnly, media, leadMedia };
   if (import.meta.env.VITE_ROYAL_FOUNDATION_PREVIEW === 'true' && document.documentElement.dataset.home337 === 'short') {
-    return <PostLatestUpdates2029 home lead firstCount={3} {...props} />;
+    return <HomeNews337 {...props} />;
   }
   return <PostLatestUpdates2029 home lead firstCount={HOME_LATEST_LIVING} {...props} />;
 }

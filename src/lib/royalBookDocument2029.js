@@ -1,7 +1,9 @@
 // The server document of the royal books: the library, the entrance of Ahavat Torah, its research rooms and each of its parts. Title, description,
 // share image, structured data and first words come from the same registries that the pages read (ahavatParts2029.js, royalLibrary2029.js).
 // Every other address of a book (a page, a unit, a search) returns null and keeps the reader's own document.
-import { AHAVAT_BOOK_METADATA, AHAVAT_BOOK_PATH, AHAVAT_MUSEUM_METADATA, AHAVAT_PART_GROUPS, AHAVAT_PARTS, ahavatPart, ahavatPartHref, ahavatPartMetadata, ahavatPartTitle, isAhavatEntrance, isPortion } from "../data/ahavatParts2029.js";
+import { AHAVAT_BOOK_METADATA, AHAVAT_BOOK_PATH, AHAVAT_MUSEUM_METADATA, AHAVAT_PART_GROUPS, AHAVAT_PARTS, ahavatPart, ahavatPartHref, ahavatPartMetadata, ahavatPartTitle, isPortion } from "../data/ahavatParts2029.js";
+import { BOOK_ACCEPTANCE } from "../data/bookAcceptance2029.js";
+import { bookDoor, isBookEntrance } from "../data/bookIntake.js";
 import { getAllBookReaderManifests } from "../data/bookReader2029.js";
 import { LIBRARY_METADATA } from "../data/royalLibrary2029.js";
 import { SITE_NAME } from "./seo.js";
@@ -14,11 +16,11 @@ export async function royalBookDocument2029(path, search = "", site = "") {
   const shelves = getAllBookReaderManifests(), image = site + AHAVAT_BOOK_METADATA.image, home = [[SITE_NAME, "/"], ["היכל הספרים", LIBRARY_METADATA.path]];
   if (path === LIBRARY_METADATA.path) {
     if (new URLSearchParams(search).has("q")) return null;
-    return { ...LIBRARY_METADATA, image: site + LIBRARY_METADATA.image, words: { kind: "library", ...LIBRARY_METADATA, sections: [{ title: "הספרים", items: shelves.map(item => ({ title: item.title, detail: item.author, href: `/book/${item.slug}` })) }] },
+    return { ...LIBRARY_METADATA, image: site + LIBRARY_METADATA.image, words: { kind: "library", ...LIBRARY_METADATA, sections: [{ title: "הספרים", items: shelves.map(item => ({ title: item.title, detail: item.author, href: bookDoor(item.slug, BOOK_ACCEPTANCE[item.slug]?.open) })) }] },
       ld: [{ "@type": "CollectionPage", "@id": site + LIBRARY_METADATA.path, url: site + LIBRARY_METADATA.path, name: "היכל הספרים", description: LIBRARY_METADATA.description, inLanguage: "he-IL", hasPart: [book(site)] }, trail(site, home)] };
   }
   if (path === AHAVAT_BOOK_PATH) {
-    if (!isAhavatEntrance(search)) return null;
+    if (!isBookEntrance(search)) return null;
     return { ...AHAVAT_BOOK_METADATA, image, words: { kind: "book", title: "אהבת תורה", description: AHAVAT_BOOK_METADATA.description,
       sections: AHAVAT_PART_GROUPS.map(group => ({ title: group.title, items: AHAVAT_PARTS.filter(part => part.group === group.id).map(part => ({ title: ahavatPartTitle(part), detail: isPortion(part) ? "" : part.line, href: ahavatPartHref(part.id) })) })) },
       ld: [{ ...book(site), description: AHAVAT_BOOK_METADATA.description, image: [image] }, trail(site, [...home, ["אהבת תורה", AHAVAT_BOOK_PATH]])] };

@@ -85,6 +85,7 @@ export async function readingPersonalResponse(req, { apiKey, clientOrigin, fetch
         || typeof body.p_on === "boolean" && body.p_topic === body.p_topic.trim()
           && !/[\x00-\x1f\x7f]/.test(body.p_topic)
           && (body.p_source === "post_follow_panel_2029" && /^(?:(?:cat|author):\S.{0,119}|series:(?=.{1,120}$)[a-z0-9]+(?:-[a-z0-9]+)*)$/.test(body.p_topic)
+            || body.p_source === "knowledge_follow_2029" && /^(?:number:[1-9]\d{0,5}|codes:new)$/.test(body.p_topic)
             || body.p_source === "writer-2029" && /^author:\S.{0,119}$/.test(body.p_topic))
         // Home follows (ZURIEL 18.11.2026): the reality-stream follow and the series bells for a member's own account.
         || ["home_reality_stream_2029", "gallery_catalog_2029", "gallery_reading_2029", "home_series_2029"].includes(body.p_source)

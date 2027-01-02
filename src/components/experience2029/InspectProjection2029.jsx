@@ -1,33 +1,28 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { FrameState } from "./SystemFrame2029.jsx";
 import LearnMark2029 from "./LearnMark2029.jsx";
 import { publicContextLabel, contextDisplayTitle, entityTypeNounHe } from "./razielSessionSeam2029.js";
 import { buildLearnHelpSeed, getLearnFragment } from "../../lib/entryLearnFragments2029.js";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { useResearch } from "../../lib/research/ResearchProvider.jsx";
-import { listSaveNotice, researchAddNotice, saveIndicatorPhase } from "../../lib/research/personalSaveIndicator.js";
+import { itemKey, knownItem, useResearchAdd2029 } from "../../lib/research/personalSaveIndicator.js";
 import { emitEntryLearn, getConceptFamiliarity, isEntryLearnSurfaceActive, LEARN_LAYER, LEARN_SCOPE, markConceptFamiliarity } from "../../lib/entryLearn2029.js";
 const ShareActions = React.lazy(() => import("../ShareActions.jsx"));
 const SharePending2029 = () => <div className="sod-share-actions" dir="rtl" aria-hidden="true" data-share-pending="true" style={{ marginTop: 10, display: "flex", visibility: "hidden" }}><button type="button" tabIndex={-1} disabled>·</button></div>;
 
-export default function InspectProjection({ target, context, surface = "system", onSetFocus, onSave, onAddResearch, isSaved = false, inResearch = false, onOpenNumber, onNeedHelp, shareHref = null }) {
-  const [commitState, setCommitState] = useState(null);
+export default function InspectProjection({ target, context, surface = "system", onSetFocus, onSave, onAddResearch, onOpenNumber, onNeedHelp, shareHref = null }) {
   const research = useResearch(), userId = useAuth()?.user?.id || null;
-  // A press belongs to one item and one account. What it became is the server's word, said by the one place that words it (foundation 14).
-  const pressKey = `${target?.type}:${target?.id}|${userId || ""}`;
-  const press = commitState?.key === pressKey ? commitState : null;
-  const held = kind => kind === "research" ? inResearch : (research.saved || []).some(row => row.id === target?.id || row.id === `${target?.type}:${target?.id}`);
-  const { syncStatus, syncPending = 0, syncAwaitingAction = false, storageIssue = null } = research;
-  const phase = press ? saveIndicatorPhase({ saved: held(press.kind), syncStatus, syncPending, syncAwaitingAction, attempt: press.ok ? "saving" : "failed" }) : "idle";
-  const pressWords = !press ? "" : !press.ok && !userId ? "כניסה לחשבון נדרשת לפעולות אישיות"
-    : (press.kind === "save" ? listSaveNotice : researchAddNotice)({ phase, syncStatus, storageIssue, syncPending });
-  const commit = (kind, send) => {
-    // Already on this device and not confirmed: the queue it waits in is sent again. Nothing is added twice.
-    const again = phase === "failed" && press.kind === kind && held(kind);
-    const ok = again ? (Promise.resolve(research.retryResearchSync?.()).catch(() => false), true) : Boolean(send?.(target));
-    setCommitState({ kind, ok, key: pressKey });
-  };
-  const addFailed = phase === "failed" && press.kind === "research";
+  // Two buttons, two presses: each follows its own item in its own list, and what became of it is the server's word (foundation 14).
+  // The window may be opened from a row of the personal area, whose address is "<type>:<ref>". It is the same item: one key finds it, and the row itself is saved.
+  const key = itemKey(target), same = row => itemKey(row) === key;
+  const known = key ? knownItem(target, research) : null;
+  const press = (bucket, send) => ({ research, entity: known || (key ? target : null), owner: userId, same, bucket, send: known ? null : one => Boolean(send?.(one)) });
+  const keep = useResearchAdd2029(press("library", onSave)), add = useResearchAdd2029(press("cart", onAddResearch));
+  const said = [["save", keep, "שמירה"], ["research", add, "הוספה למחקר"]].filter(([, one]) => one.notice)
+    .map(([kind, one, name]) => [kind, one, name, one.failed && !userId ? "כניסה לחשבון נדרשת לפעולות אישיות" : one.notice]);
+  // On a phone the answer to a press may land under the bottom bar. After a press, a refusal is brought into view; opening the window moves nothing.
+  const pressed = useRef(false), answer = useRef(null), refused = said.filter(([, one]) => one.failed).map(([kind]) => kind).join();
+  useEffect(() => { if (pressed.current && refused) answer.current?.scrollIntoView?.({ block: "center" }); }, [refused]);
   const numericFamily = target?.type === "number" || target?.type === "phrase";
   const hasMethodContext = Boolean(target?.expression && target?.method && Number.isSafeInteger(Number(target?.resultValue)));
   const conceptKey = hasMethodContext ? "method" : numericFamily ? "anchor" : null;
@@ -140,16 +135,16 @@ export default function InspectProjection({ target, context, surface = "system",
         {hasMethodContext ? <p><strong>{target.expression}</strong> מוצג במוקד הפעיל בשיטה <strong>{target.method}</strong> עם תוצאה <strong>{target.resultValue}</strong>. ההסבר אינו מקור חישוב נוסף.</p> : null}
       </LearnMark2029> : null}
 
-      <div className="sod29-panel-actions-grid">
+      <div className="sod29-panel-actions-grid" onClick={() => { pressed.current = true; }}>
         <button className="sod29-action primary" type="button" onClick={() => onSetFocus(target)}>⌖ התמקד בזה</button>
-        <button className="sod29-action" type="button" data-inspect-action="save" aria-pressed={isSaved} onClick={() => commit("save", onSave)}>{isSaved ? "✓ שמור" : "＋ שמור"}</button>
-        <button className="sod29-action" type="button" data-inspect-action="research" aria-pressed={inResearch && !addFailed} onClick={() => commit("research", onAddResearch)}>{inResearch && !addFailed ? "✓ במחקר" : "◎ למחקר"}</button>
+        <button className="sod29-action" type="button" data-inspect-action="save" aria-pressed={keep.confirmed} onClick={keep.add}>{keep.confirmed ? "✓ שמור" : "＋ שמור"}</button>
+        <button className="sod29-action" type="button" data-inspect-action="research" aria-pressed={add.inResearch} onClick={add.add}>{add.inResearch ? "✓ במחקר" : "◎ למחקר"}</button>
         {numericFamily && onOpenNumber ? <button className="sod29-action" type="button" data-inspect-action="follow" onClick={() => onOpenNumber(target)}>♢ למעקב בדף המספר</button> : null}
       </div>
 
-      {pressWords ? (phase === "failed"
-        ? <FrameState kind="error" title="הפעולה לא נשמרה">{pressWords}</FrameState>
-        : <small role="status" data-inspect-commit={phase} style={{ display: "block", textAlign: "center" }}>{pressWords}</small>) : null}
+      {said.map(([kind, one, name, words]) => one.failed
+        ? <FrameState key={kind} kind="error" title="הפעולה לא נשמרה"><span ref={answer} data-inspect-failed={kind}>{name}: {words}</span></FrameState>
+        : <small key={kind} role="status" data-inspect-said={kind} data-inspect-commit={one.phase} style={{ display: "block", textAlign: "center" }}>{said.length > 1 ? `${name}: ` : ""}{words}</small>)}
 
       {/* The same public page link as "עוד → שיתוף" (framePublicShareHref: account paths, claim/dm and return addresses never travel), with the
           page's own title (ShareActions); on a page with no public link there is nothing to share here. */}

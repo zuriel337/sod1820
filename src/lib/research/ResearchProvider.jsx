@@ -446,7 +446,19 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
     const sessionCurrent = () => pathSession.current.active && access.current.allowed && access.current.epoch === accessEpoch;
     if (!userId) return { ok: false, error: "authentication_required" };
     if (pathSession.current.busy) return { ok: false, error: "path_operation_pending" };
-    const current = normalizeResearchContext(requestedContext || runtime.getSnapshot().context);
+    // What still waits is saved first, by the autosave and with its own key. If it was not, there is no branch and nothing is lost.
+    const before = runtime.getSnapshot().context?.journey;
+    if (before?.pendingSteps?.length) {
+      await autosave.current.retry?.();
+      if (!sessionCurrent()) return { ok: false, error: "session_unavailable" };
+      if (pathSession.current.busy) return { ok: false, error: "path_operation_pending" };
+    }
+    const live = runtime.getSnapshot().context;
+    const current = normalizeResearchContext(requestedContext ? { ...requestedContext, ...(requestedContext.journey?.id === before?.id && { journey: live?.journey }) } : live);
+    if (current?.journey?.pendingSteps?.length) {
+      setPathResume((prev) => ({ ...prev, error: "pending_not_saved" }));
+      return { ok: false, error: "pending_not_saved" };
+    }
     const parentPathId = current?.journey?.kind === "research_path" && isResearchPathId(current?.journey?.id)
       ? current.journey.id
       : null;
@@ -457,10 +469,6 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
       return { ok: false, error: "research_path_resume_required" };
     }
 
-    const branchPoint = Number.isInteger(branchPointStepIndex)
-      ? branchPointStepIndex
-      : Number.isInteger(current?.journey?.position) ? current.journey.position : 0;
-
     pathSession.current.busy = true;
     pathSession.current.version += 1;
     setPathResume((prev) => ({ ...prev, loading: true, error: null }));
@@ -469,12 +477,14 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
       result = await forkResearchPathSnapshot({
         parentPathId,
         parentRevisionId,
-        branchPointStepIndex: branchPoint,
+        branchPointStepIndex,
+        waited: before,
         context: current,
         href,
         label,
         surface,
-        forkKey: researchPathOperationKey("fork"),
+        attempt: pathSession.current,
+        stillOpen: sessionCurrent,
       });
     } catch (error) {
       result = { ok: false, error: error?.message || "fork_failed" };
@@ -487,11 +497,9 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
       return result;
     }
 
-    const position = Math.max(0, (Array.isArray(result.steps) ? result.steps.length : 1) - 1);
-    actions.updateResearchContext({
-      journey: { root: current.journey?.root || current.subject, id: result.path_id, kind: "research_path", position, revisionId: result.revision_id, revisionNo: result.revision_no,
-        pendingSteps: [], lastSavedStep: result.steps?.at(-1) || null },
-    });
+    const { journeyAfter, ...made } = result;
+    actions.updateResearchContext({ journey: journeyAfter(runtime.getSnapshot().context) });
+    result = made;
     setPathResume({ loading: false, latest: result, error: null });
     if (!PUBLIC_READING_RELEASE) {
       emitJourney2029("fork", { context: current, sourceSurface: surface, pathId: result.path_id });

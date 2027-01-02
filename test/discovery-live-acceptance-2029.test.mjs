@@ -12,7 +12,7 @@ import { fetchContentSeriesRegisteredMembers2029 } from "../src/lib/research/con
 const row5107 = { id: 5107, slug: "sharshar-elections-redemption-hints-draft", title: "הבחירות לכנסת ה־26", date: "2026-09-30T08:55:06.593419Z", modified: "2026-11-10T16:56:00.412935Z", source: "ai", home_hidden: false, tags: [] };
 
 test("header date: the newest PROVEN addition (Israel day) outranks an older stored `modified`; never invented, never earlier", () => {
-  assert.equal(postArticleByline2029(row5107).modified, "2026-12-07");
+  assert.equal(postArticleByline2029(row5107).modified, "2026-12-29");
   // a Post with no registered update keeps its stored edit date, and none when it was never edited after publication
   assert.equal(postArticleByline2029({ id: 1, slug: "x", date: "2026-11-01T00:00:00Z", modified: "2026-11-05T10:00:00Z" }).modified, "2026-11-05");
   assert.equal(postArticleByline2029({ id: 1, slug: "x", date: "2026-11-01T00:00:00Z", modified: "2026-11-01T10:00:00Z" }).modified, "");
@@ -39,10 +39,10 @@ test("Home map: a Post with a newer registered update leads AS that update, even
   const old5107 = { id: "5107", slug: row5107.slug, title: row5107.title, href: `/post/${row5107.slug}`, publishedAt: row5107.date };
   const ordered = mapItemsByActivity([bennett, other], [old5107]);
   assert.deepEqual(ordered.map(item => item.id), ["5107", "5157"]); // the list keeps its length; the oldest leaves, Bennett stays once
-  assert.equal(ordered[0].title, "עלה בידי — סוד ההיפוך");
+  assert.equal(ordered[0].title, "יעקב אשר = בנימין נתניהו = 683");
   assert.equal(ordered[0].contextTitle, row5107.title);
-  assert.match(ordered[0].href, /\?unit=yamin-smol-flip-612-216-20261206#yamin-smol-flip-612-216-20261206$/);
-  assert.equal(ordered[0].publishedAt, "2026-12-07T03:59:33.379055Z");
+  assert.match(ordered[0].href, /\?unit=yaakov-asher-683-20261229#yaakov-asher-683-20261229$/);
+  assert.equal(ordered[0].publishedAt, "2026-12-29T13:23:58.363981Z");
   assert.doesNotMatch(String(ordered[0].excerpt), /לא חיזוי/);
   // no registered update newer than the newest publication: the list is untouched
   assert.deepEqual(mapItemsByActivity([bennett, other], []), [bennett, other]);
@@ -76,7 +76,7 @@ test("feed: a Post with a registered update is listed by that update's time (abo
   const edited = { id: 5000, slug: "edited", title: "נערך", date: "2026-11-20T00:00:00Z", modified: "2026-12-01T00:00:00Z", source: "ai", home_hidden: false, tags: [], categories: [] };
   const result = buildWorldDiscoveryStream({ posts: [edited, { ...row5107, tags: [], categories: [], excerpt: "" }], topics: [], research: [], groupItems: [] }, { limit: 10 });
   assert.equal(result.arrivals[0].id, "post:5107");
-  assert.equal(result.arrivals[0].sourceUpdate.eventKey, "posts:5107#yamin-smol-flip-612-216-20261206@backup:544");
+  assert.equal(result.arrivals[0].sourceUpdate.eventKey, "posts:5107#yaakov-asher-683-20261229@backup:589");
   assert.equal(result.arrivals[0].sourcePublishedAt, "2026-09-30T08:55:06.593Z");
   assert.equal(result.items[0].id, "post:5107");
 });

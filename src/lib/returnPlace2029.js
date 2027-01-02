@@ -2,7 +2,7 @@
 // replaces the first-arrival jump and the open/closed state of a details block; the page and the browser test use these same two hooks.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { historyEntryKey, recallForEntry, rememberForEntry, holdPlace, markReturnedEntry, wasReturnedEntry, returnDecision, departEntry, readAnchor } from "./historyEntryMemory2029.js";
+import { historyEntryKey, recallForEntry, rememberForEntry, holdPlace, markReturnedEntry, wasReturnedEntry, returnDecision, departEntry, forgetEntry, readAnchor } from "./historyEntryMemory2029.js";
 
 // A page that remounts on Back and fills in late (the World finding card; the public updates under #world-plane-india). For every history entry the
 // page is shown for: remember that the entry was left in-app and where the reader was; when the entry is opened again by Back, hold that place
@@ -54,6 +54,30 @@ export function useReturnPlace({ active = true, ready, entryKey }) {
       departEntry(entry, lastTop, lastAnchor);
     };
   }, [active, entryKey]);
+}
+
+// One part of a page that owns only its own links (a shelf on the Home, the gate of "מימד חמש" at the end of a Post): a link in it that opened another page brings the reader
+// back to the same line of that link. A place that was kept is dropped once the reader leaves the page by anything else, so the next Back follows the page's own way.
+// back(): called once on such a return. over: a selector of what opens over the page from this part (a film), whose links count as its own.
+export function usePartReturnPlace(part, { active = true, ready = true, back = null, over = null } = {}) {
+  const state = useRef({}); state.current = { ready, back };
+  useEffect(() => {
+    if (!active) return undefined;
+    const entry = historyEntryKey(), { returning, top, anchor } = returnDecision(entry);
+    let left = null;
+    const press = event => {
+      const link = event.target.closest?.("a[href]"), inside = link && part.current?.contains(link);
+      if (inside || (link && over && link.closest(over))) left = { href: link.href, top: window.scrollY, anchor: readAnchor(inside ? link : part.current) };
+    };
+    document.addEventListener("click", press, true);
+    if (returning) state.current.back?.();
+    const stopHold = returning ? holdPlace(top ?? NaN, { ms: 8000, settled: () => state.current.ready, anchor }) : () => {};
+    return () => {
+      document.removeEventListener("click", press, true); stopHold();
+      if (historyEntryKey() === entry) return;
+      if (left && new URL(left.href).pathname === window.location.pathname) departEntry(entry, left.top, left.anchor); else if (returning) forgetEntry(entry);
+    };
+  }, [active]);
 }
 
 // First arrival only: bring the late card to the top. A return keeps the reader's own place.

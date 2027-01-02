@@ -11,7 +11,9 @@ import Renderer, { act } from "react-test-renderer";
 // controlled public reads. No browser, request, live side effect or full build.
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const stripImports = source => source.replace(/^import[^\n]*\n/gm, "");
-const page = stripImports(await readFile(new URL("../src/pages/Posts2029Page.jsx", import.meta.url), "utf8"));
+const page = stripImports(await readFile(new URL("../src/pages/Posts2029Page.jsx", import.meta.url), "utf8"))
+  // the entrance of "מימד חמש" has a test of its own (dimension-five-337)
+  .replace('import("../components/experience2029/DimensionFiveEntrance.jsx")', 'Promise.resolve({ default: () => null })');
 const wrapper = stripImports(await readFile(new URL("../src/pages/PostsTaxonomy2029Page.jsx", import.meta.url), "utf8"))
   .replace('import("../components/experience2029/PrayerCategorySources2029.jsx")', 'import("./src/components/experience2029/PrayerCategorySources2029.jsx")')
   .replace("export default function", "function");

@@ -104,3 +104,6 @@
 .sod29-lecture-facets-count{margin-block:16px;color:var(--s29-accent-text);font-weight:650}
 .sod29-lecture-facets .sod29-posts-library-grid{margin-top:16px}
 @media(max-width:620px){.sod29-lecture-facets{padding:16px 0}.sod29-lecture-facet-controls{display:grid;grid-template-columns:minmax(0,1fr)}}
+
+/* "מימד חמש": the place of its entrance (DimensionFiveEntrance.jsx) is kept before its code arrives, so what stands under it does not move. */
+.sod29-dimension-five-place{min-block-size:1135px;@media(min-width:480px){min-block-size:calc(56.25vw + 955px)}@media(min-width:760px){min-block-size:1150px}}

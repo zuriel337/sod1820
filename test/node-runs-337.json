@@ -1,0 +1,90 @@
+{
+ "about": "Every node test and check runs somewhere, or has its reason here (foundation 17, beside test/browser-runs-337.json). What no workflow starts in one of its commands runs offline in the capability guard: test/helpers/nodeRuns337.mjs, in live-contracts-2029.yml. A name in a comment or in a list of paths starts nothing. A file passes only when one of its tests passed, none failed and none skipped; a plain script must also say that it passed. `skips` holds the only tests that may skip, in this run or in the weekly browser one, each with its reason; one that no longer skips comes off. The waiting lists hold names and only shrink. `through` holds a check that never starts alone, with the test that loads and runs it. `commits` are the old versions that some of these tests compare with; a shallow checkout fetches them first.",
+ "commits": [
+  "6df07087eabd78f7d1b56438b147e2d957ff0ac8",
+  "5cafa111075bbb9a8b9e20a204e8260982edf88b",
+  "63e6882c3b7b4004d337927c7231728a7612d452",
+  "6cd64a79598aaa38de4596f2506beb167447bf1c",
+  "7649e46c199ade990fd75ea8400f60f93522ef82",
+  "dbbe91de46d21a37110664dc732473de6d9cc6ca",
+  "4987d7a12167fbcdc37467b21930f18156438908"
+ ],
+ "through": {
+  "scripts/test-a3-client-correlation-live.mjs": "tests/isolation-a3/client.test.mjs"
+ },
+ "alone": {
+  "why": "writes over a source file and deletes the packaged function while it runs, and another test reads that package",
+  "files": ["test/expression-extract-packaging-guard.test.mjs"]
+ },
+ "skips": {
+  "test/spatial-scene-v1-m2.test.mjs · Blender headless parity (golden) vs JS resolver": "needs Blender, which no runner has; the other tests of the file check the same scene in JavaScript",
+  "test/spatial-scene-v1-m2.test.mjs · Blender headless parity (stress-TRS) vs JS resolver": "needs Blender, which no runner has; the other tests of the file check the same scene in JavaScript",
+  "test/spatial-scene-v1-m3.test.mjs · deterministic pipeline: generator reproduces committed manifest + SVG bytes (skips without fontTools/font)": "needs the Python package fontTools; the committed files themselves are checked by the other tests of the file",
+  "test/spatial-scene-v1-m3.test.mjs · live Blender run (skips without bpy): importer builds glyph curves, not placeholder boxes, and parity stays PASS": "needs Blender, which no runner has; the other tests of the file check the same scene in JavaScript",
+  "test/world-pending-batch-safety-2029.test.mjs · real PostgreSQL executes holds and negative preflight cases without product data": "needs a disposable PostgreSQL in a container; the rest of the file reads the same package without it"
+ },
+ "waiting": {
+  "database": {
+   "why": "needs a PostgreSQL of its own: a disposable server, a container or the pglite package",
+   "files": [
+    "scripts/test-agent-dispatch-one-directional-v16.mjs",
+    "scripts/test-community-repeatable-likes.mjs",
+    "scripts/test-def001b-release-packet.mjs",
+    "scripts/test-post-image-representations-v2.mjs",
+    "test/gematria-intake-method-337.test.mjs",
+    "test/gematria-intake-wa-337.test.mjs",
+    "test/name-reading-server-2029.test.mjs",
+    "test/name-reading-settlement.test.mjs",
+    "test/number-reading-gate-337.test.mjs"
+   ]
+  },
+  "browser": {
+   "why": "opens a browser and a server of its own, for one preview that is over",
+   "files": [
+    "scripts/test-account-access-preview.mjs",
+    "scripts/test-content-visible-before-entry-e2e.mjs",
+    "scripts/test-home-world-flight-preview.mjs",
+    "scripts/test-integrated-preview-login-route.mjs",
+    "scripts/test-journey-source-integration.mjs",
+    "scripts/test-number-method-experience-browser.mjs",
+    "scripts/test-posts-connected-preview.mjs",
+    "scripts/test-posts-continuation-preview.mjs",
+    "scripts/test-topic-source-context-browser.mjs",
+    "scripts/test-topic-source-links-browser.mjs",
+    "scripts/test-world-complete-journey.mjs",
+    "scripts/test-world-source-connections.mjs",
+    "scripts/test-world-source-story-1237.mjs",
+    "scripts/test-world-source-story.mjs"
+   ]
+  },
+  "old": {
+   "why": "fails on main of 30.12.2026, alone and without a network: repair the product, repair the test, or retire it",
+   "files": [
+    "scripts/test-2029-opening-shell.mjs",
+    "scripts/test-public-2029-language.mjs",
+    "test/accent-text-contrast-2029.test.mjs",
+    "test/action-adjacency-2029.test.mjs",
+    "test/ahavat-book-prototype-2029.test.mjs",
+    "test/books-unified-reader-2029.test.mjs",
+    "test/calculator-name-analysis-2029.test.mjs",
+    "test/els-guided-discovery.test.mjs",
+    "test/els-guided-language-recognition.test.mjs",
+    "test/els-research-language-restore.test.mjs",
+    "test/g3-client-correlation.test.mjs",
+    "test/gematria-clickable-everywhere-2029.test.mjs",
+    "test/home-context-code-admission-2029.test.mjs",
+    "test/home-external-intake-337-2029.test.mjs",
+    "test/index-review-20261118.test.mjs",
+    "test/personal-buttons-2029.test.mjs",
+    "test/personal-life-journey-hints-entry-2029.test.mjs",
+    "test/post-lineage-2029.test.mjs",
+    "test/post-reading-style-graph-2029.test.mjs",
+    "test/public-internal-year-copy.test.mjs",
+    "test/public-reading-service-capabilities.test.mjs",
+    "test/pulse-shape-contract-2029.test.mjs",
+    "test/relative-time-boundaries-2029.test.mjs",
+    "test/site-search-2029.test.mjs"
+   ]
+  }
+ }
+}
