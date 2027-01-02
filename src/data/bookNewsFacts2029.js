@@ -4,11 +4,13 @@ export const BOOK_NEWS_FACTS = {
   {
    "surfaceId": "product:book:ahavat-torah",
    "availability": {
-    "flag": "lock_book_ahavat_torah"
+    "flag": "lock_book_ahavat_torah",
+    "within": "lock_books"
    },
    "product": {
     "title": "אהבת תורה",
     "line": "ספר אחד שסופר את התורה: 1,820 פעמים השם, אותיות לפי פרשה וחידושים על כל הסדר.",
+    "parent": "product:books",
     "href": "/book/ahavat-torah",
     "subjects": [
      "number:1820"
@@ -18,77 +20,91 @@ export const BOOK_NEWS_FACTS = {
   {
    "surfaceId": "product:book:daat-tevunot",
    "availability": {
-    "flag": "lock_book_daat_tevunot"
+    "flag": "lock_book_daat_tevunot",
+    "within": "lock_books"
    },
    "product": {
     "title": "דעת תבונות",
     "line": "שיחה בין הנשמה לשכל. כל קו הוא תור אחד, לפי הסדר.",
+    "parent": "product:books",
     "href": "/book/daat-tevunot"
    }
   },
   {
    "surfaceId": "product:book:sefer-yetzirah",
    "availability": {
-    "flag": "lock_book_sefer_yetzirah"
+    "flag": "lock_book_sefer_yetzirah",
+    "within": "lock_books"
    },
    "product": {
     "title": "ספר יצירה",
     "line": "22 אותיות. כל זוג הוא שער, ויחד 231 שערים. הלוח השלם בעמוד 203.",
+    "parent": "product:books",
     "href": "/book/sefer-yetzirah"
    }
   },
   {
    "surfaceId": "product:book:sefer-raziel-hamalach",
    "availability": {
-    "flag": "lock_book_sefer_raziel_hamalach"
+    "flag": "lock_book_sefer_raziel_hamalach",
+    "within": "lock_books"
    },
    "product": {
     "title": "ספר רזיאל המלאך",
     "line": "שמות של 72, של 42 ושל 22, בעמודים 47 עד 58.",
+    "parent": "product:books",
     "href": "/book/sefer-raziel-hamalach"
    }
   },
   {
    "surfaceId": "product:book:sefer-hapliah",
    "availability": {
-    "flag": "lock_book_sefer_hapliah"
+    "flag": "lock_book_sefer_hapliah",
+    "within": "lock_books"
    },
    "product": {
     "title": "ספר הפליאה",
     "line": "327 עמודים ב־11 שערי קריאה. עובי כל קשת הוא מספר העמודים שלה.",
+    "parent": "product:books",
     "href": "/book/sefer-hapliah"
    }
   },
   {
    "surfaceId": "product:book:sefer-habahir",
    "availability": {
-    "flag": "lock_book_sefer_habahir"
+    "flag": "lock_book_sefer_habahir",
+    "within": "lock_books"
    },
    "product": {
     "title": "ספר הבהיר",
     "line": "90 יחידות קצרות במפת הקריאה: שאלה, משל, מאמר ומהלך. כל אחת נקודת אור.",
+    "parent": "product:books",
     "href": "/book/sefer-habahir"
    }
   },
   {
    "surfaceId": "product:book:maamar-esther",
    "availability": {
-    "flag": "lock_book_maamar_esther"
+    "flag": "lock_book_maamar_esther",
+    "within": "lock_books"
    },
    "product": {
     "title": "מאמר אסתר",
     "line": "מגילה פתוחה: פתיחה ועשרה פרקים, לפי אורכם בספר.",
+    "parent": "product:books",
     "href": "/book/maamar-esther"
    }
   },
   {
    "surfaceId": "product:book:bentov-brief-tour-higher-consciousness",
    "availability": {
-    "flag": "lock_book_bentov_brief_tour_higher_consciousness"
+    "flag": "lock_book_bentov_brief_tour_higher_consciousness",
+    "within": "lock_books"
    },
    "product": {
     "title": "סיור קצר בתודעה גבוהה",
     "line": "מערכת בתוך מערכת: כל טבעת היא חלק בספר, ועוביה מספר העמודים.",
+    "parent": "product:books",
     "href": "/book/bentov-brief-tour-higher-consciousness"
    }
   }

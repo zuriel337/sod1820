@@ -515,7 +515,7 @@ export default async function handler(req, res) {
       ? 'id,type,label,description,identity_key,is_active,created_at,book_slug:metadata->>slug,source_ref_prefixes:metadata->source_ref_prefixes,identity_tiers:metadata->identity_tiers'
       : 'metadata,created_at') + '&type=eq.book&is_active=eq.true');
     // The books open and close by their own flags (productLifecycle2029.js); one read for all of them, and today's release state when it fails.
-    const bookFlags = productionReading && books.length ? await fetchAll('site_flags?select=key,enabled,mode,updated_at&key=like.lock_book_*').catch(() => []) : [];
+    const bookFlags = productionReading && books.length ? await fetchAll('site_flags?select=key,enabled,mode,updated_at&key=like.lock_book*').catch(() => []) : [];
     for (const b of books) {
       const item = productionReading ? projectPublicBook2029(b) : null;
       if (productionReading) {
@@ -526,12 +526,12 @@ export default async function handler(req, res) {
         // A book that is read by parts has an address for each of them, from the moment that its own state opens it and its source answers.
         const manifest = getBookReaderManifest(item.slug);
         if (manifest?.intake.parts) {
-          if (!item.manifest || !(await bookIsOpen2029(item.slug, async key => bookFlags.filter(row => row.key === key))) || !(await publicBookSourceAvailable2029(item.manifest))) continue;
+          if (!item.manifest || !(await bookIsOpen2029(item.slug, async () => bookFlags)) || !(await publicBookSourceAvailable2029(item.manifest))) continue;
           for (const [path, priority] of [[`/book/${item.slug}`, '0.7'], ...manifest.chapters.map(part => [`/book/${item.slug}/${part.id}`, '0.6'])]) urls.push({ loc: path, changefreq: 'monthly', priority });
           continue;
         }
         const reader = await fetchPublicLibraryItem2029('books', item.slug, {
-          readRows: async () => books.filter(row => row.book_slug === item.slug), readFlags: async key => bookFlags.filter(row => row.key === key),
+          readRows: async () => books.filter(row => row.book_slug === item.slug), readFlags: async () => bookFlags,
           checkBookSource: async manifest => {
             try { return await publicBookSourceAvailable2029(manifest); }
             catch (error) { sourceError = error; throw error; }

@@ -12,9 +12,9 @@ export function bookStates(books) {
   const row = slug => { const book = getBookReaderManifest(slug); return { id: `row-${slug}`, type: "book", label: book.title, description: book.introduction, identity_key: `book:${slug}`, is_active: true, created_at: "2026-09-10T00:00:00Z", book_slug: slug, source_ref_prefixes: [`book:${slug}`], identity_tiers: { digital_object: { mime: "application/pdf", url: book.pdfUrl } } }; };
   const flags = open => books.map(slug => ({ key: bookFlag(slug), enabled: !open.includes(slug), mode: "all" }));
 
-  // The database and the files of the books, for the server's own readers. `answer: false` = the flags do not answer.
-  async function served(open, run, { answer = true } = {}) {
-    const real = globalThis.fetch, heads = [], files = [], table = Array.isArray(open) ? flags(open) : [];
+  // The database and the files of the books, for the server's own readers. `answer: false` = the flags do not answer; `house` = the lock of all the books.
+  async function served(open, run, { answer = true, house = null } = {}) {
+    const real = globalThis.fetch, heads = [], files = [], table = [...(Array.isArray(open) ? flags(open) : []), ...(house === null ? [] : [{ key: "lock_books", enabled: house, mode: "all" }])];
     globalThis.fetch = async (raw, options = {}) => {
       const url = new URL(raw), of = field => url.searchParams.get(field);
       if (/\/gallery\/|\/book-data\//.test(url.pathname)) files.push(url.href);

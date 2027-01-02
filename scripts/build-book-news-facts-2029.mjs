@@ -11,8 +11,8 @@ const pick = (from, keys) => Object.fromEntries(keys.filter(key => from[key] !==
 
 export function bookNewsFacts() {
   // Every registered book is listed. Whether it is approved, opened and open is decided on the page, by its record and by the live row.
-  const registrations = BOOK_REGISTRATIONS.map(item => ({ surfaceId: item.surfaceId, availability: pick(item.availability, ["flag"]),
-    product: pick(item.product, ["title", "line", "href", "cover", "subjects"]) }));
+  const registrations = BOOK_REGISTRATIONS.map(item => ({ surfaceId: item.surfaceId, availability: pick(item.availability, ["flag", "within"]),
+    product: pick(item.product, ["title", "line", "parent", "href", "cover", "subjects"]) }));
   const authors = Object.fromEntries(getAllBookReaderManifests().filter(book => book.author).map(book => [book.slug, book.author]));
   return { registrations, authors };
 }

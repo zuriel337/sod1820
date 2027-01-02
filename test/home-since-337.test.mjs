@@ -170,3 +170,37 @@ test("a follow that is read late, or that stands beside no other news, can still
     for (const [late, count] of [[20, 12], [1850, 12], [20, 1], [1850, 1]]) assert.deepEqual(await open(late, count), ["codes:new", "number:358"], `answer after ${late}ms, ${count} posts`);
   } finally { for (const [key, was] of Object.entries(kept)) was ? Object.defineProperty(globalThis, key, was) : delete globalThis[key]; }
 });
+
+// Two lists of one length are not one list: a book in the place of a book, a journey in the place of a book, and a book that closes while it is on the screen.
+test("the line of books and journeys follows what it tells and not how many, also when it changes under a reader", { timeout: 60000 }, async () => {
+  const { build } = await import("esbuild"), { JSDOM } = await import("jsdom"), resolveDir = new URL("..", import.meta.url).pathname;
+  const dom = new JSDOM("<!doctype html><div id=root></div>", { url: "https://sod1820.co.il/", pretendToBeVisual: true }), kept = {}, heard = new Set(), fixture = { flags: null, books: [], journeys: async () => [] };
+  for (const key of ["window", "document", "navigator", "localStorage", "sessionStorage", "HTMLElement", "Node"]) { kept[key] = Object.getOwnPropertyDescriptor(globalThis, key); Object.defineProperty(globalThis, key, { value: key === "window" ? dom.window : dom.window[key], configurable: true, writable: true }); }
+  globalThis.__shelf = { fixture, hear: f => { heard.add(f); return () => heard.delete(f); } };
+  try {
+    const plain = { "AuthContext.jsx": "export const useAuth=()=>({user:null,loading:false})", "ResearchProvider.jsx": "export const useResearch=()=>({context:null})",
+      "featureState.js": "import { useSyncExternalStore } from 'react'; export const useLiveLocks=()=>useSyncExternalStore(globalThis.__shelf.hear,()=>globalThis.__shelf.fixture.flags)",
+      "visitorId.js": "export const getVisitorId=()=>'v'", "unitGlance2029.js": "export const keptUnitGlance=()=>null,newestProvenPostId=()=>null,readUnitGlance=async()=>null,registeredWords=()=>null",
+      "bookNews2029.js": "const f=globalThis.__shelf.fixture; export const bookNews=()=>f.books,journeyNews=()=>f.journeys()", "worldGroupSource.js": "export const fetchGroupSourceArrivals=async()=>[]",
+      "postFollowShared2029.js": "export const sharedFollowIO={read:async()=>({topics:[]})}", "HomeFront337.jsx": "export default()=>null", "HomeMapPost337.jsx": "export default()=>null", "WaitingLine.jsx": "export default()=>null", "KnowledgeFollow2029.jsx": "export default()=>null" };
+    const code = (await build({ stdin: { contents: `export { createElement } from "react"; export { createRoot } from "react-dom/client"; export { MemoryRouter } from "react-router-dom"; export { default as HomeSince } from "./src/components/experience2029/HomeSince.jsx";`, resolveDir, loader: "jsx" },
+      bundle: true, write: false, format: "esm", platform: "browser", jsx: "automatic", loader: { ".css": "empty", ".webp": "empty" }, define: { "import.meta.env": "{}", "import.meta.url": "\"https://x.invalid/b.js\"", "process.env.NODE_ENV": "\"production\"" },
+      plugins: [{ name: "alone", setup(b) { b.onResolve({ filter: /\.jsx?$/ }, a => { const file = a.path.split("/").at(-1); return /HomeSince\.jsx$/.test(a.importer) && plain[file] ? { path: file, namespace: "plain" } : null; }); b.onLoad({ filter: /.*/, namespace: "plain" }, a => ({ contents: plain[a.path], loader: "jsx", resolveDir })); } }] })).outputFiles[0].text;
+    const m = await import(`data:text/javascript;base64,${Buffer.from(code).toString("base64")}`), wait = ms => new Promise(done => setTimeout(done, ms)), at = new Date(Date.now() - 2 * H).toISOString();
+    const one = (kind, id, more) => ({ id: `${kind}:${id}`, title: id, at, href: kind === "book" ? `/book/${id}` : `/journeys/${id}`, line: null, cover: null, subjects: [], item: { sourceKind: kind }, row: {}, ...more });
+    const posts = [1, 2].map(n => ({ id: `post:${n}`, href: `/post/${n}`, title: `פוסט ${n}`, at: new Date(Date.now() - n * H).toISOString(), subjects: [], item: { sourceKind: "post", sourcePublishedAt: new Date(Date.now() - n * H).toISOString() }, row: {} }));
+    const box = dom.window.document.getElementById("root"), root = m.createRoot(box), told = () => [...box.querySelectorAll("[data-home-update-item]")].map(x => x.dataset.homeUpdateItem).filter(id => !id.startsWith("post:"));
+    const change = async (books, journeys = async () => []) => { Object.assign(fixture, { books, journeys, flags: { turn: (fixture.flags?.turn || 0) + 1 } }); heard.forEach(f => f()); await wait(120); return told(); };
+    fixture.books = [one("book", "a")]; root.render(m.createElement(m.MemoryRouter, null, m.createElement(m.HomeSince, { models: posts, loading: false }))); await wait(1800);
+    assert.deepEqual(told(), ["book:a"]);
+    const line = box.querySelector('[data-home-update-item="book:a"]'); assert.deepEqual(await change([one("book", "a")]), ["book:a"]); assert.equal(box.querySelector('[data-home-update-item="book:a"]'), line, "nothing changed: the line is the same line");
+    assert.deepEqual(await change([one("book", "b")]), ["book:b"], "a book in the place of a book");
+    assert.deepEqual(await change([], async () => [one("journey", "j")]), ["journey:j"], "a journey in the place of a book");
+    assert.deepEqual(await change([one("book", "b")]), ["book:b"], "and back");
+    await change([one("book", "b", { title: "שם חדש" })]); assert.match(box.querySelector('[data-home-update-item="book:b"]').textContent, /שם חדש/, "the same book with another name");
+    assert.deepEqual(await change([], () => new Promise(() => {})), [], "a book that closed does not wait for an answer about the journeys that never comes");
+    assert.deepEqual(await change([one("book", "b")], async () => { throw new Error("down"); }), ["book:b"], "a failed answer about the journeys holds no book back");
+    assert.deepEqual(await change([]), [], "an approval that is taken back, or a lock that closes, while the Home stands open");
+    root.unmount();
+  } finally { delete globalThis.__shelf; for (const [key, was] of Object.entries(kept)) was ? Object.defineProperty(globalThis, key, was) : delete globalThis[key]; }
+});

@@ -1,8 +1,14 @@
 // Open or not, since when, and what is news about a product. One place for the product map (productLifecycle2029.js) and for the small list
 // the Home reads (bookNews2029.js), so the Home does not load the whole map to tell a book. Pure functions: no network, no React, no clock.
 
-/** What the flag of one product says now: open, for members or closed. Without a live row the registered state answers. */
+/** What the flag of one product says now: open, for members or closed. Without a live row the registered state answers.
+ *  `availability.within` = the flag of the area that holds the product (lock_books holds every book). A closed area closes what is inside it, and an area for
+ *  members leaves nothing inside it more open than that. The area never opens anything (ZURIEL 2.1.2027, integration of #1953). */
 export const flagged = (availability, flags) => {
+  const own = ownFlag(availability, flags), area = availability.within ? flags?.[availability.within] : null;
+  return !area?.enabled || own.state === "closed" ? own : { state: area.mode === "anon" ? "members" : "closed", since: null };
+};
+const ownFlag = (availability, flags) => {
   const row = availability.flag ? flags?.[availability.flag] : null;
   if (!row) return { state: availability.state === "OPEN" ? "open" : "closed", since: null };
   return { state: !row.enabled ? "open" : row.mode === "anon" ? "members" : "closed", since: row.enabled ? null : String(row.updated_at || "").slice(0, 10) || null };
