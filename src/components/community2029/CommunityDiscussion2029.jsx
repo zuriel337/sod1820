@@ -1,11 +1,12 @@
 import React, { useEffect, useId, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { communityActionsLocked } from "../../lib/publicLaunch2029.js";
 import { PUBLIC_READING_RELEASE } from "../../lib/publicReadingRelease2029.js";
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
-import { catalogSubject, cipherSubject, findingSubject, readDiscussionRoot, readDiscussionRoots,
+import { catalogSubject, cipherSubject, findingSubject, readDiscussionRoot, readDiscussionRoots, readPublicCipherTarget,
   DISCUSSION_ORIGIN, likeFirstMessage, mergeLikeAnchor, readDiscussionAnchor, resolveDiscussion, ROOT_PAGE, sourceSubject, submitDiscussion } from "../../lib/community/communityDiscussion2029.js";
+import { cipherCommentGate } from "../../lib/community/cipherCommentGate2029.js";
 import { communityMessageShareUrl } from "../../lib/community/communityMessageShare.js";
 import "./communityDiscussion2029.css";
 import WaitingLine from "../WaitingLine.jsx";
@@ -21,11 +22,13 @@ async function retireAnchor(target) {
 }
 const waiting = <WaitingLine>טוען את השיחה…</WaitingLine>;
 
-function Conversation({ subject }) {
+function Conversation({ subject, gate }) {
   const auth = useAuth();
   const instance = useId();
   // The review artifact never opens actions, even for an elevated viewer.
-  const writable = !PUBLIC_READING_RELEASE && !communityActionsLocked(auth.isAdmin);
+  // A cipher room writes only for a member, and only once its server guard is open (cipherCommentGate); every other subject is unchanged.
+  const writable = !PUBLIC_READING_RELEASE && !communityActionsLocked(auth.isAdmin) && (!gate || gate.write);
+  const returnTo = useLocation().pathname;
   const client = getPublicResearchClient();
   const [state,setState] = useState({});
   const [edit,setEdit] = useState(null);
@@ -105,7 +108,8 @@ function Conversation({ subject }) {
       {likeState==="missing" && <small role="status">אפשרות הלייק להודעה ללא תגובות עדיין לא הופעלה בשרת.</small>}
       {likeState==="failed" && <small role="alert">הלייק לא נשמר. אפשר לנסות שוב.</small>}
     </>}
-    {!writable && <small>בתצוגה זו אפשר לקרוא בלבד.</small>}
+    {gate?.state === "guest" && !PUBLIC_READING_RELEASE && <Link className="r29-btn" to={`/login?returnTo=${encodeURIComponent(returnTo)}`}>התחברות כדי להגיב</Link>}
+    {!writable && gate?.state !== "guest" && gate?.state !== "waiting" && <small>{gate?.state === "member" ? "התגובות בצופן ייפתחו בקרוב." : "בתצוגה זו אפשר לקרוא בלבד."}</small>}
     {writable && edit && <React.Suspense fallback={waiting}>
       {edit.parent && <p>בתגובה להודעה של {edit.parent.authorName}{edit.parent.quote && <> · <q>{edit.parent.quote}</q></>}</p>}
       <Composer key={auth.user?.id} onCancel={()=>setEdit(null)}
@@ -120,7 +124,7 @@ function Conversation({ subject }) {
   </div>;
 }
 
-function Panel({ target, expanded }) {
+function Panel({ target, expanded, gate }) {
   const id = useId();
   const [open,toggle] = useState(expanded);
   const {user} = useAuth();
@@ -129,11 +133,28 @@ function Panel({ target, expanded }) {
   return <div className="r29 shared-discussion" dir="rtl">
     {!expanded && <button className="r29-btn is-quiet" type="button" aria-expanded={open}
       aria-controls={id} onClick={()=>toggle(v=>!v)}>{open ? "סגירת השיחה" : "שיחה בקהילה"}</button>}
-    <div id={id} hidden={!open}>{open && <Conversation key={user?.id || "reader"} subject={subject}/>}</div>
+    <div id={id} hidden={!open}>{open && <Conversation key={user?.id || "reader"} subject={subject} gate={gate}/>}</div>
   </div>;
 }
 
+// A published cipher: the library is asked again (router state is never trusted); a cipher that is not public shows no discussion at all.
+function CipherRoom({ cipher, expanded }) {
+  const auth = useAuth();
+  const [item,setItem] = useState(undefined);
+  useEffect(() => {
+    let active = true;
+    readPublicCipherTarget(cipher.id,cipher.slug).then(found => { if (active) setItem(found || null); }, () => { if (active) setItem(null); });
+    return () => { active = false; };
+  }, [cipher.id,cipher.slug]);
+  const target = cipherSubject(cipher.id,cipher.slug);
+  if (item === undefined || !target) return null;
+  const gate = cipherCommentGate({item,auth});
+  if (gate.state === "hidden") return null;
+  return <Panel key={JSON.stringify(target)} target={target} expanded={expanded} gate={gate}/>;
+}
+
 export default function CommunityDiscussion2029({ source, finding, catalog, cipher, expanded=false }) {
+  if (cipher && !source && !finding && !catalog) return <CipherRoom cipher={cipher} expanded={expanded}/>;
   const target = source ? sourceSubject(source) : finding ? findingSubject(finding)
     : catalog ? catalogSubject(catalog) : cipher && cipherSubject(cipher.id,cipher.slug);
   if (!target) return null;

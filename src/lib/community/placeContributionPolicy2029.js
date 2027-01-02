@@ -22,6 +22,10 @@ export const PLACE_RULES = Object.freeze({
   // Id shapes as regular-expression sources. journey = slug or slug#station, both slugs.
   slug: "^[^/\\\\?#\\s,()\"\\u0000-\\u001f]{1,200}$",
   ids: Object.freeze({ number: "^[1-9]\\d{0,6}$", post: "^[1-9]\\d{0,9}$" }),
+  // A published public cipher is a PLACE for plain comments only (337, 2.1.2027): the same room that already holds its older comments (target_type "els"),
+  // so the history and the new comments stay one thread. Closed here until the server guard (supabase/proposed/cipher-place-guard-337-20270102) is
+  // applied and verified, and then opened by ONE reviewed commit that flips write to true. It is not a PLACE_WRITE type: a cipher keeps its own subject rules.
+  cipher: Object.freeze({ write: false, id: "^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" }),
 });
 
 // body: the parsed add_contribution call. uid: the verified writer. rules: PLACE_RULES (a test may pass another).
@@ -45,6 +49,8 @@ export function placeContributionDecision(body, uid, rules) {
   // The two doors that existed before: unchanged in what they accept.
   if (plain && type === "home" && id === "community" && named) return { ok: true, route: "chat", type, id };
   if (plain && type === "post" && shape("post", id) && named) return { ok: true, route: "post", type, id };
+  // A published cipher: a plain comment (or an answer to one) only, no author override; the server checks that the cipher is published and public.
+  if (plain && type === "els" && named && author === null && rules.cipher && rules.cipher.write === true && typeof id === "string" && new RegExp(rules.cipher.id, "i").test(id)) return { ok: true, route: "place", type, id };
   // New door: a place, only when its entry is open, and then only the six kinds.
   if (typeof type !== "string" || !["number", "post", "topic", "book", "journey"].includes(type) || rules.write[type] !== true || !shape(type, id)) return no;
   if (!rules.kinds.includes(intent) || author !== null) return no;

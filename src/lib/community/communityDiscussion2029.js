@@ -1,6 +1,7 @@
 // Stage C is a projection of research_contributions. Subject identity selects
 // roots only. All descendants and reactions still belong to the message UUID.
 import { PLACE_WRITE } from "./placeContributionPolicy2029.js";
+import { cipherWriteOpen } from "./cipherCommentGate2029.js";
 import { groupRowEligible, mailRowEligible, REALITY } from "./communityGroupStream2029.js";
 import { COMMUNITY_THREAD_UUID as UUID } from "./communityThreadFocus.js";
 import { fetchCommunityMessagePath, fetchCommunityReply, fetchCommunityThread, publishCommunityMessage } from "./communityArchive.js";
@@ -223,6 +224,7 @@ export async function readDiscussionRoot(id, client) {
 export async function submitDiscussion(target, { text, parent, root }, client) {
   if (!known(target)) throw Error("unknown subject");
   if (isPlace(target) && !placeWritable(target.type)) throw Error("place writing is not enabled");
+  if (target.type === "els" && !cipherWriteOpen()) throw Error("cipher writing is not enabled");
   const body = parent?.quote ? appendMessageText(appendMessageQuote("",parent.quote), text.trim()) : text.trim();
   if (!text.trim() || body.length > POST_COMMENT_MAX) throw Error("invalid message");
   if (parent) {
