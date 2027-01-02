@@ -48,10 +48,9 @@ for(const width of [390,1280])
    // The place kept for Or HaGeula beside the messages closes when it has nothing to show (as here). Measured while it closed, the message stood 102px aside (27.12.2026).
    await page.waitForFunction(()=>{const slot=document.querySelector('.og29-slot');return !slot||slot.classList.contains('og29-rest')||!slot.matches('.waiting-line,[aria-busy="true"]');});
    // centered, not cropped/distorted (object-fit contain, natural ratio), inside the viewport
-   const box=await first.locator('.sod29-community-media-item').boundingBox();
-   const imageBox=await single.boundingBox();
+   // The picture, its image and the message are read in one moment: read one after the other, a slow machine moved the message between two readings and the picture seemed 102px aside (31.12.2026).
+   const {box,imageBox,article}=await first.evaluate(message=>{const at=node=>{const r=node.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};},item=message.querySelector('.sod29-community-media-item');return {box:at(item),imageBox:at(item.querySelector('img')),article:at(message)};});
    assert.ok(box.x>=0&&box.x+box.width<=width+1,'no horizontal overflow');
-   const article=await first.boundingBox();
    assert.ok(Math.abs((box.x+box.width/2)-(article.x+article.width/2))<=Math.max(24,article.width*0.06),'picture is centered in the message '+JSON.stringify({box,article}));
    assert.ok(Math.abs(imageBox.width/imageBox.height-800/300)<0.05,'natural ratio kept: no distortion or crop');
    assert.equal(await first.locator('a.sod29-community-attachment-image').count(),0);

@@ -150,6 +150,8 @@ async function screenHarness(path, expose, overrides={}) {
  const actionsLocked=vm.runInNewContext(policy+';publicReadingActionsLocked;', {__SOD_2029_BUILD__:true});
  const context={React,PUBLIC_READING_RELEASE:true,publicReadingActionsLocked:actionsLocked,actionAccess2029:(await accessTable()).actionAccess2029,useAuth:()=>({isAdmin:false,user:null}),useEffect:()=>{},useMemo:fn=>fn(),useRef:initial=>({current:initial}),useState:initial=>[initial,()=>{}],use2029Palette:()=>({}),
   useResearch:()=>({context:{subject:{id:'1820',type:'number',label:'1820'}},addToResearch:()=>calls.push('write'),saveItem:()=>calls.push('write')}),
+  // The Heichal research button is the ONE add hook (useResearchAdd2029; its receipt behavior is proven in test/research-add-receipt-337.test.mjs). The stub writes whenever the page calls it, so a closed control that reached it shows in calls.
+  useResearchAdd2029:({research,entity})=>({inResearch:false,failed:false,notice:'',phase:'idle',add:()=>research.addToResearch(entity)}),
   use2029Shell:()=>({openRaziel:()=>calls.push('model'),returnExact:()=>{},razielLocked:true}),
   useFeatureState:()=>({blocked:true}),supabase:{functions:{invoke:()=>calls.push('invoke')}},getVisitorId:()=>calls.push('visitor'),
   useLocation:()=>({pathname:'/heichal',search:'',hash:'',state:null}),

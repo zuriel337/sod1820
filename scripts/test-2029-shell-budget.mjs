@@ -132,7 +132,11 @@ export function compareShell(base, candidate) {
   }
 }
 
-export function compareSamples(before, after) {
+// Timing slack for the WEEKLY drift run only (ZURIEL 1.1.2027): the larger of 5% and 20ms. Lab timings of one and the same build differ
+// by a few milliseconds, so an exact comparison fails almost every week. Pull-request comparisons pass no tolerance and stay exact.
+export const WEEKLY_TIME_TOLERANCE = Object.freeze({ ratio: 0.05, floorMs: 20 });
+
+export function compareSamples(before, after, { timeTolerance } = {}) {
   assert.ok(before.length >= 5 && before.length === after.length, "incomplete paired evidence");
   const regressions = [], tolerated = [];
   const summary = {};
@@ -145,16 +149,17 @@ export function compareSamples(before, after) {
     };
     const a = stats(before), b = stats(after);
     summary[key] = { before: a, after: b };
-    // Bytes use the same tolerance as compareShell and a growth inside it stays in the report. Times have none.
+    // Bytes use the same tolerance as compareShell; times have one only when the caller passes it. A growth inside either stays in the report.
     for (const q of ["median","p75"]) if (b[q] > a[q])
-      (/bytes/i.test(key) && b[q] <= a[q] + byteSlack(a[q]) ? tolerated : regressions).push(key + "." + q);
+      (b[q] <= a[q] + (/bytes/i.test(key) ? byteSlack(a[q]) : timeTolerance ? Math.max(timeTolerance.floorMs, timeTolerance.ratio * a[q]) : 0)
+        ? tolerated : regressions).push(key + "." + q);
   }
   return { n: before.length, summary, regressions, tolerated };
 }
 
-export function verifyRounds(rounds) {
+export function verifyRounds(rounds, options) {
   assert.ok(rounds.length === 1 || rounds.length === 2);
-  const reports = rounds.map(r => compareSamples(r.before, r.after));
+  const reports = rounds.map(r => compareSamples(r.before, r.after, options));
   const first = reports[0].regressions;
   if (first.length) {
     assert.ok(reports[1], "confirmation required: " + first.join(", "));

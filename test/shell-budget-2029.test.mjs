@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { compareShell, compareSamples, verifyRounds, staticImports, validateHistory, measureBuild, GUARDED_SOURCES } from "../scripts/test-2029-shell-budget.mjs";
+import { compareShell, compareSamples, verifyRounds, WEEKLY_TIME_TOLERANCE, staticImports, validateHistory, measureBuild, GUARDED_SOURCES } from "../scripts/test-2029-shell-budget.mjs";
 
 // The ratchet itself (scripts/test-2029-shell-budget.mjs): what counts as a static import, how a raise is caught, what is measured.
 test("static imports: default/named/side-effect/CSS/multi-line/export-from count; lazy, dynamic and commented imports do not", () => {
@@ -186,4 +186,21 @@ test("guest capture recovers a missing compositor frame only on the same masked 
   page.evaluate = async () => { path = "/another"; };
   await assert.rejects(captureGuestEvidence(page, context, dir), missing);
   assert.equal(attempts, 3);
+});
+
+test("the weekly timing tolerance is the larger of 5% and 20ms, and only when asked for", () => {
+  const rows = (ms, bytes = 100000) => Array.from({ length: 5 }, () => ({ primary_ms: ms, action_ms: ms, bytesReady: bytes, bytesWindow: bytes, journeyBytes: bytes }));
+  const weekly = { timeTolerance: WEEKLY_TIME_TOLERANCE };
+  // Without it a single millisecond is a regression, as on every pull request.
+  assert.ok(compareSamples(rows(25), rows(26)).regressions.includes("primary_ms.median"));
+  // 20ms floor on a short timing, 5% on a long one: the edge is tolerated, one millisecond more is not.
+  for (const [before, edge] of [[25, 45], [1000, 1050], [5000, 5250]]) {
+    assert.deepEqual(compareSamples(rows(before), rows(edge), weekly).regressions, []);
+    assert.ok(compareSamples(rows(before), rows(edge), weekly).tolerated.includes("primary_ms.p75"));
+    assert.ok(compareSamples(rows(before), rows(edge + 1), weekly).regressions.includes("primary_ms.median"));
+  }
+  // Bytes keep their own rule.
+  assert.ok(compareSamples(rows(1000, 100000), rows(1000, 101000), weekly).regressions.includes("bytesReady.median"));
+  const slow = { before: rows(1000), after: rows(1200) };
+  assert.throws(() => verifyRounds([slow, slow], weekly), /confirmed regression/);
 });

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { SYNC_FAILURE_STATUSES, isCloudConfirmed, saveFailureNotice } from './personalSaveDecision.js';
 import { entityIdentity, entityRef } from './researchSyncState.js';
+import { entityForList, sameItem } from './itemIdentity2029.js';
 
 // The ONE visible save indicator (idle -> saving -> confirmed | failed with a retry). Kept out of personalSaveDecision.js on purpose: that file is imported by the
 // research runtime that every page loads, and this one is only needed where a save control is on screen (the shell budget, Speed Law).
@@ -114,7 +115,7 @@ const UNSENT = "עוד לא אושר בחשבון. לחצו שוב כדי לשל
 export function useResearchAdd2029({ research, entity, owner = null, same = null, bucket = "cart", send = null }) {
   const [tried, setTried] = useState(null);
   const identity = entity ? entityIdentity(entity) : "";
-  const receipt = itemReceipt(identity ? research : null, bucket, same || (row => entityIdentity(row) === identity));
+  const receipt = itemReceipt(identity ? research : null, bucket, same || (row => sameItem(row, entity)));
   // An attempt belongs to one item and one account. Another item, or another account, starts without a sentence.
   const attempt = tried && tried.identity === identity && tried.owner === owner ? tried.state : "idle";
   const { syncAwaitingAction = false, storageIssue = null } = research || {}, { status: syncStatus, pending: syncPending } = receipt;
@@ -127,8 +128,9 @@ export function useResearchAdd2029({ research, entity, owner = null, same = null
     let started = true;
     if (receipt.waiting) { if (failed || attempt === "idle") sendWaiting(research); }   // it is in the queue already: sent again, never added twice
     else if (!receipt.confirmed) {
-      const { row } = receipt, item = row || entity;   // a row this device remembers keeps its own words and metadata
-      started = (send && !row ? send(entity) : bucket === "library" ? research?.saveItem?.(item) : research?.addToResearch?.(item)) === true;
+      // A row this device remembers keeps its own words and metadata, and another method of the same expression stands beside it.
+      const { row } = receipt, item = row || entityForList(research?.[bucket === "library" ? "saved" : bucket], entity);
+      started = (send && !row ? send(item) : bucket === "library" ? research?.saveItem?.(item) : research?.addToResearch?.(item)) === true;
       // The runtime stops its queue after a failure. This press is the person's word to go on, so the new item does not need a second one.
       if (started && ["error", "conflict"].includes(research?.syncStatus)) sendWaiting(research);
     }

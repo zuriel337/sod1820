@@ -36,8 +36,8 @@ test("nothing public is left outside: every open research area and every book in
   for (const link of SITE_LINKS.filter(item => item.footer?.group === "research" && item.defaultState === "public")) assert.ok(registered.has(link.id), `not connected to the product lifecycle: ${link.id}`);
   for (const { slug } of getAllBookReaderManifests()) assert.ok(byId[bookProductId(slug)], slug);
 });
-test("a percentage is only counted; without counted work the visitor reads that it was not set", () => {
-  assert.equal(UNMEASURED, "בהכנה — טרם נקבע אחוז השלמה");
+test("a percentage is only counted; without counted work the visitor reads that it is being prepared", () => {
+  assert.equal(UNMEASURED, "בהכנה");
   // The old cards keep their own small file; the same words and the same count on both sides.
   assert.equal(OLD_CARD_WORDS, UNMEASURED);
   for (const [slug, entry] of Object.entries(preparation.books)) {

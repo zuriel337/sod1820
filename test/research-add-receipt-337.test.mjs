@@ -61,16 +61,22 @@ test("the writer's page follows the server after a save: waiting, silent once co
 
 // Who still turns the provider's boolean into a sentence of its own. The list only shrinks.
 const DIRECT = {
-  "src/components/NameMultiSearch.jsx": "says nothing after the click",
   "src/components/experience2029/SystemFrame2029.jsx": "the frame, loaded by every page: its budget and its look are the owner's",
   "src/components/research/WorldReaderActions2029.jsx": "World: paused by the owner",
   "src/lib/research/ResearchProvider.jsx": "the action itself",
   "src/lib/research/useUniversalWorkspace.js": "World: paused by the owner",
-  "src/pages/Heichal2029Page.jsx": "says nothing after the click; a new line in the Hall needs the owner's look",
   "src/pages/World2029Page.jsx": "World: paused by the owner",
 };
 test("no other surface adds to the research by its own words", () => {
   const files = execFileSync("git", ["ls-files", "src"], { encoding: "utf8" }).split("\n").filter(f => /\.jsx?$/.test(f) && !/\.test\./.test(f));
   const direct = files.filter(f => /addToResearch\s*(\?\.)?\(/.test(readFileSync(f, "utf8").replace(/\/\/.*$/gm, ""))).filter(f => f !== "src/lib/research/personalSaveIndicator.js");
   assert.deepEqual(direct.sort(), Object.keys(DIRECT).sort());
+});
+
+test("the Hall and the name search use the one receipt and show its sentence", () => {
+  for (const file of ["src/pages/Heichal2029Page.jsx", "src/components/NameMultiSearch.jsx"]) {
+    const source = readFileSync(file, "utf8");
+    assert.match(source, /useResearchAdd2029\(/, file);
+    assert.match(source, /data-research-add=\{adding\.phase\}[^>]*>\{adding\.notice\}/, file);
+  }
 });
