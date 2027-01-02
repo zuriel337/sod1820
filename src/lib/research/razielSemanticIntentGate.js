@@ -159,6 +159,7 @@ const FUNCTION_WORDS = new Set([
   "הממצאים", "אומר", "אומרת", "קשור", "קשורה", "כתוב", "מופיע", "אתה", "לעומק", "הוא", "היא", "הם",
   "הן", "חשוב", "מיוחד", "המיוחד", "כך", "ככה", "טוב", "אילו", "איזה", "דבר", "עוד", "תראה", "הראה",
   "לבדוק", "תבדוק", "בדוק", "לחקור", "תחקור", "חקור", "להשוות", "יודע", "ידוע", "אומרים", "זאת",
+  "יוצא", "יוצאת", "יוצאים", "שווה", "עצמו", "עצמה",
 ]);
 
 const turnTokens = (value) => grammarText(value).replace(/[,،;:"'״׳()]/gu, " ").split(/\s+/u).filter(Boolean);
@@ -212,7 +213,7 @@ const GENERIC_NOUN = /^ו?ה?(?:מספר|שם|מילה|ביטוי|פסוק|פר�
 const SPEAKER_WORD = /^(?:שלי|שלך|שלנו|שלכם|אצלי|אצלכם|לי|לנו)$/u;
 const METHOD_LENS = /^ב?(?:שיטת|מסתתר|קדמי|משולש|גדול|קטן|סידורי|מילוי)(?:\s|$)/u;
 // About the screen or about keeping something, not about a subject.
-const INTERFACE_TURN = /(?:^|\s)(?:לשמור|שומר|שומרת|שמור|לשתף|להדפיס|להעתיק|הכתב|להגדיל)(?:\s|$)/u;
+const INTERFACE_TURN = /(?:^|\s)(?:לשמור|שומר|שומרת|שומרים|נשמור|שמור|לשתף|משתפים|להדפיס|להעתיק|הכתב|להגדיל|באזור האישי)(?:\s|$)/u;
 // The person leaves the subject.
 const LEAVE_TURN = /^ו?(?:עזוב|עזבי|תעזוב|תעזבי|נעזוב|עזבו|נעבור|בוא נעבור)(?:\s|$)/u;
 const NUMBER_UNIT = /^(?:שנה|שנים|ימים|יום|שעות|דקות|פעמים|אחוז|אחוזים|שקל|שקלים|אגורות|₪|%)/u;
@@ -288,6 +289,8 @@ export function razielFollowUpShape(question) {
   const tokens = turnTokens(q);
   if (!tokens.length || (tokens.length === 1 && /^(?:כן|לא|טוב|אוקיי?|היי|שלום)$/u.test(tokens[0]))) return null;
   if (LEAVE_TURN.test(q) || INTERFACE_TURN.test(q)) return null;
+  // "והתקיעה עצמה כמה היא": the turn names what its pronoun refers to.
+  if (tokens.some((token, index) => /^עצמ(?:ו|ה|ם|ן)$/u.test(token) && index > 0 && !FUNCTION_WORDS.has(bare(tokens[index - 1])) && !POINTER_WORDS.has(tokens[index - 1]))) return null;
   const own = razielTopicSubjects(q);
   // A number of its own stands alone unless a connection is asked for.
   if (/\d/u.test(q) && own.length && !/(?:קשר|מול|לבין|ההבדל)/u.test(q)) return null;
