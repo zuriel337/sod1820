@@ -19,8 +19,9 @@ const FAILED = { key: "crossings", status: "failed", access_filtered: { count: 0
 const LABELS = { ragil: "רגיל", gadol: "גדול", misratar: "מסתתר", miluy: "מילוי", atbash: "אתבש" };
 
 // The values below are inputs to the comparison, not calculations made here.
-const projection = (values, capability = SEARCHED, findings = []) => ({
+const projection = (values, capability = SEARCHED, findings = [], named = null) => ({
   model_input: {
+    ...(named ? { calculation_expressions: [named] } : {}),
     findings,
     capabilities: [capability],
     output_bounds: { source_truncated: false, consumer_truncated: false },
@@ -30,11 +31,11 @@ const projection = (values, capability = SEARCHED, findings = []) => ({
   guards: { existing_result_bundle_is_authority: true },
 });
 
-const pair = (expression, related, first, second, { capability = SEARCHED, requestedMethod, findings } = {}) => (
+const pair = (expression, related, first, second, { capability = SEARCHED, requestedMethod, findings, firstNamed = expression, secondNamed = related } = {}) => (
   buildRazielGroundedSourceComposer([{
     subject: { type: "expression", value: expression, relatedExpression: related, ...(requestedMethod ? { requestedMethod } : {}) },
-    projection: projection(first, capability, findings),
-    ...(second ? { relatedProjection: projection(second) } : {}),
+    projection: projection(first, capability, findings, firstNamed),
+    ...(second ? { relatedProjection: projection(second, SEARCHED, [], secondNamed) } : {}),
   }]).direct_answer
 );
 

@@ -7,6 +7,7 @@ import { buildResearchPlanV2 } from "./researchPlanV2.js";
 import {
   resolveExplicitHebrewExpressionResearchSubject,
   resolveExplicitHebrewExpressionPairResearchSubject,
+  razielPairReference,
   resolveExplicitNumericPairResearchSubject,
   resolveExplicitNumericResearchSubject,
   isRazielCurrentSurfaceQuestion,
@@ -168,6 +169,22 @@ function latestPriorContext(thread) {
   return { candidates: [], explicitTextComputation: false };
 }
 
+function boundPair(question, thread, surfaceSemantic, continuation) {
+  const reference = razielPairReference(question);
+  if (!reference && !continuation) return null;
+  const prior = latestPriorContext(thread);
+  if (prior.candidates.length === 2 && prior.candidates.every((item) => ["phrase", "word"].includes(item?.type))) {
+    return { candidates: prior.candidates, referentSource: "prior_user_turn" };
+  }
+  // The visible crossing is used only when the person's turns name nothing else.
+  if (!reference || prior.candidates.length) return null;
+  const selected = [surfaceSemantic?.number?.expression, surfaceSemantic?.number?.crossingPartner]
+    .map((value) => phraseCandidate(clean(value, 120))).filter(Boolean);
+  return selected.length === 2 && selected[0].label !== selected[1].label
+    ? { candidates: selected, referentSource: "surface_selection" }
+    : null;
+}
+
 function surfaceCandidate(surfaceSemantic) {
   // On the calculator the expression is the research subject and the selected numeric result is
   // its current lens. Prefer that exact expression for a "what am I seeing here" turn so Raziel
@@ -288,10 +305,15 @@ export function resolveRazielConversationTurn({
     ? latestPriorContext(thread)
     : { candidates: [], explicitTextComputation: false };
   const surface = referential && !previous.candidates.length && !previous.conversationOnly ? surfaceCandidate(surfaceSemantic) : null;
+  // "מה הקשר ביניהם", "ובשיטת גדול": both sides stay bound, in the order they were asked or shown.
+  const pair = !explicitCandidates.length ? boundPair(currentQuestion, thread, surfaceSemantic, expressionContinuation) : null;
 
   let candidates = explicitCandidates;
   let referentSource = explicitCandidates.length ? "explicit_current_turn" : "none";
-  if (referential && previous.candidates.length) {
+  if (pair) {
+    candidates = pair.candidates;
+    referentSource = pair.referentSource;
+  } else if (referential && previous.candidates.length) {
     candidates = explicitCandidates.length ? [...previous.candidates, ...explicitCandidates] : previous.candidates;
     referentSource = explicitCandidates.length ? "mixed_prior_and_explicit" : "prior_user_turn";
   } else if (referential && surface) {
@@ -299,7 +321,7 @@ export function resolveRazielConversationTurn({
     referentSource = explicitCandidates.length ? "mixed_surface_and_explicit" : "surface_subject";
   }
 
-  const explicitTextComputation = explicitPhrases.length > 0
+  const explicitTextComputation = pair != null || explicitPhrases.length > 0
     || semantic?.text_computation_requested === true
     || expressionContinuation != null
     || (referential && previous.explicitTextComputation === true)
@@ -339,7 +361,7 @@ export function resolveRazielConversationTurn({
     question: currentQuestion,
     requested_action: route.requested_action,
     requested_by: route.requested_by,
-    referential_follow_up: referential,
+    referential_follow_up: referential || pair != null,
     referent_source: referentSource,
     explicit_identity_keys: Object.freeze(identityKeys(explicitCandidates, currentQuestion)),
     carried_identity_keys: Object.freeze(identityKeys(
@@ -440,6 +462,21 @@ export function projectRazielConversationResolution(resolved) {
         label,
         identity_key: expectedKey,
       })]),
+      pair: null,
+      guards: Object.freeze({ semantic_hint_only: true, server_must_reauthorize: true }),
+    });
+  }
+  if (!numbers.length && textIdentities.length === 2 && exactTextKeys && resolved.referential_follow_up === true
+    && ["prior_user_turn", "surface_selection"].includes(resolved.referent_source)
+    && (expressionContinuation || razielPairReference(resolved.question))) {
+    return Object.freeze({
+      version: RAZIEL_CONVERSATION_RESOLVER_VERSION,
+      requested_action: "connect",
+      referential_follow_up: true,
+      referent_source: resolved.referent_source,
+      identities: Object.freeze(exactTextLabels.map((label) => Object.freeze({
+        type: "phrase", label, identity_key: `phrase:${label}`,
+      }))),
       pair: null,
       guards: Object.freeze({ semantic_hint_only: true, server_must_reauthorize: true }),
     });

@@ -2181,3 +2181,96 @@ test("a pair without an approved relation reads the second profile and states eq
     ["משיח", "נחש"],
   );
 });
+
+const completedPairBundle = (expression) => {
+  const bundle = expressionCrossingBundle(expression);
+  return {
+    ...bundle,
+    capability_trace: bundle.capability_trace.map((capability) => capability.key === "crossings"
+      ? { ...capability, trace: { confirmed_relation_source: { status: "available", semantic_status: "available", public_endpoint_status: "available" } } }
+      : capability),
+  };
+};
+
+test("a method change keeps both sides of the pair and re-reads both under the caller's authority", async () => {
+  const run = await runAiAnalyze({
+    answer: noMatchAnswer(),
+    allowed: false,
+    bearer: "synthetic-anon-key",
+    body: {
+      subject: "ובשיטת רגיל",
+      visitor_id: "vpairmethodfollowup",
+      intelligence_level: "fast",
+      research_contract: CONTRACT,
+      conversation_resolution: {
+        ...expressionPairConversation("משיח", "נחש"),
+        referential_follow_up: true,
+        referent_source: "prior_user_turn",
+      },
+    },
+    researchBundleByExpression: { משיח: completedPairBundle("משיח"), נחש: completedPairBundle("נחש") },
+  });
+
+  assert.equal(run.models.length, 0);
+  assert.match(run.result.raziel.answer, /משיח = נחש = 358 בשיטת רגיל/);
+  assert.deepEqual(
+    run.calls.filter((call) => call.name === "research-run").map((call) => call.payload.expression),
+    ["משיח", "נחש"],
+  );
+});
+
+test("a bundle of another expression is never read as the asked one", async () => {
+  const run = await runAiAnalyze({
+    answer: noMatchAnswer(),
+    allowed: false,
+    bearer: "synthetic-anon-key",
+    body: {
+      subject: "מה הקשר בין משיח לנחש?",
+      visitor_id: "vpairidentitymismatch",
+      intelligence_level: "fast",
+      research_contract: CONTRACT,
+      conversation_resolution: expressionPairConversation("משיח", "נחש"),
+    },
+    researchBundleByExpression: { משיח: completedPairBundle("משיח"), נחש: completedPairBundle("משיח") },
+  });
+
+  assert.doesNotMatch(String(run.result.raziel?.answer || ""), /משיח = נחש/);
+  assert.doesNotMatch(String(run.result.raziel?.answer || ""), /לא נמצא שוויון/);
+});
+
+test("a topic asked without a number reads the registered structure and the public posts that name it", async () => {
+  const run = await runAiAnalyze({
+    answer: noMatchAnswer(),
+    allowed: true,
+    siteSearch: "• ברכת כהנים במרחב: המעטפת עולה 1820.\n• מדוע יש כהנים בממשלה: טקסט שאינו בנושא",
+    body: {
+      subject: "ספר לי על ברכת כהנים",
+      visitor_id: "vtopicbirkat",
+      intelligence_level: "fast",
+      research_contract: CONTRACT,
+    },
+  });
+
+  const search = run.calls.find((call) => call.name === "chat_search_facts");
+  assert.equal(search.headers.authorization, "Bearer synthetic-anon-key", "the search reads as a guest");
+  assert.deepEqual(search.payload, { p_query: "ברכת כהנים", p_limit: 3 });
+  const prompt = run.models.map((model) => JSON.stringify(model)).join(" ");
+  assert.match(prompt, /sg_birkat_kohanim_outer_inner_v1/);
+  assert.match(prompt, /15 מילים/);
+  assert.match(prompt, /9 המילים שבהיקף = 1820, 6 המילים שבפנים = 898, יחד 2718/);
+  assert.match(prompt, /«ברכת כהנים» עצמו = 747/);
+  assert.match(prompt, /אינו נוסח המקרא/);
+  assert.match(prompt, /ברכת כהנים במרחב: המעטפת/);
+  assert.doesNotMatch(prompt, /כהנים בממשלה/);
+});
+
+test("a number question and a calculation command do not open the topic readers", async () => {
+  for (const subject of ["מה יש על 1820", "חשב את ברכת כהנים"]) {
+    const run = await runAiAnalyze({
+      answer: noMatchAnswer(),
+      allowed: true,
+      body: { subject, visitor_id: "vtopicnone", intelligence_level: "fast", research_contract: CONTRACT },
+    });
+    assert.equal(run.calls.filter((call) => call.name === "chat_search_facts").length, 0, subject);
+  }
+});

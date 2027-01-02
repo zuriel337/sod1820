@@ -446,7 +446,10 @@ export function resolveRazielExpressionContinuationDirective(question) {
   // A lens-only turn ("בכל השיטות", "בשיטת מסתתר") is already a complete
   // grammatical continuation. It carries the last explicit expression from the
   // temporary session; it must never be mistaken for a new expression itself.
-  let remainder = clean(command ? command[1] : q, 120);
+  let remainder = clean(command ? command[1] : q, 120)
+    // "ובשיטת גדול", "ומה בשיטת מילוי", "ובמילוי" continue the turn with another method lens.
+    .replace(/^(?:ו\s*מה\s+|ו|מה\s+)(?=בשיטת\s)/u, "")
+    .replace(new RegExp(`^(?:ו\\s*מה\\s+|ו)ב(${PAIR_METHOD_NAMES})$`, "u"), "בשיטת $1");
   const asksConnections = /(?:^|\s)(?:ומצא|מצא|וחפש|חפש|ובדוק|בדוק)(?:\s+לי)?\s+(?:הצלבות|קשרים)$/u.test(remainder);
   remainder = remainder
     .replace(/\s+(?:ומצא|מצא|וחפש|חפש|ובדוק|בדוק)(?:\s+לי)?\s+(?:הצלבות|קשרים)$/u, "")
@@ -765,16 +768,54 @@ export function resolveExplicitHebrewExpressionResearchSubject(question) {
   });
 }
 
+// A method named inside a question about two expressions is a lens on the pair. It is never part of
+// either expression, so it is lifted out before the two subject slots are read.
+const PAIR_METHOD_NAMES = "(?:מילוי(?:\\s+(?:בלבד|דמילוי))?(?:\\s+גדול)?|מסתתר(?:\\s+גדול)?|משולש(?:\\s+(?:גדול|מילה|הפוך|מדרגות))?|ריבוע(?:\\s+גדול)?|הכפלה(?:\\s+גדולה)?|קדמי|גדול|רגיל|סידורי|קטן|אתב[\"״]?ש|אלבם|אטב[\"״]?ח)";
+const GEMATRIA_METHOD_ADJECTIVES = Object.freeze({ "רגילה": "רגיל", "גדולה": "גדול", "קטנה": "קטן", "סידורית": "סידורי" });
+const PAIR_ARROW = "(?:↔️?|⇄|⇆|⟷|<->|<=>)";
+
+export function splitRazielPairMethodLens(question) {
+  const original = grammarText(question);
+  const lens = (rest, method) => {
+    const name = clean(method, 60);
+    return Object.freeze({
+      question: rest.replace(/\s+/gu, " ").trim(),
+      method: canonicalRequestedMethod(GEMATRIA_METHOD_ADJECTIVES[name] || name),
+    });
+  };
+  const gematria = "ב(?:ה)?גימטרי[הא]";
+  const adjective = "(?:רגילה|גדולה|קטנה|סידורית)";
+  const middle = new RegExp(`\\s+(?:${gematria}\\s+)?(?:בשיטת\\s+(${PAIR_METHOD_NAMES})|${gematria}\\s+(${adjective}))(?=\\s+בין\\s)`, "u").exec(original);
+  if (middle) return lens(original.replace(middle[0], ""), middle[1] || middle[2]);
+  const tail = new RegExp(`\\s+(?:${gematria}\\s+)?בשיטת\\s+([\\u0590-\\u05ff+\\s\"״]{2,40})$`, "u").exec(original)
+    || new RegExp(`\\s+${gematria}\\s+(${adjective}|${PAIR_METHOD_NAMES})$`, "u").exec(original)
+    || new RegExp(`\\s+ב(${PAIR_METHOD_NAMES})$`, "u").exec(original);
+  if (tail) return lens(original.slice(0, tail.index), tail[1]);
+  return Object.freeze({ question: original, method: null });
+}
+
+// "ומה הקשר ביניהם" / "למה הם מחוברים" — a question about a pair that is already in front of the
+// person. It names no expression; the two come from the previous turn or the visible selection.
+export function razielPairReference(question) {
+  const { question: q, method } = splitRazielPairMethodLens(question);
+  if (!/^(?:ו\s*)?(?:מה\s+(?:הקשר|היחס)(?:\s+(?:ביניהם|ביניהן|כאן|הזה))?|למה\s+(?:הם|הן)\s+(?:מחוברים|מחוברות|קשורים|קשורות))$/u.test(q)) return null;
+  return Object.freeze({ method });
+}
+
+// "כ״ה ע״א" after a page noun is an address in a book, not an expression to calculate.
+const PAGE_ADDRESS = /^(?:ה?(?:דף|עמוד|פרק|פסוק)\s+(?:[א-ת]{1,2}[״"][א-ת]|[א-ת][׳'])(?:\s+ע[״"׳']?[אב])?|ה?דף\s+[א-ת״"׳']{1,4}\s+ע[״"׳']?[אב])$/u;
+
 // Exact two-expression relation grammar. Both subjects must occupy the complete grammatical
 // slots; this never scans arbitrary prose and never decides that a relationship exists. It only
 // gives the existing canonical crossing path two bounded endpoints to verify.
 export function resolveExplicitHebrewExpressionPairResearchSubject(question) {
-  let q = grammarText(question);
+  const lensed = splitRazielPairMethodLens(question);
+  let q = lensed.question;
   if (!q) return null;
   if (/\s+(?:לא|בלי|ללא)\s+ב?גימטרי[הא]$/u.test(q)) return null;
   // "Difference" alone asks for an explanation, not numerical research. Only a calculation
   // modifier in the grammatical request (not a known content name) opts it into the pair path.
-  let explicitGematria = false;
+  let explicitGematria = lensed.method != null;
   q = q.replace(/^מה\s+(הקשר|היחס|ההבדל)\s+בגימטרי[הא]\s+בין\s+/u, (_, relation) => {
     explicitGematria = true;
     return `מה ${relation} בין `;
@@ -787,15 +828,22 @@ export function resolveExplicitHebrewExpressionPairResearchSubject(question) {
     explicitGematria = true;
   }
   if (/^מה\s+ההבדל\s+בין\s+/u.test(q) && !explicitGematria) return null;
-  const match = /^(?:מה\s+(?:הקשר|היחס|ההבדל)\s+בין|(?:מצא|מצאי|בדוק|בדקי|תבדוק|תבדקי)(?:\s+לי)?\s+(?:את\s+)?(?:הקשר|היחס)\s+בין)\s+(.+?)\s+(?:לבין\s+|מול\s+|עם\s+|ל(?=[\u0590-\u05ff])|ו(?=[\u0590-\u05ff]))(.+)$/u.exec(q);
+  // "שלום ↔ אור" names two expressions; the arrow is a relation sign, never part of a phrase.
+  const match = new RegExp(`^(?:(?:מה\\s+)?(?:ה?קשר|היחס)\\s+(?:בין\\s+)?)?(.+?)\\s*${PAIR_ARROW}\\s*(.+)$`, "u").exec(q)
+    || /^(?:מה\s+(?:הקשר|היחס|ההבדל)\s+בין|(?:מצא|מצאי|בדוק|בדקי|תבדוק|תבדקי)(?:\s+לי)?\s+(?:את\s+)?(?:הקשר|היחס)\s+בין)\s+(.+?)\s+(?:לבין\s+|מול\s+|עם\s+|ל(?=[\u0590-\u05ff])|ו(?=[\u0590-\u05ff]))(.+)$/u.exec(q);
   if (!match) return null;
   const expressions = [validExplicitHebrewExpression(match[1]), validExplicitHebrewExpression(match[2])];
   if (!expressions.every(Boolean) || expressions[0] === expressions[1]) return null;
-  return Object.freeze({ expressions: Object.freeze(expressions), requested_action: "connect" });
+  if (expressions.some((expression) => PAGE_ADDRESS.test(expression) || /[↔⇄⇆⟷]/u.test(expression))) return null;
+  return Object.freeze({
+    expressions: Object.freeze(expressions),
+    requested_action: "connect",
+    ...(lensed.method ? { requested_method: lensed.method } : {}),
+  });
 }
 
 function resolveCandidateExpressionPair(question) {
-  const q = grammarText(question);
+  const q = splitRazielPairMethodLens(question).question;
   const match = /^(?:השווה|השווי|תשווה)(?:\s+לי)?(?:\s+בין)?\s+(.+?)\s+(?:לבין\s+|מול\s+|עם\s+|ו(?=[\u0590-\u05ff]))(.+?)(?:\s+בכל\s+השיטות)?$/u.exec(q);
   if (!match) return null;
   const expressions = [validExplicitHebrewExpression(match[1]), validExplicitHebrewExpression(match[2])];
@@ -943,6 +991,7 @@ export function resolveRazielCanonicalRequest(question) {
     "expression_pair",
     expressionPair.requested_action,
     expressionPair.expressions.map((expression) => expressionSubjectFromSlot({ expression, observedValue: null })),
+    { requested_method: expressionPair.requested_method || null },
   );
 
   // Keep content/concept comparisons out of calculation, including numerals inside names.

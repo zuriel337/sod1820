@@ -3,8 +3,8 @@ import { selectRazielIntelligence, RAZIEL_LEVELS } from "../_shared/razielIntell
 import { whatsappSurfaceProfileText, continuationHrefFromSurface } from "../_shared/waRazielRender.ts";
 import { supabaseServiceHeaders } from "../_shared/supabaseServiceHeaders.js";
 import { buildRazielResultBundleConsumer } from "../../../src/lib/research/razielResultBundleConsumer.js";
-import { buildRazielGroundedSourceComposer, razielMethodLayerNumbers } from "../../../src/lib/research/razielGroundedSourceComposer.js";
-import { RAZIEL_SEMANTIC_INTENT_VERSION, isRazielCurrentSurfaceQuestion, isRazielSourceSearchCommand, razielConfirmedEngineSubject, razielRetrievalSubjects, resolveRazielCanonicalRequest, resolveRazielConversationalAct, resolveRazielDeterministicGuidance, validateRazielSemanticIntent } from "../../../src/lib/research/razielSemanticIntentGate.js";
+import { buildRazielGroundedSourceComposer, razielMethodLayerNumbers, razielProjectionNamesExpression } from "../../../src/lib/research/razielGroundedSourceComposer.js";
+import { RAZIEL_SEMANTIC_INTENT_VERSION, isRazielCurrentSurfaceQuestion, isRazielSourceSearchCommand, razielConfirmedEngineSubject, razielPairReference, razielRetrievalSubjects, resolveRazielCanonicalRequest, resolveRazielConversationalAct, resolveRazielDeterministicGuidance, validateRazielSemanticIntent } from "../../../src/lib/research/razielSemanticIntentGate.js";
 import { ELS_RAZIEL_PLANNING_ACTION, ELS_RAZIEL_PLANNING_SUBJECT, deriveLockedElsSearchPlan, elsPlanningPrompt, normalizeElsRazielPlanningAction, normalizeElsRazielSearchPlan } from "../../../src/lib/research/elsRazielPlanning.js";
 import { runElsMatrixReadingOperation, razielReadingAnswer, READING_CAPABILITY, READING_OWNER_REF, PROVIDER_LIVE } from "../_shared/elsMatrixReading.js";
 import { normalizeElsMatrixReadingAction } from "../_shared/elsMatrixReadingAction.js";
@@ -18,6 +18,7 @@ import { numberPreview, readModelStream, streamNumberAnswer, wantsNumberStream }
 import { STRUCTURE_READING_HINT, structureReadingMaterial, structureReadingSystem } from "../_shared/structureReading.js";
 import { withProviderBackup } from "../_shared/providerBackup.js";
 import { neutralizeOwnerAttribution, RAZIEL_NO_PERSONAL_ATTRIBUTION_RULE } from "../_shared/razielAttribution.js";
+import { razielPublicPostFacts, razielRegisteredStructureFacts } from "../_shared/razielSiteSources.js";
 // ai-analyze — ניתוח AI גנרי. fast=true → Haiku (מהיר, לכלים אינטראקטיביים); אחרת Sonnet (עומק).
 // יושר: מפרש רק עובדות שסופקו, לא מחשב גימטריה, מפריד עובדה מפרשנות, בלי נבואות.
 //
@@ -930,6 +931,18 @@ async function svcBudgetRpc(name: string, args: unknown): Promise<any | null> {
     return r.ok ? await r.json() : null;
   } catch { return null; }
 }
+// A guest-level read: the anonymous key, so nothing a guest cannot open is ever returned.
+async function razielPublicRpc(name: string, args: unknown): Promise<unknown> {
+  if (!SB_URL || !SB_ANON) return null;
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/rpc/${name}`, {
+      method: "POST", signal: AbortSignal.timeout(4000),
+      headers: { apikey: SB_ANON, Authorization: `Bearer ${SB_ANON}`, "Content-Type": "application/json" },
+      body: JSON.stringify(args),
+    });
+    return r.ok ? await r.json() : null;
+  } catch { return null; }
+}
 async function svcBudgetHold(model: string, inputChars: number, maxTokens: number): Promise<any> {
   const ticket = crypto.randomUUID();
   const g = await svcBudgetRpc("ai_service_budget_hold_v1", {
@@ -1456,7 +1469,7 @@ function razielSemanticSurfaceText(sc: any): string {
     lst(c.findings, "ממצאים מוצגים", 4, 50);
   }
   if (!parts.length) return "";
-  return ("\n\nהקשר-משטח סמנטי (מה שהמשתמש רואה עכשיו — זהות ומוקד בלבד, לא עובדה קנונית; אין כאן תוכן-דף):\n" + parts.join("\n")).slice(0, 1000);
+  return ("\n\nהקשר-משטח סמנטי (מה שהמשתמש רואה עכשיו — זהות ומוקד בלבד, לא עובדה קנונית; אין כאן תוכן-דף). רקע בלבד: אם השאלה בנושא אחר, אל תשלב אותו:\n" + parts.join("\n")).slice(0, 1000);
 }
 
 // Compact plan metadata from the EXISTING fn_raziel_answer/fn_raziel_plan result. Semantic only — no provider names.
@@ -1841,6 +1854,27 @@ function razielConversationExpressionHint(raw: any, originalQuestion: unknown, s
   }
 
   const canonicalRequest = resolveRazielCanonicalRequest(originalQuestion);
+  // A follow-up about a pair: both sides come from the previous turn or the visible selection, and the
+  // current question must itself be a method change or a reference to "them".
+  if (raw.referential_follow_up === true && labels.length === 2) {
+    const continuation = canonicalRequest.kind === "expression_continuation" ? canonicalRequest : null;
+    const reference = razielPairReference(originalQuestion);
+    if (requestedAction !== "connect" || (!continuation && !reference) || labels[0] === labels[1]) return null;
+    let selectedMethod = "";
+    if (raw.referent_source === "surface_selection") {
+      const focus = (surfaceSemantic as any)?.number;
+      if (rzClean(focus?.expression, 120) !== labels[0] || rzClean(focus?.crossingPartner, 120) !== labels[1]) return null;
+      selectedMethod = rzClean(focus?.method, 60);
+    } else if (raw.referent_source !== "prior_user_turn") return null;
+    return {
+      expression: labels[0],
+      relatedExpression: labels[1],
+      requestedMethod: rzClean(continuation?.requested_method || reference?.method || selectedMethod, 60) || null,
+      observedValue: null,
+      identifyObservedMethod: false,
+      requestedAction: "connect",
+    };
+  }
   if (raw.referential_follow_up === true) {
     if (labels.length !== 1) return null;
     const surfaceExpression = razielSurfaceExpressionFocus(surfaceSemantic);
@@ -1871,7 +1905,7 @@ function razielConversationExpressionHint(raw: any, originalQuestion: unknown, s
     return {
       expression: labels[0],
       relatedExpression: labels[1],
-      requestedMethod: null,
+      requestedMethod: rzClean(canonicalRequest.requested_method, 60) || null,
       observedValue: null,
       identifyObservedMethod: false,
       requestedAction: "connect",
@@ -2167,7 +2201,9 @@ async function runRazielCanonicalBundle({
         out.traceId = safeTraceUuid(payload?.trace_id);
       } else {
         const projection = buildRazielResultBundleConsumer(payload.bundle);
-        const coverageDecision = razielCanonicalBundleCoverageDecision(projection);
+        const coverageDecision = expressionContract && razielProjectionNamesExpression(projection, safeExpression) === false
+          ? { ok: false, outcome: "failed_with_reason", error: "research_run_identity_mismatch" }
+          : razielCanonicalBundleCoverageDecision(projection);
         out = {
           ok: coverageDecision.ok,
           number,
@@ -4003,6 +4039,12 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
           const notes = askedValues.length ? await publishedNumberNotes() : null;
           rzSys += metatronRulesBlock(mtx); rzMtxFacts = metatronFactsBlock(contextWithAskedNotes(mtx, notes, askedValues)); rzMtxVersion = mtx.context_version ?? null;
         }
+      }
+      // A topic asked by name carries no number, so the shared context above has no note for it.
+      if (rSubject && !rPersonalAreaCompanion && !rTrusted?.media && body?.surface_semantic?.els == null
+        && !/\d/.test(rSubject) && resolveRazielCanonicalRequest(rSubject).status !== "resolved") {
+        rzMtxFacts += razielRegisteredStructureFacts(rSubject)
+          + await razielPublicPostFacts(razielRetrievalSubjects(rSubject), razielPublicRpc);
       }
       // RAZIEL_VIEW_MODE_V1: one small layer on the existing persona — never a second persona or prompt.
       if (rViewSynthesis && rViewMode !== "general") {

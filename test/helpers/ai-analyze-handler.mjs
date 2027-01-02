@@ -7,13 +7,14 @@ import { selectRazielIntelligence, RAZIEL_LEVELS } from "../../supabase/function
 import { whatsappSurfaceProfileText, continuationHrefFromSurface } from "../../supabase/functions/_shared/waRazielRender.ts";
 import { supabaseServiceHeaders } from "../../supabase/functions/_shared/supabaseServiceHeaders.js";
 import { buildRazielResultBundleConsumer } from "../../src/lib/research/razielResultBundleConsumer.js";
-import { buildRazielGroundedSourceComposer, razielMethodLayerNumbers } from "../../src/lib/research/razielGroundedSourceComposer.js";
+import { buildRazielGroundedSourceComposer, razielMethodLayerNumbers, razielProjectionNamesExpression } from "../../src/lib/research/razielGroundedSourceComposer.js";
 import {
   RAZIEL_SEMANTIC_INTENT_VERSION,
   isRazielCurrentSurfaceQuestion,
   resolveRazielCanonicalRequest,
   isRazielSourceSearchCommand,
   razielConfirmedEngineSubject,
+  razielPairReference,
   razielRetrievalSubjects,
   resolveRazielConversationalAct,
   resolveRazielDeterministicGuidance,
@@ -44,6 +45,7 @@ import {
 import { STRUCTURE_READING_HINT, structureReadingMaterial, structureReadingSystem } from "../../supabase/functions/_shared/structureReading.js";
 import { withProviderBackup } from "../../supabase/functions/_shared/providerBackup.js";
 import { neutralizeOwnerAttribution, RAZIEL_NO_PERSONAL_ATTRIBUTION_RULE } from "../../supabase/functions/_shared/razielAttribution.js";
+import { razielPublicPostFacts, razielRegisteredStructureFacts } from "../../supabase/functions/_shared/razielSiteSources.js";
 import { numberPreview, readModelStream, streamNumberAnswer, wantsNumberStream } from "../../supabase/functions/_shared/numberStream.js";
 import { verifyFunctionalPreviewIdentity } from "../../supabase/functions/_shared/functionalPreviewIdentity.js";
 import { readPersonalMemoryPolicy, gatePersonalContext, PERSONAL_MEMORY_CLOSED } from "../../supabase/functions/_shared/personalMemoryPolicy.js";
@@ -89,6 +91,7 @@ export async function runAiAnalyze({
   researchBundleByExpression = {},
   elsVerifyStatus = null,
   researchRunFailure = null, legacyContext = null, genericProviderText = null,
+  siteSearch = "",
   metatron = null,                // what metatron_context returns (knowledge context); null = nothing found
   memoryPolicy = PAUSED_POLICY,   // CL-13: the answer of fn_personal_memory_policy_v1 (default: the pause of the reviewed proposal)
   rememberResult = null,          // what fn_raziel_remember returns (the id of the stored row, or null = not saved)
@@ -175,6 +178,7 @@ export async function runAiAnalyze({
           case "fn_raziel_remember": return response(rememberResult);
           case "fn_raziel_persona": return response(null);
           case "metatron_context": return response(metatron);
+          case "chat_search_facts": return response(siteSearch);
           case "fn_raziel_context": return response(legacyContext);
         }
       }
@@ -188,13 +192,13 @@ export async function runAiAnalyze({
     ...envOverrides,
   };
   const imports = [...source.matchAll(/^import .*;$/gm)].map(([line]) => line);
-  assert.equal(imports.length, 20, "review any new handler dependency before mocking it");
+  assert.equal(imports.length, 21, "review any new handler dependency before mocking it");
   assert.ok(imports[0].includes('import { callClaudeReliable }'));
   assert.ok(imports[1].includes('import { selectRazielIntelligence, RAZIEL_LEVELS }'));
   assert.ok(imports[2].includes('import { whatsappSurfaceProfileText, continuationHrefFromSurface }'));
   assert.ok(imports[3].includes('import { supabaseServiceHeaders }'));
   assert.ok(imports[4].includes('import { buildRazielResultBundleConsumer }'));
-  assert.ok(imports[5].includes('import { buildRazielGroundedSourceComposer, razielMethodLayerNumbers }'));
+  assert.ok(imports[5].includes('import { buildRazielGroundedSourceComposer, razielMethodLayerNumbers, razielProjectionNamesExpression }'));
   assert.ok(imports[6].includes('RAZIEL_SEMANTIC_INTENT_VERSION'));
   assert.ok(imports[6].includes('isRazielCurrentSurfaceQuestion'));
   assert.ok(imports[6].includes('resolveRazielCanonicalRequest'));
@@ -221,6 +225,8 @@ export async function runAiAnalyze({
   assert.equal(imports[18], 'import { withProviderBackup } from "../_shared/providerBackup.js";');
   // Personal attribution is removed from prompt context: the real shared module (pure, no I/O).
   assert.equal(imports[19], 'import { neutralizeOwnerAttribution, RAZIEL_NO_PERSONAL_ATTRIBUTION_RULE } from "../_shared/razielAttribution.js";');
+  // Topic questions: the real shared reader; its only I/O is the public RPC the handler passes in.
+  assert.equal(imports[20], 'import { razielPublicPostFacts, razielRegisteredStructureFacts } from "../_shared/razielSiteSources.js";');
   let handler;
   runInNewContext(stripTypeScriptTypes(source.replace(/^import .*;\n/gm, "")), {
     Deno: { env: { get: (key) => env[key] }, serve: (fn) => { handler = fn; } },
@@ -229,16 +235,19 @@ export async function runAiAnalyze({
     whatsappSurfaceProfileText, continuationHrefFromSurface,
     supabaseServiceHeaders,
     neutralizeOwnerAttribution, RAZIEL_NO_PERSONAL_ATTRIBUTION_RULE,
+    razielPublicPostFacts, razielRegisteredStructureFacts,
     verifyFunctionalPreviewIdentity: previewVerifier,
     readPersonalMemoryPolicy, gatePersonalContext, PERSONAL_MEMORY_CLOSED,
     buildRazielResultBundleConsumer,
     buildRazielGroundedSourceComposer,
     razielMethodLayerNumbers,
+    razielProjectionNamesExpression,
     RAZIEL_SEMANTIC_INTENT_VERSION,
     isRazielCurrentSurfaceQuestion,
     resolveRazielCanonicalRequest,
     isRazielSourceSearchCommand,
     razielConfirmedEngineSubject,
+    razielPairReference,
     razielRetrievalSubjects,
     resolveRazielConversationalAct,
     resolveRazielDeterministicGuidance,

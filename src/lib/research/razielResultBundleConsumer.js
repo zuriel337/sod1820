@@ -587,8 +587,15 @@ export function buildRazielResultBundleConsumer(bundle) {
     identities,
   };
 
+  // Every method value names the expression it was computed for; the consumer of this projection
+  // checks it against the expression it asked about before comparing anything.
+  const calculationExpressions = [...new Set(orderedFindings
+    .filter((finding) => finding?.kind === "gematria-method-value")
+    .map((finding) => cleanText(finding?.subject?.label, 200)).filter(Boolean))].slice(0, 4);
+
   const modelInput = {
     query,
+    ...(calculationExpressions.length ? { calculation_expressions: calculationExpressions } : {}),
     calculation_profile: calculationProfile,
     method_value_groups: methodValueGroups,
     findings,

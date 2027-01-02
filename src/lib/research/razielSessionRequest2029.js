@@ -15,6 +15,7 @@ import {
   razielPriorSubjects,
   razielWithSubject,
   resolveRazielExpressionContinuationDirective,
+  resolveRazielCanonicalRequest,
 } from "./razielSemanticIntentGate.js";
 import {
   RAZIEL_DEFAULT_VIEW_MODE,
@@ -226,7 +227,9 @@ function normalizeNumberFocus(value) {
   const out = compactObject({
     root: cleanInline(value.root, 40),
     expression: cleanInline(value.expression ?? value.root, 80),
-    method: cleanInline(value.method, 60),
+    // A method button names its own method (methodKey); it outranks the method the page had selected,
+    // so two different selections are never sent as the same request.
+    method: cleanInline(value.methodKey ?? value.method ?? value.methodLabel, 60),
     result: resultValue != null && Number.isFinite(resultValue) ? resultValue : null,
     crossingPartner: cleanInline(value.crossingPartner ?? value.partner, 80),
   });
@@ -442,6 +445,30 @@ export function buildRazielTranscript(thread = []) {
     .slice(0, LIMITS.transcript);
 }
 
+// A question that names its own number or expression is answered about it, not through the number the
+// room happens to show: that focus (and its lines) is left out of this one turn.
+function roomContextFor(question, snapshot, facts) {
+  const number = snapshot?.focus?.number;
+  const request = number ? resolveRazielCanonicalRequest(question) : null;
+  if (request?.status !== "resolved" || !request.subjects?.length) return { snapshot, facts };
+  const named = request.subjects.map((item) => String(item.label ?? item.value));
+  const shown = [number.expression, number.root, number.result, number.crossingPartner, snapshot.subject?.id]
+    .filter((value) => value != null).map(String);
+  if (named.some((name) => shown.includes(name))) return { snapshot, facts };
+  const focus = { ...snapshot.focus };
+  delete focus.number;
+  const subject = snapshot.subject?.type === "number" ? null : snapshot.subject;
+  return {
+    snapshot: {
+      ...snapshot, focus, subject,
+      description: describeSnapshot({
+        subject, number: null, reading: focus.reading, els: focus.els, sourceNames: snapshot.sourceNames || [],
+      }),
+    },
+    facts: String(facts || "").split("\n").filter((line) => !/^(?:שורש עמוד|מוקד מספר|מוקד נבחר):/u.test(line)).join("\n"),
+  };
+}
+
 function snapshotSurfaceSemantic(snapshot) {
   if (!snapshot) return null;
   const semantic = compactObject({
@@ -548,7 +575,8 @@ export function buildRazielSessionRequest({
       elsPlanningAction: normalizedElsPlanningAction,
     };
   }
-  const surfaceSemantic = snapshotSurfaceSemantic(contextSnapshot);
+  const room = roomContextFor(subject, contextSnapshot, facts);
+  const surfaceSemantic = snapshotSurfaceSemantic(room.snapshot);
   const matrixContext = normalizeElsRazielMatrixContext(contextSnapshot?.elsMatrixContext);
   // A rewritten follow-up already names its subject: it is read on its own, not against the thread.
   const resolvedTurn = resolveRazielConversationTurn({
@@ -558,7 +586,7 @@ export function buildRazielSessionRequest({
   });
   const transcript = buildRazielTranscript(state?.thread);
   const block = transcript ? `שיחה אחרונה:\n${transcript}` : "";
-  const heading = cleanInline(contextSnapshot?.description, LIMITS.context) || "";
+  const heading = cleanInline(room.snapshot?.description, LIMITS.context) || "";
   const headingRoom = Math.max(0, LIMITS.context - block.length - (block && heading ? 1 : 0));
   const boundedContext = [heading.slice(0, headingRoom), block]
     .filter(Boolean)
@@ -566,7 +594,7 @@ export function buildRazielSessionRequest({
     .slice(0, LIMITS.context) || null;
   return {
     subject,
-    facts: matrixContext || surfaceSemantic?.els?.grounding === ELS_RAZIEL_GROUNDING ? "" : cleanInline(facts, LIMITS.factPack) || "",
+    facts: matrixContext || surfaceSemantic?.els?.grounding === ELS_RAZIEL_GROUNDING ? "" : cleanInline(room.facts, LIMITS.factPack) || "",
     context: boundedContext,
     again: Boolean(again),
     intelligenceLevel: intelligenceLevel === "deep" ? "deep" : "fast",

@@ -509,6 +509,7 @@ test("focused expression pair returns only the confirmed cross-method relation",
 test("exact pair absence is negative only after an attested completed relation search", () => {
   const subject = { type: "expression", value: "חכמה", relatedExpression: "בינה" };
   const values = (value) => projection([], null, {
+    calculation_expressions: ["בינה"],
     calculation_profile: [{ method_key: "ragil", method_label: "רגיל", value }],
   });
   // A denial also needs both engine profiles: the values are compared before anything is denied.
@@ -516,6 +517,7 @@ test("exact pair absence is negative only after an attested completed relation s
     subject,
     projection: projection([], null, {
       capabilities: [capability],
+      calculation_expressions: ["חכמה"],
       calculation_profile: [{ method_key: "ragil", method_label: "רגיל", value: 73 }],
     }),
     relatedProjection: values(67),

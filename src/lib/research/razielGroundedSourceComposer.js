@@ -986,6 +986,16 @@ function confirmedRelationSearchCompleted(entry) {
     && ["available", "not_needed"].includes(source?.semantic_status);
 }
 
+const expressionKey = (value) => comparable(value).replace(/[\u0591-\u05c7]/gu, "");
+
+// true / false: the bundle's method values were (were not) computed for this expression.
+// null: the bundle names no expression, which is no proof either way.
+export function razielProjectionNamesExpression(projection, expression) {
+  const named = list(projection?.model_input?.calculation_expressions).map(expressionKey).filter(Boolean);
+  if (!named.length) return null;
+  return named.length === 1 && named[0] === expressionKey(expression);
+}
+
 // Arithmetic equality of two expressions, read from their canonical engine profiles. It never calculates.
 // Equality of values and an approved relation of meaning are separate statements: the first is what this
 // returns, the second exists only as a confirmed-relation finding.
@@ -997,7 +1007,9 @@ function profileMethods(projection) {
     const key = cleanText(item?.method_key, 80);
     const value = safeNumber(item?.value);
     if (key && value != null && !methods.has(key)) {
-      methods.set(key, { key, label: cleanText(item?.method_label, 100) || key, value });
+      methods.set(key, {
+        key, label: cleanText(item?.method_label, 100) || key, value, version: safeNumber(item?.method_version),
+      });
     }
   }
   return [...methods.values()];
@@ -1009,6 +1021,9 @@ function namesMethod(method, ...names) {
 
 // null = the comparison could not be made (a profile is missing), which is never evidence of inequality.
 function expressionValueComparison(entry, requestedMethod = null) {
+  // Both sides must be the expressions that were asked about; a bundle of another word proves nothing.
+  if (razielProjectionNamesExpression(entry?.projection, entry?.subject?.value) !== true
+    || razielProjectionNamesExpression(entry?.relatedProjection, entry?.subject?.relatedExpression) !== true) return null;
   const first = profileMethods(entry?.projection);
   const second = profileMethods(entry?.relatedProjection);
   if (!first.length || !second.length) return null;
@@ -1024,8 +1039,11 @@ function expressionValueComparison(entry, requestedMethod = null) {
   for (const a of first) {
     const b = secondByKey.get(a.key);
     if (!b || !asked(a)) continue;
-    // With no final letters גדול is רגיל by construction, so it is not a second equality.
-    if (great(a) && a.value === regularFirst?.value && b.value === regularSecond?.value) continue;
+    // Two versions of a method are two methods.
+    if (a.version != null && b.version != null && a.version !== b.version) continue;
+    // With no final letters גדול is רגיל by construction, so it is not a second equality —
+    // unless גדול is the method that was asked about.
+    if (!wanted && great(a) && a.value === regularFirst?.value && b.value === regularSecond?.value) continue;
     compared += 1;
     if (a.value === b.value) sameMethod.push([a, b]);
   }
@@ -1075,7 +1093,7 @@ function unconfirmedPairAnswer(entry, expression, relatedExpression, requestedMe
   };
   return {
     kind: "exact_expression_relation_negative",
-    answer: `בהשוואת שיטות החישוב שנבדקו (${comparison.compared}) לא נמצא שוויון ערכים בין ${expression} לבין ${relatedExpression}, וגם יחס ישיר, מאושר ומאומת־מנוע לא נמצא בחבילת המחקר הקנונית. אין בכך הוכחה שאין קשר במקורות אחרים.`,
+    answer: `${requestedMethod ? `בשיטת ${requestedMethod}` : `בהשוואת שיטות החישוב שנבדקו (${comparison.compared})`} לא נמצא שוויון ערכים בין ${expression} לבין ${relatedExpression}, וגם יחס ישיר, מאושר ומאומת־מנוע לא נמצא בחבילת המחקר הקנונית. אין בכך הוכחה שאין קשר במקורות אחרים.`,
     facts: [],
   };
 }
