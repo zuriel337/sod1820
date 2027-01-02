@@ -977,7 +977,7 @@ function exactMethodProfile(entry, requestedMethod) {
   )) || null;
 }
 
-function confirmedRelation(entry, relatedExpression = null, requestedMethod = null) {
+function confirmedRelation(entry, relatedExpression = null, requestedMethod = null, bothSides = false) {
   const subject = comparable(entry?.subject?.value);
   const related = comparable(relatedExpression);
   const method = comparableMethod(requestedMethod);
@@ -988,6 +988,7 @@ function confirmedRelation(entry, relatedExpression = null, requestedMethod = nu
     if (comparable(result.expression) !== subject) return false;
     if (related && comparable(result.partner) !== related) return false;
     if (method && comparableMethod(result.expression_method) !== method) return false;
+    if (method && bothSides && comparableMethod(result.partner_method) !== method) return false;
     return true;
   }) || null;
 }
@@ -1060,6 +1061,7 @@ function expressionValueComparison(entry, requestedMethod = null) {
   const regularSecond = second.find(regular);
   const secondByKey = new Map(second.map((method) => [method.key, method]));
   const sameMethod = [];
+  let sides = null;
   let compared = 0;
   for (const a of first) {
     const b = secondByKey.get(a.key);
@@ -1070,6 +1072,7 @@ function expressionValueComparison(entry, requestedMethod = null) {
     // unless גדול is the method that was asked about.
     if (!wanted && great(a) && a.value === regularFirst?.value && b.value === regularSecond?.value) continue;
     compared += 1;
+    if (wanted) sides = [a, b];
     if (a.value === b.value) sameMethod.push([a, b]);
   }
   if (!compared) return null;
@@ -1077,13 +1080,15 @@ function expressionValueComparison(entry, requestedMethod = null) {
     sameMethod.sort((x, y) => Number(regular(y[0])) - Number(regular(x[0])));
     return { compared, pairs: sameMethod, sameMethod: true };
   }
+  // A method that was asked for is answered in that method only; another method is never borrowed.
+  if (wanted) return { compared, pairs: [], sameMethod: false, sides };
   // Across methods only against a regular value; every other coincidence between methods is noise.
   const cross = [];
   if (regularSecond) {
-    for (const a of first) if (!regular(a) && asked(a) && a.version != null && regularSecond.version != null && a.value === regularSecond.value) cross.push([a, regularSecond]);
+    for (const a of first) if (!regular(a) && a.version != null && regularSecond.version != null && a.value === regularSecond.value) cross.push([a, regularSecond]);
   }
   if (regularFirst) {
-    for (const b of second) if (!regular(b) && asked(b) && b.version != null && regularFirst.version != null && b.value === regularFirst.value) cross.push([regularFirst, b]);
+    for (const b of second) if (!regular(b) && b.version != null && regularFirst.version != null && b.value === regularFirst.value) cross.push([regularFirst, b]);
   }
   return { compared, pairs: cross, sameMethod: false };
 }
@@ -1091,15 +1096,19 @@ function expressionValueComparison(entry, requestedMethod = null) {
 function unconfirmedPairAnswer(entry, expression, relatedExpression, requestedMethod) {
   const comparison = expressionValueComparison(entry, requestedMethod);
   const searchCompleted = confirmedRelationSearchCompleted(entry);
+  const elsewhere = requestedMethod ? confirmedRelation(entry, relatedExpression)?.verification?.engine_result : null;
+  const elsewhereStatement = elsewhere
+    ? `קיים יחס מאושר ביניהם בשיטה אחרת מזו שנשאלה (${cleanText(elsewhere.expression_method, 60)} מול ${cleanText(elsewhere.partner_method, 60)}).`
+    : null;
   if (comparison?.pairs.length) {
     const stated = comparison.pairs.slice(0, MAX_STATED_EQUALITIES);
     const equalities = stated.map(([a, b]) => comparison.sameMethod
       ? `${expression} = ${relatedExpression} = ${a.value} בשיטת ${a.label}`
       : `${expression} בשיטת ${a.label} = ${a.value}, ו${relatedExpression} בשיטת ${b.label} = ${b.value}`).join("; ");
     const more = comparison.pairs.length - stated.length;
-    const relationStatement = searchCompleted
+    const relationStatement = elsewhereStatement || (searchCompleted
       ? `קשר משמעות מאושר בין ${expression} לבין ${relatedExpression} לא נמצא בחבילת המחקר הקנונית.`
-      : "חיפוש הקשר המאושר לא הושלם, ולכן עדיין לא ידוע אם יש ביניהם קשר משמעות מאושר.";
+      : "חיפוש הקשר המאושר לא הושלם, ולכן עדיין לא ידוע אם יש ביניהם קשר משמעות מאושר.");
     return {
       kind: "exact_expression_relation_value_equality",
       answer: `שוויון חשבוני מאומת במנוע: ${equalities}${more > 0 ? ` (ועוד ${more})` : ""}. ${relationStatement} שוויון ערכים לבדו אינו קשר מאושר.`,
@@ -1116,10 +1125,15 @@ function unconfirmedPairAnswer(entry, expression, relatedExpression, requestedMe
     answer: `קשר משמעות מאושר בין ${expression} לבין ${relatedExpression} לא נמצא בחבילת המחקר הקנונית, אבל השוואת הערכים במנוע לא הושלמה, ולכן לא נבדק אם ערכיהם שווים. אין להסיק מזה שאין ביניהם קשר.`,
     facts: [],
   };
+  const sides = comparison.sides;
+  const values = sides ? ` (${expression} = ${sides[0].value}, ${relatedExpression} = ${sides[1].value})` : "";
   return {
     kind: "exact_expression_relation_negative",
-    answer: `${requestedMethod ? `בשיטת ${requestedMethod}` : `בהשוואת שיטות החישוב שנבדקו (${comparison.compared})`} לא נמצא שוויון ערכים בין ${expression} לבין ${relatedExpression}, וגם יחס ישיר, מאושר ומאומת־מנוע לא נמצא בחבילת המחקר הקנונית. אין בכך הוכחה שאין קשר במקורות אחרים.`,
-    facts: [],
+    answer: `${requestedMethod ? `בשיטת ${requestedMethod}` : `בהשוואת שיטות החישוב שנבדקו (${comparison.compared})`} לא נמצא שוויון ערכים בין ${expression} לבין ${relatedExpression}${values}${elsewhereStatement ? `. ${elsewhereStatement}` : ", וגם יחס ישיר, מאושר ומאומת־מנוע לא נמצא בחבילת המחקר הקנונית."} אין בכך הוכחה שאין קשר במקורות אחרים.`,
+    facts: sides ? [
+      { label: `${expression} · ${sides[0].label}`, value: String(sides[0].value) },
+      { label: `${relatedExpression} · ${sides[1].label}`, value: String(sides[1].value) },
+    ] : [],
   };
 }
 
@@ -1204,7 +1218,7 @@ function directCanonicalAnswer(entries) {
   const { value: expression, requestedMethod, relatedExpression, observedValue, identifyObservedMethod } = entry.subject;
 
   if (relatedExpression) {
-    const relation = confirmedRelation(entry, relatedExpression);
+    const relation = confirmedRelation(entry, relatedExpression, requestedMethod, true);
     if (!relation) return unconfirmedPairAnswer(entry, expression, relatedExpression, requestedMethod);
     const result = relation.verification.engine_result;
     const semantic = semanticSentence(

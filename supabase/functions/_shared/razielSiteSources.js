@@ -54,6 +54,10 @@ const FINDING_VIEW = "world_contributor_research_v2";
 const FINDING_FIELDS = "id,kind,statement,terms,value,contributor,source,source_ref,status,privacy_scope,meta,created_at";
 
 // Approved public research findings that carry a number or an expression the question names. `read` must be a guest read.
+/**
+ * @param {{ question?: string, terms?: string[], numbers?: number[] }} [subjects]
+ * @param {(path: string) => Promise<any>} [read]
+ */
 export async function razielPublicFindings({ terms = [], numbers = [] } = {}, read) {
   const words = [...new Set((Array.isArray(terms) ? terms : [])
     .map((term) => String(term ?? "").replace(/[{}"\\,()]/g, " ").replace(/\s+/g, " ").trim())
@@ -196,6 +200,10 @@ function bookItem(book) {
 }
 
 // What the site holds beside the research rows: registered structures, open books and published ciphers.
+/**
+ * @param {{ question?: string, terms?: string[], numbers?: number[] }} [subjects]
+ * @param {(path: string) => Promise<any>} [read]
+ */
 export async function razielPublicSiteItems({ question = "", terms = [], numbers = [] } = {}, read) {
   const words = [...new Set((Array.isArray(terms) ? terms : [])
     .map((term) => String(term ?? "").replace(/[{}"\\,()]/g, " ").replace(/\s+/g, " ").trim())

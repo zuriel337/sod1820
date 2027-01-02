@@ -1878,7 +1878,7 @@ function razielConversationExpressionHint(raw: any, originalQuestion: unknown, s
     return {
       expression: labels[0],
       relatedExpression: labels[1],
-      requestedMethod: rzClean(continuation?.requested_method || reference?.method || selectedMethod, 60) || null,
+      requestedMethod: rzClean((continuation as { requested_method?: string | null } | null | undefined)?.requested_method || reference?.method || selectedMethod, 60) || null,
       observedValue: null,
       identifyObservedMethod: false,
       requestedAction: "connect",
@@ -1914,7 +1914,7 @@ function razielConversationExpressionHint(raw: any, originalQuestion: unknown, s
     return {
       expression: labels[0],
       relatedExpression: labels[1],
-      requestedMethod: rzClean(canonicalRequest.requested_method, 60) || null,
+      requestedMethod: rzClean((canonicalRequest as { requested_method?: string | null }).requested_method, 60) || null,
       observedValue: null,
       identifyObservedMethod: false,
       requestedAction: "connect",
@@ -1927,7 +1927,7 @@ function razielConversationExpressionHint(raw: any, originalQuestion: unknown, s
   return {
     expression: labels[0],
     relatedExpression: null,
-    requestedMethod: rzClean(canonicalRequest.requested_method, 60) || null,
+    requestedMethod: rzClean((canonicalRequest as { requested_method?: string | null }).requested_method, 60) || null,
     observedValue: Number.isSafeInteger(canonicalRequest.observed_value) ? canonicalRequest.observed_value : null,
     identifyObservedMethod: canonicalRequest.identify_observed_method === true,
     requestedAction,

@@ -10,6 +10,7 @@ import { razielPublicGraph, razielPublicSiteItemByRef, razielPublicSiteItems, ra
 import { publicLibraryQuery2029 } from "../src/lib/research/publicLibraryContinuity2029.js";
 import { createInitialRazielSessionState } from "../src/lib/research/razielSession2029.js";
 import { buildRazielCalculationTruth, enforceRazielCalculationTruth } from "../src/lib/research/razielCalculationTruth.js";
+import { buildRazielGroundedSourceComposer } from "../src/lib/research/razielGroundedSourceComposer.js";
 
 const profile = (named, values, version = 1) => ({
   model_input: { calculation_expressions: [named], findings: [],
@@ -219,4 +220,28 @@ test("a pointed cipher or book is read again by its own reference, and closed me
   assert.equal((await razielPublicSiteItemByRef("product:book:ahavat-torah", guest({}))).ref, "product:book:ahavat-torah");
   assert.equal(await razielPublicSiteItemByRef("product:book:ahavat-torah", guest({ site_flags: [{ key: "lock_books", enabled: true }] })), null);
   for (const bad of ["els_records:1 or 1=1", "nodes:x", "", null]) assert.equal(await razielPublicSiteItemByRef(bad, async () => assert.fail("no read")), null);
+});
+
+// Review 8b6aad5b (A06, A04): the body and the appendix come from one comparison, in the method asked and no other.
+const side = (named, values) => ({ ...profile(named, values), guards: { existing_result_bundle_is_authority: true } });
+const searched = { key: "crossings", status: "negative_result", negative_result: { searched: true }, access_filtered: { count: 0 } };
+function pair(first, second, firstValues, secondValues, findings = []) {
+  const projection = side(first, firstValues);
+  projection.model_input.capabilities = [searched];
+  projection.model_input.findings = findings;
+  return buildRazielGroundedSourceComposer([{ subject: { type: "expression", value: first, relatedExpression: second, requestedMethod: "מסתתר" },
+    projection, relatedProjection: side(second, secondValues) }]);
+}
+
+test("a value equal only in another method is never offered, in either order, and both asked values are said", () => {
+  const a = { "רגיל": 78, "מסתתר": 54 }, b = { "רגיל": 84, "מסתתר": 78 };
+  for (const [first, second, x, y] of [["אור", "רז", a, b], ["רז", "אור", b, a]]) {
+    const { direct_answer, evidence_summary } = pair(first, second, x, y);
+    assert.equal(direct_answer.kind, "exact_expression_relation_negative");
+    assert.ok(direct_answer.answer.startsWith(
+      `בשיטת מסתתר לא נמצא שוויון ערכים בין ${first} לבין ${second} (${first} = ${x["מסתתר"]}, ${second} = ${y["מסתתר"]})`), direct_answer.answer);
+    assert.doesNotMatch(direct_answer.answer, /רגיל|84/);
+    assert.deepEqual(direct_answer.facts.map((fact) => fact.value), [String(x["מסתתר"]), String(y["מסתתר"])]);
+    assert.deepEqual(evidence_summary.calculations.map((row) => [row.method, row.value]), [["מסתתר", x["מסתתר"]], ["מסתתר", y["מסתתר"]]]);
+  }
 });

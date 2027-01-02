@@ -89,6 +89,9 @@ function addFinding(truth, finding) {
 }
 
 // `reads` are the canonical Bundle reads of this turn; `materials` is plain text that was also supplied (site facts, page facts).
+/**
+ * @param {{ reads?: any[], materials?: any[], asked?: any }} [input]
+ */
 export function buildRazielCalculationTruth({ reads = [], materials = [], asked = null } = {}) {
   const truth = { expressions: new Map(), pairs: new Set(), lines: [], methodNames: new Set(STANDARD_METHODS.map(methodKey)), asked: null };
   for (const read of list(reads)) {
