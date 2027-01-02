@@ -123,15 +123,10 @@ function titleRoom(title) {
   const { parts } = titleParts2029(title), size = TITLE_SIZES[postTitleScale2029(title)], wide = titleLines(parts, size.wide), narrow = titleLines(parts, size.narrow);
   return { "--gate-lines": String(wide.lines), "--gate-under": String(wide.under), "--gate-lines-s": String(narrow.lines), "--gate-under-s": String(narrow.under) };
 }
-// The thin line of series and kinds can take a second row of 44px: 7.6px a letter, "category" written once, in the 632px of the desktop column or the 338px of a phone.
+// The thin line of series and kinds can take a second row of 44px: 7.6px a letter, a series with its word and a category by its name alone, in the 632px of the desktop column or the 338px of a phone.
 // A line that breaks drops its gems, so no row starts with one.
 function kindsRoom(items) {
-  let said = false;
-  const widths = items.filter((item) => item.role !== "legacy-media-label").map((item) => {
-    const label = item.role === "series" || !said ? `${item.prefix}: ${item.name}` : item.name;
-    if (item.role !== "series") said = true;
-    return label.length * 7.6;
-  });
+  const widths = items.filter((item) => item.role !== "legacy-media-label").map((item) => (item.role === "series" ? `${item.prefix}: ${item.name}` : item.name).length * 7.6);
   const more = (room, gap) => {
     let rows = 0, used = 0;
     for (const width of widths) { if (used && used + gap + width > room) { rows += 1; used = width; } else used += (used ? gap : 0) + width; }

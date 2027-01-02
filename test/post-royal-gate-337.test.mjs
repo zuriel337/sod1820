@@ -8,6 +8,7 @@ import { POST_GATE_KINDS_2029, postGate2029, postGateSizes2029, postGateStyle202
 import { LEAD_VIDEO_TEXT_2029, postReadingHtml2029, takeLeadVideo2029 } from "../src/lib/research/postArticleCore2029.js";
 import { adoptGatePlayer2029, playGateVideo2029, postGatePlayerScript2029, showGatePicture2029 } from "../src/lib/research/postGatePlayer2029.js";
 import { POST_ARTICLE_ROYAL_LIGHT_2029 } from "../src/lib/research/postArticleFrame2029.js";
+import { resolve2029Palette } from "../src/lib/paletteTokens2029.js";
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const css = read("src/pages/post2029-royal-gate.css"), rules = css.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -64,8 +65,9 @@ test("the gate leaves the title its room, so the row of controls stands above th
   assert.equal(postGateStyle2029(postGate2029({}), "כותרת")["--gate-ratio"], undefined, "a Post without a cover keeps the title's room and has no window");
   const kind = (name, role = "category") => ({ role, prefix: role === "series" ? "סדרה" : "קטגוריה", name });
   assert.equal(room("x", [kind("תיעוד אירועים")])["--gate-kinds-s"], undefined);
-  const wrapped = room("x", [kind("מפת המציאות", "series"), kind("רמזים חזקים"), kind("תיעוד אירועים"), kind("בחירות"), kind("צפונות בתורה")]);
-  assert.deepEqual([wrapped["--gate-kinds"], wrapped["--gate-gem"], wrapped["--gate-kinds-s"]], ["44px", "none", "44px"], "a line that breaks takes its row into account and starts with no gem");
+  const five = [kind("מפת המציאות", "series"), kind("רמזים חזקים"), kind("תיעוד אירועים"), kind("בחירות"), kind("צפונות בתורה")], rows = items => { const said = room("x", items); return [said["--gate-kinds"], said["--gate-gem"], said["--gate-kinds-s"]]; };
+  assert.deepEqual(rows(five), [undefined, undefined, "44px"], "by their names alone five subjects stand in one line of a desktop, and take a second row on a phone");
+  assert.deepEqual(rows([...five, kind("גימטריות"), kind("גאולה וקץ")]), ["44px", "none", "88px"], "a line that breaks takes each of its rows into account and starts with no gem");
   assert.match(rules, /--gate-room:calc\(100svh - var\(--gate-rest\) - var\(--gate-title\)\)/); assert.match(rules, /--gate-over:/);
   assert.doesNotMatch(rules, /max-height:\s*\d+px\)/, "one rule for every screen, no height bands");
 });
@@ -136,12 +138,22 @@ test("open ground: no box around the opening or the article, every colour a role
   assert.match(rules, /prefers-reduced-motion:reduce/); assert.match(rules, /forced-colors:active/); assert.match(rules, /scripting:none/);
 });
 
-test("the gold of the title reads in Day and in Parchment: every stop of its gradient keeps 6 to the open ground, so the light of the cover behind it still leaves 4.5", () => {
+test("the title stands in light (ZURIEL 31.12.2026): sapphire in Day and in Parchment, gold at night, and every stop of its letters keeps 6 to the open ground", () => {
   const rule = rules.match(/:is\(\[data-theme-2029="light"\],\[data-theme-2029="parchment"\]\)[^{}]*>h1\{([^}]*)\}/)[1];
-  const stops = [...rule.match(/background-image:([^;]*)/)[1].matchAll(/color-mix\(in srgb,var\(--rg-gold\) (\d+)%,black\)/g)].map(match => Number(match[1]) / 100);
-  assert.equal(stops.length, 3); assert.equal((rule.match(/background-image:([^;]*)/)[1].match(/color-mix/g) || []).length, 3, "no other colour in the letters");
+  assert.match(rule, /--rg-letter:var\(--s29-brand-sapphire\)/, "the sapphire of the palace, not a colour of its own");
+  const letters = rule.match(/background-image:([^;]*)/)[1], stops = [...letters.matchAll(/color-mix\(in srgb,var\(--rg-letter\) (\d+)%,black\)/g)].map(match => Number(match[1]) / 100);
+  assert.equal(stops.length, 3); assert.equal((letters.match(/color-mix/g) || []).length, 3, "no other colour in the letters");
+  assert.match(rules, /\]\) \.sod29-reading-hero:not\(\[data-hero-kind\]\) \.sod29-reading-hero-copy>h1\{\s*color:var\(--rg-metal\);background:linear-gradient\(180deg,var\(--rg-shine\)/, "gold at night");
   const channels = hex => [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16) / 255);
   const light = rgb => rgb.map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4).reduce((sum, c, i) => sum + c * [.2126, .7152, .0722][i], 0);
-  for (const theme of ["light", "parchment"]) { const role = POST_ARTICLE_ROYAL_LIGHT_2029[theme], ground = light(channels(role["--bg"]));
-    for (const stop of stops) { const ratio = (ground + .05) / (light(channels(role["--gold"]).map(c => c * stop)) + .05); assert.ok(ratio >= 6, `${theme} ${stop}: ${ratio.toFixed(2)}`); } }
+  for (const theme of ["light", "parchment"]) { const sapphire = resolve2029Palette(theme, "identity").brandSapphire, ground = light(channels(POST_ARTICLE_ROYAL_LIGHT_2029[theme]["--bg"]));
+    for (const stop of stops) { const ratio = (ground + .05) / (light(channels(sapphire).map(c => c * stop)) + .05); assert.ok(ratio >= 6, `${theme} ${stop}: ${ratio.toFixed(2)}`); } }
+});
+
+test("the light behind the title takes no room and no press, the gold line is the title's own, and the word \"category\" is still said to a reader", () => {
+  const rule = part => { const at = rules.indexOf(part); assert.ok(at >= 0, part); return rules.slice(rules.indexOf("{", at) + 1, rules.indexOf("}", at)); };
+  const halo = rule(".sod29-reading-hero-copy::before{"); assert.match(halo, /position:absolute;z-index:-1;/); assert.match(halo, /pointer-events:none/); assert.doesNotMatch(halo, /border|box-shadow|filter/, "light, not a box");
+  assert.match(rule(".sod29-reading-hero-copy>h1::after{"), /content:"";display:block;/);
+  const spoken = rule('.k29-cat:not([data-post-classification="series"])>.k29-post-role{'); assert.match(spoken, /position:absolute;inline-size:1px/); assert.doesNotMatch(spoken, /display:none|visibility:hidden/, "seen by a reader, a series keeps its word on the screen");
+  for (const row of [">.sod29-reading-byline{", ">.k29-cats{"]) assert.match(rule(`.sod29-reading-hero-copy${row}`), /order:2;flex:0 1 auto;/, "the date and the subject share one row");
 });
