@@ -744,7 +744,9 @@ function resolveRazielFollowUpTurn({ question, thread, contextSnapshot }) {
   const turns = messages.map((message, position) => ({ message, position })).filter(({ message }) => message?.role === "user");
   const prior = razielPriorSubjects(turns.map(({ message }) => ({ text: message.text, subjects: identitiesAsSubjects(message) })));
   const talk = prior.subjects;
-  const room = razielRoomSubject(contextSnapshot);
+  const shown = razielRoomSubject(contextSnapshot);
+  // "המספר הזה" in a room that is not a number cannot mean the room.
+  const room = shown && shown.type !== "number" && /(?:^|\s)ו?ה?מספר\s+הזה/u.test(question) ? null : shown;
   // The room "moved" when the person is now on a different subject than the one shown when they asked.
   const answered = prior.index >= 0 ? messages.slice(turns[prior.index].position + 1).find((message) => message?.role === "raziel") : null;
   const roomThen = razielRoomSubject(answered?.continuation?.contextSnapshot);

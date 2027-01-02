@@ -137,3 +137,21 @@ test("server: a question about a subject is not answered by the calculation prom
     assert.doesNotMatch(String(run.result.raziel?.answer), /כדי לחשב בלי לנחש/, question);
   }
 });
+
+test("deepening a follow-up asks the same question again, not the label shown for it", () => {
+  let state = createInitialRazielSessionState();
+  const turn = (question, options = {}) => {
+    const prepared = prepareRazielSessionSubmission({ question, state, startedAt: "x", createTurnId: () => `d${turnNumber += 1}`, ...options });
+    state = razielSessionReducer(state, { type: "turn_preparing", turn: prepared.turn, contextSnapshot: prepared.contextSnapshot });
+    state = razielSessionReducer(state, { type: "turn_started", turn: prepared.turn, contextSnapshot: prepared.contextSnapshot });
+    state = razielSessionReducer(state, createRazielTurnSucceededAction({
+      state, response: { answer: "תשובה", intelligenceLevel: "fast", sourceNames: [] }, provenance: null, completedAt: "x",
+    }));
+    return prepared;
+  };
+  turn("מה זה 358?");
+  const follow = turn("מה המשמעות שלו?");
+  assert.equal(follow.turn.question, "מה המשמעות שלו? · 358");
+  const deeper = turn(follow.turn.question, { again: true, continuationTurnId: follow.turn.id, intelligenceLevel: "deep" });
+  assert.equal(deeper.request.subject, "מה המשמעות של 358?");
+});

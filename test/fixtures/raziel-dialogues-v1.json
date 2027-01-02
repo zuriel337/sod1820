@@ -43,6 +43,11 @@
     { "id": "room-without-talk", "turns": [
       { "ask": "תסביר לי את זה", "room": { "type": "topic", "id": "t1", "label": "אור הגאולה" }, "subjects": ["אור הגאולה"] }
     ] },
+    { "id": "number-word-in-a-post-room", "turns": [
+      { "ask": "מה זה 358?", "room": { "type": "post", "id": "p1", "label": "הנחש והמשיח" }, "subjects": ["358"] },
+      { "ask": "מה המשמעות של המספר הזה?", "room": { "type": "post", "id": "p1", "label": "הנחש והמשיח" }, "subjects": ["358"] },
+      { "ask": "תסביר לי את הפוסט הזה", "room": { "type": "post", "id": "p1", "label": "הנחש והמשיח" }, "subjects": ["הנחש והמשיח"] }
+    ] },
     { "id": "nothing-to-point-at", "turns": [
       { "ask": "למה?", "clarify": true }
     ] },
