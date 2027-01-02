@@ -2,6 +2,8 @@ import { loadPublicForumIndexPage2029, loadPublicOrGeulaCollection2029 } from ".
 import { automaticContributorSlug2029 } from "../src/lib/research/contributorProfileAddress2029.js";
 import { PUBLIC_READING_PROFILE_ID, publicReadingContinuation, PUBLIC_HISTORICAL_LECTURE_PATHS } from "../src/lib/publicReadingRelease2029.js";
 import { projectPublicBook2029, fetchPublicLibraryItem2029, publicBookSourceAvailable2029 } from "../src/lib/research/publicLibraryContinuity2029.js";
+import { getBookReaderManifest } from "../src/data/bookReader2029.js";
+import { bookIsOpen2029 } from "../src/lib/bookOpen2029.js";
 import { AHAVAT_MUSEUM_PATH, AHAVAT_PARTS, ahavatPartHref } from "../src/data/ahavatParts2029.js";
 import { postsTagContinuation2029, postsTaxonomyRoute2029, postMatchesTaxonomy2029 } from "../src/lib/research/postsTaxonomy2029Route.js";
 import { publicPostHref, publicPostUrl, postAddressSlug } from "../src/lib/publicPostUrls.js";
@@ -521,6 +523,13 @@ export default async function handler(req, res) {
         // Reuse the reader's existing launch admission before probing a PDF.
         // Closed preparation cards remain reachable, but are not open readers.
         let sourceError;
+        // A book that is read by parts has an address for each of them, from the moment that its own state opens it and its source answers.
+        const manifest = getBookReaderManifest(item.slug);
+        if (manifest?.intake.parts) {
+          if (!item.manifest || !(await bookIsOpen2029(item.slug, async () => bookFlags)) || !(await publicBookSourceAvailable2029(item.manifest))) continue;
+          for (const [path, priority] of [[`/book/${item.slug}`, '0.7'], ...manifest.chapters.map(part => [`/book/${item.slug}/${part.id}`, '0.6'])]) urls.push({ loc: path, changefreq: 'monthly', priority });
+          continue;
+        }
         const reader = await fetchPublicLibraryItem2029('books', item.slug, {
           readRows: async () => books.filter(row => row.book_slug === item.slug), readFlags: async () => bookFlags,
           checkBookSource: async manifest => {

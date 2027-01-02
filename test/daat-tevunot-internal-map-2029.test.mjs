@@ -36,6 +36,7 @@ test("all 195 licensed source sections stay exact and source-anchored", async ()
     assert.equal(unit.speaker, section.speaker, unit.id);
     assert.equal(unit.pdf_page, section.pdfPage, unit.id);
     const correctedQuote = {
+      42: section.sourceText.replace(/ דעת תבונות מג-מו$/, ""),
       48: section.sourceText.replace(/\.mw-parser-output[\s\S]*?color:#002200}/, ""),
       167: "אמנם לפי הדרך הזה היה ראוי שכל הצדיקים לא יהיו אלא מיוסרים, והרי המציאות אינו כן.",
     }[section.id] ?? section.sourceText;

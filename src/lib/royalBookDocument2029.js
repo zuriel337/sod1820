@@ -5,7 +5,7 @@
 import { AHAVAT_BOOK_METADATA, AHAVAT_BOOK_PATH, AHAVAT_MUSEUM_METADATA, AHAVAT_PART_GROUPS, AHAVAT_PARTS, ahavatPart, ahavatPartHref, ahavatPartMetadata, ahavatPartTitle, isPortion } from "../data/ahavatParts2029.js";
 import { BOOK_ACCEPTANCE } from "../data/bookAcceptance2029.js";
 import { bookDoor, bookEntranceMetadata, bookPart, isBookEntrance } from "../data/bookIntake.js";
-import { getAllBookReaderManifests, getBookReaderManifest } from "../data/bookReader2029.js";
+import { chapterForBookPage, getAllBookReaderManifests, getBookReaderManifest } from "../data/bookReader2029.js";
 import { LIBRARY_METADATA } from "../data/royalLibrary2029.js";
 import { SITE_NAME } from "./seo.js";
 
@@ -18,7 +18,8 @@ export const BOOK_WAITS = "הספר בהכנה. המקור והעבודה הקי
 
 /** The entrance or a part of any book. Until a part is a page of its own (`intake.parts`) its address leads into the reader, so its canonical page is the entrance. */
 function anyBookDocument(manifest, id, search, site, home) {
-  const entrance = bookEntranceMetadata(manifest), { slug, chapters } = manifest, part = bookPart(manifest, id), to = item => `${entrance.path}/${item.id}`;
+  const entrance = bookEntranceMetadata(manifest), { slug, chapters } = manifest, page = manifest.intake.parts ? Number(new URLSearchParams(search).get("page")) || 0 : 0;
+  const part = id ? bookPart(manifest, id) : page >= 1 && page <= manifest.pdfPages ? chapterForBookPage(manifest, page) : null, to = item => `${entrance.path}/${item.id}`;
   if (id && !part) return { slug, missing: true, title: "החלק הזה אינו בספר", description: `הכתובת אינה מובילה לחלק של ${manifest.title}.`, path: entrance.path, words: null, ld: null };
   if (!part && !isBookEntrance(search)) return null;
   const whole = { "@type": "Book", "@id": site + entrance.path, name: manifest.title, url: site + entrance.path, inLanguage: "he", numberOfPages: manifest.pdfPages, author: { "@type": "Person", name: manifest.author } };

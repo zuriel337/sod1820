@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
-import { getDocument, GlobalWorkerOptions } from "pdfjs-dist";
+import { getDocument, GlobalWorkerOptions, PDFDataRangeTransport } from "pdfjs-dist";
 import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 import jbig2Url from "pdfjs-dist/wasm/jbig2.wasm?url";
 import jbig2FallbackUrl from "pdfjs-dist/wasm/jbig2_nowasm_fallback.js?url";
 import CanonicalProgress from "../CanonicalProgress.jsx";
 import { readBookPdfBytes2029 } from "./bookPdfSource2029.js";
+import { LARGEST_IMAGE, rangeSource, readByRange, readPdfMap, STEP } from "./bookPdfRange.js";
 import "./bookPdfPage2029.css";
 
 GlobalWorkerOptions.workerSrc = workerUrl;
@@ -21,6 +22,42 @@ class BookPdfBinaryDataFactory {
     if (!response.ok) throw new Error("book_pdf_asset_unavailable");
     return new Uint8Array(await response.arrayBuffer());
   }
+}
+
+/** How the file reaches pdf.js: a small one whole and checked, a large one by the bytes that the open page needs. */
+async function openSource(manifest, { signal, onProgress, onFailure }) {
+  if (!readByRange(manifest)) return { data: await readBookPdfBytes2029(manifest, { signal, onProgress }) };
+  const read = rangeSource(manifest, await readPdfMap(manifest, { signal }), { signal });
+  try { await read(0, STEP); } catch (error) { if (error.message !== "book_pdf_no_range") throw error; return { data: await readBookPdfBytes2029(manifest, { signal, onProgress }) }; }
+  const range = new PDFDataRangeTransport(manifest.pdfBytes, null);
+  range.requestDataRange = (begin, end) => { read(begin, end).then(bytes => range.onDataRange(begin, bytes), onFailure); };
+  return { range, rangeChunkSize: STEP, disableAutoFetch: true, disableStream: true };
+}
+
+// One open file for all the pages of a book that stand on the screen: the first page opens it, and it closes a moment after the last one has left.
+const held = new Map();
+function holdDocument(manifest, listener) {
+  const key = manifest.pdfSha256 || manifest.pdfUrl;
+  let file = held.get(key);
+  if (!file) {
+    const abort = new AbortController(), listeners = new Set(); let task;
+    const drop = () => { if (held.get(key) === file) held.delete(key); abort.abort(); void task?.destroy().catch(() => {}); };
+    const fail = () => { for (const each of [...listeners]) each.onFailure(); drop(); };
+    file = { listeners, drop, last: null, timer: 0 };
+    file.ready = (async () => {
+      const source = await openSource(manifest, { signal: abort.signal, onProgress: value => { file.last = value; for (const each of listeners) each.onProgress(value); }, onFailure: () => { if (!abort.signal.aborted) fail(); } });
+      abort.signal.throwIfAborted(); file.last = null; for (const each of listeners) each.onProgress(null);
+      task = getDocument({ ...source, isEvalSupported: false, enableXfa: false, enableHWA: false, useWorkerFetch: false, BinaryDataFactory: BookPdfBinaryDataFactory, stopAtErrors: true, maxImageSize: LARGEST_IMAGE });
+      const document = await task.promise;
+      if (document.numPages !== manifest.pdfPages) throw new Error("book_pdf_page_count");
+      return document;
+    })();
+    file.ready.catch(() => { if (!abort.signal.aborted) fail(); });
+    held.set(key, file);
+  }
+  clearTimeout(file.timer); file.listeners.add(listener); listener.onProgress(file.last);
+  file.ready.then(document => { if (file.listeners.has(listener)) listener.onOpen(document); }, () => {});
+  return () => { file.listeners.delete(listener); if (!file.listeners.size) file.timer = setTimeout(() => { if (!file.listeners.size) file.drop(); }, 4000); };
 }
 
 // A page renderer inside the canonical reader, not another reader/navigation surface.
@@ -45,20 +82,9 @@ export default function BookPdfPage2029({ manifest, page, selectionKey }) {
   }, []);
 
   useEffect(() => {
-    const abort = new AbortController();
-    let active = true, task;
     setFailure(false); setProgress(null); setDocumentState(null); setPaint(null);
-    (async () => {
-      const bytes = await readBookPdfBytes2029(manifest, { signal: abort.signal, onProgress: value => { if (active) setProgress(value); } });
-      if (!active) return;
-      setProgress(null);
-      task = getDocument({ data: bytes, isEvalSupported: false, enableXfa: false, enableHWA: false, useWorkerFetch: false, BinaryDataFactory: BookPdfBinaryDataFactory, stopAtErrors: true, maxImageSize: 16_000_000 });
-      const document = await task.promise;
-      if (document.numPages !== manifest.pdfPages) throw new Error("book_pdf_page_count");
-      if (active) setDocumentState({ source, sha256: manifest.pdfSha256, document });
-    })().catch(() => { if (!active) return; setFailure(true); void task?.destroy().catch(() => {}); });
-    return () => { active = false; abort.abort(); void task?.destroy().catch(() => {}); };
-  }, [source, manifest.pdfSha256, manifest.pdfBytes, manifest.pdfPages]);
+    return holdDocument(manifest, { onProgress: setProgress, onFailure: () => setFailure(true), onOpen: document => setDocumentState({ source, sha256: manifest.pdfSha256, document }) });
+  }, [source, manifest.pdfSha256, manifest.pdfBytes, manifest.pdfPages, manifest.pdfMapUrl]);
 
   useEffect(() => {
     container.current.scrollTop = 0;

@@ -15,7 +15,9 @@ import { isBookEntrance } from "../data/bookDoor.js";
 import { useAuth } from "../lib/AuthContext.jsx";
 
 const Library = lazy(() => import("./RoyalLibrary2029Page.jsx")), Entrance = lazy(() => import("./AhavatEntrance2029Page.jsx")), Part = lazy(() => import("./AhavatPart2029Page.jsx"));
-const Museum = lazy(() => import("./AhavatRoyalBook2029Page.jsx")), Reader = lazy(() => import("./BookReader2029Page.jsx"));
+const Museum = lazy(() => import("./AhavatRoyalBook2029Page.jsx"));
+// The address of a part says already which page will be read, so that page is asked for together with its gate and not after it.
+const Reader = lazy(() => { if (/^\/book\/[^/]+\/./.test(location.pathname)) void import("./BookPartPage.jsx"); return import("./BookReader2029Page.jsx"); });
 const AnyEntrance = lazy(() => import("./BookEntrancePage.jsx")), DeskOfBook = lazy(() => import("../components/books2029/royal/BookDesk.jsx"));
 const Search = lazy(() => import("./PublicLibraryContinuity2029Page.jsx")), Desk = lazy(() => import("./Books2029Page.jsx"));
 

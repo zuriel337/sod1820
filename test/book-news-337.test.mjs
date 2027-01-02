@@ -18,7 +18,7 @@ test("a new book is told by its own identity and address, from its real opening"
 test("a book in preparation, a book without an approval and a closed book or library are never told", () => {
   const all = getAllBookReaderManifests().map(book => book.slug), told = JSON.stringify(news(null));
   for (const slug of all.filter(slug => slug !== "ahavat-torah")) assert.ok(!told.includes(`"book:${slug}"`) || slug === "ahavat-torah", slug);
-  const open = { ...reg("sefer-yetzirah"), availability: { state: "OPEN", flag: null }, product: { ...reg("sefer-yetzirah").product, opened: { on: "2026-12-27", decision: "x" } } };
+  const open = { ...reg("sefer-yetzirah"), availability: { state: "OPEN", flag: null }, product: { ...reg("sefer-yetzirah").product, approval: null, opened: { on: "2026-12-27", decision: "x" } } };
   assert.deepEqual(news(null, { registrations: [open] }), [], "open without an approval");
   assert.deepEqual(news({ lock_books: { enabled: true, mode: "all" } }), []);
   assert.deepEqual(news({ lock_book_ahavat_torah: { enabled: true, mode: "all" } }), []);

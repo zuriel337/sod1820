@@ -19,6 +19,7 @@ import { useProducts2029 } from "../lib/useProducts2029.js";
 import ProductProgress2029, { progressWords } from "../components/products2029/ProductProgress2029.jsx";
 import BookOnShelf from "../components/books2029/royal/library/BookOnShelf.jsx";
 import RoyalBookSign2029 from "../components/books2029/royal/library/RoyalBookSign2029.jsx";
+import EditionLine from "../components/books2029/EditionLine.jsx";
 import HallRow2029 from "../components/heichal/HallRow2029.jsx";
 import RoyalGate2029 from "../components/books2029/royal/walk/RoyalGate2029.jsx";
 import "../components/books2029/royal/royalMuseum2029.css";
@@ -59,7 +60,7 @@ export default function RoyalLibrary2029Page() {
     return <article className="arh29-stage" aria-label={short(name)} key={name}>
       <span className="arh29-sign-place">{hall && <RoyalBookSign2029 sign={nature.sign} signs={hall.signs} chapters={book.chapters} label={`הסימן של ${short(name)}: ${nature.line}`} />}</span>
       <div className="arh29-tell"><h2 className="arb29-display">{short(name)}</h2><p className="arh29-who">{book.author}</p><p>{nature.line}</p>
-        <p className="arh29-edition">{edition.line}. {edition.scan}.{waits.length > 0 && <span>עוד לא סגור: {waits.join("; ")}.</span>}</p>
+        <p className="arh29-edition"><EditionLine edition={edition} />{waits.length > 0 && <span>עוד לא סגור: {waits.join("; ")}.</span>}</p>
         {manage && product && <ProductProgress2029 state={product} title={short(name)} size="stage" waiting={reading} />}
         {!isOpen && <p className="arh29-soon">הספר בהכנה. הקריאה בו תיפתח כשההכנה תושלם.</p>}
         {(isOpen || manage) && <div className="arb29-actions">{isOpen && <Link className="r29-btn is-primary arh29-door" to={bookDoor(name, isOpen)}>לפתוח את הספר</Link>}
