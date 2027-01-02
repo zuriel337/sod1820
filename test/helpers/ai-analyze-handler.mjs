@@ -33,7 +33,7 @@ import {
   formatNameReadingFacts, nameReadingAllowances, publicNameReadingEvidence, nameReadingViolations, nameReadingLabels, nameContentRetryInstruction,
 } from "../../supabase/functions/_shared/nameReading.js";
 import {
-  NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit,
+  contextWithAskedNotes, NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit,
   numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences,
   numberContextFacts, numberMaterial, numberReadingModelOptions, cleanNumberReading, numberReadingStyle, numberFactsByMethod, numberReadingPhrases, pickReadingVerses,
   verseFilter, versesBlock, NUMBER_READING_BASE, NUMBER_READING_HINT, readerFacts,
@@ -85,6 +85,7 @@ export async function runAiAnalyze({
   researchBundleByExpression = {},
   elsVerifyStatus = null,
   researchRunFailure = null, legacyContext = null, genericProviderText = null,
+  metatron = null,                // what metatron_context returns (knowledge context); null = nothing found
   memoryPolicy = PAUSED_POLICY,   // CL-13: the answer of fn_personal_memory_policy_v1 (default: the pause of the reviewed proposal)
   rememberResult = null,          // what fn_raziel_remember returns (the id of the stored row, or null = not saved)
   role = "user", extraRoute = null, envOverrides = {}, previewIdentity = null, previewVerifier = verifyFunctionalPreviewIdentity,
@@ -168,8 +169,8 @@ export async function runAiAnalyze({
             assert.equal(call.headers.authorization, `Bearer ${SERVICE_KEY}`, "the policy is read with the service key only");
             return memoryPolicy === POLICY_FUNCTION_MISSING ? response({ code: "PGRST202", message: "function not found" }, 404) : response(memoryPolicy);
           case "fn_raziel_remember": return response(rememberResult);
-          case "fn_raziel_persona":
-          case "metatron_context": return response(null);
+          case "fn_raziel_persona": return response(null);
+          case "metatron_context": return response(metatron);
           case "fn_raziel_context": return response(legacyContext);
         }
       }
@@ -242,7 +243,7 @@ export async function runAiAnalyze({
     ELS_RAZIEL_GROUNDING, normalizeElsRazielOccurrence, sameElsRazielOccurrence, readElsRazielReadingContext, elsRazielReadingText,
     NAME_DOMAINS, NAME_READING_CONTRACT, NAME_READING_FLAG, NAME_READING_MAX_MODEL_CALLS, parseNameReadingRequest, loadNameReadingEvidence,
     formatNameReadingFacts, nameReadingAllowances, publicNameReadingEvidence, nameReadingViolations, nameReadingLabels, nameContentRetryInstruction,
-    NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit,
+    contextWithAskedNotes, NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit,
     numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences,
     numberPreview, readModelStream, streamNumberAnswer, wantsNumberStream,
     numberContextFacts, numberMaterial, numberReadingModelOptions, cleanNumberReading, numberReadingStyle, numberFactsByMethod, numberReadingPhrases, pickReadingVerses,

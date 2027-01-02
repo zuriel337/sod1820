@@ -129,6 +129,200 @@ export function resolveRazielDeterministicGuidance(message) {
   return null;
 }
 
+// ── Turn understanding shared by the temporary browser session and the server ─────────────────
+// Words that point at something and never name it. "זה", "אותו", "המספר הזה" are resolved to the
+// subject they point at; they are never calculated, searched or sent to an engine as text.
+const POINTER_WORDS = new Set([
+  "זה", "זאת", "זו", "אותו", "אותה", "אותם", "אותן", "שלו", "שלה", "שלהם", "שלהן", "עליו", "עליה",
+  "עליהם", "עליהן", "בו", "בהם", "בהן", "ממנו", "ממנה", "אליו", "אליה", "אליהם", "איתו", "איתה",
+  "איתם", "לזה", "בזה", "מזה", "כזה", "כאן", "פה",
+]);
+const POINTING_ADJECTIVE = /^(?:הזה|הזאת|הזו|האלה|האלו|ההוא|ההיא)$/u;
+const POINTABLE_NOUN = /^ה(?:מספר|דף|עמוד|פוסט|מאמר|פסוק|פרק|ביטוי|מילה|שם|נושא|ממצא|חיבור|קשר|מופע|צופן)$/u;
+
+// Words that carry no subject of their own. A turn made only of these is about the previous one.
+const FUNCTION_WORDS = new Set([
+  "מה", "מהו", "מהי", "למה", "מדוע", "איך", "כיצד", "האם", "כמה", "איפה", "היכן", "מתי", "מי", "עוד",
+  "קצת", "יותר", "לי", "לנו", "את", "על", "לגבי", "של", "עם", "אפשר", "תוכל", "תוכלי", "יש", "אין",
+  "בבקשה", "נא", "תן", "תני", "תביא", "תביאי", "הבא", "ספר", "ספרי", "תספר", "תספרי", "הסבר", "הסבירי",
+  "תסביר", "תסבירי", "להסביר", "תעמיק", "תעמיקי", "העמק", "להעמיק", "תרחיב", "תרחיבי", "הרחב",
+  "להרחיב", "תפרט", "פרט", "תמשיך", "תמשיכי", "המשך", "להמשיך", "הלאה", "אז", "כן", "אבל", "גם",
+  "רק", "ממש", "באמת", "בדיוק", "מקור", "מקורות", "המקור", "דוגמה", "דוגמא", "דוגמאות", "משמעות",
+  "המשמעות", "משמעותו", "משמעותה", "פירוש", "הפירוש", "קשר", "הקשר", "קשרים", "הצלבות", "ממצאים",
+  "הממצאים", "אומר", "אומרת", "קשור", "קשורה", "כתוב", "מופיע", "אתה", "לעומק", "הוא", "היא", "הם",
+  "הן", "חשוב", "מיוחד", "המיוחד", "כך", "ככה", "טוב", "אילו", "איזה", "דבר", "עוד", "תראה", "הראה",
+  "לבדוק", "תבדוק", "בדוק", "לחקור", "תחקור", "חקור", "להשוות", "יודע", "ידוע", "אומרים", "זאת",
+]);
+
+const turnTokens = (value) => grammarText(value).replace(/[,،;:"'״׳()]/gu, " ").split(/\s+/u).filter(Boolean);
+const bare = (token) => (POINTER_WORDS.has(token) || FUNCTION_WORDS.has(token) ? token : token.replace(/^[וש]/u, ""));
+
+export function razielNamesNothing(value) {
+  const tokens = turnTokens(value);
+  if (!tokens.length) return true;
+  if (tokens.length <= 3 && POINTING_ADJECTIVE.test(tokens[tokens.length - 1])) return true;
+  return tokens.map(bare).every((token) => POINTER_WORDS.has(token) || FUNCTION_WORDS.has(token));
+}
+
+// "זה" is the copula in "מה זה 358" and a pointer in "את זה" / "מה זה?".
+function pointsBack(tokens) {
+  return tokens.some((raw, index) => {
+    const token = bare(raw);
+    if (POINTING_ADJECTIVE.test(token) || raw === "שזה" || raw === "שזאת") return true;
+    if (token === "זה" || token === "זאת" || token === "זו") {
+      // After "מה / כמה / מי" it is the copula ("מה זה X", "כמה זה X"), unless what follows is said about it.
+      const previous = bare(tokens[index - 1] || "");
+      if (!/^(?:מה|כמה|מי)$/u.test(previous)) return true;
+      return /^(?:קשור|קשורה|אומר|אומרת|מראה|מלמד|משנה)$/u.test(tokens[index + 1] || "");
+    }
+    return POINTER_WORDS.has(token);
+  });
+}
+
+const subjectOf = (label) => (/^\d{1,6}$/u.test(label) && Number(label) >= 1
+  ? Object.freeze({ type: "number", value: Number(label), label })
+  : Object.freeze({ type: "phrase", label }));
+
+const TOPIC_SLOTS = [
+  /^(?:מה|מהו|מהי)\s+(?:זה|זאת|הוא|היא)\s+(.+)$/u,
+  /^(?:מה\s+)?(?:ה?משמעות|ה?פירוש|ה?סוד)\s+(?:של\s+)?(.+)$/u,
+  /^מה\s+(?:ה?משמעות|ה?פירוש|ה?סוד)\s+(?:של\s+)?(.+)$/u,
+  /^(?:ספר|ספרי|תספר|תספרי)(?:\s+לי)?(?:\s+עוד)?\s+על\s+(.+)$/u,
+  /^מי\s+(?:(?:זה|זו|היה|הייתה|הוא|היא)\s+)?(.+)$/u,
+  /^מה\s+(?:ידוע(?:\s+לך)?|יש(?:\s+לך)?(?:\s+באתר)?|אתה\s+יודע|את\s+יודעת)\s+(?:על|לגבי)\s+(.+)$/u,
+  /^(?:תסביר|הסבר|תסבירי|הסבירי)(?:\s+לי)?(?:\s+(?:את|על))?\s+(.+)$/u,
+  /^כמה\s+(?:זה|שווה)\s+(.+?)(?:\s+בגימטרי[הא])?$/u,
+];
+
+// The subjects a person explicitly named in one whole turn. Used only to remember what the
+// conversation is about; it never calculates and never claims that a subject is known to the site.
+export function razielTopicSubjects(text) {
+  const q = grammarText(text).replace(/\s+·\s+.*$/u, "");
+  if (!q || q.length > 140) return Object.freeze([]);
+  const request = resolveRazielCanonicalRequest(q);
+  if (request.status === "resolved" && request.subjects.length) {
+    return Object.freeze(request.subjects.map((subject) => subjectOf(String(subject.value ?? subject.label))));
+  }
+  if (/^\d{1,6}$/u.test(q)) return Object.freeze([subjectOf(q)]);
+  for (const slot of TOPIC_SLOTS) {
+    // A second clause ("…ומה הקשר לנחש") is not part of the name; its own object is a second subject.
+    const [head, ...clauses] = clean(slot.exec(q)?.[1], 140).split(/\s+ו(?=(?:מה|למה|איך|האם)\s)/u);
+    const linked = /(?:^|\s)(?:ה?קשר|ה?יחס)\s+(?:ל|עם\s+)(\S+(?:\s\S+)?)$/u.exec(clauses.join(" ו"))?.[1];
+    const labels = [head, linked].map((label) => clean(label, 80))
+      .filter((label) => label && label.split(" ").length <= 6 && !razielNamesNothing(label));
+    if (labels.length) return Object.freeze(labels.map(subjectOf));
+  }
+  return Object.freeze([]);
+}
+
+// Follow-ups that both sides already execute with the carried identity (no rewrite needed).
+const ADMITTED_NUMBER_FOLLOW_UP = [
+  /^(?:(?:אתה יכול|את יכולה|אפשר)?\s*(?:לבדוק|לחקור|להעמיק|להשוות)(?:\s+את\s+זה)?|(?:תבדוק|בדוק|תחקור|חקור|תעמיק|העמק)(?:\s+את\s+זה)?)(?:\s+(?:מול|לבין|עם|ל)\s*\d{1,6})?$/u,
+  /^(?:ומה|מה)\s+(?:הקשר|ההבדל)\s+(?:ל|עם)\s*\d{1,6}$/u,
+  /^(?:מה איתם|מה איתן|ומה איתם|ומה איתן|מה הלאה)$/u,
+  /^(?:ו?ב?גימטרי[הא]|(?:בדוק|בדקי|תבדוק|תבדקי)(?:\s+לי)?\s+בגימטרי[הא])$/u,
+];
+export function isRazielAdmittedNumberFollowUp(question) {
+  const q = grammarText(question);
+  return ADMITTED_NUMBER_FOLLOW_UP.some((pattern) => pattern.test(q));
+}
+
+// Does this turn lean on an earlier subject? Structural: a pointer word, a turn with no content
+// word, an opening "ומה עם…", or a method lens alone. A turn that names its own subject does not.
+export function razielFollowUpShape(question) {
+  const q = grammarText(question);
+  if (!q || q.length > 200) return null;
+  if (resolveRazielConversationalAct(q) || isRazielCurrentSurfaceQuestion(q)) return null;
+  const tokens = turnTokens(q);
+  if (!tokens.length || (tokens.length === 1 && /^(?:כן|לא|טוב|אוקיי?|היי|שלום)$/u.test(tokens[0]))) return null;
+  const pointer = pointsBack(tokens);
+  const own = razielTopicSubjects(q);
+  // A long named expression that happens to open with "זה" (a verse) is its own subject.
+  if (own.length && (!pointer || own.some((subject) => /^(?:זה|זאת)\s+\S+\s+\S+/u.test(subject.label)))) return null;
+  if (pointer) return "pointer";
+  if (tokens.map(bare).every((token) => FUNCTION_WORDS.has(token) || POINTER_WORDS.has(token))) return "no_subject";
+  if (/^ו(?:מה\s+(?:עם|לגבי)|\s*אם)\s+/u.test(q)) return "parallel";
+  if (/^ו(?:ב?שיטת\s+\S+|ב(?:מסתתר|קדמי|משולש|גדול|קטן|סידורי|מילוי))(?:\s+\S+)?$/u.test(q)) return "lens";
+  return null;
+}
+
+const ROOM_POINTING = /(?:^|\s)(?:ה(?:מספר|דף|עמוד|פוסט|מאמר)\s+הז[הה]|ה(?:מספר|דף|עמוד|פוסט|מאמר)\s+(?:הזאת|הזו)|כאן|פה)(?:\s|$)/u;
+export function razielPointsAtRoom(question) {
+  return ROOM_POINTING.test(grammarText(question));
+}
+
+const PREPOSITION_OF = {
+  "שלו": "של ", "שלה": "של ", "שלהם": "של ", "שלהן": "של ",
+  "עליו": "על ", "עליה": "על ", "עליהם": "על ", "עליהן": "על ",
+  "אותו": "את ", "אותה": "את ", "אותם": "את ", "אותן": "את ",
+  "ממנו": "מ־", "ממנה": "מ־", "אליו": "אל ", "אליה": "אל ", "אליהם": "אל ",
+  "איתו": "עם ", "איתה": "עם ", "איתם": "עם ", "בו": "ב־", "בהם": "ב־", "בהן": "ב־",
+  "לזה": "ל־", "בזה": "ב־", "מזה": "מ־",
+};
+
+// The same question with the pointer replaced by what it points at, so each side reads one explicit
+// question. The person's own words are kept by the caller for display.
+export function razielWithSubject(question, label) {
+  const source = String(question || "").replace(/\s+/gu, " ").trim();
+  const subject = clean(label, 120);
+  if (!source || !subject) return source;
+  const lens = /^ו?(ב?שיטת\s+\S+(?:\s+\S+)?|ב(?:מסתתר|קדמי|משולש|גדול|קטן|סידורי|מילוי))[?!.]*$/u.exec(source)?.[1];
+  const isNumber = /^\d{1,6}$/u.test(subject);
+  if (lens && !isNumber) return `בדוק את ${subject} ${lens.startsWith("ב") ? lens : `ב${lens}`}`;
+  const plain = replacePointer(source, subject);
+  if (!isNumber) return plain.replaced ? plain.text : `${source} (על ${subject})`;
+  // A number has to stay a number the server can re-derive from the question itself.
+  for (const text of [plain.text, replacePointer(source, `המספר ${subject}`).text]) {
+    if (text !== source && resolveRazielCanonicalRequest(text).kind === "number") return text;
+  }
+  return `מה לגבי ${subject}? ${plain.replaced ? plain.text : source}`;
+}
+
+function replacePointer(source, subject) {
+  const words = source.split(" ");
+  let replaced = false;
+  for (let index = 0; index < words.length && !replaced; index += 1) {
+    const [, word = "", tail = ""] = /^(.*?)([?!.,؟]*)$/u.exec(words[index]) || [];
+    const conjunction = /^ו/u.test(word) && !POINTER_WORDS.has(word) && POINTER_WORDS.has(word.slice(1)) ? "ו" : "";
+    const core = word.slice(conjunction.length);
+    const previous = words[index - 1] || "";
+    if (PREPOSITION_OF[core] && words[index + 1] !== "דבר") {
+      // The maqaf belongs before digits only: "ל־358", "לאברהם".
+      const preposition = /^\d/u.test(subject) ? PREPOSITION_OF[core] : PREPOSITION_OF[core].replace("־", "");
+      words[index] = `${conjunction}${preposition}${subject}${tail}`;
+      replaced = true;
+    } else if (POINTING_ADJECTIVE.test(core) && POINTABLE_NOUN.test(previous)) {
+      words[index - 1] = `${previous} ${subject}${tail}`;
+      words[index] = "";
+      replaced = true;
+    } else if (/^(?:זה|זאת|זו)$/u.test(core) && (index === words.length - 1 || /^(?:את|על|לגבי|עם|של)$/u.test(previous))) {
+      // "מה זה?" keeps its copula: the subject is added after it.
+      words[index] = /^ו?מה$/u.test(previous) ? `${core} ${subject}${tail}` : `${conjunction}${subject}${tail}`;
+      replaced = true;
+    } else if (/^ש(?:זה|זאת)$/u.test(word)) {
+      words[index] = `${/^\d/u.test(subject) ? "ש־" : "ש"}${subject}${tail}`;
+      replaced = true;
+    }
+  }
+  return { text: words.filter(Boolean).join(" "), replaced };
+}
+
+// The latest subject the person named, walking their own turns backwards. Follow-ups are skipped;
+// a self-standing turn whose subject cannot be read ends the walk, so an older subject is never
+// attached to a newer topic. `turns`: [{ text, subjects? }], oldest first.
+export function razielPriorSubjects(turns = []) {
+  const list = Array.isArray(turns) ? turns : [];
+  for (let index = list.length - 1; index >= 0; index -= 1) {
+    const turn = list[index] || {};
+    const known = Array.isArray(turn.subjects) && turn.subjects.length ? turn.subjects : razielTopicSubjects(turn.text);
+    if (known.length) return { index, subjects: known.slice(0, 2) };
+    const text = grammarText(turn.text);
+    if (!text || resolveRazielConversationalAct(text) || razielFollowUpShape(text)) continue;
+    return { index, subjects: [] };
+  }
+  return { index: -1, subjects: [] };
+}
+
 // A complete calculation directive can modify the action/lens of the last explicit expression
 // without naming that expression again. This is a grammar category, not a phrase dictionary:
 // the carried subject still comes from the canonical temporary-session identity, and the server
@@ -226,6 +420,7 @@ function validExplicitHebrewExpression(value) {
     .replace(/[?؟!.]+$/gu, "")
     .trim();
   if (!expression || /^\d+$/u.test(expression) || !/[\u0590-\u05ff]/u.test(expression)) return null;
+  if (razielNamesNothing(expression)) return null;
   if (/^(?:ה?שם(?:\s+שלי)?|שמי|שלי|ה?מילה|ה?ביטוי|זה|זאת|משהו)$/u.test(expression)) return null;
   if (/^(?:ה?גימטרי[הא]|ה?ערך\s+גימטרי)$/u.test(expression)) return null;
   if (/^(?:שנת|שנה|עמוד|דף|פרק|פסוק|מקור(?:ות)?)\s+\d+$/u.test(expression)) return null;

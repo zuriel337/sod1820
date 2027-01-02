@@ -121,6 +121,7 @@ const LEADS = [
   { kind: "give", re: new RegExp(`^(?:אני )?${WANT} (?:לקבל|ש(?:תיתן|תתן|תשלח|תשלחי|תביא|תראה))(?: |$)`, "u") },
   { kind: "open", re: new RegExp(`^(?:אני )?${OPEN_VERBS}(?: |$)`, "u") },
   { kind: "open", re: /^(?:לראות|לעבור|להגיע|ללכת)(?: |$)/u },
+  { kind: "take", re: /^(?:לך|לכי|עבור|עברי|תעבור|תעברי|תלך|תלכי)(?: |$)/u },
   { kind: "give", re: new RegExp(`^(?:אני )?${GIVE_VERBS}(?: |$)`, "u") },
 ];
 
@@ -145,6 +146,11 @@ const TARGETS = [
     re: new RegExp(`^${PREP}(?:ה)?מספר(?: (?:${NUM}|הזה|זה))$`, "u") },
   { intent: RAZIEL_NAVIGATION_INTENT.NUMBER_PAGE, allow: ["none"], linkOnly: true,
     re: new RegExp(`^(?:ל ?)?${NUM}$`, "u") },
+  // "תפתח את 73", "לך ל־73": a movement verb and a bare number. "תן לי את 73" stays a question about it.
+  { intent: RAZIEL_NAVIGATION_INTENT.NUMBER_PAGE, allow: ["open", "take"],
+    re: new RegExp(`^(?:את |אל |ל ?)?${NUM}$`, "u") },
+  // "קח אותי לשם": the place is the number the conversation is on.
+  { intent: RAZIEL_NAVIGATION_INTENT.NUMBER_PAGE, allow: ["take"], re: /^(?:ל)?שם$/u },
   { intent: RAZIEL_NAVIGATION_INTENT.NUMBER_PAGE, allow: ["open", "take", "none"],
     re: /^(?:את |אל |ל)?(?:ה)?מספר$/u, requireReference: true },
   { intent: RAZIEL_NAVIGATION_INTENT.NUMBER_EXPRESSIONS, allow: ["open", "take", "none"],
@@ -156,7 +162,7 @@ const TARGETS = [
     re: new RegExp(`^${PREP}מפת (?:ה)?מחקר(?: של(?:ו|ה)| (?:של|עבור) ${NUMBER_REF}| (?:של|עבור) (?:ה)?מספר)?$`, "u") },
 ];
 
-const REFERENCE_WORDS = /(?:^| )(?:הזה|זה|שלו|שלה)(?: |$)/u;
+const REFERENCE_WORDS = /(?:^| )(?:הזה|זה|שלו|שלה|שם|לשם)(?: |$)/u;
 
 function numberSlot(rest) {
   const digits = rest.match(/\d+/g) || [];

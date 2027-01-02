@@ -1,0 +1,64 @@
+{
+  "version": "raziel-dialogues-v1",
+  "description": "Whole conversations through the real session request builder and reducer. Each turn states what must be understood. No live model or network. Extends the routing matrix (raziel-quality-matrix-v1) with multi-turn, room changes and cases with no answer.",
+  "dialogues": [
+    { "id": "number-follow-ups", "turns": [
+      { "ask": "מה זה 358?", "subjects": ["358"] },
+      { "ask": "מה עוד?", "subjects": ["358"] },
+      { "ask": "תסביר את זה", "subjects": ["358"] },
+      { "ask": "מה המשמעות שלו?", "subjects": ["358"], "sent": "מה המשמעות של 358?" },
+      { "ask": "אילו ממצאים יש עליו?", "subjects": ["358"] },
+      { "ask": "למה?", "subjects": ["358"] },
+      { "ask": "תעמיק", "subjects": ["358"], "sent": "תעמיק" },
+      { "ask": "ומה עם נחש?", "subjects": ["358"], "sent": "מה לגבי 358? ומה עם נחש?" },
+      { "ask": "תודה", "subjects": [] }
+    ] },
+    { "id": "expression-pointer-is-never-computed", "turns": [
+      { "ask": "חשב את משה", "subjects": ["משה"] },
+      { "ask": "בדוק אותו בכל השיטות", "subjects": ["משה"], "sent": "בדוק את משה בכל השיטות" },
+      { "ask": "ובשיטת קדמי?", "subjects": ["משה"] },
+      { "ask": "מה המשמעות שלו?", "subjects": ["משה"], "sent": "מה המשמעות של משה?" }
+    ] },
+    { "id": "topic-conversation", "turns": [
+      { "ask": "ספר לי על אברהם אבינו", "subjects": ["אברהם אבינו"] },
+      { "ask": "תסביר את זה", "subjects": ["אברהם אבינו"], "sent": "תסביר את אברהם אבינו" },
+      { "ask": "יש לזה מקור?", "subjects": ["אברהם אבינו"] },
+      { "ask": "ואיך זה קשור לשמו?", "subjects": ["אברהם אבינו"] }
+    ] },
+    { "id": "held-out-paraphrases", "turns": [
+      { "ask": "מה ידוע לך על ירושלים", "subjects": ["ירושלים"] },
+      { "ask": "תוכל להרחיב עליה?", "subjects": ["ירושלים"] },
+      { "ask": "ומה הפירוש?", "subjects": ["ירושלים"] },
+      { "ask": "איך יודעים שזה לא מקרי?", "subjects": ["ירושלים"] },
+      { "ask": "תן לי מקור לזה", "subjects": ["ירושלים"] },
+      { "ask": "קצת יותר לעומק", "subjects": ["ירושלים"] }
+    ] },
+    { "id": "room-transitions", "turns": [
+      { "ask": "מה המשמעות של המספר הזה?", "room": { "type": "number", "id": "776" }, "subjects": ["776"] },
+      { "ask": "ומה עוד?", "room": { "type": "number", "id": "776" }, "subjects": ["776"] },
+      { "ask": "מה המשמעות שלו?", "room": { "type": "number", "id": "1820" }, "subjects": ["1820"] },
+      { "ask": "מה זה 358?", "room": { "type": "number", "id": "1820" }, "subjects": ["358"] },
+      { "ask": "ספר לי עליו", "room": { "type": "number", "id": "1820" }, "subjects": ["358"] }
+    ] },
+    { "id": "room-without-talk", "turns": [
+      { "ask": "תסביר לי את זה", "room": { "type": "topic", "id": "t1", "label": "אור הגאולה" }, "subjects": ["אור הגאולה"] }
+    ] },
+    { "id": "nothing-to-point-at", "turns": [
+      { "ask": "למה?", "clarify": true }
+    ] },
+    { "id": "new-unreadable-topic-drops-the-old-one", "turns": [
+      { "ask": "מה זה 358?", "subjects": ["358"] },
+      { "ask": "איך מתחילים ללמוד את השיטה שלכם", "subjects": [] },
+      { "ask": "מה עוד?", "subjects": [] }
+    ] },
+    { "id": "navigation-after-follow-up", "turns": [
+      { "ask": "מה זה 73?", "subjects": ["73"] },
+      { "ask": "ספר לי עוד", "subjects": ["73"] },
+      { "ask": "פתח את דף המספר הזה", "navigate": "/2029/number/73" },
+      { "ask": "תפתח לי את 358", "navigate": "/2029/number/358" },
+      { "ask": "לך ל־73", "navigate": "/2029/number/73" },
+      { "ask": "עבור לעולם", "navigate": "/world" },
+      { "ask": "קח אותי לשם", "navigate": "/2029/number/73" }
+    ] }
+  ]
+}

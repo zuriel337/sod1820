@@ -5,6 +5,15 @@ import {
   resolveRazielConversationTurn,
 } from "./razielConversationResolver.js";
 import {
+  isRazielAdmittedNumberFollowUp,
+  isRazielCurrentSurfaceQuestion,
+  razielFollowUpShape,
+  razielPointsAtRoom,
+  razielPriorSubjects,
+  razielWithSubject,
+  resolveRazielExpressionContinuationDirective,
+} from "./razielSemanticIntentGate.js";
+import {
   RAZIEL_DEFAULT_VIEW_MODE,
   normalizeRazielViewMode,
 } from "./razielViewMode2029.js";
@@ -482,6 +491,7 @@ export function buildRazielSessionRequest({
   companionAction = null,
   elsPlanningAction = null,
   elsMatrixReadingAction = null,
+  selfContained = false,
 } = {}) {
   const subject = cleanInline(question, LIMITS.question);
   if (!subject) return null;
@@ -537,10 +547,11 @@ export function buildRazielSessionRequest({
   }
   const surfaceSemantic = snapshotSurfaceSemantic(contextSnapshot);
   const matrixContext = normalizeElsRazielMatrixContext(contextSnapshot?.elsMatrixContext);
+  // A rewritten follow-up already names its subject: it is read on its own, not against the thread.
   const resolvedTurn = resolveRazielConversationTurn({
     question: subject,
-    thread: state?.thread,
-    surfaceSemantic,
+    thread: selfContained ? [] : state?.thread,
+    surfaceSemantic: selfContained ? null : surfaceSemantic,
   });
   const transcript = buildRazielTranscript(state?.thread);
   const block = transcript ? `שיחה אחרונה:\n${transcript}` : "";
@@ -690,6 +701,93 @@ export function createRazielNavigationTurnSucceededAction({ state, navigation, c
   };
 }
 
+// ── Follow-up turns ───────────────────────────────────────────────────────────────────────────
+// "מה המשמעות שלו?", "למה?", "ובשיטת קדמי?": the subject is taken from the person's own earlier
+// turns, or from the room they are in, and the turn is sent as one explicit question about it.
+// Earlier answers are never read as evidence; the server checks the subject again.
+const ROOM_SUBJECT_TYPES = new Set(["number", "post", "topic", "person", "book", "event", "place", "name", "verse", "phrase", "word", "entity", "source"]);
+const FOLLOW_UP_CLARIFY = "על מה לשאול? אפשר לכתוב את המספר, השם או הביטוי, ואמשיך משם.";
+
+function razielRoomSubject(snapshot) {
+  const calculator = /^(?:gematria|calculator(?:-pro)?(?:-2029)?)$/u.test(String(cleanInline(snapshot?.surface, 40) || ""));
+  const expression = calculator ? cleanInline(snapshot?.focus?.number?.expression, 120) : "";
+  if (expression) return { type: "phrase", label: expression };
+  const subject = snapshot?.subject;
+  const type = String(cleanInline(subject?.type, 30) || "").toLowerCase();
+  if (!subject || !ROOM_SUBJECT_TYPES.has(type)) return null;
+  if (type === "number") {
+    const value = cleanInteger(subject.id ?? subject.label);
+    return value >= 1 && value <= 999999 ? { type: "number", value, label: String(value) } : null;
+  }
+  const label = cleanInline(subject.label ?? subject.id, 120);
+  return label ? { type: "phrase", label } : null;
+}
+
+const identitiesAsSubjects = (message) => (Array.isArray(message?.identity_resolution?.identities) ? message.identity_resolution.identities : [])
+  .flatMap((identity) => {
+    if (identity?.type === "number") {
+      const value = cleanInteger(identity.value ?? identity.id);
+      return value >= 1 && value <= 999999 ? [{ type: "number", value, label: String(value) }] : [];
+    }
+    const label = cleanInline(identity?.label, 120);
+    return label && (identity.type === "phrase" || identity.type === "word") ? [{ type: "phrase", label }] : [];
+  });
+
+const identityOf = (subject) => (subject.type === "number"
+  ? { type: "number", value: subject.value, identity_key: `number:${subject.value}` }
+  : { type: "phrase", label: subject.label, identity_key: `phrase:${subject.label}` });
+
+function resolveRazielFollowUpTurn({ question, thread, contextSnapshot }) {
+  const shape = razielFollowUpShape(question);
+  if (!shape) return null;
+  const messages = Array.isArray(thread) ? thread : [];
+  const turns = messages.map((message, position) => ({ message, position })).filter(({ message }) => message?.role === "user");
+  const prior = razielPriorSubjects(turns.map(({ message }) => ({ text: message.text, subjects: identitiesAsSubjects(message) })));
+  const talk = prior.subjects;
+  const room = razielRoomSubject(contextSnapshot);
+  // The room "moved" when the person is now on a different subject than the one shown when they asked.
+  const answered = prior.index >= 0 ? messages.slice(turns[prior.index].position + 1).find((message) => message?.role === "raziel") : null;
+  const roomThen = razielRoomSubject(answered?.continuation?.contextSnapshot);
+  const moved = Boolean(room && talk.length && (roomThen?.label || "") !== room.label && !talk.some((subject) => subject.label === room.label));
+
+  const chosen = room && (razielPointsAtRoom(question) || moved || !talk.length)
+    ? { subjects: [room], source: "room" }
+    : talk.length ? { subjects: talk, source: "conversation" } : null;
+  if (!chosen) {
+    const focus = contextSnapshot?.focus || {};
+    const onScreen = focus.number || focus.reading || focus.els || contextSnapshot?.elsMatrixContext;
+    if (onScreen || isRazielCurrentSurfaceQuestion(question)) return null;
+    // The topic changed to something that cannot be read as a subject: ask as is, without an older one.
+    if (prior.index >= 0) return { standalone: true };
+    return turns.length ? null : { clarify: FOLLOW_UP_CLARIFY };
+  }
+  const label = chosen.subjects.map((subject) => subject.label).join(" ו־");
+  // Forms that both sides already execute with the carried identity keep their exact words.
+  const carried = chosen.source === "conversation"
+    && chosen.subjects.every((subject) => (subject.type === "number"
+      ? isRazielAdmittedNumberFollowUp(question)
+      : Boolean(resolveRazielExpressionContinuationDirective(question))));
+  return {
+    question: carried || isRazielCurrentSurfaceQuestion(question) ? null : razielWithSubject(question, label),
+    subjects: chosen.subjects,
+    source: chosen.source,
+    label,
+  };
+}
+
+// "בדוק לעומק" repeats a turn whose words were shown with what was checked ("… · 358"). The same
+// resolution runs again on the words the person typed, against the conversation before that turn.
+function razielRepeatedQuestion(subject, thread, turnId, contextSnapshot) {
+  const messages = Array.isArray(thread) ? thread : [];
+  const at = messages.findIndex((message) => message?.role === "user" && message.turnId === turnId);
+  const typed = at >= 0 ? cleanInline(messages[at].text, LIMITS.question).split(" · ")[0] : "";
+  if (!typed || typed === cleanInline(messages[at].text, LIMITS.question)) return null;
+  const before = messages.slice(0, at);
+  const reference = resolveRazielFindingReference(typed, before);
+  if (reference?.question) return reference.question;
+  return resolveRazielFollowUpTurn({ question: typed, thread: before, contextSnapshot })?.question || null;
+}
+
 export function prepareRazielSessionSubmission({
   question,
   state,
@@ -743,11 +841,16 @@ export function prepareRazielSessionSubmission({
     && viewModeOverride == null;
   // "תעמיק בנקודה השנייה": the referenced item becomes an explicit question, so the server checks it again.
   let reference = null;
+  let followUp = null;
   if (ordinaryExplicitRequest) {
     const navContextSnapshot = createRazielRequestContextSnapshot(researchContext, requestView, startedAt);
     reference = resolveRazielFindingReference(subject, state?.thread);
-    const navigation = reference?.type === "finding_clarify" ? reference
+    let navigation = reference?.type === "finding_clarify" ? reference
       : reference ? null : resolveRazielNavigationTurn({ question: subject, state, contextSnapshot: navContextSnapshot });
+    if (!navigation && !reference) {
+      followUp = resolveRazielFollowUpTurn({ question: subject, thread: state?.thread, contextSnapshot: navContextSnapshot });
+      if (followUp?.clarify) navigation = { type: "follow_up_clarify", message: followUp.clarify };
+    }
     if (navigation) {
       return {
         navigation,
@@ -790,8 +893,9 @@ export function prepareRazielSessionSubmission({
   const selectedViewMode = continuation?.viewMode && !oneShotViewMode ? continuation.viewMode : oneShotViewMode ?? viewMode ?? state?.viewMode;
   // "מתפרע" is an explicit request for interpretive depth: the user's choice of that mode (or of the one-shot) sends
   // intelligence_level "deep". The server never derives a provider or model from view_mode; its router still owns that choice.
+  const repeated = again ? razielRepeatedQuestion(subject, state?.thread, continuationTurnId, selectedContextSnapshot) : null;
   const request = buildRazielSessionRequest({
-    question: reference ? reference.question : subject,
+    question: cleanInline(reference?.question || followUp?.question || repeated || subject, LIMITS.question),
     state,
     contextSnapshot: selectedContextSnapshot,
     facts: normalizedCompanionAction || normalizedElsPlanningAction || normalizedElsMatrixReadingAction ? "" : selectedFacts,
@@ -801,6 +905,7 @@ export function prepareRazielSessionSubmission({
     companionAction: normalizedCompanionAction,
     elsPlanningAction: normalizedElsPlanningAction,
     elsMatrixReadingAction: normalizedElsMatrixReadingAction,
+    selfContained: Boolean(followUp?.question || followUp?.standalone || repeated),
   });
   if (!request) return null;
   const readingAxis = selectedContextSnapshot?.elsMatrixContext?.axis;
@@ -818,8 +923,14 @@ export function prepareRazielSessionSubmission({
     question: normalizedElsPlanningAction
       ? cleanInline(normalizedElsPlanningAction.story, LIMITS.question)
       // The person's own words stay in the thread, with the item that was actually checked.
-      : reference ? cleanInline(`${subject} · ${reference.label}`, LIMITS.question) : request.subject,
-    identityResolution: request.conversationResolution ? {
+      : reference ? cleanInline(`${subject} · ${reference.label}`, LIMITS.question)
+        : followUp?.question ? cleanInline(`${subject} · ${followUp.label}`, LIMITS.question)
+          : repeated ? subject : request.subject,
+    // A follow-up keeps its subject in the thread, so the next turn and "פתח את הדף" still know it.
+    identityResolution: followUp?.subjects ? {
+      identities: followUp.subjects.map(identityOf),
+      explicit_text_computation: false,
+    } : request.conversationResolution ? {
       identities: request.conversationResolution.identities,
       explicit_text_computation: false,
     } : null,
