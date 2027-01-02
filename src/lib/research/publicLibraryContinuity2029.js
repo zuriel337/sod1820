@@ -224,10 +224,10 @@ export async function fetchPublicLibrary2029(options = {}) {
 export async function fetchPublicLibraryItem2029(kind, slug, options = {}) {
   const spec = publicLibraryQuery2029({ kind, slug });
   if (!spec) return null;
-  // A book opens and closes by its own flag (bookOpen2029.js), asked together with its row. A closed one keeps its identity and preparation card;
+  // A book opens and closes by its own flag and the flag of the Books (bookOpen2029.js), asked together with its row. A closed one keeps its identity and preparation card;
   // entering it must not load a source reader or a PDF in the background. A caller that brings its own rows brings its own flags.
-  const opened = kind === "books" ? import("../bookOpen2029.js").then(({ bookFlagQuery, bookIsOpen2029 }) =>
-    bookIsOpen2029(slugValue(slug), options.readFlags || (options.readRows ? key => options.readRows(bookFlagQuery(key), { signal: options.signal }) : undefined))) : null;
+  const opened = kind === "books" ? import("../bookOpen2029.js").then(({ BOOK_FLAGS_QUERY, bookIsOpen2029 }) =>
+    bookIsOpen2029(slugValue(slug), options.readFlags || (options.readRows ? () => options.readRows(BOOK_FLAGS_QUERY, { signal: options.signal }) : undefined))) : null;
   opened?.catch(() => {});   // a code file that did not arrive fails this read below, and nowhere else
   const rows = await rowsFor(spec, options);
   // An ambiguous identity is not resolved by choosing the first response row.

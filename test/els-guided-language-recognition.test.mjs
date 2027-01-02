@@ -308,6 +308,8 @@ test("Research projects the unchanged canonical language reader, without target 
   const inspection=inspectAxis(context,{skip:4545,dir:1,start:248765,length:8});
   context.inspection=inspection;context.performance={now:()=>0};
   context.distanceToAnchors=(positions,anchors,S)=>Math.min(...positions.flatMap(p=>anchors.map(a=>Math.abs(Math.floor(p/S)-a[0])+Math.abs(p%S-a[1]))));
+  // Load the same bounds and adjacency predicates as the canonical reader.
+  vm.runInContext([functionSource(engine,"languagePositionInBox"),functionSource(engine,"languageAdjacent")].join("\n"),context);
   vm.runInContext([functionSource(engine,"guidedMatrixDistance"),functionSource(engine,"projectMatrixLanguageInspection")].join("\n"),context);
   const result=JSON.parse(JSON.stringify(vm.runInContext('projectMatrixLanguageInspection(inspection,axis,guidedMatrixBox(axis),dynamicLexicon,{mode:"language",maxDistance:120,minMembers:2},0)',context)));
   assert.ok(result.items.length>0);assert.ok(result.items.some(item=>item.language.tokens.length===2));
