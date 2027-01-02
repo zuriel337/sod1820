@@ -408,7 +408,9 @@ function visibleEvidenceSummary(entries) {
     const key = `${expression}|${method}|${value}`;
     if (!method || value == null || calculationKeys.has(key)) return;
     calculationKeys.add(key);
-    calculations.push({ expression, method, value, ...(value ? { href: `${NUMBER_PAGE_BASE}/${value}` } : {}), ...(partner ? { partner } : {}) });
+    const version = safeNumber(row?.method_version);
+    calculations.push({ expression, method, value, ...(value ? { href: `${NUMBER_PAGE_BASE}/${value}` } : {}), ...(partner ? { partner } : {}),
+      ...(version != null ? { method_version: version } : {}) });
   };
   for (const entry of entries) {
     if (entry.subject?.type !== "expression") continue;
@@ -467,6 +469,8 @@ function visibleEvidenceSummary(entries) {
       ...(value != null ? { value, href: `${NUMBER_PAGE_BASE}/${value}` } : {}),
       ...(methods.length ? { methods } : {}),
       ...(sourceName ? { source_name: sourceName } : {}),
+      ...(cleanText(finding?.id, 200) ? { finding_id: cleanText(finding.id, 200) } : {}),
+      ...(cleanText(finding?.source?.source_ref, 200) ? { source_ref: cleanText(finding.source.source_ref, 200) } : {}),
     });
   };
   for (const entry of entries) {

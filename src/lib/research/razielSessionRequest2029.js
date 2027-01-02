@@ -551,6 +551,7 @@ export function buildRazielSessionRequest({
   elsPlanningAction = null,
   elsMatrixReadingAction = null,
   selfContained = false,
+  referencedFinding = null,
 } = {}) {
   const subject = cleanInline(question, LIMITS.question);
   if (!subject) return null;
@@ -632,6 +633,9 @@ export function buildRazielSessionRequest({
     conversationResolution: projectRazielConversationResolution(resolvedTurn),
     researchContract: RAZIEL_CANONICAL_RESEARCH_CONTRACT,
     ...(matrixContext ? { elsMatrixContext: matrixContext } : {}),
+    // A pointed finding is read again by its own row, under the permission of the moment.
+    ...(referencedFinding?.researchObjectId ? { referencedFinding: { research_object_id: referencedFinding.researchObjectId } }
+      : referencedFinding?.ref ? { referencedFinding: { finding_ref: referencedFinding.ref } } : {}),
     ...(normalizeRazielViewMode(viewMode) !== RAZIEL_DEFAULT_VIEW_MODE
       ? { viewMode: normalizeRazielViewMode(viewMode) }
       : {}),
@@ -975,6 +979,7 @@ export function prepareRazielSessionSubmission({
     elsPlanningAction: normalizedElsPlanningAction,
     elsMatrixReadingAction: normalizedElsMatrixReadingAction,
     selfContained: Boolean(followUp?.question || followUp?.standalone || repeated),
+    referencedFinding: reference?.type === "resolved" && (reference.researchObjectId || reference.ref) ? reference : null,
   });
   if (!request) return null;
   const readingAxis = selectedContextSnapshot?.elsMatrixContext?.axis;
@@ -1050,7 +1055,8 @@ export function normalizeRazielEvidenceSummary(value = null) {
     const method = cleanInline(item.method, 60);
     const link = item.value === 0 ? { value: 0 } : numberLink(item.value);
     const partner = cleanInline(item.partner, 120);
-    return expression && method && link ? [{ expression, method, ...link, ...(partner ? { partner } : {}) }] : [];
+    const methodVersion = cleanInteger(item.method_version ?? item.methodVersion);
+    return expression && method && link ? [{ expression, method, ...link, ...(partner ? { partner } : {}), ...(methodVersion ? { methodVersion } : {}) }] : [];
   });
   const findings = (Array.isArray(value.findings) ? value.findings : []).slice(0, 8).flatMap((item) => {
     if (!isObject(item)) return [];
@@ -1063,11 +1069,18 @@ export function normalizeRazielEvidenceSummary(value = null) {
       const methodLink = numberLink(methodItem.value);
       return method && methodLink ? [{ method, value: methodLink.value }] : [];
     });
+    // A finding keeps who it is along the conversation: its identity, its source, and the row it can be read again by.
+    const researchObjectId = cleanInline(item.research_object_id ?? item.researchObjectId, 64);
+    const findingId = cleanInline(item.finding_id ?? item.findingId, 200);
+    const sourceRef = cleanInline(item.source_ref ?? item.sourceRef, 200);
     return [{
       label,
       lane: cleanInline(item.lane, 40),
       method: cleanInline(item.method, 60),
       sourceName: cleanInline(item.source_name ?? item.sourceName, 120),
+      ...(researchObjectId ? { researchObjectId } : {}),
+      ...(findingId ? { findingId } : {}),
+      ...(sourceRef ? { sourceRef } : {}),
       ...(link || {}),
       ...(methods.length ? { methods } : {}),
     }];

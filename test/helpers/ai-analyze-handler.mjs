@@ -45,7 +45,8 @@ import {
 import { STRUCTURE_READING_HINT, structureReadingMaterial, structureReadingSystem } from "../../supabase/functions/_shared/structureReading.js";
 import { withProviderBackup } from "../../supabase/functions/_shared/providerBackup.js";
 import { neutralizeOwnerAttribution, RAZIEL_NO_PERSONAL_ATTRIBUTION_RULE } from "../../supabase/functions/_shared/razielAttribution.js";
-import { razielPublicFindingFacts, razielPublicFindings, razielPublicPostFacts, razielRegisteredStructureFacts, razielSummaryWithFindings } from "../../supabase/functions/_shared/razielSiteSources.js";
+import { buildRazielCalculationTruth, enforceRazielCalculationTruth } from "../../src/lib/research/razielCalculationTruth.js";
+import { razielPublicFindingById, razielPublicFindingFacts, razielPublicFindings, razielPublicGraph, razielPublicPostFacts, razielPublicSiteItemByRef, razielPublicSiteItemFacts, razielPublicSiteItems, RAZIEL_FINDING_GONE, razielRegisteredStructureFacts, razielSummaryWithFindings } from "../../supabase/functions/_shared/razielSiteSources.js";
 import { numberPreview, readModelStream, streamNumberAnswer, wantsNumberStream } from "../../supabase/functions/_shared/numberStream.js";
 import { verifyFunctionalPreviewIdentity } from "../../supabase/functions/_shared/functionalPreviewIdentity.js";
 import { readPersonalMemoryPolicy, gatePersonalContext, PERSONAL_MEMORY_CLOSED } from "../../supabase/functions/_shared/personalMemoryPolicy.js";
@@ -133,6 +134,10 @@ export async function runAiAnalyze({
       if (url.pathname === "/rest/v1/ai_token_log") return response([{ id: 1 }]);
       // The guest read of approved public findings; a test that wants rows answers it through extraRoute.
       if (url.pathname === "/rest/v1/world_contributor_research_v2") return response([]);
+      // The guest read of the graph nodes a context named; with nothing public, no label passes.
+      if (url.pathname === "/rest/v1/nodes") return response([]);
+      // The guest reads of published ciphers and of the book locks.
+      if (url.pathname === "/rest/v1/els_records" || url.pathname === "/rest/v1/site_flags") return response([]);
       if (url.pathname.startsWith("/rest/v1/rpc/")) {
         if (traceFailure?.rpc === name) {
           if (traceFailure.mode === "throw") throw new Error("synthetic trace outage");
@@ -194,41 +199,43 @@ export async function runAiAnalyze({
     ...envOverrides,
   };
   const imports = [...source.matchAll(/^import .*;$/gm)].map(([line]) => line);
-  assert.equal(imports.length, 21, "review any new handler dependency before mocking it");
+  assert.equal(imports.length, 22, "review any new handler dependency before mocking it");
   assert.ok(imports[0].includes('import { callClaudeReliable }'));
   assert.ok(imports[1].includes('import { selectRazielIntelligence, RAZIEL_LEVELS }'));
   assert.ok(imports[2].includes('import { whatsappSurfaceProfileText, continuationHrefFromSurface }'));
   assert.ok(imports[3].includes('import { supabaseServiceHeaders }'));
   assert.ok(imports[4].includes('import { buildRazielResultBundleConsumer }'));
   assert.ok(imports[5].includes('import { buildRazielGroundedSourceComposer, razielMethodLayerNumbers, razielProjectionNamesExpression }'));
-  assert.ok(imports[6].includes('RAZIEL_SEMANTIC_INTENT_VERSION'));
-  assert.ok(imports[6].includes('isRazielCurrentSurfaceQuestion'));
-  assert.ok(imports[6].includes('resolveRazielCanonicalRequest'));
-  assert.ok(imports[6].includes('resolveRazielConversationalAct'));
-  assert.ok(imports[6].includes('resolveRazielDeterministicGuidance'));
-  assert.ok(imports[6].includes('validateRazielSemanticIntent'));
-  assert.ok(imports[7].includes('ELS_RAZIEL_PLANNING_ACTION'));
-  assert.ok(imports[7].includes('normalizeElsRazielSearchPlan'));
-  assert.ok(imports[8].includes('runElsMatrixReadingOperation') && imports[8].includes('PROVIDER_LIVE'));
-  assert.ok(imports[9].includes('normalizeElsMatrixReadingAction'));
-  assert.ok(imports[10].includes('normalizeElsRazielOccurrence'));
-  assert.ok(imports[11].includes('readElsRazielReadingContext'));
-  assert.equal(imports[12], 'import { verifyFunctionalPreviewIdentity } from "../_shared/functionalPreviewIdentity.js";');
+  // The one calculation truth of a turn: the real module (pure, no I/O).
+  assert.equal(imports[6], 'import { buildRazielCalculationTruth, enforceRazielCalculationTruth } from "../../../src/lib/research/razielCalculationTruth.js";');
+  assert.ok(imports[7].includes('RAZIEL_SEMANTIC_INTENT_VERSION'));
+  assert.ok(imports[7].includes('isRazielCurrentSurfaceQuestion'));
+  assert.ok(imports[7].includes('resolveRazielCanonicalRequest'));
+  assert.ok(imports[7].includes('resolveRazielConversationalAct'));
+  assert.ok(imports[7].includes('resolveRazielDeterministicGuidance'));
+  assert.ok(imports[7].includes('validateRazielSemanticIntent'));
+  assert.ok(imports[8].includes('ELS_RAZIEL_PLANNING_ACTION'));
+  assert.ok(imports[8].includes('normalizeElsRazielSearchPlan'));
+  assert.ok(imports[9].includes('runElsMatrixReadingOperation') && imports[9].includes('PROVIDER_LIVE'));
+  assert.ok(imports[10].includes('normalizeElsMatrixReadingAction'));
+  assert.ok(imports[11].includes('normalizeElsRazielOccurrence'));
+  assert.ok(imports[12].includes('readElsRazielReadingContext'));
+  assert.equal(imports[13], 'import { verifyFunctionalPreviewIdentity } from "../_shared/functionalPreviewIdentity.js";');
   // Name readings: the real shared module (pure, no I/O of its own) — reviewed here, not mocked.
-  assert.ok(imports[13].includes('from "../_shared/nameReading.js"') && imports[13].includes('parseNameReadingRequest'));
+  assert.ok(imports[14].includes('from "../_shared/nameReading.js"') && imports[14].includes('parseNameReadingRequest'));
   // CL-13: the Edge half of the personal-memory policy (pure; its only I/O is the RPC the handler passes in). The real module runs.
-  assert.equal(imports[14], 'import { readPersonalMemoryPolicy, gatePersonalContext, PERSONAL_MEMORY_CLOSED } from "../_shared/personalMemoryPolicy.js";');
+  assert.equal(imports[15], 'import { readPersonalMemoryPolicy, gatePersonalContext, PERSONAL_MEMORY_CLOSED } from "../_shared/personalMemoryPolicy.js";');
   // Number readings (number-ai-v1): the real shared module (pure, no I/O) - reviewed here, not mocked.
-  assert.ok(imports[15].includes('from "../_shared/numberReading.js"') && imports[15].includes('parseNumberReadingRequest'));
+  assert.ok(imports[16].includes('from "../_shared/numberReading.js"') && imports[16].includes('parseNumberReadingRequest'));
   // The number reading shown while it is written: the real module (no I/O of its own). Without the stream header the handler answers as before.
-  assert.equal(imports[16], 'import { numberPreview, readModelStream, streamNumberAnswer, wantsNumberStream } from "../_shared/numberStream.js";');
+  assert.equal(imports[17], 'import { numberPreview, readModelStream, streamNumberAnswer, wantsNumberStream } from "../_shared/numberStream.js";');
   // The word-structure reading and the one backup attempt: the real shared modules (no I/O of their own; reads and calls are passed in by the handler).
-  assert.equal(imports[17], 'import { STRUCTURE_READING_HINT, structureReadingMaterial, structureReadingSystem } from "../_shared/structureReading.js";');
-  assert.equal(imports[18], 'import { withProviderBackup } from "../_shared/providerBackup.js";');
+  assert.equal(imports[18], 'import { STRUCTURE_READING_HINT, structureReadingMaterial, structureReadingSystem } from "../_shared/structureReading.js";');
+  assert.equal(imports[19], 'import { withProviderBackup } from "../_shared/providerBackup.js";');
   // Personal attribution is removed from prompt context: the real shared module (pure, no I/O).
-  assert.equal(imports[19], 'import { neutralizeOwnerAttribution, RAZIEL_NO_PERSONAL_ATTRIBUTION_RULE } from "../_shared/razielAttribution.js";');
+  assert.equal(imports[20], 'import { neutralizeOwnerAttribution, RAZIEL_NO_PERSONAL_ATTRIBUTION_RULE } from "../_shared/razielAttribution.js";');
   // Topic questions: the real shared reader; its only I/O is the public RPC the handler passes in.
-  assert.equal(imports[20], 'import { razielPublicFindingFacts, razielPublicFindings, razielPublicPostFacts, razielRegisteredStructureFacts, razielSummaryWithFindings } from "../_shared/razielSiteSources.js";');
+  assert.equal(imports[21], 'import { razielPublicFindingById, razielPublicFindingFacts, razielPublicFindings, razielPublicGraph, razielPublicPostFacts, razielPublicSiteItemByRef, razielPublicSiteItemFacts, razielPublicSiteItems, RAZIEL_FINDING_GONE, razielRegisteredStructureFacts, razielSummaryWithFindings } from "../_shared/razielSiteSources.js";');
   let handler;
   runInNewContext(stripTypeScriptTypes(source.replace(/^import .*;\n/gm, "")), {
     Deno: { env: { get: (key) => env[key] }, serve: (fn) => { handler = fn; } },
@@ -237,11 +244,12 @@ export async function runAiAnalyze({
     whatsappSurfaceProfileText, continuationHrefFromSurface,
     supabaseServiceHeaders,
     neutralizeOwnerAttribution, RAZIEL_NO_PERSONAL_ATTRIBUTION_RULE,
-    razielPublicFindingFacts, razielPublicFindings, razielPublicPostFacts, razielRegisteredStructureFacts, razielSummaryWithFindings,
+    razielPublicFindingById, razielPublicFindingFacts, razielPublicFindings, razielPublicGraph, razielPublicPostFacts, razielPublicSiteItemByRef, razielPublicSiteItemFacts, razielPublicSiteItems, RAZIEL_FINDING_GONE, razielRegisteredStructureFacts, razielSummaryWithFindings,
     verifyFunctionalPreviewIdentity: previewVerifier,
     readPersonalMemoryPolicy, gatePersonalContext, PERSONAL_MEMORY_CLOSED,
     buildRazielResultBundleConsumer,
     buildRazielGroundedSourceComposer,
+    buildRazielCalculationTruth, enforceRazielCalculationTruth,
     razielMethodLayerNumbers,
     razielProjectionNamesExpression,
     RAZIEL_SEMANTIC_INTENT_VERSION,

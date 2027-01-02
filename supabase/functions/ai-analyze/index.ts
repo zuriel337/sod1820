@@ -4,6 +4,7 @@ import { whatsappSurfaceProfileText, continuationHrefFromSurface } from "../_sha
 import { supabaseServiceHeaders } from "../_shared/supabaseServiceHeaders.js";
 import { buildRazielResultBundleConsumer } from "../../../src/lib/research/razielResultBundleConsumer.js";
 import { buildRazielGroundedSourceComposer, razielMethodLayerNumbers, razielProjectionNamesExpression } from "../../../src/lib/research/razielGroundedSourceComposer.js";
+import { buildRazielCalculationTruth, enforceRazielCalculationTruth } from "../../../src/lib/research/razielCalculationTruth.js";
 import { RAZIEL_SEMANTIC_INTENT_VERSION, isRazielCurrentSurfaceQuestion, isRazielSourceSearchCommand, razielConfirmedEngineSubject, razielPairReference, razielRetrievalSubjects, resolveRazielCanonicalRequest, resolveRazielConversationalAct, resolveRazielDeterministicGuidance, validateRazielSemanticIntent } from "../../../src/lib/research/razielSemanticIntentGate.js";
 import { ELS_RAZIEL_PLANNING_ACTION, ELS_RAZIEL_PLANNING_SUBJECT, deriveLockedElsSearchPlan, elsPlanningPrompt, normalizeElsRazielPlanningAction, normalizeElsRazielSearchPlan } from "../../../src/lib/research/elsRazielPlanning.js";
 import { runElsMatrixReadingOperation, razielReadingAnswer, READING_CAPABILITY, READING_OWNER_REF, PROVIDER_LIVE } from "../_shared/elsMatrixReading.js";
@@ -18,7 +19,7 @@ import { numberPreview, readModelStream, streamNumberAnswer, wantsNumberStream }
 import { STRUCTURE_READING_HINT, structureReadingMaterial, structureReadingSystem } from "../_shared/structureReading.js";
 import { withProviderBackup } from "../_shared/providerBackup.js";
 import { neutralizeOwnerAttribution, RAZIEL_NO_PERSONAL_ATTRIBUTION_RULE } from "../_shared/razielAttribution.js";
-import { razielPublicFindingFacts, razielPublicFindings, razielPublicPostFacts, razielRegisteredStructureFacts, razielSummaryWithFindings } from "../_shared/razielSiteSources.js";
+import { razielPublicFindingById, razielPublicFindingFacts, razielPublicFindings, razielPublicGraph, razielPublicPostFacts, razielPublicSiteItemByRef, razielPublicSiteItemFacts, razielPublicSiteItems, RAZIEL_FINDING_GONE, razielRegisteredStructureFacts, razielSummaryWithFindings } from "../_shared/razielSiteSources.js";
 // ai-analyze — ניתוח AI גנרי. fast=true → Haiku (מהיר, לכלים אינטראקטיביים); אחרת Sonnet (עומק).
 // יושר: מפרש רק עובדות שסופקו, לא מחשב גימטריה, מפריד עובדה מפרשנות, בלי נבואות.
 //
@@ -1208,7 +1209,7 @@ async function fetchMetatronContext(subject: string | readonly string[], ask: st
       method: "POST", headers: svcHeaders(),
       body: JSON.stringify({ p_request }),
     });
-    if (r.ok) return readerContext(await r.json());
+    if (r.ok) return await razielPublicGraph(readerContext(await r.json()), razielPublicRows);
   } catch { /* fail-open */ }
   return null;
 }
@@ -3727,10 +3728,18 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
       let rCanonicalBundleNavigation: { kind: string; label: string; href: string }[] = [];
       let rCanonicalEvidenceSummary: any = null;
       let rCanonicalDirectAnswer: any = null;
-      // Approved public findings on what the question names, with identity, credit and status. Read beside the research runs.
-      const rPublicFindingsRead = rSubject && !rPersonalAreaCompanion && !rTrusted?.media && body?.surface_semantic?.els == null
-        ? razielPublicFindings({ terms: razielRetrievalSubjects(rSubject), numbers: (rSubject.match(/\d{1,9}/g) || []).map(Number) }, razielPublicRows)
-        : Promise.resolve([]);
+      let rTruthLayers: RazielCanonicalBundleRead[] = [];
+      // Approved public findings, registered structures, open books and published ciphers on what the question names, each with identity,
+      // credit and its own opening rule. Read once, beside the research runs, from one extraction of the question.
+      const rRetrieval = rSubject && !rPersonalAreaCompanion && !rTrusted?.media && body?.surface_semantic?.els == null
+        ? { question: rSubject, terms: razielRetrievalSubjects(rSubject), numbers: (rSubject.match(/\d{1,9}/g) || []).map(Number) } : null;
+      const rPublicFindingsRead = rRetrieval ? razielPublicFindings(rRetrieval, razielPublicRows) : Promise.resolve([]);
+      const rSiteItemsRead = rRetrieval ? razielPublicSiteItems(rRetrieval, razielPublicRows) : Promise.resolve([]);
+      // A finding the person pointed at is read again by its own row: permission is decided now, not by the earlier answer.
+      const rPointed = rCanonicalResearchOptIn && !rPersonalAreaCompanion ? body?.referenced_finding ?? null : null;
+      const rPointedId = rPointed?.research_object_id ?? null, rPointedRef = rPointedId ? null : rPointed?.finding_ref ?? null;
+      const rPointedRead = rPointedId ? razielPublicFindingById(rPointedId, razielPublicRows)
+        : rPointedRef ? razielPublicSiteItemByRef(rPointedRef, razielPublicRows) : Promise.resolve(null);
       const rConversationFallback = (rConversationHint ?? rSemanticHint)
         && !rToolRes && !rOpDesc && !rCoordDesc && !rPersDesc
         && (!rDet || rDet.enabled !== true || rDet.mode === "no_match" || rPlanMeta?.availability === "no_match")
@@ -3810,6 +3819,7 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
           // expression's אלבם / אתבש / מילוי / מסתתר / סידורי methods, so the dossier can name the words standing in those layers. They feed the
           // dossier only, are fail-open, and never join the primary reads, the prompt or the other modes.
           let rLayerReads: RazielCanonicalBundleRead[] = [];
+          rTruthLayers = rLayerReads;
           if (rViewMode === "exploratory" || rViewMode === "surprise") {
             const alreadyRead = new Set(rCanonicalBundleReads.map((read) => read.number).filter((value) => value != null));
             rLayerReads = await Promise.all(razielMethodLayerNumbers(expressionRead.projection).filter(({ value }) => !alreadyRead.has(value)).map(({ value }) => runRazielCanonicalBundle({
@@ -3821,6 +3831,7 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
               authorization: req.headers.get("authorization") || "",
               trace: activeTrace,
             })));
+            rTruthLayers = rLayerReads;
             if (rLayerReads.some((read) => read.ok && read.projection)) composition = razielCanonicalBundleComposition(rCanonicalBundleReads, rLayerReads);
           }
           rCanonicalBundlePack = composition.prompt;
@@ -3900,8 +3911,19 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
         }
       }
 
-      const rPublicFindings = await rPublicFindingsRead;
-      rCanonicalEvidenceSummary = razielSummaryWithFindings(rCanonicalEvidenceSummary, rPublicFindings);
+      const [rListedFindings, rPointedFinding, rSiteItems] = await Promise.all([rPublicFindingsRead, rPointedRead, rSiteItemsRead]);
+      const rPointedGone = !!(rPointedId || rPointedRef) && !rPointedFinding;
+      const rPublicFindings = rPointedFinding && rPointedId
+        ? [rPointedFinding, ...rListedFindings.filter((item) => item.id !== rPointedFinding.id)].slice(0, 3)
+        : rListedFindings.filter((item) => item.id !== rPointedId);
+      const rSiteShown = rPointedFinding && rPointedRef
+        ? [rPointedFinding, ...rSiteItems.filter((item) => item.ref !== rPointedRef)].slice(0, 4)
+        : rSiteItems.filter((item) => item.ref !== rPointedRef);
+      // The answer opens with the item that was pointed at, as it stands now, or says that it is gone.
+      const rPointedNote = rPointedGone ? RAZIEL_FINDING_GONE : rPointedFinding
+        ? `הפריט שהפנית אליו: ${rPointedFinding.statement} · ${[rPointedFinding.status, rPointedFinding.credit && `קרדיט: ${rPointedFinding.credit}`].filter(Boolean).join(" · ")}.` : "";
+      const rWithPointedNote = (answer: string) => rPointedNote ? `${rPointedNote}\n\n${answer}` : answer;
+      rCanonicalEvidenceSummary = razielSummaryWithFindings(rCanonicalEvidenceSummary, [...rPublicFindings, ...rSiteShown]);
 
       const rSafeSuggestedPaths = razielSafeSuggestedPaths({
         trusted: !!rTrusted,
@@ -3947,7 +3969,7 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
             agent: "raziel",
             context: null,
             greeting: null,
-            answer: rCanonicalDirectAnswer.answer,
+            answer: rWithPointedNote(rCanonicalDirectAnswer.answer),
             facts: Array.isArray(rCanonicalDirectAnswer.facts) ? rCanonicalDirectAnswer.facts : [],
             suggested_paths: rSafeSuggestedPaths,
             follow_up_question: null,
@@ -4061,7 +4083,8 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
         rzMtxFacts += razielRegisteredStructureFacts(rSubject)
           + await razielPublicPostFacts(razielRetrievalSubjects(rSubject), razielPublicRpc);
       }
-      rzMtxFacts += razielPublicFindingFacts(rPublicFindings);
+      rzMtxFacts += razielPublicSiteItemFacts(rSiteShown);
+      rzMtxFacts += razielPublicFindingFacts(rPublicFindings) + (rPointedGone ? `\n\n${RAZIEL_FINDING_GONE} אל תצטט אותו ואל תשען עליו.` : "");
       // RAZIEL_VIEW_MODE_V1: one small layer on the existing persona — never a second persona or prompt.
       if (rViewSynthesis && rViewMode !== "general") {
         rzSys += RAZIEL_VIEW_MODE_LAYERS[rViewMode];
@@ -4338,6 +4361,21 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
       if (userRef && rSubject && !rTrusted && rLegacyPersistentMemoryAllowed && rMemoryPolicy.write_personal) { try { await razielRemember(userRef, "site", rSubject, rSubject.slice(0, 80)); } catch { /* noop */ } }   // WA adapter already remembers inbound DMs
 
       let contract = parseContract(out.text || "");
+      // One calculation truth: a sentence that gives a verified word another value, or another method's value, never reaches the reader.
+      if (rCanonicalResearchOptIn && !responseDegraded && !rMatrix && !rPersonalAreaCompanion) {
+        const truth = buildRazielCalculationTruth({ reads: [...rCanonicalBundleReads, ...rTruthLayers], asked: rExpressionCrossingHint,
+          materials: [rFacts, rzMtxFacts, rToolRes?.text, rNcPack, rCanonicalBundlePack, rCanonicalSurpriseGuidance, rCanonicalExploratoryBrief,
+            rCanonicalSurpriseBrief, rOpPack, rPersPack, rCcPack === "UNAVAILABLE" ? "" : rCcPack, rSource?.ok ? rSource.text : ""] });
+        const held = enforceRazielCalculationTruth(contract || out.text, truth);
+        const heldAnswer = held.emptied ? rNcFallback || numericTruthFallback() : held.contract.answer;
+        if (contract) contract = { ...held.contract, answer: heldAnswer };
+        else out.text = heldAnswer;
+        if (held.removed.length) rPlanMeta = { ...(rPlanMeta || {}), calculation_truth: { removed: held.removed.length } };
+      }
+      if (rPointedNote) {
+        if (contract) contract = { ...contract, answer: rWithPointedNote(String(contract.answer || "")) };
+        else out.text = rWithPointedNote(String(out.text || ""));
+      }
       const elsOccurrenceReceipt = rElsGroundingRequested && !responseDegraded
         ? { els_occurrence_context: { status: "verified", axis: rMatrix.axis, readingJobId: rElsReadingContext?.jobId || null } } : {};
       if (rMatrix && (!contract || !rzClean(contract.answer, 12000))) {

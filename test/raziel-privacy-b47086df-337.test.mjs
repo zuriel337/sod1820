@@ -20,7 +20,9 @@ const NOTES = [
   { content: "MARK_DECLARED_NOTE", context: "value:5555" },
   { content: "MARK_UNDECLARED_NOTE 5555", context: "בקשת שיטה" },
 ];
-const notesRoute = ({ url }) => url.pathname === "/rest/v1/researcher_definitions" ? new Response(JSON.stringify(NOTES), { status: 200 }) : null;
+// A graph label reaches a reader only when a guest can read that node, so the fixture answers that read for the public one.
+const notesRoute = ({ url }) => url.pathname === "/rest/v1/researcher_definitions" ? new Response(JSON.stringify(NOTES), { status: 200 })
+  : url.pathname === "/rest/v1/nodes" ? new Response(JSON.stringify([{ type: "convergence", label: "MARK_PUBLIC_NODE" }]), { status: 200 }) : null;
 const sent = (run) => JSON.stringify(run.models) + JSON.stringify(run.calls.filter((c) => c.url.includes("api.anthropic.com") || c.url.includes("generativelanguage")).map((c) => c.payload));
 const noneBlocked = (text) => { for (const mark of BLOCKED) assert.ok(!text.includes(mark), `${mark} reached the model`); };
 

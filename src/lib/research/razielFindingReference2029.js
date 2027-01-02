@@ -32,6 +32,8 @@ export function razielReferencedPosition(question) {
   return ORDINALS[word] ?? Number(match[1]);
 }
 
+// The site items that can be read again by their own reference.
+const SITE_REF = /^(?:spatial_model|product:book|els_records):/;
 const cleanLabel = (value) => String(value || "").replace(/\s+/g, " ").trim().slice(0, 120);
 
 // The same items, in the same order, as the evidence appendix under an answer.
@@ -41,7 +43,8 @@ function evidenceItems(summary) {
     // A row of a compared pair keeps its method and its other side, so pointing at it asks about both.
     ...calculations.map((item) => ({ label: item?.expression, value: item?.value,
       ...(item?.partner ? { method: item.method, partner: cleanLabel(item.partner) } : {}) })),
-    ...(Array.isArray(summary?.findings) ? summary.findings : []).map((item) => ({ label: item?.label, value: item?.value })),
+    ...(Array.isArray(summary?.findings) ? summary.findings : []).map((item) => ({ label: item?.label, value: item?.value,
+      researchObjectId: item?.researchObjectId, ref: SITE_REF.test(item?.findingId || "") ? item.findingId : "" })),
   ];
   const seen = new Set();
   return rows.flatMap((row) => {
@@ -49,16 +52,24 @@ function evidenceItems(summary) {
     const value = Number.isInteger(row.value) && row.value >= 1 && row.value <= 999999 ? row.value : null;
     // One line per method, as the person sees the appendix: the same value in two methods is two items.
     const method = cleanLabel(row.method);
-    const key = `${label}:${value}:${method}`;
+    const researchObjectId = cleanLabel(row.researchObjectId);
+    const ref = row.ref || "";
+    const key = researchObjectId || ref || `${label}:${value}:${method}`;
     if (!label || seen.has(key)) return [];
     seen.add(key);
-    return [{ label, value, ...(method ? { method } : {}), ...(row.partner ? { partner: row.partner } : {}) }];
+    return [{ label, value, ...(method ? { method } : {}), ...(row.partner ? { partner: row.partner } : {}),
+      ...(researchObjectId ? { researchObjectId } : {}), ...(ref ? { ref } : {}) }];
   }).slice(0, MAX_ITEMS);
 }
 
 // A question the server's own grammar accepts as one explicit subject. A long source sentence is not
 // an expression; it is reached through its number.
 function explicitQuestion(item) {
+  // A stored finding or a site item is a statement, not an expression: the question asks about it, and the server reads it again.
+  if (item.researchObjectId || item.ref) {
+    return item.value == null ? { question: `הסבר את ${item.label}`, label: item.label }
+      : { question: `מה זה ${item.value}`, label: item.label };
+  }
   if (item.partner && item.method) {
     const question = `מה הקשר בין ${item.label} לבין ${item.partner} בשיטת ${item.method}`;
     const request = resolveRazielCanonicalRequest(question);
@@ -120,5 +131,6 @@ export function resolveRazielFindingReference(question, thread) {
     matches = visible && items[position - 1] ? [items[position - 1]] : [];
   }
   const explicit = matches.length === 1 ? explicitQuestion(matches[0]) : null;
-  return explicit ? { type: "resolved", ...explicit } : clarify(items);
+  return explicit ? { type: "resolved", ...explicit, ...(matches[0].researchObjectId ? { researchObjectId: matches[0].researchObjectId } : {}),
+    ...(matches[0].ref ? { ref: matches[0].ref } : {}) } : clarify(items);
 }
