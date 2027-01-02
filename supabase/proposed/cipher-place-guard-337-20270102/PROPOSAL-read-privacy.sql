@@ -2,8 +2,10 @@
 -- so it can be approved and applied first, alone, and it does not depend on the write guard. A policy change needs ZURIEL's separate, exact approval (§0.4).
 --
 -- The finding (read-only, 2.1.2027): policy rc_public_read on public.research_contributions is  (status = 'approved') OR (author_user_id = auth.uid())  for role public, and anon has SELECT.
--- So ANY approved row is readable straight from the REST endpoint, whatever the UI shows. Measured as anon in a rolled-back transaction: 6 approved rows of target_type 'els', of which 3 belong to ciphers
--- that are NOT public (status draft): the screen hides them, the database does not. Once comments are written into ciphers, a cipher that becomes private/draft/hidden would leave its comments readable.
+-- So ANY approved row is readable straight from the REST endpoint, whatever the UI shows. Measured as anon in a rolled-back transaction: 6 approved rows of target_type 'els'; 3 belong to two ciphers with
+-- status 'draft' that are self_published and visibility 'public' (so the cipher itself is readable by a guest under the existing els_records policy public_read_self_published_els: today this is NOT an exposure of
+-- private content). The design rule is stricter: the room follows the library rule (published AND public, as readPublicCipherTarget), so those 3 comments stay out of the room until the cipher is published.
+-- What the policy adds is the guarantee for the future: a cipher that becomes private or hidden (or is unpublished) must not leave its comments readable straight from the database.
 --
 -- The change: for rows whose target_type is 'els', reading requires the cipher to be published and public NOW, judged at read time by one small function (no data is changed, nothing is deleted,
 -- the history stays; republishing the cipher shows the comments again). The cipher is matched by id (new comments) or by slug (the 6 old comments, which carry a slug, not a UUID).

@@ -11,18 +11,20 @@ const fixture = `
   import React from "react";
   import {createRoot} from "react-dom/client";
   import {MemoryRouter} from "react-router-dom";
+  import Composer from "./src/components/experience2029/PostCommentComposer2029.jsx";
   import Discussion from "./src/components/community2029/CommunityDiscussion2029.jsx";
   import {resolve2029Palette} from "./src/lib/paletteTokens2029.js";
   const palette=resolve2029Palette("dark"), app=document.getElementById("app");
   for (const [key,field] of Object.entries({page:"pageBg",panel:"card","panel-soft":"cardSoft",line:"border","line-strong":"borderStrong",accent:"accent","accent-text":"accentText","brand-gold":"brandGold","brand-sapphire":"brandSapphire",ink:"ink",muted:"inkSoft","focus-ring":"focusRing"}))
     app.style.setProperty("--s29-"+key,palette[field]);
   app.style.setProperty("--s29-font-ui","Arial,sans-serif");
-  createRoot(app).render(<MemoryRouter initialEntries={["/codes/sample"]}><React.Suspense fallback={null}><Discussion cipher={{id:"${CIPHER}",slug:"sample"}} expanded/></React.Suspense></MemoryRouter>);
+  createRoot(app).render(<MemoryRouter initialEntries={["/codes/sample"]}><React.Suspense fallback={null}>{window.__post ? <Composer postId="5147" onDone={()=>{}} onCancel={()=>{}}/> : <Discussion cipher={{id:"${CIPHER}",slug:"sample"}} expanded/>}</React.Suspense></MemoryRouter>);
 `;
 const states = [
   { name: "hidden cipher", auth: "member", open: false, library: [] },
   { name: "guest", auth: "guest", open: false, library: "public" },
   { name: "member, writing closed", auth: "member", open: false, library: "public" },
+  { name: "post comment (default composer path)", auth: "member", open: false, library: "public", post: true },
   { name: "member, writing open", auth: "member", open: true, library: "public" },
 ];
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ["--no-sandbox"] });
@@ -52,10 +54,19 @@ try {
       if (api === "add_contribution") { writes.push(req.postDataJSON()); data = "99999999-9999-4999-8999-999999999999"; }
       await route.fulfill({ json: data, headers: { "access-control-allow-origin": "*" } });
     });
+    if (st.post) await page.addInitScript(() => { window.__post = true; });
     await page.goto("http://localhost/codes/sample");
     await page.addStyleTag({ content: bundle.outputFiles.find(f => f.path.endsWith(".css")).text });
     await page.addScriptTag({ content: bundle.outputFiles.find(f => f.path.endsWith(".js")).text });
     const text = label => page.getByText(label, { exact: true });
+    if (st.post) {
+      await page.locator("textarea").fill("תגובה לפוסט");
+      await text("שלח תגובה").click();
+      await page.waitForFunction(() => true);
+      for (let i = 0; i < 40 && !writes.length; i++) await page.waitForTimeout(100);
+      assert.deepEqual([writes[0].p_origin, writes[0].p_target_type, writes[0].p_target_id, writes[0].p_intent], ["community_2029", "post", "5147", "תגובה"], "a post comment is written exactly as before");
+      console.log("PASS", st.name); await page.close(); continue;
+    }
     if (st.name === "hidden cipher") {
       await page.waitForTimeout(1200);
       assert.equal(await page.locator(".shared-discussion").count(), 0, "a cipher that is not public shows no discussion");
