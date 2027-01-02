@@ -216,7 +216,7 @@ function installPublicReadingWorker(policy) {
     }
     return readFetch(req);
   };
-  const adminFunctions = new Set(["ai-analyze", "research-run", "els-search-bridge", "media-upload-intent", "journey-message", "number-researcher", "raziel-attention", "lab-teacher", "gallery-ocr", "post-save", "post-ai-edit"]);
+  const adminFunctions = new Set(["ai-analyze", "research-run", "els-search-bridge", "media-upload-intent", "journey-message", "number-researcher", "raziel-attention", "lab-teacher", "gallery-ocr", "post-save", "post-ai-edit", ...(policy.reviewFunctions || [])]);
   const blockedRpc = /^(?:credit_|membership_|claim_daily_credit$|claim_research_lead$|cardcom_|checkout_|billing_|newsletter_|subscribe_email|send_|wa_system_|meta_capi)/;
   const blockedTables = new Set(["site_flags", "profiles", "credit_ledger", "credit_action_prices", "membership_credit_cycles", "credit_reservations", "credit_reservation_allocations", "subscribers", "events", "visitor_events"]);
   // Admit only the existing mail composer's three POST shapes from a live site
@@ -772,10 +772,12 @@ export function buildPublicReadingWorker(sourceSha, options) {
   return `${publicMediaTimeRange.toString()}\n${buildWorkerSource(sourceSha, options)}`;
 }
 
-function buildWorkerSource(sourceSha, { anonKey = "", gaId = "" } = {}) {
+// reviewFunctions: extra verified-admin functions one protected review build may name (an experiment slot). Empty for every other build.
+function buildWorkerSource(sourceSha, { anonKey = "", gaId = "", reviewFunctions = [] } = {}) {
+  if (!reviewFunctions.every(name => /^[a-z][a-z0-9-]*$/.test(name))) throw new Error("invalid_review_function");
   if (!/^[a-f0-9]{40}$/.test(sourceSha)) throw new Error("exact_source_sha_required");
   return `${publicStorageMedia.toString()}\n${placeContributionDecision.toString()}\n${readingTelemetryPath.toString()}\n${readingWebVitalBody.toString()}\n${readingVisitBody.toString()}\n${readingSearchBody.toString()}\n${readingEngagementBody.toString()}\n${registerMeasurementFamilies2029.toString()}\n${readingStorySpec.toString()}\nregisterMeasurementFamilies2029(readingStorySpec());\n${readingVideoSpec.toString()}\nregisterMeasurementFamilies2029(readingVideoSpec());\n${readingNavSpec.toString()}\nregisterMeasurementFamilies2029(readingNavSpec());\n${readingAppHealthSpec.toString()}\nregisterMeasurementFamilies2029(readingAppHealthSpec());\n${readingActionSpec.toString()}\n${readingActionBody.toString()}\n${readingMeasurementPath.toString()}\n${readingMeasurementBody.toString()}\n${verifyReadingPrincipal.toString()}\n${isPublicNameReadingBody.toString()}\n${isPublicNumberReadingBody.toString()}\n${verifyReadingAdmin.toString()}\n${readingPersonalResponse.toString()}\n${interceptPublicReadingAdminAuth.toString()}\n${interceptOpeningMail.toString()}\n(${installPublicReadingWorker.toString()})(${JSON.stringify({ id: PUBLIC_READING_POLICY_ID,
-    sourceSha, anonKey, gaId: /^G-[A-Z0-9]{5,20}$/.test(gaId) ? gaId : "", reads: PUBLIC_READING_READ_RPCS, getReads: PUBLIC_READING_GET_RPCS, communityFields: COMMUNITY_PUBLIC_FIELDS, communityFeedFields: COMMUNITY_FEED_FIELDS, communityUpload: COMMUNITY_UPLOAD_POLICY, placeRules: PLACE_RULES })});\n`;
+    sourceSha, anonKey, ...(reviewFunctions.length ? { reviewFunctions } : {}), gaId: /^G-[A-Z0-9]{5,20}$/.test(gaId) ? gaId : "", reads: PUBLIC_READING_READ_RPCS, getReads: PUBLIC_READING_GET_RPCS, communityFields: COMMUNITY_PUBLIC_FIELDS, communityFeedFields: COMMUNITY_FEED_FIELDS, communityUpload: COMMUNITY_UPLOAD_POLICY, placeRules: PLACE_RULES })});\n`;
 }
 
 // One deadline covers register, install, ready, controller and policy handshake.

@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { execFileSync, spawnSync } from "node:child_process";
 import { buildPublicReadingWorker, publicReadingBootstrap, PUBLIC_READING_POLICY_ID } from "../public-reading-deploy/transport.js";
 import { SUPABASE_ANON, SUPABASE_URL } from "../src/lib/supabase.js";
+import { RAZIEL_CANDIDATE_FUNCTION } from "../src/lib/research/razielPreviewServer.js";
 import { PUBLIC_READING_PROFILE_ID } from "../src/lib/publicReadingRelease2029.js";
 import { PUBLIC_READING_DEPLOYMENT_AUTHORIZATION } from "../public-reading-deploy/deployment-policy.js";
 import { protectedReviewBuildIdentity, publicCandidateBuildIdentity, previewBudgetReportOnly, protectedReviewConfigMaterialization, REALITY_MAP_PREVIEW_BRANCH, FOLLOW_CHAIN_PREVIEW_BRANCH, WORLD_HEICHAL_PREVIEW_BRANCH, ELS_337_RELEASE_REVIEW_BRANCH, ELS_337_FINDING_PAGE_REVIEW_BRANCH, RAZIEL_PREVIEW_BRANCH } from "../public-reading-deploy/review-admission.js";
@@ -229,7 +230,8 @@ await rm(resolve(output, "2029.html"));
 await rm(resolve(output, "index.html"), { force: true });
 await rm(resolve(output, "robots.txt"), { force: true });
 await rm(resolve(output, "sitemap.xml"), { force: true });
-const worker = buildPublicReadingWorker(sha, { anonKey: SUPABASE_ANON, gaId });
+// The private Raziel preview alone may reach the candidate slot, and only as a verified admin.
+const worker = buildPublicReadingWorker(sha, { anonKey: SUPABASE_ANON, gaId, ...(razielEntryPreview ? { reviewFunctions: [RAZIEL_CANDIDATE_FUNCTION] } : {}) });
 for (const name of ["sw.js", "public-reading-sw.js", "preview-readonly-sw.js"]) await writeFile(resolve(output, name), worker);
 const hash = data => createHash("sha256").update(data).digest("hex");
 const files = [];
