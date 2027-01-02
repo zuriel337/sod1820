@@ -297,7 +297,7 @@ function installPublicReadingWorker(policy) {
         return fetch(new Request(req, { cache: "no-store", credentials: "omit", redirect: "error" }));
       })().catch(() => denied())); return;
     }
-    if (url.origin === self.location.origin && url.pathname === "/api/els-census") {
+    if (url.origin === self.location.origin && ["/api/els-census", "/api/book-file"].includes(url.pathname)) {
       if (req.method !== "GET" || !/^Bearer [A-Za-z0-9_.-]{20,8192}$/.test(req.headers.get("Authorization") || ""))
         event.respondWith(Promise.resolve(denied()));
       else event.respondWith(fetch(new Request(req, { cache: "no-store", credentials: "omit", redirect: "error" })).catch(() => denied()));

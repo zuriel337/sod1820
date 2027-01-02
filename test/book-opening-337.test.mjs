@@ -78,3 +78,8 @@ test("a typed edition is said to be typed, and its file is known by its fingerpr
   for (const file of ["src/pages/BookEntrancePage.jsx", "src/pages/RoyalLibrary2029Page.jsx"]) assert.match(read(file), /page(?:Door|Witness)\(/, file);
   assert.match(read("src/components/books2029/royal/RoyalSource2029.jsx"), /edition\.typed \? <h2 [^\n]*במהדורה\{inPrint\}<\/h2>\s*: <h2 [^\n]*בסריקה\{inPrint\}<\/h2>/);
 });
+
+test("the reader of Ahavat Torah does not describe its public address, and in the control room it stays closed", () => {
+  const source = read("src/pages/AhavatTorahSystem2029Page.jsx"), calls = source.match(/applySeo\(\{[^]*?\}\)/g);
+  assert.equal(calls.length, 1); assert.match(source, /if \(publicReadOnly\) return;\s+applySeo\(/); assert.match(calls[0], /path: "\/2029\/control",\s+noindex: true/);
+});
