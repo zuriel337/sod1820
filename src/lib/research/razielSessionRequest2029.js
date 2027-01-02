@@ -1,4 +1,5 @@
 import { copyElsResearchReturn } from "./elsMatrixReadingSavedResult.js";
+import { resolveRazielFindingReference } from "./razielFindingReference2029.js";
 import {
   projectRazielConversationResolution,
   resolveRazielConversationTurn,
@@ -662,6 +663,7 @@ export function createRazielNavigationTurnSucceededAction({ state, navigation, c
     sourceNames: [],
     grounding: "deterministic",
     ...(action ? { navigationAction: action } : {}),
+    ...(navigation?.type === "finding_clarify" ? { findingClarify: { items: navigation.items } } : {}),
     ...(navigation?.type === "clarify" ? { navigationClarify: { intent: navigation.intent, reason: navigation.reason } } : {}),
   };
   return {
@@ -739,9 +741,13 @@ export function prepareRazielSessionSubmission({
     && !again
     && continuationTurnId == null
     && viewModeOverride == null;
+  // "תעמיק בנקודה השנייה": the referenced item becomes an explicit question, so the server checks it again.
+  let reference = null;
   if (ordinaryExplicitRequest) {
     const navContextSnapshot = createRazielRequestContextSnapshot(researchContext, requestView, startedAt);
-    const navigation = resolveRazielNavigationTurn({ question: subject, state, contextSnapshot: navContextSnapshot });
+    reference = resolveRazielFindingReference(subject, state?.thread);
+    const navigation = reference?.type === "finding_clarify" ? reference
+      : reference ? null : resolveRazielNavigationTurn({ question: subject, state, contextSnapshot: navContextSnapshot });
     if (navigation) {
       return {
         navigation,
@@ -785,7 +791,7 @@ export function prepareRazielSessionSubmission({
   // "מתפרע" is an explicit request for interpretive depth: the user's choice of that mode (or of the one-shot) sends
   // intelligence_level "deep". The server never derives a provider or model from view_mode; its router still owns that choice.
   const request = buildRazielSessionRequest({
-    question: subject,
+    question: reference ? reference.question : subject,
     state,
     contextSnapshot: selectedContextSnapshot,
     facts: normalizedCompanionAction || normalizedElsPlanningAction || normalizedElsMatrixReadingAction ? "" : selectedFacts,
@@ -811,7 +817,8 @@ export function prepareRazielSessionSubmission({
     id: createTurnId(),
     question: normalizedElsPlanningAction
       ? cleanInline(normalizedElsPlanningAction.story, LIMITS.question)
-      : request.subject,
+      // The person's own words stay in the thread, with the item that was actually checked.
+      : reference ? cleanInline(`${subject} · ${reference.label}`, LIMITS.question) : request.subject,
     identityResolution: request.conversationResolution ? {
       identities: request.conversationResolution.identities,
       explicit_text_computation: false,

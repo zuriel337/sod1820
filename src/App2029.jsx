@@ -201,6 +201,10 @@ if (typeof window !== "undefined" && !window.location.search && !window.location
 }
 const FollowCenterPreview2029Page = followCenterPreviewEnabled
   ? lazy(() => import("./pages/FollowCenterPreview2029Page.jsx")) : null;
+// The protected Raziel Preview only (VITE_RAZIEL_ENTRY_PREVIEW): ordinary builds neither register nor import it.
+const razielEntryPreviewEnabled = import.meta.env.VITE_RAZIEL_ENTRY_PREVIEW === "true";
+const RazielPreviewEntry2029 = razielEntryPreviewEnabled
+  ? lazy(() => import("./pages/RazielPreviewEntry2029.jsx")) : null;
 const integratedPreviewEnabled = import.meta.env.VITE_INTEGRATED_PREVIEW === "true";
 const IntegratedPreview2029Page = integratedPreviewEnabled
   ? lazy(() => import("./pages/IntegratedPreview2029Page.jsx")) : null;
@@ -546,6 +550,7 @@ export default function App2029() {
               <Route path="/heichal" element={<Locked flag="lock_heichal" requireFlag allowAdminView homeHref="/2029"><Heichal2029Page /></Locked>} />
               <Route path="/היכל" element={<Locked flag="lock_heichal" requireFlag allowAdminView homeHref="/2029"><Heichal2029Page /></Locked>} />
               <Route path="/community/researcher/me" element={<PublicContributorFrame2029 surface="community" title="הדף שלי" introVariant="none"><WriterMe2029Redirect /></PublicContributorFrame2029>} />
+              {razielEntryPreviewEnabled && <Route path="/2029/raziel" element={<PublicContributorFrame2029 surface="home" title="רזיאל" introVariant="none"><RazielPreviewEntry2029 /></PublicContributorFrame2029>} />}
               <Route path="/2029/me/:module" element={<PublicContributorFrame2029 surface="community" title="האזור האישי" introVariant="none"><WriterPersonal2029Page /></PublicContributorFrame2029>} />
               <Route path="/community/researcher/:slug" element={<PublicContributorFrame2029 surface="community" title="דף כותב" introVariant="none"><PublicContributor2029Page /></PublicContributorFrame2029>} />
               <Route path="/researcher/:slug" element={<Locked flag="lock_world" homeHref="/2029"><Researcher2029Page /></Locked>} />

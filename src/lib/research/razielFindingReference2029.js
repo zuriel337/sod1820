@@ -1,0 +1,106 @@
+// "תעמיק בנקודה השנייה" / "הממצא השלישי": the person points at an item of Raziel's previous answer.
+// The earlier prose is never sent back as evidence. The reference is turned into ONE explicit question
+// about the item's own expression or number, so the server resolves and calculates it again.
+// When the reference does not name exactly one item, Raziel asks which one, without a model call.
+import { resolveRazielCanonicalRequest } from "./razielSemanticIntentGate.js";
+
+const ORDINALS = Object.freeze({
+  ראשון: 1, ראשונה: 1, שני: 2, שנייה: 2, שניה: 2, שלישי: 3, שלישית: 3,
+  רביעי: 4, רביעית: 4, חמישי: 5, חמישית: 5,
+});
+const ORDINAL = `(?:${Object.keys(ORDINALS).join("|")})`;
+const NOUN = "(?:נקודה|ממצא|רמז|קשר|חיבור|סעיף|פריט|תוצאה|הצלבה)";
+const VERB = "(?:(?:אפשר|בוא|תוכל|תוכלי)\\s+)?(?:תעמיק|העמק|להעמיק|תרחיב|הרחב|להרחיב|תפרט|פרט|לפרט|תסביר|הסבר|תבדוק|בדוק|לבדוק|תחקור|חקור|לחקור|(?:ו)?מה\\s+עם|ספר(?:\\s+לי)?)";
+const LEAD = `(?:${VERB}(?:\\s+(?:לי|לנו))?(?:\\s+(?:עוד|קצת))?(?:\\s+(?:את|על|לגבי))?\\s+)`;
+// With a noun the verb is optional ("הממצא השני"); without one the verb and the article are required ("תרחיב על השני").
+const WITH_NOUN = new RegExp(`^${LEAD}?(?:ו?[בל])?ה?${NOUN}\\s+(?:(?:מספר\\s+|ה\\s*)?([1-9])|ה?(${ORDINAL}))$`, "u");
+const BARE = new RegExp(`^${LEAD}(?:ב|ה)ה?(${ORDINAL})$`, "u");
+const MAX_ITEMS = 9;
+
+const normalize = (value) => String(value || "")
+  .replace(/[־–—-]/g, " ")
+  .replace(/[?؟!.,]+$/g, "")
+  .replace(/\s+/g, " ")
+  .trim();
+
+export function razielReferencedPosition(question) {
+  const q = normalize(question);
+  const match = WITH_NOUN.exec(q) || BARE.exec(q);
+  if (!match) return null;
+  const word = match.length > 2 ? match[2] : match[1];
+  return ORDINALS[word] ?? Number(match[1]);
+}
+
+const cleanLabel = (value) => String(value || "").replace(/\s+/g, " ").trim().slice(0, 120);
+
+// The same items, in the same order, as the evidence appendix under an answer.
+function evidenceItems(summary) {
+  const rows = [
+    ...(Array.isArray(summary?.calculations) ? summary.calculations : []).map((item) => ({ label: item?.expression, value: item?.value })),
+    ...(Array.isArray(summary?.findings) ? summary.findings : []).map((item) => ({ label: item?.label, value: item?.value })),
+  ];
+  const seen = new Set();
+  return rows.flatMap((row) => {
+    const label = cleanLabel(row.label);
+    const value = Number.isInteger(row.value) && row.value >= 1 && row.value <= 999999 ? row.value : null;
+    const key = `${label}:${value}`;
+    if (!label || seen.has(key)) return [];
+    seen.add(key);
+    return [{ label, value }];
+  }).slice(0, MAX_ITEMS);
+}
+
+// A question the server's own grammar accepts as one explicit subject. A long source sentence is not
+// an expression; it is reached through its number.
+function explicitQuestion(item) {
+  if (item.label.split(" ").length <= 5 && /[א-ת]/u.test(item.label)) {
+    const question = `בדוק את ${item.label} בכל השיטות`;
+    const request = resolveRazielCanonicalRequest(question);
+    if (request.kind === "expression" && request.status === "resolved" && request.subjects[0]?.label === item.label) {
+      return { question, label: item.label };
+    }
+  }
+  return item.value == null ? null : { question: `מה זה ${item.value}`, label: String(item.value) };
+}
+
+function clarify(items) {
+  const list = items.map((item, index) => `${index + 1}. ${item.label}${item.value == null ? "" : ` = ${item.value}`}`).join("\n");
+  return {
+    type: "finding_clarify",
+    items,
+    message: `לא ברור לאיזה ממצא הכוונה. אלה הממצאים שנבדקו בתשובה הקודמת:\n${list}\n\nאפשר לכתוב למשל „הממצא השני”, או את הביטוי עצמו.`,
+  };
+}
+
+function numberedLine(text, position) {
+  const answer = String(text || "").split("\n🔎")[0];
+  const lines = answer.split("\n").map((line) => /^\s*(?:\*\*)?(\d{1,2})[.)]\s+(.*)$/.exec(line)).filter(Boolean);
+  if (!lines.length) return null;
+  const line = lines.find((match) => Number(match[1]) === position);
+  return { text: line ? line[2] : "" };
+}
+
+export function resolveRazielFindingReference(question, thread) {
+  const position = razielReferencedPosition(question);
+  if (position == null) return null;
+  const last = [...(Array.isArray(thread) ? thread : [])].reverse().find((message) => message?.role === "raziel");
+  if (!last) return null;
+  // After a clarification the listed items are what the person sees and counts.
+  const listed = Array.isArray(last.findingClarify?.items) ? last.findingClarify.items : null;
+  const items = listed || evidenceItems(last.evidenceSummary);
+  if (!items.length) return null;
+
+  const numbered = listed ? null : numberedLine(last.text, position);
+  let matches;
+  if (numbered) {
+    const byLabel = items.filter((item) => numbered.text.includes(item.label));
+    const numbers = new Set(numbered.text.match(/\d+/g) || []);
+    matches = byLabel.length ? byLabel : items.filter((item) => item.value != null && numbers.has(String(item.value)));
+  } else {
+    // Items are counted by position only when the person can see them as a list.
+    const visible = listed != null || String(last.text || "").includes("\n• ");
+    matches = visible && items[position - 1] ? [items[position - 1]] : [];
+  }
+  const explicit = matches.length === 1 ? explicitQuestion(matches[0]) : null;
+  return explicit ? { type: "resolved", ...explicit } : clarify(items);
+}
