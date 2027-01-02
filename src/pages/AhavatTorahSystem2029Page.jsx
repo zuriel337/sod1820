@@ -956,11 +956,13 @@ export default function AhavatTorahSystem2029Page({ publicReadOnly = false, prep
     return () => { active = false; };
   }, []);
 
+  // The public address is described by the page that opened this reader, as every book is (PublicLibraryContinuity2029Page). Only the control room is closed here.
   useEffect(() => {
+    if (publicReadOnly) return;
     applySeo({
       title: `אהבת תורה · מערכת מקור ומחקר · עמוד ${page}`,
       description: "תצוגת Preview מוגנת לספר אהבת תורה: מקור PDF, מפת הספר וממצאים במעמדים נפרדים.",
-      path: publicReadOnly ? "/book/ahavat-torah" : "/2029/control",
+      path: "/2029/control",
       noindex: true,
     });
   }, [page, publicReadOnly]);

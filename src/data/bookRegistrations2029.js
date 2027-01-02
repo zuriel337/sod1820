@@ -10,7 +10,7 @@ export const bookFlag = slug => `lock_book_${slug.replace(/-/g, "_")}`;
 export const bookProductId = slug => `product:book:${slug}`;
 export const bookProduct = manifest => {
   const { slug } = manifest, record = BOOK_ACCEPTANCE[slug] || {}, open = record.open === true, nature = LIBRARY_CHARACTER[slug];
-  return surface({ id: bookProductId(slug), routes: [`/book/${slug}`], subjects: ["book"], owner: OWNER.REALITY_GRAPH, flag: bookFlag(slug), state: open ? "OPEN" : "BUILDING", index: open ? "index" : "noindex", fixtures: ["test/books-preparation-2029.test.mjs"],
+  return surface({ id: bookProductId(slug), routes: [`/book/${slug}`], subjects: ["book"], owner: OWNER.REALITY_GRAPH, flag: bookFlag(slug), within: "lock_books", state: open ? "OPEN" : "BUILDING", index: open ? "index" : "noindex", fixtures: ["test/books-preparation-2029.test.mjs"],
     product: { title: manifest.title, line: record.line || nature?.line || manifest.introduction, tier: "item", parent: "product:books", href: `/book/${slug}`, visual: nature?.sign || "book", shown: DECISION.livingProduct, progress: { source: "books.preparation", key: slug },
       ...(record.acceptance ? { acceptance: record.acceptance } : {}), ...(record.approval ? { approval: record.approval } : {}), ...(record.opened ? { opened: record.opened } : {}), ...(record.promo && record.approval ? { promo: true } : {}), ...(record.renewed ? { renewed: record.renewed } : {}), ...(manifest.intake?.subjects?.length ? { subjects: manifest.intake.subjects } : {}) } });
 };

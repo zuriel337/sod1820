@@ -69,7 +69,7 @@ export default function DiscoveryTicker2029({ scenes = DISCOVERY_SCENES, post = 
     {family ? <button type="button" onClick={() => setBrowse(false)}>↩ 16</button> : <Link to="/#hl29-now" className="dt29-brand" onClick={event => {
       const target = document.getElementById("hl29-now");
       if (target && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
-        event.preventDefault(); target.scrollIntoView({block:"start"});
+        event.preventDefault(); target.querySelector("[data-time-open]")?.click(); target.scrollIntoView({block:"start"});
       }
     }}>העת הזאת</Link>}
     {scene.value ? <GemValue2029 className="dt29-primary" value={scene.value} phrase={scene.words?.[0]?.text} method={scene.words?.[0]?.method}/> : null}

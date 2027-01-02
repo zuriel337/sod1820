@@ -306,3 +306,111 @@ test('late write acknowledgement after permission loss remains recoverable and i
   assert.equal(f.server.calls.length, 1);
   await f.runtime.retry(); assert.deepEqual(f.server.calls[1], first); assert.equal(f.server.snapshot('A').revision, 1); f.runtime.stop();
 });
+
+// The account is the truth of what a person holds. An item that is added before the account was read was decided against this device only,
+// so it is placed in the account's own lists before it is applied or sent: it never writes over a row the device did not know.
+const LIST = { library: 'saved', cart: 'cart', pinned: 'pinned' }, BUCKETS = Object.keys(LIST);
+const said = (findingId, method, value, ref = 'משיח') => ({ id: `phrase:${ref}`, type: 'phrase', ref, title: ref, metadata: { findingId, method, value } });
+const HELD = said('f:358', 'רגיל', 358), ADDED = said('f:352', 'אטבח', 352);
+const put = (bucket, entity) => op('item_upsert', { bucket, entity });
+const names = rows => rows.map(x => x.metadata.findingId).sort();
+const holding = (bucket, ...entities) => { const server = new Server(); server.data.set('A', { ...applyResearchOps(emptyResearchState(), entities.map(entity => put(bucket, entity))), revision: 41, receipts: new Map() }); return server; };
+const until = async (ok, what) => { for (let i = 0; i < 500 && !ok(); i += 1) await new Promise(resolve => setTimeout(resolve, 2)); assert.ok(ok(), what); };
+const status = f => f.runtime.getSnapshot().syncStatus, read = f => f.runtime.exportPending().cloudReady === true;
+// Every runtime of these tests is stopped at the end, so no timer of a later send keeps the run waiting.
+const opened = [], open = options => { const f = setup(options); opened.push(f); return f; };
+test.afterEach(() => { for (const f of opened.splice(0)) f.runtime.stop(); });
+const sendAll = async f => { for (let i = 0; i < 6 && f.runtime.getSnapshot().syncPending; i += 1) await f.runtime.flush(); };
+function bothHeld(server, bucket, revision) {
+  const account = server.snapshot('A');
+  assert.deepEqual(names(account[LIST[bucket]]), ['f:352', 'f:358'], `${bucket}: the account holds both findings`);
+  assert.deepEqual(account[LIST[bucket]].find(x => x.metadata.findingId === 'f:358'), HELD, `${bucket}: the row the account held is word for word what it was`);
+  assert.equal(account.revision, revision, `${bucket}: one write`);
+}
+
+for (const bucket of BUCKETS) test(`${bucket}: an item added while the account is still being read stands beside the row the account holds`, async () => {
+  const server = holding(bucket, HELD), gate = deferred();
+  const f = open({ server, readCloud: async uid => { await gate.promise; return server.read(uid); } });
+  assert.equal(f.runtime.commit([put(bucket, ADDED)]), true);
+  gate.resolve(); await until(() => read(f), 'the account was read');
+  assert.deepEqual(names(f.runtime.getSnapshot()[LIST[bucket]]), ['f:352', 'f:358'], 'on the device, before anything is sent');
+  await sendAll(f);
+  bothHeld(server, bucket, 42); assert.equal(status(f), 'synced');
+  assert.deepEqual(names(f.runtime.getSnapshot()[LIST[bucket]]), ['f:352', 'f:358']);
+  assert.deepEqual(await f.runtime.localOnly('list'), [], 'and nothing is left waiting on the device: the pressed finding is held under its own name');
+  const other = open({ server }); await until(() => read(other), 'a second device reads the account');
+  assert.deepEqual(names(other.runtime.getSnapshot()[LIST[bucket]]), ['f:352', 'f:358'], 'and a second device sees both');
+});
+
+test('a read of the account that failed loses nothing: after the retry both are held, in every list', async () => {
+  for (const bucket of BUCKETS) for (const early of [true, false]) {
+    const server = holding(bucket, HELD); server.readError = true;
+    const f = open({ server });
+    if (early) f.runtime.commit([put(bucket, ADDED)]);   // pressed while the read was still on its way
+    await until(() => status(f) === 'error', 'the read failed');
+    if (!early) f.runtime.commit([put(bucket, ADDED)]);   // pressed after it failed
+    assert.equal(server.calls.length, 0, 'nothing is sent to an account that was not read');
+    server.readError = false; assert.equal(await f.runtime.retry(), true); await sendAll(f);
+    bothHeld(server, bucket, 42);
+  }
+});
+
+test('a reload before the account was read keeps the press, and the account keeps both', async () => {
+  for (const bucket of BUCKETS) {
+    const server = holding(bucket, HELD), storage = new Storage(), session = new Storage(), never = deferred();
+    const first = open({ server, storage, session, readCloud: async uid => { await never.promise; return server.read(uid); } });
+    first.runtime.commit([put(bucket, ADDED)]); first.runtime.release(); first.runtime.stop();   // the page goes away while the read still hangs
+    const again = open({ server, storage, session });
+    await until(() => read(again), 'the account is read after the reload'); await sendAll(again);
+    bothHeld(server, bucket, 42);
+  }
+  // A reading page: after the reload nothing is read or sent until the person acts again.
+  const server = holding('library', HELD), storage = new Storage(), session = new Storage(), never = deferred();
+  const reading = { resumePendingOnStart: false, cloudEnabled: false };
+  const first = open({ server, storage, session, ...reading, readCloud: async uid => { await never.promise; return server.read(uid); } });
+  first.runtime.setCloudAccess(true); first.runtime.commit([put('library', ADDED)]); first.runtime.release(); first.runtime.stop();
+  const again = open({ server, storage, session, ...reading }); await tick();
+  assert.equal(server.reads.length, 0); assert.equal(again.runtime.getSnapshot().syncAwaitingAction, false, 'no cloud access yet, so nothing is promised');
+  again.runtime.setCloudAccess(true); assert.equal(await again.runtime.retry(), true); await sendAll(again);
+  bothHeld(server, 'library', 42);
+});
+
+test('taking back an item that was added before the account was read takes back that item only', async () => {
+  for (const bucket of BUCKETS) {
+    const server = holding(bucket, HELD), gate = deferred();
+    const f = open({ server, readCloud: async uid => { await gate.promise; return server.read(uid); } });
+    f.runtime.commit([put(bucket, ADDED)]);
+    f.runtime.commit([op('item_delete', { bucket, entity_type: 'phrase', entity_ref: 'משיח' })]);
+    gate.resolve(); await until(() => read(f), 'the account was read'); await sendAll(f);
+    assert.deepEqual(server.snapshot('A')[LIST[bucket]], [HELD], `${bucket}: what the account held is still there, alone and unchanged`);
+    assert.deepEqual(f.runtime.getSnapshot()[LIST[bucket]], [HELD]);
+  }
+});
+
+test('the same finding added before the read joins the row the account holds and makes no second row', async () => {
+  const server = holding('library', HELD), gate = deferred();
+  const f = open({ server, readCloud: async uid => { await gate.promise; return server.read(uid); } });
+  f.runtime.commit([put('library', said('f:358', 'רגיל', 358, 'מָשִׁיחַ'))]);
+  gate.resolve(); await until(() => read(f), 'the account was read'); await sendAll(f);
+  const saved = server.snapshot('A').saved;
+  assert.deepEqual(saved.map(x => [x.type, x.ref, x.metadata.findingId]), [['phrase', 'משיח', 'f:358']], 'one finding is one row, under the words the account already had');
+});
+
+test('an addition made without another device\'s addition is placed when the person re-applies it after the conflict', async () => {
+  const server = new Server(), f = await ready(open({ server }));
+  server.data.set('A', { ...applyResearchOps(server.state('A'), [put('library', HELD)]), revision: 1, receipts: server.state('A').receipts });   // another device
+  f.runtime.commit([put('library', ADDED)]); await f.runtime.flush();
+  assert.equal(status(f), 'conflict');
+  assert.equal(await f.runtime.resolveConflict({ confirm: true, action: 'reapply' }), true); await sendAll(f);
+  bothHeld(server, 'library', 2);
+});
+
+test('a batch that was already sent keeps its exact words; only what was never sent is placed', async () => {
+  const { place } = await import('./researchLocalOnly.js');
+  const cloud = { ...applyResearchOps(emptyResearchState(), [put('library', HELD)]), revision: 41 };
+  const sent = { batch_id: 's', ops: [put('library', ADDED)] }, apart = { batch_id: 'c', ops: [put('cart', ADDED)] }, waiting = { batch_id: 'w', ops: [put('library', said('f:350', 'אלבם', 350))] };
+  const before = JSON.stringify([sent, apart, waiting]), out = place(cloud, [sent, apart, waiting], 's');
+  assert.equal(out[0], sent, 'the server knows a sent batch by its exact words'); assert.equal(out[1], apart, 'a list that holds nothing of it changes nothing');
+  assert.deepEqual([out[2].batch_id, out[2].ops[0].op_id, out[2].ops[0].entity.type, out[2].ops[0].entity.ref], ['w', waiting.ops[0].op_id, 'finding', 'f:350'], 'the same batch and operation, under the finding\'s own name');
+  assert.equal(JSON.stringify([sent, apart, waiting]), before, 'what was handed in is never changed in place');
+});

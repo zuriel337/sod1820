@@ -3,7 +3,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { getBookReaderManifest } from "../../data/bookReader2029.js";
-import { bookPreparation, UNMEASURED } from "../../data/bookPreparation2029.js";
+import { bookPreparation } from "../../data/bookPreparation2029.js";
 import { AHAVAT_BOOK_SLUG, AHAVAT_CARD_SUMMARY, AHAVAT_CARD_TOPICS, AHAVAT_COVER_IMAGE } from "../../data/ahavatBookNavigation2029.js";
 import "./booksLibraryCard2029.css";
 const shortText=(value,max=220)=>{const text=String(value||"").replace(/\s+/g," ").trim();return text.length<=max?text:text.slice(0,max-1).trimEnd()+"…";};
@@ -13,7 +13,7 @@ const shortText=(value,max=220)=>{const text=String(value||"").replace(/\s+/g," 
 export function PreparationStatus({ entry, title, previewOpen = false }) {
   const status = bookPreparation(entry);
   return <div className="books29-preparation" data-book-ready={status.ready ? "true" : "false"}>
-    <div className="books29-preparation-heading"><span>{status.ready ? "ההכנה הושלמה" : previewOpen ? "פתוח לקריאה · בהכנה" : "סגור — בהכנה"}</span><strong>{status.percent === null ? UNMEASURED : <><bdi>{status.percent}%</bdi> <span>השלמה מתועדת</span></>}</strong></div>
+    <div className="books29-preparation-heading"><span>{status.ready ? "ההכנה הושלמה" : previewOpen ? "פתוח לקריאה · בהכנה" : "סגור — בהכנה"}</span>{status.percent === null ? null : <strong><bdi>{status.percent}%</bdi> <span>השלמה מתועדת</span></strong>}</div>
     {status.percent !== null ? <progress max="100" value={status.percent} aria-label={`התקדמות הכנת ${title}`} /> : null}
     <details><summary>מה הושלם ומה נשאר?</summary>
       <p>חמישה שלבי הכנה במשקל שווה. האחוז משקף התקדמות מתועדת, לא אחוז מן הידע שבספר. שלב שטרם נבדק אינו נחשב שהושלם.</p>
@@ -55,11 +55,11 @@ export function BookCard({ book, preparation, readingHref, returnTo, readable })
     <div className="sod29-kicker">ספר ומקור</div>
     <h3>{book.label}</h3>
     <p className="sod29-muted">{shortText(reader?.introduction || book.description || "פרטי הספר בהכנה.", 180)}</p>
-    <PreparationStatus entry={preparation} title={book.label} />
+    <PreparationStatus entry={preparation} title={book.label} previewOpen={Boolean(readingHref)} />
     <div className="sod29-actions">
       {reader ? <span className="sod29-chip">PDF מלא · {reader.pdfPages} עמודים</span> : null}
       {coverage.unresolved_total != null ? <span className="sod29-chip">{coverage.unresolved_total} נקודות פתוחות</span> : null}
     </div>
-    <div className="books29-card-actions">{readable !== false && status.ready && slug ? <Link className="sod29-action" to={slug ? `/book/${slug}` : "/books"}>פתח את הספר</Link> : <button type="button" className="sod29-action" disabled>סגור — בהכנה</button>}</div>
+    <div className="books29-card-actions">{readingHref ? <Link className="sod29-action books29-card-primary" to={readingHref} state={returnTo ? {publicLibraryReturn:returnTo} : undefined}>פתח את הספר</Link> : readable !== false && status.ready && slug ? <Link className="sod29-action" to={slug ? `/book/${slug}` : "/books"}>פתח את הספר</Link> : <button type="button" className="sod29-action" disabled>סגור — בהכנה</button>}</div>
   </article>;
 }

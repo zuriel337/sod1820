@@ -17,7 +17,7 @@ const stub = { name: "stub", setup(b) {
   b.onResolve({ filter: /lib\/supabase\.js$|\.\/supabase\.js$/ }, () => ({ path: "db", namespace: "stub" }));
   b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: `const q={select:()=>q,eq:()=>q,order:()=>q,limit:()=>Promise.resolve({data:globalThis.__TICKER_ROWS__,error:null})};export const supabase={from:()=>q};export default supabase;`, loader: "js" }));
   b.onResolve({ filter: /lib\/featureState\.js$/ }, () => ({ path: "flags", namespace: "stub2" }));
-  b.onLoad({ filter: /.*/, namespace: "stub2" }, () => ({ contents: `export const useFeatureState=()=>({loading:false,allowed:false});`, loader: "js" }));
+  b.onLoad({ filter: /.*/, namespace: "stub2" }, () => ({ contents: `export const useFeatureState=()=>({loading:false,allowed:globalThis.__BOOKS_OPEN__===true}),useLiveLocks=read=>read(globalThis.__LOCKS__||null);`, loader: "js" }));
 } };
 const load = async (entry, name) => {
   const outfile = resolve(`.test-running-ticker-${name}-${process.pid}.mjs`);
@@ -61,6 +61,16 @@ test("the bar shows the greeting and the line, names the line to a screen reader
   await act(async () => bar().props.onClick({ target: { closest: () => null } }));
   assert.equal(track(), "running");
   await act(async () => root.unmount());
+});
+
+test("the line of the book is there only while the Books and the book itself are open", async () => {
+  const promos = async (house, own) => {
+    Object.assign(globalThis, { __BOOKS_OPEN__: house, __LOCKS__: own === null ? null : { lock_book_ahavat_torah: { enabled: own } } }); let root;
+    await act(async () => { root = Renderer.create(React.createElement(MemoryRouter, null, React.createElement(Ticker, {})), { createNodeMock: () => ({}) }); });
+    const seen = root.root.findAllByProps({ className: "r16-verse r16-promo" }).length; await act(async () => root.unmount()); return seen;
+  };
+  try { assert.deepEqual([await promos(true, false), await promos(true, null), await promos(true, true), await promos(false, false), await promos(false, true)], [2, 2, 0, 0, 0]); }
+  finally { delete globalThis.__BOOKS_OPEN__; delete globalThis.__LOCKS__; }
 });
 
 test("the year window renders and moves only by its arrows: one thing runs on the site, the bar", async () => {

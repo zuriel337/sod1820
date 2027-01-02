@@ -15,13 +15,15 @@ const executablePath = process.env.CHROMIUM_PATH || process.env.CHROMIUM_EXECUTA
 const NUMBER = `/number/207?focus=${encodeURIComponent("אור")}&method=${encodeURIComponent("רגיל")}`;
 
 // One synthetic account and a server that can fail, or hold its answer back.
-async function member(name, viewport, walk, start = {}) {
-  let state = { ...emptyResearchState(), ...start }, revision = 0; const server = { applies: 0, fail: false, hold: ["cart"], release: null, cart: () => state.cart || [], saved: () => state.saved || [] }; const receipts = new Map();
+async function member(name, viewport, walk, start = {}, role = "member") {
+  let state = { ...emptyResearchState(), ...start }, revision = 0; const server = { applies: 0, fail: false, hold: ["cart"], release: null, cart: () => state.cart || [], saved: () => state.saved || [], pinned: () => state.pinned || [] }; const receipts = new Map();
   const snap = () => ({ ...state, revision });
   const supabase = async ({ url, body }) => {
     const p = url.pathname;
     if (p.endsWith("/fn_method_profile")) { const phrase = JSON.parse(body).p_phrase; return { body: METHODS.map(m => ({ method_key: m.key, display_label: m.label || m.key, computed_value: m.fn(phrase) })) }; }
-    if (p === "/rest/v1/users") return { body: { id: url.searchParams.get("id")?.slice(3), role: "member", tier: "member" } };
+    // The Hall's switch, open: an unread switch keeps the room closed for everyone.
+    if (role === "admin" && p.endsWith("/site_flags")) return { body: [{ key: "lock_heichal", enabled: false, mode: null, message: null }] };
+    if (p === "/rest/v1/users") return { body: { id: url.searchParams.get("id")?.slice(3), role, tier: "member" } };
     if (p.endsWith("/research_state_snapshot_v1")) return { body: snap() };
     if (p.endsWith("/research_state_apply_ops_v1")) {
       const q = JSON.parse(body); server.applies += 1;
@@ -128,3 +130,63 @@ for (const [name, viewport] of SIZES) test(`[${name}] a finding: after one actio
   for (let i = 0; i < 100 && !server.saved().length; i++) await page.waitForTimeout(100);
   assert.deepEqual([server.cart().length, server.saved().length], [1, 1], "one press each"); assert.equal(await add.getAttribute("aria-pressed"), "true"); if (SHOTS) await row.screenshot({ path: `${SHOTS}/${name}-finding.png` });
 }));
+
+// Journal 1db7b115, cases 2 and 4: one word in two methods is two findings in every list, and the same finding under points is the one already kept.
+for (const [name, viewport] of SIZES) test(`[${name}] one word in two methods: each list marks, keeps and releases only the finding that was chosen`, { timeout: 120000 }, () => member(name, viewport, async ({ page, fx, server }) => {
+  server.hold = []; page.setDefaultTimeout(30000);
+  const at = async (number, word, method) => { await page.goto(`${fx.origin}/number/${number}?focus=${encodeURIComponent(word)}&method=${encodeURIComponent(method)}`);
+    const row = page.locator(".research337").first(), add = row.getByRole("button", { name: /^(למחקר|במחקר)$/ }), pin = row.getByRole("button", { name: /^(הצמדה|מוצמד)$/ }); await add.waitFor({ timeout: 40000 });
+    return { add, pin, says: async (research, pinned, why) => { await page.waitForFunction(([r, p]) => { const text = document.querySelector(".research337")?.innerText || ""; return /במחקר/.test(text) === r && /מוצמד/.test(text) === p; }, [research, pinned], { timeout: 20000 }).catch(() => assert.fail(why)); } }; };
+  const server2 = async (cart, pinned) => { for (let i = 0; i < 100 && (server.cart().length !== cart || server.pinned().length !== pinned); i++) await page.waitForTimeout(100); assert.deepEqual([server.cart().length, server.pinned().length], [cart, pinned]); };
+  const first = await at(358, "משיח", "רגיל"); await first.add.click(); await server2(1, 0); await first.pin.click(); await server2(1, 1); await first.says(true, true, "the first finding is marked");
+  const kept = [server.cart()[0], server.pinned()[0]];
+  const second = await at(352, "משיח", "אטבח_רבנו_חנאל"); await page.waitForTimeout(1500); await second.says(false, false, "the other method is not marked by the first");
+  await second.add.click(); await server2(2, 1); await second.pin.click(); await server2(2, 2); await second.says(true, true, "now it is marked for itself");
+  await second.pin.click(); await server2(2, 1); await second.says(true, false, "only its own pin was removed");
+  assert.deepEqual([server.cart()[0], server.pinned()[0]].map(x => [x.type, x.ref, x.metadata.value]), kept.map(x => [x.type, x.ref, x.metadata.value]), "the first finding did not change");
+  if (SHOTS) await page.locator(".research337").first().screenshot({ path: `${SHOTS}/${name}-two-methods.png` });
+  const pointed = await at(358, "מָשִׁיחַ", "רגיל"); await pointed.says(true, true, "the same finding under points is the one that is kept"); await server2(2, 1);
+}));
+
+// The way back (journal de30039c, case 2): a finding saved to the account is opened from the personal area at its own expression AND its own method, after a reload,
+// and the number page there marks that finding, and not the other method of the same word.
+for (const [name, viewport] of SIZES) test(`[${name}] a saved finding opens from the personal area at its exact expression and method`, { timeout: 120000 }, () => member(name, viewport, async ({ page, fx, server }) => {
+  server.hold = []; page.setDefaultTimeout(30000);
+  const findings = [[358, "משיח", "רגיל"], [352, "משיח", "אטבח_רבנו_חנאל"]], at = (number, word, method) => `${fx.origin}/number/${number}?focus=${encodeURIComponent(word)}&method=${encodeURIComponent(method)}`;
+  const row = page.locator(".research337").first(), saved = () => page.waitForFunction(() => document.querySelector(".research337 button")?.getAttribute("aria-pressed") === "true", null, { timeout: 20000 });
+  for (const [index, finding] of findings.entries()) {
+    await page.goto(at(...finding)); await row.waitFor({ timeout: 40000 }); await page.waitForTimeout(1200);
+    assert.equal(await row.locator("button").first().getAttribute("aria-pressed"), "false", "the other method does not mark this one as saved");
+    await row.locator("button").first().click(); await saved(); for (let i = 0; i < 100 && server.saved().length <= index; i++) await page.waitForTimeout(100);
+    assert.equal(server.saved().length, index + 1);
+  }
+  for (const [number, word, method] of findings) {
+    await page.goto(fx.origin + "/2029/me/research"); const open = page.locator('[data-research-bucket="saved"] .sod29-workspace-follow-open'); await open.first().waitFor({ timeout: 40000 }); assert.equal(await open.count(), 2, "two findings, two rows");
+    const index = server.saved().findIndex(x => x.metadata.value === number); await open.nth(index).click();
+    await page.waitForURL(url => url.pathname === `/number/${number}`, { timeout: 20000 }); const url = new URL(page.url());
+    assert.deepEqual([url.searchParams.get("focus"), url.searchParams.get("method")], [word, method], "the address names the expression and the method");
+    await row.waitFor({ timeout: 40000 }); await saved(); assert.match(await page.locator("main").first().innerText(), new RegExp(word)); if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}-return-${number}.png` });
+  }
+}));
+
+// The Hall's own button (foundation 14). The Hall's workspace is an administrator's, so the synthetic account is one.
+for (const [name, viewport] of SIZES) test(`[${name}] the Hall: the anchor enters the research on the server's word`, { timeout: 120000 }, () => member(name, viewport, async ({ page, fx, server }) => {
+  page.setDefaultTimeout(30000);
+  await page.goto(fx.origin + "/heichal?workspace=research"); // the Hall's research room; the bare address shows its gates
+  const field = page.getByLabel("נושא למחקר בהיכל");
+  await field.waitFor({ timeout: 40000 }); await field.fill("207"); await page.getByRole("button", { name: "קבע עוגן מחקר" }).click();
+  const add = page.getByRole("button", { name: /^(＋ הוסף למחקר|במחקר)$/ }).first(), says = page.locator("[data-research-add]");
+  await add.waitFor(); assert.equal(await says.count(), 0, "nothing is said before a press");
+  const step = async s => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}-hall-${s}.png` }); };
+
+  server.fail = true; await add.click(); await page.locator('[data-research-add="failed"]').waitFor({ timeout: 20000 }); await step("failed");
+  assert.match(await says.innerText(), /השרת לא אישר/); assert.equal(await add.isEnabled(), true); assert.equal(await add.getAttribute("aria-pressed"), "false"); assert.equal(server.cart().length, 0);
+  server.fail = false; await add.click(); await sentAgain(page, server);
+  assert.equal(await says.innerText(), "ממתין לאישור מהשרת…"); assert.equal(await add.getAttribute("aria-pressed"), "false", "no mark before the answer"); await step("waiting"); server.release();
+  await page.locator('[data-research-add="confirmed"]').waitFor({ timeout: 20000 }); await step("confirmed");
+  assert.equal(await says.innerText(), "נוסף למחקר בחשבון ✓"); assert.equal(await add.innerText(), "במחקר"); assert.equal(await add.isDisabled(), true);
+  assert.deepEqual(server.cart().map(row => [row.type, row.id]), [["number", "number:207"]], "one item, once, by its own identity");
+  const box = await says.boundingBox(); assert.ok(box.x >= 0 && box.x + box.width <= viewport.width, "the sentence fits the screen");
+  await page.reload(); await add.waitFor({ timeout: 40000 }); await page.waitForFunction(() => document.querySelector('[aria-pressed="true"]')?.textContent === "במחקר", null, { timeout: 20000 });
+  assert.equal(await says.count(), 0, "a return is quiet");
+}, {}, "admin"));

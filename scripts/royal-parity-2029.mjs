@@ -364,8 +364,35 @@ if (mode === "census") {
   for (const l of open.lost) console.log(`  ${l.gone ? "GONE " : "LEFT "} ${l.token} | ${l.where.length > 4 ? `${l.where.length} addresses` : l.where.join(" ")}`);
   for (const f of [...idle.files, ...idle.functions]) console.log(`  NO DECISION ${f}`);
   process.exit(open.routes.length + open.lost.length + idle.files.length + idle.functions.length ? 1 : 0);
+} else if (mode === "matrix") {
+  // The acceptance matrix of the whole palace: rooms x domains, every ability, the full usage scenarios. See scripts/lib/palaceMatrix2029.mjs.
+  const m = await import("./lib/palaceMatrix2029.mjs"), matrix = JSON.parse(fs.readFileSync(m.MATRIX_FILE, "utf8")), sources = await m.matrixSources({ base: opt("base", "origin/main") });
+  const problems = m.matrixProblems(matrix, sources), head = sources.results?.head, age = head ? m.matrixAge(sources.results, matrix) : null;
+  if (args.includes("--render")) fs.writeFileSync(m.MATRIX_DOC, m.renderMatrix(matrix, sources.results, age));
+  console.log(m.matrixSummary(matrix)); for (const problem of problems) console.log(`  ${problem}`);
+  if (!age) console.log(`results: ${head ? `UNKNOWN, measured on ${head}, which is not in this copy` : "none"}`);
+  else if (!age.changed.length) console.log(`results: current, measured on ${head}`);
+  else console.log(`results: STALE, measured on ${head}; ${age.changed.length} other files changed since: ${age.changed.slice(0, 8).join(", ")}${age.changed.length > 8 ? " ..." : ""}\n  of them tests that the matrix leans on: ${age.tests.join(", ") || "none"}`);
+  const against = [sources.before && opt("base", "origin/main"), sources.measured && `the matrix of ${head}`].filter(Boolean); console.log(`compared with: ${against.join(" and ") || "NOTHING, so what was given up since is not known"}`);
+  process.exit(args.includes("--fresh") ? (m.readyToAccept(problems, age, sources) ? 0 : 1) : problems.length ? 1 : 0);
+} else if (mode === "results") {
+  // What the named tests of the matrix did on one exact head, from the logs of its runs at GitHub. See scripts/lib/matrixResults2029.mjs.
+  const m = await import("./lib/palaceMatrix2029.mjs"), r = await import("./lib/matrixResults2029.mjs"), head = opt("head"), matrix = JSON.parse(fs.readFileSync(m.MATRIX_FILE, "utf8"));
+  if (!/^[0-9a-f]{40}$/.test(head || "")) { console.error("results --head <the full 40 characters> [--settle] [--logs DIR]"); process.exit(2); }
+  const { ledger, extra, pending } = await r.collect({ head, proofs: matrix.proofs, logs: opt("logs") }), runs = m.readRuns(), open = new Map();
+  fs.writeFileSync(r.RESULTS_FILE, r.writeResults(ledger));
+  for (const [entry, { cases }] of Object.entries(matrix.proofs)) { const why = r.whyWaits(ledger, entry, cases); if (!why) continue;
+    const by = [...new Set(runs.commands(m.evidenceOf(entry).file).map((c) => (c.flow ? `${c.flow} / ${c.job}` : "no workflow")))].join(" or "); open.set(by, [...(open.get(by) || []), `${entry}: ${why}`]); }
+  const { returned, suspended } = r.settle(matrix, ledger), all = Object.keys(matrix.proofs).length, left = [...open.values()].flat().length;
+  console.log(`${head}: ${all - left} of ${all} proofs passed in every case`);
+  for (const [by, list] of open) console.log(`\n${by}\n${list.map((text) => `  ${text}`).join("\n")}`);
+  for (const run of pending) console.log(`\nstill running: ${run}`); for (const text of extra) console.log(`\n${text}`);
+  const done = args.includes("--settle"); console.log(`\n${done ? "returned" : "can return"}: ${returned.join(", ") || "none"}\n${done ? "suspended" : "must wait"}: ${suspended.join(", ") || "none"}`);
+  if (done) { fs.writeFileSync(m.MATRIX_FILE, r.writeMatrix(matrix)); fs.writeFileSync(m.MATRIX_DOC, m.renderMatrix(matrix, ledger, m.matrixAge(ledger, matrix))); console.log(m.matrixSummary(matrix));
+    // What the cells say now is written, and is not yet accepted: the guard has the last word on it.
+    const problems = m.matrixProblems(matrix, await m.matrixSources({ base: opt("base", "origin/main") })); for (const problem of problems) console.log(`  ${problem}`); process.exitCode = problems.length ? 1 : 0; }
 } else if (mode === "families-capture") await familiesCapture();
 else if (mode === "families-compare") familiesCompare();
 else if (mode === "capture") await capture();
 else if (mode === "compare") compare();
-else { console.error("usage: capture --origin URL --out FILE | compare BASE CANDIDATE | census [--base REF --head REF --out FILE]"); process.exit(2); }
+else { console.error("usage: capture --origin URL --out FILE | compare BASE CANDIDATE | census [--base REF --head REF --out FILE] | matrix [--render] [--fresh] [--base REF] | results --head SHA [--settle] [--base REF] [--logs DIR]"); process.exit(2); }

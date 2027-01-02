@@ -13,7 +13,8 @@
 @media(hover:hover){.arb29 .arr29-parts li a:hover b,.arb29 .arr29-chumash a:hover,.arb29 .arr29-turn a:hover b,.arb29 .arr29-rooms a:hover b{text-decoration:underline;text-decoration-color:var(--arb-fleck);text-decoration-thickness:3px;text-underline-offset:7px}}
 .arr29-rooms ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,232px),1fr));gap:14px 34px;margin-top:18px}
 .arb29 .arr29-rooms a{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 14px;padding:8px 0;align-items:center;color:var(--arb-ink);text-decoration:none;line-height:1.4}.arr29-rooms svg{grid-row:1/3;width:40px;height:40px;fill:none;stroke:var(--gold);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.arr29-rooms b{font-weight:600;font-size:1.12rem}.arr29-rooms span{color:var(--arb-soft);font-size:1rem}
-.arr29-about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px clamp(32px,6vw,96px)}.arr29-about h2{grid-column:1/-1}.arr29-about>div:not(.pp29){display:grid;gap:12px;align-content:start}.arr29-about p{max-width:62ch}
+.arr29-about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px clamp(32px,6vw,96px)}.arr29-about h2{grid-column:1/-1}.arr29-about>div:not(.pp29){display:grid;gap:12px;align-content:start}
+.arr29-wait>p{text-align:center}.arr29-about p{max-width:62ch}
 .arr29-back{margin-top:34px}.arb29 .arr29-back a,.arb29 a:is(.arr29-crumb,.arr29-lab){display:inline-flex;align-items:center;min-height:44px;color:var(--arb-ink)}
 
 /* one part */
@@ -46,3 +47,5 @@
 }
 /* On a phone the name of a passage takes the whole line, and the page and the sharing stand below it. */
 @media(max-width:560px){.arr29-text article header{grid-template-columns:auto minmax(0,1fr);justify-items:start}.arr29-text article header>:first-child{grid-column:1/-1}.arb29 .arr29-page{padding-inline-start:0}}
+/* "To the contents of the book" lands under the top bar, not behind it. */
+.arr29-contents[id]{scroll-margin-top:90px}

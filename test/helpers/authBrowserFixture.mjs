@@ -13,7 +13,7 @@ import { createAuthServer } from './authContractHarness.mjs';
 const root = fileURLToPath(new URL('../..', import.meta.url));
 export const dist = resolve(root, 'public-reading-deploy/dist');
 const SUPABASE_HOST = 'linswmnnkjxvweumprav.supabase.co';
-const TYPES = { '.js': 'application/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.avif': 'image/avif', '.webp': 'image/webp', '.png': 'image/png', '.json': 'application/json', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
+const TYPES = { '.js': 'application/javascript', '.mjs': 'application/javascript', '.wasm': 'application/wasm', '.css': 'text/css', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.avif': 'image/avif', '.webp': 'image/webp', '.png': 'image/png', '.json': 'application/json', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
 
 // Storage media for the transport regression (public-media-transport-2029.browser.mjs): real files from the repository and a
 // generated PCM tone, answered with HTTP Range/206 exactly like Storage, under public, rendition and signed paths. Every storage
@@ -55,7 +55,7 @@ function sendStorage(req, res, file, log) {
 // It returns null to serve the real file. Every /assets/ request is logged in state.assets either way.
 // `documentFor` (optional): a test's own document for an address (for example the first-document article built by the real server function),
 // given the generated template; it returns null to serve the template as it is.
-export async function startFixture({ authOptions, deploymentCsp = false, port: wantedPort = Number(process.env.FIXTURE_PORT || 0), supabase = null, asset = null, staticAsset = null, documentFor = null, supabaseProxy = null, latency = 0 } = {}) {
+export async function startFixture({ authOptions, deploymentCsp = false, port: wantedPort = Number(process.env.FIXTURE_PORT || 0), supabase = null, asset = null, staticAsset = null, api = null, documentFor = null, supabaseProxy = null, latency = 0 } = {}) {
   if (supabaseProxy && !['127.0.0.1', 'localhost', '[::1]'].includes(new URL(supabaseProxy.origin).hostname)) throw new Error('qa_backend_must_be_local');
   const dir = mkdtempSync(join(tmpdir(), 'auth-fixture-'));
   execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '2', '-subj', '/CN=sod1820.co.il',
@@ -110,6 +110,7 @@ self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.pathname.s
         if (url.pathname.startsWith('/auth/v1/')) {
           const request = new Request(url, { method: req.method, headers: req.headers, ...(req.method === 'GET' || req.method === 'HEAD' ? {} : { body }) });
           const response = await auth.handle(request);
+          if (response.type === 'error') return res.destroy();   // Response.error(): the connection breaks, as with no network
           return send(response.status, 'application/json', await response.text(), cors);
         }
         // Edge-function calls that really reach the Supabase origin (the worker's denials never get here); answered as before (404).
@@ -125,7 +126,7 @@ self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.pathname.s
         return send(url.pathname.startsWith('/rest/v1/') ? 200 : 404, 'application/json', url.pathname.startsWith('/rest/v1/') ? '[]' : '{}', cors);
       }
       if (url.pathname === '/sw.js') { state.workerFetches++; return send(200, 'application/javascript', state.worker === 'good' ? goodWorker : staleWorker, { 'service-worker-allowed': '/' }); }
-      if (/^\/(assets|fonts|brand|backgrounds|royal337|cards|cipher-cards)\//.test(url.pathname) || url.pathname === '/site.webmanifest' || url.pathname === '/favicon.ico') {
+      if (/^\/(assets|fonts|brand|backgrounds|royal337|cards|cipher-cards|book-data)\//.test(url.pathname) || url.pathname === '/site.webmanifest' || url.pathname === '/favicon.ico') {
         const file = resolve(dist, '.' + url.pathname);
         if (!file.startsWith(dist + '/')) return send(400, 'text/plain', 'bad');
         const customStatic = staticAsset ? await staticAsset({ url, path: url.pathname }) : null;
@@ -140,6 +141,9 @@ self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.pathname.s
         try { return send(200, TYPES[extname(file)] || 'application/octet-stream', readFileSync(file), url.pathname.startsWith('/assets/') ? { 'cache-control': 'public, max-age=31536000, immutable' } : {}); }
         catch { return send(404, 'text/plain', 'missing'); }
       }
+      // `api` (optional): a test's own answer of a site function, from the request as it arrived through the real worker; null = the 404 below.
+      const served = api && url.pathname.startsWith('/api/') ? await api({ url, method: req.method, headers: req.headers, auth }) : null;
+      if (served) return send(served.status ?? 200, served.type ?? 'application/json', served.body ?? '', served.headers ?? {});
       if (url.pathname.startsWith('/api/')) return send(404, 'application/json', '{}');
       state.documents++;
       // Opt-in: serve documents with the deployment's real Content-Security-Policy (public-reading-deploy/vercel.json), as production does.

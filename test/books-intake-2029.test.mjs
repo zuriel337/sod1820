@@ -9,7 +9,8 @@ import { BOOK_REGISTRATIONS } from "../src/data/bookRegistrations2029.js";
 import { BOOK_ACCEPTANCE, FLAGSHIP_BOOK } from "../src/data/bookAcceptance2029.js";
 import { LIBRARY_METADATA, LIBRARY_NEW_SHELF, LIBRARY_SHELVES, shelvesFor } from "../src/data/royalLibrary2029.js";
 import { royalBookDocument2029 } from "../src/lib/royalBookDocument2029.js";
-import { keepBookPage, readBookPage } from "../src/lib/bookReadingPlace2029.js";
+import { keepBookPage, keepBookPlace, readBookPage, readBookPlace, readBookSpot, splitPlace } from "../src/lib/bookReadingPlace2029.js";
+import { placeAt, stillThere } from "../src/lib/useReadingPlace.js";
 
 const root = new URL("..", import.meta.url), read = file => readFileSync(new URL(file, root), "utf8"), BOOKS = getAllBookReaderManifests(), SHELVES = LIBRARY_SHELVES.map(shelf => shelf.id), of = slug => BOOKS.find(book => book.slug === slug);
 
@@ -27,7 +28,7 @@ test("a book that lacks part of the standard is named, and never passes in silen
   assert.deepEqual(without({ author: "" }), ["מחבר"]);
   assert.deepEqual(without({ chapters: book.chapters.slice(1) }), ["חלקים שמכסים את כל העמודים"]);
   assert.deepEqual(without({ intake: { ...intake, shelf: ["nowhere", 1] } }), ["מקום על המדף"]);
-  assert.deepEqual(without({ intake: { ...intake, edition: { ...intake.edition, status: "open" } } }), ["מה לא ידוע על המהדורה"]);
+  assert.deepEqual(without({ intake: { ...intake, edition: { ...intake.edition, status: "open", open: "" } } }), ["מה לא ידוע על המהדורה"]);
   assert.deepEqual(without({ intake: { ...intake, printed: [{ from: 5, to: 44, first: 1 }, { from: 40, to: 48, first: 41 }] } }), ["מספור הדפוס"]);
 });
 
@@ -40,7 +41,7 @@ test("the shelf is read from the records, each book once, and a book without a s
 
 test("one rule for the door of a book, in the library, in the Hall and in the server's document", async () => {
   assert.equal(bookDoor("x", true), "/book/x"); assert.equal(bookDoor("x", false), "/books?shelf=x");
-  assert.ok(isBookEntrance("?walk=4&utm_source=a") && !isBookEntrance("?page=6") && !isBookEntrance("", "#ds01") && !isBookEntrance("?view=desk"));
+  assert.ok(isBookEntrance("?walk=4&utm_source=a") && !isBookEntrance("?page=6") && isBookEntrance("", "#contents") && !isBookEntrance("", "#ds01") && !isBookEntrance("?view=desk"));
   const hrefs = (await royalBookDocument2029("/books")).words.sections[0].items.map(item => item.href);
   assert.deepEqual(hrefs, BOOKS.map(book => bookDoor(book.slug, Boolean(BOOK_ACCEPTANCE[book.slug]?.open))));
   const library = read("src/pages/RoyalLibrary2029Page.jsx"), hall = read("src/components/heichal/royal20/Sources.jsx"), router = read("src/pages/RoyalBooks2029Page.jsx");
@@ -66,7 +67,9 @@ test("a place inside a book says the scan and the print apart, as they were read
   assert.deepEqual([5, 21, 41, 47, 61, 81, 89].map(page => print("sefer-raziel-hamalach", page)), ["ג", "יא", "כא", "כד", "לא", "מא", "מה"].map(x => `דף ${x.length > 1 ? `${x.slice(0, -1)}״${x.slice(-1)}` : `${x}׳`} ע״א`));
   // Four printed pages are not in this scan, so the numbering jumps twice.
   assert.deepEqual([9, 63, 64, 65, 66, 84].map(page => print("maamar-esther", page)), ["עמוד 1", "עמוד 55", "עמוד 58", "עמוד 59", "עמוד 62", "עמוד 80"]);
-  assert.equal(print("sefer-yetzirah", 203), null, "a numbering that was not looked at is not guessed");
+  // The numbering starts again at the title page of the commentary of the Gra.
+  assert.deepEqual([4, 5, 31, 152, 153, 203, 216, 217].map(page => print("sefer-yetzirah", page)), [null, "עמוד 1 במניין ראשון", "עמוד 27 במניין ראשון", "עמוד 148 במניין ראשון", "עמוד 1 במניין שני", "עמוד 51 במניין שני", "עמוד 64 במניין שני", null]);
+  assert.equal(printedPage({ intake: { printed: [] } }, 203), null, "a numbering that was not looked at is not guessed");
   assert.deepEqual(bookPlace("ahavat-torah", 40, 42), { slug: "ahavat-torah", source: "book:hebrewbooks:5635", title: "אהבת תורה", edition: of("ahavat-torah").intake.edition.line, page: 40, to: 42, locator: "p40-42", chapter: "letters", printed: "עמוד 35 בחלק א׳", label: "אהבת תורה, עמודים 40–42 בסריקה (עמוד 35 בחלק א׳ בדפוס)", href: "/book/ahavat-torah?page=40" });
   assert.equal(bookPlace("no-such-book", 1), null); assert.equal(bookPlace("sefer-habahir", 999).page, 48);
 });
@@ -79,6 +82,20 @@ test("nothing counts the books by hand, and the library leads with the book that
 
 test("the edition of a scan is the one the page texts were read from", () => {
   for (const book of BOOKS) { const file = `public${book.pageTextUrl}`; assert.ok(existsSync(new URL(file, root)), file); const text = JSON.parse(read(file)); assert.equal(text.pages.length, book.pdfPages, book.slug); assert.equal(text.source_identity, book.intake.identity, book.slug); }
+});
+
+test("the library that made a scan is named with a door to its record, by one component, and a scan without a record says so", () => {
+  for (const { slug, intake: { edition } } of BOOKS) {
+    if (edition.record) { assert.match(edition.record.url, /^https:\/\//, slug); assert.ok(edition.record.url.endsWith(edition.record.id), slug); }
+    else assert.ok(edition.typed || edition.open, `${slug}: a scan without a record is an open question`);
+  }
+  for (const file of ["src/pages/BookEntrancePage.jsx", "src/pages/BookPartPage.jsx", "src/pages/RoyalLibrary2029Page.jsx", "src/components/books2029/royal/RoyalSource2029.jsx"]) { assert.match(read(file), /<EditionLine edition=/, file); assert.doesNotMatch(read(file), /edition\.scan/, file); }
+});
+
+test("a year that the library only estimates is never said as the year of the print", () => {
+  const book = of("sefer-yetzirah"), { edition } = book.intake;
+  assert.match(edition.open, /הספרייה משערת: סביב 1884/);
+  assert.doesNotMatch(JSON.stringify([bookEntranceMetadata(book), bookPlace(book, 31), { ...book, intake: { ...book.intake, edition: { ...edition, open: "" } } }]), /1884/);
 });
 
 test("an address of a book that has no record is asked from the public sources, and never opens an empty entrance", () => {
@@ -102,4 +119,37 @@ test("a long name of a book breaks into lines, whatever order the style files ar
   const entrance = read("src/components/books2029/royal/bookEntrance.css");
   assert.match(entrance, /\.arb29 \.bke \.arb29-title\{white-space:normal/, "stronger than the one-line title of the rooms (.arb29 .arb29-title)");
   assert.equal(entrance.match(/\.arb29 \.bke \.arb29-title\{/g).length, 2);
+});
+
+test("the address of a part opens the part, not the entrance of the book, and carries no desk", () => {
+  const router = read("src/pages/RoyalBooks2029Page.jsx");
+  assert.match(router, /!part && isBookEntrance\(search, hash\) \? <Door \/> : <Reader \/>;\n  if \(part\) return page;/);
+});
+
+test("the link to the contents opens the entrance of the book at its contents, in both entrances", () => {
+  for (const file of ["src/pages/AhavatEntrance2029Page.jsx", "src/pages/BookEntrancePage.jsx"]) { assert.match(read(file), /^ {2}useContentsPlace\(\);$/m, file); assert.match(read(file), /id="contents"/, file); }
+  assert.match(read("src/pages/AhavatPart2029Page.jsx"), /AHAVAT_BOOK_PATH\}#contents/);
+  assert.match(read("src/components/books2029/royal/royalReading2029.css"), /^\.arr29-contents\[id\]\{scroll-margin-top:90px\}$/m);
+});
+
+test("a browser that refuses its storage still reads the book", () => {
+  const own = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, get() { throw new DOMException("off", "SecurityError"); } });
+  try {
+    assert.equal(readBookPlace("ahavat-torah"), null); assert.equal(readBookPage("sefer-yetzirah", 220), null);
+    assert.doesNotThrow(() => { keepBookPlace("ahavat-torah", "noach"); keepBookPage("sefer-yetzirah", 31); });
+  } finally { if (own) Object.defineProperty(globalThis, "localStorage", own); else delete globalThis.localStorage; }
+});
+
+test("the place of a reader is the passage they stood at, and a place that was kept before still opens", () => {
+  const bag = new Map(), store = { getItem: k => bag.get(k) ?? null, setItem: (k, v) => bag.set(k, v) };
+  keepBookPage("a-book", 85, store, "judgment", "s167"); assert.equal(readBookPage("a-book", 99, store), 85); assert.deepEqual(readBookSpot("a-book", store), { part: "judgment", at: "s167" });
+  keepBookPage("a-book", 61, store, "judgment"); assert.deepEqual(readBookSpot("a-book", store), { part: "judgment", at: "" });
+  // The reader of the pages keeps a page alone, and so did every visit before: no passage is made up for it.
+  keepBookPage("a-book", 30, store); assert.equal(readBookPage("a-book", 99, store), 30); assert.deepEqual(readBookSpot("a-book", store), { part: "", at: "" });
+  keepBookPlace("a-book", "bereshit", store); assert.deepEqual(splitPlace(readBookPlace("a-book", store)), { part: "bereshit", at: "" });
+  keepBookPlace("a-book", "bereshit", store, "p40-R2"); assert.deepEqual(splitPlace(readBookPlace("a-book", store)), { part: "bereshit", at: "p40-R2" });
+  for (const bad of [null, "", "two words", "a#b#c", "<b>"]) assert.deepEqual(splitPlace(bad), { part: "", at: "" });
+  assert.equal(placeAt([-900, -40, 120, 700]), 2); assert.equal(placeAt([260, 900]), -1); assert.equal(placeAt([]), -1);
+  assert.ok(stillThere(90)); assert.ok(!stillThere(700)); assert.ok(!stillThere(-300)); assert.ok(stillThere(600, { atEnd: true, screen: 780 })); assert.ok(!stillThere(900, { atEnd: true, screen: 780 }));
 });

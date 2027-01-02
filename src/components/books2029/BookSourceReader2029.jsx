@@ -8,6 +8,8 @@ import {
   clampBookPage,
 } from "../../data/bookReader2029.js";
 import { keepBookPage } from "../../lib/bookReadingPlace2029.js";
+import { normalizeSearch, searchablePages as readablePages } from "../../lib/bookSearch.js";
+import { fetchBookFile } from "../../lib/bookFile2029.js";
 import "./bookSourceReader2029.css";
 import WaitingLine from "../WaitingLine.jsx";
 
@@ -40,18 +42,9 @@ function sourcePagesForRow(row) {
   return pages;
 }
 
-function normalizeSearch(value) {
-  return String(value || "")
-    .normalize("NFKC")
-    .replace(/[\u0591-\u05c7]/g, "")
-    .replace(/\s+/g, " ")
-    .trim()
-    .toLocaleLowerCase("he");
-}
-
 async function fetchJsonAsset(url, signal, sourceIdentity) {
   if (!url) return null;
-  const response = await fetch(url, { credentials: "same-origin", signal });
+  const response = await fetchBookFile(url, { signal });
   if (!response.ok) throw new Error(`Book asset unavailable (${response.status})`);
   const data = await response.json();
   if (sourceIdentity && data?.source_identity !== sourceIdentity) throw new Error("book_text_source_mismatch");
@@ -117,9 +110,7 @@ export default function BookSourceReader2029({ manifest, researchRows = [], publ
   ), [deepReading.commentary]);
   const pageCommentary = commentaryByPage.get(page) || null;
   const normalizedQuery = normalizeSearch(deferredQuery);
-  const searchIndex = useMemo(() => (deepReading.pageText?.pages || [])
-    .filter(item => item.extraction_status === "machine_candidate")
-    .map(item => ({ ...item, normalizedText: normalizeSearch(item.text) })), [deepReading.pageText]);
+  const searchIndex = useMemo(() => readablePages(deepReading.pageText), [deepReading.pageText]);
   const searchResults = useMemo(() => {
     if (normalizedQuery.length < 2) return [];
     return searchIndex
@@ -170,6 +161,7 @@ export default function BookSourceReader2029({ manifest, researchRows = [], publ
           <div><dt>שם הספר</dt><dd>{manifest.title}</dd></div>
           <div><dt>מחבר / ייחוס</dt><dd>{manifest.author}</dd></div>
           <div><dt>שפת המקור</dt><dd>{manifest.language}</dd></div>
+          {manifest.edition ? <div><dt>המהדורה</dt><dd>{manifest.edition.line}. {manifest.edition.scan}.</dd></div> : null}
           <div><dt>היקף</dt><dd>{manifest.pdfPages} עמודי PDF · {manifest.chapters.length} חטיבות קריאה</dd></div>
           {deepReading.pageText ? <div><dt>חיפוש טקסט</dt><dd>{searchablePages}/{manifest.pdfPages} עמודים · שכבת איתור בלבד</dd></div> : null}
           {sourceOnlyPages.length ? <div><dt>עמודים ללא טקסט לחיפוש</dt><dd>{sourceOnlyPages.join(", ")} · נקראים ישירות מן ה־PDF</dd></div> : null}

@@ -1,0 +1,200 @@
+{
+  "version": 2,
+  "main": "39c91d743514427c975a6772cf63473196bac460",
+  "live": "389ae0ac51f70bb49895b346cd89a908d03b9d1a",
+  "rooms": {
+    "home": {
+      "path": "/",
+      "phone": {
+        "shot": "shots/home-phone.jpg",
+        "boxesWithoutRole": 6
+      },
+      "desk": {
+        "shot": "shots/home-desk.jpg",
+        "boxesWithoutRole": 9
+      }
+    },
+    "hall": {
+      "path": "/heichal",
+      "phone": {
+        "shot": "shots/hall-phone.jpg",
+        "boxesWithoutRole": 10
+      },
+      "desk": {
+        "shot": "shots/hall-desk.jpg",
+        "boxesWithoutRole": 11
+      }
+    },
+    "number": {
+      "path": "/number/358",
+      "phone": {
+        "shot": "shots/number-phone.jpg",
+        "boxesWithoutRole": 14
+      },
+      "desk": {
+        "shot": "shots/number-desk.jpg",
+        "boxesWithoutRole": 17
+      }
+    },
+    "cipher": {
+      "path": "/code",
+      "phone": {
+        "shot": "shots/cipher-phone.jpg",
+        "boxesWithoutRole": 17
+      },
+      "desk": {
+        "shot": "shots/cipher-desk.jpg",
+        "boxesWithoutRole": 19
+      }
+    }
+  },
+  "files": {
+    "rules": {
+      "SOD1820_DESIGN_CONTRACT_V2.md": "10501bb0abd80aaa9cc5e696360a4331e6171d086b9d6ad41f7a6e9dc6074892",
+      "docs/agent-workflows/royal-design.md": "0a2e846685f4078e417e67d67f6b5296075a255756fa8c160759f7186e1abeb6"
+    },
+    "shell": {
+      "src/components/experience2029/RoyalShellBar2029.jsx": "408efdf7a64f11db1f8692d1fa02915cad7c2b7235aa7a8eabc5ac1aff4146ae",
+      "src/components/experience2029/Sod2029Shell.jsx": "626fafe80258b01c63b9ad7f8994b63257a9994d9ed2c48bba721dab8ac7cf32",
+      "src/components/experience2029/SystemFrame2029.jsx": "264661a08c0e902510edb87f039fbde4c564387e2797bb53f2e4878af6cb7ef0",
+      "src/components/experience2029/discoveryTicker2029.css": "39bd725b39d4c94df1e832f5bb6152307b9f9eb144638bfd7ebefc012350d59d",
+      "src/components/experience2029/royal2029.css": "b460c3cacf212c0a44fd55ca42d93d109bd11fa12beb312e830e6ebb0cf344d2",
+      "src/components/experience2029/royalShell2029.css": "5af1bf3e149592c06342f67e0ff1238ec35b94b20606f2171221ab5ac13b810d",
+      "src/components/experience2029/sod2029.css": "7a9fbe0ea2f8f8379e63b3a6bb10a6cbe237f7e46bc404493b19e40d80818c9e",
+      "src/components/experience2029/systemFrame2029-command-island-polish.css": "777727823ede1667e89d44b9b1092d4442053ec0d7c77b73096976b2bbdf45bd",
+      "src/components/experience2029/systemFrame2029-human-gate.css": "d854253949a72d232a499f3d37cb13c6f9594403d9b411a9120313406dfcb4c5",
+      "src/components/experience2029/systemFrame2029-topbar-crown.css": "f374ba6ed2c46b62b58fe3539eba7882e21d86d41180d1770eafa5491ec0b6ae",
+      "src/components/experience2029/systemFrame2029-unified-bar.css": "bf842304927d45ee8c99d4cda8d5cb3bf53d28ee63ffe5f862108981d09454df",
+      "src/components/experience2029/systemFrame2029.css": "b37314e89736cd3adb8956b9db0c740d2cebdf4905ddcc8361a14cfea81435f7"
+    },
+    "components": {
+      "src/components/experience2029/RoyalIntro2029.jsx": "926c85a4573565937cb400011fa6aa7f01eff6bd7c7d65013108897f5fc69f2c",
+      "src/components/experience2029/RoyalMotion2029.jsx": "0f4acc1a7a446d4ae96449fc7f04ae9fdbe81cfed7aa6eb90f2bb1180715ef06",
+      "src/components/experience2029/RoyalRow2029.jsx": "ef5f6779f051f8fedf9ea95236bff37b05ecca464585ca887552a4ca93b55c37",
+      "src/components/experience2029/RoyalSheet2029.jsx": "3b3669d53b7fa5b090076c28a16ad7f35cfdb776a4bbdec80cf44fa36d138f11",
+      "src/components/experience2029/RoyalShellBar2029.jsx": "408efdf7a64f11db1f8692d1fa02915cad7c2b7235aa7a8eabc5ac1aff4146ae",
+      "src/components/experience2029/RoyalTile2029.jsx": "10f1a96fc1accbd8494cfaa520587cd988aaa7cc414e57be174ce6cb0f574f53",
+      "src/components/experience2029/RoyalTree337.jsx": "a1b562d9bd5a8e81f9be294198a541f4dfb16a6b2d47028df418734d78282cb7",
+      "src/components/experience2029/royal2029.css": "b460c3cacf212c0a44fd55ca42d93d109bd11fa12beb312e830e6ebb0cf344d2",
+      "src/components/experience2029/royalArt2029.css": "ae0b0bfde7706686e9e4621e1327583b0df3370b9a0c7acbc0c8a5fb8fd4ff63",
+      "src/components/experience2029/royalArt2029.js": "e7c8c8217c26dccc268e0fad87b32ce2a117d1e1cdc5ec0989401ed231d97dea",
+      "src/components/experience2029/royalBackdrop2029.css": "1cfabe52b448a2ee1cea542fd0921fd5acd0c92c3fdc8e84a3270c69f0d35245",
+      "src/components/experience2029/royalContinuity2029.css": "473e623183299ae19d869eba5c48ad30be509926219a95830c0a3f2f5af2a699",
+      "src/components/experience2029/royalFoundationRegistry2029.js": "7a493ca43262a398e461d3c26f524f6cc030328a869808d7368088a5efb0344e",
+      "src/components/experience2029/royalHere2029.css": "c0fa4b4b7e5662e04f4b7f72f43c55d116425ba72c6681647babf50878f9112e",
+      "src/components/experience2029/royalHome337.css": "5d765c49dc5593d5c41ccb432baa79a512fc1bb5a55aa3a7bda11d62e83326b6",
+      "src/components/experience2029/royalIntro2029.css": "77dba29b6482d99cac17ed34ef551bd5c928de3d83fe41cd0079738d330d3d21",
+      "src/components/experience2029/royalShell2029.css": "5af1bf3e149592c06342f67e0ff1238ec35b94b20606f2171221ab5ac13b810d",
+      "src/components/experience2029/royalShellPreview2029.js": "b3c8633f17dc1ff11dd65e6fbac72d7c932861e0ada618c207bc02c5de275475",
+      "src/components/experience2029/royalTiles2029.css": "b0148314ab2af0c820a3854d4c205edeccd6c79fa67c28a53e08a6778cdcd22d",
+      "src/components/experience2029/royalTree337.css": "c6078ba5f93bd143bcd4745b05c387ef27fc9c1e50d4149f8a8610291baa63d4",
+      "src/components/foundation2029/DiscoveryMoment2029.jsx": "e8b15cc7168429ba217581df95ee7b0f770eebc83e739182b9cbe7831d5f7497",
+      "src/components/foundation2029/LibraryPicture.jsx": "4ad49d34b846c3362f9ba5dd99442f96df1f3155354148acf24633a6ba424f1b",
+      "src/components/foundation2029/RoyalBehaviours2029.jsx": "5a46623e1bda24a32d6bcbc9f4eb5b846b80b71f05b4d680f83f9d8d55792ee6",
+      "src/components/foundation2029/RoyalCensus2029.jsx": "b54d3669f08b5f0a10c09f46d747284b515aabb5e1128144621463ceb57eab99",
+      "src/components/foundation2029/RoyalFoundationLibrary2029.jsx": "17b76cbee0f6f78c991483dc742083096d0d3bd193260239f59fdbb004326469",
+      "src/components/foundation2029/RoyalLanguage2029.jsx": "c30507098c5a139da672ed9b69712cd8846af65cb3a830ea4acb48d97f6809d3",
+      "src/components/foundation2029/RoyalMaterial2029.jsx": "583d681101a7902be65acf614176e8f7609fa87940cb831f3cc34dce7ead6afb",
+      "src/components/foundation2029/RoyalNight2029.jsx": "f225aa6365d43ebd808b3db2f8ed6e3b1cc16ac71dc51f6798ba8cc324d151ab",
+      "src/components/foundation2029/RoyalPieces2029.jsx": "971e3edbc8442e8d4ce8c5138c281a8a897c02dca9680924ac6319dc87c509f8",
+      "src/components/foundation2029/RoyalRemnants2029.jsx": "1f40f5dce57fdb658d2784028189d45901b7fd5ff8e4a3263b4480a9ae5892f3",
+      "src/components/foundation2029/RoyalStates2029.jsx": "c6f9593236028985b2c1c4fe9f3c5a6872fe0a916b21be771f8b0c1fb35d07f0",
+      "src/components/foundation2029/RoyalStory2029.jsx": "12ec251009341768c75589bf9f6e78cfd085093efb0e33b2772c0f5179ca2c48",
+      "src/components/foundation2029/RoyalStoryRoom2029.jsx": "8ae6d37b74b8303212c8d587d4e6449c0c2033361fef63254dba5287b914effe",
+      "src/components/foundation2029/essenceMessages2029.js": "3c78ccefe8cf903bff9b6f694447fa06c69436f5aae5e05d05565cca6b917590",
+      "src/components/foundation2029/libraryChoice2029.js": "08ef95a571a9793485357a4ac094be6e766f26158d393799969cbefec686392d",
+      "src/components/foundation2029/nightProposal2029.js": "f5bcbb33c5541a1b4b51d7d4557a875236834ecfd8cc26a42ac691fe13919536",
+      "src/components/foundation2029/previewEntry.jsx": "6770c497790dc88a35c1e1fe454954d815cbe5815d1ebadad3f804122b837821",
+      "src/components/foundation2029/readingExamples2029.js": "53bb7741d264114989dd52cb29f975153db364c179b3755dfbaa243b69b03a80",
+      "src/components/foundation2029/readingOrder2029.js": "e5b1dfbf009cc82cdb92c9e9a527db745eabf8aa5a40dd5270d24c16535fe07c",
+      "src/components/foundation2029/royalBehaviourLogic2029.js": "39d9cf4584888fe2ae8bf19973bd7a9b23a27ac0bf3d9e5a6515466d4438c452",
+      "src/components/foundation2029/royalBehaviours2029.css": "56e538fe94f5f4eb7242a973066636ef016011e878098bc36be0bbb1028d96da",
+      "src/components/foundation2029/royalCensus2029.css": "15f7533c2c0c5c3d89fc77b96a91864589ee2928e219577bac7d8d93d8dc487b",
+      "src/components/foundation2029/royalFoundationLibrary2029.css": "471e0152b95e2ce46cbd4cbc923225554671206ea971d44a133befd4e2903ad9",
+      "src/components/foundation2029/royalLanguage2029.css": "a0d374aa74f8c25d4457ed4e3a40c997797a9ca38002884af90820a0de411668",
+      "src/components/foundation2029/royalLanguageArt2029.js": "3fbdb05ca7d9b29b829f86494968a38d20bdfe1abdfcbbd00376a6de6201f462",
+      "src/components/foundation2029/royalLanguageKit2029.js": "06c08a5e16f8db46d36826dc525a42b9c329493125a85b474d104bddad4fef0f",
+      "src/components/foundation2029/royalMaterial2029.css": "c817405d452b022cf9ce74c09b925f969babb942b6491678af56080c60bd2b82",
+      "src/components/foundation2029/royalStates2029.css": "36281c7e7d21bcccf6cc23064b738c96e3642d26395871ee0e5942f9dc6c9f01",
+      "src/components/foundation2029/royalStory2029.css": "58a95fccf8a0327f0b6598f1eab70a8231c149a62427e40a7ab5094ddd6821df",
+      "src/components/foundation2029/stateChoices2029.js": "2872026d87d7018c9aa3265d302d89e50e349ea452fba2c1e723991f25df6ae5",
+      "src/components/royalRoom2029/RoyalRoom2029.jsx": "56b1739fc1fcecf4c395ddb9d83380199bbcd7279e460bfae3e808c0c9d0f640",
+      "src/components/royalRoom2029/gateTitle2029.js": "cd13bf8e72be59801929c7881e033c7d5b6fb2f84f022c1f32de84af72614357",
+      "src/components/royalRoom2029/royalRoom2029.css": "af1bee4b110a72696ff2448068366739c1a4230e90bac7d05e9a45a1e0f6eb8c",
+      "src/lib/paletteTokens2029.js": "a187675163ba7e9f047adced30f888b22f096ea07774639105d23f08bc40c275",
+      "src/lib/royalArtKit2029.js": "6b4f63cf405513cd1572c0f64233c8bf2c74fa20f21c47dbc85fb9ece309bc34",
+      "src/lib/royalArtRooms2029.js": "ee62f5d14bedba962219c6413fdfc287dd79f4a47c9e617f8d91542c0bdc3cf5",
+      "src/lib/royalBookDocument2029.js": "99c381a513cbdd449d714513f29ac889e44fc3df3fa105e9d30a3b0621c65355",
+      "src/lib/royalRoom2029.js": "c8c4d92ff7c11d703f9d5f8ec6f0be9fbc452e1ac222dd4bb572a01257937217"
+    },
+    "art": {
+      "public/brand/2029/app-icon-3f8a2a2fdc0a.png": "3f8a2a2fdc0a5a141d10b63bc633eefbd9ba2bfe7dbf7521f3984c21830dcd18",
+      "public/brand/2029/apple-touch-icon-180-3f8a2a2fdc0a.png": "2a05438350ca70ab4237fe447d36d3361db5729f19cd78e90b20a7374a5ab217",
+      "public/brand/2029/canonical-lockup-128.webp": "ed39371442eabf76da44f7b2642e4c740b75f856453faade5abdee33dc06e07d",
+      "public/brand/2029/canonical-lockup-384.webp": "cc78f64909cced3aeb6e7747c06d415ec494db2e31e95eda887753ee1f1ac96e",
+      "public/brand/2029/icon-48-3f8a2a2fdc0a.png": "82c1f686658adc490178d7253d8f8c2dd1222b7b4ce3bb7703d47d8fbbe264e4",
+      "public/brand/2029/site-news-matrix.webp": "4c7dbd0613d21244acb39a6aef6d9a83a7a0179794f1bbf56bba258f172538f6",
+      "public/brand/2029/site-news-tree.webp": "8322e3215ed494574f3274980f9eaa002a2649c1e90b8d9955d7e047d5dbebf8",
+      "public/brand/2029/source-logos/els.webp": "e86aee0854b700a270fb234fbc121169b7e19c05e57975452edae2f14feecc73",
+      "public/brand/2029/source-logos/or-geula.webp": "27d67a548567170bfebafcf1caab710be937085608b8ada7d3eb4097da030864",
+      "public/brand/2029/source-logos/site.webp": "1c605f27e51d40f963035f0bd58463f6f67c41553a2e29d24249c0d3407a5ded",
+      "public/fonts/NotoSansHebrew-Bold.ttf": "d3b01343f71e8a93fffb84c345a1aecbaf4694b98d0eaace916cb9eac9e6dcd3",
+      "public/fonts/NotoSansHebrew-Bold.woff2": "5f92596f11d151804cf1bb098f65e89fc6042838946e880736e2fdeea4acd2b1",
+      "public/fonts/NotoSansHebrew-Regular.ttf": "436900d5ad77d33e4234247f3076eaecd25b92b9bea0519514f684140e3566a7",
+      "public/fonts/NotoSansHebrew-Regular.woff2": "25e4efe1a7bde9deb60778d4485c199daa4cdd5ec30e7c4d7bc1bfc83a84c887",
+      "public/fonts/Rubik-Hebrew-Common.woff2": "d3b09370d7f4b1761528a8bbd3b47e5ff829fd012da2f2cbdd38dbc99220c7a8",
+      "public/fonts/Rubik-Hebrew.woff2": "197b6dbe5c6bec7276c59b02d70a16ee6acd44322fc2f8d0226c07f8d57976c2",
+      "public/fonts/Rubik-Latin.woff2": "691cd1d9b4c0cdf31a1dcf04259c86f92c85e69f6622abab7964d81e36890691",
+      "public/royal337/Rubik-Hebrew.woff2": "197b6dbe5c6bec7276c59b02d70a16ee6acd44322fc2f8d0226c07f8d57976c2",
+      "public/royal337/Rubik-Latin.woff2": "691cd1d9b4c0cdf31a1dcf04259c86f92c85e69f6622abab7964d81e36890691",
+      "public/royal337/art/divider-amethyst.webp": "4e29321b6f25bffbe0a70905b9a824233c64259693ba2212bf1aa1969e7d1f31",
+      "public/royal337/art/divider-azure.webp": "ce477799d0fd4ba525bdd8ffeeecae0746c35dc287287357bca6c729b6ce28ea",
+      "public/royal337/art/divider-ruby.webp": "2da3e5e854e25a26d04328e173e24e1c0bf1c67218aa6f755a5653421981984f",
+      "public/royal337/art/essence/active-384.webp": "c5133b6028e9e6bfd80afefee84e29ce33e95b7299a3657789a0e61caf2d6d1b",
+      "public/royal337/art/essence/face-glass-720.webp": "4bf13724cd1eec620f8756e361c1bda632fac8a3ade4856c70b24b63caf49ff1",
+      "public/royal337/art/essence/face-primary-720.webp": "3e38a4b3200c4e8fd5d58a2fe38f2e21c6843b0094e94a276ce9679a4e744b45",
+      "public/royal337/art/essence/face-sheet-720.webp": "064a8d2ab6665a0f3d36c25f9fc1e5ac68cbdda9ba79f659ecc89b3794087cf7",
+      "public/royal337/art/essence/ring-amethyst-144.webp": "e53d04713a740be6a9c20fd3b5a3eaeaeca4382912eaee9a62b7da4a3273c5d6",
+      "public/royal337/art/essence/ring-amethyst-384.webp": "aa58dfda5a45aec705184b068e5406ff153c43ee1ad55df7ea95fffdc1782afb",
+      "public/royal337/art/essence/ring-azure-144.webp": "1abd6064374fb06c28327bfcc39902b730a93a43a903cffc7168496dac5bf49b",
+      "public/royal337/art/essence/ring-azure-384.webp": "9f866feaf208ee1445ccee54dc0d1b386fd6c3e75a816eb91608f04416315425",
+      "public/royal337/art/essence/ring-ruby-144.webp": "455d245276a1b39a459994b0813670a2ccd0e9a8a42b641afd6d3a352bfc739a",
+      "public/royal337/art/essence/ring-ruby-384.webp": "46811d305e0c7bca60708f340948bac2155db3a4923a43bcbdb47e7b55e3e31a",
+      "public/royal337/art/essence/ring-steel-144.webp": "0e154c7ee27597353866b16cfb6820a1f975f19f7f86c00790177b714f8f1ef6",
+      "public/royal337/art/essence/ring-steel-384.webp": "239d2fa24032a5d3f9804a5a8621b3aea6e43228c011d6364f75130334d3bcc6",
+      "public/royal337/art/essence/ring-teal-144.webp": "8e27402c86fb330cced748adaf1ce61d667bdddc0f8351f0ddd58733b8deb175",
+      "public/royal337/art/essence/ring-teal-384.webp": "c97ee6d86f6f6264fbd219bba3ea382cf0dbdcf466364b34d61cfc58c3a6dace",
+      "public/royal337/art/essence/rule-amethyst-700.webp": "59949a70fca8244ea152dc657629ad0af0a07ed2a1aeb6a68896b45c89f38473",
+      "public/royal337/art/essence/rule-azure-700.webp": "e076e564fe82720527a892db06426dff2b499176e07beca0f9babff88465044f",
+      "public/royal337/art/essence/rule-ruby-700.webp": "3ff46db9a24e84b94e133fee525f4c04af77ee752795aaee84249e4022b0d4e8",
+      "public/royal337/art/laurel-384.webp": "eda1607257adba488cfef3b93bc911974c5e1d659db876964e67c333440c3623",
+      "public/royal337/art/ring-amethyst-144.webp": "4c610a7d1e92bbdc8e996e2624781e0b068c256063b22df43fe67f3f0b081ed7",
+      "public/royal337/art/ring-amethyst-384.webp": "de4b46929d64d77d6a58d33b616c72c818df5beff45ba2a77b53cceb4323be26",
+      "public/royal337/art/ring-azure-144.webp": "c4914921564c411021a2630008a1048f12e41e1332e27f9beb5cba334f3b23ab",
+      "public/royal337/art/ring-azure-384.webp": "1dac054889c78a16c7190cb36838a1083c01968bb44b9bbcccaddbcebb02a4b0",
+      "public/royal337/art/ring-ruby-144.webp": "386ca647c0759bd81f599fc5dd2e34e26b5db1a1b57e3c8726955e32a9e20c07",
+      "public/royal337/art/ring-ruby-384.webp": "6c218ebbc887ceecaaa13a33cd68a9ab7dfdc38612e314ab0ea471ed166313cd",
+      "public/royal337/art/ring-steel-144.webp": "de564f925486ae2ed0989224041aceeb87b83afdeb8a3d1acf7e889848373074",
+      "public/royal337/art/ring-steel-384.webp": "4c3253ed0c7ce14d955064ff5f33cb0c6d7ae4df2db5c222b48fa923c951bde9",
+      "public/royal337/art/ring-teal-144.webp": "1cae3fb368ee69c91228710fa7bd03fb21ebe7db6be59e25e2c346ae9af6bd60",
+      "public/royal337/art/ring-teal-384.webp": "43d7c39057a2a7ba95f4eb71f9c23cd9643bd25a14d9d1621d7655c87a109e30",
+      "public/royal337/atlas-tall.webp": "194567ec0084a7b025b7b16458928e5c7f123b18418acca04685f31e1e024842",
+      "public/royal337/atlas.webp": "6b208a1ed5fb5ba6f3de169357f2523dca00d1fbd828277390be08dc6b5ca6f4",
+      "public/royal337/filigree.svg": "bdaa66597f3ab7c76d998e191ed3da258c68e389bb45ec22930cb9bf0ea6756e",
+      "public/royal337/hall-tall.webp": "b0cc41cd7abd21691043ad74ff0ab708d0b5b3807def2f85a3428d95a138d19e",
+      "public/royal337/hall.webp": "cfe03fe1c95f4ca3e825fe5ead3fffc9e79a532b8268db8960ddc43d85be9371",
+      "public/royal337/horizon-community-tall.webp": "9c67aaa004b2a0ab0d68d2f66752d652ed2b711a27038241e8db97ea19fc4806",
+      "public/royal337/horizon-community.webp": "a9542133bf6f8224035597109a0ef0c7141d05e30f259c22437baeb83fbcb33d",
+      "public/royal337/lens.webp": "7a52f6d5e63e7e06adfe30661ec37cff148fc0ceb426e504d09cbd24400553bd",
+      "public/royal337/palace-community-tall.webp": "431788836cd0e44c3ab3fd05fb68cfacf8023709f5b60f073a99e44fa33e9e7c",
+      "public/royal337/palace-community.webp": "18bcb314e4681a478a9bdd8089911fb1203ce15ce209e6661b744fa5972e6020",
+      "public/royal337/palace-tall.webp": "b1ae61a826349c7ac2363271f92b74ee268b1fc5ec4fa1149e0d66a2d2c3dd29",
+      "public/royal337/palace.webp": "ef09dc247eb9e23a7ca849f9323e66c6109511b49a86eaeba5d784ec3b18775e",
+      "public/royal337/portal.webp": "da994b8ebff952619730c43a624090cd970026adc9370d29a08d55e6319ef032",
+      "public/royal337/soul-tall.webp": "d37f29f37f7d4e27c934b83c9d191f9d43bc59783510fa4418ec5ac7185cc920",
+      "public/royal337/soul.webp": "797c3dfe440660f6fa2db3813a0b55c4d95546464d5cfe3cfe31c4975b4a4db5",
+      "public/royal337/space-community-tall.webp": "e43250f3068d571d8f4682d30b8ace38ef39789372b9fc7f26053a73cecf2bea",
+      "public/royal337/space-community.webp": "427577b8c3473511fd396bda363b0cf1187914c63fca7a06443199fe737e2639"
+    }
+  }
+}

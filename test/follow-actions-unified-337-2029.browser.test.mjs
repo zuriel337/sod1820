@@ -35,7 +35,7 @@ function fixture() {
     share: `export const openBarShare=()=>true;`,
     save: `export const usePersonalSave2029=()=>({phase:'idle',labelState:'idle',notice:'',busy:false,saved:false,save(){},reclaim:0,fix:false});`,
     target: `export const postActionTarget2029=()=>({ref:'posts:1',url:'https://example.test/post/1',title:'פוסט לדוגמה',entity:{type:'post',id:'1'}});export const postActionUnits2029=()=>[];`,
-    sync: `export const entityIdentity=e=>JSON.stringify(e);`,
+    sync: `export const entityIdentity=e=>JSON.stringify(e),entityRef=e=>String(e?.ref??e?.id??'');`,
     entry: `
       import React,{useSyncExternalStore} from 'react';import {createRoot} from 'react-dom/client';
       import {resolve2029Palette} from '/src/lib/palette2029.js';
