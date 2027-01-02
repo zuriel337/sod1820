@@ -1,5 +1,6 @@
 // Two books that open and close apart, in the BUILT public product against a local fixture: the shelf, the entrance, the reader at a part, the search of
 // the site, and a book that is closed while a reader stands inside it. The four states are the rows of site_flags, as the product reads them.
+//   ONLY=housed     only the lock of all the books, with the Home
 //   node test/book-opening-337.browser.mjs          BOOK_FILES=<folder with <slug>.pdf> also opens a page of each open book
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -42,7 +43,7 @@ async function visit(browserType, state, { width, admin = false, member = false,
   const files = [], asked = [], site = await startFixture({ staticAsset, api: async request => { const answer = await bookFile(request, admin ? "admin" : "user"); if (answer) files.push(`${answer.status} ${request.url.searchParams.get("name")}`); return answer; }, supabase: ({ url, method }) => {
     const field = name => url.searchParams.get(name), file = pdf(url.pathname);
     if (file) { asked.push(`${method} ${url.pathname}`); return { type: "application/pdf", body: file }; }
-    if (url.pathname === "/rest/v1/site_flags") return { body: [{ key: "lock_books", enabled: false, mode: "all" }, ...SLUGS.map(slug => ({ key: bookFlag(slug), enabled: !state.open.includes(slug), mode: "all" }))].filter(item => (field("key") || item.key).includes(item.key)) };
+    if (url.pathname === "/rest/v1/site_flags") return { body: [{ key: "lock_books", enabled: Boolean(state.house), mode: "all" }, ...SLUGS.map(slug => ({ key: bookFlag(slug), enabled: !state.open.includes(slug), mode: "all" }))].filter(item => (field("key") || item.key).includes(item.key)) };
     if (url.pathname === "/rest/v1/nodes" && /book/.test(field("type") || "")) return { body: [...BOOKS, getBookReaderManifest(WAITING)].map(row).filter(item => !field("metadata->>slug") || field("metadata->>slug") === `eq.${item.book_slug}`) };
     if (admin && url.pathname === "/rest/v1/users") return { body: [{ id: user.id, role: "admin", display_name: "מנהל", username: "admin" }] };
     if (member && url.pathname === "/rest/v1/users") return { body: [{ id: user.id, role: "user", display_name: "קורא", username: "reader" }] };
@@ -139,5 +140,24 @@ async function closedFiles(width) {
   }
   console.log(`ok closed-files ${width}`);
 }
+/** The Home and the places that speak of a book there (ZURIEL 2.1.2027): its news, its row, its line in the running bar. They follow the lock of the Books and the
+ *  lock of the book itself, also while the Home stands open, and the closed Books close the address, the map and the search. */
+async function housed(width) {
+  const state = { open: [...SLUGS] }, { site, page, errors, end } = await visit(chromium, state, { width }), slug = SLUGS[0], say = why => `the lock of the Books, ${width}: ${why}`;
+  const seen = async () => ({ news: await page.locator(`[data-home-update-item="book:${slug}"]`).count(), row: await page.locator("#ahavat-torah").count(), bar: Math.sign(await page.locator(".r16-promo").count()) });
+  const turn = next => { Object.assign(state, next); return page.evaluate(() => { const now = Date.now; Date.now = () => now() + 120000; document.dispatchEvent(new Event("visibilitychange")); }); };
+  const all = n => JSON.stringify({ news: n, row: n, bar: n }), home = async wanted => until(async () => JSON.stringify(await seen()), all(wanted), say(`the Home says ${wanted ? "the book" : "nothing of the book"}`));
+  try {
+    await page.clock.install({ time: new Date("2026-12-28T10:00:00Z") });   // in the week of its opening the book is in the news by itself; later it waits in the open list
+    await page.goto(`${site.origin}/`); await home(1); await shot(page, `home-open-${width}`);
+    for (const shut of [{ house: true }, { open: [SLUGS[1]] }]) { await turn(shut); await home(0); await shot(page, `home-${shut.house ? "house" : "book"}-${width}`); await turn({ house: false, open: [...SLUGS] }); await home(1); }
+    state.house = true;
+    for (const path of ["/books", `/book/${slug}`, `/book/${SLUGS[1]}`, `/book/${slug}?page=12`]) { await page.goto(`${site.origin}${path}`); await until(() => page.locator(".arh29-door, .arb29-actions, [data-book-pdf-frame], #ahavat29-source").count(), 0, say(path)); }
+    await page.goto(`${site.origin}/map`); await page.locator("h1").first().waitFor(); await page.waitForTimeout(1500); for (const one of SLUGS) assert.equal(await page.locator(`main a[href^="/book/${one}"]`).count(), 0, say(`${one} on the map`));
+    if (width < 800) { await frameAction(page, "more.open").click(); await frameAction(page, "more.search").click(); } else await frameAction(page, "search.open").click();
+    for (const book of BOOKS) { await siteAction(page, "search.query").fill(book.title); await page.waitForTimeout(2500); assert.equal(await page.locator(`a[href="/book/${book.slug}"]`).count(), 0, say(`${book.slug} in the search`)); }
+    assert.deepEqual(errors, []); console.log(`ok housed ${width}`);
+  } finally { await end(); }
+}
 const STATES = [["both", SLUGS], ["ahavat", [SLUGS[0]]], ["daat", [SLUGS[1]]], ["none", []]];
-for (const width of [390, 1440]) { await Promise.all(STATES.slice(0, 2).map(([name, open]) => walk(name, open, width))); await Promise.all([...STATES.slice(2).map(([name, open]) => walk(name, open, width)), closing(width)]); await Promise.all([managing(width), walk("no-approval", [SLUGS[0]], width, { flagged: SLUGS, approved: false }), closedFiles(width)]); }
+for (const width of [390, 1440]) { if (process.env.ONLY === "housed") { await housed(width); continue; } await Promise.all(STATES.slice(0, 2).map(([name, open]) => walk(name, open, width))); await Promise.all([...STATES.slice(2).map(([name, open]) => walk(name, open, width)), closing(width)]); await housed(width); await Promise.all([managing(width), walk("no-approval", [SLUGS[0]], width, { flagged: SLUGS, approved: false }), closedFiles(width)]); }

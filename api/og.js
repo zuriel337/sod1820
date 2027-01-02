@@ -16,8 +16,7 @@ import { normalizeCommunityThreadFocus } from "../src/lib/community/communityThr
 import { numberIndexable2029 } from "../src/lib/admittedNumbers2029.js";
 import { PUBLIC_HOME_SEO, SITE_BRAND, SITE_NAME, composeSeoTitle } from "../src/lib/seo.js";
 import { BOOK_WAITS, royalBookDocument2029 } from "../src/lib/royalBookDocument2029.js";
-import { bookFlagQuery, bookIsOpen2029 } from "../src/lib/bookOpen2029.js";
-import { bookFlag } from "../src/data/bookRegistrations2029.js";
+import { BOOK_FLAGS_QUERY, bookIsOpen2029 } from "../src/lib/bookOpen2029.js";
 import { decodePublicEntities } from "../src/lib/presentation/contentTitle.js";
 import { COMMUNITY_CHAT_SEO_DESCRIPTION, COMMUNITY_CHAT_SEO_TITLE } from "../src/lib/research/communityChatSeo2029.js";
 import { COMMUNITY_CALCULATOR_SEO } from "../src/lib/research/communityCalculatorSeo2029.js";
@@ -740,7 +739,7 @@ export default async function handler(req, res) {
       // The book is withdrawn or closed at its existing owners (its node, its flag). A source that did not answer never hides a page that needs no source,
       // and a flag that did not answer leaves the registered state. A closed book is named and nothing more is said of it.
       if (royalBook.slug) {
-        const { slug } = royalBook, flags = readLibraryRows(bookFlagQuery(bookFlag(slug))).catch(() => []), readFlags = () => flags;
+        const { slug } = royalBook, flags = readLibraryRows(BOOK_FLAGS_QUERY).catch(() => []), readFlags = () => flags;
         const [item, open] = await Promise.all([fetchPublicLibraryItem2029('books', slug, { readRows: readLibraryRows, readFlags, checkBookSource: async () => true }).catch(() => undefined), bookIsOpen2029(slug, readFlags)]);
         if (item === null) documentStatus = 404;
         if (item === null || !open) { robots = 'noindex, follow'; desc = BOOK_WAITS; royalBook = { ...royalBook, ld: null }; }
