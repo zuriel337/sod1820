@@ -138,8 +138,12 @@ export function resolveRazielDeterministicGuidance(message) {
 const POINTER_WORDS = new Set([
   "זה", "זאת", "זו", "אותו", "אותה", "אותם", "אותן", "שלו", "שלה", "שלהם", "שלהן", "עליו", "עליה",
   "עליהם", "עליהן", "בו", "בהם", "בהן", "ממנו", "ממנה", "אליו", "אליה", "אליהם", "איתו", "איתה",
-  "איתם", "לזה", "בזה", "מזה", "כזה", "כאן", "פה",
+  "איתם", "לזה", "בזה", "מזה", "כזה", "כאן", "פה", "כמוהו", "כמוה", "אצלו", "ביניהם", "ביניהן",
+  "שניהם", "שתיהן", "שנינו",
 ]);
+const PLURAL_POINTER = /(?:^|\s)ו?ש?(?:ביניהם|ביניהן|שניהם|שתיהן|שנינו)(?:\s|$)/u;
+// A third-person pronoun as the sentence subject ("מתי הוא נחרב?"), and "to him / to her".
+const SUBJECT_PRONOUN = /^[וש]?(?:הוא|היא)$/u;
 const POINTING_ADJECTIVE = /^(?:הזה|הזאת|הזו|האלה|האלו|ההוא|ההיא)$/u;
 const POINTABLE_NOUN = /^ה(?:מספר|דף|עמוד|פוסט|מאמר|פסוק|פרק|ביטוי|מילה|שם|נושא|ממצא|חיבור|קשר|מופע|צופן)$/u;
 
@@ -175,9 +179,14 @@ function pointsBack(tokens) {
     if (token === "זה" || token === "זאת" || token === "זו") {
       // After "מה / כמה / מי" it is the copula ("מה זה X", "כמה זה X"), unless what follows is said about it.
       const previous = bare(tokens[index - 1] || "");
-      if (!/^(?:מה|כמה|מי)$/u.test(previous)) return true;
+      // Between two content words it is the copula ("תיקון הכללי זה אותו עניין").
+      if (index === 0 || index === tokens.length - 1) return !/^(?:מה|כמה|מי)$/u.test(previous);
+      if (/^(?:את|על|לגבי|עם|של|איך|למה|מדוע|האם)$/u.test(previous)) return true;
+      if (!/^(?:מה|כמה|מי)$/u.test(previous)) return FUNCTION_WORDS.has(previous);
       return /^(?:קשור|קשורה|אומר|אומרת|מראה|מלמד|משנה)$/u.test(tokens[index + 1] || "");
     }
+    // "אותו עניין", "אותו מספר" mean "the same", not "it".
+    if (/^(?:אותו|אותה)$/u.test(token) && /^(?:עניין|דבר|מספר|שם|ערך|פסוק)$/u.test(tokens[index + 1] || "")) return false;
     return POINTER_WORDS.has(token);
   });
 }
@@ -187,34 +196,74 @@ const subjectOf = (label) => (/^\d{1,6}$/u.test(label) && Number(label) >= 1
   : Object.freeze({ type: "phrase", label }));
 
 const TOPIC_SLOTS = [
-  /^(?:מה|מהו|מהי)\s+(?:זה|זאת|הוא|היא)\s+(.+)$/u,
+  /^(?:מה\s+(?:זה|זאת)|מהו|מהי)\s+(.+)$/u,
   /^(?:מה\s+)?(?:ה?משמעות|ה?פירוש|ה?סוד)\s+(?:של\s+)?(.+)$/u,
   /^מה\s+(?:ה?משמעות|ה?פירוש|ה?סוד)\s+(?:של\s+)?(.+)$/u,
   /^(?:ספר|ספרי|תספר|תספרי)(?:\s+לי)?(?:\s+עוד)?\s+על\s+(.+)$/u,
   /^מי\s+(?:(?:זה|זו|היה|הייתה|הוא|היא)\s+)?(.+)$/u,
-  /^מה\s+(?:ידוע(?:\s+לך)?|יש(?:\s+לך)?(?:\s+באתר)?|אתה\s+יודע|את\s+יודעת)\s+(?:על|לגבי)\s+(.+)$/u,
   /^(?:תסביר|הסבר|תסבירי|הסבירי)(?:\s+לי)?(?:\s+(?:את|על))?\s+(.+)$/u,
-  /^כמה\s+(?:זה|שווה)\s+(.+?)(?:\s+בגימטרי[הא])?$/u,
+  /^כמה\s+(?:זה|שווה)\s+(.+)$/u,
+  // Structure rather than phrasing: the words after "על / לגבי / עם / של / את" at the end of a clause.
+  /(?:^|\s)ו?(?:על|לגבי|עם|של)\s+(\S+(?:\s\S+){0,2})$/u,
+  /(?:^|\s)את\s+(\S+(?:\s\S+){0,2})$/u,
 ];
+// Words that stand for "the thing" and do not name it.
+const GENERIC_NOUN = /^ו?ה?(?:מספר|שם|מילה|ביטוי|פסוק|פרק|דף|עמוד|פוסט|מאמר|נושא|אות|תשובה|שאלה|כתב|שיטה|בעלי|אשתי|בני|בתי)$/u;
+const SPEAKER_WORD = /^(?:שלי|שלך|שלנו|שלכם|אצלי|אצלכם|לי|לנו)$/u;
+const METHOD_LENS = /^ב?(?:שיטת|מסתתר|קדמי|משולש|גדול|קטן|סידורי|מילוי)(?:\s|$)/u;
+// About the screen or about keeping something, not about a subject.
+const INTERFACE_TURN = /(?:^|\s)(?:לשמור|שומר|שומרת|שמור|לשתף|להדפיס|להעתיק|הכתב|להגדיל)(?:\s|$)/u;
+// The person leaves the subject.
+const LEAVE_TURN = /^ו?(?:עזוב|עזבי|תעזוב|תעזבי|נעזוב|עזבו|נעבור|בוא נעבור)(?:\s|$)/u;
+const NUMBER_UNIT = /^(?:שנה|שנים|ימים|יום|שעות|דקות|פעמים|אחוז|אחוזים|שקל|שקלים|אגורות|₪|%)/u;
+const QUESTION_WORD = /^ו?(?:מה|כמה|למה|מדוע|איך|כיצד|האם|מי|איפה|היכן|מתי|אם)$/u;
+// Where the name ends and what is said about it begins.
+const NAME_END = /\s+(?:בגימטרי[הא]|בתורה|בתנ.?ך|בתנך|מבחינת|בשיטת|בכל|אצלכם|באתר|וכו)(?:\s.*)?$/u;
+
+function topicLabel(value) {
+  const label = clean(String(value || "").replace(NAME_END, "").replace(/^ו?(?:המספר|מספר)\s+(?=\d)/u, ""), 80);
+  if (!label || razielNamesNothing(label)) return null;
+  const words = label.split(" ");
+  if (words.length > 5 || QUESTION_WORD.test(words[0]) || (words.length === 1 && GENERIC_NOUN.test(words[0]))) return null;
+  if (words.some((word) => POINTER_WORDS.has(word) || POINTING_ADJECTIVE.test(word) || SPEAKER_WORD.test(word))) return null;
+  if (METHOD_LENS.test(label) || GENERIC_NOUN.test(words[0]) && words.length <= 2 && SPEAKER_WORD.test(words[1] || "")) return null;
+  return label;
+}
 
 // The subjects a person explicitly named in one whole turn. Used only to remember what the
 // conversation is about; it never calculates and never claims that a subject is known to the site.
 export function razielTopicSubjects(text) {
   const q = grammarText(text).replace(/\s+·\s+.*$/u, "");
-  if (!q || q.length > 140) return Object.freeze([]);
+  if (!q || q.length > 200) return Object.freeze([]);
   const request = resolveRazielCanonicalRequest(q);
   if (request.status === "resolved" && request.subjects.length) {
-    return Object.freeze(request.subjects.map((subject) => subjectOf(String(subject.value ?? subject.label))));
-  }
-  if (/^\d{1,6}$/u.test(q)) return Object.freeze([subjectOf(q)]);
-  for (const slot of TOPIC_SLOTS) {
-    // A second clause ("…ומה הקשר לנחש") is not part of the name; its own object is a second subject.
-    const [head, ...clauses] = clean(slot.exec(q)?.[1], 140).split(/\s+ו(?=(?:מה|למה|איך|האם)\s)/u);
-    const linked = /(?:^|\s)(?:ה?קשר|ה?יחס)\s+(?:ל|עם\s+)(\S+(?:\s\S+)?)$/u.exec(clauses.join(" ו"))?.[1];
-    const labels = [head, linked].map((label) => clean(label, 80))
-      .filter((label) => label && label.split(" ").length <= 6 && !razielNamesNothing(label));
+    const labels = request.subjects.map((subject) => topicLabel(subject.value ?? subject.label)).filter(Boolean);
     if (labels.length) return Object.freeze(labels.map(subjectOf));
   }
+  if (/^\d{1,6}$/u.test(q)) return Object.freeze([subjectOf(q)]);
+  const clauses = String(text || "").split(/[?!.,;:؟]+\s*/u).map((clause) => grammarText(clause)).filter(Boolean);
+  // The latest clause that names something wins: "…, מה זה תיקון?".
+  for (let index = clauses.length - 1; index >= 0; index -= 1) {
+    const clause = clauses[index].replace(/^(?:אז|טוב|אוקיי+|אגב|רגע|תגיד|תגידי)\s+/u, "");
+    // A second part ("…ומה הקשר לנחש") is not part of the name; its own object is a second subject.
+    const [head, ...rest] = clause.split(/\s+ו(?=(?:מה|למה|איך|האם)\s)/u);
+    const linked = /(?:^|\s)(?:ה?קשר|ה?יחס)\s+(?:ל|עם\s+)(\S+(?:\s\S+)?)$/u.exec(rest.join(" ו"))?.[1];
+    for (const slot of TOPIC_SLOTS) {
+      const labels = [slot.exec(head)?.[1], linked].map(topicLabel).filter(Boolean);
+      if (labels.length) return Object.freeze(labels.map(subjectOf));
+    }
+    // "ושרה?", "ואהרן אחיו, מה איתו?": a short opening clause that only names.
+    const words = clause.split(" ");
+    const opening = index === 0 && words.length <= 3 && (clauses.length === 1 || clause.startsWith("ו"));
+    if (opening && !words.some((word) => FUNCTION_WORDS.has(word) || FUNCTION_WORDS.has(word.replace(/^ו/u, "")))
+      && !resolveRazielConversationalAct(clause)) {
+      const label = topicLabel(clause.replace(/^ו/u, ""));
+      if (label) return Object.freeze([subjectOf(label)]);
+    }
+  }
+  // A single number that is not a count ("…שכתוב 770 בכל מקום") is what the turn is about.
+  const numbers = [...q.matchAll(/(?<![\d.])(\d{1,6})(?![\d.])(?:\s+(\S+))?/gu)];
+  if (numbers.length === 1 && !NUMBER_UNIT.test(numbers[0][2] || "")) return Object.freeze([subjectOf(numbers[0][1])]);
   return Object.freeze([]);
 }
 
@@ -238,13 +287,20 @@ export function razielFollowUpShape(question) {
   if (resolveRazielConversationalAct(q) || isRazielCurrentSurfaceQuestion(q)) return null;
   const tokens = turnTokens(q);
   if (!tokens.length || (tokens.length === 1 && /^(?:כן|לא|טוב|אוקיי?|היי|שלום)$/u.test(tokens[0]))) return null;
-  const pointer = pointsBack(tokens);
+  if (LEAVE_TURN.test(q) || INTERFACE_TURN.test(q)) return null;
   const own = razielTopicSubjects(q);
+  // A number of its own stands alone unless a connection is asked for.
+  if (/\d/u.test(q) && own.length && !/(?:קשר|מול|לבין|ההבדל)/u.test(q)) return null;
+  // "ואהרן אחיו, מה איתו?": the pointer refers to what the same turn just named.
+  const lead = String(question).split(/[,?!.]/u);
+  if (lead.length > 1 && lead[1].trim() && razielTopicSubjects(lead[0]).length) return null;
+  if (/^ו(?:מה\s+(?:עם|לגבי)|\s*אם)\s+/u.test(q) && !own.some((subject) => subject.type === "number")) return "parallel";
+  const pointer = pointsBack(tokens)
+    || (!own.length && tokens.some((token, index) => SUBJECT_PRONOUN.test(token) || (index > 0 && /^(?:לו|לה)$/u.test(token))));
   // A long named expression that happens to open with "זה" (a verse) is its own subject.
   if (own.length && (!pointer || own.some((subject) => /^(?:זה|זאת)\s+\S+\s+\S+/u.test(subject.label)))) return null;
   if (pointer) return "pointer";
   if (tokens.map(bare).every((token) => FUNCTION_WORDS.has(token) || POINTER_WORDS.has(token))) return "no_subject";
-  if (/^ו(?:מה\s+(?:עם|לגבי)|\s*אם)\s+/u.test(q)) return "parallel";
   if (/^ו(?:ב?שיטת\s+\S+|ב(?:מסתתר|קדמי|משולש|גדול|קטן|סידורי|מילוי))(?:\s+\S+)?$/u.test(q)) return "lens";
   return null;
 }
@@ -289,7 +345,11 @@ function replacePointer(source, subject) {
     const conjunction = /^ו/u.test(word) && !POINTER_WORDS.has(word) && POINTER_WORDS.has(word.slice(1)) ? "ו" : "";
     const core = word.slice(conjunction.length);
     const previous = words[index - 1] || "";
-    if (PREPOSITION_OF[core] && words[index + 1] !== "דבר") {
+    const pronoun = /^([וש]?)(?:הוא|היא)$/u.exec(word);
+    if (pronoun) {
+      words[index] = `${pronoun[1]}${pronoun[1] && /^\d/u.test(subject) ? "־" : ""}${subject}${tail}`;
+      replaced = true;
+    } else if (PREPOSITION_OF[core] && words[index + 1] !== "דבר") {
       // The maqaf belongs before digits only: "ל־358", "לאברהם".
       const preposition = /^\d/u.test(subject) ? PREPOSITION_OF[core] : PREPOSITION_OF[core].replace("־", "");
       words[index] = `${conjunction}${preposition}${subject}${tail}`;
@@ -313,14 +373,32 @@ function replacePointer(source, subject) {
 // The latest subject the person named, walking their own turns backwards. Follow-ups are skipped;
 // a self-standing turn whose subject cannot be read ends the walk, so an older subject is never
 // attached to a newer topic. `turns`: [{ text, subjects? }], oldest first.
-export function razielPriorSubjects(turns = []) {
+export const razielPointsAtTwo = (question) => PLURAL_POINTER.test(grammarText(question));
+
+export function razielPriorSubjects(turns = [], { two = false } = {}) {
   const list = Array.isArray(turns) ? turns : [];
+  if (two) {
+    // "ביניהן", "שניהם": the two latest different subjects the person named.
+    const named = [];
+    let latest = -1;
+    for (let index = list.length - 1; index >= 0 && named.length < 2; index -= 1) {
+      const turn = list[index] || {};
+      const known = Array.isArray(turn.subjects) && turn.subjects.length ? turn.subjects : razielTopicSubjects(turn.text);
+      for (const subject of [...known].reverse()) {
+        if (named.length < 2 && !named.some((item) => item.label === subject.label)) named.unshift(subject);
+      }
+      if (named.length && latest < 0) latest = index;
+    }
+    return { index: latest, subjects: named };
+  }
   for (let index = list.length - 1; index >= 0; index -= 1) {
     const turn = list[index] || {};
     const known = Array.isArray(turn.subjects) && turn.subjects.length ? turn.subjects : razielTopicSubjects(turn.text);
     if (known.length) return { index, subjects: known.slice(0, 2) };
     const text = grammarText(turn.text);
-    if (!text || resolveRazielConversationalAct(text) || razielFollowUpShape(text)) continue;
+    if (!text || resolveRazielConversationalAct(text)) continue;
+    // A follow-up with two words of its own may have introduced something that cannot be read.
+    if (razielFollowUpShape(text) && turnTokens(text).map(bare).filter((word) => !FUNCTION_WORDS.has(word) && !POINTER_WORDS.has(word)).length < 2) continue;
     return { index, subjects: [] };
   }
   return { index: -1, subjects: [] };

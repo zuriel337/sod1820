@@ -8,7 +8,9 @@ import {
   isRazielAdmittedNumberFollowUp,
   isRazielCurrentSurfaceQuestion,
   razielFollowUpShape,
+  razielNamesNothing,
   razielPointsAtRoom,
+  razielPointsAtTwo,
   razielPriorSubjects,
   razielWithSubject,
   resolveRazielExpressionContinuationDirective,
@@ -742,7 +744,8 @@ function resolveRazielFollowUpTurn({ question, thread, contextSnapshot }) {
   if (!shape) return null;
   const messages = Array.isArray(thread) ? thread : [];
   const turns = messages.map((message, position) => ({ message, position })).filter(({ message }) => message?.role === "user");
-  const prior = razielPriorSubjects(turns.map(({ message }) => ({ text: message.text, subjects: identitiesAsSubjects(message) })));
+  const prior = razielPriorSubjects(turns.map(({ message }) => ({ text: message.text, subjects: identitiesAsSubjects(message) })),
+    { two: razielPointsAtTwo(question) });
   const talk = prior.subjects;
   const shown = razielRoomSubject(contextSnapshot);
   // "המספר הזה" in a room that is not a number cannot mean the room.
@@ -761,8 +764,12 @@ function resolveRazielFollowUpTurn({ question, thread, contextSnapshot }) {
     if (onScreen || isRazielCurrentSurfaceQuestion(question)) return null;
     // The topic changed to something that cannot be read as a subject: ask as is, without an older one.
     if (prior.index >= 0) return { standalone: true };
-    return turns.length ? null : { clarify: FOLLOW_UP_CLARIFY };
+    // A full sentence with its own content is sent as it is; only a bare pointer asks back.
+    return turns.length || !(razielNamesNothing(question) || question.split(/\s+/u).length <= 3) ? null : { clarify: FOLLOW_UP_CLARIFY };
   }
+  // "תפרט לי אותן" does not point at one number.
+  if (chosen.subjects.length < 2 && chosen.subjects[0].type === "number"
+    && /(?:^|\s)ו?(?:אותם|אותן|שלהם|שלהן|עליהם|עליהן)(?:[?!.]|\s|$)/u.test(question)) return { standalone: true };
   const label = chosen.subjects.map((subject) => subject.label).join(" ו־");
   // Forms that both sides already execute with the carried identity keep their exact words.
   const carried = chosen.source === "conversation"
