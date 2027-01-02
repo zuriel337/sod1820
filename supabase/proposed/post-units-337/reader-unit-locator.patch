@@ -1,0 +1,161 @@
+Proposal for the writer of the World reader; not applied by this package. Base: src/lib/research/worldPublicFindingReader.js as it is beside this file.
+A finding keeps its stored address (source_ref) as its identity and its source. Only the place it opens at changes: when the row carries the proof the
+intake of post units wrote (meta.ext.post_unit, read by the new file postUnitLocator2029.js), the unit of that proof is opened; otherwise everything stays
+as it was. The list of verified post units reads one more kind of row in the same single request: the one an administrator gave to a unit and that keeps the bare
+address of its post. What enters the list is decided by that same proof, and no limit of the reader is moved.
+Apply from the repository root with: git apply supabase/proposed/post-units-337/reader-unit-locator.patch
+Proof: node --test supabase/proposed/post-units-337/reader-unit-locator.test.mjs
+
+diff --git a/src/lib/research/postUnitLocator2029.js b/src/lib/research/postUnitLocator2029.js
+new file mode 100644
+--- /dev/null
++++ b/src/lib/research/postUnitLocator2029.js
+@@ -0,0 +1,20 @@
++// The unit of a post that a public finding opens at (`/post/<slug>?unit=X#X`), or null when no unit is verified for it.
++// The finding's identity is its stored source_ref (research_object_identity_invariant_law) and is never rewritten: a finding of a dated update keeps
++// `posts:<id>#update:<date>:<heading>`, which is not an element of the page. The intake of post units (supabase/proposed/post-units-337) writes the
++// unit beside it, in meta.ext.post_unit, only after it proved the same segment and the same claims, or after an administrator answered.
++// This function reads that record; whether the element is still in the post is the reader's own check of the post, as before.
++const POST_REF = /^(posts:[1-9]\d*)(?:#(.*))?$/;
++const UNIT_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,120}$/;
++const PROOFS = ["segment_and_claims", "administrator_decision"];
++
++export function postUnitLocator2029(row) {
++  const ref = String(row?.source_ref ?? "").trim();
++  const [, post, fragment = ""] = POST_REF.exec(ref) || [];
++  if (!post) return null;
++  const own = UNIT_ID.test(fragment) ? fragment : null;
++  const unit = row.meta?.ext?.post_unit;
++  if (unit?.intake !== "post_unit_intake_v1") return own;
++  if (unit.closed) return null; // the post no longer says this, or is no longer public
++  const verified = unit.adopted === true ? PROOFS.includes(unit.basis) && unit.row_ref === ref : unit.unit_id === own;
++  return verified && UNIT_ID.test(unit.unit_id ?? "") && unit.unit_ref === `${post}#${unit.unit_id}` ? unit.unit_id : own;
++}
+diff --git a/src/lib/research/worldPublicFindingReader.js b/src/lib/research/worldPublicFindingReader.js
+index f9499a1d78..1290e726fe 100644
+--- a/src/lib/research/worldPublicFindingReader.js
++++ b/src/lib/research/worldPublicFindingReader.js
+@@ -8,6 +8,7 @@ import { publicStorageMedia } from "../mediaEgressGuard.js";
+ import { fullscanOccurrenceForResearchId, readFullscanDisplaySource } from "./tzviFullscanSourceProjection.js";
+ import { worldPreviewMaterialExclusion } from "./worldPreviewMaterialScope.js";
+ import { documentedClaimPartition } from "./worldFindingClusters.js";
++import { postUnitLocator2029 } from "./postUnitLocator2029.js";
+ import { projectStructuredFindingEvidence } from "./structuredFindingEvidence.js";
+ import { recordedFindingCalculation, sourceContainsFindingExpression, relatedFindingWording,
+   readZviFindingNumberLink } from "./zviFindingEvidence.js";
+@@ -132,12 +133,13 @@ function topicTargetFilter(targets) {
+   ].filter(Boolean).join(",");
+ }
+ 
+-async function readExactSource(client, sourceRef) {
++async function readExactSource(client, sourceRef, finding) {
+   const id = channelUpdateId(sourceRef);
+   if (!id) {
+-    const source = exactPublicSource(sourceRef);
++    const row = { ...finding, source_ref: sourceRef };
++    const source = rowPublicSource(row);
+     if (source && ["gallery_images", "posts"].includes(source.family)) {
+-      const admitted = (await publicDiscoverySources(client, [{ source_ref: sourceRef }], { exactPostReading: true })).get(postAdmissionKey(source, true));
++      const admitted = (await publicDiscoverySources(client, [row], { exactPostReading: true })).get(postAdmissionKey(source, true));
+       if (!admitted) throw new Error("public_finding_source_unavailable");
+       return { row: null, excludedRefs: [], sourceHref: admitted.sourceHref, sourceLocatorMissing: source.family === "posts"
+         && clean(sourceRef).includes("#") && !admitted.unitHref };
+@@ -223,7 +225,7 @@ async function readWorldPublicFindingById(id, publicClient) {
+ 
+   const fullscan = await readFullscanDisplaySource(client, researchObject);
+   const [source, topics] = await Promise.all([
+-    readExactSource(client, fullscan?.sourceRef || researchObject.source_ref),
++    readExactSource(client, fullscan?.sourceRef || researchObject.source_ref, researchObject),
+     readDocumentedTopics(client, researchObject),
+   ]);
+   const projection = buildWorldAllResearchProjection({
+@@ -281,7 +283,7 @@ export async function fetchPublicAnagramOccurrences(evidence, {
+   const admitted = await publicDiscoverySources(client, matching, { exactPostReading: true });
+   const occurrences = new Map();
+   for (const row of matching) {
+-    const source = exactPublicSource(row.source_ref);
++    const source = rowPublicSource(row);
+     if (!source) continue;
+     const key = postAdmissionKey(source, true);
+     const entry = admitted.get(key);
+@@ -335,14 +337,23 @@ function exactPublicSource(ref) {
+   return post && Number.isSafeInteger(Number(post[1])) ? { family: "posts", id: Number(post[1]), ref: `posts:${post[1]}`, locator: post[2] } : null;
+ }
+ 
++// The unit a post finding opens at comes from the row's own proof; source_ref stays its identity and its source.
++function rowPublicSource(row) {
++  const source = exactPublicSource(row.source_ref);
++  return source?.family === "posts" ? { ...source, unit: postUnitLocator2029(row) } : source;
++}
++
++// One admission per stored address. When the row does not open at that address itself, the unit (or none) is added, so two rows of one address
++// never share a unit by accident.
+ function postAdmissionKey(source, exactPostReading) {
+-  return exactPostReading && source.family === "posts" && source.locator ? `${source.ref}#${source.locator}` : source.ref;
++  if (!exactPostReading || source.family !== "posts") return source.ref;
++  return source.ref + (source.locator ? `#${source.locator}` : "") + ((source.unit || "") === (source.locator || "") ? "" : `@${source.unit || ""}`);
+ }
+ 
+ // Re-admit exact sources anonymously using their existing owners. Bot logs and
+ // unknown families do NOT become public merely because a finding is approved.
+ async function publicDiscoverySources(client, rows, { numberMaterial = false, exactPostReading = false } = {}) {
+-  const sources = new Map(rows.map(row => exactPublicSource(row.source_ref)).filter(Boolean)
++  const sources = new Map(rows.map(rowPublicSource).filter(Boolean)
+     .map(source => [postAdmissionKey(source, exactPostReading), source]));
+   const admitted = new Map();
+   const channels = [...sources.values()].filter((source) => source.family === "channel_updates");
+@@ -387,10 +398,10 @@ async function publicDiscoverySources(client, rows, { numberMaterial = false, ex
+     for (let offset = 0; offset < groups.length; offset += 4) {
+       await Promise.all(groups.slice(offset, offset + 4).map(async (occurrences) => {
+         const postId = occurrences[0].id;
+-        const readUnit = exactPostReading && occurrences.some(source => source.locator);
++        const readUnit = exactPostReading && occurrences.some(source => source.unit);
+         const post = await fetchPublicWorldPostSource({ postId, includeContent: readUnit, client });
+         if (post?.id !== postId || !clean(post.slug)) return;
+-        const verifyUnits = (rows.length === 1 || exactPostReading) && occurrences.some(source => source.locator);
++        const verifyUnits = (rows.length === 1 || exactPostReading) && occurrences.some(source => source.unit);
+         const savedUnits = new Set();
+         const exactUnits = new Map();
+         if (verifyUnits) {
+@@ -410,8 +421,8 @@ async function publicDiscoverySources(client, rows, { numberMaterial = false, ex
+           }
+         }
+         for (const source of occurrences) {
+-          const unitHref = (readUnit && globalThis.document ? exactUnits.get(source.locator) : savedUnits.has(source.locator))
+-            ? publicPostUnitHref(post, source.locator) : null;
++          const unitHref = (readUnit && globalThis.document ? exactUnits.get(source.unit) : savedUnits.has(source.unit))
++            ? publicPostUnitHref(post, source.unit) : null;
+           admitted.set(postAdmissionKey(source, exactPostReading),
+             { sourceRef: source.ref, sourceHref: unitHref || publicPostHref(post), unitHref });
+         }
+@@ -503,7 +514,8 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
+       if (exceptContributorId && fromView) request = request.or(`source_contributor_id.is.null,source_contributor_id.neq.${exceptContributorId}`);
+       if (batchKey) request = request.eq("meta->ext->corpus_batch->>task_key", batchKey);
+       if (exactStatement != null) request = request.eq("statement", exactStatement);
+-      if (verifiedPostUnitsOnly) request = request.like("source_ref", "posts:%#%")
++      // A row an administrator gave to a unit may keep the bare address of its post. Which rows do open at a unit is decided below, by the proof.
++      if (verifiedPostUnitsOnly) request = request.like("source_ref", "posts:%").or("source_ref.like.%#%,meta->ext->post_unit->>basis.eq.administrator_decision")
+         .eq("engine_verified", true).not("promoted_node_id", "is", null);
+       // User text is a literal substring, never an interpolated PostgREST .or().
+       if (q) request = request.ilike("statement", `%${q.replace(/[\\%_*]/g, "\\$&")}%`);
+@@ -549,9 +561,9 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
+     if (batchKey && row.meta?.ext?.corpus_batch?.task_key !== batchKey) return null;
+     if (exactStatement != null && row.statement !== exactStatement) return null;
+     if (verifiedPostUnitsOnly) {
+-      const exact = exactPublicSource(row.source_ref);
++      const exact = rowPublicSource(row);
+       if (row.engine_verified !== true || exact?.family !== "posts"
+-        || !publicPostUnitHref("/", exact.locator) || !UUID.test(clean(row.promoted_node_id))) return null;
++        || !publicPostUnitHref("/", exact.unit) || !UUID.test(clean(row.promoted_node_id))) return null;
+     }
+     return await publicResearchPresentationEligible(row) ? row : null;
+   }))).filter(Boolean);
+@@ -570,7 +582,7 @@ export async function fetchWorldPublicFindingsPage({ client = getPublicResearchC
+   let unsupportedSourceRefs = 0;
+   let unavailableSourceRows = 0;
+   for (const row of admittedRows) {
+-    const exact = exactPublicSource(row.source_ref);
++    const exact = rowPublicSource(row);
+     const source = exact && sources.get(postAdmissionKey(exact, verifiedPostUnitsOnly));
+     if (!source || (verifiedPostUnitsOnly && !source.unitHref)) {
+       omittedUnavailable = true;
