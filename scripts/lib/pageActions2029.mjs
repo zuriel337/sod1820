@@ -85,7 +85,7 @@ export const PAGE_ACTIONS = Object.freeze([
   // the calculator: the row of tools above the board, the board itself, and the opened method
   calculatorRow('calculator.write', 'לכתוב חידוש', 'לכתוב חידוש', { ...many, opens: 'page' }),
   calculatorRow('calculator.full', 'מלא', 'מחשבון מלא', { inside: 'gematria.open' }),
-  calculatorRow('calculator.window', 'חלונית', 'חלונית המספר {number}', { inside: 'gematria.open', opens: 'panel' }),
+  calculatorRow('calculator.numberpage', 'דף המספר', 'דף המספר {number}', { inside: 'gematria.open', opens: 'page' }),
   calculatorRow('calculator.send', 'שיתוף', 'שיתוף', { inside: 'gematria.open', opens: 'panel' }),
   calculatorHall('calculator.tool', '{title}', '{title}', { ...many, opens: 'page' }),
   calculatorHall('calculator.hall', 'להמשיך בהיכל', 'להמשיך בהיכל', { opens: 'page' }),

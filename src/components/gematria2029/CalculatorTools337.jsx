@@ -2,7 +2,8 @@ import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
-import { use2029Shell } from "../experience2029/Sod2029Shell.jsx";
+import { useLeave337 } from "./calculatorLeave337.js";
+import { numberExpressionFocusHref } from "../../lib/research/numberExpressionFocus.js";
 import CalculatorHall337 from "./CalculatorHall337.jsx";
 import "../experience2029/royal2029.css";
 import "./calculatorTools337.css";
@@ -44,16 +45,17 @@ export function windowSubject337({ expression, methodKey, value, arrival }) {
 
 export function CalculatorQuickRow337({ expression, methodKey, label, value, point, onFull, onShare, arrival }) {
   const [write, note] = useWrite337(expression, label, value);
-  const shell = use2029Shell();
-  // ZURIEL 26.12.2026: the Number window again, for a quick look with the calculator's word and method; the window itself
-  // opens the full number page ("דף המספר" at its head). Before anything was typed it opens on the page's own subject.
-  const has = value > 0 && !!expression;
-  const peek = () => shell.openCapability?.("number", windowSubject337({ expression, methodKey, value, arrival }), { window: true });
+  // ZURIEL 2.1.2027: one calculator on the whole site, so the row opens no second window. This button leads to the number's
+  // own page with the calculator's word and method, and keeps the place to come back to.
+  const leave = useLeave337(point, true);
+  const subject = windowSubject337({ expression, methodKey, value, arrival });
+  const number = Number(subject?.resultValue ?? subject?.id) || 0;
+  const to = number > 0 ? numberExpressionFocusHref(number, { expression: subject.expression, method: subject.method }) : "";
   return <nav className="tools337bar is-quick" aria-label="פעולות המחשבון">
     <div className="quick337row">
       <button type="button" data-action-id="calculator.full" onClick={onFull} aria-label="מחשבון מלא"><NavigationIcon2029 name="expand" size={20}/><span>מלא</span></button>
       <button type="button" data-action-id="calculator.write" onClick={write}><NavigationIcon2029 name="edit" size={20}/><span>חידוש</span></button>
-      <button type="button" data-action-id="calculator.window" aria-haspopup="dialog" aria-label={"חלונית המספר" + (has ? " " + value : "")} onClick={peek}><NavigationIcon2029 name="number" size={20}/><span>חלונית</span></button>
+      <button type="button" data-action-id="calculator.numberpage" aria-label={"דף המספר" + (to ? " " + number : "")} onClick={event => leave(event, to)} disabled={!to}><NavigationIcon2029 name="number" size={20}/><span>דף המספר</span></button>
       <CalculatorHall337 quick room="gematria" tool="היכל" icon="heichal" expression={expression} methodKey={methodKey} label={label} value={value} point={point}/>
       <button type="button" data-action-id="calculator.send" aria-haspopup="dialog" onClick={onShare || undefined} disabled={!onShare}><NavigationIcon2029 name="share" size={20}/><span>שיתוף</span></button>
     </div>

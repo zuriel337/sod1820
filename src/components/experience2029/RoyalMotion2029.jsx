@@ -410,22 +410,19 @@ function Compass(){return <svg aria-hidden="true" viewBox="-50 -50 100 100" clas
 const CalculatorExperience = React.lazy(() =>
   import("../../pages/CalculatorPro2029Page.jsx").then(module => ({default:module.ProExperience})));
 
-// ZURIEL 22.12.2026: every gematria on the site opens this one calculator. A clicked expression arrives with its method;
-// a bare number opens on its leading exact expression (the same order the Number window uses), else on the Number window.
+// ZURIEL 22.12.2026 and 2.1.2027: one calculator on the whole site, and no second window. A clicked expression arrives with its
+// method; a bare number opens on its leading exact expression, and when there is none the calculator shows the number and the way to its page.
 const numberOf = target => Number.isSafeInteger(target?.resultValue) ? target.resultValue : /^\d+$/.test(target?.id || "") ? Number(target.id) : null;
-function QuickCalculator({ payload, target, open }) {
+function QuickCalculator({ payload, target }) {
   const seed = payload.quick ? payload.seed || "" : target?.expression || (target?.type === "phrase" ? target.label : "") || "";
   const number = payload.quick || seed ? null : numberOf(target);
   const [lead, setLead] = useState(null);
-  // A bare number with no exact expression opens the Number window. From inside the calculator, its own row has the window ("חלונית").
-  const fallback = useRef(null);
-  fallback.current = () => open("number", target, { window: true });
   useEffect(() => {
     if (!number) return undefined;
     const controller = new AbortController(), { signal } = controller;
     import("../../lib/research/leadingNumberExpression2029.js")
       .then(reader => reader.leadingNumberExpression(number, signal), () => "")
-      .then(text => { if (signal.aborted) return; if (text) setLead({ number, text }); else fallback.current(); });
+      .then(text => { if (!signal.aborted) setLead({ number, text: text || String(number) }); });
     return () => controller.abort();
   }, [number]);
   const text = number ? lead?.number === number ? lead.text : null : seed;

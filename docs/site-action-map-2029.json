@@ -605,16 +605,16 @@
    "hook": "[data-action-id=\"calculator.full\"]"
   },
   {
-   "id": "calculator.window",
-   "shown": "חלונית",
-   "name": "חלונית המספר {number}",
-   "textKey": "action.calculator.window",
+   "id": "calculator.numberpage",
+   "shown": "דף המספר",
+   "name": "דף המספר {number}",
+   "textKey": "action.calculator.numberpage",
    "owner": "src/components/gematria2029/CalculatorTools337.jsx",
    "on": "both",
-   "opens": "panel",
+   "opens": "page",
    "inside": "gematria.open",
    "page": "/gematria",
-   "hook": "[data-action-id=\"calculator.window\"]"
+   "hook": "[data-action-id=\"calculator.numberpage\"]"
   },
   {
    "id": "calculator.send",

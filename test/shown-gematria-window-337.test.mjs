@@ -22,18 +22,19 @@ test("page links, new tabs, owned dialogs, other origins and the number page its
   assert.equal(shownGematria(null, "/", origin), null);
 });
 
-test("the frame opens the new calculator by default; the calculator's own row leads on to the Number window", () => {
+test("one calculator on the whole site: no click opens a second window, and a number with no expression stays in it", () => {
   const read = name => readFileSync(new URL("../src/components/experience2029/" + name, import.meta.url), "utf8");
-  assert.match(read("SystemFrame2029.jsx"), /capability === "number" && QuickCalculator && !transient\.payload\?\.window/);
-  assert.match(read("SystemFrame2029.jsx"), /target=\{inspectTarget\} open=\{openCapability\}/);
-  assert.match(read("RoyalMotion2029.jsx"), /open\("number", target, \{ window: true \}\)/);
-  // ZURIEL 25.12.2026: the quick calculator's five actions replaced the separate "Number window" button.
-  assert.doesNotMatch(read("RoyalMotion2029.jsx"), /חלונית המספר/, "one button for the window, in the row");
+  // ZURIEL 2.1.2027: every "number" opening is the calculator, also for the callers that still ask for { window: true }.
+  assert.match(read("SystemFrame2029.jsx"), /if \(capability === "number" && QuickCalculator\) return/);
+  assert.match(read("SystemFrame2029.jsx"), /<QuickCalculator payload=\{transient\.payload\} target=\{inspectTarget\} \/>/);
+  assert.match(read("RoyalMotion2029.jsx"), /setLead\(\{ number, text: text \|\| String\(number\) \}\)/);
+  assert.doesNotMatch(read("RoyalMotion2029.jsx"), /window: true/);
   const row = readFileSync(new URL("../src/components/gematria2029/CalculatorTools337.jsx", import.meta.url), "utf8");
-  for (const label of ["מלא", "חידוש", "חלונית", 'tool="היכל"', "שיתוף"]) assert.ok(row.includes(label), label);
+  for (const label of ["מלא", "חידוש", "דף המספר", 'tool="היכל"', "שיתוף"]) assert.ok(row.includes(label), label);
+  assert.doesNotMatch(row, /window: true|openCapability|חלונית/);
 });
 
-test("the row's window opens on what the reader has: the tapped number, the word with its value, and the word alone before the engine answers", () => {
+test("the row's number page opens on what the reader has: the tapped number, the word with its value, and the word alone before the engine answers", () => {
   const row = readFileSync(new URL("../src/components/gematria2029/CalculatorTools337.jsx", import.meta.url), "utf8");
   const source = row.match(/export (function windowSubject337[\s\S]*?\n\})/)[1];
   const subject = new Function(source + "\nreturn windowSubject337;")();
@@ -43,7 +44,8 @@ test("the row's window opens on what the reader has: the tapped number, the word
   assert.deepEqual(subject({ expression: "משיח", methodKey: "רגיל", value: 358, arrival }), { type: "number", id: "358", label: "358", resultValue: 358, expression: "משיח", method: "רגיל" });
   assert.deepEqual(subject({ expression: "משיח", methodKey: "רגיל", value: undefined }), { type: "phrase", id: "משיח", label: "משיח", expression: "משיח", method: "רגיל" }, "a quick press never opens an empty window");
   assert.equal(subject({ expression: "", methodKey: "רגיל", value: undefined, arrival }), null, "nothing typed: the page's own subject");
-  assert.match(row, /openCapability\?\.\("number", windowSubject337\(\{ expression, methodKey, value, arrival \}\), \{ window: true \}\)/);
+  assert.match(row, /const subject = windowSubject337\(\{ expression, methodKey, value, arrival \}\);/);
+  assert.match(row, /numberExpressionFocusHref\(number, \{ expression: subject\.expression, method: subject\.method \}\)/);
 });
 
 test("private research promises only what it does: no search log and no showing, and never that nothing leaves the reader", () => {

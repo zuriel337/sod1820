@@ -1504,8 +1504,8 @@ function SystemFrame2029Body({
     if (transientKind === TRANSIENT.CAPABILITY) {
       const capability = transient?.payload?.capability || null;
       if (capability === "number" && numberLocked) return <PanelShell {...common} symbol="number" icon="123" kicker="מספר" title="כלי המספר"><FrameState kind="gated" title="כלי המספר נעול כרגע">המספר והמקור נשארים בעמוד; הכלי ייפתח כשיהיה זמין.</FrameState></PanelShell>;
-      if (capability === "number" && QuickCalculator && !transient.payload?.window) return <PanelShell {...common} symbol="calculator" icon="◇" kicker="גימטריה" title="מחשבון גימטריה">
-        <QuickCalculator payload={transient.payload} target={inspectTarget} open={openCapability} />
+      if (capability === "number" && QuickCalculator) return <PanelShell {...common} symbol="calculator" icon="◇" kicker="גימטריה" title="מחשבון גימטריה">
+        <QuickCalculator payload={transient.payload} target={inspectTarget} />
       </PanelShell>;
       if (capability === "number") return <PanelShell {...common} symbol="number" icon="123" kicker="מספר / גימטריה" title="מספר / ביטוי"><React.Suspense fallback={<div role="status">טוען כלי מספרים…</div>}><NumberDrawer2029 target={inspectTarget} context={pageContext} research={research} go={go} rememberDeparture={ROYAL_SHELL_PREVIEW ? rememberDeparture : undefined} openRaziel={openRaziel} /></React.Suspense></PanelShell>;
       return <PanelShell {...common} icon="◇" kicker="כלי" title={capability || "יכולת"}><FrameState kind="unavailable" title="הכלי עדיין לא מחובר כאן">כשהחיבור יהיה מוכן הוא ייפתח באותה חלונית, בלי להעביר אותך למערכת אחרת.</FrameState></PanelShell>;
