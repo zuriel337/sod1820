@@ -14,7 +14,7 @@ const fixture = `
   import Composer from "./src/components/experience2029/PostCommentComposer2029.jsx";
   import Discussion from "./src/components/community2029/CommunityDiscussion2029.jsx";
   import {resolve2029Palette} from "./src/lib/paletteTokens2029.js";
-  const palette=resolve2029Palette("dark"), app=document.getElementById("app");
+  const palette=resolve2029Palette("${process.env.THEME || "dark"}"), app=document.getElementById("app");
   for (const [key,field] of Object.entries({page:"pageBg",panel:"card","panel-soft":"cardSoft",line:"border","line-strong":"borderStrong",accent:"accent","accent-text":"accentText","brand-gold":"brandGold","brand-sapphire":"brandSapphire",ink:"ink",muted:"inkSoft","focus-ring":"focusRing"}))
     app.style.setProperty("--s29-"+key,palette[field]);
   app.style.setProperty("--s29-font-ui","Arial,sans-serif");
