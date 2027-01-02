@@ -8,7 +8,7 @@ import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
 import HallRow2029 from "../components/heichal/HallRow2029.jsx";
 import Steps2029 from "../components/heichal/Steps2029.jsx";
 import ProductProgress2029 from "../components/products2029/ProductProgress2029.jsx";
-import { bookDoor, bookEntranceMetadata, bookPlace, intakeGaps } from "../data/bookIntake.js";
+import { bookDoor, bookEntranceMetadata, bookPlace, intakeGaps, pageDoor } from "../data/bookIntake.js";
 import { getBookReaderManifest } from "../data/bookReader2029.js";
 import { ALL_PRODUCT_REGISTRATIONS, bookProductId } from "../data/bookRegistrations2029.js";
 import { characterOf, loadRoyalLibrary } from "../data/royalLibrary2029.js";
@@ -47,7 +47,7 @@ export function BookEntrance({ slug }) {
         <h1 className="arb29-title">{name}</h1><p className="arr29-soft">{book.author}</p>
         <p>{nature.line}</p>
         <div className="arb29-actions"><Link data-action-id="book.read" className="r29-btn is-primary arg29-main" to={begin.href}>{last ? `להמשיך בעמוד ${last}` : "להתחיל לקרוא"}</Link>{intake.rooms && <Link data-action-id="book.rooms" className="arg29-quiet" to={intake.rooms}>לחדרי המחקר</Link>}</div>
-        <div className="arg29-open"><button data-action-id="book.scan" type="button" onClick={() => setLeaf(intake.edition.page || nature.page || 1)}>לראות את הדפוס</button><HallRow2029 url={`${SHARE_SITE}${meta.path}`} title={meta.title} entityId={intake.identity} surface="book-entrance" shareLabel="הספר" /></div>
+        <div className="arg29-open"><button data-action-id="book.scan" type="button" onClick={() => setLeaf(intake.edition.page || nature.page || 1)}>{pageDoor(book)}</button><HallRow2029 url={`${SHARE_SITE}${meta.path}`} title={meta.title} entityId={intake.identity} surface="book-entrance" shareLabel="הספר" /></div>
       </div>
     </section>
 

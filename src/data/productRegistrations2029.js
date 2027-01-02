@@ -21,9 +21,9 @@ export const DECISION = Object.freeze({
   numberReading: { on: "2026-12-24", decision: "ca241eb6-54ea-4e01-9fc9-c68a62e2fec5" },
 });
 
-export const surface = ({ id, routes, subjects, owner, flag, state = "OPEN", fixtures, index = "index", actions = ["open", "share", "exact_return"], product }) => Object.freeze({
+export const surface = ({ id, routes, subjects, owner, flag, within, state = "OPEN", fixtures, index = "index", actions = ["open", "share", "exact_return"], product }) => Object.freeze({
   surfaceId: id, routeFamily: routes, canonicalSubjectTypes: subjects, semanticOwner: owner, presentationOwner: OWNER.PRESENTATION,
-  availability: { state, owner: OWNER.AVAILABILITY, flag }, exposure: "public", localeBehavior: "hebrew_first", accessClass: "public",
+  availability: { state, owner: OWNER.AVAILABILITY, flag, ...(within ? { within } : {}) }, exposure: "public", localeBehavior: "hebrew_first", accessClass: "public",
   seo: { indexability: index, canonicalOwner: OWNER.PUBLISHING, sitemapEligibility: index === "index" ? "eligible" : "conditional", shareOwner: "canonical_ui_components_law", crawlerBehavior: index === "index" ? "read_only" : "conditional" },
   actions: { meaningful: actions, expensive: [] },
   participation: { realityGraph: "read", researchContext: "read_write_context", raziel: "read", personalReality: "none" },

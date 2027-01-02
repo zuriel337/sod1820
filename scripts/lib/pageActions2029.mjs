@@ -62,6 +62,7 @@ const book = from('src/pages/Books2029Page.jsx', { page: '/book/:slug' });
 const ties = from('src/components/books2029/royal/library/LibraryRelations.jsx', { page: '/books?view=relations' });
 const shelves = from('src/pages/RoyalLibrary2029Page.jsx', { page: '/books' });
 const entrance = from('src/pages/BookEntrancePage.jsx', { page: '/book/:slug' });
+const inBook = from('src/pages/BookReader2029Page.jsx', { page: '/book/:slug' });
 const talk = from('src/components/community2029/CommunityLive2029.jsx', { page: '/community' });
 const share = from('src/components/ShareActions.jsx', { inside: 'share.open' });
 const shareMore = from(`${EXPERIENCE}ShareMore2029.jsx`, { inside: 'share.open' });
@@ -204,6 +205,7 @@ export const PAGE_ACTIONS = Object.freeze([
   entrance('book.scan', 'לראות את הדפוס', 'לראות את הדפוס', { opens: 'panel' }),
   entrance('book.part', '{שם החלק}', '{שם החלק}', many),
   entrance('book.back', 'להיכל הספרים'),
+  inBook('book.contents', 'לתוכן הספר'),
   talk('talk.send', 'פרסום'),
   talk('talk.attach', 'צירוף קובץ או סרטון'),
   talk('talk.discard', 'מחיקת טיוטה', 'מחיקת טיוטה', closed),

@@ -12,7 +12,7 @@ import { use2029Shell } from "./Sod2029Shell.jsx";
 import WatchButton from "../WatchButton.jsx";
 import BellGlyph from "../BellGlyph.jsx";
 import { useAuth } from "../../lib/AuthContext.jsx";
-import { useFeatureState } from "../../lib/featureState.js";
+import { useFeatureState, useLiveLocks } from "../../lib/featureState.js";
 import { postFollowLocked } from "../../lib/research/postFollowOpenStore2029.js";
 import SeriesBell2029 from "./SeriesBell2029.jsx";
 import HomeSearch2029 from "./HomeSearch2029.jsx";
@@ -560,11 +560,12 @@ export default function HomeLiving2029({
       if (idle !== undefined) window.cancelIdleCallback(idle);
     };
   }, [onOpeningReady]);
-  const books = useFeatureState("lock_books", { requireFlag: true });
+  // The row of the book waits for both locks: of the Books and of the book itself.
+  const books = useFeatureState("lock_books", { requireFlag: true }), bookShut = useLiveLocks(flags => flags?.lock_book_ahavat_torah?.enabled);
   const [featuredRef, featuredNear] = useAdmitted(showSections && Boolean(featured));
   useEffect(() => { if (featuredNear) onFeaturedNear?.(true); }, [featuredNear, onFeaturedNear]);
   if (gateHome) return <div className="hl29 r29" ref={rootRef} lang={T.lang} dir={T.dir} data-experience-capability="home-living">
-    {shortFront337(latestUpdates, onNavigate, worldOpen, category337, target337, orGeulaOpen, !books.loading && books.allowed)}
+    {shortFront337(latestUpdates, onNavigate, worldOpen, category337, target337, orGeulaOpen, !books.loading && books.allowed && !bookShut)}
   </div>;
   return <div className="hl29 r29" ref={rootRef} lang={T.lang} dir={T.dir} data-experience-capability="home-living">
     <Opening lead={mapItems[0] || null} midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} onNavigate={onNavigate} />

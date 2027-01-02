@@ -8,7 +8,7 @@ import React, { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo
 import { Link, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import Sod2029Shell, { RoomTitle } from "../components/experience2029/Sod2029Shell.jsx";
 import { FLAGSHIP_BOOK } from "../data/bookAcceptance2029.js";
-import { bookDoor, booksInWords, intakeGaps } from "../data/bookIntake.js";
+import { bookDoor, booksInWords, intakeGaps, pageDoor } from "../data/bookIntake.js";
 import { getAllBookReaderManifests } from "../data/bookReader2029.js";
 import { ALL_PRODUCT_REGISTRATIONS, bookProductId } from "../data/bookRegistrations2029.js";
 import { characterOf, LIBRARY_METADATA, LIBRARY_TANAKH, loadRoyalLibrary, shelvesFor } from "../data/royalLibrary2029.js";
@@ -63,7 +63,7 @@ export default function RoyalLibrary2029Page() {
         {manage && product && <ProductProgress2029 state={product} title={short(name)} size="stage" waiting={reading} />}
         {!isOpen && <p className="arh29-soon">הספר בהכנה. הקריאה בו תיפתח כשההכנה תושלם.</p>}
         {(isOpen || manage) && <div className="arb29-actions">{isOpen && <Link className="r29-btn is-primary arh29-door" to={bookDoor(name, isOpen)}>לפתוח את הספר</Link>}
-          {isOpen && rooms && <Link className="arh29-quiet" to={rooms}>{nature.door}</Link>}<button type="button" className="r29-btn" onClick={() => show(name, nature.page || 1)}>לראות את הצילום</button>
+          {isOpen && rooms && <Link className="arh29-quiet" to={rooms}>{nature.door}</Link>}<button type="button" className="r29-btn" onClick={() => show(name, nature.page || 1)}>{edition.typed ? pageDoor(book) : "לראות את הצילום"}</button>
           {manage && !isOpen && <Link className="arh29-quiet" to={`/book/${name}?view=reader`}>כפי שהקורא יראה</Link>}
           {manage && book.intake.registered && <Link className="arh29-quiet" to={`/book/${name}?view=desk`}>שולחן העבודה</Link>}{manage && !isOpen && book.experience && <Link className="arh29-quiet" to={book.experience.href}>{nature.door}</Link>}</div>}</div>
     </article>; };

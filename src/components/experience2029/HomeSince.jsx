@@ -63,8 +63,13 @@ function useUnit(ready) {
 function useShelf() {
   const flags = useLiveLocks(), [shelf, setShelf] = useState(null);
   useEffect(() => {
-    let live = true; const set = list => { if (live) setShelf(was => was && was.length === list.length ? was : list); };
-    import("../../lib/bookNews2029.js").then(async m => { const books = m.bookNews(flags); set([...books, ...await m.journeyNews(flags).catch(() => [])]); }).catch(() => set([]));
+    let live = true; const set = next => { if (live) setShelf(was => { const list = next(was); return was && JSON.stringify(was) === JSON.stringify(list) ? was : list; }); };
+    import("../../lib/bookNews2029.js").then(async m => {
+      const books = m.bookNews(flags), told = new Set(books.map(x => x.id));
+      // A book that is not told any more leaves at once; it does not wait for the answer about the journeys. What was not changed keeps its place.
+      set(was => was && was.filter(x => x.item.sourceKind === "journey" || told.has(x.id)));
+      const journeys = await m.journeyNews(flags).catch(() => []); set(() => [...books, ...journeys]);
+    }).catch(() => set(() => []));
     return () => { live = false; };
   }, [flags]);
   return shelf;
