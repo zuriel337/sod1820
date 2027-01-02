@@ -114,30 +114,34 @@
         {
           "id": "units",
           "label": "עמודים עם מפת יחידות לימוד",
-          "completed": 158,
+          "completed": 220,
           "total": 220
         },
         {
           "id": "editorial",
           "label": "עמודים שנקראו שוב מול הסריקה",
-          "completed": null,
+          "completed": 220,
           "total": 220
         },
         {
           "id": "reader",
           "label": "בדיקות קבלה של הספר",
-          "completed": null,
+          "completed": 10,
           "total": 10
         }
       ],
       "inputs": [
         {
           "path": "public/book-data/sefer-yetzirah.commentary.json",
-          "sha256": "8f06385e049425fea5286560f5ac5cda0a7f71ae7feb69e4d01b836e461de557"
+          "sha256": "2cc7a11f52a4326060097edf75983558a73674b6ac5f7245bfb21ddc057ea056"
         },
         {
           "path": "public/book-data/sefer-yetzirah.units.json",
           "sha256": "8dbe743cebd22e2a25e8c0b05d8b460f7c041e63537b42dc8bc11cb9f422c312"
+        },
+        {
+          "path": "docs/research-library/sefer-yetzirah/page-review.json",
+          "sha256": "7e2aa21bd5aae7901f17eb0f1f38ef18ee2fe5aa5dea430f5c74ef2aff982b8a"
         }
       ]
     },

@@ -19,7 +19,7 @@ import { dist, startFixture } from "./helpers/authBrowserFixture.mjs";
 import { approvedInBuild } from "./helpers/bookApprovals337.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
-const SLUGS = ["ahavat-torah", "daat-tevunot"], WAITING = "sefer-yetzirah", BOOKS = SLUGS.map(getBookReaderManifest), FILES = process.env.BOOK_FILES, LOOK = process.env.BOOK_LOOK;
+const SLUGS = ["ahavat-torah", "daat-tevunot"], WAITING = "sefer-raziel-hamalach", BOOKS = SLUGS.map(getBookReaderManifest), FILES = process.env.BOOK_FILES, LOOK = process.env.BOOK_LOOK;
 const row = book => ({ id: `row-${book.slug}`, type: "book", label: book.title, description: book.introduction, identity_key: `book:${book.slug}`, is_active: true, created_at: "2026-09-10T00:00:00Z", book_slug: book.slug, source_ref_prefixes: [`book:${book.slug}`], identity_tiers: { digital_object: { mime: "application/pdf", url: book.pdfUrl } } });
 const pdf = path => { const book = BOOKS.find(item => new URL(item.pdfUrl).pathname === path), file = book && FILES && `${FILES}/${book.slug}.pdf`; return book ? file && existsSync(file) ? readFileSync(file) : Buffer.from("%PDF-1.4") : null; };
 // The answers of the database for one visitor: `open` is what the flags of the two books say now.

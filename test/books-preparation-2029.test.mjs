@@ -82,18 +82,18 @@ test("100 percent requires all five identified preparation steps, never an activ
 });
 
 // The acceptance of the owner, book by book: the row of the journal that holds his words.
-const APPROVED = { "daat-tevunot": "96670eb1-e2f5-406f-9b1e-f4d1f094b226" };
+const APPROVED = { "daat-tevunot": "96670eb1-e2f5-406f-9b1e-f4d1f094b226", "sefer-yetzirah": "175eedf5-dbdf-439e-bfcf-66d657e9ca42" };
 test("the acceptance step is the number of recorded checks, and a prepared book is not an approved or an open one", () => {
   const complete = [], full = [];
   for (const [slug, entry] of Object.entries(bundle.books)) {
     if (slug === "ahavat-torah") continue;
     const { steps, ready, percent } = bookPreparation(entry), record = BOOK_ACCEPTANCE[slug], count = Object.keys(record?.acceptance || {}).length;
     assert.equal(steps[4].completed, count || null, slug);
-    assert.deepEqual([record?.open, record?.promo, record?.approval?.decision, record?.opened], [undefined, undefined, APPROVED[slug], undefined], `${slug} is not open, and only the accepted book says that it was accepted`);
+    assert.deepEqual([record?.open, record?.promo, record?.approval?.decision, record?.opened], [undefined, undefined, APPROVED[slug], undefined], `${slug} is not open, and only an accepted book says that it was accepted`);
     if (steps.slice(0, 4).every(s => s.completed === s.total)) complete.push(slug);
     assert.equal(ready, complete.includes(slug) && count === 10, slug); if (ready) { assert.equal(percent, 100, slug); full.push(slug); }
   }
-  assert.deepEqual(complete.sort(), ["daat-tevunot"]); assert.deepEqual(full.sort(), complete);
+  assert.deepEqual(complete.sort(), ["daat-tevunot", "sefer-yetzirah"]); assert.deepEqual(full.sort(), complete);
   assert.deepEqual(Object.keys(BOOK_ACCEPTANCE).sort(), ["ahavat-torah", ...complete].sort());
 });
 

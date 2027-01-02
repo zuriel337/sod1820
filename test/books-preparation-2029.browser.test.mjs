@@ -35,9 +35,9 @@ test("public library opens Ahavat independently of completion and keeps other un
         await page.locator(".books29-preparation").first().waitFor();
         assert.equal(await page.locator(".books29-preparation").count(), books.length);
         assert.equal(books.length, 9, "eight books and one that was not prepared");
-        assert.equal(await page.locator('[data-book-ready="true"]').count(), 2, "only a book with every step and all ten checks is whole");
-        assert.equal(await page.getByRole("link", { name: "פתח את הספר", exact: true }).count(), 2);
-        assert.equal(await page.getByRole("button", { name: "סגור — בהכנה", exact: true }).count(), 7);
+        assert.equal(await page.locator('[data-book-ready="true"]').count(), 3, "only a book with every step and all ten checks is whole");
+        assert.equal(await page.getByRole("link", { name: "פתח את הספר", exact: true }).count(), 3);
+        assert.equal(await page.getByRole("button", { name: "סגור — בהכנה", exact: true }).count(), 6);
         assert.equal(await page.getByRole("button", { name: "סגור — בהכנה", exact: true }).evaluateAll(nodes => nodes.every(n => n.disabled)), true);
         const ahavat = page.locator('[data-book-card="ahavat-torah-prototype"]');
         assert.match(await ahavat.innerText(), /100%/);
