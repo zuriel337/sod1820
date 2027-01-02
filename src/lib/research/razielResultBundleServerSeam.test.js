@@ -921,7 +921,8 @@ test("exact expression pair returns the confirmed relation without model synthes
   assert.equal(run.result.engine, "deterministic");
   assert.match(run.result.raziel.answer, /חכמה בשיטת מסתתר = 67/);
   assert.match(run.result.raziel.answer, /בינה בשיטת רגיל = 67/);
-  assert.equal(run.calls.filter((call) => call.name === "research-run").length, 1);
+  // Both expressions are read (in parallel): the second profile is what any denial would be compared against.
+  assert.deepEqual(run.calls.filter((call) => call.name === "research-run").map((call) => call.payload.expression).sort(), ["בינה", "חכמה"]);
 });
 
 test("271 triangle question keeps חכמה as subject and opens 271 only for canonical crossings", async () => {
@@ -2142,4 +2143,41 @@ test("precedence: «מספר 337» is a canonical number subject (no expression)
   assert.equal(control.calls.filter((call) => call.name === "fn_raziel_answer").length, 1);
   assert.equal(control.result.engine, "deterministic");
   assert.match(control.result.raziel.answer, /377/);
+});
+
+test("a pair without an approved relation reads the second profile and states equal values before any denial", async () => {
+  const completed = (expression) => {
+    const bundle = expressionCrossingBundle(expression);
+    return {
+      ...bundle,
+      capability_trace: bundle.capability_trace.map((capability) => capability.key === "crossings"
+        ? {
+            ...capability,
+            trace: { confirmed_relation_source: { status: "available", semantic_status: "available", public_endpoint_status: "available" } },
+          }
+        : capability),
+    };
+  };
+  const run = await runAiAnalyze({
+    answer: noMatchAnswer(),
+    allowed: false,
+    bearer: "synthetic-anon-key",
+    body: {
+      subject: "מה הקשר בין משיח לנחש?",
+      visitor_id: "vmessiahserpentpair",
+      intelligence_level: "fast",
+      research_contract: CONTRACT,
+      conversation_resolution: expressionPairConversation("משיח", "נחש"),
+    },
+    researchBundleByExpression: { משיח: completed("משיח"), נחש: completed("נחש") },
+  });
+
+  assert.equal(run.models.length, 0);
+  assert.equal(run.result.engine, "deterministic");
+  assert.match(run.result.raziel.answer, /משיח = נחש = 358 בשיטת רגיל/);
+  assert.match(run.result.raziel.answer, /שוויון ערכים לבדו אינו קשר מאושר/);
+  assert.deepEqual(
+    run.calls.filter((call) => call.name === "research-run").map((call) => call.payload.expression),
+    ["משיח", "נחש"],
+  );
 });

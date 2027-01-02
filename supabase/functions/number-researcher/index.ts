@@ -10,6 +10,7 @@
 // מהיר יותר, וסיכון נמוך יותר לטקסט-ריק.
 import { createMaterialGate, conversationalLimit } from "../_shared/materialGate.js";
 import { createRazielInterview } from "../_shared/razielInterview.js";
+import { neutralizeOwnerAttribution } from "../_shared/razielAttribution.js";
 
 const ANTHROPIC_KEY = (Deno.env.get("ANTHROPIC_API_KEY") || "").trim();
 const MODEL = (Deno.env.get("ANALYZE_MODEL") || "claude-sonnet-5").trim();
@@ -134,8 +135,8 @@ function fmtKnowledge(k: any): string {
   if (cv.length) parts.push("התכנסויות: " + cv.join(" · "));
   const ef = (c.engraved_facts || []).slice(0, 8).map((x: any) => x.statement);
   if (ef.length) parts.push("עובדות חקוקות: " + ef.join(" · "));
-  const df = (c.definitions || []).slice(0, 4).map((x: any) => x.content);
-  if (df.length) parts.push("הגדרות צוריאל: " + df.join(" · "));
+  const df = (c.definitions || []).slice(0, 4).map((x: any) => neutralizeOwnerAttribution(x.content));
+  if (df.length) parts.push("הגדרות המערכת: " + df.join(" · "));
   return parts.length ? "== ידע קנוני (metatron_context) ==\n" + parts.join("\n") : "";
 }
 

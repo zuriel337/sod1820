@@ -43,6 +43,7 @@ import {
 } from "../../supabase/functions/_shared/numberReading.js";
 import { STRUCTURE_READING_HINT, structureReadingMaterial, structureReadingSystem } from "../../supabase/functions/_shared/structureReading.js";
 import { withProviderBackup } from "../../supabase/functions/_shared/providerBackup.js";
+import { neutralizeOwnerAttribution, RAZIEL_NO_PERSONAL_ATTRIBUTION_RULE } from "../../supabase/functions/_shared/razielAttribution.js";
 import { numberPreview, readModelStream, streamNumberAnswer, wantsNumberStream } from "../../supabase/functions/_shared/numberStream.js";
 import { verifyFunctionalPreviewIdentity } from "../../supabase/functions/_shared/functionalPreviewIdentity.js";
 import { readPersonalMemoryPolicy, gatePersonalContext, PERSONAL_MEMORY_CLOSED } from "../../supabase/functions/_shared/personalMemoryPolicy.js";
@@ -187,7 +188,7 @@ export async function runAiAnalyze({
     ...envOverrides,
   };
   const imports = [...source.matchAll(/^import .*;$/gm)].map(([line]) => line);
-  assert.equal(imports.length, 19, "review any new handler dependency before mocking it");
+  assert.equal(imports.length, 20, "review any new handler dependency before mocking it");
   assert.ok(imports[0].includes('import { callClaudeReliable }'));
   assert.ok(imports[1].includes('import { selectRazielIntelligence, RAZIEL_LEVELS }'));
   assert.ok(imports[2].includes('import { whatsappSurfaceProfileText, continuationHrefFromSurface }'));
@@ -218,6 +219,8 @@ export async function runAiAnalyze({
   // The word-structure reading and the one backup attempt: the real shared modules (no I/O of their own; reads and calls are passed in by the handler).
   assert.equal(imports[17], 'import { STRUCTURE_READING_HINT, structureReadingMaterial, structureReadingSystem } from "../_shared/structureReading.js";');
   assert.equal(imports[18], 'import { withProviderBackup } from "../_shared/providerBackup.js";');
+  // Personal attribution is removed from prompt context: the real shared module (pure, no I/O).
+  assert.equal(imports[19], 'import { neutralizeOwnerAttribution, RAZIEL_NO_PERSONAL_ATTRIBUTION_RULE } from "../_shared/razielAttribution.js";');
   let handler;
   runInNewContext(stripTypeScriptTypes(source.replace(/^import .*;\n/gm, "")), {
     Deno: { env: { get: (key) => env[key] }, serve: (fn) => { handler = fn; } },
@@ -225,6 +228,7 @@ export async function runAiAnalyze({
     crypto: { randomUUID }, selectRazielIntelligence, RAZIEL_LEVELS,
     whatsappSurfaceProfileText, continuationHrefFromSurface,
     supabaseServiceHeaders,
+    neutralizeOwnerAttribution, RAZIEL_NO_PERSONAL_ATTRIBUTION_RULE,
     verifyFunctionalPreviewIdentity: previewVerifier,
     readPersonalMemoryPolicy, gatePersonalContext, PERSONAL_MEMORY_CLOSED,
     buildRazielResultBundleConsumer,

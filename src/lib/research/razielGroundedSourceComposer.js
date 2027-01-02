@@ -374,7 +374,13 @@ function admittedEntry(entry) {
   const projection = entry?.projection;
   if (!subject || !projection || projection?.guards?.existing_result_bundle_is_authority !== true) return null;
   const findings = list(projection?.model_input?.findings).slice(0, MAX_FINDINGS);
-  return { subject, projection, findings };
+  const related = entry?.relatedProjection;
+  return {
+    subject,
+    projection,
+    findings,
+    ...(related?.guards?.existing_result_bundle_is_authority === true ? { relatedProjection: related } : {}),
+  };
 }
 
 function numericFindingValue(finding) {
@@ -980,6 +986,100 @@ function confirmedRelationSearchCompleted(entry) {
     && ["available", "not_needed"].includes(source?.semantic_status);
 }
 
+// Arithmetic equality of two expressions, read from their canonical engine profiles. It never calculates.
+// Equality of values and an approved relation of meaning are separate statements: the first is what this
+// returns, the second exists only as a confirmed-relation finding.
+const MAX_STATED_EQUALITIES = 4;
+
+function profileMethods(projection) {
+  const methods = new Map();
+  for (const item of list(projection?.model_input?.calculation_profile)) {
+    const key = cleanText(item?.method_key, 80);
+    const value = safeNumber(item?.value);
+    if (key && value != null && !methods.has(key)) {
+      methods.set(key, { key, label: cleanText(item?.method_label, 100) || key, value });
+    }
+  }
+  return [...methods.values()];
+}
+
+function namesMethod(method, ...names) {
+  return [method.key, method.label].some((candidate) => names.includes(comparableMethod(candidate)));
+}
+
+// null = the comparison could not be made (a profile is missing), which is never evidence of inequality.
+function expressionValueComparison(entry, requestedMethod = null) {
+  const first = profileMethods(entry?.projection);
+  const second = profileMethods(entry?.relatedProjection);
+  if (!first.length || !second.length) return null;
+  const regular = (method) => [method.key, method.label].some(regularMethod);
+  const great = (method) => namesMethod(method, "gadol", "גדול");
+  const wanted = comparableMethod(requestedMethod);
+  const asked = (method) => !wanted || namesMethod(method, wanted);
+  const regularFirst = first.find(regular);
+  const regularSecond = second.find(regular);
+  const secondByKey = new Map(second.map((method) => [method.key, method]));
+  const sameMethod = [];
+  let compared = 0;
+  for (const a of first) {
+    const b = secondByKey.get(a.key);
+    if (!b || !asked(a)) continue;
+    // With no final letters גדול is רגיל by construction, so it is not a second equality.
+    if (great(a) && a.value === regularFirst?.value && b.value === regularSecond?.value) continue;
+    compared += 1;
+    if (a.value === b.value) sameMethod.push([a, b]);
+  }
+  if (!compared) return null;
+  if (sameMethod.length) {
+    sameMethod.sort((x, y) => Number(regular(y[0])) - Number(regular(x[0])));
+    return { compared, pairs: sameMethod, sameMethod: true };
+  }
+  // Across methods only against a regular value; every other coincidence between methods is noise.
+  const cross = [];
+  if (regularSecond) {
+    for (const a of first) if (!regular(a) && asked(a) && a.value === regularSecond.value) cross.push([a, regularSecond]);
+  }
+  if (regularFirst) {
+    for (const b of second) if (!regular(b) && asked(b) && b.value === regularFirst.value) cross.push([regularFirst, b]);
+  }
+  return { compared, pairs: cross, sameMethod: false };
+}
+
+function unconfirmedPairAnswer(entry, expression, relatedExpression, requestedMethod) {
+  const comparison = expressionValueComparison(entry, requestedMethod);
+  const searchCompleted = confirmedRelationSearchCompleted(entry);
+  if (comparison?.pairs.length) {
+    const stated = comparison.pairs.slice(0, MAX_STATED_EQUALITIES);
+    const equalities = stated.map(([a, b]) => comparison.sameMethod
+      ? `${expression} = ${relatedExpression} = ${a.value} בשיטת ${a.label}`
+      : `${expression} בשיטת ${a.label} = ${a.value}, ו${relatedExpression} בשיטת ${b.label} = ${b.value}`).join("; ");
+    const more = comparison.pairs.length - stated.length;
+    const relationStatement = searchCompleted
+      ? `קשר משמעות מאושר בין ${expression} לבין ${relatedExpression} לא נמצא בחבילת המחקר הקנונית.`
+      : "חיפוש הקשר המאושר לא הושלם, ולכן עדיין לא ידוע אם יש ביניהם קשר משמעות מאושר.";
+    return {
+      kind: "exact_expression_relation_value_equality",
+      answer: `שוויון חשבוני מאומת במנוע: ${equalities}${more > 0 ? ` (ועוד ${more})` : ""}. ${relationStatement} שוויון ערכים לבדו אינו קשר מאושר.`,
+      anchor_value: stated[0][0].value,
+      facts: stated.flatMap(([a, b]) => [
+        { label: `${expression} · ${a.label}`, value: String(a.value) },
+        { label: `${relatedExpression} · ${b.label}`, value: String(b.value) },
+      ]),
+    };
+  }
+  if (!searchCompleted) return null;
+  if (!comparison) return {
+    kind: "exact_expression_relation_unverified",
+    answer: `קשר משמעות מאושר בין ${expression} לבין ${relatedExpression} לא נמצא בחבילת המחקר הקנונית, אבל השוואת הערכים במנוע לא הושלמה, ולכן לא נבדק אם ערכיהם שווים. אין להסיק מזה שאין ביניהם קשר.`,
+    facts: [],
+  };
+  return {
+    kind: "exact_expression_relation_negative",
+    answer: `בהשוואת שיטות החישוב שנבדקו (${comparison.compared}) לא נמצא שוויון ערכים בין ${expression} לבין ${relatedExpression}, וגם יחס ישיר, מאושר ומאומת־מנוע לא נמצא בחבילת המחקר הקנונית. אין בכך הוכחה שאין קשר במקורות אחרים.`,
+    facts: [],
+  };
+}
+
 function semanticInterpretation(entry, method) {
   const wanted = comparableMethod(method);
   if (!wanted) return null;
@@ -1062,12 +1162,7 @@ function directCanonicalAnswer(entries) {
 
   if (relatedExpression) {
     const relation = confirmedRelation(entry, relatedExpression);
-    if (!relation && confirmedRelationSearchCompleted(entry)) return {
-      kind: "exact_expression_relation_negative",
-      answer: `בחבילת המחקר הקנונית לא נמצא יחס ישיר, מאושר ומאומת־מנוע בין ${expression} לבין ${relatedExpression}. אין בכך הוכחה שאין קשר במקורות אחרים; רק שהיחס המבוקש לא אומת בחיפוש התחום הזה.`,
-      facts: [],
-    };
-    if (!relation) return null;
+    if (!relation) return unconfirmedPairAnswer(entry, expression, relatedExpression, requestedMethod);
     const result = relation.verification.engine_result;
     const semantic = semanticSentence(
       semanticInterpretation(entry, result.expression_method),

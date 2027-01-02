@@ -9,6 +9,7 @@ import {
   parseRazielNavigationRequest, resolveRazielNavigationAction, resolveRazielNavigationFollowUp, razielNavigationNeedsFocus,
   razielNavigationWhatsappText, razielNavigationIsClarification, razielWhatsappVerifiedFocus,
 } from "../_shared/razielNavigationActions.js";
+import { neutralizeOwnerAttribution, RAZIEL_NO_PERSONAL_ATTRIBUTION_RULE } from "../_shared/razielAttribution.js";
 
 const ADMIN_KEY = (Deno.env.get("FB_ADMIN_KEY") || "").trim();
 const CHRISTINA_PHONE = "972507555102";
@@ -359,7 +360,7 @@ async function fetchMetatronContext(subject, ask, channel) {
 function metatronRulesBlock(mtx) {
   const rules = typeof mtx?.rules === "string" ? mtx.rules.trim() : "";
   if (!rules) return "";
-  return "\n\n== חוקי-המערכת החיים (מטטרון — מקור-אמת יחיד, מחייבים) ==\n" + rules.slice(0, 6000);
+  return "\n\n== חוקי-המערכת החיים (מטטרון — מקור-אמת יחיד, מחייבים) ==\n" + neutralizeOwnerAttribution(rules).slice(0, 6000);
 }
 async function metatronFallbackText(subject, facts, convNote, mtx) {
   const m = mtx || await fetchMetatronContext(subject, subject, "wa");
@@ -443,7 +444,7 @@ async function razielRespond(text, chatId, quotedId, opts = {}) {
   const dialogue = await recentDialogue(chatId, 6, quotedId);
   const dialogueBlock = dialogue ? `שיחה קודמת (הקשר — כך תדע למה הכוונה בתמשיך/מה שהצעת, ומה הנושא הפעיל):\n${dialogue}\n\n` : "";
   const wantsLearn = opts.teach && LEARN_INTENT.test(cleanText);
-  const system = RAZIEL_SYSTEM + rulesBlock + ((opts.teach) ? TEACH_ADDON : "");
+  const system = RAZIEL_SYSTEM + "\n" + RAZIEL_NO_PERSONAL_ATTRIBUTION_RULE + rulesBlock + ((opts.teach) ? TEACH_ADDON : "");
   const user = `${dialogueBlock}ההודעה הנוכחית:\n"""\n${cleanText.slice(0,4000)}\n"""\n\nערכי-מנוע אפשריים למילות ההודעה (intent_before_compute_law — רלוונטי רק אם מבקשים לבדוק נושא-גימטריה מפורש; אם שיחתי/תודה/תמשיך — התעלם):\n${facts||"(לא זוהו ערכים)"}${convNote}${posts?`\n\nמתוך הפוסטים באתר (הישען על אלה — זה החומר שלנו, וציין מאיפה):\n${posts}`:""}${ctxText}${opts.extra||""}${wantsLearn?"\n\nהמשתמש רוצה ללמוד.":""}\n\nכתוב מענה לפי חוקי הברזל — קודם הבן כוונה (חוק 10), ורק אז אולי גימטריה.`;
   const guardian = () => sendGuardianFallback(cleanText, chatId, quotedId, facts, convNote, opts.welcome, mtx);
   const modelSpanId = crypto.randomUUID();

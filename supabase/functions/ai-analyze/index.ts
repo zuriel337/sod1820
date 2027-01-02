@@ -17,6 +17,7 @@ import { contextWithAskedNotes, NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NU
 import { numberPreview, readModelStream, streamNumberAnswer, wantsNumberStream } from "../_shared/numberStream.js";
 import { STRUCTURE_READING_HINT, structureReadingMaterial, structureReadingSystem } from "../_shared/structureReading.js";
 import { withProviderBackup } from "../_shared/providerBackup.js";
+import { neutralizeOwnerAttribution, RAZIEL_NO_PERSONAL_ATTRIBUTION_RULE } from "../_shared/razielAttribution.js";
 // ai-analyze — ניתוח AI גנרי. fast=true → Haiku (מהיר, לכלים אינטראקטיביים); אחרת Sonnet (עומק).
 // יושר: מפרש רק עובדות שסופקו, לא מחשב גימטריה, מפריד עובדה מפרשנות, בלי נבואות.
 //
@@ -596,7 +597,8 @@ const RAZIEL_SHARED_WARM_ACCURACY_LAYER =
   "• אל תקבע ששני מושגים קרובים הם אותו דבר בלי בסיס מפורש בחומר. אם הם קרובים אך שונים, אמור בקצרה שיש ביניהם קשר וגם הבדל, והמשך בשפה אנושית.\n" +
   "• אם לא ידועה צורת הפנייה של האדם, נסח בלשון ניטרלית (למשל: ‘אפשר להעמיק’ או ‘מה מסקרן בנושא?’) ואל תנחש מגדר.\n" +
   "• לפני ההחזרה בצע הגהה שקטה: תקן שגיאות כתיב, מילה כפולה והטיה שבורה, בלי לספר למשתמש על ההגהה.\n" +
-  "• פעולות ההמשך נבחרות בשרת מרשימה סגורה. השאר תמיד את suggested_paths ריק ואל תמציא כפתור, קישור או פעולה.\n";
+  "• פעולות ההמשך נבחרות בשרת מרשימה סגורה. השאר תמיד את suggested_paths ריק ואל תמציא כפתור, קישור או פעולה.\n" +
+  RAZIEL_NO_PERSONAL_ATTRIBUTION_RULE + "\n";
 
 type RazielSafeSuggestedPath = {
   id: "all_methods" | "open_number" | "save_conversation" | "deepen" | "save_as_life_journey_hint";
@@ -860,7 +862,7 @@ async function fetchRazielPersona(channel: string): Promise<string> {
     const r = await fetch(`${SB_URL}/rest/v1/rpc/fn_raziel_persona`, {
       method: "POST", headers: svcHeaders(), body: JSON.stringify({ p_channel: channel }),
     });
-    if (r.ok) { const t = await r.json(); if (typeof t === "string" && t.length > 60) return t; }
+    if (r.ok) { const t = await r.json(); if (typeof t === "string" && t.length > 60) return neutralizeOwnerAttribution(t); }
   } catch { /* נפילה לעותק המוטמע */ }
   return RAZIEL_SITE_FALLBACK;
 }
@@ -1231,15 +1233,15 @@ async function publishedPhraseCount(root: number): Promise<number | null> {
 function metatronRulesBlock(ctx: any): string {
   const rules = typeof ctx?.rules === "string" ? ctx.rules.trim() : "";
   if (!rules) return "";
-  return "\n\n== חוקי-המערכת החיים (מטטרון — מקור-אמת יחיד, מחייבים) ==\n" + rules.slice(0, 6000);
+  return "\n\n== חוקי-המערכת החיים (מטטרון — מקור-אמת יחיד, מחייבים) ==\n" + neutralizeOwnerAttribution(rules).slice(0, 6000);
 }
-// הקשר-הגרף (התכנסויות/הגדרות-צוריאל/גרף/עובדות-חקוקות) → תוספת-עובדות (additive, לא מחליף
+// הקשר-הגרף (התכנסויות/הגדרות המערכת/גרף/עובדות-חקוקות) → תוספת-עובדות (additive, לא מחליף
 // את עובדות-הפרונט) — משלים במה שהפרונט לרוב לא שולח: הגדרות קנוניות, צמתי-גרף, עובדות-חקוקות.
 function metatronFactsBlock(ctx: any): string {
   const c = ctx?.canonical || {};
   const parts: string[] = [];
   const defs = Array.isArray(c.definitions) ? c.definitions : [];
-  if (defs.length) parts.push("הגדרות-צוריאל קנוניות:\n" + defs.map((d: any) => "• " + String(d?.content || "").trim()).filter((x: string) => x.length > 2).join("\n"));
+  if (defs.length) parts.push("הגדרות המערכת הקנוניות:\n" + defs.map((d: any) => "• " + neutralizeOwnerAttribution(d?.content).trim()).filter((x: string) => x.length > 2).join("\n"));
   const conv = Array.isArray(c.convergences) ? c.convergences : [];
   if (conv.length) parts.push("התכנסויות (ערך → גודל-קבוצה): " + conv.map((x: any) => `${x?.value}→${x?.group_size}`).join(" · "));
   const graph = Array.isArray(c.graph) ? c.graph : [];
@@ -2068,6 +2070,7 @@ type RazielCanonicalBundleRead = {
   outcome: string;
   traceId: string | null;
   projection: any | null;
+  relatedProjection?: any;
   error: string | null;
   ms: number;
 };
@@ -2238,6 +2241,7 @@ function razielCanonicalBundleComposition(reads: RazielCanonicalBundleRead[], la
           identifyObservedMethod: read.identifyObservedMethod,
         },
     projection: read.projection,
+    relatedProjection: read.relatedProjection,
   })), { layerReads: layerReads.filter((read) => read.ok && read.projection && read.number != null).map(toInput) });
 }
 
@@ -3698,19 +3702,30 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
       const canonicalNumbers = rNcPairDesc?.numbers
         ?? (rNcDesc?.mode === "synthesis" ? [rNcDesc.number] : []);
       if (rCanonicalResearchOptIn && rExpressionCrossingHint) {
-        const expressionRead = await runRazielCanonicalBundle({
+        // A question about two expressions compares their engine values before anything is denied, so the
+        // second expression's canonical profile is read too (same contract and caller, in parallel, so the
+        // answer does not wait longer). It is a comparison input only, never a subject of the composition.
+        const readExpression = (expression: string, extra: Record<string, unknown> = {}) => runRazielCanonicalBundle({
           contract: RAZIEL_CANONICAL_EXPRESSION_CROSSING_CONTRACT,
-          expression: rExpressionCrossingHint.expression,
-          relatedExpression: rExpressionCrossingHint.relatedExpression,
-          requestedMethod: rExpressionCrossingHint.requestedMethod,
-          observedValue: rExpressionCrossingHint.observedValue,
-          identifyObservedMethod: rExpressionCrossingHint.identifyObservedMethod,
+          expression,
+          ...extra,
           question: rSubject,
           visitorId: body?.visitor_id,
           interactionId: body?.interaction_id,
           authorization: req.headers.get("authorization") || "",
           trace: activeTrace,
         });
+        const relatedExpression = rExpressionCrossingHint.relatedExpression;
+        const [expressionRead, partnerRead] = await Promise.all([
+          readExpression(rExpressionCrossingHint.expression, {
+            relatedExpression,
+            requestedMethod: rExpressionCrossingHint.requestedMethod,
+            observedValue: rExpressionCrossingHint.observedValue,
+            identifyObservedMethod: rExpressionCrossingHint.identifyObservedMethod,
+          }),
+          relatedExpression ? readExpression(relatedExpression) : null,
+        ]);
+        if (partnerRead?.ok && partnerRead.projection) expressionRead.relatedProjection = partnerRead.projection;
         rCanonicalBundleReads = [expressionRead];
         if (expressionRead.ok && expressionRead.projection) {
           let composition = razielCanonicalBundleComposition(rCanonicalBundleReads);

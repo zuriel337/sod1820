@@ -5,6 +5,7 @@ import { runInNewContext } from "node:vm";
 import { webcrypto } from "node:crypto";
 import { createMaterialGate, conversationalLimit } from "../../supabase/functions/_shared/materialGate.js";
 import { createRazielInterview } from "../../supabase/functions/_shared/razielInterview.js";
+import { neutralizeOwnerAttribution } from "../../supabase/functions/_shared/razielAttribution.js";
 import { TOKEN, SERVICE, ANON } from "../fixtures/raziel-interview-787.mjs";
 
 // Execute the actual Deno endpoint. All dependencies/I/O are real modules or mocks;
@@ -14,11 +15,13 @@ export function numberResearcherHandler(f, configured = true) {
   assert.deepEqual([...source.matchAll(/^import .*;$/gm)].map(([line])=>line),[
     'import { createMaterialGate, conversationalLimit } from "../_shared/materialGate.js";',
     'import { createRazielInterview } from "../_shared/razielInterview.js";',
+    'import { neutralizeOwnerAttribution } from "../_shared/razielAttribution.js";',
   ],"new handler dependencies require explicit review");
   let fn;
   const env = { SUPABASE_URL:"https://fixture.invalid",SUPABASE_SERVICE_ROLE_KEY:SERVICE,SUPABASE_ANON_KEY:ANON,ANTHROPIC_API_KEY:configured?"synthetic-model-key":"" };
   runInNewContext(stripTypeScriptTypes(source.replace(/^import .*;\n/gm,"")),{
     Deno:{env:{get:k=>env[k]},serve:f=>{fn=f;}},
+    neutralizeOwnerAttribution,
     createMaterialGate: opts=>createMaterialGate({...opts,fetchImpl:f.fetchImpl}), conversationalLimit,
     createRazielInterview: opts=>createRazielInterview({...opts,fetchImpl:f.fetchImpl}),
     fetch:f.fetchImpl,Request,Response,Headers,URL,AbortController,AbortSignal,TextEncoder,TextDecoder,
