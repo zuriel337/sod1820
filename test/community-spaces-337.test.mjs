@@ -79,7 +79,8 @@ test("one gate: the chat space is the main chat itself, every other space is the
   assert.match(bar, /aria-current=\{space\.id === current \? "page" : undefined\}/);
   assert.ok(!/talk\.classic|לצ׳אט הוותיק/.test(bar + front), "the old second button is gone");
   assert.match(front, /classic && !SPACES_ON && <Menu6/);
-  assert.match(page, /SPACES_ON \? React\.lazy\(\(\) => import\("\.\/CommunitySpacesGate\.jsx"\)\) : null/, "closed, the chat page is exactly what it was");
+  assert.match(page, /(?:REMEZ_OPEN \|\| )?import\.meta\.env\.VITE_COMMUNITY_ONE_PREVIEW === "true" \? React\.lazy\(\(\) => import\("\.\/CommunitySpacesGate\.jsx"\)\) : null/, "closed, the chat page is exactly what it was");
+  if (/export const REMEZ_OPEN = true;/.test(read("src/lib/community/communityHierarchy2029.js"))) assert.match(page, /REMEZ_OPEN \|\| import\.meta/, "the commit that opens the community mounts the gate on the chat page");
 });
 
 test("one responsive standard: a golden thread on a phone, columns on a desk, one markup; the activity clock is kept and the gate has no second line of hint", () => {

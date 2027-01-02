@@ -32,7 +32,6 @@ function HistoricalForumDiscussions() {
 }
 
 // Reuse the existing rail in the public reader and isolated review only.
-import { SPACES_ON } from "../lib/community/communitySpacesOpen.js";
 import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
 // Reserve the same mobile row or desktop column throughout both lazy imports.
 import "../components/experience2029/orGeulaStory2029.css";
@@ -50,7 +49,9 @@ export default function CommunityChatTransition2029Page() {
 }
 
 // The one gate of the community at the head of the main chat (337, 29.12.2026): closed until the community is open or in the isolated review build. Lazy, so the chat's own bytes do not move.
-const SpacesGate = SPACES_ON ? React.lazy(() => import("./CommunitySpacesGate.jsx")) : null;
+// While it is closed the condition is the review build's own flag, written here: a flag imported from another module leaves an unused chunk in the public build and grows the entry's
+// preload list (speed budget). The commit that opens the community (REMEZ_OPEN) must add it here too; test/community-spaces-337.test.mjs fails if it does not.
+const SpacesGate = import.meta.env.VITE_COMMUNITY_ONE_PREVIEW === "true" ? React.lazy(() => import("./CommunitySpacesGate.jsx")) : null;
 
 function Chat({ leadingContent = null, statistics }) {
   const [params] = useSearchParams();
