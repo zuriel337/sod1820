@@ -29,5 +29,10 @@ export function productionApp2029Source(source) {
     assert.ok(result.includes(guarded), `${route} must use its own public history reader and build guard`);
     result = result.replace(guarded, "");
   }
+  // Raziel private preview entry: build-flag gated, built only by the protected review build of its one branch.
+  assert.match(source, /const razielEntryPreviewEnabled = import\.meta\.env\.VITE_RAZIEL_ENTRY_PREVIEW === "true";/);
+  const razielEntry = result.match(/\{razielEntryPreviewEnabled && <Route path="\/2029\/raziel" element=\{.*<RazielPreviewEntry2029 \/>.*\} \/>\}/)?.[0];
+  assert.ok(razielEntry, "/2029/raziel must retain its explicit preview guard");
+  result = result.replace(razielEntry, "");
   return result;
 }
