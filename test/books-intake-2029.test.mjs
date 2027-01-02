@@ -28,7 +28,7 @@ test("a book that lacks part of the standard is named, and never passes in silen
   assert.deepEqual(without({ author: "" }), ["מחבר"]);
   assert.deepEqual(without({ chapters: book.chapters.slice(1) }), ["חלקים שמכסים את כל העמודים"]);
   assert.deepEqual(without({ intake: { ...intake, shelf: ["nowhere", 1] } }), ["מקום על המדף"]);
-  assert.deepEqual(without({ intake: { ...intake, edition: { ...intake.edition, status: "open" } } }), ["מה לא ידוע על המהדורה"]);
+  assert.deepEqual(without({ intake: { ...intake, edition: { ...intake.edition, status: "open", open: "" } } }), ["מה לא ידוע על המהדורה"]);
   assert.deepEqual(without({ intake: { ...intake, printed: [{ from: 5, to: 44, first: 1 }, { from: 40, to: 48, first: 41 }] } }), ["מספור הדפוס"]);
 });
 
@@ -68,6 +68,7 @@ test("a place inside a book says the scan and the print apart, as they were read
   // Four printed pages are not in this scan, so the numbering jumps twice.
   assert.deepEqual([9, 63, 64, 65, 66, 84].map(page => print("maamar-esther", page)), ["עמוד 1", "עמוד 55", "עמוד 58", "עמוד 59", "עמוד 62", "עמוד 80"]);
   assert.equal(print("sefer-yetzirah", 203), null, "a numbering that was not looked at is not guessed");
+  assert.equal(printedPage({ intake: { printed: [] } }, 203), null, "a numbering that was not looked at is not guessed");
   assert.deepEqual(bookPlace("ahavat-torah", 40, 42), { slug: "ahavat-torah", source: "book:hebrewbooks:5635", title: "אהבת תורה", edition: of("ahavat-torah").intake.edition.line, page: 40, to: 42, locator: "p40-42", chapter: "letters", printed: "עמוד 35 בחלק א׳", label: "אהבת תורה, עמודים 40–42 בסריקה (עמוד 35 בחלק א׳ בדפוס)", href: "/book/ahavat-torah?page=40" });
   assert.equal(bookPlace("no-such-book", 1), null); assert.equal(bookPlace("sefer-habahir", 999).page, 48);
 });
@@ -80,6 +81,20 @@ test("nothing counts the books by hand, and the library leads with the book that
 
 test("the edition of a scan is the one the page texts were read from", () => {
   for (const book of BOOKS) { const file = `public${book.pageTextUrl}`; assert.ok(existsSync(new URL(file, root)), file); const text = JSON.parse(read(file)); assert.equal(text.pages.length, book.pdfPages, book.slug); assert.equal(text.source_identity, book.intake.identity, book.slug); }
+});
+
+test("the library that made a scan is named with a door to its record, by one component, and a scan without a record says so", () => {
+  for (const { slug, intake: { edition } } of BOOKS) {
+    if (edition.record) { assert.match(edition.record.url, /^https:\/\//, slug); assert.ok(edition.record.url.endsWith(edition.record.id), slug); }
+    else assert.ok(edition.typed || edition.open, `${slug}: a scan without a record is an open question`);
+  }
+  for (const file of ["src/pages/BookEntrancePage.jsx", "src/pages/BookPartPage.jsx", "src/pages/RoyalLibrary2029Page.jsx", "src/components/books2029/royal/RoyalSource2029.jsx"]) { assert.match(read(file), /<EditionLine edition=/, file); assert.doesNotMatch(read(file), /edition\.scan/, file); }
+});
+
+test("a year that the library only estimates is never said as the year of the print", () => {
+  const book = of("sefer-yetzirah"), { edition } = book.intake;
+  assert.match(edition.open, /הספרייה משערת: סביב 1884/);
+  assert.doesNotMatch(JSON.stringify([bookEntranceMetadata(book), bookPlace(book, 31), { ...book, intake: { ...book.intake, edition: { ...edition, open: "" } } }]), /1884/);
 });
 
 test("an address of a book that has no record is asked from the public sources, and never opens an empty entrance", () => {
@@ -103,6 +118,11 @@ test("a long name of a book breaks into lines, whatever order the style files ar
   const entrance = read("src/components/books2029/royal/bookEntrance.css");
   assert.match(entrance, /\.arb29 \.bke \.arb29-title\{white-space:normal/, "stronger than the one-line title of the rooms (.arb29 .arb29-title)");
   assert.equal(entrance.match(/\.arb29 \.bke \.arb29-title\{/g).length, 2);
+});
+
+test("the address of a part opens the part, not the entrance of the book, and carries no desk", () => {
+  const router = read("src/pages/RoyalBooks2029Page.jsx");
+  assert.match(router, /!part && isBookEntrance\(search, hash\) \? <Door \/> : <Reader \/>;\n  if \(part\) return page;/);
 });
 
 test("the link to the contents opens the entrance of the book at its contents, in both entrances", () => {

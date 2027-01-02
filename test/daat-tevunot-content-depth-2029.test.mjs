@@ -26,7 +26,7 @@ function immutableDigest(data, collection, editable) {
 
 test("Daat content depth preserves every reviewed non-companion field", () => {
   assert.equal(immutableDigest(map, "units", ["question", "argument_steps", "conclusion", "companion_explanation"]),
-    "0ebc60e7bdf5fc7b29bedfa61dabf37cfd2128bc6ddd0f877eeef76970c78795");
+    "c1572e6399c8cec3176515fff9d21cfb3c5000e2d12abdda63a7e04dd9e35898");
   assert.equal(immutableDigest(commentary, "pages", ["companion_explanation", "reading_points"]),
     "693e65096de87c78b3997d0bbb4b1e2ab0fc31cc941813d7ab2786c07a4c8d07");
 });
@@ -84,9 +84,13 @@ test("structure specifications remain source-only illustrations with anchored co
 test("the two reported witness anomalies are corrected without inventing text", () => {
   const fixes = map.source_witness_reconciliation;
   assert.equal(fixes.id, "daat-tevunot-witness-reconciliation:20261027");
-  assert.equal(fixes.corrections.length, 2);
+  assert.equal(fixes.corrections.length, 3);
   const section48 = section(48);
-  const section167 = section(167);
+  const section42 = section(42), section167 = section(167);
+  // The heading of a sound file in the source page is a note of the source, never the words of the book.
+  assert.ok(section42.source_quote.endsWith("השכר על העבודה שנעשית כבר."));
+  assert.equal(section42.extraction_anchor, section42.source_quote);
+  assert.match(fixes.corrections[2].issue, /2904949/); assert.match(fixes.corrections[2].resolution, /לא יוחסה לדברי הספר/);
   assert.doesNotMatch(section48.source_quote, /mw-parser-output|psuq2|font-family/);
   assert.match(section48.source_quote, /תנו עוז לאלהים/);
   assert.equal(section167.source_quote, "אמנם לפי הדרך הזה היה ראוי שכל הצדיקים לא יהיו אלא מיוסרים, והרי המציאות אינו כן.");

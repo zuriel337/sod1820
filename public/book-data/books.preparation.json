@@ -71,24 +71,28 @@
         {
           "id": "editorial",
           "label": "עמודים שנקראו שוב מול הסריקה",
-          "completed": null,
+          "completed": 99,
           "total": 99
         },
         {
           "id": "reader",
           "label": "בדיקות קבלה של הספר",
-          "completed": null,
+          "completed": 10,
           "total": 10
         }
       ],
       "inputs": [
         {
           "path": "public/book-data/daat-tevunot.commentary.json",
-          "sha256": "70a37aff07414b7942fcbd389c19c63b0ee6b855b5ea1625255e8fab32f197b2"
+          "sha256": "3c23d7a9ec912c89cf6869536ee49a3d82a7173006024f5b2ee77c9754adfbdd"
         },
         {
           "path": "public/book-data/daat-tevunot.internal-map.json",
-          "sha256": "ac892d6486906af4cb8d548ad4e22edc646e85bbf5f5e357529ed52503f0d834"
+          "sha256": "c62f7af1460aec2399e7a82764d4dbdbd0a1932e8c7fb1674adc88ed351f8671"
+        },
+        {
+          "path": "docs/research-library/daat-tevunot/page-review.json",
+          "sha256": "4d2401646955d16ae2303549688071a0bf8f6d1c68203eb93ad129d99848a4a8"
         }
       ]
     },

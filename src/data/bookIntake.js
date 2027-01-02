@@ -15,12 +15,13 @@ const letters = n => { let rest = n, text = ""; for (const [value, letter] of HE
 export function printedPage(manifest, page) {
   const run = manifest?.intake?.printed.find(item => page >= item.from && page <= item.to); if (!run) return null;
   const step = page - run.from, where = run.run ? ` ב${run.run}` : "";
-  if (!run.leaf) return { number: run.first + step, label: `עמוד ${run.first + step}${where}` };
+  if (!run.leaf) return { number: run.first + step, label: `עמוד ${run.letters ? letters(run.first + step) : run.first + step}${where}` };
   const number = run.first + Math.floor(step / 2), side = step % 2 ? "ב" : "א";
   return { number, side, label: `דף ${letters(number)} ע״${side}${where}` };
 }
 
 /** The way to the pages themselves: a scan of a print, or an edition that was typed and set for the site. */
+export const pageWitness = manifest => (manifest?.intake?.edition.typed ? "במהדורה" : "בסריקה");
 export const pageDoor = manifest => (manifest?.intake?.edition.typed ? "לעמודי המהדורה" : "לראות את הדפוס");
 
 /** A place inside a book, said the same way to the reader, to a saved item and to a journey: the source, the edition, the page of the scan, the printed page and the way back. */

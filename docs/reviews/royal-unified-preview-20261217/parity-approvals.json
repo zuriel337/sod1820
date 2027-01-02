@@ -324,6 +324,7 @@
     {"kind": "renamed", "token": "name:SOD1820 · בית", "to": "name:סוד 1820 כי לה׳ המלוכה · בית", "where": "everywhere"},
     {"kind": "renamed", "token": "name:SOD1820", "to": "name:סוד 1820", "where": ["/2029", "/"]},
     {"kind": "renamed", "token": "name:מה קורה ב־SOD1820", "to": "name:מה קורה בסוד 1820", "where": ["/stats"]},
-    {"kind": "renamed", "token": "button:זה הספר עצמו", "to": "button:זה הספר עצמו לא נמצא, מתוך …", "where": ["/books", "/book/:slug", "/book/:slug/*"]}
+    {"kind": "renamed", "token": "button:זה הספר עצמו", "to": "button:זה הספר עצמו לא נמצא, מתוך …", "where": ["/books", "/book/:slug", "/book/:slug/*"]},
+    {"kind": "renamed", "token": "name:בסריקה…", "to": "name:עמוד … …", "where": "everywhere", "note": "The label of a saved place in a book. The word comes from the record of the book (pageWitness): a scan says the same word as before, a typed edition says במהדורה."}
   ]
 }

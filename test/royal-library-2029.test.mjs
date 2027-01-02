@@ -7,7 +7,7 @@ import { AHAVAT_PART_WORDS } from "../src/data/ahavatPartsWords2029.js";
 import { getAllBookReaderManifests } from "../src/data/bookReader2029.js";
 import { characterOf, LIBRARY_METADATA, LIBRARY_NEW_SHELF, shelvesFor, LIBRARY_TANAKH } from "../src/data/royalLibrary2029.js";
 import { bookIsOpen2029 } from "../src/lib/bookOpen2029.js";
-import { BOOK_REGISTRATIONS } from "../src/data/bookRegistrations2029.js";
+import { bookFlag, BOOK_REGISTRATIONS } from "../src/data/bookRegistrations2029.js";
 import { PUBLIC_READING_PROFILE_ID, publicReadingPath } from "../src/lib/publicReadingRelease2029.js";
 
 const root = new URL("../", import.meta.url), read = path => readFileSync(new URL(path, root), "utf8");
@@ -123,7 +123,9 @@ test("one flag opens and closes the reading of a book, for the page and the serv
   const gate = read("src/components/books2029/royal/BookGate2029.jsx"); assert.match(gate, /if \(isAdmin \|\| !book \|\| book\.open\) return children;/); assert.match(gate, /loading \|\| asking \?[\s\S]{0,260}: <Navigate replace to=\{`\/books\?shelf=\$\{slug\}`\} \/>/);
   for (const name of ["AhavatEntrance2029Page", "AhavatPart2029Page", "AhavatRoyalBook2029Page"]) assert.match(read(`src/pages/${name}.jsx`), new RegExp(`export default function ${name}\\([^)]*\\) \\{ return <BookGate2029 slug="ahavat-torah">`), name);
   // The reader stands behind the state of the book that the address names, so a book in preparation leads to its shelf and never to a closed page.
-  assert.match(read("src/pages/BookReader2029Page.jsx"), /return <BookGate2029 slug=\{slug\}>\{place \? <BookPart [^\n]*<PublicLibraryContinuity2029Page kind="books" \/>\}<\/BookGate2029>/);
+  const reader = read("src/pages/BookReader2029Page.jsx"); assert.match(reader, /const \{ slug, "\*": rest = "" \} = useParams\(\), place = rest\.replace\([^)]*\), book = getBookReaderManifest\(slug\);/);
+  assert.match(reader, /return <BookGate2029 slug=\{slug\}>\{book\?\.intake\?\.parts \? <Part [^>]*\/> : place \? <PartAddress [^>]*\/> : <Printed kind="books" \/>\}<\/BookGate2029>;/, "the words by parts and the reader of the print both stand behind the gate");
+  assert.match(reader, /Part = lazy\(\(\) => import\("\.\/BookPartPage\.jsx"\)\), Printed = lazy\(\(\) => import\("\.\/PublicLibraryContinuity2029Page\.jsx"\)\);/);
   assert.match(read("src/App2029.jsx"), /if \(!isAdmin \|\| loading \|\| !slug\) return <Locked flag="lock_books" homeHref="\/2029"><RoyalBooks2029Page \/><\/Locked>;/);
   assert.match(read("src/pages/RoyalBooks2029Page.jsx"), /search === "\?view=desk" && isAdmin && !loading \? <Desk \/>/, "the desk opens for an admin only");
 });
