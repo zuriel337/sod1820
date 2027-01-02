@@ -110,6 +110,7 @@ self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.pathname.s
         if (url.pathname.startsWith('/auth/v1/')) {
           const request = new Request(url, { method: req.method, headers: req.headers, ...(req.method === 'GET' || req.method === 'HEAD' ? {} : { body }) });
           const response = await auth.handle(request);
+          if (response.type === 'error') return res.destroy();   // Response.error(): the connection breaks, as with no network
           return send(response.status, 'application/json', await response.text(), cors);
         }
         // Edge-function calls that really reach the Supabase origin (the worker's denials never get here); answered as before (404).

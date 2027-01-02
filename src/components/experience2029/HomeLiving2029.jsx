@@ -1,3 +1,4 @@
+import CanonicalProgress from "../CanonicalProgress.jsx";
 import RoyalGaugeSlot2029 from "../gauges2029/RoyalGaugeSlot2029.jsx";
 import { OWNER_HALL } from "../../lib/publicLaunch2029.js";
 import NavigationIcon2029 from "./NavigationIcon2029.jsx";
@@ -6,7 +7,7 @@ import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 // invents a number: rows come from the shared Home reads (props) and from the bounded public readers in lib/research/homeLiving2029Readers.js, each admitted when its
 // section approaches the screen (Speed Law: this file is its own lazy chunk; no static import joins the shell).
 import React, { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { use2029Shell } from "./Sod2029Shell.jsx";
 import WatchButton from "../WatchButton.jsx";
 import BellGlyph from "../BellGlyph.jsx";
@@ -608,13 +609,14 @@ function shortFront337(updates, navigate, worldOpen, category, target, orGeulaOp
       gate(LANGUAGE_GATE,T.gateLanguage,'M3 5h11M8 2v3M12 5q-1 8-9 12M5 9q2 5 6 6M12 21l5-12 5 12M14 17h6')
     ]})
   ]});
-  // The year window and the river entry stand before the stream (ZURIEL 23.12.2026, journal 806521a7), after the open rooms (ZURIEL 24.12.2026). Their place is held before they load.
-  const thisTime=h('div',{id:'hl29-now',className:'time337','data-home-living':'discovery',style:{minHeight:420},children:h(Suspense,{fallback:null,children:h(TimeWindow337,{})})});
-  const riverEntry=h('div',{className:'seqentry337',style:{minHeight:92},id:'home-river-entry',children:h(Suspense,{fallback:null,children:h(DiscoverySequence2029,{})})});
+  // The river of hints stands before the stream, open (ZURIEL 1.1.2027), where the year window stood. The window waits right under it behind one button.
+  // Its place is held before it loads.
+  const thisTime=h(TimeGate337,{});
+  const riverEntry=h('div',{className:'seqentry337',style:{minHeight:92},id:'home-river-entry',children:h(Suspense,{fallback:h('div',{style:{minHeight:1200}}),children:h(DiscoverySequence2029,{})})});
    // Preview for acceptance: the open rooms, year window, river, reality stream, search, Remez community.
    // ZURIEL 24.12.2026: the newest gematria, one short row before the stream. Its place is held before it loads.
    const newest=h('div',{className:'newgem337',id:'home-new-gematria',children:h(Suspense,{fallback:null,children:h(HomeNewGematria2029,{})})});
-   // ZURIEL 24.12.2026: the royal entrance to the waterfall of hints, under the river entry. Its place is held before it loads.
+   // ZURIEL 24.12.2026: the royal entrance to the waterfall of hints, under the river. Its place is held before it loads.
    const fallGate=h('div',{className:'fallgate337',id:'home-fall-gate',children:h(Suspense,{fallback:null,children:h(HomeFallGate2029,{})})});
    const afterUpdates=many(L.Fragment,{children:[updates,h('div',{className:'notice337',id:'home-newsletter',children:h(Suspense,{fallback:null,children:h(HomeNotice337,{})})})]});
    return many(L.Fragment,{children:[opening,
@@ -622,7 +624,7 @@ function shortFront337(updates, navigate, worldOpen, category, target, orGeulaOp
    // (royal-home-opening.mjs): above them they would push the drawn rooms down, and under the gates of the Hall they would be pushed when those arrive.
    // ZURIEL 29.12.2026: the reality map stands right under the updates and belongs to them (HomeMapPost337), so it never repeats a Post they show.
    // ZURIEL 29.12.2026: a word from the system after them, while rooms are still opening. Its place is held before it loads.
-   document.documentElement.dataset.palace337 ? h(PalaceReview337,{under:afterUpdates}) : afterUpdates, thisTime, riverEntry, fallGate, newest,
+   document.documentElement.dataset.palace337 ? h(PalaceReview337,{under:afterUpdates}) : afterUpdates, riverEntry, h('div',{className:'beside337',children:[thisTime,fallGate]}), newest,
    worldOpen&&h(Near337,{id:'arrivals',force:!!target,children:h(River337,{compact337:true,targetImageId:target})}),
    // ZURIEL 24.12.2026: the book stands on the Home, after the reality stream, only while the Books are open; its scene loads when the row comes near.
    booksOpen&&h(Near337,{id:'ahavat-torah',force:location.hash==='#ahavat-torah',children:h(BookPromo337,{})}),
@@ -676,6 +678,17 @@ function PalaceReview337({ under }) {
 
 const River337=lazy(()=>import('../research/RealityRiver2029.jsx'));
 const TimeWindow337=lazy(()=>import('./TimeNow2029.jsx'));
+// Nothing of the year window is loaded or read until the button, or a link to #hl29-now, asks for it. Once opened it stays, so reopening reads nothing again.
+function TimeGate337(){
+ const location=useLocation(),asked=location.hash==='#hl29-now';
+ const [open,setOpen]=useState(asked),opened=useRef(open);
+ opened.current=opened.current||open;
+ useEffect(()=>{if(asked)setOpen(true)},[asked,location.key]);
+ return L.jsxs('div',{id:'hl29-now',className:'time337','data-home-living':'discovery',children:[
+  L.jsx('button',{type:'button',className:'timegate337','data-time-open':open?undefined:'','aria-expanded':open,onClick:()=>setOpen(!open),children:open?'סגירת העת הזאת ⌃':'העת הזאת · כל הגילויים ⌄'}),
+  opened.current&&L.jsx('div',{hidden:!open,children:L.jsx(Suspense,{fallback:L.jsx(CanonicalProgress,{compact:true,title:'טוען את העת הזאת'}),children:L.jsx(TimeWindow337,{})})})
+ ]});
+}
 const Five337=lazy(()=>import('./DimensionFiveRow2029.jsx'));
 const BookPromo337=lazy(()=>import('../books2029/royal/promo/HomeBookPromo2029.jsx'));
 function Near337({id,force,children}){

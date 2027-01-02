@@ -1,5 +1,5 @@
 // Lifecycle/IO helper of the existing ResearchProvider, NOT a second Research OS/store.
-// Same research_items/user_research. A fixed principal, immutable queued batches, one in-flight
+// Same research_items/user_research. A fixed principal, queued batches that are immutable from the moment they are sent, one in-flight
 // request, server revision CAS and durable receipts prevent stale/duplicate destructive replay.
 import { applyResearchOps, assertCloudSnapshot, emptyResearchState, normalizeResearchState,
   newResearchId, principalToken, principalStateKey, principalContextKey, LEGACY_UNSCOPED_KEY,
@@ -222,9 +222,10 @@ export function createResearchSyncRuntime({ userId = null, storage, session, rea
         // session Context, so it may resume the same principal's private cloud Context. This is
         // what lets an exact-SHA Preview change without making the user's Life Journey disappear.
         const hydratedContext = state.context ?? (hasQueuedContextIntent ? null : cloudContext);
-        // Local items the account has not confirmed are set aside (never dropped, never auto-synced) before the replacement.
-        if (state.saved.length || state.cart.length || state.pinned.length || state.collections.length || state.journeys.length || state.history.length) {
-          (await lazyLocalOnly()).preserve({ ...localOnlyContext(), local: state, after: applyResearchOps(cloud, queue.flatMap(b => b.ops)) });
+        // What waited while the account was unread is placed in the account's own lists first (it was decided against this device only), and local items
+        // the account has not confirmed are set aside (never dropped, never auto-synced) before the replacement. One rule, loaded on demand.
+        if (queue.length || state.saved.length || state.cart.length || state.pinned.length || state.collections.length || state.journeys.length || state.history.length) {
+          queue = (await lazyLocalOnly()).arrive({ ...localOnlyContext(), cloud, queue, sent: inflight?.batch_id });
           if (!active || generation !== epoch) return;
         }
         state = { ...applyResearchOps(cloud, queue.flatMap(b => b.ops)), context: state.context ?? hydratedContext };
@@ -311,12 +312,12 @@ export function createResearchSyncRuntime({ userId = null, storage, session, rea
     writeIntent = true; touched = true;
     resolving = true; status = 'resolving'; notify();
     try {
-      const cloud = assertCloudSnapshot(await readCloud(userId));
+      const cloud = assertCloudSnapshot(await readCloud(userId)), kept = await lazyLocalOnly();
       if (!active || epoch !== generation) return false;
       // Preserve the disputed batch in its old journal for explicit recovery/provenance.
       storage.setItem(`${journalKey || `${key}:pending:${selfId}`}:conflict:${idFactory()}`, JSON.stringify({ principal, revision, queue, inflight }));
       if (action === 'keep_remote') queue = [];
-      else queue = queue.map(b => ({ ...b, batch_id: idFactory() }));
+      else queue = kept.place(cloud, queue.map(b => ({ ...b, batch_id: idFactory() })));   // re-applied on the account as it is now, each item in its own row
       inflight = null; revision = cloud.revision;
       state = { ...applyResearchOps(cloud, queue.flatMap(b => b.ops)), context: state.context };
       status = queue.length ? 'pending' : 'synced';

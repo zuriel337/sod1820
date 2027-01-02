@@ -7,6 +7,8 @@
 // owns the membership), its name linking to the series page (/2029/posts?series=dimension-five, the one series address) and its publisher.
 // The series' small follow bell (the Post's family, ZURIEL 2.12.2026) sits in the header; the footer loads on approach, so it adds nothing to the entry's map
 // (Speed Law). Colours, type and radius are the Royal layer's tokens in the three display modes.
+// The footer's row follows the whole category (ZURIEL 31.12.2026): a guest creator's Post stands in it by its date, with its own credit. The series, its page and its
+// player are unchanged.
 // Loaded on approach by the footer (Footer2029.jsx), never with the page; not on the Home, the Heichal or the Bible code (ZURIEL 29.11.2026).
 // Measured as a STORY (ZURIEL 29.11.2026: "כל סטורי צריך מדידה"): the story_2029 family (traffic_intelligence_law STORY 2029 EVENT FAMILY,
 // in ingest_event v_spec and the request worker), registered when this module loads, as the family asks: content_world "dim5", entry_surface
@@ -70,7 +72,8 @@ export default function DimensionFiveRow2029({ surface = "footer", exclude = nul
     if (home337) setState({ loading:true, items:[] });
     const request = home337 && stars337
       ? fetchContentSubSeriesMembers2029('beyond-the-stars', { media:true, limit:4, signal:controller.signal })
-      : fetchContentSeriesMembers2029(D5_SERIES_KEY, { media:home337, limit:home337?4:D5_ROW_LIMIT, signal:controller.signal });
+      : home337 ? fetchContentSeriesMembers2029(D5_SERIES_KEY, { media:true, limit:4, signal:controller.signal })
+      : import("../../lib/research/dimensionFiveSeries2029.js").then(module => module.fetchDimensionFiveLatest2029({ limit:D5_ROW_LIMIT, signal:controller.signal }));
     request
       .then(items => !controller.signal.aborted && setState({ loading: false, items: exclude && exclude.size ? items.filter(item => !exclude.has(String(postAddressSlug(item.href)))) : items }))
       .catch(() => { if (!controller.signal.aborted) setState({ loading: false, failed:true, items: [] }); });
@@ -122,14 +125,16 @@ export default function DimensionFiveRow2029({ surface = "footer", exclude = nul
       {state.loading
         ? Array.from({ length: 6 }, (_, i) => <li key={i} className="d5r29-card is-skel" aria-hidden={i ? "true" : undefined}>
           <span className="d5r29-media" />{i === 0 ? <WaitingLine as="span" className="d5r29-status">טוען את סרטוני מימד חמש…</WaitingLine> : null}</li>)
-        : state.items.map((item, index) => <li key={item.id} className="d5r29-card" data-story-index={index}>
-          <a href={item.href} onClick={event => openAt(event, index)} data-dimension-five-card={item.id}>
+        // A guest creator's Post is not a chapter of the series: it is not counted as one, it names its creator, and it opens as its page (as on the Home).
+        : state.items.map((item, index) => <li key={item.id} className="d5r29-card" data-story-index={item.guest337 ? undefined : index}>
+          <Link to={item.href} onClick={item.guest337 ? undefined : event => openAt(event, index)} data-dimension-five-card={item.id}>
             <span className="d5r29-media">
               {item.imageUrl ? <img src={thumb(item.imageUrl, 200) || item.imageUrl} alt="" loading="lazy" decoding="async" /> : <span className="d5r29-glyph" aria-hidden="true">🌀</span>}
               <i aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></i>
             </span>
             <span className="d5r29-title">{item.title}</span>
-          </a>
+            {item.guest337 && item.author ? <small className="d5r29-by" dir="auto">{item.author}</small> : null}
+          </Link>
         </li>)}
     </ul>
     {open ? <React.Suspense fallback={null}>

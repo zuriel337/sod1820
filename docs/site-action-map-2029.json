@@ -4549,13 +4549,13 @@
     "test/finding-identity-rooms-337.test.mjs",
     "test/first-words-2029.test.mjs",
     "test/footer-2029.test.mjs",
+    "test/guest-keep-337.browser.mjs",
+    "test/guest-keep-337.test.mjs",
     "test/home-context-code-admission-2029.test.mjs",
     "test/index-review-20261118.test.mjs",
     "test/journeys-cloud-2029.test.mjs",
     "test/journeys-station-gate-on-14a-337.test.mjs",
-    "test/live-locks-337.test.mjs",
-    "test/number-address-canonical-2029.test.mjs",
-    "test/number-phrase-document-reads-2029.test.mjs"
+    "test/live-locks-337.test.mjs"
    ]
   },
   {
@@ -4935,10 +4935,10 @@
     "test/community-calculator-continuity-2029.test.mjs",
     "test/community-calculator-equals-2029.test.mjs",
     "test/community-calculator-google-20261116.test.mjs",
+    "test/community-calculator-private-acceptance-337.browser.mjs",
     "test/community-calculator-runtime-2029.test.mjs",
     "test/community-single-emblem-2029.browser.mjs",
-    "test/content-first-2029.test.mjs",
-    "test/edge-security-probe-20261126.test.mjs"
+    "test/content-first-2029.test.mjs"
    ]
   },
   {
@@ -5250,9 +5250,9 @@
     "test/community-calculator-runtime-2029.test.mjs",
     "test/first-words-2029.test.mjs",
     "test/navigation-symbols-distinct-2029.test.mjs",
+    "test/private-from-typing-337.test.mjs",
     "test/private-switch-337.test.mjs",
-    "test/public-menu-sections-2029.test.mjs",
-    "test/public-reading-full-account-transport.test.mjs"
+    "test/public-menu-sections-2029.test.mjs"
    ]
   },
   {
@@ -6409,6 +6409,7 @@
     "✕ סגירה"
    ],
    "tests": [
+    "test/first-picture-337.browser.mjs",
     "test/home-opening-continuity-337.test.mjs",
     "test/opening-menu-337.browser.mjs",
     "test/post-root-address-entry-20261115.test.mjs",
@@ -6870,9 +6871,9 @@
     "test/gematria-clickable-everywhere-2029.test.mjs",
     "test/method-structure-2029.test.mjs",
     "test/post-one-tree-measures-2029.browser.test.mjs",
+    "test/private-from-typing-337.test.mjs",
     "test/private-switch-337.test.mjs",
-    "test/public-calculator-canonical-compatibility.test.mjs",
-    "test/public-reading-production-artifact.test.mjs"
+    "test/public-calculator-canonical-compatibility.test.mjs"
    ]
   },
   {
@@ -7895,6 +7896,7 @@
     "מה המדדים האלה אומרים?"
    ],
    "tests": [
+    "test/first-picture-337.browser.mjs",
     "test/journeys-14a-db-337.test.mjs",
     "test/legacy-routes-served-as-notice-2029.test.mjs",
     "test/page-action-identity-2029.browser.mjs",
@@ -8123,7 +8125,8 @@
     "test/public-reading-admin-admission.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
     "test/room-opening-337.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs"
+    "test/site-navigation-destinations-2029.browser.mjs",
+    "test/small-fixes-337.test.mjs"
    ]
   },
   {
@@ -8220,12 +8223,12 @@
     "test/auth-storage-browser-2029.browser.mjs",
     "test/auth-storage-compat-2029.test.mjs",
     "test/auth-storage-resilience-2029.test.mjs",
+    "test/community-calculator-identity-acceptance-337.browser.mjs",
+    "test/community-calculator-private-acceptance-337.browser.mjs",
     "test/els-save-panel-lifecycle.test.mjs",
     "test/final-preparation-control-plane.test.mjs",
     "test/final-preparation-newsletter-invite.browser.mjs",
-    "test/guest-newsletter-restoration-20261115.browser.mjs",
-    "test/hall-search-share-337.test.mjs",
-    "test/marketing-browser-2029.browser.mjs"
+    "test/guest-newsletter-restoration-20261115.browser.mjs"
    ]
   },
   {
@@ -8706,9 +8709,9 @@
     "test/closure-gate-2029.test.mjs",
     "test/community-post-link-2029.test.mjs",
     "test/early-article-click-2029.test.mjs",
+    "test/first-picture-337.browser.mjs",
     "test/home-opening-continuity-337.test.mjs",
-    "test/opening-menu-337.browser.mjs",
-    "test/post-clickable-gematria-2029.test.mjs"
+    "test/matrix-evidence-337.test.mjs"
    ]
   },
   {
@@ -9533,8 +9536,7 @@
     "שתף כתמונה",
     "תלת־ממד",
     "✦ רזיאל",
-    "✦ שאל את רזיאל",
-    "＋ הוסף למחקר"
+    "✦ שאל את רזיאל"
    ],
    "tests": [
     "test/action-access-337.test.mjs",
@@ -9662,8 +9664,7 @@
     "שתף כתמונה",
     "תלת־ממד",
     "✦ רזיאל",
-    "✦ שאל את רזיאל",
-    "＋ הוסף למחקר"
+    "✦ שאל את רזיאל"
    ],
    "tests": [
     "test/action-access-337.test.mjs",
@@ -11519,10 +11520,10 @@
     "test/calculator-idle-tiles-2029.browser.cjs",
     "test/central-shell-alignment-2029.browser.py",
     "test/central-topbar-menu-completion-2029.browser.py",
+    "test/community-calculator-private-acceptance-337.browser.mjs",
     "test/elections-world-integrated-preview.browser.mjs",
     "test/english-methods-337.test.mjs",
-    "test/gallery-source-findings-one-tree-2029.browser.mjs",
-    "test/gematria-clickable-browser-2029.browser.mjs"
+    "test/gallery-source-findings-one-tree-2029.browser.mjs"
    ]
   },
   "fn_method_value": {
@@ -11793,13 +11794,13 @@
    ],
    "tests": [
     "test/calculator-idle-tiles-2029.browser.cjs",
+    "test/community-calculator-private-acceptance-337.browser.mjs",
     "test/elections-world-integrated-preview.browser.mjs",
     "test/gallery-source-findings-one-tree-2029.browser.mjs",
     "test/home-preview-binding-hosted-2029.browser.mjs",
     "test/methods-trace-scanner-337.test.mjs",
     "test/number-root-profile-race-2029.browser.cjs",
-    "test/post-one-tree-measures-2029.browser.test.mjs",
-    "test/post-projection-parallel-20261115.test.mjs"
+    "test/post-one-tree-measures-2029.browser.test.mjs"
    ]
   },
   "ingest_event": {
@@ -12538,6 +12539,7 @@
     "/2029/number/:value"
    ],
    "tests": [
+    "test/community-calculator-private-acceptance-337.browser.mjs",
     "test/public-reading-analytics-worker.test.mjs",
     "test/search-log-2029.test.mjs",
     "test/site-check-measurement-isolation-337.browser.mjs",
@@ -13401,7 +13403,7 @@
    "routesWithAnyTest": 13,
    "rpcs": 52,
    "tableWrites": 33,
-   "buttonLabels": 209
+   "buttonLabels": 207
   },
   "community": {
    "routes": 9,
