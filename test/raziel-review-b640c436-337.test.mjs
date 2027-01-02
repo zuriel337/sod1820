@@ -88,7 +88,8 @@ test("only approved public rows that pass the display rule are shown, each with 
   const found = await razielPublicFindings({ terms: ["ביטוי", 'x"){', "אבג,דהו"], numbers: [26, 0, 26] }, async (path) => {
     asked.push(new URLSearchParams(path.split("?")[1]));
     return [row(), row({ id: "r2", statement: "מועמד", status: "candidate" }), row({ id: "r3", statement: "פרטי", privacy_scope: "private" }),
-      row({ id: "r4", statement: "פנו אל someone@example.com" }), row({ id: "r5", statement: "ממצא שני", status: "canonical" })];
+      row({ id: "r4", statement: "פנו אל someone@example.com" }), row({ id: "r5", statement: "ממצא שני", status: "canonical" }),
+      row({ id: "r6", statement: "אישי", meta: { ext: { personal_scope: { scope: "person_only" } } } })];
   });
   assert.equal(asked[0].get("or"), '(value.in.(26),terms.ov.{"ביטוי","אבג דהו"})');
   assert.deepEqual([asked[0].get("status"), asked[0].get("privacy_scope")], ["in.(approved,canonical)", "eq.public"]);

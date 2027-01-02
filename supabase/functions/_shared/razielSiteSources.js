@@ -70,8 +70,9 @@ export async function razielPublicFindings({ terms = [], numbers = [] } = {}, re
   const seen = new Set();
   return (Array.isArray(rows) ? rows : []).flatMap((row) => {
     // The query already asks for these; a row that does not say so is not shown.
+    const personal = row?.meta?.ext?.personal_scope;
     if (!RESEARCH_VERIFIED_PUBLIC_STATUSES.includes(row?.status) || row.privacy_scope !== "public"
-      || !researchRowDisplayPolicyOk(row)) return [];
+      || String(personal?.scope ?? personal ?? "").toLowerCase() === "person_only" || !researchRowDisplayPolicyOk(row)) return [];
     const statement = neutralizeOwnerAttribution(String(row.statement ?? "").replace(/\s+/g, " ").trim()).slice(0, 220);
     if (!row.id || !statement || seen.has(statement)) return [];
     seen.add(statement);
