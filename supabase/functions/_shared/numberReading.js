@@ -234,8 +234,8 @@ export function readerCanonText(value) {
 }
 const NR_OTHER_ALPHABET = /(?![\p{Script=Hebrew}])\p{L}/u;
 
-// The knowledge-treasury context of ONE number: only definitions that speak about this number, without counts frozen in their text, the graph nodes and the
-// engraved facts as they are, and the live count the number page itself shows (verified and published, regular method). null count → no sentence about a count.
+// The knowledge-treasury context of ONE number: only definitions that speak about this number, without counts frozen in their text, the graph nodes
+// as they are, and the live count the number page itself shows (verified and published, regular method). null count → no sentence about a count.
 // The context call cuts a definition at 300 characters, often inside a word: only whole sentences go to the model (25.12.2026).
 const NR_CANON_CUT = 300;
 const nrWholeSentences = (raw) => (String(raw ?? "").length < NR_CANON_CUT ? String(raw ?? "") : String(raw).slice(0, Math.max(String(raw).lastIndexOf("\n"), String(raw).lastIndexOf(". ") + 1, 0))).trim();
@@ -246,6 +246,14 @@ const nrNoteAbout = (d, root) => {
   const declared = /value:\s*(\d+(?:\s*,\s*\d+)*)/.exec(String(d.context ?? ""))?.[1];
   return !!declared && declared.split(",").some((n) => Number(n) === Number(root));
 };
+// The shared context call is a service-role read. It returns research statements that are only candidates for publication, the newest
+// notes whatever they are about, and data about people: none of it carries a permission for this reader. Only the system's rules, its
+// service list, convergence counts and graph labels leave this function, before any prompt is built (review b47086df, 2.1.2027).
+export function readerContext(ctx) {
+  if (!ctx || typeof ctx !== "object") return null;
+  const { capabilities, convergences, graph } = ctx.canonical || {};
+  return { rules: ctx.rules, context_version: ctx.context_version, canonical: { capabilities, convergences, graph } };
+}
 // The shared context call hands every question the five newest notes, whatever it asks about. A conversation gets only the
 // notes declared for a number that was asked; with no asked number, none.
 export function contextWithAskedNotes(ctx, notes, values) {
@@ -283,9 +291,7 @@ export function numberContextFacts(ctx, root, publishedCount) {
   }
   // A label in another alphabet is left out: the model copies what it is given, and the reading is Hebrew only.
   const graph = rows(c.graph).map((g) => readable(g?.label)).filter((t) => t && t !== String(root) && !NR_OTHER_ALPHABET.test(t));
-  // A recorded research statement is a proposal, whatever it was filed as. One with another alphabet is a working note and stays out.
-  const engraved = rows(c.engraved_facts).map((e) => readable(e?.statement)).filter((t) => t && !NR_OTHER_ALPHABET.test(t)).slice(0, 5);
-  lanes.link.push(...graph, ...engraved);
+  lanes.link.push(...graph);
   for (const [key, title] of [["sum", "גימטריה מאומתת (שוויון ערכים בלבד):"], ["read", "פרשנות (משמעות שניתנה לדברים, לא עובדה):"], ["link", "קשר מחקרי מוצע (הצעה, לא הוכחה):"]]) {
     if (lanes[key].length) parts.push(title + "\n" + lanes[key].map((t) => "• " + t).join("\n"));
   }

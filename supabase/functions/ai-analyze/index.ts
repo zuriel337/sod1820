@@ -13,7 +13,7 @@ import { readElsRazielReadingContext, elsRazielReadingText } from "../_shared/el
 import { verifyFunctionalPreviewIdentity } from "../_shared/functionalPreviewIdentity.js";
 import { NAME_DOMAINS, NAME_READING_CONTRACT, NAME_READING_FLAG, NAME_READING_MAX_MODEL_CALLS, parseNameReadingRequest, loadNameReadingEvidence, formatNameReadingFacts, nameReadingAllowances, publicNameReadingEvidence, nameReadingViolations, nameReadingLabels, nameContentRetryInstruction, NAME_READING_QUOTA, NAME_READING_QUOTA_MESSAGES, nameReadingBudgetKey, nameReadingDailyLimit } from "../_shared/nameReading.js";
 import { readPersonalMemoryPolicy, gatePersonalContext, PERSONAL_MEMORY_CLOSED } from "../_shared/personalMemoryPolicy.js";
-import { contextWithAskedNotes, NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit, numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences, numberReadingModelOptions, cleanNumberReading, numberContextFacts, numberMaterial, numberReadingStyle, versesBlock, NUMBER_READING_BASE, NUMBER_READING_HINT, readerFacts } from "../_shared/numberReading.js";
+import { contextWithAskedNotes, readerContext, NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit, numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences, numberReadingModelOptions, cleanNumberReading, numberContextFacts, numberMaterial, numberReadingStyle, versesBlock, NUMBER_READING_BASE, NUMBER_READING_HINT, readerFacts } from "../_shared/numberReading.js";
 import { numberPreview, readModelStream, streamNumberAnswer, wantsNumberStream } from "../_shared/numberStream.js";
 import { STRUCTURE_READING_HINT, structureReadingMaterial, structureReadingSystem } from "../_shared/structureReading.js";
 import { withProviderBackup } from "../_shared/providerBackup.js";
@@ -1198,7 +1198,7 @@ async function fetchMetatronContext(subject: string | readonly string[], ask: st
       method: "POST", headers: svcHeaders(),
       body: JSON.stringify({ p_request }),
     });
-    if (r.ok) return await r.json();
+    if (r.ok) return readerContext(await r.json());
   } catch { /* fail-open */ }
   return null;
 }
@@ -1249,7 +1249,7 @@ function metatronRulesBlock(ctx: any): string {
   return "\n\n== חוקי-המערכת החיים (מטטרון — מקור-אמת יחיד, מחייבים) ==\n" + neutralizeOwnerAttribution(rules).slice(0, 6000);
 }
 // הקשר-הגרף (התכנסויות/הגדרות המערכת/גרף/עובדות-חקוקות) → תוספת-עובדות (additive, לא מחליף
-// את עובדות-הפרונט) — משלים במה שהפרונט לרוב לא שולח: הגדרות קנוניות, צמתי-גרף, עובדות-חקוקות.
+// את עובדות-הפרונט) — משלים במה שהפרונט לרוב לא שולח: הגדרות שהוכרזו על המספר שנשאל, צמתי-גרף והתכנסויות.
 function metatronFactsBlock(ctx: any): string {
   const c = ctx?.canonical || {};
   const parts: string[] = [];
@@ -1259,8 +1259,6 @@ function metatronFactsBlock(ctx: any): string {
   if (conv.length) parts.push("התכנסויות (ערך → גודל-קבוצה): " + conv.map((x: any) => `${x?.value}→${x?.group_size}`).join(" · "));
   const graph = Array.isArray(c.graph) ? c.graph : [];
   if (graph.length) parts.push("צמתים בגרף: " + graph.map((g: any) => `${g?.label}(${g?.type})`).join(" · "));
-  const ef = Array.isArray(c.engraved_facts) ? c.engraved_facts : [];
-  if (ef.length) parts.push("עובדות-חקוקות: " + ef.map((e: any) => String(e?.statement || "").trim()).filter(Boolean).slice(0, 5).join(" · "));
   if (!parts.length) return "";
   return ("\n\nהקשר נוסף מהעץ-האחד (מטטרון — עובדות מאומתות, השתמש כתמיכה בלבד, הפרד עובדה מרמז):\n" + parts.join("\n")).slice(0, 1400);
 }

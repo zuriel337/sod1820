@@ -37,7 +37,7 @@ import {
   formatNameReadingFacts, nameReadingAllowances, publicNameReadingEvidence, nameReadingViolations, nameReadingLabels, nameContentRetryInstruction,
 } from "../../supabase/functions/_shared/nameReading.js";
 import {
-  contextWithAskedNotes, NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit,
+  contextWithAskedNotes, readerContext, NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit,
   numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences,
   numberContextFacts, numberMaterial, numberReadingModelOptions, cleanNumberReading, numberReadingStyle, numberFactsByMethod, numberReadingPhrases, pickReadingVerses,
   verseFilter, versesBlock, NUMBER_READING_BASE, NUMBER_READING_HINT, readerFacts,
@@ -262,7 +262,7 @@ export async function runAiAnalyze({
     ELS_RAZIEL_GROUNDING, normalizeElsRazielOccurrence, sameElsRazielOccurrence, readElsRazielReadingContext, elsRazielReadingText,
     NAME_DOMAINS, NAME_READING_CONTRACT, NAME_READING_FLAG, NAME_READING_MAX_MODEL_CALLS, parseNameReadingRequest, loadNameReadingEvidence,
     formatNameReadingFacts, nameReadingAllowances, publicNameReadingEvidence, nameReadingViolations, nameReadingLabels, nameContentRetryInstruction,
-    contextWithAskedNotes, NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit,
+    contextWithAskedNotes, readerContext, NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit,
     numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences,
     numberPreview, readModelStream, streamNumberAnswer, wantsNumberStream,
     numberContextFacts, numberMaterial, numberReadingModelOptions, cleanNumberReading, numberReadingStyle, numberFactsByMethod, numberReadingPhrases, pickReadingVerses,
