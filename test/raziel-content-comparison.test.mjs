@@ -132,11 +132,13 @@ test("explicit gematria still reaches the existing canonical engine, not local a
     subject: request.subject, conversation_resolution: request.conversationResolution, research_contract: request.researchContract,
   } });
   const reads = result.calls.filter(call => call.name === "research-run");
-  assert.equal(reads.length, 1);
-  assert.equal(reads[0].payload.contract, "public-expression-crossing-run-v1");
-  assert.equal(reads[0].payload.expression, "חכמה");
+  // One canonical read per compared expression: values are compared before any relation is denied.
+  assert.deepEqual(reads.map(call => call.payload.expression), ["חכמה", "בינה"]);
   assert.deepEqual(request.conversationResolution.identities.map(item => item.label), ["חכמה", "בינה"]);
-  assert.equal(reads[0].payload.question, request.subject, "the existing engine contract receives the exact pair question");
+  for (const call of reads) {
+    assert.equal(call.payload.contract, "public-expression-crossing-run-v1");
+    assert.equal(call.payload.question, request.subject, "the existing engine contract receives the exact pair question");
+  }
 });
 
 test("the new conversation boundary does not change Legacy callers without the 2029 opt-in", async () => {

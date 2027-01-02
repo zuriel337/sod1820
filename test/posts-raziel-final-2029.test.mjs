@@ -86,7 +86,10 @@ test("a comparison from the actual Post context overrides stale arithmetic; expl
   assert.deepEqual(explicit.conversationResolution.identities.map(item => item.label), ["מימד חמש", "אור הגאולה"]);
   const calculated = await answerFor(explicit);
   const engine = calculated.calls.filter(call => call.name === "research-run");
-  assert.equal(engine.length, 1);
-  assert.equal(engine[0].payload.contract, "public-expression-crossing-run-v1");
-  assert.equal(engine[0].payload.question, explicit.subject);
+  // One canonical read per compared expression: values are compared before any relation is denied.
+  assert.deepEqual(engine.map(call => call.payload.expression), ["מימד חמש", "אור הגאולה"]);
+  for (const call of engine) {
+    assert.equal(call.payload.contract, "public-expression-crossing-run-v1");
+    assert.equal(call.payload.question, explicit.subject);
+  }
 });
