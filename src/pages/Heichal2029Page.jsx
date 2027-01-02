@@ -7,6 +7,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigationType } from "react-router-dom";
 import Sod2029Shell, { FrameState, use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
+import { useResearchAdd2029 } from "../lib/research/personalSaveIndicator.js";
 import { fetchEntityHubProjection } from "../lib/research/entityHubProjection.js";
 import { numberExpressionFocusHref, resolveExpressionFocus } from "../lib/research/numberExpressionFocus.js";
 import { isRazielNextAction } from "../lib/research/razielActionContract.js";
@@ -268,16 +269,20 @@ function ActiveResearchEnvironment() {
     sources: data?.sources?.length || 0,
   }), [data]);
 
+  const subjectEntity = subject ? {
+    id: data?.identity?.nodeId ? `node:${data.identity.nodeId}` : `${subject.type}:${subject.id}`,
+    type: subject.type,
+    title: subject.label || subject.id,
+    label: subject.label || subject.id,
+    link: subject.href || "/heichal",
+    metadata: { source: "heichal-2029", nodeId: data?.identity?.nodeId || null },
+  } : null;
+  const savedWord = "במחקר"; // the state, apart from the name of the action the button keeps
+  const adding = useResearchAdd2029({ research, entity: subjectEntity, owner: auth.user?.id });
+  const inResearch = adding.inResearch && !adding.failed;
   const addSubject = () => {
-    if (actionsLocked || !subject) return;
-    research.addToResearch?.({
-      id: data?.identity?.nodeId ? `node:${data.identity.nodeId}` : `${subject.type}:${subject.id}`,
-      type: subject.type,
-      title: subject.label || subject.id,
-      label: subject.label || subject.id,
-      link: subject.href || "/heichal",
-      metadata: { source: "heichal-2029", nodeId: data?.identity?.nodeId || null },
-    });
+    if (actionsLocked || !subjectEntity) return;
+    adding.add();
   };
 
   const openRazielFromServerGatedResult = async () => {
@@ -337,7 +342,8 @@ function ActiveResearchEnvironment() {
     <section className="sod29-section sod29-resume-panel">
       <div className="sod29-section-head">
         <div><div className="sod29-kicker">RESEARCH CONTEXT COMPILED</div><h2>{subject.label || subject.id}</h2><div className="sod29-muted">העוגן נשאר יציב; ה־Canvas והפעולות מתחלפים סביבו. בחירה בכלי אינה פתיחת אפליקציה חדשה.</div></div>
-        <div className="sod29-actions"><button className="sod29-action" disabled={actionsLocked} onClick={addSubject}>＋ הוסף למחקר</button><button className="sod29-action" disabled={actionsLocked || shell.razielLocked} onClick={openRazielFromServerGatedResult}>✦ רזיאל</button><button className="sod29-action primary" onClick={() => shell.returnExact()}><Arrow back /> {context?.returnTo?.label || "חזרה מדויקת"}</button></div>
+        <div className="sod29-actions"><button className="sod29-action" aria-pressed={inResearch} disabled={actionsLocked || inResearch} onClick={addSubject}>{inResearch ? savedWord : "＋ הוסף למחקר"}</button><button className="sod29-action" disabled={actionsLocked || shell.razielLocked} onClick={openRazielFromServerGatedResult}>✦ רזיאל</button><button className="sod29-action primary" onClick={() => shell.returnExact()}><Arrow back /> {context?.returnTo?.label || "חזרה מדויקת"}</button></div>
+        {adding.notice && <div className="sod29-muted" role="status" data-research-add={adding.phase}>{adding.notice}</div>}
       </div>
       <div className="sod29-spine" aria-label="Research Spine">
         <span>שורש · {subject.label || subject.id}</span>

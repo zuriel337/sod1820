@@ -57,8 +57,8 @@ export const DISCOVERY_SEQUENCES = Object.freeze([Object.freeze({
   id: "seq-787-2212", title: "רצף הגילוי · 22.12", lead: "787", end: "2212", sourceRef: YAAKOV_SOURCE_REF, sourceHref: YAAKOV_HREF,
   picture: DRAW_787_PICTURE,
   stations: Object.freeze([
-    Object.freeze({ kind: "record", label: "התיעוד" }),
     Object.freeze({ kind: "draw", value: 787, phrase: "תשפז", label: "המספר היומי בפיס · שנת תשפ״ז" }),
+    Object.freeze({ kind: "record", label: "התיעוד" }),
     Object.freeze({ kind: "split", value: 243600, label: "סך הפרסים", note: "הקריאה: 243 ו־600 · פרשנות",
       parts: Object.freeze([Object.freeze({ phrase: "גמר", value: 243 }), Object.freeze({ phrase: "שקר", value: 600 })]) }),
     Object.freeze({ kind: "addition", value: 2212, phrase: "זמן גאולתנו", method: "משולש", label: "22.12", note: "תוספת" }),

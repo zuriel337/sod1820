@@ -71,6 +71,7 @@
          On desktop, reserve matching gutters so the crown stays centered on the physical window;
          narrow headers keep the single gutter so their paired rails stay equal. */
       html { scroll-behavior:smooth; overflow-x:clip; scrollbar-gutter:stable; }
+      @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
       @media (min-width:1024px) { html { scrollbar-gutter:stable both-edges; } }
       body { background:#0C0818; color:#f5f0e8; overflow-x:clip; width:100%; font-family:'Noto Sans Hebrew','Sod Hebrew Fallback','Rubik','Sod Rubik Fallback',Arial,sans-serif; }
       #root { overflow-x:clip; max-width:100%; position:relative; }

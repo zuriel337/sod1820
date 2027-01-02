@@ -63,8 +63,17 @@ for (const [width, height] of [[390, 844], [1280, 900]]) test(`[${width}x${heigh
     assert.match(await lit.innerText(), /רגיל[\s\S]*207/);
     await page.locator('#result').getByText('207').first().waitFor({ timeout: 30000 });
 
-    // A name is private: once the address carries it, the page leaves the index and drops the structured data.
+    // A name is private: it never enters the address or the document head while it is typed.
+    assert.equal(new URL(page.url()).search, '', 'what is typed stays out of the address');
+    const head = await page.evaluate(() => document.title + ' ' + [...document.querySelectorAll('head meta')].map(node => node.content).join(' '));
+    assert.ok(!head.includes('אור'), 'what is typed stays out of the title and the descriptions');
+
+    // An old link that carries it is still guarded: the address is cleaned, the page leaves the index and drops the structured data.
+    const bare = new URL(page.url());
+    await page.goto(bare.origin + bare.pathname + '?w=' + encodeURIComponent('אור'));
     await page.waitForFunction(() => document.querySelector('meta[name="robots"]')?.content === 'noindex, follow', null, { timeout: 15000 });
+    await page.waitForFunction(() => window.location.search === '', null, { timeout: 15000 });
+    assert.equal(await page.locator('#community-calculator-name').inputValue(), 'אור');
     assert.equal(await page.locator('script[type="application/ld+json"]').count(), 0);
   } finally { await browser.close(); await fixture.close(); }
 });
