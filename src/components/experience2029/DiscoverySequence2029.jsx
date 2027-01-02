@@ -1,5 +1,6 @@
-// The river of one discovery's own development (ZURIEL 23.12.2026): the record, then each step it opened, ending in the addition. It stands
-// beside the family-16 river and never mixes with it. Opens in place; closing returns to the entry. The record picture is shown only when a
+// The river of one discovery's own development (ZURIEL 23.12.2026): the drawn number, its record, then each step it opened, ending in the addition.
+// It stands beside the family-16 river and never mixes with it. It is open when the page arrives, with the drawn number first (ZURIEL 1.1.2027);
+// closing returns to the entry. The record picture is shown only when a
 // verified, permitted source picture exists; until then the station says what is missing.
 import React, { useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -68,7 +69,7 @@ function Station({ station, sequence }) {
 }
 
 export default function DiscoverySequence2029({ sequences = DISCOVERY_SEQUENCES }) {
-  const [open, setOpen] = useState(null);
+  const [open, setOpen] = useState(sequences[0]?.id ?? null);
   const opener = useRef(null);
   const sequence = sequences.find(item => item.id === open);
   function close() {

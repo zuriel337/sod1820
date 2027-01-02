@@ -15,13 +15,15 @@ const executablePath = process.env.CHROMIUM_PATH || process.env.CHROMIUM_EXECUTA
 const NUMBER = `/number/207?focus=${encodeURIComponent("אור")}&method=${encodeURIComponent("רגיל")}`;
 
 // One synthetic account and a server that can fail, or hold its answer back.
-async function member(name, viewport, walk, start = {}) {
+async function member(name, viewport, walk, start = {}, role = "member") {
   let state = { ...emptyResearchState(), ...start }, revision = 0; const server = { applies: 0, fail: false, hold: ["cart"], release: null, cart: () => state.cart || [], saved: () => state.saved || [], pinned: () => state.pinned || [] }; const receipts = new Map();
   const snap = () => ({ ...state, revision });
   const supabase = async ({ url, body }) => {
     const p = url.pathname;
     if (p.endsWith("/fn_method_profile")) { const phrase = JSON.parse(body).p_phrase; return { body: METHODS.map(m => ({ method_key: m.key, display_label: m.label || m.key, computed_value: m.fn(phrase) })) }; }
-    if (p === "/rest/v1/users") return { body: { id: url.searchParams.get("id")?.slice(3), role: "member", tier: "member" } };
+    // The Hall's switch, open: an unread switch keeps the room closed for everyone.
+    if (role === "admin" && p.endsWith("/site_flags")) return { body: [{ key: "lock_heichal", enabled: false, mode: null, message: null }] };
+    if (p === "/rest/v1/users") return { body: { id: url.searchParams.get("id")?.slice(3), role, tier: "member" } };
     if (p.endsWith("/research_state_snapshot_v1")) return { body: snap() };
     if (p.endsWith("/research_state_apply_ops_v1")) {
       const q = JSON.parse(body); server.applies += 1;
@@ -166,3 +168,25 @@ for (const [name, viewport] of SIZES) test(`[${name}] a saved finding opens from
     await row.waitFor({ timeout: 40000 }); await saved(); assert.match(await page.locator("main").first().innerText(), new RegExp(word)); if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}-return-${number}.png` });
   }
 }));
+
+// The Hall's own button (foundation 14). The Hall's workspace is an administrator's, so the synthetic account is one.
+for (const [name, viewport] of SIZES) test(`[${name}] the Hall: the anchor enters the research on the server's word`, { timeout: 120000 }, () => member(name, viewport, async ({ page, fx, server }) => {
+  page.setDefaultTimeout(30000);
+  await page.goto(fx.origin + "/heichal?workspace=research"); // the Hall's research room; the bare address shows its gates
+  const field = page.getByLabel("נושא למחקר בהיכל");
+  await field.waitFor({ timeout: 40000 }); await field.fill("207"); await page.getByRole("button", { name: "קבע עוגן מחקר" }).click();
+  const add = page.getByRole("button", { name: /^(＋ הוסף למחקר|במחקר)$/ }).first(), says = page.locator("[data-research-add]");
+  await add.waitFor(); assert.equal(await says.count(), 0, "nothing is said before a press");
+  const step = async s => { if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}-hall-${s}.png` }); };
+
+  server.fail = true; await add.click(); await page.locator('[data-research-add="failed"]').waitFor({ timeout: 20000 }); await step("failed");
+  assert.match(await says.innerText(), /השרת לא אישר/); assert.equal(await add.isEnabled(), true); assert.equal(await add.getAttribute("aria-pressed"), "false"); assert.equal(server.cart().length, 0);
+  server.fail = false; await add.click(); await sentAgain(page, server);
+  assert.equal(await says.innerText(), "ממתין לאישור מהשרת…"); assert.equal(await add.getAttribute("aria-pressed"), "false", "no mark before the answer"); await step("waiting"); server.release();
+  await page.locator('[data-research-add="confirmed"]').waitFor({ timeout: 20000 }); await step("confirmed");
+  assert.equal(await says.innerText(), "נוסף למחקר בחשבון ✓"); assert.equal(await add.innerText(), "במחקר"); assert.equal(await add.isDisabled(), true);
+  assert.deepEqual(server.cart().map(row => [row.type, row.id]), [["number", "number:207"]], "one item, once, by its own identity");
+  const box = await says.boundingBox(); assert.ok(box.x >= 0 && box.x + box.width <= viewport.width, "the sentence fits the screen");
+  await page.reload(); await add.waitFor({ timeout: 40000 }); await page.waitForFunction(() => document.querySelector('[aria-pressed="true"]')?.textContent === "במחקר", null, { timeout: 20000 });
+  assert.equal(await says.count(), 0, "a return is quiet");
+}, {}, "admin"));
