@@ -575,8 +575,9 @@ export function buildRazielSessionRequest({
       elsPlanningAction: normalizedElsPlanningAction,
     };
   }
-  const room = roomContextFor(subject, contextSnapshot, facts);
-  const surfaceSemantic = snapshotSurfaceSemantic(room.snapshot);
+  // The room as it is sent with this question (its number focus is left out when the question is about another subject).
+  ({ snapshot: contextSnapshot, facts } = roomContextFor(subject, contextSnapshot, facts));
+  const surfaceSemantic = snapshotSurfaceSemantic(contextSnapshot);
   const matrixContext = normalizeElsRazielMatrixContext(contextSnapshot?.elsMatrixContext);
   // A rewritten follow-up already names its subject: it is read on its own, not against the thread.
   const resolvedTurn = resolveRazielConversationTurn({
@@ -586,7 +587,7 @@ export function buildRazielSessionRequest({
   });
   const transcript = buildRazielTranscript(state?.thread);
   const block = transcript ? `שיחה אחרונה:\n${transcript}` : "";
-  const heading = cleanInline(room.snapshot?.description, LIMITS.context) || "";
+  const heading = cleanInline(contextSnapshot?.description, LIMITS.context) || "";
   const headingRoom = Math.max(0, LIMITS.context - block.length - (block && heading ? 1 : 0));
   const boundedContext = [heading.slice(0, headingRoom), block]
     .filter(Boolean)
@@ -594,7 +595,7 @@ export function buildRazielSessionRequest({
     .slice(0, LIMITS.context) || null;
   return {
     subject,
-    facts: matrixContext || surfaceSemantic?.els?.grounding === ELS_RAZIEL_GROUNDING ? "" : cleanInline(room.facts, LIMITS.factPack) || "",
+    facts: matrixContext || surfaceSemantic?.els?.grounding === ELS_RAZIEL_GROUNDING ? "" : cleanInline(facts, LIMITS.factPack) || "",
     context: boundedContext,
     again: Boolean(again),
     intelligenceLevel: intelligenceLevel === "deep" ? "deep" : "fast",
