@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { liveActionOfSearch, liveAllowedPath, liveItemHref, liveRoomOfPath, liveState, shareSearch, stopLive } from "../src/lib/community/liveParticipation2029.js";
+import { liveActionOfSearch, liveAllowedPath, liveItemHref, liveRoomOfPath, liveState, shareOpen, shareSearch, stopLive } from "../src/lib/community/liveParticipation2029.js";
 import { logSearch2029 } from "../src/lib/searchLog2029.js";
 import { privacyStamp } from "../src/lib/privacyHold.js";
 import { setAnon } from "../src/lib/privacy.js";
@@ -27,6 +27,19 @@ test("nothing is sent from a personal page or in private research", async () => 
   assert.equal(a.seen.length, 0);
   assert.equal(await shareSearch("אור", "gematria", privacyStamp(), { rpc: a.rpc, pathname: "/2029/calculator" }), true);
   assert.deepEqual(a.seen, [["live_participation_publish_v1", { p_action: "calculator_compute", p_text: "אור", p_number: null, p_ref: null, p_private: false }]]);
+});
+
+test("a room reports only an opening from the closed list, and not in private research", async () => {
+  const a = calls();
+  const since = privacyStamp();
+  assert.equal(await shareOpen("life_journey", "x", since, { rpc: a.rpc }), false);
+  assert.equal(await shareOpen("book_open", "", since, { rpc: a.rpc }), false);
+  setAnon(true);
+  assert.equal(await shareOpen("book_open", "sefer-yetzira", privacyStamp(), { rpc: a.rpc }), false);
+  setAnon(false);
+  assert.equal(await shareOpen("book_open", "sefer-yetzira", privacyStamp(), { rpc: a.rpc }), true);
+  assert.equal(await shareOpen("hall_run", "אור", privacyStamp(), { rpc: a.rpc }), true);
+  assert.deepEqual(a.seen.map(([, args]) => [args.p_action, args.p_text, args.p_ref]), [["book_open", null, "sefer-yetzira"], ["hall_run", "אור", null]]);
 });
 
 test("a missing server function means closed, and stopping never waits for the server", async () => {

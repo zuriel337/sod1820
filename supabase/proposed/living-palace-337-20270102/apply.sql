@@ -8,7 +8,8 @@ do $guard$
 begin
   if to_regprocedure('public.els_text_looks_sensitive(text)') is null or to_regprocedure('public.rd_is_admin()') is null
      or to_regclass('public.community_account_standing_v1') is null or to_regclass('public.contributors') is null
-     or to_regclass('public.gematria_words') is null or to_regclass('public.users') is null then
+     or to_regclass('public.gematria_words') is null or to_regclass('public.users') is null
+     or to_regclass('public.topic_cards_public') is null then
     raise exception 'living palace: a dependency is missing';
   end if;
 end $guard$;
@@ -20,7 +21,8 @@ create table if not exists public.live_participation_config (
   window_hours integer not null default 24 check (window_hours between 1 and 168),
   per_hour integer not null default 30 check (per_hour between 1 and 600),
   min_gap_seconds integer not null default 10 check (min_gap_seconds between 0 and 3600),
-  max_length integer not null default 60 check (max_length between 1 and 120)
+  max_length integer not null default 60 check (max_length between 1 and 120),
+  books jsonb not null default '{}'::jsonb check (jsonb_typeof(books) = 'object') -- address -> public title; only these books may be shared
 );
 insert into public.live_participation_config (id) values (true) on conflict (id) do nothing;
 
@@ -177,9 +179,13 @@ begin
     if p_number is null or p_number not between 1 and 9999999 then return jsonb_build_object('published', false, 'reason', 'number'); end if;
     v_number := p_number;
   else
-    if p_ref is null or p_ref !~ '^[A-Za-z0-9א-ת_-]{1,80}$' or public.live_participation_is_personal(p_ref, 80) then
-      return jsonb_build_object('published', false, 'reason', 'ref');
+    -- A book or a topic is shared only when it is public; the title shown comes from the server, never from the browser.
+    if p_action = 'topic_open' then
+      select t2.title into v_label from public.topic_cards_public t2 where t2.slug = p_ref limit 1;
+    else
+      v_label := cfg.books ->> p_ref;
     end if;
+    if v_label is null then return jsonb_build_object('published', false, 'reason', 'ref'); end if;
     v_ref := p_ref;
   end if;
 

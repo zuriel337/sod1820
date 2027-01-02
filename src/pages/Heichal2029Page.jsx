@@ -3,6 +3,7 @@ import { OWNER_HALL } from "../lib/publicLaunch2029.js";
 import { actionAccess2029 } from "../lib/actionAccess2029.js";
 import { methodLabel } from "../lib/gematria.js";
 import { useAuth } from "../lib/AuthContext.jsx";
+import { useLiveShare2029 } from "../lib/community/useLiveShare2029.js";
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigationType } from "react-router-dom";
 import Sod2029Shell, { FrameState, use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
@@ -213,6 +214,7 @@ function ActiveResearchEnvironment() {
   const research = useResearch();
   const shell = use2029Shell();
   const context = research.context || null;
+  useLiveShare2029("hall_run", context?.selection?.expression || null);
   const subject = context?.subject;
   const worldHandoff = isAdmin
     && location.search === "?from=world" && Boolean(context?.selection?.locator?.startsWith("world-heichal-"));

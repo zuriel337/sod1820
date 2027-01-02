@@ -77,12 +77,21 @@ export async function readLive(room, { rpc = callServer, limit = 20 } = {}) {
 }
 export const removeLive = (id, { rpc = callServer } = {}) => answer(rpc, "live_participation_remove_v1", { p_id: id });
 
+async function publish(args, rpc) {
+  const data = await answer(rpc, "live_participation_publish_v1", { p_text: null, p_number: null, p_ref: null, ...args, p_private: false });
+  if (data?.reason === "not_joined" || data?.reason === "sign_in") remember(false);
+  return data?.published === true;
+}
+
 export async function shareSearch(term, source, since, { rpc = callServer, pathname = globalThis.location?.pathname } = {}) {
   const item = liveActionOfSearch(term, source);
   if (!item || !liveAllowedPath(pathname) || isAnon() || !stayedPublic(since)) return false;
-  const data = await answer(rpc, "live_participation_publish_v1", {
-    p_action: item.action, p_text: item.text ?? null, p_number: item.number ?? null, p_ref: null, p_private: false,
-  });
-  if (data?.reason === "not_joined" || data?.reason === "sign_in") remember(false);
-  return data?.published === true;
+  return publish({ p_action: item.action, p_text: item.text ?? null, p_number: item.number ?? null }, rpc);
+}
+
+// What a room reports as opened. The server shows a book or a topic only when it is public, with its own title.
+export async function shareOpen(action, value, since, { rpc = callServer } = {}) {
+  const v = String(value || "").trim();
+  if (!v || !["hall_run", "book_open", "topic_open"].includes(action) || isAnon() || !stayedPublic(since)) return false;
+  return publish({ p_action: action, ...(action === "hall_run" ? { p_text: v } : { p_ref: v }) }, rpc);
 }

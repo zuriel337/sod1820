@@ -13,6 +13,7 @@ import { useLocation, useParams } from "react-router-dom";
 import { ahavatPart } from "../data/ahavatParts2029.js";
 import { isBookEntrance } from "../data/bookDoor.js";
 import { useAuth } from "../lib/AuthContext.jsx";
+import { useLiveShare2029 } from "../lib/community/useLiveShare2029.js";
 
 const Library = lazy(() => import("./RoyalLibrary2029Page.jsx")), Entrance = lazy(() => import("./AhavatEntrance2029Page.jsx")), Part = lazy(() => import("./AhavatPart2029Page.jsx"));
 const Museum = lazy(() => import("./AhavatRoyalBook2029Page.jsx"));
@@ -25,6 +26,7 @@ const OWN = { "ahavat-torah": { Entrance, rooms: { museum: Museum }, Part, part:
 
 export default function RoyalBooks2029Page({ desk = null }) {
   const { slug, "*": place = "" } = useParams(), part = place.replace(/\/$/, ""), { search, hash } = useLocation(), { isAdmin, loading } = useAuth();
+  useLiveShare2029("book_open", part ? null : slug); // the server shows only books listed as public
   if (!slug) return search === "?view=desk" && isAdmin && !loading ? <Desk /> : new URLSearchParams(search).has("q") ? <Search kind="books" /> : <Library />;
   // Every page of the book stands behind the book's own state (BookGate2029).
   const own = OWN[slug], Room = own?.rooms[part], Door = own?.Entrance || AnyEntrance;

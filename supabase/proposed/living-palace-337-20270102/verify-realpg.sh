@@ -20,6 +20,8 @@ create table public.users(id uuid primary key, role text default 'user', display
 create table public.contributors(user_id uuid, display_name text, created_at timestamptz default now());
 create table public.community_account_standing_v1(user_id uuid primary key, state text, suspended_until timestamptz);
 create table public.gematria_words(phrase text, is_published boolean, is_verified boolean);
+create table public.topic_cards_public(slug text, title text);
+insert into public.topic_cards_public values ('geula', 'נושא הגאולה');
 create function public.rd_is_admin() returns boolean language sql stable security definer set search_path to 'public' as \$\$ select exists (select 1 from public.users u where u.id = auth.uid() and u.role = 'admin') \$\$;
 create function public.els_text_looks_sensitive(p_text text) returns boolean language sql immutable as \$f\$
   select coalesce(p_text ~* '[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}' or p_text ~ '(\\+?\\d[\\d\\s().-]{7,}\\d)' or p_text ~* '(https?://|www\\.)', false) \$f\$;
@@ -77,7 +79,12 @@ masked calculator_compute "$(printf 'א%.0s' {1..61})" 'a long text is masked'
 check "$(Q -c "select count(*) from public.live_participation_items where masked and label is not null")" 0 'masked text is not even stored'
 check "$(pub "$A" "'number_open', null, 358" published)" true 'a number page'
 check "$(pub "$A" "'number_open', null, 0" reason)" number 'an invalid number is refused'
-check "$(pub "$A" "'book_open', null, null, 'sefer-yetzira'" published)" true 'a book by its address'
+check "$(pub "$A" "'book_open', null, null, 'sefer-yetzira'" reason)" ref 'a book that was not listed as public is refused'
+Q -c "update public.live_participation_config set books = '{\"sefer-yetzira\": \"ספר יצירה\"}' where id" >/dev/null
+check "$(pub "$A" "'book_open', null, null, 'sefer-yetzira'" published)" true 'a listed public book by its address'
+check "$(pub "$A" "'topic_open', null, null, 'free-text-of-my-own'" reason)" ref 'an address with no public topic is refused'
+check "$(pub "$A" "'topic_open', null, null, 'geula'" published)" true 'a public topic'
+check "$(feed "label" "'topic'")" 'נושא הגאולה' 'the topic title comes from the server'
 check "$(pub "$A" "'topic_open', null, null, 'http://x.y'" reason)" ref 'a link is not an address of a topic'
 
 check "$(pub "$B" "'calculator_compute','חכמה'" published)" true 'an anonymous item'
@@ -85,7 +92,7 @@ check "$(feed "coalesce(shown_name,'-')||'|'||(at = date_trunc('minute', at))" "
 check "$(Q -c "select string_agg(a, ',' order by a) from unnest((select proargnames from pg_proc where proname='live_participation_feed_v1')) a where a in ('user_id','uid')")" '' 'the stream has no account column'
 check "$(feed "count(*) filter (where mine)" "")" 0 'a guest owns nothing'
 check "$(Q -c "$B select count(*) filter (where mine) from public.live_participation_feed_v1(null, 100)")" 1 'a participant sees which items are theirs'
-check "$(feed "count(distinct room)" "null, 100")" 5 'the whole palace shows all rooms'
+check "$(feed "count(distinct room)" "null, 100")" 6 'the whole palace shows all rooms'
 check "$(feed "count(*)" "'number'")" 1 'one room shows only its own'
 
 AID=$(Q -c "select id from public.live_participation_items where number = 358")
