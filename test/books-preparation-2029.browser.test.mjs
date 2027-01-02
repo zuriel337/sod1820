@@ -33,15 +33,16 @@ test("public library opens Ahavat independently of completion and keeps other un
       try {
         await page.goto(`${origin}/2029/control?surface=books-unified-reader`);
         await page.locator(".books29-preparation").first().waitFor();
-        assert.equal(await page.locator(".books29-preparation").count(), 9);
-        assert.equal(await page.locator('[data-book-ready="true"]').count(), 0);
-        assert.equal(await page.getByRole("link", { name: "פתח את הספר", exact: true }).count(), 1);
-        assert.equal(await page.getByRole("button", { name: "סגור — בהכנה", exact: true }).count(), 8);
+        assert.equal(await page.locator(".books29-preparation").count(), books.length);
+        assert.equal(books.length, 9, "eight books and one that was not prepared");
+        assert.equal(await page.locator('[data-book-ready="true"]').count(), 3, "only a book with every step and all ten checks is whole");
+        assert.equal(await page.getByRole("link", { name: "פתח את הספר", exact: true }).count(), 3);
+        assert.equal(await page.getByRole("button", { name: "סגור — בהכנה", exact: true }).count(), 6);
         assert.equal(await page.getByRole("button", { name: "סגור — בהכנה", exact: true }).evaluateAll(nodes => nodes.every(n => n.disabled)), true);
         const ahavat = page.locator('[data-book-card="ahavat-torah-prototype"]');
-        assert.match(await ahavat.innerText(), /59%/);
-        assert.match(await ahavat.innerText(), /פתוח לקריאה · בהכנה/);
-        assert.equal(await ahavat.locator('[data-book-ready="false"]').count(), 1);
+        assert.match(await ahavat.innerText(), /100%/);
+        assert.match(await ahavat.innerText(), /ההכנה הושלמה/);
+        assert.equal(await ahavat.locator('[data-book-ready="true"]').count(), 1);
         assert.doesNotMatch(await page.locator("body").innerText(), /CORPUS PROJECTION|Library Group|Foundation|PERSONAL SOURCE INTAKE|runtime pending|Private Source/);
         assert.equal(await page.getByRole("heading", { name: "ספרי התנ״ך", exact: true }).count(), 1);
         assert.equal(await page.getByRole("button", { name: /העלאת ספר פרטי/ }).count(), 0);

@@ -1,8 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import sitemap from "../api/sitemap.js";
-import { getBookReaderManifest } from "../src/data/bookReader2029.js";
-import { PUBLIC_READING_PROFILE_ID } from "../src/lib/publicReadingRelease2029.js";
+import { recordApprovals } from "./helpers/bookApprovals337.mjs";
+
+// The approval of one book is simulated as given and of the other as missing, whatever their real records say.
+recordApprovals({ "daat-tevunot": true, "sefer-habahir": false });
+const { default: sitemap } = await import("../api/sitemap.js");
+const { getBookReaderManifest } = await import("../src/data/bookReader2029.js");
+const { PUBLIC_READING_PROFILE_ID } = await import("../src/lib/publicReadingRelease2029.js");
 
 const boundBook = slug => {
   const manifest = getBookReaderManifest(slug);
@@ -11,7 +15,7 @@ const boundBook = slug => {
     metadata: { slug }, source_ref_prefixes: [`book:${slug}`],
     identity_tiers: { digital_object: { mime: "application/pdf", url: manifest.pdfUrl } } };
 };
-async function invoke(books, { legacy = false, source = "ready", failNodes = false, phraseCount = 0, failPhraseOffset = null } = {}) {
+async function invoke(books, { legacy = false, flags = [], source = "ready", failNodes = false, phraseCount = 0, failPhraseOffset = null } = {}) {
   const original = globalThis.fetch, heads = [], reads = [], phraseOffsets = [];
   let phraseActive = 0, maxPhraseActive = 0;
   globalThis.fetch = async (raw, options = {}) => {
@@ -40,7 +44,7 @@ async function invoke(books, { legacy = false, source = "ready", failNodes = fal
       assert.equal(url.searchParams.get("type"), "eq.book"); assert.equal(url.searchParams.get("is_active"), "eq.true");
       if (failNodes) throw new Error("synthetic node read failure");
     }
-    return new Response(JSON.stringify(url.pathname === "/rest/v1/nodes" ? books : []), { headers: url.pathname === "/rest/v1/rpc/sitemap_numbers" ? { "content-range": "*/0" } : {} });
+    return new Response(JSON.stringify(url.pathname === "/rest/v1/nodes" ? books : url.pathname === "/rest/v1/site_flags" ? flags : []), { headers: url.pathname === "/rest/v1/rpc/sitemap_numbers" ? { "content-range": "*/0" } : {} });
   };
   const res = { code: null, headers: {}, setHeader(key, value) { this.headers[key.toLowerCase()] = value; },
     status(code) { this.code = code; return this; }, send(body) { this.body = body; return this; } };
@@ -57,6 +61,14 @@ test("XML applies the existing reader decision before any PDF probe, retaining o
   assert.match(result.body, /<loc>https:\/\/sod1820.co.il\/book\/ahavat-torah<\/loc>/);
   assert.doesNotMatch(result.body, /<loc>[^<]*\/book\/(?:daat-tevunot|bentov-brief-tour-higher-consciousness)<\/loc>/);
   assert.equal(result.reads.filter(path => path === "/rest/v1/nodes").length, 1, "reuse the already authorized rows");
+});
+
+test("a book that is read by parts lists its entrance and every part, from the moment its own flag opens it and not before", async () => {
+  const books = [boundBook("daat-tevunot"), boundBook("sefer-habahir")], manifest = getBookReaderManifest("daat-tevunot"), flag = enabled => ["lock_book_daat_tevunot", "lock_book_sefer_habahir"].map(key => ({ key, enabled, mode: "all", updated_at: "2026-12-29T00:00:00Z" }));
+  const open = await invoke(books, { flags: flag(false) }), listed = [...open.body.matchAll(/<loc>https:\/\/sod1820\.co\.il(\/book\/[^<]*)<\/loc>/g)].map(match => match[1]);
+  assert.deepEqual(listed, ["/book/daat-tevunot", ...manifest.chapters.map(part => `/book/daat-tevunot/${part.id}`)]); assert.deepEqual(open.heads, [manifest.pdfUrl]);
+  const shut = await invoke(books, { flags: flag(true) }); assert.doesNotMatch(shut.body, /\/book\//); assert.deepEqual(shut.heads, []);
+  assert.doesNotMatch((await invoke(books, { flags: flag(false), source: "missing" })).body, /\/book\//, "a book whose source is missing is not listed");
 });
 
 test("invalid, unbound, inactive and ambiguous book identities cannot trigger source probes or indexing", async () => {

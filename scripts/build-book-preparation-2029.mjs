@@ -36,7 +36,7 @@ export function buildBookPreparation() {
     books[manifest.slug] = {
       pdfPages: manifest.pdfPages,
       steps: [
-        { id: "source", label: "מקור PDF מקושר", completed: manifest.pdfUrl ? 1 : null, total: 1 },
+        { id: "source", label: "מקור PDF מקושר", completed: manifest.pdfUrl && !manifest.pdfPending ? 1 : null, total: 1 },
         { id: "guides", label: "עמודים עם הסבר מקושר", completed: guides.size, total: manifest.pdfPages },
         { id: "units", label: "עמודים עם מפת יחידות לימוד", completed: mapped.size || null, total: manifest.pdfPages },
         { id: "editorial", label: "עמודים שנקראו שוב מול הסריקה", completed: review ? new Set(review.map(row => row.page)).size : null, total: manifest.pdfPages },

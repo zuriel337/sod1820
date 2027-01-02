@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { TICKER_PROMO, tickerGreeting, versesForPeriod, versesSeconds } from "./tickerVerses2029.js";
-import { useFeatureState } from "../../lib/featureState.js";
+import { useFeatureState, useLiveLocks } from "../../lib/featureState.js";
 import { readTickerMessages2029 } from "../../lib/tickerMessages2029.js";
 import "./river16Story2029.css";
 
@@ -12,7 +12,7 @@ import "./river16Story2029.css";
 export function TickerLine({ hold, still, messages = [] }) {
   const [now] = useState(() => new Date());
   const [away, setAway] = useState(false);
-  const books = useFeatureState("lock_books", { requireFlag: true });
+  const books = useFeatureState("lock_books", { requireFlag: true }), shut = useLiveLocks(flags => flags?.lock_book_ahavat_torah?.enabled);
   const box = React.useRef(null);
   React.useEffect(() => {
     if (still || !box.current || typeof IntersectionObserver === "undefined") return undefined;
@@ -21,7 +21,7 @@ export function TickerLine({ hold, still, messages = [] }) {
     return () => watch.disconnect();
   }, [still]);
   const greeting = tickerGreeting(now.getHours()), verses = versesForPeriod(now);
-  const promo = !books.loading && books.allowed ? <span key="promo" className="r16-verse r16-promo">{TICKER_PROMO.text} <b>{TICKER_PROMO.ref}</b></span> : null;
+  const promo = !books.loading && books.allowed && !shut ? <span key="promo" className="r16-verse r16-promo">{TICKER_PROMO.text} <b>{TICKER_PROMO.ref}</b></span> : null;
   const lead = [
     <span key="greeting" className="r16-verse r16-greet">{greeting}</span>,
     ...messages.map(message => <span key={`m${message.id}`} className="r16-verse r16-word">{message.text}

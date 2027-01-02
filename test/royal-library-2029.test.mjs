@@ -7,7 +7,7 @@ import { AHAVAT_PART_WORDS } from "../src/data/ahavatPartsWords2029.js";
 import { getAllBookReaderManifests } from "../src/data/bookReader2029.js";
 import { characterOf, LIBRARY_METADATA, LIBRARY_NEW_SHELF, shelvesFor, LIBRARY_TANAKH } from "../src/data/royalLibrary2029.js";
 import { bookIsOpen2029 } from "../src/lib/bookOpen2029.js";
-import { BOOK_REGISTRATIONS } from "../src/data/bookRegistrations2029.js";
+import { bookFlag, BOOK_REGISTRATIONS } from "../src/data/bookRegistrations2029.js";
 import { PUBLIC_READING_PROFILE_ID, publicReadingPath } from "../src/lib/publicReadingRelease2029.js";
 
 const root = new URL("../", import.meta.url), read = path => readFileSync(new URL(path, root), "utf8");
@@ -116,15 +116,17 @@ test("one flag opens and closes the reading of a book, for the page and the serv
   const flag = (key, enabled) => [{ key, enabled, mode: "all" }], open = (slug, rows) => bookIsOpen2029(slug, async () => rows);
   assert.deepEqual(await Promise.all(BOOK_REGISTRATIONS.map(async item => ((await open(item.surfaceId.slice("product:book:".length), [])) ? item.surfaceId : null))).then(list => list.filter(Boolean)), ["product:book:ahavat-torah"], "without an answer only the released book is open");
   assert.equal(await bookIsOpen2029("ahavat-torah", async () => { throw new Error("down"); }), true); assert.equal(await open("no-such-book", []), false);
-  assert.equal(await open("sefer-habahir", flag("lock_book_sefer_habahir", false)), true); assert.equal(await open("sefer-habahir", flag("lock_book_ahavat_torah", false)), false);
+  assert.equal(await open("sefer-habahir", flag("lock_book_sefer_habahir", false)), Boolean(BOOK_REGISTRATIONS.find(item => item.surfaceId === "product:book:sefer-habahir").product.approval), "an open flag opens only an approved book"); assert.equal(await open("sefer-habahir", flag("lock_book_ahavat_torah", false)), false);
   const shut = flag("lock_book_ahavat_torah", true); assert.equal(await open("ahavat-torah", shut), false);
   const page = await documentOf(AHAVAT_BOOK_PATH, { flags: shut }); assert.match(page.robots, /^noindex/); assert.equal(page.words, "");
   // Every page inside the book stands behind the same gate, and the router names no page of the book beside it.
   const gate = read("src/components/books2029/royal/BookGate2029.jsx"); assert.match(gate, /if \(isAdmin \|\| !book \|\| book\.open\) return children;/); assert.match(gate, /loading \|\| asking \?[\s\S]{0,260}: <Navigate replace to=\{`\/books\?shelf=\$\{slug\}`\} \/>/);
   for (const name of ["AhavatEntrance2029Page", "AhavatPart2029Page", "AhavatRoyalBook2029Page"]) assert.match(read(`src/pages/${name}.jsx`), new RegExp(`export default function ${name}\\([^)]*\\) \\{ return <BookGate2029 slug="ahavat-torah">`), name);
   // The reader stands behind the state of the book that the address names, so a book in preparation leads to its shelf and never to a closed page.
-  assert.match(read("src/pages/BookReader2029Page.jsx"), /return <BookGate2029 slug=\{useParams\(\)\.slug\}><PublicLibraryContinuity2029Page kind="books" \/><\/BookGate2029>/);
-  assert.match(read("src/App2029.jsx"), /if \(!isAdmin \|\| !slug \|\| slug === "ahavat-torah"\) return <Locked flag="lock_books" homeHref="\/2029"><RoyalBooks2029Page \/><\/Locked>;/);
+  const reader = read("src/pages/BookReader2029Page.jsx"); assert.match(reader, /const \{ slug, "\*": rest = "" \} = useParams\(\), place = rest\.replace\([^)]*\), book = getBookReaderManifest\(slug\);/);
+  assert.match(reader, /return <BookGate2029 slug=\{slug\}>\{book\?\.intake\?\.parts \? <Part [^>]*\/> : place \? <PartAddress [^>]*\/> : <Printed kind="books" \/>\}<\/BookGate2029>;/, "the words by parts and the reader of the print both stand behind the gate");
+  assert.match(reader, /Part = lazy\(\(\) => import\("\.\/BookPartPage\.jsx"\)\), Printed = lazy\(\(\) => import\("\.\/PublicLibraryContinuity2029Page\.jsx"\)\);/);
+  assert.match(read("src/App2029.jsx"), /if \(!isAdmin \|\| loading \|\| !slug\) return <Locked flag="lock_books" homeHref="\/2029"><RoyalBooks2029Page \/><\/Locked>;/);
   assert.match(read("src/pages/RoyalBooks2029Page.jsx"), /search === "\?view=desk" && isAdmin && !loading \? <Desk \/>/, "the desk opens for an admin only");
 });
 

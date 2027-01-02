@@ -12,6 +12,7 @@ import { BRAND_APP_ICON_2029, BRAND_LOCKUP_NAV_2029, BRAND_SITE_ICONS_2029 } fro
 import canonicalMiddleware, { config as canonicalMiddlewareConfig } from "../middleware.js";
 import { articleFirstFingerprint } from "./lib/article-first-fingerprint.mjs";
 import { homePreloadComment, calculatorPreloadComment, hintLoaderScript2029 } from "../public-reading-deploy/route-preload.js";
+import { closeBookFiles } from "../public-reading-deploy/book-files.js";
 import { withHomeOpening2029 } from "./lib/royal-home-opening.mjs";
 import { earlyArticleClickScript2029 } from "../public-reading-deploy/early-click.js";
 import publicMiddleware, { config as publicMiddlewareConfig } from "../public-reading-deploy/middleware.js";
@@ -220,6 +221,8 @@ if (articleFirstGuard && protectedReview) {
     console.warn("article-first: fragment build unavailable; using the existing runtime renderer", error.message);
   }
 }
+// The files of a book that was not approved are not files of the public site (src/data/bookFiles2029.js).
+console.log(`closed books: ${(await closeBookFiles(output, resolve(templates, "closed-books"))).length} files kept out of the public output`);
 await rm(resolve(output, "2029.html"));
 await rm(resolve(output, "index.html"), { force: true });
 await rm(resolve(output, "robots.txt"), { force: true });

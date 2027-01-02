@@ -2,6 +2,7 @@ import { loadPublicForumIndexPage2029, loadPublicOrGeulaCollection2029 } from ".
 import { automaticContributorSlug2029 } from "../src/lib/research/contributorProfileAddress2029.js";
 import { PUBLIC_READING_PROFILE_ID, publicReadingContinuation, PUBLIC_HISTORICAL_LECTURE_PATHS } from "../src/lib/publicReadingRelease2029.js";
 import { projectPublicBook2029, fetchPublicLibraryItem2029, publicBookSourceAvailable2029 } from "../src/lib/research/publicLibraryContinuity2029.js";
+import { getBookReaderManifest } from "../src/data/bookReader2029.js";
 import { bookIsOpen2029 } from "../src/lib/bookOpen2029.js";
 import { AHAVAT_MUSEUM_PATH, AHAVAT_PARTS, ahavatPartHref } from "../src/data/ahavatParts2029.js";
 import { postsTagContinuation2029, postsTaxonomyRoute2029, postMatchesTaxonomy2029 } from "../src/lib/research/postsTaxonomy2029Route.js";
@@ -514,7 +515,7 @@ export default async function handler(req, res) {
       ? 'id,type,label,description,identity_key,is_active,created_at,book_slug:metadata->>slug,source_ref_prefixes:metadata->source_ref_prefixes,identity_tiers:metadata->identity_tiers'
       : 'metadata,created_at') + '&type=eq.book&is_active=eq.true');
     // The books open and close by their own flags (productLifecycle2029.js); one read for all of them, and today's release state when it fails.
-    const bookFlags = productionReading && books.length ? await fetchAll('site_flags?select=key,enabled,mode,updated_at&key=like.lock_book_*').catch(() => []) : [];
+    const bookFlags = productionReading && books.length ? await fetchAll('site_flags?select=key,enabled,mode,updated_at&key=like.lock_book*').catch(() => []) : [];
     for (const b of books) {
       const item = productionReading ? projectPublicBook2029(b) : null;
       if (productionReading) {
@@ -522,15 +523,22 @@ export default async function handler(req, res) {
         // Reuse the reader's existing launch admission before probing a PDF.
         // Closed preparation cards remain reachable, but are not open readers.
         let sourceError;
+        // A book that is read by parts has an address for each of them, from the moment that its own state opens it and its source answers.
+        const manifest = getBookReaderManifest(item.slug);
+        if (manifest?.intake.parts) {
+          if (!item.manifest || !(await bookIsOpen2029(item.slug, async () => bookFlags)) || !(await publicBookSourceAvailable2029(item.manifest))) continue;
+          for (const [path, priority] of [[`/book/${item.slug}`, '0.7'], ...manifest.chapters.map(part => [`/book/${item.slug}/${part.id}`, '0.6'])]) urls.push({ loc: path, changefreq: 'monthly', priority });
+          continue;
+        }
         const reader = await fetchPublicLibraryItem2029('books', item.slug, {
-          readRows: async () => books.filter(row => row.book_slug === item.slug),
+          readRows: async () => books.filter(row => row.book_slug === item.slug), readFlags: async () => bookFlags,
           checkBookSource: async manifest => {
             try { return await publicBookSourceAvailable2029(manifest); }
             catch (error) { sourceError = error; throw error; }
           },
         });
         if (sourceError) throw sourceError;
-        if (reader?.readerState !== 'ready' || !(await bookIsOpen2029(item.slug, async key => bookFlags.filter(row => row.key === key)))) continue;
+        if (reader?.readerState !== 'ready') continue;
       }
       const slug = productionReading ? item?.slug : b?.metadata?.slug;
       if (!slug) continue;

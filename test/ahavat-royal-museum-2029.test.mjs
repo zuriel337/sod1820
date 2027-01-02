@@ -158,6 +158,7 @@ test("the author's molad rule closes to the part", () => {
 
 test("the hall holds the eight existing books once each, and its index is current", () => {
   const slugs = LIBRARY_SHELVES.flatMap(shelf => shelf.books);
+  assert.equal(slugs.length, 8);
   assert.equal(new Set(slugs).size, 8);
   assert.equal(slugs.reduce((sum, slug) => sum + getBookReaderManifest(slug).pdfPages, 0), 1094);
   assert.ok(slugs.every(slug => LIBRARY_CHARACTER[slug]?.line));

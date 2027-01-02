@@ -462,6 +462,9 @@ jobs:
       - name: Audit remediation contracts (no client e-mail resolver, push RPC shape, slash-free sitemap addresses, workflow path references exist)
         run: node --test test/def001-email-exposure-contract.test.mjs test/sitemap-no-redirecting-locs-2029.test.mjs test/sitemap-source-reuse-2029.test.mjs test/sitemap-partitions-2029.test.mjs test/start-sitemap-2029.test.mjs test/public-sitemap-reader-admission-2029.test.mjs test/public-sitemap-cache-2029.test.mjs test/ci-workflow-references-exist.test.mjs test/public-foundation-seo.test.mjs test/public-video-asset-reader-2029.test.mjs test/public-video-source-2029.test.mjs test/def005-rpc-grants-contract.test.mjs test/def012-page-views-public-build.test.mjs test/api-card-bounded-cacheable-2029.test.mjs test/gallery-river-reserved-height-2029.test.mjs test/release-visual-egress-contract.test.mjs
 
+      # A book opens only with its recorded approval and its open flag together (ZURIEL 30.12.2026, work_log 980966ab). Offline; under a second.
+      - name: The opening of a book - approval and flag, the reader, the server document, the sitemap, the search and the news
+        run: node --test test/book-approval-337.test.mjs test/book-opening-337.test.mjs test/book-files-337.test.mjs test/product-lifecycle-2029.test.mjs test/royal-library-2029.test.mjs test/book-news-337.test.mjs test/book-house-lock-337.test.mjs test/home-since-337.test.mjs test/running-ticker-2029.test.mjs
       - name: Contracts repaired to the approved state (Raziel, World, Posts, Community, Contributors, Research Viewer, WhatsApp, Companion, golden and Preview-integration pins; previously unwired, they had drifted from merged owner-approved changes and were repaired without weakening any assertion)
         run: >
           node --test
@@ -936,6 +939,9 @@ jobs:
       #  · One search - the header, the Home and the Hall give the same results, and a closed area is offered in none (package 17)
       - name: Fixed action identities and one search, side by side (real artifact and worker)
         run: node --test --test-concurrency=2 test/page-action-identity-2029.browser.mjs test/frame-action-identity-2029.browser.mjs test/one-search-337.browser.mjs test/owner-name-337.browser.mjs
+        if: steps.select.outputs.heavy == 'true'
+      - name: Each book opens and closes by itself, also under its reader, and an open flag without an approval opens nothing (guest and admin, phone and desktop)
+        run: node test/book-opening-337.browser.mjs
         if: steps.select.outputs.heavy == 'true'
 
   auth-browser-community-2029:

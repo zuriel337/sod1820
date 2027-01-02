@@ -62,6 +62,9 @@ const book = from('src/pages/Books2029Page.jsx', { page: '/book/:slug' });
 const ties = from('src/components/books2029/royal/library/LibraryRelations.jsx', { page: '/books?view=relations' });
 const shelves = from('src/pages/RoyalLibrary2029Page.jsx', { page: '/books' });
 const entrance = from('src/pages/BookEntrancePage.jsx', { page: '/book/:slug' });
+const part = from('src/pages/BookPartPage.jsx', { page: '/book/:slug' });
+const leaf = from('src/components/books2029/royal/PrintLeaf.jsx', { page: '/book/:slug' });
+const inBook = from('src/pages/BookReader2029Page.jsx', { page: '/book/:slug' });
 const talk = from('src/components/community2029/CommunityLive2029.jsx', { page: '/community' });
 const share = from('src/components/ShareActions.jsx', { inside: 'share.open' });
 const shareMore = from(`${EXPERIENCE}ShareMore2029.jsx`, { inside: 'share.open' });
@@ -201,9 +204,20 @@ export const PAGE_ACTIONS = Object.freeze([
   shelves('books.manage', 'תצוגת ניהול', 'תצוגת ניהול', closed),
   entrance('book.read', 'להתחיל לקרוא'),
   entrance('book.rooms', 'לחדרי המחקר'),
+  entrance('book.journey', 'למסע שיוצא מן הספר'),
   entrance('book.scan', 'לראות את הדפוס', 'לראות את הדפוס', { opens: 'panel' }),
   entrance('book.part', '{שם החלק}', '{שם החלק}', many),
   entrance('book.back', 'להיכל הספרים'),
+  part('book.print', 'לראות את הדפוס', 'לראות את הדפוס', { opens: 'panel' }),
+  part('book.find', '', 'חיפוש בתוך {הספר}'),
+  part('book.deep', 'להעמיק בסעיף', 'להעמיק בסעיף', many),
+  part('book.readings', 'הבדלי נוסח בסעיף', 'הבדלי נוסח בסעיף', many),
+  leaf('book.leaf', 'להגדיל', 'עמוד {page}, לפתוח בגדול', { ...many, opens: 'panel' }),
+  part('book.retry', 'לנסות שוב', 'לנסות שוב', { ...many, ...closed }),
+  part('book.page', 'עמוד {page}', 'עמוד {page}', { ...many, opens: 'panel' }),
+  part('book.compare', 'להשוות לעמוד {page}', 'להשוות לעמוד {page} במהדורה', { ...many, ...closed }),
+  part('book.found', '{page}', 'עמוד {page}', { ...many, ...closed }),
+  inBook('book.contents', 'לתוכן הספר'),
   talk('talk.send', 'פרסום'),
   talk('talk.attach', 'צירוף קובץ או סרטון'),
   talk('talk.discard', 'מחיקת טיוטה', 'מחיקת טיוטה', closed),
