@@ -464,7 +464,7 @@ jobs:
 
       # A book opens only with its recorded approval and its open flag together (ZURIEL 30.12.2026, work_log 980966ab). Offline; under a second.
       - name: The opening of a book - approval and flag, the reader, the server document, the sitemap, the search and the news
-        run: node --test test/book-approval-337.test.mjs test/book-opening-337.test.mjs test/book-files-337.test.mjs test/product-lifecycle-2029.test.mjs test/royal-library-2029.test.mjs test/book-news-337.test.mjs
+        run: node --test test/book-approval-337.test.mjs test/book-opening-337.test.mjs test/book-files-337.test.mjs test/product-lifecycle-2029.test.mjs test/royal-library-2029.test.mjs test/book-news-337.test.mjs test/book-house-lock-337.test.mjs test/home-since-337.test.mjs test/running-ticker-2029.test.mjs
       - name: Contracts repaired to the approved state (Raziel, World, Posts, Community, Contributors, Research Viewer, WhatsApp, Companion, golden and Preview-integration pins; previously unwired, they had drifted from merged owner-approved changes and were repaired without weakening any assertion)
         run: >
           node --test
