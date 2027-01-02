@@ -190,3 +190,67 @@ test("the preview asks the live server unless the candidate was chosen for this 
   assert.equal(razielPreviewServerName({ search: "?server=candidate" }, undefined), "ai-analyze", "no storage → live");
   assert.match(readFileSync(new URL("../src/lib/supabaseApi2029.js", import.meta.url), "utf8"), /VITE_RAZIEL_ENTRY_PREVIEW === 'true'\) server = \(await import\('\.\/research\/razielPreviewServer\.js'\)\)/);
 });
+
+// The preview's one-press quality run: the fixed questions, candidate first, through the panel's own submit.
+const { runRazielQualityRun, QUALITY_CONVERSATIONS, QUALITY_CAP_AGOROT, QUALITY_CEILING_AGOROT } = await import("../src/lib/research/razielPreviewQualityRun2029.js");
+
+const fakeSession = (answer) => {
+  const sent = [], renamed = [];
+  let server = "live", resets = 0;
+  const session = {
+    thread: [],
+    resetTemporarySession() { resets += 1; session.thread = []; return true; },
+    async submit({ question }) {
+      sent.push({ server, question });
+      const out = answer(server, question);
+      if (out.ok && out.response) session.thread = [...session.thread, { role: "raziel", text: `תשובה: ${question}`, grounding: "sourced" }];
+      return out;
+    },
+    async saveCurrentSession() { return { ok: true, session: { id: `s${resets}`, ref: `r${resets}` } }; },
+    async renameSavedSession(id, title) { renamed.push(title); return { ok: true }; },
+  };
+  return { sessionRef: { current: session }, selectServer: (id) => { server = id; }, sent, renamed, current: () => server, pause: async () => {} };
+};
+const level = (question) => (/לעומק|תעמיק/u.test(question) ? "deep" : "fast");
+// Opening a number page and asking about a ninth finding that does not exist are answered without a model.
+const local = (question) => question.includes("דף המספר") || question.includes("התשיעי");
+const good = (server, question) => (local(question) ? { ok: true, navigation: {} } : { ok: true, response: { intelligenceLevel: level(question) }, provenance: { traceId: `t-${server}` } });
+
+test("the quality run asks the candidate and then the live server, keeps every conversation and stays under the cap", async () => {
+  const fake = fakeSession(good);
+  const out = await runRazielQualityRun(fake);
+  const questions = QUALITY_CONVERSATIONS.flat();
+  assert.deepEqual(fake.sent.map((item) => item.server), [...questions.map(() => "candidate"), ...questions.map(() => "live")]);
+  assert.equal(out.stopped, null);
+  assert.deepEqual(out.capped, []);
+  assert.equal(out.saved.filter((item) => item.ok).length, QUALITY_CONVERSATIONS.length * 2);
+  assert.equal(fake.renamed[0], "בדיקת איכות · שרת המועמד · שיחה 1");
+  assert.equal(fake.current(), "live", "the tab returns to the live server");
+  const worst = questions.filter((question) => !local(question)).reduce((sum, question) => sum + QUALITY_CEILING_AGOROT[level(question)], 0);
+  assert.ok(worst <= QUALITY_CAP_AGOROT, `the planned questions fit the cap even at the highest measured cost (${worst})`);
+});
+
+test("a closed candidate slot stops the quality run before the live server", async () => {
+  const fake = fakeSession((server) => (server === "candidate" ? { ok: false, error: "unavailable" } : { ok: true, response: { intelligenceLevel: "fast" } }));
+  const out = await runRazielQualityRun(fake);
+  assert.equal(out.stopped, "candidate_unavailable");
+  assert.equal(fake.sent.length, 1);
+  assert.deepEqual(out.saved, []);
+});
+
+test("dearer answers than planned stop the remaining questions of that server at the cap", async () => {
+  const fake = fakeSession(() => ({ ok: true, response: { intelligenceLevel: "deep" } }));
+  const out = await runRazielQualityRun(fake);
+  const perServer = Math.floor(QUALITY_CAP_AGOROT / QUALITY_CEILING_AGOROT.deep);
+  assert.equal(fake.sent.filter((item) => item.server === "candidate").length, perServer);
+  assert.equal(fake.sent.filter((item) => item.server === "live").length, perServer);
+  assert.deepEqual(out.capped, ["candidate", "live"]);
+});
+
+const { resolveRazielFindingReference } = await import("../src/lib/research/razielFindingReference2029.js");
+test("a ninth finding that does not exist is asked about, not sent to the model", () => {
+  const thread = [{ role: "raziel", text: "א\n• שומרים", evidenceSummary: { calculations: [{ expression: "שומרים", value: 596 }, { expression: "ירושלים", value: 586 }], findings: [] } }];
+  for (const question of ["תרחיב על הממצא התשיעי", "תרחיב על הממצא השישי", "תעמיק בנקודה השביעית"]) {
+    assert.equal(resolveRazielFindingReference(question, thread)?.type, "finding_clarify", question);
+  }
+});

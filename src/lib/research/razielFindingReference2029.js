@@ -7,6 +7,7 @@ import { resolveRazielCanonicalRequest } from "./razielSemanticIntentGate.js";
 const ORDINALS = Object.freeze({
   ראשון: 1, ראשונה: 1, שני: 2, שנייה: 2, שניה: 2, שלישי: 3, שלישית: 3,
   רביעי: 4, רביעית: 4, חמישי: 5, חמישית: 5,
+  שישי: 6, שישית: 6, שביעי: 7, שביעית: 7, שמיני: 8, שמינית: 8, תשיעי: 9, תשיעית: 9,
 });
 const ORDINAL = `(?:${Object.keys(ORDINALS).join("|")})`;
 const NOUN = "(?:נקודה|ממצא|רמז|קשר|חיבור|סעיף|פריט|תוצאה|הצלבה)";
