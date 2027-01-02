@@ -50,8 +50,8 @@
   },
   "files": {
     "rules": {
-      "SOD1820_DESIGN_CONTRACT_V2.md": "0669e72df90e7261c4f6c97d4061056b8e7ef16b4acdaaaa47ad0c0564b2e6b0",
-      "docs/agent-workflows/royal-design.md": "e653d112cd4f82276b4fd1736d5b826aa1fd9faadd826d537a5146b0b97babd3"
+      "SOD1820_DESIGN_CONTRACT_V2.md": "10501bb0abd80aaa9cc5e696360a4331e6171d086b9d6ad41f7a6e9dc6074892",
+      "docs/agent-workflows/royal-design.md": "0a2e846685f4078e417e67d67f6b5296075a255756fa8c160759f7186e1abeb6"
     },
     "shell": {
       "src/components/experience2029/RoyalShellBar2029.jsx": "408efdf7a64f11db1f8692d1fa02915cad7c2b7235aa7a8eabc5ac1aff4146ae",
