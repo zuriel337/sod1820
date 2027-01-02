@@ -1073,6 +1073,8 @@ export function normalizeRazielEvidenceSummary(value = null) {
     const researchObjectId = cleanInline(item.research_object_id ?? item.researchObjectId, 64);
     const findingId = cleanInline(item.finding_id ?? item.findingId, 200);
     const sourceRef = cleanInline(item.source_ref ?? item.sourceRef, 200);
+    const alsoIds = [item.also_research_object_ids ?? item.alsoResearchObjectIds].flat()
+      .map((id) => cleanInline(id, 64)).filter(Boolean).slice(0, 8);
     return [{
       label,
       lane: cleanInline(item.lane, 40),
@@ -1081,6 +1083,8 @@ export function normalizeRazielEvidenceSummary(value = null) {
       ...(researchObjectId ? { researchObjectId } : {}),
       ...(findingId ? { findingId } : {}),
       ...(sourceRef ? { sourceRef } : {}),
+      ...((item.method_version_status ?? item.methodVersionStatus) === "not_recorded" ? { methodVersionStatus: "not_recorded" } : {}),
+      ...(alsoIds.length ? { alsoResearchObjectIds: alsoIds } : {}),
       ...(link || {}),
       ...(methods.length ? { methods } : {}),
     }];

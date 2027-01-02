@@ -19,7 +19,7 @@ import { numberPreview, readModelStream, streamNumberAnswer, wantsNumberStream }
 import { STRUCTURE_READING_HINT, structureReadingMaterial, structureReadingSystem } from "../_shared/structureReading.js";
 import { withProviderBackup } from "../_shared/providerBackup.js";
 import { neutralizeOwnerAttribution, RAZIEL_NO_PERSONAL_ATTRIBUTION_RULE } from "../_shared/razielAttribution.js";
-import { razielPublicFindingById, razielPublicFindingFacts, razielPublicFindings, razielPublicGraph, razielPublicPostFacts, razielPublicSiteItemByRef, razielPublicSiteItemFacts, razielPublicSiteItems, RAZIEL_FINDING_GONE, razielRegisteredStructureFacts, razielSummaryWithFindings } from "../_shared/razielSiteSources.js";
+import { razielPointedFindingLine, razielPublicFindingById, razielPublicFindingFacts, razielPublicFindings, razielPublicGraph, razielPublicPostFacts, razielPublicSiteItemByRef, razielPublicSiteItemFacts, razielPublicSiteItems, RAZIEL_FINDING_GONE, razielRegisteredStructureFacts, razielSummaryWithFindings } from "../_shared/razielSiteSources.js";
 // ai-analyze — ניתוח AI גנרי. fast=true → Haiku (מהיר, לכלים אינטראקטיביים); אחרת Sonnet (עומק).
 // יושר: מפרש רק עובדות שסופקו, לא מחשב גימטריה, מפריד עובדה מפרשנות, בלי נבואות.
 //
@@ -3921,7 +3921,7 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
         : rSiteItems.filter((item) => item.ref !== rPointedRef);
       // The answer opens with the item that was pointed at, as it stands now, or says that it is gone.
       const rPointedNote = rPointedGone ? RAZIEL_FINDING_GONE : rPointedFinding
-        ? `הפריט שהפנית אליו: ${rPointedFinding.statement} · ${[rPointedFinding.status, rPointedFinding.credit && `קרדיט: ${rPointedFinding.credit}`].filter(Boolean).join(" · ")}.` : "";
+        ? razielPointedFindingLine(rPointedFinding) : "";
       const rWithPointedNote = (answer: string) => rPointedNote ? `${rPointedNote}\n\n${answer}` : answer;
       rCanonicalEvidenceSummary = razielSummaryWithFindings(rCanonicalEvidenceSummary, [...rPublicFindings, ...rSiteShown]);
 

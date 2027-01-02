@@ -6,7 +6,7 @@ import { runAiAnalyze } from "./helpers/ai-analyze-handler.mjs";
 import * as F from "./helpers/raziel-view-mode-fixtures.mjs";
 import { buildRazielSessionRequest, normalizeRazielEvidenceSummary, prepareRazielSessionSubmission } from "../src/lib/research/razielSessionRequest2029.js";
 import { resolveRazielFindingReference } from "../src/lib/research/razielFindingReference2029.js";
-import { razielPublicGraph, razielPublicSiteItemByRef, razielPublicSiteItems, razielSummaryWithFindings } from "../supabase/functions/_shared/razielSiteSources.js";
+import { razielPublicFindingById, razielPublicFindingFacts, razielPublicFindings, razielPublicGraph, razielPublicSiteItemByRef, razielPublicSiteItems, razielSummaryWithFindings } from "../supabase/functions/_shared/razielSiteSources.js";
 import { publicLibraryQuery2029 } from "../src/lib/research/publicLibraryContinuity2029.js";
 import { createInitialRazielSessionState } from "../src/lib/research/razielSession2029.js";
 import { buildRazielCalculationTruth, enforceRazielCalculationTruth } from "../src/lib/research/razielCalculationTruth.js";
@@ -244,4 +244,48 @@ test("a value equal only in another method is never offered, in either order, an
     assert.deepEqual(direct_answer.facts.map((fact) => fact.value), [String(x["מסתתר"]), String(y["מסתתר"])]);
     assert.deepEqual(evidence_summary.calculations.map((row) => [row.method, row.value]), [["מסתתר", x["מסתתר"]], ["מסתתר", y["מסתתר"]]]);
   }
+});
+
+// Review 8b6aad5b (B06): the source travels with the finding, and only as a publication a guest can read now.
+const OPEN_POST = "aaaaaaaa-1111-4222-8333-bbbbbbbbbbbb", CLOSED_POST = "cccccccc-1111-4222-8333-dddddddddddd";
+const sourced = (id, source_ref, contributor = "חוקר לדוגמה") => ({ ...publicRow, id, source_ref, contributor });
+
+test("a source is handed on only when a guest can read it, and one wording keeps every identity behind it", async () => {
+  const rows = [sourced(OBJECT, `channel_updates:${OPEN_POST}#batch3:label`),
+    sourced("11111111-2222-4333-8444-0000000000ab", `channel_updates:${CLOSED_POST}`, "חוקר נוסף"),
+    sourced("11111111-2222-4333-8444-0000000000ac", "wa_bot_log:17+wa_deep_queue:3#batch1")];
+  const asked = [];
+  const items = await razielPublicFindings({ numbers: [26] },
+    guest({ asked, world_contributor_research_v2: rows, channel_updates: [{ id: OPEN_POST }] }));
+  assert.equal(items.length, 1);
+  assert.deepEqual(items[0].also_ids, rows.slice(1).map((row) => row.id));
+  assert.equal(items[0].credit, "חוקר לדוגמה, חוקר נוסף");
+  assert.deepEqual(items[0].source_refs, [`channel_updates:${OPEN_POST}`]);
+  assert.doesNotMatch(asked.find((path) => path.startsWith("channel_updates")), /wa_bot_log|batch/);
+  const facts = razielPublicFindingFacts(items);
+  assert.match(facts, new RegExp(`מקור: /world\\?view=source-occurrence&sourceRef=channel_updates%3A${OPEN_POST}`));
+  assert.doesNotMatch(facts + JSON.stringify(items), new RegExp(`${CLOSED_POST}|wa_bot_log|batch3`));
+  const [row] = normalizeRazielEvidenceSummary(razielSummaryWithFindings(null, items)).findings;
+  assert.deepEqual([row.sourceRef, row.methodVersionStatus, row.alsoResearchObjectIds.length],
+    [`channel_updates:${OPEN_POST}`, "not_recorded", 2]);
+  // An unreadable publication list leaves the finding and drops the source.
+  const without = await razielPublicFindingById(OBJECT, async (path) => {
+    if (path.startsWith("channel_updates")) throw new Error("down");
+    return [rows[0]];
+  });
+  assert.equal(without.id, OBJECT);
+  assert.equal(without.source_ref, undefined);
+});
+
+test("asking for the source without pointing reads the one finding that was shown, and asks when there are several", () => {
+  const answer = (...items) => ({ role: "raziel", text: "תשובה", evidenceSummary: normalizeRazielEvidenceSummary(razielSummaryWithFindings(null, items)) });
+  const item = (id, statement) => ({ id, statement, value: 26, credit: "", status: "מאושר" });
+  for (const question of ["מה המקור?", "ומה המקור של זה?", "מאיפה זה לקוח?", "מי כתב את זה?"]) {
+    const reference = resolveRazielFindingReference(question, [answer(item(OBJECT, "ממצא ציבורי לבדיקה"))]);
+    assert.deepEqual([reference.type, reference.researchObjectId], ["resolved", OBJECT], question);
+  }
+  assert.equal(resolveRazielFindingReference("מה המקור?",
+    [answer(item(OBJECT, "ממצא א"), item("11111111-2222-4333-8444-0000000000ab", "ממצא ב"))]).type, "finding_clarify");
+  assert.equal(resolveRazielFindingReference("מה המקור?", [{ role: "raziel", text: "תשובה" }]), null);
+  assert.equal(resolveRazielFindingReference("מה המקור של השם אור?", [answer(item(OBJECT, "ממצא ציבורי לבדיקה"))]), null);
 });

@@ -104,9 +104,22 @@ function numberedLine(text, position) {
   return { text: line ? line[2] : "" };
 }
 
+// "מה המקור?" after an answer is about the finding that answer showed, so that row is read again by its identity.
+const SOURCE_QUESTION = /^(?:ו?מה\s+המקור(?:\s+(?:לזה|של\s+זה|של\s+הממצא))?|מאיפה\s+(?:זה|זו|הממצא)(?:\s+(?:לקוח|מגיע))?|מי\s+(?:אמר|כתב|מצא)\s+את\s+זה)$/u;
+
+function sourceReference(question, thread) {
+  if (!SOURCE_QUESTION.test(normalize(question))) return null;
+  const last = (Array.isArray(thread) ? thread : []).findLast((message) => message?.role === "raziel");
+  const items = evidenceItems(last?.evidenceSummary).filter((item) => item.researchObjectId || item.ref);
+  if (items.length !== 1) return items.length ? clarify(items) : null;
+  const [item] = items;
+  return { type: "resolved", ...explicitQuestion(item), ...(item.researchObjectId ? { researchObjectId: item.researchObjectId } : {}),
+    ...(item.ref ? { ref: item.ref } : {}) };
+}
+
 export function resolveRazielFindingReference(question, thread) {
   const position = razielReferencedPosition(question);
-  if (position == null) return null;
+  if (position == null) return sourceReference(question, thread);
   const answers = (Array.isArray(thread) ? thread : []).filter((message) => message?.role === "raziel").reverse();
   const last = answers[0];
   if (!last) return null;

@@ -46,7 +46,7 @@ import { STRUCTURE_READING_HINT, structureReadingMaterial, structureReadingSyste
 import { withProviderBackup } from "../../supabase/functions/_shared/providerBackup.js";
 import { neutralizeOwnerAttribution, RAZIEL_NO_PERSONAL_ATTRIBUTION_RULE } from "../../supabase/functions/_shared/razielAttribution.js";
 import { buildRazielCalculationTruth, enforceRazielCalculationTruth } from "../../src/lib/research/razielCalculationTruth.js";
-import { razielPublicFindingById, razielPublicFindingFacts, razielPublicFindings, razielPublicGraph, razielPublicPostFacts, razielPublicSiteItemByRef, razielPublicSiteItemFacts, razielPublicSiteItems, RAZIEL_FINDING_GONE, razielRegisteredStructureFacts, razielSummaryWithFindings } from "../../supabase/functions/_shared/razielSiteSources.js";
+import { razielPointedFindingLine, razielPublicFindingById, razielPublicFindingFacts, razielPublicFindings, razielPublicGraph, razielPublicPostFacts, razielPublicSiteItemByRef, razielPublicSiteItemFacts, razielPublicSiteItems, RAZIEL_FINDING_GONE, razielRegisteredStructureFacts, razielSummaryWithFindings } from "../../supabase/functions/_shared/razielSiteSources.js";
 import { numberPreview, readModelStream, streamNumberAnswer, wantsNumberStream } from "../../supabase/functions/_shared/numberStream.js";
 import { verifyFunctionalPreviewIdentity } from "../../supabase/functions/_shared/functionalPreviewIdentity.js";
 import { readPersonalMemoryPolicy, gatePersonalContext, PERSONAL_MEMORY_CLOSED } from "../../supabase/functions/_shared/personalMemoryPolicy.js";
@@ -235,7 +235,7 @@ export async function runAiAnalyze({
   // Personal attribution is removed from prompt context: the real shared module (pure, no I/O).
   assert.equal(imports[20], 'import { neutralizeOwnerAttribution, RAZIEL_NO_PERSONAL_ATTRIBUTION_RULE } from "../_shared/razielAttribution.js";');
   // Topic questions: the real shared reader; its only I/O is the public RPC the handler passes in.
-  assert.equal(imports[21], 'import { razielPublicFindingById, razielPublicFindingFacts, razielPublicFindings, razielPublicGraph, razielPublicPostFacts, razielPublicSiteItemByRef, razielPublicSiteItemFacts, razielPublicSiteItems, RAZIEL_FINDING_GONE, razielRegisteredStructureFacts, razielSummaryWithFindings } from "../_shared/razielSiteSources.js";');
+  assert.equal(imports[21], 'import { razielPointedFindingLine, razielPublicFindingById, razielPublicFindingFacts, razielPublicFindings, razielPublicGraph, razielPublicPostFacts, razielPublicSiteItemByRef, razielPublicSiteItemFacts, razielPublicSiteItems, RAZIEL_FINDING_GONE, razielRegisteredStructureFacts, razielSummaryWithFindings } from "../_shared/razielSiteSources.js";');
   let handler;
   runInNewContext(stripTypeScriptTypes(source.replace(/^import .*;\n/gm, "")), {
     Deno: { env: { get: (key) => env[key] }, serve: (fn) => { handler = fn; } },
@@ -244,7 +244,7 @@ export async function runAiAnalyze({
     whatsappSurfaceProfileText, continuationHrefFromSurface,
     supabaseServiceHeaders,
     neutralizeOwnerAttribution, RAZIEL_NO_PERSONAL_ATTRIBUTION_RULE,
-    razielPublicFindingById, razielPublicFindingFacts, razielPublicFindings, razielPublicGraph, razielPublicPostFacts, razielPublicSiteItemByRef, razielPublicSiteItemFacts, razielPublicSiteItems, RAZIEL_FINDING_GONE, razielRegisteredStructureFacts, razielSummaryWithFindings,
+    razielPointedFindingLine, razielPublicFindingById, razielPublicFindingFacts, razielPublicFindings, razielPublicGraph, razielPublicPostFacts, razielPublicSiteItemByRef, razielPublicSiteItemFacts, razielPublicSiteItems, RAZIEL_FINDING_GONE, razielRegisteredStructureFacts, razielSummaryWithFindings,
     verifyFunctionalPreviewIdentity: previewVerifier,
     readPersonalMemoryPolicy, gatePersonalContext, PERSONAL_MEMORY_CLOSED,
     buildRazielResultBundleConsumer,
