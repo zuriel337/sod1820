@@ -52,6 +52,8 @@ test("no single item means a question back, with no old prose", () => {
   }
   assert.equal(resolveRazielFindingReference("הממצא הרביעי", [answer(expanded)]).type, "finding_clarify");
   assert.equal(resolveRazielFindingReference("הממצא השני", [{ role: "raziel", text: "בלי ממצאים" }]), null);
+  // An answer without findings after a list: the earlier list is offered, no item is picked.
+  assert.equal(resolveRazielFindingReference("הממצא השני", [answer(expanded), { role: "raziel", text: "לא קיבלתי נתונים" }]).type, "finding_clarify");
   assert.equal(resolveRazielFindingReference("הממצא השני", []), null);
 });
 

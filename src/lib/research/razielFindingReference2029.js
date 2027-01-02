@@ -68,7 +68,7 @@ function clarify(items) {
   return {
     type: "finding_clarify",
     items,
-    message: `לא ברור לאיזה ממצא הכוונה. אלה הממצאים שנבדקו בתשובה הקודמת:\n${list}\n\nאפשר לכתוב למשל „הממצא השני”, או את הביטוי עצמו.`,
+    message: `לא ברור לאיזה ממצא הכוונה. אלה הממצאים האחרונים שנבדקו בשיחה:\n${list}\n\nאפשר לכתוב למשל „הממצא השני”, או את הביטוי עצמו.`,
   };
 }
 
@@ -83,12 +83,17 @@ function numberedLine(text, position) {
 export function resolveRazielFindingReference(question, thread) {
   const position = razielReferencedPosition(question);
   if (position == null) return null;
-  const last = [...(Array.isArray(thread) ? thread : [])].reverse().find((message) => message?.role === "raziel");
+  const answers = (Array.isArray(thread) ? thread : []).filter((message) => message?.role === "raziel").reverse();
+  const last = answers[0];
   if (!last) return null;
   // After a clarification the listed items are what the person sees and counts.
   const listed = Array.isArray(last.findingClarify?.items) ? last.findingClarify.items : null;
   const items = listed || evidenceItems(last.evidenceSummary);
-  if (!items.length) return null;
+  if (!items.length) {
+    // The latest answer showed no findings (for example it failed): an earlier list is offered, never picked from.
+    const earlier = answers.map((message) => evidenceItems(message.evidenceSummary)).find((rows) => rows.length);
+    return earlier ? clarify(earlier) : null;
+  }
 
   const numbered = listed ? null : numberedLine(last.text, position);
   let matches;
