@@ -3,6 +3,7 @@
 // The values are inputs to the code under test, not calculations made here.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { runAiAnalyze, toolAnswer, UID, USER_JWT } from "./helpers/ai-analyze-handler.mjs";
 import { buildRazielGroundedSourceComposer } from "../src/lib/research/razielGroundedSourceComposer.js";
 import { resolveRazielFindingReference } from "../src/lib/research/razielFindingReference2029.js";
@@ -122,4 +123,12 @@ test("an expression question carries an approved public finding into the model f
   assert.equal(reads.length, 1);
   assert.equal(reads[0].headers.authorization, "Bearer synthetic-anon-key");
   assert.match(JSON.stringify(run.models.map((model) => [model.system, model.user])), /ממצא לבדיקה · .{0,40}קרדיט: חוקר לדוגמה · מזהה r1/);
+});
+
+test("the display rule Raziel reads is the World's own text, unchanged", () => {
+  const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const world = read("../src/lib/research/worldZviApprovedFindings2029.js");
+  const block = world.slice(world.indexOf("const mentionsOwner"), world.indexOf("const RESEARCH_ROLES")).trim();
+  const own = read("../src/lib/research/researchRowDisplayPolicy.js");
+  assert.ok(block.includes("researchRowDisplayPolicyOk") && own.includes(block));
 });

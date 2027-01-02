@@ -1,4 +1,7 @@
-// ONE public display rule for a research row, read by the World surfaces and by Raziel's guest reading.
+// The World's public display rule for a research row, for Raziel's guest reading. The rule is owned by
+// worldZviApprovedFindings2029.js, whose import graph cannot run in a server function; the blocks below are
+// its text unchanged, and test/raziel-review-b640c436-337.test.mjs fails if the two differ. One module for
+// both is a follow-up once the open World pull requests are decided.
 import { resolveResearchObjectPresentation } from "./researchObjectPresentation.js";
 
 const text = (value) => value == null ? "" : String(value).replace(/\s+/g, " ").trim();
