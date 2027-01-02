@@ -269,6 +269,16 @@ export function razielTopicSubjects(text) {
 }
 
 // Follow-ups that both sides already execute with the carried identity (no rewrite needed).
+// A depth request in the person's own words asks for the deep level exactly like the "בדוק לעומק" button.
+// "העמק" alone is also "the valley", so it counts only when it opens the sentence.
+const DEPTH_ASK = /(?:^|\s)(?:[תנ]?(?:בדוק|בדקי|חקור|חקרי|נתח|נתחי)|ל(?:בדוק|חקור|נתח))(?:\s+[^\s?!.,]+){0,4}?\s+(?:לעומק|בהעמקה|ביסודיות)(?![א-ת])|(?:^|\s)(?:תעמיק|תעמיקי)(?![א-ת])|^(?:בבקשה\s+)?(?:העמק|העמיקי)(?![א-ת])|(?:^|\s)(?:אפשר|תוכל|תוכלי|רוצה|אשמח)\s+להעמיק(?![א-ת])/u;
+const DEPTH_DECLINED = /(?:^|\s)(?:אל|בלי|לא)\s+(?:צריך\s+|רוצה\s+)?(?:תעמיק|תעמיקי|להעמיק|תבדוק|לבדוק)/u;
+
+export function isRazielExplicitDepthRequest(question) {
+  const text = String(question || "").replace(/[־–—-]/g, " ").replace(/\s+/g, " ").trim();
+  return DEPTH_ASK.test(text) && !DEPTH_DECLINED.test(text);
+}
+
 const ADMITTED_NUMBER_FOLLOW_UP = [
   /^(?:(?:אתה יכול|את יכולה|אפשר)?\s*(?:לבדוק|לחקור|להעמיק|להשוות)(?:\s+את\s+זה)?|(?:תבדוק|בדוק|תחקור|חקור|תעמיק|העמק)(?:\s+את\s+זה)?)(?:\s+(?:מול|לבין|עם|ל)\s*\d{1,6})?$/u,
   /^(?:ומה|מה)\s+(?:הקשר|ההבדל)\s+(?:ל|עם)\s*\d{1,6}$/u,

@@ -155,3 +155,38 @@ test("deepening a follow-up asks the same question again, not the label shown fo
   const deeper = turn(follow.turn.question, { again: true, continuationTurnId: follow.turn.id, intelligenceLevel: "deep" });
   assert.equal(deeper.request.subject, "מה המשמעות של 358?");
 });
+
+// The server answers a request it cannot tie to a subject with this line instead of an answer.
+const ENVELOPE_REJECTED = /לא הצלחתי לשייך בבטחה/;
+const blind = ["v1", "v2"].flatMap((v) => JSON.parse(readFileSync(new URL(`./fixtures/raziel-blind-followups-${v}.json`, import.meta.url), "utf8")).dialogues
+  .map((d) => ({ id: `blind-${v}/${d.id}`, turns: d.turns.map(([ask]) => ({ ask })) })));
+const typedFollowUps = ["מה זה 358", "בדוק את ירושלים", "מה הקשר בין משיח לנחש", "ברכת כהנים"].flatMap((first) =>
+  ["בדוק לעומק", "תבדוק לעומק", "תעמיק", "אפשר להעמיק?", "תרחיב", "תחקור את זה"].map((next) => ({ id: `typed/${first}/${next}`, turns: [{ ask: first }, { ask: next }] })));
+
+test("no request the browser builds is refused by the server as unverified", async () => {
+  const refused = [];
+  for (const dialogue of [...dialogues, ...blind, ...typedFollowUps]) {
+    for (const { turn, prepared, server } of await playDialogue(dialogue)) {
+      if (server && ENVELOPE_REJECTED.test(String(server.result.raziel?.answer))) refused.push(`${dialogue.id}: «${turn.ask}» → «${prepared.request.subject}»`);
+    }
+  }
+  assert.deepEqual(refused, []);
+});
+
+test("a typed request for depth asks for the deep level, like the button", () => {
+  const level = (question) => prepareRazielSessionSubmission({ question, state: createInitialRazielSessionState(), startedAt: "x", createTurnId: () => "l1" })?.request?.intelligenceLevel;
+  for (const ask of ["בדוק לעומק את 358", "תבדוק את 358 לעומק", "תעמיק במשיח", "אפשר להעמיק ב־358?", "נתח לעומק את ברכת כהנים", "העמק בגימטריה של נחש"]) assert.equal(level(ask), "deep", ask);
+  for (const ask of ["מה זה 358", "תרחיב על משיח", "מה עומק הים?", "אל תעמיק, רק תגיד מה זה 358", "בלי להעמיק, מה זה 26", "מה כתוב על העמק"]) assert.notEqual(level(ask), "deep", ask);
+});
+
+test("the preview asks the live server unless the candidate was chosen for this tab", async () => {
+  const { razielPreviewServerName } = await import("../src/lib/research/razielPreviewServer.js");
+  const store = new Map(), tab = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) };
+  const at = (search) => razielPreviewServerName({ search }, tab);
+  assert.equal(at(""), "ai-analyze");
+  assert.equal(at("?server=candidate"), "model-compare-337");
+  assert.equal(at(""), "model-compare-337", "kept while moving inside the tab");
+  assert.equal(at("?server=live"), "ai-analyze");
+  assert.equal(razielPreviewServerName({ search: "?server=candidate" }, undefined), "ai-analyze", "no storage → live");
+  assert.match(readFileSync(new URL("../src/lib/supabaseApi2029.js", import.meta.url), "utf8"), /VITE_RAZIEL_ENTRY_PREVIEW === 'true'\) server = \(await import\('\.\/research\/razielPreviewServer\.js'\)\)/);
+});

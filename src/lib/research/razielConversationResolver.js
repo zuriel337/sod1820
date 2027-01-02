@@ -462,11 +462,16 @@ export function projectRazielConversationResolution(resolved) {
   }
   // Ambiguous 3+-subject turns require clarification. Never silently discard a research subject.
   if (numbers.length < 1 || numbers.length > 2) return null;
+  // When the sentence itself names exactly these numbers, describe it the way the server reads it.
+  // Otherwise the server cannot match the envelope and refuses the whole turn ("מה לגבי 358? בדוק לעומק").
+  const namedInSentence = ["number", "number_pair"].includes(canonicalRequest.kind)
+    && canonicalRequest.subjects.length === numbers.length
+    && canonicalRequest.subjects.every((subject, index) => subject.value === numbers[index]);
   return Object.freeze({
     version: RAZIEL_CONVERSATION_RESOLVER_VERSION,
-    requested_action: resolved.requested_action,
-    referential_follow_up: resolved.referential_follow_up === true,
-    referent_source: resolved.referent_source,
+    requested_action: namedInSentence ? canonicalRequest.action : resolved.requested_action,
+    referential_follow_up: !namedInSentence && resolved.referential_follow_up === true,
+    referent_source: namedInSentence ? "explicit_current_turn" : resolved.referent_source,
     identities: Object.freeze(numbers.map((value) => Object.freeze({
       type: "number",
       value,

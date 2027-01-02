@@ -2,14 +2,16 @@
 // It opens the existing panel and grants nothing: the frame's lock and the server decide who may ask.
 import React from "react";
 import { use2029Shell } from "../components/experience2029/SystemFrame2029.jsx";
+import { RAZIEL_CANDIDATE_FUNCTION, razielPreviewServerName } from "../lib/research/razielPreviewServer.js";
 
 const LIVE = [
-  "התשובות והחישובים מגיעים משרת הבינה של האתר. כל שאלה היא שימוש אמיתי במודל, לפי המכסה הקיימת.",
+  "כל שאלה היא שימוש אמיתי במודל, לפי המכסה הקיימת.",
   "ההתחברות והרשאת המנהל נבדקות בשרת של האתר.",
   "שמירת שיחה נשמרת בדפדפן, ועשויה להסתנכרן לאותו חשבון שבאתר.",
 ];
 const NEW_HERE = [
   "כניסה לרזיאל מהדף הזה.",
+  "„בדוק לעומק” שמקלידים מקבל עומק, כמו הכפתור.",
   "„תעמיק בנקודה השנייה” נשלח כשאלה על הביטוי עצמו, והשרת בודק אותו מחדש. כשלא ברור לאיזה ממצא הכוונה, רזיאל שואל.",
 ];
 const NOT_YET = [
@@ -25,15 +27,17 @@ const List = ({ title, items }) => <section className="sod29-section">
 
 export default function RazielPreviewEntry2029() {
   const shell = use2029Shell();
+  const candidate = razielPreviewServerName() === RAZIEL_CANDIDATE_FUNCTION;
   return <div dir="rtl" data-raziel-preview-entry="true">
     <section className="sod29-section">
       <h1>רזיאל · פריוויו פרטי</h1>
+      <p data-raziel-preview-server={candidate ? "candidate" : "live"}><strong>{candidate ? "התשובות מגיעות משרת המועמד לבדיקה." : "התשובות מגיעות משרת הבינה החי."}</strong></p>
       {shell.razielLocked
         ? <p role="status">רזיאל פתוח כאן רק לחשבון מנהל מחובר.</p>
         : <button type="button" className="sod29-action" onClick={() => shell.openRaziel()}>פתיחת רזיאל</button>}
     </section>
     <List title="מה פועל מול האתר החי" items={LIVE} />
     <List title="מה חדש בפריוויו" items={NEW_HERE} />
-    <List title="תיקוני שרת שעוד לא פועלים כאן" items={NOT_YET} />
+    {candidate ? null : <List title="תיקוני שרת שעוד לא פועלים כאן" items={NOT_YET} />}
   </div>;
 }

@@ -7,6 +7,7 @@ import {
 import {
   isRazielAdmittedNumberFollowUp,
   isRazielCurrentSurfaceQuestion,
+  isRazielExplicitDepthRequest,
   razielFollowUpShape,
   razielNamesNothing,
   razielPointsAtRoom,
@@ -908,7 +909,8 @@ export function prepareRazielSessionSubmission({
     state,
     contextSnapshot: selectedContextSnapshot,
     facts: normalizedCompanionAction || normalizedElsPlanningAction || normalizedElsMatrixReadingAction ? "" : selectedFacts,
-    intelligenceLevel: normalizeRazielViewMode(selectedViewMode) === "exploratory" ? "deep" : intelligenceLevel,
+    intelligenceLevel: normalizeRazielViewMode(selectedViewMode) === "exploratory"
+      || (ordinaryExplicitRequest && isRazielExplicitDepthRequest(subject)) ? "deep" : intelligenceLevel,
     again,
     viewMode: selectedViewMode,
     companionAction: normalizedCompanionAction,

@@ -97,7 +97,7 @@ test("מתפרע is an explicit deep request from the user's choice; general and
   assert.deepEqual([("viewMode" in general.request), general.request.intelligenceLevel], [false, "fast"]);
   const landscapeContract = prepareRazielSessionSubmission({ question: "מה זה 337?", state: { ...createInitialRazielSessionState(), viewMode: "landscape" }, researchContext: null, intelligenceLevel: "fast", startedAt: "s", createTurnId: () => "t" });
   assert.deepEqual([landscapeContract.request.viewMode, landscapeContract.request.intelligenceLevel], ["landscape", "fast"], "landscape is still accepted by the contract and does not force deep");
-  assert.match(requestSource, /normalizeRazielViewMode\(selectedViewMode\) === "exploratory" \? "deep" : intelligenceLevel/);
+  assert.match(requestSource, /normalizeRazielViewMode\(selectedViewMode\) === "exploratory"\s*\|\| \(ordinaryExplicitRequest && isRazielExplicitDepthRequest\(subject\)\) \? "deep" : intelligenceLevel/);
 });
 
 test("reducer: a one-shot turn adds no second user message, leaves the session mode alone, and a map answer is labelled as such", () => {

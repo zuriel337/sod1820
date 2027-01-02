@@ -946,7 +946,10 @@ export async function askRaziel({ subject, facts, context = null, path = null, a
         const { invokePreviewRaziel } = await import('./research/functionalPreviewTransport.js');
         return invokePreviewRaziel({client:supabase,body:makeBody(readingAction),signal});
       }
-      return supabase.functions.invoke('ai-analyze', {
+      let server = 'ai-analyze';
+      // The private Raziel preview can ask a candidate server for the same turn; every other build compiles this away.
+      if (import.meta.env?.VITE_RAZIEL_ENTRY_PREVIEW === 'true') server = (await import('./research/razielPreviewServer.js')).razielPreviewServerName();
+      return supabase.functions.invoke(server, {
         body: makeBody(readingAction),
         ...(signal instanceof AbortSignal ? { signal } : {}),
       });
