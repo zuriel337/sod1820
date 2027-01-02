@@ -38,6 +38,11 @@ function safeNumber(value) {
   return Number.isSafeInteger(number) && number >= 1 && number <= 999999 ? number : null;
 }
 
+// A calculation may come out as 0; a finding's value is still a number page, which starts at 1.
+function calculationValue(value) {
+  return value === 0 ? 0 : safeNumber(value);
+}
+
 function deepFreeze(value) {
   if (!value || typeof value !== "object" || Object.isFrozen(value)) return value;
   Object.freeze(value);
@@ -396,18 +401,34 @@ function visibleEvidenceSummary(entries) {
   const calculationKeys = new Set();
   const findingKeys = new Set();
 
+  const addCalculation = (expression, row, partner = null) => {
+    if (calculations.length >= MAX_VISIBLE_CALCULATIONS) return;
+    const method = cleanText(row?.method_label || row?.method_key, 60);
+    const value = calculationValue(row?.value);
+    const key = `${expression}|${method}|${value}`;
+    if (!method || value == null || calculationKeys.has(key)) return;
+    calculationKeys.add(key);
+    calculations.push({ expression, method, value, ...(value ? { href: `${NUMBER_PAGE_BASE}/${value}` } : {}), ...(partner ? { partner } : {}) });
+  };
   for (const entry of entries) {
     if (entry.subject?.type !== "expression") continue;
     const expression = cleanText(entry.subject.value, 120);
     if (!expression) continue;
-    for (const row of list(entry.projection?.model_input?.calculation_profile)) {
-      if (calculations.length >= MAX_VISIBLE_CALCULATIONS) break;
-      const method = cleanText(row?.method_label || row?.method_key, 60);
-      const value = safeNumber(row?.value);
-      const key = `${expression}|${method}|${value}`;
-      if (!method || value == null || calculationKeys.has(key)) continue;
-      calculationKeys.add(key);
-      calculations.push({ expression, method, value, href: `${NUMBER_PAGE_BASE}/${value}` });
+    const rows = list(entry.projection?.model_input?.calculation_profile);
+    const related = cleanText(entry.subject.relatedExpression, 120);
+    if (!related || razielProjectionNamesExpression(entry.relatedProjection, related) !== true) {
+      for (const row of rows) addCalculation(expression, row);
+      continue;
+    }
+    // A pair is listed side by side, one method after the other, and only in the method that was asked for.
+    const wanted = comparableMethod(entry.subject.requestedMethod);
+    const other = new Map(list(entry.relatedProjection?.model_input?.calculation_profile).map((row) => [row?.method_key, row]));
+    for (const row of rows) {
+      const match = other.get(row?.method_key);
+      if (!match || (wanted && ![row.method_key, row.method_label].some((name) => comparableMethod(name) === wanted))) continue;
+      if (calculations.length + 2 > MAX_VISIBLE_CALCULATIONS) break;
+      addCalculation(expression, row, related);
+      addCalculation(related, match, expression);
     }
   }
 
@@ -1005,7 +1026,7 @@ function profileMethods(projection) {
   const methods = new Map();
   for (const item of list(projection?.model_input?.calculation_profile)) {
     const key = cleanText(item?.method_key, 80);
-    const value = safeNumber(item?.value);
+    const value = calculationValue(item?.value);
     if (key && value != null && !methods.has(key)) {
       methods.set(key, {
         key, label: cleanText(item?.method_label, 100) || key, value, version: safeNumber(item?.method_version),
@@ -1039,8 +1060,8 @@ function expressionValueComparison(entry, requestedMethod = null) {
   for (const a of first) {
     const b = secondByKey.get(a.key);
     if (!b || !asked(a)) continue;
-    // Two versions of a method are two methods.
-    if (a.version != null && b.version != null && a.version !== b.version) continue;
+    // Two versions of a method are two methods, and an unknown version is not the same one.
+    if (a.version == null || a.version !== b.version) continue;
     // With no final letters גדול is רגיל by construction, so it is not a second equality —
     // unless גדול is the method that was asked about.
     if (!wanted && great(a) && a.value === regularFirst?.value && b.value === regularSecond?.value) continue;
@@ -1055,10 +1076,10 @@ function expressionValueComparison(entry, requestedMethod = null) {
   // Across methods only against a regular value; every other coincidence between methods is noise.
   const cross = [];
   if (regularSecond) {
-    for (const a of first) if (!regular(a) && asked(a) && a.value === regularSecond.value) cross.push([a, regularSecond]);
+    for (const a of first) if (!regular(a) && asked(a) && a.version != null && regularSecond.version != null && a.value === regularSecond.value) cross.push([a, regularSecond]);
   }
   if (regularFirst) {
-    for (const b of second) if (!regular(b) && asked(b) && b.value === regularFirst.value) cross.push([regularFirst, b]);
+    for (const b of second) if (!regular(b) && asked(b) && b.version != null && regularFirst.version != null && b.value === regularFirst.value) cross.push([regularFirst, b]);
   }
   return { compared, pairs: cross, sameMethod: false };
 }

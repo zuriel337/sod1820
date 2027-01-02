@@ -242,7 +242,7 @@ test("surprise shortlist prefers a supplied cross-Bundle value bridge without in
     {
       subject: { type: "expression", value: "חכמה" },
       projection: projection([], null, {
-        calculation_profile: [{ method_key: "קדמי", method_label: "משולש", value: 271 }],
+        calculation_profile: [{ method_key: "קדמי", method_label: "משולש", method_version: 1, value: 271 }],
       }),
     },
     { subject: { type: "number", value: 271 }, projection: projection([pregnancy]) },
@@ -269,7 +269,7 @@ test("broad expression surprise receives a bounded canonical value constellation
     {
       subject: { type: "expression", value: "שאול" },
       projection: projection([], null, {
-        calculation_profile: [{ method_key: "ragil", method_label: "רגיל", value: 337 }],
+        calculation_profile: [{ method_key: "ragil", method_label: "רגיל", method_version: 1, value: 337 }],
       }),
     },
     {
@@ -345,7 +345,7 @@ test("broad-expression constellation keeps the first exploratory slot even when 
       relation("one", "שום", "מסתתר", 328),
       relation("two", "אשמה", "אתבש", 502),
       relation("three", "מאור", "אלבם", 121),
-    ], null, { calculation_profile: [{ method_key: "ragil", method_label: "רגיל", value: 337 }] }),
+    ], null, { calculation_profile: [{ method_key: "ragil", method_label: "רגיל", method_version: 1, value: 337 }] }),
   }, {
     subject: { type: "number", value: 337 },
     projection: projection([
@@ -405,9 +405,9 @@ test("surprise shortlist can form a bounded same-number pair in canonical source
 
 test("focused hidden-method question deterministically binds 67 to חכמה and בינה", () => {
   const profile = [
-    { method_key: "רגיל", method_label: "רגיל", value: 73 },
-    { method_key: "מסתתר", method_label: "מסתתר", value: 67 },
-    { method_key: "קדמי", method_label: "משולש", value: 271 },
+    { method_key: "רגיל", method_label: "רגיל", method_version: 1, value: 73 },
+    { method_key: "מסתתר", method_label: "מסתתר", method_version: 1, value: 67 },
+    { method_key: "קדמי", method_label: "משולש", method_version: 1, value: 271 },
   ];
   const relation = {
     id: "uf:relation:wisdom-understanding:direct",
@@ -450,9 +450,9 @@ test("focused hidden-method question deterministically binds 67 to חכמה and 
 
 test("focused Shaul method answer uses only the canonical expression and never command scaffolding", () => {
   const profile = [
-    { method_key: "רגיל", method_label: "רגיל", value: 337 },
-    { method_key: "מסתתר", method_label: "מסתתר", value: 328 },
-    { method_key: "מסתתר גדול", method_label: "מסתתר גדול", value: 328 },
+    { method_key: "רגיל", method_label: "רגיל", method_version: 1, value: 337 },
+    { method_key: "מסתתר", method_label: "מסתתר", method_version: 1, value: 328 },
+    { method_key: "מסתתר גדול", method_label: "מסתתר גדול", method_version: 1, value: 328 },
   ];
   const out = buildRazielGroundedSourceComposer([{
     subject: { type: "expression", value: "שאול", requestedMethod: "מסתתר" },
@@ -471,7 +471,7 @@ test("unknown requested method fails closed after a complete canonical profile",
   const out = buildRazielGroundedSourceComposer([{
     subject: { type: "expression", value: "שאול", requestedMethod: "שיטה שאינה קיימת" },
     projection: projection([], null, {
-      calculation_profile: [{ method_key: "רגיל", method_label: "רגיל", value: 337 }],
+      calculation_profile: [{ method_key: "רגיל", method_label: "רגיל", method_version: 1, value: 337 }],
     }),
   }]);
 
@@ -510,7 +510,7 @@ test("exact pair absence is negative only after an attested completed relation s
   const subject = { type: "expression", value: "חכמה", relatedExpression: "בינה" };
   const values = (value) => projection([], null, {
     calculation_expressions: ["בינה"],
-    calculation_profile: [{ method_key: "ragil", method_label: "רגיל", value }],
+    calculation_profile: [{ method_key: "ragil", method_label: "רגיל", method_version: 1, value }],
   });
   // A denial also needs both engine profiles: the values are compared before anything is denied.
   const direct = (capability) => buildRazielGroundedSourceComposer([{
@@ -518,7 +518,7 @@ test("exact pair absence is negative only after an attested completed relation s
     projection: projection([], null, {
       capabilities: [capability],
       calculation_expressions: ["חכמה"],
-      calculation_profile: [{ method_key: "ragil", method_label: "רגיל", value: 73 }],
+      calculation_profile: [{ method_key: "ragil", method_label: "רגיל", method_version: 1, value: 73 }],
     }),
     relatedProjection: values(67),
   }]).direct_answer;
@@ -567,7 +567,7 @@ test("exact pair absence is negative only after an attested completed relation s
 });
 
 test("method result keeps expression identity and connects 271 to regular corpus phrases", () => {
-  const profile = [{ method_key: "קדמי", method_label: "משולש", value: 271 }];
+  const profile = [{ method_key: "קדמי", method_label: "משולש", method_version: 1, value: 271 }];
   const pregnancy = {
     id: "uf:271:pregnancy",
     kind: "gematria",
@@ -605,8 +605,8 @@ test("an observed expression value resolves back to its canonical method instead
     subject: { type: "expression", value: "משיח", observedValue: 1331, identifyObservedMethod: true },
     projection: projection([], null, {
       calculation_profile: [
-        { method_key: "רגיל", method_label: "רגיל", value: 358 },
-        { method_key: "קדמי", method_label: "משולש", value: triangle.fn("משיח") },
+        { method_key: "רגיל", method_label: "רגיל", method_version: 1, value: 358 },
+        { method_key: "קדמי", method_label: "משולש", method_version: 1, value: triangle.fn("משיח") },
       ],
     }),
   }]);
@@ -706,9 +706,9 @@ test("allows rarity language only when the bundle carries an explicit rarity bas
 
 test("calculator analysis starts from the full method profile and exposes bounded number-page continuations", () => {
   const calculationProfile = [
-    { finding_id: "uf:m:ragil", method_key: "ragil", method_label: "רגיל", value: 73, mathematical_family: "regular" },
-    { finding_id: "uf:m:gadol", method_key: "gadol", method_label: "גדול", value: 73, mathematical_family: "regular" },
-    { finding_id: "uf:m:triangle", method_key: "triangle", method_label: "משולש מילה + משולש הפוך", value: 365, mathematical_family: "triangular" },
+    { finding_id: "uf:m:ragil", method_key: "ragil", method_label: "רגיל", method_version: 1, value: 73, mathematical_family: "regular" },
+    { finding_id: "uf:m:gadol", method_key: "gadol", method_label: "גדול", method_version: 1, value: 73, mathematical_family: "regular" },
+    { finding_id: "uf:m:triangle", method_key: "triangle", method_label: "משולש מילה + משולש הפוך", method_version: 1, value: 365, mathematical_family: "triangular" },
   ];
   const methodValueGroups = [
     {

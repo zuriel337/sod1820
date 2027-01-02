@@ -12,6 +12,7 @@ import {
   razielNamesNothing,
   razielPointsAtRoom,
   razielPointsAtTwo,
+  razielTopicSubjects,
   razielPriorSubjects,
   razielWithSubject,
   resolveRazielExpressionContinuationDirective,
@@ -445,27 +446,55 @@ export function buildRazielTranscript(thread = []) {
     .slice(0, LIMITS.transcript);
 }
 
-// A question that names its own number or expression is answered about it, not through the number the
-// room happens to show: that focus (and its lines) is left out of this one turn.
+// A question that names its own number or expression is answered about it, not through what the room
+// happens to show: the room's number focus (and its lines) is left out of this one turn. A question on
+// a topic of its own also leaves out the room's finding selection and source reference.
+const SURFACE_NOUN = /^ה?(?:ממצא(?:ים)?|פסוק(?:ים)?|מקור(?:ות)?|דבר(?:ים)?|תמונה|וידאו|סרטון|חוקר|מספר|ביטוי|צופן|שורה|פוסט|מאמר|נקודה|רמז|קשר|חשבון|חישוב|שיטה|ערך|הצלבה|תוצאה|פריט|סעיף|כותרת|דף|עמוד|שאלה|תשובה)(?:\s|$)/u;
+
+function namesForeignTopic(question, snapshot) {
+  if (razielFollowUpShape(question) || razielPointsAtRoom(question) || isRazielCurrentSurfaceQuestion(question)) return false;
+  const topics = razielTopicSubjects(question).map((item) => String(item.label));
+  if (!topics.length || topics.every((topic) => SURFACE_NOUN.test(topic))) return false;
+  const number = snapshot.focus?.number;
+  const surface = snapshot.surfaceContext;
+  const shown = [snapshot.subject?.label, snapshot.subject?.id, number?.expression, number?.root, number?.result,
+    number?.crossingPartner, surface?.focus?.label, surface?.focus?.sectionLabel, surface?.reading?.label,
+    surface?.reading?.primary, snapshot.focus?.reading?.label, snapshot.focus?.reading?.primary]
+    .filter((value) => value != null && value !== "").map(String);
+  return !topics.some((topic) => shown.some((label) => label.includes(topic) || topic.includes(label)));
+}
+
+// What is being read and the ELS axis stay: a question about the text on screen still needs them.
+function withoutSurfaceReference(surface) {
+  if (!surface) return surface;
+  const { focus, subjectHref, navigation, ...rest } = surface;
+  const { selection, sourceRef, ...trail } = navigation || {};
+  return { ...rest, ...(Object.keys(trail).length ? { navigation: trail } : {}) };
+}
+
 function roomContextFor(question, snapshot, facts) {
-  const number = snapshot?.focus?.number;
+  if (!snapshot) return { snapshot, facts };
+  const foreign = namesForeignTopic(question, snapshot);
+  const number = snapshot.focus?.number;
   const request = number ? resolveRazielCanonicalRequest(question) : null;
-  if (request?.status !== "resolved" || !request.subjects?.length) return { snapshot, facts };
-  const named = request.subjects.map((item) => String(item.label ?? item.value));
-  const shown = [number.expression, number.root, number.result, number.crossingPartner, snapshot.subject?.id]
+  const named = request?.status === "resolved" ? (request.subjects || []).map((item) => String(item.label ?? item.value)) : [];
+  const shown = [number?.expression, number?.root, number?.result, number?.crossingPartner, snapshot.subject?.id]
     .filter((value) => value != null).map(String);
-  if (named.some((name) => shown.includes(name))) return { snapshot, facts };
+  const dropNumber = !!number && (foreign || (named.length > 0 && !named.some((name) => shown.includes(name))));
+  if (!foreign && !dropNumber) return { snapshot, facts };
   const focus = { ...snapshot.focus };
   delete focus.number;
-  const subject = snapshot.subject?.type === "number" ? null : snapshot.subject;
+  const pointed = foreign ? ["number", "finding"] : ["number"];
+  const subject = pointed.includes(snapshot.subject?.type) ? null : snapshot.subject;
   return {
     snapshot: {
       ...snapshot, focus, subject,
+      ...(foreign ? { subjectHref: null, surfaceContext: withoutSurfaceReference(snapshot.surfaceContext) } : {}),
       description: describeSnapshot({
-        subject, number: null, reading: focus.reading, els: focus.els, sourceNames: snapshot.sourceNames || [],
+        subject, number: null, reading: focus.reading, els: focus.els, sourceNames: foreign ? [] : snapshot.sourceNames || [],
       }),
     },
-    facts: String(facts || "").split("\n").filter((line) => !/^(?:שורש עמוד|מוקד מספר|מוקד נבחר):/u.test(line)).join("\n"),
+    facts: dropNumber ? String(facts || "").split("\n").filter((line) => !/^(?:שורש עמוד|מוקד מספר|מוקד נבחר):/u.test(line)).join("\n") : facts,
   };
 }
 
@@ -1019,8 +1048,9 @@ export function normalizeRazielEvidenceSummary(value = null) {
     if (!isObject(item)) return [];
     const expression = cleanInline(item.expression, 120);
     const method = cleanInline(item.method, 60);
-    const link = numberLink(item.value);
-    return expression && method && link ? [{ expression, method, ...link }] : [];
+    const link = item.value === 0 ? { value: 0 } : numberLink(item.value);
+    const partner = cleanInline(item.partner, 120);
+    return expression && method && link ? [{ expression, method, ...link, ...(partner ? { partner } : {}) }] : [];
   });
   const findings = (Array.isArray(value.findings) ? value.findings : []).slice(0, 8).flatMap((item) => {
     if (!isObject(item)) return [];

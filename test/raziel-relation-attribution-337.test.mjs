@@ -25,7 +25,7 @@ const projection = (values, capability = SEARCHED, findings = [], named = null) 
     findings,
     capabilities: [capability],
     output_bounds: { source_truncated: false, consumer_truncated: false },
-    calculation_profile: Object.entries(values).map(([key, value]) => ({ method_key: key, method_label: LABELS[key], value })),
+    calculation_profile: Object.entries(values).map(([key, value]) => ({ method_key: key, method_label: LABELS[key], method_version: 1, value })),
   },
   human_view: { cards: [] },
   guards: { existing_result_bundle_is_authority: true },

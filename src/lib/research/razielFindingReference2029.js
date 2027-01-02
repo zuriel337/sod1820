@@ -36,24 +36,36 @@ const cleanLabel = (value) => String(value || "").replace(/\s+/g, " ").trim().sl
 
 // The same items, in the same order, as the evidence appendix under an answer.
 function evidenceItems(summary) {
+  const calculations = Array.isArray(summary?.calculations) ? summary.calculations : [];
   const rows = [
-    ...(Array.isArray(summary?.calculations) ? summary.calculations : []).map((item) => ({ label: item?.expression, value: item?.value })),
+    // A row of a compared pair keeps its method and its other side, so pointing at it asks about both.
+    ...calculations.map((item) => ({ label: item?.expression, value: item?.value,
+      ...(item?.partner ? { method: item.method, partner: cleanLabel(item.partner) } : {}) })),
     ...(Array.isArray(summary?.findings) ? summary.findings : []).map((item) => ({ label: item?.label, value: item?.value })),
   ];
   const seen = new Set();
   return rows.flatMap((row) => {
     const label = cleanLabel(row.label);
     const value = Number.isInteger(row.value) && row.value >= 1 && row.value <= 999999 ? row.value : null;
-    const key = `${label}:${value}`;
+    // One line per method, as the person sees the appendix: the same value in two methods is two items.
+    const method = cleanLabel(row.method);
+    const key = `${label}:${value}:${method}`;
     if (!label || seen.has(key)) return [];
     seen.add(key);
-    return [{ label, value }];
+    return [{ label, value, ...(method ? { method } : {}), ...(row.partner ? { partner: row.partner } : {}) }];
   }).slice(0, MAX_ITEMS);
 }
 
 // A question the server's own grammar accepts as one explicit subject. A long source sentence is not
 // an expression; it is reached through its number.
 function explicitQuestion(item) {
+  if (item.partner && item.method) {
+    const question = `מה הקשר בין ${item.label} לבין ${item.partner} בשיטת ${item.method}`;
+    const request = resolveRazielCanonicalRequest(question);
+    if (request.status === "resolved" && request.subjects[0]?.label === item.label && request.requested_method === item.method) {
+      return { question, label: item.label };
+    }
+  }
   if (item.label.split(" ").length <= 5 && /[א-ת]/u.test(item.label)) {
     const question = `בדוק את ${item.label} בכל השיטות`;
     const request = resolveRazielCanonicalRequest(question);
@@ -65,7 +77,7 @@ function explicitQuestion(item) {
 }
 
 function clarify(items) {
-  const list = items.map((item, index) => `${index + 1}. ${item.label}${item.value == null ? "" : ` = ${item.value}`}`).join("\n");
+  const list = items.map((item, index) => `${index + 1}. ${item.label}${item.method ? ` · ${item.method}` : ""}${item.value == null ? "" : ` = ${item.value}`}`).join("\n");
   return {
     type: "finding_clarify",
     items,
