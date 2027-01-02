@@ -45,7 +45,7 @@ test("nothing is told before its opening: a day that has not come, or a lock tha
 test("a new book is told in one line among the other rooms, for everyone, and never in the place of a Post", () => {
   const row = (id, days, follow) => ({ id, at: new Date(NOW - days * DAY).toISOString(), follow, item: { sourceKind: "post", sourcePublishedAt: new Date(NOW - days * DAY).toISOString() }, row: {} });
   const rows = [...news(null), row("new", 2), row("mine", 6, "מימד חמש")], x = homeNews(rows, { now: NOW, read: {} });
-  assert.equal(x.post.model.id, "new"); assert.deepEqual(x.unread.map(one => one.model.id), ["mine"]); assert.deepEqual(x.others.map(line => [line.kind, line.items[0].model.id]), [["book", "book:ahavat-torah"]]);
+  assert.equal(x.post.model.id, "new"); assert.equal(x.second.model.id, "mine"); assert.deepEqual(x.unread, []); assert.deepEqual(x.others.map(line => [line.kind, line.items[0].model.id]), [["book", "book:ahavat-torah"]]);
   const again = homeNews(rows, { since: NOW - 3 * DAY, now: NOW, read: {} }); assert.equal(again.count, 1, "seen already: it is not counted as new"); assert.equal(again.others[0].items[0].model.id, "book:ahavat-torah");
 });
 test("a reader follows the knowledge around a book and not its page: the registered subjects and the author", () => {

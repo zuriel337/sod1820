@@ -38,19 +38,29 @@ test("the newest Post and the newest unit are always there: after a visit, when 
 });
 test("what was not opened waits under its own name through every visit, up to three, the follows first, until it is opened", () => {
   const rows = [1, 2, 3, 4, 5].map(n => row(`post:${n}`, "post", n * 24, n === 5 ? { follow: "אלון לוי" } : {}));
-  for (const since of [null, NOW - H, NOW - 40 * H]) assert.deepEqual(ids(news(rows, since, { read: {} }).unread), ["post:5", "post:2", "post:3"]);
+  // The two newest Posts already stand in front with their pictures, so they are not told a second time below.
+  for (const since of [null, NOW - H, NOW - 40 * H]) assert.deepEqual(ids(news(rows, since, { read: {} }).unread), ["post:5", "post:3", "post:4"]);
   assert.deepEqual(ids(news(rows, NOW - H, { read: { "post:2": NOW, "post:5": NOW } }).unread), ["post:3", "post:4"]);
-  const all = news(rows, NOW - H, { read: Object.fromEntries(rows.map(x => [x.id, NOW])) }); assert.deepEqual(all.unread, []); assert.deepEqual(ids(all.before), ["post:2", "post:3"]);
+  const all = news(rows, NOW - H, { read: Object.fromEntries(rows.map(x => [x.id, NOW])) }); assert.deepEqual(all.unread, []); assert.deepEqual(ids(all.before), ["post:3", "post:4"]);
   assert.deepEqual(news([row("post:1", "post", 1), row("post:9", "post", 24 * 20)], null, { read: {} }).unread, [], "two weeks");
 });
 test("a unit that was added after the Post was opened is not read; a Post stands once", () => {
   const rows = [row("post:1", "post", 1), unit("post:7", 5), unit("post:8", 30), unit("post:9", 40, { born: 100 })], x = read => news(rows, null, { read }).unread.map(one => [one.model.id, one.kind]);
-  assert.deepEqual(x({}), [["post:8", "grown"], ["post:9", "post"]]);
-  assert.deepEqual(x({ "post:8": NOW - 60 * H, "post:9": NOW - 60 * H }), [["post:8", "grown"], ["post:9", "grown"]]);
+  assert.equal(news(rows, null, { read: {} }).second.model.id, "post:9", "the Post before the newest one stands in front");
+  assert.deepEqual(x({}), [["post:8", "grown"]]);
+  assert.deepEqual(x({ "post:8": NOW - 60 * H, "post:9": NOW - 60 * H }), [["post:8", "grown"]]);
   assert.deepEqual(x({ "post:8": NOW, "post:9": NOW }), []);
 });
 test("private research says nothing about what was read", () => {
-  const x = news([row("post:1", "post", 1), row("post:2", "post", 2), row("post:3", "post", 3)], null, { read: null }); assert.deepEqual(x.unread, []); assert.deepEqual(ids(x.before), ["post:2", "post:3"]);
+  const x = news([row("post:1", "post", 1), row("post:2", "post", 2), row("post:3", "post", 3)], null, { read: null }); assert.deepEqual(x.unread, []); assert.equal(x.second.model.id, "post:2"); assert.deepEqual(ids(x.before), ["post:3"]);
+});
+test("two Posts of one day both stand in front, newest first, and an older unit does not keep the second place: it waits at the end", () => {
+  const today = [row("early", "post", 2), row("late", "post", 1), row("older", "post", 30), unit("u", 96)];
+  const x = news(today, NOW - 5 * H);
+  assert.deepEqual(ids(x.front), ["late", "early"]); assert.equal(x.foot.model.id, "u", "told at the end, not dropped"); assert.equal(x.unit.model.id, "u");
+  assert.deepEqual(ids(news([row("p1", "post", 10), row("p2", "post", 40), unit("u", 20)]).front), ["p1", "u", "p2"], "a unit between the two stands at its time");
+  const fresh = news([row("p1", "post", 10), row("p2", "post", 40), unit("u", 1)]); assert.deepEqual(ids(fresh.front), ["u", "p1", "p2"]); assert.equal(fresh.foot, null); assert.equal(fresh.post.model.id, "p1");
+  const one = news([row("p", "post", 10)]); assert.deepEqual(ids(one.front), ["p"]); assert.equal(one.second, null); assert.equal(one.foot, null);
 });
 test("reading is remembered in this browser apart for every account, only for Posts, and does not grow without end", () => {
   const saved = new Map(); globalThis.window = { localStorage: { getItem: key => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, value) } };
@@ -92,9 +102,9 @@ test("the writer of a Post keeps the credit, and a name the site does not show i
 });
 test("a new video of a series with its own shelf waits first for its follower, and never takes the place of the newest Post", () => {
   const x = news([row("d5", "post", 1, { shelf: true, follow: "מימד חמש" }), row("p", "post", 20), row("p2", "post", 30)], null, { read: {} });
-  assert.equal(x.post.model.id, "p"); assert.deepEqual(ids(x.unread), ["d5", "p2"]);
+  assert.equal(x.post.model.id, "p"); assert.equal(x.second.model.id, "p2"); assert.deepEqual(ids(x.unread), ["d5"]);
   const mine = { shelf: true, follow: "מימד חמש" }, y = news([row("d1", "post", 1, mine), row("d2", "post", 2, mine), row("d3", "post", 3, mine), ...[20, 30, 40].map(h => row(`p${h}`, "post", h))], null, { read: {} });
-  assert.deepEqual(ids(y.unread), ["d1", "p30", "p40"], "several videos of one day do not hide the Posts"); assert.deepEqual(y.others.map(one => [one.kind, ids(one.items).join()]), [["series", "d2,d3"]]);
+  assert.equal(y.second.model.id, "p30"); assert.deepEqual(ids(y.unread), ["d1", "p40"], "several videos of one day do not hide the Posts"); assert.deepEqual(y.others.map(one => [one.kind, ids(one.items).join()]), [["series", "d2,d3"]]);
 });
 test("whoever does not follow the series is told in one line, until it was opened, and the Posts keep their places", () => {
   const rows = [row("d5", "post", 1, { shelf: true }), row("d6", "post", 24 * 9, { shelf: true }), row("d7", "post", 24 * 20, { shelf: true }), row("p", "post", 20), row("b", "book", 2)];

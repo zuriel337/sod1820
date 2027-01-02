@@ -24,5 +24,7 @@ test("the year window keeps its address and is loaded only when asked", () => {
 test("the open river below the first screen is painted only when the reader comes near, with its height held", () => {
   const css = read("homeWhole337.css");
   assert.match(css, /#home-river-entry\{content-visibility:auto;contain-intrinsic-block-size:auto 1394px\}/);
-  assert.match(css, /@media \(min-width:1100px\)\{#home-river-entry\{contain-intrinsic-block-size:auto 1518px\}\}/);
+  // ZURIEL 2.1.2027: on a computer the river lies across the hall, so its held place is the height of one row, before and after it arrives.
+  assert.match(css, /@media \(min-width:1100px\)\{#home-river-entry\{contain-intrinsic-block-size:auto 530px\}#home-river-entry>div:not\(\[class\]\)\{min-height:530px!important\}\}/);
+  assert.match(css, /& \.seqentry337 \.seq29-river ol\{position:relative;grid-auto-flow:column/);
 });

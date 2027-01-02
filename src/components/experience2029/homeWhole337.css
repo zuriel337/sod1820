@@ -30,13 +30,32 @@
 
   & .gates-loading337.gates-loading337{min-block-size:790px}
 
-  /* The river of hints, and beside it the year's button and the waterfall's gate. */
+  /* The river of hints flows across the hall, station after station from right to left, and under it the waterfall's gate with the newest gematria beside it:
+     nothing stands as a tall column with an empty side (Dense Row law; ZURIEL 2.1.2027). */
   & .time337 .tw29-picture{width:190px}
   & .time337 .tw29 summary.is-pictured{gap:26px}
   & .time337 .tw29 summary.is-pictured .tw29-value{font-size:96px}
-  &>.seqentry337{grid-column:1}
-  &>.beside337{grid-column:2}
+  &>.beside337{grid-column:1}
+  &>.newgem337{grid-column:2;align-self:center}
+  & .seqentry337 .seq29{max-width:none}
+  & .seqentry337 .seq29-river ol{position:relative;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:24px;align-items:start}
+  & .seqentry337 .seq29-river ol::before{content:"";position:absolute;inset-inline:10%;top:27px;height:2px;background:linear-gradient(270deg,transparent,var(--seq29-gold) 8% 92%,transparent)}
+  & .seqentry337 .seq29-station{width:100%;max-width:340px;padding-inline:0}
+  & .seqentry337 .seq29-station::before{height:46px;width:2px;background:none}
+  & .seqentry337 .seq29-station::after{top:32px}
+  & .seqentry337 .seq29-orb{width:68px;font-size:40px}
+  & .seqentry337 .seq29-orbs{gap:10px}
+  & .seqentry337 .seq29-year{font-size:52px}
+  & .seqentry337 .seq29-sum{font-size:46px}
+  & .seqentry337 .seq29-station.is-addition .seq29-value{font-size:76px}
+  & .seqentry337 .seq29-parts .seq29-value{font-size:44px}
   & .fallgate337{margin-block-end:0}
+
+  /* The unit under the updates fills its row: the names and the number on one side, the verse and the words beside them. */
+  & .hs337-path>.hf-foot .hf-told{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:64px;align-items:start}
+  & .hs337-path>.hf-foot .hf-told>:is(strong,.hf-eq,.hf-pic){grid-column:1}
+  & .hs337-path>.hf-foot .hf-told>blockquote{grid-column:2;grid-row:1}
+  & .hs337-path>.hf-foot .hf-told>p{grid-column:2;grid-row:2/span 2}
 
   /* Dimension five: the newest video on one side; the gate of the rooms and the latest ones on the other. */
   & #home-dimension-five#home-dimension-five{min-height:700px}
@@ -59,7 +78,10 @@
   & .time337 .tw29-picture{width:132px}
   & .time337 .tw29 summary.is-pictured{gap:18px}
   & .time337 .tw29 summary.is-pictured .tw29-value{font-size:72px}
-  & .hs337 .hf337 .hf-post .hs337-pic{inline-size:150px;block-size:190px}
+  & .hs337 .hf337 .hf-post .hs337-pic{inline-size:180px;block-size:260px}
+  & .seqentry337 .seq29-sum{font-size:36px}
+  & .seqentry337 .seq29-parts .seq29-value{font-size:34px}
+  & .seqentry337 .seq29-station.is-addition .seq29-value{font-size:58px}
  }
 }
 
@@ -79,6 +101,15 @@ html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=
  max-width:680px;margin:10px auto 0;
  &[aria-busy] .pick337{min-height:212px;box-sizing:border-box}
  &[aria-busy] .pick337 span{opacity:0}
+ /* On a computer it takes the whole row: its seal, then its title, and the way in at the far end. */
+ @media (min-width:1100px){
+  max-width:none;
+  &[aria-busy] .pick337{min-height:190px}
+  & .pick337{justify-content:flex-start;padding-inline:24px}
+  & .pick337 span{flex:1;grid-template-columns:minmax(0,1fr) auto;column-gap:48px}
+  & .pick337 span>*{grid-column:1}
+  & .pick337 span>em{grid-column:2;grid-row:1/span 2;align-self:center}
+ }
 }
 
 /* On a phone the rooms follow one another at one even step. */
@@ -99,4 +130,5 @@ html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=
 
 /* The open river starts below the first screen: the browser lays it out and fetches its picture when the reader comes near. Its height is held meanwhile. */
 #home-river-entry{content-visibility:auto;contain-intrinsic-block-size:auto 1394px}
-@media (min-width:1100px){#home-river-entry{contain-intrinsic-block-size:auto 1518px}}
+/* On a computer the river lies across the hall, so the place held for it before it arrives is the height of that row. */
+@media (min-width:1100px){#home-river-entry{contain-intrinsic-block-size:auto 530px}#home-river-entry>div:not([class]){min-height:530px!important}}

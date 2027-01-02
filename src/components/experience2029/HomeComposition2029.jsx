@@ -158,9 +158,9 @@ function homeUpdateMedia(model) {
 
 // The large lead of "עדכונים אחרונים" (the newest update); the first thing under the opening, so it loads eagerly at high priority in a reserved box.
 const GEM_CONTROLS = { Expression: GemExpression2029, Value: GemValue2029 };
-function homeLeadMedia(model) {
+function homeLeadMedia(model, first = true) {
   const image = homeMediaProps2029(model.thumb, "lead");
-  return image.src ? <img className="h29-lead-img" {...image} alt="" width="480" height="270" loading="eager" fetchPriority="high" decoding="async"
+  return image.src ? <img className="h29-lead-img" {...image} alt="" width="480" height="270" loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : "auto"} decoding="async"
     onError={event => { event.currentTarget.hidden = true; }} /> : null;
 }
 

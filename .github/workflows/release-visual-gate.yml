@@ -263,13 +263,14 @@ jobs:
               await stream.scrollIntoViewIfNeeded();
               const updates = stream.locator('[data-home-update-item]');
               await expect(updates.first()).toBeVisible({ timeout: 30_000 });
-              // The thread opens with the newest Post, the newest unit, what was not read and one line for each other room; a line of several opens in its place, and the rest are one press away.
+              // The thread opens with the two newest Posts and the newest unit, in time order, then what was not read and one line for each other room; a line of several opens in its place, and the rest are one press away.
               await stream.getByRole('button', { name: 'פתח עוד', exact: true }).click();
               for (let closed = stream.locator('[data-together] > button[aria-expanded="false"]'); await closed.count();) await closed.first().click();
               await expect.poll(() => updates.count(), { timeout: 10_000 }).toBeGreaterThanOrEqual(5);
               const rows = await updates.evaluateAll(nodes => nodes.map(node => {
                 const time = node.querySelector('time');
                 return { id: node.dataset.homeUpdateItem, lead: node.hasAttribute('data-home-update-lead'), at: Date.parse(time.dateTime), label: time.innerText,
+                  unit: node.classList.contains('hf-unit'), foot: Boolean(node.closest('.hf-foot')),
                   list: [...document.querySelectorAll('[data-home-top-updates="live"] ul')].indexOf(node.closest('ul')), rooms: Boolean(node.closest('ul')?.matches('.hs337-rooms')), unread: Boolean(node.closest('[data-unread]')),
                   fits: time.getBoundingClientRect().bottom <= node.getBoundingClientRect().bottom + 1 };
               }));
@@ -277,16 +278,27 @@ jobs:
                 expect(row.label).toMatch(/ה׳[א-ת״]+ · \d{2}\.\d{2}\.\d{4}/);
                 expect(row.fits).toBe(true);
               }
-              // The newest Post is first and is the only lead; nothing under "not read yet" is newer. Only the newest unit stands beside it outside the lists.
+              // ZURIEL 2.1.2027: what stands first is in time order and holds the two newest Posts, the newest of them the only lead. The newest unit stands at
+              // its time among them; only when it is older than both Posts does it wait at the very end of the updates.
               // Every list is in time order. The one line of each other room stands in the order of the rooms (ZURIEL 29.12.2026).
-              const [first, ...rest] = rows;
-              expect(first.lead).toBe(true);
-              expect(first.id).toMatch(/^post:/);
-              expect(rest.some(row => row.lead)).toBe(false);
-              for (const [index, row] of rest.entries()) {
-                if (index && row.list >= 0 && !row.rooms && row.list === rest[index - 1].list) expect(row.at).toBeLessThanOrEqual(rest[index - 1].at);
-                if (row.unread) expect(row.at).toBeLessThanOrEqual(first.at);
-                if (row.list < 0) expect(index, 'only the newest unit stands outside the lists').toBe(0);
+              const front = rows.filter(row => row.list < 0 && !row.foot), foot = rows.filter(row => row.foot), posts = front.filter(row => !row.unit);
+              expect(front).toEqual(rows.slice(0, front.length));
+              for (const [index, row] of front.entries()) if (index) expect(row.at).toBeLessThanOrEqual(front[index - 1].at);
+              expect(posts.length).toBeGreaterThanOrEqual(1);
+              expect(posts.length).toBeLessThanOrEqual(2);
+              for (const row of posts) expect(row.id).toMatch(/^post:/);
+              expect(rows.filter(row => row.lead)).toEqual([posts[0]]);
+              expect(front.length - posts.length + foot.length).toBeLessThanOrEqual(1);
+              if (foot.length) {
+                expect(foot[0].unit).toBe(true);
+                expect(foot[0]).toEqual(rows.at(-1));
+                expect(posts.length).toBe(2);
+                expect(foot[0].at).toBeLessThan(posts[1].at);
+              }
+              for (const [index, row] of rows.entries()) {
+                if (index && row.list >= 0 && !row.rooms && row.list === rows[index - 1].list) expect(row.at).toBeLessThanOrEqual(rows[index - 1].at);
+                if (row.unread) expect(row.at).toBeLessThanOrEqual(front[0].at);
+                if (row.list < 0) expect(index < front.length || row.foot, 'outside the lists stand only the front and the unit at the end').toBe(true);
               }
               await expect(home.locator('[data-now-pulse]')).toHaveCount(0);
               // Current Home contract (HomeComposition2029, ZURIEL 8.11.2026, PLAN37 HOME-03 addendum): the closed, illustration-only

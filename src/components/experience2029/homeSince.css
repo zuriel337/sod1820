@@ -1,6 +1,7 @@
 /* The latest updates of the Home: open on the ground of the room, hung on one golden thread that runs from now back to the last visit. No boxes. */
 .hs337{--hs-high:1090px;--hs-gold:var(--q-key,var(--s29-brand-gold));--hs-ink:var(--q-fg,var(--s29-text));--hs-soft:var(--q-soft,var(--s29-text-muted));
  display:flex;flex-direction:column;box-sizing:border-box;min-block-size:var(--hs-high);padding:16px 6px 8px;text-align:start;color:var(--hs-ink)}
+:is([data-frame-theme-preset=light],[data-frame-theme-preset=parchment]) .hs337{--hs-gold:color-mix(in srgb,var(--q-key,var(--s29-brand-gold)) 88%,#000);--hs-soft:color-mix(in srgb,var(--q-soft,var(--s29-text-muted)) 86%,#000)}
 /* Not read: the rooms are offered, and the section still reaches the end of the first screen, so nothing that is seen moves. */
 .hs337:not([aria-busy=true]):not(:has(.hs337-lead)){min-block-size:min(var(--hs-high),calc(100svh - 300px))}
 .hs337:not(:has(.hs337-lead)) .hs337-path{flex:none}
@@ -46,7 +47,7 @@
 @media (max-width:699px){
  .hs337-path .hs337-lead:not(.hs337-beyond) a{grid-template-columns:minmax(0,1fr);gap:10px}
  .hs337-lead:not(.hs337-beyond) .hs337-pic{inline-size:100%;block-size:178px}
- .hs337-lead:not(.hs337-beyond) .hs337-pic img{inline-size:100%;block-size:178px;object-fit:cover;object-position:50% 25%}
+ .hs337-lead:not(.hs337-beyond) .hs337-pic img{inline-size:100%;block-size:178px;object-fit:contain}
  .hs337-path .hs337-lead:not(.hs337-beyond) strong{font-size:21px;-webkit-line-clamp:3}
 }
 .hs337-path ul:not(.hs337-rooms):not(.hs337-all) > [data-home-update-item] strong{-webkit-line-clamp:2}
@@ -61,12 +62,29 @@
 .hs337-beyond .hs337-pic{inline-size:clamp(84px,24vw,132px);block-size:84px}
 .hs337-why{display:block;margin-block-start:5px;font-size:14px;line-height:1.45;color:var(--hs-ink)}
 .hs337-why b{font-size:1.25em;font-weight:650;color:var(--hs-gold)}
+/* The second newest Post: its own picture, a smaller light than the first. */
+.hs337-path .hs337-lead.hf-second::before{inset-inline-start:-29px;inline-size:12px;block-size:12px}
+.hs337-path .hs337-lead.hf-second strong{font-size:clamp(18px,2.4vw,22px)}
+/* The unit that is older than the two newest Posts: at the end of the updates, on the same thread. */
+.hs337-path>.hf-foot{margin-block-start:22px}
+/* What was not met yet stands by its pictures, whole, two beside each other on a phone and three where there is room. */
+.hs337-path ul.hs337-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;margin-block:4px 10px}
+.hs337-path .hs337-tiles li::before{content:none}
+.hs337-path .hs337-tiles a{align-content:start;gap:4px}
+.hs337-shot{position:relative;display:block;inline-size:100%;aspect-ratio:4/3;margin-block-end:4px}
+.hs337-shot img{position:absolute;inset:0;inline-size:100%;block-size:100%;object-fit:contain;border-radius:8px}
+.hs337-path .hs337-tiles strong{-webkit-line-clamp:3;font-size:15px;line-height:1.4}
+.hs337-path .hs337-tiles small{white-space:normal}
+@media (min-width:560px){.hs337-path ul.hs337-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* The one follow: a quiet check on the open ground, with its place held before it loads. */
 .hs337-follow{min-block-size:44px;margin-block-end:2px}
 .hs337-path .hs337-follow .r29-check{display:inline-flex;gap:10px;inline-size:auto;min-block-size:44px;padding:0 2px;font-size:15px;line-height:1.35;text-align:start;color:var(--hs-ink)}
 /* A book keeps its cover, small, beside its line. */
 .hs337-path a.has-cover{grid-template-columns:auto minmax(0,1fr);column-gap:12px}
+.hs337-path a.has-cover .hs337-why{grid-column:1/-1}
 .hs337-path .hs337-cover{grid-row:1/span 2;inline-size:36px;block-size:49px;border-radius:2px;filter:drop-shadow(0 4px 6px rgb(0 0 0/.4))}
+.hs337-path .hs337-cover.is-picture{inline-size:64px;block-size:48px;object-fit:contain;border-radius:6px;filter:none}
+.hs337-path .hs337-cover[hidden]{display:none}
 /* The picture whole, with light behind it instead of a frame. */
 .hs337-pic{position:relative;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;inline-size:clamp(116px,34vw,236px);block-size:clamp(116px,18vw,132px);isolation:isolate}
 .hs337-pic::before{content:"";position:absolute;z-index:-1;inset:-14px;background:radial-gradient(closest-side,color-mix(in srgb,var(--q-glow,var(--s29-brand-gold)) 70%,transparent),transparent)}
@@ -95,5 +113,6 @@
  .hs337-path[data-front]>.hs337-more::before{content:"";position:absolute;inset-inline-start:10px;inset-block:12px 10px;inline-size:2px;border-radius:2px;background:linear-gradient(var(--hs-gold),color-mix(in srgb,var(--hs-gold) 24%,transparent))}
  .hs337-more>h3:first-child{margin-block-start:0}
  .hs337-path .hs337-end{margin-block-start:14px}
- .hs337 .hf337 .hf-post .hs337-pic{inline-size:236px;block-size:200px}
+ .hs337-path[data-front]>.hf-foot{grid-column:1/-1}
+ .hs337 .hf337 .hf-post .hs337-pic{inline-size:260px;block-size:290px}
 }

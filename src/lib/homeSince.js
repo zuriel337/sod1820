@@ -131,7 +131,9 @@ export function aboutOf({ summary, label } = {}) {
   return rest.length > 11 ? rest : about || null;
 }
 
-/** post and unit: the newest of each, always, for everyone and whatever was read. unread: up to three Posts and units of the last two weeks this reader has not
+/** post, second and unit: the two newest Posts and the newest unit, always, for everyone and whatever was read (ZURIEL 2.1.2027: two updates of one day are
+    both met with their picture). front: these in time order. A unit older than both Posts does not hold a place among them for weeks: it is `foot`, at the
+    end of the updates, and is not dropped. unread: up to three Posts and units of the last two weeks this reader has not
     opened, the follows first; a unit is unread also when the Post was opened before it was added. before: when all were read, or nothing is remembered.
     woke: a documentation whose number woke up. others: the other rooms, one line for a kind.
     mode counts what is new: since (the last visit) · seen (nothing new, so the week is told) · week (a first visit, or a long time away) · latest (a quiet week). */
@@ -148,21 +150,23 @@ export function homeNews(models = [], { since = null, awake = null, now = Date.n
   const posts = here.filter(model => model.item.sourceKind === "post").map(plain).filter(past).map(reason).sort(newest);
   const units = here.map(unitOf).filter(past).map(reason).sort(newest);
   // A Post of a series with its own shelf is here only for its follower, and waits among what was not read: a follow never moves the newest Post for anyone.
-  const post = posts.find(x => !x.model.shelf) || null, unit = units.find(x => !x.model.shelf) || null, opened = x => Number(read?.[x.model.id]) || 0;
+  const [post = null, second = null] = posts.filter(x => !x.model.shelf), unit = units.find(x => !x.model.shelf) || null, opened = x => Number(read?.[x.model.id]) || 0;
   // One Post stands once: as itself while it is recent and was never opened, otherwise by its new unit.
-  const taken = new Set([unit?.model.id, post?.model.id]);
+  const taken = new Set([unit?.model.id, post?.model.id, second?.model.id]);
+  const foot = unit && second && time(unit.at) < time(second.at) ? unit : null;
+  const front = [post, second, foot ? null : unit].filter(Boolean).sort(newest);
   const left = [...posts.filter(x => !opened(x)), ...units.filter(x => opened(x) < time(x.at))]
     .filter(x => near(x) && !taken.has(x.model.id) && taken.add(x.model.id));
   // One place of the three for a followed series, so several videos of one day never hide the Posts. The others wait in its line.
   const first = left.sort(followed).find(x => x.model.shelf), unread = read ? left.filter(x => !x.model.shelf || x === first).slice(0, UNREAD) : [];
-  const before = unread.length ? [] : posts.filter(x => !x.model.shelf && x !== post && x.model.id !== unit?.model.id).slice(0, UNREAD - 1);
+  const before = unread.length ? [] : posts.filter(x => !x.model.shelf && x !== post && x !== second && x.model.id !== unit?.model.id).slice(0, UNREAD - 1);
   const rooms = after(Math.min(from ?? week, week)).filter(x => ORDER.includes(x.kind)), woke = rooms.filter(x => x.kind === "gallery_update" && x.proof).sort(newest)[0] || null;
   // The line of the series stays two weeks, until it was opened. Where nothing is remembered as read it tells the week.
   const series = models.filter(model => model.shelf && model.item.sourceKind === "post" && !unread.some(x => x.model.id === model.id)).map(plain)
     .filter(x => past(x) && (read ? near(x) && !opened(x) : time(x.at) > week)).map(x => reason({ ...x, kind: "series" })).sort(newest);
   const others = ORDER.map(kind => ({ kind, items: kind === "series" ? series : rooms.filter(x => x.kind === kind && x !== woke).sort(followed) })).filter(line => line.items.length)
     .sort((a, b) => Boolean(b.items[0].follow) - Boolean(a.items[0].follow));
-  return { mode, from, since: known, count: list.length, post, unit, unread, before, woke, others };
+  return { mode, from, since: known, count: list.length, post, second, unit, front, foot, unread, before, woke, others };
 }
 
 // The reality map under the updates (ZURIEL 29.12.2026): the category of its Posts, inside the series "מפת המציאות". One rule, here only.

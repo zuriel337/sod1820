@@ -16,7 +16,7 @@ after(() => rm(outfile, { force: true }));
 const model = (id, label, more = {}) => ({ id, title: label, thumb: "https://x.test/cover.jpg", item: { sourceKind: "post", label, ...more } });
 const post = { model: model("post:1", "הפוסט החדש", { summary: "על מה הוא" }), at: "2026-12-28T10:00:00Z" }, unit = { model: model("post:2", "הבחירות"), at: "2026-12-29", added: "שם מהמרשם" };
 const glance = { id: "u", title: null, equations: [], more: 0, meet: null, verse: null, verseAt: null, text: null, picture: null, video: false };
-const draw = props => renderToStaticMarkup(React.createElement(Front, { post, unit, glance, words: "תקציר מהמרשם", leadMedia: one => React.createElement("img", { src: one.thumb }), Go: ({ x, updates, children, ...rest }) => React.createElement("a", rest, children), when: x => x.at, by: () => "", ...props }));
+const draw = props => renderToStaticMarkup(React.createElement(Front, { front: [props.post === null ? null : post, props.unit === null ? null : unit].filter(Boolean), post, unit, glance, words: "תקציר מהמרשם", leadMedia: one => React.createElement("img", { src: one.thumb }), Go: ({ x, updates, children, ...rest }) => React.createElement("a", rest, children), when: x => x.at, by: () => "", ...props }));
 const one = (phrase, value, method = null) => ({ phrase, value, method });
 
 test("the newest Post stands first and the unit after it, and the cover of a Post is never the picture of a unit", () => {
@@ -24,6 +24,11 @@ test("the newest Post stands first and the unit after it, and the cover of a Pos
   assert.ok(html.indexOf("הפוסט החדש") < html.indexOf("היחידה האחרונה שנוספה"));
   assert.equal(html.match(/<img[^>]*cover\.jpg/g).length, 1);
   assert.equal(draw({ glance: { ...glance, picture: "/own.jpg" } }).match(/<img[^>]*own\.jpg/g).length, 1);
+});
+test("the Post before the newest one is shown with its own picture too, and only the newest is the lead", () => {
+  const second = { model: model("post:3", "הפוסט שלפניו"), at: "2026-12-28T08:00:00Z" }, html = draw({ front: [post, second], second });
+  assert.equal(html.match(/<img[^>]*cover\.jpg/g).length, 2); assert.equal(html.match(/data-home-update-lead/g).length, 1);
+  assert.ok(html.indexOf("הפוסט החדש") < html.indexOf("הפוסט שלפניו"));
 });
 test("one shared result is said once and every expression keeps its line; different results each keep their own", () => {
   const meet = draw({ glance: { ...glance, meet: 683, equations: [one("יעקב אשר", 683), one("בנימין נתניהו", 683)] } });

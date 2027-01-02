@@ -1,4 +1,5 @@
-// The first part of "עדכונים אחרונים" (ZURIEL 29.12.2026): the newest Post, and the unit added last to a Post with the discovery inside it. Design V2 §14.20.
+// The first part of "עדכונים אחרונים" (ZURIEL 29.12.2026, 2.1.2027): the two newest Posts with their pictures, and the unit added last to a Post with the
+// discovery inside it, in the order homeNews gave them. Design V2 §14.20.
 // It draws what homeNews chose and what the unit says (unitGlance2029.js). It decides no order, reads nothing and calculates nothing.
 // "Meet" was chosen by ZURIEL, 29.12.2026: the expressions run in lines of light into the one number.
 import React, { useContext, useId, useLayoutEffect, useRef, useState } from "react";
@@ -59,12 +60,20 @@ function Unit({ x, glance, Go, updates, when, words, id }) {
   </article>;
 }
 
-export default function HomeFront337({ post, unit, glance, words, leadMedia, updates, Go, when, by }) {
-  const about = post && aboutOf(post.model.item), picture = post?.model.thumb && leadMedia ? leadMedia(post.model) : null;
-  return <div className="hf337">
-    {post ? <div className="hs337-lead hf-post" data-home-update-lead={post.model.id} data-home-update-item={post.model.id} data-mine={post.follow ? "" : undefined}>
-      <Go x={post} updates={updates}>{picture ? <span className="hs337-pic">{picture}</span> : null}
-        <span><span className="hf-kind">הפוסט האחרון{by(post)}</span><small>{when(post)}</small><strong>{post.model.item.label || post.model.title}</strong>{about ? <span className="hs337-why">{about}</span> : null}</span></Go></div> : null}
-    {unit ? <Unit x={unit} glance={glance} words={words} Go={Go} updates={updates} when={when(unit)} id={post?.model.id === unit.model.id ? `${unit.model.id}:unit` : unit.model.id} /> : null}
+/** One of the newest Posts: its picture, when it was published and what it is about. Only the newest is the lead. */
+function Post({ x, lead, leadMedia, Go, updates, when, by }) {
+  const about = aboutOf(x.model.item), picture = x.model.thumb && leadMedia ? leadMedia(x.model, lead) : null;
+  return <div className={`hs337-lead hf-post${lead ? "" : " hf-second"}`} data-home-update-lead={lead ? x.model.id : undefined} data-home-update-item={x.model.id} data-mine={x.follow ? "" : undefined}>
+    <Go x={x} updates={updates}>{picture ? <span className="hs337-pic">{picture}</span> : null}
+      <span><span className="hf-kind">{lead ? "הפוסט האחרון" : "הפוסט שלפניו"}{by(x)}</span><small>{when(x)}</small><strong>{x.model.item.label || x.model.title}</strong>{about ? <span className="hs337-why">{about}</span> : null}</span></Go></div>;
+}
+
+/** front: what is drawn here, already in order. post and second: the two newest Posts. unit: which of front is the unit. */
+export default function HomeFront337({ front, post, second, unit, glance, words, leadMedia, updates, Go, when, by, className }) {
+  const taken = new Set([post, second].filter(Boolean).map(x => x.model.id));
+  return <div className={className ? `hf337 ${className}` : "hf337"}>
+    {front.map(x => x === unit
+      ? <Unit key={`${x.model.id}:unit`} x={x} glance={glance} words={words} Go={Go} updates={updates} when={when(x)} id={taken.has(x.model.id) ? `${x.model.id}:unit` : x.model.id} />
+      : <Post key={x.model.id} x={x} lead={x === post} leadMedia={leadMedia} Go={Go} updates={updates} when={when} by={by} />)}
   </div>;
 }
