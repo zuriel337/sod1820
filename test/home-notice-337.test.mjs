@@ -9,7 +9,7 @@ test("it stands right after the updates, in both forms of the Home, and loads ap
   assert.match(home, /const HomeNotice337 = lazy\(\(\) => import\("\.\/HomeNotice2029\.jsx"\)\)/);
   assert.match(home, /children:\[updates,h\('div',\{className:'notice337',id:'home-newsletter',children/);
   assert.match(read("src/components/experience2029/royalHome337.css"), /\.notice337\{min-height:\d{3}px/);
-  assert.match(home, /h\(PalaceReview337,\{under:afterUpdates\}\) : afterUpdates, thisTime/);
+  assert.match(home, /h\(PalaceReview337,\{under:afterUpdates\}\) : afterUpdates, riverEntry/);
 });
 
 test("it joins through the footer's one button only, and speaks as the system", () => {

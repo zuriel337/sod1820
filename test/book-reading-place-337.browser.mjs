@@ -31,4 +31,4 @@ const walk = async width => {
   const contents = await top("contents"); assert.ok(contents > 0 && contents <= 130, `${width}: the contents of the book stand at ${contents}`);
   assert.deepEqual(errors, []); await context.close(); console.log(`ok ${slug} ${width}`);
 };
-try { await Promise.all([360, 1280].map(walk)); } finally { await browser.close(); await site.close(); }
+try { await Promise.all([360, 1280].map(walk)); console.log(`PASS ${slug}: a phone and a desktop`); } finally { await browser.close(); await site.close(); }

@@ -30,13 +30,13 @@
 
   & .gates-loading337.gates-loading337{min-block-size:790px}
 
-  /* Time and the river of hints are one subject: side by side. */
-  &>.time337{grid-column:1;grid-row:span 2}
-  &>.time337 .tw29-picture{width:190px}
-  &>.time337 .tw29 summary.is-pictured{gap:26px}
-  &>.time337 .tw29 summary.is-pictured .tw29-value{font-size:96px}
-  &>.seqentry337{grid-column:2}
-  &>.fallgate337{grid-column:2;margin-block-end:0}
+  /* The river of hints, and beside it the year's button and the waterfall's gate. */
+  & .time337 .tw29-picture{width:190px}
+  & .time337 .tw29 summary.is-pictured{gap:26px}
+  & .time337 .tw29 summary.is-pictured .tw29-value{font-size:96px}
+  &>.seqentry337{grid-column:1}
+  &>.beside337{grid-column:2}
+  & .fallgate337{margin-block-end:0}
 
   /* Dimension five: the newest video on one side; the gate of the rooms and the latest ones on the other. */
   & #home-dimension-five#home-dimension-five{min-height:700px}
@@ -56,9 +56,9 @@
 @media (min-width:1100px) and (max-width:1339px){
  html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=yes]) .hl29.hl29.r29{
   column-gap:40px;
-  &>.time337 .tw29-picture{width:132px}
-  &>.time337 .tw29 summary.is-pictured{gap:18px}
-  &>.time337 .tw29 summary.is-pictured .tw29-value{font-size:72px}
+  & .time337 .tw29-picture{width:132px}
+  & .time337 .tw29 summary.is-pictured{gap:18px}
+  & .time337 .tw29 summary.is-pictured .tw29-value{font-size:72px}
   & .hs337 .hf337 .hf-post .hs337-pic{inline-size:150px;block-size:190px}
  }
 }
@@ -92,3 +92,11 @@ html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=
   & #home-dimension-five .space337{margin-block-start:0;padding-block-start:10px}
  }
 }
+
+/* The year window's one button, under the river; its place is held from the first paint, at every width. */
+.time337{min-height:64px;text-align:center}
+.time337>.timegate337{min-height:48px;padding:8px 22px;border:1px solid color-mix(in srgb,var(--s29-brand-gold) 70%,transparent);border-radius:999px;background:none;color:inherit;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+
+/* The open river starts below the first screen: the browser lays it out and fetches its picture when the reader comes near. Its height is held meanwhile. */
+#home-river-entry{content-visibility:auto;contain-intrinsic-block-size:auto 1394px}
+@media (min-width:1100px){#home-river-entry{contain-intrinsic-block-size:auto 1518px}}

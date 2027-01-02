@@ -94,6 +94,43 @@ export function communityCalculatorHref(location = {}, state = {}, resultValue) 
   return url.pathname + url.search + url.hash;
 }
 
+// The exact way back is kept on the device: in this tab's history entry, and under a random key for a return that opens a new entry.
+// The address bar and the return address carry none of the form. Both kept copies name who typed them: the account, or "" for a guest.
+const ADDRESS = "/community/calculator";
+const PASSING = /^(?:utm_\w+|fbclid|gclid|source)$/;
+const FORM_KEY = "sod2029-community-form:";
+
+export function communityCalculatorCleanSearch(search = "") {
+  const kept = new URLSearchParams([...new URLSearchParams(search)].filter(([key]) => PASSING.test(key))).toString();
+  return kept ? "?" + kept : "";
+}
+
+// `owner` is who looks now: the account id, "" for a guest, undefined while the account is still being recognised. It has no default here
+// or below: not knowing who it is must never read as a guest.
+export function communityCalculatorArrival(location, entry, store, owner) {
+  const link = entry?.communityLink ?? text(location?.search);
+  const params = new URLSearchParams(link);
+  const fromLink = [...params.keys()].some(key => !PASSING.test(key) && key !== "back");
+  const back = entry?.communityBack || params.get("back") || "";
+  let kept = entry?.communityForm ? { form: entry.communityForm, owner: entry.communityOwner } : null;
+  if (!kept && params.has("back")) { try { kept = JSON.parse(store?.getItem(FORM_KEY + back) || "null"); } catch { kept = null; } }
+  // What an account typed is shown to that account only. What a guest typed stays with the guest, also after signing in.
+  const form = kept && (!kept.owner || kept.owner === owner) ? kept.form || null : null;
+  return { state: form || parseCommunityCalculatorState(link), back: /^[a-z0-9]{6,20}$/.test(back) ? back : "",
+    search: communityCalculatorCleanSearch(link), fromLink: form ? Boolean(entry?.communityFromLink) : fromLink, restored: Boolean(form), owner };
+}
+
+export function communityCalculatorKeep(win, back, form, fromLink, address, owner) {
+  if (typeof owner !== "string") return;
+  try { win.sessionStorage.setItem(FORM_KEY + back, JSON.stringify({ form, owner })); } catch { /* the history entry still keeps it */ }
+  try {
+    const { communityLink, ...entry } = win.history.state || {};
+    win.history.replaceState({ ...entry, communityForm: form, communityOwner: owner, communityBack: back, communityFromLink: fromLink }, "", address);
+  } catch { /* the form stays on screen */ }
+}
+
+export const communityCalculatorReturnHref = back => ADDRESS + "?back=" + back;
+
 export function communityCalculatorNumberNavigation({ value, expression, method = "רגיל", returnHref, current = {} }) {
   const origin = new URL(returnHref, "https://sod1820.co.il");
   // A first anonymous visit has no ResearchProvider context yet. The canonical

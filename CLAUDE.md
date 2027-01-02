@@ -34,6 +34,15 @@
 - לא פותחים מחדש משימה שהושלמה בלי ממצא חדש.
 - כותב אחד לכל תחום רגיש וקובץ משותף (**ONE SCOPE — ONE ACTIVE WRITER**, §10). עבודה מקבילה מתואמת דרך היומן והדיווח לצוריאל, בלי מנגנון חדש.
 
+**מנות סגורות ושחרור (ZURIEL, 1.1.2027).** כללי עבודה בתוך השערים והספים הקיימים, בלי שער, חוזה או סף חדשים:
+
+1. **פתיחה:** היקף סגור, בדיקת חפיפות מול הבקשות הפתוחות, ושאלת הסדר מוצגת מיד.
+2. **רעיון חדש** נרשם למנה הבאה.
+3. **הקפאה:** מוציאים מטיוטה, מחכים לכל בדיקות החובה, ומריצים את שער המיזוג בהרצה יבשה. רק אז מבקשים אישור, והדבר היחיד שחסר הוא האישור עצמו.
+4. **בקשה אחת:** כשיש כמה צעדים משתמשים באישור החבילה הקיים (§0.4 ב־CLAUDE.md).
+5. **בדיקות:** לפני דחיפה מריצים מקומית את המשימות שהשינוי נוגע בהן. תוצאה קודמת תקפה רק לאותה גרסה, ומותרת ריצה חוזרת אחת.
+6. **שאלה חוזרת** רק כשהגרסה, ההיקף או הסיכון השתנו.
+
 **עיצוב (ZURIEL, 26.12.2026).** כל משימה שמשנה מה שרואים מתחילה ב[מיומנות Royal Design](docs/agent-workflows/royal-design.md) (`royal-design`), מיד ובלי לשאול. היא קובעת את הכלים לפי סוג המשימה והסביבה, את הספרייה המלכותית, את הביקורת ואת הבדיקות, ומחייבת שורת `DESIGN_2029` ב־PR. אין מתחילים דף חדש בלי כלי עיצוב. שבעת הכלים שאושרו (Frontend Design, ‏Design, ‏Superpowers, ‏Taste Skill, ‏Playwright, ‏exploded-view, ‏threejs-scene) אינם טעונים אישור חוזר (יומן `d0783eb7`). תוסף אחר, עלות או הרחבת הרשאות כן. הפריים הראשון של כל חדר הוא החדר עצמו (י27, Design V2 §14.19 סעיף 8).
 
 ### 0.4 הגנת Production — נדרש אישור מפורש של ZURIEL
@@ -309,6 +318,8 @@ Use one task key for the claim and passive AFTER. Preserve `actor · from/to · 
 Preserve distinctions between Input, Extraction, Calculation, Discovery, Finding, Claim, Evidence, Fact, Interpretation, Recommendation, Decision, Canonical, Published, Visible, and Accessible.
 
 AI may research, calculate through canonical engines, rank and recommend. AI does not independently canonicalize or publish. ZURIEL remains Human Gate.
+
+**חופש הגילוי (ZURIEL, 1.1.2027).** בכל מחקר, פרשנות או הסבר ממצא חל [סעיף 12 ב־Prompt Master](docs/agent-workflows/prompt-master.md): מדע וסטטיסטיקה משרתים את הגילוי ואינם הסמכות הבלעדית למשמעות רוחנית, ודיוק, מקורות, פרטיות וההבחנה בין עובדה לפרשנות נשמרים. **״שמור״** פירושו שימור פרטי מלא לפי [סעיף 13](docs/agent-workflows/prompt-master.md), לא תקציר ולא פרסום. **כל גילוי** נרשם גם לפי השיטות המעורבות בו, בהפניה ובלי העתק ([סעיף 14](docs/agent-workflows/prompt-master.md)).
 
 ## 12. WRITE / release safety
 

@@ -572,6 +572,11 @@ export function numberLookupRowToUniversalFinding(row, { requestedValue = null }
         verified_at: row?.verified_at ?? null,
         verified_method_version: row?.verified_method_version ?? null,
         verified_mismatch_value: row?.verified_mismatch_value ?? null,
+        // The way back to the word and, for a composite method, the parts the value was made of. Facts, not identity: the Finding's id does not change.
+        word_id: clean(row?.word_id),
+        component_methods: row?.component_methods ?? null,
+        component_values: row?.component_values ?? null,
+        operator: clean(row?.operator),
       }],
       score: null,
       confidence: null,
