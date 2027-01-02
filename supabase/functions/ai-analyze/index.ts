@@ -18,7 +18,7 @@ import { numberPreview, readModelStream, streamNumberAnswer, wantsNumberStream }
 import { STRUCTURE_READING_HINT, structureReadingMaterial, structureReadingSystem } from "../_shared/structureReading.js";
 import { withProviderBackup } from "../_shared/providerBackup.js";
 import { neutralizeOwnerAttribution, RAZIEL_NO_PERSONAL_ATTRIBUTION_RULE } from "../_shared/razielAttribution.js";
-import { razielPublicPostFacts, razielRegisteredStructureFacts } from "../_shared/razielSiteSources.js";
+import { razielPublicFindingFacts, razielPublicFindings, razielPublicPostFacts, razielRegisteredStructureFacts, razielSummaryWithFindings } from "../_shared/razielSiteSources.js";
 // ai-analyze — ניתוח AI גנרי. fast=true → Haiku (מהיר, לכלים אינטראקטיביים); אחרת Sonnet (עומק).
 // יושר: מפרש רק עובדות שסופקו, לא מחשב גימטריה, מפריד עובדה מפרשנות, בלי נבואות.
 //
@@ -939,6 +939,16 @@ async function razielPublicRpc(name: string, args: unknown): Promise<unknown> {
       method: "POST", signal: AbortSignal.timeout(4000),
       headers: { apikey: SB_ANON, Authorization: `Bearer ${SB_ANON}`, "Content-Type": "application/json" },
       body: JSON.stringify(args),
+    });
+    return r.ok ? await r.json() : null;
+  } catch { return null; }
+}
+// The same guest-level rule for a view: the anonymous key, never the caller's own (an admin session would see private rows).
+async function razielPublicRows(path: string): Promise<unknown> {
+  if (!SB_URL || !SB_ANON) return null;
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/${path}`, {
+      signal: AbortSignal.timeout(4000), headers: { apikey: SB_ANON, Authorization: `Bearer ${SB_ANON}` },
     });
     return r.ok ? await r.json() : null;
   } catch { return null; }
@@ -3717,6 +3727,10 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
       let rCanonicalBundleNavigation: { kind: string; label: string; href: string }[] = [];
       let rCanonicalEvidenceSummary: any = null;
       let rCanonicalDirectAnswer: any = null;
+      // Approved public findings on what the question names, with identity, credit and status. Read beside the research runs.
+      const rPublicFindingsRead = rSubject && !rPersonalAreaCompanion && !rTrusted?.media && body?.surface_semantic?.els == null
+        ? razielPublicFindings({ terms: razielRetrievalSubjects(rSubject), numbers: (rSubject.match(/\d{1,9}/g) || []).map(Number) }, razielPublicRows)
+        : Promise.resolve([]);
       const rConversationFallback = (rConversationHint ?? rSemanticHint)
         && !rToolRes && !rOpDesc && !rCoordDesc && !rPersDesc
         && (!rDet || rDet.enabled !== true || rDet.mode === "no_match" || rPlanMeta?.availability === "no_match")
@@ -3886,6 +3900,9 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
         }
       }
 
+      const rPublicFindings = await rPublicFindingsRead;
+      rCanonicalEvidenceSummary = razielSummaryWithFindings(rCanonicalEvidenceSummary, rPublicFindings);
+
       const rSafeSuggestedPaths = razielSafeSuggestedPaths({
         trusted: !!rTrusted,
         expression: rExpressionCrossingHint?.expression,
@@ -4044,6 +4061,7 @@ async function handleRequest(req: Request, show: ((data: unknown) => void) | nul
         rzMtxFacts += razielRegisteredStructureFacts(rSubject)
           + await razielPublicPostFacts(razielRetrievalSubjects(rSubject), razielPublicRpc);
       }
+      rzMtxFacts += razielPublicFindingFacts(rPublicFindings);
       // RAZIEL_VIEW_MODE_V1: one small layer on the existing persona — never a second persona or prompt.
       if (rViewSynthesis && rViewMode !== "general") {
         rzSys += RAZIEL_VIEW_MODE_LAYERS[rViewMode];

@@ -340,7 +340,11 @@ test("6) neither new mode writes memory, research or corpus state, and calls no 
       assert.equal(names.includes(forbidden), false, `${mode}: ${forbidden}`);
     }
     assert.equal(JSON.stringify(run.models.map((m) => [m.system, m.user])).includes("LEGACY-MEMORY-SENTINEL"), false);
-    assert.equal(run.calls.some((call) => /\/rest\/v1\/(?!rpc\/|ai_token_log|users)/.test(call.url)), false, "no direct table access");
+    // The one view read is the public findings, as a guest: a GET with the anonymous key.
+    assert.equal(run.calls.some((call) => /\/rest\/v1\/(?!rpc\/|ai_token_log|users|world_contributor_research_v2\?)/.test(call.url)), false, "no direct table access");
+    for (const call of run.calls.filter((item) => item.name === "world_contributor_research_v2")) {
+      assert.deepEqual([call.method, call.headers.authorization], ["GET", "Bearer synthetic-anon-key"]);
+    }
     assert.deepEqual(names.filter((n) => !callNames(general).includes(n)), [], `${mode}: no new call kind vs general`);
   }
 });

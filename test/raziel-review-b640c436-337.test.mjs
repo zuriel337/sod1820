@@ -3,11 +3,13 @@
 // The values are inputs to the code under test, not calculations made here.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { runAiAnalyze, toolAnswer, UID, USER_JWT } from "./helpers/ai-analyze-handler.mjs";
 import { buildRazielGroundedSourceComposer } from "../src/lib/research/razielGroundedSourceComposer.js";
 import { resolveRazielFindingReference } from "../src/lib/research/razielFindingReference2029.js";
 import {
   buildRazielSessionRequest, createRazielRequestContextSnapshot, normalizeRazielEvidenceSummary,
 } from "../src/lib/research/razielSessionRequest2029.js";
+import { razielPublicFindingFacts, razielPublicFindings, razielSummaryWithFindings } from "../supabase/functions/_shared/razielSiteSources.js";
 
 const projection = (named, values, version = 1) => ({
   model_input: {
@@ -74,4 +76,50 @@ test("pointing at a row of a compared pair asks about both sides in that method"
   const answer = { role: "raziel", text: "תשובה\n\n🔎 הממצאים\n• אור · מסתתר = 708 · חישוב מאומת\n• רז · מסתתר = 998 · חישוב מאומת",
     evidenceSummary: normalizeRazielEvidenceSummary(out.evidence_summary) };
   assert.equal(resolveRazielFindingReference("תעמיק בנקודה השנייה", [answer]).question, "מה הקשר בין רז לבין אור בשיטת מסתתר");
+});
+
+// Part C: approved public findings are read as a guest, under the World's display rule, with identity, credit and status.
+const row = (over) => ({ id: "r1", kind: "equality", statement: "ממצא לבדיקה", terms: ["ביטוי"], value: 26, contributor: "חוקר לדוגמה",
+  source: "channel_updates", source_ref: "channel_updates:x", status: "approved", privacy_scope: "public", meta: {}, ...over });
+
+test("only approved public rows that pass the display rule are shown, each with identity, credit and status", async () => {
+  const asked = [];
+  const found = await razielPublicFindings({ terms: ["ביטוי", 'x"){', "אבג,דהו"], numbers: [26, 0, 26] }, async (path) => {
+    asked.push(new URLSearchParams(path.split("?")[1]));
+    return [row(), row({ id: "r2", statement: "מועמד", status: "candidate" }), row({ id: "r3", statement: "פרטי", privacy_scope: "private" }),
+      row({ id: "r4", statement: "פנו אל someone@example.com" }), row({ id: "r5", statement: "ממצא שני", status: "canonical" })];
+  });
+  assert.equal(asked[0].get("or"), '(value.in.(26),terms.ov.{"ביטוי","אבג דהו"})');
+  assert.deepEqual([asked[0].get("status"), asked[0].get("privacy_scope")], ["in.(approved,canonical)", "eq.public"]);
+  assert.deepEqual(found.map((item) => [item.id, item.credit, Boolean(item.status)]), [["r1", "חוקר לדוגמה", true], ["r5", "חוקר לדוגמה", true]]);
+  assert.match(razielPublicFindingFacts(found), /ממצא לבדיקה · .+ · קרדיט: חוקר לדוגמה · מזהה r1/);
+  const summary = razielSummaryWithFindings(null, found);
+  assert.deepEqual(normalizeRazielEvidenceSummary(summary).findings.map((item) => [item.label, item.lane, item.value]),
+    [["ממצא לבדיקה", "source_claim", 26], ["ממצא שני", "source_claim", 26]]);
+  assert.match(normalizeRazielEvidenceSummary(summary).findings[0].sourceName, /^חוקר לדוגמה · /);
+});
+
+test("nothing named, a failed read or an odd answer adds nothing", async () => {
+  let reads = 0;
+  assert.deepEqual(await razielPublicFindings({ terms: ["abc"], numbers: [0] }, async () => { reads += 1; return []; }), []);
+  assert.equal(reads, 0);
+  assert.deepEqual(await razielPublicFindings({ numbers: [26] }, async () => { throw new Error("down"); }), []);
+  assert.deepEqual(await razielPublicFindings({ numbers: [26] }, async () => ({ message: "no" })), []);
+  const summary = { title: "t", calculations: [], findings: [] };
+  assert.equal(razielSummaryWithFindings(summary, []), summary);
+  assert.equal(razielPublicFindingFacts([]), "");
+});
+
+// The handler reads the findings with the anonymous key even for a signed-in person, and shows them with their credit.
+test("an expression question carries an approved public finding into the model facts and the appendix, read as a guest", async () => {
+  const run = await runAiAnalyze({
+    answer: toolAnswer(), allowed: true, bearer: USER_JWT, verifiedUid: UID,
+    body: { subject: "מה משמעות הביטוי אור וגילוי" },
+    extraRoute: ({ url }) => url.pathname === "/rest/v1/world_contributor_research_v2"
+      ? new Response(JSON.stringify([row({ terms: ["אור וגילוי"] })]), { status: 200 }) : null,
+  });
+  const reads = run.calls.filter((call) => call.name === "world_contributor_research_v2");
+  assert.equal(reads.length, 1);
+  assert.equal(reads[0].headers.authorization, "Bearer synthetic-anon-key");
+  assert.match(JSON.stringify(run.models.map((model) => [model.system, model.user])), /ממצא לבדיקה · .{0,40}קרדיט: חוקר לדוגמה · מזהה r1/);
 });

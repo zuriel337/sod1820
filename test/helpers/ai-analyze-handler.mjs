@@ -45,7 +45,7 @@ import {
 import { STRUCTURE_READING_HINT, structureReadingMaterial, structureReadingSystem } from "../../supabase/functions/_shared/structureReading.js";
 import { withProviderBackup } from "../../supabase/functions/_shared/providerBackup.js";
 import { neutralizeOwnerAttribution, RAZIEL_NO_PERSONAL_ATTRIBUTION_RULE } from "../../supabase/functions/_shared/razielAttribution.js";
-import { razielPublicPostFacts, razielRegisteredStructureFacts } from "../../supabase/functions/_shared/razielSiteSources.js";
+import { razielPublicFindingFacts, razielPublicFindings, razielPublicPostFacts, razielRegisteredStructureFacts, razielSummaryWithFindings } from "../../supabase/functions/_shared/razielSiteSources.js";
 import { numberPreview, readModelStream, streamNumberAnswer, wantsNumberStream } from "../../supabase/functions/_shared/numberStream.js";
 import { verifyFunctionalPreviewIdentity } from "../../supabase/functions/_shared/functionalPreviewIdentity.js";
 import { readPersonalMemoryPolicy, gatePersonalContext, PERSONAL_MEMORY_CLOSED } from "../../supabase/functions/_shared/personalMemoryPolicy.js";
@@ -131,6 +131,8 @@ export async function runAiAnalyze({
       if (url.pathname === "/auth/v1/user") return response(verifiedUid ? { id: verifiedUid } : {}, verifiedUid ? 200 : 401);
       if (url.pathname === "/rest/v1/users") return response([{ role }]);
       if (url.pathname === "/rest/v1/ai_token_log") return response([{ id: 1 }]);
+      // The guest read of approved public findings; a test that wants rows answers it through extraRoute.
+      if (url.pathname === "/rest/v1/world_contributor_research_v2") return response([]);
       if (url.pathname.startsWith("/rest/v1/rpc/")) {
         if (traceFailure?.rpc === name) {
           if (traceFailure.mode === "throw") throw new Error("synthetic trace outage");
@@ -226,7 +228,7 @@ export async function runAiAnalyze({
   // Personal attribution is removed from prompt context: the real shared module (pure, no I/O).
   assert.equal(imports[19], 'import { neutralizeOwnerAttribution, RAZIEL_NO_PERSONAL_ATTRIBUTION_RULE } from "../_shared/razielAttribution.js";');
   // Topic questions: the real shared reader; its only I/O is the public RPC the handler passes in.
-  assert.equal(imports[20], 'import { razielPublicPostFacts, razielRegisteredStructureFacts } from "../_shared/razielSiteSources.js";');
+  assert.equal(imports[20], 'import { razielPublicFindingFacts, razielPublicFindings, razielPublicPostFacts, razielRegisteredStructureFacts, razielSummaryWithFindings } from "../_shared/razielSiteSources.js";');
   let handler;
   runInNewContext(stripTypeScriptTypes(source.replace(/^import .*;\n/gm, "")), {
     Deno: { env: { get: (key) => env[key] }, serve: (fn) => { handler = fn; } },
@@ -235,7 +237,7 @@ export async function runAiAnalyze({
     whatsappSurfaceProfileText, continuationHrefFromSurface,
     supabaseServiceHeaders,
     neutralizeOwnerAttribution, RAZIEL_NO_PERSONAL_ATTRIBUTION_RULE,
-    razielPublicPostFacts, razielRegisteredStructureFacts,
+    razielPublicFindingFacts, razielPublicFindings, razielPublicPostFacts, razielRegisteredStructureFacts, razielSummaryWithFindings,
     verifyFunctionalPreviewIdentity: previewVerifier,
     readPersonalMemoryPolicy, gatePersonalContext, PERSONAL_MEMORY_CLOSED,
     buildRazielResultBundleConsumer,
