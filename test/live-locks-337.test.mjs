@@ -133,7 +133,7 @@ const app = readFileSync(join(root, "src/App2029.jsx"), "utf8");
 test("the footer closes exactly the addresses whose page carries the same flag", async () => {
   const m = await fresh();
   const wrapped = [...app.matchAll(/<Route path="([^"]+)" element=\{<(?:Locked|FramedGate2029) flag="(lock_(?:world|number|books|els))"/g)].map(([, path, flag]) => [path.replace(/:\w+/, "1820"), flag]);
-  assert.match(app, /function BooksEntry2029[\s\S]{0,300}<Locked flag="lock_books"[^>]*><PublicLibraryContinuity2029Page/, "the public library is behind the same lock as the full one");
+  assert.match(app, /function BooksEntry2029[\s\S]{0,300}<Locked flag="lock_books"[^>]*><RoyalBooks2029Page \/>/, "the public library is behind the same lock as the full one");
   wrapped.push(["/books", "lock_books"], ["/book/1820", "lock_books"]);
   assert.ok(wrapped.length >= 9);
   for (const [path, flag] of wrapped) {

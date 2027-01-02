@@ -170,6 +170,7 @@ export default function BookSourceReader2029({ manifest, researchRows = [], publ
           <div><dt>שם הספר</dt><dd>{manifest.title}</dd></div>
           <div><dt>מחבר / ייחוס</dt><dd>{manifest.author}</dd></div>
           <div><dt>שפת המקור</dt><dd>{manifest.language}</dd></div>
+          {manifest.edition ? <div><dt>המהדורה</dt><dd>{manifest.edition.line}. {manifest.edition.scan}.</dd></div> : null}
           <div><dt>היקף</dt><dd>{manifest.pdfPages} עמודי PDF · {manifest.chapters.length} חטיבות קריאה</dd></div>
           {deepReading.pageText ? <div><dt>חיפוש טקסט</dt><dd>{searchablePages}/{manifest.pdfPages} עמודים · שכבת איתור בלבד</dd></div> : null}
           {sourceOnlyPages.length ? <div><dt>עמודים ללא טקסט לחיפוש</dt><dd>{sourceOnlyPages.join(", ")} · נקראים ישירות מן ה־PDF</dd></div> : null}
